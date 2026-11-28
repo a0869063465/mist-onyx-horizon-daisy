@@ -1149,6 +1149,7 @@ export const PENDING_NOTES: string[] = [
   "Thêm 4 lá phép 0 mana cho mọi quái: Giáp và Vuốt, Thổi bay, Mê hoặc, Roi điện. Quái phát động bị khoá hành động, không có Càng xinh đẹp. Thổi bay huỷ 2 lá phép.",
   "Càng xinh đẹp tối đa 3 lần. Đủ 3 mà được chọn tiếp thì chỉ hồi 1 máu và làm mới lần cũ nhất.",
   "Động viên của Harpie chị cả hồi 1 máu, thay 2.",
+  "Khiên phép chặn cả đòn đánh đặc biệt (đòn đánh có hiệu ứng lên quái bị đánh): Sấm lôi phá, tia sáng huỷ diệt, Roi sấm, Máu chiến, Vãy phá giáp, và đòn của quái đang có cộng dồn của Núi dung nham.",
   "Thêm quái Đôi mắt trấn giữ (2 sao, 0 mana, công 2, thủ 0, thủ phép 1, máu 4). Giải giới: 1 mana, vô hiệu hoá 1 quái địch tới hết lượt: về dạng ban đầu, chỉ số gốc, mất buff, kỹ năng và keyword; vẫn đánh thường và chặn đòn. Hết lượt mọi thứ trở lại.",
   "Giải giới tắt tất cả kỹ năng bị động của quái bị vô hiệu hoá (né đòn, Vảy rồng, Đập phá, lời chúc, khiên…). Đòn đã tung ra trước đó vẫn trúng, tính bằng chỉ số hiện tại.",
   "Giải giới có hiệu ứng tia sét xanh lục quét qua lá, lá xám đi tới hết vòng, kèm âm thanh mới.",

@@ -2502,6 +2502,24 @@ test("Máu chiến (28/11): đòn đánh thường của quái mang Máu chiến
   assert.ok(plain.spellWard, "đòn thường không làm mất khiên phép");
 });
 
+test("Đòn đánh đặc biệt (29/11): Vãy phá giáp và Cộng dồn dung nham bị khiên phép chặn; Kiếm của Hiệp sĩ của vua thì không", () => {
+  const hit = (attacker, extra = {}) => {
+    let s = board({ 0: [attacker, { atk: 6, ...extra }] }, { 0: ["chien-binh-rong", { hp: 20, maxHp: 20, def: 1, mdef: 1, spellWard: 99 }] });
+    s = settle(D.attackMonster(s, uid(s, 0, 0), uid(s, 1, 0)));
+    return at(s, 1, 0);
+  };
+  const stego = hit("khung-long-vay-kiem");
+  assert.equal(stego.hp, 20, "Vãy phá giáp bị chặn");
+  assert.ok(!stego.spellWard);
+  const lava = hit("rong-con", { lava: 2 });
+  assert.equal(lava.hp, 20, "Cộng dồn dung nham bị chặn");
+  assert.ok(!lava.spellWard);
+  const plain = hit("rong-con");
+  assert.ok(plain.spellWard, "quái lửa không có cộng dồn: đòn thường, khiên phép còn");
+  const king = hit("may-chem", { blessAtk: 3 });
+  assert.ok(king.spellWard, "+công cho chính quái đánh: đòn thường");
+});
+
 test("Điều động (28/11): chị em Harpie bị nhắm thì đổi chỗ với hiệp sĩ như bình thường; cả 3 vẫn trên sân, chung máu", () => {
   let s = sisters();
   s = D.testGrant(s, 0, "hiep-si-ho-ve", true);

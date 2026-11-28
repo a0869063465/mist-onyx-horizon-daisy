@@ -3404,10 +3404,21 @@ function wardActor(state: Duel): Side | null {
     const side = ownerSide(state, pending.attacker);
     const attacker = side === null ? null : state.players[side].field.find((mon) => mon?.uid === pending.attacker) ?? null;
     if (pending.kind === "face" && pending.skill) return side;
-    // Máu chiến (chủ game 28/11): đòn đánh thường của quái mang Máu chiến là đòn đánh cường hoá, khiên phép chặn.
-    return attacker && (attacker.horn || attacker.gaze || attacker.bolt || attacker.fury) ? side : null;
+    return attacker && specialBlow(attacker) ? side : null;
   }
   return null;
+}
+
+/**
+ * Đòn đánh đặc biệt (đòn đánh có hiệu ứng, chủ game 29/11): đòn đánh luôn kèm hiệu ứng ảnh hưởng trực tiếp đến quái bị
+ * đánh; khiên phép chặn cả đòn như chặn 1 skill. Gồm Sấm lôi phá (sừng), tia sáng huỷ diệt, Roi sấm, Máu chiến, Vãy phá
+ * giáp (Khủng long vảy kiếm đánh: trừ thủ quái bị đánh), Cộng dồn dung nham (khi đang có cộng dồn: thêm sát thương phép).
+ * Không gồm: buff cho chính quái đánh (Kiếm của Hiệp sĩ, Đập phá…), Ác linh (chỉ chạy khi Mamut chết).
+ */
+function specialBlow(attacker: FieldMon): boolean {
+  if (attacker.horn || attacker.gaze || attacker.bolt || attacker.fury) return true;
+  if (attacker.cardId === "khung-long-vay-kiem" && !numb(attacker)) return true;
+  return (attacker.lava ?? 0) > 0;
 }
 
 /**
