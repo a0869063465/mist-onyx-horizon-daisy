@@ -1137,6 +1137,9 @@ export const PENDING_NOTES: string[] = [
   "Lá chắn vỡ có hiệu ứng và tiếng vỡ riêng, đặt đúng lá bị đòn.",
   "Nàng tiên giữ khoá đổi kỹ năng: Tinh linh hộ mệnh (phản ứng, 1 mana, tạo lá chắn cho 1 quái phe mình đang bị nhắm) và Tinh linh bé nhỏ (tự tạo lá chắn cho đồng minh đầu tiên chặn đòn hộ cô trong lượt).",
   "Thêm lá phép Bảo hộ: siêu tốc 0 mana, ban khiên phép vĩnh viễn cho 1 đồng minh. Khiên phép đỡ trọn 1 skill hoặc 1 phép của đối thủ (kể cả phép lên cả sân) rồi mất.",
+  "Quái đã dùng skill (như Cấp số nhân của Kuriboh) hết hành động: tắt viền xanh lá và không còn hiện nút Tấn công.",
+  "Bảng kết quả trận: nút Tìm hiểu bộ bài là xấp bài, bộ bài hiện như trong màn Chọn bộ bài, icon người chơi vuông không khung.",
+  "Cảnh chiến thắng và thất bại cuối trận dùng bảng huy hiệu có cánh bằng video mới, kèm âm thanh riêng. Chạm để tiếp tục khi bảng đứng yên.",
 ];
 
 function remarkOf(notes: string[]) {

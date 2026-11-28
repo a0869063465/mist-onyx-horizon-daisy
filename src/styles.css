@@ -11411,28 +11411,11 @@ button.watch-back {
   -webkit-tap-highlight-color: transparent;
 }
 .es-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Video bảng CHIẾN THẮNG / THẤT BẠI của chủ game (1456×624, nền đen → trong suốt), tâm khung đặt đúng tâm cảnh; hết thì đứng ở khung cuối. */
+.es-vid { position: absolute; left: 0; top: 0; width: min(100vw, 600px); max-width: none; transform: translate(-50%, -50%); pointer-events: none; }
+html[data-flatfx] .es-vid { mix-blend-mode: screen; }
 .es-crest { position: absolute; left: 50%; top: 42%; width: 0; height: 0; }
-.es-medal {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: var(--m);
-  transform: translate(-50%, -54%);
-  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 22px rgba(120, 190, 255, 0.6));
-  animation: es-medal-in 720ms cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
-}
-.is-lose .es-medal { filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 24px rgba(255, 50, 70, 0.65)); }
-.es-medal .es-gem { animation: es-gem 2.4s ease-in-out 700ms infinite; }
-.es-wings {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: min(122vw, 580px);
-  transform: translate(-50%, -60%);
-  filter: drop-shadow(0 0 10px rgba(90, 200, 255, 0.9));
-  pointer-events: none;
-}
-.es-feather { transform: rotate(var(--a)); animation: es-feather-in 760ms calc(200ms + var(--i) * 60ms) cubic-bezier(0.2, 0.9, 0.3, 1.1) both; }
+.is-lose /* Cánh thua = ảnh chủ game đưa (812×347, cắt sát), tâm giữa hai cánh đặt đúng tâm huy hiệu; mỗi cánh xoè ra như cánh thắng. */
 .es-title {
   position: absolute;
   left: 50%;
@@ -11459,7 +11442,7 @@ button.watch-back {
 .es-hint {
   position: absolute;
   left: 50%;
-  top: calc(var(--m) * 0.5 + 5rem);
+  top: calc(min(100vw, 600px) * 0.25 + 1.2rem);
   margin: 0;
   white-space: nowrap;
   font-family: "Barlow Condensed", "Be Vietnam Pro", system-ui, sans-serif;
@@ -11470,11 +11453,8 @@ button.watch-back {
   animation: mp-in 400ms ease-out both, po-breathe 1.6s ease-in-out 400ms infinite;
 }
 .is-lose .es-hint { color: #ffd0d5; }
-@keyframes es-medal-in { 0% { opacity: 0; transform: translate(-50%, -54%) scale(0.25) rotate(-30deg); } 60% { opacity: 1; transform: translate(-50%, -54%) scale(1.12) rotate(4deg); } 100% { opacity: 1; transform: translate(-50%, -54%) scale(1) rotate(0); } }
-@keyframes es-feather-in { from { opacity: 0; transform: rotate(calc(var(--a) + 70deg)) scale(0.15); } to { opacity: 1; transform: rotate(var(--a)) scale(1); } }
 @keyframes es-title-in { from { opacity: 0; transform: translateX(-50%) translateY(14px) scale(1.25); filter: blur(6px); } }
 @keyframes es-shine { from { background-position: 120% 0; } to { background-position: -120% 0; } }
-@keyframes es-gem { 50% { filter: brightness(1.5) drop-shadow(0 0 6px rgba(255, 255, 255, 0.9)); } }
 
 /* ── Tổng kết trận (T13, chủ game 22/10), after the LoR summary the owner recorded: the result, the mode and the time
    on top, a row for each player over the board they played on, Tiếp tục and Chơi lại; Tìm hiểu bộ bài opens the
@@ -11631,17 +11611,21 @@ button.watch-back {
   z-index: 1;
   width: 100%;
   aspect-ratio: 1;
-  border-radius: 50%;
   background: #1b1320 center 22% / 165% no-repeat;
   border: 2px solid #d1a95a;
+  border-radius: 0.65rem;
   box-shadow: 0 0 0 2px #1d1308, 0 0 0 3.5px rgba(214, 170, 92, 0.45), 0 6px 14px rgba(0, 0, 0, 0.7), inset 0 0 10px rgba(0, 0, 0, 0.6);
   animation: ms-face-in 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) calc(0.55s + var(--at) * 0.18s) both;
 }
+.ms-face.is-ranked { background: none; border: 0; border-radius: 0; box-shadow: none; width: 60%; justify-self: center; }
+.ms-row:has(.ms-face.is-ranked) { column-gap: 1rem; }
+.ms-face-art { position: absolute; inset: 0; background: #1b1320 center 22% / 165% no-repeat; }
+.ms-face-frame { position: absolute; max-width: none; pointer-events: none; }
 .ms-face::after {
   content: "";
   position: absolute;
   inset: -4px;
-  border-radius: 50%;
+  border-radius: 0.9rem;
   border: 2px solid rgba(255, 230, 165, 0.95);
   box-shadow: 0 0 12px rgba(255, 210, 120, 0.8);
   opacity: 0;
@@ -11679,7 +11663,7 @@ button.watch-back {
   color: #dacfba;
   text-shadow: 0 1px 2px #000, 0 0 4px rgba(0, 0, 0, 0.85);
 }
-.ms-box { position: relative; z-index: 1; display: block; width: 100%; animation: ms-box-in 0.6s cubic-bezier(0.25, 1.35, 0.5, 1) calc(0.66s + var(--at) * 0.18s) both; }
+.ms-box { position: relative; z-index: 1; display: block; --u: calc(var(--k) * 1px); width: calc(var(--u) * 213); height: calc(var(--u) * 324); justify-self: center; animation: ms-box-in 0.6s cubic-bezier(0.25, 1.35, 0.5, 1) calc(0.66s + var(--at) * 0.18s) both; }
 .ms-look {
   position: relative;
   z-index: 1;
@@ -11696,7 +11680,9 @@ button.watch-back {
 .ms-look:disabled { opacity: 0.4; cursor: default; }
 .ms-eye { width: 2.6rem; height: 2.6rem; padding: 0.28rem; transition: transform 0.1s, filter 0.1s; }
 .ms-look:not(:disabled):active .ms-eye { transform: translateY(1px); filter: brightness(0.92); }
-.ms-eye-svg { width: 100%; height: 100%; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.7)); }
+.ms-eye { position: relative; overflow: hidden; }
+/* Xấp bài chiếm ~72% ô: ảnh 1536×1024, xấp (alpha>200) rộng 663, tâm (761,5; 484,5). */
+.ms-eye-img { position: absolute; left: calc(50% - 2.15rem); top: calc(50% - 1.368rem); width: 4.337rem; max-width: none; pointer-events: none; }
 .ms-look-text { max-width: 3.3rem; font-family: var(--lor-cond); font-size: 0.72rem; font-weight: 700; line-height: 1.05; letter-spacing: 0.05em; text-align: center; text-transform: uppercase; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
 
 .ms-foot { position: relative; z-index: 1; display: grid; justify-items: end; gap: 0.5rem; padding: 0.4rem 0.2rem 0; animation: ms-fade 0.45s ease-out 1s both; }
