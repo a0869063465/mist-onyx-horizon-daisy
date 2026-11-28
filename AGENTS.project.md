@@ -88,3 +88,9 @@ Hiệu ứng "Khi triệu hồi" của một quái chỉ chạy khi chính quái
 Chữ "lượt" trên lá bài luôn là lượt chung (cả hai bên đánh xong mới tính 1 lượt), không phải lượt riêng của người chơi. Không hỏi lại.
 
 "Đòn tấn công" trên lá bài nói chung luôn gồm cả đòn đánh thường lẫn skill (chủ game 27/11, quy ước chung). Không hiểu thành chỉ đòn đánh thường.
+
+Từ vựng chiến đấu (chủ game 28/11, dùng đúng nghĩa này khi đọc chữ lá và viết luật):
+- Tấn công: lao lên đánh, gồm đánh tay (đánh thường) và skill.
+- Ra đòn: bất cứ lúc nào đánh tay, kể cả đánh trả.
+- Tham gia giao tranh: dù chủ động lao lên hay bị nhắm tới đều là giao tranh.
+- Trả đòn: cả skill lẫn ra đòn khi đánh trả sau khi bị tấn công mà còn sống.
