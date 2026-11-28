@@ -131,6 +131,8 @@ import {
   evolveBird,
   answerRhino,
   rhinoProgress,
+  BEAUTY_CAP,
+  isSister,
   answerWile,
   WILE_CARDS,
   FREE_WILE_CARDS,
@@ -10932,6 +10934,8 @@ function fieldCount(mon: FieldMon, allies: Array<FieldMon | null>): number | str
         ? allies.reduce((sum, unit) => sum + (unit && unit.cardId === (mon.cardId === "kazura" ? "kizuran" : "kazura") && unit.hp > 0 ? (unit.stored ?? 0) : 0), 0) || ""
       : clockForm(mon.cardId) && !mon.lurk
         ? mon.clockLeft ?? 2
+      : (mon.cardId === "my-dieu-nhan" || isSister(mon.cardId)) && (mon.beauty?.length ?? 0) > 0
+        ? `${mon.beauty!.length}/${BEAUTY_CAP}`
       : mon.cardId === "te-giac-be-con"
         ? rhinoProgress(mon) ?? ""
       : mon.cardId === "ken-ngai"
@@ -10953,6 +10957,11 @@ const COUNT_ICON: Record<string, string> = {
   "kizuran": "heart-shield",
   "ken-ngai": "butterfly",
   "te-giac-be-con": "round-star",
+  // Càng xinh đẹp (chủ game 29/11): số lớp đang có x/3, chung icon cho Harpie Lady và 3 chị em.
+  "my-dieu-nhan": "beauty-sword",
+  "harpie-chi-ca": "beauty-sword",
+  "harpie-chi-thu": "beauty-sword",
+  "harpie-em-ut": "beauty-sword",
   "con-thinh-no-cua-hai-vuong": "guardian-shield",
   "hiep-si-ho-ve": "growth",
   "chien-binh-rong": "scale-mail",
