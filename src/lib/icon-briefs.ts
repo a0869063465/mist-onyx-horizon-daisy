@@ -281,7 +281,15 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "harpie-roi-dien":
         return ["Huỷ skill của quái thú nhắm vào Harpie Lady", "+1 công vĩnh viễn", "Cô trả đòn trực tiếp lên kẻ ra đòn"];
       case "harpie-thoi-bay":
-        return ["Chọn 1 Harpie Lady", "Huỷ 1 lá phép ngẫu nhiên trên tay đối thủ"];
+        return ["Chọn 1 Harpie Lady", "Huỷ 2 lá phép ngẫu nhiên trên tay đối thủ"];
+      case "giap-va-vuot":
+        return ["Huỷ đòn đánh thường nhắm vào quái thú đó", "+1 thủ vĩnh viễn", "Quái đó trả đòn ngay bằng sát thương phép", "Quái phát động bị khoá hành động"];
+      case "roi-dien":
+        return ["Huỷ skill của quái thú nhắm vào quái đồng minh", "+1 công vĩnh viễn", "Quái đó trả đòn trực tiếp lên kẻ ra đòn", "Quái phát động bị khoá hành động"];
+      case "thoi-bay":
+        return ["Chọn 1 quái thú phát động", "Huỷ 2 lá phép ngẫu nhiên trên tay đối thủ", "Quái phát động bị khoá hành động"];
+      case "me-hoac":
+        return ["Chọn 1 quái thú phát động", "Quái địch đánh thường vào 1 đồng minh", "Được chọn chính quái phát động", "Quái phát động bị khoá hành động"];
       case "harpie-me-hoac":
         return ["Chọn 1 Harpie Lady phát động", "Quái địch đánh thường vào 1 đồng minh", "Được chọn chính cô"];
       case "hoi-sinh-quai-thu":

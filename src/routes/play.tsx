@@ -128,9 +128,11 @@ import {
   evolveBird,
   answerWile,
   WILE_CARDS,
+  FREE_WILE_CARDS,
   isWileCard,
+  isHarpieWile,
   wileReady,
-  wileBirds,
+  wileUsers,
   charmCode,
   REVIVE_CARD,
   PRISM_CARD,
@@ -1053,7 +1055,12 @@ function spellAimOf(id: string): "foe" | "ally" | undefined {
 }
 /** Spells that wait as an icon in the middle of the board while their target is picked (chủ game 30/10; Phục kích first,
  *  the others once the owner has seen it). */
-const AIM_MARK = new Set(["phuc-kich", "ngan-chan-phong-ngu", "hop-ma-thuat", "qua-trung-thien-su", DUO_CARD, SPRING, SPRING_WORN, WILE_CARDS.gust, WILE_CARDS.charm]);
+const AIM_MARK = new Set(["phuc-kich", "ngan-chan-phong-ngu", "hop-ma-thuat", "qua-trung-thien-su", DUO_CARD, SPRING, SPRING_WORN, WILE_CARDS.gust, WILE_CARDS.charm, FREE_WILE_CARDS.gust, FREE_WILE_CARDS.charm]);
+/** Loại lá phép kiểu Harpie (của Harpie Lady hoặc bản cho mọi quái, chủ game 27/11). */
+function wileOf(id: string | null | undefined): "armor" | "gust" | "charm" | "lash" | null {
+  for (const key of ["armor", "gust", "charm", "lash"] as const) if (id === WILE_CARDS[key] || id === FREE_WILE_CARDS[key]) return key;
+  return null;
+}
 
 /** Suối nguồn sinh mệnh (chủ game 25/11): siêu tốc, dùng được ở lượt chính lẫn lúc đáp trong chuỗi; nhắm 1 đồng minh. */
 function isSpring(id: string) {
@@ -1247,6 +1254,8 @@ const ANSWER_SPELLS = new Set([
   DUO_CARD,
   WILE_CARDS.armor,
   WILE_CARDS.lash,
+  FREE_WILE_CARDS.armor,
+  FREE_WILE_CARDS.lash,
   REVIVE_CARD,
   PRISM_CARD,
 ]);
@@ -1280,7 +1289,7 @@ function spellCanAnswer(id: string, duel: Duel): boolean {
   // Song sát: tự phát động, chờ trong chuỗi như Phục kích (chủ game 25/11).
   if (id === DUO_CARD) return duel.hold?.priority !== undefined && duoReady(duel, duel.hold.priority);
   // Lá phép Harpie Lady và Hồi sinh quái thú (chủ game 26/11): chờ trong chuỗi như Bẫy thú.
-  if (id === WILE_CARDS.armor || id === WILE_CARDS.lash) return duel.hold?.priority !== undefined && wileReady(duel, duel.hold.priority, id);
+  if (wileOf(id) === "armor" || wileOf(id) === "lash") return duel.hold?.priority !== undefined && wileReady(duel, duel.hold.priority, id);
   if (id === REVIVE_CARD) return duel.hold?.priority !== undefined && reviveReady(duel, duel.hold.priority);
   // Kính vạn hoa (chủ game 26/11): siêu tốc, dùng được trong chuỗi khi còn quái sao chép được hoặc Harpie Lady trong bộ.
   if (id === PRISM_CARD) return duel.hold?.priority !== undefined && prismPicks(duel, duel.hold.priority).length > 0;
@@ -4657,27 +4666,30 @@ function PlayPage() {
     }
     if (!isWileCard(id)) return;
     if (!wileReady(duel, viewer, id)) {
-      holdNotice(id === WILE_CARDS.armor ? "Giáp và Vuốt chỉ dùng khi Harpie Lady chưa hành động bị đòn đánh thường nhắm vào." : id === WILE_CARDS.lash ? "Roi điện chỉ dùng khi Harpie Lady chưa hành động bị kỹ năng của 1 quái thú nhắm tới." : "Cần 1 Harpie Lady chưa hành động trên sân.");
+      const who = isHarpieWile(id) ? "Harpie Lady" : "quái thú đồng minh";
+      holdNotice(wileOf(id) === "armor" ? `${spellCard(id)?.name ?? "Giáp và Vuốt"} chỉ dùng khi ${who} chưa hành động bị đòn đánh thường nhắm vào.` : wileOf(id) === "lash" ? `${spellCard(id)?.name ?? "Roi điện"} chỉ dùng khi ${who} chưa hành động bị kỹ năng của 1 quái thú nhắm tới.` : `Cần 1 ${who} chưa hành động trên sân.`);
       return;
     }
-    if (id === WILE_CARDS.armor || id === WILE_CARDS.lash) {
+    if (wileOf(id) === "armor" || wileOf(id) === "lash") {
       apply(castSpell(duel, index, null));
       return;
     }
-    const birds = wileBirds(duel, viewer);
-    if (id === WILE_CARDS.gust && birds.length === 1) {
+    const birds = wileUsers(duel, viewer, id);
+    const who = isHarpieWile(id) ? "Harpie Lady" : "quái thú đồng minh";
+    if (wileOf(id) === "gust" && birds.length === 1) {
       apply(castSpell(duel, index, null, false, birds[0]));
       return;
     }
     playCue("chain");
     setAim({ kind: "spell", index, spellId: id });
-    holdNotice(id === WILE_CARDS.gust ? "Chọn 1 Harpie Lady." : "Chọn 1 quái địch.");
+    holdNotice(wileOf(id) === "gust" ? `Chọn 1 ${who}.` : "Chọn 1 quái địch.");
   }
   /** Mê hoặc: bấm quái trong lúc chọn (địch → đồng minh → Harpie Lady phát động). */
   function wileTap(mon: FieldMon, side: Side) {
     if (!duel || aim?.kind !== "spell") return;
-    const birds = wileBirds(duel, viewer);
-    if (aim.spellId === WILE_CARDS.gust) {
+    const birds = wileUsers(duel, viewer, aim.spellId);
+    const who = isHarpieWile(aim.spellId) ? "Harpie Lady" : "quái thú đồng minh";
+    if (wileOf(aim.spellId) === "gust") {
       if (side === viewer && birds.includes(mon.uid)) {
         const index = aim.index;
         setAim(null);
@@ -4689,7 +4701,7 @@ function PlayPage() {
     if (side !== viewer) {
       if (aim.wile) return;
       setAim({ ...aim, from: mon.uid });
-      holdNotice("Chọn 1 quái thú đồng minh bị đánh (được là chính Harpie Lady).");
+      holdNotice(isHarpieWile(aim.spellId) ? "Chọn 1 quái thú đồng minh bị đánh (được là chính Harpie Lady)." : "Chọn 1 quái thú đồng minh bị đánh (kể cả quái phát động).");
       return;
     }
     if (!aim.from) {
@@ -4709,7 +4721,7 @@ function PlayPage() {
         return;
       }
       setAim({ ...aim, wile: { ally: mon.uid } });
-      holdNotice("Chọn Harpie Lady phát động phép.");
+      holdNotice(`Chọn ${who} phát động phép.`);
       return;
     }
     if (birds.includes(mon.uid)) cast(mon.uid, aim.wile.ally!);
@@ -5348,13 +5360,13 @@ function PlayPage() {
       else each(viewer, (mon) => harmShift(mon));
       return keys;
     }
-    if (id === WILE_CARDS.gust) {
-      const birds = wileBirds(duel, viewer);
+    if (wileOf(id) === "gust") {
+      const birds = wileUsers(duel, viewer, id);
       each(viewer, (mon) => birds.includes(mon.uid));
       return keys;
     }
-    if (id === WILE_CARDS.charm) {
-      const birds = wileBirds(duel, viewer);
+    if (wileOf(id) === "charm") {
+      const birds = wileUsers(duel, viewer, id);
       if (aim?.kind === "spell" && aim.wile) each(viewer, (mon) => birds.includes(mon.uid));
       else if (!from) each(foeSide, (mon) => mon.hp > 0);
       else each(viewer, (mon) => mon.hp > 0);
@@ -5394,7 +5406,7 @@ function PlayPage() {
   /** The spell being aimed now (dragged, or picked with Use), if it takes a target. */
   function spellAim(): { id: string; index: number; from?: string } | null {
     if (drag?.kind === "spell") return spellAimOf(drag.spellId) ? { id: drag.spellId, index: drag.index } : null;
-    if (aim?.kind === "spell" && (spellAimOf(aim.spellId) || aim.spellId === "phan-nguyen" || aim.spellId === "hop-ma-thuat" || aim.spellId === DUO_CARD || aim.spellId === WILE_CARDS.gust || aim.spellId === WILE_CARDS.charm)) return { id: aim.spellId, index: aim.index, from: aim.from };
+    if (aim?.kind === "spell" && (spellAimOf(aim.spellId) || aim.spellId === "phan-nguyen" || aim.spellId === "hop-ma-thuat" || aim.spellId === DUO_CARD || wileOf(aim.spellId) === "gust" || wileOf(aim.spellId) === "charm")) return { id: aim.spellId, index: aim.index, from: aim.from };
     return null;
   }
 
@@ -5552,7 +5564,7 @@ function PlayPage() {
     if (cast) {
       // Phép có mục tiêu (V8B): only the monsters it can take glow; the others on its side are marked as not pickable.
       const keys = spellKeys(cast.id, cast.index, cast.from);
-      const onFoe = cast.id === WILE_CARDS.gust ? false : cast.id === WILE_CARDS.charm ? !cast.from && !(aim?.kind === "spell" && aim.wile) : cast.id === DUO_CARD ? !cast.from : cast.id === "phan-nguyen" || cast.id === "hop-ma-thuat" ? Boolean(cast.from) : spellAimOf(cast.id) === "foe";
+      const onFoe = wileOf(cast.id) === "gust" ? false : wileOf(cast.id) === "charm" ? !cast.from && !(aim?.kind === "spell" && aim.wile) : cast.id === DUO_CARD ? !cast.from : cast.id === "phan-nguyen" || cast.id === "hop-ma-thuat" ? Boolean(cast.from) : spellAimOf(cast.id) === "foe";
       const plan = { keys, foe: onFoe, you: !onFoe, caster: "" };
       planCache.current = { duel, aim, uid, plan };
       return plan;
@@ -6428,7 +6440,7 @@ function PlayPage() {
       }
       return;
     }
-    if (aim?.kind === "spell" && (aim.spellId === WILE_CARDS.gust || aim.spellId === WILE_CARDS.charm)) {
+    if (aim?.kind === "spell" && (wileOf(aim.spellId) === "gust" || wileOf(aim.spellId) === "charm")) {
       wileTap(mon, side);
       return;
     }
