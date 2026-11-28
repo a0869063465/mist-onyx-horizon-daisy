@@ -8,7 +8,7 @@ import { plainCopy } from "@/lib/copy-mark";
 import { Painted } from "@/components/game/painted";
 import { AegisBreak, AegisHold, BoltBurst, BoomBlast, BuffBlast, DisarmBlast, FireBurst, FlareBlast, FOG_MS, FogWipe, HealBlast, LaserBeam, Spectacle, WaterBurst } from "@/components/game/spectacle";
 import { ArenaFx } from "@/components/game/arena-fx";
-import { artSrc, fakeMonsterCard, FORMS, isStill, MONSTERS, monsterCard, SPELLS, SPRING, SPRING_WORN, spellCard, spellSrc, type MonsterCard } from "@/lib/catalog";
+import { artSrc, fakeMonsterCard, FORMS, isStill, MONSTERS, monsterCard, SPELLS, SPRING, SPRING_WORN, spellCard, spellCard as spellCardOf, spellSrc, type MonsterCard } from "@/lib/catalog";
 import { askLabel, attackLabel, chipLabel, MONSTER_CHIPS } from "@/lib/card-edits";
 import { aimTorch, lightTorch, type TorchBox, type TorchState } from "@/lib/torch";
 import { blueStart, boardAspect, boardCut, boardRatio, byBoard, planCut, redEnd, rh, ry, sameCut, setBoardCut, NO_CUT, type BoardCut } from "@/lib/board-cut";
@@ -3491,7 +3491,8 @@ function PlayPage() {
     if (foeAct?.cardId) {
       const actor = foeAct.actor as Side;
       if (foeAct.kind === "spell") {
-        const card = SPELLS.find((spell) => spell.id === foeAct.cardId);
+        // Lá phép nhóm biến hình (Long thần hoàn, Harpie…) nằm ngoài SPELLS: tra bằng spellCard để bảng tóm tắt 8 giây vẫn hiện.
+        const card = spellCardOf(foeAct.cardId);
         const brief = spellBrief(duel, foeAct.cardId, actor).split("\n").slice(1).filter(Boolean);
         if (card) {
           setFoeNote({ key: foeAct.id, head: { name: card.name, tone: speedTone(card.id), art: spellSrc(card.id), who: tr("Phép của đối thủ") }, lines: brief });

@@ -1158,6 +1158,7 @@ export const PENDING_NOTES: string[] = [
   "Rồng bọc trứng bỏ dòng chữ Linh hoạt trên lá, chỉ còn Thế công và Thế thủ. Cách chơi không đổi.",
   "Long thần hoàn có Linh hoạt: mỗi lần đổi dạng hồi 1 máu, +1 công cho đòn kế. Dạng giữ đến khi ra đòn xong (kể cả trả đòn). Đủ 3 sao được +1 công, +2 máu.",
   "Long thần hoàn đủ 3 sao có thêm Phượng hoàng long thần hiệu, Nguyệt quang long thần hiệu, Kiếm vương long thần hiệu. Lá Long thần hoàn trên tay thành Transform khi trên sân đã có Long thần hoàn.",
+  "Đối thủ tung lá biến hình của Long thần hoàn thì hiện bảng tóm tắt lá phép trong 8 giây.",
 ];
 
 function remarkOf(notes: string[]) {
