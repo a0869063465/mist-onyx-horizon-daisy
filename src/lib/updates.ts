@@ -1157,6 +1157,7 @@ export const PENDING_NOTES: string[] = [
   "Thêm quái Long thần hoàn: Biến hoá chọn 1 lá biến hình lên tay. Bạch hổ long thần hoàn đóng băng quái bị ra đòn, Cuồng quyền long thần hoàn hồi máu và tăng phòng ngự, Huy sư long thần hoàn phá huỷ quái ẩn.",
   "Rồng bọc trứng bỏ dòng chữ Linh hoạt trên lá, chỉ còn Thế công và Thế thủ. Cách chơi không đổi.",
   "Long thần hoàn có Linh hoạt: mỗi lần đổi dạng hồi 1 máu, +1 công cho đòn kế. Dạng giữ đến khi ra đòn xong (kể cả trả đòn). Đủ 3 sao được +1 công, +2 máu.",
+  "Long thần hoàn đủ 3 sao có thêm Phượng hoàng long thần hiệu, Nguyệt quang long thần hiệu, Kiếm vương long thần hiệu. Lá Long thần hoàn trên tay thành Transform khi trên sân đã có Long thần hoàn.",
 ];
 
 function remarkOf(notes: string[]) {
