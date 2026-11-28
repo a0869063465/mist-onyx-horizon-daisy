@@ -51,7 +51,7 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   "dau-si-bo-tot": [P("Chiến lợi phẩm", "charging-bull")],
   "trieu-hoi-ac-ma": [P("Khế ước ác ma", "pentagram-rose"), A("Sấm địa ngục", "lightning-flame")],
   "ky-si-bong-toi": [PP("Kỵ pháp", "mounted-knight", "khi giáp lá cà"), joined(PP("Chiến ý", "sword-brandish", "chiến ý")), R("Hiến Tế", "swords-shield")],
-  "yeu-tinh-chuc-phuc": [P("Lời chúc phúc của tinh linh", "fairy-wand"), A("Hỗ công", "crossed-swords"), S("Hộ thủ", "checked-shield")],
+  "yeu-tinh-chuc-phuc": [P("Lời chúc phúc của tinh linh", "fairy-wand"), A("Hỗ công", "crossed-swords"), S("Hộ thủ", "ward-heart")],
   "mo-voi-ma-mut": [slow(R("Nguyền rủa", "animal-skull")), P("Ác linh", "ghost")],
   "ong-khong-lo": [A("Kim châm tê liệt", "bee")],
   "linh-chien-da-khong-lo": [P("Tường thành", "stone-wall")],
@@ -63,9 +63,10 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   "quai-thu-thien-su": [P("Cầu nguyện", "prayer"), P("Ân huệ thiên sứ", "angel-wings")],
   "tinh-linh-dan-hac": [P("Tiếng nhạc du dương", "harp")],
   "thien-su-vo-hinh": [P("Mũi tên thiên sứ", "cupidon-arrow")],
-  "te-giac-be-con": [A("Thăng cấp", "rhinoceros-horn")],
-  "te-giac-hieu-thang": [A("Thăng cấp", "rhinoceros-horn")],
-  "te-giac-chien-binh": [P("Tinh thần chiến binh", "rhino-banner")],
+  // Tê giác (chủ game 27/11): tiến hoá tự động theo sát thương ra đòn, không còn nút Thăng cấp.
+  "te-giac-be-con": [P("Tiến hoá", "round-star")],
+  "te-giac-hieu-thang": [P("Vào đây", "rhinoceros-horn"), P("Tiến hoá", "round-star")],
+  "te-giac-chien-binh": [P("Xông trận", "rhino-banner")],
   "phu-thuy-ti-hon": [A("Cầu sấm", "focused-lightning")],
   "phu-thuy-tap-su": [A("Cầu sấm", "focused-lightning")],
   "phu-thuy-bac-thay": [A("Cầu sấm", "focused-lightning")],
@@ -86,7 +87,7 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   "ke-san-moi-tu-than": [P("Kẻ săn mồi tử thần", "grim-reaper")],
   "sat-nhan-bat-giu": [A("Bắt Giữ", "manacles")],
   "kraken": [SP("Đắm tàu", "kraken-tentacle", "tấn công vật lý vào ta"), NOTE("lưu ý")],
-  "nang-va-gio": [S("Gió dịu đi", "whirlwind"), slow(A("Nắng ấm lên", "flame-spin"))],
+  "nang-va-gio": [S("Gió dịu đi", "fluffy-cloud"), slow(A("Nắng ấm lên", "sun-rays"))],
   "rua-may-ban-da": [slow(A("Pháo kích", "cannon-shot"))],
   "kazura": [P("Săn bắt vì bạn", "hunting-bolas"), NOTE("điểm số phía trên", "không thể bị chọn làm mục tiêu")],
   "kizuran": [S("Chịu đòn vì bạn", "heart-shield"), NOTE("số cam:", "điểm do kazura kiếm được")],
@@ -110,8 +111,8 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   ],
   "rong-con": [A("Hơi thở rồng", "dragon-breath")],
   "chien-binh-ky-nhong": [P("Linh hoạt", "flex-wings")],
-  "qua-trung-sinh-menh": [buff(A("Sinh mệnh mới", "card-exchange"))],
-  "tu-than-cua-nhung-la-bai": [P("Gặt hồn", "grim-reaper")],
+  "qua-trung-sinh-menh": [buff(A("Sinh mệnh mới", "life-cards"))],
+  "tu-than-cua-nhung-la-bai": [P("Gặt hồn", "scythe-card")],
   "dong-ho-kho-doan": [P("Tiktok", "sands-of-time")],
   "dong-ho-hung-bao": [P("Tiktok", "sands-of-time")],
   "dong-ho-mong-manh": [P("Tiktok", "sands-of-time")],
@@ -120,18 +121,19 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   "chien-binh-rong": [P("Vảy rồng", "scale-mail")],
   "ma-dao-si": [A("Ma đạn", "bolt-spell-cast")],
   "loi-nguyen-cua-rong": [A("Địa ngục lửa", "fire-ring")],
-  "thien-than-be-nho": [A("Thiên thần hộ mệnh", "angel-outfit"), S("Tinh linh bé nhỏ", "fairy")],
+  "thien-than-be-nho": [A("Tinh linh hộ mệnh", "angel-outfit"), S("Tinh linh bé nhỏ", "fairy")],
   "hiep-si-cua-vua": [P("Khiên", "checked-shield"), A("Kiếm", "attack-sword")],
-  "hiep-si-ho-ve": [QUEEN, KING, KNIGHT, S("Kiếm hộ vệ", "sword-in-stone"), PP("Học tập", "open-book", "- học tập"), PP("Trưởng thành", "growth", "- trưởng thành"), NOTE("số màu cam và tím")],
+  // Hiệp sĩ hộ vệ (chủ game 27/11): Lời thề, Khiên, Điều động. Icon dùng chung tạm: Lời thề = shaking-hands, Điều động = card-exchange (chủ game sẽ vẽ riêng).
+  "hiep-si-ho-ve": [P("Lời thề", "oath-swords"), P("Khiên", "checked-shield"), S("Điều động", "card-exchange")],
   "hiep-si-cua-hau": [P("Khiên", "checked-shield"), A("Kiếm", "energy-sword")],
   "hiep-si-huyen-bi": [P("Khiên toàn năng", "magic-shield"), A("Tấn công", "sword-clash"), S("Phòng ngự", "shield-reflect"), A("Đàm phán", "shaking-hands")],
   // Harpie Lady (chủ game 21/11): Giảo hoạt đứng đầu, 4 kỹ năng giữ nguyên, Tiến hoá cuối cùng (chữ theo chữ lá chủ game viết).
-  "my-dieu-nhan": [P("Giảo hoạt", "card-draw"), S("Giáp và Vuốt", "harpy"), slow(A("Thổi bay", "whirlwind")), slow(A("Mê hoặc", "charm")), S("Roi điện", "electric-whip")], // Tiến hoá tạm ẩn (chủ game 26/11)
+  "my-dieu-nhan": [P("Giảo hoạt", "card-draw"), S("Giáp và Vuốt", "harpy"), slow(A("Thổi bay", "whirlwind")), slow(A("Mê hoặc", "charm")), S("Roi điện", "electric-whip"), P("Càng xinh đẹp", "beauty-sword")], // Tiến hoá tạm ẩn (chủ game 26/11),
   // Chị em Harpie (chủ game 26/11): lá dung hợp và 3 lá trên sân, mỗi lá thêm 1 skill riêng.
   "chi-em-harpie": [P("Chị em", "angel-wings")],
-  "harpie-chi-ca": [buff(A("Động viên", "dong-vien")), P("Giảo hoạt", "card-draw"), S("Giáp và Vuốt", "harpy"), slow(A("Thổi bay", "whirlwind")), slow(A("Mê hoặc", "charm")), S("Roi điện", "electric-whip"), P("Chị em", "angel-wings")],
-  "harpie-chi-thu": [slow(A("Máu chiến", "mau-chien")), P("Giảo hoạt", "card-draw"), S("Giáp và Vuốt", "harpy"), slow(A("Thổi bay", "whirlwind")), slow(A("Mê hoặc", "charm")), S("Roi điện", "electric-whip"), P("Chị em", "angel-wings")],
-  "harpie-em-ut": [slow(A("Hoá đá", "hoa-da")), P("Giảo hoạt", "card-draw"), S("Giáp và Vuốt", "harpy"), slow(A("Thổi bay", "whirlwind")), slow(A("Mê hoặc", "charm")), S("Roi điện", "electric-whip"), P("Chị em", "angel-wings")],
+  "harpie-chi-ca": [buff(A("Động viên", "dong-vien")), P("Giảo hoạt", "card-draw"), S("Giáp và Vuốt", "harpy"), slow(A("Thổi bay", "whirlwind")), slow(A("Mê hoặc", "charm")), S("Roi điện", "electric-whip"), P("Càng xinh đẹp", "beauty-sword"), P("Chị em", "angel-wings")],
+  "harpie-chi-thu": [slow(A("Máu chiến", "mau-chien")), P("Giảo hoạt", "card-draw"), S("Giáp và Vuốt", "harpy"), slow(A("Thổi bay", "whirlwind")), slow(A("Mê hoặc", "charm")), S("Roi điện", "electric-whip"), P("Càng xinh đẹp", "beauty-sword"), P("Chị em", "angel-wings")],
+  "harpie-em-ut": [slow(A("Hoá đá", "hoa-da")), P("Giảo hoạt", "card-draw"), S("Giáp và Vuốt", "harpy"), slow(A("Thổi bay", "whirlwind")), slow(A("Mê hoặc", "charm")), S("Roi điện", "electric-whip"), P("Càng xinh đẹp", "beauty-sword"), P("Chị em", "angel-wings")],
   "nu-chua-dieu-nhan": [S("Giáp và Vuốt", "harpy"), slow(A("Thổi bay", "whirlwind")), slow(A("Mê hoặc", "charm")), slow(A("Dụ dỗ", "lips")), S("Roi điện", "electric-whip"), NOTE("mỗi kỹ năng", "đủ 4 kỹ năng")],
   "nu-chua-dieu-nhan-hoan-my": [P("Giáp phản", "spiked-shell"), slow(A("Gió xoáy", "tornado")), slow(A("Dụ dỗ", "lips")), A("Roi sấm", "lightning-branches")],
   "the-than-cua-shien": [SP("Thế thân trên sân", "ninja-heroic-stance", "- trên sân"), SP("Thế thân trên tay", "card-exchange", "- trên tay")],
@@ -262,10 +264,10 @@ function skillsOfRaw(cardId: string, text: string): SkillShown[] {
 
 /**
  * Names the duel gives a skill (its notices, the buttons on the field) where the card text, and so the sheet, calls it
- * otherwise. A shield of Nàng tiên giữ khoá (the rules name it after her) is her Thiên thần hộ mệnh.
+ * otherwise. A shield of Nàng tiên giữ khoá (the rules name it after her) is her Tinh linh hộ mệnh.
  */
 const CAST_NAMES: Record<string, Record<string, string>> = {
-  "thien-than-be-nho": { "nàng tiên giữ khoá": "Thiên thần hộ mệnh", "khiên vật lý": "Thiên thần hộ mệnh", "khiên phép": "Thiên thần hộ mệnh", "đỡ hộ": "Tinh linh bé nhỏ" },
+  "thien-than-be-nho": { "nàng tiên giữ khoá": "Tinh linh hộ mệnh", "lá chắn": "Tinh linh hộ mệnh" },
   "the-than-cua-shien": { "thế thân": "Thế thân trên sân" },
   kizuran: { "vì anh em": "Chịu đòn vì bạn" },
 };

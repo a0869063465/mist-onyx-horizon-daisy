@@ -290,12 +290,12 @@ export const CARD_CLOCK: Record<string, CardClock> = {
     "atk": 2,
     "def": 0,
     "mdef": 0,
-    "hp": 3,
-    "text": "5526a243",
+    "hp": 2,
+    "text": "7ba06bc",
     "added": null,
-    "powerAt": null,
-    "powerTone": null,
-    "shiftAt": null
+    "powerAt": "2026-11-27",
+    "powerTone": "down",
+    "shiftAt": "2026-11-27"
   },
   "phu-thuy-ti-hon": {
     "kind": "monster",
@@ -739,11 +739,11 @@ export const CARD_CLOCK: Record<string, CardClock> = {
     "def": 0,
     "mdef": 0,
     "hp": 1,
-    "text": "3dec5047",
+    "text": "bc3b6a67",
     "added": "2026-10-05",
     "powerAt": null,
     "powerTone": null,
-    "shiftAt": null
+    "shiftAt": "2026-11-29"
   },
   "hiep-si-cua-vua": {
     "kind": "monster",
@@ -763,15 +763,15 @@ export const CARD_CLOCK: Record<string, CardClock> = {
     "kind": "monster",
     "stars": 3,
     "mana": 1,
-    "atk": 2,
+    "atk": 4,
     "def": 0,
     "mdef": 0,
-    "hp": 2,
-    "text": "8aa7ff44",
+    "hp": 4,
+    "text": "6cb01928",
     "added": "2026-10-11",
-    "powerAt": "2026-10-14",
+    "powerAt": "2026-11-27",
     "powerTone": "up",
-    "shiftAt": "2026-10-12"
+    "shiftAt": "2026-11-27"
   },
   "hiep-si-cua-hau": {
     "kind": "monster",
@@ -1158,26 +1158,26 @@ export const CARD_CLOCK: Record<string, CardClock> = {
     "atk": 3,
     "def": 1,
     "mdef": 1,
-    "hp": 4,
-    "text": "f0084053",
+    "hp": 3,
+    "text": "4ac707ff",
     "added": null,
-    "powerAt": null,
-    "powerTone": null,
-    "shiftAt": null
+    "powerAt": "2026-11-27",
+    "powerTone": "down",
+    "shiftAt": "2026-11-27"
   },
   "te-giac-chien-binh": {
     "kind": "monster",
     "stars": 3,
     "mana": 0,
-    "atk": 5,
+    "atk": 4,
     "def": 2,
     "mdef": 2,
     "hp": 5,
-    "text": "74cd52e4",
+    "text": "42d6055f",
     "added": null,
-    "powerAt": null,
-    "powerTone": null,
-    "shiftAt": null
+    "powerAt": "2026-11-27",
+    "powerTone": "down",
+    "shiftAt": "2026-11-27"
   },
   "sam-set-tan-the": {
     "kind": "spell",
@@ -1762,6 +1762,20 @@ export const CARD_CLOCK: Record<string, CardClock> = {
     "mdef": 0,
     "hp": 0,
     "text": "943586c9",
+    "added": null,
+    "powerAt": null,
+    "powerTone": null,
+    "shiftAt": null
+  },
+  "bao-ho": {
+    "kind": "spell",
+    "stars": 0,
+    "mana": 0,
+    "atk": 0,
+    "def": 0,
+    "mdef": 0,
+    "hp": 0,
+    "text": "d268e1bf",
     "added": null,
     "powerAt": null,
     "powerTone": null,

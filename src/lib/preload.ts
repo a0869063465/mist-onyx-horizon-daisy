@@ -29,7 +29,7 @@ export function flatFx(): boolean {
 }
 
 /** Alpha clips that have a black-background MP4 twin (the box clip has none). */
-const FLAT_TWINS = /\/(fx\/(dai-hong-thuy|hoi-mau|buff-chi-so|phat-quang|thuy-tru|thuy-no|thuy-xoay)|ui\/atk-(you|foe))\.webm/;
+const FLAT_TWINS = /\/(fx\/(dai-hong-thuy|hoi-mau|buff-chi-so|phat-quang|khien-vo|khien-dung|khien-giu|end-win|end-lose|khien-phep-dung|khien-phep-vo|khien-phep-giu|thuy-tru|thuy-no|thuy-xoay)|ui\/atk-(you|foe))\.webm/;
 export function alphaSrc(src: string): string {
   return flatFx() && FLAT_TWINS.test(src) ? src.replace(".webm", ".mp4") : src;
 }
@@ -76,6 +76,8 @@ function font(): Promise<unknown> {
 
 /** Effect videos, kept as named so the players can ask fxUrl for the same string. */
 export const FX_VIDEOS = [
+  "/fx/end-win.webm?v=1",
+  "/fx/end-lose.webm?v=1",
   "/fx/lua-no.mp4?v=2",
   "/fx/xao-bai-xanh.webm?v=1",
   "/fx/xao-bai-do.webm?v=1",
@@ -83,6 +85,12 @@ export const FX_VIDEOS = [
   "/fx/hoi-mau.webm?v=1",
   "/fx/buff-chi-so.webm?v=1",
   "/fx/phat-quang.webm?v=1",
+  "/fx/khien-vo.webm?v=4",
+  "/fx/khien-dung.webm?v=2",
+  "/fx/khien-giu.webm?v=1",
+  "/fx/khien-phep-dung.webm?v=1",
+  "/fx/khien-phep-vo.webm?v=1",
+  "/fx/khien-phep-giu.webm?v=1",
   "/fx/kuriboh-no.webm?v=1",
   "/fx/vo-hieu.webm?v=1",
   "/fx/suong-mu-hinh1.webm?v=1",

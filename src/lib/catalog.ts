@@ -290,11 +290,11 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Tê giác bé con",
     "stars": 1,
     "gems": 0,
-    "skill": "__**Thăng cấp**__. \nTốn 1 mana để tiến hoá\nMỗi lần thăng cấp đổi tên và chỉ số gốc, hồi 2 máu.",
+    "skill": "__**Tiến hoá**__\nKhi tích luỹ đủ 4 sát thương từ ra đòn. Tự động tiêu hao 1 mana, và tiến hoá thành dạng tiếp theo. Đồng thời tự chuyển bản thân ra vị trí hàng trước.",
     "atk": 2,
     "def": 0,
     "mdef": 0,
-    "hp": 3,
+    "hp": 2,
     "art": "te-giac",
     "strong": "Kiểm soát tốt thì sẽ có quái mạnh ở giai đoạn cực sớm.",
     "weak": "Rất dễ chết và hao tài nguyên nếu dùng sai",
@@ -710,7 +710,7 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Nàng tiên giữ khoá",
     "stars": 1,
     "gems": 1,
-    "skill": "__**Thiên thần hộ mệnh**__\nTạo 1 khiên vật lý hoặc 1 khiên phép cho 1 đồng minh.\nKhiên chỉ chặn đúng loại sát thương đó.\nDính sát thương vật lý hoặc phép thì khiên biến mất.\nSát thương chuẩn không đụng tới khiên.\n\n__**Tinh linh bé nhỏ**__\nKhi ta bị nhắm, quái thú đồng minh có thể đỡ đòn hộ cho ta.",
+    "skill": "__**Tinh linh hộ mệnh**__\nSkill phản ứng\nKhi 1 đồng minh hoặc chính cô bị nhắm đến bởi 1 đòn sát thương, tiêu hao 1 mana để tạo lá chắn cho chúng.\n\n__**Tinh linh bé nhỏ**__\nNội tại: tự tiêu hao 1 mana, tạo lá chắn cho 1 đồng minh đầu tiên lao ra chặn đòn cho cô trong lượt này.",
     "atk": 0,
     "def": 0,
     "mdef": 0,
@@ -737,11 +737,11 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Hiệp sĩ hộ vệ",
     "stars": 3,
     "gems": 1,
-    "skill": "__**Khiên Ân Huệ**__:\n- Ta nhận được lời chúc của hậu, nếu có Hiệp sĩ của hậu trong bộ bài, ban cho ta 1 lá chắn phép vĩnh viễn.\n- Ta nhận được lời chúc của vua, nếu có Hiệp sĩ của vua trong bộ bài, ban cho ta 1 lá chắn vật lý vĩnh viễn.\n- Ta nhận được lời chúc của kỵ sĩ, nếu có Hiệp sĩ hộ vệ trong bộ bài.\n    Khi lá chắn do Khiên Ân Huệ ban tặng bị mất, đầu mỗi lượt của người chơi, ta được nhận ngay 3 điểm thủ (hoặc thủ phép, tuỳ loại khiên đã mất).\n    Cuối lượt đó, khiên đã mất sẽ được hồi lại nếu ta đã gây được loại sát thương ngược với loại khiên ta đã mất.\n\n__**Kiếm hộ vệ**__:\n- Tiêu hao 1 mana, đỡ đòn hộ cho đồng minh hoặc người chơi. \n- Mỗi lá chắn bị vỡ do ta chủ động lao vào sẽ hấp thu lại 60% sát thương.\n- Khi khiên vỡ vì ta chủ động đỡ đòn hoặc chủ động đánh thì sẽ nổ tích tụ trước đó gây sát thương vào kẻ đối đầu, và hồi lại khiên đó vào cuối lượt.\n- Khi chủ động lao vào tấn công hay đỡ đòn, loại sát thương ta gây ra phụ thuộc vào loại khiên ta đã mất trước đó.\n\n-Số màu cam và tím là biệu thị lượng dame sẽ phản lại nếu tự phá vỡ khiên.\n\n__**Học tập và trưởng thành**__:\n- Học tập: Khi có Hiệp sĩ của vua hoặc Hiệp sĩ của hậu trên sân, ta có thể được triệu hồi, bất kể số sao.\n- Trưởng thành: Khi ra sân với đủ 3 sao, cộng thêm 2 công và 3 máu vĩnh viễn.",
-    "atk": 2,
+    "skill": "__**Lời thề**__\nKhi có mặt 1 hiệp sĩ khác trên sân, ta có thể xuất trận như 1 quái thú 2 sao.\nKhi đủ 3 sao, ta nhận thêm 1 phòng ngự và 3 máu.\n\n__**Khiên**__\ntrước lần nhận sát thương đầu tiên trong lượt, ta +4 thủ hoặc thủ phép tuỳ vào sát thương ta sắp nhận.\n\n__**Điều động**__\nTiêu hao 1 mana, skill siêu tốc, lập tức hoán đổi vị trí giữa 1 hiệp sĩ bất kỳ với 1 quái thú khác, khi có 1 quái thú bị nhắm đến bởi 1 đòn tấn công.",
+    "atk": 4,
     "def": 0,
     "mdef": 0,
-    "hp": 2,
+    "hp": 4,
     "art": "hiep-si-ho-ve"
   },
   {
@@ -1080,20 +1080,20 @@ export const FORMS: MonsterCard[] = [
     "name": "Tê giác hiếu thắng",
     "stars": 2,
     "gems": 0,
-    "skill": "__**Thăng cấp:\n**__Lên cấp cuối tiêu 2 mana và hồi 2 máu.\nTăng công, phòng ngự và chỉ số hồi phục vượt trội.",
+    "skill": "__**Vào đây**__\nTa nhận 1 máu vĩnh viễn trước mỗi lần nhận sát thương, và mỗi khi hạ gục 1 kẻ địch.\n\n__**Tiến hoá**__\nKhi tích đủ 8 sát thương từ ra đòn, sẽ tự động tiêu hao 1 mana để tiến hoá thành dạng tiếp theo.\nDi chuyển lên hàng phía trước sau khi tiến hoá xong.",
     "atk": 3,
     "def": 1,
     "mdef": 1,
-    "hp": 4,
+    "hp": 3,
     "art": "te-giac-2"
   },
   {
     "id": "te-giac-chien-binh",
-    "name": "Chiến binh tê giác",
+    "name": "Tê giác chiến binh",
     "stars": 3,
     "gems": 0,
-    "skill": "__**Tinh thần chiến binh**__: \nTăng vĩnh viễn 1 máu tối đa trong mỗi giao tranh.",
-    "atk": 5,
+    "skill": "__**Xông trận**__\nRa đòn: hồi 1 máu và tăng 1 công trong 3 lượt.\nTiêu diệt 1 quái hoặc trước khi chịu đòn, tăng vĩnh viễn 1 máu",
+    "atk": 4,
     "def": 2,
     "mdef": 2,
     "hp": 5,
@@ -1401,6 +1401,13 @@ export const SPELLS: SpellCard[] = [
     "gems": 0,
     "effect": "Phép phản ứng 0 mana\nKhi 1 quái thú đồng minh bị skill của 1 quái thú nhắm tới, chọn quái đó để phát động phép này, huỷ đòn. tăng cho quái thú đông minh đó vĩnh viễn 1 công và trả đòn ngay trực tiếp lên kẻ ra đòn (huỷ đòn trả đòn của quái đồng minh sau đó nữa, nếu có)",
     "picture": "spell:harpie-roi-dien"
+  },
+  {
+    "id": "bao-ho",
+    "name": "Bảo hộ",
+    "gems": 0,
+    "effect": "Phép siêu tốc 0 mana\nBan khiên phép vĩnh viễn cho 1 đồng minh.",
+    "picture": "spell:bao-ho"
   }
 ];
 
@@ -1422,6 +1429,7 @@ const WILE_SPELLS: SpellCard[] = [
 const SPELL_FORMS: SpellCard[] = [{ ...SPELLS.find((card) => card.id === SPRING)!, id: SPRING_WORN }, ...WILE_SPELLS];
 
 /** Cards shown in the collection but not yet playable (rules not built): out of packs, out of decks. */
+/** Lá đã có luật nhưng chưa có tranh/giao diện: chưa vào gói, kho, album. Bảo hộ (chủ game 28/11): chờ tranh + hiệu ứng khiên phép. */
 export const WAITING_CARDS: ReadonlySet<string> = new Set<string>();
 
 const monsterById = new Map([...MONSTERS, ...FORMS].map((card) => [card.id, card]));
@@ -1445,7 +1453,7 @@ export function isWarrior(name: string): boolean {
   return /kiếm sĩ|chiến binh|chiến sĩ/i.test(name);
 }
 
-const ART_REV = "51";
+const ART_REV = "52";
 
 export function librarySrc(picture: string): string {
   if (picture.startsWith("spell:")) return `/art/spells/${picture.slice(6)}.jpg?v=${ART_REV}`;

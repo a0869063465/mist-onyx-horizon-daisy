@@ -98,8 +98,15 @@ export type FieldMon = {
   clash?: { atk: number; def: number; maxHp: number; mdef?: number };
   pact?: boolean;
   seen?: boolean;
-  ward?: "phys" | "spell";
-  wardStay?: boolean;
+  /** Lá chắn (Z4, chủ game 23/11 + 27/11): số lượt chung còn lại (nhận = 2, lượt đang diễn ra tính là lượt 1). Chặn
+   *  trọn một lần ra đòn (đòn đánh, skill, phép gây sát thương; mọi loại sát thương gồm chuẩn, mọi đợt trong cùng lần ra
+   *  đòn) rồi vỡ. Hiệu ứng đi kèm không chặn. Độc, bỏng, nợ chia đợt, phản đòn, sát thương hết vòng không chặn, không vỡ. */
+  aegis?: number;
+  /** Tinh linh bé nhỏ của Nàng tiên giữ khoá (chủ game 28/11): đã tạo khiên cho đồng minh chặn đòn hộ trong lượt chung này. */
+  fairyShot?: boolean;
+  /** Khiên phép (chủ game 28/11): số lượt chung còn lại (`WARD_FOREVER` = vĩnh viễn). Đỡ trọn 1 skill hoặc 1 phép của đối thủ
+   *  nhắm vào quái này hay gây lên cả sân (quái này được loại ra khỏi mọi tác động), rồi mất. Giữ song song với `aegis`. */
+  spellWard?: number;
   veil?: boolean;
   oath?: { phys?: boolean; spell?: boolean };
   oathBack?: { phys?: boolean; spell?: boolean };
@@ -149,6 +156,14 @@ export type FieldMon = {
   revive?: number;
   /** Càng xinh đẹp của Harpie Lady (chủ game 26/11): mỗi phần tử là 1 lần (+1 công, +1 máu tối đa) với số lượt chung còn lại. */
   beauty?: number[];
+  /** Tê giác (chủ game 27/11): sát thương đã gây ra từ ra đòn, tính cho Tiến hoá (đủ thì tự tiến hoá, đếm lại từ 0). */
+  rush?: number;
+  /** Tê giác bé con: số quái bị hạ trong cú đánh làm đủ sát thương tiến hoá, cộng cho dạng mới (chủ game 27/11). */
+  rushKill?: number;
+  /** Tê giác hiếu thắng / chiến binh: máu tối đa đã tăng vĩnh viễn (Vào đây, Xông trận), giữ qua tiến hoá. */
+  grit?: number;
+  /** Xông trận của Tê giác chiến binh: mỗi phần tử là 1 lần +1 công, số lượt chung còn lại (cộng dồn). */
+  rally?: number[];
   /** Hàng sau (ô 3–5). Không có là hàng trước. Luôn theo ô đang đứng (`withRows`). */
   row?: "back";
   /** Song sát (chủ game 25/11): phần thủ (p) và thủ phép (s) đã chặn sát thương trong giao tranh Song sát, mất tới khi
@@ -412,7 +427,7 @@ export type Duel = {
   gemWarned?: [boolean, boolean];
   legs?: string | null;
   mends?: { uid: string; n: number }[] | null;
-  swap?: { first: string | null; side: Side; locked?: string | null } | null;
+  swap?: { first: string | null; side: Side; locked?: string | null; knight?: boolean } | null;
   /** Hộp ma thuật: the two monsters standing on each other's field until the round ends (`side` = real owner, `slot` =
    *  their own slot), and once one falls the slot it left on the foreign field, shut until the round ends. */
   box?: { pair: Array<{ uid: string; side: Side; slot: Slot }>; shut?: { side: Side; slot: Slot } | null; seq: number } | null;
@@ -440,6 +455,9 @@ export type Duel = {
     keep?: Record<string, { dim: boolean; blessAtk: number; blessDmg: number; nextDef: number }>;
   } | null;
   birdAsk?: { uid: string; side?: Side } | null;
+  /** Tiến hoá tự động của Tê giác (chủ game 27/11): đủ sát thương + đủ mana thì chủ quái xác nhận dạng mới và ô đứng
+   *  (chỉ 1 nút: hàng trước, hàng trước đầy thì giữ hàng sau). `level` = cấp mới, `slot` = ô sẽ đứng. */
+  rhinoAsk?: { uid: string; side: Side; level: number; slot: Slot } | null;
   /** Giảo hoạt của Harpie Lady: mỗi câu là 1 lần chọn 1 kỹ năng (2 kỹ năng ngẫu nhiên chưa nhận), hỏi lần lượt. */
   wileAsk?: Array<{ side: Side; uid: string; picks: string[] }> | null;
   /** Tay tối đa 7 lá (chủ game 27/11): chỉ trận Vs Máy / online (không Test, Hướng dẫn, Thực chiến). */
@@ -522,7 +540,8 @@ function pileFromField(field: FieldMon): PileMon {
   if (isSister(mon.cardId)) return pileFromField({ ...mon, cardId: SISTERS_CARD, dim: false, used: false });
   const { uid: _uid, lurk: _lurk, ...kept } = mon;
   const sprung = kept.spring ? dropSpring(kept) : kept;
-  const unbeautied = sprung.beauty?.length ? { ...dropBeauty(sprung, sprung.beauty.length), beauty: undefined } : sprung;
+  const unbeautied0 = sprung.beauty?.length ? { ...dropBeauty(sprung, sprung.beauty.length), beauty: undefined } : sprung;
+  const unbeautied = unbeautied0.rally?.length ? { ...dropRally(unbeautied0, unbeautied0.rally.length), rally: undefined } : unbeautied0;
   const saved = unbeautied.revive ? { ...unbeautied, revive: undefined } : unbeautied;
   const cap = saved.maxHp || saved.hp;
   return { id: saved.cardId, maxHp: cap, hp: Math.max(0, Math.min(cap, saved.hp)), saved, ...(saved.fake ? { fake: true } : {}) };
@@ -839,7 +858,6 @@ function freshId(events: MatchEvent[]): string {
 
 const LOOK_KINDS = new Set<TraceEvent["kind"]>(["draw", "summon", "attack-monster", "attack-face", "skill", "spell", "block", "pass", "end-turn", "fuse", "cover", "wall"]);
 const LOOK_SKILLS: Record<string, Array<{ index: number; cast: "self" | "aim" | "declare" }>> = {
-  "te-giac-be-con": [{ index: 0, cast: "self" }],
   "hiep-si-cua-hau": [{ index: 0, cast: "aim" }],
   "mat-do-tan-pha": [{ index: 0, cast: "aim" }],
   "hoa-an-thit-nguoi": [{ index: 0, cast: "aim" }],
@@ -854,7 +872,6 @@ const LOOK_SKILLS: Record<string, Array<{ index: number; cast: "self" | "aim" | 
   "loi-nguyen-cua-rong": [{ index: 0, cast: "aim" }],
   "rong-ac-ma": [{ index: 0, cast: "aim" }],
   "cuc-bong-ma-quai": [{ index: 0, cast: "self" }],
-  "thien-than-be-nho": [{ index: 0, cast: "aim" }, { index: 1, cast: "aim" }],
   "rong-phun-hoa-cau": [{ index: 0, cast: "declare" }, { index: 1, cast: "aim" }],
   "phu-thuy-thoi-gian": [{ index: 0, cast: "aim" }],
   "kiem-si-lua-thieng": [{ index: 0, cast: "aim" }],
@@ -1138,7 +1155,7 @@ function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
   const flashed = booms.length
     ? { ...dodged, boom: { id: (before.boom?.id ?? 0) + 1, uids: [...new Set(booms.map((row) => row.uid))], to: Object.fromEntries(booms.flatMap((row) => (row.to ? [[row.uid, row.to] as const] : []))) } }
     : dodged;
-  const after = settleKin(settleWileCards(settleSeal(settleBird(settleWit(before, wearStones(settleMult(before, markTraps(before, markRites(before, settleLurk(markLurk(before, settleDisarm(settleBox(flashed)), event)), event), event))))))), event.kind === "end-turn");
+  const after = settleKin(settleRhino(settleWileCards(settleSeal(settleBird(settleWit(before, wearStones(settleMult(before, markTraps(before, markRites(before, settleLurk(markLurk(before, settleDisarm(settleBox(flashed)), event)), event), event)))))))), event.kind === "end-turn");
   const start = before.events?.length ?? 0;
   const current = after.events ?? [];
   if (event.kind !== "result" && current.slice(start).some((row) => row.kind === event.kind && row.actor === event.actor)) return after;
@@ -1534,13 +1551,14 @@ function rhinoForm(level: number) {
   const card = monsterCard(RHINO_IDS[Math.min(3, Math.max(1, level)) - 1]);
   const baby = skillText("te-giac-be-con");
   const section = level >= 3 ? (baby.split(/lv\s*3/i)[1] ?? "") : level === 2 ? (baby.split(/lv\s*2/i)[1] ?? "").split(/lv\s*3/i)[0] : "";
-  const text = section || plainCopy(card?.skill || "");
+  // Chỉ số lấy từ lá của dạng đó; chữ kỹ năng (vd "tăng 1 công" của Xông trận) không phải chỉ số gốc.
+  const text = section;
   return {
     name: card?.name ?? "Tê giác",
-    atk: grabNums(text, NUM_ATK)[0] ?? card?.atk ?? 0,
-    def: grabNums(text, NUM_DEF)[0] ?? card?.def ?? 0,
-    mdef: grabNums(text, NUM_MDEF)[0] ?? card?.mdef ?? 0,
-    hp: grabNums(text, NUM_HP)[0] ?? card?.hp ?? 1,
+    atk: (text ? grabNums(text, NUM_ATK)[0] : undefined) ?? card?.atk ?? 0,
+    def: (text ? grabNums(text, NUM_DEF)[0] : undefined) ?? card?.def ?? 0,
+    mdef: (text ? grabNums(text, NUM_MDEF)[0] : undefined) ?? card?.mdef ?? 0,
+    hp: (text ? grabNums(text, NUM_HP)[0] : undefined) ?? card?.hp ?? 1,
   };
 }
 
@@ -1550,16 +1568,246 @@ export function fieldName(mon: { cardId: string; level?: number }): string {
   return monsterCard(mon.cardId)?.name ?? "";
 }
 
-function clashGrow(mon: FieldMon): FieldMon {
-  if (mon.cardId !== "te-giac-be-con" || (mon.level ?? 1) < 3 || mon.hp <= 0 || numb(mon)) return mon;
-  const maxHp = (mon.maxHp || mon.hp) + 1;
-  return { ...mon, maxHp, hp: mon.hp + 1, raised: markRaised(mon, { hp: 1 }) };
+/** Cấp Tê giác của quái (1 bé con, 2 hiếu thắng, 3 chiến binh); 0 nếu không phải Tê giác. */
+function rhinoLevel(mon: { cardId: string; level?: number } | null | undefined): number {
+  if (!mon) return 0;
+  if (mon.cardId === "te-giac-be-con") return Math.min(3, Math.max(1, mon.level ?? 1));
+  if (mon.cardId === "te-giac-hieu-thang") return 2;
+  if (mon.cardId === "te-giac-chien-binh") return 3;
+  return 0;
+}
+
+/** Chữ lá của dạng Tê giác ở cấp `level`. */
+function rhinoText(level: number): string {
+  return skillText(RHINO_IDS[Math.min(3, Math.max(1, level)) - 1]);
+}
+
+/** Tiến hoá: sát thương cần tích (bé con 4, hiếu thắng 8 theo chữ lá). */
+function rhinoNeed(level: number): number {
+  return grabNums(rhinoText(level), /đủ\s*(\d+)\s*sát thương/gi)[0] ?? (level >= 2 ? 8 : 4);
 }
 
 function rhinoRankCost(level: number) {
-  const costs = grabNums(skillText("te-giac-be-con"), /tiêu(?:\s*hao)?\s*(\d+)\s*mana/gi);
-  if (level >= 2) return costs[1] ?? 2;
-  return costs[0] ?? 1;
+  return grabNums(rhinoText(level), /tiêu(?:\s*hao)?\s*(\d+)\s*mana/gi)[0] ?? 1;
+}
+
+/** Tiến độ tiến hoá của Tê giác để hiện trên quái ("2/4"); null khi đã là dạng cuối hoặc không phải Tê giác. */
+export function rhinoProgress(mon: { cardId: string; level?: number; rush?: number }): string | null {
+  const level = rhinoLevel(mon);
+  if (level === 0 || level >= 3) return null;
+  return `${Math.min(rhinoNeed(level), mon.rush ?? 0)}/${rhinoNeed(level)}`;
+}
+
+/** Tê giác hiếu thắng / chiến binh: +n máu tối đa vĩnh viễn, máu hiện tại tăng bằng (Vào đây, Xông trận). */
+function rhinoGrit(mon: FieldMon, n: number): FieldMon {
+  if (n <= 0 || mon.hp <= 0) return mon;
+  return { ...mon, maxHp: (mon.maxHp || mon.hp) + n, hp: mon.hp + n, grit: (mon.grit ?? 0) + n, raised: markRaised(mon, { hp: n }) };
+}
+
+/** Kẻ ra đòn của việc đang chờ (đánh thường hoặc kỹ năng). */
+function blowStriker(pending: Pending): string | null {
+  if (!pending) return null;
+  if (pending.kind === "melee" || pending.kind === "face" || pending.kind === "gnaw") return pending.attacker;
+  if (pending.kind === "beam" || pending.kind === "gnaw-skill") return pending.caster;
+  return null;
+}
+
+/**
+ * Trước khi một việc được giải quyết (chủ game 27/11): Tê giác hiếu thắng / chiến binh +1 máu tối đa vĩnh viễn trước
+ * mỗi lần nhận sát thương (cộng trước; nếu rốt cuộc không nhận sát thương thì trả lại).
+ */
+function rhinoBrace(state: Duel): { state: Duel; braced: Map<string, number> } {
+  const braced = new Map<string, number>();
+  let next = state;
+  for (const side of [0, 1] as const) {
+    const player = next.players[side];
+    if (!player.field.some((mon) => mon && mon.hp > 0 && rhinoLevel(mon) >= 2)) continue;
+    const field = player.field.map((mon) => {
+      if (!mon || mon.hp <= 0 || rhinoLevel(mon) < 2 || numb(mon)) return mon;
+      const body = rhinoGrit(mon, 1);
+      braced.set(mon.uid, body.hp);
+      return body;
+    }) as Player["field"];
+    next = patch(next, side, { ...player, field });
+  }
+  return { state: next, braced };
+}
+
+/** Sau khi giải quyết: Tê giác không mất máu thì trả lại +1 máu tối đa đã cộng trước. */
+function rhinoUnbrace(state: Duel, braced: Map<string, number>): { state: Duel; hurt: Set<string> } {
+  const hurt = new Set<string>();
+  let next = state;
+  for (const side of [0, 1] as const) {
+    const player = next.players[side];
+    let changed = false;
+    const field = player.field.map((mon) => {
+      if (!mon) return mon;
+      const was = braced.get(mon.uid);
+      if (was === undefined) return mon;
+      if (mon.hp < was || mon.hp <= 0) {
+        hurt.add(mon.uid);
+        return mon;
+      }
+      changed = true;
+      const maxHp = Math.max(1, (mon.maxHp || mon.hp) - 1);
+      return { ...mon, maxHp, hp: Math.max(1, Math.min(maxHp, mon.hp - 1)), grit: Math.max(0, (mon.grit ?? 0) - 1), raised: markRaised(mon, { hp: -1 }) };
+    }) as Player["field"];
+    if (changed) next = patch(next, side, { ...player, field });
+  }
+  for (const uid of braced.keys()) {
+    if (!hurt.has(uid) && !next.players.some((player) => player.field.some((mon) => mon?.uid === uid))) hurt.add(uid);
+  }
+  return { state: next, hurt };
+}
+
+/** Sát thương Tê giác vừa gây ra và số quái địch nó hạ, trong một việc vừa giải quyết (`before` → `after`). */
+function rhinoDealt(before: Duel, after: Duel, uid: string, pending: Pending): { dealt: number; kills: number } {
+  const side = ownerSide(before, uid);
+  if (side === null || !pending) return { dealt: 0, kills: 0 };
+  const foe = (1 - side) as Side;
+  const striker = blowStriker(pending) === uid;
+  const parried = !striker && (pending.kind === "melee" || pending.kind === "gnaw") && (before.hold?.blocker ?? pending.defender) === uid;
+  if (!striker && !parried) return { dealt: 0, kills: 0 };
+  const only = parried ? pending.attacker : null;
+  let dealt = 0;
+  let kills = 0;
+  if (striker) dealt += Math.max(0, before.players[foe].hp - after.players[foe].hp);
+  for (const mon of before.players[foe].field) {
+    if (!mon || mon.hp <= 0 || (only && mon.uid !== only)) continue;
+    const now = after.players[foe].field.find((unit) => unit?.uid === mon.uid) ?? null;
+    const left = now ? Math.max(0, now.hp) : 0;
+    dealt += Math.max(0, mon.hp - left);
+    if (!now || now.hp <= 0) kills += 1;
+  }
+  return { dealt, kills };
+}
+
+/**
+ * Chạy một việc có thể gây sát thương (giải quyết đòn/kỹ năng/phép, hết vòng) với luật Tê giác: cộng trước khi nhận
+ * sát thương, Xông trận khi ra đòn, rồi đếm sát thương ra đòn cho Tiến hoá và +1 máu khi hạ gục.
+ */
+let rhinoBusy = false;
+
+function rhinoGuard(state: Duel, run: (from: Duel) => Duel, blow?: Pending, instant = false): Duel {
+  const hasRhino = state.players.some((player) => player.field.some((mon) => mon && mon.hp > 0 && rhinoLevel(mon) > 0));
+  if (rhinoBusy) return run(state);
+  rhinoBusy = true;
+  try {
+    return hasRhino ? rhinoGuarded(state, run, blow ?? state.pending, instant) : run(state);
+  } finally {
+    rhinoBusy = false;
+  }
+}
+
+function rhinoGuarded(state: Duel, run: (from: Duel) => Duel, pending: Pending, instant: boolean): Duel {
+  const brace = rhinoBrace(state);
+  const ran = run(brace.state);
+  if (ran === brace.state) return state;
+  let { state: next } = rhinoUnbrace(ran, brace.braced);
+  // Chỉ khi việc thật sự được giải quyết (không phải chỉ chuyển quyền phản ứng hay mới khai báo) mới tính ra đòn.
+  const waiting = state.hold && ran.pending === state.pending && ran.step === state.step && ran.winner === state.winner && ran.hold !== null;
+  if (!pending || waiting || (instant && ran.step === "respond" && ran.hold)) return next;
+  const striker = blowStriker(pending);
+  const blockerUid = (pending.kind === "melee" || pending.kind === "gnaw") ? (state.hold?.blocker ?? pending.defender) : null;
+  for (const uid of [striker, blockerUid]) {
+    if (!uid) continue;
+    const side = ownerSide(next, uid);
+    const mon = side === null ? null : next.players[side].field.find((unit) => unit?.uid === uid) ?? null;
+    const level = rhinoLevel(mon);
+    // Giải giới (chủ game 28/11: tắt hết nội tại): không đếm sát thương tiến hoá, không Vào đây, không Xông trận.
+    if (side === null || !mon || level === 0 || mon.hp <= 0 || numb(mon)) continue;
+    const { dealt, kills } = rhinoDealt(state, next, uid, pending);
+    let body: FieldMon = mon;
+    if (level >= 2 && kills > 0) body = rhinoGrit(body, kills);
+    if (level < 3 && dealt > 0) {
+      const rush = Math.min(rhinoNeed(level), (body.rush ?? 0) + dealt);
+      body = { ...body, rush };
+      if (level === 1 && kills > 0 && rush >= rhinoNeed(level)) body = { ...body, rushKill: (body.rushKill ?? 0) + kills };
+    }
+    // Xông trận: Tê giác chiến binh ra đòn (đánh thường, kỹ năng, trả đòn) thì hồi 1 máu và +1 công trong 3 lượt chung, cộng dồn.
+    let mend = 0;
+    if (level >= 3 && uid === striker) {
+      const hp = Math.min(body.maxHp || body.hp, body.hp + 1);
+      mend = hp - body.hp;
+      body = { ...body, hp, atk: body.atk + 1, rally: [...(body.rally ?? []), RALLY_TURNS], raised: markRaised(body, { atk: 1 }) };
+    }
+    if (body === mon) continue;
+    const player = next.players[side];
+    next = patch(next, side, { ...player, field: player.field.map((unit) => (unit?.uid === uid ? body : unit)) as Player["field"] });
+    if (mend > 0) next = { ...next, mends: [...(next.mends ?? []), { uid, n: mend }] };
+  }
+  return next;
+}
+
+/** Ô Tê giác sẽ đứng sau khi tiến hoá: đang ở hàng trước thì giữ; ở hàng sau thì ô trống đầu tiên hàng trước, không có thì giữ. */
+function rhinoSlot(player: Player, uid: string): Slot {
+  const from = player.field.findIndex((mon) => mon?.uid === uid);
+  if (from < 0 || !backSlot(from)) return Math.max(0, from) as Slot;
+  for (let slot = 0; slot < ROW_SLOTS; slot += 1) {
+    if (!player.field[slot] && (player.locked?.[slot] ?? 0) === 0) return slot as Slot;
+  }
+  return from as Slot;
+}
+
+/** Tiến hoá tự động của Tê giác (chủ game 27/11): đủ sát thương và đủ mana thì hỏi chủ quái xác nhận. */
+function settleRhino(state: Duel): Duel {
+  if (state.rhinoAsk || state.birdAsk || state.wileAsk?.length || state.winner !== null) return state;
+  if (!settled({ ...state, rhinoAsk: null })) return state;
+  for (const side of [0, 1] as const) {
+    const player = state.players[side];
+    const mon =
+      player.field.find((unit) => {
+        const level = rhinoLevel(unit);
+        return Boolean(unit && unit.hp > 0 && level > 0 && level < 3 && !disarmed(unit) && (unit.rush ?? 0) >= rhinoNeed(level) && player.orb >= rhinoRankCost(level));
+      }) ?? null;
+    if (!mon) continue;
+    const level = rhinoLevel(mon);
+    const owner = (mon.abroad ?? side) as Side;
+    return note({ ...state, rhinoAsk: { uid: mon.uid, side: owner, level: level + 1, slot: rhinoSlot(player, mon.uid) } }, `Tiến hoá: ${cardOf(mon).name} tiến hoá thành ${rhinoForm(level + 1).name}.`, "heal");
+  }
+  return state;
+}
+
+/** Xác nhận tiến hoá của Tê giác (nút duy nhất; hết 20 giây thì tự xác nhận): trả mana, đổi dạng, đứng vào ô đã định. */
+export function answerRhino(state: Duel): Duel {
+  const ask = state.rhinoAsk;
+  if (!ask) return state;
+  const open: Duel = { ...state, rhinoAsk: null };
+  const side = ownerSide(state, ask.uid);
+  const player = side === null ? null : state.players[side];
+  const mon = player?.field.find((unit) => unit?.uid === ask.uid) ?? null;
+  const level = rhinoLevel(mon);
+  if (side === null || !player || !mon || mon.hp <= 0 || level === 0 || level >= 3) return payYield(settleRhino(open));
+  const paid = pay(player, rhinoRankCost(level));
+  if (!paid) return payYield(settleRhino(open));
+  const form = rhinoForm(level + 1);
+  const oldMax = mon.maxHp || mon.hp;
+  const carried = level + 1 >= 2 ? (mon.grit ?? 0) + (mon.rushKill ?? 0) : 0;
+  const maxHp = form.hp + carried;
+  const hp = Math.max(1, mon.hp + (maxHp - oldMax));
+  const born: FieldMon = {
+    ...mon,
+    cardId: "te-giac-be-con",
+    level: level + 1,
+    atk: form.atk,
+    def: form.def,
+    mdef: form.mdef,
+    maxHp,
+    hp: Math.min(maxHp, hp),
+    rush: 0,
+    rushKill: undefined,
+    grit: carried || undefined,
+    raised: carried ? { atk: 0, def: 0, mdef: 0, hp: carried } : undefined,
+  };
+  const from = paid.field.findIndex((unit) => unit?.uid === mon.uid);
+  const field = [...paid.field] as Player["field"];
+  const to = field[ask.slot] && ask.slot !== from ? from : ask.slot;
+  field[from] = null;
+  field[to] = born;
+  const before = player.stars;
+  const moved = to !== from ? ` ${form.name} lên hàng trước.` : "";
+  const next = note(patch(open, side, { ...paid, field }), `${cardOf(mon).name} tiến hoá thành ${form.name}.${moved}`, "heal");
+  return payYield(settleRhino(pingStars(next, side, before, paid.stars)));
 }
 
 function isSpecial(mon: FieldMon) {
@@ -1572,7 +1820,7 @@ function evolveSpecial(mon: FieldMon): FieldMon {
   const form = rhinoForm(3);
   const missing = Math.max(0, (mon.maxHp || mon.hp) - mon.hp);
   const maxHp = form.hp;
-  return { ...mon, cardId: "te-giac-be-con", level: 3, atk: form.atk, def: form.def, mdef: form.mdef, maxHp, hp: Math.max(1, maxHp - missing) };
+  return { ...mon, cardId: "te-giac-be-con", level: 3, atk: form.atk, def: form.def, mdef: form.mdef, maxHp, hp: Math.max(1, maxHp - missing), rush: 0, rushKill: undefined };
 }
 
 function evolveImmortal(mon: FieldMon): FieldMon {
@@ -2059,7 +2307,7 @@ function place(state: Duel, side: Side, cardId: string, held?: PileMon): FieldMo
     ...(cardId === "kazura" ? { safe: 2 } : {}),
     ...(cardId === "ken-ngai" || cardId === "chan-ken" ? { dim: true } : {}),
     ...(isStill(cardId) ? { noBlock: true } : {}),
-    ...(cardId === "con-thinh-no-cua-hai-vuong" ? { oath: { phys: true, spell: true } } : {}),
+    ...(cardId === "con-thinh-no-cua-hai-vuong" ? { aegis: AEGIS_TURNS } : {}),
     ...guardBless(state, side, cardId),
     ...mysticBless(cardId),
   };
@@ -2075,9 +2323,17 @@ const GUARD_KNIGHT = "hiep-si-ho-ve";
 const QUEEN_KNIGHT = "hiep-si-cua-hau";
 const MYSTIC = "hiep-si-huyen-bi";
 
-function knightTutor(field: Array<FieldMon | null>) {
-  return field.some((mon) => mon && mon.hp > 0 && !numb(mon) && (mon.cardId === KING || mon.cardId === QUEEN_KNIGHT));
+/** Mọi hiệp sĩ (chủ game 27/11: Lời thề, Điều động tính "bất kỳ hiệp sĩ nào"). */
+const ALL_KNIGHTS = new Set([KING, QUEEN_KNIGHT, GUARD_KNIGHT, MYSTIC]);
+export function isKnight(cardId: string | null | undefined): boolean {
+  return Boolean(cardId && ALL_KNIGHTS.has(cardId));
 }
+
+/** Lời thề của Hiệp sĩ hộ vệ (chủ game 27/11): có 1 hiệp sĩ khác trên sân thì xuất trận như quái 2 sao. */
+function knightTutor(field: Array<FieldMon | null>) {
+  return field.some((mon) => mon && mon.hp > 0 && isKnight(mon.cardId));
+}
+const OATH_STARS = 2;
 
 /**
  * Hiệp sĩ của vua, Hiệp sĩ của hậu (chủ game 25/11, chữ lá theo artifact "Xếp quái thú"):
@@ -2087,6 +2343,8 @@ function knightTutor(field: Array<FieldMon | null>) {
  * Số đọc từ chữ lá nếu có, không thì dùng số chủ game chốt.
  */
 const BLADE_KNIGHTS = new Set([KING, QUEEN_KNIGHT]);
+/** Khiên (chủ game 27/11): Hiệp sĩ hộ vệ có Khiên như vua và hậu, không có Kiếm. */
+const SHIELD_KNIGHTS = new Set([KING, QUEEN_KNIGHT, GUARD_KNIGHT]);
 
 function knightFigure(cardId: string, pattern: RegExp, fallback: number): number {
   const hit = pattern.exec(plainSkill(cardId));
@@ -2200,7 +2458,7 @@ function dropShields(state: Duel): Duel {
 let shieldDepth = 0;
 function knightShield(state: Duel, outer: (state: Duel) => Duel): Duel {
   if (dodgeOff || listingChoices || shieldDepth > 0) return outer(state);
-  const knights = state.players.flatMap((player) => player.field.filter((mon): mon is FieldMon => Boolean(mon && BLADE_KNIGHTS.has(mon.cardId) && mon.hp > 0 && !mon.kGuard && !mon.cage)));
+  const knights = state.players.flatMap((player) => player.field.filter((mon): mon is FieldMon => Boolean(mon && SHIELD_KNIGHTS.has(mon.cardId) && mon.hp > 0 && !mon.kGuard && !mon.cage)));
   if (knights.length === 0) return outer(state);
   const run = (next: Duel) => {
     shieldDepth += 1;
@@ -2214,7 +2472,7 @@ function knightShield(state: Duel, outer: (state: Duel) => Duel): Duel {
   const ids = new Set(knights.map((mon) => mon.uid));
   const BULK = 1000;
   const taken = (def: number, mdef: number): Map<string, number> => {
-    const bare = reshapeMons(state, ids, (mon) => ({ ...mon, def, mdef, armor: 0, buff: mon.buff ? { ...mon.buff, def: 0, mdef: 0 } : mon.buff, ward: undefined, hp: mon.hp + BULK, maxHp: mon.maxHp + BULK }));
+    const bare = reshapeMons(state, ids, (mon) => ({ ...mon, def, mdef, armor: 0, buff: mon.buff ? { ...mon.buff, def: 0, mdef: 0 } : mon.buff, aegis: undefined, hp: mon.hp + BULK, maxHp: mon.maxHp + BULK }));
     const ward = wardLines.splice(0);
     const hex = skillHex ? { ...skillHex, clips: skillHex.clips.map((clip) => ({ ...clip })) } : null;
     dodgeOff = true;
@@ -2264,14 +2522,9 @@ function mysticDue(mon: FieldMon) {
   return mon.cardId === MYSTIC && !numb(mon) && !mon.horn && !mon.gaze && !mon.bolt;
 }
 
-function guardBless(state: Duel, side: Side, cardId: string): Partial<FieldMon> {
-  if (cardId !== GUARD_KNIGHT) return {};
-  const roster = state.players[side].roster ?? [];
-  const oath = {
-    ...(roster.includes(KING) ? { phys: true } : {}),
-    ...(roster.includes(QUEEN_KNIGHT) ? { spell: true } : {}),
-  };
-  return oath.phys || oath.spell ? { oath } : {};
+/** Khiên Ân Huệ của Hiệp sĩ hộ vệ đã bỏ (chủ game 27/11): không quái nào còn nhận lá chắn lời chúc lúc ra sân. */
+function guardBless(_state: Duel, _side: Side, _cardId: string): Partial<FieldMon> {
+  return {};
 }
 
 function hasOath(mon: FieldMon, kind: "phys" | "spell") {
@@ -2448,12 +2701,12 @@ function settleDisarm(state: Duel): Duel {
 const DISARM_KEEP = [
   "cardId", "atk", "def", "mdef", "maxHp", "stance", "stanceUsed", "clockLeft", "raised", "buff", "blessAtk", "blessDmg",
   "blessDef", "blessMdef", "tempGuard", "nextDef", "clash", "horn", "hornNew", "gaze", "bolt", "lava", "armor", "envArmor",
-  "envHp", "envSkill", "skillUp", "stored", "ward", "wardStay", "veil", "oath", "oathBack", "guarding", "oathShot",
+  "envHp", "envSkill", "skillUp", "stored", "aegis", "spellWard", "veil", "oath", "oathBack", "guarding", "oathShot",
   "cover", "level", "kGuard", "beauty", "cheer", "fury",
 ] as const satisfies ReadonlyArray<keyof FieldMon>;
 
 /** Bộ đồ của đòn đã phóng (sừng, tia, khiên, lời chúc, thanh gươm): giữ tới khi đòn đó nổ xong, rồi mới gỡ. */
-const DISARM_KIT = ["horn", "gaze", "bolt", "ward", "wardStay", "veil", "oath", "oathBack", "guarding", "oathShot"] as const satisfies ReadonlyArray<keyof FieldMon>;
+const DISARM_KIT = ["horn", "gaze", "bolt", "aegis", "spellWard", "veil", "oath", "oathBack", "guarding", "oathShot"] as const satisfies ReadonlyArray<keyof FieldMon>;
 
 function stripKit(mon: FieldMon): FieldMon {
   const out = { ...mon } as Record<string, unknown>;
@@ -2780,7 +3033,7 @@ export function tauntWalls(state: Duel, attackerUid: string): FieldMon[] {
   const attacker = state.players[side].field.find((mon) => mon?.uid === attackerUid);
   if (!attacker || (monsterCard(attacker.cardId)?.stars ?? 1) >= 5) return [];
   if (state.counterAsk?.uid === attackerUid) return [];
-  return state.players[(1 - side) as Side].field.filter((mon): mon is FieldMon => Boolean(mon && TAUNTERS.has(mon.cardId) && mon.hp > 0 && mon.abroad === undefined));
+  return state.players[(1 - side) as Side].field.filter((mon): mon is FieldMon => Boolean(mon && TAUNTERS.has(mon.cardId) && mon.hp > 0 && mon.abroad === undefined && !numb(mon)));
 }
 
 /** Lời từ chối khi mục tiêu (uid quái, hoặc "face") không phải Lính chiến đá khổng lồ đang ép mục tiêu. */
@@ -2999,6 +3252,7 @@ function pushDebt(mon: FieldMon, add: { p: number; s: number; t: number }): Fiel
 
 function takePhysical(mon: FieldMon, raw: number, allies?: Array<FieldMon | null>) {
   const hit = takePhysicalCore(mon, raw, allies);
+  if (hit.shielded) return { mon: hit.mon, bite: 0, surplus: 0 };
   return { ...hit, mon: crackArmor(hit.mon, raw) };
 }
 
@@ -3014,13 +3268,15 @@ function takePhysicalCore(mon: FieldMon, raw: number, allies?: Array<FieldMon | 
   if (scaly(mon)) {
     const slice = third(raw);
     const queued = pushDebt(mon, { p: slice, s: 0, t: 0 });
-    const soaked = soak(queued, "phys", hurt(queued, Math.max(0, slice - liveDef(queued, allies))));
-    return applyIncoming(soaked.mon, soaked.amount, allies);
+    const shield = aegisGate(queued, slice);
+    if (shield) return { mon: shield, bite: 0, surplus: 0, shielded: true };
+    return applyIncoming(queued, hurt(queued, Math.max(0, slice - liveDef(queued, allies))), allies);
   }
+  const shield = aegisGate(mon, raw);
+  if (shield) return { mon: shield, bite: 0, surplus: 0, shielded: true };
   const def = liveDef(mon, allies);
   const blocked = Math.max(0, Math.min(raw, def));
-  const soaked = soak(bankPlate(mon, "phys", blocked), "phys", hurt(mon, physical(raw, def)));
-  return applyIncoming(soaked.mon, soaked.amount, allies);
+  return applyIncoming(bankPlate(mon, "phys", blocked), hurt(mon, physical(raw, def)), allies);
 }
 
 function applyIncoming(mon: FieldMon, amount: number, allies?: Array<FieldMon | null>, veilBudget?: number): { mon: FieldMon; bite: number; surplus: number } {
@@ -3074,18 +3330,176 @@ function wardTag(kind: "phys" | "spell") {
   return `(${kind === "phys" ? "Khiên vật lý" : "Khiên phép"} đã vỡ)`;
 }
 
-function soak(mon: FieldMon, kind: "phys" | "spell", amount: number): { mon: FieldMon; amount: number } {
-  if (bareUids.has(mon.uid)) return { mon, amount };
-  if (mon.cage || !mon.ward || amount <= 0) return { mon, amount };
-  if (mon.wardStay) {
-    if (kind !== "spell" || mon.ward !== "spell") return { mon, amount };
-    wardLines.push(wardTag("spell"));
-    return { mon: { ...mon, ward: undefined, wardStay: undefined }, amount: 0 };
+const AEGIS_TAG = "(Lá chắn đã vỡ)";
+/** Số lượt chung một lá chắn đứng được (chủ game 23/11). */
+const AEGIS_TURNS = 2;
+/** Đang trong một lần ra đòn (`oneBlow`): quái đã vỡ lá chắn trong lần này thì phần sát thương còn lại của cùng lần cũng về 0. */
+let aegisDepth = 0;
+const aegisHit = new Set<string>();
+/** Bật khi sát thương không phải đòn/skill/phép (hết vòng, nợ chia đợt, phản đòn bị động): lá chắn không chặn, không vỡ. */
+let aegisOff = 0;
+
+/** Bọc một lần ra đòn (đòn đánh, skill, phép): mọi đợt sát thương trong lần này vào quái có lá chắn đều bị chặn. */
+function oneBlow<T>(run: () => T): T {
+  if (aegisDepth === 0) aegisHit.clear();
+  aegisDepth += 1;
+  try {
+    return run();
+  } finally {
+    aegisDepth -= 1;
+    if (aegisDepth === 0) aegisHit.clear();
   }
-  const popped = { ...mon, ward: undefined };
-  wardLines.push(wardTag(mon.ward));
-  if (mon.ward !== kind) return { mon: popped, amount };
-  return { mon: popped, amount: 0 };
+}
+
+/** Chạy việc mà sát thương trong đó lá chắn không chặn (độc, bỏng, nợ chia đợt, phản đòn bị động, hết vòng). */
+function aegisPass<T>(run: () => T): T {
+  aegisOff += 1;
+  try {
+    return run();
+  } finally {
+    aegisOff -= 1;
+  }
+}
+
+/** Lá chắn có chặn phần sát thương này không (chỉ đọc, dùng cho số trên thông báo). */
+function aegisWould(mon: FieldMon): boolean {
+  if (aegisOff > 0 || bareUids.has(mon.uid) || mon.cage) return false;
+  return Boolean(mon.aegis) || (aegisDepth > 0 && aegisHit.has(mon.uid));
+}
+
+/**
+ * Lá chắn xét sát thương GỐC đang tới, trước thủ/thủ phép (chủ game 27/11: sát thương đến là vỡ, không có chuyện thủ
+ * chặn trước). Trả về quái sau khi chặn (khiên vỡ, hoặc đã vỡ trong cùng lần ra đòn) hoặc null nếu không chặn.
+ */
+function aegisGate(mon: FieldMon, raw: number): FieldMon | null {
+  if (raw <= 0 || !aegisWould(mon)) return null;
+  if (!mon.aegis) return mon;
+  wardLines.push(AEGIS_TAG);
+  if (aegisDepth > 0) aegisHit.add(mon.uid);
+  return { ...mon, aegis: undefined };
+}
+
+/** Lá chắn vỡ trong bước before -> after (cùng lượt chung; hết lượt mà mất là hết hạn, không phải vỡ). Cho hiệu ứng. */
+export function shieldBreaks(before: Duel, after: Duel): string[] {
+  if ((before.clock ?? 1) !== (after.clock ?? 1)) return [];
+  const had = new Set(before.players.flatMap((player) => player.field.filter((mon): mon is FieldMon => Boolean(mon?.aegis)).map((mon) => mon.uid)));
+  if (had.size === 0) return [];
+  return after.players.flatMap((player) => player.field.filter((mon): mon is FieldMon => Boolean(mon && had.has(mon.uid) && !mon.aegis)).map((mon) => mon.uid));
+}
+
+/** Khiên phép vĩnh viễn (lá ghi "vĩnh viễn"); khiên phép không ghi thì 2 lượt chung như khiên thường (chủ game 28/11). */
+const WARD_FOREVER = 99;
+const WARD_TAG = "(Khiên phép đã chặn)";
+
+/**
+ * Bên tung skill / phép của việc đang chờ (cả đòn đánh cường hoá: sừng, tia, roi), cho khiên phép. Đòn đánh thường thì
+ * không (khiên phép chỉ đỡ skill và phép).
+ */
+function wardActor(state: Duel): Side | null {
+  const pending = state.pending;
+  if (!pending) return null;
+  if (pending.kind === "spell" || pending.kind === "lash") return pending.owner;
+  if (pending.kind === "beam" || pending.kind === "gnaw-skill") return ownerSide(state, pending.caster);
+  if (pending.kind === "melee" || pending.kind === "face") {
+    const side = ownerSide(state, pending.attacker);
+    const attacker = side === null ? null : state.players[side].field.find((mon) => mon?.uid === pending.attacker) ?? null;
+    if (pending.kind === "face" && pending.skill) return side;
+    // Máu chiến (chủ game 28/11): đòn đánh thường của quái mang Máu chiến là đòn đánh cường hoá, khiên phép chặn.
+    return attacker && (attacker.horn || attacker.gaze || attacker.bolt || attacker.fury) ? side : null;
+  }
+  return null;
+}
+
+/**
+ * Khiên phép (chủ game 28/11): chạy skill / phép của bên `actor`; quái phe kia có khiên phép mà bị tác động (máu, chỉ số,
+ * trạng thái, bị tiêu diệt, bị kéo đi...) thì được trả về y như trước (loại ra khỏi mọi tác động) và khiên phép mất.
+ */
+function spellShield(state: Duel, actor: Side | null, run: (state: Duel) => Duel): Duel {
+  if (actor === null || aegisOff > 0 || dodgeOff) return run(state);
+  const side = (1 - actor) as Side;
+  const warded: Array<{ mon: FieldMon; slot: number }> = [];
+  state.players[side].field.forEach((mon, slot) => {
+    if (mon && (mon.spellWard ?? 0) > 0 && mon.hp > 0 && !mon.cage) warded.push({ mon, slot });
+  });
+  if (warded.length === 0) return run(state);
+  const next = run(state);
+  if (next === state) return next;
+  let out = next;
+  const names: string[] = [];
+  for (const { mon, slot } of warded) {
+    const at = ([0, 1] as const).map((who) => ({ who, index: out.players[who].field.findIndex((unit) => unit?.uid === mon.uid) })).find((row) => row.index >= 0) ?? null;
+    const now = at ? out.players[at.who].field[at.index] : null;
+    if (now && at?.who === side && JSON.stringify(now) === JSON.stringify(mon)) continue;
+    const kept: FieldMon = { ...mon, spellWard: undefined };
+    if (at && at.who !== side) {
+      const other = out.players[at.who];
+      out = patch(out, at.who, { ...other, field: other.field.map((unit) => (unit?.uid === mon.uid ? null : unit)) as Player["field"] });
+    }
+    const owner = out.players[side];
+    const field = [...owner.field] as Player["field"];
+    const here = field.findIndex((unit) => unit?.uid === mon.uid);
+    if (here >= 0) field[here] = kept;
+    else if (!field[slot]) field[slot] = kept;
+    else continue;
+    let spent = owner.spent;
+    if (!now && (owner.spent?.length ?? 0) > (state.players[side].spent?.length ?? 0)) {
+      const list = [...(owner.spent ?? [])];
+      const drop = list.lastIndexOf(mon.cardId);
+      if (drop >= 0) list.splice(drop, 1);
+      spent = list;
+    }
+    out = patch(out, side, { ...owner, field, spent });
+    names.push(cardOf(mon).name);
+  }
+  if (names.length === 0) return next;
+  return note(out, `${names.join(", ")} ${WARD_TAG}.`, "spell");
+}
+
+/** Khiên phép vỡ (đỡ 1 skill / phép) trong bước before -> after, cùng lượt chung. Cho hiệu ứng. */
+export function spellWardBreaks(before: Duel, after: Duel): string[] {
+  if ((before.clock ?? 1) !== (after.clock ?? 1)) return [];
+  const had = new Set(before.players.flatMap((player) => player.field.filter((mon): mon is FieldMon => Boolean(mon?.spellWard)).map((mon) => mon.uid)));
+  if (had.size === 0) return [];
+  return after.players.flatMap((player) => player.field.filter((mon): mon is FieldMon => Boolean(mon && had.has(mon.uid) && !mon.spellWard)).map((mon) => mon.uid));
+}
+
+/** Bảo hộ (chủ game 28/11): phép siêu tốc 0 mana, ban khiên phép vĩnh viễn cho 1 đồng minh. Đã có thì giữ nguyên (vĩnh viễn). */
+export const WARD_CARD = "bao-ho";
+function castWard(state: Duel, side: Side, handIndex: number, targetUid: string | null, replay: boolean): Duel {
+  const player = state.players[side];
+  const card = spellCard(player.hand[handIndex] ?? "");
+  if (!card) return state;
+  const ally = targetUid ? player.field.find((mon) => mon?.uid === targetUid && mon.hp > 0) ?? null : null;
+  if (!ally) return note(state, "Chọn 1 quái thú đồng minh.");
+  const tolled = Boolean(player.tolls?.[handIndex]);
+  if (!replay) {
+    const bill = playBill(card.gems, tolled, player.orb, player.flask);
+    if (bill) return note(state, bill);
+  }
+  const paid = replay ? player : payPlayed(player, card.gems, tolled);
+  if (!paid) return note(state, `Cần ${card.gems} gem.`);
+  const you = dropHandCard(paid, handIndex);
+  const field = you.field.map((mon) => (mon?.uid === ally.uid ? { ...mon, spellWard: WARD_FOREVER } : mon)) as Player["field"];
+  const spent = [...(you.spent ?? []), card.id];
+  return note(patch(state, side, { ...you, field, spent }), `${card.name}: ${cardOf(ally).name} nhận khiên phép vĩnh viễn.`, "heal");
+}
+
+/** Hết lượt chung: lá chắn trừ 1 lượt, hết thì mất (không nháy). */
+function aegisTick(state: Duel): Duel {
+  let next = state;
+  for (const side of [0, 1] as const) {
+    const player = next.players[side];
+    if (!player.field.some((mon) => mon?.aegis || (mon?.spellWard && mon.spellWard < WARD_FOREVER))) continue;
+    const field = player.field.map((mon) => {
+      if (!mon) return mon;
+      let next = mon;
+      if (next.aegis) next = { ...next, aegis: next.aegis > 1 ? next.aegis - 1 : undefined };
+      if (next.spellWard && next.spellWard < WARD_FOREVER) next = { ...next, spellWard: next.spellWard > 1 ? next.spellWard - 1 : undefined };
+      return next;
+    }) as Player["field"];
+    next = patch(next, side, { ...player, field });
+  }
+  return next;
 }
 
 function damageSpell(mon: FieldMon, amount: number, allies?: Array<FieldMon | null>, source?: FieldMon | null): FieldMon {
@@ -3096,16 +3510,18 @@ function damageSpell(mon: FieldMon, amount: number, allies?: Array<FieldMon | nu
   if (scaly(mon)) {
     const slice = third(total);
     const queued = pushDebt(mon, { p: 0, s: slice, t: 0 });
+    const shield = aegisGate(queued, slice);
+    if (shield) return shield;
     const dealt = Math.max(0, slice - liveMdef(queued, allies));
-    const soaked = soak(queued, "spell", hurt(queued, dealt));
-    return applyIncoming(soaked.mon, soaked.amount, allies).mon;
+    return applyIncoming(queued, hurt(queued, dealt), allies).mon;
   }
+  const shield = aegisGate(mon, total);
+  if (shield) return shield;
   const mdef = liveMdef(mon, allies);
   const dealt = Math.max(0, total - mdef);
   const blocked = Math.max(0, Math.min(total, mdef));
   const plated = bankPlate(mon, "spell", blocked);
-  const soaked = soak(plated, "spell", hurt(plated, dealt));
-  const hit = applyIncoming(soaked.mon, soaked.amount, allies);
+  const hit = applyIncoming(plated, hurt(plated, dealt), allies);
   const stored = mon.cardId === "sua-hut-ma-phap" ? (mon.stored ?? 0) + blocked : hit.mon.stored;
   return settleMystic(mon, { ...hit.mon, stored }, null, allies, Boolean(mon.guarding)).mon;
 }
@@ -3116,7 +3532,7 @@ function spellLanded(target: FieldMon, amount: number, allies?: Array<FieldMon |
   const total = source?.curse ? Math.floor(peeked / 2) : peeked;
   const base = scaly(target) ? third(total) : total;
   const landed = hurt(target, Math.max(0, base - liveMdef(target, allies)));
-  return target.ward === "spell" && landed > 0 ? 0 : landed;
+  return aegisWould(target) && base > 0 ? 0 : landed;
 }
 
 function spellPhrase(targets: Array<FieldMon | null | undefined>, amount: number, allies?: Array<FieldMon | null>, source?: FieldMon | null): string {
@@ -3140,15 +3556,22 @@ function trueDamage(mon: FieldMon, amount: number, allies?: Array<FieldMon | nul
 
 function landTrue(mon: FieldMon, amount: number, allies?: Array<FieldMon | null>, veilBudget?: number): { mon: FieldMon; bite: number; surplus: number } {
   const total = amount + charmDamage;
-  if (!scaly(mon)) return applyIncoming(mon, hurt(mon, total), allies, veilBudget);
+  if (!scaly(mon)) {
+    const shield = aegisGate(mon, total);
+    if (shield) return { mon: shield, bite: 0, surplus: 0 };
+    return applyIncoming(mon, hurt(mon, total), allies, veilBudget);
+  }
   const slice = third(total);
   const queued = pushDebt(mon, { p: 0, s: 0, t: slice });
+  const shield = aegisGate(queued, slice);
+  if (shield) return { mon: shield, bite: 0, surplus: 0 };
   return applyIncoming(queued, hurt(queued, slice), allies, veilBudget);
 }
 
 function truLanded(target: FieldMon, amount: number, allies?: Array<FieldMon | null>, source?: FieldMon | null): number {
   const total = (source ? outgoing(source, amount) : amount) + charmDamage;
   const slice = scaly(target) ? third(total) : total;
+  if (slice > 0 && aegisWould(target)) return 0;
   return shownTru(target, hurt(target, slice), allies);
 }
 
@@ -3376,6 +3799,7 @@ function settled(state: Duel): boolean {
     !state.swordAsk &&
     !state.plumeAsk &&
     !state.birdAsk &&
+    !state.rhinoAsk &&
     !state.wileAsk?.length &&
     !state.trimAsk?.length &&
     !state.clockAsk &&
@@ -3400,7 +3824,7 @@ function yieldTurn(state: Duel): Duel {
 
 /** Xong hẳn, chỉ còn câu hỏi Giảo hoạt hoặc tiến hoá của Harpie Lady đang chờ. */
 function birdWaits(state: Duel): boolean {
-  return Boolean(state.wileAsk?.length || state.birdAsk) && settled({ ...state, wileAsk: null, birdAsk: null });
+  return Boolean(state.wileAsk?.length || state.birdAsk || state.rhinoAsk) && settled({ ...state, wileAsk: null, birdAsk: null, rhinoAsk: null });
 }
 
 /** Trả lời xong câu hỏi của Harpie Lady: việc trước đó lẽ ra nhường quyền thì giờ nhường. */
@@ -3583,7 +4007,7 @@ function summonCore(state: Duel, reserveIndex: number, slot: Slot, hide = false)
     if (short) return note(state, `Cần ${card.stars} sao.`);
     return summonSisters(state, side, reserveIndex);
   }
-  const studied = cardId === GUARD_KNIGHT && knightTutor(player.field);
+  const studied = cardId === GUARD_KNIGHT && knightTutor(player.field) && player.stars >= OATH_STARS;
   const forced = short && cardId === "trieu-hoi-ac-ma";
   if (short && !forced && !studied) return note(state, `Cần ${card.stars} sao.`);
   const gate = demonGate(player, held);
@@ -3602,7 +4026,8 @@ function summonCore(state: Duel, reserveIndex: number, slot: Slot, hide = false)
   let grown = false;
   if (cardId === GUARD_KNIGHT && !held.saved && player.stars >= 3) {
     grown = true;
-    next = { ...next, atk: next.atk + 2, maxHp: (next.maxHp || next.hp) + 3, hp: next.hp + 3, raised: markRaised(next, { atk: 2, hp: 3 }) };
+    // Lời thề (chủ game 27/11): đủ 3 sao thì +1 phòng ngự (thủ và thủ phép) và +3 máu, vĩnh viễn.
+    next = { ...next, def: next.def + 1, mdef: next.mdef + 1, maxHp: (next.maxHp || next.hp) + 3, hp: next.hp + 3, raised: markRaised(next, { def: 1, mdef: 1, hp: 3 }) };
   }
   if (gate.fresh) next.seen = true;
   const field = [...paid.field] as Player["field"];
@@ -3620,7 +4045,7 @@ function summonCore(state: Duel, reserveIndex: number, slot: Slot, hide = false)
     ? `${card.name} bị hiến tế.`
     : forced
       ? `${sideName(side)} bất chấp triệu hồi ${card.name}. Đầu lượt phải trả khế ước.${gate.fresh ? " Lần ra sân này tốn 1 mana." : ""}`
-      : `${sideName(side)} triệu hồi${next.lurk ? " ẩn" : ""} ${card.name}${grown ? " Trưởng thành: +2 công, +3 máu." : ""}${gate.fresh ? " Lần ra sân này tốn 1 mana." : ""}${harp.line ? `.${harp.line}` : ""}`;
+      : `${sideName(side)} triệu hồi${next.lurk ? " ẩn" : ""} ${card.name}${grown ? " Lời thề: +1 thủ, +1 thủ phép, +3 máu." : ""}${gate.fresh ? " Lần ra sân này tốn 1 mana." : ""}${harp.line ? `.${harp.line}` : ""}`;
   return note(
     pingStars(patch({ ...state, seq: state.seq + 1, rite: vow.eaten ? { side, slot, seq: state.seq + 1 } : state.rite }, side, placed), side, before, placed.stars),
     line,
@@ -3682,7 +4107,7 @@ function summonVowCore(state: Duel, reserveIndex: number, slot: Slot, picks: str
   if (boxShut(state, side, land) && !player.field[land]) return note(state, "Ô này bị khoá tới hết vòng.");
   const stars = cardStars(cardId, held.saved?.level ?? 1);
   const short = player.stars < stars;
-  const studied = cardId === GUARD_KNIGHT && knightTutor(player.field);
+  const studied = cardId === GUARD_KNIGHT && knightTutor(player.field) && player.stars >= OATH_STARS;
   const forced = short && cardId === "trieu-hoi-ac-ma";
   if (short && !forced && !studied) return note(state, `Cần ${stars} sao.`);
   const gate = demonGate(player, held);
@@ -4524,18 +4949,20 @@ function strikeSpell(defender: FieldMon, raw: number, allies?: Array<FieldMon | 
   if (scaly(mon)) {
     const slice = third(raw);
     const queued = pushDebt(mon, { p: 0, s: slice, t: 0 });
+    const shield = aegisGate(queued, slice);
+    if (shield) return { mon: shield, bite: 0, surplus: 0 };
     const dealt = Math.max(0, slice - liveMdef(queued, allies));
-    const soaked = soak(queued, "spell", hurt(queued, dealt));
-    return applyIncoming(soaked.mon, soaked.amount, allies);
+    return applyIncoming(queued, hurt(queued, dealt), allies);
   }
   const gated = swallowOath(mon, "spell", raw);
   if (gated.mon !== mon) return { mon: gated.mon, bite: 0, surplus: 0 };
+  const shield = aegisGate(mon, raw);
+  if (shield) return { mon: shield, bite: 0, surplus: 0 };
   const mdef = liveMdef(mon, allies);
   const dealt = Math.max(0, raw - mdef);
   const blocked = Math.max(0, Math.min(raw, mdef));
   const plated = bankPlate(mon, "spell", blocked);
-  const soaked = soak(plated, "spell", hurt(plated, dealt));
-  const hit = applyIncoming(soaked.mon, soaked.amount, allies);
+  const hit = applyIncoming(plated, hurt(plated, dealt), allies);
   const stored = mon.cardId === "sua-hut-ma-phap" ? (mon.stored ?? 0) + blocked : hit.mon.stored;
   return { ...hit, mon: { ...hit.mon, stored } };
 }
@@ -4577,13 +5004,16 @@ function strikePair(attacker: FieldMon, defender: FieldMon, alliesA?: Array<Fiel
   const struck = attackerDodged || beam
     ? { mon: attacker, bite: 0, surplus: 0 }
     : counterBlow
-      ? applyIncoming(attacker, counterBlow.first, alliesA)
+      ? (() => {
+          const shield = aegisGate(attacker, outgoing(defender, liveAtk(defender)));
+          return shield ? { mon: shield, bite: 0, surplus: 0 } : applyIncoming(attacker, counterBlow.first, alliesA);
+        })()
       : blockSpell
         ? strikeSpell(attacker, counterRaw, alliesA)
         : takePhysical(attacker, counterRaw, alliesA);
   if (blockSpell && counterRaw > 0) wardLines.push(`${cardOf(defender).name} gây ${counterRaw} sát thương phép`);
   const rocky = boulder(defender) && !attackerDodged && !defenderDodged && !defender.cage && !shadeHidden(attacker) && !shadeHidden(defender);
-  const struckBy = rocky ? boulderBack(attacker, defender, atk, beam, gazeTrue, alliesA, alliesB, rosterA) : struck;
+  const struckBy = rocky ? aegisPass(() => boulderBack(attacker, defender, atk, beam, gazeTrue, alliesA, alliesB, rosterA)) : struck;
   if (rocky && struckBy.mon.hp !== attacker.hp) wardLines.push(`${cardOf(defender).name} phản đòn`);
   const nextAttacker = spendBless(clearClash({
     ...struckBy.mon,
@@ -4616,18 +5046,19 @@ function strikePair(attacker: FieldMon, defender: FieldMon, alliesA?: Array<Fiel
     if (scaly(defender) && !defenderDodged) {
       const slice = third(hornAmount);
       const queued = pushDebt(defender, { p: 0, s: slice, t: 0 });
+      const shield = aegisGate(queued, slice);
       const dealt = Math.max(0, slice - liveMdef(queued, alliesB));
-      const hit = applyIncoming(queued, hurt(queued, dealt), alliesB);
+      const hit = shield ? { mon: shield, bite: 0, surplus: 0 } : applyIncoming(queued, hurt(queued, dealt), alliesB);
       defenderBody = hit.mon;
       bite = hit.bite;
       surplus = hit.surplus;
     } else {
-      const blocked = Math.max(0, Math.min(hornAmount, mdef));
-      const plated = bankPlate(defender, "spell", defenderDodged ? 0 : blocked);
+      const shield = defenderDodged ? null : aegisGate(defender, hornAmount);
+      const blocked = shield ? 0 : Math.max(0, Math.min(hornAmount, mdef));
+      const plated = shield ?? bankPlate(defender, "spell", defenderDodged ? 0 : blocked);
       const dealt = Math.max(0, hornAmount - mdef);
-      const incoming = defenderDodged ? 0 : hurt(plated, dealt);
-      const soaked = soak(plated, "spell", incoming);
-      const hit = applyIncoming(soaked.mon, soaked.amount, alliesB);
+      const incoming = defenderDodged || shield ? 0 : hurt(plated, dealt);
+      const hit = applyIncoming(plated, incoming, alliesB);
       const stored = defender.cardId === "sua-hut-ma-phap" ? (defender.stored ?? 0) + blocked : hit.mon.stored;
       defenderBody = { ...hit.mon, stored };
       bite = hit.bite;
@@ -4651,10 +5082,11 @@ function strikePair(attacker: FieldMon, defender: FieldMon, alliesA?: Array<Fiel
       const first = dragon
         ? takePhysical(defender, phys, alliesB)
         : (() => {
+            const shield = aegisGate(defender, raw);
+            if (shield) return { mon: shield, bite: 0, surplus: 0 };
             const blocked = Math.max(0, Math.min(phys, defB));
             const plated = bankPlate(defender, "phys", blocked);
-            const soaked = soak(plated, "phys", hurt(plated, physical(phys, defB)));
-            const landed = applyIncoming(soaked.mon, soaked.amount, alliesB);
+            const landed = applyIncoming(plated, hurt(plated, physical(phys, defB)), alliesB);
             return { ...landed, mon: crackArmor(landed.mon, raw) };
           })();
       const before = Math.max(0, first.mon.hp);
@@ -4665,18 +5097,21 @@ function strikePair(attacker: FieldMon, defender: FieldMon, alliesA?: Array<Fiel
     } else if (dragon) hit = takePhysical(defender, outgoing(attacker, atk), alliesB);
     else if (riderAtk && !defenderDodged) {
       const pack = riderPackets(attacker, defender, alliesB);
-      const soaked = soak(defender, "phys", pack.physical);
-      hit = applyIncoming(soaked.mon, Math.max(0, pack.first - pack.physical) + soaked.amount, alliesB);
+      const shield = aegisGate(defender, outgoing(attacker, liveAtk(attacker)));
+      hit = shield ? { mon: shield, bite: 0, surplus: 0 } : applyIncoming(defender, pack.first, alliesB);
     } else {
       const raw = outgoing(attacker, atk);
       const gated = swallowOath(defender, "phys", defenderDodged ? 0 : raw);
       if (gated.mon !== defender) hit = { mon: gated.mon, bite: 0, surplus: 0 };
       else {
+      const shield = defenderDodged ? null : aegisGate(defender, raw);
+      if (shield) hit = { mon: shield, bite: 0, surplus: 0 };
+      else {
       const blocked = defenderDodged ? 0 : Math.max(0, Math.min(raw, defB));
       const plated = bankPlate(defender, "phys", blocked);
-      const soaked = soak(plated, "phys", defenderDodged ? 0 : hurt(plated, physical(raw, defB)));
-      hit = applyIncoming(soaked.mon, soaked.amount, alliesB);
+      hit = applyIncoming(plated, defenderDodged ? 0 : hurt(plated, physical(raw, defB)), alliesB);
       hit = { ...hit, mon: crackArmor(hit.mon, defenderDodged ? 0 : raw) };
+      }
       }
     }
     if (!guardSpell && shadeHidden(defender) && !defenderDodged) {
@@ -4716,8 +5151,8 @@ function strikePair(attacker: FieldMon, defender: FieldMon, alliesA?: Array<Fiel
   nextDefender.oathShot = undefined;
   nextDefender.riposte = undefined;
   nextDefender.waitCounter = undefined;
-  const grownAttacker = attacker.cardId === PERFECT ? spendPlate(clashGrow(nextAttacker), bolt ? { p: plate.p, s: plate.s } : plate, bolt) : clashGrow(nextAttacker);
-  const grownDefender = dropGuard(clashGrow(dropClash(nextDefender)));
+  const grownAttacker = attacker.cardId === PERFECT ? spendPlate(nextAttacker, bolt ? { p: plate.p, s: plate.s } : plate, bolt) : nextAttacker;
+  const grownDefender = dropGuard(dropClash(nextDefender));
   const dumped = releaseGuardAttack(attacker, grownAttacker, grownDefender, alliesB);
   const attackerBreak = settleMystic(attacker, dumped.attacker, dumped.defender, alliesB, true);
   const defenderBreak = settleMystic(defender, attackerBreak.foe ?? dumped.defender, attackerBreak.mon, alliesA, Boolean(defender.guarding));
@@ -5034,6 +5469,8 @@ function payCounter(state: Duel, side: Side): Duel | null {
 
 /** Trả đòn bằng đòn đánh thường: gây sát thương vật lý bằng công của quái lên kẻ vừa ra đòn. */
 export function pickCounter(state: Duel, mode: "phys"): Duel {
+  const ask = state.counterAsk;
+  if (ask && !rhinoBusy) return rhinoGuard(state, (from) => pickCounter(from, mode), { kind: "melee", attacker: ask.uid, defender: ask.from } as Pending);
   if (state.rites?.strike && state.counterAsk?.uid === state.rites.strike) return riteRun(state, (armed) => pickCounterCore(armed, mode));
   return pickCounterCore(state, mode);
 }
@@ -5301,7 +5738,7 @@ export function passResponse(state: Duel): Duel {
     const set = { ...state, hold: { ...state.hold, mirror: "set" as const, priority: (1 - state.turn) as Side, passed: [false, false] as [boolean, boolean] } };
     return note(set, state.hold.breeze ? "Gió dịu đi phát động." : "Gương phòng hộ phát động.", "spell");
   }
-  const next = withSeed(state.hold?.seed, () => passResponseCore(state));
+  const next = rhinoGuard(state, (from) => withSeed(state.hold?.seed, () => oneBlow(() => spellShield(from, wardActor(from), passResponseCore))));
   if (next === state || !state.hold) return next;
   const resolved = next.pending !== state.pending || next.step !== state.step || next.winner !== state.winner || next.hold === null;
   if (!resolved) return next;
@@ -5627,6 +6064,101 @@ function wallAllyCore(state: Duel, uid: string): Duel {
   };
 }
 
+const ANGEL = "thien-than-be-nho";
+
+/** Bên ra đòn / dùng kỹ năng / phép của việc đang chờ. */
+function pendingActor(state: Duel): Side | null {
+  const pending = state.pending;
+  if (!pending) return null;
+  if (pending.kind === "spell" || pending.kind === "lash") return pending.owner;
+  const uid = pending.kind === "beam" || pending.kind === "gnaw-skill" ? pending.caster : pending.attacker;
+  return ownerSide(state, uid);
+}
+
+/**
+ * Tinh linh hộ mệnh (chủ game 28/11, skill phản ứng): khi 1 đồng minh hoặc chính Nàng tiên bị nhắm bởi 1 đòn sát thương
+ * (đòn đánh, skill, phép), tiêu hao 1 mana tạo khiên cho 1 quái trong số đó (người chơi chọn). Quái "bị nhắm" = quái của
+ * phe mình mà đòn đang chờ sẽ gây sát thương (chạy thử với khiên tạm trên mọi quái phe mình, quái nào vỡ khiên là bị nhắm).
+ */
+export function spiritTargets(state: Duel, uid: string): string[] {
+  if (state.step !== "respond" || !state.hold || !state.pending || state.winner !== null) return [];
+  if (doomWaiting(state)) return [];
+  // Chỉ buff lá bị nhắm tới; đã có quái lao ra chặn hộ thì không dùng được nữa (chủ game 28/11).
+  if (state.hold.blocker || (state.hold.covers?.length ?? 0) > 0) return [];
+  const side = ownerSide(state, uid);
+  if (side === null || state.hold.priority !== side) return [];
+  const owner = state.players[side];
+  const angel = owner.field.find((mon) => mon?.uid === uid) ?? null;
+  if (!angel || angel.cardId !== ANGEL || angel.hp <= 0 || angel.dim || cannotAct(angel)) return [];
+  if (pendingActor(state) !== (1 - side)) return [];
+  if (manaPool(owner) < skillManaCost(ANGEL, 1)) return [];
+  const own = owner.field.filter((mon): mon is FieldMon => Boolean(mon && mon.hp > 0 && !mon.cage)).map((mon) => mon.uid);
+  if (own.length === 0) return [];
+  const tried = lookProbe(state, (copy) => {
+    let run = reshapeMons(copy, new Set(own), (mon) => ({ ...mon, aegis: 99 }));
+    const pending = run.pending;
+    for (let i = 0; i < 6 && run.pending === pending && run.step === "respond" && run.winner === null; i += 1) {
+      const passed = passResponse(run);
+      if (passed === run) break;
+      run = passed;
+    }
+    return run;
+  });
+  if (!tried) return [];
+  const after = tried.next.players[side].field;
+  return own.filter((id) => {
+    const mon = after.find((unit) => unit?.uid === id);
+    return !mon || (mon.aegis ?? 0) !== 99;
+  });
+}
+
+export function spiritWard(state: Duel, uid: string, targetUid: string): Duel {
+  if (state.parley && state.step === "respond") return freeTalk(state, (next) => spiritWard(next, uid, targetUid));
+  const targets = spiritTargets(state, uid);
+  if (!targets.includes(targetUid)) return note(state, "Chọn 1 quái phe mình đang bị nhắm bởi đòn sát thương.");
+  const side = ownerSide(state, uid)!;
+  const owner = state.players[side];
+  const paid = pay(owner, skillManaCost(ANGEL, 1));
+  if (!paid) return note(state, "Cần 1 mana.");
+  const field = paid.field.map((mon) => {
+    if (!mon) return mon;
+    let next = mon;
+    if (mon.uid === targetUid) next = { ...next, aegis: AEGIS_TURNS };
+    if (mon.uid === uid) next = { ...next, dim: true };
+    return next;
+  });
+  const angel = owner.field.find((mon) => mon?.uid === uid)!;
+  const ally = owner.field.find((mon) => mon?.uid === targetUid)!;
+  const next = note(patch(state, side, { ...paid, field }), `${cardOf(angel).name} dùng Tinh linh hộ mệnh, tạo lá chắn cho ${ally.uid === uid ? "chính mình" : cardOf(ally).name}.`, "heal");
+  return traced(state, next, { kind: "skill", actor: side, ok: true, cardId: ANGEL, target: monsterTarget(state, targetUid), end: null, skill: 0 });
+}
+
+/**
+ * Tinh linh bé nhỏ (chủ game 28/11, nội tại): đồng minh đầu tiên lao ra chặn đòn hộ Nàng tiên trong lượt chung thì Nàng
+ * tiên tự tiêu hao 1 mana tạo khiên cho đồng minh đó (trước khi đòn tới). Hết mana thì không tạo.
+ */
+function fairyGuard(before: Duel, after: Duel, blockerUid: string, branch?: string): Duel {
+  const pending = before.pending;
+  const guarded = branch ?? (pending?.kind === "melee" ? pending.defender : pending?.kind === "beam" || pending?.kind === "gnaw-skill" ? pending.target : null);
+  if (!guarded) return after;
+  const side = ownerSide(after, blockerUid);
+  if (side === null) return after;
+  const owner = after.players[side];
+  const angel = owner.field.find((mon) => mon?.uid === guarded && mon.cardId === ANGEL && mon.hp > 0) ?? null;
+  if (!angel || angel.fairyShot || cannotAct(angel)) return after;
+  const blocker = owner.field.find((mon) => mon?.uid === blockerUid) ?? null;
+  if (!blocker || blocker.cage) return after;
+  const paid = pay(owner, skillManaCost(ANGEL, 1));
+  if (!paid) return after;
+  const field = paid.field.map((mon) => {
+    if (!mon) return mon;
+    if (mon.uid === blockerUid) return { ...mon, aegis: AEGIS_TURNS };
+    if (mon.uid === angel.uid) return { ...mon, fairyShot: true };
+    return mon;
+  });
+  return note(patch(after, side, { ...paid, field }), `Tinh linh bé nhỏ: ${cardOf(angel).name} tạo lá chắn cho ${cardOf(blocker).name}.`, "heal");
+}
+
 function spiritAim(state: Duel): string | null {
   const pending = state.pending;
   if (!pending) return null;
@@ -5635,7 +6167,12 @@ function spiritAim(state: Duel): string | null {
   return null;
 }
 
-export function canSpirit(state: Duel, uid: string): boolean {
+/** Đỡ hộ riêng của Nàng tiên giữ khoá đã bỏ (chủ game 28/11: đồng minh hàng trước lao ra đỡ theo luật chung). */
+export function canSpirit(_state: Duel, _uid: string): boolean {
+  return false;
+}
+
+function canSpiritOld(state: Duel, uid: string): boolean {
   if (doomWaiting(state)) return false;
   if (state.step !== "respond" || !state.hold || !state.pending) return false;
   const ownerSide = (state.players[0].field.some((mon) => mon?.uid === uid) ? 0 : 1) as Side;
@@ -5661,7 +6198,7 @@ export function spiritCover(state: Duel, uid: string): Duel {
 }
 
 function spiritCoverCore(state: Duel, uid: string): Duel {
-  if (!canSpirit(state, uid) || !state.hold || !state.pending) return state;
+  if (!canSpiritOld(state, uid) || !state.hold || !state.pending) return state;
   const ownerSide = (state.players[0].field.some((mon) => mon?.uid === uid) ? 0 : 1) as Side;
   const owner = state.players[ownerSide];
   const mon = owner.field.find((unit) => unit?.uid === uid);
@@ -5703,6 +6240,7 @@ export function assignBlock(state: Duel, blockerUid: string, withSkill = false, 
   const actor = (state.players[0].field.some((unit) => unit?.uid === blockerUid) ? 0 : 1) as Side;
   const ok = branch ? Boolean(next.hold?.covers?.some((row) => row.blocker === blockerUid)) : next.hold?.blocker === blockerUid;
   if (!ok && next.upkeep && !state.upkeep && next.players === state.players) return next;
+  if (ok) return traced(state, fairyGuard(state, next, blockerUid, branch), { kind: "block", actor, ok, cardId: mon?.cardId ?? null, target: monsterTarget(state, state.pending && (state.pending.kind === "face" || state.pending.kind === "melee") ? state.pending.attacker : state.pending && (state.pending.kind === "beam" || state.pending.kind === "gnaw-skill") ? state.pending.caster : null), end: null });
   const attacker = state.pending && (state.pending.kind === "face" || state.pending.kind === "melee") ? state.pending.attacker : state.pending && (state.pending.kind === "beam" || state.pending.kind === "gnaw-skill") ? state.pending.caster : null;
   return traced(state, next, { kind: "block", actor, ok, cardId: mon?.cardId ?? null, target: monsterTarget(state, attacker), end: null });
 }
@@ -5792,19 +6330,11 @@ function assignBlockCore(state: Duel, blockerUid: string, withSkill = false, bra
       field: next.players[defender].field.map((mon) => (mon?.uid === blocker.uid ? spentAct(mon) : mon)),
     });
   }
-  const knightGuard = blocker.cardId === GUARD_KNIGHT && !numb(blocker);
-  if (smashPlain(blocker) || knightGuard) {
+  if (smashPlain(blocker)) {
     const owner = next.players[defender];
     const paid = pay(owner, 1);
     if (!paid) return note(state, "Cần 1 mana.");
     next = patch(next, defender, paid);
-  }
-  if (knightGuard) {
-    const owner = next.players[defender];
-    next = patch(next, defender, {
-      ...owner,
-      field: owner.field.map((mon) => (mon?.uid === blocker.uid ? { ...mon, guarding: true, oathShot: false } : mon)),
-    });
   }
   const veiled = next.players[defender].field.find((mon) => mon?.uid === blocker.uid) ?? null;
   if (shadeHidden(veiled)) {
@@ -5827,7 +6357,7 @@ function assignBlockCore(state: Duel, blockerUid: string, withSkill = false, bra
       [blockerUid],
     );
   }
-  const noted = note(acted.state, blocker.cardId === GUARD_KNIGHT ? `${cardOf(blocker).name} dùng Kiếm phòng ngự.${acted.extra}` : `${cardOf(blocker).name} sẽ chặn.${acted.extra}`, "info");
+  const noted = note(acted.state, `${cardOf(blocker).name} sẽ chặn.${acted.extra}`, "info");
   const blocked: Duel = {
     ...noted,
     step: "respond",
@@ -6016,7 +6546,7 @@ export function canGuardCover(state: Duel, uid: string): boolean {
   if (state.hold.priority !== ownerSide) return false;
   const owner = state.players[ownerSide];
   const mon = owner.field.find((unit) => unit?.uid === uid) ?? null;
-  if (!mon || (mon.cardId !== GUARD_KNIGHT && mon.cardId !== MYSTIC) || !canIntercept(mon) || mon.dim || disarmed(mon)) return false;
+  if (!mon || mon.cardId !== MYSTIC || !canIntercept(mon) || mon.dim || disarmed(mon)) return false;
   if (owner.orb < 1 && !state.parley) return false;
   const pending = state.pending;
   if (pending.kind === "face") return mon.cardId === MYSTIC;
@@ -6179,7 +6709,7 @@ function actNotice(title: string, actions: string[]) {
   return [title, ...lines.map((line) => `- ${line.replace(/^[-\s]+/u, "").replace(/[.。]+$/u, "")}.`)].join("\n");
 }
 
-function hellLine(pack: HellPack, name: string, broke: "phys" | "spell" | null = null, body?: FieldMon | null, allies?: Array<FieldMon | null>, pool?: number) {
+function hellLine(pack: HellPack, name: string, broke: "aegis" | null = null, body?: FieldMon | null, allies?: Array<FieldMon | null>, pool?: number) {
   const have = pool ?? phantomPool(body, allies);
   const spell = Math.max(0, pack.spell);
   const phys = Math.max(0, pack.phys);
@@ -6192,28 +6722,23 @@ function hellLine(pack: HellPack, name: string, broke: "phys" | "spell" | null =
     pack.spell > 0 ? `${spell - spellTake} sát thương phép` : "",
     pack.tru > 0 ? `${tru} sát thương chuẩn` : "",
   ].filter(Boolean);
-  const zeroed = broke === "phys" && pack.phys === 0 ? "0 sát thương vật lý" : broke === "spell" && pack.spell === 0 ? "0 sát thương phép" : "";
-  const tag = broke ? ` ${wardTag(broke)}` : "";
+  const zeroed = "";
+  const tag = broke ? ` ${AEGIS_TAG}` : "";
   if (other.length > 0) return [`gây ${other.join(", ")} lên ${name}${tag}`];
   if (zeroed) return [`gây ${zeroed} lên ${name}${tag}`];
   return [`gây 0 sát thương lên ${name}${tag}`];
 }
 
-function soakPack(mon: FieldMon, pack: HellPack): { mon: FieldMon; pack: HellPack; broke: "phys" | "spell" | null } {
-  if (mon.cage || !mon.ward) return { mon, pack, broke: null };
-  if (mon.wardStay) {
-    if (mon.ward !== "spell" || pack.spell <= 0) return { mon, pack, broke: null };
-    return { mon: { ...mon, ward: undefined, wardStay: undefined }, pack: { ...pack, spell: 0 }, broke: "spell" };
-  }
-  const matched = mon.ward === "phys" ? pack.phys : pack.spell;
-  const other = mon.ward === "phys" ? pack.spell : pack.phys;
-  if (matched <= 0 && other <= 0) return { mon, pack, broke: null };
-  const popped = { ...mon, ward: undefined };
-  if (matched > 0) return { mon: popped, pack: { ...pack, [mon.ward]: 0 }, broke: mon.ward };
-  return { mon: popped, pack, broke: mon.ward };
+/** Lá chắn với gói sát thương: xét gói GỐC `raw` (trước thủ/thủ phép); chặn thì cả gói về 0. */
+function soakPack(mon: FieldMon, pack: HellPack, raw: HellPack = pack): { mon: FieldMon; pack: HellPack; broke: "aegis" | null } {
+  if (hellSum(raw) <= 0 || !aegisWould(mon)) return { mon, pack, broke: null };
+  const zero: HellPack = { phys: 0, spell: 0, tru: 0 };
+  if (!mon.aegis) return { mon, pack: zero, broke: null };
+  if (aegisDepth > 0) aegisHit.add(mon.uid);
+  return { mon: { ...mon, aegis: undefined }, pack: zero, broke: "aegis" };
 }
 
-function landHell(mon: FieldMon, pack: HellPack, allies?: Array<FieldMon | null>): { mon: FieldMon; dealt: number; left: HellPack; blockedSpell: number; taken: HellPack; broke: "phys" | "spell" | null } {
+function landHell(mon: FieldMon, pack: HellPack, allies?: Array<FieldMon | null>): { mon: FieldMon; dealt: number; left: HellPack; blockedSpell: number; taken: HellPack; broke: "aegis" | null } {
   const physGate = swallowOath(mon, "phys", pack.phys);
   const spellGate = swallowOath(physGate.mon, "spell", pack.spell);
   mon = spellGate.mon;
@@ -6222,10 +6747,12 @@ function landHell(mon: FieldMon, pack: HellPack, allies?: Array<FieldMon | null>
   const body = scaly(mon) ? pushDebt(mon, { p: sliced.phys, s: sliced.spell, t: sliced.tru }) : mon;
   const rawSpell = sliced.spell;
   const opened = hellMitigate(sliced, body, allies);
-  const guarded = soakPack(body, opened);
-  const blockedSpell = Math.max(0, Math.min(rawSpell, liveMdef(body, allies)));
+  const guarded = soakPack(body, opened, sliced);
+  const shielded = hellSum(sliced) > 0 && aegisWould(body);
+  const blockedSpell = shielded ? 0 : Math.max(0, Math.min(rawSpell, liveMdef(body, allies)));
   const hit = applyIncoming(guarded.mon, hellSum(guarded.pack), allies);
   const stored = mon.cardId === "sua-hut-ma-phap" ? (hit.mon.stored ?? 0) + blockedSpell : hit.mon.stored;
+  if (shielded) return { mon: { ...hit.mon, stored }, dealt: 0, left: hellSplit(guarded.pack, mon.hp).left, blockedSpell, taken: guarded.pack, broke: guarded.broke };
   return { mon: crackArmor({ ...hit.mon, stored }, sliced.phys), dealt: hellSum(guarded.pack), left: hellSplit(guarded.pack, mon.hp).left, blockedSpell, taken: guarded.pack, broke: guarded.broke };
 }
 
@@ -6667,7 +7194,7 @@ function tideSkill(before: Duel, after: Duel, uid: string, targetUid: string | n
 }
 
 function resolveMelee(state: Duel, attackerUid: string, defenderUid: string): Duel {
-  return furyRun(state, attackerUid, defenderUid, () => knightShield(state, (shielded) => resolveMeleeGuarded(shielded, attackerUid, defenderUid)));
+  return furyRun(state, attackerUid, defenderUid, () => knightShield(state, (shielded) => oneBlow(() => resolveMeleeGuarded(shielded, attackerUid, defenderUid))));
 }
 
 function resolveMeleeGuarded(state: Duel, attackerUid: string, defenderUid: string): Duel {
@@ -7144,7 +7671,7 @@ export function resolveFace(state: Duel, blockerUid: string | null, withSkill = 
     envGuard(armed, attackerUid ? [attackerUid, ...(blockerUid ? [blockerUid] : [])] : [], pair, () => resolveFaceCore(armed, blockerUid, withSkill));
   const plain = state.pending?.kind === "face" && !state.pending.skill;
   return furyRun(state, plain ? attackerUid : null, blockerUid, () =>
-    knightShield(state, (shielded) => rebukeGuard(shielded, attackerUid, (start) => (attackerUid && !withSkill ? lavaStrike(start, attackerUid, blockerUid, run) : run(start)))),
+    knightShield(state, (shielded) => oneBlow(() => rebukeGuard(shielded, attackerUid, (start) => (attackerUid && !withSkill ? lavaStrike(start, attackerUid, blockerUid, run) : run(start))))),
   );
 }
 
@@ -7340,6 +7867,7 @@ export function answerGnaw(state: Duel, useSkillNow: boolean): Duel {
 }
 
 export function declareSkill(state: Duel, uid: string, targetUid: string | null, skillIndex = 0, extra: string | null = null): Duel {
+  if (!rhinoBusy) return rhinoGuard(state, (from) => declareSkill(from, uid, targetUid, skillIndex, extra), { kind: "beam", caster: uid, target: targetUid } as Pending, true);
   const second = knackRun(state, uid, (from) => declareSkill(from, uid, targetUid, skillIndex, extra));
   if (second) return second;
   if (state.parley && state.step === "respond") return freeTalk(state, (next) => declareSkill(next, uid, targetUid, skillIndex, extra));
@@ -7877,7 +8405,8 @@ function castSpring(state: Duel, side: Side, handIndex: number, targetUid: strin
 }
 
 function castSpellCore(state: Duel, handIndex: number, targetUid: string | null = null, replay = false, sourceUid: string | null = null): Duel {
-  return knightShield(state, (shielded) => lizardGuard(shielded, (next) => castSpellBody(next, handIndex, targetUid, replay, sourceUid)));
+  const caster = (replay || state.step === "main" ? state.turn : (state.hold?.priority ?? ((1 - state.turn) as Side))) as Side;
+  return knightShield(state, (shielded) => oneBlow(() => spellShield(shielded, caster, (warded) => lizardGuard(warded, (next) => castSpellBody(next, handIndex, targetUid, replay, sourceUid)))));
 }
 
 function castSpellBody(state: Duel, handIndex: number, targetUid: string | null = null, replay = false, sourceUid: string | null = null): Duel {
@@ -7916,6 +8445,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     DUO_CARD,
     SPRING,
     SPRING_WORN,
+    WARD_CARD,
     ...(state.step === "respond" && state.pending?.kind === "spell" && state.pending.corrode ? ["phan-nguyen"] : []),
     ...(state.step === "respond" ? [TRAP_CARD] : []),
   ]);
@@ -7934,6 +8464,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     return note(state, prismPicks(state, side).length ? "Chọn 1 quái đồng minh để sao chép, hoặc rút Harpie Lady." : "Không có quái đồng minh sao chép được, bộ bài cũng không còn Harpie Lady.");
   }
   if (card.id === SPRING || card.id === SPRING_WORN) return castSpring(state, side, handIndex, targetUid, replay);
+  if (card.id === WARD_CARD) return castWard(state, side, handIndex, targetUid, replay);
   if (isWileCard(card.id)) return castWile(state, side, handIndex, targetUid, sourceUid, replay);
   if (card.id === REVIVE_CARD) return castRevive(state, side, handIndex, sourceUid ?? targetUid, replay);
   if (!replay && card.id === "hap-thu-ma-phap" && state.pending?.kind !== "spell" && state.pending?.kind !== "lash" && !chargedWhip(state) && !slowWaiting(state) && !eatFor(state, side)) {
@@ -9014,7 +9545,7 @@ export function confirmSwap(state: Duel, firstToken: string, secondToken: string
   if (firstToken === secondToken) return note(state, "Chọn hai quái khác nhau.");
   if (!state.swap.locked || firstToken !== state.swap.locked) return note(state, "Hoán đổi chỉ đổi quái đang bị nhắm.");
   const side = state.swap.side;
-  const done = pickSwap({ ...state, swap: { first: firstToken, side } }, secondToken);
+  const done = pickSwap({ ...state, swap: { first: firstToken, side, knight: state.swap.knight } }, secondToken);
   // A refused second pick leaves the ask as it was (with its locked monster), or the duel froze (chủ game 06/11).
   if (done.swap) return { ...done, swap: state.swap };
   return done;
@@ -9025,11 +9556,13 @@ export function pickSwap(state: Duel, token: string): Duel {
   const side = state.swap.side;
   const you = state.players[side];
   if (!swapToken(you, token)) return note(state, "Không đổi được quái này.");
-  if (!state.swap.first) return { ...state, swap: { first: token, side }, live: "Chọn quái thứ hai." };
+  if (!state.swap.first) return { ...state, swap: { first: token, side, knight: state.swap.knight }, live: "Chọn quái thứ hai." };
   if (state.swap.first === token) return note(state, "Chọn một quái khác.");
   const first = swapToken(you, state.swap.first);
   const second = swapToken(you, token);
   if (!first || !second) return { ...state, swap: null };
+  // Điều động (chủ game 27/11): một trong hai con phải là hiệp sĩ.
+  if (state.swap.knight && !isKnight(swapCardId(you, state.swap.first)) && !isKnight(swapCardId(you, token))) return note(state, "Điều động phải đổi 1 hiệp sĩ.");
   const field = [...you.field] as Player["field"];
   const reserve = [...you.reserve];
   const takeField = (uid: string) => {
@@ -9915,7 +10448,7 @@ function settleWit(before: Duel, after: Duel): Duel {
 /** Trạng thái chung của Chị em Harpie: mọi hiệu ứng có lợi, bất lợi và bộ kỹ năng Giảo hoạt (chủ game 26/11). */
 const KIN_SHARED = [
   "stun", "bleed", "curse", "vulnerable", "noBlock", "noCover", "chain", "gag", "buff", "erode", "wet", "poison", "blessAtk",
-  "blessDmg", "lava", "nextDef", "blessDef", "blessMdef", "tempGuard", "raised", "ward", "wardStay", "veil", "oath", "oathBack",
+  "blessDmg", "lava", "nextDef", "blessDef", "blessMdef", "tempGuard", "raised", "aegis", "spellWard", "veil", "oath", "oathBack",
   "hex", "seal", "shed", "wit", "beauty", "disarm", "level", "spring", "cheer", "fury", "stone", "gear", "cage", "cageHp", "cageMax", "safe", "soul",
   "vows", "skillUp", "envHp", "armor", "envArmor", "envSkill", "path", "fed", "debt", "kGuard", "horn", "hornNew", "gaze", "bolt",
 ] as const;
@@ -10256,6 +10789,7 @@ function dropAid(state: Duel, uid: string): Duel {
 }
 
 export function useSkill(state: Duel, uid: string, targetUid: string | null, skillIndex = 0, skipGnaw = false, extra: string | null = null, silent = false): Duel {
+  if (!rhinoBusy) return rhinoGuard(state, (from) => useSkill(from, uid, targetUid, skillIndex, skipGnaw, extra, silent), { kind: "beam", caster: uid, target: targetUid } as Pending, true);
   if (!silent && state.rites?.strike === uid && state.counterAsk?.uid === uid) {
     return riteRun(state, (armed) => useSkillBody(armed, uid, targetUid, skillIndex, skipGnaw, extra, silent));
   }
@@ -10355,7 +10889,7 @@ function useSkillCore(state: Duel, uid: string, targetUid: string | null, skillI
 }
 
 function castSkill(state: Duel, uid: string, targetUid: string | null, skillIndex = 0, skipGnaw = false, extra: string | null = null): Duel {
-  return knightShield(state, (shielded) => lizardGuard(shielded, (next) => rebukeGuard(next, uid, (armed) => castSkillBody(armed, uid, targetUid, skillIndex, skipGnaw, extra))));
+  return knightShield(state, (shielded) => oneBlow(() => spellShield(shielded, ownerSide(shielded, uid), (warded) => lizardGuard(warded, (next) => rebukeGuard(next, uid, (armed) => castSkillBody(armed, uid, targetUid, skillIndex, skipGnaw, extra))))));
 }
 
 /**
@@ -10416,22 +10950,7 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
   }
   if (mon.cardId === BREEZE && skillIndex === 0) return castSunlight(state, side, mon);
   if (mon.cardId === CATAPULT && skillIndex === 0) return castCatapult(state, side, mon, targetUid, extra);
-  if (mon.cardId === "thien-than-be-nho") {
-    const ally = you.field.find((unit) => unit?.uid === targetUid && unit.hp > 0) ?? null;
-    if (!ally) return note(state, "Chọn một đồng minh.");
-    const kind: "phys" | "spell" = skillIndex === 1 ? "spell" : "phys";
-    const field = you.field.map((unit): FieldMon | null => {
-      if (!unit) return unit;
-      if (unit.uid === ally.uid) {
-        if (unit.cage || unit.wardStay || (kind === "phys" && unit.oath?.phys) || (kind === "spell" && unit.oath?.spell)) return unit;
-        return { ...unit, ward: kind };
-      }
-      if (unit.uid === mon.uid) return { ...unit, dim: true };
-      return unit;
-    });
-    const label = kind === "phys" ? "khiên vật lý" : "khiên phép";
-    return note(patch(state, side, { ...you, field }), `${cardOf(mon).name} dùng Thiên thần hộ mệnh, tạo ${label} cho ${cardOf(ally).name}.`, "heal");
-  }
+  if (mon.cardId === ANGEL) return note(state, "Tinh linh hộ mệnh chỉ dùng khi đồng minh hoặc Nàng tiên bị nhắm bởi đòn sát thương.");
   if (mon.cardId === PERFECT) return castPerfect(state, side, mon, skillIndex, targetUid, extra);
   if (mon.cardId === QUEEN && skillIndex === 3) return castLure(state, side, mon, extra, targetUid);
   if (isSister(mon.cardId) && skillIndex === SISTER_SKILL) return castSister(state, side, mon, targetUid);
@@ -10810,35 +11329,6 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
     if (!paid) return note(state, "Cần 1 gem.");
     const field = paid.field.map((unit) => (unit?.uid === uid ? { ...unit, mult: true } : unit)) as Player["field"];
     return note(pingStars(patch(state, side, { ...paid, field }), side, before, paid.stars), `${castName(mon.cardId, 0)}: ${cardOf(mon).name} sẽ nhân đôi khi bị tiêu diệt.`, "spell");
-  }
-  if (mon.cardId === "te-giac-be-con") {
-    if ((mon.level ?? 1) >= 3) return note(state, "Đã đạt cấp cuối.");
-    const nextLevel = (mon.level ?? 1) + 1;
-    const cost = rhinoRankCost(mon.level ?? 1);
-    const before = you.stars;
-    const paid = pay(you, cost);
-    if (!paid) return note(state, cost === 1 ? "Cần 1 gem." : `Cần ${cost} gem.`);
-    const form = rhinoForm(nextLevel);
-    const heal = skillFigure(mon.cardId, "heal", 2);
-    const yourField = paid.field.map((unit) =>
-      unit?.uid === uid
-        ? {
-            ...unit,
-            level: nextLevel,
-            atk: form.atk,
-            def: form.def,
-            mdef: form.mdef,
-            hp: Math.min(form.hp, unit.hp + heal),
-            maxHp: form.hp,
-            dim: true,
-          }
-        : unit,
-    );
-    return note(
-      pingStars(patch(state, side, { ...paid, field: yourField }), side, before, paid.stars),
-      `${form.name} thăng cấp, hồi ${heal} máu.`,
-      "heal",
-    );
   }
   if (mon.cardId === "ma-dao-si") {
     if (!canTargetFoe(state)) return note(state, "Lượt đầu không được nhắm đối thủ.");
@@ -11850,7 +12340,7 @@ function rewindAlly(state: Duel, side: Side, uid: string): Duel | null {
 }
 
 function stampTurn(start: Duel): Duel {
-  const state = dropSisterTemps(beautyTick(reviveTick(dropSprings(dropShields(start)))));
+  const state = dropSisterTemps(aegisTick(rallyTick(beautyTick(reviveTick(dropSprings(dropShields(start)))))));
   const now: NonNullable<Duel["now"]> = {};
   for (const team of state.players) {
     team.field.forEach((mon, slot) => {
@@ -12063,7 +12553,7 @@ export function endTurn(state: Duel): Duel {
 function finishRound(state: Duel): Duel {
   const owner = attackRound(state);
   const from: Duel = { ...boxHome(settleBox(state)), turn: owner };
-  const next = endTurnCore(from);
+  const next = aegisPass(() => rhinoGuard(from, endTurnCore));
   if (next === from || (next.turn === from.turn && next.winner === from.winner && next.step === from.step)) {
     return next === from ? state : { ...next, turn: state.turn };
   }
@@ -12121,6 +12611,7 @@ function endTurnCore(state: Duel): Duel {
         nextDef: 0,
         tempGuard: 0,
         noCover: undefined,
+        fairyShot: undefined,
         seized: undefined,
       };
       if (mon.hp > 0 && (mon.fed ?? 0) > 0 && ((mon.path ?? 0) > 0 || mon.cardId === "chien-binh-huyen-thoai")) vowHeals.push({ uid: mon.uid, n: mon.fed ?? 0 });
@@ -12184,6 +12675,7 @@ function endTurnCore(state: Duel): Duel {
         spun: false,
         tempGuard: 0,
         noCover: undefined,
+        fairyShot: undefined,
       });
       if (mon.hp > 0 && (mon.fed ?? 0) > 0 && ((mon.path ?? 0) > 0 || mon.cardId === "chien-binh-huyen-thoai")) vowHeals.push({ uid: mon.uid, n: mon.fed ?? 0 });
       return freeCage(settleGuard(settleVow(faded)));
@@ -12509,7 +13001,6 @@ function chooseBlock(state: Duel): { uid: string | null; skill: boolean } {
   let bestScore = -Infinity;
   for (const mon of options) {
     if (smashPlain(mon) && state.players[1].orb < 1) continue;
-    if (mon.cardId === GUARD_KNIGHT && state.players[1].orb < 1) continue;
     const hit = clashCost(attacker, mon);
     let score = attacker.atk * 2;
     if (hit.kill && !hit.suicide) score += 80;
@@ -12560,6 +13051,7 @@ function askedNow(prev: Duel, next: Duel): boolean {
       (next.parley && !prev.parley) ||
       (next.preyAsk && !prev.preyAsk) ||
       (next.birdAsk && !prev.birdAsk) ||
+      (next.rhinoAsk && !prev.rhinoAsk) ||
       (next.clockAsk && !prev.clockAsk) ||
       (next.plumeAsk && !prev.plumeAsk) ||
       (next.recall && !prev.recall) ||
@@ -12621,6 +13113,7 @@ export function aiAnswerAsk(state: Duel): Duel | null {
   if (state.trimAsk?.[0]?.side === 1) return withLive(answerTrim(state, aiTrimPick(state, 1)));
   if (state.wileAsk?.[0]?.side === 1) return withLive(answerWile(state, aiWilePick(state, state.wileAsk[0])));
   if (state.birdAsk && state.players[1].field.some((mon) => mon?.uid === state.birdAsk?.uid)) return withLive(evolveBird(state, "nu-chua-dieu-nhan"));
+  if (state.rhinoAsk?.side === 1) return withLive(answerRhino(state));
   if (state.clockAsk?.side === 1) return withLive(chooseClock(state, CLOCK_FIERCE));
   if (state.plumeAsk && state.turn === 1) return withLive(answerPlume(state, (() => { const bird = state.players[1].field.find((mon) => mon?.uid === state.plumeAsk?.bird); const id = bird?.cardId ?? ""; return state.players[1].orb >= harpyKit(id)[meleeKey(id)]; })()));
   if (state.recall?.side === 1) return withLive(confirmRecall(state, chooseRecall(state.players[1].reserve, state.recall.caps, state.players[1].orb)));
@@ -12864,11 +13357,6 @@ export function aiStep(state: Duel): Duel {
     if (called) return called;
   }
 
-  const rhino = ready.find((mon) => mon.cardId === "te-giac-be-con" && (mon.level ?? 1) < 3);
-  if (threats.length === 0 && rhino && me.orb >= rhinoRankCost(rhino.level ?? 1) && foes.length === 0) {
-    const cast = progress(state, useSkill(state, rhino.uid, null, 0));
-    if (cast) return cast;
-  }
   if (threats.length === 0 && clown && me.orb >= 1 && clown.charge < 2 && foes.length === 0) {
     const cast = progress(state, useSkill(state, clown.uid, null, 0));
     if (cast) return cast;
@@ -13699,6 +14187,34 @@ const BEAUTY_TURNS = 3;
 /** Tối đa 3 lớp Càng xinh đẹp (chủ game 27/11); lớp thừa chỉ hồi máu và làm mới lớp cũ nhất. */
 export const BEAUTY_CAP = 3;
 
+/** Xông trận của Tê giác chiến binh: +1 công trong 3 lượt chung. */
+const RALLY_TURNS = 3;
+
+/** Hết lượt chung: mỗi lần +1 công của Xông trận bớt 1 lượt; hết thì mất +1 công đó. */
+function rallyTick(state: Duel): Duel {
+  let next = state;
+  for (const side of [0, 1] as const) {
+    const player = next.players[side];
+    if (!player.field.some((mon) => mon?.rally?.length)) continue;
+    const field = player.field.map((mon) => {
+      if (!mon?.rally?.length) return mon;
+      const left = mon.rally.map((n) => n - 1);
+      const gone = left.filter((n) => n <= 0).length;
+      const kept = left.filter((n) => n > 0);
+      const body = { ...mon, rally: kept.length ? kept : undefined };
+      return gone ? dropRally(body, gone) : body;
+    }) as Player["field"];
+    next = patch(next, side, { ...player, field });
+  }
+  return next;
+}
+
+function dropRally<T extends { atk: number; raised?: FieldMon["raised"] }>(mon: T, n: number): T {
+  if (n <= 0) return mon;
+  const raised = mon.raised ? { ...mon.raised, atk: mon.raised.atk - n } : mon.raised;
+  return { ...mon, atk: Math.max(0, mon.atk - n), raised };
+}
+
 /** Harpie Lady của `side` trên sân (kể cả đang ở sân bên kia vì Hộp ma thuật). */
 function sideGirls(state: Duel, side: Side): FieldMon[] {
   return state.players.flatMap((player, at) => player.field.filter((mon): mon is FieldMon => Boolean(mon && isGirl(mon.cardId) && mon.hp > 0 && (mon.abroad ?? at) === side)));
@@ -14013,4 +14529,47 @@ function blessKeep(state: Duel, uids: string[], lock: boolean): { state: Duel; l
   if (!blessed.line || !eat || !blessed.state.hold) return blessed;
   const back = blessGirls(eat.back, uids, lock).state;
   return { state: { ...blessed.state, hold: { ...blessed.state.hold, eat: { ...eat, back } } }, line: blessed.line };
+}
+
+/** Lá ứng với 1 ô chọn của Hoán đổi: quái trên sân ("f:uid") hoặc quái dự bị ("r:i"). */
+function swapCardId(player: Player, token: string | null | undefined): string | null {
+  if (!token) return null;
+  if (token.startsWith("f:")) return player.field.find((mon) => mon?.uid === token.slice(2))?.cardId ?? null;
+  if (token.startsWith("r:")) return player.reserve[Number(token.slice(2))]?.id ?? null;
+  return null;
+}
+
+/**
+ * Điều động của Hiệp sĩ hộ vệ (chủ game 27/11): skill siêu tốc 1 mana, khi 1 quái thú của mình bị nhắm bởi đòn tấn công
+ * (đánh thường hoặc skill). Như Hoán đổi: con bị nhắm đổi chỗ với 1 quái khác (trên sân hoặc dự bị), một trong hai phải là
+ * hiệp sĩ; đòn rơi vào con đứng ở đó sau khi đổi.
+ */
+export function canDispatch(state: Duel, uid: string): boolean {
+  if (state.step !== "respond" || !state.hold || state.hold.stage || !state.pending || state.swap || doomWaiting(state)) return false;
+  const pending = state.pending;
+  const attack = pending.kind === "melee" || pending.kind === "gnaw" || ((pending.kind === "beam" || pending.kind === "gnaw-skill") && !("back" in pending && pending.back));
+  if (!attack) return false;
+  const side = state.hold.priority;
+  const you = state.players[side];
+  const mon = you.field.find((unit) => unit?.uid === uid) ?? null;
+  if (!mon || mon.cardId !== GUARD_KNIGHT || mon.hp <= 0 || barred(mon) || mon.stun > 0 || mon.cage) return false;
+  if (you.orb < dispatchCost()) return false;
+  const locked = lockedSwapToken(state, side);
+  if (!locked) return false;
+  const lockedKnight = isKnight(swapCardId(you, locked));
+  return swapRows(you).some((token) => token !== locked && (lockedKnight || isKnight(swapCardId(you, token))));
+}
+
+function dispatchCost(): number {
+  return knightFigure(GUARD_KNIGHT, /Tiêu hao\s*(\d+)\s*mana,\s*skill siêu tốc/i, 1);
+}
+
+export function dispatchKnight(state: Duel, uid: string): Duel {
+  if (!canDispatch(state, uid) || !state.hold) return state;
+  const side = state.hold.priority;
+  const paid = pay(state.players[side], dispatchCost());
+  if (!paid) return note(state, `Cần ${dispatchCost()} mana.`);
+  const locked = lockedSwapToken(state, side);
+  const mon = state.players[side].field.find((unit) => unit?.uid === uid)!;
+  return note({ ...patch(state, side, paid), swap: { first: locked, side, locked, knight: true } }, `${cardOf(mon).name} dùng Điều động: chọn quái để đổi chỗ.`, "spell");
 }
