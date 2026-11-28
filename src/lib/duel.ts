@@ -5546,7 +5546,9 @@ function pickCounterCore(state: Duel, mode: "phys"): Duel {
   const foe = state.players[fromSide];
   const attacker = foe.field.find((unit) => unit?.uid === ask.from) ?? null;
   if (!mon || mon.hp <= 0 || !attacker || attacker.hp <= 0) return done(state);
-  const blow = takePhysical(attacker, liveAtk(mon), foe.field);
+  // Kiếm vương long thần hiệu (chủ game 28/11): Trả đòn cũng là ra đòn, xoá phòng ngự và tắt bị động của kẻ bị trả.
+  const blade = mon.cardId === DRAGON && mon.guise?.id === DRAGON_HIGH_CARDS.blade;
+  const blow = blade ? furyRun(state, mon.uid, attacker.uid, () => takePhysical(attacker, liveAtk(mon), foe.field)) : takePhysical(attacker, liveAtk(mon), foe.field);
   // Long thần hoàn trả đòn cũng là ra đòn (chủ game 28/11): Bạch hổ đóng băng kẻ bị đánh, xong thì về dạng gốc.
   const frozen = mon.cardId === DRAGON && mon.guise?.id === DRAGON_CARDS.tiger && !numb(mon) ? frostOf(blow.mon) : blow.mon;
   const field = foe.field.map((unit) => (unit?.uid === attacker.uid ? frozen : unit));
