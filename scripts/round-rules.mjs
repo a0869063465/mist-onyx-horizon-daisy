@@ -2362,7 +2362,7 @@ test("Chị em Harpie: Động viên hồi 2 + 1 công, Máu chiến ban Đâm x
   s = { ...s, turn: 0, players: s.players.map((p) => ({ ...p, field: p.field.map((m) => m && { ...m, dim: false, ...(m.kin ? { hp: 3, kin: { ...m.kin, base: { ...m.kin.base, hp: 3 } } } : {}) }) })) };
   const foe = s.players[1].field.find(Boolean).uid;
   let k = D.useSkill(s, sis(s, "harpie-chi-ca").uid, sis(s, "harpie-chi-thu").uid, D.SISTER_SKILL);
-  assert.deepEqual([0, 3, 4].map((slot) => at(k, 0, slot).hp), [5, 5, 5], k.live);
+  assert.deepEqual([0, 3, 4].map((slot) => at(k, 0, slot).hp), [4, 4, 4], k.live);
   assert.equal(D.liveAtk(at(k, 0, 4)), 5);
   k = settle(D.useSkill({ ...k, turn: 0 }, sis(k, "harpie-chi-thu").uid, sis(k, "harpie-em-ut").uid, D.SISTER_SKILL));
   assert.ok(at(k, 0, 4).fury, k.live);
@@ -2449,6 +2449,44 @@ test("Máu chiến (27/11): quái mang Máu chiến đánh thường thì quái 
   const raged = run(true);
   assert.ok(raged < plain, `Máu chiến nhận đủ ngay: ${raged} < ${plain}`);
   assert.equal(raged, 14);
+});
+
+test("Lá phép kiểu Harpie cho mọi quái (27/11): Giáp và Vuốt 0 mana cho quái thường bị đánh, khoá hành động, không Càng xinh đẹp; chuỗi nổ thì huỷ đòn, +1 thủ, trả đòn", () => {
+  let s = board({ 0: ["may-chem", { atk: 4, hp: 20, maxHp: 20, def: 0, mdef: 0 }] }, { 0: ["khong-lo-mot-mat", { atk: 3, hp: 20, maxHp: 20, def: 0, mdef: 0 }] });
+  s = { ...s, players: s.players.map((p, i) => ({ ...p, orb: 3, flask: 0, hand: i === 1 ? [D.FREE_WILE_CARDS.armor] : [], tolls: [] })) };
+  const swung = D.attackMonster(s, uid(s, 0, 0), uid(s, 1, 0));
+  assert.equal(D.wileReady(swung, 1, D.FREE_WILE_CARDS.armor), true, swung.live);
+  const cast = D.castSpell(swung, 0, null);
+  assert.ok(cast.hold?.wile?.free, cast.live);
+  assert.equal(cast.players[1].orb, 3, "0 mana");
+  assert.ok(at(cast, 1, 0).dim, "khoá hành động");
+  assert.ok(!at(cast, 1, 0).beauty, "không Càng xinh đẹp");
+  const done = settle(cast);
+  assert.equal(at(done, 1, 0).hp, 20, "đòn bị huỷ: " + done.live);
+  assert.equal(at(done, 1, 0).def, 1);
+  assert.ok(at(done, 0, 0).hp < 20, "trả đòn");
+});
+
+test("Thổi bay (27/11): bản cho mọi quái và bản của Harpie đều huỷ 2 lá phép; ít hơn thì huỷ bằng ấy", () => {
+  for (const id of [D.FREE_WILE_CARDS.gust, D.WILE_CARDS.gust]) {
+    const girl = id === D.WILE_CARDS.gust;
+    let s = board({ 0: [girl ? "my-dieu-nhan" : "may-chem", { hp: 20, maxHp: 20 }] }, { 0: ["khong-lo-mot-mat", {}] });
+    s = { ...s, players: s.players.map((p, i) => ({ ...p, orb: 3, flask: 0, hand: i === 0 ? [id] : ["vong-xoay-bao-ho", "hap-thu-ma-phap", "bay-thu"], tolls: [] })) };
+    const done = settle(D.castSpell(s, 0, null, false, uid(s, 0, 0)));
+    assert.equal(done.players[1].hand.length, 1, id + ": " + done.live);
+    let one = { ...s, players: s.players.map((p, i) => (i === 1 ? { ...p, hand: ["bay-thu"] } : p)) };
+    one = settle(D.castSpell(one, 0, null, false, uid(one, 0, 0)));
+    assert.equal(one.players[1].hand.length, 0);
+  }
+});
+
+test("Càng xinh đẹp (27/11): tối đa 3 lớp; lớp thứ 4 chỉ hồi 1 máu và làm mới lớp cũ nhất", () => {
+  let s = board({ 0: ["my-dieu-nhan", { atk: 3, hp: 1, maxHp: 3, beauty: [1, 2, 3], raised: { atk: 3, def: 0, mdef: 0, hp: 3 } }] }, {});
+  s = { ...s, players: s.players.map((p, i) => ({ ...p, orb: 3, flask: 0, hand: i === 0 ? [C.SPRING] : [], tolls: [] })) };
+  const done = D.castSpell(s, 0, uid(s, 0, 0));
+  const girl = at(done, 0, 0);
+  assert.equal(girl.atk, 3, "không thêm công: " + done.live);
+  assert.deepEqual(girl.beauty, [2, 3, 3], "lớp cũ nhất làm mới");
 });
 
 test("Hồi sinh quái thú (26/11): phản ứng đòn đánh quái, quái trong mộ địch lên sân mình, lao ra chặn, 2 lượt chung rồi về mộ", () => {
@@ -2566,7 +2604,7 @@ test("Giáp và Vuốt (lá phép, 26/11): 1 mana, Harpie Lady bị đánh thư�
   assert.equal(D.wileReady(swung, 1, D.WILE_CARDS.armor), true, swung.live);
   const cast = D.castSpell(swung, 0, null);
   assert.ok(cast.hold?.wile, "chờ trong chuỗi: " + cast.live);
-  assert.equal(cast.players[1].orb, 2, "1 mana");
+  assert.equal(cast.players[1].orb, 3, "0 mana (chủ game 27/11)");
   let done = cast;
   for (let n = 0; n < 4 && done.step === "respond"; n += 1) done = D.passResponse(done);
   const bird = at(done, 1, 0);

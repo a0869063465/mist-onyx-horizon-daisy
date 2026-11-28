@@ -198,7 +198,7 @@ function lines(at: SkillAt): string[] {
     case "harpie-chi-ca":
     case "harpie-chi-thu":
     case "harpie-em-ut":
-      if (name === "Động viên") return [`Hồi ${num(t, /Hồi\s*(\d+)\s*máu/, 2)} máu`, `+${num(t, /\+\s*(\d+)\s*công/, 1)} công đến hết lượt`];
+      if (name === "Động viên") return [`Hồi ${num(t, /Hồi\s*(\d+)\s*máu/, 1)} máu`, `+${num(t, /\+\s*(\d+)\s*công/, 1)} công đến hết lượt`];
       if (name === "Máu chiến") return ["Có Đâm xuyên đến hết lượt", "Đánh thường thì quái bị đánh mất skill bị động trong đòn đó"];
       if (name === "Hoá đá") return ["Quái địch không hành động được", "Thủ và thủ phép về 0 đến hết lượt"];
       return [];

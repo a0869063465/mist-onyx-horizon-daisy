@@ -310,7 +310,7 @@ export type Hold = {
   /** Hồi sinh quái thú (chủ game 26/11): chờ trong chuỗi; chuỗi nổ thì quái từ mộ lên sân `side` và lao ra chặn đòn. */
   revive?: { side: Side; pick: RevivePick };
   /** Giáp và Vuốt / Roi điện (lá phép Harpie Lady, chủ game 26/11): chờ trong chuỗi; chuỗi nổ thì đòn của `foe` lên `bird` bị huỷ. */
-  wile?: { kind: "armor" | "lash"; side: Side; bird: string; foe: string };
+  wile?: { kind: "armor" | "lash"; side: Side; bird: string; foe: string; /** Bản cho mọi quái (không phải lá của Harpie). */ free?: boolean };
 };
 
 /** Một quái của Song sát và việc nó làm: "atk" = đánh thường, số = kỹ năng gây sát thương thứ mấy. */
@@ -4269,7 +4269,8 @@ export function aiTrimPick(state: Duel, side: Side): string[] {
     }
     const card = spellCard(id);
     if (!card) return score - 5;
-    if (isWileCard(id)) return score + (sideGirls(state, side).length ? 3 : -8);
+    if (isHarpieWile(id)) return score + (sideGirls(state, side).length ? 3 : -8);
+    if (isWileCard(id)) return score + 2;
     const speed = ["hoan-doi", "hop-ma-thuat", "hap-thu-ma-phap", "vong-xoay-bao-ho", "guong-phong-ho", "la-chan-phan-don", "phuc-kich", "vong-nguyen-rua-ac-ma", "co-may-thoi-gian", "giap-co-khi", "qua-trung-thien-su", "don-cuoi-cung", PRISM_CARD];
     score += 4 + (speed.includes(id) ? 2 : 0);
     if (["soi-xich-dia-nguc", "sam-set-tan-the", DOOM_CARD, "phan-nguyen"].includes(id) && !foeMons) score -= 4;
@@ -7794,7 +7795,8 @@ function castSpellRun(state: Duel, handIndex: number, targetUid: string | null =
   if (state.step === "respond" && done.step === "main" && !done.pending) return yieldTurn(done);
   if (snap && cardId && done.step === "respond" && done.hold && done.pending) {
     // Lá Harpie Lady bị nuốt: Càng xinh đẹp và khoá đã có lúc chọn vẫn giữ (chủ game 26/11).
-    const back = done.hold.wile ? blessGirls(snap, [done.hold.wile.bird], true).state : snap;
+    const wile = done.hold.wile;
+    const back = wile ? (wile.free ? lockWiler(snap, wile.bird) : blessGirls(snap, [wile.bird], true).state) : snap;
     return { ...done, hold: { ...done.hold, eat: { card: cardId, side, back } } };
   }
   return done;
@@ -10087,7 +10089,7 @@ function castSister(state: Duel, side: Side, mon: FieldMon, targetUid: string | 
   const ally = you.field.find((unit) => unit?.uid === targetUid && unit.hp > 0) ?? null;
   if (!ally) return note(state, "Chọn một đồng minh.");
   if (mon.cardId === SISTER_BACK[0]) {
-    const heal = grabNums(skillText(mon.cardId), /Hồi\s+(\d+)\s*máu/gi)[0] ?? 2;
+    const heal = grabNums(skillText(mon.cardId), /Hồi\s+(\d+)\s*máu/gi)[0] ?? 1;
     const gain = grabNums(skillText(mon.cardId), /\+\s*(\d+)\s*công/gi)[0] ?? 1;
     const cap = ally.maxHp || ally.hp;
     const mended = Math.min(cap, ally.hp + heal);
@@ -13666,13 +13668,36 @@ export const WILE_CARDS: Record<(typeof WILE_KEYS)[number], string> = {
   charm: "harpie-me-hoac",
   lash: "harpie-roi-dien",
 };
+/** 4 lá phép như của Harpie Lady nhưng cho mọi quái đồng minh (chủ game 27/11): cùng hình, cùng cơ chế, quái phát
+ *  động bị khoá hành động, không có Càng xinh đẹp. Là lá phép thường (gói, bộ bài), không biến mất khi hết Harpie. */
+export const FREE_WILE_CARDS: Record<(typeof WILE_KEYS)[number], string> = {
+  armor: "giap-va-vuot",
+  gust: "thoi-bay",
+  charm: "me-hoac",
+  lash: "roi-dien",
+};
 const WILE_IDS = new Set<string>(Object.values(WILE_CARDS));
-export function isWileCard(id: string | null | undefined): boolean {
+const FREE_WILE_IDS = new Set<string>(Object.values(FREE_WILE_CARDS));
+/** Lá phép Giảo hoạt của Harpie Lady (chỉ Harpie phát động, biến mất khi hết Harpie). */
+export function isHarpieWile(id: string | null | undefined): boolean {
   return Boolean(id && WILE_IDS.has(id));
 }
+/** Lá phép kiểu Harpie: của Harpie Lady hoặc bản cho mọi quái. */
+export function isWileCard(id: string | null | undefined): boolean {
+  return Boolean(id && (WILE_IDS.has(id) || FREE_WILE_IDS.has(id)));
+}
+/** Loại lá: armor (Giáp và Vuốt), gust (Thổi bay), charm (Mê hoặc), lash (Roi điện). */
+function wileKind(id: string | null | undefined): (typeof WILE_KEYS)[number] | null {
+  if (!id) return null;
+  return WILE_KEYS.find((key) => WILE_CARDS[key] === id || FREE_WILE_CARDS[key] === id) ?? null;
+}
+/** Thổi bay huỷ ngần này lá phép ngẫu nhiên (chủ game 27/11: 2, thay 1). */
+const GUST_CARDS = 2;
 
 /** Càng xinh đẹp: mỗi lần được chọn làm mục tiêu, +1 công và +1 máu tối đa trong 3 lượt chung (cộng dồn), hồi 1 máu. */
 const BEAUTY_TURNS = 3;
+/** Tối đa 3 lớp Càng xinh đẹp (chủ game 27/11); lớp thừa chỉ hồi máu và làm mới lớp cũ nhất. */
+export const BEAUTY_CAP = 3;
 
 /** Harpie Lady của `side` trên sân (kể cả đang ở sân bên kia vì Hộp ma thuật). */
 function sideGirls(state: Duel, side: Side): FieldMon[] {
@@ -13686,25 +13711,34 @@ export function wileBirds(state: Duel, side: Side): string[] {
     .map((mon) => mon.uid);
 }
 
+/** Quái phát động được lá `cardId`: lá của Harpie thì Harpie Lady, bản cho mọi quái thì mọi quái đồng minh chưa hành động. */
+export function wileUsers(state: Duel, side: Side, cardId: string): string[] {
+  if (isHarpieWile(cardId)) return wileBirds(state, side);
+  return state.players
+    .flatMap((player, at) => player.field.filter((mon): mon is FieldMon => Boolean(mon && mon.hp > 0 && (mon.abroad ?? at) === side)))
+    .filter((mon) => !mon.dim && !held(mon))
+    .map((mon) => mon.uid);
+}
+
 /** Giáp và Vuốt: Harpie Lady (chưa hành động) của `side` đang bị đòn đánh thường nhắm vào. */
-function armorPrey(state: Duel, side: Side): { bird: string; foe: string } | null {
+function armorPrey(state: Duel, side: Side, cardId: string = WILE_CARDS.armor): { bird: string; foe: string } | null {
   const pending = state.pending;
   const hold = state.hold;
   if (state.step !== "respond" || pending?.kind !== "melee" || !hold || hold.stage || hold.priority !== side || hold.wile) return null;
   const uid = hold.blocker ?? pending.defender;
-  if (!wileBirds(state, side).includes(uid)) return null;
+  if (!wileUsers(state, side, cardId).includes(uid)) return null;
   return { bird: uid, foe: pending.attacker };
 }
 
 /** Roi điện: Harpie Lady (chưa hành động) của `side` đang bị kỹ năng của 1 quái nhắm tới. */
-function lashPrey(state: Duel, side: Side): { bird: string; foe: string } | null {
+function lashPrey(state: Duel, side: Side, cardId: string = WILE_CARDS.lash): { bird: string; foe: string } | null {
   const pending = state.pending;
   const hold = state.hold;
   if (state.step !== "respond" || !pending || !hold || hold.stage || hold.priority !== side || hold.wile) return null;
   if (pending.kind !== "beam" && pending.kind !== "gnaw-skill") return null;
   if (pending.kind === "beam" && pending.back) return null;
   const uid = pending.target;
-  if (!uid || !wileBirds(state, side).includes(uid)) return null;
+  if (!uid || !wileUsers(state, side, cardId).includes(uid)) return null;
   return { bird: uid, foe: pending.caster };
 }
 
@@ -13716,12 +13750,13 @@ function foeSpells(state: Duel, side: Side): number[] {
 /** Dùng được lá phép Harpie Lady lúc này (lá chớp, kéo ra có mục tiêu). */
 export function wileReady(state: Duel, side: Side, cardId: string): boolean {
   if (state.winner !== null) return false;
-  if (cardId === WILE_CARDS.armor) return Boolean(armorPrey(state, side));
-  if (cardId === WILE_CARDS.lash) return Boolean(lashPrey(state, side));
+  const kind = wileKind(cardId);
+  if (kind === "armor") return Boolean(armorPrey(state, side, cardId));
+  if (kind === "lash") return Boolean(lashPrey(state, side, cardId));
   if (state.step !== "main" || state.turn !== side || state.hold || state.pending || !canTargetFoe(state)) return false;
-  if (wileBirds(state, side).length === 0) return false;
-  if (cardId === WILE_CARDS.gust) return foeSpells(state, side).length > 0;
-  if (cardId === WILE_CARDS.charm) {
+  if (wileUsers(state, side, cardId).length === 0) return false;
+  if (kind === "gust") return foeSpells(state, side).length > 0;
+  if (kind === "charm") {
     const foeLive = state.players[(1 - side) as Side].field.some((mon) => mon && mon.hp > 0);
     const ownLive = state.players[side].field.some((mon) => mon && mon.hp > 0);
     return foeLive && ownLive;
@@ -13741,6 +13776,7 @@ export function charmCode(bird: string, ally: string): string {
 function blessGirls(state: Duel, uids: string[], lock: boolean): { state: Duel; line: string } {
   let next = state;
   const names: string[] = [];
+  const capped: string[] = [];
   const mends: NonNullable<Duel["mends"]> = [];
   for (const uid of [...new Set(uids)]) {
     const where = ownerSide(next, uid);
@@ -13748,16 +13784,25 @@ function blessGirls(state: Duel, uids: string[], lock: boolean): { state: Duel; 
     const player = next.players[where];
     const mon = player.field.find((unit) => unit?.uid === uid) ?? null;
     if (!mon || !isGirl(mon.cardId) || mon.hp <= 0) continue;
-    const cap = (mon.maxHp || mon.hp) + 1;
-    const hp = Math.min(cap, mon.hp + 2);
-    let body: FieldMon = { ...mon, atk: mon.atk + 1, maxHp: cap, hp, raised: markRaised(mon, { atk: 1, hp: 1 }), beauty: [...(mon.beauty ?? []), BEAUTY_TURNS] };
+    const layers = mon.beauty ?? [];
+    // Đủ 3 lớp: chỉ hồi 1 máu, lớp cũ nhất được làm mới (chủ game 27/11).
+    const full = layers.length >= BEAUTY_CAP;
+    const cap = (mon.maxHp || mon.hp) + (full ? 0 : 1);
+    const hp = Math.min(cap, mon.hp + (full ? 1 : 2));
+    let body: FieldMon = full
+      ? { ...mon, hp, beauty: [...layers.slice(1), BEAUTY_TURNS] }
+      : { ...mon, atk: mon.atk + 1, maxHp: cap, hp, raised: markRaised(mon, { atk: 1, hp: 1 }), beauty: [...layers, BEAUTY_TURNS] };
     if (lock) body = markDeed({ ...body, dim: true }, "wile");
     next = patch(next, where, { ...player, field: player.field.map((unit) => (unit?.uid === uid ? body : unit)) as Player["field"] });
-    names.push(cardOf(mon).name);
+    (full ? capped : names).push(cardOf(mon).name);
     mends.push({ uid, n: hp - mon.hp });
   }
-  if (!names.length) return { state, line: "" };
-  const line = ` Càng xinh đẹp: ${names.join(", ")} +1 công, +1 máu tối đa trong ${BEAUTY_TURNS} lượt, hồi 1 máu.`;
+  if (!names.length && !capped.length) return { state, line: "" };
+  const parts = [
+    names.length ? ` Càng xinh đẹp: ${names.join(", ")} +1 công, +1 máu tối đa trong ${BEAUTY_TURNS} lượt, hồi 1 máu.` : "",
+    capped.length ? ` Càng xinh đẹp đã đủ ${BEAUTY_CAP}/${BEAUTY_CAP}: ${capped.join(", ")} hồi 1 máu, lớp cũ nhất được làm mới.` : "",
+  ];
+  const line = parts.join("");
   return { state: { ...next, mends: [...(next.mends ?? []), ...mends] }, line };
 }
 
@@ -13792,9 +13837,9 @@ function settleWileCards(state: Duel): Duel {
   let next = state;
   for (const side of [0, 1] as const) {
     const player = next.players[side];
-    if (!player.hand.some((id) => isWileCard(id)) || sideGirls(next, side).length > 0) continue;
+    if (!player.hand.some((id) => isHarpieWile(id)) || sideGirls(next, side).length > 0) continue;
     let you = player;
-    for (let index = you.hand.length - 1; index >= 0; index -= 1) if (isWileCard(you.hand[index])) you = dropHandCard(you, index);
+    for (let index = you.hand.length - 1; index >= 0; index -= 1) if (isHarpieWile(you.hand[index])) you = dropHandCard(you, index);
     next = note(patch(next, side, you), "Không còn Harpie Lady trên sân: lá phép của cô biến mất.", "info");
   }
   return next;
@@ -13811,6 +13856,15 @@ function wilePicks(state: Duel, side: Side, mon: FieldMon): string[] {
   return [...left, ...more].slice(0, 2);
 }
 
+/** Lá phép kiểu Harpie cho mọi quái: quái phát động không hành động được tới hết lượt chung. */
+function lockWiler(state: Duel, uid: string | null): Duel {
+  if (!uid) return state;
+  const where = ownerSide(state, uid);
+  if (where === null) return state;
+  const player = state.players[where];
+  return patch(state, where, { ...player, field: player.field.map((unit) => (unit?.uid === uid ? { ...unit, dim: true } : unit)) as Player["field"] });
+}
+
 /** Dùng lá phép Harpie Lady (cả lúc chuỗi nổ với Thổi bay / Mê hoặc: `replay`). */
 function castWile(state: Duel, side: Side, handIndex: number, targetUid: string | null, sourceUid: string | null, replay: boolean): Duel {
   const player = state.players[side];
@@ -13818,22 +13872,24 @@ function castWile(state: Duel, side: Side, handIndex: number, targetUid: string 
   const card = spellCard(id);
   if (!card) return state;
   const foe = (1 - side) as Side;
+  const kind = wileKind(id);
+  const harpie = isHarpieWile(id);
   if (replay) {
     let next = patch(state, side, dropHandCard(player, handIndex));
-    if (id === WILE_CARDS.gust) {
-      const bird = sourceUid && sideGirls(next, side).some((mon) => mon.uid === sourceUid) ? sourceUid : null;
-      const hand = [...next.players[foe].hand];
-      const spells = foeSpells(next, side);
+    if (kind === "gust") {
+      // Chủ game 27/11: huỷ 2 lá phép ngẫu nhiên; ít hơn thì huỷ bằng ấy, không có thì không huỷ.
       const bits: string[] = [];
-      if (spells.length) {
+      for (let n = 0; n < GUST_CARDS; n += 1) {
+        const spells = foeSpells(next, side);
+        if (!spells.length) break;
         const at = spells[Math.floor(Math.random() * spells.length)]!;
-        bits.push(`huỷ ${spellCard(hand[at]!)?.name ?? "1 phép"} trên tay đối thủ`);
+        bits.push(`huỷ ${spellCard(next.players[foe].hand[at]!)?.name ?? "1 phép"} trên tay đối thủ`);
         next = patch(next, foe, dropHandCard(next.players[foe], at));
-      } else bits.push("đối thủ không còn phép trên tay");
-      void bird;
-      return settleBird(note(next, actNotice("Thổi bay", bits), "spell"));
+      }
+      if (!bits.length) bits.push("đối thủ không còn phép trên tay");
+      return settleBird(note(next, actNotice(card.name, bits), "spell"));
     }
-    if (id === WILE_CARDS.charm) {
+    if (kind === "charm") {
       const [bird, allyUid] = (sourceUid ?? "").split("|");
       const them = next.players[foe];
       const owner = next.players[side];
@@ -13849,41 +13905,42 @@ function castWile(state: Duel, side: Side, handIndex: number, targetUid: string 
       const hit = strikePair(withLegend(striker), withLegend(victim), foeNow.field, ownNow.field, foeNow.roster, ownNow.roster, rockOf(next, striker), rockOf(next, victim));
       next = patch(next, foe, dropDead({ ...foeNow, field: foeNow.field.map((unit) => (unit?.uid === striker.uid ? hit.attacker : unit)) }));
       next = patch(next, side, dropDead({ ...next.players[side], field: next.players[side].field.map((unit) => (unit?.uid === victim.uid ? hit.defender : unit)) }));
-      const line = `${actNotice("Mê hoặc", [`${cardOf(striker).name} đánh thường vào ${cardOf(victim).name}`])}${blessed.line}`;
+      const line = `${actNotice(card.name, [`${cardOf(striker).name} đánh thường vào ${cardOf(victim).name}`])}${blessed.line}`;
       return settleBird(growSmash(note(next, line, "hit"), striker.uid, isSmasher(striker.cardId)));
     }
     return next;
   }
+  const who = harpie ? "Harpie Lady" : "quái thú đồng minh";
   if (!wileReady(state, side, id)) {
-    if (id === WILE_CARDS.armor) return note(state, "Giáp và Vuốt chỉ dùng khi Harpie Lady chưa hành động bị đòn đánh thường nhắm vào.");
-    if (id === WILE_CARDS.lash) return note(state, "Roi điện chỉ dùng khi Harpie Lady chưa hành động bị kỹ năng của 1 quái thú nhắm tới.");
+    if (kind === "armor") return note(state, `${card.name} chỉ dùng khi ${who} chưa hành động bị đòn đánh thường nhắm vào.`);
+    if (kind === "lash") return note(state, `${card.name} chỉ dùng khi ${who} chưa hành động bị kỹ năng của 1 quái thú nhắm tới.`);
     if (state.step === "main" && !canTargetFoe(state)) return note(state, "Lượt đầu không được nhắm đối thủ.");
-    return note(state, wileBirds(state, side).length ? `${card.name} chưa dùng được lúc này.` : "Cần 1 Harpie Lady chưa hành động trên sân.");
+    return note(state, wileUsers(state, side, id).length ? `${card.name} chưa dùng được lúc này.` : `Cần 1 ${who} chưa hành động trên sân.`);
   }
   let wait: NonNullable<Hold["wile"]> | null = null;
   let pending: Exclude<Pending, null> | null = null;
   let line = "";
-  if (id === WILE_CARDS.armor || id === WILE_CARDS.lash) {
-    const prey = id === WILE_CARDS.armor ? armorPrey(state, side) : lashPrey(state, side);
+  if (kind === "armor" || kind === "lash") {
+    const prey = kind === "armor" ? armorPrey(state, side, id) : lashPrey(state, side, id);
     if (!prey) return state;
-    wait = { kind: id === WILE_CARDS.armor ? "armor" : "lash", side, bird: prey.bird, foe: prey.foe };
+    wait = { kind, side, bird: prey.bird, foe: prey.foe, free: harpie ? undefined : true };
     const bird = state.players[side].field.find((mon) => mon?.uid === prey.bird) ?? null;
-    line = `${card.name}: ${bird ? cardOf(bird).name : "Harpie Lady"} chờ né đòn.`;
-  } else if (id === WILE_CARDS.gust) {
+    line = `${card.name}: ${bird ? cardOf(bird).name : who} chờ né đòn.`;
+  } else if (kind === "gust") {
     const bird = sourceUid ?? targetUid;
-    if (!bird || !wileBirds(state, side).includes(bird)) return note(state, "Chọn 1 Harpie Lady chưa hành động.");
+    if (!bird || !wileUsers(state, side, id).includes(bird)) return note(state, `Chọn 1 ${who} chưa hành động.`);
     pending = { kind: "spell", owner: side, cardId: id, target: null, source: bird };
-    line = "Thổi bay đang thi triển.";
+    line = `${card.name} đang thi triển.`;
   } else {
     const [bird, allyUid] = (sourceUid ?? "").split("|");
-    if (!bird || !wileBirds(state, side).includes(bird)) return note(state, "Chọn 1 Harpie Lady chưa hành động để phát động.");
+    if (!bird || !wileUsers(state, side, id).includes(bird)) return note(state, `Chọn 1 ${who} chưa hành động để phát động.`);
     const ally = state.players[side].field.find((mon) => mon?.uid === allyUid && mon.hp > 0) ?? null;
     if (!ally) return note(state, "Chọn 1 quái thú đồng minh.");
-    if (isGirl(ally.cardId) && ally.uid !== bird && !wileBirds(state, side).includes(ally.uid)) return note(state, "Harpie Lady đã hành động không chọn được.");
+    if (harpie && isGirl(ally.cardId) && ally.uid !== bird && !wileBirds(state, side).includes(ally.uid)) return note(state, "Harpie Lady đã hành động không chọn được.");
     const enemy = state.players[foe].field.find((mon) => mon?.uid === targetUid && mon.hp > 0) ?? null;
     if (!enemy) return note(state, "Chọn 1 quái địch.");
     pending = { kind: "spell", owner: side, cardId: id, target: enemy.uid, source: charmCode(bird, ally.uid) };
-    line = `Mê hoặc đang thi triển: ${cardOf(enemy).name} sẽ đánh thường vào ${cardOf(ally).name}.`;
+    line = `${card.name} đang thi triển: ${cardOf(enemy).name} sẽ đánh thường vào ${cardOf(ally).name}.`;
   }
   const before = player.stars;
   const tolled = Boolean(player.tolls?.[handIndex]);
@@ -13895,7 +13952,8 @@ function castWile(state: Duel, side: Side, handIndex: number, targetUid: string 
   // Càng xinh đẹp + khoá hành động ngay lúc chọn (chủ game 26/11): lá bị nuốt hay huỷ sau đó vẫn giữ.
   const chosen = wait ? [wait.bird] : pending?.kind === "spell" ? (pending.source ?? "").split("|") : [];
   const girls = chosen.filter((uid) => sideGirls(paidState, side).some((mon) => mon.uid === uid));
-  const blessed = blessGirls(paidState, girls, true);
+  // Bản cho mọi quái (chủ game 27/11): quái phát động bị khoá hành động ngay lúc chọn, không có Càng xinh đẹp.
+  const blessed = harpie ? blessGirls(paidState, girls, true) : { state: lockWiler(paidState, chosen[0] ?? null), line: "" };
   const next = blessed.state;
   const said = `${line}${blessed.line}`;
   if (pending) return beginHold(next, pending, said);
@@ -13922,7 +13980,7 @@ function wileLand(state: Duel): Duel {
   };
   let next = patch(cleared, side, { ...cleared.players[side], field: cleared.players[side].field.map((unit) => (unit?.uid === bird.uid ? grown : unit)) as Player["field"] });
   const blessed = { line: "" };
-  const name = wait.kind === "armor" ? "Giáp và Vuốt" : "Roi điện";
+  const name = wait.kind === "armor" ? (wait.free ? "Giáp và Vuốt" : "Giáp và Vuốt của Harpie") : wait.free ? "Roi điện" : "Roi điện của Harpie";
   const gain = wait.kind === "armor" ? "tăng vĩnh viễn 1 thủ" : "tăng vĩnh viễn 1 công";
   const pending = state.pending;
   let what = "đòn";
