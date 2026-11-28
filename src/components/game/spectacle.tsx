@@ -471,7 +471,7 @@ export function Spectacle() {
         ailmentMarks = [];
         return;
       }
-      if (event.t === "fire" || event.t === "tide" || event.t === "shield" || event.t === "bolt" || event.t === "laser" || event.t === "rite" || event.t === "zap" || event.t === "clash" || event.t === "rouse" || event.t === "flare" || event.t === "boom") return;
+      if (event.t === "fire" || event.t === "tide" || event.t === "shield" || event.t === "bolt" || event.t === "laser" || event.t === "rite" || event.t === "zap" || event.t === "clash" || event.t === "rouse" || event.t === "flare" || event.t === "boom" || event.t === "aegis") return;
       if (event.t === "ailments") {
         const pack = event.pack ?? actPack("ailment");
         const nextIds = new Set(event.marks.map((mark) => mark.id));
@@ -899,6 +899,59 @@ export function FlareBlast() {
         />
       ))}
     </>
+  );
+}
+
+/** Z4 (chủ game 27/11): khiên dựng lên (chạy một lần) và khiên vỡ khi sát thương tới. Video 480×480, lá giữ chỗ (nền xanh khoá thành trong suốt) rộng 51,7% khung, tâm ở (50,2%; 44,9%). */
+export function AegisBreak() {
+  const [clips, setClips] = useState<{ id: number; phase: "up" | "break"; ward: boolean; x: number; y: number; w: number }[]>([]);
+  useEffect(() => {
+    const stop = subscribeFx((event) => {
+      if (event.t !== "aegis") return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const id = Date.now() + Math.random();
+      setClips((list) => [...list.slice(-3), { id, phase: event.phase, ward: Boolean(event.ward), x: event.x, y: event.y, w: event.w }]);
+      playCue(event.ward ? (event.phase === "up" ? "wardUp" : "wardBreak") : event.phase === "up" ? "shieldUp" : "shieldBreak");
+    });
+    return () => {
+      stop();
+    };
+  }, []);
+  return (
+    <>
+      {clips.map((clip) => (
+        <video
+          key={clip.id}
+          className={`aegis-break${clip.ward ? " is-ward" : ""}`}
+          src={fxUrl(clip.ward ? (clip.phase === "up" ? "/fx/khien-phep-dung.webm?v=1" : "/fx/khien-phep-vo.webm?v=1") : clip.phase === "up" ? "/fx/khien-dung.webm?v=2" : "/fx/khien-vo.webm?v=4")}
+          autoPlay
+          muted
+          playsInline
+          style={{ left: `${clip.x}%`, top: `${clip.y}%`, width: `${clip.w / (clip.ward ? 0.5 : 0.517)}%` }}
+          onEnded={() => setClips((list) => list.filter((item) => item.id !== clip.id))}
+        />
+      ))}
+    </>
+  );
+}
+
+/**
+ * Khiên còn đứng (Z4, chủ game 28/11: hình khiên không được biến mất khi code còn khiên): viền sáng lặp (buffkhien 2,125–2,917 s,
+ * 19 khung nối liền) đặt trên lá có khiên, hiện dần sau khi clip dựng khiên (3 s) hết, mất ngay khi khiên vỡ hay hết hạn.
+ * `x`, `y`, `w` = tâm và bề ngang lá, % bàn.
+ */
+export function AegisHold({ x, y, w, ward = false }: { x: number; y: number; w: number; ward?: boolean }) {
+  return (
+    <video
+      className={`aegis-hold${ward ? " is-ward" : ""}`}
+      src={fxUrl(ward ? "/fx/khien-phep-giu.webm?v=1" : "/fx/khien-giu.webm?v=1")}
+      autoPlay
+      loop
+      muted
+      playsInline
+      aria-hidden="true"
+      style={{ left: `${x}%`, top: `${y}%`, width: `${w / (ward ? 0.5 : 0.517)}%` }}
+    />
   );
 }
 

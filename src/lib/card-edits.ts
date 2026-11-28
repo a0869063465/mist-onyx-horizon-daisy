@@ -74,11 +74,7 @@ export const MONSTER_CHIPS: Record<string, ChipDef[]> = {
     { key: "hell", label: "Lửa địa ngục", tone: "y" },
   ],
   "rong-ac-ma": [{ key: "orb", label: "Hoả cầu địa ngục", tone: "y" }],
-  "thien-than-be-nho": [
-    { key: "phys", label: "Khiên vật lý", tone: "y" },
-    { key: "spell", label: "Khiên phép", tone: "y" },
-    { key: "cover", label: "Đỡ hộ", tone: "z" },
-  ],
+  "thien-than-be-nho": [{ key: "ward", label: "Tinh linh hộ mệnh", tone: "z" }],
   "my-dieu-nhan": [
     { key: "gust", label: "Thổi bay", tone: "y" },
     { key: "charm", label: "Mê hoặc", tone: "y" },
@@ -190,6 +186,7 @@ const STALE_SKILLS: Array<[string, string]> = [
   ["my-dieu-nhan", "Mỗi kỹ năng dùng 1 lần rồi biến mất vĩnh viễn"],
   ["my-dieu-nhan", "Tạo 1 skill trong bộ kỹ năng của cô ta để dùng 1 lần"],
   ["hiep-si-ho-ve", "Khiên Ân Huệ"],
+  ["thien-than-be-nho", "Thiên thần hộ mệnh"],
   ["my-dieu-nhan", "tiêu hao 2 mana để huỷ nó"],
   ["my-dieu-nhan", "tiêu hao 2 mana để né"],
   ["my-dieu-nhan", "đánh thường vào ta"],

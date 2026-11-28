@@ -187,8 +187,8 @@ function lines(at: SkillAt): string[] {
       return [`Gây ${each} sát thương chuẩn lên mọi quái địch`, ...(plus > 0 ? [`Mục tiêu chọn chịu thêm ${plus}`] : [])];
     }
     case "thien-than-be-nho":
-      if (name !== "Thiên thần hộ mệnh") return ["Quái đồng minh đỡ đòn hộ"];
-      return [at.extra === "spell" ? "Tạo 1 khiên phép" : at.extra === "phys" ? "Tạo 1 khiên vật lý" : "Tạo 1 khiên vật lý hoặc 1 khiên phép"];
+      if (name === "Tinh linh bé nhỏ") return ["Tạo lá chắn cho đồng minh đầu tiên lao ra chặn đòn hộ cô"];
+      return ["Tạo lá chắn cho 1 quái đồng minh đang bị nhắm đến"];
     case "phu-thuy-rung-den":
       return [
         `-${num(t, /-(\d+)\s*công/, 3)} công, -${num(t, /-(\d+)\s*sát thương kỹ năng/, 3)} sát thương kỹ năng`,
@@ -263,6 +263,8 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
         return [`Hồi ${num(e, /Hồi\s*(\d+)\s*máu/, 1)} máu cho 1 đồng minh`, `+${num(e, /(\d+)\s*máu tối đa/, 2)} máu tối đa tới hết lượt`];
       case "hop-ma-thuat":
         return ["Đổi chỗ đồng minh bị nhắm với 1 quái địch", "Tới hết vòng"];
+      case "bao-ho":
+        return ["Ban khiên phép vĩnh viễn cho 1 đồng minh"];
       case "kinh-van-hoa":
         return ["Bản sao 1 quái đồng minh (1 máu tối đa) lên tay", "Hoặc rút 1 Harpie Lady từ bộ bài"];
       case "don-cuoi-cung":

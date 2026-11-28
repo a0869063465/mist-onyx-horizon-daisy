@@ -711,7 +711,7 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Nàng tiên giữ khoá",
     "stars": 1,
     "gems": 1,
-    "skill": "__**Thiên thần hộ mệnh**__\nTạo 1 khiên vật lý hoặc 1 khiên phép cho 1 đồng minh.\nKhiên chỉ chặn đúng loại sát thương đó.\nDính sát thương vật lý hoặc phép thì khiên biến mất.\nSát thương chuẩn không đụng tới khiên.\n\n__**Tinh linh bé nhỏ**__\nKhi ta bị nhắm, quái thú đồng minh có thể đỡ đòn hộ cho ta.",
+    "skill": "__**Tinh linh hộ mệnh**__\nSkill phản ứng\nKhi 1 đồng minh hoặc chính cô bị nhắm đến bởi 1 đòn sát thương, tiêu hao 1 mana để tạo lá chắn cho chúng.\n\n__**Tinh linh bé nhỏ**__\nNội tại: tự tiêu hao 1 mana, tạo lá chắn cho 1 đồng minh đầu tiên lao ra chặn đòn cho cô trong lượt này.",
     "atk": 0,
     "def": 0,
     "mdef": 0,
@@ -1326,6 +1326,13 @@ export const SPELLS: SpellCard[] = [
     "gems": 1,
     "effect": "Phép siêu tốc 1 mana\nTạo bản sao của 1 quái thú đồng minh trên sân với 1 máu. Hoặc rút 1 lá Harpie Lady từ bộ bài.",
     "picture": "spell:kinh-van-hoa"
+  },
+  {
+    "id": "bao-ho",
+    "name": "Bảo hộ",
+    "gems": 0,
+    "effect": "Phép siêu tốc 0 mana\nBan khiên phép vĩnh viễn cho 1 đồng minh.",
+    "picture": "spell:bao-ho"
   }
 ];
 
@@ -1354,6 +1361,7 @@ const DRAGON_SPELLS: SpellCard[] = [
 const SPELL_FORMS: SpellCard[] = [{ ...SPELLS.find((card) => card.id === SPRING)!, id: SPRING_WORN }, ...WILE_SPELLS, ...DRAGON_SPELLS];
 
 /** Cards shown in the collection but not yet playable (rules not built): out of packs, out of decks. */
+/** Lá đã có luật nhưng chưa có tranh/giao diện: chưa vào gói, kho, album. Bảo hộ (chủ game 28/11): chờ tranh + hiệu ứng khiên phép. */
 export const WAITING_CARDS: ReadonlySet<string> = new Set<string>();
 
 const monsterById = new Map([...MONSTERS, ...FORMS].map((card) => [card.id, card]));
