@@ -644,6 +644,18 @@ export const MONSTERS: MonsterCard[] = [
     "art": "dong-ho-kho-doan"
   },
   {
+    "id": "doi-mat-tran-giu",
+    "name": "Đôi mắt trấn giữ",
+    "stars": 2,
+    "gems": 0,
+    "skill": "__**Giải giới**__\nTiêu hao 1 mana, chọn 1 mục tiêu quái địch và vô hiệu hoá nó trong lượt này.\n\nLưu ý: Quái bị vô hiệu hoá sẽ không kích hoạt được bất kỳ skill nào và bị loại bỏ hết tất cả buff, quay về hình dạng ban đầu của nó.",
+    "atk": 2,
+    "def": 0,
+    "mdef": 1,
+    "hp": 4,
+    "art": "doi-mat-tran-giu"
+  },
+  {
     "id": "chien-binh-ky-nhong",
     "name": "Chiến binh kỳ nhông",
     "stars": 2,
@@ -798,6 +810,54 @@ export const MONSTERS: MonsterCard[] = [
 ];
 
 export const FORMS: MonsterCard[] = [
+  {
+    "id": "chi-em-harpie",
+    "name": "Chị em Harpie",
+    "stars": 3,
+    "gems": 0,
+    "skill": "__**Chị em**__\nKhi lá bài này ra sân tách làm 3 lá chị em Harpie khác nhau. Dùng chung các chỉ số/khi các hiệu ứng bất lợi, có lợi cũng gánh chung, coi như tuy 3 lá bài mà 1/ và chung 1 lần tấn công.\n\nNếu có harpie trên sân, giữ hoàn toàn các chỉ số và keyword của cô, sau đó + với các chỉ số này, nếu không có lấy chỉ số gốc trên lá bài.",
+    "atk": 4,
+    "def": 1,
+    "mdef": 1,
+    "hp": 6,
+    "art": "chi-em-harpie"
+  },
+  {
+    "id": "harpie-chi-ca",
+    "name": "Harpie chị cả",
+    "stars": 3,
+    "gems": 0,
+    "skill": "__**Động viên**__\nSkill ngoài giao tranh, 0 mana, Hồi 1 máu và +1 công cho 1 đồng minh trong vòng này.\n\n__**Giảo hoạt**__\nKhi được triệu hồi và khi bắt đầu mỗi lượt đấu đấu thứ 3. (Không tính lượt triệu hồi). Tạo 1 lá phép của chính cô ấy trên tay bạn.\n\n__**Giáp và Vuốt**__\nPhép phản ứng 1 mana\nKhi bị đòn đánh thường nhắm vào, Chọn 1 harpie lady để phát động. Huỷ đòn nhắm đến harpie đó. Đồng thời tăng vĩnh viễn 1 thủ và ban cho cô ấy đòn đánh phép tạm thời, và trả đòn ngay lập tức (nếu có đòn trả đòn nữa ở phía sau thì sẽ huỷ đòn đó)\n\n__**Thổi bay**__\nPhép chậm 1 mana\nChọn 1 lá harpie lady. Huỷ 1 lá phép ngẫu nhiên trên tay đối thủ.\n\n__**Mê hoặc**__\nPhép chậm 0 mana\nChọn 1 harpie lady phát động phép, tiêu hao 0 mana, kích động 1 quái địch tấn công vào 1 đồng minh phe ta. (Được dùng lên chính cô ấy)\n\n__**Roi điện**__\nPhép phản ứng 1 mana\nKhi harpie lady bị skill của 1 quái thú nhắm tới, chọn harpie đó để dùng phép này, huỷ đòn đó. tăng cho cô ấy vĩnh viễn 1 công và trả đòn ngay trực tiếp lên kẻ ra đòn (huỷ đòn trả đòn của cô ấy sau đó nữa, nếu có)\n\n__**Càng xinh đẹp**__\nMỗi một lần bạn chọn harpie làm mục tiêu, tăng cho cô ấy 1 công và 1 máu tối đa trong 3 lượt, và hồi 1 máu cho cô ấy.\n\n__**Chị em**__\nKhi lá bài này ra sân tách làm 3 lá chị em Harpie khác nhau. Dùng chung các chỉ số/khi các hiệu ứng bất lợi, có lợi cũng gánh chung, coi như tuy 3 lá bài mà 1/ và chung 1 lần tấn công.",
+    "atk": 4,
+    "def": 1,
+    "mdef": 1,
+    "hp": 6,
+    "art": "harpie-chi-ca"
+  },
+  {
+    "id": "harpie-chi-thu",
+    "name": "Harpie chị thứ",
+    "stars": 3,
+    "gems": 0,
+    "skill": "__**Máu chiến**__\nSkill ngoài giao tranh, 0 mana, ban keyword xuyên thủng, và khả năng vô hiệu hoá skill bị động của mục tiêu khi phát động đánh thường, cho 1 đồng minh.\n\n__**Giảo hoạt**__\nKhi được triệu hồi và khi bắt đầu mỗi lượt đấu đấu thứ 3. (Không tính lượt triệu hồi). Tạo 1 lá phép của chính cô ấy trên tay bạn.\n\n__**Giáp và Vuốt**__\nPhép phản ứng 1 mana\nKhi bị đòn đánh thường nhắm vào, Chọn 1 harpie lady để phát động. Huỷ đòn nhắm đến harpie đó. Đồng thời tăng vĩnh viễn 1 thủ và ban cho cô ấy đòn đánh phép tạm thời, và trả đòn ngay lập tức (nếu có đòn trả đòn nữa ở phía sau thì sẽ huỷ đòn đó)\n\n__**Thổi bay**__\nPhép chậm 1 mana\nChọn 1 lá harpie lady. Huỷ 1 lá phép ngẫu nhiên trên tay đối thủ.\n\n__**Mê hoặc**__\nPhép chậm 0 mana\nChọn 1 harpie lady phát động phép, tiêu hao 0 mana, kích động 1 quái địch tấn công vào 1 đồng minh phe ta. (Được dùng lên chính cô ấy)\n\n__**Roi điện**__\nPhép phản ứng 1 mana\nKhi harpie lady bị skill của 1 quái thú nhắm tới, chọn harpie đó để dùng phép này, huỷ đòn đó. tăng cho cô ấy vĩnh viễn 1 công và trả đòn ngay trực tiếp lên kẻ ra đòn (huỷ đòn trả đòn của cô ấy sau đó nữa, nếu có)\n\n__**Càng xinh đẹp**__\nMỗi một lần bạn chọn harpie làm mục tiêu, tăng cho cô ấy 1 công và 1 máu tối đa trong 3 lượt, và hồi 1 máu cho cô ấy.\n\n__**Chị em**__\nKhi lá bài này ra sân tách làm 3 lá chị em Harpie khác nhau. Dùng chung các chỉ số/khi các hiệu ứng bất lợi, có lợi cũng gánh chung, coi như tuy 3 lá bài mà 1/ và chung 1 lần tấn công.",
+    "atk": 4,
+    "def": 1,
+    "mdef": 1,
+    "hp": 6,
+    "art": "harpie-chi-thu"
+  },
+  {
+    "id": "harpie-em-ut",
+    "name": "Harpie em út",
+    "stars": 3,
+    "gems": 0,
+    "skill": "__**Hoá đá**__\nHoá đá 1 quái địch, nó sẽ không thể hành động, mất hoàn toàn phòng ngự trong lượt này.\n\n__**Giảo hoạt**__\nKhi được triệu hồi và khi bắt đầu mỗi lượt đấu đấu thứ 3. (Không tính lượt triệu hồi). Tạo 1 lá phép của chính cô ấy trên tay bạn.\n\n__**Giáp và Vuốt**__\nPhép phản ứng 1 mana\nKhi bị đòn đánh thường nhắm vào, Chọn 1 harpie lady để phát động. Huỷ đòn nhắm đến harpie đó. Đồng thời tăng vĩnh viễn 1 thủ và ban cho cô ấy đòn đánh phép tạm thời, và trả đòn ngay lập tức (nếu có đòn trả đòn nữa ở phía sau thì sẽ huỷ đòn đó)\n\n__**Thổi bay**__\nPhép chậm 1 mana\nChọn 1 lá harpie lady. Huỷ 1 lá phép ngẫu nhiên trên tay đối thủ.\n\n__**Mê hoặc**__\nPhép chậm 0 mana\nChọn 1 harpie lady phát động phép, tiêu hao 0 mana, kích động 1 quái địch tấn công vào 1 đồng minh phe ta. (Được dùng lên chính cô ấy)\n\n__**Roi điện**__\nPhép phản ứng 1 mana\nKhi harpie lady bị skill của 1 quái thú nhắm tới, chọn harpie đó để dùng phép này, huỷ đòn đó. tăng cho cô ấy vĩnh viễn 1 công và trả đòn ngay trực tiếp lên kẻ ra đòn (huỷ đòn trả đòn của cô ấy sau đó nữa, nếu có)\n\n__**Càng xinh đẹp**__\nMỗi một lần bạn chọn harpie làm mục tiêu, tăng cho cô ấy 1 công và 1 máu tối đa trong 3 lượt, và hồi 1 máu cho cô ấy.\n\n__**Chị em**__\nKhi lá bài này ra sân tách làm 3 lá chị em Harpie khác nhau. Dùng chung các chỉ số/khi các hiệu ứng bất lợi, có lợi cũng gánh chung, coi như tuy 3 lá bài mà 1/ và chung 1 lần tấn công.",
+    "atk": 4,
+    "def": 1,
+    "mdef": 1,
+    "hp": 6,
+    "art": "harpie-em-ut"
+  },
   {
     "id": "hiep-si-huyen-bi",
     "name": "Hiệp sĩ huyền bí",
@@ -1328,6 +1388,34 @@ export const SPELLS: SpellCard[] = [
     "picture": "spell:kinh-van-hoa"
   },
   {
+    "id": "giap-va-vuot",
+    "name": "Giáp và Vuốt",
+    "gems": 0,
+    "effect": "Phép phản ứng 0 mana\nKhi 1 quái thú bị đòn đánh thường nhắm vào, Chọn quái thú đó để phát động. Huỷ đòn nhắm đến quái thú đó. Đồng thời tăng vĩnh viễn 1 thủ và ban cho quái thú đó đòn đánh phép tạm thời, và trả đòn ngay lập tức (nếu có đòn trả đòn nữa ở phía sau thì sẽ huỷ đòn đó)",
+    "picture": "spell:harpie-giap-va-vuot"
+  },
+  {
+    "id": "thoi-bay",
+    "name": "Thổi bay",
+    "gems": 0,
+    "effect": "Phép chậm 0 mana\nChọn 1 quái thú để phát động. Huỷ 2 lá phép ngẫu nhiên trên tay đối thủ.",
+    "picture": "spell:harpie-thoi-bay"
+  },
+  {
+    "id": "me-hoac",
+    "name": "Mê hoặc",
+    "gems": 0,
+    "effect": "Phép chậm 0 mana\nChọn 1 quái thú phát động phép, tiêu hao 0 mana, kích động 1 quái địch tấn công vào 1 đồng minh phe ta. (Kể cả quái phát động)",
+    "picture": "spell:harpie-me-hoac"
+  },
+  {
+    "id": "roi-dien",
+    "name": "Roi điện",
+    "gems": 0,
+    "effect": "Phép phản ứng 0 mana\nKhi 1 quái thú đồng minh bị skill của 1 quái thú nhắm tới, chọn quái đó để phát động phép này, huỷ đòn. tăng cho quái thú đông minh đó vĩnh viễn 1 công và trả đòn ngay trực tiếp lên kẻ ra đòn (huỷ đòn trả đòn của quái đồng minh sau đó nữa, nếu có)",
+    "picture": "spell:harpie-roi-dien"
+  },
+  {
     "id": "bao-ho",
     "name": "Bảo hộ",
     "gems": 0,
@@ -1345,10 +1433,10 @@ export const SPRING_WORN = "suoi-nguon-sinh-menh-2";
 /** Bản khác của một lá phép, chỉ sinh ra trong trận (không bỏ vào bộ). */
 /** Lá phép Harpie Lady tạo trên tay bằng Giảo hoạt (chủ game 26/11): không vào kho, gói, album, bộ bài. Tranh do chủ game gửi 26/11. */
 const WILE_SPELLS: SpellCard[] = [
-  { id: "harpie-giap-va-vuot", name: "Giáp và Vuốt", gems: 1, effect: "Phép phản ứng 1 mana\nKhi bị đòn đánh thường nhắm vào, Chọn 1 harpie lady để phát động. Huỷ đòn nhắm đến harpie đó. Đồng thời tăng vĩnh viễn 1 thủ và ban cho cô ấy đòn đánh phép tạm thời, và trả đòn ngay lập tức (nếu có đòn trả đòn nữa ở phía sau thì sẽ huỷ đòn đó)", picture: "spell:harpie-giap-va-vuot" },
-  { id: "harpie-thoi-bay", name: "Thổi bay", gems: 1, effect: "Phép chậm 1 mana\nChọn 1 lá harpie lady. Huỷ 1 lá phép ngẫu nhiên trên tay đối thủ.", picture: "spell:harpie-thoi-bay" },
-  { id: "harpie-me-hoac", name: "Mê hoặc", gems: 0, effect: "Phép chậm 0 mana\nChọn 1 harpie lady phát động phép, tiêu hao 0 mana, kích động 1 quái địch tấn công vào 1 đồng minh phe ta. (Được dùng lên chính cô ấy)", picture: "spell:harpie-me-hoac" },
-  { id: "harpie-roi-dien", name: "Roi điện", gems: 1, effect: "Phép phản ứng 1 mana\nKhi harpie lady bị skill của 1 quái thú nhắm tới, chọn harpie đó để dùng phép này, huỷ đòn đó. tăng cho cô ấy vĩnh viễn 1 công và trả đòn ngay trực tiếp lên kẻ ra đòn (huỷ đòn trả đòn của cô ấy sau đó nữa, nếu có)", picture: "spell:harpie-roi-dien" },
+  { id: "harpie-giap-va-vuot", name: "Giáp và Vuốt của Harpie", gems: 0, effect: "Phép phản ứng 0 mana\nKhi bị đòn đánh thường nhắm vào, Chọn 1 harpie lady để phát động. Huỷ đòn nhắm đến harpie đó. Đồng thời tăng vĩnh viễn 1 thủ và ban cho cô ấy đòn đánh phép tạm thời, và trả đòn ngay lập tức (nếu có đòn trả đòn nữa ở phía sau thì sẽ huỷ đòn đó)", picture: "spell:harpie-giap-va-vuot" },
+  { id: "harpie-thoi-bay", name: "Thổi bay của Harpie", gems: 0, effect: "Phép chậm 0 mana\nChọn 1 lá harpie lady. Huỷ 2 lá phép ngẫu nhiên trên tay đối thủ.", picture: "spell:harpie-thoi-bay" },
+  { id: "harpie-me-hoac", name: "Mê hoặc của Harpie", gems: 0, effect: "Phép chậm 0 mana\nChọn 1 harpie lady phát động phép, tiêu hao 0 mana, kích động 1 quái địch tấn công vào 1 đồng minh phe ta. (Được dùng lên chính cô ấy)", picture: "spell:harpie-me-hoac" },
+  { id: "harpie-roi-dien", name: "Roi điện của Harpie", gems: 0, effect: "Phép phản ứng 0 mana\nKhi harpie lady bị skill của 1 quái thú nhắm tới, chọn harpie đó để dùng phép này, huỷ đòn đó. tăng cho cô ấy vĩnh viễn 1 công và trả đòn ngay trực tiếp lên kẻ ra đòn (huỷ đòn trả đòn của cô ấy sau đó nữa, nếu có)", picture: "spell:harpie-roi-dien" },
 ];
 
 /** Lá biến hình của Long thần hoàn (chủ game 28/11): tạo trên tay lúc Biến hoá, không có trong bộ bài. */

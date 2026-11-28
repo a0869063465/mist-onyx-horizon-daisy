@@ -5,7 +5,7 @@ const MUSIC_KEY = "clash-vol-music";
 /** Sent when the sound switch or the music volume changes, so the music follows at once. */
 export const MUSIC_EVENT = "clash-music-level";
 
-export type Cue = "summon" | "spell" | "skill" | "attack" | "block" | "hit" | "star" | "win" | "lose" | "tap" | "draw" | "spellRise" | "spellBoom" | "veil" | "swordBoom" | "firePrep" | "boltPrep" | "boltBoom" | "boltSmall" | "laserBoom" | "poison" | "reflect" | "chain" | "dispel" | "sacrifice" | "gunPrep" | "gunBoom" | "shield" | "timeFlow" | "timeAge" | "timeBoost" | "reelSpin" | "reelStop" | "reelPair" | "reelTriple" | "reelSeven" | "reelSix" | "fusion" | "riteSummon" | "fuseRite" | "eruption" | "emblemYou" | "emblemFoe" | "tideRise" | "tideBurst" | "tideSwirl" | "tideWave" | "heal" | "buff" | "mazeStep" | "flare" | "ramHit" | "shatter" | "equipMerge" | "kuriBoom" | "fogA" | "fogB" | "burn" | "shuffleYou" | "shuffleFoe" | "shieldBreak" | "shieldUp" | "wardBreak" | "wardUp";
+export type Cue = "summon" | "spell" | "skill" | "attack" | "block" | "hit" | "star" | "win" | "lose" | "tap" | "draw" | "spellRise" | "spellBoom" | "veil" | "swordBoom" | "firePrep" | "boltPrep" | "boltBoom" | "boltSmall" | "laserBoom" | "poison" | "reflect" | "chain" | "dispel" | "sacrifice" | "gunPrep" | "gunBoom" | "shield" | "timeFlow" | "timeAge" | "timeBoost" | "reelSpin" | "reelStop" | "reelPair" | "reelTriple" | "reelSeven" | "reelSix" | "fusion" | "riteSummon" | "fuseRite" | "eruption" | "emblemYou" | "emblemFoe" | "tideRise" | "tideBurst" | "tideSwirl" | "tideWave" | "heal" | "buff" | "mazeStep" | "flare" | "ramHit" | "shatter" | "equipMerge" | "kuriBoom" | "fogA" | "fogB" | "burn" | "shuffleYou" | "shuffleFoe" | "shieldBreak" | "shieldUp" | "wardBreak" | "wardUp" | "endWin" | "endLose" | "disarm";
 
 const CLIPS: Partial<Record<Cue, string>> = {
   summon: "/sfx/trieu-hoi.mp3?v=1",
@@ -32,6 +32,7 @@ const CLIPS: Partial<Record<Cue, string>> = {
   buff: "/sfx/buff-chi-so.mp3?v=1",
   // Chủ game 16/11: quái phát động kỹ năng lên hàng chờ; âm lấy từ video Grok 2, hình từ video Grok 1.
   flare: "/sfx/phat-quang.mp3?v=1",
+  disarm: "/sfx/vo-hieu.mp3?v=1",
   fogA: "/sfx/suong-mu-am1.mp3?v=1",
   fogB: "/sfx/suong-mu-am2.mp3?v=1",
   // Chủ game 16/11: âm đòn đánh thường tông vào (Grok 17-00-10, cắt 0,85–1,7 giây), thay tiếng tổng hợp cũ.
@@ -59,6 +60,9 @@ const CLIPS: Partial<Record<Cue, string>> = {
   // Khiên phép (chủ game 28/11): dựng (video grok 08-22-50) và vỡ (âm matkhienphe).
   wardUp: "/sfx/khien-phep-dung.mp3?v=1",
   wardBreak: "/sfx/khien-phep-vo.mp3?v=1",
+  // Cảnh kết thúc (chủ game 28/11): âm lấy từ video bảng CHIẾN THẮNG (amthanhwin) / THẤT BẠI, phát cùng lúc video chạy.
+  endWin: "/sfx/end-win.mp3?v=1",
+  endLose: "/sfx/end-lose.mp3?v=1",
   timeFlow: "/sfx/thoi-gian-dong.mp3?v=2",
   timeAge: "/sfx/thoi-gian-lao.mp3?v=2",
   timeBoost: "/sfx/thoi-gian-cuong.mp3?v=2",
@@ -817,10 +821,16 @@ export function playEnd(cue: EndCue, delay = 0) {
       for (const [freq, at] of [[1046.5, 0.05], [1318.5, 0.13], [1568, 0.21], [2093, 0.29], [2637, 0.37]] as const) bell(audio, t + at, freq, 1.4, 0.05 * vol);
       shimmer(audio, t + 0.1, 2, 0.045 * vol);
     } else {
+      // Đối xứng với tiếng thắng, nhưng ngược lại: hợp âm thứ trầm, chuông đi xuống đúng nhịp thắng, rồi ngọc nứt (t + 0,62 s).
       thump(audio, t, 0.9 * vol);
       for (const freq of [130.8, 155.6, 196, 261.6]) pad(audio, t, freq, 2.6, 0.05 * vol);
+      for (const [freq, at] of [[1244.5, 0.05], [987.8, 0.13], [784, 0.21], [622.3, 0.29], [466.2, 0.37]] as const) bell(audio, t + at, freq, 1.4, 0.045 * vol);
       noiseBurst(audio, t, 1.4, 600, 90, 0.12 * vol);
-      bell(audio, t + 0.1, 622.3, 1.6, 0.035 * vol);
+      noiseBurst(audio, t + 0.62, 0.07, 7000, 2600, 0.3 * vol);
+      noiseBurst(audio, t + 0.69, 0.06, 5200, 1800, 0.22 * vol);
+      noiseBurst(audio, t + 0.78, 0.25, 3400, 600, 0.26 * vol);
+      thump(audio, t + 0.64, 0.5 * vol);
+      for (let i = 0; i < 4; i++) bell(audio, t + 0.64 + Math.random() * 0.25, 1800 + Math.random() * 1600, 0.16 + Math.random() * 0.14, (0.018 + Math.random() * 0.015) * vol);
     }
   });
 }

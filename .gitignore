@@ -6,3 +6,4 @@ node_modules/
 
 # Built on Vercel from source; never commit build output
 .vercel/
+.tanstack/
