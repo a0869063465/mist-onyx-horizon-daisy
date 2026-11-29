@@ -4905,26 +4905,19 @@ function PlayPage() {
     return walls.map((wall, index) => ({ ...wall, x: spot.x, y: spot.y + toward * index * (spot.height + WALL_GAP), w: spot.width, h: spot.height }));
   };
   /**
-   * Dấu ấn Điểu long nhỏ (chủ game 29/11): chiếm ô tường thành sau Gương phòng hộ, 2 ấn một ô, tối đa 6 ô, mỗi ấn là icon vuông
-   * kèm x1. Ấn vừa kích còn hiện (`sigilHold`) và loé vài khung rồi biến mất.
+   * Dấu ấn Điểu long nhỏ (chủ game 29/11): chiếm một ô tường thành (sau Gương phòng hộ nếu có), không vẽ lá: mỗi loại ấn là
+   * một icon vuông ở mép trái ô, kèm số lượng xN (x1, x2, x3… trên cùng một icon); loại ấn thứ hai (sau này) nằm kế bên phải,
+   * 2 icon gọn trong một ô. Ấn vừa kích còn hiện số cũ (`sigilHold`) và loé một nhịp.
    */
   const sigilSlots = (side: Side) => {
     const spot = side === viewer ? board.wall : board.wallFoe;
     if (spot.hidden) return [];
     const held = sigilHold?.side === side ? sigilHold : null;
     const total = held ? held.count : duel.players[side].sigils ?? 0;
+    if (total <= 0) return [];
     const toward = side === viewer ? -1 : 1;
     const first = duel.players[side].mirror > 0 ? 1 : 0;
-    return Array.from({ length: Math.ceil(total / 2) }, (_, slot) => ({
-      key: slot,
-      icons: Array.from({ length: Math.min(2, total - slot * 2) }, (_, n) => slot * 2 + n),
-      fire: held ? held.fired : 0,
-      total,
-      x: spot.x,
-      y: spot.y + toward * (first + slot) * (spot.height + WALL_GAP),
-      w: spot.width,
-      h: spot.height,
-    }));
+    return [{ key: 0, icons: [{ id: "dieu-long", count: total, fire: Boolean(held) }], x: spot.x, y: spot.y + toward * first * (spot.height + WALL_GAP), w: spot.width, h: spot.height }];
   };
   // Bàn cắt giữa sân thì không còn chỗ cho bảng thông báo: chỉ hiện khi bấm một chấm lịch sử (chủ game 28/10).
   const compact = cut.to - cut.from > 1;
@@ -8119,10 +8112,10 @@ function PlayPage() {
         {([viewer, otherSide] as Side[]).flatMap((side) =>
           sigilSlots(side).map((slot) => (
             <span key={`sigil-${side}-${slot.key}`} className="wall-sigils" style={{ left: `${slot.x}%`, top: `${slot.y}%`, width: `${slot.w}%`, height: `${slot.h}%` }} aria-label={tr("Điểu long ấn")}>
-              {slot.icons.map((n) => (
-                <i key={n} className={`wall-sigil${n >= slot.total - slot.fire ? " is-fire" : ""}`}>
+              {slot.icons.map((icon) => (
+                <i key={icon.id} className={`wall-sigil${icon.fire ? " is-fire" : ""}`}>
                   <img src="/ui/skill/round-star.webp" alt="" draggable={false} />
-                  <b>x1</b>
+                  <b>x{icon.count}</b>
                 </i>
               ))}
             </span>

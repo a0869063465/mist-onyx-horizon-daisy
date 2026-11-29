@@ -2357,8 +2357,8 @@
   z-index: 5;
   transform: translate(-50%, -50%);
   display: flex;
-  justify-content: center;
-  gap: 8%;
+  justify-content: flex-start;
+  gap: 4%;
   pointer-events: none;
 }
 .wall-sigil {
@@ -2371,8 +2371,8 @@
 .wall-sigil img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 0.25rem rgba(255, 190, 90, 0.8)); }
 .wall-sigil b {
   position: absolute;
-  right: -18%;
-  bottom: -14%;
+  right: -6%;
+  bottom: -10%;
   color: #fff;
   font-size: calc(2.6 * var(--cqmin));
   font-weight: 900;
