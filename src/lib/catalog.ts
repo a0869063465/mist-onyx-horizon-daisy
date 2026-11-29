@@ -1461,8 +1461,7 @@ const SPELL_FORMS: SpellCard[] = [{ ...SPELLS.find((card) => card.id === SPRING)
 
 /** Cards shown in the collection but not yet playable (rules not built): out of packs, out of decks. */
 /** Lá đã có luật nhưng chưa có tranh/giao diện: chưa vào gói, kho, album. Bảo hộ (chủ game 28/11): chờ tranh + hiệu ứng khiên phép. */
-/** Lá chờ giao diện/tranh, chưa vào gói, kho bài. Dấu ấn phượng hoàng (29/11): luật xong, chờ tranh + hiệu ứng Tan rã. */
-export const WAITING_CARDS: ReadonlySet<string> = new Set<string>(["dau-an-phuong-hoang"]);
+export const WAITING_CARDS: ReadonlySet<string> = new Set<string>();
 
 const monsterById = new Map([...MONSTERS, ...FORMS].map((card) => [card.id, card]));
 const spellById = new Map([...SPELLS, ...SPELL_FORMS].map((card) => [card.id, card]));

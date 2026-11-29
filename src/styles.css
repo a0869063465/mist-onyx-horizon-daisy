@@ -15073,3 +15073,29 @@ html[data-flatfx] .turn-sword video { mix-blend-mode: screen; }
 .stage-opts.is-kin { top: calc(47% + 43 * var(--cqw)); z-index: 9; }
 /* Giải giới (chủ game 22/11): quái bị vô hiệu hoá xám đi như trong video, sáng lại khi hết vòng. */
 .field-unit.is-disarmed { filter: grayscale(0.85) brightness(0.92); transition: filter 0.6s ease 0.5s; }
+/* Tan rã (chủ game 29/11, Dấu ấn phượng hoàng): lá rõ 3 giây, mờ dần, rõ dần lại, lặp; glow tím xanh trắng chạy vòng quanh lá chậm và đều. */
+@property --fade-spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.hand-card.is-fade > .card { animation: fade-pulse 8s ease-in-out infinite; }
+.hand-card.is-fade::before, .hand-card.is-fade::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 0.7rem;
+  pointer-events: none;
+  z-index: 3;
+  background: conic-gradient(from var(--fade-spin), #b45cff, #4aa8ff, #ffffff, #4aa8ff, #b45cff);
+  animation: fade-orbit 6s linear infinite;
+}
+.hand-card.is-fade::after {
+  padding: 3px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.hand-card.is-fade::before { filter: blur(7px); opacity: 0.85; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); padding: 6px; inset: -6px; }
+@keyframes fade-orbit { to { --fade-spin: 360deg; } }
+@keyframes fade-pulse {
+  0%, 37.5% { opacity: 1; }
+  68.75% { opacity: 0.35; }
+  100% { opacity: 1; }
+}
