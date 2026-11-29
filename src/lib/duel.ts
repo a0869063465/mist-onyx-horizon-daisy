@@ -383,6 +383,8 @@ export type Duel = {
   trap?: { side: Side; uids: string[] } | null;
   /** Linh hoạt (chủ game 18/11): quái vừa né đòn, để trang trận chớp sáng nó (id tăng mỗi lần có né mới). */
   dodge?: { id: number; uids: string[] } | null;
+  /** Quái Bất khả xâm phạm vừa bị đòn (đòn đã xảy ra rồi được trả về như cũ), cho hiệu ứng đòn chạm. */
+  holyHit?: { id: number; uids: string[] } | null;
   /** Gió dịu đi (chủ game 22/11): whose ngọc mana / mana trong mộ it just blew away, for the numbers to flash and fall. */
   drain?: { id: number; side: Side; orb: boolean; gems: boolean } | null;
   /** Kuriboh vừa phát nổ khi giáp lá cà (chủ game 21/11): biến mất ngay, không vỡ lá như quái bị hạ (id tăng mỗi lần nổ). */
@@ -1173,7 +1175,7 @@ function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
   const flashed = booms.length
     ? { ...dodged, boom: { id: (before.boom?.id ?? 0) + 1, uids: [...new Set(booms.map((row) => row.uid))], to: Object.fromEntries(booms.flatMap((row) => (row.to ? [[row.uid, row.to] as const] : []))) } }
     : dodged;
-  const after = settleRescue(before, settleDragonCards(settleDragon(before, settleKin(settleRhino(settleWileCards(settleSeal(settleBird(settleWit(before, wearStones(settleMult(before, markTraps(before, markRites(before, settleLurk(markLurk(before, settleDisarm(settleBox(settleHoly(flashed))), event)), event), event)))))))), event.kind === "end-turn"))));
+  const after = withHoly(before, settleRescue(before, settleDragonCards(settleDragon(before, settleKin(settleRhino(settleWileCards(settleSeal(settleBird(settleWit(before, wearStones(settleMult(before, markTraps(before, markRites(before, settleLurk(markLurk(before, settleDisarm(settleBox(settleHoly(flashed))), event)), event), event)))))))), event.kind === "end-turn")))));
   const start = before.events?.length ?? 0;
   const current = after.events ?? [];
   if (event.kind !== "result" && current.slice(start).some((row) => row.kind === event.kind && row.actor === event.actor)) return after;
@@ -15149,6 +15151,9 @@ const HOLY_KEYS = [
   "aegis", "spellWard", "veil", "armor", "lure",
 ] as const;
 
+/** Quái Bất khả xâm phạm vừa bị đòn từ lần `traced` trước (xả ở `traced`). */
+const holySeen: string[] = [];
+
 function holySnap(mon: FieldMon): FieldMon["holy"] {
   const snap: Record<string, unknown> = {};
   for (const key of HOLY_KEYS) snap[key] = mon[key];
@@ -15169,8 +15174,16 @@ function hallow(mon: FieldMon, keep: boolean): FieldMon {
   } else {
     back = { ...mon, ...holy.snap };
   }
+  if (!dodgeOff && !listingChoices && HOLY_KEYS.some((key) => JSON.stringify(mon[key]) !== JSON.stringify(back[key]))) {
+    if (!holySeen.includes(mon.uid)) holySeen.push(mon.uid);
+  }
   if (!keep) return { ...back, holy: undefined };
   return { ...back, holy: back.disarm && !holy.disarm ? holySnap(back) : holy };
+}
+
+function withHoly(before: Duel, after: Duel): Duel {
+  const seen = holySeen.splice(0);
+  return seen.length ? { ...after, holyHit: { id: (before.holyHit?.id ?? 0) + 1, uids: [...new Set(seen)] } } : after;
 }
 
 /** Sau mỗi việc: quái Bất khả xâm phạm trở lại như lúc nhận; chuỗi đã hết thì mất Bất khả xâm phạm. */

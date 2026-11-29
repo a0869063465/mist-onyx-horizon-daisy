@@ -1162,6 +1162,7 @@ export const PENDING_NOTES: string[] = [
   "Thêm phép Gương ký ức (0 mana, phép ngoài giao tranh): tạo bản sao đầy đủ của 1 đồng minh đã chết của bạn lên tay. Quái từ 3 sao trở lên tốn thêm 1 mana, quái đã tiến hoá thì không tốn thêm.",
   "Quái rời sân mà không chết (về tay, về bộ bài: Thu hồi quái thú, Hoán đổi với quái dự bị, Thế thân) không còn bị tính vào mộ.",
   "Thêm phép Trái tim của thiên sứ (1 mana, siêu tốc): giải trừ mọi khống chế và trạng thái bất lợi, hồi đầy máu cho 1 đồng minh. Nếu đồng minh đang bị nhắm đến thì được Bất khả xâm phạm đến hết chuỗi: mọi đòn vẫn xảy ra nhưng nó không chịu gì, trừ Giải giới.",
+  "Bất khả xâm phạm của Trái tim của thiên sứ có hiệu ứng riêng: lửa dựng viền lúc nhận, viền lửa lặp quanh lá suốt chuỗi, mỗi đòn chạm thì nổ một lần rồi mờ dần. Mọi lần vào ra đều hiện dần và mờ dần.",
 ];
 
 function remarkOf(notes: string[]) {

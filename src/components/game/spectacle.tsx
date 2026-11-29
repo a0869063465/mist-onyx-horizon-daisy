@@ -471,7 +471,7 @@ export function Spectacle() {
         ailmentMarks = [];
         return;
       }
-      if (event.t === "fire" || event.t === "tide" || event.t === "shield" || event.t === "bolt" || event.t === "laser" || event.t === "rite" || event.t === "zap" || event.t === "clash" || event.t === "rouse" || event.t === "flare" || event.t === "boom" || event.t === "aegis" || event.t === "disarm") return;
+      if (event.t === "fire" || event.t === "tide" || event.t === "shield" || event.t === "bolt" || event.t === "laser" || event.t === "rite" || event.t === "zap" || event.t === "clash" || event.t === "rouse" || event.t === "flare" || event.t === "boom" || event.t === "aegis" || event.t === "holy" || event.t === "disarm") return;
       if (event.t === "ailments") {
         const pack = event.pack ?? actPack("ailment");
         const nextIds = new Set(event.marks.map((mark) => mark.id));
@@ -951,6 +951,68 @@ export function AegisHold({ x, y, w, ward = false }: { x: number; y: number; w: 
       playsInline
       aria-hidden="true"
       style={{ left: `${x}%`, top: `${y}%`, width: `${w / (ward ? 0.5 : 0.517)}%` }}
+    />
+  );
+}
+
+/**
+ * Bất khả xâm phạm (Trái tim của thiên sứ, chủ game 29/11): clip dựng lúc nhận (3 giây, chạy một lần, mờ dần ở cuối) và clip
+ * đòn chạm (đè lên vòng giữ, hiện dần rồi mờ dần). Video 480×480, viền lá ở 50% / 50% khung, rộng 50,5% khung.
+ */
+export function HolyBlast() {
+  const [clips, setClips] = useState<{ id: number; phase: "up" | "hit"; x: number; y: number; w: number }[]>([]);
+  useEffect(() => {
+    const stop = subscribeFx((event) => {
+      if (event.t !== "holy") return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const id = Date.now() + Math.random();
+      setClips((list) => [...list.slice(-3), { id, phase: event.phase, x: event.x, y: event.y, w: event.w }]);
+      playCue(event.phase === "up" ? "holyUp" : "holyHit");
+    });
+    return () => {
+      stop();
+    };
+  }, []);
+  return (
+    <>
+      {clips.map((clip) => (
+        <video
+          key={clip.id}
+          className={`holy-clip is-${clip.phase}`}
+          src={fxUrl(clip.phase === "up" ? "/fx/bat-tu-dung.webm?v=1" : "/fx/bat-tu-dap.webm?v=1")}
+          autoPlay
+          muted
+          playsInline
+          style={{ left: `${clip.x}%`, top: `${clip.y}%`, width: `${clip.w / 0.505}%` }}
+          onEnded={() => setClips((list) => list.filter((item) => item.id !== clip.id))}
+        />
+      ))}
+    </>
+  );
+}
+
+/** Vòng giữ Bất khả xâm phạm (video lặp 3 giây): hiện dần khi clip dựng nổ (1,2 s), mờ dần 0,3 s khi hết chuỗi. */
+export function HolyHold({ x, y, w, on }: { x: number; y: number; w: number; on: boolean }) {
+  const [shown, setShown] = useState(on);
+  useEffect(() => {
+    if (on) {
+      setShown(true);
+      return undefined;
+    }
+    const timer = window.setTimeout(() => setShown(false), 320);
+    return () => window.clearTimeout(timer);
+  }, [on]);
+  if (!on && !shown) return null;
+  return (
+    <video
+      className={`holy-hold${on ? "" : " is-out"}`}
+      src={fxUrl("/fx/bat-tu-giu.webm?v=1")}
+      autoPlay
+      loop
+      muted
+      playsInline
+      aria-hidden="true"
+      style={{ left: `${x}%`, top: `${y}%`, width: `${w / 0.505}%` }}
     />
   );
 }

@@ -14548,6 +14548,17 @@ img, video, canvas, svg { -webkit-user-drag: none; user-drag: none; }
 
 .aegis-break.is-ward, .aegis-hold.is-ward { transform: translate(-50.2%, -45.4%); }
 
+/* Bất khả xâm phạm (chủ game 29/11): viền lá ở giữa khung video; mọi lần vào ra đều hiện dần, mờ dần. */
+.holy-clip, .holy-hold { position: absolute; z-index: 15; transform: translate(-50%, -50%); pointer-events: none; object-fit: contain; }
+.holy-clip.is-up { animation: holy-clip-up 3.04s linear both; }
+.holy-clip.is-hit { animation: holy-clip-hit 2.04s linear both; }
+.holy-hold { animation: holy-hold-in 0.7s ease-out 1.2s both; }
+.holy-hold.is-out { animation: holy-hold-out 0.3s ease-in both; }
+@keyframes holy-clip-up { 0% { opacity: 0; } 8% { opacity: 1; } 72% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes holy-clip-hit { 0% { opacity: 0; } 10% { opacity: 1; } 78% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes holy-hold-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes holy-hold-out { from { opacity: 1; } to { opacity: 0; } }
+
 /* Khiên vỡ (Z4, chủ game 27/11): video 480×480, lá giữ chỗ ở (50,2%; 44,9%) khung. */
 .aegis-break {
   position: absolute;
@@ -14716,6 +14727,8 @@ html[data-flatfx] .buff-blast,
 html[data-flatfx] .flare-blast,
 html[data-flatfx] .aegis-break,
 html[data-flatfx] .aegis-hold,
+html[data-flatfx] .holy-clip,
+html[data-flatfx] .holy-hold,
 html[data-flatfx] .boom-blast,
 html[data-flatfx] .tide-vid,
 html[data-flatfx] .tide-wave,

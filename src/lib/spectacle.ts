@@ -35,6 +35,7 @@ export type FxEvent =
   | { t: "boom"; x: number; y: number; w: number; pack?: FxPack }
   /** Z4 (chủ game 27/11): khiên dựng lên (`up`, chạy một lần lúc nhận) hoặc vỡ khi sát thương tới (`break`). Video 480×480 có lá ở giữa (lá 51,7% bề ngang khung). `w` = bề ngang lá, % bàn. */
   | { t: "aegis"; phase: "up" | "break"; ward?: boolean; x: number; y: number; w: number; pack?: FxPack }
+  | { t: "holy"; phase: "up" | "hit"; x: number; y: number; w: number; pack?: FxPack }
   | { t: "disarm"; x: number; y: number; w: number; pack?: FxPack };
 
 type Listener = (event: FxEvent) => void;
