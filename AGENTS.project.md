@@ -79,7 +79,7 @@ Hiến tế dùng một gói: hình là hiệu ứng nổ của phép lửa, âm
 
 Lá đứng yên là lá không đánh hoặc không chặn vì cơ chế in sẵn trên lá, không phải vì dính debuff. Hoa ăn thịt người, Kén ngài và Chân kén là lá đứng yên. Lá đứng yên không hiện chữ Cấm, không có hiệu ứng âm thanh hay hình ảnh của bất lợi, và không giải trừ được. Lá đứng yên thêm sau này chỉ cần đánh dấu đứng yên, không gắn tay từng lá.
 
-Quái 5 sao là trường hợp đặc biệt. Cơ chế mới mà người chơi không đề cập tới quái 5 sao thì quái 5 sao không có cơ chế đó. Chỉ áp dụng tối đa đến quái 4 sao.
+Quái 5 sao không phải ngoại lệ của bất kỳ cơ chế nào (chủ game 27/11). Cơ chế mới áp dụng cho mọi quái thú, kể cả 5 sao, trừ khi chủ game nói rõ loại trừ. Không tự thêm ngoại lệ 5 sao và không hỏi lại về 5 sao.
 
 Chủ game đưa ảnh linh kiện (khung, nút, ô, glow) để chèn lên thì cắt nguyên ảnh đó rồi gắn, không tự vẽ lại bằng CSS hay SVG. Muốn dựng lại bằng code thì hỏi trước.
 
@@ -88,3 +88,13 @@ Hiệu ứng "Khi triệu hồi" của một quái chỉ chạy khi chính quái
 Chữ "lượt" trên lá bài luôn là lượt chung (cả hai bên đánh xong mới tính 1 lượt), không phải lượt riêng của người chơi. Không hỏi lại.
 
 "Đòn tấn công" trên lá bài nói chung luôn gồm cả đòn đánh thường lẫn skill (chủ game 27/11, quy ước chung). Không hiểu thành chỉ đòn đánh thường.
+
+Từ vựng chiến đấu (chủ game 28/11, dùng đúng nghĩa này khi đọc chữ lá và viết luật):
+- Tấn công: lao lên đánh, gồm đánh tay (đánh thường) và skill.
+- Ra đòn: bất cứ lúc nào đánh tay, kể cả đánh trả.
+- Tham gia giao tranh: dù chủ động lao lên hay bị nhắm tới đều là giao tranh.
+- Trả đòn: cả skill lẫn ra đòn khi đánh trả sau khi bị tấn công mà còn sống.
+
+"Phép ngoài giao tranh" (chủ game 29/11, đã nhắc nhiều lần, KHÔNG hỏi lại): là phép buff (phép xanh lá), giống phép siêu tốc nhưng không dùng được trong giao tranh và trong hàng chờ phản ứng.
+
+Lá mới nào cũng thêm luôn vào gói/kho/album (không để `WAITING_CARDS`) và xếp nhóm phù hợp. Không hỏi lại (chủ game 29/11).

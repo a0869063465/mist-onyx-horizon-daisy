@@ -539,6 +539,20 @@ export const BALANCE_LOG: BalanceEntry[] = [
     stats: { atk: { from: 5, to: 4 } },
     notes: ["Đổi tên Tê giác chiến binh", "Xông trận: ra đòn hồi 1 máu và +1 công trong 3 lượt, cộng dồn; tiêu diệt 1 quái hoặc trước khi chịu đòn, +1 máu vĩnh viễn"],
   },
+  {
+    id: "harpie-chi-ca",
+    at: "2026-11-27",
+    wave: 44,
+    tone: "down",
+    stats: {},
+    notes: ["Động viên hồi 1 máu, thay 2"],
+  },
+  { id: "harpie-giap-va-vuot", at: "2026-11-27", wave: 44, tone: "up", stats: { mana: { from: 1, to: 0 } }, notes: ["Đổi tên Giáp và Vuốt của Harpie, 0 mana"] },
+  { id: "harpie-thoi-bay", at: "2026-11-27", wave: 44, tone: "up", stats: { mana: { from: 1, to: 0 } }, notes: ["Đổi tên Thổi bay của Harpie, 0 mana, huỷ 2 lá phép"] },
+  { id: "harpie-me-hoac", at: "2026-11-27", wave: 44, tone: "shift", stats: {}, notes: ["Đổi tên Mê hoặc của Harpie"] },
+  { id: "harpie-roi-dien", at: "2026-11-27", wave: 44, tone: "up", stats: { mana: { from: 1, to: 0 } }, notes: ["Đổi tên Roi điện của Harpie, 0 mana"] },
+  { id: "my-dieu-nhan", at: "2026-11-27", wave: 44, tone: "shift", stats: {}, notes: ["Càng xinh đẹp tối đa 3 lớp; đủ 3 lớp thì chỉ hồi 1 máu và làm mới lớp cũ nhất"] },
+  { id: "kinh-van-hoa", at: "2026-11-29", wave: 45, tone: "up", stats: { mana: { from: 1, to: 0 } }, notes: ["Bản sao giữ máu tối đa của lá gốc, máu hiện tại 1"] },
 ];
 
 const STATS: StatKey[] = ["hp", "atk", "def", "mdef", "stars", "mana"];

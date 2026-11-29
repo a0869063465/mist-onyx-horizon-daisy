@@ -197,6 +197,13 @@ function lines(at: SkillAt): string[] {
         `-${num(t, /-(\d+)\s*thủ(?!\s*phép)/, 2)} thủ, -${num(t, /-(\d+)\s*thủ phép/, 2)} thủ phép`,
         `Trong ${num(t, /trong\s*(\d+)\s*lượt/, 6)} lượt`,
       ];
+    case "harpie-chi-ca":
+    case "harpie-chi-thu":
+    case "harpie-em-ut":
+      if (name === "Động viên") return [`Hồi ${num(t, /Hồi\s*(\d+)\s*máu/, 1)} máu`, `+${num(t, /\+\s*(\d+)\s*công/, 1)} công đến hết lượt`];
+      if (name === "Máu chiến") return ["Có Đâm xuyên đến hết lượt", "Đánh thường thì quái bị đánh mất skill bị động trong đòn đó"];
+      if (name === "Hoá đá") return ["Quái địch không hành động được", "Thủ và thủ phép về 0 đến hết lượt"];
+      return [];
     case "my-dieu-nhan":
     case "nu-chua-dieu-nhan":
     case "nu-chua-dieu-nhan-hoan-my":
@@ -267,8 +274,10 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
         return ["Đổi chỗ đồng minh bị nhắm với 1 quái địch", "Tới hết vòng"];
       case "bao-ho":
         return ["Ban khiên phép vĩnh viễn cho 1 đồng minh"];
+      case "dau-an-phuong-hoang":
+        return ["Rút 1 quái thú mạnh nhất bộ bài lên tay, dạng Tan rã (bị bỏ nếu không triệu hồi trong lượt chung)", "Triệu hồi ở lượt đối thủ, trước khi họ tấn công lần đầu: +4 máu tối đa trong 3 lượt"];
       case "kinh-van-hoa":
-        return ["Bản sao 1 quái đồng minh (1 máu tối đa) lên tay", "Hoặc rút 1 Harpie Lady từ bộ bài"];
+        return ["Tạo bản sao 1 đồng minh trên sân lên tay (với 1 máu hiện tại)", "Hoặc rút 1 lá Harpie Lady từ bộ bài"];
       case "don-cuoi-cung":
         return ["Quái vừa bị hạ ra đòn cuối lên kẻ hạ nó", "Sát thương chuẩn, không né được"];
       case "huy-diet":
@@ -278,9 +287,31 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "harpie-roi-dien":
         return ["Huỷ skill của quái thú nhắm vào Harpie Lady", "+1 công vĩnh viễn", "Cô trả đòn trực tiếp lên kẻ ra đòn"];
       case "harpie-thoi-bay":
-        return ["Chọn 1 Harpie Lady", "Huỷ 1 lá phép ngẫu nhiên trên tay đối thủ"];
+        return ["Chọn 1 Harpie Lady", "Huỷ 2 lá phép ngẫu nhiên trên tay đối thủ"];
+      case "giap-va-vuot":
+        return ["Huỷ đòn đánh thường nhắm vào quái thú đó", "+1 thủ vĩnh viễn", "Quái đó trả đòn ngay bằng sát thương phép", "Quái phát động bị khoá hành động"];
+      case "roi-dien":
+        return ["Huỷ skill của quái thú nhắm vào quái đồng minh", "+1 công vĩnh viễn", "Quái đó trả đòn trực tiếp lên kẻ ra đòn", "Quái phát động bị khoá hành động"];
+      case "thoi-bay":
+        return ["Chọn 1 quái thú phát động", "Huỷ 2 lá phép ngẫu nhiên trên tay đối thủ", "Quái phát động bị khoá hành động"];
+      case "me-hoac":
+        return ["Chọn 1 quái thú phát động", "Quái địch đánh thường vào 1 đồng minh", "Được chọn chính quái phát động", "Quái phát động bị khoá hành động"];
       case "harpie-me-hoac":
         return ["Chọn 1 Harpie Lady phát động", "Quái địch đánh thường vào 1 đồng minh", "Được chọn chính cô"];
+      case "long-than-transform":
+        return ["Chọn 1 Long thần, tạo 1 dạng biến đổi bất kỳ lên tay", "Tự thành lá Long thần khi Long thần rời sân"];
+      case "long-than-phuong-hoang":
+        return ["Tạo lá chắn cho Long thần", "Đòn đánh phép, +1 công đến đòn đánh tiếp theo"];
+      case "long-than-nguyet-quang":
+        return ["Khiên phép cho Long thần đồng minh", "Hồi 1 máu cho các đồng minh khác"];
+      case "long-than-kiem-vuong":
+        return ["Xoá bỏ phòng ngự quái bị tấn công", "Ngăn skill nội tại kích hoạt lên nó, +1 công đến đòn kế"];
+      case "long-than-bach-ho":
+        return ["Ra đòn (cả đánh trả) thì đóng băng quái bị ra đòn 2 lượt", "Linh hoạt: hồi 1 máu, +1 công cho đòn kế"];
+      case "long-than-cuong-quyen":
+        return ["Hồi 2 máu, +1 thủ và +1 thủ phép tới khi ra đòn xong", "Linh hoạt: hồi 1 máu, +1 công cho đòn kế"];
+      case "long-than-huy-su":
+        return ["Phá huỷ 1 quái thú ẩn của đối thủ (tự chọn), rồi về dạng cơ bản", "Linh hoạt: hồi 1 máu, +1 công cho đòn kế"];
       case "hoi-sinh-quai-thu":
         return ["Hồi sinh quái thú đã chết của cả 2 phe", "Lao ra chặn đòn đánh, ở lại 2 lượt (phép chậm: 3 lượt)"];
       case "bay-thu":

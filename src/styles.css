@@ -7824,6 +7824,10 @@ button.watch-back {
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
 }
 .dk-count.is-bad { color: #ff6a5a; border-color: rgba(255, 106, 90, 0.75); }
+/* x/24 thay icon chiến thuật (chủ game 29/11). */
+.dk-total { display: flex; align-items: center; justify-content: center; min-width: 2.9rem; min-height: 2.9rem; }
+.dk-total-n { font-family: "Barlow Condensed", system-ui, sans-serif; font-size: 1.15rem; font-weight: 800; color: #7dff8a; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8); }
+.dk-total-n.is-bad { color: #ff6a5a; }
 .dk-foot { position: relative; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); justify-items: center; align-items: center; gap: 0.25rem; }
 .dk-foot > .dk-name { justify-self: stretch; }
 .dk-foot .dk-name-text { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -14593,6 +14597,17 @@ img, video, canvas, svg { -webkit-user-drag: none; user-drag: none; }
 
 .aegis-break.is-ward, .aegis-hold.is-ward { transform: translate(-50.2%, -45.4%); }
 
+/* Bất khả xâm phạm (chủ game 29/11): viền lá ở giữa khung video; mọi lần vào ra đều hiện dần, mờ dần. */
+.holy-clip, .holy-hold { position: absolute; z-index: 15; transform: translate(-50%, -50%); pointer-events: none; object-fit: contain; }
+.holy-clip.is-up { animation: holy-clip-up 3.04s linear both; }
+.holy-clip.is-hit { animation: holy-clip-hit 2.04s linear both; }
+.holy-hold { animation: holy-hold-in 0.7s ease-out 2s both; }
+.holy-hold.is-out { animation: holy-hold-out 0.3s ease-in both; }
+@keyframes holy-clip-up { 0% { opacity: 0; } 8% { opacity: 1; } 72% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes holy-clip-hit { 0% { opacity: 0; } 10% { opacity: 1; } 78% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes holy-hold-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes holy-hold-out { from { opacity: 1; } to { opacity: 0; } }
+
 /* Khiên vỡ (Z4, chủ game 27/11): video 480×480, lá giữ chỗ ở (50,2%; 44,9%) khung. */
 .aegis-break {
   position: absolute;
@@ -14761,6 +14776,8 @@ html[data-flatfx] .buff-blast,
 html[data-flatfx] .flare-blast,
 html[data-flatfx] .aegis-break,
 html[data-flatfx] .aegis-hold,
+html[data-flatfx] .holy-clip,
+html[data-flatfx] .holy-hold,
 html[data-flatfx] .boom-blast,
 html[data-flatfx] .tide-vid,
 html[data-flatfx] .tide-wave,
@@ -15094,3 +15111,66 @@ html[data-flatfx] .turn-sword video { mix-blend-mode: screen; }
 .pk .pk-slot.is-marked .pk-card { transform: translateY(calc(-1.2 * var(--cqh))) scale(1.04); filter: drop-shadow(0 0 calc(1.6 * var(--cqw)) #3ddc6a) drop-shadow(0 0 calc(3.6 * var(--cqw)) rgb(61 220 106 / 0.7)); }
 .pk.is-foe .op-foot { display: none; }
 .pk .pk-tag { position: absolute; left: 50%; bottom: calc(-3.4 * var(--cqh)); transform: translateX(-50%); padding: calc(0.5 * var(--cqh)) calc(2 * var(--cqw)); border-radius: calc(1 * var(--cqw)); background: rgb(14 10 8 / 0.86); border: 1px solid rgb(233 196 106 / 0.5); color: #f1e2b8; font: 700 calc(3.4 * var(--cqw))/1 "Barlow Condensed", system-ui, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; pointer-events: none; }
+/* Chị em Harpie (chủ game 26/11): dung hợp xong hiện 3 lá chị cả, chị thứ, em út trái giữa phải, mỗi lá 1 mũi tên cố định
+   đúng hàng của mình, nút Triệu hồi ở giữa bên dưới; bấm thì cả 3 đáp xuống ô. Theo khuôn 2 lá của Đồng hồ khó đoán. */
+.kin-card { position: absolute; top: 47%; z-index: 8; width: calc(28 * var(--cqw)); aspect-ratio: 0.72; padding: 0; border: 0; background: none; transform: translate(-50%, -50%); filter: drop-shadow(0 0 10px rgba(190, 255, 170, 0.55)) drop-shadow(0 12px 16px rgba(0, 0, 0, 0.8)); cursor: pointer; }
+.kin-card.is-left { left: 18%; }
+.kin-card.is-mid { left: 50%; }
+.kin-card.is-right { left: 82%; }
+.kin-card > .card { width: 100%; height: 100%; aspect-ratio: auto; }
+.kin-card.is-on { filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.8)) drop-shadow(0 12px 16px rgba(0, 0, 0, 0.8)); }
+.fuse3d.is-turn .kin-card { animation: kin-in 0.64s cubic-bezier(0.25, 0.75, 0.35, 1) 0.22s both; }
+@keyframes kin-in { 0% { opacity: 0; transform: translate(-50%, -50%) rotateY(64deg) scale(1.06); filter: brightness(2.2) drop-shadow(0 0 30px #ffffff); } 18% { opacity: 1; } 100% { opacity: 1; transform: translate(-50%, -50%) rotateY(0deg) scale(1); } }
+.fuse3d.is-land .kin-card.is-land { animation: kin-land 0.75s cubic-bezier(0.45, 0, 0.6, 1) forwards; }
+@keyframes kin-land { 55% { transform: translate(-50%, -50%) rotateX(58deg); } 100% { left: var(--sx); top: var(--sy); width: var(--sw); transform: translate(-50%, -50%) rotateX(0deg); } }
+.kin-arrows { position: absolute; left: 0; right: 0; top: calc(47% + 22 * var(--cqw)); z-index: 9; pointer-events: none; }
+.kin-arrows .row-arrow { position: absolute; width: calc(11 * var(--cqw)); height: calc(12.5 * var(--cqw)); transform: translateX(-50%); pointer-events: none; }
+.kin-arrows .row-arrow:nth-child(1) { left: 18%; }
+.kin-arrows .row-arrow:nth-child(2) { left: 50%; }
+.kin-arrows .row-arrow:nth-child(3) { left: 82%; }
+.stage-opts.is-kin { top: calc(47% + 43 * var(--cqw)); z-index: 9; }
+/* Giải giới (chủ game 22/11): quái bị vô hiệu hoá xám đi như trong video, sáng lại khi hết vòng. */
+.field-unit.is-disarmed { filter: grayscale(0.85) brightness(0.92); transition: filter 0.6s ease 0.5s; }
+/* Tan rã (chủ game 29/11, Dấu ấn phượng hoàng): lá rõ 3 giây, mờ dần, rõ dần lại, lặp; quanh lá là lớp mây tím xanh trắng nhạt bồng bềnh,
+   trôi chậm quanh lá (hai lớp mây quay ngược chiều nhau, mỗi lớp mờ dần rồi đậm dần). Không viền kẻ. */
+@property --fade-spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.hand-card.is-fade > .card { animation: fade-pulse 8s ease-in-out infinite; }
+.hand-card.is-fade::before, .hand-card.is-fade::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+  border-radius: 1.1rem;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.hand-card.is-fade::before {
+  inset: -14px;
+  padding: 16px;
+  filter: blur(11px);
+  background: conic-gradient(from var(--fade-spin), rgba(176, 120, 255, 0.85), transparent 18%, rgba(110, 175, 255, 0.8) 38%, transparent 55%, rgba(235, 240, 255, 0.75) 72%, transparent 88%, rgba(176, 120, 255, 0.85));
+  animation: fade-orbit 22s linear infinite, fade-cloud 7s ease-in-out infinite;
+}
+.hand-card.is-fade::after {
+  inset: -9px;
+  padding: 12px;
+  filter: blur(8px);
+  background: conic-gradient(from var(--fade-spin), transparent, rgba(120, 190, 255, 0.75) 14%, transparent 34%, rgba(205, 160, 255, 0.8) 52%, transparent 68%, rgba(245, 248, 255, 0.7) 84%, transparent);
+  animation: fade-orbit-back 30s linear infinite, fade-cloud 9s ease-in-out -3s infinite;
+}
+@keyframes fade-orbit { to { --fade-spin: 360deg; } }
+@keyframes fade-orbit-back { from { --fade-spin: 360deg; } to { --fade-spin: 0deg; } }
+@keyframes fade-cloud { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+@keyframes fade-pulse {
+  0%, 37.5% { opacity: 1; }
+  68.75% { opacity: 0.35; }
+  100% { opacity: 1; }
+}
+/* Lá Tan rã tan thành bụi (chủ game 29/11): lá giữ ~1 giây rồi mờ dần, bụi từ video phủ lên. */
+.card-dust { position: fixed; inset: 0; z-index: 120; pointer-events: none; }
+.card-dust-card { position: fixed; animation: dust-fade linear forwards; }
+.card-dust-card > .card, .card-dust-card > img { width: 100%; height: 100%; aspect-ratio: auto; display: block; }
+.card-dust-fx { position: fixed; pointer-events: none; }
+html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
+@keyframes dust-fade { 0%, 16% { opacity: 1; } 100% { opacity: 0; } }

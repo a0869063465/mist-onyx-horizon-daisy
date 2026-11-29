@@ -5,7 +5,7 @@ const MUSIC_KEY = "clash-vol-music";
 /** Sent when the sound switch or the music volume changes, so the music follows at once. */
 export const MUSIC_EVENT = "clash-music-level";
 
-export type Cue = "summon" | "spell" | "skill" | "attack" | "block" | "hit" | "star" | "win" | "lose" | "tap" | "draw" | "spellRise" | "spellBoom" | "veil" | "swordBoom" | "firePrep" | "boltPrep" | "boltBoom" | "boltSmall" | "laserBoom" | "poison" | "reflect" | "chain" | "dispel" | "sacrifice" | "gunPrep" | "gunBoom" | "shield" | "timeFlow" | "timeAge" | "timeBoost" | "reelSpin" | "reelStop" | "reelPair" | "reelTriple" | "reelSeven" | "reelSix" | "fusion" | "riteSummon" | "fuseRite" | "eruption" | "emblemYou" | "emblemFoe" | "tideRise" | "tideBurst" | "tideSwirl" | "tideWave" | "heal" | "buff" | "mazeStep" | "flare" | "ramHit" | "shatter" | "equipMerge" | "kuriBoom" | "fogA" | "fogB" | "burn" | "shuffleYou" | "shuffleFoe" | "shieldBreak" | "shieldUp" | "wardBreak" | "wardUp" | "endWin" | "endLose";
+export type Cue = "summon" | "spell" | "skill" | "attack" | "block" | "hit" | "star" | "win" | "lose" | "tap" | "draw" | "spellRise" | "spellBoom" | "veil" | "swordBoom" | "firePrep" | "boltPrep" | "boltBoom" | "boltSmall" | "laserBoom" | "poison" | "reflect" | "chain" | "dispel" | "sacrifice" | "gunPrep" | "gunBoom" | "shield" | "timeFlow" | "timeAge" | "timeBoost" | "reelSpin" | "reelStop" | "reelPair" | "reelTriple" | "reelSeven" | "reelSix" | "fusion" | "riteSummon" | "fuseRite" | "eruption" | "emblemYou" | "emblemFoe" | "tideRise" | "tideBurst" | "tideSwirl" | "tideWave" | "heal" | "buff" | "mazeStep" | "flare" | "ramHit" | "shatter" | "equipMerge" | "kuriBoom" | "fogA" | "fogB" | "burn" | "shuffleYou" | "shuffleFoe" | "shieldBreak" | "shieldUp" | "wardBreak" | "wardUp" | "holyUp" | "holyHit" | "endWin" | "endLose" | "disarm";
 
 const CLIPS: Partial<Record<Cue, string>> = {
   summon: "/sfx/trieu-hoi.mp3?v=1",
@@ -32,6 +32,7 @@ const CLIPS: Partial<Record<Cue, string>> = {
   buff: "/sfx/buff-chi-so.mp3?v=1",
   // Chủ game 16/11: quái phát động kỹ năng lên hàng chờ; âm lấy từ video Grok 2, hình từ video Grok 1.
   flare: "/sfx/phat-quang.mp3?v=1",
+  disarm: "/sfx/vo-hieu.mp3?v=1",
   fogA: "/sfx/suong-mu-am1.mp3?v=1",
   fogB: "/sfx/suong-mu-am2.mp3?v=1",
   // Chủ game 16/11: âm đòn đánh thường tông vào (Grok 17-00-10, cắt 0,85–1,7 giây), thay tiếng tổng hợp cũ.
@@ -58,6 +59,9 @@ const CLIPS: Partial<Record<Cue, string>> = {
   shieldUp: "/sfx/khien-dung.mp3?v=1",
   // Khiên phép (chủ game 28/11): dựng (video grok 08-22-50) và vỡ (âm matkhienphe).
   wardUp: "/sfx/khien-phep-dung.mp3?v=1",
+  // Bất khả xâm phạm (chủ game 29/11): clip dựng lúc nhận (khienbattu3) và clip đòn chạm (khienbattu2, từ 1,0 s).
+  holyUp: "/sfx/bat-tu-dung.mp3?v=1",
+  holyHit: "/sfx/bat-tu-dap.mp3?v=1",
   wardBreak: "/sfx/khien-phep-vo.mp3?v=1",
   // Cảnh kết thúc (chủ game 28/11): âm lấy từ video bảng CHIẾN THẮNG (amthanhwin) / THẤT BẠI, phát cùng lúc video chạy.
   endWin: "/sfx/end-win.mp3?v=1",

@@ -14,6 +14,8 @@ import {
   confirmSwap,
   swapRows,
   castSpell,
+  MEMORY_CARD,
+  memoryPicks,
   declareSkill,
   draw,
   endTurn,
@@ -178,6 +180,8 @@ function moved(prev: Duel, next: Duel): boolean {
     next.birdAsk !== prev.birdAsk ||
     next.rhinoAsk !== prev.rhinoAsk ||
     next.wileAsk !== prev.wileAsk ||
+    next.dragonAsk !== prev.dragonAsk ||
+    next.rescueAsk !== prev.rescueAsk ||
     next.trimAsk !== prev.trimAsk ||
     next.clockAsk !== prev.clockAsk ||
     next.plumeAsk !== prev.plumeAsk ||
@@ -422,7 +426,8 @@ function spellMoves(state: Duel, list: Move[]) {
     if (seen.has(id) || !spellCard(id)) return;
     seen.add(id);
     // Hoán đổi only swaps the machine's own monster, so a monster of the other side is never its target.
-    const aims = id === "hoan-doi" ? targets.filter((uid) => uid === null || live(state.players[ME].field).some((mon) => mon.uid === uid)) : targets;
+    // Gương ký ức: mục tiêu là id lá quái trong mộ; máy chấm điểm như mọi nước, không có lợi thì giữ lá trên tay.
+    const aims = id === MEMORY_CARD ? memoryPicks(state, ME) : id === "hoan-doi" ? targets.filter((uid) => uid === null || live(state.players[ME].field).some((mon) => mon.uid === uid)) : targets;
     for (const target of aims) {
       const next = castSpell(state, index, target);
       if (next.swap) finishSwap(next, list, state, index, target);
@@ -560,7 +565,7 @@ export function brainChoose(state: Duel, budgetMs = BUDGET_MS): Act | null {
   if (state.mode !== "ai" || state.winner !== null || state.reel || state.wheel) return null;
   if (aiAnswerAsk(state)) return ["ask"];
   // Giảo hoạt / tiến hoá của Harpie Lady, bỏ lá dư của người chơi: chờ họ chọn.
-  if (state.wileAsk?.length || state.birdAsk || state.rhinoAsk || state.trimAsk?.length) return null;
+  if (state.wileAsk?.length || state.dragonAsk?.length || state.rescueAsk?.length || state.birdAsk || state.rhinoAsk || state.trimAsk?.length) return null;
   if (state.step === "respond" && state.hold?.priority === ME) return planAnswer(state);
   if (state.turn !== ME || state.step !== "main") return null;
   return planTurn(state, now() + budgetMs);
