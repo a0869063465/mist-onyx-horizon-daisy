@@ -263,6 +263,8 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
         return ["Chặn đòn tấn công", "Một quái bị nhắm được trả đòn"];
       case "hoan-doi":
         return ["Đổi chỗ quái bị nhắm với quái khác"];
+      case "tan-cong-than-toc":
+        return ["Chọn 1 quái thú đồng minh", "Tấn công 1 quái thú địch"];
       case "song-sat":
         return ["2 đồng minh cùng đánh 1 kẻ địch", "Lớp thủ bị chặn mất tới hết giao tranh"];
       case "suoi-nguon-sinh-menh":
