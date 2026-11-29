@@ -90,6 +90,26 @@ test("Ô thành đầy (6 ô, 2 ấn mỗi ô, Gương chiếm 1 ô = tối đa 
   assert.equal(D.sigilRoom(noWall.players[0]), 0, "không có Gương: 6 ô x 2 = 12 ấn");
 });
 
+test("Quái Ẩn úp xuống chưa kích ấn (chưa có thông tin), lật lên mới kích; Điểu long nhỏ úp chưa đặt ấn", () => {
+  const s = board({}, {});
+  const withSig = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, sigils: 1 } : p)) };
+  let t = D.testGrant({ ...withSig, turn: 0 }, 0, "rong-con", false);
+  t = D.summonHidden(t, t.players[0].reserve.findIndex((p) => p.id === "rong-con"), 0);
+  const hid = t.players[0].field[0];
+  assert.ok(hid?.lurk, "úp: " + t.live);
+  assert.equal(sig(t, 0), 1, "úp chưa kích");
+  const mana = orb(t, 0);
+  const ready = { ...t, turn: 0, step: "main", pending: null, hold: null, players: t.players.map((p, i) => (i === 0 ? { ...p, field: p.field.map((m) => (m?.uid === hid.uid ? { ...m, lurk: { ...m.lurk, ready: true } } : m)) } : p)) };
+  const woke = D.wakeLurk(ready, hid.uid);
+  assert.ok(!woke.players[0].field[0]?.lurk, "đã lật: " + woke.live);
+  assert.equal(sig(woke, 0), 0, "lật thì kích ấn");
+  assert.equal(orb(woke, 0), mana + 1);
+  let u = D.testGrant({ ...board({}, {}), turn: 0 }, 0, D.DRAGON_BIRD, false);
+  u = D.summonHidden(u, u.players[0].reserve.findIndex((p) => p.id === D.DRAGON_BIRD), 0);
+  assert.ok(u.players[0].field[0]?.lurk, u.live);
+  assert.equal(sig(u, 0), 0, "Điểu long nhỏ úp chưa đặt ấn");
+});
+
 let failed = 0;
 for (const [name, fn] of tests) {
   try {

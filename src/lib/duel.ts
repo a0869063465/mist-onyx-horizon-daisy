@@ -14020,7 +14020,7 @@ export function sigilRoom(player: Player): number {
 }
 
 /**
- * Dấu ấn (chủ game 29/11): mỗi quái vừa lên sân (bất kỳ cách nào: triệu hồi, hồi sinh, nhân bản…) thuộc hệ chim và
+ * Dấu ấn (chủ game 29/11): mỗi quái vừa lên sân (bất kỳ cách nào: triệu hồi, hồi sinh, nhân bản…; quái Ẩn tính lúc lật) thuộc hệ chim và
  * rồng kích 1 dấu ấn của phe nó: ấn mất, phe đó thu lại 1 mana. Sau đó, nếu nó là Điểu long nhỏ, nó đặt 1 ấn mới
  * (ô thành đầy thì thôi). Ấn của chính nó không tự kích; Điểu long nhỏ lên sau kích ấn cũ như mọi chim, rồng.
  */
@@ -14028,9 +14028,15 @@ function settleSigils(before: Duel, after: Duel): Duel {
   const seen = new Set(after.sigilSeen ?? []);
   const fresh: Array<{ side: Side; mon: FieldMon }> = [];
   // Quái đổi phe (Mê hoặc…) hay đổi ô giữ uid cũ: không phải vừa lên sân.
-  const was = new Set(before.players.flatMap((player) => player.field.flatMap((mon) => (mon ? [mon.uid] : []))));
+  const was = new Map(before.players.flatMap((player) => player.field.flatMap((mon) => (mon ? [[mon.uid, mon] as const] : []))));
   for (const side of [0, 1] as const) {
-    for (const mon of after.players[side].field) if (mon && !was.has(mon.uid) && !seen.has(mon.uid)) fresh.push({ side, mon });
+    for (const mon of after.players[side].field) {
+      if (!mon || seen.has(mon.uid)) continue;
+      // Quái Ẩn (chủ game 29/11): "chim/rồng" là thông tin của lá, nên úp xuống chưa tính; lúc lật mới tính là lúc nó triệu hồi.
+      if (mon.lurk) continue;
+      const old = was.get(mon.uid);
+      if (!old || old.lurk) fresh.push({ side, mon });
+    }
   }
   if (!fresh.length) return after;
   let next: Duel = { ...after, sigilSeen: [...(after.sigilSeen ?? []), ...fresh.map((row) => row.mon.uid)].slice(-60) };
