@@ -2224,6 +2224,9 @@ function PlayPage() {
   const briefSeen = useRef(new Map<string, string>());
   const [motion, setMotion] = useState<Motion>({ pops: [], lunges: [], hits: [] });
   const [starFlash, setStarFlash] = useState<Side | null>(null);
+  // Dấu ấn Điểu long nhỏ (chủ game 29/11): ấn vừa kích còn hiện loé một nhịp rồi mới biến mất; cầu mana bên kích sáng lên.
+  const [sigilHold, setSigilHold] = useState<{ side: Side; count: number; fired: number } | null>(null);
+  const [sigilGlow, setSigilGlow] = useState<Side | null>(null);
   /** Gió dịu đi (chủ game 22/11): the blown-away mana keeps its old number while the pink flow runs, then blinks and falls. */
   const [drainHold, setDrainHold] = useState<{ side: Side; orb: boolean; gems: boolean } | null>(null);
   const [drainBlink, setDrainBlink] = useState<{ side: Side; orb: boolean; gems: boolean } | null>(null);
@@ -3569,6 +3572,24 @@ function PlayPage() {
     }
     // Tiến hoá của Tê giác (chủ game 27/11): đủ điều kiện thì quái loé sáng như skill bị động kích hoạt, và đối thủ thấy
     // bảng tóm tắt skill 8 giây (bảng nhỏ đầu màn như K4); người tiến hoá thấy màn xác nhận ngay sau đó.
+    // Điểu long ấn: ấn kích thì icon + số loé, cầu mana sáng +1, bảng tóm tắt 8 giây (chủ game 29/11).
+    if (!quiet && !tutorial && prev.mid === duel.mid && duel.sigilPing && duel.sigilPing.id !== prev.sigilPing?.id) {
+      const ping = duel.sigilPing;
+      const firedSide = ([0, 1] as const).find((side) => ping.fired[side] > 0);
+      if (firedSide !== undefined) {
+        const count = (duel.players[firedSide].sigils ?? 0) + ping.fired[firedSide] - ping.placed[firedSide];
+        setSigilHold({ side: firedSide, count, fired: ping.fired[firedSide] });
+        window.setTimeout(() => setSigilHold((now) => (now?.side === firedSide ? null : now)), 1500);
+        setSigilGlow(firedSide);
+        window.setTimeout(() => setSigilGlow((now) => (now === firedSide ? null : now)), 1700);
+        setFoeNote({
+          key: `sigil:${ping.id}`,
+          head: { name: "Điểu long ấn", tone: "#ffb347", icon: "round-star", kind: "passive", art: artSrc("dieu-long-nho"), who: tr("Điểu long nhỏ") },
+          lines: ["Chim hoặc rồng đồng minh triệu hồi sau đó kích ấn.", "Thu lại 1 mana."],
+        });
+        playLine("note", 0.12);
+      }
+    }
     if (!quiet && !tutorial && prev.mid === duel.mid && duel.rhinoAsk && duel.rhinoAsk.uid !== prev.rhinoAsk?.uid) {
       const ask = duel.rhinoAsk;
       const seat = seatOf(duel, ask.uid);
@@ -5013,6 +5034,21 @@ function PlayPage() {
     const toward = side === viewer ? -1 : 1;
     const walls = !spot.hidden && duel.players[side].mirror > 0 ? [{ id: "guong-phong-ho", left: duel.players[side].mirror }] : [];
     return walls.map((wall, index) => ({ ...wall, x: spot.x, y: spot.y + toward * index * (spot.height + WALL_GAP), w: spot.width, h: spot.height }));
+  };
+  /**
+   * Dấu ấn Điểu long nhỏ (chủ game 29/11): chiếm một ô tường thành (sau Gương phòng hộ nếu có), không vẽ lá: mỗi loại ấn là
+   * một icon vuông ở mép trái ô, kèm số lượng xN (x1, x2, x3… trên cùng một icon); loại ấn thứ hai (sau này) nằm kế bên phải,
+   * 2 icon gọn trong một ô. Ấn vừa kích còn hiện số cũ (`sigilHold`) và loé một nhịp.
+   */
+  const sigilSlots = (side: Side) => {
+    const spot = side === viewer ? board.wall : board.wallFoe;
+    if (spot.hidden) return [];
+    const held = sigilHold?.side === side ? sigilHold : null;
+    const total = held ? held.count : duel.players[side].sigils ?? 0;
+    if (total <= 0) return [];
+    const toward = side === viewer ? -1 : 1;
+    const first = duel.players[side].mirror > 0 ? 1 : 0;
+    return [{ key: 0, icons: [{ id: "dieu-long", count: total, fire: Boolean(held) }], x: spot.x, y: spot.y + toward * first * (spot.height + WALL_GAP), w: spot.width, h: spot.height }];
   };
   // Bàn cắt giữa sân thì không còn chỗ cho bảng thông báo: chỉ hiện khi bấm một chấm lịch sử (chủ game 28/10).
   const compact = cut.to - cut.from > 1;
@@ -8320,6 +8356,20 @@ function PlayPage() {
             </button>
           )),
         )}
+        {([viewer, otherSide] as Side[]).flatMap((side) =>
+          sigilSlots(side).map((slot) => (
+            <span key={`sigil-${side}-${slot.key}`} className="wall-sigils" style={{ left: `${slot.x}%`, top: `${slot.y}%`, width: `${slot.w}%`, height: `${slot.h}%` }} aria-label={tr("Điểu long ấn")}>
+              {slot.icons.map((icon) => (
+                <i key={icon.id} className={`wall-sigil${icon.fire ? " is-fire" : ""}`}>
+                  <span className="sg-tile">
+                    <img src="/ui/skill/round-star.webp" alt="" draggable={false} />
+                  </span>
+                  <b>x{icon.count}</b>
+                </i>
+              ))}
+            </span>
+          )),
+        )}
         {duel.mode === "test" ? (
           <div className="test-tools">
             <button
@@ -8407,7 +8457,7 @@ function PlayPage() {
           const seen = hpSide !== null && sight ? sight.hp[hpSide] : null;
           const shift = seen !== null && hpSide !== null ? seen - duel.players[hpSide].hp : 0;
           return (
-            <div key={key} data-tut={key} onClick={(key === "youGems" || key === "youStars") && !tutorial && !replay ? starGapHint : undefined} className={`mark${(key === "youGems" || key === "youStars") && !tutorial && !replay ? " is-tap" : ""}${orbKey ? " is-orb" : ""}${starLit ? " is-star" : ""}${drainBlink && (key === (drainBlink.side === viewer ? "youOrb" : "foeOrb") ? drainBlink.orb : key === (drainBlink.side === viewer ? "youGems" : "foeGems") ? drainBlink.gems : false) ? " is-drain" : ""}${COUNT_MARKS.includes(key) ? " is-count" : ""}${shift < 0 ? " is-loss" : shift > 0 ? " is-gain" : ""}`} style={{ left: `${marks[key].x}%`, top: `${marks[key].y}%`, fontSize: `calc(${marks[key].size * markScale(key)} * var(--cqmin))`, color: shift ? undefined : color }}>
+            <div key={key} data-tut={key} onClick={(key === "youGems" || key === "youStars") && !tutorial && !replay ? starGapHint : undefined} className={`mark${(key === "youGems" || key === "youStars") && !tutorial && !replay ? " is-tap" : ""}${orbKey ? " is-orb" : ""}${starLit ? " is-star" : ""}${orbKey && sigilGlow !== null && ((sigilGlow === viewer && key === "youOrb") || (sigilGlow !== viewer && key === "foeOrb")) ? " is-sigil" : ""}${drainBlink && (key === (drainBlink.side === viewer ? "youOrb" : "foeOrb") ? drainBlink.orb : key === (drainBlink.side === viewer ? "youGems" : "foeGems") ? drainBlink.gems : false) ? " is-drain" : ""}${COUNT_MARKS.includes(key) ? " is-count" : ""}${shift < 0 ? " is-loss" : shift > 0 ? " is-gain" : ""}`} style={{ left: `${marks[key].x}%`, top: `${marks[key].y}%`, fontSize: `calc(${marks[key].size * markScale(key)} * var(--cqmin))`, color: shift ? undefined : color }}>
               <b>{shift ? seen : value}</b>
             </div>
           );

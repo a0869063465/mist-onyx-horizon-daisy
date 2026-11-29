@@ -1170,6 +1170,7 @@ export const PENDING_NOTES: string[] = [
   "Thêm phép Trái tim của thiên sứ (1 mana, siêu tốc): giải trừ mọi khống chế và trạng thái bất lợi, hồi đầy máu cho 1 đồng minh. Nếu đồng minh đang bị nhắm đến thì được Bất khả xâm phạm đến hết chuỗi: mọi đòn vẫn xảy ra nhưng nó không chịu gì, trừ Giải giới.",
   "Bất khả xâm phạm của Trái tim của thiên sứ có hiệu ứng riêng: lửa dựng viền lúc nhận, viền lửa lặp quanh lá suốt chuỗi, mỗi đòn chạm thì nổ một lần rồi mờ dần. Mọi lần vào ra đều hiện dần và mờ dần.",
   "Đổi ảnh lá phép Bẫy thú, Mưa ma thuật và Đòn cuối cùng.",
+  "Thêm lá Điểu long nhỏ: 1 sao, 2 mana, công 3, thủ 1, thủ phép 1, máu 3. Điểu long ấn để lại dấu ấn trên ô thành, chim hoặc rồng đồng minh triệu hồi sau đó kích ấn và thu lại 1 mana.",
 ];
 
 function remarkOf(notes: string[]) {

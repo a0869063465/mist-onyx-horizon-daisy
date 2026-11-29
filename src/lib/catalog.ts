@@ -620,6 +620,19 @@ export const MONSTERS: MonsterCard[] = [
     "counter": "Quái vật lý đụng nhẹ là đi. "
   },
   {
+    "id": "dieu-long-nho",
+    "name": "Điểu long nhỏ",
+    "stars": 1,
+    "gems": 2,
+    "skill": "Khi ta triệu hồi sẽ để lại dấu ấn vĩnh viễn trên sân, bất kỳ 1 đồng minh chim hoặc rồng nào được triệu hồi sau đó sẽ kích ấn và thu lại 1 mana",
+    "atk": 3,
+    "def": 1,
+    "mdef": 1,
+    "hp": 3,
+    "art": "dieu-long-nho",
+    "since": "2026-11-29"
+  },
+  {
     "id": "qua-trung-sinh-menh",
     "name": "Quả trứng sinh mệnh",
     "stars": 2,

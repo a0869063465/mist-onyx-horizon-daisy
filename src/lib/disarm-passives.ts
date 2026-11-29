@@ -18,6 +18,7 @@ export const DISARM_PASSIVES: Record<string, { status: DisarmStatus; note?: stri
   // Đã chặn (kỹ năng chủ động: cửa chung castSkillBody; bị động: numb()/disarmed() hoặc DISARM_KEEP gỡ trạng thái)
   "quai-thu-thien-su": { status: "chan", note: "Ân huệ thiên sứ (mana)" },
   "tinh-linh-dan-hac": { status: "chan", note: "Tiếng nhạc du dương (mana đầu lượt; lúc triệu hồi thì chưa thể bị giải giới)" },
+  "dieu-long-nho": { status: "chan", note: "Điểu long ấn: ấn đặt lúc vào sân (lúc đó chưa thể bị giải giới), ấn đã đặt là vĩnh viễn" },
   "robot-mini": { status: "chan", note: "Cứu bồ chạy lúc vào sân (settleRescue), lúc đó chưa thể bị giải giới" },
   "thien-su-vo-hinh": { status: "chan", note: "Khoá 1 (monKeywords), Mũi tên thiên sứ (rút lá)" },
   "nang-va-gio": { status: "chan", note: "Gió dịu đi (breezeRises); Nắng ấm lên là kỹ năng chủ động, chặn ở cửa chung" },
