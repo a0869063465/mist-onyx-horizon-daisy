@@ -1384,7 +1384,7 @@ export const SPELLS: SpellCard[] = [
     "id": "kinh-van-hoa",
     "name": "Kính vạn hoa",
     "gems": 0,
-    "effect": "Phép siêu tốc 1 mana\nTạo bản sao của 1 quái thú đồng minh trên sân với 1 máu. Hoặc rút 1 lá Harpie Lady từ bộ bài.",
+    "effect": "Phép siêu tốc 0 mana\nTạo bản sao của 1 quái thú đồng minh trên sân với 1 máu hiện tại (máu tối đa không đổi). Hoặc rút 1 lá Harpie Lady từ bộ bài.",
     "picture": "spell:kinh-van-hoa"
   },
   {

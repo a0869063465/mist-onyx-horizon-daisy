@@ -1705,11 +1705,11 @@ export const CARD_CLOCK: Record<string, CardClock> = {
     "def": 0,
     "mdef": 0,
     "hp": 0,
-    "text": "fc38763e",
+    "text": "e69f942c",
     "added": null,
     "powerAt": "2026-11-29",
     "powerTone": "up",
-    "shiftAt": null
+    "shiftAt": "2026-11-29"
   },
   "giap-va-vuot": {
     "kind": "spell",
