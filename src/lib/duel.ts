@@ -4738,8 +4738,8 @@ export function aiTrimPick(state: Duel, side: Side): string[] {
 }
 
 /**
- * Kính vạn hoa (chủ game 26/11): phép siêu tốc 1 mana. Chọn 1 quái thông thường đồng minh trên sân: thêm bản sao lá gốc
- * của nó vào tay, máu tối đa 1, triệu hồi như lá thường. Hoặc rút 1 Harpie Lady từ bộ bài (`targetUid` = PRISM_DRAW).
+ * Kính vạn hoa (chủ game 26/11; 29/11: 0 mana, bản sao 1 máu hiện tại, máu tối đa giữ theo lá gốc). Chọn 1 quái thông thường
+ * đồng minh trên sân: thêm bản sao lá gốc của nó vào tay, triệu hồi như lá thường. Hoặc rút 1 Harpie Lady từ bộ bài (`targetUid` = PRISM_DRAW).
  * Quái ngoài bộ (dung hợp, tiến hoá) và quái 5 sao không sao chép được.
  */
 export const PRISM_CARD = "kinh-van-hoa";
@@ -4770,8 +4770,8 @@ function castPrism(state: Duel, side: Side, pick: string | null): Duel {
   const mon = pick ? you.field.find((unit) => unit?.uid === pick) ?? null : null;
   const base = mon ? prismBase(mon) : null;
   if (!mon || !base) return note(state, "Kính vạn hoa không còn quái để sao chép.", "spell");
-  const copy = asPile(base, 1, 1, Boolean(mon.fake));
-  return note(patch({ ...state, seq: state.seq + 1 }, side, { ...you, reserve: [...you.reserve, copy] }), `Kính vạn hoa: ${sideName(side)} nhận bản sao ${monsterCard(base)?.name ?? ""} (1 máu tối đa) lên tay.`, "spell");
+  const copy = asPile(base, 1, undefined, Boolean(mon.fake));
+  return note(patch({ ...state, seq: state.seq + 1 }, side, { ...you, reserve: [...you.reserve, copy] }), `Kính vạn hoa: ${sideName(side)} nhận bản sao ${monsterCard(base)?.name ?? ""} (1 máu hiện tại) lên tay.`, "spell");
 }
 
 /** Every monster on the board, changed by `fn` where it is one of `uids`. */

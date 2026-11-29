@@ -3014,15 +3014,15 @@ test("Tay tối đa 7 lá (27/11): hết vòng tay dư thì hỏi bỏ lá, cả
   assert.ok(!plain.trimAsk, "Test không áp");
 });
 
-test("Kính vạn hoa (26/11): siêu tốc 1 mana; bản sao lá gốc 1 máu tối đa lên tay, triệu hồi như lá thường; hoặc rút Harpie Lady; dạng ngoài bộ không sao chép", () => {
+test("Kính vạn hoa (26/11, 29/11): siêu tốc 0 mana; bản sao lá gốc 1 máu hiện tại, máu tối đa như lá gốc, lên tay, triệu hồi như lá thường; hoặc rút Harpie Lady; dạng ngoài bộ không sao chép", () => {
   let s = board({ 0: ["rong-con", { hp: 1 }] }, { 0: ["may-chem", {}] });
   s = { ...s, players: s.players.map((p, i) => ({ ...p, orb: 3, flask: 0, hand: i === 0 ? ["kinh-van-hoa", "kinh-van-hoa"] : [], tolls: [false, false], monsterDeck: i === 0 ? [{ id: "kizuran", hp: 3, maxHp: 3 }, { id: "my-dieu-nhan", hp: 3, maxHp: 3 }] : p.monsterDeck })) };
   const before = s.players[0].reserve.length;
   const copied = D.castSpell(s, 0, uid(s, 0, 0));
   assert.equal(copied.players[0].reserve.length, before + 1, "bản sao lên tay: " + copied.live);
   const held = copied.players[0].reserve.at(-1);
-  assert.deepEqual([held.id, held.hp, held.maxHp], ["rong-con", 1, 1]);
-  assert.equal(copied.players[0].orb, 2, "tốn 1 mana");
+  assert.deepEqual([held.id, held.hp, held.maxHp], ["rong-con", 1, C.monsterCard("rong-con").hp]);
+  assert.equal(copied.players[0].orb, 3, "0 mana");
   assert.ok(!copied.hold, "siêu tốc: không mở chuỗi");
   assert.equal(copied.turn, 1, "dùng ở lượt chính thì nhường quyền");
   const drew = D.castSpell({ ...copied, turn: 0 }, 0, D.PRISM_DRAW);

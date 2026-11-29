@@ -552,6 +552,7 @@ export const BALANCE_LOG: BalanceEntry[] = [
   { id: "harpie-me-hoac", at: "2026-11-27", wave: 44, tone: "shift", stats: {}, notes: ["Đổi tên Mê hoặc của Harpie"] },
   { id: "harpie-roi-dien", at: "2026-11-27", wave: 44, tone: "up", stats: { mana: { from: 1, to: 0 } }, notes: ["Đổi tên Roi điện của Harpie, 0 mana"] },
   { id: "my-dieu-nhan", at: "2026-11-27", wave: 44, tone: "shift", stats: {}, notes: ["Càng xinh đẹp tối đa 3 lớp; đủ 3 lớp thì chỉ hồi 1 máu và làm mới lớp cũ nhất"] },
+  { id: "kinh-van-hoa", at: "2026-11-29", wave: 45, tone: "up", stats: { mana: { from: 1, to: 0 } }, notes: ["Bản sao giữ máu tối đa của lá gốc, máu hiện tại 1"] },
 ];
 
 const STATS: StatKey[] = ["hp", "atk", "def", "mdef", "stars", "mana"];
