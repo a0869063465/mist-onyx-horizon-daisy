@@ -37,7 +37,7 @@ export function deckIssues(deck: BeastDeck): string | null {
   // Lá chưa có hoặc hết hạn dùng thử (chủ game 08/11): bộ in mờ, dấu ! đỏ, không chơi được tới khi đổi hoặc mở gói.
   if ([...counts].some(([id, n]) => n > (room.get(id) ?? 0))) return "Có lá chưa sở hữu hoặc đã hết hạn dùng thử.";
   if (spells.filter((id) => spellCard(id)?.env).length > 1) return "Chỉ được một lá môi trường.";
-  if (!deckLegal(monsters.length, spells.length)) return `Cần đủ ${DECK_SIZE} lá.`;
+  if (!deckLegal(monsters.length, spells.length)) return `Cần ${DECK_MIN} đến ${DECK_SIZE} lá.`;
   return null;
 }
 

@@ -616,11 +616,11 @@ test("đổi bài đầu trận: lá mới lấy từ đầu xấp chung, vẫn 
   }
 });
 
-test("luật bộ bài (29/11): đủ 24 lá, quái và phép không bắt buộc số lá riêng", () => {
-  assert.equal(C.deckLegal(13, 11), true);
+test("luật bộ bài (29/11): 20–24 lá, quái và phép không bắt buộc số lá riêng", () => {
+  assert.equal(C.deckLegal(13, 7), true, "bộ Khởi đầu 20 lá");
   assert.equal(C.deckLegal(24, 0), true);
   assert.equal(C.deckLegal(0, 24), true, "không còn tối thiểu quái");
-  assert.equal(C.deckLegal(12, 11), false, "23 lá");
+  assert.equal(C.deckLegal(12, 7), false, "19 lá");
   assert.equal(C.deckLegal(20, 5), false, "25 lá");
 });
 
