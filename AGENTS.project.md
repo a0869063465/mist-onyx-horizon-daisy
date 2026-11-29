@@ -96,3 +96,5 @@ Từ vựng chiến đấu (chủ game 28/11, dùng đúng nghĩa này khi đọ
 - Trả đòn: cả skill lẫn ra đòn khi đánh trả sau khi bị tấn công mà còn sống.
 
 "Phép ngoài giao tranh" (chủ game 29/11, đã nhắc nhiều lần, KHÔNG hỏi lại): là phép buff (phép xanh lá), giống phép siêu tốc nhưng không dùng được trong giao tranh và trong hàng chờ phản ứng.
+
+KHÔNG BAO GIỜ tự viết hay tự sửa chữ mô tả (chủ game 29/11, nhắc nhiều lần): gồm chữ trên lá, dòng tóm tắt trong `icon-briefs.ts`, bảng thông tin. Lá mới chỉ dùng đúng chữ chủ game gửi, không có dòng tóm tắt thì để trống (game tự hiện chữ lá). Muốn có hay đổi dòng tóm tắt thì HỎI, chủ game tự viết. Dòng PENDING_NOTES là ngoại lệ duy nhất (luật bắt buộc).
