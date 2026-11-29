@@ -149,6 +149,10 @@ import {
   charmCode,
   REVIVE_CARD,
   PRISM_CARD,
+  MEMORY_CARD,
+  memoryFee,
+  memoryPicks,
+  memoryReady,
   PRISM_DRAW,
   prismPicks,
   prismBase,
@@ -1406,6 +1410,7 @@ function slowUsable(id: string, duel: Duel, viewer: Side) {
   if (isDragonCard(id)) return dragonReady(duel, viewer, id);
   if (id === REVIVE_CARD) return reviveReady(duel, viewer);
   if (id === PRISM_CARD) return prismPicks(duel, viewer).length > 0;
+  if (id === MEMORY_CARD) return memoryReady(duel, viewer);
   if (!SLOW_SPELLS.has(id)) return false;
   const open = canTargetFoe(duel);
   const foes = foeAlive(duel, viewer);
@@ -2091,6 +2096,7 @@ function PlayPage() {
   /** Hồi sinh quái thú đang chọn quái trong mộ: vị trí lá trên tay. */
   const [reviveAsk, setReviveAsk] = useState<{ index: number } | null>(null);
   const [prismAsk, setPrismAsk] = useState<{ index: number } | null>(null);
+  const [memoryAsk, setMemoryAsk] = useState<{ index: number } | null>(null);
   const [toast, setToast] = useState("");
   const [help, setHelp] = useState(false);
   const [testOpen, setTestOpen] = useState(false);
@@ -4750,6 +4756,14 @@ function PlayPage() {
       setReviveAsk({ index });
       return;
     }
+    if (id === MEMORY_CARD) {
+      if (!memoryReady(duel, viewer)) {
+        holdNotice(duel.step === "main" && duel.turn === viewer && !duel.hold && !duel.pending ? "Mộ của bạn chưa có quái thú nào." : "Gương ký ức là phép ngoài giao tranh, chỉ dùng ở lượt chính của bạn.");
+        return;
+      }
+      setMemoryAsk({ index });
+      return;
+    }
     if (id === PRISM_CARD) {
       if (!prismPicks(duel, viewer).length) {
         holdNotice("Không có quái đồng minh sao chép được, bộ bài cũng không còn Harpie Lady.");
@@ -5940,7 +5954,7 @@ function PlayPage() {
         startDuo(payload.index);
         return;
       }
-      if (isWileCard(payload.spellId) || isDragonCard(payload.spellId) || payload.spellId === REVIVE_CARD || payload.spellId === PRISM_CARD) {
+      if (isWileCard(payload.spellId) || isDragonCard(payload.spellId) || payload.spellId === REVIVE_CARD || payload.spellId === PRISM_CARD || payload.spellId === MEMORY_CARD) {
         if (hit?.closest(".hand")) return;
         startWileSpell(payload.index);
         return;
@@ -7951,6 +7965,33 @@ function PlayPage() {
           }}
         />
       ) : null}
+      {memoryAsk && duel.players[viewer].hand[memoryAsk.index] === MEMORY_CARD && memoryReady(duel, viewer) ? (
+        <PickPanel
+          key={`memory:${memoryAsk.index}`}
+          title="Gương ký ức"
+          sub="Chọn 1 quái thú đã hy sinh để tạo bản sao lên tay"
+          cards={memoryPicks(duel, viewer).map((pick): PickCard => {
+            const card = monsterCard(pick);
+            const fee = memoryFee(pick);
+            return {
+              key: pick,
+              face: (
+                <>
+                  {card ? <CardFace monster={card} hand /> : null}
+                  <span className="pk-tag">{tr(fee > 0 ? `Tốn thêm ${fee} mana` : "Không tốn thêm")}</span>
+                </>
+              ),
+            };
+          })}
+          onCancel={() => setMemoryAsk(null)}
+          onTimeout={() => setMemoryAsk(null)}
+          onConfirm={(key) => {
+            const index = memoryAsk.index;
+            setMemoryAsk(null);
+            apply(castSpell(duel, index, key));
+          }}
+        />
+      ) : null}
       {trimAsk && (trimAsk.side === viewer || duel.mode === "net") ? (
         <PickPanel
           key={`trim:${trimAsk.side}:${duel.clock ?? 1}`}
@@ -9511,7 +9552,7 @@ function PlayPage() {
                               startDuo(index);
                               return;
                             }
-                            if (isWileCard(id) || isDragonCard(id) || id === REVIVE_CARD || id === PRISM_CARD) {
+                            if (isWileCard(id) || isDragonCard(id) || id === REVIVE_CARD || id === PRISM_CARD || id === MEMORY_CARD) {
                               startWileSpell(index);
                               return;
                             }
@@ -10056,7 +10097,7 @@ function PlayPage() {
                             startDuo(index);
                             return;
                           }
-                          if (isWileCard(shownSpell.id) || isDragonCard(shownSpell.id) || shownSpell.id === REVIVE_CARD || shownSpell.id === PRISM_CARD) {
+                          if (isWileCard(shownSpell.id) || isDragonCard(shownSpell.id) || shownSpell.id === REVIVE_CARD || shownSpell.id === PRISM_CARD || shownSpell.id === MEMORY_CARD) {
                             setInspect(null);
                             startWileSpell(index);
                             return;
