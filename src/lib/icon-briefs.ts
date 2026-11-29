@@ -135,6 +135,8 @@ function lines(at: SkillAt): string[] {
       const amount = num(t, /gây\s*(\d+)\s*sát thương/, 6) + num(t, /gây thêm\s*(\d+)\s*sát thương/, 4) * Math.floor(Math.max(0, charge - 2) / 2);
       return [deal(blow(mon, spellOnly(amount)))];
     }
+    case "dieu-long-nho":
+      return name === "Điểu long ấn" ? ["Chim hoặc rồng đồng minh triệu hồi sau đó kích ấn", "Thu lại 1 mana"] : [];
     case "cuc-bong-ma-quai":
       return name === "Cấp số nhân" ? ["Nhân đôi khi bị tiêu diệt"] : [];
     case "phu-thuy-ti-hon":

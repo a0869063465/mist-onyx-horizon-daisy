@@ -1140,6 +1140,7 @@ export const PENDING_NOTES: string[] = [
   "Quái đã dùng skill (như Cấp số nhân của Kuriboh) hết hành động: tắt viền xanh lá và không còn hiện nút Tấn công.",
   "Bảng kết quả trận: nút Tìm hiểu bộ bài là xấp bài, bộ bài hiện như trong màn Chọn bộ bài, icon người chơi vuông không khung.",
   "Cảnh chiến thắng và thất bại cuối trận dùng bảng huy hiệu có cánh bằng video mới, kèm âm thanh riêng. Chạm để tiếp tục khi bảng đứng yên.",
+  "Thêm lá Điểu long nhỏ: 1 sao, 2 mana, công 3, thủ 1, thủ phép 1, máu 3. Điểu long ấn để lại dấu ấn trên ô thành, chim hoặc rồng đồng minh triệu hồi sau đó kích ấn và thu lại 1 mana.",
 ];
 
 function remarkOf(notes: string[]) {
