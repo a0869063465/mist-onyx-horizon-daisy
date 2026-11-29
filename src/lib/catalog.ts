@@ -1428,6 +1428,13 @@ export const SPELLS: SpellCard[] = [
     "gems": 0,
     "effect": "Phép ngoài giao tranh 0 mana\nRút 1 lá quái thú mạnh nhất bộ bài, dưới dạng Tan rã (không dùng sẽ mất khi hết lượt), nếu bạn triệu hồi quái thú này ở lượt đối thủ, trước khi họ phát động tấn công lần đầu tiên, quái thú đó sẽ nhận 4 máu tối đa trong 3 lượt.",
     "picture": "spell:dau-an-phuong-hoang"
+  },
+  {
+    "id": "tan-cong-than-toc",
+    "name": "Tấn công thần tốc",
+    "gems": 0,
+    "effect": "Phép phản ứng 0 mana\nChọn 1 quái thú đồng minh, tấn công lên 1 quái thú địch.",
+    "picture": "spell:tan-cong-than-toc"
   }
 ];
 
@@ -1461,7 +1468,8 @@ const SPELL_FORMS: SpellCard[] = [{ ...SPELLS.find((card) => card.id === SPRING)
 
 /** Cards shown in the collection but not yet playable (rules not built): out of packs, out of decks. */
 /** Lá đã có luật nhưng chưa có tranh/giao diện: chưa vào gói, kho, album. Bảo hộ (chủ game 28/11): chờ tranh + hiệu ứng khiên phép. */
-export const WAITING_CARDS: ReadonlySet<string> = new Set<string>();
+/** Lá chờ giao diện/tranh, chưa vào gói, kho bài. Tấn công thần tốc (29/11): luật xong, chờ giao diện chọn quái + đòn. */
+export const WAITING_CARDS: ReadonlySet<string> = new Set<string>(["tan-cong-than-toc"]);
 
 const monsterById = new Map([...MONSTERS, ...FORMS].map((card) => [card.id, card]));
 const spellById = new Map([...SPELLS, ...SPELL_FORMS].map((card) => [card.id, card]));

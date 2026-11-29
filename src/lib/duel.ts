@@ -335,6 +335,8 @@ export type Hold = {
   seal?: { by: string; uid: string };
   /** Song sát (chủ game 25/11): chờ trong chuỗi; chuỗi nổ thì 2 quái của `side` lần lượt ra đòn lên `target`. */
   duo?: { side: Side; target: string; picks: DuoPick[] };
+  /** Tấn công thần tốc (chủ game 29/11): chờ trong chuỗi; chuỗi nổ thì 1 quái của `side` ra đòn lên `target`. */
+  rush?: { side: Side; target: string; pick: DuoPick };
   /** Hồi sinh quái thú (chủ game 26/11): chờ trong chuỗi; chuỗi nổ thì quái từ mộ lên sân `side` và lao ra chặn đòn. */
   revive?: { side: Side; pick: RevivePick };
   /** Giáp và Vuốt / Roi điện (lá phép Harpie Lady, chủ game 26/11): chờ trong chuỗi; chuỗi nổ thì đòn của `foe` lên `bird` bị huỷ. */
@@ -5938,9 +5940,10 @@ function passResponseCore(state: Duel): Duel {
     return passResponseCore(rewound && stamp ? note(cleared, `Cỗ máy thời gian đưa ${cardOf(stamp.mon).name} về ${stamp.born ? "trạng thái lúc vừa triệu hồi" : "trạng thái đầu 3 lượt chung trước"}.`, "spell") : cleared);
   }
   if (hold.duo) return passResponseCore(duoLand(state));
+  if (hold.rush) return passResponseCore(rushLand(state));
   if (hold.revive) return passResponseCore(reviveLand(state));
   if (hold.wile) return wileLand(state);
-  if (pending.kind === "spell" && pending.cardId === DUO_CARD) return { ...state, step: "main", pending: null, hold: null };
+  if (pending.kind === "spell" && (pending.cardId === DUO_CARD || pending.cardId === RUSH_CARD)) return { ...state, step: "main", pending: null, hold: null };
   if (hold.ambush) return ambushStrike(state, hold.ambush.ally, hold.ambush.foe);
   if (hold.trap) return trapSpring(state, hold.trap.uid);
   if (hold.egg) return eggStrike(state, hold.egg.ally, hold.egg.foe);
@@ -8427,7 +8430,7 @@ export function eatFor(state: Duel, side: Side): boolean {
 }
 
 /** Fast answers that wait or act in the chain, which Hấp thụ ma pháp may swallow (chủ game 04/11). */
-const EATABLE = new Set(["song-sat", "bay-thu", "guong-phong-ho", "la-chan-phan-don", "vong-nguyen-rua-ac-ma", "phuc-kich", "ngan-chan-phong-ngu", "virus-an-mon", "co-may-thoi-gian", "giap-co-khi", "qua-trung-thien-su", "hoi-sinh-quai-thu", "harpie-giap-va-vuot", "harpie-roi-dien"]);
+const EATABLE = new Set(["song-sat", "tan-cong-than-toc", "bay-thu", "guong-phong-ho", "la-chan-phan-don", "vong-nguyen-rua-ac-ma", "phuc-kich", "ngan-chan-phong-ngu", "virus-an-mon", "co-may-thoi-gian", "giap-co-khi", "qua-trung-thien-su", "hoi-sinh-quai-thu", "harpie-giap-va-vuot", "harpie-roi-dien"]);
 
 /** The board kept to swallow an answer: what it was just before, the answer's cost paid; the record keeps going on. */
 function restoreEaten(now: Duel, back: Duel): Duel {
@@ -8598,6 +8601,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     "qua-trung-thien-su",
     PRISM_CARD,
     DUO_CARD,
+    RUSH_CARD,
     SPRING,
     SPRING_WORN,
     WARD_CARD,
@@ -8762,6 +8766,9 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
       return note(state, "Vòng nguyền chỉ chặn skill gây sát thương.");
     }
   }
+  if (!replay && card.id === RUSH_CARD && !rushReady(state, side)) {
+    return note(state, state.hold?.rush ? "Đang có Tấn công thần tốc chờ trong chuỗi." : "Tấn công thần tốc cần 1 quái đồng minh và 1 quái địch.");
+  }
   if (!replay && card.id === DUO_CARD && !duoReady(state, side)) {
     return note(state, state.hold?.duo ? "Đang có Song sát chờ trong chuỗi." : "Song sát cần 2 quái đồng minh và 1 quái địch.");
   }
@@ -8777,6 +8784,22 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     const buried = { ...dropped, spent: [...(dropped.spent ?? paid.spent ?? []), card.id] };
     next = pingStars(patch(state, side, buried), side, before, buried.stars);
     const burst = new Set(["mua-ma-thuat", "hap-thu-ma-phap", "vong-xoay-bao-ho", "thu-hoi-quai-thu", PRISM_CARD, PHOENIX_CARD]);
+    if (card.id === RUSH_CARD) {
+      const pick = duoParse(sourceUid)[0] ?? null;
+      const bad = rushCheck(next, side, pick, targetUid);
+      if (bad || !pick) return note(state, bad ?? "Chọn 1 quái đồng minh.");
+      const rush = { side, target: targetUid as string, pick };
+      const ally = cardOf(next.players[side].field.find((mon) => mon?.uid === pick.uid)!).name;
+      const victim = next.players[foe].field.find((mon) => mon?.uid === targetUid)!;
+      const line = `Tấn công thần tốc: ${ally} nhắm ${cardOf(victim).name}.`;
+      // Lượt chính: tự mở chuỗi như phép chậm. Trong chuỗi: chờ như Song sát, chuỗi nổ mới ra đòn.
+      if (state.step === "main") {
+        const opened = beginHold(next, { kind: "spell", owner: side, cardId: card.id, target: targetUid, source: null }, line);
+        return opened.hold ? { ...opened, hold: { ...opened.hold, rush } } : opened;
+      }
+      if (!next.hold) return note(state, "Tấn công thần tốc chỉ dùng khi đang có chuỗi.");
+      return keep(note({ ...next, hold: { ...next.hold, rush } }, line, "spell"));
+    }
     if (card.id === DUO_CARD) {
       const picks = duoParse(sourceUid);
       const bad = duoCheck(next, side, picks, targetUid);
@@ -14028,14 +14051,14 @@ function setShred(state: Duel, uid: string, shred: FieldMon["shred"]): Duel {
 }
 
 /** Một quái của Song sát ra đòn lên `target` (trận đang ở bước chính, quyền ở `side`). */
-function duoStrike(state: Duel, side: Side, pick: DuoPick, target: string): Duel {
+function duoStrike(state: Duel, side: Side, pick: DuoPick, target: string, label = "Song sát"): Duel {
   const foe = (1 - side) as Side;
   const mon = state.players[side].field.find((unit) => unit?.uid === pick.uid) ?? null;
   const victim = state.players[foe].field.find((unit) => unit?.uid === target) ?? null;
   if (!victim || victim.hp <= 0) return state;
-  if (!mon || mon.hp <= 0 || mon.abroad !== undefined) return note(state, "Song sát: quái đồng minh không còn trên sân.", "info");
+  if (!mon || mon.hp <= 0 || mon.abroad !== undefined) return note(state, `${label}: quái đồng minh không còn trên sân.`, "info");
   if (pick.act === "atk") {
-    if (!duoCanAttack(mon)) return note(state, `Song sát: ${cardOf(mon).name} không đánh thường được.`, "info");
+    if (!duoCanAttack(mon)) return note(state, `${label}: ${cardOf(mon).name} không đánh thường được.`, "info");
     const raw = liveAtk(mon);
     const magic = spellAtk(mon);
     const field = state.players[foe].field;
@@ -14044,13 +14067,13 @@ function duoStrike(state: Duel, side: Side, pick: DuoPick, target: string): Duel
     const next = field.map((unit) => (unit?.uid === victim.uid ? hit : unit)) as Player["field"];
     const struck = note(
       patch(state, foe, dropDead({ ...state.players[foe], field: next })),
-      `Song sát: ${cardOf(mon).name} đánh thường lên ${cardOf(victim).name}, gây ${lost} sát thương${magic ? " phép" : ""}.`,
+      `${label}: ${cardOf(mon).name} đánh thường lên ${cardOf(victim).name}, gây ${lost} sát thương${magic ? " phép" : ""}.`,
       "hit",
     );
     return traced(state, checkWinner(struck), { kind: "attack-monster", actor: side, ok: true, cardId: mon.cardId, target: monsterTarget(state, victim.uid), end: null });
   }
   const index = pick.act;
-  if (!duoCanSkill(state, mon, index, target)) return note(state, `Song sát: ${cardOf(mon).name} không bật được kỹ năng.`, "info");
+  if (!duoCanSkill(state, mon, index, target)) return note(state, `${label}: ${cardOf(mon).name} không bật được kỹ năng.`, "info");
   // Khống chế không ngăn Song sát (chủ game 25/11): gỡ tạm rồi trả lại sau đòn; đòn không tính hành động của vòng.
   const kept = { stun: mon.stun, chain: mon.chain, seal: mon.seal, dim: mon.dim, path: mon.path, used: mon.used, knack: mon.knack };
   const you = state.players[side];
@@ -14059,7 +14082,7 @@ function duoStrike(state: Duel, side: Side, pick: DuoPick, target: string): Duel
   const uid = mon.uid;
   const ran = lavaSkill(open, uid, (armed) => envGuard(armed, [uid], [], () => useSkillCore(armed, uid, target, index, true, null, false)));
   if (ran === open || onlyNoted(open, ran) || ran.step !== "main") {
-    return note(state, `Song sát: ${cardOf(mon).name} không dùng được ${castName(mon.cardId, index)}.`, "info");
+    return note(state, `${label}: ${cardOf(mon).name} không dùng được ${castName(mon.cardId, index)}.`, "info");
   }
   const now = ran.players[side];
   const back = now.field.map((unit) => (unit?.uid === uid ? { ...unit, ...kept } : unit)) as Player["field"];
@@ -14114,6 +14137,64 @@ function duoLand(state: Duel): Duel {
   const marked = note(run, "Song sát kết thúc giao tranh.", "spell");
   if (marked.winner !== null) return { ...marked, step: "over", hold: null };
   return { ...marked, step: state.step, pending: state.pending, turn: state.turn, hold: { ...hold, duo: undefined } };
+}
+
+/**
+ * Tấn công thần tốc (chủ game 29/11): phép phản ứng 0 mana. Dùng bất cứ lúc nào có chuỗi; ở lượt chính tự mở chuỗi như
+ * phép chậm. Chọn 1 quái đồng minh và 1 quái địch bất kỳ (kể cả hàng sau, quái 5 sao); chờ trong chuỗi, chuỗi nổ thì quái
+ * đó ra đòn: đánh thường, hoặc kỹ năng gây sát thương (tự trả mana của kỹ năng, như Song sát). Phát động bởi phép nên
+ * không ai chặn, che hay Trả đòn; khống chế không ngăn; không tính lượt đánh và hành động của vòng. Không phá lớp phòng
+ * ngự như Song sát. Dùng chung `duoStrike`.
+ */
+export const RUSH_CARD = "tan-cong-than-toc";
+const RUSH_NAME = "Tấn công thần tốc";
+
+/** Tấn công thần tốc dùng được lúc này cho `side` (có quái đồng minh, có quái địch, chưa có lá khác đang chờ). */
+export function rushReady(state: Duel, side: Side): boolean {
+  if (state.hold?.rush) return false;
+  return duoAllies(state, side).length >= 1 && duoTargets(state, side).length > 0;
+}
+
+/** Kiểm lựa chọn lúc dùng lá (trên trận đã trả mana): lỗi thì trả câu báo. */
+function rushCheck(state: Duel, side: Side, pick: DuoPick | null, target: string | null): string | null {
+  if (!pick) return "Chọn 1 quái đồng minh.";
+  if (!target || !duoTargets(state, side).includes(target)) return "Chọn 1 quái địch.";
+  const mon = state.players[side].field.find((unit) => unit?.uid === pick.uid) ?? null;
+  if (!mon || !duoAllies(state, side).includes(mon.uid)) return "Chọn 1 quái đồng minh.";
+  if (pick.act === "atk" ? !duoCanAttack(mon) : !duoCanSkill(state, mon, pick.act, target)) {
+    return `${cardOf(mon).name} không ${pick.act === "atk" ? "đánh thường" : "dùng kỹ năng này"} được.`;
+  }
+  if (pick.act === "atk") return null;
+  // Chạy thử: kỹ năng bị từ chối (thiếu mana, sai mục tiêu…) thì báo ngay.
+  const cur: Duel = { ...state, step: "main", pending: null, hold: null, turn: side, counterAsk: null, counterQueue: null };
+  const after = duoStrike(cur, side, pick, target, RUSH_NAME);
+  if (after.live !== cur.live && after.players === cur.players) return after.live.replace(`${RUSH_NAME}: `, "");
+  return null;
+}
+
+/** Kỹ năng gây sát thương `mon` dùng được cho Tấn công thần tốc lúc này (đủ mana của kỹ năng, không bị khoá). */
+export function rushSkills(state: Duel, side: Side, uid: string, target: string | null = null): number[] {
+  const mon = state.players[side].field.find((unit) => unit?.uid === uid) ?? null;
+  if (!mon) return [];
+  const out: number[] = [];
+  for (let index = 0; index < 6; index += 1) {
+    if (!duoCanSkill(state, mon, index, target)) continue;
+    if (target && rushCheck(state, side, { uid, act: index }, target)) continue;
+    out.push(index);
+  }
+  return out;
+}
+
+/** Tấn công thần tốc nổ trong chuỗi: quái ra đòn, rồi chuỗi đi tiếp như cũ (việc đang chờ vẫn giải quyết sau đó). */
+function rushLand(state: Duel): Duel {
+  const hold = state.hold;
+  const rush = hold?.rush;
+  if (!hold || !rush) return state;
+  const cur: Duel = { ...state, step: "main", pending: null, hold: null, turn: rush.side, counterAsk: null, counterQueue: null };
+  const run = duoStrike(cur, rush.side, rush.pick, rush.target, RUSH_NAME);
+  const marked = note(run, "Tấn công thần tốc kết thúc.", "spell");
+  if (marked.winner !== null) return { ...marked, step: "over", hold: null };
+  return { ...marked, step: state.step, pending: state.pending, turn: state.turn, hold: { ...hold, rush: undefined } };
 }
 
 /**
