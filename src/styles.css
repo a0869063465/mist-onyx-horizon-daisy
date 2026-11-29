@@ -7779,6 +7779,10 @@ button.watch-back {
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
 }
 .dk-count.is-bad { color: #ff6a5a; border-color: rgba(255, 106, 90, 0.75); }
+/* x/24 thay icon chiến thuật (chủ game 29/11). */
+.dk-total { display: flex; align-items: center; justify-content: center; min-width: 2.9rem; min-height: 2.9rem; }
+.dk-total-n { font-family: "Barlow Condensed", system-ui, sans-serif; font-size: 1.15rem; font-weight: 800; color: #7dff8a; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8); }
+.dk-total-n.is-bad { color: #ff6a5a; }
 .dk-foot { position: relative; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); justify-items: center; align-items: center; gap: 0.25rem; }
 .dk-foot > .dk-name { justify-self: stretch; }
 .dk-foot .dk-name-text { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }

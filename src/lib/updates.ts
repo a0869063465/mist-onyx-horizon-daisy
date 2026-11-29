@@ -1160,6 +1160,7 @@ export const PENDING_NOTES: string[] = [
   "Long thần hoàn đủ 3 sao có thêm Phượng hoàng long thần hiệu, Nguyệt quang long thần hiệu, Kiếm vương long thần hiệu. Lá Long thần hoàn trên tay thành Transform khi trên sân đã có Long thần hoàn.",
   "Đối thủ tung lá biến hình của Long thần hoàn thì hiện bảng tóm tắt lá phép trong 8 giây.",
   "Kính vạn hoa còn 0 mana. Bản sao có 1 máu hiện tại, máu tối đa giữ như lá gốc.",
+  "Bộ bài phải đủ 24 lá. Trong Chỉnh sửa bộ bài, nút chiến thuật hiện số lá x/24; số trên nút quái thú và phép là số lá quái, số lá phép trong bộ.",
 ];
 
 function remarkOf(notes: string[]) {

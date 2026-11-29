@@ -1508,8 +1508,8 @@ export function artSrc(id: string, level = 1): string {
 }
 
 export const DECK_SIZE = 24;
-/** Luật bộ bài (chủ game 28/10): 16 đến 24 lá, ít nhất 13 quái, phép không bắt buộc. */
-export const DECK_MIN = 16;
+/** Luật bộ bài (chủ game 28/10; 29/11: phải đủ 24 lá): ít nhất 13 quái, phép không bắt buộc. */
+export const DECK_MIN = 24;
 export const MIN_MONSTERS = 13;
 export const MIN_SPELLS = 0;
 

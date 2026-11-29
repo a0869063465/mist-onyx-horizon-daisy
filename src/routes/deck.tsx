@@ -525,8 +525,9 @@ function DeckPage() {
               </button>
             </div>
             <div className="dk-tools is-stack">
-              <button type="button" className="dk-tool is-small" aria-label={tr("Các chiến thuật đang có trong bộ bài")} onClick={() => setPlansOpen(true)}>
-                <ToolGem glyph="histogram" rim="green" ring="#3fcf6a" deep="#0b3a1a" />
+              {/* Icon chiến thuật xanh lá ẩn (chủ game 29/11): chỗ đó hiện x/24; bấm vẫn mở trang chiến thuật. */}
+              <button type="button" className="dk-tool is-small dk-total" aria-label={tr("Các chiến thuật đang có trong bộ bài")} onClick={() => setPlansOpen(true)}>
+                <b className={`dk-total-n${total === DECK_SIZE ? " is-ok" : " is-bad"}`}>{`${total}/${DECK_SIZE}`}</b>
               </button>
               <button
                 type="button"

@@ -37,18 +37,15 @@ export function deckIssues(deck: BeastDeck): string | null {
   // Lá chưa có hoặc hết hạn dùng thử (chủ game 08/11): bộ in mờ, dấu ! đỏ, không chơi được tới khi đổi hoặc mở gói.
   if ([...counts].some(([id, n]) => n > (room.get(id) ?? 0))) return "Có lá chưa sở hữu hoặc đã hết hạn dùng thử.";
   if (spells.filter((id) => spellCard(id)?.env).length > 1) return "Chỉ được một lá môi trường.";
-  if (!deckLegal(monsters.length, spells.length)) return `Cần ${DECK_MIN} đến ${DECK_SIZE} lá, ít nhất ${MIN_MONSTERS} quái.`;
+  if (!deckLegal(monsters.length, spells.length)) return `Cần đủ ${DECK_SIZE} lá, ít nhất ${MIN_MONSTERS} quái.`;
   return null;
 }
 
 export type DeckSide = { sign: "" | "+" | "-"; n: number; bad: boolean };
 
 export function deckBalance(deck: BeastDeck): { monster: DeckSide; spell: DeckSide } {
-  const side = (count: number, min: number, max: number): DeckSide => {
-    if (count < min) return { sign: "-", n: min - count, bad: true };
-    if (count > max) return { sign: "+", n: count - max, bad: true };
-    return { sign: "+", n: count - min, bad: false };
-  };
+  // Số lá quái / phép đang có trong bộ (chủ game 29/11); đỏ khi ngoài khoảng cho phép.
+  const side = (count: number, min: number, max: number): DeckSide => ({ sign: "", n: count, bad: count < min || count > max });
   return { monster: side(deck.monsters.length, MIN_MONSTERS, DECK_SIZE - MIN_SPELLS), spell: side(deck.spells.length, MIN_SPELLS, DECK_SIZE - MIN_MONSTERS) };
 }
 
