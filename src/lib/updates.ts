@@ -1162,6 +1162,7 @@ export const PENDING_NOTES: string[] = [
   "Kính vạn hoa còn 0 mana. Bản sao có 1 máu hiện tại, máu tối đa giữ như lá gốc.",
   "Bộ bài cần 20 đến 24 lá, không còn mức tối thiểu số lá quái. Trong Chỉnh sửa bộ bài, nút chiến thuật hiện số lá x/24; số trên nút quái thú và phép là số lá quái, số lá phép trong bộ.",
   "Thêm lá phép Dấu ấn phượng hoàng (0 mana, dùng ngoài giao tranh): rút quái thú mạnh nhất bộ bài dạng Tan rã. Không triệu hồi trong lượt chung thì bị bỏ. Triệu hồi ở lượt đối thủ, trước khi họ tấn công lần đầu, được +4 máu tối đa trong 3 lượt.",
+  "Lá Tan rã bị bỏ khi hết lượt thì tan thành bụi sáng ngay tại chỗ; lá Tan rã trên tay có lớp mây tím xanh trôi quanh lá.",
 ];
 
 function remarkOf(notes: string[]) {

@@ -60,6 +60,7 @@ import { BoxFx, type BoxSpot } from "@/components/game/box-fx";
 import { DeckPile, SHUFFLE_MS } from "@/components/game/deck-pile";
 import { DrawFlights, type DrawFlight } from "@/components/game/draw-flights";
 import { CardBurn, type BurnRect } from "@/components/game/card-burn";
+import { CardDust } from "@/components/game/card-dust";
 import { CardShow } from "@/components/game/card-show";
 import { ConfirmNote, FoeNote, type NoteHead } from "@/components/game/act-notes";
 import { confirmOn, setConfirmOn } from "@/lib/confirm-ask";
@@ -2342,7 +2343,7 @@ function PlayPage() {
   const [shuf, setShuf] = useState({ you: 0, foe: 0 });
   const shufflePending = useRef<Side[]>([]);
   // Chủ game 22/11: lá bị bỏ khỏi tay (Gặt hồn, Sinh mệnh mới) nhấc lên, bay cung về 2 giờ rồi cháy tan (card-burn.tsx).
-  const [burns, setBurns] = useState<Array<{ id: number; rect: BurnRect; face: ReactNode }>>([]);
+  const [burns, setBurns] = useState<Array<{ id: number; rect: BurnRect; face: ReactNode; dust?: boolean }>>([]);
   const burnSeen = useRef<{ mid: string | null; id: number }>({ mid: null, id: 0 });
   const handRects = useRef<Record<string, BurnRect>>({});
   const burnPrev = useRef<Duel | null>(null);
@@ -3217,11 +3218,14 @@ function PlayPage() {
     if (!now || now.id === seen.id) return;
     burnSeen.current = { mid: duel.mid ?? null, id: now.id };
     if (!loaded || document.hidden) return;
-    const born: Array<{ id: number; rect: BurnRect; face: ReactNode }> = [];
+    const born: Array<{ id: number; rect: BurnRect; face: ReactNode; dust?: boolean }> = [];
     for (const drop of now.drops) {
       const rect = drop.side === viewer ? old[drop.at] : undefined;
       let face: ReactNode = null;
       let place: BurnRect | undefined = rect;
+      // Lá Tan rã (Dấu ấn phượng hoàng) bị bỏ vì hết lượt chung: tan thành bụi tại chỗ, không có âm (chủ game 29/11).
+      const dropIndex = /^r:(\d+)$/.exec(drop.at);
+      const dust = Boolean(dropIndex && prev?.players[drop.side].reserve[Number(dropIndex[1])]?.fade);
       if (drop.side === viewer) {
         const hit = /^([rs]):(\d+)$/.exec(drop.at);
         const was = hit && prev ? prev.players[viewer] : null;
@@ -3244,10 +3248,10 @@ function PlayPage() {
           face = <img src="/ui/card-back-foe.webp" alt="" draggable={false} />;
         }
       }
-      if (face && place) born.push({ id: (flightId.current += 1), rect: place, face });
+      if (face && place) born.push({ id: (flightId.current += 1), rect: place, face, dust });
     }
     if (born.length) {
-      playCue("burn");
+      if (born.some((item) => !item.dust)) playCue("burn");
       setBurns((list) => [...list, ...born]);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -7856,11 +7860,17 @@ function PlayPage() {
     <main className={`stage is-play${replay ? " is-replay" : ""}${countBlink ? " count-blink" : ""}`} data-cut={cut.top > 0 ? "" : undefined}>
       <GlyphDefs />
       <DrawFlights flights={flights} onDone={flightDone} />
-      {burns.map((item) => (
-        <CardBurn key={item.id} rect={item.rect} onDone={() => setBurns((list) => list.filter((row) => row.id !== item.id))}>
-          {item.face}
-        </CardBurn>
-      ))}
+      {burns.map((item) =>
+        item.dust ? (
+          <CardDust key={item.id} rect={item.rect} onDone={() => setBurns((list) => list.filter((row) => row.id !== item.id))}>
+            {item.face}
+          </CardDust>
+        ) : (
+          <CardBurn key={item.id} rect={item.rect} onDone={() => setBurns((list) => list.filter((row) => row.id !== item.id))}>
+            {item.face}
+          </CardBurn>
+        ),
+      )}
       {watch ? (
         <>
           <div className="watch-shield" aria-hidden="true" />
