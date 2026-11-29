@@ -228,6 +228,8 @@ export type Player = {
   turns: number;
   attackLock: number;
   mirror: number;
+  /** Dấu ấn của Điểu long nhỏ (chủ game 29/11): số ấn còn trên ô thành của phe này, mỗi ấn kích 1 lần rồi mất. */
+  sigils?: number;
   sea?: boolean;
   env?: string;
   locked?: number[];
@@ -368,6 +370,10 @@ export type Duel = {
   shuffles?: [number, number];
   /** Kuriboh mang Cấp số nhân đã tách ra 2 con mới (để không tách 2 lần). */
   bred?: string[];
+  /** Quái đã xét kích dấu ấn lúc lên sân (uid), để một lần triệu hồi không kích 2 lần khi hành động lồng nhau. */
+  sigilSeen?: string[];
+  /** Dấu ấn vừa đổi (cho trang trận loé icon): `fired` = số ấn vừa kích mỗi bên, `placed` = số ấn vừa đặt mỗi bên. */
+  sigilPing?: { id: number; fired: [number, number]; placed: [number, number] };
   /** Quái ẩn vừa về xấp (luật L2): chủ của nó được triệu hồi phản ứng 1 quái ẩn trên tay vào ô `slot`. `back` = bên
    *  giữ quyền trước đó; `rest` = các lần về xấp khác đang chờ hỏi. */
   lurkAsk?: { side: Side; slot: Slot; back: Side; rest?: Array<{ side: Side; slot: Slot }> } | null;
@@ -1134,7 +1140,7 @@ function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
   const flashed = booms.length
     ? { ...dodged, boom: { id: (before.boom?.id ?? 0) + 1, uids: [...new Set(booms.map((row) => row.uid))], to: Object.fromEntries(booms.flatMap((row) => (row.to ? [[row.uid, row.to] as const] : []))) } }
     : dodged;
-  const after = settleRhino(settleWileCards(settleSeal(settleBird(settleWit(before, wearStones(settleMult(before, markTraps(before, markRites(before, settleLurk(markLurk(before, settleBox(flashed), event)), event), event))))))));
+  const after = settleSigils(before, settleRhino(settleWileCards(settleSeal(settleBird(settleWit(before, wearStones(settleMult(before, markTraps(before, markRites(before, settleLurk(markLurk(before, settleBox(flashed), event)), event), event)))))))));
   const start = before.events?.length ?? 0;
   const current = after.events ?? [];
   if (event.kind !== "result" && current.slice(start).some((row) => row.kind === event.kind && row.actor === event.actor)) return after;
@@ -14000,4 +14006,55 @@ export function dispatchKnight(state: Duel, uid: string): Duel {
   const locked = lockedSwapToken(state, side);
   const mon = state.players[side].field.find((unit) => unit?.uid === uid)!;
   return note({ ...patch(state, side, paid), swap: { first: locked, side, locked, knight: true } }, `${cardOf(mon).name} dùng Điều động: chọn quái để đổi chỗ.`, "spell");
+}
+
+/** Điểu long nhỏ (chủ game 29/11). */
+export const DRAGON_BIRD = "dieu-long-nho";
+/** Số ô thành tối đa mỗi phe (chủ game 29/11): trải sang trái, tối đa 6 ô; 2 dấu ấn chung 1 ô. */
+export const WALL_SLOTS = 6;
+
+/** Số dấu ấn còn đặt thêm được: 6 ô thành trừ ô của lá tường thành (Gương phòng hộ), mỗi ô 2 ấn. */
+export function sigilRoom(player: Player): number {
+  const walls = player.mirror > 0 ? 1 : 0;
+  return Math.max(0, (WALL_SLOTS - walls) * 2 - (player.sigils ?? 0));
+}
+
+/**
+ * Dấu ấn (chủ game 29/11): mỗi quái vừa lên sân (bất kỳ cách nào: triệu hồi, hồi sinh, nhân bản…) thuộc hệ chim và
+ * rồng kích 1 dấu ấn của phe nó: ấn mất, phe đó thu lại 1 mana. Sau đó, nếu nó là Điểu long nhỏ, nó đặt 1 ấn mới
+ * (ô thành đầy thì thôi). Ấn của chính nó không tự kích; Điểu long nhỏ lên sau kích ấn cũ như mọi chim, rồng.
+ */
+function settleSigils(before: Duel, after: Duel): Duel {
+  const seen = new Set(after.sigilSeen ?? []);
+  const fresh: Array<{ side: Side; mon: FieldMon }> = [];
+  // Quái đổi phe (Mê hoặc…) hay đổi ô giữ uid cũ: không phải vừa lên sân.
+  const was = new Set(before.players.flatMap((player) => player.field.flatMap((mon) => (mon ? [mon.uid] : []))));
+  for (const side of [0, 1] as const) {
+    for (const mon of after.players[side].field) if (mon && !was.has(mon.uid) && !seen.has(mon.uid)) fresh.push({ side, mon });
+  }
+  if (!fresh.length) return after;
+  let next: Duel = { ...after, sigilSeen: [...(after.sigilSeen ?? []), ...fresh.map((row) => row.mon.uid)].slice(-60) };
+  const fired: [number, number] = [0, 0];
+  const placed: [number, number] = [0, 0];
+  for (const { side, mon } of fresh) {
+    let player = next.players[side];
+    if (envFavors("nui", mon.cardId) && (player.sigils ?? 0) > 0) {
+      player = { ...player, sigils: (player.sigils ?? 0) - 1, orb: player.orb + 1 };
+      fired[side] += 1;
+    }
+    if (mon.cardId === DRAGON_BIRD && sigilRoom(player) > 0) {
+      player = { ...player, sigils: (player.sigils ?? 0) + 1 };
+      placed[side] += 1;
+    }
+    if (player !== next.players[side]) next = patch(next, side, player);
+  }
+  if (!fired[0] && !fired[1] && !placed[0] && !placed[1]) return next;
+  const name = monsterCard(DRAGON_BIRD)?.name ?? "Điểu long nhỏ";
+  const lines: string[] = [];
+  for (const side of [0, 1] as const) {
+    if (fired[side]) lines.push(`Dấu ấn ${name} kích hoạt: ${sideName(side)} thu lại ${fired[side]} mana.`);
+    if (placed[side]) lines.push(`${name} để lại dấu ấn trên sân.`);
+  }
+  next = { ...next, sigilPing: { id: (after.sigilPing?.id ?? 0) + 1, fired, placed } };
+  return note(next, lines.join(" "), "spell");
 }
