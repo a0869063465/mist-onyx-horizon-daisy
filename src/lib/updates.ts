@@ -1159,6 +1159,7 @@ export const PENDING_NOTES: string[] = [
   "Long thần hoàn có Linh hoạt: mỗi lần đổi dạng hồi 1 máu, +1 công cho đòn kế. Dạng giữ đến khi ra đòn xong (kể cả trả đòn). Đủ 3 sao được +1 công, +2 máu.",
   "Long thần hoàn đủ 3 sao có thêm Phượng hoàng long thần hiệu, Nguyệt quang long thần hiệu, Kiếm vương long thần hiệu. Lá Long thần hoàn trên tay thành Transform khi trên sân đã có Long thần hoàn.",
   "Đối thủ tung lá biến hình của Long thần hoàn thì hiện bảng tóm tắt lá phép trong 8 giây.",  "Thêm quái Robot mini (1 sao, 1 mana, công 2, thủ 0, thủ phép 0, máu 1). Cứu bồ: khi được triệu hồi, nếu deck chỉ có từ 6 quái thú trở xuống và tối đa 3 loại khác nhau (không tính Robot mini), chọn 1 quái trong đó lấy lên tay.",
+  "Thêm phép Gương ký ức (0 mana, phép ngoài giao tranh): tạo bản sao đầy đủ của 1 đồng minh đã chết của bạn lên tay. Quái từ 3 sao trở lên tốn thêm 1 mana, quái đã tiến hoá thì không tốn thêm.",
 ];
 
 function remarkOf(notes: string[]) {

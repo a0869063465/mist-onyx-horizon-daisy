@@ -1393,6 +1393,13 @@ export const SPELLS: SpellCard[] = [
     "picture": "spell:hoi-sinh-quai-thu"
   },
   {
+    "id": "guong-ky-uc",
+    "name": "Gương ký ức",
+    "gems": 0,
+    "effect": "Phép ngoài giao tranh 0 mana\nTạo bản sao của 1 đồng minh đã hy sinh lên tay, nếu đó là quái thú từ 3 sao trở lên phải tiêu hao thêm 1 mana.",
+    "picture": "spell:guong-ky-uc"
+  },
+  {
     "id": "kinh-van-hoa",
     "name": "Kính vạn hoa",
     "gems": 1,
