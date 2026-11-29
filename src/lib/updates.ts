@@ -1163,6 +1163,7 @@ export const PENDING_NOTES: string[] = [
   "Bộ bài cần 20 đến 24 lá, không còn mức tối thiểu số lá quái. Trong Chỉnh sửa bộ bài, nút chiến thuật hiện số lá x/24; số trên nút quái thú và phép là số lá quái, số lá phép trong bộ.",
   "Thêm lá phép Dấu ấn phượng hoàng (0 mana, dùng ngoài giao tranh): rút quái thú mạnh nhất bộ bài dạng Tan rã. Không triệu hồi trong lượt chung thì bị bỏ. Triệu hồi ở lượt đối thủ, trước khi họ tấn công lần đầu, được +4 máu tối đa trong 3 lượt.",
   "Lá Tan rã bị bỏ khi hết lượt thì tan thành bụi sáng ngay tại chỗ; lá Tan rã trên tay có lớp mây tím xanh trôi quanh lá.",
+  "Thêm lá phép Tấn công thần tốc (phép phản ứng 0 mana): chọn 1 quái thú đồng minh tấn công 1 quái thú địch bằng đánh thường hoặc skill gây sát thương, đòn không bị chặn, kể cả khi quái đang bị khống chế. Skill phải đủ mana mới chọn được.",
 ];
 
 function remarkOf(notes: string[]) {

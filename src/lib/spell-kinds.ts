@@ -43,7 +43,7 @@ export function spellKindRank(id: string): number {
 export type SpellSpeed = "slow" | "fast" | "super" | "buff";
 const SPEEDS: Record<SpellSpeed, string[]> = {
   slow: ["harpie-thoi-bay", "harpie-me-hoac", "sam-set-tan-the", "huy-diet", "soi-xich-dia-nguc", "thanh-guom-anh-sang", "mu-ma-phap", "phan-nguyen", "thoi-bay", "me-hoac"],
-  fast: ["bay-thu", "song-sat", "hoi-sinh-quai-thu", "harpie-giap-va-vuot", "harpie-roi-dien", "guong-phong-ho", "la-chan-phan-don", "vong-nguyen-rua-ac-ma", "phuc-kich", "ngan-chan-phong-ngu", "virus-an-mon", "co-may-thoi-gian", "giap-co-khi", "qua-trung-thien-su", "giap-va-vuot", "roi-dien"],
+  fast: ["bay-thu", "song-sat", "tan-cong-than-toc", "hoi-sinh-quai-thu", "harpie-giap-va-vuot", "harpie-roi-dien", "guong-phong-ho", "la-chan-phan-don", "vong-nguyen-rua-ac-ma", "phuc-kich", "ngan-chan-phong-ngu", "virus-an-mon", "co-may-thoi-gian", "giap-co-khi", "qua-trung-thien-su", "giap-va-vuot", "roi-dien"],
   super: ["hoan-doi", "hop-ma-thuat", "kinh-van-hoa", "bao-ho", "don-cuoi-cung", "hap-thu-ma-phap", "vong-xoay-bao-ho", "mua-ma-thuat", "suoi-nguon-sinh-menh", "suoi-nguon-sinh-menh-2", "long-than-bach-ho", "long-than-cuong-quyen", "long-than-huy-su", "long-than-transform", "long-than-phuong-hoang", "long-than-nguyet-quang", "long-than-kiem-vuong"],
   buff: ["sung-loi-pha", "ke-dao-mo", "thu-hoi-quai-thu"],
 };

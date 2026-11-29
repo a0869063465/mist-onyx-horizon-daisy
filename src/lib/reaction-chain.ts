@@ -1,4 +1,4 @@
-import { CATAPULT, catapultShell, DUO_CARD, harmSkill, type Duel, type Pending, type Side } from "./duel.ts";
+import { CATAPULT, catapultShell, DUO_CARD, RUSH_CARD, harmSkill, type Duel, type Pending, type Side } from "./duel.ts";
 import { monsterCard } from "./catalog.ts";
 
 /**
@@ -788,9 +788,10 @@ function stepCore(prev: Duel | null, next: Duel, chain: ChainOrb[], reach: Chain
   // Song sát (chủ game 25/11): the spell's icon with a pink flow to each of its 2 allies; each ally has its own icon
   // (an attack or its skill) with a flow into the enemy, all waiting until the chain lands.
   const duoIds = new Set<string>();
-  const duo = open ? next.hold?.duo ?? null : null;
+  const rushHold = open ? next.hold?.rush ?? null : null;
+  const duo = open ? next.hold?.duo ?? (rushHold ? { side: rushHold.side, target: rushHold.target, picks: [rushHold.pick] } : null) : null;
   if (duo) {
-    const duoOrb = [...list].reverse().find((orb) => orb.spell === DUO_CARD && !orb.done) ?? null;
+    const duoOrb = [...list].reverse().find((orb) => (orb.spell === DUO_CARD || orb.spell === RUSH_CARD) && !orb.done) ?? null;
     if (duoOrb) {
       duoIds.add(duoOrb.id);
       for (const pick of duo.picks) {
