@@ -1161,6 +1161,7 @@ export const PENDING_NOTES: string[] = [
   "Đối thủ tung lá biến hình của Long thần hoàn thì hiện bảng tóm tắt lá phép trong 8 giây.",  "Thêm quái Robot mini (1 sao, 1 mana, công 2, thủ 0, thủ phép 0, máu 1). Cứu bồ: khi được triệu hồi, nếu deck chỉ có từ 6 quái thú trở xuống và tối đa 3 loại khác nhau (không tính Robot mini), chọn 1 quái trong đó lấy lên tay.",
   "Thêm phép Gương ký ức (0 mana, phép ngoài giao tranh): tạo bản sao đầy đủ của 1 đồng minh đã chết của bạn lên tay. Quái từ 3 sao trở lên tốn thêm 1 mana, quái đã tiến hoá thì không tốn thêm.",
   "Quái rời sân mà không chết (về tay, về bộ bài: Thu hồi quái thú, Hoán đổi với quái dự bị, Thế thân) không còn bị tính vào mộ.",
+  "Thêm phép Trái tim của thiên sứ (1 mana, siêu tốc): giải trừ mọi khống chế và trạng thái bất lợi, hồi đầy máu cho 1 đồng minh. Nếu đồng minh đang bị nhắm đến thì được Bất khả xâm phạm đến hết chuỗi: mọi đòn vẫn xảy ra nhưng nó không chịu gì, trừ Giải giới.",
 ];
 
 function remarkOf(notes: string[]) {

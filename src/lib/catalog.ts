@@ -1393,6 +1393,13 @@ export const SPELLS: SpellCard[] = [
     "picture": "spell:hoi-sinh-quai-thu"
   },
   {
+    "id": "trai-tim-thien-su",
+    "name": "Trái tim của thiên sứ",
+    "gems": 1,
+    "effect": "Siêu tốc 1 mana\nGiải trừ mọi khống chế và trạng thái bất lợi, hồi đầy máu cho mục tiêu.\nNếu mục tiêu đang bị nhắm đến, ban khả năng \"Bất khả xâm phạm\" cho nó, đến khi kết thúc hàng chờ.",
+    "picture": "spell:trai-tim-thien-su"
+  },
+  {
     "id": "guong-ky-uc",
     "name": "Gương ký ức",
     "gems": 0,
