@@ -94,3 +94,5 @@ Từ vựng chiến đấu (chủ game 28/11, dùng đúng nghĩa này khi đọ
 - Ra đòn: bất cứ lúc nào đánh tay, kể cả đánh trả.
 - Tham gia giao tranh: dù chủ động lao lên hay bị nhắm tới đều là giao tranh.
 - Trả đòn: cả skill lẫn ra đòn khi đánh trả sau khi bị tấn công mà còn sống.
+
+"Phép ngoài giao tranh" (chủ game 29/11, đã nhắc nhiều lần, KHÔNG hỏi lại): là phép buff (phép xanh lá), giống phép siêu tốc nhưng không dùng được trong giao tranh và trong hàng chờ phản ứng.
