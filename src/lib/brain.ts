@@ -14,6 +14,8 @@ import {
   confirmSwap,
   swapRows,
   castSpell,
+  MEMORY_CARD,
+  memoryPicks,
   declareSkill,
   draw,
   endTurn,
@@ -424,7 +426,8 @@ function spellMoves(state: Duel, list: Move[]) {
     if (seen.has(id) || !spellCard(id)) return;
     seen.add(id);
     // Hoán đổi only swaps the machine's own monster, so a monster of the other side is never its target.
-    const aims = id === "hoan-doi" ? targets.filter((uid) => uid === null || live(state.players[ME].field).some((mon) => mon.uid === uid)) : targets;
+    // Gương ký ức: mục tiêu là id lá quái trong mộ; máy chấm điểm như mọi nước, không có lợi thì giữ lá trên tay.
+    const aims = id === MEMORY_CARD ? memoryPicks(state, ME) : id === "hoan-doi" ? targets.filter((uid) => uid === null || live(state.players[ME].field).some((mon) => mon.uid === uid)) : targets;
     for (const target of aims) {
       const next = castSpell(state, index, target);
       if (next.swap) finishSwap(next, list, state, index, target);

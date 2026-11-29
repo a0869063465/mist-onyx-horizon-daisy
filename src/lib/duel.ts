@@ -8533,6 +8533,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
   if (isWileCard(card.id)) return castWile(state, side, handIndex, targetUid, sourceUid, replay);
   if (isDragonCard(card.id)) return castDragon(state, side, handIndex, targetUid);
   if (card.id === REVIVE_CARD) return castRevive(state, side, handIndex, sourceUid ?? targetUid, replay);
+  if (card.id === MEMORY_CARD) return castMemory(state, side, handIndex, targetUid, replay);
   if (!replay && card.id === "hap-thu-ma-phap" && state.pending?.kind !== "spell" && state.pending?.kind !== "lash" && !chargedWhip(state) && !slowWaiting(state) && !eatFor(state, side)) {
     return note(state, "Chỉ hấp thu được lá phép đang thi triển.");
   }
@@ -15038,4 +15039,64 @@ function aiRescuePick(state: Duel, ask: { side: Side; picks: string[] }): string
   const ready = ask.picks.filter(usable);
   if (ready.length) return [...ready].sort((a, b) => power(b) - power(a))[0]!;
   return [...ask.picks].sort((a, b) => (monsterCard(a)?.stars ?? 9) - (monsterCard(b)?.stars ?? 9) || power(b) - power(a))[0]!;
+}
+
+/**
+ * Gương ký ức (chủ game 29/11): phép ngoài giao tranh (siêu tốc, chỉ lượt chính của mình, không dùng trong chuỗi) 0 mana.
+ * Chọn 1 quái đồng minh đã chết (mộ `spent` của mình, chết kiểu nào cũng tính); bản sao đầy đủ của nó lên tay, quái
+ * trong mộ vẫn ở đó (không phải hồi sinh). Phí thêm theo sao của lá: từ 3 sao +1 mana, 5 sao +2; quái tiến hoá (lá ngoài
+ * bộ, `FORMS`) không tốn thêm.
+ */
+export const MEMORY_CARD = "guong-ky-uc";
+
+/** Lá sao chép được từ một id trong mộ (3 lá Chị em Harpie là lá Chị em Harpie), null nếu không phải quái. */
+function memoryBase(id: string): string | null {
+  if (id === "mu") return null;
+  const base = isSister(id) ? SISTERS_CARD : id;
+  return monsterCard(base) ? base : null;
+}
+
+/** Phí thêm của Gương ký ức cho lá `id`. */
+export function memoryFee(id: string): number {
+  if (FORMS.some((form) => form.id === id)) return 0;
+  const stars = monsterCard(id)?.stars ?? 0;
+  return stars >= 5 ? 2 : stars >= 3 ? 1 : 0;
+}
+
+/** Các quái (id lá, không trùng) trong mộ của `side` mà Gương ký ức sao chép được. */
+export function memoryPicks(state: Duel, side: Side): string[] {
+  const out: string[] = [];
+  for (const id of state.players[side].spent ?? []) {
+    const base = memoryBase(id);
+    if (base && !out.includes(base)) out.push(base);
+  }
+  return out;
+}
+
+/** Dùng được Gương ký ức lúc này: lượt chính của mình, không có chuỗi, mộ có quái. */
+export function memoryReady(state: Duel, side: Side): boolean {
+  if (state.winner !== null || state.step !== "main" || state.turn !== side || state.hold || state.pending) return false;
+  return memoryPicks(state, side).length > 0;
+}
+
+function castMemory(state: Duel, side: Side, handIndex: number, pick: string | null, replay: boolean): Duel {
+  const player = state.players[side];
+  const card = spellCard(MEMORY_CARD)!;
+  if (replay) return patch(state, side, dropHandCard(player, handIndex));
+  if (state.step !== "main" || state.turn !== side || state.hold || state.pending) return note(state, `${card.name} là phép ngoài giao tranh, chỉ dùng ở lượt chính của bạn.`);
+  const picks = memoryPicks(state, side);
+  if (!picks.length) return note(state, "Mộ của bạn chưa có quái thú nào.");
+  if (!pick || !picks.includes(pick)) return note(state, "Chọn 1 quái thú đồng minh đã hy sinh.");
+  const fee = card.gems + memoryFee(pick);
+  const before = player.stars;
+  const tolled = Boolean(player.tolls?.[handIndex]);
+  const bill = playBill(fee, tolled, player.orb, player.flask);
+  if (bill) return note(state, bill);
+  const paid = payPlayed(player, fee, tolled);
+  if (!paid) return note(state, `Cần ${fee} gem.`);
+  const dropped = dropHandCard(paid, handIndex);
+  const you: Player = { ...dropped, spent: [...(dropped.spent ?? []), card.id], reserve: [...dropped.reserve, asPile(pick)] };
+  const next = pingStars(patch({ ...state, seq: state.seq + 1 }, side, you), side, before, you.stars);
+  const extra = fee > card.gems ? ` (tốn thêm ${fee - card.gems} mana)` : "";
+  return note(next, `Gương ký ức: ${sideName(side)} nhận bản sao ${monsterCard(pick)?.name ?? "quái thú"} lên tay${extra}.`, "spell");
 }
