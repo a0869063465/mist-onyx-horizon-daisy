@@ -678,6 +678,8 @@ function deckOf(face: import("@/lib/duel").DuelFace | undefined) {
 }
 
 const TEST_DUEL_KEY = "clash-test-duel";
+/** Bất khả xâm phạm: clip dựng chạy trễ chừng này (ms) sau lúc nhận, để hồi máu chạy trước. */
+const HOLY_UP_DELAY = 800;
 
 /** Gương phòng hộ đứng sẵn vừa tự dựng trước đòn đánh của `side`, và còn chờ `side` trả lời (chưa phát động). */
 function mirrorWaits(duel: Duel, side: Side): boolean {
@@ -3848,7 +3850,8 @@ function PlayPage() {
         const was = prev.players[side].field[index];
         if (quiet || !mon?.holy || (was?.uid === mon.uid && was.holy) || seaVeiled(duel, viewerNow, mon.uid)) return;
         const box = SLOT_BOX[screenSide(side, viewerNow)][index];
-        emitFx({ t: "holy", phase: "up", x: box.x + box.w / 2, y: box.y + box.h / 2, w: box.w });
+        // Giải trừ và hồi máu chạy trước; clip dựng Bất khả xâm phạm trễ HOLY_UP_DELAY (chủ game 29/11).
+        window.setTimeout(() => emitFx({ t: "holy", phase: "up", x: box.x + box.w / 2, y: box.y + box.h / 2, w: box.w }), HOLY_UP_DELAY);
       });
     }
     if (!quiet && /quét cả sân/.test(said)) cueAt("timeFlow");

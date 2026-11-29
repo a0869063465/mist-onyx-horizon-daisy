@@ -14552,7 +14552,7 @@ img, video, canvas, svg { -webkit-user-drag: none; user-drag: none; }
 .holy-clip, .holy-hold { position: absolute; z-index: 15; transform: translate(-50%, -50%); pointer-events: none; object-fit: contain; }
 .holy-clip.is-up { animation: holy-clip-up 3.04s linear both; }
 .holy-clip.is-hit { animation: holy-clip-hit 2.04s linear both; }
-.holy-hold { animation: holy-hold-in 0.7s ease-out 1.2s both; }
+.holy-hold { animation: holy-hold-in 0.7s ease-out 2s both; }
 .holy-hold.is-out { animation: holy-hold-out 0.3s ease-in both; }
 @keyframes holy-clip-up { 0% { opacity: 0; } 8% { opacity: 1; } 72% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes holy-clip-hit { 0% { opacity: 0; } 10% { opacity: 1; } 78% { opacity: 1; } 100% { opacity: 0; } }

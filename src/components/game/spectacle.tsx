@@ -991,7 +991,7 @@ export function HolyBlast() {
   );
 }
 
-/** Vòng giữ Bất khả xâm phạm (video lặp 3 giây): hiện dần khi clip dựng nổ (1,2 s), mờ dần 0,3 s khi hết chuỗi. */
+/** Vòng giữ Bất khả xâm phạm (video lặp 3 giây): hiện dần khi clip dựng nổ (trễ 0,8 s + 1,2 s), mờ dần 0,3 s khi hết chuỗi. */
 export function HolyHold({ x, y, w, on }: { x: number; y: number; w: number; on: boolean }) {
   const [shown, setShown] = useState(on);
   useEffect(() => {
