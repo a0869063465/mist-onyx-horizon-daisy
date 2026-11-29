@@ -1409,8 +1409,8 @@ export const SPELLS: SpellCard[] = [
   {
     "id": "kinh-van-hoa",
     "name": "Kính vạn hoa",
-    "gems": 1,
-    "effect": "Phép siêu tốc 1 mana\nTạo bản sao của 1 quái thú đồng minh trên sân với 1 máu. Hoặc rút 1 lá Harpie Lady từ bộ bài.",
+    "gems": 0,
+    "effect": "Phép siêu tốc 0 mana\nTạo bản sao của 1 quái thú đồng minh trên sân với 1 máu hiện tại (máu tối đa không đổi). Hoặc rút 1 lá Harpie Lady từ bộ bài.",
     "picture": "spell:kinh-van-hoa"
   },
   {
@@ -1447,6 +1447,13 @@ export const SPELLS: SpellCard[] = [
     "gems": 0,
     "effect": "Phép siêu tốc 0 mana\nBan khiên phép vĩnh viễn cho 1 đồng minh.",
     "picture": "spell:bao-ho"
+  },
+  {
+    "id": "dau-an-phuong-hoang",
+    "name": "Dấu ấn phượng hoàng",
+    "gems": 0,
+    "effect": "Phép ngoài giao tranh 0 mana\nRút 1 lá quái thú mạnh nhất bộ bài, dưới dạng Tan rã (không dùng sẽ mất khi hết lượt), nếu bạn triệu hồi quái thú này ở lượt đối thủ, trước khi họ phát động tấn công lần đầu tiên, quái thú đó sẽ nhận 4 máu tối đa trong 3 lượt.",
+    "picture": "spell:dau-an-phuong-hoang"
   }
 ];
 
@@ -1534,9 +1541,9 @@ export function artSrc(id: string, level = 1): string {
 }
 
 export const DECK_SIZE = 24;
-/** Luật bộ bài (chủ game 28/10): 16 đến 24 lá, ít nhất 13 quái, phép không bắt buộc. */
-export const DECK_MIN = 16;
-export const MIN_MONSTERS = 13;
+/** Luật bộ bài (chủ game 28/10; 29/11: 20 đến 24 lá, bỏ mức tối thiểu 13 quái): quái và phép đều không bắt buộc số lá riêng. */
+export const DECK_MIN = 20;
+export const MIN_MONSTERS = 0;
 export const MIN_SPELLS = 0;
 
 /**

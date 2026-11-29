@@ -95,6 +95,6 @@ Từ vựng chiến đấu (chủ game 28/11, dùng đúng nghĩa này khi đọ
 - Tham gia giao tranh: dù chủ động lao lên hay bị nhắm tới đều là giao tranh.
 - Trả đòn: cả skill lẫn ra đòn khi đánh trả sau khi bị tấn công mà còn sống.
 
-"Phép ngoài giao tranh" (chủ game 29/11) là tên chính thức của phép buff cũ, phép viền xanh lá (`SPEEDS.buff` trong spell-kinds.ts): loại siêu tốc nhưng chỉ dùng ở lượt chính của mình, không dùng được trong chuỗi phản ứng.
+"Phép ngoài giao tranh" (chủ game 29/11, đã nhắc nhiều lần, KHÔNG hỏi lại): là phép buff (phép xanh lá), giống phép siêu tốc nhưng không dùng được trong giao tranh và trong hàng chờ phản ứng.
 
 Lá mới nào cũng thêm luôn vào gói/kho/album (không để `WAITING_CARDS`) và xếp nhóm phù hợp. Không hỏi lại (chủ game 29/11).

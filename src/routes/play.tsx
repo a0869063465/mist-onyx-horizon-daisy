@@ -60,6 +60,7 @@ import { BoxFx, type BoxSpot } from "@/components/game/box-fx";
 import { DeckPile, SHUFFLE_MS } from "@/components/game/deck-pile";
 import { DrawFlights, type DrawFlight } from "@/components/game/draw-flights";
 import { CardBurn, type BurnRect } from "@/components/game/card-burn";
+import { CardDust } from "@/components/game/card-dust";
 import { CardShow } from "@/components/game/card-show";
 import { ConfirmNote, FoeNote, type NoteHead } from "@/components/game/act-notes";
 import { confirmOn, setConfirmOn } from "@/lib/confirm-ask";
@@ -153,6 +154,8 @@ import {
   memoryFee,
   memoryPicks,
   memoryReady,
+  PHOENIX_CARD,
+  phoenixPick,
   PRISM_DRAW,
   prismPicks,
   prismBase,
@@ -1403,6 +1406,8 @@ function slowUsable(id: string, duel: Duel, viewer: Side) {
   if (you.orb < (spellCard(id)?.gems ?? 0)) return false;
   // Sừng lôi phá only in the round its side holds the sword (chủ game 29/10).
   if (isSpring(id)) return duel.step === "main" && springLive(duel, viewer, id);
+  // Dấu ấn phượng hoàng (chủ game 29/11): phép ngoài giao tranh, chỉ lượt chính, cần còn quái trong bộ bài.
+  if (id === PHOENIX_CARD) return duel.step === "main" && phoenixPick(you) >= 0;
   if (id === "sung-loi-pha") return attackRound(duel) === viewer && you.field.some((mon) => mon && hornFit(mon.cardId));
   if (id === "ke-dao-mo") return canTargetFoe(duel) && digChoices(duel, viewer).length > 0;
   // Đòn cuối cùng (chủ game 20/11): ngay lúc quyền về sau khi quái mình bị quái địch hạ.
@@ -2349,7 +2354,7 @@ function PlayPage() {
   const [shuf, setShuf] = useState({ you: 0, foe: 0 });
   const shufflePending = useRef<Side[]>([]);
   // Chủ game 22/11: lá bị bỏ khỏi tay (Gặt hồn, Sinh mệnh mới) nhấc lên, bay cung về 2 giờ rồi cháy tan (card-burn.tsx).
-  const [burns, setBurns] = useState<Array<{ id: number; rect: BurnRect; face: ReactNode }>>([]);
+  const [burns, setBurns] = useState<Array<{ id: number; rect: BurnRect; face: ReactNode; dust?: boolean }>>([]);
   const burnSeen = useRef<{ mid: string | null; id: number }>({ mid: null, id: 0 });
   const handRects = useRef<Record<string, BurnRect>>({});
   const burnPrev = useRef<Duel | null>(null);
@@ -3224,11 +3229,14 @@ function PlayPage() {
     if (!now || now.id === seen.id) return;
     burnSeen.current = { mid: duel.mid ?? null, id: now.id };
     if (!loaded || document.hidden) return;
-    const born: Array<{ id: number; rect: BurnRect; face: ReactNode }> = [];
+    const born: Array<{ id: number; rect: BurnRect; face: ReactNode; dust?: boolean }> = [];
     for (const drop of now.drops) {
       const rect = drop.side === viewer ? old[drop.at] : undefined;
       let face: ReactNode = null;
       let place: BurnRect | undefined = rect;
+      // Lá Tan rã (Dấu ấn phượng hoàng) bị bỏ vì hết lượt chung: tan thành bụi tại chỗ, không có âm (chủ game 29/11).
+      const dropIndex = /^r:(\d+)$/.exec(drop.at);
+      const dust = Boolean(dropIndex && prev?.players[drop.side].reserve[Number(dropIndex[1])]?.fade);
       if (drop.side === viewer) {
         const hit = /^([rs]):(\d+)$/.exec(drop.at);
         const was = hit && prev ? prev.players[viewer] : null;
@@ -3251,10 +3259,10 @@ function PlayPage() {
           face = <img src="/ui/card-back-foe.webp" alt="" draggable={false} />;
         }
       }
-      if (face && place) born.push({ id: (flightId.current += 1), rect: place, face });
+      if (face && place) born.push({ id: (flightId.current += 1), rect: place, face, dust });
     }
     if (born.length) {
-      playCue("burn");
+      if (born.some((item) => !item.dust)) playCue("burn");
       setBurns((list) => [...list, ...born]);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -4790,6 +4798,14 @@ function PlayPage() {
       setMemoryAsk({ index });
       return;
     }
+    if (id === PHOENIX_CARD) {
+      if (duel.step !== "main" || phoenixPick(duel.players[viewer]) < 0) {
+        holdNotice(duel.step !== "main" ? "Dấu ấn phượng hoàng không dùng được trong giao tranh." : "Bộ bài không còn quái thú để rút.");
+        return;
+      }
+      apply(castSpell(duel, index, null));
+      return;
+    }
     if (id === PRISM_CARD) {
       if (!prismPicks(duel, viewer).length) {
         holdNotice("Không có quái đồng minh sao chép được, bộ bài cũng không còn Harpie Lady.");
@@ -5980,7 +5996,7 @@ function PlayPage() {
         startDuo(payload.index);
         return;
       }
-      if (isWileCard(payload.spellId) || isDragonCard(payload.spellId) || payload.spellId === REVIVE_CARD || payload.spellId === PRISM_CARD || payload.spellId === MEMORY_CARD) {
+      if (isWileCard(payload.spellId) || isDragonCard(payload.spellId) || payload.spellId === REVIVE_CARD || payload.spellId === PRISM_CARD || payload.spellId === MEMORY_CARD || payload.spellId === PHOENIX_CARD) {
         if (hit?.closest(".hand")) return;
         startWileSpell(payload.index);
         return;
@@ -7886,11 +7902,17 @@ function PlayPage() {
     <main className={`stage is-play${replay ? " is-replay" : ""}${countBlink ? " count-blink" : ""}`} data-cut={cut.top > 0 ? "" : undefined}>
       <GlyphDefs />
       <DrawFlights flights={flights} onDone={flightDone} />
-      {burns.map((item) => (
-        <CardBurn key={item.id} rect={item.rect} onDone={() => setBurns((list) => list.filter((row) => row.id !== item.id))}>
-          {item.face}
-        </CardBurn>
-      ))}
+      {burns.map((item) =>
+        item.dust ? (
+          <CardDust key={item.id} rect={item.rect} onDone={() => setBurns((list) => list.filter((row) => row.id !== item.id))}>
+            {item.face}
+          </CardDust>
+        ) : (
+          <CardBurn key={item.id} rect={item.rect} onDone={() => setBurns((list) => list.filter((row) => row.id !== item.id))}>
+            {item.face}
+          </CardBurn>
+        ),
+      )}
       {watch ? (
         <>
           <div className="watch-shield" aria-hidden="true" />
@@ -9482,7 +9504,7 @@ function PlayPage() {
                   <div key={`${id}-${index}`} className={`hand-pick${picked && !tutorial ? " is-up" : ""}${stage?.index === index && stageOk ? " is-out" : ""}${drawShows.some((show) => show.target === `r:${index}`) ? " is-away" : ""}`} data-hand={`r:${index}`} style={fanStyle(index)}>
                     <button
                       type="button"
-                      className={`hand-card press is-monster${lit ? " is-open" : ""}${standCard || swapCard ? " is-alert" : ""}${summonable ? " is-summonable" : ""}${fuseHands.has(index) ? " is-fuse" : ""}${drag?.kind === "summon" && drag.index === index ? " is-ghosting" : ""}${(fuseAsk && fuseAsk.phase !== "ask" && fuseAsk.reserveIndex === index) || (fuseShow?.set && (fuseShow.index === index || fuseShow.set.mats.some((mat) => mat.index === index))) ? " is-fuse-hide" : ""}`}
+                      className={`hand-card press is-monster${lit ? " is-open" : ""}${standCard || swapCard ? " is-alert" : ""}${summonable ? " is-summonable" : ""}${held.fade ? " is-fade" : ""}${fuseHands.has(index) ? " is-fuse" : ""}${drag?.kind === "summon" && drag.index === index ? " is-ghosting" : ""}${(fuseAsk && fuseAsk.phase !== "ask" && fuseAsk.reserveIndex === index) || (fuseShow?.set && (fuseShow.index === index || fuseShow.set.mats.some((mat) => mat.index === index))) ? " is-fuse-hide" : ""}`}
                       data-reserve={index}
                       data-stars={card.stars}
                       style={standCard || swapCard ? ({ "--alert-color": SKILL_TONES.spell } as CSSProperties) : undefined}
@@ -9578,7 +9600,7 @@ function PlayPage() {
                               startDuo(index);
                               return;
                             }
-                            if (isWileCard(id) || isDragonCard(id) || id === REVIVE_CARD || id === PRISM_CARD || id === MEMORY_CARD) {
+                            if (isWileCard(id) || isDragonCard(id) || id === REVIVE_CARD || id === PRISM_CARD || id === MEMORY_CARD || id === PHOENIX_CARD) {
                               startWileSpell(index);
                               return;
                             }
@@ -10123,7 +10145,7 @@ function PlayPage() {
                             startDuo(index);
                             return;
                           }
-                          if (isWileCard(shownSpell.id) || isDragonCard(shownSpell.id) || shownSpell.id === REVIVE_CARD || shownSpell.id === PRISM_CARD || shownSpell.id === MEMORY_CARD) {
+                          if (isWileCard(shownSpell.id) || isDragonCard(shownSpell.id) || shownSpell.id === REVIVE_CARD || shownSpell.id === PRISM_CARD || shownSpell.id === MEMORY_CARD || shownSpell.id === PHOENIX_CARD) {
                             setInspect(null);
                             startWileSpell(index);
                             return;

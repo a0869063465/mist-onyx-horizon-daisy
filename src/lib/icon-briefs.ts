@@ -272,8 +272,10 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
         return ["Đổi chỗ đồng minh bị nhắm với 1 quái địch", "Tới hết vòng"];
       case "bao-ho":
         return ["Ban khiên phép vĩnh viễn cho 1 đồng minh"];
+      case "dau-an-phuong-hoang":
+        return ["Rút 1 quái thú mạnh nhất bộ bài lên tay, dạng Tan rã (bị bỏ nếu không triệu hồi trong lượt chung)", "Triệu hồi ở lượt đối thủ, trước khi họ tấn công lần đầu: +4 máu tối đa trong 3 lượt"];
       case "kinh-van-hoa":
-        return ["Bản sao 1 quái đồng minh (1 máu tối đa) lên tay", "Hoặc rút 1 Harpie Lady từ bộ bài"];
+        return ["Tạo bản sao 1 đồng minh trên sân lên tay (với 1 máu hiện tại)", "Hoặc rút 1 lá Harpie Lady từ bộ bài"];
       case "don-cuoi-cung":
         return ["Quái vừa bị hạ ra đòn cuối lên kẻ hạ nó", "Sát thương chuẩn, không né được"];
       case "huy-diet":
