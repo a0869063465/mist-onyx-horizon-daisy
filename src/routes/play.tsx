@@ -141,6 +141,7 @@ import {
   isDragonCard,
   dragonReady,
   answerDragon,
+  answerRescue,
   dragonTargets,
   DRAGON_CARDS,
   wileReady,
@@ -2866,7 +2867,7 @@ function PlayPage() {
     const aiParley = Boolean(duel.parley && duel.step === "main" && parleyPicker(duel) === 1);
     // Harpie Lady (Giảo hoạt, tiến hoá): máy trả lời câu của nó; câu của người chơi thì máy chờ.
     const birdSide = duel.birdAsk ? (duel.birdAsk.side ?? (duel.players[1].field.some((mon) => mon?.uid === duel.birdAsk?.uid) ? 1 : 0)) : null;
-    const askSide = duel.trimAsk?.[0]?.side ?? duel.wileAsk?.[0]?.side ?? duel.dragonAsk?.[0]?.side ?? birdSide ?? duel.rhinoAsk?.side ?? null;
+    const askSide = duel.trimAsk?.[0]?.side ?? duel.wileAsk?.[0]?.side ?? duel.dragonAsk?.[0]?.side ?? duel.rescueAsk?.[0]?.side ?? birdSide ?? duel.rhinoAsk?.side ?? null;
     if (askSide === 0) return;
     const aiAsk = askSide === 1;
     if (!aiResponds && !aiMain && !aiParley && !aiAsk) return;
@@ -7741,6 +7742,7 @@ function PlayPage() {
   const autoS = you.draws >= 1 && autoR < 0 && you.hand.length > 1 ? you.hand.length - 1 : -1;
   const wileAsk = duel.wileAsk?.[0] ?? null;
   const dragonAsk = duel.dragonAsk?.[0] ?? null;
+  const rescueAsk = duel.rescueAsk?.[0] ?? null;
   const rhinoAsk = duel.rhinoAsk ?? null;
   const rhinoMon = rhinoAsk ? duel.players[rhinoAsk.side].field.find((unit) => unit?.uid === rhinoAsk.uid) ?? null : null;
   const rhinoCard = rhinoAsk ? monsterCard(rhinoAsk.level >= 3 ? "te-giac-chien-binh" : "te-giac-hieu-thang") : null;
@@ -7982,6 +7984,20 @@ function PlayPage() {
           cards={dragonAsk.picks.map((pick): PickCard => ({ key: pick, face: <CardFace spellId={pick} hand /> }))}
           onConfirm={(pick) => apply(answerDragon(duel, pick))}
           onTimeout={() => apply(answerDragon(duel, null))}
+        />
+      ) : null}
+      {rescueAsk && (rescueAsk.side === viewer || duel.mode === "net") ? (
+        <PickPanel
+          key={`rescue:${rescueAsk.uid}`}
+          mine={rescueAsk.side === viewer}
+          title="Cứu bồ"
+          sub="Chọn 1 quái thú trong bộ bài lấy lên tay"
+          cards={rescueAsk.picks.map((pick): PickCard => {
+            const card = monsterCard(pick);
+            return { key: pick, face: card ? <CardFace monster={card} hand /> : null };
+          })}
+          onConfirm={(pick) => apply(answerRescue(duel, pick))}
+          onTimeout={() => apply(answerRescue(duel, null))}
         />
       ) : null}
       {rhinoAsk && rhinoCard && (rhinoAsk.side === viewer || duel.mode === "net") ? (
