@@ -208,6 +208,10 @@ export type FieldMon = {
   /** Giải giới (vô hiệu hoá) tới hết vòng. `launch`: đòn/skill quái đã phóng trước lúc bị giải giới vẫn nổ đủ loại
    *  (sừng, keyword, skill) nhưng bằng chỉ số hiện tại; hết hành động đó thì `launch` mất (chủ game 22/11). */
   disarm?: { keep: Partial<FieldMon>; cut: number; launch?: { keys: KeywordId[] } };
+  /** Bất khả xâm phạm (Trái tim của thiên sứ, chủ game 29/11): tới hết chuỗi đang mở, mọi đòn vẫn xảy ra nhưng quái
+   *  không chịu gì; `snap` = chỉ số và trạng thái lúc nhận, trả lại sau mỗi việc. Giải giới vẫn vào (`disarm` = đã bị
+   *  giải giới lúc nhận). */
+  holy?: { snap: Partial<FieldMon>; disarm: boolean };
 };
 
 export type KinStats = { hp: number; maxHp: number; atk: number; def: number; mdef: number };
@@ -1169,7 +1173,7 @@ function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
   const flashed = booms.length
     ? { ...dodged, boom: { id: (before.boom?.id ?? 0) + 1, uids: [...new Set(booms.map((row) => row.uid))], to: Object.fromEntries(booms.flatMap((row) => (row.to ? [[row.uid, row.to] as const] : []))) } }
     : dodged;
-  const after = settleRescue(before, settleDragonCards(settleDragon(before, settleKin(settleRhino(settleWileCards(settleSeal(settleBird(settleWit(before, wearStones(settleMult(before, markTraps(before, markRites(before, settleLurk(markLurk(before, settleDisarm(settleBox(flashed)), event)), event), event)))))))), event.kind === "end-turn"))));
+  const after = settleRescue(before, settleDragonCards(settleDragon(before, settleKin(settleRhino(settleWileCards(settleSeal(settleBird(settleWit(before, wearStones(settleMult(before, markTraps(before, markRites(before, settleLurk(markLurk(before, settleDisarm(settleBox(settleHoly(flashed))), event)), event), event)))))))), event.kind === "end-turn"))));
   const start = before.events?.length ?? 0;
   const current = after.events ?? [];
   if (event.kind !== "result" && current.slice(start).some((row) => row.kind === event.kind && row.actor === event.actor)) return after;
@@ -3255,7 +3259,8 @@ function lockIndex(player: Player, index: number): Player {
 }
 
 function alive(field: Array<FieldMon | null>): Array<FieldMon | null> {
-  return field.map((mon) => (mon && mon.hp > 0 ? mon : null));
+  // Bất khả xâm phạm: bị hạ (kể cả phép tiêu diệt) thì vẫn đứng đó, trở lại như lúc nhận.
+  return field.map((mon) => (mon && mon.hp > 0 ? mon : mon?.holy ? hallow(mon, true) : null));
 }
 
 function partnerId(id: string) {
@@ -8533,6 +8538,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     "hop-ma-thuat",
     "qua-trung-thien-su",
     PRISM_CARD,
+    HEART_CARD,
     DUO_CARD,
     SPRING,
     SPRING_WORN,
@@ -8545,10 +8551,10 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
       return note(state, swapRows(player).length < 2 ? "Không đủ quái để hoán đổi." : "Hoán đổi chỉ dùng khi có quái bị nhắm.");
     }
   }
-  if (!replay && state.step === "respond" && slowWaiting(state) && card.id !== "hap-thu-ma-phap" && card.id !== "hop-ma-thuat") {
+  if (!replay && state.step === "respond" && slowWaiting(state) && card.id !== "hap-thu-ma-phap" && card.id !== "hop-ma-thuat" && card.id !== HEART_CARD) {
     return note(state, "Chỉ Hấp thụ ma pháp hoá giải được kỹ năng này.");
   }
-  if (!replay && state.step === "respond" && doomWaiting(state) && card.id !== "hap-thu-ma-phap") {
+  if (!replay && state.step === "respond" && doomWaiting(state) && card.id !== "hap-thu-ma-phap" && card.id !== HEART_CARD) {
     return note(state, "Chỉ Hấp thụ ma pháp hoá giải được Huỷ diệt.");
   }
   if (!replay && card.id === PRISM_CARD && !(targetUid && prismPicks(state, side).includes(targetUid))) {
@@ -8559,6 +8565,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
   if (isWileCard(card.id)) return castWile(state, side, handIndex, targetUid, sourceUid, replay);
   if (isDragonCard(card.id)) return castDragon(state, side, handIndex, targetUid);
   if (card.id === REVIVE_CARD) return castRevive(state, side, handIndex, sourceUid ?? targetUid, replay);
+  if (card.id === HEART_CARD) return castHeart(state, side, handIndex, targetUid, replay);
   if (card.id === MEMORY_CARD) return castMemory(state, side, handIndex, targetUid, replay);
   if (!replay && card.id === "hap-thu-ma-phap" && state.pending?.kind !== "spell" && state.pending?.kind !== "lash" && !chargedWhip(state) && !slowWaiting(state) && !eatFor(state, side)) {
     return note(state, "Chỉ hấp thu được lá phép đang thi triển.");
@@ -15125,4 +15132,115 @@ function castMemory(state: Duel, side: Side, handIndex: number, pick: string | n
   const next = pingStars(patch({ ...state, seq: state.seq + 1 }, side, you), side, before, you.stars);
   const extra = fee > card.gems ? ` (tốn thêm ${fee - card.gems} mana)` : "";
   return note(next, `Gương ký ức: ${sideName(side)} nhận bản sao ${monsterCard(pick)?.name ?? "quái thú"} lên tay${extra}.`, "spell");
+}
+
+/**
+ * Trái tim của thiên sứ (chủ game 29/11): siêu tốc 1 mana, 1 quái đồng minh. Giải trừ mọi khống chế và trạng thái bất
+ * lợi (như Mưa ma thuật; lá đứng yên vẫn đứng yên), hồi đầy máu. Nếu nó đang bị nhắm (đòn đánh thường, skill hoặc phép)
+ * thì Bất khả xâm phạm tới hết chuỗi: mọi đòn vẫn xảy ra nhưng nó không chịu gì (sát thương mọi loại, hiệu ứng, phép
+ * tiêu diệt), trừ Giải giới.
+ */
+export const HEART_CARD = "trai-tim-thien-su";
+
+/** Chỉ số và trạng thái Bất khả xâm phạm giữ nguyên (đòn đánh, skill, phép đổi gì cũng trả lại). */
+const HOLY_KEYS = [
+  "hp", "maxHp", "atk", "def", "mdef", "raised", "buff", "cardId", "level", "stun", "bleed", "curse", "vulnerable", "noBlock",
+  "noCover", "chain", "gag", "erode", "wet", "poison", "hex", "stone", "shred", "cage", "cageHp", "cageMax", "seal", "seized",
+  "aegis", "spellWard", "veil", "armor", "lure",
+] as const;
+
+function holySnap(mon: FieldMon): FieldMon["holy"] {
+  const snap: Record<string, unknown> = {};
+  for (const key of HOLY_KEYS) snap[key] = mon[key];
+  return { snap: snap as Partial<FieldMon>, disarm: Boolean(mon.disarm) };
+}
+
+/**
+ * Trả quái Bất khả xâm phạm về như lúc nhận (giữ phần hành động của nó: đã đánh, đã chặn…). Vừa bị Giải giới thì nhận
+ * Giải giới (về dạng ban đầu, chỉ số gốc) nhưng không mất gì khác: máu = máu lúc nhận trừ phần Giải giới cắt.
+ */
+function hallow(mon: FieldMon, keep: boolean): FieldMon {
+  const holy = mon.holy;
+  if (!holy) return mon;
+  let back: FieldMon;
+  if (mon.disarm && !holy.disarm) {
+    const hp = Math.max(1, Math.min(mon.maxHp || 1, (holy.snap.hp ?? mon.hp) - (mon.disarm.cut ?? 0)));
+    back = { ...clearHarm(mon), hp };
+  } else {
+    back = { ...mon, ...holy.snap };
+  }
+  if (!keep) return { ...back, holy: undefined };
+  return { ...back, holy: back.disarm && !holy.disarm ? holySnap(back) : holy };
+}
+
+/** Sau mỗi việc: quái Bất khả xâm phạm trở lại như lúc nhận; chuỗi đã hết thì mất Bất khả xâm phạm. */
+function settleHoly(state: Duel): Duel {
+  if (!state.players.some((player) => player.field.some((mon) => mon?.holy))) return state;
+  const open = state.step === "respond" && Boolean(state.hold) && state.winner === null;
+  const players = state.players.map((player) => {
+    if (!player.field.some((mon) => mon?.holy)) return player;
+    return { ...player, field: player.field.map((mon) => (mon?.holy ? hallow(mon, open) : mon)) as Player["field"] };
+  }) as Duel["players"];
+  return { ...state, players };
+}
+
+/** Quái đang bị nhắm trong chuỗi: mục tiêu của đòn/skill/phép đang chờ, quái lao ra chặn, các nhánh bị chặn; đòn không
+ *  chỉ đích (lan cả phe) thì mọi quái của phe bị đánh. */
+export function heartAimed(state: Duel): string[] {
+  if (state.step !== "respond" || !state.hold || !state.pending) return [];
+  const out = new Set<string>();
+  const one = aimedId(state);
+  if (one) out.add(one);
+  if (state.hold.blocker) out.add(state.hold.blocker);
+  for (const cover of state.hold.covers ?? []) {
+    out.add(cover.blocker);
+    if (!cover.target.startsWith("face:")) out.add(cover.target);
+  }
+  const pending = state.pending;
+  if (pending.kind === "beam" && pending.extra) out.add(pending.extra);
+  const wide = (pending.kind === "beam" || pending.kind === "spell" || pending.kind === "gnaw-skill") && !pending.target;
+  if (wide) {
+    const side = answerSide(state);
+    if (side !== null) for (const mon of state.players[side].field) if (mon && mon.hp > 0) out.add(mon.uid);
+  }
+  return [...out];
+}
+
+/** Quái đồng minh của `side` mà Trái tim của thiên sứ chọn được. */
+export function heartTargets(state: Duel, side: Side): string[] {
+  return state.players[side].field.filter((mon): mon is FieldMon => Boolean(mon && mon.hp > 0 && mon.cardId !== "mu" && mon.abroad === undefined)).map((mon) => mon.uid);
+}
+
+/** Dùng được lúc này: lượt chính của mình hoặc lúc mình giữ quyền đáp trong chuỗi, và có đồng minh trên sân. */
+export function heartReady(state: Duel, side: Side): boolean {
+  if (state.winner !== null) return false;
+  const main = state.step === "main" && state.turn === side && !state.hold && !state.pending;
+  const answer = state.step === "respond" && Boolean(state.hold) && !state.hold?.stage && state.hold?.priority === side;
+  return (main || answer) && heartTargets(state, side).length > 0;
+}
+
+function castHeart(state: Duel, side: Side, handIndex: number, targetUid: string | null, replay: boolean): Duel {
+  const player = state.players[side];
+  const card = spellCard(HEART_CARD)!;
+  if (!replay && !heartReady(state, side)) return note(state, `${card.name} dùng ở lượt chính của bạn hoặc khi bạn giữ quyền đáp trong chuỗi.`);
+  const ally = targetUid && heartTargets(state, side).includes(targetUid) ? player.field.find((mon) => mon?.uid === targetUid) ?? null : null;
+  if (!ally) return note(state, "Chọn 1 quái thú đồng minh.");
+  const tolled = Boolean(player.tolls?.[handIndex]);
+  if (!replay) {
+    const bill = playBill(card.gems, tolled, player.orb, player.flask);
+    if (bill) return note(state, bill);
+  }
+  const paid = replay ? player : payPlayed(player, card.gems, tolled);
+  if (!paid) return note(state, `Cần ${card.gems} gem.`);
+  const you = dropHandCard(paid, handIndex);
+  const aimed = heartAimed(state).includes(ally.uid);
+  const washed = clearHarm(ally);
+  const healed: FieldMon = { ...washed, hp: Math.max(washed.hp, washed.maxHp || washed.hp) };
+  const body: FieldMon = aimed ? { ...healed, holy: holySnap(healed) } : healed;
+  const field = you.field.map((mon) => (mon?.uid === ally.uid ? body : mon)) as Player["field"];
+  const spent = [...(you.spent ?? []), card.id];
+  const mended = healed.hp - ally.hp;
+  const line = `${card.name}: ${cardOf(ally).name} được giải trừ mọi trạng thái bất lợi${mended > 0 ? `, hồi ${mended} máu` : ""}${aimed ? ", Bất khả xâm phạm tới hết chuỗi" : ""}.`;
+  const done = note(patch({ ...state, seq: state.seq + 1 }, side, { ...you, field, spent }), line, "heal");
+  return done.step === "respond" ? keep(done) : done;
 }
