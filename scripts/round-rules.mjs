@@ -3031,6 +3031,52 @@ test("Kính vạn hoa (26/11, 29/11): siêu tốc 0 mana; bản sao lá gốc 1 
   assert.equal(D.prismBase(at(form, 0, 0)), null, "dạng ngoài bộ không sao chép");
 });
 
+test("Dấu ấn phượng hoàng (29/11): ngoài giao tranh 0 mana; rút quái mạnh nhất (bằng điểm: sao, rồi công) dạng Tan rã; hết lượt chung chưa dùng thì bỏ; bộ hết quái thì không dùng được", () => {
+  let s = board({}, {});
+  const deck = [{ id: "sau-non", hp: 2, maxHp: 2 }, { id: "mo-voi-ma-mut", hp: 2, maxHp: 2 }, { id: "rong-phun-hoa-cau", hp: 5, maxHp: 5 }];
+  s = { ...s, players: s.players.map((p, i) => ({ ...p, orb: 1, flask: 0, stars: 4, hand: i === 0 ? [D.PHOENIX_CARD] : [], tolls: [false], reserve: [], monsterDeck: i === 0 ? deck : p.monsterDeck, order: undefined })) };
+  const cast = D.castSpell(s, 0, null);
+  const held = cast.players[0].reserve.at(-1);
+  assert.deepEqual([held?.id, held?.fade, held?.phoenix], ["rong-phun-hoa-cau", true, true], "rút đúng quái mạnh nhất: " + cast.live);
+  assert.equal(cast.players[0].monsterDeck.length, 2);
+  assert.equal(cast.players[0].orb, 1, "0 mana");
+  assert.ok(!cast.hold && cast.step === "main", "nổ ngay, không mở chuỗi");
+  assert.equal(cast.turn, 1, "dùng ở lượt chính thì nhường quyền");
+  const faded = closeRound({ ...cast, turn: 0 });
+  assert.ok(!faded.players[0].reserve.some((p) => p.fade), "hết lượt chung: lá Tan rã bị bỏ");
+  assert.ok(faded.discard?.drops.some((d) => d.card === "rong-phun-hoa-cau"), "hiệu ứng bỏ lá");
+  const empty = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, monsterDeck: [], order: undefined } : p)) };
+  const none = D.castSpell(empty, 0, null);
+  assert.equal(none.players[0].hand.length, 1, "bộ hết quái: lá còn trên tay");
+});
+
+test("Dấu ấn phượng hoàng (29/11): triệu hồi ở vòng của đối thủ trước lần tấn công đầu của họ thì +4 máu tối đa 3 lượt chung; đã tấn công hoặc vòng của mình thì không", () => {
+  const base = board({}, { 0: ["may-chem", {}] });
+  const pile = { id: "rong-phun-hoa-cau", hp: 5, maxHp: 5, fade: true, phoenix: true };
+  const ready = (extra) => ({ ...base, ...extra, players: base.players.map((p, i) => ({ ...p, orb: 3, flask: 0, stars: 4, summons: 0, reserve: i === 0 ? [pile] : p.reserve })) });
+  const foeRound = D.summon(ready({ round: 1, turn: 0 }), 0, 0);
+  const mon = at(foeRound, 0, 0);
+  assert.deepEqual([mon?.cardId, mon?.maxHp, mon?.hp, mon?.phoenix], ["rong-phun-hoa-cau", 9, 9, 3], foeRound.live);
+  const struck = D.summon(ready({ round: 1, turn: 0, struck: true }), 0, 0);
+  assert.equal(at(struck, 0, 0)?.maxHp, 5, "đối thủ đã tấn công: không +4");
+  const own = D.summon(ready({ round: 0, turn: 0 }), 0, 0);
+  assert.equal(at(own, 0, 0)?.maxHp, 5, "vòng của mình: không +4");
+  let t = { ...foeRound, turn: 0 };
+  t = closeRound(t);
+  assert.equal(at(t, 0, 0)?.maxHp, 9, "còn sau lượt 1");
+  t = closeRound({ ...t, turn: t.round ?? 0 });
+  assert.equal(at(t, 0, 0)?.maxHp, 9, "còn sau lượt 2");
+  t = closeRound({ ...t, turn: t.round ?? 0 });
+  assert.deepEqual([at(t, 0, 0)?.maxHp, at(t, 0, 0)?.phoenix], [5, undefined], "hết 3 lượt chung: trừ lại 4");
+});
+
+test("Dấu ấn phượng hoàng (29/11): đánh thường của bên giữ token đánh dấu đã tấn công", () => {
+  let s = board({ 0: ["may-chem", {}] }, { 0: ["rong-con", { hp: 20, maxHp: 20 }] });
+  s = { ...s, players: s.players.map((p) => ({ ...p, orb: 3, flask: 0 })) };
+  const hit = D.attackMonster(s, uid(s, 0, 0), uid(s, 1, 0));
+  assert.equal(hit.struck, true, hit.live);
+});
+
 for (const [name, fn] of tests) {
   try {
     fn();
