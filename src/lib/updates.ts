@@ -1164,6 +1164,12 @@ export const PENDING_NOTES: string[] = [
   "Thêm lá phép Dấu ấn phượng hoàng (0 mana, dùng ngoài giao tranh): rút quái thú mạnh nhất bộ bài dạng Tan rã. Không triệu hồi trong lượt chung thì bị bỏ. Triệu hồi ở lượt đối thủ, trước khi họ tấn công lần đầu, được +4 máu tối đa trong 3 lượt.",
   "Lá Tan rã bị bỏ khi hết lượt thì tan thành bụi sáng ngay tại chỗ; lá Tan rã trên tay có lớp mây tím xanh trôi quanh lá.",
   "Thêm lá phép Tấn công thần tốc (phép phản ứng 0 mana): chọn 1 quái thú đồng minh tấn công 1 quái thú địch bằng đánh thường hoặc skill gây sát thương, đòn không bị chặn, kể cả khi quái đang bị khống chế. Skill phải đủ mana mới chọn được.",
+  "Thêm quái Robot mini (1 sao, 1 mana, công 2, thủ 0, thủ phép 0, máu 1). Cứu bồ: khi được triệu hồi, nếu deck chỉ có từ 6 quái thú trở xuống và tối đa 3 loại khác nhau (không tính Robot mini), chọn 1 quái trong đó lấy lên tay.",
+  "Thêm phép Gương ký ức (0 mana, phép ngoài giao tranh): tạo bản sao đầy đủ của 1 đồng minh đã chết của bạn lên tay. Quái từ 3 sao trở lên tốn thêm 1 mana, quái đã tiến hoá thì không tốn thêm.",
+  "Quái rời sân mà không chết (về tay, về bộ bài: Thu hồi quái thú, Hoán đổi với quái dự bị, Thế thân) không còn bị tính vào mộ.",
+  "Thêm phép Trái tim của thiên sứ (1 mana, siêu tốc): giải trừ mọi khống chế và trạng thái bất lợi, hồi đầy máu cho 1 đồng minh. Nếu đồng minh đang bị nhắm đến thì được Bất khả xâm phạm đến hết chuỗi: mọi đòn vẫn xảy ra nhưng nó không chịu gì, trừ Giải giới.",
+  "Bất khả xâm phạm của Trái tim của thiên sứ có hiệu ứng riêng: lửa dựng viền lúc nhận, viền lửa lặp quanh lá suốt chuỗi, mỗi đòn chạm thì nổ một lần rồi mờ dần. Mọi lần vào ra đều hiện dần và mờ dần.",
+  "Đổi ảnh lá phép Bẫy thú, Mưa ma thuật và Đòn cuối cùng.",
 ];
 
 function remarkOf(notes: string[]) {

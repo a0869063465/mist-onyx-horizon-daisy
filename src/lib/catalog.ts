@@ -286,6 +286,18 @@ export const MONSTERS: MonsterCard[] = [
     "art": "thien-su-vo-hinh"
   },
   {
+    "id": "robot-mini",
+    "name": "Robot mini",
+    "stars": 1,
+    "gems": 1,
+    "skill": "__**Cứu bồ**__\nKhi ta được triệu hồi. Nếu trong deck của bạn chỉ có từ 6 quái thú trở xuống, và chỉ tối đa 3 quái thú khác nhau, ngoài ta ra. Thì được chọn 1 trong các quái thú đó, lấy lên tay.",
+    "atk": 2,
+    "def": 0,
+    "mdef": 0,
+    "hp": 1,
+    "art": "robot-mini"
+  },
+  {
     "id": "te-giac-be-con",
     "name": "Tê giác bé con",
     "stars": 1,
@@ -1381,6 +1393,20 @@ export const SPELLS: SpellCard[] = [
     "picture": "spell:hoi-sinh-quai-thu"
   },
   {
+    "id": "trai-tim-thien-su",
+    "name": "Trái tim của thiên sứ",
+    "gems": 1,
+    "effect": "Siêu tốc 1 mana\nGiải trừ mọi khống chế và trạng thái bất lợi, hồi đầy máu cho mục tiêu.\nNếu mục tiêu đang bị nhắm đến, ban khả năng \"Bất khả xâm phạm\" cho nó, đến khi kết thúc hàng chờ.",
+    "picture": "spell:trai-tim-thien-su"
+  },
+  {
+    "id": "guong-ky-uc",
+    "name": "Gương ký ức",
+    "gems": 0,
+    "effect": "Phép ngoài giao tranh 0 mana\nTạo bản sao của 1 đồng minh đã hy sinh lên tay, nếu đó là quái thú từ 3 sao trở lên phải tiêu hao thêm 1 mana.",
+    "picture": "spell:guong-ky-uc"
+  },
+  {
     "id": "kinh-van-hoa",
     "name": "Kính vạn hoa",
     "gems": 0,
@@ -1491,7 +1517,7 @@ export function isWarrior(name: string): boolean {
   return /kiếm sĩ|chiến binh|chiến sĩ/i.test(name);
 }
 
-const ART_REV = "52";
+const ART_REV = "54";
 
 export function librarySrc(picture: string): string {
   if (picture.startsWith("spell:")) return `/art/spells/${picture.slice(6)}.jpg?v=${ART_REV}`;
