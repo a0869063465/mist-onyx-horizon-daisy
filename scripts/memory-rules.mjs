@@ -92,6 +92,21 @@ test("Mộ đối thủ không tính", () => {
   assert.deepEqual(D.memoryPicks(foe, 0), []);
 });
 
+test("Quái về tay/bộ bài (Thu hồi quái thú) không vào mộ; quái chết thì vào mộ", () => {
+  let s = D.createDuel({ monsters: [ONE, "may-chem", "rong-con"], spells: ["thu-hoi-quai-thu", "hap-thu-ma-phap"] }, "test");
+  s = D.testGrant(s, 0, "may-chem", true);
+  s = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, hand: ["thu-hoi-quai-thu"], tolls: [false], orb: 5, spent: [] } : p)), turn: 0, step: "main", hold: null, pending: null, upkeep: null };
+  const back = D.castSpell(s, 0, null);
+  assert.ok(!back.players[0].spent.includes("may-chem"), JSON.stringify(back.players[0].spent));
+  let k = D.testGrant({ ...s, players: s.players.map((p) => ({ ...p, field: Array(6).fill(null) })) }, 0, ONE, true);
+  k = D.testGrant(k, 1, "may-chem", true);
+  const mine = k.players[0].field.find(Boolean);
+  k = { ...k, players: k.players.map((p, i) => (i === 0 ? { ...p, field: p.field.map((m) => (m ? { ...m, hp: 1, maxHp: 1, def: 0, atk: 0 } : m)) } : { ...p, field: p.field.map((m) => (m ? { ...m, atk: 9, dim: false } : m)) })), turn: 1, round: 1, skipped: [false, false], step: "main", hold: null, pending: null, counterAsk: null };
+  const foe = k.players[1].field.find(Boolean);
+  const hit = D.passResponse(D.attackMonster(k, foe.uid, mine.uid));
+  assert.ok(hit.players[0].spent.includes(ONE), hit.live);
+});
+
 await server.close();
 console.log(failed ? `${failed} FAIL` : "Tất cả đạt");
 process.exit(failed ? 1 : 0);

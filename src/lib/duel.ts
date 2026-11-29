@@ -1372,9 +1372,35 @@ function pingStars(state: Duel, side: Side, before: number, after: number): Duel
   return { ...state, starPing: { side, stars: after } };
 }
 
-function departed(before: Array<FieldMon | null>, after: Array<FieldMon | null>): string[] {
-  const stay = new Set(after.filter((mon): mon is FieldMon => Boolean(mon)).map((mon) => mon.uid));
-  return before.filter((mon): mon is FieldMon => Boolean(mon && !stay.has(mon.uid))).map((mon) => mon.cardId);
+/** Lá trên tay/bộ bài ứng với một quái trên sân (Đồng hồ về dạng gốc, 3 chị em Harpie về lá Chị em Harpie). */
+function pileKey(id: string): string {
+  return isSister(id) ? SISTERS_CARD : clockBase(id);
+}
+
+/**
+ * Quái rời sân phe này mà thật sự vào mộ (chủ game 29/11): quái về tay hoặc về bộ bài (Thu hồi quái thú, Hoán đổi với
+ * quái dự bị, Thế thân…) không phải đã chết nên không vào mộ. Nhận ra bằng số lá cùng loại trên tay + bộ bài tăng lên
+ * (trừ phần đã lên sân từ đó).
+ */
+function diedOff(prev: Player, player: Player): string[] {
+  const left = prev.field.filter((mon): mon is FieldMon => Boolean(mon && !player.field.some((unit) => unit?.uid === mon.uid)));
+  if (!left.length) return [];
+  const count = (who: Player, key: string) => [...who.reserve, ...who.monsterDeck].filter((card) => pileKey(card.id) === key).length;
+  const arrived = (key: string) => player.field.filter((mon) => mon && pileKey(mon.cardId) === key && !prev.field.some((unit) => unit?.uid === mon.uid)).length;
+  const back = new Map<string, number>();
+  const out: string[] = [];
+  for (const mon of left) {
+    const key = pileKey(mon.cardId);
+    if (!back.has(key)) back.set(key, Math.max(0, count(player, key) - count(prev, key) + arrived(key)));
+    const credit = back.get(key)!;
+    if (credit > 0) {
+      // 3 chị em Harpie về chung 1 lá: 1 lá trên tay che cho cả nhóm.
+      if (!isSister(mon.cardId)) back.set(key, credit - 1);
+      continue;
+    }
+    out.push(clockBase(mon.cardId));
+  }
+  return out;
 }
 
 const MECH_ARMOR = 2;
@@ -1439,7 +1465,7 @@ function patch(state: Duel, side: Side, rawPlayer: Player): Duel {
   const prev = state.players[side];
   const player = clockHidden(gearHome(prev, envBoost(syncOrder(withRows(rawPlayer)))));
   const gone = [
-    ...departed(prev.field, player.field).map(clockBase),
+    ...diedOff(prev, player),
     ...(prev.env && prev.env !== player.env ? [prev.env] : []),
   ];
   const spent = [...(player.spent ?? prev.spent ?? []), ...gone];
