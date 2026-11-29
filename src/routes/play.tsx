@@ -8114,7 +8114,9 @@ function PlayPage() {
             <span key={`sigil-${side}-${slot.key}`} className="wall-sigils" style={{ left: `${slot.x}%`, top: `${slot.y}%`, width: `${slot.w}%`, height: `${slot.h}%` }} aria-label={tr("Điểu long ấn")}>
               {slot.icons.map((icon) => (
                 <i key={icon.id} className={`wall-sigil${icon.fire ? " is-fire" : ""}`}>
-                  <img src="/ui/skill/round-star.webp" alt="" draggable={false} />
+                  <span className="sg-tile">
+                    <img src="/ui/skill/round-star.webp" alt="" draggable={false} />
+                  </span>
                   <b>x{icon.count}</b>
                 </i>
               ))}
