@@ -286,6 +286,18 @@ export const MONSTERS: MonsterCard[] = [
     "art": "thien-su-vo-hinh"
   },
   {
+    "id": "robot-mini",
+    "name": "Robot mini",
+    "stars": 1,
+    "gems": 1,
+    "skill": "__**Cứu bồ**__\nKhi ta được triệu hồi. Nếu trong deck của bạn chỉ có từ 6 quái thú trở xuống, và chỉ tối đa 3 quái thú khác nhau, ngoài ta ra. Thì được chọn 1 trong các quái thú đó, lấy lên tay.",
+    "atk": 2,
+    "def": 0,
+    "mdef": 0,
+    "hp": 1,
+    "art": "robot-mini"
+  },
+  {
     "id": "te-giac-be-con",
     "name": "Tê giác bé con",
     "stars": 1,
