@@ -100,3 +100,5 @@ Từ vựng chiến đấu (chủ game 28/11, dùng đúng nghĩa này khi đọ
 KHÔNG BAO GIỜ tự viết hay tự sửa chữ mô tả (chủ game 29/11, nhắc nhiều lần): gồm chữ trên lá, dòng tóm tắt trong `icon-briefs.ts`, bảng thông tin. Lá mới chỉ dùng đúng chữ chủ game gửi, không có dòng tóm tắt thì để trống (game tự hiện chữ lá). Muốn có hay đổi dòng tóm tắt thì HỎI, chủ game tự viết. Dòng PENDING_NOTES là ngoại lệ duy nhất (luật bắt buộc).
 
 Lá mới nào cũng thêm luôn vào gói/kho/album (không để `WAITING_CARDS`) và xếp nhóm phù hợp. Không hỏi lại (chủ game 29/11).
+
+Nội tại áp theo flow, không đợi đánh (chủ game 30/11, dùng cho mọi quái có cơ chế này, hiện có Kiếm vương của Long thần hoàn, có thể có Máu chiến của chị thứ trong Chị em Harpie, chưa kiểm): khi quái lao lên ở trạng thái chờ (đòn đã vào hàng chờ), nội tại của nó có hiệu lực NGAY, chính flow áp nội tại lên mục tiêu, không đợi đến lúc đánh. Với Kiếm vương: giảm phòng ngự và ngắt skill bị động của quái bị nhắm. Nội tại giữ đến khi đánh xong, hoặc quái rời hàng chờ, hoặc flow không còn trên quái đó nữa thì mất. Quái thêm sau này dùng lại cơ chế này thì theo luật này.
