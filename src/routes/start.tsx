@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import "@/home-lobby.css";
 import "@/auth-screens.css";
 import { loginAccount, registerAccount, saveCharacter, displayTaken } from "@/lib/account";
@@ -35,6 +36,7 @@ const shuffled = <T,>(list: T[]) => {
 };
 
 type View = "login" | "register" | "character";
+type FieldKey = "user" | "pass" | "again" | "mail" | "display";
 
 function Start() {
   const navigate = useNavigate();
@@ -54,6 +56,22 @@ function Start() {
   const [options, setOptions] = useState<string[]>([]);
   const [guide, setGuide] = useState(true);
   const msgTimer = useRef(0);
+  // Ô đang gõ (chủ game 30/11, như ô tên bộ bài): ô nhập nổi ngay trên bàn phím, góc trái, để thấy chữ đang gõ.
+  const [edit, setEdit] = useState<FieldKey | null>(null);
+  const [kb, setKb] = useState(0);
+  useEffect(() => {
+    if (edit === null) return;
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const read = () => setKb(Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)));
+    read();
+    vv.addEventListener("resize", read);
+    vv.addEventListener("scroll", read);
+    return () => {
+      vv.removeEventListener("resize", read);
+      vv.removeEventListener("scroll", read);
+    };
+  }, [edit === null]);
 
   // Đã có tài khoản nhưng chưa tạo nhân vật (đóng game giữa chừng): vào thẳng màn Tạo nhân vật; có đủ rồi thì về menu.
   useEffect(() => {
@@ -138,17 +156,41 @@ function Start() {
     setPicking(true);
   }
 
-  const form = useMemo(() => view, [view]);
-  const enter = (event: React.KeyboardEvent) => {
-    if (event.key !== "Enter") return;
-    if (form === "login") void doLogin();
-    else if (form === "register") void doRegister();
+  const FIELDS: Record<FieldKey, { value: string; set: (v: string) => void; label: string; secret?: "a" | "b"; mail?: boolean; max?: number }> = {
+    user: { value: user, set: setUser, label: view === "register" ? "Tên tài khoản" : "Tên đăng nhập" },
+    pass: { value: pass, set: setPass, label: "Mật khẩu", secret: "a" },
+    again: { value: again, set: setAgain, label: "Xác nhận mật khẩu", secret: "b" },
+    mail: { value: mail, set: setMail, label: "Địa chỉ email", mail: true },
+    display: { value: display, set: setDisplay, label: "Tên hiển thị", max: 16 },
+  };
+  const ORDER: Record<View, FieldKey[]> = { login: ["user", "pass"], register: ["user", "pass", "again", "mail"], character: ["display"] };
+  const shown = (key: FieldKey) => {
+    const f = FIELDS[key];
+    if (f.secret && !(f.secret === "a" ? seeA : seeB)) return "•".repeat(f.value.length);
+    return f.value;
+  };
+  const submit = () => {
+    if (view === "login") void doLogin();
+    else if (view === "register") void doRegister();
     else void doEnter();
+  };
+  const next = (key: FieldKey) => {
+    const order = ORDER[view];
+    const at = order.indexOf(key);
+    if (at >= 0 && at < order.length - 1) setEdit(order[at + 1]!);
+    else {
+      setEdit(null);
+      if (view === "login") submit();
+    }
+  };
+  const open = (key: FieldKey) => {
+    playUi("soft");
+    setEdit(key);
   };
 
   return (
     <main className="lobby auth">
-      <div className="lobby-stage auth-stage" onKeyDown={enter}>
+      <div className="lobby-stage auth-stage">
         <img className="lobby-background" src="/home-bg-video.jpg" alt="" draggable={false} />
         <video className="lobby-background" src="/home-bg.mp4" poster="/home-bg-video.jpg" autoPlay loop muted playsInline preload="auto" aria-hidden="true" />
         <div className="lobby-bottom-shade" aria-hidden="true" />
@@ -158,8 +200,8 @@ function Start() {
         {view === "login" ? (
           <>
             <img className="auth-art" src="/ui/login/login-panel.webp" alt="" draggable={false} style={pct(54, 1091, 733, 681)} />
-            <Field style={pct(245, 1221, 395, 50)} value={user} onChange={setUser} placeholder="Tên đăng nhập" autoComplete="username" />
-            <Field style={pct(245, 1330, 395, 50)} value={pass} onChange={setPass} placeholder="Mật khẩu" type={seeA ? "text" : "password"} autoComplete="current-password" />
+            <Field style={pct(245, 1221, 395, 50)} text={shown("user")} placeholder="Tên đăng nhập" onOpen={() => open("user")} />
+            <Field style={pct(245, 1330, 395, 50)} text={shown("pass")} placeholder="Mật khẩu" onOpen={() => open("pass")} />
             <Eye style={pct(645, 1328, 75, 54)} on={seeA} toggle={() => setSeeA(!seeA)} />
             <button type="button" className="auth-hit auth-link" style={mid(420, 1427, 244, 43)} onClick={() => { playUi("soft"); say("Quên mật khẩu: sắp có."); }}>
               <img src="/ui/login/login-forgot.webp" alt="Quên mật khẩu" draggable={false} />
@@ -176,12 +218,12 @@ function Start() {
         {view === "register" ? (
           <>
             <img className="auth-art" src="/ui/login/register-panel.webp" alt="" draggable={false} style={pct(54, 1089, 733, 684)} />
-            <Field style={pct(245, 1212, 465, 50)} value={user} onChange={setUser} placeholder="Tên tài khoản" autoComplete="username" />
-            <Field style={pct(245, 1291, 395, 50)} value={pass} onChange={setPass} placeholder="Mật khẩu" type={seeA ? "text" : "password"} autoComplete="new-password" />
+            <Field style={pct(245, 1212, 465, 50)} text={shown("user")} placeholder="Tên tài khoản" onOpen={() => open("user")} />
+            <Field style={pct(245, 1291, 395, 50)} text={shown("pass")} placeholder="Mật khẩu" onOpen={() => open("pass")} />
             <Eye style={pct(645, 1289, 75, 54)} on={seeA} toggle={() => setSeeA(!seeA)} />
-            <Field style={pct(245, 1370, 395, 50)} value={again} onChange={setAgain} placeholder="Xác nhận mật khẩu" type={seeB ? "text" : "password"} autoComplete="new-password" />
+            <Field style={pct(245, 1370, 395, 50)} text={shown("again")} placeholder="Xác nhận mật khẩu" onOpen={() => open("again")} />
             <Eye style={pct(645, 1368, 75, 54)} on={seeB} toggle={() => setSeeB(!seeB)} />
-            <Field style={pct(245, 1449, 465, 50)} value={mail} onChange={setMail} placeholder="Địa chỉ email" type="email" autoComplete="email" />
+            <Field style={pct(245, 1449, 465, 50)} text={shown("mail")} placeholder="Địa chỉ email" onOpen={() => open("mail")} />
             <button type="button" className="auth-hit auth-btn" style={mid(420, 1587, 612, 145)} disabled={busy} onClick={() => void doRegister()}>
               <img src="/ui/login/register-btn.webp" alt="Đăng ký" draggable={false} />
             </button>
@@ -197,7 +239,7 @@ function Start() {
             <img className="auth-art" src="/ui/login/create-panel.webp" alt="" draggable={false} style={pct(52, 1062, 738, 779)} />
             <button type="button" className="auth-hit" style={pct(322, 1208, 206, 200)} aria-label="Chọn avatar" onClick={openPicker} />
             <button type="button" className="auth-hit" style={pct(255, 1393, 330, 36)} aria-label="Chọn avatar" onClick={openPicker} />
-            <Field style={pct(245, 1449, 365, 50)} value={display} onChange={setDisplay} placeholder="Tên hiển thị" maxLength={16} />
+            <Field style={pct(245, 1449, 365, 50)} text={shown("display")} placeholder="Tên hiển thị" onOpen={() => open("display")} />
             <button type="button" className="auth-hit" style={pct(645, 1446, 75, 56)} aria-label="Tên ngẫu nhiên" onClick={() => void rollName()} />
             <button type="button" className="auth-hit" style={pct(128, 1530, 588, 52)} role="radio" aria-checked={guide} onClick={() => { playUi("soft"); setGuide(true); }} />
             <button type="button" className="auth-hit" style={pct(128, 1598, 588, 52)} role="radio" aria-checked={!guide} onClick={() => { playUi("soft"); setGuide(false); }} />
@@ -206,6 +248,35 @@ function Start() {
               <img src="/ui/login/create-btn.webp" alt="Vào game" draggable={false} />
             </button>
           </>
+        ) : null}
+
+        {edit !== null ? createPortal(
+          <input
+            className="auth-float"
+            style={{ bottom: `${kb + 6}px` }}
+            autoFocus
+            autoComplete={FIELDS[edit].secret ? "new-password" : FIELDS[edit].mail ? "email" : "off"}
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            enterKeyHint={ORDER[view].indexOf(edit) < ORDER[view].length - 1 ? "next" : "done"}
+            type={FIELDS[edit].secret && !(FIELDS[edit].secret === "a" ? seeA : seeB) ? "password" : FIELDS[edit].mail ? "email" : "text"}
+            name={`auth-${edit}`}
+            data-lpignore="true"
+            value={FIELDS[edit].value}
+            maxLength={FIELDS[edit].max ?? 120}
+            placeholder={FIELDS[edit].label}
+            aria-label={FIELDS[edit].label}
+            onChange={(event) => FIELDS[edit].set(event.target.value)}
+            onBlur={() => setEdit((now) => (now === edit ? null : now))}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                next(edit);
+              }
+            }}
+          />,
+          document.body,
         ) : null}
 
         {picking ? (
@@ -235,21 +306,12 @@ function Start() {
   );
 }
 
-function Field(props: { style: CSSProperties; value: string; onChange: (value: string) => void; placeholder: string; type?: string; autoComplete?: string; maxLength?: number }) {
+/** Ô hiện chữ (bấm để mở ô gõ nổi trên bàn phím). Chưa có chữ thì hiện chữ gợi ý, mất khi gõ. */
+function Field(props: { style: CSSProperties; text: string; placeholder: string; onOpen: () => void }) {
   return (
-    <input
-      className="auth-input"
-      style={props.style}
-      value={props.value}
-      onChange={(event) => props.onChange(event.target.value)}
-      placeholder={props.placeholder}
-      type={props.type ?? "text"}
-      autoComplete={props.autoComplete ?? "off"}
-      maxLength={props.maxLength ?? 120}
-      autoCapitalize="none"
-      autoCorrect="off"
-      spellCheck={false}
-    />
+    <button type="button" className={`auth-input auth-show${props.text ? "" : " is-empty"}`} style={props.style} onClick={props.onOpen}>
+      <span>{props.text || props.placeholder}</span>
+    </button>
   );
 }
 

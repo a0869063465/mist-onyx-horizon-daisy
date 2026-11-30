@@ -32,3 +32,15 @@
 .avp-box { position: relative; container-type: inline-size; --cq-type: inline-size; width: min(94vw, calc(94 * var(--dvh1) * 650 / 1132)); aspect-ratio: 650 / 1132; }
 .avp-panel { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
 .avp-box .auth-slot { border-radius: calc(1.8 * var(--cqw)); }
+
+/* Ô hiện chữ trong bảng (bấm để gõ) và ô gõ nổi trên bàn phím (chủ game 30/11, như ô tên bộ bài). */
+.auth-show { display: flex; align-items: center; text-align: left; cursor: text; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.auth-show > span { display: block; width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.auth-show.is-empty > span { opacity: .88; }
+.auth-show:not(.is-empty) > span { opacity: 1; letter-spacing: .02em; }
+.auth-float {
+  position: fixed; left: .5rem; z-index: 100001; box-sizing: border-box; width: min(19rem, calc(100vw - 1rem)); height: 2.6rem; padding: 0 .6rem; margin: 0;
+  font-family: "Outfit", "Be Vietnam Pro", system-ui, sans-serif; font-size: .95rem; font-weight: 700; color: #fff8e6; border-radius: .5rem; background: #08101f;
+  border: 1px solid #e9c46a; outline: 0; box-shadow: 0 0 0 3px rgba(233, 196, 106, .25), 0 4px 10px rgba(0, 0, 0, .7);
+}
+.auth-float::placeholder { color: #fff8e6; opacity: .45; }
