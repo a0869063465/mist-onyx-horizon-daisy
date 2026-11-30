@@ -8584,7 +8584,7 @@ function castSpellRun(state: Duel, handIndex: number, targetUid: string | null =
   if (snap && cardId && done.step === "respond" && done.hold && done.pending) {
     // Lá Harpie Lady bị nuốt: Càng xinh đẹp và khoá đã có lúc chọn vẫn giữ (chủ game 26/11).
     const wile = done.hold.wile;
-    const back = wile ? (wile.free ? lockWiler(snap, wile.bird) : blessGirls(snap, [wile.bird], true).state) : snap;
+    const back = wile ? (wile.free ? lockWiler(snap, wile.bird) : settleKin(blessGirls(snap, [wile.bird], true).state)) : snap;
     return { ...done, hold: { ...done.hold, eat: { card: cardId, side, back } } };
   }
   return done;
@@ -10948,6 +10948,7 @@ function castHarpy(state: Duel, side: Side, mon: FieldMon, skillIndex: number, t
     const field = paid.field.map((unit) => (unit?.uid === mon.uid ? grown : unit));
     let next = patch(state, side, { ...paid, field });
     next = patch(next, foe, { ...state.players[foe], hand, tolls });
+    next = { ...next, seq: next.seq + 1, discard: { id: next.seq + 1, drops: [{ side: foe, at: `s:${pick.index}`, card: pick.id }] } };
     return sealHarpy(next, side, mon.uid, actNotice("Thổi bay", [`huỷ ${spellCard(pick.id)?.name ?? "1 phép"} trên tay đối thủ`]), "spell");
   }
   if (spent.includes("charm")) return note(state, mon.wit && !mon.wit.picked.includes("charm") ? "Chưa nhận Mê hoặc." : "Mê hoặc đã biến mất.");
@@ -14750,14 +14751,16 @@ function castWile(state: Duel, side: Side, handIndex: number, targetUid: string 
     let next = patch(state, side, dropHandCard(player, handIndex));
     if (kind === "gust") {
       // Chủ game 27/11: huỷ 2 lá phép ngẫu nhiên; ít hơn thì huỷ bằng ấy, không có thì không huỷ.
+      // Các lá bị huỷ cùng lúc, chỗ `at` tính theo tay đối thủ trước khi huỷ (hiệu ứng bỏ lá chạy cùng lúc, chủ game 30/11).
       const bits: string[] = [];
-      for (let n = 0; n < GUST_CARDS; n += 1) {
-        const spells = foeSpells(next, side);
-        if (!spells.length) break;
-        const at = spells[Math.floor(Math.random() * spells.length)]!;
-        bits.push(`huỷ ${spellCard(next.players[foe].hand[at]!)?.name ?? "1 phép"} trên tay đối thủ`);
-        next = patch(next, foe, dropHandCard(next.players[foe], at));
-      }
+      const pool = foeSpells(next, side);
+      const picks: number[] = [];
+      for (let n = 0; n < GUST_CARDS && pool.length; n += 1) picks.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]!);
+      const hand0 = next.players[foe].hand;
+      const drops = picks.map((at) => ({ side: foe, at: `s:${at}`, card: hand0[at]! }));
+      for (const at of picks) bits.push(`huỷ ${spellCard(hand0[at]!)?.name ?? "1 phép"} trên tay đối thủ`);
+      for (const at of [...picks].sort((x, y) => y - x)) next = patch(next, foe, dropHandCard(next.players[foe], at));
+      if (drops.length) next = { ...next, seq: next.seq + 1, discard: { id: next.seq + 1, drops } };
       if (!bits.length) bits.push("đối thủ không còn phép trên tay");
       return settleBird(note(next, actNotice(card.name, bits), "spell"));
     }
@@ -14880,10 +14883,12 @@ function wileLand(state: Duel): Duel {
 
 /** Càng xinh đẹp lúc chọn, giữ cả khi lá bị Hấp thụ ma pháp nuốt (bàn cờ lưu để nuốt cũng được cộng). */
 function blessKeep(state: Duel, uids: string[], lock: boolean): { state: Duel; line: string } {
-  const blessed = blessGirls(state, uids, lock);
+  // Chị em Harpie: Càng xinh đẹp là trạng thái chung, đồng bộ cả nhóm ngay lúc cộng (không để tới lúc bàn cờ trả về).
+  const raw = blessGirls(state, uids, lock);
+  const blessed = raw.line ? { ...raw, state: settleKin(raw.state) } : raw;
   const eat = blessed.state.hold?.eat;
   if (!blessed.line || !eat || !blessed.state.hold) return blessed;
-  const back = blessGirls(eat.back, uids, lock).state;
+  const back = settleKin(blessGirls(eat.back, uids, lock).state);
   return { state: { ...blessed.state, hold: { ...blessed.state.hold, eat: { ...eat, back } } }, line: blessed.line };
 }
 

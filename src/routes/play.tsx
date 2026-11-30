@@ -1113,7 +1113,7 @@ function springLive(duel: Duel, viewer: Side, id?: string) {
 }
 const QUIET_SPELLS = new Set(["soi-xich-dia-nguc", "vong-nguyen-rua-ac-ma", "sung-loi-pha"]);
 const REFLECT_SPELLS = new Set(["guong-phong-ho", "la-chan-phan-don", "phan-nguyen"]);
-const DISPEL_SPELLS = new Set(["hap-thu-ma-phap", "mua-ma-thuat", "vong-xoay-bao-ho", "thu-hoi-quai-thu"]);
+const DISPEL_SPELLS = new Set(["hap-thu-ma-phap", "mua-ma-thuat", "vong-xoay-bao-ho", "thu-hoi-quai-thu", WILE_CARDS.gust, FREE_WILE_CARDS.gust]);
 const BIND_SPELLS = new Set(["soi-xich-dia-nguc", "thanh-guom-anh-sang", "ngan-chan-phong-ngu", "vong-nguyen-rua-ac-ma"]);
 
 function spentSpell(prev: Duel, next: Duel) {
@@ -4963,7 +4963,7 @@ function PlayPage() {
       apply(castSpell(duel, index, null, false, birds[0]));
       return;
     }
-    playCue("chain");
+    playCue(wileOf(id) === "gust" ? "dispel" : "chain");
     setAim({ kind: "spell", index, spellId: id });
     holdNotice(wileOf(id) === "gust" ? `Chọn 1 ${who}.` : "Chọn 1 quái địch.");
   }
@@ -6132,7 +6132,7 @@ function PlayPage() {
           apply(castSpell(duel, payload.index, ally.uid));
           return;
         }
-        playCue("chain");
+        playCue(wileOf(payload.spellId) === "gust" ? "dispel" : "chain");
         setAim({ kind: "spell", index: payload.index, spellId: payload.spellId });
         return;
       }
