@@ -1,13 +1,23 @@
 ---
-name: tom-tat-skill
-description: Dùng TỰ ĐỘNG mỗi khi viết, sửa, chép hoặc đổi chữ mô tả lá/skill/phép, dòng tóm tắt icon (icon-briefs.ts), PENDING_NOTES hay bất kỳ chữ người chơi đọc; khi skill đổi code mà chữ cũ thành sai; khi chủ game nhờ viết/sửa mô tả, tóm tắt, nhắc màu chữ. Chứa giọng văn chủ game, lỗi câu cú cần tránh, cách ngắt dòng, bảng màu chữ tự tô.
+name: chu-mo-ta
+description: Dùng TỰ ĐỘNG cho mọi chữ người chơi đọc về lá/skill/phép: mô tả trên lá, bảng thông tin, dòng tóm tắt icon (icon-briefs.ts), PENDING_NOTES. Lúc sửa code đổi skill (kiểm chữ cũ còn đúng không, báo chủ game, không tự sửa chữ lá), lúc chủ game nhờ viết/sửa mô tả hoặc tóm tắt, lúc nhắc màu chữ. Chứa luật không tự viết chữ lá, giọng văn chủ game, lỗi câu cú cần tránh, cách ngắt dòng, bảng màu chữ tự tô.
 ---
-# /tom-tat-skill
+# /chu-mo-ta
+
+Skill cho HAI loại chữ người chơi đọc:
+- **Mô tả trên lá** (catalog, bảng thông tin, `STALE_SKILLS`/`STALE_ASKS`): KHÔNG BAO GIỜ tự viết hay tự sửa. Chỉ dùng đúng chữ chủ game gửi. Skill giúp (1) kiểm sau khi đổi code, (2) viết đúng giọng chủ game khi chủ game BẢO chỉnh câu cú.
+- **Dòng tóm tắt icon** (`icon-briefs.ts`, bảng ngắn khi bấm icon phản ứng): chỉ viết khi chủ game bảo, rồi chờ duyệt.
+
+## Khi đổi code của một skill/phép (làm mỗi lần, không đợi nhắc)
+1. Sửa code xong, đọc chữ lá hiện tại trong `catalog.ts` và dòng tóm tắt trong `icon-briefs.ts`.
+2. Nếu chữ lá không còn đúng: KHÔNG tự sửa. Đưa chữ cũ cho chủ game, nói chỗ nào sai, chờ chủ game viết chữ mới (hoặc chép đúng chữ chủ game gửi, kèm dòng cũ vào `STALE_SKILLS`/`STALE_ASKS` để người chơi vào lại game thấy chữ mới).
+3. Nếu dòng tóm tắt không còn đúng: nói với chủ game; chỉ viết lại khi chủ game bảo ("sửa lại cho phù hợp, tôi duyệt"), rồi ghi "Claude viết, chờ duyệt" vào `TIEP-TUC.md`.
+4. Chữ nhắc các chỉ số/cơ chế đã đổi (mana, tốc độ phép, tên cũ) thì liệt kê hết chỗ còn sót cho chủ game, không tự dọn.
 
 Dòng tóm tắt = chữ ngắn hiện khi bấm icon skill/phép trong chuỗi phản ứng (`src/lib/icon-briefs.ts`, mỗi `case` trả về mảng dòng, mỗi dòng một kết quả).
 
 ## Luật bắt buộc (AGENTS.project.md, TIEP-TUC.md)
-- KHÔNG tự viết hay tự sửa. Chỉ viết khi chủ game bảo ("viết", "sửa lại cho phù hợp, tôi duyệt"). Lá mới không có dòng thì để trống (game tự hiện chữ lá). Lá thay skill thật: sửa code xong, đưa dòng cũ cho chủ game.
+- Chữ lá: KHÔNG tự viết hay tự sửa. Dòng tóm tắt: chỉ viết khi chủ game bảo ("viết", "sửa lại cho phù hợp, tôi duyệt"). Lá mới không có dòng thì để trống (game tự hiện chữ lá). Lá thay skill thật: sửa code xong, đưa dòng cũ cho chủ game.
 - Chủ game nói chữ nào thì dùng đúng chữ đó, giữ cả "Và", "nó"... Không tự bóp gọn.
 - Viết xong ghi vào mục "Đang dở" của `TIEP-TUC.md`: dòng nào Claude viết, dòng nào chữ chủ game, CHỜ chủ game duyệt.
 
