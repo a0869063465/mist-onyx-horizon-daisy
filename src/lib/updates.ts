@@ -1181,6 +1181,7 @@ export const PENDING_NOTES: string[] = [
   "Kiếm vương của Long thần hoàn và Máu chiến: ngay khi đòn đánh lao lên chờ trong chuỗi, quái bị nhắm đã mất skill bị động (Kiếm vương mất cả thủ và thủ phép), đánh xong thì trở lại.",
   "Phượng hoàng long thần hiệu: bỏ lá chắn và +1 công, thay bằng +4 thủ đến đòn đánh tiếp theo; vẫn có đòn đánh phép.",
   "Chữ \"đòn đánh phép\" trong mô tả lá có màu hồng tím như viền lá dung hợp. \"Đòn tấn công\", \"ra đòn\", \"trả đòn\", \"gem\", \"long thần\", \"harpie\", \"chị em\", \"hiệp sĩ\" cũng được tô màu giống tên chính thức.",
+  "Bấm vào Long thần hoàn đang biến hình thì bảng thông tin hiện tên và chữ của lá phép đang biến. Hình vẫn là hình lá quái trên sân, chỉ số vẫn là số thật.",
 ];
 
 function remarkOf(notes: string[]) {

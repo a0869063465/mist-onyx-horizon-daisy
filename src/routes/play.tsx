@@ -7457,18 +7457,21 @@ function PlayPage() {
   const board_env_spot = (mine: boolean) => (mine ? board.env : board.envFoe);
 
   // Tapping the card on the sheet opens the 3D fan of its related cards (owner, 19/10: everywhere a sheet opens).
-  const sheetFor = (mon: FieldMon, allies: Array<FieldMon | null>, actions: SheetAction[], onClose: () => void, note?: string, startSkill?: string, stay = false, onSwipe?: (dir: 1 | -1) => boolean | void) => (
+  const sheetFor = (mon: FieldMon, allies: Array<FieldMon | null>, actions: SheetAction[], onClose: () => void, note?: string, startSkill?: string, stay = false, onSwipe?: (dir: 1 | -1) => boolean | void) => {
+    // Long thần hoàn đang biến hình (chủ game 30/11): bảng hiện tên và chữ của lá phép đang biến; hình vẫn là hình lá quái trên sân, chỉ số vẫn là số thật.
+    const morph = mon.guise ? spellCard(mon.guise.id) : undefined;
+    return (
     <RelatedFlow
       id={formOf(mon)}
       onClose={onClose}
       sheet={(onArt) => (
         <MonsterSheet
-          name={fieldName(mon)}
+          name={morph ? morph.name : fieldName(mon)}
           card={<SheetCard mon={mon} allies={allies} layout={fieldLayout} />}
           count={sheetCount(mon, allies)}
           countBadge={sheetBadge(mon, allies)}
           tag={{ stars: monsterCard(formOf(mon))?.stars }}
-          skills={skillsOf(formOf(mon), monsterCard(formOf(mon))?.skill ?? "")}
+          skills={morph ? [{ name: morph.name, kind: "spell", icon: "card-draw", text: morph.effect ?? "" }] : skillsOf(formOf(mon), monsterCard(formOf(mon))?.skill ?? "")}
           actions={actions}
           note={note}
           onClose={onClose}
@@ -7479,7 +7482,8 @@ function PlayPage() {
         />
       )}
     />
-  );
+    );
+  };
   const handMon = inspect?.pile === "reserve" && reserveHeld ? previewMon(duel, viewer, reserveHeld) : null;
   const handSheet = handMon && inspect?.pile === "reserve" ? sheetFor(handMon, you.field, tutorial ? handActions(inspect.index) : [], () => setInspect(null), undefined, undefined, false, browse) : null;
   const lookMon = look?.uid ? [...you.field, ...foe.field].find((mon) => mon?.uid === look.uid) ?? null : null;
