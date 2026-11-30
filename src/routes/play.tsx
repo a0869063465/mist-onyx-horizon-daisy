@@ -4465,11 +4465,17 @@ function PlayPage() {
     const player = duel.players[duel.turn];
     const bits: string[] = [];
     const ids = player.field.filter((mon): mon is NonNullable<typeof mon> => Boolean(mon)).map((mon) => mon.cardId);
+    // Chưa đủ sao thì không dung hợp được, không báo glow (chủ game 30/11): cần sao ≥ sao quái ra − 1.
+    const starsOk = (resultId: string | undefined) => {
+      const result = resultId ? monsterCard(resultId) : undefined;
+      return Boolean(result) && player.stars >= (result?.stars ?? 0) - 1;
+    };
     player.reserve.forEach((held, index) => {
       player.field.forEach((mon) => {
-        if (mon && (findFusion(held.id, mon.cardId) || findKnightFusion(held.id, mon.cardId, ids))) bits.push(`${index}:${mon.uid}`);
+        const recipe = mon ? findFusion(held.id, mon.cardId) ?? findKnightFusion(held.id, mon.cardId, ids) : null;
+        if (mon && recipe && starsOk(recipe.result)) bits.push(`${index}:${mon.uid}`);
       });
-      for (const way of setFusionsFor(duel, duel.turn, index)) bits.push(`${index}:${way.result}`);
+      for (const way of setFusionsFor(duel, duel.turn, index)) if (starsOk(way.result)) bits.push(`${index}:${way.result}`);
     });
     return bits.length ? `${duel.turn}|${bits.join("|")}` : "";
   })();
@@ -6943,16 +6949,23 @@ function PlayPage() {
 
   const fuseHands = new Set<number>();
   const fuseUids = new Set<string>();
+  // Chưa đủ sao thì không dung hợp được, nên không nổi glow dung hợp (chủ game 30/11): cần sao ≥ sao quái ra − 1.
+  const fuseStarsOk = (resultId: string | undefined) => {
+    const result = resultId ? monsterCard(resultId) : undefined;
+    return Boolean(result) && you.stars >= (result?.stars ?? 0) - 1;
+  };
   if (fuseOn) {
     const ids = you.field.filter((unit): unit is NonNullable<typeof unit> => Boolean(unit)).map((unit) => unit.cardId);
     you.reserve.forEach((held, index) => {
       you.field.forEach((mon) => {
-        if (mon && (findFusion(held.id, mon.cardId) || findKnightFusion(held.id, mon.cardId, ids))) {
+        const recipe = mon ? findFusion(held.id, mon.cardId) ?? findKnightFusion(held.id, mon.cardId, ids) : null;
+        if (mon && recipe && fuseStarsOk(recipe.result)) {
           fuseHands.add(index);
           fuseUids.add(mon.uid);
         }
       });
       for (const way of setFusionsFor(duel, viewer, index)) {
+        if (!fuseStarsOk(way.result)) continue;
         fuseHands.add(index);
         for (const mat of way.mats) {
           if (mat.from === "hand") fuseHands.add(mat.index);
@@ -9379,7 +9392,7 @@ function PlayPage() {
               layout={fieldLayout}
               hot={spellAim() && plan ? plan.keys.has(`${viewer}-${index}`) : youHot}
               blocked={youBlocked}
-              fuse={Boolean(mon && ((fuseOn && fuseUids.has(mon.uid)) || (drag?.kind === "summon" && (findFusion(drag.card.id, mon.cardId) || findKnightFusion(drag.card.id, mon.cardId, you.field.filter((unit): unit is NonNullable<typeof unit> => Boolean(unit)).map((unit) => unit.cardId))))))}
+              fuse={Boolean(mon && ((fuseOn && fuseUids.has(mon.uid)) || (drag?.kind === "summon" && fuseStarsOk((findFusion(drag.card.id, mon.cardId) ?? findKnightFusion(drag.card.id, mon.cardId, you.field.filter((unit): unit is NonNullable<typeof unit> => Boolean(unit)).map((unit) => unit.cardId)))?.result))))}
               fuseHide={Boolean(mon && fuseAsk && fuseAsk.phase !== "ask" && fuseAsk.fieldUid === mon.uid)}
               tone={drag?.kind === "summon" || aim?.kind === "summon" ? "summon" : drag?.kind === "spell" || aim?.kind === "spell" ? "spell" : aim?.kind === "skill" ? "skill" : "monster"}
               picked={!!mon && ((!!aim && "uid" in aim && aim.uid === mon.uid) || duel.hold?.armed === mon.uid || (blessArm && mon.cardId === "yeu-tinh-chuc-phuc"))}
