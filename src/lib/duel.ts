@@ -10892,6 +10892,7 @@ function castHarpy(state: Duel, side: Side, mon: FieldMon, skillIndex: number, t
     const field = paid.field.map((unit) => (unit?.uid === mon.uid ? grown : unit));
     let next = patch(state, side, { ...paid, field });
     next = patch(next, foe, { ...state.players[foe], hand, tolls });
+    next = { ...next, seq: next.seq + 1, discard: { id: next.seq + 1, drops: [{ side: foe, at: `s:${pick.index}`, card: pick.id }] } };
     return sealHarpy(next, side, mon.uid, actNotice("Thổi bay", [`huỷ ${spellCard(pick.id)?.name ?? "1 phép"} trên tay đối thủ`]), "spell");
   }
   if (spent.includes("charm")) return note(state, mon.wit && !mon.wit.picked.includes("charm") ? "Chưa nhận Mê hoặc." : "Mê hoặc đã biến mất.");
@@ -14693,14 +14694,16 @@ function castWile(state: Duel, side: Side, handIndex: number, targetUid: string 
     let next = patch(state, side, dropHandCard(player, handIndex));
     if (kind === "gust") {
       // Chủ game 27/11: huỷ 2 lá phép ngẫu nhiên; ít hơn thì huỷ bằng ấy, không có thì không huỷ.
+      // Các lá bị huỷ cùng lúc, chỗ `at` tính theo tay đối thủ trước khi huỷ (hiệu ứng bỏ lá chạy cùng lúc, chủ game 30/11).
       const bits: string[] = [];
-      for (let n = 0; n < GUST_CARDS; n += 1) {
-        const spells = foeSpells(next, side);
-        if (!spells.length) break;
-        const at = spells[Math.floor(Math.random() * spells.length)]!;
-        bits.push(`huỷ ${spellCard(next.players[foe].hand[at]!)?.name ?? "1 phép"} trên tay đối thủ`);
-        next = patch(next, foe, dropHandCard(next.players[foe], at));
-      }
+      const pool = foeSpells(next, side);
+      const picks: number[] = [];
+      for (let n = 0; n < GUST_CARDS && pool.length; n += 1) picks.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]!);
+      const hand0 = next.players[foe].hand;
+      const drops = picks.map((at) => ({ side: foe, at: `s:${at}`, card: hand0[at]! }));
+      for (const at of picks) bits.push(`huỷ ${spellCard(hand0[at]!)?.name ?? "1 phép"} trên tay đối thủ`);
+      for (const at of [...picks].sort((x, y) => y - x)) next = patch(next, foe, dropHandCard(next.players[foe], at));
+      if (drops.length) next = { ...next, seq: next.seq + 1, discard: { id: next.seq + 1, drops } };
       if (!bits.length) bits.push("đối thủ không còn phép trên tay");
       return settleBird(note(next, actNotice(card.name, bits), "spell"));
     }

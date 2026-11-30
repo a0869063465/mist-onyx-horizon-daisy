@@ -1177,6 +1177,7 @@ export const PENDING_NOTES: string[] = [
   "Điểu long nhỏ: khi triệu hồi, đưa 1 lá rồng hoặc chim ngẫu nhiên trong bộ bài lên trên cùng xấp bài. Xấp bài loé lên khi lá được đưa lên.",
   "Lính chiến đá khổng lồ bị Giải giới giữ thủ và thủ phép đã mòn, không mòn thêm cho tới khi hết Giải giới.",
   "Thổi bay không còn dùng âm khống chế: lúc chọn, lúc thi triển và lúc huỷ phép đều dùng âm hoá giải.",
+  "Lá phép bị Thổi bay huỷ trên tay đối thủ giờ nhấc lên, bay vòng cung và cháy tan như lá bị bỏ.",
 ];
 
 function remarkOf(notes: string[]) {
