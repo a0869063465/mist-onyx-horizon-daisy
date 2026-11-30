@@ -15082,9 +15082,33 @@ export function dragonTargets(state: Duel, side: Side): string[] {
 function shedGuise(mon: FieldMon): FieldMon {
   if (!mon.guise && !mon.dragonBoost) return mon;
   const boost = mon.dragonBoost;
-  if (!boost) return { ...mon, guise: undefined };
-  const raised = mon.raised ? { ...mon.raised, atk: mon.raised.atk - boost.atk, def: mon.raised.def - boost.def, mdef: mon.raised.mdef - boost.mdef } : mon.raised;
-  return { ...mon, guise: undefined, dragonBoost: undefined, atk: Math.max(0, mon.atk - boost.atk), def: Math.max(0, mon.def - boost.def), mdef: Math.max(0, mon.mdef - boost.mdef), raised };
+  const bare: FieldMon = !boost
+    ? { ...mon, guise: undefined }
+    : {
+        ...mon,
+        guise: undefined,
+        dragonBoost: undefined,
+        atk: Math.max(0, mon.atk - boost.atk),
+        def: Math.max(0, mon.def - boost.def),
+        mdef: Math.max(0, mon.mdef - boost.mdef),
+        raised: mon.raised ? { ...mon.raised, atk: mon.raised.atk - boost.atk, def: mon.raised.def - boost.def, mdef: mon.raised.mdef - boost.mdef } : mon.raised,
+      };
+  // Chủ game 30/11: về dạng cơ bản cũng là đổi dạng, nên Linh hoạt chạy (hồi 1 máu, +1 công cho đòn kế).
+  return dragonFlex(bare);
+}
+
+/** Linh hoạt của Long thần hoàn (một lần đổi dạng): hồi 1 máu, +1 công tạm tới khi ra đòn xong; tắt nội tại thì không có. */
+function dragonFlex(mon: FieldMon): FieldMon {
+  if (mon.cardId !== DRAGON || mon.hp <= 0 || numb(mon)) return mon;
+  flashMon(mon.uid);
+  const boost = { atk: 0, def: 0, mdef: 0, ...(mon.dragonBoost ?? {}) };
+  return {
+    ...mon,
+    hp: Math.min(mon.maxHp || mon.hp, mon.hp + DRAGON_FLEX.hp),
+    atk: mon.atk + DRAGON_FLEX.atk,
+    raised: markRaised(mon, { atk: DRAGON_FLEX.atk }),
+    dragonBoost: { ...boost, atk: boost.atk + DRAGON_FLEX.atk },
+  };
 }
 
 /** Long thần hoàn vừa đánh thẳng người chơi (không bị chặn): ra đòn xong thì về dạng gốc. */
@@ -15198,6 +15222,19 @@ function castDragon(state: Duel, side: Side, handIndex: number, targetUid: strin
     const prey = lionPrey(next, side);
     const victim = prey[Math.floor(Math.random() * prey.length)]!;
     bits.push("phá huỷ 1 quái thú ẩn mình", "về dạng cơ bản");
+    // Huy sư về lại dạng cơ bản cũng là đổi dạng: Linh hoạt thêm lần nữa (chủ game 30/11).
+    const at = ownerSide(next, body.uid);
+    if (at !== null) {
+      const own = next.players[at];
+      const now = own.field.find((mon) => mon?.uid === body.uid);
+      if (now) {
+        const again = dragonFlex(now);
+        if (again !== now) {
+          next = patch(next, at, { ...own, field: own.field.map((mon) => (mon?.uid === body.uid ? again : mon)) as Player["field"] });
+          bits.push(`Linh hoạt lần nữa: +${DRAGON_FLEX.atk} công cho đòn kế`);
+        }
+      }
+    }
     const foe = ownerSide(next, victim.uid);
     if (foe !== null) {
       const owner = next.players[foe];

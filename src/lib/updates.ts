@@ -1184,6 +1184,7 @@ export const PENDING_NOTES: string[] = [
   "Phượng hoàng long thần hiệu: bỏ lá chắn và +1 công, thay bằng +4 thủ đến đòn đánh tiếp theo; vẫn có đòn đánh phép.",
   "Chữ \"đòn đánh phép\" trong mô tả lá có màu hồng tím như viền lá dung hợp. \"Đòn tấn công\", \"ra đòn\", \"trả đòn\", \"gem\", \"long thần\", \"harpie\", \"chị em\", \"hiệp sĩ\" cũng được tô màu giống tên chính thức.",
   "Bấm vào Long thần hoàn đang biến hình thì bảng thông tin hiện tên và chữ của lá phép đang biến. Hình vẫn là hình lá quái trên sân, chỉ số vẫn là số thật.",
+  "Long thần hoàn ra đòn xong về dạng cơ bản cũng là đổi dạng: Linh hoạt hồi 1 máu và +1 công cho đòn kế. Huy sư long thần hiệu tự về dạng cơ bản nên nhận Linh hoạt thêm lần nữa.",
 ];
 
 function remarkOf(notes: string[]) {
