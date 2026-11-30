@@ -1180,7 +1180,8 @@ export const PENDING_NOTES: string[] = [
   "Lá phép bị Thổi bay huỷ trên tay đối thủ giờ nhấc lên, bay vòng cung và cháy tan như lá bị bỏ.",
   "Vào game phải đăng ký hoặc đăng nhập lần đầu (tên tài khoản và mật khẩu từ 6 ký tự, có email), rồi tạo nhân vật: chọn avatar, đặt tên hiển thị hoặc bấm xúc xắc để lấy tên ngẫu nhiên. Các lần sau vào thẳng game.",
   "Cài đặt có nút Đăng xuất (có hỏi lại). Đăng xuất sẽ cất dữ liệu trên máy vào tài khoản, đăng nhập lại là có.",
-  "Avatar đã chọn hiện ở ô đại diện màn chính, hồ sơ và danh sách bạn bè, người khác cũng thấy. Vào hồ sơ của mình, bấm vào ảnh đại diện để đổi avatar."
+  "Avatar đã chọn hiện ở ô đại diện màn chính, hồ sơ và danh sách bạn bè, người khác cũng thấy. Vào hồ sơ của mình, bấm vào ảnh đại diện để đổi avatar.",
+  "Tên hiển thị hiện ở màn chính, hồ sơ, danh sách bạn bè, bảng xếp hạng và lời mời vào trận. Hồ sơ có nền mờ là quái của bộ bài hay dùng nhất. Avatar còn hiện ở bảng kết quả cuối trận."
 ];
 
 function remarkOf(notes: string[]) {

@@ -73,8 +73,8 @@ function compare(a: number[], b: number[]): number {
   return 0;
 }
 
-export type Entry = { id: string; cover: string | null; profile: Profile };
-export type Ranked = { pos: number; id: string; cover: string | null; v: number | null; games: number; wins: number };
+export type Entry = { id: string; cover: string | null; name?: string | null; profile: Profile };
+export type Ranked = { pos: number; id: string; cover: string | null; name?: string | null; v: number | null; games: number; wins: number };
 
 /** Xếp mọi người theo một chỉ số; bằng nhau thì cùng hạng. */
 export function rankAll(field: Entry[], stat: StatKey): Ranked[] {
@@ -83,7 +83,7 @@ export function rankAll(field: Entry[], stat: StatKey): Ranked[] {
   const out: Ranked[] = [];
   keyed.forEach((row, i) => {
     const pos = i > 0 && compare(keyed[i - 1]!.key, row.key) === 0 ? out[i - 1]!.pos : i + 1;
-    out.push({ pos, id: row.entry.id, cover: row.entry.cover, v: statValue(row.entry.profile, stat), games: row.entry.profile.games, wins: row.entry.profile.wins });
+    out.push({ pos, id: row.entry.id, cover: row.entry.cover, name: row.entry.name ?? null, v: statValue(row.entry.profile, stat), games: row.entry.profile.games, wins: row.entry.profile.wins });
   });
   return out;
 }

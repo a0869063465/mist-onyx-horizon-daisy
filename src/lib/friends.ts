@@ -19,9 +19,9 @@ const WATCHED_MS = 15_000;
 export type FriendMode = "ai" | "test" | "quick" | "custom" | "tutorial" | "trial";
 const MODES: FriendMode[] = ["ai", "test", "quick", "custom", "tutorial", "trial"];
 
-export type FriendRow = { id: string; cover: string | null; mode: FriendMode | null; watch: boolean };
-export type AskRow = { id: string; cover: string | null; at: number };
-export type InviteRow = { id: string; from: string; cover: string | null; code: string; at: number };
+export type FriendRow = { id: string; cover: string | null; name: string | null; mode: FriendMode | null; watch: boolean };
+export type AskRow = { id: string; cover: string | null; name: string | null; at: number };
+export type InviteRow = { id: string; from: string; cover: string | null; name: string | null; code: string; at: number };
 export type ReplyRow = { id: string; to: string; state: "no" | "late" };
 
 export function cleanId(raw: unknown): string {
@@ -61,7 +61,7 @@ async function areFriends(sql: Awaited<ReturnType<typeof db>>, x: string, y: str
   return rows[0]?.status === "friend";
 }
 
-type PulseIn = { id: string; cover?: string | null; mode?: string | null; room?: string | null; seat?: string | null; profile?: string | null };
+type PulseIn = { id: string; cover?: string | null; name?: string | null; mode?: string | null; room?: string | null; seat?: string | null; profile?: string | null };
 
 /** Mỗi vài giây: báo trạng thái, nhận lời mời vào trận, lời mời kết bạn đang chờ, và lời mời mình gửi bị từ chối. */
 export const pulse = createServerFn({ method: "POST" })
@@ -75,17 +75,18 @@ export const pulse = createServerFn({ method: "POST" })
     const room = mode === "quick" || mode === "custom" ? text(data.room, 8) : null;
     const seat = room && (data.seat === "host" || data.seat === "guest") ? data.seat : null;
     const cover = text(data.cover, 80);
+    const name = text(data.name, 16);
     await sql`
-      insert into clash_players (id, cover, mode, room, seat, seen_at)
-      values (${id}, ${cover}, ${mode}, ${room}, ${seat}, ${now})
-      on conflict (id) do update set cover = ${cover}, mode = ${mode}, room = ${room}, seat = ${seat}, seen_at = ${now}
+      insert into clash_players (id, cover, name, mode, room, seat, seen_at)
+      values (${id}, ${cover}, ${name}, ${mode}, ${room}, ${seat}, ${now})
+      on conflict (id) do update set cover = ${cover}, name = coalesce(${name}, clash_players.name), mode = ${mode}, room = ${room}, seat = ${seat}, seen_at = ${now}
     `;
     const profile = typeof data.profile === "string" && data.profile.length < 60000 ? data.profile : null;
     if (profile) await sql`update clash_players set profile = ${profile} where id = ${id}`;
     if (!mode) await sql`delete from clash_watch where player_id = ${id}`;
     await sql`delete from clash_invites where created_at < ${now - 10 * 60_000}`;
-    const invites = await sql<{ id: string; from_id: string; code: string; created_at: number; cover: string | null }>`
-      select i.id, i.from_id, i.code, i.created_at, p.cover
+    const invites = await sql<{ id: string; from_id: string; code: string; created_at: number; cover: string | null; name: string | null }>`
+      select i.id, i.from_id, i.code, i.created_at, p.cover, p.name
       from clash_invites i left join clash_players p on p.id = i.from_id
       where i.to_id = ${id} and i.state = 'open' and i.created_at >= ${now - INVITE_MS}
       order by i.created_at
@@ -104,7 +105,7 @@ export const pulse = createServerFn({ method: "POST" })
     `;
     return {
       ok: true as const,
-      invites: invites.map((row) => ({ id: row.id, from: row.from_id, cover: row.cover, code: row.code, at: Number(row.created_at) })),
+      invites: invites.map((row) => ({ id: row.id, from: row.from_id, cover: row.cover, name: row.name, code: row.code, at: Number(row.created_at) })),
       asks: Number(asks[0]?.n ?? 0),
       replies: sent.map((row) => ({ id: row.id, to: row.to_id, state: row.state === "no" ? ("no" as const) : ("late" as const) })),
       watched,
@@ -120,9 +121,9 @@ export const friendList = createServerFn({ method: "POST" })
     if (!validId(id)) return empty;
     const sql = await db();
     const now = Date.now();
-    const rows = await sql<{ other: string; from_id: string; status: string; created_at: number; cover: string | null; mode: string | null; seen_at: number | null }>`
+    const rows = await sql<{ other: string; from_id: string; status: string; created_at: number; cover: string | null; name: string | null; mode: string | null; seen_at: number | null }>`
       select case when f.a = ${id} then f.b else f.a end as other, f.from_id, f.status, f.created_at,
-        p.cover, p.mode, p.seen_at
+        p.cover, p.name, p.mode, p.seen_at
       from clash_friends f
       left join clash_players p on p.id = case when f.a = ${id} then f.b else f.a end
       where f.a = ${id} or f.b = ${id}
@@ -133,9 +134,9 @@ export const friendList = createServerFn({ method: "POST" })
         const fresh = row.seen_at !== null && Number(row.seen_at) >= now - STALE_MS;
         const mode = fresh ? modeOf(row.mode) : null;
         const watch = mode === "ai" || mode === "test" || mode === "quick" || mode === "custom";
-        empty.friends.push({ id: row.other, cover: row.cover, mode, watch });
-      } else if (row.from_id === id) empty.sent.push({ id: row.other, cover: row.cover, at: Number(row.created_at) });
-      else empty.asks.push({ id: row.other, cover: row.cover, at: Number(row.created_at) });
+        empty.friends.push({ id: row.other, cover: row.cover, name: row.name, mode, watch });
+      } else if (row.from_id === id) empty.sent.push({ id: row.other, cover: row.cover, name: row.name, at: Number(row.created_at) });
+      else empty.asks.push({ id: row.other, cover: row.cover, name: row.name, at: Number(row.created_at) });
     }
     return empty;
   });
@@ -281,7 +282,7 @@ export const readWatch = createServerFn({ method: "POST" })
     return { phase: "play", duel: shot.duel, rev: Number(shot.rev), side: 0, mode };
   });
 
-export type ProfileView = { ok: true; id: string; cover: string | null; mode: FriendMode | null; profile: string | null } | { ok: false };
+export type ProfileView = { ok: true; id: string; cover: string | null; name: string | null; mode: FriendMode | null; profile: string | null } | { ok: false };
 
 /** Hồ sơ của một người bạn (chỉ bạn bè mới đọc được). */
 export const readProfile = createServerFn({ method: "POST" })
@@ -292,13 +293,13 @@ export const readProfile = createServerFn({ method: "POST" })
     if (!validId(id) || !validId(friend)) return { ok: false };
     const sql = await db();
     // Hồ sơ công khai (chủ game 31/10): ai dò được người đó (bạn bè, bảng xếp hạng) đều xem được.
-    const rows = await sql<{ cover: string | null; mode: string | null; seen_at: number; profile: string | null }>`
-      select cover, mode, seen_at, profile from clash_players where id = ${friend}
+    const rows = await sql<{ cover: string | null; name: string | null; mode: string | null; seen_at: number; profile: string | null }>`
+      select cover, name, mode, seen_at, profile from clash_players where id = ${friend}
     `;
     const row = rows[0];
     if (!row) return { ok: false };
     const mode = Number(row.seen_at) >= Date.now() - STALE_MS ? modeOf(row.mode) : null;
-    return { ok: true, id: friend, cover: row.cover, mode, profile: row.profile };
+    return { ok: true, id: friend, cover: row.cover, name: row.name, mode, profile: row.profile };
   });
 
 /** Bảng xếp hạng chỉ số (chủ game 31/10): mọi người chơi có hồ sơ trên máy chủ, hoặc chỉ mình + bạn bè của mình. */
@@ -308,28 +309,28 @@ const FIELD_CAP = 3000;
 
 async function boardField(sql: Awaited<ReturnType<typeof db>>, id: string, subject: string, scope: BoardScope) {
   const { cleanProfile } = await import("@/lib/profile");
-  const toEntry = (row: { id: string; cover: string | null; profile: string | null }) => {
+  const toEntry = (row: { id: string; cover: string | null; name: string | null; profile: string | null }) => {
     const profile = cleanProfile(row.profile);
-    return profile ? { id: row.id, cover: row.cover, profile } : null;
+    return profile ? { id: row.id, cover: row.cover, name: row.name, profile } : null;
   };
   const field: NonNullable<ReturnType<typeof toEntry>>[] = [];
   if (scope === "friends") {
     const links = await sql<{ a: string; b: string }>`select a, b from clash_friends where status = 'friend' and (a = ${id} or b = ${id})`;
     const ids = [id, ...links.map((row) => (row.a === id ? row.b : row.a))];
     for (const one of ids.slice(0, 500)) {
-      const rows = await sql<{ id: string; cover: string | null; profile: string | null }>`select id, cover, profile from clash_players where id = ${one}`;
+      const rows = await sql<{ id: string; cover: string | null; name: string | null; profile: string | null }>`select id, cover, name, profile from clash_players where id = ${one}`;
       const entry = rows[0] ? toEntry(rows[0]) : null;
       if (entry) field.push(entry);
     }
   } else {
-    const rows = await sql<{ id: string; cover: string | null; profile: string | null }>`select id, cover, profile from clash_players where profile is not null limit ${FIELD_CAP}`;
+    const rows = await sql<{ id: string; cover: string | null; name: string | null; profile: string | null }>`select id, cover, name, profile from clash_players where profile is not null limit ${FIELD_CAP}`;
     for (const row of rows) {
       const entry = toEntry(row);
       if (entry) field.push(entry);
     }
   }
   if (!field.some((entry) => entry.id === subject)) {
-    const rows = await sql<{ id: string; cover: string | null; profile: string | null }>`select id, cover, profile from clash_players where id = ${subject}`;
+    const rows = await sql<{ id: string; cover: string | null; name: string | null; profile: string | null }>`select id, cover, name, profile from clash_players where id = ${subject}`;
     const entry = rows[0] ? toEntry(rows[0]) : null;
     if (entry) field.push(entry);
   }

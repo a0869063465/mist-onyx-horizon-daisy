@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { answerInvite, INVITE_MS, pulse, type InviteRow } from "@/lib/friends";
 import { currentMode, PLAYER_NAME, playerId, setFriendMatch, setPulse } from "@/lib/friend-state";
 import { coverOf, loadBook } from "@/lib/deck-book";
-import { accountCover } from "@/lib/account-store";
+import { accountCover, savedAccount } from "@/lib/account-store";
 import { artSrc } from "@/lib/catalog";
 import { tr, useLang } from "@/lib/i18n";
 import { playUi } from "@/lib/sfx";
@@ -42,7 +42,7 @@ export function FriendPulse() {
         const where = currentMode();
         const profile = JSON.stringify({ ...shareable(loadProfile()), collection: collectionStat(collectionOwned(ownedIds())) });
         const fresh = profile !== sentProfile.current;
-        const got = await pulse({ data: { id, cover: accountCover() ?? (entry ? coverOf(entry) : null), ...where, ...(fresh ? { profile } : {}) } });
+        const got = await pulse({ data: { id, cover: accountCover() ?? (entry ? coverOf(entry) : null), name: savedAccount()?.displayName ?? null, ...where, ...(fresh ? { profile } : {}) } });
         if (got.ok && fresh) sentProfile.current = profile;
         if (stop || !got.ok) return;
         const at = Date.now();
@@ -112,7 +112,7 @@ export function FriendPulse() {
           <span className="fr-invite-face" style={art ? { backgroundImage: `url(${art})` } : undefined} />
           <div className="fr-invite-text">
             <b>
-              {tr(PLAYER_NAME)} <i>{top.from}</i>
+              {top.name ? top.name : tr(PLAYER_NAME)} <i>{top.from}</i>
             </b>
             <span>{tr("mời bạn vào trận")}</span>
           </div>

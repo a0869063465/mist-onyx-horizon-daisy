@@ -24,6 +24,8 @@ export function playerId(): string {
 
 /** Tên hiện trên danh sách (chủ game 31/10: chưa có hệ thống tên). */
 export const PLAYER_NAME = "Người chơi";
+/** Tên hiển thị của một người chơi (chủ game 30/11); chưa đặt thì "Người chơi". */
+export const playerLabel = (name: string | null | undefined) => (name && name.trim() ? name : PLAYER_NAME);
 
 export const MODE_LABELS: Record<FriendMode, string> = {
   ai: "Vs Máy",

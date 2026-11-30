@@ -14,7 +14,7 @@ import { loadFriendMatch } from "@/lib/friend-state";
 import { START_RANK, rankFrame, rankLabel } from "@/lib/rank";
 import { playerId } from "@/lib/friend-state";
 import { FriendProfile } from "@/components/friend-profile";
-import { ACCOUNT_EVENT, accountCover } from "@/lib/account-store";
+import { ACCOUNT_EVENT, accountCover, savedAccount } from "@/lib/account-store";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [{ name: "theme-color", content: "#0b1b2c" }] }),
@@ -111,12 +111,14 @@ function Home() {
   }
   const [mine, setMine] = useState<string | null>(null);
   const [face, setFace] = useState<string | null>(null);
+  const [myName, setMyName] = useState<string | null>(null);
   useEffect(() => {
     // Ảnh đại diện: avatar của tài khoản; chưa có thì ảnh bìa bộ bài đang dùng (chủ game 30/11).
     const show = () => {
       const book = loadBook();
       const entry = book.decks.find(row => row.n === book.active) ?? book.decks[0];
       setFace(accountCover() ?? (entry ? coverOf(entry) : null));
+      setMyName(savedAccount()?.displayName ?? null);
     };
     show();
     window.addEventListener(ACCOUNT_EVENT, show);
@@ -191,7 +193,7 @@ function Home() {
           <b className="lobby-coin-num" style={{ left: h(280), top: h(-107), fontSize: h(45) }} title={tr("Sao hiếm — sắp có")}>0</b>
 
           <button type="button" className="lobby-profile" onClick={() => { playUi("select"); setMine(playerId()); }} aria-label={tr("Hồ sơ")}>
-            <span className="lobby-name" style={{ top: h(4), right: h(172), fontSize: h(56) }}>{tr("Người chơi")}</span>
+            <span className="lobby-name" style={{ top: h(4), right: h(172), fontSize: h(56) }}>{myName ? myName : tr("Người chơi")}</span>
             <span className="lobby-rank" style={{ top: h(76), right: h(165), fontSize: h(49) }}>{tr(rankLabel(START_RANK.tier, START_RANK.level))}</span>
             {(() => {
               // Ô trống của khung khớp đúng chỗ ảnh đại diện (102 đơn vị), khung nhô ra ngoài theo tỉ lệ.

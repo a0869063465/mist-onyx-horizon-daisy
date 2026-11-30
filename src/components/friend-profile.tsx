@@ -38,7 +38,7 @@ const percent = (have: number, total: number) => (total ? Math.floor((have / tot
  * phần đầu (bố cục Tổng quan cũ) luôn hiện, 3 tab dưới cùng: Lịch sử đấu, Chỉ số, Bộ sưu tập. Chỉ tính trận với người.
  */
 export function FriendProfile({ friend, onClose }: { friend: string; onClose: () => void }) {
-  const [view, setView] = useState<{ cover: string | null; mode: FriendMode | null; profile: Profile } | null | "fail">(null);
+  const [view, setView] = useState<{ cover: string | null; name: string | null; mode: FriendMode | null; profile: Profile } | null | "fail">(null);
   const [tab, setTab] = useState<Tab>("overview");
   const [menu, setMenu] = useState<string | null>(null);
   const [deck, setDeck] = useState<{ label: string; cards: DeckLite } | null>(null);
@@ -67,7 +67,7 @@ export function FriendProfile({ friend, onClose }: { friend: string; onClose: ()
       .then((got) => {
         if (stop) return;
         if (!got.ok) setView("fail");
-        else setView({ cover: got.cover, mode: got.mode, profile: cleanProfile(got.profile) ?? EMPTY_PROFILE });
+        else setView({ cover: got.cover, name: got.name, mode: got.mode, profile: cleanProfile(got.profile) ?? EMPTY_PROFILE });
       })
       .catch(() => !stop && setView("fail"));
     return () => {
@@ -97,8 +97,10 @@ export function FriendProfile({ friend, onClose }: { friend: string; onClose: ()
   const ready = view && view !== "fail" ? view : null;
   const profile = ready?.profile ?? EMPTY_PROFILE;
   const best = favourites(profile);
-  const bg = ready?.cover ? artSrc(ready.cover, 1) : null;
+  // Ảnh đại diện = avatar (hoặc ảnh bìa cũ); nền mờ = quái của bộ bài hay dùng nhất (chủ game 30/11).
+  const face = ready?.cover ? artSrc(ready.cover, 1) : null;
   const pet = best.cover ? artSrc(best.cover, 1) : null;
+  const bg = pet ?? (ready?.cover && !ready.cover.startsWith("avatar:") ? face : null);
   const col = profile.collection;
   const albumsDone = col ? col.albums.filter((row) => row.total > 0 && row.have >= row.total).length : 0;
   const games = profile.recent.filter((game) => filter === "all" || game.mode === filter);
@@ -134,12 +136,12 @@ export function FriendProfile({ friend, onClose }: { friend: string; onClose: ()
       </header>
       <section className="fp-top">
         <span className="fp-face">
-          <span className="fp-pic" style={bg ? { backgroundImage: `url(${bg})` } : undefined} />
+          <span className="fp-pic" style={face ? { backgroundImage: `url(${face})` } : undefined} />
           <em>1</em>
           {own ? <button type="button" className="fp-change" aria-label={tr("Đổi avatar")} onClick={() => { setChangeNote(""); setChanging(true); }} /> : null}
         </span>
         <div className="fp-id">
-          <h2>{tr(PLAYER_NAME)}</h2>
+          <h2>{ready?.name ? ready.name : tr(PLAYER_NAME)}</h2>
           <span className="fp-rank">{tr(rankLabel(START_RANK.tier, START_RANK.level))}</span>
           <i>#{friend}</i>
           <span className={`fr-state${ready?.mode ? " is-play" : ""}`}>
@@ -211,7 +213,7 @@ export function FriendProfile({ friend, onClose }: { friend: string; onClose: ()
                             aria-label={tr("Bộ bài của bạn")}
                             onClick={() => {
                               setMenu(null);
-                              if (game.mine) setDeck({ label: PLAYER_NAME, cards: game.mine });
+                              if (game.mine) setDeck({ label: ready?.name ? ready.name : PLAYER_NAME, cards: game.mine });
                             }}
                           >
                             <svg viewBox="0 0 24 24" aria-hidden="true">
