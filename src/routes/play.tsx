@@ -1199,6 +1199,29 @@ function aimPoint(state: Duel, pending: Duel["pending"], viewer: Side): { x: num
   return null;
 }
 
+/**
+ * Chị em Harpie chung máu: skill chỉ đánh 1 lá thì hiệu ứng skill chỉ nổ trên lá bị nhắm, 2 lá còn lại chỉ hiện số sát thương
+ * (chủ game 30/11). Trả về các ô (làm tròn) của lá chung nhóm với mục tiêu, trừ chính mục tiêu.
+ */
+function kinMateSpots(state: Duel, pending: Duel["pending"], viewer: Side): Set<string> {
+  const out = new Set<string>();
+  const uid = pending && (pending.kind === "beam" || pending.kind === "gnaw-skill" || pending.kind === "spell" || pending.kind === "melee" || pending.kind === "gnaw")
+    ? (pending.kind === "melee" || pending.kind === "gnaw" ? pending.defender : pending.target)
+    : "";
+  if (!uid) return out;
+  for (const side of [0, 1] as const) {
+    const field = state.players[side].field;
+    const target = field.find((mon) => mon?.uid === uid);
+    if (!target?.kin) continue;
+    field.forEach((mon, index) => {
+      if (!mon || mon.uid === uid || mon.kin?.id !== target.kin!.id) return;
+      const spot = SLOT_POS[screenSide(side, viewer)][index];
+      if (spot) out.add(`${Math.round(spot.x)}-${Math.round(spot.y)}`);
+    });
+  }
+  return out;
+}
+
 type LaserDrop = { key: string; from: number; to: number; x: number; y: number; spot: "self" | "target" };
 
 function gazeShot(prev: Duel) {
@@ -4268,8 +4291,12 @@ function PlayPage() {
         seen.add(key);
         hits.push(point);
       };
-      if (shown) for (const hit of shown.floaters) if (!hit.heal) add(hit);
-      if (shown) for (const fall of shown.falls) add(fall.floater);
+      const kinSkip = kinMateSpots(finished ? prev : duel, finished ? prev.pending : duel.pending, viewerNow);
+      const addHit = (point: { x: number; y: number; spot?: "self" | "target" }) => {
+        if (!kinSkip.has(`${Math.round(point.x)}-${Math.round(point.y)}`)) add(point);
+      };
+      if (shown) for (const hit of shown.floaters) if (!hit.heal) addHit(hit);
+      if (shown) for (const fall of shown.falls) addHit(fall.floater);
       if (hits.length === 0) add(aimPoint(started ? duel : prev, started ? duel.pending : prev.pending, viewerNow));
       if (look === "spell" && hits.length === 0) {
         const aim = duel.skill?.aim;
