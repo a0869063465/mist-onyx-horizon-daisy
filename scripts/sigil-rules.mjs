@@ -60,6 +60,16 @@ test("Quái không phải chim/rồng không kích ấn", () => {
   assert.equal(sig(t, 0), 1);
 });
 
+test("Mọi lá trong danh sách chim/rồng (NEST_KINDS) đều kích ấn, kể cả Long thần hoàn (30/11)", () => {
+  for (const id of ["long-than-hoan", "mat-do-tan-pha", "thuong-quan-long", "trai-tim-hai-long", "chien-binh-rong"]) {
+    const s = board({}, {});
+    const withSig = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, sigils: 1 } : p)) };
+    const t = call(withSig, 0, id, 0);
+    assert.ok(t.players[0].field[0], id + ": " + t.live);
+    assert.equal(sig(t, 0), 0, id + " phải kích ấn: " + t.live);
+  }
+});
+
 test("Mỗi con chỉ kích 1 ấn; Điểu long nhỏ thứ hai kích ấn cũ rồi đặt ấn mới", () => {
   const s = board({}, {});
   const withSig = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, sigils: 2 } : p)) };

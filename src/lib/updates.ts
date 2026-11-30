@@ -1175,13 +1175,23 @@ export const PENDING_NOTES: string[] = [
   "Thêm lá Điểu long nhỏ: 1 sao, 2 mana, công 3, thủ 1, thủ phép 1, máu 3. Điểu long ấn để lại dấu ấn trên ô thành, chim hoặc rồng đồng minh triệu hồi sau đó kích ấn và thu lại 1 mana.",
   "Xáo bài đầu trận không còn bị các lá nghiêng của 3 lá chia đầu che. Các lá chờ tới lượt bay giờ ẩn cho tới lúc bay.",
   "Điểu long nhỏ: khi triệu hồi, đưa 1 lá rồng hoặc chim ngẫu nhiên trong bộ bài lên trên cùng xấp bài. Xấp bài loé lên khi lá được đưa lên.",
-  "Lính chiến đá khổng lồ bị Giải giới giữ thủ và thủ phép đã mòn, không mòn thêm cho tới khi hết Giải giới.",  "Chị em Harpie: Càng xinh đẹp từ lá phép như Giáp cơ khí vào cả nhóm ngay lúc dùng. Hấp thụ ma pháp nuốt Giáp cơ khí không còn cộng thêm công, máu và hiệu ứng hồi máu.",
+  "Lính chiến đá khổng lồ bị Giải giới giữ thủ và thủ phép đã mòn, không mòn thêm cho tới khi hết Giải giới.",
+  "Chị em Harpie: Càng xinh đẹp từ lá phép như Giáp cơ khí vào cả nhóm ngay lúc dùng. Hấp thụ ma pháp nuốt Giáp cơ khí không còn cộng thêm công, máu và hiệu ứng hồi máu.",
   "Thổi bay không còn dùng âm khống chế: lúc chọn, lúc thi triển và lúc huỷ phép đều dùng âm hoá giải.",
   "Lá phép bị Thổi bay huỷ trên tay đối thủ giờ nhấc lên, bay vòng cung và cháy tan như lá bị bỏ.",
+  "Skill chỉ đánh 1 chị em Harpie thì hiệu ứng skill chỉ nổ trên lá bị nhắm. Hai chị em còn lại chỉ hiện số sát thương.",
+  "Nội tại tự kích hoạt (Long thần hoàn đủ 3 sao, Càng xinh đẹp, Kẻ giám hộ linh hồn, Đấu sĩ bò tót…) loé sáng trước, rồi mới hiện số tăng và hiệu ứng. Quái ẩn lật bình thường không loé nữa.",
+  "Kiếm vương của Long thần hoàn và Máu chiến: ngay khi đòn đánh lao lên chờ trong chuỗi, quái bị nhắm đã mất skill bị động (Kiếm vương mất cả thủ và thủ phép), đánh xong thì trở lại.",
+  "Phượng hoàng long thần hiệu: bỏ lá chắn và +1 công, thay bằng +4 thủ đến đòn đánh tiếp theo; vẫn có đòn đánh phép.",
+  "Chữ \"đòn đánh phép\" trong mô tả lá có màu hồng tím như viền lá dung hợp. \"Đòn tấn công\", \"ra đòn\", \"trả đòn\", \"gem\", \"long thần\", \"harpie\", \"chị em\", \"hiệp sĩ\" cũng được tô màu giống tên chính thức.",
+  "Bấm vào Long thần hoàn đang biến hình thì bảng thông tin hiện tên và chữ của lá phép đang biến. Hình vẫn là hình lá quái trên sân, chỉ số vẫn là số thật.",
+  "Dấu ấn của Điểu long nhỏ giờ kích bằng mọi lá trong danh sách chim và rồng (kể cả Long thần hoàn, Mắt đỏ, Thương quản long, Trái tim hải long, Chiến binh rồng), cùng danh sách với lúc đưa lá lên trên cùng xấp bài.",
+  "Long thần hoàn ra đòn xong về dạng cơ bản cũng là đổi dạng: Linh hoạt hồi 1 máu và +1 công cho đòn kế. Huy sư long thần hiệu tự về dạng cơ bản nên nhận Linh hoạt thêm lần nữa.",
+  "Đối thủ dung hợp thì bạn thấy cả cảnh dung hợp (nhanh hơn một chút), các lá nguyên liệu lộ mặt, rồi màn xem quái mới đọc được nhưng không có nút. Bấm vào, hoặc khi đối thủ hành động tiếp, thì thoát ra sân.",
   "Vào game phải đăng ký hoặc đăng nhập lần đầu (tên tài khoản và mật khẩu từ 6 ký tự, có email), rồi tạo nhân vật: chọn avatar, đặt tên hiển thị hoặc bấm xúc xắc để lấy tên ngẫu nhiên. Các lần sau vào thẳng game.",
   "Cài đặt có nút Đăng xuất (có hỏi lại). Đăng xuất sẽ cất dữ liệu trên máy vào tài khoản, đăng nhập lại là có.",
   "Avatar đã chọn hiện ở ô đại diện màn chính, hồ sơ và danh sách bạn bè, người khác cũng thấy. Vào hồ sơ của mình, bấm vào ảnh đại diện để đổi avatar.",
-  "Tên hiển thị hiện ở màn chính, hồ sơ, danh sách bạn bè, bảng xếp hạng và lời mời vào trận. Hồ sơ có nền mờ là quái của bộ bài hay dùng nhất. Avatar còn hiện ở bảng kết quả cuối trận."
+  "Tên hiển thị hiện ở màn chính, hồ sơ, danh sách bạn bè, bảng xếp hạng và lời mời vào trận. Hồ sơ có nền mờ là quái của bộ bài hay dùng nhất. Avatar còn hiện ở bảng kết quả cuối trận.",
 ];
 
 function remarkOf(notes: string[]) {

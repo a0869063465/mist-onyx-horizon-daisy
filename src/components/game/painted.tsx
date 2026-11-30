@@ -4,7 +4,7 @@ import { parseCopy } from "@/lib/copy-mark";
 import { FUSIONS } from "@/lib/fusion";
 import { tr, useLang } from "@/lib/i18n";
 
-type Ink = "mon" | "spell" | "skill" | "atk" | "star1" | "star2" | "star3" | "star4" | "hide" | "sys" | "tru" | "phys" | "ward" | "fuse" | "mana";
+type Ink = "mon" | "spell" | "skill" | "atk" | "star1" | "star2" | "star3" | "star4" | "hide" | "sys" | "tru" | "phys" | "ward" | "fuse" | "mana" | "mag";
 
 const FUSED = new Set(FUSIONS.map((recipe) => recipe.result));
 
@@ -61,6 +61,28 @@ NOTICE_RULES.push(
   { text: "giải phóng cầu ma lực", ink: "skill" },
   { text: "Cầu ma lực", ink: "mana" },
   { text: "cầu ma lực", ink: "mana" },
+  // Cách ghi cùng nghĩa (chủ game duyệt 30/11): chỉ cần chỉ đúng đối tượng, không cần khớp tên chính thức.
+  // "đòn đánh phép" (hồng tím, màu glow lá dung hợp); "sát thương phép" giữ màu skill. Dài hơn thì thắng ("đòn đánh phép" > "đòn đánh").
+  { text: "keyword đòn đánh phép", ink: "mag" },
+  { text: "đòn đánh phép", ink: "mag" },
+  { text: "Đòn đánh phép", ink: "mag" },
+  { text: "đánh phép", ink: "mag" },
+  { text: "đòn tấn công", ink: "atk" },
+  { text: "Đòn tấn công", ink: "atk" },
+  { text: "đòn đánh", ink: "atk" },
+  { text: "Đòn đánh", ink: "atk" },
+  { text: "ra đòn", ink: "atk" },
+  { text: "Ra đòn", ink: "atk" },
+  { text: "trả đòn", ink: "atk" },
+  { text: "Trả đòn", ink: "atk" },
+  { text: "gem", ink: "mana" },
+  { text: "long thần", ink: "mon" },
+  { text: "Long thần", ink: "mon" },
+  { text: "harpie", ink: "mon" },
+  { text: "Harpie", ink: "mon" },
+  { text: "chị em", ink: "mon" },
+  { text: "hiệp sĩ", ink: "mon" },
+  { text: "Hiệp sĩ", ink: "mon" },
 );
 for (const card of [...MONSTERS, ...FORMS]) {
   for (const bit of parseCopy(card.skill)) {
