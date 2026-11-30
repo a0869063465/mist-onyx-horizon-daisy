@@ -459,7 +459,7 @@ const PEEK_TOP = 9;
 type FuseOpt = { uid: string; slot: 0 | 1 | 2 | 3 | 4 | 5; resultId: string; cost: number; set?: { mats: FuseMat[] } };
 /** Dung hợp từ lá giống nhau: hình và chỗ của từng nguyên liệu ngoài lá đang kéo, để cảnh dung hợp bay đúng. */
 type FuseMatShow = { src: string; spot: BoardSpot; uid?: string; index?: number };
-type FuseShow = { kin?: BoardSpot[]; index: number; uid: string; slot: 0 | 1 | 2 | 3 | 4 | 5; resultId: string; phase: FusePhase; n: number; a: BoardSpot; b: BoardSpot; at: BoardSpot; third?: string; c?: BoardSpot; set?: { mats: FuseMatShow[] } };
+type FuseShow = { foe?: { srcs: string[]; ev: number }; kin?: BoardSpot[]; index: number; uid: string; slot: 0 | 1 | 2 | 3 | 4 | 5; resultId: string; phase: FusePhase; n: number; a: BoardSpot; b: BoardSpot; at: BoardSpot; third?: string; c?: BoardSpot; set?: { mats: FuseMatShow[] } };
 
 /** The rays of the fusion flash: angle (deg), length and thickness (vmin), delay (ms). */
 const FUSE_RAYS = [
@@ -468,6 +468,10 @@ const FUSE_RAYS = [
 ] as const;
 
 /** Where an element sits on the board, as a card spot. */
+function srcsOk(show: { foe?: { srcs: string[] } }): boolean {
+  return Boolean(show.foe && show.foe.srcs.length >= 1);
+}
+
 function boardSpot(el: Element | null, fallback: BoardSpot): BoardSpot {
   const board = document.querySelector(".board")?.getBoundingClientRect();
   if (!board || !el) return fallback;
@@ -3227,7 +3231,8 @@ function PlayPage() {
       const wasFoe = prev.players[foeSide];
       const nowFoe = duel.players[foeSide];
       const known = new Set(wasFoe.field.map((mon) => mon?.uid));
-      if (nowFoe.reserve.length < wasFoe.reserve.length) {
+      const foeFused = (duel.events ?? []).some((row) => row.kind === "fuse" && row.ok && row.actor === foeSide && !(prev.events ?? []).some((old) => old.id === row.id));
+      if (nowFoe.reserve.length < wasFoe.reserve.length && !foeFused) {
         nowFoe.field.forEach((mon, index) => {
           if (mon && !known.has(mon.uid) && !(mon.lurk) && !seaVeiled(duel, me, mon.uid)) {
             born.push({ id: (flightId.current += 1), side: "foe", delay: 0, play: "mon", slot: `${screenSide(foeSide, me)}-${index}` });
@@ -3588,6 +3593,42 @@ function PlayPage() {
     if (castNow?.cardId && !equipNow && prev.mid === duel.mid && duel.step !== "respond" && prev.step !== "respond") {
       setCastShow({ key: castNow.id, id: castNow.cardId });
       playLine("cast");
+    }
+    // Đối thủ dung hợp (chủ game 30/11): máy mình chỉ biết khi họ xác nhận, nên dựng lại cảnh dung hợp (nguyên liệu lộ mặt, nhanh hơn
+    // một chút), tới màn xem lá mới: đọc được, không có nút; bấm hoặc đối thủ hành động tiếp thì thoát.
+    const foeFuse = (() => {
+      if (tutorial || duel.mode === "test" || duel.mode === "hotseat" || prev.mid !== duel.mid) return null;
+      const known = new Set((prev.events ?? []).map((row) => row.id));
+      const row = (duel.events ?? []).find((one) => !known.has(one.id) && one.ok && one.kind === "fuse" && one.actor !== viewerNow);
+      if (!row) return null;
+      const side = row.actor as Side;
+      const was = prev.players[side].field;
+      const now = duel.players[side].field;
+      const gone = was.flatMap((mon, index) => (mon && !now.some((one) => one?.uid === mon.uid) ? [{ mon, index }] : []));
+      const born = now.flatMap((mon, index) => (mon && !was.some((one) => one?.uid === mon.uid) ? [{ mon, index }] : []));
+      if (!born.length) return null;
+      const resultId = born.length >= 3 || isSister(born[0].mon.cardId) ? SISTERS_CARD : born[0].mon.cardId;
+      const srcs = [...(row.cardId ? [artSrc(row.cardId, 1)] : []), ...gone.map(({ mon }) => artSrc(mon.cardId, mon.level ?? 1))].filter(Boolean) as string[];
+      const spot = (index: number, fallback: BoardSpot) => boardSpot(document.querySelector(`[data-slot="${screenSide(side, viewerNow)}-${index}"]`), fallback);
+      const at = spot(born[0].index, { x: 50, y: 30, w: 18 });
+      return {
+        index: -1,
+        uid: gone[0]?.mon.uid ?? born[0].mon.uid,
+        slot: born[0].index as 0 | 1 | 2 | 3 | 4 | 5,
+        resultId,
+        phase: "lift" as const,
+        n: Date.now(),
+        a: boardSpot(document.querySelector(".foe-fan img"), { x: 62, y: 8, w: 14 }),
+        b: gone[0] ? spot(gone[0].index, at) : at,
+        c: gone[1] ? spot(gone[1].index, at) : undefined,
+        at,
+        foe: { srcs, ev: (duel.events ?? []).length },
+      } satisfies FuseShow;
+    })();
+    if (foeFuse && srcsOk(foeFuse)) {
+      setKinAt(0);
+      setPeekAt(0);
+      setFuseShow(foeFuse);
     }
     // K4 (chủ game 14/11): đối thủ vừa dùng một phép hay một kỹ năng (vào chuỗi hay không): bảng ghi tên và việc nó làm.
     const foeAct = (() => {
@@ -4616,13 +4657,20 @@ function PlayPage() {
     if (!fuseShow || fuseShow.phase === "reveal" || fuseShow.phase === "rows" || fuseShow.phase === "land") return;
     if (fuseShow.phase === "lift") playCue("fuseRite");
     const phase = fuseShow.phase;
-    const [wait, after] = FUSE_BEATS[phase];
+    const [wait0, after] = FUSE_BEATS[phase];
+    // Cảnh của đối thủ chạy nhanh hơn một chút (chủ game 30/11).
+    const wait = fuseShow.foe ? Math.round(wait0 * 0.7) : wait0;
     const timer = window.setTimeout(
       () => setFuseShow((current) => (current && current.n === fuseShow.n && current.phase === phase ? { ...current, phase: after } : current)),
       wait,
     );
     return () => window.clearTimeout(timer);
   }, [fuseShow?.n, fuseShow?.phase]);
+
+  // Màn xem dung hợp của đối thủ tự thoát khi họ hành động tiếp.
+  useEffect(() => {
+    if (fuseShow?.foe && (duel?.events?.length ?? 0) > fuseShow.foe.ev) setFuseShow(null);
+  }, [duel?.events?.length, fuseShow?.foe]);
 
   // The picked card in hand goes back when the priority, the step or the round changes.
   useEffect(() => setHandPick(null), [duel?.turn, duel?.step, duel?.round]);
@@ -8035,7 +8083,7 @@ function PlayPage() {
   const fuseThird = fuseShow?.third ? you.field.find((mon) => mon?.uid === fuseShow.third) ?? null : null;
   const fuseBorn = fuseShow ? previewMon(duel, viewer, { id: fuseShow.resultId, hp: monsterCard(fuseShow.resultId)?.hp ?? 1, maxHp: monsterCard(fuseShow.resultId)?.hp ?? 1 }) : null;
   // Dung hợp xong thì phải triệu hồi quái mới (chủ game 28/10): bảng không đóng được, nút Triệu hồi hiện mũi tên chọn hàng.
-  const fuseRows = fuseShow?.phase === "reveal" || fuseShow?.phase === "rows" ? { front: rowSlot("front", fuseAt(fuseShow)), back: rowSlot("back", fuseAt(fuseShow)) } : null;
+  const fuseRows = !fuseShow?.foe && (fuseShow?.phase === "reveal" || fuseShow?.phase === "rows") ? { front: rowSlot("front", fuseAt(fuseShow)), back: rowSlot("back", fuseAt(fuseShow)) } : null;
   /** Dung hợp xong (chủ game 13/11): xem bảng của quái mới (reveal), bấm ra ngoài thì chọn hàng trên / dưới (rows), rồi đáp xuống ô. */
   const fuseLand = (row: SummonRow) => {
     if (!fuseShow || !fuseRows) return;
@@ -10661,6 +10709,13 @@ function PlayPage() {
         </div>
         {fuseShow ? (
           <div className={`fuse3d is-${fuseShow.phase}`}>
+            {fuseShow.foe && (fuseShow.phase === "lift" || fuseShow.phase === "clash" || fuseShow.phase === "apart" || fuseShow.phase === "swirl" || fuseShow.phase === "flash") ? (
+              <FuseDance a={fuseShow.a} b={fuseShow.b} c={fuseShow.foe.srcs[2] ? fuseShow.c : undefined}>
+                {fuseShow.foe.srcs.slice(0, 3).map((src, i) => (
+                  <FusePic key={i} src={src} />
+                ))}
+              </FuseDance>
+            ) : null}
             {(fuseShow.phase === "lift" || fuseShow.phase === "clash" || fuseShow.phase === "apart" || fuseShow.phase === "swirl" || fuseShow.phase === "flash") && fuseHeld && fuseShow.set && fuseShow.set.mats.length ? (
               <FuseDance a={fuseShow.a} b={fuseShow.b} c={fuseShow.set.mats[1] ? fuseShow.c : undefined}>
                 {[
@@ -10703,7 +10758,8 @@ function PlayPage() {
                 className="fuse3d-catch"
                 onClick={() => {
                   setPeekAt(0);
-                  setFuseShow({ ...fuseShow, phase: "rows" });
+                  if (fuseShow.foe) setFuseShow(null);
+                  else setFuseShow({ ...fuseShow, phase: "rows" });
                 }}
               />
             ) : null}
@@ -10722,7 +10778,10 @@ function PlayPage() {
                 ))}
               </>
             ) : null}
-            {kinOn && fuseShow.phase === "reveal" ? (
+            {kinOn && fuseShow.phase === "reveal" && fuseShow.foe ? (
+              <i className="fuse3d-catch" onClick={() => setFuseShow(null)} />
+            ) : null}
+            {kinOn && fuseShow.phase === "reveal" && !fuseShow.foe ? (
               <>
                 <div className="kin-arrows">
                   {KIN_FACES.map((id) => (

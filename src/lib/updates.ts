@@ -1185,6 +1185,7 @@ export const PENDING_NOTES: string[] = [
   "Chữ \"đòn đánh phép\" trong mô tả lá có màu hồng tím như viền lá dung hợp. \"Đòn tấn công\", \"ra đòn\", \"trả đòn\", \"gem\", \"long thần\", \"harpie\", \"chị em\", \"hiệp sĩ\" cũng được tô màu giống tên chính thức.",
   "Bấm vào Long thần hoàn đang biến hình thì bảng thông tin hiện tên và chữ của lá phép đang biến. Hình vẫn là hình lá quái trên sân, chỉ số vẫn là số thật.",
   "Long thần hoàn ra đòn xong về dạng cơ bản cũng là đổi dạng: Linh hoạt hồi 1 máu và +1 công cho đòn kế. Huy sư long thần hiệu tự về dạng cơ bản nên nhận Linh hoạt thêm lần nữa.",
+  "Đối thủ dung hợp thì bạn thấy cả cảnh dung hợp (nhanh hơn một chút), các lá nguyên liệu lộ mặt, rồi màn xem quái mới đọc được nhưng không có nút. Bấm vào, hoặc khi đối thủ hành động tiếp, thì thoát ra sân.",
 ];
 
 function remarkOf(notes: string[]) {
