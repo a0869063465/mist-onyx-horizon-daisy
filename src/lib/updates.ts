@@ -1171,6 +1171,7 @@ export const PENDING_NOTES: string[] = [
   "Bất khả xâm phạm của Trái tim của thiên sứ có hiệu ứng riêng: lửa dựng viền lúc nhận, viền lửa lặp quanh lá suốt chuỗi, mỗi đòn chạm thì nổ một lần rồi mờ dần. Mọi lần vào ra đều hiện dần và mờ dần.",
   "Đổi ảnh lá phép Bẫy thú, Mưa ma thuật và Đòn cuối cùng.",
   "Thêm lá Điểu long nhỏ: 1 sao, 2 mana, công 3, thủ 1, thủ phép 1, máu 3. Điểu long ấn để lại dấu ấn trên ô thành, chim hoặc rồng đồng minh triệu hồi sau đó kích ấn và thu lại 1 mana.",
+  "Điểu long nhỏ: khi triệu hồi, đưa 1 lá rồng hoặc chim ngẫu nhiên trong bộ bài lên trên cùng xấp bài. Xấp bài loé lên khi lá được đưa lên.",
 ];
 
 function remarkOf(notes: string[]) {
