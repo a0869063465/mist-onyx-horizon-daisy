@@ -13,6 +13,15 @@ const FLIGHT_MS = 620;
 const TURN = 0.48;
 const PERSPECTIVE = "perspective(700px)";
 
+/**
+ * Lá chờ tới lượt bay (delay > 0) không được nằm sẵn trên xấp: `fill: "both"` giữ khung đầu (lá nghiêng, phóng to) hiện
+ * suốt thời gian chờ, che cả hiệu ứng xáo bài đầu trận (chủ game 30/11). Ẩn lá tới lúc nó bắt đầu bay.
+ */
+function hideUntil(el: HTMLElement, delayMs: number) {
+  if (delayMs <= 0) return;
+  el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: delayMs });
+}
+
 /** Scroll the hand strip so the card is fully in view, at once, before anything is measured. */
 function bringIntoView(card: HTMLElement) {
   const strip = card.closest<HTMLElement>(".hand");
@@ -61,6 +70,7 @@ function MyFlight({ flight, onDone }: { flight: DrawFlight; onDone: (id: number)
     const early = at(0.36);
     const mid = at(0.58);
     const timing = { duration: FLIGHT_MS, delay: flight.delay * 1000, fill: "both" as const };
+    hideUntil(el, flight.delay * 1000);
     const fly = el.animate(
       [
         { transform: `${PERSPECTIVE} translate(${dx}px, ${dy}px) scale(${s0}) rotateX(16deg) rotateZ(-5deg) rotateY(0deg)`, offset: 0, easing: "cubic-bezier(0.3, 0.55, 0.6, 1)" },
@@ -143,6 +153,7 @@ function FoeFlight({ flight, onDone }: { flight: DrawFlight; onDone: (id: number
     const s0 = from.width / (to.width || from.width);
     const lift = Math.min(50, Math.hypot(dx, dy) * 0.2);
     const timing = { duration: FLIGHT_MS * 0.85, delay: flight.delay * 1000, fill: "both" as const };
+    hideUntil(el, flight.delay * 1000);
     const fly = el.animate(
       [
         { transform: `${PERSPECTIVE} translate(${dx}px, ${dy}px) scale(${s0}) rotateX(-14deg) rotateZ(4deg)`, easing: "cubic-bezier(0.35, 0.1, 0.4, 1)" },
@@ -245,6 +256,7 @@ function FoePlay({ flight, onDone }: { flight: DrawFlight; onDone: (id: number) 
     const dy = from.top + from.height / 2 - cy;
     const s0 = from.width / w;
     const timing = { duration: 640, delay, fill: "both" as const };
+    hideUntil(el, delay);
     const fly = el.animate(
       [
         { transform: `${PERSPECTIVE} translate(${dx}px, ${dy}px) scale(${s0}) rotateX(-14deg) rotateZ(4deg)`, easing: "cubic-bezier(0.3, 0.1, 0.4, 1)" },
