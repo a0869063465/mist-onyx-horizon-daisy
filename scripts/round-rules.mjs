@@ -2008,6 +2008,20 @@ test("Giải giới: mọi lá có skill bị động/phản ứng đều có d�
   console.log(`     (giải giới: ${open} lá skill bị động chưa rà)`);
 });
 
+test("Giải giới Lính đá: thủ đã mòn giữ như máu, không ép đánh, không mòn thêm", () => {
+  const s = board({ 0: ["khong-lo-mot-mat", {}] }, { 0: ["linh-chien-da-khong-lo", { def: 1, mdef: 2 }] });
+  const cut = D.disarmMon(s, 1, uid(s, 1, 0), "Giải giới");
+  assert.equal(at(cut, 1, 0).def, 1);
+  assert.equal(at(cut, 1, 0).mdef, 2);
+  assert.equal(D.tauntWalls(cut, uid(cut, 0, 0)).length, 0, "không còn ép đánh");
+  const hit = drain(D.attackMonster({ ...cut, players: cut.players.map((p) => ({ ...p, orb: 5 })) }, uid(cut, 0, 0), uid(cut, 1, 0)));
+  const mon = at(hit, 1, 0);
+  if (mon) {
+    assert.equal(mon.def, 1, "không mòn thêm: " + hit.live);
+    assert.equal(mon.mdef, 2);
+  }
+});
+
 let failed = 0;
 test("Lính chiến đá khổng lồ (21/11): quái địch chỉ được chọn nó làm mục tiêu (đánh thường, đánh người chơi, kỹ năng); quái 5 sao không bị ép", () => {
   const s = board({ 0: ["khong-lo-mot-mat", { atk: 5, def: 2, hp: 10, maxHp: 10 }], 1: ["rong-con", {}] }, { 0: ["linh-chien-da-khong-lo", {}], 1: ["may-chem", {}] });
@@ -2063,25 +2077,25 @@ test("Khoá 1: quái bị khoá không chặn, không Trả đòn; hết đòn t
   const settle = (x) => { for (let i = 0; i < 6 && x.step === "respond"; i += 1) x = D.passResponse(x); return x; };
   let s = board({ 0: ["thien-su-vo-hinh"] }, { 0: ["rong-con", { atk: 2, def: 0, hp: 9, maxHp: 9 }], 1: ["may-chem", { atk: 2, def: 0, hp: 9, maxHp: 9 }] });
   const angel = uid(s, 0, 0);
-  assert.deepEqual(D.lockChoices(s, angel).sort(), [uid(s, 1, 0), uid(s, 1, 1)].sort());
-  const locked = D.lockStrike(s, angel, uid(s, 1, 0), (x) => D.attackFace(x, angel));
-  assert.equal(locked.hold?.seal?.uid, uid(s, 1, 0), locked.live);
-  assert.equal(at(locked, 1, 0).seal, angel);
+  assert.deepEqual(D.blockLockChoices(s, angel).sort(), [uid(s, 1, 0), uid(s, 1, 1)].sort());
+  const locked = D.blockLockStrike(s, angel, uid(s, 1, 0), (x) => D.attackFace(x, angel));
+  assert.equal(locked.hold?.blockLock?.uid, uid(s, 1, 0), locked.live);
+  assert.equal(at(locked, 1, 0).blockLock, angel);
   assert.equal(D.assignBlock(locked, uid(s, 1, 0)).hold?.blocker ?? null, null, "quái bị khoá không chặn được");
   const pile = D.pileLeft(s.players[0]);
   const done = settle(locked);
   assert.ok(done.players[1].hp < s.players[1].hp);
   assert.equal(D.pileLeft(done.players[0]), pile - 1, "Mũi tên thiên sứ rút 1 lá");
   assert.equal(done.players[0].draws, s.players[0].draws, "không tính lượt rút");
-  assert.equal(at(done, 1, 0).seal, undefined, "hết đòn thì gỡ khoá");
+  assert.equal(at(done, 1, 0).blockLock, undefined, "hết đòn thì gỡ khoá");
   const blocked = settle(D.assignBlock(D.attackFace(s, angel), uid(s, 1, 1)));
   assert.equal(blocked.players[1].hp, s.players[1].hp);
   assert.equal(D.pileLeft(blocked.players[0]), pile, "bị chặn hết thì không rút");
   const free = settle(D.attackMonster(s, angel, uid(s, 1, 0)));
   assert.ok(free.counterAsk, "không khoá thì mục tiêu được Trả đòn");
-  const sealed = settle(D.lockStrike(s, angel, uid(s, 1, 0), (x) => D.attackMonster(x, angel, uid(s, 1, 0))));
-  assert.ok(!sealed.counterAsk, "mục tiêu bị khoá thì không Trả đòn");
-  assert.equal(at(sealed, 1, 0).seal, undefined);
+  const blockLocked = settle(D.blockLockStrike(s, angel, uid(s, 1, 0), (x) => D.attackMonster(x, angel, uid(s, 1, 0))));
+  assert.ok(!blockLocked.counterAsk, "mục tiêu bị khoá thì không Trả đòn");
+  assert.equal(at(blockLocked, 1, 0).blockLock, undefined);
 });
 
 test("Song sát (25/11): 2 quái lần lượt ra đòn, thủ mất đúng phần đã chặn tới hết giao tranh; không chặn, không Trả đòn", () => {

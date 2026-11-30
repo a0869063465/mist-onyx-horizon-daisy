@@ -194,7 +194,7 @@ export type FieldMon = {
   lurk?: { left: number; wake?: number; ready?: boolean; hit?: boolean };
   /** Khoá 1 (chủ game 22/11): bị quái có keyword Khoá 1 khoá hành động trong hàng chờ đòn của nó (uid kẻ khoá). Là
    *  khống chế: không chặn, không Trả đòn, không làm gì; hết khi đòn đó xong hẳn. */
-  seal?: string;
+  blockLock?: string;
   /** Chị em Harpie (chủ game 26/11): 3 lá chung một bể máu, chỉ số, trạng thái và 1 lần tấn công mỗi vòng. `id` của
    *  nhóm, `n` số lá, `swung` = nhóm đã tấn công vòng này, `base`/`snap` = chỉ số và trạng thái chung lần đồng bộ trước
    *  (`settleKin`). */
@@ -338,7 +338,7 @@ export type Hold = {
    */
   eat?: { card: string; side: Side; back: Duel };
   /** Khoá 1 (chủ game 22/11): `by` (quái ra đòn) khoá hành động `uid` (1 quái địch) trong hàng chờ này. */
-  seal?: { by: string; uid: string };
+  blockLock?: { by: string; uid: string };
   /** Song sát (chủ game 25/11): chờ trong chuỗi; chuỗi nổ thì 2 quái của `side` lần lượt ra đòn lên `target`. */
   duo?: { side: Side; target: string; picks: DuoPick[] };
   /** Tấn công thần tốc (chủ game 29/11): chờ trong chuỗi; chuỗi nổ thì 1 quái của `side` ra đòn lên `target`. */
@@ -373,8 +373,8 @@ export type Duel = {
   skipped?: [boolean, boolean];
   /** Trả đòn: quái hàng trước vừa chịu đòn mà còn sống được đánh trả kẻ ra đòn (đánh thường hoặc kỹ năng). */
   counterAsk?: { uid: string; from: string; free?: boolean } | null;
-  /** Khoá 1 (chủ game 22/11): quái địch đã chọn khoá, chờ đòn kế tiếp của `by` vào hàng chờ (`lockStrike`). */
-  lockAim?: { by: string; uid: string } | null;
+  /** Khoá 1 (chủ game 22/11): quái địch đã chọn khoá, chờ đòn kế tiếp của `by` vào hàng chờ (`blockLockStrike`). */
+  blockLockAim?: { by: string; uid: string } | null;
   /** Bên đang Trả đòn bằng kỹ năng: xong thì quyền ở lại bên đó, như sau đòn của đối thủ. */
   countering?: Side | null;
   /** Trả đòn after a skill that landed on several (chủ game 29/10): the front-row monsters still to strike back at
@@ -1195,7 +1195,7 @@ function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
   const flashed = booms.length
     ? { ...dodged, boom: { id: (before.boom?.id ?? 0) + 1, uids: [...new Set(booms.map((row) => row.uid))], to: Object.fromEntries(booms.flatMap((row) => (row.to ? [[row.uid, row.to] as const] : []))) } }
     : dodged;
-  let after = settleSigils(before, withHoly(before, settleRescue(before, settleDragonCards(settleDragon(before, settleKin(settleRhino(settleWileCards(settleSeal(settleBird(settleWit(before, wearStones(settleMult(before, markTraps(before, markRites(before, settleLurk(markLurk(before, settleDisarm(settleBox(settleHoly(flashed))), event)), event), event)))))))), event.kind === "end-turn"))))));
+  let after = settleSigils(before, withHoly(before, settleRescue(before, settleDragonCards(settleDragon(before, settleKin(settleRhino(settleWileCards(settleBlockLock(settleBird(settleWit(before, wearStones(settleMult(before, markTraps(before, markRites(before, settleLurk(markLurk(before, settleDisarm(settleBox(settleHoly(flashed))), event)), event), event)))))))), event.kind === "end-turn"))))));
   if (strikeEvent(before, event) && !after.struck) after = { ...after, struck: true };
   const start = before.events?.length ?? 0;
   const current = after.events ?? [];
@@ -2685,7 +2685,7 @@ function isSea(id: string) {
 }
 
 function stuck(mon: FieldMon) {
-  return mon.stun > 0 || (mon.chain ?? 0) > 0 || Boolean(mon.seal) || Boolean(mon.stone);
+  return mon.stun > 0 || (mon.chain ?? 0) > 0 || Boolean(mon.blockLock) || Boolean(mon.stone);
 }
 
 /** Đôi mắt trấn giữ (chủ game 22/11). */
@@ -3364,7 +3364,8 @@ function applyIncoming(mon: FieldMon, amount: number, allies?: Array<FieldMon | 
   const spent = spendPartners(allies, partnerId(mon.cardId), bite);
   const left = bite - spent;
   const stored = mon.cardId === "kizuran" ? (mon.stored ?? 0) + left : mon.stored;
-  const stoneHit = TAUNTERS.has(mon.cardId) && before > 0 ? true : mon.stoneHit;
+  // Bị giải giới thì Tường thành tắt: không mòn thêm (chủ game 23/11, A2).
+  const stoneHit = TAUNTERS.has(mon.cardId) && before > 0 && !numb(mon) ? true : mon.stoneHit;
   return { mon: { ...mon, hp: before - left, stored, stoneHit }, bite, surplus };
 }
 
@@ -5575,7 +5576,7 @@ function answersLater(attacker: FieldMon, defender: FieldMon, meleeBlow: boolean
 function frontCounter(victim: FieldMon | null, attacker: FieldMon | null): victim is FieldMon {
   if (!victim || !attacker || victim.hp <= 0 || attacker.hp <= 0) return false;
   if (victim.row === "back" || attacker.row === "back" || victim.abroad !== undefined) return false;
-  if (victim.stun > 0 || victim.cage || (victim.chain ?? 0) > 0 || (victim.path ?? 0) > 0 || victim.seal || hexLocked(victim)) return false;
+  if (victim.stun > 0 || victim.cage || (victim.chain ?? 0) > 0 || (victim.path ?? 0) > 0 || victim.blockLock || hexLocked(victim)) return false;
   return true;
 }
 
@@ -6573,18 +6574,18 @@ function assignBlockCore(state: Duel, blockerUid: string, withSkill = false, bra
  * Khoá 1 (chủ game 22/11): quái có keyword Khoá 1 chọn 1 quái địch rồi mới đánh hoặc dùng skill; quái đó bị khoá hành
  * động suốt hàng chờ của đòn ấy. `act` là hành động đánh / skill như thường. Không khoá được thì chạy như thường.
  */
-export function lockStrike(state: Duel, attackerUid: string, foeUid: string | null, act: (state: Duel) => Duel): Duel {
+export function blockLockStrike(state: Duel, attackerUid: string, foeUid: string | null, act: (state: Duel) => Duel): Duel {
   if (!foeUid) return act(state);
   const side = ownerSide(state, attackerUid);
   const attacker = side === null ? null : state.players[side].field.find((mon) => mon?.uid === attackerUid) ?? null;
   const foe = side === null ? null : state.players[(1 - side) as Side].field.find((mon) => mon?.uid === foeUid && mon.hp > 0) ?? null;
   if (!attacker || !foe || !monKeywords(attacker).includes("khoa-1")) return act(state);
-  const next = act({ ...state, lockAim: { by: attackerUid, uid: foeUid } });
-  return next.lockAim ? { ...next, lockAim: null } : next;
+  const next = act({ ...state, blockLockAim: { by: attackerUid, uid: foeUid } });
+  return next.blockLockAim ? { ...next, blockLockAim: null } : next;
 }
 
 /** Quái có thể bị Khoá 1 bởi `attackerUid`: mọi quái địch còn sống. Rỗng thì không hỏi Khoá 1. */
-export function lockChoices(state: Duel, attackerUid: string): string[] {
+export function blockLockChoices(state: Duel, attackerUid: string): string[] {
   const side = ownerSide(state, attackerUid);
   const attacker = side === null ? null : state.players[side].field.find((mon) => mon?.uid === attackerUid) ?? null;
   if (side === null || !attacker || !monKeywords(attacker).includes("khoa-1")) return [];
@@ -6592,8 +6593,8 @@ export function lockChoices(state: Duel, attackerUid: string): string[] {
 }
 
 /** Máy chọn Khoá 1: quái hàng trước mạnh nhất có thể chặn hoặc Trả đòn (ưu tiên mục tiêu nếu nó Trả đòn được). */
-export function aiLockPick(state: Duel, attackerUid: string, targetUid: string | null): string | null {
-  const picks = lockChoices(state, attackerUid);
+export function aiBlockLockPick(state: Duel, attackerUid: string, targetUid: string | null): string | null {
+  const picks = blockLockChoices(state, attackerUid);
   if (!picks.length) return null;
   const side = ownerSide(state, attackerUid);
   if (side === null) return null;
@@ -6606,27 +6607,27 @@ export function aiLockPick(state: Duel, attackerUid: string, targetUid: string |
 }
 
 /** Áp Khoá 1 khi đòn của kẻ khoá vừa vào hàng chờ; gỡ khoá khi mọi thứ đã xong hẳn. */
-function settleSeal(state: Duel): Duel {
+function settleBlockLock(state: Duel): Duel {
   let next = state;
-  const aim = next.lockAim;
+  const aim = next.blockLockAim;
   if (aim) {
     const striker = pendingStriker(next);
     if (next.hold && striker?.uid === aim.by) {
       const side = ownerSide(next, aim.uid);
       const foe = side === null ? null : next.players[side].field.find((mon) => mon?.uid === aim.uid) ?? null;
       if (side !== null && foe) {
-        next = patch(next, side, { ...next.players[side], field: next.players[side].field.map((mon) => (mon?.uid === aim.uid ? { ...mon, seal: aim.by } : mon)) as Player["field"] });
-        next = note({ ...next, hold: next.hold ? { ...next.hold, seal: { by: aim.by, uid: aim.uid } } : next.hold }, `Khoá 1: ${cardOf(foe).name} bị khoá hành động.`);
+        next = patch(next, side, { ...next.players[side], field: next.players[side].field.map((mon) => (mon?.uid === aim.uid ? { ...mon, blockLock: aim.by } : mon)) as Player["field"] });
+        next = note({ ...next, hold: next.hold ? { ...next.hold, blockLock: { by: aim.by, uid: aim.uid } } : next.hold }, `Khoá 1: ${cardOf(foe).name} bị khoá hành động.`);
       }
     }
-    next = { ...next, lockAim: null };
+    next = { ...next, blockLockAim: null };
   }
-  const sealed = next.players.some((player) => player.field.some((mon) => mon?.seal));
-  if (!sealed || !settled(next)) return next;
+  const blockLocked = next.players.some((player) => player.field.some((mon) => mon?.blockLock));
+  if (!blockLocked || !settled(next)) return next;
   for (const side of [0, 1] as const) {
     const player = next.players[side];
-    if (!player.field.some((mon) => mon?.seal)) continue;
-    next = patch(next, side, { ...player, field: player.field.map((mon) => (mon?.seal ? { ...mon, seal: undefined } : mon)) as Player["field"] });
+    if (!player.field.some((mon) => mon?.blockLock)) continue;
+    next = patch(next, side, { ...player, field: player.field.map((mon) => (mon?.blockLock ? { ...mon, blockLock: undefined } : mon)) as Player["field"] });
   }
   return next;
 }
@@ -9509,8 +9510,9 @@ export function disarmMon(state: Duel, side: Side, uid: string, skill: string): 
     ...(now.cardId === "te-giac-be-con" ? { level: 1 } : {}),
     cardId: baseId,
     atk: card.atk,
-    def: card.def,
-    mdef: card.mdef,
+    // Lính chiến đá khổng lồ: thủ và thủ phép đã mòn giữ như máu (lấy số nhỏ hơn), không về gốc (chủ game 23/11, A2).
+    def: TAUNTERS.has(baseId) ? Math.min(card.def, now.def) : card.def,
+    mdef: TAUNTERS.has(baseId) ? Math.min(card.mdef, now.mdef) : card.mdef,
     maxHp: card.hp,
     hp,
     stance: "attack",
@@ -10677,7 +10679,7 @@ function settleWit(before: Duel, after: Duel): Duel {
 const KIN_SHARED = [
   "stun", "bleed", "curse", "vulnerable", "noBlock", "noCover", "chain", "gag", "buff", "erode", "wet", "poison", "blessAtk",
   "blessDmg", "lava", "nextDef", "blessDef", "blessMdef", "tempGuard", "raised", "aegis", "spellWard", "veil", "oath", "oathBack",
-  "hex", "seal", "shed", "wit", "beauty", "disarm", "level", "spring", "cheer", "fury", "stone", "gear", "cage", "cageHp", "cageMax", "safe", "soul",
+  "hex", "blockLock", "shed", "wit", "beauty", "disarm", "level", "spring", "cheer", "fury", "stone", "gear", "cage", "cageHp", "cageMax", "safe", "soul",
   "vows", "skillUp", "envHp", "armor", "envArmor", "envSkill", "path", "fed", "debt", "kGuard", "horn", "hornNew", "gaze", "bolt",
 ] as const;
 const KIN_STATS = ["hp", "maxHp", "atk", "def", "mdef"] as const;
@@ -14121,9 +14123,9 @@ function duoStrike(state: Duel, side: Side, pick: DuoPick, target: string, label
   const index = pick.act;
   if (!duoCanSkill(state, mon, index, target)) return note(state, `${label}: ${cardOf(mon).name} không bật được kỹ năng.`, "info");
   // Khống chế không ngăn Song sát (chủ game 25/11): gỡ tạm rồi trả lại sau đòn; đòn không tính hành động của vòng.
-  const kept = { stun: mon.stun, chain: mon.chain, seal: mon.seal, dim: mon.dim, path: mon.path, used: mon.used, knack: mon.knack };
+  const kept = { stun: mon.stun, chain: mon.chain, blockLock: mon.blockLock, dim: mon.dim, path: mon.path, used: mon.used, knack: mon.knack };
   const you = state.players[side];
-  const freedField = you.field.map((unit) => (unit?.uid === mon.uid ? { ...unit, stun: 0, chain: 0, seal: undefined, dim: false, path: 0 } : unit)) as Player["field"];
+  const freedField = you.field.map((unit) => (unit?.uid === mon.uid ? { ...unit, stun: 0, chain: 0, blockLock: undefined, dim: false, path: 0 } : unit)) as Player["field"];
   const open = patch(state, side, { ...you, field: freedField });
   const uid = mon.uid;
   const ran = lavaSkill(open, uid, (armed) => envGuard(armed, [uid], [], () => useSkillCore(armed, uid, target, index, true, null, false)));
@@ -15386,7 +15388,7 @@ export const HEART_CARD = "trai-tim-thien-su";
 /** Chỉ số và trạng thái Bất khả xâm phạm giữ nguyên (đòn đánh, skill, phép đổi gì cũng trả lại). */
 const HOLY_KEYS = [
   "hp", "maxHp", "atk", "def", "mdef", "raised", "buff", "cardId", "level", "stun", "bleed", "curse", "vulnerable", "noBlock",
-  "noCover", "chain", "gag", "erode", "wet", "poison", "hex", "stone", "shred", "cage", "cageHp", "cageMax", "seal", "seized",
+  "noCover", "chain", "gag", "erode", "wet", "poison", "hex", "stone", "shred", "cage", "cageHp", "cageMax", "blockLock", "seized",
   "aegis", "spellWard", "veil", "armor", "lure",
 ] as const;
 

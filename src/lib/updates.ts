@@ -1171,7 +1171,7 @@ export const PENDING_NOTES: string[] = [
   "Bất khả xâm phạm của Trái tim của thiên sứ có hiệu ứng riêng: lửa dựng viền lúc nhận, viền lửa lặp quanh lá suốt chuỗi, mỗi đòn chạm thì nổ một lần rồi mờ dần. Mọi lần vào ra đều hiện dần và mờ dần.",
   "Đổi ảnh lá phép Bẫy thú, Mưa ma thuật và Đòn cuối cùng.",
   "Thêm lá Điểu long nhỏ: 1 sao, 2 mana, công 3, thủ 1, thủ phép 1, máu 3. Điểu long ấn để lại dấu ấn trên ô thành, chim hoặc rồng đồng minh triệu hồi sau đó kích ấn và thu lại 1 mana.",
-  "Xáo bài đầu trận không còn bị các lá nghiêng của 3 lá chia đầu che. Các lá chờ tới lượt bay giờ ẩn cho tới lúc bay.",
+  "Xáo bài đầu trận không còn bị các lá nghiêng của 3 lá chia đầu che. Các lá chờ tới lượt bay giờ ẩn cho tới lúc bay.",  "Lính chiến đá khổng lồ bị Giải giới giữ thủ và thủ phép đã mòn, không mòn thêm cho tới khi hết Giải giới.",
 ];
 
 function remarkOf(notes: string[]) {
