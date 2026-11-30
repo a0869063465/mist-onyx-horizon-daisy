@@ -1179,6 +1179,7 @@ export const PENDING_NOTES: string[] = [
   "Skill chỉ đánh 1 chị em Harpie thì hiệu ứng skill chỉ nổ trên lá bị nhắm. Hai chị em còn lại chỉ hiện số sát thương.",
   "Nội tại tự kích hoạt (Long thần hoàn đủ 3 sao, Càng xinh đẹp, Kẻ giám hộ linh hồn, Đấu sĩ bò tót…) loé sáng trước, rồi mới hiện số tăng và hiệu ứng. Quái ẩn lật bình thường không loé nữa.",
   "Kiếm vương của Long thần hoàn và Máu chiến: ngay khi đòn đánh lao lên chờ trong chuỗi, quái bị nhắm đã mất skill bị động (Kiếm vương mất cả thủ và thủ phép), đánh xong thì trở lại.",
+  "Phượng hoàng long thần hiệu: bỏ lá chắn và +1 công, thay bằng +4 thủ đến đòn đánh tiếp theo; vẫn có đòn đánh phép.",
 ];
 
 function remarkOf(notes: string[]) {

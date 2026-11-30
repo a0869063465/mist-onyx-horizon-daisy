@@ -15094,6 +15094,8 @@ function shedStriker(state: Duel, uid: string): Duel {
 
 /** Đủ 3 sao (chủ game 28/11): Long thần hoàn được +1 công, +2 máu vĩnh viễn (máu tối đa tăng bao nhiêu máu tăng bấy nhiêu). */
 const DRAGON_UP = { atk: 1, hp: 2 };
+/** Phượng hoàng long thần hiệu: +4 thủ tới khi ra đòn xong (chủ game 30/11). */
+const PHOENIX_DEF = 4;
 function dragonUp(mon: FieldMon): FieldMon {
   const cap = (mon.maxHp || mon.hp) + DRAGON_UP.hp;
   return { ...mon, atk: mon.atk + DRAGON_UP.atk, maxHp: cap, hp: mon.hp + DRAGON_UP.hp, raised: markRaised(mon, DRAGON_UP), dragon: { last: mon.dragon?.last ?? 0, up: true } };
@@ -15139,20 +15141,22 @@ function castDragon(state: Duel, side: Side, handIndex: number, targetUid: strin
   // (bị Giải giới thì không có Linh hoạt). Phượng hoàng, Kiếm vương: thêm +1 công cho đòn kế.
   const flex = !disarmed(now);
   const boost = { atk: 0, def: 0, mdef: 0, ...(now.dragonBoost ?? {}) };
-  const extraAtk = id === DRAGON_HIGH_CARDS.phoenix || id === DRAGON_HIGH_CARDS.blade ? 1 : 0;
+  // Phượng hoàng (chủ game 30/11): không còn +1 công riêng, thay bằng +4 thủ (chỉ thủ) tới khi ra đòn xong.
+  const extraAtk = id === DRAGON_HIGH_CARDS.blade ? 1 : 0;
   const atkUp = (flex ? DRAGON_FLEX.atk : 0) + extraAtk;
   const heal = (flex ? DRAGON_FLEX.hp : 0) + (id === DRAGON_CARDS.fist ? DRAGON_HEAL : 0);
   const guard = id === DRAGON_CARDS.fist ? 1 : 0;
+  const phoenixDef = id === DRAGON_HIGH_CARDS.phoenix ? PHOENIX_DEF : 0;
   const hp = Math.min(now.maxHp || now.hp, now.hp + heal);
   let body: FieldMon = {
     ...now,
     guise: id === DRAGON_CARDS.lion ? undefined : { id },
     hp,
     atk: now.atk + atkUp,
-    def: now.def + guard,
+    def: now.def + guard + phoenixDef,
     mdef: now.mdef + guard,
-    raised: markRaised(now, { atk: atkUp, def: guard, mdef: guard }),
-    dragonBoost: { atk: boost.atk + atkUp, def: boost.def + guard, mdef: boost.mdef + guard, ...(boost.magic || id === DRAGON_HIGH_CARDS.phoenix ? { magic: true } : {}) },
+    raised: markRaised(now, { atk: atkUp, def: guard + phoenixDef, mdef: guard }),
+    dragonBoost: { atk: boost.atk + atkUp, def: boost.def + guard + phoenixDef, mdef: boost.mdef + guard, ...(boost.magic || id === DRAGON_HIGH_CARDS.phoenix ? { magic: true } : {}) },
   };
   const bits = [`${cardOf(now).name} biến hình`];
   if (flex) bits.push(`Linh hoạt: +${DRAGON_FLEX.atk} công cho đòn kế`);
@@ -15161,8 +15165,7 @@ function castDragon(state: Duel, side: Side, handIndex: number, targetUid: strin
   if (id === DRAGON_CARDS.fist) bits.push("+1 thủ và +1 thủ phép tới khi ra đòn xong");
   else if (id === DRAGON_CARDS.tiger) bits.push("ra đòn thì đóng băng quái bị ra đòn 2 lượt");
   else if (id === DRAGON_HIGH_CARDS.phoenix) {
-    body = { ...body, aegis: AEGIS_TURNS };
-    bits.push("tạo lá chắn", "đòn đánh phép và +1 công đến đòn đánh tiếp theo");
+    bits.push(`đòn đánh phép và +${PHOENIX_DEF} thủ đến đòn đánh tiếp theo`);
   } else if (id === DRAGON_HIGH_CARDS.moon) {
     body = { ...body, spellWard: body.spellWard === WARD_FOREVER ? WARD_FOREVER : MOON_WARD };
     bits.push(`khiên phép ${MOON_WARD} lượt`);

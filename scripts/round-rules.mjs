@@ -2719,21 +2719,24 @@ test("Long thần hoàn đủ 3 sao: +1 công +2 máu vĩnh viễn (1 lần); b�
   assert.equal(t.dragonAsk?.[0]?.picks.length, 3, "đủ 3 sao: 3 dạng");
 });
 
-test("Phượng hoàng long thần hiệu (A1): lá chắn, đòn đánh phép, +1 công (+1 Linh hoạt) tới khi ra đòn xong", () => {
+test("Phượng hoàng long thần hiệu (30/11): đòn đánh phép, +4 thủ (+1 công Linh hoạt), không lá chắn, tới khi ra đòn xong", () => {
   let s = board({ 0: ["long-than-hoan", { atk: 2, hp: 6, maxHp: 6, dragon: { last: 1, up: true } }] }, { 0: ["may-chem", { hp: 30, maxHp: 30, atk: 0, def: 9, mdef: 0 }] });
   s = { ...s, players: s.players.map((p, i) => ({ ...p, orb: 3, flask: 0, stars: 3, hand: i === 0 ? [D.DRAGON_HIGH_CARDS.phoenix] : [], tolls: [] })) };
   let t = D.castSpell(s, 0, null);
   const mon = at(t, 0, 0);
-  assert.equal(mon.atk, 4, t.live);
-  assert.ok(mon.aegis > 0, "lá chắn");
+  assert.equal(mon.atk, 3, "chỉ +1 Linh hoạt: " + t.live);
+  assert.ok(!(mon.aegis > 0), "không còn lá chắn");
+  assert.equal(mon.def - at(s, 0, 0).def, 4, "+4 thủ");
+  assert.equal(mon.mdef, at(s, 0, 0).mdef, "thủ phép không đổi");
   assert.equal(D.spellAtk(mon), true, "đòn đánh phép");
   t = { ...t, turn: 0, round: 0, skipped: [false, false] };
   const before = at(t, 1, 0).hp;
   t = D.attackMonster(t, uid(t, 0, 0), uid(t, 1, 0));
   for (let n = 0; n < 4 && t.step === "respond"; n += 1) t = D.passResponse(t);
-  assert.equal(before - at(t, 1, 0).hp, 4, "sát thương phép bỏ qua thủ 9: " + t.live);
+  assert.equal(before - at(t, 1, 0).hp, 3, "sát thương phép bỏ qua thủ 9: " + t.live);
   const back = at(t, 0, 0);
   assert.equal(back.atk, 2);
+  assert.equal(back.def, at(s, 0, 0).def, "ra đòn xong mất +4 thủ");
   assert.equal(D.spellAtk(back), false, "ra đòn xong mất đòn đánh phép");
 });
 
