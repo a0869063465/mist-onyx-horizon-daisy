@@ -1,6 +1,6 @@
 ---
 name: tom-tat-skill
-description: Viết hoặc sửa dòng tóm tắt skill/phép (icon-briefs.ts, bảng ngắn khi bấm icon phản ứng) và kiểm màu chữ tự tô. Dùng khi chủ game nhờ viết/sửa dòng tóm tắt, hoặc khi một skill đổi và dòng tóm tắt cũ thành sai.
+description: Dùng TỰ ĐỘNG mỗi khi viết, sửa, chép hoặc đổi chữ mô tả lá/skill/phép, dòng tóm tắt icon (icon-briefs.ts), PENDING_NOTES hay bất kỳ chữ người chơi đọc; khi skill đổi code mà chữ cũ thành sai; khi chủ game nhờ viết/sửa mô tả, tóm tắt, nhắc màu chữ. Chứa giọng văn chủ game, lỗi câu cú cần tránh, cách ngắt dòng, bảng màu chữ tự tô.
 ---
 # /tom-tat-skill
 
@@ -36,3 +36,25 @@ Nguồn học: chỉ các lá TIEP-TUC.md ghi "chép nguyên chữ chủ game" (
 - **Cấu trúc:** tên skill in đậm gạch chân `__**Tên**__` ở dòng riêng, nội dung ngay dòng dưới, MỘT DÒNG TRỐNG giữa các skill. Một ý một câu; câu nối bằng dấu phẩy theo thứ tự xảy ra (điều kiện, rồi kết quả, rồi thời hạn). Điều kiện đứng đầu: "Khi ...", "Nếu ...", "Phát động khi ...", "Mỗi khi ...", "trước lần nhận ...". Thời hạn đứng cuối: "đến khi ...", "trong 3 lượt", "vĩnh viễn".
 - **Độ dài:** ngắn, thường 1 đến 3 câu cho mỗi skill, không giải thích thừa, không ví dụ. Có khi kết bằng dấu chấm, có khi không; không viết hoa tuỳ tiện giữa câu. Chỗ chú ý thêm đặt cuối bằng "Lưu ý:" ở dòng riêng.
 - **Dòng tóm tắt icon:** mỗi dòng một kết quả theo thứ tự xảy ra; dòng nối tiếp có thể mở bằng "Và ..." / "nó" khi chủ game viết vậy ("Và tăng cho nó 4 thủ đến đòn đánh tiếp theo"). Giữ nguyên chữ chủ game kể cả khi nghe lạ.
+
+## Lỗi câu cú đã bị chủ game sửa (học để không lặp lại)
+Git không lưu tác giả riêng nên chỉ ghi được những lỗi đã thấy trong ghi chú. Gặp lỗi mới chủ game sửa thì thêm vào đây ngay.
+- Viết tắt kiểu bỏ chữ, cụt chủ thể: "Bản sao 1 quái đồng minh" (sai) so với "Tạo bản sao 1 đồng minh trên sân lên tay" (đúng).
+- Tự ý sửa chữ trên lá, dòng tóm tắt, bảng thông tin lúc nhập hoặc sửa code: bị cấm. Chữ chủ game là chữ gốc; Claude chỉ thêm khi được bảo.
+- Giữ lại chữ lỗi thời khi cơ chế đổi (ví dụ dòng "Siêu tốc 1 mana", "tạo lá chắn, +1 công" của Phượng hoàng sau khi đổi sang +4 thủ): cơ chế đổi thì đưa chữ cũ cho chủ game, không để nguyên.
+- Dùng tên làm căn cứ dò chức năng: sai nhiều lần. Dò theo id lá và hiệu ứng thật trong code; tên chỉ để hiển thị và tô màu.
+- Câu cụt, nén ý, nhiều danh từ đứng liền không có động từ: người đọc phải đoán. Viết như câu nói.
+
+## Thói quen ngắt dòng của chủ game
+- Một ý quá dài nhưng vẫn là MỘT câu: tách xuống dòng, dòng sau mở bằng "Và ..." ("Ban keyword đòn đánh phép cho long thần. / Và tăng cho nó 4 thủ đến đòn đánh tiếp theo."). Chủ game tách như vậy thay vì dồn một dòng dài hay chia thành hai ý riêng.
+- Nối hai việc cùng chủ thể thì dùng "và" ở đầu dòng sau, không dùng dấu chấm phẩy hay gạch đầu dòng.
+- Các skill khác nhau cách nhau một dòng trống; trong một skill, chỉ xuống dòng khi câu quá dài.
+
+## Viết như người Việt, không như máy
+- Viết đủ câu: có chủ thể, động từ, đối tượng, thời hạn. Thà dài hơn một chút còn hơn cụt khiến người đọc phải đoán.
+- Dùng từ người Việt hay nói: "khi ... thì ...", "sau khi ...", "cho tới khi ...", "mỗi lần ...", "đến hết đòn đánh tiếp theo". Tránh cấu trúc dịch từ tiếng Anh ("Ban keyword X cho Y" chỉ giữ khi chủ game viết vậy), tránh dấu gạch chéo, mũi tên, ngoặc rườm rà.
+- Đọc to thử một lần: nếu nghe như lệnh máy hay bảng thông số thì sửa lại thành câu người nói.
+- Chữ chủ game viết rồi thì giữ nguyên, kể cả khi nghe lạ tai; chỉ áp các nguyên tắc này cho chữ Claude được giao viết.
+
+## Tự bật skill này
+Skill này có `description` nêu rõ lúc dùng. Gặp một trong các tình huống: sắp viết hoặc sửa chữ người chơi đọc, skill đổi mà chữ cũ sai, chủ game hỏi về màu chữ. Tự gọi skill, không đợi chủ game nhắc. Ngoài skill này, các skill khác (`flow`, `giao-dien`, `vfx`, `hoc-tu-video`, `be-sang`, `xuat-icon-skill`) cũng dùng theo cách đó (xem CLAUDE.md).

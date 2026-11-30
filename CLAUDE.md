@@ -19,3 +19,7 @@ Mỗi lần bắt đầu làm, đưa kế hoạch NGẮN, chỉ 3 mục, mỗi m
 3. Việc sắp làm (kèm mô hình và nỗ lực).
 
 Chủ game không đọc plan dài. Cùng nội dung này cũng ghi ngắn vào mục "Đang dở" của `TIEP-TUC.md` mỗi khi bắt đầu làm.
+
+## Tự dùng skill đúng lúc (chủ game 30/11)
+
+Chủ game không nhớ nổi thao tác bật skill. Skill có sẵn trong `.claude/skills`; đến trạng thái phù hợp thì TỰ gọi, không đợi nhắc: viết/sửa chữ mô tả, dòng tóm tắt, màu chữ → `tom-tat-skill`; dòng chảy → `flow`; ảnh khung/nút/ô/glow → `giao-dien`; hiệu ứng/video → `vfx`, `hoc-tu-video`; bể sáng → `be-sang`; xuất icon cho chủ game vẽ → `xuat-icon-skill`; chuyển cửa sổ → `chuyen-cua-so`.

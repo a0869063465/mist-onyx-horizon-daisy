@@ -2750,6 +2750,7 @@ button.trail-dot.is-on {
 .banner b.ink-phys, .update-list b.ink-phys, .update-remark b.ink-phys {
   color: #ffe14a;
 }
+.banner b.ink-mag, .update-list b.ink-mag, .update-remark b.ink-mag, .msheet-desc b.ink-mag, .mm-say b.ink-mag { color: #ee5bff; }
 .banner b.ink-ward, .update-list b.ink-ward, .update-remark b.ink-ward {
   color: #c084fc;
 }
