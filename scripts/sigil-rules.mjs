@@ -110,6 +110,25 @@ test("Quái Ẩn úp xuống chưa kích ấn (chưa có thông tin), lật lên
   assert.equal(sig(u, 0), 0, "Điểu long nhỏ úp chưa đặt ấn");
 });
 
+test("Triệu hồi Điểu long nhỏ: 1 lá rồng hoặc chim ngẫu nhiên trong bộ bài lên trên cùng xấp (lần rút kế ra nó); không còn thì thôi", () => {
+  for (let n = 0; n < 6; n += 1) {
+    const s = board({}, {});
+    const deck = ["may-chem", "khong-lo-mot-mat", "rong-con", "may-chem", "mat-xanh-huy-diet", "khong-lo-mot-mat"].map((id) => ({ ...s.players[0].monsterDeck[0], id, hp: 1, maxHp: 1 }));
+    const order = ["spell", "spell", ...deck.map(() => "monster"), ...s.players[0].spellDeck.slice(2).map(() => "spell")];
+    const set = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, monsterDeck: deck, order: order.slice(0, deck.length + p.spellDeck.length) } : p)) };
+    const t = call(set, 0, D.DRAGON_BIRD, 0);
+    const top = t.players[0].monsterDeck[0]?.id;
+    assert.ok(["rong-con", "mat-xanh-huy-diet"].includes(top), "lá trên cùng xấp quái: " + top);
+    assert.equal(t.players[0].order[0], "monster", "lần rút kế là quái");
+    assert.equal(t.players[0].monsterDeck.length, deck.length, "không mất lá");
+    assert.match(t.live, /lên trên cùng xấp bài/);
+  }
+  const s = board({}, {});
+  const none = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, monsterDeck: p.monsterDeck.filter((c) => !D.NEST_KINDS.has(c.id)) } : p)) };
+  const t = call(none, 0, D.DRAGON_BIRD, 0);
+  assert.doesNotMatch(t.live, /lên trên cùng xấp bài/, "không còn lá rồng/chim thì không kích hoạt");
+});
+
 let failed = 0;
 for (const [name, fn] of tests) {
   try {
