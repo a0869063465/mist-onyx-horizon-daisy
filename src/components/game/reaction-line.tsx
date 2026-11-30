@@ -4,7 +4,7 @@ import { speedTone } from "@/lib/spell-kinds";
 import { Rim, SkillGlyph } from "@/components/game/monster-sheet";
 import { Medal, type MedalTone } from "@/components/game/medal";
 import { FlowCanvas, flowCentre, type BoxPt, type FlowSpec, type Moat } from "@/components/game/flow-canvas";
-import { DUO_CARD, type Side } from "@/lib/duel";
+import { DUO_CARD, RUSH_CARD, type Side } from "@/lib/duel";
 import { drawnWay, MANA_TO_GEMS, MANA_TO_ORB, MANA_TRUNK, fanRoutes, type FanAim, type FanCard, type FanRoute } from "@/lib/fan-plan";
 import type { ChainOrb, FlowEnd, FlowLink, FlowTone } from "@/lib/reaction-chain";
 import { playLine } from "@/lib/sfx";
@@ -325,7 +325,7 @@ export function ReactionLine({
   // Song sát (chủ game 26/11): its icon stands on the line between the two halves, halfway between A and B, where the
   // light of each ally crosses that line. Worked out from the same curve the light is drawn along.
   const spots = (() => {
-    const duo = orbs.find((orb) => orb.spell === DUO_CARD && !orb.done);
+    const duo = orbs.find((orb) => (orb.spell === DUO_CARD || orb.spell === RUSH_CARD) && !orb.done);
     if (!duo || mid === undefined) return spotsIn;
     const crossings: number[] = [];
     for (const link of duo.to) {

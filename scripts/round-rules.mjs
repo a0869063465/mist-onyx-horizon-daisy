@@ -3077,6 +3077,40 @@ test("Dấu ấn phượng hoàng (29/11): đánh thường của bên giữ tok
   assert.equal(hit.struck, true, hit.live);
 });
 
+test("Tấn công thần tốc (29/11): 0 mana, tự mở chuỗi ở lượt chính, quái ra đòn khi chuỗi nổ; không chặn, không Trả đòn, không tính hành động, không phá phòng ngự", () => {
+  let s = board({ 0: ["may-chem", { atk: 5 }] }, { 0: ["khong-lo-mot-mat", { hp: 20, maxHp: 20, def: 2, mdef: 0 }], 1: ["may-chem", {}] });
+  s = { ...s, players: s.players.map((p, i) => ({ ...p, orb: 2, flask: 0, hand: i === 0 ? [D.RUSH_CARD] : [], tolls: [] })) };
+  const foe = uid(s, 1, 0);
+  const cast = D.castSpell(s, 0, foe, false, D.duoCode([{ uid: uid(s, 0, 0), act: "atk" }]));
+  assert.equal(cast.step, "respond", "tự mở chuỗi: " + cast.live);
+  assert.ok(cast.hold?.rush, "chờ trong chuỗi");
+  assert.equal(cast.players[0].orb, 2, "0 mana");
+  const done = D.passResponse(cast);
+  assert.equal(at(done, 1, 0).hp, 17, "5 công trừ 2 thủ: " + done.live);
+  assert.equal(at(done, 1, 0).def, 2, "không phá phòng ngự");
+  assert.ok(!at(done, 0, 0).used, "không tính hành động");
+  assert.ok(!done.counterAsk, "không Trả đòn");
+  assert.equal(done.step, "main");
+  const none = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, field: Array(6).fill(null) } : p)) };
+  assert.match(D.castSpell(none, 0, foe, false, "").live, /1 quái đồng minh/);
+});
+
+test("Tấn công thần tốc (29/11): đáp lại bất kỳ chuỗi nào, nổ trước việc đang chờ; quái bị choáng vẫn đánh; skill tự trả mana, thiếu mana thì không có skill", () => {
+  let s = board({ 0: ["may-chem", { atk: 4, stun: 2 }], 1: ["rong-con", {}] }, { 0: ["khong-lo-mot-mat", { hp: 20, maxHp: 20, atk: 1, def: 0, mdef: 0 }] }, { turn: 1, round: 1 });
+  s = { ...s, players: s.players.map((p, i) => ({ ...p, orb: i === 0 ? 0 : 3, flask: 0, hand: i === 0 ? [D.RUSH_CARD] : [], tolls: [] })) };
+  const hit = D.attackMonster(s, uid(s, 1, 0), uid(s, 0, 0));
+  assert.equal(hit.step, "respond", hit.live);
+  assert.equal(hit.hold.priority, 0);
+  const cast = D.castSpell(hit, 0, uid(hit, 1, 0), false, D.duoCode([{ uid: uid(hit, 0, 0), act: "atk" }]));
+  assert.ok(cast.hold?.rush, "chờ trong chuỗi: " + cast.live);
+  const done = D.passResponse(cast);
+  assert.equal(at(done, 1, 0)?.hp ?? 0, 16, "đánh trước khi đòn đang chờ giải quyết: " + done.live);
+  assert.equal(at(done, 0, 0)?.stun, 2, "choáng giữ nguyên");
+  assert.deepEqual(D.rushSkills(hit, 0, uid(hit, 0, 1), uid(hit, 1, 0)), [], "0 mana: không có skill tốn mana");
+  const rich = { ...hit, players: hit.players.map((p, i) => (i === 0 ? { ...p, orb: 3 } : p)) };
+  assert.ok(D.rushSkills(rich, 0, uid(rich, 0, 1), uid(rich, 1, 0)).length > 0, "đủ mana: có Hơi thở rồng");
+});
+
 for (const [name, fn] of tests) {
   try {
     fn();

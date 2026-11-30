@@ -90,6 +90,7 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   "kraken": [SP("Đắm tàu", "kraken-tentacle", "tấn công vật lý vào ta"), NOTE("lưu ý")],
   "nang-va-gio": [S("Gió dịu đi", "fluffy-cloud"), slow(A("Nắng ấm lên", "sun-rays"))],
   "rua-may-ban-da": [slow(A("Pháo kích", "cannon-shot"))],
+  "dieu-long-nho": [P("Điểu long ấn", "round-star")],
   "long-than-hoan": [P("Biến hoá", "card-draw"), NOTE("lưu ý")],
   "kazura": [P("Săn bắt vì bạn", "hunting-bolas"), NOTE("điểm số phía trên", "không thể bị chọn làm mục tiêu")],
   "kizuran": [S("Chịu đòn vì bạn", "heart-shield"), NOTE("số cam:", "điểm do kazura kiếm được")],

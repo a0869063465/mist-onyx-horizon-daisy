@@ -135,6 +135,8 @@ function lines(at: SkillAt): string[] {
       const amount = num(t, /gây\s*(\d+)\s*sát thương/, 6) + num(t, /gây thêm\s*(\d+)\s*sát thương/, 4) * Math.floor(Math.max(0, charge - 2) / 2);
       return [deal(blow(mon, spellOnly(amount)))];
     }
+    case "dieu-long-nho":
+      return name === "Điểu long ấn" ? ["Chim hoặc rồng đồng minh triệu hồi sau đó kích ấn", "Thu lại 1 mana"] : [];
     case "cuc-bong-ma-quai":
       return name === "Cấp số nhân" ? ["Nhân đôi khi bị tiêu diệt"] : [];
     case "phu-thuy-ti-hon":
@@ -263,6 +265,10 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
         return ["Chặn đòn tấn công", "Một quái bị nhắm được trả đòn"];
       case "hoan-doi":
         return ["Đổi chỗ quái bị nhắm với quái khác"];
+      case "dau-an-phuong-hoang":
+        return ["Rút 1 quái thú mạnh nhất bộ bài, dạng Tan rã", "Triệu hồi ở lượt đối thủ trước khi họ tấn công: +4 máu tối đa trong 3 lượt"];
+      case "tan-cong-than-toc":
+        return ["Chọn 1 quái thú đồng minh", "Tấn công 1 quái thú địch"];
       case "song-sat":
         return ["2 đồng minh cùng đánh 1 kẻ địch", "Lớp thủ bị chặn mất tới hết giao tranh"];
       case "suoi-nguon-sinh-menh":
@@ -272,8 +278,6 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
         return ["Đổi chỗ đồng minh bị nhắm với 1 quái địch", "Tới hết vòng"];
       case "bao-ho":
         return ["Ban khiên phép vĩnh viễn cho 1 đồng minh"];
-      case "dau-an-phuong-hoang":
-        return ["Rút 1 quái thú mạnh nhất bộ bài lên tay, dạng Tan rã (bị bỏ nếu không triệu hồi trong lượt chung)", "Triệu hồi ở lượt đối thủ, trước khi họ tấn công lần đầu: +4 máu tối đa trong 3 lượt"];
       case "kinh-van-hoa":
         return ["Tạo bản sao 1 đồng minh trên sân lên tay (với 1 máu hiện tại)", "Hoặc rút 1 lá Harpie Lady từ bộ bài"];
       case "don-cuoi-cung":

@@ -620,6 +620,19 @@ export const MONSTERS: MonsterCard[] = [
     "counter": "Quái vật lý đụng nhẹ là đi. "
   },
   {
+    "id": "dieu-long-nho",
+    "name": "Điểu long nhỏ",
+    "stars": 1,
+    "gems": 2,
+    "skill": "Khi ta triệu hồi sẽ để lại dấu ấn vĩnh viễn trên sân, bất kỳ 1 đồng minh chim hoặc rồng nào được triệu hồi sau đó sẽ kích ấn và thu lại 1 mana",
+    "atk": 3,
+    "def": 1,
+    "mdef": 1,
+    "hp": 3,
+    "art": "dieu-long-nho",
+    "since": "2026-11-29"
+  },
+  {
     "id": "qua-trung-sinh-menh",
     "name": "Quả trứng sinh mệnh",
     "stars": 2,
@@ -1454,6 +1467,13 @@ export const SPELLS: SpellCard[] = [
     "gems": 0,
     "effect": "Phép ngoài giao tranh 0 mana\nRút 1 lá quái thú mạnh nhất bộ bài, dưới dạng Tan rã (không dùng sẽ mất khi hết lượt), nếu bạn triệu hồi quái thú này ở lượt đối thủ, trước khi họ phát động tấn công lần đầu tiên, quái thú đó sẽ nhận 4 máu tối đa trong 3 lượt.",
     "picture": "spell:dau-an-phuong-hoang"
+  },
+  {
+    "id": "tan-cong-than-toc",
+    "name": "Tấn công thần tốc",
+    "gems": 0,
+    "effect": "Phép phản ứng 0 mana\nChọn 1 quái thú đồng minh, tấn công lên 1 quái thú địch.",
+    "picture": "spell:tan-cong-than-toc"
   }
 ];
 
