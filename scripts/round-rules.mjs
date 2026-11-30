@@ -3201,6 +3201,20 @@ test("Skill nhắm người chơi (30/11): Cầu sấm, Ma đạn bắn vào ng�
   assert.notEqual(D.assignBlock(spread, uid(spread, 0, 0), false).hold?.blocker, uid(spread, 0, 0), "skill lan không chặn trọn được");
 });
 
+test("Cầu sấm vào người (30/11, kiểm lại): mọi Phù thuỷ bắn vào người, Long thần hoàn và quái khác đứng hàng trước đều chặn được", () => {
+  for (const foe of ["phu-thuy-ti-hon", "phu-thuy-tap-su", "phu-thuy-bac-thay"]) {
+    for (const guardId of ["long-than-hoan", "may-chem"]) {
+      let s = board({ 0: [guardId, { hp: 20, maxHp: 20, ...(guardId === "long-than-hoan" ? { dragon: { last: 1, up: true } } : {}) }] }, { 0: [foe, {}] }, { turn: 1, round: 1 });
+      s = { ...s, players: s.players.map((p) => ({ ...p, orb: 5, flask: 0, stars: 4, hand: [], tolls: [] })) };
+      const shot = D.declareSkill(s, uid(s, 1, 0), null, 0);
+      assert.equal(shot.step, "respond", `${foe}/${guardId}: ${shot.live}`);
+      const guard = uid(shot, 0, 0);
+      const blocked = D.assignBlock(shot, guard, false);
+      assert.equal(blocked.hold?.blocker, guard, `${foe} bị ${guardId} chặn: ${blocked.live}`);
+    }
+  }
+});
+
 for (const [name, fn] of tests) {
   try {
     fn();
