@@ -2149,6 +2149,8 @@ function PlayPage() {
   const [fuseOn, setFuseOn] = useState(false);
   const [fuseDrag, setFuseDrag] = useState<{ x: number; y: number; moved: boolean } | null>(null);
   const [aim, setAim] = useState<Aim | null>(null);
+  const aimRef = useRef<Aim | null>(null);
+  aimRef.current = aim;
   const [lureAsk, setLureAsk] = useState<string | null>(null);
   // Sinh mệnh mới (chủ game 21/11): uid của Quả trứng đang chọn lá để bỏ.
   const [rebirthAsk, setRebirthAsk] = useState<string | null>(null);
@@ -2275,6 +2277,31 @@ function PlayPage() {
   const [nestGlow, setNestGlow] = useState<Side | null>(null);
   // Bảng hướng dẫn chọn mục tiêu (chủ game 30/11): phép/skill phải chọn thêm thì ghi cách chọn trong bảng, chỉ có OK, OK mới sang bước chọn.
   const [pickGuide, setPickGuide] = useState<{ head: NoteHead; lines: string[]; go: () => void } | null>(null);
+  /**
+   * Bước chọn mục tiêu (chủ game 30/11): mỗi bước một bảng ghi cách chọn, chỉ có OK. `aim` đã đặt sẵn nên bấm OK chỉ đóng bảng,
+   * rồi chọn như thường. Bảng lấy tên và tranh từ phép hoặc skill đang chọn mục tiêu. Nhắc khi bấm sai vẫn là thông báo nhỏ.
+   */
+  function askPick(text: string) {
+    if (tutorial) {
+      holdNotice(text);
+      return;
+    }
+    holdNotice("");
+    window.setTimeout(() => {
+      const cur = aimRef.current;
+      let head: NoteHead = { name: tr("Chọn mục tiêu"), tone: "#ffd27a" };
+      if (cur?.kind === "spell") {
+        const card = spellCard(cur.spellId);
+        if (card) head = { name: card.name, tone: speedTone(card.id), art: spellSrc(card.id), who: tr("Phép") };
+      } else if (cur && (cur.kind === "skill" || cur.kind === "attack")) {
+        const mon = duel?.players[0].field.concat(duel.players[1].field).find((unit) => unit?.uid === cur.uid);
+        const card = mon ? monsterCard(mon.cardId) : undefined;
+        if (card) head = { name: cur.kind === "skill" ? castName(card.id, cur.index) : tr("Tấn công"), tone: cur.kind === "skill" ? SKILL_GLOW.active : "#ff7a5c", art: artSrc(card.id), who: tr(card.name) };
+      }
+      playUi("select");
+      setPickGuide({ head, lines: [text], go: () => undefined });
+    }, 0);
+  }
   /** Gió dịu đi (chủ game 22/11): the blown-away mana keeps its old number while the pink flow runs, then blinks and falls. */
   const [drainHold, setDrainHold] = useState<{ side: Side; orb: boolean; gems: boolean } | null>(null);
   const [drainBlink, setDrainBlink] = useState<{ side: Side; orb: boolean; gems: boolean } | null>(null);
@@ -5056,7 +5083,7 @@ function PlayPage() {
         return;
       }
       setAim({ ...aim, wile: { ally: mon.uid } });
-      holdNotice(`Chọn ${who} phát động phép.`);
+      askPick(`Chọn ${who} phát động phép.`);
       return;
     }
     if (birds.includes(mon.uid)) cast(mon.uid, aim.wile.ally!);
@@ -5070,7 +5097,7 @@ function PlayPage() {
     }
     playCue("chain");
     setAim({ kind: "spell", index, spellId: DUO_CARD, duo: { picks: [] } });
-    holdNotice("Chọn 1 quái địch.");
+    askPick("Chọn 1 quái địch để 2 quái đồng minh cùng tấn công nó.");
   }
   /** Tấn công thần tốc (chủ game 29/11): chọn 1 quái địch, rồi 1 quái đồng minh và đòn của nó (chỉ skill đủ mana). */
   function startRush(index: number) {
@@ -5081,7 +5108,7 @@ function PlayPage() {
     }
     playCue("chain");
     setAim({ kind: "spell", index, spellId: RUSH_CARD, duo: { picks: [] } });
-    holdNotice("Chọn 1 quái địch.");
+    askPick("Chọn 1 quái địch để 1 quái đồng minh tấn công nó.");
   }
   /** The blows ally `uid` can strike the enemy `target` with in Song sát: Tấn công and the damage skills allowed. */
   function duoActs(uid: string, target: string): { act: DuoPick["act"]; label: string }[] {
@@ -5118,7 +5145,7 @@ function PlayPage() {
     const picks = [...aim.duo.picks, { uid: aim.duo.ask, act }];
     if (aim.spellId === DUO_CARD && picks.length < 2) {
       setAim({ ...aim, duo: { picks } });
-      holdNotice("Chọn quái đồng minh thứ 2.");
+      askPick("Chọn quái đồng minh thứ 2 để cùng tấn công quái địch đã chọn.");
       return;
     }
     const target = aim.from;
@@ -5141,7 +5168,7 @@ function PlayPage() {
     }
     playCue("chain");
     setAim({ kind: "spell", index, spellId: "qua-trung-thien-su" });
-    holdNotice("Chọn 1 quái bị nhắm đến để trả đòn.");
+    askPick("Chọn 1 quái bị nhắm đến để trả đòn.");
   }
   /** Suối nguồn sinh mệnh: 1 đồng minh thì dùng ngay; nhiều thì icon chờ giữa sân trong lúc chọn. */
   function startSpring(index: number) {
@@ -6306,7 +6333,7 @@ function PlayPage() {
             return;
           }
           setAim({ kind: "spell", index: payload.index, spellId: payload.spellId, from: ally.uid });
-          holdNotice("Chọn quái đối thủ để chuyển trạng thái.");
+          askPick("Chọn 1 quái đối thủ để chuyển trạng thái xấu sang nó.");
           return;
         }
         const from = aim?.kind === "spell" && aim.spellId === "phan-nguyen" ? aim.from : null;
@@ -6421,7 +6448,7 @@ function PlayPage() {
             return;
           }
           setAim({ kind: "skill", uid: aim.uid, index: aim.index, also: foeUid });
-          holdNotice("Chọn quái của ta");
+          askPick("Chọn 1 quái đồng minh để quái địch vừa chọn tấn công vào.");
           return;
         }
         if (owner !== viewer || !foeUid || foeUid === aim.uid) {
@@ -6756,7 +6783,7 @@ function PlayPage() {
     if (!aim.also) {
       if (side === otherSide) {
         setAim({ ...aim, also: key });
-        holdNotice("Chọn 1 quái thú của bạn làm đạn pháo");
+        askPick("Chọn 1 quái thú của bạn làm đạn pháo");
         return;
       }
       holdNotice("Chọn quái, người chơi hoặc lá tường thành của đối thủ");
@@ -6828,7 +6855,7 @@ function PlayPage() {
       if (!aim.from) {
         if (side === viewer && harmShift(mon)) {
           setAim({ ...aim, from: mon.uid });
-          holdNotice("Chọn quái đối thủ để chuyển trạng thái.");
+          askPick("Chọn 1 quái đối thủ để chuyển trạng thái xấu sang nó.");
         }
         return;
       }
@@ -6847,7 +6874,7 @@ function PlayPage() {
       if (side !== viewer) {
         if (duoTargets(duel, viewer).includes(mon.uid)) {
           setAim({ ...aim, from: mon.uid, duo: { picks: [] } });
-          holdNotice("Chọn quái đồng minh để tấn công.");
+          askPick("Chọn 1 quái đồng minh để tấn công quái địch đã chọn.");
         }
         return;
       }
@@ -6857,7 +6884,7 @@ function PlayPage() {
       }
       if (duoAllies(duel, viewer).includes(mon.uid)) {
         setAim({ ...aim, duo: { picks: [], ask: mon.uid } });
-        holdNotice("Chọn đòn của quái này.");
+        askPick("Chọn đòn tấn công của quái đồng minh này: đánh thường hoặc một skill gây sát thương.");
       }
       return;
     }
@@ -6866,7 +6893,7 @@ function PlayPage() {
       if (side !== viewer) {
         if (duoTargets(duel, viewer).includes(mon.uid)) {
           setAim({ ...aim, from: mon.uid, duo: { picks: [] } });
-          holdNotice("Chọn quái đồng minh thứ 1.");
+          askPick("Chọn quái đồng minh thứ 1 để tấn công quái địch đã chọn.");
         }
         return;
       }
@@ -6876,7 +6903,7 @@ function PlayPage() {
       }
       if (duoAllies(duel, viewer).includes(mon.uid) && !aim.duo?.picks.some((pick) => pick.uid === mon.uid)) {
         setAim({ ...aim, duo: { picks: aim.duo?.picks ?? [], ask: mon.uid } });
-        holdNotice("Chọn đòn của quái này.");
+        askPick("Chọn đòn tấn công của quái đồng minh này: đánh thường hoặc một skill gây sát thương.");
       }
       return;
     }
@@ -6884,7 +6911,7 @@ function PlayPage() {
       if (!aim.from) {
         if (side === viewer && boxAllies(duel, viewer).includes(mon.uid)) {
           setAim({ ...aim, from: mon.uid });
-          holdNotice("Chọn quái đối thủ để đổi chỗ.");
+          askPick("Chọn quái đối thủ để đổi chỗ.");
         }
         return;
       }
@@ -6952,7 +6979,7 @@ function PlayPage() {
             return;
           }
           setAim({ kind: "skill", uid: aim.uid, index: aim.index, also: mon.uid });
-          holdNotice("Chọn quái của ta");
+          askPick("Chọn 1 quái đồng minh để quái địch vừa chọn tấn công vào.");
           return;
         }
         if (side !== viewer || mon.uid === aim.uid) {
@@ -8922,7 +8949,7 @@ function PlayPage() {
                 type="button"
                 onClick={() => {
                   setAim({ kind: "skill", uid: aim.uid, index: 0 });
-                  holdNotice("Chọn một kẻ địch.");
+                  askPick("Chọn 1 quái địch để dùng skill lên nó.");
                 }}
               >
                 Không
@@ -9310,7 +9337,7 @@ function PlayPage() {
                 const uid = lureAsk;
                 setLureAsk(null);
                 setAim({ kind: "skill", uid, index: 3 });
-                holdNotice("Chọn một quái đối thủ.");
+                askPick("Chọn 1 quái địch để dụ nó đánh thường vào 1 quái của ta.");
               }}
             >
               Tiến hoá
@@ -9885,7 +9912,7 @@ function PlayPage() {
                             }
                             if (slowUse && id === "sung-loi-pha") {
                               setAim({ kind: "spell", index, spellId: id });
-                              holdNotice("Chọn quái để gắn sừng.");
+                              askPick("Chọn quái để gắn sừng.");
                               return;
                             }
                             if (slowUse && id === "phan-nguyen") {
@@ -9897,16 +9924,16 @@ function PlayPage() {
                               // One cursed ally is picked by itself; from two the player chooses (chủ game 30/10).
                               if (cursed.length === 1 && cursed[0]) {
                                 setAim({ kind: "spell", index, spellId: id, from: cursed[0].uid });
-                                holdNotice("Chọn quái đối thủ để chuyển trạng thái.");
+                                askPick("Chọn 1 quái đối thủ để chuyển trạng thái xấu sang nó.");
                                 return;
                               }
                               setAim({ kind: "spell", index, spellId: id });
-                              holdNotice("Chọn đồng minh đang mang trạng thái xấu.");
+                              askPick("Chọn 1 đồng minh đang mang trạng thái xấu để chuyển trạng thái đó sang quái đối thủ.");
                               return;
                             }
                             if (slowUse && SLOW_AIM.has(id)) {
                               setAim({ kind: "spell", index, spellId: id });
-                              holdNotice("Chọn một quái đối thủ.");
+                              askPick("Chọn 1 quái đối thủ để dùng phép lên nó.");
                               return;
                             }
                             if (slowUse) {
@@ -9916,7 +9943,7 @@ function PlayPage() {
                             if (id === "la-chan-phan-don") {
                               // Như mọi phép có mục tiêu (V8B): bấm hoặc rê trên sân tới kẻ địch sáng neon.
                               setAim({ kind: "spell", index, spellId: id });
-                              holdNotice("Chọn một kẻ địch để phản đòn.");
+                              askPick("Chọn 1 kẻ địch để phản đòn.");
                               return;
                             }
                             if (id === "ngan-chan-phong-ngu") {
