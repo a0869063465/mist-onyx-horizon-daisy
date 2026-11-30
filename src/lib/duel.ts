@@ -1196,6 +1196,8 @@ function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
     ? { ...dodged, boom: { id: (before.boom?.id ?? 0) + 1, uids: [...new Set(booms.map((row) => row.uid))], to: Object.fromEntries(booms.flatMap((row) => (row.to ? [[row.uid, row.to] as const] : []))) } }
     : dodged;
   let after = settleSigils(before, withHoly(before, settleRescue(before, settleDragonCards(settleDragon(before, settleKin(settleRhino(settleWileCards(settleBlockLock(settleBird(settleWit(before, wearStones(settleMult(before, markTraps(before, markRites(before, settleLurk(markLurk(before, settleDisarm(settleBox(settleHoly(flashed))), event)), event), event)))))))), event.kind === "end-turn"))))));
+  // Nội tại kích hoạt trong các bước settle* ở trên (Long thần hoàn đủ 3 sao…) cũng loé ngay trong việc này.
+  after = withFlash(before, after);
   if (strikeEvent(before, event) && !after.struck) after = { ...after, struck: true };
   const start = before.events?.length ?? 0;
   const current = after.events ?? [];
@@ -1713,6 +1715,8 @@ function rhinoUnbrace(state: Duel, braced: Map<string, number>): { state: Duel; 
       if (was === undefined) return mon;
       if (mon.hp < was || mon.hp <= 0) {
         hurt.add(mon.uid);
+        // Vào đây giữ lại (thật sự nhận sát thương): loé nội tại (chủ game 30/11).
+        if (mon.hp > 0) flashMon(mon.uid);
         return mon;
       }
       changed = true;
@@ -1785,7 +1789,10 @@ function rhinoGuarded(state: Duel, run: (from: Duel) => Duel, pending: Pending, 
     if (side === null || !mon || level === 0 || mon.hp <= 0 || numb(mon)) continue;
     const { dealt, kills } = rhinoDealt(state, next, uid, pending);
     let body: FieldMon = mon;
-    if (level >= 2 && kills > 0) body = rhinoGrit(body, kills);
+    if (level >= 2 && kills > 0) {
+      body = rhinoGrit(body, kills);
+      flashMon(body.uid);
+    }
     if (level < 3 && dealt > 0) {
       const rush = Math.min(rhinoNeed(level), (body.rush ?? 0) + dealt);
       body = { ...body, rush };
@@ -3075,6 +3082,7 @@ function bullAward(mon: FieldMon, victimId: string, victimDead: boolean): { mon:
   const stars = monsterCard(victimId)?.stars ?? 1;
   const points = stars >= 4 ? 4 : stars >= 3 ? 3 : 2;
   const fed = feedBull(mon, points);
+  flashMon(mon.uid);
   return { mon: fed.mon, mend: fed.healed };
 }
 
@@ -4483,6 +4491,7 @@ function absorbVow(player: Player, uid: string): { player: Player; eaten: boolea
     if (mon.uid === uid) return null;
     if ((mon.path ?? 0) <= 0) return mon;
     const maxHp = (mon.maxHp || mon.hp) + 1;
+    flashMon(mon.uid);
     return {
       ...mon,
       fed: (mon.fed ?? 0) + 1,
@@ -7622,6 +7631,7 @@ function soulSync(state: Duel): Duel {
       changed = true;
       gained = true;
       mends.push({ uid: mon.uid, n: add });
+      flashMon(mon.uid);
       return grantSoul(mon, add);
     });
     if (changed) next = patch(next, side, { ...next.players[side], field });
@@ -9368,7 +9378,10 @@ export function fogged(player: Player): boolean {
   return player.env === FOG_ENV;
 }
 
-/** Quái vừa kích hoạt (lật hoặc skill phản ứng): trang trận chớp sáng bằng hiệu ứng phát quang có sẵn. */
+/**
+ * Hàm báo chung (chủ game 30/11): nội tại / skill phản ứng của quái vừa kích hoạt thật sự thì trang trận loé sáng (hình + âm
+ * phát quang có sẵn) rồi mới chạy hiệu ứng tác dụng. Gọi ngay chỗ nội tại áp hiệu ứng.
+ */
 function flashMon(uid: string) {
   if (!dodgeOff && !listingChoices) dodgeSeen.push(uid);
 }
@@ -9376,7 +9389,10 @@ function flashMon(uid: string) {
 /** Gắn các quái vừa chớp vào trận (trang trận so `dodge.id` để chớp). */
 function withFlash(before: Duel, after: Duel): Duel {
   const seen = dodgeSeen.splice(0);
-  return seen.length ? { ...after, dodge: { id: (before.dodge?.id ?? 0) + 1, uids: [...new Set(seen)] } } : after;
+  if (!seen.length) return after;
+  // Đã có loé mới trong việc này (vd Biến hoá mở trong settleDragon): gộp vào cùng lượt loé.
+  const fresh = after.dodge && after.dodge.id !== before.dodge?.id ? after.dodge : null;
+  return { ...after, dodge: { id: fresh?.id ?? (before.dodge?.id ?? 0) + 1, uids: [...new Set([...(fresh?.uids ?? []), ...seen])] } };
 }
 
 const LURK_ACTING = new Set<TraceEvent["kind"]>(["attack-monster", "attack-face", "skill", "reel"]);
@@ -9486,7 +9502,7 @@ function lurkTick(state: Duel): Duel {
 function lurkFlip(state: Duel, side: Side, uid: string, why: "hit" | "time" | "wake"): Duel {
   const mon = state.players[side].field.find((unit) => unit?.uid === uid);
   if (!mon?.lurk) return state;
-  flashMon(uid);
+  // Chủ game 30/11: lật úp bình thường không loé; chỉ loé khi nội tại của nó thật sự kích hoạt (qua `flashMon` ở nội tại đó).
   if (fogged(state.players[side])) return lurkHome(state, side, uid, why);
   const field = state.players[side].field.map((unit) => (unit?.uid === uid ? { ...unit, lurk: undefined } : unit)) as Player["field"];
   const why_ = why === "hit" ? "bị lộ mặt" : why === "wake" ? "kích hoạt" : `hết ${LURK_ROUNDS} vòng`;
@@ -14611,6 +14627,7 @@ function blessGirls(state: Duel, uids: string[], lock: boolean): { state: Duel; 
     next = patch(next, where, { ...player, field: player.field.map((unit) => (unit?.uid === uid ? body : unit)) as Player["field"] });
     (full ? capped : names).push(cardOf(mon).name);
     mends.push({ uid, n: hp - mon.hp });
+    flashMon(uid);
   }
   if (!names.length && !capped.length) return { state, line: "" };
   const parts = [
@@ -14922,6 +14939,7 @@ function settleDragon(before: Duel, after: Duel): Duel {
     });
     if (changed) next = patch(next, at, { ...board, field });
   }
+  for (const uid of upped) flashMon(uid);
   if (upped.length) next = note(next, `Long thần hoàn đủ 3 sao: +${DRAGON_UP.atk} công, +${DRAGON_UP.hp} máu vĩnh viễn.`, "heal");
   if (!lit.length) return next;
   const dodge = { id: (next.dodge?.id ?? before.dodge?.id ?? 0) + 1, uids: [...new Set([...(next.dodge && next.dodge !== before.dodge ? next.dodge.uids : []), ...lit])] };

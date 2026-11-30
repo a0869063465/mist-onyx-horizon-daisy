@@ -1255,7 +1255,7 @@ test("Ẩn hết 4 vòng: không sương mù thì lật thành quái thường; 
       assert.equal(at(s, 0, 0)?.cardId, "may-chem", `ở lại sân | ${s.live}`);
       assert.equal(at(s, 0, 0).lurk, undefined, "thành quái thường");
       assert.equal(s.lurkAsk ?? null, null);
-      assert.ok(s.dodge?.uids.includes(uid(s, 0, 0)), "loé sáng");
+      assert.ok(!s.dodge?.uids.includes(uid(s, 0, 0)), "lật thường không loé (chủ game 30/11)");
       continue;
     }
     assert.equal(at(s, 0, 0), null, `về xấp | ${s.live}`);
@@ -1303,7 +1303,7 @@ test("Ẩn: tự đánh ở lượt mình thì lộ diện thành quái thườn
   assert.equal(at(D.passResponse(swung), 0, 0)?.cardId, "may-chem");
 });
 
-test("Ẩn chủ động: đủ 2 vòng (3 nếu triệu hồi ở vòng đối thủ) thì Kích hoạt, lật có loé sáng", () => {
+test("Ẩn chủ động: đủ 2 vòng (3 nếu triệu hồi ở vòng đối thủ) thì Kích hoạt, lật thường không loé", () => {
   let s = board({}, {});
   s = { ...s, players: s.players.map((p) => ({ ...p, orb: 3, flask: 0, stars: 4 })) };
   s = D.testGrant(s, 0, "may-chem", false);
@@ -1320,7 +1320,7 @@ test("Ẩn chủ động: đủ 2 vòng (3 nếu triệu hồi ở vòng đối 
   if (s.turn !== 0) s = D.endTurn(s);
   const woke = D.wakeLurk(s, uid(s, 0, 0));
   assert.equal(at(woke, 0, 0)?.lurk, undefined, woke.live);
-  assert.ok(woke.dodge?.uids.includes(uid(s, 0, 0)), "loé sáng");
+  assert.ok(!woke.dodge?.uids.includes(uid(s, 0, 0)), "lật thường không loé (chủ game 30/11)");
   const fogWoke = D.wakeLurk(FOG(s, 0), uid(s, 0, 0));
   assert.equal(at(fogWoke, 0, 0), null, "có sương mù thì về xấp");
 });
@@ -2711,6 +2711,7 @@ test("Long thần hoàn đủ 3 sao: +1 công +2 máu vĩnh viễn (1 lần); b�
   assert.equal(mon.atk, 3, drawn.live);
   assert.equal(mon.maxHp, 6);
   assert.equal(mon.hp, 6);
+  assert.ok(drawn.dodge?.uids.includes(mon.uid), "nội tại kích hoạt thì loé sáng (chủ game 30/11)");
   const again = D.draw({ ...drawn, players: drawn.players.map((p) => ({ ...p, draws: 0 })) }, "spell");
   assert.equal(at(again, 0, 0).atk, 3, "chỉ 1 lần");
   let t = D.testGrant({ ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, field: [null, ...p.field.slice(1)] } : p)) }, 0, "long-than-hoan", false);
