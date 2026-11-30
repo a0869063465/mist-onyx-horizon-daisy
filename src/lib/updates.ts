@@ -1176,6 +1176,7 @@ export const PENDING_NOTES: string[] = [
   "Quái đánh vào quái đang Bất khả xâm phạm (Trái tim của thiên sứ) nay lao vào va chạm như đòn thường, không còn chỉ gây sát thương từ xa.",
   "Kéo Trái tim của thiên sứ, Suối nguồn sinh mệnh hoặc Bảo hộ ra thì hiện bảng ghi cách chọn quái, chỉ có nút OK, bấm OK rồi mới chọn quái đồng minh.",
   "Mô tả các lá phép không còn dòng ghi tốc độ và phí (Siêu tốc 1 mana, Phép phản ứng 0 mana…), vì icon trên lá đã có.",
+  "Mô tả skill của quái cũng bỏ chữ ghi tốc độ (Skill ngoài giao tranh, skill siêu tốc, Skill phản ứng…), giữ phần mana. Bảng hướng dẫn chọn quái có nút OK ở giữa, chữ quái thú đồng minh màu cam, bất khả xâm phạm màu vàng.",
 ];
 
 function remarkOf(notes: string[]) {
