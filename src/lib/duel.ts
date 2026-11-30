@@ -203,6 +203,8 @@ export type FieldMon = {
   cheer?: number;
   /** Máu chiến (Harpie chị thứ): mang Đâm xuyên tới hết lượt. */
   fury?: boolean;
+  /** Đang bị flow của đòn đánh Máu chiến / Kiếm vương áp lên (chủ game 30/11): tắt nội tại; `blade` thì xoá cả phòng ngự. */
+  foil?: { by: string; blade: boolean };
   /** Hoá đá (Harpie em út): không hành động, thủ và thủ phép về 0 tới hết lượt; giữ phần thủ đã trừ để trả lại. */
   stone?: { def: number; mdef: number };
   /** Vô hiệu hoá (Giải giới của Đôi mắt trấn giữ, chủ game 22/11): tới hết vòng này quái về dạng ban đầu, chỉ số gốc,
@@ -1195,7 +1197,7 @@ function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
   const flashed = booms.length
     ? { ...dodged, boom: { id: (before.boom?.id ?? 0) + 1, uids: [...new Set(booms.map((row) => row.uid))], to: Object.fromEntries(booms.flatMap((row) => (row.to ? [[row.uid, row.to] as const] : []))) } }
     : dodged;
-  let after = settleSigils(before, withHoly(before, settleRescue(before, settleDragonCards(settleDragon(before, settleKin(settleRhino(settleWileCards(settleBlockLock(settleBird(settleWit(before, wearStones(settleMult(before, markTraps(before, markRites(before, settleLurk(markLurk(before, settleDisarm(settleBox(settleHoly(flashed))), event)), event), event)))))))), event.kind === "end-turn"))))));
+  let after = settleFoil(settleSigils(before, withHoly(before, settleRescue(before, settleDragonCards(settleDragon(before, settleKin(settleRhino(settleWileCards(settleBlockLock(settleBird(settleWit(before, wearStones(settleMult(before, markTraps(before, markRites(before, settleLurk(markLurk(before, settleDisarm(settleBox(settleHoly(flashed))), event)), event), event)))))))), event.kind === "end-turn")))))));
   // Nội tại kích hoạt trong các bước settle* ở trên (Long thần hoàn đủ 3 sao…) cũng loé ngay trong việc này.
   after = withFlash(before, after);
   if (strikeEvent(before, event) && !after.struck) after = { ...after, struck: true };
@@ -2705,7 +2707,7 @@ export function disarmed(mon: FieldMon | null | undefined): boolean {
 
 /** Skill bị động tắt: quái bị giải giới, trừ lúc đòn/skill nó đã phóng trước đó đang nổ (đòn đó giữ đủ bộ). */
 function numb(mon: FieldMon | null | undefined): boolean {
-  return Boolean(mon && ((mon.disarm && !mon.disarm.launch) || furyMuted.has(mon.uid)));
+  return Boolean(mon && ((mon.disarm && !mon.disarm.launch) || furyMuted.has(mon.uid) || mon.foil));
 }
 
 /**
@@ -2716,7 +2718,7 @@ const furyMuted = new Set<string>();
 
 /** Skill bị động của quái này đang tắt (Giải giới, hoặc đang trúng đòn của quái mang Máu chiến). */
 function passiveOff(mon: FieldMon | null | undefined): boolean {
-  return Boolean(mon && (mon.disarm || furyMuted.has(mon.uid)));
+  return Boolean(mon && (mon.disarm || furyMuted.has(mon.uid) || mon.foil));
 }
 
 function furyRun<T>(state: Duel, attackerUid: string | null | undefined, targetUid: string | null | undefined, run: () => T): T {
@@ -2732,6 +2734,44 @@ function furyRun<T>(state: Duel, attackerUid: string | null | undefined, targetU
     furyMuted.delete(targetUid);
     exposedUids.delete(targetUid);
   }
+}
+
+/**
+ * Nội tại áp theo flow (chủ game 30/11, AGENTS.project.md): đòn đánh thường của quái mang Máu chiến, hoặc Long thần hoàn
+ * dạng Kiếm vương, đang chờ trong chuỗi thì flow đã áp lên mục tiêu (quái bị đánh, hoặc quái chặn thay): mục tiêu tắt nội
+ * tại, Kiếm vương xoá thêm phòng ngự, ngay từ lúc lao lên. Flow mất (đánh xong, rời hàng chờ, đổi mục tiêu) thì mất.
+ * Gọi sau mỗi việc trong `traced`; lúc đòn nổ vẫn còn `furyRun` như cũ.
+ */
+function settleFoil(state: Duel): Duel {
+  const pending = state.pending;
+  let want: { uid: string; by: string; blade: boolean } | null = null;
+  if (pending && (pending.kind === "melee" || pending.kind === "gnaw" || (pending.kind === "face" && !pending.skill))) {
+    const attacker = [...state.players[0].field, ...state.players[1].field].find((mon) => mon?.uid === pending.attacker) ?? null;
+    const blade = Boolean(attacker && attacker.cardId === DRAGON && attacker.guise?.id === DRAGON_HIGH_CARDS.blade && !attacker.disarm);
+    if (attacker && attacker.hp > 0 && (attacker.fury || blade)) {
+      const target = state.hold?.blocker ?? (pending.kind === "face" ? null : pending.defender);
+      if (target) want = { uid: target, by: attacker.uid, blade };
+    }
+  }
+  let next = state;
+  for (const side of [0, 1] as const) {
+    const player = next.players[side];
+    let changed = false;
+    const field = player.field.map((mon) => {
+      if (!mon) return mon;
+      if (want && mon.uid === want.uid) {
+        if (mon.foil?.by === want.by && mon.foil.blade === want.blade) return mon;
+        changed = true;
+        return { ...mon, foil: { by: want.by, blade: want.blade } };
+      }
+      if (!mon.foil) return mon;
+      changed = true;
+      const { foil: _gone, ...rest } = mon;
+      return rest as FieldMon;
+    }) as Player["field"];
+    if (changed) next = patch(next, side, { ...player, field });
+  }
+  return next;
 }
 
 /** Quái đang trúng đòn của Long thần hoàn dạng Kiếm vương: thủ và thủ phép về 0 trong đòn đó (lá chắn vẫn chặn). */
@@ -2938,7 +2978,7 @@ function shredGuard(value: number, spent = 0): number {
 }
 
 function liveDefRaw(mon: FieldMon, allies?: Array<FieldMon | null>) {
-  if (bareUids.has(mon.uid) || exposedUids.has(mon.uid)) return 0;
+  if (bareUids.has(mon.uid) || exposedUids.has(mon.uid) || mon.foil?.blade) return 0;
   const hex = mon.hex && mon.hex.left > 0 ? 2 : 0;
   if ((mon.chain ?? 0) > 0) return 0 - hex;
   if (mon.cage) return Math.max(0, mon.def - (mon.raised?.def ?? 0) - (mon.buff?.def ?? 0)) - hex;
@@ -2946,7 +2986,7 @@ function liveDefRaw(mon: FieldMon, allies?: Array<FieldMon | null>) {
 }
 
 function liveMdefRaw(mon: FieldMon, allies?: Array<FieldMon | null>) {
-  if (bareUids.has(mon.uid) || exposedUids.has(mon.uid)) return 0;
+  if (bareUids.has(mon.uid) || exposedUids.has(mon.uid) || mon.foil?.blade) return 0;
   const hex = mon.hex && mon.hex.left > 0 ? 2 : 0;
   if ((mon.chain ?? 0) > 0) return 0 - hex;
   if (mon.cage) return Math.max(0, mon.mdef - (mon.raised?.mdef ?? 0) - (mon.buff?.mdef ?? 0)) - hex;
