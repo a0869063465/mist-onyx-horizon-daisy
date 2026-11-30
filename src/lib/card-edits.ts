@@ -415,10 +415,24 @@ export function applyMonster(card: MonsterCard): MonsterCard {
   return { ...card, ...cleanMonster(patch) };
 }
 
+/**
+ * Dòng ghi tốc độ và phí ("Siêu tốc 1 mana", "Phép phản ứng 0 mana"…) là chủ game ghi cho Claude đọc, không phải mô tả cho
+ * người chơi (chủ game 30/11, mọi lá phép): bỏ khỏi chữ hiện ra; tốc độ và phí đã có icon trên lá.
+ */
+const SPEED_NOTE = /^(?:phép\s+)?(?:siêu tốc|phản ứng|chậm|ngoài giao tranh)\s*\d+\s*mana\.?\s*$/i;
+function withoutSpeedNote(effect: string): string {
+  if (!effect.includes("\n")) return effect;
+  const lines = effect.split("\n");
+  const kept = lines.filter((line, index) => index > 1 || !SPEED_NOTE.test(line.trim()));
+  return kept.length === lines.length ? effect : kept.join("\n");
+}
+
 export function applySpell(card: SpellCard): SpellCard {
   const patch = read().spells[card.id];
-  if (!patch) return card;
-  return { ...card, ...cleanSpell(patch) };
+  const effect = withoutSpeedNote(card.effect ?? "");
+  const base = effect === (card.effect ?? "") ? card : { ...card, effect };
+  if (!patch) return base;
+  return { ...base, ...cleanSpell(patch) };
 }
 
 export function chipLabel(cardId: string, key: string): string {

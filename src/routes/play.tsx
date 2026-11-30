@@ -2231,7 +2231,7 @@ function PlayPage() {
   const [sigilGlow, setSigilGlow] = useState<Side | null>(null);
   const [nestGlow, setNestGlow] = useState<Side | null>(null);
   // Bảng hướng dẫn chọn mục tiêu (chủ game 30/11): phép/skill phải chọn thêm thì ghi cách chọn trong bảng, chỉ có OK, OK mới sang bước chọn.
-  const [pickGuide, setPickGuide] = useState<{ head: NoteHead; text: string; go: () => void } | null>(null);
+  const [pickGuide, setPickGuide] = useState<{ head: NoteHead; lines: string[]; go: () => void } | null>(null);
   /** Gió dịu đi (chủ game 22/11): the blown-away mana keeps its old number while the pink flow runs, then blinks and falls. */
   const [drainHold, setDrainHold] = useState<{ side: Side; orb: boolean; gems: boolean } | null>(null);
   const [drainBlink, setDrainBlink] = useState<{ side: Side; orb: boolean; gems: boolean } | null>(null);
@@ -5019,18 +5019,19 @@ function PlayPage() {
       return;
     }
     const card = spellCard(id);
-    const text = id === HEART_CARD ? "Chọn 1 quái thú đồng minh để hồi máu và chuyển sang trạng thái bất khả xâm phạm." : "Chọn 1 quái thú đồng minh để hồi máu.";
+    // Chữ chủ game đọc cho từng lá; "và chuyển sang…" tách thành dòng riêng như bảng tóm tắt.
+    const lines = id === HEART_CARD ? ["Chọn 1 quái thú đồng minh để hồi máu.", "Và chuyển sang trạng thái bất khả xâm phạm."] : ["Chọn 1 quái thú đồng minh để hồi máu."];
     const go = () => {
       playCue("chain");
       setAim({ kind: "spell", index, spellId: id });
     };
     if (!card || tutorial) {
       go();
-      holdNotice(text);
+      holdNotice(lines.join(" "));
       return;
     }
     playUi("select");
-    setPickGuide({ head: { name: card.name, tone: speedTone(id), art: spellSrc(id), who: tr("Phép") }, text, go });
+    setPickGuide({ head: { name: card.name, tone: speedTone(id), art: spellSrc(id), who: tr("Phép") }, lines, go });
   }
   function cancelPick() {
     setAim(null);
@@ -9987,11 +9988,11 @@ function PlayPage() {
         {pickGuide ? (
           <ConfirmNote
             head={pickGuide.head}
-            body={
-              <p className="ink-skill">
-                <CopyText text={pickGuide.text} firstTitle={false} inked />
+            body={pickGuide.lines.map((line, index) => (
+              <p key={index}>
+                <CopyText text={line} firstTitle={false} inked />
               </p>
-            }
+            ))}
             onOk={() => {
               const go = pickGuide.go;
               setPickGuide(null);

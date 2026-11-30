@@ -1175,6 +1175,7 @@ export const PENDING_NOTES: string[] = [
   "Điểu long nhỏ: khi triệu hồi, đưa 1 lá rồng hoặc chim ngẫu nhiên trong bộ bài lên trên cùng xấp bài. Xấp bài loé lên khi lá được đưa lên.",
   "Quái đánh vào quái đang Bất khả xâm phạm (Trái tim của thiên sứ) nay lao vào va chạm như đòn thường, không còn chỉ gây sát thương từ xa.",
   "Kéo Trái tim của thiên sứ, Suối nguồn sinh mệnh hoặc Bảo hộ ra thì hiện bảng ghi cách chọn quái, chỉ có nút OK, bấm OK rồi mới chọn quái đồng minh.",
+  "Mô tả các lá phép không còn dòng ghi tốc độ và phí (Siêu tốc 1 mana, Phép phản ứng 0 mana…), vì icon trên lá đã có.",
 ];
 
 function remarkOf(notes: string[]) {

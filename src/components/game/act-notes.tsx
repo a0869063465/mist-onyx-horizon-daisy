@@ -91,7 +91,7 @@ export function ConfirmNote({ head, body, onOk, onCancel }: { head: NoteHead; bo
         <i className="an-shine" aria-hidden="true" />
         <Head head={head} />
         <div className="an-lines">{body}</div>
-        <div className="an-btns">
+        <div className={`an-btns${onCancel ? "" : " is-solo"}`}>
           {onCancel ? (
             <button type="button" className="an-btn press" onClick={onCancel}>
               {tr("Huỷ")}
