@@ -2217,6 +2217,8 @@ function PlayPage() {
   }, [sentAlly]);
   /** A player's HP held at its old value until the lightning of a landing blow reaches it. */
   const [hpHold, setHpHold] = useState<Record<string, number>>({});
+  /** Nội tại loé sáng: công, thủ, thủ phép trên lá giữ số cũ tới hết loé (giống `hpHold`, chủ game 30/11). */
+  const [statHold, setStatHold] = useState<Record<string, { atk: number; def: number; mdef: number }>>({});
   /** Quái mà khiên đã vỡ trong dữ liệu nhưng hình khiên còn đứng tới lúc đòn chạm (Z4, chủ game 28/11). */
   const [aegisKeep, setAegisKeep] = useState<Record<string, boolean>>({});
   const [floaters, setFloaters] = useState<Floater[]>([]);
@@ -3497,17 +3499,31 @@ function PlayPage() {
     const pre = cannon ? CANNON_MS : rouse ? ROUSE_MS : passiveFlare.length ? FLARE_MS : 0;
     if (passiveFlare.length) {
       const held: Record<string, number> = {};
+      const stats: Record<string, { atk: number; def: number; mdef: number }> = {};
       for (const uid of passiveFlare) {
         const was = fieldMon(prev, uid);
-        if (was) held[`mon:${uid}`] = was.hp;
+        if (!was) continue;
+        held[`mon:${uid}`] = was.hp;
+        const seat = seatOf(prev, uid);
+        const old = visibleStats(was, seat ? prev.players[seat.side].field : []);
+        stats[uid] = { atk: old.atk, def: old.def, mdef: old.mdef };
       }
       const keys = Object.keys(held);
+      const uids = Object.keys(stats);
       setHpHold((now) => ({ ...now, ...held }));
-      window.setTimeout(() => setHpHold((now) => {
-        const rest = { ...now };
-        for (const key of keys) delete rest[key];
-        return rest;
-      }), FLARE_MS);
+      setStatHold((now) => ({ ...now, ...stats }));
+      window.setTimeout(() => {
+        setHpHold((now) => {
+          const rest = { ...now };
+          for (const key of keys) delete rest[key];
+          return rest;
+        });
+        setStatHold((now) => {
+          const rest = { ...now };
+          for (const uid of uids) delete rest[uid];
+          return rest;
+        });
+      }, FLARE_MS);
     }
     if (cannon) {
       setThrust({ uid: cannon.ammo, ...cannon.mount, phase: "mount", ang: cannon.ang });
@@ -9445,6 +9461,7 @@ function PlayPage() {
               frozen={frozen}
               fading={Boolean(held?.fading)}
               hpOverride={shown ? (laserHp[`mon:${shown.uid}`] ?? hpHold[`mon:${shown.uid}`]) : undefined}
+              statOverride={shown ? statHold[shown.uid] : undefined}
               side={side}
               near={false}
               index={index}
@@ -9510,6 +9527,7 @@ function PlayPage() {
               frozen={frozen}
               fading={Boolean(held?.fading)}
               hpOverride={shown ? (laserHp[`mon:${shown.uid}`] ?? hpHold[`mon:${shown.uid}`]) : undefined}
+              statOverride={shown ? statHold[shown.uid] : undefined}
               side={viewer}
               near
               index={index}
@@ -11441,6 +11459,7 @@ function BoardSlot({
   bare = false,
   prime = false,
   hpOverride,
+  statOverride,
   alert = false,
   ready = false,
   block = false,
@@ -11491,6 +11510,7 @@ function BoardSlot({
   /** Drawn to fill its parent, without the slot attributes: the card inside the shatter effect. */
   bare?: boolean;
   hpOverride?: number;
+  statOverride?: { atk: number; def: number; mdef: number };
   prime?: boolean;
   alert?: boolean;
   /** Chủ game 14/11: my monster that can still act in my attack round, green breathing glow like a summonable hand card. */
@@ -11613,9 +11633,9 @@ function BoardSlot({
         </span>
         )}
         {/* Lá sân không ghi tên (chủ game 03/11), giống lá trên tay. */}
-        {veil || mask || decoy ? null : spot("def", stats.def, stats.blueDef, false, fakeCut(mon, "def", stats.def))}
-        {veil || mask || decoy ? null : spot("mdef", stats.mdef, stats.blueMdef, false, fakeCut(mon, "mdef", stats.mdef))}
-        {veil || mask || decoy ? null : spot("atk", stats.atk, stats.blueAtk, false, fakeCut(mon, "atk", stats.atk))}
+        {veil || mask || decoy ? null : spot("def", statOverride?.def ?? stats.def, statOverride ? false : stats.blueDef, false, fakeCut(mon, "def", stats.def))}
+        {veil || mask || decoy ? null : spot("mdef", statOverride?.mdef ?? stats.mdef, statOverride ? false : stats.blueMdef, false, fakeCut(mon, "mdef", stats.mdef))}
+        {veil || mask || decoy ? null : spot("atk", statOverride?.atk ?? stats.atk, statOverride ? false : stats.blueAtk, false, fakeCut(mon, "atk", stats.atk))}
         {veil ? null : spot("hp", decoy ? (mon.stored ?? 1) : mask ? 1 : (hpOverride ?? mon.hp), decoy || mask ? false : stats.blueHp, false, !decoy && !mask && fakeCut(mon, "hp", mon.hp))}
         {!mask && (debtOn ? !veil && !decoy : Boolean(countShown)) ? (
           <CountBadge
