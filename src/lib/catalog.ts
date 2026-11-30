@@ -1548,6 +1548,8 @@ export function spellSrc(id: string): string {
 }
 
 export function artSrc(id: string, level = 1): string {
+  // Avatar người chơi (chủ game 30/11): "avatar:<tên>" đứng chỗ ảnh bìa để mọi nơi hiện ảnh đại diện đều tự dùng.
+  if (id.startsWith("avatar:")) return `/ui/avatar/player/${id.slice(7).replace(/[^a-z0-9-]/g, "")}.webp`;
   const card = monsterCard(id);
   if (card?.picture) {
     const src = librarySrc(card.picture);

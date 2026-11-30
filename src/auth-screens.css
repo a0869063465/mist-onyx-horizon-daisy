@@ -26,3 +26,9 @@
 .auth-slot .auth-picked { position: absolute; left: 50%; top: 50%; width: 118%; height: 118%; transform: translate(-50%, -50%); }
 .auth-slot { overflow: visible; }
 .gate-cover { position: fixed; inset: 0; z-index: 99999; background: #081a29; }
+
+/* Bảng Chọn avatar dùng ở hồ sơ (AvatarPicker): nằm trên mọi lớp, cỡ theo chiều cao màn. */
+.avp { position: fixed; inset: 0; z-index: 100000; display: grid; place-items: center; background: rgb(3 10 22 / .7); }
+.avp-box { position: relative; container-type: inline-size; --cq-type: inline-size; width: min(94vw, calc(94 * var(--dvh1) * 650 / 1132)); aspect-ratio: 650 / 1132; }
+.avp-panel { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
+.avp-box .auth-slot { border-radius: calc(1.8 * var(--cqw)); }

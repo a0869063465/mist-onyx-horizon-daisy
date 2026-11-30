@@ -5,6 +5,9 @@ import { tr } from "@/lib/i18n";
 import { artSrc } from "@/lib/catalog";
 import { START_RANK, rankBadge, rankLabel } from "@/lib/rank";
 import { readProfile, type FriendMode } from "@/lib/friends";
+import { AvatarPicker } from "@/components/avatar-picker";
+import { afterCharacter, savedAccount } from "@/lib/account-store";
+import { saveCharacter } from "@/lib/account";
 import { MODE_LABELS, PLAYER_NAME, playerId, PROFILE_BACK_KEY, REPLAY_KEY } from "@/lib/friend-state";
 import { StatBoard } from "@/components/friend-stats";
 import { AlbumPic } from "@/components/collection/album-parts";
@@ -42,6 +45,10 @@ export function FriendProfile({ friend, onClose }: { friend: string; onClose: ()
   const [sheet, setSheet] = useState<{ id: string; kind: "monster" | "spell" } | null>(null);
   const [filter, setFilter] = useState<"all" | "quick" | "custom" | "ai">("all");
   const [pick, setPick] = useState(0);
+  // Hồ sơ của mình: bấm ảnh đại diện để đổi avatar (chủ game 30/11).
+  const [changing, setChanging] = useState(false);
+  const [changeBusy, setChangeBusy] = useState(false);
+  const [changeNote, setChangeNote] = useState("");
   const navigate = useNavigate();
   // Bảng xếp hạng (chủ game 31/10): bấm một hàng mở hồ sơ người đó (hồ sơ công khai).
   const [other, setOther] = useState<string | null>(null);
@@ -68,6 +75,25 @@ export function FriendProfile({ friend, onClose }: { friend: string; onClose: ()
     };
   }, [friend]);
 
+  const own = friend === playerId() && Boolean(savedAccount()?.displayName);
+  async function changeAvatar(name: string) {
+    const account = savedAccount();
+    if (!account?.displayName || changeBusy) return;
+    setChangeBusy(true);
+    setChangeNote("");
+    try {
+      const res = await saveCharacter({ data: { token: account.token, displayName: account.displayName, avatar: name } });
+      if (!res.ok) {
+        setChangeNote(res.error);
+        return;
+      }
+      afterCharacter(res.displayName, res.avatar);
+      setView((old) => (old && old !== "fail" ? { ...old, cover: `avatar:${name}` } : old));
+      setChanging(false);
+    } finally {
+      setChangeBusy(false);
+    }
+  }
   const ready = view && view !== "fail" ? view : null;
   const profile = ready?.profile ?? EMPTY_PROFILE;
   const best = favourites(profile);
@@ -110,6 +136,7 @@ export function FriendProfile({ friend, onClose }: { friend: string; onClose: ()
         <span className="fp-face">
           <span className="fp-pic" style={bg ? { backgroundImage: `url(${bg})` } : undefined} />
           <em>1</em>
+          {own ? <button type="button" className="fp-change" aria-label={tr("Đổi avatar")} onClick={() => { setChangeNote(""); setChanging(true); }} /> : null}
         </span>
         <div className="fp-id">
           <h2>{tr(PLAYER_NAME)}</h2>
@@ -129,6 +156,8 @@ export function FriendProfile({ friend, onClose }: { friend: string; onClose: ()
           </div>
         ) : null}
       </section>
+      {changing ? <AvatarPicker current={savedAccount()?.avatar ?? null} busy={changeBusy} onPick={(name) => void changeAvatar(name)} onClose={() => setChanging(false)} /> : null}
+      {changeNote ? <p className="fp-change-note" role="alert">{changeNote}</p> : null}
       {tab === "overview" ? (
         <section className="fp-quick">
           <div>

@@ -120,10 +120,19 @@ export function afterLogin(account: AccountView) {
   writeAccount(saved);
 }
 
-/** Sau khi tạo nhân vật. */
+/** Sau khi tạo nhân vật hoặc đổi avatar. Báo cho menu / hồ sơ vẽ lại ảnh. */
 export function afterCharacter(displayName: string, avatar: string | null) {
   const account = savedAccount();
   if (account) writeAccount({ ...account, displayName, avatar });
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(ACCOUNT_EVENT));
+}
+
+export const ACCOUNT_EVENT = "clash-account-changed";
+
+/** Ảnh đại diện của tài khoản dạng "ảnh bìa" (`avatar:<tên>`), để dùng chung chỗ với ảnh bìa bộ bài; chưa có thì null. */
+export function accountCover(): string | null {
+  const avatar = savedAccount()?.avatar;
+  return avatar ? `avatar:${avatar}` : null;
 }
 
 /**

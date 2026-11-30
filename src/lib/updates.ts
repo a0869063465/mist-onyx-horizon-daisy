@@ -1179,7 +1179,8 @@ export const PENDING_NOTES: string[] = [
   "Thổi bay không còn dùng âm khống chế: lúc chọn, lúc thi triển và lúc huỷ phép đều dùng âm hoá giải.",
   "Lá phép bị Thổi bay huỷ trên tay đối thủ giờ nhấc lên, bay vòng cung và cháy tan như lá bị bỏ.",
   "Vào game phải đăng ký hoặc đăng nhập lần đầu (tên tài khoản và mật khẩu từ 6 ký tự, có email), rồi tạo nhân vật: chọn avatar, đặt tên hiển thị hoặc bấm xúc xắc để lấy tên ngẫu nhiên. Các lần sau vào thẳng game.",
-  "Cài đặt có nút Đăng xuất (có hỏi lại). Đăng xuất sẽ cất dữ liệu trên máy vào tài khoản, đăng nhập lại là có."
+  "Cài đặt có nút Đăng xuất (có hỏi lại). Đăng xuất sẽ cất dữ liệu trên máy vào tài khoản, đăng nhập lại là có.",
+  "Avatar đã chọn hiện ở ô đại diện màn chính, hồ sơ và danh sách bạn bè, người khác cũng thấy. Vào hồ sơ của mình, bấm vào ảnh đại diện để đổi avatar."
 ];
 
 function remarkOf(notes: string[]) {

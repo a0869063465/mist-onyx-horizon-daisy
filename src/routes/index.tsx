@@ -14,6 +14,7 @@ import { loadFriendMatch } from "@/lib/friend-state";
 import { START_RANK, rankFrame, rankLabel } from "@/lib/rank";
 import { playerId } from "@/lib/friend-state";
 import { FriendProfile } from "@/components/friend-profile";
+import { ACCOUNT_EVENT, accountCover } from "@/lib/account-store";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [{ name: "theme-color", content: "#0b1b2c" }] }),
@@ -111,9 +112,15 @@ function Home() {
   const [mine, setMine] = useState<string | null>(null);
   const [face, setFace] = useState<string | null>(null);
   useEffect(() => {
-    const book = loadBook();
-    const entry = book.decks.find(row => row.n === book.active) ?? book.decks[0];
-    setFace(entry ? coverOf(entry) : null);
+    // Ảnh đại diện: avatar của tài khoản; chưa có thì ảnh bìa bộ bài đang dùng (chủ game 30/11).
+    const show = () => {
+      const book = loadBook();
+      const entry = book.decks.find(row => row.n === book.active) ?? book.decks[0];
+      setFace(accountCover() ?? (entry ? coverOf(entry) : null));
+    };
+    show();
+    window.addEventListener(ACCOUNT_EVENT, show);
+    return () => window.removeEventListener(ACCOUNT_EVENT, show);
   }, []);
   const mails = useMail();
   const friends = usePulse();
