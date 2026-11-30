@@ -15251,7 +15251,7 @@ function settleSigils(before: Duel, after: Duel): Duel {
   const topped: [number, number] = [0, 0];
   for (const { side, mon } of fresh) {
     let player = next.players[side];
-    if (envFavors("nui", mon.cardId) && (player.sigils ?? 0) > 0) {
+    if (NEST_KINDS.has(mon.cardId) && (player.sigils ?? 0) > 0) {
       player = { ...player, sigils: (player.sigils ?? 0) - 1, orb: player.orb + 1 };
       fired[side] += 1;
     }
