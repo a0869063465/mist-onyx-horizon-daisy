@@ -2227,6 +2227,7 @@ function PlayPage() {
   // Dấu ấn Điểu long nhỏ (chủ game 29/11): ấn vừa kích còn hiện loé một nhịp rồi mới biến mất; cầu mana bên kích sáng lên.
   const [sigilHold, setSigilHold] = useState<{ side: Side; count: number; fired: number } | null>(null);
   const [sigilGlow, setSigilGlow] = useState<Side | null>(null);
+  const [nestGlow, setNestGlow] = useState<Side | null>(null);
   /** Gió dịu đi (chủ game 22/11): the blown-away mana keeps its old number while the pink flow runs, then blinks and falls. */
   const [drainHold, setDrainHold] = useState<{ side: Side; orb: boolean; gems: boolean } | null>(null);
   const [drainBlink, setDrainBlink] = useState<{ side: Side; orb: boolean; gems: boolean } | null>(null);
@@ -3575,6 +3576,11 @@ function PlayPage() {
     // Điểu long ấn: ấn kích thì icon + số loé, cầu mana sáng +1, bảng tóm tắt 8 giây (chủ game 29/11).
     if (!quiet && !tutorial && prev.mid === duel.mid && duel.sigilPing && duel.sigilPing.id !== prev.sigilPing?.id) {
       const ping = duel.sigilPing;
+      const toppedSide = ([0, 1] as const).find((side) => (ping.topped?.[side] ?? 0) > 0);
+      if (toppedSide !== undefined) {
+        setNestGlow(toppedSide);
+        window.setTimeout(() => setNestGlow((now) => (now === toppedSide ? null : now)), 1600);
+      }
       const firedSide = ([0, 1] as const).find((side) => ping.fired[side] > 0);
       if (firedSide !== undefined) {
         const count = (duel.players[firedSide].sigils ?? 0) + ping.fired[firedSide] - ping.placed[firedSide];
@@ -8392,7 +8398,7 @@ function PlayPage() {
         ) : null}
         {board.stack.hidden || marks.foeHand.hidden ? null : (
           <div className="foe-pile" style={{ left: `${marks.foeHand.x}%`, top: `${marks.foeHand.y}%`, width: `${board.stack.width}%`, height: `${board.stack.height}%`, fontSize: `calc(${board.stack.size} * var(--cqmin))` }}>
-            <DeckPile count={pileLeft(foe)} side="foe" shuffle={shuf.foe} />
+            <DeckPile count={pileLeft(foe)} side="foe" shuffle={shuf.foe} glow={nestGlow !== null && nestGlow !== viewer} />
           </div>
         )}
         {/* Nút ba gạch (chủ game 14/11): mở bảng Lịch sử + Cài đặt; đứng ngay dưới bộ bài địch, về phía giữa sân. Thay nút
@@ -9550,7 +9556,7 @@ function PlayPage() {
             }, DOUBLE_TAP);
           }}
         >
-          <DeckPile count={pileLeft(you)} side="you" ready={canDrawNow} shuffle={shuf.you} />
+          <DeckPile count={pileLeft(you)} side="you" ready={canDrawNow} shuffle={shuf.you} glow={nestGlow === viewer} />
           {tutorial ? null : <DrawHint on={canDrawNow} />}
         </button>
         )}

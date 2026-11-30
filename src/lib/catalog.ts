@@ -624,7 +624,7 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Điểu long nhỏ",
     "stars": 1,
     "gems": 2,
-    "skill": "Khi ta triệu hồi sẽ để lại dấu ấn vĩnh viễn trên sân, bất kỳ 1 đồng minh chim hoặc rồng nào được triệu hồi sau đó sẽ kích ấn và thu lại 1 mana",
+    "skill": "Khi ta triệu hồi sẽ để lại dấu ấn vĩnh viễn trên sân, bất kỳ 1 đồng minh chim hoặc rồng nào được triệu hồi sau đó sẽ kích ấn và thu lại 1 mana. Đưa 1 lá rồng hoặc chim ngẫu nhiên lên trên cùng xấp bài.",
     "atk": 3,
     "def": 1,
     "mdef": 1,

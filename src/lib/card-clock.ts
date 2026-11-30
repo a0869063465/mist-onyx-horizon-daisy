@@ -641,11 +641,11 @@ export const CARD_CLOCK: Record<string, CardClock> = {
     "def": 1,
     "mdef": 1,
     "hp": 3,
-    "text": "da39c9da",
+    "text": "784d23da",
     "added": "2026-11-29",
     "powerAt": null,
     "powerTone": null,
-    "shiftAt": null
+    "shiftAt": "2026-11-30"
   },
   "qua-trung-sinh-menh": {
     "kind": "monster",

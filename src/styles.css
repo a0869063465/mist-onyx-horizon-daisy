@@ -12348,6 +12348,12 @@ html[data-flatfx] .es-vid { mix-blend-mode: screen; }
   50% { filter: drop-shadow(0 0 0.14em #fff) drop-shadow(0 0 0.3em #fff) drop-shadow(0 0 0.8em #c8f1ff) drop-shadow(0 0 1.7em #62c2ff); }
 }
 @media (prefers-reduced-motion: reduce) { .deck-pile.is-ready img:last-of-type { animation: none; } }
+/* Điểu long nhỏ đưa 1 lá rồng hoặc chim lên đầu xấp: lá trên cùng loé cam vài nhịp. */
+.deck-pile.is-nest img:last-of-type { animation: deck-nest 1.5s ease-in-out both; }
+@keyframes deck-nest {
+  0%, 100% { filter: none; transform: translateY(0); }
+  25%, 70% { filter: drop-shadow(0 0 0.15em #fff) drop-shadow(0 0 0.6em #ffd27a) drop-shadow(0 0 1.3em #ff9a1f); transform: translateY(-0.5em); }
+}
 
 /* Hộp thư (chủ game 31/10), made over after LoR's: four tabs (Thư, Báo vi phạm, Thư quà, Tin tức), flat rows, a letter
    opens as a page that slides in. Night blue with a double gold line and gems at the corners; each tab has its own

@@ -15,7 +15,7 @@ export const pileLayers = (count: number) => (count <= 0 ? 0 : Math.min(MAX_LAYE
  * Xấp bài úp vẽ bằng code trên ô trống của ảnh bàn (chủ game 30/10): dày theo số lá còn trong xấp, lá bốc bay ra từ
  * mặt xấp. Lớp dưới tối hơn và lệch xuống một chút cho ra cảm giác có độ dày.
  */
-export function DeckPile({ count, side, ready, shuffle }: { count: number; side: "you" | "foe"; /** Chưa rút bài: viền và glow sáng quanh lá trên cùng. */ ready?: boolean; /** Tăng lên mỗi lần bộ bài vừa bị xáo: phát video xáo bài đè lên xấp. */ shuffle?: number }) {
+export function DeckPile({ count, side, ready, shuffle, glow }: { count: number; side: "you" | "foe"; /** Điểu long nhỏ vừa đưa 1 lá rồng hoặc chim lên đầu xấp: lá trên cùng loé cam (chủ game 30/11). */ glow?: boolean; /** Chưa rút bài: viền và glow sáng quanh lá trên cùng. */ ready?: boolean; /** Tăng lên mỗi lần bộ bài vừa bị xáo: phát video xáo bài đè lên xấp. */ shuffle?: number }) {
   const layers = pileLayers(count);
   const [live, setLive] = useState(false);
   const seen = useRef(shuffle ?? 0);
@@ -29,7 +29,7 @@ export function DeckPile({ count, side, ready, shuffle }: { count: number; side:
     return () => window.clearTimeout(safety);
   }, [shuffle]);
   return (
-    <span className={`deck-pile${ready ? " is-ready" : ""}${live ? " is-shuffling" : ""}`} aria-hidden="true">
+    <span className={`deck-pile${ready ? " is-ready" : ""}${glow ? " is-nest" : ""}${live ? " is-shuffling" : ""}`} aria-hidden="true">
       {Array.from({ length: layers }, (_, i) => {
         const up = layers - 1 - i; // 0 = lá trên cùng
         return (
