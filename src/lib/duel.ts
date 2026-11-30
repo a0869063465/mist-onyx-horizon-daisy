@@ -8534,7 +8534,7 @@ function castSpellRun(state: Duel, handIndex: number, targetUid: string | null =
   if (snap && cardId && done.step === "respond" && done.hold && done.pending) {
     // Lá Harpie Lady bị nuốt: Càng xinh đẹp và khoá đã có lúc chọn vẫn giữ (chủ game 26/11).
     const wile = done.hold.wile;
-    const back = wile ? (wile.free ? lockWiler(snap, wile.bird) : blessGirls(snap, [wile.bird], true).state) : snap;
+    const back = wile ? (wile.free ? lockWiler(snap, wile.bird) : settleKin(blessGirls(snap, [wile.bird], true).state)) : snap;
     return { ...done, hold: { ...done.hold, eat: { card: cardId, side, back } } };
   }
   return done;
@@ -14826,10 +14826,12 @@ function wileLand(state: Duel): Duel {
 
 /** Càng xinh đẹp lúc chọn, giữ cả khi lá bị Hấp thụ ma pháp nuốt (bàn cờ lưu để nuốt cũng được cộng). */
 function blessKeep(state: Duel, uids: string[], lock: boolean): { state: Duel; line: string } {
-  const blessed = blessGirls(state, uids, lock);
+  // Chị em Harpie: Càng xinh đẹp là trạng thái chung, đồng bộ cả nhóm ngay lúc cộng (không để tới lúc bàn cờ trả về).
+  const raw = blessGirls(state, uids, lock);
+  const blessed = raw.line ? { ...raw, state: settleKin(raw.state) } : raw;
   const eat = blessed.state.hold?.eat;
   if (!blessed.line || !eat || !blessed.state.hold) return blessed;
-  const back = blessGirls(eat.back, uids, lock).state;
+  const back = settleKin(blessGirls(eat.back, uids, lock).state);
   return { state: { ...blessed.state, hold: { ...blessed.state.hold, eat: { ...eat, back } } }, line: blessed.line };
 }
 

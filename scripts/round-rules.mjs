@@ -2452,6 +2452,21 @@ test("Chị em Harpie: Giải giới 1 lá thì cả 3 lá bị vô hiệu hoá 
   assert.deepEqual([0, 3, 4].map((slot) => Boolean(at(hit, 0, slot)?.disarm)), [true, true, true], hit.live);
 });
 
+test("Chị em Harpie: Giáp cơ khí lên 1 chị em thì Càng xinh đẹp vào cả nhóm ngay; Hấp thụ ma pháp nuốt Giáp cơ khí chỉ mất +2 công/+2 thủ phép, không cộng thêm Càng xinh đẹp (30/11)", () => {
+  let s = sisters(true);
+  s = D.testGrant(s, 0, "giap-co-khi", false);
+  s = D.testGrant(s, 1, "hap-thu-ma-phap", false);
+  s = { ...s, turn: 1, step: "main", players: s.players.map((p, i) => ({ ...p, orb: 5, stars: 3, field: i === 1 ? p.field.map((m) => m && { ...m, dim: false }) : p.field })) };
+  const foe = s.players[1].field.find(Boolean).uid;
+  const aim = sis(s, "harpie-chi-ca").uid;
+  const beam = D.declareSkill(s, foe, aim, 0);
+  const armed = D.castSpell(beam, beam.players[0].hand.indexOf("giap-co-khi"), aim);
+  const look = (x) => ["harpie-chi-thu", "harpie-chi-ca", "harpie-em-ut"].map((id) => { const m = sis(x, id); return `${m.atk}/${m.mdef}/${m.hp}/${m.maxHp}/${(m.beauty ?? []).length}`; });
+  assert.deepEqual(look(armed), ["7/3/7/7/1", "7/3/7/7/1", "7/3/7/7/1"], armed.live);
+  const eaten = D.castSpell(armed, armed.players[1].hand.indexOf("hap-thu-ma-phap"), null);
+  assert.deepEqual(look(eaten), ["5/1/7/7/1", "5/1/7/7/1", "5/1/7/7/1"], eaten.live);
+});
+
 test("Máu chiến (27/11): quái mang Máu chiến đánh thường thì quái bị đánh tắt skill bị động trong đòn đó (Vảy rồng không chia sát thương); không có thì vẫn chia", () => {
   const run = (fury) => {
     let s = board({ 0: ["may-chem", { atk: 7, fury }] }, { 0: ["chien-binh-rong", { hp: 20, maxHp: 20, def: 1 }] });
