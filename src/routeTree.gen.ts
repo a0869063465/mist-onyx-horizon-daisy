@@ -22,6 +22,7 @@ import { Route as ModesRouteImport } from './routes/modes'
 import { Route as NewsRouteImport } from './routes/news'
 import { Route as PlayRouteImport } from './routes/play'
 import { Route as ShopRouteImport } from './routes/shop'
+import { Route as StartRouteImport } from './routes/start'
 import { Route as TuneRouteImport } from './routes/tune'
 import { Route as WatchRouteImport } from './routes/watch'
 
@@ -90,6 +91,11 @@ const ShopRoute = ShopRouteImport.update({
   path: '/shop',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StartRoute = StartRouteImport.update({
+  id: '/start',
+  path: '/start',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TuneRoute = TuneRouteImport.update({
   id: '/tune',
   path: '/tune',
@@ -115,6 +121,7 @@ export interface FileRoutesByFullPath {
   '/news': typeof NewsRoute
   '/play': typeof PlayRoute
   '/shop': typeof ShopRoute
+  '/start': typeof StartRoute
   '/tune': typeof TuneRoute
   '/watch': typeof WatchRoute
 }
@@ -132,6 +139,7 @@ export interface FileRoutesByTo {
   '/news': typeof NewsRoute
   '/play': typeof PlayRoute
   '/shop': typeof ShopRoute
+  '/start': typeof StartRoute
   '/tune': typeof TuneRoute
   '/watch': typeof WatchRoute
 }
@@ -150,6 +158,7 @@ export interface FileRoutesById {
   '/news': typeof NewsRoute
   '/play': typeof PlayRoute
   '/shop': typeof ShopRoute
+  '/start': typeof StartRoute
   '/tune': typeof TuneRoute
   '/watch': typeof WatchRoute
 }
@@ -169,6 +178,7 @@ export interface FileRouteTypes {
     | '/news'
     | '/play'
     | '/shop'
+    | '/start'
     | '/tune'
     | '/watch'
   fileRoutesByTo: FileRoutesByTo
@@ -186,6 +196,7 @@ export interface FileRouteTypes {
     | '/news'
     | '/play'
     | '/shop'
+    | '/start'
     | '/tune'
     | '/watch'
   id:
@@ -203,6 +214,7 @@ export interface FileRouteTypes {
     | '/news'
     | '/play'
     | '/shop'
+    | '/start'
     | '/tune'
     | '/watch'
   fileRoutesById: FileRoutesById
@@ -221,6 +233,7 @@ export interface RootRouteChildren {
   NewsRoute: typeof NewsRoute
   PlayRoute: typeof PlayRoute
   ShopRoute: typeof ShopRoute
+  StartRoute: typeof StartRoute
   TuneRoute: typeof TuneRoute
   WatchRoute: typeof WatchRoute
 }
@@ -318,6 +331,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShopRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/start': {
+      id: '/start'
+      path: '/start'
+      fullPath: '/start'
+      preLoaderRoute: typeof StartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tune': {
       id: '/tune'
       path: '/tune'
@@ -349,6 +369,7 @@ const rootRouteChildren: RootRouteChildren = {
   NewsRoute: NewsRoute,
   PlayRoute: PlayRoute,
   ShopRoute: ShopRoute,
+  StartRoute: StartRoute,
   TuneRoute: TuneRoute,
   WatchRoute: WatchRoute,
 }

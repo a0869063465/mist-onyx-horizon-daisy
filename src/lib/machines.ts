@@ -144,6 +144,11 @@ const NAMES = [
   "Kaede",
 ];
 
+/** Một tên Nhật ngẫu nhiên như tên máy (nút xúc xắc ở màn Tạo nhân vật, chủ game 30/11). */
+export function randomMachineName(rng: () => number = Math.random): string {
+  return NAMES[Math.floor(rng() * NAMES.length)];
+}
+
 export function machineFace(machine: Machine, rng: () => number = Math.random): DuelFace {
   return {
     name: NAMES[Math.floor(rng() * NAMES.length)],
