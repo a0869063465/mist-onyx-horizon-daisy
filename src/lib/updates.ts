@@ -1175,7 +1175,7 @@ export const PENDING_NOTES: string[] = [
   "Thêm lá Điểu long nhỏ: 1 sao, 2 mana, công 3, thủ 1, thủ phép 1, máu 3. Điểu long ấn để lại dấu ấn trên ô thành, chim hoặc rồng đồng minh triệu hồi sau đó kích ấn và thu lại 1 mana.",
   "Xáo bài đầu trận không còn bị các lá nghiêng của 3 lá chia đầu che. Các lá chờ tới lượt bay giờ ẩn cho tới lúc bay.",
   "Điểu long nhỏ: khi triệu hồi, đưa 1 lá rồng hoặc chim ngẫu nhiên trong bộ bài lên trên cùng xấp bài. Xấp bài loé lên khi lá được đưa lên.",
-  "Lính chiến đá khổng lồ bị Giải giới giữ thủ và thủ phép đã mòn, không mòn thêm cho tới khi hết Giải giới.",
+  "Lính chiến đá khổng lồ bị Giải giới giữ thủ và thủ phép đã mòn, không mòn thêm cho tới khi hết Giải giới.",  "Chị em Harpie: Càng xinh đẹp từ lá phép như Giáp cơ khí vào cả nhóm ngay lúc dùng. Hấp thụ ma pháp nuốt Giáp cơ khí không còn cộng thêm công, máu và hiệu ứng hồi máu.",
 ];
 
 function remarkOf(notes: string[]) {
