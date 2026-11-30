@@ -271,7 +271,6 @@ export const PENDING_NOTES: string[] = [
   "Virus ăn mòn mỗi lần chọn ngẫu nhiên một quái. Dự bị và sân cập nhật máu ngay. Hết máu thì bị loại. Quái trong bộ bài vẫn được nêu tên.",
   "Quái dự bị và phép trên tay hiện tối đa 3 lá. Kéo ngang để xem lá bị khuất. Kéo lên vẫn dùng lá đó.",
   "Hỗ trợ của Yêu tinh chúc phúc cộng đúng +2 công vào đòn kéo đánh.",
-  "Lính chiến đá khổng lồ có Tường thành: tốn 1 mana đỡ đòn thường hoặc kỹ năng gây sát thương cho đồng minh. Chỉ đỡ 2 lần, tính cả skill.",
   "Sấm sét tận thế gây sát thương chuẩn bằng 2 cộng số sao hiện có, lên mọi quái trên sân.",
   "Bảng thông báo kéo lên xuống được khi chữ dài hơn khung.",
   "Skill đánh nhiều mục tiêu: tên skill ở giữa, mỗi mục tiêu một dòng canh trái.",
@@ -1177,6 +1176,15 @@ export const PENDING_NOTES: string[] = [
   "Điểu long nhỏ: khi triệu hồi, đưa 1 lá rồng hoặc chim ngẫu nhiên trong bộ bài lên trên cùng xấp bài. Xấp bài loé lên khi lá được đưa lên.",
   "Lính chiến đá khổng lồ bị Giải giới giữ thủ và thủ phép đã mòn, không mòn thêm cho tới khi hết Giải giới.",
   "Chị em Harpie: Càng xinh đẹp từ lá phép như Giáp cơ khí vào cả nhóm ngay lúc dùng. Hấp thụ ma pháp nuốt Giáp cơ khí không còn cộng thêm công, máu và hiệu ứng hồi máu.",
+  "Thổi bay không còn dùng âm khống chế: lúc chọn, lúc thi triển và lúc huỷ phép đều dùng âm hoá giải.",
+  "Lá phép bị Thổi bay huỷ trên tay đối thủ giờ nhấc lên, bay vòng cung và cháy tan như lá bị bỏ.",
+  "Skill chỉ đánh 1 chị em Harpie thì hiệu ứng skill chỉ nổ trên lá bị nhắm. Hai chị em còn lại chỉ hiện số sát thương.",
+  "Nội tại tự kích hoạt (Long thần hoàn đủ 3 sao, Càng xinh đẹp, Kẻ giám hộ linh hồn, Đấu sĩ bò tót…) loé sáng trước, rồi mới hiện số tăng và hiệu ứng. Quái ẩn lật bình thường không loé nữa.",
+  "Kiếm vương của Long thần hoàn và Máu chiến: ngay khi đòn đánh lao lên chờ trong chuỗi, quái bị nhắm đã mất skill bị động (Kiếm vương mất cả thủ và thủ phép), đánh xong thì trở lại.",
+  "Phượng hoàng long thần hiệu: bỏ lá chắn và +1 công, thay bằng +4 thủ đến đòn đánh tiếp theo; vẫn có đòn đánh phép.",
+  "Chữ \"đòn đánh phép\" trong mô tả lá có màu hồng tím như viền lá dung hợp. \"Đòn tấn công\", \"ra đòn\", \"trả đòn\", \"gem\", \"long thần\", \"harpie\", \"chị em\", \"hiệp sĩ\" cũng được tô màu giống tên chính thức.",
+  "Bấm vào Long thần hoàn đang biến hình thì bảng thông tin hiện tên và chữ của lá phép đang biến. Hình vẫn là hình lá quái trên sân, chỉ số vẫn là số thật.",
+  "Lính chiến đá khổng lồ bị Giải giới giữ thủ và thủ phép đã mòn, không mòn thêm cho tới khi hết Giải giới.",
   "Dấu ấn của Điểu long nhỏ giờ kích bằng mọi lá trong danh sách chim và rồng (kể cả Long thần hoàn, Mắt đỏ, Thương quản long, Trái tim hải long, Chiến binh rồng), cùng danh sách với lúc đưa lá lên trên cùng xấp bài.",
 ];
 

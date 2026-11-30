@@ -1255,7 +1255,7 @@ test("Ẩn hết 4 vòng: không sương mù thì lật thành quái thường; 
       assert.equal(at(s, 0, 0)?.cardId, "may-chem", `ở lại sân | ${s.live}`);
       assert.equal(at(s, 0, 0).lurk, undefined, "thành quái thường");
       assert.equal(s.lurkAsk ?? null, null);
-      assert.ok(s.dodge?.uids.includes(uid(s, 0, 0)), "loé sáng");
+      assert.ok(!s.dodge?.uids.includes(uid(s, 0, 0)), "lật thường không loé (chủ game 30/11)");
       continue;
     }
     assert.equal(at(s, 0, 0), null, `về xấp | ${s.live}`);
@@ -1303,7 +1303,7 @@ test("Ẩn: tự đánh ở lượt mình thì lộ diện thành quái thườn
   assert.equal(at(D.passResponse(swung), 0, 0)?.cardId, "may-chem");
 });
 
-test("Ẩn chủ động: đủ 2 vòng (3 nếu triệu hồi ở vòng đối thủ) thì Kích hoạt, lật có loé sáng", () => {
+test("Ẩn chủ động: đủ 2 vòng (3 nếu triệu hồi ở vòng đối thủ) thì Kích hoạt, lật thường không loé", () => {
   let s = board({}, {});
   s = { ...s, players: s.players.map((p) => ({ ...p, orb: 3, flask: 0, stars: 4 })) };
   s = D.testGrant(s, 0, "may-chem", false);
@@ -1320,7 +1320,7 @@ test("Ẩn chủ động: đủ 2 vòng (3 nếu triệu hồi ở vòng đối 
   if (s.turn !== 0) s = D.endTurn(s);
   const woke = D.wakeLurk(s, uid(s, 0, 0));
   assert.equal(at(woke, 0, 0)?.lurk, undefined, woke.live);
-  assert.ok(woke.dodge?.uids.includes(uid(s, 0, 0)), "loé sáng");
+  assert.ok(!woke.dodge?.uids.includes(uid(s, 0, 0)), "lật thường không loé (chủ game 30/11)");
   const fogWoke = D.wakeLurk(FOG(s, 0), uid(s, 0, 0));
   assert.equal(at(fogWoke, 0, 0), null, "có sương mù thì về xấp");
 });
@@ -2726,6 +2726,7 @@ test("Long thần hoàn đủ 3 sao: +1 công +2 máu vĩnh viễn (1 lần); b�
   assert.equal(mon.atk, 3, drawn.live);
   assert.equal(mon.maxHp, 6);
   assert.equal(mon.hp, 6);
+  assert.ok(drawn.dodge?.uids.includes(mon.uid), "nội tại kích hoạt thì loé sáng (chủ game 30/11)");
   const again = D.draw({ ...drawn, players: drawn.players.map((p) => ({ ...p, draws: 0 })) }, "spell");
   assert.equal(at(again, 0, 0).atk, 3, "chỉ 1 lần");
   let t = D.testGrant({ ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, field: [null, ...p.field.slice(1)] } : p)) }, 0, "long-than-hoan", false);
@@ -2733,21 +2734,24 @@ test("Long thần hoàn đủ 3 sao: +1 công +2 máu vĩnh viễn (1 lần); b�
   assert.equal(t.dragonAsk?.[0]?.picks.length, 3, "đủ 3 sao: 3 dạng");
 });
 
-test("Phượng hoàng long thần hiệu (A1): lá chắn, đòn đánh phép, +1 công (+1 Linh hoạt) tới khi ra đòn xong", () => {
+test("Phượng hoàng long thần hiệu (30/11): đòn đánh phép, +4 thủ (+1 công Linh hoạt), không lá chắn, tới khi ra đòn xong", () => {
   let s = board({ 0: ["long-than-hoan", { atk: 2, hp: 6, maxHp: 6, dragon: { last: 1, up: true } }] }, { 0: ["may-chem", { hp: 30, maxHp: 30, atk: 0, def: 9, mdef: 0 }] });
   s = { ...s, players: s.players.map((p, i) => ({ ...p, orb: 3, flask: 0, stars: 3, hand: i === 0 ? [D.DRAGON_HIGH_CARDS.phoenix] : [], tolls: [] })) };
   let t = D.castSpell(s, 0, null);
   const mon = at(t, 0, 0);
-  assert.equal(mon.atk, 4, t.live);
-  assert.ok(mon.aegis > 0, "lá chắn");
+  assert.equal(mon.atk, 3, "chỉ +1 Linh hoạt: " + t.live);
+  assert.ok(!(mon.aegis > 0), "không còn lá chắn");
+  assert.equal(mon.def - at(s, 0, 0).def, 4, "+4 thủ");
+  assert.equal(mon.mdef, at(s, 0, 0).mdef, "thủ phép không đổi");
   assert.equal(D.spellAtk(mon), true, "đòn đánh phép");
   t = { ...t, turn: 0, round: 0, skipped: [false, false] };
   const before = at(t, 1, 0).hp;
   t = D.attackMonster(t, uid(t, 0, 0), uid(t, 1, 0));
   for (let n = 0; n < 4 && t.step === "respond"; n += 1) t = D.passResponse(t);
-  assert.equal(before - at(t, 1, 0).hp, 4, "sát thương phép bỏ qua thủ 9: " + t.live);
+  assert.equal(before - at(t, 1, 0).hp, 3, "sát thương phép bỏ qua thủ 9: " + t.live);
   const back = at(t, 0, 0);
   assert.equal(back.atk, 2);
+  assert.equal(back.def, at(s, 0, 0).def, "ra đòn xong mất +4 thủ");
   assert.equal(D.spellAtk(back), false, "ra đòn xong mất đòn đánh phép");
 });
 
@@ -2770,6 +2774,26 @@ test("Kiếm vương long thần hiệu (A1): đòn của Long thần xoá thủ
   for (let n = 0; n < 4 && t.step === "respond"; n += 1) t = D.passResponse(t);
   assert.equal(before - at(t, 1, 0).hp, 4, "thủ 9 bị xoá, không né: " + t.live);
   assert.equal(at(t, 0, 0).guise, undefined);
+});
+
+test("Nội tại áp theo flow (30/11): đòn Kiếm vương / Máu chiến đang chờ trong chuỗi thì mục tiêu đã tắt nội tại (Kiếm vương xoá cả thủ); xong đòn thì hết", () => {
+  let s = board({ 0: ["long-than-hoan", { atk: 3, hp: 9, maxHp: 9, dragon: { last: 1, up: true }, guise: { id: D.DRAGON_HIGH_CARDS.blade } }] }, { 0: ["tho-den-tinh-nghich", { hp: 30, maxHp: 30, atk: 0, def: 9, mdef: 9 }] });
+  s = { ...s, turn: 0, round: 0, skipped: [false, false], players: s.players.map((p) => ({ ...p, orb: 3, flask: 0, stars: 3, hand: [], tolls: [] })) };
+  let t = D.attackMonster(s, uid(s, 0, 0), uid(s, 1, 0));
+  assert.equal(t.step, "respond", t.live);
+  assert.deepEqual(at(t, 1, 0).foil, { by: uid(s, 0, 0), blade: true }, "flow tới là có hiệu lực");
+  const shown = D.visibleStats(at(t, 1, 0), t.players[1].field);
+  assert.equal(shown.def, 0, "thủ về 0 ngay lúc chờ");
+  assert.equal(shown.mdef, 0, "thủ phép về 0 ngay lúc chờ");
+  for (let n = 0; n < 4 && t.step === "respond"; n += 1) t = D.passResponse(t);
+  assert.equal(at(t, 1, 0).foil, undefined, "đánh xong thì hết");
+  assert.equal(D.visibleStats(at(t, 1, 0), t.players[1].field).def, 9);
+  let f = board({ 0: ["may-chem", { atk: 2, fury: true }] }, { 0: ["chien-binh-rong", { hp: 20, maxHp: 20, def: 1 }] });
+  f = D.attackMonster(f, uid(f, 0, 0), uid(f, 1, 0));
+  assert.deepEqual(at(f, 1, 0).foil, { by: uid(f, 0, 0), blade: false }, "Máu chiến: tắt nội tại, không xoá thủ");
+  assert.equal(D.visibleStats(at(f, 1, 0), f.players[1].field).def, 1);
+  f = settle(f);
+  assert.equal(at(f, 1, 0)?.foil, undefined, "Máu chiến đánh xong thì hết");
 });
 
 test("Kiếm vương long thần hiệu: Trả đòn cũng xoá thủ của kẻ bị trả", () => {

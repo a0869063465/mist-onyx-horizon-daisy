@@ -1113,7 +1113,7 @@ function springLive(duel: Duel, viewer: Side, id?: string) {
 }
 const QUIET_SPELLS = new Set(["soi-xich-dia-nguc", "vong-nguyen-rua-ac-ma", "sung-loi-pha"]);
 const REFLECT_SPELLS = new Set(["guong-phong-ho", "la-chan-phan-don", "phan-nguyen"]);
-const DISPEL_SPELLS = new Set(["hap-thu-ma-phap", "mua-ma-thuat", "vong-xoay-bao-ho", "thu-hoi-quai-thu"]);
+const DISPEL_SPELLS = new Set(["hap-thu-ma-phap", "mua-ma-thuat", "vong-xoay-bao-ho", "thu-hoi-quai-thu", WILE_CARDS.gust, FREE_WILE_CARDS.gust]);
 const BIND_SPELLS = new Set(["soi-xich-dia-nguc", "thanh-guom-anh-sang", "ngan-chan-phong-ngu", "vong-nguyen-rua-ac-ma"]);
 
 function spentSpell(prev: Duel, next: Duel) {
@@ -1197,6 +1197,29 @@ function aimPoint(state: Duel, pending: Duel["pending"], viewer: Side): { x: num
     return { x: box.x + box.w / 2, y: box.y + box.h / 2 };
   }
   return null;
+}
+
+/**
+ * Chị em Harpie chung máu: skill chỉ đánh 1 lá thì hiệu ứng skill chỉ nổ trên lá bị nhắm, 2 lá còn lại chỉ hiện số sát thương
+ * (chủ game 30/11). Trả về các ô (làm tròn) của lá chung nhóm với mục tiêu, trừ chính mục tiêu.
+ */
+function kinMateSpots(state: Duel, pending: Duel["pending"], viewer: Side): Set<string> {
+  const out = new Set<string>();
+  const uid = pending && (pending.kind === "beam" || pending.kind === "gnaw-skill" || pending.kind === "spell" || pending.kind === "melee" || pending.kind === "gnaw")
+    ? (pending.kind === "melee" || pending.kind === "gnaw" ? pending.defender : pending.target)
+    : "";
+  if (!uid) return out;
+  for (const side of [0, 1] as const) {
+    const field = state.players[side].field;
+    const target = field.find((mon) => mon?.uid === uid);
+    if (!target?.kin) continue;
+    field.forEach((mon, index) => {
+      if (!mon || mon.uid === uid || mon.kin?.id !== target.kin!.id) return;
+      const spot = SLOT_POS[screenSide(side, viewer)][index];
+      if (spot) out.add(`${Math.round(spot.x)}-${Math.round(spot.y)}`);
+    });
+  }
+  return out;
 }
 
 type LaserDrop = { key: string; from: number; to: number; x: number; y: number; spot: "self" | "target" };
@@ -2194,6 +2217,8 @@ function PlayPage() {
   }, [sentAlly]);
   /** A player's HP held at its old value until the lightning of a landing blow reaches it. */
   const [hpHold, setHpHold] = useState<Record<string, number>>({});
+  /** Nội tại loé sáng: công, thủ, thủ phép trên lá giữ số cũ tới hết loé (giống `hpHold`, chủ game 30/11). */
+  const [statHold, setStatHold] = useState<Record<string, { atk: number; def: number; mdef: number }>>({});
   /** Quái mà khiên đã vỡ trong dữ liệu nhưng hình khiên còn đứng tới lúc đòn chạm (Z4, chủ game 28/11). */
   const [aegisKeep, setAegisKeep] = useState<Record<string, boolean>>({});
   const [floaters, setFloaters] = useState<Floater[]>([]);
@@ -3460,7 +3485,46 @@ function PlayPage() {
       const tone = SKILL_GLOW[facts?.slow ? "slow" : facts?.buff ? "buff" : facts?.kind ?? "active"] ?? SKILL_GLOW.active;
       return { uid, from, jolt, ang: far < 1 ? undefined : Math.atan2(dy, dx), tone };
     })();
-    const pre = cannon ? CANNON_MS : rouse ? ROUSE_MS : 0;
+    // Nội tại tự kích hoạt (chủ game 30/11): loé sáng xong mới chạy hiệu ứng tác dụng (số bay, video buff/hồi máu), như skill chủ
+    // động. Chỉ giữ khi quái loé thật sự được tăng chỉ số; máu trên lá giữ số cũ tới hết loé.
+    const passiveFlare = (() => {
+      if (quiet || tutorial || cannon || rouse || prev.mid !== duel.mid || !duel.dodge || duel.dodge.id === prev.dodge?.id) return [] as string[];
+      return duel.dodge.uids.filter((uid) => {
+        const was = fieldMon(prev, uid);
+        const now = fieldMon(duel, uid);
+        if (!was || !now || seaVeiled(duel, viewerNow, uid)) return false;
+        return now.atk > was.atk || now.def > was.def || now.mdef > was.mdef || (now.maxHp ?? 0) > (was.maxHp ?? 0) || now.hp > was.hp;
+      });
+    })();
+    const pre = cannon ? CANNON_MS : rouse ? ROUSE_MS : passiveFlare.length ? FLARE_MS : 0;
+    if (passiveFlare.length) {
+      const held: Record<string, number> = {};
+      const stats: Record<string, { atk: number; def: number; mdef: number }> = {};
+      for (const uid of passiveFlare) {
+        const was = fieldMon(prev, uid);
+        if (!was) continue;
+        held[`mon:${uid}`] = was.hp;
+        const seat = seatOf(prev, uid);
+        const old = visibleStats(was, seat ? prev.players[seat.side].field : []);
+        stats[uid] = { atk: old.atk, def: old.def, mdef: old.mdef };
+      }
+      const keys = Object.keys(held);
+      const uids = Object.keys(stats);
+      setHpHold((now) => ({ ...now, ...held }));
+      setStatHold((now) => ({ ...now, ...stats }));
+      window.setTimeout(() => {
+        setHpHold((now) => {
+          const rest = { ...now };
+          for (const key of keys) delete rest[key];
+          return rest;
+        });
+        setStatHold((now) => {
+          const rest = { ...now };
+          for (const uid of uids) delete rest[uid];
+          return rest;
+        });
+      }, FLARE_MS);
+    }
     if (cannon) {
       setThrust({ uid: cannon.ammo, ...cannon.mount, phase: "mount", ang: cannon.ang });
       playHit("dash", 0);
@@ -4268,8 +4332,12 @@ function PlayPage() {
         seen.add(key);
         hits.push(point);
       };
-      if (shown) for (const hit of shown.floaters) if (!hit.heal) add(hit);
-      if (shown) for (const fall of shown.falls) add(fall.floater);
+      const kinSkip = kinMateSpots(finished ? prev : duel, finished ? prev.pending : duel.pending, viewerNow);
+      const addHit = (point: { x: number; y: number; spot?: "self" | "target" }) => {
+        if (!kinSkip.has(`${Math.round(point.x)}-${Math.round(point.y)}`)) add(point);
+      };
+      if (shown) for (const hit of shown.floaters) if (!hit.heal) addHit(hit);
+      if (shown) for (const fall of shown.falls) addHit(fall.floater);
       if (hits.length === 0) add(aimPoint(started ? duel : prev, started ? duel.pending : prev.pending, viewerNow));
       if (look === "spell" && hits.length === 0) {
         const aim = duel.skill?.aim;
@@ -4895,7 +4963,7 @@ function PlayPage() {
       apply(castSpell(duel, index, null, false, birds[0]));
       return;
     }
-    playCue("chain");
+    playCue(wileOf(id) === "gust" ? "dispel" : "chain");
     setAim({ kind: "spell", index, spellId: id });
     holdNotice(wileOf(id) === "gust" ? `Chọn 1 ${who}.` : "Chọn 1 quái địch.");
   }
@@ -6064,7 +6132,7 @@ function PlayPage() {
           apply(castSpell(duel, payload.index, ally.uid));
           return;
         }
-        playCue("chain");
+        playCue(wileOf(payload.spellId) === "gust" ? "dispel" : "chain");
         setAim({ kind: "spell", index: payload.index, spellId: payload.spellId });
         return;
       }
@@ -7389,18 +7457,21 @@ function PlayPage() {
   const board_env_spot = (mine: boolean) => (mine ? board.env : board.envFoe);
 
   // Tapping the card on the sheet opens the 3D fan of its related cards (owner, 19/10: everywhere a sheet opens).
-  const sheetFor = (mon: FieldMon, allies: Array<FieldMon | null>, actions: SheetAction[], onClose: () => void, note?: string, startSkill?: string, stay = false, onSwipe?: (dir: 1 | -1) => boolean | void) => (
+  const sheetFor = (mon: FieldMon, allies: Array<FieldMon | null>, actions: SheetAction[], onClose: () => void, note?: string, startSkill?: string, stay = false, onSwipe?: (dir: 1 | -1) => boolean | void) => {
+    // Long thần hoàn đang biến hình (chủ game 30/11): bảng hiện tên và chữ của lá phép đang biến; hình vẫn là hình lá quái trên sân, chỉ số vẫn là số thật.
+    const morph = mon.guise ? spellCard(mon.guise.id) : undefined;
+    return (
     <RelatedFlow
       id={formOf(mon)}
       onClose={onClose}
       sheet={(onArt) => (
         <MonsterSheet
-          name={fieldName(mon)}
+          name={morph ? morph.name : fieldName(mon)}
           card={<SheetCard mon={mon} allies={allies} layout={fieldLayout} />}
           count={sheetCount(mon, allies)}
           countBadge={sheetBadge(mon, allies)}
           tag={{ stars: monsterCard(formOf(mon))?.stars }}
-          skills={skillsOf(formOf(mon), monsterCard(formOf(mon))?.skill ?? "")}
+          skills={morph ? [{ name: morph.name, kind: "spell", icon: "card-draw", text: morph.effect ?? "" }] : skillsOf(formOf(mon), monsterCard(formOf(mon))?.skill ?? "")}
           actions={actions}
           note={note}
           onClose={onClose}
@@ -7411,7 +7482,8 @@ function PlayPage() {
         />
       )}
     />
-  );
+    );
+  };
   const handMon = inspect?.pile === "reserve" && reserveHeld ? previewMon(duel, viewer, reserveHeld) : null;
   const handSheet = handMon && inspect?.pile === "reserve" ? sheetFor(handMon, you.field, tutorial ? handActions(inspect.index) : [], () => setInspect(null), undefined, undefined, false, browse) : null;
   const lookMon = look?.uid ? [...you.field, ...foe.field].find((mon) => mon?.uid === look.uid) ?? null : null;
@@ -9393,6 +9465,7 @@ function PlayPage() {
               frozen={frozen}
               fading={Boolean(held?.fading)}
               hpOverride={shown ? (laserHp[`mon:${shown.uid}`] ?? hpHold[`mon:${shown.uid}`]) : undefined}
+              statOverride={shown ? statHold[shown.uid] : undefined}
               side={side}
               near={false}
               index={index}
@@ -9458,6 +9531,7 @@ function PlayPage() {
               frozen={frozen}
               fading={Boolean(held?.fading)}
               hpOverride={shown ? (laserHp[`mon:${shown.uid}`] ?? hpHold[`mon:${shown.uid}`]) : undefined}
+              statOverride={shown ? statHold[shown.uid] : undefined}
               side={viewer}
               near
               index={index}
@@ -11389,6 +11463,7 @@ function BoardSlot({
   bare = false,
   prime = false,
   hpOverride,
+  statOverride,
   alert = false,
   ready = false,
   block = false,
@@ -11439,6 +11514,7 @@ function BoardSlot({
   /** Drawn to fill its parent, without the slot attributes: the card inside the shatter effect. */
   bare?: boolean;
   hpOverride?: number;
+  statOverride?: { atk: number; def: number; mdef: number };
   prime?: boolean;
   alert?: boolean;
   /** Chủ game 14/11: my monster that can still act in my attack round, green breathing glow like a summonable hand card. */
@@ -11561,9 +11637,9 @@ function BoardSlot({
         </span>
         )}
         {/* Lá sân không ghi tên (chủ game 03/11), giống lá trên tay. */}
-        {veil || mask || decoy ? null : spot("def", stats.def, stats.blueDef, false, fakeCut(mon, "def", stats.def))}
-        {veil || mask || decoy ? null : spot("mdef", stats.mdef, stats.blueMdef, false, fakeCut(mon, "mdef", stats.mdef))}
-        {veil || mask || decoy ? null : spot("atk", stats.atk, stats.blueAtk, false, fakeCut(mon, "atk", stats.atk))}
+        {veil || mask || decoy ? null : spot("def", statOverride?.def ?? stats.def, statOverride ? false : stats.blueDef, false, fakeCut(mon, "def", stats.def))}
+        {veil || mask || decoy ? null : spot("mdef", statOverride?.mdef ?? stats.mdef, statOverride ? false : stats.blueMdef, false, fakeCut(mon, "mdef", stats.mdef))}
+        {veil || mask || decoy ? null : spot("atk", statOverride?.atk ?? stats.atk, statOverride ? false : stats.blueAtk, false, fakeCut(mon, "atk", stats.atk))}
         {veil ? null : spot("hp", decoy ? (mon.stored ?? 1) : mask ? 1 : (hpOverride ?? mon.hp), decoy || mask ? false : stats.blueHp, false, !decoy && !mask && fakeCut(mon, "hp", mon.hp))}
         {!mask && (debtOn ? !veil && !decoy : Boolean(countShown)) ? (
           <CountBadge
