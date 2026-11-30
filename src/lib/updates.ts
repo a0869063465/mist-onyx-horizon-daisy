@@ -1176,6 +1176,7 @@ export const PENDING_NOTES: string[] = [
   "Xáo bài đầu trận không còn bị các lá nghiêng của 3 lá chia đầu che. Các lá chờ tới lượt bay giờ ẩn cho tới lúc bay.",
   "Điểu long nhỏ: khi triệu hồi, đưa 1 lá rồng hoặc chim ngẫu nhiên trong bộ bài lên trên cùng xấp bài. Xấp bài loé lên khi lá được đưa lên.",
   "Lính chiến đá khổng lồ bị Giải giới giữ thủ và thủ phép đã mòn, không mòn thêm cho tới khi hết Giải giới.",
+  "Thổi bay không còn dùng âm khống chế: lúc chọn, lúc thi triển và lúc huỷ phép đều dùng âm hoá giải.",
 ];
 
 function remarkOf(notes: string[]) {
