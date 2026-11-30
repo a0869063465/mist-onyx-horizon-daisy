@@ -228,6 +228,7 @@ import {
   boxFoes,
   virusTargets,
   slowWaiting,
+  spreadHits,
   answerSide,
   canTestReset,
   toggleStance,
@@ -1471,6 +1472,19 @@ function spellDragLive(id: string, duel: Duel, viewer: Side, index = -1) {
   if (duel.step !== "main" || duel.turn !== viewer || duel.upkeep || duel.gemCap === viewer || duel.gemWarn === viewer) return false;
   if (spellCard(id)?.env) return true;
   return slowUsable(id, duel, viewer);
+}
+
+/** Skill đang chờ nhắm thẳng người chơi `side` và chỉ trúng người (không lan): quái hàng trước chặn được (như `assignBlockCore`). */
+const faceShotCache = new WeakMap<Duel, boolean>();
+function faceShotAt(duel: Duel, side: Side): boolean {
+  const pending = duel.pending;
+  if (pending?.kind !== "beam" || pending.target || pending.back || slowWaiting(duel)) return false;
+  const known = faceShotCache.get(duel);
+  if (known !== undefined) return known;
+  const hits = spreadHits(duel);
+  const ok = Boolean(hits && hits.length === 1 && hits[0] === `face:${side}`);
+  faceShotCache.set(duel, ok);
+  return ok;
 }
 
 function aimedUid(duel: Duel): string | null {
@@ -4755,7 +4769,9 @@ function PlayPage() {
     const aimed = pending?.kind === "melee" ? pending.defender : pending?.kind === "beam" || pending?.kind === "gnaw-skill" ? pending.target : null;
     return Boolean(aimed && you.field.some((unit) => unit?.uid === aimed && unit.row === "back"));
   })();
-  const canIntercept = responding && duel.hold?.priority === viewer && (duel.pending?.kind === "face" || coverBack);
+  // Skill nhắm người chơi (Cầu sấm, Ma đạn…: `beam` không mục tiêu quái) chặn được như đòn vào người (chủ game 30/11).
+  const faceShot = responding && duel.hold?.priority === viewer && faceShotAt(duel, viewer);
+  const canIntercept = responding && duel.hold?.priority === viewer && (duel.pending?.kind === "face" || coverBack || faceShot);
   const standHand = Boolean(mine && canStandHand(duel, viewer));
   const board = matchBoard(foe.env, you.env);
   /** Chọn mục tiêu theo video chủ game (30/10): the spell waits as an icon in the middle with its short line. */

@@ -1171,6 +1171,7 @@ export const PENDING_NOTES: string[] = [
   "Bất khả xâm phạm của Trái tim của thiên sứ có hiệu ứng riêng: lửa dựng viền lúc nhận, viền lửa lặp quanh lá suốt chuỗi, mỗi đòn chạm thì nổ một lần rồi mờ dần. Mọi lần vào ra đều hiện dần và mờ dần.",
   "Đổi ảnh lá phép Bẫy thú, Mưa ma thuật và Đòn cuối cùng.",
   "Lá dung hợp trên tay chỉ nổi glow khi người chơi đủ sao để dung hợp. Chưa đủ sao thì không còn glow.",
+  "Cầu sấm của Phù thuỷ tí hơn và Ma đạn của Ma đạo sĩ bắn vào người chơi thì quái hàng trước chặn được (chớp vàng), quái chặn nhận đòn thay.",
 ];
 
 function remarkOf(notes: string[]) {

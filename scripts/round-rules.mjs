@@ -3111,6 +3111,26 @@ test("Tấn công thần tốc (29/11): đáp lại bất kỳ chuỗi nào, n�
   assert.ok(D.rushSkills(rich, 0, uid(rich, 0, 1), uid(rich, 1, 0)).length > 0, "đủ mana: có Hơi thở rồng");
 });
 
+test("Skill nhắm người chơi (30/11): Cầu sấm, Ma đạn bắn vào người thì quái hàng trước chặn được, quái chặn nhận thay; skill lan thì chặn từng nhánh", () => {
+  for (const foe of ["phu-thuy-ti-hon", "ma-dao-si"]) {
+    let s = board({ 0: ["may-chem", { hp: 20, maxHp: 20 }] }, { 0: [foe, {}] }, { turn: 1, round: 1 });
+    s = { ...s, players: s.players.map((p) => ({ ...p, orb: 3, flask: 0, stars: 4, hand: [], tolls: [] })) };
+    const shot = D.declareSkill(s, uid(s, 1, 0), null, 0);
+    assert.equal(shot.step, "respond", foe + ": " + shot.live);
+    assert.equal(shot.pending.kind, "beam");
+    const guard = uid(shot, 0, 0);
+    const blocked = D.assignBlock(shot, guard, false);
+    assert.equal(blocked.hold?.blocker, guard, foe + " chặn được: " + blocked.live);
+    const done = D.passResponse(blocked);
+    assert.equal(done.players[0].hp, shot.players[0].hp, foe + ": người chơi không mất máu");
+    assert.ok(done.log.some((line) => /sát thương phép/.test(line)) && !done.log.some((line) => /lên người chơi/.test(line)), foe + ": quái chặn nhận skill: " + done.log.join(" | "));
+  }
+  let b = board({ 0: ["may-chem", { hp: 20, maxHp: 20 }] }, { 0: ["may-nem-bom-hinh-nhen", {}] }, { turn: 1, round: 1 });
+  b = { ...b, players: b.players.map((p) => ({ ...p, orb: 3, flask: 0, stars: 4, hand: [], tolls: [] })) };
+  const spread = D.declareSkill(b, uid(b, 1, 0), null, 0);
+  assert.notEqual(D.assignBlock(spread, uid(spread, 0, 0), false).hold?.blocker, uid(spread, 0, 0), "skill lan không chặn trọn được");
+});
+
 for (const [name, fn] of tests) {
   try {
     fn();

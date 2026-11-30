@@ -6491,7 +6491,16 @@ function assignBlockCore(state: Duel, blockerUid: string, withSkill = false, bra
   // Luật 6 ô (chủ game 28/10): quái hàng trước chặn thay cho người chơi và cho quái hàng sau, cả đòn đánh lẫn kỹ năng.
   // Đánh vào quái hàng trước thì không ai chặn hộ.
   const aim = pending?.kind === "melee" ? pending.defender : pending?.kind === "beam" || pending?.kind === "gnaw-skill" ? pending.target : null;
-  if (!branch && pending?.kind !== "face") {
+  // Skill nhắm người chơi (`beam` không có mục tiêu quái, như Cầu sấm, Ma đạn) chặn được như đòn đánh vào người
+  // (luật dự án: skill hoặc đòn đánh vào người chơi thì chặn được; chủ game 30/11). Quái chặn nhận skill thay.
+  // Skill trúng nhiều nhánh thì vẫn chặn từng nhánh.
+  const faceShot = !branch && pending?.kind === "beam" && !pending.target;
+  if (faceShot) {
+    const hits = spreadHits(state);
+    if (hits && hits.length > 1) return note(state, "Kỹ năng trúng nhiều mục tiêu: chặn từng nhánh.");
+    if (!hits || !hits.includes(`face:${defender}`)) return note(state, "Quái chỉ chặn đòn đánh vào người hoặc vào hàng sau.");
+  }
+  if (!branch && !faceShot && pending?.kind !== "face") {
     const victim = aim ? state.players[defender].field.find((mon) => mon?.uid === aim) ?? null : null;
     if (!victim) return note(state, "Quái chỉ chặn đòn đánh vào người hoặc vào hàng sau.");
     if (victim.row !== "back") return note(state, "Đánh vào hàng trước thì không ai chặn hộ được.");
