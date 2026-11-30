@@ -228,6 +228,7 @@ import {
   boxFoes,
   virusTargets,
   slowWaiting,
+  spreadHits,
   answerSide,
   canTestReset,
   toggleStance,
@@ -1473,6 +1474,19 @@ function spellDragLive(id: string, duel: Duel, viewer: Side, index = -1) {
   return slowUsable(id, duel, viewer);
 }
 
+/** Skill đang chờ nhắm thẳng người chơi `side` và chỉ trúng người (không lan): quái hàng trước chặn được (như `assignBlockCore`). */
+const faceShotCache = new WeakMap<Duel, boolean>();
+function faceShotAt(duel: Duel, side: Side): boolean {
+  const pending = duel.pending;
+  if (pending?.kind !== "beam" || pending.target || pending.back || slowWaiting(duel)) return false;
+  const known = faceShotCache.get(duel);
+  if (known !== undefined) return known;
+  const hits = spreadHits(duel);
+  const ok = Boolean(hits && hits.length === 1 && hits[0] === `face:${side}`);
+  faceShotCache.set(duel, ok);
+  return ok;
+}
+
 function aimedUid(duel: Duel): string | null {
   const pending = duel.pending;
   if (!pending) return null;
@@ -2227,6 +2241,7 @@ function PlayPage() {
   // Dấu ấn Điểu long nhỏ (chủ game 29/11): ấn vừa kích còn hiện loé một nhịp rồi mới biến mất; cầu mana bên kích sáng lên.
   const [sigilHold, setSigilHold] = useState<{ side: Side; count: number; fired: number } | null>(null);
   const [sigilGlow, setSigilGlow] = useState<Side | null>(null);
+  const [nestGlow, setNestGlow] = useState<Side | null>(null);
   /** Gió dịu đi (chủ game 22/11): the blown-away mana keeps its old number while the pink flow runs, then blinks and falls. */
   const [drainHold, setDrainHold] = useState<{ side: Side; orb: boolean; gems: boolean } | null>(null);
   const [drainBlink, setDrainBlink] = useState<{ side: Side; orb: boolean; gems: boolean } | null>(null);
@@ -3575,6 +3590,11 @@ function PlayPage() {
     // Điểu long ấn: ấn kích thì icon + số loé, cầu mana sáng +1, bảng tóm tắt 8 giây (chủ game 29/11).
     if (!quiet && !tutorial && prev.mid === duel.mid && duel.sigilPing && duel.sigilPing.id !== prev.sigilPing?.id) {
       const ping = duel.sigilPing;
+      const toppedSide = ([0, 1] as const).find((side) => (ping.topped?.[side] ?? 0) > 0);
+      if (toppedSide !== undefined) {
+        setNestGlow(toppedSide);
+        window.setTimeout(() => setNestGlow((now) => (now === toppedSide ? null : now)), 1600);
+      }
       const firedSide = ([0, 1] as const).find((side) => ping.fired[side] > 0);
       if (firedSide !== undefined) {
         const count = (duel.players[firedSide].sigils ?? 0) + ping.fired[firedSide] - ping.placed[firedSide];
@@ -4486,11 +4506,17 @@ function PlayPage() {
     const player = duel.players[duel.turn];
     const bits: string[] = [];
     const ids = player.field.filter((mon): mon is NonNullable<typeof mon> => Boolean(mon)).map((mon) => mon.cardId);
+    // Chưa đủ sao thì không dung hợp được, không báo glow (chủ game 30/11): cần sao ≥ sao quái ra − 1.
+    const starsOk = (resultId: string | undefined) => {
+      const result = resultId ? monsterCard(resultId) : undefined;
+      return Boolean(result) && player.stars >= (result?.stars ?? 0) - 1;
+    };
     player.reserve.forEach((held, index) => {
       player.field.forEach((mon) => {
-        if (mon && (findFusion(held.id, mon.cardId) || findKnightFusion(held.id, mon.cardId, ids))) bits.push(`${index}:${mon.uid}`);
+        const recipe = mon ? findFusion(held.id, mon.cardId) ?? findKnightFusion(held.id, mon.cardId, ids) : null;
+        if (mon && recipe && starsOk(recipe.result)) bits.push(`${index}:${mon.uid}`);
       });
-      for (const way of setFusionsFor(duel, duel.turn, index)) bits.push(`${index}:${way.result}`);
+      for (const way of setFusionsFor(duel, duel.turn, index)) if (starsOk(way.result)) bits.push(`${index}:${way.result}`);
     });
     return bits.length ? `${duel.turn}|${bits.join("|")}` : "";
   })();
@@ -4770,7 +4796,9 @@ function PlayPage() {
     const aimed = pending?.kind === "melee" ? pending.defender : pending?.kind === "beam" || pending?.kind === "gnaw-skill" ? pending.target : null;
     return Boolean(aimed && you.field.some((unit) => unit?.uid === aimed && unit.row === "back"));
   })();
-  const canIntercept = responding && duel.hold?.priority === viewer && (duel.pending?.kind === "face" || coverBack);
+  // Skill nhắm người chơi (Cầu sấm, Ma đạn…: `beam` không mục tiêu quái) chặn được như đòn vào người (chủ game 30/11).
+  const faceShot = responding && duel.hold?.priority === viewer && faceShotAt(duel, viewer);
+  const canIntercept = responding && duel.hold?.priority === viewer && (duel.pending?.kind === "face" || coverBack || faceShot);
   const standHand = Boolean(mine && canStandHand(duel, viewer));
   const board = matchBoard(foe.env, you.env);
   /** Chọn mục tiêu theo video chủ game (30/10): the spell waits as an icon in the middle with its short line. */
@@ -6979,16 +7007,23 @@ function PlayPage() {
 
   const fuseHands = new Set<number>();
   const fuseUids = new Set<string>();
+  // Chưa đủ sao thì không dung hợp được, nên không nổi glow dung hợp (chủ game 30/11): cần sao ≥ sao quái ra − 1.
+  const fuseStarsOk = (resultId: string | undefined) => {
+    const result = resultId ? monsterCard(resultId) : undefined;
+    return Boolean(result) && you.stars >= (result?.stars ?? 0) - 1;
+  };
   if (fuseOn) {
     const ids = you.field.filter((unit): unit is NonNullable<typeof unit> => Boolean(unit)).map((unit) => unit.cardId);
     you.reserve.forEach((held, index) => {
       you.field.forEach((mon) => {
-        if (mon && (findFusion(held.id, mon.cardId) || findKnightFusion(held.id, mon.cardId, ids))) {
+        const recipe = mon ? findFusion(held.id, mon.cardId) ?? findKnightFusion(held.id, mon.cardId, ids) : null;
+        if (mon && recipe && fuseStarsOk(recipe.result)) {
           fuseHands.add(index);
           fuseUids.add(mon.uid);
         }
       });
       for (const way of setFusionsFor(duel, viewer, index)) {
+        if (!fuseStarsOk(way.result)) continue;
         fuseHands.add(index);
         for (const mat of way.mats) {
           if (mat.from === "hand") fuseHands.add(mat.index);
@@ -8392,7 +8427,7 @@ function PlayPage() {
         ) : null}
         {board.stack.hidden || marks.foeHand.hidden ? null : (
           <div className="foe-pile" style={{ left: `${marks.foeHand.x}%`, top: `${marks.foeHand.y}%`, width: `${board.stack.width}%`, height: `${board.stack.height}%`, fontSize: `calc(${board.stack.size} * var(--cqmin))` }}>
-            <DeckPile count={pileLeft(foe)} side="foe" shuffle={shuf.foe} />
+            <DeckPile count={pileLeft(foe)} side="foe" shuffle={shuf.foe} glow={nestGlow !== null && nestGlow !== viewer} />
           </div>
         )}
         {/* Nút ba gạch (chủ game 14/11): mở bảng Lịch sử + Cài đặt; đứng ngay dưới bộ bài địch, về phía giữa sân. Thay nút
@@ -9429,7 +9464,7 @@ function PlayPage() {
               layout={fieldLayout}
               hot={spellAim() && plan ? plan.keys.has(`${viewer}-${index}`) : youHot}
               blocked={youBlocked}
-              fuse={Boolean(mon && ((fuseOn && fuseUids.has(mon.uid)) || (drag?.kind === "summon" && (findFusion(drag.card.id, mon.cardId) || findKnightFusion(drag.card.id, mon.cardId, you.field.filter((unit): unit is NonNullable<typeof unit> => Boolean(unit)).map((unit) => unit.cardId))))))}
+              fuse={Boolean(mon && ((fuseOn && fuseUids.has(mon.uid)) || (drag?.kind === "summon" && fuseStarsOk((findFusion(drag.card.id, mon.cardId) ?? findKnightFusion(drag.card.id, mon.cardId, you.field.filter((unit): unit is NonNullable<typeof unit> => Boolean(unit)).map((unit) => unit.cardId)))?.result))))}
               fuseHide={Boolean(mon && fuseAsk && fuseAsk.phase !== "ask" && fuseAsk.fieldUid === mon.uid)}
               tone={drag?.kind === "summon" || aim?.kind === "summon" ? "summon" : drag?.kind === "spell" || aim?.kind === "spell" ? "spell" : aim?.kind === "skill" ? "skill" : "monster"}
               picked={!!mon && ((!!aim && "uid" in aim && aim.uid === mon.uid) || duel.hold?.armed === mon.uid || (blessArm && mon.cardId === "yeu-tinh-chuc-phuc"))}
@@ -9550,7 +9585,7 @@ function PlayPage() {
             }, DOUBLE_TAP);
           }}
         >
-          <DeckPile count={pileLeft(you)} side="you" ready={canDrawNow} shuffle={shuf.you} />
+          <DeckPile count={pileLeft(you)} side="you" ready={canDrawNow} shuffle={shuf.you} glow={nestGlow === viewer} />
           {tutorial ? null : <DrawHint on={canDrawNow} />}
         </button>
         )}

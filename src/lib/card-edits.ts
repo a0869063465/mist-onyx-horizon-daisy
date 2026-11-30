@@ -231,6 +231,7 @@ const STALE_SKILLS: Array<[string, string]> = [
   ["my-dieu-nhan", "không được rút bài"],
   ["nu-chua-dieu-nhan", "không được rút bài"],
   ["nu-chua-dieu-nhan", "không khoá rút bài"],
+  ["dieu-long-nho", "sẽ kích ấn và thu lại 1 mana"],
   ["cuc-bong-ma-quai", "Dùng để tấn công"],
   ["cuc-bong-ma-quai", "Pháo kích"],
   ["ong-khong-lo", "__**Tê liệt**__"],
