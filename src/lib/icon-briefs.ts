@@ -303,7 +303,7 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "long-than-transform":
         return ["Chọn 1 Long thần, tạo 1 dạng biến đổi bất kỳ lên tay", "Tự thành lá Long thần khi Long thần rời sân"];
       case "long-than-phuong-hoang":
-        return ["Ban đòn đánh phép cho Long thần", "Tăng 4 thủ cho Long thần đến đòn đánh tiếp theo"];
+        return ["Ban đòn đánh phép cho Long thần", "Và tăng cho nó 4 thủ đến đòn đánh tiếp theo"];
       case "long-than-nguyet-quang":
         return ["Khiên phép cho Long thần đồng minh", "Hồi 1 máu cho các đồng minh khác"];
       case "long-than-kiem-vuong":
