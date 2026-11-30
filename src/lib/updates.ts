@@ -1177,6 +1177,7 @@ export const PENDING_NOTES: string[] = [
   "Điểu long nhỏ: khi triệu hồi, đưa 1 lá rồng hoặc chim ngẫu nhiên trong bộ bài lên trên cùng xấp bài. Xấp bài loé lên khi lá được đưa lên.",
   "Lính chiến đá khổng lồ bị Giải giới giữ thủ và thủ phép đã mòn, không mòn thêm cho tới khi hết Giải giới.",
   "Skill chỉ đánh 1 chị em Harpie thì hiệu ứng skill chỉ nổ trên lá bị nhắm. Hai chị em còn lại chỉ hiện số sát thương.",
+  "Nội tại tự kích hoạt (Long thần hoàn đủ 3 sao, Càng xinh đẹp, Kẻ giám hộ linh hồn, Đấu sĩ bò tót…) loé sáng trước, rồi mới hiện số tăng và hiệu ứng. Quái ẩn lật bình thường không loé nữa.",
 ];
 
 function remarkOf(notes: string[]) {

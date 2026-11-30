@@ -3483,7 +3483,32 @@ function PlayPage() {
       const tone = SKILL_GLOW[facts?.slow ? "slow" : facts?.buff ? "buff" : facts?.kind ?? "active"] ?? SKILL_GLOW.active;
       return { uid, from, jolt, ang: far < 1 ? undefined : Math.atan2(dy, dx), tone };
     })();
-    const pre = cannon ? CANNON_MS : rouse ? ROUSE_MS : 0;
+    // Nội tại tự kích hoạt (chủ game 30/11): loé sáng xong mới chạy hiệu ứng tác dụng (số bay, video buff/hồi máu), như skill chủ
+    // động. Chỉ giữ khi quái loé thật sự được tăng chỉ số; máu trên lá giữ số cũ tới hết loé.
+    const passiveFlare = (() => {
+      if (quiet || tutorial || cannon || rouse || prev.mid !== duel.mid || !duel.dodge || duel.dodge.id === prev.dodge?.id) return [] as string[];
+      return duel.dodge.uids.filter((uid) => {
+        const was = fieldMon(prev, uid);
+        const now = fieldMon(duel, uid);
+        if (!was || !now || seaVeiled(duel, viewerNow, uid)) return false;
+        return now.atk > was.atk || now.def > was.def || now.mdef > was.mdef || (now.maxHp ?? 0) > (was.maxHp ?? 0) || now.hp > was.hp;
+      });
+    })();
+    const pre = cannon ? CANNON_MS : rouse ? ROUSE_MS : passiveFlare.length ? FLARE_MS : 0;
+    if (passiveFlare.length) {
+      const held: Record<string, number> = {};
+      for (const uid of passiveFlare) {
+        const was = fieldMon(prev, uid);
+        if (was) held[`mon:${uid}`] = was.hp;
+      }
+      const keys = Object.keys(held);
+      setHpHold((now) => ({ ...now, ...held }));
+      window.setTimeout(() => setHpHold((now) => {
+        const rest = { ...now };
+        for (const key of keys) delete rest[key];
+        return rest;
+      }), FLARE_MS);
+    }
     if (cannon) {
       setThrust({ uid: cannon.ammo, ...cannon.mount, phase: "mount", ang: cannon.ang });
       playHit("dash", 0);
