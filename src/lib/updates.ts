@@ -1192,7 +1192,8 @@ export const PENDING_NOTES: string[] = [
   "Cài đặt có nút Đăng xuất (có hỏi lại). Đăng xuất sẽ cất dữ liệu trên máy vào tài khoản, đăng nhập lại là có.",
   "Avatar đã chọn hiện ở ô đại diện màn chính, hồ sơ và danh sách bạn bè, người khác cũng thấy. Vào hồ sơ của mình, bấm vào ảnh đại diện để đổi avatar.",
   "Tên hiển thị hiện ở màn chính, hồ sơ, danh sách bạn bè, bảng xếp hạng và lời mời vào trận. Hồ sơ có nền mờ là quái của bộ bài hay dùng nhất. Avatar còn hiện ở bảng kết quả cuối trận.",
-  "Màn Đăng nhập, Đăng ký và Tạo nhân vật: bấm vào ô nhập thì hiện ô gõ nổi ngay trên bàn phím, góc trái, để thấy chữ đang gõ. Bấm Enter để sang ô kế tiếp."
+  "Màn Đăng nhập, Đăng ký và Tạo nhân vật: bấm vào ô nhập thì hiện ô gõ nổi ngay trên bàn phím, góc trái, để thấy chữ đang gõ. Bấm Enter để sang ô kế tiếp.",
+  "Lá phép không còn in dòng tốc độ và số mana (ví dụ Phép ngoài giao tranh 0 mana). Bảng ngắn của Gương ký ức hiện đúng mô tả thay vì chỉ dòng đó."
 ];
 
 function remarkOf(notes: string[]) {

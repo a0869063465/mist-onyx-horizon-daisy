@@ -1503,6 +1503,15 @@ const DRAGON_SPELLS: SpellCard[] = [
   { id: "long-than-huy-su", name: "Huy sư long thần hoàn", gems: 1, effect: "Siêu tốc 1 mana\nPhá huỷ 1 quái thú đang ẩn của đối thủ. Sau đó trở về dạng cơ bản.", picture: "spell:long-than-huy-su" },
 ];
 
+/**
+ * Chữ lá phép không in dòng tốc độ + số mana ("Phép chậm 0 mana", "Siêu tốc 1 mana"…): lá đã có màu viền và ô mana
+ * (chủ game: "bỏ phần mô tả tốc độ và số mana trên lá phép"). Chữ chủ game gửi kèm dòng đầu đó thì bỏ ở đây, lá mới cũng vậy.
+ */
+export function stripSpeedHead(effect: string | undefined): string {
+  return (effect ?? "").replace(/^\s*[^\n]{0,40}?\b\d+\s*mana\.?[ \t]*(?:\r?\n)+/i, "");
+}
+for (const card of [...SPELLS, ...WILE_SPELLS, ...DRAGON_SPELLS]) card.effect = stripSpeedHead(card.effect);
+
 const SPELL_FORMS: SpellCard[] = [{ ...SPELLS.find((card) => card.id === SPRING)!, id: SPRING_WORN }, ...WILE_SPELLS, ...DRAGON_SPELLS];
 
 /** Cards shown in the collection but not yet playable (rules not built): out of packs, out of decks. */
