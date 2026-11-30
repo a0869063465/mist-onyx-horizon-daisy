@@ -409,16 +409,51 @@ function shed(store: Store) {
   return changed;
 }
 
+/**
+ * Chữ tốc độ của skill quái ("Skill ngoài giao tranh,", "skill siêu tốc,", dòng "Skill phản ứng", "Phép chậm 1 mana") cũng là
+ * ghi chú cho Claude (chủ game 30/11): bỏ phần tốc độ khi hiện, giữ phần mana.
+ */
+const SPEED_WORDS = "siêu tốc|phản ứng|chậm|ngoài giao tranh";
+function withoutSpeedWords(skill: string): string {
+  if (!skill) return skill;
+  const out = skill
+    .split("\n")
+    .filter((line) => !new RegExp(`^\\s*(?:skill|phép)\\s+(?:${SPEED_WORDS})\\s*$`, "i").test(line))
+    .map((line) =>
+      line
+        .replace(new RegExp(`^(\\s*)(?:phép|skill)\\s+(?:${SPEED_WORDS})\\s+(\\d+\\s*mana)`, "i"), "$1$2")
+        .replace(new RegExp(`(^|[\\s,.;:])skill\\s+(?:${SPEED_WORDS})\\s*,\\s*`, "i"), "$1"),
+    )
+    .join("\n");
+  return out;
+}
+
 export function applyMonster(card: MonsterCard): MonsterCard {
   const patch = read().monsters[card.id];
-  if (!patch) return card;
-  return { ...card, ...cleanMonster(patch) };
+  const skill = withoutSpeedWords(card.skill ?? "");
+  const base = skill === (card.skill ?? "") ? card : { ...card, skill };
+  if (!patch) return base;
+  return { ...base, ...cleanMonster(patch) };
+}
+
+/**
+ * Dòng ghi tốc độ và phí ("Siêu tốc 1 mana", "Phép phản ứng 0 mana"…) là chủ game ghi cho Claude đọc, không phải mô tả cho
+ * người chơi (chủ game 30/11, mọi lá phép): bỏ khỏi chữ hiện ra; tốc độ và phí đã có icon trên lá.
+ */
+const SPEED_NOTE = /^(?:phép\s+)?(?:siêu tốc|phản ứng|chậm|ngoài giao tranh)\s*\d+\s*mana\.?\s*$/i;
+function withoutSpeedNote(effect: string): string {
+  if (!effect.includes("\n")) return effect;
+  const lines = effect.split("\n");
+  const kept = lines.filter((line, index) => index > 1 || !SPEED_NOTE.test(line.trim()));
+  return kept.length === lines.length ? effect : kept.join("\n");
 }
 
 export function applySpell(card: SpellCard): SpellCard {
   const patch = read().spells[card.id];
-  if (!patch) return card;
-  return { ...card, ...cleanSpell(patch) };
+  const effect = withoutSpeedNote(card.effect ?? "");
+  const base = effect === (card.effect ?? "") ? card : { ...card, effect };
+  if (!patch) return base;
+  return { ...base, ...cleanSpell(patch) };
 }
 
 export function chipLabel(cardId: string, key: string): string {

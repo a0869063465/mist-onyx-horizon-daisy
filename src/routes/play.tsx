@@ -1013,7 +1013,8 @@ function attackLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x
     // nên máu của nó đổi, không phải là trúng đòn trả.
     if (prev.hold?.mirror && after && after.hp === before.hp) return null;
     // Khiên (Z4, chủ game 28/11): đòn bị khiên chặn hết không đổi máu ai, nhưng quái vẫn lao vào và va chạm; khiên vỡ cũng là trúng đòn.
-    const hurt = !after || after.hp !== before.hp || fieldMon(next, attacker.uid)?.hp !== attacker.hp || Boolean(before.aegis && !after.aegis);
+    // Bất khả xâm phạm (chủ game 30/11): quái được trả về y như trước đòn nên máu không đổi, nhưng đòn vẫn lao vào và va chạm.
+    const hurt = !after || after.hp !== before.hp || fieldMon(next, attacker.uid)?.hp !== attacker.hp || Boolean(before.aegis && !after.aegis) || Boolean(before.holy || after.holy);
     if (!hurt) return null;
     const box = SLOT_BOX[screenSide(where.side, viewer)][where.index];
     const target = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
@@ -2143,6 +2144,7 @@ function PlayPage() {
   useEffect(() => setConfirmUse(confirmOn()), []);
   // Bàn đổi (đối thủ đi, hết lượt) thì bảng xác nhận đang mở không còn đúng nữa.
   useEffect(() => setUseAsk(null), [duel]);
+  useEffect(() => setPickGuide(null), [duel]);
   useEffect(() => setPeekAt(0), [handPick?.pile, handPick?.index, handPick?.id, drawShows[0]?.key]);
   const [fuseOn, setFuseOn] = useState(false);
   const [fuseDrag, setFuseDrag] = useState<{ x: number; y: number; moved: boolean } | null>(null);
@@ -2271,6 +2273,8 @@ function PlayPage() {
   const [sigilHold, setSigilHold] = useState<{ side: Side; count: number; fired: number } | null>(null);
   const [sigilGlow, setSigilGlow] = useState<Side | null>(null);
   const [nestGlow, setNestGlow] = useState<Side | null>(null);
+  // Bảng hướng dẫn chọn mục tiêu (chủ game 30/11): phép/skill phải chọn thêm thì ghi cách chọn trong bảng, chỉ có OK, OK mới sang bước chọn.
+  const [pickGuide, setPickGuide] = useState<{ head: NoteHead; lines: string[]; go: () => void } | null>(null);
   /** Gió dịu đi (chủ game 22/11): the blown-away mana keeps its old number while the pink flow runs, then blinks and falls. */
   const [drainHold, setDrainHold] = useState<{ side: Side; orb: boolean; gems: boolean } | null>(null);
   const [drainBlink, setDrainBlink] = useState<{ side: Side; orb: boolean; gems: boolean } | null>(null);
@@ -5152,9 +5156,20 @@ function PlayPage() {
       apply(castSpell(duel, index, picks[0]));
       return;
     }
-    playCue("chain");
-    setAim({ kind: "spell", index, spellId: id });
-    holdNotice("Chọn 1 quái thú đồng minh để hồi máu.");
+    const card = spellCard(id);
+    // Chữ chủ game đọc cho từng lá; "và chuyển sang…" tách thành dòng riêng như bảng tóm tắt.
+    const lines = id === HEART_CARD ? ["Chọn 1 quái thú đồng minh để hồi máu.", "Và chuyển sang trạng thái bất khả xâm phạm."] : ["Chọn 1 quái thú đồng minh để hồi máu."];
+    const go = () => {
+      playCue("chain");
+      setAim({ kind: "spell", index, spellId: id });
+    };
+    if (!card || tutorial) {
+      go();
+      holdNotice(lines.join(" "));
+      return;
+    }
+    playUi("select");
+    setPickGuide({ head: { name: card.name, tone: speedTone(id), art: spellSrc(id), who: tr("Phép") }, lines, go });
   }
   function cancelPick() {
     setAim(null);
@@ -10118,6 +10133,22 @@ function PlayPage() {
             onCancel={() => {
               setUseAsk(null);
               playUi("soft");
+            }}
+          />
+        ) : null}
+        {pickGuide ? (
+          <ConfirmNote
+            head={pickGuide.head}
+            body={pickGuide.lines.map((line, index) => (
+              <p key={index}>
+                <CopyText text={line} firstTitle={false} inked />
+              </p>
+            ))}
+            onOk={() => {
+              const go = pickGuide.go;
+              setPickGuide(null);
+              playUi("confirm");
+              go();
             }}
           />
         ) : null}

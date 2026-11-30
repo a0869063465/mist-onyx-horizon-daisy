@@ -14376,6 +14376,9 @@ img, video, canvas, svg { -webkit-user-drag: none; user-drag: none; }
 .act-note.is-ask { animation: an-pop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.25) both; }
 @keyframes an-pop { from { opacity: 0; scale: 0.86; } to { opacity: 1; scale: 1; } }
 .an-btns { display: flex; gap: 0.6rem; margin-top: 0.55rem; padding: 0 0.3rem; }
+/* Bảng chỉ có OK: nút cỡ bằng một nút trong bảng OK/Huỷ, nằm giữa. */
+.an-btns.is-solo { justify-content: center; }
+.an-btns.is-solo .an-btn { flex: 0 0 calc(50% - 0.3rem); }
 .an-btn {
   flex: 1;
   min-height: 2.5rem;

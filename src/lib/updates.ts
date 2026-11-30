@@ -1193,7 +1193,11 @@ export const PENDING_NOTES: string[] = [
   "Avatar đã chọn hiện ở ô đại diện màn chính, hồ sơ và danh sách bạn bè, người khác cũng thấy. Vào hồ sơ của mình, bấm vào ảnh đại diện để đổi avatar.",
   "Tên hiển thị hiện ở màn chính, hồ sơ, danh sách bạn bè, bảng xếp hạng và lời mời vào trận. Hồ sơ có nền mờ là quái của bộ bài hay dùng nhất. Avatar còn hiện ở bảng kết quả cuối trận.",
   "Màn Đăng nhập, Đăng ký và Tạo nhân vật: bấm vào ô nhập thì hiện ô gõ nổi ngay trên bàn phím, góc trái, để thấy chữ đang gõ. Bấm Enter để sang ô kế tiếp.",
-  "Lá phép không còn in dòng tốc độ và số mana (ví dụ Phép ngoài giao tranh 0 mana). Bảng ngắn của Gương ký ức hiện đúng mô tả thay vì chỉ dòng đó."
+  "Lá phép không còn in dòng tốc độ và số mana (ví dụ Phép ngoài giao tranh 0 mana). Bảng ngắn của Gương ký ức hiện đúng mô tả thay vì chỉ dòng đó.",
+  "Quái đánh vào quái đang Bất khả xâm phạm (Trái tim của thiên sứ) nay lao vào va chạm như đòn thường, không còn chỉ gây sát thương từ xa.",
+  "Kéo Trái tim của thiên sứ, Suối nguồn sinh mệnh hoặc Bảo hộ ra thì hiện bảng ghi cách chọn quái, chỉ có nút OK, bấm OK rồi mới chọn quái đồng minh.",
+  "Mô tả các lá phép không còn dòng ghi tốc độ và phí (Siêu tốc 1 mana, Phép phản ứng 0 mana…), vì icon trên lá đã có.",
+  "Mô tả skill của quái cũng bỏ chữ ghi tốc độ (Skill ngoài giao tranh, skill siêu tốc, Skill phản ứng…), giữ phần mana. Bảng hướng dẫn chọn quái có nút OK ở giữa, chữ quái thú đồng minh màu cam, bất khả xâm phạm màu vàng.",
 ];
 
 function remarkOf(notes: string[]) {
