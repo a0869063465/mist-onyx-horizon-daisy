@@ -2108,7 +2108,7 @@ test("Song sát (25/11): 2 quái lần lượt ra đòn, thủ mất đúng ph�
   const code = D.duoCode([{ uid: a, act: "atk" }, { uid: b, act: "atk" }]);
   const cast = D.castSpell(s, 0, foe, false, code);
   assert.equal(cast.step, "respond", "tự mở chuỗi: " + cast.live);
-  assert.equal(cast.players[0].orb, 2, "2 mana");
+  assert.equal(cast.players[0].orb, 3, "1 mana (1/12: giảm từ 2)");
   const done = D.passResponse(cast);
   // Đòn 1: thủ 4 chặn 4, vào 1; thủ mất 4. Đòn 2: vào nguyên 5.
   assert.equal(at(done, 1, 0).hp, 14, done.live);

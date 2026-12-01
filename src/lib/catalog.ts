@@ -1386,7 +1386,7 @@ export const SPELLS: SpellCard[] = [
   {
     "id": "song-sat",
     "name": "Song sát",
-    "gems": 2,
+    "gems": 1,
     "effect": "Chọn 2 quái thú đồng minh để cùng nhắm vào 1 kẻ địch, mỗi đợt sát thương bị chặn bởi thủ hay thủ phép của kẻ địch đó sẽ làm nó mất lớp phòng ngự đó cho đến hết giao tranh.",
     "picture": "spell:song-sat"
 

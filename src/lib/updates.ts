@@ -1189,6 +1189,7 @@ export const PENDING_NOTES: string[] = [
   "Long thần hoàn ra đòn xong về dạng cơ bản cũng là đổi dạng: Linh hoạt hồi 1 máu và +1 công cho đòn kế. Huy sư long thần hiệu tự về dạng cơ bản nên nhận Linh hoạt thêm lần nữa.",
   "Đối thủ dung hợp thì bạn thấy cả cảnh dung hợp (nhanh hơn một chút), các lá nguyên liệu lộ mặt, rồi màn xem quái mới đọc được nhưng không có nút. Bấm vào, hoặc khi đối thủ hành động tiếp, thì thoát ra sân.",
   "Kéo quái hàng trước thả lên flow của Cầu sấm hoặc Ma đạn đánh vào người chơi thì chặn được (trước đây ô chớp vàng nhưng thả xuống không chặn).",
+  "Song sát giảm từ 2 xuống 1 mana.",
 ];
 
 function remarkOf(notes: string[]) {
