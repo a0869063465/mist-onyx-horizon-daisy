@@ -131,8 +131,10 @@ function leftText(now: number): string {
  * phần thân, khung đứng yên và giãn dần tới chiều cao mới. `fixed`: thân là bố cục thiết kế cố định (Sở hữu); không thì thân
  * cao theo nội dung (Kỹ năng...), tối đa bằng màn hình rồi cuộn bên trong.
  */
+/** Mép trên lá bài ở tab Sở hữu, tính từ đỉnh khung (đơn vị --u). */
+const CARD_TOP = 209;
 const FREE_HEAD = 138;
-const FREE_FOOT = 84;
+const FREE_FOOT = 58;
 export function SheetShell({
   name,
   tabs,
@@ -157,12 +159,33 @@ export function SheetShell({
   children: ReactNode;
 }) {
   const inner = useRef<HTMLDivElement>(null);
+  const back = useRef<HTMLDivElement>(null);
   const [px, setPx] = useState<number | null>(null);
+  // Lá bài là điểm neo (chủ game 01/12): ở mọi tab lá nằm đúng chỗ của tab Sở hữu; khung giãn lên phía trên bấy nhiêu cho hàng icon.
+  const [lift, setLift] = useState(0);
   useEffect(() => {
-    if (fixed) return;
+    if (fixed) {
+      setLift(0);
+      return;
+    }
     const el = inner.current;
-    if (!el) return;
-    const read = () => setPx(el.offsetHeight);
+    const root = back.current;
+    if (!el || !root) return;
+    const top = (node: HTMLElement) => {
+      let sum = 0;
+      for (let at: HTMLElement | null = node; at && at !== el; at = at.offsetParent as HTMLElement | null) sum += at.offsetTop;
+      return sum;
+    };
+    const read = () => {
+      setPx(el.offsetHeight);
+      const mid = el.querySelector<HTMLElement>(".msheet-mid");
+      const shell = root.querySelector<HTMLElement>(".os");
+      if (!mid || !shell) return setLift(0);
+      const u = shell.clientWidth / 848;
+      const want = FREE_HEAD * u + top(mid) - CARD_TOP * u;
+      const room = root.clientHeight / 2 - 472.5 * u - 8;
+      setLift(Math.round(Math.max(0, Math.min(want, room))));
+    };
     read();
     const watch = new ResizeObserver(read);
     watch.observe(el);
@@ -172,8 +195,8 @@ export function SheetShell({
   const barWidth = selected.w;
   const height = fixed || px === null ? `calc(var(--u) * ${H})` : `calc(var(--u) * ${FREE_HEAD + FREE_FOOT} + ${px}px)`;
   return (
-    <div className="msheet-back os-back" onClick={(event) => event.target === event.currentTarget && (onBackdrop ?? onClose)()} {...backProps}>
-      <div className="os-wrap" onClick={(event) => event.target === event.currentTarget && (onBackdrop ?? onClose)()}>
+    <div ref={back} className="msheet-back os-back" onClick={(event) => event.target === event.currentTarget && (onBackdrop ?? onClose)()} {...backProps}>
+      <div className="os-wrap" style={{ "--lift": `${lift}px` } as CSSProperties} onClick={(event) => event.target === event.currentTarget && (onBackdrop ?? onClose)()}>
         <div className="os" style={{ height }} role="dialog" aria-label={name}>
           <div className="os-frame" style={{ left: `calc(var(--u) * 30)`, top: `calc(var(--u) * 10)`, width: `calc(var(--u) * 789)`, bottom: `calc(var(--u) * 17)` }} />
           <img className="os-img" src="/ui/own/tab-line.webp" alt="" draggable={false} style={at("tab-line")} />
