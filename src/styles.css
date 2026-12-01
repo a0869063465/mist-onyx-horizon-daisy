@@ -13384,7 +13384,7 @@ img, video, canvas, svg { -webkit-user-drag: none; user-drag: none; }
 .cx-tool .cv-tool-count { top: -4%; right: -4%; }
 .cx .cx-drop { left: 6.3%; right: 6.3%; top: 21.2%; max-height: 62%; }
 .cx .cv-pool {
-  position: absolute; left: 6.1%; width: 87.5%; top: 21.4%; height: 64.2%;
+  position: absolute; z-index: 1; left: 6.1%; width: 87.5%; top: 21.4%; height: 64.2%;
   padding: calc(1 * var(--cqw)) 0 calc(4 * var(--cqw)); border: 0; background: none; box-shadow: none; overflow-y: auto; scrollbar-width: none;
 }
 .cx .cv-pool::-webkit-scrollbar { display: none; }
