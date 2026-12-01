@@ -1225,6 +1225,7 @@ export const PENDING_NOTES: string[] = [
   "9 skill có icon vẽ riêng: Cứu bồ, Điểu long ấn, Biến hoá, Tinh linh hộ mệnh, Thổi bay, Thế thân trên tay, Điều động, Tiến hoá của Tê giác và Chị em.",
   "Robot mini: công 0, thủ 2, thủ phép 2, máu 3. Cứu bồ: có Long thần hoàn hoặc Robot mini trên sân thì được triệu hồi lá còn lại như 1 lần triệu hồi thêm trong lượt. Thêm skill Lắp ghép: gắn vào 1 Long thần hoàn, Long thần +1 công, +1 máu.",
   "Long thần hoàn tăng công từ 2 lên 3.",
+  "Robot mini lấy 1 quái từ bộ bài lên tay (Cứu bồ): lá đó giờ hiện giữa màn hình rồi bay về tay như lúc rút bài.",
 ];
 
 function remarkOf(notes: string[]) {

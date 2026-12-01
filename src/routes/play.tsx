@@ -3290,7 +3290,11 @@ function PlayPage() {
       const now = duel.players[side];
       const called = duel.discard?.id !== prev.discard?.id && duel.discard?.drops[0]?.side === side
         ? duel.discard.sanganDrawn ?? 0 : 0;
-      const n = called || Math.min(3, now.draws - was.draws);
+      // Lá lên tay thẳng từ bộ bài mà không phải lượt rút (Cứu bồ của Robot mini…, chủ game 01/12): cũng có cảnh rút như rút thường.
+      const gone = was.monsterDeck.length - now.monsterDeck.length + (was.spellDeck.length - now.spellDeck.length);
+      const gained = now.reserve.length - was.reserve.length + (now.hand.length - was.hand.length);
+      const pulled = prev.mid === duel.mid && now.draws <= was.draws && gone > 0 && gained > 0 ? Math.min(3, gone, gained) : 0;
+      const n = called || Math.min(3, now.draws - was.draws) || pulled;
       if (n <= 0) return;
       if (side !== me) {
         for (let i = 0; i < n; i += 1) born.push({ id: (flightId.current += 1), side: "foe", delay: i * 0.14 });
