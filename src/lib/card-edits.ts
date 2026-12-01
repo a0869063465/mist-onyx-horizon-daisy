@@ -183,6 +183,7 @@ function write(store: Store) {
 }
 
 const STALE_SKILLS: Array<[string, string]> = [
+  ["long-than-transform", "tạo 1 dạng biến đổi bất kỳ của nó lên tay"],
   ["dieu-long-nho", "sẽ kích ấn và thu lại 1 mana. Đưa 1 lá"],
   ["robot-mini", "chỉ có từ 6 quái thú trở xuống"],
   ["robot-mini", "long thần hoàn trên tay"],

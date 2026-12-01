@@ -145,6 +145,10 @@ import {
   answerDragon,
   answerRescue,
   dragonTargets,
+  dragonAllForms,
+  transformCode,
+  dragonFreeCard,
+  DRAGON_TRANSFORM,
   DRAGON_CARDS,
   wileReady,
   wileUsers,
@@ -1488,7 +1492,8 @@ function answerUsable(id: string, duel: Duel, viewer: Side, index: number) {
   const card = spellCard(id);
   if (card && isSpring(id)) return duel.step === "respond" && springLive(duel, viewer, id) && tollOk(card.gems, Boolean(you.tolls?.[index]), you.orb, you.flask);
   if (!card || duel.hold?.priority !== viewer || !spellCanAnswer(id, duel)) return false;
-  if (!tollOk(card.gems, Boolean(you.tolls?.[index]), you.orb, you.flask)) return false;
+  const free = dragonFreeCard(you, id);
+  if (!tollOk(free ? 0 : card.gems, !free && Boolean(you.tolls?.[index]), you.orb, you.flask)) return false;
   if (!answerPayoff(id, duel, viewer)) return false;
   return id !== "hoan-doi" || canCastSwap(duel, viewer);
 }
@@ -1496,8 +1501,9 @@ function answerUsable(id: string, duel: Duel, viewer: Side, index: number) {
 function spellDragLive(id: string, duel: Duel, viewer: Side, index = -1) {
   const you = duel.players[viewer];
   const card = spellCard(id);
-  const tolled = index >= 0 && Boolean(you.tolls?.[index]);
-  if (!card || !tollOk(card.gems, tolled, you.orb, you.flask)) return false;
+  const free = dragonFreeCard(you, id);
+  const tolled = !free && index >= 0 && Boolean(you.tolls?.[index]);
+  if (!card || !tollOk(free ? 0 : card.gems, tolled, you.orb, you.flask)) return false;
   if (isSpring(id)) return springLive(duel, viewer, id);
   if (ANSWER_SPELLS.has(id) && ((id !== "phan-nguyen" && id !== TRAP_CARD && id !== REVIVE_CARD && id !== PRISM_CARD) || duel.step === "respond")) {
     if (duel.step !== "respond" || duel.hold?.priority !== viewer) return false;
@@ -2169,6 +2175,7 @@ function PlayPage() {
   /** Hồi sinh quái thú đang chọn quái trong mộ: vị trí lá trên tay. */
   const [reviveAsk, setReviveAsk] = useState<{ index: number } | null>(null);
   const [prismAsk, setPrismAsk] = useState<{ index: number } | null>(null);
+  const [transformAsk, setTransformAsk] = useState<{ index: number } | null>(null);
   const [memoryAsk, setMemoryAsk] = useState<{ index: number } | null>(null);
   const [toast, setToast] = useState("");
   const [help, setHelp] = useState(false);
@@ -5105,6 +5112,11 @@ function PlayPage() {
         holdNotice(id === DRAGON_CARDS.lion ? "Đối thủ không có quái ẩn." : "Cần Long thần hoàn trên sân, lúc mình giữ quyền.");
         return;
       }
+      if (id === DRAGON_TRANSFORM) {
+        // Transform (chủ game 01/12): chọn 1 trong 6 dạng, lá tạo ra 0 mana.
+        setTransformAsk({ index });
+        return;
+      }
       apply(castSpell(duel, index, dragonTargets(duel, viewer)[0] ?? null));
       return;
     }
@@ -7547,7 +7559,7 @@ function PlayPage() {
       if (!card) return null;
       // Bảng ngắn của lá phép ghi tóm tắt từng dòng như bảng Huỷ / OK (chủ game 26/11); lá chưa có thì giữ chữ lá.
       const brief = spellBrief(duel, card.id, viewer).split("\n").slice(1).filter(Boolean);
-      return { name: card.name, cardId: card.id, gems: you.tolls?.[index] ? `${card.gems}+1` : card.gems, skills: [], tone: speedTone(card.id), text: brief.length ? brief.join("\n") : card.effect };
+      return { name: card.name, cardId: card.id, gems: dragonFreeCard(you, card.id) ? 0 : you.tolls?.[index] ? `${card.gems}+1` : card.gems, skills: [], tone: speedTone(card.id), text: brief.length ? brief.join("\n") : card.effect };
     }
     const held = you.reserve[index];
     const card = held ? monsterCard(held.id) : undefined;
@@ -8381,6 +8393,21 @@ function PlayPage() {
             const index = prismAsk.index;
             setPrismAsk(null);
             apply(castSpell(duel, index, key));
+          }}
+        />
+      ) : null}
+      {transformAsk && duel.players[viewer].hand[transformAsk.index] === DRAGON_TRANSFORM && dragonTargets(duel, viewer).length ? (
+        <PickPanel
+          key={`transform:${transformAsk.index}`}
+          title="Transform"
+          sub="Chọn 1 dạng biến đổi của Long thần hoàn, lá tạo ra tốn 0 mana"
+          cards={dragonAllForms().map((pick): PickCard => ({ key: pick, face: <CardFace spellId={pick} hand gems={0} /> }))}
+          onCancel={() => setTransformAsk(null)}
+          onTimeout={() => setTransformAsk(null)}
+          onConfirm={(form) => {
+            const index = transformAsk.index;
+            setTransformAsk(null);
+            apply(castSpell(duel, index, transformCode(dragonTargets(duel, viewer)[0]!, form)));
           }}
         />
       ) : null}
@@ -9976,8 +10003,9 @@ function PlayPage() {
               }),
             ...you.hand.map((id, index) => {
                 const open = inspect?.pile === "spell" && inspect.index === index;
-                const tolled = Boolean(you.tolls?.[index]);
-                const payable = tollOk(spellCard(id)?.gems ?? 0, tolled, you.orb, you.flask);
+                const freeCard = dragonFreeCard(you, id);
+                const tolled = !freeCard && Boolean(you.tolls?.[index]);
+                const payable = tollOk(freeCard ? 0 : spellCard(id)?.gems ?? 0, tolled, you.orb, you.flask);
                 const usable = mine && answerUsable(id, duel, viewer, index);
                 // Đòn cuối cùng chớp hồng đúng lúc dùng được (chủ game 20/11).
                 const riteNow = Boolean(mine) && (id === RITE_CARD || (id === TRAP_CARD && duel.step === "main")) && spellDragLive(id, duel, viewer, index);
@@ -10000,7 +10028,7 @@ function PlayPage() {
                     onPointerMove={move}
                     onPointerUp={end}
                   >
-                    <CardFace spellId={id} hand gems={tolled ? `${spellCard(id)?.gems ?? 0}+1` : undefined} selected={open || picked} />
+                    <CardFace spellId={id} hand gems={freeCard ? 0 : tolled ? `${spellCard(id)?.gems ?? 0}+1` : undefined} selected={open || picked} />
                   </button>
                 );
                 // One tap on a spell that can be used now shows its use icon (chủ game 28/10: "Bấm 1 lần hiện icon dùng phép").
