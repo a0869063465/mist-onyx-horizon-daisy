@@ -1209,6 +1209,7 @@ export const PENDING_NOTES: string[] = [
   "Máy quay thưởng: 5 ô kết quả (Số 7, Kiếm, Khiên, Thập tự, Số 6) gom thành một icon xoay vòng, bấm để xem lần lượt từng ô; bỏ tên ô ở đầu dòng mô tả. Chữ cường hoá màu vàng. Bấm vào vùng chữ bên phải lá cũng chuyển skill.",
   "Bỏ chức năng Giám định.",
   "Bảng lá: các tab Kỹ năng, Chức năng, Chỉ số và Sở hữu dùng chung một khung, chuyển tab không còn giật. Khung cao theo nội dung từng lá, quá dài thì cuộn bên trong.",
+  "Thêm Sangan và Gọi bầy: khi ra sân, bỏ 1 lá để rút tối đa 2 quái 1 sao khác tên. Hiến tế Sangan để triệu hồi thêm 1 quái 1 sao miễn phí, mana của nó vẫn tính vào mộ mana.",
 ];
 
 function remarkOf(notes: string[]) {

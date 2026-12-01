@@ -29,7 +29,7 @@ import { Medal } from "@/components/game/medal";
 import { OracleOrb } from "@/components/game/oracle-orb";
 import { HintCard } from "@/components/game/hint-card";
 import { countHint } from "@/lib/hints";
-import { CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks } from "@/lib/duel";
+import { answerSangan, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks } from "@/lib/duel";
 
 /** Mana trong mộ cần cộng dồn để có đủ n sao (mốc 1, 3, 6, 10). */
 const starPrice = (n: number) => STAR_COST.slice(0, n).reduce((a, b) => a + b, 0);
@@ -763,6 +763,8 @@ function foresee(now: Duel, runs: Duel[]): Sight {
 }
 
 function boardActor(duel: Duel): Side {
+  const sangan = sanganPicking(duel);
+  if (sangan) return sangan.side;
   const picker = parleyPicker(duel);
   if (picker !== null) return picker;
   // A queued action not yet confirmed (hàng chờ) still belongs to the side that queued it.
@@ -2154,6 +2156,8 @@ function PlayPage() {
   const [lureAsk, setLureAsk] = useState<string | null>(null);
   // Sinh mệnh mới (chủ game 21/11): uid của Quả trứng đang chọn lá để bỏ.
   const [rebirthAsk, setRebirthAsk] = useState<string | null>(null);
+  const [sanganPick, setSanganPick] = useState<{ uid: string; index?: number } | null>(null);
+  useEffect(() => setSanganPick(null), [duel?.turn, duel?.step, duel?.mid]);
   /** Hồi sinh quái thú đang chọn quái trong mộ: vị trí lá trên tay. */
   const [reviveAsk, setReviveAsk] = useState<{ index: number } | null>(null);
   const [prismAsk, setPrismAsk] = useState<{ index: number } | null>(null);
@@ -2967,7 +2971,7 @@ function PlayPage() {
     const aiParley = Boolean(duel.parley && duel.step === "main" && parleyPicker(duel) === 1);
     // Harpie Lady (Giảo hoạt, tiến hoá): máy trả lời câu của nó; câu của người chơi thì máy chờ.
     const birdSide = duel.birdAsk ? (duel.birdAsk.side ?? (duel.players[1].field.some((mon) => mon?.uid === duel.birdAsk?.uid) ? 1 : 0)) : null;
-    const askSide = duel.trimAsk?.[0]?.side ?? duel.wileAsk?.[0]?.side ?? duel.dragonAsk?.[0]?.side ?? duel.rescueAsk?.[0]?.side ?? birdSide ?? duel.rhinoAsk?.side ?? null;
+    const askSide = sanganPicking(duel)?.side ?? duel.trimAsk?.[0]?.side ?? duel.wileAsk?.[0]?.side ?? duel.dragonAsk?.[0]?.side ?? duel.rescueAsk?.[0]?.side ?? birdSide ?? duel.rhinoAsk?.side ?? null;
     if (askSide === 0) return;
     const aiAsk = askSide === 1;
     if (!aiResponds && !aiMain && !aiParley && !aiAsk) return;
@@ -3277,16 +3281,20 @@ function PlayPage() {
     ([0, 1] as const).forEach((side) => {
       const was = prev.players[side];
       const now = duel.players[side];
-      const n = Math.min(3, now.draws - was.draws);
+      const called = duel.discard?.id !== prev.discard?.id && duel.discard?.drops[0]?.side === side
+        ? duel.discard.sanganDrawn ?? 0 : 0;
+      const n = called || Math.min(3, now.draws - was.draws);
       if (n <= 0) return;
       if (side !== me) {
         for (let i = 0; i < n; i += 1) born.push({ id: (flightId.current += 1), side: "foe", delay: i * 0.14 });
         return;
       }
-      const fresh = [
-        ...now.reserve.slice(was.reserve.length).map((_, i) => `r:${was.reserve.length + i}`),
-        ...now.hand.slice(was.hand.length).map((_, i) => `s:${was.hand.length + i}`),
-      ].slice(-n);
+      const fresh = called
+        ? now.reserve.slice(-called).map((_, i) => `r:${now.reserve.length - called + i}`)
+        : [
+            ...now.reserve.slice(was.reserve.length).map((_, i) => `r:${was.reserve.length + i}`),
+            ...now.hand.slice(was.hand.length).map((_, i) => `s:${was.hand.length + i}`),
+          ].slice(-n);
       // Lá mình rút hiện ra giữa màn trước rồi mới về tay (chủ game 13/11); Hướng dẫn, xem trận, xem lại giữ lá bay thẳng.
       if (!tutorial && !replay && !watch) {
         const shows = fresh.map((target) => ({ key: (flightId.current += 1), target }));
@@ -4891,7 +4899,7 @@ function PlayPage() {
   const mine = !busy && duel.winner === null && (duel.mode === "hotseat" || duel.mode === "test" || actor === (duel.mode === "ai" ? 0 : viewer));
   const gemHold = duel.gemCap === viewer || duel.gemWarn === viewer;
   const wheelOwner: Side | null = duel.wheel ? (duel.players[0].field.some((mon) => mon?.uid === duel.wheel?.uid) ? 0 : 1) : null;
-  const canPlay = mine && duel.step === "main" && duel.turn === viewer && !duel.upkeep && !gemHold && !duel.counterAsk && !queue;
+  const canPlay = mine && duel.step === "main" && duel.turn === viewer && !duel.upkeep && !gemHold && !duel.counterAsk && !queue && !sanganPicking(duel);
   // The OK button is a tick while something waits for an answer or for this side's confirmation.
   const ticking = responding || Boolean(queue);
   // Con mắt (chủ game 28/10): the match after the tick, as if the opponent does not answer; only what is certain.
@@ -5408,6 +5416,7 @@ function PlayPage() {
     const ticket = pushGen.current + 1;
     pushGen.current = ticket;
     holdNotice(next.live, true, next.clock);
+    setSanganPick(null);
     setAim(null);
     setInspect(null);
     setBlockChoice(null);
@@ -6600,6 +6609,10 @@ function PlayPage() {
         put(useSkill(duel, id, null, 2));
       },
       onLure: lure,
+      onSangan: dry ? undefined : (id) => {
+        setAim(null);
+        setSanganPick({ uid: id });
+      },
       setAim: aimTo,
       apply: put,
     };
@@ -8084,9 +8097,12 @@ function PlayPage() {
   const rhinoAsk = duel.rhinoAsk ?? null;
   const rhinoMon = rhinoAsk ? duel.players[rhinoAsk.side].field.find((unit) => unit?.uid === rhinoAsk.uid) ?? null : null;
   const rhinoCard = rhinoAsk ? monsterCard(rhinoAsk.level >= 3 ? "te-giac-chien-binh" : "te-giac-hieu-thang") : null;
+  const sanganAsk = sanganPicking(duel);
+  const sanganOptions = sanganPick && duel.turn === viewer && !replay ? sanganSummons(duel, sanganPick.uid) : [];
   const trimAsk = duel.trimAsk?.[0] ?? null;
   // Bỏ lá dư (chủ game 27/11): đủ mọi lá trên tay, quái dự bị trước rồi phép, như bảng Sinh mệnh mới.
-  const trimHand = trimAsk ? duel.players[trimAsk.side] : null;
+  const discardSide = sanganAsk?.side ?? trimAsk?.side;
+  const trimHand = discardSide === undefined ? null : duel.players[discardSide];
   const trimCards: PickCard[] = trimHand
     ? [
         ...trimHand.reserve.map((held, index): PickCard => {
@@ -8322,7 +8338,51 @@ function PlayPage() {
           }}
         />
       ) : null}
-      {trimAsk && (trimAsk.side === viewer || duel.mode === "net") ? (
+      {sanganAsk && !replay && (sanganAsk.side === viewer || duel.mode === "net") ? (
+        <PickPanel
+          key={`sangan-discard:${sanganAsk.uid}`}
+          mine={sanganAsk.side === viewer}
+          title="Gọi bầy"
+          sub="Chọn 1 lá trên tay để bỏ"
+          cards={trimCards}
+          onConfirm={(pick) => apply(answerSangan(duel, pick))}
+          onTimeout={() => apply(answerSangan(duel, null))}
+        />
+      ) : null}
+      {sanganPick && sanganOptions.length > 0 && sanganPick.index === undefined ? (
+        <PickPanel
+          key={`sangan-summon:${sanganPick.uid}`}
+          title="Gọi bầy"
+          sub="Chọn 1 quái 1 sao để triệu hồi"
+          cards={sanganOptions.map(({ index }): PickCard => {
+            const held = you.reserve[index]!;
+            const card = monsterCard(held.id)!;
+            return { key: String(index), face: <CardFace monster={card} hand level={held.saved?.level ?? 1} live={reserveLive(held, card)} fake={held.fake} /> };
+          })}
+          onConfirm={(pick) => setSanganPick({ uid: sanganPick.uid, index: Number(pick) })}
+          onCancel={() => setSanganPick(null)}
+          onTimeout={() => setSanganPick(null)}
+        />
+      ) : null}
+      {sanganPick?.index !== undefined && sanganOptions.some(({ index }) => index === sanganPick.index) ? (
+        <div className="overlay is-ask" role="dialog" aria-label={tr("Gọi bầy")}>
+          <div className="ask-card">
+            <p>{tr("Chọn hàng để triệu hồi")}</p>
+            {(["front", "back"] as const).map((row) => {
+              const slot = sanganOptions.find(({ index }) => index === sanganPick.index)?.slots.find((at) => ROW_SLOTS[row].includes(at));
+              return (
+                <RowArrow key={row} row={row} off={slot === undefined} onPick={() => {
+                  const index = sanganPick.index;
+                  if (slot !== undefined && index !== undefined) apply(summonWithSangan(duel, sanganPick.uid, index, slot));
+                  setSanganPick(null);
+                }} />
+              );
+            })}
+            <button type="button" onClick={() => setSanganPick(null)}>{tr("Huỷ")}</button>
+          </div>
+        </div>
+      ) : null}
+      {!sanganAsk && trimAsk && (trimAsk.side === viewer || duel.mode === "net") ? (
         <PickPanel
           key={`trim:${trimAsk.side}:${duel.clock ?? 1}`}
           mine={trimAsk.side === viewer}
@@ -8957,7 +9017,7 @@ function PlayPage() {
             </div>
           </div>
         ) : null}
-        {duel.lurkAsk && duel.lurkAsk.side === viewer && !replay
+        {!sanganAsk && duel.lurkAsk && duel.lurkAsk.side === viewer && !replay
           ? (() => {
               const choices = lurkChoices(duel, viewer);
               if (choices.length === 0) {
@@ -10339,6 +10399,10 @@ function PlayPage() {
               setAim(null);
               setRebirthAsk(uid);
             }}
+            onSangan={(uid) => {
+              setAim(null);
+              setSanganPick({ uid });
+            }}
             setAim={setAim}
             apply={apply}
             onAsk={askRow}
@@ -10982,12 +11046,13 @@ type UnitRowsArgs = {
   onChronoFlow: (uid: string) => void;
   onLure: (uid: string) => void;
   onRebirth?: (uid: string) => void;
+  onSangan?: (uid: string) => void;
   setAim: (aim: Aim | null) => void;
   apply: (next: Duel) => void;
 };
 
 /** The buttons a monster on the field shows when tapped (the same list a drag onto a target filters). */
-function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onBless, onChronoFlow, onLure, onRebirth, setAim, apply }: UnitRowsArgs): { rows: UnitRow[]; box: { x: number; y: number; w: number; h: number }; soloRed: boolean } | null {
+function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onBless, onChronoFlow, onLure, onRebirth, onSangan, setAim, apply }: UnitRowsArgs): { rows: UnitRow[]; box: { x: number; y: number; w: number; h: number }; soloRed: boolean } | null {
   const side = (duel.players[0].field.some((unit) => unit?.uid === uid) ? 0 : 1) as Side;
   const mon = duel.players[side].field.find((unit) => unit?.uid === uid) ?? null;
   const card = mon ? monsterCard(mon.cardId) : undefined;
@@ -11166,6 +11231,9 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
       });
     }
   }
+  if (attackable && !riposte && onSangan && sanganSummons(duel, uid).length) {
+    y.push({ key: "sangan", label: "Gọi bầy", go: () => onSangan(uid) });
+  }
   // Luật L2: quái ẩn kiểu 2 đủ vòng chờ thì chớp hồng, bấm Kích hoạt.
   if (attackable && !riposte && lurkReady(mon) && duel.step === "main" && duel.turn === side && mon.stun <= 0 && (mon.chain ?? 0) === 0) {
     y.unshift({ key: "lurk-wake", label: "Kích hoạt", go: () => apply(wakeLurk(duel, uid)) });
@@ -11216,6 +11284,7 @@ function UnitChips({
   onChronoFlow,
   onLure,
   onRebirth,
+  onSangan,
   onSlide,
   setAim,
   apply,
@@ -11232,6 +11301,7 @@ function UnitChips({
   onChronoFlow: (uid: string) => void;
   onLure: (uid: string) => void;
   onRebirth?: (uid: string) => void;
+  onSangan?: (uid: string) => void;
   /** Ấn giữ rồi trượt (chủ game 31/10): a button that picks a target starts a slide to it. */
   onSlide?: (slide: ChipSlide, go: () => void, event: ReactPointerEvent<HTMLButtonElement>) => void;
   setAim: (aim: Aim | null) => void;
@@ -11239,7 +11309,7 @@ function UnitChips({
   /** K5: a press goes through the confirm panel first. */
   onAsk?: (uid: string, row: UnitRow) => void;
 }) {
-  const built = unitRows({ duel, uid, viewer, attackable, riposte, blessOn, onBless, onChronoFlow, onLure, onRebirth, setAim, apply });
+  const built = unitRows({ duel, uid, viewer, attackable, riposte, blessOn, onBless, onChronoFlow, onLure, onRebirth, onSangan, setAim, apply });
   if (!built) return null;
   return <UnitActs rows={built.rows} box={built.box} soloRed={built.soloRed} riposte={riposte} rite={riposte && duel.rites?.strike === uid} free={Boolean(riposte && duel.counterAsk?.free)} onSlide={onSlide} onAsk={onAsk ? (row) => onAsk(uid, row) : undefined} />;
 }
