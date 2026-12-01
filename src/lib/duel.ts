@@ -15098,8 +15098,11 @@ const DRAGON_HIGH: string[] = Object.values(DRAGON_HIGH_CARDS);
 export const DRAGON_TRANSFORM = "long-than-transform";
 const DRAGON_IDS = new Set<string>([...Object.values(DRAGON_CARDS), ...DRAGON_HIGH, DRAGON_TRANSFORM]);
 /** Các dạng biến hình (không gồm Transform). */
+/** Chủ game 01/12: bảng 2 sao là Bạch hổ, Cuồng quyền, Phượng hoàng; Huy sư sang nhóm 3 sao (cùng Nguyệt quang, Kiếm vương). */
+const DRAGON_LOW_FORMS: string[] = [DRAGON_CARDS.tiger, DRAGON_CARDS.fist, DRAGON_HIGH_CARDS.phoenix];
+const DRAGON_HIGH_FORMS: string[] = [DRAGON_HIGH_CARDS.moon, DRAGON_HIGH_CARDS.blade, DRAGON_CARDS.lion];
 function dragonForms(state: Duel, side: Side): string[] {
-  return [...Object.values(DRAGON_CARDS), ...(state.players[side].stars >= 3 ? DRAGON_HIGH : [])];
+  return [...DRAGON_LOW_FORMS, ...(state.players[side].stars >= 3 ? DRAGON_HIGH_FORMS : [])];
 }
 const DRAGON_FROST = 2;
 const DRAGON_HEAL = 2;

@@ -2734,6 +2734,27 @@ test("Long thần hoàn đủ 3 sao: +1 công +2 máu vĩnh viễn (1 lần); b�
   assert.equal(t.dragonAsk?.[0]?.picks.length, 3, "đủ 3 sao: 3 dạng");
 });
 
+test("Biến hoá (chủ game 01/12): 2 sao chỉ mời Bạch hổ, Cuồng quyền, Phượng hoàng; Huy sư chỉ có từ 3 sao", () => {
+  const low = new Set(["long-than-bach-ho", "long-than-cuong-quyen", "long-than-phuong-hoang"]);
+  const all = new Set([...low, "long-than-nguyet-quang", "long-than-kiem-vuong", "long-than-huy-su"]);
+  const seen = new Set();
+  for (const stars of [2, 3]) {
+    for (let i = 0; i < 40; i += 1) {
+      let s = board({}, { 0: ["may-chem", {}] });
+      s = { ...s, players: s.players.map((p) => ({ ...p, orb: 5, flask: 0, stars, hand: [], tolls: [] })) };
+      s = D.testGrant(s, 0, "long-than-hoan", false);
+      const t = D.summon(s, s.players[0].reserve.findIndex((p) => p.id === "long-than-hoan"), 0);
+      const picks = t.dragonAsk?.[0]?.picks ?? [];
+      assert.equal(picks.length, stars >= 3 ? 3 : 2, t.live);
+      for (const id of picks) {
+        assert.ok((stars >= 3 ? all : low).has(id), `${stars} sao mời ${id}`);
+        if (stars >= 3) seen.add(id);
+      }
+    }
+  }
+  assert.ok(seen.has("long-than-huy-su"), "3 sao có lúc mời Huy sư");
+});
+
 test("Phượng hoàng long thần hiệu (30/11): đòn đánh phép, +4 thủ (+1 công Linh hoạt), không lá chắn, tới khi ra đòn xong", () => {
   let s = board({ 0: ["long-than-hoan", { atk: 2, hp: 6, maxHp: 6, dragon: { last: 1, up: true } }] }, { 0: ["may-chem", { hp: 30, maxHp: 30, atk: 0, def: 9, mdef: 0 }] });
   s = { ...s, players: s.players.map((p, i) => ({ ...p, orb: 3, flask: 0, stars: 3, hand: i === 0 ? [D.DRAGON_HIGH_CARDS.phoenix] : [], tolls: [] })) };
