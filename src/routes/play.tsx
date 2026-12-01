@@ -8365,9 +8365,9 @@ function PlayPage() {
         />
       ) : null}
       {sanganPick?.index !== undefined && sanganOptions.some(({ index }) => index === sanganPick.index) ? (
-        <div className="overlay is-ask" role="dialog" aria-label={tr("Gọi bầy")}>
-          <div className="ask-card">
-            <p>{tr("Chọn hàng để triệu hồi")}</p>
+        <div className="sangan-rows" role="dialog" aria-label={tr("Gọi bầy")}>
+          <p>{tr("Chọn hàng để triệu hồi")}</p>
+          <div className="sangan-rows-arrows">
             {(["front", "back"] as const).map((row) => {
               const slot = sanganOptions.find(({ index }) => index === sanganPick.index)?.slots.find((at) => ROW_SLOTS[row].includes(at));
               return (
@@ -8378,8 +8378,8 @@ function PlayPage() {
                 }} />
               );
             })}
-            <button type="button" onClick={() => setSanganPick(null)}>{tr("Huỷ")}</button>
           </div>
+          <button type="button" className="sangan-rows-cancel" onClick={() => setSanganPick(null)}>{tr("Huỷ")}</button>
         </div>
       ) : null}
       {!sanganAsk && trimAsk && (trimAsk.side === viewer || duel.mode === "net") ? (
