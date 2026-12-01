@@ -479,7 +479,7 @@ export const MONSTERS: MonsterCard[] = [
     "atk": 3,
     "def": 1,
     "mdef": 1,
-    "hp": 4,
+    "hp": 3,
     "art": "long-than-hoan",
     "since": "2026-11-28"
   },
