@@ -15189,9 +15189,3 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 .fp-change::after { content: ""; position: absolute; right: -0.15rem; bottom: 0.1rem; width: 1.15rem; height: 1.15rem; border-radius: 50%; border: 1px solid #e9b758; background: #0d1a3c url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23f0c060' d='M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z'/></svg>") center / 62% no-repeat; }
 .fp-change-note { position: absolute; left: 50%; top: 5.5rem; z-index: 6; transform: translateX(-50%); margin: 0; padding: 0.3rem 0.7rem; border: 1px solid #e9b758; border-radius: 0.5rem; background: #0a1a2ce8; color: #ffd9a0; font-size: 0.8rem; }
 
-/* Gọi bầy (Sangan): bảng chọn hàng gọn, hai mũi tên cạnh nhau như bảng triệu hồi thường, nút Huỷ dưới. */
-.sangan-rows { position: absolute; left: 50%; top: 50%; z-index: 40; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: calc(2.4 * var(--cqw)); padding: calc(3 * var(--cqw)) calc(5 * var(--cqw)); background: rgba(5, 10, 24, 0.9); border: 1px solid rgba(255, 210, 120, 0.5); border-radius: calc(2 * var(--cqw)); }
-.sangan-rows p { margin: 0; font-size: calc(3.6 * var(--cqw)); font-weight: 800; color: #ffd9a0; }
-.sangan-rows-arrows { display: flex; gap: calc(6 * var(--cqw)); }
-.sangan-rows-arrows .row-arrow { position: relative; width: calc(14 * var(--cqw)); height: calc(15.5 * var(--cqw)); }
-.sangan-rows-cancel { padding: calc(1.2 * var(--cqw)) calc(5 * var(--cqw)); font-size: calc(3.4 * var(--cqw)); font-weight: 800; color: #ffd9a0; background: rgba(5, 10, 24, 0.85); border: 1px solid rgba(255, 210, 120, 0.5); border-radius: calc(1.2 * var(--cqw)); }

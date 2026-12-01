@@ -452,6 +452,8 @@ type Staged = {
   hide?: boolean;
   /** Đồng hồ khó đoán (chủ game 22/11): dạng đã chọn trước khi ra sân (null = đang chọn). Ẩn thì luôn hung bạo. */
   clock?: { form: string | null };
+  /** Gọi bầy của Sangan (uid): lá quái chọn hiện giữa sân như triệu hồi thường, bấm mũi tên hàng thì Sangan hiến tế và quái vào ô đó. */
+  sangan?: string;
 };
 /** Giữa lá hiện to giữa sân, theo % chiều cao bàn. */
 const SHOW_TOP = 47;
@@ -7399,7 +7401,7 @@ function PlayPage() {
   }
   const stageHeld = stage ? you.reserve[stage.index] : undefined;
   const stageOk = Boolean(stage && stageHeld && stageHeld.id === stage.id);
-  const stagePlace = stage && stageOk ? (stage.picks ? vowAt(stage.index, stage.picks) : stage.hide ? hideAt(stage.index) : summonAt(stage.index)) : null;
+  const stagePlace = stage && stageOk ? (stage.sangan ? (slot: Slot) => summonWithSangan(duel, stage.sangan!, stage.index, slot) : stage.picks ? vowAt(stage.index, stage.picks) : stage.hide ? hideAt(stage.index) : summonAt(stage.index)) : null;
   const stageRows = stagePlace ? { front: rowSlot("front", stagePlace), back: rowSlot("back", stagePlace) } : null;
   // Đang chọn dạng Đồng hồ (Triệu hồi, chưa đáp): lá giữa ẩn, 2 dạng hai bên; chưa chọn thì mũi tên mờ.
   const stageChoosing = Boolean(stage?.clock && !stage.hide && stage.mode === "rows" && !stage.leave);
@@ -7412,6 +7414,10 @@ function PlayPage() {
     setHandPick(null);
     if (!done || done.leave?.kind !== "land" || !duel) return;
     const slot = done.leave.slot;
+    if (done.sangan) {
+      apply(summonWithSangan(duel, done.sangan, done.index, slot));
+      return;
+    }
     const run = (state: Duel) => (done.picks ? summonVow(state, done.index, slot, done.picks) : done.hide ? summonHidden(state, done.index, slot) : summon(state, done.index, slot));
     apply(done.clock?.form && !done.hide ? summonClock(duel, done.clock.form, run) : run(duel));
   };
@@ -8324,28 +8330,21 @@ function PlayPage() {
             const card = monsterCard(held.id)!;
             return { key: String(index), face: <CardFace monster={card} hand level={held.saved?.level ?? 1} live={reserveLive(held, card)} fake={held.fake} /> };
           })}
-          onConfirm={(pick) => setSanganPick({ uid: sanganPick.uid, index: Number(pick) })}
+          onConfirm={(pick) => {
+            const index = Number(pick);
+            const held = you.reserve[index];
+            const uid = sanganPick.uid;
+            setSanganPick(null);
+            if (!held) return;
+            playPack("deal");
+            playUi("confirm");
+            setInspect(null);
+            setHandPick({ pile: "reserve", index, id: held.id });
+            setStage({ index, id: held.id, mode: "rows", picks: null, leave: null, sangan: uid });
+          }}
           onCancel={() => setSanganPick(null)}
           onTimeout={() => setSanganPick(null)}
         />
-      ) : null}
-      {sanganPick?.index !== undefined && sanganOptions.some(({ index }) => index === sanganPick.index) ? (
-        <div className="sangan-rows" role="dialog" aria-label={tr("Gọi bầy")}>
-          <p>{tr("Chọn hàng để triệu hồi")}</p>
-          <div className="sangan-rows-arrows">
-            {(["front", "back"] as const).map((row) => {
-              const slot = sanganOptions.find(({ index }) => index === sanganPick.index)?.slots.find((at) => ROW_SLOTS[row].includes(at));
-              return (
-                <RowArrow key={row} row={row} off={slot === undefined} onPick={() => {
-                  const index = sanganPick.index;
-                  if (slot !== undefined && index !== undefined) apply(summonWithSangan(duel, sanganPick.uid, index, slot));
-                  setSanganPick(null);
-                }} />
-              );
-            })}
-          </div>
-          <button type="button" className="sangan-rows-cancel" onClick={() => setSanganPick(null)}>{tr("Huỷ")}</button>
-        </div>
       ) : null}
       {!sanganAsk && trimAsk && (trimAsk.side === viewer || duel.mode === "net") ? (
         <PickPanel
