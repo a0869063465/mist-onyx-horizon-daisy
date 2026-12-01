@@ -4,6 +4,14 @@ description: Dùng TỰ ĐỘNG cho mọi chữ người chơi đọc về lá/s
 ---
 # /chu-mo-ta
 
+## LUẬT MỚI NHẤT (chủ game 01/12, nhắc rất nhiều lần): TỰ ĐỀ XUẤT, CHỦ GAME CHỈ DUYỆT
+Chỗ nào cần chữ mô tả mà chưa có (lá mới không có dòng tóm tắt, bảng quá dài, lỗi hiển thị vì thiếu chữ, đổi skill làm chữ cũ sai), Claude TỰ VIẾT BẢN ĐỀ XUẤT, KHÔNG HỎI "bạn muốn tự viết hay để trống". Chủ game chỉ nói ok hoặc sửa.
+- **Dòng tóm tắt icon** (`icon-briefs.ts`): viết luôn vào code theo mục "Cách viết" và giọng chủ game, ghi "Claude viết, chờ duyệt" vào `TIEP-TUC.md`, rồi nêu nguyên văn dòng đã viết trong câu trả lời để chủ game duyệt.
+- **Chữ trên lá / bảng thông tin** (`catalog.ts`): soạn bản đề xuất và nêu NGUYÊN VĂN trong câu trả lời, kèm chữ cũ; chỉ ghi vào catalog (và dòng cũ vào `STALE_SKILLS`) sau khi chủ game nói ok. Chữ chủ game đã gửi thì giữ nguyên, không bóp gọn.
+- Lá mới có chữ lá dài mà chưa có dòng tóm tắt: tự đề xuất dòng tóm tắt ngắn (mỗi dòng một kết quả, 1–3 dòng) ngay khi nhập lá.
+- Không hỏi lại điều đã có luật ở đây. Chỉ hỏi khi nghĩa cơ chế thật sự mơ hồ (không phải khi chỉ thiếu chữ).
+- Các câu "KHÔNG BAO GIỜ tự viết" bên dưới cũ hơn luật này: hiểu là "không tự GHI chữ lá vào game khi chưa được duyệt", còn việc đề xuất thì luôn làm.
+
 Skill cho HAI loại chữ người chơi đọc:
 - **Mô tả trên lá** (catalog, bảng thông tin, `STALE_SKILLS`/`STALE_ASKS`): KHÔNG BAO GIỜ tự viết hay tự sửa. Chỉ dùng đúng chữ chủ game gửi. Skill giúp (1) kiểm sau khi đổi code, (2) viết đúng giọng chủ game khi chủ game BẢO chỉnh câu cú.
 - **Dòng tóm tắt icon** (`icon-briefs.ts`, bảng ngắn khi bấm icon phản ứng): chỉ viết khi chủ game bảo, rồi chờ duyệt.
