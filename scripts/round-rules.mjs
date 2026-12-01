@@ -2829,6 +2829,30 @@ test("Kiếm vương long thần hiệu: Trả đòn cũng xoá thủ của kẻ
   assert.equal(at(u, 0, 0).guise, undefined, "trả đòn xong về dạng gốc");
 });
 
+test("Transform (chủ game 01/12): chọn được cả 6 dạng dù 2 sao; lá tạo ra tốn 0 mana; lá Biến hoá cùng tên vẫn tốn mana", () => {
+  let s = board({ 0: ["long-than-hoan", { hp: 4, maxHp: 4, dragon: { last: 1 } }] }, { 0: ["may-chem", {}] });
+  s = { ...s, players: s.players.map((p, i) => ({ ...p, orb: 1, flask: 0, stars: 2, hand: i === 0 ? [D.DRAGON_TRANSFORM, D.DRAGON_CARDS.tiger] : [], tolls: [], dragonPick: i === 0 ? D.DRAGON_CARDS.tiger : undefined })) };
+  s = { ...s, turn: 0, step: "main", hold: null, pending: null };
+  const dragonUid = uid(s, 0, 0);
+  // Kiếm vương là dạng 3 sao: 2 sao vẫn chọn được qua Transform.
+  let t = D.castSpell(s, 0, D.transformCode(dragonUid, "long-than-kiem-vuong"));
+  assert.ok(t.players[0].hand.includes("long-than-kiem-vuong"), t.live);
+  assert.ok(D.dragonFreeCard(t.players[0], "long-than-kiem-vuong"));
+  assert.equal(t.players[0].orb, 1, "Transform 0 mana");
+  t = { ...t, turn: 0, step: "main", hold: null, pending: null };
+  const at2 = t.players[0].hand.indexOf("long-than-kiem-vuong");
+  const used = D.castSpell(t, at2, dragonUid);
+  assert.equal(used.players[0].orb, 1, "lá Transform tạo: 0 mana: " + used.live);
+  assert.ok(!used.players[0].hand.includes("long-than-kiem-vuong"));
+  // Bạch hổ chọn qua Transform khi tay đã có Bạch hổ của Biến hoá: chỉ 1 lá miễn phí.
+  let u = D.castSpell(s, 0, D.transformCode(dragonUid, D.DRAGON_CARDS.tiger));
+  assert.equal(u.players[0].hand.filter((id) => id === D.DRAGON_CARDS.tiger).length, 2);
+  u = { ...u, turn: 0, step: "main", hold: null, pending: null, players: u.players.map((p, i) => (i === 0 ? { ...p, orb: 0 } : p)) };
+  const first = D.castSpell(u, u.players[0].hand.indexOf(D.DRAGON_CARDS.tiger), dragonUid);
+  assert.equal(first.players[0].hand.filter((id) => id === D.DRAGON_CARDS.tiger).length, 1, "lá miễn phí dùng được khi 0 mana: " + first.live);
+  assert.ok(!D.dragonFreeCard(first.players[0], D.DRAGON_CARDS.tiger), "lá còn lại là lá Biến hoá, tốn mana");
+});
+
 test("Transform (A1): lá Long thần hoàn trên tay thành Transform khi trên sân có Long thần; tạo 1 dạng lên tay không thay lá Biến hoá; Long thần rời sân thì trở lại", () => {
   let s = board({ 0: ["long-than-hoan", { hp: 1, maxHp: 4, def: 0, mdef: 0, dragon: { last: 1 } }] }, { 0: ["may-chem", { atk: 5 }] });
   s = { ...s, players: s.players.map((p, i) => ({ ...p, orb: 3, flask: 0, stars: 2, hand: i === 0 ? [D.DRAGON_CARDS.tiger] : [], tolls: [], dragonPick: i === 0 ? D.DRAGON_CARDS.tiger : undefined, draws: 0 })) };
