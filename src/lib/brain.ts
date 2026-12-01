@@ -37,6 +37,9 @@ import {
   standFor,
   summon,
   summonVow,
+  sanganPicking,
+  sanganSummons,
+  summonWithSangan,
   toggleStance,
   useSkill as fireSkill,
   visibleStats,
@@ -80,6 +83,7 @@ export type Act =
   | ["draw"]
   | ["summon", number, 0 | 1 | 2]
   | ["vow", number, 0 | 1 | 2, string]
+  | ["sangan", string, number, Slot]
   | ["fuse", number, string, 0 | 1 | 2]
   | ["fuseSet", number, string, Slot]
   | ["spell", number, string | null]
@@ -112,6 +116,8 @@ export function runAct(state: Duel, act: Act): Duel {
       return draw(state);
     case "summon":
       return summon(state, act[1], act[2]);
+    case "sangan":
+      return summonWithSangan(state, act[1], act[2], act[3]);
     case "vow":
       return summonVow(state, act[1], act[2], [act[3]]);
     case "fuse":
@@ -183,6 +189,7 @@ function moved(prev: Duel, next: Duel): boolean {
     next.dragonAsk !== prev.dragonAsk ||
     next.rescueAsk !== prev.rescueAsk ||
     next.trimAsk !== prev.trimAsk ||
+    next.sanganAsk !== prev.sanganAsk ||
     next.clockAsk !== prev.clockAsk ||
     next.plumeAsk !== prev.plumeAsk ||
     next.lurkAsk !== prev.lurkAsk
@@ -244,6 +251,8 @@ export function judge(state: Duel, me: Side = ME): number {
 /* ── Giả lập cho tới lúc trận yên (cửa sổ phản ứng đóng, câu hỏi đã trả lời) ── */
 
 function askOf(state: Duel): Side | null {
+  const sangan = sanganPicking(state);
+  if (sangan) return sangan.side;
   if (state.recall) return state.recall.side;
   if (state.trimAsk?.length) return state.trimAsk[0]!.side;
   if (state.gemCap != null) return state.gemCap;
@@ -470,6 +479,14 @@ export function mainMoves(state: Duel): Move[] {
   spellMoves(state, list);
   const ready = own.filter((mon) => (!mon.dim || knackOpen(mon)) && mon.stun === 0 && !(mon.chain ?? 0) && !(mon.path ?? 0));
   for (const mon of ready) skillMoves(state, mon, list);
+  for (const mon of own) {
+    for (const { index, slots } of sanganSummons(state, mon.uid)) {
+      const front = slots.find((slot) => slot < 3);
+      const back = slots.find((slot) => slot >= 3);
+      if (front !== undefined) tryMove(list, state, ["sangan", mon.uid, index, front]);
+      if (back !== undefined) tryMove(list, state, ["sangan", mon.uid, index, back]);
+    }
+  }
   if (canTargetFoe(state) && me.attackLock === 0) {
     for (const mon of ready) {
       if ((mon.gag ?? 0) > 0 || mon.cardId === "hoa-an-thit-nguoi") continue;
@@ -565,7 +582,7 @@ export function brainChoose(state: Duel, budgetMs = BUDGET_MS): Act | null {
   if (state.mode !== "ai" || state.winner !== null || state.reel || state.wheel) return null;
   if (aiAnswerAsk(state)) return ["ask"];
   // Giảo hoạt / tiến hoá của Harpie Lady, bỏ lá dư của người chơi: chờ họ chọn.
-  if (state.wileAsk?.length || state.dragonAsk?.length || state.rescueAsk?.length || state.birdAsk || state.rhinoAsk || state.trimAsk?.length) return null;
+  if (state.wileAsk?.length || state.dragonAsk?.length || state.rescueAsk?.length || state.birdAsk || state.rhinoAsk || state.trimAsk?.length || sanganPicking(state)) return null;
   if (state.step === "respond" && state.hold?.priority === ME) return planAnswer(state);
   if (state.turn !== ME || state.step !== "main") return null;
   return planTurn(state, now() + budgetMs);
