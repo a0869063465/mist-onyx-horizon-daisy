@@ -76,6 +76,7 @@ export const ENV_KINDS: Record<string, string[]> = {
     "sat-nhan-bat-giu",
     "ga-he-dang-so",
     "cuc-bong-ma-quai",
+    "sangan",
     "mat-do-tan-pha",
     "phu-thuy-rung-den",
     "ke-giam-ho-linh-hon",

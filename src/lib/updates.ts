@@ -1199,10 +1199,23 @@ export const PENDING_NOTES: string[] = [
   "Mô tả các lá phép không còn dòng ghi tốc độ và phí (Siêu tốc 1 mana, Phép phản ứng 0 mana…), vì icon trên lá đã có.",
   "Mô tả skill của quái cũng bỏ chữ ghi tốc độ (Skill ngoài giao tranh, skill siêu tốc, Skill phản ứng…), giữ phần mana. Bảng hướng dẫn chọn quái có nút OK ở giữa, chữ quái thú đồng minh màu cam, bất khả xâm phạm màu vàng.",
   "Phép và skill phải chọn thêm mục tiêu (Song sát, Tấn công thần tốc, Mê hoặc, Dụ dỗ, Quả trứng thiên sứ, chuyển trạng thái, Pháo kích…) hiện bảng ghi rõ chọn quái nào để làm gì, mỗi bước một bảng chỉ có OK, bấm OK rồi mới chọn.",
+  "Kho bài: nhãn N, SR, UR trên lá không còn đè lên bảng lọc và bảng thông tin khi mở ra.",
+  "Mở 10 gói: tỉ lệ ra UR và SR chỉ còn cao hơn mở 1 gói 7,5% (trước đây SR cao hơn 10%, UR cao hơn 15%).",
+  "Tab Sở hữu của lá có giao diện mới: ô yêu thích, ô đồng xu mở hộp thuê và mua, 4 nút Mua pack, NPC, Build deck, Đến album. Giá theo độ hiếm: lá N mua 7, thuê tháng 2; SR mua 22, tháng 7, tuần 3; UR mua 150, tháng 40, tuần 17.",
+  "Bấm Mua pack, Build deck hay Đến album từ tab Sở hữu rồi bấm trở về thì về đúng tab Sở hữu của lá đó, đúng nơi đã mở.",
+  "Tab Sở hữu: bấm vào lá để xem các lá cùng nhóm dạng 3D, như ở tab Kỹ năng.",
+  "Các lá cùng nhóm kéo qua lại dạng 3D dùng khung lá trên tay mới, giống lá trên tay trong trận.",
+  "Bấm vào lá Harpie Lady để xem cả nhóm: Chị em Harpie và 4 phép của Harpie. Bấm vào Long thần hoàn để xem Robot mini và 7 phép dạng biến đổi của nó.",
+  "Máy quay thưởng: 5 ô kết quả (Số 7, Kiếm, Khiên, Thập tự, Số 6) gom thành một icon xoay vòng, bấm để xem lần lượt từng ô; bỏ tên ô ở đầu dòng mô tả. Chữ cường hoá màu vàng. Bấm vào vùng chữ bên phải lá cũng chuyển skill.",
+  "Bỏ chức năng Giám định.",
+  "Bảng lá: các tab Kỹ năng, Chức năng, Chỉ số và Sở hữu dùng chung một khung, chuyển tab không còn giật. Khung cao theo nội dung từng lá, quá dài thì cuộn bên trong.",
+  "Thêm Sangan và Gọi bầy: khi ra sân, bỏ 1 lá để rút tối đa 2 quái 1 sao khác tên. Hiến tế Sangan để triệu hồi thêm 1 quái 1 sao miễn phí, mana của nó vẫn tính vào mộ mana.",
+  "Sangan: dòng tóm tắt Gọi bầy gọn hơn, chọn quái xong thì lá hiện giữa màn hình với hai mũi tên hàng trước và hàng sau bên dưới, như triệu hồi thường.",
+  "Song sát và Tấn công thần tốc: chọn quái đồng minh và hành động của nó trước, rồi mới chọn quái địch. Hành động không hợp lệ hoặc thiếu mana thì ẩn.",
   "Điểu long nhỏ đổi chỉ số: công 3 xuống 2, máu 3 lên 4.",
   "Robot mini: Cứu bồ nhận deck từ 8 quái thú trở xuống (trước là 6). Robot mini lên sân trong lượt của bạn thì Long thần hoàn trên tay được triệu hồi thêm lần thứ 2 trong lượt đó, vẫn tốn mana và cần đủ sao như thường.",
   "Dấu ấn Điểu long nhỏ: chim hoặc rồng đồng minh kích ấn giờ còn được +1 công và +1 sát thương kỹ năng vĩnh viễn, ngoài việc thu lại 1 mana.",
-  "Điểu long nhỏ khi triệu hồi không còn đưa lá rồng hoặc chim lên trên cùng xấp bài. Bảng ngắn của Điểu long ấn ghi thêm phần +1 công và +1 sát thương kỹ năng."
+  "Điểu long nhỏ khi triệu hồi không còn đưa lá rồng hoặc chim lên trên cùng xấp bài. Bảng ngắn của Điểu long ấn ghi thêm phần +1 công và +1 sát thương kỹ năng.",
 ];
 
 function remarkOf(notes: string[]) {

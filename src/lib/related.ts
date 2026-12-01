@@ -21,7 +21,26 @@ function families(): string[][] {
   return groups.map((group) => [...group.needs, ...group.results].flatMap((id) => [id, ...(EXTRA_AFTER[id] ?? [])]));
 }
 
-const FAMILIES = families();
+/** Nhóm thêm theo chủ game (01/12): lá quái cùng các lá phép sinh ra từ nó. */
+const EXTRA_GROUPS: string[][] = [
+  ["my-dieu-nhan", "harpie-chi-thu", "harpie-chi-ca", "harpie-em-ut", "chi-em-harpie", "harpie-giap-va-vuot", "harpie-thoi-bay", "harpie-me-hoac", "harpie-roi-dien"],
+  ["long-than-hoan", "robot-mini", "long-than-bach-ho", "long-than-cuong-quyen", "long-than-transform", "long-than-phuong-hoang", "long-than-nguyet-quang", "long-than-kiem-vuong", "long-than-huy-su"],
+];
+
+function withExtras(base: string[][]): string[][] {
+  const out = base.map((group) => [...group]);
+  for (const extra of EXTRA_GROUPS) {
+    const at = out.find((group) => extra.some((id) => group.includes(id)));
+    if (!at) {
+      out.push([...extra]);
+      continue;
+    }
+    for (const id of extra) if (!at.includes(id)) at.push(id);
+  }
+  return out;
+}
+
+const FAMILIES = withExtras(families());
 
 /** The family of a card, itself included, or an empty list when it has none. */
 export function relatedCards(id: string): string[] {
