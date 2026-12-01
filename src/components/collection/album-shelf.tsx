@@ -3,6 +3,7 @@ import { AlbumBook } from "@/components/collection/album-book";
 import { AlbumCover, CardsIcon } from "@/components/collection/album-parts";
 import {
   ALBUM_GOTO_KEY,
+  albumOf,
   cardSets,
   claimedSets,
   claimSet,
@@ -17,6 +18,7 @@ import {
 } from "@/lib/collection";
 import { tr } from "@/lib/i18n";
 import { ownedIds } from "@/lib/shop";
+import { peekSheetBack, SHEET_BACK_EVENT, takeSheetBack } from "@/lib/sheet-return";
 
 /**
  * Album sưu tập (owner, 21/10, after the Collector's Files of the video): the albums in two columns, each with its
@@ -29,7 +31,7 @@ export function AlbumTab() {
   const [owned, setOwned] = useState(() => collectionOwned(ownedIds()));
   const [seen, setSeen] = useState(() => loadAlbumSeen());
   const [claimed, setClaimed] = useState(() => claimedSets());
-  const [open, setOpen] = useState<{ album: Album; from: DOMRect | null; fresh: string[] } | null>(
+  const [open, setOpen] = useState<{ album: Album; from: DOMRect | null; fresh: string[]; sheet?: string } | null>(
     null,
   );
   const fresh = useMemo(() => newCards(owned, seen), [owned, seen]);
@@ -47,18 +49,24 @@ export function AlbumTab() {
       window.setTimeout(() => openAlbum(album, null), 0);
     };
     goto();
+    // Về từ Mua pack / Build deck: mở lại cuốn album và màn Sở hữu của lá đã mở.
+    const back = takeSheetBack("album");
+    const home = back ? albumOf(back.id) : null;
+    const book = home ? list.find((item) => item.id === home.id) : null;
+    if (back && book) window.setTimeout(() => openAlbum(book, null, back.id), 0);
     window.addEventListener(ALBUM_GOTO_KEY, goto);
     return () => window.removeEventListener(ALBUM_GOTO_KEY, goto);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // The album's new cards arrive as it opens, so they count as looked at from then on.
-  function openAlbum(album: Album, from: DOMRect | null) {
+  function openAlbum(album: Album, from: DOMRect | null, sheet?: string) {
     // A character album only gathers cards of the environment albums: it neither shows nor clears their new marks.
     const own = album.group !== "char";
     setOpen({
       album,
       from,
+      sheet,
       fresh: own ? album.cards.filter((card) => fresh.has(card.id)).map((card) => card.id) : [],
     });
     if (own)
@@ -169,7 +177,12 @@ export function AlbumTab() {
           albums={list}
           onExchange={exchange}
           onClaim={claim}
-          onClose={() => setOpen(null)}
+          onSheet={open.sheet}
+          onClose={() => {
+            setOpen(null);
+            // Lá mở từ Kho bài rồi bấm Đến album: đóng cuốn thì về Kho bài, mở lại màn Sở hữu.
+            if (peekSheetBack()?.from === "vault") window.dispatchEvent(new Event(SHEET_BACK_EVENT));
+          }}
         />
       ) : null}
     </>

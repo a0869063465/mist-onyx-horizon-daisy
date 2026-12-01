@@ -1201,6 +1201,8 @@ export const PENDING_NOTES: string[] = [
   "Phép và skill phải chọn thêm mục tiêu (Song sát, Tấn công thần tốc, Mê hoặc, Dụ dỗ, Quả trứng thiên sứ, chuyển trạng thái, Pháo kích…) hiện bảng ghi rõ chọn quái nào để làm gì, mỗi bước một bảng chỉ có OK, bấm OK rồi mới chọn.",
   "Kho bài: nhãn N, SR, UR trên lá không còn đè lên bảng lọc và bảng thông tin khi mở ra.",
   "Mở 10 gói: tỉ lệ ra UR và SR chỉ còn cao hơn mở 1 gói 7,5% (trước đây SR cao hơn 10%, UR cao hơn 15%).",
+  "Tab Sở hữu của lá có giao diện mới: ô yêu thích, ô đồng xu mở hộp thuê và mua, 4 nút Mua pack, NPC, Build deck, Đến album. Giá theo độ hiếm: lá N mua 7, thuê tháng 2; SR mua 22, tháng 7, tuần 3; UR mua 150, tháng 40, tuần 17.",
+  "Bấm Mua pack, Build deck hay Đến album từ tab Sở hữu rồi bấm trở về thì về đúng tab Sở hữu của lá đó, đúng nơi đã mở.",
 ];
 
 function remarkOf(notes: string[]) {

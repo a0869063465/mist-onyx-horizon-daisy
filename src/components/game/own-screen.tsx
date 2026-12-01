@@ -1,15 +1,16 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { GoldText } from "@/components/gold-text";
-import { GetView } from "@/components/game/own-panel";
 import { copyCap } from "@/lib/catalog";
-import { albumOf, ALBUM_GOTO_KEY } from "@/lib/collection";
+import { albumOf, ALBUM_GOTO_KEY, rarityOf } from "@/lib/collection";
 import { isFavCard, toggleFavCard } from "@/lib/fav-cards";
 import { tr } from "@/lib/i18n";
 import { playUi, type UiCue } from "@/lib/sfx";
 import { ownedCopiesOf, trialTag } from "@/lib/owned-cards";
 import { useStars } from "@/lib/shop";
 import { trialEnds } from "@/lib/trial-deck";
+import { pathOf, setSheetBack, type OwnFrom } from "@/lib/sheet-return";
+import { SHOP_PACK_KEY } from "@/lib/shop";
 
 /**
  * Tab "Sở hữu" của bảng mô tả theo ảnh linh kiện chủ game gửi 16/11 (`public/ui/own/*`, cắt NGUYÊN từ ảnh 848×1855 đã
@@ -22,11 +23,14 @@ const GEO: Record<string, [number, number, number, number]> = {
   divider: [429, 948, 338, 33],
   "tab-line": [68, 563, 649, 19],
   x: [719, 493, 76, 74],
+  heart: [448, 998, 148, 131],
+  coin: [614, 999, 136, 130],
   slot: [524, 995, 151, 136],
   box: [420, 804, 366, 141],
-  "btn-deck": [79, 1162, 336, 93],
-  "btn-album": [436, 1162, 336, 93],
-  "btn-get": [82, 1275, 687, 102],
+  "btn-pack": [69, 1165, 348, 107],
+  "btn-npc": [432, 1165, 349, 107],
+  "btn-build": [69, 1272, 348, 108],
+  "btn-album2": [432, 1272, 349, 108],
   dialog: [122, 760, 604, 486],
   "btn-rent7": [164, 909, 521, 87],
   "btn-rent30": [164, 1012, 521, 86],
@@ -38,11 +42,25 @@ const TABS: { key: string; label: string; x: number; w: number; text: [number, n
   { key: "chi-so", label: "Chỉ số", x: 423, w: 139, text: [437, 109] },
   { key: "so-huu", label: "Sở hữu", x: 568, w: 149, text: [582, 123] },
 ];
-const PRICES = [
-  { key: "rent7", price: 20 },
-  { key: "rent30", price: 50 },
-  { key: "buy", price: 150 },
-] as const;
+/** Giá thuê và mua theo độ hiếm (chủ game 01/12). Lá N không có thuê tuần. */
+const PRICES: Record<"N" | "SR" | "UR", { key: "rent7" | "rent30" | "buy"; price: number }[]> = {
+  N: [
+    { key: "rent30", price: 2 },
+    { key: "buy", price: 7 },
+  ],
+  SR: [
+    { key: "rent7", price: 3 },
+    { key: "rent30", price: 7 },
+    { key: "buy", price: 22 },
+  ],
+  UR: [
+    { key: "rent7", price: 17 },
+    { key: "rent30", price: 40 },
+    { key: "buy", price: 150 },
+  ],
+};
+/** Hộp có 3 hàng; lá N chỉ có 2 nên dồn lên hai hàng đầu. */
+const ROW_AT = ["btn-rent7", "btn-rent30", "btn-buy"] as const;
 
 const at = (name: string, extra?: CSSProperties): CSSProperties => {
   const [x, y, w, h] = GEO[name];
@@ -118,7 +136,7 @@ export function OwnScreen({
   tab,
   onTab,
   onClose,
-  onDeck,
+  from: fromProp,
 }: {
   id: string;
   name: string;
@@ -129,8 +147,11 @@ export function OwnScreen({
   tab: string;
   onTab: (key: string) => void;
   onClose: () => void;
+  /** Nơi mở: quyết định ô nào để trống và nơi trở về. */
+  from?: OwnFrom;
   onDeck?: () => void;
 }) {
+  const from: OwnFrom = fromProp ?? "vault";
   const go = useNavigate();
   const have = ownedCopiesOf(id);
   const cap = copyCap(id);
@@ -138,13 +159,12 @@ export function OwnScreen({
   const poor = useStars();
   const [fav, setFav] = useState(() => isFavCard(id));
   const [dialog, setDialog] = useState(false);
-  const [getting, setGetting] = useState(false);
+  const tier = rarityOf(id);
   const [now, setNow] = useState(() => Date.now());
   const lent = have < 1 && trialTag(id) !== null;
   useEffect(() => {
     setFav(isFavCard(id));
     setDialog(false);
-    setGetting(false);
   }, [id]);
   useEffect(() => {
     if (!lent) return;
@@ -209,87 +229,83 @@ export function OwnScreen({
             <GoldText text={`${have}/${cap}`} capU={30} fitU={84} />
           </div>
 
-          {have >= 1 ? (
-            <button
-              type="button"
-              className="os-hit"
-              aria-label={tr("Yêu thích")}
-              aria-pressed={fav}
-              style={at("slot")}
-              onClick={(event) => {
-                const on = toggleFavCard(id);
-                setFav(on);
-                feel(event.currentTarget, "charm", "pop");
-              }}
-            >
-              <img className="os-img" src={fav ? "/ui/own/heart-on.webp" : "/ui/own/heart-off.webp"} alt="" draggable={false} style={{ inset: 0, width: "100%", height: "100%" }} />
-            </button>
-          ) : lent ? (
-            <div className="os-slot" style={at("slot")}>
-              <img className="os-img" src="/ui/own/hourglass.webp" alt="" draggable={false} style={{ inset: 0, width: "100%", height: "100%" }} />
-              <div className="os-left" style={{ left: 0, width: "100%", top: `calc(var(--u) * 82)`, height: `calc(var(--u) * 34)` }}>
-                <GoldText text={leftText(now)} capU={25} fitU={122} />
-              </div>
-            </div>
-          ) : (
-            <button
-              type="button"
-              className="os-hit"
-              aria-label={tr("Mở khóa")}
-              style={at("slot")}
-              onClick={(event) => {
-                feel(event.currentTarget, "seal");
-                setDialog(true);
-              }}
-            >
-              <img className="os-img" src="/ui/own/lock.webp" alt="" draggable={false} style={{ inset: 0, width: "100%", height: "100%" }} />
-            </button>
-          )}
-
-          <button type="button" className="os-hit" aria-label="Deck" style={at("btn-deck")} onClick={(event) => {
-              feel(event.currentTarget, "select");
-              if (onDeck) onDeck();
-              else go({ to: "/deck" });
-            }}
-          >
-            <img className="os-img" src="/ui/own/btn-deck.webp" alt="" draggable={false} style={{ inset: 0, width: "100%", height: "100%" }} />
-          </button>
           <button
             type="button"
             className="os-hit"
-            aria-label="Album"
-            aria-disabled={!album}
-            style={at("btn-album")}
+            aria-label={tr("Yêu thích")}
+            aria-pressed={fav}
+            style={at("heart")}
             onClick={(event) => {
-              if (!album) {
-                feel(event.currentTarget, "deny", "deny");
-                return;
-              }
-              feel(event.currentTarget, "select");
-              sessionStorage.setItem(ALBUM_GOTO_KEY, album.id);
-              go({ to: "/collection" });
-              window.dispatchEvent(new Event(ALBUM_GOTO_KEY));
+              const on = toggleFavCard(id);
+              setFav(on);
+              feel(event.currentTarget, "charm", "pop");
             }}
           >
-            <img className="os-img" src="/ui/own/btn-album.webp" alt="" draggable={false} style={{ inset: 0, width: "100%", height: "100%" }} />
+            <img className="os-img" src={fav ? "/ui/own/heart-on.webp" : "/ui/own/heart-off2.webp"} alt="" draggable={false} style={{ inset: 0, width: "100%", height: "100%" }} />
           </button>
+          {lent ? (
+            <div className="os-left" style={{ left: `calc(var(--u) * 614)`, width: `calc(var(--u) * 136)`, top: `calc(var(--u) * ${1135 - Y0})`, height: `calc(var(--u) * 30)` }}>
+              <GoldText text={leftText(now)} capU={22} fitU={120} />
+            </div>
+          ) : null}
           <button
             type="button"
-            className="os-hit os-cta"
-            aria-label={tr("Nhận thêm lá này")}
-            style={at("btn-get")}
+            className="os-hit"
+            aria-label={tr("Thuê hoặc mua")}
+            style={at("coin")}
             onClick={(event) => {
-              feel(event.currentTarget, "confirm");
-              setGetting(true);
+              feel(event.currentTarget, "seal");
+              setDialog(true);
             }}
           >
-            <img className="os-img" src="/ui/own/btn-get.webp" alt="" draggable={false} style={{ inset: 0, width: "100%", height: "100%" }} />
+            <img className="os-img" src="/ui/own/coin.webp" alt="" draggable={false} style={{ inset: 0, width: "100%", height: "100%" }} />
           </button>
 
-          {getting ? (
-            <div className="os-get" style={box(60, 640, 730, 500)}>
-              <GetView id={id} onBack={() => setGetting(false)} />
-            </div>
+          {from !== "shop" ? (
+            <button type="button" className="os-hit" aria-label={tr("Mua pack")} style={at("btn-pack")} onClick={(event) => {
+                feel(event.currentTarget, "select");
+                setSheetBack({ path: pathOf(from), from, id });
+                sessionStorage.setItem(SHOP_PACK_KEY, "1");
+                go({ to: "/shop" });
+              }}
+            >
+              <img className="os-img" src="/ui/own/btn-pack.webp" alt="" draggable={false} style={{ inset: 0, width: "100%", height: "100%" }} />
+            </button>
+          ) : null}
+          <button type="button" className="os-hit" aria-label="NPC" aria-disabled="true" style={at("btn-npc")} onClick={(event) => feel(event.currentTarget, "deny", "deny")}>
+            <img className="os-img" src="/ui/own/btn-npc.webp" alt="" draggable={false} style={{ inset: 0, width: "100%", height: "100%" }} />
+          </button>
+          {from !== "deck" ? (
+            <button type="button" className="os-hit" aria-label="Build deck" style={at("btn-build")} onClick={(event) => {
+                feel(event.currentTarget, "select");
+                setSheetBack({ path: pathOf(from), from, id });
+                go({ to: "/deck" });
+              }}
+            >
+              <img className="os-img" src="/ui/own/btn-build.webp" alt="" draggable={false} style={{ inset: 0, width: "100%", height: "100%" }} />
+            </button>
+          ) : null}
+          {from !== "vault" && from !== "album" ? (
+            <button
+              type="button"
+              className="os-hit"
+              aria-label="Album"
+              aria-disabled={!album}
+              style={at("btn-album2")}
+              onClick={(event) => {
+                if (!album) {
+                  feel(event.currentTarget, "deny", "deny");
+                  return;
+                }
+                feel(event.currentTarget, "select");
+                setSheetBack({ path: pathOf(from), from, id });
+                sessionStorage.setItem(ALBUM_GOTO_KEY, album.id);
+                go({ to: "/collection" });
+                window.dispatchEvent(new Event(ALBUM_GOTO_KEY));
+              }}
+            >
+              <img className="os-img" src="/ui/own/btn-album2.webp" alt="" draggable={false} style={{ inset: 0, width: "100%", height: "100%" }} />
+            </button>
           ) : null}
 
           {dialog ? (
@@ -299,10 +315,10 @@ export function OwnScreen({
                 <button type="button" className="os-hit" aria-label="Đóng" style={box(634, 787, 64, 64)} onClick={(event) => { feel(event.currentTarget, "soft"); setDialog(false); }}>
                   <img className="os-img" src="/ui/own/x.webp" alt="" draggable={false} style={{ inset: 0, width: "100%", height: "100%" }} />
                 </button>
-                {PRICES.map((row) => {
+                {PRICES[tier].map((row, at2) => {
                   const lack = poor < row.price;
                   return (
-                    <button key={row.key} type="button" className={`os-hit os-buy${lack ? " is-poor" : ""}`} aria-label={`${row.key} ${row.price}`} aria-disabled={lack} style={at(`btn-${row.key}`)} onClick={(event) => feel(event.currentTarget, "gem", lack ? "deny" : "tap")}>
+                    <button key={row.key} type="button" className={`os-hit os-buy${lack ? " is-poor" : ""}`} aria-label={`${row.key} ${row.price}`} aria-disabled={lack} style={at(ROW_AT[at2])} onClick={(event) => feel(event.currentTarget, "gem", lack ? "deny" : "tap")}>
                       <img className="os-img" src={`/ui/own/btn-${row.key}.webp`} alt="" draggable={false} style={{ inset: 0, width: "100%", height: "100%" }} />
                       <span className="os-price" style={{ left: `calc(var(--u) * 409)`, width: `calc(var(--u) * 100)`, top: `calc(var(--u) * 24)`, height: `calc(var(--u) * 40)` }}>
                         <GoldText text={String(row.price)} capU={24} fitU={64} />

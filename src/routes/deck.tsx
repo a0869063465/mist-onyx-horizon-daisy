@@ -10,6 +10,7 @@ import { canReachForm, canUseCard, copiesOf, fakeIds, usableCopies } from "@/lib
 import { ExchangeAsk } from "@/components/collection/album-panels";
 import { albums, cardNumbers, exchangeCard, exchangePrice } from "@/lib/collection";
 import { SHOP_PACK_KEY } from "@/lib/shop";
+import { peekSheetBack, takeSheetBack } from "@/lib/sheet-return";
 import { byMana, byStars, deckBalance, deckIssues, loadDeck, saveDeck, type BeastDeck, type DeckSide } from "@/lib/deck";
 import { cardsOf, coverChoices, coverOf, EDIT_KEY, freshDeck, loadBook, saveBook, type DeckEntry } from "@/lib/deck-book";
 import { ENV_FILTERS, filterOn, MONSTER_TYPES, NO_FILTER, passesFilter, plainName, STAR_FILTERS, type PoolFilter } from "@/lib/deck-filters";
@@ -56,6 +57,11 @@ function DeckPage() {
   const [sheet, setSheet] = useState<Pick | null>(null);
   // Where the open sheet came from: a swipe on it steps through that list (the pool, or the deck's own list).
   const sheetFrom = useRef<"pool" | "list">("pool");
+  // Về từ Mua pack: mở lại màn Sở hữu của lá đã mở ở đây (chủ game 01/12).
+  useEffect(() => {
+    const back = takeSheetBack("deck");
+    if (back) setSheet({ id: back.id, kind: monsterCard(back.id) ? "monster" : "spell" });
+  }, []);
   const [naming, setNaming] = useState<string | null>(null);
   const [fullPing, setFullPing] = useState(0);
   const fullTries = useRef(0);
@@ -414,7 +420,18 @@ function DeckPage() {
     <main className={`dk-page${ghost ? " is-dragging" : ""}`}>
       <GlyphDefs />
       <header className="dk-head">
-        <Link to="/modes" className="dk-back" aria-label={tr("Trở về")}>
+        <Link
+          to="/modes"
+          className="dk-back"
+          aria-label={tr("Trở về")}
+          onClick={(event) => {
+            // Đến từ màn Sở hữu của một lá (Kho bài, Album, Cửa hàng): về đúng nơi đó, không về Chế độ chơi.
+            const back = peekSheetBack();
+            if (!back || back.from === "deck") return;
+            event.preventDefault();
+            void navigate({ to: back.path });
+          }}
+        >
           {"<<"}
         </Link>
         <h1>{tr("Chỉnh sửa bộ bài")}</h1>
@@ -578,9 +595,9 @@ function DeckPage() {
       ) : null}
       {sheet ? (
         sheet.kind === "monster" ? (
-          <CardMonsterSheet place="deck" id={sheet.id} aside={asideOf(sheet.id)} note={DECK_NOTES[sheet.id]} asideFor={asideOf} noteFor={(id) => DECK_NOTES[id]} onClose={() => setSheet(null)} onSwipe={swipeSheet} />
+          <CardMonsterSheet place="deck" from="deck" id={sheet.id} aside={asideOf(sheet.id)} note={DECK_NOTES[sheet.id]} asideFor={asideOf} noteFor={(id) => DECK_NOTES[id]} onClose={() => setSheet(null)} onSwipe={swipeSheet} />
         ) : (
-          <SpellSheet place="deck" id={sheet.id} aside={asideOf(sheet.id)} note={DECK_NOTES[sheet.id]} asideFor={asideOf} noteFor={(id) => DECK_NOTES[id]} onClose={() => setSheet(null)} onSwipe={swipeSheet} />
+          <SpellSheet place="deck" from="deck" id={sheet.id} aside={asideOf(sheet.id)} note={DECK_NOTES[sheet.id]} asideFor={asideOf} noteFor={(id) => DECK_NOTES[id]} onClose={() => setSheet(null)} onSwipe={swipeSheet} />
         )
       ) : null}
       {trade ? (

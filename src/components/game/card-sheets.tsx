@@ -7,6 +7,7 @@ import { Glyph, MonsterSheet, type SheetAction, type SheetExtra, type SheetTab }
 import { ReactGlyph } from "@/components/game/react-glyph";
 import { OwnPanel } from "@/components/game/own-panel";
 import { OwnScreen } from "@/components/game/own-screen";
+import type { OwnFrom } from "@/lib/sheet-return";
 import { artSrc, copyCap, monsterCard, spellCard, spellSrc } from "@/lib/catalog";
 import { tr } from "@/lib/i18n";
 import { SHEET_SPOTS, loadSpellHand, type FieldKey } from "@/lib/layouts";
@@ -144,7 +145,7 @@ export function SpellFace({ id, gems }: { id: string; gems?: number | string }) 
 export type SheetPlace = "collection" | "deck";
 
 /** The Sở hữu tab of a card for a place; undefined when the place or the card has none. */
-function ownTab(id: string, place: SheetPlace | undefined, onClose: () => void, mainLabel: string): { tabs?: SheetTab[]; firstTab?: string } {
+function ownTab(id: string, place: SheetPlace | undefined, onClose: () => void, mainLabel: string, from?: OwnFrom): { tabs?: SheetTab[]; firstTab?: string } {
   if (!place || copyCap(id) === 0) return {};
   return {
     tabs: [
@@ -153,7 +154,7 @@ function ownTab(id: string, place: SheetPlace | undefined, onClose: () => void, 
         key: "own",
         label: "Sở hữu",
         panel: <OwnPanel id={id} onDeck={place === "deck" ? onClose : undefined} />,
-        screen: (ctx) => <OwnScreen id={id} {...ctx} onDeck={place === "deck" ? onClose : undefined} />,
+        screen: (ctx) => <OwnScreen id={id} {...ctx} from={from ?? (place === "deck" ? "deck" : "vault")} onDeck={place === "deck" ? onClose : undefined} />,
       },
     ],
     firstTab: place === "collection" ? "own" : "skills",
@@ -162,7 +163,7 @@ function ownTab(id: string, place: SheetPlace | undefined, onClose: () => void, 
 
 /** What a sheet opened from the fan shows beside the card and under its first skill (the deck builder's notes). */
 /** `badgeFor`: drawn on the corner of a card's picture on its sheet (the collection's rarity tag). */
-export type SheetExtras = { asideFor?: (id: string) => ReactNode; noteFor?: (id: string) => string | undefined; badgeFor?: (id: string) => ReactNode; onSwipe?: (dir: 1 | -1) => boolean | void; place?: SheetPlace };
+export type SheetExtras = { asideFor?: (id: string) => ReactNode; noteFor?: (id: string) => string | undefined; badgeFor?: (id: string) => ReactNode; onSwipe?: (dir: 1 | -1) => boolean | void; place?: SheetPlace; /** Nơi mở màn Sở hữu: ô để trống + nơi trở về. */ from?: OwnFrom };
 
 /**
  * A card's sheet with its related cards (owner, 19/10): tapping the card on the sheet opens the 3D fan of its family;
@@ -170,7 +171,7 @@ export type SheetExtras = { asideFor?: (id: string) => ReactNode; noteFor?: (id:
  * back to the first sheet. A card with no family is only a picture. `sheet` draws the first sheet, given what a tap on
  * its card does.
  */
-export function RelatedFlow({ id, sheet, onClose, asideFor, noteFor, badgeFor, place }: { id: string; sheet: (onArt?: () => void) => ReactNode; onClose: () => void } & SheetExtras) {
+export function RelatedFlow({ id, sheet, onClose, asideFor, noteFor, badgeFor, place, from }: { id: string; sheet: (onArt?: () => void) => ReactNode; onClose: () => void } & SheetExtras) {
   const family = relatedCards(id);
   const [view, setView] = useState<{ fan: string } | { open: string } | null>(null);
   // ✕ on a sheet opened from the fan closes the whole flow; when the first sheet cannot close (a fused monster waiting
@@ -185,9 +186,9 @@ export function RelatedFlow({ id, sheet, onClose, asideFor, noteFor, badgeFor, p
       {view && "fan" in view ? <CardCarousel ids={family} focus={view.fan} onOpen={(next) => setView({ open: next })} onClose={() => setView(null)} /> : null}
       {view && "open" in view ? (
         monsterCard(view.open) ? (
-          <CardMonsterSheet id={view.open} aside={asideFor?.(view.open)} note={noteFor?.(view.open)} badge={badgeFor?.(view.open)} place={place} onBack={() => setView({ fan: view.open })} onClose={shut} />
+          <CardMonsterSheet id={view.open} aside={asideFor?.(view.open)} note={noteFor?.(view.open)} badge={badgeFor?.(view.open)} place={place} from={from} onBack={() => setView({ fan: view.open })} onClose={shut} />
         ) : (
-          <SpellSheet id={view.open} aside={asideFor?.(view.open)} note={noteFor?.(view.open)} badge={badgeFor?.(view.open)} place={place} onBack={() => setView({ fan: view.open })} onClose={shut} />
+          <SpellSheet id={view.open} aside={asideFor?.(view.open)} note={noteFor?.(view.open)} badge={badgeFor?.(view.open)} place={place} from={from} onBack={() => setView({ fan: view.open })} onClose={shut} />
         )
       ) : null}
     </>
@@ -209,6 +210,7 @@ export function CardMonsterSheet({
   badgeFor,
   onSwipe,
   place,
+  from,
 }: {
   id: string;
   extras?: SheetExtra[];
@@ -224,7 +226,7 @@ export function CardMonsterSheet({
   if (!card) return null;
   const sheet = (onArt?: () => void) => (
     <MonsterSheet
-      {...ownTab(id, place, onClose, "Kỹ năng")}
+      {...ownTab(id, place, onClose, "Kỹ năng", from)}
       name={card.name}
       card={<FieldFace id={id} />}
       count=""
@@ -243,7 +245,7 @@ export function CardMonsterSheet({
   );
   // A sheet opened from the fan does not open another fan: its card goes back to the one it came from.
   if (onBack) return sheet(onBack);
-  return <RelatedFlow id={id} sheet={sheet} onClose={onClose} asideFor={asideFor} noteFor={noteFor} badgeFor={badgeFor} place={place} />;
+  return <RelatedFlow id={id} sheet={sheet} onClose={onClose} asideFor={asideFor} noteFor={noteFor} badgeFor={badgeFor} place={place} from={from} />;
 }
 
 /**
@@ -265,6 +267,7 @@ export function SpellSheet({
   badgeFor,
   onSwipe,
   place,
+  from,
 }: {
   id: string;
   gems?: number | string;
@@ -281,7 +284,7 @@ export function SpellSheet({
   if (!spell) return null;
   const sheet = (onArt?: () => void) => (
     <MonsterSheet
-      {...ownTab(id, place, onClose, "Chức năng")}
+      {...ownTab(id, place, onClose, "Chức năng", from)}
       name={spell.name}
       card={<SpellFace id={id} gems={gems} />}
       count=""
@@ -298,5 +301,5 @@ export function SpellSheet({
     />
   );
   if (onBack) return sheet(onBack);
-  return <RelatedFlow id={id} sheet={sheet} onClose={onClose} asideFor={asideFor} noteFor={noteFor} badgeFor={badgeFor} place={place} />;
+  return <RelatedFlow id={id} sheet={sheet} onClose={onClose} asideFor={asideFor} noteFor={noteFor} badgeFor={badgeFor} place={place} from={from} />;
 }

@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { trialTag } from "@/lib/owned-cards";
 import { AlbumPic, AppraiseBox, RarityBadge } from "@/components/collection/album-parts";
 import { CardMonsterSheet, SpellSheet } from "@/components/game/card-sheets";
@@ -13,6 +13,7 @@ import { tr } from "@/lib/i18n";
 import { loadRates, ownedIds, tierRank, type Tier } from "@/lib/shop";
 import { SPELL_KINDS, spellKind, spellKindRank, type SpellKind, type SpellKindKey } from "@/lib/spell-kinds";
 import { loadStrategies } from "@/lib/strategies";
+import { takeSheetBack } from "@/lib/sheet-return";
 
 type Kind = "monster" | "spell";
 type Pick = { id: string; kind: Kind };
@@ -41,6 +42,11 @@ export function CardVault() {
   const [sort, setSort] = useState<Sort>({ by: "rarity", up: false });
   const [panel, setPanel] = useState<Panel>(null);
   const [sheet, setSheet] = useState<Pick | null>(null);
+  // Về từ Mua pack / Build deck / Album: mở lại màn Sở hữu của lá đã mở (chủ game 01/12).
+  useEffect(() => {
+    const back = takeSheetBack("vault");
+    if (back) setSheet({ id: back.id, kind: monsterCard(back.id) ? "monster" : "spell" });
+  }, []);
   const plans = useMemo(() => loadStrategies(), []);
   const owned = useMemo(() => collectionOwned(ownedIds()), []);
   const rates = useMemo(() => loadRates(), []);
@@ -231,9 +237,9 @@ export function CardVault() {
 
       {sheet ? (
         sheet.kind === "monster" ? (
-          <CardMonsterSheet place="collection" id={sheet.id} aside={lock(sheet.id)} asideFor={lock} badge={badge(sheet.id)} badgeFor={badge} onClose={() => setSheet(null)} onSwipe={swipeSheet} />
+          <CardMonsterSheet place="collection" from="vault" id={sheet.id} aside={lock(sheet.id)} asideFor={lock} badge={badge(sheet.id)} badgeFor={badge} onClose={() => setSheet(null)} onSwipe={swipeSheet} />
         ) : (
-          <SpellSheet place="collection" id={sheet.id} aside={lock(sheet.id)} asideFor={lock} badge={badge(sheet.id)} badgeFor={badge} onClose={() => setSheet(null)} onSwipe={swipeSheet} />
+          <SpellSheet place="collection" from="vault" id={sheet.id} aside={lock(sheet.id)} asideFor={lock} badge={badge(sheet.id)} badgeFor={badge} onClose={() => setSheet(null)} onSwipe={swipeSheet} />
         )
       ) : null}
     </section>
