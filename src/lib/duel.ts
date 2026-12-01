@@ -140,6 +140,10 @@ export type FieldMon = {
   guise?: { id: string };
   /** Chỉ số tạm của Long thần hoàn (Linh hoạt, Cuồng quyền), mất khi nó ra đòn xong. */
   dragonBoost?: { atk: number; def: number; mdef: number; magic?: boolean };
+  /** Robot mini đang Lắp ghép (chủ game 01/12): uid của Long thần hoàn nó gắn vào. Đứng nguyên ô, không hành động được. */
+  dock?: string;
+  /** Long thần hoàn: số Robot mini đang lắp ghép đã cộng chỉ số (+1 công, +1 máu mỗi con). */
+  dockBuff?: number;
   /** Kuriboh đã kích hoạt Cấp số nhân: bị tiêu diệt thì tách ra 2 Kuriboh mới (chủ game 21/11). */
   mult?: boolean;
   lure?: boolean;
@@ -259,7 +263,7 @@ export type Player = {
   summons: number;
   /** Cứu bồ (Robot mini, chủ game 01/12): Robot mini lên sân trong lượt của chủ nó thì Long thần hoàn được triệu hồi
    *  thêm lần thứ 2 trong vòng này (vẫn đủ mana, đủ sao như thường). Hết vòng (`summons` về 0) thì mất. */
-  extraSummon?: boolean;
+  pairUsed?: boolean;
   /** Quái vừa triệu hồi vòng này (uid): dung hợp với nó vẫn được dù đã dùng lượt triệu hồi (chủ game 18/11, châm chước). */
   fresh?: string[];
   aside?: number;
@@ -578,7 +582,11 @@ function pileFromField(field: FieldMon): PileMon {
   if (clockForm(mon.cardId)) return asPile(CLOCK, undefined, undefined, Boolean(mon.fake));
   // Chị em Harpie (chủ game 27/11): thu 1 lá về là thu về dạng lá Chị em Harpie, giữ chỉ số và trạng thái chung.
   if (isSister(mon.cardId)) return pileFromField({ ...mon, cardId: SISTERS_CARD, dim: false, used: false });
-  const { uid: _uid, lurk: _lurk, ...kept } = mon;
+  const { uid: _uid, lurk: _lurk, dock: _dock, dockBuff: _dockBuff, ...kept0 } = mon;
+  // Lắp ghép (chủ game 01/12): Long thần hoàn rời sân thì phần Robot mini cộng mất.
+  const docked = mon.dockBuff ?? 0;
+  const keptCap = (kept0.maxHp || kept0.hp) - docked;
+  const kept = docked ? { ...kept0, atk: kept0.atk - docked, maxHp: keptCap, hp: Math.min(keptCap, kept0.hp) } : kept0;
   const sprung = kept.spring ? dropSpring(kept) : kept;
   const unbeautied0 = sprung.beauty?.length ? { ...dropBeauty(sprung, sprung.beauty.length), beauty: undefined } : sprung;
   const unbeautied = unbeautied0.rally?.length ? { ...dropRally(unbeautied0, unbeautied0.rally.length), rally: undefined } : unbeautied0;
@@ -714,7 +722,7 @@ function harpSummoned(player: Player, cardId: string): { player: Player; line: s
 
 function refill(player: Player): Player {
   const { angels, harps } = turnGifts(player);
-  return { ...player, ...pour(player.orb, player.flask, 1 + angels + harps), draws: 0, summons: 0, extraSummon: false, fresh: [], aside: 0, acted: false };
+  return { ...player, ...pour(player.orb, player.flask, 1 + angels + harps), draws: 0, summons: 0, pairUsed: false, fresh: [], aside: 0, acted: false };
 }
 
 export function createDuel(
@@ -1202,7 +1210,7 @@ function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
   const flashed = booms.length
     ? { ...dodged, boom: { id: (before.boom?.id ?? 0) + 1, uids: [...new Set(booms.map((row) => row.uid))], to: Object.fromEntries(booms.flatMap((row) => (row.to ? [[row.uid, row.to] as const] : []))) } }
     : dodged;
-  let after = settleFoil(settleSigils(before, withHoly(before, settleRescue(before, settleDragonCards(settleDragon(before, settleKin(settleRhino(settleWileCards(settleBlockLock(settleBird(settleWit(before, wearStones(settleMult(before, markTraps(before, markRites(before, settleLurk(markLurk(before, settleDisarm(settleBox(settleHoly(flashed))), event)), event), event)))))))), event.kind === "end-turn")))))));
+  let after = settleDock(settleFoil(settleSigils(before, withHoly(before, settleRescue(before, settleDragonCards(settleDragon(before, settleKin(settleRhino(settleWileCards(settleBlockLock(settleBird(settleWit(before, wearStones(settleMult(before, markTraps(before, markRites(before, settleLurk(markLurk(before, settleDisarm(settleBox(settleHoly(flashed))), event)), event), event)))))))), event.kind === "end-turn"))))))));
   // Nội tại kích hoạt trong các bước settle* ở trên (Long thần hoàn đủ 3 sao…) cũng loé ngay trong việc này.
   after = withFlash(before, after);
   if (strikeEvent(before, event) && !after.struck) after = { ...after, struck: true };
@@ -2700,7 +2708,7 @@ function isSea(id: string) {
 }
 
 function stuck(mon: FieldMon) {
-  return mon.stun > 0 || (mon.chain ?? 0) > 0 || Boolean(mon.blockLock) || Boolean(mon.stone);
+  return Boolean(mon.dock) || mon.stun > 0 || (mon.chain ?? 0) > 0 || Boolean(mon.blockLock) || Boolean(mon.stone);
 }
 
 /** Đôi mắt trấn giữ (chủ game 22/11). */
@@ -4176,7 +4184,7 @@ function summonCore(state: Duel, reserveIndex: number, slot: Slot, hide = false,
   if (!fromSangan) {
     if (witch) {
       if ((player.aside ?? 0) >= 1) return note(state, `${card.name} đã triệu hồi trong lượt này.`);
-    } else if (player.summons >= 1 && !(cardId === DRAGON && player.extraSummon)) return note(state, "Mỗi vòng chỉ triệu hồi 1 lần.");
+    } else if (player.summons >= 1 && !pairSummon(player, cardId)) return note(state, "Mỗi vòng chỉ triệu hồi 1 lần.");
   }
   if (player.field[slot] && slot !== sanganSlot) return note(state, "Ô này đã có quái.");
   const guardRow = guardBarred(cardId, slot);
@@ -4221,9 +4229,9 @@ function summonCore(state: Duel, reserveIndex: number, slot: Slot, hide = false,
   const reserve = paid.reserve
     .filter((_, index) => index !== reserveIndex)
     .map((pile) => (pile.freeAt == null ? pile : { ...pile, freeAt: undefined }));
-  // Lần triệu hồi thứ 2 của Cứu bồ (Long thần hoàn sau Robot mini) không tính thêm vào lượt triệu hồi, dùng xong thì hết.
-  const second = !witch && !fromSangan && cardId === DRAGON && Boolean(paid.extraSummon) && paid.summons >= 1;
-  let placed = shuffleSea({ ...paid, field, reserve, summons: witch || fromSangan || second ? paid.summons : paid.summons + 1, extraSummon: second ? false : paid.extraSummon, fresh: [...(paid.fresh ?? []), next.uid], aside: witch && !fromSangan ? (paid.aside ?? 0) + 1 : paid.aside });
+  // Lần triệu hồi thêm của Cứu bồ (Long thần hoàn / Robot mini) không tính thêm vào lượt triệu hồi, mỗi lượt 1 lần.
+  const second = !witch && !fromSangan && pairSummon(player, cardId);
+  let placed = shuffleSea({ ...paid, field, reserve, summons: witch || fromSangan || second ? paid.summons : paid.summons + 1, pairUsed: second ? true : paid.pairUsed, fresh: [...(paid.fresh ?? []), next.uid], aside: witch && !fromSangan ? (paid.aside ?? 0) + 1 : paid.aside });
   const harp = harpSummoned(placed, cardId);
   placed = harp.player;
   const vow = absorbVow(placed, next.uid);
@@ -4283,7 +4291,7 @@ function summonVowCore(state: Duel, reserveIndex: number, slot: Slot, picks: str
   const witch = cardId === "phu-thuy-thoi-gian";
   if (witch) {
     if ((player.aside ?? 0) >= 1) return note(state, `${card.name} đã triệu hồi trong lượt này.`);
-  } else if (player.summons >= 1 && !(cardId === DRAGON && player.extraSummon)) return note(state, "Mỗi vòng chỉ triệu hồi 1 lần.");
+  } else if (player.summons >= 1 && !pairSummon(player, cardId)) return note(state, "Mỗi vòng chỉ triệu hồi 1 lần.");
   const occupant = player.field[slot];
   const freed = unique.map((uid) => player.field.findIndex((mon) => mon?.uid === uid)).filter((index) => index >= 0);
   let land: Slot = slot;
@@ -4341,8 +4349,8 @@ function summonVowCore(state: Duel, reserveIndex: number, slot: Slot, picks: str
   const field = [...cleared] as Player["field"];
   field[land] = born;
   const reserve = paid.reserve.filter((_, index) => index !== reserveIndex).map((pile) => (pile.freeAt == null ? pile : { ...pile, freeAt: undefined }));
-  const second = !witch && cardId === DRAGON && Boolean(paid.extraSummon) && paid.summons >= 1;
-  let placed = shuffleSea({ ...paid, field, reserve, summons: witch || second ? paid.summons : paid.summons + 1, extraSummon: second ? false : paid.extraSummon, fresh: [...(paid.fresh ?? []), born.uid], aside: witch ? (paid.aside ?? 0) + 1 : paid.aside });
+  const second = !witch && pairSummon(player, cardId);
+  let placed = shuffleSea({ ...paid, field, reserve, summons: witch || second ? paid.summons : paid.summons + 1, pairUsed: second ? true : paid.pairUsed, fresh: [...(paid.fresh ?? []), born.uid], aside: witch ? (paid.aside ?? 0) + 1 : paid.aside });
   const harp = harpSummoned(placed, cardId);
   placed = harp.player;
   const vow = absorbVow(placed, born.uid);
@@ -13016,7 +13024,7 @@ function endTurnCore(state: Duel): Duel {
     locked: (current.locked ?? []).map((left) => Math.max(0, left - 1)),
     draws: 0,
     summons: 0,
-    extraSummon: false,
+    pairUsed: false,
     aside: 0,
     turns: (current.turns ?? 0) + 1,
     reserve: current.reserve.map((pile) => (pile.freeAt == null ? pile : { ...pile, freeAt: undefined })),
@@ -13040,7 +13048,7 @@ function endTurnCore(state: Duel): Duel {
     drawLock: drawBan > 0,
     drawBan: drawBan > 0 ? drawBan - 1 : 0,
     summons: 0,
-    extraSummon: false,
+    pairUsed: false,
     aside: 0,
     acted: false,
     attackLock: Math.max(0, incoming.attackLock - 1),
@@ -15559,7 +15567,6 @@ function settleRescue(before: Duel, after: Duel): Duel {
   if (after.winner !== null) return after;
   const had = new Set(before.players.flatMap((player) => player.field.map((mon) => mon?.uid)));
   const asks = [...(after.rescueAsk ?? [])];
-  const grant: Side[] = [];
   const lit: string[] = [];
   const lines: string[] = [];
   for (const at of [0, 1] as const) {
@@ -15567,8 +15574,6 @@ function settleRescue(before: Duel, after: Duel): Duel {
       if (!mon || mon.cardId !== ROBOT || mon.copy || mon.hp <= 0 || had.has(mon.uid)) continue;
       if (asks.some((ask) => ask.uid === mon.uid)) continue;
       const side = (mon.abroad ?? at) as Side;
-      // Long thần hoàn được triệu hồi thêm lần thứ 2 trong vòng (cách A, chủ game 01/12: không cần Cứu bồ đạt điều kiện).
-      if (after.turn === side && !grant.includes(side)) grant.push(side);
       const picks = rescuePicks(after.players[side]);
       if (!picks.length) continue;
       asks.push({ side, uid: mon.uid, picks });
@@ -15576,11 +15581,105 @@ function settleRescue(before: Duel, after: Duel): Duel {
       lines.push(`Cứu bồ: ${sideName(side)} chọn 1 quái thú trong bộ bài lấy lên tay.`);
     }
   }
-  let out = after;
-  for (const side of grant) if (!out.players[side].extraSummon) out = patch(out, side, { ...out.players[side], extraSummon: true });
+  const out = after;
   if (!lit.length) return out;
   const dodge = { id: (after.dodge?.id ?? before.dodge?.id ?? 0) + 1, uids: [...new Set([...(after.dodge && after.dodge !== before.dodge ? after.dodge.uids : []), ...lit])] };
   return note({ ...out, rescueAsk: asks, dodge }, lines[0]!, "info");
+}
+
+/**
+ * Cứu bồ, phần triệu hồi thêm (chủ game 01/12): có Long thần hoàn hoặc Robot mini trên sân thì được triệu hồi lá còn lại như
+ * 1 lần triệu hồi thêm trong lượt, bất cứ lúc nào; mỗi lượt chỉ 1 lần (`pairUsed`), vẫn tốn mana và cần đủ sao.
+ */
+function pairSummon(player: Player, cardId: string): boolean {
+  if (player.summons < 1 || player.pairUsed) return false;
+  const partner = cardId === DRAGON ? ROBOT : cardId === ROBOT ? DRAGON : null;
+  return Boolean(partner && player.field.some((mon) => mon?.cardId === partner && mon.hp > 0));
+}
+
+/** Lắp ghép: chỉ số Long thần hoàn nhận thêm cho mỗi Robot mini (đọc từ chữ lá, mặc định +1 công, +1 máu). */
+function dockGain(): { atk: number; hp: number } {
+  const text = skillText(ROBOT);
+  return { atk: grabNums(text, /\+\s*(\d+)\s*công/gi)[0] ?? 1, hp: grabNums(text, /công,\s*(\d+)\s*máu/gi)[0] ?? 1 };
+}
+
+/** Long thần hoàn trên sân phe `side` mà Robot mini `uid` lắp ghép được. */
+export function dockTargets(state: Duel, uid: string): string[] {
+  const side = ownerSide(state, uid);
+  if (side === null) return [];
+  const robot = state.players[side].field.find((mon) => mon?.uid === uid) ?? null;
+  if (!robot || robot.cardId !== ROBOT || robot.abroad !== undefined) return [];
+  return state.players[side].field.filter((mon): mon is FieldMon => Boolean(mon && mon.cardId === DRAGON && mon.hp > 0 && mon.abroad === undefined)).map((mon) => mon.uid);
+}
+
+/** Robot mini `uid` bấm Lắp ghép được lúc này (ngoài giao tranh: lượt chính của mình, không có chuỗi). */
+export function dockReady(state: Duel, uid: string): boolean {
+  if (state.winner !== null || state.step !== "main" || !settled(state)) return false;
+  const side = ownerSide(state, uid);
+  if (side === null || side !== state.turn) return false;
+  const robot = state.players[side].field.find((mon) => mon?.uid === uid) ?? null;
+  if (!robot || robot.dim || robot.used || stuck(robot) || hexLocked(robot) || disarmed(robot) || (robot.path ?? 0) > 0) return false;
+  return dockTargets(state, uid).length > 0;
+}
+
+/**
+ * Lắp ghép (chủ game 01/12): skill ngoài giao tranh, 0 mana, không nhường lượt. Robot mini gắn vào 1 Long thần hoàn trên sân
+ * (nhiều Robot gắn cùng 1 con được): Long thần +1 công, +1 máu (cả máu tối đa); Robot đứng nguyên ô, không hành động được.
+ * Robot rời sân (chết, bị trả về tay…) thì Long thần mất phần cộng; Long thần rời sân thì Robot về tay (`settleDock`).
+ */
+export function dockRobot(state: Duel, uid: string, dragonUid: string | null): Duel {
+  const locked = talkLock(state);
+  if (locked) return locked;
+  if (!dockReady(state, uid)) return note(state, "Chưa dùng Lắp ghép được lúc này.");
+  const side = ownerSide(state, uid)!;
+  const targets = dockTargets(state, uid);
+  const pick = dragonUid && targets.includes(dragonUid) ? dragonUid : targets.length === 1 ? targets[0]! : null;
+  if (!pick) return note(state, "Chọn 1 Long thần hoàn trên sân.");
+  const player = state.players[side];
+  const field = player.field.map((mon) => (mon?.uid === uid ? { ...mon, dock: pick } : mon)) as Player["field"];
+  const robot = player.field.find((mon) => mon?.uid === uid)!;
+  const dragon = player.field.find((mon) => mon?.uid === pick)!;
+  const gain = dockGain();
+  const next = note(patch(state, side, { ...player, field }), `${cardOf(robot).name} lắp ghép với ${cardOf(dragon).name}: +${gain.atk} công, +${gain.hp} máu.`, "heal");
+  return traced(state, next, { kind: "skill", actor: side, ok: true, cardId: ROBOT, target: null, end: null, skill: 1 });
+}
+
+/**
+ * Sau mỗi việc: Robot mini lắp ghép mà Long thần hoàn của nó không còn trên sân thì về tay chủ (lá mới, đủ máu); mỗi Long thần
+ * hoàn nhận đúng phần cộng theo số Robot đang gắn (Robot rời sân thì phần đó mất, máu hiện tại không vượt máu tối đa).
+ */
+function settleDock(after: Duel): Duel {
+  const all = after.players.flatMap((player) => player.field);
+  if (!all.some((mon) => mon?.dock || mon?.dockBuff)) return after;
+  const alive = new Set(all.filter((mon) => mon && mon.cardId === DRAGON && mon.hp > 0).map((mon) => mon!.uid));
+  const gain = dockGain();
+  let next = after;
+  const lines: string[] = [];
+  for (const side of [0, 1] as const) {
+    const player = next.players[side];
+    const home: PileMon[] = [];
+    let field = player.field.map((mon) => {
+      if (!mon?.dock || alive.has(mon.dock)) return mon;
+      if (mon.hp <= 0) return { ...mon, dock: undefined };
+      if (!mon.copy) home.push(asPile(ROBOT));
+      lines.push(`${cardOf(mon).name} trở về tay vì Long thần hoàn đã rời sân.`);
+      return null;
+    }) as Player["field"];
+    const count = (dragonUid: string) => next.players.flatMap((p) => p.field).filter((mon) => mon?.dock === dragonUid && mon.hp > 0 && alive.has(dragonUid)).length;
+    field = field.map((mon) => {
+      if (!mon || mon.cardId !== DRAGON) return mon;
+      const want = mon.hp > 0 ? count(mon.uid) : mon.dockBuff ?? 0;
+      const had = mon.dockBuff ?? 0;
+      if (want === had) return mon;
+      const diff = want - had;
+      const cap = Math.max(1, (mon.maxHp || mon.hp) + diff * gain.hp);
+      const hp = diff > 0 ? mon.hp + diff * gain.hp : Math.min(cap, mon.hp);
+      const raised = markRaised(mon, { atk: diff * gain.atk, hp: diff * gain.hp });
+      return { ...mon, atk: mon.atk + diff * gain.atk, maxHp: cap, hp, raised, dockBuff: want || undefined };
+    }) as Player["field"];
+    if (home.length || field.some((mon, i) => mon !== player.field[i])) next = patch(next, side, { ...player, field, reserve: [...player.reserve, ...home] });
+  }
+  return lines.length ? note(next, lines.join(" "), "info") : next;
 }
 
 /** Trả lời Cứu bồ: `cardId` là quái chọn; null hoặc không hợp lệ (hết giờ) thì lấy ngẫu nhiên. Lấy lên tay rồi xáo bài. */

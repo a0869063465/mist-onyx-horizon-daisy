@@ -555,6 +555,7 @@ export const BALANCE_LOG: BalanceEntry[] = [
   { id: "kinh-van-hoa", at: "2026-11-29", wave: 45, tone: "up", stats: { mana: { from: 1, to: 0 } }, notes: ["Bản sao giữ máu tối đa của lá gốc, máu hiện tại 1"] },
   { id: "dieu-long-nho", at: "2026-12-01", wave: 46, tone: "shift", stats: { atk: { from: 3, to: 2 }, hp: { from: 3, to: 4 } } },
   { id: "song-sat", at: "2026-12-01", wave: 46, tone: "up", stats: { mana: { from: 2, to: 1 } }, notes: [] },
+  { id: "robot-mini", at: "2026-12-01", wave: 46, tone: "shift", stats: { atk: { from: 2, to: 0 }, def: { from: 0, to: 2 }, mdef: { from: 0, to: 2 }, hp: { from: 1, to: 3 } }, notes: ["Cứu bồ: triệu hồi thêm Long thần hoàn hoặc Robot mini khi lá kia trên sân", "Thêm skill Lắp ghép"] },
 ];
 
 const STATS: StatKey[] = ["hp", "atk", "def", "mdef", "stars", "mana"];

@@ -1220,6 +1220,7 @@ export const PENDING_NOTES: string[] = [
   "Song sát giảm từ 2 xuống 1 mana.",
   "Bấm vào quái đang chớp vàng khi đòn đánh vào người chơi thì hiện mục Chặn. Bấm Chặn thì quái nhảy lên chặn, rồi bấm OK xác nhận. Đòn đa mục tiêu thì chọn flow bằng mũi tên trước khi chặn. Kéo thả vẫn dùng được.",
   "9 skill có icon vẽ riêng: Cứu bồ, Điểu long ấn, Biến hoá, Tinh linh hộ mệnh, Thổi bay, Thế thân trên tay, Điều động, Tiến hoá của Tê giác và Chị em.",
+  "Robot mini: công 0, thủ 2, thủ phép 2, máu 3. Cứu bồ: có Long thần hoàn hoặc Robot mini trên sân thì được triệu hồi lá còn lại như 1 lần triệu hồi thêm trong lượt. Thêm skill Lắp ghép: gắn vào 1 Long thần hoàn, Long thần +1 công, +1 máu.",
 ];
 
 function remarkOf(notes: string[]) {

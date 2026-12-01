@@ -65,7 +65,7 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   "cuc-bong-ma-quai": [P("Phát nổ", "spiky-explosion"), A("Cấp số nhân", "three-friends")],
   "quai-thu-thien-su": [P("Cầu nguyện", "prayer"), P("Ân huệ thiên sứ", "angel-wings")],
   "tinh-linh-dan-hac": [P("Tiếng nhạc du dương", "harp")],
-  "robot-mini": [P("Cứu bồ", "cuu-bo")],
+  "robot-mini": [P("Cứu bồ", "cuu-bo"), buff(A("Lắp ghép", "cuu-bo"))],
   "thien-su-vo-hinh": [P("Mũi tên thiên sứ", "cupidon-arrow")],
   // Tê giác (chủ game 27/11): tiến hoá tự động theo sát thương ra đòn, không còn nút Thăng cấp.
   "te-giac-be-con": [P("Tiến hoá", "tien-hoa-te-giac")],
