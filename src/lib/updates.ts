@@ -1201,6 +1201,7 @@ export const PENDING_NOTES: string[] = [
   "Phép và skill phải chọn thêm mục tiêu (Song sát, Tấn công thần tốc, Mê hoặc, Dụ dỗ, Quả trứng thiên sứ, chuyển trạng thái, Pháo kích…) hiện bảng ghi rõ chọn quái nào để làm gì, mỗi bước một bảng chỉ có OK, bấm OK rồi mới chọn.",
   "Thêm Sangan và Gọi bầy: khi ra sân, bỏ 1 lá để rút tối đa 2 quái 1 sao khác tên. Hiến tế Sangan để triệu hồi thêm 1 quái 1 sao miễn phí, mana của nó vẫn tính vào mộ mana.",
   "Sangan: dòng tóm tắt Gọi bầy gọn hơn, bảng chọn hàng khi triệu hồi hiện đủ hai mũi tên và nút Huỷ trong màn hình.",
+  "Song sát và Tấn công thần tốc: chọn quái đồng minh và hành động của nó trước, rồi mới chọn quái địch. Hành động không hợp lệ hoặc thiếu mana thì ẩn.",
 ];
 
 function remarkOf(notes: string[]) {

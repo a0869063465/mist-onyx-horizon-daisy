@@ -14393,6 +14393,72 @@ export function rushSkills(state: Duel, side: Side, uid: string, target: string 
   return out;
 }
 
+/** Trận sau khi trả lá phép `handIndex` (chưa tung), để kiểm đòn theo mana còn lại. null = không trả nổi. */
+function paidForStrike(state: Duel, side: Side, handIndex: number): { paid: Duel; shred: boolean } | null {
+  const player = state.players[side];
+  const id = player.hand[handIndex] ?? "";
+  const card = spellCard(id);
+  if (!card || (id !== DUO_CARD && id !== RUSH_CARD)) return null;
+  const tolled = Boolean(player.tolls?.[handIndex]);
+  if (playBill(card.gems, tolled, player.orb, player.flask)) return null;
+  const paidPlayer = payPlayed(player, card.gems, tolled);
+  if (!paidPlayer) return null;
+  return { paid: patch(state, side, dropHandCard(paidPlayer, handIndex)), shred: id === DUO_CARD };
+}
+
+/** Chạy thử các đòn đã chọn lên `target` (đòn sau tính theo mana còn lại sau đòn trước): lỗi thì trả câu báo. */
+function strikeTrial(state: Duel, side: Side, picks: DuoPick[], target: string, shred: boolean): string | null {
+  const allies = duoAllies(state, side);
+  const seen = new Set<string>();
+  for (const pick of picks) {
+    if (seen.has(pick.uid)) return "Trùng quái.";
+    seen.add(pick.uid);
+    const mon = state.players[side].field.find((unit) => unit?.uid === pick.uid) ?? null;
+    if (!mon || !allies.includes(mon.uid)) return "Chọn quái đồng minh.";
+    if (pick.act === "atk" ? !duoCanAttack(mon) : !duoCanSkill(state, mon, pick.act, target)) return "Đòn không hợp lệ.";
+  }
+  let cur: Duel = { ...state, step: "main", pending: null, hold: null, turn: side, counterAsk: null, counterQueue: null };
+  if (shred) cur = setShred(cur, target, { p: 0, s: 0 });
+  for (const pick of picks) {
+    if (pick.act === "atk") {
+      cur = duoStrike(cur, side, pick, target);
+      continue;
+    }
+    const before = cur;
+    const after = duoStrike(cur, side, pick, target);
+    if (after.live !== before.live && after.players === before.players) return after.live;
+    cur = after;
+  }
+  return null;
+}
+
+/**
+ * Song sát / Tấn công thần tốc, giao diện chọn đồng minh trước (chủ game 01/12): các đòn quái `uid` bấm được khi đã chọn
+ * `before` (đòn của quái chọn trước). Chỉ hiện đòn hợp lệ và đủ mana SAU KHI trả lá và các đòn trước; một đòn hiện nếu có
+ * ít nhất 1 quái địch mà đòn đó (cùng các đòn trước) đánh được. Chỉ đọc, không đổi luật.
+ */
+export function duoSkills(state: Duel, side: Side, handIndex: number, uid: string, before: DuoPick[]): Array<"atk" | number> {
+  const base = paidForStrike(state, side, handIndex);
+  if (!base) return [];
+  const mon = base.paid.players[side].field.find((unit) => unit?.uid === uid) ?? null;
+  if (!mon) return [];
+  const foes = duoTargets(base.paid, side);
+  const out: Array<"atk" | number> = [];
+  const tries: Array<"atk" | number> = ["atk", 0, 1, 2, 3, 4, 5];
+  for (const act of tries) {
+    if (act === "atk" ? !duoCanAttack(mon) : !duoCanSkill(base.paid, mon, act)) continue;
+    if (foes.some((target) => strikeTrial(base.paid, side, [...before, { uid, act }], target, base.shred) === null)) out.push(act);
+  }
+  return out;
+}
+
+/** Quái địch mà mọi đòn đã chọn đều đánh được (sau khi trả lá). */
+export function duoFoes(state: Duel, side: Side, handIndex: number, picks: DuoPick[]): string[] {
+  const base = paidForStrike(state, side, handIndex);
+  if (!base) return [];
+  return duoTargets(base.paid, side).filter((target) => strikeTrial(base.paid, side, picks, target, base.shred) === null);
+}
+
 /** Tấn công thần tốc nổ trong chuỗi: quái ra đòn, rồi chuỗi đi tiếp như cũ (việc đang chờ vẫn giải quyết sau đó). */
 function rushLand(state: Duel): Duel {
   const hold = state.hold;
