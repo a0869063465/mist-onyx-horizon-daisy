@@ -1190,6 +1190,7 @@ export const PENDING_NOTES: string[] = [
   "Đối thủ dung hợp thì bạn thấy cả cảnh dung hợp (nhanh hơn một chút), các lá nguyên liệu lộ mặt, rồi màn xem quái mới đọc được nhưng không có nút. Bấm vào, hoặc khi đối thủ hành động tiếp, thì thoát ra sân.",
   "Kéo quái hàng trước thả lên flow của Cầu sấm hoặc Ma đạn đánh vào người chơi thì chặn được (trước đây ô chớp vàng nhưng thả xuống không chặn).",
   "Song sát giảm từ 2 xuống 1 mana.",
+  "Bấm vào quái đang chớp vàng khi đòn đánh vào người chơi thì hiện mục Chặn. Bấm Chặn thì quái nhảy lên chặn, rồi bấm OK xác nhận. Đòn đa mục tiêu thì chọn flow bằng mũi tên trước khi chặn. Kéo thả vẫn dùng được.",
 ];
 
 function remarkOf(notes: string[]) {
