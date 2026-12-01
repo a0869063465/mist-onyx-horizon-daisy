@@ -87,6 +87,8 @@ import {
   canGuardCover,
   canDispatch,
   dispatchKnight,
+  dockReady,
+  dockTargets,
   isKnight,
   guardCover,
   startParley,
@@ -1804,7 +1806,7 @@ function tideCost(index: 0 | 1) {
 }
 
 function allySkill(id: string) {
-  return id === "yeu-tinh-chuc-phuc" || id === "thien-than-be-nho";
+  return id === "yeu-tinh-chuc-phuc" || id === "thien-than-be-nho" || id === "robot-mini";
 }
 
 function witchAllyMark(duel: Duel, casterUid: string, mon: FieldMon) {
@@ -11215,6 +11217,11 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
   if (side === viewer && harpyAlert(duel, mon, viewer)) {
     if (harpyOffer(duel, viewer) === "armor") z.push({ key: "armor", label: chipLabel(card.id, "armor"), go: () => apply(harpyWard(duel)) });
     else z.push({ key: "lash", label: chipLabel(card.id, "lash"), go: () => apply(harpyLash(duel)) });
+  }
+  // Lắp ghép (Robot mini, chủ game 01/12): skill buff ngoài giao tranh, 0 mana; 1 Long thần hoàn thì gắn ngay, nhiều thì chọn.
+  if (side === viewer && card.id === "robot-mini" && !riposte && dockReady(duel, uid)) {
+    const aims = dockTargets(duel, uid);
+    y.push({ key: "dock", label: tr("Lắp ghép"), go: () => (aims.length === 1 ? apply(useSkill(duel, uid, aims[0]!, 1)) : aimSkill(1)) });
   }
   if (side === viewer && onBlock) {
     z.push({ key: "block", label: tr("Chặn"), go: onBlock });

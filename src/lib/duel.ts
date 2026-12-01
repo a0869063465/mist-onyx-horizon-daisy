@@ -3987,6 +3987,7 @@ function payYield(state: Duel): Duel {
 
 /** Kỹ năng ghi "phép tự do": không tính là hành động, không nhường quyền. */
 function skillIsFree(cardId: string, index: number): boolean {
+  if (cardId === ROBOT && index === 1) return true;
   const text = monsterCard(cardId)?.skill ?? "";
   if (!/phép tự do/i.test(text)) return false;
   const parts = text.split(/\n(?=__\*\*|\*\*__)/).filter((part) => part.trim().length > 0);
@@ -8382,6 +8383,7 @@ function declareSkillCore(state: Duel, uid: string, targetUid: string | null, sk
 }
 
 export function castName(cardId: string, index: number): string {
+  if (cardId === ROBOT) return index === 1 ? "Lắp ghép" : "Cứu bồ";
   if (cardId === "kiem-si-lua-thieng") {
     if (index === 8) return "Truy cùng diệt tận";
     if (index === 9) return "Hoả thần long";
@@ -11341,6 +11343,7 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
   if (disarmed(mon) && !mon!.disarm!.launch) return note(state, `${cardOf(mon!).name} đang bị vô hiệu hoá, không dùng được kỹ năng.`);
   if (!mon || stuck(mon) || hexLocked(mon) || (mon.dim && !(mon.cardId === "ken-ngai" && skillIndex === 1) && !(mon.cardId === PERFECT && (skillIndex === 0 || skillIndex === 2))) || (mon.path ?? 0) > 0) return state;
   if (mon.cardId === EGG) return castRebirth(state, side, mon, extra);
+  if (mon.cardId === ROBOT) return skillIndex === 1 ? dockCore(state, uid, targetUid) : state;
   if (mon.cardId === "mat-xanh-huy-diet") {
     if (mon.gaze) return note(state, "Cầu sấm ánh sáng đã nạp cho đòn tiếp theo.");
     const before = you.stars;
@@ -15630,6 +15633,12 @@ export function dockReady(state: Duel, uid: string): boolean {
 export function dockRobot(state: Duel, uid: string, dragonUid: string | null): Duel {
   const locked = talkLock(state);
   if (locked) return locked;
+  const next = dockCore(state, uid, dragonUid);
+  if (next === state || onlyNoted(state, next)) return next;
+  return traced(state, next, { kind: "skill", actor: ownerSide(state, uid)!, ok: true, cardId: ROBOT, target: null, end: null, skill: 1 });
+}
+
+function dockCore(state: Duel, uid: string, dragonUid: string | null): Duel {
   if (!dockReady(state, uid)) return note(state, "Chưa dùng Lắp ghép được lúc này.");
   const side = ownerSide(state, uid)!;
   const targets = dockTargets(state, uid);
@@ -15640,8 +15649,7 @@ export function dockRobot(state: Duel, uid: string, dragonUid: string | null): D
   const robot = player.field.find((mon) => mon?.uid === uid)!;
   const dragon = player.field.find((mon) => mon?.uid === pick)!;
   const gain = dockGain();
-  const next = note(patch(state, side, { ...player, field }), `${cardOf(robot).name} lắp ghép với ${cardOf(dragon).name}: +${gain.atk} công, +${gain.hp} máu.`, "heal");
-  return traced(state, next, { kind: "skill", actor: side, ok: true, cardId: ROBOT, target: null, end: null, skill: 1 });
+  return note(patch(state, side, { ...player, field }), `${cardOf(robot).name} lắp ghép với ${cardOf(dragon).name}: +${gain.atk} công, +${gain.hp} máu.`, "heal");
 }
 
 /**
