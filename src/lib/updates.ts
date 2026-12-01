@@ -1204,6 +1204,7 @@ export const PENDING_NOTES: string[] = [
   "Tab Sở hữu của lá có giao diện mới: ô yêu thích, ô đồng xu mở hộp thuê và mua, 4 nút Mua pack, NPC, Build deck, Đến album. Giá theo độ hiếm: lá N mua 7, thuê tháng 2; SR mua 22, tháng 7, tuần 3; UR mua 150, tháng 40, tuần 17.",
   "Bấm Mua pack, Build deck hay Đến album từ tab Sở hữu rồi bấm trở về thì về đúng tab Sở hữu của lá đó, đúng nơi đã mở.",
   "Tab Sở hữu: bấm vào lá để xem các lá cùng nhóm dạng 3D, như ở tab Kỹ năng.",
+  "Các lá cùng nhóm kéo qua lại dạng 3D dùng khung lá trên tay mới, giống lá trên tay trong trận.",
 ];
 
 function remarkOf(notes: string[]) {
