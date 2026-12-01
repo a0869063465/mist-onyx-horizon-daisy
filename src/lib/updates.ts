@@ -1188,6 +1188,7 @@ export const PENDING_NOTES: string[] = [
   "Dấu ấn của Điểu long nhỏ giờ kích bằng mọi lá trong danh sách chim và rồng (kể cả Long thần hoàn, Mắt đỏ, Thương quản long, Trái tim hải long, Chiến binh rồng), cùng danh sách với lúc đưa lá lên trên cùng xấp bài.",
   "Long thần hoàn ra đòn xong về dạng cơ bản cũng là đổi dạng: Linh hoạt hồi 1 máu và +1 công cho đòn kế. Huy sư long thần hiệu tự về dạng cơ bản nên nhận Linh hoạt thêm lần nữa.",
   "Đối thủ dung hợp thì bạn thấy cả cảnh dung hợp (nhanh hơn một chút), các lá nguyên liệu lộ mặt, rồi màn xem quái mới đọc được nhưng không có nút. Bấm vào, hoặc khi đối thủ hành động tiếp, thì thoát ra sân.",
+  "Kéo quái hàng trước thả lên flow của Cầu sấm hoặc Ma đạn đánh vào người chơi thì chặn được (trước đây ô chớp vàng nhưng thả xuống không chặn).",
 ];
 
 function remarkOf(notes: string[]) {

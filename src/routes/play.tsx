@@ -6354,8 +6354,10 @@ function PlayPage() {
         (pending?.kind === "melee" || pending?.kind === "beam" || pending?.kind === "gnaw-skill") &&
         you.field.some((unit) => unit?.uid === (pending.kind === "melee" ? pending.defender : pending.target)),
     );
+    // Skill nhắm người chơi (Cầu sấm, Ma đạn…) chặn được như đòn vào người (chủ game 30/11): thả quái lên flow cũng là chặn.
+    const faceBeam = Boolean(responding && duel.hold?.priority === viewer && faceShotAt(duel, viewer));
     if (reactEl && payload.kind === "unit" && duel.hold?.priority === viewer) {
-      if (pending?.kind === "face" || coverBack) offerBlock(payload.uid);
+      if (pending?.kind === "face" || coverBack || faceBeam) offerBlock(payload.uid);
       else if (frontHit) holdNotice("Hàng trước tự chịu, không ai chặn hộ.");
       return;
     }
@@ -6363,7 +6365,7 @@ function PlayPage() {
       holdNotice("Hàng trước tự chịu, không ai chặn hộ.");
       return;
     }
-    const intercept = responding && duel.hold?.priority === viewer && (pending?.kind === "face" || coverBack);
+    const intercept = responding && duel.hold?.priority === viewer && (pending?.kind === "face" || coverBack || faceBeam);
     if (intercept && pending) {
       const attackerUid = "attacker" in pending ? pending.attacker : "caster" in pending ? pending.caster : "";
       let onFlow = false;
