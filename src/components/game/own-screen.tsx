@@ -148,6 +148,8 @@ export function SheetShell({
   onBackdrop,
   backProps,
   hideX,
+  card,
+  onArt,
   children,
 }: {
   name: string;
@@ -159,6 +161,9 @@ export function SheetShell({
   onBackdrop?: () => void;
   backProps?: HTMLAttributes<HTMLDivElement>;
   hideX?: boolean;
+  /** Lá bài vẽ MỘT lần trong vỏ, cùng ảnh, cùng cỡ, cùng chỗ ở mọi tab (chủ game 01/12). */
+  card?: ReactNode;
+  onArt?: () => void;
   children: ReactNode;
 }) {
   const inner = useRef<HTMLDivElement>(null);
@@ -167,6 +172,9 @@ export function SheetShell({
   const [px, setPx] = useState<number | null>(null);
   // Lá bài là điểm neo (chủ game 01/12): ở mọi tab lá nằm đúng chỗ của tab Sở hữu; khung giãn lên phía trên bấy nhiêu cho hàng icon.
   const [lift, setLift] = useState(0);
+  const [midTop, setMidTop] = useState(0);
+  const [scrollY, setScrollY] = useState(0);
+  useEffect(() => setScrollY(0), [fixed]);
   useEffect(() => {
     if (fixed) {
       setLift(0);
@@ -185,6 +193,7 @@ export function SheetShell({
       const mid = el.querySelector<HTMLElement>(".msheet-mid");
       const shell = root.querySelector<HTMLElement>(".os");
       if (!mid || !shell) return setLift(0);
+      setMidTop(top(mid));
       const u = shell.clientWidth / 848;
       const want = FREE_HEAD * u + top(mid) - CARD_TOP * u;
       const room = root.clientHeight / 2 - 472.5 * u - 8;
@@ -227,10 +236,24 @@ export function SheetShell({
               <img className="os-img" src="/ui/own/x.webp" alt="" draggable={false} style={{ inset: 0, width: "100%", height: "100%" }} />
             </button>
           )}
+          {card ? (
+            <div className="os-cardlayer" style={{ top: `calc(var(--u) * ${FREE_HEAD})`, bottom: `calc(var(--u) * ${FREE_FOOT})` }}>
+              <div
+                className={`os-card msheet-card${onArt ? " is-fan" : ""}`}
+                style={{ top: fixed ? `calc(var(--u) * ${CARD_TOP - FREE_HEAD})` : `${midTop - (scrollY || 0)}px` }}
+                role={onArt ? "button" : undefined}
+                tabIndex={onArt ? 0 : undefined}
+                aria-label={onArt ? tr("Lá liên quan") : undefined}
+                onClick={onArt}
+              >
+                {card}
+              </div>
+            </div>
+          ) : null}
           {fixed ? (
             children
           ) : (
-            <div className="os-free" style={{ top: `calc(var(--u) * ${FREE_HEAD})`, bottom: `calc(var(--u) * ${FREE_FOOT})` }}>
+            <div className="os-free" onScroll={(event) => setScrollY(event.currentTarget.scrollTop)} style={{ top: `calc(var(--u) * ${FREE_HEAD})`, bottom: `calc(var(--u) * ${FREE_FOOT})` }}>
               <div ref={inner} className="os-free-in">
                 {children}
               </div>
@@ -302,18 +325,6 @@ export function OwnBody({
   return (
     <>
           <img className="os-img" src="/ui/own/divider.webp" alt="" draggable={false} style={at("divider")} />
-          <div
-            className={`os-card msheet-card${onArt ? " is-fan" : ""}`}
-            style={box(62, 664, 289.6, 435)}
-            role={onArt ? "button" : undefined}
-            tabIndex={onArt ? 0 : undefined}
-            aria-label={onArt ? tr("Lá liên quan") : undefined}
-            onClick={onArt}
-          >
-            {card}
-            {badge}
-          </div>
-
           <div className="os-name" style={box(396, 664, 250, 100)}>
             {lines.map((line, i) => (
               <div key={i} className="os-name-line" style={{ height: `calc(var(--u) * 48)` }}>
