@@ -257,6 +257,9 @@ export type Player = {
   drawLock?: boolean;
   drawBan?: number;
   summons: number;
+  /** Cứu bồ (Robot mini, chủ game 01/12): Robot mini lên sân trong lượt của chủ nó thì Long thần hoàn được triệu hồi
+   *  thêm lần thứ 2 trong vòng này (vẫn đủ mana, đủ sao như thường). Hết vòng (`summons` về 0) thì mất. */
+  extraSummon?: boolean;
   /** Quái vừa triệu hồi vòng này (uid): dung hợp với nó vẫn được dù đã dùng lượt triệu hồi (chủ game 18/11, châm chước). */
   fresh?: string[];
   aside?: number;
@@ -709,7 +712,7 @@ function harpSummoned(player: Player, cardId: string): { player: Player; line: s
 
 function refill(player: Player): Player {
   const { angels, harps } = turnGifts(player);
-  return { ...player, ...pour(player.orb, player.flask, 1 + angels + harps), draws: 0, summons: 0, fresh: [], aside: 0, acted: false };
+  return { ...player, ...pour(player.orb, player.flask, 1 + angels + harps), draws: 0, summons: 0, extraSummon: false, fresh: [], aside: 0, acted: false };
 }
 
 export function createDuel(
@@ -4131,7 +4134,7 @@ function summonCore(state: Duel, reserveIndex: number, slot: Slot, hide = false)
   const witch = cardId === "phu-thuy-thoi-gian";
   if (witch) {
     if ((player.aside ?? 0) >= 1) return note(state, `${card.name} đã triệu hồi trong lượt này.`);
-  } else if (player.summons >= 1) return note(state, "Mỗi vòng chỉ triệu hồi 1 lần.");
+  } else if (player.summons >= 1 && !(cardId === DRAGON && player.extraSummon)) return note(state, "Mỗi vòng chỉ triệu hồi 1 lần.");
   if (player.field[slot]) return note(state, "Ô này đã có quái.");
   const guardRow = guardBarred(cardId, slot);
   if (guardRow) return note(state, guardRow);
@@ -4174,7 +4177,9 @@ function summonCore(state: Duel, reserveIndex: number, slot: Slot, hide = false)
   const reserve = paid.reserve
     .filter((_, index) => index !== reserveIndex)
     .map((pile) => (pile.freeAt == null ? pile : { ...pile, freeAt: undefined }));
-  let placed = shuffleSea({ ...paid, field, reserve, summons: witch ? paid.summons : paid.summons + 1, fresh: [...(paid.fresh ?? []), next.uid], aside: witch ? (paid.aside ?? 0) + 1 : paid.aside });
+  // Lần triệu hồi thứ 2 của Cứu bồ (Long thần hoàn sau Robot mini) không tính thêm vào lượt triệu hồi, dùng xong thì hết.
+  const second = !witch && cardId === DRAGON && Boolean(paid.extraSummon) && paid.summons >= 1;
+  let placed = shuffleSea({ ...paid, field, reserve, summons: witch || second ? paid.summons : paid.summons + 1, extraSummon: second ? false : paid.extraSummon, fresh: [...(paid.fresh ?? []), next.uid], aside: witch ? (paid.aside ?? 0) + 1 : paid.aside });
   const harp = harpSummoned(placed, cardId);
   placed = harp.player;
   const vow = absorbVow(placed, next.uid);
@@ -4230,7 +4235,7 @@ function summonVowCore(state: Duel, reserveIndex: number, slot: Slot, picks: str
   const witch = cardId === "phu-thuy-thoi-gian";
   if (witch) {
     if ((player.aside ?? 0) >= 1) return note(state, `${card.name} đã triệu hồi trong lượt này.`);
-  } else if (player.summons >= 1) return note(state, "Mỗi vòng chỉ triệu hồi 1 lần.");
+  } else if (player.summons >= 1 && !(cardId === DRAGON && player.extraSummon)) return note(state, "Mỗi vòng chỉ triệu hồi 1 lần.");
   const occupant = player.field[slot];
   const freed = unique.map((uid) => player.field.findIndex((mon) => mon?.uid === uid)).filter((index) => index >= 0);
   let land: Slot = slot;
@@ -4288,7 +4293,8 @@ function summonVowCore(state: Duel, reserveIndex: number, slot: Slot, picks: str
   const field = [...cleared] as Player["field"];
   field[land] = born;
   const reserve = paid.reserve.filter((_, index) => index !== reserveIndex).map((pile) => (pile.freeAt == null ? pile : { ...pile, freeAt: undefined }));
-  let placed = shuffleSea({ ...paid, field, reserve, summons: witch ? paid.summons : paid.summons + 1, fresh: [...(paid.fresh ?? []), born.uid], aside: witch ? (paid.aside ?? 0) + 1 : paid.aside });
+  const second = !witch && cardId === DRAGON && Boolean(paid.extraSummon) && paid.summons >= 1;
+  let placed = shuffleSea({ ...paid, field, reserve, summons: witch || second ? paid.summons : paid.summons + 1, extraSummon: second ? false : paid.extraSummon, fresh: [...(paid.fresh ?? []), born.uid], aside: witch ? (paid.aside ?? 0) + 1 : paid.aside });
   const harp = harpSummoned(placed, cardId);
   placed = harp.player;
   const vow = absorbVow(placed, born.uid);
@@ -12918,6 +12924,7 @@ function endTurnCore(state: Duel): Duel {
     locked: (current.locked ?? []).map((left) => Math.max(0, left - 1)),
     draws: 0,
     summons: 0,
+    extraSummon: false,
     aside: 0,
     turns: (current.turns ?? 0) + 1,
     reserve: current.reserve.map((pile) => (pile.freeAt == null ? pile : { ...pile, freeAt: undefined })),
@@ -12941,6 +12948,7 @@ function endTurnCore(state: Duel): Duel {
     drawLock: drawBan > 0,
     drawBan: drawBan > 0 ? drawBan - 1 : 0,
     summons: 0,
+    extraSummon: false,
     aside: 0,
     acted: false,
     attackLock: Math.max(0, incoming.attackLock - 1),
@@ -15385,7 +15393,7 @@ function settleSigils(before: Duel, after: Duel): Duel {
 /** Robot mini (chủ game 29/11). */
 export const ROBOT = "robot-mini";
 /** Cứu bồ: deck xây ban đầu (không tính Robot mini và bản sao) có tối đa chừng này quái thú... */
-const RESCUE_MAX = 6;
+const RESCUE_MAX = 8;
 /** ...và tối đa chừng này loại quái khác nhau. */
 const RESCUE_KINDS = 3;
 
@@ -15408,6 +15416,7 @@ function settleRescue(before: Duel, after: Duel): Duel {
   if (after.winner !== null) return after;
   const had = new Set(before.players.flatMap((player) => player.field.map((mon) => mon?.uid)));
   const asks = [...(after.rescueAsk ?? [])];
+  const grant: Side[] = [];
   const lit: string[] = [];
   const lines: string[] = [];
   for (const at of [0, 1] as const) {
@@ -15415,6 +15424,8 @@ function settleRescue(before: Duel, after: Duel): Duel {
       if (!mon || mon.cardId !== ROBOT || mon.copy || mon.hp <= 0 || had.has(mon.uid)) continue;
       if (asks.some((ask) => ask.uid === mon.uid)) continue;
       const side = (mon.abroad ?? at) as Side;
+      // Long thần hoàn được triệu hồi thêm lần thứ 2 trong vòng (cách A, chủ game 01/12: không cần Cứu bồ đạt điều kiện).
+      if (after.turn === side && !grant.includes(side)) grant.push(side);
       const picks = rescuePicks(after.players[side]);
       if (!picks.length) continue;
       asks.push({ side, uid: mon.uid, picks });
@@ -15422,9 +15433,11 @@ function settleRescue(before: Duel, after: Duel): Duel {
       lines.push(`Cứu bồ: ${sideName(side)} chọn 1 quái thú trong bộ bài lấy lên tay.`);
     }
   }
-  if (!lit.length) return after;
+  let out = after;
+  for (const side of grant) if (!out.players[side].extraSummon) out = patch(out, side, { ...out.players[side], extraSummon: true });
+  if (!lit.length) return out;
   const dodge = { id: (after.dodge?.id ?? before.dodge?.id ?? 0) + 1, uids: [...new Set([...(after.dodge && after.dodge !== before.dodge ? after.dodge.uids : []), ...lit])] };
-  return note({ ...after, rescueAsk: asks, dodge }, lines[0]!, "info");
+  return note({ ...out, rescueAsk: asks, dodge }, lines[0]!, "info");
 }
 
 /** Trả lời Cứu bồ: `cardId` là quái chọn; null hoặc không hợp lệ (hết giờ) thì lấy ngẫu nhiên. Lấy lên tay rồi xáo bài. */
