@@ -52,6 +52,21 @@ test("Chim/rồng đồng minh triệu hồi sau đó kích 1 ấn: ấn mất, 
   assert.match(t.live, /kích hoạt/);
 });
 
+test("Kích ấn (01/12): quái vừa kích +1 công vĩnh viễn, +1 sát thương kỹ năng (skillUp); không kích thì không cộng", () => {
+  const s = { ...board({ 0: [D.DRAGON_BIRD] }, {}), players: board({}, {}).players.map((p, i) => (i === 0 ? { ...p, sigils: 2 } : p)) };
+  const placed = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, field: board({ 0: [D.DRAGON_BIRD] }, {}).players[0].field } : p)) };
+  const t = call(placed, 0, "rong-con", 1);
+  const plain = call(board({}, {}), 0, "rong-con", 1).players[0].field[1];
+  const mon = t.players[0].field[1];
+  assert.equal(mon.atk, plain.atk + 1, "+1 công");
+  assert.equal(mon.skillUp ?? 0, 1, "+1 sát thương kỹ năng");
+  assert.equal(mon.raised?.atk ?? 0, 1, "công tăng hiện màu buff");
+  assert.equal(sig(t, 0), 1, "mỗi con chỉ kích 1 ấn");
+  assert.match(t.live, /\+1 công, \+1 sát thương kỹ năng/);
+  const other = t.players[0].field[0];
+  assert.equal(other.skillUp ?? 0, 0, "Điểu long nhỏ đặt ấn không tự cộng");
+});
+
 test("Quái không phải chim/rồng không kích ấn", () => {
   const s = board({}, {});
   const withSig = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, sigils: 1 } : p)) };

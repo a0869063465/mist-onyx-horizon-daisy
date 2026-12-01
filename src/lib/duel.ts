@@ -15339,6 +15339,10 @@ export function sigilRoom(player: Player): number {
  * rồng kích 1 dấu ấn của phe nó: ấn mất, phe đó thu lại 1 mana. Sau đó, nếu nó là Điểu long nhỏ, nó đặt 1 ấn mới
  * (ô thành đầy thì thôi). Ấn của chính nó không tự kích; Điểu long nhỏ lên sau kích ấn cũ như mọi chim, rồng.
  */
+/** Quái kích ấn nhận vĩnh viễn (chủ game 01/12). */
+const SIGIL_ATK = 1;
+const SIGIL_SKILL = 1;
+
 function settleSigils(before: Duel, after: Duel): Duel {
   const seen = new Set(after.sigilSeen ?? []);
   const fresh: Array<{ side: Side; mon: FieldMon }> = [];
@@ -15358,11 +15362,19 @@ function settleSigils(before: Duel, after: Duel): Duel {
   const fired: [number, number] = [0, 0];
   const placed: [number, number] = [0, 0];
   const topped: [number, number] = [0, 0];
+  const gifted: [string[], string[]] = [[], []];
   for (const { side, mon } of fresh) {
     let player = next.players[side];
     if (NEST_KINDS.has(mon.cardId) && (player.sigils ?? 0) > 0) {
-      player = { ...player, sigils: (player.sigils ?? 0) - 1, orb: player.orb + 1 };
+      // Kích ấn (chủ game 01/12): thu lại 1 mana, và quái vừa kích ấn +1 công vĩnh viễn, +1 sát thương kỹ năng vĩnh viễn
+      // (`skillUp`: chỉ skill gây sát thương mới cộng). Mỗi ấn nổ 1 lần nên mỗi lần kích cộng đúng 1.
+      const field = player.field.map((unit) =>
+        unit?.uid === mon.uid ? { ...unit, atk: unit.atk + SIGIL_ATK, skillUp: (unit.skillUp ?? 0) + SIGIL_SKILL, raised: markRaised(unit, { atk: SIGIL_ATK }) } : unit,
+      ) as Player["field"];
+      player = { ...player, sigils: (player.sigils ?? 0) - 1, orb: player.orb + 1, field };
+      flashMon(mon.uid);
       fired[side] += 1;
+      gifted[side].push(cardOf(mon).name);
     }
     if (mon.cardId === DRAGON_BIRD && sigilRoom(player) > 0) {
       player = { ...player, sigils: (player.sigils ?? 0) + 1 };
@@ -15382,7 +15394,7 @@ function settleSigils(before: Duel, after: Duel): Duel {
   const name = monsterCard(DRAGON_BIRD)?.name ?? "Điểu long nhỏ";
   const lines: string[] = [];
   for (const side of [0, 1] as const) {
-    if (fired[side]) lines.push(`Dấu ấn ${name} kích hoạt: ${sideName(side)} thu lại ${fired[side]} mana.`);
+    if (fired[side]) lines.push(`Dấu ấn ${name} kích hoạt: ${sideName(side)} thu lại ${fired[side]} mana; ${gifted[side].join(", ")} +${SIGIL_ATK} công, +${SIGIL_SKILL} sát thương kỹ năng.`);
     if (placed[side]) lines.push(`${name} để lại dấu ấn trên sân.`);
     if (topped[side]) lines.push(`${name} đưa 1 lá rồng hoặc chim lên trên cùng xấp bài.`);
   }
