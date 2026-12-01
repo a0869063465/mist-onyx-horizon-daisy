@@ -1227,6 +1227,7 @@ export const PENDING_NOTES: string[] = [
   "Long thần hoàn tăng công từ 2 lên 3.",
   "Robot mini lấy 1 quái từ bộ bài lên tay (Cứu bồ): lá đó giờ hiện giữa màn hình rồi bay về tay như lúc rút bài.",
   "Robot mini lắp ghép: bấm Lắp ghép thì hiện bảng Chọn Long thần, rồi một sợi chỉ xanh lá mảnh nối Robot mini với Long thần cho tới khi tách ra. Long thần hoàn về dạng cơ bản sau khi đánh xong thì mới loé sáng, không loé sớm lúc đang lao vào.",
+  "Lắp ghép của Robot mini có hiệu ứng nhập lá: lá Robot mini nhấc khỏi ô, nhập vào Long thần hoàn, công và máu của Long thần chạy số lên màu xanh da trời, rồi lá về lại ô. Đối thủ cũng thấy.",
 ];
 
 function remarkOf(notes: string[]) {

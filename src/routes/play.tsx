@@ -2144,7 +2144,7 @@ function PlayPage() {
   const [drawLeave, setDrawLeave] = useState(false);
   /** K3 (chủ game 14/11): a spell used outside the reaction chain shows big in the middle of the board, then fades. */
   const [castShow, setCastShow] = useState<{ key: string; id: string } | null>(null);
-  const [equipShow, setEquipShow] = useState<{ key: string; spellId: string; uid: string; slot: string; from: "hand" | "foe"; atkFrom: number; atkTo: number; fromBlue: boolean } | null>(null);
+  const [equipShow, setEquipShow] = useState<{ key: string; spellId: string; uid: string; slot: string; from: "hand" | "foe"; atkFrom: number; atkTo: number; fromBlue: boolean; gearSeat?: string; gearUid?: string; rises?: Array<{ key: "hp" | "def" | "mdef"; from: number; to: number }> } | null>(null);
   // K4: việc đối thủ vừa làm (phép, kỹ năng); K5: bảng xác nhận trước khi mình dùng kỹ năng / phép.
   const [foeNote, setFoeNote] = useState<{ key: string; head: NoteHead; lines: string[] } | null>(null);
   const [useAsk, setUseAsk] = useState<{ head: NoteHead; lines: string[]; text?: string; go: () => void } | null>(null);
@@ -3648,8 +3648,47 @@ function PlayPage() {
       }
       return null;
     })();
+    // Lắp ghép (Robot mini, chủ game 01/12): lá Robot mini nhấc khỏi ô, nhập vào Long thần như lá trang bị; Long thần chạy số công, máu.
+    // Cả hai bên đều thấy (Robot mini luôn mở trên sân). Quái đang bị che của đối thủ thì giữ cách cũ.
+    const dockNow = (() => {
+      if (prev.mid !== duel.mid) return null;
+      for (const side of [0, 1] as const) {
+        const field = duel.players[side].field;
+        for (let index = 0; index < field.length; index += 1) {
+          const robot = field[index];
+          if (!robot?.dock || fieldMon(prev, robot.uid)?.dock) continue;
+          const dragon = field.find((unit) => unit?.uid === robot.dock);
+          const was = fieldMon(prev, robot.dock);
+          const at = field.findIndex((unit) => unit?.uid === robot.dock);
+          if (!dragon || !was || at < 0) continue;
+          if (side !== viewerNow && (seaVeiled(duel, viewerNow, dragon.uid) || duel.players[side].hats || dragon.lurk || robot.lurk)) return null;
+          const before = visibleStats(was, prev.players[side].field);
+          const after = visibleStats(dragon, field);
+          const rises = (["hp", "def", "mdef"] as const)
+            .map((key) => ({ key, from: key === "hp" ? was.hp : before[key], to: key === "hp" ? dragon.hp : after[key] }))
+            .filter((row) => row.to > row.from);
+          return {
+            key: `${duel.fx}:${dragon.uid}:${robot.uid}`,
+            spellId: "",
+            uid: dragon.uid,
+            slot: `${side}-${at}`,
+            from: side === viewerNow ? ("hand" as const) : ("foe" as const),
+            atkFrom: before.atk,
+            atkTo: after.atk,
+            fromBlue: Boolean(before.blueAtk),
+            gearSeat: `${side}-${index}`,
+            gearUid: robot.uid,
+            rises,
+          };
+        }
+      }
+      return null;
+    })();
     if (equipNow) {
       setEquipShow(equipNow);
+      playCue("equipMerge");
+    } else if (dockNow) {
+      setEquipShow(dockNow);
       playCue("equipMerge");
     }
     if (castNow?.cardId && !equipNow && prev.mid === duel.mid && duel.step !== "respond" && prev.step !== "respond") {
@@ -4210,7 +4249,7 @@ function PlayPage() {
         }
       : rawShown;
     // Nhập lá trang bị: số +N chỉ bay lên khi lá quái đã về ô, và không kèm video hồi máu (tia nổ của hiệu ứng mới thay).
-    if (equipNow && shown) for (const item of shown.floaters) if (item.heal) { item.hush = true; item.delay = EQUIP_MS / 1000; }
+    if ((equipNow || dockNow) && shown) for (const item of shown.floaters) if (item.heal) { item.hush = true; item.delay = EQUIP_MS / 1000; }
     // Đòn tông (chủ game 14/11): quái đánh quái lấy đà lùi nhẹ (WIND) rồi lao thẳng vào mục tiêu (RAM), tới nơi mới nổ.
     const WIND_MS = landing ? 150 : 0;
     const BOOM_PEAK_MS = 280;
@@ -10211,20 +10250,25 @@ function PlayPage() {
         ) : null}
         {equipShow ? (
           <>
-            <style>{`[data-uid="${equipShow.uid}"] .field-unit { visibility: hidden; }`}</style>
+            <style>{`[data-uid="${equipShow.uid}"] .field-unit${equipShow.gearUid ? `, [data-uid="${equipShow.gearUid}"] .field-unit` : ""} { visibility: hidden; }`}</style>
             <EquipShow
               key={equipShow.key}
               slot={equipShow.slot}
               from={equipShow.from}
-              tone={speedTone(equipShow.spellId)}
+              tone={equipShow.gearSeat ? "#4dc3ff" : speedTone(equipShow.spellId)}
               atkFrom={equipShow.atkFrom}
               atkTo={equipShow.atkTo}
               fromBlue={equipShow.fromBlue}
+              rises={equipShow.rises}
+              gearSeat={equipShow.gearSeat}
+              blueRise={Boolean(equipShow.gearSeat)}
               onEnd={() => setEquipShow((now) => (now?.key === equipShow.key ? null : now))}
             >
-              <span className="hand-card is-spell">
-                <CardFace spellId={equipShow.spellId} hand />
-              </span>
+              {equipShow.gearSeat ? null : (
+                <span className="hand-card is-spell">
+                  <CardFace spellId={equipShow.spellId} hand />
+                </span>
+              )}
             </EquipShow>
           </>
         ) : null}
