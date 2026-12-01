@@ -3751,7 +3751,7 @@ function PlayPage() {
         window.setTimeout(() => setSigilGlow((now) => (now === firedSide ? null : now)), 1700);
         setFoeNote({
           key: `sigil:${ping.id}`,
-          head: { name: "Điểu long ấn", tone: "#ffb347", icon: "round-star", kind: "passive", art: artSrc("dieu-long-nho"), who: tr("Điểu long nhỏ") },
+          head: { name: "Điểu long ấn", tone: "#ffb347", icon: "dieu-long-an", kind: "passive", art: artSrc("dieu-long-nho"), who: tr("Điểu long nhỏ") },
           lines: ["Chim hoặc rồng đồng minh triệu hồi sau đó kích ấn.", "Thu lại 1 mana."],
         });
         playLine("note", 0.12);
@@ -3770,7 +3770,7 @@ function PlayPage() {
           const form = monsterCard(ask.level >= 3 ? "te-giac-chien-binh" : "te-giac-hieu-thang");
           setFoeNote({
             key: `rhino:${ask.uid}:${ask.level}`,
-            head: { name: "Tiến hoá", tone: "#b58cff", icon: "round-star", kind: "passive", art: artSrc("te-giac-be-con", mon.level ?? 1), who: fieldName(mon) },
+            head: { name: "Tiến hoá", tone: "#b58cff", icon: "tien-hoa-te-giac", kind: "passive", art: artSrc("te-giac-be-con", mon.level ?? 1), who: fieldName(mon) },
             lines: [`Tiến hoá thành ${form?.name ?? ""}, tiêu hao 1 mana.`],
           });
           playLine("note", 0.12);
@@ -7545,7 +7545,7 @@ function PlayPage() {
           count={sheetCount(mon, allies)}
           countBadge={sheetBadge(mon, allies)}
           tag={{ stars: monsterCard(formOf(mon))?.stars }}
-          skills={morph ? [{ name: morph.name, kind: "spell", icon: "card-draw", text: morph.effect ?? "" }] : skillsOf(formOf(mon), monsterCard(formOf(mon))?.skill ?? "")}
+          skills={morph ? [{ name: morph.name, kind: "spell", icon: "bien-hoa", text: morph.effect ?? "" }] : skillsOf(formOf(mon), monsterCard(formOf(mon))?.skill ?? "")}
           actions={actions}
           note={note}
           onClose={onClose}
@@ -8583,7 +8583,7 @@ function PlayPage() {
               {slot.icons.map((icon) => (
                 <i key={icon.id} className={`wall-sigil${icon.fire ? " is-fire" : ""}`}>
                   <span className="sg-tile">
-                    <img src="/ui/skill/round-star.webp" alt="" draggable={false} />
+                    <img src="/ui/skill/dieu-long-an.webp" alt="" draggable={false} />
                   </span>
                   <b>x{icon.count}</b>
                 </i>
@@ -11456,7 +11456,7 @@ const COUNT_ICON: Record<string, string> = {
   "kazura": "hunting-bolas",
   "kizuran": "heart-shield",
   "ken-ngai": "butterfly",
-  "te-giac-be-con": "round-star",
+  "te-giac-be-con": "tien-hoa-te-giac",
   // Càng xinh đẹp (chủ game 29/11): số lớp đang có x/3, chung icon cho Harpie Lady và 3 chị em.
   "my-dieu-nhan": "beauty-sword",
   "harpie-chi-ca": "beauty-sword",
