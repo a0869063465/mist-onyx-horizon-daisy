@@ -239,6 +239,8 @@ export type Player = {
   stars: number;
   /** Lá biến hình đang giữ từ Biến hoá (chỉ 1 lá; lá do Transform tạo không tính). */
   dragonPick?: string;
+  /** Lá biến hình do Transform tạo (chủ game 01/12): mỗi id một mục, lá đó tốn 0 mana. Tính theo id, không vượt số lá cùng id trên tay. */
+  dragonFree?: string[];
   /** Lá Long thần hoàn trên tay đã biến thành Transform (trên sân có Long thần), trả lại khi Long thần rời sân. */
   dragonHeld?: PileMon[];
   starGems: number;
@@ -15097,9 +15099,42 @@ const DRAGON_HIGH: string[] = Object.values(DRAGON_HIGH_CARDS);
 /** Transform (A1): lá Long thần hoàn trên tay biến thành khi trên sân đã có Long thần hoàn (lá ngoài bộ, 0 mana). */
 export const DRAGON_TRANSFORM = "long-than-transform";
 const DRAGON_IDS = new Set<string>([...Object.values(DRAGON_CARDS), ...DRAGON_HIGH, DRAGON_TRANSFORM]);
+/** Mọi dạng biến hình (Transform chọn được cả 6, kể cả chưa đủ 3 sao; chủ game 01/12). */
+export function dragonAllForms(): string[] {
+  return [...DRAGON_LOW_FORMS, ...DRAGON_HIGH_FORMS];
+}
+
+/** Mục tiêu của Transform: Long thần hoàn nhận lá và dạng được chọn (`uid|lá`). Không có dạng thì chọn ngẫu nhiên. */
+export function transformCode(dragonUid: string, formId: string): string {
+  return `${dragonUid}|${formId}`;
+}
+
+/** Lá biến hình `id` trên tay của `player` là lá Transform tạo (0 mana). */
+export function dragonFreeCard(player: Player, id: string): boolean {
+  return (player.dragonFree ?? []).includes(id) && player.hand.includes(id);
+}
+
+/** Giữ danh sách lá 0 mana không vượt số lá cùng id còn trên tay. */
+function trimDragonFree(player: Player): Player {
+  const list = player.dragonFree ?? [];
+  if (!list.length) return player;
+  const left = new Map<string, number>();
+  for (const id of player.hand) left.set(id, (left.get(id) ?? 0) + 1);
+  const kept = list.filter((id) => {
+    const n = left.get(id) ?? 0;
+    if (n <= 0) return false;
+    left.set(id, n - 1);
+    return true;
+  });
+  return kept.length === list.length ? player : { ...player, dragonFree: kept.length ? kept : undefined };
+}
+
 /** Các dạng biến hình (không gồm Transform). */
+/** Chủ game 01/12: bảng 2 sao là Bạch hổ, Cuồng quyền, Phượng hoàng; Huy sư sang nhóm 3 sao (cùng Nguyệt quang, Kiếm vương). */
+const DRAGON_LOW_FORMS: string[] = [DRAGON_CARDS.tiger, DRAGON_CARDS.fist, DRAGON_HIGH_CARDS.phoenix];
+const DRAGON_HIGH_FORMS: string[] = [DRAGON_HIGH_CARDS.moon, DRAGON_HIGH_CARDS.blade, DRAGON_CARDS.lion];
 function dragonForms(state: Duel, side: Side): string[] {
-  return [...Object.values(DRAGON_CARDS), ...(state.players[side].stars >= 3 ? DRAGON_HIGH : [])];
+  return [...DRAGON_LOW_FORMS, ...(state.players[side].stars >= 3 ? DRAGON_HIGH_FORMS : [])];
 }
 const DRAGON_FROST = 2;
 const DRAGON_HEAL = 2;
@@ -15206,10 +15241,16 @@ function dropDragonCards(player: Player, all = false): Player {
   let you = player;
   if (all) {
     for (let index = you.hand.length - 1; index >= 0; index -= 1) if (isDragonCard(you.hand[index])) you = dropHandCard(you, index);
-    return you;
+    return { ...you, dragonFree: undefined };
   }
-  const at = player.dragonPick ? player.hand.lastIndexOf(player.dragonPick) : -1;
-  return at >= 0 ? dropHandCard(you, at) : you;
+  // Lá của Biến hoá bị thay: bỏ lá đó, không bỏ lá 0 mana do Transform tạo (cùng id thì bỏ bản không miễn phí trước).
+  const id = player.dragonPick;
+  if (!id) return you;
+  const same = player.hand.map((card, at) => (card === id ? at : -1)).filter((at) => at >= 0);
+  if (!same.length) return you;
+  const freeN = Math.min((player.dragonFree ?? []).filter((card) => card === id).length, same.length);
+  if (freeN >= same.length) return you;
+  return trimDragonFree(dropHandCard(you, same[same.length - 1]!));
 }
 
 /** Trả lời Biến hoá: `cardId` là lá chọn; null hoặc không hợp lệ (hết giờ) thì lấy ngẫu nhiên. Lá mới thay lá cũ. */
@@ -15321,22 +15362,30 @@ function castDragon(state: Duel, side: Side, handIndex: number, targetUid: strin
     return note(state, `${card.name} chưa dùng được lúc này.`);
   }
   const dragons = sideDragons(state, side);
-  const dragon = dragons.find((mon) => mon.uid === targetUid) ?? dragons[0]!;
+  const [aimUid, formPick] = (targetUid ?? "").split("|");
+  const dragon = dragons.find((mon) => mon.uid === aimUid) ?? dragons[0]!;
   const before = player.stars;
-  const tolled = Boolean(player.tolls?.[handIndex]);
-  const bill = playBill(card.gems, tolled, player.orb, player.flask);
+  // Lá do Transform tạo (chủ game 01/12): 0 mana.
+  const free = id !== DRAGON_TRANSFORM && dragonFreeCard(player, id);
+  const gems = free ? 0 : card.gems;
+  const tolled = free ? false : Boolean(player.tolls?.[handIndex]);
+  const bill = playBill(gems, tolled, player.orb, player.flask);
   if (bill) return note(state, bill);
-  const paid = payPlayed(player, card.gems, tolled);
-  if (!paid) return note(state, `Cần ${card.gems} gem.`);
-  const dropped = dropHandCard(paid, handIndex);
-  const kept = id === player.dragonPick && !dropped.hand.includes(id) ? { ...dropped, dragonPick: undefined } : dropped;
+  const paid = payPlayed(player, gems, tolled);
+  if (!paid) return note(state, `Cần ${gems} gem.`);
+  const freeList = [...(paid.dragonFree ?? [])];
+  if (free) freeList.splice(freeList.indexOf(id), 1);
+  const dropped = trimDragonFree({ ...dropHandCard(paid, handIndex), dragonFree: freeList.length ? freeList : undefined });
+  const freeLeft = (dropped.dragonFree ?? []).filter((card) => card === id).length;
+  const kept = id === player.dragonPick && dropped.hand.filter((card) => card === id).length <= freeLeft ? { ...dropped, dragonPick: undefined } : dropped;
   let next = pingStars(patch(state, side, kept), side, before, paid.stars);
   // Transform (chủ game 28/11): tạo 1 dạng biến đổi bất kỳ của Long thần hoàn lên tay; lá này không tính vào lá Biến hoá.
   if (id === DRAGON_TRANSFORM) {
-    const forms = dragonForms(next, side);
-    const pick = forms[Math.floor(Math.random() * forms.length)]!;
+    // Chủ game 01/12: chọn 1 trong cả 6 dạng (kể cả chưa đủ 3 sao), lá tạo ra tốn 0 mana. Không chọn thì ngẫu nhiên.
+    const forms = dragonAllForms();
+    const pick = formPick && forms.includes(formPick) ? formPick : forms[Math.floor(Math.random() * forms.length)]!;
     const hands = next.players[side];
-    next = patch(next, side, { ...hands, hand: [...hands.hand, pick], tolls: [...handTolls(hands), false] });
+    next = patch(next, side, { ...hands, hand: [...hands.hand, pick], tolls: [...handTolls(hands), false], dragonFree: [...(hands.dragonFree ?? []), pick] });
     flashMon(dragon.uid);
     const done = note(next, actNotice(card.name, [`${cardOf(dragon).name} tạo lá ${spellCard(pick)?.name ?? "biến hình"} lên tay`]), "spell");
     return done.step === "respond" ? keep(done) : done;

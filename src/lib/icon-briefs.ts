@@ -306,7 +306,7 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "harpie-me-hoac":
         return ["Chọn 1 Harpie Lady phát động", "Quái địch đánh thường vào 1 đồng minh", "Được chọn chính cô"];
       case "long-than-transform":
-        return ["Chọn 1 Long thần, tạo 1 dạng biến đổi bất kỳ lên tay", "Tự thành lá Long thần khi Long thần rời sân"];
+        return ["Tạo lên tay 1 trong 6 dạng biến đổi của long thần", "Dạng đó tốn 0 mana"];
       case "long-than-phuong-hoang":
         return ["Ban đòn đánh phép cho Long thần", "Và tăng cho nó 4 thủ đến đòn đánh tiếp theo"];
       case "long-than-nguyet-quang":

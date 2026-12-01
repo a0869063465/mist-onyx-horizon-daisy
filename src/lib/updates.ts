@@ -1225,6 +1225,11 @@ export const PENDING_NOTES: string[] = [
   "9 skill có icon vẽ riêng: Cứu bồ, Điểu long ấn, Biến hoá, Tinh linh hộ mệnh, Thổi bay, Thế thân trên tay, Điều động, Tiến hoá của Tê giác và Chị em.",
   "Robot mini: công 0, thủ 2, thủ phép 2, máu 3. Cứu bồ: có Long thần hoàn hoặc Robot mini trên sân thì được triệu hồi lá còn lại như 1 lần triệu hồi thêm trong lượt. Thêm skill Lắp ghép: gắn vào 1 Long thần hoàn, Long thần +1 công, +1 máu.",
   "Long thần hoàn tăng công từ 2 lên 3.",
+  "Robot mini lấy 1 quái từ bộ bài lên tay (Cứu bồ): lá đó giờ hiện giữa màn hình rồi bay về tay như lúc rút bài.",
+  "Robot mini lắp ghép: bấm Lắp ghép thì hiện bảng Chọn Long thần, rồi một sợi chỉ xanh lá mảnh nối Robot mini với Long thần cho tới khi tách ra. Long thần hoàn về dạng cơ bản sau khi đánh xong thì mới loé sáng, không loé sớm lúc đang lao vào.",
+  "Lắp ghép của Robot mini có hiệu ứng nhập lá: lá Robot mini nhấc khỏi ô, nhập vào Long thần hoàn, công và máu của Long thần chạy số lên màu xanh da trời, rồi lá về lại ô. Đối thủ cũng thấy.",
+  "Biến hoá của Long thần hoàn: dưới 3 sao mời 2 trong Bạch hổ long thần, Cuồng quyền long thần và Phượng hoàng long thần. Huy sư long thần chuyển sang nhóm dạng mới khi đủ 3 sao.",
+  "Transform cho chọn 1 trong 6 dạng biến đổi của Long thần hoàn, dạng đó tốn 0 mana. Lá này không tính vào các lá biến hoá khác và tự biến thành lá Long thần hoàn khi Long thần rời sân.",
 ];
 
 function remarkOf(notes: string[]) {
