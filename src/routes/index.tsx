@@ -5,6 +5,7 @@ import { useMail } from "@/lib/mail-box";
 import { missionsReady, onMissions } from "@/lib/mission-store";
 import { usePulse } from "@/lib/friend-state";
 import { useEffect, useRef, useState } from "react";
+import { dropSheetBack } from "@/lib/sheet-return";
 import "@/home-lobby.css";
 import { useStars } from "@/lib/shop";
 import { artSrc } from "@/lib/catalog";
@@ -14,6 +15,7 @@ import { loadFriendMatch } from "@/lib/friend-state";
 import { START_RANK, rankFrame, rankLabel } from "@/lib/rank";
 import { playerId } from "@/lib/friend-state";
 import { FriendProfile } from "@/components/friend-profile";
+import { ACCOUNT_EVENT, accountCover, savedAccount } from "@/lib/account-store";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [{ name: "theme-color", content: "#0b1b2c" }] }),
@@ -59,6 +61,8 @@ function Home() {
   const stars = useStars();
   const picker = useRef<HTMLDialogElement>(null);
   const [selectedMode, setSelectedMode] = useState<LobbyMode>("quick");
+  // Về menu chính thì bỏ nơi cũ của màn Sở hữu (để Build deck, Cửa hàng mở từ menu không nhảy về Kho bài).
+  useEffect(() => dropSheetBack(), []);
   useEffect(() => {
     const saved = localStorage.getItem("clash-play-mode");
     if (localStorage.getItem("clash-home-ranked") === "1") setSelectedMode("ranked");
@@ -110,10 +114,18 @@ function Home() {
   }
   const [mine, setMine] = useState<string | null>(null);
   const [face, setFace] = useState<string | null>(null);
+  const [myName, setMyName] = useState<string | null>(null);
   useEffect(() => {
-    const book = loadBook();
-    const entry = book.decks.find(row => row.n === book.active) ?? book.decks[0];
-    setFace(entry ? coverOf(entry) : null);
+    // Ảnh đại diện: avatar của tài khoản; chưa có thì ảnh bìa bộ bài đang dùng (chủ game 30/11).
+    const show = () => {
+      const book = loadBook();
+      const entry = book.decks.find(row => row.n === book.active) ?? book.decks[0];
+      setFace(accountCover() ?? (entry ? coverOf(entry) : null));
+      setMyName(savedAccount()?.displayName ?? null);
+    };
+    show();
+    window.addEventListener(ACCOUNT_EVENT, show);
+    return () => window.removeEventListener(ACCOUNT_EVENT, show);
   }, []);
   const mails = useMail();
   const friends = usePulse();
@@ -184,7 +196,7 @@ function Home() {
           <b className="lobby-coin-num" style={{ left: h(280), top: h(-107), fontSize: h(45) }} title={tr("Sao hiếm — sắp có")}>0</b>
 
           <button type="button" className="lobby-profile" onClick={() => { playUi("select"); setMine(playerId()); }} aria-label={tr("Hồ sơ")}>
-            <span className="lobby-name" style={{ top: h(4), right: h(172), fontSize: h(56) }}>{tr("Người chơi")}</span>
+            <span className="lobby-name" style={{ top: h(4), right: h(172), fontSize: h(56) }}>{myName ? myName : tr("Người chơi")}</span>
             <span className="lobby-rank" style={{ top: h(76), right: h(165), fontSize: h(49) }}>{tr(rankLabel(START_RANK.tier, START_RANK.level))}</span>
             {(() => {
               // Ô trống của khung khớp đúng chỗ ảnh đại diện (102 đơn vị), khung nhô ra ngoài theo tỉ lệ.

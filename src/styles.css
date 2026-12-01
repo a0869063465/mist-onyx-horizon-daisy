@@ -7346,6 +7346,7 @@ button.watch-back {
 }
 .msheet-desc b.ink-sheet-hp { color: #3ddc6a; }
 .msheet-desc b.ink-sheet-evo { color: #ff7ad9; }
+.msheet-desc b.ink-sheet-boost { color: #ffb800; }
 .msheet-desc b.ink-sheet-clean { color: #6fb6ff; }
 .msheet-desc b.ink-sheet-mute { color: #c3c8d2; }
 
@@ -13384,7 +13385,7 @@ img, video, canvas, svg { -webkit-user-drag: none; user-drag: none; }
 .cx-tool .cv-tool-count { top: -4%; right: -4%; }
 .cx .cx-drop { left: 6.3%; right: 6.3%; top: 21.2%; max-height: 62%; }
 .cx .cv-pool {
-  position: absolute; left: 6.1%; width: 87.5%; top: 21.4%; height: 64.2%;
+  position: absolute; z-index: 1; left: 6.1%; width: 87.5%; top: 21.4%; height: 64.2%;
   padding: calc(1 * var(--cqw)) 0 calc(4 * var(--cqw)); border: 0; background: none; box-shadow: none; overflow-y: auto; scrollbar-width: none;
 }
 .cx .cv-pool::-webkit-scrollbar { display: none; }
@@ -14376,6 +14377,9 @@ img, video, canvas, svg { -webkit-user-drag: none; user-drag: none; }
 .act-note.is-ask { animation: an-pop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.25) both; }
 @keyframes an-pop { from { opacity: 0; scale: 0.86; } to { opacity: 1; scale: 1; } }
 .an-btns { display: flex; gap: 0.6rem; margin-top: 0.55rem; padding: 0 0.3rem; }
+/* Bảng chỉ có OK: nút cỡ bằng một nút trong bảng OK/Huỷ, nằm giữa. */
+.an-btns.is-solo { justify-content: center; }
+.an-btns.is-solo .an-btn { flex: 0 0 calc(50% - 0.3rem); }
 .an-btn {
   flex: 1;
   min-height: 2.5rem;
@@ -15181,6 +15185,29 @@ html[data-flatfx] .turn-sword video { mix-blend-mode: screen; }
 .card-dust-fx { position: fixed; pointer-events: none; }
 html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 @keyframes dust-fade { 0%, 16% { opacity: 1; } 100% { opacity: 0; } }
+/* Hồ sơ của mình: bấm ảnh đại diện để đổi avatar (chủ game 30/11). */
+.fp-change { position: absolute; inset: 0; z-index: 2; padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fp-change::after { content: ""; position: absolute; right: -0.15rem; bottom: 0.1rem; width: 1.15rem; height: 1.15rem; border-radius: 50%; border: 1px solid #e9b758; background: #0d1a3c url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23f0c060' d='M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z'/></svg>") center / 62% no-repeat; }
+.fp-change-note { position: absolute; left: 50%; top: 5.5rem; z-index: 6; transform: translateX(-50%); margin: 0; padding: 0.3rem 0.7rem; border: 1px solid #e9b758; border-radius: 0.5rem; background: #0a1a2ce8; color: #ffd9a0; font-size: 0.8rem; }
+
+.os-card.is-fan { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* Icon xoay vòng (Máy quay thưởng): các icon xếp chồng lộ mép phía sau, số nhỏ ở góc cho biết đang xem ô nào. */
+.sk3d.is-cycle .sk3d-gem::before,
+.sk3d.is-cycle .sk3d-gem::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 50%; background: var(--deep); border: 0.14rem solid var(--ring); opacity: 0.75; }
+.sk3d.is-cycle .sk3d-gem::before { transform: translate(0.34rem, -0.34rem); }
+.sk3d.is-cycle .sk3d-gem::after { transform: translate(0.68rem, -0.68rem); opacity: 0.5; }
+.sk3d-count { position: absolute; right: -0.15rem; bottom: -0.15rem; z-index: 4; padding: 0 0.28rem; border-radius: 0.6rem; background: #14102a; border: 0.08rem solid var(--ring); color: #fff; font-size: 0.62rem; font-weight: 800; line-height: 1.25; pointer-events: none; }
+/* Vỏ chung của bảng lá có tab (chủ game 01/12): khung đứng yên khi chuyển tab, cao theo nội dung, tối đa bằng màn hình rồi cuộn. */
+.os-back { display: block; }
+/* Mép trên khung neo cố định theo chiều cao của tab Sở hữu (đặt giữa màn), các tab khác giãn xuống từ đó. */
+.os-wrap { position: absolute; left: 50%; margin-left: calc(min(100vw, 600px) / -2); top: calc(50% - var(--wu) * 472.5 - var(--lift, 0px)); max-height: calc(50% + var(--wu) * 472.5 - 14px + var(--lift, 0px)); display: flex; flex-direction: column; transition: top 0.28s cubic-bezier(.3,.7,.3,1); }
+.os { min-height: 0; max-height: 100%; transition: height 0.28s cubic-bezier(.3,.7,.3,1); }
+.os-free { position: absolute; left: calc(var(--u) * 62); right: calc(var(--u) * 62); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.os-free::-webkit-scrollbar { display: none; }
+.msheet.os-msheet { width: auto; max-height: none; overflow: visible; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.msheet.os-msheet:not([class*="is-slide"]) { animation: none; }
+.os-msheet .msheet-desc { max-height: none; overflow: visible; }
+.os-free-in { position: relative; padding: 0.6rem 0 0.2rem; }
 
 /* Chọn flow để chặn khi đòn đa mục tiêu (chủ game 1/12): vòng đánh dấu flow đang nhắm, mũi tên đổi flow, nút Chặn. */
 .lane-block { position: absolute; inset: 0; z-index: 60; pointer-events: none; }

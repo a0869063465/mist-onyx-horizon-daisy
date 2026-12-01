@@ -1,10 +1,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { ExchangeAsk, ExchangeBox, ExchangeShow, SetPanel, SetPrize, StatShow, type Opened } from "@/components/collection/album-panels";
-import { AlbumPic, BOOK_X, COVER_CUT, AppraiseBox, CardsIcon, RarityBadge, albumTitle } from "@/components/collection/album-parts";
+import { AlbumPic, BOOK_X, COVER_CUT, CardsIcon, RarityBadge, albumTitle } from "@/components/collection/album-parts";
 import { CardMonsterSheet, SpellSheet } from "@/components/game/card-sheets";
 import { neighbour } from "@/lib/swipe";
 import { FORMS, copyCap, monsterCard } from "@/lib/catalog";
-import { albumPages, awaitsAppraisal, cardName, cardNumbers, formatNo, rarityOf, setsOf, type Album, type AlbumCard, type CardSet, type PageItem } from "@/lib/collection";
+import { albumPages, cardName, cardNumbers, formatNo, rarityOf, setsOf, type Album, type AlbumCard, type CardSet, type PageItem } from "@/lib/collection";
 import { tr } from "@/lib/i18n";
 import { loadRates, ownedCount, useStars, type Rates, type Tier } from "@/lib/shop";
 
@@ -55,6 +55,7 @@ export function AlbumBook({
   onExchange,
   onClaim,
   onClose,
+  onSheet,
 }: {
   album: Album;
   from: DOMRect | null;
@@ -67,6 +68,8 @@ export function AlbumBook({
   onExchange: (id: string) => boolean;
   onClaim: (set: CardSet) => number;
   onClose: () => void;
+  /** Mở sẵn màn của lá này (về từ Mua pack / Build deck). */
+  onSheet?: string;
 }) {
   // A character album shows its cards plainly: the sets framed in the environment albums are not repeated there.
   const pages = useMemo(() => albumPages(album, album.group === "char" ? [] : sets), [album, sets]);
@@ -78,7 +81,7 @@ export function AlbumBook({
   const [turn, setTurn] = useState<Turn | null>(null);
   const [burst, setBurst] = useState<string | null>(null);
   const [panel, setPanel] = useState<Opened | null>(null);
-  const [sheet, setSheet] = useState<string | null>(null);
+  const [sheet, setSheet] = useState<string | null>(onSheet ?? null);
   const [pending, setPending] = useState<Set<string>>(() => new Set(fresh.filter((id) => here.has(id))));
   const [arriving, setArriving] = useState<string[]>([]);
   const [stat, setStat] = useState<{ from: number; to: number } | null>(null);
@@ -279,7 +282,6 @@ export function AlbumBook({
     ) : (
       <>
         {ownedCount(id) < copyCap(id) ? <ExchangeBox id={id} onAsk={setAsk} /> : null}
-        {awaitsAppraisal(id, owned) ? <AppraiseBox id={id} /> : null}
       </>
     );
   const badgeFor = (id: string) => <RarityBadge id={id} />;
@@ -338,9 +340,9 @@ export function AlbumBook({
       ) : null}
       {sheet ? (
         monsterCard(sheet) ? (
-          <CardMonsterSheet place="collection" id={sheet} aside={asideFor(sheet)} asideFor={asideFor} badge={badgeFor(sheet)} badgeFor={badgeFor} onClose={() => setSheet(null)} onSwipe={swipeSheet} />
+          <CardMonsterSheet place="collection" from="album" id={sheet} aside={asideFor(sheet)} asideFor={asideFor} badge={badgeFor(sheet)} badgeFor={badgeFor} onClose={() => setSheet(null)} onSwipe={swipeSheet} />
         ) : (
-          <SpellSheet place="collection" id={sheet} aside={asideFor(sheet)} asideFor={asideFor} badge={badgeFor(sheet)} badgeFor={badgeFor} onClose={() => setSheet(null)} onSwipe={swipeSheet} />
+          <SpellSheet place="collection" from="album" id={sheet} aside={asideFor(sheet)} asideFor={asideFor} badge={badgeFor(sheet)} badgeFor={badgeFor} onClose={() => setSheet(null)} onSwipe={swipeSheet} />
         )
       ) : null}
       {ask ? <ExchangeAsk id={ask} albums={albums} onCancel={() => setAsk(null)} onConfirm={() => buy(ask)} /> : null}

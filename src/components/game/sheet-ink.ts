@@ -8,6 +8,7 @@ type Ink =
   | "sheet-mute"
   | "sheet-hp"
   | "sheet-evo"
+  | "sheet-boost"
   | "sheet-clean";
 
 /**
@@ -40,6 +41,8 @@ const RULES: Array<{ ink: Ink; re: RegExp }> = (
       re: String.raw`hồi\s+(?:đầy\s+|\d+\s*)?máu(?:\s+tối đa)?|${NUM}máu(?:\s+tối đa)?${AFTER}`,
     },
     { ink: "sheet-evo", re: String.raw`tiến ho[áa]` },
+    // Cường hoá: vàng (chủ game 01/12).
+    { ink: "sheet-boost", re: String.raw`cường ho[áa]` },
     {
       ink: "sheet-mute",
       re: String.raw`không\s+(?:thể|được)\s+(?:hành động|tấn công|chặn|phản đòn|di chuyển|dùng (?:kỹ năng|skill|phép))`,

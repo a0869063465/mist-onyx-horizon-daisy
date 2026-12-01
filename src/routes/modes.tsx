@@ -29,6 +29,7 @@ import { fakeIds } from "@/lib/owned-cards";
 import { joinRoom, leaveQueue, openRoom, seekMatch, type NetDeck } from "@/lib/net-room";
 import { inviteFriend } from "@/lib/friends";
 import { loadFriendMatch, PLAYER_NAME, playerId, setFriendMatch, type FriendMatch } from "@/lib/friend-state";
+import { savedAccount } from "@/lib/account-store";
 
 export const Route = createFileRoute("/modes")({ component: DeckSelectPage });
 
@@ -536,7 +537,7 @@ function DeckSelectPage() {
 /** A deck as a room gets it: the cards, with its name and cover for the VS screen (chủ game 22/10). */
 function netDeck(row: DeckEntry): NetDeck {
   const cards = cardsOf(row);
-  return { ...cards, fake: fakeIds([...cards.monsters, ...cards.spells]), name: row.name, cover: coverOf(row), pid: playerId() };
+  return { ...cards, fake: fakeIds([...cards.monsters, ...cards.spells]), name: row.name, cover: coverOf(row), pid: playerId(), avatar: savedAccount()?.avatar ?? undefined };
 }
 
 /**

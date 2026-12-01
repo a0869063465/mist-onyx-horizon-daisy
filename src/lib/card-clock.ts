@@ -637,15 +637,15 @@ export const CARD_CLOCK: Record<string, CardClock> = {
     "kind": "monster",
     "stars": 1,
     "mana": 2,
-    "atk": 3,
+    "atk": 2,
     "def": 1,
     "mdef": 1,
-    "hp": 3,
+    "hp": 4,
     "text": "784d23da",
     "added": "2026-11-29",
     "powerAt": null,
     "powerTone": null,
-    "shiftAt": "2026-11-30"
+    "shiftAt": "2026-12-01"
   },
   "qua-trung-sinh-menh": {
     "kind": "monster",
@@ -1733,11 +1733,11 @@ export const CARD_CLOCK: Record<string, CardClock> = {
     "def": 0,
     "mdef": 0,
     "hp": 0,
-    "text": "adf94ff0",
+    "text": "3d0dfe3c",
     "added": null,
     "powerAt": null,
     "powerTone": null,
-    "shiftAt": null
+    "shiftAt": "2026-11-30"
   },
   "trai-tim-thien-su": {
     "kind": "spell",
@@ -1747,11 +1747,11 @@ export const CARD_CLOCK: Record<string, CardClock> = {
     "def": 0,
     "mdef": 0,
     "hp": 0,
-    "text": "1691d7fa",
+    "text": "249bc83d",
     "added": null,
     "powerAt": null,
     "powerTone": null,
-    "shiftAt": null
+    "shiftAt": "2026-11-30"
   },
   "guong-ky-uc": {
     "kind": "spell",
@@ -1761,11 +1761,11 @@ export const CARD_CLOCK: Record<string, CardClock> = {
     "def": 0,
     "mdef": 0,
     "hp": 0,
-    "text": "41f6d8c2",
+    "text": "3c3007ae",
     "added": null,
     "powerAt": null,
     "powerTone": null,
-    "shiftAt": null
+    "shiftAt": "2026-11-30"
   },
   "kinh-van-hoa": {
     "kind": "spell",
@@ -1775,11 +1775,11 @@ export const CARD_CLOCK: Record<string, CardClock> = {
     "def": 0,
     "mdef": 0,
     "hp": 0,
-    "text": "e69f942c",
+    "text": "346479bd",
     "added": null,
     "powerAt": "2026-11-29",
     "powerTone": "up",
-    "shiftAt": "2026-11-29"
+    "shiftAt": "2026-11-30"
   },
   "giap-va-vuot": {
     "kind": "spell",
@@ -1789,11 +1789,11 @@ export const CARD_CLOCK: Record<string, CardClock> = {
     "def": 0,
     "mdef": 0,
     "hp": 0,
-    "text": "fe174574",
+    "text": "dcb9343",
     "added": null,
     "powerAt": null,
     "powerTone": null,
-    "shiftAt": null
+    "shiftAt": "2026-11-30"
   },
   "thoi-bay": {
     "kind": "spell",
@@ -1803,11 +1803,11 @@ export const CARD_CLOCK: Record<string, CardClock> = {
     "def": 0,
     "mdef": 0,
     "hp": 0,
-    "text": "1ab0cad1",
+    "text": "fc209396",
     "added": null,
     "powerAt": null,
     "powerTone": null,
-    "shiftAt": null
+    "shiftAt": "2026-11-30"
   },
   "me-hoac": {
     "kind": "spell",
@@ -1817,11 +1817,11 @@ export const CARD_CLOCK: Record<string, CardClock> = {
     "def": 0,
     "mdef": 0,
     "hp": 0,
-    "text": "41618866",
+    "text": "4fac2a5",
     "added": null,
     "powerAt": null,
     "powerTone": null,
-    "shiftAt": null
+    "shiftAt": "2026-11-30"
   },
   "roi-dien": {
     "kind": "spell",
@@ -1831,11 +1831,11 @@ export const CARD_CLOCK: Record<string, CardClock> = {
     "def": 0,
     "mdef": 0,
     "hp": 0,
-    "text": "943586c9",
+    "text": "f0eb8a50",
     "added": null,
     "powerAt": null,
     "powerTone": null,
-    "shiftAt": null
+    "shiftAt": "2026-11-30"
   },
   "bao-ho": {
     "kind": "spell",
@@ -1845,11 +1845,11 @@ export const CARD_CLOCK: Record<string, CardClock> = {
     "def": 0,
     "mdef": 0,
     "hp": 0,
-    "text": "d268e1bf",
+    "text": "989de5aa",
     "added": null,
     "powerAt": null,
     "powerTone": null,
-    "shiftAt": null
+    "shiftAt": "2026-11-30"
   },
   "dau-an-phuong-hoang": {
     "kind": "spell",
@@ -1859,11 +1859,11 @@ export const CARD_CLOCK: Record<string, CardClock> = {
     "def": 0,
     "mdef": 0,
     "hp": 0,
-    "text": "a103dfa9",
+    "text": "869939fd",
     "added": null,
     "powerAt": null,
     "powerTone": null,
-    "shiftAt": null
+    "shiftAt": "2026-11-30"
   },
   "tan-cong-than-toc": {
     "kind": "spell",
@@ -1873,10 +1873,10 @@ export const CARD_CLOCK: Record<string, CardClock> = {
     "def": 0,
     "mdef": 0,
     "hp": 0,
-    "text": "9d704063",
+    "text": "9a37d5dc",
     "added": null,
     "powerAt": null,
     "powerTone": null,
-    "shiftAt": null
+    "shiftAt": "2026-11-30"
   }
 };

@@ -61,8 +61,13 @@ test("Chọn 1 quái: lên tay, bộ bài bớt 1, xáo bài, hết câu hỏi",
   assert.equal(next.players[0].order.filter((k) => k === "monster").length, next.players[0].monsterDeck.length);
 });
 
-test("Deck 7 quái ngoài Robot: không mời", () => {
-  const next = D.summon(board([R, A, A, A, B, B, B, C]), 0, 0);
+test("Deck 8 quái 3 loại ngoài Robot (chủ game 01/12): vẫn mời", () => {
+  const next = D.summon(board([R, A, A, A, B, B, B, C, C]), 0, 0);
+  assert.equal(next.rescueAsk?.[0]?.picks.length, 3);
+});
+
+test("Deck 9 quái ngoài Robot: không mời", () => {
+  const next = D.summon(board([R, A, A, A, B, B, B, C, C, C]), 0, 0);
   assert.equal(next.rescueAsk ?? null, null);
 });
 
@@ -112,6 +117,58 @@ test("Máy chọn lá dùng được (đủ sao, mana, ô trống) thay vì lá 
   const next = D.aiAnswerAsk({ ...s, mode: "ai" });
   assert.ok(next.players[1].reserve.some((c) => c.id === X));
   assert.ok(!next.players[1].reserve.some((c) => c.id === three));
+});
+
+const L = "long-than-hoan";
+/** Robot mini lên sân (đã trả lời Cứu bồ nếu có), tay có Long thần hoàn, đủ sao/mana, nhường lượt đã xong: vẫn là lượt bên 0. */
+function afterRobot(monsters, extra = {}) {
+  let s = board(monsters, { stars: 2, orb: 5, ...extra });
+  s = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, reserve: [...p.reserve, { id: L, hp: 4, maxHp: 4 }] } : p)) };
+  s = D.summon(s, 0, 0);
+  if (s.rescueAsk?.length) s = D.answerRescue(s, s.rescueAsk[0].picks[0]);
+  return { ...s, turn: 0, step: "main", pending: null, hold: null };
+}
+const dragonAt = (s) => s.players[0].reserve.findIndex((c) => c.id === L);
+
+test("Long thần hoàn trên tay: triệu hồi thêm lần thứ 2 trong lượt sau Robot mini, vẫn tốn 1 mana", () => {
+  const s = afterRobot([R, A, B, L]);
+  assert.equal(s.players[0].summons, 1);
+  assert.equal(s.players[0].extraSummon, true);
+  const orb = s.players[0].orb;
+  const next = D.summon(s, dragonAt(s), 1);
+  assert.equal(next.players[0].field[1]?.cardId, L, next.log?.[0]);
+  assert.equal(next.players[0].orb, orb - 1);
+  assert.equal(next.players[0].extraSummon, false);
+});
+
+test("Cách A: bộ bài không đạt điều kiện Cứu bồ (4 loại) vẫn được triệu hồi thêm Long thần hoàn", () => {
+  const s = afterRobot([R, A, B, C, X]);
+  assert.equal(s.rescueAsk ?? null, null);
+  const next = D.summon(s, dragonAt(s), 1);
+  assert.equal(next.players[0].field[1]?.cardId, L);
+});
+
+test("Lượt thêm chỉ cho Long thần hoàn, quái khác vẫn bị chặn", () => {
+  let s = afterRobot([R, A, B, L]);
+  s = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, reserve: [...p.reserve, { id: X, hp: 3, maxHp: 3 }] } : p)) };
+  const at = s.players[0].reserve.findIndex((c) => c.id === X);
+  const next = D.summon(s, at, 1);
+  assert.equal(next.players[0].field[1] ?? null, null);
+});
+
+test("Chỉ 1 lần thêm: Long thần hoàn thứ 2 không triệu hồi được nữa", () => {
+  let s = afterRobot([R, A, B, L]);
+  s = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, reserve: [...p.reserve, { id: L, hp: 4, maxHp: 4 }] } : p)) };
+  s = D.summon(s, dragonAt(s), 1);
+  s = { ...s, turn: 0, step: "main", pending: null, hold: null };
+  const next = D.summon(s, dragonAt(s), 2);
+  assert.equal(next.players[0].field[2] ?? null, null);
+});
+
+test("Vẫn cần đủ 2 sao", () => {
+  const s = afterRobot([R, A, B, L], { stars: 1 });
+  const next = D.summon(s, dragonAt(s), 1);
+  assert.equal(next.players[0].field[1] ?? null, null);
 });
 
 await server.close();

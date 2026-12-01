@@ -3181,6 +3181,35 @@ test("Tấn công thần tốc (29/11): đáp lại bất kỳ chuỗi nào, n�
   assert.ok(D.rushSkills(rich, 0, uid(rich, 0, 1), uid(rich, 1, 0)).length > 0, "đủ mana: có Hơi thở rồng");
 });
 
+test("Song sát / Tấn công thần tốc (01/12): chọn đồng minh trước, đòn thiếu mana (kể cả sau đòn trước) thì ẩn", () => {
+  let s = board({ 0: ["rong-con", { atk: 3 }], 1: ["rong-con", { atk: 3 }] }, { 0: ["khong-lo-mot-mat", { hp: 30, maxHp: 30, def: 0, mdef: 0 }] });
+  const mk = (orb, card) => ({ ...s, players: s.players.map((p, i) => ({ ...p, orb, flask: 0, hand: i === 0 ? [card] : [], tolls: [] })) });
+  const a = uid(s, 0, 0);
+  const b = uid(s, 0, 1);
+  const foe = uid(s, 1, 0);
+  // Tấn công thần tốc 0 mana: đánh thường luôn có; skill chỉ khi đủ mana.
+  assert.deepEqual(D.duoSkills(mk(0, D.RUSH_CARD), 0, 0, a, []), ["atk"], "0 mana: chỉ đánh thường");
+  assert.ok(D.duoSkills(mk(3, D.RUSH_CARD), 0, 0, a, []).length > 1, "đủ mana: có skill");
+  // Song sát tốn 1 (giảm từ 2 ngày 1/12): mana trừ trước khi tính skill.
+  assert.deepEqual(D.duoSkills(mk(1, D.DUO_CARD), 0, 0, a, []), ["atk"], "1 mana trả lá, hết mana cho skill");
+  assert.ok(D.duoSkills(mk(5, D.DUO_CARD), 0, 0, a, []).length > 1, "dư mana: có skill");
+  // Đã chọn đánh thường cho quái 1 thì quái 2 giữ nguyên; đã chọn skill tốn mana thì quái 2 mất skill khi không đủ cho cả hai.
+  let seen = false;
+  for (let orb = 1; orb <= 9; orb += 1) {
+    const st = mk(orb, D.DUO_CARD);
+    const first = D.duoSkills(st, 0, 0, a, []).filter((act) => act !== "atk");
+    const afterAtk = D.duoSkills(st, 0, 0, b, [{ uid: a, act: "atk" }]);
+    for (const act of first) {
+      const afterSkill = D.duoSkills(st, 0, 0, b, [{ uid: a, act }]);
+      assert.ok(afterSkill.every((x) => afterAtk.includes(x)), "sau skill chỉ còn bằng hoặc ít hơn sau đánh thường, orb " + orb);
+      if (afterSkill.length < afterAtk.length) seen = true;
+    }
+  }
+  assert.ok(seen, "có mức mana mà quái 1 dùng skill thì skill quái 2 bị ẩn");
+  // Quái địch chọn được: đủ mọi đòn đã chọn.
+  assert.deepEqual(D.duoFoes(mk(5, D.DUO_CARD), 0, 0, [{ uid: a, act: "atk" }, { uid: b, act: "atk" }]), [foe]);
+});
+
 test("Skill nhắm người chơi (30/11): Cầu sấm, Ma đạn bắn vào người thì quái hàng trước chặn được, quái chặn nhận thay; skill lan thì chặn từng nhánh", () => {
   for (const foe of ["phu-thuy-ti-hon", "ma-dao-si"]) {
     let s = board({ 0: ["may-chem", { hp: 20, maxHp: 20 }] }, { 0: [foe, {}] }, { turn: 1, round: 1 });

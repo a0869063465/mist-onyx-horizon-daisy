@@ -4,6 +4,7 @@ import { AlbumTab } from "@/components/collection/album-shelf";
 import { CardVault } from "@/components/collection/card-vault";
 import { GlyphDefs } from "@/components/game/monster-sheet";
 import { ALBUM_GOTO_KEY } from "@/lib/collection";
+import { peekSheetBack, SHEET_BACK_EVENT } from "@/lib/sheet-return";
 import { tr, useLang } from "@/lib/i18n";
 import { useStars } from "@/lib/shop";
 import { stepTab, useSwipe } from "@/lib/swipe";
@@ -23,9 +24,17 @@ function CollectionPage() {
     // From a card's "Đến album": open the Album tab (the tab itself opens the book).
     const goto = () => sessionStorage.getItem(ALBUM_GOTO_KEY) && setTab("album");
     goto();
+    // Về từ Mua pack / Build deck với một lá mở từ Album: mở lại Album (chủ game 01/12).
+    if (peekSheetBack()?.from === "album") setTab("album");
+    // Đóng cuốn album mà lá mở từ Kho bài: về Kho bài.
+    const home = () => setTab("vault");
     setBooted(true);
     window.addEventListener(ALBUM_GOTO_KEY, goto);
-    return () => window.removeEventListener(ALBUM_GOTO_KEY, goto);
+    window.addEventListener(SHEET_BACK_EVENT, home);
+    return () => {
+      window.removeEventListener(ALBUM_GOTO_KEY, goto);
+      window.removeEventListener(SHEET_BACK_EVENT, home);
+    };
   }, []);
   // Tab swipe is back, but only after a very long one (chủ game 08/11: better to miss than to switch by mistake).
   const swipe = useSwipe(

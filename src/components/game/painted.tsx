@@ -25,6 +25,7 @@ for (const chips of Object.values(MONSTER_CHIPS)) {
 }
 NOTICE_RULES.push(
   { text: "sát thương phép", ink: "skill" },
+  { text: "sát thương kỹ năng", ink: "skill" },
   { text: "Khiên vật lý", ink: "phys" },
   { text: "khiên vật lý", ink: "phys" },
   { text: "khiên phép vĩnh viễn", ink: "ward" },
@@ -45,6 +46,9 @@ NOTICE_RULES.push(
   { text: "quái thú 3 sao", ink: "star3" },
   { text: "quái thú 4 sao", ink: "star4" },
   { text: "quái thú ẩn mình", ink: "hide" },
+  { text: "quái thú đồng minh", ink: "mon" },
+  { text: "bất khả xâm phạm", ink: "phys" },
+  { text: "Bất khả xâm phạm", ink: "phys" },
   { text: "1 quái", ink: "mon" },
   { text: "1 phép", ink: "spell" },
   { text: "Đại hồng thuỷ huỷ diệt", ink: "skill" },

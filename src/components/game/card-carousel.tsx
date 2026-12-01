@@ -136,7 +136,7 @@ export function CardCarousel({ ids, focus, onOpen, onClose }: { ids: string[]; f
           const monster = monsterCard(id);
           return (
             <div key={id} className={`cc-card${at === current ? " is-front" : ""}`} data-at={at} style={style}>
-              {monster ? <CardFace monster={monster} hideName mark={markFace(id)} /> : <CardFace spellId={id} hideName mark={markFace(id)} />}
+              {monster ? <CardFace monster={monster} hand hideName mark={markFace(id)} /> : <CardFace spellId={id} hand hideName mark={markFace(id)} />}
             </div>
           );
         })}

@@ -83,17 +83,20 @@ export function FoeNote({ head, lines, onClose }: { head: NoteHead; lines: React
  * K5 (chủ game 14/11): bấm một kỹ năng, một phép (hoặc đòn đánh thường của quái có điều kiện riêng) thì bảng này ghi nó
  * làm gì; OK mới đi tiếp (chọn mục tiêu), Huỷ về lại danh sách vừa chọn. Tắt được trong Cài đặt.
  */
-export function ConfirmNote({ head, body, onOk, onCancel }: { head: NoteHead; body: ReactNode; onOk: () => void; onCancel: () => void }) {
+export function ConfirmNote({ head, body, onOk, onCancel }: { head: NoteHead; body: ReactNode; onOk: () => void; onCancel?: () => void }) {
+  // Không có `onCancel` (chủ game 30/11, bảng hướng dẫn chọn mục tiêu): chỉ có nút OK, bấm ngoài bảng không tắt.
   return (
     <div className="act-ask-back" onClick={onCancel}>
       <div className="act-note is-ask" style={{ "--note": head.tone } as CSSProperties} role="dialog" onClick={(event) => event.stopPropagation()}>
         <i className="an-shine" aria-hidden="true" />
         <Head head={head} />
         <div className="an-lines">{body}</div>
-        <div className="an-btns">
-          <button type="button" className="an-btn press" onClick={onCancel}>
-            {tr("Huỷ")}
-          </button>
+        <div className={`an-btns${onCancel ? "" : " is-solo"}`}>
+          {onCancel ? (
+            <button type="button" className="an-btn press" onClick={onCancel}>
+              {tr("Huỷ")}
+            </button>
+          ) : null}
           <button type="button" className="an-btn is-ok press" onClick={onOk}>
             OK
           </button>

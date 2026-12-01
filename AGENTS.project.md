@@ -97,7 +97,7 @@ Từ vựng chiến đấu (chủ game 28/11, dùng đúng nghĩa này khi đọ
 
 "Phép ngoài giao tranh" (chủ game 29/11, đã nhắc nhiều lần, KHÔNG hỏi lại): là phép buff (phép xanh lá), giống phép siêu tốc nhưng không dùng được trong giao tranh và trong hàng chờ phản ứng.
 
-KHÔNG BAO GIỜ tự viết hay tự sửa chữ mô tả (chủ game 29/11, nhắc nhiều lần): gồm chữ trên lá, dòng tóm tắt trong `icon-briefs.ts`, bảng thông tin. Lá mới chỉ dùng đúng chữ chủ game gửi, không có dòng tóm tắt thì để trống (game tự hiện chữ lá). Muốn có hay đổi dòng tóm tắt thì HỎI, chủ game tự viết. Dòng PENDING_NOTES là ngoại lệ duy nhất (luật bắt buộc).
+KHÔNG BAO GIỜ tự viết hay tự sửa chữ mô tả (chủ game 29/11, nhắc nhiều lần): gồm chữ trên lá, dòng tóm tắt trong `icon-briefs.ts`, bảng thông tin. Lá mới chỉ dùng đúng chữ chủ game gửi, không có dòng tóm tắt thì để trống (game tự hiện chữ lá). Từ 01/12: chỗ cần chữ mô tả (dòng tóm tắt, chữ lá đề xuất) thì Claude TỰ ĐỀ XUẤT bản viết sẵn, không hỏi "tự viết hay để trống"; chủ game chỉ duyệt (chi tiết ở skill `chu-mo-ta`). Dòng tóm tắt viết vào code kèm ghi "chờ duyệt"; chữ trên lá chỉ ghi vào game sau khi chủ game nói ok. Dòng PENDING_NOTES luôn tự viết (luật bắt buộc).
 
 Lá mới nào cũng thêm luôn vào gói/kho/album (không để `WAITING_CARDS`) và xếp nhóm phù hợp. Không hỏi lại (chủ game 29/11).
 

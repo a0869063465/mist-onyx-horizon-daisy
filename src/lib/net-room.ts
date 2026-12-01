@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 
 /** A deck sent to a room: its cards, and its name and cover for the VS screen (chủ game 22/10). */
-export type NetDeck = { monsters: string[]; spells: string[]; name?: string; cover?: string | null; fake?: string[]; pid?: string };
+export type NetDeck = { monsters: string[]; spells: string[]; name?: string; cover?: string | null; fake?: string[]; pid?: string; avatar?: string };
 export type NetSeat = "host" | "guest";
 
 type Vote = "want" | "left" | null;
@@ -22,6 +22,8 @@ type WireDuel = {
   trimAsk?: Array<{ side: 0 | 1 }> | null;
   birdAsk?: { side?: 0 | 1 } | null;
   rhinoAsk?: { side: 0 | 1 } | null;
+  sanganAsk?: { side: 0 | 1 } | null;
+  pending?: unknown;
 };
 
 type RoomRow = {
@@ -49,7 +51,7 @@ function deckOf(value: NetDeck): NetDeck {
   const list = (ids: unknown) =>
     Array.isArray(ids) ? ids.filter((id): id is string => typeof id === "string" && id.length < 80).slice(0, 40) : [];
   const text = (raw: unknown, max: number) => (typeof raw === "string" ? raw.slice(0, max) : undefined);
-  return { monsters: list(value?.monsters), spells: list(value?.spells), fake: list(value?.fake), name: text(value?.name, 40), cover: text(value?.cover, 80) ?? null, pid: text(value?.pid, 8) };
+  return { monsters: list(value?.monsters), spells: list(value?.spells), fake: list(value?.fake), name: text(value?.name, 40), cover: text(value?.cover, 80) ?? null, pid: text(value?.pid, 8), avatar: text(value?.avatar, 40) };
 }
 
 function readDeck(raw: string | null): NetDeck | null {
@@ -63,6 +65,7 @@ function readDeck(raw: string | null): NetDeck | null {
 
 function actor(duel: WireDuel): 0 | 1 | null {
   if (duel.winner) return null;
+  if (duel.step === "main" && !duel.pending && !duel.hold && duel.sanganAsk) return duel.sanganAsk.side;
   if (duel.trimAsk?.[0]) return duel.trimAsk[0].side;
   if (duel.wileAsk?.[0]) return duel.wileAsk[0].side;
   if (duel.dragonAsk?.[0]) return duel.dragonAsk[0].side;

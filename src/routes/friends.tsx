@@ -269,7 +269,7 @@ function FriendsPage() {
                       }}
                     />
                     <div className="fr-who">
-                      <b>{tr(PLAYER_NAME)}</b>
+                      <b>{row.name ? row.name : tr(PLAYER_NAME)}</b>
                       <i>{row.id}</i>
                       <span className={`fr-state${row.mode ? " is-play" : ""}`}>
                         {row.mode ? `${tr("Đang chơi")} ${tr(MODE_LABELS[row.mode])}` : tr("Đang chờ")}
@@ -325,7 +325,7 @@ function FriendsPage() {
                   <div className="fr-row">
                     <Face cover={row.cover} />
                     <div className="fr-who">
-                      <b>{tr(PLAYER_NAME)}</b>
+                      <b>{row.name ? row.name : tr(PLAYER_NAME)}</b>
                       <i>{row.id}</i>
                       <span className="fr-state">{tr("Muốn kết bạn với bạn")}</span>
                     </div>
@@ -351,7 +351,7 @@ function FriendsPage() {
                 <div className="fr-row">
                   <Face cover={row.cover} />
                   <div className="fr-who">
-                    <b>{tr(PLAYER_NAME)}</b>
+                    <b>{row.name ? row.name : tr(PLAYER_NAME)}</b>
                     <i>{row.id}</i>
                     <span className="fr-state">{tr("Đang chờ trả lời")}</span>
                   </div>

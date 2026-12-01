@@ -5,6 +5,9 @@ import { tr } from "@/lib/i18n";
 import { artSrc } from "@/lib/catalog";
 import { START_RANK, rankBadge, rankLabel } from "@/lib/rank";
 import { readProfile, type FriendMode } from "@/lib/friends";
+import { AvatarPicker } from "@/components/avatar-picker";
+import { afterCharacter, savedAccount } from "@/lib/account-store";
+import { saveCharacter } from "@/lib/account";
 import { MODE_LABELS, PLAYER_NAME, playerId, PROFILE_BACK_KEY, REPLAY_KEY } from "@/lib/friend-state";
 import { StatBoard } from "@/components/friend-stats";
 import { AlbumPic } from "@/components/collection/album-parts";
@@ -35,13 +38,17 @@ const percent = (have: number, total: number) => (total ? Math.floor((have / tot
  * phần đầu (bố cục Tổng quan cũ) luôn hiện, 3 tab dưới cùng: Lịch sử đấu, Chỉ số, Bộ sưu tập. Chỉ tính trận với người.
  */
 export function FriendProfile({ friend, onClose }: { friend: string; onClose: () => void }) {
-  const [view, setView] = useState<{ cover: string | null; mode: FriendMode | null; profile: Profile } | null | "fail">(null);
+  const [view, setView] = useState<{ cover: string | null; name: string | null; mode: FriendMode | null; profile: Profile } | null | "fail">(null);
   const [tab, setTab] = useState<Tab>("overview");
   const [menu, setMenu] = useState<string | null>(null);
   const [deck, setDeck] = useState<{ label: string; cards: DeckLite } | null>(null);
   const [sheet, setSheet] = useState<{ id: string; kind: "monster" | "spell" } | null>(null);
   const [filter, setFilter] = useState<"all" | "quick" | "custom" | "ai">("all");
   const [pick, setPick] = useState(0);
+  // Hồ sơ của mình: bấm ảnh đại diện để đổi avatar (chủ game 30/11).
+  const [changing, setChanging] = useState(false);
+  const [changeBusy, setChangeBusy] = useState(false);
+  const [changeNote, setChangeNote] = useState("");
   const navigate = useNavigate();
   // Bảng xếp hạng (chủ game 31/10): bấm một hàng mở hồ sơ người đó (hồ sơ công khai).
   const [other, setOther] = useState<string | null>(null);
@@ -60,7 +67,7 @@ export function FriendProfile({ friend, onClose }: { friend: string; onClose: ()
       .then((got) => {
         if (stop) return;
         if (!got.ok) setView("fail");
-        else setView({ cover: got.cover, mode: got.mode, profile: cleanProfile(got.profile) ?? EMPTY_PROFILE });
+        else setView({ cover: got.cover, name: got.name, mode: got.mode, profile: cleanProfile(got.profile) ?? EMPTY_PROFILE });
       })
       .catch(() => !stop && setView("fail"));
     return () => {
@@ -68,11 +75,32 @@ export function FriendProfile({ friend, onClose }: { friend: string; onClose: ()
     };
   }, [friend]);
 
+  const own = friend === playerId() && Boolean(savedAccount()?.displayName);
+  async function changeAvatar(name: string) {
+    const account = savedAccount();
+    if (!account?.displayName || changeBusy) return;
+    setChangeBusy(true);
+    setChangeNote("");
+    try {
+      const res = await saveCharacter({ data: { token: account.token, displayName: account.displayName, avatar: name } });
+      if (!res.ok) {
+        setChangeNote(res.error);
+        return;
+      }
+      afterCharacter(res.displayName, res.avatar);
+      setView((old) => (old && old !== "fail" ? { ...old, cover: `avatar:${name}` } : old));
+      setChanging(false);
+    } finally {
+      setChangeBusy(false);
+    }
+  }
   const ready = view && view !== "fail" ? view : null;
   const profile = ready?.profile ?? EMPTY_PROFILE;
   const best = favourites(profile);
-  const bg = ready?.cover ? artSrc(ready.cover, 1) : null;
+  // Ảnh đại diện = avatar (hoặc ảnh bìa cũ); nền mờ = quái của bộ bài hay dùng nhất (chủ game 30/11).
+  const face = ready?.cover ? artSrc(ready.cover, 1) : null;
   const pet = best.cover ? artSrc(best.cover, 1) : null;
+  const bg = pet ?? (ready?.cover && !ready.cover.startsWith("avatar:") ? face : null);
   const col = profile.collection;
   const albumsDone = col ? col.albums.filter((row) => row.total > 0 && row.have >= row.total).length : 0;
   const games = profile.recent.filter((game) => filter === "all" || game.mode === filter);
@@ -108,11 +136,12 @@ export function FriendProfile({ friend, onClose }: { friend: string; onClose: ()
       </header>
       <section className="fp-top">
         <span className="fp-face">
-          <span className="fp-pic" style={bg ? { backgroundImage: `url(${bg})` } : undefined} />
+          <span className="fp-pic" style={face ? { backgroundImage: `url(${face})` } : undefined} />
           <em>1</em>
+          {own ? <button type="button" className="fp-change" aria-label={tr("Đổi avatar")} onClick={() => { setChangeNote(""); setChanging(true); }} /> : null}
         </span>
         <div className="fp-id">
-          <h2>{tr(PLAYER_NAME)}</h2>
+          <h2>{ready?.name ? ready.name : tr(PLAYER_NAME)}</h2>
           <span className="fp-rank">{tr(rankLabel(START_RANK.tier, START_RANK.level))}</span>
           <i>#{friend}</i>
           <span className={`fr-state${ready?.mode ? " is-play" : ""}`}>
@@ -129,6 +158,8 @@ export function FriendProfile({ friend, onClose }: { friend: string; onClose: ()
           </div>
         ) : null}
       </section>
+      {changing ? <AvatarPicker current={savedAccount()?.avatar ?? null} busy={changeBusy} onPick={(name) => void changeAvatar(name)} onClose={() => setChanging(false)} /> : null}
+      {changeNote ? <p className="fp-change-note" role="alert">{changeNote}</p> : null}
       {tab === "overview" ? (
         <section className="fp-quick">
           <div>
@@ -182,7 +213,7 @@ export function FriendProfile({ friend, onClose }: { friend: string; onClose: ()
                             aria-label={tr("Bộ bài của bạn")}
                             onClick={() => {
                               setMenu(null);
-                              if (game.mine) setDeck({ label: PLAYER_NAME, cards: game.mine });
+                              if (game.mine) setDeck({ label: ready?.name ? ready.name : PLAYER_NAME, cards: game.mine });
                             }}
                           >
                             <svg viewBox="0 0 24 24" aria-hidden="true">

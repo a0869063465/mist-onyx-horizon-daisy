@@ -233,6 +233,18 @@ export const MONSTERS: MonsterCard[] = [
     "counter": "Dùng phép vào nó."
   },
   {
+    "id": "sangan",
+    "name": "Sangan",
+    "stars": 1,
+    "gems": 1,
+    "atk": 0,
+    "def": 1,
+    "mdef": 1,
+    "hp": 2,
+    "art": "sangan.webp",
+    "skill": "__**Gọi bầy**__\nKhi ta ra sân, bỏ trên tay 1 lá bài để rút ngẫu nhiên 2 lá 1 sao khác nhau (ngoài ta) từ trong bộ bài.\nKhi ta trên sân, có thể hiến tế chính ta để triệu hồi miễn phí 1 quái 1 sao khác như 1 lượt triệu hồi thứ 2 mà không hao mana (mana của quái 1 sao đó vẫn tính vào mộ mana như thông thường)"
+  },
+  {
     "id": "cuc-bong-ma-quai",
     "name": "Kuriboh",
     "stars": 1,
@@ -290,7 +302,7 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Robot mini",
     "stars": 1,
     "gems": 1,
-    "skill": "__**Cứu bồ**__\nKhi ta được triệu hồi. Nếu trong deck của bạn chỉ có từ 6 quái thú trở xuống, và chỉ tối đa 3 quái thú khác nhau, ngoài ta ra. Thì được chọn 1 trong các quái thú đó, lấy lên tay.",
+    "skill": "__**Cứu bồ**__\nKhi ta được triệu hồi. Nếu trong deck của bạn chỉ có từ 8 quái thú trở xuống, và chỉ tối đa 3 quái thú khác nhau, ngoài ta ra. Thì được chọn 1 trong các quái thú đó, lấy lên tay.\nNếu bạn có long thần hoàn trên tay, bạn có thể triệu hồi nó như lần thứ 2 trong lượt, trong chính lượt này.",
     "atk": 2,
     "def": 0,
     "mdef": 0,
@@ -624,11 +636,11 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Điểu long nhỏ",
     "stars": 1,
     "gems": 2,
-    "skill": "Khi ta triệu hồi sẽ để lại dấu ấn vĩnh viễn trên sân, bất kỳ 1 đồng minh chim hoặc rồng nào được triệu hồi sau đó sẽ kích ấn và thu lại 1 mana. Đưa 1 lá rồng hoặc chim ngẫu nhiên lên trên cùng xấp bài.",
-    "atk": 3,
+    "skill": "Khi ta triệu hồi sẽ để lại dấu ấn vĩnh viễn trên sân, bất kỳ 1 đồng minh chim hoặc rồng nào được triệu hồi sau đó sẽ kích ấn và thu lại 1 mana, và ban 1 công và 1 sát thương kỹ năng cho quái thú đó.",
+    "atk": 2,
     "def": 1,
     "mdef": 1,
-    "hp": 3,
+    "hp": 4,
     "art": "dieu-long-nho",
     "since": "2026-11-29"
   },
@@ -1503,6 +1515,15 @@ const DRAGON_SPELLS: SpellCard[] = [
   { id: "long-than-huy-su", name: "Huy sư long thần hoàn", gems: 1, effect: "Siêu tốc 1 mana\nPhá huỷ 1 quái thú đang ẩn của đối thủ. Sau đó trở về dạng cơ bản.", picture: "spell:long-than-huy-su" },
 ];
 
+/**
+ * Chữ lá phép không in dòng tốc độ + số mana ("Phép chậm 0 mana", "Siêu tốc 1 mana"…): lá đã có màu viền và ô mana
+ * (chủ game: "bỏ phần mô tả tốc độ và số mana trên lá phép"). Chữ chủ game gửi kèm dòng đầu đó thì bỏ ở đây, lá mới cũng vậy.
+ */
+export function stripSpeedHead(effect: string | undefined): string {
+  return (effect ?? "").replace(/^\s*[^\n]{0,40}?\b\d+\s*mana\.?[ \t]*(?:\r?\n)+/i, "");
+}
+for (const card of [...SPELLS, ...WILE_SPELLS, ...DRAGON_SPELLS]) card.effect = stripSpeedHead(card.effect);
+
 const SPELL_FORMS: SpellCard[] = [{ ...SPELLS.find((card) => card.id === SPRING)!, id: SPRING_WORN }, ...WILE_SPELLS, ...DRAGON_SPELLS];
 
 /** Cards shown in the collection but not yet playable (rules not built): out of packs, out of decks. */
@@ -1548,6 +1569,8 @@ export function spellSrc(id: string): string {
 }
 
 export function artSrc(id: string, level = 1): string {
+  // Avatar người chơi (chủ game 30/11): "avatar:<tên>" đứng chỗ ảnh bìa để mọi nơi hiện ảnh đại diện đều tự dùng.
+  if (id.startsWith("avatar:")) return `/ui/avatar/player/${id.slice(7).replace(/[^a-z0-9-]/g, "")}.webp`;
   const card = monsterCard(id);
   if (card?.picture) {
     const src = librarySrc(card.picture);
@@ -1557,7 +1580,8 @@ export function artSrc(id: string, level = 1): string {
   if (id === "te-giac-be-con" && level >= 3) return `/art/te-giac-3.jpg?v=${ART_REV}`;
   if (id === "te-giac-be-con" && level === 2) return `/art/te-giac-2.jpg?v=${ART_REV}`;
   if (!card?.art) return card ? "" : `/art/tho-den.jpg?v=${ART_REV}`;
-  return `/art/${card.art}.jpg?v=${ART_REV}`;
+  const file = card.art.endsWith(".webp") ? card.art : `${card.art}.jpg`;
+  return `/art/${file}?v=${ART_REV}`;
 }
 
 export const DECK_SIZE = 24;

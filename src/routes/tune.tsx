@@ -13,6 +13,7 @@ import { ailmentHolds, defaultFxPrefs, defaultLooks, loadActivePack, loadFxPrefs
 import { setLang, tr, useLang } from "@/lib/i18n";
 import { useAppMode } from "@/lib/app-mode";
 import { resetHints } from "@/lib/hints";
+import { logoutDevice, savedAccount } from "@/lib/account-store";
 import { fxVolume, musicVolume, playCue, playUi, setFxVolume, setMusicVolume, setSound, setTapVolume, soundOn, tapVolume } from "@/lib/sfx";
 import {
   BOARD_ACTS,
@@ -143,6 +144,26 @@ function Menu({ onPick }: { onPick: (screen: Screen) => void }) {
   const [note, setNote] = useState("");
   const [dump, setDump] = useState("");
   const language = useLang();
+  // Đăng xuất (chủ game 30/11): có hộp xác nhận; cất gói dữ liệu lên tài khoản rồi dọn máy.
+  const [account, setAccount] = useState<ReturnType<typeof savedAccount>>(null);
+  const [askOut, setAskOut] = useState(false);
+  const [outBusy, setOutBusy] = useState(false);
+  const [outNote, setOutNote] = useState("");
+  useEffect(() => {
+    setAccount(savedAccount());
+  }, []);
+  async function doLogout() {
+    if (outBusy) return;
+    setOutBusy(true);
+    setOutNote("");
+    const res = await logoutDevice();
+    setOutBusy(false);
+    if (!res.ok) {
+      setOutNote(res.error);
+      return;
+    }
+    window.location.assign("/start");
+  }
   // The guest view keeps only Ngôn ngữ and Âm thanh (owner, 18/10).
   const guest = useAppMode() === "guest";
   useEffect(() => {
@@ -163,6 +184,27 @@ function Menu({ onPick }: { onPick: (screen: Screen) => void }) {
           English
         </button>
       </div>
+      {account ? (
+        <>
+          <p className="tuner-note">{tr("Tài khoản")}: {account.displayName ?? account.username}</p>
+          {askOut ? (
+            <div className="pad2">
+              <p className="tuner-note">{tr("Bạn muốn đăng xuất? Dữ liệu trên máy sẽ được cất vào tài khoản, đăng nhập lại là có.")}</p>
+              <button type="button" className="tuner-save is-red" disabled={outBusy} onClick={() => void doLogout()}>
+                {outBusy ? tr("Đang cất dữ liệu…") : tr("Đăng xuất")}
+              </button>
+              <button type="button" className="tuner-save alt" disabled={outBusy} onClick={() => { setAskOut(false); setOutNote(""); }}>
+                {tr("Huỷ")}
+              </button>
+            </div>
+          ) : (
+            <button type="button" className="tuner-save alt" onClick={() => setAskOut(true)}>
+              {tr("Đăng xuất")}
+            </button>
+          )}
+          {outNote ? <p className="tuner-note">{outNote}</p> : null}
+        </>
+      ) : null}
       {guest ? null : (
         <>
           <button type="button" className="tuner-save" onClick={() => onPick("board")}>

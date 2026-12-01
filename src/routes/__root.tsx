@@ -8,6 +8,7 @@ import { FullScreen } from "@/components/full-screen";
 import { CqFallback } from "@/components/cq-fallback";
 import { WebGuard } from "@/components/web-guard";
 import { FriendPulse } from "@/components/friend-pulse";
+import { AccountGate } from "@/components/account-gate";
 import { CopySize } from "@/components/game/copy-text";
 import { publishLayout } from "@/lib/layouts";
 import { GameLoad } from "@/components/game/load-screen";
@@ -54,6 +55,7 @@ export const Route = createRootRoute({
         <CopySize />
         <AuthProvider>
           <Outlet />
+          <AccountGate />
           <FriendPulse />
         </AuthProvider>
         <GameLoad jobs={gameJobs} />

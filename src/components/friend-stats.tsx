@@ -40,7 +40,7 @@ function Row({ row, stat, me, sel, pin, onTap }: { row: Ranked; stat: StatKey; m
           <span style={art ? { backgroundImage: `url(${art})` } : undefined} />
         </span>
         <span className="fs-who">
-          <b>{tr(PLAYER_NAME)}</b>
+          <b>{row.name ? row.name : tr(PLAYER_NAME)}</b>
           <span className="fs-sub">
             <img className="fs-emblem" src={rankBadge(START_RANK.tier)} alt="" draggable={false} />
             <i>{tr(rankLabel(START_RANK.tier, START_RANK.level))}</i>
