@@ -22,14 +22,14 @@ const Y0 = 455;
 const H = 975;
 const GEO: Record<string, [number, number, number, number]> = {
   frame: [30, 465, 789, 948],
-  divider: [429, 948, 338, 33],
+  divider: [416, 946, 338, 33],
   "tab-line": [68, 563, 649, 19],
   x: [719, 493, 76, 74],
-  heart: [448, 998, 148, 131],
-  heartMid: [525, 998, 148, 131],
-  coin: [614, 999, 136, 130],
+  heart: [434, 985, 148, 131],
+  heartMid: [511, 985, 148, 131],
+  coin: [600, 986, 136, 130],
   slot: [524, 995, 151, 136],
-  box: [420, 804, 366, 141],
+  box: [402, 796, 366, 141],
   "btn-pack": [69, 1165, 348, 107],
   "btn-npc": [432, 1165, 349, 107],
   "btn-build": [69, 1272, 348, 108],
@@ -303,8 +303,8 @@ export function OwnBody({
     <>
           <img className="os-img" src="/ui/own/divider.webp" alt="" draggable={false} style={at("divider")} />
           <div
-            className={`os-card${onArt ? " is-fan" : ""}`}
-            style={box(78, 664, 307, 461)}
+            className={`os-card msheet-card${onArt ? " is-fan" : ""}`}
+            style={box(62, 664, 289.6, 435)}
             role={onArt ? "button" : undefined}
             tabIndex={onArt ? 0 : undefined}
             aria-label={onArt ? tr("Lá liên quan") : undefined}
@@ -314,7 +314,7 @@ export function OwnBody({
             {badge}
           </div>
 
-          <div className="os-name" style={box(417, 664, 215, 100)}>
+          <div className="os-name" style={box(396, 664, 250, 100)}>
             {lines.map((line, i) => (
               <div key={i} className="os-name-line" style={{ height: `calc(var(--u) * 48)` }}>
                 <GoldText text={line} capU={34} fitU={210} />
@@ -322,14 +322,14 @@ export function OwnBody({
             ))}
           </div>
           {stars ? (
-            <span className={`os-stars tag-stars is-s${Math.min(5, Math.max(1, stars))}`} style={box(648, 668, 150, 70)}>
+            <span className={`os-stars tag-stars is-s${Math.min(5, Math.max(1, stars))}`} style={box(652, 668, 138, 70)}>
               <i className="tag-star" />
               <b>{stars}</b>
             </span>
           ) : null}
 
           <img className="os-img" src="/ui/own/box.webp" alt="" draggable={false} style={at("box")} />
-          <div className="os-count" style={box(630, 846, 120, 56)}>
+          <div className="os-count" style={box(612, 838, 120, 56)}>
             <GoldText text={`${have + rented}/${cap}`} capU={30} fitU={84} />
           </div>
 
@@ -348,7 +348,7 @@ export function OwnBody({
             <img className="os-img" src={fav ? "/ui/own/heart-on.webp" : "/ui/own/heart-off2.webp"} alt="" draggable={false} style={{ inset: 0, width: "100%", height: "100%" }} />
           </button>
           {lent ? (
-            <div className="os-left" style={{ left: `calc(var(--u) * ${room ? 614 : 525})`, width: `calc(var(--u) * ${room ? 136 : 148})`, top: `calc(var(--u) * ${1135 - Y0})`, height: `calc(var(--u) * 30)` }}>
+            <div className="os-left" style={{ left: `calc(var(--u) * ${room ? 600 : 511})`, width: `calc(var(--u) * ${room ? 136 : 148})`, top: `calc(var(--u) * ${1122 - Y0})`, height: `calc(var(--u) * 30)` }}>
               <GoldText text={rentText(lentUntil ?? now, now)} capU={22} fitU={120} />
             </div>
           ) : null}

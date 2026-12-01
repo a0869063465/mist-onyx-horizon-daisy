@@ -1212,6 +1212,7 @@ export const PENDING_NOTES: string[] = [
   "Thêm Sangan và Gọi bầy: khi ra sân, bỏ 1 lá để rút tối đa 2 quái 1 sao khác tên. Hiến tế Sangan để triệu hồi thêm 1 quái 1 sao miễn phí, mana của nó vẫn tính vào mộ mana.",
   "Bấm xu ở tab Sở hữu để thuê hoặc mua lá: mua trừ sao và thêm 1 bản vĩnh viễn, thuê 7 hoặc 30 ngày thêm 1 bản mượn, hết hạn thì mất. Mỗi lần thuê thêm một bản mới, bản mượn tính vào số bản tối đa của lá. Đủ bản thì mất ô xu.",
   "Từ bảng Sở hữu bấm Mua pack, Build deck hay Đến album rồi trở về thì giữ nguyên trang cũ (ô tìm, bộ lọc, vị trí cuộn) và bảng mở lại ngay, không chạy lại hiệu ứng. Ở Kho bài vẫn bấm được Đến album.",
+  "Bảng lá: lá bài ở tab Kỹ năng và tab Sở hữu cùng cỡ, cùng một chỗ nên chuyển tab lá không nhúc nhích. Nhãn độ hiếm ở góc trên bên phải của lá. Tab Sở hữu chia lại các ô cho đều.",
 ];
 
 function remarkOf(notes: string[]) {

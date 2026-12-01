@@ -14719,7 +14719,9 @@ img, video, canvas, svg { -webkit-user-drag: none; user-drag: none; }
 .os-frame { position: absolute; border-style: solid; border-width: calc(var(--u) * 110); border-image: url(/ui/own/frame.webp) 110 fill / calc(var(--u) * 110) stretch; box-sizing: border-box; pointer-events: none; }
 .os-img { position: absolute; max-width: none; display: block; pointer-events: none; }
 .os-card { position: absolute; }
-.os-card .msheet-rarity { left: calc(var(--u) * -20); top: calc(var(--u) * -14); transform: scale(1.28); transform-origin: 0 0; }
+/* Nhãn độ hiếm ở góc trên bên phải của lá, giống nhau ở mọi tab (chủ game 01/12). */
+.os-card .msheet-rarity, .os-free .msheet-card .msheet-rarity { left: auto; right: -0.45rem; top: -0.5rem; transform: none; }
+.os-card.msheet-card:has(.msheet-count) .msheet-rarity { right: -0.45rem; }
 .os-name { position: absolute; pointer-events: none; }
 .os-name-line { position: relative; }
 .os-name .gold-text, .os-count .gold-text, .os-left .gold-text, .os-price .gold-text { left: 0; transform: none; }
