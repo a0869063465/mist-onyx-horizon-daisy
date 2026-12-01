@@ -486,11 +486,11 @@ export const CARD_CLOCK: Record<string, CardClock> = {
     "atk": 3,
     "def": 1,
     "mdef": 1,
-    "hp": 4,
+    "hp": 3,
     "text": "320a9a4d",
     "added": "2026-11-28",
     "powerAt": "2026-12-01",
-    "powerTone": "up",
+    "powerTone": "down",
     "shiftAt": null
   },
   "kazura": {
