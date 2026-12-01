@@ -4,16 +4,38 @@
  * nơi mở đọc bản ghi lúc dựng lại rồi mở lại màn Sở hữu của lá.
  */
 export type OwnFrom = "vault" | "album" | "deck" | "shop";
-export type SheetBack = { path: "/collection" | "/deck" | "/shop"; from: OwnFrom; id: string; album?: string; at?: number };
+export type SheetBack = { path: "/collection" | "/deck" | "/shop"; from: OwnFrom; id: string; album?: string; at?: number; view?: Record<string, unknown> };
 
 const KEY = "clash-sheet-back";
 export const SHEET_BACK_EVENT = "clash-sheet-back";
 
 export const pathOf = (from: OwnFrom): SheetBack["path"] => (from === "deck" ? "/deck" : from === "shop" ? "/shop" : "/collection");
 
+/** Mỗi nơi mở đăng ký một hàm chụp trạng thái trang (ô tìm, bộ lọc, vị trí cuộn…) để khôi phục y nguyên lúc quay về. */
+const views: Partial<Record<OwnFrom, () => Record<string, unknown>>> = {};
+export function registerView(from: OwnFrom, read: () => Record<string, unknown>): () => void {
+  views[from] = read;
+  return () => {
+    if (views[from] === read) delete views[from];
+  };
+}
+
+/** Quay về thì mở lại bảng ngay, không chạy hiệu ứng bật lên (chủ game 01/12). */
+let quietUntil = 0;
+export const markQuiet = () => {
+  quietUntil = Date.now() + 1500;
+};
+export const isQuiet = () => Date.now() < quietUntil;
+
 export function setSheetBack(back: SheetBack) {
+  let view: Record<string, unknown> | undefined;
   try {
-    sessionStorage.setItem(KEY, JSON.stringify({ ...back, at: Date.now() }));
+    view = views[back.from]?.();
+  } catch {
+    view = undefined;
+  }
+  try {
+    sessionStorage.setItem(KEY, JSON.stringify({ ...back, view, at: Date.now() }));
   } catch {
     // Chỉ lần này thì không quay lại đúng lá.
   }

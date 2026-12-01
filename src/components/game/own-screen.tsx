@@ -11,7 +11,7 @@ import { useStars } from "@/lib/shop";
 import { trialEnds } from "@/lib/trial-deck";
 import { rentEnds, rentedOf, rentText } from "@/lib/rentals";
 import { buyCopy, hasRoom, rentCopy } from "@/lib/own-buy";
-import { pathOf, setSheetBack, type OwnFrom } from "@/lib/sheet-return";
+import { isQuiet, pathOf, setSheetBack, type OwnFrom } from "@/lib/sheet-return";
 import { SHOP_PACK_KEY } from "@/lib/shop";
 
 /**
@@ -163,6 +163,7 @@ export function SheetShell({
 }) {
   const inner = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLDivElement>(null);
+  const [quiet] = useState(() => isQuiet());
   const [px, setPx] = useState<number | null>(null);
   // Lá bài là điểm neo (chủ game 01/12): ở mọi tab lá nằm đúng chỗ của tab Sở hữu; khung giãn lên phía trên bấy nhiêu cho hàng icon.
   const [lift, setLift] = useState(0);
@@ -198,7 +199,7 @@ export function SheetShell({
   const barWidth = selected.w;
   const height = fixed || px === null ? `calc(var(--u) * ${H})` : `calc(var(--u) * ${FREE_HEAD + FREE_FOOT} + ${px}px)`;
   return (
-    <div ref={back} className="msheet-back os-back" onClick={(event) => event.target === event.currentTarget && (onBackdrop ?? onClose)()} {...backProps}>
+    <div ref={back} className={`msheet-back os-back${quiet ? " is-quiet" : ""}`} onClick={(event) => event.target === event.currentTarget && (onBackdrop ?? onClose)()} {...backProps}>
       <div className="os-wrap" style={{ "--lift": `${lift}px` } as CSSProperties} onClick={(event) => event.target === event.currentTarget && (onBackdrop ?? onClose)()}>
         <div className="os" style={{ height }} role="dialog" aria-label={name}>
           <div className="os-frame" style={{ left: `calc(var(--u) * 30)`, top: `calc(var(--u) * 10)`, width: `calc(var(--u) * 789)`, bottom: `calc(var(--u) * 17)` }} />
@@ -390,7 +391,7 @@ export function OwnBody({
               <img className="os-img" src="/ui/own/btn-build.webp" alt="" draggable={false} style={{ inset: 0, width: "100%", height: "100%" }} />
             </button>
           ) : null}
-          {from !== "vault" && from !== "album" ? (
+          {from !== "album" ? (
             <button
               type="button"
               className="os-hit"

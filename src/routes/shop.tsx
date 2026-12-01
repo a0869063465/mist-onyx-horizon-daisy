@@ -8,7 +8,7 @@ import { useAppMode } from "@/lib/app-mode";
 import { tr, useLang } from "@/lib/i18n";
 import { playUi } from "@/lib/sfx";
 import { monsterCard } from "@/lib/catalog";
-import { peekSheetBack, takeSheetBack } from "@/lib/sheet-return";
+import { markQuiet, peekSheetBack, takeSheetBack } from "@/lib/sheet-return";
 import {
   addStars,
   BUNDLE_PRICE,
@@ -54,6 +54,7 @@ function ShopPage() {
     // Về từ Build deck / Album với một lá mở trong cửa hàng: mở lại trang pack và màn Sở hữu của lá đó.
     const back = takeSheetBack("shop");
     if (back) {
+      markQuiet();
       setView("pack");
       setSheet({ id: back.id, kind: monsterCard(back.id) ? "monster" : "spell" });
     }
