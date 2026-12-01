@@ -1339,6 +1339,8 @@ const ANSWER_SPELLS = new Set([
   FREE_WILE_CARDS.lash,
   REVIVE_CARD,
   PRISM_CARD,
+  ...dragonAllForms(),
+  DRAGON_TRANSFORM,
 ]);
 
 function hornPending(duel: Duel): boolean {
@@ -1376,6 +1378,8 @@ function spellCanAnswer(id: string, duel: Duel): boolean {
   if (id === REVIVE_CARD) return duel.hold?.priority !== undefined && reviveReady(duel, duel.hold.priority);
   // Kính vạn hoa (chủ game 26/11): siêu tốc, dùng được trong chuỗi khi còn quái sao chép được hoặc Harpie Lady trong bộ.
   if (id === PRISM_CARD) return duel.hold?.priority !== undefined && prismPicks(duel, duel.hold.priority).length > 0;
+  // Lá biến hình Long thần hoàn (siêu tốc): dùng được trong chuỗi lúc mình giữ quyền đáp, kể cả khi Long thần bị tấn công.
+  if (isDragonCard(id)) return duel.hold?.priority !== undefined && dragonReady(duel, duel.hold.priority, id);
   if (slowWaiting(duel)) return id === "hap-thu-ma-phap" || (id === "hop-ma-thuat" && duel.hold?.priority !== undefined && boxAllies(duel, duel.hold.priority).length > 0);
   // Quả trứng thiên sứ (chủ game 21/11): an enemy monster's attack or damaging skill aimed at a monster of yours.
   if (id === "qua-trung-thien-su") return duel.hold?.priority !== undefined && eggAim(duel, duel.hold.priority) !== null;

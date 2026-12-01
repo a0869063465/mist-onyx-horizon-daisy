@@ -2915,6 +2915,17 @@ test("Long thần hoàn (30/11): đánh xong về dạng cơ bản cũng là đ�
   assert.equal(numb.hp, 5, "Giải giới: không Linh hoạt");
 });
 
+test("Long thần hoàn bị tấn công: lá biến hình (siêu tốc) dùng được ngay trong chuỗi phản ứng (01/12)", () => {
+  let s = board({ 0: ["long-than-hoan", { atk: 2, hp: 9, maxHp: 9, dragon: { last: 1 } }] }, { 0: ["may-chem", { hp: 20, maxHp: 20, atk: 1 }] });
+  s = { ...s, turn: 1, round: 1, players: s.players.map((p, i) => ({ ...p, orb: 3, flask: 0, stars: 2, hand: i === 0 ? [D.DRAGON_CARDS.tiger] : [], tolls: [] })) };
+  const hit = D.attackMonster(s, uid(s, 1, 0), uid(s, 0, 0));
+  assert.equal(hit.step, "respond", hit.live);
+  assert.equal(hit.hold?.priority, 0, "bên bị đánh giữ quyền đáp");
+  assert.equal(D.dragonReady(hit, 0, D.DRAGON_CARDS.tiger), true);
+  const cast = D.castSpell(hit, 0, uid(hit, 0, 0));
+  assert.equal(at(cast, 0, 0).guise?.id, D.DRAGON_CARDS.tiger, "đổi dạng trong chuỗi: " + cast.live);
+});
+
 test("Long thần hoàn rời sân thì lá biến hình trên tay biến mất", () => {
   let s = board({ 0: ["long-than-hoan", { hp: 1, maxHp: 4, def: 0, mdef: 0, dragon: { last: 1 } }] }, { 0: ["may-chem", { atk: 5 }] });
   s = { ...s, turn: 1, round: 1, players: s.players.map((p, i) => ({ ...p, orb: 3, flask: 0, hand: i === 0 ? [D.DRAGON_CARDS.tiger] : [], tolls: [] })) };

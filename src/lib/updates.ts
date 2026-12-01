@@ -1230,6 +1230,7 @@ export const PENDING_NOTES: string[] = [
   "Lắp ghép của Robot mini có hiệu ứng nhập lá: lá Robot mini nhấc khỏi ô, nhập vào Long thần hoàn, công và máu của Long thần chạy số lên màu xanh da trời, rồi lá về lại ô. Đối thủ cũng thấy.",
   "Biến hoá của Long thần hoàn: dưới 3 sao mời 2 trong Bạch hổ long thần, Cuồng quyền long thần và Phượng hoàng long thần. Huy sư long thần chuyển sang nhóm dạng mới khi đủ 3 sao.",
   "Transform cho chọn 1 trong 6 dạng biến đổi của Long thần hoàn, dạng đó tốn 0 mana. Lá này không tính vào các lá biến hoá khác và tự biến thành lá Long thần hoàn khi Long thần rời sân.",
+  "Lá biến hình của Long thần hoàn (Bạch hổ, Cuồng quyền, Phượng hoàng, Nguyệt quang, Kiếm vương, Huy sư, Transform) giờ dùng được cả lúc Long thần đang bị tấn công, đúng như phép siêu tốc.",
 ];
 
 function remarkOf(notes: string[]) {
