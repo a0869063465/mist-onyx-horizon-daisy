@@ -53,7 +53,10 @@ export function trialTag(id: string, counts: Map<string, number> = ownedCopies()
   const end = rentEnds(id);
   if (end === null) return null;
   const left = Math.max(0, end - Date.now());
-  return left >= 24 * 60 * 60 * 1000 ? `${Math.ceil(left / (24 * 60 * 60 * 1000))}D` : `${Math.max(1, Math.ceil(left / (60 * 60 * 1000)))}H`;
+  const day = 24 * 60 * 60 * 1000;
+  // Hơn 1 tuần ghi số tuần tròn (30 ngày = 4W, chủ game 01/12); từ 1 tuần trở xuống ghi ngày, dưới 1 ngày ghi giờ.
+  if (left > 7 * day) return `${Math.floor(left / (7 * day))}W`;
+  return left >= day ? `${Math.ceil(left / day)}D` : `${Math.max(1, Math.ceil(left / (60 * 60 * 1000)))}H`;
 }
 
 /** Copies in a deck past what is owned: the trial ones (and, once a week ends, the expired ones). */
