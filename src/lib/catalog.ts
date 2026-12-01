@@ -625,10 +625,10 @@ export const MONSTERS: MonsterCard[] = [
     "stars": 1,
     "gems": 2,
     "skill": "Khi ta triệu hồi sẽ để lại dấu ấn vĩnh viễn trên sân, bất kỳ 1 đồng minh chim hoặc rồng nào được triệu hồi sau đó sẽ kích ấn và thu lại 1 mana. Đưa 1 lá rồng hoặc chim ngẫu nhiên lên trên cùng xấp bài.",
-    "atk": 3,
+    "atk": 2,
     "def": 1,
     "mdef": 1,
-    "hp": 3,
+    "hp": 4,
     "art": "dieu-long-nho",
     "since": "2026-11-29"
   },

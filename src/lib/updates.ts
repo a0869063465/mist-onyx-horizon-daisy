@@ -1199,6 +1199,7 @@ export const PENDING_NOTES: string[] = [
   "Mô tả các lá phép không còn dòng ghi tốc độ và phí (Siêu tốc 1 mana, Phép phản ứng 0 mana…), vì icon trên lá đã có.",
   "Mô tả skill của quái cũng bỏ chữ ghi tốc độ (Skill ngoài giao tranh, skill siêu tốc, Skill phản ứng…), giữ phần mana. Bảng hướng dẫn chọn quái có nút OK ở giữa, chữ quái thú đồng minh màu cam, bất khả xâm phạm màu vàng.",
   "Phép và skill phải chọn thêm mục tiêu (Song sát, Tấn công thần tốc, Mê hoặc, Dụ dỗ, Quả trứng thiên sứ, chuyển trạng thái, Pháo kích…) hiện bảng ghi rõ chọn quái nào để làm gì, mỗi bước một bảng chỉ có OK, bấm OK rồi mới chọn.",
+  "Điểu long nhỏ đổi chỉ số: công 3 xuống 2, máu 3 lên 4."
 ];
 
 function remarkOf(notes: string[]) {
