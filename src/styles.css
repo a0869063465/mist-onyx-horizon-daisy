@@ -15191,6 +15191,7 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 .fp-change { position: absolute; inset: 0; z-index: 2; padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .fp-change::after { content: ""; position: absolute; right: -0.15rem; bottom: 0.1rem; width: 1.15rem; height: 1.15rem; border-radius: 50%; border: 1px solid #e9b758; background: #0d1a3c url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23f0c060' d='M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z'/></svg>") center / 62% no-repeat; }
 .fp-change-note { position: absolute; left: 50%; top: 5.5rem; z-index: 6; transform: translateX(-50%); margin: 0; padding: 0.3rem 0.7rem; border: 1px solid #e9b758; border-radius: 0.5rem; background: #0a1a2ce8; color: #ffd9a0; font-size: 0.8rem; }
+
 .os-card.is-fan { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* Icon xoay vòng (Máy quay thưởng): các icon xếp chồng lộ mép phía sau, số nhỏ ở góc cho biết đang xem ô nào. */
 .sk3d.is-cycle .sk3d-gem::before,
@@ -15217,3 +15218,12 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 /* Thu gọn khoảng cách trong khung chung cho gần khung Kỹ năng cũ (chủ game 01/12: cao khoảng 435 px ở 412 px rộng). */
 .os-msheet .msheet-skills { margin-bottom: 0.68rem; }
 .os-msheet .msheet-desc { margin-top: 0.7rem; }
+
+/* Chọn flow để chặn khi đòn đa mục tiêu (chủ game 1/12): vòng đánh dấu flow đang nhắm, mũi tên đổi flow, nút Chặn. */
+.lane-block { position: absolute; inset: 0; z-index: 60; pointer-events: none; }
+.lane-pick { position: absolute; width: 9%; aspect-ratio: 1; transform: translate(-50%, -50%); border: 2px solid #ffe14a; border-radius: 50%; box-shadow: 0 0 10px #ffe14a, inset 0 0 8px rgba(255, 225, 74, 0.6); animation: lanePulse 0.9s ease-in-out infinite alternate; }
+.lane-bar { position: absolute; transform: translateX(-50%); display: flex; align-items: center; gap: 1.2%; pointer-events: auto; }
+.lane-bar button { font: inherit; color: #fff; background: rgba(8, 14, 32, 0.88); border: 1px solid #ffe14a; border-radius: 999px; padding: 0.4em 0.9em; font-size: var(--cqmin, 1vmin); }
+.lane-bar .lane-go { background: linear-gradient(#ff7a1a, #c4440a); font-weight: 700; }
+.lane-bar .lane-arrow { font-size: 1.4em; line-height: 1; padding: 0.15em 0.6em; }
+@keyframes lanePulse { from { opacity: 0.55; } to { opacity: 1; } }

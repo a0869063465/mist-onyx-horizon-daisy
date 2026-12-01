@@ -2108,7 +2108,7 @@ test("Song sát (25/11): 2 quái lần lượt ra đòn, thủ mất đúng ph�
   const code = D.duoCode([{ uid: a, act: "atk" }, { uid: b, act: "atk" }]);
   const cast = D.castSpell(s, 0, foe, false, code);
   assert.equal(cast.step, "respond", "tự mở chuỗi: " + cast.live);
-  assert.equal(cast.players[0].orb, 2, "2 mana");
+  assert.equal(cast.players[0].orb, 3, "1 mana (1/12: giảm từ 2)");
   const done = D.passResponse(cast);
   // Đòn 1: thủ 4 chặn 4, vào 1; thủ mất 4. Đòn 2: vào nguyên 5.
   assert.equal(at(done, 1, 0).hp, 14, done.live);
@@ -3181,6 +3181,35 @@ test("Tấn công thần tốc (29/11): đáp lại bất kỳ chuỗi nào, n�
   assert.ok(D.rushSkills(rich, 0, uid(rich, 0, 1), uid(rich, 1, 0)).length > 0, "đủ mana: có Hơi thở rồng");
 });
 
+test("Song sát / Tấn công thần tốc (01/12): chọn đồng minh trước, đòn thiếu mana (kể cả sau đòn trước) thì ẩn", () => {
+  let s = board({ 0: ["rong-con", { atk: 3 }], 1: ["rong-con", { atk: 3 }] }, { 0: ["khong-lo-mot-mat", { hp: 30, maxHp: 30, def: 0, mdef: 0 }] });
+  const mk = (orb, card) => ({ ...s, players: s.players.map((p, i) => ({ ...p, orb, flask: 0, hand: i === 0 ? [card] : [], tolls: [] })) });
+  const a = uid(s, 0, 0);
+  const b = uid(s, 0, 1);
+  const foe = uid(s, 1, 0);
+  // Tấn công thần tốc 0 mana: đánh thường luôn có; skill chỉ khi đủ mana.
+  assert.deepEqual(D.duoSkills(mk(0, D.RUSH_CARD), 0, 0, a, []), ["atk"], "0 mana: chỉ đánh thường");
+  assert.ok(D.duoSkills(mk(3, D.RUSH_CARD), 0, 0, a, []).length > 1, "đủ mana: có skill");
+  // Song sát tốn 1 (giảm từ 2 ngày 1/12): mana trừ trước khi tính skill.
+  assert.deepEqual(D.duoSkills(mk(1, D.DUO_CARD), 0, 0, a, []), ["atk"], "1 mana trả lá, hết mana cho skill");
+  assert.ok(D.duoSkills(mk(5, D.DUO_CARD), 0, 0, a, []).length > 1, "dư mana: có skill");
+  // Đã chọn đánh thường cho quái 1 thì quái 2 giữ nguyên; đã chọn skill tốn mana thì quái 2 mất skill khi không đủ cho cả hai.
+  let seen = false;
+  for (let orb = 1; orb <= 9; orb += 1) {
+    const st = mk(orb, D.DUO_CARD);
+    const first = D.duoSkills(st, 0, 0, a, []).filter((act) => act !== "atk");
+    const afterAtk = D.duoSkills(st, 0, 0, b, [{ uid: a, act: "atk" }]);
+    for (const act of first) {
+      const afterSkill = D.duoSkills(st, 0, 0, b, [{ uid: a, act }]);
+      assert.ok(afterSkill.every((x) => afterAtk.includes(x)), "sau skill chỉ còn bằng hoặc ít hơn sau đánh thường, orb " + orb);
+      if (afterSkill.length < afterAtk.length) seen = true;
+    }
+  }
+  assert.ok(seen, "có mức mana mà quái 1 dùng skill thì skill quái 2 bị ẩn");
+  // Quái địch chọn được: đủ mọi đòn đã chọn.
+  assert.deepEqual(D.duoFoes(mk(5, D.DUO_CARD), 0, 0, [{ uid: a, act: "atk" }, { uid: b, act: "atk" }]), [foe]);
+});
+
 test("Skill nhắm người chơi (30/11): Cầu sấm, Ma đạn bắn vào người thì quái hàng trước chặn được, quái chặn nhận thay; skill lan thì chặn từng nhánh", () => {
   for (const foe of ["phu-thuy-ti-hon", "ma-dao-si"]) {
     let s = board({ 0: ["may-chem", { hp: 20, maxHp: 20 }] }, { 0: [foe, {}] }, { turn: 1, round: 1 });
@@ -3199,6 +3228,20 @@ test("Skill nhắm người chơi (30/11): Cầu sấm, Ma đạn bắn vào ng�
   b = { ...b, players: b.players.map((p) => ({ ...p, orb: 3, flask: 0, stars: 4, hand: [], tolls: [] })) };
   const spread = D.declareSkill(b, uid(b, 1, 0), null, 0);
   assert.notEqual(D.assignBlock(spread, uid(spread, 0, 0), false).hold?.blocker, uid(spread, 0, 0), "skill lan không chặn trọn được");
+});
+
+test("Cầu sấm vào người (30/11, kiểm lại): mọi Phù thuỷ bắn vào người, Long thần hoàn và quái khác đứng hàng trước đều chặn được", () => {
+  for (const foe of ["phu-thuy-ti-hon", "phu-thuy-tap-su", "phu-thuy-bac-thay"]) {
+    for (const guardId of ["long-than-hoan", "may-chem"]) {
+      let s = board({ 0: [guardId, { hp: 20, maxHp: 20, ...(guardId === "long-than-hoan" ? { dragon: { last: 1, up: true } } : {}) }] }, { 0: [foe, {}] }, { turn: 1, round: 1 });
+      s = { ...s, players: s.players.map((p) => ({ ...p, orb: 5, flask: 0, stars: 4, hand: [], tolls: [] })) };
+      const shot = D.declareSkill(s, uid(s, 1, 0), null, 0);
+      assert.equal(shot.step, "respond", `${foe}/${guardId}: ${shot.live}`);
+      const guard = uid(shot, 0, 0);
+      const blocked = D.assignBlock(shot, guard, false);
+      assert.equal(blocked.hold?.blocker, guard, `${foe} bị ${guardId} chặn: ${blocked.live}`);
+    }
+  }
 });
 
 for (const [name, fn] of tests) {

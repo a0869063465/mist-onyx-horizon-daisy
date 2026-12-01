@@ -1213,6 +1213,16 @@ export const PENDING_NOTES: string[] = [
   "Bấm xu ở tab Sở hữu để thuê hoặc mua lá: mua trừ sao và thêm 1 bản vĩnh viễn, thuê 7 hoặc 30 ngày thêm 1 bản mượn, hết hạn thì mất. Mỗi lần thuê thêm một bản mới, bản mượn tính vào số bản tối đa của lá. Đủ bản thì mất ô xu.",
   "Từ bảng Sở hữu bấm Mua pack, Build deck hay Đến album rồi trở về thì giữ nguyên trang cũ (ô tìm, bộ lọc, vị trí cuộn) và bảng mở lại ngay, không chạy lại hiệu ứng. Ở Kho bài vẫn bấm được Đến album.",
   "Bảng lá: lá bài ở tab Kỹ năng và tab Sở hữu cùng cỡ, cùng một chỗ nên chuyển tab lá không nhúc nhích. Nhãn độ hiếm ở góc trên bên phải của lá. Tab Sở hữu chia lại các ô cho đều.",
+  "Sangan: dòng tóm tắt Gọi bầy gọn hơn, chọn quái xong thì lá hiện giữa màn hình với hai mũi tên hàng trước và hàng sau bên dưới, như triệu hồi thường.",
+  "Song sát và Tấn công thần tốc: chọn quái đồng minh và hành động của nó trước, rồi mới chọn quái địch. Hành động không hợp lệ hoặc thiếu mana thì ẩn.",
+  "Điểu long nhỏ đổi chỉ số: công 3 xuống 2, máu 3 lên 4.",
+  "Robot mini: Cứu bồ nhận deck từ 8 quái thú trở xuống (trước là 6). Robot mini lên sân trong lượt của bạn thì Long thần hoàn trên tay được triệu hồi thêm lần thứ 2 trong lượt đó, vẫn tốn mana và cần đủ sao như thường.",
+  "Dấu ấn Điểu long nhỏ: chim hoặc rồng đồng minh kích ấn giờ còn được +1 công và +1 sát thương kỹ năng vĩnh viễn, ngoài việc thu lại 1 mana.",
+  "Điểu long nhỏ khi triệu hồi không còn đưa lá rồng hoặc chim lên trên cùng xấp bài. Bảng ngắn của Điểu long ấn ghi thêm phần +1 công và +1 sát thương kỹ năng.",
+  "Kéo quái hàng trước thả lên flow của Cầu sấm hoặc Ma đạn đánh vào người chơi thì chặn được (trước đây ô chớp vàng nhưng thả xuống không chặn).",
+  "Song sát giảm từ 2 xuống 1 mana.",
+  "Bấm vào quái đang chớp vàng khi đòn đánh vào người chơi thì hiện mục Chặn. Bấm Chặn thì quái nhảy lên chặn, rồi bấm OK xác nhận. Đòn đa mục tiêu thì chọn flow bằng mũi tên trước khi chặn. Kéo thả vẫn dùng được.",
+  "9 skill có icon vẽ riêng: Cứu bồ, Điểu long ấn, Biến hoá, Tinh linh hộ mệnh, Thổi bay, Thế thân trên tay, Điều động, Tiến hoá của Tê giác và Chị em.",
 ];
 
 function remarkOf(notes: string[]) {

@@ -136,7 +136,7 @@ function lines(at: SkillAt): string[] {
       return [deal(blow(mon, spellOnly(amount)))];
     }
     case "dieu-long-nho":
-      return name === "Điểu long ấn" ? ["Chim hoặc rồng đồng minh triệu hồi sau đó kích ấn", "Thu lại 1 mana"] : [];
+      return name === "Điểu long ấn" ? ["Chim hoặc rồng đồng minh triệu hồi sau đó kích ấn", "Thu lại 1 mana", "Và ban cho quái đó 1 công và 1 sát thương kỹ năng vĩnh viễn"] : [];
     case "cuc-bong-ma-quai":
       return name === "Cấp số nhân" ? ["Nhân đôi khi bị tiêu diệt"] : [];
     case "phu-thuy-ti-hon":
@@ -208,6 +208,8 @@ function lines(at: SkillAt): string[] {
     case "nu-chua-dieu-nhan":
     case "nu-chua-dieu-nhan-hoan-my":
       return harpy(name, t, target, cardId);
+    case "sangan":
+      return ["Bỏ 1 lá trên tay để rút 2 quái 1 sao khác nhau từ bộ bài", "Hiến tế Sangan để triệu hồi 1 quái 1 sao", "Quái được triệu hồi vẫn gửi sao xuống mộ mana như thông thường"];
     case "chien-si-gam-nham":
       return ["Gấp đôi phòng ngự", `+${num(t, /thêm\s*(\d+)\s*máu tối đa/, 2)} máu tối đa`];
     case "ngai-khong-lo":

@@ -302,7 +302,7 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Robot mini",
     "stars": 1,
     "gems": 1,
-    "skill": "__**Cứu bồ**__\nKhi ta được triệu hồi. Nếu trong deck của bạn chỉ có từ 6 quái thú trở xuống, và chỉ tối đa 3 quái thú khác nhau, ngoài ta ra. Thì được chọn 1 trong các quái thú đó, lấy lên tay.",
+    "skill": "__**Cứu bồ**__\nKhi ta được triệu hồi. Nếu trong deck của bạn chỉ có từ 8 quái thú trở xuống, và chỉ tối đa 3 quái thú khác nhau, ngoài ta ra. Thì được chọn 1 trong các quái thú đó, lấy lên tay.\nNếu bạn có long thần hoàn trên tay, bạn có thể triệu hồi nó như lần thứ 2 trong lượt, trong chính lượt này.",
     "atk": 2,
     "def": 0,
     "mdef": 0,
@@ -636,11 +636,11 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Điểu long nhỏ",
     "stars": 1,
     "gems": 2,
-    "skill": "Khi ta triệu hồi sẽ để lại dấu ấn vĩnh viễn trên sân, bất kỳ 1 đồng minh chim hoặc rồng nào được triệu hồi sau đó sẽ kích ấn và thu lại 1 mana. Đưa 1 lá rồng hoặc chim ngẫu nhiên lên trên cùng xấp bài.",
-    "atk": 3,
+    "skill": "Khi ta triệu hồi sẽ để lại dấu ấn vĩnh viễn trên sân, bất kỳ 1 đồng minh chim hoặc rồng nào được triệu hồi sau đó sẽ kích ấn và thu lại 1 mana, và ban 1 công và 1 sát thương kỹ năng cho quái thú đó.",
+    "atk": 2,
     "def": 1,
     "mdef": 1,
-    "hp": 3,
+    "hp": 4,
     "art": "dieu-long-nho",
     "since": "2026-11-29"
   },
@@ -1398,7 +1398,7 @@ export const SPELLS: SpellCard[] = [
   {
     "id": "song-sat",
     "name": "Song sát",
-    "gems": 2,
+    "gems": 1,
     "effect": "Chọn 2 quái thú đồng minh để cùng nhắm vào 1 kẻ địch, mỗi đợt sát thương bị chặn bởi thủ hay thủ phép của kẻ địch đó sẽ làm nó mất lớp phòng ngự đó cho đến hết giao tranh.",
     "picture": "spell:song-sat"
 
