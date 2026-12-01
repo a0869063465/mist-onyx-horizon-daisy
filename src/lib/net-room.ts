@@ -22,6 +22,8 @@ type WireDuel = {
   trimAsk?: Array<{ side: 0 | 1 }> | null;
   birdAsk?: { side?: 0 | 1 } | null;
   rhinoAsk?: { side: 0 | 1 } | null;
+  sanganAsk?: { side: 0 | 1 } | null;
+  pending?: unknown;
 };
 
 type RoomRow = {
@@ -63,6 +65,7 @@ function readDeck(raw: string | null): NetDeck | null {
 
 function actor(duel: WireDuel): 0 | 1 | null {
   if (duel.winner) return null;
+  if (duel.step === "main" && !duel.pending && !duel.hold && duel.sanganAsk) return duel.sanganAsk.side;
   if (duel.trimAsk?.[0]) return duel.trimAsk[0].side;
   if (duel.wileAsk?.[0]) return duel.wileAsk[0].side;
   if (duel.dragonAsk?.[0]) return duel.dragonAsk[0].side;

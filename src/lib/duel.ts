@@ -495,6 +495,8 @@ export type Duel = {
   dragonAsk?: Array<{ side: Side; uid: string; picks: string[] }> | null;
   /** Cứu bồ của Robot mini (chủ game 29/11): chọn 1 quái (id lá) trong bộ bài lấy lên tay, rồi xáo bài. */
   rescueAsk?: Array<{ side: Side; uid: string; picks: string[] }> | null;
+  /** Gọi bầy: chủ Sangan chọn một lá trên tay để bỏ. */
+  sanganAsk?: { side: Side; uid: string } | null;
   /** Tay tối đa 7 lá (chủ game 27/11): chỉ trận Vs Máy / online (không Test, Hướng dẫn, Thực chiến). */
   handCap?: boolean;
   /** Hết vòng mà tay quá 7 lá: mỗi câu là 1 bên phải chọn `n` lá để bỏ, hỏi lần lượt. */
@@ -509,7 +511,7 @@ export type Duel = {
    * Lá vừa bị bỏ khỏi tay (Gặt hồn, Sinh mệnh mới; chủ game 22/11), cho trang trận chạy hiệu ứng bỏ lá. `at` = "r:i"
    * (quái dự bị) / "s:i" (phép) theo tay TRƯỚC khi bỏ; `id` mới so với lần trước thì là lần bỏ mới.
    */
-  discard?: { id: number; drops: Array<{ side: Side; at: string; card: string }> } | null;
+  discard?: { id: number; sanganDrawn?: number; drops: Array<{ side: Side; at: string; card: string }> } | null;
   prey?: { side: Side; aim: string; kind: "phys" | "spell" | "tru" } | null;
   preyAsk?: boolean;
   recall?: { side: Side; caps: number[] } | null;
@@ -2156,6 +2158,7 @@ function pay(player: Player, amount: number): Player | null {
 }
 
 function talkLock(state: Duel): Duel | null {
+  if (sanganPicking(state)) return note(state, "Gọi bầy: hãy chọn 1 lá trên tay để bỏ.");
   if (state.trimAsk?.length) return note(state, "Hãy chọn lá để bỏ trước.");
   if (state.lurkAsk) return note(state, "Hãy chọn quái ẩn để triệu hồi trước.");
   if (state.counterAsk) return note(state, "Hãy Trả đòn trước.");
@@ -3939,6 +3942,7 @@ function settled(state: Duel): boolean {
     !state.dragonAsk?.length &&
     !state.rescueAsk?.length &&
     !state.trimAsk?.length &&
+    !state.sanganAsk &&
     !state.clockAsk &&
     !state.preyAsk &&
     !state.reel &&
@@ -3961,7 +3965,7 @@ function yieldTurn(state: Duel): Duel {
 
 /** Xong hẳn, chỉ còn câu hỏi Giảo hoạt hoặc tiến hoá của Harpie Lady đang chờ. */
 function birdWaits(state: Duel): boolean {
-  return Boolean(state.wileAsk?.length || state.dragonAsk?.length || state.rescueAsk?.length || state.birdAsk || state.rhinoAsk) && settled({ ...state, wileAsk: null, dragonAsk: null, rescueAsk: null, birdAsk: null, rhinoAsk: null });
+  return Boolean(state.wileAsk?.length || state.dragonAsk?.length || state.rescueAsk?.length || state.birdAsk || state.rhinoAsk || state.sanganAsk) && settled({ ...state, wileAsk: null, dragonAsk: null, rescueAsk: null, birdAsk: null, rhinoAsk: null, sanganAsk: null });
 }
 
 /** Trả lời xong câu hỏi của Harpie Lady: việc trước đó lẽ ra nhường quyền thì giờ nhường. */
@@ -4116,7 +4120,43 @@ export function summonHidden(state: Duel, reserveIndex: number, slot: Slot): Due
   return summon(state, reserveIndex, slot, true);
 }
 
-function summonCore(state: Duel, reserveIndex: number, slot: Slot, hide = false): Duel {
+export const SANGAN = "sangan";
+
+function sanganTarget(held: PileMon): MonsterCard | undefined {
+  const card = monsterCard(held.id);
+  return card && card.id !== SANGAN && cardStars(held.id, held.saved?.level ?? 1) === 1 ? card : undefined;
+}
+
+export function sanganSummons(state: Duel, uid: string): Array<{ index: number; slots: Slot[] }> {
+  if (!settled(state) || state.gemCap === state.turn || state.gemWarn === state.turn) return [];
+  const side = state.turn;
+  const player = state.players[side];
+  const source = player.field.find((mon) => mon?.uid === uid);
+  if (!source || source.cardId !== SANGAN || source.hp <= 0 || source.abroad !== undefined ||
+      lurking(source) || cannotAct(source) || disarmed(source)) return [];
+  return player.reserve.flatMap((held, index) => {
+    const card = sanganTarget(held);
+    if (!card || player.stars < card.stars) return [];
+    const slots = ALL_SLOTS.filter((slot) => {
+      const occupant = player.field[slot];
+      return (!occupant || occupant.uid === uid) && !(player.locked?.[slot] ?? 0) &&
+        !guardBarred(card.id, slot) && !boxShut(state, side, slot);
+    });
+    return slots.length ? [{ index, slots }] : [];
+  });
+}
+
+export function summonWithSangan(state: Duel, uid: string, reserveIndex: number, slot: Slot): Duel {
+  if (!sanganSummons(state, uid).some((row) => row.index === reserveIndex && row.slots.includes(slot))) return state;
+  const side = state.turn;
+  const cardId = state.players[side].reserve[reserveIndex]!.id;
+  const sourceSlot = state.players[side].field.findIndex((mon) => mon?.uid === uid) as Slot;
+  const next = summonCore(state, reserveIndex, slot, false, sourceSlot);
+  if (next.players === state.players) return next;
+  return yieldTurn(traced(state, next, { kind: "summon", actor: side, ok: true, cardId, target: null, end: null }));
+}
+
+function summonCore(state: Duel, reserveIndex: number, slot: Slot, hide = false, sanganSlot?: Slot): Duel {
   const locked = talkLock(state);
   if (locked) return locked;
   if (state.step !== "main" || state.winner) return state;
@@ -4128,11 +4168,14 @@ function summonCore(state: Duel, reserveIndex: number, slot: Slot, hide = false)
   const cardId = held?.id;
   const card = cardId ? monsterCard(cardId) : undefined;
   if (!card) return state;
+  const fromSangan = sanganSlot !== undefined;
   const witch = cardId === "phu-thuy-thoi-gian";
-  if (witch) {
-    if ((player.aside ?? 0) >= 1) return note(state, `${card.name} đã triệu hồi trong lượt này.`);
-  } else if (player.summons >= 1) return note(state, "Mỗi vòng chỉ triệu hồi 1 lần.");
-  if (player.field[slot]) return note(state, "Ô này đã có quái.");
+  if (!fromSangan) {
+    if (witch) {
+      if ((player.aside ?? 0) >= 1) return note(state, `${card.name} đã triệu hồi trong lượt này.`);
+    } else if (player.summons >= 1) return note(state, "Mỗi vòng chỉ triệu hồi 1 lần.");
+  }
+  if (player.field[slot] && slot !== sanganSlot) return note(state, "Ô này đã có quái.");
   const guardRow = guardBarred(cardId, slot);
   if (guardRow) return note(state, guardRow);
   if ((player.locked?.[slot] ?? 0) > 0) return note(state, "Ô này đang ngập, chưa dùng được");
@@ -4150,12 +4193,12 @@ function summonCore(state: Duel, reserveIndex: number, slot: Slot, hide = false)
   const gate = demonGate(player, held);
   if (typeof gate === "string") return note(state, gate);
   const before = player.stars;
-  const gratis = held.freeAt != null && held.freeAt === player.turns;
+  const gratis = fromSangan || (held.freeAt != null && held.freeAt === player.turns);
   const tolled = gratis ? false : Boolean(held.toll);
   const fee = (gratis ? 0 : card.gems) + (hide ? HIDE_FEE : 0);
   const bill = playBill(fee, tolled, player.orb, player.flask);
   if (bill) return note(state, bill);
-  const paid = payPlayed(gate.player, fee, tolled);
+  const paid = fromSangan ? grantUsed(player, card.gems) : payPlayed(gate.player, fee, tolled);
   if (!paid) return note(state, bill ?? `Cần ${fee} gem đang có.`);
   let next = hideOnSummon(state, side, place(state, side, cardId, held), hide);
   const rise = phoenixRise(state, side, held, next);
@@ -4170,11 +4213,12 @@ function summonCore(state: Duel, reserveIndex: number, slot: Slot, hide = false)
   }
   if (gate.fresh) next.seen = true;
   const field = [...paid.field] as Player["field"];
+  if (sanganSlot !== undefined) field[sanganSlot] = null;
   field[slot] = next;
   const reserve = paid.reserve
     .filter((_, index) => index !== reserveIndex)
     .map((pile) => (pile.freeAt == null ? pile : { ...pile, freeAt: undefined }));
-  let placed = shuffleSea({ ...paid, field, reserve, summons: witch ? paid.summons : paid.summons + 1, fresh: [...(paid.fresh ?? []), next.uid], aside: witch ? (paid.aside ?? 0) + 1 : paid.aside });
+  let placed = shuffleSea({ ...paid, field, reserve, summons: witch || fromSangan ? paid.summons : paid.summons + 1, fresh: [...(paid.fresh ?? []), next.uid], aside: witch && !fromSangan ? (paid.aside ?? 0) + 1 : paid.aside });
   const harp = harpSummoned(placed, cardId);
   placed = harp.player;
   const vow = absorbVow(placed, next.uid);
@@ -4185,10 +4229,14 @@ function summonCore(state: Duel, reserveIndex: number, slot: Slot, hide = false)
     : forced
       ? `${sideName(side)} bất chấp triệu hồi ${card.name}. Đầu lượt phải trả khế ước.${gate.fresh ? " Lần ra sân này tốn 1 mana." : ""}`
       : `${sideName(side)} triệu hồi${next.lurk ? " ẩn" : ""} ${card.name}${grown ? " Lời thề: +1 thủ, +1 thủ phép, +3 máu." : ""}${gate.fresh ? " Lần ra sân này tốn 1 mana." : ""}${harp.line ? `.${harp.line}` : ""}${rise.line}`;
-  return note(
-    pingStars(patch({ ...state, seq: state.seq + 1, rite: vow.eaten ? { side, slot, seq: state.seq + 1 } : state.rite }, side, placed), side, before, placed.stars),
-    line,
-  );
+  const seq = state.seq + 1;
+  const planted = pingStars(patch({
+    ...state,
+    seq,
+    ashes: sanganSlot === undefined ? state.ashes : { side, slots: [sanganSlot], seq },
+    rite: vow.eaten ? { side, slot, seq } : state.rite,
+  }, side, placed), side, before, placed.stars);
+  return askSangan(note(planted, fromSangan ? `Gọi bầy: Sangan tự hiến tế. ${line}` : line), side, next);
 }
 
 export function vowCap(id: string, level = 1): number {
@@ -4726,6 +4774,51 @@ function reapHand(state: Duel, side: Side, attacker: FieldMon): { state: Duel; l
 export function handPicks(player: Player): string[] {
   return [...player.reserve.map((_, index) => `r:${index}`), ...player.hand.map((_, index) => `s:${index}`)];
 }
+
+function askSangan(state: Duel, side: Side, mon: FieldMon): Duel {
+  if (mon.cardId !== SANGAN || !handCount(state.players[side])) return state;
+  return { ...state, sanganAsk: { side, uid: mon.uid } };
+}
+
+export function sanganPicking(state: Duel): NonNullable<Duel["sanganAsk"]> | null {
+  return state.step === "main" && !state.pending && !state.hold ? state.sanganAsk ?? null : null;
+}
+
+export function answerSangan(state: Duel, pick: string | null): Duel {
+  const ask = sanganPicking(state);
+  if (!ask || state.winner !== null) return state;
+  const player = state.players[ask.side];
+  const choices = handPicks(player);
+  if (!choices.length) return payYield({ ...state, sanganAsk: null });
+  const at = pick ?? choices[Math.floor(Math.random() * choices.length)]!;
+  const dropped = dropPick(player, at);
+  if (!dropped) return state;
+
+  const monsterDeck = [...dropped.monsterDeck];
+  const drawn: PileMon[] = [];
+  const names = new Set<string>([monsterCard(SANGAN)?.name ?? "Sangan"]);
+  while (drawn.length < 2) {
+    const eligible = monsterDeck.flatMap((held, index) => {
+      const card = sanganTarget(held);
+      return card && !names.has(card.name) ? [{ index, name: card.name }] : [];
+    });
+    if (!eligible.length) break;
+    const chosen = eligible[Math.floor(Math.random() * eligible.length)]!;
+    const [held] = monsterDeck.splice(chosen.index, 1);
+    drawn.push(held!);
+    names.add(chosen.name);
+  }
+
+  const seq = state.seq + 1;
+  const drops = [{ side: ask.side, at, card: pickCard(player, at) }];
+  const next = patch({
+    ...state,
+    seq,
+    sanganAsk: null,
+    discard: { id: seq, drops, sanganDrawn: drawn.length },
+  }, ask.side, { ...dropped, monsterDeck, reserve: [...dropped.reserve, ...drawn] });
+  return payYield(note(next, `Gọi bầy: ${sideName(ask.side)} bỏ 1 lá và ${drawn.length ? `rút ${drawn.length} lá` : "không còn quái phù hợp để rút"}.`));
+}
 function freeDraws(player: Player, n: number): { player: Player; got: number } {
   let next = player;
   let got = 0;
@@ -4811,10 +4904,9 @@ export function answerTrim(state: Duel, picks: string[] | null): Duel {
  * triệu hồi được ngay hoặc sắp tới (đủ sao), phép phản ứng / siêu tốc để thủ, phép còn mục tiêu. Lá bỏ trước: bản trùng,
  * quái còn xa mới đủ sao, phép không còn mục tiêu, lá phép Harpie Lady khi không còn Harpie Lady.
  */
-export function aiTrimPick(state: Duel, side: Side): string[] {
+export function aiTrimPick(state: Duel, side: Side, need = handCount(state.players[side]) - HAND_CAP): string[] {
   const player = state.players[side];
   const foe = state.players[(1 - side) as Side];
-  const need = handCount(player) - HAND_CAP;
   if (need <= 0) return [];
   const foeMons = foe.field.some((mon) => mon && mon.hp > 0);
   const seen = new Map<string, number>();
@@ -9691,7 +9783,7 @@ export function answerLurk(state: Duel, pick: number | null): Duel {
   const reserve = paid.reserve.filter((_, index) => index !== pick);
   const harp = harpSummoned(shuffleSea({ ...paid, field, reserve }), held.id);
   const placed = pingStars(patch({ ...state, seq: state.seq + 2 }, side, harp.player), side, player.stars, harp.player.stars);
-  return close(note(placed, `${sideName(side)} triệu hồi phản ứng${born.lurk ? " ẩn" : ""} ${card.name}.${harp.line}`));
+  return askSangan(close(note(placed, `${sideName(side)} triệu hồi phản ứng${born.lurk ? " ẩn" : ""} ${card.name}.${harp.line}`)), side, born);
 }
 
 /** Lật chủ động: quái ẩn đủ vòng chờ, chủ bấm Kích hoạt; dùng tác dụng riêng (nếu lá có) rồi lật. */
@@ -13348,6 +13440,7 @@ function askedNow(prev: Duel, next: Duel): boolean {
       (next.preyAsk && !prev.preyAsk) ||
       (next.birdAsk && !prev.birdAsk) ||
       (next.rhinoAsk && !prev.rhinoAsk) ||
+      (next.sanganAsk && !prev.sanganAsk) ||
       (next.clockAsk && !prev.clockAsk) ||
       (next.plumeAsk && !prev.plumeAsk) ||
       (next.recall && !prev.recall) ||
@@ -13406,6 +13499,7 @@ export function aiAnswerAsk(state: Duel): Duel | null {
     if (!pick) return { ...state, parley: null };
     return withLive(pickParley(state, pick.uid));
   }
+  if (sanganPicking(state)?.side === 1) return withLive(answerSangan(state, aiTrimPick(state, 1, 1)[0] ?? null));
   if (state.trimAsk?.[0]?.side === 1) return withLive(answerTrim(state, aiTrimPick(state, 1)));
   if (state.wileAsk?.[0]?.side === 1) return withLive(answerWile(state, aiWilePick(state, state.wileAsk[0])));
   if (state.dragonAsk?.[0]?.side === 1) return withLive(answerDragon(state, aiDragonPick(state, state.dragonAsk[0])));
@@ -14417,7 +14511,7 @@ function reviveRise(state: Duel, side: Side, pick: RevivePick, turns: number, fr
   player = harp.player;
   next = patch({ ...next, seq: next.seq + 1 }, side, player);
   const whose = pick.from === side ? "" : ` của ${sideName(pick.from)}`;
-  return { state: next, uid: mon.uid, line: `Hồi sinh quái thú: ${card.name}${whose} sống lại, tồn tại tối đa ${turns} lượt.${harp.line}` };
+  return { state: askSangan(next, side, mon), uid: mon.uid, line: `Hồi sinh quái thú: ${card.name}${whose} sống lại, tồn tại tối đa ${turns} lượt.${harp.line}` };
 }
 
 /** Chuỗi nổ với Hồi sinh quái thú đang chờ: quái lên sân rồi lao ra chặn đòn đang chờ (thay mục tiêu của đòn). */
