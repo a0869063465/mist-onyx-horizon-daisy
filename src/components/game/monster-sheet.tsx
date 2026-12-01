@@ -8,6 +8,7 @@ import { skillCost, type SkillKind, type SkillShown } from "@/lib/skill-book";
 import { SPELL_KINDS } from "@/lib/spell-kinds";
 import { tr } from "@/lib/i18n";
 import { useSwipe } from "@/lib/swipe";
+import { SheetShell } from "@/components/game/own-screen";
 
 /** gold: Triệu hồi. red: Triệu hồi hiến tế. purple: spare. fuse: Dung hợp and summoning a fused monster (the fused-monster pink over red of the notice board). */
 export type SheetTone = "gold" | "red" | "purple" | "fuse" | "mist";
@@ -563,32 +564,8 @@ export function MonsterSheet({
     const at = order.indexOf(picked);
     setPicked(order[(at + 1) % order.length]);
   };
-  if (tabs && current?.screen && tab === current.key) {
-    return <>{current.screen({ name, card, badge, onArt, stars: tag?.stars, tabs: tabs.map((item) => ({ key: item.key, label: item.label })), tab, onTab: setTab, onClose: onBack ?? onClose })}</>;
-  }
-  return (
-    <div className="msheet-back" onClick={(event) => event.target === event.currentTarget && (onBack ?? (stay ? undefined : onClose))?.()} {...(onSwipe ? swipe : {})}>
-      <GlyphDefs />
-      <div key={slide ? name : undefined} className={`msheet${slide ? ` is-slide-${slide > 0 ? "l" : "r"}` : ""}`} role="dialog" aria-label={name}>
-        {onBack ? (
-          <button type="button" className="msheet-up" aria-label={tr("Trở về")} onClick={onBack}>
-            {"<<"}
-          </button>
-        ) : null}
-        {stay ? null : (
-          <button type="button" className="msheet-x" aria-label="Đóng" onClick={onClose}>
-            ✕
-          </button>
-        )}
-        {tabs && tabs.length > 1 ? (
-          <nav className="msheet-tabs" role="tablist">
-            {tabs.map((item) => (
-              <button key={item.key} type="button" role="tab" aria-selected={item.key === tab} className={item.key === tab ? "on" : ""} onClick={() => setTab(item.key)}>
-                {tr(item.label)}
-              </button>
-            ))}
-          </nav>
-        ) : null}
+  const content = (
+    <>
         {onSkills && (skills.length || extras.length) ? (
           <div className="msheet-skills">
             {row(layout, true)}
@@ -685,6 +662,60 @@ export function MonsterSheet({
             <p className="msheet-empty">{tr("Không có kỹ năng.")}</p>
           )}
         </div> : null}
+    </>
+  );
+  const isOwn = !!(tabs && current?.screen && tab === current.key);
+  // Bảng có tab Sở hữu: các tab dùng chung một vỏ (khung, hàng tab, ✕) nên chuyển tab không giật (chủ game 01/12).
+  if (tabs && tabs.some((item) => item.screen) && current) {
+    return (
+      <>
+        <GlyphDefs />
+        <SheetShell
+          name={name}
+          tabs={tabs.map((item) => ({ key: item.key, label: item.label }))}
+          tab={tab}
+          onTab={setTab}
+          onClose={onBack ?? onClose}
+          onBackdrop={onBack ?? (stay ? () => undefined : onClose)}
+          backProps={onSwipe ? swipe : undefined}
+          hideX={stay && !onBack}
+          fixed={isOwn}
+        >
+          {isOwn ? (
+            current.screen!({ name, card, badge, onArt, stars: tag?.stars, tabs: tabs.map((item) => ({ key: item.key, label: item.label })), tab, onTab: setTab, onClose: onBack ?? onClose })
+          ) : (
+            <div key={slide ? name : undefined} className={`msheet os-msheet${slide ? ` is-slide-${slide > 0 ? "l" : "r"}` : ""}`}>
+              {content}
+            </div>
+          )}
+        </SheetShell>
+      </>
+    );
+  }
+  return (
+    <div className="msheet-back" onClick={(event) => event.target === event.currentTarget && (onBack ?? (stay ? undefined : onClose))?.()} {...(onSwipe ? swipe : {})}>
+      <GlyphDefs />
+      <div key={slide ? name : undefined} className={`msheet${slide ? ` is-slide-${slide > 0 ? "l" : "r"}` : ""}`} role="dialog" aria-label={name}>
+        {onBack ? (
+          <button type="button" className="msheet-up" aria-label={tr("Trở về")} onClick={onBack}>
+            {"<<"}
+          </button>
+        ) : null}
+        {stay ? null : (
+          <button type="button" className="msheet-x" aria-label="Đóng" onClick={onClose}>
+            ✕
+          </button>
+        )}
+        {tabs && tabs.length > 1 ? (
+          <nav className="msheet-tabs" role="tablist">
+            {tabs.map((item) => (
+              <button key={item.key} type="button" role="tab" aria-selected={item.key === tab} className={item.key === tab ? "on" : ""} onClick={() => setTab(item.key)}>
+                {tr(item.label)}
+              </button>
+            ))}
+          </nav>
+        ) : null}
+        {content}
       </div>
     </div>
   );

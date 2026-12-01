@@ -15196,3 +15196,14 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 .sk3d.is-cycle .sk3d-gem::before { transform: translate(0.34rem, -0.34rem); }
 .sk3d.is-cycle .sk3d-gem::after { transform: translate(0.68rem, -0.68rem); opacity: 0.5; }
 .sk3d-count { position: absolute; right: -0.15rem; bottom: -0.15rem; z-index: 4; padding: 0 0.28rem; border-radius: 0.6rem; background: #14102a; border: 0.08rem solid var(--ring); color: #fff; font-size: 0.62rem; font-weight: 800; line-height: 1.25; pointer-events: none; }
+/* Vỏ chung của bảng lá có tab (chủ game 01/12): khung đứng yên khi chuyển tab, cao theo nội dung, tối đa bằng màn hình rồi cuộn. */
+.os-back { display: block; }
+/* Mép trên khung neo cố định theo chiều cao của tab Sở hữu (đặt giữa màn), các tab khác giãn xuống từ đó. */
+.os-wrap { position: absolute; left: 50%; margin-left: calc(min(100vw, 600px) / -2); top: calc(50% - var(--wu) * 472.5); max-height: calc(50% + var(--wu) * 472.5 - 6px); display: flex; flex-direction: column; }
+.os { min-height: 0; max-height: 100%; transition: height 0.28s cubic-bezier(.3,.7,.3,1); }
+.os-free { position: absolute; left: calc(var(--u) * 62); right: calc(var(--u) * 62); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.os-free::-webkit-scrollbar { display: none; }
+.msheet.os-msheet { width: auto; max-height: none; overflow: visible; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.msheet.os-msheet:not([class*="is-slide"]) { animation: none; }
+.os-msheet .msheet-desc { max-height: none; overflow: visible; }
+.os-free-in { padding-top: 0.5rem; }

@@ -1208,6 +1208,7 @@ export const PENDING_NOTES: string[] = [
   "Bấm vào lá Harpie Lady để xem cả nhóm: Chị em Harpie và 4 phép của Harpie. Bấm vào Long thần hoàn để xem Robot mini và 7 phép dạng biến đổi của nó.",
   "Máy quay thưởng: 5 ô kết quả (Số 7, Kiếm, Khiên, Thập tự, Số 6) gom thành một icon xoay vòng, bấm để xem lần lượt từng ô; bỏ tên ô ở đầu dòng mô tả. Chữ cường hoá màu vàng. Bấm vào vùng chữ bên phải lá cũng chuyển skill.",
   "Bỏ chức năng Giám định.",
+  "Bảng lá: các tab Kỹ năng, Chức năng, Chỉ số và Sở hữu dùng chung một khung, chuyển tab không còn giật. Khung cao theo nội dung từng lá, quá dài thì cuộn bên trong.",
 ];
 
 function remarkOf(notes: string[]) {

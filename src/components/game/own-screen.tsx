@@ -1,5 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from "react";
 import { GoldText } from "@/components/gold-text";
 import { copyCap } from "@/lib/catalog";
 import { albumOf, ALBUM_GOTO_KEY, rarityOf } from "@/lib/collection";
@@ -126,7 +126,96 @@ function leftText(now: number): string {
   return days >= 1 ? `${days}D ${clock}` : clock;
 }
 
-export function OwnScreen({
+/**
+ * Vỏ chung của bảng lá có tab (chủ game 01/12): khung mới, hàng tab, nút ✕. Các tab dùng chung một vỏ nên chuyển tab chỉ đổi
+ * phần thân, khung đứng yên và giãn dần tới chiều cao mới. `fixed`: thân là bố cục thiết kế cố định (Sở hữu); không thì thân
+ * cao theo nội dung (Kỹ năng...), tối đa bằng màn hình rồi cuộn bên trong.
+ */
+const FREE_HEAD = 152;
+const FREE_FOOT = 56;
+export function SheetShell({
+  name,
+  tabs,
+  tab,
+  onTab,
+  onClose,
+  fixed,
+  onBackdrop,
+  backProps,
+  hideX,
+  children,
+}: {
+  name: string;
+  tabs: { key: string; label: string }[];
+  tab: string;
+  onTab: (key: string) => void;
+  onClose: () => void;
+  fixed: boolean;
+  onBackdrop?: () => void;
+  backProps?: HTMLAttributes<HTMLDivElement>;
+  hideX?: boolean;
+  children: ReactNode;
+}) {
+  const inner = useRef<HTMLDivElement>(null);
+  const [px, setPx] = useState<number | null>(null);
+  useEffect(() => {
+    if (fixed) return;
+    const el = inner.current;
+    if (!el) return;
+    const read = () => setPx(el.offsetHeight);
+    read();
+    const watch = new ResizeObserver(read);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [fixed]);
+  const selected = TABS.find((item) => tabs.some((one) => one.key === tab && one.label === item.label)) ?? TABS[3];
+  const barWidth = selected.w;
+  const height = fixed || px === null ? `calc(var(--u) * ${H})` : `calc(var(--u) * ${FREE_HEAD + FREE_FOOT} + ${px}px)`;
+  return (
+    <div className="msheet-back os-back" onClick={(event) => event.target === event.currentTarget && (onBackdrop ?? onClose)()} {...backProps}>
+      <div className="os-wrap" onClick={(event) => event.target === event.currentTarget && (onBackdrop ?? onClose)()}>
+        <div className="os" style={{ height }} role="dialog" aria-label={name}>
+          <div className="os-frame" style={{ left: `calc(var(--u) * 30)`, top: `calc(var(--u) * 10)`, width: `calc(var(--u) * 789)`, bottom: `calc(var(--u) * 17)` }} />
+          <img className="os-img" src="/ui/own/tab-line.webp" alt="" draggable={false} style={at("tab-line")} />
+          <img
+            className="os-img os-bar"
+            src="/ui/own/tab-ky-nang-bar.webp"
+            alt=""
+            draggable={false}
+            style={{ left: `calc(var(--u) * ${selected.x})`, top: `calc(var(--u) * ${563 - Y0})`, width: `calc(var(--u) * ${barWidth})`, height: `calc(var(--u) * 19)` }}
+          />
+          {TABS.map((item) => {
+            const found = tabs.find((one) => one.label === item.label);
+            if (!found) return null;
+            const on = found.key === tab;
+            return (
+              <button key={item.key} type="button" role="tab" aria-selected={on} aria-label={item.label} className="os-tab" style={box(item.x, 520, item.w, 56)} onClick={() => { if (found.key !== tab) feel(null, "rune"); onTab(found.key); }}>
+                <img className="os-tab-img" src={`/ui/own/tab-${item.key}-off.webp`} alt="" draggable={false} style={{ left: `calc(var(--u) * ${item.text[0] - item.x})`, width: `calc(var(--u) * ${item.text[1]})`, top: 0 }} />
+                <img className="os-tab-img os-tab-on" src={`/ui/own/tab-${item.key}-on.webp`} alt="" draggable={false} style={{ left: `calc(var(--u) * ${item.text[0] - item.x})`, width: `calc(var(--u) * ${item.text[1]})`, top: 0, opacity: on ? 1 : 0 }} />
+              </button>
+            );
+          })}
+          {hideX ? null : (
+            <button type="button" className="os-hit" aria-label="Đóng" style={at("x")} onClick={(event) => { feel(event.currentTarget, "soft"); onClose(); }}>
+              <img className="os-img" src="/ui/own/x.webp" alt="" draggable={false} style={{ inset: 0, width: "100%", height: "100%" }} />
+            </button>
+          )}
+          {fixed ? (
+            children
+          ) : (
+            <div className="os-free" style={{ top: `calc(var(--u) * ${FREE_HEAD})`, bottom: `calc(var(--u) * ${FREE_FOOT})` }}>
+              <div ref={inner} className="os-free-in">
+                {children}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function OwnBody({
   id,
   name,
   card,
@@ -178,35 +267,8 @@ export function OwnScreen({
   const barWidth = selected.w;
 
   return (
-    <div className="msheet-back os-back" onClick={(event) => event.target === event.currentTarget && onClose()}>
-      <div className="os-wrap" onClick={(event) => event.target === event.currentTarget && onClose()}>
-        <div className="os" style={{ height: `calc(var(--u) * ${H})` }} role="dialog" aria-label={name}>
-          <div className="os-frame" style={at("frame")} />
+    <>
           <img className="os-img" src="/ui/own/divider.webp" alt="" draggable={false} style={at("divider")} />
-
-          <img className="os-img" src="/ui/own/tab-line.webp" alt="" draggable={false} style={at("tab-line")} />
-          <img
-            className="os-img os-bar"
-            src="/ui/own/tab-ky-nang-bar.webp"
-            alt=""
-            draggable={false}
-            style={{ left: `calc(var(--u) * ${selected.x})`, top: `calc(var(--u) * ${563 - Y0})`, width: `calc(var(--u) * ${barWidth})`, height: `calc(var(--u) * 19)` }}
-          />
-          {TABS.map((item) => {
-            const found = tabs.find((one) => one.label === item.label);
-            if (!found) return null;
-            const on = found.key === tab;
-            return (
-              <button key={item.key} type="button" role="tab" aria-selected={on} aria-label={item.label} className="os-tab" style={box(item.x, 520, item.w, 56)} onClick={() => { if (found.key !== tab) feel(null, "rune"); onTab(found.key); }}>
-                <img className="os-tab-img" src={`/ui/own/tab-${item.key}-off.webp`} alt="" draggable={false} style={{ left: `calc(var(--u) * ${item.text[0] - item.x})`, width: `calc(var(--u) * ${item.text[1]})`, top: 0 }} />
-                <img className="os-tab-img os-tab-on" src={`/ui/own/tab-${item.key}-on.webp`} alt="" draggable={false} style={{ left: `calc(var(--u) * ${item.text[0] - item.x})`, width: `calc(var(--u) * ${item.text[1]})`, top: 0, opacity: on ? 1 : 0 }} />
-              </button>
-            );
-          })}
-          <button type="button" className="os-hit" aria-label="Đóng" style={at("x")} onClick={(event) => { feel(event.currentTarget, "soft"); onClose(); }}>
-            <img className="os-img" src="/ui/own/x.webp" alt="" draggable={false} style={{ inset: 0, width: "100%", height: "100%" }} />
-          </button>
-
           <div
             className={`os-card${onArt ? " is-fan" : ""}`}
             style={box(78, 664, 307, 461)}
@@ -338,8 +400,6 @@ export function OwnScreen({
               </div>
             </div>
           ) : null}
-        </div>
-      </div>
-    </div>
+    </>
   );
 }
