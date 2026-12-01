@@ -15214,3 +15214,6 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 .os-cardlayer { position: absolute; left: 0; right: 0; overflow: hidden; pointer-events: none; z-index: 1; }
 .os-cardlayer .os-card.msheet-card { position: absolute; left: calc(var(--u) * 62); width: calc(var(--u) * 289.6); pointer-events: auto; }
 .msheet-card.is-ghost { visibility: hidden; pointer-events: none; }
+/* Thu gọn khoảng cách trong khung chung cho gần khung Kỹ năng cũ (chủ game 01/12: cao khoảng 435 px ở 412 px rộng). */
+.os-msheet .msheet-skills { margin-bottom: 0.1rem; }
+.os-msheet .msheet-desc { margin-top: 0.3rem; }

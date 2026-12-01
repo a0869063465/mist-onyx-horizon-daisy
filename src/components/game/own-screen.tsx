@@ -137,7 +137,7 @@ function leftText(now: number): string {
 /** Mép trên lá bài ở tab Sở hữu, tính từ đỉnh khung (đơn vị --u). */
 const CARD_TOP = 209;
 const FREE_HEAD = 122;
-const FREE_FOOT = 48;
+const FREE_FOOT = 40;
 export function SheetShell({
   name,
   tabs,
