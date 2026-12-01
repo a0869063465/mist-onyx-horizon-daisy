@@ -303,6 +303,8 @@ export type SheetScreenCtx = {
   name: string;
   card: ReactNode;
   badge?: ReactNode;
+  /** Bấm vào lá: mở các lá liên quan dạng 3D (giữ cả ở màn Sở hữu, chủ game 01/12). */
+  onArt?: () => void;
   stars?: number;
   tabs: { key: string; label: string }[];
   tab: string;
@@ -539,7 +541,7 @@ export function MonsterSheet({
     setPicked(order[(at + 1) % order.length]);
   };
   if (tabs && current?.screen && tab === current.key) {
-    return <>{current.screen({ name, card, badge, stars: tag?.stars, tabs: tabs.map((item) => ({ key: item.key, label: item.label })), tab, onTab: setTab, onClose: onBack ?? onClose })}</>;
+    return <>{current.screen({ name, card, badge, onArt, stars: tag?.stars, tabs: tabs.map((item) => ({ key: item.key, label: item.label })), tab, onTab: setTab, onClose: onBack ?? onClose })}</>;
   }
   return (
     <div className="msheet-back" onClick={(event) => event.target === event.currentTarget && (onBack ?? (stay ? undefined : onClose))?.()} {...(onSwipe ? swipe : {})}>

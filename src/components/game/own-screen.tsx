@@ -131,6 +131,7 @@ export function OwnScreen({
   name,
   card,
   badge,
+  onArt,
   stars,
   tabs,
   tab,
@@ -142,6 +143,7 @@ export function OwnScreen({
   name: string;
   card: ReactNode;
   badge?: ReactNode;
+  onArt?: () => void;
   stars?: number;
   tabs: { key: string; label: string }[];
   tab: string;
@@ -205,7 +207,14 @@ export function OwnScreen({
             <img className="os-img" src="/ui/own/x.webp" alt="" draggable={false} style={{ inset: 0, width: "100%", height: "100%" }} />
           </button>
 
-          <div className="os-card" style={box(78, 664, 307, 461)}>
+          <div
+            className={`os-card${onArt ? " is-fan" : ""}`}
+            style={box(78, 664, 307, 461)}
+            role={onArt ? "button" : undefined}
+            tabIndex={onArt ? 0 : undefined}
+            aria-label={onArt ? tr("Lá liên quan") : undefined}
+            onClick={onArt}
+          >
             {card}
             {badge}
           </div>
