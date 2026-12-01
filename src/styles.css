@@ -15208,7 +15208,7 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 .msheet.os-msheet { width: auto; max-height: none; overflow: visible; padding: 0; border-radius: 0; background: none; box-shadow: none; }
 .msheet.os-msheet:not([class*="is-slide"]) { animation: none; }
 .os-msheet .msheet-desc { max-height: none; overflow: visible; }
-.os-free-in { position: relative; padding: 0.6rem 0 0.2rem; }
+.os-free-in { position: relative; padding: 0.65rem 0 0; }
 .os-back.is-quiet, .os-back.is-quiet .os { animation: none; }
 /* Lá vẽ một lần ở vỏ chung: lớp phủ cắt theo vùng thân (cuộn thì lá cuộn theo), ô giữ chỗ ở tab Kỹ năng ẩn đi. */
 .os-cardlayer { position: absolute; left: 0; right: 0; overflow: hidden; pointer-events: none; z-index: 1; }
