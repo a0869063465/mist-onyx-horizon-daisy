@@ -2113,6 +2113,8 @@ function PlayPage() {
     return () => watch.disconnect();
   }, [fuseChoice?.at, fuseChoice?.opts.length, Boolean(fuseChoice)]);
   const [blockChoice, setBlockChoice] = useState<BlockChoice | null>(null);
+  /** Chặn nhiều flow (đa mục tiêu, chủ game 1/12): quái đã chọn Chặn và flow đang nhắm (bấm mũi tên đổi flow). */
+  const [laneBlock, setLaneBlock] = useState<{ uid: string; at: number; side: Side } | null>(null);
   const [blessArm, setBlessArm] = useState(false);
   const [chronoAsk, setChronoAsk] = useState<{ caster: string; target: string; age: boolean; pass: boolean } | null>(null);
   const [chronoWarn, setChronoWarn] = useState<{ caster: string; target: string } | null>(null);
@@ -4874,6 +4876,11 @@ function PlayPage() {
 
   // Chủ game 16/11: đã đẩy lên hàng chờ mà 2 giây không làm gì thì nút OK chớp toả hào quang.
   const [okFlare, setOkFlare] = useState(false);
+  // Chọn flow để chặn (đa mục tiêu) tự đóng khi hết lượt đáp, hoặc đã chặn xong.
+  useEffect(() => {
+    if (laneBlock && (!duel || duel.step !== "respond" || duel.hold?.priority !== laneBlock.side || duel.hold?.blocker || branchLanes.current.length < 2)) setLaneBlock(null);
+  }, [duel, laneBlock]);
+
   useEffect(() => {
     setOkFlare(false);
     if (!queue) return;
@@ -6061,6 +6068,34 @@ function PlayPage() {
     apply(next);
   }
 
+  /** Quái của mình chặn được đòn đang chờ (cùng điều kiện ô chớp vàng). */
+  function blockFit(mon: FieldMon): boolean {
+    return (
+      Boolean(mine) &&
+      canIntercept &&
+      mon.row !== "back" &&
+      !isStill(mon.cardId) &&
+      !mon.noBlock &&
+      !tired(mon) &&
+      mon.stun <= 0 &&
+      !(mon.path ?? 0) &&
+      !(mon.chain ?? 0) &&
+      mon.cardId !== "chan-ken" &&
+      !mon.abroad &&
+      !hexLocked(mon)
+    );
+  }
+
+  /** Bấm quái rồi chọn Chặn (chủ game 1/12): một flow thì chặn ngay (quái nhảy lên, rồi bấm OK); nhiều flow thì chọn flow bằng mũi tên. */
+  function startBlock(uid: string) {
+    setAim(null);
+    if (branchLanes.current.length >= 2) {
+      setLaneBlock({ uid, at: 0, side: viewer });
+      return;
+    }
+    offerBlock(uid);
+  }
+
   function offerBlock(uid: string) {
     if (!duel) return;
     const mon = you.field.find((unit) => unit?.uid === uid) ?? null;
@@ -6388,8 +6423,10 @@ function PlayPage() {
         (pending?.kind === "melee" || pending?.kind === "beam" || pending?.kind === "gnaw-skill") &&
         you.field.some((unit) => unit?.uid === (pending.kind === "melee" ? pending.defender : pending.target)),
     );
+    // Skill nhắm người chơi (Cầu sấm, Ma đạn…) chặn được như đòn vào người (chủ game 30/11): thả quái lên flow cũng là chặn.
+    const faceBeam = Boolean(responding && duel.hold?.priority === viewer && faceShotAt(duel, viewer));
     if (reactEl && payload.kind === "unit" && duel.hold?.priority === viewer) {
-      if (pending?.kind === "face" || coverBack) offerBlock(payload.uid);
+      if (pending?.kind === "face" || coverBack || faceBeam) offerBlock(payload.uid);
       else if (frontHit) holdNotice("Hàng trước tự chịu, không ai chặn hộ.");
       return;
     }
@@ -6397,7 +6434,7 @@ function PlayPage() {
       holdNotice("Hàng trước tự chịu, không ai chặn hộ.");
       return;
     }
-    const intercept = responding && duel.hold?.priority === viewer && (pending?.kind === "face" || coverBack);
+    const intercept = responding && duel.hold?.priority === viewer && (pending?.kind === "face" || coverBack || faceBeam);
     if (intercept && pending) {
       const attackerUid = "attacker" in pending ? pending.attacker : "caster" in pending ? pending.caster : "";
       let onFlow = false;
@@ -7037,7 +7074,8 @@ function PlayPage() {
     const spiritUp = side === viewer && spiritTargets(duel, mon.uid).length > 0;
     const mysticUp = side === viewer && mysticAlert(duel, mon, side);
     const harpyUp = side === viewer && harpyAlert(duel, mon, viewer);
-    const reactive = ready || coverReady || fairyUp || wallUp || spiritUp || mysticUp;
+    const blockUp = side === viewer && blockFit(mon);
+    const reactive = ready || coverReady || fairyUp || wallUp || spiritUp || mysticUp || blockUp;
     if (side === viewer && sealed && !harpyUp) return;
     if (side === viewer && (hatchReady || reelReady || harpyUp || (!tired(mon) && (canPlay || reactive)))) {
       setAim({ kind: "menu", uid: mon.uid });
@@ -10328,6 +10366,38 @@ function PlayPage() {
               return built ? <UnitActs rows={built.rows} box={built.box} soloRed={false} onAsk={(row) => askRow(dropMenu.uid, row)} /> : null;
             })()
           : null}
+        {laneBlock
+          ? (() => {
+              const lanes = branchLanes.current;
+              if (lanes.length < 2) return null;
+              const at = ((laneBlock.at % lanes.length) + lanes.length) % lanes.length;
+              const lane = lanes[at];
+              const pt = lane.pts[Math.floor(lane.pts.length / 2)] ?? lane.pts[0];
+              if (!pt) return null;
+              const step = (dir: 1 | -1) => setLaneBlock((now) => (now ? { ...now, at: now.at + dir } : now));
+              return (
+                <div className="lane-block">
+                  <i className="lane-pick" style={{ left: `${pt.x}%`, top: `${pt.y}%` }} />
+                  <div className="lane-bar" style={{ left: `${pt.x}%`, top: `${Math.min(90, pt.y + 7)}%` }}>
+                    <button type="button" className="lane-arrow" aria-label={tr("Flow trước")} onClick={() => step(-1)}>‹</button>
+                    <button
+                      type="button"
+                      className="lane-go"
+                      onClick={() => {
+                        const uid = laneBlock.uid;
+                        setLaneBlock(null);
+                        apply(assignCover(duel, uid, lane.hit));
+                      }}
+                    >
+                      {tr("Chặn")} {at + 1}/{lanes.length}
+                    </button>
+                    <button type="button" className="lane-arrow" aria-label={tr("Flow sau")} onClick={() => step(1)}>›</button>
+                    <button type="button" className="lane-cancel" aria-label={tr("Huỷ")} onClick={() => setLaneBlock(null)}>×</button>
+                  </div>
+                </div>
+              );
+            })()
+          : null}
         {aim?.kind === "menu" && !duel.counterAsk ? (
           <UnitChips
             duel={duel}
@@ -10350,6 +10420,10 @@ function PlayPage() {
               apply(useSkill(duel, uid, null, 2));
             }}
             onLure={(uid) => setLureAsk(uid)}
+            onBlock={(() => {
+              const picked = you.field.find((unit) => unit?.uid === aim.uid);
+              return picked && blockFit(picked) ? () => startBlock(aim.uid) : undefined;
+            })()}
             onRebirth={(uid) => {
               setAim(null);
               setRebirthAsk(uid);
@@ -11004,10 +11078,12 @@ type UnitRowsArgs = {
   onSangan?: (uid: string) => void;
   setAim: (aim: Aim | null) => void;
   apply: (next: Duel) => void;
+  /** Bấm quái rồi chọn Chặn (chủ game 1/12): có thì hiện mục Chặn trong danh sách. */
+  onBlock?: () => void;
 };
 
 /** The buttons a monster on the field shows when tapped (the same list a drag onto a target filters). */
-function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onBless, onChronoFlow, onLure, onRebirth, onSangan, setAim, apply }: UnitRowsArgs): { rows: UnitRow[]; box: { x: number; y: number; w: number; h: number }; soloRed: boolean } | null {
+function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onBless, onChronoFlow, onLure, onRebirth, onSangan, setAim, apply, onBlock }: UnitRowsArgs): { rows: UnitRow[]; box: { x: number; y: number; w: number; h: number }; soloRed: boolean } | null {
   const side = (duel.players[0].field.some((unit) => unit?.uid === uid) ? 0 : 1) as Side;
   const mon = duel.players[side].field.find((unit) => unit?.uid === uid) ?? null;
   const card = mon ? monsterCard(mon.cardId) : undefined;
@@ -11140,6 +11216,9 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
     if (harpyOffer(duel, viewer) === "armor") z.push({ key: "armor", label: chipLabel(card.id, "armor"), go: () => apply(harpyWard(duel)) });
     else z.push({ key: "lash", label: chipLabel(card.id, "lash"), go: () => apply(harpyLash(duel)) });
   }
+  if (side === viewer && onBlock) {
+    z.push({ key: "block", label: tr("Chặn"), go: onBlock });
+  }
   if (side === viewer && mon.cardId === "hiep-si-ho-ve" && canDispatch(duel, uid)) {
     z.push({ key: "dispatch", label: tr("Điều động"), go: () => apply(dispatchKnight(duel, uid)) });
   }
@@ -11222,7 +11301,7 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
         ]
       : []),
     ...y.map((item) => ({ ...item, ...lookOf(item.label, "y") })),
-    ...z.map((item) => ({ ...item, ...lookOf(item.label, "z") })),
+    ...z.map((item) => ({ ...item, ...lookOf(item.label, "z"), ...(item.key === "block" ? { icon: "round-shield", kind: "risk" as const } : {}) })),
   ];
   const soloRed = z.length === 1 && y.length === 0 && !strikeShown;
   return { rows, box, soloRed };
@@ -11244,6 +11323,7 @@ function UnitChips({
   setAim,
   apply,
   onAsk,
+  onBlock,
 }: {
   duel: Duel;
   uid: string;
@@ -11263,8 +11343,9 @@ function UnitChips({
   apply: (next: Duel) => void;
   /** K5: a press goes through the confirm panel first. */
   onAsk?: (uid: string, row: UnitRow) => void;
+  onBlock?: () => void;
 }) {
-  const built = unitRows({ duel, uid, viewer, attackable, riposte, blessOn, onBless, onChronoFlow, onLure, onRebirth, onSangan, setAim, apply });
+  const built = unitRows({ duel, uid, viewer, attackable, riposte, blessOn, onBless, onChronoFlow, onLure, onRebirth, onSangan, setAim, apply, onBlock });
   if (!built) return null;
   return <UnitActs rows={built.rows} box={built.box} soloRed={built.soloRed} riposte={riposte} rite={riposte && duel.rites?.strike === uid} free={Boolean(riposte && duel.counterAsk?.free)} onSlide={onSlide} onAsk={onAsk ? (row) => onAsk(uid, row) : undefined} />;
 }

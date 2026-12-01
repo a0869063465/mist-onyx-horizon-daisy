@@ -15208,3 +15208,12 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 .msheet.os-msheet:not([class*="is-slide"]) { animation: none; }
 .os-msheet .msheet-desc { max-height: none; overflow: visible; }
 .os-free-in { position: relative; padding: 0.6rem 0 0.2rem; }
+
+/* Chọn flow để chặn khi đòn đa mục tiêu (chủ game 1/12): vòng đánh dấu flow đang nhắm, mũi tên đổi flow, nút Chặn. */
+.lane-block { position: absolute; inset: 0; z-index: 60; pointer-events: none; }
+.lane-pick { position: absolute; width: 9%; aspect-ratio: 1; transform: translate(-50%, -50%); border: 2px solid #ffe14a; border-radius: 50%; box-shadow: 0 0 10px #ffe14a, inset 0 0 8px rgba(255, 225, 74, 0.6); animation: lanePulse 0.9s ease-in-out infinite alternate; }
+.lane-bar { position: absolute; transform: translateX(-50%); display: flex; align-items: center; gap: 1.2%; pointer-events: auto; }
+.lane-bar button { font: inherit; color: #fff; background: rgba(8, 14, 32, 0.88); border: 1px solid #ffe14a; border-radius: 999px; padding: 0.4em 0.9em; font-size: var(--cqmin, 1vmin); }
+.lane-bar .lane-go { background: linear-gradient(#ff7a1a, #c4440a); font-weight: 700; }
+.lane-bar .lane-arrow { font-size: 1.4em; line-height: 1; padding: 0.15em 0.6em; }
+@keyframes lanePulse { from { opacity: 0.55; } to { opacity: 1; } }

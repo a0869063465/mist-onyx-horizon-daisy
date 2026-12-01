@@ -1216,7 +1216,10 @@ export const PENDING_NOTES: string[] = [
   "Robot mini: Cứu bồ nhận deck từ 8 quái thú trở xuống (trước là 6). Robot mini lên sân trong lượt của bạn thì Long thần hoàn trên tay được triệu hồi thêm lần thứ 2 trong lượt đó, vẫn tốn mana và cần đủ sao như thường.",
   "Dấu ấn Điểu long nhỏ: chim hoặc rồng đồng minh kích ấn giờ còn được +1 công và +1 sát thương kỹ năng vĩnh viễn, ngoài việc thu lại 1 mana.",
   "Điểu long nhỏ khi triệu hồi không còn đưa lá rồng hoặc chim lên trên cùng xấp bài. Bảng ngắn của Điểu long ấn ghi thêm phần +1 công và +1 sát thương kỹ năng.",
-  "9 skill có icon vẽ riêng: Cứu bồ, Điểu long ấn, Biến hoá, Tinh linh hộ mệnh, Thổi bay, Thế thân trên tay, Điều động, Tiến hoá của Tê giác và Chị em."
+  "Kéo quái hàng trước thả lên flow của Cầu sấm hoặc Ma đạn đánh vào người chơi thì chặn được (trước đây ô chớp vàng nhưng thả xuống không chặn).",
+  "Song sát giảm từ 2 xuống 1 mana.",
+  "Bấm vào quái đang chớp vàng khi đòn đánh vào người chơi thì hiện mục Chặn. Bấm Chặn thì quái nhảy lên chặn, rồi bấm OK xác nhận. Đòn đa mục tiêu thì chọn flow bằng mũi tên trước khi chặn. Kéo thả vẫn dùng được.",
+  "9 skill có icon vẽ riêng: Cứu bồ, Điểu long ấn, Biến hoá, Tinh linh hộ mệnh, Thổi bay, Thế thân trên tay, Điều động, Tiến hoá của Tê giác và Chị em.",
 ];
 
 function remarkOf(notes: string[]) {
