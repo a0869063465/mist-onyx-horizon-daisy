@@ -14719,7 +14719,9 @@ img, video, canvas, svg { -webkit-user-drag: none; user-drag: none; }
 .os-frame { position: absolute; border-style: solid; border-width: calc(var(--u) * 110); border-image: url(/ui/own/frame.webp) 110 fill / calc(var(--u) * 110) stretch; box-sizing: border-box; pointer-events: none; }
 .os-img { position: absolute; max-width: none; display: block; pointer-events: none; }
 .os-card { position: absolute; }
-.os-card .msheet-rarity { left: calc(var(--u) * -20); top: calc(var(--u) * -14); transform: scale(1.28); transform-origin: 0 0; }
+/* Nhãn độ hiếm ở góc trên bên phải của lá, giống nhau ở mọi tab (chủ game 01/12). */
+.os-card .msheet-rarity, .os-free .msheet-card .msheet-rarity { left: auto; right: -0.45rem; top: -0.5rem; transform: none; }
+.os-card.msheet-card:has(.msheet-count) .msheet-rarity { right: -0.45rem; }
 .os-name { position: absolute; pointer-events: none; }
 .os-name-line { position: relative; }
 .os-name .gold-text, .os-count .gold-text, .os-left .gold-text, .os-price .gold-text { left: 0; transform: none; }
@@ -15202,12 +15204,20 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 /* Mép trên khung neo cố định theo chiều cao của tab Sở hữu (đặt giữa màn), các tab khác giãn xuống từ đó. */
 .os-wrap { position: absolute; left: 50%; margin-left: calc(min(100vw, 600px) / -2); top: calc(50% - var(--wu) * 472.5 - var(--lift, 0px)); max-height: calc(50% + var(--wu) * 472.5 - 14px + var(--lift, 0px)); display: flex; flex-direction: column; transition: top 0.28s cubic-bezier(.3,.7,.3,1); }
 .os { min-height: 0; max-height: 100%; transition: height 0.28s cubic-bezier(.3,.7,.3,1); }
-.os-free { position: absolute; left: calc(var(--u) * 62); right: calc(var(--u) * 62); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.os-free { position: absolute; left: calc(var(--u) * 66); right: calc(var(--u) * 66); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .os-free::-webkit-scrollbar { display: none; }
 .msheet.os-msheet { width: auto; max-height: none; overflow: visible; padding: 0; border-radius: 0; background: none; box-shadow: none; }
 .msheet.os-msheet:not([class*="is-slide"]) { animation: none; }
 .os-msheet .msheet-desc { max-height: none; overflow: visible; }
-.os-free-in { position: relative; padding: 0.6rem 0 0.2rem; }
+.os-free-in { position: relative; padding: 0.65rem 0 0; }
+.os-back.is-quiet, .os-back.is-quiet .os { animation: none; }
+/* Lá vẽ một lần ở vỏ chung: lớp phủ cắt theo vùng thân (cuộn thì lá cuộn theo), ô giữ chỗ ở tab Kỹ năng ẩn đi. */
+.os-cardlayer { position: absolute; left: 0; right: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+.os-cardlayer .os-card.msheet-card { position: absolute; left: calc(var(--u) * 66); width: calc(var(--u) * 286.4); pointer-events: auto; }
+.msheet-card.is-ghost { visibility: hidden; pointer-events: none; }
+/* Thu gọn khoảng cách trong khung chung cho gần khung Kỹ năng cũ (chủ game 01/12: cao khoảng 435 px ở 412 px rộng). */
+.os-msheet .msheet-skills { margin-bottom: 0.68rem; }
+.os-msheet .msheet-desc { margin-top: 0.7rem; }
 
 /* Chọn flow để chặn khi đòn đa mục tiêu (chủ game 1/12): vòng đánh dấu flow đang nhắm, mũi tên đổi flow, nút Chặn. */
 .lane-block { position: absolute; inset: 0; z-index: 60; pointer-events: none; }

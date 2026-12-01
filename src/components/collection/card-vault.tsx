@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { trialTag } from "@/lib/owned-cards";
 import { AlbumPic, RarityBadge } from "@/components/collection/album-parts";
 import { CardMonsterSheet, SpellSheet } from "@/components/game/card-sheets";
@@ -13,7 +13,7 @@ import { tr } from "@/lib/i18n";
 import { loadRates, ownedIds, tierRank, type Tier } from "@/lib/shop";
 import { SPELL_KINDS, spellKind, spellKindRank, type SpellKind, type SpellKindKey } from "@/lib/spell-kinds";
 import { loadStrategies } from "@/lib/strategies";
-import { takeSheetBack } from "@/lib/sheet-return";
+import { markQuiet, peekSheetBack, registerView, takeSheetBack } from "@/lib/sheet-return";
 
 type Kind = "monster" | "spell";
 type Pick = { id: string; kind: Kind };
@@ -36,16 +36,42 @@ const RARITY_NAME: Record<Tier, string> = { N: "N", SR: "SR", UR: "UR" };
  * sheet, where Giám định will go later. Forms come last, dimmed.
  */
 export function CardVault() {
-  const [query, setQuery] = useState("");
-  const [envs, setEnvs] = useState<string[]>([]);
-  const [filter, setFilter] = useState<VaultFilter>(NO_FILTER);
-  const [sort, setSort] = useState<Sort>({ by: "rarity", up: false });
+  // Về từ Mua pack / Build deck / Album: khôi phục y nguyên trang (ô tìm, bộ lọc, cuộn) và mở lại màn Sở hữu của lá đã mở,
+  // không chạy hiệu ứng (chủ game 01/12).
+  const back0 = useMemo(() => {
+    const back = peekSheetBack();
+    if (!back || back.from !== "vault") return null;
+    markQuiet();
+    return back;
+  }, []);
+  const saved = back0?.view as { query?: string; envs?: string[]; filter?: VaultFilter; sort?: Sort; scroll?: number } | undefined;
+  const [query, setQuery] = useState(saved?.query ?? "");
+  const [envs, setEnvs] = useState<string[]>(saved?.envs ?? []);
+  const [filter, setFilter] = useState<VaultFilter>(saved?.filter ?? NO_FILTER);
+  const [sort, setSort] = useState<Sort>(saved?.sort ?? { by: "rarity", up: false });
   const [panel, setPanel] = useState<Panel>(null);
-  const [sheet, setSheet] = useState<Pick | null>(null);
-  // Về từ Mua pack / Build deck / Album: mở lại màn Sở hữu của lá đã mở (chủ game 01/12).
+  const [sheet, setSheet] = useState<Pick | null>(back0 ? { id: back0.id, kind: monsterCard(back0.id) ? "monster" : "spell" } : null);
+  const pool = useRef<HTMLDivElement>(null);
+  const view = useRef({ query, envs, filter, sort });
+  view.current = { query, envs, filter, sort };
   useEffect(() => {
-    const back = takeSheetBack("vault");
-    if (back) setSheet({ id: back.id, kind: monsterCard(back.id) ? "monster" : "spell" });
+    takeSheetBack("vault");
+    return registerView("vault", () => ({ ...view.current, scroll: pool.current?.scrollTop ?? 0 }));
+  }, []);
+  useLayoutEffect(() => {
+    const el = pool.current;
+    const want = saved?.scroll;
+    if (!el || !want) return;
+    // Danh sách còn đang dựng nên cuộn lại vài lần cho tới khi đủ chiều cao, trừ khi người chơi đã tự cuộn.
+    el.scrollTop = want;
+    let tries = 0;
+    const timer = window.setInterval(() => {
+      tries += 1;
+      if (Math.abs(el.scrollTop - want) > 2) el.scrollTop = want;
+      if (tries >= 10 || Math.abs(el.scrollTop - want) <= 2) window.clearInterval(timer);
+    }, 60);
+    return () => window.clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const plans = useMemo(() => loadStrategies(), []);
   const owned = useMemo(() => collectionOwned(ownedIds()), []);
@@ -223,7 +249,7 @@ export function CardVault() {
         </div>
       ) : null}
 
-      <div className="cv-pool">
+      <div className="cv-pool" ref={pool}>
         <div className="cv-grid">
           {shown.map((row) => (
             <button key={row.id} type="button" data-ui="soft" className={`cv-card${row.owned || trialTag(row.id) ? "" : " is-dim"}`} onClick={() => setSheet(row)}>

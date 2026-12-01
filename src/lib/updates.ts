@@ -1210,6 +1210,9 @@ export const PENDING_NOTES: string[] = [
   "Bỏ chức năng Giám định.",
   "Bảng lá: các tab Kỹ năng, Chức năng, Chỉ số và Sở hữu dùng chung một khung, chuyển tab không còn giật. Khung cao theo nội dung từng lá, quá dài thì cuộn bên trong.",
   "Thêm Sangan và Gọi bầy: khi ra sân, bỏ 1 lá để rút tối đa 2 quái 1 sao khác tên. Hiến tế Sangan để triệu hồi thêm 1 quái 1 sao miễn phí, mana của nó vẫn tính vào mộ mana.",
+  "Bấm xu ở tab Sở hữu để thuê hoặc mua lá: mua trừ sao và thêm 1 bản vĩnh viễn, thuê 7 hoặc 30 ngày thêm 1 bản mượn, hết hạn thì mất. Mỗi lần thuê thêm một bản mới, bản mượn tính vào số bản tối đa của lá. Đủ bản thì mất ô xu.",
+  "Từ bảng Sở hữu bấm Mua pack, Build deck hay Đến album rồi trở về thì giữ nguyên trang cũ (ô tìm, bộ lọc, vị trí cuộn) và bảng mở lại ngay, không chạy lại hiệu ứng. Ở Kho bài vẫn bấm được Đến album.",
+  "Bảng lá: lá bài ở tab Kỹ năng và tab Sở hữu cùng cỡ, cùng một chỗ nên chuyển tab lá không nhúc nhích. Nhãn độ hiếm ở góc trên bên phải của lá. Tab Sở hữu chia lại các ô cho đều.",
   "Sangan: dòng tóm tắt Gọi bầy gọn hơn, chọn quái xong thì lá hiện giữa màn hình với hai mũi tên hàng trước và hàng sau bên dưới, như triệu hồi thường.",
   "Song sát và Tấn công thần tốc: chọn quái đồng minh và hành động của nó trước, rồi mới chọn quái địch. Hành động không hợp lệ hoặc thiếu mana thì ẩn.",
   "Điểu long nhỏ đổi chỉ số: công 3 xuống 2, máu 3 lên 4.",
@@ -1221,6 +1224,7 @@ export const PENDING_NOTES: string[] = [
   "Bấm vào quái đang chớp vàng khi đòn đánh vào người chơi thì hiện mục Chặn. Bấm Chặn thì quái nhảy lên chặn, rồi bấm OK xác nhận. Đòn đa mục tiêu thì chọn flow bằng mũi tên trước khi chặn. Kéo thả vẫn dùng được.",
   "9 skill có icon vẽ riêng: Cứu bồ, Điểu long ấn, Biến hoá, Tinh linh hộ mệnh, Thổi bay, Thế thân trên tay, Điều động, Tiến hoá của Tê giác và Chị em.",
   "Robot mini: công 0, thủ 2, thủ phép 2, máu 3. Cứu bồ: có Long thần hoàn hoặc Robot mini trên sân thì được triệu hồi lá còn lại như 1 lần triệu hồi thêm trong lượt. Thêm skill Lắp ghép: gắn vào 1 Long thần hoàn, Long thần +1 công, +1 máu.",
+  "Long thần hoàn tăng công từ 2 lên 3.",
 ];
 
 function remarkOf(notes: string[]) {

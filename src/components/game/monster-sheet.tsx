@@ -564,6 +564,15 @@ export function MonsterSheet({
     const at = order.indexOf(picked);
     setPicked(order[(at + 1) % order.length]);
   };
+  // Trong vỏ chung, lá vẽ MỘT lần ở vỏ; ở đây chỉ còn ô trống cùng cỡ giữ chỗ cho bố cục.
+  const shelled = !!(tabs && tabs.some((item) => item.screen) && current);
+  const cardFace = (
+    <>
+      {card}
+      {badge}
+      {countBadge ? <span className="msheet-cntb">{countBadge}</span> : count ? <span className="msheet-count">{count}</span> : null}
+    </>
+  );
   const content = (
     <>
         {onSkills && (skills.length || extras.length) ? (
@@ -574,15 +583,14 @@ export function MonsterSheet({
         <div className={`msheet-mid${current?.left && !onSkills ? " has-left" : ""}`}>
           {!onSkills && current?.left ? <div className="msheet-left">{current.left}</div> : null}
           <div
-            className={`msheet-card${onArt ? " is-fan" : ""}`}
-            role={onArt ? "button" : undefined}
-            tabIndex={onArt ? 0 : undefined}
-            aria-label={onArt ? tr("Lá liên quan") : undefined}
-            onClick={onArt}
+            className={`msheet-card${onArt ? " is-fan" : ""}${shelled ? " is-ghost" : ""}`}
+            role={onArt && !shelled ? "button" : undefined}
+            tabIndex={onArt && !shelled ? 0 : undefined}
+            aria-label={onArt && !shelled ? tr("Lá liên quan") : undefined}
+            aria-hidden={shelled || undefined}
+            onClick={shelled ? undefined : onArt}
           >
-            {card}
-            {badge}
-            {countBadge ? <span className="msheet-cntb">{countBadge}</span> : count ? <span className="msheet-count">{count}</span> : null}
+            {cardFace}
           </div>
           <div className="msheet-side" onClick={cycle}>
             <div className="msheet-head">
@@ -666,7 +674,7 @@ export function MonsterSheet({
   );
   const isOwn = !!(tabs && current?.screen && tab === current.key);
   // Bảng có tab Sở hữu: các tab dùng chung một vỏ (khung, hàng tab, ✕) nên chuyển tab không giật (chủ game 01/12).
-  if (tabs && tabs.some((item) => item.screen) && current) {
+  if (shelled && tabs && current) {
     return (
       <>
         <GlyphDefs />
@@ -680,6 +688,8 @@ export function MonsterSheet({
           backProps={onSwipe ? swipe : undefined}
           hideX={stay && !onBack}
           fixed={isOwn}
+          card={cardFace}
+          onArt={onArt}
         >
           {isOwn ? (
             current.screen!({ name, card, badge, onArt, stars: tag?.stars, tabs: tabs.map((item) => ({ key: item.key, label: item.label })), tab, onTab: setTab, onClose: onBack ?? onClose })
