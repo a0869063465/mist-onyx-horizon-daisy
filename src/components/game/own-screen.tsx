@@ -131,8 +131,8 @@ function leftText(now: number): string {
  * phần thân, khung đứng yên và giãn dần tới chiều cao mới. `fixed`: thân là bố cục thiết kế cố định (Sở hữu); không thì thân
  * cao theo nội dung (Kỹ năng...), tối đa bằng màn hình rồi cuộn bên trong.
  */
-const FREE_HEAD = 152;
-const FREE_FOOT = 56;
+const FREE_HEAD = 138;
+const FREE_FOOT = 84;
 export function SheetShell({
   name,
   tabs,

@@ -15206,4 +15206,4 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 .msheet.os-msheet { width: auto; max-height: none; overflow: visible; padding: 0; border-radius: 0; background: none; box-shadow: none; }
 .msheet.os-msheet:not([class*="is-slide"]) { animation: none; }
 .os-msheet .msheet-desc { max-height: none; overflow: visible; }
-.os-free-in { padding-top: 0.5rem; }
+.os-free-in { padding: 1rem 0 0.4rem; }
