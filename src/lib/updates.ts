@@ -1205,6 +1205,7 @@ export const PENDING_NOTES: string[] = [
   "Bấm Mua pack, Build deck hay Đến album từ tab Sở hữu rồi bấm trở về thì về đúng tab Sở hữu của lá đó, đúng nơi đã mở.",
   "Tab Sở hữu: bấm vào lá để xem các lá cùng nhóm dạng 3D, như ở tab Kỹ năng.",
   "Các lá cùng nhóm kéo qua lại dạng 3D dùng khung lá trên tay mới, giống lá trên tay trong trận.",
+  "Bấm vào lá Harpie Lady để xem cả nhóm: Chị em Harpie và 4 phép của Harpie. Bấm vào Long thần hoàn để xem Robot mini và 7 phép dạng biến đổi của nó.",
 ];
 
 function remarkOf(notes: string[]) {
