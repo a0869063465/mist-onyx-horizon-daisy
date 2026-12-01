@@ -88,7 +88,6 @@ import {
   canDispatch,
   dispatchKnight,
   dockReady,
-  dockTargets,
   isKnight,
   guardCover,
   startParley,
@@ -983,6 +982,8 @@ const AIM_HOLD_MS = 1000;
 const CANNON_MS = MOUNT_MS + AIM_HOLD_MS;
 /** Chủ game 16/11: a monster whose skill is queued lifts off the board and flares (the clip is 2 s long; it lifts as the light builds, drops once it fades). */
 const FLARE_MS = 1800;
+/** Quái ra đòn xong mới đổi dạng và loé (Long thần hoàn về cơ bản, chủ game 01/12): chờ cú lao + chạm + lùi xong rồi mới loé. */
+const STRIKE_FLARE_LAG = 700;
 const ROUSE_CAST = 400;
 
 /** K5: a normal attack that asks first: only a monster whose attack has a condition of its own (chủ game 14/11). */
@@ -2288,6 +2289,14 @@ function PlayPage() {
   const [nestGlow, setNestGlow] = useState<Side | null>(null);
   // Bảng hướng dẫn chọn mục tiêu (chủ game 30/11): phép/skill phải chọn thêm thì ghi cách chọn trong bảng, chỉ có OK, OK mới sang bước chọn.
   const [pickGuide, setPickGuide] = useState<{ head: NoteHead; lines: string[]; go: () => void } | null>(null);
+  // Lắp ghép (Robot mini): vừa chọn skill thì hiện bảng "Chọn Long thần, để lắp ghép" (chủ game 01/12).
+  const dockAimed = aim?.kind === "skill" && aim.index === 1 ? aim.uid : null;
+  useEffect(() => {
+    if (!dockAimed || !duel) return;
+    const mon = duel.players[0].field.concat(duel.players[1].field).find((unit) => unit?.uid === dockAimed);
+    if (mon?.cardId === "robot-mini") askPick("Chọn Long thần, để lắp ghép");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dockAimed]);
   /**
    * Bước chọn mục tiêu (chủ game 30/11): mỗi bước một bảng ghi cách chọn, chỉ có OK. `aim` đã đặt sẵn nên bấm OK chỉ đóng bảng,
    * rồi chọn như thường. Bảng lấy tên và tranh từ phép hoặc skill đang chọn mục tiêu. Nhắc khi bấm sai vẫn là thông báo nhỏ.
@@ -3551,7 +3560,10 @@ function PlayPage() {
         return now.atk > was.atk || now.def > was.def || now.mdef > was.mdef || (now.maxHp ?? 0) > (was.maxHp ?? 0) || now.hp > was.hp;
       });
     })();
-    const pre = cannon ? CANNON_MS : rouse ? ROUSE_MS : passiveFlare.length ? FLARE_MS : 0;
+    const strikerNow = strikeUid(prev);
+    const lateFlare = passiveFlare.length > 0 && !duel.pending && Boolean(strikerNow) && passiveFlare.every((uid) => uid === strikerNow);
+    const flareLag = lateFlare ? STRIKE_FLARE_LAG : 0;
+    const pre = cannon ? CANNON_MS : rouse ? ROUSE_MS : passiveFlare.length && !lateFlare ? FLARE_MS : 0;
     if (passiveFlare.length) {
       const held: Record<string, number> = {};
       const stats: Record<string, { atk: number; def: number; mdef: number }> = {};
@@ -3578,7 +3590,7 @@ function PlayPage() {
           for (const uid of uids) delete rest[uid];
           return rest;
         });
-      }, FLARE_MS);
+      }, FLARE_MS + flareLag);
     }
     if (cannon) {
       setThrust({ uid: cannon.ammo, ...cannon.mount, phase: "mount", ang: cannon.ang });
@@ -3812,9 +3824,14 @@ function PlayPage() {
         const mon = fieldMon(duel, uid) ?? fieldMon(prev, uid);
         if (!seat || !mon || (here && seaVeiled(duel, viewerNow, mon.uid))) continue;
         const box = SLOT_BOX[screenSide(seat.side, viewerNow)][seat.index];
-        emitFx({ t: "flare", x: box.x + box.w / 2, y: box.y + box.h / 2, w: box.w });
-        setLift(uid);
-        window.setTimeout(() => setLift((now) => (now === uid ? null : now)), FLARE_MS);
+        const late = strikeUid(prev) === uid && !duel.pending ? STRIKE_FLARE_LAG : 0;
+        const spark = () => {
+          emitFx({ t: "flare", x: box.x + box.w / 2, y: box.y + box.h / 2, w: box.w });
+          setLift(uid);
+          window.setTimeout(() => setLift((now) => (now === uid ? null : now)), FLARE_MS);
+        };
+        if (late) window.setTimeout(spark, late);
+        else spark();
       }
     }
     if (!quiet && !tutorial && prev.mid === duel.mid && duel.drain && duel.drain.id !== prev.drain?.id) {
@@ -4200,6 +4217,8 @@ function PlayPage() {
     const LAND_MS = 110 + WIND_MS;
     const orbLate = new Set<number>();
     if (pre && shown) for (const item of shown.floaters) item.delay = (item.delay ?? 0) + pre / 1000;
+    // Loé sau đòn: số hồi máu, tăng công chỉ bay sau khi loé xong; số sát thương của đòn chạy đúng nhịp đòn.
+    if (lateFlare && shown) for (const item of shown.floaters) if (item.heal) item.delay = (item.delay ?? 0) + (flareLag + FLARE_MS) / 1000;
     // Pháo kích: cú lao bắt đầu sau khi đạn đã lên nòng và chờ xong (`pre`).
     const lead = cannon && landing?.uid === cannon.ammo ? pre : 0;
     // Khiên vỡ (Z4, chủ game 28/11): video + âm vỡ khiên đặt đúng lá bị đòn, ĐÚNG LÚC đòn chạm (đánh thường: sau cú lao; skill, phép: theo
@@ -8811,6 +8830,39 @@ function PlayPage() {
             {hint.body}
           </HintCard>
         ) : null}
+        {/* Lắp ghép (chủ game 01/12): sợi chỉ xanh lá mảnh nối Robot mini với Long thần hoàn nó gắn vào, suốt lúc còn lắp ghép. */}
+        {(() => {
+          const threads = ([0, 1] as const).flatMap((side) =>
+            duel.players[side].field.flatMap((mon, index) => {
+              if (!mon?.dock || mon.hp <= 0) return [];
+              const at = duel.players[side].field.findIndex((unit) => unit?.uid === mon.dock);
+              if (at < 0) return [];
+              const from = SLOT_POS[screenSide(side, viewer)][index];
+              const to = SLOT_POS[screenSide(side, viewer)][at];
+              if (!from || !to) return [];
+              const ax = from.x * 0.9, ay = from.y * 1.6, bx = to.x * 0.9, by = to.y * 1.6;
+              const mx = (ax + bx) / 2, my = (ay + by) / 2;
+              const nx = -(by - ay), ny = bx - ax;
+              const len = Math.hypot(nx, ny) || 1;
+              const bulge = 0.16;
+              const cx = mx + (nx / len) * len * bulge, cy = my + (ny / len) * len * bulge;
+              return [{ key: mon.uid, d: `M ${ax} ${ay} Q ${cx} ${cy} ${bx} ${by}`, a: { x: ax, y: ay }, b: { x: bx, y: by } }];
+            }),
+          );
+          if (!threads.length) return null;
+          return (
+            <svg className="dock-threads" viewBox="0 0 90 160" preserveAspectRatio="none" aria-hidden="true">
+              {threads.map((row) => (
+                <g key={row.key}>
+                  <path d={row.d} className="dock-glow" />
+                  <path d={row.d} className="dock-core" />
+                  <circle cx={row.a.x} cy={row.a.y} r={0.7} className="dock-dot" />
+                  <circle cx={row.b.x} cy={row.b.y} r={0.7} className="dock-dot" />
+                </g>
+              ))}
+            </svg>
+          );
+        })()}
         {lineOn ? (
           <ReactionLine
             orbs={chain}
@@ -11224,8 +11276,8 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
   }
   // Lắp ghép (Robot mini, chủ game 01/12): skill buff ngoài giao tranh, 0 mana; 1 Long thần hoàn thì gắn ngay, nhiều thì chọn.
   if (side === viewer && card.id === "robot-mini" && !riposte && dockReady(duel, uid)) {
-    const aims = dockTargets(duel, uid);
-    y.push({ key: "dock", label: tr("Lắp ghép"), go: () => (aims.length === 1 ? apply(useSkill(duel, uid, aims[0]!, 1)) : aimSkill(1)) });
+    // Luôn hỏi chọn Long thần, kể cả chỉ có 1 con (chủ game 01/12): bảng hướng dẫn hiện ở effect `dockGuide` trong trang trận.
+    y.push({ key: "dock", label: tr("Lắp ghép"), go: () => aimSkill(1) });
   }
   if (side === viewer && onBlock) {
     z.push({ key: "block", label: tr("Chặn"), go: onBlock });
