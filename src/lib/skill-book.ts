@@ -17,7 +17,7 @@ export type SkillKind = "active" | "risk" | "spell" | "passive" | "note";
  * words (with their indented follow-on lines). Used when one heading holds several small skills, e.g. Khiên
  * Ân Huệ holds the blessings of the knight, the king and the queen.
  */
-export type SkillEntry = { name: string; kind: SkillKind; icon: string; head?: string; pick?: string[]; chain?: boolean; slow?: boolean; buff?: boolean };
+export type SkillEntry = { name: string; kind: SkillKind; icon: string; head?: string; pick?: string[]; chain?: boolean; cycle?: boolean; bare?: boolean; slow?: boolean; buff?: boolean };
 export type SkillShown = SkillEntry & { text: string; keyword?: KeywordId };
 
 const A = (name: string, icon: string, head = name): SkillEntry => ({ name, kind: "active", icon, head });
@@ -33,6 +33,8 @@ const SP = (name: string, icon: string, ...pick: string[]): SkillEntry => ({ nam
  * joined by a metal bar.
  */
 const joined = (entry: SkillEntry): SkillEntry => ({ ...entry, chain: true });
+/** Các ô kết quả của một vòng quay (Máy quay thưởng): bảng gom thành MỘT icon xoay vòng, bấm thì đổi lần lượt; chữ bỏ tên ô ở đầu dòng (chủ game 01/12). */
+const spun = (entry: SkillEntry): SkillEntry => ({ ...entry, chain: true, cycle: true, bare: true });
 /** A slow skill: only on its owner's main round, never as a reaction. Its rim is the dark red one (chủ game 03/11). */
 const slow = (entry: SkillEntry): SkillEntry => ({ ...entry, slow: true });
 /** A buff skill (chủ game 21/11): siêu tốc ngoài giao tranh, nổ ngay ở lượt của mình; viền xanh lá như phép buff. */
@@ -105,11 +107,11 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   "khong-lo-thu-linh": [P("Đập phá", "cyclops")],
   "may-quay-thuong": [
     AP("Quay thưởng", "slot-machine", "quay thưởng một lần", "vòng quay trúng"),
-    joined(PP("Số 7", "card-joker", "- số 7")),
-    joined(PP("Kiếm", "broadsword", "- kiếm")),
-    joined(PP("Khiên", "round-shield", "- khiên")),
-    joined(PP("Thập tự", "health-normal", "- thập tự")),
-    joined(PP("Số 6", "dice-six-faces-six", "-số 6", "- số 6")),
+    spun(PP("Số 7", "card-joker", "- số 7")),
+    spun(PP("Kiếm", "broadsword", "- kiếm")),
+    spun(PP("Khiên", "round-shield", "- khiên")),
+    spun(PP("Thập tự", "health-normal", "- thập tự")),
+    spun(PP("Số 6", "dice-six-faces-six", "-số 6", "- số 6")),
     A("Con bạc nổi giận", "dice-fire"),
   ],
   "rong-con": [A("Hơi thở rồng", "dragon-breath")],
@@ -178,6 +180,12 @@ function pickLines(text: string, words: string[]): string[] {
   return out;
 }
 
+/** Bỏ tên ô ở đầu dòng ("- Kiếm: ", "-Số 6: ") rồi viết hoa chữ đầu. */
+const bareLine = (line: string, on?: boolean) => {
+  if (!on) return line;
+  const rest = line.replace(/^-\s*[^:\n]{1,12}:\s*/u, "");
+  return rest ? rest[0].toLocaleUpperCase("vi") + rest.slice(1) : rest;
+};
 const tidy = (lines: string[]) =>
   lines
     .map((line) => line.trim().replace(/^(?:\*\*__|__\*\*|\*\*|__)\s*/, ""))
@@ -254,7 +262,7 @@ function skillsOfRaw(cardId: string, text: string): SkillShown[] {
   const sorted = [...new Set(starts.filter((at) => at >= 0))].sort((a, b) => a - b);
   const first = sorted[0] ?? -1;
   return list.map((entry, i) => {
-    if (entry.pick) return { ...entry, text: tidy(pickLines(text, entry.pick)) };
+    if (entry.pick) return { ...entry, text: bareLine(tidy(pickLines(text, entry.pick)), entry.bare) };
     const at = starts[i];
     if (at < 0) return { ...entry, text: entry.head === "" ? text.trim() : "" };
     const end = sorted.find((other) => other > at) ?? text.length;

@@ -1206,6 +1206,8 @@ export const PENDING_NOTES: string[] = [
   "Tab Sở hữu: bấm vào lá để xem các lá cùng nhóm dạng 3D, như ở tab Kỹ năng.",
   "Các lá cùng nhóm kéo qua lại dạng 3D dùng khung lá trên tay mới, giống lá trên tay trong trận.",
   "Bấm vào lá Harpie Lady để xem cả nhóm: Chị em Harpie và 4 phép của Harpie. Bấm vào Long thần hoàn để xem Robot mini và 7 phép dạng biến đổi của nó.",
+  "Máy quay thưởng: 5 ô kết quả (Số 7, Kiếm, Khiên, Thập tự, Số 6) gom thành một icon xoay vòng, bấm để xem lần lượt từng ô; bỏ tên ô ở đầu dòng mô tả. Chữ cường hoá màu vàng. Bấm vào vùng chữ bên phải lá cũng chuyển skill.",
+  "Bỏ chức năng Giám định.",
 ];
 
 function remarkOf(notes: string[]) {

@@ -394,22 +394,45 @@ export function MonsterSheet({
   const shown = picked.startsWith("s") ? skills[Number(picked.slice(1))] : undefined;
   const extra = picked.startsWith("x:") ? extras.find((item) => `x:${item.key}` === picked) : undefined;
   const cost = shown ? skillCost(shown.text) : "";
-  const icon = ({ skill, index }: { skill: SkillShown; index: number }) => (
-    <button
-      key={`${skill.name}-${index}`}
-      type="button"
-      className={`sk3d is-${skill.kind}${skill.slow ? " is-slow" : ""}${skill.buff ? " is-buff" : ""}${`s${index}` === picked ? " on" : ""}`}
-      onClick={() => setPicked(`s${index}`)}
-    >
-      <span className="sk3d-gem">
-        <span className="sk3d-core">
-          <SkillGlyph name={skill.icon} />
+  // Các ô kết quả của một vòng quay (skill.cycle) gom thành MỘT icon xoay vòng: bấm thì đổi lần lượt hình và chữ (chủ game 01/12).
+  type Item = { skill: SkillShown; index: number; members?: Array<{ skill: SkillShown; index: number }> };
+  const layout: Item[][] = groups.map((group) => {
+    const spins = group.filter((item) => item.skill.cycle);
+    if (spins.length < 2) return group;
+    const out: Item[] = [];
+    let placed = false;
+    for (const item of group) {
+      if (!item.skill.cycle) out.push(item);
+      else if (!placed) {
+        out.push({ ...item, members: spins });
+        placed = true;
+      }
+    }
+    return out;
+  });
+  const icon = (item: Item) => {
+    const members = item.members;
+    const at = members ? members.findIndex((one) => `s${one.index}` === picked) : -1;
+    const { skill, index } = members ? members[Math.max(at, 0)] : item;
+    const on = members ? at >= 0 : `s${index}` === picked;
+    return (
+      <button
+        key={`${item.skill.name}-${item.index}`}
+        type="button"
+        className={`sk3d is-${skill.kind}${skill.slow ? " is-slow" : ""}${skill.buff ? " is-buff" : ""}${members ? " is-cycle" : ""}${on ? " on" : ""}`}
+        onClick={() => setPicked(members ? `s${members[(at + 1) % members.length].index}` : `s${index}`)}
+      >
+        <span className="sk3d-gem">
+          <span className="sk3d-core">
+            <SkillGlyph name={skill.icon} />
+          </span>
+          <Rim kind={skill.slow ? "slow" : skill.buff ? "green" : skill.kind} />
+          {members ? <b className="sk3d-count">{Math.max(at, 0) + 1}/{members.length}</b> : null}
         </span>
-        <Rim kind={skill.slow ? "slow" : skill.buff ? "green" : skill.kind} />
-      </span>
-      <span className="sk3d-name">{tr(skill.name)}</span>
-    </button>
-  );
+        <span className="sk3d-name">{tr(skill.name)}</span>
+      </button>
+    );
+  };
   const extraIcon = (item: SheetExtra) => (
     <button
       key={`x-${item.key}`}
@@ -429,9 +452,9 @@ export function MonsterSheet({
   // singles first (by colour), then the chains, then the extra icons. A chain stays whole in a row when that costs no
   // extra row; otherwise rows fill evenly and the metal bar breaks at the row's edge.
   const rank: Record<SkillKind, number> = { active: 0, spell: 1, risk: 2, passive: 3, note: 4 };
-  type Piece = { item?: (typeof groups)[number][number]; extra?: SheetExtra; link: boolean };
-  const lay = (list: typeof groups, withExtras: boolean): Piece[][] => {
-    const kind = (group: (typeof groups)[number]) => rank[group[0].skill.kind];
+  type Piece = { item?: (typeof layout)[number][number]; extra?: SheetExtra; link: boolean };
+  const lay = (list: typeof layout, withExtras: boolean): Piece[][] => {
+    const kind = (group: (typeof layout)[number]) => rank[group[0].skill.kind];
     const singles = list.filter((group) => group.length === 1).sort((a, b) => kind(a) - kind(b));
     const chains = list.filter((group) => group.length > 1).sort((a, b) => kind(a) - kind(b));
     const units: Piece[][] = [
@@ -482,7 +505,7 @@ export function MonsterSheet({
     for (let at = 0; at < flat.length; at += size) rows.push(flat.slice(at, at + size));
     return rows;
   };
-  const row = (list: typeof groups, withExtras: boolean) => {
+  const row = (list: typeof layout, withExtras: boolean) => {
     const lines = lay(list, withExtras);
     return lines.map((line, lineAt) => {
       // Pieces joined to the one before them share one chain span, so the bar sits between the icons.
@@ -568,7 +591,7 @@ export function MonsterSheet({
         ) : null}
         {onSkills && (skills.length || extras.length) ? (
           <div className="msheet-skills">
-            {row(groups, true)}
+            {row(layout, true)}
           </div>
         ) : null}
         <div className={`msheet-mid${current?.left && !onSkills ? " has-left" : ""}`}>
@@ -584,7 +607,7 @@ export function MonsterSheet({
             {badge}
             {countBadge ? <span className="msheet-cntb">{countBadge}</span> : count ? <span className="msheet-count">{count}</span> : null}
           </div>
-          <div className="msheet-side">
+          <div className="msheet-side" onClick={cycle}>
             <div className="msheet-head">
               <h2 className="msheet-name">{tr(name)}</h2>
               {tag?.gems ? (

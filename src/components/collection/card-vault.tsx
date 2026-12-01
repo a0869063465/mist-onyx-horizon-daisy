@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { trialTag } from "@/lib/owned-cards";
-import { AlbumPic, AppraiseBox, RarityBadge } from "@/components/collection/album-parts";
+import { AlbumPic, RarityBadge } from "@/components/collection/album-parts";
 import { CardMonsterSheet, SpellSheet } from "@/components/game/card-sheets";
 import { neighbour } from "@/lib/swipe";
 import { Glyph } from "@/components/game/monster-sheet";
 import { ReactGlyph } from "@/components/game/react-glyph";
 import { FORMS, MONSTERS, SPELLS, monsterCard, spellCard, spellSrc } from "@/lib/catalog";
-import { awaitsAppraisal, collectionOwned, rarityOf, rarityTag } from "@/lib/collection";
+import { collectionOwned, rarityOf, rarityTag } from "@/lib/collection";
 import { ENV_FILTERS, MONSTER_TYPES, passesFilter, plainName, STAR_FILTERS } from "@/lib/deck-filters";
 import { spellOfEnvs } from "@/lib/env-kinds";
 import { tr } from "@/lib/i18n";
@@ -81,7 +81,7 @@ export function CardVault() {
 
   const filterCount = filter.types.length + filter.stars.length + filter.kinds.length + filter.tiers.length + (filter.monsters && filter.spells ? 0 : 1);
   // Not owned: the lock; got from a pack or bought: Giám định; the default deck's and forms: nothing.
-  const lock = (id: string) => (forms.has(id) ? null : !owned.has(id) ? <LockBox /> : awaitsAppraisal(id, owned) ? <AppraiseBox id={id} /> : null);
+  const lock = (id: string) => (forms.has(id) ? null : !owned.has(id) ? <LockBox /> : null);
   const badge = (id: string) => <RarityBadge id={id} />;
 
   function flip(next: Exclude<Panel, null>) {

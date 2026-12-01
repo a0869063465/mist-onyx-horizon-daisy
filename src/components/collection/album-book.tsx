@@ -1,10 +1,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { ExchangeAsk, ExchangeBox, ExchangeShow, SetPanel, SetPrize, StatShow, type Opened } from "@/components/collection/album-panels";
-import { AlbumPic, BOOK_X, COVER_CUT, AppraiseBox, CardsIcon, RarityBadge, albumTitle } from "@/components/collection/album-parts";
+import { AlbumPic, BOOK_X, COVER_CUT, CardsIcon, RarityBadge, albumTitle } from "@/components/collection/album-parts";
 import { CardMonsterSheet, SpellSheet } from "@/components/game/card-sheets";
 import { neighbour } from "@/lib/swipe";
 import { FORMS, copyCap, monsterCard } from "@/lib/catalog";
-import { albumPages, awaitsAppraisal, cardName, cardNumbers, formatNo, rarityOf, setsOf, type Album, type AlbumCard, type CardSet, type PageItem } from "@/lib/collection";
+import { albumPages, cardName, cardNumbers, formatNo, rarityOf, setsOf, type Album, type AlbumCard, type CardSet, type PageItem } from "@/lib/collection";
 import { tr } from "@/lib/i18n";
 import { loadRates, ownedCount, useStars, type Rates, type Tier } from "@/lib/shop";
 
@@ -282,7 +282,6 @@ export function AlbumBook({
     ) : (
       <>
         {ownedCount(id) < copyCap(id) ? <ExchangeBox id={id} onAsk={setAsk} /> : null}
-        {awaitsAppraisal(id, owned) ? <AppraiseBox id={id} /> : null}
       </>
     );
   const badgeFor = (id: string) => <RarityBadge id={id} />;
