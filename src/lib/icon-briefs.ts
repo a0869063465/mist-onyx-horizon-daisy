@@ -136,7 +136,7 @@ function lines(at: SkillAt): string[] {
       return [deal(blow(mon, spellOnly(amount)))];
     }
     case "dieu-long-nho":
-      return name === "Điểu long ấn" ? ["Chim hoặc rồng đồng minh triệu hồi sau đó kích ấn", "Thu lại 1 mana"] : [];
+      return name === "Điểu long ấn" ? ["Chim hoặc rồng đồng minh triệu hồi sau đó kích ấn", "Thu lại 1 mana", "Và ban cho quái đó 1 công và 1 sát thương kỹ năng vĩnh viễn"] : [];
     case "cuc-bong-ma-quai":
       return name === "Cấp số nhân" ? ["Nhân đôi khi bị tiêu diệt"] : [];
     case "phu-thuy-ti-hon":

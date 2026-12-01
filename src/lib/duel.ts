@@ -15301,32 +15301,11 @@ export const DRAGON_BIRD = "dieu-long-nho";
 /** Số ô thành tối đa mỗi phe (chủ game 29/11): trải sang trái, tối đa 6 ô; 2 dấu ấn chung 1 ô. */
 export const WALL_SLOTS = 6;
 
-/** Lá rồng hoặc chim (chủ game 30/11, theo tên và hình): Điểu long nhỏ đưa 1 lá ngẫu nhiên trong số này lên đầu xấp bài. */
+/** Lá rồng hoặc chim (chủ game 30/11, theo tên và hình): quái trong danh sách này kích dấu ấn Điểu long nhỏ. */
 export const NEST_KINDS: ReadonlySet<string> = new Set([
   "rong-con", "rong-phun-hoa-cau", "rong-boc-trung", DRAGON_BIRD, "mat-xanh-huy-diet", "mat-do-tan-pha", "long-than-hoan",
   "thuong-quan-long", "trai-tim-hai-long", "loi-nguyen-cua-rong", "chien-binh-rong", "my-dieu-nhan", "chi-em-harpie",
 ]);
-
-/**
- * Đưa 1 lá rồng hoặc chim ngẫu nhiên trong bộ bài quái lên trên cùng xấp bài (lần rút kế tiếp ra nó): lá đó lên đầu
- * `monsterDeck`, và một ô "monster" của `order` (xấp chung) dời lên đầu. Bộ bài không còn lá nào như vậy thì không đổi gì.
- */
-function nestOnTop(player: Player): Player {
-  const spots = player.monsterDeck.flatMap((card, index) => (NEST_KINDS.has(card.id) ? [index] : []));
-  if (!spots.length) return player;
-  const base = syncOrder(player);
-  const pick = spots[Math.floor(Math.random() * spots.length)]!;
-  const deck = [...base.monsterDeck];
-  const [card] = deck.splice(pick, 1);
-  deck.unshift(card!);
-  const order = [...(base.order ?? [])];
-  const at = order.indexOf("monster");
-  if (at > 0) {
-    order.splice(at, 1);
-    order.unshift("monster");
-  }
-  return { ...base, monsterDeck: deck, order };
-}
 
 /** Số dấu ấn còn đặt thêm được: 6 ô thành trừ ô của lá tường thành (Gương phòng hộ), mỗi ô 2 ấn. */
 export function sigilRoom(player: Player): number {
@@ -15380,14 +15359,7 @@ function settleSigils(before: Duel, after: Duel): Duel {
       player = { ...player, sigils: (player.sigils ?? 0) + 1 };
       placed[side] += 1;
     }
-    // Cùng lúc triệu hồi (chủ game 30/11): đưa 1 lá rồng hoặc chim ngẫu nhiên trong bộ bài lên trên cùng xấp bài.
-    if (mon.cardId === DRAGON_BIRD) {
-      const lifted = nestOnTop(player);
-      if (lifted !== player) {
-        player = lifted;
-        topped[side] += 1;
-      }
-    }
+    // Đưa lá rồng/chim lên trên cùng xấp bài: chủ game bỏ (01/12), `topped` luôn 0.
     if (player !== next.players[side]) next = patch(next, side, player);
   }
   if (!fired[0] && !fired[1] && !placed[0] && !placed[1] && !topped[0] && !topped[1]) return next;
@@ -15396,7 +15368,6 @@ function settleSigils(before: Duel, after: Duel): Duel {
   for (const side of [0, 1] as const) {
     if (fired[side]) lines.push(`Dấu ấn ${name} kích hoạt: ${sideName(side)} thu lại ${fired[side]} mana; ${gifted[side].join(", ")} +${SIGIL_ATK} công, +${SIGIL_SKILL} sát thương kỹ năng.`);
     if (placed[side]) lines.push(`${name} để lại dấu ấn trên sân.`);
-    if (topped[side]) lines.push(`${name} đưa 1 lá rồng hoặc chim lên trên cùng xấp bài.`);
   }
   next = { ...next, sigilPing: { id: (after.sigilPing?.id ?? 0) + 1, fired, placed, topped } };
   return note(next, lines.join(" "), "spell");
