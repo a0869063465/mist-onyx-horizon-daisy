@@ -17,6 +17,8 @@ export type Machine = {
   pack: string;
   /** Người cầm bộ này (chủ game 02/12): tên hiện ra và ảnh trong public/ui/avatar/rival; không có thì tên Nhật ngẫu nhiên. */
   who?: { name: string; avatar: string };
+  /** Quái in trên bìa bộ bài (chủ game 02/12); không có thì lấy quái nhiều sao nhất. */
+  cover?: string;
 };
 
 /** [id, số bản] → danh sách lặp id (bộ nhiều bản). */
@@ -29,6 +31,7 @@ export const MACHINES: Machine[] = [
   {
     id: "khoi-dau",
     name: "Khởi đầu",
+    cover: "hoa-an-thit-nguoi",
     who: { name: "Ushio", avatar: "rival-tetsu-ushio" },
     monsters: copies([
       ["hoa-an-thit-nguoi", 3],
@@ -85,8 +88,8 @@ export const MACHINES: Machine[] = [
 
 // Wataru cầm bộ Long thần, Panik cầm bộ Fusion (chủ game 02/12). Phần thưởng thắng giữ như cũ (PACK chung).
 MACHINES.push(
-  { id: "wataru", name: LONG_THAN_DECK.name, who: { name: "Wataru", avatar: "rival-wataru" }, monsters: [...LONG_THAN_DECK.monsters], spells: [...LONG_THAN_DECK.spells], pack: PACK.id },
-  { id: "panik", name: FUSION_DECK.name, who: { name: "Panik", avatar: "rival-panik" }, monsters: [...FUSION_DECK.monsters], spells: [...FUSION_DECK.spells], pack: PACK.id },
+  { id: "wataru", name: LONG_THAN_DECK.name, cover: LONG_THAN_DECK.cover, who: { name: "Wataru", avatar: "rival-wataru" }, monsters: [...LONG_THAN_DECK.monsters], spells: [...LONG_THAN_DECK.spells], pack: PACK.id },
+  { id: "panik", name: FUSION_DECK.name, cover: FUSION_DECK.cover, who: { name: "Panik", avatar: "rival-panik" }, monsters: [...FUSION_DECK.monsters], spells: [...FUSION_DECK.spells], pack: PACK.id },
 );
 
 export const MACHINE = MACHINES[0];
@@ -176,7 +179,7 @@ export function machineFace(machine: Machine, rng: () => number = Math.random): 
     name: machine.who?.name ?? NAMES[Math.floor(rng() * NAMES.length)],
     ...(machine.who ? { avatar: machine.who.avatar } : {}),
     deck: machine.name ?? machineGroup(machine),
-    cover: machineChampion(machine),
+    cover: machine.cover ?? machineChampion(machine),
     cards: { monsters: [...machine.monsters], spells: [...machine.spells] },
   };
 }
