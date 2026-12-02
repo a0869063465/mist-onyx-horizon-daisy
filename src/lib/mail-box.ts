@@ -3,6 +3,11 @@ import { MAILS, MAIL_DAYS, type Mail, type MailKind } from "@/lib/mails";
 import { rarityOf } from "@/lib/collection";
 import { noteCards } from "@/lib/mission-store";
 import { addOwned, addStars } from "@/lib/shop";
+import { copyCap } from "@/lib/catalog";
+import { freshDeck, loadBook, saveBook, type DeckEntry } from "@/lib/deck-book";
+import { GIFT_DECKS } from "@/lib/gift-decks";
+import { ownedCopiesOf } from "@/lib/owned-cards";
+import { addRental, rentedOf } from "@/lib/rentals";
 
 /**
  * Thư (chủ game 31/10), the player's side: which letters this phone got, when, and what was read, claimed or deleted.
@@ -90,14 +95,47 @@ export function markRead(id: string) {
   save(box);
 }
 
-export type Claimed = { stars: number; refund: number; cards: Array<{ id: string; fresh: boolean; copy?: boolean }> };
+export type Claimed = { stars: number; refund: number; cards: Array<{ id: string; fresh: boolean; copy?: boolean }>; decks: Array<{ id: string; days: number }> };
+
+/**
+ * Quà bộ bài (chủ game 02/12): mỗi lá của bộ còn thiếu so với số bản đã có (sở hữu + đang mượn) thì thêm bản mượn
+ * hạn `days` ngày từ lúc nhận, không quá số bản tối đa; rồi bộ bài được thêm vào mục Deck (không đổi bộ đang chọn).
+ */
+function takeDeck(id: string, days: number, now: number): boolean {
+  const deck = GIFT_DECKS[id];
+  if (!deck) return false;
+  const want = new Map<string, number>();
+  for (const card of [...deck.monsters, ...deck.spells]) want.set(card, (want.get(card) ?? 0) + 1);
+  for (const [card, n] of want) {
+    const need = Math.min(n, copyCap(card)) - (ownedCopiesOf(card) + rentedOf(card, now));
+    for (let k = 0; k < need; k += 1) addRental(card, days, now);
+  }
+  try {
+    const book = loadBook();
+    // Đã có bộ y hệt (máy mới có sẵn bộ Fusion) thì không thêm bản trùng.
+    const same = (a: string[], b: string[]) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
+    if (book.decks.some((row) => same(row.monsters, deck.monsters) && same(row.spells, deck.spells))) return true;
+    const made = freshDeck(book.decks);
+    const entry: DeckEntry = { ...made, name: deck.name, monsters: [...deck.monsters], spells: [...deck.spells], at: now };
+    if (deck.cover) Object.assign(entry, { cover: deck.cover, coverSet: true });
+    saveBook({ ...book, decks: [...book.decks, entry] });
+  } catch {
+    // Lá mượn vẫn còn; người chơi tự xếp bộ.
+  }
+  return true;
+}
 
 /** Gifts are kept at once (stars added, cards owned, a card owned already gives 1 star back), then the flag is set. */
 function take(row: MailRow, box: Box, into: Claimed) {
+  const now = Date.now();
   for (const gift of row.mail.gifts ?? []) {
     if (gift.kind === "stars") {
       addStars(gift.n);
       into.stars += gift.n;
+      continue;
+    }
+    if (gift.kind === "deck") {
+      if (takeDeck(gift.id, gift.days, now)) into.decks.push({ id: gift.id, days: gift.days });
       continue;
     }
     // Lá trùng thành thêm 1 bản tới trần, quá trần mới hoàn 1 sao (chủ game 08/11).
@@ -118,7 +156,7 @@ export function claimMail(id: string): Claimed | null {
   const row = mailRows().find((one) => one.mail.id === id);
   if (!row || !row.owing) return null;
   const box = load();
-  const got: Claimed = { stars: 0, refund: 0, cards: [] };
+  const got: Claimed = { stars: 0, refund: 0, cards: [], decks: [] };
   take(row, box, got);
   save(box);
   return got;
@@ -128,7 +166,7 @@ export function claimAll(kind?: MailKind): Claimed | null {
   const rows = mailRows(Date.now(), kind).filter((row) => row.owing);
   if (rows.length === 0) return null;
   const box = load();
-  const got: Claimed = { stars: 0, refund: 0, cards: [] };
+  const got: Claimed = { stars: 0, refund: 0, cards: [], decks: [] };
   for (const row of rows) take(row, box, got);
   save(box);
   return got;

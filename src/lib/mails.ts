@@ -3,7 +3,11 @@
  * add it at the BOTTOM of MAILS: the player gets it the next time the game opens (and its days of life count from then).
  * Four tabs as in LoR: Thư, Báo vi phạm, Thư quà, Tin tức. Gifts are the owner's to set; none is made up here.
  */
-export type Gift = { kind: "stars"; n: number } | { kind: "card"; id: string };
+/**
+ * `deck` (chủ game 02/12): một bộ dựng sẵn của GIFT_DECKS, có hạn `days` ngày tính từ lúc bấm nhận thư. Nhận thì lá còn
+ * thiếu thành bản mượn (rentals.ts) hết hạn cùng lúc, và bộ bài đó được thêm sẵn vào mục Deck.
+ */
+export type Gift = { kind: "stars"; n: number } | { kind: "card"; id: string } | { kind: "deck"; id: string; days: number };
 
 export type MailKind = "mail" | "warn" | "gift" | "news";
 
@@ -68,5 +72,15 @@ export const MAILS: Mail[] = [
     title: "Quà tặng 200 sao",
     body: "Cảm ơn bạn đã cùng Clash of the Beasts đi đến hôm nay! Tuần này game có thêm dung hợp Khổng lồ, Phù thuỷ và Chiến binh cưỡi rồng, cùng bộ bài Fusion cho thuê để bạn thử ngay. Chúng tôi gửi bạn 200 sao để mở thêm gói bài. Hãy nhận quà và chúc bạn chiến thắng!",
     gifts: [{ kind: "stars", n: 200 }],
+  },
+  {
+    id: "qua-bo-long-than-fusion",
+    from: MAIL_FROM,
+    title: "Quà tặng bộ Long thần và bộ Fusion",
+    body: "Wataru và Panik đã có mặt trên sân đấu với bộ Long thần và bộ Fusion. Chúng tôi tặng bạn cả hai bộ bài này trong 30 ngày, tính từ lúc bạn nhận quà. Nhận xong, hai bộ bài có sẵn trong mục Deck để bạn vào trận ngay. Chúc bạn chiến thắng!",
+    gifts: [
+      { kind: "deck", id: "long-than", days: 30 },
+      { kind: "deck", id: "fusion", days: 30 },
+    ],
   },
 ];

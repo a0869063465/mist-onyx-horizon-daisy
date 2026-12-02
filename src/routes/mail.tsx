@@ -4,6 +4,7 @@ import { AlbumPic } from "@/components/collection/album-parts";
 import { monsterCard, artSrc } from "@/lib/catalog";
 import { rarityOf, rarityTag } from "@/lib/collection";
 import { claimAll, claimMail, deletableCount, deleteMail, deleteRead, markRead, mailDay, resetMail, unseenByKind, useMail, type Claimed, type MailRow } from "@/lib/mail-box";
+import { GIFT_DECKS } from "@/lib/gift-decks";
 import type { Gift, MailKind } from "@/lib/mails";
 import { useAppMode } from "@/lib/app-mode";
 import { tr, useLang } from "@/lib/i18n";
@@ -288,6 +289,16 @@ function Slot({ gift, done }: { gift: Gift; done: boolean }) {
       </span>
     );
   }
+  if (gift.kind === "deck") {
+    const deck = GIFT_DECKS[gift.id];
+    const cover = deck?.cover ?? deck?.monsters[0] ?? "khong-lo-mot-mat";
+    return (
+      <span className={`ml-slot is-card is-deck${done ? " is-done" : ""}`} aria-label={`${tr("Bộ")} ${deck?.name ?? gift.id}`}>
+        <AlbumPic id={cover} />
+        <em className="al-rarity">{tr("{n} ngày").replace("{n}", String(gift.days))}</em>
+      </span>
+    );
+  }
   const entry = { id: gift.id, kind: monsterCard(gift.id) ? ("monster" as const) : ("spell" as const) };
   const tier = rarityOf(gift.id);
   const tag = rarityTag(gift.id, tier);
@@ -308,6 +319,7 @@ function Reward({ got, onClose }: { got: Claimed; onClose: () => void }) {
   const items: Array<{ key: string; gift: Gift; note: string }> = [];
   if (got.stars > 0) items.push({ key: "stars", gift: { kind: "stars", n: got.stars }, note: `${tr("SAO")} ×${got.stars}` });
   got.cards.forEach((card, index) => items.push({ key: `c${index}`, gift: { kind: "card", id: card.id }, note: card.fresh ? tr("MỚI") : card.copy ? tr("+1 bản") : tr("Đã có · hoàn +1★") }));
+  got.decks.forEach((deck, index) => items.push({ key: `d${index}`, gift: { kind: "deck", id: deck.id, days: deck.days }, note: tr("Bộ bài · {n} ngày").replace("{n}", String(deck.days)) }));
   return (
     <div className="ml-got" role="dialog" aria-label={tr("BẠN ĐÃ NHẬN ĐƯỢC")} onClick={onClose}>
       <h2>{tr("BẠN ĐÃ NHẬN ĐƯỢC")}</h2>
@@ -324,6 +336,7 @@ function Reward({ got, onClose }: { got: Claimed; onClose: () => void }) {
               <Slot gift={item.gift} done={false} />
               <figcaption>
                 {item.gift.kind === "card" ? <b>{cardName({ id: item.gift.id, kind: monsterCard(item.gift.id) ? "monster" : "spell" })}</b> : null}
+                {item.gift.kind === "deck" ? <b>{`${tr("Bộ")} ${GIFT_DECKS[item.gift.id]?.name ?? item.gift.id}`}</b> : null}
                 <span>{item.note}</span>
               </figcaption>
             </figure>

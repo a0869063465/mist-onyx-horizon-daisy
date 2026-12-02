@@ -1248,6 +1248,7 @@ export const PENDING_NOTES: string[] = [
   "Quái dung hợp nhiều sao hơn sao của bạn không tấn công, dùng skill, chặn hay Trả đòn được trong ít nhất 2 lượt, rồi phải chờ tới lượt bạn giữ quyền tấn công mới hành động.",
   "Sửa tiếng xích sắt của khống chế phát nhầm khi kéo lá phép ra chờ chọn mục tiêu (Bảo hộ, Suối nguồn sinh mệnh, Trái tim của thiên sứ, Song sát, Tấn công thần tốc, Phục kích…). Giờ bước đó không còn tiếng xích.",
   "Trả đòn giờ có nút Bỏ ở cuối menu hành động của quái: bấm Bỏ là không Trả đòn, không tốn mana và không đổi lượt. Đối thủ máy cũng biết bỏ Trả đòn khi bất lợi hoặc tiếc mana.",
+  "Thư quà mới: tặng bộ Long thần và bộ Fusion trong 30 ngày, tính từ lúc bạn nhận quà. Nhận xong, hai bộ bài có sẵn trong mục Deck.",
 ];
 
 function remarkOf(notes: string[]) {
