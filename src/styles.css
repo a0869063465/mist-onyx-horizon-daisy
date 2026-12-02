@@ -15235,3 +15235,6 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 .dock-threads .dock-core { stroke: #b6ffd2; stroke-width: 1.6px; stroke-dasharray: 10 5; animation: dock-run 1.6s linear infinite; }
 .dock-threads .dock-dot { fill: #b6ffd2; }
 @keyframes dock-run { to { stroke-dashoffset: -30; } }
+
+/* Mẫu làm tối quái không chọn được (chủ game 02/12, mới áp cho Lắp ghép của Robot mini): quái chọn được giữ sáng. */
+.slot.is-dim, .slot.is-dim.is-ready, .slot.is-dim.is-picked { filter: brightness(0.38) saturate(0.55) !important; animation: none !important; transition: filter 0.2s ease; }
