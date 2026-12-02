@@ -302,11 +302,11 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Robot mini",
     "stars": 1,
     "gems": 1,
-    "skill": "__**Cứu bồ**__\nKhi ta được triệu hồi. Nếu trong deck của bạn chỉ có từ 6 quái thú trở xuống, và chỉ tối đa 3 quái thú khác nhau, ngoài ta ra. Thì được chọn 1 trong các quái thú đó, lấy lên tay.",
-    "atk": 2,
-    "def": 0,
-    "mdef": 0,
-    "hp": 1,
+    "skill": "__**Cứu bồ**__\nKhi ta được triệu hồi. Nếu trong deck của bạn chỉ có từ 8 quái thú trở xuống, và chỉ tối đa 3 quái thú khác nhau, ngoài ta ra. Thì được chọn 1 trong các quái thú đó, lấy lên tay.\nNếu bạn có long thần hoàn hoặc robot mini trên sân, bạn có thể triệu hồi quái thú còn lại như 1 lần triệu hồi thêm trong lượt.\n\n__**Lắp ghép**__\nLắp ghép ta với 1 long thần hoàn trên sân, tăng cho long thần +1 công, 1 máu. (Trong lúc lắp ghép, ta sẽ không thể hành động)\nKhi long thần rời sân, trả ta về tay của bạn.",
+    "atk": 0,
+    "def": 2,
+    "mdef": 2,
+    "hp": 3,
     "art": "robot-mini"
   },
   {
@@ -476,10 +476,10 @@ export const MONSTERS: MonsterCard[] = [
     "stars": 2,
     "gems": 1,
     "skill": "**__Biến hoá__**:\nKhi ra sân, chọn 1 trong 3 lá phép tạo trên tay để biến hình.\n(Khi ngươi đạt đủ 3 sao sẽ có thêm 3 dạng biến hình nữa, và được nâng cấp thêm 1 công 2 máu)\n\n**__Linh hoạt__**:\nMỗi lần đổi dạng, long thần hồi 1 máu, nhận 1 công dùng cho lần tấn công tiếp theo.\n\nLưu ý: Các lá phép biến hình sẽ biến đổi hình dáng của long thần, và ban hiệu ứng ngay lập tức.\nLong thần sẽ trở về các chỉ số gốc sau khi nó tấn công xong.",
-    "atk": 2,
+    "atk": 3,
     "def": 1,
     "mdef": 1,
-    "hp": 4,
+    "hp": 3,
     "art": "long-than-hoan",
     "since": "2026-11-28"
   },
@@ -636,11 +636,11 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Điểu long nhỏ",
     "stars": 1,
     "gems": 2,
-    "skill": "Khi ta triệu hồi sẽ để lại dấu ấn vĩnh viễn trên sân, bất kỳ 1 đồng minh chim hoặc rồng nào được triệu hồi sau đó sẽ kích ấn và thu lại 1 mana. Đưa 1 lá rồng hoặc chim ngẫu nhiên lên trên cùng xấp bài.",
-    "atk": 3,
+    "skill": "Khi ta triệu hồi sẽ để lại dấu ấn vĩnh viễn trên sân, bất kỳ 1 đồng minh chim hoặc rồng nào được triệu hồi sau đó sẽ kích ấn và thu lại 1 mana, và ban 1 công và 1 sát thương kỹ năng cho quái thú đó.",
+    "atk": 2,
     "def": 1,
     "mdef": 1,
-    "hp": 3,
+    "hp": 4,
     "art": "dieu-long-nho",
     "since": "2026-11-29"
   },
@@ -1398,7 +1398,7 @@ export const SPELLS: SpellCard[] = [
   {
     "id": "song-sat",
     "name": "Song sát",
-    "gems": 2,
+    "gems": 1,
     "effect": "Chọn 2 quái thú đồng minh để cùng nhắm vào 1 kẻ địch, mỗi đợt sát thương bị chặn bởi thủ hay thủ phép của kẻ địch đó sẽ làm nó mất lớp phòng ngự đó cho đến hết giao tranh.",
     "picture": "spell:song-sat"
 
@@ -1508,7 +1508,7 @@ const WILE_SPELLS: SpellCard[] = [
 const DRAGON_SPELLS: SpellCard[] = [
   { id: "long-than-bach-ho", name: "Bạch hổ long thần hoàn", gems: 1, effect: "Siêu tốc 1 mana\nBuff nội tại: khi ta ra đòn, đóng băng quái thú địch, khoá hành động của chúng trong 2 lượt.", picture: "spell:long-than-bach-ho" },
   { id: "long-than-cuong-quyen", name: "Cuồng quyền long thần hoàn", gems: 1, effect: "Siêu tốc 1 mana\nHồi 2 máu cho long thần, ban 1 phòng ngự.", picture: "spell:long-than-cuong-quyen" },
-  { id: "long-than-transform", name: "Transform", gems: 0, effect: "Siêu tốc 0 mana\nChọn 1 long thần trên sân, tạo 1 dạng biến đổi bất kỳ của nó lên tay (lá này không tính vào các lá biến hoá khác và tự biến thành lá long thần khi long thần rời sân)", picture: "spell:long-than-transform" },
+  { id: "long-than-transform", name: "Transform", gems: 0, effect: "Siêu tốc 0 mana\nChọn 1 long thần trên sân, tạo lên tay 1 trong 6 dạng biến đổi của nó. Dạng này 0 mana. Lá này không tính vào các lá biến hoá khác và tự biến thành lá long thần khi long thần rời sân.", picture: "spell:long-than-transform" },
   { id: "long-than-phuong-hoang", name: "Phượng hoàng long thần hiệu", gems: 1, effect: "Ban keyword đòn đánh phép cho long thần và tăng 4 thủ đến đòn đánh tiếp theo.", picture: "spell:long-than-phuong-hoang" },
   { id: "long-than-nguyet-quang", name: "Nguyệt quang long thần hiệu", gems: 1, effect: "Siêu tốc 1 mana\nBan 1 khiên phép cho long thần đồng minh và hồi 1 máu cho các đồng minh khác.", picture: "spell:long-than-nguyet-quang" },
   { id: "long-than-kiem-vuong", name: "Kiếm vương long thần hiệu", gems: 1, effect: "Siêu tốc 1 mana\nBan nội tại: xoá bỏ tất cả phòng ngự và ngăn mọi skill nội tại kích hoạt lên quái thú long thần đang tấn công. +1 công đến hết đòn đánh tiếp theo.", picture: "spell:long-than-kiem-vuong" },

@@ -553,6 +553,12 @@ export const BALANCE_LOG: BalanceEntry[] = [
   { id: "harpie-roi-dien", at: "2026-11-27", wave: 44, tone: "up", stats: { mana: { from: 1, to: 0 } }, notes: ["Đổi tên Roi điện của Harpie, 0 mana"] },
   { id: "my-dieu-nhan", at: "2026-11-27", wave: 44, tone: "shift", stats: {}, notes: ["Càng xinh đẹp tối đa 3 lớp; đủ 3 lớp thì chỉ hồi 1 máu và làm mới lớp cũ nhất"] },
   { id: "kinh-van-hoa", at: "2026-11-29", wave: 45, tone: "up", stats: { mana: { from: 1, to: 0 } }, notes: ["Bản sao giữ máu tối đa của lá gốc, máu hiện tại 1"] },
+  { id: "dieu-long-nho", at: "2026-12-01", wave: 46, tone: "shift", stats: { atk: { from: 3, to: 2 }, hp: { from: 3, to: 4 } } },
+  { id: "song-sat", at: "2026-12-01", wave: 46, tone: "up", stats: { mana: { from: 2, to: 1 } }, notes: [] },
+  { id: "robot-mini", at: "2026-12-01", wave: 46, tone: "shift", stats: { atk: { from: 2, to: 0 }, def: { from: 0, to: 2 }, mdef: { from: 0, to: 2 }, hp: { from: 1, to: 3 } }, notes: ["Cứu bồ: triệu hồi thêm Long thần hoàn hoặc Robot mini khi lá kia trên sân", "Thêm skill Lắp ghép"] },
+  { id: "long-than-hoan", at: "2026-12-01", wave: 46, tone: "up", stats: { atk: { from: 2, to: 3 } } },
+  { id: "long-than-hoan", at: "2026-12-01", wave: 46, tone: "down", stats: { hp: { from: 4, to: 3 } } },
+  { id: "mua-ma-thuat", at: "2026-12-01", wave: 46, tone: "shift", stats: {}, notes: ["Thành phép ngoài giao tranh"] },
 ];
 
 const STATS: StatKey[] = ["hp", "atk", "def", "mdef", "stars", "mana"];

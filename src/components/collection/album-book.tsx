@@ -1,3 +1,4 @@
+import { registerView } from "@/lib/sheet-return";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { ExchangeAsk, ExchangeBox, ExchangeShow, SetPanel, SetPrize, StatShow, type Opened } from "@/components/collection/album-panels";
 import { AlbumPic, BOOK_X, COVER_CUT, CardsIcon, RarityBadge, albumTitle } from "@/components/collection/album-parts";
@@ -56,6 +57,7 @@ export function AlbumBook({
   onClaim,
   onClose,
   onSheet,
+  startIndex,
 }: {
   album: Album;
   from: DOMRect | null;
@@ -70,6 +72,8 @@ export function AlbumBook({
   onClose: () => void;
   /** Mở sẵn màn của lá này (về từ Mua pack / Build deck). */
   onSheet?: string;
+  /** Trang đang xem lúc đi (về từ Mua pack / Build deck). */
+  startIndex?: number;
 }) {
   // A character album shows its cards plainly: the sets framed in the environment albums are not repeated there.
   const pages = useMemo(() => albumPages(album, album.group === "char" ? [] : sets), [album, sets]);
@@ -77,7 +81,10 @@ export function AlbumBook({
   const numbered = useMemo(() => cardNumbers(), []);
   const here = useMemo(() => new Set(album.cards.map((card) => card.id)), [album]);
   const [stage, setStage] = useState<Stage>(from ? "fly" : "ready");
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(startIndex ?? 0);
+  const indexRef = useRef(index);
+  indexRef.current = index;
+  useEffect(() => registerView("album", () => ({ index: indexRef.current })), []);
   const [turn, setTurn] = useState<Turn | null>(null);
   const [burst, setBurst] = useState<string | null>(null);
   const [panel, setPanel] = useState<Opened | null>(null);

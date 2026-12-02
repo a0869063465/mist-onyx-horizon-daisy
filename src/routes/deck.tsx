@@ -10,7 +10,7 @@ import { canReachForm, canUseCard, copiesOf, fakeIds, usableCopies } from "@/lib
 import { ExchangeAsk } from "@/components/collection/album-panels";
 import { albums, cardNumbers, exchangeCard, exchangePrice } from "@/lib/collection";
 import { SHOP_PACK_KEY } from "@/lib/shop";
-import { peekSheetBack, takeSheetBack } from "@/lib/sheet-return";
+import { markQuiet, peekSheetBack, registerView, takeSheetBack } from "@/lib/sheet-return";
 import { byMana, byStars, deckBalance, deckIssues, loadDeck, saveDeck, type BeastDeck, type DeckSide } from "@/lib/deck";
 import { cardsOf, coverChoices, coverOf, EDIT_KEY, freshDeck, loadBook, saveBook, type DeckEntry } from "@/lib/deck-book";
 import { ENV_FILTERS, filterOn, MONSTER_TYPES, NO_FILTER, passesFilter, plainName, STAR_FILTERS, type PoolFilter } from "@/lib/deck-filters";
@@ -50,18 +50,33 @@ function DeckPage() {
   const [active, setActive] = useState<number | null>(null);
   const [playing, setPlaying] = useState<number | null>(null);
   const [booted, setBooted] = useState(false);
-  const [mode, setMode] = useState<Kind>("monster");
-  const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<PoolFilter>(NO_FILTER);
+  // Về từ Mua pack: khôi phục y nguyên trang (tab quái/phép, ô tìm, bộ lọc, cuộn) và mở lại màn Sở hữu, không chạy hiệu ứng.
+  const back0 = useMemo(() => {
+    const back = peekSheetBack();
+    if (!back || back.from !== "deck") return null;
+    markQuiet();
+    return back;
+  }, []);
+  const saved = back0?.view as { mode?: Kind; query?: string; filter?: PoolFilter; scroll?: number } | undefined;
+  const [mode, setMode] = useState<Kind>(saved?.mode ?? "monster");
+  const [query, setQuery] = useState(saved?.query ?? "");
+  const [filter, setFilter] = useState<PoolFilter>(saved?.filter ?? NO_FILTER);
   const [filterOpen, setFilterOpen] = useState(false);
-  const [sheet, setSheet] = useState<Pick | null>(null);
+  const [sheet, setSheet] = useState<Pick | null>(back0 ? { id: back0.id, kind: monsterCard(back0.id) ? "monster" : "spell" } : null);
+  const pool = useRef<HTMLElement>(null);
+  const view = useRef({ mode, query, filter });
+  view.current = { mode, query, filter };
+  useEffect(() => registerView("deck", () => ({ ...view.current, scroll: pool.current?.scrollTop ?? 0 })), []);
   // Where the open sheet came from: a swipe on it steps through that list (the pool, or the deck's own list).
   const sheetFrom = useRef<"pool" | "list">("pool");
-  // Về từ Mua pack: mở lại màn Sở hữu của lá đã mở ở đây (chủ game 01/12).
   useEffect(() => {
-    const back = takeSheetBack("deck");
-    if (back) setSheet({ id: back.id, kind: monsterCard(back.id) ? "monster" : "spell" });
+    takeSheetBack("deck");
   }, []);
+  // Cuộn lại sau khi bộ bài nạp xong (danh sách lá chỉ dựng khi `booted`).
+  useEffect(() => {
+    if (booted && pool.current && saved?.scroll) pool.current.scrollTop = saved.scroll;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [booted]);
   const [naming, setNaming] = useState<string | null>(null);
   const [fullPing, setFullPing] = useState(0);
   const fullTries = useRef(0);
@@ -436,7 +451,7 @@ function DeckPage() {
         </Link>
         <h1>{tr("Chỉnh sửa bộ bài")}</h1>
       </header>
-      <section className={`dk-pool${ghost?.from === "list" ? " is-target" : ""}${ghost?.from === "list" && ghost.over === "pool" ? " is-over" : ""}`} data-drop="pool">
+      <section ref={pool} className={`dk-pool${ghost?.from === "list" ? " is-target" : ""}${ghost?.from === "list" && ghost.over === "pool" ? " is-over" : ""}`} data-drop="pool">
         <div className="dk-grid">
           {poolMonsters.map((card) => (
             <div

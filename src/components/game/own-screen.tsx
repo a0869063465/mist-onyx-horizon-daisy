@@ -9,7 +9,9 @@ import { playUi, type UiCue } from "@/lib/sfx";
 import { ownedCopiesOf, trialTag } from "@/lib/owned-cards";
 import { useStars } from "@/lib/shop";
 import { trialEnds } from "@/lib/trial-deck";
-import { pathOf, setSheetBack, type OwnFrom } from "@/lib/sheet-return";
+import { rentEnds, rentedOf, rentText } from "@/lib/rentals";
+import { buyCopy, hasRoom, rentCopy } from "@/lib/own-buy";
+import { isQuiet, pathOf, setSheetBack, type OwnFrom } from "@/lib/sheet-return";
 import { SHOP_PACK_KEY } from "@/lib/shop";
 
 /**
@@ -20,13 +22,14 @@ const Y0 = 455;
 const H = 975;
 const GEO: Record<string, [number, number, number, number]> = {
   frame: [30, 465, 789, 948],
-  divider: [429, 948, 338, 33],
+  divider: [416, 946, 338, 33],
   "tab-line": [68, 563, 649, 19],
   x: [719, 493, 76, 74],
-  heart: [448, 998, 148, 131],
-  coin: [614, 999, 136, 130],
+  heart: [434, 985, 148, 131],
+  heartMid: [511, 985, 148, 131],
+  coin: [600, 986, 136, 130],
   slot: [524, 995, 151, 136],
-  box: [420, 804, 366, 141],
+  box: [402, 796, 366, 141],
   "btn-pack": [69, 1165, 348, 107],
   "btn-npc": [432, 1165, 349, 107],
   "btn-build": [69, 1272, 348, 108],
@@ -133,8 +136,8 @@ function leftText(now: number): string {
  */
 /** Mép trên lá bài ở tab Sở hữu, tính từ đỉnh khung (đơn vị --u). */
 const CARD_TOP = 209;
-const FREE_HEAD = 138;
-const FREE_FOOT = 58;
+const FREE_HEAD = 114;
+const FREE_FOOT = 65;
 export function SheetShell({
   name,
   tabs,
@@ -145,6 +148,8 @@ export function SheetShell({
   onBackdrop,
   backProps,
   hideX,
+  card,
+  onArt,
   children,
 }: {
   name: string;
@@ -156,13 +161,20 @@ export function SheetShell({
   onBackdrop?: () => void;
   backProps?: HTMLAttributes<HTMLDivElement>;
   hideX?: boolean;
+  /** Lá bài vẽ MỘT lần trong vỏ, cùng ảnh, cùng cỡ, cùng chỗ ở mọi tab (chủ game 01/12). */
+  card?: ReactNode;
+  onArt?: () => void;
   children: ReactNode;
 }) {
   const inner = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLDivElement>(null);
+  const [quiet] = useState(() => isQuiet());
   const [px, setPx] = useState<number | null>(null);
   // Lá bài là điểm neo (chủ game 01/12): ở mọi tab lá nằm đúng chỗ của tab Sở hữu; khung giãn lên phía trên bấy nhiêu cho hàng icon.
   const [lift, setLift] = useState(0);
+  const [midTop, setMidTop] = useState(0);
+  const [scrollY, setScrollY] = useState(0);
+  useEffect(() => setScrollY(0), [fixed]);
   useEffect(() => {
     if (fixed) {
       setLift(0);
@@ -181,6 +193,7 @@ export function SheetShell({
       const mid = el.querySelector<HTMLElement>(".msheet-mid");
       const shell = root.querySelector<HTMLElement>(".os");
       if (!mid || !shell) return setLift(0);
+      setMidTop(top(mid));
       const u = shell.clientWidth / 848;
       const want = FREE_HEAD * u + top(mid) - CARD_TOP * u;
       const room = root.clientHeight / 2 - 472.5 * u - 8;
@@ -195,7 +208,7 @@ export function SheetShell({
   const barWidth = selected.w;
   const height = fixed || px === null ? `calc(var(--u) * ${H})` : `calc(var(--u) * ${FREE_HEAD + FREE_FOOT} + ${px}px)`;
   return (
-    <div ref={back} className="msheet-back os-back" onClick={(event) => event.target === event.currentTarget && (onBackdrop ?? onClose)()} {...backProps}>
+    <div ref={back} className={`msheet-back os-back${quiet ? " is-quiet" : ""}`} onClick={(event) => event.target === event.currentTarget && (onBackdrop ?? onClose)()} {...backProps}>
       <div className="os-wrap" style={{ "--lift": `${lift}px` } as CSSProperties} onClick={(event) => event.target === event.currentTarget && (onBackdrop ?? onClose)()}>
         <div className="os" style={{ height }} role="dialog" aria-label={name}>
           <div className="os-frame" style={{ left: `calc(var(--u) * 30)`, top: `calc(var(--u) * 10)`, width: `calc(var(--u) * 789)`, bottom: `calc(var(--u) * 17)` }} />
@@ -223,10 +236,24 @@ export function SheetShell({
               <img className="os-img" src="/ui/own/x.webp" alt="" draggable={false} style={{ inset: 0, width: "100%", height: "100%" }} />
             </button>
           )}
+          {card ? (
+            <div className="os-cardlayer" style={{ top: `calc(var(--u) * ${FREE_HEAD})`, bottom: `calc(var(--u) * ${FREE_FOOT})` }}>
+              <div
+                className={`os-card msheet-card${onArt ? " is-fan" : ""}`}
+                style={{ top: fixed ? `calc(var(--u) * ${CARD_TOP - FREE_HEAD})` : `${midTop - (scrollY || 0)}px` }}
+                role={onArt ? "button" : undefined}
+                tabIndex={onArt ? 0 : undefined}
+                aria-label={onArt ? tr("Lá liên quan") : undefined}
+                onClick={onArt}
+              >
+                {card}
+              </div>
+            </div>
+          ) : null}
           {fixed ? (
             children
           ) : (
-            <div className="os-free" style={{ top: `calc(var(--u) * ${FREE_HEAD})`, bottom: `calc(var(--u) * ${FREE_FOOT})` }}>
+            <div className="os-free" onScroll={(event) => setScrollY(event.currentTarget.scrollTop)} style={{ top: `calc(var(--u) * ${FREE_HEAD})`, bottom: `calc(var(--u) * ${FREE_FOOT})` }}>
               <div ref={inner} className="os-free-in">
                 {children}
               </div>
@@ -267,15 +294,21 @@ export function OwnBody({
 }) {
   const from: OwnFrom = fromProp ?? "vault";
   const go = useNavigate();
+  const [, setTick] = useState(0);
   const have = ownedCopiesOf(id);
+  const rented = rentedOf(id);
   const cap = copyCap(id);
+  // Đủ số bản tối đa (sở hữu + mượn) thì mất ô xu, ô tim ra giữa (chủ game 01/12).
+  const room = have + rented < cap;
   const album = albumOf(id);
   const poor = useStars();
   const [fav, setFav] = useState(() => isFavCard(id));
   const [dialog, setDialog] = useState(false);
   const tier = rarityOf(id);
   const [now, setNow] = useState(() => Date.now());
-  const lent = have < 1 && trialTag(id) !== null;
+  // Hạn của bản sắp hết: bản thuê, hoặc lá thử trong tuần khi chưa có bản nào.
+  const lentUntil = rented > 0 ? rentEnds(id) : have < 1 && trialTag(id) !== null ? trialEnds(now) : null;
+  const lent = lentUntil !== null;
   useEffect(() => {
     setFav(isFavCard(id));
     setDialog(false);
@@ -292,19 +325,7 @@ export function OwnBody({
   return (
     <>
           <img className="os-img" src="/ui/own/divider.webp" alt="" draggable={false} style={at("divider")} />
-          <div
-            className={`os-card${onArt ? " is-fan" : ""}`}
-            style={box(78, 664, 307, 461)}
-            role={onArt ? "button" : undefined}
-            tabIndex={onArt ? 0 : undefined}
-            aria-label={onArt ? tr("Lá liên quan") : undefined}
-            onClick={onArt}
-          >
-            {card}
-            {badge}
-          </div>
-
-          <div className="os-name" style={box(417, 664, 215, 100)}>
+          <div className="os-name" style={box(396, 664, 250, 100)}>
             {lines.map((line, i) => (
               <div key={i} className="os-name-line" style={{ height: `calc(var(--u) * 48)` }}>
                 <GoldText text={line} capU={34} fitU={210} />
@@ -312,15 +333,15 @@ export function OwnBody({
             ))}
           </div>
           {stars ? (
-            <span className={`os-stars tag-stars is-s${Math.min(5, Math.max(1, stars))}`} style={box(648, 668, 150, 70)}>
+            <span className={`os-stars tag-stars is-s${Math.min(5, Math.max(1, stars))}`} style={box(652, 668, 138, 70)}>
               <i className="tag-star" />
               <b>{stars}</b>
             </span>
           ) : null}
 
           <img className="os-img" src="/ui/own/box.webp" alt="" draggable={false} style={at("box")} />
-          <div className="os-count" style={box(630, 846, 120, 56)}>
-            <GoldText text={`${have}/${cap}`} capU={30} fitU={84} />
+          <div className="os-count" style={box(612, 838, 120, 56)}>
+            <GoldText text={`${have + rented}/${cap}`} capU={30} fitU={84} />
           </div>
 
           <button
@@ -328,7 +349,7 @@ export function OwnBody({
             className="os-hit"
             aria-label={tr("Yêu thích")}
             aria-pressed={fav}
-            style={at("heart")}
+            style={at(room ? "heart" : "heartMid")}
             onClick={(event) => {
               const on = toggleFavCard(id);
               setFav(on);
@@ -338,22 +359,24 @@ export function OwnBody({
             <img className="os-img" src={fav ? "/ui/own/heart-on.webp" : "/ui/own/heart-off2.webp"} alt="" draggable={false} style={{ inset: 0, width: "100%", height: "100%" }} />
           </button>
           {lent ? (
-            <div className="os-left" style={{ left: `calc(var(--u) * 614)`, width: `calc(var(--u) * 136)`, top: `calc(var(--u) * ${1135 - Y0})`, height: `calc(var(--u) * 30)` }}>
-              <GoldText text={leftText(now)} capU={22} fitU={120} />
+            <div className="os-left" style={{ left: `calc(var(--u) * ${room ? 600 : 511})`, width: `calc(var(--u) * ${room ? 136 : 148})`, top: `calc(var(--u) * ${1122 - Y0})`, height: `calc(var(--u) * 30)` }}>
+              <GoldText text={rentText(lentUntil ?? now, now)} capU={22} fitU={120} />
             </div>
           ) : null}
-          <button
-            type="button"
-            className="os-hit"
-            aria-label={tr("Thuê hoặc mua")}
-            style={at("coin")}
-            onClick={(event) => {
-              feel(event.currentTarget, "seal");
-              setDialog(true);
-            }}
-          >
-            <img className="os-img" src="/ui/own/coin.webp" alt="" draggable={false} style={{ inset: 0, width: "100%", height: "100%" }} />
-          </button>
+          {room ? (
+            <button
+              type="button"
+              className="os-hit"
+              aria-label={tr("Thuê hoặc mua")}
+              style={at("coin")}
+              onClick={(event) => {
+                feel(event.currentTarget, "seal");
+                setDialog(true);
+              }}
+            >
+              <img className="os-img" src="/ui/own/coin.webp" alt="" draggable={false} style={{ inset: 0, width: "100%", height: "100%" }} />
+            </button>
+          ) : null}
 
           {from !== "shop" ? (
             <button type="button" className="os-hit" aria-label={tr("Mua pack")} style={at("btn-pack")} onClick={(event) => {
@@ -379,7 +402,7 @@ export function OwnBody({
               <img className="os-img" src="/ui/own/btn-build.webp" alt="" draggable={false} style={{ inset: 0, width: "100%", height: "100%" }} />
             </button>
           ) : null}
-          {from !== "vault" && from !== "album" ? (
+          {from !== "album" ? (
             <button
               type="button"
               className="os-hit"
@@ -410,9 +433,22 @@ export function OwnBody({
                   <img className="os-img" src="/ui/own/x.webp" alt="" draggable={false} style={{ inset: 0, width: "100%", height: "100%" }} />
                 </button>
                 {PRICES[tier].map((row, at2) => {
-                  const lack = poor < row.price;
+                  const lack = poor < row.price || !room;
                   return (
-                    <button key={row.key} type="button" className={`os-hit os-buy${lack ? " is-poor" : ""}`} aria-label={`${row.key} ${row.price}`} aria-disabled={lack} style={at(ROW_AT[at2])} onClick={(event) => feel(event.currentTarget, "gem", lack ? "deny" : "tap")}>
+                    <button key={row.key} type="button" className={`os-hit os-buy${lack ? " is-poor" : ""}`} aria-label={`${row.key} ${row.price}`} aria-disabled={lack} style={at(ROW_AT[at2])} onClick={(event) => {
+                        if (lack) {
+                          feel(event.currentTarget, "gem", "deny");
+                          return;
+                        }
+                        const done = row.key === "buy" ? buyCopy(id, row.price) : rentCopy(id, row.price, row.key === "rent7" ? 7 : 30);
+                        if (!done) {
+                          feel(event.currentTarget, "gem", "deny");
+                          return;
+                        }
+                        feel(event.currentTarget, "gem", "tap");
+                        setTick((n) => n + 1);
+                        if (!hasRoom(id)) setDialog(false);
+                      }}>
                       <img className="os-img" src={`/ui/own/btn-${row.key}.webp`} alt="" draggable={false} style={{ inset: 0, width: "100%", height: "100%" }} />
                       <span className="os-price" style={{ left: `calc(var(--u) * 409)`, width: `calc(var(--u) * 100)`, top: `calc(var(--u) * 24)`, height: `calc(var(--u) * 40)` }}>
                         <GoldText text={String(row.price)} capU={24} fitU={64} />

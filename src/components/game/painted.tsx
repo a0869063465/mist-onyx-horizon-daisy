@@ -25,6 +25,7 @@ for (const chips of Object.values(MONSTER_CHIPS)) {
 }
 NOTICE_RULES.push(
   { text: "sát thương phép", ink: "skill" },
+  { text: "sát thương kỹ năng", ink: "skill" },
   { text: "Khiên vật lý", ink: "phys" },
   { text: "khiên vật lý", ink: "phys" },
   { text: "khiên phép vĩnh viễn", ink: "ward" },

@@ -14719,7 +14719,9 @@ img, video, canvas, svg { -webkit-user-drag: none; user-drag: none; }
 .os-frame { position: absolute; border-style: solid; border-width: calc(var(--u) * 110); border-image: url(/ui/own/frame.webp) 110 fill / calc(var(--u) * 110) stretch; box-sizing: border-box; pointer-events: none; }
 .os-img { position: absolute; max-width: none; display: block; pointer-events: none; }
 .os-card { position: absolute; }
-.os-card .msheet-rarity { left: calc(var(--u) * -20); top: calc(var(--u) * -14); transform: scale(1.28); transform-origin: 0 0; }
+/* Nhãn độ hiếm ở góc trên bên phải của lá, giống nhau ở mọi tab (chủ game 01/12). */
+.os-card .msheet-rarity, .os-free .msheet-card .msheet-rarity { left: auto; right: -0.45rem; top: -0.5rem; transform: none; }
+.os-card.msheet-card:has(.msheet-count) .msheet-rarity { right: -0.45rem; }
 .os-name { position: absolute; pointer-events: none; }
 .os-name-line { position: relative; }
 .os-name .gold-text, .os-count .gold-text, .os-left .gold-text, .os-price .gold-text { left: 0; transform: none; }
@@ -14758,8 +14760,8 @@ img, video, canvas, svg { -webkit-user-drag: none; user-drag: none; }
 .equip-gear > .hand-card { display: block; width: 100%; height: 100%; aspect-ratio: auto; padding: 0; border: 0; background: none; }
 .equip-gear > .hand-card > .card { width: 100%; height: 100%; aspect-ratio: auto; }
 .equip-mon { z-index: 1; }
-.equip-mon > .equip-copy { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; transition: none; transform: none; animation: none; outline: 0; filter: drop-shadow(0 10px 12px rgb(0 0 0 / 0.6)); }
-.equip-mon > .equip-copy .field-unit { transition: none; transform: none; animation: none; filter: none; opacity: 1; visibility: visible; }
+.equip-mon > .equip-copy, .equip-gear > .equip-copy { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; transition: none; transform: none; animation: none; outline: 0; filter: drop-shadow(0 10px 12px rgb(0 0 0 / 0.6)); }
+.equip-mon > .equip-copy .field-unit, .equip-gear > .equip-copy .field-unit { transition: none; transform: none; animation: none; filter: none; opacity: 1; visibility: visible; }
 .equip-white { position: absolute; inset: 0 1% 1% 1%; z-index: 2; border-radius: 6%; background: #ffffff; box-shadow: 0 0 calc(12 * var(--cqmin)) calc(6 * var(--cqmin)) rgb(255 255 255 / 0.85); opacity: 0; container-type: normal; }
 .equip-spark { position: absolute; top: 97%; z-index: 3; width: 22%; aspect-ratio: 1; border-radius: 50%; opacity: 0; background: radial-gradient(circle closest-side, #ffffff 0 38%, rgb(255 255 255 / 0.7) 55%, color-mix(in srgb, var(--equip) 55%, transparent) 78%, transparent 100%); }
 .equip-spark.is-l { left: 14%; }
@@ -15202,9 +15204,34 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 /* Mép trên khung neo cố định theo chiều cao của tab Sở hữu (đặt giữa màn), các tab khác giãn xuống từ đó. */
 .os-wrap { position: absolute; left: 50%; margin-left: calc(min(100vw, 600px) / -2); top: calc(50% - var(--wu) * 472.5 - var(--lift, 0px)); max-height: calc(50% + var(--wu) * 472.5 - 14px + var(--lift, 0px)); display: flex; flex-direction: column; transition: top 0.28s cubic-bezier(.3,.7,.3,1); }
 .os { min-height: 0; max-height: 100%; transition: height 0.28s cubic-bezier(.3,.7,.3,1); }
-.os-free { position: absolute; left: calc(var(--u) * 62); right: calc(var(--u) * 62); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.os-free { position: absolute; left: calc(var(--u) * 66); right: calc(var(--u) * 66); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .os-free::-webkit-scrollbar { display: none; }
 .msheet.os-msheet { width: auto; max-height: none; overflow: visible; padding: 0; border-radius: 0; background: none; box-shadow: none; }
 .msheet.os-msheet:not([class*="is-slide"]) { animation: none; }
 .os-msheet .msheet-desc { max-height: none; overflow: visible; }
-.os-free-in { position: relative; padding: 0.6rem 0 0.2rem; }
+.os-free-in { position: relative; padding: 0.65rem 0 0; }
+.os-back.is-quiet, .os-back.is-quiet .os { animation: none; }
+/* Lá vẽ một lần ở vỏ chung: lớp phủ cắt theo vùng thân (cuộn thì lá cuộn theo), ô giữ chỗ ở tab Kỹ năng ẩn đi. */
+.os-cardlayer { position: absolute; left: 0; right: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+.os-cardlayer .os-card.msheet-card { position: absolute; left: calc(var(--u) * 66); width: calc(var(--u) * 286.4); pointer-events: auto; }
+.msheet-card.is-ghost { visibility: hidden; pointer-events: none; }
+/* Thu gọn khoảng cách trong khung chung cho gần khung Kỹ năng cũ (chủ game 01/12: cao khoảng 435 px ở 412 px rộng). */
+.os-msheet .msheet-skills { margin-bottom: 0.68rem; }
+.os-msheet .msheet-desc { margin-top: 0.7rem; }
+
+/* Chọn flow để chặn khi đòn đa mục tiêu (chủ game 1/12): vòng đánh dấu flow đang nhắm, mũi tên đổi flow, nút Chặn. */
+.lane-block { position: absolute; inset: 0; z-index: 60; pointer-events: none; }
+.lane-pick { position: absolute; width: 9%; aspect-ratio: 1; transform: translate(-50%, -50%); border: 2px solid #ffe14a; border-radius: 50%; box-shadow: 0 0 10px #ffe14a, inset 0 0 8px rgba(255, 225, 74, 0.6); animation: lanePulse 0.9s ease-in-out infinite alternate; }
+.lane-bar { position: absolute; transform: translateX(-50%); display: flex; align-items: center; gap: 1.2%; pointer-events: auto; }
+.lane-bar button { font: inherit; color: #fff; background: rgba(8, 14, 32, 0.88); border: 1px solid #ffe14a; border-radius: 999px; padding: 0.4em 0.9em; font-size: var(--cqmin, 1vmin); }
+.lane-bar .lane-go { background: linear-gradient(#ff7a1a, #c4440a); font-weight: 700; }
+.lane-bar .lane-arrow { font-size: 1.4em; line-height: 1; padding: 0.15em 0.6em; }
+@keyframes lanePulse { from { opacity: 0.55; } to { opacity: 1; } }
+
+/* Lắp ghép (chủ game 01/12): sợi chỉ xanh lá mảnh nối Robot mini với Long thần hoàn. */
+.dock-threads { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 6; pointer-events: none; overflow: visible; }
+.dock-threads path { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.dock-threads .dock-glow { stroke: #4dff9a; stroke-width: 5px; opacity: .28; filter: blur(2px); }
+.dock-threads .dock-core { stroke: #b6ffd2; stroke-width: 1.6px; stroke-dasharray: 10 5; animation: dock-run 1.6s linear infinite; }
+.dock-threads .dock-dot { fill: #b6ffd2; }
+@keyframes dock-run { to { stroke-dashoffset: -30; } }

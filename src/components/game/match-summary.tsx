@@ -13,7 +13,10 @@ import { playSummary } from "@/lib/sfx";
 export type SummarySeat = {
   label: string;
   deck: string | null;
+  /** Ảnh bìa bộ bài: hiện trong ô xấp bài. */
   cover: string | null;
+  /** Ảnh đại diện người chơi (`avatar:<tên>`): hiện ở icon tròn; không có thì dùng ảnh bìa bộ bài. */
+  portrait?: string | null;
   board: string;
   /** Hạng (0 = Vua trò chơi … 5 = Tập chơi) khi đấu rank: có khung rank quanh icon; không có thì icon vuông không khung. */
   rank?: number | null;
@@ -138,10 +141,11 @@ export function MatchSummary({
  *  round portrait, name and deck name, the deck box and Tìm hiểu bộ bài. */
 function SeatRow({ seat, at, onLook }: { seat: SummarySeat; at: number; onLook: () => void }) {
   const art = seat.cover ? artSrc(seat.cover, 1) : null;
+  const face = seat.portrait ? artSrc(seat.portrait, 1) : art;
   return (
     <article className="ms-row" style={{ "--at": at, "--board": `url(${seat.board})`, "--spot": at === 0 ? "50% 80%" : "50% 18%" } as CSSProperties}>
       <span className="ms-row-board" aria-hidden="true" />
-      <SeatIcon art={art} rank={seat.rank ?? null} />
+      <SeatIcon art={face} rank={seat.rank ?? null} />
       <div className="ms-who">
         <b className="ms-name">{tr(seat.label)}</b>
         {seat.deck ? <span className="ms-deck">{tr(seat.deck)}</span> : null}
