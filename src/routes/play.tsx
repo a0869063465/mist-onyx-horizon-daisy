@@ -2517,7 +2517,7 @@ function PlayPage() {
   /** Last tap on a monster of the field: a second tap within DOUBLE_TAP opens its sheet (chủ game 02/11). */
   const fieldTap = useRef<{ uid: string; at: number } | null>(null);
   const scratch = useRef<Scratch>(freshScratch());
-  const matchRef = useRef<{ id: string; startedAt: number; decks: OpeningDecks | null; saved: boolean } | null>(null);
+  const matchRef = useRef<{ id: string; startedAt: number; decks: OpeningDecks | null; machine?: string | null; saved: boolean } | null>(null);
   const starTimer = useRef(0);
   // Lá bốc bay từ xấp lên tay (chủ game 30/10).
   const [flights, setFlights] = useState<DrawFlight[]>([]);
@@ -2801,7 +2801,7 @@ function PlayPage() {
       const next = mode === "test" ? (loadTestDuel() ?? openingDraw(createDuel(loadDeck(), "test"))) : newMatch(mode);
       if (next.mode === "ai" && next.step === "main" && next.winner === null) {
         warmMatchHistory();
-        matchRef.current = { id: newMatchId(), startedAt: Date.now(), decks: openingDecks(next.players), saved: false };
+        matchRef.current = { id: newMatchId(), startedAt: Date.now(), decks: openingDecks(next.players), machine: next.machine ?? null, saved: false };
       } else matchRef.current = null;
       setDuel(next);
       return;
@@ -5460,7 +5460,7 @@ function PlayPage() {
     const next = newMatch(duel.mode);
     if (next.mode === "ai" && next.step === "main" && next.winner === null) {
       warmMatchHistory();
-      matchRef.current = { id: newMatchId(), startedAt: Date.now(), decks: openingDecks(next.players), saved: false };
+      matchRef.current = { id: newMatchId(), startedAt: Date.now(), decks: openingDecks(next.players), machine: next.machine ?? null, saved: false };
     } else matchRef.current = null;
     apply(next);
   }

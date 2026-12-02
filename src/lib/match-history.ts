@@ -130,6 +130,8 @@ export type MatchRecord = {
   endedAt: number;
   winner: 0 | 1 | null;
   result: MatchResult;
+  /** Máy đã đánh (machines.ts: khoi-dau, wataru, panik); ván cũ không có (chủ game 02/12). */
+  machine?: string | null;
   decks: OpeningDecks | null;
   log: string[];
   events: MatchEvent[];
@@ -141,6 +143,7 @@ export type FinishedMatch = {
   endedAt: number;
   mode: string;
   winner: 0 | 1 | null;
+  machine?: string | null;
   decks: OpeningDecks | null;
   log: readonly string[];
   events?: readonly MatchEvent[];
@@ -747,6 +750,7 @@ export function rememberMatch(input: FinishedMatch, store?: HistoryStore): Remem
     endedAt,
     winner: input.winner,
     result: matchResult(input.winner),
+    ...(input.machine ? { machine: input.machine } : {}),
     decks: input.decks,
     log: input.log,
     events: input.events ?? [],
@@ -772,7 +776,7 @@ export function rememberMatch(input: FinishedMatch, store?: HistoryStore): Remem
 export function noteFinishedAi(
   prev: { mode: string; winner: 0 | 1 | null },
   next: { mode: string; step: string; winner: 0 | 1 | null; log: readonly string[]; events?: readonly MatchEvent[] },
-  memo: { id: string; startedAt: number; decks: OpeningDecks | null; saved: boolean } | null,
+  memo: { id: string; startedAt: number; decks: OpeningDecks | null; machine?: string | null; saved: boolean } | null,
   store?: HistoryStore,
 ): { saved: boolean; id: string; startedAt: number } {
   const id = memo?.id ?? "";
@@ -790,6 +794,7 @@ export function noteFinishedAi(
     endedAt: Math.max(Date.now(), began),
     mode: next.mode,
     winner: next.winner,
+    machine: memo?.machine ?? null,
     decks: memo?.decks ?? null,
     log: next.log,
     events: next.events ?? [],
