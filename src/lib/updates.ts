@@ -1237,6 +1237,14 @@ export const PENDING_NOTES: string[] = [
   "Nhóm phép Đa năng tách thành Chuẩn bị, Giải vây, Trang bị. Hồi sinh quái thú sang Phản đòn, Mê hoặc sang Khống chế, Phản nguyền sang Giải vây, Sừng lôi phá sang Trang bị.",
   "Mê hoặc: quái địch bị kích động đánh vào đồng minh, đồng minh đó được Trả đòn bằng đòn đánh hoặc skill mà không tốn mana. Mê hoặc của Harpie cũng vậy.",
   "8 loại phép (Môi trường, Phản đòn, Giải trừ, Chuẩn bị, Giải vây, Trang bị, Khống chế, Sát thương) có icon vẽ riêng. Lắp ghép của Robot mini và Gọi bầy của Sangan cũng có icon mới.",
+  "Robot mini chọn Lắp ghép: chỉ Long thần hoàn trên sân sáng neon và chọn được, quái khác không còn sáng nhầm.",
+  "Quầng xanh lá báo quái còn hành động được chỉ sáng lúc rảnh, tắt khi đang chọn mục tiêu, kéo lá hoặc có bảng hướng dẫn mở.",
+  "Khi chọn mục tiêu (đánh thường, skill, phép), sân tối đi và chỉ mục tiêu chọn được còn sáng, kể cả ô Đánh người.",
+  "Chọn lá trong bảng (Biến hoá của Long thần hoàn, Cứu bồ, Giảo hoạt…) thì lá bay từ chỗ chọn về tay như lúc rút bài, đối thủ cũng thấy lá bay về tay họ.",
+  "Kéo quái hàng trước thả lên giữa dòng chảy cong của Cầu sấm giờ chặn được, không còn báo \"Kéo hàng trước lên đòn để chặn\".",
+  "Skill sát thương đơn mục tiêu giật kiểu ném: quái lùi xa lấy đà, thúc ra lúc skill bay đi, rồi lui chậm về ô. Gồm Cầu sấm (Phù thuỷ tí hơn, Phù thuỷ tập sự, Phù thuỷ bậc thầy), Hoả cầu (Rồng canh pháo đài), Hơi thở rồng (Rồng con, Rồng ngàn tuổi), Vệt lửa (Kiếm sĩ lửa thiêng), Cơn thịnh nộ của hải thần (Cơn thịnh nộ của hải vương).",
+  "Giật kiểu ném áp thêm cho Cầu lửa địa ngục (Mắt đỏ tàn phá), Hoả cầu địa ngục (Rồng ác ma), Truy cùng diệt tận và Hoả thần long (Kiếm sĩ lửa thiêng), Ma đạn (Ma đạo sĩ). Mắt xanh huỷ diệt lùi lấy đà rồi thúc ra trước khi tia sáng huỷ diệt bắn.",
+  "Trả đòn bằng đòn đánh thường có đủ hiệu ứng như lúc chủ động: quái lùi lấy đà, lao vào kẻ vừa đánh, va chạm và nổ, số sát thương bay lên.",
 ];
 
 function remarkOf(notes: string[]) {

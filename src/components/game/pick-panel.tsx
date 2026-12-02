@@ -1,10 +1,18 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Medal } from "@/components/game/medal";
 import { playIntro } from "@/lib/sfx";
 import { tr } from "@/lib/i18n";
 
 /** Một lá trong bảng chọn: khoá trả về khi chọn, hình lá. */
 export type PickCard = { key: string; face: ReactNode };
+
+/**
+ * Lá bay về tay sau khi chọn (chủ game 02/12, mọi bảng chọn, kể cả bảng thêm sau này): bảng ghi lại chỗ lá vừa chọn
+ * (`you`, lúc bấm OK) hoặc chỗ bảng đối thủ đang mở (`foe`, lúc bảng đóng); trang trận thấy tay có lá mới không do rút
+ * thì cho lá bay từ đó về tay. Quá hạn thì bỏ.
+ */
+export const pickFly: { you: { rect: DOMRect; at: number } | null; foe: { rect: DOMRect; at: number } | null } = { you: null, foe: null };
+export const PICK_FLY_MS = 2500;
 
 /** Giây để chọn (như bảng Bài khởi đầu); hết giờ thì `onTimeout`. */
 const LIMIT = 20;
@@ -58,6 +66,18 @@ export function PickPanel({
   timeoutRef.current = onTimeout;
   const confirmRef = useRef(onConfirm);
   confirmRef.current = onConfirm;
+  const root = useRef<HTMLDivElement>(null);
+
+  // Bảng của đối thủ: nhớ chỗ lá úp giữa hàng, lúc bảng đóng thì báo cho trang trận.
+  useLayoutEffect(() => {
+    if (mine) return;
+    const cards = root.current?.querySelectorAll<HTMLElement>(".pk-card");
+    const mid = cards && cards.length ? cards[Math.floor((cards.length - 1) / 2)] : null;
+    const rect = mid?.getBoundingClientRect();
+    return () => {
+      if (rect && rect.width > 0) pickFly.foe = { rect, at: Date.now() };
+    };
+  }, [mine]);
 
   useEffect(() => {
     if (!mine) return;
@@ -86,12 +106,14 @@ export function PickPanel({
     const now = pickedRef.current;
     if (!mine || done.current || now.length < need) return;
     done.current = true;
+    const marked = root.current?.querySelector<HTMLElement>(".pk-slot.is-marked .pk-card")?.getBoundingClientRect();
+    if (marked && marked.width > 0) pickFly.you = { rect: marked, at: Date.now() };
     if (need > 1 && picksRef.current) picksRef.current(now);
     else confirmRef.current(now[0]!);
   };
 
   return (
-    <div className={`op is-pick pk${mine ? "" : " is-foe"}`} role="dialog" aria-label={tr(title)}>
+    <div ref={root} className={`op is-pick pk${mine ? "" : " is-foe"}`} role="dialog" aria-label={tr(title)}>
       <div className="op-dim" />
       <div className="op-head">
         <h2 className="op-title">{tr(title)}</h2>

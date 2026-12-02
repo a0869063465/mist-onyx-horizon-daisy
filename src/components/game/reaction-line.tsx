@@ -287,7 +287,10 @@ export function ReactionLine({
   throwFrom,
   besideFree,
   rouseLate = 0,
+  centresRef,
 }: {
+  /** Đường tâm thật của từng flow đang vẽ (đơn vị hộp), để trang trận biết thả quái lên dòng cong có trúng không (chủ game 02/12). */
+  centresRef?: { current: Array<{ key: string; pts: BoxPt[] }> };
   orbs: ChainOrb[];
   closing: boolean;
   spots: ReadonlyMap<string, IconSpot>;
@@ -615,6 +618,8 @@ export function ReactionLine({
   const showAt = shown ? spots.get(shown.id) : null;
   const tipOrb = tip ? orbs.find((orb) => orb.id === tip) ?? null : null;
   const tipAt = tipOrb ? spots.get(tipOrb.id) : null;
+
+  if (centresRef) centresRef.current = flows.filter((flow) => !flow.done).map((flow) => ({ key: flow.key, pts: flowCentre(flow, 40) }));
 
   return (
     <div

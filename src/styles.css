@@ -14228,6 +14228,17 @@ img, video, canvas, svg { -webkit-user-drag: none; user-drag: none; }
   filter: brightness(1.75) drop-shadow(0 0 16px var(--rouse, #62b8ff)) drop-shadow(0 0 5px #ffffff);
   transition: none;
 }
+/* Lùi rồi thúc rồi lui chậm về ô (chủ game 02/12, skill sát thương đơn mục tiêu): lùi nhanh, thúc rất nhanh, lui giảm tốc. */
+.slot.is-thrust.is-pull { transition: transform 200ms cubic-bezier(0.3, 0.6, 0.4, 1); }
+.slot.is-thrust.is-stab { transition: transform 110ms cubic-bezier(0.55, 0, 0.9, 0.4); }
+.slot.is-thrust.is-ease { transition: transform 380ms cubic-bezier(0.15, 0.75, 0.3, 1); }
+.slot.is-thrust.is-pull .field-unit,
+.slot.is-thrust.is-stab .field-unit,
+.slot.is-thrust.is-ease .field-unit {
+  transform: scale(1.12) translateY(-3%);
+  filter: brightness(1.75) drop-shadow(0 0 16px var(--rouse, #62b8ff)) drop-shadow(0 0 5px #ffffff);
+  transition: none;
+}
 .rouse-aura {
   position: absolute;
   inset: -10%;
@@ -15235,3 +15246,10 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 .dock-threads .dock-core { stroke: #b6ffd2; stroke-width: 1.6px; stroke-dasharray: 10 5; animation: dock-run 1.6s linear infinite; }
 .dock-threads .dock-dot { fill: #b6ffd2; }
 @keyframes dock-run { to { stroke-dashoffset: -30; } }
+
+/* Mẫu làm tối kiểu B (chủ game 02/12, mới áp cho Lắp ghép của Robot mini): một lớp tối phủ sân, mục tiêu chọn được nằm trên lớp tối. */
+.board.is-spot::after { content: ""; position: absolute; inset: 0; z-index: 11; background: rgb(0 0 0 / 0.6); pointer-events: none; }
+.board.is-spot .slot:not(.is-hot) { z-index: 10 !important; }
+.board.is-spot .slot.is-hot, .board.is-spot .face-drop { z-index: 12 !important; }
+
+.slot.is-dim, .slot.is-dim.is-ready, .slot.is-dim.is-picked { filter: brightness(0.38) saturate(0.55) !important; animation: none !important; transition: filter 0.2s ease; }
