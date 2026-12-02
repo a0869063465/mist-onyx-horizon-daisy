@@ -11239,7 +11239,8 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
   const y: Row[] = [];
   const z: Row[] = [];
   const aimed = (skillIndex: number): ChipSlide => ({ kind: "skill", uid, index: skillIndex });
-  const afford = (cost: number) => Boolean(duel.parley && duel.step === "respond") || you.orb >= cost;
+  // Mê hoặc (chủ game 02/12): Trả đòn 0 mana, mọi kỹ năng hiện dù thiếu mana.
+  const afford = (cost: number) => Boolean(duel.parley && duel.step === "respond") || Boolean(riposte && duel.counterAsk?.uid === uid && duel.counterAsk.gratis) || you.orb >= cost;
   const aimSkill = (skillIndex: number) => setAim({ kind: "skill", uid, index: skillIndex });
   // Chỉ bên giữ kiếm (token tấn công của vòng) được đánh và dùng kỹ năng gây sát thương; Trả đòn thì luôn được.
   const sword = riposte || attackRound(duel) === side;

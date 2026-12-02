@@ -1831,11 +1831,11 @@ export const CARD_CLOCK: Record<string, CardClock> = {
     "def": 0,
     "mdef": 0,
     "hp": 0,
-    "text": "4fac2a5",
+    "text": "3abd6685",
     "added": null,
     "powerAt": null,
     "powerTone": null,
-    "shiftAt": "2026-11-30"
+    "shiftAt": "2026-12-02"
   },
   "roi-dien": {
     "kind": "spell",

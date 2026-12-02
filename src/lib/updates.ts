@@ -1235,6 +1235,7 @@ export const PENDING_NOTES: string[] = [
   "Bảng kết quả cuối trận: ô xấp bài hiện đúng ảnh bìa bộ bài, ảnh avatar chỉ hiện ở icon tròn bên cạnh tên.",
   "Quái của bạn có skill chủ động bấm được ngay lúc đó, như Lắp ghép của Robot mini, cũng nổi glow xanh lá, không riêng lúc đánh thường.",
   "Nhóm phép Đa năng tách thành Chuẩn bị, Giải vây, Trang bị. Hồi sinh quái thú sang Phản đòn, Mê hoặc sang Khống chế, Phản nguyền sang Giải vây, Sừng lôi phá sang Trang bị.",
+  "Mê hoặc: quái địch bị kích động đánh vào đồng minh, đồng minh đó được Trả đòn bằng đòn đánh hoặc skill mà không tốn mana. Mê hoặc của Harpie cũng vậy.",
 ];
 
 function remarkOf(notes: string[]) {
