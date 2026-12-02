@@ -109,6 +109,7 @@ import {
   pileLeft,
   FIELD_SLOTS,
   pickCounter,
+  skipCounter,
   endTurn,
   fieldName,
   harmShift,
@@ -6959,6 +6960,10 @@ function PlayPage() {
       row.go();
       return;
     }
+    if (row.key === "skip-counter") {
+      row.go();
+      return;
+    }
     const card = monsterCard(mon.cardId);
     const art = artSrc(formOf(mon), mon.level ?? 1);
     if (row.key === "attack") {
@@ -11590,6 +11595,8 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
       : []),
     ...y.map((item) => ({ ...item, ...lookOf(item.label, "y") })),
     ...z.map((item) => ({ ...item, ...lookOf(item.label, "z"), ...(item.key === "block" ? { icon: "round-shield", kind: "risk" as const } : {}) })),
+    // Bỏ Trả đòn (chủ game 02/12): cuối hàng, như huỷ thao tác (không phí, không đổi lượt). Đòn cuối cùng không bỏ được.
+    ...(riposte && duel.counterAsk?.uid === uid && duel.rites?.strike !== uid ? [{ key: "skip-counter", label: "Bỏ", go: () => apply(skipCounter(duel)), icon: "huy-bo", kind: "risk" as const }] : []),
   ];
   const soloRed = z.length === 1 && y.length === 0 && !strikeShown;
   return { rows, box, soloRed };

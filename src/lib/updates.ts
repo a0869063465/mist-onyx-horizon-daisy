@@ -1247,6 +1247,7 @@ export const PENDING_NOTES: string[] = [
   "Trả đòn bằng đòn đánh thường có đủ hiệu ứng như lúc chủ động: quái lùi lấy đà, lao vào kẻ vừa đánh, va chạm và nổ, số sát thương bay lên.",
   "Quái dung hợp nhiều sao hơn sao của bạn không tấn công, dùng skill, chặn hay Trả đòn được trong ít nhất 2 lượt, rồi phải chờ tới lượt bạn giữ quyền tấn công mới hành động.",
   "Sửa tiếng xích sắt của khống chế phát nhầm khi kéo lá phép ra chờ chọn mục tiêu (Bảo hộ, Suối nguồn sinh mệnh, Trái tim của thiên sứ, Song sát, Tấn công thần tốc, Phục kích…). Giờ bước đó không còn tiếng xích.",
+  "Trả đòn giờ có nút Bỏ ở cuối menu hành động của quái: bấm Bỏ là không Trả đòn, không tốn mana và không đổi lượt. Đối thủ máy cũng biết bỏ Trả đòn khi bất lợi hoặc tiếc mana.",
 ];
 
 function remarkOf(notes: string[]) {
