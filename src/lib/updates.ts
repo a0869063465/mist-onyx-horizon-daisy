@@ -1245,6 +1245,7 @@ export const PENDING_NOTES: string[] = [
   "Bạch hổ long thần hoàn: quái bị đóng băng hiện icon bông tuyết kèm số lượt. Bấm icon để xem mô tả của phép.",
   "Quái bị Thổi độc, Nguyền rủa (Phù thuỷ rừng đen, Mô voi ma mút), Lão hoá, Bắt Giữ hoặc Kim châm tê liệt hiện icon skill đó giữa lá, có số lượt nếu còn hạn. Bấm icon để xem mô tả skill.",
   "Quái bị Giải giới hoặc ẩm ướt hiện icon riêng giữa lá. Cấm đỡ đòn dùng chung icon với Ngăn chặn phòng ngự. Bấm icon để xem mô tả.",
+  "Mê hoặc, Giáp và Vuốt, Roi điện của Harpie: quái bị né đòn chỉ tính là đã hành động trong lượt đó, không còn bị khoá thêm lượt sau.",
 ];
 
 function remarkOf(notes: string[]) {

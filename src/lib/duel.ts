@@ -10589,10 +10589,9 @@ function finishLash(state: Duel): Duel {
   if (!bird || !attacker) return bird ? sealHarpy(open, owner, bird.uid, open.live, "spell") : open;
   const burned = damageSpell(attacker, 5, them.field, bird);
   const dealt = spellLanded(attacker, 5, them.field, bird);
-  const hit = burned.hp > 0 ? { ...burned, dim: true, stun: pending.stun ? Math.max(burned.stun, 2) : burned.stun, ...(pending.stun ? { stunBy: undefined } : {}) } : burned;
+  const hit = burned.hp > 0 ? { ...burned, dim: true } : burned;
   const next = patch(open, foe, dropDead({ ...them, field: them.field.map((unit) => (unit?.uid === attacker.uid ? hit : unit)) }));
   const bits = [`gây ${dealt} sát thương phép lên ${cardOf(attacker).name}`];
-  if (pending.stun) bits.push(`${cardOf(attacker).name} không thể hành động ở lượt sau`);
   return sealHarpy(next, owner, bird.uid, actNotice(WILE_NAMES[pending.key ?? "lash"], bits), "spell");
 }
 
@@ -10632,10 +10631,10 @@ function charmStrikeCore(state: Duel, birdUid: string, foeUid: string): Duel {
   const attacker = them.field.find((unit) => unit?.uid === foeUid && unit.hp > 0) ?? null;
   if (!bird || !attacker) return note(state, "Không còn quái để mê hoặc.");
   const hit = strikePair(withLegend(attacker), withLegend(bird), them.field, you.field, them.roster, you.roster, rockOf(state, attacker), rockOf(state, bird));
-  const stunned = hit.attacker.hp > 0 ? { ...hit.attacker, dim: true, stun: Math.max(hit.attacker.stun, 2), stunBy: undefined } : hit.attacker;
+  const stunned = hit.attacker.hp > 0 ? { ...hit.attacker, dim: true } : hit.attacker;
   let next = patch(state, foe, dropDead({ ...them, field: them.field.map((unit) => (unit?.uid === attacker.uid ? stunned : unit)) }));
   next = patch(next, side, dropDead({ ...you, field: you.field.map((unit) => (unit?.uid === bird.uid ? hit.defender : unit)) }));
-  return growSmash(sealHarpy(next, side, bird.uid, actNotice("Mê hoặc", [`${cardOf(attacker).name} đánh thường vào ${cardOf(bird).name}`, `${cardOf(attacker).name} không thể hành động ở lượt sau`]), "hit"), attacker.uid, isSmasher(attacker.cardId));
+  return growSmash(sealHarpy(next, side, bird.uid, actNotice("Mê hoặc", [`${cardOf(attacker).name} đánh thường vào ${cardOf(bird).name}`]), "hit"), attacker.uid, isSmasher(attacker.cardId));
 }
 
 export function answerPlume(state: Duel, yes: boolean): Duel {
@@ -10658,7 +10657,7 @@ export function answerPlume(state: Duel, yes: boolean): Duel {
   const marked = them.field.map((unit) => (unit?.uid === attacker.uid ? { ...unit, dim: true } : unit));
   next = patch(next, foe, { ...them, field: marked });
   const gain = dodge === "lash" ? `tăng vĩnh viễn ${kit.atk} công` : `tăng vĩnh viễn ${kit.def} thủ và ${kit.hp} máu tối đa`;
-  const line = actNotice(WILE_NAMES[dodge], [`né đòn của ${cardOf(attacker).name}`, gain, "đang thi triển", `${cardOf(attacker).name} không thể hành động ở lượt sau`]);
+  const line = actNotice(WILE_NAMES[dodge], [`né đòn của ${cardOf(attacker).name}`, gain, "đang thi triển"]);
   return openLash(next, side, bird.uid, attacker.uid, true, line, dodge);
 }
 
