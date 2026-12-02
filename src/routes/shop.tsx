@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { CardMonsterSheet, SpellSheet } from "@/components/game/card-sheets";
 import { GlyphDefs } from "@/components/game/monster-sheet";
@@ -7,6 +7,8 @@ import { PackCards, RatePanel } from "@/components/shop/shop-panels";
 import { useAppMode } from "@/lib/app-mode";
 import { tr, useLang } from "@/lib/i18n";
 import { playUi } from "@/lib/sfx";
+import { monsterCard } from "@/lib/catalog";
+import { markQuiet, peekSheetBack, takeSheetBack } from "@/lib/sheet-return";
 import {
   addStars,
   BUNDLE_PRICE,
@@ -35,6 +37,7 @@ const TEST_STARS = BUNDLE_PRICE;
  */
 function ShopPage() {
   useLang();
+  const navigate = useNavigate();
   const mode = useAppMode();
   const stars = useStars();
   const toUr = usePacksToUr();
@@ -48,6 +51,13 @@ function ShopPage() {
 
   useEffect(() => {
     setBooted(true);
+    // Về từ Build deck / Album với một lá mở trong cửa hàng: mở lại trang pack và màn Sở hữu của lá đó.
+    const back = takeSheetBack("shop");
+    if (back) {
+      markQuiet();
+      setView("pack");
+      setSheet({ id: back.id, kind: monsterCard(back.id) ? "monster" : "spell" });
+    }
     if (sessionStorage.getItem(SHOP_PACK_KEY)) {
       sessionStorage.removeItem(SHOP_PACK_KEY);
       setView("pack");
@@ -81,7 +91,15 @@ function ShopPage() {
             type="button"
             className="shop-back"
             aria-label={tr("Trở về")}
-            onClick={() => setView("list")}
+            onClick={() => {
+              // Đến từ màn Sở hữu của một lá (Kho bài, Deck, Album): về đúng nơi đó, không về danh sách gói.
+              const back = peekSheetBack();
+              if (back && back.from !== "shop") {
+                void navigate({ to: back.path });
+                return;
+              }
+              setView("list");
+            }}
           >
             {"<<"}
           </button>
@@ -200,9 +218,9 @@ function ShopPage() {
       {panel === "cards" ? <PackCards onTap={setSheet} onClose={() => setPanel(null)} /> : null}
       {sheet ? (
         sheet.kind === "monster" ? (
-          <CardMonsterSheet place="collection" id={sheet.id} onClose={() => setSheet(null)} />
+          <CardMonsterSheet place="collection" from="shop" id={sheet.id} onClose={() => setSheet(null)} />
         ) : (
-          <SpellSheet place="collection" id={sheet.id} onClose={() => setSheet(null)} />
+          <SpellSheet place="collection" from="shop" id={sheet.id} onClose={() => setSheet(null)} />
         )
       ) : null}
       {opening ? <PackOpening purchase={opening} onDone={() => setOpening(null)} /> : null}

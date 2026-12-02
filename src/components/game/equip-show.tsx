@@ -31,6 +31,9 @@ export function EquipShow({
   atkFrom,
   atkTo,
   fromBlue = false,
+  rises = [],
+  gearSeat,
+  blueRise = false,
   onEnd,
   children,
 }: {
@@ -43,6 +46,12 @@ export function EquipShow({
   atkTo: number;
   /** The attack already stood buffed (blue) before the card went in. */
   fromBlue?: boolean;
+  /** Các chỉ số khác tăng cùng lúc (máu, thủ, thủ phép), chạy số như công. */
+  rises?: Array<{ key: "hp" | "def" | "mdef"; from: number; to: number }>;
+  /** Lá "nhập vào" là chính một quái trên sân (Lắp ghép, chủ game 01/12): `data-slot` của ô nó; lá nhấc khỏi ô, nhập, rồi về lại ô. */
+  gearSeat?: string;
+  /** Chỉ số tăng chạy màu xanh da trời buff (không phải màu công phép tím của Sừng lôi phá). */
+  blueRise?: boolean;
   onEnd: () => void;
   /** The face of the equip card. */
   children: ReactNode;
@@ -85,6 +94,12 @@ export function EquipShow({
       figure.classList.remove("is-spellatk");
       if (!fromBlue) figure.classList.remove("is-blue");
     }
+    const others = rises.flatMap((row) => {
+      const el = copy.querySelector<HTMLElement>(`.fstat.is-${row.key}`);
+      if (!el) return [];
+      el.textContent = String(row.from);
+      return [{ el, from: row.from, to: row.to }];
+    });
     type Pose = { x: number; y: number; s: number; rz?: number; ry?: number; o?: number };
     const ease = {
       out: (u: number) => 1 - (1 - u) ** 3,
@@ -198,25 +213,42 @@ export function EquipShow({
     // Lá trang bị: nhấc khỏi tay, bay theo cung ra bên phải, lật mặt trên đường, hạ xuống nghiêng nhẹ rồi nằm yên một nhịp;
     // sau đó mới trượt sang, nghiêng và thu nhỏ dần cho tới khi chui vào lá quái.
     if (NATURAL) {
-      const gearW = box.width * STAGE_GROW;
-      const gearH = gearW * (3.05 / 2);
+      // Lá nhập là chính một quái trên sân (Lắp ghép): bản sao ô của nó dựng ở cỡ lớn, nhấc khỏi ô, nhập, rồi về lại ô.
+      const peer = gearSeat ? document.querySelector<HTMLElement>(`[data-slot="${gearSeat}"]`) : null;
+      const peerBox = peer?.getBoundingClientRect();
+      if (peer) {
+        const twin = peer.cloneNode(true) as HTMLElement;
+        for (const name of ["data-slot", "data-uid", "data-owner", "data-index", "data-empty", "aria-label"]) twin.removeAttribute(name);
+        twin.className = "slot equip-copy";
+        twin.removeAttribute("style");
+        gearEl.prepend(twin);
+      }
+      const gearW = peer ? bigW : box.width * STAGE_GROW;
+      const gearH = peer ? bigH : gearW * (3.05 / 2);
+      const gk = peer ? s1 : 1;
       gearEl.style.width = `${gearW}px`;
       gearEl.style.height = `${gearH}px`;
       const hand = document.querySelector<HTMLElement>(from === "hand" ? ".hand" : ".foe-fan")?.getBoundingClientRect();
-      const start = hand
-        ? { x: hand.left - board.left + hand.width / 2, y: hand.top - board.top + hand.height / 2 }
-        : { x: W / 2, y: from === "hand" ? H : 0 };
+      const start = peer && peerBox
+        ? { x: peerBox.left - board.left + peerBox.width / 2, y: peerBox.top - board.top + peerBox.height / 2 }
+        : hand
+          ? { x: hand.left - board.left + hand.width / 2, y: hand.top - board.top + hand.height / 2 }
+          : { x: W / 2, y: from === "hand" ? H : 0 };
       const dir = from === "hand" ? 1 : -1;
       const g = track(gearW, gearH);
-      const g0: Pose = { x: start.x, y: start.y, s: 0.7, rz: 10 * dir, ry: 70, o: 0.15 };
-      const g1: Pose = { x: right.x, y: right.y, s: 1, rz: -2, ry: 0, o: 1 };
-      const g2: Pose = { x: drift.x + gearW * 0.3, y: drift.y, s: 0.3, rz: -8, o: 1 };
-      const g3: Pose = { x: drift.x, y: drift.y, s: 0.08, rz: -10, o: 0 };
+      const g0: Pose = peer && peerBox ? { x: start.x, y: start.y, s: peerBox.width / bigW, rz: 0, ry: 0, o: 1 } : { x: start.x, y: start.y, s: 0.7, rz: 10 * dir, ry: 70, o: 0.15 };
+      const g1: Pose = { x: right.x, y: right.y, s: gk, rz: -2, ry: 0, o: 1 };
+      const g2: Pose = { x: drift.x + (peer ? box.width * STAGE_GROW : gearW) * 0.3, y: drift.y, s: 0.3 * gk, rz: -8, o: 1 };
+      const g3: Pose = { x: drift.x, y: drift.y, s: 0.08 * gk, rz: -10, o: 0 };
       g.tween(0, 520, g0, g1, ease.out, 0.05 * dir, ease.out);
       g.push(660, g1);
       g.tween(660, 960, g1, g2, ease.inOut, 0.02 * dir, ease.inOut, 12);
       g.tween(960, T.merged, g2, g3, ease.in, 0, ease.in, 4);
-      g.push(EQUIP_MS, g3);
+      if (peer && peerBox) {
+        // Lá nhập xong thì quay về ô của nó cùng lúc quái kia thu về ô.
+        g.push(T.back, g3);
+        g.tween(T.back, EQUIP_MS, { ...g3, s: 0.5 * gk, o: 0 }, { x: start.x, y: start.y, s: peerBox.width / bigW, o: 1 }, ease.out, 0, ease.out, 10);
+      } else g.push(EQUIP_MS, g3);
       runs.push(gearEl.animate(g.out, { duration: EQUIP_MS, fill: "both" }));
     } else {
       const gearW = box.width * STAGE_GROW;
@@ -293,9 +325,18 @@ export function EquipShow({
       if (figure && t >= T.big) {
         const k = Math.min(1, (t - T.big) / (T.counted - T.big));
         figure.textContent = String(Math.round(atkFrom + (atkTo - atkFrom) * k));
-        if (!figure.classList.contains("is-spellatk")) {
+        const klass = blueRise ? "is-blue" : "is-spellatk";
+        if (!figure.classList.contains(klass)) {
           figure.classList.remove("is-blue");
-          figure.classList.add("is-spellatk", "is-climbing");
+          figure.classList.add(klass, "is-climbing");
+        }
+        for (const row of others) {
+          row.el.textContent = String(Math.round(row.from + (row.to - row.from) * k));
+          if (k < 1) row.el.classList.add("is-blue", "is-climbing");
+          else {
+            row.el.classList.remove("is-climbing");
+            row.el.classList.add("is-landed");
+          }
         }
         if (k >= 1) {
           figure.classList.remove("is-climbing");
@@ -313,7 +354,7 @@ export function EquipShow({
       for (const run of runs) run.cancel();
       copy.remove();
     };
-  }, [slot, from, atkFrom, atkTo, fromBlue]);
+  }, [slot, from, atkFrom, atkTo, fromBlue, gearSeat, blueRise, rises]);
   return (
     <div className="equip-layer" ref={layer} style={{ "--equip": tone } as React.CSSProperties} aria-hidden="true">
       <div className="equip-mon" ref={mon}>

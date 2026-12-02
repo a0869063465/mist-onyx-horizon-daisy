@@ -308,9 +308,9 @@ function bestOf(cards: Array<{ tier: Tier }>): Tier {
 /** A UR is certain in the 30th pack since the last one (chủ game 01/11). */
 export const PITY_LIMIT = 30;
 const PITY_KEY = "clash-pack-pity";
-/** A bundle of 10 rolls SR 10% and UR 15% higher than a single pack, by ratio (SR 10% becomes 11%). */
-const BUNDLE_SR_BOOST = 1.1;
-const BUNDLE_UR_BOOST = 1.15;
+/** A bundle of 10 rolls SR and UR 7.5% higher than a single pack, by ratio (chủ game 01/12). */
+const BUNDLE_SR_BOOST = 1.075;
+const BUNDLE_UR_BOOST = 1.075;
 
 /** Packs opened since the last UR. */
 export function pityCount(): number {

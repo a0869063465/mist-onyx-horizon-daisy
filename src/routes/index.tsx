@@ -5,6 +5,7 @@ import { useMail } from "@/lib/mail-box";
 import { missionsReady, onMissions } from "@/lib/mission-store";
 import { usePulse } from "@/lib/friend-state";
 import { useEffect, useRef, useState } from "react";
+import { dropSheetBack } from "@/lib/sheet-return";
 import "@/home-lobby.css";
 import { useStars } from "@/lib/shop";
 import { artSrc } from "@/lib/catalog";
@@ -60,6 +61,8 @@ function Home() {
   const stars = useStars();
   const picker = useRef<HTMLDialogElement>(null);
   const [selectedMode, setSelectedMode] = useState<LobbyMode>("quick");
+  // Về menu chính thì bỏ nơi cũ của màn Sở hữu (để Build deck, Cửa hàng mở từ menu không nhảy về Kho bài).
+  useEffect(() => dropSheetBack(), []);
   useEffect(() => {
     const saved = localStorage.getItem("clash-play-mode");
     if (localStorage.getItem("clash-home-ranked") === "1") setSelectedMode("ranked");

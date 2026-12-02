@@ -1,18 +1,19 @@
-import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { trialTag } from "@/lib/owned-cards";
-import { AlbumPic, AppraiseBox, RarityBadge } from "@/components/collection/album-parts";
+import { AlbumPic, RarityBadge } from "@/components/collection/album-parts";
 import { CardMonsterSheet, SpellSheet } from "@/components/game/card-sheets";
 import { neighbour } from "@/lib/swipe";
 import { Glyph } from "@/components/game/monster-sheet";
 import { ReactGlyph } from "@/components/game/react-glyph";
 import { FORMS, MONSTERS, SPELLS, monsterCard, spellCard, spellSrc } from "@/lib/catalog";
-import { awaitsAppraisal, collectionOwned, rarityOf, rarityTag } from "@/lib/collection";
+import { collectionOwned, rarityOf, rarityTag } from "@/lib/collection";
 import { ENV_FILTERS, MONSTER_TYPES, passesFilter, plainName, STAR_FILTERS } from "@/lib/deck-filters";
 import { spellOfEnvs } from "@/lib/env-kinds";
 import { tr } from "@/lib/i18n";
 import { loadRates, ownedIds, tierRank, type Tier } from "@/lib/shop";
 import { SPELL_KINDS, spellKind, spellKindRank, type SpellKind, type SpellKindKey } from "@/lib/spell-kinds";
 import { loadStrategies } from "@/lib/strategies";
+import { markQuiet, peekSheetBack, registerView, takeSheetBack } from "@/lib/sheet-return";
 
 type Kind = "monster" | "spell";
 type Pick = { id: string; kind: Kind };
@@ -35,12 +36,43 @@ const RARITY_NAME: Record<Tier, string> = { N: "N", SR: "SR", UR: "UR" };
  * sheet, where Giám định will go later. Forms come last, dimmed.
  */
 export function CardVault() {
-  const [query, setQuery] = useState("");
-  const [envs, setEnvs] = useState<string[]>([]);
-  const [filter, setFilter] = useState<VaultFilter>(NO_FILTER);
-  const [sort, setSort] = useState<Sort>({ by: "rarity", up: false });
+  // Về từ Mua pack / Build deck / Album: khôi phục y nguyên trang (ô tìm, bộ lọc, cuộn) và mở lại màn Sở hữu của lá đã mở,
+  // không chạy hiệu ứng (chủ game 01/12).
+  const back0 = useMemo(() => {
+    const back = peekSheetBack();
+    if (!back || back.from !== "vault") return null;
+    markQuiet();
+    return back;
+  }, []);
+  const saved = back0?.view as { query?: string; envs?: string[]; filter?: VaultFilter; sort?: Sort; scroll?: number } | undefined;
+  const [query, setQuery] = useState(saved?.query ?? "");
+  const [envs, setEnvs] = useState<string[]>(saved?.envs ?? []);
+  const [filter, setFilter] = useState<VaultFilter>(saved?.filter ?? NO_FILTER);
+  const [sort, setSort] = useState<Sort>(saved?.sort ?? { by: "rarity", up: false });
   const [panel, setPanel] = useState<Panel>(null);
-  const [sheet, setSheet] = useState<Pick | null>(null);
+  const [sheet, setSheet] = useState<Pick | null>(back0 ? { id: back0.id, kind: monsterCard(back0.id) ? "monster" : "spell" } : null);
+  const pool = useRef<HTMLDivElement>(null);
+  const view = useRef({ query, envs, filter, sort });
+  view.current = { query, envs, filter, sort };
+  useEffect(() => {
+    takeSheetBack("vault");
+    return registerView("vault", () => ({ ...view.current, scroll: pool.current?.scrollTop ?? 0 }));
+  }, []);
+  useLayoutEffect(() => {
+    const el = pool.current;
+    const want = saved?.scroll;
+    if (!el || !want) return;
+    // Danh sách còn đang dựng nên cuộn lại vài lần cho tới khi đủ chiều cao, trừ khi người chơi đã tự cuộn.
+    el.scrollTop = want;
+    let tries = 0;
+    const timer = window.setInterval(() => {
+      tries += 1;
+      if (Math.abs(el.scrollTop - want) > 2) el.scrollTop = want;
+      if (tries >= 10 || Math.abs(el.scrollTop - want) <= 2) window.clearInterval(timer);
+    }, 60);
+    return () => window.clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const plans = useMemo(() => loadStrategies(), []);
   const owned = useMemo(() => collectionOwned(ownedIds()), []);
   const rates = useMemo(() => loadRates(), []);
@@ -75,7 +107,7 @@ export function CardVault() {
 
   const filterCount = filter.types.length + filter.stars.length + filter.kinds.length + filter.tiers.length + (filter.monsters && filter.spells ? 0 : 1);
   // Not owned: the lock; got from a pack or bought: Giám định; the default deck's and forms: nothing.
-  const lock = (id: string) => (forms.has(id) ? null : !owned.has(id) ? <LockBox /> : awaitsAppraisal(id, owned) ? <AppraiseBox id={id} /> : null);
+  const lock = (id: string) => (forms.has(id) ? null : !owned.has(id) ? <LockBox /> : null);
   const badge = (id: string) => <RarityBadge id={id} />;
 
   function flip(next: Exclude<Panel, null>) {
@@ -217,7 +249,7 @@ export function CardVault() {
         </div>
       ) : null}
 
-      <div className="cv-pool">
+      <div className="cv-pool" ref={pool}>
         <div className="cv-grid">
           {shown.map((row) => (
             <button key={row.id} type="button" data-ui="soft" className={`cv-card${row.owned || trialTag(row.id) ? "" : " is-dim"}`} onClick={() => setSheet(row)}>
@@ -231,9 +263,9 @@ export function CardVault() {
 
       {sheet ? (
         sheet.kind === "monster" ? (
-          <CardMonsterSheet place="collection" id={sheet.id} aside={lock(sheet.id)} asideFor={lock} badge={badge(sheet.id)} badgeFor={badge} onClose={() => setSheet(null)} onSwipe={swipeSheet} />
+          <CardMonsterSheet place="collection" from="vault" id={sheet.id} aside={lock(sheet.id)} asideFor={lock} badge={badge(sheet.id)} badgeFor={badge} onClose={() => setSheet(null)} onSwipe={swipeSheet} />
         ) : (
-          <SpellSheet place="collection" id={sheet.id} aside={lock(sheet.id)} asideFor={lock} badge={badge(sheet.id)} badgeFor={badge} onClose={() => setSheet(null)} onSwipe={swipeSheet} />
+          <SpellSheet place="collection" from="vault" id={sheet.id} aside={lock(sheet.id)} asideFor={lock} badge={badge(sheet.id)} badgeFor={badge} onClose={() => setSheet(null)} onSwipe={swipeSheet} />
         )
       ) : null}
     </section>

@@ -23,7 +23,7 @@ function board(monsters, extra = {}) {
   pile.splice(pile.indexOf(R), 1);
   const players = s.players.map((p, i) =>
     i === 0
-      ? { ...p, reserve: [{ id: R, hp: 1, maxHp: 1 }], hand: [], tolls: [], monsterDeck: pile.map((id) => ({ id, hp: 3, maxHp: 3 })), order: undefined, stars: 1, orb: 3, field: Array(6).fill(null), summons: 0, ...extra }
+      ? { ...p, reserve: [{ id: R, hp: 3, maxHp: 3 }], hand: [], tolls: [], monsterDeck: pile.map((id) => ({ id, hp: 3, maxHp: 3 })), order: undefined, stars: 1, orb: 3, field: Array(6).fill(null), summons: 0, ...extra }
       : { ...p, field: Array(6).fill(null) },
   );
   return { ...s, players, turn: 0, round: 0, skipped: [false, false], step: "main", pending: null, hold: null, counterAsk: null, upkeep: null };
@@ -61,8 +61,13 @@ test("Chọn 1 quái: lên tay, bộ bài bớt 1, xáo bài, hết câu hỏi",
   assert.equal(next.players[0].order.filter((k) => k === "monster").length, next.players[0].monsterDeck.length);
 });
 
-test("Deck 7 quái ngoài Robot: không mời", () => {
-  const next = D.summon(board([R, A, A, A, B, B, B, C]), 0, 0);
+test("Deck 8 quái 3 loại ngoài Robot (chủ game 01/12): vẫn mời", () => {
+  const next = D.summon(board([R, A, A, A, B, B, B, C, C]), 0, 0);
+  assert.equal(next.rescueAsk?.[0]?.picks.length, 3);
+});
+
+test("Deck 9 quái ngoài Robot: không mời", () => {
+  const next = D.summon(board([R, A, A, A, B, B, B, C, C, C]), 0, 0);
   assert.equal(next.rescueAsk ?? null, null);
 });
 
@@ -112,6 +117,139 @@ test("Máy chọn lá dùng được (đủ sao, mana, ô trống) thay vì lá 
   const next = D.aiAnswerAsk({ ...s, mode: "ai" });
   assert.ok(next.players[1].reserve.some((c) => c.id === X));
   assert.ok(!next.players[1].reserve.some((c) => c.id === three));
+});
+
+const L = "long-than-hoan";
+/** Robot mini lên sân (đã trả lời Cứu bồ nếu có), tay có Long thần hoàn, đủ sao/mana, nhường lượt đã xong: vẫn là lượt bên 0. */
+function afterRobot(monsters, extra = {}) {
+  let s = board(monsters, { stars: 2, orb: 5, ...extra });
+  s = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, reserve: [...p.reserve, { id: L, hp: 4, maxHp: 4 }] } : p)) };
+  s = D.summon(s, 0, 0);
+  if (s.rescueAsk?.length) s = D.answerRescue(s, s.rescueAsk[0].picks[0]);
+  return { ...s, turn: 0, step: "main", pending: null, hold: null };
+}
+const dragonAt = (s) => s.players[0].reserve.findIndex((c) => c.id === L);
+
+test("Long thần hoàn trên tay: triệu hồi thêm lần thứ 2 trong lượt sau Robot mini, vẫn tốn 1 mana", () => {
+  const s = afterRobot([R, A, B, L]);
+  assert.equal(s.players[0].summons, 1);
+  const orb = s.players[0].orb;
+  const next = D.summon(s, dragonAt(s), 1);
+  assert.equal(next.players[0].field[1]?.cardId, L, next.log?.[0]);
+  assert.equal(next.players[0].orb, orb - 1);
+  assert.equal(next.players[0].pairUsed, true);
+  assert.equal(next.players[0].summons, 1);
+});
+
+test("Bộ bài không đạt điều kiện Cứu bồ (4 loại) vẫn được triệu hồi thêm Long thần hoàn", () => {
+  const s = afterRobot([R, A, B, C, X]);
+  assert.equal(s.rescueAsk ?? null, null);
+  const next = D.summon(s, dragonAt(s), 1);
+  assert.equal(next.players[0].field[1]?.cardId, L);
+});
+
+test("Lượt thêm chỉ cho Long thần hoàn, quái khác vẫn bị chặn", () => {
+  let s = afterRobot([R, A, B, L]);
+  s = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, reserve: [...p.reserve, { id: X, hp: 3, maxHp: 3 }] } : p)) };
+  const at = s.players[0].reserve.findIndex((c) => c.id === X);
+  const next = D.summon(s, at, 1);
+  assert.equal(next.players[0].field[1] ?? null, null);
+});
+
+test("Chỉ 1 lần thêm: Long thần hoàn thứ 2 không triệu hồi được nữa", () => {
+  let s = afterRobot([R, A, B, L]);
+  s = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, reserve: [...p.reserve, { id: L, hp: 4, maxHp: 4 }] } : p)) };
+  s = D.summon(s, dragonAt(s), 1);
+  s = { ...s, turn: 0, step: "main", pending: null, hold: null };
+  const next = D.summon(s, dragonAt(s), 2);
+  assert.equal(next.players[0].field[2] ?? null, null);
+});
+
+test("Vẫn cần đủ 2 sao", () => {
+  const s = afterRobot([R, A, B, L], { stars: 1 });
+  const next = D.summon(s, dragonAt(s), 1);
+  assert.equal(next.players[0].field[1] ?? null, null);
+});
+
+/** Sân bên 0: `mons` theo ô, tay `hand`, đã triệu hồi 1 lần trong lượt. */
+function field(mons, hand = [], extra = {}) {
+  const s = board([R, A, B, L], { stars: 2, orb: 5, summons: 1, ...extra });
+  const row = Array(6).fill(null);
+  mons.forEach((id, i) => {
+    if (!id) return;
+    const card = { robot: [0, 2, 2, 3], dragon: [2, 1, 1, 4] }[id === R ? "robot" : id === L ? "dragon" : "x"] ?? [2, 0, 0, 3];
+    row[i] = { uid: `u${i}`, cardId: id, atk: card[0], def: card[1], mdef: card[2], hp: card[3], maxHp: card[3], stun: 0, row: i < 3 ? "front" : "back", dim: false, used: false, ...(id === L ? { dragon: { last: s.clock ?? 1 } } : {}) };
+  });
+  return { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, field: row, reserve: hand.map((id) => ({ id, hp: 3, maxHp: 3 })) } : p)) };
+}
+
+test("Robot mini chỉ số mới: 0 công, 2 thủ, 2 thủ phép, 3 máu", () => {
+  const s = D.summon(board([R, A, B, C, X]), 0, 0);
+  const robot = s.players[0].field[0];
+  assert.deepEqual([robot.atk, robot.def, robot.mdef, robot.hp], [0, 2, 2, 3]);
+});
+
+test("Long thần hoàn trên sân: triệu hồi thêm Robot mini (lượt sau, đã triệu hồi 1 lần)", () => {
+  const s = field([L], [R]);
+  const next = D.summon(s, 0, 1);
+  assert.equal(next.players[0].field[1]?.cardId, R, next.log?.[0]);
+  assert.equal(next.players[0].pairUsed, true);
+});
+
+test("Robot mini trên sân từ trước: triệu hồi thêm Long thần hoàn ở lượt sau", () => {
+  const s = field([R], [L]);
+  const next = D.summon(s, 0, 1);
+  assert.equal(next.players[0].field[1]?.cardId, L, next.log?.[0]);
+});
+
+test("Không có lá kia trên sân thì không triệu hồi thêm", () => {
+  const s = field([A], [R]);
+  const next = D.summon(s, 0, 1);
+  assert.equal(next.players[0].field[1] ?? null, null);
+});
+
+test("Chỉ 1 lần: Long thần trên sân, triệu hồi thêm Robot rồi Robot thứ 2 bị chặn", () => {
+  let s = field([L], [R, R]);
+  s = D.summon(s, 0, 1);
+  s = { ...s, turn: 0, step: "main", pending: null, hold: null, rescueAsk: null };
+  const next = D.summon(s, 0, 2);
+  assert.equal(next.players[0].field[2] ?? null, null);
+});
+
+test("Lắp ghép: Long thần +1 công +1 máu, Robot đứng nguyên ô và không hành động được, không nhường lượt", () => {
+  const s = field([R, L]);
+  assert.equal(D.dockReady(s, "u0"), true);
+  const next = D.dockRobot(s, "u0", "u1");
+  const [robot, dragon] = next.players[0].field;
+  assert.equal(robot?.dock, "u1");
+  assert.deepEqual([dragon.atk, dragon.hp, dragon.maxHp], [3, 5, 5]);
+  assert.equal(next.turn, 0);
+  assert.equal(D.cannotAct(robot), true);
+  assert.equal(D.dockReady(next, "u0"), false);
+});
+
+test("Nhiều Robot gắn 1 Long thần: cộng dồn; Robot chết thì Long thần mất phần đó", () => {
+  let s = field([R, L, R]);
+  s = D.dockRobot(s, "u0", "u1");
+  s = D.dockRobot(s, "u2", "u1");
+  assert.deepEqual([s.players[0].field[1].atk, s.players[0].field[1].maxHp], [4, 6]);
+  // Robot u2 bị hạ: dọn khỏi sân rồi cho chuỗi settle chạy qua một việc.
+  const gone = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, field: p.field.map((m) => (m?.uid === "u2" ? null : m)) } : p)) };
+  const after = D.endTurn(gone);
+  const dragon = after.players[0].field[1] ?? after.players[0].field.find((m) => m?.cardId === L);
+  assert.equal(dragon.atk, 3);
+  assert.equal(dragon.maxHp, 5);
+});
+
+test("Long thần rời sân: Robot đang lắp về tay (lá mới, đủ máu)", () => {
+  let s = field([R, L]);
+  s = D.dockRobot(s, "u0", "u1");
+  const gone = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, field: p.field.map((m) => (m?.uid === "u1" ? null : m)) } : p)) };
+  const after = D.endTurn(gone);
+  assert.equal(after.players[0].field.some((m) => m?.cardId === R), false);
+  const back = after.players[0].reserve.find((c) => c.id === R);
+  assert.ok(back);
+  assert.equal(back.hp, 3);
 });
 
 await server.close();

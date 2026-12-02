@@ -135,8 +135,11 @@ function lines(at: SkillAt): string[] {
       const amount = num(t, /gây\s*(\d+)\s*sát thương/, 6) + num(t, /gây thêm\s*(\d+)\s*sát thương/, 4) * Math.floor(Math.max(0, charge - 2) / 2);
       return [deal(blow(mon, spellOnly(amount)))];
     }
+    // Dòng tóm tắt Lắp ghép: Claude viết, CHỜ chủ game duyệt (01/12).
+    case "robot-mini":
+      return name === "Lắp ghép" ? ["Gắn vào 1 Long thần hoàn trên sân, cho nó thêm 1 công và 1 máu", "Trong lúc gắn, Robot mini không hành động được", "Long thần rời sân thì Robot mini về tay"] : [];
     case "dieu-long-nho":
-      return name === "Điểu long ấn" ? ["Chim hoặc rồng đồng minh triệu hồi sau đó kích ấn", "Thu lại 1 mana"] : [];
+      return name === "Điểu long ấn" ? ["Chim hoặc rồng đồng minh triệu hồi sau đó kích ấn", "Thu lại 1 mana", "Và ban cho quái đó 1 công và 1 sát thương kỹ năng vĩnh viễn"] : [];
     case "cuc-bong-ma-quai":
       return name === "Cấp số nhân" ? ["Nhân đôi khi bị tiêu diệt"] : [];
     case "phu-thuy-ti-hon":
@@ -208,6 +211,8 @@ function lines(at: SkillAt): string[] {
     case "nu-chua-dieu-nhan":
     case "nu-chua-dieu-nhan-hoan-my":
       return harpy(name, t, target, cardId);
+    case "sangan":
+      return ["Bỏ 1 lá trên tay để rút 2 quái 1 sao khác nhau từ bộ bài", "Hiến tế Sangan để triệu hồi 1 quái 1 sao", "Quái được triệu hồi vẫn gửi sao xuống mộ mana như thông thường"];
     case "chien-si-gam-nham":
       return ["Gấp đôi phòng ngự", `+${num(t, /thêm\s*(\d+)\s*máu tối đa/, 2)} máu tối đa`];
     case "ngai-khong-lo":
@@ -301,7 +306,7 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "harpie-me-hoac":
         return ["Chọn 1 Harpie Lady phát động", "Quái địch đánh thường vào 1 đồng minh", "Được chọn chính cô"];
       case "long-than-transform":
-        return ["Chọn 1 Long thần, tạo 1 dạng biến đổi bất kỳ lên tay", "Tự thành lá Long thần khi Long thần rời sân"];
+        return ["Tạo lên tay 1 trong 6 dạng biến đổi của long thần", "Dạng đó tốn 0 mana"];
       case "long-than-phuong-hoang":
         return ["Ban đòn đánh phép cho Long thần", "Và tăng cho nó 4 thủ đến đòn đánh tiếp theo"];
       case "long-than-nguyet-quang":
