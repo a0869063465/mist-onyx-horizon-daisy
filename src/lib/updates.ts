@@ -1232,6 +1232,7 @@ export const PENDING_NOTES: string[] = [
   "Transform cho chọn 1 trong 6 dạng biến đổi của Long thần hoàn, dạng đó tốn 0 mana. Lá này không tính vào các lá biến hoá khác và tự biến thành lá Long thần hoàn khi Long thần rời sân.",
   "Lá biến hình của Long thần hoàn (Bạch hổ, Cuồng quyền, Phượng hoàng, Nguyệt quang, Kiếm vương, Huy sư, Transform) giờ dùng được cả lúc Long thần đang bị tấn công, đúng như phép siêu tốc.",
   "Long thần hoàn còn 3 máu, thay vì 4. Mưa ma thuật thành phép ngoài giao tranh, chỉ dùng ở lượt chính, không dùng trong giao tranh.",
+  "Bảng kết quả cuối trận: ô xấp bài hiện đúng ảnh bìa bộ bài, ảnh avatar chỉ hiện ở icon tròn bên cạnh tên.",
 ];
 
 function remarkOf(notes: string[]) {

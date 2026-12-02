@@ -8160,7 +8160,7 @@ function PlayPage() {
   const summarySeat = (side: Side): SummarySeat => {
     const face = duel.faces?.[side] ?? null;
     const env = duel.players[side].env;
-    return { label: sideLabel(side), deck: face?.deck ?? null, cover: face?.avatar ? `avatar:${face.avatar}` : face?.cover ?? null, board: side === viewer ? bottomArt(env) : topArt(env), cards: face?.cards ?? null };
+    return { label: sideLabel(side), deck: face?.deck ?? null, cover: face?.cover ?? null, portrait: face?.avatar ? `avatar:${face.avatar}` : null, board: side === viewer ? bottomArt(env) : topArt(env), cards: face?.cards ?? null };
   };
   const sawEnd = endedAt.current;
   const endAt = sawEnd && sawEnd.mid === duel.mid ? sawEnd.at : Date.now();
