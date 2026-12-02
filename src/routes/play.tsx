@@ -6080,7 +6080,8 @@ function PlayPage() {
   }
 
   /** Đang chọn Lắp ghép mà quái này không phải Long thần hoàn hợp lệ: không sáng, không bấm được. */
-  const dockDimOn = aim?.kind === "skill" && aim.index === 1 && you.field.some((unit) => unit?.uid === aim.uid && unit.cardId === "robot-mini");
+  // Chọn mục tiêu (đánh thường, skill, phép; chủ game 02/12): tối cả sân, chỉ mục tiêu chọn được còn sáng.
+  const spotOn = Boolean(duel) && (aim?.kind === "attack" || aim?.kind === "skill" || aim?.kind === "spell" || aim?.kind === "spirit" || drag?.kind === "unit" || (drag?.kind === "spell" && Boolean(spellAimOf(drag.spellId))));
   function dockMiss(uid: string): boolean {
     if (!duel || aim?.kind !== "skill" || aim.index !== 1) return false;
     const caster = you.field.find((unit) => unit?.uid === aim.uid);
@@ -8625,7 +8626,7 @@ function PlayPage() {
         />
       ) : null}
       <section
-        className={`board${dockDimOn ? " is-spot" : ""}${shake ? " is-shaking" : ""}${fuseShow ? " is-fusing" : ""}${drag?.kind === "spell" && !spellAimOf(drag.spellId) && spellDragLive(drag.spellId, duel, viewer, drag.index) ? " is-aiming" : ""}`}
+        className={`board${spotOn ? " is-spot" : ""}${shake ? " is-shaking" : ""}${fuseShow ? " is-fusing" : ""}${drag?.kind === "spell" && !spellAimOf(drag.spellId) && spellDragLive(drag.spellId, duel, viewer, drag.index) ? " is-aiming" : ""}`}
         aria-label="Bàn đấu"
         style={{ "--board-ratio": boardRatio(cut), "--alert-size": `${loadAlertLook().glow}px`, "--alert-border": `${loadAlertLook().border}px`, ...(askAt ? { "--ask-x": `${askAt.x}%`, "--ask-y": `${askAt.y}%`, "--ask-bottom": "auto" } : {}) } as CSSProperties}
         onPointerDownCapture={(event) => {
@@ -9757,8 +9758,8 @@ function PlayPage() {
               index={index}
               layout={fieldLayout}
               hot={foeHot}
-              blocked={foeBlocked && !dockDimOn}
-              dim={Boolean(mon) && dockDimOn}
+              blocked={foeBlocked && !spotOn}
+              dim={Boolean(mon) && spotOn && !foeHot}
               tone={drag?.kind === "spell" || aim?.kind === "spell" ? "spell" : aim?.kind === "skill" ? "skill" : "monster"}
               attack={foeHot && drag?.kind !== "spell" && aim?.kind !== "spell"}
               picked={aim?.kind === "skill" && aim.also === mon?.uid}
@@ -9804,6 +9805,7 @@ function PlayPage() {
             });
           const youHot = ((drag?.kind === "summon" || aim?.kind === "summon") && !mon) || (drag?.kind === "spell" && drag.spellId !== "hoan-doi" && drag.spellId !== "phan-nguyen" && drag.spellId !== "soi-xich-dia-nguc" && drag.spellId !== "huy-diet" && drag.spellId !== "ke-dao-mo" && spellDragLive(drag.spellId, duel, viewer, drag.index) && !!mon && (drag.spellId !== "sung-loi-pha" || hornFit(mon.cardId))) || (aim?.kind === "spell" && aim.spellId === "sung-loi-pha" && !!mon && hornFit(mon.cardId)) || (aim?.kind === "spell" && aim.spellId === "phuc-kich" && !!mon && ambushReady(mon)) || (aim?.kind === "spell" && aim.spellId === "qua-trung-thien-su" && !!mon && eggAllies(duel, viewer).includes(mon.uid)) || (!!mon && swapFit(mon)) || (!!mon && aim?.kind === "spirit" && spiritTargets(duel, aim.uid).includes(mon.uid)) || (aim?.kind === "spell" && aim.spellId === "phan-nguyen" && !aim.from && !!mon && harmShift(mon)) || (aim?.kind === "spell" && aim.spellId === "hop-ma-thuat" && !aim.from && !!mon && boxAllies(duel, viewer).includes(mon.uid)) || (!!mon && aim?.kind === "skill" && !!selectedCard && allySkill(selectedCard.id) && (mon.uid !== aim.uid || selectedCard.id === "thien-than-be-nho") && !dockMiss(mon.uid)) || (!!mon && aim?.kind === "skill" && selectedCard?.id === "phu-thuy-thoi-gian" && witchAllyMark(duel, aim.uid, mon));
           const plan = targetPlan();
+          const youLit = spellAim() && plan ? plan.keys.has(`${viewer}-${index}`) : youHot;
           const youSpell =
             (drag?.kind === "spell" && drag.spellId === "sung-loi-pha" && spellDragLive(drag.spellId, duel, viewer, drag.index)) ||
             (aim?.kind === "spell" && (aim.spellId === "sung-loi-pha" || aim.spellId === "phuc-kich" || aim.spellId === "qua-trung-thien-su" || ((aim.spellId === "phan-nguyen" || aim.spellId === "hop-ma-thuat") && !aim.from))) ||
@@ -9824,8 +9826,8 @@ function PlayPage() {
               index={index}
               layout={fieldLayout}
               hot={spellAim() && plan ? plan.keys.has(`${viewer}-${index}`) : youHot}
-              blocked={youBlocked && !dockDimOn}
-              dim={Boolean(mon) && dockDimOn && dockMiss(mon!.uid)}
+              blocked={youBlocked && !spotOn}
+              dim={Boolean(mon) && spotOn && !youLit}
               fuse={Boolean(mon && ((fuseOn && fuseUids.has(mon.uid)) || (drag?.kind === "summon" && fuseStarsOk((findFusion(drag.card.id, mon.cardId) ?? findKnightFusion(drag.card.id, mon.cardId, you.field.filter((unit): unit is NonNullable<typeof unit> => Boolean(unit)).map((unit) => unit.cardId)))?.result))))}
               fuseHide={Boolean(mon && fuseAsk && fuseAsk.phase !== "ask" && fuseAsk.fieldUid === mon.uid)}
               tone={drag?.kind === "summon" || aim?.kind === "summon" ? "summon" : drag?.kind === "spell" || aim?.kind === "spell" ? "spell" : aim?.kind === "skill" ? "skill" : "monster"}

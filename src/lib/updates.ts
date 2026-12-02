@@ -1235,6 +1235,7 @@ export const PENDING_NOTES: string[] = [
   "Bảng kết quả cuối trận: ô xấp bài hiện đúng ảnh bìa bộ bài, ảnh avatar chỉ hiện ở icon tròn bên cạnh tên.",
   "Robot mini chọn Lắp ghép: chỉ Long thần hoàn trên sân sáng neon và chọn được, quái khác không còn sáng nhầm.",
   "Quầng xanh lá báo quái còn hành động được chỉ sáng lúc rảnh, tắt khi đang chọn mục tiêu, kéo lá hoặc có bảng hướng dẫn mở.",
+  "Khi chọn mục tiêu (đánh thường, skill, phép), sân tối đi và chỉ mục tiêu chọn được còn sáng, kể cả ô Đánh người.",
 ];
 
 function remarkOf(notes: string[]) {

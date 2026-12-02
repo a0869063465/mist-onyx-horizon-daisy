@@ -15239,6 +15239,6 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 /* Mẫu làm tối kiểu B (chủ game 02/12, mới áp cho Lắp ghép của Robot mini): một lớp tối phủ sân, mục tiêu chọn được nằm trên lớp tối. */
 .board.is-spot::after { content: ""; position: absolute; inset: 0; z-index: 11; background: rgb(0 0 0 / 0.6); pointer-events: none; }
 .board.is-spot .slot:not(.is-hot) { z-index: 10 !important; }
-.board.is-spot .slot.is-hot, .board.is-spot .face-drop.is-snap { z-index: 12 !important; }
+.board.is-spot .slot.is-hot, .board.is-spot .face-drop { z-index: 12 !important; }
 
 .slot.is-dim, .slot.is-dim.is-ready, .slot.is-dim.is-picked { filter: brightness(0.38) saturate(0.55) !important; animation: none !important; transition: filter 0.2s ease; }
