@@ -991,8 +991,14 @@ const FLARE_MS = 1800;
 /** Quái ra đòn xong mới đổi dạng và loé (Long thần hoàn về cơ bản, chủ game 01/12): chờ cú lao + chạm + lùi xong rồi mới loé. */
 const STRIKE_FLARE_LAG = 700;
 const ROUSE_CAST = 400;
-/** Skill sát thương đơn mục tiêu giật kiểu "lùi rồi thúc" (chủ game 02/12). Mẫu đầu tiên: Cầu sấm của Phù thuỷ tí hon (id:số skill). */
-const STAB_SKILLS = new Set(["phu-thuy-ti-hon:0"]);
+/** Skill sát thương đơn mục tiêu giật kiểu "lùi rồi thúc" (chủ game 02/12). Chủ game duyệt mẫu 02/12, áp cho 8 skill (id:số skill). */
+const STAB_SKILLS = new Set([
+  "phu-thuy-ti-hon:0", "phu-thuy-tap-su:0", "phu-thuy-bac-thay:0", // Cầu sấm
+  "rong-phun-hoa-cau:1", // Hoả cầu
+  "rong-con:0", "rong-ngan-tuoi:0", // Hơi thở rồng
+  "kiem-si-lua-thieng:0", // Vệt lửa
+  "con-thinh-no-cua-hai-vuong:2", // Cơn thịnh nộ của hải thần
+]);
 /** Ném phải lùi xa lấy đà hơn đòn lao (đánh thường lùi ~15% quãng): lùi 25% quãng tới mục tiêu trong STAB_WIND ms, thúc ra trước 12% quãng
  *  trong STAB_HIT ms (không bay tới mục tiêu), rồi lui chậm về ô trong STAB_EASE ms (khớp CSS `.is-ease`). 400+200+110 = ROUSE_MS gần đúng. */
 const STAB_PULL = 0.25;
