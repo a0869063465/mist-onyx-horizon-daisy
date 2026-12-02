@@ -2292,6 +2292,9 @@ function PlayPage() {
   const branchLanes = useRef<Array<{ hit: string; pts: Array<{ x: number; y: number }> }>>([]);
   /** The flow of the strike a monster can block, as runs from its icon to where it lands (% of the board). */
   const strikeFlows = useRef<Array<[{ x: number; y: number }, { x: number; y: number }]>>([]);
+  // Đường tâm thật (cong) của các flow đang vẽ + id icon đòn/skill đang chờ: thả quái lên dòng cong thì tính là chặn (chủ game 02/12).
+  const flowCentres = useRef<Array<{ key: string; pts: Array<{ x: number; y: number }> }>>([]);
+  const strikeIds = useRef<Set<string>>(new Set());
   /** The last results each skill icon showed while its caster stood. */
   const briefSeen = useRef(new Map<string, string>());
   const [motion, setMotion] = useState<Motion>({ pops: [], lunges: [], hits: [] });
@@ -4987,6 +4990,16 @@ function PlayPage() {
     const t = window.setTimeout(() => setOkFlare(true), 2000);
     return () => window.clearTimeout(t);
   }, [queue, aim, vowAsk, hornAsk, knightAsk, chronoAsk, digPick, peek]);
+  // Lá chọn từ bảng (`auto`): đứng một nhịp rồi tự bay về tay. Hook phải nằm TRƯỚC `if (!duel) return`.
+  const autoShow = drawShows[0] && !drawShows[0].wait ? drawShows[0] : null;
+  useEffect(() => {
+    if (!autoShow?.auto || drawLeave) return;
+    const timer = window.setTimeout(() => {
+      playPack("deal");
+      setDrawLeave(true);
+    }, 650);
+    return () => window.clearTimeout(timer);
+  }, [autoShow?.key, autoShow?.auto, drawLeave]);
   if (!duel) {
     return (
       <main className="stage">
@@ -6570,6 +6583,11 @@ function PlayPage() {
           const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * rows * dy) / len2));
           return Math.hypot(x - (a.x + t * dx), (y - (a.y + (t * dy) / rows)) * rows) <= LANE_REACH;
         });
+        // Dòng flow thật được vẽ cong: so với đường tâm đang vẽ, không chỉ với đường thẳng.
+        if (!onFlow) {
+          const v = boardCut().v;
+          onFlow = flowCentres.current.some((flow) => strikeIds.current.has(flow.key.split("|")[0] ?? "") && flow.pts.some((pt) => Math.hypot(pt.x - x * 0.9, (pt.y - y * 1.6) * v) <= LANE_REACH * 0.9));
+        }
       }
       const onShot = coverBack || onFlow || Boolean(beamEl) || Boolean(reactEl) || (foeUid !== "" && foeUid === attackerUid);
       if (onShot) {
@@ -7629,15 +7647,6 @@ function PlayPage() {
   };
   // Lá tự rút của lượt đầu chờ (`wait`) tới sau 3 lá đầu: lá thật vẫn ẩn, chưa hiện giữa màn.
   const drawShow = drawShows[0] && !drawShows[0].wait ? drawShows[0] : null;
-  // Lá chọn từ bảng (`auto`): đứng một nhịp rồi tự bay về tay, không đợi bấm.
-  useEffect(() => {
-    if (!drawShow?.auto || drawLeave) return;
-    const timer = window.setTimeout(() => {
-      playPack("deal");
-      setDrawLeave(true);
-    }, 650);
-    return () => window.clearTimeout(timer);
-  }, [drawShow?.key, drawShow?.auto, drawLeave]);
   const drawPeek = drawShow ? peekOf(drawShow.target.startsWith("r:") ? "reserve" : "spell", Number(drawShow.target.slice(2))) : null;
   const pickPeekRaw = !tutorial && !drawShow && !fuseShow && !vowAsk && !useAsk && !stage?.leave && handPick && !inspect ? peekOf(handPick.pile, handPick.index) : null;
   // Đồng hồ khó đoán đã chọn dạng: bảng ngắn hiện dạng đó.
@@ -8065,11 +8074,13 @@ function PlayPage() {
   }
   // Kéo quái lên dòng flow của đòn cũng là chặn (chủ game 18/11), không chỉ lên icon hay quái ra đòn.
   strikeFlows.current = [];
+  strikeIds.current = new Set();
   if (responding) {
     for (const orb of chain) {
       if (orb.done || (orb.kind !== "attack" && orb.kind !== "skill")) continue;
       const from = iconSpots.get(orb.id);
       if (!from) continue;
+      strikeIds.current.add(orb.id);
       for (const link of orb.to) {
         if ("orb" in link.end) continue;
         const land = flowEnd(link.end, from);
@@ -8993,6 +9004,7 @@ function PlayPage() {
         {lineOn ? (
           <ReactionLine
             orbs={chain}
+            centresRef={flowCentres}
             closing={!responding}
             spots={iconSpots}
             mid={ry(51)}
