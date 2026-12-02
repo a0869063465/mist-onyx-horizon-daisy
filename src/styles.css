@@ -15242,3 +15242,5 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 .board.is-spot .slot.is-hot, .board.is-spot .face-drop.is-snap { z-index: 12 !important; }
 
 .slot.is-dim, .slot.is-dim.is-ready, .slot.is-dim.is-picked { filter: brightness(0.38) saturate(0.55) !important; animation: none !important; transition: filter 0.2s ease; }
+/* Đang chọn mục tiêu Lắp ghép: tắt glow "sẵn sàng" xanh lá, chỉ còn viền vàng của mục tiêu (chủ game 02/12). */
+.board.is-spot .slot.is-ready:not(.is-dim) { animation: none !important; filter: none !important; }
