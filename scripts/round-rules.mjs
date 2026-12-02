@@ -3041,8 +3041,27 @@ test("Mê hoặc (lá phép, 26/11): chậm 0 mana, chọn Harpie Lady phát đ�
   let done = cast;
   for (let n = 0; n < 4 && done.step === "respond"; n += 1) done = D.passResponse(done);
   assert.equal(at(done, 0, 0).hp, 17, "21 sau Càng xinh đẹp, chịu 4: " + done.live);
-  assert.equal(at(done, 1, 0).hp, 16, "giáp lá cà: cô đánh lại bằng công 4");
-  assert.equal(at(done, 0, 0).dim, true);
+  // Chủ game 02/12: không đánh lại cùng lúc nữa; cô được Trả đòn 0 mana (mana đang 0 vẫn trả được).
+  assert.equal(at(done, 1, 0).hp, 20, "chưa đánh lại cùng lúc");
+  assert.equal(done.counterAsk?.uid, bird, "được Trả đòn: " + done.live);
+  const back = D.pickCounter(done, "phys");
+  assert.equal(at(back, 1, 0).hp, 16, "Trả đòn bằng công 4: " + back.live);
+  assert.equal(back.players[0].orb, 0, "không tốn phí Trả đòn");
+  assert.equal(at(back, 0, 0).dim, true);
+});
+
+test("Mê hoặc (02/12): đồng minh Trả đòn bằng kỹ năng 0 mana, mana không đổi; địch không đánh lại", () => {
+  let s = board({ 0: ["may-chem", { hp: 20, maxHp: 20 }], 1: ["rong-con", { hp: 20, maxHp: 20, def: 0 }] }, { 0: ["khong-lo-mot-mat", { atk: 2, def: 0, mdef: 0, hp: 20, maxHp: 20 }] });
+  s = { ...s, players: s.players.map((p, i) => ({ ...p, orb: 0, flask: 0, hand: i === 0 ? ["me-hoac"] : [], tolls: [] })) };
+  const cast = D.castSpell(s, 0, uid(s, 1, 0), false, D.charmCode(uid(s, 0, 0), uid(s, 0, 1)));
+  assert.equal(cast.step, "respond", cast.live);
+  let done = cast;
+  for (let n = 0; n < 4 && done.step === "respond"; n += 1) done = D.passResponse(done);
+  assert.equal(done.counterAsk?.uid, uid(s, 0, 1), "Rồng con được Trả đòn: " + done.live);
+  const shot = D.declareSkill(done, uid(s, 0, 1), uid(s, 1, 0), 0);
+  assert.ok(at(shot, 1, 0).hp < 20, "Hơi thở rồng trúng dù 0 mana: " + shot.live);
+  assert.equal(shot.players[0].orb, 0, "mana vẫn 0");
+  assert.equal(shot.counterAsk ?? null, null, "địch không Trả đòn ngược lại");
 });
 
 test("Harpie Lady: hết Harpie Lady trên sân thì lá phép của cô trên tay biến mất; 4 hành động bất kỳ thì tiến hoá; lá phép khác chọn cô cũng Càng xinh đẹp", () => {
