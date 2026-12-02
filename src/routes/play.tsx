@@ -6845,7 +6845,9 @@ function PlayPage() {
         put(useSkill(duel, id, null, 2));
       },
       onLure: lure,
-      onSangan: dry ? undefined : (id) => {
+      // Chạy thử (dry) vẫn phải có nút Gọi bầy để glow xanh lá sáng; bấm thật mới mở bảng chọn.
+      onSangan: (id) => {
+        if (dry) return;
         setAim(null);
         setSanganPick({ uid: id });
       },
