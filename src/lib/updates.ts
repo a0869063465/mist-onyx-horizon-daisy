@@ -1256,6 +1256,7 @@ export const PENDING_NOTES: string[] = [
   "Thư quà mới: tặng bộ Long thần và bộ Fusion trong 30 ngày, tính từ lúc bạn nhận quà. Nhận xong, hai bộ bài có sẵn trong mục Deck.",
   "Đấu với máy giờ có 3 đối thủ, mỗi trận gặp ngẫu nhiên một người: Ushio cầm bộ Khởi đầu, Wataru cầm bộ Long thần, Panik cầm bộ Fusion. Mỗi người có tên và ảnh đại diện riêng.",
   "Vs Máy: bìa bộ Khởi đầu là Hoa ăn thịt người, bộ Long thần là Long thần hoàn, bộ Fusion là Chiến binh kỳ nhông.",
+  "Khi chưa triệu hồi được, bảng giữa màn hình nói rõ lý do: cần bao nhiêu mana, cần bao nhiêu sao, hoặc đã hết lượt triệu hồi. Quái công 0 không có nút bấm thì không còn viền xanh lá.",
 ];
 
 function remarkOf(notes: string[]) {

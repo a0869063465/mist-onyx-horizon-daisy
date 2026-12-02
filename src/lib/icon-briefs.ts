@@ -212,7 +212,7 @@ function lines(at: SkillAt): string[] {
     case "nu-chua-dieu-nhan-hoan-my":
       return harpy(name, t, target, cardId);
     case "sangan":
-      return ["Bỏ 1 lá trên tay để rút 2 quái 1 sao khác nhau từ bộ bài", "Hiến tế Sangan để triệu hồi 1 quái 1 sao", "Quái được triệu hồi vẫn gửi sao xuống mộ mana như thông thường"];
+      return ["Hiến tế Sangan để triệu hồi 1 quái 1 sao", "Quái được triệu hồi vẫn gửi sao xuống mộ mana như thông thường"];
     case "chien-si-gam-nham":
       return ["Gấp đôi phòng ngự", `+${num(t, /thêm\s*(\d+)\s*máu tối đa/, 2)} máu tối đa`];
     case "ngai-khong-lo":

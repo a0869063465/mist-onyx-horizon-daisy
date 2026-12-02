@@ -10358,7 +10358,17 @@ function PlayPage() {
                   ) : stage.mode === "menu" ? (
                     stageActs.map((act) => <ActionButton key={act.key} action={act} mini />)
                   ) : (
-                    <p className="stage-none">{tr("Chưa triệu hồi được.")}</p>
+                    <p className="stage-none">
+                      {(() => {
+                        // Chủ game 02/12: nói rõ vì sao chưa triệu hồi được: thiếu mana, thiếu sao hoặc hết lượt triệu hồi.
+                        const sc = monsterCard(stage.id);
+                        if (!sc) return tr("Chưa triệu hồi được.");
+                        if (you.orb < sc.gems) return <>{tr("Cần")} {sc.gems} <i className="mana-gem stage-need" /> {tr("để triệu hồi")}</>;
+                        if (you.stars < sc.stars) return <>{tr("Cần")} {sc.stars} <i className="stage-need-star">★</i> {tr("để triệu hồi")}</>;
+                        if (you.summons >= 1) return tr("Đã hết lượt triệu hồi.");
+                        return tr("Chưa triệu hồi được.");
+                      })()}
+                    </p>
                   )}
                 </div>
               }
