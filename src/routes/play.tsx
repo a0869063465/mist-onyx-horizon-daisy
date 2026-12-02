@@ -11963,7 +11963,7 @@ const DEBUFF_TIPS: Record<string, { name: string; text: string }> = {
   "ngai-hoan-my::Thổi độc": { name: "Thổi độc", text: "Quái này bị trúng độc, chịu sát thương chuẩn mỗi lượt.\nVà độc cộng dồn nếu bị thổi thêm." },
   "phu-thuy-rung-den::Nguyền rủa": { name: "Nguyền rủa", text: "Quái này bị giảm 3 công, 3 sát thương kỹ năng, 2 thủ và 2 thủ phép." },
   "mo-voi-ma-mut::Nguyền rủa": { name: "Nguyền rủa", text: "Quái này bị bào mòn, chịu 1 sát thương chuẩn mỗi lượt (gấp đôi vào lượt đối thủ) đến khi gục." },
-  "phu-thuy-thoi-gian::Đối thủ": { name: "Lão hoá", text: "Quái này bị lão hoá, chỉ còn 1/3 chỉ số, vĩnh viễn." },
+  "phu-thuy-thoi-gian::Đối thủ": { name: "Lão hoá", text: "Quái này bị lão hoá, mất 35% mọi chỉ số (làm tròn), vĩnh viễn." },
   "sat-nhan-bat-giu:": { name: "Bắt Giữ", text: "Quái này bị hiện nguyên hình.\nVà bị khoá hành động cùng mọi buff phòng ngự có lợi đến hết lượt." },
   "giai-gioi": { name: "Giải giới", text: "Quái này bị vô hiệu hoá, không dùng được skill nào.\nVà mất hết buff, về hình dạng ban đầu." },
   "am-uot": { name: "Ẩm", text: "Quái biển này đang ẩm ướt.\nVà dễ bị các đòn điện và sét đánh thêm sát thương." },
