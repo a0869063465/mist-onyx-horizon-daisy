@@ -14228,13 +14228,6 @@ img, video, canvas, svg { -webkit-user-drag: none; user-drag: none; }
   filter: brightness(1.75) drop-shadow(0 0 16px var(--rouse, #62b8ff)) drop-shadow(0 0 5px #ffffff);
   transition: none;
 }
-/* Chủ game 02/12: tay ném bóng rời bóng thì không phát lực nữa nhưng chậm dần rồi mới về, không khựng. Lá về chỗ chậm dần, ánh sáng và độ phồng nguội cùng nhịp. */
-.slot.is-thrust.is-settle { transition: transform 520ms cubic-bezier(0.25, 0.55, 0.3, 1); }
-.slot.is-thrust.is-settle .field-unit {
-  transform: none;
-  filter: none;
-  transition: transform 520ms cubic-bezier(0.25, 0.55, 0.3, 1), filter 520ms ease-out;
-}
 .rouse-aura {
   position: absolute;
   inset: -10%;
