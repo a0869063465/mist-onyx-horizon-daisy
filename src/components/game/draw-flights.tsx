@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
  * "s:1" a spell), so the card that flies is that very card; the opponent's flies face down into their tray.
  * `deal` marks the opening hand, where every card is new and no older card needs to make room.
  */
-export type DrawFlight = { id: number; side: "you" | "foe"; target?: string; delay: number; deal?: boolean; play?: "mon" | "spell"; slot?: string };
+export type DrawFlight = { id: number; side: "you" | "foe"; target?: string; delay: number; deal?: boolean; play?: "mon" | "spell"; slot?: string; from?: DOMRect };
 
 const FLIGHT_MS = 620;
 /** The point of the flight where the card is edge on and turns from its back to its face. */
@@ -138,7 +138,7 @@ function FoeFlight({ flight, onDone }: { flight: DrawFlight; onDone: (id: number
     const fan = document.querySelector(".foe-fan");
     const slot = fan?.querySelector<HTMLElement>("img:last-child");
     const to = (slot ?? fan)?.getBoundingClientRect();
-    const from = top?.getBoundingClientRect();
+    const from = flight.from ?? top?.getBoundingClientRect();
     if (!el || !from || !to || from.width === 0) {
       onDone(flight.id);
       return;

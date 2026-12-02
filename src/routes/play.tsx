@@ -62,6 +62,7 @@ import { DrawFlights, type DrawFlight } from "@/components/game/draw-flights";
 import { CardBurn, type BurnRect } from "@/components/game/card-burn";
 import { CardDust } from "@/components/game/card-dust";
 import { CardShow } from "@/components/game/card-show";
+import { pickFly, PICK_FLY_MS } from "@/components/game/pick-panel";
 import { ConfirmNote, FoeNote, type NoteHead } from "@/components/game/act-notes";
 import { confirmOn, setConfirmOn } from "@/lib/confirm-ask";
 import { CastShow } from "@/components/game/cast-show";
@@ -2130,7 +2131,7 @@ function PlayPage() {
   /** Chị em Harpie (chủ game 26/11): lá nào trong 3 chị em đang xem mô tả ở bảng dung hợp. */
   const [kinAt, setKinAt] = useState(0);
   const [stage, setStage] = useState<Staged | null>(null);
-  const [drawShows, setDrawShows] = useState<Array<{ key: number; target: string; wait?: boolean }>>([]);
+  const [drawShows, setDrawShows] = useState<Array<{ key: number; target: string; wait?: boolean; from?: DOMRect; auto?: boolean }>>([]);
   const [drawLeave, setDrawLeave] = useState(false);
   /** K3 (chủ game 14/11): a spell used outside the reaction chain shows big in the middle of the board, then fades. */
   const [castShow, setCastShow] = useState<{ key: string; id: string } | null>(null);
@@ -3278,7 +3279,28 @@ function PlayPage() {
       const was = prev.players[side];
       const now = duel.players[side];
       const n = Math.min(3, now.draws - was.draws);
-      if (n <= 0) return;
+      if (n <= 0) {
+        // Lá lên tay do chọn trong bảng (Biến hoá, Cứu bồ, Giảo hoạt…) không phải rút: bay từ chỗ bảng về tay (chủ game 02/12).
+        const pf = side === me ? pickFly.you : pickFly.foe;
+        const grew = now.reserve.length > was.reserve.length || now.hand.length > was.hand.length;
+        if (!pf || Date.now() - pf.at > PICK_FLY_MS || !grew) return;
+        if (side === me) pickFly.you = null;
+        else pickFly.foe = null;
+        if (side !== me) {
+          born.push({ id: (flightId.current += 1), side: "foe", delay: 0, from: pf.rect });
+          return;
+        }
+        const got = [
+          ...now.reserve.slice(was.reserve.length).map((_, i) => `r:${was.reserve.length + i}`),
+          ...now.hand.slice(was.hand.length).map((_, i) => `s:${was.hand.length + i}`),
+        ].slice(-1);
+        if (!tutorial && !replay && !watch) {
+          setDrawShows((list) => [...list, ...got.map((target) => ({ key: (flightId.current += 1), target, from: pf.rect, auto: true }))]);
+          return;
+        }
+        got.forEach((target, i) => born.push({ id: (flightId.current += 1), side: "you", target, delay: i * 0.14 }));
+        return;
+      }
       if (side !== me) {
         for (let i = 0; i < n; i += 1) born.push({ id: (flightId.current += 1), side: "foe", delay: i * 0.14 });
         return;
@@ -7479,6 +7501,15 @@ function PlayPage() {
   };
   // Lá tự rút của lượt đầu chờ (`wait`) tới sau 3 lá đầu: lá thật vẫn ẩn, chưa hiện giữa màn.
   const drawShow = drawShows[0] && !drawShows[0].wait ? drawShows[0] : null;
+  // Lá chọn từ bảng (`auto`): đứng một nhịp rồi tự bay về tay, không đợi bấm.
+  useEffect(() => {
+    if (!drawShow?.auto || drawLeave) return;
+    const timer = window.setTimeout(() => {
+      playPack("deal");
+      setDrawLeave(true);
+    }, 650);
+    return () => window.clearTimeout(timer);
+  }, [drawShow?.key, drawShow?.auto, drawLeave]);
   const drawPeek = drawShow ? peekOf(drawShow.target.startsWith("r:") ? "reserve" : "spell", Number(drawShow.target.slice(2))) : null;
   const pickPeekRaw = !tutorial && !drawShow && !fuseShow && !vowAsk && !useAsk && !stage?.leave && handPick && !inspect ? peekOf(handPick.pile, handPick.index) : null;
   // Đồng hồ khó đoán đã chọn dạng: bảng ngắn hiện dạng đó.
@@ -10082,8 +10113,8 @@ function PlayPage() {
           >
             <CardShow
               key={`draw-${drawShow.key}`}
-              flip
-              from={() => (document.querySelector(".face-pile .deck-pile img:last-of-type") ?? document.querySelector(".face-pile"))?.getBoundingClientRect()}
+              flip={!drawShow.from}
+              from={() => drawShow.from ?? (document.querySelector(".face-pile .deck-pile img:last-of-type") ?? document.querySelector(".face-pile"))?.getBoundingClientRect()}
               leave={drawLeave ? { to: () => handRect(drawShow.target) } : null}
               onLeft={() => {
                 setDrawLeave(false);
@@ -10103,7 +10134,7 @@ function PlayPage() {
                 </span>
               ) : null}
             </CardShow>
-            {drawPeek && !drawLeave ? <HandPeek info={drawPeek} at={peekAt} onPick={setPeekAt} top={PEEK_TOP} /> : null}
+            {drawPeek && !drawLeave && !drawShow.auto ? <HandPeek info={drawPeek} at={peekAt} onPick={setPeekAt} top={PEEK_TOP} /> : null}
           </div>
         ) : null}
         {equipShow ? (
