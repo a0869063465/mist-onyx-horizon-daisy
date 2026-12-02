@@ -3555,7 +3555,7 @@ function PlayPage() {
       const dx = aim.x - from.x;
       const dy = (aim.y - from.y) / boardAspect();
       const far = Math.hypot(dx, dy);
-      const reach = 4.5;
+      const reach = 2.6;
       const jolt = far < 1 ? { x: 0, y: 0 } : { x: (((dx / far) * reach) * 100) / home.w, y: (((dy / far) * reach * boardAspect()) * 100) / home.h };
       const index = cast.kind === "face" ? (mon.cardId === "may-quay-thuong" ? 1 : 0) : cast.kind === "beam" ? cast.index : 0;
       const facts = skillFacts(mon, mon.cardId, index);
@@ -3617,8 +3617,6 @@ function PlayPage() {
     if (rouse) {
       const { uid, jolt, tone } = rouse;
       setThrust({ uid, x: 0, y: 0, phase: "rouse", tone });
-      // Chủ game 02/12: như tay ném bóng, kéo đà lùi ra sau (ngược hướng mục tiêu) ở cuối nhịp phồng rồi mới giật tới.
-      window.setTimeout(() => setThrust((now) => (now?.uid === uid && now.phase === "rouse" ? { uid, x: -jolt.x * 0.7, y: -jolt.y * 0.7, phase: "rouse", tone } : now)), ROUSE_CAST - 220);
       window.setTimeout(() => setThrust((now) => (now?.uid === uid && now.phase === "rouse" ? { uid, ...jolt, phase: "cast", tone } : now)), ROUSE_CAST);
       // Chủ game 02/12: sau cú giật như tay ném bóng đã rời bóng, lá xả đà chậm dần rồi mới về chỗ, không khựng lại (`settle`).
       window.setTimeout(() => setThrust((now) => (now?.uid === uid && now.phase === "cast" ? { uid, x: 0, y: 0, phase: "settle", tone } : now)), ROUSE_CAST + 120);
