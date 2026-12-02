@@ -1234,6 +1234,7 @@ export const PENDING_NOTES: string[] = [
   "Long thần hoàn còn 3 máu, thay vì 4. Mưa ma thuật thành phép ngoài giao tranh, chỉ dùng ở lượt chính, không dùng trong giao tranh.",
   "Bảng kết quả cuối trận: ô xấp bài hiện đúng ảnh bìa bộ bài, ảnh avatar chỉ hiện ở icon tròn bên cạnh tên.",
   "Quái của bạn có skill chủ động bấm được ngay lúc đó, như Lắp ghép của Robot mini, cũng nổi glow xanh lá, không riêng lúc đánh thường.",
+  "Nhóm phép Đa năng tách thành Chuẩn bị, Giải vây, Trang bị. Hồi sinh quái thú sang Phản đòn, Mê hoặc sang Khống chế, Phản nguyền sang Giải vây, Sừng lôi phá sang Trang bị.",
 ];
 
 function remarkOf(notes: string[]) {
