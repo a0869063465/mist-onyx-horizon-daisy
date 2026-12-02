@@ -3041,8 +3041,27 @@ test("Mê hoặc (lá phép, 26/11): chậm 0 mana, chọn Harpie Lady phát đ�
   let done = cast;
   for (let n = 0; n < 4 && done.step === "respond"; n += 1) done = D.passResponse(done);
   assert.equal(at(done, 0, 0).hp, 17, "21 sau Càng xinh đẹp, chịu 4: " + done.live);
-  assert.equal(at(done, 1, 0).hp, 16, "giáp lá cà: cô đánh lại bằng công 4");
-  assert.equal(at(done, 0, 0).dim, true);
+  // Chủ game 02/12: không đánh lại cùng lúc nữa; cô được Trả đòn 0 mana (mana đang 0 vẫn trả được).
+  assert.equal(at(done, 1, 0).hp, 20, "chưa đánh lại cùng lúc");
+  assert.equal(done.counterAsk?.uid, bird, "được Trả đòn: " + done.live);
+  const back = D.pickCounter(done, "phys");
+  assert.equal(at(back, 1, 0).hp, 16, "Trả đòn bằng công 4: " + back.live);
+  assert.equal(back.players[0].orb, 0, "không tốn phí Trả đòn");
+  assert.equal(at(back, 0, 0).dim, true);
+});
+
+test("Mê hoặc (02/12): đồng minh Trả đòn bằng kỹ năng 0 mana, mana không đổi; địch không đánh lại", () => {
+  let s = board({ 0: ["may-chem", { hp: 20, maxHp: 20 }], 1: ["rong-con", { hp: 20, maxHp: 20, def: 0 }] }, { 0: ["khong-lo-mot-mat", { atk: 2, def: 0, mdef: 0, hp: 20, maxHp: 20 }] });
+  s = { ...s, players: s.players.map((p, i) => ({ ...p, orb: 0, flask: 0, hand: i === 0 ? ["me-hoac"] : [], tolls: [] })) };
+  const cast = D.castSpell(s, 0, uid(s, 1, 0), false, D.charmCode(uid(s, 0, 0), uid(s, 0, 1)));
+  assert.equal(cast.step, "respond", cast.live);
+  let done = cast;
+  for (let n = 0; n < 4 && done.step === "respond"; n += 1) done = D.passResponse(done);
+  assert.equal(done.counterAsk?.uid, uid(s, 0, 1), "Rồng con được Trả đòn: " + done.live);
+  const shot = D.declareSkill(done, uid(s, 0, 1), uid(s, 1, 0), 0);
+  assert.ok(at(shot, 1, 0).hp < 20, "Hơi thở rồng trúng dù 0 mana: " + shot.live);
+  assert.equal(shot.players[0].orb, 0, "mana vẫn 0");
+  assert.equal(shot.counterAsk ?? null, null, "địch không Trả đòn ngược lại");
 });
 
 test("Harpie Lady: hết Harpie Lady trên sân thì lá phép của cô trên tay biến mất; 4 hành động bất kỳ thì tiến hoá; lá phép khác chọn cô cũng Càng xinh đẹp", () => {
@@ -3299,6 +3318,68 @@ test("Cầu sấm vào người (30/11, kiểm lại): mọi Phù thuỷ bắn v
       assert.equal(blocked.hold?.blocker, guard, `${foe} bị ${guardId} chặn: ${blocked.live}`);
     }
   }
+});
+
+test("Dung hợp thiếu sao (02/12): khoá ít nhất 2 vòng rồi chờ vòng chủ giữ token; không chặn, không Trả đòn", () => {
+  const withHand = (s) => ({ ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, reserve: [1, 2, 3].map(() => ({ id: "khong-lo-mot-mat", hp: 3, maxHp: 3 })), stars: 2, orb: 3, summons: 0, fresh: [] } : p)) });
+  // Hết vòng: cả hai bỏ lượt liên tiếp.
+  const nextRound = (s) => {
+    const r0 = s.round ?? s.turn;
+    for (let k = 0; k < 6 && (s.round ?? s.turn) === r0; k += 1) s = D.endTurn({ ...s, gemCap: null, gemWarn: null, upkeep: null, players: s.players.map((p) => ({ ...p, orb: 0, flask: 0 })) });
+    assert.notEqual(s.round ?? s.turn, r0, `sang vòng mới: ${s.live}`);
+    return s;
+  };
+  const boss = (s) => s.players[0].field.find((m) => m?.cardId === "khong-lo-thu-linh");
+  // Dung hợp ở vòng mình giữ token: khoá vòng 1, 2; mở vòng 3.
+  let s = D.fuseSet(withHand(board({}, {}, { turn: 0, round: 0 })), 0, "khong-lo-thu-linh", 0);
+  assert.equal(boss(s).fuseRest, 2, s.live);
+  assert.equal(boss(s).dim, true);
+  s = nextRound(s);
+  assert.equal(s.round, 1);
+  assert.equal(boss(s).dim, true, "vòng 2 (token đối thủ) vẫn khoá");
+  assert.equal(D.cannotAct(boss(s)), false, "không phải khống chế");
+  s = nextRound(s);
+  assert.equal(s.round, 0);
+  assert.equal(boss(s).fuseRest, undefined, "vòng 3 token của mình: mở");
+  assert.equal(boss(s).dim, false);
+  // Dung hợp ở vòng đối thủ giữ token: vòng 3 vẫn token đối thủ nên khoá tiếp, mở vòng 4.
+  let t = D.fuseSet(withHand(board({}, {}, { turn: 0, round: 1 })), 0, "khong-lo-thu-linh", 0);
+  assert.equal(boss(t).fuseRest, 2, t.live);
+  t = nextRound(t);
+  assert.equal(boss(t).dim, true, "vòng 2 khoá");
+  t = nextRound(t);
+  assert.equal(boss(t).fuseRest, 0, "vòng 3 token đối thủ: còn khoá");
+  assert.equal(boss(t).dim, true);
+  t = nextRound(t);
+  assert.equal(boss(t).fuseRest, undefined, "vòng 4 token mình: mở");
+  // Đủ sao: không khoá.
+  const full = D.fuseSet({ ...withHand(board({}, {})), players: withHand(board({}, {})).players.map((p, i) => (i === 0 ? { ...p, stars: 3 } : p)) }, 0, "khong-lo-thu-linh", 0);
+  assert.equal(boss(full).fuseRest, undefined);
+  assert.equal(boss(full).dim, false);
+});
+
+test("Bỏ Trả đòn (02/12): chỉ đóng lượt hỏi, không thu phí, lượt như sau khi Trả đòn; máy bỏ khi tiếc mana", () => {
+  const make = (mode, defHp = { def: 0, hp: 20 }) => {
+    let s = board({ 0: ["khong-lo-mot-mat", { atk: 3, def: defHp.def, hp: defHp.hp, maxHp: defHp.hp }] }, { 0: ["khong-lo-mot-mat", { atk: 4, def: 0, hp: 20, maxHp: 20 }] }, mode ? { mode } : {});
+    s = { ...s, players: s.players.map((p) => ({ ...p, orb: 3 })) };
+    return D.passResponse(D.attackMonster(s, uid(s, 0, 0), uid(s, 1, 0)));
+  };
+  const open = make(null);
+  assert.equal(open.counterAsk?.uid, uid(open, 1, 0));
+  const skip = D.skipCounter(open);
+  const hit = D.pickCounter(open, "phys");
+  assert.equal(skip.counterAsk ?? null, null, "đóng lượt hỏi");
+  assert.equal(skip.players[1].orb, open.players[1].orb, "không thu phí");
+  assert.equal(at(skip, 0, 0).hp, at(open, 0, 0).hp, "không gây sát thương");
+  assert.equal(skip.turn, hit.turn, "lượt như khi Trả đòn xong");
+  assert.equal(skip.step, "main");
+  // Máy: kẻ đánh 20 thủ, Trả đòn không gây sát thương mà mất 1 mana: bỏ.
+  const ai = make("ai", { def: 20, hp: 20 });
+  assert.equal(ai.counterAsk ?? null, null, ai.live);
+  assert.equal(ai.players[1].orb, 3, "máy không trả phí");
+  // Máy: Trả đòn gây được sát thương thì vẫn trả.
+  const aiHit = make("ai");
+  assert.ok(at(aiHit, 0, 0).hp < 20, aiHit.live);
 });
 
 for (const [name, fn] of tests) {

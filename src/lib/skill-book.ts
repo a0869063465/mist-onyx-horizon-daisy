@@ -46,7 +46,7 @@ const KING = PP("Lời chúc của vua", "imperial-crown", "lời chúc của vu
 const QUEEN = PP("Lời chúc của hậu", "queen-crown", "lời chúc của hậu");
 
 export const SKILL_BOOK: Record<string, SkillEntry[]> = {
-  "sangan": [R("Gọi bầy", "swords-shield")],
+  "sangan": [R("Gọi bầy", "goi-bay")],
   "phu-thuy-thoi-gian": [slow(A("Lão hoá", "hourglass")), P("Cường hoá Lão Hoá", "anticlockwise-rotation"), slow(A("Dòng chảy thời gian", "clockwork"))],
   "rong-phun-hoa-cau": [A("Lộ diện", "all-seeing-eye"), A("Hoả cầu", "fireball")],
   "chien-si-gam-nham": [S("Khiên thú sĩ", "wolf-head")],
@@ -65,7 +65,7 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   "cuc-bong-ma-quai": [P("Phát nổ", "spiky-explosion"), A("Cấp số nhân", "three-friends")],
   "quai-thu-thien-su": [P("Cầu nguyện", "prayer"), P("Ân huệ thiên sứ", "angel-wings")],
   "tinh-linh-dan-hac": [P("Tiếng nhạc du dương", "harp")],
-  "robot-mini": [P("Cứu bồ", "cuu-bo"), buff(A("Lắp ghép", "cuu-bo"))],
+  "robot-mini": [P("Cứu bồ", "cuu-bo"), buff(A("Lắp ghép", "lap-ghep"))],
   "thien-su-vo-hinh": [P("Mũi tên thiên sứ", "cupidon-arrow")],
   // Tê giác (chủ game 27/11): tiến hoá tự động theo sát thương ra đòn, không còn nút Thăng cấp.
   "te-giac-be-con": [P("Tiến hoá", "tien-hoa-te-giac")],

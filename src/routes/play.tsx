@@ -109,6 +109,7 @@ import {
   pileLeft,
   FIELD_SLOTS,
   pickCounter,
+  skipCounter,
   endTurn,
   fieldName,
   harmShift,
@@ -5183,7 +5184,6 @@ function PlayPage() {
       holdNotice("Chưa có đồng minh nào bị kỹ năng nhắm.");
       return;
     }
-    playCue("chain");
     setAim({ kind: "spell", index, spellId: "hop-ma-thuat", ...(allies.length === 1 ? { from: allies[0] } : {}) });
     holdNotice(allies.length === 1 ? "Chọn quái đối thủ để đổi chỗ." : "Chọn đồng minh đang bị nhắm.");
   }
@@ -5310,7 +5310,6 @@ function PlayPage() {
       holdNotice("Cần ít nhất 2 quái đồng minh và 1 quái địch.");
       return;
     }
-    playCue("chain");
     setAim({ kind: "spell", index, spellId: DUO_CARD, duo: { picks: [] } });
     askPick("Chọn quái đồng minh thứ 1 và hành động của nó.");
   }
@@ -5321,7 +5320,6 @@ function PlayPage() {
       holdNotice("Cần 1 quái đồng minh và 1 quái địch.");
       return;
     }
-    playCue("chain");
     setAim({ kind: "spell", index, spellId: RUSH_CARD, duo: { picks: [] } });
     askPick("Chọn 1 quái đồng minh và hành động của nó.");
   }
@@ -5361,7 +5359,6 @@ function PlayPage() {
       apply(castSpell(duel, index, picks[0]));
       return;
     }
-    playCue("chain");
     setAim({ kind: "spell", index, spellId: "qua-trung-thien-su" });
     askPick("Chọn 1 quái bị nhắm đến để trả đòn.");
   }
@@ -5382,7 +5379,6 @@ function PlayPage() {
     // Chữ chủ game đọc cho từng lá; "và chuyển sang…" tách thành dòng riêng như bảng tóm tắt.
     const lines = id === HEART_CARD ? ["Chọn 1 quái thú đồng minh để hồi máu.", "Và chuyển sang trạng thái bất khả xâm phạm."] : ["Chọn 1 quái thú đồng minh để hồi máu."];
     const go = () => {
-      playCue("chain");
       setAim({ kind: "spell", index, spellId: id });
     };
     if (!card || tutorial) {
@@ -6461,7 +6457,6 @@ function PlayPage() {
           apply(castSpell(duel, payload.index, ally.uid));
           return;
         }
-        playCue(wileOf(payload.spellId) === "gust" ? "dispel" : "chain");
         setAim({ kind: "spell", index: payload.index, spellId: payload.spellId });
         return;
       }
@@ -6523,7 +6518,6 @@ function PlayPage() {
           apply(castSpell(duel, payload.index, mark.uid));
           return;
         }
-        playCue("chain");
         setAim({ kind: "spell", index: payload.index, spellId: payload.spellId });
         return;
       }
@@ -6859,6 +6853,13 @@ function PlayPage() {
     };
   }
 
+  /** Chủ game 02/12: glow xanh lá = quái đang có ít nhất một nút bấm được (đánh thường hoặc skill như Lắp ghép), đúng điều kiện nút hiện lên. */
+  function hasButton(uid: string): boolean {
+    if (!duel) return false;
+    const dry = unitRows(rowArgs(uid, () => undefined, () => undefined, () => undefined, true));
+    return Boolean(dry && dry.rows.length > 0);
+  }
+
   /**
    * A button with no target of its own (Cò quay, a skill on the whole enemy side...): does it act on the enemy? Found by
    * a dry run of the button: the enemy side changes, or a window opens for the enemy to answer.
@@ -6956,6 +6957,10 @@ function PlayPage() {
     const row: UnitRow = { ...plain, go: () => withLock(uid, plain.go) };
     const mon = duel ? fieldMon(duel, uid) : null;
     if (!duel || !mon || !confirmUse || tutorial) {
+      row.go();
+      return;
+    }
+    if (row.key === "skip-counter") {
       row.go();
       return;
     }
@@ -9971,7 +9976,7 @@ function PlayPage() {
               alert={!!mon && (monsterAlert(duel, mon, viewer) || mysticAlert(duel, mon, viewer) || (lurkReady(mon) && duel.turn === viewer && duel.step === "main"))}
               lurk={!!mon && lurking(mon)}
               unveil={mon ? unveil[mon.uid] : undefined}
-              ready={!!mon && !frozen && canPlay && !aim && !drag && !pickGuide && attackRound(duel) === viewer && !tired(mon) && !cannotAct(mon) && !(mon.path ?? 0) && mon.cardId !== "chan-ken" && !mon.abroad && !hexLocked(mon)}
+              ready={!!mon && !frozen && canPlay && !drag && !aim && !pickGuide && !swapAsk && !blockLockPick && !duel.pending && ((attackRound(duel) === viewer && !tired(mon) && !cannotAct(mon) && !(mon.path ?? 0) && mon.cardId !== "chan-ken" && !mon.abroad && !hexLocked(mon)) || hasButton(mon.uid))}
               block={!!mon && !frozen && canIntercept && mon.row !== "back" && !isStill(mon.cardId) && !mon.noBlock && !tired(mon) && mon.stun <= 0 && !(mon.path ?? 0) && !(mon.chain ?? 0) && mon.cardId !== "chan-ken" && !mon.abroad && !hexLocked(mon)}
               alertColor={mon ? reactTone(mon.cardId) : undefined}
               forecast={mon ? sight?.mons.get(mon.uid) : undefined}
@@ -10276,7 +10281,6 @@ function PlayPage() {
                                 holdNotice("Chưa có quái nào lao ra chặn hoặc che.");
                                 return;
                               }
-                              playCue("chain");
                               setAim({ kind: "spell", index, spellId: id });
                               return;
                             }
@@ -10294,7 +10298,6 @@ function PlayPage() {
                                 holdNotice("Không có đồng minh nào ra đòn được.");
                                 return;
                               }
-                              playCue("chain");
                               setAim({ kind: "spell", index, spellId: id });
                               return;
                             }
@@ -10867,7 +10870,6 @@ function PlayPage() {
                               holdNotice("Chưa có quái nào lao ra chặn hoặc che.");
                               return;
                             }
-                            playCue("chain");
                             setAim({ kind: "spell", index, spellId: shownSpell.id });
                             return;
                           }
@@ -11383,7 +11385,8 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
   const y: Row[] = [];
   const z: Row[] = [];
   const aimed = (skillIndex: number): ChipSlide => ({ kind: "skill", uid, index: skillIndex });
-  const afford = (cost: number) => Boolean(duel.parley && duel.step === "respond") || you.orb >= cost;
+  // Mê hoặc (chủ game 02/12): Trả đòn 0 mana, mọi kỹ năng hiện dù thiếu mana.
+  const afford = (cost: number) => Boolean(duel.parley && duel.step === "respond") || Boolean(riposte && duel.counterAsk?.uid === uid && duel.counterAsk.gratis) || you.orb >= cost;
   const aimSkill = (skillIndex: number) => setAim({ kind: "skill", uid, index: skillIndex });
   // Chỉ bên giữ kiếm (token tấn công của vòng) được đánh và dùng kỹ năng gây sát thương; Trả đòn thì luôn được.
   const sword = riposte || attackRound(duel) === side;
@@ -11592,6 +11595,8 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
       : []),
     ...y.map((item) => ({ ...item, ...lookOf(item.label, "y") })),
     ...z.map((item) => ({ ...item, ...lookOf(item.label, "z"), ...(item.key === "block" ? { icon: "round-shield", kind: "risk" as const } : {}) })),
+    // Bỏ Trả đòn (chủ game 02/12): cuối hàng, như huỷ thao tác (không phí, không đổi lượt). Đòn cuối cùng không bỏ được.
+    ...(riposte && duel.counterAsk?.uid === uid && duel.rites?.strike !== uid ? [{ key: "skip-counter", label: "Bỏ", go: () => apply(skipCounter(duel)), icon: "huy-bo", kind: "risk" as const }] : []),
   ];
   const soloRed = z.length === 1 && y.length === 0 && !strikeShown;
   return { rows, box, soloRed };

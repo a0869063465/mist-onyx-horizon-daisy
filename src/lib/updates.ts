@@ -1233,6 +1233,10 @@ export const PENDING_NOTES: string[] = [
   "Lá biến hình của Long thần hoàn (Bạch hổ, Cuồng quyền, Phượng hoàng, Nguyệt quang, Kiếm vương, Huy sư, Transform) giờ dùng được cả lúc Long thần đang bị tấn công, đúng như phép siêu tốc.",
   "Long thần hoàn còn 3 máu, thay vì 4. Mưa ma thuật thành phép ngoài giao tranh, chỉ dùng ở lượt chính, không dùng trong giao tranh.",
   "Bảng kết quả cuối trận: ô xấp bài hiện đúng ảnh bìa bộ bài, ảnh avatar chỉ hiện ở icon tròn bên cạnh tên.",
+  "Quái của bạn có skill chủ động bấm được ngay lúc đó, như Lắp ghép của Robot mini, cũng nổi glow xanh lá, không riêng lúc đánh thường.",
+  "Nhóm phép Đa năng tách thành Chuẩn bị, Giải vây, Trang bị. Hồi sinh quái thú sang Phản đòn, Mê hoặc sang Khống chế, Phản nguyền sang Giải vây, Sừng lôi phá sang Trang bị.",
+  "Mê hoặc: quái địch bị kích động đánh vào đồng minh, đồng minh đó được Trả đòn bằng đòn đánh hoặc skill mà không tốn mana. Mê hoặc của Harpie cũng vậy.",
+  "8 loại phép (Môi trường, Phản đòn, Giải trừ, Chuẩn bị, Giải vây, Trang bị, Khống chế, Sát thương) có icon vẽ riêng. Lắp ghép của Robot mini và Gọi bầy của Sangan cũng có icon mới.",
   "Robot mini chọn Lắp ghép: chỉ Long thần hoàn trên sân sáng neon và chọn được, quái khác không còn sáng nhầm.",
   "Quầng xanh lá báo quái còn hành động được chỉ sáng lúc rảnh, tắt khi đang chọn mục tiêu, kéo lá hoặc có bảng hướng dẫn mở.",
   "Khi chọn mục tiêu (đánh thường, skill, phép), sân tối đi và chỉ mục tiêu chọn được còn sáng, kể cả ô Đánh người.",
@@ -1246,6 +1250,9 @@ export const PENDING_NOTES: string[] = [
   "Quái bị Thổi độc, Nguyền rủa (Phù thuỷ rừng đen, Mô voi ma mút), Lão hoá, Bắt Giữ hoặc Kim châm tê liệt hiện icon skill đó giữa lá, có số lượt nếu còn hạn. Bấm icon để xem mô tả skill.",
   "Quái bị Giải giới hoặc ẩm ướt hiện icon riêng giữa lá. Cấm đỡ đòn dùng chung icon với Ngăn chặn phòng ngự. Bấm icon để xem mô tả.",
   "Mê hoặc, Giáp và Vuốt, Roi điện của Harpie: quái bị né đòn chỉ tính là đã hành động trong lượt đó, không còn bị khoá thêm lượt sau.",
+  "Quái dung hợp nhiều sao hơn sao của bạn không tấn công, dùng skill, chặn hay Trả đòn được trong ít nhất 2 lượt, rồi phải chờ tới lượt bạn giữ quyền tấn công mới hành động.",
+  "Sửa tiếng xích sắt của khống chế phát nhầm khi kéo lá phép ra chờ chọn mục tiêu (Bảo hộ, Suối nguồn sinh mệnh, Trái tim của thiên sứ, Song sát, Tấn công thần tốc, Phục kích…). Giờ bước đó không còn tiếng xích.",
+  "Trả đòn giờ có nút Bỏ ở cuối menu hành động của quái: bấm Bỏ là không Trả đòn, không tốn mana và không đổi lượt. Đối thủ máy cũng biết bỏ Trả đòn khi bất lợi hoặc tiếc mana.",
 ];
 
 function remarkOf(notes: string[]) {

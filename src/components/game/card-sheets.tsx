@@ -3,7 +3,7 @@ import { KeywordRow } from "@/components/game/keyword-row";
 import { CardFace, cardText } from "@/components/game/card-face";
 import { CardCarousel } from "@/components/game/card-carousel";
 import { CopyText } from "@/components/game/copy-text";
-import { Glyph, MonsterSheet, type SheetAction, type SheetExtra, type SheetTab } from "@/components/game/monster-sheet";
+import { Glyph, SkillGlyph, MonsterSheet, type SheetAction, type SheetExtra, type SheetTab } from "@/components/game/monster-sheet";
 import { ReactGlyph } from "@/components/game/react-glyph";
 import { OwnPanel } from "@/components/game/own-panel";
 import { OwnBody } from "@/components/game/own-screen";
@@ -49,13 +49,7 @@ export function BalanceLines({ id, newest = false }: { id: string; newest?: bool
 export function spellKindExtra(id: string, gems?: number | string, note?: string): SheetExtra {
   const kind = spellKind(id);
   const spell = spellCard(id);
-  const emblem = kind.react ? (
-    <span className="sk3d-react">
-      <ReactGlyph kind={kind.react} />
-    </span>
-  ) : (
-    <Glyph name={kind.glyph ?? "info"} />
-  );
+  const emblem = <SkillGlyph name={`kind-${kind.key}`} />;
   return {
     key: `kind-${kind.key}`,
     name: kind.label,

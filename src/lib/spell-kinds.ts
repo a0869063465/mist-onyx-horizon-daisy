@@ -1,11 +1,11 @@
 import { spellCard } from "./catalog.ts";
 
 /**
- * Spell kinds (môi trường, phản đòn, giải trừ, đa năng, khống chế, sát thương), shown as one icon per spell on the
+ * Spell kinds (môi trường, phản đòn, giải trừ, chuẩn bị, giải vây, trang bị, khống chế, sát thương), shown as one icon per spell on the
  * deck list and the spell sheet. The icon is the reaction bar's where there is one (`react`), else a game icon
  * (`glyph`); its colour is the reaction bar's colour for that icon. The owner will pick the final icons.
  */
-export type SpellKindKey = "env" | "rebound" | "cleanse" | "multi" | "bind" | "harm";
+export type SpellKindKey = "env" | "rebound" | "cleanse" | "prepare" | "rescue" | "gear" | "bind" | "harm";
 export type SpellKind = {
   key: SpellKindKey;
   label: string;
@@ -17,18 +17,21 @@ export type SpellKind = {
 
 export const SPELL_KINDS: SpellKind[] = [
   { key: "env", label: "Môi trường", glyph: "mountains", tone: "#e0a85a", ids: ["bien-sau", "thao-nguyen", "dat-da", "nui", "rung-ram", "bong-toi", "cu-dia-may-moc", "thanh-dia-thien-su", "nui-dung-nham"] },
-  { key: "rebound", label: "Phản đòn", react: "rebound", tone: "#ff4f93", ids: ["co-may-thoi-gian", "giap-co-khi", "hoan-doi", "la-chan-phan-don", "phuc-kich", "guong-phong-ho", "hop-ma-thuat", "qua-trung-thien-su", "tan-cong-than-toc"] },
-  { key: "cleanse", label: "Giải trừ", react: "block", tone: "#f5c542", ids: ["hap-thu-ma-phap", "mua-ma-thuat", "trai-tim-thien-su", "phan-nguyen", "vong-xoay-bao-ho"] },
-  { key: "multi", label: "Đa năng", react: "buff", tone: "#3ddc6a", ids: ["ke-dao-mo", "mu-ma-phap", "thu-hoi-quai-thu", "guong-ky-uc", "kinh-van-hoa", "bao-ho", "suoi-nguon-sinh-menh", "suoi-nguon-sinh-menh-2", "giap-va-vuot", "thoi-bay", "me-hoac", "roi-dien", "dau-an-phuong-hoang"] },
-  { key: "bind", label: "Khống chế", react: "chain", tone: "#d7d7e2", ids: ["soi-xich-dia-nguc", "thanh-guom-anh-sang", "vong-nguyen-rua-ac-ma", "ngan-chan-phong-ngu"] },
-  { key: "harm", label: "Sát thương", react: "skill", tone: "#4aa8ff", ids: ["sung-loi-pha", "sam-set-tan-the", "virus-an-mon", "don-cuoi-cung", "huy-diet", "bay-thu", "song-sat"] },
+  { key: "rebound", label: "Phản đòn", react: "rebound", tone: "#ff4f93", ids: ["co-may-thoi-gian", "giap-co-khi", "hoan-doi", "la-chan-phan-don", "phuc-kich", "guong-phong-ho", "hop-ma-thuat", "qua-trung-thien-su", "tan-cong-than-toc", "hoi-sinh-quai-thu"] },
+  { key: "cleanse", label: "Giải trừ", react: "block", tone: "#f5c542", ids: ["hap-thu-ma-phap", "mua-ma-thuat", "trai-tim-thien-su", "vong-xoay-bao-ho"] },
+  // Chủ game 02/12: Đa năng tách thành Chuẩn bị, Giải vây, Trang bị. Icon và màu 3 loại mới là tạm, chờ chủ game chọn.
+  { key: "prepare", label: "Chuẩn bị", react: "buff", tone: "#3ddc6a", ids: ["ke-dao-mo", "kinh-van-hoa", "dau-an-phuong-hoang", "guong-ky-uc"] },
+  { key: "rescue", label: "Giải vây", glyph: "angel-wings", tone: "#5fd6c8", ids: ["mu-ma-phap", "thu-hoi-quai-thu", "thoi-bay", "harpie-thoi-bay", "phan-nguyen"] },
+  { key: "gear", label: "Trang bị", glyph: "broadsword", tone: "#b784ff", ids: ["sung-loi-pha", "giap-va-vuot", "harpie-giap-va-vuot", "roi-dien", "harpie-roi-dien", "bao-ho", "suoi-nguon-sinh-menh", "suoi-nguon-sinh-menh-2", "long-than-bach-ho", "long-than-cuong-quyen", "long-than-huy-su", "long-than-transform", "long-than-phuong-hoang", "long-than-nguyet-quang", "long-than-kiem-vuong"] },
+  { key: "bind", label: "Khống chế", react: "chain", tone: "#d7d7e2", ids: ["soi-xich-dia-nguc", "thanh-guom-anh-sang", "vong-nguyen-rua-ac-ma", "ngan-chan-phong-ngu", "me-hoac", "harpie-me-hoac"] },
+  { key: "harm", label: "Sát thương", react: "skill", tone: "#4aa8ff", ids: ["sam-set-tan-the", "virus-an-mon", "don-cuoi-cung", "huy-diet", "bay-thu", "song-sat"] },
 ];
 
-/** The kind of a spell; a spell no kind lists (a new one) counts as an environment if it is one, else Đa năng. */
+/** The kind of a spell; a spell no kind lists (a new one) counts as an environment if it is one, else Chuẩn bị. */
 export function spellKind(id: string): SpellKind {
   const listed = SPELL_KINDS.find((kind) => kind.ids.includes(id));
   if (listed) return listed;
-  return SPELL_KINDS.find((kind) => kind.key === (spellCard(id)?.env ? "env" : "multi")) ?? SPELL_KINDS[0];
+  return SPELL_KINDS.find((kind) => kind.key === (spellCard(id)?.env ? "env" : "prepare")) ?? SPELL_KINDS[0];
 }
 
 /** Spells in kind order (the order of SPELL_KINDS, then each kind's list). */
