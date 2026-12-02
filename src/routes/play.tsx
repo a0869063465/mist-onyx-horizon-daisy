@@ -998,6 +998,9 @@ const STAB_SKILLS = new Set([
   "rong-con:0", "rong-ngan-tuoi:0", // Hơi thở rồng
   "kiem-si-lua-thieng:0", // Vệt lửa
   "con-thinh-no-cua-hai-vuong:2", // Cơn thịnh nộ của hải thần
+  "mat-do-tan-pha:0", "rong-ac-ma:0", // Cầu lửa địa ngục, Hoả cầu địa ngục
+  "kiem-si-lua-thieng:1", "kiem-si-lua-thieng:2", // Truy cùng diệt tận, Hoả thần long
+  "ma-dao-si:0", // Ma đạn
 ]);
 /** Ném phải lùi xa lấy đà hơn đòn lao (đánh thường lùi ~15% quãng): lùi 25% quãng tới mục tiêu trong STAB_WIND ms, thúc ra trước 12% quãng
  *  trong STAB_HIT ms (không bay tới mục tiêu), rồi lui chậm về ô trong STAB_EASE ms (khớp CSS `.is-ease`). 400+200+110 = ROUSE_MS gần đúng. */
@@ -1006,6 +1009,20 @@ const STAB_PUSH = 0.12;
 const STAB_WIND = 200;
 const STAB_HIT = 110;
 const STAB_EASE = 380;
+/** Mắt xanh huỷ diệt: đòn đánh thường xong thì lùi lấy đà, thúc ra rồi laser mới bắn (STAB_WIND + STAB_HIT ms chờ trước tia). */
+const GAZE_WINDUP = STAB_WIND + STAB_HIT;
+/** Hướng và quãng từ ô quái tới điểm nhắm (cùng đơn vị với `rouse`): để lùi/thúc theo hướng đó. */
+function stabVector(duel: Duel, uid: string, aim: { x: number; y: number }, viewer: Side): { far: number; unit: { x: number; y: number } } | null {
+  const seat = seatOf(duel, uid);
+  if (!seat) return null;
+  const home = SLOT_BOX[screenSide(seat.side, viewer)][seat.index];
+  const from = { x: home.x + home.w / 2, y: home.y + home.h / 2 };
+  const dx = aim.x - from.x;
+  const dy = (aim.y - from.y) / boardAspect();
+  const far = Math.hypot(dx, dy);
+  if (far < 1) return null;
+  return { far, unit: { x: ((dx / far) * 100) / home.w, y: (((dy / far) * boardAspect()) * 100) / home.h } };
+}
 
 /** K5: a normal attack that asks first: only a monster whose attack has a condition of its own (chủ game 14/11). */
 function attackTerms(mon: FieldMon): string | null {
@@ -3621,7 +3638,15 @@ function PlayPage() {
     const strikerNow = strikeUid(prev);
     const lateFlare = passiveFlare.length > 0 && !duel.pending && Boolean(strikerNow) && passiveFlare.every((uid) => uid === strikerNow);
     const flareLag = lateFlare ? STRIKE_FLARE_LAG : 0;
-    const pre = cannon ? CANNON_MS : rouse ? ROUSE_MS : passiveFlare.length && !lateFlare ? FLARE_MS : 0;
+    // Mắt xanh huỷ diệt (chủ game 02/12): laser bắn sau đòn đánh thường, quái lùi lấy đà rồi thúc ra trước khi tia đi (GAZE_WINDUP).
+    const gazeShot = (() => {
+      const was = prev.pending?.kind === "face" || prev.pending?.kind === "melee" ? prev.pending : null;
+      if (quiet || tutorial || !was || duel.pending?.kind === "face" || duel.pending?.kind === "melee") return null;
+      const mon = fieldMon(prev, was.attacker);
+      if (!mon?.gaze || mon.horn || duel.fx === prev.fx || !/sát thương phép|sát thương chuẩn/.test(duel.live)) return null;
+      return was.attacker;
+    })();
+    const pre = cannon ? CANNON_MS : rouse ? ROUSE_MS : gazeShot ? GAZE_WINDUP : passiveFlare.length && !lateFlare ? FLARE_MS : 0;
     if (passiveFlare.length) {
       const held: Record<string, number> = {};
       const stats: Record<string, { atk: number; def: number; mdef: number }> = {};
@@ -4236,6 +4261,16 @@ function PlayPage() {
       const hit = drops[0];
       const to = hit ?? (attackWas.kind === "melee" ? slotPoint(prev, attackWas.defender, viewerNow) : aimPoint(prev, attackWas, viewerNow));
       if (from && to) fxAt({ t: "laser", x1: from.x, y1: from.y, x2: to.x, y2: to.y });
+      const gazeMove = gazeShot && to ? stabVector(prev, gazeShot, to, viewerNow) : null;
+      if (gazeShot && gazeMove) {
+        const uid = gazeShot;
+        const tone = SKILL_GLOW.active;
+        const go = (phase: "pull" | "stab" | "ease", x: number, y: number) => setThrust((now) => (now === null || now.uid === uid ? { uid, x, y, phase, tone } : now));
+        go("pull", -gazeMove.unit.x * gazeMove.far * STAB_PULL, -gazeMove.unit.y * gazeMove.far * STAB_PULL);
+        window.setTimeout(() => go("stab", gazeMove.unit.x * gazeMove.far * STAB_PUSH, gazeMove.unit.y * gazeMove.far * STAB_PUSH), STAB_WIND);
+        window.setTimeout(() => go("ease", 0, 0), GAZE_WINDUP);
+        window.setTimeout(() => setThrust((now) => (now?.uid === uid && now.phase === "ease" ? null : now)), GAZE_WINDUP + STAB_EASE + 40);
+      }
       const boltAt = to ?? hit;
       laserTimers.current.push(window.setTimeout(() => {
         cueAt("boltSmall");
@@ -4681,7 +4716,7 @@ function PlayPage() {
         const step = LASER_MS / n;
         for (let i = 1; i <= n; i += 1) {
           const hp = drop.from - i;
-          laserTimers.current.push(window.setTimeout(() => setLaserHp((cur) => ({ ...cur, [drop.key]: hp })), Math.round(i * step)));
+          laserTimers.current.push(window.setTimeout(() => setLaserHp((cur) => ({ ...cur, [drop.key]: hp })), Math.round(i * step) + (gazeShot ? pre : 0)));
         }
       }
     } else setLaserHp((cur) => (Object.keys(cur).length ? {} : cur));
@@ -4745,7 +4780,7 @@ function PlayPage() {
       };
       const beamed = shown.falls.filter((fall) => fall.laser);
       const rest = shown.falls.filter((fall) => !fall.laser);
-      if (beamed.length) arm(beamed, LASER_MS);
+      if (beamed.length) arm(beamed, LASER_MS + (gazeShot ? pre : 0));
       if (rest.length) arm(rest, pre + Math.max(0, wait) + Math.max(0, ...rest.map((fall) => fall.hold ?? 0)));
     }
     if (shown.burst) {
