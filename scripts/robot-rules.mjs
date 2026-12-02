@@ -249,7 +249,7 @@ test("Long thần rời sân: Robot đang lắp về tay (lá mới, đủ máu)
   assert.equal(after.players[0].field.some((m) => m?.cardId === R), false);
   const back = after.players[0].reserve.find((c) => c.id === R);
   assert.ok(back);
-  assert.equal(back.hp, 3);
+  assert.equal(back.hp, 2);
 });
 
 await server.close();

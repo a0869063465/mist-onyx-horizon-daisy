@@ -2875,12 +2875,12 @@ test("Transform (A1): lá Long thần hoàn trên tay thành Transform khi trên
 });
 
 test("Long thần hoàn bị Giải giới: không mời Biến hoá, đổi dạng không có Linh hoạt", () => {
-  // Công gốc của Long thần hoàn là 3 (main 01/12): Giải giới đưa về chỉ số gốc, nên kiểm công vẫn 3, không +1 Linh hoạt.
-  let s = board({ 0: ["long-than-hoan", { atk: 3, hp: 3, maxHp: 4, dragon: { last: 1 } }] }, { 0: ["may-chem", {}] });
+  // Công gốc của Long thần hoàn là 2 (chủ game 02/12): Giải giới đưa về chỉ số gốc, nên kiểm công vẫn 2, không +1 Linh hoạt.
+  let s = board({ 0: ["long-than-hoan", { atk: 2, hp: 3, maxHp: 4, dragon: { last: 1 } }] }, { 0: ["may-chem", {}] });
   s = { ...s, players: s.players.map((p, i) => ({ ...p, orb: 3, flask: 0, stars: 2, hand: i === 0 ? [D.DRAGON_CARDS.tiger] : [], tolls: [] })) };
   s = D.disarmMon(s, 0, uid(s, 0, 0), "Giải giới");
   const cast = D.castSpell(s, 0, null);
-  assert.equal(at(cast, 0, 0).atk, 3, "không +1 công: " + cast.live);
+  assert.equal(at(cast, 0, 0).atk, 2, "không +1 công: " + cast.live);
   assert.equal(at(cast, 0, 0).hp, 3, "không hồi");
   const next = closeRound(closeRound(cast));
   assert.ok(true, next.live);
