@@ -5183,7 +5183,6 @@ function PlayPage() {
       holdNotice("Chưa có đồng minh nào bị kỹ năng nhắm.");
       return;
     }
-    playCue("chain");
     setAim({ kind: "spell", index, spellId: "hop-ma-thuat", ...(allies.length === 1 ? { from: allies[0] } : {}) });
     holdNotice(allies.length === 1 ? "Chọn quái đối thủ để đổi chỗ." : "Chọn đồng minh đang bị nhắm.");
   }
@@ -5310,7 +5309,6 @@ function PlayPage() {
       holdNotice("Cần ít nhất 2 quái đồng minh và 1 quái địch.");
       return;
     }
-    playCue("chain");
     setAim({ kind: "spell", index, spellId: DUO_CARD, duo: { picks: [] } });
     askPick("Chọn quái đồng minh thứ 1 và hành động của nó.");
   }
@@ -5321,7 +5319,6 @@ function PlayPage() {
       holdNotice("Cần 1 quái đồng minh và 1 quái địch.");
       return;
     }
-    playCue("chain");
     setAim({ kind: "spell", index, spellId: RUSH_CARD, duo: { picks: [] } });
     askPick("Chọn 1 quái đồng minh và hành động của nó.");
   }
@@ -5361,7 +5358,6 @@ function PlayPage() {
       apply(castSpell(duel, index, picks[0]));
       return;
     }
-    playCue("chain");
     setAim({ kind: "spell", index, spellId: "qua-trung-thien-su" });
     askPick("Chọn 1 quái bị nhắm đến để trả đòn.");
   }
@@ -5382,7 +5378,6 @@ function PlayPage() {
     // Chữ chủ game đọc cho từng lá; "và chuyển sang…" tách thành dòng riêng như bảng tóm tắt.
     const lines = id === HEART_CARD ? ["Chọn 1 quái thú đồng minh để hồi máu.", "Và chuyển sang trạng thái bất khả xâm phạm."] : ["Chọn 1 quái thú đồng minh để hồi máu."];
     const go = () => {
-      playCue("chain");
       setAim({ kind: "spell", index, spellId: id });
     };
     if (!card || tutorial) {
@@ -6461,7 +6456,6 @@ function PlayPage() {
           apply(castSpell(duel, payload.index, ally.uid));
           return;
         }
-        playCue(wileOf(payload.spellId) === "gust" ? "dispel" : "chain");
         setAim({ kind: "spell", index: payload.index, spellId: payload.spellId });
         return;
       }
@@ -6523,7 +6517,6 @@ function PlayPage() {
           apply(castSpell(duel, payload.index, mark.uid));
           return;
         }
-        playCue("chain");
         setAim({ kind: "spell", index: payload.index, spellId: payload.spellId });
         return;
       }
@@ -10283,7 +10276,6 @@ function PlayPage() {
                                 holdNotice("Chưa có quái nào lao ra chặn hoặc che.");
                                 return;
                               }
-                              playCue("chain");
                               setAim({ kind: "spell", index, spellId: id });
                               return;
                             }
@@ -10301,7 +10293,6 @@ function PlayPage() {
                                 holdNotice("Không có đồng minh nào ra đòn được.");
                                 return;
                               }
-                              playCue("chain");
                               setAim({ kind: "spell", index, spellId: id });
                               return;
                             }
@@ -10874,7 +10865,6 @@ function PlayPage() {
                               holdNotice("Chưa có quái nào lao ra chặn hoặc che.");
                               return;
                             }
-                            playCue("chain");
                             setAim({ kind: "spell", index, spellId: shownSpell.id });
                             return;
                           }

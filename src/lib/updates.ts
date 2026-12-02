@@ -1246,6 +1246,7 @@ export const PENDING_NOTES: string[] = [
   "Giật kiểu ném áp thêm cho Cầu lửa địa ngục (Mắt đỏ tàn phá), Hoả cầu địa ngục (Rồng ác ma), Truy cùng diệt tận và Hoả thần long (Kiếm sĩ lửa thiêng), Ma đạn (Ma đạo sĩ). Mắt xanh huỷ diệt lùi lấy đà rồi thúc ra trước khi tia sáng huỷ diệt bắn.",
   "Trả đòn bằng đòn đánh thường có đủ hiệu ứng như lúc chủ động: quái lùi lấy đà, lao vào kẻ vừa đánh, va chạm và nổ, số sát thương bay lên.",
   "Quái dung hợp nhiều sao hơn sao của bạn không tấn công, dùng skill, chặn hay Trả đòn được trong ít nhất 2 lượt, rồi phải chờ tới lượt bạn giữ quyền tấn công mới hành động.",
+  "Sửa tiếng xích sắt của khống chế phát nhầm khi kéo lá phép ra chờ chọn mục tiêu (Bảo hộ, Suối nguồn sinh mệnh, Trái tim của thiên sứ, Song sát, Tấn công thần tốc, Phục kích…). Giờ bước đó không còn tiếng xích.",
 ];
 
 function remarkOf(notes: string[]) {
