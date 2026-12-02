@@ -14205,6 +14205,7 @@ img, video, canvas, svg { -webkit-user-drag: none; user-drag: none; }
    về phía mục tiêu trước khi hiệu ứng của kỹ năng bay đi. */
 .slot.is-rouse,
 .slot.is-cast { z-index: 12; }
+.slot.is-rouse { transition: transform 240ms cubic-bezier(0.3, 0, 0.35, 1); }
 .slot.is-rouse .field-unit { animation: rouse-up 400ms cubic-bezier(0.2, 0.8, 0.3, 1) both; }
 @keyframes rouse-up {
   0% { transform: scale(1); filter: brightness(1); }
