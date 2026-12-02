@@ -1234,6 +1234,7 @@ export const PENDING_NOTES: string[] = [
   "Long thần hoàn còn 3 máu, thay vì 4. Mưa ma thuật thành phép ngoài giao tranh, chỉ dùng ở lượt chính, không dùng trong giao tranh.",
   "Bảng kết quả cuối trận: ô xấp bài hiện đúng ảnh bìa bộ bài, ảnh avatar chỉ hiện ở icon tròn bên cạnh tên.",
   "Robot mini chọn Lắp ghép: chỉ Long thần hoàn trên sân sáng neon và chọn được, quái khác không còn sáng nhầm.",
+  "Quầng xanh lá báo quái còn hành động được chỉ sáng lúc rảnh, tắt khi đang chọn mục tiêu, kéo lá hoặc có bảng hướng dẫn mở.",
 ];
 
 function remarkOf(notes: string[]) {
