@@ -6389,7 +6389,7 @@ function PlayPage() {
         you.field.some((unit) => unit?.uid === (pending.kind === "melee" ? pending.defender : pending.target)),
     );
     if (reactEl && payload.kind === "unit" && duel.hold?.priority === viewer) {
-      if (pending?.kind === "face" || coverBack) offerBlock(payload.uid);
+      if (pending?.kind === "face" || coverBack || faceShot) offerBlock(payload.uid);
       else if (frontHit) holdNotice("Hàng trước tự chịu, không ai chặn hộ.");
       return;
     }
@@ -6397,7 +6397,8 @@ function PlayPage() {
       holdNotice("Hàng trước tự chịu, không ai chặn hộ.");
       return;
     }
-    const intercept = responding && duel.hold?.priority === viewer && (pending?.kind === "face" || coverBack);
+    // Skill đánh thẳng người chơi (Cầu sấm, Ma đạn) chặn như đòn vào người: thả quái lên dòng flow là chặn được (chủ game 02/12).
+    const intercept = responding && duel.hold?.priority === viewer && (pending?.kind === "face" || coverBack || faceShot);
     if (intercept && pending) {
       const attackerUid = "attacker" in pending ? pending.attacker : "caster" in pending ? pending.caster : "";
       let onFlow = false;

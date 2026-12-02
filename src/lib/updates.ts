@@ -1212,6 +1212,7 @@ export const PENDING_NOTES: string[] = [
   "Thêm Sangan và Gọi bầy: khi ra sân, bỏ 1 lá để rút tối đa 2 quái 1 sao khác tên. Hiến tế Sangan để triệu hồi thêm 1 quái 1 sao miễn phí, mana của nó vẫn tính vào mộ mana.",
   "Sangan: dòng tóm tắt Gọi bầy gọn hơn, chọn quái xong thì lá hiện giữa màn hình với hai mũi tên hàng trước và hàng sau bên dưới, như triệu hồi thường.",
   "Song sát và Tấn công thần tốc: chọn quái đồng minh và hành động của nó trước, rồi mới chọn quái địch. Hành động không hợp lệ hoặc thiếu mana thì ẩn.",
+  "Kéo quái lên giữa dòng flow của Cầu sấm hoặc Ma đạn bắn vào người chơi là chặn được, không cần kéo xuống tận sát người chơi.",
 ];
 
 function remarkOf(notes: string[]) {
