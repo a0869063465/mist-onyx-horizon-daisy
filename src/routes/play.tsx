@@ -1559,7 +1559,9 @@ function spellDragLive(id: string, duel: Duel, viewer: Side, index = -1) {
   const tolled = !free && index >= 0 && Boolean(you.tolls?.[index]);
   if (!card || !tollOk(free ? 0 : card.gems, tolled, you.orb, you.flask)) return false;
   if (isSpring(id)) return springLive(duel, viewer, id);
-  if (ANSWER_SPELLS.has(id) && ((id !== "phan-nguyen" && id !== TRAP_CARD && id !== REVIVE_CARD && id !== PRISM_CARD) || duel.step === "respond")) {
+  // Chủ game 02/12: lá siêu tốc/phản ứng dùng được thì glow xanh lá ở cả lượt chính (đi tiếp xuống kiểm tra lượt chính);
+  // lá chỉ có nghĩa lúc đáp (Phục kích, Hoán đổi…) thì `slowUsable` trả không nên vẫn không sáng bên ngoài.
+  if (ANSWER_SPELLS.has(id) && duel.step === "respond") {
     if (duel.step !== "respond" || duel.hold?.priority !== viewer) return false;
     if (!spellCanAnswer(id, duel) || !answerPayoff(id, duel, viewer)) return false;
     if (id === "hoan-doi") return canCastSwap(duel, viewer);
@@ -2515,7 +2517,7 @@ function PlayPage() {
   /** Last tap on a monster of the field: a second tap within DOUBLE_TAP opens its sheet (chủ game 02/11). */
   const fieldTap = useRef<{ uid: string; at: number } | null>(null);
   const scratch = useRef<Scratch>(freshScratch());
-  const matchRef = useRef<{ id: string; startedAt: number; decks: OpeningDecks | null; saved: boolean } | null>(null);
+  const matchRef = useRef<{ id: string; startedAt: number; decks: OpeningDecks | null; machine?: string | null; saved: boolean } | null>(null);
   const starTimer = useRef(0);
   // Lá bốc bay từ xấp lên tay (chủ game 30/10).
   const [flights, setFlights] = useState<DrawFlight[]>([]);
@@ -2802,7 +2804,7 @@ function PlayPage() {
       const next = mode === "test" ? (loadTestDuel() ?? openingDraw(createDuel(loadDeck(), "test"))) : newMatch(mode);
       if (next.mode === "ai" && next.step === "main" && next.winner === null) {
         warmMatchHistory();
-        matchRef.current = { id: newMatchId(), startedAt: Date.now(), decks: openingDecks(next.players), saved: false };
+        matchRef.current = { id: newMatchId(), startedAt: Date.now(), decks: openingDecks(next.players), machine: next.machine ?? null, saved: false };
       } else matchRef.current = null;
       setDuel(next);
       return;
@@ -5461,7 +5463,7 @@ function PlayPage() {
     const next = newMatch(duel.mode);
     if (next.mode === "ai" && next.step === "main" && next.winner === null) {
       warmMatchHistory();
-      matchRef.current = { id: newMatchId(), startedAt: Date.now(), decks: openingDecks(next.players), saved: false };
+      matchRef.current = { id: newMatchId(), startedAt: Date.now(), decks: openingDecks(next.players), machine: next.machine ?? null, saved: false };
     } else matchRef.current = null;
     apply(next);
   }
@@ -6848,7 +6850,9 @@ function PlayPage() {
         put(useSkill(duel, id, null, 2));
       },
       onLure: lure,
-      onSangan: dry ? undefined : (id) => {
+      // Chạy thử (dry) vẫn phải có nút Gọi bầy để glow xanh lá sáng; bấm thật mới mở bảng chọn.
+      onSangan: (id) => {
+        if (dry) return;
         setAim(null);
         setSanganPick({ uid: id });
       },
@@ -9981,7 +9985,7 @@ function PlayPage() {
               alert={!!mon && (monsterAlert(duel, mon, viewer) || mysticAlert(duel, mon, viewer) || (lurkReady(mon) && duel.turn === viewer && duel.step === "main"))}
               lurk={!!mon && lurking(mon)}
               unveil={mon ? unveil[mon.uid] : undefined}
-              ready={!!mon && !frozen && canPlay && !drag && !aim && !pickGuide && !swapAsk && !blockLockPick && !duel.pending && ((attackRound(duel) === viewer && !tired(mon) && !cannotAct(mon) && !(mon.path ?? 0) && mon.cardId !== "chan-ken" && !mon.abroad && !hexLocked(mon)) || hasButton(mon.uid))}
+              ready={!!mon && !frozen && canPlay && !drag && !aim && !pickGuide && !swapAsk && !blockLockPick && !duel.pending && ((attackRound(duel) === viewer && !tired(mon) && !cannotAct(mon) && !(mon.path ?? 0) && mon.cardId !== "chan-ken" && !mon.abroad && !hexLocked(mon) && (visibleStats(mon, duel.players[viewer].field).atk > 0 || boulder(mon))) || hasButton(mon.uid))}
               block={!!mon && !frozen && canIntercept && mon.row !== "back" && !isStill(mon.cardId) && !mon.noBlock && !tired(mon) && mon.stun <= 0 && !(mon.path ?? 0) && !(mon.chain ?? 0) && mon.cardId !== "chan-ken" && !mon.abroad && !hexLocked(mon)}
               alertColor={mon ? reactTone(mon.cardId) : undefined}
               forecast={mon ? sight?.mons.get(mon.uid) : undefined}
@@ -10359,7 +10363,17 @@ function PlayPage() {
                   ) : stage.mode === "menu" ? (
                     stageActs.map((act) => <ActionButton key={act.key} action={act} mini />)
                   ) : (
-                    <p className="stage-none">{tr("Chưa triệu hồi được.")}</p>
+                    <p className="stage-none">
+                      {(() => {
+                        // Chủ game 02/12: nói rõ vì sao chưa triệu hồi được: thiếu mana, thiếu sao hoặc hết lượt triệu hồi.
+                        const sc = monsterCard(stage.id);
+                        if (!sc) return tr("Chưa triệu hồi được.");
+                        if (you.orb < sc.gems) return <>{tr("Cần")} {sc.gems} <i className="mana-gem stage-need" /> {tr("để triệu hồi")}</>;
+                        if (you.stars < sc.stars) return <>{tr("Cần")} {sc.stars} <i className="stage-need-star">★</i> {tr("để triệu hồi")}</>;
+                        if (you.summons >= 1) return tr("Đã hết lượt triệu hồi.");
+                        return tr("Chưa triệu hồi được.");
+                      })()}
+                    </p>
                   )}
                 </div>
               }

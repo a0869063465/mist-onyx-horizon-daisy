@@ -558,6 +558,8 @@ export const BALANCE_LOG: BalanceEntry[] = [
   { id: "robot-mini", at: "2026-12-01", wave: 46, tone: "shift", stats: { atk: { from: 2, to: 0 }, def: { from: 0, to: 2 }, mdef: { from: 0, to: 2 }, hp: { from: 1, to: 3 } }, notes: ["Cứu bồ: triệu hồi thêm Long thần hoàn hoặc Robot mini khi lá kia trên sân", "Thêm skill Lắp ghép"] },
   { id: "long-than-hoan", at: "2026-12-01", wave: 46, tone: "up", stats: { atk: { from: 2, to: 3 } } },
   { id: "long-than-hoan", at: "2026-12-01", wave: 46, tone: "down", stats: { hp: { from: 4, to: 3 } } },
+  { id: "long-than-hoan", at: "2026-12-02", wave: 46, tone: "down", stats: { atk: { from: 3, to: 2 } } },
+  { id: "robot-mini", at: "2026-12-02", wave: 46, tone: "down", stats: { hp: { from: 3, to: 2 } } },
   { id: "mua-ma-thuat", at: "2026-12-01", wave: 46, tone: "shift", stats: {}, notes: ["Thành phép ngoài giao tranh"] },
 ];
 

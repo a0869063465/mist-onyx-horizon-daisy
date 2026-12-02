@@ -306,7 +306,7 @@ export const MONSTERS: MonsterCard[] = [
     "atk": 0,
     "def": 2,
     "mdef": 2,
-    "hp": 3,
+    "hp": 2,
     "art": "robot-mini"
   },
   {
@@ -476,7 +476,7 @@ export const MONSTERS: MonsterCard[] = [
     "stars": 2,
     "gems": 1,
     "skill": "**__Biến hoá__**:\nKhi ra sân, chọn 1 trong 3 lá phép tạo trên tay để biến hình.\n(Khi ngươi đạt đủ 3 sao sẽ có thêm 3 dạng biến hình nữa, và được nâng cấp thêm 1 công 2 máu)\n\n**__Linh hoạt__**:\nMỗi lần đổi dạng, long thần hồi 1 máu, nhận 1 công dùng cho lần tấn công tiếp theo.\n\nLưu ý: Các lá phép biến hình sẽ biến đổi hình dáng của long thần, và ban hiệu ứng ngay lập tức.\nLong thần sẽ trở về các chỉ số gốc sau khi nó tấn công xong.",
-    "atk": 3,
+    "atk": 2,
     "def": 1,
     "mdef": 1,
     "hp": 3,
