@@ -54,7 +54,7 @@ import { newMatchId, noteFinishedAi, openingDecks, warmMatchHistory, type Openin
 import { MatchMenu } from "@/components/game/match-menu";
 import { setLang, tr, useLang } from "@/lib/i18n";
 import { pollRoom, pushDuel, type NetSeat } from "@/lib/net-room";
-import { MACHINE, withMachine } from "@/lib/machines";
+import { pickMachine, withMachine } from "@/lib/machines";
 import { AttackEmblem } from "@/components/game/attack-emblem";
 import { BoxFx, type BoxSpot } from "@/components/game/box-fx";
 import { DeckPile, SHUFFLE_MS } from "@/components/game/deck-pile";
@@ -340,8 +340,9 @@ function fallenSea(prev: Duel, next: Duel, viewer: Side): string[] {
 /** A new match of this mode; Vs Máy plays máy chung's own deck (chủ game 22/10), shown with its name and group. */
 function newMatch(mode: Duel["mode"]): Duel {
   const deck = loadDeck();
-  const duel = createDuel(deck, mode, mode === "ai" ? MACHINE : undefined);
-  return mode === "ai" ? withMachine(duel, MACHINE, ownFace(deck)) : duel;
+  const machine = mode === "ai" ? pickMachine() : undefined;
+  const duel = createDuel(deck, mode, machine);
+  return machine ? withMachine(duel, machine, ownFace(deck)) : duel;
 }
 
 function veilSlain(prev: Duel, next: Duel, viewer: Side): boolean {

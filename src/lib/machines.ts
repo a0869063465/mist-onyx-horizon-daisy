@@ -2,13 +2,22 @@ import { monsterCard } from "./catalog.ts";
 import type { Duel, DuelFace } from "./duel.ts";
 import { ENV_KINDS } from "./env-kinds.ts";
 import { PACK } from "./shop.ts";
+import { FUSION_DECK, LONG_THAN_DECK } from "./gift-decks.ts";
 
 /**
  * The computer's own decks for Vs Máy (chủ game 22/10). Later each machine has a theme and its own pack; for now there
  * is one, máy chung: the old Lv 1 Meta deck with Máy chém in place of Ma đạo sĩ, Sấm sét tận thế left out and Thảo
  * nguyên as its environment, all real cards. Winning against the same machine 3 times gives a card of its pack.
  */
-export type Machine = { id: string; name?: string; monsters: string[]; spells: string[]; pack: string };
+export type Machine = {
+  id: string;
+  name?: string;
+  monsters: string[];
+  spells: string[];
+  pack: string;
+  /** Người cầm bộ này (chủ game 02/12): tên hiện ra và ảnh trong public/ui/avatar/rival; không có thì tên Nhật ngẫu nhiên. */
+  who?: { name: string; avatar: string };
+};
 
 /** [id, số bản] → danh sách lặp id (bộ nhiều bản). */
 function copies(list: [string, number][]): string[] {
@@ -20,6 +29,7 @@ export const MACHINES: Machine[] = [
   {
     id: "khoi-dau",
     name: "Khởi đầu",
+    who: { name: "Ushio", avatar: "rival-tetsu-ushio" },
     monsters: copies([
       ["hoa-an-thit-nguoi", 3],
       ["khong-lo-mot-mat", 3],
@@ -73,7 +83,19 @@ export const MACHINES: Machine[] = [
   },
 ];
 
+// Wataru cầm bộ Long thần, Panik cầm bộ Fusion (chủ game 02/12). Phần thưởng thắng giữ như cũ (PACK chung).
+MACHINES.push(
+  { id: "wataru", name: LONG_THAN_DECK.name, who: { name: "Wataru", avatar: "rival-wataru" }, monsters: [...LONG_THAN_DECK.monsters], spells: [...LONG_THAN_DECK.spells], pack: PACK.id },
+  { id: "panik", name: FUSION_DECK.name, who: { name: "Panik", avatar: "rival-panik" }, monsters: [...FUSION_DECK.monsters], spells: [...FUSION_DECK.spells], pack: PACK.id },
+);
+
 export const MACHINE = MACHINES[0];
+
+/** Mỗi trận Vs Máy bốc ngẫu nhiên một trong ba: Ushio (Khởi đầu), Wataru (Long thần), Panik (Fusion). */
+const DRAWN = ["khoi-dau", "wataru", "panik"];
+export function pickMachine(rng: () => number = Math.random): Machine {
+  return machineOf(DRAWN[Math.floor(rng() * DRAWN.length)]) ?? MACHINE;
+}
 
 export function machineOf(id: string | null | undefined): Machine | null {
   return MACHINES.find((machine) => machine.id === id) ?? null;
@@ -151,7 +173,8 @@ export function randomMachineName(rng: () => number = Math.random): string {
 
 export function machineFace(machine: Machine, rng: () => number = Math.random): DuelFace {
   return {
-    name: NAMES[Math.floor(rng() * NAMES.length)],
+    name: machine.who?.name ?? NAMES[Math.floor(rng() * NAMES.length)],
+    ...(machine.who ? { avatar: machine.who.avatar } : {}),
     deck: machine.name ?? machineGroup(machine),
     cover: machineChampion(machine),
     cards: { monsters: [...machine.monsters], spells: [...machine.spells] },

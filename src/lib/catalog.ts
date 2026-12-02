@@ -1570,6 +1570,8 @@ export function spellSrc(id: string): string {
 
 export function artSrc(id: string, level = 1): string {
   // Avatar người chơi (chủ game 30/11): "avatar:<tên>" đứng chỗ ảnh bìa để mọi nơi hiện ảnh đại diện đều tự dùng.
+  // Đối thủ máy (chủ game 02/12): "avatar:rival-<tên>" là ảnh trong public/ui/avatar/rival.
+  if (id.startsWith("avatar:rival-")) return `/ui/avatar/rival/${id.slice(13).replace(/[^a-z0-9-]/g, "")}.webp`;
   if (id.startsWith("avatar:")) return `/ui/avatar/player/${id.slice(7).replace(/[^a-z0-9-]/g, "")}.webp`;
   const card = monsterCard(id);
   if (card?.picture) {
