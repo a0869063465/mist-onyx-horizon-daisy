@@ -993,9 +993,12 @@ const STRIKE_FLARE_LAG = 700;
 const ROUSE_CAST = 400;
 /** Skill sát thương đơn mục tiêu giật kiểu "lùi rồi thúc" (chủ game 02/12). Mẫu đầu tiên: Cầu sấm của Phù thuỷ tí hon (id:số skill). */
 const STAB_SKILLS = new Set(["phu-thuy-ti-hon:0"]);
-/** Độ lùi, độ thúc (% bảng, cũ nhích 2,6; theo hướng mục tiêu) và thời gian lui chậm về ô (ms; khớp CSS `.is-ease`). */
-const STAB_PULL = 2.5;
-const STAB_PUSH = 6;
+/** Ném phải lùi xa lấy đà hơn đòn lao (đánh thường lùi ~15% quãng): lùi 25% quãng tới mục tiêu trong STAB_WIND ms, thúc ra trước 12% quãng
+ *  trong STAB_HIT ms (không bay tới mục tiêu), rồi lui chậm về ô trong STAB_EASE ms (khớp CSS `.is-ease`). 400+200+110 = ROUSE_MS gần đúng. */
+const STAB_PULL = 0.25;
+const STAB_PUSH = 0.12;
+const STAB_WIND = 200;
+const STAB_HIT = 110;
 const STAB_EASE = 380;
 
 /** K5: a normal attack that asks first: only a monster whose attack has a condition of its own (chủ game 14/11). */
@@ -3596,7 +3599,7 @@ function PlayPage() {
       // về mục tiêu như bắn ra thứ bay tới, rồi lui chậm dần về ô. Lá vẫn ở trong ô của nó.
       const stab = STAB_SKILLS.has(`${mon.cardId}:${index}`) && far >= 1;
       const unit = far < 1 ? { x: 0, y: 0 } : { x: ((dx / far) * 100) / home.w, y: (((dy / far) * boardAspect()) * 100) / home.h };
-      return { uid, from, jolt, stab, unit, ang: far < 1 ? undefined : Math.atan2(dy, dx), tone };
+      return { uid, from, jolt, stab, unit, far, ang: far < 1 ? undefined : Math.atan2(dy, dx), tone };
     })();
     // Nội tại tự kích hoạt (chủ game 30/11): loé sáng xong mới chạy hiệu ứng tác dụng (số bay, video buff/hồi máu), như skill chủ
     // động. Chỉ giữ khi quái loé thật sự được tăng chỉ số; máu trên lá giữ số cũ tới hết loé.
@@ -3651,16 +3654,17 @@ function PlayPage() {
       else emitFx(event);
     };
     if (rouse) {
-      const { uid, jolt, tone, stab, unit } = rouse;
+      const { uid, jolt, tone, stab, unit, far } = rouse;
       setThrust({ uid, x: 0, y: 0, phase: "rouse", tone });
       if (stab) {
-        // Lùi (STAB_PULL) -> thúc (STAB_PUSH) -> lui chậm dần về ô (STAB_EASE). Hiệu ứng skill bay ra ở ROUSE_MS, lúc quái còn đang lui.
+        // Ném: lùi xa lấy đà (STAB_PULL x quãng tới mục tiêu, chậm hơn đà lao của đánh thường) -> thúc mạnh ra trước (STAB_PUSH) lúc vật
+        // ném rời tay (hiệu ứng skill bay ra ở ROUSE_MS) -> vật còn bay thì quái mới lui chậm dần về ô (STAB_EASE).
         const at = (ms: number, phase: "pull" | "stab" | "ease", x: number, y: number) =>
           window.setTimeout(() => setThrust((now) => (now?.uid === uid && now.phase !== undefined && now.phase !== "back" && now.phase !== "ram" ? { uid, x, y, phase, tone } : now)), ms);
-        at(ROUSE_CAST, "pull", -unit.x * STAB_PULL, -unit.y * STAB_PULL);
-        at(ROUSE_CAST + 120, "stab", unit.x * STAB_PUSH, unit.y * STAB_PUSH);
-        at(ROUSE_CAST + 120 + 90, "ease", 0, 0);
-        window.setTimeout(() => setThrust((now) => (now?.uid === uid && now.phase === "ease" ? null : now)), ROUSE_CAST + 120 + 90 + STAB_EASE + 40);
+        at(ROUSE_CAST, "pull", -unit.x * far * STAB_PULL, -unit.y * far * STAB_PULL);
+        at(ROUSE_CAST + STAB_WIND, "stab", unit.x * far * STAB_PUSH, unit.y * far * STAB_PUSH);
+        at(ROUSE_CAST + STAB_WIND + STAB_HIT, "ease", 0, 0);
+        window.setTimeout(() => setThrust((now) => (now?.uid === uid && now.phase === "ease" ? null : now)), ROUSE_CAST + STAB_WIND + STAB_HIT + STAB_EASE + 40);
       } else {
         window.setTimeout(() => setThrust((now) => (now?.uid === uid && now.phase === "rouse" ? { uid, ...jolt, phase: "cast", tone } : now)), ROUSE_CAST);
         window.setTimeout(() => setThrust((now) => (now?.uid === uid && now.phase === "cast" ? { uid, x: 0, y: 0, phase: "cast", tone } : now)), ROUSE_CAST + 120);
