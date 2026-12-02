@@ -11965,6 +11965,8 @@ const DEBUFF_TIPS: Record<string, { name: string; text: string }> = {
   "mo-voi-ma-mut::Nguyền rủa": { name: "Nguyền rủa", text: "Quái này bị bào mòn, chịu 1 sát thương chuẩn mỗi lượt (gấp đôi vào lượt đối thủ) đến khi gục." },
   "phu-thuy-thoi-gian::Đối thủ": { name: "Lão hoá", text: "Quái này bị lão hoá, chỉ còn 1/3 chỉ số, vĩnh viễn." },
   "sat-nhan-bat-giu:": { name: "Bắt Giữ", text: "Quái này bị hiện nguyên hình.\nVà bị khoá hành động cùng mọi buff phòng ngự có lợi đến hết lượt." },
+  "giai-gioi": { name: "Giải giới", text: "Quái này bị vô hiệu hoá, không dùng được skill nào.\nVà mất hết buff, về hình dạng ban đầu." },
+  "am-uot": { name: "Ẩm", text: "Quái biển này đang ẩm ướt.\nVà dễ bị Sấm địa ngục đánh thêm sát thương." },
   "ong-khong-lo:": { name: "Kim châm tê liệt", text: "Quái này bị tê liệt, không hành động được." },
 };
 
@@ -12177,13 +12179,14 @@ function BoardSlot({
           {mon.curse ? debuffChip("curse", "curse", "vong-nguyen-rua-ac-ma", undefined, "Vĩnh viễn") : null}
           {mon.glass ? debuffChip("glass", "glass", "guong-phong-ho", undefined, "Trong 1 lượt") : null}
           {mon.vulnerable > 0 ? <i>X2</i> : null}
-          {mon.noBlock && mon.noCover && !isStill(mon.cardId) ? debuffChip("nocover", "nocover", "ngan-chan-phong-ngu", undefined, "Trong 1 lượt") : mon.noBlock && !isStill(mon.cardId) ? <i>{tr("Cấm")}</i> : null}
+          {mon.noBlock && !isStill(mon.cardId) ? debuffChip("nocover", "nocover", "ngan-chan-phong-ngu", undefined, "Trong 1 lượt") : null}
           {mon.poison ? debuffChip("poison", "/ui/skill/poison-cloud.webp", `${mon.poison.kind === "giant" ? "ngai-khong-lo" : mon.poison.kind === "queen" ? "ngai-nu-hoang" : "ngai-hoan-my"}::Thổi độc`, mon.poison.left == null ? 99 : mon.poison.left) : null}
           {mon.hex && mon.hex.left > 0 ? debuffChip("hex", "/ui/skill/witch-face.webp", "phu-thuy-rung-den::Nguyền rủa", mon.hex.left) : null}
           {mon.erode ? debuffChip("erode", "/ui/skill/animal-skull.webp", "mo-voi-ma-mut::Nguyền rủa", mon.erode.left == null ? 99 : mon.erode.left) : null}
           {mon.aged ? debuffChip("aged", "/ui/skill/hourglass.webp", "phu-thuy-thoi-gian::Đối thủ", undefined, "Vĩnh viễn") : null}
+          {disarmed(mon) ? debuffChip("disarm", "disarm", "giai-gioi", undefined, "Trong 1 lượt") : null}
           {mon.seized ? debuffChip("seized", "/ui/skill/manacles.webp", "sat-nhan-bat-giu:", undefined, "Trong 1 lượt") : null}
-          {(mon.wet ?? 0) > 0 ? <i>{tr("Ẩm")}</i> : null}
+          {(mon.wet ?? 0) > 0 ? debuffChip("wet", "wet", "am-uot", mon.wet) : null}
           {mon.cover ? <i>{tr("Đỡ")}</i> : null}
           {mon.oath?.phys ? <i className="is-ward-phys">{tr("Khiên")}</i> : null}
           {mon.oath?.spell ? <i className="is-ward-spell">{tr("Phép")}</i> : null}
