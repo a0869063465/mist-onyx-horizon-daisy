@@ -1236,6 +1236,7 @@ export const PENDING_NOTES: string[] = [
   "Robot mini chọn Lắp ghép: chỉ Long thần hoàn trên sân sáng neon và chọn được, quái khác không còn sáng nhầm.",
   "Quầng xanh lá báo quái còn hành động được chỉ sáng lúc rảnh, tắt khi đang chọn mục tiêu, kéo lá hoặc có bảng hướng dẫn mở.",
   "Khi chọn mục tiêu (đánh thường, skill, phép), sân tối đi và chỉ mục tiêu chọn được còn sáng, kể cả ô Đánh người.",
+  "Chọn lá trong bảng (Biến hoá của Long thần hoàn, Cứu bồ, Giảo hoạt…) thì lá bay từ chỗ chọn về tay như lúc rút bài, đối thủ cũng thấy lá bay về tay họ.",
 ];
 
 function remarkOf(notes: string[]) {
