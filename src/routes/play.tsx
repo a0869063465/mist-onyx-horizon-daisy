@@ -12057,6 +12057,16 @@ function BoardSlot({
 }) {
   // Bất lợi do lá phép: bấm icon hiện mô tả tóm tắt của chính lá phép đó (chủ game 02/12).
   const [debuffTip, setDebuffTip] = useState<string | null>(null);
+  const tipOf = (id: string): { name: string; text: string } => {
+    const plain = (t: string) => t.replace(/[_*]+/g, "");
+    const spell = spellCard(id);
+    if (spell) return { name: spell.name, text: spell.effect ?? "" };
+    const [cardId, , part] = id.split(":");
+    const card = monsterCard(cardId);
+    const lines = plain(card?.skill ?? "").split("\n").filter((line) => line.trim());
+    const pick = part ? lines.filter((line) => line.includes(part)) : lines;
+    return { name: card?.name ?? "", text: (pick.length ? pick : lines).join("\n") };
+  };
   const cls = `slot slot-${near ? "y" : "f"}${index}${hot ? ` is-hot is-${tone}` : ""}${fuse ? " is-fuse" : ""}${picked ? " is-picked" : ""}${snapped ? " is-snap" : ""}${blocked && !snapped ? " is-blocked" : ""}${dim ? " is-dim" : ""}${attack ? " is-attack" : ""}${alert ? " is-alert" : ""}${ready && !alert && !lurk ? " is-ready" : ""}${block && !alert && !lurk ? " is-block" : ""}${lurk && !alert ? " is-lurk" : ""}${fading ? " is-falling" : ""}${motion.pops.includes(`${side}-${index}`) ? " summon-pop" : ""}${mon && motion.hits.includes(mon.uid) ? " is-hit" : ""}${lifted ? " is-lift" : ""}${thrust === "rouse" ? " is-rouse" : thrust ? ` is-thrust${thrust === "back" ? " is-windup" : thrust === "cast" ? " is-cast" : thrust === "mount" ? " is-mount" : thrust === "pull" ? " is-pull" : thrust === "stab" ? " is-stab" : thrust === "ease" ? " is-ease" : ""}` : ""}${mon && forecast?.dead && !veil && !mask && !decoy ? " is-doomed" : ""}`;
   // Where the slot stands on the (possibly cut) board; the slot-f / slot-y classes hold the uncut numbers.
   const seat = SLOT_BOX[near ? 0 : 1][index];
@@ -12107,7 +12117,7 @@ function BoardSlot({
         setDebuffTip((cur) => (cur === spellId ? null : spellId));
       }}
     >
-      <img src={`/ui/debuff/${art}.webp`} alt="" draggable={false} />
+      <img src={art.includes("/") ? art : `/ui/debuff/${art}.webp`} alt="" draggable={false} />
       {turns && turns > 0 ? <b>{turns >= 90 ? "∞" : turns}</b> : null}
     </i>
   );
@@ -12150,7 +12160,7 @@ function BoardSlot({
         {veil || decoy || mask || disarmed(mon) ? null : <KeywordRow cardId={mon.cardId} />}
         {veil || decoy ? (decoy ? null : <i className="sea-veil">{tr("Ẩn")}</i>) : mask ? null : (
         <span className="badges">
-          {mon.stunBy === "frost" && mon.stun > 0 && !(mon.path ?? 0) ? debuffChip("frost", "frost", "long-than-bach-ho", mon.stun) : holdTurns > 0 ? <i className="is-hold">{holdTurns >= 90 ? "∞" : holdTurns}</i> : null}
+          {mon.stunBy === "frost" && mon.stun > 0 && !(mon.path ?? 0) ? debuffChip("frost", "frost", "long-than-bach-ho", mon.stun) : mon.stunBy === "ong-khong-lo" && mon.stun > 0 && !(mon.path ?? 0) ? debuffChip("bee", "/ui/skill/bee.webp", "ong-khong-lo:", mon.stun) : holdTurns > 0 ? <i className="is-hold">{holdTurns >= 90 ? "∞" : holdTurns}</i> : null}
           {(mon.lava ?? 0) > 0 ? <i className="is-lava">{mon.lava}</i> : null}
           {(mon.chain ?? 0) > 0 ? debuffChip("chain", "chain", "soi-xich-dia-nguc", mon.chain) : null}
           {(mon.gag ?? 0) > 0 ? debuffChip("gag", "gag", "thanh-guom-anh-sang", mon.gag) : null}
@@ -12158,8 +12168,11 @@ function BoardSlot({
           {mon.glass ? debuffChip("glass", "glass", "guong-phong-ho") : null}
           {mon.vulnerable > 0 ? <i>X2</i> : null}
           {mon.noBlock && mon.noCover && !isStill(mon.cardId) ? debuffChip("nocover", "nocover", "ngan-chan-phong-ngu") : mon.noBlock && !isStill(mon.cardId) ? <i>{tr("Cấm")}</i> : null}
-          {mon.poison ? <i className="is-harm">{mon.poison.left == null || mon.poison.left >= 90 ? "∞" : mon.poison.left}</i> : null}
-          {mon.hex && mon.hex.left > 0 ? <i className="is-harm">{mon.hex.left}</i> : null}
+          {mon.poison ? debuffChip("poison", "/ui/skill/poison-cloud.webp", `${mon.poison.kind === "giant" ? "ngai-khong-lo" : mon.poison.kind === "queen" ? "ngai-nu-hoang" : "ngai-hoan-my"}::Thổi độc`, mon.poison.left == null ? 99 : mon.poison.left) : null}
+          {mon.hex && mon.hex.left > 0 ? debuffChip("hex", "/ui/skill/witch-face.webp", "phu-thuy-rung-den::Nguyền rủa", mon.hex.left) : null}
+          {mon.erode ? debuffChip("erode", "/ui/skill/animal-skull.webp", "mo-voi-ma-mut::Nguyền rủa", mon.erode.left == null ? 99 : mon.erode.left) : null}
+          {mon.aged ? debuffChip("aged", "/ui/skill/hourglass.webp", "phu-thuy-thoi-gian::Đối thủ") : null}
+          {mon.seized ? debuffChip("seized", "/ui/skill/manacles.webp", "sat-nhan-bat-giu:") : null}
           {(mon.wet ?? 0) > 0 ? <i>{tr("Ẩm")}</i> : null}
           {mon.cover ? <i>{tr("Đỡ")}</i> : null}
           {mon.oath?.phys ? <i className="is-ward-phys">{tr("Khiên")}</i> : null}
@@ -12171,8 +12184,8 @@ function BoardSlot({
         )}
         {debuffTip ? (
           <span className="debuff-tip" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); setDebuffTip(null); }}>
-            <b>{tr(spellCard(debuffTip)?.name ?? "")}</b>
-            {tr(spellCard(debuffTip)?.effect ?? "")}
+            <b>{tr(tipOf(debuffTip).name)}</b>
+            {tr(tipOf(debuffTip).text)}
           </span>
         ) : null}
         {/* Lá sân không ghi tên (chủ game 03/11), giống lá trên tay. */}

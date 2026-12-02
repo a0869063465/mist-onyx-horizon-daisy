@@ -1243,6 +1243,7 @@ export const PENDING_NOTES: string[] = [
   "Trả đòn bằng đòn đánh thường có đủ hiệu ứng như lúc chủ động: quái lùi lấy đà, lao vào kẻ vừa đánh, va chạm và nổ, số sát thương bay lên.",
   "Sợi xích địa ngục, Thanh gươm ánh sáng, Vòng nguyền rủa ác ma, Ngăn chặn phòng ngự và Gương phòng hộ hiện icon riêng giữa lá quái bị dính. Có số lượt thì số nằm sau icon, vĩnh viễn thì chỉ có icon. Bấm icon để xem mô tả của phép.",
   "Bạch hổ long thần hoàn: quái bị đóng băng hiện icon bông tuyết kèm số lượt. Bấm icon để xem mô tả của phép.",
+  "Quái bị Thổi độc, Nguyền rủa (Phù thuỷ rừng đen, Mô voi ma mút), Lão hoá, Bắt Giữ hoặc Kim châm tê liệt hiện icon skill đó giữa lá, có số lượt nếu còn hạn. Bấm icon để xem mô tả skill.",
 ];
 
 function remarkOf(notes: string[]) {

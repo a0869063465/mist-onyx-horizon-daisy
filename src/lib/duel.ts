@@ -57,7 +57,9 @@ export type FieldMon = {
   stoneHit?: boolean;
   stun: number;
   /** Chỉ để hiện icon (chủ game 02/12): choáng này là Đóng băng của Bạch hổ long thần hoàn. Không đổi luật; nguồn khác ghi đè về undefined. */
-  stunBy?: "frost";
+  stunBy?: "frost" | "ong-khong-lo";
+  /** Chỉ để hiện icon: đã bị Lão hoá của Phù thuỷ thời gian (vĩnh viễn, không đổi luật). */
+  aged?: boolean;
   stance: "attack" | "guard";
   stanceUsed: boolean;
   /** Đồng hồ khó đoán (chủ game 21/11): số vòng còn lại trước khi tự đổi trạng thái. */
@@ -1992,7 +1994,7 @@ export function ageMon(mon: FieldMon): FieldMon {
         hp: Math.max(0, mon.raised.hp - (base - maxHp)),
       }
     : undefined;
-  return { ...mon, atk, def, mdef, maxHp, hp, raised };
+  return { ...mon, atk, def, mdef, maxHp, hp, raised, aged: true };
 }
 
 const TIME_WEDGE = [2, 1, 1, 2, 1, 1];
@@ -8485,7 +8487,7 @@ function finishRebound(state: Duel): Duel {
     owner = paid;
     const turns = grabNums(skillText(caster.cardId), /(\d+)\s*lượt/gi)[0] ?? 5;
     const sting = grabNums(skillText(caster.cardId), /(\d+)\s*sát thương phép/gi)[0] ?? 2;
-    const stunAt = (mon: FieldMon) => (mon.uid === victim.uid ? damageSpell({ ...mon, stun: turns, stunBy: undefined }, sting, undefined, caster) : mon);
+    const stunAt = (mon: FieldMon) => (mon.uid === victim.uid ? damageSpell({ ...mon, stun: turns, stunBy: "ong-khong-lo" }, sting, undefined, caster) : mon);
     let field = owner.field.map((mon) => (mon?.uid === caster.uid ? stunAt({ ...mon, dim: true }) : mon ? stunAt(mon) : mon));
     let next = patch(clear, ownerSide, { ...owner, field });
     if (ownerSide !== victimSide) {
@@ -11612,7 +11614,7 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
     const turns = grabNums(skillText(mon.cardId), /(\d+)\s*lượt/gi)[0] ?? 5;
     const sting = grabNums(skillText(mon.cardId), /(\d+)\s*sát thương phép/gi)[0] ?? 2;
     const landed = spellLanded(target, sting, them.field, mon);
-    const foeField = them.field.map((unit) => (unit?.uid === target.uid ? damageSpell({ ...unit, stun: turns, stunBy: undefined }, sting, them.field, mon) : unit));
+    const foeField = them.field.map((unit) => (unit?.uid === target.uid ? damageSpell({ ...unit, stun: turns, stunBy: "ong-khong-lo" }, sting, them.field, mon) : unit));
     const yourField = paid.field.map((unit) => (unit?.uid === uid ? { ...unit, dim: true } : unit));
     let next = pingStars(patch(state, side, { ...paid, field: yourField }), side, before, paid.stars);
     next = patch(next, foe, dropDead({ ...them, field: foeField }));
