@@ -15300,3 +15300,11 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
   color: #ffd77a;
   margin-bottom: 0.15rem;
 }
+
+.debuff-tip em {
+  display: block;
+  margin-top: 0.2rem;
+  font-style: normal;
+  font-weight: 800;
+  color: #ffb02e;
+}

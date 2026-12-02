@@ -11950,6 +11950,24 @@ function SnapTop({ keyName }: { keyName: string; x: number; y: number }) {
   return <div className={`snap-top${keyName === "face" ? " is-face" : ""}`} style={{ left: r.left, top: r.top, width: r.width, height: r.height }} />;
 }
 
+/** Mô tả tóm tắt khi bấm icon bất lợi trên lá (Claude viết theo chữ lá/skill có sẵn, chủ game duyệt 02/12). */
+const DEBUFF_TIPS: Record<string, { name: string; text: string }> = {
+  "soi-xich-dia-nguc": { name: "Sợi xích địa ngục", text: "Quái này bị khống chế, không hành động được.\nVà phòng ngự của nó về 0." },
+  "thanh-guom-anh-sang": { name: "Thanh gươm ánh sáng", text: "Quái này không tấn công được.\nVà nếu đang ẩn mình thì bị hiện hình, hết lượt thì ẩn lại." },
+  "vong-nguyen-rua-ac-ma": { name: "Vòng nguyền rủa ác ma", text: "Quái này bị nguyền.\nVà sát thương nó gây ra chỉ còn một nửa, vĩnh viễn." },
+  "ngan-chan-phong-ngu": { name: "Ngăn chặn phòng ngự", text: "Quái này không tham gia phòng ngự được.\nVà không được quái khác che chắn." },
+  "guong-phong-ho": { name: "Gương phòng hộ", text: "Quái tấn công vào đây bị cướp một nửa mọi chỉ số." },
+  "long-than-bach-ho": { name: "Bạch hổ long thần hoàn", text: "Quái này bị đóng băng, khoá hành động." },
+  "ngai-khong-lo::Thổi độc": { name: "Thổi độc", text: "Quái này bị trúng độc, chịu sát thương chuẩn mỗi lượt.\nVà độc cộng dồn nếu bị thổi thêm." },
+  "ngai-nu-hoang::Thổi độc": { name: "Thổi độc", text: "Quái này bị trúng độc, chịu sát thương chuẩn mỗi lượt.\nVà độc cộng dồn nếu bị thổi thêm." },
+  "ngai-hoan-my::Thổi độc": { name: "Thổi độc", text: "Quái này bị trúng độc, chịu sát thương chuẩn mỗi lượt.\nVà độc cộng dồn nếu bị thổi thêm." },
+  "phu-thuy-rung-den::Nguyền rủa": { name: "Nguyền rủa", text: "Quái này bị giảm 3 công, 3 sát thương kỹ năng, 2 thủ và 2 thủ phép." },
+  "mo-voi-ma-mut::Nguyền rủa": { name: "Nguyền rủa", text: "Quái này bị bào mòn, chịu 1 sát thương chuẩn mỗi lượt (gấp đôi vào lượt đối thủ) đến khi gục." },
+  "phu-thuy-thoi-gian::Đối thủ": { name: "Lão hoá", text: "Quái này bị lão hoá, chỉ còn 1/3 chỉ số, vĩnh viễn." },
+  "sat-nhan-bat-giu:": { name: "Bắt Giữ", text: "Quái này bị hiện nguyên hình.\nVà bị khoá hành động cùng mọi buff phòng ngự có lợi đến hết lượt." },
+  "ong-khong-lo:": { name: "Kim châm tê liệt", text: "Quái này bị tê liệt, không hành động được." },
+};
+
 function BoardSlot({
   mon,
   side,
@@ -12056,17 +12074,9 @@ function BoardSlot({
   onPointerUp?: (event: ReactPointerEvent) => void;
 }) {
   // Bất lợi do lá phép: bấm icon hiện mô tả tóm tắt của chính lá phép đó (chủ game 02/12).
-  const [debuffTip, setDebuffTip] = useState<string | null>(null);
-  const tipOf = (id: string): { name: string; text: string } => {
-    const plain = (t: string) => t.replace(/[_*]+/g, "");
-    const spell = spellCard(id);
-    if (spell) return { name: spell.name, text: spell.effect ?? "" };
-    const [cardId, , part] = id.split(":");
-    const card = monsterCard(cardId);
-    const lines = plain(card?.skill ?? "").split("\n").filter((line) => line.trim());
-    const pick = part ? lines.filter((line) => line.includes(part)) : lines;
-    return { name: card?.name ?? "", text: (pick.length ? pick : lines).join("\n") };
-  };
+  const [debuffTip, setDebuffTip] = useState<{ id: string; span: string } | null>(null);
+  const spanOf = (n: number | null | undefined) => (n == null || n >= 90 ? "Vĩnh viễn" : `Trong ${n} lượt`);
+  const tipOf = (id: string): { name: string; text: string } => DEBUFF_TIPS[id] ?? { name: "", text: "" };
   const cls = `slot slot-${near ? "y" : "f"}${index}${hot ? ` is-hot is-${tone}` : ""}${fuse ? " is-fuse" : ""}${picked ? " is-picked" : ""}${snapped ? " is-snap" : ""}${blocked && !snapped ? " is-blocked" : ""}${dim ? " is-dim" : ""}${attack ? " is-attack" : ""}${alert ? " is-alert" : ""}${ready && !alert && !lurk ? " is-ready" : ""}${block && !alert && !lurk ? " is-block" : ""}${lurk && !alert ? " is-lurk" : ""}${fading ? " is-falling" : ""}${motion.pops.includes(`${side}-${index}`) ? " summon-pop" : ""}${mon && motion.hits.includes(mon.uid) ? " is-hit" : ""}${lifted ? " is-lift" : ""}${thrust === "rouse" ? " is-rouse" : thrust ? ` is-thrust${thrust === "back" ? " is-windup" : thrust === "cast" ? " is-cast" : thrust === "mount" ? " is-mount" : thrust === "pull" ? " is-pull" : thrust === "stab" ? " is-stab" : thrust === "ease" ? " is-ease" : ""}` : ""}${mon && forecast?.dead && !veil && !mask && !decoy ? " is-doomed" : ""}`;
   // Where the slot stands on the (possibly cut) board; the slot-f / slot-y classes hold the uncut numbers.
   const seat = SLOT_BOX[near ? 0 : 1][index];
@@ -12107,14 +12117,14 @@ function BoardSlot({
   };
   const bind = Math.max(mon.stun, mon.chain ?? 0, mon.gag ?? 0, mon.path ?? 0);
   const holdTurns = Math.max(mon.stun, mon.path ?? 0);
-  const debuffChip = (key: string, art: string, spellId: string, turns?: number) => (
+  const debuffChip = (key: string, art: string, spellId: string, turns?: number, span: string = spanOf(turns)) => (
     <i
       key={key}
       className="is-debuff"
       onPointerDown={(event) => event.stopPropagation()}
       onClick={(event) => {
         event.stopPropagation();
-        setDebuffTip((cur) => (cur === spellId ? null : spellId));
+        setDebuffTip((cur) => (cur?.id === spellId ? null : { id: spellId, span }));
       }}
     >
       <img src={art.includes("/") ? art : `/ui/debuff/${art}.webp`} alt="" draggable={false} />
@@ -12164,15 +12174,15 @@ function BoardSlot({
           {(mon.lava ?? 0) > 0 ? <i className="is-lava">{mon.lava}</i> : null}
           {(mon.chain ?? 0) > 0 ? debuffChip("chain", "chain", "soi-xich-dia-nguc", mon.chain) : null}
           {(mon.gag ?? 0) > 0 ? debuffChip("gag", "gag", "thanh-guom-anh-sang", mon.gag) : null}
-          {mon.curse ? debuffChip("curse", "curse", "vong-nguyen-rua-ac-ma") : null}
-          {mon.glass ? debuffChip("glass", "glass", "guong-phong-ho") : null}
+          {mon.curse ? debuffChip("curse", "curse", "vong-nguyen-rua-ac-ma", undefined, "Vĩnh viễn") : null}
+          {mon.glass ? debuffChip("glass", "glass", "guong-phong-ho", undefined, "Trong 1 lượt") : null}
           {mon.vulnerable > 0 ? <i>X2</i> : null}
-          {mon.noBlock && mon.noCover && !isStill(mon.cardId) ? debuffChip("nocover", "nocover", "ngan-chan-phong-ngu") : mon.noBlock && !isStill(mon.cardId) ? <i>{tr("Cấm")}</i> : null}
+          {mon.noBlock && mon.noCover && !isStill(mon.cardId) ? debuffChip("nocover", "nocover", "ngan-chan-phong-ngu", undefined, "Trong 1 lượt") : mon.noBlock && !isStill(mon.cardId) ? <i>{tr("Cấm")}</i> : null}
           {mon.poison ? debuffChip("poison", "/ui/skill/poison-cloud.webp", `${mon.poison.kind === "giant" ? "ngai-khong-lo" : mon.poison.kind === "queen" ? "ngai-nu-hoang" : "ngai-hoan-my"}::Thổi độc`, mon.poison.left == null ? 99 : mon.poison.left) : null}
           {mon.hex && mon.hex.left > 0 ? debuffChip("hex", "/ui/skill/witch-face.webp", "phu-thuy-rung-den::Nguyền rủa", mon.hex.left) : null}
           {mon.erode ? debuffChip("erode", "/ui/skill/animal-skull.webp", "mo-voi-ma-mut::Nguyền rủa", mon.erode.left == null ? 99 : mon.erode.left) : null}
-          {mon.aged ? debuffChip("aged", "/ui/skill/hourglass.webp", "phu-thuy-thoi-gian::Đối thủ") : null}
-          {mon.seized ? debuffChip("seized", "/ui/skill/manacles.webp", "sat-nhan-bat-giu:") : null}
+          {mon.aged ? debuffChip("aged", "/ui/skill/hourglass.webp", "phu-thuy-thoi-gian::Đối thủ", undefined, "Vĩnh viễn") : null}
+          {mon.seized ? debuffChip("seized", "/ui/skill/manacles.webp", "sat-nhan-bat-giu:", undefined, "Trong 1 lượt") : null}
           {(mon.wet ?? 0) > 0 ? <i>{tr("Ẩm")}</i> : null}
           {mon.cover ? <i>{tr("Đỡ")}</i> : null}
           {mon.oath?.phys ? <i className="is-ward-phys">{tr("Khiên")}</i> : null}
@@ -12184,8 +12194,9 @@ function BoardSlot({
         )}
         {debuffTip ? (
           <span className="debuff-tip" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); setDebuffTip(null); }}>
-            <b>{tr(tipOf(debuffTip).name)}</b>
-            {tr(tipOf(debuffTip).text)}
+            <b>{tr(tipOf(debuffTip.id).name)}</b>
+            {tr(tipOf(debuffTip.id).text)}
+            <em>{tr(debuffTip.span)}</em>
           </span>
         ) : null}
         {/* Lá sân không ghi tên (chủ game 03/11), giống lá trên tay. */}
