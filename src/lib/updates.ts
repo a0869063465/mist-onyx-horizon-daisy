@@ -1240,6 +1240,7 @@ export const PENDING_NOTES: string[] = [
   "Kéo quái hàng trước thả lên giữa dòng chảy cong của Cầu sấm giờ chặn được, không còn báo \"Kéo hàng trước lên đòn để chặn\".",
   "Skill sát thương đơn mục tiêu giật kiểu ném: quái lùi xa lấy đà, thúc ra lúc skill bay đi, rồi lui chậm về ô. Gồm Cầu sấm (Phù thuỷ tí hơn, Phù thuỷ tập sự, Phù thuỷ bậc thầy), Hoả cầu (Rồng canh pháo đài), Hơi thở rồng (Rồng con, Rồng ngàn tuổi), Vệt lửa (Kiếm sĩ lửa thiêng), Cơn thịnh nộ của hải thần (Cơn thịnh nộ của hải vương).",
   "Giật kiểu ném áp thêm cho Cầu lửa địa ngục (Mắt đỏ tàn phá), Hoả cầu địa ngục (Rồng ác ma), Truy cùng diệt tận và Hoả thần long (Kiếm sĩ lửa thiêng), Ma đạn (Ma đạo sĩ). Mắt xanh huỷ diệt lùi lấy đà rồi thúc ra trước khi tia sáng huỷ diệt bắn.",
+  "Trả đòn bằng đòn đánh thường có đủ hiệu ứng như lúc chủ động: quái lùi lấy đà, lao vào kẻ vừa đánh, va chạm và nổ, số sát thương bay lên.",
 ];
 
 function remarkOf(notes: string[]) {
