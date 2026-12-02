@@ -56,6 +56,10 @@ export type FieldMon = {
   /** Lính chiến đá khổng lồ vừa bị trúng đòn trong việc này; traced trừ 1 thủ và 1 thủ phép rồi xoá. */
   stoneHit?: boolean;
   stun: number;
+  /** Chỉ để hiện icon (chủ game 02/12): choáng này là Đóng băng của Bạch hổ long thần hoàn. Không đổi luật; nguồn khác ghi đè về undefined. */
+  stunBy?: "frost" | "ong-khong-lo";
+  /** Chỉ để hiện icon: đã bị Lão hoá của Phù thuỷ thời gian (vĩnh viễn, không đổi luật). */
+  aged?: boolean;
   stance: "attack" | "guard";
   stanceUsed: boolean;
   /** Đồng hồ khó đoán (chủ game 21/11): số vòng còn lại trước khi tự đổi trạng thái. */
@@ -1993,7 +1997,7 @@ export function ageMon(mon: FieldMon): FieldMon {
         hp: Math.max(0, mon.raised.hp - (base - maxHp)),
       }
     : undefined;
-  return { ...mon, atk, def, mdef, maxHp, hp, raised };
+  return { ...mon, atk, def, mdef, maxHp, hp, raised, aged: true };
 }
 
 const TIME_WEDGE = [2, 1, 1, 2, 1, 1];
@@ -5352,7 +5356,7 @@ function strikePair(attacker: FieldMon, defender: FieldMon, alliesA?: Array<Fiel
 
 function frostOf(mon: FieldMon): FieldMon {
   if (mon.hp <= 0 || cardStars(mon.cardId, mon.level) >= 5) return mon;
-  return { ...mon, stun: Math.max(mon.stun, DRAGON_FROST) };
+  return { ...mon, stun: Math.max(mon.stun, DRAGON_FROST), stunBy: "frost" };
 }
 
 function strikePairCore(attacker: FieldMon, defender: FieldMon, alliesA?: Array<FieldMon | null>, alliesB?: Array<FieldMon | null>, rosterA?: string[], rosterB?: string[], rockA = 0, rockB = 0): { attacker: FieldMon; defender: FieldMon; dodged: boolean; bite: number; surplus: number; answered: boolean } {
@@ -8574,7 +8578,7 @@ function finishRebound(state: Duel): Duel {
     owner = paid;
     const turns = grabNums(skillText(caster.cardId), /(\d+)\s*lượt/gi)[0] ?? 5;
     const sting = grabNums(skillText(caster.cardId), /(\d+)\s*sát thương phép/gi)[0] ?? 2;
-    const stunAt = (mon: FieldMon) => (mon.uid === victim.uid ? damageSpell({ ...mon, stun: turns }, sting, undefined, caster) : mon);
+    const stunAt = (mon: FieldMon) => (mon.uid === victim.uid ? damageSpell({ ...mon, stun: turns, stunBy: "ong-khong-lo" }, sting, undefined, caster) : mon);
     let field = owner.field.map((mon) => (mon?.uid === caster.uid ? stunAt({ ...mon, dim: true }) : mon ? stunAt(mon) : mon));
     let next = patch(clear, ownerSide, { ...owner, field });
     if (ownerSide !== victimSide) {
@@ -10676,10 +10680,9 @@ function finishLash(state: Duel): Duel {
   if (!bird || !attacker) return bird ? sealHarpy(open, owner, bird.uid, open.live, "spell") : open;
   const burned = damageSpell(attacker, 5, them.field, bird);
   const dealt = spellLanded(attacker, 5, them.field, bird);
-  const hit = burned.hp > 0 ? { ...burned, dim: true, stun: pending.stun ? Math.max(burned.stun, 2) : burned.stun } : burned;
+  const hit = burned.hp > 0 ? { ...burned, dim: true } : burned;
   const next = patch(open, foe, dropDead({ ...them, field: them.field.map((unit) => (unit?.uid === attacker.uid ? hit : unit)) }));
   const bits = [`gây ${dealt} sát thương phép lên ${cardOf(attacker).name}`];
-  if (pending.stun) bits.push(`${cardOf(attacker).name} không thể hành động ở lượt sau`);
   return sealHarpy(next, owner, bird.uid, actNotice(WILE_NAMES[pending.key ?? "lash"], bits), "spell");
 }
 
@@ -10719,10 +10722,10 @@ function charmStrikeCore(state: Duel, birdUid: string, foeUid: string): Duel {
   const attacker = them.field.find((unit) => unit?.uid === foeUid && unit.hp > 0) ?? null;
   if (!bird || !attacker) return note(state, "Không còn quái để mê hoặc.");
   const hit = strikePair(withLegend(attacker), withLegend(bird), them.field, you.field, them.roster, you.roster, rockOf(state, attacker), rockOf(state, bird));
-  const stunned = hit.attacker.hp > 0 ? { ...hit.attacker, dim: true, stun: Math.max(hit.attacker.stun, 2) } : hit.attacker;
+  const stunned = hit.attacker.hp > 0 ? { ...hit.attacker, dim: true } : hit.attacker;
   let next = patch(state, foe, dropDead({ ...them, field: them.field.map((unit) => (unit?.uid === attacker.uid ? stunned : unit)) }));
   next = patch(next, side, dropDead({ ...you, field: you.field.map((unit) => (unit?.uid === bird.uid ? hit.defender : unit)) }));
-  return growSmash(sealHarpy(next, side, bird.uid, actNotice("Mê hoặc", [`${cardOf(attacker).name} đánh thường vào ${cardOf(bird).name}`, `${cardOf(attacker).name} không thể hành động ở lượt sau`]), "hit"), attacker.uid, isSmasher(attacker.cardId));
+  return growSmash(sealHarpy(next, side, bird.uid, actNotice("Mê hoặc", [`${cardOf(attacker).name} đánh thường vào ${cardOf(bird).name}`]), "hit"), attacker.uid, isSmasher(attacker.cardId));
 }
 
 export function answerPlume(state: Duel, yes: boolean): Duel {
@@ -10745,7 +10748,7 @@ export function answerPlume(state: Duel, yes: boolean): Duel {
   const marked = them.field.map((unit) => (unit?.uid === attacker.uid ? { ...unit, dim: true } : unit));
   next = patch(next, foe, { ...them, field: marked });
   const gain = dodge === "lash" ? `tăng vĩnh viễn ${kit.atk} công` : `tăng vĩnh viễn ${kit.def} thủ và ${kit.hp} máu tối đa`;
-  const line = actNotice(WILE_NAMES[dodge], [`né đòn của ${cardOf(attacker).name}`, gain, "đang thi triển", `${cardOf(attacker).name} không thể hành động ở lượt sau`]);
+  const line = actNotice(WILE_NAMES[dodge], [`né đòn của ${cardOf(attacker).name}`, gain, "đang thi triển"]);
   return openLash(next, side, bird.uid, attacker.uid, true, line, dodge);
 }
 
@@ -11701,7 +11704,7 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
     const turns = grabNums(skillText(mon.cardId), /(\d+)\s*lượt/gi)[0] ?? 5;
     const sting = grabNums(skillText(mon.cardId), /(\d+)\s*sát thương phép/gi)[0] ?? 2;
     const landed = spellLanded(target, sting, them.field, mon);
-    const foeField = them.field.map((unit) => (unit?.uid === target.uid ? damageSpell({ ...unit, stun: turns }, sting, them.field, mon) : unit));
+    const foeField = them.field.map((unit) => (unit?.uid === target.uid ? damageSpell({ ...unit, stun: turns, stunBy: "ong-khong-lo" }, sting, them.field, mon) : unit));
     const yourField = paid.field.map((unit) => (unit?.uid === uid ? { ...unit, dim: true } : unit));
     let next = pingStars(patch(state, side, { ...paid, field: yourField }), side, before, paid.stars);
     next = patch(next, foe, dropDead({ ...them, field: foeField }));
