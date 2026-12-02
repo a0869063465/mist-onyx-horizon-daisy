@@ -1242,6 +1242,7 @@ export const PENDING_NOTES: string[] = [
   "Giật kiểu ném áp thêm cho Cầu lửa địa ngục (Mắt đỏ tàn phá), Hoả cầu địa ngục (Rồng ác ma), Truy cùng diệt tận và Hoả thần long (Kiếm sĩ lửa thiêng), Ma đạn (Ma đạo sĩ). Mắt xanh huỷ diệt lùi lấy đà rồi thúc ra trước khi tia sáng huỷ diệt bắn.",
   "Trả đòn bằng đòn đánh thường có đủ hiệu ứng như lúc chủ động: quái lùi lấy đà, lao vào kẻ vừa đánh, va chạm và nổ, số sát thương bay lên.",
   "Sợi xích địa ngục, Thanh gươm ánh sáng, Vòng nguyền rủa ác ma, Ngăn chặn phòng ngự và Gương phòng hộ hiện icon riêng giữa lá quái bị dính. Có số lượt thì số nằm sau icon, vĩnh viễn thì chỉ có icon. Bấm icon để xem mô tả của phép.",
+  "Bạch hổ long thần hoàn: quái bị đóng băng hiện icon bông tuyết kèm số lượt. Bấm icon để xem mô tả của phép.",
 ];
 
 function remarkOf(notes: string[]) {
