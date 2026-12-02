@@ -3320,6 +3320,44 @@ test("Cầu sấm vào người (30/11, kiểm lại): mọi Phù thuỷ bắn v
   }
 });
 
+test("Dung hợp thiếu sao (02/12): khoá ít nhất 2 vòng rồi chờ vòng chủ giữ token; không chặn, không Trả đòn", () => {
+  const withHand = (s) => ({ ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, reserve: [1, 2, 3].map(() => ({ id: "khong-lo-mot-mat", hp: 3, maxHp: 3 })), stars: 2, orb: 3, summons: 0, fresh: [] } : p)) });
+  // Hết vòng: cả hai bỏ lượt liên tiếp.
+  const nextRound = (s) => {
+    const r0 = s.round ?? s.turn;
+    for (let k = 0; k < 6 && (s.round ?? s.turn) === r0; k += 1) s = D.endTurn({ ...s, gemCap: null, gemWarn: null, upkeep: null, players: s.players.map((p) => ({ ...p, orb: 0, flask: 0 })) });
+    assert.notEqual(s.round ?? s.turn, r0, `sang vòng mới: ${s.live}`);
+    return s;
+  };
+  const boss = (s) => s.players[0].field.find((m) => m?.cardId === "khong-lo-thu-linh");
+  // Dung hợp ở vòng mình giữ token: khoá vòng 1, 2; mở vòng 3.
+  let s = D.fuseSet(withHand(board({}, {}, { turn: 0, round: 0 })), 0, "khong-lo-thu-linh", 0);
+  assert.equal(boss(s).fuseRest, 2, s.live);
+  assert.equal(boss(s).dim, true);
+  s = nextRound(s);
+  assert.equal(s.round, 1);
+  assert.equal(boss(s).dim, true, "vòng 2 (token đối thủ) vẫn khoá");
+  assert.equal(D.cannotAct(boss(s)), false, "không phải khống chế");
+  s = nextRound(s);
+  assert.equal(s.round, 0);
+  assert.equal(boss(s).fuseRest, undefined, "vòng 3 token của mình: mở");
+  assert.equal(boss(s).dim, false);
+  // Dung hợp ở vòng đối thủ giữ token: vòng 3 vẫn token đối thủ nên khoá tiếp, mở vòng 4.
+  let t = D.fuseSet(withHand(board({}, {}, { turn: 0, round: 1 })), 0, "khong-lo-thu-linh", 0);
+  assert.equal(boss(t).fuseRest, 2, t.live);
+  t = nextRound(t);
+  assert.equal(boss(t).dim, true, "vòng 2 khoá");
+  t = nextRound(t);
+  assert.equal(boss(t).fuseRest, 0, "vòng 3 token đối thủ: còn khoá");
+  assert.equal(boss(t).dim, true);
+  t = nextRound(t);
+  assert.equal(boss(t).fuseRest, undefined, "vòng 4 token mình: mở");
+  // Đủ sao: không khoá.
+  const full = D.fuseSet({ ...withHand(board({}, {})), players: withHand(board({}, {})).players.map((p, i) => (i === 0 ? { ...p, stars: 3 } : p)) }, 0, "khong-lo-thu-linh", 0);
+  assert.equal(boss(full).fuseRest, undefined);
+  assert.equal(boss(full).dim, false);
+});
+
 for (const [name, fn] of tests) {
   try {
     fn();

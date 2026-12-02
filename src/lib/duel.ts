@@ -166,6 +166,9 @@ export type FieldMon = {
   phoenix?: number;
   /** Hồi sinh quái thú (chủ game 26/11): số lượt chung còn được ở trên sân; hết thì về mộ (`reviveTick`). */
   revive?: number;
+  /** Quái dung hợp thiếu sao (chủ game 02/12): còn bao nhiêu vòng bị khoá (không tấn công, skill, chặn, Trả đòn). Về 0 thì
+   *  vẫn khoá tới vòng chủ nó giữ token mới mở (`fuseRestTick`). Không phải khống chế: không chữ Cấm, không giải trừ. */
+  fuseRest?: number;
   /** Càng xinh đẹp của Harpie Lady (chủ game 26/11): mỗi phần tử là 1 lần (+1 công, +1 máu tối đa) với số lượt chung còn lại. */
   beauty?: number[];
   /** Tê giác (chủ game 27/11): sát thương đã gây ra từ ra đòn, tính cho Tiến hoá (đủ thì tự tiến hoá, đếm lại từ 0). */
@@ -584,7 +587,7 @@ function pileFromField(field: FieldMon): PileMon {
   if (clockForm(mon.cardId)) return asPile(CLOCK, undefined, undefined, Boolean(mon.fake));
   // Chị em Harpie (chủ game 27/11): thu 1 lá về là thu về dạng lá Chị em Harpie, giữ chỉ số và trạng thái chung.
   if (isSister(mon.cardId)) return pileFromField({ ...mon, cardId: SISTERS_CARD, dim: false, used: false });
-  const { uid: _uid, lurk: _lurk, dock: _dock, dockBuff: _dockBuff, ...kept0 } = mon;
+  const { uid: _uid, lurk: _lurk, dock: _dock, dockBuff: _dockBuff, fuseRest: _fuseRest, ...kept0 } = mon;
   // Lắp ghép (chủ game 01/12): Long thần hoàn rời sân thì phần Robot mini cộng mất.
   const docked = mon.dockBuff ?? 0;
   const keptCap = (kept0.maxHp || kept0.hp) - docked;
@@ -2882,7 +2885,7 @@ export function cannotAct(mon: FieldMon | null | undefined): boolean {
 }
 
 function canIntercept(mon: FieldMon | null, committed = false): mon is FieldMon {
-  if (!mon || mon.noBlock || mon.row === "back" || mon.cage || (mon.path ?? 0) > 0 || hexLocked(mon)) return false;
+  if (!mon || mon.noBlock || mon.row === "back" || mon.cage || (mon.path ?? 0) > 0 || hexLocked(mon) || mon.fuseRest != null) return false;
   if ((held(mon) || mon.stun > 0) && !(committed && mon.guarding)) return false;
   if (!committed && mon.dim) return false;
   return true;
@@ -4448,9 +4451,32 @@ function fuseSummonBar(player: Player, fieldUids: string[]): string | null {
   return "Mỗi vòng chỉ triệu hồi 1 lần.";
 }
 
-/** Quái dung hợp nhiều sao hơn sao người chơi (vd 3 sao mà mình 2 sao) thì không hành động được lượt vừa dung hợp (chủ game 18/11). */
+/** Số vòng quái dung hợp thiếu sao bị khoá (chủ game 02/12). */
+const FUSE_REST = 2;
+
+/**
+ * Quái dung hợp nhiều sao hơn sao người chơi (vd 3 sao mà mình 2 sao): bị khoá ít nhất 2 vòng (tính cả vòng vừa dung hợp),
+ * rồi tới vòng chủ nó giữ token mới hành động được (chủ game 02/12, thay luật 18/11 chỉ khoá vòng vừa dung hợp).
+ */
 function fuseShort(born: FieldMon, player: Player, stars: number): FieldMon {
-  return player.stars < stars ? { ...born, dim: true } : born;
+  return player.stars < stars ? { ...born, dim: true, fuseRest: FUSE_REST } : born;
+}
+
+/** Hết một vòng (`finishRound`): trừ 1 vòng khoá; về 0 mà vòng mới thuộc chủ quái thì mở, không thì giữ khoá. */
+function fuseRestTick(state: Duel, owner: Side): Duel {
+  let next = state;
+  for (const side of [0, 1] as const) {
+    const player = next.players[side];
+    if (!player.field.some((mon) => mon?.fuseRest != null)) continue;
+    const field = player.field.map((mon) => {
+      if (!mon || mon.fuseRest == null) return mon;
+      const left = Math.max(0, mon.fuseRest - 1);
+      if (left === 0 && owner === side) return { ...mon, fuseRest: undefined };
+      return { ...mon, fuseRest: left, dim: true };
+    }) as Player["field"];
+    next = patch(next, side, { ...player, field });
+  }
+  return next;
 }
 
 /** Các cách dung hợp từ lá giống nhau mà lá trên tay ở `reserveIndex` mở được (nguyên liệu trên tay hoặc trên sân). */
@@ -5735,6 +5761,7 @@ function frontCounter(victim: FieldMon | null, attacker: FieldMon | null): victi
   if (!victim || !attacker || victim.hp <= 0 || attacker.hp <= 0) return false;
   if (victim.row === "back" || attacker.row === "back" || victim.abroad !== undefined) return false;
   if (victim.stun > 0 || victim.cage || (victim.chain ?? 0) > 0 || (victim.path ?? 0) > 0 || victim.blockLock || hexLocked(victim)) return false;
+  if (victim.fuseRest != null) return false;
   return true;
 }
 
@@ -5982,7 +6009,7 @@ export function eggAllies(state: Duel, side: Side): string[] {
 /** Trả đòn rules (alive, not held, not abroad), without the front-row rule. */
 function eggCanStrike(mon: FieldMon): boolean {
   if (mon.hp <= 0 || mon.abroad !== undefined) return false;
-  return !(mon.stun > 0 || mon.cage || (mon.chain ?? 0) > 0 || (mon.path ?? 0) > 0 || hexLocked(mon));
+  return !(mon.stun > 0 || mon.cage || (mon.chain ?? 0) > 0 || (mon.path ?? 0) > 0 || hexLocked(mon) || mon.fuseRest != null);
 }
 
 /** Quả trứng thiên sứ lands: the attack or skill is stopped, its maker tires as when blocked, and `allyUid` may strike
@@ -12981,7 +13008,7 @@ function finishRound(state: Duel): Duel {
   if (next === from || (next.turn === from.turn && next.winner === from.winner && next.step === from.step)) {
     return next === from ? state : { ...next, turn: state.turn };
   }
-  const opened: Duel = lurkTick(rearmAll({ ...next, round: (1 - owner) as Side, skipped: [false, false], counterAsk: null, struck: undefined }));
+  const opened: Duel = fuseRestTick(lurkTick(rearmAll({ ...next, round: (1 - owner) as Side, skipped: [false, false], counterAsk: null, struck: undefined })), (1 - owner) as Side);
   const marked = traced(state, opened, { kind: "end-turn", actor: state.turn, ok: true, cardId: null, target: null, end: null });
   return askTrim(flushVirus(withResults(state, marked, { blocked: false, reflect: false, turn: true })));
 }
