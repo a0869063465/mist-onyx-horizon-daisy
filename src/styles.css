@@ -15253,3 +15253,50 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 .board.is-spot .slot.is-hot, .board.is-spot .face-drop { z-index: 12 !important; }
 
 .slot.is-dim, .slot.is-dim.is-ready, .slot.is-dim.is-picked { filter: brightness(0.38) saturate(0.55) !important; animation: none !important; transition: filter 0.2s ease; }
+
+/* Bất lợi do lá phép: icon vuông (cắt nguyên ảnh chủ game) trước, số lượt sau, vĩnh viễn thì chỉ icon (chủ game 02/12). */
+.badges i.is-debuff {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0;
+  background: transparent;
+  pointer-events: auto;
+}
+.badges i.is-debuff img {
+  width: 2.1em;
+  height: 2.1em;
+  display: block;
+  border-radius: 0.2em;
+}
+.badges i.is-debuff b {
+  font-size: 1.15rem;
+  min-width: 1.2em;
+  padding: 0.05rem 0.25rem;
+  text-align: center;
+  line-height: 1.05;
+  border-radius: 0.4rem;
+  color: #ffe7bc;
+  background: rgba(18, 10, 6, 0.88);
+}
+.debuff-tip {
+  position: absolute;
+  z-index: 12;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 150%;
+  padding: 0.4rem 0.5rem;
+  border-radius: 0.5rem;
+  background: rgba(10, 14, 32, 0.94);
+  border: 1px solid #6f86d6;
+  color: #e9eefc;
+  font-size: 0.72rem;
+  line-height: 1.25;
+  white-space: pre-line;
+}
+.debuff-tip b {
+  display: block;
+  color: #ffd77a;
+  margin-bottom: 0.15rem;
+}
