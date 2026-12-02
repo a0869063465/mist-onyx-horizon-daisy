@@ -6718,6 +6718,13 @@ function PlayPage() {
     };
   }
 
+  /** Chủ game 02/12: glow xanh lá = quái đang có ít nhất một nút bấm được (đánh thường hoặc skill như Lắp ghép), đúng điều kiện nút hiện lên. */
+  function hasButton(uid: string): boolean {
+    if (!duel) return false;
+    const dry = unitRows(rowArgs(uid, () => undefined, () => undefined, () => undefined, true));
+    return Boolean(dry && dry.rows.length > 0);
+  }
+
   /**
    * A button with no target of its own (Cò quay, a skill on the whole enemy side...): does it act on the enemy? Found by
    * a dry run of the button: the enemy side changes, or a window opens for the enemy to answer.
@@ -9820,7 +9827,7 @@ function PlayPage() {
               alert={!!mon && (monsterAlert(duel, mon, viewer) || mysticAlert(duel, mon, viewer) || (lurkReady(mon) && duel.turn === viewer && duel.step === "main"))}
               lurk={!!mon && lurking(mon)}
               unveil={mon ? unveil[mon.uid] : undefined}
-              ready={!!mon && !frozen && canPlay && attackRound(duel) === viewer && !tired(mon) && !cannotAct(mon) && !(mon.path ?? 0) && mon.cardId !== "chan-ken" && !mon.abroad && !hexLocked(mon)}
+              ready={!!mon && !frozen && canPlay && ((attackRound(duel) === viewer && !tired(mon) && !cannotAct(mon) && !(mon.path ?? 0) && mon.cardId !== "chan-ken" && !mon.abroad && !hexLocked(mon)) || hasButton(mon.uid))}
               block={!!mon && !frozen && canIntercept && mon.row !== "back" && !isStill(mon.cardId) && !mon.noBlock && !tired(mon) && mon.stun <= 0 && !(mon.path ?? 0) && !(mon.chain ?? 0) && mon.cardId !== "chan-ken" && !mon.abroad && !hexLocked(mon)}
               alertColor={mon ? reactTone(mon.cardId) : undefined}
               forecast={mon ? sight?.mons.get(mon.uid) : undefined}
