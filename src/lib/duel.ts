@@ -5778,7 +5778,7 @@ function afterBlow(before: Duel, resolved: Duel, victimUid: string | null, attac
   if (boulder(victim) || boulder(attacker)) return resolved;
   if (!counterAffordable(resolved, vicSide)) return note(resolved, `${cardOf(victim).name} không đủ ${COUNTER_FEE} gem để Trả đòn.`, "info");
   const asked = note({ ...resolved, counterAsk: { uid: victim.uid, from: attackerUid }, turn: vicSide }, `${cardOf(victim).name} được Trả đòn.`, "info");
-  return asked.mode === "ai" && vicSide === 1 ? pickCounter(asked, "phys") : asked;
+  return aiCounter(asked, vicSide);
 }
 
 /**
@@ -5828,7 +5828,7 @@ function nextCounter(state: Duel): Duel {
       `${cardOf(victim).name} được Trả đòn.`,
       "info",
     );
-    return asked.mode === "ai" && side === 1 ? pickCounter(asked, "phys") : asked;
+    return aiCounter(asked, side);
   }
   return { ...state, counterQueue: null };
 }
@@ -5844,6 +5844,53 @@ function payCounter(state: Duel, side: Side): Duel | null {
   if (state.rites?.strike && state.counterAsk?.uid === state.rites.strike) return state;
   const paid = pay(state.players[side], COUNTER_FEE);
   return paid ? patch(state, side, paid) : null;
+}
+
+/**
+ * Bỏ Trả đòn (chủ game 02/12): như huỷ thao tác, chỉ đóng lượt hỏi Trả đòn này rồi sang quái kế trong hàng chờ Trả đòn.
+ * Không thu phí, không hoàn mana, không đổi lượt (lượt vẫn như sau khi Trả đòn xong). Đòn cuối cùng (quái gượng dậy
+ * chỉ để đánh trả) không bỏ được.
+ */
+export function skipCounter(state: Duel): Duel {
+  const ask = state.counterAsk;
+  if (!ask || state.winner !== null) return state;
+  if (state.rites?.strike === ask.uid) return note(state, "Đòn cuối cùng không bỏ được.");
+  const side = ownerSide(state, ask.uid);
+  const mon = side === null ? null : state.players[side].field.find((unit) => unit?.uid === ask.uid) ?? null;
+  const line = mon ? `${cardOf(mon).name} không Trả đòn.` : "";
+  const open: Duel = { ...state, counterAsk: null, skipped: [false, false] };
+  return nextCounter(line ? note(open, line, "info") : open);
+}
+
+/**
+ * Máy (bên 1) chọn Trả đòn hay bỏ (chủ game 02/12: bỏ khi bất lợi hoặc tiếc mana). Thử Trả đòn trên bản sao:
+ * bỏ nếu phe máy mất máu nhiều hơn gây ra mà không hạ được kẻ đánh (bất lợi), hoặc nếu phải trả phí mà không gây
+ * được sát thương, hoặc trả phí xong thì hết tiền cho lá đang dùng được trên tay mà không hạ được kẻ đánh (tiếc mana).
+ */
+function aiCounter(state: Duel, side: Side): Duel {
+  if (state.mode !== "ai" || side !== 1 || !state.counterAsk) return state;
+  const ask = state.counterAsk;
+  const tried = pickCounter(state, "phys");
+  if (state.rites?.strike === ask.uid) return tried;
+  const foe = (1 - side) as Side;
+  const hpOf = (duel: Duel, at: Side) => duel.players[at].field.reduce((sum, mon) => sum + (mon && mon.hp > 0 ? mon.hp : 0), 0) + duel.players[at].hp;
+  const dealt = hpOf(state, foe) - hpOf(tried, foe);
+  const lost = hpOf(state, side) - hpOf(tried, side);
+  const killed = !tried.players[foe].field.some((mon) => mon?.uid === ask.from && mon.hp > 0);
+  if (tried.winner === side || killed) return tried;
+  if (lost > dealt) return skipCounter(state);
+  const fee = ask.free ? 0 : COUNTER_FEE;
+  if (fee > 0 && dealt <= 0) return skipCounter(state);
+  if (fee > 0) {
+    const me = state.players[side];
+    const costs = [
+      ...me.hand.map((id) => spellCard(id)?.gems ?? 99),
+      ...me.reserve.map((pile) => monsterCard(pile.id)?.gems ?? 99),
+    ].filter((cost) => cost > 0);
+    const cheapest = costs.length ? Math.min(...costs) : 99;
+    if (me.orb >= cheapest && me.orb - fee < cheapest && dealt < 2) return skipCounter(state);
+  }
+  return tried;
 }
 
 /** Trả đòn bằng đòn đánh thường: gây sát thương vật lý bằng công của quái lên kẻ vừa ra đòn. */
@@ -6027,7 +6074,7 @@ function eggStrike(state: Duel, allyUid: string, foeUid: string): Duel {
   const stopped = note(open, "Quả trứng thiên sứ chặn đòn tấn công.", "spell");
   if (side === null || !ally || !attacker || attacker.hp <= 0 || !eggCanStrike(ally) || boulder(ally) || boulder(attacker)) return releaseLegend(stopped);
   const asked = note({ ...stopped, counterAsk: { uid: ally.uid, from: attacker.uid, free: true }, turn: side }, `${cardOf(ally).name} được Trả đòn.`, "info");
-  return releaseLegend(asked.mode === "ai" && side === 1 ? pickCounter(asked, "phys") : asked);
+  return releaseLegend(aiCounter(asked, side));
 }
 
 /** Whether the defender's Gương phòng hộ stands against this action: a plain attack on its owner's monster or face. */
@@ -13983,7 +14030,7 @@ function riteCast(state: Duel, side: Side, handIndex: number, deadUid: string | 
     "spell",
   );
   const marked = traced(state, opened, { kind: "spell", actor: side, ok: true, cardId: RITE_CARD, target: monsterTarget(state, pick.killer), end: null });
-  return marked.mode === "ai" && side === 1 ? pickCounter(marked, "phys") : marked;
+  return aiCounter(marked, side);
 }
 
 /** Runs the ghost's last blow: the killer has no def, mdef or shield, nobody dodges, and the skill's own mana is free. */
@@ -14973,7 +15020,7 @@ function charmCounter(state: Duel, victimUid: string, attackerUid: string): Duel
   const victim = state.players[vicSide].field.find((mon) => mon?.uid === victimUid) ?? null;
   if (!frontCounter(victim, attacker) || boulder(victim) || boulder(attacker)) return state;
   const asked = note({ ...state, counterAsk: { uid: victim.uid, from: attackerUid, free: true, gratis: true }, turn: vicSide }, `${cardOf(victim).name} được Trả đòn.`, "info");
-  return asked.mode === "ai" && vicSide === 1 ? pickCounter(asked, "phys") : asked;
+  return aiCounter(asked, vicSide);
 }
 
 /** Dùng lá phép Harpie Lady (cả lúc chuỗi nổ với Thổi bay / Mê hoặc: `replay`). */

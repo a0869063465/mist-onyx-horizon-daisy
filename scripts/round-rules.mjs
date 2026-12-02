@@ -3358,6 +3358,30 @@ test("Dung hợp thiếu sao (02/12): khoá ít nhất 2 vòng rồi chờ vòng
   assert.equal(boss(full).dim, false);
 });
 
+test("Bỏ Trả đòn (02/12): chỉ đóng lượt hỏi, không thu phí, lượt như sau khi Trả đòn; máy bỏ khi tiếc mana", () => {
+  const make = (mode, defHp = { def: 0, hp: 20 }) => {
+    let s = board({ 0: ["khong-lo-mot-mat", { atk: 3, def: defHp.def, hp: defHp.hp, maxHp: defHp.hp }] }, { 0: ["khong-lo-mot-mat", { atk: 4, def: 0, hp: 20, maxHp: 20 }] }, mode ? { mode } : {});
+    s = { ...s, players: s.players.map((p) => ({ ...p, orb: 3 })) };
+    return D.passResponse(D.attackMonster(s, uid(s, 0, 0), uid(s, 1, 0)));
+  };
+  const open = make(null);
+  assert.equal(open.counterAsk?.uid, uid(open, 1, 0));
+  const skip = D.skipCounter(open);
+  const hit = D.pickCounter(open, "phys");
+  assert.equal(skip.counterAsk ?? null, null, "đóng lượt hỏi");
+  assert.equal(skip.players[1].orb, open.players[1].orb, "không thu phí");
+  assert.equal(at(skip, 0, 0).hp, at(open, 0, 0).hp, "không gây sát thương");
+  assert.equal(skip.turn, hit.turn, "lượt như khi Trả đòn xong");
+  assert.equal(skip.step, "main");
+  // Máy: kẻ đánh 20 thủ, Trả đòn không gây sát thương mà mất 1 mana: bỏ.
+  const ai = make("ai", { def: 20, hp: 20 });
+  assert.equal(ai.counterAsk ?? null, null, ai.live);
+  assert.equal(ai.players[1].orb, 3, "máy không trả phí");
+  // Máy: Trả đòn gây được sát thương thì vẫn trả.
+  const aiHit = make("ai");
+  assert.ok(at(aiHit, 0, 0).hp < 20, aiHit.live);
+});
+
 for (const [name, fn] of tests) {
   try {
     fn();
