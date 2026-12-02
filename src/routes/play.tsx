@@ -1559,7 +1559,9 @@ function spellDragLive(id: string, duel: Duel, viewer: Side, index = -1) {
   const tolled = !free && index >= 0 && Boolean(you.tolls?.[index]);
   if (!card || !tollOk(free ? 0 : card.gems, tolled, you.orb, you.flask)) return false;
   if (isSpring(id)) return springLive(duel, viewer, id);
-  if (ANSWER_SPELLS.has(id) && ((id !== "phan-nguyen" && id !== TRAP_CARD && id !== REVIVE_CARD && id !== PRISM_CARD) || duel.step === "respond")) {
+  // Chủ game 02/12: lá siêu tốc/phản ứng dùng được thì glow xanh lá ở cả lượt chính (đi tiếp xuống kiểm tra lượt chính);
+  // lá chỉ có nghĩa lúc đáp (Phục kích, Hoán đổi…) thì `slowUsable` trả không nên vẫn không sáng bên ngoài.
+  if (ANSWER_SPELLS.has(id) && duel.step === "respond") {
     if (duel.step !== "respond" || duel.hold?.priority !== viewer) return false;
     if (!spellCanAnswer(id, duel) || !answerPayoff(id, duel, viewer)) return false;
     if (id === "hoan-doi") return canCastSwap(duel, viewer);
