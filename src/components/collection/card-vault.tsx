@@ -3,7 +3,7 @@ import { trialTag } from "@/lib/owned-cards";
 import { AlbumPic, RarityBadge } from "@/components/collection/album-parts";
 import { CardMonsterSheet, SpellSheet } from "@/components/game/card-sheets";
 import { neighbour } from "@/lib/swipe";
-import { Glyph } from "@/components/game/monster-sheet";
+import { Glyph, SkillGlyph } from "@/components/game/monster-sheet";
 import { ReactGlyph } from "@/components/game/react-glyph";
 import { FORMS, MONSTERS, SPELLS, monsterCard, spellCard, spellSrc } from "@/lib/catalog";
 import { collectionOwned, rarityOf, rarityTag } from "@/lib/collection";
@@ -293,6 +293,7 @@ function ToolButton({ label, slot, on, count, onClick }: { label: string; slot: 
 
 /** A spell group's icon, as on the deck list: the reaction bar's where there is one, else its game icon. */
 function KindIcon({ kind }: { kind: SpellKind }) {
+  if (kind.key) return <SkillGlyph name={`kind-${kind.key}`} />;
   if (kind.react === "rebound") {
     return (
       <span className="cv-kind-pic">

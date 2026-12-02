@@ -1,5 +1,5 @@
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
-import { Glyph } from "@/components/game/monster-sheet";
+import { Glyph, SkillGlyph } from "@/components/game/monster-sheet";
 import { ReactGlyph } from "@/components/game/react-glyph";
 import { artSrc, monsterCard, spellCard, spellSrc } from "@/lib/catalog";
 import { tr } from "@/lib/i18n";
@@ -62,7 +62,9 @@ export function DeckRow({ id, kind, count = 1, canAdd = false, onAdd, spare = tr
           ) : null
         ) : sort ? (
           <span className="dk-row-kind" style={{ "--tone": sort.tone } as CSSProperties} title={tr(sort.label)}>
-            {sort.react === "rebound" ? (
+            {sort.key ? (
+              <SkillGlyph name={`kind-${sort.key}`} />
+            ) : sort.react === "rebound" ? (
               <span className="dk-row-kind-pic">
                 <ReactGlyph kind="rebound" />
               </span>
