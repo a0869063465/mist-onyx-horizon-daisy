@@ -1528,7 +1528,10 @@ const SPELL_FORMS: SpellCard[] = [{ ...SPELLS.find((card) => card.id === SPRING)
 
 /** Cards shown in the collection but not yet playable (rules not built): out of packs, out of decks. */
 /** Lá đã có luật nhưng chưa có tranh/giao diện: chưa vào gói, kho, album. Bảo hộ (chủ game 28/11): chờ tranh + hiệu ứng khiên phép. */
-export const WAITING_CARDS: ReadonlySet<string> = new Set<string>();
+export const WAITING_CARDS: ReadonlySet<string> = new Set<string>([
+  // Lá môi trường tạm ẩn (chủ game 03/12): chưa hoàn thiện, làm sau. Gỡ dòng này để bật lại.
+  "bien-sau", "thao-nguyen", "dat-da", "nui", "rung-ram", "bong-toi", "cu-dia-may-moc", "thanh-dia-thien-su", "nui-dung-nham",
+]);
 
 const monsterById = new Map([...MONSTERS, ...FORMS].map((card) => [card.id, card]));
 const spellById = new Map([...SPELLS, ...SPELL_FORMS].map((card) => [card.id, card]));

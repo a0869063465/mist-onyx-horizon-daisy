@@ -103,3 +103,5 @@ Vụ 54 (03/12, chủ game chốt 2 câu hỏi mở): "Nội tại" / "skill n�
 Rà 20 phép mới nhất (03/12, soát từng câu): thêm "đòn" (atk) ở Roi điện/Giáp và Vuốt, "họ" (đối thủ) đỏ, "quái phát động" xanh lá, "long thần đồng minh" cam trọn cụm.
 
 Vụ 55 (03/12, chủ game, Harpie Roi điện): "huỷ đòn" (đòn tấn công/trả đòn bị chặn) là HÀNH ĐỘNG nên "huỷ" vàng ở mọi chỗ, không đỏ. Chỉ "huỷ/bỏ lá phép, lá bài của đối thủ" mới đỏ mất mát. Nguyên tắc rút ra: cùng từ "huỷ" phải đồng màu trong cùng nhóm đối tượng; đối tượng là đòn thì vàng, là lá bài thì đỏ.
+
+Vụ 56 (03/12, chủ game chốt phương án 1): hành động do PHE ĐỊCH làm tô đỏ trọn cụm cùng chủ thể ("1 quái địch tấn công", "họ phát động tấn công"), không vàng. Vàng chỉ cho hành động của bên mình. Nguyên tắc rút ra: màu hành động theo chủ thể; chủ thể địch thì cả cụm đỏ.

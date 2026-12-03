@@ -80,7 +80,6 @@ export const MACHINES: Machine[] = [
       "soi-xich-dia-nguc",
       "virus-an-mon",
       "hoan-doi",
-      "thao-nguyen",
     ],
     pack: PACK.id,
   },
