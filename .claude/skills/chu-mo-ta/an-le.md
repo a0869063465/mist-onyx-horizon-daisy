@@ -25,9 +25,9 @@ Cách dùng: gặp cụm mới thì KHÔNG tra bảng; tìm vài vụ gần nh�
 | 19 | ra đòn, đòn đánh | đỏ | đòn đánh |
 | 20 | nội tại | xanh lam | đã chốt trước |
 | 21 | quái thú đối đầu, đồng minh đầu tiên, đồng minh đó, quái thú dạng mới | trọn cụm một màu | danh từ có bổ nghĩa |
-| 22 | năng lượng bóng tối (Gã hề) | xanh lá trọn cụm (đề xuất, CHỜ ok) | vật thể tích luỹ của mình, như dấu ấn |
-| 23 | mỗi lần đến lượt (thiên sứ) | cam (đề xuất, CHỜ ok) | chu kỳ chắc chắn, nhịp thời gian |
-| 24 | số sao của bạn | xanh lá (đề xuất, CHỜ ok) | tài nguyên của mình |
+| 22 | năng lượng bóng tối (Gã hề) | hồng (màu phép) | CHỦ GAME chọn 03/12 nhưng ghi "không chắc": coi như skill/phép nên hồng; Claude đoán xanh lá 55% (sai). Vụ còn nghi ngờ, ca tương tự (tài nguyên tích luỹ của quái) xếp hồng 50% xanh lá 30% xanh lam 20% |
+| 23 | mỗi lần đến lượt (thiên sứ) | cam | chủ game duyệt 03/12 |
+| 24 | số sao của bạn | xanh lá | chủ game duyệt 03/12 |
 | 25 | mục tiêu, tất cả, chỉ số đứng riêng | thường (chưa chốt) | từ chỉ chung |
 | 26 | số lượng đứng trước danh từ ("1 quái thú 1 sao", "2 lá quái thú 1 sao", "1 kẻ địch", "3 lá phép biến hình") | nằm TRONG cụm, cùng màu danh từ | số lượng thuộc cụm danh từ (03/12, sửa 17 chỗ) |
 | 27 | động từ cốt lõi của người chơi/quái chưa tô: nguyền rủa, chọn, lấy lên tay, tạo, tạo lên tay, lắp ghép, đổi chỗ, nở thành (tiến hoá = màu evo) | vàng (nở thành: màu evo), chỉ động từ ngắn | hành động; mức tin 70–95%, "nhận thêm", "thu lại", "để lại", "cướp" (trong cụm máu) còn để thường (~50%) |
@@ -49,3 +49,5 @@ Cụm nào có thể ra 2–3 màu thì KHÔNG chọn một màu rồi coi như 
 Vụ 30 (03/12, CHỦ GAME CHỐT, đảo phương án đầu của Claude là cam 50%): "dạng tiếp theo" xanh lá, vì là đối tượng chung chung, không phải một quái cụ thể. Nguyên tắc rút ra: cam dành cho quái CỤ THỂ (tên quái, loại quái đích danh); cụm chỉ một đối tượng chung (dạng tiếp theo, quái thú dạng mới) xanh lá. Áp theo vụ này: "quái thú dạng mới" đổi sang xanh lá (65%). Còn đang hỏi: "quái thú đối đầu", "1 quái thú địch" (đối tượng chung bên địch, cam hay đỏ hay xanh lá).
 
 Vụ 31 (03/12, CHỦ GAME CHỐT, đảo phương án đầu của Claude là cam 40–45%): PHE ĐỊCH ĐỎ HẾT: quái thú địch, quái thú đối đầu, quái thú của đối thủ, quái đó (nhắc lại quái địch), con mồi, kẻ địch, người chơi đối thủ, mọi cụm chỉ đối tượng thuộc phía đối thủ. Nguyên tắc rút ra: màu đi theo PHE (mình xanh lá, địch đỏ), cam chỉ dành cho tên/loại quái đích danh không rõ phe. Khi gặp đối tượng chung, xác định phe trước rồi mới chọn màu.
+
+Vụ 32 (03/12): chủ game duyệt "mỗi lần đến lượt" cam, "số sao của bạn" xanh lá, "tất cả"/"mục tiêu" để thường, "quái thú từ 3 sao trở lên" giữ màu sao. "Năng lượng bóng tối" hồng (chủ game, không chắc).
