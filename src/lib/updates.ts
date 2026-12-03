@@ -1259,7 +1259,7 @@ export const PENDING_NOTES: string[] = [
   "Khi chưa triệu hồi được, bảng giữa màn hình nói rõ lý do: cần bao nhiêu mana, cần bao nhiêu sao, hoặc đã hết lượt triệu hồi. Quái công 0 không có nút bấm thì không còn viền xanh lá.",
   "Long thần hoàn giảm 1 công (còn 2 công). Robot mini giảm máu từ 3 xuống 2 (thủ 2, thủ phép 2, máu 2).",
   "Bấm icon bất lợi trên quái (đóng băng của Bạch hổ, xích, nguyền…) thì mô tả hiện ở bảng tóm tắt phía trên, không hiện ngay tại icon.",
-  "Bảng Điểu long ấn khi kích ấn có thêm dòng: Tăng 1 công và 1 sát thương kỹ năng cho quái thú đó.",
+  "Bảng Điểu long ấn khi kích ấn có thêm dòng: Và ban cho quái đó 1 công và 1 sát thương kỹ năng vĩnh viễn, nằm giữa hai dòng còn lại.",
 ];
 
 function remarkOf(notes: string[]) {
