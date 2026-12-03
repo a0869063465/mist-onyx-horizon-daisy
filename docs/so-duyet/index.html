@@ -1,0 +1,621 @@
+<title>Sổ duyệt chữ lá bài</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Bố cục: thanh tab dính trên cùng, danh sách lá mới đến cũ, bấm lá thì mở hai khung chồng nhau (đang làm / bản viết lại). */
+:root {
+  --bg: #0b1222;
+  --panel: #121b30;
+  --panel-2: #18233d;
+  --line: #2a3a5e;
+  --text: #e8edf9;
+  --muted: #8d9abb;
+  --gold: #ffd43b;
+  --ok: #3ddc6a;
+  --warn: #ffb02e;
+  --font: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* màu chữ lấy đúng từ bảng thông báo và bảng lá trong game */
+  --i-mon: #ff8a00; --i-hide: #9a9a9a; --i-spell: #ff4f93; --i-skill: #3ec6ff; --i-mana: #9ef4ff;
+  --i-atk: #ff4d4d; --i-phys: #ffe14a; --i-ward: #c084fc; --i-tru: #d6d6d6;
+  --i-star1: #3ddc6a; --i-star2: #ffe14a; --i-star3: #ff3b3b; --i-star4: #b44dff;
+  --i-turn: #ff7a1a; --i-def: #ffbe0b; --i-mdef: #c084fc; --i-hp: #3ddc6a; --i-evo: #ff7ad9;
+  --i-blood: #ff3b3b; --i-clean: #6fb6ff; --i-mute: #c3c8d2; --i-act: #ffd43b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 18px 48px;
+}
+.wrap { max-width: 760px; margin: 0 auto; }
+h1 { font-size: 22px; line-height: 1.25; margin: 0 0 4px; text-wrap: balance; letter-spacing: .01em; }
+.sub { color: var(--muted); margin: 0 0 14px; font-size: 13.5px; }
+.legend { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 14px; }
+.legend summary { cursor: pointer; padding: 10px 14px; font-weight: 600; font-size: 13.5px; }
+.legend .chips { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 0 14px 12px; font-size: 13px; }
+.legend .chips span { white-space: nowrap; }
+.tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
+.tabs button {
+  font: inherit; color: var(--muted); background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+  padding: 8px 14px; cursor: pointer; white-space: nowrap; min-height: 40px;
+}
+.tabs button[aria-selected="true"] { color: var(--text); background: var(--panel-2); border-color: var(--gold); }
+.tabs button small { color: var(--muted); margin-left: 4px; }
+.tabs.main { margin-bottom: 8px; }
+.tabs.main button { font-weight: 700; font-size: 16px; }
+.tabs.stars { margin-bottom: 12px; }
+.tabs.stars button { padding: 6px 12px; min-height: 36px; font-size: 14px; }
+button:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.order { color: var(--muted); font-size: 12.5px; margin: 0 0 12px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px 10px; }
+.tile { all: unset; box-sizing: border-box; position: relative; display: block; cursor: pointer; border-radius: 12px; border: 2px solid #2d4a9a; background: #0a1030; overflow: hidden; aspect-ratio: 3 / 4; box-shadow: 0 6px 10px rgba(0,0,0,.45); }
+.tile:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.tile .nm { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 6px 7px; text-align: center; font-weight: 700; font-size: 13px; line-height: 1.2; color: #fff; background: linear-gradient(180deg, transparent, rgba(6,10,36,.92) 45%); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; text-shadow: 0 1px 2px #000; }
+.tile .badge { position: absolute; left: 4px; top: 4px; z-index: 2; min-width: 34px; height: 26px; padding: 0 7px 0 6px; display: inline-flex; align-items: center; justify-content: center; gap: 1px; border-radius: 99px; border: 2px solid #f3d27a; background: #23318f; color: #fff; font-weight: 800; font-size: 14px; }
+.tile .badge.mana { background: #134d8f; }
+.tile .done { position: absolute; right: 5px; top: 5px; z-index: 2; width: 20px; height: 20px; border-radius: 50%; background: var(--ok); color: #06200f; font-size: 13px; font-weight: 800; display: grid; place-items: center; }
+.tile:active { transform: scale(.97); }
+.veil { position: fixed; inset: 0; z-index: 20; background: rgba(2,5,16,.82); display: flex; align-items: flex-end; justify-content: center; padding-top: env(safe-area-inset-top, 0px); }
+.sheet { width: 100%; max-width: 760px; max-height: 94vh; overflow-y: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 16px 16px 0 0; padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)); }
+.sheet .top { position: relative; display: grid; grid-template-columns: 112px 1fr; gap: 14px; padding: 14px; align-items: end; }
+.sheet .top img { width: 112px; aspect-ratio: 3 / 4; object-fit: cover; object-position: top; border-radius: 10px; border: 2px solid #2d4a9a; }
+.sheet .top h2 { margin: 0 0 6px; font-size: 20px; line-height: 1.25; color: var(--i-mon); text-wrap: balance; }
+.sheet.is-spell .top h2 { color: var(--i-spell); }
+.sheet .stats { display: flex; flex-wrap: wrap; gap: 6px; }
+.sheet .stats span { border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font-size: 13px; background: var(--panel); font-variant-numeric: tabular-nums; }
+.sheet .when { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+.sheet .x { position: absolute; right: 10px; top: 8px; all: unset; cursor: pointer; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--panel-2); border: 1px solid var(--line); font-size: 18px; }
+.sheet .x:focus-visible { outline: 2px solid var(--gold); }
+.body { padding: 0 14px 6px; display: grid; gap: 10px; }
+.frame { border: 1px solid var(--line); border-radius: 10px; background: #0d1527; min-width: 0; }
+.frame > h3 { margin: 0; padding: 8px 12px; font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.frame > h3 b { color: var(--gold); font-weight: 700; }
+.frame .in { padding: 12px 14px; }
+.cur p { margin: 0 0 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cur .h, .sum .h { color: var(--i-skill); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; margin: 10px 0 4px; display: block; }
+.cur .h:first-child, .sum .h:first-child { margin-top: 0; }
+.sum ul { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 6px; }
+.sum li { position: relative; padding-left: 20px; }
+.sum li::before { content: ""; position: absolute; left: 3px; top: .55em; width: 7px; height: 7px; background: var(--gold); transform: rotate(45deg); }
+.sum .big { font-size: 16.5px; }
+b.ink { font-weight: 700; }
+.i-mon { color: var(--i-mon); } .i-hide { color: var(--i-hide); } .i-spell { color: var(--i-spell); }
+.i-skill { color: var(--i-skill); } .i-mana { color: var(--i-mana); } .i-atk { color: var(--i-atk); }
+.i-phys { color: var(--i-phys); } .i-ward { color: var(--i-ward); } .i-tru { color: var(--i-tru); }
+.i-star1 { color: var(--i-star1); } .i-star2 { color: var(--i-star2); } .i-star3 { color: var(--i-star3); } .i-star4 { color: var(--i-star4); }
+.i-turn { color: var(--i-turn); } .i-def { color: var(--i-def); } .i-mdef { color: var(--i-mdef); } .i-hp { color: var(--i-hp); }
+.i-evo { color: var(--i-evo); } .i-blood { color: var(--i-blood); } .i-clean { color: var(--i-clean); } .i-mute { color: var(--i-mute); }
+.i-act { color: var(--i-act); } .i-foe { color: #ff4d4d; } .i-mag { color: #ee5bff; } .i-ally { color: #22b04f; } .i-place { color: #d9a86c; }
+.luuy { border-top: 1px dashed var(--line); padding: 10px 14px 12px; background: rgba(255,255,255,.025); }
+.luuy h4 { margin: 0 0 6px; font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.luuy ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; color: #c9d3ec; }
+.luuy li { position: relative; padding-left: 16px; }
+.luuy li::before { content: ""; position: absolute; left: 2px; top: .6em; width: 5px; height: 5px; border-radius: 50%; background: var(--muted); }
+.todo { border-top: 1px dashed var(--line); padding: 10px 14px 12px; font-size: 13px; }
+.todo h4 { margin: 0 0 6px; font-size: 12.5px; color: var(--warn); letter-spacing: .04em; text-transform: uppercase; }
+.todo .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.todo .tag { border: 1px solid var(--warn); border-radius: 6px; padding: 2px 8px; color: var(--text); }
+.todo .tag em { color: var(--muted); font-style: normal; font-size: 12px; }
+.todo.ok h4 { color: var(--ok); }
+.notes { border-top: 1px dashed var(--line); padding: 10px 14px 12px; font-size: 13px; color: var(--muted); }
+.notes h4 { margin: 0 0 6px; font-size: 12.5px; letter-spacing: .04em; text-transform: uppercase; }
+.notes ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.pending { color: var(--muted); padding: 14px; text-align: center; font-size: 13.5px; }
+.empty { color: var(--muted); padding: 24px 0; text-align: center; }
+@media (prefers-reduced-motion: no-preference) { .card { transition: border-color .15s; } .card:hover { border-color: #3c527f; } }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
+
+<div class="wrap">
+  <h1>Sổ duyệt chữ lá bài</h1>
+  <p class="sub">Mỗi lá có hai khung: chữ đang chạy trong game, và bản viết lại có tô màu tự động. Đợt 1: đã viết xong cả 24 lá 1 sao (dấu ✓ xanh). Màu do Claude tự đọc từng câu và gắn theo vai trò của cụm chữ (đối tượng, chi phí, điều kiện, số liệu), không còn khớp mẫu chữ. Các lá còn lại sẽ viết theo từng đợt.</p>
+  <details class="legend">
+    <summary>Bảng màu (lấy từ bảng thông báo và bảng lá trong game)</summary>
+    <div class="chips" id="legend"></div>
+  </details>
+  <details class="legend" id="todoBox" hidden>
+    <summary>Từ hay lặp chưa có màu, cần chủ game chọn</summary>
+    <div class="chips" id="todoList"></div>
+  </details>
+  <div class="tabs main" role="tablist" id="mainTabs"></div>
+  <div class="tabs stars" role="tablist" id="starTabs"></div>
+  <p class="order">Xếp từ lá mới thêm vào game đến lá cũ.</p>
+  <div id="list"></div>
+  <div id="sheetHost"></div>
+</div>
+
+<script>
+/*ENGINE_START*/
+/*
+ * Cách tô mới: Claude tự đọc từng câu và gắn nhãn vai trò thẳng vào chữ, dạng {màu|cụm chữ}.
+ * Trang chỉ việc hiển thị theo nhãn. Phần dưới đây chỉ làm hai việc: vẽ nhãn, và rà những chữ không có nhãn
+ * mà có vẻ quan trọng (để nhắc chủ game). Nguyên tắc chọn màu nằm trong skill chu-mo-ta.
+ */
+function isLetter(ch) { return !!ch && /\p{L}|\p{N}/u.test(ch); }
+function esc(s) { return s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])); }
+function buildRules() { return null; }
+const WATCH = [
+  ["đối thủ", "đối tượng, chưa chọn màu"],
+  ["kẻ địch", "đối tượng, chưa chọn màu"],
+  ["mục tiêu", "đối tượng, chưa chọn màu"],
+  ["tất cả", "phạm vi, chưa chọn màu"],
+  ["nội tại", "loại skill, chưa chọn màu"],
+  ["chỉ số", "từ chung, chưa chọn màu"],
+  ["bất lợi", "trạng thái xấu, gợi ý xanh giải trừ"],
+  ["khống chế", "trạng thái xấu"],
+  ["giải trừ", "xanh giải trừ"],
+  ["ngẫu nhiên", "điều kiện chọn"],
+  ["vĩnh viễn", "thời hạn mà không dính vào cụm nào"],
+  ["hiệu ứng", "từ chung"],
+  ["ô thành", "vị trí trên sân"],
+  ["hàng chờ", "vị trí trên sân"],
+  ["hàng trước", "vị trí trên sân"],
+  ["bộ bài", "vị trí lá bài"],
+  ["trên tay", "vị trí lá bài"],
+  ["trên sân", "vị trí lá bài"],
+];
+/* Vẽ một dòng đã gắn nhãn. Trả về html và các từ quan trọng nằm ngoài nhãn. */
+function paintLine(raw) {
+  const text = raw.normalize("NFC");
+  const re = /\{(\w+)\|([^}]*)\}/g;
+  let html = ""; let last = 0; const plain = [];
+  for (let m; (m = re.exec(text)); ) {
+    if (m.index > last) { plain.push(text.slice(last, m.index)); html += esc(text.slice(last, m.index)); }
+    html += `<b class="ink i-${m[1]}">${esc(m[2])}</b>`;
+    last = re.lastIndex;
+  }
+  if (last < text.length) { plain.push(text.slice(last)); html += esc(text.slice(last)); }
+  const missing = [];
+  for (const part of plain) {
+    const low = part.toLowerCase();
+    for (const [w, hint] of WATCH) {
+      let from = 0;
+      for (;;) {
+        const at = low.indexOf(w, from);
+        if (at < 0) break;
+        from = at + w.length;
+        if (isLetter(low[at - 1]) || isLetter(low[at + w.length])) continue;
+        missing.push({ word: w, hint }); break;
+      }
+    }
+    for (const m of part.matchAll(/(?<![.!?]\s)(?<!^)\b\p{Lu}[\p{L}]+/gu)) {
+      if (m.index === 0) continue;
+      missing.push({ word: m[0], hint: "viết hoa giữa câu mà chưa tô, có thể là tên riêng" });
+    }
+  }
+  return { html, missing };
+}
+function paintSummary(lines) {
+  let html = ""; let list = false; const missing = new Map();
+  const close = () => { if (list) { html += "</ul>"; list = false; } };
+  for (const line of lines) {
+    if (line.startsWith("## ")) { close(); html += `<span class="h">${esc(line.slice(3))}</span>`; continue; }
+    if (!list) { html += "<ul>"; list = true; }
+    const r = paintLine(line);
+    html += `<li>${r.html}</li>`;
+    for (const m of r.missing) if (!missing.has(m.word)) missing.set(m.word, m.hint);
+  }
+  close();
+  return { html, missing: [...missing].map(([word, hint]) => ({ word, hint })) };
+}
+/*ENGINE_END*/
+</script>
+
+<script>
+const SUMMARIES = {
+ "sangan": {
+  "lines": [
+   "## Gọi bầy",
+   "Khi {mon|Sangan} {act|ra sân}, bạn {blood|bỏ} {ally|1 lá bài} {place|trên tay} để {act|rút ngẫu nhiên} 2 lá {star1|quái thú 1 sao} khác nhau (khác {mon|Sangan}) từ {place|bộ bài}.",
+   "Khi {mon|Sangan} đang {place|trên sân}, bạn có thể {blood|hiến tế} nó để {act|triệu hồi} miễn phí 1 {star1|quái thú 1 sao} khác, như một lượt {act|triệu hồi} thứ 2."
+  ],
+  "luuy": [
+   "Lượt {act|triệu hồi} này không tốn {mana|mana}, nhưng {mana|mana} của {mon|quái thú đó} vẫn tính vào mộ {mana|mana} như bình thường."
+  ],
+  "notes": []
+ },
+ "robot-mini": {
+  "lines": [
+   "## Cứu bồ",
+   "Khi {mon|Robot mini} {act|được triệu hồi}, nếu {place|bộ bài} của bạn chỉ còn {act|từ 8 quái thú trở xuống} và chỉ có {act|tối đa 3 loại quái thú} khác nhau (không kể {mon|Robot mini}), bạn chọn 1 trong số đó rồi lấy lên tay.",
+   "Nếu bạn có {mon|Long thần hoàn} hoặc {mon|Robot mini} {place|trên sân}, bạn có thể {act|triệu hồi} con còn lại như {turn|1 lần} {act|triệu hồi} thêm trong lượt.",
+   "## Lắp ghép",
+   "{mon|Robot mini} lắp ghép với 1 {mon|Long thần hoàn} {place|trên sân}, và {mon|Long thần hoàn} được tăng thêm {turn|1 công} và {hp|1 máu}."
+  ],
+  "luuy": [
+   "Lượt {act|triệu hồi} thêm này mỗi lượt chỉ dùng được {turn|1 lần}, vẫn tốn {mana|mana} và cần đủ sao.",
+   "Trong lúc lắp ghép, {mon|Robot mini} {mute|không hành động được}.",
+   "Khi {mon|Long thần hoàn} {act|rời sân}, {mon|Robot mini} {act|trở về} tay bạn."
+  ],
+  "notes": [
+   "Dòng \"mỗi lượt chỉ 1 lần, vẫn tốn mana và đủ sao\" lấy từ luật trong code (pairSummon), chữ lá chưa ghi."
+  ]
+ },
+ "thien-su-vo-hinh": {
+  "lines": [
+   "## Mũi tên thiên sứ",
+   "{skill|Nội tại}: khi {mon|Thiên sứ vô hình} {act|gây sát thương} lên {foe|người chơi đối thủ}, bạn {act|rút} {ally|1 lá bài}."
+  ],
+  "luuy": [
+   "Mang {skill|keyword Khoá 1}: trước khi đánh hoặc dùng skill, chọn 1 {mon|quái thú địch} để {mute|khoá hành động} của nó trong {place|hàng chờ} đó."
+  ],
+  "notes": [
+   "Dòng Khoá 1 lấy từ mô tả keyword trong code (keywords.ts), chữ lá chưa ghi."
+  ]
+ },
+ "ken-ngai": {
+  "lines": [
+   "## Mọc chân",
+   "Sau khi hoá kén, kén mọc chân để tăng sức phòng ngự, giúp dễ sống sót hơn.",
+   "## Nở",
+   "Đầu lượt của bạn, kén đếm thêm 1.",
+   "Đủ {turn|4 lần} đếm, {mon|Kén ngài} có thể nở thành {mon|Ngài Khổng lồ}. Đủ {turn|5 lần} đếm thì nở thành {mon|Ngài Nữ hoàng}. Đủ {turn|6 lần} đếm thì nở thành {mon|Ngài tối thượng}."
+  ],
+  "luuy": [
+   "Nếu kén {act|chết} khi đã đếm từ mốc 4 trở lên, nó nở đúng thành con ngài của mốc đó."
+  ],
+  "notes": []
+ },
+ "phu-thuy-rung-den": {
+  "lines": [
+   "## Nguyền rủa",
+   "{act|Tiêu hao} {mana|1 mana} để nguyền rủa 1 {foe|kẻ địch}: giảm {turn|3 công}, {skill|3 sát thương kỹ năng}, {def|2 thủ} và {mdef|2 thủ phép} của nó.",
+   "Những nguyền rủa này kéo dài {turn|6 lượt}."
+  ],
+  "luuy": [
+   "Nếu skill của {foe|kẻ địch} là sát thương hỗn hợp, thì giảm {skill|sát thương phép} và {skill|sát thương vật lý} trước."
+  ],
+  "notes": []
+ },
+ "the-than-cua-shien": {
+  "lines": [
+   "## Thế thân",
+   "Khi {mon|Thế thân của shien} đang {place|trên sân} và 1 {ally|quái thú đồng minh} khác {foe|bị đối thủ nhắm đến}, nó nhận thay tất cả các đòn nhắm vào {ally|quái thú đó}.",
+   "Khi đang {place|trên tay} và 1 {ally|quái thú đồng minh} khác {foe|bị đối thủ nhắm đến}, bạn {act|tiêu hao} {mana|1 mana} để đổi chỗ {mon|Thế thân của shien} với {ally|quái thú đó}."
+  ],
+  "luuy": [
+   "{ally|Quái thú đồng minh} về tay giữ nguyên trạng thái, và có thể {act|được triệu hồi} ở lượt sau mà không {act|tiêu hao} {mana|mana}."
+  ],
+  "notes": [
+   "Câu \"có thể triệu hồi ở lượt sau mà không tiêu hao mana\" tôi hiểu là nói về đồng minh vừa về tay (code ghi freeAt cho lá đồng minh đó)."
+  ]
+ },
+ "thien-than-be-nho": {
+  "lines": [
+   "## Tinh linh hộ mệnh",
+   "Khi {ally|1 đồng minh} hoặc chính {mon|Nàng tiên giữ khoá} {act|bị nhắm đến bởi 1 đòn sát thương}, bạn {act|tiêu hao} {mana|1 mana} để tạo {phys|lá chắn} cho chúng.",
+   "## Tinh linh bé nhỏ",
+   "{skill|Nội tại}: khi có {ally|đồng minh đầu tiên} {act|lao ra chặn đòn} thay cô trong lượt này, bạn tự động {act|tiêu hao} {mana|1 mana} để tạo {phys|lá chắn} cho {ally|đồng minh đó}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "may-chem": {
+  "lines": [
+   "{mon|Máy chém} không có skill, chỉ {atk|tấn công} bằng {atk|đòn đánh thường}."
+  ],
+  "luuy": [],
+  "notes": [
+   "Lá này chưa có chữ mô tả nào trên lá. Dòng trên là tôi tự viết cho đủ khung."
+  ]
+ },
+ "rong-con": {
+  "lines": [
+   "## Hơi thở rồng",
+   "{act|Tiêu hao} {mana|1 mana} để {tru|gây 2 sát thương chuẩn} và {skill|1 sát thương phép} lên 1 {foe|kẻ địch} hoặc lên {foe|người chơi}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "khong-lo-mot-mat": {
+  "lines": [
+   "## Đập phá",
+   "{atk|Đòn đánh thường} chủ động của {mon|Khổng lồ 1 mắt} {act|tiêu hao} {mana|1 mana}. Những lần đánh bị động thì không tốn {mana|mana}.",
+   "Sau mỗi {atk|đòn đánh thường}, nó tăng {turn|vĩnh viễn 1 công}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "sat-nhan-bat-giu": {
+  "lines": [
+   "## Bắt Giữ",
+   "{act|Tiêu hao} {mana|0 mana}, và không tính là hành động: chọn 1 {mon|quái thú địch} rồi {mute|khoá cứng} nó đến hết lượt này.",
+   "{mon|Quái đó} hiện nguyên hình, {mute|bị khoá hành động}, và {mute|bị khoá} cả các buff phòng ngự có lợi."
+  ],
+  "luuy": [
+   "{skill|Bắt Giữ} chỉ dùng được một lần mỗi lượt."
+  ],
+  "notes": [
+   "Chữ lá ghi \"bị khoá hành động và tất cả buff phòng ngự có lợi\". Tôi giữ đúng ý đó. Trong code, Bắt Giữ tạm cất phần máu tăng thêm của quái bị bắt (armCage), tôi chưa chắc có khớp với \"buff phòng ngự\". Chờ chủ game xác nhận.",
+   "Dòng \"mỗi lượt chỉ một lần\" lấy từ code."
+  ]
+ },
+ "ke-san-moi-tu-than": {
+  "lines": [
+   "{mon|Kẻ săn mồi tử thần} nhắm đến 1 mục tiêu nào đó, gọi là con mồi.",
+   "Khi {blood|bị hạ}, nó liên tục {act|hồi sinh} và thay đổi loại sát thương cho đến khi con mồi gục xuống.",
+   "Mỗi lượt bạn {act|tiêu hao} {mana|1 mana} để tiếp tục {act|truy sát} con mồi."
+  ],
+  "luuy": [
+   "Sau khi đã nhắm, nó chỉ {atk|tấn công} được đúng con mồi đó."
+  ],
+  "notes": [
+   "Dòng lưu ý lấy từ code (chỉ được truy sát con mồi đã ghi nhớ). Thứ tự các loại sát thương chữ lá không ghi nên tôi không ghi."
+  ]
+ },
+ "chien-binh-lan-khuat": {
+  "lines": [
+   "## Ẩn mình",
+   "{act|Tiêu hao} {mana|1 mana} để {act|tạo ra thế thân} ngay vị trí {mon|Chiến binh lẫn khuất} đang đứng.",
+   "Trong lúc ẩn mình, nó có thể tuỳ ý {atk|ám sát} {foe|kẻ địch} mà không bị phản đòn, và sát thương lúc đó là {tru|sát thương chuẩn}."
+  ],
+  "luuy": [
+   "{turn|Số cam} cho thấy quá trình ẩn thân đang bắt đầu."
+  ],
+  "notes": []
+ },
+ "con-thinh-no-cua-hai-vuong": {
+  "lines": [
+   "## Hộ thần",
+   "Nhận 1 {phys|lá chắn vật lý} và 1 {ward|lá chắn phép vĩnh viễn}.",
+   "## Đè nén",
+   "Mỗi lần {foe|đối thủ có hành động nhắm vào phe bạn}, nó nhận thêm {turn|3 công}, và {skill|Cơn thịnh nộ của hải thần} được cộng thêm {skill|3 sát thương}.",
+   "## Cơn thịnh nộ của hải thần",
+   "{act|Tiêu hao} {mana|1 mana} để {skill|gây 2 + 3 × số lần bị đè nén} lên 1 {foe|kẻ địch} hoặc {foe|người chơi đối thủ}.",
+   "## Biển lặng",
+   "Sau khi {atk|tấn công} hoặc thi triển kỹ năng, {skill|Cơn thịnh nộ của hải thần} biến mất."
+  ],
+  "luuy": [],
+  "notes": [
+   "Chữ lá ghi \"cơn thịnh nộ của hải thần\" (skill) trong khi tên lá là \"hải vương\". Tôi giữ đúng như chữ lá."
+  ]
+ },
+ "sau-non": {
+  "lines": [
+   "## Hoá Kén",
+   "{act|Tiêu hao} {mana|1 mana} để {act|hoá kén}: kén có {turn|0 công}, {def|3 thủ}, {mdef|1 thủ phép} và {hp|4 máu}.",
+   "Tiêu thêm {mana|1 mana} để tạo tối đa 2 {hide|Chân kén}, giúp phòng ngự tốt hơn.",
+   "Kén và {hide|Chân kén} {hp|hồi 1 máu} sau mỗi lượt.",
+   "## Số cam",
+   "Đầu lượt của bạn, kén đếm thêm 1.",
+   "Đủ {turn|4 lần} đếm, {mon|Kén ngài} có thể nở thành {mon|Ngài Khổng lồ}. Đủ {turn|5 lần} đếm thì nở thành {mon|Ngài Nữ hoàng}. Đủ {turn|6 lần} đếm thì nở thành {mon|Ngài tối thượng}."
+  ],
+  "luuy": [
+   "Nếu kén chết khi đã đếm từ mốc 4 trở lên, nó nở đúng thành con ngài của mốc đó."
+  ],
+  "notes": []
+ },
+ "phu-thuy-ti-hon": {
+  "lines": [
+   "## Cầu sấm",
+   "{act|Tiêu hao} {mana|1 mana} để {skill|gây sát thương phép} bằng 2 cộng với số sao hiện có của bạn, lên {foe|đối thủ} hoặc lên 1 {mon|quái thú địch}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "te-giac-be-con": {
+  "lines": [
+   "## Tiến hoá",
+   "Khi đã {act|tích luỹ đủ} {skill|4 sát thương} từ các lần {atk|ra đòn}, {mon|Tê giác bé con} tự động {act|tiêu hao} {mana|1 mana} và {evo|tiến hoá} thành dạng tiếp theo.",
+   "Đồng thời nó {act|tự chuyển} ra vị trí {place|hàng trước}."
+  ],
+  "luuy": [
+   "Lúc {evo|tiến hoá}, bạn xác nhận ô đặt {mon|quái thú dạng mới} trên màn {evo|Tiến hoá}, để lâu thì tự chọn."
+  ],
+  "notes": [
+   "Dòng lưu ý lấy từ cảnh tiến hoá chung trong code (tự chọn sau 20 giây), chữ lá chưa ghi."
+  ]
+ },
+ "quai-thu-thien-su": {
+  "lines": [
+   "## Cầu nguyện",
+   "Mỗi lần đến lượt, bạn cần {act|tiêu hao} {mana|1 mana} để {skill|cầu nguyện}, {act|duy trì} {mon|Quái thú thiên sứ} {place|trên sân}.",
+   "## Ân huệ thiên sứ",
+   "Khi có {mon|Quái thú thiên sứ} {place|trên sân}, bạn nhận thêm {mana|1 mana} mỗi khi đến lượt."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "cuc-bong-ma-quai": {
+  "lines": [
+   "## Phát nổ",
+   "{skill|Nội tại}: {mon|Kuriboh} {act|tự phát nổ} khi {atk|giáp lá cà}, {tru|gây 1 sát thương chuẩn} lên {mon|quái thú đối đầu}.",
+   "## Cấp số nhân",
+   "{act|Tiêu hao} {mana|1 mana} để {mon|Kuriboh} {act|tự nhân đôi} sau khi {blood|bị tiêu diệt}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "tho-den-tinh-nghich": {
+  "lines": [
+   "## Nhảy qua lại",
+   "{mon|Thỏ đen tinh nghịch} có {act|khả năng né} 40% các {atk|đòn đánh} vật lý, lên đến 75% khi {foe|đối thủ} là {star3|quái thú từ 3 sao trở lên}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "ga-he-dang-so": {
+  "lines": [
+   "## Quả cầu bóng đêm",
+   "Mỗi lượt, bạn {act|tiêu hao} {mana|1 mana} để {mon|Gã hề đáng sợ} {act|tích luỹ} năng lượng bóng tối.",
+   "Tích đủ {turn|2 lần} thì {act|thi triển} được kỹ năng {skill|gây 6 sát thương}. Cứ thêm {turn|2 lần} tích luỹ thì {skill|gây thêm 4 sát thương}."
+  ],
+  "luuy": [
+   "Ở lượt của {foe|đối thủ}, năng lượng tự động tích luỹ mà không tốn {mana|mana}."
+  ],
+  "notes": [
+   "Chữ lá chỉ ghi \"sát thương\", còn trong code kỹ năng này gây sát thương phép. Tôi giữ đúng chữ lá, chờ chủ game quyết có ghi rõ \"phép\" không."
+  ]
+ },
+ "phu-thuy-thoi-gian": {
+  "lines": [
+   "## Lão hoá",
+   "Chọn 1 {mon|quái thú} là {foe|đối thủ} hoặc {ally|đồng minh}.",
+   "{ally|Đồng minh} ({star2|1 đến 2 sao}) tăng {turn|40% chỉ số}. {foe|Đối thủ} chỉ còn {turn|1/3 chỉ số}.",
+   "## Cường hoá Lão hoá",
+   "Vòng quay thời gian sẽ mở ra.",
+   "Nếu thành công, {skill|Cường hoá Lão hoá} {act|tiêu diệt} ngay {foe|kẻ địch}. {ally|Đồng minh} đặc biệt thì {evo|tiến hoá}.",
+   "## Dòng chảy thời gian",
+   "{act|Tiêu hao} {mana|2 mana} để ảnh hưởng của {skill|Cường hoá Lão hoá} lên tất cả các quân bài {place|trên sân}."
+  ],
+  "luuy": [
+   "Mọi buff và debuff đều làm tròn."
+  ],
+  "notes": [
+   "Chữ lá hiện ghi 35% cho Lão hoá. Tôi viết theo luật dự án: đối thủ còn 1/3 chỉ số, đồng minh tăng 40%, đều làm tròn. Chờ chủ game xác nhận chữ lá có sửa 35% không.",
+   "Chữ lá có lỗi gõ \"Láo hoá\", tôi đã viết đúng \"Lão hoá\"."
+  ]
+ },
+ "long-than-hoan": {
+  "lines": [
+   "## Biến hoá",
+   "Khi {act|ra sân}, bạn chọn 1 trong 3 {spell|lá phép biến hình} để tạo lên tay: {spell|Bạch hổ long thần hoàn}, {spell|Cuồng quyền long thần hoàn} hoặc {spell|Phượng hoàng long thần hiệu}.",
+   "Khi bạn đạt đủ {star3|3 sao}, có thêm 3 dạng nữa để chọn: {spell|Nguyệt quang long thần hiệu}, {spell|Kiếm vương long thần hiệu} và {spell|Huy sư long thần hoàn}. Đồng thời {mon|Long thần hoàn} được nâng cấp thêm {turn|1 công} và {hp|2 máu}.",
+   "## Linh hoạt",
+   "Mỗi lần {evo|đổi dạng}, {mon|Long thần} {hp|hồi 1 máu} và {turn|nhận 1 công} cho lần {atk|tấn công} kế tiếp."
+  ],
+  "luuy": [
+   "{spell|Lá phép biến hình} đổi hình dáng của {mon|Long thần}, và có {act|hiệu ứng} ngay lập tức.",
+   "Sau khi {atk|tấn công} xong, {mon|Long thần} {act|trở về} {hp|chỉ số gốc}.",
+   "Lúc {mon|Long thần} {act|trở về} {hp|dạng cơ bản} sau khi {atk|ra đòn} cũng tính là một lần {evo|đổi dạng}."
+  ],
+  "notes": [
+   "Dòng cuối của Linh hoạt lấy từ luật chủ game chốt 30/11 (có trong code, chữ lá hiện tại chưa ghi). Chờ chủ game xác nhận có đưa vào chữ không.",
+   "Tên 6 lá biến hình ghi đúng như trong game (có lá \"hiệu\", có lá \"hoàn\"), nên khớp để tô màu phép."
+  ]
+ },
+ "dieu-long-nho": {
+  "lines": [
+   "## Điểu long ấn",
+   "Khi {act|được triệu hồi}, {mon|Điểu long nhỏ} để lại {ally|1 dấu ấn vĩnh viễn} {place|trên sân} của bạn.",
+   "Mỗi khi {ally|1 đồng minh} là {mon|chim} hoặc {mon|rồng} {act|được triệu hồi} sau đó, nó {act|kích ấn} và bạn thu lại {mana|1 mana}.",
+   "Và {ally|quái thú} {act|kích ấn} nhận thêm {turn|1 công vĩnh viễn} và {skill|1 sát thương kỹ năng vĩnh viễn}."
+  ],
+  "luuy": [
+   "Mỗi ấn chỉ kích được {turn|1 lần}.",
+   "{hide|Quái ẩn mình} úp xuống thì tính là {act|triệu hồi} vào lúc {act|được lật} lên."
+  ],
+  "notes": [
+   "Hai dòng cuối lấy từ luật trong code (mỗi ấn 1 lần, quái ẩn tính lúc lật). Chữ lá hiện tại chưa ghi, chờ chủ game xác nhận.",
+   "\"chim\" và \"rồng\" tô cam như tên quái nhưng không viết hoa vì là loại quái, không phải tên."
+  ]
+ },
+ "hoa-an-thit-nguoi": {
+  "lines": [
+   "{mon|Hoa ăn thịt người} {mute|không đánh thường được}, và cũng {mute|không thể chặn} đòn.",
+   "## Hấp thụ",
+   "Không tốn {mana|mana}: chọn 1 {mon|quái thú của đối thủ} để {hp|cướp 2 máu tối đa} của nó.",
+   "{mon|Hoa ăn thịt người} nhận đúng số máu đã cướp vào cả máu tối đa lẫn máu hiện tại."
+  ],
+  "luuy": [
+   "Nếu {mon|quái thú đó} còn ít hơn {hp|2 máu} thì chỉ cướp được bằng số máu còn lại, và hết máu thì {blood|bị hạ gục}."
+  ],
+  "notes": [
+   "Chữ lá hiện ghi \"Chịu đòn vật lý, để cướp 2 máu tối đa\", nhưng code (duel.ts, hoa-an-thit-nguoi) cho bấm chọn 1 quái địch bất kỳ để cướp, không cần bị đánh. Tôi viết theo code. CHỜ chủ game xác nhận chữ lá hay code mới đúng.",
+   "Chưa ghi các luật chung: lượt đầu không nhắm đối thủ được, dùng xong hoa tính là đã hành động."
+  ]
+ }
+};
+
+const $ = (s) => document.querySelector(s);
+const state = { tab: "mon", stars: 1, open: null };
+let DATA = null; let RULES = null;
+
+function fmtDate(c) {
+  const d = new Date(c.added * 1000);
+  if (d < new Date("2026-11-18")) return "cũ, trước 17/11";
+  return d.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" });
+}
+function curHtml(text) {
+  const out = [];
+  for (const block of String(text || "").split(/\n/)) {
+    const m = /^\s*(?:\*\*__|__\*\*)\s*([^*_]+?)\s*(?:__\*\*|\*\*__)\s*[:：]?\s*(.*)$/.exec(block);
+    if (m) { out.push(`<span class="h">${esc(m[1].replace(/[:：]\s*$/, ""))}</span>`); if (m[2]) out.push(`<p>${esc(m[2])}</p>`); continue; }
+    const clean = block.replace(/\*\*|__/g, "");
+    if (clean.trim()) out.push(`<p>${esc(clean)}</p>`);
+  }
+  return out.join("") || `<p class="pending">Lá này chưa có chữ mô tả.</p>`;
+}
+function statLine(c, spell) {
+  if (spell) return `${c.mana} mana`;
+  return `${c.stars}★ · ${c.mana} mana · công ${c.atk}, thủ ${c.def}, thủ phép ${c.mdef}, máu ${c.hp}`;
+}
+function tileHtml(c, spell) {
+  const sum = SUMMARIES[c.id];
+  const badge = spell ? `<b class="badge mana">${c.mana}◆</b>` : `<b class="badge">${c.stars}★</b>`;
+  return `<button class="tile" type="button" data-id="${c.id}" aria-label="${esc(c.name)}">
+    ${badge}${sum ? '<i class="done" title="Đã viết">✓</i>' : ""}
+    <img src="${c.thumb}" alt="" loading="lazy" draggable="false"><span class="nm">${esc(c.name)}</span></button>`;
+}
+function sheetHtml(c, spell) {
+  const sum = SUMMARIES[c.id];
+  const cur = spell ? c.effect : c.skill;
+  let second;
+  if (sum) {
+    const p = paintSummary(sum.lines, RULES);
+    const ly = (sum.luuy || []).map((l) => paintLine(l, RULES));
+    for (const r of ly) for (const m of r.missing) if (!p.missing.some((x) => x.word === m.word)) p.missing.push(m);
+    second = `<div class="in sum">${p.html}</div>` +
+      (ly.length ? `<div class="luuy"><h4>Lưu ý</h4><ul>${ly.map((r) => `<li>${r.html}</li>`).join("")}</ul></div>` : "") +
+      (p.missing.length
+        ? `<div class="todo"><h4>Chưa tô, cần chủ game xem</h4><div class="tags">${p.missing.map((m) => `<span class="tag">${esc(m.word)} <em>${esc(m.hint)}</em></span>`).join("")}</div></div>`
+        : `<div class="todo ok"><h4>Không còn từ quan trọng nào chưa tô</h4></div>`) +
+      (sum.notes && sum.notes.length ? `<div class="notes"><h4>Ghi chú của Claude</h4><ul>${sum.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul></div>` : "");
+  } else second = `<div class="pending">Chưa viết. Chờ chủ game duyệt 3 lá mẫu rồi tôi viết nốt.</div>`;
+  const chips = spell ? `<span>${c.mana} mana</span><span>Phép</span>` :
+    `<span>${c.stars} sao</span><span>${c.mana} mana</span><span class="i-turn">công ${c.atk}</span><span class="i-def">thủ ${c.def}</span><span class="i-mdef">thủ phép ${c.mdef}</span><span class="i-hp">máu ${c.hp}</span>`;
+  return `<div class="veil" data-close="1"><div class="sheet${spell ? " is-spell" : ""}" role="dialog" aria-label="${esc(c.name)}">
+    <div class="top"><button class="x" type="button" data-close="1" aria-label="Đóng">✕</button>
+      <img src="${c.thumb}" alt="" draggable="false"><div><h2>${esc(c.name)}</h2><div class="stats">${chips}</div><div class="when">Thêm vào game: ${fmtDate(c)}</div></div></div>
+    <div class="body">
+      <section class="frame"><h3><span>Khung 1 · Đang làm trong game</span><b>chữ hiện tại</b></h3><div class="in cur">${curHtml(cur)}</div></section>
+      <section class="frame"><h3><span>Khung 2 · Bản viết lại</span><b>${sum ? "Claude viết, chờ duyệt" : "chưa có"}</b></h3>${second}</section>
+    </div></div></div>`;
+}
+function render() {
+  const mons = DATA.mons; const sp = DATA.sp;
+  const byNew = (a, b) => b.added - a.added || b.idx - a.idx;
+  $("#mainTabs").innerHTML = [["mon", "Quái", mons.length], ["spell", "Phép", sp.length]]
+    .map(([k, n, c]) => `<button role="tab" aria-selected="${state.tab === k}" data-tab="${k}">${n}<small>${c}</small></button>`).join("");
+  const starTabs = $("#starTabs");
+  if (state.tab === "mon") {
+    starTabs.hidden = false;
+    starTabs.innerHTML = [1, 2, 3, 4, 5, 0].map((s) => `<button role="tab" aria-selected="${state.stars === s}" data-stars="${s}">${s} sao<small>${mons.filter((m) => m.stars === s).length}</small></button>`).join("");
+  } else starTabs.hidden = true;
+  const list = state.tab === "mon" ? mons.filter((m) => m.stars === state.stars).sort(byNew) : [...sp].sort(byNew);
+  $("#list").innerHTML = list.length ? `<div class="grid">${list.map((c) => tileHtml(c, state.tab === "spell")).join("")}</div>` : `<div class="empty">Không có lá nào.</div>`;
+  const open = state.open && [...mons, ...sp].find((c) => c.id === state.open && (state.tab === "spell" ? sp : mons).includes(c));
+  $("#sheetHost").innerHTML = open ? sheetHtml(open, state.tab === "spell") : "";
+  document.body.style.overflow = open ? "hidden" : "";
+}
+function legend() {
+  const items = [["mon", "tên quái"], ["spell", "phép"], ["skill", "skill, sát thương kỹ năng"], ["atk", "tấn công, ra đòn"], ["act", "hành động quan trọng (triệu hồi, rút…)"],
+    ["turn", "công, lượt"], ["def", "thủ"], ["mdef", "thủ phép"], ["hp", "máu"], ["mana", "mana"], ["evo", "đổi dạng, tiến hoá"], ["star1", "1 sao"], ["star2", "2 sao"], ["star3", "3 sao"], ["star4", "4 sao"], ["ally", "đồng minh, dấu ấn"], ["foe", "đối thủ, kẻ địch"], ["place", "vị trí (trên sân, trên tay…)"], ["mute", "không thể hành động"], ["ward", "khiên phép"], ["mag", "đòn đánh phép"]];
+  $("#legend").innerHTML = items.map(([k, t]) => `<span><b class="ink i-${k}">●</b> ${t}</span>`).join("");
+}
+document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-close]") && (e.target.dataset.close || e.target.closest(".x"))) {
+    if (e.target.classList.contains("veil") || e.target.closest(".x")) { state.open = null; render(); return; }
+  }
+  const tab = e.target.closest("[data-tab]"); if (tab) { state.tab = tab.dataset.tab; state.open = null; render(); return; }
+  const st = e.target.closest("[data-stars]"); if (st) { state.stars = Number(st.dataset.stars); state.open = null; render(); return; }
+  const tile = e.target.closest(".tile"); if (tile) { state.open = tile.dataset.id; render(); }
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && state.open) { state.open = null; render(); } });
+function todoSummary() {
+  const count = new Map();
+  for (const sum of Object.values(SUMMARIES)) {
+    const seen = new Set();
+    const rows = [...paintSummary(sum.lines, RULES).missing, ...(sum.luuy || []).flatMap((l) => paintLine(l, RULES).missing)];
+    for (const m of rows) if (!seen.has(m.word)) { seen.add(m.word); const o = count.get(m.word) || { n: 0, hint: m.hint }; o.n++; count.set(m.word, o); }
+  }
+  const list = [...count].sort((a, b) => b[1].n - a[1].n);
+  $("#todoBox").hidden = !list.length;
+  $("#todoList").innerHTML = list.map(([w, o]) => `<span><b>${esc(w)}</b> · ${o.n} lá <em style="color:var(--muted);font-style:normal">(${esc(o.hint)})</em></span>`).join("");
+}
+fetch("cards.json").then((r) => r.json()).then((d) => { DATA = d; RULES = buildRules(d); legend(); todoSummary(); render(); })
+  .catch(() => { $("#list").innerHTML = '<div class="empty">Không nạp được dữ liệu lá bài.</div>'; });
+</script>
