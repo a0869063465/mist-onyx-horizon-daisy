@@ -1258,6 +1258,7 @@ export const PENDING_NOTES: string[] = [
   "Vs Máy: bìa bộ Khởi đầu là Hoa ăn thịt người, bộ Long thần là Long thần hoàn, bộ Fusion là Chiến binh kỳ nhông.",
   "Khi chưa triệu hồi được, bảng giữa màn hình nói rõ lý do: cần bao nhiêu mana, cần bao nhiêu sao, hoặc đã hết lượt triệu hồi. Quái công 0 không có nút bấm thì không còn viền xanh lá.",
   "Long thần hoàn giảm 1 công (còn 2 công). Robot mini giảm máu từ 3 xuống 2 (thủ 2, thủ phép 2, máu 2).",
+  "Giảm giật khi chơi lâu: video hiệu ứng đã chiếu xong được giải phóng ngay khỏi bộ nhớ máy, không còn dồn lại làm máy đứng.",
 ];
 
 function remarkOf(notes: string[]) {

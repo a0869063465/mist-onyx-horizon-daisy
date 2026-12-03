@@ -7,6 +7,7 @@ import { OfflineApp } from "@/components/offline-app";
 import { FullScreen } from "@/components/full-screen";
 import { CqFallback } from "@/components/cq-fallback";
 import { WebGuard } from "@/components/web-guard";
+import { VideoRelease } from "@/components/video-release";
 import { FriendPulse } from "@/components/friend-pulse";
 import { AccountGate } from "@/components/account-gate";
 import { CopySize } from "@/components/game/copy-text";
@@ -52,6 +53,7 @@ export const Route = createRootRoute({
         <FullScreen />
         <CqFallback />
         <WebGuard />
+        <VideoRelease />
         <CopySize />
         <AuthProvider>
           <Outlet />
