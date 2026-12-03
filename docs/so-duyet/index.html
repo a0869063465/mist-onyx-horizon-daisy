@@ -1398,12 +1398,12 @@ const SUMMARIES = {
    "{act|Tiêu hao} {mana|1 mana}. Mỗi {atk|đòn đánh thường} chủ động {act|chém} {turn|2 phát} cùng {foe|một mục tiêu}. {turn|Nhát 2} tăng {turn|5 công}.",
    "## Kiếm toàn năng · Phòng ngự",
    "{act|Tiêu hao} {mana|1 mana}, {act|đỡ đòn} cho {ally|đồng minh} hoặc {ally|người chơi}. {act|Phản lại} {turn|60%} {skill|sát thương khiên nuốt} cho {turn|lần} {ward|lá chắn} {blood|bị vỡ} {turn|kế tiếp}.",
-   "Khi {act|chủ động làm vỡ} {ward|khiên} trong giao tranh, {act|phản} {skill|sát thương} đã {act|tích luỹ} vào {foe|kẻ đối đầu}. {ward|Khiên} bị vỡ đó sẽ {act|hồi lại} {turn|ở cuối lượt}.",
+   "Khi {act|chủ động làm vỡ} {ward|khiên} {turn|trong giao tranh}, {act|phản} {skill|sát thương} đã {act|tích luỹ} vào {foe|kẻ đối đầu}. {ward|Khiên} {blood|bị vỡ} đó sẽ {act|hồi lại} {turn|ở cuối lượt}.",
    "## Kiếm toàn năng · Đàm phán",
    "{act|Tiêu hao} {mana|2 mana} khi {foe|đối phương có ít nhất 1 quái}.",
    "{act|Chọn} {ally|người chơi} hoặc {ally|quái khác} để chịu {atk|đòn}, {foe|đối thủ chọn quái ra đòn}.",
-   "Tiếp tục: {foe|đối thủ chọn quái chịu đòn}, mình {act|chọn} {foe|kẻ ra đòn}. Phản ứng không tốn {mana|mana}.",
-   "(Quái tham gia không mất {skill|trạng thái có lợi} và không tính là {act|đã hành động}.)"
+   "Tiếp tục: {foe|đối thủ chọn quái chịu đòn}, {ally|mình} {act|chọn} {foe|kẻ ra đòn}. {spell|Phản ứng} không tốn {mana|mana}.",
+   "({ally|Quái tham gia} không mất {skill|trạng thái có lợi} và không tính là {act|đã hành động}.)"
   ],
   "luuy": [],
   "notes": ["Chữ lá Kiếm toàn năng có 3 chế độ (Tấn công, Phòng ngự, Đàm phán); tôi tách thành 3 tiêu đề cho dễ đọc. Chờ chủ game xác nhận cách tách.", "\"Máu ảo\" tô màu máu, \"lá chắn vật lý\" tô màu lá chắn vật lý như các lá khác. \"Phản ứng không tốn mana\" tôi giữ nguyên chữ lá (là cách hoạt động, không phải nhãn tốc độ)."]
@@ -1430,9 +1430,9 @@ const SUMMARIES = {
  "nu-chua-dieu-nhan-hoan-my": {
   "lines": [
    "## Giáp phản",
-   "{skill|Sát thương} bị {def|thủ} hoặc {mdef|thủ phép} chặn lại được {act|cộng} vào {atk|đòn đánh sau}.",
+   "{skill|Sát thương} bị {def|thủ} hoặc {mdef|thủ phép} {act|chặn lại} được {act|cộng} vào {atk|đòn đánh sau}.",
    "{skill|Phép 6} vào {mdef|thủ phép 3} thì {act|tích} {skill|3}. {skill|Vật lý 2} vào {def|thủ 3} thì {act|tích} {skill|2}.",
-   "{act|Đang giáp lá cà} thì phần vừa chặn dành cho {atk|đòn sau}, không cộng vào {atk|đòn này}.",
+   "{act|Đang giáp lá cà} thì phần {act|vừa chặn} dành cho {atk|đòn sau}, không {act|cộng} vào {atk|đòn này}.",
    "## Gió xoáy",
    "{blood|Thổi bay} {foe|1 phép ngẫu nhiên của địch}.",
    "{turn|Lượt sau} {mute|không được rút bài}.",
@@ -1453,7 +1453,7 @@ const SUMMARIES = {
    "## Chiến sư",
    "{mon|Chiến binh huyền thoại} nhận {turn|3 công}, {def|2 thủ} và {hp|2 máu tối đa} {turn|trong chiến đấu}.",
    "## Bền bỉ",
-   "{act|Giữ} buff {spell|Hiến Tế}. {ally|Mỗi quái} đã {blood|hiến tế} cộng cho nó {turn|1 công}, {def|1 thủ}, {mdef|1 thủ phép}, {hp|1 máu} và {act|khả năng} {hp|hồi 1 máu} {turn|mỗi cuối lượt}."
+   "{act|Giữ} buff {spell|Hiến Tế}. {ally|Mỗi quái} đã {blood|hiến tế} {act|cộng} cho nó {turn|1 công}, {def|1 thủ}, {mdef|1 thủ phép}, {hp|1 máu} và {act|khả năng} {hp|hồi 1 máu} {turn|mỗi cuối lượt}."
   ],
   "luuy": [],
   "notes": ["Chữ lá Bền bỉ viết \"1 phòng ngự\"; theo luật dự án tôi viết cả thủ và thủ phép. Chữ lá nói \"Tôi\", tôi viết thành tên lá cho rõ."]
