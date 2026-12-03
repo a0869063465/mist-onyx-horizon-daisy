@@ -240,7 +240,7 @@ const SUMMARIES = {
    "{skill|Nội tại}: khi {mon|Thiên sứ vô hình} {act|gây sát thương} lên {foe|người chơi đối thủ}, bạn {act|rút} {ally|1 lá bài}."
   ],
   "luuy": [
-   "Mang {skill|keyword Khoá 1}: trước khi đánh hoặc dùng skill, {act|chọn} {mon|1 quái thú địch} để {mute|khoá hành động} của nó trong {place|hàng chờ} đó."
+   "Mang {skill|keyword Khoá 1}: trước khi đánh hoặc dùng skill, {act|chọn} {foe|1 quái thú địch} để {mute|khoá hành động} của nó trong {place|hàng chờ} đó."
   ],
   "notes": [
    "Dòng Khoá 1 lấy từ mô tả keyword trong code (keywords.ts), chữ lá chưa ghi."
@@ -322,8 +322,8 @@ const SUMMARIES = {
  "sat-nhan-bat-giu": {
   "lines": [
    "## Bắt Giữ",
-   "{act|Tiêu hao} {mana|0 mana}, và không tính là hành động: {act|chọn} {mon|1 quái thú địch} rồi {mute|khoá cứng} nó {turn|đến hết lượt này}.",
-   "{mon|Quái đó} hiện nguyên hình, {mute|bị khoá hành động}, và {mute|bị khoá} cả các buff phòng ngự có lợi."
+   "{act|Tiêu hao} {mana|0 mana}, và không tính là hành động: {act|chọn} {foe|1 quái thú địch} rồi {mute|khoá cứng} nó {turn|đến hết lượt này}.",
+   "{foe|Quái đó} hiện nguyên hình, {mute|bị khoá hành động}, và {mute|bị khoá} cả các buff phòng ngự có lợi."
   ],
   "luuy": [
    "{skill|Bắt Giữ} chỉ dùng được một lần mỗi lượt."
@@ -391,7 +391,7 @@ const SUMMARIES = {
  "phu-thuy-ti-hon": {
   "lines": [
    "## Cầu sấm",
-   "{act|Tiêu hao} {mana|1 mana} để {skill|gây sát thương phép} bằng 2 cộng với {ally|số sao hiện có của bạn}, lên {foe|đối thủ} hoặc lên {mon|1 quái thú địch}."
+   "{act|Tiêu hao} {mana|1 mana} để {skill|gây sát thương phép} bằng 2 cộng với {ally|số sao hiện có của bạn}, lên {foe|đối thủ} hoặc lên {foe|1 quái thú địch}."
   ],
   "luuy": [],
   "notes": []
@@ -422,7 +422,7 @@ const SUMMARIES = {
  "cuc-bong-ma-quai": {
   "lines": [
    "## Phát nổ",
-   "{skill|Nội tại}: {mon|Kuriboh} {act|tự phát nổ} khi {atk|giáp lá cà}, {tru|gây 1 sát thương chuẩn} lên {mon|quái thú đối đầu}.",
+   "{skill|Nội tại}: {mon|Kuriboh} {act|tự phát nổ} khi {atk|giáp lá cà}, {tru|gây 1 sát thương chuẩn} lên {foe|quái thú đối đầu}.",
    "## Cấp số nhân",
    "{act|Tiêu hao} {mana|1 mana} để {mon|Kuriboh} {act|tự nhân đôi} sau khi {blood|bị tiêu diệt}."
   ],
@@ -507,7 +507,7 @@ const SUMMARIES = {
   "lines": [
    "{mon|Hoa ăn thịt người} {mute|không đánh thường được}, và cũng {mute|không thể chặn} đòn.",
    "## Hấp thụ",
-   "Không tốn {mana|mana}: {act|chọn} {mon|1 quái thú của đối thủ} để {hp|cướp 2 máu tối đa} của nó.",
+   "Không tốn {mana|mana}: {act|chọn} {foe|1 quái thú của đối thủ} để {hp|cướp 2 máu tối đa} của nó.",
    "{mon|Hoa ăn thịt người} nhận đúng số {hp|máu} đã cướp vào cả {hp|máu tối đa} lẫn {hp|máu hiện tại}."
   ],
   "luuy": [

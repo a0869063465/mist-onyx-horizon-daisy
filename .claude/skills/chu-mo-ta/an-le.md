@@ -4,7 +4,7 @@ Cách dùng: gặp cụm mới thì KHÔNG tra bảng; tìm vài vụ gần nh�
 
 | # | Cụm (ngữ cảnh) | Màu | Lý do |
 |---|---|---|---|
-| 1 | tên quái, hệ quái, quái thú địch | cam | tên/loại quái |
+| 1 | tên quái, hệ quái | cam | tên/loại quái (quái thú địch KHÔNG còn cam, xem vụ 31) |
 | 2 | đồng minh, quái thú đồng minh, dấu ấn, 1 lá bài (của mình) | xanh lá | đối tượng của mình, theo chủ sở hữu |
 | 3 | đối thủ, kẻ địch, người chơi đối thủ | đỏ | phía địch |
 | 4 | triệu hồi, rút, tiêu hao, duy trì, thi triển (người chơi/quái chủ động) | vàng, động từ ngắn | hành động |
@@ -47,3 +47,5 @@ Cụm để thường vì dưới 60% (chờ chủ game): "kén" đứng một m
 Cụm nào có thể ra 2–3 màu thì KHÔNG chọn một màu rồi coi như xong. Liệt kê 2–3 phương án, mỗi phương án một mức % (cộng lại 100). Cách chấm: (1) tiền lệ gần nhất, so theo vai/chủ/hướng/từ loại chứ không so mặt chữ, vụ nào của chính chủ game đã chốt nặng hơn vụ Claude đoán; (2) quy tắc chung của skill (màu đại diện cho nhóm nào); (3) phán đoán theo ngữ cảnh câu (cụm đang làm gì trong câu). Mỗi nguồn cho điểm cho phương án nó ủng hộ, cộng lại rồi quy ra %. Tô phương án cao nhất; nếu cao nhất dưới 60% hoặc chênh phương án hai dưới 15 điểm thì trình chủ game cả hai kèm lý do. % là xếp hạng tương đối, không phải xác suất chuẩn; mỗi lần chủ game chọn khác phương án đầu thì ghi lại để biết nguồn nào tôi đang tin sai.
 
 Vụ 30 (03/12, CHỦ GAME CHỐT, đảo phương án đầu của Claude là cam 50%): "dạng tiếp theo" xanh lá, vì là đối tượng chung chung, không phải một quái cụ thể. Nguyên tắc rút ra: cam dành cho quái CỤ THỂ (tên quái, loại quái đích danh); cụm chỉ một đối tượng chung (dạng tiếp theo, quái thú dạng mới) xanh lá. Áp theo vụ này: "quái thú dạng mới" đổi sang xanh lá (65%). Còn đang hỏi: "quái thú đối đầu", "1 quái thú địch" (đối tượng chung bên địch, cam hay đỏ hay xanh lá).
+
+Vụ 31 (03/12, CHỦ GAME CHỐT, đảo phương án đầu của Claude là cam 40–45%): PHE ĐỊCH ĐỎ HẾT: quái thú địch, quái thú đối đầu, quái thú của đối thủ, quái đó (nhắc lại quái địch), con mồi, kẻ địch, người chơi đối thủ, mọi cụm chỉ đối tượng thuộc phía đối thủ. Nguyên tắc rút ra: màu đi theo PHE (mình xanh lá, địch đỏ), cam chỉ dành cho tên/loại quái đích danh không rõ phe. Khi gặp đối tượng chung, xác định phe trước rồi mới chọn màu.
