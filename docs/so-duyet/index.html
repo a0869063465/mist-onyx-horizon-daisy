@@ -543,10 +543,10 @@ const SUMMARIES = {
    "## Lời chúc phúc của tinh linh",
    "Khi {mon|Yêu tinh chúc phúc} đang {place|trên sân}, các {ally|quái thú khác của bạn} được tăng {def|1 thủ} và {mdef|1 thủ phép}.",
    "## Hỗ công",
-   "{act|Tiêu hao} {mana|1 mana} để hỗ trợ {ally|1 đồng minh}: {atk|đòn kế tiếp} của {ally|đồng minh đó} được tăng {turn|3 công}, {def|1 thủ} và {skill|3 sát thương phép}.",
+   "{act|Tiêu hao} {mana|1 mana} để {act|hỗ trợ} {ally|1 đồng minh}: {atk|đòn kế tiếp} của {ally|đồng minh đó} được tăng {turn|3 công}, {def|1 thủ} và {skill|3 sát thương phép}.",
    "Hiệu ứng hết khi {atk|đòn đó} xong, hoặc {turn|hết lượt}.",
    "## Hộ thủ",
-   "{act|Tiêu hao} {mana|1 mana}. Khi {foe|đối thủ tấn công người chơi hoặc 1 quái thú của bạn}, bạn có thể hồi {hp|3 máu} và tăng {def|1 thủ}, {mdef|1 thủ phép} cho {ally|quái thú} đang {act|lao ra đỡ đòn} hoặc {foe|đang bị nhắm đến}."
+   "{act|Tiêu hao} {mana|1 mana}. Khi {foe|đối thủ tấn công người chơi hoặc 1 quái thú của bạn}, bạn có thể {hp|hồi 3 máu} và tăng {def|1 thủ}, {mdef|1 thủ phép} cho {ally|quái thú} đang {act|lao ra đỡ đòn} hoặc {foe|đang bị nhắm đến}."
   ],
   "luuy": [],
   "notes": [
@@ -557,7 +557,7 @@ const SUMMARIES = {
   "lines": [
    "## Nguyền rủa",
    "{act|Tiêu hao} {mana|1 mana}: {mon|Mộ voi ma mút} {blood|hy sinh} và {act|dùng} lượng {hp|máu hiện tại} của mình để {act|tấn công} {foe|1 quái thú của đối phương}.",
-   "Sau đó nó {act|bào mòn} {foe|quái thú đó} qua từng lượt bằng {tru|1 sát thương chuẩn} ({turn|gấp đôi} khi đến {turn|lượt của đối phương}), cho đến khi {foe|nó} {blood|gục ngã}.",
+   "Sau đó nó {act|bào mòn} {foe|quái thú đó} {turn|qua từng lượt} bằng {tru|1 sát thương chuẩn} ({turn|gấp đôi} khi đến {turn|lượt của đối phương}), cho đến khi {foe|nó} {blood|gục ngã}.",
    "## Ác linh",
    "Khi {blood|hy sinh} trong chiến đấu, {mon|Mộ voi ma mút} cũng tự kích hoạt {act|bào mòn}, nhưng chỉ {act|duy trì} {turn|2 lượt}."
   ],
@@ -610,7 +610,7 @@ const SUMMARIES = {
    "Khi {foe|bất kỳ quái thú nào tấn công phép thuật} vào nó, {mon|Sứa hút ma pháp} {act|tiêu diệt} ngay {foe|quái thú đó}."
   ],
   "luuy": [
-   "{atk|Tấn công phép thuật} là đòn tấn công có {skill|nhiều sát thương phép hơn}."
+   "{atk|Tấn công phép thuật} là {atk|đòn tấn công} có {skill|nhiều sát thương phép hơn}."
   ],
   "notes": [
    "Chữ lá ghi \"nhiều dame phép thuật hơn\" mà không nói hơn cái gì. Tôi giữ nguyên ý, chưa tự thêm \"hơn sát thương vật lý\"."
@@ -622,7 +622,7 @@ const SUMMARIES = {
    "Khi {foe|bất kỳ quái thú nào tấn công vật lý} vào nó, {mon|Kraken} {act|tiêu diệt} ngay {foe|quái thú đó}."
   ],
   "luuy": [
-   "{atk|Tấn công vật lý} là đòn tấn công có {skill|nhiều sát thương vật lý hơn}."
+   "{atk|Tấn công vật lý} là {atk|đòn tấn công} có {skill|nhiều sát thương vật lý hơn}."
   ],
   "notes": [
    "Giống Sứa hút ma pháp: chữ lá không nói hơn cái gì, tôi giữ nguyên."
@@ -633,7 +633,7 @@ const SUMMARIES = {
    "## Gió dịu đi",
    "Khi đang {act|ẩn mình} và {foe|bị nhắm đến bởi 1 quái thú}, {mon|Nắng và gió} {act|chặn} {atk|đòn tấn công đó}, {act|thổi bay} {mana|1 ngọc mana} và {mana|1 mana} trong {place|mộ} của {foe|đối thủ}.",
    "## Nắng ấm lên",
-   "{act|Tiêu hao} {mana|2 mana} để {tru|gây 1 sát thương chuẩn} lên toàn bộ quái thú {place|trên sân} và người chơi hai bên. Đồng thời trả lại {mana|1 mana} sau khi {act|thi triển} thành công."
+   "{act|Tiêu hao} {mana|2 mana} để {tru|gây 1 sát thương chuẩn} lên toàn bộ quái thú {place|trên sân} và người chơi hai bên. Đồng thời {act|trả lại} {mana|1 mana} sau khi {act|thi triển} thành công."
   ],
   "luuy": [],
   "notes": []
@@ -666,7 +666,7 @@ const SUMMARIES = {
    "## Chịu đòn vì bạn",
    "{skill|Sát thương} {mon|Kizuran} nhận được biến thành {act|điểm tích luỹ}. Điểm này tạo thành giáp ảo cho {mon|Kazura}, giúp hắn tự tin hơn khi giao tranh.",
    "## Số cam",
-   "Đây là điểm do {mon|Kazura} kiếm được, nó sẽ hồi máu cho {mon|Kizuran}."
+   "Đây là điểm do {mon|Kazura} kiếm được, nó sẽ {hp|hồi máu} cho {mon|Kizuran}."
   ],
   "luuy": [],
   "notes": []
@@ -678,7 +678,7 @@ const SUMMARIES = {
    "## Kiếm hấp thụ linh hồn",
    "Khi {act|tấn công}, có thể {blood|hiến tế} {hp|2 máu} của {ally|người chơi} để tăng {turn|1 công}, {def|1 thủ}, {mdef|1 thủ phép} và {hp|1 máu tối đa} {turn|trong giao tranh}.",
    "{turn|Mỗi lần} về sau, {blood|hiến tế} thêm {hp|1 máu}; bù lại, cứ mỗi máu {blood|hiến tế} thêm thì nhận thêm {turn|1 công} và {hp|1 máu tối đa}, ngoài các buff đã nhận.",
-   "Mỗi {skill|sát thương} gây được vào {foe|mục tiêu} sẽ hồi {hp|1 máu} cho {ally|người chơi}."
+   "Mỗi {skill|sát thương} gây được vào {foe|mục tiêu} sẽ {hp|hồi 1 máu} cho {ally|người chơi}."
   ],
   "luuy": [],
   "notes": [
@@ -688,8 +688,8 @@ const SUMMARIES = {
  "qua-trung-sinh-menh": {
   "lines": [
    "## Sinh mệnh mới",
-   "{act|Tiêu hao} {mana|1 mana} (lần đầu; các lần sau {mana|0 mana}), bạn {blood|bỏ} {ally|1 lá bài} bạn {act|chọn} {place|trên tay}, {foe|đối phương} {blood|bỏ} {foe|1 lá ngẫu nhiên}, sau đó cả hai bên đều {act|rút} 1 lá bài.",
-   "Nếu đây là lần đầu kích hoạt {skill|Sinh mệnh mới} thì bạn {act|rút} thêm {ally|1 lá}."
+   "{act|Tiêu hao} {mana|1 mana} ({turn|lần đầu}; {turn|các lần sau} {mana|0 mana}), bạn {blood|bỏ} {ally|1 lá bài} bạn {act|chọn} {place|trên tay}, {foe|đối phương} {blood|bỏ} {foe|1 lá ngẫu nhiên}, sau đó cả hai bên đều {act|rút} 1 lá bài.",
+   "Nếu đây là {turn|lần đầu} kích hoạt {skill|Sinh mệnh mới} thì bạn {act|rút} thêm {ally|1 lá}."
   ],
   "luuy": [],
   "notes": []
