@@ -1192,10 +1192,10 @@ const SUMMARIES = {
  },
  "bay-thu": {
   "lines": [
-   "Khi quái thú có {hp|máu thấp hơn 4} được {act|triệu hồi} hoặc {act|phát động tấn công}, {act|tiêu diệt} ngay nó."
+   "Khi {foe|quái thú} {hp|có máu thấp hơn 4} {foe|được triệu hồi hoặc phát động tấn công}, {act|tiêu diệt} ngay {foe|nó}."
   ],
   "luuy": [],
-  "notes": ["Nhãn \"Phản ứng\" ở đầu chữ lá tôi không ghi, theo quy ước bỏ nhãn tốc độ. Chữ lá không nói rõ quái thú bị tiêu diệt là phe nào nên tôi để màu thường."]
+  "notes": ["Nhãn \"Phản ứng\" ở đầu chữ lá tôi không ghi, theo quy ước bỏ nhãn tốc độ. Quái thú bị tiêu diệt tôi tô phe địch (đoán theo ý lá bẫy), chờ chủ game xác nhận."]
  },
  "huy-diet": {
   "lines": [
@@ -1248,7 +1248,7 @@ const SUMMARIES = {
  },
  "co-may-thoi-gian": {
   "lines": [
-   "Khi {ally|1 quái đồng minh} bị chọn làm mục tiêu của phép, kỹ năng hoặc {atk|đòn đánh thường}: đưa quái đó về trạng thái ở {turn|đầu 3 lượt chung trước}.",
+   "Khi {ally|1 quái đồng minh} {foe|bị chọn làm mục tiêu của phép, kỹ năng hoặc đòn đánh thường}: đưa {ally|quái đó} về trạng thái ở {turn|đầu 3 lượt chung trước}.",
    "(Nếu nó được {act|triệu hồi} sau mốc đó thì về đúng trạng thái lúc vừa {act|triệu hồi}.)"
   ],
   "luuy": [],
@@ -1294,10 +1294,10 @@ const SUMMARIES = {
  },
  "ngan-chan-phong-ngu": {
   "lines": [
-   "{mute|Ngăn} 1 quái thú tham gia {act|phòng ngự} hoặc được {act|che chắn}."
+   "{mute|Ngăn} {foe|1 quái thú tham gia phòng ngự} hoặc {act|được che chắn}."
   ],
   "luuy": [],
-  "notes": ["Chữ lá không nói rõ quái thú bị ngăn là phe nào nên tôi để màu thường."]
+  "notes": ["Quái thú bị ngăn là phe địch (theo chủ game), \"được che chắn\" là trạng thái nên vàng."]
  },
  "vong-xoay-bao-ho": {
   "lines": [
@@ -1308,7 +1308,7 @@ const SUMMARIES = {
  },
  "hoan-doi": {
   "lines": [
-   "Khi {ally|1 quái thú đồng minh} {foe|bị tấn công hoặc nhắm đến}, {act|chọn} 1 quái thú khác {place|trên sân} hoặc {place|trên tay} (đủ điều kiện để {act|triệu hồi}) rồi {act|hoán đổi} với nó."
+   "Khi {ally|1 quái thú đồng minh} {foe|bị tấn công hoặc nhắm đến}, {act|chọn} {ally|1 quái thú khác} {place|trên sân} hoặc {place|trên tay} (đủ điều kiện để {act|triệu hồi}) rồi {act|hoán đổi} với nó."
   ],
   "luuy": [],
   "notes": []
@@ -1323,21 +1323,21 @@ const SUMMARIES = {
  "phuc-kich": {
   "lines": [
    "Khi {foe|bị tấn công}, {act|chặn} {atk|đòn} trước.",
-   "{act|Chọn} 1 quái thú bất kỳ. Quái đó tăng {turn|2 công} {turn|trong đòn này} và {skill|gây sát thương giáp lá cà} lên {foe|quái đang tấn công}, mà không bị {atk|phản đòn}."
+   "{act|Chọn} {ally|1 quái thú bất kỳ}. {ally|Quái đó} tăng {turn|2 công} {turn|trong đòn này} và {skill|gây sát thương giáp lá cà} lên {foe|quái đang tấn công}, mà không bị {atk|phản đòn}."
   ],
   "luuy": [],
   "notes": []
  },
  "phan-nguyen": {
   "lines": [
-   "{act|Dùng} để {act|dịch chuyển} {mute|lời nguyền} đã bị {foe|đối phương} gây ra, lên 1 mục tiêu khác về lại phía {foe|đối thủ}."
+   "{act|Dùng} để {act|dịch chuyển} {mute|lời nguyền} đã bị {foe|đối phương} gây ra, lên {foe|1 mục tiêu khác} về lại phía {foe|đối thủ}."
   ],
   "luuy": [],
   "notes": []
  },
  "hap-thu-ma-phap": {
   "lines": [
-   "{act|Hấp thu} {spell|lá phép} đang {act|thi triển}. {mute|Không nuốt} kỹ năng quái thú."
+   "{act|Hấp thu} {foe|lá phép đang thi triển}. {mute|Không nuốt} kỹ năng quái thú."
   ],
   "luuy": [],
   "notes": []
@@ -1363,10 +1363,10 @@ const SUMMARIES = {
  },
  "soi-xich-dia-nguc": {
   "lines": [
-   "{mute|Khống chế} 1 quái thú {turn|trong 2 lượt} và làm {def|thủ} cùng {mdef|thủ phép} về 0."
+   "{mute|Khống chế} {foe|1 quái thú} {turn|trong 2 lượt} và làm {def|thủ} cùng {mdef|thủ phép} về 0."
   ],
   "luuy": [],
-  "notes": ["Chữ lá viết \"phòng ngự về 0\"; theo luật dự án tôi viết cả thủ và thủ phép. Chữ lá không nói rõ quái thú bị khống chế là phe nào nên tôi để màu thường."]
+  "notes": ["Chữ lá viết \"phòng ngự về 0\"; theo luật dự án tôi viết cả thủ và thủ phép. Quái thú bị khống chế là phe địch nên đỏ."]
  },
  "la-chan-phan-don": {
   "lines": [
