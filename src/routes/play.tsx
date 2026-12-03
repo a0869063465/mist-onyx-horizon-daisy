@@ -8,7 +8,7 @@ import { plainCopy } from "@/lib/copy-mark";
 import { Painted } from "@/components/game/painted";
 import { AegisBreak, AegisHold, HolyBlast, HolyHold, BoltBurst, BoomBlast, BuffBlast, DisarmBlast, FireBurst, FlareBlast, FOG_MS, FogWipe, HealBlast, LaserBeam, Spectacle, WaterBurst } from "@/components/game/spectacle";
 import { ArenaFx } from "@/components/game/arena-fx";
-import { artSrc, fakeMonsterCard, FORMS, isStill, MONSTERS, monsterCard, SPELLS, SPRING, SPRING_WORN, spellCard, spellCard as spellCardOf, spellSrc, type MonsterCard } from "@/lib/catalog";
+import { artSrc, fakeMonsterCard, FORMS, isStill, MONSTERS, monsterCard, SPELLS, SPRING, SPRING_WORN, TOME, TOME_WORN, spellCard, spellCard as spellCardOf, spellSrc, type MonsterCard } from "@/lib/catalog";
 import { askLabel, attackLabel, chipLabel, MONSTER_CHIPS } from "@/lib/card-edits";
 import { aimTorch, lightTorch, type TorchBox, type TorchState } from "@/lib/torch";
 import { blueStart, boardAspect, boardCut, boardRatio, byBoard, planCut, redEnd, rh, ry, sameCut, setBoardCut, NO_CUT, type BoardCut } from "@/lib/board-cut";
@@ -159,6 +159,9 @@ import {
   REVIVE_CARD,
   PRISM_CARD,
   MEMORY_CARD,
+  ARROW_CARD,
+  arrowAim,
+  arrowPicks,
   memoryFee,
   memoryPicks,
   memoryReady,
@@ -232,6 +235,8 @@ import {
   duoCanSkill,
   type DuoPick,
   springAllies,
+  tomePicks,
+  tomeReady,
   WARD_CARD,
   HEART_CARD,
   spellWardBreaks,
@@ -1156,7 +1161,10 @@ const SPELL_AIMS: Record<string, "foe" | "ally"> = {
   [SPRING]: "ally",
   [WARD_CARD]: "ally",
   [HEART_CARD]: "ally",
+  [ARROW_CARD]: "foe",
   [SPRING_WORN]: "ally",
+  [TOME]: "ally",
+  [TOME_WORN]: "ally",
   "ngan-chan-phong-ngu": "foe",
   "la-chan-phan-don": "foe",
 };
@@ -1166,7 +1174,7 @@ function spellAimOf(id: string): "foe" | "ally" | undefined {
 }
 /** Spells that wait as an icon in the middle of the board while their target is picked (chủ game 30/10; Phục kích first,
  *  the others once the owner has seen it). */
-const AIM_MARK = new Set(["phuc-kich", "ngan-chan-phong-ngu", "hop-ma-thuat", "qua-trung-thien-su", DUO_CARD, RUSH_CARD, SPRING, SPRING_WORN, WARD_CARD, HEART_CARD, WILE_CARDS.gust, WILE_CARDS.charm, FREE_WILE_CARDS.gust, FREE_WILE_CARDS.charm]);
+const AIM_MARK = new Set(["phuc-kich", "ngan-chan-phong-ngu", "hop-ma-thuat", "qua-trung-thien-su", DUO_CARD, RUSH_CARD, SPRING, SPRING_WORN, TOME, TOME_WORN, WARD_CARD, HEART_CARD, ARROW_CARD, WILE_CARDS.gust, WILE_CARDS.charm, FREE_WILE_CARDS.gust, FREE_WILE_CARDS.charm]);
 /** Loại lá phép kiểu Harpie (của Harpie Lady hoặc bản cho mọi quái, chủ game 27/11). */
 function wileOf(id: string | null | undefined): "armor" | "gust" | "charm" | "lash" | null {
   for (const key of ["armor", "gust", "charm", "lash"] as const) if (id === WILE_CARDS[key] || id === FREE_WILE_CARDS[key]) return key;
@@ -1174,10 +1182,19 @@ function wileOf(id: string | null | undefined): "armor" | "gust" | "charm" | "la
 }
 
 /** Suối nguồn sinh mệnh (chủ game 25/11): siêu tốc, dùng được ở lượt chính lẫn lúc đáp trong chuỗi; nhắm 1 đồng minh. */
+function isTome(id: string | undefined) {
+  return id === TOME || id === TOME_WORN;
+}
 function isSpring(id: string) {
-  return id === SPRING || id === SPRING_WORN || id === WARD_CARD || id === HEART_CARD;
+  return id === SPRING || id === SPRING_WORN || id === WARD_CARD || id === HEART_CARD || isTome(id);
+}
+/** Quái đồng minh chọn được cho lá kiểu Suối nguồn; Bí kíp ma thuật chỉ nhận quái có skill gây sát thương. */
+function springPicks(duel: Duel, viewer: Side, id?: string) {
+  return isTome(id) ? tomePicks(duel, viewer) : springAllies(duel, viewer);
 }
 function springLive(duel: Duel, viewer: Side, id?: string) {
+  // Bí kíp ma thuật (chủ game 03/12): phép ngoài giao tranh, chỉ lượt chính, ngoài chuỗi.
+  if (isTome(id)) return tomeReady(duel, viewer) && !duel.upkeep && duel.gemCap !== viewer && duel.gemWarn !== viewer;
   if (springAllies(duel, viewer).length === 0) return false;
   if (duel.step === "respond") return duel.hold?.priority === viewer && !duel.hold?.stage && (id === HEART_CARD || (!slowWaiting(duel) && !doomWaiting(duel)));
   return duel.step === "main" && duel.turn === viewer && !duel.upkeep && duel.gemCap !== viewer && duel.gemWarn !== viewer;
@@ -1387,6 +1404,7 @@ const ANSWER_SPELLS = new Set([
   "qua-trung-thien-su",
   DUO_CARD,
   RUSH_CARD,
+  ARROW_CARD,
   WILE_CARDS.armor,
   WILE_CARDS.lash,
   FREE_WILE_CARDS.armor,
@@ -1417,6 +1435,8 @@ const GUARD_SPELLS = new Set([
 
 function spellCanAnswer(id: string, duel: Duel): boolean {
   if (duel.step !== "respond" || !ANSWER_SPELLS.has(id)) return false;
+  // Mũi tên phá phép (chủ game 03/12): siêu tốc, đáp được cả phép chậm đang chờ (Huỷ diệt, Sợi xích…) khi có điểm cuối mới.
+  if (id === ARROW_CARD) return duel.hold?.priority !== undefined && arrowPicks(duel, duel.hold.priority).length > 0;
   // Hấp thụ ma pháp nuốt phép nhanh và skill dạng phép vừa đáp trong chuỗi (chủ game 04/11).
   if (id === "hap-thu-ma-phap" && duel.hold && eatFor(duel, duel.hold.priority)) return true;
   // A slow skill waiting in the chain is broken only by Hấp thụ ma pháp for now (chủ game 30/10).
@@ -5191,6 +5211,18 @@ function PlayPage() {
   // only what stands in the queue.
   const picking = Boolean((aim && aim.kind !== "unit" && aim.kind !== "menu" && aim.kind !== "skill-info" && aim.kind !== "cast" && aim.kind !== "innate") || blockLockPick || vowAsk || hornAsk || knightAsk || chronoAsk || digPick);
   /** Hộp ma thuật: the card becomes an icon in the middle; pick the ally struck (when several are), then the enemy. */
+  /** Mũi tên phá phép (chủ game 03/12): bảng hướng dẫn nói rõ phép nào đang bị đổi, rồi chọn điểm cuối (quái đối thủ sáng). */
+  function startArrow(index: number) {
+    if (!duel) return;
+    const info = arrowAim(duel, viewer);
+    if (!info) {
+      holdNotice("Mũi tên phá phép chỉ dùng khi đối thủ dùng phép chọn 1 mục tiêu, nhắm vào bạn hoặc quái thú đồng minh của bạn.");
+      return;
+    }
+    const verb = info.cardId === "huy-diet" ? "huỷ diệt" : info.cardId === "soi-xich-dia-nguc" ? "xiềng" : info.cardId === "phan-nguyen" ? "chuyển trạng thái xấu sang" : info.cardId === TRAP_CARD ? "bẫy" : "bị đánh";
+    setAim({ kind: "spell", index, spellId: ARROW_CARD });
+    askPick(`Chọn 1 quái thú đối thủ để ${verb}.`);
+  }
   function startBox(index: number) {
     if (!duel) return;
     const allies = boxAllies(duel, viewer);
@@ -5388,9 +5420,9 @@ function PlayPage() {
   function startSpring(index: number) {
     if (!duel) return;
     const id = duel.players[viewer].hand[index] ?? SPRING;
-    const picks = springAllies(duel, viewer);
+    const picks = springPicks(duel, viewer, id);
     if (picks.length === 0) {
-      holdNotice("Chưa có quái thú đồng minh nào trên sân.");
+      holdNotice(isTome(id) ? "Chưa có quái thú đồng minh nào có kỹ năng gây sát thương." : "Chưa có quái thú đồng minh nào trên sân.");
       return;
     }
     if (picks.length === 1) {
@@ -5399,7 +5431,7 @@ function PlayPage() {
     }
     const card = spellCard(id);
     // Chữ chủ game đọc cho từng lá; "và chuyển sang…" tách thành dòng riêng như bảng tóm tắt.
-    const lines = id === HEART_CARD ? ["Chọn 1 quái thú đồng minh để hồi máu.", "Và chuyển sang trạng thái bất khả xâm phạm."] : ["Chọn 1 quái thú đồng minh để hồi máu."];
+    const lines = id === HEART_CARD ? ["Chọn 1 quái thú đồng minh để hồi máu.", "Và chuyển sang trạng thái bất khả xâm phạm."] : isTome(id) ? ["Chọn 1 quái thú đồng minh để tăng sát thương phép cho kỹ năng gây sát thương kế tiếp."] : ["Chọn 1 quái thú đồng minh để hồi máu."];
     const go = () => {
       setAim({ kind: "spell", index, spellId: id });
     };
@@ -5997,13 +6029,18 @@ function PlayPage() {
       }
       return keys;
     }
+    if (id === ARROW_CARD) {
+      const picks = arrowPicks(duel, viewer);
+      each(foeSide, (mon) => picks.includes(mon.uid));
+      return keys;
+    }
     if (id === "hop-ma-thuat") {
       if (from) each(foeSide, (mon) => boxFoes(duel, viewer).includes(mon.uid));
       else each(viewer, (mon) => boxAllies(duel, viewer).includes(mon.uid));
       return keys;
     }
     if (isSpring(id)) {
-      const picks = springAllies(duel, viewer);
+      const picks = springPicks(duel, viewer, id);
       each(0, (mon) => picks.includes(mon.uid));
       each(1, (mon) => picks.includes(mon.uid));
       return keys;
@@ -6509,6 +6546,17 @@ function PlayPage() {
         startWileSpell(payload.index);
         return;
       }
+      // Mũi tên phá phép: dropped on a lit enemy it is cast; elsewhere it waits as an icon.
+      if (payload.spellId === ARROW_CARD) {
+        if (hit?.closest(".hand")) return;
+        const mark = slotEl && owner !== viewer ? foe.field.find((mon) => mon?.uid === slotEl.dataset.uid) ?? null : null;
+        if (mark && arrowPicks(duel, viewer).includes(mark.uid)) {
+          apply(castSpell(duel, payload.index, mark.uid));
+          return;
+        }
+        startArrow(payload.index);
+        return;
+      }
       // Hộp ma thuật: dropped on an enemy with one ally struck, it is cast; elsewhere it waits as an icon.
       if (payload.spellId === "hop-ma-thuat") {
         if (hit?.closest(".hand")) return;
@@ -6525,7 +6573,7 @@ function PlayPage() {
       if (isSpring(payload.spellId)) {
         if (hit?.closest(".hand")) return;
         const uid = slotEl?.dataset.uid ?? "";
-        if (uid && springAllies(duel, viewer).includes(uid)) {
+        if (uid && springPicks(duel, viewer, payload.spellId).includes(uid)) {
           apply(castSpell(duel, payload.index, uid));
           return;
         }
@@ -7174,6 +7222,13 @@ function PlayPage() {
       }
       return;
     }
+    if (aim?.kind === "spell" && aim.spellId === ARROW_CARD) {
+      if (side !== viewer && arrowPicks(duel, viewer).includes(mon.uid)) {
+        apply(castSpell(duel, aim.index, mon.uid));
+        setAim(null);
+      }
+      return;
+    }
     if (aim?.kind === "spell" && aim.spellId === "hop-ma-thuat") {
       if (!aim.from) {
         if (side === viewer && boxAllies(duel, viewer).includes(mon.uid)) {
@@ -7196,7 +7251,7 @@ function PlayPage() {
       return;
     }
     if (aim?.kind === "spell" && isSpring(aim.spellId)) {
-      if (springAllies(duel, viewer).includes(mon.uid)) {
+      if (springPicks(duel, viewer, aim.spellId).includes(mon.uid)) {
         apply(castSpell(duel, aim.index, mon.uid));
         setAim(null);
       }
@@ -10324,6 +10379,10 @@ function PlayPage() {
                               setAim({ kind: "spell", index, spellId: id });
                               return;
                             }
+                            if (id === ARROW_CARD) {
+                              startArrow(index);
+                              return;
+                            }
                             if (id === "hop-ma-thuat") {
                               startBox(index);
                               return;
@@ -10882,6 +10941,11 @@ function PlayPage() {
                           if (shownSpell.id === "ke-dao-mo") {
                             setInspect(null);
                             openDig(index);
+                            return;
+                          }
+                          if (shownSpell.id === ARROW_CARD) {
+                            setInspect(null);
+                            startArrow(index);
                             return;
                           }
                           if (shownSpell.id === "hop-ma-thuat") {

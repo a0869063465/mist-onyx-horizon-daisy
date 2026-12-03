@@ -1260,10 +1260,12 @@ export const PENDING_NOTES: string[] = [
   "Long thần hoàn giảm 1 công (còn 2 công). Robot mini giảm máu từ 3 xuống 2 (thủ 2, thủ phép 2, máu 2).",
   "Bấm icon bất lợi trên quái (đóng băng của Bạch hổ, xích, nguyền…) thì mô tả hiện ở bảng tóm tắt phía trên, không hiện ngay tại icon.",
   "Giảm giật khi chơi lâu: video hiệu ứng đã chiếu xong được giải phóng ngay khỏi bộ nhớ máy, không còn dồn lại làm máy đứng.",
+  "Thêm phép siêu tốc Mũi tên phá phép: khi đối thủ dùng Huỷ diệt, Sợi xích địa ngục, Phản nguyền, Mê hoặc, Bẫy thú, Tấn công thần tốc hoặc Song sát (đòn đánh thường) nhắm vào bạn, bạn chọn lại điểm cuối của phép đó.",
   "Lá phép mới Giải thoát linh hồn (phép chậm 1 mana, nhóm Giải trừ): dùng khi mộ đối thủ có quái thú, giải thoát mọi quái trong mộ cả 2 bên và huỷ mọi lá cùng tên trên tay, trong bộ bài và trên sân.",
   "Lá phép mới Con mắt thấu sự thật (phép ngoài giao tranh 1 mana, nhóm Giải vây): lật ngửa vĩnh viễn mọi lá trên tay và quái úp trên sân của đối thủ, hiệu ứng lật bị vô hiệu, rồi rút 1 lá. Dùng xong không mất lượt.",
   "Phép ngoài giao tranh (Gương ký ức, Sừng lôi phá, Kẻ đào mộ, Thu hồi quái thú, Mưa ma thuật, Dấu ấn phượng hoàng) và skill ngoài giao tranh (Sinh mệnh mới, Động viên, Máu chiến) dùng xong không còn nhường lượt.",
   "Phép siêu tốc (Bảo hộ, Suối nguồn sinh mệnh, Kính vạn hoa, Trái tim của thiên sứ, lá biến hình của Long thần hoàn…) dùng ở lượt của bạn xong không còn nhường lượt.",
+  "Thêm phép ngoài giao tranh Bí kíp ma thuật (0 mana, độ bền 2 lần dùng): chọn 1 quái đồng minh có kỹ năng gây sát thương, kỹ năng gây sát thương kế tiếp của nó được thêm 3 sát thương phép, nếu hạ được mục tiêu thì bạn rút 1 lá bài.",
 ];
 
 function remarkOf(notes: string[]) {
