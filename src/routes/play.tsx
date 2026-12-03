@@ -164,6 +164,9 @@ import {
   memoryReady,
   PHOENIX_CARD,
   phoenixPick,
+  EYE_CARD,
+  eyeReady,
+  shownCounts,
   PRISM_DRAW,
   prismPicks,
   prismBase,
@@ -491,7 +494,7 @@ function boardSpot(el: Element | null, fallback: BoardSpot): BoardSpot {
   const box = el.getBoundingClientRect();
   return { x: ((box.left + box.width / 2 - board.left) / board.width) * 100, y: ((box.top + box.height / 2 - board.top) / board.height) * 100, w: (box.width / board.width) * 100 };
 }
-type Inspect = { pile: "reserve" | "spell"; index: number } | { pile: "env"; id: string; from?: "chain" };
+type Inspect = { pile: "reserve" | "spell"; index: number } | { pile: "env"; id: string; from?: "chain" } | { pile: "foe"; id: string };
 type BlockChoice = { uid: string; skill: boolean | null; buff: boolean | null };
 type FuseAsk = {
   id: number;
@@ -1510,6 +1513,8 @@ function slowUsable(id: string, duel: Duel, viewer: Side) {
   if (isSpring(id)) return duel.step === "main" && springLive(duel, viewer, id);
   // Dấu ấn phượng hoàng (chủ game 29/11): phép ngoài giao tranh, chỉ lượt chính, cần còn quái trong bộ bài.
   if (id === PHOENIX_CARD) return duel.step === "main" && phoenixPick(you) >= 0;
+  // Con mắt thấu sự thật (chủ game 03/12): phép ngoài giao tranh, chỉ lượt chính, cần đối thủ còn lá úp.
+  if (id === EYE_CARD) return eyeReady(duel, viewer);
   if (id === "sung-loi-pha") return attackRound(duel) === viewer && you.field.some((mon) => mon && hornFit(mon.cardId));
   if (id === "ke-dao-mo") return canTargetFoe(duel) && digChoices(duel, viewer).length > 0;
   // Đòn cuối cùng (chủ game 20/11): ngay lúc quyền về sau khi quái mình bị quái địch hạ.
@@ -5228,6 +5233,14 @@ function PlayPage() {
       apply(castSpell(duel, index, null));
       return;
     }
+    if (id === EYE_CARD) {
+      if (!eyeReady(duel, viewer)) {
+        holdNotice(duel.step === "main" && duel.turn === viewer && !duel.hold && !duel.pending ? "Đối thủ không còn lá úp nào để lật." : "Con mắt thấu sự thật là phép ngoài giao tranh, chỉ dùng ở lượt chính của bạn.");
+        return;
+      }
+      apply(castSpell(duel, index, null));
+      return;
+    }
     if (id === PRISM_CARD) {
       if (!prismPicks(duel, viewer).length) {
         holdNotice("Không có quái đồng minh sao chép được, bộ bài cũng không còn Harpie Lady.");
@@ -6491,7 +6504,7 @@ function PlayPage() {
         startRush(payload.index);
         return;
       }
-      if (isWileCard(payload.spellId) || isDragonCard(payload.spellId) || payload.spellId === REVIVE_CARD || payload.spellId === PRISM_CARD || payload.spellId === MEMORY_CARD || payload.spellId === PHOENIX_CARD) {
+      if (isWileCard(payload.spellId) || isDragonCard(payload.spellId) || payload.spellId === REVIVE_CARD || payload.spellId === PRISM_CARD || payload.spellId === MEMORY_CARD || payload.spellId === PHOENIX_CARD || payload.spellId === EYE_CARD) {
         if (hit?.closest(".hand")) return;
         startWileSpell(payload.index);
         return;
@@ -7358,7 +7371,7 @@ function PlayPage() {
   const reserveHeld = inspect?.pile === "reserve" ? you.reserve[inspect.index] : undefined;
   const reserveToll = Boolean(reserveHeld?.toll);
   const spellToll = inspect?.pile === "spell" ? Boolean(you.tolls?.[inspect.index]) : false;
-  const shownMonster = reserveHeld ? monsterCard(reserveHeld.id) : undefined;
+  const shownMonster = reserveHeld ? monsterCard(reserveHeld.id) : inspect?.pile === "foe" ? monsterCard(inspect.id) : undefined;
   const shownSpell = inspect?.pile === "spell" ? spellCard(you.hand[inspect.index] ?? "") : inspect?.pile === "env" ? spellCard(inspect.id) : undefined;
   // Trả đòn (luật mới): quái của mình vừa chịu đòn mà còn sống phải trả đòn trước khi làm gì khác.
   const counterSeat = mine && duel.counterAsk ? you.field.findIndex((mon) => mon?.uid === duel.counterAsk?.uid) : -1;
@@ -7776,7 +7789,7 @@ function PlayPage() {
       openIcon(next);
       return;
     }
-    if (inspect && inspect.pile !== "env") {
+    if (inspect && (inspect.pile === "reserve" || inspect.pile === "spell")) {
       const hand: Array<{ pile: "reserve" | "spell"; index: number }> = [
         ...you.reserve.map((_, index) => ({ pile: "reserve" as const, index })),
         ...you.hand.map((_, index) => ({ pile: "spell" as const, index })),
@@ -8798,12 +8811,23 @@ function PlayPage() {
           const shown = Math.min(FOE_FAN.most, count);
           const at = marks.foeReserve;
           // Xem lại trận (chủ game 31/10): lật hết bài hai bên, tay đối thủ hiện hình lá thật.
-          const faces = replay ? [...foe.reserve.map((mon) => artSrc(mon.id)), ...foe.hand.map((id) => spellSrc(id))] : null;
+          // Con mắt thấu sự thật (chủ game 03/12): lá bị lật ngửa vĩnh viễn hiện mặt, đứng đầu dải; bấm vào xem mô tả.
+          const seen = shownCounts(foe);
+          const cards = [...foe.reserve.map((mon) => ({ id: mon.id, spell: false })), ...foe.hand.map((id) => ({ id, spell: true }))].map((card) => {
+            const left = seen.get(card.id) ?? 0;
+            if (left > 0) seen.set(card.id, left - 1);
+            return { ...card, open: Boolean(replay) || left > 0 };
+          });
+          const order = [...cards.filter((card) => card.open), ...cards.filter((card) => !card.open)];
+          const anyOpen = order.some((card) => card.open);
           return (
-            <div className={`foe-fan${faces ? " is-open" : ""}`} aria-label={`${count} ${tr("lá trên tay")}`} style={{ left: `${at.x}%`, top: `${at.y - rh(FOE_FAN.lift)}%` }}>
-              {Array.from({ length: shown }, (_, i) => {
+            <div className={`foe-fan${anyOpen ? " is-open" : ""}`} aria-label={`${count} ${tr("lá trên tay")}`} style={{ left: `${at.x}%`, top: `${at.y - rh(FOE_FAN.lift)}%` }}>
+              {order.slice(0, shown).map((card, i) => {
                 const k = i - (shown - 1) / 2;
-                return <img key={i} src={faces?.[i] || "/ui/card-back-foe.webp"} alt="" draggable={false} style={{ transform: `translateX(calc(${k * FOE_FAN.gap} * var(--cqw))) translateY(calc(${k * k * FOE_FAN.drop} * var(--cqw))) rotate(${k * FOE_FAN.turn}deg)` }} />;
+                const style = { transform: `translateX(calc(${k * FOE_FAN.gap} * var(--cqw))) translateY(calc(${k * k * FOE_FAN.drop} * var(--cqw))) rotate(${k * FOE_FAN.turn}deg)` };
+                if (!card.open) return <img key={i} src="/ui/card-back-foe.webp" alt="" draggable={false} style={style} />;
+                const src = card.spell ? spellSrc(card.id) : artSrc(card.id);
+                return <img key={i} className="is-face" src={src} alt="" draggable={false} style={style} onClick={() => setInspect(card.spell ? { pile: "env", id: card.id } : { pile: "foe", id: card.id })} />;
               })}
             </div>
           );
@@ -10245,7 +10269,7 @@ function PlayPage() {
                               startRush(index);
                               return;
                             }
-                                                  if (isWileCard(id) || isDragonCard(id) || id === REVIVE_CARD || id === PRISM_CARD || id === MEMORY_CARD || id === PHOENIX_CARD) {
+                                                  if (isWileCard(id) || isDragonCard(id) || id === REVIVE_CARD || id === PRISM_CARD || id === MEMORY_CARD || id === PHOENIX_CARD || id === EYE_CARD) {
                               startWileSpell(index);
                               return;
                             }
@@ -10872,7 +10896,7 @@ function PlayPage() {
                             startRush(index);
                             return;
                           }
-                                              if (isWileCard(shownSpell.id) || isDragonCard(shownSpell.id) || shownSpell.id === REVIVE_CARD || shownSpell.id === PRISM_CARD || shownSpell.id === MEMORY_CARD || shownSpell.id === PHOENIX_CARD) {
+                                              if (isWileCard(shownSpell.id) || isDragonCard(shownSpell.id) || shownSpell.id === REVIVE_CARD || shownSpell.id === PRISM_CARD || shownSpell.id === MEMORY_CARD || shownSpell.id === PHOENIX_CARD || shownSpell.id === EYE_CARD) {
                             setInspect(null);
                             startWileSpell(index);
                             return;
