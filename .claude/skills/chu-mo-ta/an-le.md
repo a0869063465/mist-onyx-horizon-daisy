@@ -29,3 +29,4 @@ Cách dùng: gặp cụm mới thì KHÔNG tra bảng; tìm vài vụ gần nh�
 | 23 | mỗi lần đến lượt (thiên sứ) | cam (đề xuất, CHỜ ok) | chu kỳ chắc chắn, nhịp thời gian |
 | 24 | số sao của bạn | xanh lá (đề xuất, CHỜ ok) | tài nguyên của mình |
 | 25 | mục tiêu, tất cả, chỉ số đứng riêng | thường (chưa chốt) | từ chỉ chung |
+| 26 | số lượng đứng trước danh từ ("1 quái thú 1 sao", "2 lá quái thú 1 sao", "1 kẻ địch", "3 lá phép biến hình") | nằm TRONG cụm, cùng màu danh từ | số lượng thuộc cụm danh từ (03/12, sửa 17 chỗ) |
