@@ -3926,7 +3926,7 @@ function PlayPage() {
         setFoeNote({
           key: `sigil:${ping.id}`,
           head: { name: "Điểu long ấn", tone: "#ffb347", icon: "dieu-long-an", kind: "passive", art: artSrc("dieu-long-nho"), who: tr("Điểu long nhỏ") },
-          lines: ["Chim hoặc rồng đồng minh triệu hồi sau đó kích ấn.", "Thu lại 1 mana."],
+          lines: ["Chim hoặc rồng đồng minh triệu hồi sau đó kích ấn.", "Thu lại 1 mana.", "Tăng 1 công và 1 sát thương kỹ năng cho quái thú đó."],
         });
         playLine("note", 0.12);
       }
