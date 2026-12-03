@@ -471,7 +471,7 @@ export function Spectacle() {
         ailmentMarks = [];
         return;
       }
-      if (event.t === "fire" || event.t === "tide" || event.t === "shield" || event.t === "bolt" || event.t === "laser" || event.t === "rite" || event.t === "zap" || event.t === "clash" || event.t === "rouse" || event.t === "flare" || event.t === "boom" || event.t === "aegis" || event.t === "holy" || event.t === "disarm") return;
+      if (event.t === "fire" || event.t === "tide" || event.t === "shield" || event.t === "bolt" || event.t === "laser" || event.t === "rite" || event.t === "zap" || event.t === "clash" || event.t === "rouse" || event.t === "flare" || event.t === "boom" || event.t === "aegis" || event.t === "holy" || event.t === "disarm" || event.t === "blaze") return;
       if (event.t === "ailments") {
         const pack = event.pack ?? actPack("ailment");
         const nextIds = new Set(event.marks.map((mark) => mark.id));
@@ -1206,6 +1206,39 @@ export function FogWipe() {
     return <i className="fog-wipe" aria-hidden="true" />;
   }
   return <video className="fog-video" src={fxUrl(FOG_PICS[pic])} autoPlay muted playsInline aria-hidden="true" />;
+}
+
+/** Chủ game 03/12: Hắc hoả của Rồng dơi quỷ. Hai video 512×512 tâm 50% / 50%: `hit` nổ đầy đủ (2,6 s), `burn` hình độc đoạn đầu (1 s); mỗi video kèm âm riêng. */
+export function BlazeBlast() {
+  const [clips, setClips] = useState<{ id: number; phase: "hit" | "burn"; x: number; y: number; w: number }[]>([]);
+  useEffect(() => {
+    const stop = subscribeFx((event) => {
+      if (event.t !== "blaze") return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const id = Date.now() + Math.random();
+      setClips((list) => [...list.slice(-5), { id, phase: event.phase, x: event.x, y: event.y, w: event.w }]);
+      playCue(event.phase === "hit" ? "blazeHit" : "blazeBurn");
+    });
+    return () => {
+      stop();
+    };
+  }, []);
+  return (
+    <>
+      {clips.map((clip) => (
+        <video
+          key={clip.id}
+          className="flare-blast"
+          src={fxUrl(clip.phase === "hit" ? "/fx/hac-hoa-no.webm?v=1" : "/fx/hac-hoa-chay.webm?v=1")}
+          autoPlay
+          muted
+          playsInline
+          style={{ left: `${clip.x}%`, top: `${clip.y}%`, width: `${clip.w * 2}%` }}
+          onEnded={() => setClips((list) => list.filter((item) => item.id !== clip.id))}
+        />
+      ))}
+    </>
+  );
 }
 
 /** Chủ game 22/11: Giải giới. Video 512×512 cùng cỡ/tâm với phát quang (lá 50% rộng, tâm 50% / 44,8%): tia sét xanh lục quét qua lá rồi lá xám đi. */

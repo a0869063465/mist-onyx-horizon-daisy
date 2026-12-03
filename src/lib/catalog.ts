@@ -645,6 +645,32 @@ export const MONSTERS: MonsterCard[] = [
     "since": "2026-11-29"
   },
   {
+    "id": "tieu-quy-tinh-nghich",
+    "name": "Tiểu quỷ tinh nghịch",
+    "stars": 2,
+    "gems": 1,
+    "skill": "__**Rình rập**__\nKhi đến lượt đối thủ, mỗi hành động của hắn có xác suất 25% dính bẫy (triệu hồi, rút bài, tấn công, dùng phép, dùng skill). Khi dính bẫy, ta tự phát động tấn công siêu tốc vào quái thú có máu nhỏ nhất trên sân đấu (không thì vào chính người chơi)",
+    "atk": 4,
+    "def": 0,
+    "mdef": 0,
+    "hp": 3,
+    "art": "tieu-quy-tinh-nghich",
+    "since": "2026-12-03"
+  },
+  {
+    "id": "rong-doi-quy",
+    "name": "Rồng dơi quỷ",
+    "stars": 1,
+    "gems": 1,
+    "skill": "__**Hắc hoả**__\nTiêu hao 1 mana, phóng Hắc hoả lên 1 kẻ địch, Gây 2 sát thương phép lập tức và gây vĩnh viễn 1 sát thương phép (nếu không gây được nó sẽ xoá 1 thủ phép thay vào) mỗi lượt.",
+    "atk": 2,
+    "def": 0,
+    "mdef": 0,
+    "hp": 2,
+    "art": "rong-doi-quy",
+    "since": "2026-12-03"
+  },
+  {
     "id": "qua-trung-sinh-menh",
     "name": "Quả trứng sinh mệnh",
     "stars": 2,
@@ -1432,6 +1458,20 @@ export const SPELLS: SpellCard[] = [
     "picture": "spell:guong-ky-uc"
   },
   {
+    "id": "giai-thoat-linh-hon",
+    "name": "Giải thoát linh hồn",
+    "gems": 1,
+    "effect": "Phép chậm 1 mana\nGiải thoát cho tất cả các quái thú đang có trong mộ của cả 2 bên, huỷ tất cả các bản sao cùng tên ra khỏi tay và trong bộ bài, đồng thời xoá chúng khỏi danh sách quái có thể tương tâc từ mộ.",
+    "picture": "spell:giai-thoat-linh-hon"
+  },
+  {
+    "id": "con-mat-thau-su-that",
+    "name": "Con mắt thấu sự thật",
+    "gems": 1,
+    "effect": "Phép ngoài giao tranh 1 mana\nLật ngữa vĩnh viễn tất cả các lá bài hiện tại trên tay và trên sân của đối phương, vô hiệu hoá hiệu ứng lật của nó nếu có. Sau đó rút 1 lá bài.",
+    "picture": "spell:con-mat-thau-su-that"
+  },
+  {
     "id": "kinh-van-hoa",
     "name": "Kính vạn hoa",
     "gems": 0,
@@ -1486,6 +1526,20 @@ export const SPELLS: SpellCard[] = [
     "gems": 0,
     "effect": "Phép phản ứng 0 mana\nChọn 1 quái thú đồng minh, tấn công lên 1 quái thú địch.",
     "picture": "spell:tan-cong-than-toc"
+  },
+  {
+    "id": "mui-ten-pha-phep",
+    "name": "Mũi tên phá phép",
+    "gems": 0,
+    "effect": "Phép siêu tốc 0 mana\nPhát động khi đối thủ dùng phép chọn 1 mục tiêu, nhắm vào bạn hoặc quái thú đồng minh của bạn.\nBạn chọn lại điểm cuối của phép đó.\nLưu ý: không dùng được với phép tự động chọn mục tiêu hoặc phép nhiều mục tiêu.",
+    "picture": "spell:mui-ten-pha-phep"
+  },
+  {
+    "id": "bi-kip-ma-thuat",
+    "name": "Bí kíp ma thuật",
+    "gems": 0,
+    "effect": "Ngoài giao tranh 0 mana\nĐộ bền 2 lần dùng,\nTăng 3 sát thương phép vào kỹ năng gây sát thương cho 1 quái đồng minh ở lần tấn công kế tiếp.\nNếu kỹ năng đó hạ được mục tiêu, rút 1 lá bài.",
+    "picture": "spell:bi-kip-ma-thuat"
   }
 ];
 
@@ -1494,6 +1548,11 @@ export const SPRING = "suoi-nguon-sinh-menh";
 /** Bản đã dùng 1 lần của Suối nguồn sinh mệnh: lá về lại bộ bài dưới id này (cùng tên, cùng tranh, cùng chữ), nên bộ
  *  đếm lần dùng đi theo đúng lá. Không nằm trong SPELLS: không vào kho bài, gói, album, bộ bài. */
 export const SPRING_WORN = "suoi-nguon-sinh-menh-2";
+
+/** Bí kíp ma thuật (chủ game 03/12): độ bền 2 lần dùng như Suối nguồn sinh mệnh (lần 1 về bộ bài thành bản đã dùng, xáo). */
+export const TOME = "bi-kip-ma-thuat";
+/** Bản đã dùng 1 lần của Bí kíp ma thuật: chỉ sinh ra trong trận, không vào kho, gói, album, bộ bài. */
+export const TOME_WORN = "bi-kip-ma-thuat-2";
 
 /** Bản khác của một lá phép, chỉ sinh ra trong trận (không bỏ vào bộ). */
 /** Lá phép Harpie Lady tạo trên tay bằng Giảo hoạt (chủ game 26/11): không vào kho, gói, album, bộ bài. Tranh do chủ game gửi 26/11. */
@@ -1524,7 +1583,7 @@ export function stripSpeedHead(effect: string | undefined): string {
 }
 for (const card of [...SPELLS, ...WILE_SPELLS, ...DRAGON_SPELLS]) card.effect = stripSpeedHead(card.effect);
 
-const SPELL_FORMS: SpellCard[] = [{ ...SPELLS.find((card) => card.id === SPRING)!, id: SPRING_WORN }, ...WILE_SPELLS, ...DRAGON_SPELLS];
+const SPELL_FORMS: SpellCard[] = [{ ...SPELLS.find((card) => card.id === SPRING)!, id: SPRING_WORN }, { ...SPELLS.find((card) => card.id === TOME)!, id: TOME_WORN }, ...WILE_SPELLS, ...DRAGON_SPELLS];
 
 /** Cards shown in the collection but not yet playable (rules not built): out of packs, out of decks. */
 /** Lá đã có luật nhưng chưa có tranh/giao diện: chưa vào gói, kho, album. Bảo hộ (chủ game 28/11): chờ tranh + hiệu ứng khiên phép. */

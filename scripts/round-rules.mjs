@@ -2273,7 +2273,7 @@ test("Suối nguồn sinh mệnh lần 1: hồi 1 + 2 máu tối đa tới hết
   assert.equal(done.players[0].hand.length + done.players[0].reserve.length, me.hand.length + me.reserve.length, "rút bù 1 lá");
   assert.equal(done.players[0].draws, me.draws, "rút miễn phí, không tính lá rút của vòng");
   assert.ok(!(done.players[0].spent ?? []).includes(C.SPRING), "không vào mộ");
-  assert.equal(done.turn, 1, "phép dùng ở lượt mình thì quyền sang đối thủ");
+  assert.equal(done.turn, 0, "siêu tốc dùng ở lượt mình không nhường lượt (chủ game 03/12)");
   const over = closeRound(done);
   assert.equal(at(over, 0, 0).maxHp, 5, "hết lượt máu tối đa về lại");
   assert.equal(at(over, 0, 0).hp, 5, "máu hiện tại kẹp xuống");
@@ -3169,7 +3169,7 @@ test("Kính vạn hoa (26/11, 29/11): siêu tốc 0 mana; bản sao lá gốc 1 
   assert.deepEqual([held.id, held.hp, held.maxHp], ["rong-con", 1, C.monsterCard("rong-con").hp]);
   assert.equal(copied.players[0].orb, 3, "0 mana");
   assert.ok(!copied.hold, "siêu tốc: không mở chuỗi");
-  assert.equal(copied.turn, 1, "dùng ở lượt chính thì nhường quyền");
+  assert.equal(copied.turn, 0, "siêu tốc không nhường lượt (chủ game 03/12)");
   const drew = D.castSpell({ ...copied, turn: 0 }, 0, D.PRISM_DRAW);
   assert.equal(drew.players[0].reserve.at(-1).id, "my-dieu-nhan", "rút Harpie Lady: " + drew.live);
   assert.equal(drew.players[0].monsterDeck.length, 1);
@@ -3187,7 +3187,7 @@ test("Dấu ấn phượng hoàng (29/11): ngoài giao tranh 0 mana; rút quái 
   assert.equal(cast.players[0].monsterDeck.length, 2);
   assert.equal(cast.players[0].orb, 1, "0 mana");
   assert.ok(!cast.hold && cast.step === "main", "nổ ngay, không mở chuỗi");
-  assert.equal(cast.turn, 1, "dùng ở lượt chính thì nhường quyền");
+  assert.equal(cast.turn, 0, "phép ngoài giao tranh không nhường lượt (chủ game 03/12)");
   const faded = closeRound({ ...cast, turn: 0 });
   assert.ok(!faded.players[0].reserve.some((p) => p.fade), "hết lượt chung: lá Tan rã bị bỏ");
   assert.ok(faded.discard?.drops.some((d) => d.card === "rong-phun-hoa-cau"), "hiệu ứng bỏ lá");
@@ -3380,6 +3380,103 @@ test("Bỏ Trả đòn (02/12): chỉ đóng lượt hỏi, không thu phí, lư
   // Máy: Trả đòn gây được sát thương thì vẫn trả.
   const aiHit = make("ai");
   assert.ok(at(aiHit, 0, 0).hp < 20, aiHit.live);
+});
+
+test("Mũi tên phá phép (03/12): siêu tốc 0 mana, đổi điểm cuối phép đơn mục tiêu nhắm vào mình sang phe người tung", () => {
+  const settle = (st) => {
+    for (let n = 0; n < 8 && st.step === "respond"; n += 1) st = D.passResponse(st);
+    return st;
+  };
+  // Huỷ diệt nhắm quái của mình: đổi sang quái của người tung, quái đó chết, quái mình sống.
+  let s = board({ 0: ["may-chem", {}], 1: ["khong-lo-mot-mat", {}] }, { 0: ["chien-binh-rong", { hp: 30, maxHp: 30 }] });
+  s = { ...s, players: s.players.map((p, i) => ({ ...p, orb: 3, flask: 0, hand: i === 0 ? ["huy-diet"] : [D.ARROW_CARD], tolls: [] })) };
+  const cast = D.castSpell(s, 0, uid(s, 1, 0));
+  assert.equal(cast.hold?.priority, 1, "mình giữ quyền đáp: " + cast.live);
+  assert.deepEqual([...D.arrowPicks(cast, 1)].sort(), [uid(s, 0, 0), uid(s, 0, 1)].sort(), "điểm cuối mới: mọi quái phe người tung");
+  assert.match(D.castSpell(cast, 0, uid(s, 1, 0)).live, /Chọn điểm cuối mới/, "không chọn lại quái mình");
+  const turned = D.castSpell(cast, 0, uid(s, 0, 0));
+  assert.equal(turned.players[1].orb, 3, "0 mana: " + turned.live);
+  assert.equal(turned.players[1].hand.length, 0, "lá rời tay");
+  assert.equal(turned.hold?.priority, 0, "đối thủ được đáp lại");
+  assert.equal(D.arrowPicks(turned, 0).length, 0, "đã đổi thì người tung không đổi tiếp");
+  const doom = settle(turned);
+  assert.equal(at(doom, 0, 0), null, "Huỷ diệt giết quái người tung: " + doom.live);
+  assert.ok(at(doom, 1, 0), "quái mình sống");
+  assert.ok(doom.players[0].spent.includes("huy-diet"), "phép về mộ người tung");
+
+  // Sợi xích địa ngục đổi sang quái người tung.
+  let x = board({ 0: ["may-chem", { def: 2, mdef: 1 }] }, { 0: ["khong-lo-mot-mat", {}] });
+  x = { ...x, players: x.players.map((p, i) => ({ ...p, orb: 3, flask: 0, hand: i === 0 ? ["soi-xich-dia-nguc"] : [D.ARROW_CARD], tolls: [] })) };
+  const chain = D.castSpell(x, 0, uid(x, 1, 0));
+  assert.equal(chain.step, "respond", chain.live);
+  const chained = settle(D.castSpell(chain, 0, uid(x, 0, 0)));
+  assert.equal(at(chained, 0, 0).chain, 2, "người tung bị xiềng: " + chained.live);
+  assert.equal(at(chained, 0, 0).def, 0, "phòng ngự về 0");
+  assert.ok(!at(chained, 1, 0).chain, "quái mình không bị xiềng");
+
+  // Tấn công thần tốc (đánh thường): quái ra đòn đánh chính đồng minh của nó.
+  let r = board({ 0: ["may-chem", { atk: 5 }], 1: ["khong-lo-mot-mat", { hp: 20, maxHp: 20, def: 1 }] }, { 0: ["khong-lo-mot-mat", { hp: 20, maxHp: 20 }] });
+  r = { ...r, players: r.players.map((p, i) => ({ ...p, orb: 3, flask: 0, hand: i === 0 ? [D.RUSH_CARD] : [D.ARROW_CARD], tolls: [] })) };
+  const rush = D.castSpell(r, 0, uid(r, 1, 0), false, D.duoCode([{ uid: uid(r, 0, 0), act: "atk" }]));
+  assert.ok(rush.hold?.rush, rush.live);
+  assert.deepEqual(D.arrowPicks(rush, 1), [uid(r, 0, 1)], "không chọn chính quái ra đòn");
+  const hit = settle(D.castSpell(rush, 0, uid(r, 0, 1)));
+  assert.equal(at(hit, 0, 1).hp, 16, "đồng minh của nó trúng 5 trừ 1 thủ: " + hit.live);
+  assert.equal(at(hit, 1, 0).hp, 20, "quái mình nguyên");
+
+  // Không có điểm cuối hợp lệ (người tung chỉ có quái ra đòn): không dùng được.
+  let lone = board({ 0: ["may-chem", { atk: 5 }] }, { 0: ["khong-lo-mot-mat", { hp: 20, maxHp: 20 }] });
+  lone = { ...lone, players: lone.players.map((p, i) => ({ ...p, orb: 3, flask: 0, hand: i === 0 ? [D.RUSH_CARD] : [D.ARROW_CARD], tolls: [] })) };
+  const solo = D.castSpell(lone, 0, uid(lone, 1, 0), false, D.duoCode([{ uid: uid(lone, 0, 0), act: "atk" }]));
+  assert.equal(D.arrowPicks(solo, 1).length, 0);
+  assert.match(D.castSpell(solo, 0, uid(lone, 0, 0)).live, /chỉ dùng khi/);
+
+  // Bẫy thú nhắm quái mình đang đánh: đổi sang quái người đặt bẫy máu dưới 4; đòn của mình vẫn đi tiếp.
+  let t = board({ 0: ["may-chem", { atk: 5, hp: 2, maxHp: 2 }] }, { 0: ["khong-lo-mot-mat", { hp: 10, maxHp: 10 }], 1: ["may-chem", { hp: 2, maxHp: 2 }] });
+  t = { ...t, players: t.players.map((p, i) => ({ ...p, orb: 3, flask: 0, hand: i === 1 ? [D.TRAP_CARD] : [D.ARROW_CARD], tolls: [] })) };
+  const swing = D.attackMonster(t, uid(t, 0, 0), uid(t, 1, 0));
+  const set = D.castSpell(swing, 0, null);
+  assert.equal(set.hold?.trap?.uid, uid(t, 0, 0), set.live);
+  assert.deepEqual(D.arrowPicks(set, 0), [uid(t, 1, 1)], "chỉ quái hợp điều kiện bẫy (máu dưới 4)");
+  const sprung = settle(D.castSpell(set, 0, uid(t, 1, 1)));
+  assert.equal(at(sprung, 1, 1), null, "bẫy giết quái người đặt bẫy: " + sprung.live);
+  assert.ok(at(sprung, 0, 0), "kẻ đánh của mình sống");
+  assert.ok(at(sprung, 1, 0).hp < 10, "đòn của mình vẫn vào");
+});
+
+test("Bí kíp ma thuật (03/12): ngoài giao tranh 0 mana, +3 sát thương phép vào skill gây sát thương kế tiếp, hạ mục tiêu thì rút 1 lá, độ bền 2 lần", () => {
+  const mine = (st) => ({ ...st, turn: 0, step: "main", hold: null, pending: null });
+  let s = board({ 0: ["phu-thuy-ti-hon", {}], 1: ["may-chem", {}] }, { 0: ["may-chem", { hp: 20, maxHp: 20, def: 0, mdef: 0 }] });
+  s = { ...s, players: s.players.map((p, i) => ({ ...p, stars: 3, orb: 3, flask: 0, hand: i === 0 ? [C.TOME] : [], tolls: [], spellDeck: ["sam-set-tan-the"], spellTax: [false], monsterDeck: ["may-chem"] })) };
+  assert.deepEqual(D.tomePicks(s, 0), [uid(s, 0, 0)], "chỉ quái có skill gây sát thương");
+  assert.match(D.castSpell(s, 0, uid(s, 0, 1)).live, /kỹ năng gây sát thương/, "quái không có skill gây sát thương: không chọn được");
+  const cast = D.castSpell(s, 0, uid(s, 0, 0));
+  assert.equal(cast.players[0].orb, 3, "0 mana: " + cast.live);
+  assert.equal(at(cast, 0, 0).tome, 3);
+  assert.ok(cast.players[0].spellDeck.includes(C.TOME_WORN), "lần 1: về bộ bài thành bản đã dùng");
+  assert.ok(!cast.players[0].hand.includes(C.TOME), "lá rời tay");
+  // Giữa giao tranh không dùng được.
+  const mid = { ...s, step: "respond", hold: { priority: 0, passed: [false, false] }, pending: { kind: "melee", attacker: uid(s, 1, 0), defender: uid(s, 0, 1) } };
+  assert.match(D.castSpell(mid, 0, uid(s, 0, 0)).live, /ngoài giao tranh/);
+  // Đánh thường không mất: chờ tới skill.
+  const swung = D.attackMonster(mine(cast), uid(s, 0, 0), uid(s, 1, 0));
+  const afterSwing = swung.step === "respond" ? (() => { let x = swung; for (let n = 0; n < 8 && x.step === "respond"; n += 1) x = D.passResponse(x); return x; })() : swung;
+  assert.equal(at(afterSwing, 0, 0)?.tome, 3, "đánh thường không gỡ Bí kíp: " + afterSwing.live);
+  // Skill gây sát thương: Cầu sấm 5 + 3 = 8, xong thì gỡ.
+  const shot = D.passResponse(D.useSkill(mine(cast), uid(s, 0, 0), uid(s, 1, 0), 0, false, null));
+  assert.equal(at(shot, 1, 0).hp, 12, "Cầu sấm 5 + 3: " + shot.live);
+  assert.ok(!at(shot, 0, 0).tome && !at(shot, 0, 0).skillUp, "dùng xong gỡ +3");
+  assert.equal(shot.players[0].hand.length, cast.players[0].hand.length, "không hạ: không rút");
+  // Hạ được mục tiêu: rút 1 lá.
+  let k = { ...cast, players: cast.players.map((p, i) => (i === 1 ? { ...p, field: p.field.map((m, j) => (j === 0 && m ? { ...m, hp: 7, maxHp: 7 } : m)) } : p)) };
+  const kill = D.passResponse(D.useSkill(mine(k), uid(s, 0, 0), uid(s, 1, 0), 0, false, null));
+  assert.equal(at(kill, 1, 0), null, "8 sát thương hạ 7 máu: " + kill.live);
+  assert.equal(kill.players[0].hand.length, cast.players[0].hand.length + 1, "hạ được: rút 1 lá");
+  // Lần 2 (bản đã dùng): vào mộ, không về bộ bài.
+  const worn = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, hand: [C.TOME_WORN], spellDeck: [], spellTax: [] } : p)) };
+  const last = D.castSpell(worn, 0, uid(s, 0, 0));
+  assert.equal(at(last, 0, 0).tome, 3, last.live);
+  assert.ok(last.players[0].spent.includes(C.TOME) && !last.players[0].spellDeck.includes(C.TOME_WORN), "lần 2 vào mộ");
 });
 
 for (const [name, fn] of tests) {

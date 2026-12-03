@@ -570,6 +570,7 @@ export function MonsterSheet({
     <>
       {card}
       {badge}
+      {onArt ? <img className="msheet-fanimg" src="/ui/card-fan.webp" alt="" draggable={false} /> : null}
       {countBadge ? <span className="msheet-cntb">{countBadge}</span> : count ? <span className="msheet-count">{count}</span> : null}
     </>
   );
@@ -590,6 +591,13 @@ export function MonsterSheet({
             aria-hidden={shelled || undefined}
             onClick={shelled ? undefined : onArt}
           >
+            {onArt && !shelled ? (
+              <span className="msheet-fan" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+            ) : null}
             {cardFace}
           </div>
           <div className="msheet-side" onClick={cycle}>
