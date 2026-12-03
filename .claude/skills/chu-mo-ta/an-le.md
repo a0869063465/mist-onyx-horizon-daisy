@@ -30,3 +30,4 @@ Cách dùng: gặp cụm mới thì KHÔNG tra bảng; tìm vài vụ gần nh�
 | 24 | số sao của bạn | xanh lá (đề xuất, CHỜ ok) | tài nguyên của mình |
 | 25 | mục tiêu, tất cả, chỉ số đứng riêng | thường (chưa chốt) | từ chỉ chung |
 | 26 | số lượng đứng trước danh từ ("1 quái thú 1 sao", "2 lá quái thú 1 sao", "1 kẻ địch", "3 lá phép biến hình") | nằm TRONG cụm, cùng màu danh từ | số lượng thuộc cụm danh từ (03/12, sửa 17 chỗ) |
+| 27 | động từ cốt lõi của người chơi/quái chưa tô: nguyền rủa, chọn, lấy lên tay, tạo, tạo lên tay, lắp ghép, đổi chỗ, nở thành (tiến hoá = màu evo) | vàng (nở thành: màu evo), chỉ động từ ngắn | hành động; mức tin 70–95%, "nhận thêm", "thu lại", "để lại", "cướp" (trong cụm máu) còn để thường (~50%) |

@@ -220,10 +220,10 @@ const SUMMARIES = {
  "robot-mini": {
   "lines": [
    "## Cứu bồ",
-   "Khi {mon|Robot mini} {act|được triệu hồi}, nếu {place|bộ bài} của bạn chỉ còn {act|từ 8 quái thú trở xuống} và chỉ có {act|tối đa 3 loại quái thú} khác nhau (không kể {mon|Robot mini}), bạn chọn 1 trong số đó rồi lấy lên tay.",
+   "Khi {mon|Robot mini} {act|được triệu hồi}, nếu {place|bộ bài} của bạn chỉ còn {act|từ 8 quái thú trở xuống} và chỉ có {act|tối đa 3 loại quái thú} khác nhau (không kể {mon|Robot mini}), bạn {act|chọn} 1 trong số đó rồi {act|lấy lên tay}.",
    "Nếu bạn có {mon|Long thần hoàn} hoặc {mon|Robot mini} {place|trên sân}, bạn có thể {act|triệu hồi} con còn lại như {turn|1 lần} {act|triệu hồi} thêm {turn|trong lượt}.",
    "## Lắp ghép",
-   "{mon|Robot mini} lắp ghép với {mon|1 Long thần hoàn} {place|trên sân}, và {mon|Long thần hoàn} được tăng thêm {turn|1 công} và {hp|1 máu}."
+   "{mon|Robot mini} {act|lắp ghép} với {mon|1 Long thần hoàn} {place|trên sân}, và {mon|Long thần hoàn} được tăng thêm {turn|1 công} và {hp|1 máu}."
   ],
   "luuy": [
    "Lượt {act|triệu hồi} thêm này mỗi lượt chỉ dùng được {turn|1 lần}, vẫn tốn {mana|mana} và cần đủ sao.",
@@ -240,7 +240,7 @@ const SUMMARIES = {
    "{skill|Nội tại}: khi {mon|Thiên sứ vô hình} {act|gây sát thương} lên {foe|người chơi đối thủ}, bạn {act|rút} {ally|1 lá bài}."
   ],
   "luuy": [
-   "Mang {skill|keyword Khoá 1}: trước khi đánh hoặc dùng skill, chọn {mon|1 quái thú địch} để {mute|khoá hành động} của nó trong {place|hàng chờ} đó."
+   "Mang {skill|keyword Khoá 1}: trước khi đánh hoặc dùng skill, {act|chọn} {mon|1 quái thú địch} để {mute|khoá hành động} của nó trong {place|hàng chờ} đó."
   ],
   "notes": [
    "Dòng Khoá 1 lấy từ mô tả keyword trong code (keywords.ts), chữ lá chưa ghi."
@@ -252,7 +252,7 @@ const SUMMARIES = {
    "Sau khi {act|hoá kén}, kén mọc chân để tăng sức phòng ngự, giúp dễ sống sót hơn.",
    "## Nở",
    "{turn|Đầu lượt của bạn}, kén đếm thêm 1.",
-   "Đủ {turn|4 lần} đếm, {mon|Kén ngài} có thể nở thành {mon|Ngài Khổng lồ}. Đủ {turn|5 lần} đếm thì nở thành {mon|Ngài Nữ hoàng}. Đủ {turn|6 lần} đếm thì nở thành {mon|Ngài tối thượng}."
+   "Đủ {turn|4 lần} đếm, {mon|Kén ngài} có thể {evo|nở thành} {mon|Ngài Khổng lồ}. Đủ {turn|5 lần} đếm thì {evo|nở thành} {mon|Ngài Nữ hoàng}. Đủ {turn|6 lần} đếm thì {evo|nở thành} {mon|Ngài tối thượng}."
   ],
   "luuy": [
    "Nếu kén {act|chết} khi đã đếm từ mốc 4 trở lên, nó nở đúng thành con ngài của mốc đó."
@@ -262,7 +262,7 @@ const SUMMARIES = {
  "phu-thuy-rung-den": {
   "lines": [
    "## Nguyền rủa",
-   "{act|Tiêu hao} {mana|1 mana} để nguyền rủa {foe|1 kẻ địch}: giảm {turn|3 công}, {skill|3 sát thương kỹ năng}, {def|2 thủ} và {mdef|2 thủ phép} của nó.",
+   "{act|Tiêu hao} {mana|1 mana} để {act|nguyền rủa} {foe|1 kẻ địch}: giảm {turn|3 công}, {skill|3 sát thương kỹ năng}, {def|2 thủ} và {mdef|2 thủ phép} của nó.",
    "Những nguyền rủa này kéo dài {turn|6 lượt}."
   ],
   "luuy": [
@@ -274,7 +274,7 @@ const SUMMARIES = {
   "lines": [
    "## Thế thân",
    "Khi {mon|Thế thân của shien} đang {place|trên sân} và {ally|1 quái thú đồng minh} khác {foe|bị đối thủ nhắm đến}, nó nhận thay tất cả các đòn nhắm vào {ally|quái thú đó}.",
-   "Khi đang {place|trên tay} và {ally|1 quái thú đồng minh} khác {foe|bị đối thủ nhắm đến}, bạn {act|tiêu hao} {mana|1 mana} để đổi chỗ {mon|Thế thân của shien} với {ally|quái thú đó}."
+   "Khi đang {place|trên tay} và {ally|1 quái thú đồng minh} khác {foe|bị đối thủ nhắm đến}, bạn {act|tiêu hao} {mana|1 mana} để {act|đổi chỗ} {mon|Thế thân của shien} với {ally|quái thú đó}."
   ],
   "luuy": [
    "{ally|Quái thú đồng minh} về tay giữ nguyên trạng thái, và có thể {act|được triệu hồi} ở lượt sau mà không {act|tiêu hao} {mana|mana}."
@@ -286,9 +286,9 @@ const SUMMARIES = {
  "thien-than-be-nho": {
   "lines": [
    "## Tinh linh hộ mệnh",
-   "Khi {ally|1 đồng minh} hoặc chính {mon|Nàng tiên giữ khoá} {act|bị nhắm đến bởi 1 đòn sát thương}, bạn {act|tiêu hao} {mana|1 mana} để tạo {phys|lá chắn} cho chúng.",
+   "Khi {ally|1 đồng minh} hoặc chính {mon|Nàng tiên giữ khoá} {act|bị nhắm đến bởi 1 đòn sát thương}, bạn {act|tiêu hao} {mana|1 mana} để {act|tạo} {phys|lá chắn} cho chúng.",
    "## Tinh linh bé nhỏ",
-   "{skill|Nội tại}: khi có {ally|đồng minh đầu tiên} {act|lao ra chặn đòn} thay cô {turn|trong lượt này}, bạn tự động {act|tiêu hao} {mana|1 mana} để tạo {phys|lá chắn} cho {ally|đồng minh đó}."
+   "{skill|Nội tại}: khi có {ally|đồng minh đầu tiên} {act|lao ra chặn đòn} thay cô {turn|trong lượt này}, bạn tự động {act|tiêu hao} {mana|1 mana} để {act|tạo} {phys|lá chắn} cho {ally|đồng minh đó}."
   ],
   "luuy": [],
   "notes": []
@@ -322,7 +322,7 @@ const SUMMARIES = {
  "sat-nhan-bat-giu": {
   "lines": [
    "## Bắt Giữ",
-   "{act|Tiêu hao} {mana|0 mana}, và không tính là hành động: chọn {mon|1 quái thú địch} rồi {mute|khoá cứng} nó {turn|đến hết lượt này}.",
+   "{act|Tiêu hao} {mana|0 mana}, và không tính là hành động: {act|chọn} {mon|1 quái thú địch} rồi {mute|khoá cứng} nó {turn|đến hết lượt này}.",
    "{mon|Quái đó} hiện nguyên hình, {mute|bị khoá hành động}, và {mute|bị khoá} cả các buff phòng ngự có lợi."
   ],
   "luuy": [
@@ -377,11 +377,11 @@ const SUMMARIES = {
   "lines": [
    "## Hoá Kén",
    "{act|Tiêu hao} {mana|1 mana} để {act|hoá kén}: kén có {turn|0 công}, {def|3 thủ}, {mdef|1 thủ phép} và {hp|4 máu}.",
-   "Tiêu thêm {mana|1 mana} để tạo tối đa {hide|2 Chân kén}, giúp phòng ngự tốt hơn.",
+   "Tiêu thêm {mana|1 mana} để {act|tạo} tối đa {hide|2 Chân kén}, giúp phòng ngự tốt hơn.",
    "Kén và {hide|Chân kén} {hp|hồi 1 máu} {turn|sau mỗi lượt}.",
    "## Số cam",
    "{turn|Đầu lượt của bạn}, kén đếm thêm 1.",
-   "Đủ {turn|4 lần} đếm, {mon|Kén ngài} có thể nở thành {mon|Ngài Khổng lồ}. Đủ {turn|5 lần} đếm thì nở thành {mon|Ngài Nữ hoàng}. Đủ {turn|6 lần} đếm thì nở thành {mon|Ngài tối thượng}."
+   "Đủ {turn|4 lần} đếm, {mon|Kén ngài} có thể {evo|nở thành} {mon|Ngài Khổng lồ}. Đủ {turn|5 lần} đếm thì {evo|nở thành} {mon|Ngài Nữ hoàng}. Đủ {turn|6 lần} đếm thì {evo|nở thành} {mon|Ngài tối thượng}."
   ],
   "luuy": [
    "Nếu kén chết khi đã đếm từ mốc 4 trở lên, nó nở đúng thành con ngài của mốc đó."
@@ -453,7 +453,7 @@ const SUMMARIES = {
  "phu-thuy-thoi-gian": {
   "lines": [
    "## Lão hoá",
-   "Chọn {mon|1 quái thú} là {foe|đối thủ} hoặc {ally|đồng minh}.",
+   "{act|Chọn} {mon|1 quái thú} là {foe|đối thủ} hoặc {ally|đồng minh}.",
    "{ally|Đồng minh} ({star2|1 đến 2 sao}) tăng {turn|40% chỉ số}. {foe|Đối thủ} chỉ còn {turn|1/3 chỉ số}.",
    "## Cường hoá Lão hoá",
    "Vòng quay thời gian sẽ mở ra.",
@@ -472,7 +472,7 @@ const SUMMARIES = {
  "long-than-hoan": {
   "lines": [
    "## Biến hoá",
-   "Khi {act|ra sân}, bạn chọn 1 trong {spell|3 lá phép biến hình} để tạo lên tay: {spell|Bạch hổ long thần hoàn}, {spell|Cuồng quyền long thần hoàn} hoặc {spell|Phượng hoàng long thần hiệu}.",
+   "Khi {act|ra sân}, bạn {act|chọn} 1 trong {spell|3 lá phép biến hình} để {act|tạo lên tay}: {spell|Bạch hổ long thần hoàn}, {spell|Cuồng quyền long thần hoàn} hoặc {spell|Phượng hoàng long thần hiệu}.",
    "Khi bạn đạt đủ {star3|3 sao}, có thêm 3 dạng nữa để chọn: {spell|Nguyệt quang long thần hiệu}, {spell|Kiếm vương long thần hiệu} và {spell|Huy sư long thần hoàn}. Đồng thời {mon|Long thần hoàn} được nâng cấp thêm {turn|1 công} và {hp|2 máu}.",
    "## Linh hoạt",
    "{turn|Mỗi lần} {evo|đổi dạng}, {mon|Long thần} {hp|hồi 1 máu} và {turn|nhận 1 công} cho lần {atk|tấn công} kế tiếp."
@@ -507,7 +507,7 @@ const SUMMARIES = {
   "lines": [
    "{mon|Hoa ăn thịt người} {mute|không đánh thường được}, và cũng {mute|không thể chặn} đòn.",
    "## Hấp thụ",
-   "Không tốn {mana|mana}: chọn {mon|1 quái thú của đối thủ} để {hp|cướp 2 máu tối đa} của nó.",
+   "Không tốn {mana|mana}: {act|chọn} {mon|1 quái thú của đối thủ} để {hp|cướp 2 máu tối đa} của nó.",
    "{mon|Hoa ăn thịt người} nhận đúng số {hp|máu} đã cướp vào cả {hp|máu tối đa} lẫn {hp|máu hiện tại}."
   ],
   "luuy": [
