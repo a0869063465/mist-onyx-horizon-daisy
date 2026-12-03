@@ -12,7 +12,7 @@ Cách dùng: gặp cụm mới thì KHÔNG tra bảng; tìm vài vụ gần nh�
 | 6 | bỏ, hiến tế, hy sinh | đỏ chỉ động từ; đối tượng giữ màu chủ sở hữu | mất mát, hướng nằm ở động từ |
 | 7 | bị tiêu diệt, bị hạ, bị hạ gục | đỏ | mất quái |
 | 8 | bị đối thủ nhắm đến; đối thủ có hành động nhắm vào phe bạn | đỏ trọn cụm | điều kiện do đối thủ gây |
-| 9 | bị nhắm đến bởi 1 đòn sát thương (không nói ai) | vàng | không tự suy nguồn |
+| 9 | bị nhắm đến bởi 1 đòn sát thương (không nói ai, nhưng "đòn sát thương" là đòn tấn công vào mình) | đỏ trọn cụm | ĐỔI 03/12: chủ game báo chưa sửa; "đòn" thuộc nhóm đòn đánh (đỏ), nguồn mặc định là bên địch; mức tin 75%, vụ cũ (vàng, không tự suy nguồn) bị thay |
 | 10 | được triệu hồi, được lật (điều kiện do mình) | vàng | điều kiện do mình |
 | 11 | gây N sát thương, gây thêm N sát thương, gây sát thương phép | xanh lam trọn cụm gồm động từ | lượng sát thương, gây đi chung cụm |
 | 12 | gây sát thương (không số, là hành động trigger) | vàng | hành động |
