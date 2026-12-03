@@ -637,7 +637,7 @@ function skillSpellPlayer(body: string) {
 
 function noticeInk(text: string): TrailInk {
   const body = text.replace(/^\d+\.\s*/u, "").trim();
-  if (/sẽ chặn|Kiếm phòng ngự|Phòng ngự|Đỡ hộ|Đỡ Kazura|đỡ đòn|đỡ phép|chặn bằng /.test(body)) return "block";
+  if (/sẽ chặn|Kiếm phòng ngự|Phòng ngự|Đỡ hộ|Đỡ Kazura|Đỡ Người tiền sử dung nham|đỡ đòn|đỡ phép|chặn bằng /.test(body)) return "block";
   if (isDrawNotice(body)) return "draw";
   if (isTurnDamage(body)) return "tick";
   if (monsterDamage(body)) return "atk";

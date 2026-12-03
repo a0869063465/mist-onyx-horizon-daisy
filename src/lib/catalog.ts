@@ -485,7 +485,7 @@ export const MONSTERS: MonsterCard[] = [
   },
   {
     "id": "kazura",
-    "name": "Kazura",
+    "name": "Người tiền sử dung nham",
     "stars": 2,
     "gems": 1,
     "skill": "**__Săn bắt vì bạn__**: \n- Khi tấn công, sát thương ăn vào máu mục tiêu, hồi lượng máu đó cho Kizuran. (Phần sát thương dư hồi cho tôi.)\n \n- Điểm số phía trên là số máu ảo mà tôi hiện có (do Kizuran kiếm được)\n\n__**Ngủ đông\n**__Tôi Không thể bị chọn làm mục tiêu tấn công trong 2 lượt đầu ra sân. Và cũng không thể làm gì trong 2 lượt đó.",
@@ -500,7 +500,7 @@ export const MONSTERS: MonsterCard[] = [
   },
   {
     "id": "kizuran",
-    "name": "Kizuran",
+    "name": "Người tiền sử đất",
     "stars": 2,
     "gems": 1,
     "skill": "**__Chịu đòn vì bạn__**: \nSát thương do tôi nhận được biến thành điểm tích luỹ. Điểm do tôi kiếm được sẽ tạo thành giáp ảo cho Kazura, giúp hắn tự tin hơn khi giao tranh.\n\nSố cam:\nĐây là điểm do Kazura kiếm được, nó sẽ hồi máu cho tôi.",

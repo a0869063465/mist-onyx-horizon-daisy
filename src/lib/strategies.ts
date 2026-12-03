@@ -49,7 +49,7 @@ export const BUILTIN_STRATEGIES: Strategy[] = [
     id: "guom-khien",
     name: "Thanh gươm và cái khiên",
     cards: ["kazura", "kizuran"],
-    text: "Kazura là thanh gươm\nKizuran là cái khiên\nCùng trên sân thì chúng tuy 2 mà như 1 vậy.",
+    text: "Người tiền sử dung nham là thanh gươm\nNgười tiền sử đất là cái khiên\nCùng trên sân thì chúng tuy 2 mà như 1 vậy.",
     source: "Joey vs Rex rapter (Anime tập 13)",
   },
   {

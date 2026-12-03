@@ -263,7 +263,7 @@ const STALE_CHIPS: Array<[string, string, string]> = [
   ["yeu-tinh-chuc-phuc", "aid", "Hỗ công+2"],
   ["yeu-tinh-chuc-phuc", "bless", "Chúc phúc"],
   ["sua-hut-ma-phap", "spit", "Phóng"],
-  ["kizuran", "cover", "Đỡ Kazura"],
+  ["kizuran", "cover", "Đỡ Người tiền sử dung nham"],
 ];
 
 const STALE_ASKS: Array<[string, string, string]> = [

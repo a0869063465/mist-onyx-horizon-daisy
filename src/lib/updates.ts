@@ -1260,6 +1260,7 @@ export const PENDING_NOTES: string[] = [
   "Long thần hoàn giảm 1 công (còn 2 công). Robot mini giảm máu từ 3 xuống 2 (thủ 2, thủ phép 2, máu 2).",
   "Bấm icon bất lợi trên quái (đóng băng của Bạch hổ, xích, nguyền…) thì mô tả hiện ở bảng tóm tắt phía trên, không hiện ngay tại icon.",
   "Bảng Điểu long ấn khi kích ấn có thêm dòng: Và ban cho quái đó 1 công và 1 sát thương kỹ năng vĩnh viễn, nằm giữa hai dòng còn lại.",
+  "Đổi tên quái: Kazura thành Người tiền sử dung nham, Kizuran thành Người tiền sử đất. Chỉ số và skill giữ nguyên.",
 ];
 
 function remarkOf(notes: string[]) {

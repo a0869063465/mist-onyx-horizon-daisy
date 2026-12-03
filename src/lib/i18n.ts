@@ -181,7 +181,7 @@ const PAIRS: Array<[string, string]> = [
   ["Cấp số nhân", "Multiply"],
   ["Nhân 3", "Copy 3"],
   ["Đỡ đòn", "Block the hit"],
-  ["Đỡ Kazura", "Cover Kazura"],
+  ["Đỡ Người tiền sử dung nham", "Cover Kazura"],
   ["Tê liệt", "Stun"],
   ["Nguyền rửa", "Curse Erode"],
   ["Nguyền rủa", "Curse"],
