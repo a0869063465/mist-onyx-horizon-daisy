@@ -2601,6 +2601,9 @@ function PlayPage() {
     setPinnedId((current) => (current === id ? null : current));
   }
 
+  function showDebuffTip(tip: { name: string; text: string; span: string; art: string }) {
+    setFoeNote({ key: `debuff-${Date.now()}`, head: { name: tip.name, tone: SKILL_GLOW.active, art: tip.art, who: tip.span }, lines: tip.text.split("\n").filter(Boolean) });
+  }
   function holdNotice(text: string, player = true, clock?: number) {
     const now = Date.now();
     const stamp = clock ?? turnClock.current;
@@ -9915,6 +9918,7 @@ function PlayPage() {
               forecast={mon && !lurking(mon) && !(duel.players[side].sea && !mon.cage && !mon.shown && SEA_KINDS.includes(mon.cardId)) && !(duel.players[side].hats && mon.cardId !== "mu") ? sight?.mons.get(mon.uid) : undefined}
               onSlot={onSlot}
               onUnit={onUnit}
+              onDebuffTip={showDebuffTip}
             />
           );
         })}
@@ -9987,6 +9991,7 @@ function PlayPage() {
               forecast={mon ? sight?.mons.get(mon.uid) : undefined}
               onSlot={onSlot}
               onUnit={onUnit}
+              onDebuffTip={showDebuffTip}
               onPointerDown={
                 grabbable
                   ? (event) =>
@@ -12033,6 +12038,7 @@ function BoardSlot({
   forecast,
   onSlot,
   onUnit,
+  onDebuffTip,
   onPointerDown,
   onPointerMove,
   onPointerUp,
@@ -12091,6 +12097,7 @@ function BoardSlot({
   forecast?: Forecast;
   onSlot: (side: Side, index: number) => void;
   onUnit: (side: Side, mon: FieldMon) => void;
+  onDebuffTip?: (tip: { name: string; text: string; span: string; art: string }) => void;
   onPointerDown?: (event: ReactPointerEvent) => void;
   onPointerMove?: (event: ReactPointerEvent) => void;
   onPointerUp?: (event: ReactPointerEvent) => void;
@@ -12146,7 +12153,9 @@ function BoardSlot({
       onPointerDown={(event) => event.stopPropagation()}
       onClick={(event) => {
         event.stopPropagation();
-        setDebuffTip((cur) => (cur?.id === spellId ? null : { id: spellId, span }));
+        // Chủ game 02/12: bấm icon bất lợi thì mô tả hiện ở bảng tóm tắt phía trên, không hiện ngay tại icon.
+        if (onDebuffTip) onDebuffTip({ name: tipOf(spellId).name, text: tipOf(spellId).text, span, art: art.includes("/") ? art : `/ui/debuff/${art}.webp` });
+        else setDebuffTip((cur) => (cur?.id === spellId ? null : { id: spellId, span }));
       }}
     >
       <img src={art.includes("/") ? art : `/ui/debuff/${art}.webp`} alt="" draggable={false} />
