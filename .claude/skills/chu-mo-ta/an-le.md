@@ -53,3 +53,5 @@ Vụ 31 (03/12, CHỦ GAME CHỐT, đảo phương án đầu của Claude là c
 Vụ 32 (03/12): chủ game duyệt "mỗi lần đến lượt" cam, "số sao của bạn" xanh lá, "tất cả"/"mục tiêu" để thường, "quái thú từ 3 sao trở lên" giữ màu sao. "Năng lượng bóng tối" hồng (chủ game, không chắc).
 
 Lô 2 sao (03/12): 28 lá viết theo quy trình soát toàn câu. Cụm chưa chắc (~50%, chờ chủ game): "sát thương" đứng một mình (đang tô xanh lam cho nhất quán cả sổ, có thể đổi thường), "1 quái thú" không nói phe (Ong khổng lồ, để thường), "giáp ảo", "tường thành", "Phép phản ứng/Phép chậm" (đang hồng).
+
+Vụ 33 (03/12, CHỦ GAME CHỐT, đảo vụ 19 của Claude): "tấn công" (động từ, lao lên đánh) là HÀNH ĐỘNG nên vàng, không đỏ. Đỏ chỉ dành cho danh từ đòn ("đòn đánh", "ra đòn", "đòn tấn công đó"). Nguyên tắc rút ra: cùng gốc từ, động từ = vàng, danh từ đòn = đỏ. Áp luôn cho mọi chỗ "tấn công" động từ trong sổ.
