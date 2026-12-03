@@ -96,3 +96,5 @@ Vụ 50 (03/12, chủ game, Ngài Nữ hoàng): "độc" là PHÉP (không phả
 Vụ 51 (03/12, chủ game, Thương quản long): "Ba nòng", "Nòng 1/2/3", "mỗi nòng" là ĐỐI TƯỢNG (của mình) nên xanh lá.
 
 Vụ 52 (03/12, chủ game, Trái tim của thiên sứ): "mục tiêu" của phép chỉ nhắm ĐỒNG MINH thì xanh lá, không để thường. Nguyên tắc rút ra: "mục tiêu" đứng một mình để thường chỉ khi phe không rõ; phép đã nói rõ chỉ đồng minh thì tô xanh lá (còn phép có thể nhắm cả hai phe vẫn để thường).
+
+Vụ 53 (03/12, chủ game, Transform): "tự biến" là hành động (vàng), "lá long thần" là QUÁI cụ thể nên cam (mon), không để cả cụm màu đổi dạng. Nguyên tắc rút ra: "biến thành X" tách động từ và đích đến; đích đến là quái thì cam, là dạng chung chung thì xanh lá; màu đổi dạng chỉ cho từ "tiến hoá/đổi dạng" thật.
