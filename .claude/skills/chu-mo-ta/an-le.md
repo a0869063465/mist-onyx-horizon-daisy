@@ -94,3 +94,5 @@ Lô 20 phép mới nhất (03/12, chủ game chọn "20 lá mới nhất đúng 
 
 Vụ 50 (03/12, chủ game, Ngài Nữ hoàng): "độc" là PHÉP (không phải khống chế) nên hồng, kể cả "dính độc". "Gây" đứng đầu câu không chủ ngữ là ĐỘNG TỪ (vàng), chỉ cụm "gây N sát thương" có số mới trọn xanh lam. Nguyên tắc rút ra: không gán cả cụm "gây ..." xanh lam khi sau "gây" là đối tượng khác (gây cho chúng độc), phải đọc cả câu.
 Vụ 51 (03/12, chủ game, Thương quản long): "Ba nòng", "Nòng 1/2/3", "mỗi nòng" là ĐỐI TƯỢNG (của mình) nên xanh lá.
+
+Vụ 52 (03/12, chủ game, Trái tim của thiên sứ): "mục tiêu" của phép chỉ nhắm ĐỒNG MINH thì xanh lá, không để thường. Nguyên tắc rút ra: "mục tiêu" đứng một mình để thường chỉ khi phe không rõ; phép đã nói rõ chỉ đồng minh thì tô xanh lá (còn phép có thể nhắm cả hai phe vẫn để thường).
