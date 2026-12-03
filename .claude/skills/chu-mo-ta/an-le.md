@@ -61,3 +61,5 @@ Vụ 34 (03/12, CHỦ GAME CHỐT, Rùa máy bắn đá): "đạn pháo" (vật 
 Vụ 35 (03/12, chủ game "Mỗi sát thương"): lượng từ "mỗi" đứng trước danh từ thuộc cụm, tô cùng màu danh từ ("Mỗi sát thương", "Mỗi 3 máu", "mỗi đợt công kích"). Cùng nguyên tắc vụ 26 (số lượng thuộc cụm danh từ).
 
 Vụ 36 (03/12, chủ game dặn: ĐỌC HIỂU NỘI DUNG TRƯỚC, đừng gán màu vào từ lẻ chỉ vì nó khớp): điều kiện thời điểm chắc chắn/tuần hoàn ("Trước lần nhận sát thương đầu tiên trong lượt", "trước mỗi lần nhận sát thương", "Sau mỗi đòn đánh thường", "Mỗi lần đến lượt") là MỘT điều kiện, tô trọn cụm cam (60%; phương án hồng 25%, vàng 15%), không chẻ ra tô sát thương/lượt/đòn riêng. Quy trình: đọc hiểu cả mệnh đề trước, xác định nó là điều kiện, hành động, đối tượng hay con số, rồi mới tô cả cụm theo vai; chỉ tô lẻ khi mệnh đề không có vai chung.
+
+Vụ 37 (03/12, chủ game, Harpie Lady): lá quái có phép riêng (lá phép tách thành lá riêng, như Long thần hoàn) thì khung tóm tắt của quái KHÔNG viết lại các phép đó; chỉ giữ skill của chính quái, và nhắc tên phép nếu nó là kết quả của skill (ví dụ Giảo hoạt tạo lá phép). Các phép ấy viết ở tab Phép.
