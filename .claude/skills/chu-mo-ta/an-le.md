@@ -57,3 +57,5 @@ Lô 2 sao (03/12): 28 lá viết theo quy trình soát toàn câu. Cụm chưa c
 Vụ 33 (03/12, CHỦ GAME CHỐT, đảo vụ 19 của Claude): "tấn công" (động từ, lao lên đánh) là HÀNH ĐỘNG nên vàng, không đỏ. Đỏ chỉ dành cho danh từ đòn ("đòn đánh", "ra đòn", "đòn tấn công đó"). Nguyên tắc rút ra: cùng gốc từ, động từ = vàng, danh từ đòn = đỏ. Áp luôn cho mọi chỗ "tấn công" động từ trong sổ.
 
 Vụ 34 (03/12, CHỦ GAME CHỐT, Rùa máy bắn đá): "đạn pháo" (vật được dùng làm đạn), "số sao của nó" = đối tượng của mình, xanh lá; "1 mục tiêu" của đòn = phe đối thủ, đỏ. Nguyên tắc rút ra: danh từ chỉ vai trò mới của đồ mình ("đạn pháo") vẫn là đối tượng của mình; "mục tiêu" của đòn gây hại mặc định là phe địch, đỏ (đảo "mục tiêu để thường" ở dòng 25 cho trường hợp đòn gây hại lên mục tiêu).
+
+Vụ 35 (03/12, chủ game "Mỗi sát thương"): lượng từ "mỗi" đứng trước danh từ thuộc cụm, tô cùng màu danh từ ("Mỗi sát thương", "Mỗi 3 máu", "mỗi đợt công kích"). Cùng nguyên tắc vụ 26 (số lượng thuộc cụm danh từ).
