@@ -87,3 +87,5 @@ Vụ 47 (03/12, chủ game): "hiệu ứng bất lợi" tô xám (màu khống c
 Vụ 48 (03/12, chủ game): "Mọi sát thương nhận vào" là ĐỐI TƯỢNG (của mình, xanh lá), không phải lượng sát thương xanh lam. Phân biệt theo hướng: sát thương GÂY RA (có số hoặc động từ gây) xanh lam; sát thương NHẬN VÀO của quái mình là đối tượng xanh lá. Áp thêm cho "Sát thương Người tiền sử đất nhận được". Còn chờ: "bị nhắm đến bởi sát thương từ 5 trở lên" (sát thương vào mình từ địch, xanh lá hay đỏ?).
 
 Vụ 49 (03/12, chủ game): "có lợi" (đối ứng "hiệu ứng bất lợi") tô xanh lam, vì màu buff tăng chỉ số là xanh lam; "bất lợi" vẫn xám. "bị nhắm đến bởi sát thương từ 5 trở lên" giữ xanh lam.
+
+Lô 4 sao (03/12): 9 lá viết theo quy trình soát toàn câu. Cụm chưa chắc, đã ghi ở Ghi chú từng lá: tên ô quay (Số 7, Kiếm, Khiên, Thập tự, Số 6) hồng; "Cường hoá" của Máy quay thưởng (evo); "dạng hoàn mỹ" xanh lá như "dạng tiếp theo"; Dụ dỗ của Nữ chúa điểu nhân bỏ như 4 phép Harpie; "chiến ý" để thường; "đang ẩm ướt" xám. "giáp lá cà" đỏ (atk) theo tiền lệ Kuriboh.

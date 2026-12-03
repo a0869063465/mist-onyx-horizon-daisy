@@ -1261,6 +1261,7 @@ export const PENDING_NOTES: string[] = [
   "Bấm icon bất lợi trên quái (đóng băng của Bạch hổ, xích, nguyền…) thì mô tả hiện ở bảng tóm tắt phía trên, không hiện ngay tại icon.",
   "Bảng Điểu long ấn khi kích ấn có thêm dòng: Và ban cho quái đó 1 công và 1 sát thương kỹ năng vĩnh viễn, nằm giữa hai dòng còn lại.",
   "Đổi tên quái: Kazura thành Người tiền sử dung nham, Kizuran thành Người tiền sử đất. Chỉ số và skill giữ nguyên.",
+  "Cập nhật chữ trên lá Người tiền sử dung nham và Người tiền sử đất theo tên mới.",
 ];
 
 function remarkOf(notes: string[]) {
