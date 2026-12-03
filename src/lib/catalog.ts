@@ -645,6 +645,32 @@ export const MONSTERS: MonsterCard[] = [
     "since": "2026-11-29"
   },
   {
+    "id": "tieu-quy-tinh-nghich",
+    "name": "Tiểu quỷ tinh nghịch",
+    "stars": 2,
+    "gems": 1,
+    "skill": "__**Rình rập**__\nKhi đến lượt đối thủ, mỗi hành động của hắn có xác suất 25% dính bẫy (triệu hồi, rút bài, tấn công, dùng phép, dùng skill). Khi dính bẫy, ta tự phát động tấn công siêu tốc vào quái thú có máu nhỏ nhất trên sân đấu (không thì vào chính người chơi)",
+    "atk": 4,
+    "def": 0,
+    "mdef": 0,
+    "hp": 3,
+    "art": "tieu-quy-tinh-nghich",
+    "since": "2026-12-03"
+  },
+  {
+    "id": "rong-doi-quy",
+    "name": "Rồng dơi quỷ",
+    "stars": 1,
+    "gems": 1,
+    "skill": "__**Hắc hoả**__\nTiêu hao 1 mana, phóng Hắc hoả lên 1 kẻ địch, Gây 2 sát thương phép lập tức và gây vĩnh viễn 1 sát thương phép (nếu không gây được nó sẽ xoá 1 thủ phép thay vào) mỗi lượt.",
+    "atk": 2,
+    "def": 0,
+    "mdef": 0,
+    "hp": 2,
+    "art": "rong-doi-quy",
+    "since": "2026-12-03"
+  },
+  {
     "id": "qua-trung-sinh-menh",
     "name": "Quả trứng sinh mệnh",
     "stars": 2,
@@ -1437,6 +1463,13 @@ export const SPELLS: SpellCard[] = [
     "gems": 1,
     "effect": "Phép chậm 1 mana\nGiải thoát cho tất cả các quái thú đang có trong mộ của cả 2 bên, huỷ tất cả các bản sao cùng tên ra khỏi tay và trong bộ bài, đồng thời xoá chúng khỏi danh sách quái có thể tương tâc từ mộ.",
     "picture": "spell:giai-thoat-linh-hon"
+  },
+  {
+    "id": "con-mat-thau-su-that",
+    "name": "Con mắt thấu sự thật",
+    "gems": 1,
+    "effect": "Phép ngoài giao tranh 1 mana\nLật ngữa vĩnh viễn tất cả các lá bài hiện tại trên tay và trên sân của đối phương, vô hiệu hoá hiệu ứng lật của nó nếu có. Sau đó rút 1 lá bài.",
+    "picture": "spell:con-mat-thau-su-that"
   },
   {
     "id": "kinh-van-hoa",

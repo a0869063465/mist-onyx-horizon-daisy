@@ -12909,7 +12909,7 @@ html[data-flatfx] .es-vid { mix-blend-mode: screen; }
 .rp-keys .rp-play { width: 2.8rem; height: 2.8rem; border-color: #e3c27a; background: radial-gradient(circle at 50% 35%, #2c6db8, #0f2f63); box-shadow: 0 0 10px rgba(95, 224, 255, 0.45); }
 .rp-keys .rp-speed { width: auto; min-width: 2.6rem; padding: 0 0.5rem; border-radius: 99px; font: inherit; font-size: 0.95rem; font-weight: 600; color: #ffe3a3; }
 .rp-count { min-width: 3.4rem; font-size: 0.8rem; color: rgba(223, 230, 247, 0.7); text-align: right; }
-.foe-fan.is-open img { border-radius: calc(0.5 * var(--cqw)); object-fit: cover; box-shadow: 0 0 0 1px rgba(255, 220, 160, 0.8), 0 2px 6px rgba(0, 0, 0, 0.5); }
+.foe-fan img.is-face { border-radius: calc(0.5 * var(--cqw)); object-fit: cover; box-shadow: 0 0 0 1px rgba(255, 220, 160, 0.8), 0 2px 6px rgba(0, 0, 0, 0.5); }
 
 /* Bảng xếp hạng: chụp theo bảng xếp hạng Liên Quân (ảnh d4219cc0), dựng cho màn dọc. */
 .fs-tools { flex: none; display: grid; grid-template-columns: auto 6.6rem 1fr; align-items: center; gap: 0.45rem; }

@@ -36,7 +36,9 @@ export type FxEvent =
   /** Z4 (chủ game 27/11): khiên dựng lên (`up`, chạy một lần lúc nhận) hoặc vỡ khi sát thương tới (`break`). Video 480×480 có lá ở giữa (lá 51,7% bề ngang khung). `w` = bề ngang lá, % bàn. */
   | { t: "aegis"; phase: "up" | "break"; ward?: boolean; x: number; y: number; w: number; pack?: FxPack }
   | { t: "holy"; phase: "up" | "hit"; x: number; y: number; w: number; pack?: FxPack }
-  | { t: "disarm"; x: number; y: number; w: number; pack?: FxPack };
+  | { t: "disarm"; x: number; y: number; w: number; pack?: FxPack }
+  /** Hắc hoả của Rồng dơi quỷ (chủ game 03/12): `hit` = nổ đầy đủ lúc trúng 2 sát thương; `burn` = hình độc mỗi lượt cháy. Video 512×512, tâm ở 50% / 50%. `w` = bề ngang lá, % bàn. */
+  | { t: "blaze"; phase: "hit" | "burn"; x: number; y: number; w: number; pack?: FxPack };
 
 type Listener = (event: FxEvent) => void;
 const listeners = new Set<Listener>();
