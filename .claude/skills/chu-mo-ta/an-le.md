@@ -65,3 +65,5 @@ Vụ 36 (03/12, chủ game dặn: ĐỌC HIỂU NỘI DUNG TRƯỚC, đừng gá
 Vụ 37 (03/12, chủ game, Harpie Lady): lá quái có phép riêng (lá phép tách thành lá riêng, như Long thần hoàn) thì khung tóm tắt của quái KHÔNG viết lại các phép đó; chỉ giữ skill của chính quái, và nhắc tên phép nếu nó là kết quả của skill (ví dụ Giảo hoạt tạo lá phép). Các phép ấy viết ở tab Phép.
 
 Vụ 38 (03/12, chủ game): trạng thái điều kiện đi kèm trợ từ ("đang ẩn mình", "Trong lúc ẩn mình", "đang ở trạng thái phòng thủ") tô trọn cụm vàng cả trợ từ, không chỉ động từ lõi.
+
+Vụ 39 (03/12, CHỦ GAME CHỐT, thay vụ 36 và đảo cách chia chắc chắn/phụ thuộc sự việc của Claude): ĐIỀU KIỆN CHỈ THỜI ĐIỂM TÔ CAM HẾT cho dễ nhận biết: lượt, lần, mỗi, đầu lượt, ở lượt, trong lúc, và các từ nối thời điểm "Sau khi", "Trước khi", "Mỗi khi", "Lúc"; sự việc đi sau từ nối giữ màu riêng của nó (hành động vàng...). Từ nối "Khi" đứng một mình CHƯA đổi (quá nhiều, chờ chủ game: có tô cam không).

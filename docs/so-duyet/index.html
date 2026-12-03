@@ -226,7 +226,7 @@ const SUMMARIES = {
    "{mon|Robot mini} {act|lắp ghép} với {mon|1 Long thần hoàn} {place|trên sân}, và {mon|Long thần hoàn} được tăng thêm {turn|1 công} và {hp|1 máu}."
   ],
   "luuy": [
-   "Lượt {act|triệu hồi} thêm này mỗi lượt chỉ dùng được {turn|1 lần}, vẫn tốn {mana|mana} và cần đủ sao.",
+   "Lượt {act|triệu hồi} thêm này {turn|mỗi lượt} chỉ dùng được {turn|1 lần}, vẫn tốn {mana|mana} và cần đủ sao.",
    "Trong lúc lắp ghép, {mon|Robot mini} {mute|không hành động được}.",
    "Khi {mon|Long thần hoàn} {act|rời sân}, {mon|Robot mini} {act|trở về} tay bạn."
   ],
@@ -240,7 +240,7 @@ const SUMMARIES = {
    "{skill|Nội tại}: khi {mon|Thiên sứ vô hình} {act|gây sát thương} lên {foe|người chơi đối thủ}, bạn {act|rút} {ally|1 lá bài}."
   ],
   "luuy": [
-   "Mang {skill|keyword Khoá 1}: trước khi đánh hoặc dùng skill, {act|chọn} {foe|1 quái thú địch} để {mute|khoá hành động} của nó trong {place|hàng chờ} đó."
+   "Mang {skill|keyword Khoá 1}: {turn|trước khi} đánh hoặc dùng skill, {act|chọn} {foe|1 quái thú địch} để {mute|khoá hành động} của nó trong {place|hàng chờ} đó."
   ],
   "notes": [
    "Dòng Khoá 1 lấy từ mô tả keyword trong code (keywords.ts), chữ lá chưa ghi."
@@ -249,7 +249,7 @@ const SUMMARIES = {
  "ken-ngai": {
   "lines": [
    "## Mọc chân",
-   "Sau khi {act|hoá kén}, kén mọc chân để tăng sức phòng ngự, giúp dễ sống sót hơn.",
+   "{turn|Sau khi} {act|hoá kén}, kén mọc chân để tăng sức phòng ngự, giúp dễ sống sót hơn.",
    "## Nở",
    "{turn|Đầu lượt của bạn}, kén đếm thêm 1.",
    "Đủ {turn|4 lần} đếm, {mon|Kén ngài} có thể {evo|nở thành} {mon|Ngài Khổng lồ}. Đủ {turn|5 lần} đếm thì {evo|nở thành} {mon|Ngài Nữ hoàng}. Đủ {turn|6 lần} đếm thì {evo|nở thành} {mon|Ngài tối thượng}."
@@ -277,7 +277,7 @@ const SUMMARIES = {
    "Khi đang {place|trên tay} và {ally|1 quái thú đồng minh} khác {foe|bị đối thủ nhắm đến}, bạn {act|tiêu hao} {mana|1 mana} để {act|đổi chỗ} {mon|Thế thân của shien} với {ally|quái thú đó}."
   ],
   "luuy": [
-   "{ally|Quái thú đồng minh} về tay giữ nguyên trạng thái, và có thể {act|được triệu hồi} ở lượt sau mà không {act|tiêu hao} {mana|mana}."
+   "{ally|Quái thú đồng minh} về tay giữ nguyên trạng thái, và có thể {act|được triệu hồi} {turn|ở lượt sau} mà không {act|tiêu hao} {mana|mana}."
   ],
   "notes": [
    "Câu \"có thể triệu hồi ở lượt sau mà không tiêu hao mana\" tôi hiểu là nói về đồng minh vừa về tay (code ghi freeAt cho lá đồng minh đó)."
@@ -326,7 +326,7 @@ const SUMMARIES = {
    "{foe|Quái đó} hiện nguyên hình, {mute|bị khoá hành động}, và {mute|bị khoá} cả các buff phòng ngự có lợi."
   ],
   "luuy": [
-   "{skill|Bắt Giữ} chỉ dùng được một lần mỗi lượt."
+   "{skill|Bắt Giữ} chỉ dùng được {turn|một lần mỗi lượt}."
   ],
   "notes": [
    "Chữ lá ghi \"bị khoá hành động và tất cả buff phòng ngự có lợi\". Tôi giữ đúng ý đó. Trong code, Bắt Giữ tạm cất phần máu tăng thêm của quái bị bắt (armCage), tôi chưa chắc có khớp với \"buff phòng ngự\". Chờ chủ game xác nhận.",
@@ -340,7 +340,7 @@ const SUMMARIES = {
    "{turn|Mỗi lượt} bạn {act|tiêu hao} {mana|1 mana} để tiếp tục {act|truy sát} {foe|con mồi}."
   ],
   "luuy": [
-   "Sau khi đã nhắm, nó chỉ {act|tấn công} được đúng con mồi đó."
+   "{turn|Sau khi} đã nhắm, nó chỉ {act|tấn công} được đúng con mồi đó."
   ],
   "notes": [
    "Dòng lưu ý lấy từ code (chỉ được truy sát con mồi đã ghi nhớ). Thứ tự các loại sát thương chữ lá không ghi nên tôi không ghi."
@@ -366,7 +366,7 @@ const SUMMARIES = {
    "## Cơn thịnh nộ của hải thần",
    "{act|Tiêu hao} {mana|1 mana} để {skill|gây 2 + 3} × {turn|số lần bị đè nén} lên {foe|1 kẻ địch} hoặc {foe|người chơi đối thủ}.",
    "## Biển lặng",
-   "Sau khi {act|tấn công} hoặc {act|thi triển} kỹ năng, {skill|Cơn thịnh nộ của hải thần} biến mất."
+   "{turn|Sau khi} {act|tấn công} hoặc {act|thi triển} kỹ năng, {skill|Cơn thịnh nộ của hải thần} biến mất."
   ],
   "luuy": [],
   "notes": [
@@ -403,7 +403,7 @@ const SUMMARIES = {
    "Đồng thời nó {act|tự chuyển} ra vị trí {place|hàng trước}."
   ],
   "luuy": [
-   "Lúc {evo|tiến hoá}, bạn xác nhận ô đặt {ally|quái thú dạng mới} trên màn {evo|Tiến hoá}, để lâu thì tự chọn."
+   "{turn|Lúc} {evo|tiến hoá}, bạn xác nhận ô đặt {ally|quái thú dạng mới} trên màn {evo|Tiến hoá}, để lâu thì tự chọn."
   ],
   "notes": [
    "Dòng lưu ý lấy từ cảnh tiến hoá chung trong code (tự chọn sau 20 giây), chữ lá chưa ghi."
@@ -424,7 +424,7 @@ const SUMMARIES = {
    "## Phát nổ",
    "{skill|Nội tại}: {mon|Kuriboh} {act|tự phát nổ} khi {atk|giáp lá cà}, {tru|gây 1 sát thương chuẩn} lên {foe|quái thú đối đầu}.",
    "## Cấp số nhân",
-   "{act|Tiêu hao} {mana|1 mana} để {mon|Kuriboh} {act|tự nhân đôi} sau khi {blood|bị tiêu diệt}."
+   "{act|Tiêu hao} {mana|1 mana} để {mon|Kuriboh} {act|tự nhân đôi} {turn|sau khi} {blood|bị tiêu diệt}."
   ],
   "luuy": [],
   "notes": []
@@ -444,7 +444,7 @@ const SUMMARIES = {
    "Tích đủ {turn|2 lần} thì {act|thi triển} được kỹ năng {skill|gây 6 sát thương}. Cứ thêm {turn|2 lần} {act|tích luỹ} thì {skill|gây thêm 4 sát thương}."
   ],
   "luuy": [
-   "Ở lượt của {foe|đối thủ}, năng lượng tự động tích luỹ mà không tốn {mana|mana}."
+   "{turn|Ở lượt của đối thủ}, năng lượng tự động tích luỹ mà không tốn {mana|mana}."
   ],
   "notes": [
    "Chữ lá chỉ ghi \"sát thương\", còn trong code kỹ năng này gây sát thương phép. Tôi giữ đúng chữ lá, chờ chủ game quyết có ghi rõ \"phép\" không."
@@ -479,8 +479,8 @@ const SUMMARIES = {
   ],
   "luuy": [
    "{spell|Lá phép biến hình} đổi hình dáng của {mon|Long thần}, và có {act|hiệu ứng} ngay lập tức.",
-   "Sau khi {act|tấn công} xong, {mon|Long thần} {act|trở về} {hp|chỉ số gốc}.",
-   "Lúc {mon|Long thần} {act|trở về} {hp|dạng cơ bản} sau khi {atk|ra đòn} cũng tính là một lần {evo|đổi dạng}."
+   "{turn|Sau khi} {act|tấn công} xong, {mon|Long thần} {act|trở về} {hp|chỉ số gốc}.",
+   "{turn|Lúc} {mon|Long thần} {act|trở về} {hp|dạng cơ bản} {turn|sau khi} {atk|ra đòn} cũng tính là một lần {evo|đổi dạng}."
   ],
   "notes": [
    "Dòng cuối của Linh hoạt lấy từ luật chủ game chốt 30/11 (có trong code, chữ lá hiện tại chưa ghi). Chờ chủ game xác nhận có đưa vào chữ không.",
@@ -491,11 +491,11 @@ const SUMMARIES = {
   "lines": [
    "## Điểu long ấn",
    "Khi {act|được triệu hồi}, {mon|Điểu long nhỏ} để lại {ally|1 dấu ấn vĩnh viễn} {place|trên sân} của bạn.",
-   "Mỗi khi {ally|1 đồng minh} là {mon|chim} hoặc {mon|rồng} {act|được triệu hồi} sau đó, nó {act|kích ấn} và bạn thu lại {mana|1 mana}.",
+   "{turn|Mỗi khi} {ally|1 đồng minh} là {mon|chim} hoặc {mon|rồng} {act|được triệu hồi} sau đó, nó {act|kích ấn} và bạn thu lại {mana|1 mana}.",
    "Và {ally|quái thú} {act|kích ấn} nhận thêm {turn|1 công vĩnh viễn} và {skill|1 sát thương kỹ năng vĩnh viễn}."
   ],
   "luuy": [
-   "Mỗi ấn chỉ kích được {turn|1 lần}.",
+   "{ally|Mỗi ấn} chỉ kích được {turn|1 lần}.",
    "{hide|Quái ẩn mình} úp xuống thì tính là {act|triệu hồi} vào lúc {act|được lật} lên."
   ],
   "notes": [
@@ -633,7 +633,7 @@ const SUMMARIES = {
    "## Gió dịu đi",
    "Khi {act|đang ẩn mình} và {foe|bị nhắm đến bởi 1 quái thú}, {mon|Nắng và gió} {act|chặn} {atk|đòn tấn công đó}, {act|thổi bay} {mana|1 ngọc mana} và {mana|1 mana} trong {place|mộ} của {foe|đối thủ}.",
    "## Nắng ấm lên",
-   "{act|Tiêu hao} {mana|2 mana} để {tru|gây 1 sát thương chuẩn} lên toàn bộ quái thú {place|trên sân} và người chơi hai bên. Đồng thời {act|trả lại} {mana|1 mana} sau khi {act|thi triển} thành công."
+   "{act|Tiêu hao} {mana|2 mana} để {tru|gây 1 sát thương chuẩn} lên toàn bộ quái thú {place|trên sân} và người chơi hai bên. Đồng thời {act|trả lại} {mana|1 mana} {turn|sau khi} {act|thi triển} thành công."
   ],
   "luuy": [],
   "notes": []
@@ -706,7 +706,7 @@ const SUMMARIES = {
   "lines": [
    "## Tiktok",
    "Khi {act|ra sân}, bạn {act|chọn} 1 trong 2 trạng thái: {mon|Đồng hồ hung bạo} hoặc {mon|Đồng hồ mỏng manh}.",
-   "Đồng hồ {act|tự chuyển đổi} trạng thái mỗi {turn|2 lượt}.",
+   "Đồng hồ {act|tự chuyển đổi} trạng thái {turn|mỗi 2 lượt}.",
    "{mon|Đồng hồ hung bạo}: {turn|5 công}, {def|0 thủ}, {mdef|0 thủ phép}, {hp|6 máu}, {atk|ra đòn} bằng {atk|đòn đánh phép}.",
    "{mon|Đồng hồ mỏng manh}: {turn|0 công}, {def|0 thủ}, {mdef|0 thủ phép}, {hp|1 máu}."
   ],
@@ -721,7 +721,7 @@ const SUMMARIES = {
   "lines": [
    "## Tiktok",
    "Khi {act|ra sân}, bạn {act|chọn} 1 trong 2 trạng thái: {mon|Đồng hồ hung bạo} hoặc {mon|Đồng hồ mỏng manh}.",
-   "Đồng hồ {act|tự chuyển đổi} trạng thái mỗi {turn|2 lượt}.",
+   "Đồng hồ {act|tự chuyển đổi} trạng thái {turn|mỗi 2 lượt}.",
    "{mon|Đồng hồ hung bạo}: {turn|5 công}, {def|0 thủ}, {mdef|0 thủ phép}, {hp|6 máu}, {atk|ra đòn} bằng {atk|đòn đánh phép}.",
    "{mon|Đồng hồ mỏng manh}: {turn|0 công}, {def|0 thủ}, {mdef|0 thủ phép}, {hp|1 máu}."
   ],
@@ -736,7 +736,7 @@ const SUMMARIES = {
   "lines": [
    "## Tiktok",
    "Khi {act|ra sân}, bạn {act|chọn} 1 trong 2 trạng thái: {mon|Đồng hồ hung bạo} hoặc {mon|Đồng hồ mỏng manh}.",
-   "Đồng hồ {act|tự chuyển đổi} trạng thái mỗi {turn|2 lượt}.",
+   "Đồng hồ {act|tự chuyển đổi} trạng thái {turn|mỗi 2 lượt}.",
    "{mon|Đồng hồ hung bạo}: {turn|5 công}, {def|0 thủ}, {mdef|0 thủ phép}, {hp|6 máu}, {atk|ra đòn} bằng {atk|đòn đánh phép}.",
    "{mon|Đồng hồ mỏng manh}: {turn|0 công}, {def|0 thủ}, {mdef|0 thủ phép}, {hp|1 máu}."
   ],
@@ -792,7 +792,7 @@ const SUMMARIES = {
  "my-dieu-nhan": {
   "lines": [
    "## Giảo hoạt",
-   "Khi {act|được triệu hồi} và khi bắt đầu {turn|mỗi lượt đấu thứ 3} (không tính lượt {act|triệu hồi}), bạn {act|tạo} 1 {spell|lá phép của chính cô ấy} {place|trên tay}.",
+   "Khi {act|được triệu hồi} và {turn|khi bắt đầu mỗi lượt đấu thứ 3} (không tính lượt {act|triệu hồi}), bạn {act|tạo} 1 {spell|lá phép của chính cô ấy} {place|trên tay}.",
    "## Càng xinh đẹp",
    "{turn|Mỗi lần} bạn {act|chọn} {mon|Harpie Lady} làm mục tiêu, cô ấy được tăng {turn|1 công} và {hp|1 máu tối đa} {turn|trong 3 lượt}, và {hp|hồi 1 máu}.",
    "## Tiến hoá",
@@ -826,9 +826,9 @@ const SUMMARIES = {
  "te-giac-hieu-thang": {
   "lines": [
    "## Vào đây",
-   "{mon|Tê giác hiếu thắng} nhận {hp|1 máu vĩnh viễn} {turn|trước mỗi lần nhận sát thương}, và mỗi khi {act|hạ gục} {foe|1 kẻ địch}.",
+   "{mon|Tê giác hiếu thắng} nhận {hp|1 máu vĩnh viễn} {turn|trước mỗi lần nhận sát thương}, và {turn|mỗi khi} {act|hạ gục} {foe|1 kẻ địch}.",
    "## Tiến hoá",
-   "Khi {act|tích luỹ đủ} {skill|8 sát thương} từ các lần {atk|ra đòn}, {mon|Tê giác hiếu thắng} tự động {act|tiêu hao} {mana|1 mana} và {evo|tiến hoá} thành {ally|dạng tiếp theo}. Sau khi {evo|tiến hoá} xong, nó {act|di chuyển} lên {place|hàng phía trước}."
+   "Khi {act|tích luỹ đủ} {skill|8 sát thương} từ các lần {atk|ra đòn}, {mon|Tê giác hiếu thắng} tự động {act|tiêu hao} {mana|1 mana} và {evo|tiến hoá} thành {ally|dạng tiếp theo}. {turn|Sau khi} {evo|tiến hoá} xong, nó {act|di chuyển} lên {place|hàng phía trước}."
   ],
   "luuy": [],
   "notes": []
