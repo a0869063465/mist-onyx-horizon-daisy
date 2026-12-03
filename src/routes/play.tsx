@@ -646,7 +646,7 @@ function skillSpellPlayer(body: string) {
 
 function noticeInk(text: string): TrailInk {
   const body = text.replace(/^\d+\.\s*/u, "").trim();
-  if (/sẽ chặn|Kiếm phòng ngự|Phòng ngự|Đỡ hộ|Đỡ Kazura|đỡ đòn|đỡ phép|chặn bằng /.test(body)) return "block";
+  if (/sẽ chặn|Kiếm phòng ngự|Phòng ngự|Đỡ hộ|Đỡ Kazura|Đỡ Người tiền sử dung nham|đỡ đòn|đỡ phép|chặn bằng /.test(body)) return "block";
   if (isDrawNotice(body)) return "draw";
   if (isTurnDamage(body)) return "tick";
   if (monsterDamage(body)) return "atk";
@@ -3967,7 +3967,7 @@ function PlayPage() {
         setFoeNote({
           key: `sigil:${ping.id}`,
           head: { name: "Điểu long ấn", tone: "#ffb347", icon: "dieu-long-an", kind: "passive", art: artSrc("dieu-long-nho"), who: tr("Điểu long nhỏ") },
-          lines: ["Chim hoặc rồng đồng minh triệu hồi sau đó kích ấn.", "Thu lại 1 mana."],
+          lines: ["Chim hoặc rồng đồng minh triệu hồi sau đó kích ấn.", "Và ban cho quái đó 1 công và 1 sát thương kỹ năng vĩnh viễn.", "Thu lại 1 mana."],
         });
         playLine("note", 0.12);
       }

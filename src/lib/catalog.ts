@@ -485,10 +485,10 @@ export const MONSTERS: MonsterCard[] = [
   },
   {
     "id": "kazura",
-    "name": "Kazura",
+    "name": "Người tiền sử dung nham",
     "stars": 2,
     "gems": 1,
-    "skill": "**__Săn bắt vì bạn__**: \n- Khi tấn công, sát thương ăn vào máu mục tiêu, hồi lượng máu đó cho Kizuran. (Phần sát thương dư hồi cho tôi.)\n \n- Điểm số phía trên là số máu ảo mà tôi hiện có (do Kizuran kiếm được)\n\n__**Ngủ đông\n**__Tôi Không thể bị chọn làm mục tiêu tấn công trong 2 lượt đầu ra sân. Và cũng không thể làm gì trong 2 lượt đó.",
+    "skill": "**__Săn bắt vì bạn__**: \n- Khi tấn công, sát thương ăn vào máu mục tiêu, hồi lượng máu đó cho Người tiền sử đất. (Phần sát thương dư hồi cho tôi.)\n \n- Điểm số phía trên là số máu ảo mà tôi hiện có (do Người tiền sử đất kiếm được)\n\n__**Ngủ đông\n**__Tôi Không thể bị chọn làm mục tiêu tấn công trong 2 lượt đầu ra sân. Và cũng không thể làm gì trong 2 lượt đó.",
     "atk": 5,
     "def": 1,
     "mdef": 0,
@@ -500,10 +500,10 @@ export const MONSTERS: MonsterCard[] = [
   },
   {
     "id": "kizuran",
-    "name": "Kizuran",
+    "name": "Người tiền sử đất",
     "stars": 2,
     "gems": 1,
-    "skill": "**__Chịu đòn vì bạn__**: \nSát thương do tôi nhận được biến thành điểm tích luỹ. Điểm do tôi kiếm được sẽ tạo thành giáp ảo cho Kazura, giúp hắn tự tin hơn khi giao tranh.\n\nSố cam:\nĐây là điểm do Kazura kiếm được, nó sẽ hồi máu cho tôi.",
+    "skill": "**__Chịu đòn vì bạn__**: \nSát thương do tôi nhận được biến thành điểm tích luỹ. Điểm do tôi kiếm được sẽ tạo thành giáp ảo cho Người tiền sử dung nham, giúp hắn tự tin hơn khi giao tranh.\n\nSố cam:\nĐây là điểm do Người tiền sử dung nham kiếm được, nó sẽ hồi máu cho tôi.",
     "atk": 2,
     "def": 0,
     "mdef": 0,
@@ -1587,7 +1587,10 @@ const SPELL_FORMS: SpellCard[] = [{ ...SPELLS.find((card) => card.id === SPRING)
 
 /** Cards shown in the collection but not yet playable (rules not built): out of packs, out of decks. */
 /** Lá đã có luật nhưng chưa có tranh/giao diện: chưa vào gói, kho, album. Bảo hộ (chủ game 28/11): chờ tranh + hiệu ứng khiên phép. */
-export const WAITING_CARDS: ReadonlySet<string> = new Set<string>();
+export const WAITING_CARDS: ReadonlySet<string> = new Set<string>([
+  // Lá môi trường tạm ẩn (chủ game 03/12): chưa hoàn thiện, làm sau. Gỡ dòng này để bật lại.
+  "bien-sau", "thao-nguyen", "dat-da", "nui", "rung-ram", "bong-toi", "cu-dia-may-moc", "thanh-dia-thien-su", "nui-dung-nham",
+]);
 
 const monsterById = new Map([...MONSTERS, ...FORMS].map((card) => [card.id, card]));
 const spellById = new Map([...SPELLS, ...SPELL_FORMS].map((card) => [card.id, card]));

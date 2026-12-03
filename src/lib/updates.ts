@@ -1270,6 +1270,10 @@ export const PENDING_NOTES: string[] = [
   "Phép siêu tốc (Bảo hộ, Suối nguồn sinh mệnh, Kính vạn hoa, Trái tim của thiên sứ, lá biến hình của Long thần hoàn…) dùng ở lượt của bạn xong không còn nhường lượt.",
   "Thêm phép ngoài giao tranh Bí kíp ma thuật (0 mana, độ bền 2 lần dùng): chọn 1 quái đồng minh có kỹ năng gây sát thương, kỹ năng gây sát thương kế tiếp của nó được thêm 3 sát thương phép, nếu hạ được mục tiêu thì bạn rút 1 lá bài.",
   "Icon báo lá có lá liên quan (3 lá bài chồng ở góc trái trên bảng lá) đổi sang hình mới và to hơn, bấm vào lá vẫn mở các lá cùng nhóm.",
+  "Bảng Điểu long ấn khi kích ấn có thêm dòng: Và ban cho quái đó 1 công và 1 sát thương kỹ năng vĩnh viễn, nằm giữa hai dòng còn lại.",
+  "Đổi tên quái: Kazura thành Người tiền sử dung nham, Kizuran thành Người tiền sử đất. Chỉ số và skill giữ nguyên.",
+  "Cập nhật chữ trên lá Người tiền sử dung nham và Người tiền sử đất theo tên mới.",
+  "Tạm ẩn 9 lá môi trường (Biển sâu, Thảo nguyên, Đất đá, Núi, Rừng rậm, Bóng tối, Cứ địa máy móc, Thánh địa thiên sứ, Núi dung nham) vì chưa hoàn thiện. Bộ bài đang có lá môi trường cần bỏ lá đó ra.",
 ];
 
 function remarkOf(notes: string[]) {

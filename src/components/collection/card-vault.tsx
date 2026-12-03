@@ -5,7 +5,7 @@ import { CardMonsterSheet, SpellSheet } from "@/components/game/card-sheets";
 import { neighbour } from "@/lib/swipe";
 import { Glyph, SkillGlyph } from "@/components/game/monster-sheet";
 import { ReactGlyph } from "@/components/game/react-glyph";
-import { FORMS, MONSTERS, SPELLS, monsterCard, spellCard, spellSrc } from "@/lib/catalog";
+import { FORMS, MONSTERS, SPELLS, WAITING_CARDS, monsterCard, spellCard, spellSrc } from "@/lib/catalog";
 import { collectionOwned, rarityOf, rarityTag } from "@/lib/collection";
 import { ENV_FILTERS, MONSTER_TYPES, passesFilter, plainName, STAR_FILTERS } from "@/lib/deck-filters";
 import { spellOfEnvs } from "@/lib/env-kinds";
@@ -91,6 +91,7 @@ export function CardVault() {
   }
   if (filter.spells) {
     for (const base of SPELLS) {
+      if (WAITING_CARDS.has(base.id)) continue;
       const card = spellCard(base.id) ?? base;
       if (!named(card.name) || (filter.kinds.length && !filter.kinds.includes(spellKind(card.id).key))) continue;
       // An environment picked: only its own card and its spells (owner, 21/10).

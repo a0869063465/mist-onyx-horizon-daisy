@@ -142,7 +142,7 @@ function lines(at: SkillAt): string[] {
     case "robot-mini":
       return name === "Lắp ghép" ? ["Gắn vào 1 Long thần hoàn trên sân, cho nó thêm 1 công và 1 máu", "Trong lúc gắn, Robot mini không hành động được", "Long thần rời sân thì Robot mini về tay"] : [];
     case "dieu-long-nho":
-      return name === "Điểu long ấn" ? ["Chim hoặc rồng đồng minh triệu hồi sau đó kích ấn", "Thu lại 1 mana", "Và ban cho quái đó 1 công và 1 sát thương kỹ năng vĩnh viễn"] : [];
+      return name === "Điểu long ấn" ? ["Chim hoặc rồng đồng minh triệu hồi sau đó kích ấn", "Và ban cho quái đó 1 công và 1 sát thương kỹ năng vĩnh viễn", "Thu lại 1 mana"] : [];
     case "cuc-bong-ma-quai":
       return name === "Cấp số nhân" ? ["Nhân đôi khi bị tiêu diệt"] : [];
     case "phu-thuy-ti-hon":
