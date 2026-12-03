@@ -103,3 +103,5 @@ Với MỖI cụm, tự hỏi theo thứ tự: (1) là hành động, điều ki
 Đã chốt 03/12 (đối tượng theo chủ sở hữu): "1 lá bài" của mình xanh lá (động từ giữ màu hướng: "bỏ" đỏ, "rút" vàng); "người chơi đối thủ" đỏ trọn cụm; "người chơi" đứng một mình = bạn thì xanh lá, nếu là bên địch thì đỏ; "gây N sát thương chuẩn" tô trọn cụm màu sát thương chuẩn; công thức sát thương ("gây 2 + 3 × số lần") xanh lam trọn cụm.
 
 Điều kiện kích hoạt chia theo nguồn (chủ game 03/12): do mình hoặc quái mình tự làm = vàng; do đối thủ gây ra = đỏ trọn cụm ("bị đối thủ nhắm đến", "đối thủ có hành động nhắm vào phe bạn"). Chỉ đỏ khi chữ nói rõ là đối thủ; chữ không nói ai gây ("bị nhắm đến bởi 1 đòn sát thương") thì vàng, không tự suy. Đỏ nghĩa chung = phía địch hoặc bất lợi cho mình; kết quả mất quái vẫn đỏ dù nguồn nào.
+
+Cụm danh từ có bổ nghĩa tô TRỌN cụm một màu, không tô nửa đầu ("quái thú đối đầu", "đồng minh đầu tiên", "đồng minh đó", "quái thú dạng mới"). Chủ game 03/12. Khi rà lô, tìm mọi chỗ thẻ tô dừng giữa một cụm danh từ.
