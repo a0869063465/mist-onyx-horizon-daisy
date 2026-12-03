@@ -1264,6 +1264,7 @@ export const PENDING_NOTES: string[] = [
   "Lá phép mới Giải thoát linh hồn (phép chậm 1 mana, nhóm Giải trừ): dùng khi mộ đối thủ có quái thú, giải thoát mọi quái trong mộ cả 2 bên và huỷ mọi lá cùng tên trên tay, trong bộ bài và trên sân.",
   "Bảng mô tả lá có nhóm (ví dụ 3 hiệp sĩ) hiện lại biểu tượng chồng lá ở góc trái trên: bấm vào hình lá để trượt qua các lá trong nhóm.",
   "Thêm lá quái thú mới Tiểu quỷ tinh nghịch (sao 2, 1 mana, hệ Vương quốc). Rình rập: mỗi hành động của đối thủ có 25% dính bẫy, Tiểu quỷ tinh nghịch tấn công siêu tốc quái đối thủ ít máu nhất.",
+  "Thêm quái thú Rồng dơi quỷ (1 sao, 1 mana, công 2, máu 2). Hắc hoả: tiêu hao 1 mana, gây 2 sát thương phép lên 1 quái địch, rồi mỗi lượt gây thêm 1 sát thương phép cho đến khi nó chết hoặc bị giải trừ. Nếu thủ phép chặn hết thì mỗi lượt xoá vĩnh viễn 1 thủ phép của nó. Không cộng dồn trên cùng 1 quái.",
   "Lá phép mới Con mắt thấu sự thật (phép ngoài giao tranh 1 mana, nhóm Giải vây): lật ngửa vĩnh viễn mọi lá trên tay và quái úp trên sân của đối thủ, hiệu ứng lật bị vô hiệu, rồi rút 1 lá. Dùng xong không mất lượt.",
   "Phép ngoài giao tranh (Gương ký ức, Sừng lôi phá, Kẻ đào mộ, Thu hồi quái thú, Mưa ma thuật, Dấu ấn phượng hoàng) và skill ngoài giao tranh (Sinh mệnh mới, Động viên, Máu chiến) dùng xong không còn nhường lượt.",
   "Phép siêu tốc (Bảo hộ, Suối nguồn sinh mệnh, Kính vạn hoa, Trái tim của thiên sứ, lá biến hình của Long thần hoàn…) dùng ở lượt của bạn xong không còn nhường lượt.",

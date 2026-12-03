@@ -132,7 +132,7 @@ export function baseSkillLook(cardId: string, index = 0): SkillLook {
   ) {
     return "spell";
   }
-  if (cardId === "mat-do-tan-pha") return "fire";
+  if (cardId === "mat-do-tan-pha" || cardId === "rong-doi-quy") return "fire";
   if (cardId === "loi-nguyen-cua-rong") return "fire";
   if (cardId === "thuong-quan-long") return "gun";
   if (cardId === "may-nem-bom-hinh-nhen") return "gun";
