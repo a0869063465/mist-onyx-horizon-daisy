@@ -81,3 +81,5 @@ Vụ 44 (03/12, chủ game): "Khi" đứng một mình KHÔNG tô cam. "sát th�
 Vụ 45 (03/12, chủ game NHẮC LẦN 2): các nhãn TỐC ĐỘ trên chữ lá ("Phép phản ứng", "Phép chậm", "Phép ngoài giao tranh", "Skill ngoài giao tranh", "skill siêu tốc") là lời viết cho Claude đọc để làm code, KHÔNG ghi vào khung tóm tắt người chơi. Chi phí mana thật vẫn giữ. Soát lại mọi lá phép/skill có nhãn tốc độ trước khi đăng.
 
 Vụ 46 (03/12, chủ game chọn phương án A của câu hỏi tên skill): TÊN SKILL nhắc trong câu tô HỒNG (cùng màu cầu lửa, năng lượng bóng tối), không xanh lam. Xanh lam chỉ còn cho LƯỢNG sát thương và nhãn "Nội tại" (giữ xanh lam, chờ chủ game xác nhận). Đã đổi 11 chỗ: Cầu sấm, Cường hoá Lão hoá, Cơn thịnh nộ của hải thần, Đập phá, xuyên thủng, cầu nguyện, Sinh mệnh mới, Bắt Giữ, keyword Khoá 1.
+
+Vụ 47 (03/12, chủ game): "hiệu ứng bất lợi" tô xám (màu khống chế/khoá), trọn cụm. "có lợi" (phía đối xứng) chưa chốt, đang để thường.
