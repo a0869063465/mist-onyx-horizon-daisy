@@ -3,6 +3,8 @@
  * MẪU: chỉ Điểu long nhỏ. Mặc định TẮT: người chơi vẫn thấy chữ lá cũ. Bật để xem thử: localStorage `clash-tagged` = `1`.
  * Lá nào chủ game duyệt thì thêm vào đây; không tự ghi chữ nào chưa duyệt.
  */
+import { TAGGED_MONSTERS, TAGGED_SPELLS } from "./card-tags-data.ts";
+
 export type TaggedSkill = { lines: string[]; notes?: string[] };
 
 export const TAGGED_SKILLS: Record<string, Record<string, TaggedSkill>> = {
@@ -31,7 +33,16 @@ export function taggedOn(): boolean {
 
 export function taggedFor(cardName: string, skillName: string): TaggedSkill | null {
   if (!taggedOn()) return null;
-  return TAGGED_SKILLS[cardName]?.[skillName] ?? null;
+  const own = TAGGED_SKILLS[cardName] ?? TAGGED_MONSTERS[cardName];
+  if (!own) return null;
+  // Lá chữ lá không có tiêu đề skill: đoạn chữ duy nhất gắn khoá rỗng.
+  return own[skillName] ?? (Object.keys(own).length === 1 ? own[""] ?? null : null);
+}
+
+/** Lá phép: một đoạn chữ, không chia skill. */
+export function taggedSpell(spellName: string): TaggedSkill | null {
+  if (!taggedOn()) return null;
+  return TAGGED_SPELLS[spellName] ?? null;
 }
 
 export function taggedParts(line: string): Array<{ text: string; ink?: string }> {
