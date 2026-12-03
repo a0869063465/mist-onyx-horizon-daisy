@@ -3444,6 +3444,41 @@ test("Mũi tên phá phép (03/12): siêu tốc 0 mana, đổi điểm cuối ph
   assert.ok(at(sprung, 1, 0).hp < 10, "đòn của mình vẫn vào");
 });
 
+test("Bí kíp ma thuật (03/12): ngoài giao tranh 0 mana, +3 sát thương phép vào skill gây sát thương kế tiếp, hạ mục tiêu thì rút 1 lá, độ bền 2 lần", () => {
+  const mine = (st) => ({ ...st, turn: 0, step: "main", hold: null, pending: null });
+  let s = board({ 0: ["phu-thuy-ti-hon", {}], 1: ["may-chem", {}] }, { 0: ["may-chem", { hp: 20, maxHp: 20, def: 0, mdef: 0 }] });
+  s = { ...s, players: s.players.map((p, i) => ({ ...p, stars: 3, orb: 3, flask: 0, hand: i === 0 ? [C.TOME] : [], tolls: [], spellDeck: ["sam-set-tan-the"], spellTax: [false], monsterDeck: ["may-chem"] })) };
+  assert.deepEqual(D.tomePicks(s, 0), [uid(s, 0, 0)], "chỉ quái có skill gây sát thương");
+  assert.match(D.castSpell(s, 0, uid(s, 0, 1)).live, /kỹ năng gây sát thương/, "quái không có skill gây sát thương: không chọn được");
+  const cast = D.castSpell(s, 0, uid(s, 0, 0));
+  assert.equal(cast.players[0].orb, 3, "0 mana: " + cast.live);
+  assert.equal(at(cast, 0, 0).tome, 3);
+  assert.ok(cast.players[0].spellDeck.includes(C.TOME_WORN), "lần 1: về bộ bài thành bản đã dùng");
+  assert.ok(!cast.players[0].hand.includes(C.TOME), "lá rời tay");
+  // Giữa giao tranh không dùng được.
+  const mid = { ...s, step: "respond", hold: { priority: 0, passed: [false, false] }, pending: { kind: "melee", attacker: uid(s, 1, 0), defender: uid(s, 0, 1) } };
+  assert.match(D.castSpell(mid, 0, uid(s, 0, 0)).live, /ngoài giao tranh/);
+  // Đánh thường không mất: chờ tới skill.
+  const swung = D.attackMonster(mine(cast), uid(s, 0, 0), uid(s, 1, 0));
+  const afterSwing = swung.step === "respond" ? (() => { let x = swung; for (let n = 0; n < 8 && x.step === "respond"; n += 1) x = D.passResponse(x); return x; })() : swung;
+  assert.equal(at(afterSwing, 0, 0)?.tome, 3, "đánh thường không gỡ Bí kíp: " + afterSwing.live);
+  // Skill gây sát thương: Cầu sấm 5 + 3 = 8, xong thì gỡ.
+  const shot = D.passResponse(D.useSkill(mine(cast), uid(s, 0, 0), uid(s, 1, 0), 0, false, null));
+  assert.equal(at(shot, 1, 0).hp, 12, "Cầu sấm 5 + 3: " + shot.live);
+  assert.ok(!at(shot, 0, 0).tome && !at(shot, 0, 0).skillUp, "dùng xong gỡ +3");
+  assert.equal(shot.players[0].hand.length, cast.players[0].hand.length, "không hạ: không rút");
+  // Hạ được mục tiêu: rút 1 lá.
+  let k = { ...cast, players: cast.players.map((p, i) => (i === 1 ? { ...p, field: p.field.map((m, j) => (j === 0 && m ? { ...m, hp: 7, maxHp: 7 } : m)) } : p)) };
+  const kill = D.passResponse(D.useSkill(mine(k), uid(s, 0, 0), uid(s, 1, 0), 0, false, null));
+  assert.equal(at(kill, 1, 0), null, "8 sát thương hạ 7 máu: " + kill.live);
+  assert.equal(kill.players[0].hand.length, cast.players[0].hand.length + 1, "hạ được: rút 1 lá");
+  // Lần 2 (bản đã dùng): vào mộ, không về bộ bài.
+  const worn = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, hand: [C.TOME_WORN], spellDeck: [], spellTax: [] } : p)) };
+  const last = D.castSpell(worn, 0, uid(s, 0, 0));
+  assert.equal(at(last, 0, 0).tome, 3, last.live);
+  assert.ok(last.players[0].spent.includes(C.TOME) && !last.players[0].spellDeck.includes(C.TOME_WORN), "lần 2 vào mộ");
+});
+
 for (const [name, fn] of tests) {
   try {
     fn();
