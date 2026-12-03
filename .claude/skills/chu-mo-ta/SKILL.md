@@ -74,5 +74,22 @@ Git không lưu tác giả riêng nên chỉ ghi được những lỗi đã th�
 - Đọc to thử một lần: nếu nghe như lệnh máy hay bảng thông số thì sửa lại thành câu người nói.
 - Chữ chủ game viết rồi thì giữ nguyên, kể cả khi nghe lạ tai; chỉ áp các nguyên tắc này cho chữ Claude được giao viết.
 
+## Tô màu theo VAI TRÒ, không theo khuôn chữ (chủ game 03/12)
+Khi viết bản tóm tắt đầy đủ (artifact "Sổ duyệt chữ lá bài") hoặc nhờ tô màu chữ: KHÔNG dựa vào bảng khớp mẫu chữ. Với từng câu, Claude tự đọc rồi hỏi mỗi cụm chữ **đóng vai gì**, tô theo vai đó, và gắn nhãn thẳng vào chữ dạng `{màu|cụm chữ}`. Chủ game không muốn nhắc từng trường hợp: gặp cụm mới, suy ra từ nguyên tắc dưới đây, không đợi bị chỉ.
+
+Vai trò và màu (màu lấy từ bảng thông báo và bảng lá trong game):
+- **Tên riêng quái, loại quái (chim, rồng), quái thú địch:** cam. Viết hoa đúng tên, kể cả tên ghép dài ("long thần hoàn" thành "Long thần hoàn", ưu tiên cụm dài nhất). Họ chung đứng riêng ("long thần") cũng viết hoa và tô cam.
+- **Đối tượng đồng minh** ("đồng minh", "quái thú đồng minh", "dấu ấn"): xanh lá ĐẬM. Không dùng xanh lá nhạt (lẫn với chữ thường). Tên riêng của một con đồng minh vẫn cam; chỉ cụm chung chỉ phe đồng minh mới xanh lá.
+- **Chữ nhắc lại đối tượng vừa nêu** ("quái thú đó", "quái đó"): lấy màu của đối tượng nó chỉ về (đồng minh thì xanh lá, quái địch thì cam).
+- **Thời hạn "vĩnh viễn":** KHÔNG có màu riêng, dính vào cụm nó bổ nghĩa và lấy màu cụm đó ("1 dấu ấn vĩnh viễn" xanh lá, "1 sát thương kỹ năng vĩnh viễn" xanh da trời, "vĩnh viễn 1 công" cam). Có hai đối tượng chung một thời hạn thì lặp "vĩnh viễn" cho từng cụm, đừng để nó đứng lẻ.
+- **Số lượt, số lần, công:** cam ("N lượt", "N lần" cùng nhóm với số lượt, "Số cam"). Thủ vàng, thủ phép tím, máu xanh lá sáng, mana xanh nhạt, sao theo sao (1 xanh lá, 2 vàng, 3 đỏ, 4 tím; cả cụm "quái thú từ 3 sao trở lên" cùng màu sao).
+- **Chi phí, mất mát** ("bỏ", "hiến tế", "hy sinh", "huỷ N lá"): đỏ, CHỈ tô chữ động từ, phần đối tượng đi sau để chữ thường (đồng bộ với "hiến tế").
+- **Điều kiện hành động và mốc kích hoạt quan trọng** (ra sân, được triệu hồi, rút, kích ấn, trở về tay, rời sân, bị tiêu diệt/hạ, hồi sinh, bị nhắm đến…): vàng. Cả điều kiện số lượng quyết định skill có chạy không ("từ 8 quái thú trở xuống", "tối đa 3 loại quái thú") cũng vàng. "Chọn 1 trong số đó" chỉ là chọn, để chữ thường.
+- **Khống chế, không thể hành động** ("khoá hành động", "bị khoá", "không đánh thường được", "không thể chặn"): xám.
+- **Skill, sát thương kỹ năng, sát thương phép:** xanh da trời. Sát thương chuẩn xám nhạt, tấn công/ra đòn/giáp lá cà đỏ, lá chắn vật lý vàng, lá chắn/khiên phép tím, tên phép hồng, vị trí lá và quái (trên sân, trên tay, bộ bài, hàng trước, ô thành) màu cát nâu `#d9a86c`, tiến hoá/đổi dạng hồng.
+- Chữ nào có vẻ quan trọng mà chưa chọn được màu (đối thủ, kẻ địch, mục tiêu, tất cả, nội tại, chỉ số): KHÔNG đoán bừa, để chữ thường và gom vào mục "Từ hay lặp chưa có màu" cho chủ game chọn một lần.
+
+Cách làm mỗi đợt: viết câu, gắn nhãn vai trò, rồi tự rà lại một lượt bằng câu hỏi "trong câu này còn cụm nào là đối tượng, chi phí, điều kiện, thời hạn, số liệu mà chưa tô, hoặc tô sai vai?" TRƯỚC khi đăng cho chủ game xem. Chữ lá khác với code thì ghi vào mục "Ghi chú của Claude" của lá đó, không tự chọn một bên.
+
 ## Tự bật skill này
 Skill này có `description` nêu rõ lúc dùng. Gặp một trong các tình huống: sắp viết hoặc sửa chữ người chơi đọc, skill đổi mà chữ cũ sai, chủ game hỏi về màu chữ. Tự gọi skill, không đợi chủ game nhắc. Ngoài skill này, các skill khác (`flow`, `giao-dien`, `vfx`, `hoc-tu-video`, `be-sang`, `xuat-icon-skill`) cũng dùng theo cách đó (xem CLAUDE.md).
