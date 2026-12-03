@@ -1263,6 +1263,10 @@ export const PENDING_NOTES: string[] = [
   "Thêm phép siêu tốc Mũi tên phá phép: khi đối thủ dùng Huỷ diệt, Sợi xích địa ngục, Phản nguyền, Mê hoặc, Bẫy thú, Tấn công thần tốc hoặc Song sát (đòn đánh thường) nhắm vào bạn, bạn chọn lại điểm cuối của phép đó.",
   "Lá phép mới Giải thoát linh hồn (phép chậm 1 mana, nhóm Giải trừ): dùng khi mộ đối thủ có quái thú, giải thoát mọi quái trong mộ cả 2 bên và huỷ mọi lá cùng tên trên tay, trong bộ bài và trên sân.",
   "Thêm quái thú Rồng dơi quỷ (1 sao, 1 mana, công 2, máu 2). Hắc hoả: tiêu hao 1 mana, gây 2 sát thương phép lên 1 quái địch, rồi mỗi lượt gây thêm 1 sát thương phép cho đến khi nó chết hoặc bị giải trừ. Nếu thủ phép chặn hết thì mỗi lượt xoá vĩnh viễn 1 thủ phép của nó. Không cộng dồn trên cùng 1 quái.",
+  "Lá phép mới Con mắt thấu sự thật (phép ngoài giao tranh 1 mana, nhóm Giải vây): lật ngửa vĩnh viễn mọi lá trên tay và quái úp trên sân của đối thủ, hiệu ứng lật bị vô hiệu, rồi rút 1 lá. Dùng xong không mất lượt.",
+  "Phép ngoài giao tranh (Gương ký ức, Sừng lôi phá, Kẻ đào mộ, Thu hồi quái thú, Mưa ma thuật, Dấu ấn phượng hoàng) và skill ngoài giao tranh (Sinh mệnh mới, Động viên, Máu chiến) dùng xong không còn nhường lượt.",
+  "Phép siêu tốc (Bảo hộ, Suối nguồn sinh mệnh, Kính vạn hoa, Trái tim của thiên sứ, lá biến hình của Long thần hoàn…) dùng ở lượt của bạn xong không còn nhường lượt.",
+  "Thêm phép ngoài giao tranh Bí kíp ma thuật (0 mana, độ bền 2 lần dùng): chọn 1 quái đồng minh có kỹ năng gây sát thương, kỹ năng gây sát thương kế tiếp của nó được thêm 3 sát thương phép, nếu hạ được mục tiêu thì bạn rút 1 lá bài.",
 ];
 
 function remarkOf(notes: string[]) {
