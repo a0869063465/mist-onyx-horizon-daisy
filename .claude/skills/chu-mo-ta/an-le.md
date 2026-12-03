@@ -33,3 +33,11 @@ Cách dùng: gặp cụm mới thì KHÔNG tra bảng; tìm vài vụ gần nh�
 | 27 | động từ cốt lõi của người chơi/quái chưa tô: nguyền rủa, chọn, lấy lên tay, tạo, tạo lên tay, lắp ghép, đổi chỗ, nở thành (tiến hoá = màu evo) | vàng (nở thành: màu evo), chỉ động từ ngắn | hành động; mức tin 70–95%, "nhận thêm", "thu lại", "để lại", "cướp" (trong cụm máu) còn để thường (~50%) |
 | 28 | cùng một từ, làm động từ thì vàng ("nguyền rủa 1 kẻ địch"), làm danh từ chỉ đối tượng/hiệu ứng nhắc lại thì xanh lá ("Những nguyền rủa này") | xanh lá trọn cụm | từ loại quyết định màu; danh từ chỉ đối tượng = xanh lá, không phải xanh lam. CHỦ GAME ĐẢO quyết định đoán của Claude (đoán xanh lam 70%, sai): danh từ nhắc lại KHÔNG theo màu skill, theo nhóm đối tượng |
 | 29 | điều kiện về SỐ LƯỢNG đồ của mình trong bộ bài/trên sân ("từ 8 quái thú trở xuống", "tối đa 3 loại quái thú") | xanh lá trọn cụm | không có động từ, chỉ số lượng đối tượng của mình, nên theo màu đối tượng chứ không vàng; mức tin 80% |
+
+## Soát TOÀN CÂU trước khi đăng (chủ game 03/12: tôi toàn sửa tay, án lệ không tự tìm cái tương tự)
+
+Quét từ khoá là cách cứng, đã làm sót nhiều lần. Từ lô sau, TRƯỚC khi đăng làm bước này cho từng dòng: (1) cắt dòng thành MỌI cụm, kể cả cụm để thường; (2) mỗi cụm tự gán vai (hành động / điều kiện / đối tượng / số lượng / thời gian / kết quả), chủ (mình, địch, trung lập), hướng (được, mất, kích hoạt) và từ loại (động từ hay danh từ); (3) với mỗi cụm tìm vụ tương tự trong bảng trên bằng cách so vai/chủ/hướng/từ loại, không so mặt chữ; (4) ghi vụ căn cứ và mức tin; (5) chỉ trình chủ game các cụm dưới 85%. Các cụm hay bị sót: danh từ nhắc lại một đối tượng ("con mồi", "con còn lại", "1 trong số đó", "dạng tiếp theo"), số lượng đứng trước danh từ, động từ ít gặp, điều kiện số lượng, từ chỉ nhịp thời gian, đòn đánh đi vào mình.
+
+Quy ước cụm bổ sung 03/12 (mức tin 65–75%, chờ chủ game kiểm): "con mồi" đỏ (đối tượng bên địch), "con còn lại" cam (nhắc lại quái), "1 trong số đó" xanh lá (đồ của mình trong bộ bài), "dạng tiếp theo" cam, "các đòn nhắm vào" đỏ (đòn đánh), "nhắm đến" vàng (hành động của quái).
+
+Cụm để thường vì dưới 60% (chờ chủ game): "kén" đứng một mình, "nhận thêm", "thu lại", "để lại", "thay đổi loại sát thương", "những lần đánh bị động", "gục xuống", "buff phòng ngự có lợi", "một lượt triệu hồi thứ 2", "tất cả", "mục tiêu".
