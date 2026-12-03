@@ -98,3 +98,6 @@ Vụ 51 (03/12, chủ game, Thương quản long): "Ba nòng", "Nòng 1/2/3", "m
 Vụ 52 (03/12, chủ game, Trái tim của thiên sứ): "mục tiêu" của phép chỉ nhắm ĐỒNG MINH thì xanh lá, không để thường. Nguyên tắc rút ra: "mục tiêu" đứng một mình để thường chỉ khi phe không rõ; phép đã nói rõ chỉ đồng minh thì tô xanh lá (còn phép có thể nhắm cả hai phe vẫn để thường).
 
 Vụ 53 (03/12, chủ game, Transform): "tự biến" là hành động (vàng), "lá long thần" là QUÁI cụ thể nên cam (mon), không để cả cụm màu đổi dạng. Nguyên tắc rút ra: "biến thành X" tách động từ và đích đến; đích đến là quái thì cam, là dạng chung chung thì xanh lá; màu đổi dạng chỉ cho từ "tiến hoá/đổi dạng" thật.
+
+Vụ 54 (03/12, chủ game chốt 2 câu hỏi mở): "Nội tại" / "skill nội tại" tô HỒNG (là một loại skill, theo vụ 46). "dạng Tan rã" là trạng thái tạm của lá nên VÀNG trọn cụm (như "đang ẩn mình", vụ 38), không nâu cát, không hồng.
+Rà 20 phép mới nhất (03/12, soát từng câu): thêm "đòn" (atk) ở Roi điện/Giáp và Vuốt, "họ" (đối thủ) đỏ, "quái phát động" xanh lá, "long thần đồng minh" cam trọn cụm.
