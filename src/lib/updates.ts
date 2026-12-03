@@ -1263,7 +1263,7 @@ export const PENDING_NOTES: string[] = [
   "Thêm phép siêu tốc Mũi tên phá phép: khi đối thủ dùng Huỷ diệt, Sợi xích địa ngục, Phản nguyền, Mê hoặc, Bẫy thú, Tấn công thần tốc hoặc Song sát (đòn đánh thường) nhắm vào bạn, bạn chọn lại điểm cuối của phép đó.",
   "Lá phép mới Giải thoát linh hồn (phép chậm 1 mana, nhóm Giải trừ): dùng khi mộ đối thủ có quái thú, giải thoát mọi quái trong mộ cả 2 bên và huỷ mọi lá cùng tên trên tay, trong bộ bài và trên sân.",
   "Bảng mô tả lá có nhóm (ví dụ 3 hiệp sĩ) hiện lại biểu tượng chồng lá ở góc trái trên: bấm vào hình lá để trượt qua các lá trong nhóm.",
-  "Thêm lá quái thú mới Tiểu quỷ tinh nghịch (sao 2, 1 mana, hệ Vương quốc). Skill Rình rập chưa hoạt động, sẽ có ở bản sau.",
+  "Thêm lá quái thú mới Tiểu quỷ tinh nghịch (sao 2, 1 mana, hệ Vương quốc). Rình rập: mỗi hành động của đối thủ có 25% dính bẫy, Tiểu quỷ tinh nghịch tấn công siêu tốc quái đối thủ ít máu nhất.",
 ];
 
 function remarkOf(notes: string[]) {

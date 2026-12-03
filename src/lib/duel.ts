@@ -406,6 +406,11 @@ export type Duel = {
   /** Bẫy thú (chủ game 20/11): quái của bên kia vừa triệu hồi (thường, hiến tế, dung hợp); `side` được bẫy ngay lúc quyền
    *  về mình, việc kế tiếp xoá mất. */
   trap?: { side: Side; uids: string[] } | null;
+  /** Rình rập của Tiểu quỷ tinh nghịch (chủ game 03/12): các con đã dính bẫy, chờ hành động của đối thủ xong hẳn thì đánh
+   *  siêu tốc. `at` = số dòng sự kiện lúc hành động đó bắt đầu (để hành động lồng bên trong không tính thêm lần). */
+  impDue?: Array<{ uid: string; at: number }> | null;
+  /** Đòn siêu tốc Rình rập vừa đánh, cho trang trận chạy hiệu ứng (`id` tăng mỗi đòn mới; `target` null = người chơi). */
+  impHit?: { id: number; uid: string; side: Side; target: string | null; dealt: number; magic: boolean } | null;
   /** Linh hoạt (chủ game 18/11): quái vừa né đòn, để trang trận chớp sáng nó (id tăng mỗi lần có né mới). */
   dodge?: { id: number; uids: string[] } | null;
   /** Quái Bất khả xâm phạm vừa bị đòn (đòn đã xảy ra rồi được trả về như cũ), cho hiệu ứng đòn chạm. */
@@ -1219,7 +1224,7 @@ function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
   const flashed = booms.length
     ? { ...dodged, boom: { id: (before.boom?.id ?? 0) + 1, uids: [...new Set(booms.map((row) => row.uid))], to: Object.fromEntries(booms.flatMap((row) => (row.to ? [[row.uid, row.to] as const] : []))) } }
     : dodged;
-  let after = settleDock(settleFoil(settleSigils(before, withHoly(before, settleRescue(before, settleDragonCards(settleDragon(before, settleKin(settleRhino(settleWileCards(settleBlockLock(settleBird(settleWit(before, wearStones(settleMult(before, markTraps(before, markRites(before, settleLurk(markLurk(before, settleDisarm(settleBox(settleHoly(flashed))), event)), event), event)))))))), event.kind === "end-turn"))))))));
+  let after = settleImp(before, settleDock(settleFoil(settleSigils(before, withHoly(before, settleRescue(before, settleDragonCards(settleDragon(before, settleKin(settleRhino(settleWileCards(settleBlockLock(settleBird(settleWit(before, wearStones(settleMult(before, markTraps(before, markRites(before, settleLurk(markLurk(before, settleDisarm(settleBox(settleHoly(flashed))), event)), event), event)))))))), event.kind === "end-turn")))))))), event);
   // Nội tại kích hoạt trong các bước settle* ở trên (Long thần hoàn đủ 3 sao…) cũng loé ngay trong việc này.
   after = withFlash(before, after);
   if (strikeEvent(before, event) && !after.struck) after = { ...after, struck: true };
@@ -2139,7 +2144,7 @@ export function testReset(state: Duel): Duel {
     return { ...player, field, orb: 3, flask: 1 };
   }) as [Player, Player];
   return note(
-    { ...state, players, step: "main", pending: null, hold: null, echo: null, last: null, upkeep: null, legs: null, glimpse: null, reel: null },
+    { ...state, players, step: "main", pending: null, hold: null, echo: null, last: null, upkeep: null, legs: null, glimpse: null, reel: null, impDue: null },
     "Reset quân bài và mana.",
   );
 }
@@ -14169,6 +14174,116 @@ function markTraps(before: Duel, after: Duel, event: TraceEvent): Duel {
   return after.trap ? { ...after, trap: null } : after;
 }
 
+/**
+ * Tiểu quỷ tinh nghịch, Rình rập (chủ game 03/12): nội tại. Mỗi hành động CHỦ ĐỘNG của đối thủ (triệu hồi, dung hợp, rút
+ * bài, đánh thường, Trả đòn, kỹ năng, phép; rút bài do nội tại/phép/kỹ năng không tính) mỗi con tung riêng 25% dính bẫy.
+ * Dính thì đợi hành động đó xong hẳn hiệu ứng; Tiểu quỷ còn sống thì tạm dừng, nó tấn công siêu tốc (đánh thường bằng công
+ * của nó, thành sát thương phép nếu mang Sừng lôi phá; không ai chặn, đỡ hay Trả đòn) vào quái đối thủ ít máu nhất (không
+ * tính quái ẩn), hoà thì con chịu sát thương nhiều hơn, vẫn hoà thì ngẫu nhiên; đối thủ hết quái thì đánh người chơi đối
+ * thủ. Ẩn mình hoặc bị tắt nội tại (Giải giới) thì không chạy; choáng vẫn chạy. Hành động giết Tiểu quỷ thì bẫy huỷ.
+ */
+export const IMP = "tieu-quy-tinh-nghich";
+const IMP_CHANCE = 0.25;
+/** Hành động chủ động tính cho Rình rập (Trả đòn ghi là đánh thường / kỹ năng). Chặn, che, bỏ lượt chưa tính: CHỜ chủ game. */
+const IMP_KINDS = new Set<TraceEvent["kind"]>(["summon", "fuse", "draw", "attack-monster", "attack-face", "spell", "skill"]);
+/** > 0 khi đang chạy đòn bên trong lá khác (Song sát, Tấn công thần tốc, chạy thử): không tung, không đánh. */
+let impMute = 0;
+
+/** Tiểu quỷ `mon` của `side` đang rình được: còn sống, không ẩn, không bị tắt nội tại. */
+function impAwake(state: Duel, side: Side, mon: FieldMon | null | undefined): mon is FieldMon {
+  if (!mon || mon.cardId !== IMP || mon.hp <= 0 || mon.abroad !== undefined) return false;
+  if (passiveOff(mon)) return false;
+  const owner = state.players[side];
+  if (mon.lurk || owner.hats || shadeHidden(mon)) return false;
+  if (owner.sea && SEA_IDS.has(mon.cardId) && !mon.shown) return false;
+  return true;
+}
+
+/** Quái của `side` mà đối thủ thấy được (không ẩn, không dưới Mũ ma pháp, Biển sâu chưa lộ). */
+function impSeen(state: Duel, side: Side, mon: FieldMon | null | undefined): mon is FieldMon {
+  if (!mon || mon.hp <= 0 || mon.cardId === "mu") return false;
+  const owner = state.players[side];
+  if (mon.lurk || owner.hats || shadeHidden(mon)) return false;
+  if (owner.sea && SEA_IDS.has(mon.cardId) && !mon.shown) return false;
+  return true;
+}
+
+/** Quái `victim` (của `side`) sau đòn đánh thường của `imp`, và số máu nó mất. */
+function impBlow(state: Duel, side: Side, imp: FieldMon, victim: FieldMon): { mon: FieldMon; lost: number } {
+  const raw = liveAtk(imp);
+  const field = state.players[side].field;
+  const mon = spellAtk(imp) ? damageSpell(victim, raw, field) : takePhysical(victim, raw, field).mon;
+  return { mon, lost: Math.max(0, victim.hp - Math.max(0, mon.hp)) };
+}
+
+/** Đòn siêu tốc của Tiểu quỷ `uid` (trận đang yên). */
+function impStrike(state: Duel, uid: string): Duel {
+  const side = ownerSide(state, uid);
+  if (side === null || state.winner !== null) return state;
+  const imp = state.players[side].field.find((unit) => unit?.uid === uid) ?? null;
+  if (!impAwake(state, side, imp)) return state;
+  const foe = (1 - side) as Side;
+  const magic = spellAtk(imp);
+  const name = cardOf(imp).name;
+  const seen = state.players[foe].field.filter((mon): mon is FieldMon => impSeen(state, foe, mon));
+  const hitId = (state.impHit?.id ?? 0) + 1;
+  flashMon(imp.uid);
+  if (seen.length === 0) {
+    const dealt = Math.max(0, liveAtk(imp));
+    const them = state.players[foe];
+    const hurt = note(patch(state, foe, { ...them, hp: them.hp - dealt }), `Rình rập: ${name} tấn công siêu tốc lên người chơi, gây ${dealt} sát thương${magic ? " phép" : ""}.`, magic ? "spell" : "hit");
+    return checkWinner({ ...hurt, impHit: { id: hitId, uid, side, target: null, dealt, magic } });
+  }
+  const low = Math.min(...seen.map((mon) => mon.hp));
+  const rows = seen.filter((mon) => mon.hp === low).map((mon) => ({ mon, blow: impBlow(state, foe, imp, mon) }));
+  const most = Math.max(...rows.map((row) => row.blow.lost));
+  const top = rows.filter((row) => row.blow.lost === most);
+  const pick = top[Math.floor(Math.random() * top.length)]!;
+  const field = state.players[foe].field.map((unit) => (unit?.uid === pick.mon.uid ? pick.blow.mon : unit)) as Player["field"];
+  const struck = note(
+    patch(state, foe, dropDead({ ...state.players[foe], field })),
+    `Rình rập: ${name} tấn công siêu tốc lên ${cardOf(pick.mon).name}, gây ${pick.blow.lost} sát thương${magic ? " phép" : ""}.`,
+    magic ? "spell" : "hit",
+  );
+  return checkWinner({ ...struck, impHit: { id: hitId, uid, side, target: pick.mon.uid, dealt: pick.blow.lost, magic } });
+}
+
+/** Trận yên để Tiểu quỷ ra đòn: hành động đã xong hẳn (Trả đòn đang hỏi thì vẫn đánh trước, như ngay sau đòn vừa xong). */
+function impCalm(state: Duel): boolean {
+  return settled({ ...state, counterAsk: null }) && state.countering == null;
+}
+
+/** Sau mỗi hành động: tung Rình rập cho hành động chủ động của đối thủ, và cho các con đã dính bẫy ra đòn khi trận yên. */
+function settleImp(before: Duel, after: Duel, event: TraceEvent): Duel {
+  if (impMute > 0 || listingChoices || dodgeOff || shieldDepth > 0) return after;
+  const start = before.events?.length ?? 0;
+  // Hành động lồng bên trong hành động này (chạy chung một lần bấm) không tính thêm lần tung.
+  let due = (after.impDue ?? []).filter((row) => row.at < start);
+  if (event.ok && !event.auto && IMP_KINDS.has(event.kind) && after.winner === null) {
+    const side = (1 - event.actor) as Side;
+    // Tung theo các con đang rình lúc hành động bắt đầu (con vừa ra sân nhờ chính hành động này chưa rình).
+    for (const mon of before.players[side].field) {
+      if (!impAwake(before, side, mon)) continue;
+      if (Math.random() < IMP_CHANCE) due = [...due.filter((row) => row.uid !== mon.uid), { uid: mon.uid, at: start }];
+    }
+  }
+  let next = after;
+  if (due.length && impCalm(next)) {
+    impMute += 1;
+    try {
+      for (const row of due) {
+        if (next.winner !== null) break;
+        next = impStrike(next, row.uid);
+      }
+    } finally {
+      impMute -= 1;
+    }
+    due = [];
+  }
+  const kept = due.length ? due : null;
+  return (next.impDue ?? null) === kept ? next : { ...next, impDue: kept };
+}
+
 /** Bẫy thú lands in the chain: the striker dies and its blow is gone; quyền sang bên bị đánh như đòn đã xong. */
 function trapSpring(state: Duel, uid: string): Duel {
   const hold = state.hold;
@@ -14425,6 +14540,15 @@ function setShred(state: Duel, uid: string, shred: FieldMon["shred"]): Duel {
 
 /** Một quái của Song sát ra đòn lên `target` (trận đang ở bước chính, quyền ở `side`). */
 function duoStrike(state: Duel, side: Side, pick: DuoPick, target: string, label = "Song sát"): Duel {
+  impMute += 1;
+  try {
+    return duoStrikeBody(state, side, pick, target, label);
+  } finally {
+    impMute -= 1;
+  }
+}
+
+function duoStrikeBody(state: Duel, side: Side, pick: DuoPick, target: string, label: string): Duel {
   const foe = (1 - side) as Side;
   const mon = state.players[side].field.find((unit) => unit?.uid === pick.uid) ?? null;
   // Mũi tên phá phép có thể đổi điểm cuối sang đồng minh của chính quái ra đòn (chỉ đánh thường).
