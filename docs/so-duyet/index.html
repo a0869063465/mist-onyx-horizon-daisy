@@ -920,7 +920,7 @@ const SUMMARIES = {
    "Nếu {foe|đối thủ} có {turn|công cao hơn} hoặc là {star4|quái 4 sao trở lên}, chiến ý cho phép nó thêm 1 lựa chọn.",
    "## Hiến tế",
    "{act|Tiêu hao} {mana|1 mana}. {mon|Kỵ sĩ bóng tối} đi qua con đường hỗn mang {turn|trong 5 lượt}, {blood|hiến tế linh hồn}: {turn|công}, {def|thủ} và {mdef|thủ phép} về 0, và {mute|không thể hành động}.",
-   "{turn|Mỗi} {star1|quái thú 1 sao} {act|triệu hồi} trong khoảng thời gian này sẽ {blood|làm mồi cho hiến tế}: {mon|Kỵ sĩ bóng tối} tăng {def|1 thủ} và {mdef|1 thủ phép}, và {hp|hồi 1 máu} {turn|cuối lượt đấu}.",
+   "{turn|Mỗi} {star1|quái thú 1 sao} {act|triệu hồi} {turn|trong khoảng thời gian này} sẽ {blood|làm mồi cho hiến tế}: {mon|Kỵ sĩ bóng tối} tăng {def|1 thủ} và {mdef|1 thủ phép}, và {hp|hồi 1 máu} {turn|cuối lượt đấu}.",
    "{turn|Sau khi} băng qua hỗn mang, linh hồn kỵ sĩ quay về, {evo|tiến hoá} thể xác, {act|giải} mọi {mute|trạng thái bất lợi} và {hp|hồi đầy máu}. {evo|Hoá thành} {mon|Chiến binh huyền thoại}."
   ],
   "luuy": [],
@@ -960,7 +960,7 @@ const SUMMARIES = {
    "## Quay thưởng",
    "{turn|Mỗi lượt} {act|quay thưởng} {turn|1 lần}; {turn|lượt quay} không ảnh hưởng đến hành động.",
    "Nếu vòng quay {act|trúng} 2 ô giống nhau thì nhận được {act|hiệu ứng}. {act|Quay trượt} thì {skill|tăng sát thương} cho {spell|Con bạc nổi giận}.",
-   "{spell|Số 7}: nhận mọi {skill|hiệu ứng có lợi}. ({evo|Cường hoá}: nhận mọi {act|hiệu ứng} cường hoá.)",
+   "{spell|Số 7}: nhận mọi {skill|hiệu ứng có lợi}. ({evo|Cường hoá}: nhận mọi {act|hiệu ứng} {evo|cường hoá}.)",
    "{spell|Kiếm}: tăng {turn|vĩnh viễn 2 công}. ({evo|Cường hoá}: thêm {turn|2 công}.)",
    "{spell|Khiên}: tăng {def|vĩnh viễn 1 thủ} và {mdef|1 thủ phép}. ({evo|Cường hoá}: thêm {def|1 thủ} và {mdef|1 thủ phép}.)",
    "{spell|Thập tự}: {hp|hồi 3 máu}; {hp|máu dư} thành {hp|máu tối đa}. ({evo|Cường hoá}: thêm {hp|3 máu tối đa}.)",
@@ -1111,7 +1111,7 @@ const SUMMARIES = {
  },
  "long-than-cuong-quyen": {
   "lines": [
-   "{hp|Hồi 2 máu} cho {mon|long thần}, ban {def|1 thủ} và {mdef|1 thủ phép}."
+   "{hp|Hồi 2 máu} cho {mon|long thần}, {act|ban} {def|1 thủ} và {mdef|1 thủ phép}."
   ],
   "luuy": [],
   "notes": ["Chữ lá viết \"ban 1 phòng ngự\"; theo luật dự án tôi viết cả thủ và thủ phép."]
@@ -1241,7 +1241,7 @@ const SUMMARIES = {
  "giap-co-khi": {
   "lines": [
    "Khi {ally|1 quái đồng minh} {foe|bị 1 kỹ năng của quái đối phương nhắm đến}: tăng {turn|vĩnh viễn 2 công} và {mdef|2 thủ phép} cho {ally|quái thú đó}.",
-   "{turn|Trước khi đòn rơi}, nếu {turn|công} sau khi tăng cao hơn {skill|sát thương} của {atk|đòn}, {act|phản nguyên đòn} về {foe|quái ra đòn}. ({skill|Sát thương} của phép chỉ tính loại sát thương cao nhất.)"
+   "{turn|Trước khi đòn rơi}, nếu {turn|công} {turn|sau khi} tăng cao hơn {skill|sát thương} của {atk|đòn}, {act|phản nguyên đòn} về {foe|quái ra đòn}. ({skill|Sát thương} của phép chỉ tính loại sát thương cao nhất.)"
   ],
   "luuy": [],
   "notes": []
@@ -1249,7 +1249,7 @@ const SUMMARIES = {
  "co-may-thoi-gian": {
   "lines": [
    "Khi {ally|1 quái đồng minh} {foe|bị chọn làm mục tiêu của phép, kỹ năng hoặc đòn đánh thường}: đưa {ally|quái đó} về trạng thái ở {turn|đầu 3 lượt chung trước}.",
-   "(Nếu nó được {act|triệu hồi} sau mốc đó thì về đúng trạng thái lúc vừa {act|triệu hồi}.)"
+   "(Nếu nó được {act|triệu hồi} {turn|sau mốc đó} thì về đúng trạng thái lúc vừa {act|triệu hồi}.)"
   ],
   "luuy": [],
   "notes": []
@@ -1279,7 +1279,7 @@ const SUMMARIES = {
    "{ally|Phép đang cầm} về {place|bộ phép}.",
    "{act|Rút} phép đúng số lá vừa thu. {act|Rút} quái dự bị đúng tổng số quái vừa thu.",
    "{act|Chọn} quái {act|ra sân} đúng số quái đã thu {place|trên sân}. Mỗi con không vượt sao của một quái đã thu.",
-   "(Quái {star4|4 sao} tốn thêm {mana|1 mana}.)"
+   "({star4|Quái 4 sao} tốn thêm {mana|1 mana}.)"
   ],
   "luuy": [],
   "notes": []
@@ -1287,7 +1287,7 @@ const SUMMARIES = {
  "thanh-guom-anh-sang": {
   "lines": [
    "{mute|Ngăn} {foe|tất cả quái thú đối phương tấn công} {turn|trong 5 lượt}.",
-   "Làm {act|hiện hình} tất cả quái thú {act|đang ẩn mình} đúng số lượt trên ô đếm. Hết thì ẩn lại."
+   "Làm {act|hiện hình} {foe|tất cả quái thú} {act|đang ẩn mình} {turn|đúng số lượt trên ô đếm}. {turn|Hết} thì {act|ẩn lại}."
   ],
   "luuy": [],
   "notes": []
@@ -1344,12 +1344,12 @@ const SUMMARIES = {
  },
  "sung-loi-pha": {
   "lines": [
-   "{act|Gắn} {spell|sừng} cho {ally|quái} không phải dạng người, thiên thần hay thiên sứ.",
+   "{act|Gắn} {spell|sừng} cho {ally|quái} không phải {mon|dạng người}, {mon|thiên thần} hay {mon|thiên sứ}.",
    "Kỹ năng của quái giữ nguyên. {atk|Đòn đánh thường} thành kỹ năng {spell|Sấm lôi phá}.",
-   "{turn|Lượt gắn sừng}, {turn|lần} {atk|đánh thường} vào {foe|quái địch đầu tiên} được chọn {spell|Lan} hoặc {skill|+3 sát thương}.",
+   "{turn|Lượt gắn sừng}, {turn|lần} {atk|đánh thường} vào {foe|quái địch đầu tiên} được {act|chọn} {spell|Lan} hoặc {skill|+3 sát thương}.",
    "{spell|Lan}: {skill|phép tối đa 4} và {act|lan} sang {foe|quái khác}.",
    "{skill|+3}: {skill|phép tối đa 8}.",
-   "{turn|Sau} {atk|đòn đó}, các {atk|đòn đánh thường} sau đó biến {turn|công} thành {skill|sát thương phép} mà không tốn {mana|mana}."
+   "{turn|Sau} {atk|đòn đó}, các {atk|đòn đánh thường} {turn|sau đó} biến {turn|công} thành {skill|sát thương phép} mà không tốn {mana|mana}."
   ],
   "luuy": [],
   "notes": ["Chữ lá viết \"được chọn đánh Lan hoặc +3 sát thương\"; tôi giữ ý đó, chưa chắc tô \"Lan\" hồng là đúng. Chờ chủ game xác nhận."]
