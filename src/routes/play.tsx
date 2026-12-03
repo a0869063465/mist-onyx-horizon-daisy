@@ -6,7 +6,7 @@ import { CardFace, cardText } from "@/components/game/card-face";
 import { CopyText } from "@/components/game/copy-text";
 import { plainCopy } from "@/lib/copy-mark";
 import { Painted } from "@/components/game/painted";
-import { AegisBreak, AegisHold, HolyBlast, HolyHold, BoltBurst, BoomBlast, BuffBlast, DisarmBlast, FireBurst, FlareBlast, FOG_MS, FogWipe, HealBlast, LaserBeam, Spectacle, WaterBurst } from "@/components/game/spectacle";
+import { AegisBreak, AegisHold, HolyBlast, HolyHold, BoltBurst, BoomBlast, BuffBlast, DisarmBlast, BlazeBlast, FireBurst, FlareBlast, FOG_MS, FogWipe, HealBlast, LaserBeam, Spectacle, WaterBurst } from "@/components/game/spectacle";
 import { ArenaFx } from "@/components/game/arena-fx";
 import { artSrc, fakeMonsterCard, FORMS, isStill, MONSTERS, monsterCard, SPELLS, SPRING, SPRING_WORN, spellCard, spellCard as spellCardOf, spellSrc, type MonsterCard } from "@/lib/catalog";
 import { askLabel, attackLabel, chipLabel, MONSTER_CHIPS } from "@/lib/card-edits";
@@ -4081,6 +4081,19 @@ function PlayPage() {
     const prepGun =
       (beam && duel.pending?.kind === "beam" && skillLook(beamCaster, duel.pending.index) === "gun") ||
       (hellFace && attackNow ? skillLook(fieldMon(duel, attackNow.attacker)?.cardId ?? "", 0) === "gun" : false);
+    // Hắc hoả (chủ game 03/12): đầu lượt mới, mỗi quái đang cháy chịu hình độc + âm ở ô của nó (quái ẩn mình thì không lộ).
+    if (!quiet && !tutorial && duel.blazeHits && duel.blazeHits.seq !== prev.blazeHits?.seq) {
+      for (const hit of duel.blazeHits.hits) {
+        const mon = fieldMon(duel, hit.uid) ?? fieldMon(prev, hit.uid);
+        if (mon?.lurk) continue;
+        const live = duel.players[hit.side].field.findIndex((unit) => unit?.uid === hit.uid);
+        const was = prev.players[hit.side].field.findIndex((unit) => unit?.uid === hit.uid);
+        const index = live >= 0 ? live : was;
+        if (index < 0) continue;
+        const box = SLOT_BOX[screenSide(hit.side, viewerNow)][index];
+        window.setTimeout(() => emitFx({ t: "blaze", phase: "burn", x: box.x + box.w / 2, y: box.y + box.h / 2, w: box.w }), 1500);
+      }
+    }
     // Núi dung nham: the eruption, then the fire spell's explosion part on every target hit (owner, 19/10).
     if (!quiet && duel.lava && duel.lava.seq !== prev.lava?.seq) {
       cueAt("eruption");
@@ -4709,6 +4722,9 @@ function PlayPage() {
               seen.add(key);
               fxAt({ t: "fire", x: point.x, y: point.y });
             }
+          } else if (casterUid && fieldMon(board, casterUid)?.cardId === "rong-doi-quy") {
+            // Hắc hoả (chủ game 03/12): nổ bằng video riêng, thay vụ nổ lửa chung.
+            for (const hit of where) fxAt({ t: "blaze", phase: "hit", x: hit.x, y: hit.y, w: SLOT_BOX[0][0].w });
           } else for (const hit of where) fxAt({ t: "fire", x: hit.x, y: hit.y });
         }
       } else if ((look === "bolt" || look === "spark") && !started) {
@@ -11215,6 +11231,7 @@ function PlayPage() {
         <FlareBlast />
         <BoomBlast />
         <DisarmBlast />
+        <BlazeBlast />
         <BoltBurst />
         <LaserBeam />
         <WaterBurst />
@@ -12047,6 +12064,8 @@ const DEBUFF_TIPS: Record<string, { name: string; text: string }> = {
   "giai-gioi": { name: "Giải giới", text: "Quái này bị vô hiệu hoá, không dùng được skill nào.\nVà mất hết buff, về hình dạng ban đầu." },
   "am-uot": { name: "Ẩm", text: "Quái biển này đang ẩm ướt.\nVà dễ bị các đòn điện và sét đánh thêm sát thương." },
   "ong-khong-lo:": { name: "Kim châm tê liệt", text: "Quái này bị tê liệt, không hành động được." },
+  // Hắc hoả: chữ tip CLAUDE ĐỀ XUẤT (03/12), chờ chủ game duyệt.
+  "rong-doi-quy::Hắc hoả": { name: "Hắc hoả", text: "Quái này bị thiêu đốt, chịu 1 sát thương phép mỗi lượt.\nNếu thủ phép chặn hết thì mất vĩnh viễn 1 thủ phép, cháy đến khi gục hoặc bị giải trừ." },
 };
 
 function BoardSlot({
@@ -12266,6 +12285,7 @@ function BoardSlot({
           {mon.poison ? debuffChip("poison", "/ui/skill/poison-cloud.webp", `${mon.poison.kind === "giant" ? "ngai-khong-lo" : mon.poison.kind === "queen" ? "ngai-nu-hoang" : "ngai-hoan-my"}::Thổi độc`, mon.poison.left == null ? 99 : mon.poison.left) : null}
           {mon.hex && mon.hex.left > 0 ? debuffChip("hex", "/ui/skill/witch-face.webp", "phu-thuy-rung-den::Nguyền rủa", mon.hex.left) : null}
           {mon.erode ? debuffChip("erode", "/ui/skill/animal-skull.webp", "mo-voi-ma-mut::Nguyền rủa", mon.erode.left == null ? 99 : mon.erode.left) : null}
+          {mon.blaze ? debuffChip("blaze", "/ui/skill/fireball.webp", "rong-doi-quy::Hắc hoả", undefined, "Vĩnh viễn") : null}
           {mon.aged ? debuffChip("aged", "/ui/skill/hourglass.webp", "phu-thuy-thoi-gian::Đối thủ", undefined, "Vĩnh viễn") : null}
           {disarmed(mon) ? debuffChip("disarm", "disarm", "giai-gioi", undefined, "Trong 1 lượt") : null}
           {mon.seized ? debuffChip("seized", "/ui/skill/manacles.webp", "sat-nhan-bat-giu:", undefined, "Trong 1 lượt") : null}
