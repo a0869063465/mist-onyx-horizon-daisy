@@ -256,6 +256,8 @@ export type Player = {
   reserve: PileMon[];
   hand: string[];
   tolls?: boolean[];
+  /** Con mắt thấu sự thật (chủ game 03/12): id các lá trên tay (quái + phép) đối thủ đã thấy mặt; lá rời tay thì bỏ. */
+  shown?: string[];
   monsterDeck: PileMon[];
   spellDeck: string[];
   spellTax?: boolean[];
@@ -1523,7 +1525,7 @@ function patch(state: Duel, side: Side, rawPlayer: Player): Duel {
   ];
   const spent = [...(player.spent ?? prev.spent ?? []), ...gone];
   const players = [...state.players] as [Player, Player];
-  players[side] = tidyHats({ ...player, spent });
+  players[side] = trimShown(tidyHats({ ...player, spent }));
   let born = state.born;
   player.field.forEach((mon, slot) => {
     if (!mon || born?.[mon.uid]) return;
@@ -8783,6 +8785,8 @@ function castSpellRun(state: Duel, handIndex: number, targetUid: string | null =
   const done = result.step === "main" && result.hold ? { ...result, hold: null } : result;
   if (!ok || done.turn !== state.turn) return done;
   // Phép thường dùng xong trong lượt của mình thì quyền sang đối thủ; phép chậm thì chờ phản ứng xong.
+  // Phép ngoài giao tranh (Con mắt thấu sự thật): không nhường lượt.
+  if (state.step === "main" && cardId === EYE_CARD) return done;
   if (state.step === "main") return yieldTurn(done);
   // Phép phản ứng kết thúc luôn đòn đang chờ (Phục kích, Gương phòng hộ…): đòn coi như đã xong, quyền sang bên bị đánh.
   if (state.step === "respond" && done.step === "main" && !done.pending) return yieldTurn(done);
@@ -8938,6 +8942,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
   if (card.id === REVIVE_CARD) return castRevive(state, side, handIndex, sourceUid ?? targetUid, replay);
   if (card.id === HEART_CARD) return castHeart(state, side, handIndex, targetUid, replay);
   if (card.id === MEMORY_CARD) return castMemory(state, side, handIndex, targetUid, replay);
+  if (card.id === EYE_CARD) return castEye(state, side, handIndex, replay);
   if (!replay && card.id === "hap-thu-ma-phap" && state.pending?.kind !== "spell" && state.pending?.kind !== "lash" && !chargedWhip(state) && !slowWaiting(state) && !eatFor(state, side)) {
     return note(state, "Chỉ hấp thu được lá phép đang thi triển.");
   }
@@ -15987,6 +15992,90 @@ function castMemory(state: Duel, side: Side, handIndex: number, pick: string | n
   const next = pingStars(patch({ ...state, seq: state.seq + 1 }, side, you), side, before, you.stars);
   const extra = fee > card.gems ? ` (tốn thêm ${fee - card.gems} mana)` : "";
   return note(next, `Gương ký ức: ${sideName(side)} nhận bản sao ${monsterCard(pick)?.name ?? "quái thú"} lên tay${extra}.`, "spell");
+}
+
+/**
+ * Con mắt thấu sự thật (chủ game 03/12): phép ngoài giao tranh 1 mana (siêu tốc nhưng không dùng trong giao tranh, không
+ * nhường lượt). Mọi lá đang có trên tay đối thủ (quái + phép) bị lật ngửa vĩnh viễn (`Player.shown`, tới khi rời tay; lá
+ * rút sau vẫn úp). Mọi quái đang úp (Ẩn) của đối thủ trên sân lật ngửa, hiệu ứng lật bị vô hiệu (không kích ấn như lúc lật
+ * thường). Rồi rút 1 lá từ xấp chung, không tính vào lượt rút. Dùng được khi đối thủ còn lá úp trên tay hoặc quái úp.
+ */
+export const EYE_CARD = "con-mat-thau-su-that";
+
+function handIds(player: Player): string[] {
+  return [...player.reserve.map((held) => held.id), ...player.hand];
+}
+
+/** Bỏ khỏi `shown` những lá không còn trên tay (đếm theo số bản cùng id). */
+function trimShown(player: Player): Player {
+  if (!player.shown?.length) return player;
+  const pool = new Map<string, number>();
+  for (const id of handIds(player)) pool.set(id, (pool.get(id) ?? 0) + 1);
+  const shown: string[] = [];
+  for (const id of player.shown) {
+    const left = pool.get(id) ?? 0;
+    if (left > 0) {
+      shown.push(id);
+      pool.set(id, left - 1);
+    }
+  }
+  if (shown.length === player.shown.length) return player;
+  return { ...player, shown: shown.length ? shown : undefined };
+}
+
+/** Số bản mỗi id trên tay bên này mà đối thủ đang thấy mặt (giao diện dùng để hiện mặt lá). */
+export function shownCounts(player: Player): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const id of trimShown(player).shown ?? []) out.set(id, (out.get(id) ?? 0) + 1);
+  return out;
+}
+
+function hiddenLeft(player: Player): number {
+  const seen = shownCounts(player);
+  let left = 0;
+  for (const id of handIds(player)) {
+    const n = seen.get(id) ?? 0;
+    if (n > 0) seen.set(id, n - 1);
+    else left += 1;
+  }
+  return left + player.field.filter((mon) => mon?.lurk).length;
+}
+
+export function eyeReady(state: Duel, side: Side): boolean {
+  if (state.winner !== null || state.step !== "main" || state.turn !== side || state.hold || state.pending) return false;
+  return hiddenLeft(state.players[(1 - side) as Side]) > 0;
+}
+
+function castEye(state: Duel, side: Side, handIndex: number, replay: boolean): Duel {
+  const player = state.players[side];
+  const card = spellCard(EYE_CARD)!;
+  if (replay) return patch(state, side, dropHandCard(player, handIndex));
+  if (state.step !== "main" || state.turn !== side || state.hold || state.pending) return note(state, `${card.name} là phép ngoài giao tranh, chỉ dùng ở lượt chính của bạn.`);
+  const waiting = needUpkeep(state);
+  if (waiting) return waiting;
+  const foe = (1 - side) as Side;
+  if (!eyeReady(state, side)) return note(state, "Đối thủ không còn lá úp trên tay hay quái úp trên sân.");
+  const before = player.stars;
+  const tolled = Boolean(player.tolls?.[handIndex]);
+  const bill = playBill(card.gems, tolled, player.orb, player.flask);
+  if (bill) return note(state, bill);
+  const paid = payPlayed(player, card.gems, tolled);
+  if (!paid) return note(state, `Cần ${card.gems} gem.`);
+  const dropped = dropHandCard(paid, handIndex);
+  // Rút 1 lá từ xấp chung, không tính lượt rút (`draws` giữ nguyên).
+  const drew = takeTop({ ...dropped, spent: [...(dropped.spent ?? []), card.id] });
+  const you = drew?.player ?? { ...dropped, spent: [...(dropped.spent ?? []), card.id] };
+  let next = pingStars(patch({ ...state, seq: state.seq + 1 }, side, you), side, before, you.stars);
+  const enemy = next.players[foe];
+  const outed = enemy.field.filter((mon): mon is FieldMon => Boolean(mon?.lurk));
+  const field = enemy.field.map((mon) => (mon?.lurk ? { ...mon, lurk: undefined } : mon)) as Player["field"];
+  next = patch(next, foe, { ...enemy, field, shown: handIds(enemy) });
+  // Hiệu ứng lật bị vô hiệu: quái lật bởi Con mắt không kích ấn như lúc lật thường.
+  if (outed.length) next = { ...next, sigilSeen: [...(next.sigilSeen ?? []), ...outed.map((mon) => mon.uid)].slice(-60) };
+  const names = outed.map((mon) => cardOf(mon).name);
+  const flip = names.length ? ` Lật ngửa ${names.join(", ")}.` : "";
+  const draw = drew ? " Rút 1 lá." : "";
+  return note(next, `Con mắt thấu sự thật: lật ngửa mọi lá trên tay ${sideName(foe).toLowerCase()}.${flip}${draw}`, "spell");
 }
 
 /**

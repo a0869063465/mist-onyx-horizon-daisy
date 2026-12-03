@@ -1261,6 +1261,7 @@ export const PENDING_NOTES: string[] = [
   "Bấm icon bất lợi trên quái (đóng băng của Bạch hổ, xích, nguyền…) thì mô tả hiện ở bảng tóm tắt phía trên, không hiện ngay tại icon.",
   "Giảm giật khi chơi lâu: video hiệu ứng đã chiếu xong được giải phóng ngay khỏi bộ nhớ máy, không còn dồn lại làm máy đứng.",
   "Lá phép mới Giải thoát linh hồn (phép chậm 1 mana, nhóm Giải trừ): dùng khi mộ đối thủ có quái thú, giải thoát mọi quái trong mộ cả 2 bên và huỷ mọi lá cùng tên trên tay, trong bộ bài và trên sân.",
+  "Lá phép mới Con mắt thấu sự thật (phép ngoài giao tranh 1 mana, nhóm Giải vây): lật ngửa vĩnh viễn mọi lá trên tay và quái úp trên sân của đối thủ, hiệu ứng lật bị vô hiệu, rồi rút 1 lá. Dùng xong không mất lượt.",
 ];
 
 function remarkOf(notes: string[]) {
