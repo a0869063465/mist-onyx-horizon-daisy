@@ -7371,7 +7371,7 @@ function PlayPage() {
   const reserveHeld = inspect?.pile === "reserve" ? you.reserve[inspect.index] : undefined;
   const reserveToll = Boolean(reserveHeld?.toll);
   const spellToll = inspect?.pile === "spell" ? Boolean(you.tolls?.[inspect.index]) : false;
-  const shownMonster = reserveHeld ? monsterCard(reserveHeld.id) : inspect?.pile === "foe" ? monsterCard(inspect.id) : undefined;
+  const shownMonster = reserveHeld ? monsterCard(reserveHeld.id) : undefined;
   const shownSpell = inspect?.pile === "spell" ? spellCard(you.hand[inspect.index] ?? "") : inspect?.pile === "env" ? spellCard(inspect.id) : undefined;
   // Trả đòn (luật mới): quái của mình vừa chịu đòn mà còn sống phải trả đòn trước khi làm gì khác.
   const counterSeat = mine && duel.counterAsk ? you.field.findIndex((mon) => mon?.uid === duel.counterAsk?.uid) : -1;
@@ -7851,7 +7851,10 @@ function PlayPage() {
     );
   };
   const handMon = inspect?.pile === "reserve" && reserveHeld ? previewMon(duel, viewer, reserveHeld) : null;
-  const handSheet = handMon && inspect?.pile === "reserve" ? sheetFor(handMon, you.field, tutorial ? handActions(inspect.index) : [], () => setInspect(null), undefined, undefined, false, browse) : null;
+  // Quái đối thủ bị Con mắt thấu sự thật lật ngửa: bảng quái mới như quái của mình trên tay, chỉ xem (chủ game 03/12).
+  const foeHeld = inspect?.pile === "foe" ? foe.reserve.find((mon) => mon.id === inspect.id) : undefined;
+  const foeMon = foeHeld ? previewMon(duel, (viewer === 0 ? 1 : 0) as Side, foeHeld) : null;
+  const handSheet = handMon && inspect?.pile === "reserve" ? sheetFor(handMon, you.field, tutorial ? handActions(inspect.index) : [], () => setInspect(null), undefined, undefined, false, browse) : foeMon ? sheetFor(foeMon, foe.field, [], () => setInspect(null)) : null;
   const lookMon = look?.uid ? [...you.field, ...foe.field].find((mon) => mon?.uid === look.uid) ?? null : null;
   const lookAllies = lookMon && you.field.some((mon) => mon?.uid === lookMon.uid) ? you.field : foe.field;
   const lookSheet = lookMon ? sheetFor(lookMon, lookAllies, [], () => setLook(null), look?.hot ? `${look.text}${look.hot}` : undefined, look?.skill, false, browse) : null;
