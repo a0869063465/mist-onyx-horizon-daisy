@@ -1432,6 +1432,13 @@ export const SPELLS: SpellCard[] = [
     "picture": "spell:guong-ky-uc"
   },
   {
+    "id": "giai-thoat-linh-hon",
+    "name": "Giải thoát linh hồn",
+    "gems": 1,
+    "effect": "Phép chậm 1 mana\nGiải thoát cho tất cả các quái thú đang có trong mộ của cả 2 bên, huỷ tất cả các bản sao cùng tên ra khỏi tay và trong bộ bài, đồng thời xoá chúng khỏi danh sách quái có thể tương tâc từ mộ.",
+    "picture": "spell:giai-thoat-linh-hon"
+  },
+  {
     "id": "kinh-van-hoa",
     "name": "Kính vạn hoa",
     "gems": 0,

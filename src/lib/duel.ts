@@ -9081,6 +9081,9 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
   if (!replay && card.id === RUSH_CARD && !rushReady(state, side)) {
     return note(state, state.hold?.rush ? "Đang có Tấn công thần tốc chờ trong chuỗi." : "Tấn công thần tốc cần 1 quái đồng minh và 1 quái địch.");
   }
+  if (!replay && card.id === RELEASE_CARD && !releaseReady(state, side)) {
+    return note(state, "Giải thoát linh hồn chỉ dùng khi mộ đối thủ có quái thú.");
+  }
   if (!replay && card.id === DUO_CARD && !duoReady(state, side)) {
     return note(state, state.hold?.duo ? "Đang có Song sát chờ trong chuỗi." : "Song sát cần 2 quái đồng minh và 1 quái địch.");
   }
@@ -9175,6 +9178,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     const done = note(patch(next, where, dropDead({ ...owner, field })), `Huỷ diệt tiêu diệt ${cardOf(victim).name}.`, "spell");
     return done.step === "respond" ? keep(done) : done;
   }
+  if (card.id === RELEASE_CARD) return castRelease(next, side);
   if (card.id === "sam-set-tan-the") {
     const amount = 2 + next.players[side].stars;
     const living = next.players[foe].field.filter((mon): mon is FieldMon => Boolean(mon && mon.hp > 0));
@@ -14065,6 +14069,44 @@ function riteRun(state: Duel, run: (state: Duel) => Duel): Duel {
 
 /** Huỷ diệt (chủ game 20/11): phép chậm 2 mana, tiêu diệt thẳng 1 quái địch bất kỳ. */
 export const DOOM_CARD = "huy-diet";
+
+/**
+ * Giải thoát linh hồn (chủ game 03/12): phép chậm 1 mana, chỉ dùng ở lượt chính khi mộ đối thủ có quái thú. Nổ thì mọi
+ * quái trong mộ cả 2 bên được giải thoát (rời mộ), và mọi lá cùng tên (cùng lá gốc, `pileKey`) trên tay, trong bộ bài và
+ * trên sân của cả 2 bên bị huỷ: biến mất hẳn, không vào mộ, không tính là bị tiêu diệt. Chỉ xoá lúc đó; quái chết về sau
+ * vẫn vào mộ như thường.
+ */
+export const RELEASE_CARD = "giai-thoat-linh-hon";
+
+function graveMons(player: Player): string[] {
+  return (player.spent ?? []).filter((id) => Boolean(monsterCard(id)));
+}
+
+export function releaseReady(state: Duel, side: Side): boolean {
+  if (state.winner !== null || state.step !== "main" || state.turn !== side) return false;
+  return graveMons(state.players[(1 - side) as Side]).length > 0;
+}
+
+function castRelease(state: Duel, side: Side): Duel {
+  const freed = new Set([...graveMons(state.players[0]), ...graveMons(state.players[1])].map(pileKey));
+  if (freed.size === 0) return note(state, "Giải thoát linh hồn: mộ không còn quái thú.", "spell");
+  const hit = (id: string) => freed.has(pileKey(id));
+  let next = state;
+  let wiped = 0;
+  for (const who of [0, 1] as Side[]) {
+    const p = next.players[who];
+    const field = p.field.map((mon) => (mon && hit(mon.cardId) ? null : mon)) as Player["field"];
+    const reserve = p.reserve.filter((held) => !hit(held.id));
+    const monsterDeck = p.monsterDeck.filter((held) => !hit(held.id));
+    wiped += p.field.filter((mon) => mon && hit(mon.cardId)).length + (p.reserve.length - reserve.length) + (p.monsterDeck.length - monsterDeck.length);
+    next = patch(next, who, { ...p, field, reserve, monsterDeck });
+  }
+  // `patch` tự đưa quái rời sân vào mộ; lá bị huỷ không vào mộ, nên xoá mọi quái được giải thoát khỏi mộ cả 2 bên.
+  const players = next.players.map((p) => ({ ...p, spent: (p.spent ?? []).filter((id) => !(monsterCard(id) && hit(id))) })) as [Player, Player];
+  const names = [...freed].map((id) => monsterCard(id)?.name ?? id).join(", ");
+  const done = note({ ...next, players }, `Giải thoát linh hồn giải thoát ${names}${wiped ? `, huỷ ${wiped} lá cùng tên` : ""}.`, "spell");
+  return done.step === "respond" ? keep(done) : done;
+}
 
 /** Huỷ diệt đang chờ trong chuỗi: chỉ Hấp thụ ma pháp hoá giải được, không quái nào chặn hay che được. */
 export function doomWaiting(state: Duel): boolean {
