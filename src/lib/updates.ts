@@ -1263,6 +1263,7 @@ export const PENDING_NOTES: string[] = [
   "Lá phép mới Giải thoát linh hồn (phép chậm 1 mana, nhóm Giải trừ): dùng khi mộ đối thủ có quái thú, giải thoát mọi quái trong mộ cả 2 bên và huỷ mọi lá cùng tên trên tay, trong bộ bài và trên sân.",
   "Lá phép mới Con mắt thấu sự thật (phép ngoài giao tranh 1 mana, nhóm Giải vây): lật ngửa vĩnh viễn mọi lá trên tay và quái úp trên sân của đối thủ, hiệu ứng lật bị vô hiệu, rồi rút 1 lá. Dùng xong không mất lượt.",
   "Phép ngoài giao tranh (Gương ký ức, Sừng lôi phá, Kẻ đào mộ, Thu hồi quái thú, Mưa ma thuật, Dấu ấn phượng hoàng) và skill ngoài giao tranh (Sinh mệnh mới, Động viên, Máu chiến) dùng xong không còn nhường lượt.",
+  "Phép siêu tốc (Bảo hộ, Suối nguồn sinh mệnh, Kính vạn hoa, Trái tim của thiên sứ, lá biến hình của Long thần hoàn…) dùng ở lượt của bạn xong không còn nhường lượt.",
 ];
 
 function remarkOf(notes: string[]) {

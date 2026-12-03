@@ -2273,7 +2273,7 @@ test("Suối nguồn sinh mệnh lần 1: hồi 1 + 2 máu tối đa tới hết
   assert.equal(done.players[0].hand.length + done.players[0].reserve.length, me.hand.length + me.reserve.length, "rút bù 1 lá");
   assert.equal(done.players[0].draws, me.draws, "rút miễn phí, không tính lá rút của vòng");
   assert.ok(!(done.players[0].spent ?? []).includes(C.SPRING), "không vào mộ");
-  assert.equal(done.turn, 1, "phép dùng ở lượt mình thì quyền sang đối thủ");
+  assert.equal(done.turn, 0, "siêu tốc dùng ở lượt mình không nhường lượt (chủ game 03/12)");
   const over = closeRound(done);
   assert.equal(at(over, 0, 0).maxHp, 5, "hết lượt máu tối đa về lại");
   assert.equal(at(over, 0, 0).hp, 5, "máu hiện tại kẹp xuống");
@@ -3169,7 +3169,7 @@ test("Kính vạn hoa (26/11, 29/11): siêu tốc 0 mana; bản sao lá gốc 1 
   assert.deepEqual([held.id, held.hp, held.maxHp], ["rong-con", 1, C.monsterCard("rong-con").hp]);
   assert.equal(copied.players[0].orb, 3, "0 mana");
   assert.ok(!copied.hold, "siêu tốc: không mở chuỗi");
-  assert.equal(copied.turn, 1, "dùng ở lượt chính thì nhường quyền");
+  assert.equal(copied.turn, 0, "siêu tốc không nhường lượt (chủ game 03/12)");
   const drew = D.castSpell({ ...copied, turn: 0 }, 0, D.PRISM_DRAW);
   assert.equal(drew.players[0].reserve.at(-1).id, "my-dieu-nhan", "rút Harpie Lady: " + drew.live);
   assert.equal(drew.players[0].monsterDeck.length, 1);

@@ -8800,8 +8800,8 @@ function castSpellRun(state: Duel, handIndex: number, targetUid: string | null =
   const done = result.step === "main" && result.hold ? { ...result, hold: null } : result;
   if (!ok || done.turn !== state.turn) return done;
   // Phép thường dùng xong trong lượt của mình thì quyền sang đối thủ; phép chậm thì chờ phản ứng xong.
-  // Phép ngoài giao tranh (chủ game 03/12, mọi lá): dùng xong không nhường lượt.
-  if (state.step === "main" && cardId && outCombatSpell(cardId)) return done;
+  // Phép ngoài giao tranh và phép siêu tốc (chủ game 03/12, mọi lá): dùng ở lượt chính xong không nhường lượt.
+  if (state.step === "main" && cardId && (outCombatSpell(cardId) || spellSpeed(cardId) === "super")) return done;
   if (state.step === "main") return yieldTurn(done);
   // Phép phản ứng kết thúc luôn đòn đang chờ (Phục kích, Gương phòng hộ…): đòn coi như đã xong, quyền sang bên bị đánh.
   if (state.step === "respond" && done.step === "main" && !done.pending) return yieldTurn(done);

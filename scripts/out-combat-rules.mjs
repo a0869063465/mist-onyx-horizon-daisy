@@ -62,11 +62,18 @@ test("Con mắt thấu sự thật: không nhường lượt", () => {
   assert.equal(n.turn, 0);
 });
 
-test("Phép thường (Bảo hộ, siêu tốc) vẫn như cũ", () => {
+test("Bảo hộ (siêu tốc): không nhường lượt", () => {
   const s = board({ hand: ["bao-ho"], field: [mon("m1", A, 0)] });
-  const before = D.castSpell(s, 0, "m1");
-  assert.ok(!before.players[0].hand.includes("bao-ho"), before.live);
-  console.log("   (Bảo hộ: turn sau khi dùng =", before.turn, ")");
+  const n = D.castSpell(s, 0, "m1");
+  assert.ok(!n.players[0].hand.includes("bao-ho"), n.live);
+  assert.equal(n.turn, 0);
+});
+
+test("Suối nguồn sinh mệnh (siêu tốc): không nhường lượt", () => {
+  const s = board({ hand: ["suoi-nguon-sinh-menh"], field: [mon("m1", A, 0, { hp: 3 })] });
+  const n = D.castSpell(s, 0, "m1");
+  assert.notEqual(n.players, s.players, n.live);
+  assert.equal(n.turn, 0);
 });
 
 test("Động viên (Harpie chị cả): không nhường lượt", () => {
