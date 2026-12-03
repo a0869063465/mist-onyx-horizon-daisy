@@ -51,3 +51,5 @@ Vụ 30 (03/12, CHỦ GAME CHỐT, đảo phương án đầu của Claude là c
 Vụ 31 (03/12, CHỦ GAME CHỐT, đảo phương án đầu của Claude là cam 40–45%): PHE ĐỊCH ĐỎ HẾT: quái thú địch, quái thú đối đầu, quái thú của đối thủ, quái đó (nhắc lại quái địch), con mồi, kẻ địch, người chơi đối thủ, mọi cụm chỉ đối tượng thuộc phía đối thủ. Nguyên tắc rút ra: màu đi theo PHE (mình xanh lá, địch đỏ), cam chỉ dành cho tên/loại quái đích danh không rõ phe. Khi gặp đối tượng chung, xác định phe trước rồi mới chọn màu.
 
 Vụ 32 (03/12): chủ game duyệt "mỗi lần đến lượt" cam, "số sao của bạn" xanh lá, "tất cả"/"mục tiêu" để thường, "quái thú từ 3 sao trở lên" giữ màu sao. "Năng lượng bóng tối" hồng (chủ game, không chắc).
+
+Lô 2 sao (03/12): 28 lá viết theo quy trình soát toàn câu. Cụm chưa chắc (~50%, chờ chủ game): "sát thương" đứng một mình (đang tô xanh lam cho nhất quán cả sổ, có thể đổi thường), "1 quái thú" không nói phe (Ong khổng lồ, để thường), "giáp ảo", "tường thành", "Phép phản ứng/Phép chậm" (đang hồng).

@@ -213,7 +213,7 @@ const SUMMARIES = {
    "Khi {mon|Sangan} đang {place|trên sân}, bạn có thể {blood|hiến tế} nó để {act|triệu hồi} miễn phí {star1|1 quái thú 1 sao} khác, như một lượt {act|triệu hồi} thứ 2."
   ],
   "luuy": [
-   "Lượt {act|triệu hồi} này không tốn {mana|mana}, nhưng {mana|mana} của {mon|quái thú đó} vẫn tính vào mộ {mana|mana} như bình thường."
+   "Lượt {act|triệu hồi} này không tốn {mana|mana}, nhưng {mana|mana} của {foe|quái thú đó} vẫn tính vào mộ {mana|mana} như bình thường."
   ],
   "notes": []
  },
@@ -336,7 +336,7 @@ const SUMMARIES = {
  "ke-san-moi-tu-than": {
   "lines": [
    "{mon|Kẻ săn mồi tử thần} {act|nhắm đến} 1 mục tiêu nào đó, gọi là {foe|con mồi}.",
-   "Khi {blood|bị hạ}, nó liên tục {act|hồi sinh} và thay đổi loại sát thương cho đến khi {foe|con mồi} gục xuống.",
+   "Khi {blood|bị hạ}, nó liên tục {act|hồi sinh} và thay đổi loại {skill|sát thương} cho đến khi {foe|con mồi} gục xuống.",
    "{turn|Mỗi lượt} bạn {act|tiêu hao} {mana|1 mana} để tiếp tục {act|truy sát} {foe|con mồi}."
   ],
   "luuy": [
@@ -350,7 +350,7 @@ const SUMMARIES = {
   "lines": [
    "## Ẩn mình",
    "{act|Tiêu hao} {mana|1 mana} để {act|tạo ra thế thân} ngay vị trí {mon|Chiến binh lẫn khuất} đang đứng.",
-   "Trong lúc ẩn mình, nó có thể tuỳ ý {atk|ám sát} {foe|kẻ địch} mà không bị phản đòn, và sát thương lúc đó là {tru|sát thương chuẩn}."
+   "Trong lúc {act|ẩn mình}, nó có thể tuỳ ý {atk|ám sát} {foe|kẻ địch} mà không bị phản đòn, và {skill|sát thương} lúc đó là {tru|sát thương chuẩn}."
   ],
   "luuy": [
    "{turn|Số cam} cho thấy quá trình ẩn thân đang bắt đầu."
@@ -511,12 +511,335 @@ const SUMMARIES = {
    "{mon|Hoa ăn thịt người} nhận đúng số {hp|máu} đã cướp vào cả {hp|máu tối đa} lẫn {hp|máu hiện tại}."
   ],
   "luuy": [
-   "Nếu {mon|quái thú đó} còn ít hơn {hp|2 máu} thì chỉ cướp được bằng số máu còn lại, và hết máu thì {blood|bị hạ gục}."
+   "Nếu {foe|quái thú đó} còn ít hơn {hp|2 máu} thì chỉ cướp được bằng số máu còn lại, và hết máu thì {blood|bị hạ gục}."
   ],
   "notes": [
    "Chữ lá hiện ghi \"Chịu đòn vật lý, để cướp 2 máu tối đa\", nhưng code (duel.ts, hoa-an-thit-nguoi) cho bấm chọn 1 quái địch bất kỳ để cướp, không cần bị đánh. Tôi viết theo code. CHỜ chủ game xác nhận chữ lá hay code mới đúng.",
    "Chưa ghi các luật chung: lượt đầu không nhắm đối thủ được, dùng xong hoa tính là đã hành động."
   ]
+ },
+ "rong-phun-hoa-cau": {
+  "lines": [
+   "## Lộ diện",
+   "{act|Tiêu hao} {mana|0 mana} để {act|làm lộ diện} {foe|tất cả quái thú dự bị của đối thủ}.",
+   "## Hoả cầu",
+   "{act|Tiêu hao} {mana|1 mana} để {act|phóng} cầu lửa: giảm {mdef|1 thủ phép} và {skill|gây 3 sát thương phép} lên {foe|1 kẻ địch} hoặc lên {foe|người chơi}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "chien-si-gam-nham": {
+  "lines": [
+   "## Khiên thú sĩ",
+   "Khi đang ở {act|trạng thái phòng thủ}, bạn {act|tiêu hao} {mana|1 mana} để {mon|Chiến sĩ gặm nhắm} tăng {turn|gấp đôi} {def|thủ} và {mdef|thủ phép}, đồng thời tăng thêm {hp|2 máu tối đa}."
+  ],
+  "luuy": [],
+  "notes": [
+   "Chữ lá viết \"tăng gấp đôi phòng ngự\". Theo luật dự án phòng ngự là cả thủ và thủ phép, nên tôi viết cả hai."
+  ]
+ },
+ "yeu-tinh-chuc-phuc": {
+  "lines": [
+   "## Lời chúc phúc của tinh linh",
+   "Khi {mon|Yêu tinh chúc phúc} đang {place|trên sân}, các {ally|quái thú khác của bạn} được tăng {def|1 thủ} và {mdef|1 thủ phép}.",
+   "## Hỗ công",
+   "{act|Tiêu hao} {mana|1 mana} để hỗ trợ {ally|1 đồng minh}: {atk|đòn kế tiếp} của {ally|đồng minh đó} được tăng {turn|3 công}, {def|1 thủ} và {skill|3 sát thương phép}.",
+   "Hiệu ứng hết khi {atk|đòn đó} xong, hoặc {turn|hết lượt}.",
+   "## Hộ thủ",
+   "{act|Tiêu hao} {mana|1 mana}. Khi {foe|đối thủ tấn công người chơi hoặc 1 quái thú của bạn}, bạn có thể hồi {hp|3 máu} và tăng {def|1 thủ}, {mdef|1 thủ phép} cho {ally|quái thú} đang {act|lao ra đỡ đòn} hoặc {foe|đang bị nhắm đến}."
+  ],
+  "luuy": [],
+  "notes": [
+   "Chữ lá Hỗ công chỉ ghi \"+1 thủ\" nên tôi giữ \"1 thủ\"; Lời chúc phúc và Hộ thủ ghi \"phòng ngự\" nên tôi viết cả thủ và thủ phép."
+  ]
+ },
+ "mo-voi-ma-mut": {
+  "lines": [
+   "## Nguyền rủa",
+   "{act|Tiêu hao} {mana|1 mana}: {mon|Mộ voi ma mút} {blood|hy sinh} và {act|dùng} lượng {hp|máu hiện tại} của mình để {atk|tấn công} {foe|1 quái thú của đối phương}.",
+   "Sau đó nó {act|bào mòn} {foe|quái thú đó} qua từng lượt bằng {tru|1 sát thương chuẩn} ({turn|gấp đôi} khi đến {turn|lượt của đối phương}), cho đến khi {foe|nó} {blood|gục ngã}.",
+   "## Ác linh",
+   "Khi {blood|hy sinh} trong chiến đấu, {mon|Mộ voi ma mút} cũng tự kích hoạt {act|bào mòn}, nhưng chỉ {act|duy trì} {turn|2 lượt}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "ong-khong-lo": {
+  "lines": [
+   "## Kim châm tê liệt",
+   "{act|Tiêu hao} {mana|1 mana} để {mute|gây tê liệt} 1 quái thú {turn|trong 5 lượt}."
+  ],
+  "luuy": [],
+  "notes": [
+   "Chữ lá chỉ ghi \"1 quái thú\", không nói rõ quái đồng minh hay quái địch, nên tôi để màu thường. Chờ chủ game xác nhận."
+  ]
+ },
+ "linh-chien-da-khong-lo": {
+  "lines": [
+   "## Tường thành",
+   "{skill|Nội tại}: khi {mon|Lính chiến đá khổng lồ} đang {place|trên sân}, {foe|quái thú địch} {mute|không thể chọn mục tiêu tấn công} nào khác ngoài nó.",
+   "{skill|Nội tại}: với mỗi {atk|đợt công kích}, {def|thủ} và {mdef|thủ phép} của nó giảm đi 1."
+  ],
+  "luuy": [],
+  "notes": [
+   "Chữ lá viết \"phòng ngự của ta giảm đi 1\"; theo luật dự án tôi viết cả thủ và thủ phép."
+  ]
+ },
+ "khung-long-vay-kiem": {
+  "lines": [
+   "## Vãy phá giáp",
+   "Khi {atk|giáp lá cà} với {foe|quái thú địch}, {mon|Khủng long vãy kiếm} làm giảm {def|2 thủ} của nó."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "tinh-linh-dan-hac": {
+  "lines": [
+   "## Tiếng nhạc du dương",
+   "Khi {act|được triệu hồi}, {mon|Tinh linh đàn hạc} {act|trao} {mana|2 mana} vào {place|mộ mana} của bạn.",
+   "{turn|Đầu mỗi lượt của bạn}, bạn nhận thêm {mana|1 mana}."
+  ],
+  "luuy": [],
+  "notes": [
+   "Chữ lá không nói rõ \"Đầu mỗi lượt\" có cần còn Tinh linh đàn hạc trên sân hay không. Tôi giữ nguyên, chưa thêm điều kiện."
+  ]
+ },
+ "sua-hut-ma-phap": {
+  "lines": [
+   "## Phản phép",
+   "Khi {foe|bất kỳ quái thú nào tấn công phép thuật} vào nó, {mon|Sứa hút ma pháp} {act|tiêu diệt} ngay {foe|quái thú đó}."
+  ],
+  "luuy": [
+   "{atk|Tấn công phép thuật} là đòn tấn công có {skill|nhiều sát thương phép hơn}."
+  ],
+  "notes": [
+   "Chữ lá ghi \"nhiều dame phép thuật hơn\" mà không nói hơn cái gì. Tôi giữ nguyên ý, chưa tự thêm \"hơn sát thương vật lý\"."
+  ]
+ },
+ "kraken": {
+  "lines": [
+   "## Đắm tàu",
+   "Khi {foe|bất kỳ quái thú nào tấn công vật lý} vào nó, {mon|Kraken} {act|tiêu diệt} ngay {foe|quái thú đó}."
+  ],
+  "luuy": [
+   "{atk|Tấn công vật lý} là đòn tấn công có {skill|nhiều sát thương vật lý hơn}."
+  ],
+  "notes": [
+   "Giống Sứa hút ma pháp: chữ lá không nói hơn cái gì, tôi giữ nguyên."
+  ]
+ },
+ "nang-va-gio": {
+  "lines": [
+   "## Gió dịu đi",
+   "Khi đang {act|ẩn mình} và {foe|bị nhắm đến bởi 1 quái thú}, {mon|Nắng và gió} {act|chặn} {atk|đòn tấn công đó}, {act|thổi bay} {mana|1 ngọc mana} và {mana|1 mana} trong {place|mộ} của {foe|đối thủ}.",
+   "## Nắng ấm lên",
+   "{act|Tiêu hao} {mana|2 mana} để {tru|gây 1 sát thương chuẩn} lên toàn bộ quái thú {place|trên sân} và người chơi hai bên. Đồng thời trả lại {mana|1 mana} sau khi {act|thi triển} thành công."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "rua-may-ban-da": {
+  "lines": [
+   "## Pháo kích",
+   "{act|Tiêu hao} {mana|1 mana}: {act|dùng} {ally|1 quái thú} đang {place|trên sân} của mình làm đạn pháo.",
+   "{tru|Gây sát thương chuẩn} bằng {turn|65%} {hp|máu} của {ally|quái thú đó} cộng với số sao của nó, lên 1 mục tiêu (quái thú, người chơi hoặc tường thành)."
+  ],
+  "luuy": [],
+  "notes": [
+   "Chữ lá chỉ ghi \"1 mana\", không có chữ \"Tiêu hao\". Tôi thêm \"Tiêu hao\" cho giống các lá khác, chờ chủ game xác nhận."
+  ]
+ },
+ "kazura": {
+  "lines": [
+   "## Săn bắt vì bạn",
+   "Khi {atk|tấn công}, {skill|sát thương} ăn vào {hp|máu} của mục tiêu sẽ được hồi cho {mon|Kizuran}. Phần {skill|sát thương dư} thì hồi cho {mon|Kazura}.",
+   "## Ngủ đông",
+   "{mon|Kazura} {mute|không thể bị chọn làm mục tiêu tấn công} và cũng {mute|không thể làm gì} {turn|trong 2 lượt đầu} {act|ra sân}."
+  ],
+  "luuy": [
+   "Điểm số phía trên là số {hp|máu ảo} mà {mon|Kazura} hiện có (do {mon|Kizuran} kiếm được)."
+  ],
+  "notes": []
+ },
+ "kizuran": {
+  "lines": [
+   "## Chịu đòn vì bạn",
+   "{skill|Sát thương} {mon|Kizuran} nhận được biến thành {act|điểm tích luỹ}. Điểm này tạo thành giáp ảo cho {mon|Kazura}, giúp hắn tự tin hơn khi giao tranh.",
+   "## Số cam",
+   "Đây là điểm do {mon|Kazura} kiếm được, nó sẽ hồi máu cho {mon|Kizuran}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "ke-giam-ho-linh-hon": {
+  "lines": [
+   "## Phẫn nộ",
+   "Mỗi {hp|3 máu} {ally|người chơi} đã {blood|mất}, {mon|Kẻ giám hộ linh hồn} tăng {hp|vĩnh viễn 1 máu tối đa}. Chỉ số đã tăng thì không mất.",
+   "## Kiếm hấp thụ linh hồn",
+   "Khi {atk|tấn công}, có thể {blood|hiến tế} {hp|2 máu} của {ally|người chơi} để tăng {turn|1 công}, {def|1 thủ}, {mdef|1 thủ phép} và {hp|1 máu tối đa} {turn|trong giao tranh}.",
+   "{turn|Mỗi lần} về sau, {blood|hiến tế} thêm {hp|1 máu}; bù lại, cứ mỗi máu {blood|hiến tế} thêm thì nhận thêm {turn|1 công} và {hp|1 máu tối đa}, ngoài các buff đã nhận.",
+   "Mỗi {skill|sát thương} gây được vào mục tiêu sẽ hồi {hp|1 máu} cho {ally|người chơi}."
+  ],
+  "luuy": [],
+  "notes": [
+   "Chữ lá viết \"1 điểm phòng ngự\"; theo luật dự án tôi viết cả thủ và thủ phép."
+  ]
+ },
+ "qua-trung-sinh-menh": {
+  "lines": [
+   "## Sinh mệnh mới",
+   "{act|Tiêu hao} {mana|1 mana} (lần đầu; các lần sau {mana|0 mana}), bạn {blood|bỏ} {ally|1 lá bài} bạn {act|chọn} {place|trên tay}, {foe|đối phương} {blood|bỏ} {foe|1 lá ngẫu nhiên}, sau đó cả hai bên đều {act|rút} 1 lá bài.",
+   "Nếu đây là lần đầu kích hoạt {skill|Sinh mệnh mới} thì bạn {act|rút} thêm {ally|1 lá}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "tu-than-cua-nhung-la-bai": {
+  "lines": [
+   "## Gặt hồn",
+   "{skill|Nội tại}: {act|tiêu hao} {mana|1 mana} để {atk|tấn công}. Khi {atk|tấn công} trúng {foe|người chơi đối thủ}, {foe|đối thủ} phải {blood|huỷ} {foe|1 lá ngẫu nhiên} {place|trên tay}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "dong-ho-kho-doan": {
+  "lines": [
+   "## Tiktok",
+   "Khi {act|ra sân}, bạn {act|chọn} 1 trong 2 trạng thái: {mon|Đồng hồ hung bạo} hoặc {mon|Đồng hồ mỏng manh}.",
+   "Đồng hồ {act|tự chuyển đổi} trạng thái mỗi {turn|2 lượt}.",
+   "{mon|Đồng hồ hung bạo}: {turn|5 công}, {def|0 thủ}, {mdef|0 thủ phép}, {hp|6 máu}, {atk|ra đòn} bằng {atk|đòn đánh phép}.",
+   "{mon|Đồng hồ mỏng manh}: {turn|0 công}, {def|0 thủ}, {mdef|0 thủ phép}, {hp|1 máu}."
+  ],
+  "luuy": [
+   "Khi {hide|bị úp}, đồng hồ không tự chuyển đổi trạng thái và mặc định ở trạng thái {mon|hung bạo}."
+  ],
+  "notes": [
+   "Ba lá Đồng hồ (khó đoán, hung bạo, mỏng manh) dùng chung một chữ lá nên ba bản viết giống nhau."
+  ]
+ },
+ "dong-ho-hung-bao": {
+  "lines": [
+   "## Tiktok",
+   "Khi {act|ra sân}, bạn {act|chọn} 1 trong 2 trạng thái: {mon|Đồng hồ hung bạo} hoặc {mon|Đồng hồ mỏng manh}.",
+   "Đồng hồ {act|tự chuyển đổi} trạng thái mỗi {turn|2 lượt}.",
+   "{mon|Đồng hồ hung bạo}: {turn|5 công}, {def|0 thủ}, {mdef|0 thủ phép}, {hp|6 máu}, {atk|ra đòn} bằng {atk|đòn đánh phép}.",
+   "{mon|Đồng hồ mỏng manh}: {turn|0 công}, {def|0 thủ}, {mdef|0 thủ phép}, {hp|1 máu}."
+  ],
+  "luuy": [
+   "Khi {hide|bị úp}, đồng hồ không tự chuyển đổi trạng thái và mặc định ở trạng thái {mon|hung bạo}."
+  ],
+  "notes": [
+   "Ba lá Đồng hồ dùng chung một chữ lá."
+  ]
+ },
+ "dong-ho-mong-manh": {
+  "lines": [
+   "## Tiktok",
+   "Khi {act|ra sân}, bạn {act|chọn} 1 trong 2 trạng thái: {mon|Đồng hồ hung bạo} hoặc {mon|Đồng hồ mỏng manh}.",
+   "Đồng hồ {act|tự chuyển đổi} trạng thái mỗi {turn|2 lượt}.",
+   "{mon|Đồng hồ hung bạo}: {turn|5 công}, {def|0 thủ}, {mdef|0 thủ phép}, {hp|6 máu}, {atk|ra đòn} bằng {atk|đòn đánh phép}.",
+   "{mon|Đồng hồ mỏng manh}: {turn|0 công}, {def|0 thủ}, {mdef|0 thủ phép}, {hp|1 máu}."
+  ],
+  "luuy": [
+   "Khi {hide|bị úp}, đồng hồ không tự chuyển đổi trạng thái và mặc định ở trạng thái {mon|hung bạo}."
+  ],
+  "notes": [
+   "Ba lá Đồng hồ dùng chung một chữ lá."
+  ]
+ },
+ "doi-mat-tran-giu": {
+  "lines": [
+   "## Giải giới",
+   "{act|Tiêu hao} {mana|1 mana}, {act|chọn} {foe|1 quái thú địch} và {mute|vô hiệu hoá} nó {turn|trong lượt này}."
+  ],
+  "luuy": [
+   "{foe|Quái thú bị vô hiệu hoá} không kích hoạt được bất kỳ skill nào, bị loại bỏ hết tất cả buff và quay về hình dạng ban đầu."
+  ],
+  "notes": []
+ },
+ "chien-binh-ky-nhong": {
+  "lines": [
+   "## Linh hoạt",
+   "Khi {foe|bị nhắm đến bởi} {skill|sát thương từ 5 trở lên}, {mon|Chiến binh kỳ nhông} tăng {act|khả năng né} {atk|đòn đó} lên 65%."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "hiep-si-cua-vua": {
+  "lines": [
+   "## Khiên",
+   "Trước lần nhận {skill|sát thương} đầu tiên {turn|trong lượt}, nó tăng {def|4 thủ} hoặc {mdef|4 thủ phép} tuỳ loại {skill|sát thương} sắp nhận.",
+   "## Kiếm",
+   "{act|Tiêu hao} {mana|1 mana} để tăng {turn|3 công} khi {atk|tấn công}."
+  ],
+  "luuy": [],
+  "notes": [
+   "Chữ lá viết \"+4 thủ hoặc thủ phép\"; tôi hiểu là cộng 4 vào đúng loại phòng ngự tương ứng với loại sát thương."
+  ]
+ },
+ "hiep-si-cua-hau": {
+  "lines": [
+   "## Khiên",
+   "Trước lần nhận {skill|sát thương} đầu tiên {turn|trong lượt}, nó tăng {def|4 thủ} hoặc {mdef|4 thủ phép} tuỳ loại {skill|sát thương} sắp nhận.",
+   "## Kiếm",
+   "{act|Tiêu hao} {mana|1 mana} để tăng {turn|3 công} khi {atk|tấn công}."
+  ],
+  "luuy": [],
+  "notes": [
+   "Giống Hiệp sĩ của vua: chung chữ lá."
+  ]
+ },
+ "my-dieu-nhan": {
+  "lines": [
+   "## Giảo hoạt",
+   "Khi {act|được triệu hồi} và khi bắt đầu {turn|mỗi lượt đấu thứ 3} (không tính lượt {act|triệu hồi}), bạn {act|tạo} 1 {spell|lá phép của chính cô ấy} {place|trên tay}.",
+   "## Giáp và Vuốt",
+   "{spell|Phép phản ứng} {mana|1 mana}. Khi {foe|bị đòn đánh thường nhắm vào}, {act|chọn} 1 {mon|Harpie Lady} để phát động: {act|huỷ} {atk|đòn nhắm đến} {mon|Harpie Lady} đó. Đồng thời tăng vĩnh viễn {def|1 thủ}, ban cho cô ấy {atk|đòn đánh phép} tạm thời và {act|trả đòn} ngay lập tức (nếu phía sau còn đòn trả đòn khác thì huỷ luôn {atk|đòn đó}).",
+   "## Thổi bay",
+   "{spell|Phép chậm} {mana|1 mana}. {act|Chọn} 1 {mon|Harpie Lady}, {act|huỷ} {foe|1 lá phép ngẫu nhiên} {place|trên tay} của {foe|đối thủ}.",
+   "## Mê hoặc",
+   "{spell|Phép chậm} {mana|0 mana}. {act|Chọn} 1 {mon|Harpie Lady} phát động phép, {act|tiêu hao} {mana|0 mana}, {act|kích động} {foe|1 quái thú địch} {atk|tấn công} 1 {ally|đồng minh} phe bạn (được {act|dùng} lên chính cô ấy).",
+   "## Roi điện",
+   "{spell|Phép phản ứng} {mana|1 mana}. Khi {mon|Harpie Lady} {foe|bị skill của 1 quái thú nhắm tới}, {act|chọn} {mon|Harpie Lady} đó để {act|dùng} phép này: {act|huỷ} {atk|đòn đó}, tăng vĩnh viễn {turn|1 công} và {act|trả đòn} ngay trực tiếp lên {foe|kẻ ra đòn} (huỷ luôn đòn trả đòn của cô ấy ở phía sau, nếu có).",
+   "## Càng xinh đẹp",
+   "{turn|Mỗi lần} bạn {act|chọn} {mon|Harpie Lady} làm mục tiêu, cô ấy được tăng {turn|1 công} và {hp|1 máu tối đa} {turn|trong 3 lượt}, và {hp|hồi 1 máu}.",
+   "## Tiến hoá",
+   "Khi cô ấy {act|thi triển} {turn|4 hành động}, cô ấy {evo|tiến hoá}."
+  ],
+  "luuy": [
+   "Các {spell|lá phép} này bị {blood|loại bỏ} khi không còn {mon|Harpie Lady} nào {place|trên sân}. {mon|Harpie Lady} bị chọn làm mục tiêu của các lá phép này {mute|không thể hành động} {turn|trong lượt đó}; {mon|Harpie Lady} đã hành động rồi thì {mute|không thể bị chọn} làm mục tiêu."
+  ],
+  "notes": [
+   "Chữ Tiến hoá của lá chỉ ghi \"Khi cô ấy thi triển 4 hành động\"; tôi thêm \"cô ấy tiến hoá\" cho đủ câu, chờ chủ game xác nhận.",
+   "Roi điện: chữ lá ghi \"huỷ đòn trả đòn của cô ấy sau đó nữa, nếu có\", câu hơi khó hiểu, tôi viết sát ý nhất có thể. Chờ chủ game xác nhận."
+  ]
+ },
+ "khong-lo-mac-giap": {
+  "lines": [
+   "## Đập phá",
+   "{atk|Đòn đánh thường} chủ động của {mon|Khổng lồ mặc giáp} {act|tiêu hao} {mana|1 mana}. Những lần đánh bị động thì không tốn {mana|mana}.",
+   "Sau mỗi {atk|đòn đánh thường}, nó tăng {turn|vĩnh viễn 1 công}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "phu-thuy-tap-su": {
+  "lines": [
+   "## Cầu sấm",
+   "{act|Tiêu hao} {mana|1 mana} để {skill|gây sát thương phép} bằng 3 cộng với {ally|số sao hiện có của bạn}, lên {foe|đối thủ} hoặc lên {foe|1 quái thú địch}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "te-giac-hieu-thang": {
+  "lines": [
+   "## Vào đây",
+   "{mon|Tê giác hiếu thắng} nhận {hp|1 máu vĩnh viễn} trước {turn|mỗi lần} nhận {skill|sát thương}, và mỗi khi {act|hạ gục} {foe|1 kẻ địch}.",
+   "## Tiến hoá",
+   "Khi {act|tích luỹ đủ} {skill|8 sát thương} từ các lần {atk|ra đòn}, {mon|Tê giác hiếu thắng} tự động {act|tiêu hao} {mana|1 mana} và {evo|tiến hoá} thành {ally|dạng tiếp theo}. Sau khi {evo|tiến hoá} xong, nó {act|di chuyển} lên {place|hàng phía trước}."
+  ],
+  "luuy": [],
+  "notes": []
  }
 };
 
