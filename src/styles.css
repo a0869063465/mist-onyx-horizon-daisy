@@ -15314,3 +15314,30 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 /* Chủ game 02/12: icon mana/sao nằm trong dòng "Cần N … để triệu hồi" (stage-none). */
 .stage-none .stage-need { display: inline-block; vertical-align: middle; width: calc(3 * var(--cqw)); height: calc(3 * var(--cqw)); }
 .stage-none .stage-need-star { font-style: normal; color: #ffd76a; text-shadow: 0 0 6px rgba(255, 200, 80, 0.8); }
+
+/* Chữ lá tô theo vai trò (src/lib/card-tags.ts, màu lấy từ sổ duyệt chữ lá). */
+.msheet-desc b.ink-t-mon { color: #ff8a00; }
+.msheet-desc b.ink-t-hide { color: #9a9a9a; }
+.msheet-desc b.ink-t-spell { color: #ff4f93; }
+.msheet-desc b.ink-t-skill { color: #3ec6ff; }
+.msheet-desc b.ink-t-mana { color: #9ef4ff; }
+.msheet-desc b.ink-t-atk, .msheet-desc b.ink-t-foe { color: #ff4d4d; }
+.msheet-desc b.ink-t-phys { color: #ffe14a; }
+.msheet-desc b.ink-t-ward { color: #c084fc; }
+.msheet-desc b.ink-t-tru { color: #d6d6d6; }
+.msheet-desc b.ink-t-star1 { color: #3ddc6a; }
+.msheet-desc b.ink-t-star2 { color: #ffe14a; }
+.msheet-desc b.ink-t-star3 { color: #ff3b3b; }
+.msheet-desc b.ink-t-star4 { color: #b44dff; }
+.msheet-desc b.ink-t-turn { color: #ff7a1a; }
+.msheet-desc b.ink-t-def { color: #ffbe0b; }
+.msheet-desc b.ink-t-mdef { color: #c084fc; }
+.msheet-desc b.ink-t-hp { color: #3ddc6a; }
+.msheet-desc b.ink-t-evo { color: #ff7ad9; }
+.msheet-desc b.ink-t-blood { color: #ff3b3b; }
+.msheet-desc b.ink-t-clean { color: #6fb6ff; }
+.msheet-desc b.ink-t-mute { color: #c3c8d2; }
+.msheet-desc b.ink-t-act { color: #ffd43b; }
+.msheet-desc b.ink-t-ally { color: #22b04f; }
+.msheet-desc b.ink-t-place { color: #d9a86c; }
+.msheet-desc b[class*="ink-t-"] { font-weight: 700; }
