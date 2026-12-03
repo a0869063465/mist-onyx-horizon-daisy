@@ -1156,6 +1156,240 @@ const SUMMARIES = {
   "luuy": [],
   "notes": []
  },
+ "harpie-giap-va-vuot": {
+  "lines": [
+   "Khi {foe|bị đòn đánh thường nhắm vào}, {act|chọn} {mon|1 Harpie Lady} để phát động phép.",
+   "{act|Huỷ} {atk|đòn} nhắm đến {mon|Harpie Lady} đó. Đồng thời tăng {def|vĩnh viễn 1 thủ}, ban cho cô ấy {atk|đòn đánh phép} tạm thời, và {atk|trả đòn} ngay lập tức.",
+   "(Nếu có {atk|đòn trả đòn} nữa ở phía sau thì sẽ {act|huỷ} {atk|đòn đó}.)"
+  ],
+  "luuy": [],
+  "notes": ["Chữ lá chỉ ghi \"1 thủ\" nên tôi giữ \"1 thủ\", không thêm thủ phép."]
+ },
+ "hoi-sinh-quai-thu": {
+  "lines": [
+   "Phát động khi {foe|bị 1 quái thú địch tấn công}: {act|hồi sinh} 1 quái thú đã chết của cả 2 phe, quái thú đó lập tức {act|lao ra chặn} ngay {atk|đòn tấn công}. {turn|Tồn tại tối đa 2 lượt}.",
+   "Hoặc dùng như phép chậm: {act|hồi sinh} quái thú, nó {turn|tồn tại đến 3 lượt}."
+  ],
+  "luuy": [],
+  "notes": ["Quái thú được hồi sinh có thể của cả 2 phe nên tôi để màu thường. \"Như phép chậm\" tôi giữ vì là cách dùng thứ hai, không phải nhãn tốc độ."]
+ },
+ "song-sat": {
+  "lines": [
+   "{act|Chọn} {ally|2 quái thú đồng minh} để cùng {act|nhắm} vào {foe|1 kẻ địch}.",
+   "{skill|Mỗi đợt sát thương} bị chặn bởi {def|thủ} hay {mdef|thủ phép} của {foe|kẻ địch đó} sẽ làm nó {blood|mất lớp phòng ngự đó} {turn|cho đến hết giao tranh}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "suoi-nguon-sinh-menh": {
+  "lines": [
+   "Độ bền: {turn|2 lần dùng}.",
+   "{hp|Hồi 1 máu} cho {ally|1 đồng minh}, và ban cho nó {hp|2 máu tối đa} {turn|đến hết lượt}.",
+   "Sau đó {act|đặt lại} vào {place|deck}, {act|xáo bài} và {act|rút} {ally|1 lá bài}."
+  ],
+  "luuy": [],
+  "notes": ["Chữ lá viết \"bạn cho nó 2 máu tối đa\"; tôi hiểu là \"ban cho nó\". Chờ chủ game xác nhận."]
+ },
+ "bay-thu": {
+  "lines": [
+   "Khi quái thú có {hp|máu thấp hơn 4} được {act|triệu hồi} hoặc {act|phát động tấn công}, {act|tiêu diệt} ngay nó."
+  ],
+  "luuy": [],
+  "notes": ["Nhãn \"Phản ứng\" ở đầu chữ lá tôi không ghi, theo quy ước bỏ nhãn tốc độ. Chữ lá không nói rõ quái thú bị tiêu diệt là phe nào nên tôi để màu thường."]
+ },
+ "huy-diet": {
+  "lines": [
+   "{act|Tiêu diệt} {foe|1 quái thú địch bất kỳ}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "don-cuoi-cung": {
+  "lines": [
+   "Khi {ally|1 quái của bạn} bị {blood|tiêu diệt} bởi {foe|quái thú đối phương}, kích hoạt lá bài này để {act|chọn ra} {atk|đòn} hoặc {atk|skill đơn mục tiêu} dạng {atk|trả đòn} (tức là không phản ứng được) lên {foe|quái thú đó}.",
+   "Tất cả {skill|sát thương} biến thành {tru|sát thương chuẩn}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "qua-trung-thien-su": {
+  "lines": [
+   "Phát động khi {ally|1 quái thú} {foe|bị quái thú đối phương tấn công hoặc dùng kỹ năng gây sát thương nhắm đến}: {mute|ngăn chặn} {atk|đòn tấn công} đó, và cho phép {ally|1 quái thú bị nhắm đến} được {atk|trả đòn} (dưới dạng hàng chờ)."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "hop-ma-thuat": {
+  "lines": [
+   "Khi {ally|1 quái thú đồng minh} {foe|bị nhắm đến bởi kỹ năng của đối phương}, {act|hoán đổi} vị trí của nó với {foe|1 quái thú của đối phương}, {turn|cho đến hết lượt đấu}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "mu-ma-phap": {
+  "lines": [
+   "Cần có {ally|quái} {place|trên sân}.",
+   "{act|Tạo} {spell|mũ} che {place|sân} của bạn. {foe|Đối phương} chỉ thấy mũ. Bạn vẫn thấy {ally|quái thật}.",
+   "Mũ: {turn|0 công}, {def|0 thủ}, {mdef|0 thủ phép}, {hp|1 máu}. {mute|Không điều khiển}. {mute|Không buff}.",
+   "Mũ và quái {act|đổi chỗ} khi bạn {act|triệu hồi}, và {turn|khi bắt đầu lượt chung}.",
+   "{atk|Đòn}, kỹ năng, phép trúng đúng ô quái thì vào quái; trúng ô mũ thì mũ chịu.",
+   "Hết tác dụng khi còn đúng 1 mũ che đúng 1 quái thật."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "giap-co-khi": {
+  "lines": [
+   "Khi {ally|1 quái đồng minh} {foe|bị 1 kỹ năng của quái đối phương nhắm đến}: tăng {turn|vĩnh viễn 2 công} và {mdef|2 thủ phép} cho {ally|quái thú đó}.",
+   "{turn|Trước khi đòn rơi}, nếu {turn|công} sau khi tăng cao hơn {skill|sát thương} của đòn, {act|phản nguyên đòn} về {foe|quái ra đòn}. ({skill|Sát thương} của phép chỉ tính loại sát thương cao nhất.)"
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "co-may-thoi-gian": {
+  "lines": [
+   "Khi {ally|1 quái đồng minh} bị chọn làm mục tiêu của phép, kỹ năng hoặc {atk|đòn đánh thường}: đưa quái đó về trạng thái ở {turn|đầu 3 lượt chung trước}.",
+   "(Nếu nó được {act|triệu hồi} sau mốc đó thì về đúng trạng thái lúc vừa {act|triệu hồi}.)"
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "ke-dao-mo": {
+  "lines": [
+   "{act|Đào lại} {foe|1 quái thú hoặc phép của đối phương} đã rời sân.",
+   "Bấm Use, chọn trong bảng quái hoặc phép, rồi bấm OK.",
+   "Lá này {blood|biến mất}. Quái vào {place|dự bị}, phép {place|lên tay}.",
+   "{foe|Đối thủ} không thấy mình vừa làm gì.",
+   "Bản sao lúc dùng tốn thêm {mana|1 ngọc} trên quả cầu.",
+   "Lá {mana|3 ngọc} thì quả cầu trả 3 và bình trả thêm 1."
+  ],
+  "luuy": [],
+  "notes": ["\"Ngọc\" tôi tô màu mana, chưa chắc. Chờ chủ game xác nhận."]
+ },
+ "virus-an-mon": {
+  "lines": [
+   "Chỉ dùng được khi {star1|quái 1 sao} {foe|đang bị nhắm đến} và {blood|bị hạ gục}. {spell|Virus} sẽ {act|ăn mòn} dần các {foe|quái thú cấp cao} ({star3|từ 3 sao trở lên}) trong {place|bộ bài} {foe|đối thủ}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "thu-hoi-quai-thu": {
+  "lines": [
+   "{act|Thu} {ally|quái trên sân} và {ally|quái dự bị} về {place|bộ quái}. (Không tính token và bản sao.)",
+   "{ally|Phép đang cầm} về {place|bộ phép}.",
+   "{act|Rút} phép đúng số lá vừa thu. {act|Rút} quái dự bị đúng tổng số quái vừa thu.",
+   "{act|Chọn} quái {act|ra sân} đúng số quái đã thu {place|trên sân}. Mỗi con không vượt sao của một quái đã thu.",
+   "(Quái {star4|4 sao} tốn thêm {mana|1 mana}.)"
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "thanh-guom-anh-sang": {
+  "lines": [
+   "{mute|Ngăn} {foe|tất cả quái thú đối phương tấn công} {turn|trong 5 lượt}.",
+   "Làm {act|hiện hình} {hide|tất cả quái thú} {act|đang ẩn mình} đúng số lượt trên ô đếm. Hết thì ẩn lại."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "ngan-chan-phong-ngu": {
+  "lines": [
+   "{mute|Ngăn} 1 quái thú tham gia {act|phòng ngự} hoặc được {act|che chắn}."
+  ],
+  "luuy": [],
+  "notes": ["Chữ lá không nói rõ quái thú bị ngăn là phe nào nên tôi để màu thường."]
+ },
+ "vong-xoay-bao-ho": {
+  "lines": [
+   "{mute|Ngăn chặn} {atk|đòn tấn công}, và buộc {foe|đối thủ} {act|kết thúc ngay lượt}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "hoan-doi": {
+  "lines": [
+   "Khi {ally|1 quái thú đồng minh} {foe|bị tấn công hoặc nhắm đến}, {act|chọn} 1 quái thú khác {place|trên sân} hoặc {place|trên tay} (đủ điều kiện để {act|triệu hồi}) rồi {act|hoán đổi} với nó."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "mua-ma-thuat": {
+  "lines": [
+   "{hp|Hồi phục 2 máu} cho {ally|tất cả đồng minh}. {act|Giải trừ} tất cả {mute|trạng thái bất lợi}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "phuc-kich": {
+  "lines": [
+   "Khi {foe|bị tấn công}, {act|chặn} {atk|đòn} trước.",
+   "{act|Chọn} 1 quái thú bất kỳ. Quái đó tăng {turn|2 công} {turn|trong đòn này} và {skill|gây sát thương giáp lá cà} lên {foe|quái đang tấn công}, mà không bị {atk|phản đòn}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "phan-nguyen": {
+  "lines": [
+   "Dùng để {act|dịch chuyển} {mute|lời nguyền} đã bị {foe|đối phương} gây ra, lên 1 mục tiêu khác về lại phía {foe|đối thủ}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "hap-thu-ma-phap": {
+  "lines": [
+   "{act|Hấp thu} {spell|lá phép} đang {act|thi triển}. {mute|Không nuốt} kỹ năng quái thú."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "sung-loi-pha": {
+  "lines": [
+   "{act|Gắn} {spell|sừng} cho {ally|quái} không phải dạng người, thiên thần hay thiên sứ.",
+   "Kỹ năng của quái giữ nguyên. {atk|Đòn đánh thường} thành kỹ năng {spell|Sấm lôi phá}.",
+   "{turn|Lượt gắn sừng}, {turn|lần} {atk|đánh thường} vào {foe|quái địch đầu tiên} được chọn {spell|Lan} hoặc {skill|+3 sát thương}.",
+   "{spell|Lan}: {skill|phép tối đa 4} và {act|lan} sang {foe|quái khác}.",
+   "{skill|+3}: {skill|phép tối đa 8}.",
+   "{turn|Sau} {atk|đòn đó}, các {atk|đòn đánh thường} sau đó biến {turn|công} thành {skill|sát thương phép} mà không tốn {mana|mana}."
+  ],
+  "luuy": [],
+  "notes": ["Chữ lá viết \"được chọn đánh Lan hoặc +3 sát thương\"; tôi giữ ý đó, chưa chắc tô \"Lan\" hồng là đúng. Chờ chủ game xác nhận."]
+ },
+ "vong-nguyen-rua-ac-ma": {
+  "lines": [
+   "{act|Chặn} {atk|đòn tấn công} hoặc {atk|skill gây sát thương} của {foe|quái thú}, và {mute|nguyền} {foe|quái đó}. {skill|Sát thương} nó gây ra còn {turn|một nửa}, {turn|vĩnh viễn}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "soi-xich-dia-nguc": {
+  "lines": [
+   "{mute|Khống chế} 1 quái thú {turn|trong 2 lượt} và làm {def|thủ} cùng {mdef|thủ phép} về 0."
+  ],
+  "luuy": [],
+  "notes": ["Chữ lá viết \"phòng ngự về 0\"; theo luật dự án tôi viết cả thủ và thủ phép. Chữ lá không nói rõ quái thú bị khống chế là phe nào nên tôi để màu thường."]
+ },
+ "la-chan-phan-don": {
+  "lines": [
+   "{atk|Phản đòn} {foe|kỹ năng đang nhắm mình} sang {foe|1 kẻ địch bất kỳ}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "guong-phong-ho": {
+  "lines": [
+   "{act|Tạo} {ward|rào chắn} {mute|ngăn} {atk|đòn tấn công giáp lá cà}, {act|cướp} {turn|1/2 mọi chỉ số} của {foe|quái thú đang tấn công}.",
+   "Là phép {turn|vĩnh viễn}. Nếu không {act|tái kích hoạt} {turn|trong 3 lượt kế tiếp} sẽ bị {blood|loại bỏ}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "sam-set-tan-the": {
+  "lines": [
+   "{tru|Gây sát thương chuẩn} bằng 2 cộng với {ally|số sao hiện có của bạn}, lên {foe|tất cả quái thú địch}."
+  ],
+  "luuy": [],
+  "notes": ["Chữ lá viết \"2 + (số sao hiện có của bạn)\"; tôi viết thành lời. Chờ chủ game xác nhận."]
+ },
  "chien-binh-rong": {
   "lines": [
    "## Vảy rồng",

@@ -105,3 +105,5 @@ Rà 20 phép mới nhất (03/12, soát từng câu): thêm "đòn" (atk) ở Ro
 Vụ 55 (03/12, chủ game, Harpie Roi điện): "huỷ đòn" (đòn tấn công/trả đòn bị chặn) là HÀNH ĐỘNG nên "huỷ" vàng ở mọi chỗ, không đỏ. Chỉ "huỷ/bỏ lá phép, lá bài của đối thủ" mới đỏ mất mát. Nguyên tắc rút ra: cùng từ "huỷ" phải đồng màu trong cùng nhóm đối tượng; đối tượng là đòn thì vàng, là lá bài thì đỏ.
 
 Vụ 56 (03/12, chủ game chốt phương án 1): hành động do PHE ĐỊCH làm tô đỏ trọn cụm cùng chủ thể ("1 quái địch tấn công", "họ phát động tấn công"), không vàng. Vàng chỉ cho hành động của bên mình. Nguyên tắc rút ra: màu hành động theo chủ thể; chủ thể địch thì cả cụm đỏ.
+
+Lô 29 phép còn lại (03/12, chủ game "làm nốt tất cả"): trừ 9 lá môi trường đã ẩn khỏi game. Quy tắc áp: bỏ nhãn tốc độ ("Phản ứng."); phe không rõ thì để thường và ghi Ghi chú (Hồi sinh, Ngăn chặn phòng ngự, Sợi xích, Bẫy thú); "ngọc" của Kẻ đào mộ tô mana (chưa chắc); "Lan"/"Sấm lôi phá" hồng.
