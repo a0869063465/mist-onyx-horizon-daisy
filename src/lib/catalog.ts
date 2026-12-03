@@ -645,6 +645,19 @@ export const MONSTERS: MonsterCard[] = [
     "since": "2026-11-29"
   },
   {
+    "id": "tieu-quy-tinh-nghich",
+    "name": "Tiểu quỷ tinh nghịch",
+    "stars": 2,
+    "gems": 1,
+    "skill": "__**Rình rập**__\nKhi đến lượt đối thủ, mỗi hành động của hắn có xác suất 25% dính bẫy (triệu hồi, rút bài, tấn công, dùng phép, dùng skill). Khi dính bẫy, ta tự phát động tấn công siêu tốc vào quái thú có máu nhỏ nhất trên sân đấu (không thì vào chính người chơi)",
+    "atk": 4,
+    "def": 0,
+    "mdef": 0,
+    "hp": 3,
+    "art": "tieu-quy-tinh-nghich",
+    "since": "2026-12-03"
+  },
+  {
     "id": "qua-trung-sinh-menh",
     "name": "Quả trứng sinh mệnh",
     "stars": 2,
