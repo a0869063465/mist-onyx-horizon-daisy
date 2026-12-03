@@ -999,6 +999,163 @@ const SUMMARIES = {
   "luuy": [],
   "notes": []
  },
+ "tan-cong-than-toc": {
+  "lines": [
+   "{act|Chọn} {ally|1 quái thú đồng minh} để {act|tấn công} {foe|1 quái thú địch}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "trai-tim-thien-su": {
+  "lines": [
+   "{act|Giải trừ} mọi {mute|khống chế} và {mute|trạng thái bất lợi}, {hp|hồi đầy máu} cho mục tiêu.",
+   "Nếu mục tiêu {foe|đang bị nhắm đến}, ban cho nó khả năng {spell|Bất khả xâm phạm} {turn|đến khi kết thúc hàng chờ}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "dau-an-phuong-hoang": {
+  "lines": [
+   "{act|Rút} {ally|1 lá quái thú mạnh nhất trong bộ bài} dưới dạng {spell|Tan rã} ({mute|không dùng sẽ mất} {turn|khi hết lượt}).",
+   "Nếu bạn {act|triệu hồi} {ally|quái thú này} {turn|ở lượt đối thủ}, {turn|trước khi} họ {act|phát động tấn công} {turn|lần đầu tiên}, {ally|quái thú đó} nhận {hp|4 máu tối đa} {turn|trong 3 lượt}."
+  ],
+  "luuy": [],
+  "notes": ["\"Tan rã\" tôi tô hồng như tên keyword, chưa chắc. Chờ chủ game xác nhận."]
+ },
+ "guong-ky-uc": {
+  "lines": [
+   "{act|Tạo bản sao} của {ally|1 đồng minh} đã {blood|hy sinh} {place|lên tay}.",
+   "Nếu đó là {star3|quái thú từ 3 sao trở lên}, phải {act|tiêu hao thêm} {mana|1 mana}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "roi-dien": {
+  "lines": [
+   "Khi {ally|1 quái thú đồng minh} bị {foe|skill của 1 quái thú} nhắm tới, {act|chọn} {foe|quái đó} để phát động phép này và {act|huỷ} đòn.",
+   "Tăng cho {ally|quái thú đồng minh đó} {turn|vĩnh viễn 1 công} và {atk|trả đòn} ngay trực tiếp lên {foe|kẻ ra đòn}.",
+   "({blood|Huỷ} {atk|đòn trả đòn} của {ally|quái đồng minh} {turn|sau đó nữa}, nếu có.)"
+  ],
+  "luuy": [],
+  "notes": ["Chữ lá có lỗi gõ (\"huỷ đòn. tăng\", \"đông minh\"); tôi viết lại cho đúng câu. Chờ chủ game xác nhận."]
+ },
+ "me-hoac": {
+  "lines": [
+   "{act|Chọn} {ally|1 quái thú} phát động phép, {act|tiêu hao} {mana|0 mana}, {act|kích động} {foe|1 quái địch} {act|tấn công} vào {ally|1 đồng minh phe ta} (kể cả quái phát động).",
+   "Các {atk|đòn đánh} và {atk|skill trả đòn} {turn|sau đó} hoàn toàn không tốn thêm {mana|mana}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "thoi-bay": {
+  "lines": [
+   "{act|Chọn} {ally|1 quái thú} để phát động.",
+   "{blood|Huỷ} {foe|2 lá phép ngẫu nhiên} {place|trên tay} {foe|đối thủ}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "giap-va-vuot": {
+  "lines": [
+   "Khi {ally|1 quái thú} {foe|bị đòn đánh thường nhắm vào}, {act|chọn} {ally|quái thú đó} để phát động phép.",
+   "{blood|Huỷ} đòn nhắm đến {ally|quái thú đó}. Đồng thời tăng {def|vĩnh viễn 1 thủ}, ban cho nó {atk|đòn đánh phép} tạm thời, và {atk|trả đòn} ngay lập tức.",
+   "(Nếu có {atk|đòn trả đòn} nữa ở phía sau thì sẽ {blood|huỷ} {atk|đòn đó}.)"
+  ],
+  "luuy": [],
+  "notes": ["Chữ lá chỉ ghi \"1 thủ\" nên tôi giữ \"1 thủ\", không thêm thủ phép."]
+ },
+ "long-than-kiem-vuong": {
+  "lines": [
+   "{act|Ban} {skill|nội tại}: {mute|xoá bỏ} {def|toàn bộ thủ} và {mdef|thủ phép}, {mute|ngăn} mọi {skill|skill nội tại} {act|kích hoạt} lên {foe|quái thú mà long thần đang tấn công}.",
+   "Tăng {turn|1 công} đến hết {atk|đòn đánh tiếp theo}."
+  ],
+  "luuy": [],
+  "notes": ["Chữ lá viết \"lên quái thú long thần đang tấn công\"; tôi hiểu là quái thú mà long thần đang đánh (hợp với luật Kiếm vương). Chờ chủ game xác nhận.", "Chữ lá viết \"tất cả phòng ngự\"; theo luật dự án tôi viết cả thủ và thủ phép."]
+ },
+ "long-than-nguyet-quang": {
+  "lines": [
+   "{act|Ban} {ward|1 khiên phép} cho {mon|long thần} đồng minh và {hp|hồi 1 máu} cho {ally|các đồng minh khác}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "long-than-phuong-hoang": {
+  "lines": [
+   "{act|Ban} keyword {atk|đòn đánh phép} cho {mon|long thần}, và tăng {def|4 thủ} đến hết {atk|đòn đánh tiếp theo}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "long-than-transform": {
+  "lines": [
+   "{act|Chọn} {mon|1 long thần} {place|trên sân}, {act|tạo} {place|lên tay} {spell|1 trong 6 dạng biến đổi} của nó. Dạng này tốn {mana|0 mana}.",
+   "Lá này không tính vào các {spell|lá biến hoá} khác và {evo|tự biến thành lá long thần} khi {mon|long thần} {place|rời sân}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "bao-ho": {
+  "lines": [
+   "{act|Ban} {ward|khiên phép} {turn|vĩnh viễn} cho {ally|1 đồng minh}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "long-than-huy-su": {
+  "lines": [
+   "{blood|Phá huỷ} {foe|1 quái thú} {hide|đang ẩn} của {foe|đối thủ}.",
+   "{turn|Sau đó}, {mon|long thần} {evo|trở về dạng cơ bản}."
+  ],
+  "luuy": [],
+  "notes": ["Chữ lá không ghi chủ ngữ ở câu \"Sau đó trở về dạng cơ bản\"; tôi thêm \"long thần\" cho rõ. Chờ chủ game xác nhận."]
+ },
+ "long-than-cuong-quyen": {
+  "lines": [
+   "{hp|Hồi 2 máu} cho {mon|long thần}, ban {def|1 thủ} và {mdef|1 thủ phép}."
+  ],
+  "luuy": [],
+  "notes": ["Chữ lá viết \"ban 1 phòng ngự\"; theo luật dự án tôi viết cả thủ và thủ phép."]
+ },
+ "long-than-bach-ho": {
+  "lines": [
+   "{act|Ban} {skill|nội tại}: {turn|khi} {mon|long thần} {atk|ra đòn}, {mute|đóng băng} {foe|quái thú địch}, {mute|khoá hành động} của chúng {turn|trong 2 lượt}."
+  ],
+  "luuy": [],
+  "notes": ["Chữ lá viết \"khi ta ra đòn\"; tôi viết rõ \"long thần\"."]
+ },
+ "kinh-van-hoa": {
+  "lines": [
+   "{act|Tạo bản sao} của {ally|1 quái thú đồng minh} {place|trên sân} với {hp|1 máu hiện tại} ({hp|máu tối đa} không đổi).",
+   "Hoặc {act|rút} {mon|1 lá Harpie Lady} từ {place|bộ bài}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "harpie-roi-dien": {
+  "lines": [
+   "Khi {mon|Harpie Lady} bị {foe|skill của 1 quái thú} nhắm tới, {act|chọn} cô ấy để dùng phép này và {act|huỷ} {atk|đòn đó}.",
+   "Tăng cho cô ấy {turn|vĩnh viễn 1 công} và {atk|trả đòn} ngay trực tiếp lên {foe|kẻ ra đòn}.",
+   "({blood|Huỷ} {atk|đòn trả đòn} của cô ấy sau đó nữa, nếu có.)"
+  ],
+  "luuy": [],
+  "notes": ["Chữ lá có lỗi gõ (\"huỷ đòn. tăng\"); tôi viết lại cho đúng câu. Chờ chủ game xác nhận."]
+ },
+ "harpie-me-hoac": {
+  "lines": [
+   "{act|Chọn} {mon|1 Harpie Lady} phát động phép, {act|tiêu hao} {mana|0 mana}, {act|kích động} {foe|1 quái địch} {act|tấn công} vào {ally|1 đồng minh phe ta} (được dùng lên chính cô ấy).",
+   "Các {atk|đòn đánh} và {atk|skill trả đòn} {turn|sau đó} hoàn toàn không tốn thêm {mana|mana}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
+ "harpie-thoi-bay": {
+  "lines": [
+   "{act|Chọn} {mon|1 lá Harpie Lady}.",
+   "{blood|Huỷ} {foe|2 lá phép ngẫu nhiên} {place|trên tay} {foe|đối thủ}."
+  ],
+  "luuy": [],
+  "notes": []
+ },
  "chien-binh-rong": {
   "lines": [
    "## Vảy rồng",

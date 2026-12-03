@@ -89,3 +89,5 @@ Vụ 48 (03/12, chủ game): "Mọi sát thương nhận vào" là ĐỐI TƯỢ
 Vụ 49 (03/12, chủ game): "có lợi" (đối ứng "hiệu ứng bất lợi") tô xanh lam, vì màu buff tăng chỉ số là xanh lam; "bất lợi" vẫn xám. "bị nhắm đến bởi sát thương từ 5 trở lên" giữ xanh lam.
 
 Lô 4 sao (03/12): 9 lá viết theo quy trình soát toàn câu. Cụm chưa chắc, đã ghi ở Ghi chú từng lá: tên ô quay (Số 7, Kiếm, Khiên, Thập tự, Số 6) hồng; "Cường hoá" của Máy quay thưởng (evo); "dạng hoàn mỹ" xanh lá như "dạng tiếp theo"; Dụ dỗ của Nữ chúa điểu nhân bỏ như 4 phép Harpie; "chiến ý" để thường; "đang ẩm ướt" xám. "giáp lá cà" đỏ (atk) theo tiền lệ Kuriboh.
+
+Lô 20 phép mới nhất (03/12, chủ game chọn "20 lá mới nhất đúng thứ tự tab"): Tấn công thần tốc đến Thổi bay của Harpie (20 lá). Khung phép không có tiêu đề skill, chỉ câu. Chưa chắc, ghi ở Ghi chú: "Tan rã" hồng; Kiếm vương "quái thú mà long thần đang tấn công"; Huy sư thêm chủ ngữ "long thần"; "đang bị nhắm đến" (Trái tim thiên sứ) đỏ; "skill của 1 quái thú" đỏ ở Roi điện.
