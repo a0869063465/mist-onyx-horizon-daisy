@@ -240,7 +240,7 @@ const SUMMARIES = {
    "{skill|Nội tại}: khi {mon|Thiên sứ vô hình} {act|gây sát thương} lên {foe|người chơi đối thủ}, bạn {act|rút} {ally|1 lá bài}."
   ],
   "luuy": [
-   "Mang {skill|keyword Khoá 1}: {turn|trước khi} đánh hoặc dùng skill, {act|chọn} {foe|1 quái thú địch} để {mute|khoá hành động} của nó trong {place|hàng chờ} đó."
+   "Mang {spell|keyword Khoá 1}: {turn|trước khi} đánh hoặc dùng skill, {act|chọn} {foe|1 quái thú địch} để {mute|khoá hành động} của nó trong {place|hàng chờ} đó."
   ],
   "notes": [
    "Dòng Khoá 1 lấy từ mô tả keyword trong code (keywords.ts), chữ lá chưa ghi."
@@ -327,7 +327,7 @@ const SUMMARIES = {
    "{foe|Quái đó} hiện nguyên hình, {mute|bị khoá hành động}, và {mute|bị khoá} cả các buff phòng ngự có lợi."
   ],
   "luuy": [
-   "{skill|Bắt Giữ} chỉ dùng được {turn|một lần mỗi lượt}."
+   "{spell|Bắt Giữ} chỉ dùng được {turn|một lần mỗi lượt}."
   ],
   "notes": [
    "Chữ lá ghi \"bị khoá hành động và tất cả buff phòng ngự có lợi\". Tôi giữ đúng ý đó. Trong code, Bắt Giữ tạm cất phần máu tăng thêm của quái bị bắt (armCage), tôi chưa chắc có khớp với \"buff phòng ngự\". Chờ chủ game xác nhận.",
@@ -363,11 +363,11 @@ const SUMMARIES = {
    "## Hộ thần",
    "Nhận {phys|1 lá chắn vật lý} và {ward|1 lá chắn phép vĩnh viễn}.",
    "## Đè nén",
-   "{turn|Mỗi lần} {foe|đối thủ có hành động nhắm vào phe bạn}, nó nhận thêm {turn|3 công}, và {skill|Cơn thịnh nộ của hải thần} được cộng thêm {skill|3 sát thương}.",
+   "{turn|Mỗi lần} {foe|đối thủ có hành động nhắm vào phe bạn}, nó nhận thêm {turn|3 công}, và {spell|Cơn thịnh nộ của hải thần} được cộng thêm {skill|3 sát thương}.",
    "## Cơn thịnh nộ của hải thần",
    "{act|Tiêu hao} {mana|1 mana} để {skill|gây 2 + 3} × {turn|số lần bị đè nén} lên {foe|1 kẻ địch} hoặc {foe|người chơi đối thủ}.",
    "## Biển lặng",
-   "{turn|Sau khi} {act|tấn công} hoặc {act|thi triển} kỹ năng, {skill|Cơn thịnh nộ của hải thần} biến mất."
+   "{turn|Sau khi} {act|tấn công} hoặc {act|thi triển} kỹ năng, {spell|Cơn thịnh nộ của hải thần} biến mất."
   ],
   "luuy": [],
   "notes": [
@@ -414,7 +414,7 @@ const SUMMARIES = {
  "quai-thu-thien-su": {
   "lines": [
    "## Cầu nguyện",
-   "{turn|Mỗi lần đến lượt}, bạn cần {act|tiêu hao} {mana|1 mana} để {skill|cầu nguyện}, {act|duy trì} {mon|Quái thú thiên sứ} {place|trên sân}.",
+   "{turn|Mỗi lần đến lượt}, bạn cần {act|tiêu hao} {mana|1 mana} để {spell|cầu nguyện}, {act|duy trì} {mon|Quái thú thiên sứ} {place|trên sân}.",
    "## Ân huệ thiên sứ",
    "Khi có {mon|Quái thú thiên sứ} {place|trên sân}, bạn nhận thêm {mana|1 mana} {turn|mỗi khi đến lượt}."
   ],
@@ -459,9 +459,9 @@ const SUMMARIES = {
    "{ally|Đồng minh} ({star2|1 đến 2 sao}) tăng {turn|40% chỉ số}. {foe|Đối thủ} chỉ còn {turn|1/3 chỉ số}.",
    "## Cường hoá Lão hoá",
    "Vòng quay thời gian sẽ mở ra.",
-   "Nếu thành công, {skill|Cường hoá Lão hoá} {act|tiêu diệt} ngay {foe|kẻ địch}. {ally|Đồng minh} đặc biệt thì {evo|tiến hoá}.",
+   "Nếu thành công, {spell|Cường hoá Lão hoá} {act|tiêu diệt} ngay {foe|kẻ địch}. {ally|Đồng minh} đặc biệt thì {evo|tiến hoá}.",
    "## Dòng chảy thời gian",
-   "{act|Tiêu hao} {mana|2 mana} để ảnh hưởng của {skill|Cường hoá Lão hoá} lên tất cả các quân bài {place|trên sân}."
+   "{act|Tiêu hao} {mana|2 mana} để ảnh hưởng của {spell|Cường hoá Lão hoá} lên tất cả các quân bài {place|trên sân}."
   ],
   "luuy": [
    "Mọi buff và debuff đều làm tròn."
@@ -693,7 +693,7 @@ const SUMMARIES = {
   "lines": [
    "## Sinh mệnh mới",
    "{act|Tiêu hao} {mana|1 mana} ({turn|lần đầu}; {turn|các lần sau} {mana|0 mana}), bạn {blood|bỏ} {ally|1 lá bài} bạn {act|chọn} {place|trên tay}, {foe|đối phương} {blood|bỏ} {foe|1 lá ngẫu nhiên}, sau đó cả hai bên đều {act|rút} 1 lá bài.",
-   "Nếu đây là {turn|lần đầu} kích hoạt {skill|Sinh mệnh mới} thì bạn {act|rút} thêm {ally|1 lá}."
+   "Nếu đây là {turn|lần đầu} kích hoạt {spell|Sinh mệnh mới} thì bạn {act|rút} thêm {ally|1 lá}."
   ],
   "luuy": [],
   "notes": []
@@ -974,7 +974,7 @@ const SUMMARIES = {
  "harpie-chi-thu": {
   "lines": [
    "## Máu chiến",
-   "{mana|0 mana}: ban cho {ally|1 đồng minh} keyword {skill|xuyên thủng} và khả năng vô hiệu hoá skill bị động của {foe|mục tiêu} khi phát động đánh thường.",
+   "{mana|0 mana}: ban cho {ally|1 đồng minh} keyword {spell|xuyên thủng} và khả năng vô hiệu hoá skill bị động của {foe|mục tiêu} khi phát động đánh thường.",
    "## Giảo hoạt",
    "Khi {act|được triệu hồi} và khi bắt đầu {turn|mỗi lượt đấu thứ 3} (không tính lượt {act|triệu hồi}), bạn {act|tạo} 1 {spell|lá phép của chính cô ấy} {place|trên tay}.",
    "## Càng xinh đẹp",
@@ -1012,7 +1012,7 @@ const SUMMARIES = {
   "lines": [
    "## Đập phá",
    "{atk|Đòn đánh thường} chủ động của {mon|Khổng lồ thủ lĩnh} {act|tiêu hao} {mana|1 mana}. Những lần bị động thì không tốn.",
-   "{turn|Sau mỗi đòn đánh thường}, nó tăng {turn|vĩnh viễn 1 công}. {skill|Đập phá} {hp|hồi thêm 1 máu}."
+   "{turn|Sau mỗi đòn đánh thường}, nó tăng {turn|vĩnh viễn 1 công}. {spell|Đập phá} {hp|hồi thêm 1 máu}."
   ],
   "luuy": [],
   "notes": []
@@ -1031,7 +1031,7 @@ const SUMMARIES = {
   "lines": [
    "## Cầu sấm",
    "{act|Tiêu hao} {mana|1 mana} để {skill|gây sát thương phép} bằng 3 cộng với {ally|số sao hiện có của bạn}, lên {foe|đối thủ} hoặc lên {foe|1 quái thú địch}.",
-   "{turn|Sau mỗi lần} {skill|Cầu sấm} {act|giết được} {foe|mục tiêu}, {skill|Cầu sấm} tăng thêm {skill|1 sát thương vĩnh viễn}."
+   "{turn|Sau mỗi lần} {spell|Cầu sấm} {act|giết được} {foe|mục tiêu}, {spell|Cầu sấm} tăng thêm {skill|1 sát thương vĩnh viễn}."
   ],
   "luuy": [],
   "notes": []
