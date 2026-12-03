@@ -77,3 +77,5 @@ Vụ 42 (03/12, chủ game): "Số cam" không làm tiêu đề skill trong khun
 Vụ 43 (03/12, chủ game): Sâu non cũng bỏ tiêu đề "Số cam", chuyển xuống Lưu ý (kể cả cơ chế nở, dù là cơ chế chính). Nguyên tắc rút ra: "Số cam" là ô đếm, không phải skill, nên luôn nằm ở Lưu ý, không làm tiêu đề.
 
 Vụ 44 (03/12, chủ game): "Khi" đứng một mình KHÔNG tô cam. "sát thương" đứng một mình: chủ game không chắc, thấy nhiều lúc ổn nhiều lúc lạc quẻ, dặn phải LIÊN KẾT với ngữ cảnh. Quy ước: tô xanh lam khi "sát thương" là LƯỢNG hoặc SỰ KIỆN gắn với số/hành động ("N sát thương", "gây sát thương", "nhận sát thương", "mỗi sát thương gây được", "phần sát thương dư"); để thường khi chỉ là khái niệm phân loại ("tuỳ loại sát thương", "thay đổi loại sát thương"). Khi gặp ca lạ, hỏi: nó có số hoặc có hành động đi kèm không?
+
+Vụ 45 (03/12, chủ game NHẮC LẦN 2): các nhãn TỐC ĐỘ trên chữ lá ("Phép phản ứng", "Phép chậm", "Phép ngoài giao tranh", "Skill ngoài giao tranh", "skill siêu tốc") là lời viết cho Claude đọc để làm code, KHÔNG ghi vào khung tóm tắt người chơi. Chi phí mana thật vẫn giữ. Soát lại mọi lá phép/skill có nhãn tốc độ trước khi đăng.
