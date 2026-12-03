@@ -95,3 +95,7 @@ Cách làm mỗi đợt: viết câu, gắn nhãn vai trò, rồi tự rà lại
 
 ## Tự bật skill này
 Skill này có `description` nêu rõ lúc dùng. Gặp một trong các tình huống: sắp viết hoặc sửa chữ người chơi đọc, skill đổi mà chữ cũ sai, chủ game hỏi về màu chữ. Tự gọi skill, không đợi chủ game nhắc. Ngoài skill này, các skill khác (`flow`, `giao-dien`, `vfx`, `hoc-tu-video`, `be-sang`, `xuat-icon-skill`) cũng dùng theo cách đó (xem CLAUDE.md).
+
+### Quy trình tô màu từng cụm (chủ game 03/12: suy luận, không theo khuôn)
+
+Với MỖI cụm, tự hỏi theo thứ tự: (1) là hành động, điều kiện, đối tượng hay con số? (2) của ai (người chơi, đồng minh, đối thủ, quái)? (3) hướng nào (được, mất, kích hoạt)? Rồi chọn màu theo tổ hợp, màu của ĐỐI TƯỢNG theo chủ sở hữu còn ĐỘNG TỪ mang hướng (ví dụ "bỏ" đỏ, lá bài là đối tượng của mình). Trước khi đăng mỗi lô, rà chéo: gom mọi cụm cùng vai trò ở các lá và kiểm chúng cùng màu; chỗ lệch thì sửa hoặc hỏi. Khi chủ game góp ý một chỗ, tự tìm các chỗ cùng loại và sửa luôn, không đợi nhắc từng chỗ.
