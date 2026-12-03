@@ -1262,6 +1262,7 @@ export const PENDING_NOTES: string[] = [
   "Giảm giật khi chơi lâu: video hiệu ứng đã chiếu xong được giải phóng ngay khỏi bộ nhớ máy, không còn dồn lại làm máy đứng.",
   "Thêm phép siêu tốc Mũi tên phá phép: khi đối thủ dùng Huỷ diệt, Sợi xích địa ngục, Phản nguyền, Mê hoặc, Bẫy thú, Tấn công thần tốc hoặc Song sát (đòn đánh thường) nhắm vào bạn, bạn chọn lại điểm cuối của phép đó.",
   "Lá phép mới Giải thoát linh hồn (phép chậm 1 mana, nhóm Giải trừ): dùng khi mộ đối thủ có quái thú, giải thoát mọi quái trong mộ cả 2 bên và huỷ mọi lá cùng tên trên tay, trong bộ bài và trên sân.",
+  "Bảng mô tả lá có nhóm (ví dụ 3 hiệp sĩ) hiện lại biểu tượng chồng lá ở góc trái trên: bấm vào hình lá để trượt qua các lá trong nhóm.",
 ];
 
 function remarkOf(notes: string[]) {
