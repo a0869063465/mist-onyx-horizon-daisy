@@ -1260,6 +1260,7 @@ export const PENDING_NOTES: string[] = [
   "Long thần hoàn giảm 1 công (còn 2 công). Robot mini giảm máu từ 3 xuống 2 (thủ 2, thủ phép 2, máu 2).",
   "Bấm icon bất lợi trên quái (đóng băng của Bạch hổ, xích, nguyền…) thì mô tả hiện ở bảng tóm tắt phía trên, không hiện ngay tại icon.",
   "Giảm giật khi chơi lâu: video hiệu ứng đã chiếu xong được giải phóng ngay khỏi bộ nhớ máy, không còn dồn lại làm máy đứng.",
+  "Thêm phép siêu tốc Mũi tên phá phép: khi đối thủ dùng Huỷ diệt, Sợi xích địa ngục, Phản nguyền, Mê hoặc, Bẫy thú, Tấn công thần tốc hoặc Song sát (đòn đánh thường) nhắm vào bạn, bạn chọn lại điểm cuối của phép đó.",
 ];
 
 function remarkOf(notes: string[]) {

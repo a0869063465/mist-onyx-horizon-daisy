@@ -159,6 +159,9 @@ import {
   REVIVE_CARD,
   PRISM_CARD,
   MEMORY_CARD,
+  ARROW_CARD,
+  arrowAim,
+  arrowPicks,
   memoryFee,
   memoryPicks,
   memoryReady,
@@ -1152,6 +1155,7 @@ const SPELL_AIMS: Record<string, "foe" | "ally"> = {
   [SPRING]: "ally",
   [WARD_CARD]: "ally",
   [HEART_CARD]: "ally",
+  [ARROW_CARD]: "foe",
   [SPRING_WORN]: "ally",
   "ngan-chan-phong-ngu": "foe",
   "la-chan-phan-don": "foe",
@@ -1162,7 +1166,7 @@ function spellAimOf(id: string): "foe" | "ally" | undefined {
 }
 /** Spells that wait as an icon in the middle of the board while their target is picked (chủ game 30/10; Phục kích first,
  *  the others once the owner has seen it). */
-const AIM_MARK = new Set(["phuc-kich", "ngan-chan-phong-ngu", "hop-ma-thuat", "qua-trung-thien-su", DUO_CARD, RUSH_CARD, SPRING, SPRING_WORN, WARD_CARD, HEART_CARD, WILE_CARDS.gust, WILE_CARDS.charm, FREE_WILE_CARDS.gust, FREE_WILE_CARDS.charm]);
+const AIM_MARK = new Set(["phuc-kich", "ngan-chan-phong-ngu", "hop-ma-thuat", "qua-trung-thien-su", DUO_CARD, RUSH_CARD, SPRING, SPRING_WORN, WARD_CARD, HEART_CARD, ARROW_CARD, WILE_CARDS.gust, WILE_CARDS.charm, FREE_WILE_CARDS.gust, FREE_WILE_CARDS.charm]);
 /** Loại lá phép kiểu Harpie (của Harpie Lady hoặc bản cho mọi quái, chủ game 27/11). */
 function wileOf(id: string | null | undefined): "armor" | "gust" | "charm" | "lash" | null {
   for (const key of ["armor", "gust", "charm", "lash"] as const) if (id === WILE_CARDS[key] || id === FREE_WILE_CARDS[key]) return key;
@@ -1383,6 +1387,7 @@ const ANSWER_SPELLS = new Set([
   "qua-trung-thien-su",
   DUO_CARD,
   RUSH_CARD,
+  ARROW_CARD,
   WILE_CARDS.armor,
   WILE_CARDS.lash,
   FREE_WILE_CARDS.armor,
@@ -1413,6 +1418,8 @@ const GUARD_SPELLS = new Set([
 
 function spellCanAnswer(id: string, duel: Duel): boolean {
   if (duel.step !== "respond" || !ANSWER_SPELLS.has(id)) return false;
+  // Mũi tên phá phép (chủ game 03/12): siêu tốc, đáp được cả phép chậm đang chờ (Huỷ diệt, Sợi xích…) khi có điểm cuối mới.
+  if (id === ARROW_CARD) return duel.hold?.priority !== undefined && arrowPicks(duel, duel.hold.priority).length > 0;
   // Hấp thụ ma pháp nuốt phép nhanh và skill dạng phép vừa đáp trong chuỗi (chủ game 04/11).
   if (id === "hap-thu-ma-phap" && duel.hold && eatFor(duel, duel.hold.priority)) return true;
   // A slow skill waiting in the chain is broken only by Hấp thụ ma pháp for now (chủ game 30/10).
@@ -5183,6 +5190,18 @@ function PlayPage() {
   // only what stands in the queue.
   const picking = Boolean((aim && aim.kind !== "unit" && aim.kind !== "menu" && aim.kind !== "skill-info" && aim.kind !== "cast" && aim.kind !== "innate") || blockLockPick || vowAsk || hornAsk || knightAsk || chronoAsk || digPick);
   /** Hộp ma thuật: the card becomes an icon in the middle; pick the ally struck (when several are), then the enemy. */
+  /** Mũi tên phá phép (chủ game 03/12): bảng hướng dẫn nói rõ phép nào đang bị đổi, rồi chọn điểm cuối (quái đối thủ sáng). */
+  function startArrow(index: number) {
+    if (!duel) return;
+    const info = arrowAim(duel, viewer);
+    if (!info) {
+      holdNotice("Mũi tên phá phép chỉ dùng khi đối thủ dùng phép chọn 1 mục tiêu, nhắm vào bạn hoặc quái thú đồng minh của bạn.");
+      return;
+    }
+    const verb = info.cardId === "huy-diet" ? "huỷ diệt" : info.cardId === "soi-xich-dia-nguc" ? "xiềng" : info.cardId === "phan-nguyen" ? "chuyển trạng thái xấu sang" : info.cardId === TRAP_CARD ? "bẫy" : "bị đánh";
+    setAim({ kind: "spell", index, spellId: ARROW_CARD });
+    askPick(`Chọn 1 quái thú đối thủ để ${verb}.`);
+  }
   function startBox(index: number) {
     if (!duel) return;
     const allies = boxAllies(duel, viewer);
@@ -5981,6 +6000,11 @@ function PlayPage() {
       }
       return keys;
     }
+    if (id === ARROW_CARD) {
+      const picks = arrowPicks(duel, viewer);
+      each(foeSide, (mon) => picks.includes(mon.uid));
+      return keys;
+    }
     if (id === "hop-ma-thuat") {
       if (from) each(foeSide, (mon) => boxFoes(duel, viewer).includes(mon.uid));
       else each(viewer, (mon) => boxAllies(duel, viewer).includes(mon.uid));
@@ -6491,6 +6515,17 @@ function PlayPage() {
       if (isWileCard(payload.spellId) || isDragonCard(payload.spellId) || payload.spellId === REVIVE_CARD || payload.spellId === PRISM_CARD || payload.spellId === MEMORY_CARD || payload.spellId === PHOENIX_CARD) {
         if (hit?.closest(".hand")) return;
         startWileSpell(payload.index);
+        return;
+      }
+      // Mũi tên phá phép: dropped on a lit enemy it is cast; elsewhere it waits as an icon.
+      if (payload.spellId === ARROW_CARD) {
+        if (hit?.closest(".hand")) return;
+        const mark = slotEl && owner !== viewer ? foe.field.find((mon) => mon?.uid === slotEl.dataset.uid) ?? null : null;
+        if (mark && arrowPicks(duel, viewer).includes(mark.uid)) {
+          apply(castSpell(duel, payload.index, mark.uid));
+          return;
+        }
+        startArrow(payload.index);
         return;
       }
       // Hộp ma thuật: dropped on an enemy with one ally struck, it is cast; elsewhere it waits as an icon.
@@ -7155,6 +7190,13 @@ function PlayPage() {
       }
       if (duoAllies(duel, viewer).includes(mon.uid) && !picks.some((pick) => pick.uid === mon.uid) && duoSkills(duel, viewer, aim.index, mon.uid, picks).length > 0) {
         setAim({ ...aim, duo: { picks, ask: mon.uid } });
+      }
+      return;
+    }
+    if (aim?.kind === "spell" && aim.spellId === ARROW_CARD) {
+      if (side !== viewer && arrowPicks(duel, viewer).includes(mon.uid)) {
+        apply(castSpell(duel, aim.index, mon.uid));
+        setAim(null);
       }
       return;
     }
@@ -10294,6 +10336,10 @@ function PlayPage() {
                               setAim({ kind: "spell", index, spellId: id });
                               return;
                             }
+                            if (id === ARROW_CARD) {
+                              startArrow(index);
+                              return;
+                            }
                             if (id === "hop-ma-thuat") {
                               startBox(index);
                               return;
@@ -10852,6 +10898,11 @@ function PlayPage() {
                           if (shownSpell.id === "ke-dao-mo") {
                             setInspect(null);
                             openDig(index);
+                            return;
+                          }
+                          if (shownSpell.id === ARROW_CARD) {
+                            setInspect(null);
+                            startArrow(index);
                             return;
                           }
                           if (shownSpell.id === "hop-ma-thuat") {

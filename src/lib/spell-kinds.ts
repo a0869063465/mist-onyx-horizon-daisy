@@ -17,7 +17,7 @@ export type SpellKind = {
 
 export const SPELL_KINDS: SpellKind[] = [
   { key: "env", label: "Môi trường", glyph: "mountains", tone: "#e0a85a", ids: ["bien-sau", "thao-nguyen", "dat-da", "nui", "rung-ram", "bong-toi", "cu-dia-may-moc", "thanh-dia-thien-su", "nui-dung-nham"] },
-  { key: "rebound", label: "Phản đòn", react: "rebound", tone: "#ff4f93", ids: ["co-may-thoi-gian", "giap-co-khi", "hoan-doi", "la-chan-phan-don", "phuc-kich", "guong-phong-ho", "hop-ma-thuat", "qua-trung-thien-su", "tan-cong-than-toc", "hoi-sinh-quai-thu"] },
+  { key: "rebound", label: "Phản đòn", react: "rebound", tone: "#ff4f93", ids: ["co-may-thoi-gian", "giap-co-khi", "hoan-doi", "la-chan-phan-don", "phuc-kich", "guong-phong-ho", "hop-ma-thuat", "qua-trung-thien-su", "tan-cong-than-toc", "hoi-sinh-quai-thu", "mui-ten-pha-phep"] },
   { key: "cleanse", label: "Giải trừ", react: "block", tone: "#f5c542", ids: ["hap-thu-ma-phap", "mua-ma-thuat", "trai-tim-thien-su", "vong-xoay-bao-ho"] },
   // Chủ game 02/12: Đa năng tách thành Chuẩn bị, Giải vây, Trang bị. Icon và màu 3 loại mới là tạm, chờ chủ game chọn.
   { key: "prepare", label: "Chuẩn bị", react: "buff", tone: "#3ddc6a", ids: ["ke-dao-mo", "kinh-van-hoa", "dau-an-phuong-hoang", "guong-ky-uc"] },
