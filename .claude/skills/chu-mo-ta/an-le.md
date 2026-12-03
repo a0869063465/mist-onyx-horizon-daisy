@@ -41,3 +41,7 @@ Quét từ khoá là cách cứng, đã làm sót nhiều lần. Từ lô sau, T
 Quy ước cụm bổ sung 03/12 (mức tin 65–75%, chờ chủ game kiểm): "con mồi" đỏ (đối tượng bên địch), "con còn lại" cam (nhắc lại quái), "1 trong số đó" xanh lá (đồ của mình trong bộ bài), "dạng tiếp theo" cam, "các đòn nhắm vào" đỏ (đòn đánh), "nhắm đến" vàng (hành động của quái).
 
 Cụm để thường vì dưới 60% (chờ chủ game): "kén" đứng một mình, "nhận thêm", "thu lại", "để lại", "thay đổi loại sát thương", "những lần đánh bị động", "gục xuống", "buff phòng ngự có lợi", "một lượt triệu hồi thứ 2", "tất cả", "mục tiêu".
+
+## Chấm điểm nhiều phương án (chủ game 03/12)
+
+Cụm nào có thể ra 2–3 màu thì KHÔNG chọn một màu rồi coi như xong. Liệt kê 2–3 phương án, mỗi phương án một mức % (cộng lại 100). Cách chấm: (1) tiền lệ gần nhất, so theo vai/chủ/hướng/từ loại chứ không so mặt chữ, vụ nào của chính chủ game đã chốt nặng hơn vụ Claude đoán; (2) quy tắc chung của skill (màu đại diện cho nhóm nào); (3) phán đoán theo ngữ cảnh câu (cụm đang làm gì trong câu). Mỗi nguồn cho điểm cho phương án nó ủng hộ, cộng lại rồi quy ra %. Tô phương án cao nhất; nếu cao nhất dưới 60% hoặc chênh phương án hai dưới 15 điểm thì trình chủ game cả hai kèm lý do. % là xếp hạng tương đối, không phải xác suất chuẩn; mỗi lần chủ game chọn khác phương án đầu thì ghi lại để biết nguồn nào tôi đang tin sai.
