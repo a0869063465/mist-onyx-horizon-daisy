@@ -570,6 +570,7 @@ export function MonsterSheet({
     <>
       {card}
       {badge}
+      {onArt ? <img className="msheet-fanimg" src="/ui/card-fan.webp" alt="" draggable={false} /> : null}
       {countBadge ? <span className="msheet-cntb">{countBadge}</span> : count ? <span className="msheet-count">{count}</span> : null}
     </>
   );

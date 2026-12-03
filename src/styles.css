@@ -9523,6 +9523,8 @@ button.watch-back {
 .msheet-fan i:nth-child(1) { left: 8%; transform: rotate(-16deg); }
 .msheet-fan i:nth-child(2) { left: 27%; transform: rotate(0deg); }
 .msheet-fan i:nth-child(3) { left: 46%; transform: rotate(16deg); background: linear-gradient(160deg, #f8dc8a, #b9832a); }
+/* Icon "lá liên quan" bằng ảnh chủ game (03/12): lõi 3 lá rộng 42% bề ngang lá, quầng sáng tràn ra ngoài; tâm lõi đặt đúng chỗ icon cũ. */
+.msheet-fanimg { position: absolute; left: -24%; top: -37%; z-index: 3; width: 84%; height: auto; pointer-events: none; user-select: none; }
 .msheet-up {
   position: absolute;
   top: 0.4rem;

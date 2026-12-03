@@ -1263,6 +1263,7 @@ export const PENDING_NOTES: string[] = [
   "Thêm phép siêu tốc Mũi tên phá phép: khi đối thủ dùng Huỷ diệt, Sợi xích địa ngục, Phản nguyền, Mê hoặc, Bẫy thú, Tấn công thần tốc hoặc Song sát (đòn đánh thường) nhắm vào bạn, bạn chọn lại điểm cuối của phép đó.",
   "Lá phép mới Giải thoát linh hồn (phép chậm 1 mana, nhóm Giải trừ): dùng khi mộ đối thủ có quái thú, giải thoát mọi quái trong mộ cả 2 bên và huỷ mọi lá cùng tên trên tay, trong bộ bài và trên sân.",
   "Thêm phép ngoài giao tranh Bí kíp ma thuật (0 mana, độ bền 2 lần dùng): chọn 1 quái đồng minh có kỹ năng gây sát thương, kỹ năng gây sát thương kế tiếp của nó được thêm 3 sát thương phép, nếu hạ được mục tiêu thì bạn rút 1 lá bài.",
+  "Icon báo lá có lá liên quan (3 lá bài chồng ở góc trái trên bảng lá) đổi sang hình mới và to hơn, bấm vào lá vẫn mở các lá cùng nhóm.",
 ];
 
 function remarkOf(notes: string[]) {
