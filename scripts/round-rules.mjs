@@ -3187,7 +3187,7 @@ test("Dấu ấn phượng hoàng (29/11): ngoài giao tranh 0 mana; rút quái 
   assert.equal(cast.players[0].monsterDeck.length, 2);
   assert.equal(cast.players[0].orb, 1, "0 mana");
   assert.ok(!cast.hold && cast.step === "main", "nổ ngay, không mở chuỗi");
-  assert.equal(cast.turn, 1, "dùng ở lượt chính thì nhường quyền");
+  assert.equal(cast.turn, 0, "phép ngoài giao tranh không nhường lượt (chủ game 03/12)");
   const faded = closeRound({ ...cast, turn: 0 });
   assert.ok(!faded.players[0].reserve.some((p) => p.fade), "hết lượt chung: lá Tan rã bị bỏ");
   assert.ok(faded.discard?.drops.some((d) => d.card === "rong-phun-hoa-cau"), "hiệu ứng bỏ lá");

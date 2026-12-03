@@ -1262,6 +1262,7 @@ export const PENDING_NOTES: string[] = [
   "Giảm giật khi chơi lâu: video hiệu ứng đã chiếu xong được giải phóng ngay khỏi bộ nhớ máy, không còn dồn lại làm máy đứng.",
   "Lá phép mới Giải thoát linh hồn (phép chậm 1 mana, nhóm Giải trừ): dùng khi mộ đối thủ có quái thú, giải thoát mọi quái trong mộ cả 2 bên và huỷ mọi lá cùng tên trên tay, trong bộ bài và trên sân.",
   "Lá phép mới Con mắt thấu sự thật (phép ngoài giao tranh 1 mana, nhóm Giải vây): lật ngửa vĩnh viễn mọi lá trên tay và quái úp trên sân của đối thủ, hiệu ứng lật bị vô hiệu, rồi rút 1 lá. Dùng xong không mất lượt.",
+  "Phép ngoài giao tranh (Gương ký ức, Sừng lôi phá, Kẻ đào mộ, Thu hồi quái thú, Mưa ma thuật, Dấu ấn phượng hoàng) và skill ngoài giao tranh (Sinh mệnh mới, Động viên, Máu chiến) dùng xong không còn nhường lượt.",
 ];
 
 function remarkOf(notes: string[]) {

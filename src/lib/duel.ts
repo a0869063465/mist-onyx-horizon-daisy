@@ -18,6 +18,7 @@ import { findFusion, findKnightFusion, hexBonus, isHexer, setFusions, type FuseM
 import { envFavors, SANCTUARY_GUARDED, SEA_KINDS } from "./env-kinds.ts";
 import { plainCopy } from "./copy-mark.ts";
 import { keywordsOf, type KeywordId } from "./keywords.ts";
+import { spellSpeed } from "./spell-kinds.ts";
 import { FOG_ENV, HIDE_FEE, LURK_ROUNDS, LURK_WAKE } from "./hidden-kinds.ts";
 import type { DecisionLook, EventTarget, HitNote, LookOption, MatchEvent } from "./match-history.ts";
 
@@ -3997,6 +3998,20 @@ function payYield(state: Duel): Duel {
 }
 
 /** Kỹ năng ghi "phép tự do": không tính là hành động, không nhường quyền. */
+/** Phép ngoài giao tranh (chủ game 03/12): nhóm buff của spell-kinds và Dấu ấn phượng hoàng; dùng xong không nhường lượt. */
+function outCombatSpell(cardId: string): boolean {
+  return spellSpeed(cardId) === "buff" || cardId === PHOENIX_CARD;
+}
+
+/**
+ * Skill ngoài giao tranh của quái (chủ game 03/12): dùng xong không nhường lượt (quái vẫn tính đã hành động như trước).
+ * Sinh mệnh mới (Quả trứng sinh mệnh), Động viên (Harpie chị cả), Máu chiến (Harpie chị thứ). Lắp ghép là phép tự do.
+ */
+function outCombatSkill(cardId: string, index: number): boolean {
+  if (cardId === EGG && index === 0) return true;
+  return (cardId === "harpie-chi-ca" || cardId === "harpie-chi-thu") && index === SISTER_SKILL;
+}
+
 function skillIsFree(cardId: string, index: number): boolean {
   if (cardId === ROBOT && index === 1) return true;
   const text = monsterCard(cardId)?.skill ?? "";
@@ -8785,8 +8800,8 @@ function castSpellRun(state: Duel, handIndex: number, targetUid: string | null =
   const done = result.step === "main" && result.hold ? { ...result, hold: null } : result;
   if (!ok || done.turn !== state.turn) return done;
   // Phép thường dùng xong trong lượt của mình thì quyền sang đối thủ; phép chậm thì chờ phản ứng xong.
-  // Phép ngoài giao tranh (Con mắt thấu sự thật): không nhường lượt.
-  if (state.step === "main" && cardId === EYE_CARD) return done;
+  // Phép ngoài giao tranh (chủ game 03/12, mọi lá): dùng xong không nhường lượt.
+  if (state.step === "main" && cardId && outCombatSpell(cardId)) return done;
   if (state.step === "main") return yieldTurn(done);
   // Phép phản ứng kết thúc luôn đòn đang chờ (Phục kích, Gương phòng hộ…): đòn coi như đã xong, quyền sang bên bị đánh.
   if (state.step === "respond" && done.step === "main" && !done.pending) return yieldTurn(done);
@@ -11339,7 +11354,7 @@ function useSkillBody(state: Duel, uid: string, targetUid: string | null, skillI
   if (!fresh.some((event) => event.kind === "skill" && event.ok)) return next;
   if (skillIsFree(mon.cardId, skillIndex)) return next;
   const spent = markUsed(next, side, uid);
-  return spent.turn === side ? yieldTurn(spent) : spent;
+  return spent.turn === side && !outCombatSkill(mon.cardId, skillIndex) ? yieldTurn(spent) : spent;
 }
 
 /**
