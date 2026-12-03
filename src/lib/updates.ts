@@ -1260,6 +1260,7 @@ export const PENDING_NOTES: string[] = [
   "Long thần hoàn giảm 1 công (còn 2 công). Robot mini giảm máu từ 3 xuống 2 (thủ 2, thủ phép 2, máu 2).",
   "Bấm icon bất lợi trên quái (đóng băng của Bạch hổ, xích, nguyền…) thì mô tả hiện ở bảng tóm tắt phía trên, không hiện ngay tại icon.",
   "Giảm giật khi chơi lâu: video hiệu ứng đã chiếu xong được giải phóng ngay khỏi bộ nhớ máy, không còn dồn lại làm máy đứng.",
+  "Lá phép mới Giải thoát linh hồn (phép chậm 1 mana, nhóm Giải trừ): dùng khi mộ đối thủ có quái thú, giải thoát mọi quái trong mộ cả 2 bên và huỷ mọi lá cùng tên trên tay, trong bộ bài và trên sân.",
 ];
 
 function remarkOf(notes: string[]) {
