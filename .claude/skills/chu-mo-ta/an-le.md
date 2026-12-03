@@ -75,3 +75,5 @@ Vụ 41 (03/12, chủ game, đổi tên trong game): Kazura thành "Người ti�
 Vụ 42 (03/12, chủ game): "Số cam" không làm tiêu đề skill trong khung tóm tắt; phần giải thích số cam chuyển xuống Lưu ý, như Người tiền sử dung nham. Đã làm cho Người tiền sử đất; Sâu non còn tiêu đề "Số cam" (nội dung là cơ chế nở chính, chưa chắc nên hỏi).
 
 Vụ 43 (03/12, chủ game): Sâu non cũng bỏ tiêu đề "Số cam", chuyển xuống Lưu ý (kể cả cơ chế nở, dù là cơ chế chính). Nguyên tắc rút ra: "Số cam" là ô đếm, không phải skill, nên luôn nằm ở Lưu ý, không làm tiêu đề.
+
+Vụ 44 (03/12, chủ game): "Khi" đứng một mình KHÔNG tô cam. "sát thương" đứng một mình: chủ game không chắc, thấy nhiều lúc ổn nhiều lúc lạc quẻ, dặn phải LIÊN KẾT với ngữ cảnh. Quy ước: tô xanh lam khi "sát thương" là LƯỢNG hoặc SỰ KIỆN gắn với số/hành động ("N sát thương", "gây sát thương", "nhận sát thương", "mỗi sát thương gây được", "phần sát thương dư"); để thường khi chỉ là khái niệm phân loại ("tuỳ loại sát thương", "thay đổi loại sát thương"). Khi gặp ca lạ, hỏi: nó có số hoặc có hành động đi kèm không?
