@@ -101,3 +101,5 @@ Vụ 53 (03/12, chủ game, Transform): "tự biến" là hành động (vàng),
 
 Vụ 54 (03/12, chủ game chốt 2 câu hỏi mở): "Nội tại" / "skill nội tại" tô HỒNG (là một loại skill, theo vụ 46). "dạng Tan rã" là trạng thái tạm của lá nên VÀNG trọn cụm (như "đang ẩn mình", vụ 38), không nâu cát, không hồng.
 Rà 20 phép mới nhất (03/12, soát từng câu): thêm "đòn" (atk) ở Roi điện/Giáp và Vuốt, "họ" (đối thủ) đỏ, "quái phát động" xanh lá, "long thần đồng minh" cam trọn cụm.
+
+Vụ 55 (03/12, chủ game, Harpie Roi điện): "huỷ đòn" (đòn tấn công/trả đòn bị chặn) là HÀNH ĐỘNG nên "huỷ" vàng ở mọi chỗ, không đỏ. Chỉ "huỷ/bỏ lá phép, lá bài của đối thủ" mới đỏ mất mát. Nguyên tắc rút ra: cùng từ "huỷ" phải đồng màu trong cùng nhóm đối tượng; đối tượng là đòn thì vàng, là lá bài thì đỏ.
