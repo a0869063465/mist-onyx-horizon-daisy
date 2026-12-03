@@ -3382,6 +3382,68 @@ test("Bỏ Trả đòn (02/12): chỉ đóng lượt hỏi, không thu phí, lư
   assert.ok(at(aiHit, 0, 0).hp < 20, aiHit.live);
 });
 
+test("Mũi tên phá phép (03/12): siêu tốc 0 mana, đổi điểm cuối phép đơn mục tiêu nhắm vào mình sang phe người tung", () => {
+  const settle = (st) => {
+    for (let n = 0; n < 8 && st.step === "respond"; n += 1) st = D.passResponse(st);
+    return st;
+  };
+  // Huỷ diệt nhắm quái của mình: đổi sang quái của người tung, quái đó chết, quái mình sống.
+  let s = board({ 0: ["may-chem", {}], 1: ["khong-lo-mot-mat", {}] }, { 0: ["chien-binh-rong", { hp: 30, maxHp: 30 }] });
+  s = { ...s, players: s.players.map((p, i) => ({ ...p, orb: 3, flask: 0, hand: i === 0 ? ["huy-diet"] : [D.ARROW_CARD], tolls: [] })) };
+  const cast = D.castSpell(s, 0, uid(s, 1, 0));
+  assert.equal(cast.hold?.priority, 1, "mình giữ quyền đáp: " + cast.live);
+  assert.deepEqual([...D.arrowPicks(cast, 1)].sort(), [uid(s, 0, 0), uid(s, 0, 1)].sort(), "điểm cuối mới: mọi quái phe người tung");
+  assert.match(D.castSpell(cast, 0, uid(s, 1, 0)).live, /Chọn điểm cuối mới/, "không chọn lại quái mình");
+  const turned = D.castSpell(cast, 0, uid(s, 0, 0));
+  assert.equal(turned.players[1].orb, 3, "0 mana: " + turned.live);
+  assert.equal(turned.players[1].hand.length, 0, "lá rời tay");
+  assert.equal(turned.hold?.priority, 0, "đối thủ được đáp lại");
+  assert.equal(D.arrowPicks(turned, 0).length, 0, "đã đổi thì người tung không đổi tiếp");
+  const doom = settle(turned);
+  assert.equal(at(doom, 0, 0), null, "Huỷ diệt giết quái người tung: " + doom.live);
+  assert.ok(at(doom, 1, 0), "quái mình sống");
+  assert.ok(doom.players[0].spent.includes("huy-diet"), "phép về mộ người tung");
+
+  // Sợi xích địa ngục đổi sang quái người tung.
+  let x = board({ 0: ["may-chem", { def: 2, mdef: 1 }] }, { 0: ["khong-lo-mot-mat", {}] });
+  x = { ...x, players: x.players.map((p, i) => ({ ...p, orb: 3, flask: 0, hand: i === 0 ? ["soi-xich-dia-nguc"] : [D.ARROW_CARD], tolls: [] })) };
+  const chain = D.castSpell(x, 0, uid(x, 1, 0));
+  assert.equal(chain.step, "respond", chain.live);
+  const chained = settle(D.castSpell(chain, 0, uid(x, 0, 0)));
+  assert.equal(at(chained, 0, 0).chain, 2, "người tung bị xiềng: " + chained.live);
+  assert.equal(at(chained, 0, 0).def, 0, "phòng ngự về 0");
+  assert.ok(!at(chained, 1, 0).chain, "quái mình không bị xiềng");
+
+  // Tấn công thần tốc (đánh thường): quái ra đòn đánh chính đồng minh của nó.
+  let r = board({ 0: ["may-chem", { atk: 5 }], 1: ["khong-lo-mot-mat", { hp: 20, maxHp: 20, def: 1 }] }, { 0: ["khong-lo-mot-mat", { hp: 20, maxHp: 20 }] });
+  r = { ...r, players: r.players.map((p, i) => ({ ...p, orb: 3, flask: 0, hand: i === 0 ? [D.RUSH_CARD] : [D.ARROW_CARD], tolls: [] })) };
+  const rush = D.castSpell(r, 0, uid(r, 1, 0), false, D.duoCode([{ uid: uid(r, 0, 0), act: "atk" }]));
+  assert.ok(rush.hold?.rush, rush.live);
+  assert.deepEqual(D.arrowPicks(rush, 1), [uid(r, 0, 1)], "không chọn chính quái ra đòn");
+  const hit = settle(D.castSpell(rush, 0, uid(r, 0, 1)));
+  assert.equal(at(hit, 0, 1).hp, 16, "đồng minh của nó trúng 5 trừ 1 thủ: " + hit.live);
+  assert.equal(at(hit, 1, 0).hp, 20, "quái mình nguyên");
+
+  // Không có điểm cuối hợp lệ (người tung chỉ có quái ra đòn): không dùng được.
+  let lone = board({ 0: ["may-chem", { atk: 5 }] }, { 0: ["khong-lo-mot-mat", { hp: 20, maxHp: 20 }] });
+  lone = { ...lone, players: lone.players.map((p, i) => ({ ...p, orb: 3, flask: 0, hand: i === 0 ? [D.RUSH_CARD] : [D.ARROW_CARD], tolls: [] })) };
+  const solo = D.castSpell(lone, 0, uid(lone, 1, 0), false, D.duoCode([{ uid: uid(lone, 0, 0), act: "atk" }]));
+  assert.equal(D.arrowPicks(solo, 1).length, 0);
+  assert.match(D.castSpell(solo, 0, uid(lone, 0, 0)).live, /chỉ dùng khi/);
+
+  // Bẫy thú nhắm quái mình đang đánh: đổi sang quái người đặt bẫy máu dưới 4; đòn của mình vẫn đi tiếp.
+  let t = board({ 0: ["may-chem", { atk: 5, hp: 2, maxHp: 2 }] }, { 0: ["khong-lo-mot-mat", { hp: 10, maxHp: 10 }], 1: ["may-chem", { hp: 2, maxHp: 2 }] });
+  t = { ...t, players: t.players.map((p, i) => ({ ...p, orb: 3, flask: 0, hand: i === 1 ? [D.TRAP_CARD] : [D.ARROW_CARD], tolls: [] })) };
+  const swing = D.attackMonster(t, uid(t, 0, 0), uid(t, 1, 0));
+  const set = D.castSpell(swing, 0, null);
+  assert.equal(set.hold?.trap?.uid, uid(t, 0, 0), set.live);
+  assert.deepEqual(D.arrowPicks(set, 0), [uid(t, 1, 1)], "chỉ quái hợp điều kiện bẫy (máu dưới 4)");
+  const sprung = settle(D.castSpell(set, 0, uid(t, 1, 1)));
+  assert.equal(at(sprung, 1, 1), null, "bẫy giết quái người đặt bẫy: " + sprung.live);
+  assert.ok(at(sprung, 0, 0), "kẻ đánh của mình sống");
+  assert.ok(at(sprung, 1, 0).hp < 10, "đòn của mình vẫn vào");
+});
+
 for (const [name, fn] of tests) {
   try {
     fn();

@@ -1486,6 +1486,13 @@ export const SPELLS: SpellCard[] = [
     "gems": 0,
     "effect": "Phép phản ứng 0 mana\nChọn 1 quái thú đồng minh, tấn công lên 1 quái thú địch.",
     "picture": "spell:tan-cong-than-toc"
+  },
+  {
+    "id": "mui-ten-pha-phep",
+    "name": "Mũi tên phá phép",
+    "gems": 0,
+    "effect": "Phép siêu tốc 0 mana\nPhát động khi đối thủ dùng phép chọn 1 mục tiêu, nhắm vào bạn hoặc quái thú đồng minh của bạn.\nBạn chọn lại điểm cuối của phép đó.\nLưu ý: không dùng được với phép tự động chọn mục tiêu hoặc phép nhiều mục tiêu.",
+    "picture": "spell:mui-ten-pha-phep"
   }
 ];
 
@@ -1528,7 +1535,7 @@ const SPELL_FORMS: SpellCard[] = [{ ...SPELLS.find((card) => card.id === SPRING)
 
 /** Cards shown in the collection but not yet playable (rules not built): out of packs, out of decks. */
 /** Lá đã có luật nhưng chưa có tranh/giao diện: chưa vào gói, kho, album. Bảo hộ (chủ game 28/11): chờ tranh + hiệu ứng khiên phép. */
-export const WAITING_CARDS: ReadonlySet<string> = new Set<string>();
+export const WAITING_CARDS: ReadonlySet<string> = new Set<string>(["mui-ten-pha-phep"]);
 
 const monsterById = new Map([...MONSTERS, ...FORMS].map((card) => [card.id, card]));
 const spellById = new Map([...SPELLS, ...SPELL_FORMS].map((card) => [card.id, card]));
