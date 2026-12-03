@@ -73,3 +73,5 @@ Vụ 40 (03/12, chủ game): "giáp ảo" (điểm tích luỹ thành giáp cho 
 Vụ 41 (03/12, chủ game, đổi tên trong game): Kazura thành "Người tiền sử dung nham", Kizuran thành "Người tiền sử đất". Sổ duyệt dùng tên mới (tag quái cam). Chữ trên lá (catalog skill) còn nhắc tên cũ, CHỜ chủ game duyệt rồi mới sửa (luật không tự sửa chữ lá). Mã nội bộ `kazura`/`kizuran` giữ nguyên.
 
 Vụ 42 (03/12, chủ game): "Số cam" không làm tiêu đề skill trong khung tóm tắt; phần giải thích số cam chuyển xuống Lưu ý, như Người tiền sử dung nham. Đã làm cho Người tiền sử đất; Sâu non còn tiêu đề "Số cam" (nội dung là cơ chế nở chính, chưa chắc nên hỏi).
+
+Vụ 43 (03/12, chủ game): Sâu non cũng bỏ tiêu đề "Số cam", chuyển xuống Lưu ý (kể cả cơ chế nở, dù là cơ chế chính). Nguyên tắc rút ra: "Số cam" là ô đếm, không phải skill, nên luôn nằm ở Lưu ý, không làm tiêu đề.
