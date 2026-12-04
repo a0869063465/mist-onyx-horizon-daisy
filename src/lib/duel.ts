@@ -433,6 +433,8 @@ export type Duel = {
   impHit?: { id: number; uid: string; side: Side; target: string | null; dealt: number; magic: boolean } | null;
   /** Trăng tròn vừa kích (Lang Nha Bạc `uid`, các đồng minh được +1 `allies`), cho trang trận chạy hiệu ứng buff. */
   moonRise?: { id: number; uid: string; allies: string[] } | null;
+  /** Giáp thép của Tê giáp phi thú vừa kích (cho video buff vòng cam). */
+  plateRise?: { id: number; uid: string } | null;
   /** Linh hoạt (chủ game 18/11): quái vừa né đòn, để trang trận chớp sáng nó (id tăng mỗi lần có né mới). */
   dodge?: { id: number; uids: string[] } | null;
   /** Quái Bất khả xâm phạm vừa bị đòn (đòn đã xảy ra rồi được trả về như cũ), cho hiệu ứng đòn chạm. */
@@ -16920,6 +16922,7 @@ function settlePlate(state: Duel): Duel {
         };
         next = patch(next, side, { ...paid, field: paid.field.map((unit) => (unit?.uid === mon.uid ? body : unit)) as Player["field"] });
         flashMon(mon.uid);
+        next = { ...next, plateRise: { id: (next.plateRise?.id ?? state.plateRise?.id ?? 0) + 1, uid: mon.uid } };
         next = note(next, `Giáp thép: ${cardOf(mon).name} tiêu hao 1 mana, được +${PLATE_GAIN} thủ, +${PLATE_GAIN} thủ phép và +${PLATE_GAIN} máu đến hết lượt.`, "info");
       }
     }

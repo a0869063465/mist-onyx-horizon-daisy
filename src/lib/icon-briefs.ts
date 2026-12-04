@@ -145,6 +145,13 @@ function lines(at: SkillAt): string[] {
         : name === "Thủ lĩnh"
           ? ["Gọi ra 2 Sói con (ưu tiên hàng trước)", "Trăng tròn trong cùng lượt đó không tốn thêm mana"]
           : [];
+    // Dòng tóm tắt Tê giáp phi thú: Claude viết, CHỜ chủ game duyệt (04/12).
+    case "te-giap-phi-thu":
+      return name === "Giáp thép"
+        ? ["Khi bị 1 flow sát thương nhắm vào, tự tiêu hao 1 mana của chủ", "Nhận thêm 2 thủ, 2 thủ phép và 2 máu đến hết lượt", "Còn sống sau chuỗi thì nhận lại mana"]
+        : name === "Phi thú"
+          ? ["Bay ra đỡ đòn cho bất kỳ quái đồng minh nào", "Đứng hàng sau vẫn đỡ được, nhưng không đỡ cho người chơi"]
+          : [];
     // Dòng tóm tắt Lắp ghép: Claude viết, CHỜ chủ game duyệt (01/12).
     case "robot-mini":
       return name === "Lắp ghép" ? ["Gắn vào 1 Long thần hoàn trên sân, cho nó thêm 1 công và 1 máu", "Trong lúc gắn, Robot mini không hành động được", "Long thần rời sân thì Robot mini về tay"] : [];
