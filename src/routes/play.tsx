@@ -2604,6 +2604,23 @@ function PlayPage() {
   const [trailDots, setTrailDots] = useState<TrailMark[]>([]);
   const [pinnedId, setPinnedId] = useState<number | null>(null);
   const [net, setNet] = useState<{ code: string; seat: NetSeat } | null>(null);
+  // Kiếm sĩ lửa thiêng hỏi đánh thêm (Truy cùng diệt tận / Đòn cuối): bảng hướng dẫn một lần khi câu hỏi mở, rồi chọn thẳng trên sân.
+  const swordAsking = duel && duel.step === "main" && !duel.winner ? duel.echo ?? duel.last ?? null : null;
+  const swordKind = duel?.echo ? "echo" : "last";
+  useEffect(() => {
+    if (!swordAsking || !duel) return;
+    if (viewerSide(duel, boardActor(duel), net?.seat ?? null) !== (duel.players[0].field.some((unit) => unit?.uid === swordAsking) ? 0 : 1)) return;
+    const mon = duel.players[0].field.concat(duel.players[1].field).find((unit) => unit?.uid === swordAsking);
+    const card = mon ? monsterCard(mon.cardId) : undefined;
+    if (!card) return;
+    playUi("select");
+    setPickGuide({
+      head: { name: castName(card.id, swordKind === "echo" ? 8 : 9), tone: SKILL_GLOW.active, art: artSrc(card.id), who: tr(card.name) },
+      lines: [askLabel("kiem-si-lua-thieng", swordKind)],
+      go: () => undefined,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [swordAsking]);
   const [wait, setWait] = useState("");
   /** Xem trận của bạn bè (chủ game 31/10): ID bạn đó; trận chỉ để xem, không bấm được gì. */
   const [watch, setWatch] = useState<{ friend: string; over: boolean } | null>(null);
@@ -5238,7 +5255,15 @@ function PlayPage() {
   const markId = aimMark?.spellId ?? (swapAsk ? "hoan-doi" : null);
   // X (chủ game 31/10): opens as soon as a skill, an attack or a target choice is under way, and cancels that choice, not
   // only what stands in the queue.
-  const picking = Boolean((aim && aim.kind !== "unit" && aim.kind !== "menu" && aim.kind !== "skill-info" && aim.kind !== "cast" && aim.kind !== "innate") || blockLockPick || vowAsk || hornAsk || knightAsk || chronoAsk || digPick);
+  /** Kiếm sĩ lửa thiêng đang chờ chọn quái địch cho Truy cùng diệt tận / Đòn cuối: chọn thẳng trên sân, quái hợp lệ sáng (chủ game 04/12). */
+  const swordUid = mine && duel.step === "main" ? duel.echo ?? duel.last ?? null : null;
+  const swordFoes = swordUid
+    ? (() => {
+        const walls = tauntWalls(duel, swordUid).map((wall) => wall.uid);
+        return foe.field.flatMap((unit) => (unit && unit.hp > 0 && (walls.length === 0 || walls.includes(unit.uid)) ? [unit.uid] : []));
+      })()
+    : [];
+  const picking = Boolean(swordUid || (aim && aim.kind !== "unit" && aim.kind !== "menu" && aim.kind !== "skill-info" && aim.kind !== "cast" && aim.kind !== "innate") || blockLockPick || vowAsk || hornAsk || knightAsk || chronoAsk || digPick);
   /** Hộp ma thuật: the card becomes an icon in the middle; pick the ally struck (when several are), then the enemy. */
   /** Mũi tên phá phép (chủ game 03/12): bảng hướng dẫn nói rõ phép nào đang bị đổi, rồi chọn điểm cuối (quái đối thủ sáng). */
   function startArrow(index: number) {
@@ -6262,6 +6287,13 @@ function PlayPage() {
       return plan;
     }
     if (cache.duel === duel && cache.aim === aim && cache.uid === uid) return cache.plan;
+    if (swordUid) {
+      const keys = new Set<string>();
+      foe.field.forEach((mon, slot) => {
+        if (mon && swordFoes.includes(mon.uid)) keys.add(`${(1 - viewer) as Side}-${slot}`);
+      });
+      return { keys, foe: true, you: false, caster: swordUid };
+    }
     if (cast) {
       // Phép có mục tiêu (V8B): only the monsters it can take glow; the others on its side are marked as not pickable.
       const keys = spellKeys(cast.id, cast.index, cast.from);
@@ -6290,7 +6322,7 @@ function PlayPage() {
 
   /** Đang chọn Lắp ghép mà quái này không phải Long thần hoàn hợp lệ: không sáng, không bấm được. */
   // Chọn mục tiêu (đánh thường, skill, phép; chủ game 02/12): tối cả sân, chỉ mục tiêu chọn được còn sáng.
-  const spotOn = Boolean(duel) && (aim?.kind === "attack" || aim?.kind === "skill" || aim?.kind === "spell" || aim?.kind === "spirit" || drag?.kind === "unit" || (drag?.kind === "spell" && Boolean(spellAimOf(drag.spellId))));
+  const spotOn = Boolean(duel) && (Boolean(swordUid) || aim?.kind === "attack" || aim?.kind === "skill" || aim?.kind === "spell" || aim?.kind === "spirit" || drag?.kind === "unit" || (drag?.kind === "spell" && Boolean(spellAimOf(drag.spellId))));
   function dockMiss(uid: string): boolean {
     if (!duel || aim?.kind !== "skill" || aim.index !== 1) return false;
     const caster = you.field.find((unit) => unit?.uid === aim.uid);
@@ -7180,6 +7212,10 @@ function PlayPage() {
     if (!mine || !duel) return;
     if (blockLockPick) {
       if (side !== viewer && blockLockChoices(duel, blockLockPick.uid).includes(mon.uid)) pickBlockLock(mon.uid);
+      return;
+    }
+    if (swordUid) {
+      if (side !== viewer && swordFoes.includes(mon.uid)) apply(duel.echo ? swordFollow(duel, mon.uid) : swordLast(duel, mon.uid));
       return;
     }
     if (side === viewer) turnOneHint();
@@ -9743,42 +9779,6 @@ function PlayPage() {
             )}
           </div>
         ) : null}
-        {mine && duel.echo && duel.step === "main" ? (
-          <PickPanel
-            key="sword-echo"
-            title="Kiếm sĩ lửa thiêng"
-            sub={askLabel("kiem-si-lua-thieng", "echo")}
-            cards={(() => {
-              const walls = tauntWalls(duel, duel.echo!).map((wall) => wall.uid);
-              return foe.field.flatMap((unit): PickCard[] => {
-                const card = unit ? monsterCard(unit.cardId) : null;
-                return unit && card && (walls.length === 0 || walls.includes(unit.uid)) ? [{ key: unit.uid, face: <CardFace monster={card} hand level={unit.level} /> }] : [];
-              });
-            })()}
-            cancelLabel="Không"
-            onCancel={() => apply(swordFollow(duel, null))}
-            onTimeout={() => apply(swordFollow(duel, null))}
-            onConfirm={(uid) => apply(swordFollow(duel, uid))}
-          />
-        ) : null}
-        {mine && duel.last && !duel.echo && duel.step === "main" ? (
-          <PickPanel
-            key="sword-last"
-            title="Kiếm sĩ lửa thiêng"
-            sub={askLabel("kiem-si-lua-thieng", "last")}
-            cards={(() => {
-              const walls = tauntWalls(duel, duel.last!).map((wall) => wall.uid);
-              return foe.field.flatMap((unit): PickCard[] => {
-                const card = unit ? monsterCard(unit.cardId) : null;
-                return unit && card && (walls.length === 0 || walls.includes(unit.uid)) ? [{ key: unit.uid, face: <CardFace monster={card} hand level={unit.level} /> }] : [];
-              });
-            })()}
-            cancelLabel="Không"
-            onCancel={() => apply(swordLast(duel, null))}
-            onTimeout={() => apply(swordLast(duel, null))}
-            onConfirm={(uid) => apply(swordLast(duel, uid))}
-          />
-        ) : null}
         {hornAsk ? (
           <div className="ask-card">
             <p>Sấm lôi phá</p>
@@ -10179,7 +10179,7 @@ function PlayPage() {
               alert={!!mon && (monsterAlert(duel, mon, viewer) || mysticAlert(duel, mon, viewer) || (lurkReady(mon) && duel.turn === viewer && duel.step === "main"))}
               lurk={!!mon && lurking(mon)}
               unveil={mon ? unveil[mon.uid] : undefined}
-              ready={!!mon && !frozen && canPlay && !drag && !aim && !pickGuide && !swapAsk && !blockLockPick && !duel.pending && ((attackRound(duel) === viewer && !tired(mon) && !cannotAct(mon) && !(mon.path ?? 0) && mon.cardId !== "chan-ken" && !mon.abroad && !hexLocked(mon) && (visibleStats(mon, duel.players[viewer].field).atk > 0 || boulder(mon))) || hasButton(mon.uid))}
+              ready={!!mon && !frozen && canPlay && !drag && !aim && !pickGuide && !swapAsk && !blockLockPick && !swordUid && !duel.pending && ((attackRound(duel) === viewer && !tired(mon) && !cannotAct(mon) && !(mon.path ?? 0) && mon.cardId !== "chan-ken" && !mon.abroad && !hexLocked(mon) && (visibleStats(mon, duel.players[viewer].field).atk > 0 || boulder(mon))) || hasButton(mon.uid))}
               block={!!mon && !frozen && canIntercept && mon.row !== "back" && !isStill(mon.cardId) && !mon.noBlock && !tired(mon) && mon.stun <= 0 && !(mon.path ?? 0) && !(mon.chain ?? 0) && mon.cardId !== "chan-ken" && !mon.abroad && !hexLocked(mon)}
               alertColor={mon ? reactTone(mon.cardId) : undefined}
               forecast={mon ? sight?.mons.get(mon.uid) : undefined}
@@ -10251,6 +10251,11 @@ function PlayPage() {
             }}
           >
             {aim?.kind === "skill" ? "Người chơi" : "Đánh người"}
+          </button>
+        ) : null}
+        {swordUid ? (
+          <button type="button" className="face-drop" onClick={() => apply(duel.echo ? swordFollow(duel, null) : swordLast(duel, null))}>
+            {tr("Không")}
           </button>
         ) : null}
         {board.stack.hidden ? null : (
