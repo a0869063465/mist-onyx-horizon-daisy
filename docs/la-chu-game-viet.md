@@ -41,7 +41,7 @@ Mỗi lá: tên, loại, sao, mana, chỉ số, rồi chữ lá nguyên văn.
      Nội tại: Nó có thể chặn thay cho bất kỳ mục tiêu nào, kể cả quái hàng trước.
      Nội tại: Mỗi đầu lượt của bạn, bạn phải trả số mana để duy trì tiếp nó trên sân bằng với số lần mà nó đã hồi sinh trước đó.
 
-7. Tê giáp phi thú  [Quái thú]  (id trong artifact: te-giap-phi-thu)  *** BẢN MỚI 04/12, chủ game chốt làm thành lá bài; bản cũ (2 sao, 1/0/0/2, Siêu giáp) chỉ là text lưu, bỏ ***
+7. Tê giáp phi thú  [Quái thú]  (id trong artifact: te-giap-phi-thu)  [ĐÃ NHẬP 04/12, giai đoạn A] *** BẢN MỚI 04/12, chủ game chốt làm thành lá bài; bản cũ (2 sao, 1/0/0/2, Siêu giáp) chỉ là text lưu, bỏ ***
    Sao 1 · Mana 1 · Công 0 · Thủ 0 · Thủ phép 0 · Máu 1
    Chữ lá:
      Giáp thép: Khi bị 1 flow sát thương nhắm vào, tự động tiêu hao 1 mana của chủ nhân để cộng 2 điểm phòng ngự và 2 máu đến hết lượt. Nếu còn sống, nhận lại mana đó.

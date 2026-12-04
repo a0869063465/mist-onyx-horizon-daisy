@@ -1193,6 +1193,20 @@ export const CARD_CLOCK: Record<string, CardClock> = {
     "powerTone": null,
     "shiftAt": "2026-10-17"
   },
+  "te-giap-phi-thu": {
+    "kind": "monster",
+    "stars": 1,
+    "mana": 1,
+    "atk": 0,
+    "def": 0,
+    "mdef": 0,
+    "hp": 1,
+    "text": "cb8701ce",
+    "added": "2026-12-04",
+    "powerAt": null,
+    "powerTone": null,
+    "shiftAt": null
+  },
   "soi-con": {
     "kind": "monster",
     "stars": 1,

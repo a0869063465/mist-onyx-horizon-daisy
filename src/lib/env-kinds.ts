@@ -60,6 +60,7 @@ export const ENV_KINDS: Record<string, string[]> = {
     "hoa-an-thit-nguoi",
     "lang-nha-bac",
     "soi-con",
+    "te-giap-phi-thu",
   ],
   // Máy móc (thân làm phần lớn bằng sắt)
   "cu-dia-may-moc": ["thuong-quan-long", "may-chem", "may-nem-bom-hinh-nhen", "may-quay-thuong"],

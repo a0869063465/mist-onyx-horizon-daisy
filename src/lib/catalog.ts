@@ -1116,6 +1116,19 @@ export const FORMS: MonsterCard[] = [
     "still": true
   },
   {
+    "id": "te-giap-phi-thu",
+    "name": "Tê giáp phi thú",
+    "stars": 1,
+    "gems": 1,
+    "skill": "__**Giáp thép**__\nKhi bị 1 flow sát thương nhắm vào, tự động tiêu hao 1 mana của chủ nhân để cộng 2 điểm phòng ngự và 2 máu đến hết lượt. Nếu còn sống, nhận lại mana đó.\n\n__**Phi thú**__\ncó thể bay đến đỡ đòn cho bất kỳ quái đồng minh nào.",
+    "atk": 0,
+    "def": 0,
+    "mdef": 0,
+    "hp": 1,
+    "art": "te-giap-phi-thu",
+    "since": "2026-12-04"
+  },
+  {
     "id": "soi-con",
     "name": "Sói con",
     "stars": 1,
