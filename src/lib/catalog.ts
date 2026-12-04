@@ -645,6 +645,19 @@ export const MONSTERS: MonsterCard[] = [
     "since": "2026-11-29"
   },
   {
+    "id": "tieu-quy-co-sung",
+    "name": "Tiểu quỷ có sừng",
+    "stars": 1,
+    "gems": 2,
+    "skill": "__**Hung hăng**__\nKhi ra đòn, nhận +1 công và +1 máu tối đa trong 3 lượt. Nếu ra đòn lần nữa trong 3 lượt đó, chỉ số tăng trở thành vĩnh viễn và bạn nhận 1 mana.",
+    "atk": 2,
+    "def": 1,
+    "mdef": 1,
+    "hp": 2,
+    "art": "tieu-quy-co-sung",
+    "since": "2026-12-04"
+  },
+  {
     "id": "qua-trung-sinh-menh",
     "name": "Quả trứng sinh mệnh",
     "stars": 2,
