@@ -196,6 +196,10 @@ import {
   offerVow,
   chaosRite,
   chaosRiteReady,
+  chaosEarlyReady,
+  chaosSummon,
+  chaosEarly,
+  CHAOS_MAGE,
   chaosOffers,
   DARK_MAGE,
   answerFairy,
@@ -2266,6 +2270,9 @@ function PlayPage() {
   const [transformAsk, setTransformAsk] = useState<{ index: number } | null>(null);
   /** Nghi thức của Nhà ảo thuật bóng tối (chủ game 04/12): bảng chọn 2 quái 1–2 sao để hiến tế. */
   const [chaosAsk, setChaosAsk] = useState<{ uid: string } | null>(null);
+  /** Nhà ảo thuật hỗn mang xuống sân (chủ game 04/12): `early` = hiến tế thêm ở số 1 (quái hiến + quái địch dùng Liên hoàn hắc thuật); `slot` = ô đang bay xuống. */
+  const [chaosEarlyAsk, setChaosEarlyAsk] = useState<{ step: "offer" | "target"; offer?: string } | null>(null);
+  const [chaosLand, setChaosLand] = useState<{ early?: { offer: string; target: string | null }; slot: Slot | null } | null>(null);
   const [memoryAsk, setMemoryAsk] = useState<{ index: number } | null>(null);
   const [toast, setToast] = useState("");
   const [help, setHelp] = useState(false);
@@ -5488,6 +5495,15 @@ function PlayPage() {
     const walls = !spot.hidden && duel.players[side].mirror > 0 ? [{ id: "guong-phong-ho", left: duel.players[side].mirror }] : [];
     return walls.map((wall, index) => ({ ...wall, x: spot.x, y: spot.y + toward * index * (spot.height + WALL_GAP), w: spot.width, h: spot.height }));
   };
+  /** Vùng hỗn mang (chủ game 04/12): lá tường thành chỉ hiển thị của Nghi thức, đứng sau Gương phòng hộ. `left` 6 → 0; số 1 đỏ; chớp hồng khi hiến tế thêm được. */
+  const chaosWall = (side: Side) => {
+    const spot = side === viewer ? board.wall : board.wallFoe;
+    const chaos = duel.players[side].chaos;
+    if (spot.hidden || !chaos) return null;
+    const toward = side === viewer ? -1 : 1;
+    const first = duel.players[side].mirror > 0 ? 1 : 0;
+    return { left: chaos.left, cue: chaosEarlyReady(duel, side), x: spot.x, y: spot.y + toward * first * (spot.height + WALL_GAP), w: spot.width, h: spot.height };
+  };
   /**
    * Dấu ấn Điểu long nhỏ (chủ game 29/11): chiếm một ô tường thành (sau Gương phòng hộ nếu có), không vẽ lá: mỗi loại ấn là
    * một icon vuông ở mép trái ô, kèm số lượng xN (x1, x2, x3… trên cùng một icon); loại ấn thứ hai (sau này) nằm kế bên phải,
@@ -5500,7 +5516,7 @@ function PlayPage() {
     const total = held ? held.count : duel.players[side].sigils ?? 0;
     if (total <= 0) return [];
     const toward = side === viewer ? -1 : 1;
-    const first = duel.players[side].mirror > 0 ? 1 : 0;
+    const first = (duel.players[side].mirror > 0 ? 1 : 0) + (duel.players[side].chaos ? 1 : 0);
     return [{ key: 0, icons: [{ id: "dieu-long", count: total, fire: Boolean(held) }], x: spot.x, y: spot.y + toward * first * (spot.height + WALL_GAP), w: spot.width, h: spot.height }];
   };
   // Bàn cắt giữa sân thì không còn chỗ cho bảng thông báo: chỉ hiện khi bấm một chấm lịch sử (chủ game 28/10).
@@ -9021,6 +9037,22 @@ function PlayPage() {
             </button>
           )),
         )}
+        {([viewer, otherSide] as Side[]).flatMap((side) => {
+          const zone = chaosWall(side);
+          return zone ? [
+            <button
+              key={`chaos-${side}`}
+              type="button"
+              className={`wall-card is-chaos${zone.cue && side === viewer ? " is-cue" : ""}`}
+              style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.w}%`, height: `${zone.h}%` }}
+              onClick={() => (zone.cue && side === viewer ? setChaosEarlyAsk({ step: "offer" }) : holdNotice(tr("Nghi thức hiến tế bóng tối đang diễn ra")))}
+              aria-label={`${tr("Vùng hỗn mang")}: ${zone.left}`}
+            >
+              <span className="chaos-text">{tr("Nghi thức hiến tế bóng tối đang diễn ra")}</span>
+              <b className={zone.left === 1 ? "is-last" : ""}>{zone.left}</b>
+            </button>,
+          ] : [];
+        })}
         {([viewer, otherSide] as Side[]).flatMap((side) =>
           sigilSlots(side).map((slot) => (
             <span key={`sigil-${side}-${slot.key}`} className="wall-sigils" style={{ left: `${slot.x}%`, top: `${slot.y}%`, width: `${slot.w}%`, height: `${slot.h}%` }} aria-label={tr("Điểu long ấn")}>
@@ -10494,6 +10526,80 @@ function PlayPage() {
             </svg>
           </button>
         ) : null}
+        {mine && !stage && duel.winner === null && duel.step === "main" && !duel.pending && (chaosLand || you.chaos?.left === 0) && !chaosAsk && !chaosEarlyAsk ? (() => {
+          const early = chaosLand?.early;
+          const play = (slot: Slot) => (early ? chaosEarly(duel, viewer, early.offer, slot, early.target) : chaosSummon(duel, viewer, slot));
+          const free = (row: SummonRow): Slot | null => ROW_SLOTS[row].find((slot) => play(slot) !== duel && (play(slot).players[viewer].field[slot]?.cardId === CHAOS_MAGE)) ?? null;
+          const rows = { front: free("front"), back: free("back") };
+          const land = chaosLand?.slot ?? null;
+          const card = monsterCard(CHAOS_MAGE)!;
+          return (
+            <div className="stage-back">
+              <CardShow
+                key="chaos-stage"
+                from={() => document.querySelector(".wall-card.is-chaos")?.getBoundingClientRect()}
+                leave={land !== null ? { land: true, to: () => document.querySelector(`[data-slot="${viewer}-${land}"]`)?.getBoundingClientRect() } : null}
+                onLeft={() => {
+                  const slot = chaosLand?.slot ?? null;
+                  setChaosLand(null);
+                  if (slot !== null) apply(play(slot));
+                }}
+                top={SHOW_TOP}
+                under={
+                  <div className="stage-opts is-rows">
+                    <RowArrow row="front" off={rows.front === null || land !== null} advised={advisedRow(CHAOS_MAGE) === "front"} onPick={() => rows.front !== null && (playPack("cut"), setChaosLand({ ...(early ? { early } : {}), slot: rows.front }))} />
+                    <RowArrow row="back" off={rows.back === null || land !== null} advised={advisedRow(CHAOS_MAGE) === "back"} onPick={() => rows.back !== null && (playPack("cut"), setChaosLand({ ...(early ? { early } : {}), slot: rows.back }))} />
+                  </div>
+                }
+              >
+                <div className="hand-card is-monster stage-face">
+                  <CardFace monster={card} hand />
+                </div>
+              </CardShow>
+            </div>
+          );
+        })() : null}
+        {chaosEarlyAsk && mine && chaosEarlyReady(duel, viewer) ? (() => {
+          const offers = chaosOffers(duel, viewer);
+          const foes = foe.field.filter((unit): unit is FieldMon => Boolean(unit && unit.hp > 0));
+          const mini = (id: string, level?: number) => {
+            const c = monsterCard(id);
+            return c ? <CardFace monster={c} hand level={level ?? 1} /> : null;
+          };
+          if (chaosEarlyAsk.step === "offer") {
+            return (
+              <PickPanel
+                key="chaos-offer"
+                title="Hiến tế thêm"
+                sub="Chọn 1 quái thú 1–2 sao để hiến tế, Nhà ảo thuật hỗn mang xuất hiện ngay"
+                cards={offers.map((key): PickCard => {
+                  const onField = key.startsWith("f:");
+                  const mon = onField ? you.field.find((unit) => unit?.uid === key.slice(2)) : null;
+                  const held = onField ? null : you.reserve[Number(key.slice(2))];
+                  return { key, face: <>{mini(mon?.cardId ?? held?.id ?? "", mon?.level ?? held?.saved?.level)}<span className="pk-tag">{tr(onField ? "Trên sân" : "Trên tay")}</span></> };
+                })}
+                onConfirm={(key) => (foes.length ? setChaosEarlyAsk({ step: "target", offer: key }) : (setChaosEarlyAsk(null), setChaosLand({ early: { offer: key, target: null }, slot: null })))}
+                onCancel={() => setChaosEarlyAsk(null)}
+                onTimeout={() => setChaosEarlyAsk(null)}
+              />
+            );
+          }
+          return (
+            <PickPanel
+              key="chaos-target"
+              title="Liên hoàn hắc thuật"
+              sub="Chọn 1 quái thú đối thủ để Nhà ảo thuật hỗn mang tấn công khi xuất hiện"
+              cards={foes.map((unit): PickCard => ({ key: unit.uid, face: mini(unit.cardId, unit.level) }))}
+              onConfirm={(uid) => {
+                const offer = chaosEarlyAsk.offer!;
+                setChaosEarlyAsk(null);
+                setChaosLand({ early: { offer, target: uid }, slot: null });
+              }}
+              onCancel={() => setChaosEarlyAsk(null)}
+              onTimeout={() => setChaosEarlyAsk(null)}
+            />
+          );
+        })() : null}
         {stage && stageOk && stageHeld ? (
           <div className={`stage-back${stageChoosing ? " is-clock-pick" : ""}`} onClick={(event) => event.target === event.currentTarget && closeStage()}>
             <CardShow

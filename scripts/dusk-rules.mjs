@@ -152,7 +152,7 @@ test("Đếm về 0 rồi chọn ô: Nhà ảo thuật hỗn mang xuống sân",
 
 test("Số 1: đối thủ triệu hồi thì chớp hồng", () => {
   let s = board({ myField: [] });
-  const foeHand = s.players[1].monsterDeck.slice(0, 1);
+  const foeHand = [{ ...s.players[1].monsterDeck[0], id: ONE }];
   s = { ...s, turn: 1, round: 1, players: s.players.map((p, i) => (i === 0 ? { ...p, chaos: { left: 1 } } : { ...p, reserve: foeHand })) };
   s = D.summon(s, 0, 0);
   assert.equal(s.players[0].chaos?.cue, true, s.live);

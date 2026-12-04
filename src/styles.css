@@ -15314,3 +15314,10 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 /* Chủ game 02/12: icon mana/sao nằm trong dòng "Cần N … để triệu hồi" (stage-none). */
 .stage-none .stage-need { display: inline-block; vertical-align: middle; width: calc(3 * var(--cqw)); height: calc(3 * var(--cqw)); }
 .stage-none .stage-need-star { font-style: normal; color: #ffd76a; text-shadow: 0 0 6px rgba(255, 200, 80, 0.8); }
+
+/* Vùng hỗn mang (chủ game 04/12): lá tường thành chỉ hiển thị của Nghi thức. TẠM bằng chữ, chờ tranh chủ game gửi. Số 1 màu đỏ; chớp hồng khi hiến tế thêm được. */
+.wall-card.is-chaos { background: linear-gradient(160deg, #1a0a26, #0b0612); box-shadow: 0 0 0 1px rgba(176, 120, 255, 0.75), 0 0 0.7rem rgba(140, 80, 230, 0.6); }
+.wall-card.is-chaos .chaos-text { position: absolute; left: 4%; right: 4%; bottom: 6%; color: #d9c4ff; font: 700 calc(1.7 * var(--cqmin))/1.15 "Barlow Condensed", system-ui, sans-serif; text-align: center; text-shadow: 0 1px 2px #000; }
+.wall-card.is-chaos b { top: 38%; text-shadow: 0 0 0.3rem #a46bff, 0 1px 2px #000; }
+.wall-card.is-chaos b.is-last { color: #ff3b3b; text-shadow: 0 0 0.4rem #ff3b3b, 0 1px 2px #000; }
+.wall-card.is-chaos.is-cue { --alert-color: #ff4fa6; z-index: 13; box-shadow: 0 0 0 2px #ff4fa6, 0 0 0.9rem #ff4fa6, 0 0 1.6rem rgba(255, 79, 166, 0.7); animation: react-breathe 1.2s ease-in-out infinite; }

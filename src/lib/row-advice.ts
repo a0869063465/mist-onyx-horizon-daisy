@@ -53,6 +53,8 @@ const BACK = new Set([
   "may-nem-bom-hinh-nhen",
   "rong-con",
   "ma-dao-si",
+  "nha-ao-thuat-bong-toi",
+  "nha-ao-thuat-hon-mang",
   "thien-than-be-nho",
   "hiep-si-cua-hau",
   "phu-thuy-rung-den",
