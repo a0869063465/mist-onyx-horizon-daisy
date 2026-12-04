@@ -39,7 +39,7 @@ test("Mộ có quái: lựa chọn là các quái (không trùng, bỏ lá phép
   assert.ok(D.memoryReady(s, 0));
 });
 
-test("Quái 1 sao: 0 mana, bản sao đầy đủ máu lên tay, quái trong mộ vẫn còn, lá vào mộ, nhường lượt", () => {
+test("Quái 1 sao: 0 mana, bản sao đầy đủ máu lên tay, quái trong mộ vẫn còn, lá vào mộ, không nhường lượt (chủ game 03/12)", () => {
   const s = board([ONE]);
   const next = D.castSpell(s, 0, ONE);
   const copy = next.players[0].reserve.find((c) => c.id === ONE);
@@ -50,7 +50,7 @@ test("Quái 1 sao: 0 mana, bản sao đầy đủ máu lên tay, quái trong m�
   assert.ok(next.players[0].spent.includes(ONE));
   assert.ok(next.players[0].spent.includes(G));
   assert.equal(next.players[0].hand.length, 0);
-  assert.equal(next.turn, 1);
+  assert.equal(next.turn, 0);
 });
 
 test("Quái 3 sao: tốn thêm 1 mana; thiếu mana thì không dùng được", () => {

@@ -69,6 +69,8 @@ export const MONSTER_CHIPS: Record<string, ChipDef[]> = {
   "rong-con": [{ key: "breath", label: "Hơi thở rồng", tone: "y" }],
   "rong-ngan-tuoi": [{ key: "breath", label: "Hơi thở rồng", tone: "y" }],
   "ma-dao-si": [{ key: "dan", label: "Ma đạn", tone: "y" }],
+  "rong-doi-quy": [{ key: "blaze", label: "Hắc hoả", tone: "y" }],
+  "lang-nha-bac": [{ key: "call", label: "Thủ lĩnh", tone: "y" }],
   "loi-nguyen-cua-rong": [{ key: "fire", label: "Địa ngục lửa", tone: "y" }],
   "ky-si-cuoi-rong": [
     { key: "spear", label: "Mũi thương bị nguyền rủa", tone: "y" },
@@ -263,7 +265,7 @@ const STALE_CHIPS: Array<[string, string, string]> = [
   ["yeu-tinh-chuc-phuc", "aid", "Hỗ công+2"],
   ["yeu-tinh-chuc-phuc", "bless", "Chúc phúc"],
   ["sua-hut-ma-phap", "spit", "Phóng"],
-  ["kizuran", "cover", "Đỡ Kazura"],
+  ["kizuran", "cover", "Đỡ Người tiền sử dung nham"],
 ];
 
 const STALE_ASKS: Array<[string, string, string]> = [

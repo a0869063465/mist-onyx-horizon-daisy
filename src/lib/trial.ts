@@ -18,7 +18,7 @@ export const TRIALS: Record<string, TrialLevel[]> = {
     {
       title: "Hạ gã khổng lồ",
       goal: "Đối thủ có một Khổng lồ 1 mắt đã tích rất nhiều công. Hạ nó ngay trong lượt này, trước khi hết lượt.",
-      hint: "Quái của bạn có Rồng con (Hơi thở rồng) và Kizuran (3 công). Thử xem đòn nào làm nó mất máu.",
+      hint: "Quái của bạn có Rồng con (Hơi thở rồng) và Người tiền sử đất (3 công). Thử xem đòn nào làm nó mất máu.",
     },
     {
       title: "Đập phá",

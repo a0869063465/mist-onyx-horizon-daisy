@@ -1,6 +1,8 @@
 import { Fragment, useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { KEYWORDS, titleKeywords } from "@/lib/keywords";
 import { CopyText } from "@/components/game/copy-text";
+import { TaggedBody } from "@/components/game/tagged-text";
+import { taggedFor } from "@/lib/card-tags";
 import { RowArrow, type SummonRow } from "@/components/game/row-arrow";
 import { SKILL_ICONS } from "@/lib/skill-icons";
 import { SKILL_ART } from "@/lib/skill-art-ids";
@@ -570,6 +572,7 @@ export function MonsterSheet({
     <>
       {card}
       {badge}
+      {onArt ? <img className="msheet-fanimg" src="/ui/card-fan.webp" alt="" draggable={false} /> : null}
       {countBadge ? <span className="msheet-cntb">{countBadge}</span> : count ? <span className="msheet-count">{count}</span> : null}
     </>
   );
@@ -646,11 +649,15 @@ export function MonsterSheet({
                   );
                 })()}
               </b>
-              {shown.text ? (
-                <p className="ink-skill">
-                  <CopyText text={shown.text} firstTitle={false} inked icons={["debuff", "sao-choi"]} />
-                </p>
-              ) : null}
+              {(() => {
+                const tagged = taggedFor(name, shown.name);
+                if (tagged) return <TaggedBody lines={tagged.lines} notes={tagged.notes} />;
+                return shown.text ? (
+                  <p className="ink-skill">
+                    <CopyText text={shown.text} firstTitle={false} inked icons={["debuff", "sao-choi"]} />
+                  </p>
+                ) : null;
+              })()}
               {note && picked === "s0" ? <p className="msheet-note">{tr(note)}</p> : null}
             </>
           ) : extra ? (

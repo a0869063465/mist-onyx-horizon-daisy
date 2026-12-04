@@ -9523,6 +9523,8 @@ button.watch-back {
 .msheet-fan i:nth-child(1) { left: 8%; transform: rotate(-16deg); }
 .msheet-fan i:nth-child(2) { left: 27%; transform: rotate(0deg); }
 .msheet-fan i:nth-child(3) { left: 46%; transform: rotate(16deg); background: linear-gradient(160deg, #f8dc8a, #b9832a); }
+/* Icon "lá liên quan" bằng ảnh chủ game (03/12): lõi 3 lá rộng 42% bề ngang lá, quầng sáng tràn ra ngoài; tâm lõi đặt đúng chỗ icon cũ. */
+.msheet-fanimg { position: absolute; left: -24%; top: -37%; z-index: 3; width: 84%; height: auto; pointer-events: none; user-select: none; }
 .msheet-up {
   position: absolute;
   top: 0.4rem;
@@ -12907,7 +12909,7 @@ html[data-flatfx] .es-vid { mix-blend-mode: screen; }
 .rp-keys .rp-play { width: 2.8rem; height: 2.8rem; border-color: #e3c27a; background: radial-gradient(circle at 50% 35%, #2c6db8, #0f2f63); box-shadow: 0 0 10px rgba(95, 224, 255, 0.45); }
 .rp-keys .rp-speed { width: auto; min-width: 2.6rem; padding: 0 0.5rem; border-radius: 99px; font: inherit; font-size: 0.95rem; font-weight: 600; color: #ffe3a3; }
 .rp-count { min-width: 3.4rem; font-size: 0.8rem; color: rgba(223, 230, 247, 0.7); text-align: right; }
-.foe-fan.is-open img { border-radius: calc(0.5 * var(--cqw)); object-fit: cover; box-shadow: 0 0 0 1px rgba(255, 220, 160, 0.8), 0 2px 6px rgba(0, 0, 0, 0.5); }
+.foe-fan img.is-face { border-radius: calc(0.5 * var(--cqw)); object-fit: cover; box-shadow: 0 0 0 1px rgba(255, 220, 160, 0.8), 0 2px 6px rgba(0, 0, 0, 0.5); }
 
 /* Bảng xếp hạng: chụp theo bảng xếp hạng Liên Quân (ảnh d4219cc0), dựng cho màn dọc. */
 .fs-tools { flex: none; display: grid; grid-template-columns: auto 6.6rem 1fr; align-items: center; gap: 0.45rem; }
@@ -15312,3 +15314,54 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 /* Chủ game 02/12: icon mana/sao nằm trong dòng "Cần N … để triệu hồi" (stage-none). */
 .stage-none .stage-need { display: inline-block; vertical-align: middle; width: calc(3 * var(--cqw)); height: calc(3 * var(--cqw)); }
 .stage-none .stage-need-star { font-style: normal; color: #ffd76a; text-shadow: 0 0 6px rgba(255, 200, 80, 0.8); }
+
+/* Màu theo vai trò cho nhãn `{màu|cụm chữ}` trong bảng xác nhận và bảng tóm tắt của đối thủ (chủ game 04/12): cùng màu bảng thông báo. */
+.act-note b.ink-mon { color: #ff8a00; }
+.act-note b.ink-hide { color: #9a9a9a; }
+.act-note b.ink-spell { color: #ff4f93; }
+.act-note b.ink-skill { color: #3ec6ff; }
+.act-note b.ink-atk { color: #ff4d4d; }
+.act-note b.ink-phys { color: #ffe14a; }
+.act-note b.ink-ward { color: #c084fc; }
+.act-note b.ink-tru { color: #d6d6d6; }
+.act-note b.ink-star1 { color: #3ddc6a; }
+.act-note b.ink-star2 { color: #ffe14a; }
+.act-note b.ink-star3 { color: #ff3b3b; }
+.act-note b.ink-star4 { color: #b44dff; }
+.act-note b[class^="ink-"] { font-weight: inherit; }
+/* Chữ lá tô theo vai trò (src/lib/card-tags.ts, màu lấy từ sổ duyệt chữ lá). */
+.msheet-desc b.ink-t-mon { color: #ff8a00; }
+.msheet-desc b.ink-t-hide { color: #9a9a9a; }
+.msheet-desc b.ink-t-spell { color: #ff4f93; }
+.msheet-desc b.ink-t-skill { color: #3ec6ff; }
+.msheet-desc b.ink-t-mana { color: #9ef4ff; }
+.msheet-desc b.ink-t-atk, .msheet-desc b.ink-t-foe { color: #ff4d4d; }
+.msheet-desc b.ink-t-phys { color: #ffe14a; }
+.msheet-desc b.ink-t-ward { color: #c084fc; }
+.msheet-desc b.ink-t-tru { color: #d6d6d6; }
+.msheet-desc b.ink-t-star1 { color: #3ddc6a; }
+.msheet-desc b.ink-t-star2 { color: #ffe14a; }
+.msheet-desc b.ink-t-star3 { color: #ff3b3b; }
+.msheet-desc b.ink-t-star4 { color: #b44dff; }
+.msheet-desc b.ink-t-turn { color: #ff7a1a; }
+.msheet-desc b.ink-t-def { color: #ffbe0b; }
+.msheet-desc b.ink-t-mdef { color: #c084fc; }
+.msheet-desc b.ink-t-hp { color: #3ddc6a; }
+.msheet-desc b.ink-t-evo { color: #ff7ad9; }
+.msheet-desc b.ink-t-blood { color: #ff3b3b; }
+.msheet-desc b.ink-t-clean { color: #6fb6ff; }
+.msheet-desc b.ink-t-mute { color: #c3c8d2; }
+.msheet-desc b.ink-t-act { color: #ffd43b; }
+.msheet-desc b.ink-t-ally { color: #22b04f; }
+.msheet-desc b.ink-t-place { color: #d9a86c; }
+.msheet-desc b[class*="ink-t-"] { font-weight: 700; }
+
+/* Bố cục chữ lá tô theo vai trò: như sổ duyệt (chữ trắng, mỗi câu một dòng có chấm thoi vàng, Lưu ý ở khung riêng). */
+.msheet-desc .tagged-body { margin-top: 0.35rem; font-size: 1.02em; line-height: 1.42; color: #e8edf9; }
+.msheet-desc .tagged-list, .msheet-desc .tagged-notes ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.msheet-desc .tagged-list li { position: relative; padding-left: 1.25rem; }
+.msheet-desc .tagged-list li::before { content: ""; position: absolute; left: 0.2rem; top: 0.55em; width: 0.45rem; height: 0.45rem; background: #ffd43b; transform: rotate(45deg); }
+.msheet-desc .tagged-notes { margin-top: 0.7rem; padding-top: 0.55rem; border-top: 1px dashed rgb(255 255 255 / 0.22); color: #c9d3ec; font-size: 0.92em; }
+.msheet-desc .tagged-notes h4 { margin: 0 0 0.35rem; font-size: 0.8em; letter-spacing: 0.06em; text-transform: uppercase; color: #93a0bd; font-weight: 700; }
+.msheet-desc .tagged-notes li { position: relative; padding-left: 1rem; }
+.msheet-desc .tagged-notes li::before { content: ""; position: absolute; left: 0.15rem; top: 0.62em; width: 0.32rem; height: 0.32rem; border-radius: 50%; background: #93a0bd; }

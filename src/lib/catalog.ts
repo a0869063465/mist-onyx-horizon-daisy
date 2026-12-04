@@ -485,10 +485,10 @@ export const MONSTERS: MonsterCard[] = [
   },
   {
     "id": "kazura",
-    "name": "Kazura",
+    "name": "Người tiền sử dung nham",
     "stars": 2,
     "gems": 1,
-    "skill": "**__Săn bắt vì bạn__**: \n- Khi tấn công, sát thương ăn vào máu mục tiêu, hồi lượng máu đó cho Kizuran. (Phần sát thương dư hồi cho tôi.)\n \n- Điểm số phía trên là số máu ảo mà tôi hiện có (do Kizuran kiếm được)\n\n__**Ngủ đông\n**__Tôi Không thể bị chọn làm mục tiêu tấn công trong 2 lượt đầu ra sân. Và cũng không thể làm gì trong 2 lượt đó.",
+    "skill": "**__Săn bắt vì bạn__**: \n- Khi tấn công, sát thương ăn vào máu mục tiêu, hồi lượng máu đó cho Người tiền sử đất. (Phần sát thương dư hồi cho tôi.)\n \n- Điểm số phía trên là số máu ảo mà tôi hiện có (do Người tiền sử đất kiếm được)\n\n__**Ngủ đông\n**__Tôi Không thể bị chọn làm mục tiêu tấn công trong 2 lượt đầu ra sân. Và cũng không thể làm gì trong 2 lượt đó.",
     "atk": 5,
     "def": 1,
     "mdef": 0,
@@ -500,10 +500,10 @@ export const MONSTERS: MonsterCard[] = [
   },
   {
     "id": "kizuran",
-    "name": "Kizuran",
+    "name": "Người tiền sử đất",
     "stars": 2,
     "gems": 1,
-    "skill": "**__Chịu đòn vì bạn__**: \nSát thương do tôi nhận được biến thành điểm tích luỹ. Điểm do tôi kiếm được sẽ tạo thành giáp ảo cho Kazura, giúp hắn tự tin hơn khi giao tranh.\n\nSố cam:\nĐây là điểm do Kazura kiếm được, nó sẽ hồi máu cho tôi.",
+    "skill": "**__Chịu đòn vì bạn__**: \nSát thương do tôi nhận được biến thành điểm tích luỹ. Điểm do tôi kiếm được sẽ tạo thành giáp ảo cho Người tiền sử dung nham, giúp hắn tự tin hơn khi giao tranh.\n\nSố cam:\nĐây là điểm do Người tiền sử dung nham kiếm được, nó sẽ hồi máu cho tôi.",
     "atk": 2,
     "def": 0,
     "mdef": 0,
@@ -643,6 +643,45 @@ export const MONSTERS: MonsterCard[] = [
     "hp": 4,
     "art": "dieu-long-nho",
     "since": "2026-11-29"
+  },
+  {
+    "id": "tieu-quy-tinh-nghich",
+    "name": "Tiểu quỷ tinh nghịch",
+    "stars": 2,
+    "gems": 1,
+    "skill": "__**Rình rập**__\nKhi đến lượt đối thủ, mỗi hành động của hắn có xác suất 25% dính bẫy (triệu hồi, rút bài, tấn công, dùng phép, dùng skill). Khi dính bẫy, ta tự phát động tấn công siêu tốc vào quái thú có máu nhỏ nhất trên sân đấu (không thì vào chính người chơi)",
+    "atk": 4,
+    "def": 0,
+    "mdef": 0,
+    "hp": 3,
+    "art": "tieu-quy-tinh-nghich",
+    "since": "2026-12-03"
+  },
+  {
+    "id": "lang-nha-bac",
+    "name": "Lang Nha Bạc",
+    "stars": 2,
+    "gems": 0,
+    "skill": "__**Trăng tròn**__\n(nội tại): khi lao lên tấn công thì tiêu hao 1 mana, tăng công cho chính nó thêm 2 trong 3 lượt. Quái đồng minh có công thấp hơn nó được +1 công.\n\n__**Thủ lĩnh**__\n(phép chậm): 2 mana, gọi ra 2 Sói con (ưu tiên hàng trước).\nKhi đó dùng Trăng tròn trong cùng lượt thì không tốn thêm mana.",
+    "atk": 2,
+    "def": 0,
+    "mdef": 0,
+    "hp": 3,
+    "art": "lang-nha-bac",
+    "since": "2026-12-04"
+  },
+  {
+    "id": "rong-doi-quy",
+    "name": "Rồng dơi quỷ",
+    "stars": 1,
+    "gems": 1,
+    "skill": "__**Hắc hoả**__\nTiêu hao 1 mana, phóng Hắc hoả lên 1 kẻ địch, Gây 2 sát thương phép lập tức và gây vĩnh viễn 1 sát thương phép (nếu không gây được nó sẽ xoá 1 thủ phép thay vào) mỗi lượt.",
+    "atk": 2,
+    "def": 0,
+    "mdef": 0,
+    "hp": 2,
+    "art": "rong-doi-quy",
+    "since": "2026-12-03"
   },
   {
     "id": "tieu-quy-co-sung",
@@ -1090,6 +1129,18 @@ export const FORMS: MonsterCard[] = [
     "still": true
   },
   {
+    "id": "soi-con",
+    "name": "Sói con",
+    "stars": 1,
+    "gems": 0,
+    "skill": "",
+    "atk": 1,
+    "def": 0,
+    "mdef": 0,
+    "hp": 1,
+    "art": "soi-con"
+  },
+  {
     "id": "chan-ken",
     "name": "Chân kén",
     "stars": 0,
@@ -1206,7 +1257,7 @@ export const SPELLS: SpellCard[] = [
     "id": "sung-loi-pha",
     "name": "Sừng lôi phá",
     "gems": 0,
-    "effect": "Gắn sừng cho quái không phải dạng người, thiên thần hay thiên sứ.\nKỹ năng của quái giữ nguyên. Đòn đánh thường thành kỹ năng Sấm lôi phá.\nLượt gắn sừng, lần đánh thường vào quái địch đầu tiên được chọn đánh Lan hoặc +3 sát thương,\nLan: phép tối đa 4 và lan sang quái khác. \n+3: phép (tối đa 8.)\nSau đòn đó, các đòn đánh thường sau đó biến công thành sát thương phép mà không tốn mana."
+    "effect": "Gắn sừng cho quái không phải dạng người, thiên thần hay thiên sứ.\nQuái nhận ngay 3 công.\nKỹ năng của quái giữ nguyên. Đòn đánh thường thành kỹ năng Sấm lôi phá, tính công thành sát thương phép mà không tốn mana."
   },
   {
     "id": "hap-thu-ma-phap",
@@ -1452,6 +1503,13 @@ export const SPELLS: SpellCard[] = [
     "picture": "spell:giai-thoat-linh-hon"
   },
   {
+    "id": "con-mat-thau-su-that",
+    "name": "Con mắt thấu sự thật",
+    "gems": 1,
+    "effect": "Phép ngoài giao tranh 1 mana\nLật ngữa vĩnh viễn tất cả các lá bài hiện tại trên tay và trên sân của đối phương, vô hiệu hoá hiệu ứng lật của nó nếu có. Sau đó rút 1 lá bài.",
+    "picture": "spell:con-mat-thau-su-that"
+  },
+  {
     "id": "kinh-van-hoa",
     "name": "Kính vạn hoa",
     "gems": 0,
@@ -1513,6 +1571,13 @@ export const SPELLS: SpellCard[] = [
     "gems": 0,
     "effect": "Phép siêu tốc 0 mana\nPhát động khi đối thủ dùng phép chọn 1 mục tiêu, nhắm vào bạn hoặc quái thú đồng minh của bạn.\nBạn chọn lại điểm cuối của phép đó.\nLưu ý: không dùng được với phép tự động chọn mục tiêu hoặc phép nhiều mục tiêu.",
     "picture": "spell:mui-ten-pha-phep"
+  },
+  {
+    "id": "bi-kip-ma-thuat",
+    "name": "Bí kíp ma thuật",
+    "gems": 0,
+    "effect": "Ngoài giao tranh 0 mana\nĐộ bền 2 lần dùng,\nTăng 3 sát thương phép vào kỹ năng gây sát thương cho 1 quái đồng minh ở lần tấn công kế tiếp.\nNếu kỹ năng đó hạ được mục tiêu, rút 1 lá bài.",
+    "picture": "spell:bi-kip-ma-thuat"
   }
 ];
 
@@ -1521,6 +1586,11 @@ export const SPRING = "suoi-nguon-sinh-menh";
 /** Bản đã dùng 1 lần của Suối nguồn sinh mệnh: lá về lại bộ bài dưới id này (cùng tên, cùng tranh, cùng chữ), nên bộ
  *  đếm lần dùng đi theo đúng lá. Không nằm trong SPELLS: không vào kho bài, gói, album, bộ bài. */
 export const SPRING_WORN = "suoi-nguon-sinh-menh-2";
+
+/** Bí kíp ma thuật (chủ game 03/12): độ bền 2 lần dùng như Suối nguồn sinh mệnh (lần 1 về bộ bài thành bản đã dùng, xáo). */
+export const TOME = "bi-kip-ma-thuat";
+/** Bản đã dùng 1 lần của Bí kíp ma thuật: chỉ sinh ra trong trận, không vào kho, gói, album, bộ bài. */
+export const TOME_WORN = "bi-kip-ma-thuat-2";
 
 /** Bản khác của một lá phép, chỉ sinh ra trong trận (không bỏ vào bộ). */
 /** Lá phép Harpie Lady tạo trên tay bằng Giảo hoạt (chủ game 26/11): không vào kho, gói, album, bộ bài. Tranh do chủ game gửi 26/11. */
@@ -1551,11 +1621,14 @@ export function stripSpeedHead(effect: string | undefined): string {
 }
 for (const card of [...SPELLS, ...WILE_SPELLS, ...DRAGON_SPELLS]) card.effect = stripSpeedHead(card.effect);
 
-const SPELL_FORMS: SpellCard[] = [{ ...SPELLS.find((card) => card.id === SPRING)!, id: SPRING_WORN }, ...WILE_SPELLS, ...DRAGON_SPELLS];
+const SPELL_FORMS: SpellCard[] = [{ ...SPELLS.find((card) => card.id === SPRING)!, id: SPRING_WORN }, { ...SPELLS.find((card) => card.id === TOME)!, id: TOME_WORN }, ...WILE_SPELLS, ...DRAGON_SPELLS];
 
 /** Cards shown in the collection but not yet playable (rules not built): out of packs, out of decks. */
 /** Lá đã có luật nhưng chưa có tranh/giao diện: chưa vào gói, kho, album. Bảo hộ (chủ game 28/11): chờ tranh + hiệu ứng khiên phép. */
-export const WAITING_CARDS: ReadonlySet<string> = new Set<string>();
+export const WAITING_CARDS: ReadonlySet<string> = new Set<string>([
+  // Lá môi trường tạm ẩn (chủ game 03/12): chưa hoàn thiện, làm sau. Gỡ dòng này để bật lại.
+  "bien-sau", "thao-nguyen", "dat-da", "nui", "rung-ram", "bong-toi", "cu-dia-may-moc", "thanh-dia-thien-su", "nui-dung-nham",
+]);
 
 const monsterById = new Map([...MONSTERS, ...FORMS].map((card) => [card.id, card]));
 const spellById = new Map([...SPELLS, ...SPELL_FORMS].map((card) => [card.id, card]));

@@ -1,0 +1,146 @@
+// Luật Lang Nha Bạc: Trăng tròn + Thủ lĩnh (chủ game 04/12). Chạy từ thư mục repo: node scripts/wolf-rules.mjs
+import { createRequire } from "node:module";
+import { pathToFileURL } from "node:url";
+import assert from "node:assert/strict";
+
+const require = createRequire(`${process.cwd()}/package.json`);
+const { createServer } = await import(pathToFileURL(require.resolve("vite")).href);
+const server = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "error" });
+const D = await server.ssrLoadModule("/src/lib/duel.ts");
+const C = await server.ssrLoadModule("/src/lib/catalog.ts");
+
+const WOLF = "lang-nha-bac";
+const A = "khong-lo-mot-mat";
+const B = "phu-thuy-ti-hon";
+
+const mon = (uid, cardId, slot, extra = {}) => {
+  const c = C.monsterCard(cardId);
+  return { uid, cardId, atk: c.atk, def: c.def, mdef: c.mdef, hp: c.hp, maxHp: c.hp, stun: 0, blocksLeft: 1, row: slot < 3 ? undefined : "back", dim: false, used: false, ...extra };
+};
+
+/** Bên 0 (người chơi) giữ quyền và token tấn công. */
+function board({ myField = [], foeField = [], orb = 5, mode = "test" } = {}) {
+  const s = D.createDuel({ monsters: [A, A, A], spells: ["hap-thu-ma-phap", "vong-xoay-bao-ho"] }, mode);
+  const field = (list) => Array.from({ length: 6 }, (_, i) => list.find((m) => m.slot === i)?.mon ?? null);
+  const players = s.players.map((p, i) => ({ ...p, field: field(i === 0 ? myField : foeField), orb, flask: 0, stars: 3, draws: 0 }));
+  return { ...s, mode, players, turn: 0, round: 0, skipped: [false, false], step: "main", pending: null, hold: null, counterAsk: null, upkeep: null, opener: null, turns: 3 };
+}
+
+const at = (s, side, uid) => s.players[side].field.find((m) => m?.uid === uid) ?? null;
+
+let failed = 0;
+function test(name, fn) {
+  try {
+    fn();
+    console.log("PASS", name);
+  } catch (error) {
+    failed += 1;
+    console.log("FAIL", name, "\n ", error.message);
+  }
+}
+
+const pack = () => ({
+  myField: [
+    { slot: 0, mon: mon("w", WOLF, 0) },
+    { slot: 1, mon: mon("low", B, 1, { atk: 3 }) },
+    { slot: 2, mon: mon("high", A, 2, { atk: 5 }) },
+  ],
+  foeField: [{ slot: 0, mon: mon("f", A, 0, { hp: 9, maxHp: 9 }) }],
+});
+
+test("Có: trừ 1 mana, +2 công cho nó, đồng minh công thấp hơn công hiện tại (4) được +1", () => {
+  const s = board(pack());
+  const next = D.attackMonster(D.armMoon(s, "w", true), "w", "f");
+  assert.equal(next.players[0].orb, 4);
+  assert.equal(at(next, 0, "w").atk, 4);
+  assert.equal(at(next, 0, "low").atk, 4, "3 < 4 thì +1");
+  assert.equal(at(next, 0, "high").atk, 5, "5 không thấp hơn 4");
+  assert.equal(at(next, 0, "w").moonPick, undefined, "câu trả lời đã dùng thì xoá");
+  assert.deepEqual(next.moonRise?.allies, ["low"]);
+});
+
+test("Không: đánh thường, không tốn mana, không buff", () => {
+  const s = board(pack());
+  const next = D.attackMonster(D.armMoon(s, "w", false), "w", "f");
+  assert.equal(next.pending?.kind, "melee");
+  assert.equal(next.players[0].orb, 5);
+  assert.equal(at(next, 0, "w").atk, 2);
+  assert.equal(at(next, 0, "low").atk, 3);
+});
+
+test("Có nhưng hết mana: vẫn lao lên đánh thường, không buff", () => {
+  const s = board({ ...pack(), orb: 0 });
+  const next = D.attackFace(D.armMoon({ ...s, turns: 5 }, "w", true), "w");
+  assert.equal(next.pending?.kind, "face", next.live);
+  assert.equal(at(next, 0, "w").atk, 2);
+});
+
+test("Bị giải giới: Trăng tròn không chạy", () => {
+  const p = pack();
+  p.myField[0] = { slot: 0, mon: mon("w", WOLF, 0, { disarm: { left: 2 } }) };
+  const s = board(p);
+  const next = D.attackMonster(D.armMoon(s, "w", true), "w", "f");
+  assert.equal(next.players[0].orb, 5);
+  assert.equal(at(next, 0, "w").atk, 2);
+});
+
+test("Cộng dồn: 2 lần kích là 2 lớp riêng, mỗi lớp hết sau 3 lượt chung của nó", () => {
+  let s = board(pack());
+  s = D.attackMonster(D.armMoon(s, "w", true), "w", "f");
+  // Kết thúc giao tranh thủ công: bỏ đòn chờ, cho lượt chung trôi 1 lần.
+  const wolf1 = at(s, 0, "w");
+  let fresh = board(pack());
+  fresh = { ...fresh, players: fresh.players.map((p, i) => (i === 0 ? { ...p, field: p.field.map((m) => (m?.uid === "w" ? { ...wolf1, used: false } : m?.uid === "low" ? at(s, 0, "low") : m)) } : p)) };
+  const twice = D.attackMonster(D.armMoon(fresh, "w", true), "w", "f");
+  assert.equal(at(twice, 0, "w").atk, 6, "2 + 2 + 2");
+  assert.equal(at(twice, 0, "w").moon.length, 2);
+  assert.equal(at(twice, 0, "low").atk, 5, "3 +1 +1: lần 2 công 4 < 6");
+});
+
+test("Hết 3 lượt chung thì mất phần công của lớp đó", () => {
+  let s = board({ myField: [{ slot: 0, mon: mon("w", WOLF, 0, { atk: 4, moon: [{ n: 2, left: 1 }, { n: 2, left: 3 }], raised: { atk: 4, def: 0, mdef: 0, hp: 0 } }) }], foeField: [] });
+  s = D.endTurn(s);
+  s = D.endTurn(s);
+  const wolf = at(s, 0, "w");
+  assert.equal(wolf.atk, 2, s.live);
+  assert.deepEqual(wolf.moon, [{ n: 2, left: 2 }]);
+});
+
+test("Thủ lĩnh: chờ trong chuỗi, nổ thì trừ 2 mana, gọi 2 Sói con vào hàng trước trước, không tính hành động", () => {
+  let s = board({ myField: [{ slot: 1, mon: mon("w", WOLF, 1) }], foeField: [{ slot: 0, mon: mon("f", A, 0) }] });
+  assert.equal(D.howlReady(s, "w"), true);
+  s = D.useSkill(s, "w", null, D.WOLF_CALL);
+  assert.equal(s.step, "respond", s.live);
+  assert.equal(at(s, 0, "w").used, false, "không tính hành động");
+  s = D.passResponse(s);
+  s = s.step === "respond" ? D.passResponse(s) : s;
+  const pups = s.players[0].field.map((m, i) => (m?.cardId === D.WOLF_PUP ? i : -1)).filter((i) => i >= 0);
+  assert.deepEqual(pups, [0, 2], s.live);
+  assert.equal(s.players[0].orb, 3);
+  assert.equal(at(s, 0, "w").howl, true);
+});
+
+test("Sau Thủ lĩnh, Trăng tròn cùng lượt không tốn mana", () => {
+  const s = board({ myField: [{ slot: 0, mon: mon("w", WOLF, 0, { howl: true }) }], foeField: [{ slot: 0, mon: mon("f", A, 0, { hp: 9, maxHp: 9 }) }], orb: 0 });
+  const next = D.attackMonster(D.armMoon(s, "w", true), "w", "f");
+  assert.equal(at(next, 0, "w").atk, 4);
+  assert.equal(next.players[0].orb, 0);
+  assert.equal(at(next, 0, "w").howl, undefined);
+});
+
+test("Hết ô trống thì Thủ lĩnh không dùng được", () => {
+  const full = [0, 1, 2, 3, 4, 5].map((slot) => ({ slot, mon: slot === 0 ? mon("w", WOLF, 0) : mon(`a${slot}`, B, slot) }));
+  const s = board({ myField: full });
+  assert.equal(D.howlReady(s, "w"), false);
+});
+
+test("Trả đòn không kích Trăng tròn (cả máy)", () => {
+  const s = board({ ...pack(), mode: "ai" });
+  const flipped = { ...s, turn: 1, round: 1, players: [s.players[1], s.players[0]], countering: 1 };
+  const next = D.attackMonster(flipped, "w", "f");
+  assert.equal(at(next, 1, "w")?.atk ?? 2, 2);
+});
+
+await server.close();
+console.log(failed ? `${failed} bài lỗi` : "Đạt hết");
+process.exit(failed ? 1 : 0);

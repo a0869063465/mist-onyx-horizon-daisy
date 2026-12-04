@@ -1,4 +1,4 @@
-import { DEFAULT_DECK, FORMS, MONSTERS, artSrc, copyCap, SPELLS, monsterCard, spellCard, spellSrc } from "./catalog.ts";
+import { DEFAULT_DECK, FORMS, MONSTERS, WAITING_CARDS, artSrc, copyCap, SPELLS, monsterCard, spellCard, spellSrc } from "./catalog.ts";
 import { ENV_KINDS } from "./env-kinds.ts";
 import { trialTag } from "./owned-cards.ts";
 import { addOwned, addStars, loadRates, naturalTier, ownedCount, ownedIds, starCount, tierOf, type PackEntry, type Rates, type Tier } from "./shop.ts";
@@ -148,7 +148,7 @@ export function albums(): Album[] {
     const envCard = spellCard(row.env);
     list.push({ id: row.env, name: envCard?.name ?? ENV_TITLES[row.env] ?? row.env, env: envCard ? row.env : null, cover: envCard ? spellSrc(row.env) : artSrc(cards[0].id), cards });
   });
-  const spells = SPELLS.map((card) => card.id).sort((a, b) => spellKindRank(a) - spellKindRank(b));
+  const spells = SPELLS.map((card) => card.id).filter((id) => !WAITING_CARDS.has(id)).sort((a, b) => spellKindRank(a) - spellKindRank(b));
   list.push({
     id: "phep",
     name: "Phép",
