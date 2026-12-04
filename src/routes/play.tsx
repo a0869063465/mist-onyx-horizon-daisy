@@ -9743,19 +9743,19 @@ function PlayPage() {
           </div>
         ) : null}
         {mine && duel.echo && duel.step === "main" ? (
-          <div className="ask-card">
-            <p>{askLabel("kiem-si-lua-thieng", "echo")}</p>
-            {foe.field.map((unit) =>
-              unit ? (
-                <button key={unit.uid} type="button" onClick={() => apply(swordFollow(duel, unit.uid))}>
-                  {tr(fieldName(unit))}
-                </button>
-              ) : null,
-            )}
-            <button type="button" onClick={() => apply(swordFollow(duel, null))}>
-              Không
-            </button>
-          </div>
+          <PickPanel
+            key="sword-echo"
+            title="Kiếm sĩ lửa thiêng"
+            sub={askLabel("kiem-si-lua-thieng", "echo")}
+            cards={foe.field.flatMap((unit): PickCard[] => {
+              const card = unit ? monsterCard(unit.cardId) : null;
+              return unit && card ? [{ key: unit.uid, face: <CardFace monster={card} hand level={unit.level} /> }] : [];
+            })}
+            cancelLabel="Không"
+            onCancel={() => apply(swordFollow(duel, null))}
+            onTimeout={() => apply(swordFollow(duel, null))}
+            onConfirm={(uid) => apply(swordFollow(duel, uid))}
+          />
         ) : null}
         {mine && duel.last && !duel.echo && duel.step === "main" ? (
           <div className="ask-card">

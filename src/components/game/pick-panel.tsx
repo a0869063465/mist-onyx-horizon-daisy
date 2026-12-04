@@ -30,6 +30,7 @@ export function PickPanel({
   onConfirm,
   onTimeout,
   onCancel,
+  cancelLabel = "Huỷ",
   need = 1,
   max,
   valid,
@@ -47,6 +48,8 @@ export function PickPanel({
   onTimeout: () => void;
   /** Có thì có nút Huỷ (Hồi sinh được huỷ; Giảo hoạt không). */
   onCancel?: () => void;
+  /** Chữ nút bỏ qua (mặc định Huỷ; bảng hỏi có/không dùng "Không"). */
+  cancelLabel?: string;
   /** Số lá phải chọn (bỏ lá dư khi tay quá 7 lá, chủ game 27/11); từ 2 trở lên thì OK gọi `onPicks`. */
   need?: number;
   /** Chọn được tối đa bao nhiêu lá (mặc định = `need`). Lớn hơn `need` thì chọn từ `need` tới `max` lá (Thu hồi: không vượt số sao đã thu). */
@@ -143,7 +146,7 @@ export function PickPanel({
         <div className="op-foot rb-foot">
           {onCancel ? (
             <button type="button" className="rb-cancel press" onClick={onCancel}>
-              {tr("Huỷ")}
+              {tr(cancelLabel)}
             </button>
           ) : null}
           <button type="button" className="op-ok press" aria-label="OK" disabled={!picked} onClick={ok}>
