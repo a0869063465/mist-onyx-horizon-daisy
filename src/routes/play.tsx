@@ -194,6 +194,10 @@ import {
   canTargetFoe,
   primeKnight,
   offerVow,
+  chaosRite,
+  chaosRiteReady,
+  chaosOffers,
+  DARK_MAGE,
   answerFairy,
   answerSoul,
   soulAskLine,
@@ -2260,6 +2264,8 @@ function PlayPage() {
   const [reviveAsk, setReviveAsk] = useState<{ index: number } | null>(null);
   const [prismAsk, setPrismAsk] = useState<{ index: number } | null>(null);
   const [transformAsk, setTransformAsk] = useState<{ index: number } | null>(null);
+  /** Nghi thức của Nhà ảo thuật bóng tối (chủ game 04/12): bảng chọn 2 quái 1–2 sao để hiến tế. */
+  const [chaosAsk, setChaosAsk] = useState<{ uid: string } | null>(null);
   const [memoryAsk, setMemoryAsk] = useState<{ index: number } | null>(null);
   const [toast, setToast] = useState("");
   const [help, setHelp] = useState(false);
@@ -8764,6 +8770,45 @@ function PlayPage() {
           onTimeout={() => apply(answerDragon(duel, null))}
         />
       ) : null}
+      {chaosAsk && mine && chaosRiteReady(duel, chaosAsk.uid) ? (() => {
+        const offers = chaosOffers(duel, viewer, chaosAsk.uid);
+        const starsOf = (key: string) => {
+          const id = key.startsWith("f:") ? you.field.find((unit) => unit?.uid === key.slice(2))?.cardId : you.reserve[Number(key.slice(2))]?.id;
+          return monsterCard(id ?? "")?.stars ?? 0;
+        };
+        return (
+          <PickPanel
+            key={`rite:${chaosAsk.uid}`}
+            title="Nghi thức"
+            sub="Chọn 2 quái thú 1–2 sao để hiến tế, ít nhất 1 quái 1 sao"
+            cards={offers.map((key): PickCard => {
+              const onField = key.startsWith("f:");
+              const mon = onField ? you.field.find((unit) => unit?.uid === key.slice(2)) : null;
+              const held = onField ? null : you.reserve[Number(key.slice(2))];
+              const card = monsterCard(mon?.cardId ?? held?.id ?? "");
+              return {
+                key,
+                face: card ? (
+                  <>
+                    <CardFace monster={card} hand level={mon?.level ?? held?.saved?.level ?? 1} />
+                    <span className="pk-tag">{tr(onField ? "Trên sân" : "Trên tay")}</span>
+                  </>
+                ) : null,
+              };
+            })}
+            need={2}
+            valid={(keys) => keys.length === 2 && keys.some((key) => starsOf(key) === 1)}
+            onPicks={(keys) => {
+              const uid = chaosAsk.uid;
+              setChaosAsk(null);
+              apply(chaosRite(duel, uid, keys));
+            }}
+            onConfirm={() => undefined}
+            onCancel={() => setChaosAsk(null)}
+            onTimeout={() => setChaosAsk(null)}
+          />
+        );
+      })() : null}
       {rescueAsk && (rescueAsk.side === viewer || duel.mode === "net") ? (
         <PickPanel
           key={`rescue:${rescueAsk.uid}`}
@@ -11562,6 +11607,9 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
   }
   if (attackable && !noSkill && card.id === "mat-xanh-huy-diet" && !mon.gaze && you.orb >= 1) {
     y.push({ key: "gaze", label: "Cầu sấm ánh sáng", go: () => apply(useSkill(duel, uid, null, 0)) });
+  }
+  if (attackable && !noSkill && card.id === DARK_MAGE && chaosRiteReady(duel, uid)) {
+    y.push({ key: "rite", label: chipLabel(card.id, "rite"), go: () => setChaosAsk({ uid }) });
   }
   if (attackable && !noSkill && card.id === "ky-si-bong-toi" && afford(skillManaCost(card.id))) {
     y.push({ key: "vow", label: chipLabel(card.id, "vow"), go: () => apply(offerVow(duel, uid)) });
