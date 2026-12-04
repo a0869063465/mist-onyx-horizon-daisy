@@ -9048,7 +9048,7 @@ function PlayPage() {
               onClick={() => (zone.cue && side === viewer ? setChaosEarlyAsk({ step: "offer" }) : holdNotice(tr("Nghi thức hiến tế bóng tối đang diễn ra")))}
               aria-label={`${tr("Vùng hỗn mang")}: ${zone.left}`}
             >
-              <span className="chaos-text">{tr("Nghi thức hiến tế bóng tối đang diễn ra")}</span>
+              <img src="/ui/fuse-swirl.webp" alt="" draggable={false} />
               <b className={zone.left === 1 ? "is-last" : ""}>{zone.left}</b>
             </button>,
           ] : [];
