@@ -1276,6 +1276,7 @@ export const PENDING_NOTES: string[] = [
   "Tạm ẩn 9 lá môi trường (Biển sâu, Thảo nguyên, Đất đá, Núi, Rừng rậm, Bóng tối, Cứ địa máy móc, Thánh địa thiên sứ, Núi dung nham) vì chưa hoàn thiện. Bộ bài đang có lá môi trường cần bỏ lá đó ra.",
   "Điểu long ấn không còn hiện nhầm 1 mana ở tiêu đề: 1 mana trong chữ lá là mana thu lại, không phải chi phí.",
   "Chữ mô tả của nhiều quái thú và phép được viết lại gọn hơn, tô màu theo vai trò: quái, đồng minh, đối thủ, hành động, trạng thái.",
+  "Chữ mô tả Sừng lôi phá đã khớp luật hiện tại: gắn sừng được +3 công ngay, đòn đánh thường thành sát thương phép.",
 ];
 
 function remarkOf(notes: string[]) {
