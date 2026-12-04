@@ -9509,45 +9509,49 @@ function PlayPage() {
             })()
           : null}
         {duel.recall && duel.recall.side === viewer ? (
-          <div className="overlay is-ask">
-            <div className="ask-card">
-              <p>{tr("Chọn quái ra sân. Không vượt sao đã thu:")} {recallLeft(duel.recall.caps, recallPick.map((index) => recallStars(you.reserve[index]))).join(", ")}</p>
-              <p>{tr("Quái 4 sao tốn thêm 1 mana.")}</p>
-              {you.reserve.map((held, index) => {
-                const card = monsterCard(held.id);
-                if (!card) return null;
-                const on = recallPick.includes(index);
-                const stars = recallStars(held);
-                const trial = on ? recallPick : [...recallPick, index];
-                const canAdd = on || (recallPick.length < duel.recall!.caps.length && recallFits(duel.recall!.caps, trial.map((at) => recallStars(you.reserve[at]))));
-                const name = held.saved ? fieldName({ cardId: held.id, level: held.saved.level }) : card.name;
-                return (
-                  <button
-                    key={`${held.id}-${index}`}
-                    type="button"
-                    className={on ? "on" : ""}
-                    disabled={!canAdd}
-                    onClick={() => setRecallPick((list) => (list.includes(index) ? list.filter((item) => item !== index) : [...list, index]))}
-                  >
-                    {tr(name)} · {stars} {tr("sao")}{stars === 4 ? ` · ${tr("1 mana")}` : ""}
-                  </button>
-                );
-              })}
-              <button
-                type="button"
-                disabled={(() => {
-                  const caps = duel.recall?.caps ?? [];
-                  return !recallReady(caps, you.reserve, recallPick, you.orb);
-                })()}
-                onClick={() => {
-                  apply(confirmRecall(duel, recallPick));
-                  setRecallPick([]);
-                }}
-              >
-                OK
-              </button>
-            </div>
-          </div>
+          <PickPanel
+            key="recall"
+            title="Thu hồi"
+            sub={`Chọn quái ra sân, không vượt sao đã thu. Quái 4 sao tốn thêm 1 mana.`}
+            need={1}
+            max={duel.recall.caps.length}
+            cards={you.reserve.flatMap((held, index): PickCard[] => {
+              const card = monsterCard(held.id);
+              if (!card) return [];
+              const stars = recallStars(held);
+              return [
+                {
+                  key: String(index),
+                  face: (
+                    <>
+                      <CardFace monster={card} hand />
+                      <span className="pk-tag">{tr(stars === 4 ? "Tốn thêm 1 mana" : `${stars} sao`)}</span>
+                    </>
+                  ),
+                },
+              ];
+            })}
+            valid={(keys) => recallReady(duel.recall!.caps, you.reserve, keys.map(Number), you.orb)}
+            onTimeout={() => {
+              const caps = duel.recall!.caps;
+              const picks: number[] = [];
+              for (let index = 0; index < you.reserve.length && !recallReady(caps, you.reserve, picks, you.orb); index++) {
+                const next = [...picks, index];
+                const stars = next.map((at) => recallStars(you.reserve[at]));
+                if (next.length <= caps.length && recallFits(caps, stars) && recallCost(stars) <= you.orb) picks.push(index);
+              }
+              apply(confirmRecall(duel, picks));
+              setRecallPick([]);
+            }}
+            onConfirm={(key) => {
+              apply(confirmRecall(duel, [Number(key)]));
+              setRecallPick([]);
+            }}
+            onPicks={(keys) => {
+              apply(confirmRecall(duel, keys.map(Number)));
+              setRecallPick([]);
+            }}
+          />
         ) : null}
         {swapGhost ? <SwapGhost key={swapGhost.key} ghost={swapGhost} onDone={() => setSwapGhost(null)} /> : null}
         {boxShow ? <BoxFx key={boxShow.key} host={boxShow.host} spots={boxShow.spots} onDone={() => setBoxShow(null)} /> : null}
