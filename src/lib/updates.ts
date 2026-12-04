@@ -1291,6 +1291,7 @@ export const PENDING_NOTES: string[] = [
   "Nhà ảo thuật hỗn mang không còn trong gói, kho bài, album hay bộ bài: chỉ xuất hiện qua Nghi thức của Nhà ảo thuật bóng tối.",
   "Mua hoặc thuê lá trong bộ sưu tập: lá hết mờ ngay, không cần thoát ra vào lại.",
   "Nhập mã Full trong Nhập mã: nhận đủ số bản tối đa của mọi lá bỏ được vào bộ bài. Nhập lại không cộng thêm.",
+  "Tích sao đổi lại thành 1, 3, 5, 7 mana cho 1 đến 4 sao (trước là 1, 3, 6, 10). 4 sao vẫn là tối đa.",
 ];
 
 function remarkOf(notes: string[]) {
