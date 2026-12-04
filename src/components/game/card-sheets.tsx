@@ -3,6 +3,8 @@ import { KeywordRow } from "@/components/game/keyword-row";
 import { CardFace, cardText } from "@/components/game/card-face";
 import { CardCarousel } from "@/components/game/card-carousel";
 import { CopyText } from "@/components/game/copy-text";
+import { TaggedBody } from "@/components/game/tagged-text";
+import { taggedSpell } from "@/lib/card-tags";
 import { Glyph, SkillGlyph, MonsterSheet, type SheetAction, type SheetExtra, type SheetTab } from "@/components/game/monster-sheet";
 import { ReactGlyph } from "@/components/game/react-glyph";
 import { OwnPanel } from "@/components/game/own-panel";
@@ -59,9 +61,15 @@ export function spellKindExtra(id: string, gems?: number | string, note?: string
     deep: "#14101c",
     body: (
       <>
-        <p>
-          <CopyText text={spell?.effect ?? ""} firstTitle={false} inked icons={["debuff"]} />
-        </p>
+        {(() => {
+          const tagged = spell ? taggedSpell(spell.name) : null;
+          if (tagged) return <TaggedBody lines={tagged.lines} notes={tagged.notes} />;
+          return (
+            <p>
+              <CopyText text={spell?.effect ?? ""} firstTitle={false} inked icons={["debuff"]} />
+            </p>
+          );
+        })()}
         {note ? <p className="msheet-note">{tr(note)}</p> : null}
       </>
     ),

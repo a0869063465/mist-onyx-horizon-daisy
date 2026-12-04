@@ -10,7 +10,7 @@ Chỉ số được buff hoặc tăng trên quái đang ở sân thì hiện mà
 
 Mọi buff và debuff đều làm tròn. Ví dụ tăng 1/3 của 2 là 2/3, làm tròn thành +1. Quy tắc này để dùng cho các hiệu ứng sau, không phải công thức riêng của phù thuỷ thời gian.
 
-Lão hoá của phù thuỷ: đối thủ còn 1/3 chỉ số, làm tròn. Đồng minh tăng 40% chỉ số, làm tròn.
+Lão hoá của phù thuỷ: đối thủ giảm 35% chỉ số, làm tròn. Đồng minh tăng 35% chỉ số, làm tròn (chủ game chốt 04/12, theo đúng tác dụng trong game).
 
 Buff và tự tăng chỉ số (công, thủ, thủ phép, máu tối đa) KHÔNG phải hồi phục: chạy video buff vòng cam (`fx/buff-chi-so.webm`), số tăng bay lên. Chỉ phần máu hiện tại hồi lại thật mới chạy video hồi máu xanh lục. Lá vừa hồi vừa buff (Suối nguồn sinh mệnh) chạy cả hai.
 

@@ -69,6 +69,7 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   "thien-su-vo-hinh": [P("Mũi tên thiên sứ", "cupidon-arrow")],
   // Tê giác (chủ game 27/11): tiến hoá tự động theo sát thương ra đòn, không còn nút Thăng cấp.
   "te-giac-be-con": [P("Tiến hoá", "tien-hoa-te-giac")],
+  "te-giap-phi-thu": [P("Giáp thép", "round-shield"), P("Phi thú", "flex-wings")],
   "te-giac-hieu-thang": [P("Vào đây", "rhinoceros-horn"), P("Tiến hoá", "tien-hoa-te-giac")],
   "te-giac-chien-binh": [P("Xông trận", "rhino-banner")],
   "phu-thuy-ti-hon": [A("Cầu sấm", "focused-lightning")],
@@ -97,6 +98,11 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   "nha-ao-thuat-bong-toi": [P("Phép thuật bóng đêm", "witch-face"), A("Quả cầu bóng tối", "bolt-spell-cast")],
   "nha-ao-thuat-hon-mang": [P("Phép thuật bóng tối tối thượng", "witch-face"), A("Liên hoàn hắc thuật", "bolt-spell-cast")],
   "dieu-long-nho": [P("Điểu long ấn", "dieu-long-an", "")],
+  // Icon TẠM (03/12): mạng nhện mượn có sẵn, chờ chủ game vẽ icon riêng cho Rình rập.
+  "tieu-quy-tinh-nghich": [P("Rình rập", "spider-web")],
+  // Icon TẠM (04/12): khiên và tia điện mượn có sẵn, chờ chủ game vẽ icon riêng.
+  "giap-thu-dia-loi": [P("Siêu giáp", "magic-shield"), P("Tích điện", "lightning-branches")],
+  "lang-nha-bac": [P("Trăng tròn", "wolf-head"), A("Thủ lĩnh", "three-friends")],
   "long-than-hoan": [P("Biến hoá", "bien-hoa"), NOTE("lưu ý")],
   "kazura": [P("Săn bắt vì bạn", "hunting-bolas"), NOTE("điểm số phía trên", "không thể bị chọn làm mục tiêu")],
   "kizuran": [S("Chịu đòn vì bạn", "heart-shield"), NOTE("số cam:", "điểm do kazura kiếm được")],
@@ -206,7 +212,7 @@ export function skillCost(text: string): string {
   const costs: number[] = [];
   for (const hit of text.matchAll(/(\d+)\s*mana/gi)) {
     const before = text.slice(Math.max(0, (hit.index ?? 0) - 28), hit.index).toLowerCase();
-    if (/nhận|hoặc|trao/.test(before)) continue;
+    if (/nhận|hoặc|trao|thu lại|hoàn lại|trả lại/.test(before)) continue;
     const value = Number(hit[1]);
     if (!costs.includes(value)) costs.push(value);
   }

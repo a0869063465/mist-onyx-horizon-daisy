@@ -48,6 +48,7 @@ export const ENV_KINDS: Record<string, string[]> = {
   nui: ["dieu-long-nho", "rong-doi-quy", "rong-phun-hoa-cau", "rong-boc-trung", "rong-con", "rong-ngan-tuoi", "loi-nguyen-cua-rong", "my-dieu-nhan", "chi-em-harpie", "harpie-chi-ca", "harpie-chi-thu", "harpie-em-ut", "nu-chua-dieu-nhan", "mat-xanh-huy-diet"],
   // Thú rừng và côn trùng
   "rung-ram": [
+    "tieu-quy-co-sung",
     "ong-khong-lo",
     "sau-non",
     "ken-ngai",
@@ -58,11 +59,14 @@ export const ENV_KINDS: Record<string, string[]> = {
     "te-giac-hieu-thang",
     "te-giac-chien-binh",
     "hoa-an-thit-nguoi",
+    "lang-nha-bac",
+    "soi-con",
+    "te-giap-phi-thu",
   ],
   // Máy móc (thân làm phần lớn bằng sắt)
   "cu-dia-may-moc": ["thuong-quan-long", "may-chem", "may-nem-bom-hinh-nhen", "may-quay-thuong"],
   // Vương quốc (chủ game 22/11; chưa có lá môi trường): Tử thần của những lá bài
-  "vuong-quoc": ["tu-than-cua-nhung-la-bai"],
+  "vuong-quoc": ["tu-than-cua-nhung-la-bai", "tieu-quy-tinh-nghich", "giap-thu-dia-loi"],
   // Núi dung nham: quái hệ lửa (chủ game 19/10: chưa có quái nào; mỗi quái chỉ thuộc một môi trường)
   "nui-dung-nham": [],
   // Thiên sứ: thiên sứ, thuật sư phục vụ thánh địa, chiến binh thiên sứ

@@ -13,6 +13,12 @@ function monsterInk(card: { id: string; stars: number }): Ink {
   return card.stars > 0 ? "mon" : "hide";
 }
 
+/** Tên màu dùng được trong nhãn `{màu|cụm chữ}`: cùng tên lớp `ink-…` của bảng thông báo và bảng lá. */
+const LABEL_INKS = new Set([
+  "mon", "spell", "skill", "atk", "phys", "ward", "tru", "mana", "mag", "hide", "fuse", "star1", "star2", "star3", "star4",
+  "sheet-turn", "sheet-blood", "sheet-atk", "sheet-def", "sheet-mdef", "sheet-guard", "sheet-mute", "sheet-hp", "sheet-evo", "sheet-boost", "sheet-clean",
+]);
+
 const NOTICE_RULES: Array<{ text: string; ink: Ink }> = [];
 for (const card of MONSTERS) NOTICE_RULES.push({ text: card.name, ink: monsterInk(card) });
 for (const card of FORMS) NOTICE_RULES.push({ text: card.name, ink: monsterInk(card) });
@@ -130,6 +136,21 @@ const SYSTEM_BUCKETS = ruleBuckets([...NOTICE_RULES, ...SYSTEM_RULES]);
 /** `keepLead`: keep a leading "1." (card text), which a notice line drops. */
 export function noticeParts(raw: string, system = false, keepLead = false): Array<{ text: string; ink?: Ink }> {
   const text = keepLead ? raw : raw.replace(/^\d+\.\s*/, "");
+  // Nhãn màu theo vai trò `{màu|cụm chữ}` (chủ game 04/12): Claude đọc hiểu rồi gắn lúc viết chữ; nhãn thắng luật tự tô,
+  // chữ ngoài nhãn vẫn chạy luật cũ. Tên màu lạ thì bỏ nhãn, giữ chữ.
+  if (text.includes("{")) {
+    const out: Array<{ text: string; ink?: Ink }> = [];
+    let last = 0;
+    for (const m of text.matchAll(/\{([a-z0-9-]+)\|([^{}]*)\}/g)) {
+      const at = m.index ?? 0;
+      if (at > last) out.push(...noticeParts(text.slice(last, at), system, true));
+      if (LABEL_INKS.has(m[1] ?? "")) out.push({ text: m[2] ?? "", ink: m[1] as Ink });
+      else out.push(...noticeParts(m[2] ?? "", system, true));
+      last = at + m[0].length;
+    }
+    if (last < text.length) out.push(...noticeParts(text.slice(last), system, true));
+    return out;
+  }
   const extra: Array<{ text: string; ink: Ink }> = [];
   for (const [id, chips] of Object.entries(MONSTER_CHIPS)) {
     for (const chip of chips) {

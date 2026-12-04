@@ -501,11 +501,11 @@ export const CARD_CLOCK: Record<string, CardClock> = {
     "def": 1,
     "mdef": 0,
     "hp": 2,
-    "text": "38752956",
+    "text": "f51637b4",
     "added": null,
     "powerAt": "2026-11-01",
     "powerTone": "down",
-    "shiftAt": "2026-10-17"
+    "shiftAt": "2026-12-04"
   },
   "kizuran": {
     "kind": "monster",
@@ -515,11 +515,11 @@ export const CARD_CLOCK: Record<string, CardClock> = {
     "def": 0,
     "mdef": 0,
     "hp": 6,
-    "text": "a59f34df",
+    "text": "4e88f2c5",
     "added": null,
     "powerAt": "2026-11-09",
     "powerTone": "down",
-    "shiftAt": "2026-10-17"
+    "shiftAt": "2026-12-04"
   },
   "ke-giam-ho-linh-hon": {
     "kind": "monster",
@@ -661,6 +661,34 @@ export const CARD_CLOCK: Record<string, CardClock> = {
     "powerTone": null,
     "shiftAt": "2026-12-01"
   },
+  "tieu-quy-tinh-nghich": {
+    "kind": "monster",
+    "stars": 2,
+    "mana": 1,
+    "atk": 4,
+    "def": 0,
+    "mdef": 0,
+    "hp": 3,
+    "text": "ea8ca8e0",
+    "added": "2026-12-03",
+    "powerAt": null,
+    "powerTone": null,
+    "shiftAt": null
+  },
+  "lang-nha-bac": {
+    "kind": "monster",
+    "stars": 2,
+    "mana": 0,
+    "atk": 2,
+    "def": 0,
+    "mdef": 0,
+    "hp": 3,
+    "text": "453adbec",
+    "added": "2026-12-04",
+    "powerAt": null,
+    "powerTone": null,
+    "shiftAt": null
+  },
   "rong-doi-quy": {
     "kind": "monster",
     "stars": 1,
@@ -671,6 +699,20 @@ export const CARD_CLOCK: Record<string, CardClock> = {
     "hp": 2,
     "text": "b29d4abf",
     "added": "2026-12-03",
+    "powerAt": null,
+    "powerTone": null,
+    "shiftAt": null
+  },
+  "tieu-quy-co-sung": {
+    "kind": "monster",
+    "stars": 1,
+    "mana": 2,
+    "atk": 2,
+    "def": 1,
+    "mdef": 1,
+    "hp": 2,
+    "text": "fdd3c26c",
+    "added": "2026-12-04",
     "powerAt": null,
     "powerTone": null,
     "shiftAt": null
@@ -1165,6 +1207,34 @@ export const CARD_CLOCK: Record<string, CardClock> = {
     "powerTone": null,
     "shiftAt": "2026-10-17"
   },
+  "te-giap-phi-thu": {
+    "kind": "monster",
+    "stars": 1,
+    "mana": 1,
+    "atk": 0,
+    "def": 0,
+    "mdef": 0,
+    "hp": 1,
+    "text": "cb8701ce",
+    "added": "2026-12-04",
+    "powerAt": null,
+    "powerTone": null,
+    "shiftAt": null
+  },
+  "soi-con": {
+    "kind": "monster",
+    "stars": 1,
+    "mana": 0,
+    "atk": 1,
+    "def": 0,
+    "mdef": 0,
+    "hp": 1,
+    "text": "811c9dc5",
+    "added": null,
+    "powerAt": null,
+    "powerTone": null,
+    "shiftAt": null
+  },
   "chan-ken": {
     "kind": "monster",
     "stars": 0,
@@ -1327,11 +1397,11 @@ export const CARD_CLOCK: Record<string, CardClock> = {
     "def": 0,
     "mdef": 0,
     "hp": 0,
-    "text": "f17a3ee0",
+    "text": "efbaf604",
     "added": null,
     "powerAt": null,
     "powerTone": null,
-    "shiftAt": null
+    "shiftAt": "2026-12-04"
   },
   "hap-thu-ma-phap": {
     "kind": "spell",
