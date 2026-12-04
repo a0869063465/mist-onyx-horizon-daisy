@@ -67,6 +67,120 @@ TAGGED_SKILLS["Harpie Lady"] = {
   "Roi điện": spellTab("Roi điện của Harpie"),
 };
 
+// 7 quái + 4 phép mới (chủ game duyệt 04/12, "làm đi"). Chữ gốc chủ game, chỉ gắn màu; sửa lỗi gõ "tương tác", "ngửa" chỉ ở bản chi tiết.
+// Viết tay ở đây vì card-tags-data.ts do gen_tags.py sinh và sẽ bị ghi đè.
+TAGGED_SKILLS["Tiểu quỷ tinh nghịch"] = {
+  "Rình rập": {
+    lines: [
+      "Khi đến {turn|lượt của đối thủ}, mỗi {act|hành động} của {foe|hắn} ({act|triệu hồi}, {act|rút bài}, {atk|tấn công}, {spell|dùng phép}, {skill|dùng skill}) có xác suất 25% dính bẫy.",
+      "Khi dính bẫy, {mon|Tiểu quỷ tinh nghịch} tự phát động {atk|tấn công siêu tốc} vào {foe|quái thú có máu nhỏ nhất} trên sân đấu, không thì vào chính {foe|người chơi}.",
+    ],
+  },
+};
+TAGGED_SKILLS["Giáp thú địa lôi"] = {
+  "Siêu giáp": {
+    lines: [
+      "{act|Bọc} {ally|người chơi} 1 lớp giáp tăng {def|1 phòng ngự} và {hp|1 máu tối đa} {turn|trong 3 lượt}.",
+      "Khi mỗi lớp giáp hết thời gian và tiêu biến, {mana|tăng 2 mana} trong {place|mộ bài} của {ally|người chơi}.",
+    ],
+  },
+  "Tích điện": {
+    lines: [
+      "Khi {turn|hết lượt} và mỗi lớp siêu giáp tan biến, {mon|Giáp thú địa lôi} {act|tích điện} tăng {turn|1 công}.",
+      "Ta có thể {act|tạo} đòn tích điện {skill|gây sát thương phép} bằng {turn|công hiện tại} vào 1 mục tiêu.",
+      "Sau khi {atk|tấn công}, tất cả {turn|cộng dồn} sẽ biến mất.",
+    ],
+  },
+};
+TAGGED_SKILLS["Lang Nha Bạc"] = {
+  "Trăng tròn": {
+    lines: [
+      "{skill|Nội tại}: {turn|khi lao lên tấn công} thì {act|tiêu hao} {mana|1 mana}, {mon|Lang Nha Bạc} tăng {turn|2 công} {turn|trong 3 lượt}.",
+      "{ally|Quái đồng minh} có {turn|công thấp hơn} nó được {turn|+1 công}.",
+    ],
+  },
+  "Thủ lĩnh": {
+    lines: [
+      "{spell|Phép chậm}: {act|tiêu hao} {mana|2 mana}, {act|gọi ra} {mon|2 Sói con} (ưu tiên {place|hàng trước}).",
+      "Khi đó dùng {skill|Trăng tròn} trong {turn|cùng lượt} thì {mana|không tốn thêm mana}.",
+    ],
+  },
+};
+TAGGED_SKILLS["Rồng dơi quỷ"] = {
+  "Hắc hoả": {
+    lines: [
+      "{act|Tiêu hao} {mana|1 mana}, {act|phóng} {skill|Hắc hoả} lên {foe|1 kẻ địch}: {skill|gây 2 sát thương phép} lập tức và {skill|gây vĩnh viễn 1 sát thương phép} mỗi lượt.",
+      "Nếu không gây được, nó sẽ {blood|xoá} {mdef|1 thủ phép} thay vào.",
+    ],
+  },
+};
+TAGGED_SKILLS["Nhà ảo thuật bóng tối"] = {
+  "Phép thuật bóng đêm": {
+    lines: [
+      "Mỗi đợt {skill|kỹ năng} {act|đánh dấu} một quái. {foe|Quái bị dấu} nhận {skill|sát thương phép} thì gánh thêm {skill|160% sát thương phép} lên dấu ấn rồi dấu bị {blood|huỷ}.",
+      "Chỉ có {turn|1 dấu cùng lúc}, kéo dài {turn|5 lượt}.",
+      "Trong một đợt sát thương, chỉ {turn|đợt đầu} kích dấu.",
+      "{skill|160%} chỉ tính phần {skill|phép} của sát thương hỗn hợp, và tính như {turn|1 đợt} sát thương phép.",
+    ],
+  },
+  "Quả cầu bóng tối": {
+    lines: [
+      "{act|Tiêu hao} {mana|1 mana}, {skill|gây 5 sát thương phép} lên {foe|1 mục tiêu}. Nếu bị {mdef|kháng phép} chặn hết thì {mdef|thủ phép} của quái đó về 0 {turn|trong 5 lượt}. Sát thương vào quái thì {ally|chủ của nó} chịu tương tự.",
+    ],
+  },
+  "Nghi thức": {
+    lines: [
+      "{blood|Hiến tế} {star1|2 quái 1–2★} ở {place|sân} hoặc {place|tay} (ít nhất {star1|1 quái 1★}). {mon|Nhà ảo thuật} rời {place|sân} và được thay bằng lá {mon|Vùng hỗn mang}. Đếm từ {turn|6 về 0} theo lượt.",
+      "Khi {foe|đối phương} {act|triệu hồi}, hoặc sau {atk|đòn} của {foe|quái đầu tiên}, có thể {blood|hiến tế} {star1|quái 1–2★} để dùng {skill|Liên hoàn hắc thuật} lên {foe|1 quái địch} lúc vào sân.",
+      "Hết số thì {act|triệu hồi} {mon|Nhà ảo thuật hỗn mang}, và {mon|Vùng hỗn mang} mất.",
+    ],
+  },
+};
+TAGGED_SKILLS["Nhà ảo thuật hỗn mang"] = {
+  "Phép thuật bóng tối tối thượng": {
+    lines: ["Mỗi {skill|đợt sát thương} {act|đánh dấu} {foe|mục tiêu}. Đợt sau nổ dấu trước {skill|gây 160%} rồi đánh dấu lại."],
+  },
+  "Liên hoàn hắc thuật": {
+    lines: [
+      "{act|Tiêu hao} {mana|1 mana}, {turn|3 đợt} {skill|quả cầu bóng tối}, mỗi đợt {skill|3 sát thương phép} lên {foe|1 mục tiêu}. Nếu quái chết trước khi hết {turn|3 đợt} thì quả còn lại bay vào {foe|người chơi} với {skill|160%}.",
+    ],
+  },
+};
+TAGGED_SKILLS["Tiểu quỷ có sừng"] = {
+  "Hung hăng": {
+    lines: [
+      "Khi {atk|ra đòn}, nhận {turn|+1 công} và {hp|+1 máu tối đa} {turn|trong 3 lượt}.",
+      "Nếu {atk|ra đòn} lần nữa trong {turn|3 lượt} đó, chỉ số tăng trở thành {turn|vĩnh viễn} và {ally|bạn} nhận {mana|1 mana}.",
+    ],
+  },
+};
+Object.assign(TAGGED_SPELLS, {
+  "Giải thoát linh hồn": {
+    lines: [
+      "{act|Giải thoát} cho tất cả {mon|quái thú} đang có trong {place|mộ} của {turn|cả 2 bên}, {blood|huỷ} tất cả bản sao cùng tên ra khỏi {place|tay} và {place|bộ bài}, đồng thời {blood|xoá} chúng khỏi danh sách quái có thể tương tác từ {place|mộ}.",
+    ],
+  },
+  "Con mắt thấu sự thật": {
+    lines: [
+      "{act|Lật ngửa} {turn|vĩnh viễn} tất cả lá bài hiện tại {place|trên tay} và {place|trên sân} của {foe|đối phương}, {mute|vô hiệu hoá} hiệu ứng lật của nó nếu có. Sau đó {act|rút} 1 lá bài.",
+    ],
+  },
+  "Mũi tên phá phép": {
+    lines: [
+      "Phát động khi {foe|đối thủ} dùng phép chọn 1 mục tiêu, nhắm vào {ally|bạn} hoặc {ally|quái thú đồng minh} của bạn.",
+      "{ally|Bạn} {act|chọn lại} điểm cuối của phép đó.",
+    ],
+    notes: ["Lưu ý: không dùng được với phép tự động chọn mục tiêu hoặc phép nhiều mục tiêu."],
+  },
+  "Bí kíp ma thuật": {
+    lines: [
+      "{turn|Độ bền 2 lần dùng}.",
+      "{skill|Tăng 3 sát thương phép} vào kỹ năng gây sát thương của {ally|1 quái đồng minh} ở {atk|lần tấn công} kế tiếp.",
+      "Nếu kỹ năng đó {blood|hạ} được mục tiêu, {act|rút} 1 lá bài.",
+    ],
+  },
+} satisfies Record<string, TaggedSkill>);
+
 export function taggedOn(): boolean {
   try {
     return typeof localStorage === "undefined" || localStorage.getItem("clash-tagged") !== "0";
