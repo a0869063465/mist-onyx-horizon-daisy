@@ -11956,6 +11956,8 @@ function fieldCount(mon: FieldMon, allies: Array<FieldMon | null>): number | str
         ? mon.clockLeft ?? 2
       : (mon.cardId === "my-dieu-nhan" || isSister(mon.cardId)) && (mon.beauty?.length ?? 0) > 0
         ? `${mon.beauty!.length}/${BEAUTY_CAP}`
+      : mon.cardId === "giap-thu-dia-loi"
+        ? mon.plate?.length ?? ""
       : mon.cardId === "te-giac-be-con"
         ? rhinoProgress(mon) ?? ""
       : mon.cardId === "ken-ngai"
@@ -11977,6 +11979,8 @@ const COUNT_ICON: Record<string, string> = {
   "kizuran": "heart-shield",
   "ken-ngai": "butterfly",
   "te-giac-be-con": "tien-hoa-te-giac",
+  // Giáp thú địa lôi (04/12): số lớp Siêu giáp, icon của chính skill Siêu giáp.
+  "giap-thu-dia-loi": "magic-shield",
   // Càng xinh đẹp (chủ game 29/11): số lớp đang có x/3, chung icon cho Harpie Lady và 3 chị em.
   "my-dieu-nhan": "beauty-sword",
   "harpie-chi-ca": "beauty-sword",
@@ -12113,8 +12117,6 @@ const DEBUFF_TIPS: Record<string, { name: string; text: string }> = {
   "phu-thuy-rung-den::Nguyền rủa": { name: "Nguyền rủa", text: "Quái này bị giảm 3 công, 3 sát thương kỹ năng, 2 thủ và 2 thủ phép." },
   "mo-voi-ma-mut::Nguyền rủa": { name: "Nguyền rủa", text: "Quái này bị bào mòn, chịu 1 sát thương chuẩn mỗi lượt (gấp đôi vào lượt đối thủ) đến khi gục." },
   "phu-thuy-thoi-gian::Đối thủ": { name: "Lão hoá", text: "Quái này bị lão hoá, mất 35% mọi chỉ số (làm tròn), vĩnh viễn." },
-  // Giáp thú địa lôi (04/12): chữ tip = đúng dòng chữ lá của chủ game, không tự viết.
-  "giap-thu-dia-loi::Siêu giáp": { name: "Siêu giáp", text: "Bọc người 1 lớp giáp tăng 1 phòng ngự và 1 máu tối đa trong 3 lượt.\nKhi mỗi lớp giáp hết thời gian và tiêu biến, tăng 2 mana trong mộ bài của người chơi." },
   "sat-nhan-bat-giu:": { name: "Bắt Giữ", text: "Quái này bị hiện nguyên hình.\nVà bị khoá hành động cùng mọi buff phòng ngự có lợi đến hết lượt." },
   "giai-gioi": { name: "Giải giới", text: "Quái này bị vô hiệu hoá, không dùng được skill nào.\nVà mất hết buff, về hình dạng ban đầu." },
   "am-uot": { name: "Ẩm", text: "Quái biển này đang ẩm ướt.\nVà dễ bị các đòn điện và sét đánh thêm sát thương." },
@@ -12340,7 +12342,6 @@ function BoardSlot({
           {mon.poison ? debuffChip("poison", "/ui/skill/poison-cloud.webp", `${mon.poison.kind === "giant" ? "ngai-khong-lo" : mon.poison.kind === "queen" ? "ngai-nu-hoang" : "ngai-hoan-my"}::Thổi độc`, mon.poison.left == null ? 99 : mon.poison.left) : null}
           {mon.hex && mon.hex.left > 0 ? debuffChip("hex", "/ui/skill/witch-face.webp", "phu-thuy-rung-den::Nguyền rủa", mon.hex.left) : null}
           {mon.erode ? debuffChip("erode", "/ui/skill/animal-skull.webp", "mo-voi-ma-mut::Nguyền rủa", mon.erode.left == null ? 99 : mon.erode.left) : null}
-          {mon.plate?.length ? debuffChip("plate", "/ui/skill/magic-shield.webp", "giap-thu-dia-loi::Siêu giáp", mon.plate.length, "Mỗi lớp 3 lượt") : null}
           {mon.blaze ? debuffChip("blaze", "/ui/skill/fireball.webp", "rong-doi-quy::Hắc hoả", undefined, "Vĩnh viễn") : null}
           {mon.aged ? debuffChip("aged", "/ui/skill/hourglass.webp", "phu-thuy-thoi-gian::Đối thủ", undefined, "Vĩnh viễn") : null}
           {disarmed(mon) ? debuffChip("disarm", "disarm", "giai-gioi", undefined, "Trong 1 lượt") : null}
