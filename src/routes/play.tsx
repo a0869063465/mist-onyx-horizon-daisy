@@ -9568,6 +9568,7 @@ function PlayPage() {
                 },
               ];
             })}
+            blocked={(chosen, key) => !recallFits(duel.recall!.caps, [...chosen, key].map((at) => recallStars(you.reserve[Number(at)])))}
             valid={(keys) => recallReady(duel.recall!.caps, you.reserve, keys.map(Number), you.orb)}
             onTimeout={() => {
               const caps = duel.recall!.caps;

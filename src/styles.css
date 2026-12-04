@@ -15134,6 +15134,7 @@ html[data-flatfx] .turn-sword video { mix-blend-mode: screen; }
 .pk .pk-card:disabled { cursor: default; }
 .pk .pk-face, .pk .pk-back { display: block; width: 100%; }
 .pk .pk-back { aspect-ratio: 2 / 3.05; object-fit: cover; }
+.pk .pk-slot.is-dim .pk-card { filter: brightness(0.38) saturate(0.6); transform: scale(0.97); }
 .pk .pk-slot.is-marked .pk-card { transform: translateY(calc(-1.2 * var(--cqh))) scale(1.04); filter: drop-shadow(0 0 calc(1.6 * var(--cqw)) #3ddc6a) drop-shadow(0 0 calc(3.6 * var(--cqw)) rgb(61 220 106 / 0.7)); }
 .pk.is-foe .op-foot { display: none; }
 .pk .pk-tag { position: absolute; left: 50%; bottom: calc(-3.4 * var(--cqh)); transform: translateX(-50%); padding: calc(0.5 * var(--cqh)) calc(2 * var(--cqw)); border-radius: calc(1 * var(--cqw)); background: rgb(14 10 8 / 0.86); border: 1px solid rgb(233 196 106 / 0.5); color: #f1e2b8; font: 700 calc(3.4 * var(--cqw))/1 "Barlow Condensed", system-ui, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; pointer-events: none; }

@@ -34,6 +34,7 @@ export function PickPanel({
   need = 1,
   max,
   valid,
+  blocked,
   onPicks,
   preset,
   foeSees = false,
@@ -58,6 +59,8 @@ export function PickPanel({
   max?: number;
   /** Có thì nút OK chỉ bấm được khi các lá đã chọn hợp lệ (Nghi thức: ít nhất 1 quái 1 sao). */
   valid?: (keys: string[]) => boolean;
+  /** Lá chưa chọn mà thêm vào thì vượt giới hạn (Thu hồi: quá số sao đã thu): tối đi, không bấm được. Đủ `max` lá thì mọi lá chưa chọn tự tối. */
+  blocked?: (chosen: string[], key: string) => boolean;
   onPicks?: (keys: string[]) => void;
   /** Lá đã chọn sẵn (Tiến hoá của Tê giác: chỉ 1 lá, chỉ cần bấm xác nhận). */
   preset?: string;
@@ -115,7 +118,7 @@ export function PickPanel({
     if (!mine || done.current) return;
     const now = pickedRef.current;
     const on = now.includes(key);
-    if (!on && multi && now.length >= cap) return;
+    if (!on && multi && (now.length >= cap || blocked?.(now, key))) return;
     playIntro(on ? "unmark" : "mark");
     setChosen(on ? now.filter((one) => one !== key) : multi ? [...now, key] : [key]);
   };
@@ -139,9 +142,10 @@ export function PickPanel({
       <div className={`pk-row${cards.length > 6 ? " is-many" : ""}`}>
         {cards.map((card) => {
           const marked = mine && chosen.includes(card.key);
+          const dim = mine && multi && !marked && (chosen.length >= cap || Boolean(blocked?.(chosen, card.key)));
           return (
-            <div key={card.key} className={`pk-slot${marked ? " is-marked" : ""}`}>
-              <button type="button" className="pk-card" disabled={!mine} onClick={() => choose(card.key)}>
+            <div key={card.key} className={`pk-slot${marked ? " is-marked" : ""}${dim ? " is-dim" : ""}`}>
+              <button type="button" className="pk-card" disabled={!mine || dim} onClick={() => choose(card.key)}>
                 {mine || foeSees ? <span className="pk-face">{card.face}</span> : <img className="pk-back" src="/ui/card-back-foe.webp" alt="" draggable={false} />}
               </button>
             </div>
