@@ -661,6 +661,20 @@ export const CARD_CLOCK: Record<string, CardClock> = {
     "powerTone": null,
     "shiftAt": "2026-12-01"
   },
+  "tieu-quy-co-sung": {
+    "kind": "monster",
+    "stars": 1,
+    "mana": 2,
+    "atk": 2,
+    "def": 1,
+    "mdef": 1,
+    "hp": 2,
+    "text": "fdd3c26c",
+    "added": "2026-12-04",
+    "powerAt": null,
+    "powerTone": null,
+    "shiftAt": null
+  },
   "qua-trung-sinh-menh": {
     "kind": "monster",
     "stars": 2,
@@ -1906,5 +1920,19 @@ export const CARD_CLOCK: Record<string, CardClock> = {
     "powerAt": null,
     "powerTone": null,
     "shiftAt": "2026-11-30"
+  },
+  "mui-ten-pha-phep": {
+    "kind": "spell",
+    "stars": 0,
+    "mana": 0,
+    "atk": 0,
+    "def": 0,
+    "mdef": 0,
+    "hp": 0,
+    "text": "ae713376",
+    "added": null,
+    "powerAt": null,
+    "powerTone": null,
+    "shiftAt": null
   }
 };
