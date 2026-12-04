@@ -31,7 +31,7 @@ import { HintCard } from "@/components/game/hint-card";
 import { countHint } from "@/lib/hints";
 import { tauntWalls, answerSangan, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks } from "@/lib/duel";
 
-/** Mana trong mộ cần cộng dồn để có đủ n sao (mốc 1, 3, 6, 10). */
+/** Mana trong mộ cần cộng dồn để có đủ n sao (mốc 1, 3, 5, 7). */
 const starPrice = (n: number) => STAR_COST.slice(0, n).reduce((a, b) => a + b, 0);
 import { AimMark } from "@/components/game/aim-mark";
 import { RowArrow, type SummonRow } from "@/components/game/row-arrow";

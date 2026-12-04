@@ -1291,6 +1291,7 @@ export const PENDING_NOTES: string[] = [
   "Nhà ảo thuật hỗn mang không còn trong gói, kho bài, album hay bộ bài: chỉ xuất hiện qua Nghi thức của Nhà ảo thuật bóng tối.",
   "Mua hoặc thuê lá trong bộ sưu tập: lá hết mờ ngay, không cần thoát ra vào lại.",
   "Nhập mã Full trong Nhập mã: nhận đủ số bản tối đa của mọi lá bỏ được vào bộ bài. Nhập lại không cộng thêm.",
+  "Tích sao đổi lại thành 1, 3, 5, 7 mana cho 1 đến 4 sao (trước là 1, 3, 6, 10). 4 sao vẫn là tối đa.",
   "Bảng chọn lá Biến hoá ghi chữ siêu gọn cho 6 dạng biến hình, 2 lá canh giữa, không còn phải cuộn. Ấn giữ một lá nửa giây để xem bảng đầy đủ. Thời gian chờ của bảng chọn và Bài khởi đầu tăng lên 60 giây.",
   "Kỵ sĩ bóng tối: skill Chiến ý và Hiến Tế trong bảng chi tiết giờ hiện chữ tô màu như các lá khác.",
   "Bảng chi tiết của Sâu non, Máy quay thưởng, Thế thân của shien và Harpie Lady hiện chữ tô màu theo từng skill, như các lá khác.",

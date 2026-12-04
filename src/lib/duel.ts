@@ -607,7 +607,7 @@ export type Duel = {
   } | null;
 };
 
-export const STAR_COST = [1, 3, 6, 10];
+export const STAR_COST = [1, 3, 5, 7];
 
 /** Ghi lại bên `side` vừa xáo bộ bài (hiệu ứng xáo bài). */
 function markShuffle(state: Duel, side: Side): Duel {
