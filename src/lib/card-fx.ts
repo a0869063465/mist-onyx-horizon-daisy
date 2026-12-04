@@ -128,7 +128,9 @@ export function baseSkillLook(cardId: string, index = 0): SkillLook {
     cardId === "ngai-khong-lo" ||
     cardId === "ngai-nu-hoang" ||
     cardId === "ngai-hoan-my" ||
-    cardId === "ma-dao-si"
+    cardId === "ma-dao-si" ||
+    cardId === "nha-ao-thuat-bong-toi" ||
+    cardId === "nha-ao-thuat-hon-mang"
   ) {
     return "spell";
   }

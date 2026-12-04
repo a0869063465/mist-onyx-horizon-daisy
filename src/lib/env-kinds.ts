@@ -69,6 +69,8 @@ export const ENV_KINDS: Record<string, string[]> = {
   "thanh-dia-thien-su": [...SANCTUARY_GUARDED, ...SANCTUARY_WARRIORS],
   // Bóng tối (cả phù thuỷ: Phù thuỷ thời gian, Phù thuỷ tí hơn)
   "bong-toi": [
+    "nha-ao-thuat-bong-toi",
+    "nha-ao-thuat-hon-mang",
     "trieu-hoi-ac-ma",
     "ky-si-bong-toi",
     "chien-binh-lan-khuat",

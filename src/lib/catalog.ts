@@ -658,6 +658,32 @@ export const MONSTERS: MonsterCard[] = [
     "since": "2026-12-03"
   },
   {
+    "id": "nha-ao-thuat-bong-toi",
+    "name": "Nhà ảo thuật bóng tối",
+    "stars": 4,
+    "gems": 0,
+    "skill": "__**Phép thuật bóng đêm**__\nMỗi đợt kỹ năng đánh dấu một quái. Quái bị dấu nhận sát thương phép thì gánh thêm 160% sát thương phép lên dấu ấn rồi dấu bị huỷ.\n- Chỉ có 1 dấu cùng lúc, kéo dài 5 lượt.\n- Trong một đợt sát thương, chỉ đợt đầu kích dấu.\n- 160% chỉ tính phần phép của sát thương hỗn hợp, và tính như 1 đợt sát thương phép.\n\n__**Quả cầu bóng tối**__\nTiêu hao 1 mana, gây 5 sát thương phép lên 1 mục tiêu. Nếu bị kháng phép chặn hết thì thủ phép của quái đó về 0 trong 5 lượt. Sát thương vào quái thì chủ của nó chịu tương tự.\n\n__**Nghi thức**__\nHiến tế 2 quái 1–2★ ở sân hoặc tay (ít nhất 1 quái 1★). Nhà ảo thuật rời sân và được thay bằng lá Vùng hỗn mang. Đếm từ 6 về 0 theo lượt.\n- Khi đối phương triệu hồi, hoặc sau đòn của quái đầu tiên, có thể hiến tế quái 1–2★ để dùng Liên hoàn hắc thuật lên 1 quái địch lúc vào sân.\n- Hết số thì triệu hồi Nhà ảo thuật hỗn mang, và Vùng hỗn mang mất.",
+    "atk": 2,
+    "def": 1,
+    "mdef": 2,
+    "hp": 7,
+    "art": "nha-ao-thuat-bong-toi",
+    "since": "2026-12-04"
+  },
+  {
+    "id": "nha-ao-thuat-hon-mang",
+    "name": "Nhà ảo thuật hỗn mang",
+    "stars": 5,
+    "gems": 0,
+    "skill": "__**Phép thuật bóng tối tối thượng**__\nMỗi đợt sát thương đánh dấu mục tiêu. Đợt sau nổ dấu trước gây 160% rồi đánh dấu lại.\n\n__**Liên hoàn hắc thuật**__\nTiêu hao 1 mana, 3 đợt quả cầu bóng tối, mỗi đợt 3 sát thương phép lên 1 mục tiêu. Nếu quái chết trước khi hết 3 đợt thì quả còn lại bay vào người chơi với 160%.",
+    "atk": 2,
+    "def": 0,
+    "mdef": 0,
+    "hp": 5,
+    "art": "nha-ao-thuat-hon-mang",
+    "since": "2026-12-04"
+  },
+  {
     "id": "qua-trung-sinh-menh",
     "name": "Quả trứng sinh mệnh",
     "stars": 2,
@@ -1574,7 +1600,8 @@ const SPELL_FORMS: SpellCard[] = [{ ...SPELLS.find((card) => card.id === SPRING)
 
 /** Cards shown in the collection but not yet playable (rules not built): out of packs, out of decks. */
 /** Lá đã có luật nhưng chưa có tranh/giao diện: chưa vào gói, kho, album. Bảo hộ (chủ game 28/11): chờ tranh + hiệu ứng khiên phép. */
-export const WAITING_CARDS: ReadonlySet<string> = new Set<string>();
+/** Nhà ảo thuật bóng tối/hỗn mang (04/12): tạm chờ Nghi thức + giao diện + tranh. */
+export const WAITING_CARDS: ReadonlySet<string> = new Set<string>(["nha-ao-thuat-bong-toi", "nha-ao-thuat-hon-mang"]);
 
 const monsterById = new Map([...MONSTERS, ...FORMS].map((card) => [card.id, card]));
 const spellById = new Map([...SPELLS, ...SPELL_FORMS].map((card) => [card.id, card]));
