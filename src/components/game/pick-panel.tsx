@@ -31,6 +31,8 @@ export function PickPanel({
   onTimeout,
   onCancel,
   need = 1,
+  max,
+  valid,
   onPicks,
   preset,
   foeSees = false,
@@ -47,6 +49,10 @@ export function PickPanel({
   onCancel?: () => void;
   /** Số lá phải chọn (bỏ lá dư khi tay quá 7 lá, chủ game 27/11); từ 2 trở lên thì OK gọi `onPicks`. */
   need?: number;
+  /** Chọn được tối đa bao nhiêu lá (mặc định = `need`). Lớn hơn `need` thì chọn từ `need` tới `max` lá (Thu hồi: không vượt số sao đã thu). */
+  max?: number;
+  /** Có thì nút OK chỉ bấm được khi các lá đã chọn hợp lệ (Nghi thức: ít nhất 1 quái 1 sao). */
+  valid?: (keys: string[]) => boolean;
   onPicks?: (keys: string[]) => void;
   /** Lá đã chọn sẵn (Tiến hoá của Tê giác: chỉ 1 lá, chỉ cần bấm xác nhận). */
   preset?: string;
@@ -55,7 +61,9 @@ export function PickPanel({
   foeSub?: string;
 }) {
   const [chosen, setChosen] = useState<string[]>(preset ? [preset] : []);
-  const picked = chosen.length >= need ? chosen[chosen.length - 1] ?? null : null;
+  const cap = Math.max(need, max ?? need);
+  const multi = cap > 1;
+  const picked = chosen.length >= need && (!valid || valid(chosen)) ? chosen[chosen.length - 1] ?? null : null;
   const [left, setLeft] = useState(LIMIT);
   const done = useRef(false);
   const pickedRef = useRef(chosen);
@@ -98,17 +106,17 @@ export function PickPanel({
     if (!mine || done.current) return;
     const now = pickedRef.current;
     const on = now.includes(key);
-    if (!on && need > 1 && now.length >= need) return;
+    if (!on && multi && now.length >= cap) return;
     playIntro(on ? "unmark" : "mark");
-    setChosen(on ? now.filter((one) => one !== key) : need > 1 ? [...now, key] : [key]);
+    setChosen(on ? now.filter((one) => one !== key) : multi ? [...now, key] : [key]);
   };
   const ok = () => {
     const now = pickedRef.current;
-    if (!mine || done.current || now.length < need) return;
+    if (!mine || done.current || now.length < need || (valid && !valid(now))) return;
     done.current = true;
     const marked = root.current?.querySelector<HTMLElement>(".pk-slot.is-marked .pk-card")?.getBoundingClientRect();
     if (marked && marked.width > 0) pickFly.you = { rect: marked, at: Date.now() };
-    if (need > 1 && picksRef.current) picksRef.current(now);
+    if (multi && picksRef.current) picksRef.current(now);
     else confirmRef.current(now[0]!);
   };
 
@@ -119,7 +127,7 @@ export function PickPanel({
         <h2 className="op-title">{tr(title)}</h2>
         <p className="op-sub">{tr(mine ? sub ?? "" : foeSub ?? "Đối thủ đang chọn…")}</p>
       </div>
-      <div className="pk-row">
+      <div className={`pk-row${cards.length > 6 ? " is-many" : ""}`}>
         {cards.map((card) => {
           const marked = mine && chosen.includes(card.key);
           return (

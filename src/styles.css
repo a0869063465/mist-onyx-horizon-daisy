@@ -15125,9 +15125,11 @@ html[data-flatfx] .turn-sword video { mix-blend-mode: screen; }
 
 /* Bảng chọn 1 lá chung (chủ game 26/11, Giảo hoạt + Hồi sinh quái thú): khuôn bảng Bài khởi đầu, lá xếp hàng ngang vuốt
    được, lá chọn glow xanh lá. Bảng của đối thủ chỉ thấy lá úp. */
-.pk .pk-row { display: flex; gap: calc(3 * var(--cqw)); width: 100%; overflow-x: auto; overflow-y: hidden; padding: calc(2.4 * var(--cqh)) calc(8 * var(--cqw)) calc(6.4 * var(--cqh)); box-sizing: border-box; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; justify-content: safe center; scrollbar-width: none; }
+.pk .pk-row { display: grid; grid-template-columns: repeat(3, calc(29 * var(--cqw))); gap: calc(2.6 * var(--cqw)) calc(2 * var(--cqw)); width: 100%; padding: calc(3.2 * var(--cqh)) calc(2 * var(--cqw)) calc(6.4 * var(--cqh)); box-sizing: border-box; justify-content: center; align-content: center; overflow: visible; }
+/* Trên 6 lá mới cuộn dọc (chủ game 04/12); từ 6 lá trở xuống không cuộn để lá cuối không bị cắt. */
+.pk .pk-row.is-many { max-height: calc(72 * var(--cqh)); overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
 .pk .pk-row::-webkit-scrollbar { display: none; }
-.pk .pk-slot { flex: 0 0 calc(30 * var(--cqw)); scroll-snap-align: center; }
+.pk .pk-slot { min-width: 0; }
 .pk .pk-card { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; transition: transform 0.18s ease, filter 0.18s ease; }
 .pk .pk-card:disabled { cursor: default; }
 .pk .pk-face, .pk .pk-back { display: block; width: 100%; }
