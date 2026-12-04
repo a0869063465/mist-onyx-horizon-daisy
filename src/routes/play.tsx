@@ -4130,6 +4130,16 @@ function PlayPage() {
         window.setTimeout(() => emitFx({ t: "blaze", phase: "burn", x: box.x + box.w / 2, y: box.y + box.h / 2, w: box.w }), 1500);
       }
     }
+    // Trăng tròn (chủ game 04/12): buff công tạm của Lang Nha Bạc và đồng minh được thêm chạy video buff vòng cam một lần.
+    if (!quiet && !tutorial && duel.moonRise && duel.moonRise.id !== prev.moonRise?.id) {
+      for (const uid of [duel.moonRise.uid, ...duel.moonRise.allies]) {
+        for (const side of [0, 1] as const) {
+          const index = duel.players[side].field.findIndex((unit) => unit?.uid === uid);
+          const spot = index >= 0 ? SLOT_POS[screenSide(side, viewerNow)][index] : null;
+          if (spot) window.setTimeout(() => fxAt({ t: "buff", act: "buff", spot: side === viewerNow ? "self" : "target", x: spot.x, y: spot.y }), 250);
+        }
+      }
+    }
     // Núi dung nham: the eruption, then the fire spell's explosion part on every target hit (owner, 19/10).
     if (!quiet && duel.lava && duel.lava.seq !== prev.lava?.seq) {
       cueAt("eruption");
