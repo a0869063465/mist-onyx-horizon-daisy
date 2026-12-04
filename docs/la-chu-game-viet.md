@@ -41,12 +41,12 @@ Mỗi lá: tên, loại, sao, mana, chỉ số, rồi chữ lá nguyên văn.
      Nội tại: Nó có thể chặn thay cho bất kỳ mục tiêu nào, kể cả quái hàng trước.
      Nội tại: Mỗi đầu lượt của bạn, bạn phải trả số mana để duy trì tiếp nó trên sân bằng với số lần mà nó đã hồi sinh trước đó.
 
-7. Tê giáp phi thú  [Quái thú]  (id trong artifact: te-giap-phi-thu)
-   Sao 2 · Mana 1 · Công 1 · Thủ 0 · Thủ phép 0 · Máu 2
+7. Tê giáp phi thú  [Quái thú]  (id trong artifact: te-giap-phi-thu)  *** BẢN MỚI 04/12, chủ game chốt làm thành lá bài; bản cũ (2 sao, 1/0/0/2, Siêu giáp) chỉ là text lưu, bỏ ***
+   Sao 1 · Mana 1 · Công 0 · Thủ 0 · Thủ phép 0 · Máu 1
    Chữ lá:
-     Siêu giáp:
-     Nội tại: khi ta triệu hồi và mỗi lần bị ra đòn, ban cho ta 1 công 2 thủ 2 thủ phép và 2 máu tối đa trong 3 lượt.
-     Nội tại: mỗi khi tấn công, đối thủ bắt buộc phải trả đòn trước bằng đòn đánh tay, rồi ta mới ra đòn.
+     Giáp thép: Khi bị 1 flow sát thương nhắm vào, tự động tiêu hao 1 mana của chủ nhân để cộng 2 điểm phòng ngự và 2 máu đến hết lượt. Nếu còn sống, nhận lại mana đó.
+     Phi thú: có thể bay đến đỡ đòn cho bất kỳ quái đồng minh nào.
+   Chủ game chốt 04/12: flow sát thương gồm cả skill lẫn phép; "còn sống" = sống sau khi chuỗi nổ; Phi thú đỡ được cả quái hàng trước (quái hàng sau + đồng minh thường vốn đã đỡ được nên không ghi); 2 phòng ngự = +2 thủ và +2 thủ phép.
 
 8. Quả cầu phát nổ  [Quái thú]  (id trong artifact: qua-cau-phat-no)
    Sao 3 · Mana 0 · Công 3 · Thủ 0 · Thủ phép 0 · Máu 1
