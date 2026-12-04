@@ -118,9 +118,18 @@ export function PickPanel({
     if (!mine || done.current) return;
     const now = pickedRef.current;
     const on = now.includes(key);
-    if (!on && multi && (now.length >= cap || blocked?.(now, key))) return;
+    // Chọn thêm lá không vừa (đủ số lá hoặc vượt giới hạn): bỏ lá chọn cũ nhất cho tới khi vừa; một mình nó cũng không vừa thì thôi.
+    let next: string[];
+    if (on) next = now.filter((one) => one !== key);
+    else if (!multi) next = [key];
+    else {
+      const kept = [...now];
+      while (kept.length > 0 && (kept.length >= cap || blocked?.(kept, key))) kept.shift();
+      if (blocked?.(kept, key)) return;
+      next = [...kept, key];
+    }
     playIntro(on ? "unmark" : "mark");
-    setChosen(on ? now.filter((one) => one !== key) : multi ? [...now, key] : [key]);
+    setChosen(next);
   };
   const ok = () => {
     const now = pickedRef.current;
@@ -145,7 +154,7 @@ export function PickPanel({
           const dim = mine && multi && !marked && (chosen.length >= cap || Boolean(blocked?.(chosen, card.key)));
           return (
             <div key={card.key} className={`pk-slot${marked ? " is-marked" : ""}${dim ? " is-dim" : ""}`}>
-              <button type="button" className="pk-card" disabled={!mine || dim} onClick={() => choose(card.key)}>
+              <button type="button" className="pk-card" disabled={!mine || Boolean(blocked?.([], card.key))} onClick={() => choose(card.key)}>
                 {mine || foeSees ? <span className="pk-face">{card.face}</span> : <img className="pk-back" src="/ui/card-back-foe.webp" alt="" draggable={false} />}
               </button>
             </div>
