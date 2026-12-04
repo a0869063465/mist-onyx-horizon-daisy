@@ -421,6 +421,16 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
    ]
   }
  },
+ "Người tiền sử đất": {
+  "Chịu đòn vì bạn": {
+   "lines": [
+    "{ally|Sát thương Người tiền sử đất nhận được} biến thành {act|điểm tích luỹ}. Điểm này tạo thành {ally|giáp ảo} cho {mon|Người tiền sử dung nham}, giúp hắn tự tin hơn khi giao tranh."
+   ],
+   "notes": [
+    "Điểm số hiện trên lá là điểm do {mon|Người tiền sử dung nham} kiếm được, nó sẽ {hp|hồi máu} cho {mon|Người tiền sử đất}."
+   ]
+  }
+ },
  "Kẻ giám hộ linh hồn": {
   "Phẫn nộ": {
    "lines": [
@@ -447,6 +457,19 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
   "Gặt hồn": {
    "lines": [
     "{spell|Nội tại}: {act|tiêu hao} {mana|1 mana} để {act|tấn công}. Khi {act|tấn công} trúng {foe|người chơi đối thủ}, {foe|đối thủ} phải {blood|huỷ} {foe|1 lá ngẫu nhiên} {place|trên tay}."
+   ]
+  }
+ },
+ "Đồng hồ khó đoán": {
+  "Tiktok": {
+   "lines": [
+    "Khi {act|ra sân}, bạn {act|chọn} 1 trong 2 trạng thái: {mon|Đồng hồ hung bạo} hoặc {mon|Đồng hồ mỏng manh}.",
+    "Đồng hồ {act|tự chuyển đổi} trạng thái {turn|mỗi 2 lượt}.",
+    "{mon|Đồng hồ hung bạo}: {turn|5 công}, {def|0 thủ}, {mdef|0 thủ phép}, {hp|6 máu}, {atk|ra đòn} bằng {atk|đòn đánh phép}.",
+    "{mon|Đồng hồ mỏng manh}: {turn|0 công}, {def|0 thủ}, {mdef|0 thủ phép}, {hp|1 máu}."
+   ],
+   "notes": [
+    "Khi {hide|bị úp}, đồng hồ không tự chuyển đổi trạng thái và mặc định ở trạng thái {mon|hung bạo}."
    ]
   }
  },
@@ -601,11 +624,47 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
    ]
   }
  },
+ "Trái tim hải long": {
+  "Triều lên": {
+   "lines": [
+    "{skill|Gây 4 sát thương phép} lên {foe|1 kẻ địch}."
+   ]
+  },
+  "Con nước lớn tàn phá": {
+   "lines": [
+    "{act|Tiêu hao thêm} {mana|1 mana}: {skill|gây 5 sát thương phép} và thêm {foe|1 kẻ địch ngẫu nhiên}."
+   ]
+  },
+  "Đại hồng thuỷ huỷ diệt": {
+   "lines": [
+    "{act|Tiêu hao thêm} {mana|2 mana}: {skill|gây 6 sát thương phép} lên {foe|tất cả kẻ địch}."
+   ]
+  },
+  "Ngập lụt": {
+   "lines": [
+    "{foe|Kẻ bị đòn này hạ} thì {foe|đối phương} {mute|không dùng được ô đó} {turn|đến hết lượt kế của họ}."
+   ]
+  }
+ },
  "Máy ném bom hình nhện": {
   "Súng phóng lựu": {
    "lines": [
     "{act|Tiêu hao} {mana|1 mana}. {act|Chọn} {foe|1 mục tiêu}.",
     "{act|Tạo} cơn mưa bom {skill|5 quả}, mỗi quả {tru|1 sát thương chuẩn}, nhằm đa phần vào {foe|mục tiêu chính} và lạc đạn bay đến {foe|quái địch khác} hoặc {foe|người chơi địch}."
+   ]
+  }
+ },
+ "Triệu hồi ác ma": {
+  "Khế ước ác ma": {
+   "lines": [
+    "Khi bạn có ít nhất {star3|3 sao}, có thể {blood|hiến dâng linh hồn} cho {mon|ác ma} để {act|triệu hồi} {mon|Triệu hồi ác ma}.",
+    "Khế ước cần {mana|1 mana} khi {act|triệu hồi}, và mỗi {mana|mana} {act|duy trì} thời gian của {mon|ác ma} thêm {turn|2 lượt}."
+   ]
+  },
+  "Sấm địa ngục": {
+   "lines": [
+    "Tốn {mana|0 mana}. {skill|Gây 5 sát thương phép} lên {foe|1 kẻ địch}.",
+    "{foe|Kẻ địch} {mute|đang ẩm ướt} nhận thêm {skill|2 sát thương}; {atk|đòn lan} sang {foe|kẻ địch khác} cũng {mute|đang ẩm ướt} thì cũng nhận thêm {skill|2 sát thương}."
    ]
   }
  },
@@ -1221,6 +1280,11 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
   "lines": [
    "{act|Tạo} {ward|rào chắn} {mute|ngăn} {atk|đòn tấn công giáp lá cà}, {act|cướp} {turn|1/2 mọi chỉ số} của {foe|quái thú đang tấn công}.",
    "Là phép {turn|vĩnh viễn}. Nếu không {act|tái kích hoạt} {turn|trong 3 lượt kế tiếp} sẽ bị {blood|loại bỏ}."
+  ]
+ },
+ "Sấm sét tận thế": {
+  "lines": [
+   "{tru|Gây sát thương chuẩn} bằng 2 cộng với {ally|số sao hiện có của bạn}, lên {foe|tất cả quái thú địch}."
   ]
  }
 };

@@ -9,7 +9,7 @@ cards=json.load(open(sys.argv[1] if len(sys.argv)>1 and not sys.argv[1].startswi
 names={c['id']:c['name'] for c in cards['mons']}
 spnames={c['id']:c['name'] for c in cards['sp']}
 HOLD=re.compile(r'Chờ|chưa chắc|đoán|chờ chủ game')
-APPROVED=set('sat-nhan-bat-giu ga-he-dang-so long-than-hoan dieu-long-nho ong-khong-lo rua-may-ban-da my-dieu-nhan kiem-si-lua-thieng dau-si-bo-tot ky-si-bong-toi may-quay-thuong nu-chua-dieu-nhan roi-dien long-than-kiem-vuong long-than-huy-su harpie-roi-dien suoi-nguon-sinh-menh bay-thu ke-dao-mo sung-loi-pha ky-si-cuoi-rong nu-chua-dieu-nhan-hoan-my chi-em-harpie harpie-chi-ca harpie-chi-thu harpie-em-ut te-giac-chien-binh dau-an-phuong-hoang'.split())
+APPROVED=set('kizuran dong-ho-kho-doan sam-set-tan-the trai-tim-hai-long trieu-hoi-ac-ma sat-nhan-bat-giu ga-he-dang-so long-than-hoan dieu-long-nho ong-khong-lo rua-may-ban-da my-dieu-nhan kiem-si-lua-thieng dau-si-bo-tot ky-si-bong-toi may-quay-thuong nu-chua-dieu-nhan roi-dien long-than-kiem-vuong long-than-huy-su harpie-roi-dien suoi-nguon-sinh-menh bay-thu ke-dao-mo sung-loi-pha ky-si-cuoi-rong nu-chua-dieu-nhan-hoan-my chi-em-harpie harpie-chi-ca harpie-chi-thu harpie-em-ut te-giac-chien-binh dau-an-phuong-hoang'.split())
 mons={};spells={};held=[]
 for k,e in S.items():
     notes=e.get('notes',[])
