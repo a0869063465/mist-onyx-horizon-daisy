@@ -3466,12 +3466,13 @@ test("Bí kíp ma thuật (03/12): ngoài giao tranh 0 mana, +3 sát thương ph
   const shot = D.passResponse(D.useSkill(mine(cast), uid(s, 0, 0), uid(s, 1, 0), 0, false, null));
   assert.equal(at(shot, 1, 0).hp, 12, "Cầu sấm 5 + 3: " + shot.live);
   assert.ok(!at(shot, 0, 0).tome && !at(shot, 0, 0).skillUp, "dùng xong gỡ +3");
-  assert.equal(shot.players[0].hand.length, cast.players[0].hand.length, "không hạ: không rút");
+  const held = (st) => st.players[0].hand.length + st.players[0].reserve.length;
+  assert.equal(held(shot), held(cast), "không hạ: không rút");
   // Hạ được mục tiêu: rút 1 lá.
   let k = { ...cast, players: cast.players.map((p, i) => (i === 1 ? { ...p, field: p.field.map((m, j) => (j === 0 && m ? { ...m, hp: 7, maxHp: 7 } : m)) } : p)) };
   const kill = D.passResponse(D.useSkill(mine(k), uid(s, 0, 0), uid(s, 1, 0), 0, false, null));
   assert.equal(at(kill, 1, 0), null, "8 sát thương hạ 7 máu: " + kill.live);
-  assert.equal(kill.players[0].hand.length, cast.players[0].hand.length + 1, "hạ được: rút 1 lá");
+  assert.equal(held(kill), held(cast) + 1, "hạ được: rút 1 lá (quái vào reserve, phép vào hand)");
   // Lần 2 (bản đã dùng): vào mộ, không về bộ bài.
   const worn = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, hand: [C.TOME_WORN], spellDeck: [], spellTax: [] } : p)) };
   const last = D.castSpell(worn, 0, uid(s, 0, 0));
