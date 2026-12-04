@@ -6942,6 +6942,11 @@ function PlayPage() {
         setAim(null);
         setSanganPick({ uid: id });
       },
+      onChaos: (id) => {
+        if (dry) return;
+        setAim(null);
+        setChaosAsk({ uid: id });
+      },
       setAim: aimTo,
       apply: put,
     };
@@ -10890,6 +10895,10 @@ function PlayPage() {
               setAim(null);
               setSanganPick({ uid });
             }}
+            onChaos={(uid) => {
+              setAim(null);
+              setChaosAsk({ uid });
+            }}
             setAim={setAim}
             apply={apply}
             onAsk={askRow}
@@ -11539,6 +11548,7 @@ type UnitRowsArgs = {
   onLure: (uid: string) => void;
   onRebirth?: (uid: string) => void;
   onSangan?: (uid: string) => void;
+  onChaos?: (uid: string) => void;
   setAim: (aim: Aim | null) => void;
   apply: (next: Duel) => void;
   /** Bấm quái rồi chọn Chặn (chủ game 1/12): có thì hiện mục Chặn trong danh sách. */
@@ -11546,7 +11556,7 @@ type UnitRowsArgs = {
 };
 
 /** The buttons a monster on the field shows when tapped (the same list a drag onto a target filters). */
-function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onBless, onChronoFlow, onLure, onRebirth, onSangan, setAim, apply, onBlock }: UnitRowsArgs): { rows: UnitRow[]; box: { x: number; y: number; w: number; h: number }; soloRed: boolean } | null {
+function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onBless, onChronoFlow, onLure, onRebirth, onSangan, onChaos, setAim, apply, onBlock }: UnitRowsArgs): { rows: UnitRow[]; box: { x: number; y: number; w: number; h: number }; soloRed: boolean } | null {
   const side = (duel.players[0].field.some((unit) => unit?.uid === uid) ? 0 : 1) as Side;
   const mon = duel.players[side].field.find((unit) => unit?.uid === uid) ?? null;
   const card = mon ? monsterCard(mon.cardId) : undefined;
@@ -11608,8 +11618,8 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
   if (attackable && !noSkill && card.id === "mat-xanh-huy-diet" && !mon.gaze && you.orb >= 1) {
     y.push({ key: "gaze", label: "Cầu sấm ánh sáng", go: () => apply(useSkill(duel, uid, null, 0)) });
   }
-  if (attackable && !noSkill && card.id === DARK_MAGE && chaosRiteReady(duel, uid)) {
-    y.push({ key: "rite", label: chipLabel(card.id, "rite"), go: () => setChaosAsk({ uid }) });
+  if (attackable && !noSkill && card.id === DARK_MAGE && onChaos && chaosRiteReady(duel, uid)) {
+    y.push({ key: "rite", label: chipLabel(card.id, "rite"), go: () => onChaos?.(uid) });
   }
   if (attackable && !noSkill && card.id === "ky-si-bong-toi" && afford(skillManaCost(card.id))) {
     y.push({ key: "vow", label: chipLabel(card.id, "vow"), go: () => apply(offerVow(duel, uid)) });
@@ -11793,6 +11803,7 @@ function UnitChips({
   onLure,
   onRebirth,
   onSangan,
+  onChaos,
   onSlide,
   setAim,
   apply,
@@ -11811,6 +11822,7 @@ function UnitChips({
   onLure: (uid: string) => void;
   onRebirth?: (uid: string) => void;
   onSangan?: (uid: string) => void;
+  onChaos?: (uid: string) => void;
   /** Ấn giữ rồi trượt (chủ game 31/10): a button that picks a target starts a slide to it. */
   onSlide?: (slide: ChipSlide, go: () => void, event: ReactPointerEvent<HTMLButtonElement>) => void;
   setAim: (aim: Aim | null) => void;
@@ -11819,7 +11831,7 @@ function UnitChips({
   onAsk?: (uid: string, row: UnitRow) => void;
   onBlock?: () => void;
 }) {
-  const built = unitRows({ duel, uid, viewer, attackable, riposte, blessOn, onBless, onChronoFlow, onLure, onRebirth, onSangan, setAim, apply, onBlock });
+  const built = unitRows({ duel, uid, viewer, attackable, riposte, blessOn, onBless, onChronoFlow, onLure, onRebirth, onSangan, onChaos, setAim, apply, onBlock });
   if (!built) return null;
   return <UnitActs rows={built.rows} box={built.box} soloRed={built.soloRed} riposte={riposte} rite={riposte && duel.rites?.strike === uid} free={Boolean(riposte && duel.counterAsk?.free)} onSlide={onSlide} onAsk={onAsk ? (row) => onAsk(uid, row) : undefined} />;
 }
