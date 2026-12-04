@@ -1,10 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Medal } from "@/components/game/medal";
 import { playIntro } from "@/lib/sfx";
 import { tr } from "@/lib/i18n";
 
 /** Một lá trong bảng chọn: khoá trả về khi chọn, hình lá. */
 export type PickCard = { key: string; face: ReactNode };
+/** Mô tả tóm tắt của một skill hoặc một phép (chữ có sẵn của lá, không viết thêm). */
+export type PickNote = { name?: string; tone?: string; lines: ReactNode[] };
 
 /**
  * Lá bay về tay sau khi chọn (chủ game 02/12, mọi bảng chọn, kể cả bảng thêm sau này): bảng ghi lại chỗ lá vừa chọn
@@ -41,6 +43,7 @@ export function PickPanel({
   foeSub,
   seconds = LIMIT,
   subOf,
+  note,
 }: {
   cards: PickCard[];
   mine?: boolean;
@@ -71,6 +74,8 @@ export function PickPanel({
   seconds?: number;
   /** Có thì dòng phụ tính lại theo các lá đang chọn (Thu hồi: sao còn lại). */
   subOf?: (keys: string[]) => string;
+  /** Mô tả tóm tắt của lá chọn gần nhất, hiện giữa hai hàng lá (nhiều skill thì bấm khung để đổi skill); không có thì ẩn. */
+  note?: (key: string) => PickNote[] | null | undefined;
 }) {
   const [chosen, setChosen] = useState<string[]>(preset ? [preset] : []);
   const cap = Math.max(need, max ?? need);
@@ -87,6 +92,10 @@ export function PickPanel({
   const confirmRef = useRef(onConfirm);
   confirmRef.current = onConfirm;
   const root = useRef<HTMLDivElement>(null);
+  const [skillAt, setSkillAt] = useState(0);
+  const lastKey = chosen[chosen.length - 1] ?? null;
+  const notes = mine && note && lastKey ? note(lastKey)?.filter((row) => row.lines.length) ?? [] : [];
+  useEffect(() => setSkillAt(0), [lastKey]);
 
   // Bảng của đối thủ: nhớ chỗ lá úp giữa hàng, lúc bảng đóng thì báo cho trang trận.
   useLayoutEffect(() => {
@@ -148,10 +157,11 @@ export function PickPanel({
         <h2 className="op-title">{tr(title)}</h2>
         <p className="op-sub">{tr(mine ? (subOf ? subOf(chosen) : sub) ?? "" : foeSub ?? "Đối thủ đang chọn…")}</p>
       </div>
-      <div className={`pk-row${cards.length > 6 ? " is-many" : ""}`}>
-        {cards.map((card) => {
+      {(() => {
+        const slot = (card: PickCard) => {
           const marked = mine && chosen.includes(card.key);
-          const dim = mine && multi && !marked && (chosen.length >= cap || Boolean(blocked?.(chosen, card.key)));
+          const single = !multi && chosen.length > 0 && !marked;
+          const dim = mine && (single || (multi && !marked && (chosen.length >= cap || Boolean(blocked?.(chosen, card.key)))));
           return (
             <div key={card.key} className={`pk-slot${marked ? " is-marked" : ""}${dim ? " is-dim" : ""}`}>
               <button type="button" className="pk-card" disabled={!mine || Boolean(blocked?.([], card.key))} onClick={() => choose(card.key)}>
@@ -159,8 +169,54 @@ export function PickPanel({
               </button>
             </div>
           );
-        })}
-      </div>
+        };
+        const many = cards.length > 6;
+        const cut = many ? Math.ceil(cards.length / 2) : 3;
+        const rowA = cards.slice(0, cut);
+        const rowB = cards.slice(cut);
+        const row = (list: PickCard[], cls: string) => (list.length ? <div className={`pk-row ${cls}`}>{list.map(slot)}</div> : null);
+        const cur = notes.length ? notes[Math.min(skillAt, notes.length - 1)]! : null;
+        const box = cur ? (
+          <div className="act-note pk-note" style={{ "--note": cur.tone ?? "#ffd27a" } as CSSProperties} role="button" tabIndex={0} onClick={() => notes.length > 1 && setSkillAt((at) => (at + 1) % notes.length)}>
+            <i className="an-shine" aria-hidden="true" />
+            {cur.name ? (
+              <div className="an-head">
+                <div className="an-title">
+                  <b className="an-name">
+                    <span>{tr(cur.name)}</span>
+                  </b>
+                </div>
+              </div>
+            ) : null}
+            <div className="an-lines">
+              {cur.lines.map((line, at) => (
+                <p key={at}>{line}</p>
+              ))}
+            </div>
+            {notes.length > 1 ? (
+              <i className="pk-note-dots" aria-hidden="true">
+                {notes.map((_, at) => (
+                  <u key={at} className={at === Math.min(skillAt, notes.length - 1) ? "is-on" : ""} />
+                ))}
+              </i>
+            ) : null}
+          </div>
+        ) : null;
+        const body = (
+          <>
+            {row(rowA, "is-top")}
+            {box}
+            {row(rowB, "is-bottom")}
+          </>
+        );
+        return many ? (
+          <div className="pk-scroll">
+            <div className="pk-stack is-wide">{body}</div>
+          </div>
+        ) : (
+          <div className="pk-stack">{body}</div>
+        );
+      })()}
       {mine ? (
         <div className="op-foot rb-foot">
           {onCancel ? (

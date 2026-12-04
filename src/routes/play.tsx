@@ -19,7 +19,7 @@ import { fxUrl, matchJobs } from "@/lib/preload";
 import { LoadScreen, type LoadFace } from "@/components/game/load-screen";
 import { MatchIntro, type IntroSide } from "@/components/game/match-intro";
 import { OpenerPanel, type OpenerCard } from "@/components/game/opener-panel";
-import { PickPanel, type PickCard } from "@/components/game/pick-panel";
+import { PickPanel, type PickCard, type PickNote } from "@/components/game/pick-panel";
 import { RebirthPanel, type RebirthCard } from "@/components/game/rebirth-panel";
 import { Tutorial, type TutView } from "@/components/game/tutorial";
 import { CountBadge, type CountPart } from "@/components/game/count-badge";
@@ -5263,6 +5263,23 @@ function PlayPage() {
         return foe.field.flatMap((unit) => (unit && unit.hp > 0 && (walls.length === 0 || walls.includes(unit.uid)) ? [unit.uid] : []));
       })()
     : [];
+  /** Mô tả tóm tắt của một lá cho bảng chọn (chủ game 04/12): phép = dòng tóm tắt của phép; quái = dòng tóm tắt từng skill đã có. Không có thì không hiện. */
+  function pickNote(id: string): PickNote[] | null {
+    if (!duel) return null;
+    const paint = (list: string[]) => list.map((line, at) => <CopyText key={at} text={line} firstTitle={false} inked />);
+    const card = spellCard(id);
+    if (card) {
+      const brief = spellBrief(duel, id, viewer).split("\n").filter(Boolean);
+      return [{ name: card.name, tone: speedTone(card.id), lines: paint(brief.length > 1 ? brief.slice(1) : [plainCopy(card.effect)]) }];
+    }
+    const mon = monsterCard(id);
+    if (!mon) return null;
+    const rows = skillsOf(id, mon.skill ?? "").flatMap((row) => {
+      const lines = skillBrief({ duel, cardId: id, name: row.name, mon: null, target: null, ask: true }).split("\n").slice(1).filter(Boolean);
+      return lines.length ? [{ name: row.name, tone: SKILL_GLOW.active, lines: paint(lines) }] : [];
+    });
+    return rows.length ? rows : null;
+  }
   const picking = Boolean(swordUid || (aim && aim.kind !== "unit" && aim.kind !== "menu" && aim.kind !== "skill-info" && aim.kind !== "cast" && aim.kind !== "innate") || blockLockPick || vowAsk || hornAsk || knightAsk || chronoAsk || digPick);
   /** Hộp ma thuật: the card becomes an icon in the middle; pick the ally struck (when several are), then the enemy. */
   /** Mũi tên phá phép (chủ game 03/12): bảng hướng dẫn nói rõ phép nào đang bị đổi, rồi chọn điểm cuối (quái đối thủ sáng). */
@@ -8675,6 +8692,7 @@ function PlayPage() {
               ),
             };
           })}
+          note={(key) => pickNote(key.split("|")[1] ?? "")}
           onCancel={() => setReviveAsk(null)}
           onTimeout={() => setReviveAsk(null)}
           onConfirm={(key) => {
@@ -8719,6 +8737,7 @@ function PlayPage() {
           title="Transform"
           sub="Chọn 1 dạng biến đổi của Long thần hoàn, lá tạo ra tốn 0 mana"
           cards={dragonAllForms().map((pick): PickCard => ({ key: pick, face: <CardFace spellId={pick} hand gems={0} /> }))}
+          note={(form) => pickNote(form)}
           onCancel={() => setTransformAsk(null)}
           onTimeout={() => setTransformAsk(null)}
           onConfirm={(form) => {
@@ -8746,6 +8765,7 @@ function PlayPage() {
               ),
             };
           })}
+          note={(pick) => pickNote(pick)}
           onCancel={() => setMemoryAsk(null)}
           onTimeout={() => setMemoryAsk(null)}
           onConfirm={(key) => {
@@ -8853,6 +8873,7 @@ function PlayPage() {
                 ) : null,
               };
             })}
+            note={(key) => pickNote(key.startsWith("f:") ? you.field.find((unit) => unit?.uid === key.slice(2))?.cardId ?? "" : you.reserve[Number(key.slice(2))]?.id ?? "")}
             need={2}
             valid={(keys) => keys.length === 2 && keys.some((key) => starsOf(key) === 1)}
             onPicks={(keys) => {
@@ -8876,6 +8897,7 @@ function PlayPage() {
             const card = monsterCard(pick);
             return { key: pick, face: card ? <CardFace monster={card} hand /> : null };
           })}
+          note={(pick) => pickNote(pick)}
           onConfirm={(pick) => apply(answerRescue(duel, pick))}
           onTimeout={() => apply(answerRescue(duel, null))}
         />
@@ -9568,6 +9590,7 @@ function PlayPage() {
                 },
               ];
             })}
+            note={(key) => pickNote(you.reserve[Number(key)]?.id ?? "")}
             blocked={(chosen, key) => !recallFits(duel.recall!.caps, [...chosen, key].map((at) => recallStars(you.reserve[Number(at)])))}
             valid={(keys) => recallReady(duel.recall!.caps, you.reserve, keys.map(Number), you.orb)}
             onTimeout={() => {

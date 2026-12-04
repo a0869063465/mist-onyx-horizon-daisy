@@ -15126,8 +15126,20 @@ html[data-flatfx] .turn-sword video { mix-blend-mode: screen; }
 /* Bảng chọn 1 lá chung (chủ game 26/11, Giảo hoạt + Hồi sinh quái thú): khuôn bảng Bài khởi đầu, lá xếp hàng ngang vuốt
    được, lá chọn glow xanh lá. Bảng của đối thủ chỉ thấy lá úp. */
 .pk .pk-row { display: grid; grid-template-columns: repeat(3, calc(29 * var(--cqw))); gap: calc(2.6 * var(--cqw)) calc(2 * var(--cqw)); width: 100%; padding: calc(3.2 * var(--cqh)) calc(2 * var(--cqw)) calc(6.4 * var(--cqh)); box-sizing: border-box; justify-content: center; align-content: center; overflow: visible; }
-/* Trên 6 lá mới cuộn dọc (chủ game 04/12); từ 6 lá trở xuống không cuộn để lá cuối không bị cắt. */
-.pk .pk-row.is-many { max-height: calc(72 * var(--cqh)); overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+/* Trên 6 lá trượt ngang, chia đều 2 hàng (hàng trên nhiều hơn hoặc bằng; chủ game 04/12). Mô tả đứng giữa hai hàng, không trượt theo. */
+.pk .pk-stack { display: flex; flex-direction: column; align-items: center; width: 100%; }
+.pk .pk-stack.is-wide { width: max-content; min-width: 100%; align-items: flex-start; }
+.pk .pk-scroll { width: 100%; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.pk .pk-scroll::-webkit-scrollbar { display: none; }
+.pk .pk-stack.is-wide .pk-row { display: flex; width: max-content; justify-content: flex-start; }
+.pk .pk-stack.is-wide .pk-slot { width: calc(29 * var(--cqw)); flex: none; }
+.pk .pk-row.is-top { padding-bottom: calc(5 * var(--cqh)); }
+.pk .pk-row.is-bottom { padding-top: 0; }
+.pk .pk-note { position: sticky; left: 0; align-self: center; width: calc(90 * var(--cqw)); max-height: calc(17 * var(--cqh)); overflow-y: auto; margin: 0 auto calc(2.4 * var(--cqh)); scrollbar-width: none; cursor: pointer; text-align: left; }
+.pk .pk-note::-webkit-scrollbar { display: none; }
+.pk .pk-note-dots { display: flex; justify-content: center; gap: calc(1.4 * var(--cqw)); margin-top: calc(0.8 * var(--cqh)); }
+.pk .pk-note-dots u { width: calc(1.8 * var(--cqw)); height: calc(1.8 * var(--cqw)); border-radius: 50%; background: rgb(241 226 184 / 0.35); text-decoration: none; }
+.pk .pk-note-dots u.is-on { background: #ffd27a; }
 .pk .pk-row::-webkit-scrollbar { display: none; }
 .pk .pk-slot { min-width: 0; }
 .pk .pk-card { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; transition: transform 0.18s ease, filter 0.18s ease; }
