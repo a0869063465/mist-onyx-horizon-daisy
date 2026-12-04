@@ -246,13 +246,6 @@ export function SheetShell({
                 aria-label={onArt ? tr("Lá liên quan") : undefined}
                 onClick={onArt}
               >
-                {onArt ? (
-                  <span className="msheet-fan" aria-hidden="true">
-                    <i />
-                    <i />
-                    <i />
-                  </span>
-                ) : null}
                 {card}
               </div>
             </div>
