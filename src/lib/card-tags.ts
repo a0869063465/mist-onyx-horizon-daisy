@@ -7,6 +7,19 @@ import { TAGGED_MONSTERS, TAGGED_SPELLS } from "./card-tags-data.ts";
 
 export type TaggedSkill = { lines: string[]; notes?: string[] };
 
+/** Chia chữ đã duyệt của một khoá sang các tab bảng tách riêng (chủ game 04/12, KHÔNG viết chữ mới): lấy đúng dòng theo số thứ tự. */
+function cut(card: string, key: string, lines: number[], notes: number[] = [], fromNotes: number[] = []): TaggedSkill {
+  const src = TAGGED_MONSTERS[card]?.[key];
+  const pick = (list: string[] | undefined, at: number[]) => at.flatMap((i) => (list?.[i] ? [list[i]!] : []));
+  const out: TaggedSkill = { lines: [...pick(src?.lines, lines), ...pick(src?.notes, fromNotes)] };
+  if (notes.length) out.notes = pick(src?.notes, notes);
+  return out;
+}
+/** Tab phép của Harpie Lady dùng lại chữ phép "… của Harpie" đã duyệt. */
+function spellTab(name: string): TaggedSkill {
+  return TAGGED_SPELLS[name] ?? { lines: [] };
+}
+
 export const TAGGED_SKILLS: Record<string, Record<string, TaggedSkill>> = {
   // Bảng có skill "Chiến ý" riêng, dữ liệu sinh ra gộp nó vào Kỵ pháp: dùng lại đúng dòng đã duyệt đó (chủ game 04/12).
   "Kỵ sĩ bóng tối": {
@@ -27,6 +40,31 @@ export const TAGGED_SKILLS: Record<string, Record<string, TaggedSkill>> = {
       ],
     },
   },
+};
+
+// Gắn sau khi có `cut`/`spellTab` (các lá bảng chia skill khác dữ liệu sinh ra).
+TAGGED_SKILLS["Sâu non"] = {
+  "Hoá Kén": cut("Sâu non", "Hoá Kén", [0, 2]),
+  "Chân kén": cut("Sâu non", "Hoá Kén", [1]),
+  "Nở": cut("Sâu non", "Hoá Kén", [], [], [0, 1, 2]),
+};
+TAGGED_SKILLS["Máy quay thưởng"] = {
+  "Quay thưởng": cut("Máy quay thưởng", "Quay thưởng", [0, 1]),
+  "Số 7": cut("Máy quay thưởng", "Quay thưởng", [2]),
+  "Kiếm": cut("Máy quay thưởng", "Quay thưởng", [3]),
+  "Khiên": cut("Máy quay thưởng", "Quay thưởng", [4]),
+  "Thập tự": cut("Máy quay thưởng", "Quay thưởng", [5]),
+  "Số 6": cut("Máy quay thưởng", "Quay thưởng", [6]),
+};
+TAGGED_SKILLS["Thế thân của shien"] = {
+  "Thế thân trên sân": cut("Thế thân của shien", "Thế thân", [0]),
+  "Thế thân trên tay": cut("Thế thân của shien", "Thế thân", [1], [0]),
+};
+TAGGED_SKILLS["Harpie Lady"] = {
+  "Giáp và Vuốt": spellTab("Giáp và Vuốt của Harpie"),
+  "Thổi bay": spellTab("Thổi bay của Harpie"),
+  "Mê hoặc": spellTab("Mê hoặc của Harpie"),
+  "Roi điện": spellTab("Roi điện của Harpie"),
 };
 
 export function taggedOn(): boolean {

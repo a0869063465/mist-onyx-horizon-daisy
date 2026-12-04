@@ -1288,6 +1288,7 @@ export const PENDING_NOTES: string[] = [
   "Kiếm sĩ lửa thiêng hỏi Truy cùng diệt tận và Đòn cuối ngay sau khi hạ quái, trước khi sang lượt đối thủ, và bảng chọn hiện đúng quái đối thủ.",
   "Bảng chọn lá Biến hoá ghi chữ siêu gọn cho 6 dạng biến hình, 2 lá canh giữa, không còn phải cuộn. Ấn giữ một lá nửa giây để xem bảng đầy đủ. Thời gian chờ của bảng chọn và Bài khởi đầu tăng lên 60 giây.",
   "Kỵ sĩ bóng tối: skill Chiến ý và Hiến Tế trong bảng chi tiết giờ hiện chữ tô màu như các lá khác.",
+  "Bảng chi tiết của Sâu non, Máy quay thưởng, Thế thân của shien và Harpie Lady hiện chữ tô màu theo từng skill, như các lá khác.",
 ];
 
 function remarkOf(notes: string[]) {
