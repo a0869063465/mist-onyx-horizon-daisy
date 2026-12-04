@@ -93,6 +93,7 @@ Cách ghi: mỗi việc mới/đang làm chỉ ghi 3 dòng ngắn ở mục "Đa
 - Chưa thử bằng mắt/online/máy/điện thoại: hầu hết lá mới (xem `docs/nhat-ky.md`, grep tên lá).
 - Nhánh `ccr-9debffc2-yhepws` (Song sát, Thiên sứ vô hình + Khoá 1, Tinh linh đàn hạc…) CHƯA gộp `main`, ghi chú riêng ở nhánh đó.
 - Icon skill (27/11, ĐÃ GẮN, nhánh `ccr-9debffc2-yhepws`): chủ game vẽ 12 icon, cắt từ ảnh có viền (khuôn vòng) + ảnh không viền (nội dung): `public/ui/skill/<id>.webp` (256 px) + `skill-c/<id>.webp` (mép mờ). 6 id mới: sun-rays (Nắng ấm lên), scythe-card (Gặt hồn), oath-swords (Lời thề), … (đã rút gọn 02/12; chi tiết: `docs/nhat-ky.md`, grep "Icon skill")
+- 04/12 (Sonnet, đã áp main): bộ bài 24-36 lá, bộ khởi đầu = Fusion (Fusion + Máy chung thêm Rồng canh pháo đài), Hỗn mang thành dạng ngoài bộ, kho/album sáng ngay khi mua, bảng mô tả ngắn trong trận tô màu, mã Full, mốc tích sao 1-3-5-7. CÒN: bảng Bộ sưu tập lệch tên skill so với dữ liệu màu (Hiến Tế/Hiến tế, Chiến ý gộp Kỵ pháp, 10 quái mới chưa có dữ liệu màu), chờ chủ game; chủ game đang sửa trên nhánh khác.
 - Vercel gói free giới hạn số lần triển khai (04/12 báo "rate limited, retry in 24 hours"): `vercel.json` có `ignoreCommand` chỉ build nhánh `main`, nhánh khác bỏ qua. Gộp việc rồi mới áp `main` để đỡ tốn lượt.
 - Chờ chủ game: bài Phục kích thỉnh thoảng FAIL trong round-rules (cũ).
 
