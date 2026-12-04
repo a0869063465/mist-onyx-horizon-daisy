@@ -292,6 +292,7 @@ import {
   TRAP_CARD,
   blockLockChoices,
   releaseReady,
+  PLATE_BEAST,
 } from "@/lib/duel";
 import { queueRuns, reachOf, settle, type Reach } from "@/lib/preview";
 import { advisedRow } from "@/lib/row-advice";
@@ -5235,6 +5236,14 @@ function PlayPage() {
   // Skill nhắm người chơi (Cầu sấm, Ma đạn…: `beam` không mục tiêu quái) chặn được như đòn vào người (chủ game 30/11).
   const faceShot = responding && duel.hold?.priority === viewer && faceShotAt(duel, viewer);
   const canIntercept = responding && duel.hold?.priority === viewer && (duel.pending?.kind === "face" || coverBack || faceShot);
+  // Phi thú (Tê giáp phi thú, chủ game 04/12): đòn nhắm 1 quái đồng minh (hàng nào cũng được) thì Tê giáp phi thú bay đỡ, đứng hàng sau cũng đỡ được.
+  const flyAim = (() => {
+    const pending = duel.pending;
+    if (!responding || duel.hold?.priority !== viewer) return null;
+    const aimed = pending?.kind === "melee" ? pending.defender : pending?.kind === "beam" || pending?.kind === "gnaw-skill" ? pending.target : null;
+    return aimed && you.field.some((unit) => unit?.uid === aimed) ? aimed : null;
+  })();
+  const flyFit = (mon: FieldMon | null | undefined) => Boolean(flyAim && mon && mon.cardId === PLATE_BEAST && !disarmed(mon) && mon.uid !== flyAim);
   const standHand = Boolean(mine && canStandHand(duel, viewer));
   const board = matchBoard(foe.env, you.env);
   /** Chọn mục tiêu theo video chủ game (30/10): the spell waits as an icon in the middle with its short line. */
@@ -6383,8 +6392,7 @@ function PlayPage() {
   function blockFit(mon: FieldMon): boolean {
     return (
       Boolean(mine) &&
-      canIntercept &&
-      mon.row !== "back" &&
+      ((canIntercept && mon.row !== "back") || flyFit(mon)) &&
       !isStill(mon.cardId) &&
       !mon.noBlock &&
       !tired(mon) &&
@@ -6410,7 +6418,7 @@ function PlayPage() {
   function offerBlock(uid: string) {
     if (!duel) return;
     const mon = you.field.find((unit) => unit?.uid === uid) ?? null;
-    if (!mon || mon.dim || mon.stun > 0 || mon.noBlock || mon.row === "back" || (mon.path ?? 0) > 0) {
+    if (!mon || mon.dim || mon.stun > 0 || mon.noBlock || (mon.row === "back" && !flyFit(mon)) || (mon.path ?? 0) > 0) {
       holdNotice(mon?.row === "back" ? "Hàng sau không phòng được." : "Quái này không chặn được");
       return;
     }
@@ -6746,11 +6754,16 @@ function PlayPage() {
     // Skill nhắm người chơi (Cầu sấm, Ma đạn…) chặn được như đòn vào người (chủ game 30/11): thả quái lên flow cũng là chặn.
     const faceBeam = Boolean(responding && duel.hold?.priority === viewer && faceShotAt(duel, viewer));
     if (reactEl && payload.kind === "unit" && duel.hold?.priority === viewer) {
-      if (pending?.kind === "face" || coverBack || faceBeam) offerBlock(payload.uid);
+      if (flyFit(you.field.find((unit) => unit?.uid === payload.uid))) offerBlock(payload.uid);
+      else if (pending?.kind === "face" || coverBack || faceBeam) offerBlock(payload.uid);
       else if (frontHit) holdNotice("Hàng trước tự chịu, không ai chặn hộ.");
       return;
     }
     if (frontHit && payload.kind === "unit") {
+      if (flyFit(you.field.find((unit) => unit?.uid === payload.uid))) {
+        offerBlock(payload.uid);
+        return;
+      }
       holdNotice("Hàng trước tự chịu, không ai chặn hộ.");
       return;
     }
@@ -10111,7 +10124,7 @@ function PlayPage() {
             Boolean(swapAsk);
           const youBlocked =
             !!mon && !frozen && mon.uid !== plan?.caster && !(plan ? plan.keys.has(`${viewer}-${index}`) : youHot) && (plan ? plan.you : youSpell);
-          const grabbable = !!mon && !!card && mon.cardId !== "chan-ken" && mon.stun <= 0 && !(mon.path ?? 0) && (coverDrag || (!tired(mon) && (canPlay || (canIntercept && mon.row !== "back"))));
+          const grabbable = !!mon && !!card && mon.cardId !== "chan-ken" && mon.stun <= 0 && !(mon.path ?? 0) && (coverDrag || (!tired(mon) && (canPlay || (canIntercept && mon.row !== "back") || flyFit(mon))));
           return (
             <BoardSlot
               key={`y${index}`}
@@ -10147,7 +10160,7 @@ function PlayPage() {
               lurk={!!mon && lurking(mon)}
               unveil={mon ? unveil[mon.uid] : undefined}
               ready={!!mon && !frozen && canPlay && !drag && !aim && !pickGuide && !swapAsk && !blockLockPick && !duel.pending && ((attackRound(duel) === viewer && !tired(mon) && !cannotAct(mon) && !(mon.path ?? 0) && mon.cardId !== "chan-ken" && !mon.abroad && !hexLocked(mon) && (visibleStats(mon, duel.players[viewer].field).atk > 0 || boulder(mon))) || hasButton(mon.uid))}
-              block={!!mon && !frozen && canIntercept && mon.row !== "back" && !isStill(mon.cardId) && !mon.noBlock && !tired(mon) && mon.stun <= 0 && !(mon.path ?? 0) && !(mon.chain ?? 0) && mon.cardId !== "chan-ken" && !mon.abroad && !hexLocked(mon)}
+              block={!!mon && !frozen && ((canIntercept && mon.row !== "back") || flyFit(mon)) && !isStill(mon.cardId) && !mon.noBlock && !tired(mon) && mon.stun <= 0 && !(mon.path ?? 0) && !(mon.chain ?? 0) && mon.cardId !== "chan-ken" && !mon.abroad && !hexLocked(mon)}
               alertColor={mon ? reactTone(mon.cardId) : undefined}
               forecast={mon ? sight?.mons.get(mon.uid) : undefined}
               onSlot={onSlot}
