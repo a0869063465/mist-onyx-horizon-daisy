@@ -182,6 +182,11 @@ export type FieldMon = {
   fuseRest?: number;
   /** Càng xinh đẹp của Harpie Lady (chủ game 26/11): mỗi phần tử là 1 lần (+1 công, +1 máu tối đa) với số lượt chung còn lại. */
   beauty?: number[];
+  /** Hung hăng của Tiểu quỷ có sừng (chủ game 04/12): số lượt chung còn lại của lớp tạm (+1 công, +1 máu tối đa); không có
+   *  là chưa có lớp. Chỉ 1 lớp một lúc. */
+  rage?: number;
+  /** Hung hăng: số mana chờ ban cho chủ quái (lớp vừa thành vĩnh viễn); `settleRage` đổ vào cầu rồi xoá. */
+  rageGem?: number;
   /** Tê giác (chủ game 27/11): sát thương đã gây ra từ ra đòn, tính cho Tiến hoá (đủ thì tự tiến hoá, đếm lại từ 0). */
   rush?: number;
   /** Tê giác bé con: số quái bị hạ trong cú đánh làm đủ sát thương tiến hoá, cộng cho dạng mới (chủ game 27/11). */
@@ -630,7 +635,9 @@ function pileFromField(field: FieldMon): PileMon {
   const sprung = kept.spring ? dropSpring(kept) : kept;
   const unbeautied0 = sprung.beauty?.length ? { ...dropBeauty(sprung, sprung.beauty.length), beauty: undefined } : sprung;
   const unbeautied = unbeautied0.rally?.length ? { ...dropRally(unbeautied0, unbeautied0.rally.length), rally: undefined } : unbeautied0;
-  const unmooned = unbeautied.moon?.length ? dropMoon(unbeautied, unbeautied.moon.length) : unbeautied;
+  const calmed = unbeautied.rage ? { ...dropBeauty(unbeautied, 1), rage: undefined } : unbeautied;
+  const caged = calmed.rageGem ? { ...calmed, rageGem: undefined } : calmed;
+  const unmooned = caged.moon?.length ? dropMoon(caged, caged.moon.length) : caged;
   const saved0 = unmooned.moonPick !== undefined || unmooned.howl ? { ...unmooned, moonPick: undefined, howl: undefined } : unmooned;
   const saved = saved0.revive ? { ...saved0, revive: undefined } : saved0;
   const cap = saved.maxHp || saved.hp;
@@ -1253,7 +1260,7 @@ function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
   const flashed = booms.length
     ? { ...dodged, boom: { id: (before.boom?.id ?? 0) + 1, uids: [...new Set(booms.map((row) => row.uid))], to: Object.fromEntries(booms.flatMap((row) => (row.to ? [[row.uid, row.to] as const] : []))) } }
     : dodged;
-  let after = settlePlate(settleImp(before, settleTome(before, settleDock(settleFoil(settleSigils(before, withHoly(before, settleRescue(before, settleDragonCards(settleDragon(before, settleKin(settleRhino(settleWileCards(settleBlockLock(settleBird(settleWit(before, wearStones(settleMult(before, markTraps(before, markRites(before, settleLurk(markLurk(before, settleDisarm(settleBox(settleHoly(flashed))), event)), event), event)))))))), event.kind === "end-turn"))))))))), event));
+  let after = settlePlate(settleRage(settleImp(before, settleTome(before, settleDock(settleFoil(settleSigils(before, withHoly(before, settleRescue(before, settleDragonCards(settleDragon(before, settleKin(settleRhino(settleWileCards(settleBlockLock(settleBird(settleWit(before, wearStones(settleMult(before, markTraps(before, markRites(before, settleLurk(markLurk(before, settleDisarm(settleBox(settleHoly(flashed))), event)), event), event)))))))), event.kind === "end-turn"))))))))), event)));
   // Nội tại kích hoạt trong các bước settle* ở trên (Long thần hoàn đủ 3 sao…) cũng loé ngay trong việc này.
   after = withFlash(before, after);
   if (strikeEvent(before, event) && !after.struck) after = { ...after, struck: true };
@@ -2881,7 +2888,7 @@ const DISARM_KEEP = [
   "cardId", "atk", "def", "mdef", "maxHp", "stance", "stanceUsed", "clockLeft", "raised", "buff", "blessAtk", "blessDmg",
   "blessDef", "blessMdef", "tempGuard", "nextDef", "clash", "horn", "hornNew", "gaze", "bolt", "lava", "armor", "envArmor",
   "envHp", "envSkill", "skillUp", "tome", "stored", "aegis", "spellWard", "veil", "oath", "oathBack", "guarding", "oathShot",
-  "cover", "level", "kGuard", "beauty", "cheer", "fury", "guise", "dragonBoost", "moon", "plate",
+  "cover", "level", "kGuard", "beauty", "rage", "cheer", "fury", "guise", "dragonBoost", "moon", "plate",
 ] as const satisfies ReadonlyArray<keyof FieldMon>;
 
 /** Bộ đồ của đòn đã phóng (sừng, tia, khiên, lời chúc, thanh gươm): giữ tới khi đòn đó nổ xong, rồi mới gỡ. */
@@ -5405,6 +5412,8 @@ function strikePair(attacker: FieldMon, defender: FieldMon, alliesA?: Array<Fiel
     if (defender.guise?.id === DRAGON_CARDS.tiger && !numb(defender)) a = frostOf(a);
     d = shedGuise(d);
   }
+  a = hornStrike(a);
+  if (hit.answered) d = hornStrike(d);
   return { attacker: a, defender: d, dodged: hit.dodged, bite: hit.bite, surplus: hit.surplus };
 }
 
@@ -5983,7 +5992,7 @@ function pickCounterCore(state: Duel, mode: "phys"): Duel {
   const lost = Math.max(0, attacker.hp - Math.max(0, blow.mon.hp));
   const frostLine = frozen !== blow.mon && frozen.stun > blow.mon.stun ? ` ${cardOf(attacker).name} bị đóng băng ${DRAGON_FROST} lượt.` : "";
   const hit = shedStriker(note(patch(state, fromSide, dropDead({ ...foe, field: field as Player["field"] })), `${cardOf(mon).name} trả đòn, gây ${lost} sát thương lên ${cardOf(attacker).name}.${frostLine}`, "hit"), mon.uid);
-  const next = checkWinner(hit);
+  const next = checkWinner(hornAt(hit, mon.uid));
   const marked = traced(state, done(next), { kind: "attack-monster", actor: side, ok: true, cardId: mon.cardId, target: monsterTarget(state, attacker.uid), end: null });
   return marked.winner !== null ? { ...marked, step: "over" } : marked;
 }
@@ -8301,7 +8310,8 @@ function resolveFaceRaw(state: Duel, blockerUid: string | null, withSkill = fals
   if (boomFace) return boomFace;
   const plate = plateBank(attacker);
   const bolt = Boolean(attacker.bolt);
-  const spent = dropClash(spendBless(spendPlate(dullHorn({ ...attacker, dim: true }, attacker.horn), bolt ? { p: plate.p, s: plate.s } : plate, bolt)));
+  const spent0 = dropClash(spendBless(spendPlate(dullHorn({ ...attacker, dim: true }, attacker.horn), bolt ? { p: plate.p, s: plate.s } : plate, bolt)));
+  const spent = pending.skill ? spent0 : hornStrike(spent0);
   const raw = attacker.horn ? attacker.atk + (attacker.blessAtk ?? 0) : strikeAtk(attacker);
   const dealt = attacker.cardId === PERFECT
     ? outgoing(attacker, bolt ? raw + plate.p + plate.s : raw + plate.p + plate.s)
@@ -12991,7 +13001,7 @@ function rewindAlly(state: Duel, side: Side, uid: string): Duel | null {
 }
 
 function stampTurn(start: Duel): Duel {
-  const state = dropPlates(fadeTick(phoenixTick(dropSisterTemps(aegisTick(moonTick(rallyTick(beautyTick(reviveTick(dropSprings(dropShields(start)))))))))));
+  const state = dropPlates(fadeTick(phoenixTick(dropSisterTemps(aegisTick(moonTick(rallyTick(rageTick(beautyTick(reviveTick(dropSprings(dropShields(start))))))))))));
   const now: NonNullable<Duel["now"]> = {};
   for (const team of state.players) {
     team.field.forEach((mon, slot) => {
@@ -15450,6 +15460,65 @@ function dropBeauty<T extends { atk: number; hp: number; maxHp: number; beauty?:
   const maxHp = Math.max(1, (mon.maxHp || mon.hp) - n);
   const raised = mon.raised ? { ...mon.raised, atk: mon.raised.atk - n, hp: mon.raised.hp - n } : mon.raised;
   return { ...mon, atk: Math.max(0, mon.atk - n), maxHp, hp: Math.min(mon.hp, maxHp), raised };
+}
+
+/** Tiểu quỷ có sừng (chủ game 04/12). */
+export const HORN_IMP = "tieu-quy-co-sung";
+/** Hung hăng: lớp tạm kéo dài 3 lượt chung. */
+const RAGE_TURNS = 3;
+
+/**
+ * Hung hăng (chủ game 04/12): Tiểu quỷ có sừng ra đòn (đánh tay, kể cả đánh trả và Trả đòn; skill không tính) mà chưa có lớp
+ * thì nhận 1 lớp +1 công, +1 máu tối đa (máu hiện tại +1) trong 3 lượt chung. Đang có lớp mà ra đòn nữa thì lớp đó mất và
+ * thành +1 công, +1 máu tối đa vĩnh viễn (chỉ số giữ nguyên), chủ nó nhận 1 mana (`settleRage`); lúc này không còn lớp nào.
+ * Chết rồi hoặc bị tắt nội tại thì không có.
+ */
+function hornStrike(mon: FieldMon): FieldMon {
+  if (mon.cardId !== HORN_IMP || mon.hp <= 0 || numb(mon)) return mon;
+  flashMon(mon.uid);
+  if (mon.rage) return { ...mon, rage: undefined, rageGem: (mon.rageGem ?? 0) + 1 };
+  return { ...mon, atk: mon.atk + 1, maxHp: (mon.maxHp || mon.hp) + 1, hp: mon.hp + 1, raised: markRaised(mon, { atk: 1, hp: 1 }), rage: RAGE_TURNS };
+}
+
+function hornAt(state: Duel, uid: string): Duel {
+  const side = ownerSide(state, uid);
+  if (side === null) return state;
+  const player = state.players[side];
+  const mon = player.field.find((unit) => unit?.uid === uid) ?? null;
+  if (!mon || mon.cardId !== HORN_IMP) return state;
+  const next = hornStrike(mon);
+  if (next === mon) return state;
+  return patch(state, side, { ...player, field: player.field.map((unit) => (unit?.uid === uid ? next : unit)) as Player["field"] });
+}
+
+/** Hung hăng: hết 3 lượt chung mà chưa ra đòn lại thì lớp tạm mất (máu tối đa -1, máu hiện tại không vượt máu tối đa mới). */
+function rageTick(state: Duel): Duel {
+  let next = state;
+  for (const side of [0, 1] as const) {
+    const player = next.players[side];
+    if (!player.field.some((mon) => mon?.rage)) continue;
+    const field = player.field.map((mon) => {
+      if (!mon?.rage) return mon;
+      const left = mon.rage - 1;
+      return left > 0 ? { ...mon, rage: left } : { ...dropBeauty(mon, 1), rage: undefined };
+    }) as Player["field"];
+    next = patch(next, side, { ...player, field });
+  }
+  return next;
+}
+
+/** Hung hăng: lớp vừa thành vĩnh viễn thì chủ quái nhận 1 mana (cầu đầy 3 thì vào bình, bình đầy thì mất). */
+function settleRage(state: Duel): Duel {
+  let next = state;
+  for (const side of [0, 1] as const) {
+    const player = next.players[side];
+    const gems = player.field.reduce((sum, mon) => sum + (mon?.rageGem ?? 0), 0);
+    if (!gems) continue;
+    const field = player.field.map((mon) => (mon?.rageGem ? { ...mon, rageGem: undefined } : mon)) as Player["field"];
+    const you = { ...player, field, ...pour(player.orb, player.flask, gems) };
+    next = note(patch(next, side, you), `Hung hăng: Tiểu quỷ có sừng giữ vĩnh viễn +1 công, +1 máu tối đa, nhận ${gems} mana.`, "info");
+  }
+  return next;
 }
 
 /** Không còn Harpie Lady nào trên sân: lá phép do Giảo hoạt tạo trên tay chủ biến mất. */

@@ -239,6 +239,28 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
    ]
   }
  },
+ "Phù thuỷ thời gian": {
+  "Lão hoá": {
+   "lines": [
+    "{act|Chọn} {mon|1 quái thú} là {foe|đối thủ} hoặc {ally|đồng minh}.",
+    "{ally|Đồng minh} ({star2|1 đến 2 sao}) tăng {turn|35% chỉ số}. {foe|Đối thủ} giảm {turn|35% chỉ số}."
+   ]
+  },
+  "Cường hoá Lão hoá": {
+   "lines": [
+    "Vòng quay thời gian sẽ mở ra.",
+    "Nếu thành công, {spell|Cường hoá Lão hoá} {act|tiêu diệt} ngay {foe|kẻ địch}. {ally|Đồng minh} đặc biệt thì {evo|tiến hoá}."
+   ]
+  },
+  "Dòng chảy thời gian": {
+   "lines": [
+    "{act|Tiêu hao} {mana|2 mana} để ảnh hưởng của {spell|Cường hoá Lão hoá} lên tất cả các quân bài {place|trên sân}."
+   ],
+   "notes": [
+    "Mọi buff và debuff đều làm tròn."
+   ]
+  }
+ },
  "Long thần hoàn": {
   "Biến hoá": {
    "lines": [
