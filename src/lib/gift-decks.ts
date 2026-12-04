@@ -32,6 +32,7 @@ export const LONG_THAN_DECK: GiftDeck = {
 export const YAMI_YUGI_1_DECK: GiftDeck = {
   id: "yami-yugi-1",
   name: "Yami Yugi 1",
+  cover: "nha-ao-thuat-bong-toi",
   monsters: [
     "cuc-bong-ma-quai", "rong-doi-quy", "sangan", "te-giac-be-con", "tieu-quy-co-sung",
     "chien-si-gam-nham", "giap-thu-dia-loi", "ke-giam-ho-linh-hon", "lang-nha-bac", "linh-chien-da-khong-lo",
