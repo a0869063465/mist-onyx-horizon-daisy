@@ -8,6 +8,12 @@ import { TAGGED_MONSTERS, TAGGED_SPELLS } from "./card-tags-data.ts";
 export type TaggedSkill = { lines: string[]; notes?: string[] };
 
 export const TAGGED_SKILLS: Record<string, Record<string, TaggedSkill>> = {
+  // Bảng có skill "Chiến ý" riêng, dữ liệu sinh ra gộp nó vào Kỵ pháp: dùng lại đúng dòng đã duyệt đó (chủ game 04/12).
+  "Kỵ sĩ bóng tối": {
+    "Chiến ý": {
+      lines: ["Nếu {foe|đối thủ} có {turn|công cao hơn} hoặc là {star4|quái 4 sao trở lên}, chiến ý cho phép nó thêm 1 lựa chọn."],
+    },
+  },
   "Điểu long nhỏ": {
     "Điểu long ấn": {
       lines: [
@@ -33,10 +39,16 @@ export function taggedOn(): boolean {
 
 export function taggedFor(cardName: string, skillName: string): TaggedSkill | null {
   if (!taggedOn()) return null;
-  const own = TAGGED_SKILLS[cardName] ?? TAGGED_MONSTERS[cardName];
+  const base = TAGGED_MONSTERS[cardName];
+  const extra = TAGGED_SKILLS[cardName];
+  const own = base || extra ? { ...base, ...extra } : null;
   if (!own) return null;
+  // Tên skill khớp không phân biệt hoa thường ("Hiến Tế" = "Hiến tế").
+  const want = skillName.trim().toLowerCase();
+  const key = Object.keys(own).find((name) => name.trim().toLowerCase() === want);
+  if (key !== undefined) return own[key] ?? null;
   // Lá chữ lá không có tiêu đề skill: đoạn chữ duy nhất gắn khoá rỗng.
-  return own[skillName] ?? (Object.keys(own).length === 1 ? own[""] ?? null : null);
+  return Object.keys(own).length === 1 ? own[""] ?? null : null;
 }
 
 /** Lá phép: một đoạn chữ, không chia skill. */

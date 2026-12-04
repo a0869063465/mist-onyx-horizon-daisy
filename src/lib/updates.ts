@@ -1287,6 +1287,7 @@ export const PENDING_NOTES: string[] = [
   "Thêm quái 5 sao Nhà ảo thuật hỗn mang, xuất hiện khi Nghi thức đếm hết, hoặc sớm hơn nếu bạn hiến tế thêm 1 quái khi số đếm còn 1. Liên hoàn hắc thuật: 3 đợt, mỗi đợt 3 sát thương phép lên 1 mục tiêu, quái gục trước khi hết 3 đợt thì quả còn lại bay vào người chơi với 160%.",
   "Kiếm sĩ lửa thiêng hỏi Truy cùng diệt tận và Đòn cuối ngay sau khi hạ quái, trước khi sang lượt đối thủ, và bảng chọn hiện đúng quái đối thủ.",
   "Bảng chọn lá Biến hoá ghi chữ siêu gọn cho 6 dạng biến hình, 2 lá canh giữa, không còn phải cuộn. Ấn giữ một lá nửa giây để xem bảng đầy đủ. Thời gian chờ của bảng chọn và Bài khởi đầu tăng lên 60 giây.",
+  "Kỵ sĩ bóng tối: skill Chiến ý và Hiến Tế trong bảng chi tiết giờ hiện chữ tô màu như các lá khác.",
 ];
 
 function remarkOf(notes: string[]) {
