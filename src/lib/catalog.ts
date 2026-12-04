@@ -658,6 +658,19 @@ export const MONSTERS: MonsterCard[] = [
     "since": "2026-12-03"
   },
   {
+    "id": "giap-thu-dia-loi",
+    "name": "Giáp thú địa lôi",
+    "stars": 2,
+    "gems": 2,
+    "skill": "__**Siêu giáp**__\nBọc người 1 lớp giáp tăng 1 phòng ngự và 1 máu tối đa trong 3 lượt.\nKhi mỗi lớp giáp hết thời gian và tiêu biến, tăng 2 mana trong mộ bài của người chơi.\n\n__**Tích điện**__\nKhi hết lượt và mỗi lớp siêu giáp tan biến, quái thú tích điện tăng 1 công.\nTa có thể tạo đòn tích điện gây sát thương phép bằng với công hiện tại vào 1 mục tiêu.\nSau khi tấn công tất cả các cộng dồn sẽ biến mất.",
+    "atk": 0,
+    "def": 1,
+    "mdef": 1,
+    "hp": 2,
+    "art": "giap-thu-dia-loi",
+    "since": "2026-12-04"
+  },
+  {
     "id": "rong-doi-quy",
     "name": "Rồng dơi quỷ",
     "stars": 1,
