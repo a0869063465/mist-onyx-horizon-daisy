@@ -200,6 +200,11 @@ import {
   swordAskLine,
   answerSword,
   armHorn,
+  armMoon,
+  howlReady,
+  moonFree,
+  moonReady,
+  WOLF,
   spellAtk,
   setCover,
   skillManaCost,
@@ -2250,7 +2255,7 @@ function PlayPage() {
   const [equipShow, setEquipShow] = useState<{ key: string; spellId: string; uid: string; slot: string; from: "hand" | "foe"; atkFrom: number; atkTo: number; fromBlue: boolean; gearSeat?: string; gearUid?: string; rises?: Array<{ key: "hp" | "def" | "mdef"; from: number; to: number }> } | null>(null);
   // K4: việc đối thủ vừa làm (phép, kỹ năng); K5: bảng xác nhận trước khi mình dùng kỹ năng / phép.
   const [foeNote, setFoeNote] = useState<{ key: string; head: NoteHead; lines: string[] } | null>(null);
-  const [useAsk, setUseAsk] = useState<{ head: NoteHead; lines: string[]; text?: string; go: () => void } | null>(null);
+  const [useAsk, setUseAsk] = useState<{ head: NoteHead; lines: string[]; text?: string; go: () => void; /** Bảng Có/Không (Trăng tròn): `go` = Có, `no` = Không, bấm ngoài bảng không tắt. */ no?: () => void } | null>(null);
   /** Khoá 1 (chủ game 22/11): the attacker is choosing the enemy monster to lock; `go` goes on with the strike. */
   const [blockLockPick, setBlockLockPick] = useState<{ uid: string; go: (base?: Duel) => void } | null>(null);
   const [confirmUse, setConfirmUse] = useState(true);
@@ -6843,8 +6848,7 @@ function PlayPage() {
       }
       const dragged = payload.uid;
       withLock(dragged, (base) => {
-        const from = base ?? duel;
-        apply(face ? attackFace(from, dragged) : attackMonster(from, dragged, foeUid));
+        moonGate(dragged, (from) => apply(face ? attackFace(from, dragged) : attackMonster(from, dragged, foeUid)), base);
       });
       return;
     }
@@ -6916,7 +6920,7 @@ function PlayPage() {
     if (!duel) return;
     if (key === "face") {
       if (shelling()) shellTap("face", otherSide);
-      else if (aim?.kind === "attack") apply(attackFace(duel, aim.uid));
+      else if (aim?.kind === "attack") moonGate(aim.uid, (from) => apply(attackFace(from, aim.uid)));
       else if (aim?.kind === "skill") apply(declareSkill(duel, aim.uid, null, aim.index));
       return;
     }
@@ -7052,6 +7056,39 @@ function PlayPage() {
     const armed: Duel = { ...duel, blockLockAim: { by: pick.uid, uid: foeUid } };
     setDuel(armed);
     pick.go(armed);
+  }
+
+  /**
+   * Trăng tròn của Lang Nha Bạc (chủ game 04/12): trước khi lao lên đánh thì hiện bảng kiểu Khổng lồ 1 mắt, dòng trên là
+   * tác dụng, dòng dưới hỏi tiêu 1 mana (ghi "Miễn phí" nếu vừa dùng Thủ lĩnh), nút Có / Không. Đủ điều kiện mới hỏi
+   * (không bị giải giới, đủ mana hoặc được miễn); không thì đánh thường luôn. `run` nhận trận đã ghi câu trả lời.
+   */
+  function moonGate(uid: string, run: (from: Duel) => void, base?: Duel | null) {
+    const from = base ?? duel;
+    const mon = from ? fieldMon(from, uid) : null;
+    const card = mon ? monsterCard(mon.cardId) : undefined;
+    if (!from || !mon || mon.cardId !== WOLF || !moonReady(mon) || mon.moonPick !== undefined || tutorial || from.countering != null) {
+      run(from!);
+      return;
+    }
+    const free = moonFree(mon);
+    const hit = bookSkill(mon.cardId, "Trăng tròn", card?.skill ?? "");
+    const cost = skillCost(hit?.text ?? "") || "1";
+    if (!free && from.players[viewer].orb < Number(cost)) {
+      run(from);
+      return;
+    }
+    const lines = [
+      ...skillBrief({ duel: from, cardId: formOf(mon), name: "Trăng tròn", mon, target: null, ask: true }).split("\n").slice(1).filter(Boolean),
+      free ? `${tr("Tiêu thêm")} ${cost} mana? ${tr("Miễn phí")}` : `${tr("Tiêu thêm")} ${cost} mana?`,
+    ];
+    playUi("select");
+    setUseAsk({
+      head: { name: "Trăng tròn", tone: SKILL_GLOW.passive ?? SKILL_GLOW.active, icon: hit?.icon ?? "wolf-head", kind: "passive", art: artSrc(formOf(mon), mon.level ?? 1), who: card ? tr(card.name) : "" },
+      lines,
+      go: () => run(armMoon(from, uid, true)),
+      no: () => run(armMoon(from, uid, false)),
+    });
   }
 
   function askRow(uid: string, plain: UnitRow) {
@@ -7319,7 +7356,7 @@ function PlayPage() {
         setAim(null);
         return;
       }
-      apply(attackMonster(duel, aim.uid, mon.uid));
+      moonGate(aim.uid, (from) => apply(attackMonster(from, aim.uid, mon.uid)));
       return;
     }
     if (aim?.kind === "skill" && twoStep(you.field.find((unit) => unit?.uid === aim.uid)?.cardId ?? "", aim.index)) {
@@ -10166,7 +10203,7 @@ function PlayPage() {
                 shellTap("face", otherSide);
                 return;
               }
-              if (aim?.kind === "attack") apply(attackFace(duel, aim.uid));
+              if (aim?.kind === "attack") moonGate(aim.uid, (from) => apply(attackFace(from, aim.uid)));
               if (aim?.kind === "skill") apply(declareSkill(duel, aim.uid, null, aim.index));
             }}
           >
@@ -10628,10 +10665,24 @@ function PlayPage() {
               playUi("confirm");
               go();
             }}
-            onCancel={() => {
-              setUseAsk(null);
-              playUi("soft");
-            }}
+            {...(useAsk.no
+              ? {
+                  okLabel: tr("Có"),
+                  cancelLabel: tr("Không"),
+                  strict: true,
+                  onCancel: () => {
+                    const no = useAsk.no!;
+                    setUseAsk(null);
+                    playUi("soft");
+                    no();
+                  },
+                }
+              : {
+                  onCancel: () => {
+                    setUseAsk(null);
+                    playUi("soft");
+                  },
+                })}
           />
         ) : null}
         {pickGuide ? (
