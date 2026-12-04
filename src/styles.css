@@ -15135,16 +15135,19 @@ html[data-flatfx] .turn-sword video { mix-blend-mode: screen; }
 .pk .pk-scroll::-webkit-scrollbar { display: none; }
 .pk .pk-stack.is-wide .pk-row { display: flex; width: max-content; justify-content: flex-start; }
 .pk .pk-stack.is-wide .pk-slot { width: calc(29 * var(--cqw)); flex: none; }
+/* Hàng ít hơn 3 lá thì chia đúng số cột để canh giữa (chủ game 04/12: 2 lá không lệch trái). */
+.pk .pk-row.is-n1 { grid-template-columns: repeat(1, calc(29 * var(--cqw))); }
+.pk .pk-row.is-n2 { grid-template-columns: repeat(2, calc(29 * var(--cqw))); }
 .pk .pk-row.is-top { padding-bottom: calc(5 * var(--cqh)); }
 .pk .pk-row.is-bottom { padding-top: 0; }
-.pk .pk-note { position: sticky; left: 0; align-self: center; width: calc(90 * var(--cqw)); max-height: calc(17 * var(--cqh)); overflow-y: auto; margin: 0 auto calc(2.4 * var(--cqh)); scrollbar-width: none; cursor: pointer; text-align: left; }
+.pk .pk-note { position: sticky; left: 0; align-self: center; width: calc(90 * var(--cqw)); margin: 0 auto calc(2.4 * var(--cqh)); scrollbar-width: none; cursor: pointer; text-align: left; }
 .pk .pk-note::-webkit-scrollbar { display: none; }
 .pk .pk-note-dots { display: flex; justify-content: center; gap: calc(1.4 * var(--cqw)); margin-top: calc(0.8 * var(--cqh)); }
 .pk .pk-note-dots u { width: calc(1.8 * var(--cqw)); height: calc(1.8 * var(--cqw)); border-radius: 50%; background: rgb(241 226 184 / 0.35); text-decoration: none; }
 .pk .pk-note-dots u.is-on { background: #ffd27a; }
 .pk .pk-row::-webkit-scrollbar { display: none; }
 .pk .pk-slot { min-width: 0; }
-.pk .pk-card { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; transition: transform 0.18s ease, filter 0.18s ease; }
+.pk .pk-card { -webkit-touch-callout: none; user-select: none; position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; transition: transform 0.18s ease, filter 0.18s ease; }
 .pk .pk-card:disabled { cursor: default; }
 .pk .pk-face, .pk .pk-back { display: block; width: 100%; }
 .pk .pk-back { aspect-ratio: 2 / 3.05; object-fit: cover; }
