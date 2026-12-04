@@ -46,6 +46,8 @@ const ROWS: Row[] = [
   { ids: ["rong-con", "rong-ngan-tuoi"], key: "breath", cast: "aim", skill: 0, gate: pay(1) },
   { ids: ["phu-thuy-ti-hon", "phu-thuy-tap-su", "phu-thuy-bac-thay"], key: "hex", cast: "aim", skill: 0, gate: orb(1) },
   { ids: ["ma-dao-si"], key: "dan", cast: "aim", skill: 0, gate: pay(1) },
+  // Thủ lĩnh (chủ game 04/12): 2 mana, cần ô trống cho Sói con, skill chờ trong chuỗi.
+  { ids: ["lang-nha-bac"], key: "call", cast: "declare", skill: 1, gate: (ctx) => ctx.orb >= 2 && ctx.room > 0 },
   { ids: ["rong-doi-quy"], key: "blaze", cast: "aim", skill: 0, gate: pay(1) },
   // Giáp thú địa lôi (04/12): Siêu giáp ngoài giao tranh 0 mana tự bọc; Tích điện chậm, nhắm 1 quái địch, 0 mana.
   { ids: ["giap-thu-dia-loi"], key: "plate", cast: "self", skill: 0 },

@@ -200,6 +200,11 @@ import {
   swordAskLine,
   answerSword,
   armHorn,
+  armMoon,
+  howlReady,
+  moonFree,
+  moonReady,
+  WOLF,
   spellAtk,
   setCover,
   skillManaCost,
@@ -287,6 +292,7 @@ import {
   TRAP_CARD,
   blockLockChoices,
   releaseReady,
+  PLATE_BEAST,
 } from "@/lib/duel";
 import { queueRuns, reachOf, settle, type Reach } from "@/lib/preview";
 import { advisedRow } from "@/lib/row-advice";
@@ -2250,7 +2256,7 @@ function PlayPage() {
   const [equipShow, setEquipShow] = useState<{ key: string; spellId: string; uid: string; slot: string; from: "hand" | "foe"; atkFrom: number; atkTo: number; fromBlue: boolean; gearSeat?: string; gearUid?: string; rises?: Array<{ key: "hp" | "def" | "mdef"; from: number; to: number }> } | null>(null);
   // K4: việc đối thủ vừa làm (phép, kỹ năng); K5: bảng xác nhận trước khi mình dùng kỹ năng / phép.
   const [foeNote, setFoeNote] = useState<{ key: string; head: NoteHead; lines: string[] } | null>(null);
-  const [useAsk, setUseAsk] = useState<{ head: NoteHead; lines: string[]; text?: string; go: () => void } | null>(null);
+  const [useAsk, setUseAsk] = useState<{ head: NoteHead; lines: string[]; text?: string; go: () => void; /** Bảng Có/Không (Trăng tròn): `go` = Có, `no` = Không, bấm ngoài bảng không tắt. */ no?: () => void } | null>(null);
   /** Khoá 1 (chủ game 22/11): the attacker is choosing the enemy monster to lock; `go` goes on with the strike. */
   const [blockLockPick, setBlockLockPick] = useState<{ uid: string; go: (base?: Duel) => void } | null>(null);
   const [confirmUse, setConfirmUse] = useState(true);
@@ -4125,6 +4131,24 @@ function PlayPage() {
         window.setTimeout(() => emitFx({ t: "blaze", phase: "burn", x: box.x + box.w / 2, y: box.y + box.h / 2, w: box.w }), 1500);
       }
     }
+    // Trăng tròn (chủ game 04/12): buff công tạm của Lang Nha Bạc và đồng minh được thêm chạy video buff vòng cam một lần.
+    if (!quiet && !tutorial && duel.moonRise && duel.moonRise.id !== prev.moonRise?.id) {
+      for (const uid of [duel.moonRise.uid, ...duel.moonRise.allies]) {
+        for (const side of [0, 1] as const) {
+          const index = duel.players[side].field.findIndex((unit) => unit?.uid === uid);
+          const spot = index >= 0 ? SLOT_POS[screenSide(side, viewerNow)][index] : null;
+          if (spot) window.setTimeout(() => fxAt({ t: "buff", act: "buff", spot: side === viewerNow ? "self" : "target", x: spot.x, y: spot.y }), 250);
+        }
+      }
+    }
+    // Giáp thép (chủ game 04/12): +2 phòng ngự và +2 máu của Tê giáp phi thú chạy video buff vòng cam một lần.
+    if (!quiet && !tutorial && duel.plateRise && duel.plateRise.id !== prev.plateRise?.id) {
+      for (const side of [0, 1] as const) {
+        const index = duel.players[side].field.findIndex((unit) => unit?.uid === duel.plateRise?.uid);
+        const spot = index >= 0 ? SLOT_POS[screenSide(side, viewerNow)][index] : null;
+        if (spot) window.setTimeout(() => fxAt({ t: "buff", act: "buff", spot: side === viewerNow ? "self" : "target", x: spot.x, y: spot.y }), 250);
+      }
+    }
     // Núi dung nham: the eruption, then the fire spell's explosion part on every target hit (owner, 19/10).
     if (!quiet && duel.lava && duel.lava.seq !== prev.lava?.seq) {
       cueAt("eruption");
@@ -5220,6 +5244,14 @@ function PlayPage() {
   // Skill nhắm người chơi (Cầu sấm, Ma đạn…: `beam` không mục tiêu quái) chặn được như đòn vào người (chủ game 30/11).
   const faceShot = responding && duel.hold?.priority === viewer && faceShotAt(duel, viewer);
   const canIntercept = responding && duel.hold?.priority === viewer && (duel.pending?.kind === "face" || coverBack || faceShot);
+  // Phi thú (Tê giáp phi thú, chủ game 04/12): đòn nhắm 1 quái đồng minh (hàng nào cũng được) thì Tê giáp phi thú bay đỡ, đứng hàng sau cũng đỡ được.
+  const flyAim = (() => {
+    const pending = duel.pending;
+    if (!responding || duel.hold?.priority !== viewer) return null;
+    const aimed = pending?.kind === "melee" ? pending.defender : pending?.kind === "beam" || pending?.kind === "gnaw-skill" ? pending.target : null;
+    return aimed && you.field.some((unit) => unit?.uid === aimed) ? aimed : null;
+  })();
+  const flyFit = (mon: FieldMon | null | undefined) => Boolean(flyAim && mon && mon.cardId === PLATE_BEAST && !disarmed(mon) && mon.uid !== flyAim);
   const standHand = Boolean(mine && canStandHand(duel, viewer));
   const board = matchBoard(foe.env, you.env);
   /** Chọn mục tiêu theo video chủ game (30/10): the spell waits as an icon in the middle with its short line. */
@@ -6368,8 +6400,7 @@ function PlayPage() {
   function blockFit(mon: FieldMon): boolean {
     return (
       Boolean(mine) &&
-      canIntercept &&
-      mon.row !== "back" &&
+      ((canIntercept && mon.row !== "back") || flyFit(mon)) &&
       !isStill(mon.cardId) &&
       !mon.noBlock &&
       !tired(mon) &&
@@ -6395,7 +6426,7 @@ function PlayPage() {
   function offerBlock(uid: string) {
     if (!duel) return;
     const mon = you.field.find((unit) => unit?.uid === uid) ?? null;
-    if (!mon || mon.dim || mon.stun > 0 || mon.noBlock || mon.row === "back" || (mon.path ?? 0) > 0) {
+    if (!mon || mon.dim || mon.stun > 0 || mon.noBlock || (mon.row === "back" && !flyFit(mon)) || (mon.path ?? 0) > 0) {
       holdNotice(mon?.row === "back" ? "Hàng sau không phòng được." : "Quái này không chặn được");
       return;
     }
@@ -6731,11 +6762,16 @@ function PlayPage() {
     // Skill nhắm người chơi (Cầu sấm, Ma đạn…) chặn được như đòn vào người (chủ game 30/11): thả quái lên flow cũng là chặn.
     const faceBeam = Boolean(responding && duel.hold?.priority === viewer && faceShotAt(duel, viewer));
     if (reactEl && payload.kind === "unit" && duel.hold?.priority === viewer) {
-      if (pending?.kind === "face" || coverBack || faceBeam) offerBlock(payload.uid);
+      if (flyFit(you.field.find((unit) => unit?.uid === payload.uid))) offerBlock(payload.uid);
+      else if (pending?.kind === "face" || coverBack || faceBeam) offerBlock(payload.uid);
       else if (frontHit) holdNotice("Hàng trước tự chịu, không ai chặn hộ.");
       return;
     }
     if (frontHit && payload.kind === "unit") {
+      if (flyFit(you.field.find((unit) => unit?.uid === payload.uid))) {
+        offerBlock(payload.uid);
+        return;
+      }
       holdNotice("Hàng trước tự chịu, không ai chặn hộ.");
       return;
     }
@@ -6843,8 +6879,7 @@ function PlayPage() {
       }
       const dragged = payload.uid;
       withLock(dragged, (base) => {
-        const from = base ?? duel;
-        apply(face ? attackFace(from, dragged) : attackMonster(from, dragged, foeUid));
+        moonGate(dragged, (from) => apply(face ? attackFace(from, dragged) : attackMonster(from, dragged, foeUid)), base);
       });
       return;
     }
@@ -6916,7 +6951,7 @@ function PlayPage() {
     if (!duel) return;
     if (key === "face") {
       if (shelling()) shellTap("face", otherSide);
-      else if (aim?.kind === "attack") apply(attackFace(duel, aim.uid));
+      else if (aim?.kind === "attack") moonGate(aim.uid, (from) => apply(attackFace(from, aim.uid)));
       else if (aim?.kind === "skill") apply(declareSkill(duel, aim.uid, null, aim.index));
       return;
     }
@@ -7052,6 +7087,39 @@ function PlayPage() {
     const armed: Duel = { ...duel, blockLockAim: { by: pick.uid, uid: foeUid } };
     setDuel(armed);
     pick.go(armed);
+  }
+
+  /**
+   * Trăng tròn của Lang Nha Bạc (chủ game 04/12): trước khi lao lên đánh thì hiện bảng kiểu Khổng lồ 1 mắt, dòng trên là
+   * tác dụng, dòng dưới hỏi tiêu 1 mana (ghi "Miễn phí" nếu vừa dùng Thủ lĩnh), nút Có / Không. Đủ điều kiện mới hỏi
+   * (không bị giải giới, đủ mana hoặc được miễn); không thì đánh thường luôn. `run` nhận trận đã ghi câu trả lời.
+   */
+  function moonGate(uid: string, run: (from: Duel) => void, base?: Duel | null) {
+    const from = base ?? duel;
+    const mon = from ? fieldMon(from, uid) : null;
+    const card = mon ? monsterCard(mon.cardId) : undefined;
+    if (!from || !mon || mon.cardId !== WOLF || !moonReady(mon) || mon.moonPick !== undefined || tutorial || from.countering != null) {
+      run(from!);
+      return;
+    }
+    const free = moonFree(mon);
+    const hit = bookSkill(mon.cardId, "Trăng tròn", card?.skill ?? "");
+    const cost = skillCost(hit?.text ?? "") || "1";
+    if (!free && from.players[viewer].orb < Number(cost)) {
+      run(from);
+      return;
+    }
+    const lines = [
+      ...skillBrief({ duel: from, cardId: formOf(mon), name: "Trăng tròn", mon, target: null, ask: true }).split("\n").slice(1).filter(Boolean),
+      free ? `{phys|${tr("Tiêu thêm")}} ${cost} mana? ${tr("Miễn phí")}` : `{phys|${tr("Tiêu thêm")}} ${cost} mana?`,
+    ];
+    playUi("select");
+    setUseAsk({
+      head: { name: "Trăng tròn", tone: SKILL_GLOW.passive ?? SKILL_GLOW.active, icon: hit?.icon ?? "wolf-head", kind: "passive", art: artSrc(formOf(mon), mon.level ?? 1), who: card ? tr(card.name) : "" },
+      lines,
+      go: () => run(armMoon(from, uid, true)),
+      no: () => run(armMoon(from, uid, false)),
+    });
   }
 
   function askRow(uid: string, plain: UnitRow) {
@@ -7319,7 +7387,7 @@ function PlayPage() {
         setAim(null);
         return;
       }
-      apply(attackMonster(duel, aim.uid, mon.uid));
+      moonGate(aim.uid, (from) => apply(attackMonster(from, aim.uid, mon.uid)));
       return;
     }
     if (aim?.kind === "skill" && twoStep(you.field.find((unit) => unit?.uid === aim.uid)?.cardId ?? "", aim.index)) {
@@ -10064,7 +10132,7 @@ function PlayPage() {
             Boolean(swapAsk);
           const youBlocked =
             !!mon && !frozen && mon.uid !== plan?.caster && !(plan ? plan.keys.has(`${viewer}-${index}`) : youHot) && (plan ? plan.you : youSpell);
-          const grabbable = !!mon && !!card && mon.cardId !== "chan-ken" && mon.stun <= 0 && !(mon.path ?? 0) && (coverDrag || (!tired(mon) && (canPlay || (canIntercept && mon.row !== "back"))));
+          const grabbable = !!mon && !!card && mon.cardId !== "chan-ken" && mon.stun <= 0 && !(mon.path ?? 0) && (coverDrag || (!tired(mon) && (canPlay || (canIntercept && mon.row !== "back") || flyFit(mon))));
           return (
             <BoardSlot
               key={`y${index}`}
@@ -10100,7 +10168,7 @@ function PlayPage() {
               lurk={!!mon && lurking(mon)}
               unveil={mon ? unveil[mon.uid] : undefined}
               ready={!!mon && !frozen && canPlay && !drag && !aim && !pickGuide && !swapAsk && !blockLockPick && !duel.pending && ((attackRound(duel) === viewer && !tired(mon) && !cannotAct(mon) && !(mon.path ?? 0) && mon.cardId !== "chan-ken" && !mon.abroad && !hexLocked(mon) && (visibleStats(mon, duel.players[viewer].field).atk > 0 || boulder(mon))) || hasButton(mon.uid))}
-              block={!!mon && !frozen && canIntercept && mon.row !== "back" && !isStill(mon.cardId) && !mon.noBlock && !tired(mon) && mon.stun <= 0 && !(mon.path ?? 0) && !(mon.chain ?? 0) && mon.cardId !== "chan-ken" && !mon.abroad && !hexLocked(mon)}
+              block={!!mon && !frozen && ((canIntercept && mon.row !== "back") || flyFit(mon)) && !isStill(mon.cardId) && !mon.noBlock && !tired(mon) && mon.stun <= 0 && !(mon.path ?? 0) && !(mon.chain ?? 0) && mon.cardId !== "chan-ken" && !mon.abroad && !hexLocked(mon)}
               alertColor={mon ? reactTone(mon.cardId) : undefined}
               forecast={mon ? sight?.mons.get(mon.uid) : undefined}
               onSlot={onSlot}
@@ -10166,7 +10234,7 @@ function PlayPage() {
                 shellTap("face", otherSide);
                 return;
               }
-              if (aim?.kind === "attack") apply(attackFace(duel, aim.uid));
+              if (aim?.kind === "attack") moonGate(aim.uid, (from) => apply(attackFace(from, aim.uid)));
               if (aim?.kind === "skill") apply(declareSkill(duel, aim.uid, null, aim.index));
             }}
           >
@@ -10628,10 +10696,24 @@ function PlayPage() {
               playUi("confirm");
               go();
             }}
-            onCancel={() => {
-              setUseAsk(null);
-              playUi("soft");
-            }}
+            {...(useAsk.no
+              ? {
+                  okLabel: tr("Có"),
+                  cancelLabel: tr("Không"),
+                  strict: true,
+                  onCancel: () => {
+                    const no = useAsk.no!;
+                    setUseAsk(null);
+                    playUi("soft");
+                    no();
+                  },
+                }
+              : {
+                  onCancel: () => {
+                    setUseAsk(null);
+                    playUi("soft");
+                  },
+                })}
           />
         ) : null}
         {pickGuide ? (

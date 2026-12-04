@@ -1274,11 +1274,15 @@ export const PENDING_NOTES: string[] = [
   "Đổi tên quái: Kazura thành Người tiền sử dung nham, Kizuran thành Người tiền sử đất. Chỉ số và skill giữ nguyên.",
   "Cập nhật chữ trên lá Người tiền sử dung nham và Người tiền sử đất theo tên mới.",
   "Tạm ẩn 9 lá môi trường (Biển sâu, Thảo nguyên, Đất đá, Núi, Rừng rậm, Bóng tối, Cứ địa máy móc, Thánh địa thiên sứ, Núi dung nham) vì chưa hoàn thiện. Bộ bài đang có lá môi trường cần bỏ lá đó ra.",
+  "Thêm quái thú mới Lang Nha Bạc (2 sao, 0 mana, hệ Rừng rậm, công 2, máu 3) cùng token Sói con (công 1, máu 1). Trăng tròn: khi lao lên tấn công, tiêu hao 1 mana để tăng 2 công cho nó trong 3 lượt, quái đồng minh có công thấp hơn được +1 công. Thủ lĩnh: 2 mana, gọi 2 Sói con.",
   "Điểu long ấn không còn hiện nhầm 1 mana ở tiêu đề: 1 mana trong chữ lá là mana thu lại, không phải chi phí.",
   "Chữ mô tả của nhiều quái thú và phép được viết lại gọn hơn, tô màu theo vai trò: quái, đồng minh, đối thủ, hành động, trạng thái.",
   "Thêm lá quái thú mới Giáp thú địa lôi (sao 2, 2 mana, hệ Vương quốc). Skill Siêu giáp và Tích điện chưa hoạt động, sẽ có ở bản sau.",
   "Giáp thú địa lôi: số lớp Siêu giáp hiện ở ô số cam trên quái, kèm icon của skill.",
   "Giáp thú địa lôi: Siêu giáp và Tích điện đã hoạt động. Lớp giáp tan đúng hạn cho 2 mana vào mộ mana, công tích điện mất sau mỗi đòn tấn công.",
+  "Chữ mô tả Sừng lôi phá đã khớp luật hiện tại: gắn sừng được +3 công ngay, đòn đánh thường thành sát thương phép.",
+  "Thêm lá Tiểu quỷ có sừng (hệ Rừng rậm, 1 sao): skill Hung hăng.",
+  "Thêm quái thú mới Tê giáp phi thú (1 sao, 1 mana, hệ Rừng rậm, máu 1). Giáp thép: khi bị flow sát thương nhắm vào, tự trừ 1 mana của chủ để +2 phòng ngự và +2 máu đến hết lượt, còn sống thì hoàn mana. Phi thú: bay đến đỡ đòn cho quái đồng minh.",
 ];
 
 function remarkOf(notes: string[]) {

@@ -48,6 +48,7 @@ export const ENV_KINDS: Record<string, string[]> = {
   nui: ["dieu-long-nho", "rong-doi-quy", "rong-phun-hoa-cau", "rong-boc-trung", "rong-con", "rong-ngan-tuoi", "loi-nguyen-cua-rong", "my-dieu-nhan", "chi-em-harpie", "harpie-chi-ca", "harpie-chi-thu", "harpie-em-ut", "nu-chua-dieu-nhan", "mat-xanh-huy-diet"],
   // Thú rừng và côn trùng
   "rung-ram": [
+    "tieu-quy-co-sung",
     "ong-khong-lo",
     "sau-non",
     "ken-ngai",
@@ -58,6 +59,9 @@ export const ENV_KINDS: Record<string, string[]> = {
     "te-giac-hieu-thang",
     "te-giac-chien-binh",
     "hoa-an-thit-nguoi",
+    "lang-nha-bac",
+    "soi-con",
+    "te-giap-phi-thu",
   ],
   // Máy móc (thân làm phần lớn bằng sắt)
   "cu-dia-may-moc": ["thuong-quan-long", "may-chem", "may-nem-bom-hinh-nhen", "may-quay-thuong"],

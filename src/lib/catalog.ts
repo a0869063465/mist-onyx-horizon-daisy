@@ -671,6 +671,19 @@ export const MONSTERS: MonsterCard[] = [
     "since": "2026-12-04"
   },
   {
+    "id": "lang-nha-bac",
+    "name": "Lang Nha Bạc",
+    "stars": 2,
+    "gems": 0,
+    "skill": "__**Trăng tròn**__\n(nội tại): khi lao lên tấn công thì tiêu hao 1 mana, tăng công cho chính nó thêm 2 trong 3 lượt. Quái đồng minh có công thấp hơn nó được +1 công.\n\n__**Thủ lĩnh**__\n(phép chậm): 2 mana, gọi ra 2 Sói con (ưu tiên hàng trước).\nKhi đó dùng Trăng tròn trong cùng lượt thì không tốn thêm mana.",
+    "atk": 2,
+    "def": 0,
+    "mdef": 0,
+    "hp": 3,
+    "art": "lang-nha-bac",
+    "since": "2026-12-04"
+  },
+  {
     "id": "rong-doi-quy",
     "name": "Rồng dơi quỷ",
     "stars": 1,
@@ -682,6 +695,19 @@ export const MONSTERS: MonsterCard[] = [
     "hp": 2,
     "art": "rong-doi-quy",
     "since": "2026-12-03"
+  },
+  {
+    "id": "tieu-quy-co-sung",
+    "name": "Tiểu quỷ có sừng",
+    "stars": 1,
+    "gems": 2,
+    "skill": "__**Hung hăng**__\nKhi ra đòn, nhận +1 công và +1 máu tối đa trong 3 lượt. Nếu ra đòn lần nữa trong 3 lượt đó, chỉ số tăng trở thành vĩnh viễn và bạn nhận 1 mana.",
+    "atk": 2,
+    "def": 1,
+    "mdef": 1,
+    "hp": 2,
+    "art": "tieu-quy-co-sung",
+    "since": "2026-12-04"
   },
   {
     "id": "qua-trung-sinh-menh",
@@ -1116,6 +1142,31 @@ export const FORMS: MonsterCard[] = [
     "still": true
   },
   {
+    "id": "te-giap-phi-thu",
+    "name": "Tê giáp phi thú",
+    "stars": 1,
+    "gems": 1,
+    "skill": "__**Giáp thép**__\nKhi bị 1 flow sát thương nhắm vào, tự động tiêu hao 1 mana của chủ nhân để cộng 2 điểm phòng ngự và 2 máu đến hết lượt. Nếu còn sống, nhận lại mana đó.\n\n__**Phi thú**__\ncó thể bay đến đỡ đòn cho bất kỳ quái đồng minh nào.",
+    "atk": 0,
+    "def": 0,
+    "mdef": 0,
+    "hp": 1,
+    "art": "te-giap-phi-thu",
+    "since": "2026-12-04"
+  },
+  {
+    "id": "soi-con",
+    "name": "Sói con",
+    "stars": 1,
+    "gems": 0,
+    "skill": "",
+    "atk": 1,
+    "def": 0,
+    "mdef": 0,
+    "hp": 1,
+    "art": "soi-con"
+  },
+  {
     "id": "chan-ken",
     "name": "Chân kén",
     "stars": 0,
@@ -1232,7 +1283,7 @@ export const SPELLS: SpellCard[] = [
     "id": "sung-loi-pha",
     "name": "Sừng lôi phá",
     "gems": 0,
-    "effect": "Gắn sừng cho quái không phải dạng người, thiên thần hay thiên sứ.\nKỹ năng của quái giữ nguyên. Đòn đánh thường thành kỹ năng Sấm lôi phá.\nLượt gắn sừng, lần đánh thường vào quái địch đầu tiên được chọn đánh Lan hoặc +3 sát thương,\nLan: phép tối đa 4 và lan sang quái khác. \n+3: phép (tối đa 8.)\nSau đòn đó, các đòn đánh thường sau đó biến công thành sát thương phép mà không tốn mana."
+    "effect": "Gắn sừng cho quái không phải dạng người, thiên thần hay thiên sứ.\nQuái nhận ngay 3 công.\nKỹ năng của quái giữ nguyên. Đòn đánh thường thành kỹ năng Sấm lôi phá, tính công thành sát thương phép mà không tốn mana."
   },
   {
     "id": "hap-thu-ma-phap",

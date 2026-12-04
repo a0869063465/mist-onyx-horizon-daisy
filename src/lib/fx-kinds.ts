@@ -29,6 +29,7 @@ export const CARD_FX_KIND: Record<string, [FxKind, FxStrike]> = {
   "rong-doi-quy": ["fire", "magic"],
   "thien-su-vo-hinh": ["holy", "magic"],
   "te-giac-be-con": ["earth", "smash"],
+  "te-giap-phi-thu": ["earth", "smash"],
   "te-giac-hieu-thang": ["earth", "smash"],
   "te-giac-chien-binh": ["earth", "smash"],
   "phu-thuy-ti-hon": ["storm", "magic"],
@@ -71,6 +72,8 @@ export const CARD_FX_KIND: Record<string, [FxKind, FxStrike]> = {
   "tieu-quy-tinh-nghich": ["shadow", "claw"],
   // TẠM (04/12): chờ hiệu ứng riêng của Giáp thú địa lôi.
   "giap-thu-dia-loi": ["arcane", "magic"],
+  "lang-nha-bac": ["nature", "claw"],
+  "soi-con": ["nature", "claw"],
   "dong-ho-kho-doan": ["holy", "magic"],
   "dong-ho-hung-bao": ["holy", "magic"],
   "dong-ho-mong-manh": ["holy", "magic"],

@@ -109,6 +109,17 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
    ]
   }
  },
+ "Sát nhân bắt giữ": {
+  "Bắt Giữ": {
+   "lines": [
+    "{act|Tiêu hao} {mana|0 mana}, và không tính là hành động: {act|chọn} {foe|1 quái thú địch} rồi {mute|khoá cứng} nó {turn|đến hết lượt này}.",
+    "{foe|Quái đó} hiện nguyên hình, {mute|bị khoá hành động}, và {mute|bị khoá} cả các buff phòng ngự có lợi."
+   ],
+   "notes": [
+    "{spell|Bắt Giữ} chỉ dùng được {turn|một lần mỗi lượt}."
+   ]
+  }
+ },
  "Kẻ săn mồi tử thần": {
   "": {
    "lines": [
@@ -217,6 +228,70 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
    ]
   }
  },
+ "Gã hề đáng sợ": {
+  "Quả cầu bóng đêm": {
+   "lines": [
+    "{turn|Mỗi lượt}, bạn {act|tiêu hao} {mana|1 mana} để {mon|Gã hề đáng sợ} {act|tích luỹ} {spell|năng lượng bóng tối}.",
+    "Tích đủ {turn|2 lần} thì {act|thi triển} được kỹ năng {skill|gây 6 sát thương phép}. Cứ thêm {turn|2 lần} {act|tích luỹ} thì {skill|gây thêm 4 sát thương phép}."
+   ],
+   "notes": [
+    "{turn|Ở lượt của đối thủ}, năng lượng tự động tích luỹ mà không tốn {mana|mana}."
+   ]
+  }
+ },
+ "Phù thuỷ thời gian": {
+  "Lão hoá": {
+   "lines": [
+    "{act|Chọn} {mon|1 quái thú} là {foe|đối thủ} hoặc {ally|đồng minh}.",
+    "{ally|Đồng minh} ({star2|1 đến 2 sao}) tăng {turn|35% chỉ số}. {foe|Đối thủ} giảm {turn|35% chỉ số}."
+   ]
+  },
+  "Cường hoá Lão hoá": {
+   "lines": [
+    "Vòng quay thời gian sẽ mở ra.",
+    "Nếu thành công, {spell|Cường hoá Lão hoá} {act|tiêu diệt} ngay {foe|kẻ địch}. {ally|Đồng minh} đặc biệt thì {evo|tiến hoá}."
+   ]
+  },
+  "Dòng chảy thời gian": {
+   "lines": [
+    "{act|Tiêu hao} {mana|2 mana} để ảnh hưởng của {spell|Cường hoá Lão hoá} lên tất cả các quân bài {place|trên sân}."
+   ],
+   "notes": [
+    "Mọi buff và debuff đều làm tròn."
+   ]
+  }
+ },
+ "Long thần hoàn": {
+  "Biến hoá": {
+   "lines": [
+    "Khi {act|ra sân}, bạn {act|chọn} 1 trong {spell|3 lá phép biến hình} để {act|tạo lên tay}: {spell|Bạch hổ long thần hoàn}, {spell|Cuồng quyền long thần hoàn} hoặc {spell|Phượng hoàng long thần hiệu}.",
+    "Khi bạn đạt đủ {star3|3 sao}, có thêm 3 dạng nữa để chọn: {spell|Nguyệt quang long thần hiệu}, {spell|Kiếm vương long thần hiệu} và {spell|Huy sư long thần hoàn}. Đồng thời {mon|Long thần hoàn} được nâng cấp thêm {turn|1 công} và {hp|2 máu}."
+   ]
+  },
+  "Linh hoạt": {
+   "lines": [
+    "{turn|Mỗi lần} {evo|đổi dạng}, {mon|Long thần} {hp|hồi 1 máu} và {turn|nhận 1 công} cho lần {act|tấn công} kế tiếp."
+   ],
+   "notes": [
+    "{spell|Lá phép biến hình} đổi hình dáng của {mon|Long thần}, và có {act|hiệu ứng} ngay lập tức.",
+    "{turn|Sau khi} {act|tấn công} xong, {mon|Long thần} {act|trở về} {hp|chỉ số gốc}.",
+    "{turn|Lúc} {mon|Long thần} {act|trở về} {hp|dạng cơ bản} {turn|sau khi} {atk|ra đòn} cũng tính là một lần {evo|đổi dạng}."
+   ]
+  }
+ },
+ "Điểu long nhỏ": {
+  "Điểu long ấn": {
+   "lines": [
+    "Khi {act|được triệu hồi}, {mon|Điểu long nhỏ} để lại {ally|1 dấu ấn vĩnh viễn} {place|trên sân} của bạn.",
+    "{turn|Mỗi khi} {ally|1 đồng minh} là {mon|chim} hoặc {mon|rồng} {act|được triệu hồi} sau đó, nó {act|kích ấn} và bạn thu lại {mana|1 mana}.",
+    "Và {ally|quái thú} {act|kích ấn} nhận thêm {turn|1 công vĩnh viễn} và {skill|1 sát thương kỹ năng vĩnh viễn}."
+   ],
+   "notes": [
+    "{ally|Mỗi ấn} chỉ kích được {turn|1 lần}.",
+    "{hide|Quái ẩn mình} úp xuống thì tính là {act|triệu hồi} vào lúc {act|được lật} lên."
+   ]
+  }
+ },
  "Hoa ăn thịt người": {
   "": {
    "lines": [
@@ -283,6 +358,13 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
    ]
   }
  },
+ "Ong khổng lồ": {
+  "Kim châm tê liệt": {
+   "lines": [
+    "{act|Tiêu hao} {mana|1 mana} để {mute|gây tê liệt} 1 quái thú {turn|trong 5 lượt}."
+   ]
+  }
+ },
  "Lính chiến đá khổng lồ": {
   "Tường thành": {
    "lines": [
@@ -338,6 +420,14 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
    ]
   }
  },
+ "Rùa máy bắn đá": {
+  "Pháo kích": {
+   "lines": [
+    "{act|Tiêu hao} {mana|1 mana}: {act|dùng} {ally|1 quái thú} đang {place|trên sân} của mình làm {ally|đạn pháo}.",
+    "{tru|Gây sát thương chuẩn} bằng {turn|65%} {hp|máu} của {ally|quái thú đó} cộng với {ally|số sao của nó}, lên {foe|1 mục tiêu} (quái thú, người chơi hoặc tường thành)."
+   ]
+  }
+ },
  "Người tiền sử dung nham": {
   "Săn bắt vì bạn": {
    "lines": [
@@ -350,6 +440,16 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
    ],
    "notes": [
     "Điểm số phía trên là số {hp|máu ảo} mà {mon|Người tiền sử dung nham} hiện có (do {mon|Người tiền sử đất} kiếm được)."
+   ]
+  }
+ },
+ "Người tiền sử đất": {
+  "Chịu đòn vì bạn": {
+   "lines": [
+    "{ally|Sát thương Người tiền sử đất nhận được} biến thành {act|điểm tích luỹ}. Điểm này tạo thành {ally|giáp ảo} cho {mon|Người tiền sử dung nham}, giúp hắn tự tin hơn khi giao tranh."
+   ],
+   "notes": [
+    "Điểm số hiện trên lá là điểm do {mon|Người tiền sử dung nham} kiếm được, nó sẽ {hp|hồi máu} cho {mon|Người tiền sử đất}."
    ]
   }
  },
@@ -379,6 +479,19 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
   "Gặt hồn": {
    "lines": [
     "{spell|Nội tại}: {act|tiêu hao} {mana|1 mana} để {act|tấn công}. Khi {act|tấn công} trúng {foe|người chơi đối thủ}, {foe|đối thủ} phải {blood|huỷ} {foe|1 lá ngẫu nhiên} {place|trên tay}."
+   ]
+  }
+ },
+ "Đồng hồ khó đoán": {
+  "Tiktok": {
+   "lines": [
+    "Khi {act|ra sân}, bạn {act|chọn} 1 trong 2 trạng thái: {mon|Đồng hồ hung bạo} hoặc {mon|Đồng hồ mỏng manh}.",
+    "Đồng hồ {act|tự chuyển đổi} trạng thái {turn|mỗi 2 lượt}.",
+    "{mon|Đồng hồ hung bạo}: {turn|5 công}, {def|0 thủ}, {mdef|0 thủ phép}, {hp|6 máu}, {atk|ra đòn} bằng {atk|đòn đánh phép}.",
+    "{mon|Đồng hồ mỏng manh}: {turn|0 công}, {def|0 thủ}, {mdef|0 thủ phép}, {hp|1 máu}."
+   ],
+   "notes": [
+    "Khi {hide|bị úp}, đồng hồ không tự chuyển đổi trạng thái và mặc định ở trạng thái {mon|hung bạo}."
    ]
   }
  },
@@ -449,6 +562,26 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
    ]
   }
  },
+ "Harpie Lady": {
+  "Giảo hoạt": {
+   "lines": [
+    "Khi {act|được triệu hồi} và {turn|khi bắt đầu mỗi lượt đấu thứ 3} (không tính lượt {act|triệu hồi}), bạn {act|tạo} 1 {spell|lá phép của chính cô ấy} {place|trên tay}."
+   ]
+  },
+  "Càng xinh đẹp": {
+   "lines": [
+    "{turn|Mỗi lần} bạn {act|chọn} {mon|Harpie Lady} làm mục tiêu, cô ấy được tăng {turn|1 công} và {hp|1 máu tối đa} {turn|trong 3 lượt}, và {hp|hồi 1 máu}."
+   ]
+  },
+  "Tiến hoá": {
+   "lines": [
+    "Khi cô ấy {act|thi triển} {turn|4 hành động}, cô ấy {evo|tiến hoá}."
+   ],
+   "notes": [
+    "Các {spell|lá phép của Harpie Lady} bị {blood|loại bỏ} khi không còn {mon|Harpie Lady} nào {place|trên sân}. {mon|Harpie Lady} bị chọn làm mục tiêu của các lá phép đó {mute|không thể hành động} {turn|trong lượt đó}; {mon|Harpie Lady} đã hành động rồi thì {mute|không thể bị chọn} làm mục tiêu."
+   ]
+  }
+ },
  "Khổng lồ mặc giáp": {
   "Đập phá": {
    "lines": [
@@ -476,6 +609,31 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
    ]
   }
  },
+ "Kiếm sĩ lửa thiêng": {
+  "Vệt lửa": {
+   "lines": [
+    "{act|Tiêu hao} {mana|1 mana} để {skill|gây 4 sát thương phép} lên {foe|1 kẻ địch}."
+   ]
+  },
+  "Truy cùng diệt tận": {
+   "lines": [
+    "{turn|Sau đòn phép đầu tiên}, có thể {act|tiêu thêm} {hp|2 máu} để {skill|gây thêm 4 sát thương phép} một lần nữa."
+   ]
+  },
+  "Hoả thần long": {
+   "lines": [
+    "{act|Tiêu hao thêm} {hp|3 máu} và {mana|1 mana} để {skill|gây 4 sát thương phép} và {tru|2 sát thương chuẩn}."
+   ]
+  }
+ },
+ "Đấu sĩ bò tót": {
+  "Chiến lợi phẩm": {
+   "lines": [
+    "Khi {act|hạ gục} {foe|mục tiêu} trong chiến trường, {mon|Đấu sĩ bò tót} nhận điểm: {star2|quái 1 đến 2 sao} cho 2 điểm, {star3|quái 3 sao} cho 3 điểm, {star4|quái 4 sao} cho 4 điểm.",
+    "2 điểm đầu tiên dùng để {hp|hồi máu}. Điểm dư sau đó chuyển thành {hp|máu tối đa}, {turn|công}, rồi {def|thủ} và {mdef|thủ phép}."
+   ]
+  }
+ },
  "Rồng bọc trứng": {
   "Thế công": {
    "lines": [
@@ -488,11 +646,62 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
    ]
   }
  },
+ "Trái tim hải long": {
+  "Triều lên": {
+   "lines": [
+    "{skill|Gây 4 sát thương phép} lên {foe|1 kẻ địch}."
+   ]
+  },
+  "Con nước lớn tàn phá": {
+   "lines": [
+    "{act|Tiêu hao thêm} {mana|1 mana}: {skill|gây 5 sát thương phép} và thêm {foe|1 kẻ địch ngẫu nhiên}."
+   ]
+  },
+  "Đại hồng thuỷ huỷ diệt": {
+   "lines": [
+    "{act|Tiêu hao thêm} {mana|2 mana}: {skill|gây 6 sát thương phép} lên {foe|tất cả kẻ địch}."
+   ]
+  },
+  "Ngập lụt": {
+   "lines": [
+    "{foe|Kẻ bị đòn này hạ} thì {foe|đối phương} {mute|không dùng được ô đó} {turn|đến hết lượt kế của họ}."
+   ]
+  }
+ },
  "Máy ném bom hình nhện": {
   "Súng phóng lựu": {
    "lines": [
     "{act|Tiêu hao} {mana|1 mana}. {act|Chọn} {foe|1 mục tiêu}.",
     "{act|Tạo} cơn mưa bom {skill|5 quả}, mỗi quả {tru|1 sát thương chuẩn}, nhằm đa phần vào {foe|mục tiêu chính} và lạc đạn bay đến {foe|quái địch khác} hoặc {foe|người chơi địch}."
+   ]
+  }
+ },
+ "Triệu hồi ác ma": {
+  "Khế ước ác ma": {
+   "lines": [
+    "Khi bạn có ít nhất {star3|3 sao}, có thể {blood|hiến dâng linh hồn} cho {mon|ác ma} để {act|triệu hồi} {mon|Triệu hồi ác ma}.",
+    "Khế ước cần {mana|1 mana} khi {act|triệu hồi}, và mỗi {mana|mana} {act|duy trì} thời gian của {mon|ác ma} thêm {turn|2 lượt}."
+   ]
+  },
+  "Sấm địa ngục": {
+   "lines": [
+    "Tốn {mana|0 mana}. {skill|Gây 5 sát thương phép} lên {foe|1 kẻ địch}.",
+    "{foe|Kẻ địch} {mute|đang ẩm ướt} nhận thêm {skill|2 sát thương}; {atk|đòn lan} sang {foe|kẻ địch khác} cũng {mute|đang ẩm ướt} thì cũng nhận thêm {skill|2 sát thương}."
+   ]
+  }
+ },
+ "Kỵ sĩ bóng tối": {
+  "Kỵ pháp": {
+   "lines": [
+    "Khi {atk|giáp lá cà}, nó được nhận {turn|3 công}, {def|2 thủ} hoặc {hp|2 máu tối đa}.",
+    "Nếu {foe|đối thủ} có {turn|công cao hơn} hoặc là {star4|quái 4 sao trở lên}, chiến ý cho phép nó thêm 1 lựa chọn."
+   ]
+  },
+  "Hiến tế": {
+   "lines": [
+    "{act|Tiêu hao} {mana|1 mana}. {mon|Kỵ sĩ bóng tối} đi qua con đường hỗn mang {turn|trong 5 lượt}, {blood|hiến tế linh hồn}: {turn|công}, {def|thủ} và {mdef|thủ phép} về 0, và {mute|không thể hành động}.",
+    "{turn|Mỗi} {star1|quái thú 1 sao} {act|triệu hồi} {turn|trong khoảng thời gian này} sẽ {blood|làm mồi cho hiến tế}: {mon|Kỵ sĩ bóng tối} tăng {def|1 thủ} và {mdef|1 thủ phép}, và {hp|hồi 1 máu} {turn|cuối lượt đấu}.",
+    "{turn|Sau khi} băng qua hỗn mang, linh hồn kỵ sĩ quay về, {evo|tiến hoá} thể xác, {act|giải} mọi {mute|trạng thái bất lợi} và {hp|hồi đầy máu}. {evo|Hoá thành} {mon|Chiến binh huyền thoại}."
    ]
   }
  },
@@ -522,6 +731,39 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
    ]
   }
  },
+ "Máy quay thưởng": {
+  "Quay thưởng": {
+   "lines": [
+    "{turn|Mỗi lượt} {act|quay thưởng} {turn|1 lần}; {turn|lượt quay} không ảnh hưởng đến hành động.",
+    "Nếu vòng quay {act|trúng} 2 ô giống nhau thì nhận được {act|hiệu ứng}. {act|Quay trượt} thì {skill|tăng sát thương} cho {spell|Con bạc nổi giận}.",
+    "{spell|Số 7}: nhận mọi {skill|hiệu ứng có lợi}. ({evo|Cường hoá}: nhận mọi {act|hiệu ứng} {evo|cường hoá}.)",
+    "{spell|Kiếm}: tăng {turn|vĩnh viễn 2 công}. ({evo|Cường hoá}: thêm {turn|2 công}.)",
+    "{spell|Khiên}: tăng {def|vĩnh viễn 1 thủ} và {mdef|1 thủ phép}. ({evo|Cường hoá}: thêm {def|1 thủ} và {mdef|1 thủ phép}.)",
+    "{spell|Thập tự}: {hp|hồi 3 máu}; {hp|máu dư} thành {hp|máu tối đa}. ({evo|Cường hoá}: thêm {hp|3 máu tối đa}.)",
+    "{spell|Số 6}: {blood|mất 2 máu}. ({evo|Cường hoá}: {blood|tự huỷ}.)"
+   ]
+  },
+  "Con bạc nổi giận": {
+   "lines": [
+    "{act|Tiêu hao} {mana|1 mana}, {act|chọn} 1 đối tượng kể cả người chơi, {skill|gây sát thương phép} bằng {turn|số lần quay trượt} cộng thêm {skill|3}."
+   ],
+   "notes": [
+    "{evo|Cường hoá} là khi vòng quay ra {act|3 ô giống nhau}."
+   ]
+  }
+ },
+ "Nữ chúa điểu nhân": {
+  "Lông vũ": {
+   "lines": [
+    "{spell|Mỗi kỹ năng} chỉ {act|dùng} {turn|1 lần} rồi {blood|biến mất}."
+   ]
+  },
+  "Tiến hoá": {
+   "lines": [
+    "Khi đã có đủ {spell|4 kỹ năng} và thêm {turn|2 hành động} của cô ấy kể từ lúc {evo|tiến hoá}, cô ấy sẽ chờ {ally|dạng hoàn mỹ}."
+   ]
+  }
+ },
  "Rồng ngàn tuổi": {
   "Hơi thở rồng": {
    "lines": [
@@ -538,11 +780,52 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
    ]
   }
  },
+ "Kỵ sĩ cưỡi rồng": {
+  "Mũi thương bị nguyền rủa": {
+   "lines": [
+    "Các {atk|đòn đánh} của ông ấy luôn có ít nhất {tru|4 sát thương chuẩn}."
+   ]
+  },
+  "Lửa địa ngục": {
+   "lines": [
+    "{turn|Mỗi khi} ông ấy {atk|giáp lá cà}, {foe|các kẻ địch còn lại} đều bị {spell|lửa địa ngục} {tru|gây 2 sát thương chuẩn}."
+   ]
+  }
+ },
  "Rồng ác ma": {
   "Hoả cầu địa ngục": {
    "lines": [
     "{act|Tiêu hao} {mana|1 mana}. Hắn {act|khạc} {spell|quả cầu lửa địa ngục}, {skill|gây sát thương hỗn hợp} ({skill|5 vật lý}, {skill|6 phép} và {tru|3 chuẩn}) lên {foe|quái thú trúng đòn}.",
     "Nếu {act|tiêu diệt} {foe|quái thú đó} mà {skill|sát thương còn dư từ 7 trở lên}, nó {skill|gây sát thương còn dư} lên {foe|tất cả quái thú còn lại của kẻ địch}."
+   ]
+  }
+ },
+ "Nữ chúa điểu nhân hoàn mỹ": {
+  "Giáp phản": {
+   "lines": [
+    "{skill|Sát thương} bị {def|thủ} hoặc {mdef|thủ phép} {act|chặn lại} được {act|cộng} vào {atk|đòn đánh sau}.",
+    "{skill|Phép 6} vào {mdef|thủ phép 3} thì {act|tích} {skill|3}. {skill|Vật lý 2} vào {def|thủ 3} thì {act|tích} {skill|2}.",
+    "{act|Đang giáp lá cà} thì phần {act|vừa chặn} dành cho {atk|đòn sau}, không {act|cộng} vào {atk|đòn này}."
+   ]
+  },
+  "Gió xoáy": {
+   "lines": [
+    "{blood|Thổi bay} {foe|1 phép ngẫu nhiên của địch}.",
+    "{turn|Lượt sau} {mute|không được rút bài}.",
+    "Không tính là {act|đã hành động}."
+   ]
+  },
+  "Dụ dỗ": {
+   "lines": [
+    "{act|Dụ} {foe|1 quái địch đánh thường} vào {ally|1 quái của ta}.",
+    "{foe|Quái địch vẫn hành động được} {turn|ở lượt sau}."
+   ]
+  },
+  "Roi sấm": {
+   "lines": [
+    "{act|Tiêu hao} {mana|1 mana}.",
+    "{atk|Đòn đánh kế tiếp} thành {skill|sát thương phép}, gồm {turn|công} và mọi {skill|sát thương đã tích}.",
+    "Không tính là {act|đã hành động}."
    ]
   }
  },
@@ -613,6 +896,83 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
    ]
   }
  },
+ "Chị em Harpie": {
+  "Chị em": {
+   "lines": [
+    "Khi lá bài này {act|ra sân}, nó {act|tách} làm {mon|3 lá chị em Harpie} khác nhau. Họ dùng chung các chỉ số; {mute|hiệu ứng bất lợi} và {skill|có lợi} cũng gánh chung, coi như tuy là 3 lá bài mà chỉ là 1, và chung {turn|1 lần} {act|tấn công}.",
+    "Nếu có {mon|Harpie} {place|trên sân}, nó giữ hoàn toàn các chỉ số và keyword của cô ấy, sau đó cộng thêm với các chỉ số này; nếu không có thì lấy chỉ số gốc trên lá bài."
+   ]
+  }
+ },
+ "Harpie chị cả": {
+  "Động viên": {
+   "lines": [
+    "{mana|0 mana}: {hp|hồi 1 máu} và tăng {turn|1 công} cho {ally|1 đồng minh} {turn|trong vòng này}."
+   ]
+  },
+  "Giảo hoạt": {
+   "lines": [
+    "Khi {act|được triệu hồi} và khi bắt đầu {turn|mỗi lượt đấu thứ 3} (không tính lượt {act|triệu hồi}), bạn {act|tạo} 1 {spell|lá phép của chính cô ấy} {place|trên tay}."
+   ]
+  },
+  "Càng xinh đẹp": {
+   "lines": [
+    "{turn|Mỗi lần} bạn {act|chọn} {mon|Harpie} làm mục tiêu, cô ấy được tăng {turn|1 công} và {hp|1 máu tối đa} {turn|trong 3 lượt}, và {hp|hồi 1 máu}."
+   ]
+  },
+  "Chị em": {
+   "lines": [
+    "Khi lá bài này {act|ra sân}, nó {act|tách} làm {mon|3 lá chị em Harpie} khác nhau. Họ dùng chung các chỉ số; {mute|hiệu ứng bất lợi} và {skill|có lợi} cũng gánh chung, coi như tuy là 3 lá bài mà chỉ là 1, và chung {turn|1 lần} {act|tấn công}.",
+    "Nếu có {mon|Harpie} {place|trên sân}, nó giữ hoàn toàn các chỉ số và keyword của cô ấy, sau đó cộng thêm với các chỉ số này; nếu không có thì lấy chỉ số gốc trên lá bài."
+   ]
+  }
+ },
+ "Harpie chị thứ": {
+  "Máu chiến": {
+   "lines": [
+    "{mana|0 mana}: ban cho {ally|1 đồng minh} keyword {spell|xuyên thủng} và khả năng vô hiệu hoá skill bị động của {foe|mục tiêu} khi phát động đánh thường."
+   ]
+  },
+  "Giảo hoạt": {
+   "lines": [
+    "Khi {act|được triệu hồi} và khi bắt đầu {turn|mỗi lượt đấu thứ 3} (không tính lượt {act|triệu hồi}), bạn {act|tạo} 1 {spell|lá phép của chính cô ấy} {place|trên tay}."
+   ]
+  },
+  "Càng xinh đẹp": {
+   "lines": [
+    "{turn|Mỗi lần} bạn {act|chọn} {mon|Harpie} làm mục tiêu, cô ấy được tăng {turn|1 công} và {hp|1 máu tối đa} {turn|trong 3 lượt}, và {hp|hồi 1 máu}."
+   ]
+  },
+  "Chị em": {
+   "lines": [
+    "Khi lá bài này {act|ra sân}, nó {act|tách} làm {mon|3 lá chị em Harpie} khác nhau. Họ dùng chung các chỉ số; {mute|hiệu ứng bất lợi} và {skill|có lợi} cũng gánh chung, coi như tuy là 3 lá bài mà chỉ là 1, và chung {turn|1 lần} {act|tấn công}.",
+    "Nếu có {mon|Harpie} {place|trên sân}, nó giữ hoàn toàn các chỉ số và keyword của cô ấy, sau đó cộng thêm với các chỉ số này; nếu không có thì lấy chỉ số gốc trên lá bài."
+   ]
+  }
+ },
+ "Harpie em út": {
+  "Hoá đá": {
+   "lines": [
+    "{act|Hoá đá} {foe|1 quái thú địch}: nó {mute|không thể hành động} và {mute|mất hoàn toàn} {def|thủ} và {mdef|thủ phép} {turn|trong lượt này}."
+   ]
+  },
+  "Giảo hoạt": {
+   "lines": [
+    "Khi {act|được triệu hồi} và khi bắt đầu {turn|mỗi lượt đấu thứ 3} (không tính lượt {act|triệu hồi}), bạn {act|tạo} 1 {spell|lá phép của chính cô ấy} {place|trên tay}."
+   ]
+  },
+  "Càng xinh đẹp": {
+   "lines": [
+    "{turn|Mỗi lần} bạn {act|chọn} {mon|Harpie} làm mục tiêu, cô ấy được tăng {turn|1 công} và {hp|1 máu tối đa} {turn|trong 3 lượt}, và {hp|hồi 1 máu}."
+   ]
+  },
+  "Chị em": {
+   "lines": [
+    "Khi lá bài này {act|ra sân}, nó {act|tách} làm {mon|3 lá chị em Harpie} khác nhau. Họ dùng chung các chỉ số; {mute|hiệu ứng bất lợi} và {skill|có lợi} cũng gánh chung, coi như tuy là 3 lá bài mà chỉ là 1, và chung {turn|1 lần} {act|tấn công}.",
+    "Nếu có {mon|Harpie} {place|trên sân}, nó giữ hoàn toàn các chỉ số và keyword của cô ấy, sau đó cộng thêm với các chỉ số này; nếu không có thì lấy chỉ số gốc trên lá bài."
+   ]
+  }
+ },
  "Khổng lồ thủ lĩnh": {
   "Đập phá": {
    "lines": [
@@ -647,6 +1007,14 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
     "{act|Tiêu hao} {mana|1 mana} để {skill|gây 4 sát thương phép} lên {foe|tất cả quái thú kẻ địch}. {foe|Quái sống sót} {spell|dính độc}, chịu {tru|1 sát thương chuẩn} {turn|đầu mỗi lượt}, {turn|kéo dài 3 lượt}."
    ]
   }
+ },
+ "Tê giác chiến binh": {
+  "Xông trận": {
+   "lines": [
+    "{atk|Ra đòn}: {hp|hồi 1 máu} và tăng {turn|1 công} {turn|trong 3 lượt}.",
+    "{act|Tiêu diệt} {foe|1 quái} hoặc {turn|trước khi chịu đòn}, tăng {hp|vĩnh viễn 1 máu}."
+   ]
+  }
  }
 };
 
@@ -662,10 +1030,23 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
    "Nếu {ally|mục tiêu} {foe|đang bị nhắm đến}, {act|ban} cho nó khả năng {spell|Bất khả xâm phạm} {turn|đến khi kết thúc hàng chờ}."
   ]
  },
+ "Dấu ấn phượng hoàng": {
+  "lines": [
+   "{act|Rút} {ally|1 lá quái thú mạnh nhất trong bộ bài} dưới {act|dạng Tan rã} (không dùng sẽ {blood|mất} {turn|khi hết lượt}).",
+   "Nếu bạn {act|triệu hồi} {ally|quái thú này} {turn|ở lượt đối thủ}, {turn|trước khi} {foe|họ phát động tấn công} {turn|lần đầu tiên}, {ally|quái thú đó} nhận {hp|4 máu tối đa} {turn|trong 3 lượt}."
+  ]
+ },
  "Gương ký ức": {
   "lines": [
    "{act|Tạo bản sao} của {ally|1 đồng minh} đã {blood|hy sinh} {place|lên tay}.",
    "Nếu đó là {star3|quái thú từ 3 sao trở lên}, phải {act|tiêu hao thêm} {mana|1 mana}."
+  ]
+ },
+ "Roi điện": {
+  "lines": [
+   "Khi {ally|1 quái thú đồng minh} {foe|bị skill của 1 quái thú nhắm tới}, {act|chọn} {foe|quái đó} để {act|phát động} phép này và {act|huỷ} {atk|đòn}.",
+   "Tăng cho {ally|quái thú đồng minh đó} {turn|vĩnh viễn 1 công} và {act|trả đòn} ngay trực tiếp lên {foe|kẻ ra đòn}.",
+   "({act|Huỷ} {atk|đòn trả đòn} của {ally|quái đồng minh} {turn|sau đó nữa}, nếu có.)"
   ]
  },
  "Mê hoặc": {
@@ -685,6 +1066,12 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
    "Khi {ally|1 quái thú} {foe|bị đòn đánh thường nhắm vào}, {act|chọn} {ally|quái thú đó} để {act|phát động} phép.",
    "{act|Huỷ} {atk|đòn} {act|nhắm đến} {ally|quái thú đó}. Đồng thời tăng {def|vĩnh viễn 1 thủ}, {act|ban} cho nó {atk|đòn đánh phép} tạm thời, và {act|trả đòn} ngay lập tức.",
    "(Nếu có {atk|đòn trả đòn} nữa ở phía sau thì sẽ {act|huỷ} {atk|đòn đó}.)"
+  ]
+ },
+ "Kiếm vương long thần hiệu": {
+  "lines": [
+   "{act|Ban} {spell|nội tại}: {mute|xoá bỏ} {def|toàn bộ thủ} và {mdef|thủ phép}, {mute|ngăn} mọi {spell|skill nội tại} {act|kích hoạt} lên {foe|quái thú mà long thần đang tấn công}.",
+   "Tăng {turn|1 công} {turn|đến hết} {atk|đòn đánh tiếp theo}."
   ]
  },
  "Nguyệt quang long thần hiệu": {
@@ -708,6 +1095,12 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
    "{act|Ban} {ward|khiên phép} {turn|vĩnh viễn} cho {ally|1 đồng minh}."
   ]
  },
+ "Huy sư long thần hoàn": {
+  "lines": [
+   "{blood|Phá huỷ} {foe|1 quái thú} {act|đang ẩn} của {foe|đối thủ}.",
+   "{turn|Sau đó}, {mon|long thần} {evo|trở về dạng cơ bản}."
+  ]
+ },
  "Cuồng quyền long thần hoàn": {
   "lines": [
    "{hp|Hồi 2 máu} cho {mon|long thần}, {act|ban} {def|1 thủ} và {mdef|1 thủ phép}."
@@ -722,6 +1115,13 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
   "lines": [
    "{act|Tạo bản sao} của {ally|1 quái thú đồng minh} {place|trên sân} với {hp|1 máu hiện tại} ({hp|máu tối đa} không đổi).",
    "Hoặc {act|rút} {mon|1 lá Harpie Lady} từ {place|bộ bài}."
+  ]
+ },
+ "Roi điện của Harpie": {
+  "lines": [
+   "Khi {mon|Harpie Lady} {foe|bị skill của 1 quái thú nhắm tới}, {act|chọn} cô ấy để {act|dùng} phép này và {act|huỷ} {atk|đòn đó}.",
+   "Tăng cho cô ấy {turn|vĩnh viễn 1 công} và {act|trả đòn} ngay trực tiếp lên {foe|kẻ ra đòn}.",
+   "({act|Huỷ} {atk|đòn trả đòn} của cô ấy sau đó nữa, nếu có.)"
   ]
  },
  "Mê hoặc của Harpie": {
@@ -753,6 +1153,18 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
   "lines": [
    "{act|Chọn} {ally|2 quái thú đồng minh} để cùng {act|nhắm} vào {foe|1 kẻ địch}.",
    "{skill|Mỗi đợt sát thương} bị chặn bởi {def|thủ} hay {mdef|thủ phép} của {foe|kẻ địch đó} sẽ làm nó {blood|mất lớp phòng ngự đó} {turn|cho đến hết giao tranh}."
+  ]
+ },
+ "Suối nguồn sinh mệnh": {
+  "lines": [
+   "Độ bền: {turn|2 lần dùng}.",
+   "{hp|Hồi 1 máu} cho {ally|1 đồng minh}, và {act|ban} cho nó {hp|2 máu tối đa} {turn|đến hết lượt}.",
+   "Sau đó {act|đặt lại} vào {place|deck}, {act|xáo bài} và {act|rút} {ally|1 lá bài}."
+  ]
+ },
+ "Bẫy thú": {
+  "lines": [
+   "Khi {foe|quái thú} {hp|có máu thấp hơn 4} {foe|được triệu hồi hoặc phát động tấn công}, {act|tiêu diệt} ngay {foe|nó}."
   ]
  },
  "Huỷ diệt": {
@@ -796,6 +1208,16 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
   "lines": [
    "Khi {ally|1 quái đồng minh} {foe|bị chọn làm mục tiêu của phép, kỹ năng hoặc đòn đánh thường}: đưa {ally|quái đó} về trạng thái ở {turn|đầu 3 lượt chung trước}.",
    "(Nếu nó được {act|triệu hồi} {turn|sau mốc đó} thì về đúng trạng thái lúc vừa {act|triệu hồi}.)"
+  ]
+ },
+ "Kẻ đào mộ": {
+  "lines": [
+   "{act|Đào lại} {foe|1 quái thú hoặc phép của đối phương} đã rời sân.",
+   "Bấm Use, {act|chọn} trong bảng quái hoặc phép, rồi bấm OK.",
+   "Lá này {blood|biến mất}. Quái vào {place|dự bị}, phép {place|lên tay}.",
+   "{foe|Đối thủ} không thấy mình vừa làm gì.",
+   "Bản sao lúc {act|dùng} tốn thêm {mana|1 ngọc} trên quả cầu.",
+   "Lá {mana|3 ngọc} thì quả cầu trả 3 và bình trả thêm 1."
   ]
  },
  "Virus ăn mòn": {
@@ -854,6 +1276,13 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
    "{act|Hấp thu} {foe|lá phép đang thi triển}. {mute|Không nuốt} kỹ năng quái thú."
   ]
  },
+ "Sừng lôi phá": {
+  "lines": [
+   "{act|Gắn} {spell|sừng} cho {ally|quái} không phải {mon|dạng người}, {mon|thiên thần} hay {mon|thiên sứ}.",
+   "Quái nhận {turn|ngay 3 công}.",
+   "Kỹ năng của quái giữ nguyên. {atk|Đòn đánh thường} thành kỹ năng {spell|Sấm lôi phá}, tính công thành {skill|sát thương phép} mà không tốn {mana|mana}."
+  ]
+ },
  "Vòng nguyền rủa ác ma": {
   "lines": [
    "{act|Chặn} {atk|đòn tấn công} hoặc {atk|skill gây sát thương} của {foe|quái thú}, và {act|nguyền} {foe|quái đó}. {skill|Sát thương} nó gây ra còn {turn|một nửa}, {turn|vĩnh viễn}."
@@ -873,6 +1302,11 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
   "lines": [
    "{act|Tạo} {ward|rào chắn} {mute|ngăn} {atk|đòn tấn công giáp lá cà}, {act|cướp} {turn|1/2 mọi chỉ số} của {foe|quái thú đang tấn công}.",
    "Là phép {turn|vĩnh viễn}. Nếu không {act|tái kích hoạt} {turn|trong 3 lượt kế tiếp} sẽ bị {blood|loại bỏ}."
+  ]
+ },
+ "Sấm sét tận thế": {
+  "lines": [
+   "{tru|Gây sát thương chuẩn} bằng 2 cộng với {ally|số sao hiện có của bạn}, lên {foe|tất cả quái thú địch}."
   ]
  }
 };
