@@ -1,6 +1,6 @@
 /**
  * Chữ lá viết lại, tô theo vai trò (sổ duyệt chữ lá, chủ game 03/12). Dấu `{màu|chữ}`; màu = tên trong `.ink-t-*` (styles.css).
- * MẪU: chỉ Điểu long nhỏ. Mặc định TẮT: người chơi vẫn thấy chữ lá cũ. Bật để xem thử: localStorage `clash-tagged` = `1`.
+ * MẪU: chỉ Điểu long nhỏ. Mặc định BẬT (chủ game 04/12); tắt để so: localStorage `clash-tagged` = `0`.
  * Lá nào chủ game duyệt thì thêm vào đây; không tự ghi chữ nào chưa duyệt.
  */
 import { TAGGED_MONSTERS, TAGGED_SPELLS } from "./card-tags-data.ts";
@@ -25,9 +25,9 @@ export const TAGGED_SKILLS: Record<string, Record<string, TaggedSkill>> = {
 
 export function taggedOn(): boolean {
   try {
-    return typeof localStorage !== "undefined" && localStorage.getItem("clash-tagged") === "1";
+    return typeof localStorage === "undefined" || localStorage.getItem("clash-tagged") !== "0";
   } catch {
-    return false;
+    return true;
   }
 }
 
