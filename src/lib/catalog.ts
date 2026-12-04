@@ -1,4 +1,5 @@
 import { applyMonster, applySpell } from "@/lib/card-edits";
+import { TRIAL_DECKS } from "@/lib/trial-deck";
 
 export type MonsterCard = {
   id: string;
@@ -710,19 +711,6 @@ export const MONSTERS: MonsterCard[] = [
     "since": "2026-12-04"
   },
   {
-    "id": "nha-ao-thuat-hon-mang",
-    "name": "Nhà ảo thuật hỗn mang",
-    "stars": 5,
-    "gems": 0,
-    "skill": "__**Phép thuật bóng tối tối thượng**__\nMỗi đợt sát thương đánh dấu mục tiêu. Đợt sau nổ dấu trước gây 160% rồi đánh dấu lại.\n\n__**Liên hoàn hắc thuật**__\nTiêu hao 1 mana, 3 đợt quả cầu bóng tối, mỗi đợt 3 sát thương phép lên 1 mục tiêu. Nếu quái chết trước khi hết 3 đợt thì quả còn lại bay vào người chơi với 160%.",
-    "atk": 2,
-    "def": 0,
-    "mdef": 0,
-    "hp": 5,
-    "art": "nha-ao-thuat-hon-mang",
-    "since": "2026-12-04"
-  },
-  {
     "id": "tieu-quy-co-sung",
     "name": "Tiểu quỷ có sừng",
     "stars": 1,
@@ -1264,7 +1252,20 @@ export const FORMS: MonsterCard[] = [
     "mdef": 2,
     "hp": 5,
     "art": "te-giac-3"
-  }
+  },
+  {
+    "id": "nha-ao-thuat-hon-mang",
+    "name": "Nhà ảo thuật hỗn mang",
+    "stars": 5,
+    "gems": 0,
+    "skill": "__**Phép thuật bóng tối tối thượng**__\nMỗi đợt sát thương đánh dấu mục tiêu. Đợt sau nổ dấu trước gây 160% rồi đánh dấu lại.\n\n__**Liên hoàn hắc thuật**__\nTiêu hao 1 mana, 3 đợt quả cầu bóng tối, mỗi đợt 3 sát thương phép lên 1 mục tiêu. Nếu quái chết trước khi hết 3 đợt thì quả còn lại bay vào người chơi với 160%.",
+    "atk": 2,
+    "def": 0,
+    "mdef": 0,
+    "hp": 5,
+    "art": "nha-ao-thuat-hon-mang",
+    "since": "2026-12-04"
+  },
 ];
 
 export const DECK_NOTES: Record<string, string> = {
@@ -1738,9 +1739,9 @@ export function artSrc(id: string, level = 1): string {
   return `/art/${file}?v=${ART_REV}`;
 }
 
-export const DECK_SIZE = 24;
-/** Luật bộ bài (chủ game 28/10; 29/11: 20 đến 24 lá, bỏ mức tối thiểu 13 quái): quái và phép đều không bắt buộc số lá riêng. */
-export const DECK_MIN = 20;
+export const DECK_SIZE = 36;
+/** Luật bộ bài (chủ game 28/10; 29/11: bỏ mức tối thiểu 13 quái; 04/12: 24 đến 36 lá): quái và phép đều không bắt buộc số lá riêng. */
+export const DECK_MIN = 24;
 export const MIN_MONSTERS = 0;
 export const MIN_SPELLS = 0;
 
@@ -1764,31 +1765,10 @@ export function deckLegal(monsterCount: number, spellCount: number): boolean {
 }
 
 /** Bộ bài Khởi đầu (chủ game 22/10): the only deck a new player has, made of FAKE cards (see FAKE_MONSTERS). */
+/** Bộ khởi đầu của người chơi = bộ Fusion (chủ game 04/12). */
 export const DEFAULT_DECK = {
-  monsters: [
-    "chien-binh-rong",
-    "hiep-si-cua-vua",
-    "kazura",
-    "kizuran",
-    "rong-phun-hoa-cau",
-    "khung-long-vay-kiem",
-    "khong-lo-mot-mat",
-    "phu-thuy-ti-hon",
-    "rong-con",
-    "quai-thu-thien-su",
-    "tho-den-tinh-nghich",
-    "hoa-an-thit-nguoi",
-    "may-chem",
-  ],
-  spells: [
-    "vong-xoay-bao-ho",
-    "soi-xich-dia-nguc",
-    "hoan-doi",
-    "phuc-kich",
-    "thu-hoi-quai-thu",
-    "thanh-guom-anh-sang",
-    "hap-thu-ma-phap",
-  ],
+  monsters: [...TRIAL_DECKS[0].monsters],
+  spells: [...TRIAL_DECKS[0].spells],
 };
 export const STARTER_NAME = "Bộ bài Khởi đầu";
 

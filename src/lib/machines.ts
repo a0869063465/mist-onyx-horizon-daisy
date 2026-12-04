@@ -65,6 +65,7 @@ export const MACHINES: Machine[] = [
       "kazura",
       "kizuran",
       "my-dieu-nhan",
+      "rong-phun-hoa-cau",
       "chien-binh-rong",
       "may-chem",
       "may-nem-bom-hinh-nhen",

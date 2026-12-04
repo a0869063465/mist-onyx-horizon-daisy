@@ -616,12 +616,13 @@ test("đổi bài đầu trận: lá mới lấy từ đầu xấp chung, vẫn 
   }
 });
 
-test("luật bộ bài (29/11): 20–24 lá, quái và phép không bắt buộc số lá riêng", () => {
-  assert.equal(C.deckLegal(13, 7), true, "bộ Khởi đầu 20 lá");
-  assert.equal(C.deckLegal(24, 0), true);
+test("luật bộ bài (04/12): 24–36 lá, quái và phép không bắt buộc số lá riêng", () => {
+  assert.equal(C.deckLegal(16, 8), true, "bộ Fusion 24 lá");
+  assert.equal(C.deckLegal(36, 0), true);
   assert.equal(C.deckLegal(0, 24), true, "không còn tối thiểu quái");
-  assert.equal(C.deckLegal(12, 7), false, "19 lá");
-  assert.equal(C.deckLegal(20, 5), false, "25 lá");
+  assert.equal(C.deckLegal(15, 8), false, "23 lá");
+  assert.equal(C.deckLegal(30, 7), false, "37 lá");
+  assert.equal(C.DEFAULT_DECK.monsters.length + C.DEFAULT_DECK.spells.length, 24, "bộ khởi đầu = Fusion 24 lá");
 });
 
 test("Virus ăn mòn: chỉ dùng khi quái 1 sao có thể bị hạ; ăn mòn ngay, hoặc chờ trong chuỗi khi bên bị ăn mòn cầm Hấp thụ ma pháp", () => {

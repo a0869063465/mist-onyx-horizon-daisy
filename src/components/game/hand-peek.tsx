@@ -1,5 +1,7 @@
 import type { CSSProperties } from "react";
 import { CopyText } from "@/components/game/copy-text";
+import { TaggedBody } from "@/components/game/tagged-text";
+import { taggedFor, taggedSpell } from "@/lib/card-tags";
 import { Rim, SkillGlyph } from "@/components/game/monster-sheet";
 import { KEYWORDS, keywordsOf } from "@/lib/keywords";
 import { skillCost, type SkillShown } from "@/lib/skill-book";
@@ -72,16 +74,26 @@ export function HandPeek({ info, at, onPick, top, onTap }: { info: PeekInfo; at:
                 </span>
               ) : null}
             </b>
-            {shown.text ? (
-              <p className="ink-skill">
-                <CopyText text={shown.text} firstTitle={false} inked />
-              </p>
-            ) : null}
+            {(() => {
+              const tagged = taggedFor(info.name, shown.name);
+              if (tagged) return <TaggedBody lines={tagged.lines} notes={tagged.notes} />;
+              return shown.text ? (
+                <p className="ink-skill">
+                  <CopyText text={shown.text} firstTitle={false} inked />
+                </p>
+              ) : null;
+            })()}
           </>
         ) : info.text ? (
-          <p className="ink-skill">
-            <CopyText text={info.text} firstTitle={false} inked />
-          </p>
+          (() => {
+            const tagged = taggedSpell(info.name);
+            if (tagged) return <TaggedBody lines={tagged.lines} notes={tagged.notes} />;
+            return (
+              <p className="ink-skill">
+                <CopyText text={info.text} firstTitle={false} inked />
+              </p>
+            );
+          })()
         ) : (
           <p className="msheet-empty">{tr("Không có kỹ năng.")}</p>
         )}
