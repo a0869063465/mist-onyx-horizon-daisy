@@ -19,6 +19,7 @@ export const DISARM_PASSIVES: Record<string, { status: DisarmStatus; note?: stri
   "quai-thu-thien-su": { status: "chan", note: "Ân huệ thiên sứ (mana)" },
   "tinh-linh-dan-hac": { status: "chan", note: "Tiếng nhạc du dương (mana đầu lượt; lúc triệu hồi thì chưa thể bị giải giới)" },
   "dieu-long-nho": { status: "chan", note: "Điểu long ấn: ấn đặt lúc vào sân (lúc đó chưa thể bị giải giới), ấn đã đặt là vĩnh viễn" },
+  "lang-nha-bac": { status: "chan", note: "Trăng tròn (nội tại, giải giới thì tắt); Thủ lĩnh là skill chủ động" },
   "tieu-quy-tinh-nghich": { status: "chan", note: "Rình rập: impAwake bỏ qua quái bị giải giới (passiveOff); choáng vẫn chạy" },
   "robot-mini": { status: "chan", note: "Cứu bồ chạy lúc vào sân (settleRescue), lúc đó chưa thể bị giải giới" },
   "thien-su-vo-hinh": { status: "chan", note: "Khoá 1 (monKeywords), Mũi tên thiên sứ (rút lá)" },

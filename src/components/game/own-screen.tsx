@@ -247,6 +247,7 @@ export function SheetShell({
                 onClick={onArt}
               >
                 {card}
+                {onArt ? <img className="msheet-fanimg" src="/ui/card-fan.webp" alt="" draggable={false} /> : null}
               </div>
             </div>
           ) : null}

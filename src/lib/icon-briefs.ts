@@ -138,6 +138,13 @@ function lines(at: SkillAt): string[] {
       const amount = num(t, /gây\s*(\d+)\s*sát thương/, 6) + num(t, /gây thêm\s*(\d+)\s*sát thương/, 4) * Math.floor(Math.max(0, charge - 2) / 2);
       return [deal(blow(mon, spellOnly(amount)))];
     }
+    // Dòng tóm tắt Lang Nha Bạc: Claude viết, CHỜ chủ game duyệt (04/12).
+    case "lang-nha-bac":
+      return name === "Trăng tròn"
+        ? ["{sheet-turn|Khi lao lên tấn công}, tăng cho {sheet-hp|chính nó} thêm 2 công trong 3 lượt", "{sheet-hp|Quái đồng minh} có công thấp hơn nó được thêm 1 công trong 3 lượt"]
+        : name === "Thủ lĩnh"
+          ? ["Gọi ra 2 Sói con (ưu tiên hàng trước)", "Trăng tròn trong cùng lượt đó không tốn thêm mana"]
+          : [];
     // Dòng tóm tắt Lắp ghép: Claude viết, CHỜ chủ game duyệt (01/12).
     case "robot-mini":
       return name === "Lắp ghép" ? ["Gắn vào 1 Long thần hoàn trên sân, cho nó thêm 1 công và 1 máu", "Trong lúc gắn, Robot mini không hành động được", "Long thần rời sân thì Robot mini về tay"] : [];

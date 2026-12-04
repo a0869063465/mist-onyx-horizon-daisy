@@ -658,6 +658,19 @@ export const MONSTERS: MonsterCard[] = [
     "since": "2026-12-03"
   },
   {
+    "id": "lang-nha-bac",
+    "name": "Lang Nha Bạc",
+    "stars": 2,
+    "gems": 0,
+    "skill": "__**Trăng tròn**__\n(nội tại): khi lao lên tấn công thì tiêu hao 1 mana, tăng công cho chính nó thêm 2 trong 3 lượt. Quái đồng minh có công thấp hơn nó được +1 công.\n\n__**Thủ lĩnh**__\n(phép chậm): 2 mana, gọi ra 2 Sói con (ưu tiên hàng trước).\nKhi đó dùng Trăng tròn trong cùng lượt thì không tốn thêm mana.",
+    "atk": 2,
+    "def": 0,
+    "mdef": 0,
+    "hp": 3,
+    "art": "lang-nha-bac",
+    "since": "2026-12-04"
+  },
+  {
     "id": "rong-doi-quy",
     "name": "Rồng dơi quỷ",
     "stars": 1,
@@ -1101,6 +1114,18 @@ export const FORMS: MonsterCard[] = [
     "hp": 4,
     "art": "ken-ngai",
     "still": true
+  },
+  {
+    "id": "soi-con",
+    "name": "Sói con",
+    "stars": 1,
+    "gems": 0,
+    "skill": "",
+    "atk": 1,
+    "def": 0,
+    "mdef": 0,
+    "hp": 1,
+    "art": "soi-con"
   },
   {
     "id": "chan-ken",
