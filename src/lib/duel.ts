@@ -20,7 +20,7 @@ import { findFusion, findKnightFusion, hexBonus, isHexer, setFusions, type FuseM
 import { envFavors, SANCTUARY_GUARDED, SEA_KINDS } from "./env-kinds.ts";
 import { plainCopy } from "./copy-mark.ts";
 import { keywordsOf, type KeywordId } from "./keywords.ts";
-import { spellSpeed } from "./spell-kinds.ts";
+import { spellKind, spellSpeed } from "./spell-kinds.ts";
 import { FOG_ENV, HIDE_FEE, LURK_ROUNDS, LURK_WAKE } from "./hidden-kinds.ts";
 import type { DecisionLook, EventTarget, HitNote, LookOption, MatchEvent } from "./match-history.ts";
 
@@ -193,6 +193,9 @@ export type FieldMon = {
   /** Trăng tròn của Lang Nha Bạc (chủ game 04/12): mỗi lần kích là một lớp riêng, `n` công (+2 cho chính nó, +1 cho đồng
    *  minh), `left` số lượt chung còn lại; hết lượt thì lớp đó mất. Cộng dồn. */
   moon?: Array<{ n: number; left: number }>;
+  /** Giáp thép của Tê giáp phi thú (chủ game 04/12): `n` lần kích trong lượt chung này (mỗi lần +2 thủ, +2 thủ phép, +2 máu
+   *  tối đa), `refund` mana chờ hoàn khi chuỗi nổ xong mà còn sống, `seen` các flow đã kích trong chuỗi đang mở. */
+  plate?: { n: number; refund: number; seen: string[] };
   /** Lang Nha Bạc: người chơi vừa trả lời bảng Trăng tròn trước khi lao lên (true = Có, false = Không). Đòn đánh dùng xong
    *  thì xoá. */
   moonPick?: boolean;
@@ -1248,7 +1251,7 @@ function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
   const flashed = booms.length
     ? { ...dodged, boom: { id: (before.boom?.id ?? 0) + 1, uids: [...new Set(booms.map((row) => row.uid))], to: Object.fromEntries(booms.flatMap((row) => (row.to ? [[row.uid, row.to] as const] : []))) } }
     : dodged;
-  let after = settleImp(before, settleTome(before, settleDock(settleFoil(settleSigils(before, withHoly(before, settleRescue(before, settleDragonCards(settleDragon(before, settleKin(settleRhino(settleWileCards(settleBlockLock(settleBird(settleWit(before, wearStones(settleMult(before, markTraps(before, markRites(before, settleLurk(markLurk(before, settleDisarm(settleBox(settleHoly(flashed))), event)), event), event)))))))), event.kind === "end-turn"))))))))), event);
+  let after = settlePlate(settleImp(before, settleTome(before, settleDock(settleFoil(settleSigils(before, withHoly(before, settleRescue(before, settleDragonCards(settleDragon(before, settleKin(settleRhino(settleWileCards(settleBlockLock(settleBird(settleWit(before, wearStones(settleMult(before, markTraps(before, markRites(before, settleLurk(markLurk(before, settleDisarm(settleBox(settleHoly(flashed))), event)), event), event)))))))), event.kind === "end-turn"))))))))), event));
   // Nội tại kích hoạt trong các bước settle* ở trên (Long thần hoàn đủ 3 sao…) cũng loé ngay trong việc này.
   after = withFlash(before, after);
   if (strikeEvent(before, event) && !after.struck) after = { ...after, struck: true };
@@ -2876,7 +2879,7 @@ const DISARM_KEEP = [
   "cardId", "atk", "def", "mdef", "maxHp", "stance", "stanceUsed", "clockLeft", "raised", "buff", "blessAtk", "blessDmg",
   "blessDef", "blessMdef", "tempGuard", "nextDef", "clash", "horn", "hornNew", "gaze", "bolt", "lava", "armor", "envArmor",
   "envHp", "envSkill", "skillUp", "tome", "stored", "aegis", "spellWard", "veil", "oath", "oathBack", "guarding", "oathShot",
-  "cover", "level", "kGuard", "beauty", "cheer", "fury", "guise", "dragonBoost", "moon",
+  "cover", "level", "kGuard", "beauty", "cheer", "fury", "guise", "dragonBoost", "moon", "plate",
 ] as const satisfies ReadonlyArray<keyof FieldMon>;
 
 /** Bộ đồ của đòn đã phóng (sừng, tia, khiên, lời chúc, thanh gươm): giữ tới khi đòn đó nổ xong, rồi mới gỡ. */
@@ -2919,7 +2922,7 @@ export function cannotAct(mon: FieldMon | null | undefined): boolean {
 }
 
 function canIntercept(mon: FieldMon | null, committed = false): mon is FieldMon {
-  if (!mon || mon.noBlock || mon.row === "back" || mon.cage || (mon.path ?? 0) > 0 || hexLocked(mon) || mon.fuseRest != null) return false;
+  if (!mon || mon.noBlock || (mon.row === "back" && !flyer(mon)) || mon.cage || (mon.path ?? 0) > 0 || hexLocked(mon) || mon.fuseRest != null) return false;
   if ((held(mon) || mon.stun > 0) && !(committed && mon.guarding)) return false;
   if (!committed && mon.dim) return false;
   return true;
@@ -6773,7 +6776,8 @@ function assignBlockCore(state: Duel, blockerUid: string, withSkill = false, bra
     const hits = spreadHits(state);
     if (!hits || hits.length < 2) return note(state, "Chỉ chặn từng nhánh khi kỹ năng trúng nhiều mục tiêu.");
     if (!hits.includes(branch)) return note(state, "Nhánh này không trúng ai.");
-    const covered = branch === `face:${defender}` || state.players[defender].field.some((mon) => mon?.uid === branch && mon.row === "back");
+    const flying = flyer(state.players[defender].field.find((mon) => mon?.uid === blockerUid) ?? null);
+    const covered = branch === `face:${defender}` || state.players[defender].field.some((mon) => mon?.uid === branch && (mon.row === "back" || flying));
     if (!covered) return note(state, "Quái chỉ chặn đòn vào người chơi hoặc vào hàng sau.");
     if (state.players[defender].field.some((mon) => mon?.uid === branch && mon.noCover)) return note(state, "Quái này không được che chắn.");
     if (hits.includes(blockerUid)) return note(state, "Quái đang bị nhắm không chặn hộ được.");
@@ -6796,12 +6800,15 @@ function assignBlockCore(state: Duel, blockerUid: string, withSkill = false, bra
   if (!branch && !faceShot && pending?.kind !== "face") {
     const victim = aim ? state.players[defender].field.find((mon) => mon?.uid === aim) ?? null : null;
     if (!victim) return note(state, "Quái chỉ chặn đòn đánh vào người hoặc vào hàng sau.");
-    if (victim.row !== "back") return note(state, "Đánh vào hàng trước thì không ai chặn hộ được.");
+    if (victim.uid === blockerUid) return note(state, "Quái đang bị nhắm không chặn hộ được.");
+    if (victim.row !== "back" && !flyer(state.players[defender].field.find((mon) => mon?.uid === blockerUid) ?? null)) return note(state, "Đánh vào hàng trước thì không ai chặn hộ được.");
     if (victim.noCover) return note(state, "Quái này không được che chắn.");
   }
   const you = state.players[defender];
   const blocker = you.field.find((mon) => mon?.uid === blockerUid) ?? null;
-  if (blocker?.row === "back") return note(state, "Quái hàng sau không chặn được.");
+  // Phi thú (chủ game 04/12): Tê giáp phi thú đứng hàng sau vẫn bay đỡ cho quái đồng minh (đứng yên ô cũ), không đỡ cho người chơi.
+  const toFace = faceShot || pending?.kind === "face" || Boolean(branch?.startsWith("face:"));
+  if (blocker?.row === "back" && (toFace || !flyer(blocker))) return note(state, "Quái hàng sau không chặn được.");
   if (!blocker || blocker.dim || blocker.cardId === "chan-ken" || held(blocker) || hexLocked(blocker) || blocker.noBlock || (blocker.path ?? 0) > 0) return note(state, "Quái này không chặn được");
   const barred = keywordBarred(state, defender, blocker);
   if (barred) return note(state, barred);
@@ -12982,7 +12989,7 @@ function rewindAlly(state: Duel, side: Side, uid: string): Duel | null {
 }
 
 function stampTurn(start: Duel): Duel {
-  const state = fadeTick(phoenixTick(dropSisterTemps(aegisTick(moonTick(rallyTick(beautyTick(reviveTick(dropSprings(dropShields(start))))))))));
+  const state = dropPlates(fadeTick(phoenixTick(dropSisterTemps(aegisTick(moonTick(rallyTick(beautyTick(reviveTick(dropSprings(dropShields(start)))))))))));
   const now: NonNullable<Duel["now"]> = {};
   for (const team of state.players) {
     team.field.forEach((mon, slot) => {
@@ -16828,4 +16835,123 @@ function settleTome(before: Duel, after: Duel): Duel {
   const now = after.pending;
   if (now && (((now.kind === "beam" || now.kind === "gnaw-skill") && now.caster === uid) || (now.kind === "face" && now.skill && now.attacker === uid))) return after;
   return spendTome(before, after, uid, chained ? chained.target ?? null : null);
+}
+
+/**
+ * Tê giáp phi thú (chủ game 04/12).
+ * Phi thú (nội tại): bay đỡ đòn cho bất kỳ quái đồng minh nào, kể cả quái hàng trước; đứng hàng sau vẫn đỡ cho quái (giữ ô
+ * cũ), không đỡ cho người chơi (đỡ cho người chơi theo luật chặn chung: chỉ khi đứng hàng trước).
+ * Giáp thép (nội tại): bị 1 flow sát thương (đánh tay, skill, phép) nhắm vào thì tự trừ 1 mana của chủ, +2 thủ, +2 thủ phép,
+ * +2 máu (tối đa và hiện tại) đến hết lượt chung; chuỗi nổ xong mà còn sống thì hoàn mana đó. Hết mana thì không kích.
+ */
+export const PLATE_BEAST = "te-giap-phi-thu";
+const PLATE_GAIN = 2;
+
+function flyer(mon: FieldMon | null | undefined): boolean {
+  return Boolean(mon && mon.cardId === PLATE_BEAST && mon.hp > 0 && !passiveOff(mon));
+}
+
+/** Flow đang chờ có gây sát thương không: đánh tay, skill gây sát thương, phép nhóm Sát thương. */
+function plateHarm(state: Duel): boolean {
+  const pending = state.pending;
+  if (!pending) return false;
+  if (pending.kind === "melee" || pending.kind === "gnaw" || pending.kind === "gnaw-skill" || pending.kind === "face") return true;
+  if (pending.kind === "beam") return !pending.back && harmSkill(ownerCard(state, pending.caster), pending.index);
+  if (pending.kind === "spell") return spellKind(pending.cardId).key === "harm";
+  return false;
+}
+
+/** Khoá nhận diện flow đang chờ, để mỗi flow chỉ kích Giáp thép 1 lần. */
+function plateKey(pending: NonNullable<Pending>): string {
+  if (pending.kind === "melee" || pending.kind === "gnaw") return `${pending.kind}:${pending.attacker}:${pending.defender}`;
+  if (pending.kind === "face") return `face:${pending.attacker}`;
+  if (pending.kind === "gnaw-skill") return `gnaw-skill:${pending.caster}:${pending.target}:${pending.index}`;
+  if (pending.kind === "beam") return `beam:${pending.caster}:${pending.index}:${pending.target ?? ""}`;
+  if (pending.kind === "spell") return `spell:${pending.owner}:${pending.cardId}:${pending.target ?? ""}`;
+  return pending.kind;
+}
+
+/** Quái bị flow đang chờ nhắm tới, kể cả các nhánh của skill trúng nhiều mục tiêu. */
+function plateAimed(state: Duel): Set<string> {
+  const out = new Set(heartAimed(state));
+  if (state.pending?.kind === "beam") {
+    const was = listingChoices;
+    const booms = boomSeen.length;
+    const holy = holySeen.length;
+    listingChoices = true;
+    try {
+      for (const hit of spreadHits(state) ?? []) if (!hit.startsWith("face:")) out.add(hit);
+    } finally {
+      listingChoices = was;
+      boomSeen.length = booms;
+      holySeen.length = holy;
+    }
+  }
+  return out;
+}
+
+function settlePlate(state: Duel): Duel {
+  if (!state.players.some((player) => player.field.some((mon) => mon?.cardId === PLATE_BEAST || mon?.plate))) return state;
+  const open = state.step === "respond" && Boolean(state.hold) && Boolean(state.pending) && !state.hold?.stage && state.winner === null;
+  let next = state;
+  if (open && plateHarm(state)) {
+    const key = plateKey(state.pending!);
+    const aimed = plateAimed(state);
+    for (const side of [0, 1] as const) {
+      for (const mon of next.players[side].field) {
+        if (!mon || mon.cardId !== PLATE_BEAST || mon.hp <= 0 || passiveOff(mon) || !aimed.has(mon.uid)) continue;
+        if (mon.plate?.seen.includes(key)) continue;
+        const owner = next.players[side];
+        const paid = pay(owner, 1);
+        const plate = mon.plate ?? { n: 0, refund: 0, seen: [] };
+        if (!paid) {
+          const body: FieldMon = { ...mon, plate: { ...plate, seen: [...plate.seen, key] } };
+          next = patch(next, side, { ...owner, field: owner.field.map((unit) => (unit?.uid === mon.uid ? body : unit)) as Player["field"] });
+          continue;
+        }
+        const cap = mon.maxHp || mon.hp;
+        const body: FieldMon = {
+          ...mon,
+          def: mon.def + PLATE_GAIN,
+          mdef: mon.mdef + PLATE_GAIN,
+          maxHp: cap + PLATE_GAIN,
+          hp: mon.hp + PLATE_GAIN,
+          plate: { n: plate.n + 1, refund: plate.refund + 1, seen: [...plate.seen, key] },
+        };
+        next = patch(next, side, { ...paid, field: paid.field.map((unit) => (unit?.uid === mon.uid ? body : unit)) as Player["field"] });
+        flashMon(mon.uid);
+        next = note(next, `Giáp thép: ${cardOf(mon).name} tiêu hao 1 mana, được +${PLATE_GAIN} thủ, +${PLATE_GAIN} thủ phép và +${PLATE_GAIN} máu đến hết lượt.`, "info");
+      }
+    }
+    return next;
+  }
+  if (open) return next;
+  // Chuỗi đã nổ xong: Tê giáp phi thú còn sống thì nhận lại mana đã tiêu hao.
+  for (const side of [0, 1] as const) {
+    const player = next.players[side];
+    const due = player.field.filter((mon): mon is FieldMon => Boolean(mon?.plate && (mon.plate.refund > 0 || mon.plate.seen.length)));
+    if (!due.length) continue;
+    const back = due.reduce((sum, mon) => sum + (mon.hp > 0 ? mon.plate!.refund : 0), 0);
+    const field = player.field.map((mon) => (mon?.plate && due.includes(mon) ? { ...mon, plate: { ...mon.plate, refund: 0, seen: [] } } : mon)) as Player["field"];
+    next = patch(next, side, { ...player, field, orb: player.orb + back });
+    if (back > 0) next = note(next, `Giáp thép: ${sideName(side)} nhận lại ${back} mana.`, "info");
+  }
+  return next;
+}
+
+/** Hết lượt chung: Giáp thép mất (thủ, thủ phép, máu tối đa trở lại; máu hiện tại không vượt máu tối đa). */
+function dropPlates(state: Duel): Duel {
+  let next = state;
+  for (const side of [0, 1] as const) {
+    const player = next.players[side];
+    if (!player.field.some((mon) => mon?.plate)) continue;
+    const field = player.field.map((mon) => {
+      if (!mon?.plate) return mon;
+      const cut = mon.plate.n * PLATE_GAIN;
+      const maxHp = Math.max(1, (mon.maxHp || mon.hp) - cut);
+      return { ...mon, plate: undefined, def: Math.max(0, mon.def - cut), mdef: Math.max(0, mon.mdef - cut), maxHp, hp: Math.min(mon.hp, maxHp) };
+    }) as Player["field"];
+    next = patch(next, side, { ...player, field });
+  }
+  return next;
 }
