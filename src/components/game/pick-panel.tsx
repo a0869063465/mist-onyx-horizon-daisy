@@ -17,7 +17,9 @@ export const pickFly: { you: { rect: DOMRect; at: number } | null; foe: { rect: 
 export const PICK_FLY_MS = 2500;
 
 /** Giây để chọn mặc định (như bảng Bài khởi đầu); hết giờ thì `onTimeout`. Bảng cần nghĩ lâu đặt `seconds` riêng. */
-const LIMIT = 20;
+const LIMIT = 60;
+/** Ấn giữ một lá trong bảng chọn bao lâu (ms) thì mở bảng đầy đủ của lá (chủ game 04/12; Android mặc định khoảng 500). */
+export const PICK_HOLD_MS = 500;
 
 /**
  * Bảng chọn 1 lá chung (chủ game 26/11): Giảo hoạt của Harpie Lady, Hồi sinh quái thú. Dựng theo khuôn bảng Bài khởi đầu
@@ -44,6 +46,7 @@ export function PickPanel({
   seconds = LIMIT,
   subOf,
   note,
+  onHold,
 }: {
   cards: PickCard[];
   mine?: boolean;
@@ -76,6 +79,8 @@ export function PickPanel({
   subOf?: (keys: string[]) => string;
   /** Mô tả tóm tắt của lá chọn gần nhất, hiện giữa hai hàng lá (nhiều skill thì bấm khung để đổi skill); không có thì ẩn. */
   note?: (key: string) => PickNote[] | null | undefined;
+  /** Ấn giữ một lá (nửa giây) thì gọi hàm này mở bảng đầy đủ (mức 3); lá không bị chọn. */
+  onHold?: (key: string) => void;
 }) {
   const [chosen, setChosen] = useState<string[]>(preset ? [preset] : []);
   const cap = Math.max(need, max ?? need);
@@ -123,7 +128,26 @@ export function PickPanel({
     return () => window.clearInterval(timer);
   }, [mine]);
 
+  // Ấn giữ: hẹn giờ lúc đặt tay, đủ giờ thì mở bảng đầy đủ và nuốt cú bấm kế (không chọn lá).
+  const hold = useRef<{ timer: number; fired: boolean } | null>(null);
+  const holdOff = () => {
+    if (hold.current) window.clearTimeout(hold.current.timer);
+  };
+  const holdOn = (key: string) => {
+    if (!mine || !onHold) return;
+    holdOff();
+    const state = { timer: 0, fired: false };
+    state.timer = window.setTimeout(() => {
+      state.fired = true;
+      onHold(key);
+    }, PICK_HOLD_MS);
+    hold.current = state;
+  };
   const choose = (key: string) => {
+    if (hold.current?.fired) {
+      hold.current = null;
+      return;
+    }
     if (!mine || done.current) return;
     const now = pickedRef.current;
     const on = now.includes(key);
@@ -164,7 +188,7 @@ export function PickPanel({
           const dim = mine && (single || (multi && !marked && (chosen.length >= cap || Boolean(blocked?.(chosen, card.key)))));
           return (
             <div key={card.key} className={`pk-slot${marked ? " is-marked" : ""}${dim ? " is-dim" : ""}`}>
-              <button type="button" className="pk-card" disabled={!mine || Boolean(blocked?.([], card.key))} onClick={() => choose(card.key)}>
+              <button type="button" className="pk-card" disabled={!mine || Boolean(blocked?.([], card.key))} onClick={() => choose(card.key)} onPointerDown={() => holdOn(card.key)} onPointerUp={holdOff} onPointerLeave={holdOff} onPointerCancel={holdOff} onContextMenu={(event) => onHold && event.preventDefault()}>
                 {mine || foeSees ? <span className="pk-face">{card.face}</span> : <img className="pk-back" src="/ui/card-back-foe.webp" alt="" draggable={false} />}
               </button>
             </div>
@@ -174,7 +198,7 @@ export function PickPanel({
         const cut = many ? Math.ceil(cards.length / 2) : 3;
         const rowA = cards.slice(0, cut);
         const rowB = cards.slice(cut);
-        const row = (list: PickCard[], cls: string) => (list.length ? <div className={`pk-row ${cls}`}>{list.map(slot)}</div> : null);
+        const row = (list: PickCard[], cls: string) => (list.length ? <div className={`pk-row ${cls}${!many && list.length < 3 ? ` is-n${list.length}` : ""}`}>{list.map(slot)}</div> : null);
         const cur = notes.length ? notes[Math.min(skillAt, notes.length - 1)]! : null;
         const box = cur ? (
           <div className="act-note pk-note" style={{ "--note": cur.tone ?? "#ffd27a" } as CSSProperties} role="button" tabIndex={0} onClick={() => notes.length > 1 && setSkillAt((at) => (at + 1) % notes.length)}>

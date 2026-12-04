@@ -7,7 +7,7 @@ import { tr } from "@/lib/i18n";
 export type OpenerCard = { key: string; face: ReactNode; can: boolean };
 
 /** Seconds to choose (chủ game 22/10, câu 6); when they run out, the cards marked so far are replaced. */
-const LIMIT = 20;
+const LIMIT = 60;
 /** The replaced cards flip and fly back to the pile, then the new ones fly out and flip up (ms). */
 const OUT = 700;
 const IN = 750;
