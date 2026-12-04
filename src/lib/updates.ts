@@ -1269,6 +1269,7 @@ export const PENDING_NOTES: string[] = [
   "Thêm phép ngoài giao tranh Bí kíp ma thuật (0 mana, độ bền 2 lần dùng): chọn 1 quái đồng minh có kỹ năng gây sát thương, kỹ năng gây sát thương kế tiếp của nó được thêm 3 sát thương phép, nếu hạ được mục tiêu thì bạn rút 1 lá bài.",
   "Thêm quái 4 sao Nhà ảo thuật bóng tối. Phép thuật bóng đêm: quái trúng Quả cầu bóng tối bị đánh dấu 5 lượt, nhận sát thương phép thì chịu thêm 160% rồi dấu mất. Quả cầu bóng tối tốn 1 mana, 5 sát thương phép, bị kháng phép chặn hết thì thủ phép của quái đó về 0 trong 5 lượt. Nghi thức hiến tế 2 quái 1–2 sao, Nhà ảo thuật rời sân, Vùng hỗn mang đếm từ 6 về 0.",
   "Thêm quái 5 sao Nhà ảo thuật hỗn mang, xuất hiện khi Nghi thức đếm hết, hoặc sớm hơn nếu bạn hiến tế thêm 1 quái khi số đếm còn 1. Liên hoàn hắc thuật: 3 đợt, mỗi đợt 3 sát thương phép lên 1 mục tiêu, quái gục trước khi hết 3 đợt thì quả còn lại bay vào người chơi với 160%.",
+  "Kiếm sĩ lửa thiêng hỏi Truy cùng diệt tận và Đòn cuối ngay sau khi hạ quái, trước khi sang lượt đối thủ, và bảng chọn hiện đúng quái đối thủ.",
 ];
 
 function remarkOf(notes: string[]) {

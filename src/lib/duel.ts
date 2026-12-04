@@ -4031,7 +4031,9 @@ function settled(state: Duel): boolean {
     !state.preyAsk &&
     !state.reel &&
     !state.wheel &&
-    !state.lurkAsk
+    !state.lurkAsk &&
+    !state.echo &&
+    !state.last
   );
 }
 
@@ -4049,7 +4051,7 @@ function yieldTurn(state: Duel): Duel {
 
 /** Xong hẳn, chỉ còn câu hỏi Giảo hoạt hoặc tiến hoá của Harpie Lady đang chờ. */
 function birdWaits(state: Duel): boolean {
-  return Boolean(state.wileAsk?.length || state.dragonAsk?.length || state.rescueAsk?.length || state.birdAsk || state.rhinoAsk || state.sanganAsk) && settled({ ...state, wileAsk: null, dragonAsk: null, rescueAsk: null, birdAsk: null, rhinoAsk: null, sanganAsk: null });
+  return Boolean(state.wileAsk?.length || state.dragonAsk?.length || state.rescueAsk?.length || state.birdAsk || state.rhinoAsk || state.sanganAsk || state.echo || state.last) && settled({ ...state, wileAsk: null, dragonAsk: null, rescueAsk: null, birdAsk: null, rhinoAsk: null, sanganAsk: null, echo: null, last: null });
 }
 
 /** Trả lời xong câu hỏi của Harpie Lady: việc trước đó lẽ ra nhường quyền thì giờ nhường. */
@@ -12400,6 +12402,8 @@ function armEcho(state: Duel, uid: string): Duel {
   const mon = [...state.players[0].field, ...state.players[1].field].find((unit) => unit?.uid === uid);
   const bite = mon ? followBite(mon.cardId) : 2;
   if (!mon || mon.hp <= bite) return { ...state, echo: null };
+  // Máy không có bảng hỏi Truy cùng diệt tận: không mở, khỏi kẹt lượt.
+  if (state.mode === "ai" && swordSide(state, uid) === 1) return { ...state, echo: null };
   return { ...state, echo: uid };
 }
 
@@ -12409,21 +12413,27 @@ function armLast(state: Duel, uid: string): Duel {
   const side = (state.players[0].field.some((unit) => unit?.uid === uid) ? 0 : 1) as Side;
   const cost = lastStrike(mon.cardId);
   if (mon.hp <= cost.hp || state.players[side].orb < cost.mana) return { ...state, last: null };
+  if (state.mode === "ai" && side === 1) return { ...state, last: null };
   return { ...state, last: uid };
+}
+
+/** Phe của Kiếm sĩ đang chờ đánh thêm (Truy cùng diệt tận / Đòn cuối): chủ lá, không phải người đang giữ lượt. */
+function swordSide(state: Duel, uid: string): Side {
+  return (state.players[0].field.some((unit) => unit?.uid === uid) ? 0 : 1) as Side;
 }
 
 export function swordFollow(state: Duel, targetUid: string | null, committed = false): Duel {
   const uid = state.echo;
   if (!uid || state.winner) return state;
   if (!committed && state.step !== "main") return state;
-  const side = state.turn;
+  const side = swordSide(state, uid);
   const foe = (1 - side) as Side;
-  if (!targetUid) return note({ ...state, echo: null }, `${monsterCard("kiem-si-lua-thieng")?.name ?? ""} không đánh thêm`);
+  if (!targetUid) return payYield(note({ ...state, echo: null }, `${monsterCard("kiem-si-lua-thieng")?.name ?? ""} không đánh thêm`));
   const you = state.players[side];
   const mon = you.field.find((unit) => unit?.uid === uid) ?? null;
-  if (!mon) return { ...state, echo: null };
+  if (!mon) return payYield({ ...state, echo: null });
   const bite = followBite(mon.cardId);
-  if (mon.hp <= bite) return note({ ...state, echo: null }, `Không đủ máu. Truy cùng diệt tận sẽ khiến ${cardOf(mon).name} mất mạng.`);
+  if (mon.hp <= bite) return payYield(note({ ...state, echo: null }, `Không đủ máu. Truy cùng diệt tận sẽ khiến ${cardOf(mon).name} mất mạng.`));
   const them = state.players[foe];
   const aimed = shuntUid(them.field, redirectCover(them.field, targetUid));
   const target = them.field.find((unit) => unit?.uid === aimed) ?? null;
@@ -12435,28 +12445,28 @@ export function swordFollow(state: Duel, targetUid: string | null, committed = f
   let next = patch({ ...state, echo: null }, side, dropDead({ ...you, field: yourField }));
   next = patch(next, foe, settleCocoon(dropDead({ ...them, field: foeField })));
   next = note(next, `${castName(mon.cardId, 8)} tiêu thêm ${bite} máu, gây ${spellLanded(target, amount, them.field, mon)} sát thương phép`, "spell");
-  return armLast(next, uid);
+  return payYield(armLast(next, uid));
 }
 
 export function swordLast(state: Duel, targetUid: string | null, committed = false): Duel {
   const uid = state.last;
   if (!uid || state.winner) return state;
   if (!committed && state.step !== "main") return state;
-  const side = state.turn;
+  const side = swordSide(state, uid);
   const foe = (1 - side) as Side;
   const you = state.players[side];
   const mon = you.field.find((unit) => unit?.uid === uid) ?? null;
-  if (!targetUid) return note({ ...state, last: null }, `${mon ? cardOf(mon).name : ""} không đánh thêm`);
-  if (!mon) return { ...state, last: null };
+  if (!targetUid) return payYield(note({ ...state, last: null }, `${mon ? cardOf(mon).name : ""} không đánh thêm`));
+  if (!mon) return payYield({ ...state, last: null });
   const cost = lastStrike(mon.cardId);
-  if (mon.hp <= cost.hp) return note({ ...state, last: null }, `Không đủ máu. Hoả thần long sẽ khiến ${cardOf(mon).name} mất mạng.`);
+  if (mon.hp <= cost.hp) return payYield(note({ ...state, last: null }, `Không đủ máu. Hoả thần long sẽ khiến ${cardOf(mon).name} mất mạng.`));
   const them = state.players[foe];
   const aimed = shuntUid(them.field, redirectCover(them.field, targetUid));
   const target = them.field.find((unit) => unit?.uid === aimed) ?? null;
   if (!target) return note(state, "Chọn một quái đối thủ");
   if (!committed) return beginHold(state, { kind: "beam", caster: uid, target: aimed, index: 9 }, `${cardOf(mon).name} dùng ${castName(mon.cardId, 9)} lên ${cardOf(target).name}.`);
   const paid = pay(you, cost.mana);
-  if (!paid) return note({ ...state, last: null }, "Cần 1 mana.");
+  if (!paid) return payYield(note({ ...state, last: null }, "Cần 1 mana."));
   const pack = shaveHex(mon, { spell: cost.spell, phys: 0, tru: cost.tru });
   const truRaw = outgoing(mon, pack.tru) + charmDamage;
   const truNow = scaly(target) ? third(truRaw) : outgoing(mon, pack.tru);
@@ -12468,7 +12478,7 @@ export function swordLast(state: Duel, targetUid: string | null, committed = fal
   const foeField = them.field.map((unit) => (unit?.uid === target.uid ? burned : unit));
   let next = patch({ ...state, last: null }, side, dropDead({ ...paid, field: yourField }));
   next = patch(next, foe, settleCocoon(dropDead({ ...them, field: foeField })));
-  return note(next, `${castName(mon.cardId, 9)} tiêu ${cost.hp} máu và ${cost.mana} mana, gây ${spellShown} sát thương phép và ${truDealt} sát thương chuẩn`, "spell");
+  return payYield(note(next, `${castName(mon.cardId, 9)} tiêu ${cost.hp} máu và ${cost.mana} mana, gây ${spellShown} sát thương phép và ${truDealt} sát thương chuẩn`, "spell"));
 }
 
 export function setCover(state: Duel, uid: string, on: boolean): Duel {
