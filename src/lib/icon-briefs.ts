@@ -140,7 +140,7 @@ function lines(at: SkillAt): string[] {
       return name === "Lắp ghép" ? ["Gắn vào 1 Long thần hoàn trên sân, cho nó thêm 1 công và 1 máu", "Trong lúc gắn, Robot mini không hành động được", "Long thần rời sân thì Robot mini về tay"] : [];
     case "dieu-long-nho":
       return name === "Điểu long ấn" ? ["Chim hoặc rồng đồng minh triệu hồi sau đó kích ấn", "Thu lại 1 mana", "Và ban cho quái đó 1 công và 1 sát thương kỹ năng vĩnh viễn"] : [];
-    // Dòng tóm tắt Hung hăng: Claude viết, CHỜ chủ game duyệt (04/12).
+    // Dòng tóm tắt Hung hăng: Claude viết, chủ game đã duyệt (04/12).
     case "tieu-quy-co-sung":
       return name === "Hung hăng" ? ["Mỗi lần ra đòn, nhận 1 công và 1 máu tối đa trong 3 lượt", "Ra đòn lần nữa trong 3 lượt đó thì chỉ số trở thành vĩnh viễn", "Và bạn nhận 1 mana"] : [];
     case "cuc-bong-ma-quai":
