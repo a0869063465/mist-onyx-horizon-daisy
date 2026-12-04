@@ -711,19 +711,6 @@ export const MONSTERS: MonsterCard[] = [
     "since": "2026-12-04"
   },
   {
-    "id": "nha-ao-thuat-hon-mang",
-    "name": "Nhà ảo thuật hỗn mang",
-    "stars": 5,
-    "gems": 0,
-    "skill": "__**Phép thuật bóng tối tối thượng**__\nMỗi đợt sát thương đánh dấu mục tiêu. Đợt sau nổ dấu trước gây 160% rồi đánh dấu lại.\n\n__**Liên hoàn hắc thuật**__\nTiêu hao 1 mana, 3 đợt quả cầu bóng tối, mỗi đợt 3 sát thương phép lên 1 mục tiêu. Nếu quái chết trước khi hết 3 đợt thì quả còn lại bay vào người chơi với 160%.",
-    "atk": 2,
-    "def": 0,
-    "mdef": 0,
-    "hp": 5,
-    "art": "nha-ao-thuat-hon-mang",
-    "since": "2026-12-04"
-  },
-  {
     "id": "tieu-quy-co-sung",
     "name": "Tiểu quỷ có sừng",
     "stars": 1,
@@ -1265,7 +1252,20 @@ export const FORMS: MonsterCard[] = [
     "mdef": 2,
     "hp": 5,
     "art": "te-giac-3"
-  }
+  },
+  {
+    "id": "nha-ao-thuat-hon-mang",
+    "name": "Nhà ảo thuật hỗn mang",
+    "stars": 5,
+    "gems": 0,
+    "skill": "__**Phép thuật bóng tối tối thượng**__\nMỗi đợt sát thương đánh dấu mục tiêu. Đợt sau nổ dấu trước gây 160% rồi đánh dấu lại.\n\n__**Liên hoàn hắc thuật**__\nTiêu hao 1 mana, 3 đợt quả cầu bóng tối, mỗi đợt 3 sát thương phép lên 1 mục tiêu. Nếu quái chết trước khi hết 3 đợt thì quả còn lại bay vào người chơi với 160%.",
+    "atk": 2,
+    "def": 0,
+    "mdef": 0,
+    "hp": 5,
+    "art": "nha-ao-thuat-hon-mang",
+    "since": "2026-12-04"
+  },
 ];
 
 export const DECK_NOTES: Record<string, string> = {

@@ -17,7 +17,7 @@ import {
   type CardSet,
 } from "@/lib/collection";
 import { tr } from "@/lib/i18n";
-import { ownedIds } from "@/lib/shop";
+import { ownedIds, useStars } from "@/lib/shop";
 import { markQuiet, peekSheetBack, SHEET_BACK_EVENT, takeSheetBack } from "@/lib/sheet-return";
 
 /**
@@ -29,6 +29,9 @@ export function AlbumTab() {
   const list = useMemo(() => shelfAlbums(), []);
   const sets = useMemo(() => cardSets(), []);
   const [owned, setOwned] = useState(() => collectionOwned(ownedIds()));
+  // Mua/thuê lá trong bảng lá trừ sao: đọc lại lá sở hữu để album sáng ngay.
+  const stars = useStars();
+  useEffect(() => setOwned(collectionOwned(ownedIds())), [stars]);
   const [seen, setSeen] = useState(() => loadAlbumSeen());
   const [claimed, setClaimed] = useState(() => claimedSets());
   const [open, setOpen] = useState<{ album: Album; from: DOMRect | null; fresh: string[]; sheet?: string; index?: number } | null>(

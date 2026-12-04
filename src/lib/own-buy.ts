@@ -11,15 +11,16 @@ export function hasRoom(id: string): boolean {
 /** Mua vĩnh viễn một bản (chủ game 01/12): trừ sao, thêm 1 bản vào kho. Trả false nếu thiếu sao hoặc đủ bản. */
 export function buyCopy(id: string, price: number): boolean {
   if (!hasRoom(id) || starCount() < price) return false;
-  addStars(-price);
+  // Ghi lá trước khi trừ sao: màn nghe số sao đổi để tính lại lá sở hữu (kho bài/album sáng ngay).
   addOwned(id);
+  addStars(-price);
   return true;
 }
 
 /** Thuê một bản có hạn: mỗi lần bấm thêm một bản mới. Trả false nếu thiếu sao hoặc đủ bản. */
 export function rentCopy(id: string, price: number, days: number): boolean {
   if (!hasRoom(id) || starCount() < price) return false;
-  addStars(-price);
   addRental(id, days);
+  addStars(-price);
   return true;
 }
