@@ -21,7 +21,7 @@ export const TRIAL_DECKS: TrialDeck[] = [
       ...count("rong-con", 2),
       "tho-den-tinh-nghich",
       ...count("chien-binh-ky-nhong", 2),
-      "rong-phun-hoa-cau",
+      ...count("rong-phun-hoa-cau", 2),
       "chien-binh-rong",
     ],
     spells: ["hap-thu-ma-phap", ...count("hoan-doi", 2), ...count("phuc-kich", 2), "soi-xich-dia-nguc", ...count("sung-loi-pha", 2)],

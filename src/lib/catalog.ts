@@ -1,4 +1,5 @@
 import { applyMonster, applySpell } from "@/lib/card-edits";
+import { TRIAL_DECKS } from "@/lib/trial-deck";
 
 export type MonsterCard = {
   id: string;
@@ -1738,9 +1739,9 @@ export function artSrc(id: string, level = 1): string {
   return `/art/${file}?v=${ART_REV}`;
 }
 
-export const DECK_SIZE = 24;
-/** Luật bộ bài (chủ game 28/10; 29/11: 20 đến 24 lá, bỏ mức tối thiểu 13 quái): quái và phép đều không bắt buộc số lá riêng. */
-export const DECK_MIN = 20;
+export const DECK_SIZE = 36;
+/** Luật bộ bài (chủ game 28/10; 29/11: bỏ mức tối thiểu 13 quái; 04/12: 24 đến 36 lá): quái và phép đều không bắt buộc số lá riêng. */
+export const DECK_MIN = 24;
 export const MIN_MONSTERS = 0;
 export const MIN_SPELLS = 0;
 
@@ -1764,31 +1765,10 @@ export function deckLegal(monsterCount: number, spellCount: number): boolean {
 }
 
 /** Bộ bài Khởi đầu (chủ game 22/10): the only deck a new player has, made of FAKE cards (see FAKE_MONSTERS). */
+/** Bộ khởi đầu của người chơi = bộ Fusion (chủ game 04/12). */
 export const DEFAULT_DECK = {
-  monsters: [
-    "chien-binh-rong",
-    "hiep-si-cua-vua",
-    "kazura",
-    "kizuran",
-    "rong-phun-hoa-cau",
-    "khung-long-vay-kiem",
-    "khong-lo-mot-mat",
-    "phu-thuy-ti-hon",
-    "rong-con",
-    "quai-thu-thien-su",
-    "tho-den-tinh-nghich",
-    "hoa-an-thit-nguoi",
-    "may-chem",
-  ],
-  spells: [
-    "vong-xoay-bao-ho",
-    "soi-xich-dia-nguc",
-    "hoan-doi",
-    "phuc-kich",
-    "thu-hoi-quai-thu",
-    "thanh-guom-anh-sang",
-    "hap-thu-ma-phap",
-  ],
+  monsters: [...TRIAL_DECKS[0].monsters],
+  spells: [...TRIAL_DECKS[0].spells],
 };
 export const STARTER_NAME = "Bộ bài Khởi đầu";
 

@@ -5,7 +5,7 @@ import { CardFace } from "@/components/game/card-face";
 import { BalanceLines, CardMonsterSheet, SpellSheet } from "@/components/game/card-sheets";
 import { neighbour } from "@/lib/swipe";
 import { Glyph, GlyphDefs, Rim } from "@/components/game/monster-sheet";
-import { artSrc, copyCap, DECK_MIN, DEFAULT_DECK, DECK_NOTES, FORMS, MIN_MONSTERS, MONSTERS, SPELLS, monsterCard, spellCard, spellSrc, type MonsterCard, type SpellCard } from "@/lib/catalog";
+import { artSrc, copyCap, DECK_MIN, DECK_SIZE, DEFAULT_DECK, DECK_NOTES, FORMS, MIN_MONSTERS, MONSTERS, SPELLS, monsterCard, spellCard, spellSrc, type MonsterCard, type SpellCard } from "@/lib/catalog";
 import { canReachForm, canUseCard, copiesOf, fakeIds, usableCopies } from "@/lib/owned-cards";
 import { ExchangeAsk } from "@/components/collection/album-panels";
 import { albums, cardNumbers, exchangeCard, exchangePrice } from "@/lib/collection";
@@ -30,7 +30,6 @@ type Ghost = Pick & { from: "pool" | "list"; x: number; y: number; over: string 
 /** Hold this long to pick a card up; a quick swipe still scrolls. */
 const HOLD_MS = 300;
 const NUDGE = 8;
-const DECK_SIZE = 24;
 
 /**
  * Chỉnh sửa bộ bài (owner's layout, 18/10, after the LoR deck builder), opened from a deck on the Chọn bộ bài
