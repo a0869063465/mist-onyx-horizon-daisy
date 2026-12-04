@@ -15314,3 +15314,18 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 /* Chủ game 02/12: icon mana/sao nằm trong dòng "Cần N … để triệu hồi" (stage-none). */
 .stage-none .stage-need { display: inline-block; vertical-align: middle; width: calc(3 * var(--cqw)); height: calc(3 * var(--cqw)); }
 .stage-none .stage-need-star { font-style: normal; color: #ffd76a; text-shadow: 0 0 6px rgba(255, 200, 80, 0.8); }
+
+/* Màu theo vai trò cho nhãn `{màu|cụm chữ}` trong bảng xác nhận và bảng tóm tắt của đối thủ (chủ game 04/12): cùng màu bảng thông báo. */
+.act-note b.ink-mon { color: #ff8a00; }
+.act-note b.ink-hide { color: #9a9a9a; }
+.act-note b.ink-spell { color: #ff4f93; }
+.act-note b.ink-skill { color: #3ec6ff; }
+.act-note b.ink-atk { color: #ff4d4d; }
+.act-note b.ink-phys { color: #ffe14a; }
+.act-note b.ink-ward { color: #c084fc; }
+.act-note b.ink-tru { color: #d6d6d6; }
+.act-note b.ink-star1 { color: #3ddc6a; }
+.act-note b.ink-star2 { color: #ffe14a; }
+.act-note b.ink-star3 { color: #ff3b3b; }
+.act-note b.ink-star4 { color: #b44dff; }
+.act-note b[class^="ink-"] { font-weight: inherit; }

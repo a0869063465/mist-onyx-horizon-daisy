@@ -7080,7 +7080,7 @@ function PlayPage() {
     }
     const lines = [
       ...skillBrief({ duel: from, cardId: formOf(mon), name: "Trăng tròn", mon, target: null, ask: true }).split("\n").slice(1).filter(Boolean),
-      free ? `${tr("Tiêu thêm")} ${cost} mana? ${tr("Miễn phí")}` : `${tr("Tiêu thêm")} ${cost} mana?`,
+      free ? `{phys|${tr("Tiêu thêm")}} ${cost} mana? ${tr("Miễn phí")}` : `{phys|${tr("Tiêu thêm")}} ${cost} mana?`,
     ];
     playUi("select");
     setUseAsk({
