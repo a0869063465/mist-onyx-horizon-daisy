@@ -50,7 +50,7 @@ test("Siêu giáp: 0 mana, +1 thủ +1 thủ phép +1 máu tối đa, không nh�
   s = D.useSkill(s, "g", null, 0);
   const g = find(s, "g");
   assert.deepEqual([g.def, g.mdef, g.maxHp, g.hp], [2, 2, 3, 3], s.live);
-  assert.deepEqual(g.plate, [3]);
+  assert.deepEqual(g.coat, [3]);
   assert.equal(s.players[0].orb, 3, "0 mana");
   assert.equal(s.turn, 0, "không nhường lượt");
   assert.ok(g.dim, "tính đã hành động");
@@ -82,7 +82,7 @@ test("Lớp giáp tan đúng hạn sau 3 lượt chung: mất chỉ số, +2 man
   s = endRound(s);
   const g = find(s, "g");
   assert.deepEqual([g.def, g.mdef, g.maxHp], [1, 1, 2], "giáp tan");
-  assert.equal(g.plate, undefined);
+  assert.equal(g.coat, undefined);
   assert.equal(g.atk, 4, "3 lượt +1 và 1 lớp tan +1");
   const after = s.players[0];
   assert.ok(after.stars > stars0 || after.starGems === gems0 + 2, `mộ mana +2: ${gems0} -> ${after.starGems}, sao ${stars0} -> ${after.stars}`);
@@ -93,9 +93,9 @@ test("Mỗi lớp tính hạn riêng", () => {
   s = D.useSkill(s, "g", null, 0);
   s = endRound(s);
   s = D.useSkill(fresh(s), "g", null, 0);
-  assert.deepEqual(find(s, "g").plate, [2, 3]);
+  assert.deepEqual(find(s, "g").coat, [2, 3]);
   s = endRound(s); s = endRound(s);
-  assert.deepEqual(find(s, "g").plate, [1], "lớp đầu tan, lớp sau còn");
+  assert.deepEqual(find(s, "g").coat, [1], "lớp đầu tan, lớp sau còn");
   assert.equal(find(s, "g").def, 2);
 });
 

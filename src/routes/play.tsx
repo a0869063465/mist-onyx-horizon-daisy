@@ -11957,7 +11957,7 @@ function fieldCount(mon: FieldMon, allies: Array<FieldMon | null>): number | str
       : (mon.cardId === "my-dieu-nhan" || isSister(mon.cardId)) && (mon.beauty?.length ?? 0) > 0
         ? `${mon.beauty!.length}/${BEAUTY_CAP}`
       : mon.cardId === "giap-thu-dia-loi"
-        ? mon.plate?.length ?? ""
+        ? mon.coat?.length ?? ""
       : mon.cardId === "te-giac-be-con"
         ? rhinoProgress(mon) ?? ""
       : mon.cardId === "ken-ngai"

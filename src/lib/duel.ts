@@ -191,7 +191,7 @@ export type FieldMon = {
   /** Xông trận của Tê giác chiến binh: mỗi phần tử là 1 lần +1 công, số lượt chung còn lại (cộng dồn). */
   rally?: number[];
   /** Siêu giáp của Giáp thú địa lôi (chủ game 04/12): mỗi phần tử là 1 lớp giáp (+1 thủ, +1 thủ phép, +1 máu tối đa), số lượt chung còn lại. */
-  plate?: number[];
+  coat?: number[];
   /** Tích điện của Giáp thú địa lôi: số công đang cộng dồn, mất hết sau mọi đòn tấn công. */
   volt?: number;
   /** Hàng sau (ô 3–5). Không có là hàng trước. Luôn theo ô đang đứng (`withRows`). */
@@ -619,8 +619,8 @@ function pileFromField(field: FieldMon): PileMon {
   const sprung = kept.spring ? dropSpring(kept) : kept;
   const unbeautied0 = sprung.beauty?.length ? { ...dropBeauty(sprung, sprung.beauty.length), beauty: undefined } : sprung;
   const unbeautied = unbeautied0.rally?.length ? { ...dropRally(unbeautied0, unbeautied0.rally.length), rally: undefined } : unbeautied0;
-  const unplated = unbeautied.plate?.length ? { ...dropPlate(unbeautied, unbeautied.plate.length), plate: undefined } : unbeautied;
-  const unvolted = unplated.volt ? voltOff(unplated) : unplated;
+  const uncoated = unbeautied.coat?.length ? { ...dropCoat(unbeautied, unbeautied.coat.length), coat: undefined } : unbeautied;
+  const unvolted = uncoated.volt ? voltOff(uncoated) : uncoated;
   const saved = unvolted.revive ? { ...unvolted, revive: undefined } : unvolted;
   const cap = saved.maxHp || saved.hp;
   return { id: saved.cardId, maxHp: cap, hp: Math.max(0, Math.min(cap, saved.hp)), saved, ...(saved.fake ? { fake: true } : {}) };
@@ -11928,7 +11928,7 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
     return { ...noted, skill: { id: mon.cardId, index: skillIndex, aim: real, hits: vols.map(() => real), vols } };
   }
   if (mon.cardId === BAT_DRAGON) return castBlaze(state, side, mon, targetUid, skillIndex);
-  if (mon.cardId === GIAP) return skillIndex === 0 ? castPlate(state, mon, skillIndex) : castVolt(state, side, mon, targetUid, skillIndex);
+  if (mon.cardId === GIAP) return skillIndex === 0 ? castCoat(state, mon, skillIndex) : castVolt(state, side, mon, targetUid, skillIndex);
   if (mon.cardId === "loi-nguyen-cua-rong") {
     if (!canTargetFoe(state)) return note(state, "Lượt đầu không được nhắm đối thủ.");
     const them = state.players[foe];
@@ -12975,7 +12975,7 @@ function rewindAlly(state: Duel, side: Side, uid: string): Duel | null {
 }
 
 function stampTurn(start: Duel): Duel {
-  const state = plateTick(fadeTick(phoenixTick(dropSisterTemps(aegisTick(rallyTick(beautyTick(reviveTick(dropSprings(dropShields(start))))))))));
+  const state = coatTick(fadeTick(phoenixTick(dropSisterTemps(aegisTick(rallyTick(beautyTick(reviveTick(dropSprings(dropShields(start))))))))));
   const now: NonNullable<Duel["now"]> = {};
   for (const team of state.players) {
     team.field.forEach((mon, slot) => {
@@ -16679,10 +16679,10 @@ function settleTome(before: Duel, after: Duel): Duel {
  * Giải giới: không dùng được skill (cửa chung), lớp giáp vẫn hết hạn nhưng không cộng mana và không tích điện.
  */
 export const GIAP = "giap-thu-dia-loi";
-export const PLATE_TURNS = 3;
-export const PLATE_MANA = 2;
+export const COAT_TURNS = 3;
+export const COAT_MANA = 2;
 
-function dropPlate<T extends { def: number; mdef: number; hp: number; maxHp: number; raised?: FieldMon["raised"] }>(mon: T, n: number): T {
+function dropCoat<T extends { def: number; mdef: number; hp: number; maxHp: number; raised?: FieldMon["raised"] }>(mon: T, n: number): T {
   if (n <= 0) return mon;
   const maxHp = Math.max(1, (mon.maxHp || mon.hp) - n);
   const raised = mon.raised ? { ...mon.raised, def: mon.raised.def - n, mdef: mon.raised.mdef - n, hp: mon.raised.hp - n } : mon.raised;
@@ -16696,11 +16696,11 @@ function voltOff<T extends { atk: number; volt?: number; raised?: FieldMon["rais
   return { ...mon, atk: Math.max(0, mon.atk - n), volt: undefined, raised };
 }
 
-function castPlate(state: Duel, mon: FieldMon, skillIndex: number): Duel {
+function castCoat(state: Duel, mon: FieldMon, skillIndex: number): Duel {
   const at = state.players[0].field.some((unit) => unit?.uid === mon.uid) ? 0 : 1;
   const player = state.players[at];
   const cap = (mon.maxHp || mon.hp) + 1;
-  const layers = [...(mon.plate ?? []), PLATE_TURNS];
+  const layers = [...(mon.coat ?? []), COAT_TURNS];
   const body: FieldMon = {
     ...mon,
     dim: true,
@@ -16709,11 +16709,11 @@ function castPlate(state: Duel, mon: FieldMon, skillIndex: number): Duel {
     maxHp: cap,
     hp: mon.hp + 1,
     raised: markRaised(mon, { def: 1, mdef: 1, hp: 1 }),
-    plate: layers,
+    coat: layers,
   };
   const next = patch(state, at, { ...player, field: player.field.map((unit) => (unit?.uid === mon.uid ? body : unit)) as Player["field"] });
   const name = castName(mon.cardId, skillIndex);
-  const noted = note(next, `${name}: ${cardOf(mon).name} bọc thêm 1 lớp giáp, +1 thủ, +1 thủ phép, +1 máu tối đa trong ${PLATE_TURNS} lượt (đang có ${layers.length} lớp).`, "heal");
+  const noted = note(next, `${name}: ${cardOf(mon).name} bọc thêm 1 lớp giáp, +1 thủ, +1 thủ phép, +1 máu tối đa trong ${COAT_TURNS} lượt (đang có ${layers.length} lớp).`, "heal");
   return { ...noted, mends: [...(noted.mends ?? []), { uid: mon.uid, n: 0 }] };
 }
 
@@ -16750,7 +16750,7 @@ function voltSpend(state: Duel, pending: Pending, striker: string | null): Duel 
 }
 
 /** Hết lượt chung: lớp Siêu giáp bớt 1 lượt, lớp hết hạn tan (+2 mana vào mộ mana mỗi lớp); Tích điện +1 công và +1 mỗi lớp tan. */
-function plateTick(state: Duel): Duel {
+function coatTick(state: Duel): Duel {
   let next = state;
   for (const side of [0, 1] as const) {
     const player = next.players[side];
@@ -16758,12 +16758,12 @@ function plateTick(state: Duel): Duel {
     const gifts: Array<{ owner: Side; n: number }> = [];
     const field = player.field.map((mon) => {
       if (!mon || mon.hp <= 0 || mon.cardId !== GIAP) return mon;
-      const left = (mon.plate ?? []).map((n) => n - 1);
+      const left = (mon.coat ?? []).map((n) => n - 1);
       const gone = left.filter((n) => n <= 0).length;
       const kept = left.filter((n) => n > 0);
-      let body: FieldMon = { ...dropPlate(mon, gone), plate: kept.length ? kept : undefined };
+      let body: FieldMon = { ...dropCoat(mon, gone), coat: kept.length ? kept : undefined };
       if (numb(mon)) return body;
-      if (gone > 0) gifts.push({ owner: (mon.abroad ?? side) as Side, n: gone * PLATE_MANA });
+      if (gone > 0) gifts.push({ owner: (mon.abroad ?? side) as Side, n: gone * COAT_MANA });
       const gain = 1 + gone;
       body = { ...body, atk: body.atk + gain, volt: (body.volt ?? 0) + gain, raised: markRaised(body, { atk: gain }) };
       flashMon(mon.uid);
