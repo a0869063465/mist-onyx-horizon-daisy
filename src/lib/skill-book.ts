@@ -95,6 +95,7 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   "rua-may-ban-da": [slow(A("Pháo kích", "cannon-shot"))],
   "rong-doi-quy": [A("Hắc hoả", "fireball")],
   "nha-ao-thuat-bong-toi": [P("Phép thuật bóng đêm", "witch-face"), A("Quả cầu bóng tối", "bolt-spell-cast")],
+  "nha-ao-thuat-hon-mang": [P("Phép thuật bóng tối tối thượng", "witch-face"), A("Liên hoàn hắc thuật", "bolt-spell-cast")],
   "dieu-long-nho": [P("Điểu long ấn", "dieu-long-an", "")],
   "long-than-hoan": [P("Biến hoá", "bien-hoa"), NOTE("lưu ý")],
   "kazura": [P("Săn bắt vì bạn", "hunting-bolas"), NOTE("điểm số phía trên", "không thể bị chọn làm mục tiêu")],

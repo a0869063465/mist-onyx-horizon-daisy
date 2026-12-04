@@ -48,6 +48,7 @@ const ROWS: Row[] = [
   { ids: ["ma-dao-si"], key: "dan", cast: "aim", skill: 0, gate: pay(1) },
   { ids: ["rong-doi-quy"], key: "blaze", cast: "aim", skill: 0, gate: pay(1) },
   { ids: ["nha-ao-thuat-bong-toi"], key: "orb", cast: "aim", skill: 0, gate: pay(1) },
+  { ids: ["nha-ao-thuat-hon-mang"], key: "chain", cast: "aim", skill: 0, gate: pay(1) },
   { ids: ["loi-nguyen-cua-rong"], key: "fire", cast: "aim", skill: 0, gate: pay(0) },
   { ids: ["rong-ac-ma"], key: "orb", cast: "aim", skill: 0, gate: pay(1) },
   { ids: ["rong-phun-hoa-cau"], key: "peek", cast: "declare", skill: 0, gate: pay(1) },

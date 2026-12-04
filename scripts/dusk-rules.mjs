@@ -115,6 +115,68 @@ test("Quả cầu vào người chơi: 5 sát thương phép", () => {
   assert.equal(hpOf(s, 1), before - 5, s.live);
 });
 
+const CHAOS = "nha-ao-thuat-hon-mang";
+const ONE = "rong-doi-quy";
+const TWO = "long-than-hoan";
+const withHand = (s, ids) => {
+  const proto = s.players[0].reserve[0] ?? s.players[0].monsterDeck[0];
+  return { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, reserve: ids.map((id) => ({ ...proto, id })) } : p)) };
+};
+
+test("Nghi thức: hiến 2 quái (sân + tay), Nhà ảo thuật rời sân, Vùng hỗn mang đếm 6", () => {
+  let s = withHand(board({ myField: [mon("m", MAGE, 0), mon("a", ONE, 1)] }), [TWO]);
+  assert.ok(D.chaosRiteReady(s, "m"));
+  s = D.chaosRite(s, "m", ["f:a", "r:0"]);
+  const p = s.players[0];
+  assert.equal(p.chaos?.left, 6, s.live);
+  assert.ok(!p.field.some((x) => x), "sân trống");
+  assert.equal(p.reserve.length, 0);
+  assert.ok(p.spent.includes(TWO) && p.spent.includes(ONE) && p.spent.includes(MAGE), JSON.stringify(p.spent));
+  assert.equal(s.players[0].orb, 3, "không tốn mana");
+});
+
+test("Nghi thức cần ít nhất 1 quái 1 sao", () => {
+  const s = withHand(board({ myField: [mon("m", MAGE, 0), mon("a", TWO, 1)] }), [TWO]);
+  assert.equal(D.chaosRiteReady(s, "m"), false);
+});
+
+test("Đếm về 0 rồi chọn ô: Nhà ảo thuật hỗn mang xuống sân", () => {
+  let s = withHand(board({ myField: [mon("m", MAGE, 0), mon("a", ONE, 1), mon("b", ONE, 2)] }), []);
+  s = D.chaosRite(s, "m", ["f:a", "f:b"]);
+  for (let i = 0; i < 6; i += 1) s = endRound(s);
+  assert.equal(s.players[0].chaos?.left, 0);
+  s = D.chaosSummon(s, 0, 4);
+  assert.equal(s.players[0].field[4]?.cardId, CHAOS, s.live);
+  assert.equal(s.players[0].chaos, undefined);
+});
+
+test("Số 1: đối thủ triệu hồi thì chớp hồng", () => {
+  let s = board({ myField: [] });
+  const foeHand = s.players[1].monsterDeck.slice(0, 1);
+  s = { ...s, turn: 1, round: 1, players: s.players.map((p, i) => (i === 0 ? { ...p, chaos: { left: 1 } } : { ...p, reserve: foeHand })) };
+  s = D.summon(s, 0, 0);
+  assert.equal(s.players[0].chaos?.cue, true, s.live);
+});
+
+test("Triệu hồi sớm: hiến 1 quái, Liên hoàn hắc thuật 0 mana: 3, 3+5, 3+5", () => {
+  let s = board({ myField: [mon("a", ONE, 1)], foeField: [foeBig()] });
+  s = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, chaos: { left: 1, cue: true } } : p)) };
+  s = settle(D.chaosEarly(s, 0, "f:a", 4, "f1"));
+  assert.equal(s.players[0].field[4]?.cardId, CHAOS, s.live);
+  assert.equal(find(s, "f1").hp, 30 - 19, s.live);
+  assert.equal(s.players[0].orb, 3);
+  assert.ok(find(s, "f1").dusk);
+});
+
+test("Liên hoàn: mục tiêu gục giữa chừng, quả còn lại vào người chơi 160%", () => {
+  let s = board({ myField: [mon("c", CHAOS, 0)], foeField: [foeBig({ hp: 4, maxHp: 4 })] });
+  const before = hpOf(s, 1);
+  s = settle(D.declareSkill(s, "c", "f1", 0));
+  assert.equal(find(s, "f1"), null);
+  assert.equal(hpOf(s, 1), before - 5, s.live);
+  assert.equal(s.players[0].orb, 2);
+});
+
 await server.close();
 console.log(failed ? `${failed} FAIL` : "OK");
 process.exit(failed ? 1 : 0);

@@ -70,7 +70,11 @@ export const MONSTER_CHIPS: Record<string, ChipDef[]> = {
   "rong-ngan-tuoi": [{ key: "breath", label: "Hơi thở rồng", tone: "y" }],
   "ma-dao-si": [{ key: "dan", label: "Ma đạn", tone: "y" }],
   "rong-doi-quy": [{ key: "blaze", label: "Hắc hoả", tone: "y" }],
-  "nha-ao-thuat-bong-toi": [{ key: "orb", label: "Quả cầu bóng tối", tone: "y" }],
+  "nha-ao-thuat-bong-toi": [
+    { key: "orb", label: "Quả cầu bóng tối", tone: "y" },
+    { key: "rite", label: "Nghi thức", tone: "z" },
+  ],
+  "nha-ao-thuat-hon-mang": [{ key: "chain", label: "Liên hoàn hắc thuật", tone: "y" }],
   "loi-nguyen-cua-rong": [{ key: "fire", label: "Địa ngục lửa", tone: "y" }],
   "ky-si-cuoi-rong": [
     { key: "spear", label: "Mũi thương bị nguyền rủa", tone: "y" },

@@ -49,6 +49,8 @@ export const DISARM_PASSIVES: Record<string, { status: DisarmStatus; note?: stri
   "phu-thuy-thoi-gian": { status: "chan", note: "Cường hoá Lão Hoá (nằm trong kỹ năng)" },
   "dau-si-bo-tot": { status: "chan", note: "Chiến lợi phẩm (bullAward)" },
   "ky-si-bong-toi": { status: "chan", note: "Kỵ pháp (knightOpen), Hiến Tế (offerVow)" },
+  "nha-ao-thuat-bong-toi": { status: "chan", note: "Phép thuật bóng đêm chỉ đánh dấu qua Quả cầu bóng tối (castOrb); Nghi thức (chaosRiteReady)" },
+  "nha-ao-thuat-hon-mang": { status: "chan", note: "Phép thuật bóng tối tối thượng chỉ đánh dấu qua Liên hoàn hắc thuật (castChain)" },
   "mo-voi-ma-mut": { status: "chan", note: "Ác linh (combatErode)" },
   "khung-long-vay-kiem": { status: "chan", note: "Vãy phá giáp (strikePair)" },
   "te-giac-be-con": { status: "chan", note: "Tiến hoá (đếm sát thương rhinoGuarded, settleRhino)" },
