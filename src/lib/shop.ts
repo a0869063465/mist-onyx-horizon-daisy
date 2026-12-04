@@ -214,6 +214,24 @@ function gainOf(counts: Map<string, number>, id: string): Gain {
   return have === 0 ? "new" : "copy";
 }
 
+/** Mã Full (chủ game 04/12): đủ số bản tối đa của mọi lá bỏ được vào bộ bài (không gồm dạng ngoài bộ). Nhập lại không cộng thêm. */
+export function grantAllCards(): number {
+  const waiting = WAITING_CARDS;
+  const counts = ownedCounts();
+  const list = ownedList();
+  let added = 0;
+  for (const card of [...MONSTERS, ...SPELLS]) {
+    if (waiting.has(card.id)) continue;
+    const cap = copyCap(card.id);
+    for (let have = counts.get(card.id) ?? 0; have < cap; have += 1) {
+      list.push(card.id);
+      added += 1;
+    }
+  }
+  if (added) write(OWNED_KEY, list);
+  return added;
+}
+
 /** A card the player now has (packs, Đổi sao lấy lá, gifts): one more copy while under its cap. */
 export function addOwned(id: string): Gain {
   const counts = ownedCounts();

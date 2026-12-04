@@ -1290,6 +1290,7 @@ export const PENDING_NOTES: string[] = [
   "Bộ bài giờ có từ 24 đến 36 lá (trước là 20 đến 24). Bộ Khởi đầu của bạn dùng bộ Fusion; bộ Fusion và bộ của máy Panik thêm 1 Rồng canh pháo đài cho đủ 24 lá.",
   "Nhà ảo thuật hỗn mang không còn trong gói, kho bài, album hay bộ bài: chỉ xuất hiện qua Nghi thức của Nhà ảo thuật bóng tối.",
   "Mua hoặc thuê lá trong bộ sưu tập: lá hết mờ ngay, không cần thoát ra vào lại.",
+  "Nhập mã Full trong Nhập mã: nhận đủ số bản tối đa của mọi lá bỏ được vào bộ bài. Nhập lại không cộng thêm.",
 ];
 
 function remarkOf(notes: string[]) {

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { plainCode, redeemCode } from "@/lib/app-mode";
-import { addStars } from "@/lib/shop";
+import { addStars, grantAllCards } from "@/lib/shop";
 import { tr } from "@/lib/i18n";
 
 /** Nhập mã: a box for gift codes; for now its codes switch between the publisher and the guest view. */
@@ -13,6 +13,13 @@ export function CodeEntry({ onBack }: { onBack: () => void }) {
       addStars(300);
       setText("");
       setNote("Đã nhận 300 sao.");
+      return;
+    }
+    // FULL: đủ số bản tối đa của mọi lá bỏ được vào bộ bài (chủ game 04/12).
+    if (plainCode(text) === "FULL") {
+      const added = grantAllCards();
+      setText("");
+      setNote(added ? "Đã nhận đủ bài." : "Bạn đã có đủ bài rồi.");
       return;
     }
     const mode = redeemCode(text);
