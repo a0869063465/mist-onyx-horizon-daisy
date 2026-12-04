@@ -29,7 +29,7 @@ import { Medal } from "@/components/game/medal";
 import { OracleOrb } from "@/components/game/oracle-orb";
 import { HintCard } from "@/components/game/hint-card";
 import { countHint } from "@/lib/hints";
-import { answerSangan, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks } from "@/lib/duel";
+import { tauntWalls, answerSangan, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks } from "@/lib/duel";
 
 /** Mana trong mộ cần cộng dồn để có đủ n sao (mốc 1, 3, 6, 10). */
 const starPrice = (n: number) => STAR_COST.slice(0, n).reduce((a, b) => a + b, 0);
@@ -9512,7 +9512,8 @@ function PlayPage() {
           <PickPanel
             key="recall"
             title="Thu hồi"
-            sub={`Chọn quái ra sân, không vượt sao đã thu. Quái 4 sao tốn thêm 1 mana.`}
+            seconds={60}
+            subOf={(keys) => `Sao còn lại: ${recallLeft(duel.recall!.caps, keys.map((key) => recallStars(you.reserve[Number(key)]))).join(", ") || "hết"}. Quái 4 sao tốn thêm 1 mana.`}
             need={1}
             max={duel.recall.caps.length}
             cards={you.reserve.flatMap((held, index): PickCard[] => {
@@ -9747,10 +9748,13 @@ function PlayPage() {
             key="sword-echo"
             title="Kiếm sĩ lửa thiêng"
             sub={askLabel("kiem-si-lua-thieng", "echo")}
-            cards={foe.field.flatMap((unit): PickCard[] => {
-              const card = unit ? monsterCard(unit.cardId) : null;
-              return unit && card ? [{ key: unit.uid, face: <CardFace monster={card} hand level={unit.level} /> }] : [];
-            })}
+            cards={(() => {
+              const walls = tauntWalls(duel, duel.echo!).map((wall) => wall.uid);
+              return foe.field.flatMap((unit): PickCard[] => {
+                const card = unit ? monsterCard(unit.cardId) : null;
+                return unit && card && (walls.length === 0 || walls.includes(unit.uid)) ? [{ key: unit.uid, face: <CardFace monster={card} hand level={unit.level} /> }] : [];
+              });
+            })()}
             cancelLabel="Không"
             onCancel={() => apply(swordFollow(duel, null))}
             onTimeout={() => apply(swordFollow(duel, null))}
@@ -9762,10 +9766,13 @@ function PlayPage() {
             key="sword-last"
             title="Kiếm sĩ lửa thiêng"
             sub={askLabel("kiem-si-lua-thieng", "last")}
-            cards={foe.field.flatMap((unit): PickCard[] => {
-              const card = unit ? monsterCard(unit.cardId) : null;
-              return unit && card ? [{ key: unit.uid, face: <CardFace monster={card} hand level={unit.level} /> }] : [];
-            })}
+            cards={(() => {
+              const walls = tauntWalls(duel, duel.last!).map((wall) => wall.uid);
+              return foe.field.flatMap((unit): PickCard[] => {
+                const card = unit ? monsterCard(unit.cardId) : null;
+                return unit && card && (walls.length === 0 || walls.includes(unit.uid)) ? [{ key: unit.uid, face: <CardFace monster={card} hand level={unit.level} /> }] : [];
+              });
+            })()}
             cancelLabel="Không"
             onCancel={() => apply(swordLast(duel, null))}
             onTimeout={() => apply(swordLast(duel, null))}

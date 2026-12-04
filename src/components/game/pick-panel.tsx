@@ -14,7 +14,7 @@ export type PickCard = { key: string; face: ReactNode };
 export const pickFly: { you: { rect: DOMRect; at: number } | null; foe: { rect: DOMRect; at: number } | null } = { you: null, foe: null };
 export const PICK_FLY_MS = 2500;
 
-/** Giây để chọn (như bảng Bài khởi đầu); hết giờ thì `onTimeout`. */
+/** Giây để chọn mặc định (như bảng Bài khởi đầu); hết giờ thì `onTimeout`. Bảng cần nghĩ lâu đặt `seconds` riêng. */
 const LIMIT = 20;
 
 /**
@@ -38,6 +38,8 @@ export function PickPanel({
   preset,
   foeSees = false,
   foeSub,
+  seconds = LIMIT,
+  subOf,
 }: {
   cards: PickCard[];
   mine?: boolean;
@@ -62,12 +64,16 @@ export function PickPanel({
   /** Bảng của đối thủ vẫn thấy mặt lá (Tiến hoá: đối thủ xem được dạng mới, chỉ không có nút). */
   foeSees?: boolean;
   foeSub?: string;
+  /** Số giây để chọn (mặc định 20). */
+  seconds?: number;
+  /** Có thì dòng phụ tính lại theo các lá đang chọn (Thu hồi: sao còn lại). */
+  subOf?: (keys: string[]) => string;
 }) {
   const [chosen, setChosen] = useState<string[]>(preset ? [preset] : []);
   const cap = Math.max(need, max ?? need);
   const multi = cap > 1;
   const picked = chosen.length >= need && (!valid || valid(chosen)) ? chosen[chosen.length - 1] ?? null : null;
-  const [left, setLeft] = useState(LIMIT);
+  const [left, setLeft] = useState(seconds);
   const done = useRef(false);
   const pickedRef = useRef(chosen);
   pickedRef.current = chosen;
@@ -94,7 +100,7 @@ export function PickPanel({
     if (!mine) return;
     const started = Date.now();
     const timer = window.setInterval(() => {
-      const rest = Math.max(0, LIMIT - Math.floor((Date.now() - started) / 1000));
+      const rest = Math.max(0, seconds - Math.floor((Date.now() - started) / 1000));
       setLeft(rest);
       if (rest === 0 && !done.current) {
         done.current = true;
@@ -128,7 +134,7 @@ export function PickPanel({
       <div className="op-dim" />
       <div className="op-head">
         <h2 className="op-title">{tr(title)}</h2>
-        <p className="op-sub">{tr(mine ? sub ?? "" : foeSub ?? "Đối thủ đang chọn…")}</p>
+        <p className="op-sub">{tr(mine ? (subOf ? subOf(chosen) : sub) ?? "" : foeSub ?? "Đối thủ đang chọn…")}</p>
       </div>
       <div className={`pk-row${cards.length > 6 ? " is-many" : ""}`}>
         {cards.map((card) => {
@@ -152,7 +158,7 @@ export function PickPanel({
           <button type="button" className="op-ok press" aria-label="OK" disabled={!picked} onClick={ok}>
             <Medal tone="blue" icon="check-mark" />
             <svg className="op-clock" viewBox="0 0 40 40" aria-hidden="true">
-              <circle cx="20" cy="20" r="18.6" pathLength={100} style={{ strokeDashoffset: 100 - (left / LIMIT) * 100 }} />
+              <circle cx="20" cy="20" r="18.6" pathLength={100} style={{ strokeDashoffset: 100 - (left / seconds) * 100 }} />
             </svg>
           </button>
           <span className="op-left">{left}</span>
