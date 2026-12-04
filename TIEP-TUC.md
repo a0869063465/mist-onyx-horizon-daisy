@@ -102,6 +102,7 @@ Cách ghi: mỗi việc mới/đang làm chỉ ghi 3 dòng ngắn ở mục "Đa
 - Đổi chỉ số đơn giản: tự xếp Tăng/Giảm/Thay đổi lối chơi, sửa số trong mô tả, ghi `BALANCE_LOG` (src/lib/power-balance.ts), chạy `scripts/stamp-cards.ts` qua Vite (cần `/tmp/alias-register.mjs` + `/tmp/alias-hooks.mjs`, viết lại mỗi phiên: loader đổi `@/` thành `src/`).
 - DÒNG TÓM TẮT (icon-briefs, chủ game 29/11 nhắc lần 2): viết ĐẦY ĐỦ, rõ ràng, dễ hiểu như câu nói thường (có chủ thể, động từ, nơi chốn), KHÔNG viết tắt kiểu bỏ chữ ("Bản sao 1 quái đồng minh" sai; đúng: "Tạo bản sao 1 đồng minh trên sân lên tay").
 - Đổi chữ mô tả: thêm dòng vào `STALE_SKILLS` / `STALE_ASKS` (src/lib/card-edits.ts). Mô tả trên lá là cho người chơi đọc, không tự sửa chữ.
+- Ô SỐ CAM TRƯỚC (chủ game 04/12): ô số cam trên quái (`fieldCount`, `COUNT_ICON` ở play.tsx) là chỗ hiện thông báo skill đặc trưng của quái (đếm lớp, lượt, tiến độ, cấp…). Skill nào của quái có số cần hiện (lớp, lượt còn lại, tiến độ) thì ĐỀ XUẤT dùng ô cam này TRƯỚC, không làm huy hiệu/ô/chữ mới. Chỉ khi ô cam không hợp mới hỏi chủ game làm mới.
 - Mỗi thay đổi người chơi thấy: thêm một dòng NGẮN vào `PENDING_NOTES` (src/lib/updates.ts).
 - Không nhắc điểm mạnh, điểm yếu, khắc chế (đang ẩn).
 - Kết thúc việc: xong phần dành cho mô hình đang chạy thì DỪNG, báo, chờ chủ game duyệt mô hình + nỗ lực của phần kế; xong thì không tự sang bước kế.
