@@ -8843,6 +8843,7 @@ function PlayPage() {
           title="Biến hoá"
           sub="Chọn 1 lá biến hình của Long thần hoàn"
           cards={dragonAsk.picks.map((pick): PickCard => ({ key: pick, face: <CardFace spellId={pick} hand /> }))}
+          note={(pick) => pickNote(pick)}
           onConfirm={(pick) => apply(answerDragon(duel, pick))}
           onTimeout={() => apply(answerDragon(duel, null))}
         />
