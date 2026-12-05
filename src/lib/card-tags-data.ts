@@ -6,7 +6,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
   "Gọi bầy": {
    "lines": [
     "Khi {mon|Sangan} {act|ra sân}, bạn {blood|bỏ} {ally|1 lá bài} {place|trên tay} để {act|rút ngẫu nhiên} {star1|2 lá quái thú 1 sao} khác nhau (khác {mon|Sangan}) từ {place|bộ bài}.",
-    "Khi {mon|Sangan} đang {place|trên sân}, bạn có thể {blood|hiến tế} nó để {act|triệu hồi} miễn phí {star1|1 quái thú 1 sao} khác, như một lượt {act|triệu hồi} thứ 2."
+    "Khi {mon|Sangan} đang {place|trên sân}, bạn có thể {act|hiến tế} nó để {act|triệu hồi} miễn phí {star1|1 quái thú 1 sao} khác, như một lượt {act|triệu hồi} thứ 2."
    ],
    "notes": [
     "Lượt {act|triệu hồi} này không tốn {mana|mana}, nhưng {mana|mana} của {foe|quái thú đó} vẫn tính vào mộ {mana|mana} như bình thường."
@@ -456,8 +456,8 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
   },
   "Kiếm hấp thụ linh hồn": {
    "lines": [
-    "Khi {act|tấn công}, có thể {blood|hiến tế} {hp|2 máu} của {ally|người chơi} để tăng {turn|1 công}, {def|1 thủ}, {mdef|1 thủ phép} và {hp|1 máu tối đa} {turn|trong giao tranh}.",
-    "{turn|Mỗi lần} về sau, {blood|hiến tế} thêm {hp|1 máu}; bù lại, cứ mỗi máu {blood|hiến tế} thêm thì nhận thêm {turn|1 công} và {hp|1 máu tối đa}, ngoài các buff đã nhận.",
+    "Khi {act|tấn công}, có thể {act|hiến tế} {hp|2 máu} của {ally|người chơi} để tăng {turn|1 công}, {def|1 thủ}, {mdef|1 thủ phép} và {hp|1 máu tối đa} {turn|trong giao tranh}.",
+    "{turn|Mỗi lần} về sau, {act|hiến tế} thêm {hp|1 máu}; bù lại, cứ mỗi máu {act|hiến tế} thêm thì nhận thêm {turn|1 công} và {hp|1 máu tối đa}, ngoài các buff đã nhận.",
     "{skill|Mỗi sát thương} gây được vào {foe|mục tiêu} sẽ {hp|hồi 1 máu} cho {ally|người chơi}."
    ]
   }
@@ -694,7 +694,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
   },
   "Hiến tế": {
    "lines": [
-    "{act|Tiêu hao} {mana|1 mana}. {mon|Kỵ sĩ bóng tối} đi qua con đường hỗn mang {turn|trong 5 lượt}, {blood|hiến tế linh hồn}: {turn|công}, {def|thủ} và {mdef|thủ phép} về 0, và {mute|không thể hành động}.",
+    "{act|Tiêu hao} {mana|1 mana}. {mon|Kỵ sĩ bóng tối} đi qua con đường hỗn mang {turn|trong 5 lượt}, {act|hiến tế linh hồn}: {turn|công}, {def|thủ} và {mdef|thủ phép} về 0, và {mute|không thể hành động}.",
     "{turn|Mỗi} {star1|quái thú 1 sao} {act|triệu hồi} {turn|trong khoảng thời gian này} sẽ {blood|làm mồi cho hiến tế}: {mon|Kỵ sĩ bóng tối} tăng {def|1 thủ} và {mdef|1 thủ phép}, và {hp|hồi 1 máu} {turn|cuối lượt đấu}.",
     "{turn|Sau khi} băng qua hỗn mang, linh hồn kỵ sĩ quay về, {evo|tiến hoá} thể xác, {act|giải} mọi {mute|trạng thái bất lợi} và {hp|hồi đầy máu}. {evo|Hoá thành} {mon|Chiến binh huyền thoại}."
    ]
@@ -832,7 +832,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
   },
   "Bền bỉ": {
    "lines": [
-    "{act|Giữ} buff {spell|Hiến Tế}. {ally|Mỗi quái} đã {blood|hiến tế} {act|cộng} cho nó {turn|1 công}, {def|1 thủ}, {mdef|1 thủ phép}, {hp|1 máu} và {act|khả năng} {hp|hồi 1 máu} {turn|mỗi cuối lượt}."
+    "{act|Giữ} buff {spell|Hiến Tế}. {ally|Mỗi quái} đã {act|hiến tế} {act|cộng} cho nó {turn|1 công}, {def|1 thủ}, {mdef|1 thủ phép}, {hp|1 máu} và {act|khả năng} {hp|hồi 1 máu} {turn|mỗi cuối lượt}."
    ]
   }
  },

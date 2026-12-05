@@ -131,7 +131,7 @@ TAGGED_SKILLS["Nhà ảo thuật bóng tối"] = {
   "Nghi thức": {
     lines: [
       "{blood|Hiến tế} {star1|2 quái 1–2★} ở {place|sân} hoặc {place|tay} (ít nhất {star1|1 quái 1★}). {mon|Nhà ảo thuật} rời {place|sân} và được thay bằng lá {mon|Vùng hỗn mang}. Đếm từ {turn|6 về 0} theo lượt.",
-      "Khi {foe|đối phương} {act|triệu hồi}, hoặc sau {atk|đòn} của {foe|quái đầu tiên}, có thể {blood|hiến tế} {star1|quái 1–2★} để dùng {skill|Liên hoàn hắc thuật} lên {foe|1 quái địch} lúc vào sân.",
+      "Khi {foe|đối phương} {act|triệu hồi}, hoặc sau {atk|đòn} của {foe|quái đầu tiên}, có thể {act|hiến tế} {star1|quái 1–2★} để dùng {skill|Liên hoàn hắc thuật} lên {foe|1 quái địch} lúc vào sân.",
       "Hết số thì {act|triệu hồi} {mon|Nhà ảo thuật hỗn mang}, và {mon|Vùng hỗn mang} mất.",
     ],
   },
@@ -232,7 +232,7 @@ const ASK_TAGS: Array<[RegExp, string]> = [
   [/^Tiêu 1 mana để (.*) cầu nguyện\?$/, "{act|Tiêu} {mana|1 mana} để $1 {act|cầu nguyện}?"],
   [/^Tiêu hao thêm 3 máu và 1 mana để gây 4 sát thương phép và 2 sát thương chuẩn$/, "{act|Tiêu hao} thêm {hp|3 máu} và {mana|1 mana} để {skill|gây 4 sát thương phép} và {tru|gây 2 sát thương chuẩn}"],
   [/^Tiêu hao (\d+) mana để (\+\d+ công) cho đòn này\?$/, "{act|Tiêu hao} {mana|$1 mana} để {turn|$2} cho đòn này?"],
-  [/^Hiến tế (\d+ máu) để (.*)$/, "{blood|Hiến tế} {hp|$1} để $2"],
+  [/^Hiến tế (\d+ máu) để (.*)$/, "{act|Hiến tế} {hp|$1} để $2"],
   [/^Chọn 1 mục cho lần giáp lá cà này\.$/, "Chọn 1 mục cho lần {atk|giáp lá cà} này."],
   [/^Chúc phúc quái nào\?$/, "{act|Chúc phúc} quái nào?"],
   [/^Chặn thường hay dùng kỹ năng\?$/, "{act|Chặn} thường hay dùng {skill|kỹ năng}?"],

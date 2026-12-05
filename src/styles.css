@@ -7333,6 +7333,7 @@ button.watch-back {
 .msheet-desc b.ink-sheet-turn,
 .msheet-desc b.ink-sheet-atk { color: #ff7a1a; }
 .msheet-desc b.ink-sheet-blood { color: #ff3b3b; }
+.msheet-desc b.ink-sheet-act { color: #ffd43b; }
 .msheet-desc b.ink-sheet-def { color: #ffbe0b; }
 .msheet-desc b.ink-sheet-mdef { color: #c084fc; }
 .msheet-desc b.ink-sheet-guard {
@@ -14870,6 +14871,7 @@ html[data-flatfx] .turn-sword video { mix-blend-mode: screen; }
 .act-note.is-ask b.ink-sheet-mdef { color: #c084fc; }
 .act-note.is-ask b.ink-sheet-hp { color: #3ddc6a; }
 .act-note.is-ask b.ink-sheet-blood { color: #ff3b3b; }
+.act-note b.ink-sheet-act { color: #ffd43b; }
 .act-note.is-ask b.ink-sheet-clean { color: #6fb6ff; }
 .act-note.is-ask b.ink-mana { color: #9ef4ff; }
 
