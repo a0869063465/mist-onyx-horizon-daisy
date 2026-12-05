@@ -132,16 +132,16 @@ export const CARD_CLOCK: Record<string, CardClock> = {
   "mo-voi-ma-mut": {
     "kind": "monster",
     "stars": 2,
-    "mana": 0,
+    "mana": 1,
     "atk": 3,
-    "def": 3,
-    "mdef": 4,
-    "hp": 2,
-    "text": "321c7137",
+    "def": 1,
+    "mdef": 1,
+    "hp": 4,
+    "text": "3122ec0f",
     "added": null,
     "powerAt": null,
     "powerTone": null,
-    "shiftAt": null
+    "shiftAt": "2026-12-05"
   },
   "ong-khong-lo": {
     "kind": "monster",
@@ -319,11 +319,11 @@ export const CARD_CLOCK: Record<string, CardClock> = {
     "def": 0,
     "mdef": 0,
     "hp": 2,
-    "text": "7ba06bc",
+    "text": "73fd5f32",
     "added": null,
     "powerAt": "2026-11-27",
     "powerTone": "down",
-    "shiftAt": "2026-11-27"
+    "shiftAt": "2026-12-05"
   },
   "phu-thuy-ti-hon": {
     "kind": "monster",
@@ -675,6 +675,20 @@ export const CARD_CLOCK: Record<string, CardClock> = {
     "powerTone": null,
     "shiftAt": null
   },
+  "giap-thu-dia-loi": {
+    "kind": "monster",
+    "stars": 2,
+    "mana": 2,
+    "atk": 0,
+    "def": 1,
+    "mdef": 1,
+    "hp": 2,
+    "text": "43e3859d",
+    "added": "2026-12-04",
+    "powerAt": null,
+    "powerTone": null,
+    "shiftAt": null
+  },
   "lang-nha-bac": {
     "kind": "monster",
     "stars": 2,
@@ -699,6 +713,20 @@ export const CARD_CLOCK: Record<string, CardClock> = {
     "hp": 2,
     "text": "b29d4abf",
     "added": "2026-12-03",
+    "powerAt": null,
+    "powerTone": null,
+    "shiftAt": null
+  },
+  "nha-ao-thuat-bong-toi": {
+    "kind": "monster",
+    "stars": 4,
+    "mana": 0,
+    "atk": 2,
+    "def": 1,
+    "mdef": 2,
+    "hp": 7,
+    "text": "7b943b7f",
+    "added": "2026-12-04",
     "powerAt": null,
     "powerTone": null,
     "shiftAt": null
@@ -1299,11 +1327,11 @@ export const CARD_CLOCK: Record<string, CardClock> = {
     "def": 1,
     "mdef": 1,
     "hp": 3,
-    "text": "4ac707ff",
+    "text": "39039f58",
     "added": null,
     "powerAt": "2026-11-27",
     "powerTone": "down",
-    "shiftAt": "2026-11-27"
+    "shiftAt": "2026-12-05"
   },
   "te-giac-chien-binh": {
     "kind": "monster",
@@ -1318,6 +1346,20 @@ export const CARD_CLOCK: Record<string, CardClock> = {
     "powerAt": "2026-11-27",
     "powerTone": "down",
     "shiftAt": "2026-11-27"
+  },
+  "nha-ao-thuat-hon-mang": {
+    "kind": "monster",
+    "stars": 5,
+    "mana": 0,
+    "atk": 2,
+    "def": 0,
+    "mdef": 0,
+    "hp": 5,
+    "text": "dbee8646",
+    "added": "2026-12-04",
+    "powerAt": null,
+    "powerTone": null,
+    "shiftAt": null
   },
   "sam-set-tan-the": {
     "kind": "spell",
