@@ -1299,7 +1299,8 @@ export const PENDING_NOTES: string[] = [
   "Thư quà mới: bộ bài Yami Yugi 1 (36 lá), dùng 30 ngày kể từ lúc bạn nhận thư.",
   "Bảng xem nhanh lá trên tay tô màu chữ mô tả giống bảng thông tin đầy đủ.",
   "Chữ mô tả các lá có điều kiện dạng \"Khi …\" tô màu vàng, mốc thời điểm tô màu cam.",
-  "Bảng xem nhanh lá trên tay hiện nhiều chữ hơn, chữ dài cắt lửng giữa dòng để vuốt đọc tiếp."
+  "Bảng xem nhanh lá trên tay hiện nhiều chữ hơn, chữ dài cắt lửng giữa dòng để vuốt đọc tiếp.",
+  "Tiểu quỷ tinh nghịch: viết lại chữ mô tả skill Rình rập cho rõ hơn, luật chơi không đổi."
 ];
 
 function remarkOf(notes: string[]) {
