@@ -81,7 +81,7 @@ TAGGED_SKILLS["Giáp thú địa lôi"] = {
   "Siêu giáp": {
     lines: [
       "{act|Bọc} {ally|người chơi} 1 lớp giáp tăng {def|1 phòng ngự} và {hp|1 máu tối đa} {turn|trong 3 lượt}.",
-      "Khi mỗi lớp giáp hết thời gian và tiêu biến, {mana|tăng 2 mana} trong {place|mộ bài} của {ally|người chơi}.",
+      "{turn|Khi mỗi lớp giáp hết thời gian và tiêu biến}, {mana|tăng 2 mana} trong {place|mộ bài} của {ally|người chơi}.",
     ],
   },
   "Tích điện": {

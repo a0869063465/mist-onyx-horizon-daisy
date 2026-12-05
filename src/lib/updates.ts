@@ -1298,6 +1298,7 @@ export const PENDING_NOTES: string[] = [
   "Bảng chi tiết của Tiểu quỷ tinh nghịch, Giáp thú địa lôi, Lang Nha Bạc, Rồng dơi quỷ, Nhà ảo thuật bóng tối, Nhà ảo thuật hỗn mang, Tiểu quỷ có sừng, cùng phép Giải thoát linh hồn, Con mắt thấu sự thật, Mũi tên phá phép, Bí kíp ma thuật hiện chữ tô màu như các lá khác.",
   "Thư quà mới: bộ bài Yami Yugi 1 (36 lá), dùng 30 ngày kể từ lúc bạn nhận thư.",
   "Bảng xem nhanh lá trên tay tô màu chữ mô tả giống bảng thông tin đầy đủ.",
+  "Chữ mô tả các lá có điều kiện dạng \"Khi …\" tô màu vàng, mốc thời điểm tô màu cam."
 ];
 
 function remarkOf(notes: string[]) {
