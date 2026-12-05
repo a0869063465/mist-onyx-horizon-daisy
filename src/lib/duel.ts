@@ -3842,6 +3842,11 @@ function graveTurns(): number {
   return grabNums(skillText(GRAVE), /trong\s*(\d+)\s*lượt/gi)[0] ?? 4;
 }
 
+/** Mộ voi bị Giải giới: lời nguyền trên nó tạm dừng (không trừ máu, không đếm lượt, không chặn hồi máu), không mất (chủ game 05/12). */
+function graveIdle(mon: FieldMon): boolean {
+  return mon.cardId === GRAVE && numb(mon);
+}
+
 /** Thêm 1 lớp Nguyền rủa (cộng dồn, mỗi lớp hết riêng). */
 function stampErode(mon: FieldMon, from: Side, left: number | null = graveTurns()): FieldMon {
   if (mon.hp <= 0) return mon;
@@ -3890,7 +3895,7 @@ function settleGrave(before: Duel, after: Duel): Duel {
   }
   const pending = before.pending;
   if (pending && after.pending !== pending && (pending.kind === "beam" || pending.kind === "gnaw-skill")) {
-    const hit = before.hold?.blocker ?? pending.target;
+    const hit = pending.target; // chủ game 05/12: bị quái khác chặn thì kẻ dùng skill không bị nguyền
     const all = [...before.players[0].field, ...before.players[1].field];
     const grave = all.find((mon) => mon?.uid === hit) ?? null;
     const casterSide = ownerSide(before, pending.caster);
@@ -3910,7 +3915,7 @@ function settleGrave(before: Duel, after: Duel): Duel {
       if (!mon) return mon;
       let body = mon;
       const prev = old.get(mon.uid);
-      if (prev && (prev.erode || mon.erode) && mon.hp > prev.hp) {
+      if (prev && (prev.erode || mon.erode) && !graveIdle(mon) && mon.hp > prev.hp) {
         const room = prev.hp + Math.max(0, (mon.maxHp || 0) - (prev.maxHp || 0));
         if (mon.hp > room) {
           body = { ...body, hp: Math.max(room, 0) };
@@ -13363,7 +13368,7 @@ function erosionTick(state: Duel): { state: Duel; line: string } {
       let moved = 0;
       const legs = mon.cardId === "ken-ngai" ? livingLegs(player.field, mon.uid) : [];
       const relay = legs.length > 0 ? legs[Math.floor(Math.random() * legs.length)].uid : "";
-      if (mon.erode) {
+      if (mon.erode && !graveIdle(mon)) {
         const layers = mon.erode.layers ?? (mon.erode.left === null ? [] : [mon.erode.left]);
         const amount = Math.max(1, layers.length);
         const kept = layers.map((n) => n - 1).filter((n) => n > 0);

@@ -106,6 +106,16 @@ test("Skill địch (Cầu sấm) nhắm vào Mộ voi: kẻ dùng dính 1 lớp
   assert.deepEqual(find(next, a).erode?.layers, [4], next.live);
 });
 
+test("Mộ voi bị Giải giới: lời nguyền trên nó tạm dừng, không mất", () => {
+  const s = board({ 0: grave({ disarm: { keep: {}, cut: 0 }, erode: { from: 0, left: 4, layers: [4] } }) }, { 0: foeMon() });
+  const uid = s.players[0].field[0].uid;
+  let next = D.endTurn(s);
+  next = D.endTurn({ ...next, step: "main", pending: null, hold: null });
+  const mon = find(next, uid);
+  assert.equal(mon.hp, 4, "không mất máu");
+  assert.deepEqual(mon.erode?.layers, [4], "không đếm lượt, không mất");
+});
+
 console.log(failed ? `${failed} FAIL` : "OK");
 await server.close();
 process.exit(failed ? 1 : 0);
