@@ -130,7 +130,7 @@ TAGGED_SKILLS["Nhà ảo thuật bóng tối"] = {
   },
   "Nghi thức": {
     lines: [
-      "{blood|Hiến tế} {star1|2 quái 1–2★} ở {place|sân} hoặc {place|tay} (ít nhất {star1|1 quái 1★}). {mon|Nhà ảo thuật} rời {place|sân} và được thay bằng lá {mon|Vùng hỗn mang}. Đếm từ {turn|6 về 0} theo lượt.",
+      "{act|Hiến tế} {star1|2 quái 1–2★} ở {place|sân} hoặc {place|tay} (ít nhất {star1|1 quái 1★}). {mon|Nhà ảo thuật} rời {place|sân} và được thay bằng lá {mon|Vùng hỗn mang}. Đếm từ {turn|6 về 0} theo lượt.",
       "Khi {foe|đối phương} {act|triệu hồi}, hoặc sau {atk|đòn} của {foe|quái đầu tiên}, có thể {act|hiến tế} {star1|quái 1–2★} để dùng {skill|Liên hoàn hắc thuật} lên {foe|1 quái địch} lúc vào sân.",
       "Hết số thì {act|triệu hồi} {mon|Nhà ảo thuật hỗn mang}, và {mon|Vùng hỗn mang} mất.",
     ],
