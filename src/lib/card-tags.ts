@@ -223,70 +223,29 @@ export function taggedParts(line: string): Array<{ text: string; ink?: string }>
 }
 
 /**
- * Kho cụm đã gắn nhãn (mức 3) dùng lại cho bảng mức 1 và 2 (chủ game 05/12): mọi cụm `{màu|chữ}` trong chữ lá đã duyệt,
- * màu nào gặp nhiều nhất cho cụm đó thì lấy màu đó. Bỏ tên quái/skill/phép (bảng thông báo tự tô sẵn).
+ * Nhãn vai trò cho chữ bảng hỏi (mức 1/2, chủ game 05/12: làm y như mức 3, đọc hiểu từng câu rồi gắn `{màu|cụm}`, không tự khớp từ).
+ * Chỉ thêm nhãn vào chữ có sẵn, KHÔNG đổi chữ. Câu có con số (dựng từ code) khớp bằng mẫu; câu không có mẫu thì giữ nguyên.
  */
-const LEX_SKIP = new Set(["mon", "spell", "skill", "hide"]);
-let lexicon: Map<string, string> | null = null;
-let lexLongest = 0;
-function buildLexicon(): Map<string, string> {
-  const count = new Map<string, Map<string, number>>();
-  const feed = (line: string) => {
-    for (const hit of line.matchAll(/\{([a-z0-9]+)\|([^}]*)\}/g)) {
-      const ink = hit[1]!;
-      const phrase = (hit[2] ?? "").trim().toLowerCase();
-      if (LEX_SKIP.has(ink) || phrase.length < 3) continue;
-      const row = count.get(phrase) ?? new Map<string, number>();
-      row.set(ink, (row.get(ink) ?? 0) + 1);
-      count.set(phrase, row);
-    }
-  };
-  const feedSkill = (skill: TaggedSkill) => [...skill.lines, ...(skill.notes ?? [])].forEach(feed);
-  for (const skills of Object.values(TAGGED_MONSTERS)) Object.values(skills).forEach(feedSkill);
-  Object.values(TAGGED_SPELLS).forEach(feedSkill);
-  const out = new Map<string, string>();
-  for (const [phrase, row] of count) {
-    out.set(phrase, [...row].sort((a, b) => b[1] - a[1])[0]![0]);
-    lexLongest = Math.max(lexLongest, phrase.length);
-  }
-  return out;
-}
-
-/** Tô phần chữ còn thường theo kho cụm: khớp cụm dài nhất, đứng nguyên từ. Ink trả về là `t-<màu>` (lớp `ink-t-*`). */
-export function lexiconInk<T extends string>(parts: Array<{ text: string; ink?: T }>): Array<{ text: string; ink?: T | string }> {
-  if (!taggedOn()) return parts;
-  lexicon ??= buildLexicon();
-  const letter = (ch: string | undefined) => !!ch && /[\p{L}\p{N}]/u.test(ch);
-  const out: Array<{ text: string; ink?: T | string }> = [];
-  for (const part of parts) {
-    if (part.ink) {
-      out.push(part);
-      continue;
-    }
-    const low = part.text.toLowerCase();
-    let plain = "";
-    for (let at = 0; at < part.text.length; ) {
-      let hit = "";
-      if (!letter(part.text[at - 1])) {
-        for (let len = Math.min(lexLongest, part.text.length - at); len >= 3; len -= 1) {
-          const cand = low.slice(at, at + len);
-          if (lexicon.has(cand) && !letter(part.text[at + len])) {
-            hit = cand;
-            break;
-          }
-        }
-      }
-      if (!hit) {
-        plain += part.text[at];
-        at += 1;
-        continue;
-      }
-      if (plain) out.push({ text: plain });
-      plain = "";
-      out.push({ text: part.text.slice(at, at + hit.length), ink: `t-${lexicon.get(hit)}` });
-      at += hit.length;
-    }
-    if (plain) out.push({ text: plain });
-  }
-  return out;
+const ASK_TAGS: Array<[RegExp, string]> = [
+  [/^Tạo chân kén\? Tốn 1 mana\.$/, "{act|Tạo} chân kén? {blood|Tốn} {mana|1 mana}."],
+  [/^Trả 1 mana để (.*) ở lại\?$/, "{blood|Trả} {mana|1 mana} để $1 ở lại?"],
+  [/^Tiêu 1 mana để (.*) cầu nguyện\?$/, "{act|Tiêu} {mana|1 mana} để $1 {act|cầu nguyện}?"],
+  [/^Tiêu hao thêm 3 máu và 1 mana để gây 4 sát thương phép và 2 sát thương chuẩn$/, "{act|Tiêu hao} thêm {hp|3 máu} và {mana|1 mana} để {skill|gây 4 sát thương phép} và {tru|gây 2 sát thương chuẩn}"],
+  [/^Tiêu hao (\d+) mana để (\+\d+ công) cho đòn này\?$/, "{act|Tiêu hao} {mana|$1 mana} để {turn|$2} cho đòn này?"],
+  [/^Hiến tế (\d+ máu) để (.*)$/, "{blood|Hiến tế} {hp|$1} để $2"],
+  [/^Chọn 1 mục cho lần giáp lá cà này\.$/, "Chọn 1 mục cho lần {atk|giáp lá cà} này."],
+  [/^Chúc phúc quái nào\?$/, "{act|Chúc phúc} quái nào?"],
+  [/^Chặn thường hay dùng kỹ năng\?$/, "{act|Chặn} thường hay dùng {skill|kỹ năng}?"],
+  [/^Bạn đã đạt đến mức gem giới hạn, có đồng ý giải phóng cầu ma lực 3 mana đổi lấy 2 mana triệu hồi hay không\?$/, "Bạn đã đạt đến mức gem giới hạn, có đồng ý {act|giải phóng} cầu ma lực {mana|3 mana} đổi lấy {mana|2 mana} {act|triệu hồi} hay không?"],
+  [/^Bạn chỉ được dùng "Giải phóng ma lực" 1 lần trong mỗi trận đấu\./, 'Bạn chỉ được dùng "{skill|Giải phóng ma lực}" {turn|1 lần} trong mỗi trận đấu.'],
+  [/^Tiến hoá (.*) thành (.*)\? Tốn 2 mana, rồi chọn quái địch và quái của ta\.$/, "{evo|Tiến hoá} $1 thành $2? {blood|Tốn} {mana|2 mana}, rồi chọn {foe|quái địch} và {ally|quái của ta}."],
+  [/^Tiến hoá (.*) thành\?$/, "{evo|Tiến hoá} $1 thành?"],
+  [/^Roi điện\? Né đòn và trả 5 sát thương phép\.$/, "Roi điện? {act|Né} đòn và {act|trả} {skill|5 sát thương phép}."],
+  [/^Ta là (.*), tiêu hao 1 mana, cùng ta tiêu diệt hắn\?$/, "Ta là $1, {act|tiêu hao} {mana|1 mana}, cùng ta {act|tiêu diệt} hắn?"],
+  [/^Hợp nhất (.*)$/, "{act|Hợp nhất} $1"],
+  [/^Hiệu ứng cường hoá không có tác dụng lên đồng minh thông thường cấp cao, bạn vẫn thi triển chứ\.$/, "Hiệu ứng cường hoá không có tác dụng lên {ally|đồng minh thông thường cấp cao}, bạn vẫn {act|thi triển} chứ."],
+];
+export function askTagged(text: string): string {
+  for (const [re, out] of ASK_TAGS) if (re.test(text)) return text.replace(re, out);
+  return text;
 }

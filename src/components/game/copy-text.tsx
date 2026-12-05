@@ -3,7 +3,6 @@ import { applyCopySize, loadCopySize, parseCopy } from "@/lib/copy-mark";
 import { tr, useLang } from "@/lib/i18n";
 import { noticeParts } from "@/components/game/painted";
 import { addSheetInk } from "@/components/game/sheet-ink";
-import { lexiconInk } from "@/lib/card-tags";
 import { KEYWORDS, type KeywordId } from "@/lib/keywords";
 
 /**
@@ -84,7 +83,7 @@ export function CopyText({ text, firstTitle = true, inked = false, icons = [] }:
       continue;
     }
     if (inked && !bit.bold && !bit.under) {
-      const parts = addSheetInk(lexiconInk(noticeParts(bit.text, false, true)));
+      const parts = addSheetInk(noticeParts(bit.text, false, true));
       const marks = icons.length ? inlineMarks(parts.map((part) => part.text).join(""), icons) : new Map<number, KeywordId>();
       let cursor = 0;
       const pieces: ReactNode[] = [];

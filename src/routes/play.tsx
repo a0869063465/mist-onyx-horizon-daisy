@@ -10,6 +10,7 @@ import { AegisBreak, AegisHold, HolyBlast, HolyHold, BoltBurst, BoomBlast, BuffB
 import { ArenaFx } from "@/components/game/arena-fx";
 import { artSrc, fakeMonsterCard, FORMS, isStill, MONSTERS, monsterCard, SPELLS, SPRING, SPRING_WORN, TOME, TOME_WORN, spellCard, spellCard as spellCardOf, spellSrc, type MonsterCard } from "@/lib/catalog";
 import { askLabel, attackLabel, chipLabel, MONSTER_CHIPS } from "@/lib/card-edits";
+import { askTagged } from "@/lib/card-tags";
 import { aimTorch, lightTorch, type TorchBox, type TorchState } from "@/lib/torch";
 import { blueStart, boardAspect, boardCut, boardRatio, byBoard, planCut, redEnd, rh, ry, sameCut, setBoardCut, NO_CUT, type BoardCut } from "@/lib/board-cut";
 import { fieldBindsFor } from "@/lib/field-chips";
@@ -732,7 +733,7 @@ function askHead(name: string, cardId?: string | null): NoteHead {
 function askInk(text: string) {
   return (
     <p className="ink-skill">
-      <CopyText text={text} firstTitle={false} inked />
+      <CopyText text={askTagged(text)} firstTitle={false} inked />
     </p>
   );
 }
