@@ -50,7 +50,7 @@ test("Quái 1 sao: 0 mana, bản sao đầy đủ máu lên tay, quái trong m�
   assert.ok(next.players[0].spent.includes(ONE));
   assert.ok(next.players[0].spent.includes(G));
   assert.equal(next.players[0].hand.length, 0);
-  assert.equal(next.turn, 0);
+  assert.equal(next.turn, D.OUT_COMBAT_YIELDS ? 1 : 0);
 });
 
 test("Quái 3 sao: tốn thêm 1 mana; thiếu mana thì không dùng được", () => {

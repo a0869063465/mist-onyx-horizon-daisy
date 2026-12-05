@@ -4098,6 +4098,12 @@ function payYield(state: Duel): Duel {
 }
 
 /** Kỹ năng ghi "phép tự do": không tính là hành động, không nhường quyền. */
+/**
+ * Công tắc (chủ game 05/12): true = phép ngoài giao tranh, phép siêu tốc và skill ngoài giao tranh dùng xong NHƯỜNG lượt
+ * như cũ; false = không nhường (luật 03/12). Đổi ý thì chỉ lật dòng này. Con mắt thấu sự thật luôn không nhường.
+ */
+export const OUT_COMBAT_YIELDS = true;
+
 /** Phép ngoài giao tranh (chủ game 03/12): nhóm buff của spell-kinds và Dấu ấn phượng hoàng; dùng xong không nhường lượt. */
 function outCombatSpell(cardId: string): boolean {
   return spellSpeed(cardId) === "buff" || cardId === PHOENIX_CARD;
@@ -8928,7 +8934,8 @@ function castSpellRun(state: Duel, handIndex: number, targetUid: string | null =
   if (!ok || done.turn !== state.turn) return done;
   // Phép thường dùng xong trong lượt của mình thì quyền sang đối thủ; phép chậm thì chờ phản ứng xong.
   // Phép ngoài giao tranh và phép siêu tốc (chủ game 03/12, mọi lá): dùng ở lượt chính xong không nhường lượt.
-  if (state.step === "main" && cardId && (outCombatSpell(cardId) || spellSpeed(cardId) === "super")) return done;
+  if (state.step === "main" && cardId === EYE_CARD) return done;
+  if (!OUT_COMBAT_YIELDS && state.step === "main" && cardId && (outCombatSpell(cardId) || spellSpeed(cardId) === "super")) return done;
   if (state.step === "main") return yieldTurn(done);
   // Phép phản ứng kết thúc luôn đòn đang chờ (Phục kích, Gương phòng hộ…): đòn coi như đã xong, quyền sang bên bị đánh.
   if (state.step === "respond" && done.step === "main" && !done.pending) return yieldTurn(done);
@@ -11487,7 +11494,7 @@ function useSkillBody(state: Duel, uid: string, targetUid: string | null, skillI
   if (!fresh.some((event) => event.kind === "skill" && event.ok)) return next;
   if (skillIsFree(mon.cardId, skillIndex)) return next;
   const spent = markUsed(next, side, uid);
-  return spent.turn === side && !outCombatSkill(mon.cardId, skillIndex) ? yieldTurn(spent) : spent;
+  return spent.turn === side && (OUT_COMBAT_YIELDS || !outCombatSkill(mon.cardId, skillIndex)) ? yieldTurn(spent) : spent;
 }
 
 /**

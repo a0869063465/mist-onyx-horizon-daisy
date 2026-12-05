@@ -2274,7 +2274,7 @@ test("Suối nguồn sinh mệnh lần 1: hồi 1 + 2 máu tối đa tới hết
   assert.equal(done.players[0].hand.length + done.players[0].reserve.length, me.hand.length + me.reserve.length, "rút bù 1 lá");
   assert.equal(done.players[0].draws, me.draws, "rút miễn phí, không tính lá rút của vòng");
   assert.ok(!(done.players[0].spent ?? []).includes(C.SPRING), "không vào mộ");
-  assert.equal(done.turn, 0, "siêu tốc dùng ở lượt mình không nhường lượt (chủ game 03/12)");
+  assert.equal(done.turn, D.OUT_COMBAT_YIELDS ? 1 : 0, "siêu tốc dùng ở lượt mình không nhường lượt (chủ game 03/12)");
   const over = closeRound(done);
   assert.equal(at(over, 0, 0).maxHp, 5, "hết lượt máu tối đa về lại");
   assert.equal(at(over, 0, 0).hp, 5, "máu hiện tại kẹp xuống");
@@ -3170,7 +3170,7 @@ test("Kính vạn hoa (26/11, 29/11): siêu tốc 0 mana; bản sao lá gốc 1 
   assert.deepEqual([held.id, held.hp, held.maxHp], ["rong-con", 1, C.monsterCard("rong-con").hp]);
   assert.equal(copied.players[0].orb, 3, "0 mana");
   assert.ok(!copied.hold, "siêu tốc: không mở chuỗi");
-  assert.equal(copied.turn, 0, "siêu tốc không nhường lượt (chủ game 03/12)");
+  assert.equal(copied.turn, D.OUT_COMBAT_YIELDS ? 1 : 0, "siêu tốc không nhường lượt (chủ game 03/12)");
   const drew = D.castSpell({ ...copied, turn: 0 }, 0, D.PRISM_DRAW);
   assert.equal(drew.players[0].reserve.at(-1).id, "my-dieu-nhan", "rút Harpie Lady: " + drew.live);
   assert.equal(drew.players[0].monsterDeck.length, 1);
@@ -3188,7 +3188,7 @@ test("Dấu ấn phượng hoàng (29/11): ngoài giao tranh 0 mana; rút quái 
   assert.equal(cast.players[0].monsterDeck.length, 2);
   assert.equal(cast.players[0].orb, 1, "0 mana");
   assert.ok(!cast.hold && cast.step === "main", "nổ ngay, không mở chuỗi");
-  assert.equal(cast.turn, 0, "phép ngoài giao tranh không nhường lượt (chủ game 03/12)");
+  assert.equal(cast.turn, D.OUT_COMBAT_YIELDS ? 1 : 0, "phép ngoài giao tranh không nhường lượt (chủ game 03/12)");
   const faded = closeRound({ ...cast, turn: 0 });
   assert.ok(!faded.players[0].reserve.some((p) => p.fade), "hết lượt chung: lá Tan rã bị bỏ");
   assert.ok(faded.discard?.drops.some((d) => d.card === "rong-phun-hoa-cau"), "hiệu ứng bỏ lá");
