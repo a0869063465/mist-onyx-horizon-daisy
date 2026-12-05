@@ -72,8 +72,8 @@ TAGGED_SKILLS["Harpie Lady"] = {
 TAGGED_SKILLS["Tiểu quỷ tinh nghịch"] = {
   "Rình rập": {
     lines: [
-      "Khi đến {turn|lượt của đối thủ}, mỗi {act|hành động} của {foe|hắn} ({act|triệu hồi}, {act|rút bài}, {atk|tấn công}, {spell|dùng phép}, {skill|dùng skill}) có xác suất 25% dính bẫy.",
-      "Khi dính bẫy, {mon|Tiểu quỷ tinh nghịch} tự phát động {atk|tấn công siêu tốc} vào {foe|quái thú có máu nhỏ nhất} trên sân đấu, không thì vào chính {foe|người chơi}.",
+      "{turn|Khi đến lượt của đối thủ}, mỗi {act|hành động} của {foe|hắn} ({act|triệu hồi}, {act|rút bài}, {atk|tấn công}, {spell|dùng phép}, {skill|dùng skill}) có xác suất 25% dính bẫy.",
+      "{turn|Khi dính bẫy}, {mon|Tiểu quỷ tinh nghịch} tự phát động {atk|tấn công siêu tốc} vào {foe|quái thú có máu nhỏ nhất} trên sân đấu, không thì vào chính {foe|người chơi}.",
     ],
   },
 };
