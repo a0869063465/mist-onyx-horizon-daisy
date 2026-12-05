@@ -2326,7 +2326,6 @@ function PlayPage() {
   /** A target to fire at once the aim picked from the drop list is in place. */
   const fireAfter = useRef<string | null>(null);
   /** Skill nhiều mục tiêu (chủ game 10/11): no tap or press on the next target within 2 s, the list of targets shows. */
-  const [alsoPanel, setAlsoPanel] = useState(false);
   /**
    * Chọn mục tiêu bằng 4 mũi tên (chủ game 10/11): with Tấn công or a skill on, the target lit for the arrows and the OK
    * on the caster's card (nearest the caster at first), and the caster's card on screen.
@@ -5156,10 +5155,9 @@ function PlayPage() {
   }, [aim]);
   // Chọn nốt mục tiêu (chủ game 10/11): a quick tap or a press-and-slide picks it; nothing right within 2 s, the list shows.
   useEffect(() => {
-    setAlsoPanel(false);
     if (aim?.kind !== "skill" || !aim.also) return;
     const timer = window.setTimeout(() => {
-      if (!pressing.current) setAlsoPanel(true);
+      if (!pressing.current) askPick("Chọn mục tiêu tiếp theo.");
     }, 2000);
     return () => window.clearTimeout(timer);
   }, [aim]);
@@ -9672,36 +9670,26 @@ function PlayPage() {
           />
         ) : null}
         {mine && aim?.kind === "tide" ? (
-          <div className="overlay is-ask">
-            <div className="ask-card">
-              <p>{askLabel("trai-tim-hai-long", "tide")}</p>
-              {duel.counterAsk?.uid === aim.uid ? null : (
-                <>
-                  <button type="button" disabled={you.orb < tideCost(0)} onClick={() => setAim({ kind: "skill", uid: aim.uid, index: 1 })}>
-                    {askLabel("trai-tim-hai-long", "surge")}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={you.orb < tideCost(1)}
-                    onClick={() => {
-                      setAim({ kind: "skill", uid: aim.uid, index: 2 });
-                    }}
-                  >
-                    {askLabel("trai-tim-hai-long", "doom")}
-                  </button>
-                </>
-              )}
-              <button
-                type="button"
-                onClick={() => {
+          <AskBoard
+            list
+            head={askHead("Trái tim hải long", you.field.find((unit) => unit?.uid === aim.uid)?.cardId)}
+            body={askInk(askLabel("trai-tim-hai-long", "tide"))}
+            actions={[
+              ...(duel.counterAsk?.uid === aim.uid
+                ? []
+                : [
+                    { label: askLabel("trai-tim-hai-long", "surge"), icon: "big-wave", kind: "passive", disabled: you.orb < tideCost(0), go: () => setAim({ kind: "skill", uid: aim.uid, index: 1 }) },
+                    { label: askLabel("trai-tim-hai-long", "doom"), icon: "waves", kind: "passive", disabled: you.orb < tideCost(1), go: () => setAim({ kind: "skill", uid: aim.uid, index: 2 }) },
+                  ]),
+              {
+                label: tr("Không"),
+                go: () => {
                   setAim({ kind: "skill", uid: aim.uid, index: 0 });
                   askPick("Chọn 1 quái địch để dùng skill lên nó.");
-                }}
-              >
-                Không
-              </button>
-            </div>
-          </div>
+                },
+              },
+            ]}
+          />
         ) : null}
         {!sanganAsk && duel.lurkAsk && duel.lurkAsk.side === viewer && !replay
           ? (() => {
@@ -9877,27 +9865,29 @@ function PlayPage() {
           );
         })() : null}
         {hornAsk ? (
-          <div className="ask-card">
-            <p>Sấm lôi phá</p>
-            <button type="button" className={hornAsk.mode === "splash" ? "on" : ""} onClick={() => setHornAsk({ ...hornAsk, mode: "splash" })}>Lan</button>
-            <button type="button" className={hornAsk.mode === "plus" ? "on" : ""} onClick={() => setHornAsk({ ...hornAsk, mode: "plus" })}>+3</button>
-            <button
-              type="button"
-              disabled={!hornAsk.mode}
-              onClick={() => {
-                const ask = hornAsk;
-                if (!ask.mode || !duel) return;
-                if (you.orb < 1) {
-                  holdNotice("Cần 1 mana.");
-                  return;
-                }
-                setHornAsk(null);
-                apply(attackMonster(armHorn(duel, ask.uid, ask.mode), ask.uid, ask.foeUid));
-              }}
-            >
-              OK
-            </button>
-          </div>
+          <AskBoard
+            list
+            head={askHead("Sấm lôi phá", you.field.find((unit) => unit?.uid === hornAsk.uid)?.cardId)}
+            actions={[
+              { label: tr("Lan"), active: hornAsk.mode === "splash", go: () => setHornAsk({ ...hornAsk, mode: "splash" }) },
+              { label: "+3", active: hornAsk.mode === "plus", go: () => setHornAsk({ ...hornAsk, mode: "plus" }) },
+              {
+                label: tr("OK"),
+                primary: true,
+                disabled: !hornAsk.mode,
+                go: () => {
+                  const ask = hornAsk;
+                  if (!ask.mode || !duel) return;
+                  if (you.orb < 1) {
+                    holdNotice("Cần 1 mana.");
+                    return;
+                  }
+                  setHornAsk(null);
+                  apply(attackMonster(armHorn(duel, ask.uid, ask.mode), ask.uid, ask.foeUid));
+                },
+              },
+            ]}
+          />
         ) : null}
         {knightAsk || dueKnight ? (
           <KnightPick
@@ -9917,37 +9907,6 @@ function PlayPage() {
               setKnightAsk(null);
             }}
           />
-        ) : null}
-        {alsoPanel && aim?.kind === "skill" && aim.also ? (
-          <div className="ask-card">
-            <p>{tr("Chọn mục tiêu tiếp theo")}</p>
-            {[...alsoKeys()].map((key) => {
-              const [side, slot] = key.split("-").map(Number);
-              const mon = duel.players[side as Side]?.field[slot];
-              if (!mon) return null;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => {
-                    setAlsoPanel(false);
-                    slideFire.current(key);
-                  }}
-                >
-                  {fieldName(mon)}
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              onClick={() => {
-                setAlsoPanel(false);
-                setAim(null);
-              }}
-            >
-              {tr("Huỷ")}
-            </button>
-          </div>
         ) : null}
         {lureAsk ? (
           <AskBoard
@@ -10097,46 +10056,50 @@ function PlayPage() {
           </div>
         ) : null}
         {chronoAsk ? (
-          <div className="ask-card">
-            <p>{askLabel("phu-thuy-thoi-gian", "boost")}</p>
-            <button
-              type="button"
-              onClick={() => {
-                const ask = chronoAsk;
-                setChronoAsk(null);
-                if (duel && chronoHighAlly(duel, ask.caster, ask.target)) {
-                  setChronoWarn(ask);
-                  return;
-                }
-                // It waits in the chain; its wheel turns once the chain is over (chủ game 30/10).
-                apply(useSkill(duel, ask.caster, ask.target, 1, true));
-              }}
-            >
-              {tr("Cường hoá")}
-            </button>
-            {chronoAsk.age ? (
-              <button type="button" onClick={() => { const ask = chronoAsk; setChronoAsk(null); apply(useSkill(duel, ask.caster, ask.target, 0, true)); }}>{tr("Lão hoá")}</button>
-            ) : null}
-            {chronoAsk.pass ? (
-              <button type="button" onClick={() => setChronoAsk(null)}>{tr("Không")}</button>
-            ) : null}
-          </div>
+          <AskBoard
+            list
+            head={askHead("Phù thuỷ thời gian", you.field.find((unit) => unit?.uid === chronoAsk.caster)?.cardId)}
+            body={askInk(askLabel("phu-thuy-thoi-gian", "boost"))}
+            actions={[
+              {
+                label: tr("Cường hoá"),
+                icon: "anticlockwise-rotation",
+                kind: "passive",
+                go: () => {
+                  const ask = chronoAsk;
+                  setChronoAsk(null);
+                  if (duel && chronoHighAlly(duel, ask.caster, ask.target)) {
+                    setChronoWarn(ask);
+                    return;
+                  }
+                  // It waits in the chain; its wheel turns once the chain is over (chủ game 30/10).
+                  apply(useSkill(duel, ask.caster, ask.target, 1, true));
+                },
+              },
+              ...(chronoAsk.age
+                ? [{ label: tr("Lão hoá"), icon: "hourglass", kind: "active", go: () => { const ask = chronoAsk; setChronoAsk(null); apply(useSkill(duel, ask.caster, ask.target, 0, true)); } }]
+                : []),
+              ...(chronoAsk.pass ? [{ label: tr("Không"), go: () => setChronoAsk(null) }] : []),
+            ]}
+          />
         ) : null}
         {chronoWarn ? (
-          <div className="ask-card">
-            <p>{tr("Hiệu ứng cường hoá không có tác dụng lên đồng minh thông thường cấp cao, bạn vẫn thi triển chứ.")}</p>
-            <button
-              type="button"
-              onClick={() => {
-                const ask = chronoWarn;
-                setChronoWarn(null);
-                apply(useSkill(duel, ask.caster, ask.target, 1, true));
-              }}
-            >
-              Ok
-            </button>
-            <button type="button" onClick={() => setChronoWarn(null)}>{tr("Không")}</button>
-          </div>
+          <AskBoard
+            head={askHead("Cường hoá", you.field.find((unit) => unit?.uid === chronoWarn.caster)?.cardId)}
+            body={askInk(tr("Hiệu ứng cường hoá không có tác dụng lên đồng minh thông thường cấp cao, bạn vẫn thi triển chứ."))}
+            actions={[
+              {
+                label: tr("OK"),
+                primary: true,
+                go: () => {
+                  const ask = chronoWarn;
+                  setChronoWarn(null);
+                  apply(useSkill(duel, ask.caster, ask.target, 1, true));
+                },
+              },
+              { label: tr("Không"), go: () => setChronoWarn(null) },
+            ]}
+          />
         ) : null}
         {duel.wheel ? (
           <TimeWheel
@@ -12231,16 +12194,18 @@ function KnightPick({
     setPicks(next);
   };
   return (
-    <div className="overlay is-ask">
-      <div className="ask-card">
-        <p>{room === 2 ? askLabel("ky-si-bong-toi", "pick2") : askLabel("ky-si-bong-toi", "pick1")}</p>
-        <button type="button" className={picks.includes("atk") ? "on" : ""} onClick={() => choose("atk")}>{tr("+3 công")}</button>
-        <button type="button" className={picks.includes("def") ? "on" : ""} onClick={() => choose("def")}>{tr("+2 thủ")}</button>
-        <button type="button" className={picks.includes("hp") ? "on" : ""} onClick={() => choose("hp")}>{tr("+2 máu tối đa")}</button>
-        <button type="button" disabled={picks.length === 0} onClick={() => onPick(picks.slice(0, room))}>{tr("Chọn")}</button>
-        <button type="button" onClick={onSkip}>{tr("Bỏ qua")}</button>
-      </div>
-    </div>
+    <AskBoard
+      list
+      head={askHead("Kỵ sĩ bóng tối")}
+      body={askInk(room === 2 ? askLabel("ky-si-bong-toi", "pick2") : askLabel("ky-si-bong-toi", "pick1"))}
+      actions={[
+        { label: tr("+3 công"), active: picks.includes("atk"), go: () => choose("atk") },
+        { label: tr("+2 thủ"), active: picks.includes("def"), go: () => choose("def") },
+        { label: tr("+2 máu tối đa"), active: picks.includes("hp"), go: () => choose("hp") },
+        { label: tr("Chọn"), primary: true, disabled: picks.length === 0, go: () => onPick(picks.slice(0, room)) },
+        { label: tr("Bỏ qua"), go: onSkip },
+      ]}
+    />
   );
 }
 
