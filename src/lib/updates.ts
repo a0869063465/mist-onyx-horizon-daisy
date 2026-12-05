@@ -1307,6 +1307,7 @@ export const PENDING_NOTES: string[] = [
   "Mộ voi ma mút đổi mới: 1 mana, 3 công 1 thủ 1 thủ phép 4 máu. Nguyền rủa: khi triệu hồi tự dính lời nguyền, mỗi lượt chịu 1 sát thương chuẩn trong 4 lượt và không hồi máu được; quái địch giáp lá cà với nó cũng bị ám, cộng dồn. Mộ voi bị Giải giới thì lời nguyền trên nó tạm dừng.",
   "Đổi tên và tranh: Yêu tinh chúc phúc thành Thánh tinh linh, Kỵ sĩ bóng tối thành Hắc ám kỵ sĩ Gaia, Kẻ giám hộ linh hồn thành Kiếm sĩ tiên tộc, Mũ ma pháp thành Mũ ảo thuật, Thanh gươm ánh sáng thành Gươm ánh sáng. Rồng canh pháo đài và Lời nguyền của rồng đổi tranh mới.",
   "Mũ ảo thuật thành phép phản ứng: khi đòn đánh thường hoặc skill đơn mục tiêu nhắm quái của bạn, úp 4 mũ lên quái đó và tối đa 3 quái khác, phần còn lại là mũ trống. Một mũ khác ngẫu nhiên vào thay chỗ quái bị nhắm và chịu đòn. Mũ đảo chỗ mỗi đầu lượt, quái trong mũ không hành động.",
+  "Thánh tinh linh bỏ Hỗ công và Hộ thủ, có nội tại mới Ban phước: mỗi lượt, đồng minh đầu tiên lao lên được +2 công và +2 sát thương kỹ năng, chặn đòn được +2 phòng ngự.",
 ];
 
 function remarkOf(notes: string[]) {

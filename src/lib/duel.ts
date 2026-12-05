@@ -457,6 +457,8 @@ export type Duel = {
   impHit?: { id: number; uid: string; side: Side; target: string | null; dealt: number; magic: boolean } | null;
   /** Trăng tròn vừa kích (Lang Nha Bạc `uid`, các đồng minh được +1 `allies`), cho trang trận chạy hiệu ứng buff. */
   moonRise?: { id: number; uid: string; allies: string[] } | null;
+  /** Ban phước của Thánh tinh linh vừa kích (`uid` = quái được phước, `fairy` = Thánh tinh linh), cho video buff vòng cam. */
+  boonRise?: { id: number; uid: string; fairy: string } | null;
   /** Giáp thép của Tê giáp phi thú vừa kích (cho video buff vòng cam). */
   plateRise?: { id: number; uid: string } | null;
   /** Linh hoạt (chủ game 18/11): quái vừa né đòn, để trang trận chớp sáng nó (id tăng mỗi lần có né mới). */
@@ -1001,7 +1003,6 @@ const LOOK_SKILLS: Record<string, Array<{ index: number; cast: "self" | "aim" | 
   "ong-khong-lo": [{ index: 0, cast: "aim" }],
   "doi-mat-tran-giu": [{ index: 0, cast: "aim" }],
   "phu-thuy-rung-den": [{ index: 0, cast: "aim" }],
-  "yeu-tinh-chuc-phuc": [{ index: 0, cast: "aim" }],
   "trieu-hoi-ac-ma": [{ index: 0, cast: "aim" }],
   "sau-non": [{ index: 0, cast: "self" }],
   "ngai-khong-lo": [{ index: 0, cast: "aim" }],
@@ -1284,7 +1285,7 @@ function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
   const flashed = booms.length
     ? { ...dodged, boom: { id: (before.boom?.id ?? 0) + 1, uids: [...new Set(booms.map((row) => row.uid))], to: Object.fromEntries(booms.flatMap((row) => (row.to ? [[row.uid, row.to] as const] : []))) } }
     : dodged;
-  let after = settleGrave(before, chaosCue(before, event, settlePlate(settleRage(settleImp(before, settleTome(before, settleDock(settleFoil(settleSigils(before, withHoly(before, settleRescue(before, settleDragonCards(settleDragon(before, settleKin(settleRhino(settleWileCards(settleBlockLock(settleBird(settleWit(before, wearStones(settleMult(before, markTraps(before, markRites(before, settleLurk(markLurk(before, settleDisarm(settleBox(settleHoly(flashed))), event)), event), event)))))))), event.kind === "end-turn"))))))))), event)))));
+  let after = settleBoon(settleGrave(before, chaosCue(before, event, settlePlate(settleRage(settleImp(before, settleTome(before, settleDock(settleFoil(settleSigils(before, withHoly(before, settleRescue(before, settleDragonCards(settleDragon(before, settleKin(settleRhino(settleWileCards(settleBlockLock(settleBird(settleWit(before, wearStones(settleMult(before, markTraps(before, markRites(before, settleLurk(markLurk(before, settleDisarm(settleBox(settleHoly(flashed))), event)), event), event)))))))), event.kind === "end-turn"))))))))), event))))));
   // Nội tại kích hoạt trong các bước settle* ở trên (Long thần hoàn đủ 3 sao…) cũng loé ngay trong việc này.
   after = withFlash(before, after);
   if (strikeEvent(before, event) && !after.struck) after = { ...after, struck: true };
@@ -6873,7 +6874,7 @@ export function assignBlock(state: Duel, blockerUid: string, withSkill = false, 
   const actor = (state.players[0].field.some((unit) => unit?.uid === blockerUid) ? 0 : 1) as Side;
   const ok = branch ? Boolean(next.hold?.covers?.some((row) => row.blocker === blockerUid)) : next.hold?.blocker === blockerUid;
   if (!ok && next.upkeep && !state.upkeep && next.players === state.players) return next;
-  if (ok) return traced(state, fairyGuard(state, next, blockerUid, branch), { kind: "block", actor, ok, cardId: mon?.cardId ?? null, target: monsterTarget(state, state.pending && (state.pending.kind === "face" || state.pending.kind === "melee") ? state.pending.attacker : state.pending && (state.pending.kind === "beam" || state.pending.kind === "gnaw-skill") ? state.pending.caster : null), end: null });
+  if (ok) return traced(state, boonBlock(fairyGuard(state, next, blockerUid, branch), actor, blockerUid), { kind: "block", actor, ok, cardId: mon?.cardId ?? null, target: monsterTarget(state, state.pending && (state.pending.kind === "face" || state.pending.kind === "melee") ? state.pending.attacker : state.pending && (state.pending.kind === "beam" || state.pending.kind === "gnaw-skill") ? state.pending.caster : null), end: null });
   const attacker = state.pending && (state.pending.kind === "face" || state.pending.kind === "melee") ? state.pending.attacker : state.pending && (state.pending.kind === "beam" || state.pending.kind === "gnaw-skill") ? state.pending.caster : null;
   return traced(state, next, { kind: "block", actor, ok, cardId: mon?.cardId ?? null, target: monsterTarget(state, attacker), end: null });
 }
@@ -8212,6 +8213,8 @@ function attackMonsterCore(state: Duel, attackerUid: string, defenderUid: string
   }
   const moon = moonRiseAt(cast, state.turn, named.uid);
   cast = moon.state;
+  const boon = boonAt(cast, state.turn, named.uid, "strike");
+  cast = boon.state;
   const hornRaw = named.horn === "plus" ? Math.min(8, liveAtk(named)) : named.horn === "splash" ? Math.min(4, liveAtk(named)) : named.horn ? liveAtk(named) : 0;
   const hornHit = named.horn ? spellLanded(landed, hornRaw, them.field, named) : 0;
   const line = named.horn
@@ -8227,7 +8230,7 @@ function attackMonsterCore(state: Duel, attackerUid: string, defenderUid: string
           : `${cardOf(named).name} lao vào ${cardOf(landed).name}`;
   const acted = markQueenAct(cast, state.turn, named.uid);
   const cover = landed.row === "back" ? ". Có thể chặn" : "";
-  return beginHold(kinSwing(markUsed(acted.state, state.turn, named.uid), named.uid), { kind: "melee", attacker: named.uid, defender: landed.uid }, `${line}${cover}${acted.extra}${moon.line}`);
+  return beginHold(kinSwing(markUsed(acted.state, state.turn, named.uid), named.uid), { kind: "melee", attacker: named.uid, defender: landed.uid }, `${line}${cover}${acted.extra}${moon.line}${boon.line}`);
 }
 
 export function attackFace(state: Duel, attackerUid: string, soulChosen = false): Duel {
@@ -8277,9 +8280,11 @@ function attackFaceCore(state: Duel, attackerUid: string, soulChosen = false): D
   }
   const moon = moonRiseAt(cast, state.turn, attacker.uid);
   cast = moon.state;
+  const boon = boonAt(cast, state.turn, attacker.uid, "strike");
+  cast = boon.state;
   const line = attacker.horn || attacker.gaze || attacker.bolt ? `${cardOf(attacker).name} bắn phép vào người. Có thể chặn` : mysticDue(attacker) ? `${cardOf(attacker).name} dùng Tấn công, đánh vào người. Có thể chặn` : `${cardOf(attacker).name} đánh vào người. Có thể chặn`;
   const acted = markQueenAct(cast, state.turn, attacker.uid);
-  return beginHold(kinSwing(markUsed(acted.state, state.turn, attacker.uid), attacker.uid), { kind: "face", attacker: attacker.uid }, `${line}${acted.extra}${moon.line}`);
+  return beginHold(kinSwing(markUsed(acted.state, state.turn, attacker.uid), attacker.uid), { kind: "face", attacker: attacker.uid }, `${line}${acted.extra}${moon.line}${boon.line}`);
 }
 
 function resolveHellFace(state: Duel, attacker: FieldMon, blocker: FieldMon | null): Duel {
@@ -8702,7 +8707,6 @@ export function castName(cardId: string, index: number): string {
   if (cardId === "rong-phun-hoa-cau") return chipLabel(cardId, index > 0 ? "fire" : "peek");
   if (cardId === "phu-thuy-thoi-gian") return chipLabel(cardId, index >= 2 ? "all" : "age");
   if (cardId === "ga-he-dang-so") return chipLabel(cardId, index === 0 ? "charge" : "cast");
-  if (cardId === "yeu-tinh-chuc-phuc") return chipLabel(cardId, index === 0 ? "aid" : "bless");
   if (cardId === "sau-non") return chipLabel(cardId, "cocoon");
   if (cardId === "ken-ngai") return chipLabel(cardId, "hatch");
   if (isHexer(cardId) || cardId === "trieu-hoi-ac-ma") return chipLabel(cardId, "hex");
@@ -11724,6 +11728,19 @@ function lavaSkill(state: Duel, uid: string, run: (armed: Duel) => Duel): Duel {
 
 function useSkillCore(state: Duel, uid: string, targetUid: string | null, skillIndex = 0, skipGnaw = false, extra: string | null = null, silent = false): Duel {
   if (state.parley && state.step === "respond") return freeTalk(state, (next) => useSkill(next, uid, targetUid, skillIndex, skipGnaw, extra, silent));
+  // Ban phước (chủ game 05/12): skill gây sát thương là tấn công; phước gắn trước để sát thương skill cộng ngay.
+  const boonSide = ownerSide(state, uid);
+  const boonMon = boonSide === null ? null : state.players[boonSide].field.find((unit) => unit?.uid === uid) ?? null;
+  if (boonSide !== null && boonMon && boonSide === state.turn && harmSkill(boonMon.cardId, skillIndex)) {
+    const boon = boonAt(state, boonSide, uid, "strike");
+    if (boon.state !== state) {
+      const tried = useSkillCore(boon.state, uid, targetUid, skillIndex, skipGnaw, extra, silent);
+      const face = tried.pending?.kind === "face" && Boolean(tried.pending.skill);
+      const beam = tried.pending?.kind === "beam" && tried.pending.caster === uid;
+      const changed = tried.players !== boon.state.players || tried.winner !== boon.state.winner || tried.reel !== boon.state.reel;
+      if (face || beam || changed) return { ...tried, live: `${tried.live ?? ""}${boon.line}`.trim() };
+    }
+  }
   const caster = state.players.flatMap((player) => player.field).find((unit) => unit?.uid === uid) ?? null;
   const bonus = caster?.blessDmg ?? 0;
   const previous = charmDamage;
@@ -15774,6 +15791,65 @@ export function armMoon(state: Duel, uid: string, on: boolean): Duel {
  * có công thấp hơn công hiện tại của nó (đã cộng) +1 công 3 lượt chung. Mỗi lần kích là một lớp riêng, cộng dồn; không
  * phải hào quang. Chọn Không, hết mana hoặc bị giải giới thì đánh thường. Máy (đối thủ máy) tự chọn Có khi trả được.
  */
+/** Ban phước của Thánh tinh linh (chủ game 05/12). */
+const BOON_FAIRY = "yeu-tinh-chuc-phuc";
+const BOON_ATK = 2;
+const BOON_DMG = 2;
+const BOON_GUARD = 2;
+
+/**
+ * Ban phước (nội tại, chủ game 05/12): mỗi lượt chung, lần đầu 1 quái đồng minh KHÁC chủ động tấn công (đánh thường hoặc
+ * skill gây sát thương; Trả đòn không tính) hoặc chặn đòn, Thánh tinh linh ban phước: lao lên +2 công +2 sát thương skill
+ * (`blessAtk`/`blessDmg`, mất khi đòn xong như Hỗ công cũ), chặn +2 phòng ngự (`tempGuard` = cả thủ và thủ phép, mất khi
+ * chuỗi xong). Kích là Thánh tinh linh đã hành động: nó phải còn hành động được (chưa hành động, không khống chế, không
+ * Giải giới). Claude hiểu (CHỜ chủ game): nhiều Thánh tinh linh thì mỗi lần chỉ 1 con kích, con còn lại để lần sau; Song
+ * sát/Tấn công thần tốc/Mê hoặc ép đánh không kích (như Trăng tròn).
+ */
+function boonFairy(player: Player, uid: string): FieldMon | null {
+  return (
+    player.field.find(
+      (unit) => unit && unit.cardId === BOON_FAIRY && unit.uid !== uid && unit.hp > 0 && !unit.dim && !unit.used && !cannotAct(unit) && !disarmed(unit) && unit.abroad === undefined,
+    ) ?? null
+  );
+}
+
+function boonAt(state: Duel, side: Side, uid: string, kind: "strike" | "block"): { state: Duel; line: string } {
+  if (kind === "strike" && state.countering != null) return { state, line: "" };
+  const player = state.players[side];
+  const mon = player.field.find((unit) => unit?.uid === uid) ?? null;
+  if (!mon || mon.hp <= 0 || mon.cardId === "mu") return { state, line: "" };
+  const fairy = boonFairy(player, uid);
+  if (!fairy) return { state, line: "" };
+  const field = player.field.map((unit) => {
+    if (!unit) return unit;
+    if (unit.uid === fairy.uid) return { ...unit, dim: true };
+    if (unit.uid !== uid) return unit;
+    if (kind === "block") return unit.cage ? unit : { ...unit, tempGuard: (unit.tempGuard ?? 0) + BOON_GUARD };
+    return { ...unit, blessAtk: (unit.blessAtk ?? 0) + BOON_ATK, blessDmg: (unit.blessDmg ?? 0) + BOON_DMG };
+  }) as Player["field"];
+  flashMon(fairy.uid);
+  const gain = kind === "block" ? `+${BOON_GUARD} phòng ngự` : `+${BOON_ATK} công và +${BOON_DMG} sát thương kỹ năng`;
+  const next = { ...patch(state, side, { ...player, field }), boonRise: { id: (state.boonRise?.id ?? 0) + 1, uid, fairy: fairy.uid } };
+  return { state: next, line: ` Ban phước: ${cardOf(fairy).name} ban phước cho ${cardOf(mon).name}, ${gain}.` };
+}
+
+function boonBlock(state: Duel, side: Side, blockerUid: string): Duel {
+  const boon = boonAt(state, side, blockerUid, "block");
+  return boon.line ? note(boon.state, boon.line.trim(), "heal") : state;
+}
+
+/** Phòng ngự của phước khi chặn mất khi chuỗi xong (đòn giáp lá cà đã gỡ ở `dropGuard`; đây cho skill/đòn vào người). */
+function settleBoon(state: Duel): Duel {
+  if (state.pending || state.step === "respond") return state;
+  let next = state;
+  for (const side of [0, 1] as const) {
+    const player = next.players[side];
+    if (!player.field.some((mon) => (mon?.tempGuard ?? 0) > 0)) continue;
+    next = patch(next, side, { ...player, field: player.field.map((mon) => (mon && (mon.tempGuard ?? 0) > 0 ? { ...mon, tempGuard: 0 } : mon)) as Player["field"] });
+  }
+  return next;
+}
+
 function moonRiseAt(state: Duel, side: Side, uid: string): { state: Duel; line: string } {
   const player = state.players[side];
   const mon = player.field.find((unit) => unit?.uid === uid) ?? null;
