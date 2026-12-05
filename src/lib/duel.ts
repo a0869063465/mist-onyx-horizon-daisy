@@ -12495,6 +12495,8 @@ export function swordFollow(state: Duel, targetUid: string | null, committed = f
   if (!mon) return payYield({ ...state, echo: null });
   const bite = followBite(mon.cardId);
   if (mon.hp <= bite) return payYield(note({ ...state, echo: null }, `Không đủ máu. Truy cùng diệt tận sẽ khiến ${cardOf(mon).name} mất mạng.`));
+  const bar = tauntBar(state, uid, targetUid);
+  if (bar) return note(state, bar);
   const them = state.players[foe];
   const aimed = shuntUid(them.field, redirectCover(them.field, targetUid));
   const target = them.field.find((unit) => unit?.uid === aimed) ?? null;
@@ -12521,6 +12523,8 @@ export function swordLast(state: Duel, targetUid: string | null, committed = fal
   if (!mon) return payYield({ ...state, last: null });
   const cost = lastStrike(mon.cardId);
   if (mon.hp <= cost.hp) return payYield(note({ ...state, last: null }, `Không đủ máu. Hoả thần long sẽ khiến ${cardOf(mon).name} mất mạng.`));
+  const bar = tauntBar(state, uid, targetUid);
+  if (bar) return note(state, bar);
   const them = state.players[foe];
   const aimed = shuntUid(them.field, redirectCover(them.field, targetUid));
   const target = them.field.find((unit) => unit?.uid === aimed) ?? null;
