@@ -3,6 +3,7 @@
  * và số máu; lá của mình luôn nằm bên trái, lá đối thủ bên phải, mũi tên chỉ từ bên ra đòn. Cài đặt: ngôn ngữ, âm
  * thanh, đầu hàng, về menu. Phong cách theo menu chính (xanh đen, viền vàng mảnh, góc vát).
  */
+import { pickDescOn, setPickDescOn } from "@/lib/pick-prefs";
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "@tanstack/react-router";
@@ -413,6 +414,11 @@ export function MatchMenu({
 }) {
   const [tab, setTab] = useState<Tab>("log");
   const [openKey, setOpenKey] = useState<string | null>(null);
+  const [pickDesc, setPickDesc] = useState(pickDescOn);
+  const togglePick = (on: boolean) => {
+    setPickDescOn(on);
+    setPickDesc(on);
+  };
   const body = useRef<HTMLDivElement | null>(null);
   const rounds = useMemo(() => buildLog(duel, viewer), [duel, viewer]);
   const foe: Side = viewer === 0 ? 1 : 0;
@@ -525,6 +531,17 @@ export function MatchMenu({
                     {tr("Bật")}
                   </button>
                   <button type="button" className={`mm-opt${confirm ? "" : " is-on"}`} onClick={() => (confirm ? onConfirm() : undefined)}>
+                    {tr("Tắt")}
+                  </button>
+                </div>
+              </section>
+              <section className="mm-card">
+                <h3>{tr("Mô tả khi chọn lá")}</h3>
+                <div className="mm-pair">
+                  <button type="button" className={`mm-opt${pickDesc ? " is-on" : ""}`} onClick={() => togglePick(true)}>
+                    {tr("Bật")}
+                  </button>
+                  <button type="button" className={`mm-opt${pickDesc ? "" : " is-on"}`} onClick={() => togglePick(false)}>
                     {tr("Tắt")}
                   </button>
                 </div>
