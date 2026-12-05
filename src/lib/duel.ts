@@ -1733,9 +1733,9 @@ function rhinoText(level: number): string {
   return skillText(RHINO_IDS[Math.min(3, Math.max(1, level)) - 1]);
 }
 
-/** Tiến hoá: sát thương cần tích (bé con 4, hiếu thắng 8 theo chữ lá). */
+/** Tiến hoá: sát thương cần tích (bé con 2, hiếu thắng 5 theo chữ lá). */
 function rhinoNeed(level: number): number {
-  return grabNums(rhinoText(level), /đủ\s*(\d+)\s*sát thương/gi)[0] ?? (level >= 2 ? 8 : 4);
+  return grabNums(rhinoText(level), /đủ\s*(\d+)\s*sát thương/gi)[0] ?? (level >= 2 ? 5 : 2);
 }
 
 function rhinoRankCost(level: number) {

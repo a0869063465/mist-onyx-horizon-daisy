@@ -189,7 +189,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
  "Tê giác bé con": {
   "Tiến hoá": {
    "lines": [
-    "Khi đã {act|tích luỹ đủ} {skill|4 sát thương} từ các lần {atk|ra đòn}, {mon|Tê giác bé con} tự động {act|tiêu hao} {mana|1 mana} và {evo|tiến hoá} thành {ally|dạng tiếp theo}.",
+    "Khi đã {act|tích luỹ đủ} {skill|2 sát thương} từ các lần {atk|ra đòn}, {mon|Tê giác bé con} tự động {act|tiêu hao} {mana|1 mana} và {evo|tiến hoá} thành {ally|dạng tiếp theo}.",
     "Đồng thời nó {act|tự chuyển} ra vị trí {place|hàng trước}."
    ],
    "notes": [
@@ -605,7 +605,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
   },
   "Tiến hoá": {
    "lines": [
-    "Khi {act|tích luỹ đủ} {skill|8 sát thương} từ các lần {atk|ra đòn}, {mon|Tê giác hiếu thắng} tự động {act|tiêu hao} {mana|1 mana} và {evo|tiến hoá} thành {ally|dạng tiếp theo}. {turn|Sau khi} {evo|tiến hoá} xong, nó {act|di chuyển} lên {place|hàng phía trước}."
+    "Khi {act|tích luỹ đủ} {skill|5 sát thương} từ các lần {atk|ra đòn}, {mon|Tê giác hiếu thắng} tự động {act|tiêu hao} {mana|1 mana} và {evo|tiến hoá} thành {ally|dạng tiếp theo}. {turn|Sau khi} {evo|tiến hoá} xong, nó {act|di chuyển} lên {place|hàng phía trước}."
    ]
   }
  },

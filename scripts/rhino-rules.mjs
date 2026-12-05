@@ -45,11 +45,11 @@ function test(name, fn) {
   }
 }
 
-test("Bé con: đánh ra 2 sát thương thì đếm 2/4, chưa tiến hoá", () => {
-  const s = board({ 0: baby() }, { 0: foeMon() });
+test("Bé con: đánh ra 1 sát thương thì đếm 1/2, chưa tiến hoá", () => {
+  const s = board({ 0: baby({ atk: 1 }) }, { 0: foeMon() });
   const r = find(s, s.players[0].field[0].uid).uid;
   const next = hit(s, r, s.players[1].field[0].uid);
-  assert.equal(find(next, r).rush, 2);
+  assert.equal(find(next, r).rush, 1);
   assert.equal(next.rhinoAsk ?? null, null);
 });
 
@@ -82,10 +82,10 @@ test("Hàng trước đầy: tiến hoá xong vẫn đứng hàng sau", () => {
 });
 
 test("Thiếu mana: chưa tiến hoá; vừa đủ mana thì hỏi", () => {
-  const s = board({ 0: baby({ rush: 3 }) }, { 0: foeMon() }, 0);
+  const s = board({ 0: baby({ rush: 1 }) }, { 0: foeMon() }, 0);
   const r = s.players[0].field[0].uid;
   const waited = hit(s, r, s.players[1].field[0].uid);
-  assert.equal(find(waited, r).rush, 4);
+  assert.equal(find(waited, r).rush, 2);
   assert.equal(waited.rhinoAsk ?? null, null);
   const rich = { ...waited, players: waited.players.map((p, i) => ({ ...p, orb: i === 0 ? 1 : 0 })) };
   const later = D.endTurn({ ...rich, step: "main", turn: rich.turn });

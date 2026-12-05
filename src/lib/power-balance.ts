@@ -561,6 +561,8 @@ export const BALANCE_LOG: BalanceEntry[] = [
   { id: "long-than-hoan", at: "2026-12-02", wave: 46, tone: "down", stats: { atk: { from: 3, to: 2 } } },
   { id: "robot-mini", at: "2026-12-02", wave: 46, tone: "down", stats: { hp: { from: 3, to: 2 } } },
   { id: "mua-ma-thuat", at: "2026-12-01", wave: 46, tone: "shift", stats: {}, notes: ["Thành phép ngoài giao tranh"] },
+  { id: "te-giac-be-con", at: "2026-12-05", wave: 46, tone: "up", stats: {}, notes: ["Tiến hoá khi gây đủ 2 sát thương, thay vì 4"] },
+  { id: "te-giac-hieu-thang", at: "2026-12-05", wave: 46, tone: "up", stats: {}, notes: ["Tiến hoá khi gây đủ 5 sát thương, thay vì 8"] },
 ];
 
 const STATS: StatKey[] = ["hp", "atk", "def", "mdef", "stars", "mana"];
