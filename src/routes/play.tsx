@@ -9857,23 +9857,24 @@ function PlayPage() {
             </div>
           </div>
         ) : null}
-        {mine && duel.legs && duel.step === "main" ? (
-          <div className="overlay is-ask">
-            <div className="ask-card">
-              <p>{askLabel("ken-ngai", "legs")}</p>
-              {[1]
-                .filter((count) => you.orb >= 1 && you.field.filter((unit, index) => !unit && (you.locked?.[index] ?? 0) === 0).length >= count)
-                .map((count) => (
-                  <button key={count} type="button" onClick={() => apply(answerLegs(duel, count))}>
-                    {count} chân
-                  </button>
-                ))}
-              <button type="button" onClick={() => apply(answerLegs(duel, 0))}>
-                Không
-              </button>
-            </div>
-          </div>
-        ) : null}
+        {mine && duel.legs && duel.step === "main" ? (() => {
+          const legsOk = you.orb >= 1 && you.field.filter((unit, index) => !unit && (you.locked?.[index] ?? 0) === 0).length >= 1;
+          return (
+            <ConfirmNote
+              strict
+              head={{ name: tr("Kén ngài"), tone: SKILL_GLOW.active, art: artSrc("ken-ngai"), who: tr("Quái thú") }}
+              body={
+                <p className="ink-skill">
+                  <CopyText text={askLabel("ken-ngai", "legs")} firstTitle={false} inked />
+                </p>
+              }
+              okLabel={legsOk ? tr("1 chân") : tr("Không")}
+              cancelLabel={legsOk ? tr("Không") : undefined}
+              onOk={() => apply(answerLegs(duel, legsOk ? 1 : 0))}
+              onCancel={legsOk ? () => apply(answerLegs(duel, 0)) : undefined}
+            />
+          );
+        })() : null}
         {mine && duel.parley && duel.step === "main" && parleyPicker(duel) === viewer ? (
           <div className="ask-card">
             <p>
