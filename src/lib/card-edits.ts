@@ -28,7 +28,6 @@ export const MONSTER_CHIPS: Record<string, ChipDef[]> = {
   ],
   "ong-khong-lo": [{ key: "stun", label: "Kim châm tê liệt", tone: "y" }],
   "doi-mat-tran-giu": [{ key: "disarm", label: "Giải giới", tone: "y" }],
-  "mo-voi-ma-mut": [{ key: "burst", label: "Nguyền rủa", tone: "y" }],
   "rong-boc-trung": [
     { key: "stanceGuard", label: "Thế thủ", tone: "y" },
     { key: "stanceAttack", label: "Thế công", tone: "y" },
@@ -194,6 +193,9 @@ function write(store: Store) {
 }
 
 const STALE_SKILLS: Array<[string, string]> = [
+  ["tieu-quy-tinh-nghich", "mỗi hành động của hắn có xác suất 25%"],
+  ["mo-voi-ma-mut", "kẻ địch từng giao chiến với ta"],
+  ["mo-voi-ma-mut", "Tôi sẽ hy sinh và sử dụng lượng máu hiện tại"],
   ["long-than-transform", "tạo 1 dạng biến đổi bất kỳ của nó lên tay"],
   ["dieu-long-nho", "sẽ kích ấn và thu lại 1 mana. Đưa 1 lá"],
   ["robot-mini", "chỉ có từ 6 quái thú trở xuống"],

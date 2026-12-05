@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { Medal } from "@/components/game/medal";
 import { playIntro } from "@/lib/sfx";
 import { tr } from "@/lib/i18n";
+import { pickDescOn } from "@/lib/pick-prefs";
 
 /** Một lá trong bảng chọn: khoá trả về khi chọn, hình lá. */
 export type PickCard = { key: string; face: ReactNode };
@@ -17,7 +18,9 @@ export const pickFly: { you: { rect: DOMRect; at: number } | null; foe: { rect: 
 export const PICK_FLY_MS = 2500;
 
 /** Giây để chọn mặc định (như bảng Bài khởi đầu); hết giờ thì `onTimeout`. Bảng cần nghĩ lâu đặt `seconds` riêng. */
-const LIMIT = 20;
+const LIMIT = 60;
+/** Ấn giữ một lá trong bảng chọn bao lâu (ms) thì mở bảng đầy đủ của lá (chủ game 04/12; Android mặc định khoảng 500). */
+export const PICK_HOLD_MS = 500;
 
 /**
  * Bảng chọn 1 lá chung (chủ game 26/11): Giảo hoạt của Harpie Lady, Hồi sinh quái thú. Dựng theo khuôn bảng Bài khởi đầu
@@ -44,6 +47,7 @@ export function PickPanel({
   seconds = LIMIT,
   subOf,
   note,
+  onHold,
 }: {
   cards: PickCard[];
   mine?: boolean;
@@ -76,6 +80,8 @@ export function PickPanel({
   subOf?: (keys: string[]) => string;
   /** Mô tả tóm tắt của lá chọn gần nhất, hiện giữa hai hàng lá (nhiều skill thì bấm khung để đổi skill); không có thì ẩn. */
   note?: (key: string) => PickNote[] | null | undefined;
+  /** Ấn giữ một lá (nửa giây) thì gọi hàm này mở bảng đầy đủ (mức 3); lá không bị chọn. */
+  onHold?: (key: string) => void;
 }) {
   const [chosen, setChosen] = useState<string[]>(preset ? [preset] : []);
   const cap = Math.max(need, max ?? need);
@@ -93,8 +99,11 @@ export function PickPanel({
   confirmRef.current = onConfirm;
   const root = useRef<HTMLDivElement>(null);
   const [skillAt, setSkillAt] = useState(0);
+  // Chế độ xem mô tả (chủ game 05/12): theo tuỳ chọn trong Cài đặt; tắt thì nhấp đôi một lá để mở riêng cho bảng này.
+  const [desc, setDesc] = useState(pickDescOn);
+  const lastTap = useRef<{ key: string; at: number } | null>(null);
   const lastKey = chosen[chosen.length - 1] ?? null;
-  const notes = mine && note && lastKey ? note(lastKey)?.filter((row) => row.lines.length) ?? [] : [];
+  const notes = mine && desc && note && lastKey ? note(lastKey)?.filter((row) => row.lines.length) ?? [] : [];
   useEffect(() => setSkillAt(0), [lastKey]);
 
   // Bảng của đối thủ: nhớ chỗ lá úp giữa hàng, lúc bảng đóng thì báo cho trang trận.
@@ -123,10 +132,42 @@ export function PickPanel({
     return () => window.clearInterval(timer);
   }, [mine]);
 
+  // Ấn giữ: hẹn giờ lúc đặt tay, đủ giờ thì mở bảng đầy đủ và nuốt cú bấm kế (không chọn lá).
+  const hold = useRef<{ timer: number; fired: boolean } | null>(null);
+  const holdOff = () => {
+    if (hold.current) window.clearTimeout(hold.current.timer);
+  };
+  const holdOn = (key: string) => {
+    if (!mine || !onHold) return;
+    holdOff();
+    const state = { timer: 0, fired: false };
+    state.timer = window.setTimeout(() => {
+      state.fired = true;
+      onHold(key);
+    }, PICK_HOLD_MS);
+    hold.current = state;
+  };
   const choose = (key: string) => {
+    if (hold.current?.fired) {
+      hold.current = null;
+      return;
+    }
     if (!mine || done.current) return;
     const now = pickedRef.current;
     const on = now.includes(key);
+    if (!desc && note) {
+      const tap = lastTap.current;
+      const at = Date.now();
+      lastTap.current = { key, at };
+      if (tap && tap.key === key && at - tap.at < 350) {
+        lastTap.current = null;
+        setDesc(true);
+        if (!on) setChosen((cur) => (cur.includes(key) ? cur : multi ? [...cur, key].slice(-cap) : [key]));
+        return;
+      }
+    }
+    // Bật mô tả, bảng nhiều lá đã đủ lá: lá tối không bấm được, muốn đổi phải bỏ chọn một lá sáng.
+    if (desc && multi && !on && now.length >= cap) return;
     // Chọn thêm lá không vừa (đủ số lá hoặc vượt giới hạn): bỏ lá chọn cũ nhất cho tới khi vừa; một mình nó cũng không vừa thì thôi.
     let next: string[];
     if (on) next = now.filter((one) => one !== key);
@@ -157,14 +198,15 @@ export function PickPanel({
         <h2 className="op-title">{tr(title)}</h2>
         <p className="op-sub">{tr(mine ? (subOf ? subOf(chosen) : sub) ?? "" : foeSub ?? "Đối thủ đang chọn…")}</p>
       </div>
+      {mine && !desc && note ? <p className="pk-hint">{tr("Nhấp đôi vào lá để xem tác dụng")}</p> : null}
       {(() => {
         const slot = (card: PickCard) => {
           const marked = mine && chosen.includes(card.key);
           const single = !multi && chosen.length > 0 && !marked;
-          const dim = mine && (single || (multi && !marked && (chosen.length >= cap || Boolean(blocked?.(chosen, card.key)))));
+          const dim = mine && desc && (single || (multi && !marked && chosen.length > 0));
           return (
             <div key={card.key} className={`pk-slot${marked ? " is-marked" : ""}${dim ? " is-dim" : ""}`}>
-              <button type="button" className="pk-card" disabled={!mine || Boolean(blocked?.([], card.key))} onClick={() => choose(card.key)}>
+              <button type="button" className="pk-card" disabled={!mine || Boolean(blocked?.([], card.key))} onClick={() => choose(card.key)} onPointerDown={() => holdOn(card.key)} onPointerUp={holdOff} onPointerLeave={holdOff} onPointerCancel={holdOff} onContextMenu={(event) => onHold && event.preventDefault()}>
                 {mine || foeSees ? <span className="pk-face">{card.face}</span> : <img className="pk-back" src="/ui/card-back-foe.webp" alt="" draggable={false} />}
               </button>
             </div>
@@ -174,7 +216,7 @@ export function PickPanel({
         const cut = many ? Math.ceil(cards.length / 2) : 3;
         const rowA = cards.slice(0, cut);
         const rowB = cards.slice(cut);
-        const row = (list: PickCard[], cls: string) => (list.length ? <div className={`pk-row ${cls}`}>{list.map(slot)}</div> : null);
+        const row = (list: PickCard[], cls: string) => (list.length ? <div className={`pk-row ${cls}${!many && list.length < 3 ? ` is-n${list.length}` : ""}`}>{list.map(slot)}</div> : null);
         const cur = notes.length ? notes[Math.min(skillAt, notes.length - 1)]! : null;
         const box = cur ? (
           <div className="act-note pk-note" style={{ "--note": cur.tone ?? "#ffd27a" } as CSSProperties} role="button" tabIndex={0} onClick={() => notes.length > 1 && setSkillAt((at) => (at + 1) % notes.length)}>

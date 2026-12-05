@@ -14037,7 +14037,7 @@ img, video, canvas, svg { -webkit-user-drag: none; user-drag: none; }
 .hp-stats .is-def b { color: #ffd24a; }
 .hp-stats .is-mdef b { color: #c77dff; }
 .hp-stats .is-hp b { color: #46e874; }
-.hp-desc { max-height: calc(21 * var(--cqw)); overflow-y: auto; font-size: calc(3.35 * var(--cqw)); line-height: 1.32; border-top: 1px solid rgba(255, 255, 255, 0.12); padding-top: calc(1.2 * var(--cqw)); }
+.hp-desc { max-height: var(--hp-cut, calc(40 * var(--cqw))); overflow-y: auto; font-size: calc(3.35 * var(--cqw)); line-height: 1.32; border-top: 1px solid rgba(255, 255, 255, 0.12); padding-top: calc(1.2 * var(--cqw)); }
 .hp-desc .msheet-desc-title { display: flex; align-items: center; gap: calc(1.4 * var(--cqw)); font-size: calc(3.7 * var(--cqw)); margin: 0 0 calc(0.6 * var(--cqw)); }
 .hp-desc p { margin: 0; font-size: inherit; }
 .hp-icons { display: flex; flex-wrap: wrap; gap: calc(1.4 * var(--cqw)); zoom: 0.56; padding-top: calc(0.6 * var(--cqw)); }
@@ -15135,16 +15135,19 @@ html[data-flatfx] .turn-sword video { mix-blend-mode: screen; }
 .pk .pk-scroll::-webkit-scrollbar { display: none; }
 .pk .pk-stack.is-wide .pk-row { display: flex; width: max-content; justify-content: flex-start; }
 .pk .pk-stack.is-wide .pk-slot { width: calc(29 * var(--cqw)); flex: none; }
+/* Hàng ít hơn 3 lá thì chia đúng số cột để canh giữa (chủ game 04/12: 2 lá không lệch trái). */
+.pk .pk-row.is-n1 { grid-template-columns: repeat(1, calc(29 * var(--cqw))); }
+.pk .pk-row.is-n2 { grid-template-columns: repeat(2, calc(29 * var(--cqw))); }
 .pk .pk-row.is-top { padding-bottom: calc(5 * var(--cqh)); }
 .pk .pk-row.is-bottom { padding-top: 0; }
-.pk .pk-note { position: sticky; left: 0; align-self: center; width: calc(90 * var(--cqw)); max-height: calc(17 * var(--cqh)); overflow-y: auto; margin: 0 auto calc(2.4 * var(--cqh)); scrollbar-width: none; cursor: pointer; text-align: left; }
+.pk .pk-note { position: sticky; left: 0; align-self: center; width: calc(90 * var(--cqw)); margin: 0 auto calc(2.4 * var(--cqh)); scrollbar-width: none; cursor: pointer; text-align: left; }
 .pk .pk-note::-webkit-scrollbar { display: none; }
 .pk .pk-note-dots { display: flex; justify-content: center; gap: calc(1.4 * var(--cqw)); margin-top: calc(0.8 * var(--cqh)); }
 .pk .pk-note-dots u { width: calc(1.8 * var(--cqw)); height: calc(1.8 * var(--cqw)); border-radius: 50%; background: rgb(241 226 184 / 0.35); text-decoration: none; }
 .pk .pk-note-dots u.is-on { background: #ffd27a; }
 .pk .pk-row::-webkit-scrollbar { display: none; }
 .pk .pk-slot { min-width: 0; }
-.pk .pk-card { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; transition: transform 0.18s ease, filter 0.18s ease; }
+.pk .pk-card { -webkit-touch-callout: none; user-select: none; position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; transition: transform 0.18s ease, filter 0.18s ease; }
 .pk .pk-card:disabled { cursor: default; }
 .pk .pk-face, .pk .pk-back { display: block; width: 100%; }
 .pk .pk-back { aspect-ratio: 2 / 3.05; object-fit: cover; }
@@ -15352,31 +15355,31 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 .act-note b.ink-star4 { color: #b44dff; }
 .act-note b[class^="ink-"] { font-weight: inherit; }
 /* Chữ lá tô theo vai trò (src/lib/card-tags.ts, màu lấy từ sổ duyệt chữ lá). */
-.msheet-desc b.ink-t-mon { color: #ff8a00; }
-.msheet-desc b.ink-t-hide { color: #9a9a9a; }
-.msheet-desc b.ink-t-spell { color: #ff4f93; }
-.msheet-desc b.ink-t-skill { color: #3ec6ff; }
-.msheet-desc b.ink-t-mana { color: #9ef4ff; }
-.msheet-desc b.ink-t-atk, .msheet-desc b.ink-t-foe { color: #ff4d4d; }
-.msheet-desc b.ink-t-phys { color: #ffe14a; }
-.msheet-desc b.ink-t-ward { color: #c084fc; }
-.msheet-desc b.ink-t-tru { color: #d6d6d6; }
-.msheet-desc b.ink-t-star1 { color: #3ddc6a; }
-.msheet-desc b.ink-t-star2 { color: #ffe14a; }
-.msheet-desc b.ink-t-star3 { color: #ff3b3b; }
-.msheet-desc b.ink-t-star4 { color: #b44dff; }
-.msheet-desc b.ink-t-turn { color: #ff7a1a; }
-.msheet-desc b.ink-t-def { color: #ffbe0b; }
-.msheet-desc b.ink-t-mdef { color: #c084fc; }
-.msheet-desc b.ink-t-hp { color: #3ddc6a; }
-.msheet-desc b.ink-t-evo { color: #ff7ad9; }
-.msheet-desc b.ink-t-blood { color: #ff3b3b; }
-.msheet-desc b.ink-t-clean { color: #6fb6ff; }
-.msheet-desc b.ink-t-mute { color: #c3c8d2; }
-.msheet-desc b.ink-t-act { color: #ffd43b; }
-.msheet-desc b.ink-t-ally { color: #22b04f; }
-.msheet-desc b.ink-t-place { color: #d9a86c; }
-.msheet-desc b[class*="ink-t-"] { font-weight: 700; }
+:is(.msheet-desc, .hp-desc) b.ink-t-mon { color: #ff8a00; }
+:is(.msheet-desc, .hp-desc) b.ink-t-hide { color: #9a9a9a; }
+:is(.msheet-desc, .hp-desc) b.ink-t-spell { color: #ff4f93; }
+:is(.msheet-desc, .hp-desc) b.ink-t-skill { color: #3ec6ff; }
+:is(.msheet-desc, .hp-desc) b.ink-t-mana { color: #9ef4ff; }
+:is(.msheet-desc, .hp-desc) b.ink-t-atk, :is(.msheet-desc, .hp-desc) b.ink-t-foe { color: #ff4d4d; }
+:is(.msheet-desc, .hp-desc) b.ink-t-phys { color: #ffe14a; }
+:is(.msheet-desc, .hp-desc) b.ink-t-ward { color: #c084fc; }
+:is(.msheet-desc, .hp-desc) b.ink-t-tru { color: #d6d6d6; }
+:is(.msheet-desc, .hp-desc) b.ink-t-star1 { color: #3ddc6a; }
+:is(.msheet-desc, .hp-desc) b.ink-t-star2 { color: #ffe14a; }
+:is(.msheet-desc, .hp-desc) b.ink-t-star3 { color: #ff3b3b; }
+:is(.msheet-desc, .hp-desc) b.ink-t-star4 { color: #b44dff; }
+:is(.msheet-desc, .hp-desc) b.ink-t-turn { color: #ff7a1a; }
+:is(.msheet-desc, .hp-desc) b.ink-t-def { color: #ffbe0b; }
+:is(.msheet-desc, .hp-desc) b.ink-t-mdef { color: #c084fc; }
+:is(.msheet-desc, .hp-desc) b.ink-t-hp { color: #3ddc6a; }
+:is(.msheet-desc, .hp-desc) b.ink-t-evo { color: #ff7ad9; }
+:is(.msheet-desc, .hp-desc) b.ink-t-blood { color: #ff3b3b; }
+:is(.msheet-desc, .hp-desc) b.ink-t-clean { color: #6fb6ff; }
+:is(.msheet-desc, .hp-desc) b.ink-t-mute { color: #c3c8d2; }
+:is(.msheet-desc, .hp-desc) b.ink-t-act { color: #ffd43b; }
+:is(.msheet-desc, .hp-desc) b.ink-t-ally { color: #22b04f; }
+:is(.msheet-desc, .hp-desc) b.ink-t-place { color: #d9a86c; }
+:is(.msheet-desc, .hp-desc) b[class*="ink-t-"] { font-weight: 700; }
 
 /* Bố cục chữ lá tô theo vai trò: như sổ duyệt (chữ trắng, mỗi câu một dòng có chấm thoi vàng, Lưu ý ở khung riêng). */
 .msheet-desc .tagged-body { margin-top: 0.35rem; font-size: 1.02em; line-height: 1.42; color: #e8edf9; }
@@ -15387,3 +15390,11 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 .msheet-desc .tagged-notes h4 { margin: 0 0 0.35rem; font-size: 0.8em; letter-spacing: 0.06em; text-transform: uppercase; color: #93a0bd; font-weight: 700; }
 .msheet-desc .tagged-notes li { position: relative; padding-left: 1rem; }
 .msheet-desc .tagged-notes li::before { content: ""; position: absolute; left: 0.15rem; top: 0.62em; width: 0.32rem; height: 0.32rem; border-radius: 50%; background: #93a0bd; }
+/* Bảng mô tả ngắn trong trận dùng chữ tô màu như bộ sưu tập (chủ game 04/12). */
+.hp-desc .tagged-body { color: #e8edf9; line-height: 1.38; }
+.hp-desc .tagged-list, .hp-desc .tagged-notes ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4em; }
+.hp-desc .tagged-list li, .hp-desc .tagged-notes li { position: relative; padding-left: 1.2em; }
+.hp-desc .tagged-list li::before { content: ""; position: absolute; left: 0.15em; top: 0.5em; width: 0.45em; height: 0.45em; background: #ffd43b; transform: rotate(45deg); }
+.hp-desc .tagged-notes { margin-top: 0.6em; padding-top: 0.5em; border-top: 1px dashed rgb(255 255 255 / 0.22); color: #c9d3ec; font-size: 0.92em; }
+.hp-desc .tagged-notes h4 { margin: 0 0 0.3em; font-size: 0.8em; letter-spacing: 0.06em; text-transform: uppercase; color: #93a0bd; font-weight: 700; }
+.pk .pk-hint { margin: calc(0.6 * var(--cqh)) 0 0; text-align: center; font-size: calc(3.4 * var(--cqw)); color: rgb(241 226 184 / 0.75); }

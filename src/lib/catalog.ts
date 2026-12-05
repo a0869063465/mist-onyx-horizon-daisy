@@ -1,4 +1,5 @@
 import { applyMonster, applySpell } from "@/lib/card-edits";
+import { TRIAL_DECKS } from "@/lib/trial-deck";
 
 export type MonsterCard = {
   id: string;
@@ -137,13 +138,13 @@ export const MONSTERS: MonsterCard[] = [
     "id": "mo-voi-ma-mut",
     "name": "Mộ voi ma mút",
     "stars": 2,
-    "gems": 0,
-    "skill": "**__Nguyền rủa__**: \nTiêu hao 1 mana, Tôi sẽ hy sinh và sử dụng lượng máu hiện tại tấn công vào 1 quái thú đối phương.\nVà bào mòn chúng qua từng lượt với 1 sát thương chuẩn (gâp đôi khi đến lượt đối phương) đến khi đối phương gục ngã\n\n__**Ác linh:\n**__Khi hy sinh bằng chiến đấu, mộ voi cũng tự kích hoạt bào mòn, nhưng chỉ duy trì 2 lượt.",
+    "gems": 1,
+    "skill": "**__Nguyền rủa__**: \nKhi ta được triệu hồi, nguyền rủa lên chính ta, đầu mỗi lượt sẽ chịu 1 sát thương chuẩn trong 4 lượt, và ngăn chặn mọi hiệu ứng hồi máu.\nÁm lời nguyền lên mọi kẻ địch từng giáp lá cà với ta.",
     "atk": 3,
-    "def": 3,
-    "mdef": 4,
-    "hp": 2,
-    "art": "voi",
+    "def": 1,
+    "mdef": 1,
+    "hp": 4,
+    "art": "mo-voi-ma-mut",
     "strong": "Thủ rất to, skill rất mạnh",
     "weak": "Không có dame tay.",
     "counter": "Ra quái thủ cao để huỷ dame tay của nó, hoặc ra quái công cao cùng tự huỷ với nó."
@@ -314,7 +315,7 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Tê giác bé con",
     "stars": 1,
     "gems": 0,
-    "skill": "__**Tiến hoá**__\nKhi tích luỹ đủ 4 sát thương từ ra đòn. Tự động tiêu hao 1 mana, và tiến hoá thành dạng tiếp theo. Đồng thời tự chuyển bản thân ra vị trí hàng trước.",
+    "skill": "__**Tiến hoá**__\nKhi tích luỹ đủ 2 sát thương từ ra đòn. Tự động tiêu hao 1 mana, và tiến hoá thành dạng tiếp theo. Đồng thời tự chuyển bản thân ra vị trí hàng trước.",
     "atk": 2,
     "def": 0,
     "mdef": 0,
@@ -649,7 +650,7 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Tiểu quỷ tinh nghịch",
     "stars": 2,
     "gems": 1,
-    "skill": "__**Rình rập**__\nKhi đến lượt đối thủ, mỗi hành động của hắn có xác suất 25% dính bẫy (triệu hồi, rút bài, tấn công, dùng phép, dùng skill). Khi dính bẫy, ta tự phát động tấn công siêu tốc vào quái thú có máu nhỏ nhất trên sân đấu (không thì vào chính người chơi)",
+    "skill": "__**Rình rập**__\nKhi đến lượt đối thủ, mỗi hành động của đối thủ (triệu hồi, rút bài, tấn công, dùng phép, dùng skill) có xác suất 25% dính bẫy.\nKhi dính bẫy, Tiểu quỷ tinh nghịch tự tấn công siêu tốc vào quái thú có máu nhỏ nhất của đối thủ, nếu không có quái thì vào người chơi.",
     "atk": 4,
     "def": 0,
     "mdef": 0,
@@ -707,19 +708,6 @@ export const MONSTERS: MonsterCard[] = [
     "mdef": 2,
     "hp": 7,
     "art": "nha-ao-thuat-bong-toi",
-    "since": "2026-12-04"
-  },
-  {
-    "id": "nha-ao-thuat-hon-mang",
-    "name": "Nhà ảo thuật hỗn mang",
-    "stars": 5,
-    "gems": 0,
-    "skill": "__**Phép thuật bóng tối tối thượng**__\nMỗi đợt sát thương đánh dấu mục tiêu. Đợt sau nổ dấu trước gây 160% rồi đánh dấu lại.\n\n__**Liên hoàn hắc thuật**__\nTiêu hao 1 mana, 3 đợt quả cầu bóng tối, mỗi đợt 3 sát thương phép lên 1 mục tiêu. Nếu quái chết trước khi hết 3 đợt thì quả còn lại bay vào người chơi với 160%.",
-    "atk": 2,
-    "def": 0,
-    "mdef": 0,
-    "hp": 5,
-    "art": "nha-ao-thuat-hon-mang",
     "since": "2026-12-04"
   },
   {
@@ -1246,7 +1234,7 @@ export const FORMS: MonsterCard[] = [
     "name": "Tê giác hiếu thắng",
     "stars": 2,
     "gems": 0,
-    "skill": "__**Vào đây**__\nTa nhận 1 máu vĩnh viễn trước mỗi lần nhận sát thương, và mỗi khi hạ gục 1 kẻ địch.\n\n__**Tiến hoá**__\nKhi tích đủ 8 sát thương từ ra đòn, sẽ tự động tiêu hao 1 mana để tiến hoá thành dạng tiếp theo.\nDi chuyển lên hàng phía trước sau khi tiến hoá xong.",
+    "skill": "__**Vào đây**__\nTa nhận 1 máu vĩnh viễn trước mỗi lần nhận sát thương, và mỗi khi hạ gục 1 kẻ địch.\n\n__**Tiến hoá**__\nKhi tích đủ 5 sát thương từ ra đòn, sẽ tự động tiêu hao 1 mana để tiến hoá thành dạng tiếp theo.\nDi chuyển lên hàng phía trước sau khi tiến hoá xong.",
     "atk": 3,
     "def": 1,
     "mdef": 1,
@@ -1264,7 +1252,20 @@ export const FORMS: MonsterCard[] = [
     "mdef": 2,
     "hp": 5,
     "art": "te-giac-3"
-  }
+  },
+  {
+    "id": "nha-ao-thuat-hon-mang",
+    "name": "Nhà ảo thuật hỗn mang",
+    "stars": 5,
+    "gems": 0,
+    "skill": "__**Phép thuật bóng tối tối thượng**__\nMỗi đợt sát thương đánh dấu mục tiêu. Đợt sau nổ dấu trước gây 160% rồi đánh dấu lại.\n\n__**Liên hoàn hắc thuật**__\nTiêu hao 1 mana, 3 đợt quả cầu bóng tối, mỗi đợt 3 sát thương phép lên 1 mục tiêu. Nếu quái chết trước khi hết 3 đợt thì quả còn lại bay vào người chơi với 160%.",
+    "atk": 2,
+    "def": 0,
+    "mdef": 0,
+    "hp": 5,
+    "art": "nha-ao-thuat-hon-mang",
+    "since": "2026-12-04"
+  },
 ];
 
 export const DECK_NOTES: Record<string, string> = {
@@ -1738,9 +1739,9 @@ export function artSrc(id: string, level = 1): string {
   return `/art/${file}?v=${ART_REV}`;
 }
 
-export const DECK_SIZE = 24;
-/** Luật bộ bài (chủ game 28/10; 29/11: 20 đến 24 lá, bỏ mức tối thiểu 13 quái): quái và phép đều không bắt buộc số lá riêng. */
-export const DECK_MIN = 20;
+export const DECK_SIZE = 36;
+/** Luật bộ bài (chủ game 28/10; 29/11: bỏ mức tối thiểu 13 quái; 04/12: 24 đến 36 lá): quái và phép đều không bắt buộc số lá riêng. */
+export const DECK_MIN = 24;
 export const MIN_MONSTERS = 0;
 export const MIN_SPELLS = 0;
 
@@ -1764,31 +1765,10 @@ export function deckLegal(monsterCount: number, spellCount: number): boolean {
 }
 
 /** Bộ bài Khởi đầu (chủ game 22/10): the only deck a new player has, made of FAKE cards (see FAKE_MONSTERS). */
+/** Bộ khởi đầu của người chơi = bộ Fusion (chủ game 04/12). */
 export const DEFAULT_DECK = {
-  monsters: [
-    "chien-binh-rong",
-    "hiep-si-cua-vua",
-    "kazura",
-    "kizuran",
-    "rong-phun-hoa-cau",
-    "khung-long-vay-kiem",
-    "khong-lo-mot-mat",
-    "phu-thuy-ti-hon",
-    "rong-con",
-    "quai-thu-thien-su",
-    "tho-den-tinh-nghich",
-    "hoa-an-thit-nguoi",
-    "may-chem",
-  ],
-  spells: [
-    "vong-xoay-bao-ho",
-    "soi-xich-dia-nguc",
-    "hoan-doi",
-    "phuc-kich",
-    "thu-hoi-quai-thu",
-    "thanh-guom-anh-sang",
-    "hap-thu-ma-phap",
-  ],
+  monsters: [...TRIAL_DECKS[0].monsters],
+  spells: [...TRIAL_DECKS[0].spells],
 };
 export const STARTER_NAME = "Bộ bài Khởi đầu";
 

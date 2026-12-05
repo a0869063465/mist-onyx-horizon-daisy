@@ -81,7 +81,11 @@ export type FieldMon = {
   chain?: number;
   gag?: number;
   buff?: { def: number; mdef: number; maxHp: number };
-  erode?: { from: Side; left: number | null };
+  /**
+   * Nguyền rủa của Mộ voi ma mút (chủ game 05/12): mỗi lớp 1 sát thương chuẩn đầu mỗi lượt chung, hết riêng sau 4 lượt,
+   * cộng dồn; còn lớp thì không hồi máu được. `layers` = số lượt còn lại từng lớp; `left` = lớp lâu nhất (để hiện chip).
+   */
+  erode?: { from: Side; left: number | null; layers?: number[] };
   /** Hắc hoả của Rồng dơi quỷ (chủ game 03/12): đốt mỗi lượt chung tới khi chết hoặc bị giải trừ (`blazeTick`). */
   blaze?: { from: Side };
   /** Dấu ấn Phép thuật bóng đêm của Nhà ảo thuật bóng tối (chủ game 04/12): `by` = uid quái đánh dấu, `left` = lượt chung còn lại. */
@@ -607,7 +611,7 @@ export type Duel = {
   } | null;
 };
 
-export const STAR_COST = [1, 3, 6, 10];
+export const STAR_COST = [1, 3, 5, 7];
 
 /** Ghi lại bên `side` vừa xáo bộ bài (hiệu ứng xáo bài). */
 function markShuffle(state: Duel, side: Side): Duel {
@@ -993,7 +997,6 @@ const LOOK_SKILLS: Record<string, Array<{ index: number; cast: "self" | "aim" | 
   "ong-khong-lo": [{ index: 0, cast: "aim" }],
   "doi-mat-tran-giu": [{ index: 0, cast: "aim" }],
   "phu-thuy-rung-den": [{ index: 0, cast: "aim" }],
-  "mo-voi-ma-mut": [{ index: 0, cast: "aim" }],
   "yeu-tinh-chuc-phuc": [{ index: 0, cast: "aim" }],
   "trieu-hoi-ac-ma": [{ index: 0, cast: "aim" }],
   "sau-non": [{ index: 0, cast: "self" }],
@@ -1277,7 +1280,7 @@ function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
   const flashed = booms.length
     ? { ...dodged, boom: { id: (before.boom?.id ?? 0) + 1, uids: [...new Set(booms.map((row) => row.uid))], to: Object.fromEntries(booms.flatMap((row) => (row.to ? [[row.uid, row.to] as const] : []))) } }
     : dodged;
-  let after = chaosCue(before, event, settlePlate(settleRage(settleImp(before, settleTome(before, settleDock(settleFoil(settleSigils(before, withHoly(before, settleRescue(before, settleDragonCards(settleDragon(before, settleKin(settleRhino(settleWileCards(settleBlockLock(settleBird(settleWit(before, wearStones(settleMult(before, markTraps(before, markRites(before, settleLurk(markLurk(before, settleDisarm(settleBox(settleHoly(flashed))), event)), event), event)))))))), event.kind === "end-turn"))))))))), event))));
+  let after = settleGrave(before, chaosCue(before, event, settlePlate(settleRage(settleImp(before, settleTome(before, settleDock(settleFoil(settleSigils(before, withHoly(before, settleRescue(before, settleDragonCards(settleDragon(before, settleKin(settleRhino(settleWileCards(settleBlockLock(settleBird(settleWit(before, wearStones(settleMult(before, markTraps(before, markRites(before, settleLurk(markLurk(before, settleDisarm(settleBox(settleHoly(flashed))), event)), event), event)))))))), event.kind === "end-turn"))))))))), event)))));
   // Nội tại kích hoạt trong các bước settle* ở trên (Long thần hoàn đủ 3 sao…) cũng loé ngay trong việc này.
   after = withFlash(before, after);
   if (strikeEvent(before, event) && !after.struck) after = { ...after, struck: true };
@@ -1733,9 +1736,9 @@ function rhinoText(level: number): string {
   return skillText(RHINO_IDS[Math.min(3, Math.max(1, level)) - 1]);
 }
 
-/** Tiến hoá: sát thương cần tích (bé con 4, hiếu thắng 8 theo chữ lá). */
+/** Tiến hoá: sát thương cần tích (bé con 2, hiếu thắng 5 theo chữ lá). */
 function rhinoNeed(level: number): number {
-  return grabNums(rhinoText(level), /đủ\s*(\d+)\s*sát thương/gi)[0] ?? (level >= 2 ? 8 : 4);
+  return grabNums(rhinoText(level), /đủ\s*(\d+)\s*sát thương/gi)[0] ?? (level >= 2 ? 5 : 2);
 }
 
 function rhinoRankCost(level: number) {
@@ -3021,7 +3024,10 @@ function freshHarm(mon: FieldMon): Partial<FieldMon> {
     const left = mon.poison.kind === "giant" ? 3 : mon.poison.kind === "queen" ? 5 : null;
     part.poison = { ...mon.poison, left };
   }
-  if (mon.erode) part.erode = { from: mon.erode.from, left: mon.erode.left === null ? null : (mammothFightErode() ?? 2) };
+  if (mon.erode) {
+    const layers = (mon.erode.layers ?? [0]).map(() => graveTurns());
+    part.erode = { from: mon.erode.from, left: graveTurns(), layers };
+  }
   if (mon.blaze) part.blaze = { ...mon.blaze };
   if (mon.dusk) part.dusk = { ...mon.dusk };
   if ((mon.nullMdef ?? 0) > 0) part.nullMdef = mon.nullMdef;
@@ -3830,32 +3836,79 @@ function truLanded(target: FieldMon, amount: number, allies?: Array<FieldMon | n
   return shownTru(target, hurt(target, slice), allies);
 }
 
-function stampErode(mon: FieldMon, from: Side, left: number | null): FieldMon {
-  if (mon.erode?.left === null) return mon;
-  if (left === null) return { ...mon, erode: { from, left: null } };
-  return { ...mon, erode: { from, left: Math.max(mon.erode?.left ?? 0, left) } };
+/** Số lượt chung của một lớp Nguyền rủa (đọc chữ lá, mặc định 4). */
+function graveTurns(): number {
+  return grabNums(skillText(GRAVE), /trong\s*(\d+)\s*lượt/gi)[0] ?? 4;
 }
 
-function mammothFightErode(): number | null {
-  const line = skillText("mo-voi-ma-mut")
-    .split("\n")
-    .find((row) => /hy sinh bằng chiến đấu/i.test(row));
-  if (!line) return 2;
-  const times = /(\d+)\s*lần/i.exec(line);
-  return times ? Number(times[1]) : 2;
+/** Mộ voi bị Giải giới: lời nguyền trên nó tạm dừng (không trừ máu, không đếm lượt, không chặn hồi máu), không mất (chủ game 05/12). */
+function graveIdle(mon: FieldMon): boolean {
+  return mon.cardId === GRAVE && numb(mon);
 }
 
+/** Thêm 1 lớp Nguyền rủa (cộng dồn, mỗi lớp hết riêng). */
+function stampErode(mon: FieldMon, from: Side, left: number | null = graveTurns()): FieldMon {
+  if (mon.hp <= 0) return mon;
+  const layers = [...(mon.erode?.layers ?? (mon.erode && mon.erode.left !== null ? [mon.erode.left] : [])), left ?? graveTurns()];
+  return { ...mon, erode: { from, left: Math.max(...layers), layers } };
+}
+
+/**
+ * Ám lời nguyền (chủ game 05/12): quái địch giáp lá cà (đánh tay) với Mộ voi ma mút (nó đánh hay bị đánh, kể cả
+ * chặn, kể cả Mộ voi chết trong đòn đó) dính 1 lớp. Mộ voi bị giải giới thì không ám (Claude hiểu: tắt nội tại, CHỜ).
+ */
 function combatErode(attacker: FieldMon, defender: FieldMon, attackerSide: Side): { attacker: FieldMon; defender: FieldMon } {
   let nextAttacker = attacker;
   let nextDefender = defender;
-  const ticks = mammothFightErode();
-  if (ticks !== null && ticks > 0) {
-    if (attacker.cardId === "mo-voi-ma-mut" && !numb(attacker) && attacker.hp <= 0 && defender.hp > 0) nextDefender = stampErode(defender, attackerSide, ticks);
-    if (defender.cardId === "mo-voi-ma-mut" && !numb(defender) && defender.hp <= 0 && attacker.hp > 0) {
-      nextAttacker = stampErode(attacker, (1 - attackerSide) as Side, ticks);
+  if (attacker.cardId === GRAVE && !numb(attacker)) nextDefender = stampErode(defender, attackerSide);
+  if (defender.cardId === GRAVE && !numb(defender)) nextAttacker = stampErode(attacker, (1 - attackerSide) as Side);
+  return { attacker: nextAttacker, defender: nextDefender };
+}
+
+/**
+ * Nguyền rủa của Mộ voi ma mút ngoài đòn tay (gọi trong `traced`). Chỉ giáp lá cà mới ám kẻ địch, skill không ám (chủ game 05/12).
+ * 1) Mộ voi vừa lên sân: tự dính 1 lớp. 2) Quái đang bị nguyền không hồi máu: máu hiện tại không tăng quá phần máu tối đa vừa tăng.
+ */
+function settleGrave(before: Duel, after: Duel): Duel {
+  const hasGrave = (state: Duel) => state.players.some((p) => p.field.some((mon) => mon && (mon.cardId === GRAVE || mon.erode)));
+  if (!hasGrave(before) && !hasGrave(after)) return after;
+  const seen = new Set(before.players.flatMap((p) => p.field.flatMap((mon) => (mon ? [mon.uid] : []))));
+  const curse = new Map<string, Side>();
+  for (const side of [0, 1] as const) {
+    for (const mon of after.players[side].field) {
+      if (mon && mon.cardId === GRAVE && mon.hp > 0 && !seen.has(mon.uid)) curse.set(mon.uid, side);
     }
   }
-  return { attacker: nextAttacker, defender: nextDefender };
+  const old = new Map<string, FieldMon>();
+  for (const p of before.players) for (const mon of p.field) if (mon) old.set(mon.uid, mon);
+  const blocked = new Set<string>();
+  let next = after;
+  for (const side of [0, 1] as const) {
+    const player = next.players[side];
+    let changed = false;
+    const field = player.field.map((mon) => {
+      if (!mon) return mon;
+      let body = mon;
+      const prev = old.get(mon.uid);
+      if (prev && (prev.erode || mon.erode) && !graveIdle(mon) && mon.hp > prev.hp) {
+        const room = prev.hp + Math.max(0, (mon.maxHp || 0) - (prev.maxHp || 0));
+        if (mon.hp > room) {
+          body = { ...body, hp: Math.max(room, 0) };
+          blocked.add(mon.uid);
+        }
+      }
+      const from = curse.get(mon.uid);
+      if (from !== undefined) body = stampErode(body, from);
+      if (body !== mon) changed = true;
+      return body;
+    }) as Player["field"];
+    if (changed) next = patch(next, side, { ...player, field });
+  }
+  if (blocked.size && next.mends?.length) {
+    const start = before.mends?.length ?? 0;
+    next = { ...next, mends: [...next.mends.slice(0, start), ...next.mends.slice(start).filter((row) => !blocked.has(row.uid))] };
+  }
+  return next;
 }
 
 function outgoing(mon: FieldMon, amount: number): number {
@@ -4098,6 +4151,12 @@ function payYield(state: Duel): Duel {
 }
 
 /** Kỹ năng ghi "phép tự do": không tính là hành động, không nhường quyền. */
+/**
+ * Công tắc (chủ game 05/12): true = phép ngoài giao tranh, phép siêu tốc và skill ngoài giao tranh dùng xong NHƯỜNG lượt
+ * như cũ; false = không nhường (luật 03/12). Đổi ý thì chỉ lật dòng này. Con mắt thấu sự thật luôn không nhường.
+ */
+export const OUT_COMBAT_YIELDS = true;
+
 /** Phép ngoài giao tranh (chủ game 03/12): nhóm buff của spell-kinds và Dấu ấn phượng hoàng; dùng xong không nhường lượt. */
 function outCombatSpell(cardId: string): boolean {
   return spellSpeed(cardId) === "buff" || cardId === PHOENIX_CARD;
@@ -7070,7 +7129,6 @@ export function waitSkill(cardId: string, index: number): boolean {
   if (cardId === BREEZE) return index === 0;
   if (cardId === CATAPULT) return index === 0;
   if (cardId === "phu-thuy-thoi-gian") return index <= 2;
-  if (cardId === "mo-voi-ma-mut") return index === 0;
   if (cardId === PERFECT) return index === 0 || index === 3;
   // Chủ game 27/11: Máu chiến và Hoá đá là phép chậm, chỉ ở lượt mình, chờ trong chuỗi. Động viên nổ ngay.
   if (isSister(cardId) && index === SISTER_SKILL) return cardId !== SISTER_BACK[0];
@@ -8635,7 +8693,6 @@ export function castName(cardId: string, index: number): string {
   if (isHexer(cardId) || cardId === "trieu-hoi-ac-ma") return chipLabel(cardId, "hex");
   if (cardId === "ong-khong-lo") return chipLabel(cardId, "stun");
   if (cardId === DISARMER) return chipLabel(cardId, "disarm");
-  if (cardId === "mo-voi-ma-mut") return chipLabel(cardId, "burst");
   if (cardId === "ngai-khong-lo" || cardId === "ngai-nu-hoang" || cardId === "ngai-hoan-my") return chipLabel(cardId, "dust");
   if (cardId === "sua-hut-ma-phap") return chipLabel(cardId, "spit");
   if (cardId === TIDE) return chipLabel(cardId, "rage");
@@ -8928,7 +8985,8 @@ function castSpellRun(state: Duel, handIndex: number, targetUid: string | null =
   if (!ok || done.turn !== state.turn) return done;
   // Phép thường dùng xong trong lượt của mình thì quyền sang đối thủ; phép chậm thì chờ phản ứng xong.
   // Phép ngoài giao tranh và phép siêu tốc (chủ game 03/12, mọi lá): dùng ở lượt chính xong không nhường lượt.
-  if (state.step === "main" && cardId && (outCombatSpell(cardId) || spellSpeed(cardId) === "super")) return done;
+  if (state.step === "main" && cardId === EYE_CARD) return done;
+  if (!OUT_COMBAT_YIELDS && state.step === "main" && cardId && (outCombatSpell(cardId) || spellSpeed(cardId) === "super")) return done;
   if (state.step === "main") return yieldTurn(done);
   // Phép phản ứng kết thúc luôn đòn đang chờ (Phục kích, Gương phòng hộ…): đòn coi như đã xong, quyền sang bên bị đánh.
   if (state.step === "respond" && done.step === "main" && !done.pending) return yieldTurn(done);
@@ -11487,7 +11545,7 @@ function useSkillBody(state: Duel, uid: string, targetUid: string | null, skillI
   if (!fresh.some((event) => event.kind === "skill" && event.ok)) return next;
   if (skillIsFree(mon.cardId, skillIndex)) return next;
   const spent = markUsed(next, side, uid);
-  return spent.turn === side && !outCombatSkill(mon.cardId, skillIndex) ? yieldTurn(spent) : spent;
+  return spent.turn === side && (OUT_COMBAT_YIELDS || !outCombatSkill(mon.cardId, skillIndex)) ? yieldTurn(spent) : spent;
 }
 
 /**
@@ -11801,29 +11859,6 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
     let next = pingStars(patch(state, side, { ...paid, field: yourField }), side, before, paid.stars);
     next = patch(next, foe, settleCocoon(dropDead({ ...them, field: foeField })));
     return armEcho(note(next, `${castName(mon.cardId, skillIndex)} gây ${spellLanded(landed, amount, them.field, mon)} sát thương phép`, "spell"), uid);
-  }
-  if (mon.cardId === "mo-voi-ma-mut") {
-    if (!canTargetFoe(state)) return note(state, "Lượt đầu không được nhắm đối thủ.");
-    const before = you.stars;
-    const paid = pay(you, 1);
-    if (!paid) return note(state, "Cần 1 gem.");
-    const them = state.players[foe];
-    const target = them.field.find((unit) => unit?.uid === targetUid) ?? null;
-    if (!target) return note(state, "Chọn một quái đối thủ.");
-    if (sanctuaryShielded(state, target.uid)) return note(state, sanctuaryLine(target));
-    const real = shuntUid(them.field, target.uid) ?? target.uid;
-    const landed = them.field.find((unit) => unit?.uid === real) ?? target;
-    const amount = mon.hp;
-    const hit = damageSpell(landed, amount, undefined, mon);
-    const marked = hit.hp > 0 ? stampErode(hit, side, null) : hit;
-    const yourField = paid.field.map((unit) => (unit?.uid === uid ? null : unit));
-    let next = pingStars(patch(state, side, { ...paid, field: yourField }), side, before, paid.stars);
-    next = patch(next, foe, dropDead({ ...them, field: them.field.map((unit) => (unit?.uid === landed.uid ? marked : unit)) }));
-    const line =
-      marked.hp > 0
-        ? `${castName(mon.cardId, skillIndex)} hy sinh, gây ${spellLanded(landed, amount, undefined, mon)} sát thương phép và bào mòn ${cardOf(target).name}.`
-        : `${castName(mon.cardId, skillIndex)} hy sinh, gây ${spellLanded(landed, amount, undefined, mon)} sát thương phép.`;
-    return note(next, line, "spell");
   }
   if (mon.cardId === "phu-thuy-rung-den") {
     if (!canTargetFoe(state)) return note(state, "Lượt đầu không được nhắm đối thủ.");
@@ -12946,7 +12981,9 @@ function lavaTick(state: Duel): { state: Duel; line: string } {
  * Rồng dơi quỷ (chủ game 03/12). Hắc hoả: 1 mana, 1 quái địch (không nhắm người chơi), chặn được như skill đơn mục tiêu.
  * Gây ngay 2 sát thương phép (số đọc từ chữ lá), rồi gắn Hắc hoả lên quái trúng đòn (không cộng dồn: đã có thì giữ).
  */
-export const BAT_DRAGON = "rong-doi-quy";
+export /** Mộ voi ma mút (Nguyền rủa, chủ game 05/12). */
+const GRAVE = "mo-voi-ma-mut";
+const BAT_DRAGON = "rong-doi-quy";
 
 function castBlaze(state: Duel, side: Side, mon: FieldMon, targetUid: string | null, skillIndex: number): Duel {
   if (!canTargetFoe(state)) return note(state, "Lượt đầu không được nhắm đối thủ.");
@@ -13317,13 +13354,14 @@ function erosionTick(state: Duel): { state: Duel; line: string } {
       let moved = 0;
       const legs = mon.cardId === "ken-ngai" ? livingLegs(player.field, mon.uid) : [];
       const relay = legs.length > 0 ? legs[Math.floor(Math.random() * legs.length)].uid : "";
-      if (mon.erode) {
-        const amount = state.turn === mon.erode.from ? 1 : 2;
-        const left = mon.erode.left === null ? null : mon.erode.left - 1;
-        nextMon = { ...nextMon, erode: left === 0 ? undefined : { from: mon.erode.from, left } };
+      if (mon.erode && !graveIdle(mon)) {
+        const layers = mon.erode.layers ?? (mon.erode.left === null ? [] : [mon.erode.left]);
+        const amount = Math.max(1, layers.length);
+        const kept = layers.map((n) => n - 1).filter((n) => n > 0);
+        nextMon = { ...nextMon, erode: kept.length ? { from: mon.erode.from, left: Math.max(...kept), layers: kept } : undefined };
         if (relay) moved += amount;
         else nextMon = trueDamage(nextMon, amount, player.field);
-        bits.push(nextMon.hp <= 0 ? `${cardOf(mon).name} chết vì bào mòn` : `${cardOf(mon).name} bị bào mòn ${amount + charmDamage}`);
+        bits.push(nextMon.hp <= 0 ? `${cardOf(mon).name} chết vì Nguyền rủa` : `${cardOf(mon).name} chịu ${amount + charmDamage} sát thương chuẩn từ Nguyền rủa`);
       }
       if (nextMon.hp > 0 && nextMon.poison) {
         const poison = nextMon.poison;
@@ -14342,14 +14380,6 @@ export function aiStep(state: Duel): Duel {
     }
   }
 
-  const mammoth = ready.find((mon) => mon.cardId === "mo-voi-ma-mut");
-  if (mammoth && me.orb >= 1 && canTargetFoe(state)) {
-    const victim = threats.find((mon) => spellHurt(mon, mammoth.hp) >= mon.hp) ?? foes.find((mon) => spellHurt(mon, mammoth.hp) >= mon.hp);
-    if (victim) {
-      const cast = progress(state, useSkill(state, mammoth.uid, victim.uid, 0, true));
-      if (cast) return cast;
-    }
-  }
   const witch = ready.find((mon) => isHexer(mon.cardId));
   if (witch && me.orb >= 1 && canTargetFoe(state)) {
     const victim = threats.find((mon) => spellHurt(mon, 3 + me.stars) >= mon.hp);

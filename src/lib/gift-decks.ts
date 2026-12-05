@@ -28,9 +28,30 @@ export const LONG_THAN_DECK: GiftDeck = {
   ],
 };
 
+/** Bộ Yami Yugi 1 (chủ game 04/12): 19 quái + 17 phép = 36 lá, chép từ ảnh chủ game gửi; mỗi lá 1 bản. */
+export const YAMI_YUGI_1_DECK: GiftDeck = {
+  id: "yami-yugi-1",
+  name: "Yami Yugi 1",
+  cover: "nha-ao-thuat-bong-toi",
+  monsters: [
+    "cuc-bong-ma-quai", "rong-doi-quy", "sangan", "te-giac-be-con", "tieu-quy-co-sung",
+    "chien-si-gam-nham", "giap-thu-dia-loi", "ke-giam-ho-linh-hon", "lang-nha-bac", "linh-chien-da-khong-lo",
+    "mo-voi-ma-mut", "rong-phun-hoa-cau", "rua-may-ban-da", "tieu-quy-tinh-nghich", "yeu-tinh-chuc-phuc",
+    "loi-nguyen-cua-rong",
+    "ky-si-bong-toi", "nha-ao-thuat-bong-toi", "trieu-hoi-ac-ma",
+  ],
+  spells: [
+    "bao-ho", "bi-kip-ma-thuat", "hap-thu-ma-phap", "hoan-doi", "hop-ma-thuat", "la-chan-phan-don",
+    "mu-ma-phap", "mui-ten-pha-phep", "mua-ma-thuat", "sung-loi-pha", "thu-hoi-quai-thu", "vong-nguyen-rua-ac-ma",
+    "con-mat-thau-su-that", "giai-thoat-linh-hon", "hoi-sinh-quai-thu", "thanh-guom-anh-sang",
+    "huy-diet",
+  ],
+};
+
 export const FUSION_DECK: GiftDeck = TRIAL_DECKS.find((deck) => deck.id === "fusion") ?? TRIAL_DECKS[0];
 
 export const GIFT_DECKS: Record<string, GiftDeck> = {
   [LONG_THAN_DECK.id]: LONG_THAN_DECK,
   [FUSION_DECK.id]: FUSION_DECK,
+  [YAMI_YUGI_1_DECK.id]: YAMI_YUGI_1_DECK,
 };

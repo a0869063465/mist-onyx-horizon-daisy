@@ -616,12 +616,13 @@ test("đổi bài đầu trận: lá mới lấy từ đầu xấp chung, vẫn 
   }
 });
 
-test("luật bộ bài (29/11): 20–24 lá, quái và phép không bắt buộc số lá riêng", () => {
-  assert.equal(C.deckLegal(13, 7), true, "bộ Khởi đầu 20 lá");
-  assert.equal(C.deckLegal(24, 0), true);
+test("luật bộ bài (04/12): 24–36 lá, quái và phép không bắt buộc số lá riêng", () => {
+  assert.equal(C.deckLegal(16, 8), true, "bộ Fusion 24 lá");
+  assert.equal(C.deckLegal(36, 0), true);
   assert.equal(C.deckLegal(0, 24), true, "không còn tối thiểu quái");
-  assert.equal(C.deckLegal(12, 7), false, "19 lá");
-  assert.equal(C.deckLegal(20, 5), false, "25 lá");
+  assert.equal(C.deckLegal(15, 8), false, "23 lá");
+  assert.equal(C.deckLegal(30, 7), false, "37 lá");
+  assert.equal(C.DEFAULT_DECK.monsters.length + C.DEFAULT_DECK.spells.length, 24, "bộ khởi đầu = Fusion 24 lá");
 });
 
 test("Virus ăn mòn: chỉ dùng khi quái 1 sao có thể bị hạ; ăn mòn ngay, hoặc chờ trong chuỗi khi bên bị ăn mòn cầm Hấp thụ ma pháp", () => {
@@ -680,7 +681,7 @@ test("Phản nguyền: lúc Virus ăn mòn chờ thì chuyển Virus sang ngư�
   assert.equal(idle.virus ?? null, null);
 });
 
-test("skill chậm vào hàng chờ: Lão hoá, Cường hoá (vòng quay sau chuỗi), Nguyền rủa, Thổi bay; chỉ Hấp thụ hoá giải, không chặn", () => {
+test("skill chậm vào hàng chờ: Lão hoá, Cường hoá (vòng quay sau chuỗi), Thổi bay; chỉ Hấp thụ hoá giải, không chặn", () => {
   const make = (mine, theirs) => {
     let s = board(mine, theirs);
     s = { ...s, players: s.players.map((p) => ({ ...p, hand: [], tolls: [] })) };
@@ -717,12 +718,6 @@ test("skill chậm vào hàng chờ: Lão hoá, Cường hoá (vòng quay sau ch
   const hit = pulled.wheel.sector % 3 === 0;
   if (hit) assert.ok(!at(landed, 1, 0), landed.live);
   else assert.ok(!at(landed, 0, 0), "trượt thì phù thuỷ tự huỷ");
-  // Mộ voi ma mút: Nguyền rủa waits too.
-  s = make({ 0: ["mo-voi-ma-mut", { hp: 6, maxHp: 6 }] }, { 0: ["khong-lo-mot-mat", { hp: 20, maxHp: 20, mdef: 0 }] });
-  const curse = D.useSkill(s, uid(s, 0, 0), uid(s, 1, 0), 0, true);
-  assert.equal(curse.step, "respond", curse.live);
-  assert.equal(at(curse, 1, 0).hp, 20);
-  assert.ok(at(D.passResponse(curse), 1, 0).hp < 20);
   // Thổi bay (Mỹ điểu nhân) waits; then a spell leaves the foe's hand.
   s = make({ 0: ["my-dieu-nhan", { hp: 20, maxHp: 20, ...ALL_WIT }] }, { 0: ["khong-lo-mot-mat", { hp: 20, maxHp: 20 }] });
   s = D.testGrant(s, 1, "vong-xoay-bao-ho", false);
@@ -2273,7 +2268,7 @@ test("Suối nguồn sinh mệnh lần 1: hồi 1 + 2 máu tối đa tới hết
   assert.equal(done.players[0].hand.length + done.players[0].reserve.length, me.hand.length + me.reserve.length, "rút bù 1 lá");
   assert.equal(done.players[0].draws, me.draws, "rút miễn phí, không tính lá rút của vòng");
   assert.ok(!(done.players[0].spent ?? []).includes(C.SPRING), "không vào mộ");
-  assert.equal(done.turn, 0, "siêu tốc dùng ở lượt mình không nhường lượt (chủ game 03/12)");
+  assert.equal(done.turn, D.OUT_COMBAT_YIELDS ? 1 : 0, "siêu tốc dùng ở lượt mình không nhường lượt (chủ game 03/12)");
   const over = closeRound(done);
   assert.equal(at(over, 0, 0).maxHp, 5, "hết lượt máu tối đa về lại");
   assert.equal(at(over, 0, 0).hp, 5, "máu hiện tại kẹp xuống");
@@ -3169,7 +3164,7 @@ test("Kính vạn hoa (26/11, 29/11): siêu tốc 0 mana; bản sao lá gốc 1 
   assert.deepEqual([held.id, held.hp, held.maxHp], ["rong-con", 1, C.monsterCard("rong-con").hp]);
   assert.equal(copied.players[0].orb, 3, "0 mana");
   assert.ok(!copied.hold, "siêu tốc: không mở chuỗi");
-  assert.equal(copied.turn, 0, "siêu tốc không nhường lượt (chủ game 03/12)");
+  assert.equal(copied.turn, D.OUT_COMBAT_YIELDS ? 1 : 0, "siêu tốc không nhường lượt (chủ game 03/12)");
   const drew = D.castSpell({ ...copied, turn: 0 }, 0, D.PRISM_DRAW);
   assert.equal(drew.players[0].reserve.at(-1).id, "my-dieu-nhan", "rút Harpie Lady: " + drew.live);
   assert.equal(drew.players[0].monsterDeck.length, 1);
@@ -3187,7 +3182,7 @@ test("Dấu ấn phượng hoàng (29/11): ngoài giao tranh 0 mana; rút quái 
   assert.equal(cast.players[0].monsterDeck.length, 2);
   assert.equal(cast.players[0].orb, 1, "0 mana");
   assert.ok(!cast.hold && cast.step === "main", "nổ ngay, không mở chuỗi");
-  assert.equal(cast.turn, 0, "phép ngoài giao tranh không nhường lượt (chủ game 03/12)");
+  assert.equal(cast.turn, D.OUT_COMBAT_YIELDS ? 1 : 0, "phép ngoài giao tranh không nhường lượt (chủ game 03/12)");
   const faded = closeRound({ ...cast, turn: 0 });
   assert.ok(!faded.players[0].reserve.some((p) => p.fade), "hết lượt chung: lá Tan rã bị bỏ");
   assert.ok(faded.discard?.drops.some((d) => d.card === "rong-phun-hoa-cau"), "hiệu ứng bỏ lá");

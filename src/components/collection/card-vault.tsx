@@ -10,7 +10,7 @@ import { collectionOwned, rarityOf, rarityTag } from "@/lib/collection";
 import { ENV_FILTERS, MONSTER_TYPES, passesFilter, plainName, STAR_FILTERS } from "@/lib/deck-filters";
 import { spellOfEnvs } from "@/lib/env-kinds";
 import { tr } from "@/lib/i18n";
-import { loadRates, ownedIds, tierRank, type Tier } from "@/lib/shop";
+import { loadRates, ownedIds, tierRank, useStars, type Tier } from "@/lib/shop";
 import { SPELL_KINDS, spellKind, spellKindRank, type SpellKind, type SpellKindKey } from "@/lib/spell-kinds";
 import { loadStrategies } from "@/lib/strategies";
 import { markQuiet, peekSheetBack, registerView, takeSheetBack } from "@/lib/sheet-return";
@@ -74,7 +74,9 @@ export function CardVault() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const plans = useMemo(() => loadStrategies(), []);
-  const owned = useMemo(() => collectionOwned(ownedIds()), []);
+  // Mua/thuê lá trong bảng lá trừ sao: tính lại lá sở hữu để lá hết mờ ngay (chủ game 04/12).
+  const stars = useStars();
+  const owned = useMemo(() => collectionOwned(ownedIds()), [stars]);
   const rates = useMemo(() => loadRates(), []);
   const forms = useMemo(() => new Set(FORMS.map((card) => card.id)), []);
 

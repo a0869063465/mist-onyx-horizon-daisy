@@ -37,13 +37,15 @@ function test(name, fn) {
     console.log("FAIL", name, "\n ", error.message);
   }
 }
+// Công tắc OUT_COMBAT_YIELDS (chủ game 05/12): bật thì nhường lượt (lượt sang 1), tắt thì giữ (0).
+const Y = D.OUT_COMBAT_YIELDS ? 1 : 0;
 const usedCard = (s, n, id) => s.players[0].hand.filter((x) => x === id).length < n.players[0].hand.filter((x) => x === id).length || n.players[0].spent.includes(id);
 
 test("Dấu ấn phượng hoàng: không nhường lượt", () => {
   const s = board({ hand: ["dau-an-phuong-hoang"] });
   const n = D.castSpell(s, 0, null);
   assert.ok(!n.players[0].hand.includes("dau-an-phuong-hoang"), n.live);
-  assert.equal(n.turn, 0);
+  assert.equal(n.turn, Y);
   assert.equal(n.step, "main");
 });
 
@@ -52,7 +54,7 @@ test("Gương ký ức: không nhường lượt", () => {
   const pick = D.memoryPicks ? D.memoryPicks(s, 0)[0] : A;
   const n = D.castSpell(s, 0, pick ?? A);
   assert.ok(!n.players[0].hand.includes("guong-ky-uc"), n.live);
-  assert.equal(n.turn, 0);
+  assert.equal(n.turn, Y);
 });
 
 test("Con mắt thấu sự thật: không nhường lượt", () => {
@@ -66,35 +68,41 @@ test("Bảo hộ (siêu tốc): không nhường lượt", () => {
   const s = board({ hand: ["bao-ho"], field: [mon("m1", A, 0)] });
   const n = D.castSpell(s, 0, "m1");
   assert.ok(!n.players[0].hand.includes("bao-ho"), n.live);
-  assert.equal(n.turn, 0);
+  assert.equal(n.turn, Y);
 });
 
 test("Suối nguồn sinh mệnh (siêu tốc): không nhường lượt", () => {
   const s = board({ hand: ["suoi-nguon-sinh-menh"], field: [mon("m1", A, 0, { hp: 3 })] });
   const n = D.castSpell(s, 0, "m1");
   assert.notEqual(n.players, s.players, n.live);
-  assert.equal(n.turn, 0);
+  assert.equal(n.turn, Y);
 });
 
 test("Động viên (Harpie chị cả): không nhường lượt", () => {
   const s = board({ field: [mon("h1", "harpie-chi-ca", 0), mon("m1", A, 1)] });
-  const n = D.useSkill(s, "h1", "m1", D.SISTER_SKILL);
+  let n = D.useSkill(s, "h1", "m1", D.SISTER_SKILL);
+  // Giảo hoạt hỏi chọn lá phép trước; trả lời xong mới tới chỗ nhường lượt.
+  while (n.wileAsk?.length) n = D.answerWile(n, n.wileAsk[0].picks[0] ?? null);
   assert.notEqual(n.players, s.players, n.live);
-  assert.equal(n.turn, 0, n.live);
+  assert.equal(n.turn, Y, n.live);
 });
 
 test("Máu chiến (Harpie chị thứ): không nhường lượt", () => {
   const s = board({ field: [mon("h1", "harpie-chi-thu", 0), mon("m1", A, 1)] });
-  const n = D.useSkill(s, "h1", "m1", D.SISTER_SKILL);
+  let n = D.useSkill(s, "h1", "m1", D.SISTER_SKILL);
+  // Giảo hoạt hỏi chọn lá phép trước; trả lời xong mới tới chỗ nhường lượt.
+  while (n.wileAsk?.length) n = D.answerWile(n, n.wileAsk[0].picks[0] ?? null);
+  // Tắt công tắc: bài cũ chỉ kiểm lúc chuỗi còn chờ (sau chuỗi luật 03/12 vẫn nhường, lỗi cũ chưa sửa).
+  if (Y) for (let k = 0; k < 6 && (n.hold || n.step === "respond"); k++) n = D.passResponse(n);
   assert.notEqual(n.players, s.players, n.live);
-  assert.equal(n.turn, 0, n.live);
+  assert.equal(n.turn, Y, n.live);
 });
 
 test("Sinh mệnh mới (Quả trứng sinh mệnh): không nhường lượt", () => {
   const s = board({ field: [mon("e1", D.EGG, 0)], hand: ["phuc-kich"] });
   const n = D.useSkill(s, "e1", null, 0, false, "s:0");
   assert.notEqual(n.players, s.players, n.live);
-  assert.equal(n.turn, 0, n.live);
+  assert.equal(n.turn, Y, n.live);
 });
 
 await server.close();

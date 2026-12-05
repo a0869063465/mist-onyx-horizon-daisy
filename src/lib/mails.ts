@@ -83,4 +83,11 @@ export const MAILS: Mail[] = [
       { kind: "deck", id: "fusion", days: 30 },
     ],
   },
+  {
+    id: "qua-bo-yami-yugi-1",
+    from: MAIL_FROM,
+    title: "Quà tặng bộ Yami Yugi 1",
+    body: "Chúng tôi tặng bạn bộ bài Yami Yugi 1 trong 30 ngày, tính từ lúc bạn nhận quà. Nhận xong, bộ bài có sẵn trong mục Deck để bạn vào trận ngay. Chúc bạn chiến thắng!",
+    gifts: [{ kind: "deck", id: "yami-yugi-1", days: 30 }],
+  },
 ];
