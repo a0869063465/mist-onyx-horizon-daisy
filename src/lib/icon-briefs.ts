@@ -131,6 +131,9 @@ function lines(at: SkillAt): string[] {
       return [deal(blow(mon, spellOnly(num(t, /gây\s*(\d+)\s*sát thương phép lập tức/, 2)))), "Rồi mỗi lượt thiêu đốt thêm 1 sát thương phép", "Thủ phép chặn hết thì mất vĩnh viễn 1 thủ phép", "Cháy đến khi gục hoặc bị giải trừ"];
     case "ong-khong-lo":
       return [`Tê liệt ${num(t, /(\d+)\s*lượt/, 5)} lượt`];
+    // Dòng tóm tắt Nguyền rủa của Mộ voi ma mút: Claude viết, CHỜ chủ game duyệt (05/12). Ý phụ (cộng dồn, Giải giới) không đưa vào tóm tắt.
+    case "mo-voi-ma-mut":
+      return ["Khi được triệu hồi, tự nguyền rủa chính mình: mỗi lượt chịu 1 sát thương chuẩn trong 4 lượt và không hồi máu được", "Kẻ địch từng giáp lá cà với nó cũng bị nguyền rủa"];
     case "ga-he-dang-so": {
       const charge = mon?.charge ?? 2;
       const amount = num(t, /gây\s*(\d+)\s*sát thương/, 6) + num(t, /gây thêm\s*(\d+)\s*sát thương/, 4) * Math.floor(Math.max(0, charge - 2) / 2);
