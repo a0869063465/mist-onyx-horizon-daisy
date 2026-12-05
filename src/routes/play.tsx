@@ -7616,9 +7616,11 @@ function PlayPage() {
     const blockUp = side === viewer && blockFit(mon);
     const reactive = ready || coverReady || fairyUp || wallUp || spiritUp || mysticUp || blockUp;
     if (side === viewer && sealed && !harpyUp) return;
-    if (side === viewer && (hatchReady || reelReady || harpyUp || (!tired(mon) && (canPlay || reactive)))) {
+    const hatUp = side === viewer && canPlay && Boolean(mon.capped) && hatFree(duel, side, mon.uid);
+    if (side === viewer && (hatUp || hatchReady || reelReady || harpyUp || (!tired(mon) && (canPlay || reactive)))) {
       setAim({ kind: "menu", uid: mon.uid });
-      setLook(null);
+      // Quái trong mũ (chủ game 05/12): bấm vào vẫn hiện mô tả quái ở trên, menu chỉ có Huỷ mũ.
+      setLook(mon.capped ? { ...fieldLook(mon, you.stars), uid: mon.uid } : null);
       return;
     }
     const owner = side === viewer ? you : foe;

@@ -240,7 +240,7 @@ function pendingLinks(duel: Duel, guardIcon: string | null, reflect: { id: strin
     case "spell": {
       const foe = (1 - pending.owner) as Side;
       if (pending.cardId === "sam-set-tan-the" || pending.cardId === "thanh-guom-anh-sang") return living(duel, foe).map(link);
-      if (pending.cardId === "mu-ma-phap") return living(duel, pending.owner).map(link);
+      if (pending.cardId === "mu-ma-phap") return duel.hatAsk?.locked ? [link({ uid: duel.hatAsk.locked })] : [];
       if (pending.cardId === "vong-nguyen-rua-ac-ma") return pending.source ? [link({ uid: pending.source })] : [];
       if (pending.corrode) return [link(biteEnd(pending.corrode.zone, pending.corrode.uid, foe))];
       if (pending.cardId === "phan-nguyen") {
