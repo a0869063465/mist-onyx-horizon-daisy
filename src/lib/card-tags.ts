@@ -227,8 +227,8 @@ export function taggedParts(line: string): Array<{ text: string; ink?: string }>
  * Chỉ thêm nhãn vào chữ có sẵn, KHÔNG đổi chữ. Câu có con số (dựng từ code) khớp bằng mẫu; câu không có mẫu thì giữ nguyên.
  */
 const ASK_TAGS: Array<[RegExp, string]> = [
-  [/^Tạo chân kén\? Tốn 1 mana\.$/, "{act|Tạo} chân kén? {blood|Tốn} {mana|1 mana}."],
-  [/^Trả 1 mana để (.*) ở lại\?$/, "{blood|Trả} {mana|1 mana} để $1 ở lại?"],
+  [/^Tạo chân kén\? Tốn 1 mana\.$/, "{act|Tạo} chân kén? {act|Tốn} {mana|1 mana}."],
+  [/^Trả 1 mana để (.*) ở lại\?$/, "{act|Trả} {mana|1 mana} để $1 ở lại?"],
   [/^Tiêu 1 mana để (.*) cầu nguyện\?$/, "{act|Tiêu} {mana|1 mana} để $1 {act|cầu nguyện}?"],
   [/^Tiêu hao thêm 3 máu và 1 mana để gây 4 sát thương phép và 2 sát thương chuẩn$/, "{act|Tiêu hao} thêm {hp|3 máu} và {mana|1 mana} để {skill|gây 4 sát thương phép} và {tru|gây 2 sát thương chuẩn}"],
   [/^Tiêu hao (\d+) mana để (\+\d+ công) cho đòn này\?$/, "{act|Tiêu hao} {mana|$1 mana} để {turn|$2} cho đòn này?"],
@@ -238,7 +238,7 @@ const ASK_TAGS: Array<[RegExp, string]> = [
   [/^Chặn thường hay dùng kỹ năng\?$/, "{act|Chặn} thường hay dùng {skill|kỹ năng}?"],
   [/^Bạn đã đạt đến mức gem giới hạn, có đồng ý giải phóng cầu ma lực 3 mana đổi lấy 2 mana triệu hồi hay không\?$/, "Bạn đã đạt đến mức gem giới hạn, có đồng ý {act|giải phóng} cầu ma lực {mana|3 mana} đổi lấy {mana|2 mana} {act|triệu hồi} hay không?"],
   [/^Bạn chỉ được dùng "Giải phóng ma lực" 1 lần trong mỗi trận đấu\./, 'Bạn chỉ được dùng "{skill|Giải phóng ma lực}" {turn|1 lần} trong mỗi trận đấu.'],
-  [/^Tiến hoá (.*) thành (.*)\? Tốn 2 mana, rồi chọn quái địch và quái của ta\.$/, "{evo|Tiến hoá} $1 thành $2? {blood|Tốn} {mana|2 mana}, rồi chọn {foe|quái địch} và {ally|quái của ta}."],
+  [/^Tiến hoá (.*) thành (.*)\? Tốn 2 mana, rồi chọn quái địch và quái của ta\.$/, "{evo|Tiến hoá} $1 thành $2? {act|Tốn} {mana|2 mana}, rồi chọn {foe|quái địch} và {ally|quái của ta}."],
   [/^Tiến hoá (.*) thành\?$/, "{evo|Tiến hoá} $1 thành?"],
   [/^Roi điện\? Né đòn và trả 5 sát thương phép\.$/, "Roi điện? {act|Né} đòn và {act|trả} {skill|5 sát thương phép}."],
   [/^Ta là (.*), tiêu hao 1 mana, cùng ta tiêu diệt hắn\?$/, "Ta là $1, {act|tiêu hao} {mana|1 mana}, cùng ta {act|tiêu diệt} hắn?"],
