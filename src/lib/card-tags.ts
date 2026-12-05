@@ -102,7 +102,7 @@ TAGGED_SKILLS["Lang Nha Bạc"] = {
   "Thủ lĩnh": {
     lines: [
       "{spell|Phép chậm}: {act|tiêu hao} {mana|2 mana}, {act|gọi ra} {mon|2 Sói con} (ưu tiên {place|hàng trước}).",
-      "Khi đó dùng {skill|Trăng tròn} trong {turn|cùng lượt} thì {mana|không tốn thêm mana}.",
+      "{turn|Khi đó} dùng {skill|Trăng tròn} trong {turn|cùng lượt} thì {mana|không tốn thêm mana}.",
     ],
   },
 };
