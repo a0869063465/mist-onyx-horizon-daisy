@@ -1306,6 +1306,7 @@ export const PENDING_NOTES: string[] = [
   "Tê giác bé con tiến hoá khi gây đủ 2 sát thương từ ra đòn, thay vì 4. Tê giác hiếu thắng tiến hoá khi đủ 5 sát thương, thay vì 8.",
   "Mộ voi ma mút đổi mới: 1 mana, 3 công 1 thủ 1 thủ phép 4 máu. Nguyền rủa: khi triệu hồi tự dính lời nguyền, mỗi lượt chịu 1 sát thương chuẩn trong 4 lượt và không hồi máu được; quái địch giáp lá cà với nó cũng bị ám, cộng dồn. Mộ voi bị Giải giới thì lời nguyền trên nó tạm dừng.",
   "Bảng chọn lá (Kính vạn hoa, Giảo hoạt, Gọi bầy, Tay quá 7 lá, Tiến hoá, Hiến tế thêm, Liên hoàn hắc thuật) hiện khung mô tả tóm tắt của lá đang chọn, như bảng Thu hồi.",
+  "Khung mô tả và bảng xác nhận tô thêm màu theo vai trò như bảng mô tả đầy đủ: xanh lá cho đồng minh, vàng cho hành động, nâu cát cho nơi chốn, đỏ cho đối thủ.",
 ];
 
 function remarkOf(notes: string[]) {

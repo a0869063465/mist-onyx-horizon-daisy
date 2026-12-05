@@ -15354,6 +15354,20 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 .act-note b.ink-star3 { color: #ff3b3b; }
 .act-note b.ink-star4 { color: #b44dff; }
 .act-note b[class^="ink-"] { font-weight: inherit; }
+/* Mức 1 và 2 tô cùng màu vai trò như chữ lá mức 3 (chủ game 05/12): cùng màu `.ink-t-*` bên dưới, cho bảng xác nhận và bảng chọn lá. */
+.act-note b.ink-mana { color: #9ef4ff; }
+.act-note b.ink-turn, .act-note b.ink-sheet-turn, .act-note b.ink-sheet-atk { color: #ff7a1a; }
+.act-note b.ink-def, .act-note b.ink-sheet-def { color: #ffbe0b; }
+.act-note b.ink-mdef, .act-note b.ink-sheet-mdef { color: #c084fc; }
+.act-note b.ink-hp, .act-note b.ink-sheet-hp { color: #3ddc6a; }
+.act-note b.ink-evo, .act-note b.ink-sheet-evo { color: #ff7ad9; }
+.act-note b.ink-blood, .act-note b.ink-sheet-blood { color: #ff3b3b; }
+.act-note b.ink-clean, .act-note b.ink-sheet-clean { color: #6fb6ff; }
+.act-note b.ink-mute, .act-note b.ink-sheet-mute { color: #c3c8d2; }
+.act-note b.ink-foe { color: #ff4d4d; }
+.act-note b.ink-act { color: #ffd43b; }
+.act-note b.ink-ally { color: #22b04f; }
+.act-note b.ink-place { color: #d9a86c; }
 /* Chữ lá tô theo vai trò (src/lib/card-tags.ts, màu lấy từ sổ duyệt chữ lá). */
 :is(.msheet-desc, .hp-desc) b.ink-t-mon { color: #ff8a00; }
 :is(.msheet-desc, .hp-desc) b.ink-t-hide { color: #9a9a9a; }
