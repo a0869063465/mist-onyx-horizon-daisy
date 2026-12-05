@@ -9764,75 +9764,55 @@ function PlayPage() {
           </div>
         ) : null}
         {riteAsk && you.hand[riteAsk.index] === RITE_CARD && riteDeadFor(duel, viewer).length > 1 ? (
-          <div className="overlay is-ask">
-            <div className="ask-card">
-              <p>{tr("Đòn cuối cùng: chọn quái vừa bị hạ để ra đòn cuối.")}</p>
-              {riteDeadFor(duel, viewer).map((row) => (
-                <button
-                  key={row.uid}
-                  type="button"
-                  onClick={() => {
-                    setRiteAsk(null);
-                    apply(castSpell(duel, riteAsk.index, null, false, row.uid));
-                  }}
-                >
-                  {tr(monsterCard(row.mon.cardId)?.name ?? row.mon.cardId)}
-                </button>
-              ))}
-              <button type="button" onClick={() => setRiteAsk(null)}>
-                {tr("Đóng")}
-              </button>
-            </div>
-          </div>
+          <PickPanel
+            key={`rite:${riteAsk.index}`}
+            title="Đòn cuối cùng"
+            sub="Chọn quái vừa bị hạ để ra đòn cuối"
+            seconds={60}
+            cards={riteDeadFor(duel, viewer).map((row): PickCard => {
+              const card = monsterCard(row.mon.cardId);
+              return { key: row.uid, face: card ? <CardFace monster={card} hand /> : null };
+            })}
+            note={(uid) => pickNote(riteDeadFor(duel, viewer).find((row) => row.uid === uid)?.mon.cardId ?? "")}
+            onConfirm={(uid) => {
+              setRiteAsk(null);
+              apply(castSpell(duel, riteAsk.index, null, false, uid));
+            }}
+            onCancel={() => setRiteAsk(null)}
+            cancelLabel="Đóng"
+            onTimeout={() => setRiteAsk(null)}
+          />
         ) : null}
         {digPick && you.hand[digPick.index] === "ke-dao-mo" ? (
-          <div className="overlay is-ask">
-            <div className="ask-card">
-              <p>{tr("Chọn quái hoặc phép đã rời sân, rồi bấm OK.")}</p>
-              <p>{tr("Quái")}</p>
-              {digChoices(duel, viewer)
-                .filter((row) => row.kind === "monster")
-                .map((row) => (
-                  <button
-                    key={row.id}
-                    type="button"
-                    className={digPick.id === row.id ? "on" : ""}
-                    onClick={() => setDigPick({ index: digPick.index, id: row.id })}
-                  >
-                    {tr(monsterCard(row.id)?.name ?? row.id)}
-                  </button>
-                ))}
-              <p>{tr("Phép")}</p>
-              {digChoices(duel, viewer)
-                .filter((row) => row.kind === "spell")
-                .map((row) => (
-                  <button
-                    key={row.id}
-                    type="button"
-                    className={digPick.id === row.id ? "on" : ""}
-                    onClick={() => setDigPick({ index: digPick.index, id: row.id })}
-                  >
-                    {tr(spellCard(row.id)?.name ?? row.id)}
-                  </button>
-                ))}
-              <button
-                type="button"
-                disabled={!digPick.id}
-                onClick={() => {
-                  const picked = digPick.id;
-                  if (!picked) return;
-                  const next = digGrave(duel, digPick.index, picked);
-                  setDigPick(null);
-                  apply(next);
-                }}
-              >
-                OK
-              </button>
-              <button type="button" onClick={() => setDigPick(null)}>
-                {tr("Đóng")}
-              </button>
-            </div>
-          </div>
+          <PickPanel
+            key={`dig:${digPick.index}`}
+            title="Kẻ đào mộ"
+            sub="Chọn quái hoặc phép đã rời sân"
+            seconds={60}
+            cards={digChoices(duel, viewer).map((row): PickCard => {
+              const monster = row.kind === "monster" ? monsterCard(row.id) : null;
+              return {
+                key: `${row.kind}|${row.id}`,
+                face: (
+                  <>
+                    {monster ? <CardFace monster={monster} hand /> : <CardFace spellId={row.id} hand />}
+                    <span className="pk-tag">{tr(row.kind === "monster" ? "Quái" : "Phép")}</span>
+                  </>
+                ),
+              };
+            })}
+            note={(key) => pickNote(key.split("|")[1] ?? "")}
+            onConfirm={(key) => {
+              const picked = key.split("|")[1];
+              if (!picked) return;
+              const next = digGrave(duel, digPick.index, picked);
+              setDigPick(null);
+              apply(next);
+            }}
+            onCancel={() => setDigPick(null)}
+            cancelLabel="Đóng"
+            onTimeout={() => setDigPick(null)}
+          />
         ) : null}
         {ambushPick ? (
           <div className="overlay is-ask">
@@ -10057,22 +10037,27 @@ function PlayPage() {
           />
         ) : null}
         {blockChoice ? (
-          <div className="ask-card">
-            {blockChoice.skill === null ? (
-              <>
-                <p>{askLabel("chien-si-gam-nham", "block")}</p>
-                <button type="button" onClick={() => pickBlock({ skill: false })}>{tr("Chặn thường")}</button>
-                <button type="button" onClick={() => pickBlock({ skill: true })}>{tr("Chặn skill")}</button>
-              </>
-            ) : null}
-            {blockChoice.buff === null ? (
-              <>
-                <p>{askLabel("yeu-tinh-chuc-phuc", "buff")}</p>
-                <button type="button" onClick={() => pickBlock({ buff: true })}>Buff</button>
-                <button type="button" onClick={() => pickBlock({ buff: false })}>{tr("Không")}</button>
-              </>
-            ) : null}
-          </div>
+          blockChoice.skill === null ? (
+            <AskBoard
+              list
+              head={askHead("Chặn", you.field.find((unit) => unit?.uid === blockChoice.uid)?.cardId)}
+              body={askInk(askLabel("chien-si-gam-nham", "block"))}
+              actions={[
+                { label: tr("Chặn thường"), icon: "round-shield", kind: "risk", go: () => pickBlock({ skill: false }) },
+                { label: castName("chien-si-gam-nham", 0), icon: "wolf-head", kind: "active", go: () => pickBlock({ skill: true }) },
+              ]}
+            />
+          ) : blockChoice.buff === null ? (
+            <AskBoard
+              list
+              head={askHead("Chặn", you.field.find((unit) => unit?.uid === blockChoice.uid)?.cardId)}
+              body={askInk(askLabel("yeu-tinh-chuc-phuc", "buff"))}
+              actions={[
+                { label: tr("Buff"), icon: "fairy-wand", kind: "active", go: () => pickBlock({ buff: true }) },
+                { label: tr("Không"), go: () => pickBlock({ buff: false }) },
+              ]}
+            />
+          ) : null
         ) : null}
         {fuseAsk?.phase === "ask" && fuseResult ? (
           <AskBoard

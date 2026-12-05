@@ -49,8 +49,8 @@ export type AskAction = { label: ReactNode; go: () => void; primary?: boolean; d
  * Bảng hỏi chung kiểu bảng tóm tắt (chủ game 05/12, thay bảng `ask-card` cũ): đầu bảng tên + tranh, chữ hỏi tô màu, các
  * lựa chọn bên dưới. `mana` = bảng báo mana (nền đỏ như cũ). Không tắt khi bấm ra ngoài.
  */
-export function AskBoard({ head, body, actions, mana = false }: { head: NoteHead; body?: ReactNode; actions: AskAction[]; mana?: boolean }) {
-  const list = actions.length > 2;
+export function AskBoard({ head, body, actions, mana = false, list: asList }: { head: NoteHead; body?: ReactNode; actions: AskAction[]; mana?: boolean; list?: boolean }) {
+  const list = asList ?? actions.length > 2;
   return (
     <div className="act-ask-back">
       <div className={`act-note is-ask is-board${mana ? " is-mana" : ""}`} style={{ "--note": mana ? "#ff6a5c" : head.tone } as CSSProperties} role="dialog">
