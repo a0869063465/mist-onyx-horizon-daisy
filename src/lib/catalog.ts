@@ -650,7 +650,7 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Tiểu quỷ tinh nghịch",
     "stars": 2,
     "gems": 1,
-    "skill": "__**Rình rập**__\nKhi đến lượt đối thủ, mỗi hành động của hắn có xác suất 25% dính bẫy (triệu hồi, rút bài, tấn công, dùng phép, dùng skill). Khi dính bẫy, ta tự phát động tấn công siêu tốc vào quái thú có máu nhỏ nhất trên sân đấu (không thì vào chính người chơi)",
+    "skill": "__**Rình rập**__\nKhi đến lượt đối thủ, mỗi hành động của đối thủ (triệu hồi, rút bài, tấn công, dùng phép, dùng skill) có xác suất 25% dính bẫy.\nKhi dính bẫy, Tiểu quỷ tinh nghịch tự tấn công siêu tốc vào quái thú có máu nhỏ nhất của đối thủ, nếu không có quái thì vào người chơi.",
     "atk": 4,
     "def": 0,
     "mdef": 0,

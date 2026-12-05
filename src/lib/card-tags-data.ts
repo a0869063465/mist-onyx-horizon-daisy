@@ -68,7 +68,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
   "Thế thân": {
    "lines": [
     "Khi {mon|Thế thân của shien} đang {place|trên sân} và {ally|1 quái thú đồng minh} khác {foe|bị đối thủ nhắm đến}, nó nhận thay tất cả {atk|các đòn nhắm vào} {ally|quái thú đó}.",
-    "Khi đang {place|trên tay} và {ally|1 quái thú đồng minh} khác {foe|bị đối thủ nhắm đến}, bạn {act|tiêu hao} {mana|1 mana} để {act|đổi chỗ} {mon|Thế thân của shien} với {ally|quái thú đó}."
+    "{act|Khi đang} {place|trên tay} và {ally|1 quái thú đồng minh} khác {foe|bị đối thủ nhắm đến}, bạn {act|tiêu hao} {mana|1 mana} để {act|đổi chỗ} {mon|Thế thân của shien} với {ally|quái thú đó}."
    ],
    "notes": [
     "{ally|Quái thú đồng minh} về tay giữ nguyên trạng thái, và có thể {act|được triệu hồi} {turn|ở lượt sau} mà không {act|tiêu hao} {mana|mana}."
@@ -189,7 +189,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
  "Tê giác bé con": {
   "Tiến hoá": {
    "lines": [
-    "Khi đã {act|tích luỹ đủ} {skill|2 sát thương} từ các lần {atk|ra đòn}, {mon|Tê giác bé con} tự động {act|tiêu hao} {mana|1 mana} và {evo|tiến hoá} thành {ally|dạng tiếp theo}.",
+    "{act|Khi đã} {act|tích luỹ đủ} {skill|2 sát thương} từ các lần {atk|ra đòn}, {mon|Tê giác bé con} tự động {act|tiêu hao} {mana|1 mana} và {evo|tiến hoá} thành {ally|dạng tiếp theo}.",
     "Đồng thời nó {act|tự chuyển} ra vị trí {place|hàng trước}."
    ],
    "notes": [
@@ -205,7 +205,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
   },
   "Ân huệ thiên sứ": {
    "lines": [
-    "Khi có {mon|Quái thú thiên sứ} {place|trên sân}, bạn nhận thêm {mana|1 mana} {turn|mỗi khi đến lượt}."
+    "{act|Khi có} {mon|Quái thú thiên sứ} {place|trên sân}, bạn nhận thêm {mana|1 mana} {turn|mỗi khi đến lượt}."
    ]
   }
  },
@@ -265,7 +265,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
   "Biến hoá": {
    "lines": [
     "Khi {act|ra sân}, bạn {act|chọn} 1 trong {spell|3 lá phép biến hình} để {act|tạo lên tay}: {spell|Bạch hổ long thần hoàn}, {spell|Cuồng quyền long thần hoàn} hoặc {spell|Phượng hoàng long thần hiệu}.",
-    "Khi bạn đạt đủ {star3|3 sao}, có thêm 3 dạng nữa để chọn: {spell|Nguyệt quang long thần hiệu}, {spell|Kiếm vương long thần hiệu} và {spell|Huy sư long thần hoàn}. Đồng thời {mon|Long thần hoàn} được nâng cấp thêm {turn|1 công} và {hp|2 máu}."
+    "{act|Khi bạn đạt đủ} {star3|3 sao}, có thêm 3 dạng nữa để chọn: {spell|Nguyệt quang long thần hiệu}, {spell|Kiếm vương long thần hiệu} và {spell|Huy sư long thần hoàn}. Đồng thời {mon|Long thần hoàn} được nâng cấp thêm {turn|1 công} và {hp|2 máu}."
    ]
   },
   "Linh hoạt": {
@@ -323,7 +323,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
  "Chiến sĩ gặm nhắm": {
   "Khiên thú sĩ": {
    "lines": [
-    "Khi đang ở {act|trạng thái phòng thủ}, bạn {act|tiêu hao} {mana|1 mana} để {mon|Chiến sĩ gặm nhắm} tăng {turn|gấp đôi} {def|thủ} và {mdef|thủ phép}, đồng thời tăng thêm {hp|2 máu tối đa}."
+    "{act|Khi đang ở} {act|trạng thái phòng thủ}, bạn {act|tiêu hao} {mana|1 mana} để {mon|Chiến sĩ gặm nhắm} tăng {turn|gấp đôi} {def|thủ} và {mdef|thủ phép}, đồng thời tăng thêm {hp|2 máu tối đa}."
    ]
   }
  },
@@ -348,13 +348,8 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
  "Mộ voi ma mút": {
   "Nguyền rủa": {
    "lines": [
-    "{act|Tiêu hao} {mana|1 mana}: {mon|Mộ voi ma mút} {blood|hy sinh} và {act|dùng} lượng {hp|máu hiện tại} của mình để {act|tấn công} {foe|1 quái thú của đối phương}.",
-    "Sau đó nó {act|bào mòn} {foe|quái thú đó} {turn|qua từng lượt} bằng {tru|1 sát thương chuẩn} ({turn|gấp đôi} khi đến {turn|lượt của đối phương}), cho đến khi {foe|nó} {blood|gục ngã}."
-   ]
-  },
-  "Ác linh": {
-   "lines": [
-    "Khi {blood|hy sinh} trong chiến đấu, {mon|Mộ voi ma mút} cũng tự kích hoạt {act|bào mòn}, nhưng chỉ {act|duy trì} {turn|2 lượt}."
+    "{turn|Khi} {mon|ta} được {act|triệu hồi}, {act|nguyền rủa} lên {mon|chính ta}, {turn|đầu mỗi lượt} sẽ chịu {tru|1 sát thương chuẩn} {turn|trong 4 lượt}, và {act|ngăn chặn} mọi hiệu ứng {hp|hồi máu}.",
+    "{act|Ám lời nguyền} lên mọi {foe|kẻ địch} từng {atk|giáp lá cà} với {mon|ta}."
    ]
   }
  },
@@ -575,7 +570,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
   },
   "Tiến hoá": {
    "lines": [
-    "Khi cô ấy {act|thi triển} {turn|4 hành động}, cô ấy {evo|tiến hoá}."
+    "{act|Khi cô ấy} {act|thi triển} {turn|4 hành động}, cô ấy {evo|tiến hoá}."
    ],
    "notes": [
     "Các {spell|lá phép của Harpie Lady} bị {blood|loại bỏ} khi không còn {mon|Harpie Lady} nào {place|trên sân}. {mon|Harpie Lady} bị chọn làm mục tiêu của các lá phép đó {mute|không thể hành động} {turn|trong lượt đó}; {mon|Harpie Lady} đã hành động rồi thì {mute|không thể bị chọn} làm mục tiêu."
@@ -679,7 +674,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
  "Triệu hồi ác ma": {
   "Khế ước ác ma": {
    "lines": [
-    "Khi bạn có ít nhất {star3|3 sao}, có thể {blood|hiến dâng linh hồn} cho {mon|ác ma} để {act|triệu hồi} {mon|Triệu hồi ác ma}.",
+    "{act|Khi bạn có ít nhất} {star3|3 sao}, có thể {blood|hiến dâng linh hồn} cho {mon|ác ma} để {act|triệu hồi} {mon|Triệu hồi ác ma}.",
     "Khế ước cần {mana|1 mana} khi {act|triệu hồi}, và mỗi {mana|mana} {act|duy trì} thời gian của {mon|ác ma} thêm {turn|2 lượt}."
    ]
   },
@@ -760,7 +755,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
   },
   "Tiến hoá": {
    "lines": [
-    "Khi đã có đủ {spell|4 kỹ năng} và thêm {turn|2 hành động} của cô ấy kể từ lúc {evo|tiến hoá}, cô ấy sẽ chờ {ally|dạng hoàn mỹ}."
+    "{act|Khi đã có đủ} {spell|4 kỹ năng} và thêm {turn|2 hành động} của cô ấy kể từ lúc {evo|tiến hoá}, cô ấy sẽ chờ {ally|dạng hoàn mỹ}."
    ]
   }
  },
@@ -853,7 +848,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
  "Chân kén": {
   "": {
    "lines": [
-    "Khi còn {place|trên sân}, {ally|toàn bộ sát thương} {mon|Kén ngài} phải chịu được {act|chuyển} sang {mon|Chân kén}."
+    "{act|Khi còn} {place|trên sân}, {ally|toàn bộ sát thương} {mon|Kén ngài} phải chịu được {act|chuyển} sang {mon|Chân kén}."
    ]
   }
  },
@@ -881,8 +876,8 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
  "Hiệp sĩ hộ vệ": {
   "Lời thề": {
    "lines": [
-    "Khi có {mon|1 hiệp sĩ khác} {place|trên sân}, {mon|Hiệp sĩ hộ vệ} có thể xuất trận như {star2|1 quái thú 2 sao}.",
-    "Khi bạn đạt đủ {star3|3 sao}, nó nhận thêm {def|1 thủ}, {mdef|1 thủ phép} và {hp|3 máu}."
+    "{act|Khi có} {mon|1 hiệp sĩ khác} {place|trên sân}, {mon|Hiệp sĩ hộ vệ} có thể xuất trận như {star2|1 quái thú 2 sao}.",
+    "{act|Khi bạn đạt đủ} {star3|3 sao}, nó nhận thêm {def|1 thủ}, {mdef|1 thủ phép} và {hp|3 máu}."
    ]
   },
   "Khiên": {
@@ -899,7 +894,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
  "Chị em Harpie": {
   "Chị em": {
    "lines": [
-    "Khi lá bài này {act|ra sân}, nó {act|tách} làm {mon|3 lá chị em Harpie} khác nhau. Họ dùng chung các chỉ số; {mute|hiệu ứng bất lợi} và {skill|có lợi} cũng gánh chung, coi như tuy là 3 lá bài mà chỉ là 1, và chung {turn|1 lần} {act|tấn công}.",
+    "{turn|Khi lá bài này ra sân}, nó {act|tách} làm {mon|3 lá chị em Harpie} khác nhau. Họ dùng chung các chỉ số; {mute|hiệu ứng bất lợi} và {skill|có lợi} cũng gánh chung, coi như tuy là 3 lá bài mà chỉ là 1, và chung {turn|1 lần} {act|tấn công}.",
     "Nếu có {mon|Harpie} {place|trên sân}, nó giữ hoàn toàn các chỉ số và keyword của cô ấy, sau đó cộng thêm với các chỉ số này; nếu không có thì lấy chỉ số gốc trên lá bài."
    ]
   }
@@ -922,7 +917,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
   },
   "Chị em": {
    "lines": [
-    "Khi lá bài này {act|ra sân}, nó {act|tách} làm {mon|3 lá chị em Harpie} khác nhau. Họ dùng chung các chỉ số; {mute|hiệu ứng bất lợi} và {skill|có lợi} cũng gánh chung, coi như tuy là 3 lá bài mà chỉ là 1, và chung {turn|1 lần} {act|tấn công}.",
+    "{turn|Khi lá bài này ra sân}, nó {act|tách} làm {mon|3 lá chị em Harpie} khác nhau. Họ dùng chung các chỉ số; {mute|hiệu ứng bất lợi} và {skill|có lợi} cũng gánh chung, coi như tuy là 3 lá bài mà chỉ là 1, và chung {turn|1 lần} {act|tấn công}.",
     "Nếu có {mon|Harpie} {place|trên sân}, nó giữ hoàn toàn các chỉ số và keyword của cô ấy, sau đó cộng thêm với các chỉ số này; nếu không có thì lấy chỉ số gốc trên lá bài."
    ]
   }
@@ -945,7 +940,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
   },
   "Chị em": {
    "lines": [
-    "Khi lá bài này {act|ra sân}, nó {act|tách} làm {mon|3 lá chị em Harpie} khác nhau. Họ dùng chung các chỉ số; {mute|hiệu ứng bất lợi} và {skill|có lợi} cũng gánh chung, coi như tuy là 3 lá bài mà chỉ là 1, và chung {turn|1 lần} {act|tấn công}.",
+    "{turn|Khi lá bài này ra sân}, nó {act|tách} làm {mon|3 lá chị em Harpie} khác nhau. Họ dùng chung các chỉ số; {mute|hiệu ứng bất lợi} và {skill|có lợi} cũng gánh chung, coi như tuy là 3 lá bài mà chỉ là 1, và chung {turn|1 lần} {act|tấn công}.",
     "Nếu có {mon|Harpie} {place|trên sân}, nó giữ hoàn toàn các chỉ số và keyword của cô ấy, sau đó cộng thêm với các chỉ số này; nếu không có thì lấy chỉ số gốc trên lá bài."
    ]
   }
@@ -968,7 +963,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
   },
   "Chị em": {
    "lines": [
-    "Khi lá bài này {act|ra sân}, nó {act|tách} làm {mon|3 lá chị em Harpie} khác nhau. Họ dùng chung các chỉ số; {mute|hiệu ứng bất lợi} và {skill|có lợi} cũng gánh chung, coi như tuy là 3 lá bài mà chỉ là 1, và chung {turn|1 lần} {act|tấn công}.",
+    "{turn|Khi lá bài này ra sân}, nó {act|tách} làm {mon|3 lá chị em Harpie} khác nhau. Họ dùng chung các chỉ số; {mute|hiệu ứng bất lợi} và {skill|có lợi} cũng gánh chung, coi như tuy là 3 lá bài mà chỉ là 1, và chung {turn|1 lần} {act|tấn công}.",
     "Nếu có {mon|Harpie} {place|trên sân}, nó giữ hoàn toàn các chỉ số và keyword của cô ấy, sau đó cộng thêm với các chỉ số này; nếu không có thì lấy chỉ số gốc trên lá bài."
    ]
   }
@@ -989,7 +984,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
   },
   "Cưỡi rồng": {
    "lines": [
-    "Khi phát động {act|tấn công}, {turn|50% công} sẽ {tru|gây sát thương chuẩn}, và {hp|hồi máu} cho bản thân."
+    "{turn|Khi phát động tấn công}, {turn|50% công} sẽ {tru|gây sát thương chuẩn}, và {hp|hồi máu} cho bản thân."
    ]
   }
  },

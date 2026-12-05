@@ -72,8 +72,8 @@ TAGGED_SKILLS["Harpie Lady"] = {
 TAGGED_SKILLS["Tiểu quỷ tinh nghịch"] = {
   "Rình rập": {
     lines: [
-      "Khi đến {turn|lượt của đối thủ}, mỗi {act|hành động} của {foe|hắn} ({act|triệu hồi}, {act|rút bài}, {atk|tấn công}, {spell|dùng phép}, {skill|dùng skill}) có xác suất 25% dính bẫy.",
-      "Khi dính bẫy, {mon|Tiểu quỷ tinh nghịch} tự phát động {atk|tấn công siêu tốc} vào {foe|quái thú có máu nhỏ nhất} trên sân đấu, không thì vào chính {foe|người chơi}.",
+      "{turn|Khi đến lượt đối thủ}, mỗi {act|hành động} của {foe|đối thủ} ({act|triệu hồi}, {act|rút bài}, {atk|tấn công}, {spell|dùng phép}, {skill|dùng skill}) có xác suất 25% dính bẫy.",
+      "{turn|Khi dính bẫy}, {mon|Tiểu quỷ tinh nghịch} tự {atk|tấn công siêu tốc} vào {foe|quái thú có máu nhỏ nhất của đối thủ}, nếu không có quái thì vào {foe|người chơi}.",
     ],
   },
 };
@@ -81,7 +81,7 @@ TAGGED_SKILLS["Giáp thú địa lôi"] = {
   "Siêu giáp": {
     lines: [
       "{act|Bọc} {ally|người chơi} 1 lớp giáp tăng {def|1 phòng ngự} và {hp|1 máu tối đa} {turn|trong 3 lượt}.",
-      "Khi mỗi lớp giáp hết thời gian và tiêu biến, {mana|tăng 2 mana} trong {place|mộ bài} của {ally|người chơi}.",
+      "{turn|Khi mỗi lớp giáp hết thời gian và tiêu biến}, {mana|tăng 2 mana} trong {place|mộ bài} của {ally|người chơi}.",
     ],
   },
   "Tích điện": {
@@ -102,7 +102,7 @@ TAGGED_SKILLS["Lang Nha Bạc"] = {
   "Thủ lĩnh": {
     lines: [
       "{spell|Phép chậm}: {act|tiêu hao} {mana|2 mana}, {act|gọi ra} {mon|2 Sói con} (ưu tiên {place|hàng trước}).",
-      "Khi đó dùng {skill|Trăng tròn} trong {turn|cùng lượt} thì {mana|không tốn thêm mana}.",
+      "{turn|Khi đó} dùng {skill|Trăng tròn} trong {turn|cùng lượt} thì {mana|không tốn thêm mana}.",
     ],
   },
 };

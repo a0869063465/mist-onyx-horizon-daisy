@@ -193,6 +193,7 @@ function write(store: Store) {
 }
 
 const STALE_SKILLS: Array<[string, string]> = [
+  ["tieu-quy-tinh-nghich", "mỗi hành động của hắn có xác suất 25%"],
   ["mo-voi-ma-mut", "kẻ địch từng giao chiến với ta"],
   ["mo-voi-ma-mut", "Tôi sẽ hy sinh và sử dụng lượng máu hiện tại"],
   ["long-than-transform", "tạo 1 dạng biến đổi bất kỳ của nó lên tay"],
