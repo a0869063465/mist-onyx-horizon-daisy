@@ -28,7 +28,6 @@ export const MONSTER_CHIPS: Record<string, ChipDef[]> = {
   ],
   "ong-khong-lo": [{ key: "stun", label: "Kim châm tê liệt", tone: "y" }],
   "doi-mat-tran-giu": [{ key: "disarm", label: "Giải giới", tone: "y" }],
-  "mo-voi-ma-mut": [{ key: "burst", label: "Nguyền rủa", tone: "y" }],
   "rong-boc-trung": [
     { key: "stanceGuard", label: "Thế thủ", tone: "y" },
     { key: "stanceAttack", label: "Thế công", tone: "y" },

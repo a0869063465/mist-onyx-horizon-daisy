@@ -131,8 +131,6 @@ function lines(at: SkillAt): string[] {
       return [deal(blow(mon, spellOnly(num(t, /gây\s*(\d+)\s*sát thương phép lập tức/, 2)))), "Rồi mỗi lượt thiêu đốt thêm 1 sát thương phép", "Thủ phép chặn hết thì mất vĩnh viễn 1 thủ phép", "Cháy đến khi gục hoặc bị giải trừ"];
     case "ong-khong-lo":
       return [`Tê liệt ${num(t, /(\d+)\s*lượt/, 5)} lượt`];
-    case "mo-voi-ma-mut":
-      return [`Hy sinh và ${deal(blow(mon, spellOnly(mon?.hp ?? 0), false)).replace("Gây", "gây")}`, `Bào mòn ${num(t, /với\s*(\d+)\s*sát thương chuẩn/, 1)} sát thương chuẩn mỗi lượt`];
     case "ga-he-dang-so": {
       const charge = mon?.charge ?? 2;
       const amount = num(t, /gây\s*(\d+)\s*sát thương/, 6) + num(t, /gây thêm\s*(\d+)\s*sát thương/, 4) * Math.floor(Math.max(0, charge - 2) / 2);

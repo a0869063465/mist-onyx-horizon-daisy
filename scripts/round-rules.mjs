@@ -681,7 +681,7 @@ test("Phản nguyền: lúc Virus ăn mòn chờ thì chuyển Virus sang ngư�
   assert.equal(idle.virus ?? null, null);
 });
 
-test("skill chậm vào hàng chờ: Lão hoá, Cường hoá (vòng quay sau chuỗi), Nguyền rủa, Thổi bay; chỉ Hấp thụ hoá giải, không chặn", () => {
+test("skill chậm vào hàng chờ: Lão hoá, Cường hoá (vòng quay sau chuỗi), Thổi bay; chỉ Hấp thụ hoá giải, không chặn", () => {
   const make = (mine, theirs) => {
     let s = board(mine, theirs);
     s = { ...s, players: s.players.map((p) => ({ ...p, hand: [], tolls: [] })) };
@@ -718,12 +718,6 @@ test("skill chậm vào hàng chờ: Lão hoá, Cường hoá (vòng quay sau ch
   const hit = pulled.wheel.sector % 3 === 0;
   if (hit) assert.ok(!at(landed, 1, 0), landed.live);
   else assert.ok(!at(landed, 0, 0), "trượt thì phù thuỷ tự huỷ");
-  // Mộ voi ma mút: Nguyền rủa waits too.
-  s = make({ 0: ["mo-voi-ma-mut", { hp: 6, maxHp: 6 }] }, { 0: ["khong-lo-mot-mat", { hp: 20, maxHp: 20, mdef: 0 }] });
-  const curse = D.useSkill(s, uid(s, 0, 0), uid(s, 1, 0), 0, true);
-  assert.equal(curse.step, "respond", curse.live);
-  assert.equal(at(curse, 1, 0).hp, 20);
-  assert.ok(at(D.passResponse(curse), 1, 0).hp < 20);
   // Thổi bay (Mỹ điểu nhân) waits; then a spell leaves the foe's hand.
   s = make({ 0: ["my-dieu-nhan", { hp: 20, maxHp: 20, ...ALL_WIT }] }, { 0: ["khong-lo-mot-mat", { hp: 20, maxHp: 20 }] });
   s = D.testGrant(s, 1, "vong-xoay-bao-ho", false);
