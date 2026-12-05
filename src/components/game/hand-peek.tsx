@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import { CopyText } from "@/components/game/copy-text";
 import { TaggedBody } from "@/components/game/tagged-text";
 import { taggedFor, taggedSpell } from "@/lib/card-tags";
@@ -28,6 +28,34 @@ export function HandPeek({ info, at, onPick, top, onTap }: { info: PeekInfo; at:
   const keywords = keywordsOf(info.cardId);
   const shown = info.skills.length ? info.skills[Math.min(at, info.skills.length - 1)] : undefined;
   const cost = shown ? skillCost(shown.text) : "";
+  const descRef = useRef<HTMLDivElement>(null);
+  // Chữ dài thì cắt giữa một dòng (lấp lửng) để người chơi biết còn chữ phía dưới mà kéo xuống đọc.
+  useLayoutEffect(() => {
+    const el = descRef.current;
+    if (!el) return;
+    const fit = () => {
+      el.style.removeProperty("--hp-cut");
+      el.scrollTop = 0;
+      if (el.scrollHeight <= el.clientHeight + 1) return;
+      const top = el.getBoundingClientRect().top;
+      const cap = el.clientHeight;
+      const range = document.createRange();
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        range.selectNodeContents(node);
+        for (const rect of Array.from(range.getClientRects())) {
+          if (rect.height < 1 || rect.bottom - top <= cap) continue;
+          const cut = Math.min(rect.top - top + rect.height / 2, cap);
+          el.style.setProperty("--hp-cut", `${Math.round(cut)}px`);
+          return;
+        }
+      }
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    void document.fonts?.ready.then(fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [info.cardId, at, shown?.name]);
   return (
     <div className="hand-peek" style={{ top: `${top}%`, ...(info.tone ? ({ "--peek": info.tone } as CSSProperties) : {}) }} role="note" onClick={onTap}>
       <div className="hp-head">
@@ -62,7 +90,7 @@ export function HandPeek({ info, at, onPick, top, onTap }: { info: PeekInfo; at:
           ) : null}
         </div>
       ) : null}
-      <div className="hp-desc">
+      <div className="hp-desc" ref={descRef}>
         {shown ? (
           <>
             <b className={`msheet-desc-title is-${shown.kind}${shown.slow ? " is-slow" : ""}${shown.buff ? " is-buff" : ""}`}>

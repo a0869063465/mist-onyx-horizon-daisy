@@ -14037,7 +14037,7 @@ img, video, canvas, svg { -webkit-user-drag: none; user-drag: none; }
 .hp-stats .is-def b { color: #ffd24a; }
 .hp-stats .is-mdef b { color: #c77dff; }
 .hp-stats .is-hp b { color: #46e874; }
-.hp-desc { max-height: calc(21 * var(--cqw)); overflow-y: auto; font-size: calc(3.35 * var(--cqw)); line-height: 1.32; border-top: 1px solid rgba(255, 255, 255, 0.12); padding-top: calc(1.2 * var(--cqw)); }
+.hp-desc { max-height: var(--hp-cut, calc(40 * var(--cqw))); overflow-y: auto; font-size: calc(3.35 * var(--cqw)); line-height: 1.32; border-top: 1px solid rgba(255, 255, 255, 0.12); padding-top: calc(1.2 * var(--cqw)); }
 .hp-desc .msheet-desc-title { display: flex; align-items: center; gap: calc(1.4 * var(--cqw)); font-size: calc(3.7 * var(--cqw)); margin: 0 0 calc(0.6 * var(--cqw)); }
 .hp-desc p { margin: 0; font-size: inherit; }
 .hp-icons { display: flex; flex-wrap: wrap; gap: calc(1.4 * var(--cqw)); zoom: 0.56; padding-top: calc(0.6 * var(--cqw)); }
