@@ -1452,8 +1452,7 @@ function traceSkill(before: Duel, after: Duel, uid: string, targetUid: string | 
   if (!ok && after.upkeep && !before.upkeep && after.players === before.players) return after;
   if (!ok && after.fx === before.fx && after.pending === before.pending) return after;
   const target = face ? ({ kind: "face" } as const) : targetUid ? monsterTarget(before, targetUid) : null;
-  const cursed = ok && !beam && !face && mon ? graveSkillCurse(before, after, uid, targetUid) : after;
-  return traced(before, cursed, { kind: "skill", actor: before.turn, ok, cardId: mon?.cardId ?? null, target, end: null, skill });
+  return traced(before, after, { kind: "skill", actor: before.turn, ok, cardId: mon?.cardId ?? null, target, end: null, skill });
 }
 
 function monsterTarget(state: Duel, uid: string | null | undefined): EventTarget {
@@ -3855,7 +3854,7 @@ function stampErode(mon: FieldMon, from: Side, left: number | null = graveTurns(
 }
 
 /**
- * Ám lời nguyền (chủ game 05/12): quái địch giao chiến bằng đòn đánh tay với Mộ voi ma mút (nó đánh hay bị đánh, kể cả
+ * Ám lời nguyền (chủ game 05/12): quái địch giáp lá cà (đánh tay) với Mộ voi ma mút (nó đánh hay bị đánh, kể cả
  * chặn, kể cả Mộ voi chết trong đòn đó) dính 1 lớp. Mộ voi bị giải giới thì không ám (Claude hiểu: tắt nội tại, CHỜ).
  */
 function combatErode(attacker: FieldMon, defender: FieldMon, attackerSide: Side): { attacker: FieldMon; defender: FieldMon } {
@@ -3867,22 +3866,9 @@ function combatErode(attacker: FieldMon, defender: FieldMon, attackerSide: Side)
 }
 
 /**
- * Nguyền rủa của Mộ voi ma mút ngoài đòn tay (gọi trong `traced`):
- * 1) Mộ voi vừa lên sân: tự dính 1 lớp. 2) Skill địch (beam/gnaw-skill) nhắm vào Mộ voi vừa giải quyết: kẻ dùng dính 1 lớp.
- * 3) Quái đang bị nguyền không hồi máu: máu hiện tại không tăng quá phần máu tối đa vừa tăng.
+ * Nguyền rủa của Mộ voi ma mút ngoài đòn tay (gọi trong `traced`). Chỉ giáp lá cà mới ám kẻ địch, skill không ám (chủ game 05/12).
+ * 1) Mộ voi vừa lên sân: tự dính 1 lớp. 2) Quái đang bị nguyền không hồi máu: máu hiện tại không tăng quá phần máu tối đa vừa tăng.
  */
-/** Skill địch nổ ngay (không chờ chuỗi) nhắm vào Mộ voi ma mút: kẻ dùng dính 1 lớp Nguyền rủa. */
-function graveSkillCurse(before: Duel, after: Duel, casterUid: string, targetUid: string | null): Duel {
-  if (!targetUid) return after;
-  const graveSide = ownerSide(before, targetUid);
-  const casterSide = ownerSide(after, casterUid);
-  if (graveSide === null || casterSide === null || graveSide === casterSide) return after;
-  const grave = before.players[graveSide].field.find((mon) => mon?.uid === targetUid) ?? null;
-  if (!grave || grave.cardId !== GRAVE || numb(grave)) return after;
-  const player = after.players[casterSide];
-  return patch(after, casterSide, { ...player, field: player.field.map((mon) => (mon?.uid === casterUid ? stampErode(mon, graveSide) : mon)) as Player["field"] });
-}
-
 function settleGrave(before: Duel, after: Duel): Duel {
   const hasGrave = (state: Duel) => state.players.some((p) => p.field.some((mon) => mon && (mon.cardId === GRAVE || mon.erode)));
   if (!hasGrave(before) && !hasGrave(after)) return after;
@@ -3891,17 +3877,6 @@ function settleGrave(before: Duel, after: Duel): Duel {
   for (const side of [0, 1] as const) {
     for (const mon of after.players[side].field) {
       if (mon && mon.cardId === GRAVE && mon.hp > 0 && !seen.has(mon.uid)) curse.set(mon.uid, side);
-    }
-  }
-  const pending = before.pending;
-  if (pending && after.pending !== pending && (pending.kind === "beam" || pending.kind === "gnaw-skill")) {
-    const hit = pending.target; // chủ game 05/12: bị quái khác chặn thì kẻ dùng skill không bị nguyền
-    const all = [...before.players[0].field, ...before.players[1].field];
-    const grave = all.find((mon) => mon?.uid === hit) ?? null;
-    const casterSide = ownerSide(before, pending.caster);
-    const graveSide = hit ? ownerSide(before, hit) : null;
-    if (grave && grave.cardId === GRAVE && !numb(grave) && casterSide !== null && graveSide !== null && casterSide !== graveSide) {
-      curse.set(pending.caster, graveSide);
     }
   }
   const old = new Map<string, FieldMon>();

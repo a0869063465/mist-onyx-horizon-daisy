@@ -139,7 +139,7 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Mộ voi ma mút",
     "stars": 2,
     "gems": 1,
-    "skill": "**__Nguyền rủa__**: \nKhi ta được triệu hồi, nguyền rủa lên chính ta, đầu mỗi lượt sẽ chịu 1 sát thương chuẩn trong 4 lượt, và ngăn chặn mọi hiệu ứng hồi máu.\nÁm lời nguyền lên mọi kẻ địch từng giao chiến với ta.",
+    "skill": "**__Nguyền rủa__**: \nKhi ta được triệu hồi, nguyền rủa lên chính ta, đầu mỗi lượt sẽ chịu 1 sát thương chuẩn trong 4 lượt, và ngăn chặn mọi hiệu ứng hồi máu.\nÁm lời nguyền lên mọi kẻ địch từng giáp lá cà với ta.",
     "atk": 3,
     "def": 1,
     "mdef": 1,

@@ -1298,7 +1298,7 @@ export const PENDING_NOTES: string[] = [
   "Bảng chi tiết của Tiểu quỷ tinh nghịch, Giáp thú địa lôi, Lang Nha Bạc, Rồng dơi quỷ, Nhà ảo thuật bóng tối, Nhà ảo thuật hỗn mang, Tiểu quỷ có sừng, cùng phép Giải thoát linh hồn, Con mắt thấu sự thật, Mũi tên phá phép, Bí kíp ma thuật hiện chữ tô màu như các lá khác.",
   "Thư quà mới: bộ bài Yami Yugi 1 (36 lá), dùng 30 ngày kể từ lúc bạn nhận thư.",
   "Tê giác bé con tiến hoá khi gây đủ 2 sát thương từ ra đòn, thay vì 4. Tê giác hiếu thắng tiến hoá khi đủ 5 sát thương, thay vì 8.",
-  "Mộ voi ma mút đổi mới: 1 mana, 3 công 1 thủ 1 thủ phép 4 máu. Nguyền rủa: khi triệu hồi tự dính lời nguyền, mỗi lượt chịu 1 sát thương chuẩn trong 4 lượt và không hồi máu được; quái địch giao chiến với nó cũng bị ám, cộng dồn.",
+  "Mộ voi ma mút đổi mới: 1 mana, 3 công 1 thủ 1 thủ phép 4 máu. Nguyền rủa: khi triệu hồi tự dính lời nguyền, mỗi lượt chịu 1 sát thương chuẩn trong 4 lượt và không hồi máu được; quái địch giáp lá cà với nó cũng bị ám, cộng dồn. Mộ voi bị Giải giới thì lời nguyền trên nó tạm dừng.",
 ];
 
 function remarkOf(notes: string[]) {

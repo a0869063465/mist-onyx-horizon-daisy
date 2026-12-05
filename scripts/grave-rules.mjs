@@ -96,14 +96,14 @@ test("Bị nguyền thì không hồi máu; tăng máu tối đa vẫn tăng má
   assert.equal(cursed.hp, 12, `bị nguyền: ${cursed.hp}/${cursed.maxHp}`);
 });
 
-test("Skill địch (Cầu sấm) nhắm vào Mộ voi: kẻ dùng dính 1 lớp", () => {
+test("Skill địch (Cầu sấm) nhắm vào Mộ voi: kẻ dùng KHÔNG bị nguyền (chỉ giáp lá cà)", () => {
   const s = board({ 0: ["phu-thuy-ti-hon", { hp: 5, maxHp: 5 }] }, { 0: grave({ hp: 20, maxHp: 20 }) });
   const a = s.players[0].field[0].uid;
   const b = s.players[1].field[0].uid;
   let next = D.useSkill(s, a, b, 0);
   for (let i = 0; i < 3 && next.pending; i += 1) next = D.passResponse(next);
   assert.ok(find(next, b).hp < 20, next.live);
-  assert.deepEqual(find(next, a).erode?.layers, [4], next.live);
+  assert.equal(find(next, a).erode ?? null, null, next.live);
 });
 
 test("Mộ voi bị Giải giới: lời nguyền trên nó tạm dừng, không mất", () => {
