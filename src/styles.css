@@ -14392,6 +14392,12 @@ img, video, canvas, svg { -webkit-user-drag: none; user-drag: none; }
 .an-btns { display: flex; gap: 0.6rem; margin-top: 0.55rem; padding: 0 0.3rem; }
 /* Bảng chỉ có OK: nút cỡ bằng một nút trong bảng OK/Huỷ, nằm giữa. */
 .an-btns.is-solo { justify-content: center; }
+/* Bảng hỏi chung: ba lựa chọn trở lên xếp dọc như menu bấm quái; bảng báo mana nền đỏ. */
+.an-btns.is-list { flex-direction: column; }
+.an-btns.is-list .an-btn { display: flex; align-items: center; justify-content: flex-start; gap: 0.6rem; padding: 0.3rem 0.7rem; }
+.an-btns.is-list .an-gem { position: relative; width: 2rem; height: 2rem; flex: none; }
+.an-btn:disabled { opacity: 0.45; }
+.act-note.is-board.is-mana { background: linear-gradient(180deg, #8c2f2f, #5a1a1a); border-color: #ff9a8c; }
 .an-btns.is-solo .an-btn { flex: 0 0 calc(50% - 0.3rem); }
 .an-btn {
   flex: 1;

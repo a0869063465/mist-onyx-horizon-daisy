@@ -64,7 +64,7 @@ import { CardBurn, type BurnRect } from "@/components/game/card-burn";
 import { CardDust } from "@/components/game/card-dust";
 import { CardShow } from "@/components/game/card-show";
 import { pickFly, PICK_FLY_MS } from "@/components/game/pick-panel";
-import { ConfirmNote, FoeNote, type NoteHead } from "@/components/game/act-notes";
+import { AskBoard, ConfirmNote, FoeNote, type NoteHead } from "@/components/game/act-notes";
 import { confirmOn, setConfirmOn } from "@/lib/confirm-ask";
 import { CastShow } from "@/components/game/cast-show";
 import { CardShatter, SHATTER_BURST, SHATTER_MS } from "@/components/game/card-shatter";
@@ -722,6 +722,19 @@ function savedSeat(): "host" | "guest" | null {
 /** Bộ bài của một bên lúc vào trận, để ghi vào hồ sơ. */
 function deckOf(face: import("@/lib/duel").DuelFace | undefined) {
   return face?.cards ? { monsters: [...face.cards.monsters], spells: [...face.cards.spells], name: face.deck ?? null, cover: face.cover ?? null } : undefined;
+}
+
+/** Đầu bảng hỏi kiểu bảng tóm tắt: tên + tranh quái (nếu có). */
+function askHead(name: string, cardId?: string | null): NoteHead {
+  return { name: tr(name), tone: SKILL_GLOW.active, art: cardId ? artSrc(cardId) : null, who: cardId ? tr("Quái thú") : undefined };
+}
+/** Chữ hỏi tô màu theo bảng thông báo và nhãn vai trò. */
+function askInk(text: string) {
+  return (
+    <p className="ink-skill">
+      <CopyText text={text} firstTitle={false} inked />
+    </p>
+  );
 }
 
 const TEST_DUEL_KEY = "clash-test-duel";
@@ -9470,16 +9483,13 @@ function PlayPage() {
           />
         ) : null}
         {askUpkeep && upkeepUnit && !gemHold ? (
-          <div className="overlay is-ask">
-            <div className="ask-card is-keep">
-              <button type="button" onClick={() => apply(answerUpkeep(duel, true))}>
-                {angelUpkeep ? "Cầu nguyện" : "Duy trì"}
-              </button>
-              <button type="button" onClick={() => apply(answerUpkeep(duel, false))}>
-                Rời sân
-              </button>
-            </div>
-          </div>
+          <AskBoard
+            head={askHead(angelUpkeep ? "Cầu nguyện" : "Duy trì", upkeepUnit.cardId)}
+            actions={[
+              { label: tr(angelUpkeep ? "Cầu nguyện" : "Duy trì"), go: () => apply(answerUpkeep(duel, true)), primary: true },
+              { label: tr("Rời sân"), go: () => apply(answerUpkeep(duel, false)) },
+            ]}
+          />
         ) : null}
         {vowAsk && mine ? (() => {
           const held = you.reserve[vowAsk.index];
@@ -9575,27 +9585,23 @@ function PlayPage() {
           );
         })() : null}
         {mine && duel.gemCap === viewer && duel.turn === viewer ? (
-          <div className="overlay is-ask">
-            <div className="ask-card is-mana">
-              <p>{tr("Bạn đã đạt đến mức gem giới hạn, có đồng ý giải phóng cầu ma lực 3 mana đổi lấy 2 mana triệu hồi hay không?")}</p>
-              <button type="button" onClick={() => apply(answerGemCap(duel, true))}>
-                {tr("OK")}
-              </button>
-              <button type="button" onClick={() => apply(answerGemCap(duel, false))}>
-                {tr("Không")}
-              </button>
-            </div>
-          </div>
+          <AskBoard
+            mana
+            head={askHead("Giải phóng ma lực")}
+            body={askInk(tr("Bạn đã đạt đến mức gem giới hạn, có đồng ý giải phóng cầu ma lực 3 mana đổi lấy 2 mana triệu hồi hay không?"))}
+            actions={[
+              { label: tr("OK"), go: () => apply(answerGemCap(duel, true)), primary: true },
+              { label: tr("Không"), go: () => apply(answerGemCap(duel, false)) },
+            ]}
+          />
         ) : null}
         {mine && duel.gemWarn === viewer && duel.turn === viewer && duel.gemCap !== viewer ? (
-          <div className="overlay is-ask">
-            <div className="ask-card is-mana">
-              <p>{tr('Bạn chỉ được dùng "Giải phóng ma lực" 1 lần trong mỗi trận đấu. Hãy cẩn thận với lượng ma lực đang quá tải của mình.')}</p>
-              <button type="button" onClick={() => apply(answerGemWarn(duel))}>
-                {tr("OK")}
-              </button>
-            </div>
-          </div>
+          <AskBoard
+            mana
+            head={askHead("Ma lực quá tải")}
+            body={askInk(tr('Bạn chỉ được dùng "Giải phóng ma lực" 1 lần trong mỗi trận đấu. Hãy cẩn thận với lượng ma lực đang quá tải của mình.'))}
+            actions={[{ label: tr("OK"), go: () => apply(answerGemWarn(duel)), primary: true }]}
+          />
         ) : null}
         {duel.reel ? (
           <SlotMachine
@@ -9859,22 +9865,24 @@ function PlayPage() {
           </div>
         ) : null}
         {duel.swordAsk && duel.turn === viewer ? (
-          <div className="overlay is-ask">
-            <div className="ask-card is-keep">
-              <p>{tr(swordAskLine(you.field.find((unit) => unit?.uid === duel.swordAsk?.uid) ?? ({ cardId: "" } as never)))}</p>
-              <button type="button" onClick={() => apply(answerSword(duel, true))}>{tr("Dùng Kiếm")}</button>
-              <button type="button" onClick={() => apply(answerSword(duel, false))}>{tr("Không")}</button>
-            </div>
-          </div>
+          <AskBoard
+            head={askHead("Kiếm", you.field.find((unit) => unit?.uid === duel.swordAsk?.uid)?.cardId)}
+            body={askInk(tr(swordAskLine(you.field.find((unit) => unit?.uid === duel.swordAsk?.uid) ?? ({ cardId: "" } as never))))}
+            actions={[
+              { label: tr("Dùng Kiếm"), go: () => apply(answerSword(duel, true)), primary: true },
+              { label: tr("Không"), go: () => apply(answerSword(duel, false)) },
+            ]}
+          />
         ) : null}
         {duel.soulAsk && duel.turn === viewer ? (
-          <div className="overlay is-ask">
-            <div className="ask-card is-keep">
-              <p>{tr(soulAskLine(you.field.find((unit) => unit?.uid === duel.soulAsk?.uid) ?? { vows: 0 } as never))}</p>
-              <button type="button" onClick={() => apply(answerSoul(duel, true))}>{tr("Hiến tế")}</button>
-              <button type="button" onClick={() => apply(answerSoul(duel, false))}>{tr("Không")}</button>
-            </div>
-          </div>
+          <AskBoard
+            head={askHead("Hiến tế", you.field.find((unit) => unit?.uid === duel.soulAsk?.uid)?.cardId)}
+            body={askInk(tr(soulAskLine(you.field.find((unit) => unit?.uid === duel.soulAsk?.uid) ?? ({ vows: 0 } as never))))}
+            actions={[
+              { label: tr("Hiến tế"), go: () => apply(answerSoul(duel, true)), primary: true },
+              { label: tr("Không"), go: () => apply(answerSoul(duel, false)) },
+            ]}
+          />
         ) : null}
         {mine && duel.legs && duel.step === "main" ? (() => {
           const legsOk = you.orb >= 1 && you.field.filter((unit, index) => !unit && (you.locked?.[index] ?? 0) === 0).length >= 1;
@@ -9989,55 +9997,64 @@ function PlayPage() {
           </div>
         ) : null}
         {lureAsk ? (
-          <div className="ask-card">
-            <p>Tiến hoá Mê hoặc thành Dụ dỗ? Tốn 2 mana, rồi chọn quái địch và quái của ta.</p>
-            <button
-              type="button"
-              onClick={() => {
-                if (you.orb < 2) {
-                  holdNotice("Cần 2 mana.");
-                  return;
-                }
-                const uid = lureAsk;
-                setLureAsk(null);
-                setAim({ kind: "skill", uid, index: 3 });
-                askPick("Chọn 1 quái địch để dụ nó đánh thường vào 1 quái của ta.");
-              }}
-            >
-              Tiến hoá
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                const uid = lureAsk;
-                setLureAsk(null);
-                setAim({ kind: "skill", uid, index: 1 });
-              }}
-            >
-              {tr("Không")}
-            </button>
-          </div>
+          <AskBoard
+            head={askHead("Mê hoặc", you.field.find((unit) => unit?.uid === lureAsk)?.cardId)}
+            body={askInk("Tiến hoá Mê hoặc thành Dụ dỗ? Tốn 2 mana, rồi chọn quái địch và quái của ta.")}
+            actions={[
+              {
+                label: tr("Tiến hoá"),
+                primary: true,
+                go: () => {
+                  if (you.orb < 2) {
+                    holdNotice("Cần 2 mana.");
+                    return;
+                  }
+                  const uid = lureAsk;
+                  setLureAsk(null);
+                  setAim({ kind: "skill", uid, index: 3 });
+                  askPick("Chọn 1 quái địch để dụ nó đánh thường vào 1 quái của ta.");
+                },
+              },
+              {
+                label: tr("Không"),
+                go: () => {
+                  const uid = lureAsk;
+                  setLureAsk(null);
+                  setAim({ kind: "skill", uid, index: 1 });
+                },
+              },
+            ]}
+          />
         ) : null}
         {duel.birdAsk && duel.players[viewer].field.some((mon) => mon?.uid === duel.birdAsk?.uid) ? (
-          <div className="ask-card">
-            <p>Tiến hoá Harpie Lady thành?</p>
-            <button type="button" onClick={() => apply(evolveBird(duel, "cong-chua-dieu-nhan"))}>Công chúa điểu nhân</button>
-            <button type="button" onClick={() => apply(evolveBird(duel, "nu-chua-dieu-nhan"))}>Nữ chúa điểu nhân</button>
-          </div>
+          <AskBoard
+            head={askHead("Tiến hoá", duel.players[viewer].field.find((mon) => mon?.uid === duel.birdAsk?.uid)?.cardId)}
+            body={askInk("Tiến hoá Harpie Lady thành?")}
+            actions={[
+              { label: tr("Công chúa điểu nhân"), go: () => apply(evolveBird(duel, "cong-chua-dieu-nhan")), primary: true },
+              { label: tr("Nữ chúa điểu nhân"), go: () => apply(evolveBird(duel, "nu-chua-dieu-nhan")) },
+            ]}
+          />
         ) : null}
         {duel.plumeAsk && duel.turn === viewer ? (
-          <div className="ask-card">
-            <p>Roi điện? Né đòn và trả 5 sát thương phép.</p>
-            <button type="button" onClick={() => apply(answerPlume(duel, true))}>Ok</button>
-            <button type="button" onClick={() => apply(answerPlume(duel, false))}>{tr("Không")}</button>
-          </div>
+          <AskBoard
+            head={askHead("Roi điện")}
+            body={askInk("Roi điện? Né đòn và trả 5 sát thương phép.")}
+            actions={[
+              { label: tr("OK"), go: () => apply(answerPlume(duel, true)), primary: true },
+              { label: tr("Không"), go: () => apply(answerPlume(duel, false)) },
+            ]}
+          />
         ) : null}
         {duel.preyAsk && duel.turn === viewer ? (
-          <div className="ask-card">
-            <p>Ta là Kẻ săn mồi tử thần, tiêu hao 1 mana, cùng ta tiêu diệt hắn?</p>
-            <button type="button" onClick={() => apply(answerPrey(duel, true))}>Ok</button>
-            <button type="button" onClick={() => apply(answerPrey(duel, false))}>{tr("Không")}</button>
-          </div>
+          <AskBoard
+            head={askHead("Kẻ săn mồi tử thần")}
+            body={askInk("Ta là Kẻ săn mồi tử thần, tiêu hao 1 mana, cùng ta tiêu diệt hắn?")}
+            actions={[
+              { label: tr("OK"), go: () => apply(answerPrey(duel, true)), primary: true },
+              { label: tr("Không"), go: () => apply(answerPrey(duel, false)) },
+            ]}
+          />
         ) : null}
         {blockChoice ? (
           <div className="ask-card">
@@ -10058,11 +10075,14 @@ function PlayPage() {
           </div>
         ) : null}
         {fuseAsk?.phase === "ask" && fuseResult ? (
-          <div className="ask-card">
-            <p>{`Hợp nhất ${fuseHandName} và ${fuseFieldName} trở thành ${fuseResult.name}.`}</p>
-            <button type="button" onClick={() => setFuseAsk((current) => (current ? { ...current, phase: "fly" } : current))}>Ok</button>
-            <button type="button" onClick={() => setFuseAsk(null)}>{tr("Không")}</button>
-          </div>
+          <AskBoard
+            head={askHead("Hợp nhất")}
+            body={askInk(`Hợp nhất ${fuseHandName} và ${fuseFieldName} trở thành ${fuseResult.name}.`)}
+            actions={[
+              { label: tr("OK"), go: () => setFuseAsk((current) => (current ? { ...current, phase: "fly" } : current)), primary: true },
+              { label: tr("Không"), go: () => setFuseAsk(null) },
+            ]}
+          />
         ) : null}
         {fuseAsk && fuseAsk.phase !== "ask" && fuseResult ? (
           <div className={`fuse-stage is-${fuseAsk.phase}`}>
