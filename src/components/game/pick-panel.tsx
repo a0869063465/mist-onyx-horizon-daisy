@@ -266,7 +266,7 @@ export function PickPanel({
               {tr(cancelLabel)}
             </button>
           ) : null}
-          <button type="button" className="op-ok press" aria-label="OK" disabled={!picked} onClick={ok}>
+          <button type="button" className="op-ok press" aria-label="OK" disabled={!picked && !(need === 0 && (!valid || valid(chosen)))} onClick={ok}>
             <Medal tone="blue" icon="check-mark" />
             <svg className="op-clock" viewBox="0 0 40 40" aria-hidden="true">
               <circle cx="20" cy="20" r="18.6" pathLength={100} style={{ strokeDashoffset: 100 - (left / seconds) * 100 }} />

@@ -15154,6 +15154,9 @@ html[data-flatfx] .turn-sword video { mix-blend-mode: screen; }
 .pk .pk-slot.is-dim .pk-card { filter: brightness(0.38) saturate(0.6); transform: scale(0.97); }
 .pk .pk-slot.is-marked .pk-card { transform: translateY(calc(-1.2 * var(--cqh))) scale(1.04); filter: drop-shadow(0 0 calc(1.6 * var(--cqw)) #3ddc6a) drop-shadow(0 0 calc(3.6 * var(--cqw)) rgb(61 220 106 / 0.7)); }
 .pk.is-foe .op-foot { display: none; }
+.pk .pk-row-pick { display: grid; place-items: center; aspect-ratio: 2 / 3.05; border-radius: calc(1.4 * var(--cqw)); background: rgb(14 10 8 / 0.82); border: 1px solid rgb(233 196 106 / 0.55); color: #f1e2b8; font: 700 calc(4 * var(--cqw))/1.1 "Barlow Condensed", system-ui, sans-serif; text-transform: uppercase; text-align: center; }
+.hat-pick { width: calc(9 * var(--cqw)); aspect-ratio: 1; padding: 0; border: 2px solid #e9c46a; border-radius: 50%; overflow: hidden; background: none; cursor: pointer; box-shadow: 0 0 calc(2 * var(--cqw)) rgb(255 90 200 / 0.7); }
+.hat-pick img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; display: block; }
 .pk .pk-tag { position: absolute; left: 50%; bottom: calc(-3.4 * var(--cqh)); transform: translateX(-50%); padding: calc(0.5 * var(--cqh)) calc(2 * var(--cqw)); border-radius: calc(1 * var(--cqw)); background: rgb(14 10 8 / 0.86); border: 1px solid rgb(233 196 106 / 0.5); color: #f1e2b8; font: 700 calc(3.4 * var(--cqw))/1 "Barlow Condensed", system-ui, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; pointer-events: none; }
 /* Chị em Harpie (chủ game 26/11): dung hợp xong hiện 3 lá chị cả, chị thứ, em út trái giữa phải, mỗi lá 1 mũi tên cố định
    đúng hàng của mình, nút Triệu hồi ở giữa bên dưới; bấm thì cả 3 đáp xuống ô. Theo khuôn 2 lá của Đồng hồ khó đoán. */

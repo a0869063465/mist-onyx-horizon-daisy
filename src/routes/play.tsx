@@ -256,6 +256,15 @@ import {
   spellWardBreaks,
   eggAim,
   eggAllies,
+  HAT_CARD,
+  hatReady,
+  hatOthers,
+  hatNeed,
+  confirmHats,
+  hatFree,
+  uncapHat,
+  hatSlots,
+  summonIntoHat,
   boxFoes,
   virusTargets,
   slowWaiting,
@@ -472,6 +481,8 @@ type BoardSpot = { x: number; y: number; w: number };
  * burst into a flash and whiteout (flash), and the fused monster turns a little on its upright axis as it
  * appears (turn). Its sheet asks to summon (reveal), and it lays down onto the slot with lightning (land).
  */
+/** Ảnh mũ trên sân (chủ game gửi 05/12, giữ nguyên ảnh). */
+const HAT_ART = "/art/mu-tren-san.jpg?v=1";
 type FusePhase = "lift" | "clash" | "apart" | "swirl" | "flash" | "turn" | "reveal" | "rows" | "land";
 /** Lá quái đưa từ tay ra giữa sân (chủ game 13/11): chọn hình thức triệu hồi (menu) rồi hàng (rows); `picks` = quân đã chọn
  *  hiến tế; `leave` = lá đang bay về tay (home) hoặc đáp xuống ô (land). */
@@ -481,6 +492,8 @@ type Staged = {
   mode: "menu" | "rows" | "none";
   picks: string[] | null;
   leave: null | { kind: "home" } | { kind: "land"; slot: Slot };
+  /** Mũ ảo thuật (chủ game 05/12): triệu hồi vào 1 mũ trống ngẫu nhiên. */
+  hat?: boolean;
   /** Triệu hồi Ẩn (chủ game 21/11). */
   hide?: boolean;
   /** Đồng hồ khó đoán (chủ game 22/11): dạng đã chọn trước khi ra sân (null = đang chọn). Ẩn thì luôn hung bạo. */
@@ -1432,6 +1445,7 @@ const ANSWER_SPELLS = new Set([
   "phan-nguyen",
   "hop-ma-thuat",
   "qua-trung-thien-su",
+  HAT_CARD,
   DUO_CARD,
   RUSH_CARD,
   ARROW_CARD,
@@ -1467,6 +1481,8 @@ function spellCanAnswer(id: string, duel: Duel): boolean {
   if (duel.step !== "respond" || !ANSWER_SPELLS.has(id)) return false;
   // Mũi tên phá phép (chủ game 03/12): siêu tốc, đáp được cả phép chậm đang chờ (Huỷ diệt, Sợi xích…) khi có điểm cuối mới.
   if (id === ARROW_CARD) return duel.hold?.priority !== undefined && arrowPicks(duel, duel.hold.priority).length > 0;
+  // Mũ ảo thuật (chủ game 05/12): phép phản ứng, đòn đánh thường hoặc skill đơn mục tiêu nhắm quái của bạn.
+  if (id === HAT_CARD) return duel.hold?.priority !== undefined && hatReady(duel, duel.hold.priority);
   // Hấp thụ ma pháp nuốt phép nhanh và skill dạng phép vừa đáp trong chuỗi (chủ game 04/11).
   if (id === "hap-thu-ma-phap" && duel.hold && eatFor(duel, duel.hold.priority)) return true;
   // A slow skill waiting in the chain is broken only by Hấp thụ ma pháp for now (chủ game 30/10).
@@ -2291,6 +2307,7 @@ function PlayPage() {
   const [transformAsk, setTransformAsk] = useState<{ index: number } | null>(null);
   /** Nghi thức của Nhà ảo thuật bóng tối (chủ game 04/12): bảng chọn 2 quái 1–2 sao để hiến tế. */
   const [chaosAsk, setChaosAsk] = useState<{ uid: string } | null>(null);
+  const [hatOut, setHatOut] = useState<{ uid: string } | null>(null);
   /** Nhà ảo thuật hỗn mang xuống sân (chủ game 04/12): `early` = hiến tế thêm ở số 1 (quái hiến + quái địch dùng Liên hoàn hắc thuật); `slot` = ô đang bay xuống. */
   const [chaosEarlyAsk, setChaosEarlyAsk] = useState<{ step: "offer" | "target"; offer?: string } | null>(null);
   const [chaosLand, setChaosLand] = useState<{ early?: { offer: string; target: string | null }; slot: Slot | null } | null>(null);
@@ -5549,6 +5566,15 @@ function PlayPage() {
     setAim({ kind: "spell", index, spellId: "qua-trung-thien-su" });
     askPick("Chọn 1 quái bị nhắm đến để trả đòn.");
   }
+  /** Mũ ảo thuật: bấm dùng thì mở bảng chọn quái úp mũ (`duel.hatAsk`). */
+  function startHat(index: number) {
+    if (!duel) return;
+    if (!hatReady(duel, viewer)) {
+      holdNotice("Mũ ảo thuật chỉ dùng khi đòn đánh thường hoặc skill đơn mục tiêu nhắm quái của bạn, và sân đủ chỗ cho 4 mũ.");
+      return;
+    }
+    apply(castSpell(duel, index, null));
+  }
   /** Suối nguồn sinh mệnh: 1 đồng minh thì dùng ngay; nhiều thì icon chờ giữa sân trong lúc chọn. */
   function startSpring(index: number) {
     if (!duel) return;
@@ -6679,6 +6705,11 @@ function PlayPage() {
         startEgg(payload.index);
         return;
       }
+      if (payload.spellId === HAT_CARD) {
+        if (hit?.closest(".hand")) return;
+        startHat(payload.index);
+        return;
+      }
       if (payload.spellId === DUO_CARD) {
         if (hit?.closest(".hand")) return;
         startDuo(payload.index);
@@ -7076,6 +7107,11 @@ function PlayPage() {
         if (dry) return;
         setAim(null);
         setChaosAsk({ uid: id });
+      },
+      onUncap: (id) => {
+        if (dry) return;
+        setAim(null);
+        setHatOut({ uid: id });
       },
       setAim: aimTo,
       apply: put,
@@ -7586,7 +7622,11 @@ function PlayPage() {
       return;
     }
     const owner = side === viewer ? you : foe;
-    const veiled = side !== viewer && ((owner.sea && !mon.cage && !mon.shown && (mon.cardId === "trai-tim-hai-long" || mon.cardId === "sua-hut-ma-phap" || mon.cardId === "kraken")) || lurking(mon));
+    const veiled = side !== viewer && (mon.capped || (owner.sea && !mon.cage && !mon.shown && (mon.cardId === "trai-tim-hai-long" || mon.cardId === "sua-hut-ma-phap" || mon.cardId === "kraken")) || lurking(mon));
+    if (side !== viewer && mon.capped) {
+      setLook({ name: "Mũ", text: "Không thấy quái bên trong." });
+      return;
+    }
     if (veiled) {
       setLook({ name: "quái thú ẩn mình", text: "Không thấy kỹ năng hay chỉ số." });
       return;
@@ -7955,6 +7995,10 @@ function PlayPage() {
     setHandPick(null);
     if (!done || done.leave?.kind !== "land" || !duel) return;
     const slot = done.leave.slot;
+    if (done.hat) {
+      apply(summonIntoHat(duel, done.index));
+      return;
+    }
     if (done.sangan) {
       apply(summonWithSangan(duel, done.sangan, done.index, slot));
       return;
@@ -8945,6 +8989,47 @@ function PlayPage() {
           onHold={(pick) => setInspect({ pile: "env", id: pick })}
           onConfirm={(pick) => apply(answerDragon(duel, pick))}
           onTimeout={() => apply(answerDragon(duel, null))}
+        />
+      ) : null}
+      {duel.hatAsk && (duel.hatAsk.side === viewer || duel.mode === "net") ? (() => {
+        const ask = duel.hatAsk!;
+        const others = hatOthers(duel, ask.side, ask.locked);
+        const need = hatNeed(duel, ask.side);
+        const target = duel.players[ask.side].field.find((unit) => unit?.uid === ask.locked);
+        const targetName = target ? monsterCard(target.cardId)?.name ?? "" : "";
+        return (
+          <PickPanel
+            key={`hat:${ask.locked}:${duel.clock ?? 1}`}
+            mine={ask.side === viewer}
+            title="Mũ ảo thuật"
+            sub={`${targetName ? `${targetName} đã được úp mũ. ` : ""}Chọn${need > 0 ? ` ít nhất ${need},` : ""} tối đa 3 quái khác để úp mũ cùng. Phần còn lại là mũ trống, luôn đủ 4 mũ.`}
+            foeSub="Đối thủ đang úp mũ…"
+            need={need}
+            max={3}
+            cards={others.map((uid): PickCard => {
+              const unit = duel.players[ask.side].field.find((one) => one?.uid === uid)!;
+              const card = monsterCard(unit.cardId)!;
+              return { key: uid, face: <CardFace monster={card} hand level={unit.level ?? 1} /> };
+            })}
+            onConfirm={(uid) => apply(confirmHats(duel, [uid]))}
+            onPicks={(picks) => apply(confirmHats(duel, picks))}
+            onTimeout={() => apply(confirmHats(duel, others.slice(0, need)))}
+          />
+        );
+      })() : null}
+      {hatOut && mine ? (
+        <PickPanel
+          key={`hat-out:${hatOut.uid}`}
+          title="Huỷ mũ"
+          sub="Chọn hàng cho quái ra khỏi mũ"
+          cards={(["front", "back"] as const).map((row): PickCard => ({ key: row, face: <div className="pk-row-pick">{tr(row === "front" ? "Hàng trên" : "Hàng dưới")}</div> }))}
+          onConfirm={(row) => {
+            const uid = hatOut.uid;
+            setHatOut(null);
+            apply(uncapHat(duel, viewer, uid, row as "front" | "back"));
+          }}
+          onCancel={() => setHatOut(null)}
+          onTimeout={() => setHatOut(null)}
         />
       ) : null}
       {chaosAsk && mine && chaosRiteReady(duel, chaosAsk.uid) ? (() => {
@@ -10629,6 +10714,10 @@ function PlayPage() {
                               startEgg(index);
                               return;
                             }
+                            if (id === HAT_CARD) {
+                              startHat(index);
+                              return;
+                            }
                             if (id === "phuc-kich") {
                               // Chọn mục tiêu theo video chủ game (30/10): icon giữa sân + dòng mô tả, đồng minh dùng được sáng viền.
                               if (!you.field.some((unit) => unit && ambushReady(unit))) {
@@ -10760,6 +10849,11 @@ function PlayPage() {
                     <>
                       <RowArrow row="front" off={stageRows.front === null || stageWaits} advised={advisedRow(stage.id) === "front"} onPick={() => stageRows.front !== null && (playPack("cut"), setStage({ ...stage, leave: { kind: "land", slot: stageRows.front } }))} />
                       <RowArrow row="back" off={stageRows.back === null || stageWaits} advised={advisedRow(stage.id) === "back"} onPick={() => stageRows.back !== null && (playPack("cut"), setStage({ ...stage, leave: { kind: "land", slot: stageRows.back } }))} />
+                      {hatSlots(duel, viewer).length > 0 && !stageWaits ? (
+                        <button type="button" className="hat-pick" aria-label={tr("Vào mũ")} onClick={(event) => { event.stopPropagation(); const at = hatSlots(duel, viewer)[0]; if (at !== undefined) { playPack("cut"); setStage({ ...stage, hat: true, leave: { kind: "land", slot: at as Slot } }); } }}>
+                          <img src={HAT_ART} alt="" draggable={false} />
+                        </button>
+                      ) : null}
                     </>
                   ) : stage.mode === "menu" ? (
                     stageActs.map((act) => <ActionButton key={act.key} action={act} mini />)
@@ -11309,6 +11403,11 @@ function PlayPage() {
                             startEgg(index);
                             return;
                           }
+                          if (shownSpell.id === HAT_CARD) {
+                            setInspect(null);
+                            startHat(index);
+                            return;
+                          }
                           if (shownSpell.id === "ngan-chan-phong-ngu") {
                             setInspect(null);
                             if (shelterPicks(duel).length === 0) {
@@ -11810,6 +11909,7 @@ type UnitRowsArgs = {
   onRebirth?: (uid: string) => void;
   onSangan?: (uid: string) => void;
   onChaos?: (uid: string) => void;
+  onUncap?: (uid: string) => void;
   setAim: (aim: Aim | null) => void;
   apply: (next: Duel) => void;
   /** Bấm quái rồi chọn Chặn (chủ game 1/12): có thì hiện mục Chặn trong danh sách. */
@@ -11817,7 +11917,7 @@ type UnitRowsArgs = {
 };
 
 /** The buttons a monster on the field shows when tapped (the same list a drag onto a target filters). */
-function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onBless, onChronoFlow, onLure, onRebirth, onSangan, onChaos, setAim, apply, onBlock }: UnitRowsArgs): { rows: UnitRow[]; box: { x: number; y: number; w: number; h: number }; soloRed: boolean } | null {
+function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onBless, onChronoFlow, onLure, onRebirth, onSangan, onChaos, onUncap, setAim, apply, onBlock }: UnitRowsArgs): { rows: UnitRow[]; box: { x: number; y: number; w: number; h: number }; soloRed: boolean } | null {
   const side = (duel.players[0].field.some((unit) => unit?.uid === uid) ? 0 : 1) as Side;
   const mon = duel.players[side].field.find((unit) => unit?.uid === uid) ?? null;
   const card = mon ? monsterCard(mon.cardId) : undefined;
@@ -12015,7 +12115,13 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
   if (attackable && !riposte && lurkReady(mon) && duel.step === "main" && duel.turn === side && mon.stun <= 0 && (mon.chain ?? 0) === 0) {
     y.unshift({ key: "lurk-wake", label: "Kích hoạt", go: () => apply(wakeLurk(duel, uid)) });
   }
-  const strikeShown = attackable && sword && !noAttack && (visibleStats(mon, you.field).atk > 0 || boulder(mon));
+  // Mũ ảo thuật (chủ game 05/12): quái trong mũ chỉ có mục Huỷ mũ (miễn phí, không tính hành động).
+  if (onUncap && hatFree(duel, side, uid)) {
+    y.length = 0;
+    z.length = 0;
+    y.push({ key: "uncap", label: "Huỷ mũ", go: () => onUncap(uid) });
+  }
+  const strikeShown = attackable && sword && !noAttack && !mon.capped && (visibleStats(mon, you.field).atk > 0 || boulder(mon));
   // Giải giới (chủ game 22/11): quái bị vô hiệu hoá chỉ còn đánh thường.
   if (disarmed(mon)) {
     y.length = 0;
@@ -12634,7 +12740,7 @@ function BoardSlot({
         {lurk && !veil ? <img className="lurk-back" src="/ui/card-back-you.webp" alt="" draggable={false} /> : null}
         {fog || unveil === "foe" ? <img className={`lurk-fog${unveil === "foe" ? " is-out" : ""}`} src="/ui/suong-mu-dung.webp" alt="" draggable={false} /> : null}
         {unveil === "foe" ? <FogWipe /> : null}
-        {(mask ? artSrc("mu", 1) : fieldArt(mon)) ? <img className="art" src={mask ? artSrc("mu", 1) : fieldArt(mon)} alt="" draggable={false} style={veil ? { filter: "brightness(0)" } : undefined} /> : null}
+        {(mask ? HAT_ART : fieldArt(mon)) ? <img className="art" src={mask ? HAT_ART : fieldArt(mon)} alt="" draggable={false} style={veil ? { filter: "brightness(0)" } : undefined} /> : null}
         <img className="frame" src="/ui/frame-hand-nogem.png" alt="" draggable={false} />
         {veil || decoy || mask || disarmed(mon) ? null : <KeywordRow cardId={mon.cardId} />}
         {veil || decoy ? (decoy ? null : <i className="sea-veil">{tr("Ẩn")}</i>) : mask ? null : (
