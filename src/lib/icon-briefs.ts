@@ -274,7 +274,7 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
         return [`Gây ${num(e, /Gây\s*(\d+)/, 2) + duel.players[owner].stars} sát thương chuẩn lên tất cả quái địch`];
       case "mu-ma-phap":
         // Chờ chủ game duyệt (Claude đề xuất 05/12, luật mũ mới).
-        return ["Bọc quái bị nhắm cùng tối đa 3 quái khác vào mũ, đối phương chỉ thấy mũ"];
+        return ["Úp mũ lên quái bị nhắm và tối đa 3 quái khác", "Một mũ ngẫu nhiên thế chỗ quái bị nhắm, nhận đòn thay", "Đối phương chỉ thấy mũ"];
       case "phan-nguyen":
         return againstVirus ? ["Hoá giải Virus ăn mòn", "Trả lại Virus ăn mòn"] : ["Chuyển trạng thái xấu sang quái đối thủ"];
       case "guong-phong-ho":
