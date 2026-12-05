@@ -1087,7 +1087,9 @@ function attackLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x
     // Khiên (Z4, chủ game 28/11): đòn bị khiên chặn hết không đổi máu ai, nhưng quái vẫn lao vào và va chạm; khiên vỡ cũng là trúng đòn.
     // Bất khả xâm phạm (chủ game 30/11): quái được trả về y như trước đòn nên máu không đổi, nhưng đòn vẫn lao vào và va chạm.
     const hurt = !after || after.hp !== before.hp || fieldMon(next, attacker.uid)?.hp !== attacker.hp || Boolean(before.aegis && !after.aegis) || Boolean(before.holy || after.holy);
-    if (!hurt && !forced) return null;
+    // Chủ game 05/12: đòn đã đánh mà bị thủ, thủ phép, lá chắn hay khiên phép chặn hết (0 sát thương, máu không đổi) vẫn lao vào và va chạm.
+    // Đòn bị huỷ giữa chừng không ghi dòng thông báo (`fx` đứng yên) nên vẫn không chiếu.
+    if (!hurt && !forced && next.fx === prev.fx) return null;
     const box = SLOT_BOX[screenSide(where.side, viewer)][where.index];
     const target = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
     const at = { x: from.x + (target.x - from.x) * 0.8, y: from.y + (target.y - from.y) * 0.8 };
@@ -1095,7 +1097,7 @@ function attackLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x
     const ang = Math.atan2((target.y - from.y) / boardAspect(), target.x - from.x);
     return { kind: "clash", uid: attacker.uid, thrust: toward(target, 0.76), at, target, ang };
   }
-  if (!forced && next.players[foe].hp >= prev.players[foe].hp) return null;
+  if (!forced && next.players[foe].hp >= prev.players[foe].hp && next.fx === prev.fx) return null;
   const top = screenSide(foe, viewer) === 1;
   const orb = top ? marks.foeHp : marks.youHp;
   const row = SLOT_BOX[screenSide(foe, viewer)];

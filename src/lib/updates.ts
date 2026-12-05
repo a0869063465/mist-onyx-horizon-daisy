@@ -1297,6 +1297,7 @@ export const PENDING_NOTES: string[] = [
   "Bảng chi tiết của Sâu non, Máy quay thưởng, Thế thân của shien và Harpie Lady hiện chữ tô màu theo từng skill, như các lá khác.",
   "Bảng chi tiết của Tiểu quỷ tinh nghịch, Giáp thú địa lôi, Lang Nha Bạc, Rồng dơi quỷ, Nhà ảo thuật bóng tối, Nhà ảo thuật hỗn mang, Tiểu quỷ có sừng, cùng phép Giải thoát linh hồn, Con mắt thấu sự thật, Mũi tên phá phép, Bí kíp ma thuật hiện chữ tô màu như các lá khác.",
   "Thư quà mới: bộ bài Yami Yugi 1 (36 lá), dùng 30 ngày kể từ lúc bạn nhận thư.",
+  "Quái đánh thường mà bị thủ, thủ phép, lá chắn hay khiên phép chặn hết sát thương vẫn lao vào va chạm, có hiệu ứng và âm đánh như bình thường.",
 ];
 
 function remarkOf(notes: string[]) {
