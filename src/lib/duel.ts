@@ -188,6 +188,8 @@ export type FieldMon = {
   /** Quái dung hợp thiếu sao (chủ game 02/12): còn bao nhiêu vòng bị khoá (không tấn công, skill, chặn, Trả đòn). Về 0 thì
    *  vẫn khoá tới vòng chủ nó giữ token mới mở (`fuseRestTick`). Không phải khống chế: không chữ Cấm, không giải trừ. */
   fuseRest?: number;
+  /** Mũ ảo thuật (chủ game 05/12): quái đang nằm trong mũ. Không hành động, không phản đòn, không chặn; đối thủ chỉ thấy mũ. */
+  capped?: boolean;
   /** Càng xinh đẹp của Harpie Lady (chủ game 26/11): mỗi phần tử là 1 lần (+1 công, +1 máu tối đa) với số lượt chung còn lại. */
   beauty?: number[];
   /** Hung hăng của Tiểu quỷ có sừng (chủ game 04/12): số lượt chung còn lại của lớp tạm (+1 công, +1 máu tối đa); không có
@@ -526,6 +528,8 @@ export type Duel = {
   legs?: string | null;
   mends?: { uid: string; n: number }[] | null;
   swap?: { first: string | null; side: Side; locked?: string | null; knight?: boolean } | null;
+  /** Mũ ảo thuật đang chờ chọn quái úp mũ: `locked` = quái bị nhắm (chọn sẵn, không bỏ được). */
+  hatAsk?: { side: Side; locked: string } | null;
   /** Hộp ma thuật: the two monsters standing on each other's field until the round ends (`side` = real owner, `slot` =
    *  their own slot), and once one falls the slot it left on the foreign field, shut until the round ends. */
   box?: { pair: Array<{ uid: string; side: Side; slot: Slot }>; shut?: { side: Side; slot: Slot } | null; seq: number } | null;
@@ -644,7 +648,7 @@ function pileFromField(field: FieldMon): PileMon {
   if (clockForm(mon.cardId)) return asPile(CLOCK, undefined, undefined, Boolean(mon.fake));
   // Chị em Harpie (chủ game 27/11): thu 1 lá về là thu về dạng lá Chị em Harpie, giữ chỉ số và trạng thái chung.
   if (isSister(mon.cardId)) return pileFromField({ ...mon, cardId: SISTERS_CARD, dim: false, used: false });
-  const { uid: _uid, lurk: _lurk, dock: _dock, dockBuff: _dockBuff, fuseRest: _fuseRest, ...kept0 } = mon;
+  const { uid: _uid, lurk: _lurk, dock: _dock, dockBuff: _dockBuff, fuseRest: _fuseRest, capped: _capped, ...kept0 } = mon;
   // Lắp ghép (chủ game 01/12): Long thần hoàn rời sân thì phần Robot mini cộng mất.
   const docked = mon.dockBuff ?? 0;
   const keptCap = (kept0.maxHp || kept0.hp) - docked;
@@ -1584,7 +1588,7 @@ function patch(state: Duel, side: Side, rawPlayer: Player): Duel {
   ];
   const spent = [...(player.spent ?? prev.spent ?? []), ...gone];
   const players = [...state.players] as [Player, Player];
-  players[side] = trimShown(tidyHats({ ...player, spent }));
+  players[side] = trimShown(tidyHats({ ...player, spent }, prev));
   let born = state.born;
   player.field.forEach((mon, slot) => {
     if (!mon || born?.[mon.uid]) return;
@@ -2377,29 +2381,40 @@ function plainHat(mon: FieldMon): FieldMon {
   };
 }
 
-function tidyHats(player: Player): Player {
+/**
+ * Mũ ảo thuật (chủ game 05/12): mũ trống chết thì mất; quái trong mũ rời sân (chết, về tay…) thì ô đó thành mũ trống;
+ * hết quái sống trong mũ thì các mũ trống còn lại tự huỷ.
+ */
+function tidyHats(player: Player, prev?: Player): Player {
   const field = player.field.map((mon) => {
     if (!mon || mon.cardId !== "mu") return mon;
     return mon.hp <= 0 ? null : plainHat(mon);
   }) as Player["field"];
-  const reals = field.filter((mon) => mon && mon.cardId !== "mu").length;
-  const tokens = field.filter((mon) => mon?.cardId === "mu").length;
-  const hats = player.hats && !(reals === 1 && tokens === 0) && reals > 0 ? true : player.hats ? false : player.hats;
-  return { ...player, field, hats };
+  if (prev?.hats) {
+    prev.field.forEach((mon, slot) => {
+      if (!mon?.capped || field[slot] || field.some((unit) => unit?.uid === mon.uid)) return;
+      field[slot] = { ...makeHat(0, 0, 0), uid: `${mon.uid}-mu` };
+    });
+  }
+  const stillCapped = field.some((mon) => mon?.capped && mon.hp > 0);
+  if (!stillCapped && (player.hats || field.some((mon) => mon?.cardId === "mu"))) {
+    return { ...player, field: field.map((mon) => (mon?.cardId === "mu" ? null : mon)) as Player["field"], hats: player.hats ? false : player.hats };
+  }
+  return { ...player, field, hats: stillCapped ? true : player.hats };
 }
 
-/** Mũ ảo thuật đổi chỗ mũ và quái trong từng hàng, nên quái không đổi hàng. */
-function mixRow(field: Array<FieldMon | null>): Array<FieldMon | null> {
+/** Mũ ảo thuật: đầu mỗi lượt chung các mũ (mũ trống và mũ có quái) đảo chỗ cho nhau, kể cả khác hàng. */
+function mixHats(field: Array<FieldMon | null>): Array<FieldMon | null> {
   const next = [...field];
-  for (let start = 0; start < next.length; start += ROW_SLOTS) {
-    const end = Math.min(next.length, start + ROW_SLOTS);
-    for (let i = end - 1; i > start; i -= 1) {
-      const j = start + Math.floor(Math.random() * (i - start + 1));
-      const swap = next[i];
-      next[i] = next[j];
-      next[j] = swap;
-    }
+  const slots = next.flatMap((mon, slot) => (mon && (mon.capped || mon.cardId === "mu") ? [slot] : []));
+  const units = slots.map((slot) => next[slot]);
+  for (let i = units.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [units[i], units[j]] = [units[j]!, units[i]!];
   }
+  slots.forEach((slot, i) => {
+    next[slot] = units[i] ?? null;
+  });
   return next;
 }
 
@@ -2945,7 +2960,7 @@ function rearmAll(state: Duel): Duel {
 
 /** Không hành động được: khống chế, hoặc đang đứng ở sân bên kia vì Hộp ma thuật (không ai điều khiển). */
 function held(mon: FieldMon) {
-  return stuck(mon) || mon.abroad !== undefined;
+  return stuck(mon) || mon.abroad !== undefined || Boolean(mon.capped);
 }
 
 /** Khoá, trói, choáng, tê liệt nói chung là một (chủ game 18/11): quái không hành động, không phản ứng, không chặn đòn được. */
@@ -4106,6 +4121,7 @@ function settled(state: Duel): boolean {
     !state.recall &&
     !state.counterAsk &&
     !state.swap &&
+    !state.hatAsk &&
     !state.parley &&
     !state.soulAsk &&
     !state.swordAsk &&
@@ -4425,7 +4441,6 @@ function summonCore(state: Duel, reserveIndex: number, slot: Slot, hide = false,
   placed = harp.player;
   const vow = absorbVow(placed, next.uid);
   placed = vow.player;
-  if (placed.hats) placed = { ...placed, field: mixRow(placed.field) as Player["field"] };
   const line = vow.eaten
     ? `${card.name} bị hiến tế.`
     : forced
@@ -4544,7 +4559,6 @@ function summonVowCore(state: Duel, reserveIndex: number, slot: Slot, picks: str
   placed = harp.player;
   const vow = absorbVow(placed, born.uid);
   placed = vow.player;
-  if (placed.hats) placed = { ...placed, field: mixRow(placed.field) as Player["field"] };
   const bits = [hp ? `+${hp} máu` : "", atk ? `+${atk} công` : "", skill ? `+${skill} sát thương kỹ năng` : "", def ? `+${def} phòng ngự` : ""].filter(Boolean);
   const eaten = names.length ? `${names.join(", ")} bị hiến tế. ` : "";
   const line = vow.eaten ? `${eaten}${card.name} bị hiến tế.` : `${eaten}${sideName(side)} triệu hồi ${card.name}${bits.length ? `. ${bits.join(", ")}.` : "."}${harp.line}`;
@@ -5946,7 +5960,7 @@ function frontCounter(victim: FieldMon | null, attacker: FieldMon | null): victi
   if (!victim || !attacker || victim.hp <= 0 || attacker.hp <= 0) return false;
   if (victim.row === "back" || attacker.row === "back" || victim.abroad !== undefined) return false;
   if (victim.stun > 0 || victim.cage || (victim.chain ?? 0) > 0 || (victim.path ?? 0) > 0 || victim.blockLock || hexLocked(victim)) return false;
-  if (victim.fuseRest != null) return false;
+  if (victim.fuseRest != null || victim.capped) return false;
   return true;
 }
 
@@ -6241,7 +6255,7 @@ export function eggAllies(state: Duel, side: Side): string[] {
 /** Trả đòn rules (alive, not held, not abroad), without the front-row rule. */
 function eggCanStrike(mon: FieldMon): boolean {
   if (mon.hp <= 0 || mon.abroad !== undefined) return false;
-  return !(mon.stun > 0 || mon.cage || (mon.chain ?? 0) > 0 || (mon.path ?? 0) > 0 || hexLocked(mon) || mon.fuseRest != null);
+  return !(mon.stun > 0 || mon.cage || (mon.chain ?? 0) > 0 || (mon.path ?? 0) > 0 || hexLocked(mon) || mon.fuseRest != null || mon.capped);
 }
 
 /** Quả trứng thiên sứ lands: the attack or skill is stopped, its maker tires as when blocked, and `allyUid` may strike
@@ -6388,6 +6402,7 @@ function passResponseCore(state: Duel): Duel {
   // A swap with no locked monster can never be finished (nothing shows the picker), so it is dropped, not kept (chủ game 06/11).
   if (state.swap && !state.swap.locked) return passResponseCore({ ...state, swap: null });
   if (state.swap) return note(state, "Hãy chọn 1 quái để hoán đổi.");
+  if (state.hatAsk) return note(state, "Hãy chọn quái úp mũ.");
   const hold = state.hold;
   const pending = state.pending;
   const foe = (1 - state.turn) as Side;
@@ -9111,6 +9126,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     "giap-co-khi",
     "hop-ma-thuat",
     "qua-trung-thien-su",
+    HAT_CARD,
     PRISM_CARD,
     HEART_CARD,
     DUO_CARD,
@@ -9182,8 +9198,8 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     if (!boxAlly) return note(state, "Chọn đồng minh đang bị nhắm.");
     if (!targetUid || !boxFoes(state, side).includes(targetUid)) return note(state, "Chọn một quái đối thủ để đổi chỗ.");
   }
-  if (!replay && card.id === "mu-ma-phap" && !player.field.some((mon) => mon && mon.cardId !== "mu")) {
-    return note(state, "Cần có quái trên sân.");
+  if (!replay && card.id === HAT_CARD && !hatReady(state, side)) {
+    return note(state, hatLocked(state, side) ? "Sân không đủ chỗ cho 4 mũ." : "Mũ ảo thuật chỉ dùng khi đòn đơn mục tiêu của đối thủ nhắm quái của bạn.");
   }
   if (!replay && card.id === "la-chan-phan-don") {
     const pending = state.pending;
@@ -9203,7 +9219,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     }
   }
   if (!replay && state.step === "respond" && !response.has(card.id)) return note(state, "Phép này không ứng biến được.");
-  const guards = ["guong-phong-ho", "la-chan-phan-don", "vong-xoay-bao-ho", "phuc-kich", "vong-nguyen-rua-ac-ma", "hoan-doi", "hap-thu-ma-phap", "hop-ma-thuat"];
+  const guards = ["guong-phong-ho", "la-chan-phan-don", "vong-xoay-bao-ho", "phuc-kich", "vong-nguyen-rua-ac-ma", "hoan-doi", "hap-thu-ma-phap", "hop-ma-thuat", HAT_CARD];
   if (!replay && state.step === "respond" && guards.includes(card.id) && answerSide(state) !== side && !(card.id === "hap-thu-ma-phap" && eatFor(state, side))) {
     return note(state, `${card.name} chỉ dùng khi phe bạn bị nhắm.`);
   }
@@ -9213,7 +9229,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
   if (!replay && state.step === "respond" && card.id === "ngan-chan-phong-ngu" && shelterPicks(state).length === 0) {
     return note(state, `${card.name} chỉ dùng khi có quái đã lao ra chặn hoặc che.`);
   }
-  if (!replay && state.step === "main" && !canTargetFoe(state) && card.id !== "mua-ma-thuat" && card.id !== "thu-hoi-quai-thu" && card.id !== "sung-loi-pha" && card.id !== "mu-ma-phap" && card.id !== PRISM_CARD) {
+  if (!replay && state.step === "main" && !canTargetFoe(state) && card.id !== "mua-ma-thuat" && card.id !== "thu-hoi-quai-thu" && card.id !== "sung-loi-pha" && card.id !== PRISM_CARD) {
     return note(state, "Lượt đầu không được nhắm đối thủ.");
   }
   if (card.id === "sung-loi-pha") {
@@ -9418,15 +9434,10 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     const rained = patch(next, side, { ...next.players[side], field: next.players[side].field.map((mon) => (mon ? wash(mon) : mon)) });
     return note(rained, `Mưa ma thuật hồi ${amount + charmDamage} máu và gỡ hết trạng thái xấu`, "heal");
   }
-  if (card.id === "mu-ma-phap") {
-    const you = next.players[side];
-    if (!you.field.some((mon) => mon && mon.cardId !== "mu")) return note(next, "Cần có quái trên sân.");
-    const field = [...you.field] as Player["field"];
-    let n = 0;
-    for (let i = 0; i < FIELD_SLOTS; i += 1) {
-      if (!field[i]) field[i] = makeHat(next.seq + n + 1, side, n++);
-    }
-    return note(patch(next, side, { ...you, field, hats: true }), "Mũ ảo thuật che sân.", "spell");
+  if (card.id === HAT_CARD) {
+    const locked = hatLocked(state, side);
+    if (!locked) return note(next, "Mũ ảo thuật chỉ dùng khi đòn đơn mục tiêu của đối thủ nhắm quái của bạn.");
+    return { ...next, hatAsk: { side, locked } };
   }
   if (card.id === "thanh-guom-anh-sang") {
     const turns = grabNums(spellText("thanh-guom-anh-sang"), /(\d+)\s*lượt/gi)[0] ?? 5;
@@ -10253,6 +10264,146 @@ export function canCastSwap(state: Duel, side: Side): boolean {
   const locked = lockedSwapToken(state, side);
   if (!locked) return false;
   return rows.some((token) => token !== locked);
+}
+
+/**
+ * Mũ ảo thuật (chủ game 05/12): phép phản ứng, 0 mana. Dùng khi đòn đánh thường hoặc skill gây sát thương ĐƠN mục tiêu
+ * của đối thủ nhắm 1 quái của bạn. Quái bị nhắm chọn sẵn; chọn thêm tối đa 3 quái đồng minh, phần còn lại là mũ trống,
+ * luôn đủ 4 mũ (không đủ ô trống cho mũ trống thì không dùng được). Rồi 1 trong 3 mũ kia (ngẫu nhiên) vào ô quái bị nhắm,
+ * quái bị nhắm sang ô đó; đòn trúng ô cũ: trúng quái thì quái chịu, trúng mũ trống thì mũ mất.
+ */
+export const HAT_CARD = "mu-ma-phap";
+const HAT_COUNT = 4;
+
+/** Quái của `side` đang bị đòn đơn mục tiêu của đối thủ nhắm tới, nếu Mũ ảo thuật bọc được nó. */
+export function hatLocked(state: Duel, side: Side): string | null {
+  if (state.players[side].hats || state.hatAsk) return null;
+  const aim = eggAim(state, side);
+  const pending = state.pending;
+  if (!aim || aim.aimed.length !== 1 || !pending) return null;
+  if (pending.kind === "beam" && (pending.extra || (spreadHits(state) ?? []).length > 0)) return null;
+  const uid = aimedId(state);
+  const mon = uid ? state.players[side].field.find((unit) => unit?.uid === uid) ?? null : null;
+  if (!mon || mon.hp <= 0 || mon.cardId === "mu" || mon.capped || mon.abroad !== undefined) return null;
+  return mon.uid;
+}
+
+/** Quái đồng minh chọn thêm được để úp mũ cùng (không tính quái bị nhắm). */
+export function hatOthers(state: Duel, side: Side, locked: string | null = state.hatAsk?.locked ?? hatLocked(state, side)): string[] {
+  return state.players[side].field
+    .filter((mon): mon is FieldMon => Boolean(mon && mon.hp > 0 && mon.cardId !== "mu" && !mon.capped && mon.abroad === undefined && mon.uid !== locked))
+    .map((mon) => mon.uid);
+}
+
+/** Số ô trống trên sân của `side` (chỗ đặt mũ trống). */
+export function hatRoom(state: Duel, side: Side): number {
+  return Array.from({ length: FIELD_SLOTS }, (_, slot) => state.players[side].field[slot] ?? null).filter((mon) => !mon).length;
+}
+
+/** Ít nhất phải chọn thêm bao nhiêu quái để đủ 4 mũ. */
+export function hatNeed(state: Duel, side: Side): number {
+  return Math.max(0, HAT_COUNT - 1 - hatRoom(state, side));
+}
+
+export function hatReady(state: Duel, side: Side): boolean {
+  const locked = hatLocked(state, side);
+  if (!locked) return false;
+  return Math.min(HAT_COUNT - 1, hatOthers(state, side, locked).length) >= hatNeed(state, side);
+}
+
+/** Máy chọn quái úp mũ cùng: chỉ đủ số cần để có chỗ cho 4 mũ, ưu tiên quái máu thấp. */
+export function aiHatPicks(state: Duel): string[] {
+  const ask = state.hatAsk;
+  if (!ask) return [];
+  const mons = hatOthers(state, ask.side, ask.locked)
+    .map((uid) => state.players[ask.side].field.find((mon) => mon?.uid === uid)!)
+    .sort((a, b) => a.hp - b.hp);
+  return mons.slice(0, hatNeed(state, ask.side)).map((mon) => mon.uid);
+}
+
+/** Chốt bảng chọn của Mũ ảo thuật: `picks` = các quái chọn thêm (không gồm quái bị nhắm). */
+export function confirmHats(state: Duel, picks: string[]): Duel {
+  const ask = state.hatAsk;
+  if (!ask) return state;
+  const side = ask.side;
+  const you = state.players[side];
+  const allowed = new Set(hatOthers(state, side, ask.locked));
+  const chosen = [...new Set(picks)];
+  if (chosen.some((uid) => !allowed.has(uid))) return note(state, "Chỉ chọn quái đồng minh khác quái bị nhắm.");
+  if (chosen.length > HAT_COUNT - 1) return note(state, `Chọn tối đa ${HAT_COUNT - 1} quái.`);
+  const empties = HAT_COUNT - 1 - chosen.length;
+  const field = Array.from({ length: FIELD_SLOTS }, (_, slot) => you.field[slot] ?? null) as Player["field"];
+  const free = field.flatMap((mon, slot) => (mon ? [] : [slot]));
+  if (free.length < empties) return note(state, `Sân không đủ chỗ: chọn thêm ít nhất ${empties - free.length} quái.`);
+  const caps = new Set([ask.locked, ...chosen]);
+  for (let slot = 0; slot < field.length; slot += 1) {
+    const mon = field[slot];
+    if (mon && caps.has(mon.uid)) field[slot] = { ...mon, capped: true };
+  }
+  for (let i = free.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [free[i], free[j]] = [free[j]!, free[i]!];
+  }
+  const hats: string[] = [];
+  for (let n = 0; n < empties; n += 1) {
+    const hat = makeHat(state.seq + 1, side, n);
+    field[free[n]!] = hat;
+    hats.push(hat.uid);
+  }
+  const group = [...chosen, ...hats];
+  const swapUid = group[Math.floor(Math.random() * group.length)]!;
+  const from = field.findIndex((mon) => mon?.uid === ask.locked);
+  const to = field.findIndex((mon) => mon?.uid === swapUid);
+  if (from >= 0 && to >= 0) [field[from], field[to]] = [field[to]!, field[from]!];
+  const covered = patch({ ...state, seq: state.seq + 2, hatAsk: null }, side, { ...you, field, hats: true });
+  return redirectAim(note(covered, `Mũ ảo thuật úp ${HAT_COUNT} mũ.`, "spell"), ask.locked, swapUid);
+}
+
+/** Bấm mũ có quái để huỷ mũ: lượt chính của mình, không tính hành động, không chuyển lượt. */
+export function hatFree(state: Duel, side: Side, uid: string): boolean {
+  if (state.winner !== null || state.step !== "main" || state.turn !== side || state.hold || state.pending || state.hatAsk) return false;
+  return state.players[side].field.some((mon) => mon?.uid === uid && mon.capped && mon.hp > 0);
+}
+
+/** Quái ra khỏi mũ, chọn lại hàng như lúc triệu hồi (hàng đó đầy thì đứng yên ở ô cũ). */
+export function uncapHat(state: Duel, side: Side, uid: string, row: "front" | "back"): Duel {
+  if (!hatFree(state, side, uid)) return state;
+  const you = state.players[side];
+  const field = Array.from({ length: FIELD_SLOTS }, (_, slot) => you.field[slot] ?? null) as Player["field"];
+  const from = field.findIndex((mon) => mon?.uid === uid);
+  const mon = field[from]!;
+  let to = from;
+  if (backSlot(from) !== (row === "back")) {
+    const open = field.findIndex((unit, slot) => !unit && backSlot(slot) === (row === "back"));
+    if (open >= 0) to = open;
+  }
+  field[from] = null;
+  field[to] = { ...mon, capped: undefined };
+  return note(patch(state, side, { ...you, field }), `${cardOf(mon).name} ra khỏi mũ.`, "info");
+}
+
+/** Ô mũ trống của `side` (triệu hồi vào mũ). */
+export function hatSlots(state: Duel, side: Side): number[] {
+  return state.players[side].field.flatMap((mon, slot) => (mon?.cardId === "mu" && mon.hp > 0 ? [slot] : []));
+}
+
+/** Triệu hồi vào mũ: vào ngẫu nhiên 1 mũ trống, quái nằm trong mũ. */
+export function summonIntoHat(state: Duel, reserveIndex: number): Duel {
+  const side = state.turn;
+  const slots = hatSlots(state, side);
+  if (!slots.length) return note(state, "Không còn mũ trống.");
+  const slot = slots[Math.floor(Math.random() * slots.length)]! as Slot;
+  const you = state.players[side];
+  const hat = you.field[slot]!;
+  const opened = { ...state, players: [...state.players] as [Player, Player] };
+  opened.players[side] = { ...you, field: you.field.map((mon, at) => (at === slot ? null : mon)) as Player["field"] };
+  const done = summon(opened, reserveIndex, slot);
+  const born = done.players[side].field[slot];
+  if (!born || born.uid === hat.uid || done === opened) return note(state, done.live ?? "Không triệu hồi được.");
+  const field = done.players[side].field.map((mon, at) => (at === slot && mon ? { ...mon, capped: true } : mon)) as Player["field"];
+  const players = [...done.players] as [Player, Player];
+  players[side] = { ...done.players[side], field, hats: true };
+  return { ...done, players };
 }
 
 export function confirmSwap(state: Duel, firstToken: string, secondToken: string): Duel {
@@ -13781,7 +13932,7 @@ function endTurnCore(state: Duel): Duel {
   for (const at of [0, 1] as const) {
     const board = startedTurn.players[at];
     if (!board.hats) continue;
-    startedTurn = patch(startedTurn, at, { ...board, field: mixRow(board.field) as Player["field"] });
+    startedTurn = patch(startedTurn, at, { ...board, field: mixHats(board.field) as Player["field"] });
   }
   const owed = settleDragonDebt(startedTurn);
   startedTurn = owed.state;
@@ -14687,7 +14838,7 @@ function trapFits(state: Duel, side: Side, uid: string): boolean {
   const mon = state.players[foe].field.find((unit) => unit?.uid === uid) ?? null;
   if (!mon || mon.hp <= 0 || mon.hp >= 4) return false;
   if ((monsterCard(mon.cardId)?.stars ?? 0) >= 5) return false;
-  if (mon.lurk || state.players[foe].hats || shadeHidden(mon)) return false;
+  if (mon.lurk || mon.capped || shadeHidden(mon)) return false;
   if (state.players[foe].sea && SEA_IDS.has(mon.cardId) && !mon.shown) return false;
   return true;
 }
@@ -14745,7 +14896,7 @@ function impAwake(state: Duel, side: Side, mon: FieldMon | null | undefined): mo
   if (!mon || mon.cardId !== IMP || mon.hp <= 0 || mon.abroad !== undefined) return false;
   if (passiveOff(mon)) return false;
   const owner = state.players[side];
-  if (mon.lurk || owner.hats || shadeHidden(mon)) return false;
+  if (mon.lurk || mon.capped || shadeHidden(mon)) return false;
   if (owner.sea && SEA_IDS.has(mon.cardId) && !mon.shown) return false;
   return true;
 }
@@ -14754,7 +14905,7 @@ function impAwake(state: Duel, side: Side, mon: FieldMon | null | undefined): mo
 function impSeen(state: Duel, side: Side, mon: FieldMon | null | undefined): mon is FieldMon {
   if (!mon || mon.hp <= 0 || mon.cardId === "mu") return false;
   const owner = state.players[side];
-  if (mon.lurk || owner.hats || shadeHidden(mon)) return false;
+  if (mon.lurk || mon.capped || shadeHidden(mon)) return false;
   if (owner.sea && SEA_IDS.has(mon.cardId) && !mon.shown) return false;
   return true;
 }
@@ -16538,7 +16689,7 @@ function swapCardId(player: Player, token: string | null | undefined): string | 
  * hiệp sĩ; đòn rơi vào con đứng ở đó sau khi đổi.
  */
 export function canDispatch(state: Duel, uid: string): boolean {
-  if (state.step !== "respond" || !state.hold || state.hold.stage || !state.pending || state.swap || doomWaiting(state)) return false;
+  if (state.step !== "respond" || !state.hold || state.hold.stage || !state.pending || state.swap || state.hatAsk || doomWaiting(state)) return false;
   const pending = state.pending;
   const attack = pending.kind === "melee" || pending.kind === "gnaw" || ((pending.kind === "beam" || pending.kind === "gnaw-skill") && !("back" in pending && pending.back));
   if (!attack) return false;

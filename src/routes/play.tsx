@@ -386,7 +386,7 @@ function deathReveal(text: string, duel: Duel, viewer: Side): boolean {
 function maskHats(text: string, duel: Duel, viewer: Side): string {
   const foe = duel.players[viewer === 0 ? 1 : 0];
   if (!foe.hats) return text;
-  const names = foe.field.filter((mon) => mon && mon.cardId !== "mu").map((mon) => fieldName(mon!));
+  const names = foe.field.filter((mon) => mon?.capped).map((mon) => fieldName(mon!));
   let out = text;
   for (const name of [...names].sort((a, b) => b.length - a.length)) {
     if (name) out = out.split(name).join("Mũ");
@@ -1586,7 +1586,6 @@ function slowUsable(id: string, duel: Duel, viewer: Side) {
   if (id === "soi-xich-dia-nguc" || id === "thanh-guom-anh-sang" || id === "huy-diet") return open && foes;
   if (id === "sam-set-tan-the") return open && foes;
   if (id === "phan-nguyen") return open && foes && you.field.some((mon) => mon && harmShift(mon));
-  if (id === "mu-ma-phap") return you.field.some((mon) => mon && mon.cardId !== "mu");
   return true;
 }
 
@@ -3838,7 +3837,7 @@ function PlayPage() {
           const mon = duel.players[side].field[index];
           const was = prev.players[side].field[index];
           if (!mon?.horn || !was || was.uid !== mon.uid || was.horn) continue;
-          if (side !== viewerNow && (seaVeiled(duel, viewerNow, mon.uid) || duel.players[side].hats || mon.lurk)) return null;
+          if (side !== viewerNow && (seaVeiled(duel, viewerNow, mon.uid) || mon.capped || mon.lurk)) return null;
           const before = visibleStats(was, prev.players[side].field);
           const after = visibleStats(mon, duel.players[side].field);
           return { key: `${duel.fx}:${mon.uid}`, spellId: spent, uid: mon.uid, slot: `${side}-${index}`, from: side === viewerNow ? ("hand" as const) : ("foe" as const), atkFrom: before.atk, atkTo: after.atk, fromBlue: Boolean(before.blueAtk) };
@@ -3859,7 +3858,7 @@ function PlayPage() {
           const was = fieldMon(prev, robot.dock);
           const at = field.findIndex((unit) => unit?.uid === robot.dock);
           if (!dragon || !was || at < 0) continue;
-          if (side !== viewerNow && (seaVeiled(duel, viewerNow, dragon.uid) || duel.players[side].hats || dragon.lurk || robot.lurk)) return null;
+          if (side !== viewerNow && (seaVeiled(duel, viewerNow, dragon.uid) || dragon.capped || robot.capped || dragon.lurk || robot.lurk)) return null;
           const before = visibleStats(was, prev.players[side].field);
           const after = visibleStats(dragon, field);
           const rises = (["hp", "def", "mdef"] as const)
@@ -8053,7 +8052,7 @@ function PlayPage() {
     for (const side of [viewer, foeSide] as Side[]) {
       const holder = side === viewer ? you : foe;
       holder.field.forEach((mon) => {
-        if (mon && !seaVeiled(duel, viewer, mon.uid) && !(side !== viewer && holder.hats && mon.cardId !== "mu")) ring.push({ uid: mon.uid, side });
+        if (mon && !seaVeiled(duel, viewer, mon.uid) && !(side !== viewer && mon.capped)) ring.push({ uid: mon.uid, side });
       });
       const spot = side === viewer ? board_env_spot(true) : board_env_spot(false);
       if (holder.env && !spot.hidden && spellCard(holder.env)) ring.push({ env: holder.env });
@@ -8478,7 +8477,7 @@ function PlayPage() {
   }
   const hiddenMon = (orb: ChainOrb) => {
     const mon = orb.source ? fieldMon(duel, orb.source) : null;
-    return Boolean(orb.source && seaVeiled(duel, viewer, orb.source)) || (orb.side !== viewer && duel.players[orb.side].hats && (mon?.cardId ?? orb.cardId) !== "mu");
+    return Boolean(orb.source && seaVeiled(duel, viewer, orb.source)) || (orb.side !== viewer && Boolean(mon?.capped));
   };
   /** The skill an icon stands for, as on the monster sheet: its name, glyph and kind. */
   const iconSkill = (orb: ChainOrb): { name: string; icon: string; kind: string; brief: string } | null => {
@@ -8543,7 +8542,7 @@ function PlayPage() {
   const orbCard = (orb: ChainOrb): ReactNode => {
     if (orb.kind === "spell") return orb.spell ? <CardFace spellId={orb.spell} /> : null;
     const mon = orb.kind === "skill" && orb.source ? fieldMon(duel, orb.source) : null;
-    if (!mon || seaVeiled(duel, viewer, mon.uid) || (orb.side !== viewer && duel.players[orb.side].hats && mon.cardId !== "mu")) return null;
+    if (!mon || seaVeiled(duel, viewer, mon.uid) || (orb.side !== viewer && mon.capped)) return null;
     const card = monsterCard(mon.cardId);
     if (!card) return null;
     const stats = visibleStats(mon, duel.players[orb.side].field);
@@ -10229,12 +10228,12 @@ function PlayPage() {
               veil={Boolean((duel.players[side].sea && mon && !mon.cage && !mon.shown && (mon.cardId === "trai-tim-hai-long" || mon.cardId === "sua-hut-ma-phap" || mon.cardId === "kraken")) || lurking(mon))}
               unveil={mon ? unveil[mon.uid] : undefined}
               fog={Boolean(mon && lurking(mon))}
-              mask={Boolean(duel.players[side].hats && mon && mon.cardId !== "mu")}
+              mask={Boolean(mon?.capped)}
               decoy={Boolean(mon && !mon.cage && mon.cardId === "chien-binh-lan-khuat" && (mon.shown ?? 0) > 0)}
               allies={duel.players[side].field}
               prime={!!mon && isPrime(duel, mon, side)}
               lockFlash={!!mon && lockFlash === mon.uid}
-              forecast={mon && !lurking(mon) && !(duel.players[side].sea && !mon.cage && !mon.shown && SEA_KINDS.includes(mon.cardId)) && !(duel.players[side].hats && mon.cardId !== "mu") ? sight?.mons.get(mon.uid) : undefined}
+              forecast={mon && !lurking(mon) && !(duel.players[side].sea && !mon.cage && !mon.shown && SEA_KINDS.includes(mon.cardId)) && !mon.capped ? sight?.mons.get(mon.uid) : undefined}
               onSlot={onSlot}
               onUnit={onUnit}
               onDebuffTip={showDebuffTip}

@@ -12,6 +12,8 @@ import {
   canTargetFoe,
   canWall,
   confirmSwap,
+  confirmHats,
+  aiHatPicks,
   swapRows,
   castSpell,
   MEMORY_CARD,
@@ -124,8 +126,10 @@ export function runAct(state: Duel, act: Act): Duel {
       return fuse(state, act[1], act[2], act[3]);
     case "fuseSet":
       return fuseSet(state, act[1], act[2], act[3]);
-    case "spell":
-      return castSpell(state, act[1], act[2]);
+    case "spell": {
+      const cast = castSpell(state, act[1], act[2]);
+      return cast.hatAsk ? confirmHats(cast, aiHatPicks(cast)) : cast;
+    }
     case "swap": {
       const cast = castSpell(state, act[1], act[2]);
       return cast.swap?.locked ? confirmSwap(cast, cast.swap.locked, act[3]) : cast;
@@ -174,6 +178,7 @@ function moved(prev: Duel, next: Duel): boolean {
     next.hold !== prev.hold ||
     next.winner !== prev.winner ||
     next.swap !== prev.swap ||
+    next.hatAsk !== prev.hatAsk ||
     next.parley !== prev.parley ||
     next.reel !== prev.reel ||
     next.wheel !== prev.wheel ||
@@ -259,6 +264,7 @@ function askOf(state: Duel): Side | null {
   if (state.gemWarn != null) return state.gemWarn;
   if (state.parley && state.step === "main") return null;
   if (state.swap) return state.swap.side;
+  if (state.hatAsk) return state.hatAsk.side;
   if (state.lurkAsk) return state.lurkAsk.side;
   if (state.clockAsk) return state.clockAsk.side;
   if (state.upkeep || state.legs || state.preyAsk || state.plumeAsk) return state.turn;
