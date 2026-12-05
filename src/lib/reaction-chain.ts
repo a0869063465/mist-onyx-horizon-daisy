@@ -764,7 +764,7 @@ function stepCore(prev: Duel | null, next: Duel, chain: ChainOrb[], reach: Chain
       miss = reach.random && reach.known && hits.length === 0 && !shield && coverShields.size === 0;
     } else {
       to = selfLinks(pendingLinks(next, shield?.id ?? null, reflect), live.id);
-      // A spell on a whole side (Sấm sét tận thế, Mũ ma pháp) splits the same way.
+      // A spell on a whole side (Sấm sét tận thế, Mũ ảo thuật) splits the same way.
       if (next.pending?.kind === "spell" && !shield && to.length >= 2 && to.every((link) => !link.from && "uid" in link.end)) {
         spread = sideOf(next, "uid" in to[0].end ? to[0].end.uid : null);
         if (spread !== null) to = to.map((link) => ({ ...link, fork: true }));

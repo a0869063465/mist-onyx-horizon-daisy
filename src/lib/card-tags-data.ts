@@ -327,10 +327,10 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
    ]
   }
  },
- "Yêu tinh chúc phúc": {
+ "Thánh tinh linh": {
   "Lời chúc phúc của tinh linh": {
    "lines": [
-    "Khi {mon|Yêu tinh chúc phúc} đang {place|trên sân}, các {ally|quái thú khác của bạn} được tăng {def|1 thủ} và {mdef|1 thủ phép}."
+    "Khi {mon|Thánh tinh linh} đang {place|trên sân}, các {ally|quái thú khác của bạn} được tăng {def|1 thủ} và {mdef|1 thủ phép}."
    ]
   },
   "Hỗ công": {
@@ -448,10 +448,10 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
    ]
   }
  },
- "Kẻ giám hộ linh hồn": {
+ "Kiếm sĩ tiên tộc": {
   "Phẫn nộ": {
    "lines": [
-    "{hp|Mỗi 3 máu} {ally|người chơi} đã {blood|mất}, {mon|Kẻ giám hộ linh hồn} tăng {hp|vĩnh viễn 1 máu tối đa}. Chỉ số đã tăng thì không mất."
+    "{hp|Mỗi 3 máu} {ally|người chơi} đã {blood|mất}, {mon|Kiếm sĩ tiên tộc} tăng {hp|vĩnh viễn 1 máu tối đa}. Chỉ số đã tăng thì không mất."
    ]
   },
   "Kiếm hấp thụ linh hồn": {
@@ -685,7 +685,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
    ]
   }
  },
- "Kỵ sĩ bóng tối": {
+ "Hắc ám kỵ sĩ Gaia": {
   "Kỵ pháp": {
    "lines": [
     "Khi {atk|giáp lá cà}, nó được nhận {turn|3 công}, {def|2 thủ} hoặc {hp|2 máu tối đa}.",
@@ -694,8 +694,8 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
   },
   "Hiến tế": {
    "lines": [
-    "{act|Tiêu hao} {mana|1 mana}. {mon|Kỵ sĩ bóng tối} đi qua con đường hỗn mang {turn|trong 5 lượt}, {blood|hiến tế linh hồn}: {turn|công}, {def|thủ} và {mdef|thủ phép} về 0, và {mute|không thể hành động}.",
-    "{turn|Mỗi} {star1|quái thú 1 sao} {act|triệu hồi} {turn|trong khoảng thời gian này} sẽ {blood|làm mồi cho hiến tế}: {mon|Kỵ sĩ bóng tối} tăng {def|1 thủ} và {mdef|1 thủ phép}, và {hp|hồi 1 máu} {turn|cuối lượt đấu}.",
+    "{act|Tiêu hao} {mana|1 mana}. {mon|Hắc ám kỵ sĩ Gaia} đi qua con đường hỗn mang {turn|trong 5 lượt}, {blood|hiến tế linh hồn}: {turn|công}, {def|thủ} và {mdef|thủ phép} về 0, và {mute|không thể hành động}.",
+    "{turn|Mỗi} {star1|quái thú 1 sao} {act|triệu hồi} {turn|trong khoảng thời gian này} sẽ {blood|làm mồi cho hiến tế}: {mon|Hắc ám kỵ sĩ Gaia} tăng {def|1 thủ} và {mdef|1 thủ phép}, và {hp|hồi 1 máu} {turn|cuối lượt đấu}.",
     "{turn|Sau khi} băng qua hỗn mang, linh hồn kỵ sĩ quay về, {evo|tiến hoá} thể xác, {act|giải} mọi {mute|trạng thái bất lợi} và {hp|hồi đầy máu}. {evo|Hoá thành} {mon|Chiến binh huyền thoại}."
    ]
   }
@@ -1183,7 +1183,7 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
    "Khi {ally|1 quái thú đồng minh} {foe|bị nhắm đến bởi kỹ năng của đối phương}, {act|hoán đổi} vị trí của nó với {foe|1 quái thú của đối phương}, {turn|cho đến hết lượt đấu}."
   ]
  },
- "Mũ ma pháp": {
+ "Mũ ảo thuật": {
   "lines": [
    "Cần có {ally|quái} {place|trên sân}.",
    "{act|Tạo} {spell|mũ} che {place|sân} của bạn. {foe|Đối phương} chỉ thấy mũ. Bạn vẫn thấy {ally|quái thật}.",
@@ -1229,7 +1229,7 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
    "({star4|Quái 4 sao} tốn thêm {mana|1 mana}.)"
   ]
  },
- "Thanh gươm ánh sáng": {
+ "Gươm ánh sáng": {
   "lines": [
    "{mute|Ngăn} {foe|tất cả quái thú đối phương tấn công} {turn|trong 5 lượt}.",
    "Làm {act|hiện hình} {foe|tất cả quái thú} {act|đang ẩn mình} {turn|đúng số lượt trên ô đếm}. {turn|Hết} thì {act|ẩn lại}."

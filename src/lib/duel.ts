@@ -2388,7 +2388,7 @@ function tidyHats(player: Player): Player {
   return { ...player, field, hats };
 }
 
-/** Mũ ma pháp đổi chỗ mũ và quái trong từng hàng, nên quái không đổi hàng. */
+/** Mũ ảo thuật đổi chỗ mũ và quái trong từng hàng, nên quái không đổi hàng. */
 function mixRow(field: Array<FieldMon | null>): Array<FieldMon | null> {
   const next = [...field];
   for (let start = 0; start < next.length; start += ROW_SLOTS) {
@@ -9426,7 +9426,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     for (let i = 0; i < FIELD_SLOTS; i += 1) {
       if (!field[i]) field[i] = makeHat(next.seq + n + 1, side, n++);
     }
-    return note(patch(next, side, { ...you, field, hats: true }), "Mũ ma pháp che sân.", "spell");
+    return note(patch(next, side, { ...you, field, hats: true }), "Mũ ảo thuật che sân.", "spell");
   }
   if (card.id === "thanh-guom-anh-sang") {
     const turns = grabNums(spellText("thanh-guom-anh-sang"), /(\d+)\s*lượt/gi)[0] ?? 5;
@@ -9435,7 +9435,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     let marked = patch(next, foe, { ...enemy, field: foeField });
     const yourField = marked.players[side].field.map((mon) => (mon && isSea(mon.cardId) ? { ...mon, shown: turns } : mon));
     marked = patch(marked, side, { ...marked.players[side], field: yourField });
-    return note(marked, `Thanh gươm ánh sáng cấm các quái đang có mặt tấn công ${turns} lượt và hiện mọi quái ẩn.`, "spell");
+    return note(marked, `Gươm ánh sáng cấm các quái đang có mặt tấn công ${turns} lượt và hiện mọi quái ẩn.`, "spell");
   }
   if (card.id === "guong-phong-ho") {
     // Tường thành (chủ game 29/10): it lies by the environment card for 3 turns. Played against an attack, it rises at
@@ -11549,7 +11549,7 @@ function useSkillBody(state: Duel, uid: string, targetUid: string | null, skillI
 }
 
 /**
- * Núi dung nham stacks on a skill (owner, 19/10): spent like Yêu tinh chúc phúc's blessing, +1 attack and +1 skill
+ * Núi dung nham stacks on a skill (owner, 19/10): spent like Thánh tinh linh's blessing, +1 attack and +1 skill
  * damage each, so any monster can use them. A skill that does not use the blessing gives the stacks back.
  */
 function lavaSkill(state: Duel, uid: string, run: (armed: Duel) => Duel): Duel {
@@ -14681,7 +14681,7 @@ function slay(state: Duel, uid: string, line: string): Duel {
   return note(patch(state, where, dropDead({ ...owner, field })), line, "spell");
 }
 
-/** Bẫy thú only sees what its owner sees: not a hidden monster (quái ẩn, Biển sâu, under Mũ ma pháp) until it shows. */
+/** Bẫy thú only sees what its owner sees: not a hidden monster (quái ẩn, Biển sâu, under Mũ ảo thuật) until it shows. */
 function trapFits(state: Duel, side: Side, uid: string): boolean {
   const foe = (1 - side) as Side;
   const mon = state.players[foe].field.find((unit) => unit?.uid === uid) ?? null;
@@ -14750,7 +14750,7 @@ function impAwake(state: Duel, side: Side, mon: FieldMon | null | undefined): mo
   return true;
 }
 
-/** Quái của `side` mà đối thủ thấy được (không ẩn, không dưới Mũ ma pháp, Biển sâu chưa lộ). */
+/** Quái của `side` mà đối thủ thấy được (không ẩn, không dưới Mũ ảo thuật, Biển sâu chưa lộ). */
 function impSeen(state: Duel, side: Side, mon: FieldMon | null | undefined): mon is FieldMon {
   if (!mon || mon.hp <= 0 || mon.cardId === "mu") return false;
   const owner = state.players[side];

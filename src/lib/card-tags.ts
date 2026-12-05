@@ -22,7 +22,7 @@ function spellTab(name: string): TaggedSkill {
 
 export const TAGGED_SKILLS: Record<string, Record<string, TaggedSkill>> = {
   // Bảng có skill "Chiến ý" riêng, dữ liệu sinh ra gộp nó vào Kỵ pháp: dùng lại đúng dòng đã duyệt đó (chủ game 04/12).
-  "Kỵ sĩ bóng tối": {
+  "Hắc ám kỵ sĩ Gaia": {
     "Chiến ý": {
       lines: ["Nếu {foe|đối thủ} có {turn|công cao hơn} hoặc là {star4|quái 4 sao trở lên}, chiến ý cho phép nó thêm 1 lựa chọn."],
     },

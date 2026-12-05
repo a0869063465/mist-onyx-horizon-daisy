@@ -1305,6 +1305,7 @@ export const PENDING_NOTES: string[] = [
   "Tiểu quỷ tinh nghịch: viết lại chữ mô tả skill Rình rập cho rõ hơn, luật chơi không đổi.",
   "Tê giác bé con tiến hoá khi gây đủ 2 sát thương từ ra đòn, thay vì 4. Tê giác hiếu thắng tiến hoá khi đủ 5 sát thương, thay vì 8.",
   "Mộ voi ma mút đổi mới: 1 mana, 3 công 1 thủ 1 thủ phép 4 máu. Nguyền rủa: khi triệu hồi tự dính lời nguyền, mỗi lượt chịu 1 sát thương chuẩn trong 4 lượt và không hồi máu được; quái địch giáp lá cà với nó cũng bị ám, cộng dồn. Mộ voi bị Giải giới thì lời nguyền trên nó tạm dừng.",
+  "Đổi tên và tranh: Yêu tinh chúc phúc thành Thánh tinh linh, Kỵ sĩ bóng tối thành Hắc ám kỵ sĩ Gaia, Kẻ giám hộ linh hồn thành Kiếm sĩ tiên tộc, Mũ ma pháp thành Mũ ảo thuật, Thanh gươm ánh sáng thành Gươm ánh sáng. Rồng canh pháo đài và Lời nguyền của rồng đổi tranh mới.",
 ];
 
 function remarkOf(notes: string[]) {

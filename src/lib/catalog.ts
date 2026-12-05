@@ -112,10 +112,10 @@ export const MONSTERS: MonsterCard[] = [
   },
   {
     "id": "ky-si-bong-toi",
-    "name": "Kỵ sĩ bóng tối",
+    "name": "Hắc ám kỵ sĩ Gaia",
     "stars": 4,
     "gems": 1,
-    "skill": "__**Kỵ pháp: \n**__Khi giáp lá cà, Ta được nhận +3 công, +2 thủ, hoặc +2 máu tối đa.\n\nNếu đối thủ có công cao hơn hoặc là quái 4 sao trở lên, chiến ý sẽ cho phép ta được thêm 1 lựa chọn.\n\n__**Hiến tế:**__ (1 mana)\n- Kỵ sĩ bóng tối đi qua con đường hỗn mang trong 5 lượt, hiến tế linh hồn (công và phòng ngự về 0 và không thể hành động)\n- Mỗi quái thú 1 sao triệu hồi trong khoãng thời gian này làm mồi cho hiến tế, Tăng 1 điểm phòng ngự của Kỵ sĩ bóng tối, và khả năng hồi 1 máu cuối lượt đấu.\n-Sau khi băng qua hỗn mang, linh hồn kỵ sĩ quay về, tiến hoá thể xác, giải mọi trạng thái bất lợi và hồi đầy máu. Hoá thành Chiến binh huyền thoại.",
+    "skill": "__**Kỵ pháp: \n**__Khi giáp lá cà, Ta được nhận +3 công, +2 thủ, hoặc +2 máu tối đa.\n\nNếu đối thủ có công cao hơn hoặc là quái 4 sao trở lên, chiến ý sẽ cho phép ta được thêm 1 lựa chọn.\n\n__**Hiến tế:**__ (1 mana)\n- Hắc ám kỵ sĩ Gaia đi qua con đường hỗn mang trong 5 lượt, hiến tế linh hồn (công và phòng ngự về 0 và không thể hành động)\n- Mỗi quái thú 1 sao triệu hồi trong khoãng thời gian này làm mồi cho hiến tế, Tăng 1 điểm phòng ngự của Hắc ám kỵ sĩ Gaia, và khả năng hồi 1 máu cuối lượt đấu.\n-Sau khi băng qua hỗn mang, linh hồn kỵ sĩ quay về, tiến hoá thể xác, giải mọi trạng thái bất lợi và hồi đầy máu. Hoá thành Chiến binh huyền thoại.",
     "atk": 4,
     "def": 1,
     "mdef": 1,
@@ -124,7 +124,7 @@ export const MONSTERS: MonsterCard[] = [
   },
   {
     "id": "yeu-tinh-chuc-phuc",
-    "name": "Yêu tinh chúc phúc",
+    "name": "Thánh tinh linh",
     "stars": 2,
     "gems": 1,
     "skill": "__**Lời chúc phúc của tinh linh**__: \nKhi ở trên sân, quái khác của bạn được +1 phòng ngự.\n\n__**Hỗ công**__: \nTiêu hao 1 mana. Hỗ trợ 1 đồng minh.\nĐòn kế tiếp của đồng minh tăng 3 công, +1 thủ và 3 sát thương phép.\nHết khi đòn đó xong, hoặc hết lượt.\n\n__**Hộ thủ**__: \nTiêu hao 1 mana.\nKhi đối thủ tấn công người chơi hoặc một quái của bạn, có thể hồi 3 máu và +1 phòng ngự cho quái đang lao ra đỡ đòn hoặc đang bị nhắm đến. ",
@@ -516,7 +516,7 @@ export const MONSTERS: MonsterCard[] = [
   },
   {
     "id": "ke-giam-ho-linh-hon",
-    "name": "Kẻ giám hộ linh hồn",
+    "name": "Kiếm sĩ tiên tộc",
     "stars": 2,
     "gems": 2,
     "skill": "__**Phẫn nộ**__: \nMỗi 3 máu người chơi đã mất, tăng vĩnh viễn 1 máu tối đa. Chỉ số đã tăng thì không mất.\n\n__**Kiếm hấp thụ linh hồn**__: \n- Khi tấn công, có thể hiến tế 2 máu người chơi, để tăng 1 điểm công, 1 điểm phòng ngự, và 1 máu tối đa trong giao tranh.\n- Mỗi lần về sau, sẽ hiến tế thêm 1 máu nữa, bù lại sẽ cường hoá nhận thêm 1 công và 1 máu tối đa cho mỗi máu hiến tế thêm, ngoài các buff đã nhận.\n- Mỗi sát thương gây được vào mục tiêu sẽ hồi 1 máu cho người chơi.",
@@ -1361,7 +1361,7 @@ export const SPELLS: SpellCard[] = [
   },
   {
     "id": "thanh-guom-anh-sang",
-    "name": "Thanh gươm ánh sáng",
+    "name": "Gươm ánh sáng",
     "gems": 1,
     "effect": "Ngăn tất cả quái thú đối phương tấn công trong 5 lượt. Làm hiện hình tất cả quái thú đang ẩn mình đúng số lượt trên ô đếm. Hết thì ẩn lại.",
     "picture": "spell:phan-nguyen"
@@ -1472,7 +1472,7 @@ export const SPELLS: SpellCard[] = [
   },
   {
     "id": "mu-ma-phap",
-    "name": "Mũ ma pháp",
+    "name": "Mũ ảo thuật",
     "gems": 0,
     "effect": "Cần có quái trên sân.\nTạo mũ che sân của bạn. Đối phương chỉ thấy mũ. Bạn vẫn thấy quái thật.\nMũ: 0 công, 0 thủ, 0 thủ phép, 1 máu. Không điều khiển. Không buff.\nMũ và quái đổi chỗ khi bạn triệu hồi, và khi bắt đầu lượt chung.\nĐòn, kỹ năng, phép trúng đúng ô quái thì vào quái. Trúng ô mũ thì mũ chịu.\nHết khi còn đúng 1 mũ che đúng 1 quái thật.",
     "picture": "spell:mu-ma-phap"
@@ -1704,7 +1704,7 @@ export function isWarrior(name: string): boolean {
   return /kiếm sĩ|chiến binh|chiến sĩ/i.test(name);
 }
 
-const ART_REV = "55";
+const ART_REV = "56";
 
 export function librarySrc(picture: string): string {
   if (picture.startsWith("spell:")) return `/art/spells/${picture.slice(6)}.jpg?v=${ART_REV}`;

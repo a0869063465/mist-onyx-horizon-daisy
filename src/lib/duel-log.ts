@@ -7,7 +7,7 @@ import type { Duel, Side } from "./duel";
 import type { MatchEvent } from "./match-history";
 import { SEA_KINDS } from "./env-kinds";
 
-/** Một lá trong lịch sử. `veil`: back = lá úp (bài đối thủ rút), hidden = quái thú ẩn mình, hat = dưới Mũ ma pháp. */
+/** Một lá trong lịch sử. `veil`: back = lá úp (bài đối thủ rút), hidden = quái thú ẩn mình, hat = dưới Mũ ảo thuật. */
 export type LogCard = { side: Side; id: string | null; uid: string | null; veil: "none" | "back" | "hidden" | "hat" };
 
 export type LogHit = {

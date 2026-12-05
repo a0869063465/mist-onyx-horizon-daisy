@@ -1403,7 +1403,7 @@ test("Dung hợp Khổng lồ (18/11): 3 lá 1 mắt trên tay chọn Mặc giá
   lap = { ...lap, turn: 0, step: "main", hold: null, pending: null };
   const after = D.fuseSet(lap, 0, "khong-lo-mac-giap", 0);
   assert.equal(at(after, 0, 0)?.cardId, "khong-lo-mac-giap", after.live);
-  // Dung hợp cũ (Kỵ sĩ bóng tối + Lời nguyền của rồng) cũng tính lượt triệu hồi.
+  // Dung hợp cũ (Hắc ám kỵ sĩ Gaia + Lời nguyền của rồng) cũng tính lượt triệu hồi.
   let old = board({ 0: ["ky-si-bong-toi", {}] }, {});
   old = { ...old, players: old.players.map((p, i) => (i === 0 ? { ...p, stars: 4, orb: 3, summons: 1, fresh: [], reserve: [{ id: "loi-nguyen-cua-rong", hp: 4, maxHp: 4 }] } : p)) };
   const barred = D.fuse(old, 0, uid(old, 0, 0), 0);

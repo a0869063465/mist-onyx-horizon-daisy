@@ -5697,7 +5697,7 @@ function PlayPage() {
    */
   function queueStep(prev: Duel, next: Duel): { next: Duel; kind: "act" | "answer" } | null {
     if (!mine || tutorial || next.winner !== null || next.mid !== prev.mid) return null;
-    // A choice the rules ask for while an action resolves (Kỵ sĩ bóng tối's stance, a pick of cards…) is made at once.
+    // A choice the rules ask for while an action resolves (Hắc ám kỵ sĩ Gaia's stance, a pick of cards…) is made at once.
     if (prev.parley || next.parley || prev.soulAsk || prev.swordAsk || prev.plumeAsk || prev.birdAsk || prev.clockAsk || prev.preyAsk || prev.reel || prev.recall || dueKnight) return null;
     const declared =
       !queue &&
@@ -5708,7 +5708,7 @@ function PlayPage() {
       next.step === "respond" &&
       // A standing Gương phòng hộ keeps the reply with the attacker, yet the attack still waits in the queue (chủ game 03/11).
       Boolean(next.hold && !next.hold.stage && (next.hold.priority !== viewer || next.hold.mirror === "up")) &&
-      // Mũ ma pháp only covers this side's own field, so it is not an action at the opponent.
+      // Mũ ảo thuật only covers this side's own field, so it is not an action at the opponent.
       !(next.pending?.kind === "spell" && next.pending.cardId === "mu-ma-phap");
     if (declared) return { next: stageHold(next), kind: "act" };
     const replying = prev.step === "respond" && Boolean(prev.hold && !prev.hold.stage && prev.hold.priority === viewer);
@@ -12415,7 +12415,7 @@ function SnapTop({ keyName }: { keyName: string; x: number; y: number }) {
 /** Mô tả tóm tắt khi bấm icon bất lợi trên lá (Claude viết theo chữ lá/skill có sẵn, chủ game duyệt 02/12). */
 const DEBUFF_TIPS: Record<string, { name: string; text: string }> = {
   "soi-xich-dia-nguc": { name: "Sợi xích địa ngục", text: "Quái này bị khống chế, không hành động được.\nVà phòng ngự của nó về 0." },
-  "thanh-guom-anh-sang": { name: "Thanh gươm ánh sáng", text: "Quái này không tấn công được.\nVà nếu đang ẩn mình thì bị hiện hình, hết lượt thì ẩn lại." },
+  "thanh-guom-anh-sang": { name: "Gươm ánh sáng", text: "Quái này không tấn công được.\nVà nếu đang ẩn mình thì bị hiện hình, hết lượt thì ẩn lại." },
   "vong-nguyen-rua-ac-ma": { name: "Vòng nguyền rủa ác ma", text: "Quái này bị nguyền.\nVà sát thương nó gây ra chỉ còn một nửa, vĩnh viễn." },
   "ngan-chan-phong-ngu": { name: "Ngăn chặn phòng ngự", text: "Quái này không tham gia phòng ngự được.\nVà không được quái khác che chắn." },
   "guong-phong-ho": { name: "Gương phòng hộ", text: "Quái tấn công vào đây bị cướp một nửa mọi chỉ số." },
