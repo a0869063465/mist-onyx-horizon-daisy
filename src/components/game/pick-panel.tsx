@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { Medal } from "@/components/game/medal";
 import { playIntro } from "@/lib/sfx";
 import { tr } from "@/lib/i18n";
+import { pickDescOn } from "@/lib/pick-prefs";
 
 /** Một lá trong bảng chọn: khoá trả về khi chọn, hình lá. */
 export type PickCard = { key: string; face: ReactNode };
@@ -98,8 +99,11 @@ export function PickPanel({
   confirmRef.current = onConfirm;
   const root = useRef<HTMLDivElement>(null);
   const [skillAt, setSkillAt] = useState(0);
+  // Chế độ xem mô tả (chủ game 05/12): theo tuỳ chọn trong Cài đặt; tắt thì nhấp đôi một lá để mở riêng cho bảng này.
+  const [desc, setDesc] = useState(pickDescOn);
+  const lastTap = useRef<{ key: string; at: number } | null>(null);
   const lastKey = chosen[chosen.length - 1] ?? null;
-  const notes = mine && note && lastKey ? note(lastKey)?.filter((row) => row.lines.length) ?? [] : [];
+  const notes = mine && desc && note && lastKey ? note(lastKey)?.filter((row) => row.lines.length) ?? [] : [];
   useEffect(() => setSkillAt(0), [lastKey]);
 
   // Bảng của đối thủ: nhớ chỗ lá úp giữa hàng, lúc bảng đóng thì báo cho trang trận.
@@ -151,6 +155,19 @@ export function PickPanel({
     if (!mine || done.current) return;
     const now = pickedRef.current;
     const on = now.includes(key);
+    if (!desc && note) {
+      const tap = lastTap.current;
+      const at = Date.now();
+      lastTap.current = { key, at };
+      if (tap && tap.key === key && at - tap.at < 350) {
+        lastTap.current = null;
+        setDesc(true);
+        if (!on) setChosen((cur) => (cur.includes(key) ? cur : multi ? [...cur, key].slice(-cap) : [key]));
+        return;
+      }
+    }
+    // Bật mô tả, bảng nhiều lá đã đủ lá: lá tối không bấm được, muốn đổi phải bỏ chọn một lá sáng.
+    if (desc && multi && !on && now.length >= cap) return;
     // Chọn thêm lá không vừa (đủ số lá hoặc vượt giới hạn): bỏ lá chọn cũ nhất cho tới khi vừa; một mình nó cũng không vừa thì thôi.
     let next: string[];
     if (on) next = now.filter((one) => one !== key);
@@ -181,11 +198,12 @@ export function PickPanel({
         <h2 className="op-title">{tr(title)}</h2>
         <p className="op-sub">{tr(mine ? (subOf ? subOf(chosen) : sub) ?? "" : foeSub ?? "Đối thủ đang chọn…")}</p>
       </div>
+      {mine && !desc && note ? <p className="pk-hint">{tr("Nhấp đôi vào lá để xem tác dụng")}</p> : null}
       {(() => {
         const slot = (card: PickCard) => {
           const marked = mine && chosen.includes(card.key);
           const single = !multi && chosen.length > 0 && !marked;
-          const dim = mine && (single || (multi && !marked && (chosen.length >= cap || Boolean(blocked?.(chosen, card.key)))));
+          const dim = mine && desc && (single || (multi && !marked && chosen.length > 0));
           return (
             <div key={card.key} className={`pk-slot${marked ? " is-marked" : ""}${dim ? " is-dim" : ""}`}>
               <button type="button" className="pk-card" disabled={!mine || Boolean(blocked?.([], card.key))} onClick={() => choose(card.key)} onPointerDown={() => holdOn(card.key)} onPointerUp={holdOff} onPointerLeave={holdOff} onPointerCancel={holdOff} onContextMenu={(event) => onHold && event.preventDefault()}>
