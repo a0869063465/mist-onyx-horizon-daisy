@@ -10851,7 +10851,7 @@ function PlayPage() {
                       <RowArrow row="back" off={stageRows.back === null || stageWaits} advised={advisedRow(stage.id) === "back"} onPick={() => stageRows.back !== null && (playPack("cut"), setStage({ ...stage, leave: { kind: "land", slot: stageRows.back } }))} />
                       {hatSlots(duel, viewer).length > 0 && !stageWaits ? (
                         <button type="button" className="hat-pick" aria-label={tr("Vào mũ")} onClick={(event) => { event.stopPropagation(); const at = hatSlots(duel, viewer)[0]; if (at !== undefined) { playPack("cut"); setStage({ ...stage, hat: true, leave: { kind: "land", slot: at as Slot } }); } }}>
-                          <img src={HAT_ART} alt="" draggable={false} />
+                          <img src="/ui/mu-icon.webp?v=1" alt="" draggable={false} />
                         </button>
                       ) : null}
                     </>
