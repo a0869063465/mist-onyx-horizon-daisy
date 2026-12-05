@@ -333,15 +333,9 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
     "Khi {mon|Thánh tinh linh} đang {place|trên sân}, các {ally|quái thú khác của bạn} được tăng {def|1 thủ} và {mdef|1 thủ phép}."
    ]
   },
-  "Hỗ công": {
+  "Ban phước": {
    "lines": [
-    "{act|Tiêu hao} {mana|1 mana} để {act|hỗ trợ} {ally|1 đồng minh}: {atk|đòn kế tiếp} của {ally|đồng minh đó} được tăng {turn|3 công}, {def|1 thủ} và {skill|3 sát thương phép}.",
-    "Hiệu ứng hết khi {atk|đòn đó} xong, hoặc {turn|hết lượt}."
-   ]
-  },
-  "Hộ thủ": {
-   "lines": [
-    "{act|Tiêu hao} {mana|1 mana}. Khi {foe|đối thủ tấn công người chơi hoặc 1 quái thú của bạn}, bạn có thể {hp|hồi 3 máu} và tăng {def|1 thủ}, {mdef|1 thủ phép} cho {ally|quái thú} đang {act|lao ra đỡ đòn} hoặc {foe|đang bị nhắm đến}."
+    "Nội tại: {turn|Mỗi lượt}, {turn|lần đầu} 1 {ally|quái thú đồng minh} {act|tấn công} hoặc {act|chặn đòn}, {act|ban phước} cho {ally|quái thú đó}, tăng {atk|2 công} và {skill|2 sát thương kỹ năng} khi {act|lao lên}, và {def|2 phòng ngự} khi {act|lao ra chặn đòn}."
    ]
   }
  },

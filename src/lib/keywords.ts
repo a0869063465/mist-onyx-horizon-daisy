@@ -234,7 +234,7 @@ export const KEYWORD_LINES: Record<string, Record<string, KeywordId>> = {
   "trieu-hoi-ac-ma": { "Sấm địa ngục": "sao-choi" },
   "mat-do-tan-pha": { "Cầu lửa địa ngục": "sao-choi" },
   "mat-xanh-huy-diet": { "Cầu sấm ánh sáng": "sao-choi" },
-  "yeu-tinh-chuc-phuc": { "Lời chúc phúc của tinh linh": "hao-quang", "Hỗ công": "buff", "Hộ thủ": "buff" },
+  "yeu-tinh-chuc-phuc": { "Lời chúc phúc của tinh linh": "hao-quang", "Ban phước": "buff" },
   "thien-than-be-nho": { "Tinh linh hộ mệnh": "buff" },
   "khung-long-vay-kiem": { "Vãy phá giáp": "debuff" },
   "cuc-bong-ma-quai": { "Cấp số nhân": "trieu-goi" },

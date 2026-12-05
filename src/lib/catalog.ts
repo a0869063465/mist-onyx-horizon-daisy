@@ -127,7 +127,7 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Thánh tinh linh",
     "stars": 2,
     "gems": 1,
-    "skill": "__**Lời chúc phúc của tinh linh**__: \nKhi ở trên sân, quái khác của bạn được +1 phòng ngự.\n\n__**Hỗ công**__: \nTiêu hao 1 mana. Hỗ trợ 1 đồng minh.\nĐòn kế tiếp của đồng minh tăng 3 công, +1 thủ và 3 sát thương phép.\nHết khi đòn đó xong, hoặc hết lượt.\n\n__**Hộ thủ**__: \nTiêu hao 1 mana.\nKhi đối thủ tấn công người chơi hoặc một quái của bạn, có thể hồi 3 máu và +1 phòng ngự cho quái đang lao ra đỡ đòn hoặc đang bị nhắm đến. ",
+    "skill": "__**Lời chúc phúc của tinh linh**__: \nKhi ở trên sân, quái khác của bạn được +1 phòng ngự.\n\n__**Ban phước**__: \nNội tại: Mỗi lượt, lần đầu 1 quái thú đồng minh tấn công hoặc chặn đòn, ban phước cho quái thú đó, tăng 2 công và 2 sát thương kỹ năng khi lao lên, và 2 phòng ngự khi lao ra chặn đòn.",
     "atk": 0,
     "def": 1,
     "mdef": 1,

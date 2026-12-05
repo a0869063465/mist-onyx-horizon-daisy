@@ -4193,6 +4193,14 @@ function PlayPage() {
         }
       }
     }
+    // Ban phước (chủ game 05/12): quái được phước chạy video buff vòng cam một lần.
+    if (!quiet && !tutorial && duel.boonRise && duel.boonRise.id !== prev.boonRise?.id) {
+      for (const side of [0, 1] as const) {
+        const index = duel.players[side].field.findIndex((unit) => unit?.uid === duel.boonRise?.uid);
+        const spot = index >= 0 ? SLOT_POS[screenSide(side, viewerNow)][index] : null;
+        if (spot) window.setTimeout(() => fxAt({ t: "buff", act: "buff", spot: side === viewerNow ? "self" : "target", x: spot.x, y: spot.y }), 250);
+      }
+    }
     // Giáp thép (chủ game 04/12): +2 phòng ngự và +2 máu của Tê giáp phi thú chạy video buff vòng cam một lần.
     if (!quiet && !tutorial && duel.plateRise && duel.plateRise.id !== prev.plateRise?.id) {
       for (const side of [0, 1] as const) {
@@ -6557,7 +6565,7 @@ function PlayPage() {
     }
     const gnaw = mon.cardId === "chien-si-gam-nham" && you.orb >= skillManaCost(mon.cardId);
     const skill = duel.hold?.armed === uid ? true : gnaw ? null : false;
-    const fairy = you.orb >= skillManaCost("yeu-tinh-chuc-phuc", 1) && you.field.some((unit) => unit && unit.cardId === "yeu-tinh-chuc-phuc" && unit.uid !== uid && !unit.dim && unit.stun === 0);
+    const fairy = false as boolean; // Bỏ Hộ thủ (chủ game 05/12)
     const buff = blessArm && fairy ? true : fairy ? null : false;
     if (skill === null || buff === null) {
       setBlockChoice({ uid, skill, buff });
@@ -7608,7 +7616,7 @@ function PlayPage() {
       setAim(null);
       return;
     }
-    const fairyUp = side === viewer && monsterAlert(duel, mon, side) && mon.cardId === "yeu-tinh-chuc-phuc";
+    const fairyUp = false as boolean; // Bỏ Hộ thủ (chủ game 05/12)
     const wallUp = side === viewer && canWall(duel, mon.uid);
     const spiritUp = side === viewer && spiritTargets(duel, mon.uid).length > 0;
     const mysticUp = side === viewer && mysticAlert(duel, mon, side);
@@ -12038,7 +12046,8 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
   if (attackable && !noSkill && card.id === "trai-tim-hai-long" && sword) {
     y.push({ key: "tide", label: chipLabel(card.id, "tide"), go: () => setAim({ kind: "tide", uid }) });
   }
-  if (mon.cardId === "yeu-tinh-chuc-phuc" && monsterAlert(duel, mon, side) && afford(skillManaCost(mon.cardId, 1))) {
+  // Thánh tinh linh (chủ game 05/12): bỏ Hộ thủ, không còn mục chúc phúc khi bị tấn công.
+  if (false as boolean) {
     z.push({
       key: "bless",
       label: blessOn ? tr("Đang chờ buff") : chipLabel(mon.cardId, "bless"),

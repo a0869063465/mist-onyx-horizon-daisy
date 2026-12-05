@@ -54,7 +54,7 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   "dau-si-bo-tot": [P("Chiến lợi phẩm", "charging-bull")],
   "trieu-hoi-ac-ma": [P("Khế ước ác ma", "pentagram-rose"), A("Sấm địa ngục", "lightning-flame")],
   "ky-si-bong-toi": [PP("Kỵ pháp", "mounted-knight", "khi giáp lá cà"), joined(PP("Chiến ý", "sword-brandish", "chiến ý")), R("Hiến Tế", "swords-shield")],
-  "yeu-tinh-chuc-phuc": [P("Lời chúc phúc của tinh linh", "fairy-wand"), A("Hỗ công", "crossed-swords"), S("Hộ thủ", "ward-heart")],
+  "yeu-tinh-chuc-phuc": [P("Lời chúc phúc của tinh linh", "fairy-wand"), P("Ban phước", "ward-heart")],
   "mo-voi-ma-mut": [P("Nguyền rủa", "animal-skull")],
   "ong-khong-lo": [A("Kim châm tê liệt", "bee")],
   "linh-chien-da-khong-lo": [P("Tường thành", "stone-wall")],

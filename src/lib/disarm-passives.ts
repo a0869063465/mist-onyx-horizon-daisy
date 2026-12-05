@@ -32,7 +32,7 @@ export const DISARM_PASSIVES: Record<string, { status: DisarmStatus; note?: stri
   "harpie-chi-thu": { status: "chan", note: "Chị em (chung trạng thái); Giáp và Vuốt, Roi điện là lá phép trên tay" },
   "harpie-em-ut": { status: "chan", note: "Chị em (chung trạng thái); Giáp và Vuốt, Roi điện là lá phép trên tay" },
   "chien-si-gam-nham": { status: "chan", note: "Khiên thú sĩ" },
-  "yeu-tinh-chuc-phuc": { status: "chan", note: "hào quang, Hộ thủ" },
+  "yeu-tinh-chuc-phuc": { status: "chan", note: "hào quang, Ban phước" },
   "linh-chien-da-khong-lo": { status: "chan", note: "Tường thành" },
   "tho-den-tinh-nghich": { status: "chan", note: "né đòn" },
   "sua-hut-ma-phap": { status: "chan", note: "Phản phép" },

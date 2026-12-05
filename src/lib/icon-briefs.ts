@@ -184,8 +184,8 @@ function lines(at: SkillAt): string[] {
       return [`Kẻ địch: giảm ${pct}% chỉ số`, `Đồng minh: tăng ${pct}% chỉ số`];
     }
     case "yeu-tinh-chuc-phuc":
-      if (name !== "Hỗ công") return [];
-      return [`Đòn kế tiếp +${num(t, /tăng\s*(\d+)\s*công/, 3)} công, +${num(t, /\+(\d+)\s*thủ/, 1)} thủ và ${num(t, /(\d+)\s*sát thương phép/, 3)} sát thương phép`];
+      // Chờ chủ game duyệt (Claude đề xuất 05/12).
+      return name === "Ban phước" ? ["Đồng minh đầu tiên lao lên mỗi lượt: +2 công, +2 sát thương kỹ năng", "Đồng minh đầu tiên chặn đòn mỗi lượt: +2 phòng ngự"] : [];
     case "mat-xanh-huy-diet":
       return mon ? [deal({ phys: 0, spell: 0, tru: liveAtk(mon) })] : [];
     case "mat-do-tan-pha":
