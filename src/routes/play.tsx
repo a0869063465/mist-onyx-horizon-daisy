@@ -1087,7 +1087,9 @@ function attackLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x
     // Khiên (Z4, chủ game 28/11): đòn bị khiên chặn hết không đổi máu ai, nhưng quái vẫn lao vào và va chạm; khiên vỡ cũng là trúng đòn.
     // Bất khả xâm phạm (chủ game 30/11): quái được trả về y như trước đòn nên máu không đổi, nhưng đòn vẫn lao vào và va chạm.
     const hurt = !after || after.hp !== before.hp || fieldMon(next, attacker.uid)?.hp !== attacker.hp || Boolean(before.aegis && !after.aegis) || Boolean(before.holy || after.holy);
-    if (!hurt && !forced) return null;
+    // Chủ game 05/12: đòn đã đánh mà bị thủ, thủ phép, lá chắn hay khiên phép chặn hết (0 sát thương, máu không đổi) vẫn lao vào và va chạm.
+    // Đòn bị huỷ giữa chừng không ghi dòng thông báo (`fx` đứng yên) nên vẫn không chiếu.
+    if (!hurt && !forced && next.fx === prev.fx) return null;
     const box = SLOT_BOX[screenSide(where.side, viewer)][where.index];
     const target = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
     const at = { x: from.x + (target.x - from.x) * 0.8, y: from.y + (target.y - from.y) * 0.8 };
@@ -1095,7 +1097,7 @@ function attackLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x
     const ang = Math.atan2((target.y - from.y) / boardAspect(), target.x - from.x);
     return { kind: "clash", uid: attacker.uid, thrust: toward(target, 0.76), at, target, ang };
   }
-  if (!forced && next.players[foe].hp >= prev.players[foe].hp) return null;
+  if (!forced && next.players[foe].hp >= prev.players[foe].hp && next.fx === prev.fx) return null;
   const top = screenSide(foe, viewer) === 1;
   const orb = top ? marks.foeHp : marks.youHp;
   const row = SLOT_BOX[screenSide(foe, viewer)];
@@ -2365,6 +2367,8 @@ function PlayPage() {
   const [statHold, setStatHold] = useState<Record<string, { atk: number; def: number; mdef: number }>>({});
   /** Quái mà khiên đã vỡ trong dữ liệu nhưng hình khiên còn đứng tới lúc đòn chạm (Z4, chủ game 28/11). */
   const [aegisKeep, setAegisKeep] = useState<Record<string, boolean>>({});
+  /** Kuriboh mới do Cấp số nhân tách ra: ẩn tới hết vụ nổ của Kuriboh cũ (chủ game 05/12). */
+  const [spawnHold, setSpawnHold] = useState<string[]>([]);
   const [floaters, setFloaters] = useState<Floater[]>([]);
   const [linger, setLinger] = useState<Linger[]>([]);
   /** Chủ game 16/11: monsters being shattered (the video effect), kept apart from the slot so a new summon there is not hidden. */
@@ -3648,7 +3652,8 @@ function PlayPage() {
     }
     if (duel.winner !== null && prev.winner === null && !(!tutorial && !trial && (duel.mode === "ai" || duel.mode === "net"))) playCue(duel.winner === viewerNow ? "win" : "lose");
     if (rose !== undefined) playCue("star");
-    const spent = spentSpell(prev, duel);
+    // Đổi bài đầu trận (chủ game 05/12): lá bị thay khỏi tay không phải phép đã dùng, nên không kêu âm của phép (khống chế, phản đòn…).
+    const spent = prev.opener ? "" : spentSpell(prev, duel);
     // K2 (chủ game 14/11): kỹ năng đã chờ trong chuỗi vừa được thông qua (cả hai bỏ qua): quái dùng nó tụ sáng tại chỗ, giật về
     // phía mục tiêu, rồi hiệu ứng, âm và số của kỹ năng mới tới (`pre` ms sau). Bị chặn, bị hoá giải, vòng quay / máy quay
     // mở ra thì không.
@@ -4106,7 +4111,7 @@ function PlayPage() {
     const gnawed = gnawBoosted(prev, duel);
     const beamCaster = beam && duel.pending?.kind === "beam" ? fieldMon(duel, duel.pending.caster)?.cardId ?? "" : "";
     const beamKill = beamCaster === "ga-he-dang-so" || isHexer(beamCaster) || beamCaster === "mo-voi-ma-mut";
-    const monsterKill = !spent && duel.tone === "spell" && /sát thương phép|tiêu diệt/i.test(said);
+    const monsterKill = !spent && duel.tone === "spell" && /sát thương phép|tiêu diệt/i.test(said) && !/sẽ nhân đôi khi bị tiêu diệt/.test(said);
     const cameFromBeam = prev.pending?.kind === "beam";
     const beamWasSwordsman = cameFromBeam && prev.pending?.kind === "beam" && fieldMon(prev, prev.pending.caster)?.cardId === "kiem-si-lua-thieng";
     const hellBoom = /Cầu lửa địa ngục/.test(said) && /sát thương|vật lý|phép|chuẩn/.test(said);
@@ -4532,6 +4537,15 @@ function PlayPage() {
             }, 180);
           }, gap);
         } else burst();
+      }
+    }
+    // Cấp số nhân (chủ game 05/12): hai Kuriboh mới chỉ hiện sau khi Kuriboh cũ (đạn của Rùa máy bắn đá hay tự lao vào) nổ xong.
+    if (landing && boomIds.has(landing.uid)) {
+      const known = new Set(prev.players.flatMap((player) => player.field.map((mon) => mon?.uid)));
+      const born = duel.players.flatMap((player) => player.field.filter((mon): mon is NonNullable<typeof mon> => Boolean(mon && mon.cardId === "cuc-bong-ma-quai" && !known.has(mon.uid)))).map((mon) => mon.uid);
+      if (born.length) {
+        setSpawnHold((now) => [...now, ...born]);
+        window.setTimeout(() => setSpawnHold((now) => now.filter((uid) => !born.includes(uid))), lead + LAND_MS + BOOM_PEAK_MS + 200);
       }
     }
     if (landing && shown) {
@@ -10842,6 +10856,7 @@ function PlayPage() {
             {drawPeek && !drawLeave && !drawShow.auto ? <HandPeek info={drawPeek} at={peekAt} onPick={setPeekAt} top={PEEK_TOP} /> : null}
           </div>
         ) : null}
+        {spawnHold.length ? <style>{spawnHold.map((uid) => `[data-uid="${uid}"] .field-unit`).join(", ")} {'{'} visibility: hidden; {'}'}</style> : null}
         {equipShow ? (
           <>
             <style>{`[data-uid="${equipShow.uid}"] .field-unit${equipShow.gearUid ? `, [data-uid="${equipShow.gearUid}"] .field-unit` : ""} { visibility: hidden; }`}</style>
