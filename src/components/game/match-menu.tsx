@@ -536,7 +536,7 @@ export function MatchMenu({
                 </div>
               </section>
               <section className="mm-card">
-                <h3>{tr("Mô tả khi chọn lá")}</h3>
+                <h3>{tr("Xem tác dụng lá khi chọn")}</h3>
                 <div className="mm-pair">
                   <button type="button" className={`mm-opt${pickDesc ? " is-on" : ""}`} onClick={() => togglePick(true)}>
                     {tr("Bật")}
