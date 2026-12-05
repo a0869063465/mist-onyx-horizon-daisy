@@ -8612,6 +8612,7 @@ function PlayPage() {
         ...trimHand.hand.map((id, index): PickCard => ({ key: `s:${index}`, face: <CardFace spellId={id} hand gems={trimHand.tolls?.[index] ? `${spellCard(id)?.gems ?? 0}+1` : undefined} /> })),
       ]
     : [];
+  const trimNote = (key: string) => pickNote(key.startsWith("r:") ? trimHand?.reserve[Number(key.slice(2))]?.id ?? "" : trimHand?.hand[Number(key.slice(2))] ?? "");
   const openerCards: OpenerCard[] = [
     ...you.reserve.filter((_, index) => index !== autoR).map((held, index): OpenerCard => {
       const card = monsterCard(held.id);
@@ -8789,6 +8790,10 @@ function PlayPage() {
           key={`prism:${prismAsk.index}`}
           title="Kính vạn hoa"
           sub="Chọn quái để sao chép, hoặc rút Harpie Lady"
+          note={(pick) => {
+            const mon = pick === PRISM_DRAW ? null : duel.players[viewer].field.find((unit) => unit?.uid === pick) ?? null;
+            return pickNote((mon ? prismBase(mon) : "my-dieu-nhan") ?? "");
+          }}
           cards={prismPicks(duel, viewer).map((pick): PickCard => {
             const mon = pick === PRISM_DRAW ? null : duel.players[viewer].field.find((unit) => unit?.uid === pick) ?? null;
             const base = mon ? prismBase(mon) : "my-dieu-nhan";
@@ -8863,6 +8868,7 @@ function PlayPage() {
           title="Gọi bầy"
           sub="Chọn 1 lá trên tay để bỏ"
           cards={trimCards}
+          note={trimNote}
           onConfirm={(pick) => apply(answerSangan(duel, pick))}
           onTimeout={() => apply(answerSangan(duel, null))}
         />
@@ -8872,6 +8878,7 @@ function PlayPage() {
           key={`sangan-summon:${sanganPick.uid}`}
           title="Gọi bầy"
           sub="Chọn 1 quái 1 sao để triệu hồi"
+          note={(key) => pickNote(you.reserve[Number(key)]?.id ?? "")}
           cards={sanganOptions.map(({ index }): PickCard => {
             const held = you.reserve[index]!;
             const card = monsterCard(held.id)!;
@@ -8901,6 +8908,7 @@ function PlayPage() {
           sub={`Chọn ${trimAsk.n} lá để bỏ`}
           need={trimAsk.n}
           cards={trimCards}
+          note={trimNote}
           onConfirm={(pick) => apply(answerTrim(duel, [pick]))}
           onPicks={(picks) => apply(answerTrim(duel, picks))}
           onTimeout={() => apply(answerTrim(duel, null))}
@@ -8913,6 +8921,7 @@ function PlayPage() {
           title="Giảo hoạt"
           sub="Chọn 1 lá phép của Harpie Lady"
           cards={wileAsk.picks.map((pick): PickCard => ({ key: pick, face: <CardFace spellId={WILE_CARDS[pick as keyof typeof WILE_CARDS]} hand /> }))}
+          note={(pick) => pickNote(WILE_CARDS[pick as keyof typeof WILE_CARDS] ?? "")}
           onConfirm={(pick) => apply(answerWile(duel, pick))}
           onTimeout={() => apply(answerWile(duel, null))}
         />
@@ -8994,6 +9003,7 @@ function PlayPage() {
           sub={`${rhinoCard.name} · ${rhinoMon?.row === "back" && rhinoAsk.slot >= 3 ? "Đứng hàng sau" : "Lên hàng trước"}`}
           foeSub={`${rhinoCard.name} tiến hoá…`}
           cards={[{ key: "form", face: <CardFace monster={rhinoCard} hand /> }]}
+          note={() => pickNote(rhinoCard.id)}
           onConfirm={() => apply(answerRhino(duel))}
           onTimeout={() => apply(answerRhino(duel))}
         />
@@ -10700,6 +10710,7 @@ function PlayPage() {
                   const held = onField ? null : you.reserve[Number(key.slice(2))];
                   return { key, face: <>{mini(mon?.cardId ?? held?.id ?? "", mon?.level ?? held?.saved?.level)}<span className="pk-tag">{tr(onField ? "Trên sân" : "Trên tay")}</span></> };
                 })}
+                note={(key) => pickNote(key.startsWith("f:") ? you.field.find((unit) => unit?.uid === key.slice(2))?.cardId ?? "" : you.reserve[Number(key.slice(2))]?.id ?? "")}
                 onConfirm={(key) => (foes.length ? setChaosEarlyAsk({ step: "target", offer: key }) : (setChaosEarlyAsk(null), setChaosLand({ early: { offer: key, target: null }, slot: null })))}
                 onCancel={() => setChaosEarlyAsk(null)}
                 onTimeout={() => setChaosEarlyAsk(null)}
@@ -10712,6 +10723,7 @@ function PlayPage() {
               title="Liên hoàn hắc thuật"
               sub="Chọn 1 quái thú đối thủ để Nhà ảo thuật hỗn mang tấn công khi xuất hiện"
               cards={foes.map((unit): PickCard => ({ key: unit.uid, face: mini(unit.cardId, unit.level) }))}
+              note={(uid) => pickNote(foes.find((unit) => unit.uid === uid)?.cardId ?? "")}
               onConfirm={(uid) => {
                 const offer = chaosEarlyAsk.offer!;
                 setChaosEarlyAsk(null);
