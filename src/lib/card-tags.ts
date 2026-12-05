@@ -221,3 +221,72 @@ export function taggedParts(line: string): Array<{ text: string; ink?: string }>
   if (last < line.length) out.push({ text: line.slice(last) });
   return out;
 }
+
+/**
+ * Kho cụm đã gắn nhãn (mức 3) dùng lại cho bảng mức 1 và 2 (chủ game 05/12): mọi cụm `{màu|chữ}` trong chữ lá đã duyệt,
+ * màu nào gặp nhiều nhất cho cụm đó thì lấy màu đó. Bỏ tên quái/skill/phép (bảng thông báo tự tô sẵn).
+ */
+const LEX_SKIP = new Set(["mon", "spell", "skill", "hide"]);
+let lexicon: Map<string, string> | null = null;
+let lexLongest = 0;
+function buildLexicon(): Map<string, string> {
+  const count = new Map<string, Map<string, number>>();
+  const feed = (line: string) => {
+    for (const hit of line.matchAll(/\{([a-z0-9]+)\|([^}]*)\}/g)) {
+      const ink = hit[1]!;
+      const phrase = (hit[2] ?? "").trim().toLowerCase();
+      if (LEX_SKIP.has(ink) || phrase.length < 3) continue;
+      const row = count.get(phrase) ?? new Map<string, number>();
+      row.set(ink, (row.get(ink) ?? 0) + 1);
+      count.set(phrase, row);
+    }
+  };
+  const feedSkill = (skill: TaggedSkill) => [...skill.lines, ...(skill.notes ?? [])].forEach(feed);
+  for (const skills of Object.values(TAGGED_MONSTERS)) Object.values(skills).forEach(feedSkill);
+  Object.values(TAGGED_SPELLS).forEach(feedSkill);
+  const out = new Map<string, string>();
+  for (const [phrase, row] of count) {
+    out.set(phrase, [...row].sort((a, b) => b[1] - a[1])[0]![0]);
+    lexLongest = Math.max(lexLongest, phrase.length);
+  }
+  return out;
+}
+
+/** Tô phần chữ còn thường theo kho cụm: khớp cụm dài nhất, đứng nguyên từ. Ink trả về là `t-<màu>` (lớp `ink-t-*`). */
+export function lexiconInk<T extends string>(parts: Array<{ text: string; ink?: T }>): Array<{ text: string; ink?: T | string }> {
+  if (!taggedOn()) return parts;
+  lexicon ??= buildLexicon();
+  const letter = (ch: string | undefined) => !!ch && /[\p{L}\p{N}]/u.test(ch);
+  const out: Array<{ text: string; ink?: T | string }> = [];
+  for (const part of parts) {
+    if (part.ink) {
+      out.push(part);
+      continue;
+    }
+    const low = part.text.toLowerCase();
+    let plain = "";
+    for (let at = 0; at < part.text.length; ) {
+      let hit = "";
+      if (!letter(part.text[at - 1])) {
+        for (let len = Math.min(lexLongest, part.text.length - at); len >= 3; len -= 1) {
+          const cand = low.slice(at, at + len);
+          if (lexicon.has(cand) && !letter(part.text[at + len])) {
+            hit = cand;
+            break;
+          }
+        }
+      }
+      if (!hit) {
+        plain += part.text[at];
+        at += 1;
+        continue;
+      }
+      if (plain) out.push({ text: plain });
+      plain = "";
+      out.push({ text: part.text.slice(at, at + hit.length), ink: `t-${lexicon.get(hit)}` });
+      at += hit.length;
+    }
+    if (plain) out.push({ text: plain });
+  }
+  return out;
+}

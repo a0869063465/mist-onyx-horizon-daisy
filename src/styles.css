@@ -15376,31 +15376,31 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 .act-note b.ink-ally { color: #22b04f; }
 .act-note b.ink-place { color: #d9a86c; }
 /* Chữ lá tô theo vai trò (src/lib/card-tags.ts, màu lấy từ sổ duyệt chữ lá). */
-:is(.msheet-desc, .hp-desc) b.ink-t-mon { color: #ff8a00; }
-:is(.msheet-desc, .hp-desc) b.ink-t-hide { color: #9a9a9a; }
-:is(.msheet-desc, .hp-desc) b.ink-t-spell { color: #ff4f93; }
-:is(.msheet-desc, .hp-desc) b.ink-t-skill { color: #3ec6ff; }
-:is(.msheet-desc, .hp-desc) b.ink-t-mana { color: #9ef4ff; }
-:is(.msheet-desc, .hp-desc) b.ink-t-atk, :is(.msheet-desc, .hp-desc) b.ink-t-foe { color: #ff4d4d; }
-:is(.msheet-desc, .hp-desc) b.ink-t-phys { color: #ffe14a; }
-:is(.msheet-desc, .hp-desc) b.ink-t-ward { color: #c084fc; }
-:is(.msheet-desc, .hp-desc) b.ink-t-tru { color: #d6d6d6; }
-:is(.msheet-desc, .hp-desc) b.ink-t-star1 { color: #3ddc6a; }
-:is(.msheet-desc, .hp-desc) b.ink-t-star2 { color: #ffe14a; }
-:is(.msheet-desc, .hp-desc) b.ink-t-star3 { color: #ff3b3b; }
-:is(.msheet-desc, .hp-desc) b.ink-t-star4 { color: #b44dff; }
-:is(.msheet-desc, .hp-desc) b.ink-t-turn { color: #ff7a1a; }
-:is(.msheet-desc, .hp-desc) b.ink-t-def { color: #ffbe0b; }
-:is(.msheet-desc, .hp-desc) b.ink-t-mdef { color: #c084fc; }
-:is(.msheet-desc, .hp-desc) b.ink-t-hp { color: #3ddc6a; }
-:is(.msheet-desc, .hp-desc) b.ink-t-evo { color: #ff7ad9; }
-:is(.msheet-desc, .hp-desc) b.ink-t-blood { color: #ff3b3b; }
-:is(.msheet-desc, .hp-desc) b.ink-t-clean { color: #6fb6ff; }
-:is(.msheet-desc, .hp-desc) b.ink-t-mute { color: #c3c8d2; }
-:is(.msheet-desc, .hp-desc) b.ink-t-act { color: #ffd43b; }
-:is(.msheet-desc, .hp-desc) b.ink-t-ally { color: #22b04f; }
-:is(.msheet-desc, .hp-desc) b.ink-t-place { color: #d9a86c; }
-:is(.msheet-desc, .hp-desc) b[class*="ink-t-"] { font-weight: 700; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-mon { color: #ff8a00; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-hide { color: #9a9a9a; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-spell { color: #ff4f93; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-skill { color: #3ec6ff; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-mana { color: #9ef4ff; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-atk, :is(.msheet-desc, .hp-desc, .act-note) b.ink-t-foe { color: #ff4d4d; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-phys { color: #ffe14a; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-ward { color: #c084fc; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-tru { color: #d6d6d6; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-star1 { color: #3ddc6a; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-star2 { color: #ffe14a; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-star3 { color: #ff3b3b; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-star4 { color: #b44dff; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-turn { color: #ff7a1a; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-def { color: #ffbe0b; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-mdef { color: #c084fc; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-hp { color: #3ddc6a; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-evo { color: #ff7ad9; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-blood { color: #ff3b3b; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-clean { color: #6fb6ff; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-mute { color: #c3c8d2; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-act { color: #ffd43b; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-ally { color: #22b04f; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-place { color: #d9a86c; }
+:is(.msheet-desc, .hp-desc, .act-note) b[class*="ink-t-"] { font-weight: 700; }
 
 /* Bố cục chữ lá tô theo vai trò: như sổ duyệt (chữ trắng, mỗi câu một dòng có chấm thoi vàng, Lưu ý ở khung riêng). */
 .msheet-desc .tagged-body { margin-top: 0.35rem; font-size: 1.02em; line-height: 1.42; color: #e8edf9; }
