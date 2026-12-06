@@ -15431,6 +15431,6 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 .pk .pk-hint { margin: calc(0.6 * var(--cqh)) 0 0; text-align: center; font-size: calc(3.4 * var(--cqw)); color: rgb(241 226 184 / 0.75); }
 
 /* Mô tả tinh gọn mức 1 (chủ game 06/12): khung trống dưới tên + sao, giống chữ mô tả bên dưới (chấm thoi vàng). */
-.msheet-brief { list-style: none; margin: 0.45rem 0 0; padding: 0; display: grid; gap: 0.45rem; font-size: 0.84rem; line-height: 1.42; color: #e8edf9; text-align: left; }
+.msheet-brief { list-style: none; margin: 0.45rem 0 0; padding: 0.55rem 0.7rem 0.6rem; display: grid; gap: 0.45rem; font-size: 0.84rem; line-height: 1.42; color: #e8edf9; text-align: left; border-radius: 0.75rem; background: linear-gradient(180deg, rgba(6, 9, 15, 0.92), rgba(16, 22, 34, 0.92)); box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.75), inset 0 0 0 1px rgba(233, 196, 106, 0.35), 0 1px 0 rgba(255, 255, 255, 0.06); }
 .msheet-brief li { position: relative; padding-left: 1.25rem; }
 .msheet-brief li::before { content: ""; position: absolute; left: 0.2rem; top: 0.55em; width: 0.45rem; height: 0.45rem; background: #ffd43b; transform: rotate(45deg); }

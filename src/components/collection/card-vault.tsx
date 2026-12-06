@@ -110,7 +110,8 @@ export function CardVault() {
 
   const filterCount = filter.types.length + filter.stars.length + filter.kinds.length + filter.tiers.length + (filter.monsters && filter.spells ? 0 : 1);
   // Not owned: the lock; got from a pack or bought: Giám định; the default deck's and forms: nothing.
-  const lock = (id: string) => (forms.has(id) ? null : !owned.has(id) ? <LockBox /> : null);
+  // Chủ game 06/12: bỏ ô Giám định (ổ khoá "Chưa có lá này") khỏi bảng lá; chỗ đó dành cho mô tả tinh gọn.
+  const lock = (_id: string) => null;
   const badge = (id: string) => <RarityBadge id={id} />;
 
   function flip(next: Exclude<Panel, null>) {
