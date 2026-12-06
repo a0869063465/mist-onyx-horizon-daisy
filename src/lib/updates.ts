@@ -1320,6 +1320,7 @@ export const PENDING_NOTES: string[] = [
   "Thêm phép Tẩy não: phép chậm 1 mana, lấy 1 quái thú dưới 4 sao của đối thủ về sân bạn tới hết lượt chung, quái từ 4 sao trả thêm 1 mana mỗi sao. Quái bị tẩy não chết thì vào mộ chủ gốc.",
   "Đổi tranh lá Triệu hồi ác ma sang hình mới.",
   "Giáp thú địa lôi: mỗi lớp Siêu giáp tan đúng hạn giờ cho 1 mana vào mộ mana (trước là 2).",
+  "Giáp thú địa lôi: hết lượt mà chưa hành động thì tự kích Siêu giáp như khi bạn tự bấm.",
 ];
 
 function remarkOf(notes: string[]) {

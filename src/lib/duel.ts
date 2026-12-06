@@ -13838,7 +13838,7 @@ function endTurnCore(state: Duel): Duel {
   if (state.step !== "main" || state.winner || state.recall) return state;
   const waiting = needUpkeep(state);
   if (waiting) return waiting;
-  state = meadowHeal(releaseLegend({ ...state, echo: null, last: null }));
+  state = autoCoat(meadowHeal(releaseLegend({ ...state, echo: null, last: null })));
   const side = state.turn;
   const foe = (1 - side) as Side;
   const vowHeals: { uid: string; n: number }[] = [];
@@ -17787,6 +17787,31 @@ function castVolt(state: Duel, side: Side, mon: FieldMon, targetUid: string | nu
   const name = castName(mon.cardId, skillIndex);
   const noted = note(next, `${name} gây ${dealt} sát thương phép lên ${cardOf(victim).name}.`, "spell");
   return { ...noted, skill: { id: mon.cardId, index: skillIndex, aim: real, hits: [real], vols: [dealt] } };
+}
+
+/**
+ * Tự kích Siêu giáp (chủ game 06/12): hết lượt chung, Giáp thú địa lôi chưa hành động (không đánh, skill, chặn, Trả đòn,
+ * chưa tự bấm Siêu giáp) và còn dùng được skill thì tự bọc 1 lớp, y như người chơi bấm. Chạy trước `coatTick` nên lớp mới
+ * bớt luôn 1 lượt lúc chuyển lượt. Choáng, khoá, Cấm, Giải giới, trong mũ, đang khoá dung hợp thì không kích.
+ */
+function coatIdle(mon: FieldMon | null): mon is FieldMon {
+  return Boolean(
+    mon && mon.cardId === GIAP && mon.hp > 0 && !mon.copy && !mon.dim && !mon.used && !mon.cage && !numb(mon) && !barred(mon) && mon.stun <= 0 && (mon.path ?? 0) === 0 && mon.fuseRest == null,
+  );
+}
+
+function autoCoat(state: Duel): Duel {
+  let next = state;
+  for (const side of [0, 1] as const) {
+    for (const mon of state.players[side].field) {
+      if (!coatIdle(mon)) continue;
+      const live = next.players[side].field.find((unit) => unit?.uid === mon.uid) ?? null;
+      if (!coatIdle(live)) continue;
+      next = castCoat(next, live, 0);
+      flashMon(live.uid);
+    }
+  }
+  return next;
 }
 
 /** Giáp thú địa lôi vừa ra đòn tấn công (đánh thường, skill, trả đòn; Siêu giáp không tính): mất hết công tích điện. */
