@@ -28,7 +28,7 @@ Màu (nhãn `{màu|cụm}`): hành động `act` vàng; phe địch `foe` đỏ;
 ## Lô 4 (Claude đề xuất, chủ game "làm cả lô" = duyệt; lá 5 chưa chọn)
 - `bay-thu`: {act|Tiêu diệt} quái thú địch máu dưới 4 khi nó {act|được triệu hồi} hoặc {act|tấn công}
 - `hop-ma-thuat`: {act|Hoán đổi} vị trí quái thú đồng minh bị nhắm với {foe|1 quái thú địch} đến hết lượt
-- `suoi-nguon-sinh-menh`: {act|Hồi} {sheet-hp|1 máu} và {act|tăng} {sheet-hp|2 máu tối đa} cho {ally|1 đồng minh}, rồi rút 1 lá
+- `suoi-nguon-sinh-menh`: {act|Hồi} {sheet-hp|1 máu} và {act|tăng} {sheet-hp|2 máu tối đa} cho {ally|1 đồng minh}
 - `guong-phong-ho`: {act|Chặn} đòn giáp lá cà và {act|cướp} 1/2 chỉ số của {foe|quái thú đang tấn công}
 
 ## Lô 5: 20 lá phép (Claude đề xuất, chủ game sửa 7 dòng, còn lại duyệt)
@@ -52,3 +52,17 @@ Màu (nhãn `{màu|cụm}`): hành động `act` vàng; phe địch `foe` đỏ;
 - `kinh-van-hoa`: {act|Tạo bản sao} {ally|1 quái thú đồng minh} với {sheet-hp|1 máu}, hoặc {act|rút} 1 lá Harpie Lady
 - `giap-va-vuot`: {act|Huỷ} đòn đánh thường nhắm vào 1 quái thú, {act|tăng} {sheet-def|1 thủ} và {act|cho} nó {act|trả đòn} phép ngay
 - `me-hoac`: {act|Kích động} {foe|1 quái thú địch} {act|tấn công} 1 {ally|quái thú đồng minh}
+
+## Lô 6: 10 lá phép (Claude đề xuất, chủ game sửa Mũ ảo thuật, Đòn cuối cùng, Con mắt, Mũi tên phá phép)
+Chủ game 06/12: BỎ hết 9 lá môi trường (Biển sâu, Thảo nguyên, Đất đá, Núi, Rừng rậm, Bóng tối, Cứ địa máy móc, Thánh địa thiên sứ, Núi dung nham): không viết mức 1 cho lá môi trường.
+- `sam-set-tan-the`: {act|Gây} sát thương chuẩn lên {foe|mọi quái thú địch}
+- `virus-an-mon`: {act|Ăn mòn} dần quái thú cấp cao trong bộ bài {foe|đối thủ}
+- `mu-ma-phap`: {act|Úp mũ} lên quái thú bị nhắm và tối đa 3 quái khác để {act|giấu} chúng đi
+- `don-cuoi-cung`: {act|Trả đòn} {foe|quái thú địch} vừa hạ quái của bạn
+- `con-mat-thau-su-that`: {act|Lật ngửa} mọi lá của {foe|đối thủ}
+- `roi-dien`: {act|Huỷ} đòn skill nhắm đồng minh, {act|tăng} {sheet-atk|1 công} cho nó và {act|trả đòn} ngay
+- `bao-ho`: {act|Ban khiên phép} cho {ally|1 đồng minh}
+- `dau-an-phuong-hoang`: {act|Rút} {ally|1 quái thú mạnh nhất bộ bài} dưới dạng Tan rã
+- `mui-ten-pha-phep`: {act|Chuyển} phép đang nhắm vào bạn sang {foe|đối thủ}
+- `bi-kip-ma-thuat`: {act|Tăng} 3 sát thương phép cho kỹ năng gây sát thương kế tiếp của {ally|1 quái đồng minh}
+Chưa tô màu: "sát thương chuẩn", "sát thương phép" (chưa có quy tắc). Đã bỏ phần "rút 1 lá" phụ ở Con mắt và Suối nguồn; "rút" là hành động chính (Dấu ấn phượng hoàng, Kính vạn hoa, Thu hồi) thì giữ.
