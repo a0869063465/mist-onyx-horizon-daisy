@@ -7333,6 +7333,7 @@ button.watch-back {
 .msheet-desc b.ink-sheet-turn,
 .msheet-desc b.ink-sheet-atk { color: #ff7a1a; }
 .msheet-desc b.ink-sheet-blood { color: #ff3b3b; }
+.msheet-desc b.ink-sheet-act { color: #ffd43b; }
 .msheet-desc b.ink-sheet-def { color: #ffbe0b; }
 .msheet-desc b.ink-sheet-mdef { color: #c084fc; }
 .msheet-desc b.ink-sheet-guard {
@@ -14392,6 +14393,13 @@ img, video, canvas, svg { -webkit-user-drag: none; user-drag: none; }
 .an-btns { display: flex; gap: 0.6rem; margin-top: 0.55rem; padding: 0 0.3rem; }
 /* Bảng chỉ có OK: nút cỡ bằng một nút trong bảng OK/Huỷ, nằm giữa. */
 .an-btns.is-solo { justify-content: center; }
+/* Bảng hỏi chung: ba lựa chọn trở lên xếp dọc như menu bấm quái; bảng báo mana nền đỏ. */
+.an-btns.is-list { flex-direction: column; }
+.an-btns.is-list .an-btn { display: flex; align-items: center; justify-content: flex-start; gap: 0.6rem; padding: 0.3rem 0.7rem; }
+.an-btns.is-list .an-gem { position: relative; width: 2rem; height: 2rem; flex: none; }
+.an-btn:disabled { opacity: 0.45; }
+.an-btn.is-on { border-color: #f4dc98; background: linear-gradient(180deg, #6a5a2a, #3d3216); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 0 #000, 0 0 0.6rem rgba(255, 205, 110, 0.45); }
+.act-note.is-board.is-mana { background: linear-gradient(180deg, #8c2f2f, #5a1a1a); border-color: #ff9a8c; }
 .an-btns.is-solo .an-btn { flex: 0 0 calc(50% - 0.3rem); }
 .an-btn {
   flex: 1;
@@ -14863,6 +14871,7 @@ html[data-flatfx] .turn-sword video { mix-blend-mode: screen; }
 .act-note.is-ask b.ink-sheet-mdef { color: #c084fc; }
 .act-note.is-ask b.ink-sheet-hp { color: #3ddc6a; }
 .act-note.is-ask b.ink-sheet-blood { color: #ff3b3b; }
+.act-note b.ink-sheet-act { color: #ffd43b; }
 .act-note.is-ask b.ink-sheet-clean { color: #6fb6ff; }
 .act-note.is-ask b.ink-mana { color: #9ef4ff; }
 
@@ -15357,32 +15366,46 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 .act-note b.ink-star3 { color: #ff3b3b; }
 .act-note b.ink-star4 { color: #b44dff; }
 .act-note b[class^="ink-"] { font-weight: inherit; }
+/* Mức 1 và 2 tô cùng màu vai trò như chữ lá mức 3 (chủ game 05/12): cùng màu `.ink-t-*` bên dưới, cho bảng xác nhận và bảng chọn lá. */
+.act-note b.ink-mana { color: #9ef4ff; }
+.act-note b.ink-turn, .act-note b.ink-sheet-turn, .act-note b.ink-sheet-atk { color: #ff7a1a; }
+.act-note b.ink-def, .act-note b.ink-sheet-def { color: #ffbe0b; }
+.act-note b.ink-mdef, .act-note b.ink-sheet-mdef { color: #c084fc; }
+.act-note b.ink-hp, .act-note b.ink-sheet-hp { color: #3ddc6a; }
+.act-note b.ink-evo, .act-note b.ink-sheet-evo { color: #ff7ad9; }
+.act-note b.ink-blood, .act-note b.ink-sheet-blood { color: #ff3b3b; }
+.act-note b.ink-clean, .act-note b.ink-sheet-clean { color: #6fb6ff; }
+.act-note b.ink-mute, .act-note b.ink-sheet-mute { color: #c3c8d2; }
+.act-note b.ink-foe { color: #ff4d4d; }
+.act-note b.ink-act { color: #ffd43b; }
+.act-note b.ink-ally { color: #22b04f; }
+.act-note b.ink-place { color: #d9a86c; }
 /* Chữ lá tô theo vai trò (src/lib/card-tags.ts, màu lấy từ sổ duyệt chữ lá). */
-:is(.msheet-desc, .hp-desc) b.ink-t-mon { color: #ff8a00; }
-:is(.msheet-desc, .hp-desc) b.ink-t-hide { color: #9a9a9a; }
-:is(.msheet-desc, .hp-desc) b.ink-t-spell { color: #ff4f93; }
-:is(.msheet-desc, .hp-desc) b.ink-t-skill { color: #3ec6ff; }
-:is(.msheet-desc, .hp-desc) b.ink-t-mana { color: #9ef4ff; }
-:is(.msheet-desc, .hp-desc) b.ink-t-atk, :is(.msheet-desc, .hp-desc) b.ink-t-foe { color: #ff4d4d; }
-:is(.msheet-desc, .hp-desc) b.ink-t-phys { color: #ffe14a; }
-:is(.msheet-desc, .hp-desc) b.ink-t-ward { color: #c084fc; }
-:is(.msheet-desc, .hp-desc) b.ink-t-tru { color: #d6d6d6; }
-:is(.msheet-desc, .hp-desc) b.ink-t-star1 { color: #3ddc6a; }
-:is(.msheet-desc, .hp-desc) b.ink-t-star2 { color: #ffe14a; }
-:is(.msheet-desc, .hp-desc) b.ink-t-star3 { color: #ff3b3b; }
-:is(.msheet-desc, .hp-desc) b.ink-t-star4 { color: #b44dff; }
-:is(.msheet-desc, .hp-desc) b.ink-t-turn { color: #ff7a1a; }
-:is(.msheet-desc, .hp-desc) b.ink-t-def { color: #ffbe0b; }
-:is(.msheet-desc, .hp-desc) b.ink-t-mdef { color: #c084fc; }
-:is(.msheet-desc, .hp-desc) b.ink-t-hp { color: #3ddc6a; }
-:is(.msheet-desc, .hp-desc) b.ink-t-evo { color: #ff7ad9; }
-:is(.msheet-desc, .hp-desc) b.ink-t-blood { color: #ff3b3b; }
-:is(.msheet-desc, .hp-desc) b.ink-t-clean { color: #6fb6ff; }
-:is(.msheet-desc, .hp-desc) b.ink-t-mute { color: #c3c8d2; }
-:is(.msheet-desc, .hp-desc) b.ink-t-act { color: #ffd43b; }
-:is(.msheet-desc, .hp-desc) b.ink-t-ally { color: #22b04f; }
-:is(.msheet-desc, .hp-desc) b.ink-t-place { color: #d9a86c; }
-:is(.msheet-desc, .hp-desc) b[class*="ink-t-"] { font-weight: 700; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-mon { color: #ff8a00; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-hide { color: #9a9a9a; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-spell { color: #ff4f93; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-skill { color: #3ec6ff; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-mana { color: #9ef4ff; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-atk, :is(.msheet-desc, .hp-desc, .act-note) b.ink-t-foe { color: #ff4d4d; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-phys { color: #ffe14a; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-ward { color: #c084fc; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-tru { color: #d6d6d6; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-star1 { color: #3ddc6a; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-star2 { color: #ffe14a; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-star3 { color: #ff3b3b; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-star4 { color: #b44dff; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-turn { color: #ff7a1a; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-def { color: #ffbe0b; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-mdef { color: #c084fc; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-hp { color: #3ddc6a; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-evo { color: #ff7ad9; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-blood { color: #ff3b3b; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-clean { color: #6fb6ff; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-mute { color: #c3c8d2; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-act { color: #ffd43b; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-ally { color: #22b04f; }
+:is(.msheet-desc, .hp-desc, .act-note) b.ink-t-place { color: #d9a86c; }
+:is(.msheet-desc, .hp-desc, .act-note) b[class*="ink-t-"] { font-weight: 700; }
 
 /* Bố cục chữ lá tô theo vai trò: như sổ duyệt (chữ trắng, mỗi câu một dòng có chấm thoi vàng, Lưu ý ở khung riêng). */
 .msheet-desc .tagged-body { margin-top: 0.35rem; font-size: 1.02em; line-height: 1.42; color: #e8edf9; }

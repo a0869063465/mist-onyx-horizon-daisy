@@ -25,6 +25,13 @@ t("Máy (phe 1) không bị hỏi, lượt nhường bình thường", () => {
   const flip = { ...s0, mode: "ai", turn: 1, live: 1, round: 1, players: [s0.players[1], s0.players[0]] };
   const c = pass(D.useSkill(flip, "k", "d", 0)); assert.equal(c.echo, null); assert.equal(c.turn, 0);
 });
+t("Có Lính chiến đá khổng lồ: Truy cùng diệt tận và Đòn cuối chỉ nhắm được nó", () => {
+  const g = { ...a, players: a.players.map((p, i) => (i === 1 ? { ...p, field: f([mon("w", "phu-thuy-ti-hon", 0), mon("s", "linh-chien-da-khong-lo", 1)]) } : p)) };
+  const no = D.swordFollow(g, "w"); assert.equal(no.echo, "k"); assert.equal(no.players[1].field[0].hp, g.players[1].field[0].hp);
+  const yes = pass(D.swordFollow(g, "s")); assert.equal(yes.echo, null); assert.equal(yes.last, "k");
+  const g2 = { ...yes, players: yes.players.map((p, i) => (i === 1 ? { ...p, field: f([mon("w", "phu-thuy-ti-hon", 0), mon("s", "linh-chien-da-khong-lo", 1)]) } : p)) };
+  assert.equal(D.swordLast(g2, "w").last, "k");
+});
 await server.close();
 console.log(failed ? `${failed} lỗi` : "OK");
 process.exit(failed ? 1 : 0);

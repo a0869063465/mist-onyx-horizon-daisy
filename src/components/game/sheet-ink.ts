@@ -1,6 +1,7 @@
 type Ink =
   | "sheet-turn"
   | "sheet-blood"
+  | "sheet-act"
   | "sheet-atk"
   | "sheet-def"
   | "sheet-mdef"
@@ -28,7 +29,7 @@ const END = String.raw`(?![\p{L}])`;
 const RULES: Array<{ ink: Ink; re: RegExp }> = (
   [
     { ink: "sheet-turn", re: String.raw`\d+\s*lượt` },
-    { ink: "sheet-blood", re: String.raw`hiến tế(?:\s+linh hồn)?` },
+    { ink: "sheet-act", re: String.raw`hiến tế(?:\s+linh hồn)?` },
     { ink: "sheet-guard", re: String.raw`${NUM}phòng ngự` },
     { ink: "sheet-mdef", re: String.raw`${NUM}thủ phép${AFTER}` },
     { ink: "sheet-def", re: String.raw`(?<!(?:đối|phòng)\s)${NUM}thủ(?!\s*phép)${AFTER}` },

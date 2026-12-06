@@ -10,6 +10,7 @@ import { AegisBreak, AegisHold, HolyBlast, HolyHold, BoltBurst, BoomBlast, BuffB
 import { ArenaFx } from "@/components/game/arena-fx";
 import { artSrc, fakeMonsterCard, FORMS, isStill, MONSTERS, monsterCard, SPELLS, SPRING, SPRING_WORN, TOME, TOME_WORN, spellCard, spellCard as spellCardOf, spellSrc, type MonsterCard } from "@/lib/catalog";
 import { askLabel, attackLabel, chipLabel, MONSTER_CHIPS } from "@/lib/card-edits";
+import { askTagged } from "@/lib/card-tags";
 import { aimTorch, lightTorch, type TorchBox, type TorchState } from "@/lib/torch";
 import { blueStart, boardAspect, boardCut, boardRatio, byBoard, planCut, redEnd, rh, ry, sameCut, setBoardCut, NO_CUT, type BoardCut } from "@/lib/board-cut";
 import { fieldBindsFor } from "@/lib/field-chips";
@@ -64,7 +65,7 @@ import { CardBurn, type BurnRect } from "@/components/game/card-burn";
 import { CardDust } from "@/components/game/card-dust";
 import { CardShow } from "@/components/game/card-show";
 import { pickFly, PICK_FLY_MS } from "@/components/game/pick-panel";
-import { ConfirmNote, FoeNote, type NoteHead } from "@/components/game/act-notes";
+import { AskBoard, ConfirmNote, FoeNote, type NoteHead } from "@/components/game/act-notes";
 import { confirmOn, setConfirmOn } from "@/lib/confirm-ask";
 import { CastShow } from "@/components/game/cast-show";
 import { CardShatter, SHATTER_BURST, SHATTER_MS } from "@/components/game/card-shatter";
@@ -735,6 +736,19 @@ function savedSeat(): "host" | "guest" | null {
 /** Bộ bài của một bên lúc vào trận, để ghi vào hồ sơ. */
 function deckOf(face: import("@/lib/duel").DuelFace | undefined) {
   return face?.cards ? { monsters: [...face.cards.monsters], spells: [...face.cards.spells], name: face.deck ?? null, cover: face.cover ?? null } : undefined;
+}
+
+/** Đầu bảng hỏi kiểu bảng tóm tắt: tên + tranh quái (nếu có). */
+function askHead(name: string, cardId?: string | null): NoteHead {
+  return { name: tr(name), tone: SKILL_GLOW.active, art: cardId ? artSrc(cardId) : null, who: cardId ? tr("Quái thú") : undefined };
+}
+/** Chữ hỏi tô màu theo bảng thông báo và nhãn vai trò. */
+function askInk(text: string) {
+  return (
+    <p className="ink-skill">
+      <CopyText text={askTagged(text)} firstTitle={false} inked />
+    </p>
+  );
 }
 
 const TEST_DUEL_KEY = "clash-test-duel";
@@ -2329,7 +2343,6 @@ function PlayPage() {
   /** A target to fire at once the aim picked from the drop list is in place. */
   const fireAfter = useRef<string | null>(null);
   /** Skill nhiều mục tiêu (chủ game 10/11): no tap or press on the next target within 2 s, the list of targets shows. */
-  const [alsoPanel, setAlsoPanel] = useState(false);
   /**
    * Chọn mục tiêu bằng 4 mũi tên (chủ game 10/11): with Tấn công or a skill on, the target lit for the arrows and the OK
    * on the caster's card (nearest the caster at first), and the caster's card on screen.
@@ -2661,6 +2674,22 @@ function PlayPage() {
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [swordAsking]);
+  // Phản đòn / Phục kích / Đàm phán: bảng hướng dẫn một lần khi bước chọn mở, rồi chọn thẳng trên sân.
+  const directGuide = reflectPick ? "reflect" : ambushPick ? "ambush" : duel?.parley && duel.step === "main" ? `parley:${duel.parley.step}` : null;
+  useEffect(() => {
+    if (!directGuide || !duel) return;
+    const spellId = directGuide === "reflect" ? "la-chan-phan-don" : directGuide === "ambush" ? "phuc-kich" : null;
+    const card = spellId ? spellCard(spellId) : undefined;
+    const lunge = duel.parley?.step === "pick-lunger" || duel.parley?.step === "pick-lunger2";
+    const text = directGuide === "reflect" ? "Chọn 1 kẻ địch để phản đòn." : directGuide === "ambush" ? "Đòn đã bị chặn. Chọn 1 quái của bạn để đánh lại." : lunge ? "Chọn 1 quái của bạn để lao vào." : "Chọn 1 quái của bạn để chịu đòn.";
+    playUi("select");
+    setPickGuide({
+      head: card ? { name: card.name, tone: speedTone(card.id), art: spellSrc(card.id), who: tr("Phép") } : { name: tr("Đàm phán"), tone: "#ffd27a" },
+      lines: [text],
+      go: () => undefined,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [directGuide]);
   const [wait, setWait] = useState("");
   /** Xem trận của bạn bè (chủ game 31/10): ID bạn đó; trận chỉ để xem, không bấm được gì. */
   const [watch, setWatch] = useState<{ friend: string; over: boolean } | null>(null);
@@ -5151,10 +5180,9 @@ function PlayPage() {
   }, [aim]);
   // Chọn nốt mục tiêu (chủ game 10/11): a quick tap or a press-and-slide picks it; nothing right within 2 s, the list shows.
   useEffect(() => {
-    setAlsoPanel(false);
     if (aim?.kind !== "skill" || !aim.also) return;
     const timer = window.setTimeout(() => {
-      if (!pressing.current) setAlsoPanel(true);
+      if (!pressing.current) askPick("Chọn mục tiêu tiếp theo.");
     }, 2000);
     return () => window.clearTimeout(timer);
   }, [aim]);
@@ -5347,6 +5375,44 @@ function PlayPage() {
         return foe.field.flatMap((unit) => (unit && unit.hp > 0 && (walls.length === 0 || walls.includes(unit.uid)) ? [unit.uid] : []));
       })()
     : [];
+  const directPick: DirectPick | null = !mine
+    ? null
+    : swordUid
+      ? { side: (1 - viewer) as Side, uids: swordFoes, caster: swordUid, pick: (uid) => apply(duel.echo ? swordFollow(duel, uid) : swordLast(duel, uid)), none: { label: "Không", go: () => apply(duel.echo ? swordFollow(duel, null) : swordLast(duel, null)) } }
+      : reflectPick
+        ? (() => {
+            const side = (duel.hold ? 1 - duel.hold.priority : duel.turn) as Side;
+            return {
+              side,
+              uids: duel.players[side].field.flatMap((unit) => (unit ? [unit.uid] : [])),
+              caster: "",
+              pick: (uid: string) => {
+                const next = castSpell(duel, reflectPick.index, uid);
+                setReflectPick(null);
+                apply(next);
+              },
+            };
+          })()
+        : ambushPick
+          ? {
+              side: viewer,
+              uids: you.field.flatMap((unit) => (unit && unit.stun === 0 && (unit.chain ?? 0) === 0 && unit.cardId !== "chan-ken" && unit.cardId !== "ken-ngai" ? [unit.uid] : [])),
+              caster: "",
+              pick: (uid) => {
+                const next = castSpell(duel, ambushPick.index, uid);
+                setAmbushPick(null);
+                apply(next);
+              },
+            }
+          : duel.parley && duel.step === "main" && parleyPicker(duel) === viewer
+            ? {
+                side: viewer,
+                uids: you.field.flatMap((unit) => (unit && unit.hp > 0 && unit.cardId !== "mu" && !(duel.parley?.kind === "mystic" && duel.parley.step === "pick-victim" && unit.uid === duel.parley.queen) ? [unit.uid] : [])),
+                caster: "",
+                pick: (uid) => apply(pickParley(duel, uid)),
+                ...(duel.parley.kind === "mystic" && duel.parley.step === "pick-victim" ? { none: { label: "Người chơi", go: () => apply(pickParley(duel, "face")) } } : {}),
+              }
+            : null;
   /** Mô tả tóm tắt của một lá cho bảng chọn (chủ game 04/12): phép = dòng tóm tắt của phép; quái = dòng tóm tắt từng skill đã có. Không có thì không hiện. */
   function pickNote(id: string): PickNote[] | null {
     if (!duel) return null;
@@ -5367,7 +5433,7 @@ function PlayPage() {
     });
     return rows.length ? rows : null;
   }
-  const picking = Boolean(swordUid || (aim && aim.kind !== "unit" && aim.kind !== "menu" && aim.kind !== "skill-info" && aim.kind !== "cast" && aim.kind !== "innate") || blockLockPick || vowAsk || hornAsk || knightAsk || chronoAsk || digPick);
+  const picking = Boolean(directPick || (aim && aim.kind !== "unit" && aim.kind !== "menu" && aim.kind !== "skill-info" && aim.kind !== "cast" && aim.kind !== "innate") || blockLockPick || vowAsk || hornAsk || knightAsk || chronoAsk || digPick);
   /** Hộp ma thuật: the card becomes an icon in the middle; pick the ally struck (when several are), then the enemy. */
   /** Mũi tên phá phép (chủ game 03/12): bảng hướng dẫn nói rõ phép nào đang bị đổi, rồi chọn điểm cuối (quái đối thủ sáng). */
   function startArrow(index: number) {
@@ -6400,12 +6466,12 @@ function PlayPage() {
       return plan;
     }
     if (cache.duel === duel && cache.aim === aim && cache.uid === uid) return cache.plan;
-    if (swordUid) {
+    if (directPick) {
       const keys = new Set<string>();
-      foe.field.forEach((mon, slot) => {
-        if (mon && swordFoes.includes(mon.uid)) keys.add(`${(1 - viewer) as Side}-${slot}`);
+      duel.players[directPick.side].field.forEach((mon, slot) => {
+        if (mon && directPick.uids.includes(mon.uid)) keys.add(`${directPick.side}-${slot}`);
       });
-      return { keys, foe: true, you: false, caster: swordUid };
+      return { keys, foe: directPick.side !== viewer, you: directPick.side === viewer, caster: directPick.caster };
     }
     if (cast) {
       // Phép có mục tiêu (V8B): only the monsters it can take glow; the others on its side are marked as not pickable.
@@ -6435,7 +6501,7 @@ function PlayPage() {
 
   /** Đang chọn Lắp ghép mà quái này không phải Long thần hoàn hợp lệ: không sáng, không bấm được. */
   // Chọn mục tiêu (đánh thường, skill, phép; chủ game 02/12): tối cả sân, chỉ mục tiêu chọn được còn sáng.
-  const spotOn = Boolean(duel) && (Boolean(swordUid) || aim?.kind === "attack" || aim?.kind === "skill" || aim?.kind === "spell" || aim?.kind === "spirit" || drag?.kind === "unit" || (drag?.kind === "spell" && Boolean(spellAimOf(drag.spellId))));
+  const spotOn = Boolean(duel) && (Boolean(directPick) || aim?.kind === "attack" || aim?.kind === "skill" || aim?.kind === "spell" || aim?.kind === "spirit" || drag?.kind === "unit" || (drag?.kind === "spell" && Boolean(spellAimOf(drag.spellId))));
   function dockMiss(uid: string): boolean {
     if (!duel || aim?.kind !== "skill" || aim.index !== 1) return false;
     const caster = you.field.find((unit) => unit?.uid === aim.uid);
@@ -7373,8 +7439,8 @@ function PlayPage() {
       if (side !== viewer && blockLockChoices(duel, blockLockPick.uid).includes(mon.uid)) pickBlockLock(mon.uid);
       return;
     }
-    if (swordUid) {
-      if (side !== viewer && swordFoes.includes(mon.uid)) apply(duel.echo ? swordFollow(duel, mon.uid) : swordLast(duel, mon.uid));
+    if (directPick) {
+      if (side === directPick.side && directPick.uids.includes(mon.uid)) directPick.pick(mon.uid);
       return;
     }
     if (side === viewer) turnOneHint();
@@ -8683,6 +8749,7 @@ function PlayPage() {
         ...trimHand.hand.map((id, index): PickCard => ({ key: `s:${index}`, face: <CardFace spellId={id} hand gems={trimHand.tolls?.[index] ? `${spellCard(id)?.gems ?? 0}+1` : undefined} /> })),
       ]
     : [];
+  const trimNote = (key: string) => pickNote(key.startsWith("r:") ? trimHand?.reserve[Number(key.slice(2))]?.id ?? "" : trimHand?.hand[Number(key.slice(2))] ?? "");
   const openerCards: OpenerCard[] = [
     ...you.reserve.filter((_, index) => index !== autoR).map((held, index): OpenerCard => {
       const card = monsterCard(held.id);
@@ -8860,6 +8927,10 @@ function PlayPage() {
           key={`prism:${prismAsk.index}`}
           title="Kính vạn hoa"
           sub="Chọn quái để sao chép, hoặc rút Harpie Lady"
+          note={(pick) => {
+            const mon = pick === PRISM_DRAW ? null : duel.players[viewer].field.find((unit) => unit?.uid === pick) ?? null;
+            return pickNote((mon ? prismBase(mon) : "my-dieu-nhan") ?? "");
+          }}
           cards={prismPicks(duel, viewer).map((pick): PickCard => {
             const mon = pick === PRISM_DRAW ? null : duel.players[viewer].field.find((unit) => unit?.uid === pick) ?? null;
             const base = mon ? prismBase(mon) : "my-dieu-nhan";
@@ -8934,6 +9005,7 @@ function PlayPage() {
           title="Gọi bầy"
           sub="Chọn 1 lá trên tay để bỏ"
           cards={trimCards}
+          note={trimNote}
           onConfirm={(pick) => apply(answerSangan(duel, pick))}
           onTimeout={() => apply(answerSangan(duel, null))}
         />
@@ -8943,6 +9015,7 @@ function PlayPage() {
           key={`sangan-summon:${sanganPick.uid}`}
           title="Gọi bầy"
           sub="Chọn 1 quái 1 sao để triệu hồi"
+          note={(key) => pickNote(you.reserve[Number(key)]?.id ?? "")}
           cards={sanganOptions.map(({ index }): PickCard => {
             const held = you.reserve[index]!;
             const card = monsterCard(held.id)!;
@@ -8972,6 +9045,7 @@ function PlayPage() {
           sub={`Chọn ${trimAsk.n} lá để bỏ`}
           need={trimAsk.n}
           cards={trimCards}
+          note={trimNote}
           onConfirm={(pick) => apply(answerTrim(duel, [pick]))}
           onPicks={(picks) => apply(answerTrim(duel, picks))}
           onTimeout={() => apply(answerTrim(duel, null))}
@@ -8984,6 +9058,7 @@ function PlayPage() {
           title="Giảo hoạt"
           sub="Chọn 1 lá phép của Harpie Lady"
           cards={wileAsk.picks.map((pick): PickCard => ({ key: pick, face: <CardFace spellId={WILE_CARDS[pick as keyof typeof WILE_CARDS]} hand /> }))}
+          note={(pick) => pickNote(WILE_CARDS[pick as keyof typeof WILE_CARDS] ?? "")}
           onConfirm={(pick) => apply(answerWile(duel, pick))}
           onTimeout={() => apply(answerWile(duel, null))}
         />
@@ -9107,6 +9182,7 @@ function PlayPage() {
           sub={`${rhinoCard.name} · ${rhinoMon?.row === "back" && rhinoAsk.slot >= 3 ? "Đứng hàng sau" : "Lên hàng trước"}`}
           foeSub={`${rhinoCard.name} tiến hoá…`}
           cards={[{ key: "form", face: <CardFace monster={rhinoCard} hand /> }]}
+          note={() => pickNote(rhinoCard.id)}
           onConfirm={() => apply(answerRhino(duel))}
           onTimeout={() => apply(answerRhino(duel))}
         />
@@ -9554,16 +9630,13 @@ function PlayPage() {
           />
         ) : null}
         {askUpkeep && upkeepUnit && !gemHold ? (
-          <div className="overlay is-ask">
-            <div className="ask-card is-keep">
-              <button type="button" onClick={() => apply(answerUpkeep(duel, true))}>
-                {angelUpkeep ? "Cầu nguyện" : "Duy trì"}
-              </button>
-              <button type="button" onClick={() => apply(answerUpkeep(duel, false))}>
-                Rời sân
-              </button>
-            </div>
-          </div>
+          <AskBoard
+            head={askHead(angelUpkeep ? "Cầu nguyện" : "Duy trì", upkeepUnit.cardId)}
+            actions={[
+              { label: tr(angelUpkeep ? "Cầu nguyện" : "Duy trì"), go: () => apply(answerUpkeep(duel, true)), primary: true },
+              { label: tr("Rời sân"), go: () => apply(answerUpkeep(duel, false)) },
+            ]}
+          />
         ) : null}
         {vowAsk && mine ? (() => {
           const held = you.reserve[vowAsk.index];
@@ -9659,27 +9732,23 @@ function PlayPage() {
           );
         })() : null}
         {mine && duel.gemCap === viewer && duel.turn === viewer ? (
-          <div className="overlay is-ask">
-            <div className="ask-card is-mana">
-              <p>{tr("Bạn đã đạt đến mức gem giới hạn, có đồng ý giải phóng cầu ma lực 3 mana đổi lấy 2 mana triệu hồi hay không?")}</p>
-              <button type="button" onClick={() => apply(answerGemCap(duel, true))}>
-                {tr("OK")}
-              </button>
-              <button type="button" onClick={() => apply(answerGemCap(duel, false))}>
-                {tr("Không")}
-              </button>
-            </div>
-          </div>
+          <AskBoard
+            mana
+            head={askHead("Giải phóng ma lực")}
+            body={askInk(tr("Bạn đã đạt đến mức gem giới hạn, có đồng ý giải phóng cầu ma lực 3 mana đổi lấy 2 mana triệu hồi hay không?"))}
+            actions={[
+              { label: tr("OK"), go: () => apply(answerGemCap(duel, true)), primary: true },
+              { label: tr("Không"), go: () => apply(answerGemCap(duel, false)) },
+            ]}
+          />
         ) : null}
         {mine && duel.gemWarn === viewer && duel.turn === viewer && duel.gemCap !== viewer ? (
-          <div className="overlay is-ask">
-            <div className="ask-card is-mana">
-              <p>{tr('Bạn chỉ được dùng "Giải phóng ma lực" 1 lần trong mỗi trận đấu. Hãy cẩn thận với lượng ma lực đang quá tải của mình.')}</p>
-              <button type="button" onClick={() => apply(answerGemWarn(duel))}>
-                {tr("OK")}
-              </button>
-            </div>
-          </div>
+          <AskBoard
+            mana
+            head={askHead("Ma lực quá tải")}
+            body={askInk(tr('Bạn chỉ được dùng "Giải phóng ma lực" 1 lần trong mỗi trận đấu. Hãy cẩn thận với lượng ma lực đang quá tải của mình.'))}
+            actions={[{ label: tr("OK"), go: () => apply(answerGemWarn(duel)), primary: true }]}
+          />
         ) : null}
         {duel.reel ? (
           <SlotMachine
@@ -9696,36 +9765,26 @@ function PlayPage() {
           />
         ) : null}
         {mine && aim?.kind === "tide" ? (
-          <div className="overlay is-ask">
-            <div className="ask-card">
-              <p>{askLabel("trai-tim-hai-long", "tide")}</p>
-              {duel.counterAsk?.uid === aim.uid ? null : (
-                <>
-                  <button type="button" disabled={you.orb < tideCost(0)} onClick={() => setAim({ kind: "skill", uid: aim.uid, index: 1 })}>
-                    {askLabel("trai-tim-hai-long", "surge")}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={you.orb < tideCost(1)}
-                    onClick={() => {
-                      setAim({ kind: "skill", uid: aim.uid, index: 2 });
-                    }}
-                  >
-                    {askLabel("trai-tim-hai-long", "doom")}
-                  </button>
-                </>
-              )}
-              <button
-                type="button"
-                onClick={() => {
+          <AskBoard
+            list
+            head={askHead("Trái tim hải long", you.field.find((unit) => unit?.uid === aim.uid)?.cardId)}
+            body={askInk(askLabel("trai-tim-hai-long", "tide"))}
+            actions={[
+              ...(duel.counterAsk?.uid === aim.uid
+                ? []
+                : [
+                    { label: askLabel("trai-tim-hai-long", "surge"), icon: "big-wave", kind: "passive", disabled: you.orb < tideCost(0), go: () => setAim({ kind: "skill", uid: aim.uid, index: 1 }) },
+                    { label: askLabel("trai-tim-hai-long", "doom"), icon: "waves", kind: "passive", disabled: you.orb < tideCost(1), go: () => setAim({ kind: "skill", uid: aim.uid, index: 2 }) },
+                  ]),
+              {
+                label: tr("Không"),
+                go: () => {
                   setAim({ kind: "skill", uid: aim.uid, index: 0 });
                   askPick("Chọn 1 quái địch để dùng skill lên nó.");
-                }}
-              >
-                Không
-              </button>
-            </div>
-          </div>
+                },
+              },
+            ]}
+          />
         ) : null}
         {!sanganAsk && duel.lurkAsk && duel.lurkAsk.side === viewer && !replay
           ? (() => {
@@ -9811,215 +9870,119 @@ function PlayPage() {
         ) : null}
         {swapGhost ? <SwapGhost key={swapGhost.key} ghost={swapGhost} onDone={() => setSwapGhost(null)} /> : null}
         {boxShow ? <BoxFx key={boxShow.key} host={boxShow.host} spots={boxShow.spots} onDone={() => setBoxShow(null)} /> : null}
-        {reflectPick ? (
-          <div className="overlay is-ask">
-            <div className="ask-card">
-              <p>{tr("Chọn kẻ địch để phản đòn, rồi bấm OK.")}</p>
-              {(duel.hold ? duel.players[(1 - duel.hold.priority) as Side] : duel.players[duel.turn]).field.map((unit) =>
-                unit ? (
-                  <button
-                    key={unit.uid}
-                    type="button"
-                    className={reflectPick.uid === unit.uid ? "on" : ""}
-                    onClick={() => setReflectPick({ index: reflectPick.index, uid: unit.uid })}
-                  >
-                    {tr(fieldName(unit))}
-                  </button>
-                ) : null,
-              )}
-              <button
-                type="button"
-                disabled={!reflectPick.uid}
-                onClick={() => {
-                  const next = castSpell(duel, reflectPick.index, reflectPick.uid);
-                  setReflectPick(null);
-                  apply(next);
-                }}
-              >
-                OK
-              </button>
-            </div>
-          </div>
-        ) : null}
         {riteAsk && you.hand[riteAsk.index] === RITE_CARD && riteDeadFor(duel, viewer).length > 1 ? (
-          <div className="overlay is-ask">
-            <div className="ask-card">
-              <p>{tr("Đòn cuối cùng: chọn quái vừa bị hạ để ra đòn cuối.")}</p>
-              {riteDeadFor(duel, viewer).map((row) => (
-                <button
-                  key={row.uid}
-                  type="button"
-                  onClick={() => {
-                    setRiteAsk(null);
-                    apply(castSpell(duel, riteAsk.index, null, false, row.uid));
-                  }}
-                >
-                  {tr(monsterCard(row.mon.cardId)?.name ?? row.mon.cardId)}
-                </button>
-              ))}
-              <button type="button" onClick={() => setRiteAsk(null)}>
-                {tr("Đóng")}
-              </button>
-            </div>
-          </div>
+          <PickPanel
+            key={`rite:${riteAsk.index}`}
+            title="Đòn cuối cùng"
+            sub="Chọn quái vừa bị hạ để ra đòn cuối"
+            seconds={60}
+            cards={riteDeadFor(duel, viewer).map((row): PickCard => {
+              const card = monsterCard(row.mon.cardId);
+              return { key: row.uid, face: card ? <CardFace monster={card} hand /> : null };
+            })}
+            note={(uid) => pickNote(riteDeadFor(duel, viewer).find((row) => row.uid === uid)?.mon.cardId ?? "")}
+            onConfirm={(uid) => {
+              setRiteAsk(null);
+              apply(castSpell(duel, riteAsk.index, null, false, uid));
+            }}
+            onCancel={() => setRiteAsk(null)}
+            cancelLabel="Đóng"
+            onTimeout={() => setRiteAsk(null)}
+          />
         ) : null}
         {digPick && you.hand[digPick.index] === "ke-dao-mo" ? (
-          <div className="overlay is-ask">
-            <div className="ask-card">
-              <p>{tr("Chọn quái hoặc phép đã rời sân, rồi bấm OK.")}</p>
-              <p>{tr("Quái")}</p>
-              {digChoices(duel, viewer)
-                .filter((row) => row.kind === "monster")
-                .map((row) => (
-                  <button
-                    key={row.id}
-                    type="button"
-                    className={digPick.id === row.id ? "on" : ""}
-                    onClick={() => setDigPick({ index: digPick.index, id: row.id })}
-                  >
-                    {tr(monsterCard(row.id)?.name ?? row.id)}
-                  </button>
-                ))}
-              <p>{tr("Phép")}</p>
-              {digChoices(duel, viewer)
-                .filter((row) => row.kind === "spell")
-                .map((row) => (
-                  <button
-                    key={row.id}
-                    type="button"
-                    className={digPick.id === row.id ? "on" : ""}
-                    onClick={() => setDigPick({ index: digPick.index, id: row.id })}
-                  >
-                    {tr(spellCard(row.id)?.name ?? row.id)}
-                  </button>
-                ))}
-              <button
-                type="button"
-                disabled={!digPick.id}
-                onClick={() => {
-                  const picked = digPick.id;
-                  if (!picked) return;
-                  const next = digGrave(duel, digPick.index, picked);
-                  setDigPick(null);
-                  apply(next);
-                }}
-              >
-                OK
-              </button>
-              <button type="button" onClick={() => setDigPick(null)}>
-                {tr("Đóng")}
-              </button>
-            </div>
-          </div>
-        ) : null}
-        {ambushPick ? (
-          <div className="overlay is-ask">
-            <div className="ask-card">
-              <p>{tr("Đòn đã bị chặn. Chọn quái đánh lại, rồi bấm OK.")}</p>
-              {you.field.map((unit) =>
-                unit && unit.stun === 0 && (unit.chain ?? 0) === 0 && unit.cardId !== "chan-ken" && unit.cardId !== "ken-ngai" ? (
-                  <button
-                    key={unit.uid}
-                    type="button"
-                    className={ambushPick.uid === unit.uid ? "on" : ""}
-                    onClick={() => setAmbushPick({ index: ambushPick.index, uid: unit.uid })}
-                  >
-                    {tr(fieldName(unit))}
-                  </button>
-                ) : null,
-              )}
-              <button
-                type="button"
-                disabled={!ambushPick.uid}
-                onClick={() => {
-                  const next = castSpell(duel, ambushPick.index, ambushPick.uid);
-                  setAmbushPick(null);
-                  apply(next);
-                }}
-              >
-                OK
-              </button>
-            </div>
-          </div>
+          <PickPanel
+            key={`dig:${digPick.index}`}
+            title="Kẻ đào mộ"
+            sub="Chọn quái hoặc phép đã rời sân"
+            seconds={60}
+            cards={digChoices(duel, viewer).map((row): PickCard => {
+              const monster = row.kind === "monster" ? monsterCard(row.id) : null;
+              return {
+                key: `${row.kind}|${row.id}`,
+                face: (
+                  <>
+                    {monster ? <CardFace monster={monster} hand /> : <CardFace spellId={row.id} hand />}
+                    <span className="pk-tag">{tr(row.kind === "monster" ? "Quái" : "Phép")}</span>
+                  </>
+                ),
+              };
+            })}
+            note={(key) => pickNote(key.split("|")[1] ?? "")}
+            onConfirm={(key) => {
+              const picked = key.split("|")[1];
+              if (!picked) return;
+              const next = digGrave(duel, digPick.index, picked);
+              setDigPick(null);
+              apply(next);
+            }}
+            onCancel={() => setDigPick(null)}
+            cancelLabel="Đóng"
+            onTimeout={() => setDigPick(null)}
+          />
         ) : null}
         {duel.swordAsk && duel.turn === viewer ? (
-          <div className="overlay is-ask">
-            <div className="ask-card is-keep">
-              <p>{tr(swordAskLine(you.field.find((unit) => unit?.uid === duel.swordAsk?.uid) ?? ({ cardId: "" } as never)))}</p>
-              <button type="button" onClick={() => apply(answerSword(duel, true))}>{tr("Dùng Kiếm")}</button>
-              <button type="button" onClick={() => apply(answerSword(duel, false))}>{tr("Không")}</button>
-            </div>
-          </div>
+          <AskBoard
+            head={askHead("Kiếm", you.field.find((unit) => unit?.uid === duel.swordAsk?.uid)?.cardId)}
+            body={askInk(tr(swordAskLine(you.field.find((unit) => unit?.uid === duel.swordAsk?.uid) ?? ({ cardId: "" } as never))))}
+            actions={[
+              { label: tr("Dùng Kiếm"), go: () => apply(answerSword(duel, true)), primary: true },
+              { label: tr("Không"), go: () => apply(answerSword(duel, false)) },
+            ]}
+          />
         ) : null}
         {duel.soulAsk && duel.turn === viewer ? (
-          <div className="overlay is-ask">
-            <div className="ask-card is-keep">
-              <p>{tr(soulAskLine(you.field.find((unit) => unit?.uid === duel.soulAsk?.uid) ?? { vows: 0 } as never))}</p>
-              <button type="button" onClick={() => apply(answerSoul(duel, true))}>{tr("Hiến tế")}</button>
-              <button type="button" onClick={() => apply(answerSoul(duel, false))}>{tr("Không")}</button>
-            </div>
-          </div>
+          <AskBoard
+            head={askHead("Hiến tế", you.field.find((unit) => unit?.uid === duel.soulAsk?.uid)?.cardId)}
+            body={askInk(tr(soulAskLine(you.field.find((unit) => unit?.uid === duel.soulAsk?.uid) ?? ({ vows: 0 } as never))))}
+            actions={[
+              { label: tr("Hiến tế"), go: () => apply(answerSoul(duel, true)), primary: true },
+              { label: tr("Không"), go: () => apply(answerSoul(duel, false)) },
+            ]}
+          />
         ) : null}
-        {mine && duel.legs && duel.step === "main" ? (
-          <div className="overlay is-ask">
-            <div className="ask-card">
-              <p>{askLabel("ken-ngai", "legs")}</p>
-              {[1]
-                .filter((count) => you.orb >= 1 && you.field.filter((unit, index) => !unit && (you.locked?.[index] ?? 0) === 0).length >= count)
-                .map((count) => (
-                  <button key={count} type="button" onClick={() => apply(answerLegs(duel, count))}>
-                    {count} chân
-                  </button>
-                ))}
-              <button type="button" onClick={() => apply(answerLegs(duel, 0))}>
-                Không
-              </button>
-            </div>
-          </div>
-        ) : null}
-        {mine && duel.parley && duel.step === "main" && parleyPicker(duel) === viewer ? (
-          <div className="ask-card">
-            <p>
-              {duel.parley.step === "pick-lunger" || duel.parley.step === "pick-lunger2"
-                ? tr("Chọn quái của bạn để lao vào.")
-                : tr("Chọn quái của bạn để chịu đòn.")}
-            </p>
-            {duel.parley.kind === "mystic" && duel.parley.step === "pick-victim" ? (
-              <button type="button" onClick={() => apply(pickParley(duel, "face"))}>
-                {tr("Người chơi")}
-              </button>
-            ) : null}
-            {you.field.map((unit) =>
-              unit && unit.hp > 0 && unit.cardId !== "mu" && !(duel.parley?.kind === "mystic" && duel.parley.step === "pick-victim" && unit.uid === duel.parley.queen) ? (
-                <button key={unit.uid} type="button" onClick={() => apply(pickParley(duel, unit.uid))}>
-                  {tr(fieldName(unit))}
-                </button>
-              ) : null,
-            )}
-          </div>
-        ) : null}
+        {mine && duel.legs && duel.step === "main" ? (() => {
+          const legsOk = you.orb >= 1 && you.field.filter((unit, index) => !unit && (you.locked?.[index] ?? 0) === 0).length >= 1;
+          return (
+            <ConfirmNote
+              strict
+              head={{ name: tr("Kén ngài"), tone: SKILL_GLOW.active, art: artSrc("ken-ngai"), who: tr("Quái thú") }}
+              body={
+                <p className="ink-skill">
+                  <CopyText text={askLabel("ken-ngai", "legs")} firstTitle={false} inked />
+                </p>
+              }
+              okLabel={legsOk ? tr("1 chân") : tr("Không")}
+              cancelLabel={legsOk ? tr("Không") : undefined}
+              onOk={() => apply(answerLegs(duel, legsOk ? 1 : 0))}
+              onCancel={legsOk ? () => apply(answerLegs(duel, 0)) : undefined}
+            />
+          );
+        })() : null}
         {hornAsk ? (
-          <div className="ask-card">
-            <p>Sấm lôi phá</p>
-            <button type="button" className={hornAsk.mode === "splash" ? "on" : ""} onClick={() => setHornAsk({ ...hornAsk, mode: "splash" })}>Lan</button>
-            <button type="button" className={hornAsk.mode === "plus" ? "on" : ""} onClick={() => setHornAsk({ ...hornAsk, mode: "plus" })}>+3</button>
-            <button
-              type="button"
-              disabled={!hornAsk.mode}
-              onClick={() => {
-                const ask = hornAsk;
-                if (!ask.mode || !duel) return;
-                if (you.orb < 1) {
-                  holdNotice("Cần 1 mana.");
-                  return;
-                }
-                setHornAsk(null);
-                apply(attackMonster(armHorn(duel, ask.uid, ask.mode), ask.uid, ask.foeUid));
-              }}
-            >
-              OK
-            </button>
-          </div>
+          <AskBoard
+            list
+            head={askHead("Sấm lôi phá", you.field.find((unit) => unit?.uid === hornAsk.uid)?.cardId)}
+            actions={[
+              { label: tr("Lan"), active: hornAsk.mode === "splash", go: () => setHornAsk({ ...hornAsk, mode: "splash" }) },
+              { label: "+3", active: hornAsk.mode === "plus", go: () => setHornAsk({ ...hornAsk, mode: "plus" }) },
+              {
+                label: tr("OK"),
+                primary: true,
+                disabled: !hornAsk.mode,
+                go: () => {
+                  const ask = hornAsk;
+                  if (!ask.mode || !duel) return;
+                  if (you.orb < 1) {
+                    holdNotice("Cần 1 mana.");
+                    return;
+                  }
+                  setHornAsk(null);
+                  apply(attackMonster(armHorn(duel, ask.uid, ask.mode), ask.uid, ask.foeUid));
+                },
+              },
+            ]}
+          />
         ) : null}
         {knightAsk || dueKnight ? (
           <KnightPick
@@ -10040,112 +10003,98 @@ function PlayPage() {
             }}
           />
         ) : null}
-        {alsoPanel && aim?.kind === "skill" && aim.also ? (
-          <div className="ask-card">
-            <p>{tr("Chọn mục tiêu tiếp theo")}</p>
-            {[...alsoKeys()].map((key) => {
-              const [side, slot] = key.split("-").map(Number);
-              const mon = duel.players[side as Side]?.field[slot];
-              if (!mon) return null;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => {
-                    setAlsoPanel(false);
-                    slideFire.current(key);
-                  }}
-                >
-                  {fieldName(mon)}
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              onClick={() => {
-                setAlsoPanel(false);
-                setAim(null);
-              }}
-            >
-              {tr("Huỷ")}
-            </button>
-          </div>
-        ) : null}
         {lureAsk ? (
-          <div className="ask-card">
-            <p>Tiến hoá Mê hoặc thành Dụ dỗ? Tốn 2 mana, rồi chọn quái địch và quái của ta.</p>
-            <button
-              type="button"
-              onClick={() => {
-                if (you.orb < 2) {
-                  holdNotice("Cần 2 mana.");
-                  return;
-                }
-                const uid = lureAsk;
-                setLureAsk(null);
-                setAim({ kind: "skill", uid, index: 3 });
-                askPick("Chọn 1 quái địch để dụ nó đánh thường vào 1 quái của ta.");
-              }}
-            >
-              Tiến hoá
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                const uid = lureAsk;
-                setLureAsk(null);
-                setAim({ kind: "skill", uid, index: 1 });
-              }}
-            >
-              {tr("Không")}
-            </button>
-          </div>
+          <AskBoard
+            head={askHead("Mê hoặc", you.field.find((unit) => unit?.uid === lureAsk)?.cardId)}
+            body={askInk("Tiến hoá Mê hoặc thành Dụ dỗ? Tốn 2 mana, rồi chọn quái địch và quái của ta.")}
+            actions={[
+              {
+                label: tr("Tiến hoá"),
+                primary: true,
+                go: () => {
+                  if (you.orb < 2) {
+                    holdNotice("Cần 2 mana.");
+                    return;
+                  }
+                  const uid = lureAsk;
+                  setLureAsk(null);
+                  setAim({ kind: "skill", uid, index: 3 });
+                  askPick("Chọn 1 quái địch để dụ nó đánh thường vào 1 quái của ta.");
+                },
+              },
+              {
+                label: tr("Không"),
+                go: () => {
+                  const uid = lureAsk;
+                  setLureAsk(null);
+                  setAim({ kind: "skill", uid, index: 1 });
+                },
+              },
+            ]}
+          />
         ) : null}
         {duel.birdAsk && duel.players[viewer].field.some((mon) => mon?.uid === duel.birdAsk?.uid) ? (
-          <div className="ask-card">
-            <p>Tiến hoá Harpie Lady thành?</p>
-            <button type="button" onClick={() => apply(evolveBird(duel, "cong-chua-dieu-nhan"))}>Công chúa điểu nhân</button>
-            <button type="button" onClick={() => apply(evolveBird(duel, "nu-chua-dieu-nhan"))}>Nữ chúa điểu nhân</button>
-          </div>
+          <AskBoard
+            head={askHead("Tiến hoá", duel.players[viewer].field.find((mon) => mon?.uid === duel.birdAsk?.uid)?.cardId)}
+            body={askInk("Tiến hoá Harpie Lady thành?")}
+            actions={[
+              { label: tr("Công chúa điểu nhân"), go: () => apply(evolveBird(duel, "cong-chua-dieu-nhan")), primary: true },
+              { label: tr("Nữ chúa điểu nhân"), go: () => apply(evolveBird(duel, "nu-chua-dieu-nhan")) },
+            ]}
+          />
         ) : null}
         {duel.plumeAsk && duel.turn === viewer ? (
-          <div className="ask-card">
-            <p>Roi điện? Né đòn và trả 5 sát thương phép.</p>
-            <button type="button" onClick={() => apply(answerPlume(duel, true))}>Ok</button>
-            <button type="button" onClick={() => apply(answerPlume(duel, false))}>{tr("Không")}</button>
-          </div>
+          <AskBoard
+            head={askHead("Roi điện")}
+            body={askInk("Roi điện? Né đòn và trả 5 sát thương phép.")}
+            actions={[
+              { label: tr("OK"), go: () => apply(answerPlume(duel, true)), primary: true },
+              { label: tr("Không"), go: () => apply(answerPlume(duel, false)) },
+            ]}
+          />
         ) : null}
         {duel.preyAsk && duel.turn === viewer ? (
-          <div className="ask-card">
-            <p>Ta là Kẻ săn mồi tử thần, tiêu hao 1 mana, cùng ta tiêu diệt hắn?</p>
-            <button type="button" onClick={() => apply(answerPrey(duel, true))}>Ok</button>
-            <button type="button" onClick={() => apply(answerPrey(duel, false))}>{tr("Không")}</button>
-          </div>
+          <AskBoard
+            head={askHead("Kẻ săn mồi tử thần")}
+            body={askInk("Ta là Kẻ săn mồi tử thần, tiêu hao 1 mana, cùng ta tiêu diệt hắn?")}
+            actions={[
+              { label: tr("OK"), go: () => apply(answerPrey(duel, true)), primary: true },
+              { label: tr("Không"), go: () => apply(answerPrey(duel, false)) },
+            ]}
+          />
         ) : null}
         {blockChoice ? (
-          <div className="ask-card">
-            {blockChoice.skill === null ? (
-              <>
-                <p>{askLabel("chien-si-gam-nham", "block")}</p>
-                <button type="button" onClick={() => pickBlock({ skill: false })}>{tr("Chặn thường")}</button>
-                <button type="button" onClick={() => pickBlock({ skill: true })}>{tr("Chặn skill")}</button>
-              </>
-            ) : null}
-            {blockChoice.buff === null ? (
-              <>
-                <p>{askLabel("yeu-tinh-chuc-phuc", "buff")}</p>
-                <button type="button" onClick={() => pickBlock({ buff: true })}>Buff</button>
-                <button type="button" onClick={() => pickBlock({ buff: false })}>{tr("Không")}</button>
-              </>
-            ) : null}
-          </div>
+          blockChoice.skill === null ? (
+            <AskBoard
+              list
+              head={askHead("Chặn", you.field.find((unit) => unit?.uid === blockChoice.uid)?.cardId)}
+              body={askInk(askLabel("chien-si-gam-nham", "block"))}
+              actions={[
+                { label: tr("Chặn thường"), icon: "round-shield", kind: "risk", go: () => pickBlock({ skill: false }) },
+                { label: castName("chien-si-gam-nham", 0), icon: "wolf-head", kind: "active", go: () => pickBlock({ skill: true }) },
+              ]}
+            />
+          ) : blockChoice.buff === null ? (
+            <AskBoard
+              list
+              head={askHead("Chặn", you.field.find((unit) => unit?.uid === blockChoice.uid)?.cardId)}
+              body={askInk(askLabel("yeu-tinh-chuc-phuc", "buff"))}
+              actions={[
+                { label: tr("Buff"), icon: "fairy-wand", kind: "active", go: () => pickBlock({ buff: true }) },
+                { label: tr("Không"), go: () => pickBlock({ buff: false }) },
+              ]}
+            />
+          ) : null
         ) : null}
         {fuseAsk?.phase === "ask" && fuseResult ? (
-          <div className="ask-card">
-            <p>{`Hợp nhất ${fuseHandName} và ${fuseFieldName} trở thành ${fuseResult.name}.`}</p>
-            <button type="button" onClick={() => setFuseAsk((current) => (current ? { ...current, phase: "fly" } : current))}>Ok</button>
-            <button type="button" onClick={() => setFuseAsk(null)}>{tr("Không")}</button>
-          </div>
+          <AskBoard
+            head={askHead("Hợp nhất")}
+            body={askInk(`Hợp nhất ${fuseHandName} và ${fuseFieldName} trở thành ${fuseResult.name}.`)}
+            actions={[
+              { label: tr("OK"), go: () => setFuseAsk((current) => (current ? { ...current, phase: "fly" } : current)), primary: true },
+              { label: tr("Không"), go: () => setFuseAsk(null) },
+            ]}
+          />
         ) : null}
         {fuseAsk && fuseAsk.phase !== "ask" && fuseResult ? (
           <div className={`fuse-stage is-${fuseAsk.phase}`}>
@@ -10202,46 +10151,50 @@ function PlayPage() {
           </div>
         ) : null}
         {chronoAsk ? (
-          <div className="ask-card">
-            <p>{askLabel("phu-thuy-thoi-gian", "boost")}</p>
-            <button
-              type="button"
-              onClick={() => {
-                const ask = chronoAsk;
-                setChronoAsk(null);
-                if (duel && chronoHighAlly(duel, ask.caster, ask.target)) {
-                  setChronoWarn(ask);
-                  return;
-                }
-                // It waits in the chain; its wheel turns once the chain is over (chủ game 30/10).
-                apply(useSkill(duel, ask.caster, ask.target, 1, true));
-              }}
-            >
-              {tr("Cường hoá")}
-            </button>
-            {chronoAsk.age ? (
-              <button type="button" onClick={() => { const ask = chronoAsk; setChronoAsk(null); apply(useSkill(duel, ask.caster, ask.target, 0, true)); }}>{tr("Lão hoá")}</button>
-            ) : null}
-            {chronoAsk.pass ? (
-              <button type="button" onClick={() => setChronoAsk(null)}>{tr("Không")}</button>
-            ) : null}
-          </div>
+          <AskBoard
+            list
+            head={askHead("Phù thuỷ thời gian", you.field.find((unit) => unit?.uid === chronoAsk.caster)?.cardId)}
+            body={askInk(askLabel("phu-thuy-thoi-gian", "boost"))}
+            actions={[
+              {
+                label: tr("Cường hoá"),
+                icon: "anticlockwise-rotation",
+                kind: "passive",
+                go: () => {
+                  const ask = chronoAsk;
+                  setChronoAsk(null);
+                  if (duel && chronoHighAlly(duel, ask.caster, ask.target)) {
+                    setChronoWarn(ask);
+                    return;
+                  }
+                  // It waits in the chain; its wheel turns once the chain is over (chủ game 30/10).
+                  apply(useSkill(duel, ask.caster, ask.target, 1, true));
+                },
+              },
+              ...(chronoAsk.age
+                ? [{ label: tr("Lão hoá"), icon: "hourglass", kind: "active", go: () => { const ask = chronoAsk; setChronoAsk(null); apply(useSkill(duel, ask.caster, ask.target, 0, true)); } }]
+                : []),
+              ...(chronoAsk.pass ? [{ label: tr("Không"), go: () => setChronoAsk(null) }] : []),
+            ]}
+          />
         ) : null}
         {chronoWarn ? (
-          <div className="ask-card">
-            <p>{tr("Hiệu ứng cường hoá không có tác dụng lên đồng minh thông thường cấp cao, bạn vẫn thi triển chứ.")}</p>
-            <button
-              type="button"
-              onClick={() => {
-                const ask = chronoWarn;
-                setChronoWarn(null);
-                apply(useSkill(duel, ask.caster, ask.target, 1, true));
-              }}
-            >
-              Ok
-            </button>
-            <button type="button" onClick={() => setChronoWarn(null)}>{tr("Không")}</button>
-          </div>
+          <AskBoard
+            head={askHead("Cường hoá", you.field.find((unit) => unit?.uid === chronoWarn.caster)?.cardId)}
+            body={askInk(tr("Hiệu ứng cường hoá không có tác dụng lên đồng minh thông thường cấp cao, bạn vẫn thi triển chứ."))}
+            actions={[
+              {
+                label: tr("OK"),
+                primary: true,
+                go: () => {
+                  const ask = chronoWarn;
+                  setChronoWarn(null);
+                  apply(useSkill(duel, ask.caster, ask.target, 1, true));
+                },
+              },
+              { label: tr("Không"), go: () => setChronoWarn(null) },
+            ]}
+          />
         ) : null}
         {duel.wheel ? (
           <TimeWheel
@@ -10398,7 +10351,7 @@ function PlayPage() {
               alert={!!mon && (monsterAlert(duel, mon, viewer) || mysticAlert(duel, mon, viewer) || (lurkReady(mon) && duel.turn === viewer && duel.step === "main"))}
               lurk={!!mon && lurking(mon)}
               unveil={mon ? unveil[mon.uid] : undefined}
-              ready={!!mon && !frozen && canPlay && !drag && !aim && !pickGuide && !swapAsk && !blockLockPick && !swordUid && !duel.pending && ((attackRound(duel) === viewer && !tired(mon) && !cannotAct(mon) && !(mon.path ?? 0) && mon.cardId !== "chan-ken" && !mon.abroad && !hexLocked(mon) && (visibleStats(mon, duel.players[viewer].field).atk > 0 || boulder(mon))) || hasButton(mon.uid))}
+              ready={!!mon && !frozen && canPlay && !drag && !aim && !pickGuide && !swapAsk && !blockLockPick && !directPick && !duel.pending && ((attackRound(duel) === viewer && !tired(mon) && !cannotAct(mon) && !(mon.path ?? 0) && mon.cardId !== "chan-ken" && !mon.abroad && !hexLocked(mon) && (visibleStats(mon, duel.players[viewer].field).atk > 0 || boulder(mon))) || hasButton(mon.uid))}
               block={!!mon && !frozen && ((canIntercept && mon.row !== "back") || flyFit(mon)) && !isStill(mon.cardId) && !mon.noBlock && !tired(mon) && mon.stun <= 0 && !(mon.path ?? 0) && !(mon.chain ?? 0) && mon.cardId !== "chan-ken" && !mon.abroad && !hexLocked(mon)}
               alertColor={mon ? reactTone(mon.cardId) : undefined}
               forecast={mon ? sight?.mons.get(mon.uid) : undefined}
@@ -10472,9 +10425,9 @@ function PlayPage() {
             {aim?.kind === "skill" ? "Người chơi" : "Đánh người"}
           </button>
         ) : null}
-        {swordUid ? (
-          <button type="button" className="face-drop" onClick={() => apply(duel.echo ? swordFollow(duel, null) : swordLast(duel, null))}>
-            {tr("Không")}
+        {directPick?.none ? (
+          <button type="button" className="face-drop" onClick={directPick.none.go}>
+            {tr(directPick.none.label)}
           </button>
         ) : null}
         {board.stack.hidden ? null : (
@@ -10817,6 +10770,7 @@ function PlayPage() {
                   const held = onField ? null : you.reserve[Number(key.slice(2))];
                   return { key, face: <>{mini(mon?.cardId ?? held?.id ?? "", mon?.level ?? held?.saved?.level)}<span className="pk-tag">{tr(onField ? "Trên sân" : "Trên tay")}</span></> };
                 })}
+                note={(key) => pickNote(key.startsWith("f:") ? you.field.find((unit) => unit?.uid === key.slice(2))?.cardId ?? "" : you.reserve[Number(key.slice(2))]?.id ?? "")}
                 onConfirm={(key) => (foes.length ? setChaosEarlyAsk({ step: "target", offer: key }) : (setChaosEarlyAsk(null), setChaosLand({ early: { offer: key, target: null }, slot: null })))}
                 onCancel={() => setChaosEarlyAsk(null)}
                 onTimeout={() => setChaosEarlyAsk(null)}
@@ -10829,6 +10783,7 @@ function PlayPage() {
               title="Liên hoàn hắc thuật"
               sub="Chọn 1 quái thú đối thủ để Nhà ảo thuật hỗn mang tấn công khi xuất hiện"
               cards={foes.map((unit): PickCard => ({ key: unit.uid, face: mini(unit.cardId, unit.level) }))}
+              note={(uid) => pickNote(foes.find((unit) => unit.uid === uid)?.cardId ?? "")}
               onConfirm={(uid) => {
                 const offer = chaosEarlyAsk.offer!;
                 setChaosEarlyAsk(null);
@@ -11903,6 +11858,8 @@ function isPrime(duel: Duel, mon: FieldMon, side: Side) {
 
 /** A button on a monster that picks a target, for ấn giữ rồi trượt: Tấn công, or the skill it aims. */
 type TargetPlan = { keys: Set<string>; foe: boolean; you: boolean; caster: string };
+/** Chọn thẳng trên sân (chủ game 05/12): quái hợp lệ sáng, bấm là chọn; `none` = nút "Không" hoặc "Người chơi" ở ô mặt. */
+type DirectPick = { side: Side; uids: string[]; caster: string; pick: (uid: string) => void; none?: { label: string; go: () => void } };
 type ChipSlide = { kind: "attack"; uid: string } | { kind: "skill"; uid: string; index: number };
 
 type UnitRow = { key: string; label: string; go: () => void; slide?: ChipSlide; icon: string; kind: UnitActKind };
@@ -12354,16 +12311,18 @@ function KnightPick({
     setPicks(next);
   };
   return (
-    <div className="overlay is-ask">
-      <div className="ask-card">
-        <p>{room === 2 ? askLabel("ky-si-bong-toi", "pick2") : askLabel("ky-si-bong-toi", "pick1")}</p>
-        <button type="button" className={picks.includes("atk") ? "on" : ""} onClick={() => choose("atk")}>{tr("+3 công")}</button>
-        <button type="button" className={picks.includes("def") ? "on" : ""} onClick={() => choose("def")}>{tr("+2 thủ")}</button>
-        <button type="button" className={picks.includes("hp") ? "on" : ""} onClick={() => choose("hp")}>{tr("+2 máu tối đa")}</button>
-        <button type="button" disabled={picks.length === 0} onClick={() => onPick(picks.slice(0, room))}>{tr("Chọn")}</button>
-        <button type="button" onClick={onSkip}>{tr("Bỏ qua")}</button>
-      </div>
-    </div>
+    <AskBoard
+      list
+      head={askHead("Kỵ sĩ bóng tối")}
+      body={askInk(room === 2 ? askLabel("ky-si-bong-toi", "pick2") : askLabel("ky-si-bong-toi", "pick1"))}
+      actions={[
+        { label: tr("+3 công"), active: picks.includes("atk"), go: () => choose("atk") },
+        { label: tr("+2 thủ"), active: picks.includes("def"), go: () => choose("def") },
+        { label: tr("+2 máu tối đa"), active: picks.includes("hp"), go: () => choose("hp") },
+        { label: tr("Chọn"), primary: true, disabled: picks.length === 0, go: () => onPick(picks.slice(0, room)) },
+        { label: tr("Bỏ qua"), go: onSkip },
+      ]}
+    />
   );
 }
 

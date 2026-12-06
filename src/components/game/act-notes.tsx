@@ -42,6 +42,41 @@ function Head({ head }: { head: NoteHead }) {
   );
 }
 
+/** Một lựa chọn trong bảng hỏi: nút (hai lựa chọn trở xuống nằm ngang, từ ba trở lên xếp dọc như menu bấm quái). */
+export type AskAction = { label: ReactNode; go: () => void; primary?: boolean; disabled?: boolean; icon?: string; kind?: string; active?: boolean };
+
+/**
+ * Bảng hỏi chung kiểu bảng tóm tắt (chủ game 05/12, thay bảng `ask-card` cũ): đầu bảng tên + tranh, chữ hỏi tô màu, các
+ * lựa chọn bên dưới. `mana` = bảng báo mana (nền đỏ như cũ). Không tắt khi bấm ra ngoài.
+ */
+export function AskBoard({ head, body, actions, mana = false, list: asList }: { head: NoteHead; body?: ReactNode; actions: AskAction[]; mana?: boolean; list?: boolean }) {
+  const list = asList ?? actions.length > 2;
+  return (
+    <div className="act-ask-back">
+      <div className={`act-note is-ask is-board${mana ? " is-mana" : ""}`} style={{ "--note": mana ? "#ff6a5c" : head.tone } as CSSProperties} role="dialog">
+        <i className="an-shine" aria-hidden="true" />
+        <Head head={head} />
+        {body ? <div className="an-lines">{body}</div> : null}
+        <div className={`an-btns${list ? " is-list" : actions.length === 1 ? " is-solo" : ""}`}>
+          {(list ? actions : [...actions].reverse()).map((action, at) => (
+            <button key={at} type="button" className={`an-btn press${action.primary ? " is-ok" : ""}${action.active ? " is-on" : ""}`} disabled={action.disabled} onClick={action.go}>
+              {action.icon ? (
+                <span className={`an-gem is-${action.kind ?? "active"}`}>
+                  <span className="unit-act-core">
+                    <SkillGlyph name={action.icon} />
+                  </span>
+                  <Rim kind={action.kind ?? "active"} />
+                </span>
+              ) : null}
+              <span>{action.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** How long a note of the opponent's action stays when nothing closes it (chủ game 14/11). */
 const NOTE_MS = 8000;
 
