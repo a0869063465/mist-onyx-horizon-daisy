@@ -1314,6 +1314,7 @@ export const PENDING_NOTES: string[] = [
   "Thánh tinh linh bỏ Hỗ công và Hộ thủ, có nội tại mới Ban phước: mỗi lượt, đồng minh đầu tiên lao lên được +2 công và +2 sát thương kỹ năng, chặn đòn được +2 phòng ngự.",
   "Pháo kích của Rùa máy bắn đá: chọn quái làm đạn trong bảng chọn, chọn quái nào thì dòng trên cùng ghi luôn sát thương sẽ gây lên mục tiêu.",
   "Song sát: chọn quái địch trước, rồi chọn quái đồng minh trong bảng chọn; bấm quái hiện danh sách hành động ngay dưới lá, bấm hành động mới tính là chọn. Dòng trên cùng ghi tổng sát thương sẽ gây lên mục tiêu.",
+  "Mô tả tinh gọn: mỗi lá quái và phép có một dòng tóm tắt tô màu ngay dưới tên và số sao trong bảng xem lá (Bộ sưu tập, bộ bài, trong trận) và trong bảng chọn lá.",
 ];
 
 function remarkOf(notes: string[]) {

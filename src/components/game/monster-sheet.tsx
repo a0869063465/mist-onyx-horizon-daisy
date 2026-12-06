@@ -324,6 +324,7 @@ export function MonsterSheet({
   extras = [],
   actions,
   aside,
+  brief,
   note,
   badge,
   tag,
@@ -352,6 +353,8 @@ export function MonsterSheet({
   actions: SheetAction[];
   /** Shown beside the card under its name (the deck builder's power balance notes). */
   aside?: ReactNode;
+  /** Mô tả tinh gọn mức 1 (chủ game 06/12): mỗi skill một dòng, nằm dưới tên và sao, trên phần `aside`. */
+  brief?: string[];
   /** Live figure for this monster (e.g. its current skill damage), shown under the first skill. */
   note?: string;
   /** On the card's top right corner (the collection's rarity tag). */
@@ -611,6 +614,15 @@ export function MonsterSheet({
                 </span>
               ) : null}
             </div>
+            {onSkills && brief?.length ? (
+              <ul className="msheet-brief">
+                {brief.map((line, at) => (
+                  <li key={at}>
+                    <CopyText text={line} firstTitle={false} inked />
+                  </li>
+                ))}
+              </ul>
+            ) : null}
             {onSkills ? aside : current?.panel}
             {onSkills && actions.length ? (
               <div className="msheet-acts">

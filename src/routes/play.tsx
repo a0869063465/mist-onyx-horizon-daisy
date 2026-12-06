@@ -5428,6 +5428,8 @@ function PlayPage() {
     }
     const mon = monsterCard(id);
     if (!mon) return null;
+    const leanMon = PICK_BRIEFS_ON ? PICK_BRIEFS[id] : undefined;
+    if (leanMon?.length) return [{ name: mon.name, tone: SKILL_GLOW.active, lines: paint(leanMon) }];
     const rows = skillsOf(id, mon.skill ?? "").flatMap((row) => {
       const lines = skillBrief({ duel, cardId: id, name: row.name, mon: null, target: null, ask: true }).split("\n").slice(1).filter(Boolean);
       return lines.length ? [{ name: row.name, tone: SKILL_GLOW.active, lines: paint(lines) }] : [];
@@ -8235,6 +8237,7 @@ function PlayPage() {
           tag={{ stars: monsterCard(formOf(mon))?.stars }}
           skills={morph ? [{ name: morph.name, kind: "spell", icon: "bien-hoa", text: morph.effect ?? "" }] : skillsOf(formOf(mon), monsterCard(formOf(mon))?.skill ?? "")}
           actions={actions}
+          brief={!morph && PICK_BRIEFS_ON ? PICK_BRIEFS[formOf(mon)] : undefined}
           note={note}
           onClose={onClose}
           onArt={onArt}

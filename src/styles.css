@@ -2750,7 +2750,7 @@ button.trail-dot.is-on {
 .banner b.ink-phys, .update-list b.ink-phys, .update-remark b.ink-phys {
   color: #ffe14a;
 }
-.banner b.ink-mag, .update-list b.ink-mag, .update-remark b.ink-mag, .msheet-desc b.ink-mag, .mm-say b.ink-mag { color: #ee5bff; }
+.banner b.ink-mag, .update-list b.ink-mag, .update-remark b.ink-mag, :is(.msheet-desc, .msheet-brief) b.ink-mag, .mm-say b.ink-mag { color: #ee5bff; }
 .banner b.ink-ward, .update-list b.ink-ward, .update-remark b.ink-ward {
   color: #c084fc;
 }
@@ -7308,35 +7308,35 @@ button.watch-back {
 
 /* Words that stand out in the monster sheet's descriptions take the notice board's colours; plain text keeps
    its own colour. */
-.msheet-desc b.ink-mon { color: #ff8a00; }
-.msheet-desc b.ink-hide { color: #9a9a9a; }
-.msheet-desc b.ink-spell { color: #ff4f93; }
-.msheet-desc b.ink-skill { color: #3ec6ff; }
-.msheet-desc b.ink-mana { color: #9ef4ff; }
-.msheet-desc b.ink-atk { color: #ff4d4d; }
-.msheet-desc b.ink-phys { color: #ffe14a; }
-.msheet-desc b.ink-ward { color: #c084fc; }
-.msheet-desc b.ink-tru { color: #d6d6d6; }
-.msheet-desc b.ink-star1 { color: #3ddc6a; }
+:is(.msheet-desc, .msheet-brief) b.ink-mon { color: #ff8a00; }
+:is(.msheet-desc, .msheet-brief) b.ink-hide { color: #9a9a9a; }
+:is(.msheet-desc, .msheet-brief) b.ink-spell { color: #ff4f93; }
+:is(.msheet-desc, .msheet-brief) b.ink-skill { color: #3ec6ff; }
+:is(.msheet-desc, .msheet-brief) b.ink-mana { color: #9ef4ff; }
+:is(.msheet-desc, .msheet-brief) b.ink-atk { color: #ff4d4d; }
+:is(.msheet-desc, .msheet-brief) b.ink-phys { color: #ffe14a; }
+:is(.msheet-desc, .msheet-brief) b.ink-ward { color: #c084fc; }
+:is(.msheet-desc, .msheet-brief) b.ink-tru { color: #d6d6d6; }
+:is(.msheet-desc, .msheet-brief) b.ink-star1 { color: #3ddc6a; }
 .msheet-desc b[class^="ink-"] { font-weight: inherit; }
-.msheet-desc b.ink-fuse {
+:is(.msheet-desc, .msheet-brief) b.ink-fuse {
   color: #ff2d2d;
   background-image: linear-gradient(to bottom, #ee5bff 0 50%, #ff2d2d 50% 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
-.msheet-desc b.ink-star2 { color: #ffe14a; }
-.msheet-desc b.ink-star3 { color: #ff3b3b; }
-.msheet-desc b.ink-star4 { color: #b44dff; }
+:is(.msheet-desc, .msheet-brief) b.ink-star2 { color: #ffe14a; }
+:is(.msheet-desc, .msheet-brief) b.ink-star3 { color: #ff3b3b; }
+:is(.msheet-desc, .msheet-brief) b.ink-star4 { color: #b44dff; }
 /* The sheet's own colours (sheet-ink.ts): stats, turns, healing, sacrifice, evolving, lifting bad states. */
-.msheet-desc b.ink-sheet-turn,
-.msheet-desc b.ink-sheet-atk { color: #ff7a1a; }
-.msheet-desc b.ink-sheet-blood { color: #ff3b3b; }
-.msheet-desc b.ink-sheet-act { color: #ffd43b; }
-.msheet-desc b.ink-sheet-def { color: #ffbe0b; }
-.msheet-desc b.ink-sheet-mdef { color: #c084fc; }
-.msheet-desc b.ink-sheet-guard {
+:is(.msheet-desc, .msheet-brief) b.ink-sheet-turn,
+:is(.msheet-desc, .msheet-brief) b.ink-sheet-atk { color: #ff7a1a; }
+:is(.msheet-desc, .msheet-brief) b.ink-sheet-blood { color: #ff3b3b; }
+:is(.msheet-desc, .msheet-brief) b.ink-sheet-act { color: #ffd43b; }
+:is(.msheet-desc, .msheet-brief) b.ink-sheet-def { color: #ffbe0b; }
+:is(.msheet-desc, .msheet-brief) b.ink-sheet-mdef { color: #c084fc; }
+:is(.msheet-desc, .msheet-brief) b.ink-sheet-guard {
   color: #ffbe0b;
   background-image: linear-gradient(to bottom, #ffbe0b 0 55%, #b45cff 55% 100%);
   -webkit-background-clip: text;
@@ -7345,11 +7345,11 @@ button.watch-back {
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
-.msheet-desc b.ink-sheet-hp { color: #3ddc6a; }
-.msheet-desc b.ink-sheet-evo { color: #ff7ad9; }
-.msheet-desc b.ink-sheet-boost { color: #ffb800; }
-.msheet-desc b.ink-sheet-clean { color: #6fb6ff; }
-.msheet-desc b.ink-sheet-mute { color: #c3c8d2; }
+:is(.msheet-desc, .msheet-brief) b.ink-sheet-hp { color: #3ddc6a; }
+:is(.msheet-desc, .msheet-brief) b.ink-sheet-evo { color: #ff7ad9; }
+:is(.msheet-desc, .msheet-brief) b.ink-sheet-boost { color: #ffb800; }
+:is(.msheet-desc, .msheet-brief) b.ink-sheet-clean { color: #6fb6ff; }
+:is(.msheet-desc, .msheet-brief) b.ink-sheet-mute { color: #c3c8d2; }
 
 /* Rút quái, Rút phép, Hết lượt (and OK while answering): new glass buttons in the same colours, orange,
    purple, red and blue. A dark smoked-glass body, a thin bright edge in the button's colour, a glowing icon
@@ -14871,7 +14871,7 @@ html[data-flatfx] .turn-sword video { mix-blend-mode: screen; }
 .act-note.is-ask b.ink-sheet-mdef { color: #c084fc; }
 .act-note.is-ask b.ink-sheet-hp { color: #3ddc6a; }
 .act-note.is-ask b.ink-sheet-blood { color: #ff3b3b; }
-.act-note b.ink-sheet-act { color: #ffd43b; }
+:is(.act-note, .msheet-brief) b.ink-sheet-act { color: #ffd43b; }
 .act-note.is-ask b.ink-sheet-clean { color: #6fb6ff; }
 .act-note.is-ask b.ink-mana { color: #9ef4ff; }
 
@@ -15358,59 +15358,59 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 .wall-card.is-chaos b.is-last { color: #ff3b3b; text-shadow: 0 0 0.4rem #ff3b3b, 0 1px 2px #000; }
 .wall-card.is-chaos.is-cue { --alert-color: #ff4fa6; z-index: 13; box-shadow: 0 0 0 2px #ff4fa6, 0 0 0.9rem #ff4fa6, 0 0 1.6rem rgba(255, 79, 166, 0.7); animation: react-breathe 1.2s ease-in-out infinite; }
 /* Màu theo vai trò cho nhãn `{màu|cụm chữ}` trong bảng xác nhận và bảng tóm tắt của đối thủ (chủ game 04/12): cùng màu bảng thông báo. */
-.act-note b.ink-mon { color: #ff8a00; }
-.act-note b.ink-hide { color: #9a9a9a; }
-.act-note b.ink-spell { color: #ff4f93; }
-.act-note b.ink-skill { color: #3ec6ff; }
-.act-note b.ink-atk { color: #ff4d4d; }
-.act-note b.ink-phys { color: #ffe14a; }
-.act-note b.ink-ward { color: #c084fc; }
-.act-note b.ink-tru { color: #d6d6d6; }
-.act-note b.ink-star1 { color: #3ddc6a; }
-.act-note b.ink-star2 { color: #ffe14a; }
-.act-note b.ink-star3 { color: #ff3b3b; }
-.act-note b.ink-star4 { color: #b44dff; }
+:is(.act-note, .msheet-brief) b.ink-mon { color: #ff8a00; }
+:is(.act-note, .msheet-brief) b.ink-hide { color: #9a9a9a; }
+:is(.act-note, .msheet-brief) b.ink-spell { color: #ff4f93; }
+:is(.act-note, .msheet-brief) b.ink-skill { color: #3ec6ff; }
+:is(.act-note, .msheet-brief) b.ink-atk { color: #ff4d4d; }
+:is(.act-note, .msheet-brief) b.ink-phys { color: #ffe14a; }
+:is(.act-note, .msheet-brief) b.ink-ward { color: #c084fc; }
+:is(.act-note, .msheet-brief) b.ink-tru { color: #d6d6d6; }
+:is(.act-note, .msheet-brief) b.ink-star1 { color: #3ddc6a; }
+:is(.act-note, .msheet-brief) b.ink-star2 { color: #ffe14a; }
+:is(.act-note, .msheet-brief) b.ink-star3 { color: #ff3b3b; }
+:is(.act-note, .msheet-brief) b.ink-star4 { color: #b44dff; }
 .act-note b[class^="ink-"] { font-weight: inherit; }
 /* Mức 1 và 2 tô cùng màu vai trò như chữ lá mức 3 (chủ game 05/12): cùng màu `.ink-t-*` bên dưới, cho bảng xác nhận và bảng chọn lá. */
-.act-note b.ink-mana { color: #9ef4ff; }
-.act-note b.ink-turn, .act-note b.ink-sheet-turn, .act-note b.ink-sheet-atk { color: #ff7a1a; }
-.act-note b.ink-def, .act-note b.ink-sheet-def { color: #ffbe0b; }
-.act-note b.ink-mdef, .act-note b.ink-sheet-mdef { color: #c084fc; }
-.act-note b.ink-hp, .act-note b.ink-sheet-hp { color: #3ddc6a; }
-.act-note b.ink-evo, .act-note b.ink-sheet-evo { color: #ff7ad9; }
-.act-note b.ink-blood, .act-note b.ink-sheet-blood { color: #ff3b3b; }
-.act-note b.ink-clean, .act-note b.ink-sheet-clean { color: #6fb6ff; }
-.act-note b.ink-mute, .act-note b.ink-sheet-mute { color: #c3c8d2; }
-.act-note b.ink-foe { color: #ff4d4d; }
-.act-note b.ink-act { color: #ffd43b; }
-.act-note b.ink-ally { color: #22b04f; }
-.act-note b.ink-place { color: #d9a86c; }
+:is(.act-note, .msheet-brief) b.ink-mana { color: #9ef4ff; }
+:is(.act-note, .msheet-brief) b.ink-turn, :is(.act-note, .msheet-brief) b.ink-sheet-turn, :is(.act-note, .msheet-brief) b.ink-sheet-atk { color: #ff7a1a; }
+:is(.act-note, .msheet-brief) b.ink-def, :is(.act-note, .msheet-brief) b.ink-sheet-def { color: #ffbe0b; }
+:is(.act-note, .msheet-brief) b.ink-mdef, :is(.act-note, .msheet-brief) b.ink-sheet-mdef { color: #c084fc; }
+:is(.act-note, .msheet-brief) b.ink-hp, :is(.act-note, .msheet-brief) b.ink-sheet-hp { color: #3ddc6a; }
+:is(.act-note, .msheet-brief) b.ink-evo, :is(.act-note, .msheet-brief) b.ink-sheet-evo { color: #ff7ad9; }
+:is(.act-note, .msheet-brief) b.ink-blood, :is(.act-note, .msheet-brief) b.ink-sheet-blood { color: #ff3b3b; }
+:is(.act-note, .msheet-brief) b.ink-clean, :is(.act-note, .msheet-brief) b.ink-sheet-clean { color: #6fb6ff; }
+:is(.act-note, .msheet-brief) b.ink-mute, :is(.act-note, .msheet-brief) b.ink-sheet-mute { color: #c3c8d2; }
+:is(.act-note, .msheet-brief) b.ink-foe { color: #ff4d4d; }
+:is(.act-note, .msheet-brief) b.ink-act { color: #ffd43b; }
+:is(.act-note, .msheet-brief) b.ink-ally { color: #22b04f; }
+:is(.act-note, .msheet-brief) b.ink-place { color: #d9a86c; }
 /* Chữ lá tô theo vai trò (src/lib/card-tags.ts, màu lấy từ sổ duyệt chữ lá). */
-:is(.msheet-desc, .hp-desc, .act-note, .op-sub) b.ink-t-mon { color: #ff8a00; }
-:is(.msheet-desc, .hp-desc, .act-note, .op-sub) b.ink-t-hide { color: #9a9a9a; }
-:is(.msheet-desc, .hp-desc, .act-note, .op-sub) b.ink-t-spell { color: #ff4f93; }
-:is(.msheet-desc, .hp-desc, .act-note, .op-sub) b.ink-t-skill { color: #3ec6ff; }
-:is(.msheet-desc, .hp-desc, .act-note, .op-sub) b.ink-t-mana { color: #9ef4ff; }
-:is(.msheet-desc, .hp-desc, .act-note, .op-sub) b.ink-t-atk, :is(.msheet-desc, .hp-desc, .act-note, .op-sub) b.ink-t-foe { color: #ff4d4d; }
-:is(.msheet-desc, .hp-desc, .act-note, .op-sub) b.ink-t-phys { color: #ffe14a; }
-:is(.msheet-desc, .hp-desc, .act-note, .op-sub) b.ink-t-ward { color: #c084fc; }
-:is(.msheet-desc, .hp-desc, .act-note, .op-sub) b.ink-t-tru { color: #d6d6d6; }
-:is(.msheet-desc, .hp-desc, .act-note, .op-sub) b.ink-t-star1 { color: #3ddc6a; }
-:is(.msheet-desc, .hp-desc, .act-note, .op-sub) b.ink-t-star2 { color: #ffe14a; }
-:is(.msheet-desc, .hp-desc, .act-note, .op-sub) b.ink-t-star3 { color: #ff3b3b; }
-:is(.msheet-desc, .hp-desc, .act-note, .op-sub) b.ink-t-star4 { color: #b44dff; }
-:is(.msheet-desc, .hp-desc, .act-note, .op-sub) b.ink-t-turn { color: #ff7a1a; }
-:is(.msheet-desc, .hp-desc, .act-note, .op-sub) b.ink-t-def { color: #ffbe0b; }
-:is(.msheet-desc, .hp-desc, .act-note, .op-sub) b.ink-t-mdef { color: #c084fc; }
-:is(.msheet-desc, .hp-desc, .act-note, .op-sub) b.ink-t-hp { color: #3ddc6a; }
-:is(.msheet-desc, .hp-desc, .act-note, .op-sub) b.ink-t-evo { color: #ff7ad9; }
-:is(.msheet-desc, .hp-desc, .act-note, .op-sub) b.ink-t-blood { color: #ff3b3b; }
-:is(.msheet-desc, .hp-desc, .act-note, .op-sub) b.ink-t-clean { color: #6fb6ff; }
-:is(.msheet-desc, .hp-desc, .act-note, .op-sub) b.ink-t-mute { color: #c3c8d2; }
-:is(.msheet-desc, .hp-desc, .act-note, .op-sub) b.ink-t-act { color: #ffd43b; }
-:is(.msheet-desc, .hp-desc, .act-note, .op-sub) b.ink-t-ally { color: #22b04f; }
-:is(.msheet-desc, .hp-desc, .act-note, .op-sub) b.ink-t-place { color: #d9a86c; }
-:is(.msheet-desc, .hp-desc, .act-note, .op-sub) b[class*="ink-t-"] { font-weight: 700; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-mon { color: #ff8a00; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-hide { color: #9a9a9a; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-spell { color: #ff4f93; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-skill { color: #3ec6ff; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-mana { color: #9ef4ff; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-atk, :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-foe { color: #ff4d4d; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-phys { color: #ffe14a; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-ward { color: #c084fc; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-tru { color: #d6d6d6; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-star1 { color: #3ddc6a; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-star2 { color: #ffe14a; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-star3 { color: #ff3b3b; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-star4 { color: #b44dff; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-turn { color: #ff7a1a; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-def { color: #ffbe0b; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-mdef { color: #c084fc; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-hp { color: #3ddc6a; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-evo { color: #ff7ad9; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-blood { color: #ff3b3b; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-clean { color: #6fb6ff; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-mute { color: #c3c8d2; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-act { color: #ffd43b; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-ally { color: #22b04f; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-place { color: #d9a86c; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b[class*="ink-t-"] { font-weight: 700; }
 
 /* Bố cục chữ lá tô theo vai trò: như sổ duyệt (chữ trắng, mỗi câu một dòng có chấm thoi vàng, Lưu ý ở khung riêng). */
 .msheet-desc .tagged-body { margin-top: 0.35rem; font-size: 1.02em; line-height: 1.42; color: #e8edf9; }
@@ -15429,3 +15429,8 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 .hp-desc .tagged-notes { margin-top: 0.6em; padding-top: 0.5em; border-top: 1px dashed rgb(255 255 255 / 0.22); color: #c9d3ec; font-size: 0.92em; }
 .hp-desc .tagged-notes h4 { margin: 0 0 0.3em; font-size: 0.8em; letter-spacing: 0.06em; text-transform: uppercase; color: #93a0bd; font-weight: 700; }
 .pk .pk-hint { margin: calc(0.6 * var(--cqh)) 0 0; text-align: center; font-size: calc(3.4 * var(--cqw)); color: rgb(241 226 184 / 0.75); }
+
+/* Mô tả tinh gọn mức 1 (chủ game 06/12): khung trống dưới tên + sao, giống chữ mô tả bên dưới (chấm thoi vàng). */
+.msheet-brief { list-style: none; margin: 0.45rem 0 0; padding: 0; display: grid; gap: 0.45rem; font-size: 0.84rem; line-height: 1.42; color: #e8edf9; text-align: left; }
+.msheet-brief li { position: relative; padding-left: 1.25rem; }
+.msheet-brief li::before { content: ""; position: absolute; left: 0.2rem; top: 0.55em; width: 0.45rem; height: 0.45rem; background: #ffd43b; transform: rotate(45deg); }

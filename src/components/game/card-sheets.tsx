@@ -1,3 +1,4 @@
+import { PICK_BRIEFS, PICK_BRIEFS_ON } from "@/lib/pick-briefs";
 import { useState, type ReactNode } from "react";
 import { KeywordRow } from "@/components/game/keyword-row";
 import { CardFace, cardText } from "@/components/game/card-face";
@@ -236,6 +237,7 @@ export function CardMonsterSheet({
       extras={extras}
       actions={actions}
       aside={aside}
+      brief={briefOf(id)}
       note={note}
       badge={badge}
       tag={{ stars: card.stars }}
@@ -254,6 +256,9 @@ export function CardMonsterSheet({
  * The spell sheet, laid out like the monster sheet (owner, 18/10): the spell's kind icon on top (then any extra
  * icon), the spell card with its name and actions, and the text of the tapped icon below.
  */
+/** Mô tả tinh gọn mức 1 của lá (chủ game 06/12), undefined nếu lá chưa có. */
+const briefOf = (id: string) => (PICK_BRIEFS_ON ? PICK_BRIEFS[id] : undefined);
+
 export function SpellSheet({
   id,
   gems,
@@ -295,6 +300,7 @@ export function SpellSheet({
       extras={[spellKindExtra(id, gems, note), ...extras]}
       actions={actions}
       aside={aside}
+      brief={briefOf(id)}
       badge={badge}
       onClose={onClose}
       onArt={onArt}
