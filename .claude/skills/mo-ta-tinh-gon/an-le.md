@@ -79,3 +79,11 @@ Chưa tô màu: "sát thương chuẩn", "sát thương phép" (chưa có quy t�
 - `kiem-si-lua-thieng`: Đổi máu và gây lượng sát thương khổng lồ → {act|Đổi máu} và {act|gây} lượng sát thương khổng lồ
 - `dau-si-bo-tot`: Hạ gục đối thủ để cường hoá → {act|Hạ gục} {foe|đối thủ} để {act|cường hoá}
 Rút ra (Claude tự thấy, CHỜ xác nhận): không ghi tên skill; không số, không chi tiết; buff chỉ số gọi chung là "cường hoá" (không kể công/thủ/máu); gom nhiều ý nhỏ của 1 skill thành 1 cụm ("đổi máu và gây lượng sát thương khổng lồ"); mỗi skill khác loại một dòng riêng (Rồng canh pháo đài 2 dòng), skill cùng nhóm gộp 1 dòng ngăn bằng "/" (Phù thuỷ thời gian); chủ động đặt trước điều kiện ("khi phòng ngự") ở cuối.
+
+## Quái lô 2 (quái 6–10): Claude đề xuất, chủ game "Ổn" = duyệt nguyên bản
+- `trieu-hoi-ac-ma`: {act|Hiến} linh hồn để {act|triệu hồi} / {act|Gây} sát thương phép lên {foe|1 kẻ địch}, {foe|kẻ ẩm ướt} bị nặng hơn
+- `ky-si-bong-toi`: Khi giáp lá cà, tự {act|cường hoá} / {act|Hiến tế} để {act|tiến hoá} thành Chiến binh huyền thoại
+- `yeu-tinh-chuc-phuc`: {act|Tăng phòng ngự} cho quái khác của bạn / {act|Ban phước} cho {ally|quái thú đồng minh} tấn công hoặc chặn đòn
+- `mo-voi-ma-mut`: Tự {act|nguyền} mình và {act|ám lời nguyền} lên {foe|kẻ địch từng giáp lá cà}
+- `ong-khong-lo`: {act|Gây tê liệt} {foe|1 quái thú}
+(Mỗi " / " là một dòng riêng trong game. Lô 1 và 2 quái chung quy tắc: không tên skill, không số, 1 dòng mỗi skill khác loại.)
