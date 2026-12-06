@@ -95,3 +95,11 @@ Rút ra (Claude tự thấy, CHỜ xác nhận): không ghi tên skill; không s
 - `ga-he-dang-so`: {act|Tích} năng lượng bóng tối để {act|gây} sát thương lớn lên {foe|1 kẻ địch}
 - `tho-den-tinh-nghich`: {act|Né} đòn đánh vật lý
 Chủ game 06/12: nội tại phụ (giảm sát thương nhận vào) bỏ, mỗi quái chỉ giữ ý chính (Lính chiến đá còn 1 dòng).
+
+## Quái lô 4 (quái 16–20): Claude đề xuất, chủ game sửa 4 quái
+- `sangan`: {act|Bỏ} 1 lá để {act|rút} 2 lá 1 sao / {act|Hiến tế} mình để {act|triệu hồi} thêm 1 quái 1 sao (bỏ chữ "miễn phí")
+- `cuc-bong-ma-quai` (Kuriboh): Tự {act|phát nổ} khi giáp lá cà / {act|Tự nhân đôi} sau khi bị tiêu diệt (bỏ phần "gây sát thương chuẩn lên quái đối đầu")
+- `quai-thu-thien-su`: {act|Làm tăng} mana mộ nhanh hơn (gộp 2 skill thành 1 dòng nêu tác dụng chung)
+- `tinh-linh-dan-hac`: {act|Tạo thêm mana} cho bạn
+- `thien-su-vo-hinh`: {act|Rút} 1 lá khi {act|gây} sát thương lên người chơi (bỏ chữ "đối thủ", ngầm hiểu)
+Rút ra (Claude tự thấy, CHỜ xác nhận): bỏ chữ "miễn phí", bỏ chi tiết sát thương đi kèm khi có hành động chính khác; nhiều skill cùng một tác dụng chung thì gộp thành 1 dòng nêu tác dụng; bỏ "đối thủ" khi ngầm hiểu (nhưng "kẻ địch/quái địch" nêu để phân biệt phe thì giữ).
