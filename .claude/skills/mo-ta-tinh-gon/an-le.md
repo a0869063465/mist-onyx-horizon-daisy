@@ -66,3 +66,16 @@ Chủ game 06/12: BỎ hết 9 lá môi trường (Biển sâu, Thảo nguyên, 
 - `mui-ten-pha-phep`: {act|Chuyển} phép đang nhắm vào bạn sang {foe|đối thủ}
 - `bi-kip-ma-thuat`: {act|Tăng} 3 sát thương phép cho kỹ năng gây sát thương kế tiếp của {ally|1 quái đồng minh}
 Chưa tô màu: "sát thương chuẩn", "sát thương phép" (chưa có quy tắc). Đã bỏ phần "rút 1 lá" phụ ở Con mắt và Suối nguồn; "rút" là hành động chính (Dấu ấn phượng hoàng, Kính vạn hoa, Thu hồi) thì giữ.
+
+# LÁ QUÁI (chủ game dạy 06/12; Claude đề xuất lần đầu quá dài, chủ game viết lại cả 5)
+
+## Quái lô 1 (5 quái đầu catalog): chữ chủ game viết, màu Claude tự gắn theo bảng (CHỜ xác nhận)
+- `phu-thuy-thoi-gian`: Làm suy yếu/ Tiêu diệt kẻ địch hoặc cường hoá/ Tiến hoá đồng minh
+  → {act|Làm suy yếu}/ {act|Tiêu diệt} {foe|kẻ địch} hoặc {act|cường hoá}/ {act|Tiến hoá} {ally|đồng minh}
+- `rong-phun-hoa-cau` (2 dòng, 2 skill):
+  → Gây sát thương và giảm {sheet-mdef|thủ phép} {foe|kẻ địch}
+  → {act|Làm lộ diện} quái trên tay {foe|địch}
+- `chien-si-gam-nham`: Tự cường hoá khi phòng ngự → Tự {act|cường hoá} khi phòng ngự
+- `kiem-si-lua-thieng`: Đổi máu và gây lượng sát thương khổng lồ → {act|Đổi máu} và {act|gây} lượng sát thương khổng lồ
+- `dau-si-bo-tot`: Hạ gục đối thủ để cường hoá → {act|Hạ gục} {foe|đối thủ} để {act|cường hoá}
+Rút ra (Claude tự thấy, CHỜ xác nhận): không ghi tên skill; không số, không chi tiết; buff chỉ số gọi chung là "cường hoá" (không kể công/thủ/máu); gom nhiều ý nhỏ của 1 skill thành 1 cụm ("đổi máu và gây lượng sát thương khổng lồ"); mỗi skill khác loại một dòng riêng (Rồng canh pháo đài 2 dòng), skill cùng nhóm gộp 1 dòng ngăn bằng "/" (Phù thuỷ thời gian); chủ động đặt trước điều kiện ("khi phòng ngự") ở cuối.
