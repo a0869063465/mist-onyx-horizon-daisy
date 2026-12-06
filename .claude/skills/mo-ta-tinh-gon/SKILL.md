@@ -31,6 +31,9 @@ Chủ game xác nhận 06/12 (qua lô 1–4):
 - Viết CÂU ĐẦY ĐỦ, có chữ nối ("và", "cho", "của", "trong"), đọc hiểu được; chỉ tóm cực kỳ tinh gọn phần nội dung. Đừng cụt kiểu bỏ chữ.
 - Không ghi chữ tốc độ và mana ("Siêu tốc 1 mana"), chỉ ghi chuyện xảy ra khi chọn lá.
 - Màu theo `an-le.md` (đầu file): hành động vàng, phe địch đỏ, đồng minh/đối tượng xanh lá, trạng thái xấu xám sáng, chỉ số theo màu mức 3; số đứng trước ăn cùng màu cụm; tô cả cụm.
+- Bỏ chữ giới hạn/giải thích phụ: "bất kỳ", "vĩnh viễn", "mà không bị phản đòn", "trên sân/trên tay", "lên tay", "trước", và SỐ LƯỢT/thời hạn. Chỉ giữ việc xảy ra, không giữ điều kiện hay cách xảy ra.
+- Một hành động cốt lõi là đủ ("chặn đòn tấn công" đã bao đòn lẫn skill, không liệt kê thêm).
+- Đối tượng của hành động tô xanh lá, kể cả khi không phải quái ("lá phép đang thi triển").
 - Quái/lá có dòng hướng dẫn riêng trong bảng thì không dùng dòng này (Song sát, Pháo kích).
 
 ## Mẫu có sẵn

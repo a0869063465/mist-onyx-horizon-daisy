@@ -2,14 +2,14 @@
 
 Chỉ ghi ở đây để học; KHÔNG chép vào code (mức 1 đang ẩn). Bản dưới là bản cuối chủ game duyệt 06/12 (lô 1–2 ban đầu chủ game viết cụt, sau đó viết lại theo kiểu câu đầy đủ).
 
-Màu (nhãn `{màu|cụm}`): hành động `act` vàng; phe địch `foe` đỏ; đối tượng/đồng minh `ally` xanh lá; trạng thái xấu `mute` xám sáng; chỉ số theo mức 3 (`sheet-atk` công cam, `sheet-def` thủ vàng, `sheet-mdef` thủ phép tím, `sheet-guard` phòng ngự vàng-tím, `sheet-hp` máu xanh lá, `sheet-turn` lượt cam). Số đứng trước cụm tô CÙNG màu cụm ("1 quái thú địch", "2 lượt", "1 phòng ngự").
+Màu (nhãn `{màu|cụm}`): hành động `act` vàng; phe địch `foe` đỏ; đối tượng/đồng minh `ally` xanh lá; trạng thái xấu `mute` xám sáng; chỉ số theo mức 3 (`sheet-atk` công cam, `sheet-def` thủ vàng, `sheet-mdef` thủ phép tím, `sheet-guard` phòng ngự vàng-tím, `sheet-hp` máu xanh lá, `sheet-turn` lượt cam). Số đứng trước cụm tô CÙNG màu cụm ("1 quái thú địch", "1 phòng ngự"). KHÔNG ghi số lượt/thời hạn (chủ game 06/12, đã bỏ ở lô 1, 3, 5).
 
 ## Lô 1: 5 lá phép Long thần
 - `long-than-transform`: {act|Chọn} 1/6 dạng của Long thần để ứng biến
 - `long-than-phuong-hoang`: Long thần {act|ra đòn đánh phép} và {act|tăng} {sheet-def|4 thủ}
 - `long-than-nguyet-quang`: {act|Ban khiên phép} cho Long thần và {act|hồi} {sheet-hp|1 máu} cho toàn thể đồng minh
 - `long-than-kiem-vuong`: Long thần {act|ra đòn bỏ qua phòng ngự} và {act|vô hiệu} skill bị động của mục tiêu
-- `long-than-bach-ho`: Long thần {act|ra đòn gây đóng băng} {sheet-turn|2 lượt}
+- `long-than-bach-ho`: Long thần {act|ra đòn gây đóng băng}
 
 ## Lô 2
 - `long-than-cuong-quyen`: {act|Tăng} {sheet-guard|1 phòng ngự} và {act|hồi} {sheet-hp|2 máu} cho Long thần
@@ -19,7 +19,7 @@ Màu (nhãn `{màu|cụm}`): hành động `act` vàng; phe địch `foe` đỏ;
 - `thoi-bay`: {act|Huỷ} 2 lá phép ngẫu nhiên trên tay {foe|đối thủ}
 
 ## Lô 3
-- `soi-xich-dia-nguc`: {act|Khống chế} và {act|xoá} {sheet-guard|phòng ngự} của {foe|1 quái thú địch} trong {sheet-turn|2 lượt}
+- `soi-xich-dia-nguc`: {act|Khống chế} và {act|xoá} {sheet-guard|phòng ngự} của {foe|1 quái thú địch}
 - `phan-nguyen`: {act|Chuyển} {mute|trạng thái xấu} đang chịu sang {foe|1 quái thú địch}
 - `tan-cong-than-toc`: {ally|1 quái thú đồng minh} {act|ra đòn} lên {foe|1 quái thú địch}
 - `hoi-sinh-quai-thu`: {act|Hồi sinh} {ally|1 quái thú đã chết của cả 2 phe} và {act|lao ra chặn đòn}
@@ -30,3 +30,25 @@ Màu (nhãn `{màu|cụm}`): hành động `act` vàng; phe địch `foe` đỏ;
 - `hop-ma-thuat`: {act|Hoán đổi} vị trí quái thú đồng minh bị nhắm với {foe|1 quái thú địch} đến hết lượt
 - `suoi-nguon-sinh-menh`: {act|Hồi} {sheet-hp|1 máu} và {act|tăng} {sheet-hp|2 máu tối đa} cho {ally|1 đồng minh}, rồi rút 1 lá
 - `guong-phong-ho`: {act|Chặn} đòn giáp lá cà và {act|cướp} 1/2 chỉ số của {foe|quái thú đang tấn công}
+
+## Lô 5: 20 lá phép (Claude đề xuất, chủ game sửa 7 dòng, còn lại duyệt)
+- `la-chan-phan-don`: {act|Phản} skill đang nhắm mình sang {foe|1 quái thú địch}
+- `vong-nguyen-rua-ac-ma`: {act|Chặn} đòn tấn công của quái thú và {act|nguyền} nó {act|giảm một nửa sát thương}
+- `sung-loi-pha`: {act|Gắn sừng} cho 1 quái thú, {act|tăng} {sheet-atk|3 công} và {act|biến} đòn đánh thường thành skill phép
+- `hap-thu-ma-phap`: {act|Hấp thụ} {ally|lá phép đang thi triển}
+- `phuc-kich`: {act|Chặn đòn} và {act|tăng} {sheet-atk|2 công} cho 1 quái thú để {act|đánh} quái đang tấn công
+- `hoan-doi`: {act|Hoán đổi} quái thú đồng minh bị nhắm với 1 quái thú khác
+- `vong-xoay-bao-ho`: {act|Ngăn chặn} đòn tấn công và {act|buộc} {foe|đối thủ} kết thúc lượt
+- `ngan-chan-phong-ngu`: {act|Ngăn} {foe|1 quái thú địch} tham gia phòng ngự hoặc được che chắn
+- `thanh-guom-anh-sang`: {act|Ngăn} mọi quái thú đối phương tấn công và {act|làm hiện hình} quái thú ẩn mình
+- `thu-hoi-quai-thu`: {act|Thu} quái và phép về bộ rồi {act|rút} lại đúng số lá, {act|triệu hồi} lại quái ra sân
+- `ke-dao-mo`: {act|Đào lại} 1 quái thú hoặc phép của {foe|đối thủ} đã rời sân
+- `co-may-thoi-gian`: {act|Đưa} quái thú đồng minh bị nhắm về trạng thái 3 lượt trước (Claude giữ vì lượt là nội dung chính, CHỜ xác nhận)
+- `giap-co-khi`: {act|Tăng} {sheet-atk|2 công} và {sheet-mdef|2 thủ phép} vĩnh viễn cho quái thú đồng minh bị skill nhắm, và {act|phản đòn} nếu công vượt sát thương
+- `qua-trung-thien-su`: {act|Ngăn chặn} đòn của quái thú địch và {act|cho} quái thú bị nhắm {act|trả đòn}
+- `trai-tim-thien-su`: {act|Giải trừ} mọi bất lợi và {act|hồi đầy} {sheet-hp|máu} cho {ally|1 quái thú đồng minh}
+- `guong-ky-uc`: {act|Tạo bản sao} {ally|1 đồng minh đã hy sinh}
+- `giai-thoat-linh-hon`: {act|Xoá} mọi quái thú trong mộ của cả 2 bên và {act|huỷ} bản sao cùng tên
+- `kinh-van-hoa`: {act|Tạo bản sao} {ally|1 quái thú đồng minh} với {sheet-hp|1 máu}, hoặc {act|rút} 1 lá Harpie Lady
+- `giap-va-vuot`: {act|Huỷ} đòn đánh thường nhắm vào 1 quái thú, {act|tăng} {sheet-def|1 thủ} và {act|cho} nó {act|trả đòn} phép ngay
+- `me-hoac`: {act|Kích động} {foe|1 quái thú địch} {act|tấn công} 1 {ally|quái thú đồng minh}
