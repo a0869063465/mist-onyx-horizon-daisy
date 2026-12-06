@@ -3699,10 +3699,17 @@ function PlayPage() {
       }
     }
     const rose = ([0, 1] as Side[]).find((side) => duel.players[side].stars > prev.players[side].stars);
+    // Lên sao của mình (chủ game 06/12, cách A): loé mana mộ trước (STAR_LEAD ms), rồi mới video xoáy + số sao cam.
+    const mineRose = rose === viewerNow && !quiet && !tutorial && duel.players[viewerNow].stars > prev.players[viewerNow].stars;
+    const STAR_LEAD = 600;
     if (rose !== undefined) {
-      setStarFlash(rose);
       window.clearTimeout(starTimer.current);
-      starTimer.current = window.setTimeout(() => setStarFlash(null), 3500);
+      const lit = () => {
+        setStarFlash(rose);
+        starTimer.current = window.setTimeout(() => setStarFlash(null), 3500);
+      };
+      if (mineRose) starTimer.current = window.setTimeout(lit, STAR_LEAD);
+      else lit();
     }
     if (duel.winner !== null && prev.winner === null && !(!tutorial && !trial && (duel.mode === "ai" || duel.mode === "net"))) playCue(duel.winner === viewerNow ? "win" : "lose");
     // Lên sao (chủ game 06/12): CHỈ của mình, thay cả hình lẫn tiếng bíp bằng video xoáy (mỗi sao một lần); sao đối thủ giữ bíp cũ.
@@ -3713,7 +3720,10 @@ function PlayPage() {
       const layout = board.marks;
       const x = (layout.youStars.x + layout.youGems.x) / 2;
       const y = layout.youStars.y;
-      for (let n = 0; n < Math.min(starsGot, 3); n += 1) window.setTimeout(() => emitFx({ t: "starUp", x, y }), n * 900);
+      setGemUp(true);
+      window.clearTimeout(gemTimer.current);
+      gemTimer.current = window.setTimeout(() => setGemUp(false), 1300);
+      for (let n = 0; n < Math.min(starsGot, 3); n += 1) window.setTimeout(() => emitFx({ t: "starUp", x, y }), STAR_LEAD + n * 900);
     } else if (!quiet && !tutorial && duel.players[viewerNow].starGems > prev.players[viewerNow].starGems) {
       setGemUp(true);
       window.clearTimeout(gemTimer.current);
