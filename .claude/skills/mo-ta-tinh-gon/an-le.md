@@ -134,3 +134,10 @@ Chủ game 06/12: sau MỖI lần sửa, Claude tự báo mình học được g
 - `mat-xanh-huy-diet` (chủ game sửa): Đòn đánh thành {spell|tia sáng} {act|gây} sát thương chuẩn (Claude tự tô hồng "tia sáng" theo luật đối tượng trong skill, CHỜ xác nhận)
 - `mat-do-tan-pha` (chủ game sửa): {act|Khạc} {spell|cầu lửa} {act|gây} sát thương hỗn hợp và lan sang {foe|kẻ địch} (cầu lửa tô hồng = `spell`)
 - `hoa-an-thit-nguoi` (chủ game sửa): {act|Chịu} đòn vật lý để {act|cướp} {sheet-hp|máu tối đa} (bỏ số 2)
+
+## Quái lô 9 (quái 41–45): Claude đề xuất, chủ game sửa 2 quái
+- `thuong-quan-long`: {act|Bắn} 3 nòng, mỗi nòng {act|gây} sát thương khác loại lên {foe|kẻ địch} ngẫu nhiên
+- `may-nem-bom-hinh-nhen`: {act|Ném} {spell|bom} {act|gây} sát thương chuẩn vào mục tiêu chính và lan sang {foe|kẻ địch khác}
+- `khong-lo-mot-mat`: {act|Tăng công} sau mỗi đòn đánh (bỏ chữ "thường")
+- `may-quay-thuong`: {act|Quay thưởng} mỗi lượt để nhận hiệu ứng / {act|Gây} sát thương phép theo số lần quay trượt
+- `rong-con`: {act|Gây} sát thương chuẩn và phép lên mục tiêu (thay "1 kẻ địch hoặc người chơi")
