@@ -1322,6 +1322,7 @@ export const PENDING_NOTES: string[] = [
   "Giáp thú địa lôi: mỗi lớp Siêu giáp tan đúng hạn giờ cho 1 mana vào mộ mana (trước là 2).",
   "Giáp thú địa lôi: hết lượt mà chưa hành động thì tự kích Siêu giáp như khi bạn tự bấm.",
   "Khi đủ mana mộ lên sao, khung mana mộ và sao chạy hiệu ứng xoáy lửa mới kèm âm thanh mới.",
+  "Rùa máy bắn đá tăng từ 2 lên 3 sao.",
 ];
 
 function remarkOf(notes: string[]) {

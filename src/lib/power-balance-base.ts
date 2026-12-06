@@ -44,7 +44,7 @@ export const BALANCE_BASE: Record<string, Snap> = {
   "trai-tim-hai-long": {"kind":"monster","name":"Trái tim hải long","stars":3,"mana":0,"atk":4,"def":1,"mdef":1,"hp":6},
   "sua-hut-ma-phap": {"kind":"monster","name":"Sứa hút ma pháp","stars":2,"mana":0,"atk":1,"def":0,"mdef":4,"hp":5},
   "nang-va-gio": {"kind":"monster","name":"Nắng và gió","stars":2,"mana":1,"atk":0,"def":0,"mdef":0,"hp":4},
-  "rua-may-ban-da": {"kind":"monster","name":"Rùa máy bắn đá","stars":2,"mana":0,"atk":0,"def":3,"mdef":1,"hp":3},
+  "rua-may-ban-da": {"kind":"monster","name":"Rùa máy bắn đá","stars":3,"mana":0,"atk":0,"def":3,"mdef":1,"hp":3},
   "lang-nha-bac": {"kind":"monster","name":"Lang Nha Bạc","stars":2,"mana":0,"atk":2,"def":0,"mdef":0,"hp":3},
   "te-giap-phi-thu": {"kind":"monster","name":"Tê giáp phi thú","stars":1,"mana":1,"atk":0,"def":0,"mdef":0,"hp":1},
   "soi-con": {"kind":"monster","name":"Sói con","stars":1,"mana":0,"atk":1,"def":0,"mdef":0,"hp":1},
