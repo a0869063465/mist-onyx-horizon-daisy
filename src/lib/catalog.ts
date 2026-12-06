@@ -115,7 +115,7 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Hắc ám kỵ sĩ Gaia",
     "stars": 5,
     "gems": 1,
-    "skill": "__**Kỵ pháp: \n**__Khi giáp lá cà, Ta được nhận +3 công, +2 thủ, hoặc +2 máu tối đa.\n\nNếu đối thủ có công cao hơn hoặc là quái 4 sao trở lên, chiến ý sẽ cho phép ta được thêm 1 lựa chọn.\n\n__**Hiến tế:**__ (1 mana)\n- Hắc ám kỵ sĩ Gaia đi qua con đường hỗn mang trong 5 lượt, hiến tế linh hồn (công và phòng ngự về 0 và không thể hành động)\n- Mỗi quái thú 1 sao triệu hồi trong khoãng thời gian này làm mồi cho hiến tế, Tăng 1 điểm phòng ngự của Hắc ám kỵ sĩ Gaia, và khả năng hồi 1 máu cuối lượt đấu.\n-Sau khi băng qua hỗn mang, linh hồn kỵ sĩ quay về, tiến hoá thể xác, giải mọi trạng thái bất lợi và hồi đầy máu. Hoá thành Chiến binh huyền thoại.",
+    "skill": "__**Kỵ pháp: \n**__Khi giáp lá cà, Ta được nhận +3 công, +2 thủ, hoặc +2 máu tối đa.\n\nNếu đối thủ có công cao hơn hoặc là quái 5 sao trở lên, chiến ý sẽ cho phép ta được thêm 1 lựa chọn.\n\n__**Hiến tế:**__ (1 mana)\n- Hắc ám kỵ sĩ Gaia đi qua con đường hỗn mang trong 5 lượt, hiến tế linh hồn (công và phòng ngự về 0 và không thể hành động)\n- Mỗi quái thú 1 sao triệu hồi trong khoãng thời gian này làm mồi cho hiến tế, Tăng 1 điểm phòng ngự của Hắc ám kỵ sĩ Gaia, và khả năng hồi 1 máu cuối lượt đấu.\n-Sau khi băng qua hỗn mang, linh hồn kỵ sĩ quay về, tiến hoá thể xác, giải mọi trạng thái bất lợi và hồi đầy máu. Hoá thành Chiến binh huyền thoại.",
     "atk": 4,
     "def": 1,
     "mdef": 1,

@@ -683,7 +683,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
   "Kỵ pháp": {
    "lines": [
     "Khi {atk|giáp lá cà}, nó được nhận {turn|3 công}, {def|2 thủ} hoặc {hp|2 máu tối đa}.",
-    "Nếu {foe|đối thủ} có {turn|công cao hơn} hoặc là {star4|quái 4 sao trở lên}, chiến ý cho phép nó thêm 1 lựa chọn."
+    "Nếu {foe|đối thủ} có {turn|công cao hơn} hoặc là {star4|quái 5 sao trở lên}, chiến ý cho phép nó thêm 1 lựa chọn."
    ]
   },
   "Hiến tế": {

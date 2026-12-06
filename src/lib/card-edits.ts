@@ -196,6 +196,7 @@ const STALE_SKILLS: Array<[string, string]> = [
   ["tho-den-tinh-nghich", "lên đến 75% khi đối thủ là quái thú từ 3 sao trở lên"],
   ["long-than-hoan", "Khi ngươi đạt đủ 3 sao sẽ có thêm 3 dạng"],
   ["hiep-si-ho-ve", "xuất trận như 1 quái thú 2 sao"],
+  ["ky-si-bong-toi", "hoặc là quái 4 sao trở lên"],
   ["tieu-quy-tinh-nghich", "mỗi hành động của hắn có xác suất 25%"],
   ["yeu-tinh-chuc-phuc", "Hỗ trợ 1 đồng minh"],
   ["yeu-tinh-chuc-phuc", "Hộ thủ"],
