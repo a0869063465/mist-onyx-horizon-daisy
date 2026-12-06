@@ -1318,6 +1318,7 @@ export const PENDING_NOTES: string[] = [
   "Thang sao mới: quái thú đổi sang 1 đến 8 sao, người chơi lên tối đa 7 sao, sao trên lá tô màu theo số sao (1 xanh lá, 2 vàng, 3 cam, 4 đỏ, 5 hồng, 6 tím, 7 đến 8 trắng). Cầu sấm gây 1 cộng số sao hiện có, Sấm sét tận thế gây đúng số sao hiện có, Nữ chúa điểu nhân tạm ẩn.",
   "Sửa lỗi Sừng lôi phá: lá bay vào quái không còn lặp mãi, chạy một lần rồi thôi.",
   "Thêm phép Tẩy não: phép chậm 1 mana, lấy 1 quái thú dưới 4 sao của đối thủ về sân bạn tới hết lượt chung, quái từ 4 sao trả thêm 1 mana mỗi sao. Quái bị tẩy não chết thì vào mộ chủ gốc.",
+  "Đổi tranh lá Triệu hồi ác ma sang hình mới.",
 ];
 
 function remarkOf(notes: string[]) {
