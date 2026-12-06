@@ -5603,38 +5603,26 @@ function PlayPage() {
     setAim({ kind: "spell", index, spellId: RUSH_CARD, from: "foe", duo: { picks: [] } });
     askPick("Chọn 1 quái địch để nhận đòn.");
   }
-  /** Các hành động quái đồng minh `uid` bấm được cho Song sát / Tấn công thần tốc (chỉ đòn hợp lệ, đủ mana sau các đòn đã chọn). */
-  function duoActs(uid: string): { act: DuoPick["act"]; label: string; icon: string; kind: UnitActKind }[] {
+  /** Các hành động quái đồng minh `uid` bấm được cho Song sát / Tấn công thần tốc (chỉ đòn hợp lệ, đủ mana sau các đòn đã chọn trước). */
+  function duoActs(uid: string, before: DuoPick[], foeUid: string | null, spellIndex: number): { act: DuoPick["act"]; label: string; icon: string }[] {
     const mon = you.field.find((unit) => unit?.uid === uid);
     const card = mon ? monsterCard(mon.cardId) : undefined;
-    if (!duel || !mon || !card || aim?.kind !== "spell") return [];
+    if (!duel || !mon || !card) return [];
     const seen = new Set<string>();
-    return duoSkills(duel, viewer, aim.index, uid, aim.duo?.picks ?? [], aim.duo?.foe ?? null).filter((act) => {
-      // `harmSkill` đúng với mọi chỉ số của vài quái (phù thuỷ…): chỉ giữ 1 dòng cho mỗi tên skill.
-      const key = act === "atk" ? "atk" : castName(card.id, act);
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    }).map((act) => {
-      if (act === "atk") return { act, label: "Tấn công", icon: "sword-clash", kind: "attack" as const };
-      const label = castName(card.id, act);
-      const hit = bookSkill(card.id, label, card.skill ?? "");
-      return { act, label, icon: hit?.icon ?? "sparkles", kind: hit && hit.kind !== "passive" && hit.kind !== "note" ? hit.kind : ("active" as const) };
-    });
-  }
-  /** Hành động của quái đồng minh đã bấm: đủ số quái thì chuyển sang chọn quái địch, chưa đủ thì chọn quái kế. */
-  function duoPick(act: DuoPick["act"]) {
-    if (!duel || aim?.kind !== "spell" || (aim.spellId !== DUO_CARD && aim.spellId !== RUSH_CARD) || !aim.duo?.ask) return;
-    const picks = [...aim.duo.picks, { uid: aim.duo.ask, act }];
-    const foe = aim.duo.foe;
-    if (aim.spellId === DUO_CARD && picks.length < 2) {
-      setAim({ ...aim, duo: { picks, foe } });
-      askPick("Chọn quái đồng minh thứ 2 và hành động của nó.");
-      return;
-    }
-    // Đủ đòn: quái đã sáng xanh, bảng xác nhận ghi sát thương chung (render cạnh `pickGuide`).
-    setPickGuide(null);
-    setAim({ ...aim, duo: { picks, foe } });
+    return duoSkills(duel, viewer, spellIndex, uid, before, foeUid)
+      .filter((act) => {
+        // `harmSkill` đúng với mọi chỉ số của vài quái (phù thuỷ…): chỉ giữ 1 dòng cho mỗi tên skill.
+        const key = act === "atk" ? "atk" : castName(card.id, act);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
+      .map((act) => {
+        if (act === "atk") return { act, label: "Tấn công", icon: "sword-clash" };
+        const label = castName(card.id, act);
+        const hit = bookSkill(card.id, label, card.skill ?? "");
+        return { act, label, icon: hit?.icon ?? "sparkles" };
+      });
   }
   /** Quả trứng thiên sứ: one monster aimed at = cast at once; several = an icon waits while one of them is picked. */
   function startEgg(index: number) {
@@ -6273,14 +6261,10 @@ function PlayPage() {
       return keys;
     }
     if (id === RUSH_CARD || id === DUO_CARD) {
-      const picks = aim?.kind === "spell" ? aim.duo?.picks ?? [] : [];
       const foeUid = aim?.kind === "spell" ? aim.duo?.foe ?? null : null;
       if (from || !foeUid) {
         const foes = duoTargets(duel, viewer);
         each(foeSide, (mon) => foes.includes(mon.uid));
-      } else {
-        const need = id === DUO_CARD ? 2 : 1;
-        if (picks.length < need) each(viewer, (mon) => duoAllies(duel, viewer).includes(mon.uid) && !picks.some((pick) => pick.uid === mon.uid) && duoSkills(duel, viewer, index, mon.uid, picks, foeUid).length > 0);
       }
       return keys;
     }
@@ -7518,24 +7502,14 @@ function PlayPage() {
       return;
     }
     if (aim?.kind === "spell" && (aim.spellId === RUSH_CARD || aim.spellId === DUO_CARD)) {
-      const picks = aim.duo?.picks ?? [];
       const foeUid = aim.duo?.foe;
       if (!foeUid) {
         // Chủ game 06/12: bước 1 là chọn quái địch (như Pháo kích).
         if (side !== viewer && duoTargets(duel, viewer).includes(mon.uid)) {
           setAim({ ...aim, from: undefined, duo: { picks: [], foe: mon.uid } });
-          askPick(aim.spellId === DUO_CARD ? "Chọn quái đồng minh thứ 1 và hành động của nó." : "Chọn 1 quái đồng minh và hành động của nó.");
+          setPickGuide(null);
         }
         return;
-      }
-      if (side !== viewer) return;
-      if (picks.length >= (aim.spellId === DUO_CARD ? 2 : 1)) return;
-      if (aim.duo?.ask === mon.uid) {
-        setAim({ ...aim, duo: { picks, foe: foeUid } });
-        return;
-      }
-      if (duoAllies(duel, viewer).includes(mon.uid) && !picks.some((pick) => pick.uid === mon.uid) && duoSkills(duel, viewer, aim.index, mon.uid, picks, foeUid).length > 0) {
-        setAim({ ...aim, duo: { picks, foe: foeUid, ask: mon.uid } });
       }
       return;
     }
@@ -11035,36 +11009,58 @@ function PlayPage() {
                 })}
           />
         ) : null}
-        {duel && mine && aim?.kind === "spell" && (aim.spellId === DUO_CARD || aim.spellId === RUSH_CARD) && aim.duo?.foe && aim.duo.picks.length >= (aim.spellId === DUO_CARD ? 2 : 1)
+        {duel && mine && aim?.kind === "spell" && (aim.spellId === DUO_CARD || aim.spellId === RUSH_CARD) && aim.duo?.foe && !aim.from
           ? (() => {
               const foeMon = duel.players[otherSide].field.find((unit) => unit?.uid === aim.duo!.foe) ?? null;
               const spell = spellCard(aim.spellId);
               if (!foeMon || !spell) return null;
-              const hidden = Boolean(foeMon.capped) || lurking(foeMon);
-              const name = foeMon.capped ? "Mũ" : hidden ? "quái thú ẩn mình" : monsterCard(foeMon.cardId)?.name ?? "";
-              const hit = duoPreview(duel, viewer, aim.index, aim.duo.picks, foeMon.uid);
-              // Chủ game 06/12: "Gây X sát thương" vàng, tên mục tiêu đỏ, (x/y) = sát thương gây ra tối đa bằng máu / máu hiện tại (quái ẩn thì không ghi).
-              const line = hit
-                ? `{act|Gây ${hit.dealt} sát thương} lên {foe|${name}}${hidden ? "" : ` (${Math.min(hit.dealt, hit.hp)}/${hit.hp})`}`
-                : `{foe|${name}} nhận đòn`;
               const spellIndex = aim.index;
               const spellId = aim.spellId;
-              const picks = aim.duo.picks;
               const foeUid = foeMon.uid;
+              const need = spellId === DUO_CARD ? 2 : 1;
+              const hidden = Boolean(foeMon.capped) || lurking(foeMon);
+              const name = foeMon.capped ? "Mũ" : hidden ? "quái thú ẩn mình" : monsterCard(foeMon.cardId)?.name ?? "";
+              const guide = need === 2 ? "Chọn 2 quái thú đồng minh và hành động của chúng" : "Chọn 1 quái thú đồng minh và hành động của nó";
+              const allies = duoAllies(duel, viewer).filter((uid) => duoSkills(duel, viewer, spellIndex, uid, [], foeUid).length > 0);
+              const toPicks = (keys: string[], acts: Record<string, string>): DuoPick[] => keys.map((uid) => ({ uid, act: acts[uid] === "atk" ? "atk" : Number(acts[uid]) }));
+              const back = () => {
+                setAim({ kind: "spell", index: spellIndex, spellId, from: "foe", duo: { picks: [] } });
+                askPick("Chọn 1 quái địch để nhận đòn.");
+              };
               return (
-                <ConfirmNote
-                  head={{ name: spell.name, tone: speedTone(spell.id), art: spellSrc(spell.id), who: tr("Phép") }}
-                  body={<p><CopyText text={line} firstTitle={false} inked /></p>}
-                  onOk={() => {
+                <PickPanel
+                  key={`duo:${spellId}:${foeUid}`}
+                  title={spell.name}
+                  sub={guide}
+                  subOf={(keys, acts) => {
+                    if (keys.length < need) return guide;
+                    const hit = duoPreview(duel, viewer, spellIndex, toPicks(keys, acts), foeUid);
+                    if (!hit) return guide;
+                    // Chủ game 06/12: "Gây X sát thương" vàng, tên mục tiêu đỏ, (x/y) = sát thương tối đa bằng máu / máu hiện tại (quái ẩn thì không ghi).
+                    return (
+                      <>
+                        <b className="ink-t-act">Gây {hit.dealt} sát thương</b> lên <b className="ink-t-foe">{name}</b>
+                        {hidden ? null : ` (${Math.min(hit.dealt, hit.hp)}/${hit.hp})`}
+                      </>
+                    );
+                  }}
+                  need={need}
+                  cards={allies.map((uid): PickCard => {
+                    const mon = you.field.find((unit) => unit?.uid === uid)!;
+                    return { key: uid, face: <CardFace monster={monsterCard(mon.cardId)!} hand level={mon.level ?? 1} /> };
+                  })}
+                  acts={(uid, keys, acts) =>
+                    duoActs(uid, toPicks(keys, acts), foeUid, spellIndex).map((one) => ({ key: String(one.act), label: one.label, icon: <SkillGlyph name={one.icon} /> }))
+                  }
+                  onConfirm={() => undefined}
+                  onPicks={(keys, acts) => {
                     playUi("confirm");
                     setAim(null);
                     holdNotice("");
-                    apply(castSpell(duel, spellIndex, foeUid, false, duoCode(picks)));
+                    apply(castSpell(duel, spellIndex, foeUid, false, duoCode(toPicks(keys, acts))));
                   }}
-                  onCancel={() => {
-                    setAim({ kind: "spell", index: spellIndex, spellId, from: "foe", duo: { picks: [] } });
-                    askPick("Chọn 1 quái địch để nhận đòn.");
-                  }}
+                  onCancel={back}
+                  onTimeout={back}
                 />
               );
             })()
@@ -11197,14 +11193,6 @@ function PlayPage() {
             </button>
           ) : null}
         </div>
-        {mine && aim?.kind === "spell" && (aim.spellId === DUO_CARD || aim.spellId === RUSH_CARD) && aim.duo?.ask && !aim.from
-          ? (() => {
-              const at = you.field.findIndex((unit) => unit?.uid === aim.duo?.ask);
-              const rows = duoActs(aim.duo.ask).map((one) => ({ key: String(one.act), label: one.label, go: () => duoPick(one.act), icon: one.icon, kind: one.kind }));
-              if (at < 0 || rows.length === 0) return null;
-              return <UnitActs rows={rows} box={SLOT_BOX[screenSide(viewer, viewer)][at]} soloRed={false} />;
-            })()
-          : null}
         {counterSeat >= 0 && duel.counterAsk ? (
           <UnitChips
             duel={duel}

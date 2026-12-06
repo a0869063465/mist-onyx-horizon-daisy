@@ -8,6 +8,8 @@ import { pickDescOn } from "@/lib/pick-prefs";
 export type PickCard = { key: string; face: ReactNode };
 /** Mô tả tóm tắt của một skill hoặc một phép (chữ có sẵn của lá, không viết thêm). */
 export type PickNote = { name?: string; tone?: string; lines: ReactNode[] };
+/** Một hành động trong danh sách dưới lá (Song sát, chủ game 06/12): bấm lá hiện danh sách, bấm hành động mới tính là chọn lá. */
+export type PickAct = { key: string; label: string; icon?: ReactNode };
 
 /**
  * Lá bay về tay sau khi chọn (chủ game 02/12, mọi bảng chọn, kể cả bảng thêm sau này): bảng ghi lại chỗ lá vừa chọn
@@ -48,6 +50,7 @@ export function PickPanel({
   subOf,
   note,
   onHold,
+  acts,
 }: {
   cards: PickCard[];
   mine?: boolean;
@@ -68,7 +71,7 @@ export function PickPanel({
   valid?: (keys: string[]) => boolean;
   /** Lá chưa chọn mà thêm vào thì vượt giới hạn (Thu hồi: quá số sao đã thu): tối đi, không bấm được. Đủ `max` lá thì mọi lá chưa chọn tự tối. */
   blocked?: (chosen: string[], key: string) => boolean;
-  onPicks?: (keys: string[]) => void;
+  onPicks?: (keys: string[], acts: Record<string, string>) => void;
   /** Lá đã chọn sẵn (Tiến hoá của Tê giác: chỉ 1 lá, chỉ cần bấm xác nhận). */
   preset?: string;
   /** Bảng của đối thủ vẫn thấy mặt lá (Tiến hoá: đối thủ xem được dạng mới, chỉ không có nút). */
@@ -77,13 +80,17 @@ export function PickPanel({
   /** Số giây để chọn (mặc định 20). */
   seconds?: number;
   /** Có thì dòng phụ tính lại theo các lá đang chọn (Thu hồi: sao còn lại). */
-  subOf?: (keys: string[]) => ReactNode;
+  subOf?: (keys: string[], acts: Record<string, string>) => ReactNode;
   /** Mô tả tóm tắt của lá chọn gần nhất, hiện giữa hai hàng lá (nhiều skill thì bấm khung để đổi skill); không có thì ẩn. */
   note?: (key: string) => PickNote[] | null | undefined;
   /** Ấn giữ một lá (nửa giây) thì gọi hàm này mở bảng đầy đủ (mức 3); lá không bị chọn. */
   onHold?: (key: string) => void;
+  /** Có thì bấm lá chưa chọn chỉ mở danh sách hành động ngay dưới lá; bấm một hành động mới tính là chọn lá (bấm lá đã chọn thì bỏ chọn). `chosen` = lá đã chọn trước (đúng thứ tự) cùng hành động. */
+  acts?: (key: string, chosen: string[], acts: Record<string, string>) => PickAct[];
 }) {
   const [chosen, setChosen] = useState<string[]>(preset ? [preset] : []);
+  const [actOf, setActOf] = useState<Record<string, string>>({});
+  const [menu, setMenu] = useState<string | null>(null);
   const cap = Math.max(need, max ?? need);
   const multi = cap > 1;
   const picked = chosen.length >= need && (!valid || valid(chosen)) ? chosen[chosen.length - 1] ?? null : null;
@@ -155,6 +162,19 @@ export function PickPanel({
     if (!mine || done.current) return;
     const now = pickedRef.current;
     const on = now.includes(key);
+    if (acts) {
+      if (on) {
+        playIntro("unmark");
+        setChosen(now.filter((one) => one !== key));
+        setActOf((cur) => {
+          const { [key]: _gone, ...rest } = cur;
+          return rest;
+        });
+        setMenu(null);
+      } else if (menu === key) setMenu(null);
+      else if (now.length < cap && acts(key, now, actOf).length > 0) setMenu(key);
+      return;
+    }
     if (!desc && note) {
       const tap = lastTap.current;
       const at = Date.now();
@@ -187,7 +207,7 @@ export function PickPanel({
     done.current = true;
     const marked = root.current?.querySelector<HTMLElement>(".pk-slot.is-marked .pk-card")?.getBoundingClientRect();
     if (marked && marked.width > 0) pickFly.you = { rect: marked, at: Date.now() };
-    if (multi && picksRef.current) picksRef.current(now);
+    if ((multi || acts) && picksRef.current) picksRef.current(now, actOf);
     else confirmRef.current(now[0]!);
   };
 
@@ -196,7 +216,7 @@ export function PickPanel({
       <div className="op-dim" />
       <div className="op-head">
         <h2 className="op-title">{tr(title)}</h2>
-        <p className="op-sub">{(() => { const line = mine ? (subOf ? subOf(chosen) : sub) ?? "" : foeSub ?? "Đối thủ đang chọn…"; return typeof line === "string" ? tr(line) : line; })()}</p>
+        <p className="op-sub">{(() => { const line = mine ? (subOf ? subOf(chosen, actOf) : sub) ?? "" : foeSub ?? "Đối thủ đang chọn…"; return typeof line === "string" ? tr(line) : line; })()}</p>
       </div>
       {mine && !desc && note ? <p className="pk-hint">{tr("Nhấp đôi vào lá để xem tác dụng")}</p> : null}
       {(() => {
@@ -204,11 +224,33 @@ export function PickPanel({
           const marked = mine && chosen.includes(card.key);
           const single = !multi && chosen.length > 0 && !marked;
           const dim = mine && desc && (single || (multi && !marked && chosen.length > 0));
+          const list = mine && acts && menu === card.key ? acts(card.key, chosen, actOf) : [];
           return (
-            <div key={card.key} className={`pk-slot${marked ? " is-marked" : ""}${dim ? " is-dim" : ""}`}>
+            <div key={card.key} className={`pk-slot${marked ? " is-marked" : ""}${dim ? " is-dim" : ""}${list.length ? " has-acts" : ""}`}>
               <button type="button" className="pk-card" disabled={!mine || Boolean(blocked?.([], card.key))} onClick={() => choose(card.key)} onPointerDown={() => holdOn(card.key)} onPointerUp={holdOff} onPointerLeave={holdOff} onPointerCancel={holdOff} onContextMenu={(event) => onHold && event.preventDefault()}>
                 {mine || foeSees ? <span className="pk-face">{card.face}</span> : <img className="pk-back" src="/ui/card-back-foe.webp" alt="" draggable={false} />}
               </button>
+              {list.length ? (
+                <div className="pk-acts" role="menu">
+                  {list.map((one) => (
+                    <button
+                      key={one.key}
+                      type="button"
+                      role="menuitem"
+                      className="pk-act"
+                      onClick={() => {
+                        playIntro("mark");
+                        setActOf((cur) => ({ ...cur, [card.key]: one.key }));
+                        setChosen((cur) => (cur.includes(card.key) ? cur : [...cur, card.key]));
+                        setMenu(null);
+                      }}
+                    >
+                      {one.icon ? <span className="pk-act-ic">{one.icon}</span> : null}
+                      <span>{tr(one.label)}</span>
+                    </button>
+                  ))}
+                </div>
+              ) : null}
             </div>
           );
         };

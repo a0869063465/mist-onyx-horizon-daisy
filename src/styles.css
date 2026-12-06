@@ -15155,7 +15155,12 @@ html[data-flatfx] .turn-sword video { mix-blend-mode: screen; }
 .pk .pk-note-dots u { width: calc(1.8 * var(--cqw)); height: calc(1.8 * var(--cqw)); border-radius: 50%; background: rgb(241 226 184 / 0.35); text-decoration: none; }
 .pk .pk-note-dots u.is-on { background: #ffd27a; }
 .pk .pk-row::-webkit-scrollbar { display: none; }
-.pk .pk-slot { min-width: 0; }
+.pk .pk-slot { min-width: 0; position: relative; }
+.pk .pk-slot.has-acts { z-index: 5; }
+.pk .pk-acts { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); z-index: 6; display: flex; flex-direction: column; gap: calc(0.8 * var(--cqh)); width: calc(34 * var(--cqw)); margin-top: calc(0.6 * var(--cqh)); }
+.pk .pk-act { display: flex; align-items: center; gap: calc(1.6 * var(--cqw)); width: 100%; padding: calc(0.8 * var(--cqh)) calc(2 * var(--cqw)); border: calc(0.3 * var(--cqw)) solid rgb(255 210 122 / 0.7); border-radius: 999px; background: rgb(14 20 40 / 0.94); color: #f6e7bd; font: inherit; font-size: calc(3.4 * var(--cqw)); font-weight: 700; text-align: left; cursor: pointer; }
+.pk .pk-act-ic { display: inline-flex; flex: none; width: calc(7 * var(--cqw)); height: calc(7 * var(--cqw)); }
+.pk .pk-act .pk-act-ic > *, .pk .pk-act .pk-act-ic .skill-art, .pk .pk-act .pk-act-ic .glyph3d { position: static; display: block; width: 100%; height: 100%; max-width: 100%; border-radius: 50%; object-fit: cover; transform: none; }
 .pk .pk-card { -webkit-touch-callout: none; user-select: none; position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; transition: transform 0.18s ease, filter 0.18s ease; }
 .pk .pk-card:disabled { cursor: default; }
 .pk .pk-face, .pk .pk-back { display: block; width: 100%; }
