@@ -73,7 +73,7 @@ export const CARD_FX_KIND: Record<string, [FxKind, FxStrike]> = {
   // TẠM (03/12): chờ hiệu ứng riêng của Tiểu quỷ tinh nghịch.
   "tieu-quy-tinh-nghich": ["shadow", "claw"],
   // TẠM (04/12): chờ hiệu ứng riêng của Giáp thú địa lôi.
-  "giap-thu-dia-loi": ["arcane", "magic"],
+  "giap-thu-dia-loi": ["storm", "magic"],
   "lang-nha-bac": ["nature", "claw"],
   "soi-con": ["nature", "claw"],
   "dong-ho-kho-doan": ["holy", "magic"],
