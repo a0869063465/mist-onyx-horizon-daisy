@@ -111,3 +111,11 @@ Rút ra (Claude tự thấy, CHỜ xác nhận): bỏ chữ "miễn phí", bỏ 
 - `sau-non`: {act|Hoá kén} và {act|tiến hoá} thành Ngài (bỏ "theo số lần đếm")
 - `trai-tim-hai-long`: {act|Gây} sát thương đơn/ diện rộng (chủ game gõ "điện rộng", Claude sửa lỗi gõ) / {act|Chặn} ô của {foe|đối phương} khi hạ gục
 Rút ra (Claude tự thấy, CHỜ xác nhận): buff chỉ số của skill gọi chung "cường hoá" cả khi nó là hiệu quả của hành động khác (lắp ghép); bỏ cơ chế đếm/mốc; gộp nhiều mức sát thương của 1 skill thành "đơn/ diện rộng".
+
+## Quái lô 6 (quái 26–30): Claude đề xuất, chủ game sửa 2 quái
+- `sua-hut-ma-phap`: {act|Tiêu diệt} {foe|quái thú} tấn công phép vào nó
+- `con-thinh-no-cua-hai-vuong`: {act|Tích} thịnh nộ mỗi khi bị nhắm để {act|gây} sát thương lên {foe|1 kẻ địch} (bỏ dòng "nhận lá chắn", là nội tại phụ)
+- `chien-binh-lan-khuat`: {act|Ẩn mình} để {act|ám sát} {foe|kẻ địch} (bỏ "mà không bị phản đòn")
+- `ke-san-moi-tu-than`: {act|Truy sát} 1 mục tiêu liên tục cho đến khi gục
+- `sat-nhan-bat-giu`: {act|Khoá cứng} {foe|1 quái thú địch}
+Rút ra (Claude tự thấy, CHỜ xác nhận): lại bỏ nội tại phụ (khiên, lá chắn) khi quái có skill chủ động rõ; bỏ chữ giải thích kèm hành động ("mà không bị phản đòn").
