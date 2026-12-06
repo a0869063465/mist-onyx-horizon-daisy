@@ -3711,8 +3711,8 @@ function PlayPage() {
     if (rose !== undefined && !(rose === viewerNow && !quiet && !tutorial && starsGot > 0)) playCue("star");
     if (!quiet && !tutorial && starsGot > 0) {
       const layout = board.marks;
-      const x = (layout.youStars.x + layout.youGems.x) / 2 - 3;
-      const y = layout.youStars.y + 3;
+      const x = (layout.youStars.x + layout.youGems.x) / 2;
+      const y = layout.youStars.y;
       for (let n = 0; n < Math.min(starsGot, 3); n += 1) window.setTimeout(() => emitFx({ t: "starUp", x, y }), n * 900);
     } else if (!quiet && !tutorial && duel.players[viewerNow].starGems > prev.players[viewerNow].starGems) {
       setGemUp(true);

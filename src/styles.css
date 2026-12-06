@@ -15447,10 +15447,15 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 .star-blast {
   position: absolute;
   z-index: 13;
-  width: 42%;
-  transform: translate(-50%, -88%);
+  width: 27%;
+  transform: translate(-50%, -78%);
   pointer-events: none;
   object-fit: contain;
+  /* Mép mờ dần (chủ game 06/12) để không lộ đường cắt khung video. */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent), linear-gradient(to bottom, transparent, #000 16%, #000 80%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent), linear-gradient(to bottom, transparent, #000 16%, #000 80%, transparent);
+  mask-composite: intersect;
 }
 html[data-flatfx] .star-blast { mix-blend-mode: screen; }
 /* Mana mộ tăng mà chưa đủ lên sao: chỉ chớp phần mana mộ. */
