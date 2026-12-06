@@ -13,7 +13,7 @@ Mỗi lô 5 lá chủ game tự viết. Ghi: mã lá, tên lá, dòng chủ game
 
 ## Lô 2 (06/12): Claude đề xuất, chủ game sửa 2 lá, duyệt phần còn lại
 Màu chủ game chốt: **CHỈ SỐ theo màu mức 3 (bảng lá `sheet-ink.ts`: công cam `sheet-atk`, thủ vàng `sheet-def`, thủ phép tím `sheet-mdef`, phòng ngự vàng-tím `sheet-guard`, máu xanh lá `sheet-hp`, N lượt cam `sheet-turn`; chủ game 06/12)**; hành động = vàng `act`, phe địch = đỏ `foe`, đối tượng (đồng minh) = xanh lá `ally`**, còn lại theo quy tắc mức 3.
-- `long-than-cuong-quyen` Cuồng quyền (chủ game sửa): "{act|Tăng} 1 {sheet-guard|phòng ngự} và {act|hồi} 2 {sheet-hp|máu}" (phòng ngự = cả thủ và thủ phép; chữ lá ghi "ban 1 phòng ngự")
+- `long-than-cuong-quyen` Cuồng quyền (chủ game sửa): "{act|Tăng} {sheet-guard|1 phòng ngự} và {act|hồi} {sheet-hp|2 máu}" (phòng ngự = cả thủ và thủ phép; chữ lá ghi "ban 1 phòng ngự")
 - `long-than-huy-su` Huy sư: "{act|Phá huỷ} 1 {foe|quái ẩn} của đối thủ"
 - `huy-diet` Huỷ diệt: "{act|Tiêu diệt} 1 {foe|quái thú địch}"
 - `song-sat` Song sát (chủ game sửa): "2 {ally|đồng minh} {act|ra đòn} lên 1 {foe|kẻ địch}"
@@ -21,4 +21,6 @@ Màu chủ game chốt: **CHỈ SỐ theo màu mức 3 (bảng lá `sheet-ink.ts
 Chủ game xác nhận: bỏ "sau đó về dạng cơ bản" của Huy sư là đúng (làm như Transform); Song sát dòng tóm tắt chỉ dùng ở bảng chọn lá khác, bảng Song sát dùng dòng hướng dẫn riêng (hiện chưa có câu trả lời rõ cho 2 điểm này: Claude hiểu "đúng việc anh nói").
 Chỗ Claude tự gắn màu (CHỜ xác nhận): "Phá huỷ/Tiêu diệt/Huỷ/Ra đòn/Tăng/Hồi" vàng; "quái ẩn", "quái thú địch", "kẻ địch", "đối thủ" đỏ; "đồng minh" xanh lá.
 
-Áp quy tắc chỉ số cho lô 1 khi cần gắn màu: Phượng hoàng "tăng 4 {sheet-def|thủ}", Nguyệt quang "hồi 1 {sheet-hp|máu}", Bạch hổ "đóng băng 2 {sheet-turn|lượt}" (Claude suy theo quy tắc trên, CHỜ xác nhận, vì lô 1 chưa gắn màu).
+Áp quy tắc chỉ số cho lô 1 khi cần gắn màu: Phượng hoàng "{act|tăng} {sheet-def|4 thủ}", Nguyệt quang "{act|hồi} {sheet-hp|1 máu}", Bạch hổ "{act|đóng băng} {sheet-turn|2 lượt}" (Claude suy theo quy tắc trên, CHỜ xác nhận, vì lô 1 chưa gắn màu).
+
+Chủ game 06/12 thêm: chỉ số tô KÈM SỐ đứng trước ("1 phòng ngự", "2 máu" cùng một màu); các động từ tăng, hồi, đóng băng là vàng `act`.
