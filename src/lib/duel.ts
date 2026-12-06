@@ -3845,7 +3845,7 @@ function landTrue(mon: FieldMon, amount: number, allies?: Array<FieldMon | null>
   return applyIncoming(queued, hurt(queued, slice), allies, veilBudget);
 }
 
-function truLanded(target: FieldMon, amount: number, allies?: Array<FieldMon | null>, source?: FieldMon | null): number {
+export function truLanded(target: FieldMon, amount: number, allies?: Array<FieldMon | null>, source?: FieldMon | null): number {
   const total = (source ? outgoing(source, amount) : amount) + charmDamage;
   const slice = scaly(target) ? third(total) : total;
   if (slice > 0 && aegisWould(target)) return 0;

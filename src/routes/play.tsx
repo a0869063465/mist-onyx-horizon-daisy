@@ -30,7 +30,7 @@ import { Medal } from "@/components/game/medal";
 import { OracleOrb } from "@/components/game/oracle-orb";
 import { HintCard } from "@/components/game/hint-card";
 import { countHint } from "@/lib/hints";
-import { tauntWalls, answerSangan, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks } from "@/lib/duel";
+import { truLanded, catapultDamage, tauntWalls, answerSangan, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks } from "@/lib/duel";
 
 /** Mana trong mộ cần cộng dồn để có đủ n sao (mốc 1, 3, 5, 7). */
 const starPrice = (n: number) => STAR_COST.slice(0, n).reduce((a, b) => a + b, 0);
@@ -7414,7 +7414,7 @@ function PlayPage() {
     if (!aim.also) {
       if (side === otherSide) {
         setAim({ ...aim, also: key });
-        askPick("Chọn 1 quái thú của bạn làm đạn pháo");
+        setPickGuide(null);
         return;
       }
       holdNotice("Chọn quái, người chơi hoặc lá tường thành của đối thủ");
@@ -9099,6 +9099,35 @@ function PlayPage() {
             onConfirm={(uid) => apply(confirmHats(duel, [uid]))}
             onPicks={(picks) => apply(confirmHats(duel, picks))}
             onTimeout={() => apply(confirmHats(duel, others.slice(0, need)))}
+          />
+        );
+      })() : null}
+      {duel && aim?.kind === "skill" && aim.also && shelling() && mine ? (() => {
+        const shooter = fieldMon(duel, aim.uid);
+        const also = aim.also;
+        const foeField = duel.players[otherSide].field;
+        const target = also === "face" || also === "wall" ? null : foeField.find((unit) => unit?.uid === also) ?? null;
+        const targetName = also === "face" ? "người chơi" : also === "wall" ? "lá tường thành" : target ? monsterCard(target.cardId)?.name ?? "" : "";
+        const ammos = duel.players[viewer].field.filter((unit): unit is FieldMon => Boolean(unit) && unit!.hp > 0 && unit!.uid !== aim.uid && !unit!.copy);
+        const guide = "Chọn 1 quái thú của bạn làm đạn pháo";
+        const leave = () => setAim({ kind: "skill", uid: aim.uid, index: aim.index });
+        const shoot = (key: string) => apply(useSkill(duel, aim.uid, also === "face" || also === "wall" ? null : also, aim.index, true, also === "wall" ? `${key}|wall` : key));
+        return (
+          <PickPanel
+            key={`shell:${aim.uid}:${also}`}
+            title="Pháo kích"
+            sub={guide}
+            subOf={(keys) => {
+              const ammo = ammos.find((unit) => unit.uid === keys[keys.length - 1]);
+              if (!ammo) return guide;
+              if (also === "wall") return <>Phá huỷ {targetName}</>;
+              const n = target ? truLanded(target, catapultDamage(ammo), foeField, shooter) : catapultDamage(ammo);
+              return <>Gây <b className="ink-t-tru">{n} sát thương</b> lên {targetName}</>;
+            }}
+            cards={ammos.map((unit): PickCard => ({ key: unit.uid, face: <CardFace monster={monsterCard(unit.cardId)!} hand level={unit.level ?? 1} /> }))}
+            onConfirm={shoot}
+            onCancel={leave}
+            onTimeout={leave}
           />
         );
       })() : null}

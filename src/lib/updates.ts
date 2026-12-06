@@ -1312,6 +1312,7 @@ export const PENDING_NOTES: string[] = [
   "Đổi tên và tranh: Yêu tinh chúc phúc thành Thánh tinh linh, Kỵ sĩ bóng tối thành Hắc ám kỵ sĩ Gaia, Kẻ giám hộ linh hồn thành Kiếm sĩ tiên tộc, Mũ ma pháp thành Mũ ảo thuật, Thanh gươm ánh sáng thành Gươm ánh sáng. Rồng canh pháo đài và Lời nguyền của rồng đổi tranh mới.",
   "Mũ ảo thuật thành phép phản ứng: khi đòn đánh thường hoặc skill đơn mục tiêu nhắm quái của bạn, úp 4 mũ lên quái đó và tối đa 3 quái khác, phần còn lại là mũ trống. Một mũ khác ngẫu nhiên vào thay chỗ quái bị nhắm và chịu đòn. Mũ đảo chỗ mỗi đầu lượt, quái trong mũ không hành động.",
   "Thánh tinh linh bỏ Hỗ công và Hộ thủ, có nội tại mới Ban phước: mỗi lượt, đồng minh đầu tiên lao lên được +2 công và +2 sát thương kỹ năng, chặn đòn được +2 phòng ngự.",
+  "Pháo kích của Rùa máy bắn đá: chọn quái làm đạn trong bảng chọn, chọn quái nào thì dòng trên cùng ghi luôn sát thương sẽ gây lên mục tiêu.",
 ];
 
 function remarkOf(notes: string[]) {

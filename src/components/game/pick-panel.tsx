@@ -77,7 +77,7 @@ export function PickPanel({
   /** Số giây để chọn (mặc định 20). */
   seconds?: number;
   /** Có thì dòng phụ tính lại theo các lá đang chọn (Thu hồi: sao còn lại). */
-  subOf?: (keys: string[]) => string;
+  subOf?: (keys: string[]) => ReactNode;
   /** Mô tả tóm tắt của lá chọn gần nhất, hiện giữa hai hàng lá (nhiều skill thì bấm khung để đổi skill); không có thì ẩn. */
   note?: (key: string) => PickNote[] | null | undefined;
   /** Ấn giữ một lá (nửa giây) thì gọi hàm này mở bảng đầy đủ (mức 3); lá không bị chọn. */
@@ -196,7 +196,7 @@ export function PickPanel({
       <div className="op-dim" />
       <div className="op-head">
         <h2 className="op-title">{tr(title)}</h2>
-        <p className="op-sub">{tr(mine ? (subOf ? subOf(chosen) : sub) ?? "" : foeSub ?? "Đối thủ đang chọn…")}</p>
+        <p className="op-sub">{(() => { const line = mine ? (subOf ? subOf(chosen) : sub) ?? "" : foeSub ?? "Đối thủ đang chọn…"; return typeof line === "string" ? tr(line) : line; })()}</p>
       </div>
       {mine && !desc && note ? <p className="pk-hint">{tr("Nhấp đôi vào lá để xem tác dụng")}</p> : null}
       {(() => {
