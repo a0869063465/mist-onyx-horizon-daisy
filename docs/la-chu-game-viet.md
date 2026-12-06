@@ -36,7 +36,7 @@ Mỗi lá: tên, loại, sao, mana, chỉ số, rồi chữ lá nguyên văn.
    BẢN MỚI 06/12 (chủ game gửi, thay bản trên; CHƯA nhập code, chờ trả lời câu hỏi):
      1 mana, tẩy não 1 quái thú dưới 4 sao trên sân của đối thủ về phe sân phe mình trong 1 lượt. (Nếu đã hết chỗ hàng trên hoặc dưới vị trí quái đó đang đứng thì không dùng được)
      Quái thú 4 sao trở lên phải trả thêm 1 mana cho mỗi sao, những quái thú cấp cao đó không thể dùng làm nguyên liệu hiến tế hay dung hợp để triệu hồi 1 quái khác.
-   CHỦ GAME TRẢ LỜI 06/12: mana = 1 + (sao − 3) cho quái từ 4 sao (4 sao 2 mana, 5 sao 3, 6 sao 4, 7 sao 5, 8 sao 6; ví dụ 6 sao = 4 mana, tính cả mana gốc), người dùng lá trả; thang sao mới 1–8; quái dưới 4 sao vẫn làm nguyên liệu hiến tế/dung hợp bình thường; hết 1 lượt chung quái về ô cũ phe đối thủ; quái chết/rời sân lúc đang bị tẩy não thì MẤT LUÔN (không về); vẫn Phép chậm, 0★, nhóm Khống chế. CHƯA RÕ: quái chết lúc bị tẩy não vào mộ của ai.
+   CHỦ GAME TRẢ LỜI 06/12: mana = 1 + (sao − 3) cho quái từ 4 sao (4 sao 2 mana, 5 sao 3, 6 sao 4, 7 sao 5, 8 sao 6; ví dụ 6 sao = 4 mana, tính cả mana gốc), người dùng lá trả; thang sao mới 1–8; quái dưới 4 sao vẫn làm nguyên liệu hiến tế/dung hợp bình thường; hết 1 lượt chung quái về ô cũ phe đối thủ; quái chết/rời sân lúc đang bị tẩy não thì MẤT LUÔN (không về); vẫn Phép chậm, 0★, nhóm Khống chế. MỘ: chủ GỐC (chủ game 06/12). Tranh lá chủ game gửi 06/12: `docs/anh-tiep-tuc/tay-nao.png` (chưa vào `public/art/spells/`).
 
 6. Slime hồi sinh  [Quái thú]  (id trong artifact: slime-hoi-sinh)
    Sao 2 · Mana 1 · Công 0 · Thủ 0 · Thủ phép 0 · Máu 1
