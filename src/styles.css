@@ -15442,3 +15442,21 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 .msheet-brief { list-style: none; margin: 0.45rem 0 0; padding: 0.55rem 0.7rem 0.6rem; display: grid; gap: 0.45rem; font-size: 0.84rem; line-height: 1.42; color: #e8edf9; text-align: left; border-radius: 0.75rem; background: linear-gradient(180deg, rgba(6, 9, 15, 0.92), rgba(16, 22, 34, 0.92)); box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.75), inset 0 0 0 1px rgba(233, 196, 106, 0.35), 0 1px 0 rgba(255, 255, 255, 0.06); }
 .msheet-brief li { position: relative; padding-left: 1.25rem; }
 .msheet-brief li::before { content: ""; position: absolute; left: 0.2rem; top: 0.55em; width: 0.45rem; height: 0.45rem; background: #ffd43b; transform: rotate(45deg); }
+
+/* Lên sao (chủ game 06/12): video xoáy cam xanh ở khung mana mộ + sao. Gốc ngọn lửa nằm ở ~50% / 88% khung video. */
+.star-blast {
+  position: absolute;
+  z-index: 13;
+  width: 42%;
+  transform: translate(-50%, -88%);
+  pointer-events: none;
+  object-fit: contain;
+}
+html[data-flatfx] .star-blast { mix-blend-mode: screen; }
+/* Mana mộ tăng mà chưa đủ lên sao: chỉ chớp phần mana mộ. */
+.mark.is-gemup,
+.mark.is-gemup b { animation: gem-up 1.2s ease-out 1; }
+@keyframes gem-up {
+  0%, 35% { color: #fff; filter: drop-shadow(0 0 0.5em #ffb347) drop-shadow(0 0 0.9em #ff8a00); transform: scale(1.3); }
+  100% { filter: none; transform: scale(1); }
+}

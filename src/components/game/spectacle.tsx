@@ -466,7 +466,7 @@ export function Spectacle() {
 
     const onFx = (event: FxEvent) => {
       // Buff chỉ số (26/11) chỉ có video (BuffBlast), không có hiệu ứng canvas.
-      if (event.t === "buff") return;
+      if (event.t === "buff" || event.t === "starUp") return;
       if (fxStyle() === "new") {
         ailmentMarks = [];
         return;
@@ -858,6 +858,39 @@ export function BuffBlast() {
           key={clip.id}
           className="buff-blast"
           src={fxUrl("/fx/buff-chi-so.webm?v=1")}
+          autoPlay
+          muted
+          playsInline
+          style={{ left: `${clip.x}%`, top: `${clip.y}%` }}
+          onEnded={() => setClips((list) => list.filter((item) => item.id !== clip.id))}
+        />
+      ))}
+    </>
+  );
+}
+
+/** Chủ game 06/12: đủ mana mộ lên sao = video xoáy cam xanh ở khung mana mộ + sao của mình. Video 512×282, gốc ngọn lửa ở ~50% / 88% khung. */
+export function StarBlast() {
+  const [clips, setClips] = useState<{ id: number; x: number; y: number }[]>([]);
+  useEffect(() => {
+    const stop = subscribeFx((event) => {
+      if (event.t !== "starUp") return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const id = Date.now() + Math.random();
+      setClips((list) => [...list.slice(-3), { id, x: event.x, y: event.y }]);
+      playCue("starUp");
+    });
+    return () => {
+      stop();
+    };
+  }, []);
+  return (
+    <>
+      {clips.map((clip) => (
+        <video
+          key={clip.id}
+          className="star-blast"
+          src={fxUrl("/fx/len-sao.webm?v=1")}
           autoPlay
           muted
           playsInline
