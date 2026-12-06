@@ -2002,7 +2002,7 @@ function timeWave(mon: FieldMon, enemy: boolean): FieldMon | null {
     if (!isImmortal(mon)) return null;
     return mon.cardId === "rong-con" ? evolveImmortal(mon) : buffMon(mon);
   }
-  if (cardStars(mon.cardId, mon.level ?? 1) >= 3) return mon;
+  if (cardStars(mon.cardId, mon.level ?? 1) >= 4) return mon;
   if (isImmortal(mon)) return evolveImmortal(mon);
   if (isSpecial(mon)) return evolveSpecial(mon);
   return buffMon(mon);
@@ -2027,7 +2027,7 @@ export function chronoHighAlly(state: Duel, casterUid: string, targetUid: string
   const you = state.players[state.turn];
   const ally = you.field.find((unit) => unit?.uid === targetUid && unit.uid !== casterUid) ?? null;
   if (!ally || isSpecial(ally) || isImmortal(ally)) return false;
-  return cardStars(ally.cardId, ally.level ?? 1) >= 3;
+  return cardStars(ally.cardId, ally.level ?? 1) >= 4;
 }
 
 function isImmortal(mon: FieldMon) {
@@ -12365,7 +12365,7 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
       return note(patch(state, side, { ...you, field: yourBase }), `${name} không có tác dụng lên ${cardOf(target).name}.`);
     }
     if (enemy && isImmortal(enemy)) return note(state, "Không chọn được kẻ địch bất tử.");
-    if (ally && cardStars(ally.cardId, ally.level ?? 1) >= 3) return note(state, "Lão hoá thường chỉ ảnh hưởng đồng minh từ 2 sao trở xuống.");
+    if (ally && cardStars(ally.cardId, ally.level ?? 1) >= 4) return note(state, "Lão hoá thường chỉ ảnh hưởng đồng minh từ 3 sao trở xuống.");
     const yourBase = dimSelf(you.field);
     if (enemy) {
       const aged = ageMon(enemy);
@@ -12869,7 +12869,7 @@ export function confirmRecall(state: Duel, indexes: number[]): Duel {
   const cost = recallCost(stars);
   const before = owner.stars;
   const paid = cost > 0 ? pay(owner, cost) : owner;
-  if (!paid) return note(state, "Không đủ mana cho quái 4 sao.");
+  if (!paid) return note(state, "Không đủ mana cho quái từ 5 sao.");
   const slots = ALL_SLOTS.filter((index) => !paid.field[index] && (paid.locked?.[index] ?? 0) === 0);
   const field = [...paid.field] as Player["field"];
   const used = new Set<number>();
