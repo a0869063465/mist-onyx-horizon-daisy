@@ -20,6 +20,9 @@ description: Viết/sửa dòng mô tả tinh gọn MỨC 1 (src/lib/pick-briefs
 - **Mức 1 đang ẨN trong game** (`PICK_BRIEFS_ON = false` trong `pick-briefs.ts`): dòng chủ game viết tay CHỈ ghi vào `an-le.md` để học, KHÔNG chép vào `pick-briefs.ts`. Chỉ bật và chép khi chủ game nói đã học xong.
 - Không tự rút quy tắc từ chỗ chủ game không viết; quy tắc chỉ ghi khi chủ game nói ra hoặc lặp qua nhiều lô và được xác nhận.
 
+## Sau mỗi lần chủ game sửa (chủ game 06/12)
+Tự báo ngắn mình học được gì từ lần sửa đó, rồi DỪNG. KHÔNG tự đề xuất 5 lá kế; chỉ làm khi chủ game bảo.
+
 ## Quy trình mỗi lô
 1. Chép lô (mã lá, tên lá, dòng chủ game viết) vào `an-le.md`.
 2. Hỏi chủ game về chỗ chưa rõ (bảng nào, màu nào); không tự đoán.

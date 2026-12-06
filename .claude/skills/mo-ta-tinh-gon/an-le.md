@@ -119,3 +119,11 @@ Rút ra (Claude tự thấy, CHỜ xác nhận): buff chỉ số của skill g�
 - `ke-san-moi-tu-than`: {act|Truy sát} 1 mục tiêu liên tục cho đến khi gục
 - `sat-nhan-bat-giu`: {act|Khoá cứng} {foe|1 quái thú địch}
 Rút ra (Claude tự thấy, CHỜ xác nhận): lại bỏ nội tại phụ (khiên, lá chắn) khi quái có skill chủ động rõ; bỏ chữ giải thích kèm hành động ("mà không bị phản đòn").
+
+## Quái lô 7 (quái 31–35): Claude đề xuất, chủ game sửa 2 quái
+- `kraken`: {act|Tiêu diệt} {foe|quái thú} tấn công vật lý vào nó
+- `nang-va-gio`: {act|Chặn} đòn khi bị nhắm và {act|thổi bay} mana của {foe|đối thủ} / {act|Gây} sát thương chuẩn lên quái thú và người chơi 2 bên
+- `rua-may-ban-da`: {act|Dùng} quái trên sân của mình làm đạn để {act|gây} sát thương chuẩn
+- `long-than-hoan`: {act|Biến hình} để {act|cường hoá} và {act|ứng biến} (chỉ 1 dòng, bỏ Linh hoạt)
+- `kazura`: {act|Hồi máu} cho Người tiền sử đất bằng sát thương gây ra (bỏ dòng Ngủ đông)
+Chủ game 06/12: sau MỖI lần sửa, Claude tự báo mình học được gì, KHÔNG tự sang 5 lá mới. Chỉ đề xuất lô kế khi chủ game bảo.
