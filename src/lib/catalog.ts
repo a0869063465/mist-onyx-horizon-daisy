@@ -1556,6 +1556,13 @@ export const SPELLS: SpellCard[] = [
     "picture": "spell:giai-thoat-linh-hon"
   },
   {
+    "id": "tay-nao",
+    "name": "Tẩy não",
+    "gems": 1,
+    "effect": "Phép chậm 1 mana\n1 mana, tẩy não 1 quái thú dưới 4 sao trên sân của đối thủ về phe sân phe mình trong 1 lượt. (Nếu đã hết chỗ hàng trên hoặc dưới vị trí quái đó đang đứng thì không dùng được)\nQuái thú 4 sao trở lên phải trả thêm 1 mana cho mỗi sao, những quái thú cấp cao đó không thể dùng làm nguyên liệu hiến tế hay dung hợp để triệu hồi 1 quái khác.",
+    "picture": "spell:tay-nao"
+  },
+  {
     "id": "con-mat-thau-su-that",
     "name": "Con mắt thấu sự thật",
     "gems": 1,
@@ -1683,6 +1690,8 @@ export const WAITING_CARDS: ReadonlySet<string> = new Set<string>([
   "bien-sau", "thao-nguyen", "dat-da", "nui", "rung-ram", "bong-toi", "cu-dia-may-moc", "thanh-dia-thien-su", "nui-dung-nham",
   // Nữ chúa điểu nhân + hoàn mỹ ẩn (chủ game 06/12, thang sao mới): sẽ làm lại dạng tiến hoá khác. Gỡ dòng này để bật lại.
   "nu-chua-dieu-nhan", "nu-chua-dieu-nhan-hoan-my",
+  // Tẩy não (chủ game 06/12): luật đã làm, chờ tranh + giao diện chọn mục tiêu (Sonnet). Gỡ dòng này khi xong.
+  "tay-nao",
 ]);
 
 const monsterById = new Map([...MONSTERS, ...FORMS].map((card) => [card.id, card]));
