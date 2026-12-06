@@ -127,3 +127,10 @@ Rút ra (Claude tự thấy, CHỜ xác nhận): lại bỏ nội tại phụ (k
 - `long-than-hoan`: {act|Biến hình} để {act|cường hoá} và {act|ứng biến} (chỉ 1 dòng, bỏ Linh hoạt)
 - `kazura`: {act|Hồi máu} cho Người tiền sử đất bằng sát thương gây ra (bỏ dòng Ngủ đông)
 Chủ game 06/12: sau MỖI lần sửa, Claude tự báo mình học được gì, KHÔNG tự sang 5 lá mới. Chỉ đề xuất lô kế khi chủ game bảo.
+
+## Quái lô 8 (quái 36–40): Claude đề xuất, chủ game sửa 3 quái
+- `kizuran`: {act|Biến} sát thương nhận thành điểm để {act|tạo giáp ảo} cho Người tiền sử dung nham
+- `ke-giam-ho-linh-hon`: {act|Tăng} {sheet-hp|máu tối đa} theo máu người chơi đã mất / {act|Hiến tế} máu người chơi để {act|cường hoá} khi tấn công
+- `mat-xanh-huy-diet` (chủ game sửa): Đòn đánh thành {spell|tia sáng} {act|gây} sát thương chuẩn (Claude tự tô hồng "tia sáng" theo luật đối tượng trong skill, CHỜ xác nhận)
+- `mat-do-tan-pha` (chủ game sửa): {act|Khạc} {spell|cầu lửa} {act|gây} sát thương hỗn hợp và lan sang {foe|kẻ địch} (cầu lửa tô hồng = `spell`)
+- `hoa-an-thit-nguoi` (chủ game sửa): {act|Chịu} đòn vật lý để {act|cướp} {sheet-hp|máu tối đa} (bỏ số 2)
