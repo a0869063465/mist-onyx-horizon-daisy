@@ -3207,6 +3207,15 @@ button.trail-dot.is-on {
 .summon-pop {
   animation: summon-pop 420ms ease-out;
 }
+/* Tê giác bé con tiến hoá lên hàng trước: trượt từ ô cũ sang ô mới, không chết rồi triệu hồi lại (chủ game 06/12). */
+.slot.is-glide {
+  animation: slot-glide 800ms cubic-bezier(0.25, 0.8, 0.3, 1);
+  z-index: 30;
+}
+@keyframes slot-glide {
+  from { transform: translate(var(--gx, 0), var(--gy, 0)); }
+  to { transform: none; }
+}
 .card {
   position: relative;
   aspect-ratio: 2 / 3.05;
@@ -3558,7 +3567,7 @@ button.trail-dot.is-on {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lunge-you, .lunge-foe, .summon-pop, .floater, .board.is-shaking, .mark.is-star {
+  .lunge-you, .lunge-foe, .summon-pop, .slot.is-glide, .floater, .board.is-shaking, .mark.is-star {
     animation: none;
   }
 }

@@ -212,7 +212,7 @@ export function skillCost(text: string): string {
   const costs: number[] = [];
   for (const hit of text.matchAll(/(\d+)\s*mana/gi)) {
     const before = text.slice(Math.max(0, (hit.index ?? 0) - 28), hit.index).toLowerCase();
-    if (/nhận|hoặc|trao|thu lại|hoàn lại|trả lại/.test(before)) continue;
+    if (/nhận|hoặc|trao|thu lại|hoàn lại|trả lại/.test(before) || /tăng\s*$/.test(before)) continue;
     const value = Number(hit[1]);
     if (!costs.includes(value)) costs.push(value);
   }
