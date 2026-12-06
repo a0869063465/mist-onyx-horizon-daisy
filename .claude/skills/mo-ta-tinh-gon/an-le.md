@@ -103,3 +103,11 @@ Chủ game 06/12: nội tại phụ (giảm sát thương nhận vào) bỏ, m�
 - `tinh-linh-dan-hac`: {act|Tạo thêm mana} cho bạn
 - `thien-su-vo-hinh`: {act|Rút} 1 lá khi {act|gây} sát thương lên người chơi (bỏ chữ "đối thủ", ngầm hiểu)
 Rút ra (Claude tự thấy, CHỜ xác nhận): bỏ chữ "miễn phí", bỏ chi tiết sát thương đi kèm khi có hành động chính khác; nhiều skill cùng một tác dụng chung thì gộp thành 1 dòng nêu tác dụng; bỏ "đối thủ" khi ngầm hiểu (nhưng "kẻ địch/quái địch" nêu để phân biệt phe thì giữ).
+
+## Quái lô 5 (quái 21–25): Claude đề xuất, chủ game sửa 3 quái
+- `robot-mini`: {act|Lấy} 1 quái trong bộ bài của bạn lên tay / {act|Lắp ghép} với Long thần hoàn để {act|cường hoá} cho nó
+- `te-giac-be-con`: {act|Tiến hoá} sau khi ra đòn đủ
+- `phu-thuy-ti-hon`: {act|Gây} sát thương phép lên {foe|kẻ địch} hoặc người chơi
+- `sau-non`: {act|Hoá kén} và {act|tiến hoá} thành Ngài (bỏ "theo số lần đếm")
+- `trai-tim-hai-long`: {act|Gây} sát thương đơn/ diện rộng (chủ game gõ "điện rộng", Claude sửa lỗi gõ) / {act|Chặn} ô của {foe|đối phương} khi hạ gục
+Rút ra (Claude tự thấy, CHỜ xác nhận): buff chỉ số của skill gọi chung "cường hoá" cả khi nó là hiệu quả của hành động khác (lắp ghép); bỏ cơ chế đếm/mốc; gộp nhiều mức sát thương của 1 skill thành "đơn/ diện rộng".
