@@ -17,4 +17,4 @@ Gồm 64 quái trong bộ + 26 quái ngoài bộ (bỏ token Sói con, Chân ké
 7 sao, hàng trước: Mắt xanh huỷ diệt, Kỵ sĩ cưỡi rồng, Chiến binh huyền thoại
 7 sao, hàng sau: Ngài Nữ hoàng, Nhà ảo thuật hỗn mang
 8 sao, hàng trước: Hiệp sĩ huyền bí, Rồng ác ma, Ngài tối thượng
-Chưa xếp: Nữ chúa điểu nhân, Nữ chúa điểu nhân hoàn mỹ
+Bỏ (chủ game bỏ 2 con này, không xếp sao): Nữ chúa điểu nhân, Nữ chúa điểu nhân hoàn mỹ
