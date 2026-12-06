@@ -2320,7 +2320,7 @@ function PlayPage() {
   const [reviveAsk, setReviveAsk] = useState<{ index: number } | null>(null);
   const [prismAsk, setPrismAsk] = useState<{ index: number } | null>(null);
   const [transformAsk, setTransformAsk] = useState<{ index: number } | null>(null);
-  /** Nghi thức của Nhà ảo thuật bóng tối (chủ game 04/12): bảng chọn 2 quái 1–2 sao để hiến tế. */
+  /** Nghi thức của Nhà ảo thuật bóng tối (chủ game 04/12): bảng chọn 2 quái 1–3 sao để hiến tế. */
   const [chaosAsk, setChaosAsk] = useState<{ uid: string } | null>(null);
   const [hatOut, setHatOut] = useState<{ uid: string } | null>(null);
   /** Nhà ảo thuật hỗn mang xuống sân (chủ game 04/12): `early` = hiến tế thêm ở số 1 (quái hiến + quái địch dùng Liên hoàn hắc thuật); `slot` = ô đang bay xuống. */
@@ -9188,7 +9188,7 @@ function PlayPage() {
           <PickPanel
             key={`rite:${chaosAsk.uid}`}
             title="Nghi thức"
-            sub="Chọn 2 quái thú 1–2 sao để hiến tế, ít nhất 1 quái 1 sao"
+            sub="Chọn 2 quái thú 1–3 sao để hiến tế, ít nhất 1 quái 1 sao"
             cards={offers.map((key): PickCard => {
               const onField = key.startsWith("f:");
               const mon = onField ? you.field.find((unit) => unit?.uid === key.slice(2)) : null;
@@ -10824,7 +10824,7 @@ function PlayPage() {
               <PickPanel
                 key="chaos-offer"
                 title="Hiến tế thêm"
-                sub="Chọn 1 quái thú 1–2 sao để hiến tế, Nhà ảo thuật hỗn mang xuất hiện ngay"
+                sub="Chọn 1 quái thú 1–3 sao để hiến tế, Nhà ảo thuật hỗn mang xuất hiện ngay"
                 cards={offers.map((key): PickCard => {
                   const onField = key.startsWith("f:");
                   const mon = onField ? you.field.find((unit) => unit?.uid === key.slice(2)) : null;

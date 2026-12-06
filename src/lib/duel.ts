@@ -13310,7 +13310,7 @@ function castChain(state: Duel, side: Side, mon: FieldMon, targetUid: string | n
   return { ...noted, skill: { id: mon.cardId, index: skillIndex, aim: real, hits, vols } };
 }
 
-/** Token chọn quái hiến tế của Nghi thức: `f:<uid>` (quái trên sân, trừ Nhà ảo thuật) hoặc `r:<index>` (quái trên tay), 1–2 sao. */
+/** Token chọn quái hiến tế của Nghi thức: `f:<uid>` (quái trên sân, trừ Nhà ảo thuật) hoặc `r:<index>` (quái trên tay), 1–3 sao. */
 export function chaosOffers(state: Duel, side: Side, skipUid = ""): string[] {
   const player = state.players[side];
   const tokens: string[] = [];
@@ -13343,7 +13343,7 @@ function burnOffers(player: Player, tokens: string[]): Player {
   return { ...player, field, reserve: player.reserve.filter((_, index) => !hand.has(index)), spent: [...(player.spent ?? []), ...fromHand] };
 }
 
-/** Nghi thức dùng được: Nhà ảo thuật bóng tối rảnh, chưa có Vùng hỗn mang, đủ 2 quái 1–2 sao (ít nhất 1 quái 1 sao). */
+/** Nghi thức dùng được: Nhà ảo thuật bóng tối rảnh, chưa có Vùng hỗn mang, đủ 2 quái 1–3 sao (ít nhất 1 quái 1 sao). */
 export function chaosRiteReady(state: Duel, uid: string): boolean {
   if (state.step !== "main" || state.winner || state.pending) return false;
   const side = state.turn;
@@ -13355,7 +13355,7 @@ export function chaosRiteReady(state: Duel, uid: string): boolean {
 }
 
 /**
- * Nghi thức (chủ game 04/12): không tốn mana. Hiến tế đúng 2 quái 1–2 sao ở sân hoặc tay (ít nhất 1 quái 1 sao, vào mộ).
+ * Nghi thức (chủ game 04/12): không tốn mana. Hiến tế đúng 2 quái 1–3 sao ở sân hoặc tay (ít nhất 1 quái 1 sao, vào mộ).
  * Nhà ảo thuật bóng tối rời sân (vào mộ), Vùng hỗn mang hiện ở ô thành, đếm 6 lượt chung.
  */
 export function chaosRite(state: Duel, uid: string, picks: string[]): Duel {
@@ -13366,7 +13366,7 @@ export function chaosRite(state: Duel, uid: string, picks: string[]): Duel {
   const player = state.players[side];
   const offers = new Set(chaosOffers(state, side, uid));
   const chosen = [...new Set(picks)];
-  if (chosen.length !== 2 || !chosen.every((t) => offers.has(t))) return note(state, "Chọn 2 quái thú 1–2 sao để hiến tế.");
+  if (chosen.length !== 2 || !chosen.every((t) => offers.has(t))) return note(state, "Chọn 2 quái thú 1–3 sao để hiến tế.");
   if (!chosen.some((t) => offerStars(player, t) === 1)) return note(state, "Cần ít nhất 1 quái thú 1 sao.");
   const mage = player.field.find((unit) => unit?.uid === uid)!;
   const burnt = burnOffers(player, chosen);
@@ -13426,7 +13426,7 @@ export function chaosSummon(state: Duel, side: Side, slot: Slot): Duel {
   return traced(state, next, { kind: "summon", actor: side, ok: true, cardId: CHAOS_MAGE, target: null, end: null, auto: true });
 }
 
-/** Hiến tế thêm ở số 1 dùng được: Vùng hỗn mang đang chớp hồng và còn quái 1–2 sao để hiến. */
+/** Hiến tế thêm ở số 1 dùng được: Vùng hỗn mang đang chớp hồng và còn quái 1–3 sao để hiến. */
 export function chaosEarlyReady(state: Duel, side: Side): boolean {
   const player = state.players[side];
   if (!player.chaos || player.chaos.left !== 1 || !player.chaos.cue || state.winner || state.pending) return false;
@@ -13434,12 +13434,12 @@ export function chaosEarlyReady(state: Duel, side: Side): boolean {
 }
 
 /**
- * Triệu hồi sớm (chủ game 04/12): ở số 1, sau khi đối thủ triệu hồi hoặc quái đầu tiên của đối thủ ra đòn, hiến tế thêm 1 quái 1–2 sao:
+ * Triệu hồi sớm (chủ game 04/12): ở số 1, sau khi đối thủ triệu hồi hoặc quái đầu tiên của đối thủ ra đòn, hiến tế thêm 1 quái 1–3 sao:
  * Nhà ảo thuật hỗn mang xuống sân ngay (chọn hàng) và dùng Liên hoàn hắc thuật 0 mana lên 1 quái địch. Chỉ 1 lần (Vùng hỗn mang mất).
  */
 export function chaosEarly(state: Duel, side: Side, offer: string, slot: Slot, targetUid: string | null): Duel {
   if (!chaosEarlyReady(state, side)) return note(state, "Chưa hiến tế thêm được.");
-  if (!chaosOffers(state, side).includes(offer)) return note(state, "Chọn 1 quái thú 1–2 sao để hiến tế.");
+  if (!chaosOffers(state, side).includes(offer)) return note(state, "Chọn 1 quái thú 1–3 sao để hiến tế.");
   const foe = (1 - side) as Side;
   const aim = state.players[foe].field.find((unit) => unit?.uid === targetUid && unit.hp > 0) ?? null;
   const foes = state.players[foe].field.some((unit) => unit && unit.hp > 0);
