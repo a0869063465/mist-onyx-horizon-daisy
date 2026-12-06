@@ -17723,7 +17723,7 @@ function settleTome(before: Duel, after: Duel): Duel {
 /**
  * Giáp thú địa lôi (chủ game 04/12), quái nhân tạo của Vương quốc.
  * Siêu giáp: skill ngoài giao tranh 0 mana (không nhường lượt, quái tính đã hành động), mỗi lần bọc 1 lớp giáp +1 thủ,
- * +1 thủ phép, +1 máu tối đa trong 3 lượt chung, không giới hạn lớp, mỗi lớp tính hạn riêng. Lớp tan ĐÚNG HẠN thì +2 mana
+ * +1 thủ phép, +1 máu tối đa trong 3 lượt chung, không giới hạn lớp, mỗi lớp tính hạn riêng. Lớp tan ĐÚNG HẠN thì +1 mana
  * vào mộ mana của chủ quái (rời sân hay chết thì không).
  * Tích điện: hết mỗi lượt chung +1 công, thêm +1 công cho mỗi lớp giáp tan đúng hạn lượt đó (cách A); cộng dồn giữ tới
  * khi quái ra đòn tấn công bất kỳ (đánh thường, skill, trả đòn) rồi mất hết. Đòn tích điện: skill chậm 0 mana, sát thương
@@ -17732,7 +17732,7 @@ function settleTome(before: Duel, after: Duel): Duel {
  */
 export const GIAP = "giap-thu-dia-loi";
 export const COAT_TURNS = 3;
-export const COAT_MANA = 2;
+export const COAT_MANA = 1;
 
 function dropCoat<T extends { def: number; mdef: number; hp: number; maxHp: number; raised?: FieldMon["raised"] }>(mon: T, n: number): T {
   if (n <= 0) return mon;
@@ -17801,7 +17801,7 @@ function voltSpend(state: Duel, pending: Pending, striker: string | null): Duel 
   return patch(state, side, { ...player, field: player.field.map((unit) => (unit?.uid === striker ? voltOff(unit) : unit)) as Player["field"] });
 }
 
-/** Hết lượt chung: lớp Siêu giáp bớt 1 lượt, lớp hết hạn tan (+2 mana vào mộ mana mỗi lớp); Tích điện +1 công và +1 mỗi lớp tan. */
+/** Hết lượt chung: lớp Siêu giáp bớt 1 lượt, lớp hết hạn tan (+1 mana vào mộ mana mỗi lớp); Tích điện +1 công và +1 mỗi lớp tan. */
 function coatTick(state: Duel): Duel {
   let next = state;
   for (const side of [0, 1] as const) {

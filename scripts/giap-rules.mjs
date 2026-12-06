@@ -1,5 +1,5 @@
 // Luật Giáp thú địa lôi (chủ game 04/12). Siêu giáp: ngoài giao tranh 0 mana, mỗi lớp +1 thủ +1 thủ phép +1 máu tối đa
-// trong 3 lượt chung (hạn riêng), tan đúng hạn +2 mana vào mộ mana. Tích điện: hết mỗi lượt chung +1 công và +1 mỗi lớp
+// trong 3 lượt chung (hạn riêng), tan đúng hạn +1 mana vào mộ mana. Tích điện: hết mỗi lượt chung +1 công và +1 mỗi lớp
 // tan; mất hết sau mọi đòn tấn công. Đòn tích điện: skill chậm 0 mana, sát thương phép = công hiện tại vào 1 quái địch.
 // Chạy từ thư mục repo: node scripts/giap-rules.mjs
 import { createRequire } from "node:module";
@@ -71,7 +71,7 @@ test("Hết lượt chung: +1 công tích điện mỗi lượt (không cần gi
   assert.equal(find(s, "g").atk, 2);
 });
 
-test("Lớp giáp tan đúng hạn sau 3 lượt chung: mất chỉ số, +2 mana vào mộ mana, +1 công thêm", () => {
+test("Lớp giáp tan đúng hạn sau 3 lượt chung: mất chỉ số, +1 mana vào mộ mana, +1 công thêm", () => {
   let s = board({ myField: [mon("g", G, 0)], foeField: [foe()] });
   s = D.useSkill(s, "g", null, 0);
   const gems0 = s.players[0].starGems;
@@ -85,7 +85,7 @@ test("Lớp giáp tan đúng hạn sau 3 lượt chung: mất chỉ số, +2 man
   assert.equal(g.coat, undefined);
   assert.equal(g.atk, 4, "3 lượt +1 và 1 lớp tan +1");
   const after = s.players[0];
-  assert.ok(after.stars > stars0 || after.starGems === gems0 + 2, `mộ mana +2: ${gems0} -> ${after.starGems}, sao ${stars0} -> ${after.stars}`);
+  assert.ok(after.stars > stars0 || after.starGems === gems0 + 1, `mộ mana +1: ${gems0} -> ${after.starGems}, sao ${stars0} -> ${after.stars}`);
 });
 
 test("Mỗi lớp tính hạn riêng", () => {
