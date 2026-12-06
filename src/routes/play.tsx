@@ -849,7 +849,7 @@ function knightRoom(self: FieldMon, other: FieldMon | null, selfAllies: Array<Fi
   if (!other) return 1;
   const stars = monsterCard(other.cardId)?.stars ?? 0;
   const higher = visibleStats(other, foeAllies).atk > visibleStats(self, selfAllies).atk;
-  return higher || stars >= 4 ? 2 : 1;
+  return higher || stars >= 5 ? 2 : 1;
 }
 
 function knightDue(duel: Duel, viewer: Side): { uid: string; room: 1 | 2 } | null {
@@ -1927,7 +1927,7 @@ function showEffects(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: 
 
 function fieldLook(mon: FieldMon, stars: number): { name: string; text: string; hot?: string } {
   const name = fieldName(mon);
-  if (isHexer(mon.cardId)) return { name, text: "Gây ", hot: `${2 + hexBonus(mon.cardId) + stars + (mon.skillUp ?? 0)} sát thương` };
+  if (isHexer(mon.cardId)) return { name, text: "Gây ", hot: `${1 + hexBonus(mon.cardId) + stars + (mon.skillUp ?? 0)} sát thương` };
   if (mon.cardId === "mo-voi-ma-mut") return { name, text: "Hy sinh, gây ", hot: `${mon.hp} sát thương phép` };
   if (mon.cardId === "ga-he-dang-so" && mon.charge >= 2) {
     const amount = skillFigure("ga-he-dang-so", "dmg", 5) + skillFigure("ga-he-dang-so", "dmg", 4, 1) * Math.floor((mon.charge - 2) / 2);
@@ -5362,8 +5362,8 @@ function PlayPage() {
   const swapBench = (held: (typeof you.reserve)[number]) => {
     const card = monsterCard(held.id);
     // The Triệu hồi ác ma also needs its 1 mana when it comes out at exactly 3 stars (a refused pick used to freeze the swap).
-    const fresh = held.id === "trieu-hoi-ac-ma" && you.stars === 3 && !held.saved?.seen && you.orb < 1;
-    return Boolean(swapAsk && card && swapKnightOk(held.id) && card.stars !== 0 && !fresh && !(held.id === "trieu-hoi-ac-ma" ? you.stars < 3 : you.stars < card.stars));
+    const fresh = held.id === "trieu-hoi-ac-ma" && you.stars === 4 && !held.saved?.seen && you.orb < 1;
+    return Boolean(swapAsk && card && swapKnightOk(held.id) && card.stars !== 0 && !fresh && !(held.id === "trieu-hoi-ac-ma" ? you.stars < 4 : you.stars < card.stars));
   };
   const markId = aimMark?.spellId ?? (swapAsk ? "hoan-doi" : null);
   // X (chủ game 31/10): opens as soon as a skill, an attack or a target choice is under way, and cancels that choice, not
@@ -7083,7 +7083,7 @@ function PlayPage() {
       if (!face && attacker?.cardId === "ky-si-bong-toi" && foeUid) {
         const foeMon = foe.field.find((unit) => unit?.uid === foeUid);
         const stars = foeMon ? (monsterCard(foeMon.cardId)?.stars ?? 0) : 0;
-        const room = foeMon && (foeMon.atk > attacker.atk || stars >= 4) ? 2 : 1;
+        const room = foeMon && (foeMon.atk > attacker.atk || stars >= 5) ? 2 : 1;
         setKnightAsk({ uid: payload.uid, foeUid, face: false, room });
         return;
       }
@@ -7618,7 +7618,7 @@ function PlayPage() {
       }
       if (attacker?.cardId === "ky-si-bong-toi" && !attacker.clash) {
         const stars = monsterCard(mon.cardId)?.stars ?? 0;
-        const room = mon.atk > attacker.atk || stars >= 4 ? 2 : 1;
+        const room = mon.atk > attacker.atk || stars >= 5 ? 2 : 1;
         setKnightAsk({ uid: attacker.uid, foeUid: mon.uid, face: false, room });
         setAim(null);
         return;
@@ -9519,7 +9519,7 @@ function PlayPage() {
           const starKey = key === "youStars" || key === "foeStars";
           const gemKey = key === "youGems" || key === "foeGems";
           const gemOwner = key.startsWith("you") ? you : foe;
-          if (gemKey && gemOwner.stars >= 4) return null;
+          if (gemKey && gemOwner.stars >= STAR_COST.length) return null;
           const always = orbKey || starKey || Boolean(tutView?.show?.includes(key));
           // Số xấp địch nay nằm dưới xấp (DeckPile); số tay bài địch luôn hiện (chủ game 01/11).
           if (key === "foeHand" || (key === "foeReserve" && !tutView?.show?.includes(key))) return null;
@@ -9886,7 +9886,7 @@ function PlayPage() {
             key="recall"
             title="Thu hồi"
             seconds={60}
-            subOf={(keys) => `Sao còn lại: ${recallLeft(duel.recall!.caps, keys.map((key) => recallStars(you.reserve[Number(key)]))).join(", ") || "hết"}. Quái 4 sao tốn thêm 1 mana.`}
+            subOf={(keys) => `Sao còn lại: ${recallLeft(duel.recall!.caps, keys.map((key) => recallStars(you.reserve[Number(key)]))).join(", ") || "hết"}. Quái từ 5 sao tốn thêm 1 mana.`}
             need={1}
             max={duel.recall.caps.length}
             cards={you.reserve.flatMap((held, index): PickCard[] => {
@@ -9899,7 +9899,7 @@ function PlayPage() {
                   face: (
                     <>
                       <CardFace monster={card} hand />
-                      <span className="pk-tag">{tr(stars === 4 ? "Tốn thêm 1 mana" : `${stars} sao`)}</span>
+                      <span className="pk-tag">{tr(stars >= 5 ? "Tốn thêm 1 mana" : `${stars} sao`)}</span>
                     </>
                   ),
                 },

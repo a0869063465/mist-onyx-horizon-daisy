@@ -1376,7 +1376,7 @@ test("Dung hợp: ra quái N sao cần người chơi từ N-1 sao (rồng ác m
 });
 
 test("Dung hợp Khổng lồ (18/11): 3 lá 1 mắt trên tay chọn Mặc giáp hoặc Thủ lĩnh; tính 1 lượt triệu hồi; thiếu sao thì đứng yên", () => {
-  const withHand = (s, ids, extra = {}) => ({ ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, reserve: ids.map((id) => ({ id, hp: 3, maxHp: 3 })), stars: 2, orb: 3, summons: 0, fresh: [], ...extra } : p)) });
+  const withHand = (s, ids, extra = {}) => ({ ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, reserve: ids.map((id) => ({ id, hp: 3, maxHp: 3 })), stars: 3, orb: 3, summons: 0, fresh: [], ...extra } : p)) });
   const s = withHand(board({}, {}), ["khong-lo-mot-mat", "khong-lo-mot-mat", "khong-lo-mot-mat"]);
   const ways = D.setFusionsFor(s, 0, 0).map((w) => w.result).sort();
   assert.deepEqual(ways, ["khong-lo-mac-giap", "khong-lo-thu-linh"]);
@@ -1384,11 +1384,11 @@ test("Dung hợp Khổng lồ (18/11): 3 lá 1 mắt trên tay chọn Mặc giá
   assert.equal(at(boss, 0, 0)?.cardId, "khong-lo-thu-linh", boss.live);
   assert.equal(boss.players[0].reserve.length, 0, "dùng cả 3 lá trên tay");
   assert.equal(boss.players[0].summons, 1, "tính 1 lượt triệu hồi");
-  assert.equal(at(boss, 0, 0).dim, true, "3 sao mà mình 2 sao: không hành động lượt này");
+  assert.equal(at(boss, 0, 0).dim, true, "4 sao mà mình 3 sao: không hành động lượt này");
   const armor = D.fuseSet(s, 0, "khong-lo-mac-giap", 0);
   assert.equal(at(armor, 0, 0)?.cardId, "khong-lo-mac-giap");
   assert.equal(armor.players[0].reserve.length, 1, "Mặc giáp dùng 2 lá, còn 1");
-  assert.equal(at(armor, 0, 0).dim, false, "2 sao đủ sao: hành động được");
+  assert.equal(at(armor, 0, 0).dim, false, "3 sao đủ sao: hành động được");
   // Nguyên liệu ưu tiên quái trên sân: sân có 1 mắt + tay 2 lá, Mặc giáp dùng lá sân + lá kéo ra, giữ 1 lá trên tay.
   const keep = D.fuseSet(withHand(board({ 0: ["khong-lo-mot-mat", {}] }, {}), ["khong-lo-mot-mat", "khong-lo-mot-mat"]), 0, "khong-lo-mac-giap", 1);
   assert.equal(at(keep, 0, 1)?.cardId, "khong-lo-mac-giap", keep.live);
@@ -1412,19 +1412,19 @@ test("Dung hợp Khổng lồ (18/11): 3 lá 1 mắt trên tay chọn Mặc giá
 
 test("Phù thuỷ tập sự / bậc thầy (18/11): dung hợp từ tí hơn, Cầu sấm +1, bậc thầy giết mục tiêu thì Cầu sấm tăng 1 vĩnh viễn", () => {
   const hand = (s, ids, stars) => ({ ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, reserve: ids.map((id) => ({ id, hp: 3, maxHp: 3 })), stars, orb: 3, summons: 0, fresh: [] } : p)) });
-  const base = hand(board({}, {}), ["phu-thuy-ti-hon", "phu-thuy-ti-hon", "phu-thuy-ti-hon"], 3);
+  const base = hand(board({}, {}), ["phu-thuy-ti-hon", "phu-thuy-ti-hon", "phu-thuy-ti-hon"], 4);
   const ways = D.setFusionsFor(base, 0, 0).map((w) => w.result).sort();
   assert.deepEqual(ways, ["phu-thuy-bac-thay", "phu-thuy-tap-su"]);
-  // Cầu sấm: tí hơn 2 + sao, tập sự 3 + sao, bậc thầy 3 + sao (sao 3: 5 / 6 / 6).
+  // Cầu sấm (thang sao mới 06/12): tí hơn 1 + sao, tập sự 2 + sao, bậc thầy 2 + sao (sao 3: 4 / 5 / 5).
   const hit = (id, extraMon = {}) => {
     let s = board({ 0: [id, extraMon] }, { 0: ["may-chem", { hp: 20, maxHp: 20, def: 0, mdef: 0 }] });
     s = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, stars: 3, orb: 3 } : p)) };
     const done = D.passResponse(D.useSkill(s, uid(s, 0, 0), uid(s, 1, 0), 0, false, null));
     return { s: done, dealt: 20 - (at(done, 1, 0)?.hp ?? 0) };
   };
-  assert.equal(hit("phu-thuy-ti-hon").dealt, 5);
-  assert.equal(hit("phu-thuy-tap-su").dealt, 6);
-  assert.equal(hit("phu-thuy-bac-thay").dealt, 6);
+  assert.equal(hit("phu-thuy-ti-hon").dealt, 4);
+  assert.equal(hit("phu-thuy-tap-su").dealt, 5);
+  assert.equal(hit("phu-thuy-bac-thay").dealt, 5);
   // Bậc thầy giết được mục tiêu: Cầu sấm của nó +1 vĩnh viễn; không giết thì không tăng.
   let kill = board({ 0: ["phu-thuy-bac-thay", {}] }, { 0: ["may-chem", { hp: 2, maxHp: 2, def: 0, mdef: 0 }] });
   kill = { ...kill, players: kill.players.map((p, i) => (i === 0 ? { ...p, stars: 3, orb: 3 } : p)) };
@@ -2418,7 +2418,7 @@ test("Chị em Harpie (27/11): thu 1 lá về thì cả 3 rời sân (không b�
   assert.equal(piles[0].hp, 4);
   const reserve = [...me.reserve.filter((r) => r.id !== "chi-em-harpie"), piles[0]];
   const idx = reserve.length - 1;
-  let again = { ...back, turn: 0, step: "main", pending: null, hold: null, players: back.players.map((p, i) => ({ ...p, summons: 0, stars: 3, ...(i === 0 ? { reserve } : {}) })) };
+  let again = { ...back, turn: 0, step: "main", pending: null, hold: null, players: back.players.map((p, i) => ({ ...p, summons: 0, stars: 4, ...(i === 0 ? { reserve } : {}) })) };
   again = D.summon(again, idx, 0);
   assert.deepEqual([at(again, 0, 0)?.cardId, at(again, 0, 3)?.cardId, at(again, 0, 4)?.cardId], ["harpie-chi-thu", "harpie-chi-ca", "harpie-em-ut"], again.live);
   assert.equal(at(again, 0, 3).hp, 4);
@@ -2637,7 +2637,7 @@ const girlBoard = (mine, theirs) => board(mine, theirs);
 
 test("Long thần hoàn (28/11): ra sân loé sáng, Biến hoá mời 2 trong 3 lá biến hình; luôn chỉ 1 lá trên tay; lượt mình giữ tấn công thì mời lại", () => {
   let s = board({}, { 0: ["may-chem", {}] });
-  s = { ...s, players: s.players.map((p) => ({ ...p, orb: 5, flask: 0, stars: 2, hand: [], tolls: [] })) };
+  s = { ...s, players: s.players.map((p) => ({ ...p, orb: 5, flask: 0, stars: 3, hand: [], tolls: [] })) };
   s = D.testGrant(s, 0, "long-than-hoan", false);
   const summoned = D.summon(s, s.players[0].reserve.findIndex((p) => p.id === "long-than-hoan"), 0);
   const ask = summoned.dragonAsk?.[0];
@@ -2667,7 +2667,7 @@ test("Long thần hoàn (28/11): ra sân loé sáng, Biến hoá mời 2 trong 3
 
 test("Cuồng quyền long thần hoàn (28/11): hồi 2 + Linh hoạt hồi 1, +1 công, +1 thủ +1 thủ phép; giữ qua hết lượt, mất khi ra đòn xong", () => {
   let s = board({ 0: ["long-than-hoan", { atk: 2, hp: 1, maxHp: 9, def: 1, mdef: 1, dragon: { last: 1 } }] }, { 0: ["may-chem", { hp: 30, maxHp: 30, atk: 0, def: 0 }] });
-  s = { ...s, players: s.players.map((p, i) => ({ ...p, orb: 3, flask: 0, stars: 2, hand: i === 0 ? [D.DRAGON_CARDS.fist] : [], tolls: [] })) };
+  s = { ...s, players: s.players.map((p, i) => ({ ...p, orb: 3, flask: 0, stars: 3, hand: i === 0 ? [D.DRAGON_CARDS.fist] : [], tolls: [] })) };
   const cast = D.castSpell(s, 0, null);
   const mon = at(cast, 0, 0);
   assert.equal(mon.hp, 4, cast.live);
@@ -2693,7 +2693,7 @@ test("Cuồng quyền long thần hoàn (28/11): hồi 2 + Linh hoạt hồi 1, 
 
 test("Bạch hổ long thần hoàn: ra đòn (cả đánh trả) thì quái bị ra đòn bị đóng băng 2 lượt; ra đòn xong về dạng gốc", () => {
   let s = board({ 0: ["long-than-hoan", { atk: 1, hp: 9, maxHp: 9, dragon: { last: 1 } }] }, { 0: ["may-chem", { hp: 20, maxHp: 20, atk: 0 }] });
-  s = { ...s, players: s.players.map((p, i) => ({ ...p, orb: 3, flask: 0, stars: 2, hand: i === 0 ? [D.DRAGON_CARDS.tiger] : [], tolls: [] })) };
+  s = { ...s, players: s.players.map((p, i) => ({ ...p, orb: 3, flask: 0, stars: 3, hand: i === 0 ? [D.DRAGON_CARDS.tiger] : [], tolls: [] })) };
   let t = D.castSpell(s, 0, null);
   assert.equal(at(t, 0, 0).guise?.id, D.DRAGON_CARDS.tiger, t.live);
   t = { ...t, turn: 0, round: 0, skipped: [false, false] };
@@ -2703,7 +2703,7 @@ test("Bạch hổ long thần hoàn: ra đòn (cả đánh trả) thì quái b�
   assert.equal(at(t, 0, 0).guise, undefined, "về dạng gốc");
   // Đánh trả: Long thần hoàn bị đánh, đánh lại thì kẻ đánh bị đóng băng.
   let u = board({ 0: ["long-than-hoan", { atk: 1, hp: 9, maxHp: 9, dragon: { last: 1 }, guise: { id: D.DRAGON_CARDS.tiger } }] }, { 0: ["may-chem", { hp: 20, maxHp: 20, atk: 1 }] });
-  u = { ...u, turn: 1, round: 1, players: u.players.map((p) => ({ ...p, orb: 3, flask: 0, stars: 2, hand: [], tolls: [] })) };
+  u = { ...u, turn: 1, round: 1, players: u.players.map((p) => ({ ...p, orb: 3, flask: 0, stars: 3, hand: [], tolls: [] })) };
   u = D.attackMonster(u, uid(u, 1, 0), uid(u, 0, 0));
   for (let n = 0; n < 4 && u.step === "respond"; n += 1) u = D.passResponse(u);
   assert.equal(at(u, 0, 0).guise?.id, D.DRAGON_CARDS.tiger, "bị đánh chưa đánh lại: còn dạng");
@@ -2715,7 +2715,7 @@ test("Bạch hổ long thần hoàn: ra đòn (cả đánh trả) thì quái b�
 
 test("Long thần hoàn đủ 3 sao: +1 công +2 máu vĩnh viễn (1 lần); bảng chọn 3 dạng", () => {
   let s = board({ 0: ["long-than-hoan", { atk: 2, hp: 4, maxHp: 4, dragon: { last: 1 } }] }, { 0: ["may-chem", {}] });
-  s = { ...s, players: s.players.map((p) => ({ ...p, orb: 5, flask: 0, stars: 3, hand: [], tolls: [] })) };
+  s = { ...s, players: s.players.map((p) => ({ ...p, orb: 5, flask: 0, stars: 4, hand: [], tolls: [] })) };
   const drawn = D.draw(s, "spell");
   const mon = at(drawn, 0, 0);
   assert.equal(mon.atk, 3, drawn.live);
@@ -2733,17 +2733,17 @@ test("Biến hoá (chủ game 01/12): 2 sao chỉ mời Bạch hổ, Cuồng quy
   const low = new Set(["long-than-bach-ho", "long-than-cuong-quyen", "long-than-phuong-hoang"]);
   const all = new Set([...low, "long-than-nguyet-quang", "long-than-kiem-vuong", "long-than-huy-su"]);
   const seen = new Set();
-  for (const stars of [2, 3]) {
+  for (const stars of [3, 4]) {
     for (let i = 0; i < 40; i += 1) {
       let s = board({}, { 0: ["may-chem", {}] });
       s = { ...s, players: s.players.map((p) => ({ ...p, orb: 5, flask: 0, stars, hand: [], tolls: [] })) };
       s = D.testGrant(s, 0, "long-than-hoan", false);
       const t = D.summon(s, s.players[0].reserve.findIndex((p) => p.id === "long-than-hoan"), 0);
       const picks = t.dragonAsk?.[0]?.picks ?? [];
-      assert.equal(picks.length, stars >= 3 ? 3 : 2, t.live);
+      assert.equal(picks.length, stars >= 4 ? 3 : 2, t.live);
       for (const id of picks) {
-        assert.ok((stars >= 3 ? all : low).has(id), `${stars} sao mời ${id}`);
-        if (stars >= 3) seen.add(id);
+        assert.ok((stars >= 4 ? all : low).has(id), `${stars} sao mời ${id}`);
+        if (stars >= 4) seen.add(id);
       }
     }
   }
@@ -2752,7 +2752,7 @@ test("Biến hoá (chủ game 01/12): 2 sao chỉ mời Bạch hổ, Cuồng quy
 
 test("Phượng hoàng long thần hiệu (30/11): đòn đánh phép, +4 thủ (+1 công Linh hoạt), không lá chắn, tới khi ra đòn xong", () => {
   let s = board({ 0: ["long-than-hoan", { atk: 2, hp: 6, maxHp: 6, dragon: { last: 1, up: true } }] }, { 0: ["may-chem", { hp: 30, maxHp: 30, atk: 0, def: 9, mdef: 0 }] });
-  s = { ...s, players: s.players.map((p, i) => ({ ...p, orb: 3, flask: 0, stars: 3, hand: i === 0 ? [D.DRAGON_HIGH_CARDS.phoenix] : [], tolls: [] })) };
+  s = { ...s, players: s.players.map((p, i) => ({ ...p, orb: 3, flask: 0, stars: 4, hand: i === 0 ? [D.DRAGON_HIGH_CARDS.phoenix] : [], tolls: [] })) };
   let t = D.castSpell(s, 0, null);
   const mon = at(t, 0, 0);
   assert.equal(mon.atk, 3, "chỉ +1 Linh hoạt: " + t.live);
@@ -3086,14 +3086,14 @@ test("Hiệp sĩ hộ vệ (27/11): Lời thề cần 2 sao khi có hiệp sĩ k
     s = D.testGrant(s, 0, "hiep-si-ho-ve", false);
     return D.summon(s, s.players[0].reserve.findIndex((p) => p.id === "hiep-si-ho-ve"), 1);
   };
-  assert.match(make(2, {}).live, /Cần 3 sao/, "không có hiệp sĩ khác: cần 3 sao");
-  assert.equal(at(make(2, { 0: ["hiep-si-cua-vua", {}] }), 0, 1)?.cardId, "hiep-si-ho-ve", "có Hiệp sĩ của vua: 2 sao là đủ");
-  assert.match(make(1, { 0: ["hiep-si-cua-vua", {}] }).live, /Cần 3 sao/, "1 sao thì không");
-  const two = at(make(2, { 0: ["hiep-si-cua-vua", {}] }), 0, 1);
+  assert.match(make(3, {}).live, /Cần 4 sao/, "không có hiệp sĩ khác: cần 4 sao");
+  assert.equal(at(make(3, { 0: ["hiep-si-cua-vua", {}] }), 0, 1)?.cardId, "hiep-si-ho-ve", "có Hiệp sĩ của vua: 3 sao là đủ");
+  assert.match(make(2, { 0: ["hiep-si-cua-vua", {}] }).live, /Cần 4 sao/, "2 sao thì không");
+  const two = at(make(3, { 0: ["hiep-si-cua-vua", {}] }), 0, 1);
   assert.equal(two.atk, 4);
   assert.equal(two.hp, 4);
-  assert.equal(two.def, 0, "2 sao: không thêm phòng ngự");
-  const full = at(make(3, {}), 0, 1);
+  assert.equal(two.def, 0, "3 sao: không thêm phòng ngự");
+  const full = at(make(4, {}), 0, 1);
   assert.equal(full.def, 1, "đủ 3 sao: +1 thủ");
   assert.equal(full.mdef, 1, "+1 thủ phép");
   assert.equal(full.hp, 7, "+3 máu");
@@ -3316,7 +3316,7 @@ test("Cầu sấm vào người (30/11, kiểm lại): mọi Phù thuỷ bắn v
 });
 
 test("Dung hợp thiếu sao (02/12): khoá ít nhất 2 vòng rồi chờ vòng chủ giữ token; không chặn, không Trả đòn", () => {
-  const withHand = (s) => ({ ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, reserve: [1, 2, 3].map(() => ({ id: "khong-lo-mot-mat", hp: 3, maxHp: 3 })), stars: 2, orb: 3, summons: 0, fresh: [] } : p)) });
+  const withHand = (s) => ({ ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, reserve: [1, 2, 3].map(() => ({ id: "khong-lo-mot-mat", hp: 3, maxHp: 3 })), stars: 3, orb: 3, summons: 0, fresh: [] } : p)) });
   // Hết vòng: cả hai bỏ lượt liên tiếp.
   const nextRound = (s) => {
     const r0 = s.round ?? s.turn;
@@ -3348,7 +3348,7 @@ test("Dung hợp thiếu sao (02/12): khoá ít nhất 2 vòng rồi chờ vòng
   t = nextRound(t);
   assert.equal(boss(t).fuseRest, undefined, "vòng 4 token mình: mở");
   // Đủ sao: không khoá.
-  const full = D.fuseSet({ ...withHand(board({}, {})), players: withHand(board({}, {})).players.map((p, i) => (i === 0 ? { ...p, stars: 3 } : p)) }, 0, "khong-lo-thu-linh", 0);
+  const full = D.fuseSet({ ...withHand(board({}, {})), players: withHand(board({}, {})).players.map((p, i) => (i === 0 ? { ...p, stars: 4 } : p)) }, 0, "khong-lo-thu-linh", 0);
   assert.equal(boss(full).fuseRest, undefined);
   assert.equal(boss(full).dim, false);
 });
@@ -3493,16 +3493,16 @@ test("Bí kíp ma thuật (03/12): ngoài giao tranh 0 mana, +3 sát thương ph
   const swung = D.attackMonster(mine(cast), uid(s, 0, 0), uid(s, 1, 0));
   const afterSwing = swung.step === "respond" ? (() => { let x = swung; for (let n = 0; n < 8 && x.step === "respond"; n += 1) x = D.passResponse(x); return x; })() : swung;
   assert.equal(at(afterSwing, 0, 0)?.tome, 3, "đánh thường không gỡ Bí kíp: " + afterSwing.live);
-  // Skill gây sát thương: Cầu sấm 5 + 3 = 8, xong thì gỡ.
+  // Skill gây sát thương: Cầu sấm (1 + 3 sao) 4 + 3 = 7 (thang sao mới), xong thì gỡ.
   const shot = D.passResponse(D.useSkill(mine(cast), uid(s, 0, 0), uid(s, 1, 0), 0, false, null));
-  assert.equal(at(shot, 1, 0).hp, 12, "Cầu sấm 5 + 3: " + shot.live);
+  assert.equal(at(shot, 1, 0).hp, 13, "Cầu sấm 4 + 3: " + shot.live);
   assert.ok(!at(shot, 0, 0).tome && !at(shot, 0, 0).skillUp, "dùng xong gỡ +3");
   const held = (st) => st.players[0].hand.length + st.players[0].reserve.length;
   assert.equal(held(shot), held(cast), "không hạ: không rút");
   // Hạ được mục tiêu: rút 1 lá.
   let k = { ...cast, players: cast.players.map((p, i) => (i === 1 ? { ...p, field: p.field.map((m, j) => (j === 0 && m ? { ...m, hp: 7, maxHp: 7 } : m)) } : p)) };
   const kill = D.passResponse(D.useSkill(mine(k), uid(s, 0, 0), uid(s, 1, 0), 0, false, null));
-  assert.equal(at(kill, 1, 0), null, "8 sát thương hạ 7 máu: " + kill.live);
+  assert.equal(at(kill, 1, 0), null, "7 sát thương hạ 7 máu: " + kill.live);
   assert.equal(held(kill), held(cast) + 1, "hạ được: rút 1 lá (quái vào reserve, phép vào hand)");
   // Lần 2 (bản đã dùng): vào mộ, không về bộ bài.
   const worn = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, hand: [C.TOME_WORN], spellDeck: [], spellTax: [] } : p)) };

@@ -36,7 +36,7 @@ export const MONSTERS: MonsterCard[] = [
   {
     "id": "phu-thuy-thoi-gian",
     "name": "Phù thuỷ thời gian",
-    "stars": 1,
+    "stars": 4,
     "gems": 1,
     "skill": "__**Lão hoá**__. \nChọn 1 quái thú là đối thủ hoặc đồng minh.\nĐồng minh (1-2 sao) tăng 35% chỉ số. \nĐối thủ giảm 35% chỉ số,\n\n__**Cường hoá Lão Hoá.**__\nVòng quay thời gian sẽ mở ra\nNếu thành công. Cường hoá Láo hoá tiêu diệt ngay kẻ địch. \nĐồng minh đặc biệt thì tiến hoá.\n\n**__Dòng chảy thời gian__**. \nTốn 2 mana. Ảnh hưởng của ma pháp cường hoá của lão hoá lên tất cả các bài quân trên sân.",
     "atk": 1,
@@ -50,7 +50,7 @@ export const MONSTERS: MonsterCard[] = [
   {
     "id": "rong-phun-hoa-cau",
     "name": "Rồng canh pháo đài",
-    "stars": 2,
+    "stars": 3,
     "gems": 0,
     "skill": "__**Lộ diện**__: \nTiêu hao 0 mana để làm lộ diện tất cả quái thú dự bị của đối thủ.\n\n__**Hoả cầu**__: \nTiêu hao 1 mana phóng cầu lửa, giảm 1 thủ phép và gây 3 sát thương phép lên 1 kẻ địch hoặc người chơi.",
     "atk": 4,
@@ -77,7 +77,7 @@ export const MONSTERS: MonsterCard[] = [
   {
     "id": "kiem-si-lua-thieng",
     "name": "Kiếm sĩ lửa thiêng",
-    "stars": 3,
+    "stars": 4,
     "gems": 0,
     "skill": "**__Vệt lửa__**: \nTiêu hao 1 mana để gây 4 sát thương phép lên 1 kẻ địch.\n\n__**Truy cùng diệt tận:\n**__Sau đòn phép đầu tiên, có thể tiêu thêm 2 máu để gây thêm 4 sát thương phép một lần nữa.\n\n**__Hoả thần long__**: \nTiêu hao thêm 3 máu và 1 mana để gây 4 sát thương phép và 2 sát thương chuẩn.",
     "atk": 3,
@@ -89,7 +89,7 @@ export const MONSTERS: MonsterCard[] = [
   {
     "id": "dau-si-bo-tot",
     "name": "Đấu sĩ bò tót",
-    "stars": 3,
+    "stars": 4,
     "gems": 1,
     "skill": "**__Chiến lợi phẩm__**: \nHạ gục mục tiêu trong chiến trường\n- Quái 1-2 sao cho 2 điểm, 3 sao cho 3, 4 sao cho 4.\n- Hai điểm đầu tiên hồi máu. Điểm dư sau đó chuyển thành máu tối đa, công, rồi phòng ngự.",
     "atk": 5,
@@ -101,7 +101,7 @@ export const MONSTERS: MonsterCard[] = [
   {
     "id": "trieu-hoi-ac-ma",
     "name": "Triệu hồi ác ma",
-    "stars": 4,
+    "stars": 5,
     "gems": 0,
     "skill": "__**Khế ước ác ma:\n**__Nếu có ít nhất 3 sao, hãy hiến dâng linh hồn cho ác ma để triệu hồi ta. \nKhế ước cần 1 mana khi triệu hồi, và mỗi mana duy trì thời gian của ác ma thêm 2 lượt.\n\n**__Sấm địa ngục: __**\nGây 5 sát thương phép lên 1 kẻ địch, tốn 0 mana.\nKẻ đang ẩm ướt nhận thêm 2 sát thương và đòn lan sang kẻ địch khác cũng đang ẩm ướt.",
     "atk": 6,
@@ -113,7 +113,7 @@ export const MONSTERS: MonsterCard[] = [
   {
     "id": "ky-si-bong-toi",
     "name": "Hắc ám kỵ sĩ Gaia",
-    "stars": 4,
+    "stars": 5,
     "gems": 1,
     "skill": "__**Kỵ pháp: \n**__Khi giáp lá cà, Ta được nhận +3 công, +2 thủ, hoặc +2 máu tối đa.\n\nNếu đối thủ có công cao hơn hoặc là quái 4 sao trở lên, chiến ý sẽ cho phép ta được thêm 1 lựa chọn.\n\n__**Hiến tế:**__ (1 mana)\n- Hắc ám kỵ sĩ Gaia đi qua con đường hỗn mang trong 5 lượt, hiến tế linh hồn (công và phòng ngự về 0 và không thể hành động)\n- Mỗi quái thú 1 sao triệu hồi trong khoãng thời gian này làm mồi cho hiến tế, Tăng 1 điểm phòng ngự của Hắc ám kỵ sĩ Gaia, và khả năng hồi 1 máu cuối lượt đấu.\n-Sau khi băng qua hỗn mang, linh hồn kỵ sĩ quay về, tiến hoá thể xác, giải mọi trạng thái bất lợi và hồi đầy máu. Hoá thành Chiến binh huyền thoại.",
     "atk": 4,
@@ -194,7 +194,7 @@ export const MONSTERS: MonsterCard[] = [
   {
     "id": "rong-boc-trung",
     "name": "Rồng bọc trứng",
-    "stars": 3,
+    "stars": 4,
     "gems": 1,
     "skill": "__**Thế công \n**__+4 công.\n \n__**Thế thủ \n**__+2 phòng ngự và không được tấn công. Hết lượt ở thế thủ thì hồi 3 máu.",
     "atk": 0,
@@ -343,7 +343,7 @@ export const MONSTERS: MonsterCard[] = [
   {
     "id": "sau-non",
     "name": "Sâu non",
-    "stars": 1,
+    "stars": 3,
     "gems": 0,
     "skill": "__**Hoá Kén**__: \nTiêu hao 1 mana.\nKén có công 0, thủ 3, thủ phép 1, máu 4.\nTiêu thêm 1 mana để tạo tối đa 2 chân kén, để phòng ngự tốt hơn.\nKén và chân kén hồi 1 máu sau mỗi lượt.\n\nSố Cam: \nĐầu lượt của bạn, kén đếm thêm 1.\nĐủ 4 lần đếm, kén ngài có thể nở ra Ngài Khổng lồ, \nĐủ 5 lần đếm, Ngài Nữ hoàng, \nĐủ 6 lần đếm, Ngài tối thượng.\nChết từ mốc 4 trở lên thì nở đúng ngài mốc đó. ",
     "atk": 1,
@@ -358,7 +358,7 @@ export const MONSTERS: MonsterCard[] = [
   {
     "id": "trai-tim-hai-long",
     "name": "Trái tim hải long",
-    "stars": 3,
+    "stars": 4,
     "gems": 0,
     "skill": "__**Triều lên:\n**__gây 4 sát thương phép lên 1 lẻ địch\n\n__**Con nước lớn tàn phá: \n**__thêm 1 mana, gây 5 sát thương phép và thêm 1 kẻ địch ngẫu nhiên.\n\n**__Đại hồng thuỷ huỷ diệt__**: \nthêm 2 mana, gây 6 sát thương phép lên tất cả kẻ địch.\n\n__**Ngập lụt**__\nKẻ bị đòn này hạ thì đối phương không dùng ô đó đến hết lượt kế của họ.",
     "atk": 4,
@@ -474,7 +474,7 @@ export const MONSTERS: MonsterCard[] = [
   {
     "id": "long-than-hoan",
     "name": "Long thần hoàn",
-    "stars": 2,
+    "stars": 3,
     "gems": 1,
     "skill": "**__Biến hoá__**:\nKhi ra sân, chọn 1 trong 3 lá phép tạo trên tay để biến hình.\n(Khi ngươi đạt đủ 3 sao sẽ có thêm 3 dạng biến hình nữa, và được nâng cấp thêm 1 công 2 máu)\n\n**__Linh hoạt__**:\nMỗi lần đổi dạng, long thần hồi 1 máu, nhận 1 công dùng cho lần tấn công tiếp theo.\n\nLưu ý: Các lá phép biến hình sẽ biến đổi hình dáng của long thần, và ban hiệu ứng ngay lập tức.\nLong thần sẽ trở về các chỉ số gốc sau khi nó tấn công xong.",
     "atk": 2,
@@ -529,7 +529,7 @@ export const MONSTERS: MonsterCard[] = [
   {
     "id": "mat-xanh-huy-diet",
     "name": "Mắt xanh huỷ diệt",
-    "stars": 4,
+    "stars": 7,
     "gems": 2,
     "skill": "__**Cầu sấm ánh sáng:\n**__Tiêu hao 1 mana. Đòn tấn công tiếp theo thành tia sáng huỷ diệt, sát thương chuẩn bằng đúng công. Sau đòn đó trở lại đánh thường.",
     "atk": 6,
@@ -541,7 +541,7 @@ export const MONSTERS: MonsterCard[] = [
   {
     "id": "mat-do-tan-pha",
     "name": "Mắt đỏ tàn phá",
-    "stars": 4,
+    "stars": 6,
     "gems": 0,
     "skill": "__**Cầu lửa địa ngục :\n**__Tiêu hao 1 mana. Hắn khạc quả cầu lửa địa ngục gây sát thương hỗn hơp (4 vật lý, 5 phép và 2 chuẩn) lên quái thú trúng đòn.\n\nNếu tiêu diệt quái thú đó (Mà sát thương còn dư từ 6 trở lên)\nGây sát thương còn dư lên tất cả quái thú còn lại của kẻ địch.",
     "atk": 6,
@@ -569,7 +569,7 @@ export const MONSTERS: MonsterCard[] = [
   {
     "id": "thuong-quan-long",
     "name": "Thương quản long",
-    "stars": 4,
+    "stars": 6,
     "gems": 1,
     "skill": "__**Cò quay.\n**__Tiêu hao 1 mana\nBa nòng, mỗi nòng có tỉ lệ 45% được bắn.\nNòng 1: gây 6 sát thương vật lý. \nNòng 2: gây 5 sát thương phép. \nNòng 3: gây 4 sát thương chuẩn.\nMỗi nòng chọn 1 kẻ ngẫu nhiên, nhắm vào các kẻ địch khác nhau.",
     "atk": 6,
@@ -581,7 +581,7 @@ export const MONSTERS: MonsterCard[] = [
   {
     "id": "may-nem-bom-hinh-nhen",
     "name": "Máy ném bom hình nhện",
-    "stars": 3,
+    "stars": 4,
     "gems": 0,
     "skill": "**__Súng phóng lựu__**: \nTiêu hao 1 mana. Chọn 1 mục tiêu.\nTạo cơn mưa bom 5 quả, mỗi quả 1 sát thương chuẩn, nhằm đa phần vào mục tiêu chính và lạc đạn bay đến quái địch khác hoặc người chơi địch.",
     "atk": 5,
@@ -608,7 +608,7 @@ export const MONSTERS: MonsterCard[] = [
   {
     "id": "may-quay-thuong",
     "name": "Máy quay thưởng",
-    "stars": 4,
+    "stars": 5,
     "gems": 0,
     "skill": "__**Quay thưởng:\n**__Quay thưởng một lần mỗi lượt, (Lượt quay không ảnh hưởng đến hành động)\n\nVòng quay trúng 2 ô giống nhau thì nhận được hiệu ứng. Quay trượt thì tăng sát thương cho kỹ năng.\n\n- Số 7: nhận mọi hiệu ứng có lợi. (Cường hoá, nhận mọi hiệu ứng cường hoá)\n- Kiếm: +2 công vĩnh viễn. (Cường hoá thêm +2 công.)\n- Khiên: +1 phòng ngự vĩnh viễn. (Cường hoá thêm +1 phòng ngự.)\n- Thập tự: hồi 3 máu. Máu dư thành máu tối đa. (Cường hoá thêm 3 máu tối đa.)\n-Số 6: mất 2 máu. (Cường hoá thì tự hủy.)\n\n__**Con bạc nổi giận: **__\nTiêu hao 1 mana, chọn 1 đối tượng kể cả người chơi, gây sát thương phép bằng số lần quay trượt cộng thêm 3.",
     "atk": 4,
@@ -648,7 +648,7 @@ export const MONSTERS: MonsterCard[] = [
   {
     "id": "tieu-quy-tinh-nghich",
     "name": "Tiểu quỷ tinh nghịch",
-    "stars": 2,
+    "stars": 3,
     "gems": 1,
     "skill": "__**Rình rập**__\nKhi đến lượt đối thủ, mỗi hành động của đối thủ (triệu hồi, rút bài, tấn công, dùng phép, dùng skill) có xác suất 25% dính bẫy.\nKhi dính bẫy, Tiểu quỷ tinh nghịch tự tấn công siêu tốc vào quái thú có máu nhỏ nhất của đối thủ, nếu không có quái thì vào người chơi.",
     "atk": 4,
@@ -700,7 +700,7 @@ export const MONSTERS: MonsterCard[] = [
   {
     "id": "nha-ao-thuat-bong-toi",
     "name": "Nhà ảo thuật bóng tối",
-    "stars": 4,
+    "stars": 6,
     "gems": 0,
     "skill": "__**Phép thuật bóng đêm**__\nMỗi đợt kỹ năng đánh dấu một quái. Quái bị dấu nhận sát thương phép thì gánh thêm 160% sát thương phép lên dấu ấn rồi dấu bị huỷ.\n- Chỉ có 1 dấu cùng lúc, kéo dài 5 lượt.\n- Trong một đợt sát thương, chỉ đợt đầu kích dấu.\n- 160% chỉ tính phần phép của sát thương hỗn hợp, và tính như 1 đợt sát thương phép.\n\n__**Quả cầu bóng tối**__\nTiêu hao 1 mana, gây 5 sát thương phép lên 1 mục tiêu. Nếu bị kháng phép chặn hết thì thủ phép của quái đó về 0 trong 5 lượt. Sát thương vào quái thì chủ của nó chịu tương tự.\n\n__**Nghi thức**__\nHiến tế 2 quái 1–2★ ở sân hoặc tay (ít nhất 1 quái 1★). Nhà ảo thuật rời sân và được thay bằng lá Vùng hỗn mang. Đếm từ 6 về 0 theo lượt.\n- Khi đối phương triệu hồi, hoặc sau đòn của quái đầu tiên, có thể hiến tế quái 1–2★ để dùng Liên hoàn hắc thuật lên 1 quái địch lúc vào sân.\n- Hết số thì triệu hồi Nhà ảo thuật hỗn mang, và Vùng hỗn mang mất.",
     "atk": 2,
@@ -762,7 +762,7 @@ export const MONSTERS: MonsterCard[] = [
   {
     "id": "doi-mat-tran-giu",
     "name": "Đôi mắt trấn giữ",
-    "stars": 2,
+    "stars": 3,
     "gems": 0,
     "skill": "__**Giải giới**__\nTiêu hao 1 mana, chọn 1 mục tiêu quái địch và vô hiệu hoá nó trong lượt này.\n\nLưu ý: Quái bị vô hiệu hoá sẽ không kích hoạt được bất kỳ skill nào và bị loại bỏ hết tất cả buff, quay về hình dạng ban đầu của nó.",
     "atk": 2,
@@ -786,7 +786,7 @@ export const MONSTERS: MonsterCard[] = [
   {
     "id": "chien-binh-rong",
     "name": "Chiến binh rồng",
-    "stars": 3,
+    "stars": 4,
     "gems": 2,
     "skill": "__**Vảy rồng: \n**__Mọi sát thương nhận vào được chia ra nhận dần trong 3 lượt.",
     "atk": 4,
@@ -813,7 +813,7 @@ export const MONSTERS: MonsterCard[] = [
   {
     "id": "ma-dao-si",
     "name": "Ma đạo sĩ",
-    "stars": 3,
+    "stars": 4,
     "gems": 0,
     "skill": "__**Ma đạn**__: \nTiêu hao 1 mana, bắn 3 phát liên tục, sát thương tăng dần theo từng loại ma đạn, từ 1 rồi 2 và loạt cuối là 4",
     "atk": 2,
@@ -825,7 +825,7 @@ export const MONSTERS: MonsterCard[] = [
   {
     "id": "loi-nguyen-cua-rong",
     "name": "Lời nguyền của rồng",
-    "stars": 3,
+    "stars": 4,
     "gems": 0,
     "skill": "**__Địa ngục lửa__**: \nTiêu hao 1 mana. Gây 2 sát thương chuẩn lên mọi quái địch. Không trúng người chơi.",
     "atk": 4,
@@ -864,7 +864,7 @@ export const MONSTERS: MonsterCard[] = [
   {
     "id": "hiep-si-ho-ve",
     "name": "Hiệp sĩ hộ vệ",
-    "stars": 3,
+    "stars": 4,
     "gems": 1,
     "skill": "__**Lời thề**__\nKhi có mặt 1 hiệp sĩ khác trên sân, ta có thể xuất trận như 1 quái thú 2 sao.\nKhi đủ 3 sao, ta nhận thêm 1 phòng ngự và 3 máu.\n\n__**Khiên**__\ntrước lần nhận sát thương đầu tiên trong lượt, ta +4 thủ hoặc thủ phép tuỳ vào sát thương ta sắp nhận.\n\n__**Điều động**__\nTiêu hao 1 mana, skill siêu tốc, lập tức hoán đổi vị trí giữa 1 hiệp sĩ bất kỳ với 1 quái thú khác, khi có 1 quái thú bị nhắm đến bởi 1 đòn tấn công.",
     "atk": 4,
@@ -888,7 +888,7 @@ export const MONSTERS: MonsterCard[] = [
   {
     "id": "my-dieu-nhan",
     "name": "Harpie Lady",
-    "stars": 2,
+    "stars": 3,
     "gems": 0,
     "skill": "__**Giảo hoạt**__\nKhi được triệu hồi và khi bắt đầu mỗi lượt đấu đấu thứ 3. (Không tính lượt triệu hồi). Tạo 1 lá phép của chính cô ấy trên tay bạn.\n\n__**Giáp và Vuốt**__\nPhép phản ứng 1 mana\nKhi bị đòn đánh thường nhắm vào, Chọn 1 harpie lady để phát động. Huỷ đòn nhắm đến harpie đó. Đồng thời tăng vĩnh viễn 1 thủ và ban cho cô ấy đòn đánh phép tạm thời, và trả đòn ngay lập tức (nếu có đòn trả đòn nữa ở phía sau thì sẽ huỷ đòn đó)\n\n__**Thổi bay**__\nPhép chậm 1 mana\nChọn 1 lá harpie lady. Huỷ 1 lá phép ngẫu nhiên trên tay đối thủ.\n\n__**Mê hoặc**__\nPhép chậm 0 mana\nChọn 1 harpie lady phát động phép, tiêu hao 0 mana, kích động 1 quái địch tấn công vào 1 đồng minh phe ta. (Được dùng lên chính cô ấy)\n\n__**Roi điện**__\nPhép phản ứng 1 mana\nKhi harpie lady bị skill của 1 quái thú nhắm tới, chọn harpie đó để dùng phép này, huỷ đòn đó. tăng cho cô ấy vĩnh viễn 1 công và trả đòn ngay trực tiếp lên kẻ ra đòn (huỷ đòn trả đòn của cô ấy sau đó nữa, nếu có)\n\n__**Càng xinh đẹp**__\nMỗi một lần bạn chọn harpie làm mục tiêu, tăng cho cô ấy 1 công và 1 máu tối đa trong 3 lượt, và hồi 1 máu cho cô ấy.\n\n__**Tiến hoá**__\nKhi cô ấy thi triển 4 hành động.\n\nLưu ý: các lá bài phép này bị loại bỏ khi không có bất kỳ harpie lady nào còn trên sân. Harpie lady bị chọn làm mục tiêu của các lá phép này không thể hành động trong lượt đó; harpie lady đã hành động rồi thì không thể bị chọn làm mục tiêu.",
     "atk": 3,
@@ -929,7 +929,7 @@ export const FORMS: MonsterCard[] = [
   {
     "id": "chi-em-harpie",
     "name": "Chị em Harpie",
-    "stars": 3,
+    "stars": 4,
     "gems": 0,
     "skill": "__**Chị em**__\nKhi lá bài này ra sân tách làm 3 lá chị em Harpie khác nhau. Dùng chung các chỉ số/khi các hiệu ứng bất lợi, có lợi cũng gánh chung, coi như tuy 3 lá bài mà 1/ và chung 1 lần tấn công.\n\nNếu có harpie trên sân, giữ hoàn toàn các chỉ số và keyword của cô, sau đó + với các chỉ số này, nếu không có lấy chỉ số gốc trên lá bài.",
     "atk": 4,
@@ -941,7 +941,7 @@ export const FORMS: MonsterCard[] = [
   {
     "id": "harpie-chi-ca",
     "name": "Harpie chị cả",
-    "stars": 3,
+    "stars": 4,
     "gems": 0,
     "skill": "__**Động viên**__\nSkill ngoài giao tranh, 0 mana, Hồi 1 máu và +1 công cho 1 đồng minh trong vòng này.\n\n__**Giảo hoạt**__\nKhi được triệu hồi và khi bắt đầu mỗi lượt đấu đấu thứ 3. (Không tính lượt triệu hồi). Tạo 1 lá phép của chính cô ấy trên tay bạn.\n\n__**Giáp và Vuốt**__\nPhép phản ứng 1 mana\nKhi bị đòn đánh thường nhắm vào, Chọn 1 harpie lady để phát động. Huỷ đòn nhắm đến harpie đó. Đồng thời tăng vĩnh viễn 1 thủ và ban cho cô ấy đòn đánh phép tạm thời, và trả đòn ngay lập tức (nếu có đòn trả đòn nữa ở phía sau thì sẽ huỷ đòn đó)\n\n__**Thổi bay**__\nPhép chậm 1 mana\nChọn 1 lá harpie lady. Huỷ 1 lá phép ngẫu nhiên trên tay đối thủ.\n\n__**Mê hoặc**__\nPhép chậm 0 mana\nChọn 1 harpie lady phát động phép, tiêu hao 0 mana, kích động 1 quái địch tấn công vào 1 đồng minh phe ta. (Được dùng lên chính cô ấy)\n\n__**Roi điện**__\nPhép phản ứng 1 mana\nKhi harpie lady bị skill của 1 quái thú nhắm tới, chọn harpie đó để dùng phép này, huỷ đòn đó. tăng cho cô ấy vĩnh viễn 1 công và trả đòn ngay trực tiếp lên kẻ ra đòn (huỷ đòn trả đòn của cô ấy sau đó nữa, nếu có)\n\n__**Càng xinh đẹp**__\nMỗi một lần bạn chọn harpie làm mục tiêu, tăng cho cô ấy 1 công và 1 máu tối đa trong 3 lượt, và hồi 1 máu cho cô ấy.\n\n__**Chị em**__\nKhi lá bài này ra sân tách làm 3 lá chị em Harpie khác nhau. Dùng chung các chỉ số/khi các hiệu ứng bất lợi, có lợi cũng gánh chung, coi như tuy 3 lá bài mà 1/ và chung 1 lần tấn công.",
     "atk": 4,
@@ -953,7 +953,7 @@ export const FORMS: MonsterCard[] = [
   {
     "id": "harpie-chi-thu",
     "name": "Harpie chị thứ",
-    "stars": 3,
+    "stars": 4,
     "gems": 0,
     "skill": "__**Máu chiến**__\nSkill ngoài giao tranh, 0 mana, ban keyword xuyên thủng, và khả năng vô hiệu hoá skill bị động của mục tiêu khi phát động đánh thường, cho 1 đồng minh.\n\n__**Giảo hoạt**__\nKhi được triệu hồi và khi bắt đầu mỗi lượt đấu đấu thứ 3. (Không tính lượt triệu hồi). Tạo 1 lá phép của chính cô ấy trên tay bạn.\n\n__**Giáp và Vuốt**__\nPhép phản ứng 1 mana\nKhi bị đòn đánh thường nhắm vào, Chọn 1 harpie lady để phát động. Huỷ đòn nhắm đến harpie đó. Đồng thời tăng vĩnh viễn 1 thủ và ban cho cô ấy đòn đánh phép tạm thời, và trả đòn ngay lập tức (nếu có đòn trả đòn nữa ở phía sau thì sẽ huỷ đòn đó)\n\n__**Thổi bay**__\nPhép chậm 1 mana\nChọn 1 lá harpie lady. Huỷ 1 lá phép ngẫu nhiên trên tay đối thủ.\n\n__**Mê hoặc**__\nPhép chậm 0 mana\nChọn 1 harpie lady phát động phép, tiêu hao 0 mana, kích động 1 quái địch tấn công vào 1 đồng minh phe ta. (Được dùng lên chính cô ấy)\n\n__**Roi điện**__\nPhép phản ứng 1 mana\nKhi harpie lady bị skill của 1 quái thú nhắm tới, chọn harpie đó để dùng phép này, huỷ đòn đó. tăng cho cô ấy vĩnh viễn 1 công và trả đòn ngay trực tiếp lên kẻ ra đòn (huỷ đòn trả đòn của cô ấy sau đó nữa, nếu có)\n\n__**Càng xinh đẹp**__\nMỗi một lần bạn chọn harpie làm mục tiêu, tăng cho cô ấy 1 công và 1 máu tối đa trong 3 lượt, và hồi 1 máu cho cô ấy.\n\n__**Chị em**__\nKhi lá bài này ra sân tách làm 3 lá chị em Harpie khác nhau. Dùng chung các chỉ số/khi các hiệu ứng bất lợi, có lợi cũng gánh chung, coi như tuy 3 lá bài mà 1/ và chung 1 lần tấn công.",
     "atk": 4,
@@ -965,7 +965,7 @@ export const FORMS: MonsterCard[] = [
   {
     "id": "harpie-em-ut",
     "name": "Harpie em út",
-    "stars": 3,
+    "stars": 4,
     "gems": 0,
     "skill": "__**Hoá đá**__\nHoá đá 1 quái địch, nó sẽ không thể hành động, mất hoàn toàn phòng ngự trong lượt này.\n\n__**Giảo hoạt**__\nKhi được triệu hồi và khi bắt đầu mỗi lượt đấu đấu thứ 3. (Không tính lượt triệu hồi). Tạo 1 lá phép của chính cô ấy trên tay bạn.\n\n__**Giáp và Vuốt**__\nPhép phản ứng 1 mana\nKhi bị đòn đánh thường nhắm vào, Chọn 1 harpie lady để phát động. Huỷ đòn nhắm đến harpie đó. Đồng thời tăng vĩnh viễn 1 thủ và ban cho cô ấy đòn đánh phép tạm thời, và trả đòn ngay lập tức (nếu có đòn trả đòn nữa ở phía sau thì sẽ huỷ đòn đó)\n\n__**Thổi bay**__\nPhép chậm 1 mana\nChọn 1 lá harpie lady. Huỷ 1 lá phép ngẫu nhiên trên tay đối thủ.\n\n__**Mê hoặc**__\nPhép chậm 0 mana\nChọn 1 harpie lady phát động phép, tiêu hao 0 mana, kích động 1 quái địch tấn công vào 1 đồng minh phe ta. (Được dùng lên chính cô ấy)\n\n__**Roi điện**__\nPhép phản ứng 1 mana\nKhi harpie lady bị skill của 1 quái thú nhắm tới, chọn harpie đó để dùng phép này, huỷ đòn đó. tăng cho cô ấy vĩnh viễn 1 công và trả đòn ngay trực tiếp lên kẻ ra đòn (huỷ đòn trả đòn của cô ấy sau đó nữa, nếu có)\n\n__**Càng xinh đẹp**__\nMỗi một lần bạn chọn harpie làm mục tiêu, tăng cho cô ấy 1 công và 1 máu tối đa trong 3 lượt, và hồi 1 máu cho cô ấy.\n\n__**Chị em**__\nKhi lá bài này ra sân tách làm 3 lá chị em Harpie khác nhau. Dùng chung các chỉ số/khi các hiệu ứng bất lợi, có lợi cũng gánh chung, coi như tuy 3 lá bài mà 1/ và chung 1 lần tấn công.",
     "atk": 4,
@@ -977,7 +977,7 @@ export const FORMS: MonsterCard[] = [
   {
     "id": "hiep-si-huyen-bi",
     "name": "Hiệp sĩ huyền bí",
-    "stars": 5,
+    "stars": 8,
     "gems": 0,
     "skill": "__**Khiên toàn năng**__:\nLuôn có lá chắn vật lý và lá chắn phép vĩnh viễn. và có 2 máu ảo trước mọi đòn sát thương.\n\n__**Kiếm toàn năng**__:\n__**Tấn công**__: tiêu hao 1 mana. Mỗi đòn đánh thường chủ động chém 2 phát cùng một mục tiêu. Nhát 2 +5 công. \n\n__**Phòng ngự**__: tiêu hao 1 mana, đỡ đòn cho đồng minh hoặc người chơi. Phản lại 60% sát thương khiên nuốt cho lần lá chắn bị vỡ kế tiếp. \n\nKhi chủ động làm vỡ khiên trong giao tranh, phản sát thương đã tích luỹ vào kẻ đối đầu. Khiên bị vỡ đó sẽ hồi ở cuối lượt.\n\n__**Đàm phán**__: tiêu hao 2 mana khi đối phương có ít nhất 1 quái.\n\n- Chọn người chơi hoặc quái khác để chịu đòn, đối thủ chọn quái ra đòn.\n- Tiếp tục: đối thủ chọn quái chịu đòn, mình chọn kẻ ra đòn. Phản ứng không tốn mana. (Quái tham gia không mất trạng thái có lợi và không tính là đã hành động.)",
     "atk": 2,
@@ -989,7 +989,7 @@ export const FORMS: MonsterCard[] = [
   {
     "id": "khong-lo-mac-giap",
     "name": "Khổng lồ mặc giáp",
-    "stars": 2,
+    "stars": 3,
     "gems": 0,
     "skill": "**__Đập phá__**: \nĐòn đánh thường chủ động của hắn Tiêu hao 1 mana. Những lần bị động thì không tốn.\nTăng cho hắn 1 công vĩnh viễn sau mỗi đòn đánh thường.",
     "atk": 4,
@@ -1001,7 +1001,7 @@ export const FORMS: MonsterCard[] = [
   {
     "id": "khong-lo-thu-linh",
     "name": "Khổng lồ thủ lĩnh",
-    "stars": 3,
+    "stars": 4,
     "gems": 0,
     "skill": "**__Đập phá__**: \nĐòn đánh thường chủ động của hắn Tiêu hao 1 mana. Những lần bị động thì không tốn.\nTăng cho hắn 1 công vĩnh viễn sau mỗi đòn đánh thường. Đập phá hồi thêm 1 máu.",
     "atk": 4,
@@ -1013,7 +1013,7 @@ export const FORMS: MonsterCard[] = [
   {
     "id": "chien-binh-cuoi-rong",
     "name": "Chiến binh cưỡi rồng",
-    "stars": 3,
+    "stars": 4,
     "gems": 0,
     "skill": "__**Linh hoạt**__:\nThời điểm kích hoạt: khi bị nhắm vào bới sát thương từ 5 trở lên.\nNội dung: tăng khả năng né tránh đòn đó lên 65%.\n\n__**Cưỡi rồng**__:\nThời điểm kích hoạt: khi phát động tấn công.\nNội dung: 50% công sẽ gây sát thương chuẩn, và hồi máu cho bản thân.",
     "atk": 4,
@@ -1049,7 +1049,7 @@ export const FORMS: MonsterCard[] = [
   {
     "id": "phu-thuy-tap-su",
     "name": "Phù thuỷ tập sự",
-    "stars": 2,
+    "stars": 3,
     "gems": 0,
     "skill": "**__Cầu sấm__**: \nDùng 1 mana gây sát thương phép bằng 3 cộng với số sao hiện có, lên đối thủ hoặc lên 1 quái địch.",
     "atk": 0,
@@ -1061,7 +1061,7 @@ export const FORMS: MonsterCard[] = [
   {
     "id": "phu-thuy-bac-thay",
     "name": "Phù thuỷ bậc thầy",
-    "stars": 3,
+    "stars": 5,
     "gems": 0,
     "skill": "**__Cầu sấm__**: \nDùng 1 mana gây sát thương phép bằng 3 cộng với số sao hiện có, lên đối thủ hoặc lên 1 quái địch.\nSau mỗi lần Cầu sấm giết được mục tiêu, Cầu sấm tăng thêm 1 sát thương vĩnh viễn.",
     "atk": 1,
@@ -1073,7 +1073,7 @@ export const FORMS: MonsterCard[] = [
   {
     "id": "ky-si-cuoi-rong",
     "name": "Kỵ sĩ cưỡi rồng",
-    "stars": 5,
+    "stars": 7,
     "gems": 0,
     "skill": "**__Mũi thương bị nguyền rủa__**: \nCác đòn đánh của ông ấy luôn có ít nhất 4 sát thương chuẩn.\n\n**__Lửa địa ngục__**: \nMỗi khi ông ta sáp lá cà, thì các kẻ địch còn lại đều bị lửa địa ngục gây 2 sát thương chuẩn.",
     "atk": 6,
@@ -1085,7 +1085,7 @@ export const FORMS: MonsterCard[] = [
   {
     "id": "rong-ac-ma",
     "name": "Rồng ác ma",
-    "stars": 5,
+    "stars": 8,
     "gems": 0,
     "skill": "__**Hoả cầu địa ngục**__: \n- Tiêu hao 1 mana. Hắn khạc quả cầu lửa địa ngục gây sát thương hỗn hơp (5 vật lý, 6 phép và 3 chuẩn) lên quái thú trúng đòn.\n- Nếu tiêu diệt quái thú đó (Mà sát thương còn dư từ 7 trở lên)\nGây sát thương còn dư lên tất cả quái thú còn lại của kẻ địch.",
     "atk": 8,
@@ -1121,7 +1121,7 @@ export const FORMS: MonsterCard[] = [
   {
     "id": "rong-ngan-tuoi",
     "name": "Rồng ngàn tuổi",
-    "stars": 4,
+    "stars": 6,
     "gems": 0,
     "skill": "__**Hơi thở rồng**__: \nTiêu hao 1 mana để gây 3 sát thương chuẩn và 4 sát thương phép lên 1 kẻ địch hoặc lên người chơi.",
     "atk": 7,
@@ -1133,7 +1133,7 @@ export const FORMS: MonsterCard[] = [
   {
     "id": "chien-binh-huyen-thoai",
     "name": "Chiến binh huyền thoại",
-    "stars": 5,
+    "stars": 7,
     "gems": 0,
     "skill": "__**Chiến sư:**__\nTôi nhận +3 công, +2 thủ và +2 máu tối đa trong chiến đấu.\n\n__**Bền bỉ:\n**__Giữ buff Hiến Tế. Mỗi quái đã hiến tế cộng cho tôi 1 công 1 phòng ngự 1 máu và khả năng hồi 1 máu mỗi cuối lượt.",
     "atk": 2,
@@ -1145,7 +1145,7 @@ export const FORMS: MonsterCard[] = [
   {
     "id": "ken-ngai",
     "name": "Kén ngài",
-    "stars": 1,
+    "stars": 4,
     "gems": 0,
     "skill": "__**Mọc chân:**__ sau khi hoá kén, mọc chân tăng sức phòng ngự, giúp kén dễ dàng sống sót hơn.\n\n__**Nở:**__\nĐầu lượt của bạn, kén đếm thêm 1.\nĐủ 4 lần đếm, kén ngài có thể nở ra Ngài Khổng lồ, \nĐủ 5 lần đếm, Ngài Nữ hoàng, \nĐủ 6 lần đếm, Ngài tối thượng.\nChết từ mốc 4 trở lên thì nở đúng ngài mốc đó.",
     "atk": 0,
@@ -1196,7 +1196,7 @@ export const FORMS: MonsterCard[] = [
   {
     "id": "ngai-khong-lo",
     "name": "Ngài Khổng lồ",
-    "stars": 3,
+    "stars": 5,
     "gems": 0,
     "skill": "__**Thổi độc:\n**__Tiêu hao 1 mana gây 4 sát thương phép lên tất cả quái thú kẻ địch. Quái sống sót dính độc chịu 1 sát thương chuẩn đầu mỗi lượt, kéo dài 3 lượt. ",
     "atk": 3,
@@ -1208,7 +1208,7 @@ export const FORMS: MonsterCard[] = [
   {
     "id": "ngai-nu-hoang",
     "name": "Ngài Nữ hoàng",
-    "stars": 4,
+    "stars": 7,
     "gems": 0,
     "skill": "__**Thổi độc**__:\nTiêu hao 1 mana gây 5 sát thương phép lên tất cả quái thú kẻ địch. \n\nGây cho chúng độc trong 5 lượt, gây thêm 1 sát thương mỗi lượt, gấp đôi vào đầu lượt đối thủ.\n\nĐộc sẽ cộng dồn nếu thi triển kỹ năng nhiều lần",
     "atk": 4,
@@ -1220,7 +1220,7 @@ export const FORMS: MonsterCard[] = [
   {
     "id": "ngai-hoan-my",
     "name": "Ngài tối thượng",
-    "stars": 5,
+    "stars": 8,
     "gems": 0,
     "skill": "__**Thổi độc**__: \nTiêu hao 1 mana gây 6 sát thương phép lên tất cả quái thú kẻ địch. \n\nGây cho chúng độc vĩnh viễn, gây thêm 1 sát thương mỗi lượt, gấp đôi vào đầu lượt đối thủ.\n\nĐộc sẽ cộng dồn nếu thi triển kỹ năng nhiều lần",
     "atk": 6,
@@ -1244,7 +1244,7 @@ export const FORMS: MonsterCard[] = [
   {
     "id": "te-giac-chien-binh",
     "name": "Tê giác chiến binh",
-    "stars": 3,
+    "stars": 4,
     "gems": 0,
     "skill": "__**Xông trận**__\nRa đòn: hồi 1 máu và tăng 1 công trong 3 lượt.\nTiêu diệt 1 quái hoặc trước khi chịu đòn, tăng vĩnh viễn 1 máu",
     "atk": 4,
@@ -1256,7 +1256,7 @@ export const FORMS: MonsterCard[] = [
   {
     "id": "nha-ao-thuat-hon-mang",
     "name": "Nhà ảo thuật hỗn mang",
-    "stars": 5,
+    "stars": 7,
     "gems": 0,
     "skill": "__**Phép thuật bóng tối tối thượng**__\nMỗi đợt sát thương đánh dấu mục tiêu. Đợt sau nổ dấu trước gây 160% rồi đánh dấu lại.\n\n__**Liên hoàn hắc thuật**__\nTiêu hao 1 mana, 3 đợt quả cầu bóng tối, mỗi đợt 3 sát thương phép lên 1 mục tiêu. Nếu quái chết trước khi hết 3 đợt thì quả còn lại bay vào người chơi với 160%.",
     "atk": 2,
@@ -1681,6 +1681,8 @@ const SPELL_FORMS: SpellCard[] = [{ ...SPELLS.find((card) => card.id === SPRING)
 export const WAITING_CARDS: ReadonlySet<string> = new Set<string>([
   // Lá môi trường tạm ẩn (chủ game 03/12): chưa hoàn thiện, làm sau. Gỡ dòng này để bật lại.
   "bien-sau", "thao-nguyen", "dat-da", "nui", "rung-ram", "bong-toi", "cu-dia-may-moc", "thanh-dia-thien-su", "nui-dung-nham",
+  // Nữ chúa điểu nhân + hoàn mỹ ẩn (chủ game 06/12, thang sao mới): sẽ làm lại dạng tiến hoá khác. Gỡ dòng này để bật lại.
+  "nu-chua-dieu-nhan", "nu-chua-dieu-nhan-hoan-my",
 ]);
 
 const monsterById = new Map([...MONSTERS, ...FORMS].map((card) => [card.id, card]));
@@ -1752,7 +1754,7 @@ export const MIN_SPELLS = 0;
 export function copyCap(id: string): number {
   if (FORMS.some((card) => card.id === id) || SPELL_FORMS.some((card) => card.id === id)) return 0;
   const monster = monsterCard(id);
-  if (monster) return monster.stars <= 1 ? 3 : monster.stars === 2 ? 2 : 1;
+  if (monster) return monster.stars <= 1 ? 3 : monster.stars <= 3 ? 2 : 1;
   const spell = spellCard(id);
   if (!spell) return 0;
   if (spell.env) return 1;

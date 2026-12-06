@@ -122,7 +122,7 @@ test("Máy chọn lá dùng được (đủ sao, mana, ô trống) thay vì lá 
 const L = "long-than-hoan";
 /** Robot mini lên sân (đã trả lời Cứu bồ nếu có), tay có Long thần hoàn, đủ sao/mana, nhường lượt đã xong: vẫn là lượt bên 0. */
 function afterRobot(monsters, extra = {}) {
-  let s = board(monsters, { stars: 2, orb: 5, ...extra });
+  let s = board(monsters, { stars: 3, orb: 5, ...extra });
   s = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, reserve: [...p.reserve, { id: L, hp: 4, maxHp: 4 }] } : p)) };
   s = D.summon(s, 0, 0);
   if (s.rescueAsk?.length) s = D.answerRescue(s, s.rescueAsk[0].picks[0]);
@@ -165,15 +165,15 @@ test("Chỉ 1 lần thêm: Long thần hoàn thứ 2 không triệu hồi đư�
   assert.equal(next.players[0].field[2] ?? null, null);
 });
 
-test("Vẫn cần đủ 2 sao", () => {
-  const s = afterRobot([R, A, B, L], { stars: 1 });
+test("Vẫn cần đủ 3 sao (Long thần hoàn, thang sao mới)", () => {
+  const s = afterRobot([R, A, B, L], { stars: 2 });
   const next = D.summon(s, dragonAt(s), 1);
   assert.equal(next.players[0].field[1] ?? null, null);
 });
 
 /** Sân bên 0: `mons` theo ô, tay `hand`, đã triệu hồi 1 lần trong lượt. */
 function field(mons, hand = [], extra = {}) {
-  const s = board([R, A, B, L], { stars: 2, orb: 5, summons: 1, ...extra });
+  const s = board([R, A, B, L], { stars: 3, orb: 5, summons: 1, ...extra });
   const row = Array(6).fill(null);
   mons.forEach((id, i) => {
     if (!id) return;

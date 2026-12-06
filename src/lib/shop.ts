@@ -56,7 +56,7 @@ export function tierRank(tier: Tier): number {
 export function packPool(): PackEntry[] {
   const forms = new Set(FORMS.map((card) => card.id));
   const monsters: PackEntry[] = MONSTERS.map((card) => monsterCard(card.id) ?? card)
-    .filter((card) => !forms.has(card.id) && card.stars <= 4)
+    .filter((card) => !forms.has(card.id) && card.stars <= 7)
     .map((card) => ({ id: card.id, kind: "monster" }));
   const spells: PackEntry[] = SPELLS.filter((card) => !WAITING_CARDS.has(card.id)).map((card) => ({ id: card.id, kind: "spell" }));
   return [...monsters, ...spells];
@@ -66,7 +66,7 @@ export function packPool(): PackEntry[] {
 export function naturalTier(entry: PackEntry): Tier {
   if (entry.kind === "monster") {
     const stars = monsterCard(entry.id)?.stars ?? 1;
-    return stars >= 4 ? "UR" : stars === 3 ? "SR" : "N";
+    return stars >= 5 ? "UR" : stars >= 3 ? "SR" : "N";
   }
   if (spellCard(entry.id)?.env) return "SR";
   const gems = spellCard(entry.id)?.gems ?? 0;

@@ -19,7 +19,7 @@ function board(mine, theirs) {
     }
     s = { ...s, players: s.players.map((p, i) => (i === side ? { ...p, field } : p)) };
   }
-  return { ...s, turn: 0, round: 0, skipped: [false, false], step: "main", pending: null, hold: null, counterAsk: null, sigilSeen: [], players: s.players.map((p) => ({ ...p, orb: 5, flask: 0, stars: 4, summons: 0, sigils: p.sigils ?? 0 })) };
+  return { ...s, turn: 0, round: 0, skipped: [false, false], step: "main", pending: null, hold: null, counterAsk: null, sigilSeen: [], players: s.players.map((p) => ({ ...p, orb: 5, flask: 0, stars: 8, summons: 0, sigils: p.sigils ?? 0 })) };
 }
 /** Bên `side` triệu hồi lá `id` từ dự bị vào ô trống `slot` (giữ lượt cho bên đó). */
 function call(s, side, id, slot) {

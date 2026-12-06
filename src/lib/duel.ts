@@ -617,7 +617,7 @@ export type Duel = {
   } | null;
 };
 
-export const STAR_COST = [1, 3, 5, 7];
+export const STAR_COST = [1, 2, 2, 2, 3, 3, 3, 3];
 
 /** Ghi lại bên `side` vừa xáo bộ bài (hiệu ứng xáo bài). */
 function markShuffle(state: Duel, side: Side): Duel {
@@ -931,7 +931,7 @@ export function aiOpenerPick(player: Player): OpenerPick {
   return {
     reserve: player.reserve.flatMap((held, index) => {
       const stars = monsterCard(held.id)?.stars ?? 0;
-      return stars >= 3 && stars <= 4 ? [index] : [];
+      return stars >= 4 && stars <= 6 ? [index] : [];
     }),
     hand: [],
   };
@@ -2513,7 +2513,7 @@ export function isKnight(cardId: string | null | undefined): boolean {
 function knightTutor(field: Array<FieldMon | null>) {
   return field.some((mon) => mon && mon.hp > 0 && isKnight(mon.cardId));
 }
-const OATH_STARS = 2;
+const OATH_STARS = 3;
 
 /**
  * Hiệp sĩ của vua, Hiệp sĩ của hậu (chủ game 25/11, chữ lá theo artifact "Xếp quái thú"):
@@ -3235,7 +3235,7 @@ function feedBull(mon: FieldMon, points: number): { mon: FieldMon; healed: numbe
 function bullAward(mon: FieldMon, victimId: string, victimDead: boolean): { mon: FieldMon; mend: number } {
   if (mon.cardId !== "dau-si-bo-tot" || !victimDead || numb(mon)) return { mon, mend: 0 };
   const stars = monsterCard(victimId)?.stars ?? 1;
-  const points = stars >= 4 ? 4 : stars >= 3 ? 3 : 2;
+  const points = stars >= 5 ? 4 : stars >= 4 ? 3 : 2;
   const fed = feedBull(mon, points);
   flashMon(mon.uid);
   return { mon: fed.mon, mend: fed.healed };
@@ -3268,7 +3268,7 @@ export function tauntWalls(state: Duel, attackerUid: string): FieldMon[] {
   const side = state.players[0].field.some((mon) => mon?.uid === attackerUid) ? 0 : state.players[1].field.some((mon) => mon?.uid === attackerUid) ? 1 : null;
   if (side === null) return [];
   const attacker = state.players[side].field.find((mon) => mon?.uid === attackerUid);
-  if (!attacker || (monsterCard(attacker.cardId)?.stars ?? 1) >= 5) return [];
+  if (!attacker || (monsterCard(attacker.cardId)?.stars ?? 1) >= 7) return [];
   if (state.counterAsk?.uid === attackerUid) return [];
   return state.players[(1 - side) as Side].field.filter((mon): mon is FieldMon => Boolean(mon && TAUNTERS.has(mon.cardId) && mon.hp > 0 && mon.abroad === undefined && !numb(mon)));
 }
@@ -4421,9 +4421,9 @@ function summonCore(state: Duel, reserveIndex: number, slot: Slot, hide = false,
   const rise = phoenixRise(state, side, held, next);
   next = rise.mon;
   if (cardId === "kazura" && !held.saved) next.dim = true;
-  if (cardId === "trieu-hoi-ac-ma" && player.stars === 3 && !held.saved) next.pact = true;
+  if (cardId === "trieu-hoi-ac-ma" && player.stars === 4 && !held.saved) next.pact = true;
   let grown = false;
-  if (cardId === GUARD_KNIGHT && !held.saved && player.stars >= 3) {
+  if (cardId === GUARD_KNIGHT && !held.saved && player.stars >= 4) {
     grown = true;
     // Lời thề (chủ game 27/11): đủ 3 sao thì +1 phòng ngự (thủ và thủ phép) và +3 máu, vĩnh viễn.
     next = { ...next, def: next.def + 1, mdef: next.mdef + 1, maxHp: (next.maxHp || next.hp) + 3, hp: next.hp + 3, raised: markRaised(next, { def: 1, mdef: 1, hp: 3 }) };
@@ -4459,8 +4459,9 @@ function summonCore(state: Duel, reserveIndex: number, slot: Slot, hide = false,
 
 export function vowCap(id: string, level = 1): number {
   const stars = cardStars(id, level);
-  if (stars < 2 || stars > 4) return 0;
-  return stars - 1;
+  // Thang sao mới (chủ game 06/12): chỉ quái từ 3 sao được hiến; 3–4 sao hiến 1, 5–6 hiến 2, 7–8 hiến 3.
+  if (stars < 3) return 0;
+  return stars >= 7 ? 3 : stars >= 5 ? 2 : 1;
 }
 
 export function summonVow(state: Duel, reserveIndex: number, slot: Slot, picks: string[]): Duel {
@@ -4534,7 +4535,7 @@ function summonVowCore(state: Duel, reserveIndex: number, slot: Slot, picks: str
   const rise = phoenixRise(state, side, held, born);
   born = rise.mon;
   if (cardId === "kazura" && !held.saved) born = { ...born, dim: true };
-  if (cardId === "trieu-hoi-ac-ma" && player.stars === 3 && !held.saved) born = { ...born, pact: true };
+  if (cardId === "trieu-hoi-ac-ma" && player.stars === 4 && !held.saved) born = { ...born, pact: true };
   const count = unique.length;
   const hp = count >= 3 ? 3 : count >= 1 ? 2 : 0;
   const atk = count >= 2 ? 2 : 0;
@@ -4813,7 +4814,7 @@ function absorbVow(player: Player, uid: string): { player: Player; eaten: boolea
   const born = player.field.find((mon) => mon?.uid === uid) ?? null;
   if (!born || born.copy) return { player, eaten: false };
   const stars = monsterCard(born.cardId)?.stars ?? 99;
-  if (stars < 1 || stars > 2) return { player, eaten: false };
+  if (stars < 1 || stars > 3) return { player, eaten: false };
   if (!player.field.some((mon) => mon && mon.uid !== uid && (mon.path ?? 0) > 0)) return { player, eaten: false };
   const field = player.field.map((mon) => {
     if (!mon) return mon;
@@ -5193,7 +5194,7 @@ export function prismBase(mon: FieldMon): string | null {
   if (mon.cardId === "mu") return null;
   const id = clockForm(mon.cardId) ? CLOCK : mon.cardId;
   const card = monsterCard(id);
-  if (!card || card.stars > 4 || FORMS.some((form) => form.id === id)) return null;
+  if (!card || (card.stars >= 7 && id !== "mat-xanh-huy-diet") || FORMS.some((form) => form.id === id)) return null;
   return id;
 }
 /** Mọi lựa chọn của Kính vạn hoa lúc này: uid quái đồng minh sao chép được, và PRISM_DRAW nếu bộ còn Harpie Lady. */
@@ -5442,7 +5443,7 @@ function rabbitDodge(self: FieldMon, other: FieldMon, aimed = true): boolean {
   if (self.cardId !== "tho-den-tinh-nghich") return false;
   const rates = grabNums(skillText(self.cardId), /(\d+)\s*%/gi);
   const stars = monsterCard(other.cardId)?.stars ?? 0;
-  const pct = stars >= 3 ? (rates[1] ?? rates[0] ?? 70) : (rates[0] ?? 35);
+  const pct = stars >= 4 ? (rates[1] ?? rates[0] ?? 70) : (rates[0] ?? 35);
   const dodged = Math.random() < pct / 100;
   // Thỏ đen tinh nghịch né cũng chớp sáng như Linh hoạt (chủ game 18/11).
   if (dodged && !dodgeOff && !listingChoices && !dodgeSeen.includes(self.uid)) dodgeSeen.push(self.uid);
@@ -9405,7 +9406,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
   }
   if (card.id === RELEASE_CARD) return castRelease(next, side);
   if (card.id === "sam-set-tan-the") {
-    const amount = 2 + next.players[side].stars;
+    const amount = next.players[side].stars;
     const living = next.players[foe].field.filter((mon): mon is FieldMon => Boolean(mon && mon.hp > 0));
     const rows = living.map((mon) => ({ name: cardOf(mon).name, bits: `${shownTru(mon, amount, next.players[foe].field)} sát thương chuẩn` }));
     const field = next.players[foe].field.map((mon) => (mon ? trueDamage(mon, amount, next.players[foe].field) : mon));
@@ -10230,14 +10231,14 @@ function swapToken(player: Player, token: string): { kind: "field"; uid: string 
 function canBring(player: Player, cardId: string) {
   const card = monsterCard(cardId);
   if (!card || card.stars === 0) return false;
-  if (cardId === "trieu-hoi-ac-ma") return player.stars >= 3;
+  if (cardId === "trieu-hoi-ac-ma") return player.stars >= 4;
   return player.stars >= card.stars;
 }
 
 function demonGate(player: Player, held: PileMon): { player: Player; fresh: boolean } | string {
   if (held.id !== "trieu-hoi-ac-ma") return { player, fresh: false };
-  if (player.stars < 3) return "Cần ít nhất 3 sao.";
-  if (player.stars !== 3 || held.saved?.seen) return { player, fresh: false };
+  if (player.stars < 4) return "Cần ít nhất 4 sao.";
+  if (player.stars !== 4 || held.saved?.seen) return { player, fresh: false };
   const paid = pay(player, 1);
   if (!paid) return "Cần 1 mana để ra sân.";
   return { player: paid, fresh: true };
@@ -10465,7 +10466,7 @@ export function pickSwap(state: Duel, token: string): Duel {
     const slot = field.findIndex((unit) => unit?.uid === mon.uid);
     const seq = state.seq + 1;
     const born = hideOnSummon(state, side, place({ ...state, seq }, side, card.id, card));
-    if (!card.saved && card.id === "trieu-hoi-ac-ma" && you.stars === 3) born.pact = true;
+    if (!card.saved && card.id === "trieu-hoi-ac-ma" && you.stars === 4) born.pact = true;
     if (gate.fresh) born.seen = true;
     field[slot] = born;
     reserve[bench.index] = pileFromField(mon);
@@ -12266,7 +12267,7 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
     if (!paid) return note(state, "Cần 1 gem.");
     const yourField = paid.field.map((unit) => (unit?.uid === uid ? { ...unit, dim: true } : unit));
     let next = pingStars(patch(state, side, { ...paid, field: yourField }), side, before, paid.stars);
-    const amount = Math.max(0, 2 + hexBonus(mon.cardId) + next.players[side].stars + (mon.skillUp ?? 0) - (mon.fake ? 1 : 0));
+    const amount = Math.max(0, 1 + hexBonus(mon.cardId) + next.players[side].stars + (mon.skillUp ?? 0) - (mon.fake ? 1 : 0));
     const them = next.players[foe];
     if (!targetUid) {
       const dealt = outgoing(mon, amount);
@@ -12825,7 +12826,8 @@ export function recallLeft(caps: number[], stars: number[]) {
 }
 
 export function recallCost(stars: number[]) {
-  return stars.filter((star) => star === 4).length;
+  // Thang sao mới (chủ game 06/12): quái 4 sao cũ = từ 5 sao mới tốn thêm 1 mana.
+  return stars.filter((star) => star >= 5).length;
 }
 
 export function recallReady(caps: number[], reserve: PileMon[], picks: number[], mana: number) {
@@ -12954,7 +12956,7 @@ function corrodeAt(state: Duel, foe: Side, found: CorrodePick): { state: Duel; l
   const stars = found.zone === "field"
     ? cardStars(found.id, player.field[found.index]?.level ?? 1)
     : cardStars(found.id, (found.zone === "deck" ? player.monsterDeck[found.index] : player.reserve[found.index])?.saved?.level ?? 1);
-  const dmg = stars >= 4 ? 2 : 1;
+  const dmg = stars >= 5 ? 2 : 1;
   const hit = (line: string, next: Duel): { state: Duel; line: string } => {
     const n = (state.corrosions?.[state.corrosions.length - 1]?.n ?? 0) + 1;
     const row: CorrodeHit = { n, owner: (1 - foe) as Side, zone: found.zone, uid: found.uid, cardId: found.id, line };
@@ -13315,11 +13317,11 @@ export function chaosOffers(state: Duel, side: Side, skipUid = ""): string[] {
   for (const unit of player.field) {
     if (!unit || unit.uid === skipUid || unit.hp <= 0 || unit.cardId === "mu") continue;
     const stars = monsterCard(unit.cardId)?.stars ?? 0;
-    if (stars >= 1 && stars <= 2) tokens.push(`f:${unit.uid}`);
+    if (stars >= 1 && stars <= 3) tokens.push(`f:${unit.uid}`);
   }
   player.reserve.forEach((card, index) => {
     const stars = monsterCard(card.id)?.stars ?? 0;
-    if (stars >= 1 && stars <= 2) tokens.push(`r:${index}`);
+    if (stars >= 1 && stars <= 3) tokens.push(`r:${index}`);
   });
   return tokens;
 }
@@ -14011,7 +14013,7 @@ function learnedDraw(me: Player, board: number, style: ReturnType<typeof readSty
   if (style.spellDraw === true && me.spellDeck.length > 0 && (board > 0 || me.monsterDeck.length === 0)) return "spell";
   const wantSpell = board > 0 && style.spellDraw !== false && (me.stars >= 1 || me.monsterDeck.length === 0);
   if (wantSpell && me.spellDeck.length > 0) return "spell";
-  if (me.monsterDeck.length > 0 && me.stars < 2) return "monster";
+  if (me.monsterDeck.length > 0 && me.stars < 3) return "monster";
   if (me.spellDeck.length > 0) return "spell";
   if (me.monsterDeck.length > 0) return "monster";
   return null;
@@ -14023,9 +14025,9 @@ function summonPick(state: Duel, bias: "low" | "high" | "atk"): Duel | null {
     .map((held, index) => ({ id: held.id, index, toll: Boolean(held.toll), card: monsterCard(held.id) }))
     .filter((row) => {
       if (!row.card) return false;
-      const ready = row.id === "trieu-hoi-ac-ma" ? player.stars >= 3 : player.stars >= row.card.stars;
+      const ready = row.id === "trieu-hoi-ac-ma" ? player.stars >= 4 : player.stars >= row.card.stars;
       const held = player.reserve[row.index];
-      const early = row.id === "trieu-hoi-ac-ma" && player.stars === 3;
+      const early = row.id === "trieu-hoi-ac-ma" && player.stars === 4;
       const entry = early && !held?.saved?.seen ? 1 : 0;
       return ready && player.orb + player.flask >= entry && playBill(row.card.gems, row.toll, Math.max(0, player.orb - entry), player.flask) === null;
     })
@@ -14050,12 +14052,12 @@ function develop(state: Duel): Duel | null {
   const canDraw = !me.drawLock && me.draws < 1 && me.orb >= 1;
   const bias = summonBias(opening, style.oneStar, lean);
   const holdBack = lean.ready && lean.summon < 0 && board > 0;
-  if (!holdBack && me.summons < 1 && board < 3 && (board === 0 || style.flood || bias === "low" || me.stars >= 2)) {
+  if (!holdBack && me.summons < 1 && board < 3 && (board === 0 || style.flood || bias === "low" || me.stars >= 3)) {
     const called = summonPick(state, bias);
     if (called) return called;
   }
   const eager = lean.ready && lean.spend !== 0 ? lean.spend > 0 : style.spendAll;
-  if (canDraw && (opening ? eager || me.stars < 2 : me.stars < 2)) {
+  if (canDraw && (opening ? eager || me.stars < 3 : me.stars < 3)) {
     const kind = learnedDraw(me, board, style, lean);
     if (kind) return draw(state);
   }
@@ -14418,7 +14420,7 @@ export function aiStep(state: Duel): Duel {
     }
     if (knight) {
       const stars = other ? (monsterCard(other.cardId)?.stars ?? 0) : 0;
-      const room = other && (other.atk > knight.atk || stars >= 4);
+      const room = other && (other.atk > knight.atk || stars >= 5);
       return withLive(primeKnight(state, knight.uid, room ? ["atk", "def"] : ["atk"]));
     }
     // The machine only absorbs what lands on its own side; a refused cast is skipped, never retried.
@@ -14584,7 +14586,7 @@ export function aiStep(state: Duel): Duel {
   if (!deferSummon && threats.length === 0 && !(room && canSummon) && !me.drawLock && me.draws < 1 && me.orb >= 2) {
     const eager = leanNow.ready && leanNow.spend !== 0 ? leanNow.spend > 0 : styleNow.spendAll;
     const opening = (me.turns ?? 0) < 3;
-    if (opening ? eager || me.stars < 2 : me.stars < 2) {
+    if (opening ? eager || me.stars < 3 : me.stars < 3) {
       const kind = learnedDraw(me, me.field.filter(Boolean).length, styleNow, leanNow);
       if (kind) return draw(state);
     }
@@ -14858,7 +14860,7 @@ function trapFits(state: Duel, side: Side, uid: string): boolean {
   const foe = (1 - side) as Side;
   const mon = state.players[foe].field.find((unit) => unit?.uid === uid) ?? null;
   if (!mon || mon.hp <= 0 || mon.hp >= 4) return false;
-  if ((monsterCard(mon.cardId)?.stars ?? 0) >= 5) return false;
+  if ((monsterCard(mon.cardId)?.stars ?? 0) >= 7) return false;
   if (mon.lurk || mon.capped || shadeHidden(mon)) return false;
   if (state.players[foe].sea && SEA_IDS.has(mon.cardId) && !mon.shown) return false;
   return true;
@@ -16439,9 +16441,11 @@ function trimDragonFree(player: Player): Player {
 /** Các dạng biến hình (không gồm Transform). */
 /** Chủ game 01/12: bảng 2 sao là Bạch hổ, Cuồng quyền, Phượng hoàng; Huy sư sang nhóm 3 sao (cùng Nguyệt quang, Kiếm vương). */
 const DRAGON_LOW_FORMS: string[] = [DRAGON_CARDS.tiger, DRAGON_CARDS.fist, DRAGON_HIGH_CARDS.phoenix];
+/** Long thần hoàn mở 3 dạng mạnh từ 4 sao người chơi (thang sao mới, chủ game 06/12). */
+const DRAGON_HIGH_STARS = 4;
 const DRAGON_HIGH_FORMS: string[] = [DRAGON_HIGH_CARDS.moon, DRAGON_HIGH_CARDS.blade, DRAGON_CARDS.lion];
 function dragonForms(state: Duel, side: Side): string[] {
-  return [...DRAGON_LOW_FORMS, ...(state.players[side].stars >= 3 ? DRAGON_HIGH_FORMS : [])];
+  return [...DRAGON_LOW_FORMS, ...(state.players[side].stars >= DRAGON_HIGH_STARS ? DRAGON_HIGH_FORMS : [])];
 }
 const DRAGON_FROST = 2;
 const DRAGON_HEAL = 2;
@@ -16468,7 +16472,7 @@ function lionPrey(state: Duel, side: Side): FieldMon[] {
 
 /** Các dạng mời lúc Biến hoá: 2 trong 3, đủ 3 sao thì 3 trong 5 (chưa có dạng thêm thì lấy hết những gì có). */
 function dragonPicks(state: Duel, side: Side): string[] {
-  const high = state.players[side].stars >= 3;
+  const high = state.players[side].stars >= DRAGON_HIGH_STARS;
   const pool = dragonForms(state, side);
   return shuffled(pool).slice(0, Math.min(pool.length, high ? 3 : 2));
 }
@@ -16487,7 +16491,7 @@ function settleDragon(before: Duel, after: Duel): Duel {
       let mon = unit;
       if (!mon || mon.cardId !== DRAGON || mon.hp <= 0 || mon.copy) return mon;
       const side = (mon.abroad ?? at) as Side;
-      if (mon.dragon && !mon.dragon.up && next.players[side].stars >= 3) {
+      if (mon.dragon && !mon.dragon.up && next.players[side].stars >= DRAGON_HIGH_STARS) {
         changed = true;
         upped.push(mon.uid);
         mon = dragonUp(mon);
@@ -16499,7 +16503,7 @@ function settleDragon(before: Duel, after: Duel): Duel {
       asks.push({ side, uid: mon.uid, picks: dragonPicks(next, side) });
       lit.push(mon.uid);
       const marked: FieldMon = { ...mon, dragon: { last: clock, up: mon.dragon?.up } };
-      if (marked.dragon?.up || next.players[side].stars < 3) return marked;
+      if (marked.dragon?.up || next.players[side].stars < DRAGON_HIGH_STARS) return marked;
       upped.push(mon.uid);
       return dragonUp(marked);
     });
@@ -17104,7 +17108,7 @@ function memoryBase(id: string): string | null {
 export function memoryFee(id: string): number {
   if (FORMS.some((form) => form.id === id)) return 0;
   const stars = monsterCard(id)?.stars ?? 0;
-  return stars >= 5 ? 2 : stars >= 3 ? 1 : 0;
+  return stars >= 7 ? 2 : stars >= 4 ? 1 : 0;
 }
 
 /** Các quái (id lá, không trùng) trong mộ của `side` mà Gương ký ức sao chép được. */

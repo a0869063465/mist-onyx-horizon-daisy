@@ -85,6 +85,7 @@ export function CardVault() {
   const rows: Row[] = [];
   if (filter.monsters) {
     for (const base of [...MONSTERS, ...FORMS]) {
+      if (WAITING_CARDS.has(base.id)) continue;
       const card = monsterCard(base.id) ?? base;
       if (!named(card.name) || !passesFilter(card.id, { envs, types: filter.types, stars: filter.stars }, plans)) continue;
       const form = forms.has(card.id);

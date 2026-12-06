@@ -166,7 +166,7 @@ function lines(at: SkillAt): string[] {
     case "phu-thuy-ti-hon":
     case "phu-thuy-tap-su":
     case "phu-thuy-bac-thay":
-      return [deal(blow(mon, spellOnly(Math.max(0, 2 + hexBonus(mon?.cardId) + (side === null ? 0 : duel.players[side].stars) + (mon?.skillUp ?? 0) - (mon?.fake ? 1 : 0)))))];
+      return [deal(blow(mon, spellOnly(Math.max(0, 1 + hexBonus(mon?.cardId) + (side === null ? 0 : duel.players[side].stars) + (mon?.skillUp ?? 0) - (mon?.fake ? 1 : 0)))))];
     case "trai-tim-hai-long": {
       const step = name === "Đại hồng thuỷ huỷ diệt" ? 2 : name === "Con nước lớn tàn phá" ? 1 : 0;
       const pack = blow(mon, spellOnly(num(t, /gây\s*(\d+)\s*sát thương phép/, [4, 5, 6][step], step)));
@@ -271,7 +271,7 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "thanh-guom-anh-sang":
         return [`Quái đối phương không tấn công được ${num(e, /trong\s*(\d+)\s*lượt/, 5)} lượt`, "Quái ẩn mình hiện hình"];
       case "sam-set-tan-the":
-        return [`Gây ${num(e, /Gây\s*(\d+)/, 2) + duel.players[owner].stars} sát thương chuẩn lên tất cả quái địch`];
+        return [`Gây ${duel.players[owner].stars} sát thương chuẩn lên tất cả quái địch`];
       case "mu-ma-phap":
         // Chờ chủ game duyệt (Claude đề xuất 05/12, luật mũ mới).
         return ["Úp mũ lên quái bị nhắm và tối đa 3 quái khác", "Một mũ ngẫu nhiên thế chỗ quái bị nhắm, nhận đòn thay", "Đối phương chỉ thấy mũ"];

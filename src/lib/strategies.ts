@@ -176,7 +176,7 @@ export function sortStrategies(list: Strategy[]): Strategy[] {
   });
 }
 
-const GROUP_TITLES = ["", "Quái thú 1 sao", "Quái thú 2 sao", "Quái thú 3 sao", "Quái thú chủ lực"];
+const GROUP_TITLES = ["", "Quái thú 1 sao", "Quái thú 2–3 sao", "Quái thú 4 sao", "Quái thú chủ lực"];
 
 export function deckTactics(deckIds: string[], list: Strategy[]) {
   const owned = new Set(deckIds);
@@ -184,7 +184,8 @@ export function deckTactics(deckIds: string[], list: Strategy[]) {
   const groups = new Map<number, { title: string; plans: { id: string; name: string; cards: string[] }[] }>();
   for (const plan of sortStrategies(list)) {
     const stars = mainStars(plan.cards).stars;
-    const band = stars >= 4 ? 4 : stars;
+    // Thang sao mới (chủ game 06/12): 1 | 2–3 | 4 | từ 5 = chủ lực, giữ 4 nhóm cũ.
+    const band = stars >= 5 ? 4 : stars === 4 ? 3 : stars >= 2 ? 2 : stars;
     if (band < 1 || band > 4) continue;
     const shown = new Set<string>();
     for (const id of plan.cards) {

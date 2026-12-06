@@ -26,7 +26,7 @@ export const MONSTER_TYPES: Array<{ key: string; label: string; icon: string; pl
   { key: "phat-trien", label: "Phát triển", icon: "growth", plans: ["tich-luy", "may-rui", "don-chien", "chi-so-tot"] },
 ];
 
-export const STAR_FILTERS = [1, 2, 3, 4];
+export const STAR_FILTERS = [1, 2, 3, 4, 5, 6, 7, 8];
 
 export type PoolFilter = { envs: string[]; types: string[]; stars: number[] };
 export const NO_FILTER: PoolFilter = { envs: [], types: [], stars: [] };

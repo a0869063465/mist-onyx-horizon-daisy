@@ -13,7 +13,7 @@ const C = await server.ssrLoadModule("/src/lib/catalog.ts");
 const G = "guong-ky-uc";
 const ONE = "khong-lo-mot-mat";
 const THREE = "dau-si-bo-tot";
-const FIVE = C.MONSTERS.find((m) => m.stars === 5)?.id;
+const FIVE = C.MONSTERS.find((m) => m.stars >= 7)?.id; // thang sao mới 06/12: 7–8 sao tốn thêm 2
 const FORM = "te-giac-chien-binh";
 
 function board(spent, orb = 3, extra = {}) {
@@ -61,7 +61,7 @@ test("Quái 3 sao: tốn thêm 1 mana; thiếu mana thì không dùng được",
   assert.equal(D.castSpell(poor, 0, THREE).players[0].hand.length, 1);
 });
 
-test("Quái 5 sao trong bộ: tốn thêm 2 mana (nếu có lá 5 sao trong bộ)", () => {
+test("Quái 7–8 sao trong bộ: tốn thêm 2 mana (nếu có lá 7–8 sao trong bộ)", () => {
   if (!FIVE) return;
   assert.equal(D.memoryFee(FIVE), 2);
 });
