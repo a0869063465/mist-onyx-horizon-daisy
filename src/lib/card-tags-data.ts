@@ -224,7 +224,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
  "Thỏ đen tinh nghịch": {
   "Nhảy qua lại": {
    "lines": [
-    "{mon|Thỏ đen tinh nghịch} có {act|khả năng né} 40% các {atk|đòn đánh} vật lý, lên đến 75% khi {foe|đối thủ} là {star3|quái thú từ 3 sao trở lên}."
+    "{mon|Thỏ đen tinh nghịch} có {act|khả năng né} 40% các {atk|đòn đánh} vật lý, lên đến 75% khi {foe|đối thủ} là {star3|quái thú từ 4 sao trở lên}."
    ]
   }
  },
@@ -243,7 +243,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
   "Lão hoá": {
    "lines": [
     "{act|Chọn} {mon|1 quái thú} là {foe|đối thủ} hoặc {ally|đồng minh}.",
-    "{ally|Đồng minh} ({star2|1 đến 2 sao}) tăng {turn|35% chỉ số}. {foe|Đối thủ} giảm {turn|35% chỉ số}."
+    "{ally|Đồng minh} ({star2|1 đến 3 sao}) tăng {turn|35% chỉ số}. {foe|Đối thủ} giảm {turn|35% chỉ số}."
    ]
   },
   "Cường hoá Lão hoá": {
@@ -265,7 +265,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
   "Biến hoá": {
    "lines": [
     "Khi {act|ra sân}, bạn {act|chọn} 1 trong {spell|3 lá phép biến hình} để {act|tạo lên tay}: {spell|Bạch hổ long thần hoàn}, {spell|Cuồng quyền long thần hoàn} hoặc {spell|Phượng hoàng long thần hiệu}.",
-    "{act|Khi bạn đạt đủ} {star3|3 sao}, có thêm 3 dạng nữa để chọn: {spell|Nguyệt quang long thần hiệu}, {spell|Kiếm vương long thần hiệu} và {spell|Huy sư long thần hoàn}. Đồng thời {mon|Long thần hoàn} được nâng cấp thêm {turn|1 công} và {hp|2 máu}."
+    "{act|Khi bạn đạt đủ} {star3|4 sao}, có thêm 3 dạng nữa để chọn: {spell|Nguyệt quang long thần hiệu}, {spell|Kiếm vương long thần hiệu} và {spell|Huy sư long thần hoàn}. Đồng thời {mon|Long thần hoàn} được nâng cấp thêm {turn|1 công} và {hp|2 máu}."
    ]
   },
   "Linh hoạt": {
@@ -618,7 +618,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
  "Đấu sĩ bò tót": {
   "Chiến lợi phẩm": {
    "lines": [
-    "Khi {act|hạ gục} {foe|mục tiêu} trong chiến trường, {mon|Đấu sĩ bò tót} nhận điểm: {star2|quái 1 đến 2 sao} cho 2 điểm, {star3|quái 3 sao} cho 3 điểm, {star4|quái 4 sao} cho 4 điểm.",
+    "Khi {act|hạ gục} {foe|mục tiêu} trong chiến trường, {mon|Đấu sĩ bò tót} nhận điểm: {star2|quái 1 đến 3 sao} cho 2 điểm, {star3|quái 4 sao} cho 3 điểm, {star4|quái từ 5 sao} cho 4 điểm.",
     "2 điểm đầu tiên dùng để {hp|hồi máu}. Điểm dư sau đó chuyển thành {hp|máu tối đa}, {turn|công}, rồi {def|thủ} và {mdef|thủ phép}."
    ]
   }
@@ -668,7 +668,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
  "Triệu hồi ác ma": {
   "Khế ước ác ma": {
    "lines": [
-    "{act|Khi bạn có ít nhất} {star3|3 sao}, có thể {blood|hiến dâng linh hồn} cho {mon|ác ma} để {act|triệu hồi} {mon|Triệu hồi ác ma}.",
+    "{act|Khi bạn có ít nhất} {star3|4 sao}, có thể {blood|hiến dâng linh hồn} cho {mon|ác ma} để {act|triệu hồi} {mon|Triệu hồi ác ma}.",
     "Khế ước cần {mana|1 mana} khi {act|triệu hồi}, và mỗi {mana|mana} {act|duy trì} thời gian của {mon|ác ma} thêm {turn|2 lượt}."
    ]
   },
@@ -870,8 +870,8 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
  "Hiệp sĩ hộ vệ": {
   "Lời thề": {
    "lines": [
-    "{act|Khi có} {mon|1 hiệp sĩ khác} {place|trên sân}, {mon|Hiệp sĩ hộ vệ} có thể xuất trận như {star2|1 quái thú 2 sao}.",
-    "{act|Khi bạn đạt đủ} {star3|3 sao}, nó nhận thêm {def|1 thủ}, {mdef|1 thủ phép} và {hp|3 máu}."
+    "{act|Khi có} {mon|1 hiệp sĩ khác} {place|trên sân}, {mon|Hiệp sĩ hộ vệ} có thể xuất trận như {star2|1 quái thú 3 sao}.",
+    "{act|Khi bạn đạt đủ} {star3|4 sao}, nó nhận thêm {def|1 thủ}, {mdef|1 thủ phép} và {hp|3 máu}."
    ]
   },
   "Khiên": {
@@ -1028,7 +1028,7 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
  "Gương ký ức": {
   "lines": [
    "{act|Tạo bản sao} của {ally|1 đồng minh} đã {blood|hy sinh} {place|lên tay}.",
-   "Nếu đó là {star3|quái thú từ 3 sao trở lên}, phải {act|tiêu hao thêm} {mana|1 mana}."
+   "Nếu đó là {star3|quái thú từ 4 sao trở lên}, phải {act|tiêu hao thêm} {mana|1 mana}."
   ]
  },
  "Roi điện": {
@@ -1220,7 +1220,7 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
    "{ally|Phép đang cầm} về {place|bộ phép}.",
    "{act|Rút} phép đúng số lá vừa thu. {act|Rút} quái dự bị đúng tổng số quái vừa thu.",
    "{act|Chọn} quái {act|ra sân} đúng số quái đã thu {place|trên sân}. Mỗi con không vượt sao của một quái đã thu.",
-   "({star4|Quái 4 sao} tốn thêm {mana|1 mana}.)"
+   "({star4|Quái từ 5 sao} tốn thêm {mana|1 mana}.)"
   ]
  },
  "Gươm ánh sáng": {
