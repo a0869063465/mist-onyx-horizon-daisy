@@ -44,7 +44,7 @@ Màu (nhãn `{màu|cụm}`): hành động `act` vàng; phe địch `foe` đỏ;
 - `thu-hoi-quai-thu`: {act|Thu} quái và phép về bộ rồi {act|rút} lại đúng số lá, {act|triệu hồi} lại quái ra sân
 - `ke-dao-mo`: {act|Đào lại} 1 quái thú hoặc phép của {foe|đối thủ} đã rời sân
 - `co-may-thoi-gian`: {act|Đưa} quái thú đồng minh bị nhắm về trạng thái trước đó
-- `giap-co-khi`: {act|Tăng} {sheet-atk|2 công} và {sheet-mdef|2 thủ phép} cho quái thú đồng minh bị skill nhắm, và {act|phản đòn} nếu công vượt sát thương
+- `giap-co-khi`: {act|Tăng} {sheet-atk|2 công} và {sheet-mdef|2 thủ phép} cho quái thú đồng minh bị skill nhắm và {act|phản đòn}
 - `qua-trung-thien-su`: {act|Ngăn chặn} đòn của quái thú địch và {act|cho} quái thú bị nhắm {act|trả đòn}
 - `trai-tim-thien-su`: {act|Giải trừ} mọi bất lợi và {act|hồi đầy} {sheet-hp|máu} cho {ally|1 quái thú đồng minh}
 - `guong-ky-uc`: {act|Tạo bản sao} {ally|1 đồng minh đã hy sinh}
