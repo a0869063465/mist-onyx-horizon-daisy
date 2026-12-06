@@ -182,7 +182,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
  "Phù thuỷ tí hơn": {
   "Cầu sấm": {
    "lines": [
-    "{act|Tiêu hao} {mana|1 mana} để {skill|gây sát thương phép} bằng 2 cộng với {ally|số sao hiện có của bạn}, lên {foe|đối thủ} hoặc lên {foe|1 quái thú địch}."
+    "{act|Tiêu hao} {mana|1 mana} để {skill|gây sát thương phép} bằng 1 cộng với {ally|số sao hiện có của bạn}, lên {foe|đối thủ} hoặc lên {foe|1 quái thú địch}."
    ]
   }
  },
@@ -1295,7 +1295,7 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
  },
  "Sấm sét tận thế": {
   "lines": [
-   "{tru|Gây sát thương chuẩn} bằng 2 cộng với {ally|số sao hiện có của bạn}, lên {foe|tất cả quái thú địch}."
+   "{tru|Gây sát thương chuẩn} bằng {ally|số sao hiện có của bạn}, lên {foe|tất cả quái thú địch}."
   ]
  }
 };

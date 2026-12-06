@@ -510,7 +510,7 @@ const PAIRS: Array<[string, string]> = [
   ["Tường thành: Nội tại: khi ta trên sân, quái địch không thể chọn mục tiêu tấn công khác ngoài ta.\nNội tại: với mỗi đợt công kích phòng ngự của ta giảm đi 1.", "Wall: Passive: while I am on the field, enemy monsters cannot pick any attack target but me.\nPassive: each wave of attacks lowers my defense by 1."],
   ["Tường thành", "Wall"],
   ["Phản đòn kỹ năng đang nhắm mình sang 1 kẻ địch bất kỳ.", "Reflect the skill aimed at you onto any enemy."],
-  ["Gây 2 + (số sao hiện có của bạn) thành sát thương chuẩn lên tất cả quái thú kẻ địch.", "Deal 2 + (your current stars) as true damage to every enemy monster."],
+  ["Gây (số sao hiện có của bạn) thành sát thương chuẩn lên tất cả quái thú kẻ địch.", "Deal (your current stars) as true damage to every enemy monster."],
   ["Phản nguyền chỉ chuyển sang quái đang mang trạng thái xấu.", "Curse Reflect can only move onto a monster that already has a bad status."],
   ["Không có quái đang mang trạng thái xấu.", "No monster has a bad status."],
   ["Sừng không gắn dạng người, thiên thần hay thiên sứ.", "The horn cannot be attached to a person, an angel, or a celestial."],

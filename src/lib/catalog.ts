@@ -330,7 +330,7 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Phù thuỷ tí hơn",
     "stars": 1,
     "gems": 0,
-    "skill": "**__Cầu sấm__**: \nDùng 1 mana gây sát thương phép bằng 2 cộng với số sao hiện có, lên đối thủ hoặc lên 1 quái địch.",
+    "skill": "**__Cầu sấm__**: \nDùng 1 mana gây sát thương phép bằng 1 cộng với số sao hiện có, lên đối thủ hoặc lên 1 quái địch.",
     "atk": 1,
     "def": 0,
     "mdef": 2,
@@ -1280,7 +1280,7 @@ export const SPELLS: SpellCard[] = [
     "id": "sam-set-tan-the",
     "name": "Sấm sét tận thế",
     "gems": 3,
-    "effect": "Gây 2 + (số sao hiện có của bạn) thành sát thương chuẩn lên tất cả quái thú kẻ địch."
+    "effect": "Gây (số sao hiện có của bạn) thành sát thương chuẩn lên tất cả quái thú kẻ địch."
   },
   {
     "id": "guong-phong-ho",
