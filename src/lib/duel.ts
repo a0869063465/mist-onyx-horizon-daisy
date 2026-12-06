@@ -15452,12 +15452,12 @@ function strikeTrial(state: Duel, side: Side, picks: DuoPick[], target: string, 
  * `before` (đòn của quái chọn trước). Chỉ hiện đòn hợp lệ và đủ mana SAU KHI trả lá và các đòn trước; một đòn hiện nếu có
  * ít nhất 1 quái địch mà đòn đó (cùng các đòn trước) đánh được. Chỉ đọc, không đổi luật.
  */
-export function duoSkills(state: Duel, side: Side, handIndex: number, uid: string, before: DuoPick[]): Array<"atk" | number> {
+export function duoSkills(state: Duel, side: Side, handIndex: number, uid: string, before: DuoPick[], only: string | null = null): Array<"atk" | number> {
   const base = paidForStrike(state, side, handIndex);
   if (!base) return [];
   const mon = base.paid.players[side].field.find((unit) => unit?.uid === uid) ?? null;
   if (!mon) return [];
-  const foes = duoTargets(base.paid, side);
+  const foes = only ? duoTargets(base.paid, side).filter((target) => target === only) : duoTargets(base.paid, side);
   const out: Array<"atk" | number> = [];
   const tries: Array<"atk" | number> = ["atk", 0, 1, 2, 3, 4, 5];
   for (const act of tries) {
@@ -15465,6 +15465,31 @@ export function duoSkills(state: Duel, side: Side, handIndex: number, uid: strin
     if (foes.some((target) => strikeTrial(base.paid, side, [...before, { uid, act }], target, base.shred) === null)) out.push(act);
   }
   return out;
+}
+
+/**
+ * Song sát / Tấn công thần tốc (chủ game 06/12): sát thương CHUNG các đòn đã chọn gây lên quái địch `target` (chạy thử, đòn sau
+ * tính theo mana còn lại sau đòn trước), cùng máu hiện tại của nó. Chỉ đọc, không đổi luật. null = chưa tính được.
+ */
+export function duoPreview(state: Duel, side: Side, handIndex: number, picks: DuoPick[], target: string): { dealt: number; hp: number } | null {
+  const base = paidForStrike(state, side, handIndex);
+  if (!base || picks.length === 0) return null;
+  const foe = (1 - side) as Side;
+  const before = base.paid.players[foe].field.find((unit) => unit?.uid === target) ?? null;
+  if (!before) return null;
+  // Mục tiêu giả có máu rất lớn để đo sát thương THẬT (không bị cắt ở số máu còn lại), kể cả khi 2 đòn cùng hạ nó.
+  const BIG = 9999;
+  const foePlayer = base.paid.players[foe];
+  const bigField = foePlayer.field.map((unit) => (unit?.uid === target ? { ...unit, hp: BIG, maxHp: Math.max(BIG, unit.maxHp ?? 0) } : unit)) as Player["field"];
+  let cur: Duel = { ...patch(base.paid, foe, { ...foePlayer, field: bigField }), step: "main", pending: null, hold: null, turn: side, counterAsk: null, counterQueue: null };
+  if (base.shred) cur = setShred(cur, target, { p: 0, s: 0 });
+  for (const pick of picks) {
+    if (cur.winner !== null) break;
+    cur = duoStrike(cur, side, pick, target);
+  }
+  const after = cur.players[foe].field.find((unit) => unit?.uid === target) ?? null;
+  const left = after ? after.hp : 0;
+  return { dealt: Math.max(0, BIG - left), hp: Math.max(0, before.hp) };
 }
 
 /** Quái địch mà mọi đòn đã chọn đều đánh được (sau khi trả lá). */
