@@ -1327,6 +1327,7 @@ export const PENDING_NOTES: string[] = [
   "Giáp thú địa lôi: hết lượt mà chưa hành động thì tự kích Siêu giáp như khi bạn tự bấm.",
   "Khi đủ mana mộ lên sao, khung mana mộ và sao chạy hiệu ứng xoáy lửa mới kèm âm thanh mới.",
   "Rùa máy bắn đá tăng từ 2 lên 3 sao.",
+  "Tê giáp phi thú nay là quái thường: vào được bộ bài, kho và album.",
 ];
 
 function remarkOf(notes: string[]) {
