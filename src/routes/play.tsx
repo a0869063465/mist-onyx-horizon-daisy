@@ -41,7 +41,7 @@ import { TurnLight, type TankGeo, type TankSide, type TitleCue } from "@/compone
 import { SKILL_BOOK, bookSkill, skillCost, skillsOf } from "@/lib/skill-book";
 import { spellKind, spellSpeed, speedTone } from "@/lib/spell-kinds";
 import { skillBrief, spellBrief } from "@/lib/icon-briefs";
-import { PICK_BRIEFS } from "@/lib/pick-briefs";
+import { PICK_BRIEFS, PICK_BRIEFS_ON } from "@/lib/pick-briefs";
 import { createTutorialDuel, TUTORIAL_MODE } from "@/lib/tutorial";
 import { markTrial, TRIAL_KEY, TRIAL_MODE } from "@/lib/appraisal";
 import { noteMatch, type MatchGain } from "@/lib/mission-store";
@@ -5420,7 +5420,7 @@ function PlayPage() {
     const paint = (list: string[]) => list.map((line, at) => <CopyText key={at} text={line} firstTitle={false} inked />);
     const card = spellCard(id);
     // Mức 1 (chủ game 04/12): chữ siêu tinh gọn riêng cho bảng chọn; lá chưa có thì dùng mức 2 như cũ.
-    const lean = PICK_BRIEFS[id];
+    const lean = PICK_BRIEFS_ON ? PICK_BRIEFS[id] : undefined;
     if (lean && card) return [{ name: card.name, tone: speedTone(card.id), lines: paint(lean) }];
     if (card) {
       const brief = spellBrief(duel, id, viewer).split("\n").filter(Boolean);
