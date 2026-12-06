@@ -566,7 +566,7 @@ function floaterStyle(item: Floater) {
 }
 type Fall = { floater: Floater; side: Side; index: number; mon: FieldMon; hold?: number; laser?: boolean };
 type Linger = { id: number; side: Side; index: number; mon: FieldMon; fading?: boolean };
-type Motion = { pops: string[]; lunges: string[]; hits: string[] };
+type Motion = { pops: string[]; lunges: string[]; hits: string[]; glides?: Record<string, { dx: number; dy: number }> };
 type Burst = { id: number; tone: "spell" | "heal"; text: string };
 
 /**
@@ -1791,6 +1791,7 @@ function showEffects(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: 
   const pops: string[] = [];
   const lunges: string[] = [];
   const hits: string[] = [];
+  const glides: Record<string, { dx: number; dy: number }> = {};
   const riderSkill = next.skill?.id === "ky-si-cuoi-rong" && next.skill.hits && next.skill.vols && next.skill.hits.length === next.skill.vols.length ? next.skill : null;
   const riderIds = new Set(riderSkill?.hits ?? []);
   const bomb = next.skill?.id === "may-nem-bom-hinh-nhen" ? next.skill : null;
@@ -1836,7 +1837,16 @@ function showEffects(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: 
       const was = before.field[index];
       const now = after.field[index];
       const spot = SLOT_POS[screenSide(side, viewer)][index];
-      if (!was && now && !now.lurk) pops.push(`${side}-${index}`);
+      // Tê giác bé con tiến hoá lên hàng trước (chủ game 06/12): cùng một quái đổi ô, không tính là chết rồi triệu hồi,
+      // mà trượt từ ô cũ sang ô mới.
+      const strider = (mon: FieldMon | null | undefined, other: Duel["players"][Side]) => Boolean(mon && mon.cardId === "te-giac-be-con" && other.field.some((unit, at) => at !== index && unit?.uid === mon.uid));
+      const glideFrom = !was && now && strider(now, before) ? before.field.findIndex((unit) => unit?.uid === now.uid) : -1;
+      const glideTo = was && !now && strider(was, after);
+      if (glideFrom >= 0) {
+        const from = SLOT_BOX[screenSide(side, viewer)][glideFrom];
+        const to = SLOT_BOX[screenSide(side, viewer)][index];
+        if (from && to) glides[`${side}-${index}`] = { dx: ((from.x + from.w / 2 - (to.x + to.w / 2)) / to.w) * 100, dy: ((from.y + from.h / 2 - (to.y + to.h / 2)) / to.h) * 100 };
+      } else if (!was && now && !now.lurk) pops.push(`${side}-${index}`);
       if (was && now && now.uid === was.uid && now.hp !== was.hp) {
         const delta = now.hp - was.hp;
         const beam = delta < 0 ? laserOf(`mon:${was.uid}`) : undefined;
@@ -1875,7 +1885,7 @@ function showEffects(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: 
         if (gain > 0) floaters.push({ id: floaterSeq++, x: spot.x, y: spot.y, text: `+${gain}`, heal: true, spot: where, buff: true });
       }
       if (was && now && now.uid === was.uid && (now.chain ?? 0) > (was.chain ?? 0)) hits.push(now.uid);
-      if (was && !now && !(next.fx !== prev.fx && /Thu hồi quái/.test(next.live))) {
+      if (was && !now && !glideTo && !(next.fx !== prev.fx && /Thu hồi quái/.test(next.live))) {
         const said = next.fx !== prev.fx ? next.live : "";
         const beam = laserOf(`mon:${was.uid}`);
         const clockKill = next.fx !== prev.fx && side !== next.turn && /cường hoá và tiêu diệt|quét cả sân/.test(next.live);
@@ -1927,8 +1937,8 @@ function showEffects(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: 
       floaters.push({ id: floaterSeq++, x: point.x, y: point.y, text: `-${n}`, heal: false, spot: point.spot, delay: beats[index + 1] === id ? 0 : 1.12 });
     });
   }
-  if (!shake && !burst && floaters.length === 0 && falls.length === 0 && pops.length === 0 && lunges.length === 0) return null;
-  return { shake, floaters, falls, burst, motion: { pops, lunges, hits } satisfies Motion };
+  if (!shake && !burst && floaters.length === 0 && falls.length === 0 && pops.length === 0 && lunges.length === 0 && Object.keys(glides).length === 0) return null;
+  return { shake, floaters, falls, burst, motion: { pops, lunges, hits, glides } satisfies Motion };
 }
 
 function fieldLook(mon: FieldMon, stars: number): { name: string; text: string; hot?: string } {
@@ -2326,7 +2336,7 @@ function PlayPage() {
   const [reviveAsk, setReviveAsk] = useState<{ index: number } | null>(null);
   const [prismAsk, setPrismAsk] = useState<{ index: number } | null>(null);
   const [transformAsk, setTransformAsk] = useState<{ index: number } | null>(null);
-  /** Nghi thức của Nhà ảo thuật bóng tối (chủ game 04/12): bảng chọn 2 quái 1–2 sao để hiến tế. */
+  /** Nghi thức của Nhà ảo thuật bóng tối (chủ game 04/12): bảng chọn 2 quái 1–3 sao để hiến tế. */
   const [chaosAsk, setChaosAsk] = useState<{ uid: string } | null>(null);
   const [hatOut, setHatOut] = useState<{ uid: string } | null>(null);
   /** Nhà ảo thuật hỗn mang xuống sân (chủ game 04/12): `early` = hiến tế thêm ở số 1 (quái hiến + quái địch dùng Liên hoàn hắc thuật); `slot` = ô đang bay xuống. */
@@ -5021,7 +5031,7 @@ function PlayPage() {
       else setBurst(flare);
       window.setTimeout(() => setBurst((current) => (current?.id === flare.id ? null : current)), 1600 + pre);
     }
-    if (shown.motion.pops.length || shown.motion.lunges.length || shown.motion.hits.length) {
+    if (shown.motion.pops.length || shown.motion.lunges.length || shown.motion.hits.length || Object.keys((shown.motion as Motion).glides ?? {}).length) {
       // Lá bị tông giật lúc đòn chạm, không giật trước.
       const late = rammed ? LAND_MS + pre : pre;
       if (late) window.setTimeout(() => wave.current === token && setMotion(shown.motion), late);
@@ -9235,7 +9245,7 @@ function PlayPage() {
           <PickPanel
             key={`rite:${chaosAsk.uid}`}
             title="Nghi thức"
-            sub="Chọn 2 quái thú 1–2 sao để hiến tế, ít nhất 1 quái 1 sao"
+            sub="Chọn 2 quái thú 1–3 sao để hiến tế, ít nhất 1 quái 1 sao"
             cards={offers.map((key): PickCard => {
               const onField = key.startsWith("f:");
               const mon = onField ? you.field.find((unit) => unit?.uid === key.slice(2)) : null;
@@ -10871,7 +10881,7 @@ function PlayPage() {
               <PickPanel
                 key="chaos-offer"
                 title="Hiến tế thêm"
-                sub="Chọn 1 quái thú 1–2 sao để hiến tế, Nhà ảo thuật hỗn mang xuất hiện ngay"
+                sub="Chọn 1 quái thú 1–3 sao để hiến tế, Nhà ảo thuật hỗn mang xuất hiện ngay"
                 cards={offers.map((key): PickCard => {
                   const onField = key.startsWith("f:");
                   const mon = onField ? you.field.find((unit) => unit?.uid === key.slice(2)) : null;
@@ -12791,10 +12801,10 @@ function BoardSlot({
   const [debuffTip, setDebuffTip] = useState<{ id: string; span: string } | null>(null);
   const spanOf = (n: number | null | undefined) => (n == null || n >= 90 ? "Vĩnh viễn" : `Trong ${n} lượt`);
   const tipOf = (id: string): { name: string; text: string } => DEBUFF_TIPS[id] ?? { name: "", text: "" };
-  const cls = `slot slot-${near ? "y" : "f"}${index}${hot ? ` is-hot is-${tone}` : ""}${fuse ? " is-fuse" : ""}${picked ? " is-picked" : ""}${snapped ? " is-snap" : ""}${blocked && !snapped ? " is-blocked" : ""}${dim ? " is-dim" : ""}${attack ? " is-attack" : ""}${alert ? " is-alert" : ""}${ready && !alert && !lurk ? " is-ready" : ""}${block && !alert && !lurk ? " is-block" : ""}${lurk && !alert ? " is-lurk" : ""}${fading ? " is-falling" : ""}${motion.pops.includes(`${side}-${index}`) ? " summon-pop" : ""}${mon && motion.hits.includes(mon.uid) ? " is-hit" : ""}${lifted ? " is-lift" : ""}${thrust === "rouse" ? " is-rouse" : thrust ? ` is-thrust${thrust === "back" ? " is-windup" : thrust === "cast" ? " is-cast" : thrust === "mount" ? " is-mount" : thrust === "pull" ? " is-pull" : thrust === "stab" ? " is-stab" : thrust === "ease" ? " is-ease" : ""}` : ""}${mon && forecast?.dead && !veil && !mask && !decoy ? " is-doomed" : ""}`;
+  const cls = `slot slot-${near ? "y" : "f"}${index}${hot ? ` is-hot is-${tone}` : ""}${fuse ? " is-fuse" : ""}${picked ? " is-picked" : ""}${snapped ? " is-snap" : ""}${blocked && !snapped ? " is-blocked" : ""}${dim ? " is-dim" : ""}${attack ? " is-attack" : ""}${alert ? " is-alert" : ""}${ready && !alert && !lurk ? " is-ready" : ""}${block && !alert && !lurk ? " is-block" : ""}${lurk && !alert ? " is-lurk" : ""}${fading ? " is-falling" : ""}${motion.pops.includes(`${side}-${index}`) ? " summon-pop" : ""}${motion.glides?.[`${side}-${index}`] ? " is-glide" : ""}${mon && motion.hits.includes(mon.uid) ? " is-hit" : ""}${lifted ? " is-lift" : ""}${thrust === "rouse" ? " is-rouse" : thrust ? ` is-thrust${thrust === "back" ? " is-windup" : thrust === "cast" ? " is-cast" : thrust === "mount" ? " is-mount" : thrust === "pull" ? " is-pull" : thrust === "stab" ? " is-stab" : thrust === "ease" ? " is-ease" : ""}` : ""}${mon && forecast?.dead && !veil && !mask && !decoy ? " is-doomed" : ""}`;
   // Where the slot stands on the (possibly cut) board; the slot-f / slot-y classes hold the uncut numbers.
   const seat = SLOT_BOX[near ? 0 : 1][index];
-  const place: CSSProperties = bare ? { left: 0, top: 0, width: "100%", height: "100%" } : { left: `${seat.x}%`, top: `${seat.y}%`, width: `${seat.w}%`, height: `${seat.h}%`, ...(alert && alertColor ? ({ "--alert-color": alertColor } as CSSProperties) : {}), ...(rouseTone ? ({ "--rouse": rouseTone } as CSSProperties) : {}) };
+  const place: CSSProperties = bare ? { left: 0, top: 0, width: "100%", height: "100%" } : { left: `${seat.x}%`, top: `${seat.y}%`, width: `${seat.w}%`, height: `${seat.h}%`, ...(motion.glides?.[`${side}-${index}`] ? ({ "--gx": `${motion.glides[`${side}-${index}`].dx}%`, "--gy": `${motion.glides[`${side}-${index}`].dy}%` } as CSSProperties) : {}), ...(alert && alertColor ? ({ "--alert-color": alertColor } as CSSProperties) : {}), ...(rouseTone ? ({ "--rouse": rouseTone } as CSSProperties) : {}) };
   const slotProps = bare ? {} : {
     "data-slot": `${side}-${index}`,
     "data-owner": side,
