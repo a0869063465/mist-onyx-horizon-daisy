@@ -87,3 +87,11 @@ Rút ra (Claude tự thấy, CHỜ xác nhận): không ghi tên skill; không s
 - `mo-voi-ma-mut`: Tự {act|nguyền} mình và {act|ám lời nguyền} lên {foe|kẻ địch từng giáp lá cà}
 - `ong-khong-lo`: {act|Gây tê liệt} {foe|1 quái thú}
 (Mỗi " / " là một dòng riêng trong game. Lô 1 và 2 quái chung quy tắc: không tên skill, không số, 1 dòng mỗi skill khác loại.)
+
+## Quái lô 3 (quái 11–15): Claude đề xuất, chủ game bỏ dòng 2 của Lính chiến đá, còn lại duyệt
+- `linh-chien-da-khong-lo`: {foe|Quái địch} chỉ được {act|tấn công} nó
+- `khung-long-vay-kiem`: {act|Giảm} {sheet-def|thủ} của {foe|quái địch} khi giáp lá cà
+- `rong-boc-trung`: {act|Chuyển} thế công để {act|tăng công} / {act|Chuyển} thế thủ để {act|tăng phòng ngự} và {act|hồi máu}
+- `ga-he-dang-so`: {act|Tích} năng lượng bóng tối để {act|gây} sát thương lớn lên {foe|1 kẻ địch}
+- `tho-den-tinh-nghich`: {act|Né} đòn đánh vật lý
+Chủ game 06/12: nội tại phụ (giảm sát thương nhận vào) bỏ, mỗi quái chỉ giữ ý chính (Lính chiến đá còn 1 dòng).
