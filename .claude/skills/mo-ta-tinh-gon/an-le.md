@@ -10,3 +10,13 @@ Mỗi lô 5 lá chủ game tự viết. Ghi: mã lá, tên lá, dòng chủ game
 - `long-than-bach-ho` Bạch hổ: "Đòn đánh gây đóng băng 2 lượt"
 
 (Chỉ ghi ở đây để học; KHÔNG chép vào code. Chưa rút quy tắc nào.)
+
+## Lô 2 (06/12): Claude đề xuất, chủ game sửa 2 lá, duyệt phần còn lại
+Màu chủ game chốt: **hành động = vàng `act`, phe địch = đỏ `foe`, đối tượng (đồng minh) = xanh lá `ally`**, còn lại theo quy tắc mức 3.
+- `long-than-cuong-quyen` Cuồng quyền (chủ game sửa): "{act|Tăng 1 phòng ngự} và {act|hồi 2 máu}" (phòng ngự = cả thủ và thủ phép; chữ lá ghi "ban 1 phòng ngự")
+- `long-than-huy-su` Huy sư: "{act|Phá huỷ} 1 {foe|quái ẩn} của đối thủ"
+- `huy-diet` Huỷ diệt: "{act|Tiêu diệt} 1 {foe|quái thú địch}"
+- `song-sat` Song sát (chủ game sửa): "2 {ally|đồng minh} {act|ra đòn} lên 1 {foe|kẻ địch}"
+- `thoi-bay` Thổi bay: "{act|Huỷ} 2 lá phép ngẫu nhiên trên tay {foe|đối thủ}"
+Chủ game xác nhận: bỏ "sau đó về dạng cơ bản" của Huy sư là đúng (làm như Transform); Song sát dòng tóm tắt chỉ dùng ở bảng chọn lá khác, bảng Song sát dùng dòng hướng dẫn riêng (hiện chưa có câu trả lời rõ cho 2 điểm này: Claude hiểu "đúng việc anh nói").
+Chỗ Claude tự gắn màu (CHỜ xác nhận): "Phá huỷ/Tiêu diệt/Huỷ/Ra đòn/Tăng/Hồi" vàng; "quái ẩn", "quái thú địch", "kẻ địch", "đối thủ" đỏ; "đồng minh" xanh lá.
