@@ -12,6 +12,8 @@ import { useLayoutEffect, useRef, type ReactNode } from "react";
  *  (âm `equip-merge.mp3` được kéo dài 2 lần theo, đổi hệ số thì làm lại âm). */
 export const EQUIP_SLOW = 2;
 const K = EQUIP_SLOW;
+// Mảng rỗng cố định: giá trị mặc định `[]` là mảng mới mỗi lần render, làm effect dựng lại cảnh mãi (lỗi lặp hình 06/12).
+const NO_RISES: Array<{ key: "hp" | "def" | "mdef"; from: number; to: number }> = [];
 export const EQUIP_MS = 1600 * K;
 /** Độ nghiêng sang bên: video KHÔNG có (lá chỉ xoay quanh trục đứng), chủ game 17/11 hỏi nên tắt (0). Muốn bật lại thì đặt 1. */
 const TILT = 0;
@@ -31,7 +33,7 @@ export function EquipShow({
   atkFrom,
   atkTo,
   fromBlue = false,
-  rises = [],
+  rises = NO_RISES,
   gearSeat,
   blueRise = false,
   onEnd,
