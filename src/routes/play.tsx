@@ -9121,8 +9121,10 @@ function PlayPage() {
               const ammo = ammos.find((unit) => unit.uid === keys[keys.length - 1]);
               if (!ammo) return guide;
               if (also === "wall") return <>Phá huỷ {targetName}</>;
+              // Chủ game 06/12: "Gây N sát thương" vàng, tên mục tiêu đỏ, (X/Y) chữ thường ngay sau tên: X = sát thương gây ra tối đa bằng máu, Y = máu hiện tại (8 lên 6 máu là 6/6).
+              const hp = Math.max(0, target ? target.hp : duel.players[otherSide].hp);
               const n = target ? truLanded(target, catapultDamage(ammo), foeField, shooter) : catapultDamage(ammo);
-              return <>Gây <b className="ink-t-tru">{n} sát thương</b> lên {targetName}</>;
+              return <><b className="ink-t-act">Gây {n} sát thương</b> lên <b className="ink-t-foe">{targetName}</b> ({Math.min(n, hp)}/{hp})</>;
             }}
             cards={ammos.map((unit): PickCard => ({ key: unit.uid, face: <CardFace monster={monsterCard(unit.cardId)!} hand level={unit.level ?? 1} /> }))}
             onConfirm={shoot}
