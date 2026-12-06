@@ -166,9 +166,9 @@ Từ vựng chủ game 06/12: "tấn công" = đánh thường + skill; "đòn �
 
 Chủ game 06/12: chỉ sửa "ra đòn" thành "tấn công" ở Song sát và Tấn công thần tốc; Khổng lồ 1 mắt, Mắt xanh huỷ diệt giữ "đòn đánh", Bạch hổ/Tiểu quỷ có sừng/Tê giác bé con giữ "ra đòn".
 
-## Quái lô 13 (quái 61–65): Claude đề xuất, chủ game bỏ dòng đầu của Hiệp sĩ hộ vệ, còn lại duyệt
+## Quái lô 13 (quái 61–65): Claude đề xuất, chủ game duyệt cả 5 (Hộ vệ bỏ dòng đầu rồi đổi ý giữ lại)
 - `loi-nguyen-cua-rong`: {act|Gây} sát thương chuẩn lên mọi {foe|quái địch}
 - `thien-than-be-nho`: {act|Tạo lá chắn} cho {ally|đồng minh} bị nhắm / {act|Tạo lá chắn} cho đồng minh {act|chặn đòn} cho cô
 - `hiep-si-cua-vua`: {act|Tăng} {sheet-guard|phòng ngự} trước khi nhận sát thương / {act|Tăng công} khi tấn công
-- `hiep-si-ho-ve` (bỏ dòng Lời thề): {act|Tăng} {sheet-guard|phòng ngự} trước khi nhận sát thương / {act|Hoán đổi} vị trí hiệp sĩ với quái thú bị nhắm
+- `hiep-si-ho-ve` (chủ game bỏ dòng Lời thề rồi đổi ý, GIỮ lại 3 dòng): {act|Xuất trận} như quái ít sao hơn, đủ sao thì {act|cường hoá} / {act|Tăng} {sheet-guard|phòng ngự} trước khi nhận sát thương / {act|Hoán đổi} vị trí hiệp sĩ với quái thú bị nhắm
 - `hiep-si-cua-hau`: {act|Tăng} {sheet-guard|phòng ngự} trước khi nhận sát thương / {act|Tăng công} khi tấn công
