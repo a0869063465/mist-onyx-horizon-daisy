@@ -148,3 +148,10 @@ Chủ game 06/12: sau MỖI lần sửa, Claude tự báo mình học được g
 - `giap-thu-dia-loi`: {act|Bọc} lớp giáp {act|cường hoá} {sheet-guard|phòng ngự} và {act|đẩy nhanh} mana mộ / {act|Tích điện} để {act|tăng công} và {act|gây} sát thương phép lên mục tiêu
 - `lang-nha-bac`: Khi tấn công, {act|tăng công} cho nó và {ally|đồng minh} / {act|Gọi} Sói con ra sân
 - `rong-doi-quy`: {act|Phóng} {spell|Hắc hoả} {act|gây} sát thương phép lên {foe|1 kẻ địch}, mỗi lượt tiếp tục {act|gây} sát thương
+
+## Quái lô 11 (quái 51–55): Claude đề xuất, chủ game sửa 1 quái, bỏ qua 1 quái
+- `nha-ao-thuat-bong-toi`: TẠM BỎ QUA (chủ game 06/12), chưa viết
+- `tieu-quy-co-sung`: {act|Cường hoá} khi ra đòn, ra đòn lần nữa thì {act|giữ} vĩnh viễn và {act|hồi mana}
+- `qua-trung-sinh-menh`: {act|Bỏ} lá bài của mình và của {foe|đối phương}, rồi {act|rút} lại
+- `tu-than-cua-nhung-la-bai`: {act|Tấn công} người chơi để {act|bắt huỷ} lá trên tay {foe|đối thủ}
+- `dong-ho-kho-doan`: {act|Đổi} trạng thái hung bạo hoặc mỏng manh
