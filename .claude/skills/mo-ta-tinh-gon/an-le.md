@@ -155,3 +155,11 @@ Chủ game 06/12: sau MỖI lần sửa, Claude tự báo mình học được g
 - `qua-trung-sinh-menh`: {act|Bỏ} lá bài của mình và của {foe|đối phương}, rồi {act|rút} lại
 - `tu-than-cua-nhung-la-bai`: {act|Tấn công} người chơi để {act|bắt huỷ} lá trên tay {foe|đối thủ}
 - `dong-ho-kho-doan`: {act|Đổi} trạng thái hung bạo hoặc mỏng manh
+
+## Quái lô 12 (quái 56–60): Claude đề xuất, chủ game sửa Chiến binh kỳ nhông
+- `doi-mat-tran-giu`: {act|Giải giới} {foe|1 quái thú địch}
+- `chien-binh-ky-nhong`: {act|Tăng khả năng né} đòn tấn công mạnh khi bị nhắm (chủ game: dùng "đòn tấn công", KHÔNG "đòn đánh": "đánh" dễ hiểu nhầm là đánh thường)
+- `chien-binh-rong`: {act|Chia} sát thương nhận vào ra nhiều lượt
+- `may-chem`: không có skill trong chữ lá, dòng mức 1 để trống
+- `ma-dao-si`: {act|Bắn} 3 phát {spell|ma đạn} {act|gây} sát thương tăng dần
+Từ vựng chủ game 06/12: "tấn công" = đánh thường + skill; "đòn đánh"/"ra đòn" dễ nhầm đánh thường (Song sát và vài lá viết "ra đòn", đúng là "tấn công"). Chỗ cũ còn "ra đòn/đòn đánh" cần rà lại (CHỜ chủ game xác nhận): Song sát, Tấn công thần tốc, Khổng lồ 1 mắt, Mắt xanh huỷ diệt. Chữ lá gốc đã ghi "ra đòn" thật (Bạch hổ, Tiểu quỷ có sừng, Tê giác bé con) thì có thể giữ.
