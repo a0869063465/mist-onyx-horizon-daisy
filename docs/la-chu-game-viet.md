@@ -33,6 +33,9 @@ Mỗi lá: tên, loại, sao, mana, chỉ số, rồi chữ lá nguyên văn.
    Chữ lá:
      Tẩy não:
      2 mana, lấy 1 quái thú trên sân của đối thủ về phe sân phe mình trong 1 lượt. (Nếu đã hết chỗ hàng trên hoặc dưới vị trí quái đó đang đứng thì không dùng được) Những quái thú từ 3 sao trở lên thì không thể dùng làm nguyên liệu hiến tế hay dung hợp để triệu hồi 1 quái khác.
+   BẢN MỚI 06/12 (chủ game gửi, thay bản trên; CHƯA nhập code, chờ trả lời câu hỏi):
+     1 mana, tẩy não 1 quái thú dưới 4 sao trên sân của đối thủ về phe sân phe mình trong 1 lượt. (Nếu đã hết chỗ hàng trên hoặc dưới vị trí quái đó đang đứng thì không dùng được)
+     Quái thú 4 sao trở lên phải trả thêm 1 mana cho mỗi sao, những quái thú cấp cao đó không thể dùng làm nguyên liệu hiến tế hay dung hợp để triệu hồi 1 quái khác.
 
 6. Slime hồi sinh  [Quái thú]  (id trong artifact: slime-hoi-sinh)
    Sao 2 · Mana 1 · Công 0 · Thủ 0 · Thủ phép 0 · Máu 1
