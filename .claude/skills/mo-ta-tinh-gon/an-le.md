@@ -15,13 +15,13 @@ Màu (nhãn `{màu|cụm}`): hành động `act` vàng; phe địch `foe` đỏ;
 - `long-than-cuong-quyen`: {act|Tăng} {sheet-guard|1 phòng ngự} và {act|hồi} {sheet-hp|2 máu} cho Long thần
 - `long-than-huy-su`: {act|Phá huỷ} {foe|1 quái thú ẩn của đối thủ}
 - `huy-diet`: {act|Tiêu diệt} {foe|1 quái thú địch}
-- `song-sat`: {ally|2 quái thú đồng minh} cùng {act|ra đòn} lên {foe|1 quái thú địch}
+- `song-sat`: {ally|2 quái thú đồng minh} cùng {act|tấn công} {foe|1 quái thú địch}
 - `thoi-bay`: {act|Huỷ} 2 lá phép ngẫu nhiên trên tay {foe|đối thủ}
 
 ## Lô 3
 - `soi-xich-dia-nguc`: {act|Khống chế} và {act|xoá} {sheet-guard|phòng ngự} của {foe|1 quái thú địch}
 - `phan-nguyen`: {act|Chuyển} {mute|trạng thái xấu} đang chịu sang {foe|1 quái thú địch}
-- `tan-cong-than-toc`: {ally|1 quái thú đồng minh} {act|ra đòn} lên {foe|1 quái thú địch}
+- `tan-cong-than-toc`: {ally|1 quái thú đồng minh} {act|tấn công} {foe|1 quái thú địch}
 - `hoi-sinh-quai-thu`: {act|Hồi sinh} {ally|1 quái thú đã chết của cả 2 phe} và {act|lao ra chặn đòn}
 - `mua-ma-thuat`: {act|Hồi} {sheet-hp|2 máu} cho tất cả đồng minh và {act|giải trừ} mọi trạng thái bất lợi (Claude đề xuất, chủ game "làm cả lô" = duyệt)
 
@@ -163,3 +163,5 @@ Chủ game 06/12: sau MỖI lần sửa, Claude tự báo mình học được g
 - `may-chem`: không có skill trong chữ lá, dòng mức 1 để trống
 - `ma-dao-si`: {act|Bắn} 3 phát {spell|ma đạn} {act|gây} sát thương tăng dần
 Từ vựng chủ game 06/12: "tấn công" = đánh thường + skill; "đòn đánh"/"ra đòn" dễ nhầm đánh thường (Song sát và vài lá viết "ra đòn", đúng là "tấn công"). Chỗ cũ còn "ra đòn/đòn đánh" cần rà lại (CHỜ chủ game xác nhận): Song sát, Tấn công thần tốc, Khổng lồ 1 mắt, Mắt xanh huỷ diệt. Chữ lá gốc đã ghi "ra đòn" thật (Bạch hổ, Tiểu quỷ có sừng, Tê giác bé con) thì có thể giữ.
+
+Chủ game 06/12: chỉ sửa "ra đòn" thành "tấn công" ở Song sát và Tấn công thần tốc; Khổng lồ 1 mắt, Mắt xanh huỷ diệt giữ "đòn đánh", Bạch hổ/Tiểu quỷ có sừng/Tê giác bé con giữ "ra đòn".
