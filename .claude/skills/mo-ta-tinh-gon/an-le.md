@@ -141,3 +141,10 @@ Chủ game 06/12: sau MỖI lần sửa, Claude tự báo mình học được g
 - `khong-lo-mot-mat`: {act|Tăng công} sau mỗi đòn đánh (bỏ chữ "thường")
 - `may-quay-thuong`: {act|Quay thưởng} mỗi lượt để nhận hiệu ứng / {act|Gây} sát thương phép theo số lần quay trượt
 - `rong-con`: {act|Gây} sát thương chuẩn và phép lên mục tiêu (thay "1 kẻ địch hoặc người chơi")
+
+## Quái lô 10 (quái 46–50): Claude đề xuất, chủ game sửa 2 quái
+- `dieu-long-nho`: {act|Để lại dấu ấn} {act|cường hoá} {ally|chim/ rồng}
+- `tieu-quy-tinh-nghich`: Mỗi hành động của {foe|đối thủ} có xác suất để {act|tấn công siêu tốc} vào {foe|quái thú} ít máu nhất
+- `giap-thu-dia-loi`: {act|Bọc} lớp giáp {act|cường hoá} {sheet-guard|phòng ngự} và {act|đẩy nhanh} mana mộ / {act|Tích điện} để {act|tăng công} và {act|gây} sát thương phép lên mục tiêu
+- `lang-nha-bac`: Khi tấn công, {act|tăng công} cho nó và {ally|đồng minh} / {act|Gọi} Sói con ra sân
+- `rong-doi-quy`: {act|Phóng} {spell|Hắc hoả} {act|gây} sát thương phép lên {foe|1 kẻ địch}, mỗi lượt tiếp tục {act|gây} sát thương
