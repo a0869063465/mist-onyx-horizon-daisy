@@ -25,7 +25,7 @@ export function DeckRow({ id, kind, count = 1, canAdd = false, onAdd, spare = tr
       onContextMenu={(event) => event.preventDefault()}
     >
       {art ? <span className="dk-row-art" style={{ backgroundImage: `url(${art})` }} /> : null}
-      <span className={`dk-row-badge is-${kind}${monster ? ` is-s${Math.min(5, Math.max(1, monster.stars))}` : ""}`}>
+      <span className={`dk-row-badge is-${kind}${monster ? ` is-s${Math.min(8, Math.max(1, monster.stars))}` : ""}`}>
         {monster ? (
           <>
             <i className="dk-row-star" aria-hidden="true">

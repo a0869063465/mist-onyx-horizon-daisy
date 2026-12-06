@@ -608,7 +608,7 @@ export function MonsterSheet({
                 </span>
               ) : null}
               {tag?.stars ? (
-                <span className={`msheet-tag tag-stars is-s${Math.min(5, Math.max(1, tag.stars))}`}>
+                <span className={`msheet-tag tag-stars is-s${Math.min(8, Math.max(1, tag.stars))}`}>
                   <i className="tag-star" />
                   <b>{tag.stars}</b>
                 </span>

@@ -67,7 +67,7 @@ export function HandPeek({ info, at, onPick, top, onTap }: { info: PeekInfo; at:
           </span>
         ) : null}
         {info.stars ? (
-          <span className={`msheet-tag tag-stars is-s${Math.min(5, Math.max(1, info.stars))}`}>
+          <span className={`msheet-tag tag-stars is-s${Math.min(8, Math.max(1, info.stars))}`}>
             <i className="tag-star" />
             <b>{info.stars}</b>
           </span>

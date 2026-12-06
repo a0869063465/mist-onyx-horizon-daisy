@@ -6956,11 +6956,14 @@ button.watch-back {
   paint-order: stroke fill;
 }
 .tag-stars { --tier: #ffffff; }
+/* Màu sao theo thang sao mới (chủ game 06/12): 1 xanh lá, 2 vàng, 3 cam, 4 đỏ, 5 hồng, 6 tím, 7–8 trắng. */
 .tag-stars.is-s1 { --tier: #46e874; }
-.tag-stars.is-s2 { --tier: #ff9a2e; }
-.tag-stars.is-s3 { --tier: #ff4a3d; }
-.tag-stars.is-s4 { --tier: #c77dff; }
-.tag-stars.is-s5 { --tier: #ffffff; }
+.tag-stars.is-s2 { --tier: #ffd23f; }
+.tag-stars.is-s3 { --tier: #ff9a2e; }
+.tag-stars.is-s4 { --tier: #ff4a3d; }
+.tag-stars.is-s5 { --tier: #ff7ac8; }
+.tag-stars.is-s6 { --tier: #c77dff; }
+.tag-stars.is-s7, .tag-stars.is-s8 { --tier: #ffffff; }
 .tag-stars b {
   color: color-mix(in srgb, var(--tier) 80%, white);
   text-shadow: 0 2px 0 color-mix(in srgb, var(--tier) 45%, black), 0 0 10px var(--tier), 0 0 3px var(--tier);
@@ -7706,10 +7709,12 @@ button.watch-back {
   text-shadow: 0 0 1px #000, 0 0 2px #000, 0 1px 1px #000, 0 0 2px #000, 0 0 7px var(--tier, #ffffff);
 }
 .dk-row-badge.is-s1 { --tier: #46e874; }
-.dk-row-badge.is-s2 { --tier: #ff9a2e; }
-.dk-row-badge.is-s3 { --tier: #ff4a3d; }
-.dk-row-badge.is-s4 { --tier: #c77dff; }
-.dk-row-badge.is-s5 { --tier: #ffffff; }
+.dk-row-badge.is-s2 { --tier: #ffd23f; }
+.dk-row-badge.is-s3 { --tier: #ff9a2e; }
+.dk-row-badge.is-s4 { --tier: #ff4a3d; }
+.dk-row-badge.is-s5 { --tier: #ff7ac8; }
+.dk-row-badge.is-s6 { --tier: #c77dff; }
+.dk-row-badge.is-s7, .dk-row-badge.is-s8 { --tier: #ffffff; }
 .dk-row-name {
   position: relative;
   z-index: 1;
@@ -13175,9 +13180,12 @@ img.fs-emblem { width: 1.25rem; height: auto; fill: none; stroke: none; }
 .hint-gem { color: #5ab8ff; }
 .hint-sum { color: #f4d27a; }
 .hint-s1 { color: #5be37a; }
-.hint-s2 { color: #ff9a2e; }
-.hint-s3 { color: #ff5a4a; }
-.hint-s4 { color: #b57bff; }
+.hint-s2 { color: #ffd23f; }
+.hint-s3 { color: #ff9a2e; }
+.hint-s4 { color: #ff5a4a; }
+.hint-s5 { color: #ff7ac8; }
+.hint-s6 { color: #b57bff; }
+.hint-s7, .hint-s8 { color: #ffffff; }
 .hint-text .mana-gem { display: inline-block; width: 0.8rem; height: 0.8rem; vertical-align: -0.1em; margin: 0 0.35em; }
 .mark.is-tap { pointer-events: auto; cursor: pointer; padding: 0.35em 0.5em; }
 

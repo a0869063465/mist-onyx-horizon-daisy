@@ -179,7 +179,7 @@ export function CardFace({
         <>
           {hand && !hideStats ? (
             <span
-              className={`pin-stars tag-stars is-s${Math.min(5, Math.max(1, monster.stars))}`}
+              className={`pin-stars tag-stars is-s${Math.min(8, Math.max(1, monster.stars))}`}
               style={{ left: `${spots.stars.x}%`, top: `${spots.stars.y}%`, fontSize: cardText(spots.stars.size) }}
             >
               <i className="tag-star" />

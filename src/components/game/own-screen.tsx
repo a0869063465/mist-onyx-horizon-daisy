@@ -334,7 +334,7 @@ export function OwnBody({
             ))}
           </div>
           {stars ? (
-            <span className={`os-stars tag-stars is-s${Math.min(5, Math.max(1, stars))}`} style={box(652, 668, 138, 70)}>
+            <span className={`os-stars tag-stars is-s${Math.min(8, Math.max(1, stars))}`} style={box(652, 668, 138, 70)}>
               <i className="tag-star" />
               <b>{stars}</b>
             </span>

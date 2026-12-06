@@ -2600,11 +2600,11 @@ function PlayPage() {
       body:
         mine.stars >= STAR_COST.length ? (
           <p>
-            Bạn đã đủ <b className="hint-s4">{STAR_COST.length} sao</b>.
+            Bạn đã đủ <b className="hint-s7">{STAR_COST.length} sao</b>.
           </p>
         ) : (
           <p>
-            <b className="hint-gem">{STAR_COST[mine.stars] - mine.starGems}</b> <i className="mana-gem" aria-hidden="true" /> → <b className={`hint-s${Math.min(4, next)}`}>{next} ★</b>
+            <b className="hint-gem">{STAR_COST[mine.stars] - mine.starGems}</b> <i className="mana-gem" aria-hidden="true" /> → <b className={`hint-s${Math.min(7, next)}`}>{next} ★</b>
           </p>
         ),
     });
