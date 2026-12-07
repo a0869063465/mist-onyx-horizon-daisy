@@ -1,4 +1,4 @@
-// Luật Cổng không gian GX-01 (chủ game 07/12): tự lên sân với "Bộ bài độc nhất", mở cổng cuối lượt chung, Khoá không gian L-05.
+// Luật Cổng không gian GX-01 (chủ game 07/12): tự lên sân với "Bộ bài độc nhất", mở cổng cuối lượt chung, Khoá không gian L-03.
 // Chạy từ thư mục repo: node scripts/gate-rules.mjs
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";

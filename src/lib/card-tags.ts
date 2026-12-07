@@ -203,10 +203,21 @@ export function taggedFor(cardName: string, skillName: string): TaggedSkill | nu
   return Object.keys(own).length === 1 ? own[""] ?? null : null;
 }
 
+/** Lá phép ngoài bộ viết tay (không nằm trong dữ liệu sinh `card-tags-data.ts`, để `gen_tags.py` không ghi đè). Chữ chủ game, chỉ thêm nhãn màu; `spellu` = tên skill hồng gạch chân. */
+const TAGGED_EXTRA_SPELLS: Record<string, TaggedSkill> = {
+  "Cổng không gian GX-01": {
+    lines: [
+      '{act|Tự đưa lên sân, khi} {ally|bộ bài của bạn} là {spell|"Bộ bài độc nhất"},',
+      "{spellu|Mở cổng}: {turn|Mỗi cuối lượt} sẽ {act|bỏ hết} {ally|bài trên tay} {place|về xấp bài}, {act|rút ra} {ally|đúng số đó}.",
+      "{spellu|Khoá không gian L-03}: Bạn được {act|dùng} {turn|tối đa 3 lần} {spell|khoá} trong trận, để {act|giữ} {ally|lá bài trên tay} mà không đưa về cổng.",
+    ],
+  },
+};
+
 /** Lá phép: một đoạn chữ, không chia skill. */
 export function taggedSpell(spellName: string): TaggedSkill | null {
   if (!taggedOn()) return null;
-  return TAGGED_SPELLS[spellName] ?? null;
+  return TAGGED_EXTRA_SPELLS[spellName] ?? TAGGED_SPELLS[spellName] ?? null;
 }
 
 export function taggedParts(line: string): Array<{ text: string; ink?: string }> {

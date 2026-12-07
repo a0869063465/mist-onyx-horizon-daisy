@@ -15480,3 +15480,5 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 .gate-intro-box p { margin: 0; }
 .gate-intro-box p, .gate-intro-ask p { margin: 0; color: #f4f6fb; }
 .gate-intro-ask { margin-top: 0.55rem; text-align: center; }
+:is(.msheet-desc) b.ink-t-spellu { color: #ff4f93; text-decoration: underline; text-underline-offset: 0.15em; }
+.gate-intro-box .tagged-body { margin-top: 0; }

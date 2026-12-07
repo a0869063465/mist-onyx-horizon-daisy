@@ -17840,7 +17840,7 @@ function trimGate(player: Player): Player {
   return { ...player, gate: { ...gate, held, freed: freed?.length ? freed : undefined } };
 }
 
-/** Lá trên tay khoá được bằng Khoá không gian L-05 (giao diện: icon khoá hiện khi kéo lá này lên). */
+/** Lá trên tay khoá được bằng Khoá không gian L-03 (giao diện: icon khoá hiện khi kéo lá này lên). */
 export function gateLockable(state: Duel, side: Side, id: string): boolean {
   const player = state.players[side];
   if (state.winner !== null || player.env !== GATE_CARD || !player.gate || gateSpared(id)) return false;
@@ -17855,7 +17855,7 @@ export function gateLocked(player: Player, id: string): boolean {
 }
 
 /**
- * Khoá không gian L-05: bấm icon khoá = khoá lá (tốn 1 lần), bấm lại = mở. Mở rồi khoá lại đúng lá đó trước lần mở cổng
+ * Khoá không gian L-03: bấm icon khoá = khoá lá (tốn 1 lần), bấm lại = mở. Mở rồi khoá lại đúng lá đó trước lần mở cổng
  * kế thì không tốn. Không tốn mana, không tính hành động, không chuyển lượt (Claude hiểu, CHỜ chủ game).
  */
 export function toggleGateLock(state: Duel, side: Side, id: string): Duel {
@@ -17865,12 +17865,12 @@ export function toggleGateLock(state: Duel, side: Side, id: string): Duel {
   const name = monsterCard(id)?.name ?? spellCard(id)?.name ?? "lá bài";
   if (gate.held.includes(id)) {
     const next: Player = { ...player, gate: { ...gate, held: gate.held.filter((at) => at !== id), freed: [...(gate.freed ?? []), id] } };
-    return note(patch({ ...state, seq: state.seq + 1 }, side, next), `Khoá không gian L-05: ${sideName(side)} mở khoá ${name}.`, "info");
+    return note(patch({ ...state, seq: state.seq + 1 }, side, next), `Khoá không gian L-03: ${sideName(side)} mở khoá ${name}.`, "info");
   }
   const free = Boolean(gate.freed?.includes(id));
   const freed = gate.freed?.filter((at) => at !== id);
   const next: Player = { ...player, gate: { left: free ? gate.left : gate.left - 1, held: [...gate.held, id], freed: freed?.length ? freed : undefined } };
-  return note(patch({ ...state, seq: state.seq + 1 }, side, next), `Khoá không gian L-05: ${sideName(side)} khoá ${name}.`, "info");
+  return note(patch({ ...state, seq: state.seq + 1 }, side, next), `Khoá không gian L-03: ${sideName(side)} khoá ${name}.`, "info");
 }
 
 /**

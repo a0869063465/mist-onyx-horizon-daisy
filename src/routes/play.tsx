@@ -10,7 +10,8 @@ import { AegisBreak, AegisHold, HolyBlast, HolyHold, BoltBurst, BoomBlast, BuffB
 import { ArenaFx } from "@/components/game/arena-fx";
 import { artSrc, fakeMonsterCard, FORMS, GATE_CARD, isStill, MONSTERS, monsterCard, SPELLS, SPRING, SPRING_WORN, TOME, TOME_WORN, spellCard, spellCard as spellCardOf, spellSrc, type MonsterCard } from "@/lib/catalog";
 import { askLabel, attackLabel, chipLabel, MONSTER_CHIPS } from "@/lib/card-edits";
-import { askTagged } from "@/lib/card-tags";
+import { askTagged, taggedSpell } from "@/lib/card-tags";
+import { TaggedBody } from "@/components/game/tagged-text";
 import { aimTorch, lightTorch, type TorchBox, type TorchState } from "@/lib/torch";
 import { blueStart, boardAspect, boardCut, boardRatio, byBoard, planCut, redEnd, rh, ry, sameCut, setBoardCut, NO_CUT, type BoardCut } from "@/lib/board-cut";
 import { fieldBindsFor } from "@/lib/field-chips";
@@ -752,13 +753,6 @@ function askInk(text: string) {
     </p>
   );
 }
-
-/** Chữ lá Cổng không gian GX-01 (chữ chủ game, chỉ thêm nhãn màu vai trò) cho màn giới thiệu. */
-const GATE_INTRO_LINES = [
-  '{act|Tự đưa lên sân, khi} {ally|bộ bài của bạn} là {spell|"Bộ bài độc nhất"},',
-  "{spell|Mở cổng}: {turn|Mỗi cuối lượt} sẽ {act|bỏ hết} {ally|bài trên tay} {place|về xấp bài}, {act|rút ra} {ally|đúng số đó}.",
-  "{spell|Khoá không gian L-05}: Bạn được {act|dùng} {turn|tối đa 3 lần} {spell|khoá} trong trận, để {act|giữ} {ally|lá bài trên tay} mà không đưa về cổng.",
-];
 
 const TEST_DUEL_KEY = "clash-test-duel";
 /** Bất khả xâm phạm: clip dựng chạy trễ chừng này (ms) sau lúc nhận, để hồi máu chạy trước. */
@@ -8056,7 +8050,7 @@ function PlayPage() {
         setFuseChoice({ index, opts, at: 0 });
       } });
     }
-    // Khoá không gian L-05 (Cổng không gian GX-01, chủ game 07/12): kéo lá lên thì hiện thêm nút Khoá cuối hàng, bấm = khoá
+    // Khoá không gian L-03 (Cổng không gian GX-01, chủ game 07/12): kéo lá lên thì hiện thêm nút Khoá cuối hàng, bấm = khoá
     // (icon hồng), bấm lại = mở. Lá do quái tạo và lá hết lần khoá thì không hiện.
     if (gateLockable(duel, viewer, held.id)) {
       const locked = gateLocked(you, held.id);
@@ -10041,10 +10035,11 @@ function PlayPage() {
             body={
               <>
                 <img className="gate-intro-art" src={spellSrc(GATE_CARD)} alt="" draggable={false} />
-                <div className="gate-intro-box">
-                  {GATE_INTRO_LINES.map((line, at) => (
-                    <span key={at}>{askInk(line)}</span>
-                  ))}
+                <div className="gate-intro-box msheet-desc">
+                  {(() => {
+                    const tagged = taggedSpell("Cổng không gian GX-01");
+                    return tagged ? <TaggedBody lines={tagged.lines} notes={tagged.notes} /> : null;
+                  })()}
                 </div>
                 <div className="gate-intro-ask">{askInk(tr("Bạn đã nắm rõ luật của môi trường chưa?"))}</div>
               </>

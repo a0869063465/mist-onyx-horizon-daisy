@@ -1672,7 +1672,7 @@ const GATE_SPELLS: SpellCard[] = [
     id: GATE_CARD,
     name: "Cổng không gian GX-01",
     gems: 0,
-    effect: "Tự đưa lên sân, khi bộ bài của bạn là \"Bộ bài độc nhất\",\nMở cổng: Mỗi cuối lượt sẽ bỏ hết bài trên tay về xấp bài, rút ra đúng số đó.\nKhoá không gian L-05: Bạn được dùng tối đa 3 lần khoá trong trận, để giữ lá bài trên tay mà không đưa về cổng.",
+    effect: "Tự đưa lên sân, khi bộ bài của bạn là \"Bộ bài độc nhất\",\nMở cổng: Mỗi cuối lượt sẽ bỏ hết bài trên tay về xấp bài, rút ra đúng số đó.\nKhoá không gian L-03: Bạn được dùng tối đa 3 lần khoá trong trận, để giữ lá bài trên tay mà không đưa về cổng.",
     env: true,
     picture: "spell:cong-khong-gian-gx-01",
   },
