@@ -12991,6 +12991,7 @@ function BoardSlot({
           {mon.preyAim ? <i>{mon.preyKind === "spell" ? "Phép" : mon.preyKind === "tru" ? "Chuẩn" : "Vật"}</i> : null}
         </span>
         )}
+        {mon.capped && !mask && mon.cardId !== "mu" && !veil && !decoy ? <img className="hat-mark" src="/ui/mu-icon.webp?v=1" alt="" draggable={false} /> : null}
         {debuffTip ? (
           <span className="debuff-tip" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); setDebuffTip(null); }}>
             <b>{tr(tipOf(debuffTip.id).name)}</b>
