@@ -214,7 +214,8 @@ function lines(at: SkillAt): string[] {
     case "loi-nguyen-cua-rong": {
       const each = blow(mon, { phys: 0, spell: 0, tru: num(t, /(\d+)\s*sát thương chuẩn/, 2) }, false).tru;
       const plus = mon?.skillUp ?? 0;
-      return [`Gây ${each} sát thương chuẩn lên mọi quái địch`, ...(plus > 0 ? [`Mục tiêu chọn chịu thêm ${plus}`] : [])];
+      // Chờ duyệt (Claude đề xuất 07/12): chữ lá mới là chữ chủ game, dòng tóm tắt do Claude viết.
+      return [`Gây ${each} sát thương chuẩn lên mọi quái địch cùng hàng với quái được chọn`, `Vô hiệu hoá môi trường của đối thủ trong ${num(t, /trong\s*(\d+)\s*lượt/, 4)} lượt`, ...(plus > 0 ? [`Mục tiêu chọn chịu thêm ${plus}`] : [])];
     }
     case "thien-than-be-nho":
       if (name === "Tinh linh bé nhỏ") return ["Tạo lá chắn cho đồng minh đầu tiên lao ra chặn đòn hộ cô"];

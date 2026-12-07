@@ -189,6 +189,8 @@ function write(store: Store) {
 }
 
 const STALE_SKILLS: Array<[string, string]> = [
+  // Lời nguyền của rồng đổi Địa ngục lửa 07/12: chỉ 1 hàng + vô hiệu môi trường đối thủ.
+  ["loi-nguyen-cua-rong", "lên mọi quái địch. Không trúng người chơi"],
   // Lang Nha Bạc đổi luật 07/12: Trăng tròn không tốn mana, chỉ trong lượt; Thủ lĩnh 1 mana.
   ["lang-nha-bac", "thì tiêu hao 1 mana"],
   ["lang-nha-bac", "(phép chậm): 2 mana"],
