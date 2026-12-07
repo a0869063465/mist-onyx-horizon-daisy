@@ -52,11 +52,11 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Rồng canh pháo đài",
     "stars": 3,
     "gems": 0,
-    "skill": "__**Lộ diện**__: \nTiêu hao 0 mana để làm lộ diện tất cả quái thú dự bị của đối thủ.\n\n__**Hoả cầu**__: \nTiêu hao 1 mana phóng cầu lửa, giảm 1 thủ phép và gây 3 sát thương phép lên 1 kẻ địch hoặc người chơi.",
+    "skill": "__**Lộ diện**__: \nTiêu hao 0 mana để làm lộ diện tất cả quái thú trên tay của đối thủ.\n\n__**Hoả cầu**__: \nTiêu hao 1 mana phóng cầu lửa, giảm 2 thủ phép và gây 2 sát thương phép lên 1 kẻ địch hoặc người chơi.",
     "atk": 4,
     "def": 1,
     "mdef": 2,
-    "hp": 5,
+    "hp": 4,
     "art": "rong-hoa"
   },
   {

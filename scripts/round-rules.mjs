@@ -1229,13 +1229,13 @@ test("luật 0.2: Vãy phá giáp trừ 2 thủ TRƯỚC rồi mới tính sát 
   assert.equal(at(done, 1, 0).hp, 7, `4 công vào thủ 3 - 2 = 1 → 3 sát thương | ${done.live}`);
 });
 
-test("luật 0.2: Hoả cầu giảm 1 thủ phép TRƯỚC rồi mới gây sát thương phép", () => {
-  let s = board({ 0: ["rong-phun-hoa-cau"] }, { 0: ["khong-lo-mot-mat", { atk: 0, def: 0, mdef: 2, hp: 10, maxHp: 10 }] });
+test("luật 0.2: Hoả cầu giảm 2 thủ phép TRƯỚC rồi mới gây sát thương phép (chủ game 07/12: 2 thủ phép, 2 sát thương)", () => {
+  let s = board({ 0: ["rong-phun-hoa-cau"] }, { 0: ["khong-lo-mot-mat", { atk: 0, def: 0, mdef: 3, hp: 10, maxHp: 10 }] });
   s = { ...s, players: s.players.map((p) => ({ ...p, orb: 3 })) };
   let next = D.useSkill(s, uid(s, 0, 0), uid(s, 1, 0), 1);
   for (let i = 0; i < 3 && next.step === "respond"; i++) next = D.passResponse(next);
   assert.equal(at(next, 1, 0).mdef, 1, next.live);
-  assert.equal(at(next, 1, 0).hp, 8, `3 phép vào thủ phép 2 - 1 = 1 → 2 sát thương | ${next.live}`);
+  assert.equal(at(next, 1, 0).hp, 9, `2 phép vào thủ phép 3 - 2 = 1 → 1 sát thương | ${next.live}`);
 });
 
 const FOG = (s, side) => ({ ...s, players: s.players.map((p, i) => (i === side ? { ...p, env: H.FOG_ENV } : p)) });

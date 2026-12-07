@@ -469,6 +469,8 @@ export type Duel = {
   impHit?: { id: number; uid: string; side: Side; target: string | null; dealt: number; magic: boolean } | null;
   /** Trăng tròn vừa kích (Lang Nha Bạc `uid`, các đồng minh được +1 `allies`), cho trang trận chạy hiệu ứng buff. */
   moonRise?: { id: number; uid: string; allies: string[] } | null;
+  /** Lộ diện của Rồng canh pháo đài (chủ game 07/12): `side` bên dùng, `uid` con rồng, `n` số quái trên tay đối thủ lúc đó. */
+  peekRise?: { id: number; side: Side; uid: string; n: number } | null;
   /** Ban phước của Thánh tinh linh vừa kích (`uid` = quái được phước, `fairy` = Thánh tinh linh), cho video buff vòng cam. */
   boonRise?: { id: number; uid: string; fairy: string } | null;
   /** Kiếm tiên: Kiếm sĩ tiên tộc vừa nhận công cộng thêm từ phần hồi dư (cho hiệu ứng buff). */
@@ -12269,8 +12271,12 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
     if (!paid) return note(state, cost === 1 ? "Cần 1 gem." : `Cần ${cost} gem.`);
     const yourField = paid.field.map((unit) => (unit?.uid === uid ? { ...unit, dim: true } : unit));
     let next = pingStars(patch(state, side, { ...paid, field: yourField }), side, before, paid.stars);
-    if (state.mode !== "ai" || side === 0) next = { ...next, glimpse: them.reserve.map((card) => card.id) };
-    return note(next, `${castName(mon.cardId, skillIndex)} quái dự bị.`);
+    // Lộ diện (chủ game 07/12): cơ chế giữ (lộ quái trên tay đối thủ), đổi cách hiện: lật ngửa vĩnh viễn như Con mắt thấu
+    // sự thật (`Player.shown`, tới khi rời tay; quái rút sau vẫn úp), áp như nhau cho cả hai phe. Bỏ bảng xem 1 lần (`glimpse`).
+    const enemy = next.players[foe];
+    next = patch(next, foe, { ...enemy, shown: peekShown(enemy) });
+    next = { ...next, peekRise: { id: (state.peekRise?.id ?? 0) + 1, side, uid, n: enemy.reserve.length } };
+    return note(next, `${castName(mon.cardId, skillIndex)}: lật ngửa ${enemy.reserve.length} quái thú trên tay đối thủ.`);
   }
   if (mon.cardId === "ga-he-dang-so") {
     if (skillIndex === 0) {
@@ -14723,9 +14729,9 @@ export function aiStep(state: Duel): Duel {
     const cast = progress(state, useSkill(state, clown.uid, null, 0));
     if (cast) return cast;
   }
-  const peeked = state.log.some((line) => line.includes("làm lộ quái dự bị"));
+  const peeked = hiddenMonsters(foe) === 0;
   const dragon = ready.find((mon) => mon.cardId === "rong-phun-hoa-cau");
-  if (threats.length === 0 && dragon && !peeked && me.orb >= Math.max(skillManaCost(dragon.cardId), 2) && canTargetFoe(state) && foe.reserve.length > 0 && ready.length > 1) {
+  if (threats.length === 0 && dragon && !peeked && me.orb >= Math.max(skillManaCost(dragon.cardId), 2) && canTargetFoe(state) && ready.length > 1) {
     const cast = progress(state, declareSkill(state, dragon.uid, null, 0));
     if (cast) return cast;
   }
@@ -17418,6 +17424,34 @@ function trimShown(player: Player): Player {
   }
   if (shown.length === player.shown.length) return player;
   return { ...player, shown: shown.length ? shown : undefined };
+}
+
+/** Lộ diện: thêm vào `shown` mọi quái trên tay chưa lật (giữ các lá đã lật trước đó). */
+function peekShown(player: Player): string[] | undefined {
+  const seen = shownCounts(player);
+  const shown = [...(trimShown(player).shown ?? [])];
+  for (const held of player.reserve) {
+    const n = seen.get(held.id) ?? 0;
+    if (n > 0) seen.set(held.id, n - 1);
+    else shown.push(held.id);
+  }
+  return shown.length ? shown : undefined;
+}
+
+/** Số quái trên tay bên này còn úp (Lộ diện chưa lật / Con mắt chưa lật). Lá phép lật trước đó được trừ trước. */
+function hiddenMonsters(player: Player): number {
+  const seen = shownCounts(player);
+  for (const id of player.hand) {
+    const n = seen.get(id) ?? 0;
+    if (n > 0) seen.set(id, n - 1);
+  }
+  let left = 0;
+  for (const held of player.reserve) {
+    const n = seen.get(held.id) ?? 0;
+    if (n > 0) seen.set(held.id, n - 1);
+    else left += 1;
+  }
+  return left;
 }
 
 /** Số bản mỗi id trên tay bên này mà đối thủ đang thấy mặt (giao diện dùng để hiện mặt lá). */
