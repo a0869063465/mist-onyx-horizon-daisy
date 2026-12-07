@@ -6,7 +6,7 @@ import { CardFace, cardText } from "@/components/game/card-face";
 import { CopyText } from "@/components/game/copy-text";
 import { plainCopy } from "@/lib/copy-mark";
 import { Painted } from "@/components/game/painted";
-import { AegisBreak, AegisHold, HolyBlast, HolyHold, BoltBurst, BoomBlast, BuffBlast, DisarmBlast, BlazeBlast, FireBurst, FlareBlast, FOG_MS, FogWipe, HealBlast, LaserBeam, Spectacle, WaterBurst } from "@/components/game/spectacle";
+import { AegisBreak, AegisHold, HolyBlast, HolyHold, BoltBurst, BoomBlast, BuffBlast, StarBlast, DisarmBlast, BlazeBlast, FireBurst, FlareBlast, FOG_MS, FogWipe, HealBlast, LaserBeam, Spectacle, WaterBurst } from "@/components/game/spectacle";
 import { ArenaFx } from "@/components/game/arena-fx";
 import { artSrc, fakeMonsterCard, FORMS, GATE_CARD, isStill, MONSTERS, monsterCard, SPELLS, SPRING, SPRING_WORN, TOME, TOME_WORN, spellCard, spellCard as spellCardOf, spellSrc, type MonsterCard } from "@/lib/catalog";
 import { askLabel, attackLabel, chipLabel, MONSTER_CHIPS } from "@/lib/card-edits";
@@ -314,6 +314,9 @@ import {
   TRAP_CARD,
   blockLockChoices,
   releaseReady,
+  MIND_CARD,
+  mindReady,
+  mindPicks,
   PLATE_BEAST,
 } from "@/lib/duel";
 import { queueRuns, reachOf, settle, type Reach } from "@/lib/preview";
@@ -565,7 +568,7 @@ function floaterStyle(item: Floater) {
 }
 type Fall = { floater: Floater; side: Side; index: number; mon: FieldMon; hold?: number; laser?: boolean };
 type Linger = { id: number; side: Side; index: number; mon: FieldMon; fading?: boolean };
-type Motion = { pops: string[]; lunges: string[]; hits: string[] };
+type Motion = { pops: string[]; lunges: string[]; hits: string[]; glides?: Record<string, { dx: number; dy: number }> };
 type Burst = { id: number; tone: "spell" | "heal"; text: string };
 
 /**
@@ -1205,13 +1208,14 @@ function boomLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: 
   return null;
 }
 
-const SLOW_SPELLS = new Set(["giai-thoat-linh-hon", "sam-set-tan-the", "huy-diet", "soi-xich-dia-nguc", "phan-nguyen", "mua-ma-thuat", "thanh-guom-anh-sang", "thu-hoi-quai-thu", "ke-dao-mo", "mu-ma-phap"]);
-const SLOW_AIM = new Set(["soi-xich-dia-nguc", "huy-diet", "phan-nguyen"]);
+const SLOW_SPELLS = new Set(["giai-thoat-linh-hon", "sam-set-tan-the", "huy-diet", MIND_CARD, "soi-xich-dia-nguc", "phan-nguyen", "mua-ma-thuat", "thanh-guom-anh-sang", "thu-hoi-quai-thu", "ke-dao-mo", "mu-ma-phap"]);
+const SLOW_AIM = new Set(["soi-xich-dia-nguc", "huy-diet", "phan-nguyen", MIND_CARD]);
 /** Phép có mục tiêu (chủ game 03/11, V8B): the side whose monsters it picks; kéo lá hay bấm Use rồi rê, mục tiêu dùng
  *  được sáng neon như chọn skill. Phản nguyền and Hộp ma thuật pick an ally first, then an enemy. */
 const SPELL_AIMS: Record<string, "foe" | "ally"> = {
   "soi-xich-dia-nguc": "foe",
   "huy-diet": "foe",
+  [MIND_CARD]: "foe",
   "sung-loi-pha": "ally",
   "giap-co-khi": "ally",
   "co-may-thoi-gian": "ally",
@@ -1618,6 +1622,8 @@ function slowUsable(id: string, duel: Duel, viewer: Side) {
   const foes = foeAlive(duel, viewer);
   if (id === "soi-xich-dia-nguc" || id === "thanh-guom-anh-sang" || id === "huy-diet") return open && foes;
   if (id === "sam-set-tan-the") return open && foes;
+  // Tẩy não (chủ game 06/12): chỉ sáng khi có quái đối thủ đủ mana và còn chỗ cùng hàng.
+  if (id === MIND_CARD) return mindReady(duel, viewer);
   if (id === "phan-nguyen") return open && foes && you.field.some((mon) => mon && harmShift(mon));
   return true;
 }
@@ -1787,6 +1793,7 @@ function showEffects(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: 
   const pops: string[] = [];
   const lunges: string[] = [];
   const hits: string[] = [];
+  const glides: Record<string, { dx: number; dy: number }> = {};
   const riderSkill = next.skill?.id === "ky-si-cuoi-rong" && next.skill.hits && next.skill.vols && next.skill.hits.length === next.skill.vols.length ? next.skill : null;
   const riderIds = new Set(riderSkill?.hits ?? []);
   const bomb = next.skill?.id === "may-nem-bom-hinh-nhen" ? next.skill : null;
@@ -1832,7 +1839,16 @@ function showEffects(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: 
       const was = before.field[index];
       const now = after.field[index];
       const spot = SLOT_POS[screenSide(side, viewer)][index];
-      if (!was && now && !now.lurk) pops.push(`${side}-${index}`);
+      // Tê giác bé con tiến hoá lên hàng trước (chủ game 06/12): cùng một quái đổi ô, không tính là chết rồi triệu hồi,
+      // mà trượt từ ô cũ sang ô mới.
+      const strider = (mon: FieldMon | null | undefined, other: Duel["players"][Side]) => Boolean(mon && mon.cardId === "te-giac-be-con" && other.field.some((unit, at) => at !== index && unit?.uid === mon.uid));
+      const glideFrom = !was && now && strider(now, before) ? before.field.findIndex((unit) => unit?.uid === now.uid) : -1;
+      const glideTo = was && !now && strider(was, after);
+      if (glideFrom >= 0) {
+        const from = SLOT_BOX[screenSide(side, viewer)][glideFrom];
+        const to = SLOT_BOX[screenSide(side, viewer)][index];
+        if (from && to) glides[`${side}-${index}`] = { dx: ((from.x + from.w / 2 - (to.x + to.w / 2)) / to.w) * 100, dy: ((from.y + from.h / 2 - (to.y + to.h / 2)) / to.h) * 100 };
+      } else if (!was && now && !now.lurk) pops.push(`${side}-${index}`);
       if (was && now && now.uid === was.uid && now.hp !== was.hp) {
         const delta = now.hp - was.hp;
         const beam = delta < 0 ? laserOf(`mon:${was.uid}`) : undefined;
@@ -1871,7 +1887,7 @@ function showEffects(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: 
         if (gain > 0) floaters.push({ id: floaterSeq++, x: spot.x, y: spot.y, text: `+${gain}`, heal: true, spot: where, buff: true });
       }
       if (was && now && now.uid === was.uid && (now.chain ?? 0) > (was.chain ?? 0)) hits.push(now.uid);
-      if (was && !now && !(next.fx !== prev.fx && /Thu hồi quái/.test(next.live))) {
+      if (was && !now && !glideTo && !(next.fx !== prev.fx && /Thu hồi quái/.test(next.live))) {
         const said = next.fx !== prev.fx ? next.live : "";
         const beam = laserOf(`mon:${was.uid}`);
         const clockKill = next.fx !== prev.fx && side !== next.turn && /cường hoá và tiêu diệt|quét cả sân/.test(next.live);
@@ -1923,8 +1939,8 @@ function showEffects(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: 
       floaters.push({ id: floaterSeq++, x: point.x, y: point.y, text: `-${n}`, heal: false, spot: point.spot, delay: beats[index + 1] === id ? 0 : 1.12 });
     });
   }
-  if (!shake && !burst && floaters.length === 0 && falls.length === 0 && pops.length === 0 && lunges.length === 0) return null;
-  return { shake, floaters, falls, burst, motion: { pops, lunges, hits } satisfies Motion };
+  if (!shake && !burst && floaters.length === 0 && falls.length === 0 && pops.length === 0 && lunges.length === 0 && Object.keys(glides).length === 0) return null;
+  return { shake, floaters, falls, burst, motion: { pops, lunges, hits, glides } satisfies Motion };
 }
 
 function fieldLook(mon: FieldMon, stars: number): { name: string; text: string; hot?: string } {
@@ -2322,7 +2338,7 @@ function PlayPage() {
   const [reviveAsk, setReviveAsk] = useState<{ index: number } | null>(null);
   const [prismAsk, setPrismAsk] = useState<{ index: number } | null>(null);
   const [transformAsk, setTransformAsk] = useState<{ index: number } | null>(null);
-  /** Nghi thức của Nhà ảo thuật bóng tối (chủ game 04/12): bảng chọn 2 quái 1–2 sao để hiến tế. */
+  /** Nghi thức của Nhà ảo thuật bóng tối (chủ game 04/12): bảng chọn 2 quái 1–3 sao để hiến tế. */
   const [chaosAsk, setChaosAsk] = useState<{ uid: string } | null>(null);
   const [hatOut, setHatOut] = useState<{ uid: string } | null>(null);
   /** Nhà ảo thuật hỗn mang xuống sân (chủ game 04/12): `early` = hiến tế thêm ở số 1 (quái hiến + quái địch dùng Liên hoàn hắc thuật); `slot` = ô đang bay xuống. */
@@ -2618,6 +2634,8 @@ function PlayPage() {
   const scratch = useRef<Scratch>(freshScratch());
   const matchRef = useRef<{ id: string; startedAt: number; decks: OpeningDecks | null; machine?: string | null; saved: boolean } | null>(null);
   const starTimer = useRef(0);
+  const gemTimer = useRef(0);
+  const [gemUp, setGemUp] = useState(false);
   // Lá bốc bay từ xấp lên tay (chủ game 30/10).
   const [flights, setFlights] = useState<DrawFlight[]>([]);
   // Hiệu ứng xáo bài: số lần xấp mình / xấp địch vừa bị xáo; đổi bài đầu trận thì chờ bảng đóng mới xáo (chủ game 26/11).
@@ -3728,13 +3746,36 @@ function PlayPage() {
       }
     }
     const rose = ([0, 1] as Side[]).find((side) => duel.players[side].stars > prev.players[side].stars);
+    // Lên sao của mình (chủ game 06/12, cách A): loé mana mộ trước (STAR_LEAD ms), rồi mới video xoáy + số sao cam.
+    const mineRose = rose === viewerNow && !quiet && !tutorial && duel.players[viewerNow].stars > prev.players[viewerNow].stars;
+    const STAR_LEAD = 600;
     if (rose !== undefined) {
-      setStarFlash(rose);
       window.clearTimeout(starTimer.current);
-      starTimer.current = window.setTimeout(() => setStarFlash(null), 3500);
+      const lit = () => {
+        setStarFlash(rose);
+        starTimer.current = window.setTimeout(() => setStarFlash(null), 3500);
+      };
+      if (mineRose) starTimer.current = window.setTimeout(lit, STAR_LEAD);
+      else lit();
     }
     if (duel.winner !== null && prev.winner === null && !(!tutorial && !trial && (duel.mode === "ai" || duel.mode === "net"))) playCue(duel.winner === viewerNow ? "win" : "lose");
-    if (rose !== undefined) playCue("star");
+    // Lên sao (chủ game 06/12): CHỈ của mình, thay cả hình lẫn tiếng bíp bằng video xoáy (mỗi sao một lần); sao đối thủ giữ bíp cũ.
+    // Mana mộ tăng mà chưa đủ lên sao thì chỉ chớp phần mana mộ.
+    const starsGot = duel.players[viewerNow].stars - prev.players[viewerNow].stars;
+    if (rose !== undefined && !(rose === viewerNow && !quiet && !tutorial && starsGot > 0)) playCue("star");
+    if (!quiet && !tutorial && starsGot > 0) {
+      const layout = board.marks;
+      const x = (layout.youStars.x + layout.youGems.x) / 2;
+      const y = layout.youStars.y;
+      setGemUp(true);
+      window.clearTimeout(gemTimer.current);
+      gemTimer.current = window.setTimeout(() => setGemUp(false), 1300);
+      for (let n = 0; n < Math.min(starsGot, 3); n += 1) window.setTimeout(() => emitFx({ t: "starUp", x, y }), STAR_LEAD + n * 900);
+    } else if (!quiet && !tutorial && duel.players[viewerNow].starGems > prev.players[viewerNow].starGems) {
+      setGemUp(true);
+      window.clearTimeout(gemTimer.current);
+      gemTimer.current = window.setTimeout(() => setGemUp(false), 1300);
+    }
     // Đổi bài đầu trận (chủ game 05/12): lá bị thay khỏi tay không phải phép đã dùng, nên không kêu âm của phép (khống chế, phản đòn…).
     const spent = prev.opener ? "" : spentSpell(prev, duel);
     // K2 (chủ game 14/11): kỹ năng đã chờ trong chuỗi vừa được thông qua (cả hai bỏ qua): quái dùng nó tụ sáng tại chỗ, giật về
@@ -5027,7 +5068,7 @@ function PlayPage() {
       else setBurst(flare);
       window.setTimeout(() => setBurst((current) => (current?.id === flare.id ? null : current)), 1600 + pre);
     }
-    if (shown.motion.pops.length || shown.motion.lunges.length || shown.motion.hits.length) {
+    if (shown.motion.pops.length || shown.motion.lunges.length || shown.motion.hits.length || Object.keys((shown.motion as Motion).glides ?? {}).length) {
       // Lá bị tông giật lúc đòn chạm, không giật trước.
       const late = rammed ? LAND_MS + pre : pre;
       if (late) window.setTimeout(() => wave.current === token && setMotion(shown.motion), late);
@@ -6346,6 +6387,7 @@ function PlayPage() {
     const cards = duel.players[viewer].hand.length;
     each(aims === "foe" ? foeSide : viewer, (mon) => {
       if (id === "soi-xich-dia-nguc" || id === "huy-diet") return true;
+      if (id === MIND_CARD) return mindPicks(duel, viewer).includes(mon.uid);
       if (id === "sung-loi-pha") return hornFit(mon.cardId);
       if (id === "phuc-kich") return ambushReady(mon);
       if (id === "qua-trung-thien-su") return eggAllies(duel, viewer).includes(mon.uid);
@@ -6919,10 +6961,14 @@ function PlayPage() {
       }
       if (!mine || hit?.closest(".hand") || hit?.closest(".face-pile")) return;
       const uid = slotEl?.dataset.uid || "";
-      if (payload.spellId === "soi-xich-dia-nguc" || payload.spellId === "huy-diet") {
+      if (payload.spellId === "soi-xich-dia-nguc" || payload.spellId === "huy-diet" || payload.spellId === MIND_CARD) {
         const marked = slotEl && owner !== viewer ? foe.field.find((mon) => mon?.uid === uid) ?? null : null;
         if (!marked) {
           holdNotice("Chọn một quái đối thủ.");
+          return;
+        }
+        if (payload.spellId === MIND_CARD && !mindPicks(duel, viewer, Boolean(you.tolls?.[payload.index])).includes(marked.uid)) {
+          holdNotice("Không tẩy não được quái này: thiếu mana hoặc sân bạn hết chỗ ở hàng của nó.");
           return;
         }
         apply(castSpell(duel, payload.index, marked.uid));
@@ -7641,6 +7687,17 @@ function PlayPage() {
       }
       return;
     }
+    if (aim?.kind === "spell" && aim.spellId === MIND_CARD) {
+      if (side !== viewer) {
+        if (!mindPicks(duel, viewer, Boolean(you.tolls?.[aim.index])).includes(mon.uid)) {
+          holdNotice("Không tẩy não được quái này: thiếu mana hoặc sân bạn hết chỗ ở hàng của nó.");
+          return;
+        }
+        apply(castSpell(duel, aim.index, mon.uid));
+        setAim(null);
+      }
+      return;
+    }
     if (aim?.kind === "spell" && side !== viewer) {
       apply(castSpell(duel, aim.index, mon.uid));
       setAim(null);
@@ -7785,7 +7842,7 @@ function PlayPage() {
   const marksView = [
     ["foeHp", laserHp[`face:${foeSide}`] ?? hpHold[`face:${foeSide}`] ?? heldHp(foeSide) ?? foe.hp, ""],
     ["foeOrb", (tutView?.foeOrb ?? foe.orb) + (drainHold?.orb && drainHold.side !== viewer ? 1 : 0), ""],
-    ["foeFlask", Math.min(1, foe.flask), "bình"],
+    ["foeFlask", Math.min(2, foe.flask), "bình"],
     ["foeStars", foe.stars, "sao"],
     ["foeGems", foe.starGems + (drainHold?.gems && drainHold.side !== viewer ? 1 : 0), "thừa"],
     // Xấp bài úp bên đỏ (tấm in 3 lá) ghi số lá còn trong xấp của đối thủ; số lá trên tay họ ở chính giữa khay để bài
@@ -7794,7 +7851,7 @@ function PlayPage() {
     ["foeReserve", foe.reserve.length + foe.hand.length, "lá"],
     ["youHp", laserHp[`face:${viewer}`] ?? hpHold[`face:${viewer}`] ?? heldHp(viewer) ?? you.hp, ""],
     ["youOrb", (tutView?.youOrb ?? you.orb) + (drainHold?.orb && drainHold.side === viewer ? 1 : 0), ""],
-    ["youFlask", Math.min(1, you.flask), "bình"],
+    ["youFlask", Math.min(2, you.flask), "bình"],
     ["youStars", tutView?.youStars ?? you.stars, "sao"],
     ["youGems", (tutView?.youGems ?? you.starGems) + (drainHold?.gems && drainHold.side === viewer ? 1 : 0), "thừa"],
   ] as const;
@@ -9234,7 +9291,7 @@ function PlayPage() {
           <PickPanel
             key={`rite:${chaosAsk.uid}`}
             title="Nghi thức"
-            sub="Chọn 2 quái thú 1–2 sao để hiến tế, ít nhất 1 quái 1 sao"
+            sub="Chọn 2 quái thú 1–3 sao để hiến tế, ít nhất 1 quái 1 sao"
             cards={offers.map((key): PickCard => {
               const onField = key.startsWith("f:");
               const mon = onField ? you.field.find((unit) => unit?.uid === key.slice(2)) : null;
@@ -9591,7 +9648,7 @@ function PlayPage() {
           const seen = hpSide !== null && sight ? sight.hp[hpSide] : null;
           const shift = seen !== null && hpSide !== null ? seen - duel.players[hpSide].hp : 0;
           return (
-            <div key={key} data-tut={key} onClick={(key === "youGems" || key === "youStars") && !tutorial && !replay ? starGapHint : undefined} className={`mark${(key === "youGems" || key === "youStars") && !tutorial && !replay ? " is-tap" : ""}${orbKey ? " is-orb" : ""}${starLit ? " is-star" : ""}${orbKey && sigilGlow !== null && ((sigilGlow === viewer && key === "youOrb") || (sigilGlow !== viewer && key === "foeOrb")) ? " is-sigil" : ""}${drainBlink && (key === (drainBlink.side === viewer ? "youOrb" : "foeOrb") ? drainBlink.orb : key === (drainBlink.side === viewer ? "youGems" : "foeGems") ? drainBlink.gems : false) ? " is-drain" : ""}${COUNT_MARKS.includes(key) ? " is-count" : ""}${shift < 0 ? " is-loss" : shift > 0 ? " is-gain" : ""}`} style={{ left: `${marks[key].x}%`, top: `${marks[key].y}%`, fontSize: `calc(${marks[key].size * markScale(key)} * var(--cqmin))`, color: shift ? undefined : color }}>
+            <div key={key} data-tut={key} onClick={(key === "youGems" || key === "youStars") && !tutorial && !replay ? starGapHint : undefined} className={`mark${(key === "youGems" || key === "youStars") && !tutorial && !replay ? " is-tap" : ""}${orbKey ? " is-orb" : ""}${starLit ? " is-star" : ""}${gemUp && key === "youGems" ? " is-gemup" : ""}${orbKey && sigilGlow !== null && ((sigilGlow === viewer && key === "youOrb") || (sigilGlow !== viewer && key === "foeOrb")) ? " is-sigil" : ""}${drainBlink && (key === (drainBlink.side === viewer ? "youOrb" : "foeOrb") ? drainBlink.orb : key === (drainBlink.side === viewer ? "youGems" : "foeGems") ? drainBlink.gems : false) ? " is-drain" : ""}${COUNT_MARKS.includes(key) ? " is-count" : ""}${shift < 0 ? " is-loss" : shift > 0 ? " is-gain" : ""}`} style={{ left: `${marks[key].x}%`, top: `${marks[key].y}%`, fontSize: `calc(${marks[key].size * markScale(key)} * var(--cqmin))`, color: shift ? undefined : color }}>
               <b>{shift ? seen : value}</b>
             </div>
           );
@@ -10389,7 +10446,7 @@ function PlayPage() {
           const foeHot = plan ? !!mon && plan.keys.has(`${side}-${index}`) : attacking && !untouchable;
           const foeSpell =
             curseStep === "foe" ||
-            (drag?.kind === "spell" && !["sung-loi-pha", "phan-nguyen", "hoan-doi", "ke-dao-mo", "soi-xich-dia-nguc", "huy-diet"].includes(drag.spellId) && spellDragLive(drag.spellId, duel, viewer, drag.index)) ||
+            (drag?.kind === "spell" && !["sung-loi-pha", "phan-nguyen", "hoan-doi", "ke-dao-mo", "soi-xich-dia-nguc", "huy-diet", MIND_CARD].includes(drag.spellId) && spellDragLive(drag.spellId, duel, viewer, drag.index)) ||
             (aim?.kind === "spell" && !["phan-nguyen", "sung-loi-pha", "hoan-doi", "ke-dao-mo", "phuc-kich", "qua-trung-thien-su"].includes(aim.spellId) && (aim.spellId === "ngan-chan-phong-ngu" || (aim.spellId === "hop-ma-thuat" ? Boolean(aim.from) : spellDragLive(aim.spellId, duel, viewer, aim.index))));
           const foeBlocked = !!mon && !frozen && !foeHot && (plan ? plan.foe : foeSpell);
           return (
@@ -10451,7 +10508,7 @@ function PlayPage() {
               const aimed = pending?.kind === "melee" || pending?.kind === "gnaw" ? pending.defender : pending?.kind === "beam" || pending?.kind === "gnaw-skill" || pending?.kind === "spell" ? pending.target : null;
               return unit.uid === aimed;
             });
-          const youHot = ((drag?.kind === "summon" || aim?.kind === "summon") && !mon) || (drag?.kind === "spell" && drag.spellId !== "hoan-doi" && drag.spellId !== "phan-nguyen" && drag.spellId !== "soi-xich-dia-nguc" && drag.spellId !== "huy-diet" && drag.spellId !== "ke-dao-mo" && spellDragLive(drag.spellId, duel, viewer, drag.index) && !!mon && (drag.spellId !== "sung-loi-pha" || hornFit(mon.cardId))) || (aim?.kind === "spell" && aim.spellId === "sung-loi-pha" && !!mon && hornFit(mon.cardId)) || (aim?.kind === "spell" && aim.spellId === "phuc-kich" && !!mon && ambushReady(mon)) || (aim?.kind === "spell" && aim.spellId === "qua-trung-thien-su" && !!mon && eggAllies(duel, viewer).includes(mon.uid)) || (!!mon && swapFit(mon)) || (!!mon && aim?.kind === "spirit" && spiritTargets(duel, aim.uid).includes(mon.uid)) || (aim?.kind === "spell" && aim.spellId === "phan-nguyen" && !aim.from && !!mon && harmShift(mon)) || (aim?.kind === "spell" && aim.spellId === "hop-ma-thuat" && !aim.from && !!mon && boxAllies(duel, viewer).includes(mon.uid)) || (!!mon && aim?.kind === "skill" && !!selectedCard && allySkill(selectedCard.id) && (mon.uid !== aim.uid || selectedCard.id === "thien-than-be-nho") && !dockMiss(mon.uid)) || (!!mon && aim?.kind === "skill" && selectedCard?.id === "phu-thuy-thoi-gian" && witchAllyMark(duel, aim.uid, mon));
+          const youHot = ((drag?.kind === "summon" || aim?.kind === "summon") && !mon) || (drag?.kind === "spell" && drag.spellId !== "hoan-doi" && drag.spellId !== "phan-nguyen" && drag.spellId !== "soi-xich-dia-nguc" && drag.spellId !== "huy-diet" && drag.spellId !== MIND_CARD && drag.spellId !== "ke-dao-mo" && spellDragLive(drag.spellId, duel, viewer, drag.index) && !!mon && (drag.spellId !== "sung-loi-pha" || hornFit(mon.cardId))) || (aim?.kind === "spell" && aim.spellId === "sung-loi-pha" && !!mon && hornFit(mon.cardId)) || (aim?.kind === "spell" && aim.spellId === "phuc-kich" && !!mon && ambushReady(mon)) || (aim?.kind === "spell" && aim.spellId === "qua-trung-thien-su" && !!mon && eggAllies(duel, viewer).includes(mon.uid)) || (!!mon && swapFit(mon)) || (!!mon && aim?.kind === "spirit" && spiritTargets(duel, aim.uid).includes(mon.uid)) || (aim?.kind === "spell" && aim.spellId === "phan-nguyen" && !aim.from && !!mon && harmShift(mon)) || (aim?.kind === "spell" && aim.spellId === "hop-ma-thuat" && !aim.from && !!mon && boxAllies(duel, viewer).includes(mon.uid)) || (!!mon && aim?.kind === "skill" && !!selectedCard && allySkill(selectedCard.id) && (mon.uid !== aim.uid || selectedCard.id === "thien-than-be-nho") && !dockMiss(mon.uid)) || (!!mon && aim?.kind === "skill" && selectedCard?.id === "phu-thuy-thoi-gian" && witchAllyMark(duel, aim.uid, mon));
           const plan = targetPlan();
           const youLit = spellAim() && plan ? plan.keys.has(`${viewer}-${index}`) : youHot;
           const youSpell =
@@ -10790,7 +10847,7 @@ function PlayPage() {
                             }
                             if (slowUse && SLOW_AIM.has(id)) {
                               setAim({ kind: "spell", index, spellId: id });
-                              askPick("Chọn 1 quái đối thủ để dùng phép lên nó.");
+                              askPick(id === MIND_CARD ? "Chọn 1 quái đối thủ để tẩy não." : "Chọn 1 quái đối thủ để dùng phép lên nó.");
                               return;
                             }
                             if (slowUse) {
@@ -10909,7 +10966,7 @@ function PlayPage() {
               <PickPanel
                 key="chaos-offer"
                 title="Hiến tế thêm"
-                sub="Chọn 1 quái thú 1–2 sao để hiến tế, Nhà ảo thuật hỗn mang xuất hiện ngay"
+                sub="Chọn 1 quái thú 1–3 sao để hiến tế, Nhà ảo thuật hỗn mang xuất hiện ngay"
                 cards={offers.map((key): PickCard => {
                   const onField = key.startsWith("f:");
                   const mon = onField ? you.field.find((unit) => unit?.uid === key.slice(2)) : null;
@@ -11840,6 +11897,7 @@ function PlayPage() {
         <FireBurst />
         <HealBlast />
         <BuffBlast />
+        <StarBlast />
         <AegisBreak />
         <HolyBlast />
         {([0, 1] as const).flatMap((side) =>
@@ -12828,10 +12886,10 @@ function BoardSlot({
   const [debuffTip, setDebuffTip] = useState<{ id: string; span: string } | null>(null);
   const spanOf = (n: number | null | undefined) => (n == null || n >= 90 ? "Vĩnh viễn" : `Trong ${n} lượt`);
   const tipOf = (id: string): { name: string; text: string } => DEBUFF_TIPS[id] ?? { name: "", text: "" };
-  const cls = `slot slot-${near ? "y" : "f"}${index}${hot ? ` is-hot is-${tone}` : ""}${fuse ? " is-fuse" : ""}${picked ? " is-picked" : ""}${snapped ? " is-snap" : ""}${blocked && !snapped ? " is-blocked" : ""}${dim ? " is-dim" : ""}${attack ? " is-attack" : ""}${alert ? " is-alert" : ""}${ready && !alert && !lurk ? " is-ready" : ""}${block && !alert && !lurk ? " is-block" : ""}${lurk && !alert ? " is-lurk" : ""}${fading ? " is-falling" : ""}${motion.pops.includes(`${side}-${index}`) ? " summon-pop" : ""}${mon && motion.hits.includes(mon.uid) ? " is-hit" : ""}${lifted ? " is-lift" : ""}${thrust === "rouse" ? " is-rouse" : thrust ? ` is-thrust${thrust === "back" ? " is-windup" : thrust === "cast" ? " is-cast" : thrust === "mount" ? " is-mount" : thrust === "pull" ? " is-pull" : thrust === "stab" ? " is-stab" : thrust === "ease" ? " is-ease" : ""}` : ""}${mon && forecast?.dead && !veil && !mask && !decoy ? " is-doomed" : ""}`;
+  const cls = `slot slot-${near ? "y" : "f"}${index}${hot ? ` is-hot is-${tone}` : ""}${fuse ? " is-fuse" : ""}${picked ? " is-picked" : ""}${snapped ? " is-snap" : ""}${blocked && !snapped ? " is-blocked" : ""}${dim ? " is-dim" : ""}${attack ? " is-attack" : ""}${alert ? " is-alert" : ""}${ready && !alert && !lurk ? " is-ready" : ""}${block && !alert && !lurk ? " is-block" : ""}${lurk && !alert ? " is-lurk" : ""}${fading ? " is-falling" : ""}${motion.pops.includes(`${side}-${index}`) ? " summon-pop" : ""}${motion.glides?.[`${side}-${index}`] ? " is-glide" : ""}${mon && motion.hits.includes(mon.uid) ? " is-hit" : ""}${lifted ? " is-lift" : ""}${thrust === "rouse" ? " is-rouse" : thrust ? ` is-thrust${thrust === "back" ? " is-windup" : thrust === "cast" ? " is-cast" : thrust === "mount" ? " is-mount" : thrust === "pull" ? " is-pull" : thrust === "stab" ? " is-stab" : thrust === "ease" ? " is-ease" : ""}` : ""}${mon && forecast?.dead && !veil && !mask && !decoy ? " is-doomed" : ""}`;
   // Where the slot stands on the (possibly cut) board; the slot-f / slot-y classes hold the uncut numbers.
   const seat = SLOT_BOX[near ? 0 : 1][index];
-  const place: CSSProperties = bare ? { left: 0, top: 0, width: "100%", height: "100%" } : { left: `${seat.x}%`, top: `${seat.y}%`, width: `${seat.w}%`, height: `${seat.h}%`, ...(alert && alertColor ? ({ "--alert-color": alertColor } as CSSProperties) : {}), ...(rouseTone ? ({ "--rouse": rouseTone } as CSSProperties) : {}) };
+  const place: CSSProperties = bare ? { left: 0, top: 0, width: "100%", height: "100%" } : { left: `${seat.x}%`, top: `${seat.y}%`, width: `${seat.w}%`, height: `${seat.h}%`, ...(motion.glides?.[`${side}-${index}`] ? ({ "--gx": `${motion.glides[`${side}-${index}`].dx}%`, "--gy": `${motion.glides[`${side}-${index}`].dy}%` } as CSSProperties) : {}), ...(alert && alertColor ? ({ "--alert-color": alertColor } as CSSProperties) : {}), ...(rouseTone ? ({ "--rouse": rouseTone } as CSSProperties) : {}) };
   const slotProps = bare ? {} : {
     "data-slot": `${side}-${index}`,
     "data-owner": side,

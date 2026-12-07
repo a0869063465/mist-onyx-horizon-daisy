@@ -243,7 +243,7 @@ export function judge(state: Duel, me: Side = ME): number {
   score -= live(F.field).reduce((sum, mon) => sum + monValue(mon, F.field), 0);
   score += P.reserve.length * 2.2 + P.hand.length * 2 - F.reserve.length * 2.2 - F.hand.length * 2;
   score += P.stars * 2.5 - F.stars * 2.5;
-  score += Math.min(3, P.orb) * 0.5 + Math.min(1, P.flask) * 0.4;
+  score += Math.min(3, P.orb) * 0.5 + Math.min(2, P.flask) * 0.4;
   // Đòn kết liễu của đối thủ ở lượt sau, và của máy.
   const danger = threat(state, foe);
   if (danger >= P.hp) score -= 60;
