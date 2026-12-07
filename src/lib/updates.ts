@@ -1331,6 +1331,7 @@ export const PENDING_NOTES: string[] = [
   "Luật mana mới: mỗi lượt cả hai bên được 2 mana (lượt đầu cũng 2), bỏ mana thêm cho bên không giữ lượt tấn công. Bình chứa tối đa 2.",
   "Mana mộ cần cho mỗi sao đổi mới: sao 1 cần 1, sao 2 cần 3, sao 3 cần 4, sao 4 đến sao 6 cần 5, sao 7 cần 4.",
   "Kuriboh bấm Cấp số nhân thì loé sáng.",
+  "Ấn giữ icon Đổi hình nền trong màn bộ bài sẽ sao chép danh sách bộ bài thành chữ để dán đi.",
 ];
 
 function remarkOf(notes: string[]) {
