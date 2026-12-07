@@ -12220,6 +12220,7 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
     const paid = pay(you, skillManaCost(mon.cardId, 1));
     if (!paid) return note(state, "Cần 1 gem.");
     const field = paid.field.map((unit) => (unit?.uid === uid ? { ...unit, mult: true } : unit)) as Player["field"];
+    flashMon(uid);
     return note(pingStars(patch(state, side, { ...paid, field }), side, before, paid.stars), `${castName(mon.cardId, 0)}: ${cardOf(mon).name} sẽ nhân đôi khi bị tiêu diệt.`, "spell");
   }
   if (mon.cardId === "ma-dao-si") {
