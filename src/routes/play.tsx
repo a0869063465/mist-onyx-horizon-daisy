@@ -4307,6 +4307,14 @@ function PlayPage() {
         if (spot) window.setTimeout(() => fxAt({ t: "buff", act: "buff", spot: side === viewerNow ? "self" : "target", x: spot.x, y: spot.y }), 250);
       }
     }
+    // Kiếm tiên (chủ game 07/12): Kiếm sĩ tiên tộc nhận công cộng thêm từ máu hồi dư thì chạy video buff vòng cam một lần.
+    if (!quiet && !tutorial && duel.swordRise && duel.swordRise.id !== prev.swordRise?.id) {
+      for (const side of [0, 1] as const) {
+        const index = duel.players[side].field.findIndex((unit) => unit?.uid === duel.swordRise?.uid);
+        const spot = index >= 0 ? SLOT_POS[screenSide(side, viewerNow)][index] : null;
+        if (spot) window.setTimeout(() => fxAt({ t: "buff", act: "buff", spot: side === viewerNow ? "self" : "target", x: spot.x, y: spot.y }), 250);
+      }
+    }
     // Giáp thép (chủ game 04/12): +2 phòng ngự và +2 máu của Tê giáp phi thú chạy video buff vòng cam một lần.
     if (!quiet && !tutorial && duel.plateRise && duel.plateRise.id !== prev.plateRise?.id) {
       for (const side of [0, 1] as const) {
