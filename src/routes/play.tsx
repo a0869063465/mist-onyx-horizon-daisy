@@ -12968,6 +12968,7 @@ function BoardSlot({
         {veil || decoy || mask || mon.cardId === "mu" || disarmed(mon) ? null : <KeywordRow cardId={mon.cardId} />}
         {veil || decoy ? (decoy ? null : <i className="sea-veil">{tr("Ẩn")}</i>) : mask || mon.cardId === "mu" ? null : (
         <span className="badges">
+          {mon.capped ? <i key="hat" className="is-debuff"><img src="/ui/mu-icon.webp?v=1" alt="" draggable={false} /></i> : null}
           {mon.stunBy === "frost" && mon.stun > 0 && !(mon.path ?? 0) ? debuffChip("frost", "frost", "long-than-bach-ho", mon.stun) : mon.stunBy === "ong-khong-lo" && mon.stun > 0 && !(mon.path ?? 0) ? debuffChip("bee", "/ui/skill/bee.webp", "ong-khong-lo:", mon.stun) : holdTurns > 0 ? <i className="is-hold">{holdTurns >= 90 ? "∞" : holdTurns}</i> : null}
           {(mon.lava ?? 0) > 0 ? <i className="is-lava">{mon.lava}</i> : null}
           {(mon.chain ?? 0) > 0 ? debuffChip("chain", "chain", "soi-xich-dia-nguc", mon.chain) : null}
@@ -12991,7 +12992,6 @@ function BoardSlot({
           {mon.preyAim ? <i>{mon.preyKind === "spell" ? "Phép" : mon.preyKind === "tru" ? "Chuẩn" : "Vật"}</i> : null}
         </span>
         )}
-        {mon.capped && !mask && mon.cardId !== "mu" && !veil && !decoy ? <img className="hat-mark" src="/ui/mu-icon.webp?v=1" alt="" draggable={false} /> : null}
         {debuffTip ? (
           <span className="debuff-tip" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); setDebuffTip(null); }}>
             <b>{tr(tipOf(debuffTip.id).name)}</b>
