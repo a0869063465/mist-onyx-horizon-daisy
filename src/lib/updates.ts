@@ -1336,6 +1336,7 @@ export const PENDING_NOTES: string[] = [
   "Ấn giữ icon Đổi hình nền trong màn bộ bài sẽ sao chép danh sách bộ bài thành chữ để dán đi.",
   "Rồng dơi quỷ giảm mana triệu hồi từ 1 xuống 0.",
   "Icon khống chế và bất lợi trên quái thu nhỏ còn khoảng 80%, đỡ bấm nhầm vào lá.",
+  "Rùa máy bắn đá: Pháo kích không còn tốn mana. Thêm skill Vo đá: tiêu hao 1 mana, tạo ra 1 Hộ vệ đá ở hàng trước, dùng được 1 lần mỗi lượt. Hộ vệ đá là quái thú 1 sao (công 0, thủ 1, thủ phép 1, máu 3), không nằm trong bộ bài.",
 ];
 
 function remarkOf(notes: string[]) {
