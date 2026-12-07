@@ -15478,3 +15478,5 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 .gate-intro-art { display: block; margin: 0 auto 0.5rem; width: calc(36 * var(--cqw)); border-radius: 0.6rem; box-shadow: 0 0 14px rgba(120, 190, 255, 0.5); }
 .gate-intro-box { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.55rem 0.7rem; border: 1px solid rgba(120, 190, 255, 0.55); border-radius: 0.6rem; background: rgba(8, 14, 30, 0.72); box-shadow: inset 0 0 10px rgba(120, 190, 255, 0.18); }
 .gate-intro-box p { margin: 0; }
+.gate-intro-box p, .gate-intro-ask p { margin: 0; color: #f4f6fb; }
+.gate-intro-ask { margin-top: 0.55rem; text-align: center; }

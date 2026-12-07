@@ -755,9 +755,9 @@ function askInk(text: string) {
 
 /** Chữ lá Cổng không gian GX-01 (chữ chủ game, chỉ thêm nhãn màu vai trò) cho màn giới thiệu. */
 const GATE_INTRO_LINES = [
-  '{act|Tự đưa lên sân, khi} {ally|bộ bài của bạn} {act|là "Bộ bài độc nhất"},',
+  '{act|Tự đưa lên sân, khi} {ally|bộ bài của bạn} là {spell|"Bộ bài độc nhất"},',
   "{spell|Mở cổng}: {turn|Mỗi cuối lượt} sẽ {act|bỏ hết} {ally|bài trên tay} {place|về xấp bài}, {act|rút ra} {ally|đúng số đó}.",
-  "{spell|Khoá không gian L-05}: Bạn được dùng {turn|tối đa 3 lần} khoá trong trận, để {act|giữ} {ally|lá bài trên tay} mà không đưa về cổng.",
+  "{spell|Khoá không gian L-05}: Bạn được {act|dùng} {turn|tối đa 3 lần} {spell|khoá} trong trận, để {act|giữ} {ally|lá bài trên tay} mà không đưa về cổng.",
 ];
 
 const TEST_DUEL_KEY = "clash-test-duel";
@@ -10045,8 +10045,8 @@ function PlayPage() {
                   {GATE_INTRO_LINES.map((line, at) => (
                     <span key={at}>{askInk(line)}</span>
                   ))}
-                  {askInk(tr("Bạn đã nắm rõ luật của môi trường chưa?"))}
                 </div>
+                <div className="gate-intro-ask">{askInk(tr("Bạn đã nắm rõ luật của môi trường chưa?"))}</div>
               </>
             }
             actions={[
