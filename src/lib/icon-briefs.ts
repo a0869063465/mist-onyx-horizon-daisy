@@ -111,6 +111,8 @@ function lines(at: SkillAt): string[] {
   const side: Side | null = mon ? (duel.players[0].field.some((unit) => unit?.uid === mon.uid) ? 0 : 1) : null;
   switch (cardId) {
     case "rong-phun-hoa-cau":
+      // Lộ diện: dòng tóm tắt Claude đề xuất 07/12, CHỜ chủ game duyệt.
+      if (name === "Lộ diện") return ["Lật ngửa vĩnh viễn các quái thú trên tay đối thủ"];
       if (name !== "Hoả cầu") return [];
       if (at.ask) return [`Giảm ${skillLoss(cardId, "mdef", 1)} thủ phép của 1 kẻ địch`, `Sau đó, ${deal(blow(mon, spellOnly(num(t, /gây\s*(\d+)\s*sát thương phép/, 3)))).replace("Gây", "gây")}`];
       return [...(target ? [`Giảm ${skillLoss(cardId, "mdef", 1)} thủ phép`] : []), deal(blow(mon, spellOnly(num(t, /gây\s*(\d+)\s*sát thương phép/, 3))))];

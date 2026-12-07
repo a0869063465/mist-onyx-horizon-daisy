@@ -1341,6 +1341,7 @@ export const PENDING_NOTES: string[] = [
   "Kiếm sĩ tiên tộc đổi skill, nay là 3 sao, 1 mana, 3 công, 0 thủ, 1 thủ phép, 3 máu: bỏ Phẫn nộ và Kiếm hấp thụ linh hồn, thêm Kiếm tiên. Sau khi ra đòn, sát thương gây ra chuyển thành hồi máu cho 1 quái thú đồng minh mất máu nhiều nhất, hoặc người chơi, tối đa 3 máu. Hồi máu dư thành công cho đòn đánh kế tiếp.",
   "Bỏ các nhãn Mới, Tăng, Giảm trên mặt lá bài.",
   "Thêm icon vẽ riêng cho các skill: Rình rập, Siêu giáp, Tích điện, Giáp thép, Phi thú, Trăng tròn, Thủ lĩnh, Hắc hoả, Ban phước, Kiếm tiên, Hung hăng, Gió dịu đi và Pháo kích.",
+  "Rồng canh pháo đài giảm máu xuống 4. Lộ diện nay lật ngửa vĩnh viễn các quái thú trên tay đối thủ, kèm thông báo số quái, và nhường lượt như skill ngoài giao tranh. Hoả cầu giảm 2 thủ phép và gây 2 sát thương phép.",
 ];
 
 function remarkOf(notes: string[]) {

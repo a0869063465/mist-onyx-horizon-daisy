@@ -189,6 +189,9 @@ function write(store: Store) {
 }
 
 const STALE_SKILLS: Array<[string, string]> = [
+  // Rồng canh pháo đài đổi 07/12: Lộ diện lật ngửa quái trên tay, Hoả cầu giảm 2 thủ phép và gây 2 sát thương.
+  ["rong-phun-hoa-cau", "tất cả quái thú dự bị của đối thủ"],
+  ["rong-phun-hoa-cau", "giảm 1 thủ phép và gây 3 sát thương phép"],
   // Lang Nha Bạc đổi luật 07/12: Trăng tròn không tốn mana, chỉ trong lượt; Thủ lĩnh 1 mana.
   ["lang-nha-bac", "thì tiêu hao 1 mana"],
   ["lang-nha-bac", "(phép chậm): 2 mana"],
