@@ -342,6 +342,8 @@ export type Player = {
   gate?: { left: number; held: string[]; freed?: string[] };
   sea?: boolean;
   env?: string;
+  /** Địa ngục lửa của Lời nguyền của rồng (chủ game 07/12): môi trường của bên này bị vô hiệu thêm bấy nhiêu lượt chung. */
+  envMute?: number;
   locked?: number[];
   hats?: boolean;
   roster?: string[];
@@ -1570,6 +1572,7 @@ function envForm(mon: FieldMon): string {
  * per form while the card is on the field.
  */
 function envBoost(player: Player): Player {
+  if (player.envMute) return muteEnv(player);
   const env = player.env;
   if (env !== "rung-ram" && env !== "nui" && env !== "cu-dia-may-moc") return player;
   let changed = false;
@@ -1592,6 +1595,51 @@ function envBoost(player: Player): Player {
     return { ...mon, skillUp: (mon.skillUp ?? 0) + 1, envSkill: true };
   });
   return changed ? { ...player, field: field as Player["field"] } : player;
+}
+
+/** Địa ngục lửa vô hiệu môi trường đối thủ bấy nhiêu lượt chung (chủ game 07/12). Dùng lại thì tính lại từ đầu. */
+const HELLFIRE_MUTE = 4;
+
+/** Môi trường còn tác dụng: bị Địa ngục lửa vô hiệu thì như không có. */
+export function envLive(player: Player): string | undefined {
+  return player.envMute ? undefined : player.env;
+}
+
+/**
+ * Môi trường bị vô hiệu (chủ game 07/12): phần chỉ số đã cộng tạm mất, hết hạn `envBoost` cộng lại. Máu tối đa giảm
+ * phần cộng thêm; máu hiện tại chỉ mất phần vượt máu tối đa mới. Biển sâu thôi ẩn chỉ số.
+ */
+function muteEnv(player: Player): Player {
+  let changed = Boolean(player.sea);
+  const field = player.field.map((mon) => {
+    if (!mon || (!mon.envArmor && !mon.envHp && !mon.envSkill)) return mon;
+    changed = true;
+    let next: FieldMon = { ...mon };
+    if (next.envArmor) {
+      if (next.armor) next = { ...next, def: Math.max(0, next.def - next.armor), armor: undefined, raised: markRaised(next, { def: -next.armor }) };
+      next = { ...next, envArmor: undefined };
+    }
+    if (next.envHp) {
+      const maxHp = Math.max(1, (next.maxHp || next.hp) - 2);
+      next = { ...next, maxHp, hp: Math.min(maxHp, next.hp), raised: markRaised(next, { hp: -2 }), envHp: undefined };
+    }
+    if (next.envSkill) next = { ...next, skillUp: Math.max(0, (next.skillUp ?? 0) - 1), envSkill: undefined };
+    return next;
+  });
+  return changed ? { ...player, sea: false, field: field as Player["field"] } : player;
+}
+
+/** Hết mỗi lượt chung: môi trường bị vô hiệu bớt 1 lượt; về 0 thì Biển sâu ẩn lại, chỉ số môi trường cộng lại (`envBoost`). */
+function envMuteTick(state: Duel): Duel {
+  let next = state;
+  for (const side of [0, 1] as Side[]) {
+    const player = next.players[side];
+    if (!player.envMute) continue;
+    const left = player.envMute - 1;
+    const rest: Player = { ...player, envMute: left > 0 ? left : undefined, ...(left > 0 ? {} : { sea: player.env === "bien-sau" }) };
+    next = patch(next, side, rest);
+  }
+  return next;
 }
 
 /** Sân luôn 6 ô, và mỗi quái mang hàng của ô nó đứng (ô 3–5 là hàng sau). */
@@ -3255,11 +3303,13 @@ function spray(
   field: Array<FieldMon | null>,
   hit: (unit: FieldMon, allies: Array<FieldMon | null>) => FieldMon,
   spare: string[] = [],
+  fence: string[] = [],
 ) {
   const hops: string[] = [];
-  const spared = new Set(spare);
+  const spared = new Set([...spare, ...fence]);
   for (const unit of field) {
-    if (!unit || unit.cardId !== "ken-ngai") continue;
+    // `fence`: ngoài vùng đòn (Địa ngục lửa chỉ đốt 1 hàng), Kén ngài ở đó không chuyển đòn cho Chân kén.
+    if (!unit || unit.cardId !== "ken-ngai" || fence.includes(unit.uid)) continue;
     const legs = livingLegs(field, unit.uid);
     if (legs.length === 0) continue;
     spared.add(unit.uid);
@@ -3325,7 +3375,7 @@ export function sanctuaryShielded(state: Duel, uid: string | null | undefined): 
   for (const player of state.players) {
     const mon = player.field.find((unit) => unit?.uid === uid);
     if (!mon) continue;
-    const guarded = (unit: FieldMon) => player.env === "thanh-dia-thien-su" && SANCTUARY_GUARDED.includes(unit.cardId) && envFavors(player.env, unit.cardId);
+    const guarded = (unit: FieldMon) => envLive(player) === "thanh-dia-thien-su" && SANCTUARY_GUARDED.includes(unit.cardId) && envFavors(player.env, unit.cardId);
     if (!guarded(mon)) return false;
     return player.field.some((unit) => unit && unit.uid !== uid && unit.hp > 0 && !guarded(unit));
   }
@@ -9916,7 +9966,8 @@ function shedEnv(mon: FieldMon): FieldMon {
   }
   if (next.envHp) {
     const maxHp = Math.max(1, (next.maxHp || next.hp) - 2);
-    next = { ...next, maxHp, hp: Math.max(1, Math.min(maxHp, next.hp - 2)), raised: markRaised(next, { hp: -2 }), envHp: undefined };
+    // Luật máu mới (chủ game 07/12): chỉ mất phần vượt máu tối đa mới.
+    next = { ...next, maxHp, hp: Math.min(maxHp, next.hp), raised: markRaised(next, { hp: -2 }), envHp: undefined };
   }
   if (next.envSkill) next = { ...next, skillUp: Math.max(0, (next.skillUp ?? 0) - 1), envSkill: undefined };
   return next;
@@ -9984,7 +10035,7 @@ export function lurkReady(mon: FieldMon | null | undefined): boolean {
 
 /** Có lá môi trường Sương mù trên sân của bên này: quái ẩn lật xong thì về xấp bài. */
 export function fogged(player: Player): boolean {
-  return player.env === FOG_ENV;
+  return envLive(player) === FOG_ENV;
 }
 
 /**
@@ -12381,7 +12432,11 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
     const blow = outgoing(mon, amount);
     const vow = mon.skillUp ?? 0;
     const yourField = paid.field.map((unit) => (unit?.uid === uid ? { ...unit, dim: true } : unit));
-    const curseRows = them.field.filter((unit): unit is FieldMon => Boolean(unit && unit.hp > 0)).map((unit) => {
+    // Chủ game 07/12: Địa ngục lửa chỉ đốt hàng của quái được chọn (lan ra quái cùng hàng), và vô hiệu môi trường đối thủ 4 lượt.
+    const pickedBack = backSlot(them.field.findIndex((unit) => unit?.uid === picked.uid));
+    const offRow = them.field.flatMap((unit, slot) => (unit && backSlot(slot) !== pickedBack ? [unit.uid] : []));
+    const inRow = (unit: FieldMon) => !offRow.includes(unit.uid);
+    const curseRows = them.field.filter((unit): unit is FieldMon => Boolean(unit && unit.hp > 0 && inRow(unit))).map((unit) => {
       const total = blow + (unit.uid === picked.uid ? vow : 0) + charmDamage;
       const rawN = scaly(unit) ? hurt(unit, third(total)) : hurt(unit, total);
       const n = shownTru(unit, rawN, them.field);
@@ -12391,11 +12446,12 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
     const foeField = spray(them.field, (unit, allies) => {
       if (unit.hp > 0) hits.push(unit.uid);
       return trueDamage(unit, blow + (unit.uid === picked.uid ? vow : 0), allies);
-    });
+    }, [], offRow);
     let next = pingStars(patch(state, side, { ...paid, field: yourField }), side, before, paid.stars);
-    next = patch(next, foe, settleCocoon(dropDead({ ...them, field: foeField })));
+    next = patch(next, foe, settleCocoon(dropDead({ ...them, field: foeField, ...(them.env ? { envMute: HELLFIRE_MUTE } : {}) })));
     const lone = curseRows[0]?.bits ?? `${blow} sát thương chuẩn`;
-    const noted = note(next, aimNotice(castName(mon.cardId, skillIndex), curseRows) ?? `${castName(mon.cardId, skillIndex)} gây ${lone}.`, "hit");
+    const muted = them.env ? ` Môi trường ${spellCard(them.env)?.name ?? ""} của đối thủ bị vô hiệu ${HELLFIRE_MUTE} lượt.` : "";
+    const noted = note(next, (aimNotice(castName(mon.cardId, skillIndex), curseRows) ?? `${castName(mon.cardId, skillIndex)} gây ${lone}.`) + muted, "hit");
     return { ...noted, skill: { id: mon.cardId, index: skillIndex, aim: targetUid, hits } };
   }
   if (isHexer(mon.cardId)) {
@@ -13222,7 +13278,7 @@ function lavaTick(state: Duel): { state: Duel; line: string } {
   const hits: Array<{ side: Side; uid: string | null; n: number }> = [];
   for (const owner of [0, 1] as const) {
     if (next.winner != null) break;
-    if (next.players[owner].env !== "nui-dung-nham") continue;
+    if (envLive(next.players[owner]) !== "nui-dung-nham") continue;
     const shots = next.players[owner].stars;
     if (shots <= 0) continue;
     const pool: Array<{ side: Side; uid: string | null }> = [{ side: 0, uid: null }, { side: 1, uid: null }];
@@ -13791,7 +13847,7 @@ function rockOf(state: Duel, mon: FieldMon | null | undefined): number {
   const side = ownerSide(state, mon.uid);
   if (side === null) return 0;
   const owner = state.players[side];
-  if (owner.env !== "dat-da" || !envFavors("dat-da", mon.cardId)) return 0;
+  if (envLive(owner) !== "dat-da" || !envFavors("dat-da", mon.cardId)) return 0;
   const total = liveDef(mon, owner.field) + liveMdef(mon, owner.field);
   return total > 0 ? Math.round(total * 0.4) : 0;
 }
@@ -13845,7 +13901,7 @@ function markMeadow(state: Duel, clash: string[]): Duel {
   let next = state;
   for (const side of [0, 1] as Side[]) {
     const player = next.players[side];
-    if (player.env !== "thao-nguyen") continue;
+    if (envLive(player) !== "thao-nguyen") continue;
     let changed = false;
     const field = player.field.map((mon) => {
       if (!mon || mon.meadow || mon.hp <= 0 || !clash.includes(mon.uid) || !envFavors("thao-nguyen", mon.cardId)) return mon;
@@ -13868,7 +13924,7 @@ function meadowHeal(state: Duel): Duel {
     const field = player.field.map((mon) => {
       if (!mon || !mon.meadow) return mon;
       const cap = mon.maxHp || mon.hp;
-      const healed = player.env === "thao-nguyen" && mon.hp > 0 ? Math.min(1, Math.max(0, cap - mon.hp)) : 0;
+      const healed = envLive(player) === "thao-nguyen" && mon.hp > 0 ? Math.min(1, Math.max(0, cap - mon.hp)) : 0;
       if (healed > 0) {
         mends.push({ uid: mon.uid, n: healed });
         names.push(cardOf(mon).name);
@@ -13887,7 +13943,7 @@ function darkToll(before: Duel, after: Duel, sources: string[]): Duel {
   for (const side of [0, 1] as Side[]) {
     if (next.winner != null) return next;
     const owner = before.players[side];
-    if (owner.env !== "bong-toi") continue;
+    if (envLive(owner) !== "bong-toi") continue;
     const dark = sources
       .map((uid) => owner.field.find((mon) => mon?.uid === uid) ?? null)
       .find((mon): mon is FieldMon => Boolean(mon && envFavors("bong-toi", mon.cardId)));
@@ -13938,7 +13994,7 @@ function finishRound(state: Duel): Duel {
   if (next === from || (next.turn === from.turn && next.winner === from.winner && next.step === from.step)) {
     return next === from ? state : { ...next, turn: state.turn };
   }
-  const opened: Duel = fuseRestTick(lurkTick(rearmAll({ ...next, round: (1 - owner) as Side, skipped: [false, false], counterAsk: null, struck: undefined })), (1 - owner) as Side);
+  const opened: Duel = envMuteTick(fuseRestTick(lurkTick(rearmAll({ ...next, round: (1 - owner) as Side, skipped: [false, false], counterAsk: null, struck: undefined })), (1 - owner) as Side));
   const marked = traced(state, opened, { kind: "end-turn", actor: state.turn, ok: true, cardId: null, target: null, end: null });
   return askTrim(flushVirus(withResults(state, marked, { blocked: false, reflect: false, turn: true })));
 }
@@ -18235,7 +18291,7 @@ function trimGate(player: Player): Player {
 /** Lá trên tay khoá được bằng Khoá không gian L-03 (giao diện: icon khoá hiện khi kéo lá này lên). */
 export function gateLockable(state: Duel, side: Side, id: string): boolean {
   const player = state.players[side];
-  if (state.winner !== null || player.env !== GATE_CARD || !player.gate || gateSpared(id)) return false;
+  if (state.winner !== null || envLive(player) !== GATE_CARD || !player.gate || gateSpared(id)) return false;
   if (!handIds(player).includes(id)) return false;
   const gate = player.gate;
   return gate.held.includes(id) || Boolean(gate.freed?.includes(id)) || gate.left > 0;
@@ -18275,7 +18331,7 @@ function gateTick(state: Duel): Duel {
   const opened: Array<{ side: Side; n: number; fresh: string[] }> = [];
   for (const side of [0, 1] as Side[]) {
     const player = trimGate(next.players[side]);
-    if (player.env !== GATE_CARD || !player.gate) continue;
+    if (envLive(player) !== GATE_CARD || !player.gate) continue;
     const held = new Set(player.gate.held);
     const keepMon = (card: PileMon) => held.has(card.id);
     const keepSpell = (id: string) => held.has(id) || gateSpared(id);

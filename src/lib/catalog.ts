@@ -827,7 +827,7 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Lời nguyền của rồng",
     "stars": 4,
     "gems": 0,
-    "skill": "**__Địa ngục lửa__**: \nTiêu hao 1 mana. Gây 2 sát thương chuẩn lên mọi quái địch. Không trúng người chơi.",
+    "skill": "**__Địa ngục lửa__**: \nTiêu hao 1 mana. Gây 2 sát thương chuẩn lên mọi quái địch trên cùng 1 hàng.\nĐồng thời vô hiệu hoá tác dụng môi trường của đối thủ trong 4 lượt.",
     "atk": 4,
     "def": 1,
     "mdef": 3,
