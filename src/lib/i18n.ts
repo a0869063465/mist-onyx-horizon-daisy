@@ -593,7 +593,7 @@ const PAIRS: Array<[string, string]> = [
   ["Chặn đòn tấn công hoặc skill gây sát thương của quái thú, và nguyền quái đó. Sát thương nó gây ra còn một nửa, vĩnh viễn.", "Block an attack or a monster skill that deals damage, and curse that monster. The damage it deals is halved, permanently."],
   ["Vòng nguyền chỉ chặn đòn đánh hoặc skill gây sát thương.", "Demon Curse Ring only stops an attack or a damage skill."],
   ["Vòng nguyền chỉ chặn skill gây sát thương.", "Demon Curse Ring only stops a skill that deals damage."],
-  ["Gắn sừng cho quái không phải dạng người, thiên thần hay thiên sứ.\nQuái nhận ngay 3 công.\nKỹ năng của quái giữ nguyên. Đòn đánh thường thành kỹ năng Sấm lôi phá, tính công thành sát thương phép mà không tốn mana.", "Attach the horn to a monster that is not a person, an angel, or a celestial.\nThe monster gains 3 attack right away.\nIts skills stay the same. Its normal attack becomes the skill Thunder Smash, turning attack into magic damage at no mana cost."],
+  ["Gắn sừng cho quái không phải dạng người hoặc thiên sứ.\nĐòn tấn công đầu tiên nhận thêm 3 công.\nĐòn đánh thường thành kỹ năng Sấm lôi phá, tính công thành sát thương phép.", "Attach the horn to a monster that is not a person or a celestial.\nIts first attack gains 3 attack.\nIts normal attack becomes the Thunder Smash skill, dealing its attack as magic damage."],
   ["Sấm lôi phá nhắm", "Thunder Smash aims at"],
   ["Sấm lôi phá trúng", "Thunder Smash hits"],
   ["Cần 1 mana.", "Need 1 mana."],

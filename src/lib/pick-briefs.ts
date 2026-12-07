@@ -28,7 +28,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "guong-phong-ho": ["{act|Chặn} đòn giáp lá cà và {act|cướp} 1/2 chỉ số của {foe|quái thú đang tấn công}"],
   "la-chan-phan-don": ["{act|Phản} skill đang nhắm mình sang {foe|1 quái thú địch}"],
   "vong-nguyen-rua-ac-ma": ["{act|Chặn} đòn tấn công của quái thú và {act|nguyền} nó {act|giảm một nửa sát thương}"],
-  "sung-loi-pha": ["{act|Gắn sừng} cho 1 quái thú, {act|tăng} {sheet-atk|3 công} và {act|biến} đòn đánh thường thành skill phép"],
+  "sung-loi-pha": ["{act|Gắn sừng} cho 1 quái thú, {act|tăng} {sheet-atk|3 công} cho đòn đánh đầu tiên và {act|biến} đòn đánh thường thành skill phép"],
   "hap-thu-ma-phap": ["{act|Hấp thụ} {ally|lá phép đang thi triển}"],
   "phuc-kich": ["{act|Chặn đòn} và {act|tăng} {sheet-atk|2 công} cho 1 quái thú để {act|đánh} quái đang tấn công"],
   "hoan-doi": ["{act|Hoán đổi} quái thú đồng minh bị nhắm với 1 quái thú khác"],

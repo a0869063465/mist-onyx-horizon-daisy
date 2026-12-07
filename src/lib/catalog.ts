@@ -1322,7 +1322,7 @@ export const SPELLS: SpellCard[] = [
     "id": "sung-loi-pha",
     "name": "Sừng lôi phá",
     "gems": 0,
-    "effect": "Gắn sừng cho quái không phải dạng người, thiên thần hay thiên sứ.\nQuái nhận ngay 3 công.\nKỹ năng của quái giữ nguyên. Đòn đánh thường thành kỹ năng Sấm lôi phá, tính công thành sát thương phép mà không tốn mana."
+    "effect": "Gắn sừng cho quái không phải dạng người hoặc thiên sứ.\nĐòn tấn công đầu tiên nhận thêm 3 công.\nĐòn đánh thường thành kỹ năng Sấm lôi phá, tính công thành sát thương phép."
   },
   {
     "id": "hap-thu-ma-phap",
