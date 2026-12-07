@@ -143,7 +143,7 @@ function lines(at: SkillAt): string[] {
     // Lang Nha Bạc đổi luật 07/12: Claude sửa theo luật mới, CHỜ chủ game duyệt.
     case "lang-nha-bac":
       return name === "Trăng tròn"
-        ? ["{sheet-turn|Khi lao lên tấn công}, tăng cho {sheet-hp|chính nó} thêm 2 công trong 3 lượt", "{sheet-hp|Quái đồng minh} có công thấp hơn nó được thêm 1 công trong lượt đó"]
+        ? ["{sheet-turn|Khi lao lên tấn công}, tăng cho {sheet-hp|chính nó} thêm 2 công trong lượt đó", "{sheet-hp|Quái đồng minh} có công thấp hơn nó được thêm 1 công trong lượt đó"]
         : name === "Thủ lĩnh"
           ? ["Gọi ra 2 Sói con (ưu tiên hàng trước)"]
           : [];

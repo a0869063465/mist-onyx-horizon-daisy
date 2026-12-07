@@ -15786,10 +15786,8 @@ function dropRally<T extends { atk: number; raised?: FieldMon["raised"] }>(mon: 
 export const WOLF = "lang-nha-bac";
 export const WOLF_PUP = "soi-con";
 export const WOLF_CALL = 1;
-/** Trăng tròn: mỗi lớp giữ 3 lượt chung. */
-const MOON_TURNS = 3;
-/** Trăng tròn cho đồng minh: chỉ trong lượt chung đó (chủ game 07/12). */
-const MOON_ALLY_TURNS = 1;
+/** Trăng tròn: mỗi lớp (của nó lẫn của đồng minh) chỉ giữ trong lượt chung đó (chủ game 07/12; cũ 3 lượt). */
+const MOON_TURNS = 1;
 
 function moonFigures(): { self: number; ally: number; mana: number } {
   const text = skillText(WOLF);
@@ -15922,13 +15920,13 @@ function moonRiseAt(state: Duel, side: Side, uid: string): { state: Duel; line: 
     if (unit.uid === uid) return risen;
     if (unit.hp <= 0 || unit.cardId === "mu" || unit.abroad !== undefined || liveAtk(unit) >= top) return unit;
     allies.push(unit.uid);
-    // Chủ game 07/12: phần cho đồng minh chỉ trong lượt chung đó (hết ở `moonTick` cuối lượt chung).
-    return { ...unit, atk: unit.atk + fig.ally, raised: markRaised(unit, { atk: fig.ally }), moon: [...(unit.moon ?? []), { n: fig.ally, left: MOON_ALLY_TURNS }] };
+    // Chủ game 07/12: chỉ trong lượt chung đó (hết ở `moonTick` cuối lượt chung).
+    return { ...unit, atk: unit.atk + fig.ally, raised: markRaised(unit, { atk: fig.ally }), moon: [...(unit.moon ?? []), { n: fig.ally, left: MOON_TURNS }] };
   }) as Player["field"];
   flashMon(uid);
   const next = { ...patch(state, side, { ...paid, field }), moonRise: { id: (state.moonRise?.id ?? 0) + 1, uid, allies } };
   const names = allies.map((id) => { const ally = field.find((unit) => unit?.uid === id); return ally ? cardOf(ally).name : ""; }).filter(Boolean);
-  const line = ` Trăng tròn: ${cardOf(mon).name} +${fig.self} công trong ${MOON_TURNS} lượt${names.length ? `; ${names.join(", ")} +${fig.ally} công trong lượt này` : ""}.`;
+  const line = ` Trăng tròn: ${cardOf(mon).name} +${fig.self} công${names.length ? `; ${names.join(", ")} +${fig.ally} công` : ""}, trong lượt này.`;
   return { state: next, line };
 }
 

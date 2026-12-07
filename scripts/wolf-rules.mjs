@@ -1,4 +1,4 @@
-// Luật Lang Nha Bạc: Trăng tròn + Thủ lĩnh (chủ game 04/12). Chạy từ thư mục repo: node scripts/wolf-rules.mjs
+// Luật Lang Nha Bạc: Trăng tròn + Thủ lĩnh (chủ game 04/12, đổi 07/12). Chạy từ thư mục repo: node scripts/wolf-rules.mjs
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
@@ -66,12 +66,20 @@ test("Trăng tròn kích cả khi hết mana (không còn tốn mana)", () => {
   assert.equal(at(next, 0, "w").atk, 4);
 });
 
-test("Phần đồng minh của Trăng tròn mất khi hết lượt chung, phần của nó còn", () => {
-  let s = board({ myField: [{ slot: 0, mon: mon("w", WOLF, 0, { atk: 4, moon: [{ n: 2, left: 3 }], raised: { atk: 2, def: 0, mdef: 0, hp: 0 } }) }, { slot: 1, mon: mon("low", B, 1, { atk: 4, moon: [{ n: 1, left: 1 }], raised: { atk: 1, def: 0, mdef: 0, hp: 0 } }) }], foeField: [] });
+test("Trăng tròn (chủ game 07/12): cả phần của nó lẫn của đồng minh chỉ trong lượt chung đó", () => {
+  const s = board(pack());
+  const next = D.attackMonster(s, "w", "f");
+  assert.deepEqual(at(next, 0, "w").moon, [{ n: 2, left: 1 }]);
+  assert.deepEqual(at(next, 0, "low").moon, [{ n: 1, left: 1 }]);
+});
+
+test("Hết lượt chung thì mất hết công của Trăng tròn (nó và đồng minh)", () => {
+  let s = board({ myField: [{ slot: 0, mon: mon("w", WOLF, 0, { atk: 4, moon: [{ n: 2, left: 1 }], raised: { atk: 2, def: 0, mdef: 0, hp: 0 } }) }, { slot: 1, mon: mon("low", B, 1, { atk: 4, moon: [{ n: 1, left: 1 }], raised: { atk: 1, def: 0, mdef: 0, hp: 0 } }) }], foeField: [] });
   s = D.endTurn(s);
   s = D.endTurn(s);
   assert.equal(at(s, 0, "low").atk, 3, s.live);
-  assert.equal(at(s, 0, "w").atk, 4);
+  assert.equal(at(s, 0, "w").atk, 2);
+  assert.equal(at(s, 0, "w").moon, undefined);
 });
 
 test("Bị giải giới: Trăng tròn không chạy", () => {
@@ -83,26 +91,16 @@ test("Bị giải giới: Trăng tròn không chạy", () => {
   assert.equal(at(next, 0, "w").atk, 2);
 });
 
-test("Cộng dồn: 2 lần kích là 2 lớp riêng, mỗi lớp hết sau 3 lượt chung của nó", () => {
+test("Cộng dồn trong cùng lượt chung: 2 lần kích là 2 lớp riêng", () => {
   let s = board(pack());
   s = D.attackMonster(s, "w", "f");
-  // Kết thúc giao tranh thủ công: bỏ đòn chờ, cho lượt chung trôi 1 lần.
   const wolf1 = at(s, 0, "w");
   let fresh = board(pack());
   fresh = { ...fresh, players: fresh.players.map((p, i) => (i === 0 ? { ...p, field: p.field.map((m) => (m?.uid === "w" ? { ...wolf1, used: false } : m?.uid === "low" ? at(s, 0, "low") : m)) } : p)) };
   const twice = D.attackMonster(fresh, "w", "f");
   assert.equal(at(twice, 0, "w").atk, 6, "2 + 2 + 2");
   assert.equal(at(twice, 0, "w").moon.length, 2);
-  assert.equal(at(twice, 0, "low").atk, 5, "3 +1 +1: lần 2 công 4 < 6 (lớp lượt trước chưa qua lượt chung)");
-});
-
-test("Hết 3 lượt chung thì mất phần công của lớp đó", () => {
-  let s = board({ myField: [{ slot: 0, mon: mon("w", WOLF, 0, { atk: 4, moon: [{ n: 2, left: 1 }, { n: 2, left: 3 }], raised: { atk: 4, def: 0, mdef: 0, hp: 0 } }) }], foeField: [] });
-  s = D.endTurn(s);
-  s = D.endTurn(s);
-  const wolf = at(s, 0, "w");
-  assert.equal(wolf.atk, 2, s.live);
-  assert.deepEqual(wolf.moon, [{ n: 2, left: 2 }]);
+  assert.equal(at(twice, 0, "low").atk, 5, "3 +1 +1");
 });
 
 test("Thủ lĩnh (chủ game 07/12): trừ 1 mana ngay lúc xác nhận, chờ trong chuỗi, nổ thì gọi 2 Sói con vào hàng trước trước, không tính hành động", () => {
