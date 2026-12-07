@@ -338,7 +338,7 @@ export type Pending =
   | { kind: "gnaw"; attacker: string; defender: string }
   | { kind: "gnaw-skill"; caster: string; target: string; index: number }
   | { kind: "melee"; attacker: string; defender: string }
-  | { kind: "beam"; caster: string; target: string | null; index: number; back?: boolean; extra?: string | null }
+  | { kind: "beam"; caster: string; target: string | null; index: number; back?: boolean; extra?: string | null; paid?: number }
   | { kind: "spell"; owner: Side; cardId: string; target: string | null; source?: string | null; corrode?: CorrodePick; /** Mũi tên phá phép đã đổi điểm cuối. */ turned?: boolean }
   | { kind: "lash"; owner: Side; bird: string; foe: string; stun: boolean; key?: "armor" | "lash" }
   | null;
@@ -601,7 +601,7 @@ export type Duel = {
   born?: Record<string, { mon: FieldMon; slot: Slot }>;
   /** Vòng quay thời gian (chủ game 30/10): a time witch's luck skill turns its wheel only once the chain it waited in
    *  is over, so nobody can tell its outcome beforehand; its owner pulls it, then it lands. */
-  wheel?: { id: number; uid: string; target: string | null; index: number; sector: number | null } | null;
+  wheel?: { id: number; uid: string; target: string | null; index: number; sector: number | null; paid?: number } | null;
   reel?: {
     id: number;
     uid: string;
@@ -2104,7 +2104,8 @@ export function settleWheel(state: Duel): Duel {
   const open: Duel = { ...state, wheel: null };
   if (side === null) return open;
   const mon = state.players[side].field.find((unit) => unit?.uid === wheel.uid) ?? null;
-  const landed = useSkill(open, wheel.uid, wheel.target, wheel.index, true, wheel.sector % 3 === 0 ? "hit" : "miss", true);
+  const hit = wheel.sector % 3 === 0 ? "hit" : "miss";
+  const landed = withPrepaid(open, side, wheel.paid, (from) => useSkill(from, wheel.uid, wheel.target, wheel.index, true, hit, true));
   const free = mon ? skillIsFree(mon.cardId, wheel.index) : true;
   const next = !free && settled(landed) && landed.turn === side ? yieldTurn(landed) : landed;
   return settleDisarm(flushVirus(next));
@@ -2242,6 +2243,37 @@ function pay(player: Player, amount: number): Player | null {
   if (amount <= 0) return player;
   if (player.orb < amount) return null;
   return bank(player, amount);
+}
+
+/** Ngược của `bank`: trả lại mana đã trả và bớt đúng phần tích sao đã cộng. */
+function unbank(player: Player, amount: number): Player {
+  if (amount <= 0) return player;
+  let starGems = player.starGems - amount;
+  let stars = player.stars;
+  while (starGems < 0 && stars > 0) {
+    stars -= 1;
+    starGems += STAR_COST[stars];
+  }
+  return { ...player, orb: player.orb + amount, starGems: Math.max(0, starGems), stars };
+}
+
+/**
+ * Skill chờ trong chuỗi mà tốn mana (chủ game 07/12): trả mana ngay lúc xác nhận dùng skill, bị Hấp thụ ma pháp nuốt
+ * hay không thi triển được thì vẫn mất. Lúc nổ, hàm thi triển vẫn tự trả như cũ: trả lại phần đã trả trước rồi chạy;
+ * nếu nó không trả (bị huỷ giữa chừng) thì lấy lại phần đó, mana vẫn mất.
+ */
+function prepaidCost(cardId: string, index: number): number {
+  if (cardId === CATAPULT && index === 0) return skillManaCost(CATAPULT, 1);
+  if (cardId === "phu-thuy-thoi-gian" && index === 2) return 2;
+  return 0;
+}
+
+function withPrepaid(state: Duel, side: Side, paid: number | undefined, run: (from: Duel) => Duel): Duel {
+  if (!paid) return run(state);
+  const back = patch(state, side, unbank(state.players[side], paid));
+  const next = run(back);
+  if (next.players[side].orb <= back.players[side].orb - paid) return next;
+  return patch(next, side, bank(next.players[side], paid));
 }
 
 function talkLock(state: Duel): Duel | null {
@@ -6476,11 +6508,11 @@ function passResponseCore(state: Duel): Duel {
     const witch = state.players[state.turn].field.find((unit) => unit?.uid === pending.caster) ?? null;
     if (witch?.cardId === "phu-thuy-thoi-gian" && (pending.index === 1 || pending.index === 2) && !pending.extra) {
       // The wheel turns only now that the chain is over (chủ game 30/10): its owner pulls it.
-      return note({ ...open, wheel: { id: state.seq + 1, uid: pending.caster, target, index: pending.index, sector: null } }, "Vòng quay thời gian mở ra.", "spell");
+      return note({ ...open, wheel: { id: state.seq + 1, uid: pending.caster, target, index: pending.index, sector: null, paid: pending.paid } }, "Vòng quay thời gian mở ra.", "spell");
     }
     if (pending.index === 8 && open.echo === pending.caster) return swordFollow(open, target, true);
     if (pending.index === 9 && open.last === pending.caster) return swordLast(open, target, true);
-    const resolved = releaseGuardMark(withCovers(hold.covers, () => useSkill(open, pending.caster, target, pending.index, true, pending.extra ?? null, true)), target);
+    const resolved = releaseGuardMark(withPrepaid(open, state.turn, pending.paid, (from) => withCovers(hold.covers, () => useSkill(from, pending.caster, target, pending.index, true, pending.extra ?? null, true))), target);
     if (!harmSkill(ownerCard(state, pending.caster), pending.index)) return resolved;
     // Pháo kích bị huỷ (đạn đã mất): không có đòn nào trúng, không ai Trả đòn.
     if (witch?.cardId === CATAPULT && resolved.boom === state.boom) return resolved;
@@ -8702,6 +8734,14 @@ function declareSkillCore(state: Duel, uid: string, targetUid: string | null, sk
     if (!aimed) return note(state, "Chọn một quái đối thủ.");
     const foeMon = foeField.find((unit) => unit?.uid === aimed && unit.hp > 0);
     if (!foeMon) return note(state, "Chọn một quái đối thủ.");
+  }
+  const prepaid = prepaidCost(mon.cardId, skillIndex);
+  if (prepaid > 0) {
+    const before = you.stars;
+    const paid = pay(you, prepaid);
+    if (!paid) return note(state, `Cần ${prepaid} mana.`);
+    const charged = pingStars(patch(state, state.turn, paid), state.turn, before, paid.stars);
+    return beginHold(charged, { kind: "beam", caster: uid, target: aimed, index: skillIndex, extra, paid: prepaid }, `${cardOf(mon).name} dùng ${skill}${onto}.`);
   }
   return beginHold(state, { kind: "beam", caster: uid, target: aimed, index: skillIndex, extra }, `${cardOf(mon).name} dùng ${skill}${onto}.`);
 }
