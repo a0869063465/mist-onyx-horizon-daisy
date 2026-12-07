@@ -69,7 +69,7 @@ export const BALANCE_BASE: Record<string, Snap> = {
   "chien-binh-rong": {"kind":"monster","name":"Chiến binh rồng","stars":3,"mana":0,"atk":5,"def":2,"mdef":2,"hp":6},
   "may-chem": {"kind":"monster","name":"Máy chém","stars":1,"mana":1,"atk":4,"def":0,"mdef":4,"hp":3},
   "ma-dao-si": {"kind":"monster","name":"Ma đạo sĩ","stars":3,"mana":0,"atk":2,"def":3,"mdef":1,"hp":5},
-  "loi-nguyen-cua-rong": {"kind":"monster","name":"Lời nguyền của rồng","stars":3,"mana":0,"atk":4,"def":1,"mdef":3,"hp":4},
+  "loi-nguyen-cua-rong": {"kind":"monster","name":"Lời nguyền của rồng","stars":4,"mana":0,"atk":4,"def":1,"mdef":3,"hp":4},
   "thien-than-be-nho": {"kind":"monster","name":"Thiên thần bé nhỏ","stars":1,"mana":1,"atk":0,"def":0,"mdef":0,"hp":1},
   "my-dieu-nhan": {"kind":"monster","name":"Mỹ điểu nhân","stars":2,"mana":0,"atk":3,"def":1,"mdef":1,"hp":4},
   "chi-em-harpie": {"kind":"monster","name":"Chị em Harpie","stars":3,"mana":0,"atk":4,"def":1,"mdef":1,"hp":6},
