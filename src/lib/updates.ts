@@ -1348,6 +1348,7 @@ export const PENDING_NOTES: string[] = [
   "Rùa máy bắn đá: Pháo kích không còn tốn mana. Thêm skill Vo đá: tiêu hao 1 mana, tạo ra 1 Hộ vệ đá ở hàng trước, dùng được 1 lần mỗi lượt. Hộ vệ đá là quái thú 1 sao (công 0, thủ 1, thủ phép 1, máu 3), không nằm trong bộ bài.",
   "Rồng canh pháo đài giảm máu xuống 4. Lộ diện nay lật ngửa vĩnh viễn các quái thú trên tay đối thủ, kèm thông báo số quái, và nhường lượt như skill ngoài giao tranh. Hoả cầu giảm 2 thủ phép và gây 2 sát thương phép.",
   "Lời nguyền của rồng đổi skill: Địa ngục lửa chỉ gây 2 sát thương chuẩn lên mọi quái địch trên cùng hàng, đồng thời vô hiệu hoá tác dụng môi trường của đối thủ trong 4 lượt.",
+  "Mưa ma thuật đổi tác dụng: giải trừ mọi trạng thái bất lợi và hồi 1 máu (thay vì 2) cho tất cả đồng minh, đồng thời gây ẩm 2 lượt cho tất cả quái thú địch.",
 ];
 
 function remarkOf(notes: string[]) {
