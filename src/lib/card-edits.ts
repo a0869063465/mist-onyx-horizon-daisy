@@ -188,6 +188,10 @@ function write(store: Store) {
 }
 
 const STALE_SKILLS: Array<[string, string]> = [
+  // Giáp thú địa lôi làm lại 07/12: chữ cũ (+1 máu tối đa, Tích điện chủ động).
+  ["giap-thu-dia-loi", "1 máu tối đa trong 3 lượt"],
+  ["giap-thu-dia-loi", "tăng 2 mana trong mộ"],
+  ["giap-thu-dia-loi", "tạo đòn tích điện"],
   // Lang Nha Bạc đổi luật 07/12: Trăng tròn không tốn mana, chỉ trong lượt; Thủ lĩnh 1 mana.
   ["lang-nha-bac", "thì tiêu hao 1 mana"],
   ["lang-nha-bac", "(phép chậm): 2 mana"],

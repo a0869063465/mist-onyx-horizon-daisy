@@ -147,6 +147,13 @@ function lines(at: SkillAt): string[] {
         : name === "Thủ lĩnh"
           ? ["Gọi ra 2 Sói con (ưu tiên hàng trước)"]
           : [];
+    // Giáp thú địa lôi làm lại 07/12: Claude viết, CHỜ chủ game duyệt.
+    case "giap-thu-dia-loi":
+      return name === "Siêu giáp"
+        ? ["Tiêu hao 1 mana để bọc 1 lớp giáp tăng phòng ngự", "Khi lớp giáp hết hạn thì tăng mana mộ và tích điện"]
+        : name === "Tích điện"
+          ? ["Mỗi lượt tăng 1 công, quái đánh tay vào nó bị giật điện phép", "Đủ 5 công thì phóng 5 sát thương phép khắp quái địch"]
+          : [];
     // Dòng tóm tắt Tê giáp phi thú: Claude viết, CHỜ chủ game duyệt (04/12).
     case "te-giap-phi-thu":
       return name === "Giáp thép"
