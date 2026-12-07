@@ -1349,6 +1349,7 @@ export const PENDING_NOTES: string[] = [
   "Rồng canh pháo đài giảm máu xuống 4. Lộ diện nay lật ngửa vĩnh viễn các quái thú trên tay đối thủ, kèm thông báo số quái, và nhường lượt như skill ngoài giao tranh. Hoả cầu giảm 2 thủ phép và gây 2 sát thương phép.",
   "Lời nguyền của rồng đổi skill: Địa ngục lửa chỉ gây 2 sát thương chuẩn lên mọi quái địch trên cùng hàng, đồng thời vô hiệu hoá tác dụng môi trường của đối thủ trong 4 lượt.",
   "Sừng lôi phá đổi luật: chỉ đòn đánh thường đầu tiên được +3 công. Sau đó sừng chỉ biến đòn đánh thường thành kỹ năng Sấm lôi phá gây sát thương phép.",
+  "Đòn Sấm lôi phá của quái mang Sừng lôi phá tính là skill: phép đáp skill như Hộp ma thuật dùng được với nó.",
 ];
 
 function remarkOf(notes: string[]) {

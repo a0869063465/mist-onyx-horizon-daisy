@@ -3146,6 +3146,11 @@ const NOT_BEAST = new Set([
 
 /** Sừng lôi phá: công cộng lúc gắn, chỉ giữ cho đòn đánh thường đầu tiên (`hornFirst`, chủ game 07/12). */
 export const HORN_ATK = 3;
+/**
+ * Sừng lôi phá (chủ game 07/12, cách 1B): đòn đánh thường của quái mang sừng là skill Sấm lôi phá. Nó chờ trong chuỗi như
+ * skill (`beam` với chỉ số này), nên phép/luật đáp skill nhận nó; lúc nổ vẫn tính bằng đường đòn sừng cũ (melee/face).
+ */
+export const HORN_SKILL = 77;
 
 export function hornFit(cardId: string) {
   return !NOT_BEAST.has(cardId);
@@ -4163,6 +4168,7 @@ export function skillLook(cardId: string, index = 0): "spell" | "fire" | "gun" |
 }
 
 export function harmSkill(cardId: string, index = 0) {
+  if (index === HORN_SKILL) return true;
   if (cardId === "kiem-si-lua-thieng" || isHexer(cardId) || cardId === "trieu-hoi-ac-ma" || cardId === "sua-hut-ma-phap" || cardId === "trai-tim-hai-long" || cardId === "mo-voi-ma-mut" || cardId === "mat-do-tan-pha" || cardId === "may-nem-bom-hinh-nhen") return true;
   if (cardId === "ngai-khong-lo" || cardId === "ngai-nu-hoang" || cardId === "ngai-hoan-my") return true;
   if (cardId === "rong-phun-hoa-cau") return index === 1;
@@ -6660,6 +6666,11 @@ function passResponseCore(state: Duel): Duel {
     const resolved = { ...resolveMelee(state, pending.attacker, defenderUid), hold: null };
     return afterBlow(state, resolved, defenderUid, pending.attacker);
   }
+  if (pending.kind === "beam" && pending.index === HORN_SKILL && !pending.back) {
+    // Sấm lôi phá nổ bằng đường đòn sừng cũ: có mục tiêu là đánh quái, không có là bắn vào người.
+    const blow: Pending = pending.target ? { kind: "melee", attacker: pending.caster, defender: pending.target } : { kind: "face", attacker: pending.caster };
+    return passResponseCore({ ...state, pending: blow });
+  }
   if (pending.kind === "beam") {
     if (pending.back) return finishRebound(state);
     const blocker = hold.blocker;
@@ -8395,7 +8406,8 @@ function attackMonsterCore(state: Duel, attackerUid: string, defenderUid: string
           : `${cardOf(named).name} lao vào ${cardOf(landed).name}`;
   const acted = markQueenAct(cast, state.turn, named.uid);
   const cover = landed.row === "back" ? ". Có thể chặn" : "";
-  return beginHold(kinSwing(markUsed(acted.state, state.turn, named.uid), named.uid), { kind: "melee", attacker: named.uid, defender: landed.uid }, `${line}${cover}${acted.extra}${moon.line}${boon.line}`);
+  const blow: Pending = named.horn ? { kind: "beam", caster: named.uid, target: landed.uid, index: HORN_SKILL } : { kind: "melee", attacker: named.uid, defender: landed.uid };
+  return beginHold(kinSwing(markUsed(acted.state, state.turn, named.uid), named.uid), blow, `${line}${cover}${acted.extra}${moon.line}${boon.line}`);
 }
 
 export function attackFace(state: Duel, attackerUid: string, soulChosen = false): Duel {
@@ -8445,7 +8457,8 @@ function attackFaceCore(state: Duel, attackerUid: string, soulChosen = false): D
   cast = boon.state;
   const line = attacker.horn || attacker.gaze || attacker.bolt ? `${cardOf(attacker).name} bắn phép vào người. Có thể chặn` : mysticDue(attacker) ? `${cardOf(attacker).name} dùng Tấn công, đánh vào người. Có thể chặn` : `${cardOf(attacker).name} đánh vào người. Có thể chặn`;
   const acted = markQueenAct(cast, state.turn, attacker.uid);
-  return beginHold(kinSwing(markUsed(acted.state, state.turn, attacker.uid), attacker.uid), { kind: "face", attacker: attacker.uid }, `${line}${acted.extra}${moon.line}${boon.line}`);
+  const blow: Pending = attacker.horn ? { kind: "beam", caster: attacker.uid, target: null, index: HORN_SKILL } : { kind: "face", attacker: attacker.uid };
+  return beginHold(kinSwing(markUsed(acted.state, state.turn, attacker.uid), attacker.uid), blow, `${line}${acted.extra}${moon.line}${boon.line}`);
 }
 
 function resolveHellFace(state: Duel, attacker: FieldMon, blocker: FieldMon | null): Duel {
@@ -8872,6 +8885,7 @@ function declareSkillCore(state: Duel, uid: string, targetUid: string | null, sk
 }
 
 export function castName(cardId: string, index: number): string {
+  if (index === HORN_SKILL) return "Sấm lôi phá";
   if (cardId === ROBOT) return index === 1 ? "Lắp ghép" : "Cứu bồ";
   if (cardId === WOLF) return index === WOLF_CALL ? "Thủ lĩnh" : "Trăng tròn";
   if (cardId === "kiem-si-lua-thieng") {

@@ -1,4 +1,4 @@
-import { CATAPULT, catapultShell, DUO_CARD, RUSH_CARD, harmSkill, type Duel, type Pending, type Side } from "./duel.ts";
+import { CATAPULT, catapultShell, DUO_CARD, RUSH_CARD, harmSkill, HORN_SKILL, type Duel, type Pending, type Side } from "./duel.ts";
 import { monsterCard } from "./catalog.ts";
 
 /**
@@ -272,7 +272,9 @@ function pendingOrb(duel: Duel, by: string | null = null): ChainOrb | null {
   const source = pending.kind === "lash" ? pending.bird : pending.kind === "beam" || pending.kind === "gnaw-skill" ? pending.caster : pending.attacker;
   const cardId = monOf(duel, source)?.cardId ?? null;
   // A skill at a player is a skill (its own icon, blue), though the rules hold it as a blow at the face.
-  const swing = (pending.kind === "face" && !faceSkill(pending)) || pending.kind === "melee" || pending.kind === "gnaw";
+  // Sấm lôi phá (chủ game 07/12) chờ như skill nhưng vẫn hiện như đòn sừng cũ: icon lá Sừng lôi phá, dòng xanh.
+  const horned = pending.kind === "beam" && pending.index === HORN_SKILL;
+  const swing = (pending.kind === "face" && !faceSkill(pending)) || pending.kind === "melee" || pending.kind === "gnaw" || horned;
   return {
     id,
     kind: swing ? "attack" : "skill",
@@ -284,8 +286,8 @@ function pendingOrb(duel: Duel, by: string | null = null): ChainOrb | null {
     by,
     to,
     tone,
-    skill: pending.kind === "lash" ? (pending.key ?? "lash") : pending.kind === "beam" || pending.kind === "gnaw-skill" ? pending.index : faceSkill(pending) ? faceSkillIndex(cardId) : null,
-    strike: swing ? strikeOf(duel, pending) : null,
+    skill: horned ? null : pending.kind === "lash" ? (pending.key ?? "lash") : pending.kind === "beam" || pending.kind === "gnaw-skill" ? pending.index : faceSkill(pending) ? faceSkillIndex(cardId) : null,
+    strike: horned ? "horn" : swing ? strikeOf(duel, pending) : null,
     base,
     aim,
     notice: duel.live,

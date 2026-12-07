@@ -1946,7 +1946,8 @@ test("Giải giới siêu tốc lúc đòn sừng đã lên chuỗi: đòn sừn
   let s = board({ 0: ["rong-phun-hoa-cau", { horn: "plain", atk: 7, raised: { atk: 3, def: 0, mdef: 0, hp: 0 } }] }, { 0: ["may-chem", { atk: 0, def: 5, mdef: 0, hp: 20, maxHp: 20 }] });
   s = { ...s, players: s.players.map((p) => ({ ...p, orb: 5 })) };
   const swung = D.attackMonster(s, uid(s, 0, 0), uid(s, 1, 0));
-  assert.equal(swung.pending?.kind, "melee", swung.live);
+  // Chủ game 07/12 (1B): đòn sừng chờ trong chuỗi như skill.
+  assert.equal(swung.pending?.kind, "beam", swung.live);
   const cut = D.disarmMon(swung, 0, uid(swung, 0, 0), "Giải giới");
   const mon = at(cut, 0, 0);
   assert.equal(mon.atk, 4, "công về gốc ngay");

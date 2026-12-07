@@ -62,6 +62,26 @@ test("chưa đánh thì +3 giữ qua lượt", () => {
   assert.equal(at(s, 0, 0).hornFirst, 3);
   assert.equal(at(s, 0, 0).atk, 5);
 });
+test("đòn sừng chờ như skill: Hộp ma thuật đổi chỗ được, đòn trúng quái địch", () => {
+  const tough = { hp: 20, maxHp: 20, def: 0, mdef: 0 };
+  let s = board({ 0: ["khong-lo-mot-mat", { ...tough, atk: 2 }], 1: ["may-chem", { ...tough }] }, { 0: ["khong-lo-mot-mat", { ...tough }] });
+  s = { ...s, players: s.players.map((p) => ({ ...p, orb: 5, hand: ["sung-loi-pha"], tolls: [false] })) };
+  s = D.castSpell(s, 0, uid(s, 0, 0));
+  s = { ...s, turn: 0, step: "main", hold: null, pending: null };
+  s = D.testGrant(s, 1, "hop-ma-thuat", false);
+  const ally = uid(s, 1, 0);
+  const enemy = uid(s, 0, 1);
+  const hit = D.attackMonster(s, uid(s, 0, 0), ally);
+  assert.equal(hit.pending?.kind, "beam", hit.live);
+  assert.equal(hit.pending?.index, D.HORN_SKILL);
+  const swapped = D.castSpell(hit, hit.players[1].hand.indexOf("hop-ma-thuat"), enemy);
+  assert.equal(at(swapped, 1, 0).uid, enemy, swapped.live);
+  const landed = settle(swapped);
+  const foeHome = landed.players.flatMap((p) => p.field).find((m) => m?.uid === enemy);
+  assert.equal(20 - foeHome.hp, 5, landed.live);
+  const allyHome = landed.players.flatMap((p) => p.field).find((m) => m?.uid === ally);
+  assert.equal(allyHome.hp, 20, "đồng minh không trúng");
+});
 console.log(fail ? `${fail} bài lỗi` : "tất cả đạt");
 await server.close();
 process.exit(fail ? 1 : 0);
