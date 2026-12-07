@@ -559,7 +559,6 @@ export type Duel = {
   virusDue?: number;
   /** The last bites of Virus ăn mòn, for their icons. */
   corrosions?: CorrodeHit[];
-  soulAsk?: { uid: string; kind: "melee" | "face"; target?: string } | null;
   /** Kiếm của Hiệp sĩ của vua / hậu: lúc tấn công chủ động, hỏi có trả mana để +công cho đòn này không. */
   swordAsk?: { uid: string; kind: "melee" | "face"; target?: string } | null;
   plumeAsk?: { bird: string; foe: string } | null;
@@ -4197,7 +4196,6 @@ function settled(state: Duel): boolean {
     !state.swap &&
     !state.hatAsk &&
     !state.parley &&
-    !state.soulAsk &&
     !state.swordAsk &&
     !state.plumeAsk &&
     !state.birdAsk &&
@@ -8201,64 +8199,11 @@ function settleSword(before: Duel, state: Duel): Duel {
   return next;
 }
 
-function soulToll(mon: FieldMon): number {
-  return 2 + (mon.vows ?? 0);
-}
-
-function soulGrant(mon: FieldMon): { atk: number; def: number; hp: number } {
-  const extra = mon.vows ?? 0;
-  return { atk: 1 + extra, def: 1, hp: 1 + extra };
-}
-
-export function soulAskLine(mon: FieldMon): string {
-  const cost = soulToll(mon);
-  const grant = soulGrant(mon);
-  return `Hiến tế ${cost} máu để +${grant.atk} công, +1 phòng ngự và +${grant.hp} máu tối đa trong giao tranh?`;
-}
-
-function offerSoul(state: Duel, uid: string): Duel {
-  const side = state.turn;
-  const you = state.players[side];
-  const mon = you.field.find((unit) => unit?.uid === uid) ?? null;
-  const cost = mon ? soulToll(mon) : 2;
-  if (!mon || you.hp < cost) return state;
-  const grant = soulGrant(mon);
-  const field = you.field.map((unit) => {
-    if (unit?.uid !== uid) return unit;
-    return {
-      ...unit,
-      hp: unit.hp + grant.hp,
-      maxHp: (unit.maxHp || unit.hp) + grant.hp,
-      vows: (unit.vows ?? 0) + 1,
-      clash: {
-        atk: (unit.clash?.atk ?? 0) + grant.atk,
-        def: (unit.clash?.def ?? 0) + grant.def,
-        mdef: (unit.clash?.mdef ?? 0) + grant.def,
-        maxHp: (unit.clash?.maxHp ?? 0) + grant.hp,
-      },
-    };
-  });
-  return patch(state, side, { ...you, hp: you.hp - cost, field });
-}
-
-export function answerSoul(state: Duel, yes: boolean): Duel {
-  const ask = state.soulAsk;
-  if (!ask) return state;
-  let next: Duel = { ...state, soulAsk: null };
-  if (yes) {
-    const mon = next.players[next.turn].field.find((unit) => unit?.uid === ask.uid) ?? null;
-    if (!mon || next.players[next.turn].hp < soulToll(mon)) return note(next, "Không đủ máu để hiến tế.");
-    next = offerSoul(next, ask.uid);
-    if (next.players[next.turn].hp <= 0) return checkWinner(note(next, `${monsterCard(SOUL_ID)?.name} hiến tế hết máu.`));
-  }
-  return ask.kind === "face" ? attackFace(next, ask.uid, true) : attackMonster(next, ask.uid, ask.target ?? "", false, true);
-}
-
 export function attackMonster(state: Duel, attackerUid: string, defenderUid: string, _skipGnaw = false, soulChosen = false): Duel {
   const second = knackRun(state, attackerUid, (from) => attackMonster(from, attackerUid, defenderUid, _skipGnaw, soulChosen));
   if (second) return second;
   const next = kuribohRush(attackMonsterCore(state, attackerUid, defenderUid, _skipGnaw, soulChosen), attackerUid);
-  if (next === state || (next.soulAsk && !state.soulAsk) || (next.swordAsk && !state.swordAsk)) return next;
+  if (next === state || (next.swordAsk && !state.swordAsk)) return next;
   const declared = next.pending?.kind === "melee" || (next !== state && kuribohInstant(state, attackerUid));
   if (!declared && next.upkeep && !state.upkeep && next.players === state.players) return next;
   const mon = state.players[state.turn].field.find((unit) => unit?.uid === attackerUid) ?? null;
@@ -8353,7 +8298,7 @@ export function attackFace(state: Duel, attackerUid: string, soulChosen = false)
   const second = knackRun(state, attackerUid, (from) => attackFace(from, attackerUid, soulChosen));
   if (second) return second;
   const next = kuribohRush(attackFaceCore(state, attackerUid, soulChosen), attackerUid);
-  if (next === state || (next.soulAsk && !state.soulAsk) || (next.swordAsk && !state.swordAsk)) return next;
+  if (next === state || (next.swordAsk && !state.swordAsk)) return next;
   const declared = (next.pending?.kind === "face" && !next.pending.skill) || (next !== state && kuribohInstant(state, attackerUid));
   if (!declared && next.upkeep && !state.upkeep && next.players === state.players) return next;
   const mon = state.players[state.turn].field.find((unit) => unit?.uid === attackerUid) ?? null;

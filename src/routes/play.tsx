@@ -207,8 +207,6 @@ import {
   chaosOffers,
   DARK_MAGE,
   answerFairy,
-  answerSoul,
-  soulAskLine,
   swordAskLine,
   answerSword,
   armHorn,
@@ -4384,15 +4382,6 @@ function PlayPage() {
     if (!quiet && lunged && whipNow) cueAt("reflect");
     if (!quiet && lunged && gazing) cueAt("boltPrep");
     if (!quiet && lunged && hornNow) cueAt("boltPrep");
-    const vowed = !/Không đủ máu để hiến tế/.test(said) && /bị hiến tế|hiến tế\.|hiến tế hết máu/.test(said);
-    const soulBlood = ([0, 1] as const).some((side) => {
-      if (prev.players[side].hp - duel.players[side].hp < 2) return false;
-      return duel.players[side].field.some((mon, index) => {
-        const was = prev.players[side].field[index];
-        return mon?.cardId === "ke-giam-ho-linh-hon" && (mon.vows ?? 0) > (was?.vows ?? 0);
-      });
-    });
-    if (vowed || soulBlood) cueAt("sacrifice");
     if (!quiet && /dùng Ẩn mình/.test(said)) cueAt("sacrifice");
     if (!quiet && /thành Chiến binh huyền thoại/.test(said)) cueAt("dispel");
     if (fireBlastOn()) {
@@ -5884,7 +5873,7 @@ function PlayPage() {
   function queueStep(prev: Duel, next: Duel): { next: Duel; kind: "act" | "answer" } | null {
     if (!mine || tutorial || next.winner !== null || next.mid !== prev.mid) return null;
     // A choice the rules ask for while an action resolves (Hắc ám kỵ sĩ Gaia's stance, a pick of cards…) is made at once.
-    if (prev.parley || next.parley || prev.soulAsk || prev.swordAsk || prev.plumeAsk || prev.birdAsk || prev.clockAsk || prev.preyAsk || prev.reel || prev.recall || dueKnight) return null;
+    if (prev.parley || next.parley || prev.swordAsk || prev.plumeAsk || prev.birdAsk || prev.clockAsk || prev.preyAsk || prev.reel || prev.recall || dueKnight) return null;
     const declared =
       !queue &&
       prev.step === "main" &&
@@ -6312,10 +6301,10 @@ function PlayPage() {
     foe.field.forEach((mon, slot) => {
       if (!mon) return;
       const next = attackMonster(duel, uid, mon.uid);
-      if (next !== duel && (next.pending?.kind === "melee" || Boolean(next.soulAsk && !duel.soulAsk) || Boolean(next.swordAsk && !duel.swordAsk))) keys.add(`${side}-${slot}`);
+      if (next !== duel && (next.pending?.kind === "melee" || Boolean(next.swordAsk && !duel.swordAsk))) keys.add(`${side}-${slot}`);
     });
     const face = attackFace(duel, uid);
-    if (face !== duel && (face.pending?.kind === "face" || Boolean(face.soulAsk && !duel.soulAsk) || Boolean(face.swordAsk && !duel.swordAsk))) keys.add("face");
+    if (face !== duel && (face.pending?.kind === "face" || Boolean(face.swordAsk && !duel.swordAsk))) keys.add("face");
     return keys;
   }
 
@@ -10129,16 +10118,6 @@ function PlayPage() {
             actions={[
               { label: tr("Dùng Kiếm"), go: () => apply(answerSword(duel, true)), primary: true },
               { label: tr("Không"), go: () => apply(answerSword(duel, false)) },
-            ]}
-          />
-        ) : null}
-        {duel.soulAsk && duel.turn === viewer ? (
-          <AskBoard
-            head={askHead("Hiến tế", you.field.find((unit) => unit?.uid === duel.soulAsk?.uid)?.cardId)}
-            body={askInk(tr(soulAskLine(you.field.find((unit) => unit?.uid === duel.soulAsk?.uid) ?? ({ vows: 0 } as never))))}
-            actions={[
-              { label: tr("Hiến tế"), go: () => apply(answerSoul(duel, true)), primary: true },
-              { label: tr("Không"), go: () => apply(answerSoul(duel, false)) },
             ]}
           />
         ) : null}

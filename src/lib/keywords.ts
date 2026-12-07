@@ -216,7 +216,7 @@ export const KEYWORD_LINES: Record<string, Record<string, KeywordId>> = {
   "harpie-chi-thu": { "Mê hoặc": "xieng-xich" },
   "harpie-em-ut": { "Mê hoặc": "xieng-xich" },
   "kiem-si-lua-thieng": { "Vệt lửa": "sao-choi", "Truy cùng diệt tận": "khe-uoc", "Hoả thần long": "khe-uoc" },
-  "ke-giam-ho-linh-hon": { "Phẫn nộ": "cuong-hoa-vinh-vien", "Kiếm hấp thụ linh hồn": "khe-uoc" },
+  "ke-giam-ho-linh-hon": { "Kiếm tiên": "hoi-phuc" },
   "mo-voi-ma-mut": { "Nguyền rủa": "khe-uoc" },
   "dau-si-bo-tot": { "Chiến lợi phẩm": "vinh-quang" },
   "rong-boc-trung": { "Thế công": "linh-hoat", "Thế thủ": "hoi-phuc" },

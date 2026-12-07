@@ -232,6 +232,7 @@ const STALE_SKILLS: Array<[string, string]> = [
   ["kazura", "Điểm số phía trên tôi là số máu ảo"],
   ["phu-thuy-ti-hon", "bằng 3 cộng với số sao"],
   ["ke-giam-ho-linh-hon", "Chỉ số đã tăng thì không mất"],
+  ["ke-giam-ho-linh-hon", "Mỗi sát thương gây được vào mục tiêu sẽ hồi 1 máu cho người chơi"],
   ["hiep-si-cua-vua", "Đòn đánh thứ 1 gây 2"],
   ["hiep-si-ho-ve", "75% sát thương khiên nuốt"],
   ["hiep-si-cua-hau", "đòn 2 ta buộc phải đánh bằng Hiệp sĩ của hậu"],
