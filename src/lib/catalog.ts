@@ -1577,8 +1577,8 @@ export const SPELLS: SpellCard[] = [
   {
     "id": "con-mat-thau-su-that",
     "name": "Con mắt thấu sự thật",
-    "gems": 1,
-    "effect": "Phép ngoài giao tranh 1 mana\nLật ngữa vĩnh viễn tất cả các lá bài hiện tại trên tay và trên sân của đối phương, vô hiệu hoá hiệu ứng lật của nó nếu có. Sau đó rút 1 lá bài.",
+    "gems": 0,
+    "effect": "Phép ngoài giao tranh 0 mana\nLật ngữa vĩnh viễn tất cả các lá bài hiện tại trên tay và trên sân của đối phương, vô hiệu hoá hiệu ứng lật của nó nếu có. Sau đó rút 1 lá bài.",
     "picture": "spell:con-mat-thau-su-that"
   },
   {

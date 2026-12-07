@@ -1349,6 +1349,7 @@ export const PENDING_NOTES: string[] = [
   "Rồng canh pháo đài giảm máu xuống 4. Lộ diện nay lật ngửa vĩnh viễn các quái thú trên tay đối thủ, kèm thông báo số quái, và nhường lượt như skill ngoài giao tranh. Hoả cầu giảm 2 thủ phép và gây 2 sát thương phép.",
   "Lời nguyền của rồng đổi skill: Địa ngục lửa chỉ gây 2 sát thương chuẩn lên mọi quái địch trên cùng hàng, đồng thời vô hiệu hoá tác dụng môi trường của đối thủ trong 4 lượt.",
   "Mưa ma thuật đổi tác dụng: giải trừ mọi trạng thái bất lợi và hồi 1 máu (thay vì 2) cho tất cả đồng minh, đồng thời gây ẩm 2 lượt cho tất cả quái thú địch.",
+  "Con mắt thấu sự thật giảm mana từ 1 xuống 0.",
 ];
 
 function remarkOf(notes: string[]) {
