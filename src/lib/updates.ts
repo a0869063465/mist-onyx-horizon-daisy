@@ -1316,6 +1316,7 @@ export const PENDING_NOTES: string[] = [
   "Song sát: chọn quái địch trước, rồi chọn quái đồng minh trong bảng chọn; bấm quái hiện danh sách hành động ngay dưới lá, bấm hành động mới tính là chọn. Dòng trên cùng ghi tổng sát thương sẽ gây lên mục tiêu.",
   "Mô tả tinh gọn: mỗi lá quái và phép có một dòng tóm tắt tô màu ngay dưới tên và số sao trong bảng xem lá (Bộ sưu tập, bộ bài, trong trận) và trong bảng chọn lá.",
   "Thang sao mới: quái thú đổi sang 1 đến 8 sao, người chơi lên tối đa 7 sao, sao trên lá tô màu theo số sao (1 xanh lá, 2 vàng, 3 cam, 4 đỏ, 5 hồng, 6 tím, 7 đến 8 trắng). Cầu sấm gây 1 cộng số sao hiện có, Sấm sét tận thế gây đúng số sao hiện có, Nữ chúa điểu nhân tạm ẩn.",
+  "Thêm Cổng không gian GX-01, lá môi trường ngoài bộ, tự đứng ở ô môi trường khi bộ bài của bạn mỗi lá chỉ có 1 bản. Cuối mỗi lượt chung, bạn bỏ hết bài trên tay về xấp, xáo rồi rút lại đúng số đó. Mỗi trận được khoá 3 lần để giữ lá lại: kéo lá lên rồi bấm Khoá, bấm lại để mở. Lá do quái thú tạo ra không bị bỏ.",
 ];
 
 function remarkOf(notes: string[]) {

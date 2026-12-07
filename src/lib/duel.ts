@@ -485,7 +485,7 @@ export type Duel = {
   } | null;
   /** Cổng không gian GX-01 (chủ game 07/12): lần mở cổng cuối lượt chung gần nhất, cho trang trận loé lá ở tường thành
    *  và chạy hiệu ứng rút. `seq` tăng mỗi lần mở; `sides` = bên mở và số lá đã bỏ về xấp rồi rút lại. */
-  gateOpen?: { seq: number; sides: Array<{ side: Side; n: number }> };
+  gateOpen?: { seq: number; sides: Array<{ side: Side; n: number; /** Vị trí lá vừa rút lại trên tay ("r:i" quái, "s:i" phép), cho hiệu ứng rút. */ fresh: string[] }> };
   /** Số lần mỗi bên vừa xáo bộ bài (Suối nguồn sinh mệnh, đổi bài đầu trận, quái Ẩn về xấp), cho trang trận chạy hiệu
    *  ứng xáo bài (chủ game 26/11): bên nào số tăng là bên đó vừa xáo. */
   shuffles?: [number, number];
@@ -17880,7 +17880,7 @@ export function toggleGateLock(state: Duel, side: Side, id: string): Duel {
 function gateTick(state: Duel): Duel {
   if (state.winner !== null) return state;
   let next = state;
-  const opened: Array<{ side: Side; n: number }> = [];
+  const opened: Array<{ side: Side; n: number; fresh: string[] }> = [];
   for (const side of [0, 1] as Side[]) {
     const player = trimGate(next.players[side]);
     if (player.env !== GATE_CARD || !player.gate) continue;
@@ -17911,7 +17911,14 @@ function gateTick(state: Duel): Duel {
     };
     for (let k = 0; k < n; k += 1) you = takeTop(you)?.player ?? you;
     next = markShuffle(patch(next, side, you), side);
-    opened.push({ side, n });
+    const keptMons = player.reserve.filter(keepMon).length;
+    const keptSpells = player.hand.filter(keepSpell).length;
+    const at = next.players[side];
+    const fresh = [
+      ...at.reserve.slice(keptMons).map((_, i) => `r:${keptMons + i}`),
+      ...at.hand.slice(keptSpells).map((_, i) => `s:${keptSpells + i}`),
+    ];
+    opened.push({ side, n, fresh });
   }
   if (!opened.length) return next;
   const line = opened.map((row) => `Mở cổng: ${sideName(row.side)} bỏ ${row.n} lá về xấp bài, xáo, rút lại ${row.n} lá.`).join(" ");
