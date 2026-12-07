@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yugi Duel Kingdom (36 lá)</title>
+<style>
+  :root { --bg:#0b1020; --card:#141b33; --line:#2a3560; --gold:#ffd77a; --ink:#e9eefc; --mute:#8b97c2; --ok:#35d07f; --edit:#ffc928; --err:#ff5a5a; --test:#3aa8ff; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; background:radial-gradient(120% 60% at 50% 0%, #1a2550, var(--bg)); color:var(--ink); font:14px/1.4 system-ui, sans-serif; padding-bottom:40px; }
+  header { padding:14px 14px 8px; position:relative; }
+  h1 { margin:0 0 4px; font-size:19px; color:var(--gold); padding-right:54px; }
+  header p { margin:0; color:#a9b6dc; font-size:13px; }
+  #copy { position:absolute; right:12px; top:12px; width:42px; height:42px; border-radius:12px; border:1px solid var(--gold); background:#3a2d0c; color:var(--gold); display:flex; align-items:center; justify-content:center; padding:0; font-size:20px; }
+  #copy:active { transform:scale(.92); }
+  .stats { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0 0; }
+  .stats span { border:1px solid var(--line); border-radius:999px; padding:2px 10px; font-size:12px; font-weight:700; background:#0d1430; }
+  .stats .s-test { border-color:var(--test); color:var(--test); }
+  .stats .s-ok { border-color:var(--ok); color:var(--ok); } .stats .s-edit { border-color:var(--edit); color:var(--edit); } .stats .s-err { border-color:var(--err); color:var(--err); }
+  #sync { color:var(--mute); font-size:12px; margin-top:6px; }
+  h2.part { margin:18px 14px 2px; font-size:17px; color:var(--gold); border-bottom:1px solid var(--line); padding-bottom:4px; }
+  h3.grp { margin:12px 14px 6px; font-size:13px; color:#9fd0ff; font-weight:800; letter-spacing:.3px; }
+  .grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; margin:0 14px; }
+  .c { position:relative; padding:0; border:3px solid var(--line); border-radius:10px; overflow:hidden; background:#0d1430; touch-action:manipulation; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; color:var(--ink); text-align:left; }
+  .c:active { transform:scale(.97); }
+  .c img { display:block; width:100%; aspect-ratio:150/214; object-fit:cover; pointer-events:none; -webkit-user-drag:none; }
+  .c .nm { position:absolute; left:0; right:0; bottom:0; padding:18px 8px 6px; background:linear-gradient(0deg, rgba(5,8,18,.92), rgba(5,8,18,0)); font-size:13px; font-weight:800; line-height:1.2; text-shadow:0 1px 3px #000; }
+  .c .mn { position:absolute; left:6px; top:6px; min-width:24px; height:24px; padding:0 6px; border-radius:12px; background:#1d3a8a; color:#fff; font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; border:1px solid #e0c070; }
+  .c .ic { position:absolute; right:6px; top:6px; width:30px; height:30px; border-radius:50%; display:none; align-items:center; justify-content:center; background:var(--ink); border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.6); }
+  .c .ic svg { width:18px; height:18px; display:block; }
+  .c.ok { border-color:var(--ok); box-shadow:0 0 0 2px rgba(53,208,127,.35); }
+  .c.ok .ic { display:flex; background:var(--ok); }
+  .c.test { border-color:var(--test); box-shadow:0 0 0 2px rgba(58,168,255,.35); }
+  .c.test .ic { display:flex; background:var(--test); }
+  .c.edit { border-color:var(--edit); box-shadow:0 0 0 2px rgba(255,201,40,.35); }
+  .c.edit .ic { display:flex; background:var(--edit); }
+  .c.err { border-color:var(--err); box-shadow:0 0 0 2px rgba(255,90,90,.35); }
+  .c.err .ic { display:flex; background:var(--err); }
+  .c.draft { border-style:dashed; box-shadow:none; }
+  .c.draft .ic { background:#0d1430; }
+  .c.draft.edit .ic { border-color:var(--edit); } .c.draft.err .ic { border-color:var(--err); }
+  .c .tag { position:absolute; left:6px; top:34px; font-size:11px; font-weight:800; padding:1px 7px; border-radius:6px; background:rgba(5,8,18,.85); display:none; }
+  .c.draft .tag { display:block; } .c.draft.edit .tag { color:var(--edit); } .c.draft.err .tag { color:var(--err); }
+  .back { position:fixed; inset:0; z-index:20; background:rgba(4,7,16,.72); display:none; align-items:flex-end; justify-content:center; }
+  .back.show { display:flex; }
+  .back.mid { align-items:center; padding:14px; }
+  .panel { width:100%; max-width:560px; background:var(--card); border:1px solid var(--gold); border-radius:16px 16px 0 0; padding:14px; max-height:92vh; overflow:auto; }
+  .back.mid .panel { border-radius:16px; }
+  .panel h2 { margin:0 0 8px; font-size:17px; color:var(--gold); }
+  .rowb { display:flex; gap:8px; margin-top:12px; }
+  .rowb button { flex:1; padding:13px 6px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:#cfd8f5; font-weight:800; font-size:14px; }
+  .rowb button.ok { border-color:var(--ok); background:#0f3a26; color:#9dffc8; }
+  .rowb button.test { border-color:var(--test); background:#0d2a4a; color:#a8d8ff; }
+  .rowb.wrap { flex-wrap:wrap; } .rowb.wrap button { flex:1 1 45%; }
+  .rowb button.err { border-color:var(--err); background:#4a1414; color:#ffb0b0; }
+  .rowb button.edit { border-color:var(--edit); background:#3d3008; color:#ffe08a; }
+  .rowb button.plain { border-color:var(--line); }
+  .clear { margin-top:10px; background:none; border:0; color:var(--mute); font-size:13px; text-decoration:underline; padding:6px 0; }
+  textarea { width:100%; min-height:42vh; padding:11px; border-radius:10px; border:1px solid var(--line); background:#0d1430; color:var(--ink); font:15px/1.5 system-ui, sans-serif; resize:vertical; margin-top:4px; }
+  .view { display:flex; gap:12px; }
+  .view img { width:38%; flex:0 0 38%; align-self:flex-start; border-radius:8px; border:1px solid var(--line); }
+  .view .meta { color:#9fd0ff; font-size:13px; margin-bottom:6px; font-weight:700; }
+  .view .st { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
+  .view .st b { border:1px solid var(--line); background:#0d1430; border-radius:6px; padding:1px 8px; font-size:12px; color:var(--gold); }
+  .txt { font-size:14px; line-height:1.5; color:#e9eefc; margin:0; }
+  .txt b { color:var(--gold); }
+  .note { margin-top:12px; border-radius:10px; padding:10px; border:1px solid var(--line); background:#0d1430; font-size:14px; white-space:pre-wrap; }
+  .note.edit { border-color:var(--edit); } .note.err { border-color:var(--err); }
+  .note small { display:block; font-weight:800; margin-bottom:4px; }
+  .note.edit small { color:var(--edit); } .note.err small { color:var(--err); }
+  @media (max-width:520px) { .view { flex-direction:column; } .view img { width:60%; flex:none; align-self:center; } }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="ttl">Yugi Duel Kingdom</h1>
+  <p>Chạm xem chỉ số và mô tả hiện tại. Ấn giữ để chọn Ok, Lỗi hoặc Chỉnh sửa. Bấm đôi lá đã có ghi chú để sửa lại.</p>
+  <button id="copy" aria-label="Sao chép kết quả" title="Sao chép kết quả">⧉</button>
+  <div class="stats" id="stats"></div>
+  <div id="sync"></div>
+</header>
+<main id="main"></main>
+
+<div class="back" id="menuB"><div class="panel" id="menuP"></div></div>
+<div class="back" id="editB"><div class="panel" id="editP"></div></div>
+<div class="back mid" id="viewB"><div class="panel" id="viewP"></div></div>
+
+<script>
+const KEY = "ydk-review-v1";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (t) => esc(t || "").replace(/__\*\*(.+?)\*\*__/g, "<b>$1</b>").replace(/\*\*__(.+?)__\*\*/g, "<b>$1</b>").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/__(.+?)__/g, "<b>$1</b>").replace(/\n/g, "<br>");
+const ICON = {
+  test: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h10M7 20.5h10M8 3.5c0 5 8 5 8 8.5s-8 3.5-8 8.5M16 3.5c0 5-8 5-8 8.5s8 3.5 8 8.5"/></svg>',
+  ok: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
+  edit: '<svg viewBox="0 0 24 24"><rect x="10.3" y="4" width="3.4" height="10" rx="1.6" fill="#3a2a00"/><circle cx="12" cy="18.6" r="2" fill="#3a2a00"/></svg>',
+  err: '<svg viewBox="0 0 24 24"><path d="M12 3.5L22 20.5H2z" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><rect x="11" y="9.5" width="2" height="6" rx="1" fill="#c62828"/><circle cx="12" cy="17.7" r="1.2" fill="#c62828"/></svg>',
+  draftEdit: '<svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2" fill="#ffc928"/><circle cx="12" cy="12" r="2" fill="#ffc928"/><circle cx="18" cy="12" r="2" fill="#ffc928"/></svg>',
+  draftErr: '<svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2" fill="#ff5a5a"/><circle cx="12" cy="12" r="2" fill="#ff5a5a"/><circle cx="18" cy="12" r="2" fill="#ff5a5a"/></svg>'
+};
+let D = null, ST = {};
+try { ST = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) {}
+const byId = (id) => D.cards.find((c) => c.id === id);
+const kindOf = (r) => (r.s === "ok" ? "ok" : r.s === "test" ? "test" : r.s === "edit" ? "edit" : "err");
+
+/* ---------- Đồng bộ qua cơ sở dữ liệu chung (doc review/all) để Claude đọc được ---------- */
+let REM = null, lastJson = null, pushTimer = null;
+const stamp = () => Date.now();
+function persist() {
+  try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {}
+  if (!REM) return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(() => {
+    const out = {};
+    for (const id of Object.keys(ST)) { const r = ST[id]; if (r && r.s) out[id] = Object.assign({ name: (byId(id) || {}).name || id }, r); }
+    const j = JSON.stringify(out);
+    if (j === lastJson) return;
+    lastJson = j;
+    REM.collection("review").doc("all").set({ json: j, at: stamp() }).then(() => setSync(true)).catch(() => { lastJson = null; setSync(false); });
+  }, 500);
+}
+function setSync(ok) { $("sync").textContent = ok ? "Đồng bộ bật: Claude đọc được kết quả." : "Chưa đồng bộ được: dùng nút sao chép góc trên phải rồi dán cho Claude."; }
+async function loadRemote() {
+  try {
+    const cl = window.claude && window.claude.use ? await Promise.race([window.claude.use("db"), new Promise((r) => setTimeout(() => r(null), 4000))]) : null;
+    if (!cl) { setSync(false); return; }
+    const ref = cl.collection("review").doc("all");
+    const snap = await Promise.race([ref.get(), new Promise((_, rj) => setTimeout(() => rj(new Error("t")), 4000))]);
+    if (snap.exists && snap.data() && snap.data().json) {
+      const remote = JSON.parse(snap.data().json);
+      for (const id of Object.keys(remote)) { const a = ST[id], b = remote[id]; if (!a || (b.at || 0) > (a.at || 0)) ST[id] = b; }
+      lastJson = snap.data().json;
+      try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {}
+    }
+    REM = cl; setSync(true); render(); persist();
+  } catch (e) { REM = null; setSync(false); }
+}
+
+/* ---------- Dựng danh sách ---------- */
+function cardHtml(c) {
+  const r = ST[c.id] || {};
+  const cls = r.s ? kindOf(r) + (r.s !== "ok" && r.s !== "test" && !r.done ? " draft" : "") : "";
+  const icon = !r.s ? "" : r.s === "ok" ? ICON.ok : r.s === "test" ? ICON.test : r.done ? ICON[r.s] : r.s === "edit" ? ICON.draftEdit : ICON.draftErr;
+  const badge = c.kind === "m" ? "★" + c.stars + " · " + c.mana + "M" : c.mana + " mana";
+  return '<button class="c ' + cls + '" data-id="' + c.id + '"><img src="' + c.img + '" alt="" draggable="false"><span class="mn">' + badge + '</span><span class="ic">' + icon + '</span><span class="tag">chưa xong</span><span class="nm">' + esc(c.name) + "</span></button>";
+}
+function render() {
+  const mons = D.cards.filter((c) => c.kind === "m").sort((a, b) => a.stars - b.stars || a.name.localeCompare(b.name, "vi"));
+  const sps = D.cards.filter((c) => c.kind === "s").sort((a, b) => a.mana - b.mana || a.name.localeCompare(b.name, "vi"));
+  const group = (list, key, label) => {
+    const keys = [...new Set(list.map(key))];
+    return keys.map((k) => { const items = list.filter((c) => key(c) === k); return '<h3 class="grp">' + label(k) + " (" + items.length + ')</h3><div class="grid">' + items.map(cardHtml).join("") + "</div>"; }).join("");
+  };
+  $("main").innerHTML = '<h2 class="part">Quái (' + mons.length + ")</h2>" + group(mons, (c) => c.stars, (k) => "★ " + k + " sao") + '<h2 class="part">Phép (' + sps.length + ")</h2>" + group(sps, (c) => c.mana, (k) => k + " mana");
+  const n = { ok: 0, test: 0, edit: 0, err: 0 };
+  for (const c of D.cards) { const r = ST[c.id]; if (r && r.s) n[r.s]++; }
+  $("stats").innerHTML = '<span class="s-ok">Ok ' + n.ok + '</span><span class="s-test">Đang test ' + n.test + '</span><span class="s-edit">Chỉnh sửa ' + n.edit + '</span><span class="s-err">Lỗi ' + n.err + "</span><span>Chưa xem " + (D.cards.length - n.ok - n.test - n.edit - n.err) + "</span>";
+}
+
+/* ---------- Cửa sổ ---------- */
+const show = (b, on) => $(b).classList.toggle("show", on);
+function setState(id, patch) {
+  if (patch === null) delete ST[id]; else ST[id] = Object.assign({}, ST[id] || {}, patch, { at: stamp() });
+  persist(); render();
+}
+function openView(id) {
+  const c = byId(id), r = ST[id] || {};
+  const stats = c.kind === "m" ? '<div class="st"><b>Công ' + c.atk + "</b><b>Thủ " + c.def + "</b><b>Thủ phép " + c.mdef + "</b><b>Máu " + c.hp + "</b></div>" : "";
+  const meta = c.kind === "m" ? "Quái · " + c.stars + " sao · " + c.mana + " mana" : "Phép · " + c.mana + " mana";
+  let note = "";
+  if (r.s === "ok") note = '<div class="note"><small style="color:var(--ok)">Ok</small>Đã xác nhận.</div>';
+  else if (r.s === "test") note = '<div class="note"><small style="color:var(--test)">Đang test</small>Lá này đang được thử.</div>';
+  else if (r.s) note = '<div class="note ' + r.s + '"><small>' + (r.s === "edit" ? "Chỉnh sửa" : "Lỗi") + (r.done ? " (đã chốt)" : " (chưa xong)") + "</small>" + esc(r.note || "") + "</div>";
+  $("viewP").innerHTML = '<h2>' + esc(c.name) + '</h2><div class="view"><img src="' + c.img + '" alt=""><div><div class="meta">' + meta + "</div>" + stats + '<p class="txt">' + fmt(c.text || "(Không có mô tả)") + "</p></div></div>" + note + '<div class="rowb"><button class="plain" id="vClose">Đóng</button></div>';
+  show("viewB", true);
+  $("vClose").onclick = () => show("viewB", false);
+}
+function openMenu(id) {
+  const c = byId(id), r = ST[id] || {};
+  $("menuP").innerHTML = "<h2>" + esc(c.name) + '</h2><div class="rowb wrap"><button class="ok" id="mOk">Ok</button><button class="test" id="mTest">Đang test</button><button class="err" id="mErr">Lỗi</button><button class="edit" id="mEdit">Chỉnh sửa</button></div>' + (r.s ? '<button class="clear" id="mClr">Bỏ chọn lá này</button>' : "");
+  show("menuB", true);
+  $("mOk").onclick = () => { setState(id, { s: "ok", note: "", done: true }); show("menuB", false); };
+  $("mTest").onclick = () => { setState(id, { s: "test", note: "", done: true }); show("menuB", false); };
+  $("mErr").onclick = () => { show("menuB", false); openEdit(id, "err"); };
+  $("mEdit").onclick = () => { show("menuB", false); openEdit(id, "edit"); };
+  if (r.s) $("mClr").onclick = () => { setState(id, null); show("menuB", false); };
+}
+function openEdit(id, kind) {
+  const c = byId(id), r = ST[id] || {};
+  const same = r.s === kind;
+  $("editP").innerHTML = "<h2>" + (kind === "err" ? "Lỗi" : "Chỉnh sửa") + " · " + esc(c.name) + '</h2><textarea id="eTx" placeholder="' + (kind === "err" ? "Nhập lỗi: chuyện gì xảy ra, khi nào, mong muốn thế nào..." : "Nhập cần chỉnh gì: chỉ số, mô tả, cách hoạt động... như một mô tả đầy đủ của quái.") + '"></textarea><div class="rowb"><button class="plain" id="eCancel">Huỷ</button><button class="' + kind + '" id="eDraft">Chưa xong</button><button class="' + kind + '" id="eDone">Chốt</button></div>';
+  const tx = $("eTx"); tx.value = same ? r.note || "" : "";
+  show("editB", true);
+  setTimeout(() => tx.focus(), 50);
+  const save = (done) => { setState(id, { s: kind, note: tx.value.trim(), done }); show("editB", false); };
+  $("eCancel").onclick = () => show("editB", false);
+  $("eDraft").onclick = () => save(false);
+  $("eDone").onclick = () => save(true);
+}
+for (const b of ["menuB", "editB", "viewB"]) $(b).addEventListener("click", (e) => { if (e.target === $(b) && b !== "editB") show(b, false); });
+
+/* ---------- Chạm / ấn giữ / bấm đôi ---------- */
+const HOLD = 500, DBL = 300;
+let timer = null, held = false, sx = 0, sy = 0, downId = null, lastTap = { id: null, at: 0 }, viewTimer = null;
+const main = $("main");
+main.addEventListener("pointerdown", (e) => {
+  const el = e.target.closest(".c"); if (!el) return;
+  downId = el.dataset.id; held = false; sx = e.clientX; sy = e.clientY;
+  clearTimeout(timer);
+  timer = setTimeout(() => { held = true; timer = null; if (navigator.vibrate) { try { navigator.vibrate(15); } catch (x) {} } openMenu(downId); }, HOLD);
+});
+main.addEventListener("pointermove", (e) => { if (timer && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) { clearTimeout(timer); timer = null; downId = null; } });
+for (const t of ["pointercancel", "pointerleave"]) main.addEventListener(t, () => { clearTimeout(timer); timer = null; downId = null; });
+main.addEventListener("pointerup", () => {
+  clearTimeout(timer); timer = null;
+  const id = downId; downId = null;
+  if (!id || held) return;
+  const r = ST[id] || {}, now = Date.now();
+  if (r.s && r.s !== "ok" && r.s !== "test") {
+    if (lastTap.id === id && now - lastTap.at < DBL) { clearTimeout(viewTimer); lastTap = { id: null, at: 0 }; openEdit(id, r.s); return; }
+    lastTap = { id, at: now };
+    clearTimeout(viewTimer); viewTimer = setTimeout(() => openView(id), DBL);
+  } else openView(id);
+});
+main.addEventListener("contextmenu", (e) => e.preventDefault());
+
+/* ---------- Sao chép kết quả (nút góc trên phải) ---------- */
+$("copy").addEventListener("click", async () => {
+  const lines = ["Kết quả duyệt " + D.title];
+  const lab = { ok: "Ok", test: "Đang test", edit: "Chỉnh sửa", err: "Lỗi" };
+  for (const c of D.cards) {
+    const r = ST[c.id]; if (!r || !r.s) continue;
+    lines.push("", c.name + " (" + c.id + "): " + lab[r.s] + (r.s !== "ok" && r.s !== "test" ? (r.done ? " [đã chốt]" : " [chưa xong]") : ""));
+    if (r.note) lines.push(r.note);
+  }
+  const text = lines.join("\n");
+  try { await navigator.clipboard.writeText(text); $("copy").textContent = "✓"; setTimeout(() => ($("copy").textContent = "⧉"), 1500); } catch (e) { $("copy").textContent = "!"; setTimeout(() => ($("copy").textContent = "⧉"), 1500); }
+});
+
+fetch("data.json").then((r) => r.json()).then((d) => { D = d; $("ttl").textContent = d.title; render(); loadRemote(); });
+</script>
+</body>
+</html>
