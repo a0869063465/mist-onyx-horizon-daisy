@@ -15513,3 +15513,5 @@ html[data-flatfx] .star-blast { mix-blend-mode: screen; }
   0%, 35% { color: #fff; filter: drop-shadow(0 0 0.5em #ffb347) drop-shadow(0 0 0.9em #ff8a00); transform: scale(1.3); }
   100% { filter: none; transform: scale(1); }
 }
+
+.dk-copied { position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); white-space: nowrap; padding: 4px 10px; border-radius: 999px; background: rgba(8, 12, 20, 0.92); color: #7dff8a; font-size: 0.8rem; font-weight: 800; pointer-events: none; }

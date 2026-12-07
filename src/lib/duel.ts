@@ -350,7 +350,7 @@ export type Pending =
   | { kind: "gnaw"; attacker: string; defender: string }
   | { kind: "gnaw-skill"; caster: string; target: string; index: number }
   | { kind: "melee"; attacker: string; defender: string }
-  | { kind: "beam"; caster: string; target: string | null; index: number; back?: boolean; extra?: string | null }
+  | { kind: "beam"; caster: string; target: string | null; index: number; back?: boolean; extra?: string | null; paid?: number }
   | { kind: "spell"; owner: Side; cardId: string; target: string | null; source?: string | null; corrode?: CorrodePick; /** Mũi tên phá phép đã đổi điểm cuối. */ turned?: boolean }
   | { kind: "lash"; owner: Side; bird: string; foe: string; stun: boolean; key?: "armor" | "lash" }
   | null;
@@ -617,7 +617,7 @@ export type Duel = {
   born?: Record<string, { mon: FieldMon; slot: Slot }>;
   /** Vòng quay thời gian (chủ game 30/10): a time witch's luck skill turns its wheel only once the chain it waited in
    *  is over, so nobody can tell its outcome beforehand; its owner pulls it, then it lands. */
-  wheel?: { id: number; uid: string; target: string | null; index: number; sector: number | null } | null;
+  wheel?: { id: number; uid: string; target: string | null; index: number; sector: number | null; paid?: number } | null;
   reel?: {
     id: number;
     uid: string;
@@ -2140,7 +2140,8 @@ export function settleWheel(state: Duel): Duel {
   const open: Duel = { ...state, wheel: null };
   if (side === null) return open;
   const mon = state.players[side].field.find((unit) => unit?.uid === wheel.uid) ?? null;
-  const landed = useSkill(open, wheel.uid, wheel.target, wheel.index, true, wheel.sector % 3 === 0 ? "hit" : "miss", true);
+  const hit = wheel.sector % 3 === 0 ? "hit" : "miss";
+  const landed = withPrepaid(open, side, wheel.paid, (from) => useSkill(from, wheel.uid, wheel.target, wheel.index, true, hit, true));
   const free = mon ? skillIsFree(mon.cardId, wheel.index) : true;
   const next = !free && settled(landed) && landed.turn === side ? yieldTurn(landed) : landed;
   return settleDisarm(flushVirus(next));
@@ -2278,6 +2279,37 @@ function pay(player: Player, amount: number): Player | null {
   if (amount <= 0) return player;
   if (player.orb < amount) return null;
   return bank(player, amount);
+}
+
+/** Ngược của `bank`: trả lại mana đã trả và bớt đúng phần tích sao đã cộng. */
+function unbank(player: Player, amount: number): Player {
+  if (amount <= 0) return player;
+  let starGems = player.starGems - amount;
+  let stars = player.stars;
+  while (starGems < 0 && stars > 0) {
+    stars -= 1;
+    starGems += STAR_COST[stars];
+  }
+  return { ...player, orb: player.orb + amount, starGems: Math.max(0, starGems), stars };
+}
+
+/**
+ * Skill chờ trong chuỗi mà tốn mana (chủ game 07/12): trả mana ngay lúc xác nhận dùng skill, bị Hấp thụ ma pháp nuốt
+ * hay không thi triển được thì vẫn mất. Lúc nổ, hàm thi triển vẫn tự trả như cũ: trả lại phần đã trả trước rồi chạy;
+ * nếu nó không trả (bị huỷ giữa chừng) thì lấy lại phần đó, mana vẫn mất.
+ */
+function prepaidCost(cardId: string, index: number): number {
+  if (cardId === CATAPULT && index === 0) return skillManaCost(CATAPULT, 1);
+  if (cardId === "phu-thuy-thoi-gian" && index === 2) return 2;
+  return 0;
+}
+
+function withPrepaid(state: Duel, side: Side, paid: number | undefined, run: (from: Duel) => Duel): Duel {
+  if (!paid) return run(state);
+  const back = patch(state, side, unbank(state.players[side], paid));
+  const next = run(back);
+  if (next.players[side].orb <= back.players[side].orb - paid) return next;
+  return patch(next, side, bank(next.players[side], paid));
 }
 
 function talkLock(state: Duel): Duel | null {
@@ -6564,11 +6596,11 @@ function passResponseCore(state: Duel): Duel {
     const witch = state.players[state.turn].field.find((unit) => unit?.uid === pending.caster) ?? null;
     if (witch?.cardId === "phu-thuy-thoi-gian" && (pending.index === 1 || pending.index === 2) && !pending.extra) {
       // The wheel turns only now that the chain is over (chủ game 30/10): its owner pulls it.
-      return note({ ...open, wheel: { id: state.seq + 1, uid: pending.caster, target, index: pending.index, sector: null } }, "Vòng quay thời gian mở ra.", "spell");
+      return note({ ...open, wheel: { id: state.seq + 1, uid: pending.caster, target, index: pending.index, sector: null, paid: pending.paid } }, "Vòng quay thời gian mở ra.", "spell");
     }
     if (pending.index === 8 && open.echo === pending.caster) return swordFollow(open, target, true);
     if (pending.index === 9 && open.last === pending.caster) return swordLast(open, target, true);
-    const resolved = releaseGuardMark(withCovers(hold.covers, () => useSkill(open, pending.caster, target, pending.index, true, pending.extra ?? null, true)), target);
+    const resolved = releaseGuardMark(withPrepaid(open, state.turn, pending.paid, (from) => withCovers(hold.covers, () => useSkill(from, pending.caster, target, pending.index, true, pending.extra ?? null, true))), target);
     if (!harmSkill(ownerCard(state, pending.caster), pending.index)) return resolved;
     // Pháo kích bị huỷ (đạn đã mất): không có đòn nào trúng, không ai Trả đòn.
     if (witch?.cardId === CATAPULT && resolved.boom === state.boom) return resolved;
@@ -8702,6 +8734,15 @@ function declareSkillCore(state: Duel, uid: string, targetUid: string | null, sk
     const charged = pingStars(patch(state, state.turn, paid), state.turn, before, paid.stars);
     return beginHold(charged, { kind: "beam", caster: uid, target: null, index: 0, extra }, `${cardOf(mon).name} dùng ${castName(BREEZE, 0)}.`);
   }
+  // Thủ lĩnh trả mana lúc xác nhận dùng skill (chủ game 07/12): bị Hấp thụ ma pháp nuốt thì vẫn mất mana.
+  if (mon.cardId === WOLF && skillIndex === WOLF_CALL) {
+    const cost = howlCost();
+    const before = you.stars;
+    const paid = pay(you, cost);
+    if (!paid) return note(state, `Cần ${cost} mana.`);
+    const charged = pingStars(patch(state, state.turn, paid), state.turn, before, paid.stars);
+    return beginHold(charged, { kind: "beam", caster: uid, target: null, index: WOLF_CALL, extra }, `${cardOf(mon).name} dùng ${castName(WOLF, WOLF_CALL)}.`);
+  }
   if (isHell(mon.cardId) && you.orb < skillManaCost(mon.cardId, 1)) return note(state, "Cần 1 gem.");
   if (mon.cardId === "may-nem-bom-hinh-nhen" && you.orb < skillManaCost(mon.cardId, 1)) return note(state, "Cần 1 gem.");
   const foeField = state.players[(1 - state.turn) as Side].field;
@@ -8746,6 +8787,14 @@ function declareSkillCore(state: Duel, uid: string, targetUid: string | null, sk
     if (!aimed) return note(state, "Chọn một quái đối thủ.");
     const foeMon = foeField.find((unit) => unit?.uid === aimed && unit.hp > 0);
     if (!foeMon) return note(state, "Chọn một quái đối thủ.");
+  }
+  const prepaid = prepaidCost(mon.cardId, skillIndex);
+  if (prepaid > 0) {
+    const before = you.stars;
+    const paid = pay(you, prepaid);
+    if (!paid) return note(state, `Cần ${prepaid} mana.`);
+    const charged = pingStars(patch(state, state.turn, paid), state.turn, before, paid.stars);
+    return beginHold(charged, { kind: "beam", caster: uid, target: aimed, index: skillIndex, extra, paid: prepaid }, `${cardOf(mon).name} dùng ${skill}${onto}.`);
   }
   return beginHold(state, { kind: "beam", caster: uid, target: aimed, index: skillIndex, extra }, `${cardOf(mon).name} dùng ${skill}${onto}.`);
 }
@@ -12261,6 +12310,7 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
     const paid = pay(you, skillManaCost(mon.cardId, 1));
     if (!paid) return note(state, "Cần 1 gem.");
     const field = paid.field.map((unit) => (unit?.uid === uid ? { ...unit, mult: true } : unit)) as Player["field"];
+    flashMon(uid);
     return note(pingStars(patch(state, side, { ...paid, field }), side, before, paid.stars), `${castName(mon.cardId, 0)}: ${cardOf(mon).name} sẽ nhân đôi khi bị tiêu diệt.`, "spell");
   }
   if (mon.cardId === "ma-dao-si") {
@@ -15972,8 +16022,8 @@ function dropRally<T extends { atk: number; raised?: FieldMon["raised"] }>(mon: 
 export const WOLF = "lang-nha-bac";
 export const WOLF_PUP = "soi-con";
 export const WOLF_CALL = 1;
-/** Trăng tròn: mỗi lớp giữ 3 lượt chung. */
-const MOON_TURNS = 3;
+/** Trăng tròn: mỗi lớp (của nó lẫn của đồng minh) chỉ giữ trong lượt chung đó (chủ game 07/12; cũ 3 lượt). */
+const MOON_TURNS = 1;
 
 function moonFigures(): { self: number; ally: number; mana: number } {
   const text = skillText(WOLF);
@@ -15983,9 +16033,9 @@ function moonFigures(): { self: number; ally: number; mana: number } {
   return { self: Number(self ?? 2) || 2, ally: Number(ally ?? 1) || 1, mana: Number(mana ?? 1) || 1 };
 }
 
+/** Thủ lĩnh tốn 1 mana (chủ game 07/12; cũ 2), trả ngay lúc xác nhận dùng skill (`declareSkillCore`). */
 function howlCost(): number {
-  const hit = /(\d+)\s*mana,\s*gọi ra/i.exec(skillText(WOLF))?.[1];
-  return Number(hit ?? 2) || 2;
+  return 1;
 }
 
 /** Lang Nha Bạc đứng được Trăng tròn lúc lao lên: không bị giải giới (nội tại tắt), không mang đòn đổi dạng. */
@@ -15994,8 +16044,9 @@ export function moonReady(mon: FieldMon | null | undefined): boolean {
 }
 
 /** Lần Trăng tròn kế tiếp có miễn mana không (vừa dùng Thủ lĩnh trong lượt chung này). Cho bảng hỏi. */
-export function moonFree(mon: FieldMon | null | undefined): boolean {
-  return Boolean(mon?.cardId === WOLF && mon.howl);
+export function moonFree(_mon: FieldMon | null | undefined): boolean {
+  // Trăng tròn không tốn mana nữa (chủ game 07/12): không còn dòng "Miễn phí".
+  return false;
 }
 
 /**
@@ -16084,14 +16135,12 @@ function moonRiseAt(state: Duel, side: Side, uid: string): { state: Duel; line: 
     const you = duel.players[side];
     return patch(duel, side, { ...you, field: you.field.map((unit) => (unit?.uid === uid ? { ...unit, moonPick: undefined } : unit)) as Player["field"] });
   };
-  // Chỉ khi chủ động lao lên (chủ game 04/12): Trả đòn không kích Trăng tròn.
-  const machine = state.mode === "ai" && side === 1 && state.countering == null;
-  const want = state.countering != null ? false : mon.moonPick ?? machine;
+  // Chỉ khi chủ động lao lên (chủ game 04/12): Trả đòn không kích Trăng tròn. Chủ game 07/12: không tốn mana, không hỏi
+  // Có/Không nữa, mỗi lần chủ động lao lên tự kích.
+  const want = state.countering == null;
   if (!want || !moonReady(mon)) return { state: mon.moonPick === undefined ? state : cleared(state), line: "" };
   const fig = moonFigures();
-  const free = Boolean(mon.howl);
-  const paid = free ? player : pay(player, fig.mana);
-  if (!paid) return { state: cleared(state), line: " Không đủ mana cho Trăng tròn." };
+  const paid = player;
   const risen: FieldMon = {
     ...mon,
     atk: mon.atk + fig.self,
@@ -16107,13 +16156,13 @@ function moonRiseAt(state: Duel, side: Side, uid: string): { state: Duel; line: 
     if (unit.uid === uid) return risen;
     if (unit.hp <= 0 || unit.cardId === "mu" || unit.abroad !== undefined || liveAtk(unit) >= top) return unit;
     allies.push(unit.uid);
+    // Chủ game 07/12: chỉ trong lượt chung đó (hết ở `moonTick` cuối lượt chung).
     return { ...unit, atk: unit.atk + fig.ally, raised: markRaised(unit, { atk: fig.ally }), moon: [...(unit.moon ?? []), { n: fig.ally, left: MOON_TURNS }] };
   }) as Player["field"];
   flashMon(uid);
   const next = { ...patch(state, side, { ...paid, field }), moonRise: { id: (state.moonRise?.id ?? 0) + 1, uid, allies } };
-  const cost = free ? "không tốn mana (Thủ lĩnh)" : `tiêu hao ${fig.mana} mana`;
   const names = allies.map((id) => { const ally = field.find((unit) => unit?.uid === id); return ally ? cardOf(ally).name : ""; }).filter(Boolean);
-  const line = ` Trăng tròn: ${cost}, ${cardOf(mon).name} +${fig.self} công trong ${MOON_TURNS} lượt${names.length ? `; ${names.join(", ")} +${fig.ally} công trong ${MOON_TURNS} lượt` : ""}.`;
+  const line = ` Trăng tròn: ${cardOf(mon).name} +${fig.self} công${names.length ? `; ${names.join(", ")} +${fig.ally} công` : ""}, trong lượt này.`;
   return { state: next, line };
 }
 
@@ -16165,9 +16214,8 @@ function castHowl(state: Duel, side: Side, mon: FieldMon): Duel {
   const you = state.players[side];
   const open = howlSlots(you);
   if (!open.length) return note(state, "Không còn ô trống cho Sói con.");
-  const cost = howlCost();
-  const paid = pay(you, cost);
-  if (!paid) return note(state, `Cần ${cost} mana.`);
+  // Mana đã trả lúc xác nhận dùng skill (chủ game 07/12): bị Hấp thụ ma pháp nuốt thì vẫn mất.
+  const paid = you;
   const field = [...paid.field] as Player["field"];
   let seq = state.seq;
   const pups = open.slice(0, 2);
@@ -16176,7 +16224,6 @@ function castHowl(state: Duel, side: Side, mon: FieldMon): Duel {
     field[slot] = place({ ...state, seq }, side, WOLF_PUP);
   }
   const leader = field.findIndex((unit) => unit?.uid === mon.uid);
-  if (leader >= 0) field[leader] = { ...field[leader]!, howl: true };
   flashMon(mon.uid);
   const placed = patch({ ...state, seq: seq + 1 }, side, withRows({ ...paid, field }));
   return note(placed, `${cardOf(mon).name} dùng Thủ lĩnh, gọi ra ${pups.length} Sói con.`, "heal");
