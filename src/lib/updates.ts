@@ -1318,6 +1318,8 @@ export const PENDING_NOTES: string[] = [
   "Thang sao mới: quái thú đổi sang 1 đến 8 sao, người chơi lên tối đa 7 sao, sao trên lá tô màu theo số sao (1 xanh lá, 2 vàng, 3 cam, 4 đỏ, 5 hồng, 6 tím, 7 đến 8 trắng). Cầu sấm gây 1 cộng số sao hiện có, Sấm sét tận thế gây đúng số sao hiện có, Nữ chúa điểu nhân tạm ẩn.",
   "Giáp thú địa lôi: bảng skill Siêu giáp không còn ghi nhầm tiêu hao 2 mana (skill này không tốn mana).",
   "Tê giáp bé con tiến hoá: quái loé sáng, trượt lên hàng trước rồi đổi thành lá mới, không còn bị tính là hạ rồi triệu hồi lại.",
+  "Lang Nha Bạc: Trăng tròn không còn tốn mana, tự kích mỗi lần lao lên tấn công (bỏ bảng hỏi Có/Không). Phần +1 công cho đồng minh chỉ còn trong lượt đó.",
+  "Lang Nha Bạc: Thủ lĩnh chỉ còn tốn 1 mana, trả ngay lúc xác nhận dùng skill. Bị Hấp thụ ma pháp hoá giải thì vẫn mất mana.",
 ];
 
 function remarkOf(notes: string[]) {

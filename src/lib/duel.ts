@@ -8649,6 +8649,15 @@ function declareSkillCore(state: Duel, uid: string, targetUid: string | null, sk
     const charged = pingStars(patch(state, state.turn, paid), state.turn, before, paid.stars);
     return beginHold(charged, { kind: "beam", caster: uid, target: null, index: 0, extra }, `${cardOf(mon).name} dùng ${castName(BREEZE, 0)}.`);
   }
+  // Thủ lĩnh trả mana lúc xác nhận dùng skill (chủ game 07/12): bị Hấp thụ ma pháp nuốt thì vẫn mất mana.
+  if (mon.cardId === WOLF && skillIndex === WOLF_CALL) {
+    const cost = howlCost();
+    const before = you.stars;
+    const paid = pay(you, cost);
+    if (!paid) return note(state, `Cần ${cost} mana.`);
+    const charged = pingStars(patch(state, state.turn, paid), state.turn, before, paid.stars);
+    return beginHold(charged, { kind: "beam", caster: uid, target: null, index: WOLF_CALL, extra }, `${cardOf(mon).name} dùng ${castName(WOLF, WOLF_CALL)}.`);
+  }
   if (isHell(mon.cardId) && you.orb < skillManaCost(mon.cardId, 1)) return note(state, "Cần 1 gem.");
   if (mon.cardId === "may-nem-bom-hinh-nhen" && you.orb < skillManaCost(mon.cardId, 1)) return note(state, "Cần 1 gem.");
   const foeField = state.players[(1 - state.turn) as Side].field;
@@ -15779,6 +15788,8 @@ export const WOLF_PUP = "soi-con";
 export const WOLF_CALL = 1;
 /** Trăng tròn: mỗi lớp giữ 3 lượt chung. */
 const MOON_TURNS = 3;
+/** Trăng tròn cho đồng minh: chỉ trong lượt chung đó (chủ game 07/12). */
+const MOON_ALLY_TURNS = 1;
 
 function moonFigures(): { self: number; ally: number; mana: number } {
   const text = skillText(WOLF);
@@ -15788,9 +15799,9 @@ function moonFigures(): { self: number; ally: number; mana: number } {
   return { self: Number(self ?? 2) || 2, ally: Number(ally ?? 1) || 1, mana: Number(mana ?? 1) || 1 };
 }
 
+/** Thủ lĩnh tốn 1 mana (chủ game 07/12; cũ 2), trả ngay lúc xác nhận dùng skill (`declareSkillCore`). */
 function howlCost(): number {
-  const hit = /(\d+)\s*mana,\s*gọi ra/i.exec(skillText(WOLF))?.[1];
-  return Number(hit ?? 2) || 2;
+  return 1;
 }
 
 /** Lang Nha Bạc đứng được Trăng tròn lúc lao lên: không bị giải giới (nội tại tắt), không mang đòn đổi dạng. */
@@ -15799,8 +15810,9 @@ export function moonReady(mon: FieldMon | null | undefined): boolean {
 }
 
 /** Lần Trăng tròn kế tiếp có miễn mana không (vừa dùng Thủ lĩnh trong lượt chung này). Cho bảng hỏi. */
-export function moonFree(mon: FieldMon | null | undefined): boolean {
-  return Boolean(mon?.cardId === WOLF && mon.howl);
+export function moonFree(_mon: FieldMon | null | undefined): boolean {
+  // Trăng tròn không tốn mana nữa (chủ game 07/12): không còn dòng "Miễn phí".
+  return false;
 }
 
 /**
@@ -15889,14 +15901,12 @@ function moonRiseAt(state: Duel, side: Side, uid: string): { state: Duel; line: 
     const you = duel.players[side];
     return patch(duel, side, { ...you, field: you.field.map((unit) => (unit?.uid === uid ? { ...unit, moonPick: undefined } : unit)) as Player["field"] });
   };
-  // Chỉ khi chủ động lao lên (chủ game 04/12): Trả đòn không kích Trăng tròn.
-  const machine = state.mode === "ai" && side === 1 && state.countering == null;
-  const want = state.countering != null ? false : mon.moonPick ?? machine;
+  // Chỉ khi chủ động lao lên (chủ game 04/12): Trả đòn không kích Trăng tròn. Chủ game 07/12: không tốn mana, không hỏi
+  // Có/Không nữa, mỗi lần chủ động lao lên tự kích.
+  const want = state.countering == null;
   if (!want || !moonReady(mon)) return { state: mon.moonPick === undefined ? state : cleared(state), line: "" };
   const fig = moonFigures();
-  const free = Boolean(mon.howl);
-  const paid = free ? player : pay(player, fig.mana);
-  if (!paid) return { state: cleared(state), line: " Không đủ mana cho Trăng tròn." };
+  const paid = player;
   const risen: FieldMon = {
     ...mon,
     atk: mon.atk + fig.self,
@@ -15912,13 +15922,13 @@ function moonRiseAt(state: Duel, side: Side, uid: string): { state: Duel; line: 
     if (unit.uid === uid) return risen;
     if (unit.hp <= 0 || unit.cardId === "mu" || unit.abroad !== undefined || liveAtk(unit) >= top) return unit;
     allies.push(unit.uid);
-    return { ...unit, atk: unit.atk + fig.ally, raised: markRaised(unit, { atk: fig.ally }), moon: [...(unit.moon ?? []), { n: fig.ally, left: MOON_TURNS }] };
+    // Chủ game 07/12: phần cho đồng minh chỉ trong lượt chung đó (hết ở `moonTick` cuối lượt chung).
+    return { ...unit, atk: unit.atk + fig.ally, raised: markRaised(unit, { atk: fig.ally }), moon: [...(unit.moon ?? []), { n: fig.ally, left: MOON_ALLY_TURNS }] };
   }) as Player["field"];
   flashMon(uid);
   const next = { ...patch(state, side, { ...paid, field }), moonRise: { id: (state.moonRise?.id ?? 0) + 1, uid, allies } };
-  const cost = free ? "không tốn mana (Thủ lĩnh)" : `tiêu hao ${fig.mana} mana`;
   const names = allies.map((id) => { const ally = field.find((unit) => unit?.uid === id); return ally ? cardOf(ally).name : ""; }).filter(Boolean);
-  const line = ` Trăng tròn: ${cost}, ${cardOf(mon).name} +${fig.self} công trong ${MOON_TURNS} lượt${names.length ? `; ${names.join(", ")} +${fig.ally} công trong ${MOON_TURNS} lượt` : ""}.`;
+  const line = ` Trăng tròn: ${cardOf(mon).name} +${fig.self} công trong ${MOON_TURNS} lượt${names.length ? `; ${names.join(", ")} +${fig.ally} công trong lượt này` : ""}.`;
   return { state: next, line };
 }
 
@@ -15970,9 +15980,8 @@ function castHowl(state: Duel, side: Side, mon: FieldMon): Duel {
   const you = state.players[side];
   const open = howlSlots(you);
   if (!open.length) return note(state, "Không còn ô trống cho Sói con.");
-  const cost = howlCost();
-  const paid = pay(you, cost);
-  if (!paid) return note(state, `Cần ${cost} mana.`);
+  // Mana đã trả lúc xác nhận dùng skill (chủ game 07/12): bị Hấp thụ ma pháp nuốt thì vẫn mất.
+  const paid = you;
   const field = [...paid.field] as Player["field"];
   let seq = state.seq;
   const pups = open.slice(0, 2);
@@ -15981,7 +15990,6 @@ function castHowl(state: Duel, side: Side, mon: FieldMon): Duel {
     field[slot] = place({ ...state, seq }, side, WOLF_PUP);
   }
   const leader = field.findIndex((unit) => unit?.uid === mon.uid);
-  if (leader >= 0) field[leader] = { ...field[leader]!, howl: true };
   flashMon(mon.uid);
   const placed = patch({ ...state, seq: seq + 1 }, side, withRows({ ...paid, field }));
   return note(placed, `${cardOf(mon).name} dùng Thủ lĩnh, gọi ra ${pups.length} Sói con.`, "heal");

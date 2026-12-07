@@ -140,11 +140,12 @@ function lines(at: SkillAt): string[] {
       return [deal(blow(mon, spellOnly(amount)))];
     }
     // Dòng tóm tắt Lang Nha Bạc: Claude viết, CHỜ chủ game duyệt (04/12).
+    // Lang Nha Bạc đổi luật 07/12: Claude sửa theo luật mới, CHỜ chủ game duyệt.
     case "lang-nha-bac":
       return name === "Trăng tròn"
-        ? ["{sheet-turn|Khi lao lên tấn công}, tăng cho {sheet-hp|chính nó} thêm 2 công trong 3 lượt", "{sheet-hp|Quái đồng minh} có công thấp hơn nó được thêm 1 công trong 3 lượt"]
+        ? ["{sheet-turn|Khi lao lên tấn công}, tăng cho {sheet-hp|chính nó} thêm 2 công trong 3 lượt", "{sheet-hp|Quái đồng minh} có công thấp hơn nó được thêm 1 công trong lượt đó"]
         : name === "Thủ lĩnh"
-          ? ["Gọi ra 2 Sói con (ưu tiên hàng trước)", "Trăng tròn trong cùng lượt đó không tốn thêm mana"]
+          ? ["Gọi ra 2 Sói con (ưu tiên hàng trước)"]
           : [];
     // Dòng tóm tắt Tê giáp phi thú: Claude viết, CHỜ chủ game duyệt (04/12).
     case "te-giap-phi-thu":

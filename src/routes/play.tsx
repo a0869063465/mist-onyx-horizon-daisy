@@ -210,10 +210,7 @@ import {
   swordAskLine,
   answerSword,
   armHorn,
-  armMoon,
   howlReady,
-  moonFree,
-  moonReady,
   WOLF,
   spellAtk,
   setCover,
@@ -7320,36 +7317,12 @@ function PlayPage() {
   }
 
   /**
-   * Trăng tròn của Lang Nha Bạc (chủ game 04/12): trước khi lao lên đánh thì hiện bảng kiểu Khổng lồ 1 mắt, dòng trên là
-   * tác dụng, dòng dưới hỏi tiêu 1 mana (ghi "Miễn phí" nếu vừa dùng Thủ lĩnh), nút Có / Không. Đủ điều kiện mới hỏi
-   * (không bị giải giới, đủ mana hoặc được miễn); không thì đánh thường luôn. `run` nhận trận đã ghi câu trả lời.
+   * Trăng tròn của Lang Nha Bạc: chủ game 07/12 bỏ bảng Có/Không (không tốn mana, mỗi lần chủ động lao lên tự kích trong
+   * luật), nên đánh luôn. Giữ hàm để các chỗ gọi cũ không đổi.
    */
-  function moonGate(uid: string, run: (from: Duel) => void, base?: Duel | null) {
+  function moonGate(_uid: string, run: (from: Duel) => void, base?: Duel | null) {
     const from = base ?? duel;
-    const mon = from ? fieldMon(from, uid) : null;
-    const card = mon ? monsterCard(mon.cardId) : undefined;
-    if (!from || !mon || mon.cardId !== WOLF || !moonReady(mon) || mon.moonPick !== undefined || tutorial || from.countering != null) {
-      run(from!);
-      return;
-    }
-    const free = moonFree(mon);
-    const hit = bookSkill(mon.cardId, "Trăng tròn", card?.skill ?? "");
-    const cost = skillCost(hit?.text ?? "") || "1";
-    if (!free && from.players[viewer].orb < Number(cost)) {
-      run(from);
-      return;
-    }
-    const lines = [
-      ...skillBrief({ duel: from, cardId: formOf(mon), name: "Trăng tròn", mon, target: null, ask: true }).split("\n").slice(1).filter(Boolean),
-      free ? `{phys|${tr("Tiêu thêm")}} ${cost} mana? ${tr("Miễn phí")}` : `{phys|${tr("Tiêu thêm")}} ${cost} mana?`,
-    ];
-    playUi("select");
-    setUseAsk({
-      head: { name: "Trăng tròn", tone: SKILL_GLOW.passive ?? SKILL_GLOW.active, icon: hit?.icon ?? "wolf-head", kind: "passive", art: artSrc(formOf(mon), mon.level ?? 1), who: card ? tr(card.name) : "" },
-      lines,
-      go: () => run(armMoon(from, uid, true)),
-      no: () => run(armMoon(from, uid, false)),
-    });
+    if (from) run(from);
   }
 
   function askRow(uid: string, plain: UnitRow) {
