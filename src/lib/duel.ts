@@ -471,6 +471,8 @@ export type Duel = {
   impHit?: { id: number; uid: string; side: Side; target: string | null; dealt: number; magic: boolean } | null;
   /** Trăng tròn vừa kích (Lang Nha Bạc `uid`, các đồng minh được +1 `allies`), cho trang trận chạy hiệu ứng buff. */
   moonRise?: { id: number; uid: string; allies: string[] } | null;
+  /** Lộ diện của Rồng canh pháo đài (chủ game 07/12): `side` bên dùng, `uid` con rồng, `n` số quái trên tay đối thủ lúc đó. */
+  peekRise?: { id: number; side: Side; uid: string; n: number } | null;
   /** Ban phước của Thánh tinh linh vừa kích (`uid` = quái được phước, `fairy` = Thánh tinh linh), cho video buff vòng cam. */
   boonRise?: { id: number; uid: string; fairy: string } | null;
   /** Kiếm tiên: Kiếm sĩ tiên tộc vừa nhận công cộng thêm từ phần hồi dư (cho hiệu ứng buff). */
@@ -2304,7 +2306,7 @@ function unbank(player: Player, amount: number): Player {
  * nếu nó không trả (bị huỷ giữa chừng) thì lấy lại phần đó, mana vẫn mất.
  */
 function prepaidCost(cardId: string, index: number): number {
-  if (cardId === CATAPULT && index === 0) return skillManaCost(CATAPULT, 1);
+  if (cardId === CATAPULT && index === 0) return CATAPULT_COST;
   if (cardId === "phu-thuy-thoi-gian" && index === 2) return 2;
   return 0;
 }
@@ -4293,6 +4295,8 @@ function outCombatSpell(cardId: string): boolean {
 function outCombatSkill(cardId: string, index: number): boolean {
   if (cardId === EGG && index === 0) return true;
   if (cardId === GIAP && index === 0) return true;
+  // Vo đá của Rùa máy bắn đá (chủ game 07/12).
+  if (cardId === CATAPULT && index === ROCK_SKILL) return true;
   return (cardId === "harpie-chi-ca" || cardId === "harpie-chi-thu") && index === SISTER_SKILL;
 }
 
@@ -8857,7 +8861,7 @@ export function castName(cardId: string, index: number): string {
   if (cardId === GIAP) return index === 1 ? "Tích điện" : "Siêu giáp";
   if (cardId === "loi-nguyen-cua-rong") return chipLabel(cardId, "fire");
   if (cardId === BREEZE) return index === 1 ? "Gió dịu đi" : chipLabel(cardId, "sun");
-  if (cardId === CATAPULT) return chipLabel(cardId, "shell");
+  if (cardId === CATAPULT) return chipLabel(cardId, index === ROCK_SKILL ? "rock" : "shell");
   if (cardId === "phu-thuy-rung-den") return chipLabel(cardId, "curse");
   if (cardId === "rong-ac-ma") return chipLabel(cardId, "orb");
   if (cardId === "cuc-bong-ma-quai") return chipLabel(cardId, "mult");
@@ -11964,6 +11968,7 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
   }
   if (mon.cardId === BREEZE && skillIndex === 0) return castSunlight(state, side, mon);
   if (mon.cardId === CATAPULT && skillIndex === 0) return castCatapult(state, side, mon, targetUid, extra);
+  if (mon.cardId === CATAPULT && skillIndex === ROCK_SKILL) return castRock(state, side, mon);
   if (mon.cardId === ANGEL) return note(state, "Tinh linh hộ mệnh chỉ dùng khi đồng minh hoặc Nàng tiên bị nhắm bởi đòn sát thương.");
   if (mon.cardId === PERFECT) return castPerfect(state, side, mon, skillIndex, targetUid, extra);
   if (mon.cardId === QUEEN && skillIndex === 3) return castLure(state, side, mon, extra, targetUid);
@@ -12278,8 +12283,12 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
     if (!paid) return note(state, cost === 1 ? "Cần 1 gem." : `Cần ${cost} gem.`);
     const yourField = paid.field.map((unit) => (unit?.uid === uid ? { ...unit, dim: true } : unit));
     let next = pingStars(patch(state, side, { ...paid, field: yourField }), side, before, paid.stars);
-    if (state.mode !== "ai" || side === 0) next = { ...next, glimpse: them.reserve.map((card) => card.id) };
-    return note(next, `${castName(mon.cardId, skillIndex)} quái dự bị.`);
+    // Lộ diện (chủ game 07/12): cơ chế giữ (lộ quái trên tay đối thủ), đổi cách hiện: lật ngửa vĩnh viễn như Con mắt thấu
+    // sự thật (`Player.shown`, tới khi rời tay; quái rút sau vẫn úp), áp như nhau cho cả hai phe. Bỏ bảng xem 1 lần (`glimpse`).
+    const enemy = next.players[foe];
+    next = patch(next, foe, { ...enemy, shown: peekShown(enemy) });
+    next = { ...next, peekRise: { id: (state.peekRise?.id ?? 0) + 1, side, uid, n: enemy.reserve.length } };
+    return note(next, `${castName(mon.cardId, skillIndex)}: lật ngửa ${enemy.reserve.length} quái thú trên tay đối thủ.`);
   }
   if (mon.cardId === "ga-he-dang-so") {
     if (skillIndex === 0) {
@@ -14732,9 +14741,9 @@ export function aiStep(state: Duel): Duel {
     const cast = progress(state, useSkill(state, clown.uid, null, 0));
     if (cast) return cast;
   }
-  const peeked = state.log.some((line) => line.includes("làm lộ quái dự bị"));
+  const peeked = hiddenMonsters(foe) === 0;
   const dragon = ready.find((mon) => mon.cardId === "rong-phun-hoa-cau");
-  if (threats.length === 0 && dragon && !peeked && me.orb >= Math.max(skillManaCost(dragon.cardId), 2) && canTargetFoe(state) && foe.reserve.length > 0 && ready.length > 1) {
+  if (threats.length === 0 && dragon && !peeked && me.orb >= Math.max(skillManaCost(dragon.cardId), 2) && canTargetFoe(state) && ready.length > 1) {
     const cast = progress(state, declareSkill(state, dragon.uid, null, 0));
     if (cast) return cast;
   }
@@ -15282,6 +15291,52 @@ export const KURIBOH = "cuc-bong-ma-quai";
 /** Rùa máy bắn đá (chủ game 23/11). */
 export const CATAPULT = "rua-may-ban-da";
 
+/** Pháo kích không tốn mana (chủ game 07/12). */
+export const CATAPULT_COST = 0;
+/** Vo đá (chủ game 07/12): skill 1 của Rùa máy bắn đá, gọi token Hộ vệ đá. */
+export const ROCK_SKILL = 1;
+export const ROCK_GUARD = "ho-ve-da";
+
+/** Giá Vo đá đọc từ chữ lá ("Tiêu hao N mana, tạo ra …"), mặc định 1. */
+export function rockCost(): number {
+  const hit = /tiêu\s*hao\s*(\d+)\s*mana,\s*tạo ra/i.exec(skillText(CATAPULT))?.[1];
+  const n = Number(hit ?? 1);
+  return Number.isFinite(n) ? Math.max(0, n) : 1;
+}
+
+/** Ô cho Hộ vệ đá: hàng trước trước, hết thì hàng sau (bỏ ô bị khoá). */
+function rockSlot(player: Player): Slot | null {
+  return ALL_SLOTS.find((slot) => !player.field[slot] && (player.locked?.[slot] ?? 0) === 0) ?? null;
+}
+
+/** Vo đá dùng được: Rùa ở sân mình, còn ô trống, đủ mana. Mỗi lượt chung 1 lần do quái tính đã hành động. */
+export function rockReady(state: Duel, uid: string): boolean {
+  const side = ownerSide(state, uid);
+  if (side === null) return false;
+  const player = state.players[side];
+  const mon = player.field.find((unit) => unit?.uid === uid) ?? null;
+  return Boolean(mon && mon.cardId === CATAPULT && mon.abroad === undefined && rockSlot(player) !== null && player.orb >= rockCost());
+}
+
+/** Vo đá (chủ game 07/12): skill ngoài giao tranh, trừ 1 mana, tạo 1 Hộ vệ đá ở hàng trước (đầy thì hàng sau). */
+function castRock(state: Duel, side: Side, mon: FieldMon): Duel {
+  const you = state.players[side];
+  const slot = rockSlot(you);
+  if (slot === null) return note(state, "Không còn ô trống cho Hộ vệ đá.");
+  const cost = rockCost();
+  const before = you.stars;
+  const paid = payCost(you, cost);
+  if (!paid) return note(state, `Cần ${cost} mana.`);
+  const field = [...paid.field] as Player["field"];
+  const seq = state.seq + 1;
+  field[slot] = place({ ...state, seq }, side, ROCK_GUARD);
+  const at = field.findIndex((unit) => unit?.uid === mon.uid);
+  if (at >= 0) field[at] = { ...field[at]!, dim: true };
+  flashMon(mon.uid);
+  const placed = pingStars(patch({ ...state, seq: seq + 1 }, side, withRows({ ...paid, field })), side, before, paid.stars);
+  return note(placed, `${cardOf(mon).name} dùng ${castName(CATAPULT, ROCK_SKILL)}, tạo ra 1 Hộ vệ đá.`, "heal");
+}
+
 /** Pháo kích: `extra` = uid của đạn pháo, thêm "|wall" khi bắn vào lá tường thành của đối thủ. */
 export function catapultShell(extra: string | null | undefined): { ammo: string; wall: boolean } | null {
   if (!extra) return null;
@@ -15313,9 +15368,9 @@ function castCatapult(state: Duel, side: Side, mon: FieldMon, targetUid: string 
   const target = targetUid ? them.field.find((unit) => unit?.uid === targetUid && unit.hp > 0) ?? null : null;
   if (targetUid && !target) return note(state, "Chọn một quái đối thủ.");
   if (shell.wall && them.mirror <= 0) return note(state, "Đối thủ không có lá tường thành.");
-  const cost = skillManaCost(CATAPULT, 1);
+  const cost = CATAPULT_COST;
   const before = you.stars;
-  const paid = pay(you, cost);
+  const paid = payCost(you, cost);
   if (!paid) return note(state, `Cần ${cost} gem.`);
   const raw = catapultDamage(ammo);
   const skill = castName(CATAPULT, 0);
@@ -17427,6 +17482,34 @@ function trimShown(player: Player): Player {
   }
   if (shown.length === player.shown.length) return player;
   return { ...player, shown: shown.length ? shown : undefined };
+}
+
+/** Lộ diện: thêm vào `shown` mọi quái trên tay chưa lật (giữ các lá đã lật trước đó). */
+function peekShown(player: Player): string[] | undefined {
+  const seen = shownCounts(player);
+  const shown = [...(trimShown(player).shown ?? [])];
+  for (const held of player.reserve) {
+    const n = seen.get(held.id) ?? 0;
+    if (n > 0) seen.set(held.id, n - 1);
+    else shown.push(held.id);
+  }
+  return shown.length ? shown : undefined;
+}
+
+/** Số quái trên tay bên này còn úp (Lộ diện chưa lật / Con mắt chưa lật). Lá phép lật trước đó được trừ trước. */
+function hiddenMonsters(player: Player): number {
+  const seen = shownCounts(player);
+  for (const id of player.hand) {
+    const n = seen.get(id) ?? 0;
+    if (n > 0) seen.set(id, n - 1);
+  }
+  let left = 0;
+  for (const held of player.reserve) {
+    const n = seen.get(held.id) ?? 0;
+    if (n > 0) seen.set(held.id, n - 1);
+    else left += 1;
+  }
+  return left;
 }
 
 /** Số bản mỗi id trên tay bên này mà đối thủ đang thấy mặt (giao diện dùng để hiện mặt lá). */

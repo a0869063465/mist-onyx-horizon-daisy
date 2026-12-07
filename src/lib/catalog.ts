@@ -52,11 +52,11 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Rồng canh pháo đài",
     "stars": 3,
     "gems": 0,
-    "skill": "__**Lộ diện**__: \nTiêu hao 0 mana để làm lộ diện tất cả quái thú dự bị của đối thủ.\n\n__**Hoả cầu**__: \nTiêu hao 1 mana phóng cầu lửa, giảm 1 thủ phép và gây 3 sát thương phép lên 1 kẻ địch hoặc người chơi.",
+    "skill": "__**Lộ diện**__: \nTiêu hao 0 mana để làm lộ diện tất cả quái thú trên tay của đối thủ.\n\n__**Hoả cầu**__: \nTiêu hao 1 mana phóng cầu lửa, giảm 2 thủ phép và gây 2 sát thương phép lên 1 kẻ địch hoặc người chơi.",
     "atk": 4,
     "def": 1,
     "mdef": 2,
-    "hp": 5,
+    "hp": 4,
     "art": "rong-hoa"
   },
   {
@@ -463,7 +463,7 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Rùa máy bắn đá",
     "stars": 3,
     "gems": 0,
-    "skill": "**__Pháo kích__**:\n1 mana, dùng 1 quái thú đang trên sân của mình làm đạn pháo. Gây sát thương chuẩn bằng 65% máu của quái đó + số sao của nó lên 1 mục tiêu (quái, người chơi, tường thành).",
+    "skill": "**__Pháo kích__**:\nDùng 1 quái thú đang trên sân của mình làm đạn pháo. Gây sát thương chuẩn bằng 65% máu của quái đó + số sao của nó lên 1 mục tiêu (quái, người chơi, tường thành).\n\n**__Vo đá__**:\nTiêu hao 1 mana, tạo ra 1 Hộ vệ đá ở hàng trước.",
     "atk": 0,
     "def": 3,
     "mdef": 1,
@@ -688,7 +688,7 @@ export const MONSTERS: MonsterCard[] = [
     "id": "rong-doi-quy",
     "name": "Rồng dơi quỷ",
     "stars": 1,
-    "gems": 1,
+    "gems": 0,
     "skill": "__**Hắc hoả**__\nTiêu hao 1 mana, phóng Hắc hoả lên 1 kẻ địch, Gây 2 sát thương phép lập tức và gây vĩnh viễn 1 sát thương phép (nếu không gây được nó sẽ xoá 1 thủ phép thay vào) mỗi lượt.",
     "atk": 2,
     "def": 0,
@@ -1167,6 +1167,18 @@ export const FORMS: MonsterCard[] = [
     "hp": 4,
     "art": "ken-ngai",
     "still": true
+  },
+  {
+    "id": "ho-ve-da",
+    "name": "Hộ vệ đá",
+    "stars": 1,
+    "gems": 0,
+    "skill": "",
+    "atk": 0,
+    "def": 1,
+    "mdef": 1,
+    "hp": 3,
+    "art": "ho-ve-da"
   },
   {
     "id": "soi-con",
@@ -1726,7 +1738,7 @@ export function isWarrior(name: string): boolean {
   return /kiếm sĩ|chiến binh|chiến sĩ/i.test(name);
 }
 
-const ART_REV = "58";
+const ART_REV = "59";
 
 export function librarySrc(picture: string): string {
   if (picture.startsWith("spell:")) return `/art/spells/${picture.slice(6)}.jpg?v=${ART_REV}`;
