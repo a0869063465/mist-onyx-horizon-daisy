@@ -1491,7 +1491,7 @@ export const SPELLS: SpellCard[] = [
   },
   {
     "id": "hop-ma-thuat",
-    "name": "Hộp ma thuật",
+    "name": "Tủ ma thuật tử thần",
     "gems": 0,
     "effect": "Khi 1 quái thú đồng minh bị nhắm đến bởi kỹ năng của đối phương, hoán đổi vị trí của nó với 1 quái thú của đối phương, cho đến hết lượt đấu.",
     "picture": "spell:hop-ma-thuat"

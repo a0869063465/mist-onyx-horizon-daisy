@@ -1170,7 +1170,7 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
    "{act|Phát động} khi {ally|1 quái thú} {foe|bị quái thú đối phương tấn công hoặc dùng kỹ năng gây sát thương nhắm đến}: {mute|ngăn chặn} {atk|đòn tấn công} đó, và cho phép {ally|1 quái thú bị nhắm đến} được {act|trả đòn} (dưới dạng hàng chờ)."
   ]
  },
- "Hộp ma thuật": {
+ "Tủ ma thuật tử thần": {
   "lines": [
    "Khi {ally|1 quái thú đồng minh} {foe|bị nhắm đến bởi kỹ năng của đối phương}, {act|hoán đổi} vị trí của nó với {foe|1 quái thú của đối phương}, {turn|cho đến hết lượt đấu}."
   ]

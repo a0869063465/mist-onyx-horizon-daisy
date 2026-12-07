@@ -9364,7 +9364,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
       })()
     : null;
   if (!replay && card.id === "hop-ma-thuat") {
-    if (state.step !== "respond" || boxAllies(state, side).length === 0) return note(state, "Hộp ma thuật chỉ dùng khi kỹ năng đối phương nhắm đồng minh.");
+    if (state.step !== "respond" || boxAllies(state, side).length === 0) return note(state, "Tủ ma thuật tử thần chỉ dùng khi kỹ năng đối phương nhắm đồng minh.");
     if (!boxAlly) return note(state, "Chọn đồng minh đang bị nhắm.");
     if (!targetUid || !boxFoes(state, side).includes(targetUid)) return note(state, "Chọn một quái đối thủ để đổi chỗ.");
   }
@@ -9691,7 +9691,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
   if (card.id === "hop-ma-thuat") {
     const ally = boxAlly ? next.players[side].field.find((mon) => mon?.uid === boxAlly) ?? null : null;
     const enemy = targetUid ? next.players[foe].field.find((mon) => mon?.uid === targetUid) ?? null : null;
-    if (!next.hold || !ally || !enemy) return note(next, "Hộp ma thuật không đổi được chỗ.");
+    if (!next.hold || !ally || !enemy) return note(next, "Tủ ma thuật tử thần không đổi được chỗ.");
     // Phép siêu tốc như Hoán đổi (chủ game 02/11): the two trade slots at once; the skill then falls on the enemy.
     return boxSwap(next, ally.uid, enemy.uid);
   }
@@ -10002,7 +10002,7 @@ function setSlots(state: Duel, moves: Array<{ side: Side; slot: number; mon: Fie
 function boxSwap(state: Duel, allyUid: string, foeUid: string): Duel {
   const a = ownerSide(state, allyUid);
   const b = ownerSide(state, foeUid);
-  if (a === null || b === null || a === b) return note(state, "Hộp ma thuật không đổi được chỗ.", "spell");
+  if (a === null || b === null || a === b) return note(state, "Tủ ma thuật tử thần không đổi được chỗ.", "spell");
   const ia = state.players[a].field.findIndex((mon) => mon?.uid === allyUid);
   const ib = state.players[b].field.findIndex((mon) => mon?.uid === foeUid);
   const ally = state.players[a].field[ia]!;
@@ -10019,7 +10019,7 @@ function boxSwap(state: Duel, allyUid: string, foeUid: string): Duel {
   if (next.hold?.covers?.some((row) => row.target === allyUid)) {
     next = { ...next, hold: { ...next.hold, covers: next.hold.covers.map((row) => (row.target === allyUid ? { ...row, target: foeUid } : row)) } };
   }
-  return note(next, `Hộp ma thuật đổi chỗ ${cardOf(ally).name} với ${cardOf(foe).name} tới hết vòng.`, "spell");
+  return note(next, `Tủ ma thuật tử thần đổi chỗ ${cardOf(ally).name} với ${cardOf(foe).name} tới hết vòng.`, "spell");
 }
 
 /* ---------- Luật quái ẩn (chủ game 14/11, sửa 21/11; hidden-kinds.ts) ---------- */
@@ -10411,7 +10411,7 @@ function boxHome(state: Duel): Duel {
     if (home === null) continue;
     next = setSlots(next, [{ side: row.side, slot: home, mon: { ...(at === row.side ? mon : shedEnv(mon)), abroad: undefined } }]);
   }
-  return lifted.length ? note(next, "Hộp ma thuật mở ra, quái trở về chỗ cũ.", "spell") : next;
+  return lifted.length ? note(next, "Tủ ma thuật tử thần mở ra, quái trở về chỗ cũ.", "spell") : next;
 }
 function swapToken(player: Player, token: string): { kind: "field"; uid: string } | { kind: "reserve"; index: number } | null {
   if (token.startsWith("f:")) {

@@ -82,7 +82,7 @@ const PAIRS: Array<[string, string]> = [
   ["Phục kích", "Ambush"],
   ["Mưa ma thuật", "Magic Rain"],
   ["Hoán đổi", "Swap"],
-  ["Hộp ma thuật", "Magic Box"],
+  ["Tủ ma thuật tử thần", "Death Magic Cabinet"],
   ["Đòn cuối cùng", "Final Blow"],
   ["Huỷ diệt", "Annihilate"],
   ["Bẫy thú", "Beast Trap"],
