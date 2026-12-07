@@ -8141,7 +8141,7 @@ function swordCap(): number {
 
 /** Kiếm sĩ tiên tộc vừa ra đòn gây `dealt` sát thương thật: ghi lại để hồi máu, bỏ công cộng thêm vừa dùng. */
 function swordStrike(mon: FieldMon, dealt: number): FieldMon {
-  if (mon.cardId !== SOUL_ID || mon.horn) return mon;
+  if (mon.cardId !== SOUL_ID) return mon;
   if (!numb(mon) && dealt > 0) swordDue.push({ uid: mon.uid, n: dealt });
   return dropEdge(mon);
 }
