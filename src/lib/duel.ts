@@ -15,6 +15,7 @@ import {
 } from "./catalog.ts";
 import { chooseSwing, readLean, tilt, type Lean } from "./adapt.ts";
 import { readStyle } from "./habits.ts";
+import { advisedRow } from "./row-advice.ts";
 import { chipLabel } from "./card-edits.ts";
 import { skillVisual } from "./card-fx.ts";
 import { findFusion, findKnightFusion, hexBonus, isHexer, setFusions, type FuseMat } from "./fusion.ts";
@@ -419,6 +420,8 @@ export type Hold = {
   rush?: { side: Side; target: string; pick: DuoPick };
   /** Hồi sinh quái thú (chủ game 26/11): chờ trong chuỗi; chuỗi nổ thì quái từ mộ lên sân `side` và lao ra chặn đòn. */
   revive?: { side: Side; pick: RevivePick };
+  /** Màn che phù thuỷ (chủ game 07/12): chờ trong chuỗi; chuỗi nổ thì Nhà ảo thuật bóng tối lên sân `side` và bắn `foe`. */
+  veil?: { side: Side; foe: string };
   /** Giáp và Vuốt / Roi điện (lá phép Harpie Lady, chủ game 26/11): chờ trong chuỗi; chuỗi nổ thì đòn của `foe` lên `bird` bị huỷ. */
   wile?: { kind: "armor" | "lash"; side: Side; bird: string; foe: string; /** Bản cho mọi quái (không phải lá của Harpie). */ free?: boolean };
 };
@@ -6543,6 +6546,7 @@ function passResponseCore(state: Duel): Duel {
   if (hold.duo) return passResponseCore(duoLand(state));
   if (hold.rush) return passResponseCore(rushLand(state));
   if (hold.revive) return passResponseCore(reviveLand(state));
+  if (hold.veil) return passResponseCore(veilLand(state));
   if (hold.wile) return wileLand(state);
   if (pending.kind === "spell" && (pending.cardId === DUO_CARD || pending.cardId === RUSH_CARD)) return { ...state, step: "main", pending: null, hold: null };
   if (hold.ambush) return ambushStrike(state, hold.ambush.ally, hold.ambush.foe);
@@ -9269,6 +9273,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
   if (isWileCard(card.id)) return castWile(state, side, handIndex, targetUid, sourceUid, replay);
   if (isDragonCard(card.id)) return castDragon(state, side, handIndex, targetUid);
   if (card.id === REVIVE_CARD) return castRevive(state, side, handIndex, sourceUid ?? targetUid, replay);
+  if (card.id === VEIL_CARD) return castVeil(state, side, handIndex, replay);
   if (card.id === HEART_CARD) return castHeart(state, side, handIndex, targetUid, replay);
   if (card.id === MEMORY_CARD) return castMemory(state, side, handIndex, targetUid, replay);
   if (card.id === EYE_CARD) return castEye(state, side, handIndex, replay);
@@ -13337,14 +13342,15 @@ function stampDusk(state: Duel, by: string, uid: string): Duel {
   return next;
 }
 
-function castOrb(state: Duel, side: Side, mon: FieldMon, targetUid: string | null, skillIndex: number): Duel {
-  if (!canTargetFoe(state)) return note(state, "Lượt đầu không được nhắm đối thủ.");
+function castOrb(state: Duel, side: Side, mon: FieldMon, targetUid: string | null, skillIndex: number, free = false): Duel {
+  if (!free && !canTargetFoe(state)) return note(state, "Lượt đầu không được nhắm đối thủ.");
   const foe = (1 - side) as Side;
   const you = state.players[side];
   const before = you.stars;
-  const paid = pay(you, skillManaCost(mon.cardId, 1));
+  // Màn che phù thuỷ (`free`): Quả cầu bóng tối miễn mana, quái không bị tính đã hành động.
+  const paid = free ? you : pay(you, skillManaCost(mon.cardId, 1));
   if (!paid) return note(state, "Cần 1 mana.");
-  const yourField = paid.field.map((unit) => (unit?.uid === mon.uid ? { ...unit, dim: true } : unit));
+  const yourField = free ? paid.field : paid.field.map((unit) => (unit?.uid === mon.uid ? { ...unit, dim: true } : unit));
   let next = pingStars(patch(state, side, { ...paid, field: yourField }), side, before, paid.stars);
   const them = next.players[foe];
   const name = castName(mon.cardId, skillIndex);
@@ -15993,6 +15999,132 @@ function castRevive(state: Duel, side: Side, handIndex: number, code: string | n
   if (!respond) return beginHold(next, { kind: "spell", owner: side, cardId: card.id, target: null, source: reviveCode(pick) }, `Hồi sinh quái thú đang thi triển: gọi ${name} từ mộ.`);
   if (!next.hold) return state;
   return keep(note({ ...next, hold: { ...next.hold, revive: { side, pick } } }, `Hồi sinh quái thú chờ gọi ${name} từ mộ ra chặn đòn.`, "spell"));
+}
+
+/**
+ * Màn che phù thuỷ (chủ game 07/12): phép 1 mana, 2 cách dùng tuỳ Nhà ảo thuật bóng tối đang ở đâu.
+ * - Phản ứng (Nhà ảo thuật bóng tối trên tay hoặc trong xấp quái, KHÔNG ở mộ): quái địch tấn công người chơi (đánh thường
+ *   hoặc skill vào người). Chờ trong chuỗi; chuỗi nổ thì triệu hồi bằng phép Nhà ảo thuật bóng tối (tay trước, rồi xấp) vào
+ *   ô trống, ưu tiên hàng khuyên dùng (`advisedRow`), chạy "Khi triệu hồi" của nó; rồi nó lập tức dùng Quả cầu bóng tối
+ *   (miễn mana) lên quái địch đang tấn công. Đòn của quái địch vẫn đi tiếp nếu nó còn sống (phù thuỷ không chặn hộ).
+ *   Cần đủ sao (sao người chơi >= sao lá), không tốn mana triệu hồi, không tính lượt triệu hồi. Hết ô trống thì không dùng được.
+ * - Phép ngoài giao tranh (Nhà ảo thuật bóng tối đang ở mộ của bạn): lượt chính, lấy nó từ mộ lên tay. Không cần đủ sao.
+ * Dùng xong lá vào mộ.
+ */
+export const VEIL_CARD = "man-che-phu-thuy";
+
+/** Nhà ảo thuật bóng tối đang ở đâu: "grave" (mộ, ưu tiên), "hand" (tay), "deck" (xấp quái), hoặc null. */
+function veilSource(player: Player): "grave" | "hand" | "deck" | null {
+  if ((player.spent ?? []).includes(DARK_MAGE)) return "grave";
+  if (player.reserve.some((held) => held.id === DARK_MAGE)) return "hand";
+  if (player.monsterDeck.some((held) => held.id === DARK_MAGE)) return "deck";
+  return null;
+}
+
+/** Ô trống cho Nhà ảo thuật bóng tối: hàng khuyên dùng trước, rồi hàng kia. */
+function veilSlots(state: Duel, side: Side): Slot[] {
+  const free = reviveSlots(state, side, DARK_MAGE);
+  const advised = advisedRow(DARK_MAGE);
+  if (!advised) return free;
+  const first = free.filter((slot) => (advised === "back") === backSlot(slot));
+  return [...first, ...free.filter((slot) => !first.includes(slot))];
+}
+
+/** Quái địch đang tấn công người chơi `side` (đánh thường hoặc skill vào người): uid của nó, hoặc null. */
+function veilFoe(state: Duel, side: Side): string | null {
+  const pending = state.pending;
+  const hold = state.hold;
+  if (state.step !== "respond" || !pending || !hold || hold.stage || hold.priority !== side || hold.veil) return null;
+  const foe = (1 - side) as Side;
+  const theirs = (uid: string) => state.players[foe].field.some((mon) => mon?.uid === uid && mon.hp > 0);
+  if (pending.kind === "face") return theirs(pending.attacker) ? pending.attacker : null;
+  if (pending.kind === "beam" && pending.target === null && !pending.back) return theirs(pending.caster) ? pending.caster : null;
+  return null;
+}
+
+/** Dùng được Màn che phù thuỷ lúc này (giao diện sáng lá theo đây). */
+export function veilReady(state: Duel, side: Side): boolean {
+  if (state.winner !== null) return false;
+  const player = state.players[side];
+  const where = veilSource(player);
+  if (state.step === "respond") {
+    if (where !== "hand" && where !== "deck") return false;
+    const card = monsterCard(DARK_MAGE);
+    if (!card || player.stars < card.stars) return false;
+    return veilFoe(state, side) !== null && veilSlots(state, side).length > 0;
+  }
+  if (state.step !== "main" || state.turn !== side || state.hold || state.pending) return false;
+  return where === "grave";
+}
+
+/** Chuỗi nổ với Màn che phù thuỷ đang chờ: Nhà ảo thuật bóng tối lên sân rồi bắn Quả cầu bóng tối vào kẻ tấn công. */
+function veilLand(state: Duel): Duel {
+  const hold = state.hold;
+  const wait = hold?.veil;
+  if (!hold || !wait) return state;
+  const cleared: Duel = { ...state, hold: { ...hold, veil: undefined } };
+  const { side, foe } = wait;
+  const player = cleared.players[side];
+  const where = veilSource(player);
+  const slot = veilSlots(cleared, side)[0];
+  if ((where !== "hand" && where !== "deck") || slot === undefined) return note(cleared, "Màn che phù thuỷ: không còn Nhà ảo thuật bóng tối hoặc ô trống.", "spell");
+  const fromHand = where === "hand";
+  const at = fromHand ? player.reserve.findIndex((held) => held.id === DARK_MAGE) : player.monsterDeck.findIndex((held) => held.id === DARK_MAGE);
+  const held = fromHand ? player.reserve[at] : player.monsterDeck[at];
+  const mon = place(cleared, side, DARK_MAGE, held);
+  const field = [...player.field] as Player["field"];
+  field[slot] = mon;
+  let you: Player = {
+    ...player,
+    field,
+    reserve: fromHand ? player.reserve.filter((_, index) => index !== at) : player.reserve,
+    monsterDeck: fromHand ? player.monsterDeck : player.monsterDeck.filter((_, index) => index !== at),
+    fresh: [...(player.fresh ?? []), mon.uid],
+  };
+  const harp = harpSummoned(you, DARK_MAGE);
+  you = harp.player;
+  let next = askSangan(patch({ ...cleared, seq: cleared.seq + 1 }, side, you), side, mon);
+  next = note(next, `Màn che phù thuỷ: triệu hồi Nhà ảo thuật bóng tối ${fromHand ? "từ tay" : "từ xấp bài"}.${harp.line}`, "spell");
+  const target = next.players[(1 - side) as Side].field.find((unit) => unit?.uid === foe && unit.hp > 0);
+  if (!target) return note(next, "Quái địch đã rời sân, Quả cầu bóng tối không có mục tiêu.", "spell");
+  const caster = next.players[side].field.find((unit) => unit?.uid === mon.uid) ?? mon;
+  return castOrb(next, side, caster, foe, 0, true);
+}
+
+/** Dùng Màn che phù thuỷ. */
+function castVeil(state: Duel, side: Side, handIndex: number, replay: boolean): Duel {
+  const player = state.players[side];
+  const card = spellCard(VEIL_CARD)!;
+  if (replay) return patch(state, side, dropHandCard(player, handIndex));
+  const respond = state.step === "respond";
+  if (!veilReady(state, side)) {
+    const where = veilSource(player);
+    if (where === "grave") return note(state, "Nhà ảo thuật bóng tối đang ở mộ: Màn che phù thuỷ là phép ngoài giao tranh, chỉ dùng ở lượt chính của bạn.");
+    if (!where) return note(state, "Không còn Nhà ảo thuật bóng tối trên tay, trong xấp bài hay dưới mộ.");
+    const mage = monsterCard(DARK_MAGE);
+    if (respond && mage && player.stars < mage.stars) return note(state, `Cần ${mage.stars} sao để triệu hồi Nhà ảo thuật bóng tối.`);
+    return note(state, "Màn che phù thuỷ chỉ phát động khi quái địch tấn công bạn, và cần ô trống.");
+  }
+  const before = player.stars;
+  const tolled = Boolean(player.tolls?.[handIndex]);
+  const bill = playBill(card.gems, tolled, player.orb, player.flask);
+  if (bill) return note(state, bill);
+  const paid = payPlayed(player, card.gems, tolled);
+  if (!paid) return note(state, `Cần ${card.gems} gem.`);
+  const dropped = dropHandCard(paid, handIndex);
+  const buried = { ...dropped, spent: [...(dropped.spent ?? []), card.id] };
+  if (!respond) {
+    // Phép ngoài giao tranh: lấy Nhà ảo thuật bóng tối từ mộ lên tay.
+    const raised = takeFromGrave(buried, DARK_MAGE);
+    if (!raised) return state;
+    const you: Player = { ...raised, reserve: [...raised.reserve, asPile(DARK_MAGE)] };
+    const next = pingStars(patch({ ...state, seq: state.seq + 1 }, side, you), side, before, you.stars);
+    return note(next, `Màn che phù thuỷ: ${sideName(side)} lấy Nhà ảo thuật bóng tối từ mộ lên tay.`, "spell");
+  }
+  const foe = veilFoe(state, side)!;
+  const next = pingStars(patch(state, side, buried), side, before, buried.stars);
+  if (!next.hold) return state;
+  return keep(note({ ...next, hold: { ...next.hold, veil: { side, foe } } }, "Màn che phù thuỷ chờ gọi Nhà ảo thuật bóng tối ra sân.", "spell"));
 }
 
 /**
