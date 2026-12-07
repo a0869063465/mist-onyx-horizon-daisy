@@ -753,6 +753,13 @@ function askInk(text: string) {
   );
 }
 
+/** Chữ lá Cổng không gian GX-01 (chữ chủ game, chỉ thêm nhãn màu vai trò) cho màn giới thiệu. */
+const GATE_INTRO_LINES = [
+  '{act|Tự đưa lên sân, khi} {ally|bộ bài của bạn} {act|là "Bộ bài độc nhất"},',
+  "{spell|Mở cổng}: {turn|Mỗi cuối lượt} sẽ {act|bỏ hết} {ally|bài trên tay} {place|về xấp bài}, {act|rút ra} {ally|đúng số đó}.",
+  "{spell|Khoá không gian L-05}: Bạn được dùng {turn|tối đa 3 lần} khoá trong trận, để {act|giữ} {ally|lá bài trên tay} mà không đưa về cổng.",
+];
+
 const TEST_DUEL_KEY = "clash-test-duel";
 /** Bất khả xâm phạm: clip dựng chạy trễ chừng này (ms) sau lúc nhận, để hồi máu chạy trước. */
 const HOLY_UP_DELAY = 800;
@@ -10034,10 +10041,12 @@ function PlayPage() {
             body={
               <>
                 <img className="gate-intro-art" src={spellSrc(GATE_CARD)} alt="" draggable={false} />
-                {(spellCard(GATE_CARD)?.effect ?? "").split("\n").filter(Boolean).map((line, at) => (
-                  <span key={at}>{askInk(line)}</span>
-                ))}
-                {askInk(tr("Bạn đã nắm rõ luật của môi trường chưa?"))}
+                <div className="gate-intro-box">
+                  {GATE_INTRO_LINES.map((line, at) => (
+                    <span key={at}>{askInk(line)}</span>
+                  ))}
+                  {askInk(tr("Bạn đã nắm rõ luật của môi trường chưa?"))}
+                </div>
               </>
             }
             actions={[
