@@ -3950,12 +3950,13 @@ function PlayPage() {
     // Lá trang bị nhập vào quái (chủ game 16/11): thay lá phép to giữa sân cho Sừng lôi phá. Quái đang bị che (Biển sâu, Mũ
     // ma pháp, quái ẩn) của đối thủ thì giữ cách cũ để không lộ lá.
     const equipNow = (() => {
-      if (!HORN_EQUIP_SHOW || spent !== "sung-loi-pha" || prev.mid !== duel.mid) return null;
+      const tomeEquip = isTome(spent);
+      if (!HORN_EQUIP_SHOW || (spent !== "sung-loi-pha" && !tomeEquip) || prev.mid !== duel.mid) return null;
       for (const side of [0, 1] as const) {
         for (let index = 0; index < duel.players[side].field.length; index += 1) {
           const mon = duel.players[side].field[index];
           const was = prev.players[side].field[index];
-          if (!mon?.horn || !was || was.uid !== mon.uid || was.horn) continue;
+          if (!mon || !(tomeEquip ? mon.tome : mon.horn) || !was || was.uid !== mon.uid || (tomeEquip ? was.tome : was.horn)) continue;
           if (side !== viewerNow && (seaVeiled(duel, viewerNow, mon.uid) || mon.capped || mon.lurk)) return null;
           const before = visibleStats(was, prev.players[side].field);
           const after = visibleStats(mon, duel.players[side].field);
@@ -4335,6 +4336,27 @@ function PlayPage() {
         const index = duel.players[side].field.findIndex((unit) => unit?.uid === duel.boonRise?.uid);
         const spot = index >= 0 ? SLOT_POS[screenSide(side, viewerNow)][index] : null;
         if (spot) window.setTimeout(() => fxAt({ t: "buff", act: "buff", spot: side === viewerNow ? "self" : "target", x: spot.x, y: spot.y }), 250);
+      }
+    }
+    // Bí kíp ma thuật hạ được mục tiêu (chủ game 07/12): lá quái mang Bí kíp loé sáng. Bên dùng thấy thông báo, đối thủ
+    // thấy bảng tóm tắt 8 giây của lá phép. Việc rút 1 lá do luật (`spendTome`) làm sẵn.
+    if (!quiet && !tutorial && prev.mid === duel.mid && duel.log.length > prev.log.length && duel.log.slice(prev.log.length).some((line) => line.includes("Bí kíp ma thuật: hạ được mục tiêu"))) {
+      for (const side of [0, 1] as const) {
+        duel.players[side].field.forEach((mon, index) => {
+          const was = prev.players[side].field[index];
+          if (!mon || !was || was.uid !== mon.uid || !was.tome || mon.tome) return;
+          if (side === viewerNow) holdNotice("Đã dùng Bí kíp ma thuật tiêu diệt kẻ địch. Rút 1 lá bài.");
+          else {
+            const card = spellCardOf(TOME);
+            if (card) setFoeNote({ key: `tome-${duel.fx}`, head: { name: card.name, tone: speedTone(card.id), art: spellSrc(card.id), who: tr("Phép của đối thủ") }, lines: spellBrief(duel, TOME, side).split("\n").slice(1).filter(Boolean) });
+          }
+          if (!seaVeiled(duel, viewerNow, mon.uid)) {
+            const box = SLOT_BOX[screenSide(side, viewerNow)][index];
+            emitFx({ t: "flare", x: box.x + box.w / 2, y: box.y + box.h / 2, w: box.w });
+            setLift(mon.uid);
+            window.setTimeout(() => setLift((now) => (now === mon.uid ? null : now)), FLARE_MS);
+          }
+        });
       }
     }
     // Lộ diện (chủ game 07/12): Rồng canh pháo đài loé sáng (thay âm cũ); bên dùng thấy thông báo 2 dòng, đối thủ thấy bảng

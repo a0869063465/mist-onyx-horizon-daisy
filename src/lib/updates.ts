@@ -1347,6 +1347,7 @@ export const PENDING_NOTES: string[] = [
   "Icon khống chế và bất lợi trên quái thu nhỏ còn khoảng 80%, đỡ bấm nhầm vào lá.",
   "Rùa máy bắn đá: Pháo kích không còn tốn mana. Thêm skill Vo đá: tiêu hao 1 mana, tạo ra 1 Hộ vệ đá ở hàng trước, dùng được 1 lần mỗi lượt. Hộ vệ đá là quái thú 1 sao (công 0, thủ 1, thủ phép 1, máu 3), không nằm trong bộ bài.",
   "Rồng canh pháo đài giảm máu xuống 4. Lộ diện nay lật ngửa vĩnh viễn các quái thú trên tay đối thủ, kèm thông báo số quái, và nhường lượt như skill ngoài giao tranh. Hoả cầu giảm 2 thủ phép và gây 2 sát thương phép.",
+  "Bí kíp ma thuật nhập vào quái thú như Sừng lôi phá. Khi kỹ năng mang Bí kíp ma thuật tiêu diệt được mục tiêu, quái thú loé sáng, bên dùng thấy thông báo rút 1 lá bài, đối thủ thấy bảng tóm tắt của phép.",
 ];
 
 function remarkOf(notes: string[]) {
