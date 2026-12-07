@@ -1332,6 +1332,7 @@ export const PENDING_NOTES: string[] = [
   "Mana mộ cần cho mỗi sao đổi mới: sao 1 cần 1, sao 2 cần 3, sao 3 cần 4, sao 4 đến sao 6 cần 5, sao 7 cần 4.",
   "Thêm Cổng không gian GX-01, lá môi trường ngoài bộ, tự đứng ở ô môi trường khi bộ bài của bạn mỗi lá chỉ có 1 bản. Cuối mỗi lượt chung, bạn bỏ hết bài trên tay về xấp, xáo rồi rút lại đúng số đó. Mỗi trận được khoá 3 lần để giữ lá lại: kéo lá lên rồi bấm Khoá, bấm lại để mở. Lá do quái thú tạo ra không bị bỏ.",
   "Cổng không gian GX-01: lần đầu vào trận với một bộ bài mới, sau khi rút các lá đầu sẽ hiện lá này giữa sân cùng chữ mô tả để bạn đọc, bấm Có khi đã nắm rõ luật thì mới rút lá bài đầu tiên; bộ bài khác dưới 15% số lá so với bộ đã xem thì không hiện lại. Khoá không gian L-03 sửa lại từ L-05.",
+  "Sửa lỗi sát thương gây ra bị tính thiếu khi đánh quá máu: ví dụ Tê giác bé con 2 công đánh quái thú còn 1 máu nay tính đủ 2 sát thương cho tiến hoá. Thông báo Trả đòn và các đòn khác cũng ghi đủ số.",
 ];
 
 function remarkOf(notes: string[]) {
