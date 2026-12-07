@@ -95,13 +95,13 @@ TAGGED_SKILLS["Giáp thú địa lôi"] = {
 TAGGED_SKILLS["Lang Nha Bạc"] = {
   "Trăng tròn": {
     lines: [
-      "{skill|Nội tại}: {turn|khi lao lên tấn công}, {mon|Lang Nha Bạc} tăng {turn|2 công}.",
+      "{skill|Nội tại}: {turn|khi lao lên tấn công}, {mon|Lang Nha Bạc} tăng {turn|2 công} {turn|trong lượt đó}.",
       "{ally|Quái đồng minh} có {turn|công thấp hơn} nó được {turn|+1 công}.",
     ],
-    notes: ["Lưu ý: {turn|công tăng thêm} của {skill|Trăng tròn} chỉ có tác dụng {turn|trong lượt đó}."],
   },
   "Thủ lĩnh": {
-    lines: ["{spell|Phép chậm}: {mana|1 mana}, {act|gọi ra} {mon|2 Sói con} (ưu tiên {place|hàng trước})."],
+    lines: ["{mana|1 mana}, {act|gọi ra} {mon|2 Sói con}."],
+    notes: ["Lưu ý: {spell|Phép chậm}. Ưu tiên gọi vào {place|hàng trước}."],
   },
 };
 TAGGED_SKILLS["Rồng dơi quỷ"] = {

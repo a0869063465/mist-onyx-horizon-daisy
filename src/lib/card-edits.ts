@@ -192,6 +192,8 @@ const STALE_SKILLS: Array<[string, string]> = [
   // Lang Nha Bạc đổi luật 07/12: Trăng tròn không tốn mana, chỉ trong lượt; Thủ lĩnh 1 mana.
   ["lang-nha-bac", "thì tiêu hao 1 mana"],
   ["lang-nha-bac", "(phép chậm): 2 mana"],
+  ["lang-nha-bac", "(phép chậm): 1 mana"],
+  ["lang-nha-bac", "Lưu ý: Công tăng thêm"],
   // Thang sao mới (06/12): chữ cũ ghi số sao cũ.
   ["phu-thuy-thoi-gian", "Đồng minh (1-2 sao) tăng 35% chỉ số"],
   ["dau-si-bo-tot", "Quái 1-2 sao cho 2 điểm, 3 sao cho 3, 4 sao cho 4"],
