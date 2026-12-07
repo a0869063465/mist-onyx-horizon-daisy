@@ -12965,8 +12965,8 @@ function BoardSlot({
         {unveil === "foe" ? <FogWipe /> : null}
         {(mask ? HAT_ART : fieldArt(mon)) ? <img className="art" src={mask ? HAT_ART : fieldArt(mon)} alt="" draggable={false} style={veil ? { filter: "brightness(0)" } : undefined} /> : null}
         <img className="frame" src="/ui/frame-hand-nogem.png" alt="" draggable={false} />
-        {veil || decoy || mask || disarmed(mon) ? null : <KeywordRow cardId={mon.cardId} />}
-        {veil || decoy ? (decoy ? null : <i className="sea-veil">{tr("Ẩn")}</i>) : mask ? null : (
+        {veil || decoy || mask || mon.cardId === "mu" || disarmed(mon) ? null : <KeywordRow cardId={mon.cardId} />}
+        {veil || decoy ? (decoy ? null : <i className="sea-veil">{tr("Ẩn")}</i>) : mask || mon.cardId === "mu" ? null : (
         <span className="badges">
           {mon.stunBy === "frost" && mon.stun > 0 && !(mon.path ?? 0) ? debuffChip("frost", "frost", "long-than-bach-ho", mon.stun) : mon.stunBy === "ong-khong-lo" && mon.stun > 0 && !(mon.path ?? 0) ? debuffChip("bee", "/ui/skill/bee.webp", "ong-khong-lo:", mon.stun) : holdTurns > 0 ? <i className="is-hold">{holdTurns >= 90 ? "∞" : holdTurns}</i> : null}
           {(mon.lava ?? 0) > 0 ? <i className="is-lava">{mon.lava}</i> : null}
