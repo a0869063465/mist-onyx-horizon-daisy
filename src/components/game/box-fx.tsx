@@ -9,6 +9,8 @@ const HOLE = { left: 98 / 640, top: 179 / 920, width: 406 / 640, height: 570 / 9
 const START = 1;
 /** Lúc tủ đã đóng kín: lá cũ biến mất sau cửa, mở ra là lá mới. */
 const SHUT = 6.2;
+/** Thời lượng mong muốn của cả hiệu ứng, tính từ START. */
+const TARGET_SECONDS = 4;
 
 export type BoxSpot = {
   /** The slot, in pixels from the top left of the board (the effect lives inside the board, so cards keep their size). */
@@ -72,6 +74,8 @@ export function BoxFx({ host, spots, onDone }: { host: HTMLElement; spots: BoxSp
               style={{ left: spot.rect.left - HOLE.left * width, top: spot.rect.top - HOLE.top * height, width, height }}
               onLoadedMetadata={(event) => {
                 event.currentTarget.currentTime = START;
+                // Chủ game 07/12: cả hiệu ứng gói trong ~4 giây.
+                event.currentTarget.playbackRate = Math.min(16, Math.max(1, (event.currentTarget.duration - START) / TARGET_SECONDS));
               }}
               onTimeUpdate={(event) => {
                 if (event.currentTarget.currentTime < SHUT) return;
