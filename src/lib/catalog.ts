@@ -1349,7 +1349,7 @@ export const SPELLS: SpellCard[] = [
     "id": "mua-ma-thuat",
     "name": "Mưa ma thuật",
     "gems": 0,
-    "effect": "Hồi phục 2 máu cho tất cả đồng minh. Giải trừ tất cả trạng thái bất lợi."
+    "effect": "Giải trừ mọi trạng thái bất lợi, và hồi 1 máu cho tất cả đồng minh\nGây ẩm cho tất cả kẻ địch."
   },
   {
     "id": "hoan-doi",

@@ -9599,7 +9599,8 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     return note(struck, line, "spell");
   }
   if (card.id === "mua-ma-thuat") {
-    const amount = spellFigure("mua-ma-thuat", "heal", 2);
+    // Chủ game 07/12: giải trừ đồng minh, hồi 1 máu mỗi đồng minh, gây Ẩm (2 lượt chung) lên mọi quái địch kể cả ẩn mình/trong mũ.
+    const amount = spellFigure("mua-ma-thuat", "heal", 1);
     const wash = (mon: FieldMon): FieldMon => {
       const cap = mon.maxHp || mon.hp;
       return {
@@ -9620,8 +9621,10 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
         wet: mon.wet && mon.wet >= 90 ? mon.wet : undefined,
       };
     };
-    const rained = patch(next, side, { ...next.players[side], field: next.players[side].field.map((mon) => (mon ? wash(mon) : mon)) });
-    return note(rained, `Mưa ma thuật hồi ${amount + charmDamage} máu và gỡ hết trạng thái xấu`, "heal");
+    const washed = patch(next, side, { ...next.players[side], field: next.players[side].field.map((mon) => (mon ? wash(mon) : mon)) });
+    const soaked = washed.players[foe].field.map((mon) => (mon && mon.hp > 0 ? { ...mon, wet: Math.max(mon.wet ?? 0, 2) } : mon));
+    const rained = patch(washed, foe, { ...washed.players[foe], field: soaked });
+    return note(rained, `Mưa ma thuật hồi ${amount + charmDamage} máu, gỡ hết trạng thái xấu và làm ẩm tất cả kẻ địch`, "heal");
   }
   if (card.id === HAT_CARD) {
     const locked = hatLocked(state, side);

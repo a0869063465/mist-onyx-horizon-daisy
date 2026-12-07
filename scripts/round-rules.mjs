@@ -2430,11 +2430,22 @@ test("Chị em Harpie (27/11): Máu chiến và Hoá đá chờ trong chuỗi, n
   assert.equal(cheer.step, "main");
 });
 
-test("Chị em Harpie (27/11): hồi lan cộng dồn (Mưa ma thuật +2 cho cả 3 là +6 vào bể chung)", () => {
+test("Chị em Harpie (27/11): hồi lan cộng dồn (Mưa ma thuật +1 cho cả 3 là +3 vào bể chung)", () => {
   let s = sisters();
   s = { ...s, turn: 0, players: s.players.map((p, i) => ({ ...p, ...(i === 0 ? { hand: ["mua-ma-thuat"], tolls: [false], orb: 5 } : {}), field: p.field.map((m) => m && { ...m, dim: false, ...(m.kin ? { hp: 1, maxHp: 9, kin: { ...m.kin, base: { ...m.kin.base, hp: 1, maxHp: 9 } } } : {}) }) })) };
   const healed = settle(D.castSpell(s, 0, null));
-  assert.deepEqual([0, 3, 4].map((slot) => at(healed, 0, slot).hp), [7, 7, 7], healed.live);
+  assert.deepEqual([0, 3, 4].map((slot) => at(healed, 0, slot).hp), [4, 4, 4], healed.live);
+});
+
+test("Mưa ma thuật (07/12): hồi 1 máu + giải trừ đồng minh, gây Ẩm 2 lượt lên mọi quái địch kể cả ẩn mình", () => {
+  let s = sisters();
+  const foes = s.players[1].field.map((m, i) => (i < 2 ? { cardId: "khong-lo-mot-mat", uid: `rain-foe-${i}`, hp: 3, maxHp: 3, atk: 1, def: 0, mdef: 0, stun: 0, ...(i === 1 ? { hidden: true } : {}) } : m));
+  s = { ...s, turn: 0, players: s.players.map((p, i) => ({ ...p, ...(i === 0 ? { hand: ["mua-ma-thuat"], tolls: [false], orb: 5 } : { field: foes }), ...(i === 0 ? { field: p.field.map((m) => m && { ...m, dim: false, stun: 2 }) } : {}) })) };
+  const after = settle(D.castSpell(s, 0, null));
+  const wet = after.players[1].field.filter(Boolean).map((m) => m.wet ?? 0);
+  assert.ok(wet.length >= 2 && wet.every((n) => n >= 2), JSON.stringify(wet) + after.live);
+  assert.ok(after.players[0].field.filter(Boolean).every((m) => !m.stun), "đồng minh hết choáng");
+  assert.ok(after.players[0].field.filter(Boolean).every((m) => !m.wet), "đồng minh không bị ẩm");
 });
 
 test("Chị em Harpie (27/11): thu 1 lá về thì cả 3 rời sân (không bị hạ), về tay thành lá Chị em Harpie; triệu hồi lại tách 3 lá giữ chỉ số", () => {
