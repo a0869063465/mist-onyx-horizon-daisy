@@ -809,13 +809,14 @@ test("Hộp ma thuật siêu tốc: đổi chỗ 2 sân ngay, kỹ năng trúng 
   assert.equal(at(home, 1, 0).abroad, undefined);
 });
 
-test("Hộp ma thuật không dùng với đòn đánh thường", () => {
+test("Hộp ma thuật dùng được với đòn đánh thường (chủ game 07/12)", () => {
   const s = boxBoard();
   const hit = D.attackMonster(s, uid(s, 0, 1), uid(s, 1, 0));
   assert.equal(hit.step, "respond", hit.live);
-  const tried = D.castSpell(hit, hit.players[1].hand.indexOf("hop-ma-thuat"), uid(s, 0, 0));
-  assert.ok(!tried.hold?.box, tried.live);
-  assert.match(tried.live, /Hộp ma thuật chỉ dùng/);
+  assert.ok(D.boxAllies(hit, 1).includes(uid(s, 1, 0)));
+  assert.ok(!D.boxFoes(hit, 1).includes(uid(s, 0, 1)), "quái đang đánh không là mục tiêu");
+  const done = D.castSpell(hit, hit.players[1].hand.indexOf("hop-ma-thuat"), uid(s, 0, 0));
+  assert.ok(done.hold?.box || done.box, done.live);
 });
 
 test("Quái ở sân lạ không tấn công, không dùng kỹ năng, không bị hiến tế", () => {
@@ -853,15 +854,14 @@ test("Một con chết: con kia về ô cũ, ô bên kia khoá tới hết vòng
   assert.equal(after.box, null, "hết vòng mở ô");
 });
 
-test("Hộp ma thuật chọn chính quái dùng kỹ năng: kỹ năng trúng lại nó", () => {
+test("Hộp ma thuật không chọn được chính quái đang tung đòn (chủ game 07/12)", () => {
   const s = boxBoard();
   const ally = uid(s, 1, 0);
   const caster = uid(s, 0, 0);
   const breath = D.declareSkill(s, caster, ally, 0);
-  const landed = D.passResponse(D.castSpell(breath, breath.players[1].hand.indexOf("hop-ma-thuat"), caster));
-  assert.equal(at(landed, 1, 0).uid, caster, landed.live);
-  assert.ok(at(landed, 1, 0).hp < 20, "kỹ năng trúng lại kẻ dùng");
-  assert.equal(at(landed, 0, 0).hp, 20);
+  assert.ok(!D.boxFoes(breath, 1).includes(caster));
+  const tried = D.castSpell(breath, breath.players[1].hand.indexOf("hop-ma-thuat"), caster);
+  assert.ok(!tried.box, tried.live);
 });
 
 test("Hộp ma thuật với kỹ năng nhiều mục tiêu: chọn 1 đồng minh bị trúng, nhánh đó sang quái địch", () => {
