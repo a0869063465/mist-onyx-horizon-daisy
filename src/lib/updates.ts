@@ -1335,6 +1335,7 @@ export const PENDING_NOTES: string[] = [
   "Kuriboh bấm Cấp số nhân thì loé sáng.",
   "Ấn giữ icon Đổi hình nền trong màn bộ bài sẽ sao chép danh sách bộ bài thành chữ để dán đi.",
   "Rồng dơi quỷ giảm mana triệu hồi từ 1 xuống 0.",
+  "Icon khống chế và bất lợi trên quái thu nhỏ còn khoảng 80%, đỡ bấm nhầm vào lá.",
 ];
 
 function remarkOf(notes: string[]) {

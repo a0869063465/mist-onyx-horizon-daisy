@@ -15318,13 +15318,13 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
   pointer-events: auto;
 }
 .badges i.is-debuff img {
-  width: 2.1em;
-  height: 2.1em;
+  width: 1.7em;
+  height: 1.7em;
   display: block;
   border-radius: 0.2em;
 }
 .badges i.is-debuff b {
-  font-size: 1.15rem;
+  font-size: 0.92rem;
   min-width: 1.2em;
   padding: 0.05rem 0.25rem;
   text-align: center;
