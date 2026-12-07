@@ -342,6 +342,42 @@ function DeckPage() {
   const locked = new Set([...FORMS.map((card) => card.id), ...(booted ? [...MONSTERS, ...SPELLS].map((card) => card.id).filter((id) => !canUseCard(id)) : [])]);
   const entry = book.find((row) => row.n === active) ?? null;
   const deckName = entry?.name ?? tr("Bộ bài");
+  // Ấn giữ icon Đổi hình nền: sao chép bộ bài thành chữ (tên, quái, phép) để dán đi đọc (chủ game 07/12).
+  const heldCopy = useRef(false);
+  const copyTimer = useRef<number | null>(null);
+  const [copied, setCopied] = useState(false);
+  const copyRelease = () => {
+    if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+    copyTimer.current = null;
+  };
+  const copyHold = () => {
+    copyRelease();
+    copyTimer.current = window.setTimeout(() => {
+      copyTimer.current = null;
+      heldCopy.current = true;
+      const tally = (ids: string[], name: (id: string) => string) => {
+        const counts = new Map<string, number>();
+        for (const id of ids) counts.set(id, (counts.get(id) ?? 0) + 1);
+        return [...counts].map(([id, n]) => `${name(id)} (${id}) x${n}`).join("\n");
+      };
+      const text = [
+        `Bộ bài: ${deckName} (${deck.monsters.length + deck.spells.length} lá)`,
+        "",
+        `Quái (${deck.monsters.length}):`,
+        tally(deck.monsters, (id) => monsterCard(id)?.name ?? id),
+        "",
+        `Phép (${deck.spells.length}):`,
+        tally(deck.spells, (id) => spellCard(id)?.name ?? id),
+      ].join("\n");
+      void navigator.clipboard?.writeText(text).then(
+        () => {
+          setCopied(true);
+          window.setTimeout(() => setCopied(false), 1800);
+        },
+        () => undefined,
+      );
+    }, 600);
+  };
 
   const q = plainName(query);
   const named = (name: string) => !q || plainName(name).includes(q) || plainName(tr(name)).includes(q);
@@ -574,8 +610,25 @@ function DeckPage() {
             <button type="button" className="dk-name" onClick={() => setNaming(entry?.name ?? "")}>
               <span className="dk-name-text">{deckName}</span>
             </button>
-            <button type="button" className="dk-tool is-small" aria-label={tr("Đổi hình nền")} onClick={() => setCovering(true)}>
+            <button
+              type="button"
+              className="dk-tool is-small"
+              aria-label={tr("Đổi hình nền")}
+              onClick={() => {
+                if (heldCopy.current) {
+                  heldCopy.current = false;
+                  return;
+                }
+                setCovering(true);
+              }}
+              onPointerDown={copyHold}
+              onPointerUp={copyRelease}
+              onPointerLeave={copyRelease}
+              onPointerCancel={copyRelease}
+              onContextMenu={(event) => event.preventDefault()}
+            >
               <ToolGem glyph="portrait" rim="note" ring="#e9c46a" deep="#3a2a06" />
+              {copied ? <span className="dk-copied">{tr("Đã sao chép bộ bài")}</span> : null}
             </button>
             {naming !== null ? (
               <input

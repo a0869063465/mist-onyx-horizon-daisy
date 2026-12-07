@@ -22,4 +22,4 @@ Chủ game không đọc plan dài. Cùng nội dung này cũng ghi ngắn vào 
 
 ## Tự dùng skill đúng lúc (chủ game 30/11)
 
-Chủ game không nhớ nổi thao tác bật skill. Skill có sẵn trong `.claude/skills`; đến trạng thái phù hợp thì TỰ gọi, không đợi nhắc: viết/sửa chữ mô tả, dòng tóm tắt, màu chữ → `chu-mo-ta`; dòng chảy → `flow`; ảnh khung/nút/ô/glow → `giao-dien`; hiệu ứng/video → `vfx`, `hoc-tu-video`; bể sáng → `be-sang`; xuất icon cho chủ game vẽ → `xuat-icon-skill`; chuyển cửa sổ → `chuyen-cua-so`.
+Chủ game không nhớ nổi thao tác bật skill. Skill có sẵn trong `.claude/skills`; đến trạng thái phù hợp thì TỰ gọi, không đợi nhắc: viết/sửa chữ mô tả, dòng tóm tắt, màu chữ → `chu-mo-ta`; dòng chảy → `flow`; ảnh khung/nút/ô/glow → `giao-dien`; hiệu ứng/video → `vfx`, `hoc-tu-video`; bể sáng → `be-sang`; xuất icon cho chủ game vẽ → `xuat-icon-skill`; chuyển cửa sổ → `chuyen-cua-so`; khung hướng dẫn/giới thiệu mới (AskBoard có tranh lá + chữ + Có/Không) → `khung-huong-dan`.

@@ -96,7 +96,7 @@ test("lượt đầu được tấn công; đánh xong quyền sang đối thủ
   assert.ok(done.players[1].hp < s.players[1].hp);
 });
 
-test("người không giữ token không tấn công được; cả hai bỏ lượt thì hết vòng, cả hai +1 mana, bên không giữ token +1 nữa (L1)", () => {
+test("người không giữ token không tấn công được; cả hai bỏ lượt thì hết vòng, cả hai +2 mana (mana mới 07/12)", () => {
   let s = board({ 0: ["khong-lo-mot-mat"] }, { 0: ["khong-lo-mot-mat"] });
   s = { ...s, players: s.players.map((p) => ({ ...p, orb: 0, flask: 0 })) };
   const passed = D.endTurn(s);
@@ -108,8 +108,8 @@ test("người không giữ token không tấn công được; cả hai bỏ lư
   const closed = D.endTurn(passed);
   assert.equal(closed.round, 1, "token sang người kia");
   assert.equal(closed.turn, 1);
-  assert.equal(closed.players[0].orb, 2, "vòng mới của bên kia: bên này +1 +1");
-  assert.equal(closed.players[1].orb, 1);
+  assert.equal(closed.players[0].orb, 2, "mỗi lượt chung +2, không còn mana thêm");
+  assert.equal(closed.players[1].orb, 2);
   assert.equal(D.attackFace(closed, uid(closed, 1, 0)).pending?.kind, "face");
 });
 

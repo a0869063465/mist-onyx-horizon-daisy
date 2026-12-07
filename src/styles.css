@@ -15451,3 +15451,67 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 .msheet-brief { list-style: none; margin: 0.45rem 0 0; padding: 0.55rem 0.7rem 0.6rem; display: grid; gap: 0.45rem; font-size: 0.84rem; line-height: 1.42; color: #e8edf9; text-align: left; border-radius: 0.75rem; background: linear-gradient(180deg, rgba(6, 9, 15, 0.92), rgba(16, 22, 34, 0.92)); box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.75), inset 0 0 0 1px rgba(233, 196, 106, 0.35), 0 1px 0 rgba(255, 255, 255, 0.06); }
 .msheet-brief li { position: relative; padding-left: 1.25rem; }
 .msheet-brief li::before { content: ""; position: absolute; left: 0.2rem; top: 0.55em; width: 0.45rem; height: 0.45rem; background: #ffd43b; transform: rotate(45deg); }
+
+/* Cổng không gian GX-01 (chủ game 07/12): lá đang khoá hiện icon ổ khoá hồng ở góc trái trên, nhô ra mép trái để lá xếp
+   chồng trên tay vẫn thấy; lá Cổng ở ô môi trường ghi số lần khoá còn lại x/3. */
+.gate-pin {
+  position: absolute;
+  left: -0.45rem;
+  top: 0.25rem;
+  z-index: 6;
+  width: 1.55rem;
+  height: 1.55rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle at 40% 32%, #303034 0%, #0b0b0d 70%);
+  box-shadow: 0 0 0 1.5px #ff6ad8, 0 0 0 2.5px #000, 0 0 8px rgba(255, 106, 216, 0.7), inset 0 -0.2rem 0.3rem rgba(0, 0, 0, 0.8);
+}
+.gate-pin .glyph3d { width: 64%; height: 64%; filter: drop-shadow(0 0 3px rgba(255, 106, 216, 0.9)); }
+.env-card .env-count {
+  position: absolute;
+  right: 0.4rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 0.85rem;
+  text-shadow: 0 0 4px #000, 0 1px 2px #000;
+}
+
+/* Nút Khoá (Cổng không gian GX-01, chủ game 07/12): viền vuông và viền tròn hồng để không nhầm với Ẩn. */
+.act3d.is-lock { --tone: #ff6ad8; --glow: rgba(255, 106, 216, 0.55); }
+
+/* Màn giới thiệu Cổng không gian GX-01: lá hiện to giữa sân, chữ lá và câu hỏi bên dưới. */
+.gate-intro-art { display: block; margin: 0 auto 0.5rem; width: calc(36 * var(--cqw)); border-radius: 0.6rem; box-shadow: 0 0 14px rgba(120, 190, 255, 0.5); }
+.gate-intro-box { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.55rem 0.7rem; border: 1px solid rgba(120, 190, 255, 0.55); border-radius: 0.6rem; background: rgba(8, 14, 30, 0.72); box-shadow: inset 0 0 10px rgba(120, 190, 255, 0.18); }
+.gate-intro-box p { margin: 0; }
+.gate-intro-box p, .gate-intro-ask p { margin: 0; color: #f4f6fb; }
+.gate-intro-ask { margin-top: 0.55rem; text-align: center; }
+:is(.msheet-desc) b.ink-t-spellu { color: #ff4f93; text-decoration: underline; text-underline-offset: 0.15em; }
+.gate-intro-box .tagged-body { margin-top: 0; }
+/* Lên sao (chủ game 06/12): video xoáy cam xanh ở khung mana mộ + sao. Gốc ngọn lửa nằm ở ~50% / 88% khung video. */
+.star-blast {
+  position: absolute;
+  z-index: 13;
+  width: 27%;
+  transform: translate(-50%, -78%);
+  pointer-events: none;
+  object-fit: contain;
+  /* Mép mờ dần (chủ game 06/12) để không lộ đường cắt khung video. */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent), linear-gradient(to bottom, transparent, #000 16%, #000 80%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent), linear-gradient(to bottom, transparent, #000 16%, #000 80%, transparent);
+  mask-composite: intersect;
+}
+html[data-flatfx] .star-blast { mix-blend-mode: screen; }
+/* Mana mộ tăng mà chưa đủ lên sao: chỉ chớp phần mana mộ. */
+.mark.is-gemup,
+.mark.is-gemup b { animation: gem-up 1.2s ease-out 1; }
+@keyframes gem-up {
+  0%, 35% { color: #fff; filter: drop-shadow(0 0 0.5em #ffb347) drop-shadow(0 0 0.9em #ff8a00); transform: scale(1.3); }
+  100% { filter: none; transform: scale(1); }
+}
+
+.dk-copied { position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); white-space: nowrap; padding: 4px 10px; border-radius: 999px; background: rgba(8, 12, 20, 0.92); color: #7dff8a; font-size: 0.8rem; font-weight: 800; pointer-events: none; }

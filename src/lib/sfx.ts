@@ -5,7 +5,7 @@ const MUSIC_KEY = "clash-vol-music";
 /** Sent when the sound switch or the music volume changes, so the music follows at once. */
 export const MUSIC_EVENT = "clash-music-level";
 
-export type Cue = "summon" | "spell" | "skill" | "attack" | "block" | "hit" | "star" | "win" | "lose" | "tap" | "draw" | "spellRise" | "spellBoom" | "veil" | "swordBoom" | "firePrep" | "boltPrep" | "boltBoom" | "boltSmall" | "laserBoom" | "poison" | "reflect" | "chain" | "dispel" | "sacrifice" | "gunPrep" | "gunBoom" | "shield" | "timeFlow" | "timeAge" | "timeBoost" | "reelSpin" | "reelStop" | "reelPair" | "reelTriple" | "reelSeven" | "reelSix" | "fusion" | "riteSummon" | "fuseRite" | "eruption" | "emblemYou" | "emblemFoe" | "tideRise" | "tideBurst" | "tideSwirl" | "tideWave" | "heal" | "buff" | "mazeStep" | "flare" | "ramHit" | "shatter" | "equipMerge" | "kuriBoom" | "fogA" | "fogB" | "burn" | "shuffleYou" | "shuffleFoe" | "shieldBreak" | "shieldUp" | "wardBreak" | "wardUp" | "holyUp" | "holyHit" | "endWin" | "endLose" | "disarm" | "blazeHit" | "blazeBurn";
+export type Cue = "summon" | "spell" | "skill" | "attack" | "block" | "hit" | "star" | "win" | "lose" | "tap" | "draw" | "spellRise" | "spellBoom" | "veil" | "swordBoom" | "firePrep" | "boltPrep" | "boltBoom" | "boltSmall" | "laserBoom" | "poison" | "reflect" | "chain" | "dispel" | "sacrifice" | "gunPrep" | "gunBoom" | "shield" | "timeFlow" | "timeAge" | "timeBoost" | "reelSpin" | "reelStop" | "reelPair" | "reelTriple" | "reelSeven" | "reelSix" | "fusion" | "riteSummon" | "fuseRite" | "eruption" | "emblemYou" | "emblemFoe" | "tideRise" | "tideBurst" | "tideSwirl" | "tideWave" | "heal" | "buff" | "mazeStep" | "flare" | "ramHit" | "shatter" | "equipMerge" | "kuriBoom" | "fogA" | "fogB" | "burn" | "shuffleYou" | "shuffleFoe" | "shieldBreak" | "shieldUp" | "wardBreak" | "wardUp" | "holyUp" | "holyHit" | "endWin" | "endLose" | "disarm" | "blazeHit" | "blazeBurn" | "starUp";
 
 const CLIPS: Partial<Record<Cue, string>> = {
   summon: "/sfx/trieu-hoi.mp3?v=1",
@@ -30,6 +30,7 @@ const CLIPS: Partial<Record<Cue, string>> = {
   tideWave: "/sfx/dai-hong-thuy.mp3?v=1",
   heal: "/sfx/hoi-mau.mp3?v=1",
   buff: "/sfx/buff-chi-so.mp3?v=1",
+  starUp: "/sfx/len-sao.mp3?v=1",
   // Chủ game 16/11: quái phát động kỹ năng lên hàng chờ; âm lấy từ video Grok 2, hình từ video Grok 1.
   flare: "/sfx/phat-quang.mp3?v=1",
   disarm: "/sfx/vo-hieu.mp3?v=1",
