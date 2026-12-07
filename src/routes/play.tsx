@@ -207,15 +207,10 @@ import {
   chaosOffers,
   DARK_MAGE,
   answerFairy,
-  answerSoul,
-  soulAskLine,
   swordAskLine,
   answerSword,
   armHorn,
-  armMoon,
   howlReady,
-  moonFree,
-  moonReady,
   WOLF,
   spellAtk,
   setCover,
@@ -4309,6 +4304,14 @@ function PlayPage() {
         if (spot) window.setTimeout(() => fxAt({ t: "buff", act: "buff", spot: side === viewerNow ? "self" : "target", x: spot.x, y: spot.y }), 250);
       }
     }
+    // Kiếm tiên (chủ game 07/12): Kiếm sĩ tiên tộc nhận công cộng thêm từ máu hồi dư thì chạy video buff vòng cam một lần.
+    if (!quiet && !tutorial && duel.swordRise && duel.swordRise.id !== prev.swordRise?.id) {
+      for (const side of [0, 1] as const) {
+        const index = duel.players[side].field.findIndex((unit) => unit?.uid === duel.swordRise?.uid);
+        const spot = index >= 0 ? SLOT_POS[screenSide(side, viewerNow)][index] : null;
+        if (spot) window.setTimeout(() => fxAt({ t: "buff", act: "buff", spot: side === viewerNow ? "self" : "target", x: spot.x, y: spot.y }), 250);
+      }
+    }
     // Giáp thép (chủ game 04/12): +2 phòng ngự và +2 máu của Tê giáp phi thú chạy video buff vòng cam một lần.
     if (!quiet && !tutorial && duel.plateRise && duel.plateRise.id !== prev.plateRise?.id) {
       for (const side of [0, 1] as const) {
@@ -4384,15 +4387,6 @@ function PlayPage() {
     if (!quiet && lunged && whipNow) cueAt("reflect");
     if (!quiet && lunged && gazing) cueAt("boltPrep");
     if (!quiet && lunged && hornNow) cueAt("boltPrep");
-    const vowed = !/Không đủ máu để hiến tế/.test(said) && /bị hiến tế|hiến tế\.|hiến tế hết máu/.test(said);
-    const soulBlood = ([0, 1] as const).some((side) => {
-      if (prev.players[side].hp - duel.players[side].hp < 2) return false;
-      return duel.players[side].field.some((mon, index) => {
-        const was = prev.players[side].field[index];
-        return mon?.cardId === "ke-giam-ho-linh-hon" && (mon.vows ?? 0) > (was?.vows ?? 0);
-      });
-    });
-    if (vowed || soulBlood) cueAt("sacrifice");
     if (!quiet && /dùng Ẩn mình/.test(said)) cueAt("sacrifice");
     if (!quiet && /thành Chiến binh huyền thoại/.test(said)) cueAt("dispel");
     if (fireBlastOn()) {
@@ -5884,7 +5878,7 @@ function PlayPage() {
   function queueStep(prev: Duel, next: Duel): { next: Duel; kind: "act" | "answer" } | null {
     if (!mine || tutorial || next.winner !== null || next.mid !== prev.mid) return null;
     // A choice the rules ask for while an action resolves (Hắc ám kỵ sĩ Gaia's stance, a pick of cards…) is made at once.
-    if (prev.parley || next.parley || prev.soulAsk || prev.swordAsk || prev.plumeAsk || prev.birdAsk || prev.clockAsk || prev.preyAsk || prev.reel || prev.recall || dueKnight) return null;
+    if (prev.parley || next.parley || prev.swordAsk || prev.plumeAsk || prev.birdAsk || prev.clockAsk || prev.preyAsk || prev.reel || prev.recall || dueKnight) return null;
     const declared =
       !queue &&
       prev.step === "main" &&
@@ -6312,10 +6306,10 @@ function PlayPage() {
     foe.field.forEach((mon, slot) => {
       if (!mon) return;
       const next = attackMonster(duel, uid, mon.uid);
-      if (next !== duel && (next.pending?.kind === "melee" || Boolean(next.soulAsk && !duel.soulAsk) || Boolean(next.swordAsk && !duel.swordAsk))) keys.add(`${side}-${slot}`);
+      if (next !== duel && (next.pending?.kind === "melee" || Boolean(next.swordAsk && !duel.swordAsk))) keys.add(`${side}-${slot}`);
     });
     const face = attackFace(duel, uid);
-    if (face !== duel && (face.pending?.kind === "face" || Boolean(face.soulAsk && !duel.soulAsk) || Boolean(face.swordAsk && !duel.swordAsk))) keys.add("face");
+    if (face !== duel && (face.pending?.kind === "face" || Boolean(face.swordAsk && !duel.swordAsk))) keys.add("face");
     return keys;
   }
 
@@ -7393,36 +7387,12 @@ function PlayPage() {
   }
 
   /**
-   * Trăng tròn của Lang Nha Bạc (chủ game 04/12): trước khi lao lên đánh thì hiện bảng kiểu Khổng lồ 1 mắt, dòng trên là
-   * tác dụng, dòng dưới hỏi tiêu 1 mana (ghi "Miễn phí" nếu vừa dùng Thủ lĩnh), nút Có / Không. Đủ điều kiện mới hỏi
-   * (không bị giải giới, đủ mana hoặc được miễn); không thì đánh thường luôn. `run` nhận trận đã ghi câu trả lời.
+   * Trăng tròn của Lang Nha Bạc: chủ game 07/12 bỏ bảng Có/Không (không tốn mana, mỗi lần chủ động lao lên tự kích trong
+   * luật), nên đánh luôn. Giữ hàm để các chỗ gọi cũ không đổi.
    */
-  function moonGate(uid: string, run: (from: Duel) => void, base?: Duel | null) {
+  function moonGate(_uid: string, run: (from: Duel) => void, base?: Duel | null) {
     const from = base ?? duel;
-    const mon = from ? fieldMon(from, uid) : null;
-    const card = mon ? monsterCard(mon.cardId) : undefined;
-    if (!from || !mon || mon.cardId !== WOLF || !moonReady(mon) || mon.moonPick !== undefined || tutorial || from.countering != null) {
-      run(from!);
-      return;
-    }
-    const free = moonFree(mon);
-    const hit = bookSkill(mon.cardId, "Trăng tròn", card?.skill ?? "");
-    const cost = skillCost(hit?.text ?? "") || "1";
-    if (!free && from.players[viewer].orb < Number(cost)) {
-      run(from);
-      return;
-    }
-    const lines = [
-      ...skillBrief({ duel: from, cardId: formOf(mon), name: "Trăng tròn", mon, target: null, ask: true }).split("\n").slice(1).filter(Boolean),
-      free ? `{phys|${tr("Tiêu thêm")}} ${cost} mana? ${tr("Miễn phí")}` : `{phys|${tr("Tiêu thêm")}} ${cost} mana?`,
-    ];
-    playUi("select");
-    setUseAsk({
-      head: { name: "Trăng tròn", tone: SKILL_GLOW.passive ?? SKILL_GLOW.active, icon: hit?.icon ?? "wolf-head", kind: "passive", art: artSrc(formOf(mon), mon.level ?? 1), who: card ? tr(card.name) : "" },
-      lines,
-      go: () => run(armMoon(from, uid, true)),
-      no: () => run(armMoon(from, uid, false)),
-    });
+    if (from) run(from);
   }
 
   function askRow(uid: string, plain: UnitRow) {
@@ -10132,16 +10102,6 @@ function PlayPage() {
             ]}
           />
         ) : null}
-        {duel.soulAsk && duel.turn === viewer ? (
-          <AskBoard
-            head={askHead("Hiến tế", you.field.find((unit) => unit?.uid === duel.soulAsk?.uid)?.cardId)}
-            body={askInk(tr(soulAskLine(you.field.find((unit) => unit?.uid === duel.soulAsk?.uid) ?? ({ vows: 0 } as never))))}
-            actions={[
-              { label: tr("Hiến tế"), go: () => apply(answerSoul(duel, true)), primary: true },
-              { label: tr("Không"), go: () => apply(answerSoul(duel, false)) },
-            ]}
-          />
-        ) : null}
         {mine && duel.legs && duel.step === "main" ? (() => {
           const legsOk = you.orb >= 1 && you.field.filter((unit, index) => !unit && (you.locked?.[index] ?? 0) === 0).length >= 1;
           return (
@@ -12630,7 +12590,7 @@ const COUNT_ICON: Record<string, string> = {
   "ken-ngai": "butterfly",
   "te-giac-be-con": "tien-hoa-te-giac",
   // Giáp thú địa lôi (04/12): số lớp Siêu giáp, icon của chính skill Siêu giáp.
-  "giap-thu-dia-loi": "magic-shield",
+  "giap-thu-dia-loi": "sieu-giap",
   // Càng xinh đẹp (chủ game 29/11): số lớp đang có x/3, chung icon cho Harpie Lady và 3 chị em.
   "my-dieu-nhan": "beauty-sword",
   "harpie-chi-ca": "beauty-sword",
@@ -12992,7 +12952,7 @@ function BoardSlot({
           {mon.poison ? debuffChip("poison", "/ui/skill/poison-cloud.webp", `${mon.poison.kind === "giant" ? "ngai-khong-lo" : mon.poison.kind === "queen" ? "ngai-nu-hoang" : "ngai-hoan-my"}::Thổi độc`, mon.poison.left == null ? 99 : mon.poison.left) : null}
           {mon.hex && mon.hex.left > 0 ? debuffChip("hex", "/ui/skill/witch-face.webp", "phu-thuy-rung-den::Nguyền rủa", mon.hex.left) : null}
           {mon.erode ? debuffChip("erode", "/ui/skill/animal-skull.webp", "mo-voi-ma-mut::Nguyền rủa", mon.erode.left == null ? 99 : mon.erode.left) : null}
-          {mon.blaze ? debuffChip("blaze", "/ui/skill/fireball.webp", "rong-doi-quy::Hắc hoả", undefined, "Vĩnh viễn") : null}
+          {mon.blaze ? debuffChip("blaze", "/ui/skill/hac-hoa.webp", "rong-doi-quy::Hắc hoả", undefined, "Vĩnh viễn") : null}
           {mon.aged ? debuffChip("aged", "/ui/skill/hourglass.webp", "phu-thuy-thoi-gian::Đối thủ", undefined, "Vĩnh viễn") : null}
           {disarmed(mon) ? debuffChip("disarm", "disarm", "giai-gioi", undefined, "Trong 1 lượt") : null}
           {mon.seized ? debuffChip("seized", "/ui/skill/manacles.webp", "sat-nhan-bat-giu:", undefined, "Trong 1 lượt") : null}

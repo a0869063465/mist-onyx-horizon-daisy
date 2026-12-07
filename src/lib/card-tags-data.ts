@@ -443,16 +443,13 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
   }
  },
  "Kiếm sĩ tiên tộc": {
-  "Phẫn nộ": {
+  "Kiếm tiên": {
    "lines": [
-    "{hp|Mỗi 3 máu} {ally|người chơi} đã {blood|mất}, {mon|Kiếm sĩ tiên tộc} tăng {hp|vĩnh viễn 1 máu tối đa}. Chỉ số đã tăng thì không mất."
-   ]
-  },
-  "Kiếm hấp thụ linh hồn": {
-   "lines": [
-    "Khi {act|tấn công}, có thể {act|hiến tế} {hp|2 máu} của {ally|người chơi} để tăng {turn|1 công}, {def|1 thủ}, {mdef|1 thủ phép} và {hp|1 máu tối đa} {turn|trong giao tranh}.",
-    "{turn|Mỗi lần} về sau, {act|hiến tế} thêm {hp|1 máu}; bù lại, cứ mỗi máu {act|hiến tế} thêm thì nhận thêm {turn|1 công} và {hp|1 máu tối đa}, ngoài các buff đã nhận.",
-    "{skill|Mỗi sát thương} gây được vào {foe|mục tiêu} sẽ {hp|hồi 1 máu} cho {ally|người chơi}."
+    "Sau khi {foe|ra đòn}, {skill|sát thương gây ra} sẽ chuyển thành {hp|hồi máu} cho 1 {ally|quái thú đồng minh} mất máu nhiều nhất, hoặc là {ally|người chơi}.",
+    "{hp|Hồi máu dư} ra sẽ chuyển thành {turn|công} cho {mon|ta} cho đòn đánh kế tiếp."
+   ],
+   "notes": [
+    "{skill|Sát thương cộng thêm} không thể chuyển thành buff. Nên máu được hồi luôn tối đa là {hp|3}."
    ]
   }
  },

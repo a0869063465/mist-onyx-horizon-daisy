@@ -727,6 +727,29 @@ test("skill chậm vào hàng chờ: Lão hoá, Cường hoá (vòng quay sau ch
   assert.equal(D.passResponse(gust).players[1].hand.length, 0);
 });
 
+test("Dòng chảy thời gian (chủ game 07/12): trả 2 mana lúc xác nhận; vòng quay xong không trừ thêm; bị Hấp thụ ma pháp nuốt vẫn mất", () => {
+  const make = () => {
+    let s = board({ 0: ["phu-thuy-thoi-gian", { hp: 20, maxHp: 20 }] }, { 0: ["khong-lo-mot-mat", { hp: 20, maxHp: 20 }] });
+    s = { ...s, players: s.players.map((p) => ({ ...p, hand: [], tolls: [] })) };
+    s = D.endTurn(D.endTurn(s));
+    return { ...s, players: s.players.map((p) => ({ ...p, orb: 6 })), turn: 0, round: 0 };
+  };
+  let s = make();
+  const flow = D.useSkill(s, uid(s, 0, 0), null, 2, true);
+  assert.equal(flow.step, "respond", flow.live);
+  assert.equal(flow.players[0].orb, 4, "trả 2 mana lúc xác nhận");
+  const opened = D.passResponse(flow);
+  assert.ok(opened.wheel, opened.live);
+  const landed = D.settleWheel(D.pullWheel(opened));
+  assert.equal(landed.players[0].orb, 4, "không trừ thêm lúc nổ (trúng hay trượt)");
+  s = make();
+  const held = D.testGrant(D.useSkill(s, uid(s, 0, 0), null, 2, true), 1, "hap-thu-ma-phap", false);
+  const eaten = D.castSpell(held, held.players[1].hand.indexOf("hap-thu-ma-phap"), null);
+  assert.equal(eaten.step, "main", eaten.live);
+  assert.equal(eaten.wheel ?? null, null);
+  assert.equal(eaten.players[0].orb, 4, "vẫn mất 2 mana");
+});
+
 test("Hoa ăn thịt người chỉ hấp thụ ở vòng tấn công của mình", () => {
   let s = board({ 0: ["hoa-an-thit-nguoi", { hp: 3, maxHp: 3 }] }, { 0: ["khong-lo-mot-mat", { hp: 6, maxHp: 6 }] });
   // Round (token) belongs to the foe: the flower must not bite.
@@ -2156,7 +2179,7 @@ test("Song sát (25/11): đáp lại trong chuỗi, nổ trước đòn đang ch
   assert.equal(at(eat, 1, 0).hp, 20, eat.live);
 });
 
-test("Pháo kích (23/11): skill chậm; nổ thì quái làm đạn mất, 65% máu hiện tại + sao chuẩn lên quái/người chơi, phá lá tường thành; đạn mất trước thì huỷ, không tốn mana", () => {
+test("Pháo kích (23/11): skill chậm; nổ thì quái làm đạn mất, 65% máu hiện tại + sao chuẩn lên quái/người chơi, phá lá tường thành; 0 mana (chủ game 07/12), đạn mất trước thì huỷ, bị Hấp thụ ma pháp nuốt thì không nổ", () => {
   const make = () => {
     let s = board({ 0: ["rua-may-ban-da", { hp: 3, maxHp: 3 }], 1: ["rong-con", { hp: 5, maxHp: 5 }], 3: ["may-chem", { hp: 2, maxHp: 2 }] }, { 0: ["khong-lo-mot-mat", { hp: 10, maxHp: 10, def: 5 }] });
     return { ...s, players: s.players.map((p) => ({ ...p, orb: 3, flask: 0 })) };
@@ -2166,14 +2189,14 @@ test("Pháo kích (23/11): skill chậm; nổ thì quái làm đạn mất, 65% 
   const shell = uid(s, 0, 1);
   const queued = D.useSkill(s, uid(s, 0, 0), uid(s, 1, 0), 0, true, shell);
   assert.equal(queued.step, "respond", queued.live);
-  assert.equal(queued.players[0].orb, 3, "chưa trả mana lúc lên hàng chờ");
+  assert.equal(queued.players[0].orb, 3, "Pháo kích 0 mana");
   assert.match(D.assignBlock(queued, uid(s, 1, 0)).live, /không chặn được/);
   const done = D.passResponse(queued);
   const blow = Math.round(5 * 0.65) + 1;
   assert.equal(D.catapultDamage(at(s, 0, 1)), blow, "65% máu hiện tại (5) làm tròn + 1 sao");
   assert.equal(at(done, 1, 0).hp, 10 - blow, `Khổng lồ mất ${blow} dù thủ 5 | ${done.live}`);
   assert.equal(at(done, 0, 1), null, "đạn mất");
-  assert.equal(done.players[0].orb, 3, "Pháo kích 0 mana (chủ game 07/12)");
+  assert.equal(done.players[0].orb, 3, "nổ không trừ mana");
   assert.ok(done.boom?.from?.[shell], "hiệu ứng biết con rùa");
   // Bắn người chơi: đạn Máy chém máu 2 (1 sao) → làm tròn(1,3) + 1 = 2 chuẩn.
   s = make();
@@ -2186,7 +2209,7 @@ test("Pháo kích (23/11): skill chậm; nổ thì quái làm đạn mất, 65% 
   const wall = D.passResponse(D.useSkill(s, uid(s, 0, 0), null, 0, true, `${uid(s, 0, 3)}|wall`));
   assert.equal(wall.players[1].mirror, 0, wall.live);
   assert.equal(wall.players[1].hp, s.players[1].hp, "không trúng người chơi");
-  // Đạn mất trước lúc nổ: skill bị huỷ, không tốn mana.
+  // Đạn mất trước lúc nổ: skill bị huỷ, mana đã trả vẫn mất.
   s = make();
   const waiting = D.useSkill(s, uid(s, 0, 0), uid(s, 1, 0), 0, true, shell);
   const gone = { ...waiting, players: waiting.players.map((p, i) => (i === 0 ? { ...p, field: p.field.map((m) => (m?.uid === shell ? null : m)) } : p)) };
@@ -2194,6 +2217,14 @@ test("Pháo kích (23/11): skill chậm; nổ thì quái làm đạn mất, 65% 
   assert.equal(at(cancelled, 1, 0).hp, 10, cancelled.live);
   assert.equal(cancelled.players[0].orb, 3, "không tốn mana");
   assert.match(cancelled.live, /Pháo kích bị huỷ/);
+  // Bị Hấp thụ ma pháp nuốt: không nổ, vẫn mất mana.
+  s = make();
+  const held = D.testGrant(D.useSkill(s, uid(s, 0, 0), uid(s, 1, 0), 0, true, shell), 1, "hap-thu-ma-phap", false);
+  const eaten = D.castSpell(held, held.players[1].hand.indexOf("hap-thu-ma-phap"), null);
+  assert.equal(eaten.step, "main", eaten.live);
+  assert.equal(at(eaten, 1, 0).hp, 10);
+  assert.ok(at(eaten, 0, 1), "đạn còn");
+  assert.equal(eaten.players[0].orb, 3, "không tốn mana");
   // Không có đạn thì không lên hàng chờ.
   assert.notEqual(D.useSkill(make(), uid(s, 0, 0), uid(s, 1, 0), 0, true, null).step, "respond");
 });

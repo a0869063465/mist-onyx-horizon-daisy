@@ -142,7 +142,10 @@ export function CardFace({
   /** A spell in the hand: the new frame, with its speed icon under the mana gem. */
   hand?: boolean;
 }) {
-  const badge = mark ?? (showNew ? "new" : null);
+  // Gỡ nhãn Mới/Tăng/Giảm trên lá (chủ game 07/12).
+  const badge: "new" | "up" | "down" | null = null;
+  void mark;
+  void showNew;
   const spell = spellId ? spellCard(spellId) : undefined;
   useLang();
   const spots = layout ?? (hand && monster ? { ...loadCard(), ...loadHand() } : loadCard());

@@ -192,6 +192,11 @@ function write(store: Store) {
 }
 
 const STALE_SKILLS: Array<[string, string]> = [
+  // Lang Nha Bạc đổi luật 07/12: Trăng tròn không tốn mana, chỉ trong lượt; Thủ lĩnh 1 mana.
+  ["lang-nha-bac", "thì tiêu hao 1 mana"],
+  ["lang-nha-bac", "(phép chậm): 2 mana"],
+  ["lang-nha-bac", "(phép chậm): 1 mana"],
+  ["lang-nha-bac", "Lưu ý: Công tăng thêm"],
   // Rùa máy bắn đá (07/12): Pháo kích bỏ mana, thêm Vo đá.
   ["rua-may-ban-da", "1 mana, dùng 1 quái thú đang trên sân"],
   // Thang sao mới (06/12): chữ cũ ghi số sao cũ.
@@ -237,6 +242,7 @@ const STALE_SKILLS: Array<[string, string]> = [
   ["kazura", "Điểm số phía trên tôi là số máu ảo"],
   ["phu-thuy-ti-hon", "bằng 3 cộng với số sao"],
   ["ke-giam-ho-linh-hon", "Chỉ số đã tăng thì không mất"],
+  ["ke-giam-ho-linh-hon", "Mỗi sát thương gây được vào mục tiêu sẽ hồi 1 máu cho người chơi"],
   ["hiep-si-cua-vua", "Đòn đánh thứ 1 gây 2"],
   ["hiep-si-ho-ve", "75% sát thương khiên nuốt"],
   ["hiep-si-cua-hau", "đòn 2 ta buộc phải đánh bằng Hiệp sĩ của hậu"],

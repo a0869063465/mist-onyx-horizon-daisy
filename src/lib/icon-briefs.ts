@@ -143,11 +143,12 @@ function lines(at: SkillAt): string[] {
       return [deal(blow(mon, spellOnly(amount)))];
     }
     // Dòng tóm tắt Lang Nha Bạc: Claude viết, CHỜ chủ game duyệt (04/12).
+    // Lang Nha Bạc đổi luật 07/12: Claude sửa theo luật mới, CHỜ chủ game duyệt.
     case "lang-nha-bac":
       return name === "Trăng tròn"
-        ? ["{sheet-turn|Khi lao lên tấn công}, tăng cho {sheet-hp|chính nó} thêm 2 công trong 3 lượt", "{sheet-hp|Quái đồng minh} có công thấp hơn nó được thêm 1 công trong 3 lượt"]
+        ? ["{sheet-turn|Khi lao lên tấn công}, tăng cho {sheet-hp|chính nó} thêm 2 công trong lượt đó", "{sheet-hp|Quái đồng minh} có công thấp hơn nó được thêm 1 công trong lượt đó"]
         : name === "Thủ lĩnh"
-          ? ["Gọi ra 2 Sói con (ưu tiên hàng trước)", "Trăng tròn trong cùng lượt đó không tốn thêm mana"]
+          ? ["Gọi ra 2 Sói con (ưu tiên hàng trước)"]
           : [];
     // Dòng tóm tắt Tê giáp phi thú: Claude viết, CHỜ chủ game duyệt (04/12).
     case "te-giap-phi-thu":
@@ -161,6 +162,9 @@ function lines(at: SkillAt): string[] {
       return name === "Lắp ghép" ? ["Gắn vào 1 Long thần hoàn trên sân, cho nó thêm 1 công và 1 máu", "Trong lúc gắn, Robot mini không hành động được", "Long thần rời sân thì Robot mini về tay"] : [];
     case "dieu-long-nho":
       return name === "Điểu long ấn" ? ["Chim hoặc rồng đồng minh triệu hồi sau đó kích ấn", "Và ban cho quái đó 1 công và 1 sát thương kỹ năng vĩnh viễn", "Thu lại 1 mana"] : [];
+    // Dòng tóm tắt Kiếm tiên: Claude viết, chủ game đã duyệt (07/12).
+    case "ke-giam-ho-linh-hon":
+      return name === "Kiếm tiên" ? ["{sheet-turn|Sau khi ra đòn}, {sheet-hp|hồi máu} bằng sát thương gây ra cho {sheet-hp|đồng minh} mất máu nhiều nhất hoặc {sheet-hp|người chơi}", "Máu hồi dư giúp {sheet-atk|tăng công} cho đòn kế tiếp"] : [];
     // Dòng tóm tắt Hung hăng: Claude viết, chủ game đã duyệt (04/12).
     case "tieu-quy-co-sung":
       return name === "Hung hăng" ? ["Mỗi lần ra đòn, nhận 1 công và 1 máu tối đa trong 3 lượt", "Ra đòn lần nữa trong 3 lượt đó thì chỉ số trở thành vĩnh viễn", "Và bạn nhận 1 mana"] : [];
