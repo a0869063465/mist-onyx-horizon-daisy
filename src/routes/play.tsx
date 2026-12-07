@@ -7415,7 +7415,7 @@ function PlayPage() {
     ];
     playUi("select");
     setUseAsk({
-      head: { name: "Trăng tròn", tone: SKILL_GLOW.passive ?? SKILL_GLOW.active, icon: hit?.icon ?? "wolf-head", kind: "passive", art: artSrc(formOf(mon), mon.level ?? 1), who: card ? tr(card.name) : "" },
+      head: { name: "Trăng tròn", tone: SKILL_GLOW.passive ?? SKILL_GLOW.active, icon: hit?.icon ?? "trang-tron", kind: "passive", art: artSrc(formOf(mon), mon.level ?? 1), who: card ? tr(card.name) : "" },
       lines,
       go: () => run(armMoon(from, uid, true)),
       no: () => run(armMoon(from, uid, false)),
@@ -12617,7 +12617,7 @@ const COUNT_ICON: Record<string, string> = {
   "ken-ngai": "butterfly",
   "te-giac-be-con": "tien-hoa-te-giac",
   // Giáp thú địa lôi (04/12): số lớp Siêu giáp, icon của chính skill Siêu giáp.
-  "giap-thu-dia-loi": "magic-shield",
+  "giap-thu-dia-loi": "sieu-giap",
   // Càng xinh đẹp (chủ game 29/11): số lớp đang có x/3, chung icon cho Harpie Lady và 3 chị em.
   "my-dieu-nhan": "beauty-sword",
   "harpie-chi-ca": "beauty-sword",
@@ -12979,7 +12979,7 @@ function BoardSlot({
           {mon.poison ? debuffChip("poison", "/ui/skill/poison-cloud.webp", `${mon.poison.kind === "giant" ? "ngai-khong-lo" : mon.poison.kind === "queen" ? "ngai-nu-hoang" : "ngai-hoan-my"}::Thổi độc`, mon.poison.left == null ? 99 : mon.poison.left) : null}
           {mon.hex && mon.hex.left > 0 ? debuffChip("hex", "/ui/skill/witch-face.webp", "phu-thuy-rung-den::Nguyền rủa", mon.hex.left) : null}
           {mon.erode ? debuffChip("erode", "/ui/skill/animal-skull.webp", "mo-voi-ma-mut::Nguyền rủa", mon.erode.left == null ? 99 : mon.erode.left) : null}
-          {mon.blaze ? debuffChip("blaze", "/ui/skill/fireball.webp", "rong-doi-quy::Hắc hoả", undefined, "Vĩnh viễn") : null}
+          {mon.blaze ? debuffChip("blaze", "/ui/skill/hac-hoa.webp", "rong-doi-quy::Hắc hoả", undefined, "Vĩnh viễn") : null}
           {mon.aged ? debuffChip("aged", "/ui/skill/hourglass.webp", "phu-thuy-thoi-gian::Đối thủ", undefined, "Vĩnh viễn") : null}
           {disarmed(mon) ? debuffChip("disarm", "disarm", "giai-gioi", undefined, "Trong 1 lượt") : null}
           {mon.seized ? debuffChip("seized", "/ui/skill/manacles.webp", "sat-nhan-bat-giu:", undefined, "Trong 1 lượt") : null}

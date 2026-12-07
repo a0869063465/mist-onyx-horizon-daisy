@@ -1335,6 +1335,7 @@ export const PENDING_NOTES: string[] = [
   "Sửa lỗi sát thương gây ra bị tính thiếu khi đánh quá máu: ví dụ Tê giác bé con 2 công đánh quái thú còn 1 máu nay tính đủ 2 sát thương cho tiến hoá. Thông báo Trả đòn và các đòn khác cũng ghi đủ số.",
   "Kiếm sĩ tiên tộc đổi skill, nay là 3 sao, 1 mana, 3 công, 0 thủ, 1 thủ phép, 3 máu: bỏ Phẫn nộ và Kiếm hấp thụ linh hồn, thêm Kiếm tiên. Sau khi ra đòn, sát thương gây ra chuyển thành hồi máu cho 1 quái thú đồng minh mất máu nhiều nhất, hoặc người chơi, tối đa 3 máu. Hồi máu dư thành công cho đòn đánh kế tiếp.",
   "Bỏ các nhãn Mới, Tăng, Giảm trên mặt lá bài.",
+  "Thêm icon vẽ riêng cho các skill: Rình rập, Siêu giáp, Tích điện, Giáp thép, Phi thú, Trăng tròn, Thủ lĩnh, Hắc hoả, Ban phước, Kiếm tiên, Hung hăng, Gió dịu đi và Pháo kích.",
 ];
 
 function remarkOf(notes: string[]) {
