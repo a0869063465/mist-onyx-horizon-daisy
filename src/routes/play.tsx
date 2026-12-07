@@ -4288,6 +4288,40 @@ function PlayPage() {
         window.setTimeout(() => emitFx({ t: "blaze", phase: "burn", x: box.x + box.w / 2, y: box.y + box.h / 2, w: box.w }), 1500);
       }
     }
+    // Giáp thú địa lôi (chủ game 07/12): phóng điện lúc hết lượt chung và giật điện khi bị đánh tay dùng đúng gói hiệu ứng tấn
+    // của Sừng lôi phá (tiếng chuẩn bị + tiếng sét + tia sét `hornFx`), tia rơi vào từng mục tiêu.
+    const voltBolt = (x: number, y: number, self: boolean) => {
+      const look = hornFx();
+      if (look) fxAt({ t: "bolt", rank: look === "bolt" ? "big" : "small", self, x, y });
+    };
+    if (!quiet && !tutorial && duel.voltBurst && duel.voltBurst.seq !== prev.voltBurst?.seq) {
+      const burst = duel.voltBurst;
+      cueAt("boltPrep");
+      cueAt("boltSmall", 0.24);
+      window.setTimeout(() => {
+        for (const hit of burst.hits) {
+          if (hit.uid === null) {
+            const box = HP_BOX[screenSide((1 - burst.side) as Side, viewerNow)];
+            voltBolt(box.x + box.w / 2, box.y + box.h / 2, (1 - burst.side) === viewerNow);
+            continue;
+          }
+          const foeSide = (1 - burst.side) as Side;
+          const index = prev.players[foeSide].field.findIndex((unit) => unit?.uid === hit.uid);
+          const spot = index >= 0 ? SLOT_POS[screenSide(foeSide, viewerNow)][index] : null;
+          if (spot) voltBolt(spot.x, spot.y, foeSide === viewerNow);
+        }
+      }, 240);
+    }
+    if (!quiet && !tutorial && prev.pending?.kind === "melee" && !duel.pending) {
+      const shock = fieldMon(prev, prev.pending.defender);
+      if (shock?.cardId === "giap-thu-dia-loi" && !shock.disarm && shock.atk > 0 && !shock.lurk) {
+        const from = slotPoint(prev, prev.pending.attacker, viewerNow);
+        cueAt("boltSmall");
+        const hitterUid = prev.pending.attacker;
+        const mine = prev.players[viewerNow].field.some((unit) => unit?.uid === hitterUid);
+        if (from) voltBolt(from.x, from.y, mine);
+      }
+    }
     // Trăng tròn (chủ game 04/12): buff công tạm của Lang Nha Bạc và đồng minh được thêm chạy video buff vòng cam một lần.
     if (!quiet && !tutorial && duel.moonRise && duel.moonRise.id !== prev.moonRise?.id) {
       for (const uid of [duel.moonRise.uid, ...duel.moonRise.allies]) {
