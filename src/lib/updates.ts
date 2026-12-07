@@ -1337,6 +1337,7 @@ export const PENDING_NOTES: string[] = [
   "Lang Nha Bạc: Trăng tròn không còn tốn mana, tự kích mỗi lần lao lên tấn công (bỏ bảng hỏi Có/Không). +2 công của nó và +1 công cho đồng minh chỉ còn trong lượt đó.",
   "Lang Nha Bạc: Thủ lĩnh chỉ còn tốn 1 mana, trả ngay lúc xác nhận dùng skill. Bị Hấp thụ ma pháp hoá giải thì vẫn mất mana.",
   "Pháo kích và Dòng chảy thời gian trả mana ngay lúc xác nhận dùng skill. Bị Hấp thụ ma pháp hoá giải hoặc Pháo kích mất đạn thì vẫn mất mana.",
+  "Tiểu quỷ có sừng tăng công từ 2 lên 3. Sửa lỗi bảng thông tin không hiện skill Hung hăng.",
 ];
 
 function remarkOf(notes: string[]) {

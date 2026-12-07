@@ -102,6 +102,8 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   "tieu-quy-tinh-nghich": [P("Rình rập", "spider-web")],
   // Icon TẠM (04/12): khiên và tia điện mượn có sẵn, chờ chủ game vẽ icon riêng.
   "giap-thu-dia-loi": [P("Siêu giáp", "magic-shield"), P("Tích điện", "lightning-branches")],
+  // Icon TẠM (07/12): Phẫn nộ mượn có sẵn, chờ chủ game vẽ icon riêng cho Hung hăng.
+  "tieu-quy-co-sung": [P("Hung hăng", "enrage")],
   "lang-nha-bac": [P("Trăng tròn", "wolf-head"), A("Thủ lĩnh", "three-friends")],
   "long-than-hoan": [P("Biến hoá", "bien-hoa"), NOTE("lưu ý")],
   "kazura": [P("Săn bắt vì bạn", "hunting-bolas"), NOTE("điểm số phía trên", "không thể bị chọn làm mục tiêu")],

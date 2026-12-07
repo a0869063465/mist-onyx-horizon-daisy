@@ -716,7 +716,7 @@ export const MONSTERS: MonsterCard[] = [
     "stars": 1,
     "gems": 2,
     "skill": "__**Hung hăng**__\nKhi ra đòn, nhận +1 công và +1 máu tối đa trong 3 lượt. Nếu ra đòn lần nữa trong 3 lượt đó, chỉ số tăng trở thành vĩnh viễn và bạn nhận 1 mana.",
-    "atk": 2,
+    "atk": 3,
     "def": 1,
     "mdef": 1,
     "hp": 2,

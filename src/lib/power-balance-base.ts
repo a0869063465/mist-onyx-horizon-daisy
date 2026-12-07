@@ -52,7 +52,7 @@ export const BALANCE_BASE: Record<string, Snap> = {
   "nha-ao-thuat-bong-toi": {"kind":"monster","name":"Nhà ảo thuật bóng tối","stars":4,"mana":0,"atk":2,"def":1,"mdef":2,"hp":7},
   "nha-ao-thuat-hon-mang": {"kind":"monster","name":"Nhà ảo thuật hỗn mang","stars":5,"mana":0,"atk":2,"def":0,"mdef":0,"hp":5},
   "dieu-long-nho": {"kind":"monster","name":"Điểu long nhỏ","stars":1,"mana":2,"atk":3,"def":1,"mdef":1,"hp":3},
-  "tieu-quy-co-sung": {"kind":"monster","name":"Tiểu quỷ có sừng","stars":1,"mana":2,"atk":2,"def":1,"mdef":1,"hp":2},
+  "tieu-quy-co-sung": {"kind":"monster","name":"Tiểu quỷ có sừng","stars":1,"mana":2,"atk":3,"def":1,"mdef":1,"hp":2},
   "long-than-hoan": {"kind":"monster","name":"Long thần hoàn","stars":2,"mana":1,"atk":2,"def":1,"mdef":1,"hp":4},
   "kraken": {"kind":"monster","name":"Kraken","stars":2,"mana":1,"atk":3,"def":3,"mdef":0,"hp":4},
   "kazura": {"kind":"monster","name":"Người tiền sử dung nham","stars":2,"mana":0,"atk":6,"def":1,"mdef":0,"hp":3},
