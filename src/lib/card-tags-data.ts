@@ -1266,7 +1266,7 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
  "Sừng lôi phá": {
   "lines": [
    "{act|Gắn} {spell|sừng} cho {ally|quái} không phải {mon|dạng người} hoặc {mon|thiên sứ}.",
-   "{atk|Đòn tấn công đầu tiên} nhận thêm {turn|3 công}.",
+   "{atk|Đòn đánh thường đầu tiên} nhận thêm {turn|3 công}.",
    "{atk|Đòn đánh thường} thành kỹ năng {spell|Sấm lôi phá}, tính công thành {skill|sát thương phép}."
   ]
  },

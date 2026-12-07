@@ -107,6 +107,8 @@ export type FieldMon = {
   raised?: { atk: number; def: number; mdef: number; hp: number };
   horn?: "plain" | "splash" | "plus";
   hornNew?: boolean;
+  /** Sừng lôi phá (chủ game 07/12): +3 công chỉ cho đòn đánh thường đầu tiên của quái mang sừng; đòn đó xong thì mất. */
+  hornFirst?: number;
   gaze?: boolean;
   bolt?: boolean;
   host?: string;
@@ -3048,7 +3050,7 @@ function settleDisarm(state: Duel): Duel {
 /** Những gì vô hiệu hoá cất đi rồi trả lại khi hết: dạng, chỉ số, buff, thế, đếm đổi dạng. */
 const DISARM_KEEP = [
   "cardId", "atk", "def", "mdef", "maxHp", "stance", "stanceUsed", "clockLeft", "raised", "buff", "blessAtk", "blessDmg",
-  "blessDef", "blessMdef", "tempGuard", "nextDef", "clash", "horn", "hornNew", "gaze", "bolt", "lava", "armor", "envArmor",
+  "blessDef", "blessMdef", "tempGuard", "nextDef", "clash", "horn", "hornNew", "hornFirst", "gaze", "bolt", "lava", "armor", "envArmor",
   "envHp", "envSkill", "skillUp", "tome", "stored", "aegis", "spellWard", "veil", "oath", "oathBack", "guarding", "oathShot",
   "cover", "level", "kGuard", "beauty", "rage", "cheer", "fury", "guise", "dragonBoost", "moon", "plate",
 ] as const satisfies ReadonlyArray<keyof FieldMon>;
@@ -3114,8 +3116,15 @@ function auraGuard(allies: Array<FieldMon | null> | undefined, mon: FieldMon) {
 }
 
 function dullHorn(mon: FieldMon, mode: FieldMon["horn"]): FieldMon {
-  const next = mode === "splash" || mode === "plus" ? { ...mon, horn: "plain" as const } : mon;
+  const next = spendHornFirst(mode === "splash" || mode === "plus" ? { ...mon, horn: "plain" as const } : mon, mode);
   return next.gaze ? { ...next, gaze: undefined } : next;
+}
+
+/** Sừng lôi phá: đòn sừng đầu tiên đã ra (trúng, bị chặn hay bị phản đều tính) thì +3 công mất. */
+function spendHornFirst(mon: FieldMon, mode: FieldMon["horn"]): FieldMon {
+  const n = mon.hornFirst ?? 0;
+  if (!mode || n <= 0) return mon;
+  return { ...mon, atk: Math.max(0, mon.atk - n), raised: markRaised(mon, { atk: -n }), hornFirst: undefined };
 }
 
 const NOT_BEAST = new Set([
@@ -3135,7 +3144,7 @@ const NOT_BEAST = new Set([
   "ma-dao-si",
 ]);
 
-/** Sừng lôi phá: công cộng ngay lúc gắn (chủ game 16/11). */
+/** Sừng lôi phá: công cộng lúc gắn, chỉ giữ cho đòn đánh thường đầu tiên (`hornFirst`, chủ game 07/12). */
 export const HORN_ATK = 3;
 
 export function hornFit(cardId: string) {
@@ -9047,7 +9056,7 @@ function finishRebound(state: Duel): Duel {
     const field = owner.field.map((mon) => {
       if (!mon) return mon;
       if (mon.uid === caster.uid) {
-        const spent = { ...mon, dim: true, gaze: undefined, horn: mon.horn === "plain" || !mon.horn ? mon.horn : ("plain" as const) };
+        const spent = spendHornFirst({ ...mon, dim: true, gaze: undefined, horn: mon.horn === "plain" || !mon.horn ? mon.horn : ("plain" as const) }, mon.horn);
         return mon.uid === victim.uid ? damageSpell(spent, amount, owner.field) : spent;
       }
       return mon.uid === victim.uid ? damageSpell(mon, amount, owner.field) : mon;
@@ -9681,8 +9690,8 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     if (!ally || !hornFit(ally.cardId)) return state;
     // Chủ game 16/11 (đổi luật): bỏ đánh Lan và bảng chọn; gắn sừng là +3 công ngay, đòn đánh thường thành sát thương
     // phép như cũ. `hornNew` không còn được đặt nên bảng Lan / +3 (hornAsk, armHorn) không mở nữa (giữ code, không xoá).
-    const field = next.players[side].field.map((mon) => (mon?.uid === ally.uid ? { ...mon, horn: "plain" as const, atk: mon.atk + HORN_ATK, raised: markRaised(mon, { atk: HORN_ATK }) } : mon));
-    return note(patch(next, side, { ...next.players[side], field }), `${cardOf(ally).name} mang Sừng lôi phá: +${HORN_ATK} công. Đòn đánh thành sát thương phép.`, "info");
+    const field = next.players[side].field.map((mon) => (mon?.uid === ally.uid ? { ...mon, horn: "plain" as const, atk: mon.atk + HORN_ATK, raised: markRaised(mon, { atk: HORN_ATK }), hornFirst: (mon.hornFirst ?? 0) + HORN_ATK } : mon));
+    return note(patch(next, side, { ...next.players[side], field }), `${cardOf(ally).name} mang Sừng lôi phá: đòn đánh đầu tiên +${HORN_ATK} công. Đòn đánh thành sát thương phép.`, "info");
   }
   if (card.id === "bien-sau") {
     const field = next.players[side].field.map((mon) => (mon && isSea(mon.cardId) ? { ...mon, wet: 99 } : mon));
@@ -11503,7 +11512,7 @@ const KIN_SHARED = [
   "stun", "bleed", "curse", "vulnerable", "noBlock", "noCover", "chain", "gag", "buff", "erode", "blaze", "dusk", "nullMdef", "wet", "poison", "blessAtk",
   "blessDmg", "lava", "nextDef", "blessDef", "blessMdef", "tempGuard", "raised", "aegis", "spellWard", "veil", "oath", "oathBack",
   "hex", "blockLock", "shed", "wit", "beauty", "moon", "disarm", "level", "spring", "cheer", "fury", "stone", "gear", "cage", "cageHp", "cageMax", "safe", "soul",
-  "vows", "skillUp", "tome", "envHp", "armor", "envArmor", "envSkill", "path", "fed", "debt", "kGuard", "horn", "hornNew", "gaze", "bolt",
+  "vows", "skillUp", "tome", "envHp", "armor", "envArmor", "envSkill", "path", "fed", "debt", "kGuard", "horn", "hornNew", "hornFirst", "gaze", "bolt",
 ] as const;
 const KIN_STATS = ["hp", "maxHp", "atk", "def", "mdef"] as const;
 
