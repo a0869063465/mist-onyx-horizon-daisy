@@ -9942,8 +9942,9 @@ function redirectAim(state: Duel, fromUid: string | null, toUid: string | null):
 export function boxAllies(state: Duel, side: Side): string[] {
   const pending = state.pending;
   if (state.step !== "respond" || !state.hold || state.box) return [];
-  if (!pending || (pending.kind !== "beam" && pending.kind !== "gnaw-skill") || (pending.kind === "beam" && pending.back)) return [];
-  if (ownerSide(state, pending.caster) !== ((1 - side) as Side)) return [];
+  // Chủ game 07/12: cả đòn đánh thường (melee, gnaw) lẫn skill đều dùng được.
+  if (!pending || (pending.kind !== "beam" && pending.kind !== "gnaw-skill" && pending.kind !== "melee" && pending.kind !== "gnaw") || (pending.kind === "beam" && pending.back)) return [];
+  if (ownerSide(state, boxCaster(state) ?? "") !== ((1 - side) as Side)) return [];
   const mine = (uid: string | null | undefined) => Boolean(uid && state.players[side].field.some((mon) => mon?.uid === uid && mon.hp > 0 && mon.abroad === undefined));
   const out = new Set<string>();
   const aimed = aimedId(state);
@@ -9954,7 +9955,18 @@ export function boxAllies(state: Duel, side: Side): string[] {
 
 /** The enemy monsters Hộp ma thuật may trade an ally with: any of them, 5 stars and the caster too (chủ game 02/11). */
 export function boxFoes(state: Duel, side: Side): string[] {
-  return state.players[(1 - side) as Side].field.filter((mon): mon is FieldMon => Boolean(mon && mon.hp > 0 && mon.abroad === undefined)).map((mon) => mon.uid);
+  // Chủ game 07/12: quái đang tung đòn không phải mục tiêu hợp lệ để đổi chỗ.
+  const caster = boxCaster(state);
+  return state.players[(1 - side) as Side].field.filter((mon): mon is FieldMon => Boolean(mon && mon.hp > 0 && mon.abroad === undefined && mon.uid !== caster)).map((mon) => mon.uid);
+}
+
+/** The monster throwing the pending hit (skill or plain attack). */
+function boxCaster(state: Duel): string | null {
+  const pending = state.pending;
+  if (!pending) return null;
+  if (pending.kind === "beam" || pending.kind === "gnaw-skill") return pending.caster;
+  if (pending.kind === "melee" || pending.kind === "gnaw") return pending.attacker;
+  return null;
 }
 
 /** A monster leaving a field drops what that field's environment gave it; the field it lands on gives its own. */
