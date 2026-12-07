@@ -9953,7 +9953,8 @@ function shedEnv(mon: FieldMon): FieldMon {
   }
   if (next.envHp) {
     const maxHp = Math.max(1, (next.maxHp || next.hp) - 2);
-    next = { ...next, maxHp, hp: Math.max(1, Math.min(maxHp, next.hp - 2)), raised: markRaised(next, { hp: -2 }), envHp: undefined };
+    // Luật máu mới (chủ game 07/12): chỉ mất phần vượt máu tối đa mới.
+    next = { ...next, maxHp, hp: Math.min(maxHp, next.hp), raised: markRaised(next, { hp: -2 }), envHp: undefined };
   }
   if (next.envSkill) next = { ...next, skillUp: Math.max(0, (next.skillUp ?? 0) - 1), envSkill: undefined };
   return next;
