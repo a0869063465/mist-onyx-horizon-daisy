@@ -7805,7 +7805,7 @@ function PlayPage() {
   const marksView = [
     ["foeHp", laserHp[`face:${foeSide}`] ?? hpHold[`face:${foeSide}`] ?? heldHp(foeSide) ?? foe.hp, ""],
     ["foeOrb", (tutView?.foeOrb ?? foe.orb) + (drainHold?.orb && drainHold.side !== viewer ? 1 : 0), ""],
-    ["foeFlask", Math.min(1, foe.flask), "bình"],
+    ["foeFlask", Math.min(2, foe.flask), "bình"],
     ["foeStars", foe.stars, "sao"],
     ["foeGems", foe.starGems + (drainHold?.gems && drainHold.side !== viewer ? 1 : 0), "thừa"],
     // Xấp bài úp bên đỏ (tấm in 3 lá) ghi số lá còn trong xấp của đối thủ; số lá trên tay họ ở chính giữa khay để bài
@@ -7814,7 +7814,7 @@ function PlayPage() {
     ["foeReserve", foe.reserve.length + foe.hand.length, "lá"],
     ["youHp", laserHp[`face:${viewer}`] ?? hpHold[`face:${viewer}`] ?? heldHp(viewer) ?? you.hp, ""],
     ["youOrb", (tutView?.youOrb ?? you.orb) + (drainHold?.orb && drainHold.side === viewer ? 1 : 0), ""],
-    ["youFlask", Math.min(1, you.flask), "bình"],
+    ["youFlask", Math.min(2, you.flask), "bình"],
     ["youStars", tutView?.youStars ?? you.stars, "sao"],
     ["youGems", (tutView?.youGems ?? you.starGems) + (drainHold?.gems && drainHold.side === viewer ? 1 : 0), "thừa"],
   ] as const;

@@ -620,7 +620,8 @@ export type Duel = {
   } | null;
 };
 
-export const STAR_COST = [1, 2, 2, 2, 3, 3, 3];
+/** Mana mộ cần cho từng sao (chủ game 07/12, không cộng dồn): sao 1 cần 1, sao 2 cần 3, … sao 7 cần 4. */
+export const STAR_COST = [1, 3, 4, 5, 5, 5, 4];
 
 /** Ghi lại bên `side` vừa xáo bộ bài (hiệu ứng xáo bài). */
 function markShuffle(state: Duel, side: Side): Duel {
@@ -743,7 +744,7 @@ function emptyPlayer(monsters: string[], spells: string[], fake: string[] = []):
     hp: LIFE,
     stars: 0,
     starGems: 0,
-    orb: 1,
+    orb: 0,
     flask: 0,
     reserve: [],
     hand: [],
@@ -768,15 +769,17 @@ function emptyPlayer(monsters: string[], spells: string[], fake: string[] = []):
   return player;
 }
 
-/** Luật L1 (chủ game 14/11): mana thêm cho bên không giữ token tấn công lúc sang vòng mới. */
-export const ROUND_BONUS = 1;
+/** Mana mới (chủ game 07/12): mỗi lượt chung cả hai bên +2 mana, lượt đầu cũng 2, không còn mana thêm cho bên không
+ *  giữ token. Bình chứa tối đa `FLASK_CAP`. */
+export const TURN_MANA = 2;
+export const FLASK_CAP = 2;
 /** Luật L1 (chủ game 14/11): Trả đòn tốn thêm chừng này mana (đánh thường 0 → 1, kỹ năng n → n + 1). */
 export const COUNTER_FEE = 1;
 
 function pour(orb: number, flask: number, gain: number): { orb: number; flask: number } {
-  const pool = orb + Math.min(1, Math.max(0, flask)) + gain;
+  const pool = orb + Math.min(FLASK_CAP, Math.max(0, flask)) + gain;
   const nextOrb = Math.min(3, pool);
-  return { orb: nextOrb, flask: Math.min(1, pool - nextOrb) };
+  return { orb: nextOrb, flask: Math.min(FLASK_CAP, pool - nextOrb) };
 }
 
 /** Tinh linh đàn hạc (chủ game 22/11): Tiếng nhạc du dương. */
@@ -799,7 +802,7 @@ function harpSummoned(player: Player, cardId: string): { player: Player; line: s
 
 function refill(player: Player): Player {
   const { angels, harps } = turnGifts(player);
-  return { ...player, ...pour(player.orb, player.flask, 1 + angels + harps), draws: 0, summons: 0, pairUsed: false, fresh: [], aside: 0, acted: false };
+  return { ...player, ...pour(player.orb, player.flask, TURN_MANA + angels + harps), draws: 0, summons: 0, pairUsed: false, fresh: [], aside: 0, acted: false };
 }
 
 export function createDuel(
@@ -2294,7 +2297,7 @@ function payPlayed(player: Player, gems: number, tolled: boolean): Player | null
   if (!tolled) return pay(player, gems);
   if (gems >= 3) {
     const paid = pay(player, gems);
-    const flask = Math.min(1, paid?.flask ?? 0);
+    const flask = paid?.flask ?? 0;
     if (!paid || flask < 1) return null;
     return { ...paid, flask: flask - 1 };
   }
@@ -13901,13 +13904,13 @@ function endTurnCore(state: Duel): Duel {
   const incoming = next.players[foe];
   const drawBan = incoming.drawBan ?? 0;
   const { angels, harps } = turnGifts(incoming);
-  const incomingMana = pour(incoming.orb, incoming.flask, 1 + angels + harps);
+  const incomingMana = pour(incoming.orb, incoming.flask, TURN_MANA + angels + harps);
   const capped = incomingMana.orb >= 3 && incomingMana.flask >= 1;
   const usedRelease = Boolean(next.gemUsed?.[foe]);
   const warnedRelease = Boolean(next.gemWarned?.[foe]);
   const staying = next.players[side];
-  // Luật L1 (chủ game 14/11): vòng mới thuộc người kia thì bên này được thêm 1 mana, cộng vào 1 mana mỗi vòng.
-  const stayMana = pour(staying.orb, staying.flask, 1 + ROUND_BONUS);
+  // Mana mới (chủ game 07/12): bên này cũng +2 mỗi lượt chung, không còn mana thêm.
+  const stayMana = pour(staying.orb, staying.flask, TURN_MANA);
   next = patch(next, side, { ...staying, ...stayMana });
   next = patch(next, foe, {
     ...incoming,

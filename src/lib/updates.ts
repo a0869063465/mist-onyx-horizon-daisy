@@ -1328,6 +1328,8 @@ export const PENDING_NOTES: string[] = [
   "Khi đủ mana mộ lên sao, khung mana mộ và sao chạy hiệu ứng xoáy lửa mới kèm âm thanh mới.",
   "Rùa máy bắn đá tăng từ 2 lên 3 sao.",
   "Tê giáp phi thú nay là quái thường: vào được bộ bài, kho và album.",
+  "Luật mana mới: mỗi lượt cả hai bên được 2 mana (lượt đầu cũng 2), bỏ mana thêm cho bên không giữ lượt tấn công. Bình chứa tối đa 2.",
+  "Mana mộ cần cho mỗi sao đổi mới: sao 1 cần 1, sao 2 cần 3, sao 3 cần 4, sao 4 đến sao 6 cần 5, sao 7 cần 4.",
 ];
 
 function remarkOf(notes: string[]) {
