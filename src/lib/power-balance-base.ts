@@ -48,7 +48,7 @@ export const BALANCE_BASE: Record<string, Snap> = {
   "lang-nha-bac": {"kind":"monster","name":"Lang Nha Bạc","stars":2,"mana":0,"atk":2,"def":0,"mdef":0,"hp":3},
   "te-giap-phi-thu": {"kind":"monster","name":"Tê giáp phi thú","stars":1,"mana":1,"atk":0,"def":0,"mdef":0,"hp":1},
   "soi-con": {"kind":"monster","name":"Sói con","stars":1,"mana":0,"atk":1,"def":0,"mdef":0,"hp":1},
-  "rong-doi-quy": {"kind":"monster","name":"Rồng dơi quỷ","stars":1,"mana":1,"atk":2,"def":0,"mdef":0,"hp":2},
+  "rong-doi-quy": {"kind":"monster","name":"Rồng dơi quỷ","stars":1,"mana":0,"atk":2,"def":0,"mdef":0,"hp":2},
   "nha-ao-thuat-bong-toi": {"kind":"monster","name":"Nhà ảo thuật bóng tối","stars":4,"mana":0,"atk":2,"def":1,"mdef":2,"hp":7},
   "nha-ao-thuat-hon-mang": {"kind":"monster","name":"Nhà ảo thuật hỗn mang","stars":5,"mana":0,"atk":2,"def":0,"mdef":0,"hp":5},
   "dieu-long-nho": {"kind":"monster","name":"Điểu long nhỏ","stars":1,"mana":2,"atk":3,"def":1,"mdef":1,"hp":3},

@@ -1334,6 +1334,7 @@ export const PENDING_NOTES: string[] = [
   "Cổng không gian GX-01: lần đầu vào trận với một bộ bài mới, sau khi rút các lá đầu sẽ hiện lá này giữa sân cùng chữ mô tả để bạn đọc, bấm Có khi đã nắm rõ luật thì mới rút lá bài đầu tiên; bộ bài khác dưới 15% số lá so với bộ đã xem thì không hiện lại. Khoá không gian L-03 sửa lại từ L-05.",
   "Kuriboh bấm Cấp số nhân thì loé sáng.",
   "Ấn giữ icon Đổi hình nền trong màn bộ bài sẽ sao chép danh sách bộ bài thành chữ để dán đi.",
+  "Rồng dơi quỷ giảm mana triệu hồi từ 1 xuống 0.",
 ];
 
 function remarkOf(notes: string[]) {

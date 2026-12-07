@@ -706,7 +706,7 @@ export const CARD_CLOCK: Record<string, CardClock> = {
   "rong-doi-quy": {
     "kind": "monster",
     "stars": 1,
-    "mana": 1,
+    "mana": 0,
     "atk": 2,
     "def": 0,
     "mdef": 0,

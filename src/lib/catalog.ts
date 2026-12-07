@@ -688,7 +688,7 @@ export const MONSTERS: MonsterCard[] = [
     "id": "rong-doi-quy",
     "name": "Rồng dơi quỷ",
     "stars": 1,
-    "gems": 1,
+    "gems": 0,
     "skill": "__**Hắc hoả**__\nTiêu hao 1 mana, phóng Hắc hoả lên 1 kẻ địch, Gây 2 sát thương phép lập tức và gây vĩnh viễn 1 sát thương phép (nếu không gây được nó sẽ xoá 1 thủ phép thay vào) mỗi lượt.",
     "atk": 2,
     "def": 0,
