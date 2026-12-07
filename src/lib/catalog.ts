@@ -1672,6 +1672,19 @@ const DRAGON_SPELLS: SpellCard[] = [
   { id: "long-than-huy-su", name: "Huy sư long thần hoàn", gems: 1, effect: "Siêu tốc 1 mana\nPhá huỷ 1 quái thú đang ẩn của đối thủ. Sau đó trở về dạng cơ bản.", picture: "spell:long-than-huy-su" },
 ];
 
+/** Cổng không gian GX-01 (chủ game 07/12): lá môi trường ngoài bộ, tự lên sân khi bộ bài là "Bộ bài độc nhất" (mỗi lá 1 bản). Chữ = chữ chủ game (số lần khoá 5 sửa thành 3 theo lời chủ game). Không vào kho, gói, album, bộ bài. */
+export const GATE_CARD = "cong-khong-gian-gx-01";
+const GATE_SPELLS: SpellCard[] = [
+  {
+    id: GATE_CARD,
+    name: "Cổng không gian GX-01",
+    gems: 0,
+    effect: "Tự đưa lên sân, khi bộ bài của bạn là \"Bộ bài độc nhất\",\nMở cổng: Mỗi cuối lượt sẽ bỏ hết bài trên tay về xấp bài, rút ra đúng số đó.\nKhoá không gian L-03: Bạn được dùng tối đa 3 lần khoá trong trận, để giữ lá bài trên tay mà không đưa về cổng.",
+    env: true,
+    picture: "spell:cong-khong-gian-gx-01",
+  },
+];
+
 /**
  * Chữ lá phép không in dòng tốc độ + số mana ("Phép chậm 0 mana", "Siêu tốc 1 mana"…): lá đã có màu viền và ô mana
  * (chủ game: "bỏ phần mô tả tốc độ và số mana trên lá phép"). Chữ chủ game gửi kèm dòng đầu đó thì bỏ ở đây, lá mới cũng vậy.
@@ -1679,9 +1692,9 @@ const DRAGON_SPELLS: SpellCard[] = [
 export function stripSpeedHead(effect: string | undefined): string {
   return (effect ?? "").replace(/^\s*[^\n]{0,40}?\b\d+\s*mana\.?[ \t]*(?:\r?\n)+/i, "");
 }
-for (const card of [...SPELLS, ...WILE_SPELLS, ...DRAGON_SPELLS]) card.effect = stripSpeedHead(card.effect);
+for (const card of [...SPELLS, ...WILE_SPELLS, ...DRAGON_SPELLS, ...GATE_SPELLS]) card.effect = stripSpeedHead(card.effect);
 
-const SPELL_FORMS: SpellCard[] = [{ ...SPELLS.find((card) => card.id === SPRING)!, id: SPRING_WORN }, { ...SPELLS.find((card) => card.id === TOME)!, id: TOME_WORN }, ...WILE_SPELLS, ...DRAGON_SPELLS];
+const SPELL_FORMS: SpellCard[] = [{ ...SPELLS.find((card) => card.id === SPRING)!, id: SPRING_WORN }, { ...SPELLS.find((card) => card.id === TOME)!, id: TOME_WORN }, ...WILE_SPELLS, ...DRAGON_SPELLS, ...GATE_SPELLS];
 
 /** Cards shown in the collection but not yet playable (rules not built): out of packs, out of decks. */
 /** Lá đã có luật nhưng chưa có tranh/giao diện: chưa vào gói, kho, album. Bảo hộ (chủ game 28/11): chờ tranh + hiệu ứng khiên phép. */

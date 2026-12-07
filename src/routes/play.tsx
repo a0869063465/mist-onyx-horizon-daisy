@@ -8,9 +8,10 @@ import { plainCopy } from "@/lib/copy-mark";
 import { Painted } from "@/components/game/painted";
 import { AegisBreak, AegisHold, HolyBlast, HolyHold, BoltBurst, BoomBlast, BuffBlast, StarBlast, DisarmBlast, BlazeBlast, FireBurst, FlareBlast, FOG_MS, FogWipe, HealBlast, LaserBeam, Spectacle, WaterBurst } from "@/components/game/spectacle";
 import { ArenaFx } from "@/components/game/arena-fx";
-import { artSrc, fakeMonsterCard, FORMS, isStill, MONSTERS, monsterCard, SPELLS, SPRING, SPRING_WORN, TOME, TOME_WORN, spellCard, spellCard as spellCardOf, spellSrc, type MonsterCard } from "@/lib/catalog";
+import { artSrc, fakeMonsterCard, FORMS, GATE_CARD, isStill, MONSTERS, monsterCard, SPELLS, SPRING, SPRING_WORN, TOME, TOME_WORN, spellCard, spellCard as spellCardOf, spellSrc, type MonsterCard } from "@/lib/catalog";
 import { askLabel, attackLabel, chipLabel, MONSTER_CHIPS } from "@/lib/card-edits";
-import { askTagged } from "@/lib/card-tags";
+import { askTagged, taggedSpell } from "@/lib/card-tags";
+import { TaggedBody } from "@/components/game/tagged-text";
 import { aimTorch, lightTorch, type TorchBox, type TorchState } from "@/lib/torch";
 import { blueStart, boardAspect, boardCut, boardRatio, byBoard, planCut, redEnd, rh, ry, sameCut, setBoardCut, NO_CUT, type BoardCut } from "@/lib/board-cut";
 import { fieldBindsFor } from "@/lib/field-chips";
@@ -24,13 +25,13 @@ import { PickPanel, type PickCard, type PickNote } from "@/components/game/pick-
 import { RebirthPanel, type RebirthCard } from "@/components/game/rebirth-panel";
 import { Tutorial, type TutView } from "@/components/game/tutorial";
 import { CountBadge, type CountPart } from "@/components/game/count-badge";
-import { ActionButton, GlyphDefs, hasSkillArt, MonsterSheet, Rim, SkillGlyph, type SheetAction, type UnitActKind } from "@/components/game/monster-sheet";
+import { ActionButton, Glyph, GlyphDefs, hasSkillArt, MonsterSheet, Rim, SkillGlyph, type SheetAction, type UnitActKind } from "@/components/game/monster-sheet";
 import { FUSE_BEATS, FuseDance, FusePic } from "@/components/game/fuse-dance";
 import { Medal } from "@/components/game/medal";
 import { OracleOrb } from "@/components/game/oracle-orb";
 import { HintCard } from "@/components/game/hint-card";
 import { countHint } from "@/lib/hints";
-import { truLanded, catapultDamage, tauntWalls, answerSangan, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks } from "@/lib/duel";
+import { truLanded, catapultDamage, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks } from "@/lib/duel";
 
 /** Mana trong mộ cần cộng dồn để có đủ n sao (mốc 1, 3, 5, 7). */
 const starPrice = (n: number) => STAR_COST.slice(0, n).reduce((a, b) => a + b, 0);
@@ -67,6 +68,7 @@ import { CardShow } from "@/components/game/card-show";
 import { pickFly, PICK_FLY_MS } from "@/components/game/pick-panel";
 import { AskBoard, ConfirmNote, FoeNote, type NoteHead } from "@/components/game/act-notes";
 import { confirmOn, setConfirmOn } from "@/lib/confirm-ask";
+import { gateIntroNeeded, markGateIntro } from "@/lib/gate-intro";
 import { CastShow } from "@/components/game/cast-show";
 import { CardShatter, SHATTER_BURST, SHATTER_MS } from "@/components/game/card-shatter";
 import { EquipShow, EQUIP_MS } from "@/components/game/equip-show";
@@ -2465,6 +2467,8 @@ function PlayPage() {
   const [sigilGlow, setSigilGlow] = useState<Side | null>(null);
   const [nestGlow, setNestGlow] = useState<Side | null>(null);
   // Bảng hướng dẫn chọn mục tiêu (chủ game 30/11): phép/skill phải chọn thêm thì ghi cách chọn trong bảng, chỉ có OK, OK mới sang bước chọn.
+  // Màn giới thiệu Cổng không gian GX-01 (chủ game 07/12): hiện một lần với mỗi bộ bài mới, bấm Có mới mất rồi lá rút đầu mới hiện.
+  const [gateIntro, setGateIntro] = useState<{ deck: string[]; draw: number | null } | null>(null);
   const [pickGuide, setPickGuide] = useState<{ head: NoteHead; lines: string[]; go: () => void } | null>(null);
   // Lắp ghép (Robot mini): vừa chọn skill thì hiện bảng "Chọn Long thần, để lắp ghép" (chủ game 01/12).
   const dockAimed = aim?.kind === "skill" && aim.index === 1 ? aim.uid : null;
@@ -3467,15 +3471,29 @@ function PlayPage() {
       const born: DrawFlight[] = mine.map((target, i) => ({ id: (flightId.current += 1), side: "you", target, delay: lag + i * 0.15, deal: true }));
       for (let i = 0; i < OPENING_CARDS; i += 1) born.push({ id: (flightId.current += 1), side: "foe", delay: lag + i * 0.15, deal: true });
       for (let i = 0; i < OPENING_CARDS; i += 1) playCue("draw", lag + i * 0.15);
+      // Cổng không gian GX-01 (chủ game 07/12): bộ bài mới thì sau 3 lá đầu hiện lá Cổng giữa sân, hỏi đã nắm luật chưa rồi mới rút lá đầu.
+      const introDeck =
+        you.env === GATE_CARD && duel.mode !== "test" && !tutorial && !replay && !watch
+          ? [...(you.roster ?? []), ...you.hand, ...you.spellDeck]
+          : null;
+      const needIntro = introDeck && gateIntroNeeded(introDeck) ? introDeck : null;
+      let drawKey: number | null = null;
       if (drawn) {
         // Lá tự rút của lượt đầu cũng như lần rút thường (chủ game 15/11): hiện giữa màn rồi mới về tay, sau 3 lá đầu.
         const key = (flightId.current += 1);
         setDrawShows((list) => [...list, { key, target: drawn, wait: true }]);
-        window.setTimeout(() => {
-          setDrawShows((list) => list.map((show) => (show.key === key ? { ...show, wait: false } : show)));
-          playPack("flip", 0.26);
-          playPack("flash", 0.3);
-        }, (AUTO_DRAW_AT + lag) * 1000);
+        if (!needIntro) {
+          window.setTimeout(() => {
+            setDrawShows((list) => list.map((show) => (show.key === key ? { ...show, wait: false } : show)));
+            playPack("flip", 0.26);
+            playPack("flash", 0.3);
+          }, (AUTO_DRAW_AT + lag) * 1000);
+        } else drawKey = key;
+      }
+      if (needIntro) {
+        const deck = needIntro;
+        const draw = drawKey;
+        window.setTimeout(() => setGateIntro({ deck, draw }), (AUTO_DRAW_AT + lag) * 1000);
       }
       if (duel.players[1 - me].draws >= 1) born.push({ id: (flightId.current += 1), side: "foe", delay: AUTO_DRAW_AT + lag });
       setFlights((list) => [...list, ...born]);
@@ -3509,7 +3527,26 @@ function PlayPage() {
       const burned = duel.discard && duel.discard.id !== prev.discard?.id ? duel.discard.drops.filter((drop) => drop.side === foeSide && drop.at.startsWith("s:")).length : 0;
       if (nowFoe.hand.length < wasFoe.hand.length - burned) born.push({ id: (flightId.current += 1), side: "foe", delay: 0, play: "spell" });
     }
+    // Cổng không gian GX-01 (chủ game 07/12): mở cổng cuối lượt chung, lá mới rút bay từ xấp về tay như rút bài đầu game
+    // (không phóng giữa màn), lá Cổng ở ô môi trường loé một nhịp.
+    const gateRows = duel.gateOpen && duel.gateOpen.seq !== (prev.gateOpen?.seq ?? 0) ? duel.gateOpen.sides : [];
+    const gateSides = new Set<Side>();
+    for (const row of gateRows) {
+      gateSides.add(row.side);
+      const lay = matchBoard(duel.players[(1 - me) as Side].env, duel.players[me].env);
+      const spot = row.side === me ? lay.env : lay.envFoe;
+      if (!spot.hidden) emitFx({ t: "flare", x: spot.x + spot.width / 2, y: spot.y + spot.height / 2, w: spot.width });
+      if (row.side !== me || tutorial || replay || watch) {
+        for (let i = 0; i < row.n; i += 1) born.push({ id: (flightId.current += 1), side: row.side === me ? "you" : "foe", ...(row.side === me ? { target: row.fresh[i] } : {}), delay: 0.5 + i * 0.15, deal: true });
+      } else {
+        row.fresh.forEach((target, i) => {
+          born.push({ id: (flightId.current += 1), side: "you", target, delay: 0.5 + i * 0.15, deal: true });
+          playCue("draw", 0.5 + i * 0.15);
+        });
+      }
+    }
     ([0, 1] as const).forEach((side) => {
+      if (gateSides.has(side)) return;
       const was = prev.players[side];
       const now = duel.players[side];
       // Lá lên tay do chọn trong bảng (Biến hoá, Cứu bồ, Giảo hoạt…) không phải rút: bay từ chỗ bảng về tay (chủ game 02/12).
@@ -8070,6 +8107,15 @@ function PlayPage() {
         setFuseChoice({ index, opts, at: 0 });
       } });
     }
+    // Khoá không gian L-03 (Cổng không gian GX-01, chủ game 07/12): kéo lá lên thì hiện thêm nút Khoá cuối hàng, bấm = khoá
+    // (icon hồng), bấm lại = mở. Lá do quái tạo và lá hết lần khoá thì không hiện.
+    if (gateLockable(duel, viewer, held.id)) {
+      const locked = gateLocked(you, held.id);
+      list.push({ key: "lock", label: locked ? "Mở khoá" : "Khoá", tone: "mist", emblem: "lock", on: locked, cost: 0, onPress: () => {
+        setInspect(null);
+        apply(toggleGateLock(duel, viewer, held.id));
+      } });
+    }
     return list;
   }
 
@@ -8128,7 +8174,7 @@ function PlayPage() {
     if (!duel || !held || !card || stage || fuseShow || vowAsk) return;
     if (queue && queueBlocked()) return;
     const acts = handActions(index);
-    if (acts.length === 0) {
+    if (acts.every((act) => act.key === "lock")) {
       turnOneHint();
       if (!needsDraw(card.stars) && canPlay && you.stars < card.stars && card.id !== "trieu-hoi-ac-ma" && you.draws >= 1) stuckHint(card.stars);
     }
@@ -9443,6 +9489,7 @@ function PlayPage() {
             >
               <img src={spellSrc(id)} alt="" draggable={false} />
               <span style={{ fontSize: `calc(${spot.size} * var(--cqmin))` }}>{card.name}</span>
+              {id === GATE_CARD && (key === "you-env" ? you : foe).gate ? <b className="env-count" aria-label={tr("Số lần khoá còn lại")}>{(key === "you-env" ? you : foe).gate?.left}/{GATE_LOCKS}</b> : null}
             </button>
           );
         })}
@@ -10037,6 +10084,42 @@ function PlayPage() {
             onCancel={() => setDigPick(null)}
             cancelLabel="Đóng"
             onTimeout={() => setDigPick(null)}
+          />
+        ) : null}
+        {gateIntro ? (
+          <AskBoard
+            head={{ name: tr("Cổng không gian GX-01"), tone: SKILL_GLOW.active, art: spellSrc(GATE_CARD), who: tr("Môi trường") }}
+            body={
+              <>
+                <img className="gate-intro-art" src={spellSrc(GATE_CARD)} alt="" draggable={false} />
+                <div className="gate-intro-box msheet-desc">
+                  {(() => {
+                    const tagged = taggedSpell("Cổng không gian GX-01");
+                    return tagged ? <TaggedBody lines={tagged.lines} notes={tagged.notes} /> : null;
+                  })()}
+                </div>
+                <div className="gate-intro-ask">{askInk(tr("Bạn đã nắm rõ luật của môi trường chưa?"))}</div>
+              </>
+            }
+            actions={[
+              {
+                label: tr("Có"),
+                primary: true,
+                go: () => {
+                  const intro = gateIntro;
+                  markGateIntro(intro.deck);
+                  setGateIntro(null);
+                  playUi("confirm");
+                  if (intro.draw !== null) {
+                    const key = intro.draw;
+                    setDrawShows((list) => list.map((show) => (show.key === key ? { ...show, wait: false } : show)));
+                    playPack("flip", 0.26);
+                    playPack("flash", 0.3);
+                  }
+                },
+              },
+              { label: tr("Không"), go: () => playUi("soft") },
+            ]}
           />
         ) : null}
         {duel.swordAsk && duel.turn === viewer ? (
@@ -10640,6 +10723,7 @@ function PlayPage() {
                       onPointerUp={end}
                     >
                       <CardFace monster={card} hand level={held.saved?.level ?? 1} live={live} gems={held.toll ? `${card.gems}+1` : undefined} fake={held.fake} selected={lit} />
+                      {gateLocked(you, id) ? <span className="gate-pin" aria-label={tr("Đang khoá")}><Glyph name="padlock" fill="#ff6ad8" /></span> : null}
                       {riteHand === index && !(drag?.kind === "summon" && drag.index === index) ? <RiteRing /> : null}
                     </button>
                     {picked && react ? (
@@ -10688,6 +10772,7 @@ function PlayPage() {
                     onPointerUp={end}
                   >
                     <CardFace spellId={id} hand gems={freeCard ? 0 : tolled ? `${spellCard(id)?.gems ?? 0}+1` : undefined} selected={open || picked} />
+                    {gateLocked(you, id) ? <span className="gate-pin" aria-label={tr("Đang khoá")}><Glyph name="padlock" fill="#ff6ad8" /></span> : null}
                   </button>
                 );
                 // One tap on a spell that can be used now shows its use icon (chủ game 28/10: "Bấm 1 lần hiện icon dùng phép").

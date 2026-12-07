@@ -2,6 +2,7 @@ import {
   DEFAULT_DECK,
   fakeMonsterCard,
   FORMS,
+  GATE_CARD,
   FAKE_SPELLS,
   isStill,
   monsterCard,
@@ -329,6 +330,12 @@ export type Player = {
    * 0 = Nhà ảo thuật hỗn mang chờ chọn hàng (`chaosSummon`). `cue`: ở số 1, đối thủ vừa triệu hồi hoặc ra đòn, được hiến tế thêm (`chaosEarly`).
    */
   chaos?: { left: number; cue?: boolean };
+  /**
+   * Cổng không gian GX-01 (chủ game 07/12): lá môi trường tự lên sân khi bộ bài là "Bộ bài độc nhất". `left` số lần khoá
+   * còn (3 mỗi trận); `held` id các lá trên tay đang khoá (mỗi lá 1 bản nên id là đủ); `freed` id vừa mở khoá từ lần mở
+   * cổng trước, khoá lại thì không tốn lần.
+   */
+  gate?: { left: number; held: string[]; freed?: string[] };
   sea?: boolean;
   env?: string;
   locked?: number[];
@@ -479,6 +486,9 @@ export type Duel = {
     /** Pháo kích (Rùa máy bắn đá): uid đạn pháo → uid con rùa nó leo lên trước khi bay. */
     from?: Record<string, string>;
   } | null;
+  /** Cổng không gian GX-01 (chủ game 07/12): lần mở cổng cuối lượt chung gần nhất, cho trang trận loé lá ở tường thành
+   *  và chạy hiệu ứng rút. `seq` tăng mỗi lần mở; `sides` = bên mở và số lá đã bỏ về xấp rồi rút lại. */
+  gateOpen?: { seq: number; sides: Array<{ side: Side; n: number; /** Vị trí lá vừa rút lại trên tay ("r:i" quái, "s:i" phép), cho hiệu ứng rút. */ fresh: string[] }> };
   /** Số lần mỗi bên vừa xáo bộ bài (Suối nguồn sinh mệnh, đổi bài đầu trận, quái Ẩn về xấp), cho trang trận chạy hiệu
    *  ứng xáo bài (chủ game 26/11): bên nào số tăng là bên đó vừa xáo. */
   shuffles?: [number, number];
@@ -735,7 +745,8 @@ function takeTop(player: Player): { player: Player; kind: PileKind } | null {
 
 function emptyPlayer(monsters: string[], spells: string[], fake: string[] = []): Player {
   const fakes = new Set(fake);
-  const env = spells.find((id) => spellCard(id)?.env);
+  // Cổng không gian GX-01 (chủ game 07/12): bộ không có lá môi trường mà mỗi lá đúng 1 bản thì Cổng tự lên sân.
+  const env = spells.find((id) => spellCard(id)?.env) ?? (uniqueDeck(monsters, spells) ? GATE_CARD : undefined);
   const monsterDeck = shuffle(monsters).map((id) => asPile(id, undefined, undefined, fakes.has(id)));
   const spellDeck = shuffle(spells.filter((id) => id !== env));
   // A fake spell costs 1 mana more: the same +1 a "toll" card has.
@@ -764,6 +775,7 @@ function emptyPlayer(monsters: string[], spells: string[], fake: string[] = []):
     env,
     sea: env === "bien-sau",
     roster: [...monsters],
+    ...(env === GATE_CARD ? { gate: { left: GATE_LOCKS, held: [] } } : {}),
   };
   for (let n = 0; n < OPENING_CARDS; n += 1) player = takeTop(player)?.player ?? player;
   return player;
@@ -1598,7 +1610,7 @@ function patch(state: Duel, side: Side, rawPlayer: Player): Duel {
   ];
   const spent = [...(player.spent ?? prev.spent ?? []), ...gone];
   const players = [...state.players] as [Player, Player];
-  players[side] = trimShown(tidyHats({ ...player, spent }, prev));
+  players[side] = trimGate(trimShown(tidyHats({ ...player, spent }, prev)));
   for (const row of mind.away) players[row.from] = { ...players[row.from], spent: [...(players[row.from].spent ?? []), row.id] };
   let born = state.born;
   player.field.forEach((mon, slot) => {
@@ -14009,7 +14021,7 @@ function endTurnCore(state: Duel): Duel {
   startedTurn = offered.state;
   const extra = [vowLine, healLine, bloomed.line, burnt.line, eroded.line, virused.line, lava.line, ticked.line, owed.line, offered.line].filter(Boolean).join(" ");
   const mute = startedTurn.players[foe].drawLock ? " Lượt này không được rút bài." : "";
-  const noted = note(stampTurn(startedTurn), extra ? `${due}${mute} ${extra}` : `${due}${mute}`);
+  const noted = gateTick(note(stampTurn(startedTurn), extra ? `${due}${mute} ${extra}` : `${due}${mute}`));
   const mends = [...(noted.mends ?? []), ...vowHeals];
   return mends.length ? { ...noted, mends } : noted;
 }
@@ -17979,4 +17991,116 @@ function dropPlates(state: Duel): Duel {
     next = patch(next, side, { ...player, field });
   }
   return next;
+}
+
+// ---- Cổng không gian GX-01 (chủ game 07/12) ----
+
+/** Số lần khoá mỗi trận (chủ game 07/12: 3, ghi "x/3" trên tường thành). */
+export const GATE_LOCKS = 3;
+
+/** "Bộ bài độc nhất" (chủ game 07/12): mỗi lá trong bộ đúng 1 bản. */
+export function uniqueDeck(monsters: string[], spells: string[]): boolean {
+  const all = [...monsters, ...spells];
+  return all.length > 0 && new Set(all).size === all.length;
+}
+
+/** Lá phép do quái tạo trên tay (Long thần hoàn, Harpie Lady): Cổng không bỏ về xấp, không tính vào số rút. */
+function gateSpared(id: string): boolean {
+  return DRAGON_IDS.has(id) || (Object.values(WILE_CARDS) as string[]).includes(id);
+}
+
+/** Bỏ khoá của lá không còn trên tay. */
+function trimGate(player: Player): Player {
+  const gate = player.gate;
+  if (!gate || (!gate.held.length && !gate.freed?.length)) return player;
+  const ids = new Set(handIds(player));
+  const held = gate.held.filter((id) => ids.has(id));
+  const freed = gate.freed?.filter((id) => ids.has(id));
+  if (held.length === gate.held.length && (freed?.length ?? 0) === (gate.freed?.length ?? 0)) return player;
+  return { ...player, gate: { ...gate, held, freed: freed?.length ? freed : undefined } };
+}
+
+/** Lá trên tay khoá được bằng Khoá không gian L-03 (giao diện: icon khoá hiện khi kéo lá này lên). */
+export function gateLockable(state: Duel, side: Side, id: string): boolean {
+  const player = state.players[side];
+  if (state.winner !== null || player.env !== GATE_CARD || !player.gate || gateSpared(id)) return false;
+  if (!handIds(player).includes(id)) return false;
+  const gate = player.gate;
+  return gate.held.includes(id) || Boolean(gate.freed?.includes(id)) || gate.left > 0;
+}
+
+/** Lá này đang khoá (icon khoá hồng). */
+export function gateLocked(player: Player, id: string): boolean {
+  return Boolean(player.gate?.held.includes(id));
+}
+
+/**
+ * Khoá không gian L-03: bấm icon khoá = khoá lá (tốn 1 lần), bấm lại = mở. Mở rồi khoá lại đúng lá đó trước lần mở cổng
+ * kế thì không tốn. Không tốn mana, không tính hành động, không chuyển lượt (Claude hiểu, CHỜ chủ game).
+ */
+export function toggleGateLock(state: Duel, side: Side, id: string): Duel {
+  if (!gateLockable(state, side, id)) return state;
+  const player = state.players[side];
+  const gate = player.gate!;
+  const name = monsterCard(id)?.name ?? spellCard(id)?.name ?? "lá bài";
+  if (gate.held.includes(id)) {
+    const next: Player = { ...player, gate: { ...gate, held: gate.held.filter((at) => at !== id), freed: [...(gate.freed ?? []), id] } };
+    return note(patch({ ...state, seq: state.seq + 1 }, side, next), `Khoá không gian L-03: ${sideName(side)} mở khoá ${name}.`, "info");
+  }
+  const free = Boolean(gate.freed?.includes(id));
+  const freed = gate.freed?.filter((at) => at !== id);
+  const next: Player = { ...player, gate: { left: free ? gate.left : gate.left - 1, held: [...gate.held, id], freed: freed?.length ? freed : undefined } };
+  return note(patch({ ...state, seq: state.seq + 1 }, side, next), `Khoá không gian L-03: ${sideName(side)} khoá ${name}.`, "info");
+}
+
+/**
+ * Mở cổng: cuối mỗi lượt chung, chỉ chủ lá: bỏ hết bài trên tay về xấp (trừ lá đang khoá và lá do quái tạo), xáo, rút
+ * lại đúng số đó. Lá đang khoá giữ khoá vĩnh viễn tới khi chủ mở. Quyền khoá lại miễn phí (`freed`) hết ở đây.
+ */
+function gateTick(state: Duel): Duel {
+  if (state.winner !== null) return state;
+  let next = state;
+  const opened: Array<{ side: Side; n: number; fresh: string[] }> = [];
+  for (const side of [0, 1] as Side[]) {
+    const player = trimGate(next.players[side]);
+    if (player.env !== GATE_CARD || !player.gate) continue;
+    const held = new Set(player.gate.held);
+    const keepMon = (card: PileMon) => held.has(card.id);
+    const keepSpell = (id: string) => held.has(id) || gateSpared(id);
+    const tolls = handTolls(player);
+    const backMons = player.reserve.filter((card) => !keepMon(card)).map(({ freeAt: _f, fade: _d, phoenix: _p, ...card }) => card);
+    const backSpells = player.hand.flatMap((id, index): Array<[string, boolean]> => (keepSpell(id) ? [] : [[id, Boolean(tolls[index])]]));
+    const n = backMons.length + backSpells.length;
+    const gate = { ...player.gate, freed: undefined };
+    if (!n) {
+      next = patch(next, side, { ...player, gate });
+      continue;
+    }
+    const spellPile = shuffle([...player.spellDeck.map((id, index): [string, boolean] => [id, player.spellTax?.[index] ?? false]), ...backSpells]);
+    const monsterDeck = shuffle([...player.monsterDeck, ...backMons]);
+    let you: Player = {
+      ...player,
+      gate,
+      reserve: player.reserve.filter(keepMon),
+      hand: player.hand.filter(keepSpell),
+      tolls: tolls.filter((_, index) => keepSpell(player.hand[index]!)),
+      monsterDeck,
+      spellDeck: spellPile.map(([id]) => id),
+      spellTax: spellPile.map(([, tax]) => tax),
+      order: mixOrder(monsterDeck.length, spellPile.length),
+    };
+    for (let k = 0; k < n; k += 1) you = takeTop(you)?.player ?? you;
+    next = markShuffle(patch(next, side, you), side);
+    const keptMons = player.reserve.filter(keepMon).length;
+    const keptSpells = player.hand.filter(keepSpell).length;
+    const at = next.players[side];
+    const fresh = [
+      ...at.reserve.slice(keptMons).map((_, i) => `r:${keptMons + i}`),
+      ...at.hand.slice(keptSpells).map((_, i) => `s:${keptSpells + i}`),
+    ];
+    opened.push({ side, n, fresh });
+  }
+  if (!opened.length) return next;
+  const line = opened.map((row) => `Mở cổng: ${sideName(row.side)} bỏ ${row.n} lá về xấp bài, xáo, rút lại ${row.n} lá.`).join(" ");
+  return note({ ...next, gateOpen: { seq: (next.gateOpen?.seq ?? 0) + 1, sides: opened } }, line, next.tone);
 }
