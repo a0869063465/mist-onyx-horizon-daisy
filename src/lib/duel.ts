@@ -91,6 +91,8 @@ export type FieldMon = {
   blaze?: { from: Side };
   /** Dấu ấn Phép thuật bóng đêm của Nhà ảo thuật bóng tối (chủ game 04/12): `by` = uid quái đánh dấu, `left` = lượt chung còn lại. */
   dusk?: { by: string; left: number };
+  /** Ấn chú hắc thuật của Hắc pháp sư (chủ game 07/12): dính sát thương phép bóng tối thì chịu 160% rồi mất ấn. */
+  rune?: boolean;
   /** Quả cầu bóng tối bị thủ phép chặn hết: thủ phép về 0 trong N lượt chung còn lại. */
   nullMdef?: number;
   wet?: number;
@@ -338,6 +340,8 @@ export type Player = {
    * cổng trước, khoá lại thì không tốn lần.
    */
   gate?: { left: number; held: string[]; freed?: string[] };
+  /** Lá phép Hắc pháp sư tạo trên tay (chủ game 07/12): id các lá còn giữ, `left` = lượt chung còn lại trước khi đổi. */
+  mageHand?: { ids: string[]; left: number };
   sea?: boolean;
   env?: string;
   locked?: number[];
@@ -1308,7 +1312,7 @@ function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
   const flashed = booms.length
     ? { ...dodged, boom: { id: (before.boom?.id ?? 0) + 1, uids: [...new Set(booms.map((row) => row.uid))], to: Object.fromEntries(booms.flatMap((row) => (row.to ? [[row.uid, row.to] as const] : []))) } }
     : dodged;
-  let after = settleBoon(settleGrave(before, chaosCue(before, event, settlePlate(settleRage(settleImp(before, settleTome(before, settleDock(settleFoil(settleSigils(before, withHoly(before, settleRescue(before, settleDragonCards(settleDragon(before, settleKin(settleRhino(settleWileCards(settleBlockLock(settleBird(settleWit(before, wearStones(settleMult(before, markTraps(before, markRites(before, settleLurk(markLurk(before, settleDisarm(settleBox(settleHoly(flashed))), event)), event), event)))))))), event.kind === "end-turn"))))))))), event))))));
+  let after = settleMage(before, event, settleBoon(settleGrave(before, chaosCue(before, event, settlePlate(settleRage(settleImp(before, settleTome(before, settleDock(settleFoil(settleSigils(before, withHoly(before, settleRescue(before, settleDragonCards(settleDragon(before, settleKin(settleRhino(settleWileCards(settleBlockLock(settleBird(settleWit(before, wearStones(settleMult(before, markTraps(before, markRites(before, settleLurk(markLurk(before, settleDisarm(settleBox(settleHoly(flashed))), event)), event), event)))))))), event.kind === "end-turn"))))))))), event)))))));
   after = settleSword(before, after);
   // Nội tại kích hoạt trong các bước settle* ở trên (Long thần hoàn đủ 3 sao…) cũng loé ngay trong việc này.
   after = withFlash(before, after);
@@ -3861,11 +3865,23 @@ function aegisTick(state: Duel): Duel {
  * tính như 1 đợt sát thương phép riêng (qua thủ phép), rồi dấu bị huỷ. Chỉ đợt đầu kích dấu vì dấu mất ngay.
  */
 export const DUSK_RATE = 1.6;
+
+/** Phép bóng tối (chủ game 07/12): sát thương phép từ các skill này kích ấn chú hắc thuật. Hắc thuật công kích thêm khi có lá. */
+const DARK_SOURCES = new Set(["nha-ao-thuat-bong-toi", "rong-doi-quy", "mat-do-tan-pha", "trieu-hoi-ac-ma", "rong-ac-ma"]);
+function darkSource(source?: FieldMon | null): boolean {
+  return Boolean(source && DARK_SOURCES.has(source.cardId));
+}
+/** Ấn chú: 160% đầy đủ (thêm 60%, làm tròn) tính trên sát thương phép gốc. */
+export const RUNE_RATE = 1.6;
+function runeAmount(amount: number): number {
+  return Math.round((amount + charmDamage) * RUNE_RATE) - charmDamage;
+}
 function duskBurst(total: number) {
   return Math.round(total * DUSK_RATE);
 }
 
-function damageSpell(mon: FieldMon, amount: number, allies?: Array<FieldMon | null>, source?: FieldMon | null): FieldMon {
+function damageSpell(mon: FieldMon, amount: number, allies?: Array<FieldMon | null>, source?: FieldMon | null, dark = darkSource(source)): FieldMon {
+  if (mon.rune && dark && amount + charmDamage > 0) return damageSpell({ ...mon, rune: undefined }, runeAmount(amount), allies, source, false);
   const total = source ? outgoing(source, amount + charmDamage) : amount + charmDamage;
   const hit = damageSpellCore(mon, amount, allies, source);
   if (!mon.dusk || total <= 0 || hit.hp <= 0) return hit;
@@ -3897,7 +3913,8 @@ function damageSpellCore(mon: FieldMon, amount: number, allies?: Array<FieldMon 
   return settleMystic(mon, { ...hit.mon, stored }, null, allies, Boolean(mon.guarding)).mon;
 }
 
-function spellLanded(target: FieldMon, amount: number, allies?: Array<FieldMon | null>, source?: FieldMon | null): number {
+function spellLanded(target: FieldMon, amount: number, allies?: Array<FieldMon | null>, source?: FieldMon | null, dark = darkSource(source)): number {
+  if (target.rune && dark && amount + charmDamage > 0) return spellLanded({ ...target, rune: undefined }, runeAmount(amount), allies, source, false);
   const first = spellLandedCore(target, amount, allies, source);
   if (!target.dusk) return first;
   const total = source ? outgoing(source, amount + charmDamage) : amount + charmDamage;
@@ -13361,10 +13378,8 @@ function castOrb(state: Duel, side: Side, mon: FieldMon, targetUid: string | nul
   if (walled && hurtMon.hp > 0) hurtMon = { ...hurtMon, nullMdef: zeroTurns };
   const field = them.field.map((unit) => (unit?.uid === real ? hurtMon : unit)) as Player["field"];
   next = patch(next, foe, settleCocoon(dropDead({ ...them, field, hp: them.hp - gross })));
-  if (hurtMon.hp > 0) next = stampDusk(next, mon.uid, real);
   const tail = [
     walled && hurtMon.hp > 0 ? `Thủ phép của ${cardOf(victim).name} về 0 trong ${zeroTurns} lượt.` : "",
-    hurtMon.hp > 0 ? `${cardOf(victim).name} bị đánh dấu.` : "",
     `Người chơi chịu ${gross} sát thương phép.`,
   ].filter(Boolean).join(" ");
   const noted = checkWinner(note(next, `${name} gây ${dealt} sát thương phép lên ${cardOf(victim).name}. ${tail}`, "spell"));
@@ -13609,9 +13624,9 @@ function blazeTick(state: Duel): { state: Duel; line: string } {
     if (!player.field.some((mon) => mon?.blaze && mon.hp > 0)) continue;
     const field = player.field.map((mon) => {
       if (!mon?.blaze || mon.hp <= 0) return mon;
-      const landed = spellLanded(mon, burn, player.field);
+      const landed = spellLanded(mon, burn, player.field, null, true);
       if (landed > 0) {
-        const after = damageSpell(mon, burn, player.field);
+        const after = damageSpell(mon, burn, player.field, null, true);
         const lost = Math.max(0, mon.hp - after.hp);
         hits.push({ side, uid: mon.uid, n: lost, mdef: false });
         bits.push(after.hp <= 0 ? `${cardOf(mon).name} chết vì Hắc hoả.` : `Hắc hoả gây ${lost} sát thương phép lên ${cardOf(mon).name}.`);
@@ -14068,7 +14083,7 @@ function endTurnCore(state: Duel): Duel {
     gemCap: capped && !usedRelease ? foe : null,
     gemWarn: capped && usedRelease && !warnedRelease ? foe : null,
   };
-  const burnt = blazeTick(duskTick(chaosTick(next)));
+  const burnt = blazeTick(mageTick(duskTick(chaosTick(next))));
   const eroded = erosionTick(burnt.state);
   const virused = virusTick(eroded.state);
   const lava = lavaTick(virused.state);
@@ -18227,4 +18242,115 @@ function gateTick(state: Duel): Duel {
   if (!opened.length) return next;
   const line = opened.map((row) => `Mở cổng: ${sideName(row.side)} bỏ ${row.n} lá về xấp bài, xáo, rút lại ${row.n} lá.`).join(" ");
   return note({ ...next, gateOpen: { seq: (next.gateOpen?.seq ?? 0) + 1, sides: opened } }, line, next.tone);
+}
+
+
+/**
+ * Hắc pháp sư (chủ game 07/12): skill nội tại của Nhà ảo thuật bóng tối, thay Phép thuật bóng đêm.
+ * - Trên sân (không bị Giải giới), chủ của nó luôn giữ 2 lá phép Hắc pháp sư ngẫu nhiên trên tay: lúc triệu hồi tạo 2 lá, dùng hết
+ *   hoặc còn 1 lá thì trao thêm cho đủ 2. Đếm 3 lượt chung từ lúc tạo/đổi lá, hết thì các lá đang giữ đổi ngẫu nhiên sang lá khác.
+ * - Mỗi khi chủ dùng phép (lá lên hàng chờ là khắc ngay), khắc 1 ấn chú hắc thuật lên quái mạnh nhất phe địch chưa có ấn (cộng sao,
+ *   thủ, thủ phép, công, máu; hoà thì xét sao, rồi công, rồi máu), kể cả quái ẩn mình.
+ * Claude tự hiểu (chủ game không hỏi lại): lá tạo ra nằm ngoài bộ, bị đổi thì biến mất; hết Hắc pháp sư trên sân thì thôi trao/đổi.
+ */
+export const MAGE_TURNS = 3;
+export const MAGE_HAND = 2;
+const MAGE_POOL = ["hop-ma-thuat", "ong-ma-phap", "ngan-dao", "hac-thuat-cong-kich"];
+
+function magePool(): string[] {
+  return MAGE_POOL.filter((id) => Boolean(spellCard(id)));
+}
+
+function mageLive(player: Player): FieldMon[] {
+  return player.field.filter((mon): mon is FieldMon => Boolean(mon && mon.cardId === DARK_MAGE && mon.hp > 0 && mon.abroad === undefined && !disarmed(mon)));
+}
+
+/** Số lá Hắc pháp sư còn thật trên tay (theo số bản cùng id). */
+function mageHeld(player: Player): string[] {
+  const ids = player.mageHand?.ids ?? [];
+  const left = new Map<string, number>();
+  for (const id of player.hand) left.set(id, (left.get(id) ?? 0) + 1);
+  const kept: string[] = [];
+  for (const id of ids) {
+    const n = left.get(id) ?? 0;
+    if (n <= 0) continue;
+    left.set(id, n - 1);
+    kept.push(id);
+  }
+  return kept;
+}
+
+function mageDraw(): string {
+  const pool = magePool();
+  return pool[Math.floor(Math.random() * pool.length)] ?? "";
+}
+
+/** Trao lá cho đủ 2 (lúc triệu hồi, hoặc dùng hết/còn 1 lá). Lá mới tạo thì đếm lại 3 lượt. */
+function mageFill(state: Duel, side: Side): Duel {
+  const player = state.players[side];
+  if (!mageLive(player).length || !magePool().length) return state;
+  const held = mageHeld(player);
+  if (held.length >= MAGE_HAND) {
+    return held.length === (player.mageHand?.ids.length ?? 0) ? state : patch(state, side, { ...player, mageHand: { ids: held, left: player.mageHand?.left ?? MAGE_TURNS } });
+  }
+  const fresh = Array.from({ length: MAGE_HAND - held.length }, mageDraw).filter(Boolean);
+  const next = patch(state, side, { ...player, hand: [...player.hand, ...fresh], mageHand: { ids: [...held, ...fresh], left: MAGE_TURNS } });
+  return note(next, `Hắc pháp sư tạo ${fresh.length} lá phép trên tay.`, "heal");
+}
+
+function runePower(mon: FieldMon): number[] {
+  const stars = monsterCard(mon.cardId)?.stars ?? 1;
+  return [stars + mon.def + mon.mdef + mon.atk + mon.hp, stars, mon.atk, mon.hp];
+}
+
+/** Khắc 1 ấn chú lên quái mạnh nhất phe địch chưa có ấn. */
+function stampRune(state: Duel, foe: Side): Duel {
+  const them = state.players[foe];
+  const open = them.field.filter((mon): mon is FieldMon => Boolean(mon && mon.hp > 0 && mon.cardId !== "mu" && !mon.rune));
+  if (!open.length) return state;
+  const ranked = [...open].sort((a, b) => {
+    const pa = runePower(a);
+    const pb = runePower(b);
+    for (let i = 0; i < pa.length; i += 1) if (pa[i] !== pb[i]) return pb[i] - pa[i];
+    return 0;
+  });
+  const top = ranked[0];
+  const field = them.field.map((mon) => (mon?.uid === top.uid ? { ...mon, rune: true } : mon)) as Player["field"];
+  return patch(state, foe, { ...them, field });
+}
+
+function settleMage(before: Duel, event: TraceEvent, state: Duel): Duel {
+  let next = state;
+  if (event.kind === "spell" && event.ok && !event.auto) {
+    const side = event.actor;
+    const mages = mageLive(before.players[side]).length ? mageLive(next.players[side]) : [];
+    for (let i = 0; i < mages.length; i += 1) next = stampRune(next, (1 - side) as Side);
+  }
+  for (const side of [0, 1] as const) next = mageFill(next, side);
+  return next;
+}
+
+/** Hết lượt chung: đếm lùi 3 lượt; hết thì các lá Hắc pháp sư đang giữ đổi sang lá ngẫu nhiên khác. */
+function mageTick(state: Duel): Duel {
+  let next = state;
+  for (const side of [0, 1] as const) {
+    const player = next.players[side];
+    if (!player.mageHand) continue;
+    if (!mageLive(player).length) continue;
+    const held = mageHeld(player);
+    const left = player.mageHand.left - 1;
+    if (left > 0) {
+      next = patch(next, side, { ...player, mageHand: { ids: held, left } });
+      continue;
+    }
+    const hand = [...player.hand];
+    for (const id of held) {
+      const at = hand.lastIndexOf(id);
+      if (at >= 0) hand.splice(at, 1);
+    }
+    const fresh = held.map(() => mageDraw()).filter(Boolean);
+    next = patch(next, side, { ...player, hand: [...hand, ...fresh], mageHand: { ids: fresh, left: MAGE_TURNS } });
+    next = mageFill(next, side);
+  }
+  return next;
 }
