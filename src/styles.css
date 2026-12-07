@@ -15470,3 +15470,9 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
   font-size: 0.85rem;
   text-shadow: 0 0 4px #000, 0 1px 2px #000;
 }
+
+/* Nút Khoá (Cổng không gian GX-01, chủ game 07/12): viền vuông và viền tròn hồng để không nhầm với Ẩn. */
+.act3d.is-lock { --tone: #ff6ad8; --glow: rgba(255, 106, 216, 0.55); }
+
+/* Màn giới thiệu Cổng không gian GX-01: lá hiện to giữa sân, chữ lá và câu hỏi bên dưới. */
+.gate-intro-art { display: block; margin: 0 auto 0.5rem; width: calc(36 * var(--cqw)); border-radius: 0.6rem; box-shadow: 0 0 14px rgba(120, 190, 255, 0.5); }
