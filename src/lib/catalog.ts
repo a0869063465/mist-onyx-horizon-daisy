@@ -1706,7 +1706,14 @@ export function stripSpeedHead(effect: string | undefined): string {
 }
 for (const card of [...SPELLS, ...WILE_SPELLS, ...DRAGON_SPELLS, ...GATE_SPELLS]) card.effect = stripSpeedHead(card.effect);
 
-const SPELL_FORMS: SpellCard[] = [{ ...SPELLS.find((card) => card.id === SPRING)!, id: SPRING_WORN }, { ...SPELLS.find((card) => card.id === TOME)!, id: TOME_WORN }, ...WILE_SPELLS, ...DRAGON_SPELLS, ...GATE_SPELLS];
+/** Ngàn đao (chủ game 07/12): lá ngoài bộ, do Nhà ảo thuật bóng tối tạo, chỉ nó dùng. Cách tạo chủ game sẽ gửi sau. Chữ = chữ chủ game. */
+export const KNIFE_CARD = "ngan-dao";
+const KNIFE_SPELLS: SpellCard[] = [
+  { id: KNIFE_CARD, name: "Ngàn đao", gems: 1, effect: "Phép chậm 1 mana\nGây 6 sát thương chuẩn lên 1 quái thú", picture: "spell:ngan-dao" },
+];
+for (const card of KNIFE_SPELLS) card.effect = stripSpeedHead(card.effect);
+
+const SPELL_FORMS: SpellCard[] = [{ ...SPELLS.find((card) => card.id === SPRING)!, id: SPRING_WORN }, { ...SPELLS.find((card) => card.id === TOME)!, id: TOME_WORN }, ...WILE_SPELLS, ...DRAGON_SPELLS, ...GATE_SPELLS, ...KNIFE_SPELLS];
 
 /** Cards shown in the collection but not yet playable (rules not built): out of packs, out of decks. */
 /** Lá đã có luật nhưng chưa có tranh/giao diện: chưa vào gói, kho, album. Bảo hộ (chủ game 28/11): chờ tranh + hiệu ứng khiên phép. */
