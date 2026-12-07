@@ -52,8 +52,8 @@ const ROWS: Row[] = [
   { ids: ["nha-ao-thuat-bong-toi"], key: "orb", cast: "aim", skill: 0, gate: pay(1) },
   { ids: ["nha-ao-thuat-hon-mang"], key: "chain", cast: "aim", skill: 0, gate: pay(1) },
   // Giáp thú địa lôi (04/12): Siêu giáp ngoài giao tranh 0 mana tự bọc; Tích điện chậm, nhắm 1 quái địch, 0 mana.
-  { ids: ["giap-thu-dia-loi"], key: "plate", cast: "self", skill: 0 },
-  { ids: ["giap-thu-dia-loi"], key: "volt", cast: "aim", skill: 1 },
+  // Giáp thú địa lôi (07/12): Siêu giáp bấm tay 1 mana; Tích điện thành nội tại, không còn nút.
+  { ids: ["giap-thu-dia-loi"], key: "plate", cast: "self", skill: 0, gate: (ctx) => ctx.afford(1) },
   { ids: ["loi-nguyen-cua-rong"], key: "fire", cast: "aim", skill: 0, gate: pay(0) },
   { ids: ["rong-ac-ma"], key: "orb", cast: "aim", skill: 0, gate: pay(1) },
   { ids: ["rong-phun-hoa-cau"], key: "peek", cast: "declare", skill: 0, gate: pay(1) },

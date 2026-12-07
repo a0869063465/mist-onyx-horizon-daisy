@@ -72,7 +72,6 @@ export const MONSTER_CHIPS: Record<string, ChipDef[]> = {
   "nha-ao-thuat-hon-mang": [{ key: "chain", label: "Liên hoàn hắc thuật", tone: "y" }],
   "giap-thu-dia-loi": [
     { key: "plate", label: "Siêu giáp", tone: "y" },
-    { key: "volt", label: "Tích điện", tone: "y" },
   ],
   "lang-nha-bac": [{ key: "call", label: "Thủ lĩnh", tone: "y" }],
   "loi-nguyen-cua-rong": [{ key: "fire", label: "Địa ngục lửa", tone: "y" }],

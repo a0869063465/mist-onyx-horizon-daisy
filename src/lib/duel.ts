@@ -206,9 +206,11 @@ export type FieldMon = {
   grit?: number;
   /** Xông trận của Tê giác chiến binh: mỗi phần tử là 1 lần +1 công, số lượt chung còn lại (cộng dồn). */
   rally?: number[];
-  /** Siêu giáp của Giáp thú địa lôi (chủ game 04/12): mỗi phần tử là 1 lớp giáp (+1 thủ, +1 thủ phép, +1 máu tối đa), số lượt chung còn lại. */
+  /** Siêu giáp của Giáp thú địa lôi (chủ game 07/12): mỗi phần tử là 1 lớp giáp (+1 thủ, +1 thủ phép), số lượt chung còn lại. */
   coat?: number[];
-  /** Tích điện của Giáp thú địa lôi: số công đang cộng dồn, mất hết sau mọi đòn tấn công. */
+  /** Siêu giáp đã bấm tay 1 lần: từ đó mỗi lượt chung tự bọc thêm 1 lớp (chủ game 07/12). */
+  coatOn?: boolean;
+  /** Tích điện của Giáp thú địa lôi: số công đang cộng dồn, đủ 5 thì phóng điện rồi về 0. */
   volt?: number;
   /** Trăng tròn của Lang Nha Bạc (chủ game 04/12): mỗi lần kích là một lớp riêng, `n` công (+2 cho chính nó, +1 cho đồng
    *  minh), `left` số lượt chung còn lại; hết lượt thì lớp đó mất. Cộng dồn. */
@@ -607,6 +609,8 @@ export type Duel = {
   lava?: { seq: number; hits: Array<{ side: Side; uid: string | null; n: number }> } | null;
   /** Hắc hoả đốt lúc hết lượt chung: quái nào, mất bao nhiêu máu (`n`) hoặc bị xoá 1 thủ phép (`mdef`), cho hiệu ứng. */
   blazeHits?: { seq: number; hits: Array<{ side: Side; uid: string; n: number; mdef: boolean }> } | null;
+  /** Phóng điện của Giáp thú địa lôi lúc hết lượt chung: con phóng (`uid`, ở sân `side`), trúng ai (uid null = người chơi) bao nhiêu. */
+  voltBurst?: { seq: number; side: Side; uid: string; hits: Array<{ uid: string | null; n: number }> } | null;
   clock?: number;
   past?: Record<string, { mon: FieldMon; slot: Slot }>;
   history?: Array<Record<string, { mon: FieldMon; slot: Slot }>>;
@@ -675,7 +679,8 @@ function pileFromField(field: FieldMon): PileMon {
   const calmed = unbeautied.rage ? { ...dropBeauty(unbeautied, 1), rage: undefined } : unbeautied;
   const caged = calmed.rageGem ? { ...calmed, rageGem: undefined } : calmed;
   const unmooned = caged.moon?.length ? dropMoon(caged, caged.moon.length) : caged;
-  const uncoated = unmooned.coat?.length ? { ...dropCoat(unmooned, unmooned.coat.length), coat: undefined } : unmooned;
+  const uncoated0 = unmooned.coat?.length ? { ...dropCoat(unmooned, unmooned.coat.length), coat: undefined } : unmooned;
+  const uncoated = uncoated0.coatOn ? { ...uncoated0, coatOn: undefined } : uncoated0;
   const unvolted = uncoated.volt ? voltOff(uncoated) : uncoated;
   const saved0 = unvolted.moonPick !== undefined || unvolted.howl ? { ...unvolted, moonPick: undefined, howl: undefined } : unvolted;
   const saved = saved0.revive ? { ...saved0, revive: undefined } : saved0;
@@ -4057,7 +4062,6 @@ export function harmSkill(cardId: string, index = 0) {
   if (cardId === BAT_DRAGON) return true;
   if (cardId === DARK_MAGE) return index === 0;
   if (cardId === CHAOS_MAGE) return true;
-  if (cardId === GIAP) return index === 1;
   if (cardId === "ma-dao-si" || cardId === "loi-nguyen-cua-rong" || cardId === "rong-ac-ma" || cardId === "con-thinh-no-cua-hai-vuong") return true;
   // Hấp thụ cướp máu tối đa của quái địch (dame chuẩn): chỉ ở vòng tấn công của mình (chủ game 01/11).
   if (cardId === "hoa-an-thit-nguoi") return true;
@@ -4247,6 +4251,8 @@ function skillIsFree(cardId: string, index: number): boolean {
   if (cardId === ROBOT && index === 1) return true;
   // Thủ lĩnh (chủ game 04/12, cách A): không tính hành động, Lang Nha Bạc vẫn lao lên được trong lượt đó.
   if (cardId === WOLF && index === WOLF_CALL) return true;
+  // Siêu giáp (chủ game 07/12): kích skill không ảnh hưởng chặn đòn, không tính hành động.
+  if (cardId === GIAP && index === 0) return true;
   const text = monsterCard(cardId)?.skill ?? "";
   if (!/phép tự do/i.test(text)) return false;
   const parts = text.split(/\n(?=__\*\*|\*\*__)/).filter((part) => part.trim().length > 0);
@@ -5620,7 +5626,10 @@ function strikePairCore(attacker: FieldMon, defender: FieldMon, alliesA?: Array<
   // Đá tảng đánh thì mục tiêu đánh trả cùng lúc, kể cả quái hàng sau (chủ game 10/11).
   const noAnswer = !boulder(attacker) && (defender.riposte || defender.waitCounter || attacker.row === "back" || defender.row === "back");
   if (noAnswer) counter = 0;
-  const defA = liveDef(attacker, alliesA);
+  // Giật điện (chủ game 07/12): quái đánh tay vào Giáp thú địa lôi chịu sát thương phép bằng công của nó, ở hàng nào
+  // cũng vậy; nó không đánh trả thường. Bị Giải giới thì không giật.
+  const shock = defender.cardId === GIAP;
+  if (shock) counter = numb(defender) ? 0 : liveAtk(defender) + rockB;
   const defB = liveDef(defender, alliesB);
   const plate = plateBank(attacker);
   const bolt = attacker.cardId === PERFECT && Boolean(attacker.bolt);
@@ -5632,7 +5641,7 @@ function strikePairCore(attacker: FieldMon, defender: FieldMon, alliesA?: Array<
   const hiddenTrue = shadeHidden(attacker) && !beam;
   const gazeTrue = Boolean(attacker.gaze && !attacker.horn && !bolt) || hiddenTrue;
   const counterBlow = riding(defender) && !beam && !shadeHidden(attacker) && !defender.waitCounter && attacker.row !== "back" && defender.row !== "back" ? riderPackets(defender, attacker, alliesA) : null;
-  const blockSpell = !attackerDodged && !beam && !counterBlow && ((defender.cardId === GUARD_KNIGHT && Boolean(defender.guarding) && guardStrikeKind(defender, rosterB) === "spell") || magicStrike(defender)) && counter > 0;
+  const blockSpell = !attackerDodged && !beam && !counterBlow && ((defender.cardId === GUARD_KNIGHT && Boolean(defender.guarding) && guardStrikeKind(defender, rosterB) === "spell") || magicStrike(defender) || shock) && counter > 0;
   const counterRaw = outgoing(defender, counter);
   const struck = attackerDodged || beam
     ? { mon: attacker, bite: 0, surplus: 0 }
@@ -6017,6 +6026,8 @@ function frontCounter(victim: FieldMon | null, attacker: FieldMon | null): victi
   if (victim.row === "back" || attacker.row === "back" || victim.abroad !== undefined) return false;
   if (victim.stun > 0 || victim.cage || (victim.chain ?? 0) > 0 || (victim.path ?? 0) > 0 || victim.blockLock || hexLocked(victim)) return false;
   if (victim.fuseRest != null || victim.capped) return false;
+  // Giáp thú địa lôi không Trả đòn (chủ game 07/12): giật điện đã là phần đáp trả.
+  if (victim.cardId === GIAP) return false;
   return true;
 }
 
@@ -7194,8 +7205,6 @@ export function spreadHits(state: Duel): string[] | null {
  * monster standing still. Roi sấm stays a quick answer.
  */
 export function waitSkill(cardId: string, index: number): boolean {
-  // Tích điện của Giáp thú địa lôi là skill chậm (chủ game 04/12).
-  if (cardId === GIAP) return index === 1;
   if (cardId === WOLF) return index === WOLF_CALL;
   if (cardId === BREEZE) return index === 0;
   if (cardId === CATAPULT) return index === 0;
@@ -8232,7 +8241,7 @@ function attackMonsterCore(state: Duel, attackerUid: string, defenderUid: string
   const attacker = you.field.find((mon) => mon?.uid === attackerUid) ?? null;
   const defender = them.field.find((mon) => mon?.uid === defenderUid) ?? null;
   if (attacker && (attacker.path ?? 0) > 0) return note(state, `${cardOf(attacker).name} không thể hành động.`);
-  if (!attacker || attacker.dim || attacker.cardId === "chan-ken" || attacker.cardId === "hoa-an-thit-nguoi" || attacker.cardId === "mu" || barred(attacker) || (attacker.path ?? 0) > 0 || !defender) return state;
+  if (!attacker || attacker.dim || attacker.cardId === "chan-ken" || attacker.cardId === "hoa-an-thit-nguoi" || attacker.cardId === "mu" || attacker.cardId === GIAP || barred(attacker) || (attacker.path ?? 0) > 0 || !defender) return state;
   if (attacker.cage) return note(state, "Đang bị khoá cứng.");
   if (attacker.preyAim === "face") return note(state, "Chỉ được truy sát người chơi đối thủ.");
   if (attacker.preyAim && attacker.preyAim !== defender.uid) return note(state, "Chỉ được truy sát con mồi đã ghi nhớ.");
@@ -8315,7 +8324,7 @@ function attackFaceCore(state: Duel, attackerUid: string, soulChosen = false): D
   const tauntedFace = tauntBar(state, attackerUid, "face");
   if (tauntedFace) return note(state, tauntedFace);
   if (attacker && (attacker.path ?? 0) > 0) return note(state, `${cardOf(attacker).name} không thể hành động.`);
-  if (!attacker || attacker.dim || attacker.cardId === "chan-ken" || attacker.cardId === "hoa-an-thit-nguoi" || barred(attacker) || (attacker.path ?? 0) > 0) return state;
+  if (!attacker || attacker.dim || attacker.cardId === "chan-ken" || attacker.cardId === "hoa-an-thit-nguoi" || attacker.cardId === GIAP || barred(attacker) || (attacker.path ?? 0) > 0) return state;
   if (attacker.cage) return note(state, "Đang bị khoá cứng.");
   if (attacker.preyAim && attacker.preyAim !== "face") return note(state, "Chỉ được truy sát con mồi đã ghi nhớ.");
   if (attacker.cardId === "rong-boc-trung" && attacker.stance === "guard") return note(state, "Thế thủ không được tấn công");
@@ -8751,7 +8760,7 @@ function declareSkillCore(state: Duel, uid: string, targetUid: string | null, sk
   }
   if (mon.cardId === "loi-nguyen-cua-rong" && !aimed) return note(state, "Chọn một quái đối thủ.");
   if (mon.cardId === BAT_DRAGON && !foeField.some((unit) => unit?.uid === aimed && unit.hp > 0)) return note(state, "Chọn một quái đối thủ.");
-  if (mon.cardId === GIAP && skillIndex === 1 && !foeField.some((unit) => unit?.uid === aimed && unit.hp > 0)) return note(state, "Chọn một quái đối thủ.");
+  if (mon.cardId === GIAP && skillIndex === 1) return note(state, "Tích điện là nội tại.");
   if (mon.cardId === "phu-thuy-rung-den") {
     if (!aimed) return note(state, "Chọn một quái đối thủ.");
     const foeMon = foeField.find((unit) => unit?.uid === aimed && unit.hp > 0);
@@ -12320,7 +12329,7 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
   if (mon.cardId === BAT_DRAGON) return castBlaze(state, side, mon, targetUid, skillIndex);
   if (mon.cardId === DARK_MAGE && skillIndex === 0) return castOrb(state, side, mon, targetUid, skillIndex);
   if (mon.cardId === CHAOS_MAGE && skillIndex === 0) return castChain(state, side, mon, targetUid, skillIndex, false);
-  if (mon.cardId === GIAP) return skillIndex === 0 ? castCoat(state, mon, skillIndex) : castVolt(state, side, mon, targetUid, skillIndex);
+  if (mon.cardId === GIAP) return skillIndex === 0 ? castCoat(state, mon, skillIndex, true) : note(state, "Tích điện là nội tại.");
   if (mon.cardId === "loi-nguyen-cua-rong") {
     if (!canTargetFoe(state)) return note(state, "Lượt đầu không được nhắm đối thủ.");
     const them = state.players[foe];
@@ -13903,7 +13912,7 @@ function endTurnCore(state: Duel): Duel {
   if (state.step !== "main" || state.winner || state.recall) return state;
   const waiting = needUpkeep(state);
   if (waiting) return waiting;
-  state = autoCoat(meadowHeal(releaseLegend({ ...state, echo: null, last: null })));
+  state = meadowHeal(releaseLegend({ ...state, echo: null, last: null }));
   const side = state.turn;
   const foe = (1 - side) as Side;
   const vowHeals: { uid: string; n: number }[] = [];
@@ -15443,7 +15452,7 @@ function duoSkillBarred(mon: FieldMon): boolean {
 
 /** Đánh thường được trong Song sát: không phải lá đứng yên, có công. */
 export function duoCanAttack(mon: FieldMon): boolean {
-  return !isStill(mon.cardId) && mon.cardId !== "mu" && liveAtk(mon) > 0;
+  return !isStill(mon.cardId) && mon.cardId !== "mu" && mon.cardId !== GIAP && liveAtk(mon) > 0;
 }
 
 /** Kỹ năng `index` dùng được trong Song sát: skill Trả đòn được (`reactSkillOk`), gây sát thương, không bị khoá. */
@@ -17783,24 +17792,27 @@ function settleTome(before: Duel, after: Duel): Duel {
 }
 
 /**
- * Giáp thú địa lôi (chủ game 04/12), quái nhân tạo của Vương quốc.
- * Siêu giáp: skill ngoài giao tranh 0 mana (không nhường lượt, quái tính đã hành động), mỗi lần bọc 1 lớp giáp +1 thủ,
- * +1 thủ phép, +1 máu tối đa trong 3 lượt chung, không giới hạn lớp, mỗi lớp tính hạn riêng. Lớp tan ĐÚNG HẠN thì +1 mana
- * vào mộ mana của chủ quái (rời sân hay chết thì không).
- * Tích điện: hết mỗi lượt chung +1 công, thêm +1 công cho mỗi lớp giáp tan đúng hạn lượt đó (cách A); cộng dồn giữ tới
- * khi quái ra đòn tấn công bất kỳ (đánh thường, skill, trả đòn) rồi mất hết. Đòn tích điện: skill chậm 0 mana, sát thương
- * phép bằng công hiện tại lên 1 quái địch (TẠM chỉ quái, chờ chủ game: có cho vào người chơi không).
- * Giải giới: không dùng được skill (cửa chung), lớp giáp vẫn hết hạn nhưng không cộng mana và không tích điện.
+ * Giáp thú địa lôi (chủ game 04/12, làm lại 07/12), quái nhân tạo của Vương quốc.
+ * Siêu giáp: bấm tay lần đầu tốn 1 mana, bọc 1 lớp +1 thủ +1 thủ phép trong 3 lượt chung; không tính hành động (vẫn
+ * chặn được), không nhường lượt. Từ đó (`coatOn`) đầu mỗi lượt chung tự bọc thêm 1 lớp, 0 mana; nút bấm tay không còn.
+ * Lớp tan ĐÚNG HẠN: +1 mana vào mộ mana của chủ và +1 tích điện (rời sân hay chết thì không).
+ * Tích điện (nội tại): hết mỗi lượt chung +1 công (công gốc 0, nên công = tích điện). Nó không tấn công, không Trả đòn,
+ * vẫn chặn được. Quái đánh tay vào nó bị giật sát thương phép bằng công hiện tại (thay đánh trả, `strikePairCore`).
+ * Tích đủ 5 (chỉ tính tích điện, không tính buff khác) thì phóng điện ngay lúc hết lượt chung: 5 sát thương phép rải
+ * đều lên quái địch (kể cả ẩn mình), quái đã đủ chết thì không rải thêm, hết chỗ mới vào người chơi; không chặn được
+ * (chủ game chọn 1B); rồi tích điện về 0.
+ * Giải giới: không dùng được skill, lớp giáp vẫn hết hạn nhưng không mana, không tích điện, không tự bọc, không giật.
  */
 export const GIAP = "giap-thu-dia-loi";
 export const COAT_TURNS = 3;
 export const COAT_MANA = 1;
+export const COAT_COST = 1;
+export const VOLT_BURST = 5;
 
-function dropCoat<T extends { def: number; mdef: number; hp: number; maxHp: number; raised?: FieldMon["raised"] }>(mon: T, n: number): T {
+function dropCoat<T extends { def: number; mdef: number; raised?: FieldMon["raised"] }>(mon: T, n: number): T {
   if (n <= 0) return mon;
-  const maxHp = Math.max(1, (mon.maxHp || mon.hp) - n);
-  const raised = mon.raised ? { ...mon.raised, def: mon.raised.def - n, mdef: mon.raised.mdef - n, hp: mon.raised.hp - n } : mon.raised;
-  return { ...mon, def: Math.max(0, mon.def - n), mdef: Math.max(0, mon.mdef - n), maxHp, hp: Math.min(mon.hp, maxHp), raised };
+  const raised = mon.raised ? { ...mon.raised, def: mon.raised.def - n, mdef: mon.raised.mdef - n } : mon.raised;
+  return { ...mon, def: Math.max(0, mon.def - n), mdef: Math.max(0, mon.mdef - n), raised };
 }
 
 function voltOff<T extends { atk: number; volt?: number; raised?: FieldMon["raised"] }>(mon: T): T {
@@ -17810,55 +17822,45 @@ function voltOff<T extends { atk: number; volt?: number; raised?: FieldMon["rais
   return { ...mon, atk: Math.max(0, mon.atk - n), volt: undefined, raised };
 }
 
-function castCoat(state: Duel, mon: FieldMon, skillIndex: number): Duel {
+/** Siêu giáp bấm tay được: chưa bấm lần nào (`coatOn`), đủ 1 mana. Cho giao diện ẩn nút. */
+export function coatReady(state: Duel, uid: string): boolean {
+  const side = ownerSide(state, uid);
+  if (side === null) return false;
+  const mon = state.players[side].field.find((unit) => unit?.uid === uid) ?? null;
+  return Boolean(mon && mon.cardId === GIAP && mon.hp > 0 && !mon.coatOn && state.players[side].orb >= COAT_COST);
+}
+
+function castCoat(state: Duel, mon: FieldMon, skillIndex: number, manual: boolean): Duel {
   const at = state.players[0].field.some((unit) => unit?.uid === mon.uid) ? 0 : 1;
-  const player = state.players[at];
-  const cap = (mon.maxHp || mon.hp) + 1;
+  let player = state.players[at];
+  if (manual) {
+    if (mon.coatOn) return note(state, "Siêu giáp đã tự bọc mỗi lượt.");
+    const paid = pay(player, COAT_COST);
+    if (!paid) return note(state, `Cần ${COAT_COST} gem.`);
+    player = paid;
+  }
   const layers = [...(mon.coat ?? []), COAT_TURNS];
   const body: FieldMon = {
     ...mon,
-    dim: true,
     def: mon.def + 1,
     mdef: mon.mdef + 1,
-    maxHp: cap,
-    hp: mon.hp + 1,
-    raised: markRaised(mon, { def: 1, mdef: 1, hp: 1 }),
+    raised: markRaised(mon, { def: 1, mdef: 1 }),
     coat: layers,
+    coatOn: true,
   };
   const next = patch(state, at, { ...player, field: player.field.map((unit) => (unit?.uid === mon.uid ? body : unit)) as Player["field"] });
   const name = castName(mon.cardId, skillIndex);
-  const noted = note(next, `${name}: ${cardOf(mon).name} bọc thêm 1 lớp giáp, +1 thủ, +1 thủ phép, +1 máu tối đa trong ${COAT_TURNS} lượt (đang có ${layers.length} lớp).`, "heal");
+  const noted = note(next, `${name}: ${cardOf(mon).name} bọc thêm 1 lớp giáp, +1 thủ, +1 thủ phép trong ${COAT_TURNS} lượt (đang có ${layers.length} lớp).`, "heal");
   return { ...noted, mends: [...(noted.mends ?? []), { uid: mon.uid, n: 0 }] };
 }
 
-function castVolt(state: Duel, side: Side, mon: FieldMon, targetUid: string | null, skillIndex: number): Duel {
-  if (!canTargetFoe(state)) return note(state, "Lượt đầu không được nhắm đối thủ.");
-  const foe = (1 - side) as Side;
-  const target = state.players[foe].field.find((unit) => unit?.uid === targetUid && unit.hp > 0) ?? null;
-  if (!target) return note(state, "Chọn một quái đối thủ.");
-  const you = state.players[side];
-  const yourField = you.field.map((unit) => (unit?.uid === mon.uid ? { ...unit, dim: true } : unit));
-  let next = patch(state, side, { ...you, field: yourField as Player["field"] });
-  const them = next.players[foe];
-  const real = shuntUid(them.field, target.uid) ?? target.uid;
-  const victim = them.field.find((unit) => unit?.uid === real) ?? target;
-  const amount = Math.max(0, mon.atk) + (mon.skillUp ?? 0);
-  const dealt = spellLanded(victim, amount, them.field, mon);
-  const hurtMon = damageSpell(victim, amount, them.field, mon);
-  next = patch(next, foe, settleCocoon(dropDead({ ...them, field: them.field.map((unit) => (unit?.uid === real ? hurtMon : unit)) })));
-  const name = castName(mon.cardId, skillIndex);
-  const noted = note(next, `${name} gây ${dealt} sát thương phép lên ${cardOf(victim).name}.`, "spell");
-  return { ...noted, skill: { id: mon.cardId, index: skillIndex, aim: real, hits: [real], vols: [dealt] } };
-}
-
 /**
- * Tự kích Siêu giáp (chủ game 06/12): hết lượt chung, Giáp thú địa lôi chưa hành động (không đánh, skill, chặn, Trả đòn,
- * chưa tự bấm Siêu giáp) và còn dùng được skill thì tự bọc 1 lớp, y như người chơi bấm. Chạy trước `coatTick` nên lớp mới
- * bớt luôn 1 lượt lúc chuyển lượt. Choáng, khoá, Cấm, Giải giới, trong mũ, đang khoá dung hợp thì không kích.
+ * Tự bọc Siêu giáp (chủ game 07/12): đầu mỗi lượt chung, Giáp thú địa lôi đã bấm Siêu giáp ít nhất 1 lần tự bọc thêm
+ * 1 lớp, 0 mana, không tính hành động. Choáng, khoá, Cấm, Giải giới, trong mũ thì không kích.
  */
 function coatIdle(mon: FieldMon | null): mon is FieldMon {
   return Boolean(
-    mon && mon.cardId === GIAP && mon.hp > 0 && !mon.copy && !mon.dim && !mon.used && !mon.cage && !numb(mon) && !barred(mon) && mon.stun <= 0 && (mon.path ?? 0) === 0 && mon.fuseRest == null,
+    mon && mon.cardId === GIAP && mon.coatOn && mon.hp > 0 && !mon.copy && !mon.cage && !mon.capped && !numb(mon) && !barred(mon) && mon.stun <= 0 && (mon.path ?? 0) === 0,
   );
 }
 
@@ -17869,28 +17871,74 @@ function autoCoat(state: Duel): Duel {
       if (!coatIdle(mon)) continue;
       const live = next.players[side].field.find((unit) => unit?.uid === mon.uid) ?? null;
       if (!coatIdle(live)) continue;
-      next = castCoat(next, live, 0);
+      next = castCoat(next, live, 0, false);
       flashMon(live.uid);
     }
   }
   return next;
 }
 
-/** Giáp thú địa lôi vừa ra đòn tấn công (đánh thường, skill, trả đòn; Siêu giáp không tính): mất hết công tích điện. */
-function voltSpend(state: Duel, pending: Pending, striker: string | null): Duel {
-  if (!striker || !pending) return state;
-  const side = ownerSide(state, striker);
-  if (side === null) return state;
-  const player = state.players[side];
-  const mon = player.field.find((unit) => unit?.uid === striker) ?? null;
-  if (!mon || mon.cardId !== GIAP || (mon.volt ?? 0) <= 0) return state;
-  if (pending.kind === "beam" && (pending.index ?? 0) === 0) return state;
-  return patch(state, side, { ...player, field: player.field.map((unit) => (unit?.uid === striker ? voltOff(unit) : unit)) as Player["field"] });
+/** Không còn dùng (Giáp thú địa lôi không tấn công từ 07/12); giữ chỗ gọi cũ trong `rhinoGuarded`. */
+function voltSpend(state: Duel, _pending: Pending, _striker: string | null): Duel {
+  return state;
 }
 
-/** Hết lượt chung: lớp Siêu giáp bớt 1 lượt, lớp hết hạn tan (+1 mana vào mộ mana mỗi lớp); Tích điện +1 công và +1 mỗi lớp tan. */
+/**
+ * Phóng điện: `total` sát thương phép rải đều lên quái địch còn sống (kể cả ẩn mình), mỗi lần 1 điểm theo vòng ngẫu
+ * nhiên; quái mà phần đã rải đủ giết thì không rải thêm. Không còn quái nào cần thì phần dư vào người chơi địch.
+ * Mỗi quái chịu phần của mình một lần (trừ thủ phép một lần). Không chặn được.
+ */
+function voltBurst(state: Duel, side: Side, uid: string, total: number): Duel {
+  const foe = (1 - side) as Side;
+  const mon = state.players[side].field.find((unit) => unit?.uid === uid) ?? null;
+  if (!mon) return state;
+  const them = state.players[foe];
+  const order = shuffle(them.field.filter((unit): unit is FieldMon => Boolean(unit && unit.hp > 0)));
+  const share = new Map<string, number>();
+  let face = 0;
+  let turn = 0;
+  for (let point = 0; point < total; point += 1) {
+    let placed = false;
+    for (let step = 0; step < order.length; step += 1) {
+      const target = order[(turn + step) % order.length];
+      const now = share.get(target.uid) ?? 0;
+      if (now > 0 && spellLanded(target, now, them.field, mon) >= target.hp) continue;
+      share.set(target.uid, now + 1);
+      turn = (turn + step + 1) % order.length;
+      placed = true;
+      break;
+    }
+    if (!placed) face += 1;
+  }
+  const hits: Array<{ uid: string | null; n: number }> = [];
+  const rows: Array<{ name: string; bits: string }> = [];
+  const field = them.field.map((unit) => {
+    const n = unit ? share.get(unit.uid) ?? 0 : 0;
+    if (!unit || n <= 0) return unit;
+    const after = damageSpell(unit, n, them.field, mon);
+    const lost = Math.max(0, unit.hp - after.hp);
+    hits.push({ uid: unit.uid, n: lost });
+    rows.push({ name: shadeHidden(unit) ? "quái thú ẩn mình" : cardOf(unit).name, bits: `${lost} sát thương phép` });
+    return after;
+  }) as Player["field"];
+  let next = patch(state, foe, settleCocoon(dropDead({ ...them, field, hp: them.hp - face })));
+  if (face > 0) {
+    hits.push({ uid: null, n: face });
+    rows.push({ name: "người chơi", bits: `${face} sát thương phép` });
+  }
+  const owner = next.players[side];
+  next = patch(next, side, { ...owner, field: owner.field.map((unit) => (unit?.uid === uid ? voltOff(unit) : unit)) as Player["field"] });
+  flashMon(uid);
+  const line = aimNotice("Phóng điện", rows) ?? `${cardOf(mon).name} phóng điện.`;
+  next = note(next, line, "spell");
+  return checkWinner({ ...next, voltBurst: { seq: (state.voltBurst?.seq ?? 0) + 1, side, uid, hits } });
+}
+
+/** Hết lượt chung: lớp Siêu giáp bớt 1 lượt, lớp hết hạn tan (+1 mana mộ, +1 tích điện mỗi lớp); Tích điện +1 công;
+ *  đủ 5 tích điện thì phóng điện; rồi Giáp đã bấm Siêu giáp tự bọc lớp mới. */
 function coatTick(state: Duel): Duel {
   let next = state;
+  const bursts: Array<{ side: Side; uid: string }> = [];
   for (const side of [0, 1] as const) {
     const player = next.players[side];
     if (!player.field.some((mon) => mon && mon.hp > 0 && mon.cardId === GIAP)) continue;
@@ -17905,6 +17953,7 @@ function coatTick(state: Duel): Duel {
       if (gone > 0) gifts.push({ owner: (mon.abroad ?? side) as Side, n: gone * COAT_MANA });
       const gain = 1 + gone;
       body = { ...body, atk: body.atk + gain, volt: (body.volt ?? 0) + gain, raised: markRaised(body, { atk: gain }) };
+      if ((body.volt ?? 0) >= VOLT_BURST) bursts.push({ side, uid: mon.uid });
       flashMon(mon.uid);
       return body;
     }) as Player["field"];
@@ -17916,7 +17965,12 @@ function coatTick(state: Duel): Duel {
       next = pingStars(patch(next, gift.owner, granted), gift.owner, before, granted.stars);
     }
   }
-  return next;
+  for (const burst of bursts) {
+    if (next.winner !== null) break;
+    const live = next.players[burst.side].field.find((unit) => unit?.uid === burst.uid && unit.hp > 0);
+    if (live) next = voltBurst(next, burst.side, burst.uid, VOLT_BURST);
+  }
+  return autoCoat(next);
 }
 
 /**
