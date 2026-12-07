@@ -1334,6 +1334,7 @@ export const PENDING_NOTES: string[] = [
   "Cổng không gian GX-01: lần đầu vào trận với một bộ bài mới, sau khi rút các lá đầu sẽ hiện lá này giữa sân cùng chữ mô tả để bạn đọc, bấm Có khi đã nắm rõ luật thì mới rút lá bài đầu tiên; bộ bài khác dưới 15% số lá so với bộ đã xem thì không hiện lại. Khoá không gian L-03 sửa lại từ L-05.",
   "Sửa lỗi sát thương gây ra bị tính thiếu khi đánh quá máu: ví dụ Tê giác bé con 2 công đánh quái thú còn 1 máu nay tính đủ 2 sát thương cho tiến hoá. Thông báo Trả đòn và các đòn khác cũng ghi đủ số.",
   "Kiếm sĩ tiên tộc đổi skill, nay là 3 sao, 1 mana, 3 công, 0 thủ, 1 thủ phép, 3 máu: bỏ Phẫn nộ và Kiếm hấp thụ linh hồn, thêm Kiếm tiên. Sau khi ra đòn, sát thương gây ra chuyển thành hồi máu cho 1 quái thú đồng minh mất máu nhiều nhất, hoặc người chơi, tối đa 3 máu. Hồi máu dư thành công cho đòn đánh kế tiếp.",
+  "Bỏ các nhãn Mới, Tăng, Giảm trên mặt lá bài.",
 ];
 
 function remarkOf(notes: string[]) {
