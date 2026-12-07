@@ -1994,7 +1994,7 @@ function damageShot(cardId: string, index: number) {
 }
 
 function faceSkill(id: string, index: number) {
-  return id === CATAPULT || isHexer(id) || id === "mat-do-tan-pha" || id === "may-nem-bom-hinh-nhen" || id === "ma-dao-si" || id === "rong-ac-ma" || id === "rong-con" || id === "rong-ngan-tuoi" || id === "sua-hut-ma-phap" || id === "con-thinh-no-cua-hai-vuong" || (id === "rong-phun-hoa-cau" && index === 1) || (id === "ga-he-dang-so" && index === 1) || (id === "may-quay-thuong" && index === 1);
+  return (id === CATAPULT && index === 0) || isHexer(id) || id === "mat-do-tan-pha" || id === "may-nem-bom-hinh-nhen" || id === "ma-dao-si" || id === "rong-ac-ma" || id === "rong-con" || id === "rong-ngan-tuoi" || id === "sua-hut-ma-phap" || id === "con-thinh-no-cua-hai-vuong" || (id === "rong-phun-hoa-cau" && index === 1) || (id === "ga-he-dang-so" && index === 1) || (id === "may-quay-thuong" && index === 1);
 }
 
 function skillChoices(text: string): string[] {
@@ -6446,7 +6446,7 @@ function PlayPage() {
       return keys;
     }
     // Pháo kích (chủ game 23/11): bước 1 là mục tiêu (quái địch, người chơi; lá tường thành bấm thẳng vào lá), bước 2 là đạn.
-    if (card.id === CATAPULT) {
+    if (card.id === CATAPULT && slide.index === 0) {
       each(foeSide, (mon) => mon.hp > 0);
       keys.add("face");
       return keys;
@@ -7492,7 +7492,7 @@ function PlayPage() {
 
   /** Pháo kích của Rùa máy bắn đá đang chọn mục tiêu hoặc đạn. */
   function shelling(): boolean {
-    return Boolean(duel && aim?.kind === "skill" && fieldMon(duel, aim.uid)?.cardId === CATAPULT);
+    return Boolean(duel && aim?.kind === "skill" && aim.index === 0 && fieldMon(duel, aim.uid)?.cardId === CATAPULT);
   }
 
   /**

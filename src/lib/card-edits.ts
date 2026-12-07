@@ -55,7 +55,10 @@ export const MONSTER_CHIPS: Record<string, ChipDef[]> = {
   "hoa-an-thit-nguoi": [{ key: "bite", label: "Hấp thụ", tone: "y" }],
   "thuong-quan-long": [{ key: "spin", label: "Cò quay", tone: "y" }],
   "nang-va-gio": [{ key: "sun", label: "Nắng ấm lên", tone: "y" }],
-  "rua-may-ban-da": [{ key: "shell", label: "Pháo kích", tone: "y" }],
+  "rua-may-ban-da": [
+    { key: "shell", label: "Pháo kích", tone: "y" },
+    { key: "rock", label: "Vo đá", tone: "y" },
+  ],
   "may-nem-bom-hinh-nhen": [{ key: "bomb", label: "Súng phóng lựu", tone: "y" }],
   "may-quay-thuong": [
     { key: "reel", label: "Quay thưởng", tone: "y" },
@@ -197,6 +200,8 @@ const STALE_SKILLS: Array<[string, string]> = [
   ["lang-nha-bac", "(phép chậm): 2 mana"],
   ["lang-nha-bac", "(phép chậm): 1 mana"],
   ["lang-nha-bac", "Lưu ý: Công tăng thêm"],
+  // Rùa máy bắn đá (07/12): Pháo kích bỏ mana, thêm Vo đá.
+  ["rua-may-ban-da", "1 mana, dùng 1 quái thú đang trên sân"],
   // Thang sao mới (06/12): chữ cũ ghi số sao cũ.
   ["phu-thuy-thoi-gian", "Đồng minh (1-2 sao) tăng 35% chỉ số"],
   ["dau-si-bo-tot", "Quái 1-2 sao cho 2 điểm, 3 sao cho 3, 4 sao cho 4"],

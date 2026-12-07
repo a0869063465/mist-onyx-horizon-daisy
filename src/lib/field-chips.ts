@@ -1,5 +1,5 @@
 import { chipLabel } from "@/lib/card-edits";
-import { skillManaCost } from "@/lib/duel";
+import { CATAPULT_COST, rockCost, skillManaCost } from "@/lib/duel";
 
 export type FieldBindCtx = {
   cardId: string;
@@ -41,7 +41,8 @@ const ROWS: Row[] = [
   { ids: ["thuong-quan-long"], key: "spin", cast: "declare", skill: 0, gate: pay(1) },
   { ids: ["nang-va-gio"], key: "sun", cast: "declare", skill: 0, gate: pay(2) },
   // Pháo kích: cần 1 quái thú khác của mình trên sân làm đạn (sân 6 ô, còn trống nhiều nhất 4 ô).
-  { ids: ["rua-may-ban-da"], key: "shell", cast: "aim", skill: 0, gate: (ctx) => ctx.afford(skillManaCost(ctx.cardId, 1)) && ctx.room <= 4 },
+  { ids: ["rua-may-ban-da"], key: "shell", cast: "aim", skill: 0, gate: (ctx) => ctx.afford(CATAPULT_COST) && ctx.room <= 4 },
+  { ids: ["rua-may-ban-da"], key: "rock", cast: "self", skill: 1, gate: (ctx) => ctx.afford(rockCost()) && ctx.room > 0 },
   { ids: ["may-nem-bom-hinh-nhen"], key: "bomb", cast: "aim", skill: 0, gate: pay(1) },
   { ids: ["rong-con", "rong-ngan-tuoi"], key: "breath", cast: "aim", skill: 0, gate: pay(1) },
   { ids: ["phu-thuy-ti-hon", "phu-thuy-tap-su", "phu-thuy-bac-thay"], key: "hex", cast: "aim", skill: 0, gate: orb(1) },

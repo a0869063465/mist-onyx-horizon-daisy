@@ -128,6 +128,9 @@ function lines(at: SkillAt): string[] {
       const base = num(t, /gây\s*(\d+)\s*sát thương phép/, 5) + (wet ? num(t, /nhận thêm\s*(\d+)/, 2) : 0);
       return [deal(blow(mon, spellOnly(base))), ...(wet ? ["Lan sang kẻ địch khác đang ẩm ướt"] : [])];
     }
+    // Dòng tóm tắt Vo đá: chủ game ĐÃ DUYỆT (07/12). Pháo kích chưa có dòng (để trống như trước).
+    case "rua-may-ban-da":
+      return name === "Vo đá" ? ["Tạo ra 1 Hộ vệ đá ở hàng trước"] : [];
     // Dòng tóm tắt Hắc hoả: Claude viết, CHỜ chủ game duyệt (03/12).
     case "rong-doi-quy":
       return [deal(blow(mon, spellOnly(num(t, /gây\s*(\d+)\s*sát thương phép lập tức/, 2)))), "Rồi mỗi lượt thiêu đốt thêm 1 sát thương phép", "Thủ phép chặn hết thì mất vĩnh viễn 1 thủ phép", "Cháy đến khi gục hoặc bị giải trừ"];
