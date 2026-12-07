@@ -361,7 +361,7 @@ function skillMoves(state: Duel, mon: FieldMon, list: Move[]) {
     aim: (index) => aims.push(index),
     cast: (index) => selfs.push(index),
     declare: (index) => declares.push(index),
-    spent: [...(mon.shed ?? []), ...(mon.mult ? ["mult"] : [])],
+    spent: [...(mon.shed ?? []), ...(mon.mult ? ["mult"] : []), ...(mon.coatOn ? ["coat"] : [])],
     room,
   })) chip.go();
   const id = card.id;

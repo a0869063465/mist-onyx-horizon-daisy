@@ -12155,7 +12155,7 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
       aim: aimSkill,
       cast: (index) => apply(useSkill(duel, uid, null, index)),
       declare: (index) => apply(declareSkill(duel, uid, null, index)),
-      spent: [...(mon.shed ?? []), ...(mon.mult ? ["mult"] : [])],
+      spent: [...(mon.shed ?? []), ...(mon.mult ? ["mult"] : []), ...(mon.coatOn ? ["coat"] : [])],
       room: empty,
     })) {
       if (!sword && harmSkill(card.id, chip.skill)) continue;

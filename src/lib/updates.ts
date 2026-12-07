@@ -1338,6 +1338,7 @@ export const PENDING_NOTES: string[] = [
   "Lang Nha Bạc: Thủ lĩnh chỉ còn tốn 1 mana, trả ngay lúc xác nhận dùng skill. Bị Hấp thụ ma pháp hoá giải thì vẫn mất mana.",
   "Pháo kích và Dòng chảy thời gian trả mana ngay lúc xác nhận dùng skill. Bị Hấp thụ ma pháp hoá giải hoặc Pháo kích mất đạn thì vẫn mất mana.",
   "Tiểu quỷ có sừng tăng công từ 2 lên 3. Sửa lỗi bảng thông tin không hiện skill Hung hăng.",
+  "Giáp thú địa lôi giảm xuống 1 mana. Siêu giáp bấm tay một lần (1 mana), sau đó tự bọc giáp mỗi lượt, không còn +1 máu tối đa. Tích điện thành nội tại: quái đánh tay vào nó bị giật điện phép, đủ 5 tích điện thì phóng 5 sát thương phép rải khắp quái đối thủ.",
 ];
 
 function remarkOf(notes: string[]) {
