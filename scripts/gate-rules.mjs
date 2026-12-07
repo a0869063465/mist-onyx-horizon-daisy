@@ -50,7 +50,7 @@ test("Mở cổng cuối lượt chung: bỏ hết tay về xấp, rút lại đ
   assert.equal(ids(next.players[0]).length, n, next.log.at(-1));
   assert.equal(total(next.players[0]), before, "không mất/thêm lá");
   assert.deepEqual(ids(next.players[1]), foeHand, "đối thủ không bị đụng");
-  assert.deepEqual(next.gateOpen?.sides, [{ side: 0, n }]);
+  assert.deepEqual(next.gateOpen?.sides.map(({ side, n }) => ({ side, n })), [{ side: 0, n }]);
   assert.ok(next.log.some((line) => line.includes("Mở cổng")));
 });
 
@@ -103,7 +103,7 @@ test("Lá phép do quái tạo (Harpie, Long thần) không bị bỏ, không t�
   const n = ids(s.players[0]).length - 2;
   const next = endRound(s);
   assert.ok(next.players[0].hand.includes(wile) && next.players[0].hand.includes(D.DRAGON_TRANSFORM));
-  assert.deepEqual(next.gateOpen?.sides, [{ side: 0, n }]);
+  assert.deepEqual(next.gateOpen?.sides.map(({ side, n }) => ({ side, n })), [{ side: 0, n }]);
   assert.equal(D.gateLockable(next, 0, wile), false, "lá do quái tạo không cần khoá");
 });
 
