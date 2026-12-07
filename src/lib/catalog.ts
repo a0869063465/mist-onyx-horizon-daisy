@@ -676,7 +676,7 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Lang Nha Bạc",
     "stars": 2,
     "gems": 0,
-    "skill": "__**Trăng tròn**__\n(nội tại): khi lao lên tấn công thì tiêu hao 1 mana, tăng công cho chính nó thêm 2 trong 3 lượt. Quái đồng minh có công thấp hơn nó được +1 công.\n\n__**Thủ lĩnh**__\n(phép chậm): 2 mana, gọi ra 2 Sói con (ưu tiên hàng trước).\nKhi đó dùng Trăng tròn trong cùng lượt thì không tốn thêm mana.",
+    "skill": "__**Trăng tròn**__\n(nội tại): khi lao lên tấn công, tăng công cho chính nó thêm 2. Quái đồng minh có công thấp hơn nó được +1 công.\n\nLưu ý: Công tăng thêm của Trăng tròn chỉ có tác dụng trong lượt đó.\n\n__**Thủ lĩnh**__\n(phép chậm): 1 mana, gọi ra 2 Sói con (ưu tiên hàng trước).",
     "atk": 2,
     "def": 0,
     "mdef": 0,
