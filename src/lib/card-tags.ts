@@ -80,15 +80,17 @@ TAGGED_SKILLS["Tiểu quỷ tinh nghịch"] = {
 TAGGED_SKILLS["Giáp thú địa lôi"] = {
   "Siêu giáp": {
     lines: [
-      "{act|Bọc} {ally|người chơi} 1 lớp giáp tăng {def|1 phòng ngự} và {hp|1 máu tối đa} {turn|trong 3 lượt}.",
-      "{turn|Khi mỗi lớp giáp hết thời gian và tiêu biến}, {mana|tăng 2 mana} trong {place|mộ bài} của {ally|người chơi}.",
+      "{act|Tiêu hao} {mana|1 mana}, {act|bọc} {ally|người chơi} 1 lớp giáp tăng {def|1 phòng ngự} {turn|trong 3 lượt}.",
+      "Từ {turn|lần thứ 2}, {turn|mỗi lượt} {act|tự động bọc} thêm, {mana|không tốn mana}.",
+      "{turn|Khi mỗi lớp giáp hết thời gian và tiêu biến}, {mana|tăng 1 mana} trong {place|mộ bài} của {ally|người chơi} và {act|tích điện}.",
     ],
   },
   "Tích điện": {
     lines: [
-      "Khi {turn|hết lượt} và mỗi lớp siêu giáp tan biến, {mon|Giáp thú địa lôi} {act|tích điện} tăng {turn|1 công}.",
-      "Ta có thể {act|tạo} đòn tích điện {skill|gây sát thương phép} bằng {turn|công hiện tại} vào 1 mục tiêu.",
-      "Sau khi {atk|tấn công}, tất cả {turn|cộng dồn} sẽ biến mất.",
+      "Khi {turn|hết lượt}, {mon|quái thú} {act|tích điện} tăng {turn|1 công}.",
+      "Bản thân {mon|quái thú} {blood|không thể tấn công}, nhưng {foe|quái thú} {atk|đánh tay} vào nó bị {skill|giật điện} với {skill|sát thương phép} bằng {turn|công của nó}.",
+      "Khi tích đủ {turn|5 công}, nó tự động {act|phóng điện}, gây {skill|5 sát thương phép} rải khắp {foe|quái thú địch}.",
+      "Lưu ý: Sau khi {act|phóng điện}, toàn bộ {turn|công tích điện} biến mất.",
     ],
   },
 };

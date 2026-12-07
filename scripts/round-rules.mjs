@@ -1229,13 +1229,13 @@ test("luật 0.2: Vãy phá giáp trừ 2 thủ TRƯỚC rồi mới tính sát 
   assert.equal(at(done, 1, 0).hp, 7, `4 công vào thủ 3 - 2 = 1 → 3 sát thương | ${done.live}`);
 });
 
-test("luật 0.2: Hoả cầu giảm 1 thủ phép TRƯỚC rồi mới gây sát thương phép", () => {
-  let s = board({ 0: ["rong-phun-hoa-cau"] }, { 0: ["khong-lo-mot-mat", { atk: 0, def: 0, mdef: 2, hp: 10, maxHp: 10 }] });
+test("luật 0.2: Hoả cầu giảm 2 thủ phép TRƯỚC rồi mới gây sát thương phép (chủ game 07/12: 2 thủ phép, 2 sát thương)", () => {
+  let s = board({ 0: ["rong-phun-hoa-cau"] }, { 0: ["khong-lo-mot-mat", { atk: 0, def: 0, mdef: 3, hp: 10, maxHp: 10 }] });
   s = { ...s, players: s.players.map((p) => ({ ...p, orb: 3 })) };
   let next = D.useSkill(s, uid(s, 0, 0), uid(s, 1, 0), 1);
   for (let i = 0; i < 3 && next.step === "respond"; i++) next = D.passResponse(next);
   assert.equal(at(next, 1, 0).mdef, 1, next.live);
-  assert.equal(at(next, 1, 0).hp, 8, `3 phép vào thủ phép 2 - 1 = 1 → 2 sát thương | ${next.live}`);
+  assert.equal(at(next, 1, 0).hp, 9, `2 phép vào thủ phép 3 - 2 = 1 → 1 sát thương | ${next.live}`);
 });
 
 const FOG = (s, side) => ({ ...s, players: s.players.map((p, i) => (i === side ? { ...p, env: H.FOG_ENV } : p)) });
@@ -2179,7 +2179,7 @@ test("Song sát (25/11): đáp lại trong chuỗi, nổ trước đòn đang ch
   assert.equal(at(eat, 1, 0).hp, 20, eat.live);
 });
 
-test("Pháo kích (23/11): skill chậm; nổ thì quái làm đạn mất, 65% máu hiện tại + sao chuẩn lên quái/người chơi, phá lá tường thành; trả 1 mana lúc xác nhận (chủ game 07/12), đạn mất trước thì huỷ nhưng vẫn mất mana, bị Hấp thụ ma pháp nuốt cũng mất", () => {
+test("Pháo kích (23/11): skill chậm; nổ thì quái làm đạn mất, 65% máu hiện tại + sao chuẩn lên quái/người chơi, phá lá tường thành; 0 mana (chủ game 07/12), đạn mất trước thì huỷ, bị Hấp thụ ma pháp nuốt thì không nổ", () => {
   const make = () => {
     let s = board({ 0: ["rua-may-ban-da", { hp: 3, maxHp: 3 }], 1: ["rong-con", { hp: 5, maxHp: 5 }], 3: ["may-chem", { hp: 2, maxHp: 2 }] }, { 0: ["khong-lo-mot-mat", { hp: 10, maxHp: 10, def: 5 }] });
     return { ...s, players: s.players.map((p) => ({ ...p, orb: 3, flask: 0 })) };
@@ -2189,14 +2189,14 @@ test("Pháo kích (23/11): skill chậm; nổ thì quái làm đạn mất, 65% 
   const shell = uid(s, 0, 1);
   const queued = D.useSkill(s, uid(s, 0, 0), uid(s, 1, 0), 0, true, shell);
   assert.equal(queued.step, "respond", queued.live);
-  assert.equal(queued.players[0].orb, 2, "trả 1 mana lúc xác nhận");
+  assert.equal(queued.players[0].orb, 3, "Pháo kích 0 mana");
   assert.match(D.assignBlock(queued, uid(s, 1, 0)).live, /không chặn được/);
   const done = D.passResponse(queued);
   const blow = Math.round(5 * 0.65) + 1;
   assert.equal(D.catapultDamage(at(s, 0, 1)), blow, "65% máu hiện tại (5) làm tròn + 1 sao");
   assert.equal(at(done, 1, 0).hp, 10 - blow, `Khổng lồ mất ${blow} dù thủ 5 | ${done.live}`);
   assert.equal(at(done, 0, 1), null, "đạn mất");
-  assert.equal(done.players[0].orb, 2, "nổ không trừ thêm");
+  assert.equal(done.players[0].orb, 3, "nổ không trừ mana");
   assert.ok(done.boom?.from?.[shell], "hiệu ứng biết con rùa");
   // Bắn người chơi: đạn Máy chém máu 2 (1 sao) → làm tròn(1,3) + 1 = 2 chuẩn.
   s = make();
@@ -2215,7 +2215,7 @@ test("Pháo kích (23/11): skill chậm; nổ thì quái làm đạn mất, 65% 
   const gone = { ...waiting, players: waiting.players.map((p, i) => (i === 0 ? { ...p, field: p.field.map((m) => (m?.uid === shell ? null : m)) } : p)) };
   const cancelled = D.passResponse(gone);
   assert.equal(at(cancelled, 1, 0).hp, 10, cancelled.live);
-  assert.equal(cancelled.players[0].orb, 2, "vẫn mất mana");
+  assert.equal(cancelled.players[0].orb, 3, "không tốn mana");
   assert.match(cancelled.live, /Pháo kích bị huỷ/);
   // Bị Hấp thụ ma pháp nuốt: không nổ, vẫn mất mana.
   s = make();
@@ -2224,7 +2224,7 @@ test("Pháo kích (23/11): skill chậm; nổ thì quái làm đạn mất, 65% 
   assert.equal(eaten.step, "main", eaten.live);
   assert.equal(at(eaten, 1, 0).hp, 10);
   assert.ok(at(eaten, 0, 1), "đạn còn");
-  assert.equal(eaten.players[0].orb, 2, "vẫn mất mana");
+  assert.equal(eaten.players[0].orb, 3, "không tốn mana");
   // Không có đạn thì không lên hàng chờ.
   assert.notEqual(D.useSkill(make(), uid(s, 0, 0), uid(s, 1, 0), 0, true, null).step, "respond");
 });
@@ -3475,11 +3475,11 @@ test("Hung hăng (Tiểu quỷ có sừng): ra đòn lần 1 nhận lớp tạm,
   s = { ...s, players: s.players.map((p) => ({ ...p, orb: 3, flask: 0 })) };
   const one = D.passResponse(D.attackFace(s, uid(s, 0, 0)));
   const a = at(one, 0, 0);
-  assert.deepEqual([a.atk, a.maxHp, a.hp, a.rage], [3, 3, 3, 3], one.live);
+  assert.deepEqual([a.atk, a.maxHp, a.hp, a.rage], [4, 3, 3, 3], one.live);
   let again = { ...one, turn: 0, step: "main", players: one.players.map((p, i) => (i === 0 ? { ...p, orb: 3, flask: 0, field: p.field.map((m) => (m ? { ...m, dim: false, used: false } : m)) } : p)) };
   const two = D.passResponse(D.attackFace(again, uid(again, 0, 0)));
   const b = at(two, 0, 0);
-  assert.deepEqual([b.atk, b.maxHp, b.hp, b.rage ?? null, b.rageGem ?? null], [3, 3, 3, null, null], two.live);
+  assert.deepEqual([b.atk, b.maxHp, b.hp, b.rage ?? null, b.rageGem ?? null], [4, 3, 3, null, null], two.live);
   assert.equal(two.players[0].orb, 3);
   assert.equal(two.players[0].flask, 1, "cầu đầy thì mana vào bình");
   assert.match(two.live, /Hung hăng/);
@@ -3490,10 +3490,10 @@ test("Hung hăng (Tiểu quỷ có sừng): ra đòn lần 1 nhận lớp tạm,
 });
 
 test("Hung hăng: lớp tạm hết 3 lượt thì mất (máu tối đa -1, máu hiện tại không vượt); bị đánh mà đánh trả cũng tính", () => {
-  let s = board({ 0: [D.HORN_IMP, { rage: 1, atk: 3, maxHp: 3, hp: 3 }] }, {});
+  let s = board({ 0: [D.HORN_IMP, { rage: 1, atk: 4, maxHp: 3, hp: 3 }] }, {});
   const after = closeRound(closeRound(closeRound(s)));
   const m = at(after, 0, 0);
-  assert.deepEqual([m.atk, m.maxHp, m.hp, m.rage ?? null], [2, 2, 2, null]);
+  assert.deepEqual([m.atk, m.maxHp, m.hp, m.rage ?? null], [3, 2, 2, null]);
   let hurt = board({ 0: [D.HORN_IMP, { rage: 3, atk: 3, maxHp: 3, hp: 1 }] }, {});
   const h = at(closeRound(closeRound(closeRound(hurt))), 0, 0);
   assert.deepEqual([h.maxHp, h.hp], [2, 1], "máu hiện tại không liên quan");
@@ -3503,7 +3503,7 @@ test("Hung hăng: lớp tạm hết 3 lượt thì mất (máu tối đa -1, má
   assert.equal(asked.counterAsk?.uid, uid(d, 1, 0), asked.live);
   const hit = D.pickCounter(asked, "phys");
   const imp = at(hit, 1, 0);
-  assert.deepEqual([imp.atk, imp.maxHp, imp.rage], [3, 3, 3], hit.live);
+  assert.deepEqual([imp.atk, imp.maxHp, imp.rage], [4, 3, 3], hit.live);
 });
 
 test("Bí kíp ma thuật (03/12): ngoài giao tranh 0 mana, +3 sát thương phép vào skill gây sát thương kế tiếp, hạ mục tiêu thì rút 1 lá, độ bền 2 lần", () => {

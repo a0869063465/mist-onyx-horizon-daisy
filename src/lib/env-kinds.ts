@@ -43,7 +43,7 @@ export const ENV_KINDS: Record<string, string[]> = {
     "the-than-cua-shien",
   ],
   // Đất đá
-  "dat-da": ["linh-chien-da-khong-lo", "khung-long-vay-kiem", "mo-voi-ma-mut", "khong-lo-mot-mat", "khong-lo-mac-giap", "khong-lo-thu-linh"],
+  "dat-da": ["linh-chien-da-khong-lo", "khung-long-vay-kiem", "mo-voi-ma-mut", "khong-lo-mot-mat", "khong-lo-mac-giap", "khong-lo-thu-linh", "ho-ve-da"],
   // Chim chóc và rồng
   nui: ["dieu-long-nho", "rong-doi-quy", "rong-phun-hoa-cau", "rong-boc-trung", "rong-con", "rong-ngan-tuoi", "loi-nguyen-cua-rong", "my-dieu-nhan", "chi-em-harpie", "harpie-chi-ca", "harpie-chi-thu", "harpie-em-ut", "nu-chua-dieu-nhan", "mat-xanh-huy-diet"],
   // Thú rừng và côn trùng

@@ -3771,6 +3771,1039 @@ button.trail-dot.is-on {
   background: color-mix(in srgb, #ff4f93 28%, #120c08);
   border-color: #ff4f93;
 }
+.ink-skill {
+  color: #3ec6ff;
+}
+.banner b.ink-mana, .update-list b.ink-mana, .update-remark b.ink-mana {
+  color: #9ef4ff;
+}
+.banner b.ink-atk, .update-list b.ink-atk, .update-remark b.ink-atk {
+  color: #ff4d4d;
+}
+.banner b.ink-phys, .update-list b.ink-phys, .update-remark b.ink-phys {
+  color: #ffe14a;
+}
+.banner b.ink-mag, .update-list b.ink-mag, .update-remark b.ink-mag, :is(.msheet-desc, .msheet-brief) b.ink-mag, .mm-say b.ink-mag { color: #ee5bff; }
+.banner b.ink-ward, .update-list b.ink-ward, .update-remark b.ink-ward {
+  color: #c084fc;
+}
+.banner b.ink-tru {
+  color: #d6d6d6;
+}
+.update-list b.ink-sys, .update-remark b.ink-sys {
+  color: #c45656;
+}
+.banner b.ink-star1, .update-list b.ink-star1, .update-remark b.ink-star1 {
+  color: #3ddc6a;
+}
+.banner b.ink-star2, .update-list b.ink-star2, .update-remark b.ink-star2 {
+  color: #ffe14a;
+}
+.banner b.ink-star3, .update-list b.ink-star3, .update-remark b.ink-star3 {
+  color: #ff3b3b;
+}
+.banner b.ink-star4, .update-list b.ink-star4, .update-remark b.ink-star4 {
+  color: #b44dff;
+}
+.actions {
+  right: 0.6%;
+  top: 40%;
+  width: 11%;
+  min-height: 9.2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  z-index: 14;
+}
+.actions.is-spread {
+  inset: 0;
+  width: auto;
+  min-height: 0;
+  pointer-events: none;
+}
+.stage .actions.is-spread > .act.medal-act {
+  position: absolute;
+  margin: calc(var(--medal) / -2) 0 0 calc(var(--medal) / -2);
+  pointer-events: auto;
+}
+.stage .actions.is-spread > .act.is-idle { pointer-events: none; }
+
+.act {
+  min-height: 2.75rem;
+  border: 0;
+  border-radius: 0.7rem;
+  background: var(--color-gold);
+  color: var(--color-gold-ink);
+  font-weight: 800;
+  font-size: 0.72rem;
+}
+.act.ok {
+  background: #2f7dff;
+  color: #fff;
+  border: 0;
+}
+.actions .act.is-draw-mon, .actions .act.is-draw-spell, .actions .act.is-block, .actions .act.is-block-skill, .actions .act.is-end, .actions .act.is-pass {
+  border: 2px solid;
+  border-radius: 0.75rem;
+  font-size: 0.78rem;
+  line-height: 1.15;
+}
+.actions .act.is-draw-mon {
+  background: color-mix(in srgb, #ff8a00 24%, #1a1008);
+  border-color: #ff8a00;
+  color: #ffc27a;
+}
+.actions .act.is-draw-spell {
+  background: color-mix(in srgb, #a855f7 28%, #140818);
+  border-color: #c084fc;
+  color: #e9d5ff;
+}
+.actions .act.is-block {
+  background: color-mix(in srgb, #f5c542 28%, #1a1408);
+  border-color: #f5c542;
+  color: #ffe08a;
+}
+.actions .act.is-block-skill {
+  background: color-mix(in srgb, #ff4d4d 28%, #1a0808);
+  border-color: #ff4d4d;
+  color: #ffd0d0;
+}
+.actions .act.is-end {
+  background: color-mix(in srgb, #ff3b3b 24%, #180808);
+  border-color: #ff4d4d;
+  color: #ffb0b0;
+}
+.actions .act.is-pass {
+  background: color-mix(in srgb, #3aa0ff 24%, #071018);
+  border-color: #4aa8ff;
+  color: #9fd4ff;
+}
+.field-unit {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transition: transform 1.15s cubic-bezier(0.18, 0.7, 0.2, 1);
+}
+.field-unit.is-lunging {
+  filter: drop-shadow(0 14px 10px rgba(0, 0, 0, 0.5));
+}
+.slot.is-lunging {
+  z-index: 12;
+}
+.back-link, .help-btn {
+  top: 0.4rem;
+  min-height: 2.4rem;
+  padding: 0 0.7rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, #071018 72%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+  }
+  color: var(--color-fg);
+  border: 1px solid var(--color-line);
+  font-weight: 700;
+  font-size: 0.75rem;
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+}
+.back-link {
+  left: 0.4rem;
+}
+.help-btn {
+  right: 0.4rem;
+}
+/* Màn ngắn: phần trên bàn bị cắt sát cầu máu/mana, hai nút góc thu nhỏ để khỏi che chúng. */
+.stage.is-play[data-cut] .back-link,
+.stage.is-play[data-cut] .help-btn {
+  top: 0.1rem;
+  min-height: 1.35rem;
+  padding: 0 0.4rem;
+  font-size: 0.55rem;
+  opacity: 0.72;
+}
+.stage.is-play[data-cut] .back-link { left: 0.1rem; }
+.stage.is-play[data-cut] .help-btn { right: 0.1rem; }
+.test-tools {
+  position: absolute;
+  z-index: 14;
+  top: 0.4rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.35rem;
+}
+.test-btn.is-dim {
+  opacity: 0.35;
+}
+.test-btn {
+  position: static;
+  min-height: 2.4rem;
+  padding: 0 0.9rem;
+  border-radius: 999px;
+  border: 0;
+  background: #d0122d;
+  color: #fff;
+  font-weight: 800;
+}
+.test-sheet {
+  width: min(100%, 22rem);
+  max-height: 78%;
+  overflow: auto;
+  display: grid;
+  gap: 0.45rem;
+}
+.test-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  align-items: center;
+}
+.test-row b {
+  flex: 1 1 100%;
+  font-size: 0.92rem;
+}
+.test-row button {
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  color: var(--color-fg);
+  border-radius: 0.55rem;
+  padding: 0.25rem 0.45rem;
+  font-weight: 700;
+}
+.stack-card {
+  left: 30%;
+  top: 40%;
+  width: 28%;
+  z-index: 4;
+  pointer-events: none;
+}
+.toast {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 31%;
+  z-index: 8;
+  text-align: center;
+  background: var(--color-gold);
+  color: var(--color-gold-ink);
+  font-weight: 800;
+  border-radius: 0.7rem;
+  padding: 0.45rem 0.6rem;
+}
+.floaters {
+  inset: 0;
+  pointer-events: none;
+  z-index: 16;
+}
+.floater {
+  position: absolute;
+  font-weight: 800;
+  font-size: 1.6rem;
+  color: var(--color-hp);
+  text-shadow: 0 2px 0 #000;
+  animation: float-up 1.5s ease-out forwards;
+  z-index: 12;
+}
+.floater.heal {
+  color: #7dffe1;
+  z-index: 20;
+}
+.floater.heal::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  width: 3.2rem;
+  height: 3.2rem;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(125, 255, 225, 0.9) 0%, rgba(125, 255, 225, 0.35) 42%, rgba(125, 255, 225, 0) 72%);
+  z-index: -1;
+}
+.spell-burst {
+  position: absolute;
+  left: 16%;
+  right: 20%;
+  top: 40%;
+  z-index: 15;
+  text-align: center;
+  pointer-events: none;
+  animation: burst 1.6s ease-out forwards;
+}
+.spell-burst b {
+  display: inline-block;
+  max-width: 100%;
+  background: var(--color-gold);
+  color: var(--color-gold-ink);
+  border-radius: 0.8rem;
+  padding: 0.4rem 0.65rem;
+  font-weight: 800;
+  font-size: 0.78rem;
+  line-height: 1.3;
+}
+.spell-burst.heal b {
+  background: #3ec6ff;
+  color: #042433;
+}
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background: color-mix(in srgb, #071018 72%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+  }
+}
+.sheet {
+  width: min(100%, 22rem);
+  background: var(--color-surface);
+  color: var(--color-fg);
+  border: 1px solid var(--color-line);
+  border-radius: 1rem;
+  padding: 1.1rem;
+  display: grid;
+  gap: 0.7rem;
+}
+.sheet h2 {
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+.sheet .act, .sheet a.act {
+  width: 100%;
+  min-height: 2.9rem;
+  font-size: 1rem;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  text-decoration: none;
+  padding: 0.55rem 0.85rem;
+  white-space: normal;
+}
+.sheet.is-skill {
+  background: color-mix(in srgb, #d6f25a 18%, #102033);
+  @supports (color: color-mix(in lab, red, red)) {
+    background: color-mix(in srgb, #d6f25a 18%, var(--color-surface));
+  }
+  border-color: #d6f25a;
+  display: grid;
+  gap: 0.45rem;
+}
+.sheet.is-skill h2 {
+  font-size: 1.15rem;
+}
+.sheet.is-skill .act {
+  min-height: 2.4rem;
+  font-size: 0.95rem;
+  line-height: 1.35;
+  white-space: normal;
+  text-align: left;
+  padding: 0.45rem 0.65rem;
+}
+.sheet.is-skill .act:not(.is-skillbox):not(.alt) {
+  background: color-mix(in srgb, #d6f25a 28%, #120c08);
+  color: #fff8ea;
+  border: 1px solid #d6f25a;
+  text-align: center;
+}
+.sheet.is-skill .act.is-skillbox {
+  background: transparent;
+  color: #d6f25a;
+  border: 0;
+  padding-left: 0.15rem;
+  padding-right: 0.15rem;
+}
+.sheet.is-skill .act.alt {
+  text-align: center;
+  background: transparent;
+  color: var(--color-fg);
+}
+.sheet.is-skill p.ink-skill {
+  color: #d6f25a;
+}
+.sheet.is-skill.is-read {
+  max-height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.sheet.is-skill.is-read p.ink-skill {
+  min-height: 0;
+  overflow: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.sheet.is-skill p.ink-skill b {
+  color: #ff8a00;
+}
+.sheet p, .sheet li {
+  color: var(--color-muted);
+  line-height: 1.45;
+}
+.sheet ul {
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.35rem;
+}
+.ghost {
+  position: fixed;
+  z-index: 30;
+  width: 7.4rem;
+  transform: translate(-50%, -70%);
+  pointer-events: none;
+  filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.45));
+}
+.hand.is-strip.is-rite {
+  overflow: visible;
+}
+.hand-card > .card,
+.ghost > .card {
+  position: relative;
+  z-index: 2;
+}
+.rite-src {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  opacity: 0;
+  pointer-events: none;
+}
+.rite-ring {
+  position: absolute;
+  left: -63.43%;
+  top: -49.57%;
+  width: 224%;
+  height: 200.34%;
+  pointer-events: none;
+  z-index: 1;
+}
+.face-drop {
+  position: absolute;
+  z-index: 8;
+  left: 5%;
+  top: 3.5%;
+  width: 26%;
+  height: 13%;
+  border: 2px dashed var(--color-hp);
+  border-radius: 0.8rem;
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.72rem;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, #ff4d6a 22%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background: color-mix(in srgb, var(--color-hp) 22%, transparent);
+  }
+  text-shadow: 0 1px 2px #000;
+  padding: 0;
+}
+.lunge-you {
+  animation: lunge-up 460ms ease-in-out;
+}
+.lunge-foe {
+  animation: lunge-down 460ms ease-in-out;
+}
+.field-unit.is-held-lunge.lunge-you, .field-unit.is-held-lunge.lunge-foe {
+  animation: none;
+  z-index: 6;
+  filter: drop-shadow(0 12px 8px rgba(0, 0, 0, 0.45));
+}
+.field-unit.is-held-lunge.lunge-you {
+  transform: translateY(-48%);
+}
+.field-unit.is-held-lunge.lunge-foe {
+  transform: translateY(44%);
+}
+.attack-beam {
+  position: absolute;
+  left: 39%;
+  width: 22%;
+  height: 13%;
+  z-index: 7;
+  border-radius: 999px;
+  pointer-events: auto;
+  background: linear-gradient(180deg, transparent, #ffe28a 38%, #fff 58%, transparent);
+  box-shadow: 0 0 18px #ffd36a;
+}
+.attack-beam.from-bottom {
+  top: 34%;
+}
+.attack-beam.from-top {
+  top: 51%;
+}
+.summon-pop {
+  animation: summon-pop 420ms ease-out;
+}
+/* Tê giác bé con tiến hoá lên hàng trước: trượt từ ô cũ sang ô mới, không chết rồi triệu hồi lại (chủ game 06/12). */
+.slot.is-glide {
+  animation: slot-glide 800ms cubic-bezier(0.25, 0.8, 0.3, 1);
+  z-index: 30;
+}
+@keyframes slot-glide {
+  from { transform: translate(var(--gx, 0), var(--gy, 0)); }
+  to { transform: none; }
+}
+.card {
+  position: relative;
+  aspect-ratio: 2 / 3.05;
+  width: 100%;
+  container-type: inline-size; --cq-type: inline-size;
+}
+.card .frame, .card .art {
+  position: absolute;
+  pointer-events: none;
+}
+.card .frame {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: screen;
+  z-index: 1;
+}
+.card .art {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 78%;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 0.7rem;
+  background: #120c08;
+}
+.card.is-spell .art {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0.45rem;
+}
+.card .cost, .card .atk, .card .hp, .card .name, .card .pips {
+  z-index: 2;
+}
+.card .cost, .card .atk, .card .hp, .card .name {
+  position: absolute;
+  font-weight: 800;
+  color: var(--color-fg);
+  text-shadow: 0 1px 2px var(--color-bg);
+  line-height: 1;
+}
+.card .cost {
+  top: 6.5%;
+  right: 7%;
+  width: 12%;
+  text-align: center;
+  color: var(--color-gold-ink);
+  text-shadow: none;
+}
+.card .name {
+  left: 8%;
+  right: 8%;
+  bottom: 26%;
+  text-align: center;
+  font-size: 0.62rem;
+}
+.card .atk {
+  left: 7%;
+  bottom: 6.5%;
+  width: 16%;
+  text-align: center;
+}
+.card .hp {
+  right: 7%;
+  bottom: 6.5%;
+  width: 16%;
+  text-align: center;
+}
+.card .pips {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 21%;
+  display: flex;
+  justify-content: center;
+  gap: 0.15rem;
+}
+.pip {
+  width: 0.38rem;
+  height: 0.38rem;
+  border-radius: 999px;
+  background: var(--color-gold);
+}
+.card.is-dim {
+  opacity: 0.45;
+}
+.card.is-selected {
+  filter: drop-shadow(0 0 6px var(--color-gold));
+}
+.builder {
+  min-height: calc(100 * var(--dvh1));
+  background: var(--color-bg);
+  color: var(--color-fg);
+  padding: 1rem 1rem 6rem;
+}
+.builder-bar, .presets, .deck-grid {
+  width: min(100%, 64rem);
+  margin: 0 auto;
+}
+.builder-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.8rem auto;
+}
+.chip, .save {
+  min-height: 2.75rem;
+  border-radius: 999px;
+  padding: 0 0.9rem;
+  font-weight: 800;
+}
+.chip {
+  background: var(--color-surface);
+  color: var(--color-fg);
+  border: 1px solid var(--color-line);
+}
+.chip.on, .save {
+  background: var(--color-gold);
+  color: var(--color-gold-ink);
+  border: 0;
+}
+.save:disabled {
+  opacity: 0.45;
+}
+.save.is-gone {
+  visibility: hidden;
+}
+.issue {
+  color: var(--color-hp);
+  font-weight: 700;
+}
+.deck-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: 0.75rem;
+}
+.pick {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  color: var(--color-fg);
+}
+.pick-count {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.preview-copy {
+  color: var(--color-muted);
+  line-height: 1.45;
+  margin-top: 0.4rem;
+}
+@keyframes board-shake {
+  20% {
+    transform: translateX(-7px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+@keyframes float-up {
+  0% {
+    transform: translate(-50%, 8px) scale(0.85);
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+    transform: translate(-50%, -4px) scale(1.15);
+  }
+  68% {
+    opacity: 1;
+    transform: translate(-50%, -16px) scale(1);
+  }
+  100% {
+    transform: translate(-50%, -32px) scale(1);
+    opacity: 0;
+  }
+}
+@keyframes lunge-up {
+  0% {
+    transform: none;
+  }
+  38% {
+    transform: translateY(-58%) scale(1.08);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes lunge-down {
+  0% {
+    transform: none;
+  }
+  38% {
+    transform: translateY(48%) scale(1.08);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes summon-pop {
+  0% {
+    transform: translateY(36%) scale(0.5);
+    opacity: 0;
+  }
+  60% {
+    transform: translateY(-8%) scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes alert-blink {
+  0%, 100% {
+    box-shadow: 0 0 calc(var(--alert-size, 32px) * 0.35) rgba(255, 138, 0, 0.28);
+  }
+  50% {
+    box-shadow: 0 0 var(--alert-size, 32px) #ff8a00, 0 0 calc(var(--alert-size, 32px) * 1.7) rgba(255, 138, 0, 0.55);
+  }
+}
+.fx-alert {
+  margin: 0.6rem 0 1rem;
+  padding: 0.7rem 0.8rem 0.9rem;
+  border: 1px solid rgba(255, 138, 0, 0.45);
+  border-radius: 0.8rem;
+}
+.fx-alert h2 {
+  margin: 0 0 0.3rem;
+  font-size: 1rem;
+}
+.alert-preview {
+  width: 7rem;
+  height: 9rem;
+  margin: 1rem auto;
+}
+.alert-preview .is-alert {
+  width: 100%;
+  height: 100%;
+  border-radius: 0.6rem;
+  background: #1a1008;
+}
+.alert-preview .is-alert, .hand-card.is-alert, .face-pile.is-alert, .slot.is-alert {
+  --alert-color: #ff4f93;
+  outline: var(--alert-border, 2px) solid var(--alert-color);
+  outline-offset: 1px;
+  animation: alert-breathe 1.5s ease-in-out infinite;
+}
+@keyframes alert-breathe {
+  0%, 100% {
+    scale: 1;
+    box-shadow: 0 0 calc(var(--alert-size, 32px) * 0.3) color-mix(in srgb, var(--alert-color) 35%, transparent);
+  }
+  50% {
+    scale: 1.035;
+    box-shadow: 0 0 var(--alert-size, 32px) var(--alert-color), 0 0 calc(var(--alert-size, 32px) * 1.7) color-mix(in srgb, var(--alert-color) 55%, transparent);
+  }
+}
+/* Phản ứng (chủ game 03/11): khi điều kiện đúng, lá phát glow bám theo hình lá + thở, không viền vuông (kiểu glow lá quái triệu hồi được). */
+.hand-card.is-alert, .face-pile.is-alert, .slot.is-alert {
+  outline: 0;
+  box-shadow: none;
+  animation: none;
+}
+.hand-card.is-alert > .card, .face-pile.is-alert > img, .face-pile.is-alert > .deck-pile, .slot.is-alert {
+  animation: react-breathe 1s ease-in-out infinite;
+}
+@keyframes react-breathe {
+  0%, 100% { scale: 1; filter: drop-shadow(0 0 1.5px var(--alert-color)) drop-shadow(0 0 5px var(--alert-color)) drop-shadow(0 0 10px color-mix(in srgb, var(--alert-color) 80%, transparent)); }
+  50% { scale: 1.035; filter: drop-shadow(0 0 3px color-mix(in srgb, var(--alert-color) 35%, #ffffff)) drop-shadow(0 0 12px var(--alert-color)) drop-shadow(0 0 26px var(--alert-color)) drop-shadow(0 0 34px color-mix(in srgb, var(--alert-color) 90%, transparent)); }
+}
+/* V8C: lá phép dùng được nhưng không phải phép phản ứng: viền + glow sáng đứng yên, không thở. */
+.hand-card.is-castable > .card {
+  filter: drop-shadow(0 0 1.5px var(--alert-color)) drop-shadow(0 0 5px var(--alert-color)) drop-shadow(0 0 11px color-mix(in srgb, var(--alert-color) 85%, transparent));
+}
+@keyframes spell-wash {
+  25% {
+    box-shadow: inset 0 0 54px color-mix(in srgb, var(--color-gold) 70%, transparent);
+  }
+}
+@keyframes heal-wash {
+  25% {
+    box-shadow: inset 0 0 54px color-mix(in srgb, #3ec6ff 70%, transparent);
+  }
+}
+@keyframes burst {
+  0% {
+    transform: scale(0.86);
+    opacity: 0;
+  }
+  16% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  72% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes slot-hit {
+  0% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  25% {
+    box-shadow: 0 0 0 4px var(--color-hp);
+    filter: brightness(1.55);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+    filter: none;
+  }
+}
+.slot.is-hit {
+  animation: slot-hit 900ms ease-out;
+}
+.field-unit.is-hit {
+  animation: slot-hit 900ms ease-out;
+}
+.field-unit.is-lockflash {
+  animation: lock-flash 0.8s ease-out;
+}
+@keyframes lock-flash {
+  0% {
+    filter: grayscale(0.85) brightness(1.7);
+  }
+  100% {
+    filter: grayscale(0.45) brightness(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lunge-you, .lunge-foe, .summon-pop, .slot.is-glide, .floater, .board.is-shaking, .mark.is-star {
+    animation: none;
+  }
+}
+.act:disabled {
+  opacity: 0.4;
+}
+.mark {
+  position: absolute;
+  z-index: 4;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--color-fg);
+  text-shadow: 0 1px 0 #000, 0 0 3px #000;
+  -webkit-text-stroke: 0.4px #140c08;
+  pointer-events: none;
+}
+.mark.is-orb b {
+  display: grid;
+  place-items: center;
+  min-width: 1.35em;
+  min-height: 1.35em;
+  border-radius: 999px;
+  background: rgba(8, 16, 32, 0.55);
+}
+.mark.is-star {
+  color: #ff8a00;
+  animation: star-glow 0.7s ease-in-out 5;
+}
+@keyframes star-glow {
+  0%, 100% {
+    filter: brightness(1);
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    filter: brightness(1.8);
+    transform: translate(-50%, -50%) scale(1.45);
+    text-shadow: 0 0 12px #ff8a00, 0 0 22px #ff6a00;
+  }
+}
+.socket {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-weight: 800;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 1px 0 #1a0c06, 0 0 3px #000;
+  overflow: visible;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+/* A fake card's cut stat (chủ game 22/10). */
+.socket.is-cut { color: #ff5a4d; text-shadow: 0 1px 0 #2a0502, 0 0 3px #000, 0 0 6px rgb(255 60 40 / 0.55); }
+.socket.is-name {
+  line-height: 1.05;
+  overflow: hidden;
+  background: transparent;
+  border-radius: 0.28rem;
+  color: #fff8ea;
+  padding: 0 0.12rem;
+}
+.socket.is-new {
+  z-index: 5;
+  display: block;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  overflow: hidden;
+}
+.socket.is-new img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.card .speed {
+  position: absolute;
+  z-index: 3;
+  left: 78.5%;
+  top: 18.5%;
+  width: 17.5%;
+  height: 11.5%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.6));
+}
+.card.is-spell .socket:not(.is-name) {
+  color: #fff;
+  text-shadow: 0 1px 1px #08345c;
+}
+.card.is-tier-yellow::after, .card.is-tier-orange::after, .card.is-tier-red::after, .card.is-tier-purple::after, .card.is-tier-black::after {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 1.6%;
+  height: 4.2%;
+  z-index: 4;
+  pointer-events: none;
+  border-radius: 999px;
+}
+.card.is-tier-yellow::after {
+  background: #ffe14a;
+}
+.card.is-tier-orange::after {
+  background: #ff8a00;
+}
+.card.is-tier-red::after {
+  background: #ff3b3b;
+}
+.card.is-tier-purple::after {
+  background: #b44dff;
+}
+.card.is-tier-black::after {
+  background: #f4efe2;
+}
+/* Xấp bài của mình = tấm in 3 lá úp có sẵn trên bàn (chủ game 28/10): không vẽ thêm xấp, số lá còn trong xấp ở chính
+   giữa tấm, bấm vào tấm là rút. */
+.face-pile {
+  position: absolute;
+  z-index: 9;
+  transform: translate(-50%, -50%);
+  border: 0;
+  padding: 0;
+  color: var(--color-gold);
+  background: transparent;
+  border-radius: 0.45rem;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}
+.face-pile b {
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 0.2rem;
+  border-radius: 999px;
+  background: var(--color-gold);
+  color: var(--color-gold-ink);
+  display: grid;
+  place-items: center;
+}
+.inspect-dismiss {
+  position: absolute;
+  inset: 0;
+  z-index: 38;
+  border: 0;
+  background: color-mix(in srgb, #000 28%, transparent);
+}
+.inspect-card {
+  position: absolute;
+  z-index: 39;
+  left: 2%;
+  right: 1%;
+  top: 36%;
+  height: 32%;
+  display: flex;
+  gap: 0.45rem;
+  align-items: stretch;
+  pointer-events: none;
+}
+.inspect-card .card {
+  width: auto;
+  height: 100%;
+  flex: none;
+}
+.inspect-copy {
+  pointer-events: auto;
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  background: color-mix(in srgb, #071018 90%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background: color-mix(in srgb, var(--color-bg) 90%, transparent);
+  }
+  border: 1px solid var(--color-gold);
+  border-radius: 0.7rem;
+  padding: 0.55rem 0.7rem;
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+.inspect-copy p {
+  white-space: pre-wrap;
+  margin: 0.2rem 0;
+}
+.act.is-skillbox {
+  background: #d6f25a;
+  color: #1c2404;
+}
+.inspect-copy.is-skill {
+  background: color-mix(in srgb, #d6f25a 28%, #120c08);
+  border-color: #d6f25a;
+}
+.inspect-copy.is-spell {
+  background: color-mix(in srgb, #ff4f93 28%, #120c08);
+  border-color: #ff4f93;
+}
 .glimpse-sheet {
   width: min(100%, 26rem);
   max-height: 88%;
@@ -15318,13 +16351,13 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
   pointer-events: auto;
 }
 .badges i.is-debuff img {
-  width: 2.1em;
-  height: 2.1em;
+  width: 1.7em;
+  height: 1.7em;
   display: block;
   border-radius: 0.2em;
 }
 .badges i.is-debuff b {
-  font-size: 1.15rem;
+  font-size: 0.92rem;
   min-width: 1.2em;
   padding: 0.05rem 0.25rem;
   text-align: center;

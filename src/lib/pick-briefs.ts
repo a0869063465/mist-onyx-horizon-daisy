@@ -103,7 +103,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "rong-con": ["{act|Gây} sát thương chuẩn và phép lên mục tiêu"],
   "dieu-long-nho": ["{act|Để lại dấu ấn} {act|cường hoá} {ally|chim/ rồng} triệu hồi sau đó"],
   "tieu-quy-tinh-nghich": ["Mỗi hành động của {foe|đối thủ} có nguy cơ bị {act|tấn công siêu tốc} vào {foe|quái thú} ít máu nhất"],
-  "giap-thu-dia-loi": ["{act|Bọc} lớp giáp {act|cường hoá} {sheet-guard|phòng ngự} và {act|đẩy nhanh} mana mộ", "{act|Tích điện} để {act|tăng công} và {act|gây} sát thương phép lên mục tiêu"],
+  "giap-thu-dia-loi": ["{act|Bọc} giáp tăng phòng ngự, giáp tan thì {act|tăng} mana mộ và {act|tích điện}", "{act|Tích điện} mỗi lượt, {act|giật} quái đánh tay, đủ 5 thì {act|phóng điện}"],
   "lang-nha-bac": ["Khi tấn công, {act|tăng công} cho nó và {ally|đồng minh}", "{act|Gọi} Sói con ra sân"],
   "rong-doi-quy": ["{act|Phóng} {spell|Hắc hoả} {act|gây} sát thương phép lên {foe|1 kẻ địch}, mỗi lượt tiếp tục {act|gây} sát thương"],
   "tieu-quy-co-sung": ["{act|Cường hoá} khi ra đòn, ra đòn lần nữa thì {act|giữ} vĩnh viễn và {act|hồi mana}"],

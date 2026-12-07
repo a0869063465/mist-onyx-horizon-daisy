@@ -107,7 +107,6 @@ import {
   createDuel,
   openingDraw,
   declareSkill,
-  dismissGlimpse,
   draw,
   OPENING_CARDS,
   pileLeft,
@@ -1995,7 +1994,7 @@ function damageShot(cardId: string, index: number) {
 }
 
 function faceSkill(id: string, index: number) {
-  return id === CATAPULT || isHexer(id) || id === "mat-do-tan-pha" || id === "may-nem-bom-hinh-nhen" || id === "ma-dao-si" || id === "rong-ac-ma" || id === "rong-con" || id === "rong-ngan-tuoi" || id === "sua-hut-ma-phap" || id === "con-thinh-no-cua-hai-vuong" || (id === "rong-phun-hoa-cau" && index === 1) || (id === "ga-he-dang-so" && index === 1) || (id === "may-quay-thuong" && index === 1);
+  return (id === CATAPULT && index === 0) || isHexer(id) || id === "mat-do-tan-pha" || id === "may-nem-bom-hinh-nhen" || id === "ma-dao-si" || id === "rong-ac-ma" || id === "rong-con" || id === "rong-ngan-tuoi" || id === "sua-hut-ma-phap" || id === "con-thinh-no-cua-hai-vuong" || (id === "rong-phun-hoa-cau" && index === 1) || (id === "ga-he-dang-so" && index === 1) || (id === "may-quay-thuong" && index === 1);
 }
 
 function skillChoices(text: string): string[] {
@@ -4286,6 +4285,40 @@ function PlayPage() {
         window.setTimeout(() => emitFx({ t: "blaze", phase: "burn", x: box.x + box.w / 2, y: box.y + box.h / 2, w: box.w }), 1500);
       }
     }
+    // Giáp thú địa lôi (chủ game 07/12): phóng điện lúc hết lượt chung và giật điện khi bị đánh tay dùng đúng gói hiệu ứng tấn
+    // của Sừng lôi phá (tiếng chuẩn bị + tiếng sét + tia sét `hornFx`), tia rơi vào từng mục tiêu.
+    const voltBolt = (x: number, y: number, self: boolean) => {
+      const look = hornFx();
+      if (look) fxAt({ t: "bolt", rank: look === "bolt" ? "big" : "small", self, x, y });
+    };
+    if (!quiet && !tutorial && duel.voltBurst && duel.voltBurst.seq !== prev.voltBurst?.seq) {
+      const burst = duel.voltBurst;
+      cueAt("boltPrep");
+      cueAt("boltSmall", 0.24);
+      window.setTimeout(() => {
+        for (const hit of burst.hits) {
+          if (hit.uid === null) {
+            const box = HP_BOX[screenSide((1 - burst.side) as Side, viewerNow)];
+            voltBolt(box.x + box.w / 2, box.y + box.h / 2, (1 - burst.side) === viewerNow);
+            continue;
+          }
+          const foeSide = (1 - burst.side) as Side;
+          const index = prev.players[foeSide].field.findIndex((unit) => unit?.uid === hit.uid);
+          const spot = index >= 0 ? SLOT_POS[screenSide(foeSide, viewerNow)][index] : null;
+          if (spot) voltBolt(spot.x, spot.y, foeSide === viewerNow);
+        }
+      }, 240);
+    }
+    if (!quiet && !tutorial && prev.pending?.kind === "melee" && !duel.pending) {
+      const shock = fieldMon(prev, prev.pending.defender);
+      if (shock?.cardId === "giap-thu-dia-loi" && !shock.disarm && shock.atk > 0 && !shock.lurk) {
+        const from = slotPoint(prev, prev.pending.attacker, viewerNow);
+        cueAt("boltSmall");
+        const hitterUid = prev.pending.attacker;
+        const mine = prev.players[viewerNow].field.some((unit) => unit?.uid === hitterUid);
+        if (from) voltBolt(from.x, from.y, mine);
+      }
+    }
     // Trăng tròn (chủ game 04/12): buff công tạm của Lang Nha Bạc và đồng minh được thêm chạy video buff vòng cam một lần.
     if (!quiet && !tutorial && duel.moonRise && duel.moonRise.id !== prev.moonRise?.id) {
       for (const uid of [duel.moonRise.uid, ...duel.moonRise.allies]) {
@@ -4302,6 +4335,28 @@ function PlayPage() {
         const index = duel.players[side].field.findIndex((unit) => unit?.uid === duel.boonRise?.uid);
         const spot = index >= 0 ? SLOT_POS[screenSide(side, viewerNow)][index] : null;
         if (spot) window.setTimeout(() => fxAt({ t: "buff", act: "buff", spot: side === viewerNow ? "self" : "target", x: spot.x, y: spot.y }), 250);
+      }
+    }
+    // Lộ diện (chủ game 07/12): Rồng canh pháo đài loé sáng (thay âm cũ); bên dùng thấy thông báo 2 dòng, đối thủ thấy bảng
+    // tóm tắt 8 giây qua `foeAct` ở trên.
+    if (!quiet && !tutorial && prev.mid === duel.mid && duel.peekRise && duel.peekRise.id !== prev.peekRise?.id) {
+      const rise = duel.peekRise;
+      const index = duel.players[rise.side].field.findIndex((unit) => unit?.uid === rise.uid);
+      if (index >= 0 && !seaVeiled(duel, viewerNow, rise.uid)) {
+        const box = SLOT_BOX[screenSide(rise.side, viewerNow)][index];
+        emitFx({ t: "flare", x: box.x + box.w / 2, y: box.y + box.h / 2, w: box.w });
+        setLift(rise.uid);
+        window.setTimeout(() => setLift((now) => (now === rise.uid ? null : now)), FLARE_MS);
+      }
+      if (rise.side === viewerNow && duel.mode !== "hotseat") {
+        window.setTimeout(() => {
+          playUi("select");
+          setPickGuide({
+            head: { name: castName("rong-phun-hoa-cau", 0), tone: SKILL_GLOW.active, art: artSrc("rong-phun-hoa-cau"), who: tr("Rồng canh pháo đài") },
+            lines: [`Trên tay đối thủ hiện có ${rise.n} quái thú.`, "Nhấp trực tiếp lên lá để xem chi tiết."],
+            go: () => undefined,
+          });
+        }, 600);
       }
     }
     // Kiếm tiên (chủ game 07/12): Kiếm sĩ tiên tộc nhận công cộng thêm từ máu hồi dư thì chạy video buff vòng cam một lần.
@@ -4437,7 +4492,6 @@ function PlayPage() {
     if (drew) cueAt("draw");
     if (summoned) cueAt("summon");
     if (!quiet && /tích luỹ năng lượng/i.test(said)) cueAt("spellRise");
-    if (!quiet && /Lộ diện quái dự bị/.test(said)) cueAt("dispel");
     if (!quiet && /thăng cấp/.test(said)) cueAt("dispel");
     if (!quiet && /Nở ra/.test(said)) cueAt("dispel");
     if (!quiet && /hồi \d+ và \+\d+ phòng ngự/.test(said)) cueAt("dispel");
@@ -6426,7 +6480,7 @@ function PlayPage() {
       return keys;
     }
     // Pháo kích (chủ game 23/11): bước 1 là mục tiêu (quái địch, người chơi; lá tường thành bấm thẳng vào lá), bước 2 là đạn.
-    if (card.id === CATAPULT) {
+    if (card.id === CATAPULT && slide.index === 0) {
       each(foeSide, (mon) => mon.hp > 0);
       keys.add("face");
       return keys;
@@ -7472,7 +7526,7 @@ function PlayPage() {
 
   /** Pháo kích của Rùa máy bắn đá đang chọn mục tiêu hoặc đạn. */
   function shelling(): boolean {
-    return Boolean(duel && aim?.kind === "skill" && fieldMon(duel, aim.uid)?.cardId === CATAPULT);
+    return Boolean(duel && aim?.kind === "skill" && aim.index === 0 && fieldMon(duel, aim.uid)?.cardId === CATAPULT);
   }
 
   /**
@@ -11686,37 +11740,6 @@ function PlayPage() {
             )}
           </div>
         ) : null}
-        {duel.glimpse ? (
-          <div className="overlay">
-            <div className="sheet glimpse-sheet">
-              <h2>{tr("Quái dự bị đối thủ")}</h2>
-              {duel.glimpse.length === 0 ? <p>{tr("Không còn quái dự bị.")}</p> : null}
-              <div className="glimpse-list">
-                {duel.glimpse.map((id, index) => {
-                  const card = monsterCard(id);
-                  if (!card) return null;
-                  return (
-                    <div className="glimpse-row" key={`${id}-${index}`}>
-                      <CardFace monster={card} />
-                      <div className="inspect-copy is-skill">
-                        <strong>{card.name}</strong>
-                        <p>
-                          {card.stars} sao · {card.gems} gem
-                        </p>
-                        <p className="ink-skill">
-                          <CopyText text={card.skill} />
-                        </p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-              <button type="button" className="act press" onClick={() => setDuel(dismissGlimpse(duel))}>
-                Đóng
-              </button>
-            </div>
-          </div>
-        ) : null}
         {surrenderAsk ? (
           <div className="overlay" onClick={() => setSurrenderAsk(false)}>
             <div className="sheet surrender-ask" onClick={(event) => event.stopPropagation()}>
@@ -12146,7 +12169,7 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
       aim: aimSkill,
       cast: (index) => apply(useSkill(duel, uid, null, index)),
       declare: (index) => apply(declareSkill(duel, uid, null, index)),
-      spent: [...(mon.shed ?? []), ...(mon.mult ? ["mult"] : [])],
+      spent: [...(mon.shed ?? []), ...(mon.mult ? ["mult"] : []), ...(mon.coatOn ? ["coat"] : [])],
       room: empty,
     })) {
       if (!sword && harmSkill(card.id, chip.skill)) continue;

@@ -111,6 +111,8 @@ function lines(at: SkillAt): string[] {
   const side: Side | null = mon ? (duel.players[0].field.some((unit) => unit?.uid === mon.uid) ? 0 : 1) : null;
   switch (cardId) {
     case "rong-phun-hoa-cau":
+      // Lộ diện: dòng tóm tắt Claude đề xuất 07/12, CHỜ chủ game duyệt.
+      if (name === "Lộ diện") return ["Lật ngửa vĩnh viễn các quái thú trên tay đối thủ"];
       if (name !== "Hoả cầu") return [];
       if (at.ask) return [`Giảm ${skillLoss(cardId, "mdef", 1)} thủ phép của 1 kẻ địch`, `Sau đó, ${deal(blow(mon, spellOnly(num(t, /gây\s*(\d+)\s*sát thương phép/, 3)))).replace("Gây", "gây")}`];
       return [...(target ? [`Giảm ${skillLoss(cardId, "mdef", 1)} thủ phép`] : []), deal(blow(mon, spellOnly(num(t, /gây\s*(\d+)\s*sát thương phép/, 3))))];
@@ -126,6 +128,9 @@ function lines(at: SkillAt): string[] {
       const base = num(t, /gây\s*(\d+)\s*sát thương phép/, 5) + (wet ? num(t, /nhận thêm\s*(\d+)/, 2) : 0);
       return [deal(blow(mon, spellOnly(base))), ...(wet ? ["Lan sang kẻ địch khác đang ẩm ướt"] : [])];
     }
+    // Dòng tóm tắt Vo đá: chủ game ĐÃ DUYỆT (07/12). Pháo kích chưa có dòng (để trống như trước).
+    case "rua-may-ban-da":
+      return name === "Vo đá" ? ["Tạo ra 1 Hộ vệ đá ở hàng trước"] : [];
     // Dòng tóm tắt Hắc hoả: Claude viết, CHỜ chủ game duyệt (03/12).
     case "rong-doi-quy":
       return [deal(blow(mon, spellOnly(num(t, /gây\s*(\d+)\s*sát thương phép lập tức/, 2)))), "Rồi mỗi lượt thiêu đốt thêm 1 sát thương phép", "Thủ phép chặn hết thì mất vĩnh viễn 1 thủ phép", "Cháy đến khi gục hoặc bị giải trừ"];
@@ -146,6 +151,13 @@ function lines(at: SkillAt): string[] {
         ? ["{sheet-turn|Khi lao lên tấn công}, tăng cho {sheet-hp|chính nó} thêm 2 công trong lượt đó", "{sheet-hp|Quái đồng minh} có công thấp hơn nó được thêm 1 công trong lượt đó"]
         : name === "Thủ lĩnh"
           ? ["Gọi ra 2 Sói con (ưu tiên hàng trước)"]
+          : [];
+    // Giáp thú địa lôi làm lại 07/12: Claude viết, CHỜ chủ game duyệt.
+    case "giap-thu-dia-loi":
+      return name === "Siêu giáp"
+        ? ["Tiêu hao 1 mana để bọc 1 lớp giáp tăng phòng ngự", "Khi lớp giáp hết hạn thì tăng mana mộ và tích điện"]
+        : name === "Tích điện"
+          ? ["Mỗi lượt tăng 1 công, quái đánh tay vào nó bị giật điện phép", "Đủ 5 công thì phóng 5 sát thương phép khắp quái địch"]
           : [];
     // Dòng tóm tắt Tê giáp phi thú: Claude viết, CHỜ chủ game duyệt (04/12).
     case "te-giap-phi-thu":
