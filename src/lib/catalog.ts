@@ -463,7 +463,7 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Rùa máy bắn đá",
     "stars": 3,
     "gems": 0,
-    "skill": "**__Pháo kích__**:\n1 mana, dùng 1 quái thú đang trên sân của mình làm đạn pháo. Gây sát thương chuẩn bằng 65% máu của quái đó + số sao của nó lên 1 mục tiêu (quái, người chơi, tường thành).",
+    "skill": "**__Pháo kích__**:\nDùng 1 quái thú đang trên sân của mình làm đạn pháo. Gây sát thương chuẩn bằng 65% máu của quái đó + số sao của nó lên 1 mục tiêu (quái, người chơi, tường thành).\n\n**__Vo đá__**:\nTiêu hao 1 mana, tạo ra 1 Hộ vệ đá ở hàng trước.",
     "atk": 0,
     "def": 3,
     "mdef": 1,
@@ -1167,6 +1167,18 @@ export const FORMS: MonsterCard[] = [
     "hp": 4,
     "art": "ken-ngai",
     "still": true
+  },
+  {
+    "id": "ho-ve-da",
+    "name": "Hộ vệ đá",
+    "stars": 1,
+    "gems": 0,
+    "skill": "",
+    "atk": 0,
+    "def": 1,
+    "mdef": 1,
+    "hp": 3,
+    "art": "ho-ve-da"
   },
   {
     "id": "soi-con",

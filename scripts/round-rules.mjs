@@ -2173,7 +2173,7 @@ test("Pháo kích (23/11): skill chậm; nổ thì quái làm đạn mất, 65% 
   assert.equal(D.catapultDamage(at(s, 0, 1)), blow, "65% máu hiện tại (5) làm tròn + 1 sao");
   assert.equal(at(done, 1, 0).hp, 10 - blow, `Khổng lồ mất ${blow} dù thủ 5 | ${done.live}`);
   assert.equal(at(done, 0, 1), null, "đạn mất");
-  assert.equal(done.players[0].orb, 2, "trả 1 mana lúc nổ");
+  assert.equal(done.players[0].orb, 3, "Pháo kích 0 mana (chủ game 07/12)");
   assert.ok(done.boom?.from?.[shell], "hiệu ứng biết con rùa");
   // Bắn người chơi: đạn Máy chém máu 2 (1 sao) → làm tròn(1,3) + 1 = 2 chuẩn.
   s = make();

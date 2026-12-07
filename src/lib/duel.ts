@@ -4208,6 +4208,8 @@ function outCombatSpell(cardId: string): boolean {
 function outCombatSkill(cardId: string, index: number): boolean {
   if (cardId === EGG && index === 0) return true;
   if (cardId === GIAP && index === 0) return true;
+  // Vo đá của Rùa máy bắn đá (chủ game 07/12).
+  if (cardId === CATAPULT && index === ROCK_SKILL) return true;
   return (cardId === "harpie-chi-ca" || cardId === "harpie-chi-thu") && index === SISTER_SKILL;
 }
 
@@ -8768,7 +8770,7 @@ export function castName(cardId: string, index: number): string {
   if (cardId === GIAP) return index === 1 ? "Tích điện" : "Siêu giáp";
   if (cardId === "loi-nguyen-cua-rong") return chipLabel(cardId, "fire");
   if (cardId === BREEZE) return index === 1 ? "Gió dịu đi" : chipLabel(cardId, "sun");
-  if (cardId === CATAPULT) return chipLabel(cardId, "shell");
+  if (cardId === CATAPULT) return chipLabel(cardId, index === ROCK_SKILL ? "rock" : "shell");
   if (cardId === "phu-thuy-rung-den") return chipLabel(cardId, "curse");
   if (cardId === "rong-ac-ma") return chipLabel(cardId, "orb");
   if (cardId === "cuc-bong-ma-quai") return chipLabel(cardId, "mult");
@@ -11877,6 +11879,7 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
   }
   if (mon.cardId === BREEZE && skillIndex === 0) return castSunlight(state, side, mon);
   if (mon.cardId === CATAPULT && skillIndex === 0) return castCatapult(state, side, mon, targetUid, extra);
+  if (mon.cardId === CATAPULT && skillIndex === ROCK_SKILL) return castRock(state, side, mon);
   if (mon.cardId === ANGEL) return note(state, "Tinh linh hộ mệnh chỉ dùng khi đồng minh hoặc Nàng tiên bị nhắm bởi đòn sát thương.");
   if (mon.cardId === PERFECT) return castPerfect(state, side, mon, skillIndex, targetUid, extra);
   if (mon.cardId === QUEEN && skillIndex === 3) return castLure(state, side, mon, extra, targetUid);
@@ -15197,6 +15200,52 @@ export const KURIBOH = "cuc-bong-ma-quai";
 /** Rùa máy bắn đá (chủ game 23/11). */
 export const CATAPULT = "rua-may-ban-da";
 
+/** Pháo kích không tốn mana (chủ game 07/12). */
+export const CATAPULT_COST = 0;
+/** Vo đá (chủ game 07/12): skill 1 của Rùa máy bắn đá, gọi token Hộ vệ đá. */
+export const ROCK_SKILL = 1;
+export const ROCK_GUARD = "ho-ve-da";
+
+/** Giá Vo đá đọc từ chữ lá ("Tiêu hao N mana, tạo ra …"), mặc định 1. */
+export function rockCost(): number {
+  const hit = /tiêu\s*hao\s*(\d+)\s*mana,\s*tạo ra/i.exec(skillText(CATAPULT))?.[1];
+  const n = Number(hit ?? 1);
+  return Number.isFinite(n) ? Math.max(0, n) : 1;
+}
+
+/** Ô cho Hộ vệ đá: hàng trước trước, hết thì hàng sau (bỏ ô bị khoá). */
+function rockSlot(player: Player): Slot | null {
+  return ALL_SLOTS.find((slot) => !player.field[slot] && (player.locked?.[slot] ?? 0) === 0) ?? null;
+}
+
+/** Vo đá dùng được: Rùa ở sân mình, còn ô trống, đủ mana. Mỗi lượt chung 1 lần do quái tính đã hành động. */
+export function rockReady(state: Duel, uid: string): boolean {
+  const side = ownerSide(state, uid);
+  if (side === null) return false;
+  const player = state.players[side];
+  const mon = player.field.find((unit) => unit?.uid === uid) ?? null;
+  return Boolean(mon && mon.cardId === CATAPULT && mon.abroad === undefined && rockSlot(player) !== null && player.orb >= rockCost());
+}
+
+/** Vo đá (chủ game 07/12): skill ngoài giao tranh, trừ 1 mana, tạo 1 Hộ vệ đá ở hàng trước (đầy thì hàng sau). */
+function castRock(state: Duel, side: Side, mon: FieldMon): Duel {
+  const you = state.players[side];
+  const slot = rockSlot(you);
+  if (slot === null) return note(state, "Không còn ô trống cho Hộ vệ đá.");
+  const cost = rockCost();
+  const before = you.stars;
+  const paid = payCost(you, cost);
+  if (!paid) return note(state, `Cần ${cost} mana.`);
+  const field = [...paid.field] as Player["field"];
+  const seq = state.seq + 1;
+  field[slot] = place({ ...state, seq }, side, ROCK_GUARD);
+  const at = field.findIndex((unit) => unit?.uid === mon.uid);
+  if (at >= 0) field[at] = { ...field[at]!, dim: true };
+  flashMon(mon.uid);
+  const placed = pingStars(patch({ ...state, seq: seq + 1 }, side, withRows({ ...paid, field })), side, before, paid.stars);
+  return note(placed, `${cardOf(mon).name} dùng ${castName(CATAPULT, ROCK_SKILL)}, tạo ra 1 Hộ vệ đá.`, "heal");
+}
+
 /** Pháo kích: `extra` = uid của đạn pháo, thêm "|wall" khi bắn vào lá tường thành của đối thủ. */
 export function catapultShell(extra: string | null | undefined): { ammo: string; wall: boolean } | null {
   if (!extra) return null;
@@ -15228,9 +15277,9 @@ function castCatapult(state: Duel, side: Side, mon: FieldMon, targetUid: string 
   const target = targetUid ? them.field.find((unit) => unit?.uid === targetUid && unit.hp > 0) ?? null : null;
   if (targetUid && !target) return note(state, "Chọn một quái đối thủ.");
   if (shell.wall && them.mirror <= 0) return note(state, "Đối thủ không có lá tường thành.");
-  const cost = skillManaCost(CATAPULT, 1);
+  const cost = CATAPULT_COST;
   const before = you.stars;
-  const paid = pay(you, cost);
+  const paid = payCost(you, cost);
   if (!paid) return note(state, `Cần ${cost} gem.`);
   const raw = catapultDamage(ammo);
   const skill = castName(CATAPULT, 0);
