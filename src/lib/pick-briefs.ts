@@ -92,7 +92,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "long-than-hoan": ["{act|Biến hình} để {act|cường hoá} và {act|ứng biến}"],
   "kazura": ["{act|Hồi máu} cho Người tiền sử đất bằng sát thương gây ra"],
   "kizuran": ["{act|Biến} sát thương nhận thành điểm để {act|tạo giáp ảo} cho Người tiền sử dung nham"],
-  "ke-giam-ho-linh-hon": ["{act|Tăng} {sheet-hp|máu tối đa} theo máu người chơi đã mất", "{act|Hiến tế} máu người chơi để {act|cường hoá} khi tấn công"],
+  "ke-giam-ho-linh-hon": ["{act|Hồi máu} cho đồng minh bằng sát thương vừa gây ra"],
   "mat-xanh-huy-diet": ["Đòn đánh thành {spell|tia sáng} {act|gây} sát thương chuẩn"],
   "mat-do-tan-pha": ["{act|Khạc} {spell|cầu lửa} {act|gây} sát thương hỗn hợp và lan sang {foe|kẻ địch}"],
   "hoa-an-thit-nguoi": ["{act|Chịu} đòn vật lý để {act|cướp} {sheet-hp|máu tối đa}"],

@@ -517,13 +517,13 @@ export const MONSTERS: MonsterCard[] = [
   {
     "id": "ke-giam-ho-linh-hon",
     "name": "Kiếm sĩ tiên tộc",
-    "stars": 2,
-    "gems": 2,
-    "skill": "__**Phẫn nộ**__: \nMỗi 3 máu người chơi đã mất, tăng vĩnh viễn 1 máu tối đa. Chỉ số đã tăng thì không mất.\n\n__**Kiếm hấp thụ linh hồn**__: \n- Khi tấn công, có thể hiến tế 2 máu người chơi, để tăng 1 điểm công, 1 điểm phòng ngự, và 1 máu tối đa trong giao tranh.\n- Mỗi lần về sau, sẽ hiến tế thêm 1 máu nữa, bù lại sẽ cường hoá nhận thêm 1 công và 1 máu tối đa cho mỗi máu hiến tế thêm, ngoài các buff đã nhận.\n- Mỗi sát thương gây được vào mục tiêu sẽ hồi 1 máu cho người chơi.",
-    "atk": 2,
-    "def": 1,
-    "mdef": 0,
-    "hp": 4,
+    "stars": 3,
+    "gems": 1,
+    "skill": "__**Kiếm tiên**__: \nSau khi ra đòn, sát thương gây ra sẽ chuyển thành hồi máu cho 1 quái thú đồng minh mất máu nhiều nhất, hoặc là người chơi.\nHồi máu dư ra sẽ chuyển thành công cho ta cho đòn đánh kế tiếp.\nLưu ý: sát thương cộng thêm không thể chuyển thành buff. Nên máu được hồi luôn tối đa là 3.",
+    "atk": 3,
+    "def": 0,
+    "mdef": 1,
+    "hp": 3,
     "art": "ke-giam-ho-linh-hon"
   },
   {

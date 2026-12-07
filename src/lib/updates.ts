@@ -1337,6 +1337,10 @@ export const PENDING_NOTES: string[] = [
   "Lang Nha Bạc: Trăng tròn không còn tốn mana, tự kích mỗi lần lao lên tấn công (bỏ bảng hỏi Có/Không). +2 công của nó và +1 công cho đồng minh chỉ còn trong lượt đó.",
   "Lang Nha Bạc: Thủ lĩnh chỉ còn tốn 1 mana, trả ngay lúc xác nhận dùng skill. Bị Hấp thụ ma pháp hoá giải thì vẫn mất mana.",
   "Pháo kích và Dòng chảy thời gian trả mana ngay lúc xác nhận dùng skill. Bị Hấp thụ ma pháp hoá giải hoặc Pháo kích mất đạn thì vẫn mất mana.",
+  "Sửa lỗi sát thương gây ra bị tính thiếu khi đánh quá máu: ví dụ Tê giác bé con 2 công đánh quái thú còn 1 máu nay tính đủ 2 sát thương cho tiến hoá. Thông báo Trả đòn và các đòn khác cũng ghi đủ số.",
+  "Kiếm sĩ tiên tộc đổi skill, nay là 3 sao, 1 mana, 3 công, 0 thủ, 1 thủ phép, 3 máu: bỏ Phẫn nộ và Kiếm hấp thụ linh hồn, thêm Kiếm tiên. Sau khi ra đòn, sát thương gây ra chuyển thành hồi máu cho 1 quái thú đồng minh mất máu nhiều nhất, hoặc người chơi, tối đa 3 máu. Hồi máu dư thành công cho đòn đánh kế tiếp.",
+  "Bỏ các nhãn Mới, Tăng, Giảm trên mặt lá bài.",
+  "Thêm icon vẽ riêng cho các skill: Rình rập, Siêu giáp, Tích điện, Giáp thép, Phi thú, Trăng tròn, Thủ lĩnh, Hắc hoả, Ban phước, Kiếm tiên, Hung hăng, Gió dịu đi và Pháo kích.",
   "Tiểu quỷ có sừng tăng công từ 2 lên 3. Sửa lỗi bảng thông tin không hiện skill Hung hăng.",
   "Giáp thú địa lôi giảm xuống 1 mana. Siêu giáp bấm tay một lần (1 mana), sau đó tự bọc giáp mỗi lượt, không còn +1 máu tối đa. Tích điện thành nội tại: quái đánh tay vào nó bị giật điện phép, đủ 5 tích điện thì phóng 5 sát thương phép rải khắp quái đối thủ.",
 ];

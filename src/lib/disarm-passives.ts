@@ -66,7 +66,7 @@ export const DISARM_PASSIVES: Record<string, { status: DisarmStatus; note?: stri
   "con-thinh-no-cua-hai-vuong": { status: "chan", note: "Hộ thần (gỡ oath), Đè nén (pressTide), Biển lặng" },
   "ke-san-moi-tu-than": { status: "chan", note: "Kẻ săn mồi tử thần (markPrey, preyKind)" },
   kazura: { status: "chan", note: "Săn bắt vì bạn (leechKazura), được che (kazuraSafe)" },
-  "ke-giam-ho-linh-hon": { status: "chan", note: "Phẫn nộ (soulSync, soulLeech, hỏi hiến máu)" },
+  "ke-giam-ho-linh-hon": { status: "chan", note: "Kiếm tiên (swordStrike, settleSword)" },
   "khong-lo-mot-mat": { status: "chan", note: "Đập phá (smashPlain, growSmash)" },
   "khong-lo-mac-giap": { status: "chan", note: "Đập phá" },
   "khong-lo-thu-linh": { status: "chan", note: "Đập phá" },
