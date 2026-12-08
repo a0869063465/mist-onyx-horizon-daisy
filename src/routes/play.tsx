@@ -285,6 +285,7 @@ import {
   swordFollow,
   swordLast,
   answerUpkeep,
+  upkeepCost,
   answerGemCap,
   answerGemWarn,
   answerLegs,
@@ -5542,7 +5543,8 @@ function PlayPage() {
       : null;
   const demonUpkeep = upkeepUnit?.cardId === "trieu-hoi-ac-ma";
   const angelUpkeep = upkeepUnit?.cardId === "quai-thu-thien-su";
-  const askUpkeep = Boolean(demonUpkeep || angelUpkeep);
+  const slimeUpkeepAsk = upkeepUnit?.cardId === "slime-hoi-sinh";
+  const askUpkeep = Boolean(demonUpkeep || angelUpkeep || slimeUpkeepAsk);
   const testCards = (testKind === "monster" ? [...MONSTERS, ...FORMS].sort((a, b) => a.stars - b.stars || a.name.localeCompare(b.name, "vi")) : [...SPELLS, spellCard(KNIFE_CARD)!, spellCard(HEX_CARD)!, spellCard(HOOF_CARD)!].sort((a, b) => a.gems - b.gems || a.name.localeCompare(b.name, "vi"))).filter((card) =>
     card.name.toLocaleLowerCase("vi").includes(testFind.trim().toLocaleLowerCase("vi")),
   );
@@ -10073,7 +10075,7 @@ function PlayPage() {
           <AskBoard
             head={askHead(angelUpkeep ? "Cầu nguyện" : "Duy trì", upkeepUnit.cardId)}
             actions={[
-              { label: tr(angelUpkeep ? "Cầu nguyện" : "Duy trì"), go: () => apply(answerUpkeep(duel, true)), primary: true },
+              { label: slimeUpkeepAsk ? `${tr("Duy trì")} (${upkeepCost(duel)} mana)` : tr(angelUpkeep ? "Cầu nguyện" : "Duy trì"), go: () => apply(answerUpkeep(duel, true)), primary: true },
               { label: tr("Rời sân"), go: () => apply(answerUpkeep(duel, false)) },
             ]}
           />

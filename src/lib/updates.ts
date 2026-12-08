@@ -1368,6 +1368,7 @@ export const PENDING_NOTES: string[] = [
   "Hắc ám kỵ sĩ Gaia làm lại: 5 sao, 1 mana, 3 công, 1 thủ, 1 thủ phép, 7 máu. Thương xuyên phá bỏ thủ của kẻ địch trong đòn đó, cộng vào công và hồi máu bằng 50% sát thương. Vó ngựa huỷ diệt: không tấn công bình thường, mỗi lượt chung nhận 1 lá Vó ngựa huỷ diệt để tấn công thần tốc, hạ được địch thì giữ công và tạo thêm 1 lá. Hiến tế 0 mana, đưa tối đa 4 quái 1 sao về tay, rồi mỗi lượt bấm Vùng hỗn mang để hiến tế 1 quái 1 sao trên tay. Chiến binh huyền thoại: Chiến sư thêm +2 thủ phép.",
   "Thêm phép siêu tốc Ống ma pháp: khi đối thủ dùng skill một mục tiêu nhắm vào bạn hoặc quái thú đồng minh của bạn, bạn đổi hướng skill đó sang 1 quái thú đối thủ.",
   "Hắc pháp sư của Nhà ảo thuật bóng tối đổi 2 lá phép sau 2 lượt, thay vì 3 lượt.",
+  "Thêm Slime hồi sinh (1 sao, 1 mana). Thế mạng: tự chặn thay cho bất kỳ mục tiêu nào, kể cả quái hàng trước. Chết thì hồi sinh tại ô cũ với chỉ số gốc, mỗi đầu lượt phải trả mana bằng số lần đã hồi sinh để ở lại sân, không đủ thì vào mộ.",
   "Mưa ma thuật tốn 1 mana, và hồi 3 máu cho tất cả đồng minh, thay vì 1 máu và 0 mana.",
 ];
 

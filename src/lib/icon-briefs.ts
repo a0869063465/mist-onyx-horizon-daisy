@@ -160,6 +160,11 @@ function lines(at: SkillAt): string[] {
         : name === "Tích điện"
           ? ["Mỗi lượt tăng 1 công, quái đánh tay vào nó bị giật điện phép", "Đủ 5 công thì phóng 5 sát thương phép khắp quái địch"]
           : [];
+    // Dòng tóm tắt Slime hồi sinh: Claude viết, CHỜ chủ game duyệt (08/12).
+    case "slime-hoi-sinh":
+      return name === "Thế mạng"
+        ? ["Tự lao ra chặn thay cho bất kỳ mục tiêu nào bị nhắm, kể cả quái hàng trước", "Chết thì hồi sinh tại ô cũ với chỉ số gốc", "Mỗi đầu lượt của chủ, trả mana bằng số lần đã hồi sinh để ở lại sân"]
+        : [];
     // Dòng tóm tắt Tê giáp phi thú: Claude viết, CHỜ chủ game duyệt (04/12).
     case "te-giap-phi-thu":
       return name === "Giáp thép"
