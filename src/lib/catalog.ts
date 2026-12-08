@@ -1652,6 +1652,13 @@ export const SPELLS: SpellCard[] = [
     "picture": "spell:mui-ten-pha-phep"
   },
   {
+    "id": "ong-ma-phap",
+    "name": "Ống ma pháp",
+    "gems": 0,
+    "effect": "",
+    "picture": "spell:ong-ma-phap"
+  },
+  {
     "id": "bi-kip-ma-thuat",
     "name": "Bí kíp ma thuật",
     "gems": 0,

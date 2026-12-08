@@ -379,7 +379,7 @@ export type Player = {
 };
 
 export type Pending =
-  | { kind: "face"; attacker: string; skill?: boolean }
+  | { kind: "face"; attacker: string; skill?: boolean; /** Skill vào người chơi: chỉ số skill (Ống ma pháp đổi hướng cần biết skill nào). */ index?: number }
   | { kind: "gnaw"; attacker: string; defender: string }
   | { kind: "gnaw-skill"; caster: string; target: string; index: number }
   | { kind: "melee"; attacker: string; defender: string }
@@ -9005,7 +9005,7 @@ function declareSkillCore(state: Duel, uid: string, targetUid: string | null, sk
   const aimedMon = aimed ? [...foeField, ...you.field].find((unit) => unit?.uid === aimed) ?? null : null;
   const onto = aimedMon ? ` lên ${cardOf(aimedMon).name}` : "";
   if (isHell(mon.cardId) && !aimed) {
-    return beginHold(state, { kind: "face", attacker: uid, skill: true }, `${cardOf(mon).name} dùng ${skill} lên người chơi. Có thể chặn`);
+    return beginHold(state, { kind: "face", attacker: uid, skill: true, index: skillIndex }, `${cardOf(mon).name} dùng ${skill} lên người chơi. Có thể chặn`);
   }
   if (isHarpy(mon.cardId) && skillIndex === 1) {
     if ((mon.shed ?? []).includes("charm")) return note(state, "Mê hoặc đã biến mất.");
@@ -9014,19 +9014,19 @@ function declareSkillCore(state: Duel, uid: string, targetUid: string | null, sk
   }
   if (mon.cardId === "may-quay-thuong" && skillIndex === 1) {
     if (you.orb < 1) return note(state, "Cần 1 mana.");
-    if (!aimed) return beginHold(state, { kind: "face", attacker: uid, skill: true }, `${cardOf(mon).name} dùng ${skill} lên người chơi. Có thể chặn`);
+    if (!aimed) return beginHold(state, { kind: "face", attacker: uid, skill: true, index: skillIndex }, `${cardOf(mon).name} dùng ${skill} lên người chơi. Có thể chặn`);
   }
   if ((mon.cardId === "rong-con" || mon.cardId === "rong-ngan-tuoi") && !aimed) {
-    return beginHold(state, { kind: "face", attacker: uid, skill: true }, `${cardOf(mon).name} dùng ${skill} lên người chơi. Có thể chặn`);
+    return beginHold(state, { kind: "face", attacker: uid, skill: true, index: skillIndex }, `${cardOf(mon).name} dùng ${skill} lên người chơi. Có thể chặn`);
   }
   if (mon.cardId === "rong-phun-hoa-cau" && skillIndex > 0 && !aimed) {
-    return beginHold(state, { kind: "face", attacker: uid, skill: true }, `${cardOf(mon).name} dùng ${skill} lên người chơi. Có thể chặn`);
+    return beginHold(state, { kind: "face", attacker: uid, skill: true, index: skillIndex }, `${cardOf(mon).name} dùng ${skill} lên người chơi. Có thể chặn`);
   }
   if (mon.cardId === "sua-hut-ma-phap" && !aimed) {
-    return beginHold(state, { kind: "face", attacker: uid, skill: true }, `${cardOf(mon).name} dùng ${skill} lên người chơi. Có thể chặn`);
+    return beginHold(state, { kind: "face", attacker: uid, skill: true, index: skillIndex }, `${cardOf(mon).name} dùng ${skill} lên người chơi. Có thể chặn`);
   }
   if (mon.cardId === TIDE && !aimed) {
-    return beginHold(state, { kind: "face", attacker: uid, skill: true }, `${cardOf(mon).name} dùng ${skill} lên người chơi. Có thể chặn`);
+    return beginHold(state, { kind: "face", attacker: uid, skill: true, index: skillIndex }, `${cardOf(mon).name} dùng ${skill} lên người chơi. Có thể chặn`);
   }
   if (mon.cardId === "loi-nguyen-cua-rong" && !aimed) return note(state, "Chọn một quái đối thủ.");
   if (mon.cardId === BAT_DRAGON && !foeField.some((unit) => unit?.uid === aimed && unit.hp > 0)) return note(state, "Chọn một quái đối thủ.");
@@ -9189,6 +9189,31 @@ function rebound(state: Duel): Duel {
       felt,
       toll,
     },
+    hold: { priority: foeSide, passed: [false, false], blocker: null, blockerSkill: false, armed: null, seed: freshSeed() },
+  };
+}
+
+/** Ống ma pháp (chủ game 08/12): đổi hướng skill một mục tiêu sang 1 quái thú đối thủ. Giữ đúng cách của Lá chắn phản đòn
+ *  bản cũ (chọn điểm cuối, kết thúc qua `finishPlateRebound` vì không có `wide`); Lá chắn phản đòn bản mới không đổi. */
+function pipeRebound(state: Duel, victimUid: string): Duel {
+  const pending = state.pending;
+  if (!pending) return note(state, "Không có đòn để phản.");
+  const reactor = state.hold?.priority ?? ((1 - state.turn) as Side);
+  const foeSide = (1 - reactor) as Side;
+  const victim = state.players[foeSide].field.find((mon) => mon?.uid === victimUid) ?? null;
+  if (!victim) return note(state, "Chọn một kẻ địch để phản đòn.");
+  const casterUid = pending.kind === "beam" ? pending.caster : pending.kind === "face" || pending.kind === "melee" ? pending.attacker : "";
+  const caster = state.players[0].field.find((mon) => mon?.uid === casterUid) ?? state.players[1].field.find((mon) => mon?.uid === casterUid) ?? null;
+  if (pending.kind === "beam" && (caster?.cardId === "ong-khong-lo" || caster?.cardId === DISARMER)) return note(state, "Lá chắn phản đòn không phản được đòn trói.");
+  if (pending.kind === "beam" && !caster) return note(state, "Không còn quái thi triển.");
+  if ((pending.kind === "face" || pending.kind === "melee") && !caster?.horn && !caster?.gaze && !isHell(caster?.cardId ?? "")) return note(state, "Không có đòn kỹ năng để phản.");
+  if (pending.kind !== "beam" && pending.kind !== "face" && pending.kind !== "melee") return note(state, "Không có đòn kỹ năng để phản.");
+  const index = pending.kind === "beam" ? pending.index : 0;
+  const name = pending.kind === "beam" ? castName(caster!.cardId, index) : strikeName(caster!);
+  return {
+    ...note(state, `${name} bị phản vào ${cardOf(victim).name}.`),
+    step: "respond",
+    pending: { kind: "beam", caster: caster!.uid, target: victim.uid, index, back: true },
     hold: { priority: foeSide, passed: [false, false], blocker: null, blockerSkill: false, armed: null, seed: freshSeed() },
   };
 }
@@ -9452,7 +9477,7 @@ export function eatFor(state: Duel, side: Side): boolean {
 }
 
 /** Fast answers that wait or act in the chain, which Hấp thụ ma pháp may swallow (chủ game 04/11). */
-const EATABLE = new Set(["song-sat", "tan-cong-than-toc", "bay-thu", "guong-phong-ho", "la-chan-phan-don", "vong-nguyen-rua-ac-ma", "phuc-kich", "ngan-chan-phong-ngu", "virus-an-mon", "co-may-thoi-gian", "giap-co-khi", "qua-trung-thien-su", "hoi-sinh-quai-thu", "harpie-giap-va-vuot", "harpie-roi-dien"]);
+const EATABLE = new Set(["song-sat", "tan-cong-than-toc", "bay-thu", "guong-phong-ho", "la-chan-phan-don", "ong-ma-phap", "vong-nguyen-rua-ac-ma", "phuc-kich", "ngan-chan-phong-ngu", "virus-an-mon", "co-may-thoi-gian", "giap-co-khi", "qua-trung-thien-su", "hoi-sinh-quai-thu", "harpie-giap-va-vuot", "harpie-roi-dien"]);
 
 /** The board kept to swallow an answer: what it was just before, the answer's cost paid; the record keeps going on. */
 function restoreEaten(now: Duel, back: Duel): Duel {
@@ -9614,6 +9639,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
   const response = new Set([
     "guong-phong-ho",
     "la-chan-phan-don",
+    PIPE_CARD,
     "vong-xoay-bao-ho",
     "vong-nguyen-rua-ac-ma",
     "phuc-kich",
@@ -9704,12 +9730,16 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
   if (!replay && card.id === HAT_CARD && !hatReady(state, side)) {
     return note(state, hatLocked(state, side) ? "Sân không đủ chỗ cho 4 mũ." : "Mũ ảo thuật chỉ dùng khi đòn đơn mục tiêu của đối thủ nhắm quái của bạn.");
   }
+  if (!replay && card.id === PIPE_CARD) {
+    if (!pipeAim(state, side)) return note(state, `${card.name} chỉ dùng khi skill một mục tiêu của đối thủ nhắm vào bạn hoặc quái thú đồng minh của bạn.`);
+    if (!targetUid || !pipePicks(state, side).includes(targetUid)) return note(state, "Chọn một quái thú đối thủ làm điểm cuối mới.");
+  }
   if (!replay && card.id === "la-chan-phan-don") {
     const found = reboundCaster(state);
     if (typeof found === "string") return note(state, found);
   }
   if (!replay && state.step === "respond" && !response.has(card.id)) return note(state, "Phép này không ứng biến được.");
-  const guards = ["guong-phong-ho", "la-chan-phan-don", "vong-xoay-bao-ho", "phuc-kich", "vong-nguyen-rua-ac-ma", "hoan-doi", "hap-thu-ma-phap", "hop-ma-thuat", HAT_CARD];
+  const guards = ["guong-phong-ho", "la-chan-phan-don", PIPE_CARD, "vong-xoay-bao-ho", "phuc-kich", "vong-nguyen-rua-ac-ma", "hoan-doi", "hap-thu-ma-phap", "hop-ma-thuat", HAT_CARD];
   if (!replay && state.step === "respond" && guards.includes(card.id) && answerSide(state) !== side && !(card.id === "hap-thu-ma-phap" && eatFor(state, side))) {
     return note(state, `${card.name} chỉ dùng khi phe bạn bị nhắm.`);
   }
@@ -10185,6 +10215,12 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     return keep(marked);
   }
   if (card.id === "la-chan-phan-don") return rebound(next);
+  if (card.id === PIPE_CARD) {
+    // Ống ma pháp (chủ game 08/12): như Lá chắn phản đòn, chỉ skill một mục tiêu; skill vào người/gặm nhắm đổi về dạng skill nhắm quái.
+    const aim = pipeAim(state, side);
+    if (!aim || !targetUid || !pipePicks(state, side).includes(targetUid)) return note(next, "Chọn một quái thú đối thủ làm điểm cuối mới.");
+    return pipeRebound({ ...next, pending: aim }, targetUid);
+  }
   if (card.id === "thu-hoi-quai-thu") {
     const owner = next.players[side];
     // Chị em Harpie: cả 3 lá về thành 1 lá Chị em Harpie, tính là 1 quái (chủ game 27/11).
@@ -18801,6 +18837,45 @@ export function arrowAim(state: Duel, side: Side): ArrowAim | null {
 /** Điểm cuối mới Mũi tên phá phép chọn được lúc này (rỗng = không dùng được). */
 export function arrowPicks(state: Duel, side: Side): string[] {
   return arrowAim(state, side)?.picks ?? [];
+}
+
+/**
+ * Ống ma pháp (chủ game 08/12): phép siêu tốc 0 mana, dùng lại cơ chế Lá chắn phản đòn (`rebound`) nhưng CHỈ cho skill
+ * MỘT mục tiêu của quái đối thủ (gây sát thương hoặc tiêu diệt) đang chờ trong chuỗi, nhắm vào quái của mình hoặc vào
+ * mình. Trả về đòn đó ở dạng skill nhắm quái (`beam`) để `rebound` đổi điểm cuối sang 1 quái đối thủ; null = không dùng được.
+ */
+export const PIPE_CARD = "ong-ma-phap";
+export function pipeAim(state: Duel, side: Side): Pending {
+  if (state.winner !== null || state.step !== "respond") return null;
+  const hold = state.hold;
+  const pending = state.pending;
+  if (!hold || !pending || hold.stage || hold.priority !== side) return null;
+  const foe = (1 - side) as Side;
+  const theirs = (uid: string) => state.players[foe].field.find((mon) => mon?.uid === uid && mon.hp > 0) ?? null;
+  const mine = (uid: string | null | undefined) => Boolean(uid && state.players[side].field.some((mon) => mon?.uid === uid));
+  const bindy = (cardId: string) => cardId === "ong-khong-lo" || cardId === DISARMER;
+  if (pending.kind === "beam") {
+    const caster = theirs(pending.caster);
+    if (!caster || pending.back || pending.extra || !mine(pending.target) || bindy(caster.cardId) || !harmSkill(caster.cardId, pending.index)) return null;
+    if ((spreadHits(state) ?? []).some((hit) => hit !== pending.target)) return null;
+    return { kind: "beam", caster: caster.uid, target: pending.target, index: pending.index };
+  }
+  if (pending.kind === "gnaw-skill") {
+    const caster = theirs(pending.caster);
+    if (!caster || !mine(pending.target) || bindy(caster.cardId) || !harmSkill(caster.cardId, pending.index)) return null;
+    return { kind: "beam", caster: caster.uid, target: pending.target, index: pending.index };
+  }
+  if (pending.kind === "face" && pending.skill && pending.index !== undefined) {
+    const caster = theirs(pending.attacker);
+    if (!caster || bindy(caster.cardId) || !harmSkill(caster.cardId, pending.index)) return null;
+    return { kind: "beam", caster: caster.uid, target: null, index: pending.index };
+  }
+  return null;
+}
+
+/** Điểm cuối mới Ống ma pháp chọn được lúc này: quái đối thủ còn sống (rỗng = không dùng được). */
+export function pipePicks(state: Duel, side: Side): string[] {
+  return pipeAim(state, side) ? arrowRoster(state, (1 - side) as Side, []) : [];
 }
 
 function castArrow(state: Duel, side: Side, handIndex: number, targetUid: string | null, replay: boolean): Duel {

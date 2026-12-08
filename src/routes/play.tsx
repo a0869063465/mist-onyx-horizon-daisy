@@ -168,6 +168,9 @@ import {
   ARROW_CARD,
   arrowAim,
   arrowPicks,
+  PIPE_CARD,
+  pipeAim,
+  pipePicks,
   memoryFee,
   memoryPicks,
   memoryReady,
@@ -1240,6 +1243,7 @@ const SPELL_AIMS: Record<string, "foe" | "ally"> = {
   [SOUL_CARD]: "ally",
   [ARROW_CARD]: "foe",
   [HOOF_CARD]: "foe",
+  [PIPE_CARD]: "foe",
   [SPRING_WORN]: "ally",
   [TOME]: "ally",
   [TOME_WORN]: "ally",
@@ -1251,7 +1255,7 @@ function spellAimOf(id: string): "foe" | "ally" | undefined {
 }
 /** Spells that wait as an icon in the middle of the board while their target is picked (chủ game 30/10; Phục kích first,
  *  the others once the owner has seen it). */
-const AIM_MARK = new Set(["phuc-kich", "ngan-chan-phong-ngu", "hop-ma-thuat", "qua-trung-thien-su", DUO_CARD, RUSH_CARD, SPRING, SPRING_WORN, TOME, TOME_WORN, WARD_CARD, HEART_CARD, SOUL_CARD, ARROW_CARD, HOOF_CARD, WILE_CARDS.gust, WILE_CARDS.charm, FREE_WILE_CARDS.gust, FREE_WILE_CARDS.charm]);
+const AIM_MARK = new Set(["phuc-kich", "ngan-chan-phong-ngu", "hop-ma-thuat", "qua-trung-thien-su", DUO_CARD, RUSH_CARD, SPRING, SPRING_WORN, TOME, TOME_WORN, WARD_CARD, HEART_CARD, SOUL_CARD, ARROW_CARD, HOOF_CARD, PIPE_CARD, WILE_CARDS.gust, WILE_CARDS.charm, FREE_WILE_CARDS.gust, FREE_WILE_CARDS.charm]);
 /** Loại lá phép kiểu Harpie (của Harpie Lady hoặc bản cho mọi quái, chủ game 27/11). */
 function wileOf(id: string | null | undefined): "armor" | "gust" | "charm" | "lash" | null {
   for (const key of ["armor", "gust", "charm", "lash"] as const) if (id === WILE_CARDS[key] || id === FREE_WILE_CARDS[key]) return key;
@@ -1480,6 +1484,7 @@ const ANSWER_SPELLS = new Set([
   RUSH_CARD,
   ARROW_CARD,
   HOOF_CARD,
+  PIPE_CARD,
   WILE_CARDS.armor,
   WILE_CARDS.lash,
   FREE_WILE_CARDS.armor,
@@ -1515,6 +1520,8 @@ function spellCanAnswer(id: string, duel: Duel): boolean {
   if (id === ARROW_CARD) return duel.hold?.priority !== undefined && arrowPicks(duel, duel.hold.priority).length > 0;
   // Vó ngựa huỷ diệt (Gaia, chủ game 08/12): siêu tốc, dùng được bất cứ lúc nào có chuỗi khi Gaia còn tấn công được.
   if (id === HOOF_CARD) return duel.hold?.priority !== undefined && hoofReady(duel, duel.hold.priority);
+  // Ống ma pháp (chủ game 08/12): siêu tốc, đổi hướng skill một mục tiêu của đối thủ sang 1 quái thú đối thủ.
+  if (id === PIPE_CARD) return duel.hold?.priority !== undefined && pipePicks(duel, duel.hold.priority).length > 0;
   // Mũ ảo thuật (chủ game 05/12): phép phản ứng, đòn đánh thường hoặc skill đơn mục tiêu nhắm quái của bạn.
   if (id === HAT_CARD) return duel.hold?.priority !== undefined && hatReady(duel, duel.hold.priority);
   // Hấp thụ ma pháp nuốt phép nhanh và skill dạng phép vừa đáp trong chuỗi (chủ game 04/11).
@@ -5643,6 +5650,15 @@ function PlayPage() {
   const picking = Boolean(directPick || (aim && aim.kind !== "unit" && aim.kind !== "menu" && aim.kind !== "skill-info" && aim.kind !== "cast" && aim.kind !== "innate") || blockLockPick || vowAsk || hornAsk || knightAsk || chronoAsk || digPick);
   /** Tủ ma thuật tử thần: the card becomes an icon in the middle; the ally struck is already known, pick the enemy. */
   /** Mũi tên phá phép (chủ game 03/12): bảng hướng dẫn nói rõ phép nào đang bị đổi, rồi chọn điểm cuối (quái đối thủ sáng). */
+  function startPipe(index: number) {
+    if (!duel) return;
+    if (!pipeAim(duel, viewer)) {
+      holdNotice("Ống ma pháp chỉ dùng khi đối thủ dùng skill một mục tiêu, nhắm vào bạn hoặc quái thú đồng minh của bạn.");
+      return;
+    }
+    setAim({ kind: "spell", index, spellId: PIPE_CARD });
+    askPick("Chọn 1 quái thú đối thủ để skill đó đánh vào.");
+  }
   function startArrow(index: number) {
     if (!duel) return;
     const info = arrowAim(duel, viewer);
@@ -6543,6 +6559,11 @@ function PlayPage() {
       each(foeSide, (mon) => picks.includes(mon.uid));
       return keys;
     }
+    if (id === PIPE_CARD) {
+      const picks = pipePicks(duel, viewer);
+      each(foeSide, (mon) => picks.includes(mon.uid));
+      return keys;
+    }
     if (id === HOOF_CARD) {
       const picks = hoofTargets(duel, viewer);
       each(foeSide, (mon) => picks.includes(mon.uid));
@@ -7081,6 +7102,16 @@ function PlayPage() {
           return;
         }
         startArrow(payload.index);
+        return;
+      }
+      if (payload.spellId === PIPE_CARD) {
+        if (hit?.closest(".hand")) return;
+        const mark = slotEl && owner !== viewer ? foe.field.find((mon) => mon?.uid === slotEl.dataset.uid) ?? null : null;
+        if (mark && pipePicks(duel, viewer).includes(mark.uid)) {
+          apply(castSpell(duel, payload.index, mark.uid));
+          return;
+        }
+        startPipe(payload.index);
         return;
       }
       // Vó ngựa huỷ diệt: thả lên quái địch sáng thì dùng ngay, nơi khác thì chờ chọn.
@@ -7811,6 +7842,13 @@ function PlayPage() {
     }
     if (aim?.kind === "spell" && aim.spellId === HOOF_CARD) {
       if (side !== viewer && hoofTargets(duel, viewer).includes(mon.uid)) {
+        apply(castSpell(duel, aim.index, mon.uid));
+        setAim(null);
+      }
+      return;
+    }
+    if (aim?.kind === "spell" && aim.spellId === PIPE_CARD) {
+      if (side !== viewer && pipePicks(duel, viewer).includes(mon.uid)) {
         apply(castSpell(duel, aim.index, mon.uid));
         setAim(null);
       }
@@ -11097,6 +11135,10 @@ function PlayPage() {
                               startArrow(index);
                               return;
                             }
+                            if (id === PIPE_CARD) {
+                              startPipe(index);
+                              return;
+                            }
                             if (id === HOOF_CARD) {
                               startHoof(index);
                               return;
@@ -11867,6 +11909,11 @@ function PlayPage() {
                           if (shownSpell.id === ARROW_CARD) {
                             setInspect(null);
                             startArrow(index);
+                            return;
+                          }
+                          if (shownSpell.id === PIPE_CARD) {
+                            setInspect(null);
+                            startPipe(index);
                             return;
                           }
                           if (shownSpell.id === HOOF_CARD) {
