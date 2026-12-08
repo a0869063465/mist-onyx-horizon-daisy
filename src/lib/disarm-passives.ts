@@ -81,5 +81,5 @@ export const DISARM_PASSIVES: Record<string, { status: DisarmStatus; note?: stri
   // Chỉ dùng từ tay
   "cuc-bong-ma-quai": { status: "tay", note: "Bông mềm" },
   // Cố ý giữ
-  "trieu-hoi-ac-ma": { status: "giu", note: "Khế ước ác ma: phải trả 1 mana hoặc rời sân" },
+  "trieu-hoi-ac-ma": { status: "giu", note: "Khế ước ác ma: mỗi 2 lượt phải ký lại (1 mana và 4 máu) hoặc về tay" },
 };

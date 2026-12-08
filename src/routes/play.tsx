@@ -31,7 +31,7 @@ import { Medal } from "@/components/game/medal";
 import { OracleOrb } from "@/components/game/oracle-orb";
 import { HintCard } from "@/components/game/hint-card";
 import { countHint } from "@/lib/hints";
-import { HORN_SKILL, truLanded, catapultDamage, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks } from "@/lib/duel";
+import { HORN_SKILL, pileStars, pactReady, pactSpells, signPact, truLanded, catapultDamage, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks } from "@/lib/duel";
 
 /** Mana trong mộ cần cộng dồn để có đủ n sao (mốc 1, 3, 5, 7). */
 const starPrice = (n: number) => STAR_COST.slice(0, n).reduce((a, b) => a + b, 0);
@@ -2347,6 +2347,10 @@ function PlayPage() {
   /** Hồi sinh quái thú đang chọn quái trong mộ: vị trí lá trên tay. */
   const [reviveAsk, setReviveAsk] = useState<{ index: number } | null>(null);
   const [prismAsk, setPrismAsk] = useState<{ index: number } | null>(null);
+  /** Ký khế ước ác ma (chủ game 08/12): bảng chọn 1 phép 1 mana từ bộ bài. */
+  const [pactAsk, setPactAsk] = useState<{ index: number } | null>(null);
+  /** Lá ác ma vừa ký khế ước chớp sáng một lần trên tay (chủ game 08/12). */
+  const [pactFlash, setPactFlash] = useState(false);
   const [transformAsk, setTransformAsk] = useState<{ index: number } | null>(null);
   /** Nghi thức của Nhà ảo thuật bóng tối (chủ game 04/12): bảng chọn 2 quái 1–3 sao để hiến tế. */
   const [chaosAsk, setChaosAsk] = useState<{ uid: string } | null>(null);
@@ -4355,6 +4359,20 @@ function PlayPage() {
         }
       }
     }
+    // Ký khế ước ác ma (chủ game 08/12): đối thủ thấy bảng tóm tắt khế ước 8 giây, bên ký thấy thông báo.
+    if (!quiet && !tutorial && duel.pactRise && duel.pactRise.id !== prev.pactRise?.id) {
+      const side = duel.pactRise.side;
+      const demon = monsterCard("trieu-hoi-ac-ma");
+      if (side === viewerNow) {
+        holdNotice("Đã ký khế ước ác ma.");
+        setPactFlash(true);
+        window.setTimeout(() => setPactFlash(false), 1600);
+      }
+      else if (demon) {
+        const row = skillsOf(demon.id, demon.skill ?? "").find((one) => one.name === "Khế ước ác ma");
+        if (row) setFoeNote({ key: `pact-${duel.pactRise.id}`, head: { name: row.name, tone: SKILL_GLOW.passive ?? SKILL_GLOW.active, icon: row.icon, kind: "passive", art: artSrc(demon.id, 1), who: tr(demon.name) }, lines: row.text.split("\n").filter(Boolean) });
+      }
+    }
     // Ban phước (chủ game 05/12): quái được phước chạy video buff vòng cam một lần.
     if (!quiet && !tutorial && duel.boonRise && duel.boonRise.id !== prev.boonRise?.id) {
       for (const side of [0, 1] as const) {
@@ -5534,9 +5552,7 @@ function PlayPage() {
   const swapFit = (unit: FieldMon | null | undefined) => Boolean(swapAsk && unit && swapKnightOk(unit.cardId) && !unit.copy && unit.cardId !== "chan-ken" && unit.cardId !== "ken-ngai" && unit.abroad === undefined && `f:${unit.uid}` !== swapAsk.locked);
   const swapBench = (held: (typeof you.reserve)[number]) => {
     const card = monsterCard(held.id);
-    // The Triệu hồi ác ma also needs its 1 mana when it comes out at exactly 3 stars (a refused pick used to freeze the swap).
-    const fresh = held.id === "trieu-hoi-ac-ma" && you.stars === 4 && !held.saved?.seen && you.orb < 1;
-    return Boolean(swapAsk && card && swapKnightOk(held.id) && card.stars !== 0 && !fresh && !(held.id === "trieu-hoi-ac-ma" ? you.stars < 4 : you.stars < card.stars));
+    return Boolean(swapAsk && card && swapKnightOk(held.id) && card.stars !== 0 && !(held.id === "trieu-hoi-ac-ma" ? you.stars < pileStars(held) : you.stars < card.stars));
   };
   const markId = aimMark?.spellId ?? (swapAsk ? "hoan-doi" : null);
   // X (chủ game 31/10): opens as soon as a skill, an attack or a target choice is under way, and cancels that choice, not
@@ -9144,6 +9160,23 @@ function PlayPage() {
           }}
         />
       ) : null}
+      {pactAsk && pactReady(duel, viewer, pactAsk.index) && pactSpells(duel.players[viewer]).length ? (
+        <PickPanel
+          key={`pact:${pactAsk.index}`}
+          title="Khế ước ác ma"
+          sub="Chọn 1 lá phép 1 mana từ bộ bài lên tay"
+          cards={pactSpells(duel.players[viewer]).map((pick): PickCard => ({ key: pick, face: <CardFace spellId={pick} hand gems={1} /> }))}
+          note={(pick) => pickNote(pick)}
+          onCancel={() => setPactAsk(null)}
+          onTimeout={() => setPactAsk(null)}
+          onConfirm={(key) => {
+            const index = pactAsk.index;
+            setPactAsk(null);
+            setHandPick(null);
+            apply(signPact(duel, index, key));
+          }}
+        />
+      ) : null}
       {prismAsk && duel.players[viewer].hand[prismAsk.index] === PRISM_CARD && prismPicks(duel, viewer).length ? (
         <PickPanel
           key={`prism:${prismAsk.index}`}
@@ -10831,7 +10864,7 @@ function PlayPage() {
                   <div key={`${id}-${index}`} className={`hand-pick${picked && !tutorial ? " is-up" : ""}${stage?.index === index && stageOk ? " is-out" : ""}${drawShows.some((show) => show.target === `r:${index}`) ? " is-away" : ""}`} data-hand={`r:${index}`} style={fanStyle(index)}>
                     <button
                       type="button"
-                      className={`hand-card press is-monster${lit ? " is-open" : ""}${standCard || swapCard ? " is-alert" : ""}${summonable ? " is-summonable" : ""}${held.fade ? " is-fade" : ""}${fuseHands.has(index) ? " is-fuse" : ""}${drag?.kind === "summon" && drag.index === index ? " is-ghosting" : ""}${(fuseAsk && fuseAsk.phase !== "ask" && fuseAsk.reserveIndex === index) || (fuseShow?.set && (fuseShow.index === index || fuseShow.set.mats.some((mat) => mat.index === index))) ? " is-fuse-hide" : ""}`}
+                      className={`hand-card press is-monster${lit ? " is-open" : ""}${standCard || swapCard ? " is-alert" : ""}${summonable ? " is-summonable" : ""}${pactFlash && id === "trieu-hoi-ac-ma" && held.pactSigned ? " is-pactflash" : ""}${held.fade ? " is-fade" : ""}${fuseHands.has(index) ? " is-fuse" : ""}${drag?.kind === "summon" && drag.index === index ? " is-ghosting" : ""}${(fuseAsk && fuseAsk.phase !== "ask" && fuseAsk.reserveIndex === index) || (fuseShow?.set && (fuseShow.index === index || fuseShow.set.mats.some((mat) => mat.index === index))) ? " is-fuse-hide" : ""}`}
                       data-reserve={index}
                       data-stars={card.stars}
                       style={standCard || swapCard ? ({ "--alert-color": SKILL_TONES.spell } as CSSProperties) : undefined}
@@ -11031,6 +11064,17 @@ function PlayPage() {
         </div>
         {/* Tay bài theo video (chủ game 13/11): mũi tên trắng trên lá quái đang nhấc (kéo lá ra, hoặc bấm mũi tên), bảng ngắn
             phía trên, lá kéo ra hiện to giữa sân với lựa chọn, lá vừa rút hiện giữa màn. */}
+        {!tutorial && handPick?.pile === "reserve" && handPick.id === "trieu-hoi-ac-ma" && pickSpot && !stage && !drawShow && !fuseShow && mine && !pactAsk && pactReady(duel, viewer, handPick.index) ? (
+          <button
+            type="button"
+            className="hand-arrow"
+            style={{ left: `${pickSpot.x}%`, top: `${Math.max(0, pickSpot.top - 9)}%`, width: "auto", padding: "0 calc(3 * var(--cqw))", fontSize: "calc(3.4 * var(--cqw))", fontWeight: 700 }}
+            aria-label={tr("Ký khế ước ác ma")}
+            onClick={() => (pactSpells(you).length ? setPactAsk({ index: handPick.index }) : (setHandPick(null), apply(signPact(duel, handPick.index, null))))}
+          >
+            {tr("Ký khế ước")}
+          </button>
+        ) : null}
         {!tutorial && handPick?.pile === "reserve" && pickSpot && !stage && !drawShow && !fuseShow && mine ? (
           <button type="button" className="hand-arrow" style={{ left: `${pickSpot.x}%`, top: `${pickSpot.top}%` }} aria-label={tr("Đưa lá ra sân")} onClick={() => openStage(handPick.index)}>
             <svg viewBox="0 0 60 34" aria-hidden="true">

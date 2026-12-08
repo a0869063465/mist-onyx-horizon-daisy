@@ -15045,6 +15045,8 @@ img, video, canvas, svg { -webkit-user-drag: none; user-drag: none; }
 }
 .stage .hand.is-fan .hand-card.is-summonable > .card { --flash: #46e874; animation: hand-flash 1.05s ease-in-out infinite; }
 .stage .hand.is-fan .hand-card.is-castable > .card { --flash: var(--alert-color); animation: hand-flash 1.05s ease-in-out infinite; }
+/* Ký khế ước ác ma (chủ game 08/12): lá ác ma vừa ký chớp sáng cam 3 nhịp rồi tắt. */
+.stage .hand .hand-card.is-pactflash > .card { --flash: #ff9a2e; animation: hand-flash 0.5s ease-in-out 3; }
 /* Mũi tên trắng trên lá quái đang nhấc: kéo lá ra (hoặc bấm mũi tên) để đưa lá ra giữa sân. */
 .hand-arrow {
   position: absolute;

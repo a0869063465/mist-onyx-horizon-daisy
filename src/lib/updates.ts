@@ -1363,6 +1363,7 @@ export const PENDING_NOTES: string[] = [
   "Lá chắn phản đòn đổi luật, không cần chọn mục tiêu. Kỹ năng đa mục tiêu gây sát thương như Địa ngục lửa, Cò quay, Súng phóng lựu, Thổi độc được phản nguyên vẹn (cả hiệu ứng) sang phía chủ kỹ năng. Kỹ năng đơn mục tiêu gây 40% sát thương lên mọi quái thú của chủ kỹ năng, chỉ sát thương, không hiệu ứng.",
   "Linh hồn bất diệt là lá mới do Hắc pháp sư của Nhà ảo thuật bóng tối tạo ra. Siêu tốc 0 mana, giải trừ mọi khống chế và bất lợi, hồi đầy máu cho Nhà ảo thuật bóng tối, và Bất khả xâm phạm nếu nó đang bị nhắm đến.",
   "Cổng không gian GX-01: lúc mở cổng thu bài về xấp không còn kêu lại âm khống chế hay âm phép trước đó.",
+  "Triệu hồi ác ma đổi skill Khế ước ác ma: ký trên tay (1 mana và 4 máu) để lấy 1 phép 1 mana từ bộ bài và giảm 1 sao triệu hồi. Ra sân thiếu sao thì mỗi 2 lượt phải ký lại. Sấm địa ngục: kẻ ẩm ướt nhận thêm 2 sát thương chuẩn, lan sang mọi kẻ ẩm ướt khác.",
 ];
 
 function remarkOf(notes: string[]) {
