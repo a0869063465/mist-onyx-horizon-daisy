@@ -790,7 +790,7 @@ test("Hộp ma thuật siêu tốc: đổi chỗ 2 sân ngay, kỹ năng trúng 
   const s = boxBoard();
   const ally = uid(s, 1, 0);
   const enemy = uid(s, 0, 1);
-  const breath = D.declareSkill(s, uid(s, 0, 0), ally, 0);
+  const breath = D.attackMonster(s, uid(s, 0, 0), ally);
   assert.equal(breath.step, "respond", breath.live);
   const swapped = D.castSpell(breath, breath.players[1].hand.indexOf("hop-ma-thuat"), enemy);
   assert.equal(at(swapped, 1, 0).uid, enemy, "đổi ngay lúc dùng");
@@ -823,7 +823,7 @@ test("Quái ở sân lạ không tấn công, không dùng kỹ năng, không b�
   const s = boxBoard();
   const ally = uid(s, 1, 0);
   const enemy = uid(s, 0, 1);
-  const breath = D.declareSkill(s, uid(s, 0, 0), ally, 0);
+  const breath = D.attackMonster(s, uid(s, 0, 0), ally);
   const landed = D.passResponse(D.castSpell(breath, breath.players[1].hand.indexOf("hop-ma-thuat"), enemy));
   const mine = { ...landed, step: "main", pending: null, hold: null, turn: 0, round: 0 };
   const swing = D.attackFace(mine, ally);
@@ -839,7 +839,7 @@ test("Một con chết: con kia về ô cũ, ô bên kia khoá tới hết vòng
   const s = boxBoard({ hp: 1, maxHp: 1 });
   const ally = uid(s, 1, 0);
   const enemy = uid(s, 0, 1);
-  const breath = D.declareSkill(s, uid(s, 0, 0), ally, 0);
+  const breath = D.attackMonster(s, uid(s, 0, 0), ally);
   const landed = D.passResponse(D.castSpell(breath, breath.players[1].hand.indexOf("hop-ma-thuat"), enemy));
   assert.equal(at(landed, 1, 0)?.uid, ally, `${landed.live} | ${rows(landed).join(" | ")}`);
   assert.equal(at(landed, 1, 0).abroad, undefined);
@@ -858,31 +858,21 @@ test("Hộp ma thuật không chọn được chính quái đang tung đòn (ch�
   const s = boxBoard();
   const ally = uid(s, 1, 0);
   const caster = uid(s, 0, 0);
-  const breath = D.declareSkill(s, caster, ally, 0);
+  const breath = D.attackMonster(s, caster, ally);
   assert.ok(!D.boxFoes(breath, 1).includes(caster));
   const tried = D.castSpell(breath, breath.players[1].hand.indexOf("hop-ma-thuat"), caster);
   assert.ok(!tried.box, tried.live);
 });
 
-test("Hộp ma thuật với kỹ năng nhiều mục tiêu: chọn 1 đồng minh bị trúng, nhánh đó sang quái địch", () => {
-  const tough = { hp: 40, maxHp: 40, def: 0, mdef: 0 };
-  let s = board({ 1: ["trai-tim-hai-long", { hp: 30, maxHp: 30, def: 0 }], 2: ["may-chem", tough] }, { 0: ["khong-lo-mot-mat", tough], 1: ["may-chem", tough], 3: ["kazura", tough] });
-  s = D.testGrant(s, 1, "hop-ma-thuat", false);
-  s = { ...s, players: s.players.map((p) => ({ ...p, orb: 5 })) };
-  const staged = D.stageHold(D.declareSkill(s, uid(s, 0, 1), uid(s, 1, 3), 1));
-  const { sure, hits } = spreadWith(staged, (row) => row.filter((id) => !id.startsWith("face")).length >= 2);
-  const allies = D.boxAllies(sure, 1);
-  assert.ok(allies.length >= 2, String(allies));
-  const pick = allies[0];
-  const enemy = uid(s, 0, 2);
-  const tried = D.castSpell(sure, sure.players[1].hand.indexOf("hop-ma-thuat"), enemy);
-  assert.match(tried.live, /Chọn đồng minh/, "nhiều đồng minh thì phải chọn");
-  const swapped = D.castSpell(sure, sure.players[1].hand.indexOf("hop-ma-thuat"), enemy, false, pick);
-  assert.ok(swapped.players[0].field.some((m) => m?.uid === pick), swapped.live);
-  const landed = D.passResponse(swapped);
-  const moved = landed.players[0].field.find((m) => m?.uid === pick);
-  assert.ok(moved, `${landed.live} | ${rows(landed).join(" | ")} | ${hits}`);
-  assert.equal(moved.hp, 40, "đồng minh đã sang sân kia không trúng");
+test("Tủ ma thuật tử thần chỉ bắt đòn đánh thường, không bắt skill (chủ game 08/12)", () => {
+  const s = boxBoard();
+  const ally = uid(s, 1, 0);
+  const breath = D.declareSkill(s, uid(s, 0, 0), ally, 0);
+  assert.deepEqual(D.boxAllies(breath, 1), [], "skill không kích");
+  const tried = D.castSpell(breath, breath.players[1].hand.indexOf("hop-ma-thuat"), uid(s, 0, 1));
+  assert.ok(!tried.box, tried.live);
+  const swing = D.attackMonster(s, uid(s, 0, 0), ally);
+  assert.deepEqual(D.boxAllies(swing, 1), [ally], "đòn đánh thường kích");
 });
 
 // V3 (chủ game 04/11): Hấp thụ ma pháp nuốt phép nhanh và skill dạng phép vừa đáp; việc gốc chạy tiếp.

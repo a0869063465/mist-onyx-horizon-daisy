@@ -9364,7 +9364,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
       })()
     : null;
   if (!replay && card.id === "hop-ma-thuat") {
-    if (state.step !== "respond" || boxAllies(state, side).length === 0) return note(state, "Tủ ma thuật tử thần chỉ dùng khi kỹ năng đối phương nhắm đồng minh.");
+    if (state.step !== "respond" || boxAllies(state, side).length === 0) return note(state, "Tủ ma thuật tử thần chỉ dùng khi đòn đánh thường của đối phương nhắm đồng minh.");
     if (!boxAlly) return note(state, "Chọn đồng minh đang bị nhắm.");
     if (!targetUid || !boxFoes(state, side).includes(targetUid)) return note(state, "Chọn một quái đối thủ để đổi chỗ.");
   }
@@ -9942,15 +9942,15 @@ function redirectAim(state: Duel, fromUid: string | null, toUid: string | null):
 export function boxAllies(state: Duel, side: Side): string[] {
   const pending = state.pending;
   if (state.step !== "respond" || !state.hold || state.box) return [];
-  // Chủ game 07/12: cả đòn đánh thường (melee, gnaw) lẫn skill đều dùng được.
-  if (!pending || (pending.kind !== "beam" && pending.kind !== "gnaw-skill" && pending.kind !== "melee" && pending.kind !== "gnaw") || (pending.kind === "beam" && pending.back)) return [];
-  if (ownerSide(state, boxCaster(state) ?? "") !== ((1 - side) as Side)) return [];
+  // Chủ game 08/12: chỉ bắt đòn đánh thường (melee, gnaw), không bắt skill hay phép. Đòn của quái mang Sừng lôi phá
+  // (hoặc Gaze) là skill nên cũng không bắt.
+  if (!pending || (pending.kind !== "melee" && pending.kind !== "gnaw")) return [];
+  const attacker = state.players[0].field.concat(state.players[1].field).find((mon) => mon?.uid === pending.attacker);
+  if (!attacker || attacker.horn || attacker.gaze) return [];
+  if (ownerSide(state, pending.attacker) !== ((1 - side) as Side)) return [];
   const mine = (uid: string | null | undefined) => Boolean(uid && state.players[side].field.some((mon) => mon?.uid === uid && mon.hp > 0 && mon.abroad === undefined));
-  const out = new Set<string>();
   const aimed = aimedId(state);
-  if (mine(aimed)) out.add(aimed!);
-  if (pending.kind === "beam") for (const uid of spreadHits(state) ?? []) if (mine(uid)) out.add(uid);
-  return [...out];
+  return mine(aimed) ? [aimed!] : [];
 }
 
 /** The enemy monsters Hộp ma thuật may trade an ally with: any of them, 5 stars and the caster too (chủ game 02/11). */
