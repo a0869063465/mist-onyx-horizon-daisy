@@ -197,6 +197,7 @@ import {
   wallAlly,
   confirmSwap,
   confirmRecall,
+  recallPlan,
   recallCost,
   recallFits,
   recallLeft,
@@ -10265,7 +10266,22 @@ function PlayPage() {
             key="recall"
             title="Thu hồi"
             seconds={60}
-            subOf={(keys) => `Sao còn lại: ${recallLeft(duel.recall!.caps, keys.map((key) => recallStars(you.reserve[Number(key)]))).join(", ") || "hết"}. Quái từ 5 sao tốn thêm 1 mana từ quái thứ 2.`}
+            subOf={(keys) => {
+              const left = recallLeft(duel.recall!.caps, keys.map((key) => recallStars(you.reserve[Number(key)])));
+              // Màu chữ theo skill chu-mo-ta: số sao còn lại xanh lam (chỉ số), quái cam, mana xanh ngọc.
+              return (
+                <>
+                  {tr("Sao còn lại")}: <b style={{ color: "#3ec6ff" }}>{left.length ? tr(`${left[0]} sao`) : tr("hết")}</b>. <b style={{ color: "#ff8a00" }}>{tr("Quái từ 5 sao")}</b> {tr("tốn thêm")} <b style={{ color: "#9ef4ff" }}>{tr("1 mana")}</b> {tr("từ quái thứ 2.")}
+                </>
+              );
+            }}
+            rows={{
+              advise: (key) => advisedRow(you.reserve[Number(key)]?.id),
+              place: (keys, wants) => {
+                const slots = recallPlan(you, keys.map(Number), keys.map((key) => wants[key]));
+                return Object.fromEntries(keys.map((key, at) => [key, slots[at] < 0 ? null : backSlot(slots[at]) ? "back" : "front"]));
+              },
+            }}
             need={1}
             max={duel.recall.caps.length}
             cards={you.reserve.flatMap((held, index): PickCard[] => {
@@ -10302,8 +10318,8 @@ function PlayPage() {
               apply(confirmRecall(duel, [Number(key)]));
               setRecallPick([]);
             }}
-            onPicks={(keys) => {
-              apply(confirmRecall(duel, keys.map(Number)));
+            onPicks={(keys, acts) => {
+              apply(confirmRecall(duel, keys.map(Number), keys.map((key) => (acts[key] === "back" ? "back" : acts[key] === "front" ? "front" : null))));
               setRecallPick([]);
             }}
           />

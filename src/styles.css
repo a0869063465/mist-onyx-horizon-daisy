@@ -16222,6 +16222,28 @@ html[data-flatfx] .turn-sword video { mix-blend-mode: screen; }
 .pk .pk-back { aspect-ratio: 2 / 3.05; object-fit: cover; }
 .pk .pk-slot.is-dim .pk-card { filter: brightness(0.38) saturate(0.6); transform: scale(0.97); }
 .pk .pk-slot.is-marked .pk-card { transform: translateY(calc(-1.2 * var(--cqh))) scale(1.04); filter: drop-shadow(0 0 calc(1.6 * var(--cqw)) #3ddc6a) drop-shadow(0 0 calc(3.6 * var(--cqw)) rgb(61 220 106 / 0.7)); }
+
+/* Thu hồi chọn hàng (chủ game 08/12): lá chọn glow đỏ khi vào hàng trước, xanh lam khi vào hàng sau; huy hiệu mũi tên góc trái trên kiểu gate-pin. */
+.pk .pk-slot.is-marked.is-row-front .pk-card { filter: drop-shadow(0 0 calc(1.6 * var(--cqw)) #ff4a3d) drop-shadow(0 0 calc(3.6 * var(--cqw)) rgb(255 74 61 / 0.7)); }
+.pk .pk-slot.is-marked.is-row-back .pk-card { filter: drop-shadow(0 0 calc(1.6 * var(--cqw)) #3aa0ff) drop-shadow(0 0 calc(3.6 * var(--cqw)) rgb(58 160 255 / 0.7)); }
+.pk-rowpin {
+  position: absolute;
+  left: calc(-1.2 * var(--cqw));
+  top: calc(0.8 * var(--cqw));
+  z-index: 6;
+  width: calc(6.4 * var(--cqw));
+  height: calc(6.4 * var(--cqw));
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle at 40% 32%, #303034 0%, #0b0b0d 70%);
+  box-shadow: 0 0 0 1.5px var(--pin), 0 0 0 2.5px #000, 0 0 8px var(--pin), inset 0 -0.2rem 0.3rem rgba(0, 0, 0, 0.8);
+}
+.pk-rowpin.is-front { --pin: #ff4a3d; }
+.pk-rowpin.is-back { --pin: #3aa0ff; }
+.pk-rowpin svg { width: 62%; height: 62%; filter: drop-shadow(0 0 3px var(--pin)); }
+.pk-rowpin path { fill: var(--pin); stroke: #fff; }
 .pk.is-foe .op-foot { display: none; }
 .pk .pk-row-pick { display: grid; place-items: center; aspect-ratio: 2 / 3.05; border-radius: calc(1.4 * var(--cqw)); background: rgb(14 10 8 / 0.82); border: 1px solid rgb(233 196 106 / 0.55); color: #f1e2b8; font: 700 calc(4 * var(--cqw))/1.1 "Barlow Condensed", system-ui, sans-serif; text-transform: uppercase; text-align: center; }
 .hat-pick { width: calc(9.6 * var(--cqw)); height: calc(9.6 * var(--cqw)); padding: 0; border: 0; background: none; cursor: pointer; filter: drop-shadow(0 0 calc(1.2 * var(--cqw)) rgb(255 90 200 / 0.8)); }
