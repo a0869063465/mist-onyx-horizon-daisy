@@ -1,0 +1,112 @@
+// Hắc pháp sư (chủ game 07/12): tạo 2 lá phép, đổi sau 3 lượt, ấn chú hắc thuật 160% với phép bóng tối. node scripts/mage-rules.mjs
+import { createRequire } from "node:module";
+import { pathToFileURL } from "node:url";
+import assert from "node:assert/strict";
+
+const require = createRequire(`${process.cwd()}/package.json`);
+const { createServer } = await import(pathToFileURL(require.resolve("vite")).href);
+const server = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "error" });
+const D = await server.ssrLoadModule("/src/lib/duel.ts");
+const C = await server.ssrLoadModule("/src/lib/catalog.ts");
+
+const MAGE = "nha-ao-thuat-bong-toi";
+const A = "khong-lo-mot-mat";
+
+const mon = (uid, cardId, slot, extra = {}) => {
+  const c = C.monsterCard(cardId);
+  return { uid, cardId, atk: c.atk, def: c.def, mdef: c.mdef, hp: c.hp, maxHp: c.hp, stun: 0, row: slot < 3 ? "front" : "back", dim: false, used: false, level: 1, copy: false, ...extra };
+};
+
+function board({ myField = [], foeField = [], orb = 3 } = {}) {
+  const s = D.createDuel({ monsters: [A, A, A], spells: ["hap-thu-ma-phap", "vong-xoay-bao-ho"] }, "test");
+  const field = (list) => Array.from({ length: 6 }, (_, i) => list[i] ?? null);
+  const players = s.players.map((p, i) => ({ ...p, hand: i === 0 ? ["mua-ma-thuat"] : [], tolls: i === 0 ? [false] : [], field: field(i === 0 ? myField : foeField), orb, flask: 0, stars: 2 }));
+  return { ...s, players, turn: 0, round: 0, opening: false, skipped: [false, false], step: "main", pending: null, hold: null, counterAsk: null, upkeep: null };
+}
+const find = (s, uid) => s.players[0].field.find((m) => m?.uid === uid) ?? s.players[1].field.find((m) => m?.uid === uid) ?? null;
+function settle(s) {
+  for (let i = 0; i < 8 && s.step === "respond"; i += 1) s = D.passResponse(s);
+  for (let i = 0; i < 4 && s.counterAsk; i += 1) s = D.skipCounter(s);
+  return s;
+}
+/** Hết lượt chung: cả hai bên bỏ lượt. */
+function endRound(s) {
+  const clock = s.clock ?? 1;
+  for (let i = 0; i < 4 && (s.clock ?? 1) === clock; i += 1) s = settle(D.endTurn({ ...s, gemCap: null, gemWarn: null }));
+  assert.notEqual(s.clock ?? 1, clock, `hết lượt chung: ${s.live} turn ${s.turn} step ${s.step} skipped ${s.skipped} upkeep ${s.upkeep}`);
+  return s;
+}
+
+let failed = 0;
+function test(name, fn) {
+  try { fn(); console.log("PASS", name); } catch (error) { failed += 1; console.log("FAIL", name, "\n ", error.message); }
+}
+const POOL = ["hop-ma-thuat", "ong-ma-phap", "ngan-dao", "hac-thuat-cong-kich"];
+const mageCards = (s, side = 0) => s.players[side].mageHand?.ids ?? [];
+
+test("Triệu hồi (bước settle bất kỳ): chủ có 2 lá phép Hắc pháp sư trên tay, đếm 3 lượt", () => {
+  let s = board({ myField: [mon("m", MAGE, 0)], foeField: [mon("f", A, 0)] });
+  s = endRound(s);
+  const held = mageCards(s);
+  assert.equal(held.length, 2, JSON.stringify(s.players[0].mageHand));
+  for (const id of held) assert.ok(POOL.includes(id) && s.players[0].hand.includes(id));
+});
+
+test("Dùng phép: khắc ấn lên quái mạnh nhất phe địch (cộng chỉ số), lần sau lên quái còn lại, quái ẩn cũng khắc", () => {
+  let s = board({ myField: [mon("m", MAGE, 0)], foeField: [mon("weak", A, 0, { atk: 1, hp: 2, def: 0, mdef: 0 }), mon("big", A, 1, { atk: 5, hp: 9, shade: true })] });
+  s = settle(D.castSpell(s, 0, null));
+  assert.ok(find(s, "big")?.rune, "quái mạnh nhất có ấn: " + s.live);
+  assert.ok(!find(s, "weak")?.rune);
+  s = { ...s, turn: 0, step: "main", players: s.players.map((p, i) => (i === 0 ? { ...p, hand: [...p.hand, "mua-ma-thuat"], orb: 5 } : p)) };
+  s = settle(D.castSpell(s, s.players[0].hand.lastIndexOf("mua-ma-thuat"), null));
+  assert.ok(find(s, "weak")?.rune, "ấn thứ 2 lên quái còn lại: " + s.live);
+});
+
+test("Không có Hắc pháp sư: dùng phép không khắc ấn", () => {
+  let s = board({ myField: [mon("x", A, 0)], foeField: [mon("f", A, 0)] });
+  s = settle(D.castSpell(s, 0, null));
+  assert.ok(!find(s, "f")?.rune);
+});
+
+test("Ấn + phép bóng tối (Quả cầu bóng tối): 160% sát thương phép gốc rồi mất ấn; Quả cầu không còn đánh dấu cũ", () => {
+  let s = board({ myField: [mon("m", MAGE, 0)], foeField: [mon("f", A, 0, { hp: 30, maxHp: 30, mdef: 0, rune: true })] });
+  s = settle(D.useSkill(s, "m", "f", 0));
+  const f = find(s, "f");
+  assert.equal(f.hp, 30 - 8, "5 x 1,6 = 8: " + s.live);
+  assert.ok(!f.rune && !f.dusk);
+});
+
+test("Ấn + sát thương phép không phải bóng tối: không kích", () => {
+  let s = board({ myField: [mon("w", "phu-thuy-ti-hon", 0)], foeField: [mon("f", A, 0, { hp: 30, maxHp: 30, mdef: 0, rune: true })] });
+  const before = find(s, "f").hp;
+  s = settle(D.useSkill(s, "w", "f", 0));
+  assert.ok(find(s, "f").rune, "ấn còn: " + s.live);
+  assert.ok(find(s, "f").hp < before);
+});
+
+test("Hắc hoả cháy mỗi lượt kích ấn", () => {
+  let s = board({ foeField: [mon("f", A, 0, { hp: 30, maxHp: 30, mdef: 0, blaze: true, rune: true })] });
+  s = endRound(s);
+  const f = find(s, "f");
+  assert.equal(f.hp, 30 - 2, "1 x 1,6 làm tròn = 2: " + s.live);
+  assert.ok(!f.rune);
+});
+
+test("Dùng hết lá thì được trao lại đủ 2; hết 3 lượt thì đổi lá", () => {
+  let s = board({ myField: [mon("m", MAGE, 0)], foeField: [mon("f", A, 0)] });
+  s = endRound(s);
+  assert.equal(mageCards(s).length, 2);
+  const p = s.players[0];
+  const gone = mageCards(s)[0];
+  const hand = [...p.hand]; hand.splice(hand.indexOf(gone), 1);
+  s = settle(D.endTurn({ ...s, players: s.players.map((q, i) => (i === 0 ? { ...q, hand } : q)) }));
+  assert.equal(mageCards(s).length, 2, "trao lại: " + JSON.stringify(s.players[0].mageHand));
+  const seen = [s.players[0].mageHand.left];
+  for (let i = 0; i < 4; i += 1) { s = endRound(s); seen.push(s.players[0].mageHand.left); }
+  assert.ok(seen.join(",").includes("1,3"), "đếm về 1 rồi đổi lá, đếm lại 3: " + seen);
+  assert.equal(mageCards(s).length, 2);
+});
+
+await server.close();
+console.log(failed ? `${failed} FAIL` : "ALL PASS");
+process.exit(failed ? 1 : 0);
