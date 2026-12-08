@@ -75,7 +75,6 @@ export const MONSTER_CHIPS: Record<string, ChipDef[]> = {
   "nha-ao-thuat-hon-mang": [{ key: "chain", label: "Liên hoàn hắc thuật", tone: "y" }],
   "giap-thu-dia-loi": [
     { key: "plate", label: "Siêu giáp", tone: "y" },
-    { key: "volt", label: "Tích điện", tone: "y" },
   ],
   "lang-nha-bac": [{ key: "call", label: "Thủ lĩnh", tone: "y" }],
   "loi-nguyen-cua-rong": [{ key: "fire", label: "Địa ngục lửa", tone: "y" }],
@@ -192,6 +191,12 @@ function write(store: Store) {
 }
 
 const STALE_SKILLS: Array<[string, string]> = [
+  // Lời nguyền của rồng đổi Địa ngục lửa 07/12: chỉ 1 hàng + vô hiệu môi trường đối thủ.
+  ["loi-nguyen-cua-rong", "lên mọi quái địch. Không trúng người chơi"],
+  // Giáp thú địa lôi làm lại 07/12: chữ cũ (+1 máu tối đa, Tích điện chủ động).
+  ["giap-thu-dia-loi", "1 máu tối đa trong 3 lượt"],
+  ["giap-thu-dia-loi", "tăng 2 mana trong mộ"],
+  ["giap-thu-dia-loi", "tạo đòn tích điện"],
   // Rồng canh pháo đài đổi 07/12: Lộ diện lật ngửa quái trên tay, Hoả cầu giảm 2 thủ phép và gây 2 sát thương.
   ["rong-phun-hoa-cau", "tất cả quái thú dự bị của đối thủ"],
   ["rong-phun-hoa-cau", "giảm 1 thủ phép và gây 3 sát thương phép"],

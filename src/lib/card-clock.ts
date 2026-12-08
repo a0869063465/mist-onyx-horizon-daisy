@@ -678,7 +678,7 @@ export const CARD_CLOCK: Record<string, CardClock> = {
   "giap-thu-dia-loi": {
     "kind": "monster",
     "stars": 2,
-    "mana": 2,
+    "mana": 1,
     "atk": 0,
     "def": 1,
     "mdef": 1,
@@ -735,7 +735,7 @@ export const CARD_CLOCK: Record<string, CardClock> = {
     "kind": "monster",
     "stars": 1,
     "mana": 2,
-    "atk": 2,
+    "atk": 3,
     "def": 1,
     "mdef": 1,
     "hp": 2,

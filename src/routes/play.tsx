@@ -3957,12 +3957,13 @@ function PlayPage() {
     // Lá trang bị nhập vào quái (chủ game 16/11): thay lá phép to giữa sân cho Sừng lôi phá. Quái đang bị che (Biển sâu, Mũ
     // ma pháp, quái ẩn) của đối thủ thì giữ cách cũ để không lộ lá.
     const equipNow = (() => {
-      if (!HORN_EQUIP_SHOW || spent !== "sung-loi-pha" || prev.mid !== duel.mid) return null;
+      const tomeEquip = isTome(spent);
+      if (!HORN_EQUIP_SHOW || (spent !== "sung-loi-pha" && !tomeEquip) || prev.mid !== duel.mid) return null;
       for (const side of [0, 1] as const) {
         for (let index = 0; index < duel.players[side].field.length; index += 1) {
           const mon = duel.players[side].field[index];
           const was = prev.players[side].field[index];
-          if (!mon?.horn || !was || was.uid !== mon.uid || was.horn) continue;
+          if (!mon || !(tomeEquip ? mon.tome : mon.horn) || !was || was.uid !== mon.uid || (tomeEquip ? was.tome : was.horn)) continue;
           if (side !== viewerNow && (seaVeiled(duel, viewerNow, mon.uid) || mon.capped || mon.lurk)) return null;
           const before = visibleStats(was, prev.players[side].field);
           const after = visibleStats(mon, duel.players[side].field);
@@ -4292,6 +4293,40 @@ function PlayPage() {
         window.setTimeout(() => emitFx({ t: "blaze", phase: "burn", x: box.x + box.w / 2, y: box.y + box.h / 2, w: box.w }), 1500);
       }
     }
+    // Giáp thú địa lôi (chủ game 07/12): phóng điện lúc hết lượt chung và giật điện khi bị đánh tay dùng đúng gói hiệu ứng tấn
+    // của Sừng lôi phá (tiếng chuẩn bị + tiếng sét + tia sét `hornFx`), tia rơi vào từng mục tiêu.
+    const voltBolt = (x: number, y: number, self: boolean) => {
+      const look = hornFx();
+      if (look) fxAt({ t: "bolt", rank: look === "bolt" ? "big" : "small", self, x, y });
+    };
+    if (!quiet && !tutorial && duel.voltBurst && duel.voltBurst.seq !== prev.voltBurst?.seq) {
+      const burst = duel.voltBurst;
+      cueAt("boltPrep");
+      cueAt("boltSmall", 0.24);
+      window.setTimeout(() => {
+        for (const hit of burst.hits) {
+          if (hit.uid === null) {
+            const box = HP_BOX[screenSide((1 - burst.side) as Side, viewerNow)];
+            voltBolt(box.x + box.w / 2, box.y + box.h / 2, (1 - burst.side) === viewerNow);
+            continue;
+          }
+          const foeSide = (1 - burst.side) as Side;
+          const index = prev.players[foeSide].field.findIndex((unit) => unit?.uid === hit.uid);
+          const spot = index >= 0 ? SLOT_POS[screenSide(foeSide, viewerNow)][index] : null;
+          if (spot) voltBolt(spot.x, spot.y, foeSide === viewerNow);
+        }
+      }, 240);
+    }
+    if (!quiet && !tutorial && prev.pending?.kind === "melee" && !duel.pending) {
+      const shock = fieldMon(prev, prev.pending.defender);
+      if (shock?.cardId === "giap-thu-dia-loi" && !shock.disarm && shock.atk > 0 && !shock.lurk) {
+        const from = slotPoint(prev, prev.pending.attacker, viewerNow);
+        cueAt("boltSmall");
+        const hitterUid = prev.pending.attacker;
+        const mine = prev.players[viewerNow].field.some((unit) => unit?.uid === hitterUid);
+        if (from) voltBolt(from.x, from.y, mine);
+      }
+    }
     // Trăng tròn (chủ game 04/12): buff công tạm của Lang Nha Bạc và đồng minh được thêm chạy video buff vòng cam một lần.
     if (!quiet && !tutorial && duel.moonRise && duel.moonRise.id !== prev.moonRise?.id) {
       for (const uid of [duel.moonRise.uid, ...duel.moonRise.allies]) {
@@ -4308,6 +4343,27 @@ function PlayPage() {
         const index = duel.players[side].field.findIndex((unit) => unit?.uid === duel.boonRise?.uid);
         const spot = index >= 0 ? SLOT_POS[screenSide(side, viewerNow)][index] : null;
         if (spot) window.setTimeout(() => fxAt({ t: "buff", act: "buff", spot: side === viewerNow ? "self" : "target", x: spot.x, y: spot.y }), 250);
+      }
+    }
+    // Bí kíp ma thuật hạ được mục tiêu (chủ game 07/12): lá quái mang Bí kíp loé sáng. Bên dùng thấy thông báo, đối thủ
+    // thấy bảng tóm tắt 8 giây của lá phép. Việc rút 1 lá do luật (`spendTome`) làm sẵn.
+    if (!quiet && !tutorial && prev.mid === duel.mid && duel.log.length > prev.log.length && duel.log.slice(prev.log.length).some((line) => line.includes("Bí kíp ma thuật: hạ được mục tiêu"))) {
+      for (const side of [0, 1] as const) {
+        duel.players[side].field.forEach((mon, index) => {
+          const was = prev.players[side].field[index];
+          if (!mon || !was || was.uid !== mon.uid || !was.tome || mon.tome) return;
+          if (side === viewerNow) holdNotice("Đã dùng Bí kíp ma thuật tiêu diệt kẻ địch. Rút 1 lá bài.");
+          else {
+            const card = spellCardOf(TOME);
+            if (card) setFoeNote({ key: `tome-${duel.fx}`, head: { name: card.name, tone: speedTone(card.id), art: spellSrc(card.id), who: tr("Phép của đối thủ") }, lines: spellBrief(duel, TOME, side).split("\n").slice(1).filter(Boolean) });
+          }
+          if (!seaVeiled(duel, viewerNow, mon.uid)) {
+            const box = SLOT_BOX[screenSide(side, viewerNow)][index];
+            emitFx({ t: "flare", x: box.x + box.w / 2, y: box.y + box.h / 2, w: box.w });
+            setLift(mon.uid);
+            window.setTimeout(() => setLift((now) => (now === mon.uid ? null : now)), FLARE_MS);
+          }
+        });
       }
     }
     // Lộ diện (chủ game 07/12): Rồng canh pháo đài loé sáng (thay âm cũ); bên dùng thấy thông báo 2 dòng, đối thủ thấy bảng
@@ -9494,6 +9550,10 @@ function PlayPage() {
             >
               <img src={spellSrc(id)} alt="" draggable={false} />
               <span style={{ fontSize: `calc(${spot.size} * var(--cqmin))` }}>{card.name}</span>
+              {(key === "you-env" ? you : foe).envMute ? (
+                // Địa ngục lửa (chủ game 07/12): môi trường bị vô hiệu hiện icon skill + số lượt còn lại, như ô đếm trên quái.
+                <CountBadge icon="fire-ring" parts={[{ text: String((key === "you-env" ? you : foe).envMute), tone: "red" }]} style={{ left: "50%", top: "50%", fontSize: `calc(${spot.size} * 1.5 * var(--cqmin))` }} />
+              ) : null}
               {id === GATE_CARD && (key === "you-env" ? you : foe).gate ? <b className="env-count" aria-label={tr("Số lần khoá còn lại")}>{(key === "you-env" ? you : foe).gate?.left}/{GATE_LOCKS}</b> : null}
             </button>
           );
@@ -12146,7 +12206,7 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
       aim: aimSkill,
       cast: (index) => apply(useSkill(duel, uid, null, index)),
       declare: (index) => apply(declareSkill(duel, uid, null, index)),
-      spent: [...(mon.shed ?? []), ...(mon.mult ? ["mult"] : [])],
+      spent: [...(mon.shed ?? []), ...(mon.mult ? ["mult"] : []), ...(mon.coatOn ? ["coat"] : [])],
       room: empty,
     })) {
       if (!sword && harmSkill(card.id, chip.skill)) continue;
