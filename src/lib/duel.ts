@@ -18954,7 +18954,7 @@ function gateTick(state: Duel): Duel {
  */
 export const MAGE_TURNS = 3;
 export const MAGE_HAND = 2;
-const MAGE_POOL = ["hop-ma-thuat", "ong-ma-phap", "ngan-dao", "hac-thuat-cong-kich", HEX_CARD];
+const MAGE_POOL = ["hop-ma-thuat", "ong-ma-phap", "ngan-dao", "hac-thuat-cong-kich", HEX_CARD, "mu-ma-phap", "bi-kip-ma-thuat"];
 
 function magePool(): string[] {
   return MAGE_POOL.filter((id) => Boolean(spellCard(id)));

@@ -41,7 +41,7 @@ let failed = 0;
 function test(name, fn) {
   try { fn(); console.log("PASS", name); } catch (error) { failed += 1; console.log("FAIL", name, "\n ", error.message); }
 }
-const POOL = ["hop-ma-thuat", "ong-ma-phap", "ngan-dao", "hac-thuat-cong-kich"];
+const POOL = ["hop-ma-thuat", "ong-ma-phap", "ngan-dao", "hac-thuat-cong-kich", "hac-thuat-ma-tran", "mu-ma-phap", "bi-kip-ma-thuat"];
 const mageCards = (s, side = 0) => s.players[side].mageHand?.ids ?? [];
 
 test("Triệu hồi (bước settle bất kỳ): chủ có 2 lá phép Hắc pháp sư trên tay, đếm 3 lượt", () => {
