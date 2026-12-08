@@ -20,7 +20,7 @@ Trạng thái "áp main" dưới đây theo ghi cũ, chưa kiểm lại từng n
 - Thu hồi quái thú đổi luật (08/12, nhánh `ccr-59cfdfa3-ifpb9g`, CHƯA áp main): LUẬT ĐÃ LÀM (Opus): `recallDraw` rút quái sao ≤ sao hiện tại, trọng số x1,5 mỗi bậc (không đủ thì rút ít hơn); `recallFits` tổng sao chọn ≤ tổng sao đã thu, số quái ≤ số đã thu; `recallCost` từ quái thứ 2 mỗi quái ≥5 sao +1 mana. recall-rules 3/3, round-rules 189/190 (Phục kích cũ), tsc 0.
   SONNET ĐÃ LÀM 08/12 (tsc 0): chữ lá chủ game vào catalog + i18n + `card-tags-data`, chữ cũ vào danh sách stale (card-edits), dòng bảng chọn play.tsx. CÒN: máy (`chooseRecall`) vẫn chọn tham từ sao nhỏ; thử bằng mắt bảng chọn (dòng "Sao còn lại").
 - Hắc pháp sư (07/12, thay Phép thuật bóng đêm): luật + chữ lá + chip ấn chú xong, mage-rules 7/7. CÒN: icon riêng, hình ấn chú trên quái, hiệu ứng tạo lá, máy.
-- Màn che phù thuỷ (07/12): luật + giao diện xong. CÒN: chụp thử, icon skill, pick-briefs; chữ lá lệch tên "phù thuỷ bóng đêm" (CHỜ chủ game); máy.
+- Màn che phù thuỷ (07/12): luật + giao diện xong. CÒN: chụp thử, icon skill, pick-briefs; chữ lá đã đổi sang "Nhà ảo thuật bóng tối" + "trên tay hoặc" (chủ game ok 08/12; 4 tên phù thuỷ áo đen/bóng tối/bóng đêm = 1 lá); máy.
 - Sừng lôi phá đổi luật (07/12): luật + hình xong. CÒN: xem bằng mắt (tia sét, âm, quái đứng yên bắn). Mũ ảo thuật: icon mũ phe mình CHƯA xem bằng mắt.
 - Rồng canh pháo đài đổi (07/12): Lộ diện lật ngửa + giao diện xong. CÒN: thử bằng mắt, icon skill, icon-briefs CHỜ duyệt.
 - Lang Nha Bạc + Sói con + mana skill chờ (04–07/12): CÒN duyệt icon-briefs, lỗi 2 (bấm chuyển lượt khi flow xong thì đòn huỷ) chưa tái hiện, icon riêng, máy.

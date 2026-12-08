@@ -1550,7 +1550,7 @@ export const SPELLS: SpellCard[] = [
     "id": "man-che-phu-thuy",
     "name": "Màn che phù thuỷ",
     "gems": 1,
-    "effect": "Phép 1 mana\nKích hoạt khi người chơi bị tấn công. Triệu hồi phù thuỷ bóng đêm từ trong xấp bài ra sân, lập tức tấn công quái thú đó bằng quả cầu hắc thuật.\nNếu phù thuỷ bóng đêm đang ở dưới mộ, dùng lá bài này như phép ngoài giao tranh, lấy nó lại lên tay.\nLưu ý: cần đủ sao để triệu hồi Nhà ảo thuật bóng tối.",
+    "effect": "Phép 1 mana\nKích hoạt khi người chơi bị tấn công. Triệu hồi Nhà ảo thuật bóng tối từ trên tay hoặc trong xấp bài ra sân, lập tức tấn công quái thú đó bằng quả cầu hắc thuật.\nNếu Nhà ảo thuật bóng tối đang ở dưới mộ, dùng lá bài này như phép ngoài giao tranh, lấy nó lại lên tay.\nLưu ý: cần đủ sao để triệu hồi Nhà ảo thuật bóng tối.",
     "picture": "spell:man-che-phu-thuy"
   },
   {
