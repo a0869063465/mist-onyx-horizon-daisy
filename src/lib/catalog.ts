@@ -702,7 +702,7 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Nhà ảo thuật bóng tối",
     "stars": 6,
     "gems": 0,
-    "skill": "__**Phép thuật bóng đêm**__\nMỗi đợt kỹ năng đánh dấu một quái. Quái bị dấu nhận sát thương phép thì gánh thêm 160% sát thương phép lên dấu ấn rồi dấu bị huỷ.\n- Chỉ có 1 dấu cùng lúc, kéo dài 5 lượt.\n- Trong một đợt sát thương, chỉ đợt đầu kích dấu.\n- 160% chỉ tính phần phép của sát thương hỗn hợp, và tính như 1 đợt sát thương phép.\n\n__**Quả cầu bóng tối**__\nTiêu hao 1 mana, gây 5 sát thương phép lên 1 mục tiêu. Nếu bị kháng phép chặn hết thì thủ phép của quái đó về 0 trong 5 lượt. Sát thương vào quái thì chủ của nó chịu tương tự.\n\n__**Nghi thức**__\nHiến tế 2 quái 1–2★ ở sân hoặc tay (ít nhất 1 quái 1★). Nhà ảo thuật rời sân và được thay bằng lá Vùng hỗn mang. Đếm từ 6 về 0 theo lượt.\n- Khi đối phương triệu hồi, hoặc sau đòn của quái đầu tiên, có thể hiến tế quái 1–2★ để dùng Liên hoàn hắc thuật lên 1 quái địch lúc vào sân.\n- Hết số thì triệu hồi Nhà ảo thuật hỗn mang, và Vùng hỗn mang mất.",
+    "skill": "__**Hắc pháp sư**__\nKhi được triệu hồi, tạo ra 2 lá phép của hắc pháp sư ngẫu nhiên trên tay, sẽ đổi lại ngẫu nhiên hoặc trao lại 2 lá khác sau 3 lượt.\nMỗi khi người chơi dùng phép sẽ tạo ấn chú hắc thuật lên quái mạnh nhất phe địch. (Những ấn chú tiếp theo sẽ khắc lên những quái còn lại)\nQuái có ấn dính sát thương phép bóng tối thì gánh thêm 60% sát thương, và huỷ ấn.\n\n__**Quả cầu bóng tối**__\nTiêu hao 1 mana, gây 5 sát thương phép lên 1 mục tiêu. Nếu bị kháng phép chặn hết thì thủ phép của quái đó về 0 trong 5 lượt. Sát thương vào quái thì chủ của nó chịu tương tự.\n\n__**Nghi thức**__\nHiến tế 2 quái 1–2★ ở sân hoặc tay (ít nhất 1 quái 1★). Nhà ảo thuật rời sân và được thay bằng lá Vùng hỗn mang. Đếm từ 6 về 0 theo lượt.\n- Khi đối phương triệu hồi, hoặc sau đòn của quái đầu tiên, có thể hiến tế quái 1–2★ để dùng Liên hoàn hắc thuật lên 1 quái địch lúc vào sân.\n- Hết số thì triệu hồi Nhà ảo thuật hỗn mang, và Vùng hỗn mang mất.",
     "atk": 2,
     "def": 1,
     "mdef": 2,
@@ -1349,7 +1349,7 @@ export const SPELLS: SpellCard[] = [
     "id": "mua-ma-thuat",
     "name": "Mưa ma thuật",
     "gems": 0,
-    "effect": "Hồi phục 2 máu cho tất cả đồng minh. Giải trừ tất cả trạng thái bất lợi."
+    "effect": "Giải trừ mọi trạng thái bất lợi, và hồi 1 máu cho tất cả đồng minh\nGây ẩm cho tất cả kẻ địch."
   },
   {
     "id": "hoan-doi",
@@ -1547,6 +1547,13 @@ export const SPELLS: SpellCard[] = [
     "picture": "spell:hoi-sinh-quai-thu"
   },
   {
+    "id": "man-che-phu-thuy",
+    "name": "Màn che phù thuỷ",
+    "gems": 1,
+    "effect": "Phép 1 mana\nKích hoạt khi người chơi bị tấn công. Triệu hồi phù thuỷ bóng đêm từ trong xấp bài ra sân, lập tức tấn công quái thú đó bằng quả cầu hắc thuật.\nNếu phù thuỷ bóng đêm đang ở dưới mộ, dùng lá bài này như phép ngoài giao tranh, lấy nó lại lên tay.\nLưu ý: cần đủ sao để triệu hồi Nhà ảo thuật bóng tối.",
+    "picture": "spell:man-che-phu-thuy"
+  },
+  {
     "id": "trai-tim-thien-su",
     "name": "Trái tim của thiên sứ",
     "gems": 1,
@@ -1577,8 +1584,8 @@ export const SPELLS: SpellCard[] = [
   {
     "id": "con-mat-thau-su-that",
     "name": "Con mắt thấu sự thật",
-    "gems": 1,
-    "effect": "Phép ngoài giao tranh 1 mana\nLật ngữa vĩnh viễn tất cả các lá bài hiện tại trên tay và trên sân của đối phương, vô hiệu hoá hiệu ứng lật của nó nếu có. Sau đó rút 1 lá bài.",
+    "gems": 0,
+    "effect": "Phép ngoài giao tranh 0 mana\nLật ngữa vĩnh viễn tất cả các lá bài hiện tại trên tay và trên sân của đối phương, vô hiệu hoá hiệu ứng lật của nó nếu có. Sau đó rút 1 lá bài.",
     "picture": "spell:con-mat-thau-su-that"
   },
   {
@@ -1706,7 +1713,14 @@ export function stripSpeedHead(effect: string | undefined): string {
 }
 for (const card of [...SPELLS, ...WILE_SPELLS, ...DRAGON_SPELLS, ...GATE_SPELLS]) card.effect = stripSpeedHead(card.effect);
 
-const SPELL_FORMS: SpellCard[] = [{ ...SPELLS.find((card) => card.id === SPRING)!, id: SPRING_WORN }, { ...SPELLS.find((card) => card.id === TOME)!, id: TOME_WORN }, ...WILE_SPELLS, ...DRAGON_SPELLS, ...GATE_SPELLS];
+/** Ngàn đao (chủ game 07/12): lá ngoài bộ, do Nhà ảo thuật bóng tối tạo, chỉ nó dùng. Cách tạo chủ game sẽ gửi sau. Chữ = chữ chủ game. */
+export const KNIFE_CARD = "ngan-dao";
+const KNIFE_SPELLS: SpellCard[] = [
+  { id: KNIFE_CARD, name: "Ngàn đao", gems: 1, effect: "Phép chậm 1 mana\nGây 6 sát thương chuẩn lên 1 quái thú", picture: "spell:ngan-dao" },
+];
+for (const card of KNIFE_SPELLS) card.effect = stripSpeedHead(card.effect);
+
+const SPELL_FORMS: SpellCard[] = [{ ...SPELLS.find((card) => card.id === SPRING)!, id: SPRING_WORN }, { ...SPELLS.find((card) => card.id === TOME)!, id: TOME_WORN }, ...WILE_SPELLS, ...DRAGON_SPELLS, ...GATE_SPELLS, ...KNIFE_SPELLS];
 
 /** Cards shown in the collection but not yet playable (rules not built): out of packs, out of decks. */
 /** Lá đã có luật nhưng chưa có tranh/giao diện: chưa vào gói, kho, album. Bảo hộ (chủ game 28/11): chờ tranh + hiệu ứng khiên phép. */

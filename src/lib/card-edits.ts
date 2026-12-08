@@ -191,6 +191,8 @@ function write(store: Store) {
 }
 
 const STALE_SKILLS: Array<[string, string]> = [
+  // Nhà ảo thuật bóng tối (07/12): Hắc pháp sư thay Phép thuật bóng đêm.
+  ["nha-ao-thuat-bong-toi", "Mỗi đợt kỹ năng đánh dấu một quái"],
   // Lời nguyền của rồng đổi Địa ngục lửa 07/12: chỉ 1 hàng + vô hiệu môi trường đối thủ.
   ["loi-nguyen-cua-rong", "lên mọi quái địch. Không trúng người chơi"],
   // Giáp thú địa lôi làm lại 07/12: chữ cũ (+1 máu tối đa, Tích điện chủ động).
@@ -355,7 +357,7 @@ function dropKnown(store: Store) {
     }
     changed = true;
   }
-  for (const [id, old] of [["thao-nguyen", "Nếu một đồng minh tham gia"], ["nui", "tăng thêm 2 sát thương kỹ năng"], ["hoan-doi", "rồi bấm OK"], ["co-may-thoi-gian", "Thanh phản ứng hiện ra"], ["giap-co-khi", "Thanh phản ứng hiện ra"], ["ngan-chan-phong-ngu", "Chỉ định 1 đối thú"], ["virus-an-mon", "Khi quái thú 1 sao đồng minh bị nhắm"], ["phan-nguyen", "Chọn 1 đồng minh đang mang"], ["long-than-phuong-hoang", "lá chắn cho long thần"], ["sung-loi-pha", "Quái nhận ngay 3 công"]] as const) {
+  for (const [id, old] of [["thao-nguyen", "Nếu một đồng minh tham gia"], ["nui", "tăng thêm 2 sát thương kỹ năng"], ["hoan-doi", "rồi bấm OK"], ["co-may-thoi-gian", "Thanh phản ứng hiện ra"], ["giap-co-khi", "Thanh phản ứng hiện ra"], ["ngan-chan-phong-ngu", "Chỉ định 1 đối thú"], ["virus-an-mon", "Khi quái thú 1 sao đồng minh bị nhắm"], ["phan-nguyen", "Chọn 1 đồng minh đang mang"], ["long-than-phuong-hoang", "lá chắn cho long thần"], ["mua-ma-thuat", "Hồi phục 2 máu cho tất cả"], ["mua-ma-thuat", "Hồi phục 4 máu cho tất cả"], ["con-mat-thau-su-that", "Phép ngoài giao tranh 1 mana"], ["sung-loi-pha", "Quái nhận ngay 3 công"]] as const) {
     const card = store.spells[id];
     if (!card?.effect?.includes(old)) continue;
     delete card.effect;

@@ -605,7 +605,7 @@ const PAIRS: Array<[string, string]> = [
   ["Không có đồng minh đang mang trạng thái xấu.", "No ally has a bad status."],
   ["Chọn quái đối thủ để chuyển trạng thái.", "Choose an enemy monster to move the status onto."],
   ["Khi bị tấn công, chặn đòn trước.\nChọn 1 quái thú bất kỳ. Quái đó tăng 2 công trong đòn này và gây sát thương giáp lá cà lên quái đang tấn công, mà không bị phản đòn.", "When you are attacked, block the hit first.\nChoose any monster. It gains 2 attack for this strike and deals clash damage to the attacker, and it cannot be reflected."],
-  ["Hồi phục 2 máu cho tất cả đồng minh. Giải trừ tất cả trạng thái bất lợi.", "Heal 2 HP for every ally. Remove every harmful status."],
+  ["Giải trừ mọi trạng thái bất lợi, và hồi 1 máu cho tất cả đồng minh\nGây ẩm cho tất cả kẻ địch.", "Remove every harmful status and heal 1 HP for every ally.\nMake every enemy wet."],
   ["Khi 1 quái thú đồng minh bị tấn công hoặc nhắm đến. Chọn 1 quái thú khác trên sân hoặc trên tay (đủ điều kiện để triệu hồi) rồi hoán đổi với nó.", "When 1 allied monster is attacked or targeted. Choose 1 other monster on the field or in your hand (legal to summon), then swap with it."],
   ["Ngăn chặn đòn tấn công, và buộc đối thủ kết thúc ngay lượt.", "Stop the attack, and force the opponent to end the turn at once."],
   ["Ngăn 1 quái thú tham gia phòng ngự hoặc được che chắn", "Stop 1 monster from taking part in defense or being covered."],

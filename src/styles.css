@@ -8394,7 +8394,7 @@ button.watch-back {
 :is(.msheet-desc, .msheet-brief) b.ink-sheet-evo { color: #ff7ad9; }
 :is(.msheet-desc, .msheet-brief) b.ink-sheet-boost { color: #ffb800; }
 :is(.msheet-desc, .msheet-brief) b.ink-sheet-clean { color: #6fb6ff; }
-:is(.msheet-desc, .msheet-brief) b.ink-sheet-mute { color: #c3c8d2; }
+:is(.msheet-desc, .msheet-brief) b.ink-sheet-mute { color: #d9a6ff; }
 
 /* Rút quái, Rút phép, Hết lượt (and OK while answering): new glass buttons in the same colours, orange,
    purple, red and blue. A dark smoked-glass body, a thin bright edge in the button's colour, a glowing icon
@@ -16430,7 +16430,7 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 :is(.act-note, .msheet-brief) b.ink-evo, :is(.act-note, .msheet-brief) b.ink-sheet-evo { color: #ff7ad9; }
 :is(.act-note, .msheet-brief) b.ink-blood, :is(.act-note, .msheet-brief) b.ink-sheet-blood { color: #ff3b3b; }
 :is(.act-note, .msheet-brief) b.ink-clean, :is(.act-note, .msheet-brief) b.ink-sheet-clean { color: #6fb6ff; }
-:is(.act-note, .msheet-brief) b.ink-mute, :is(.act-note, .msheet-brief) b.ink-sheet-mute { color: #c3c8d2; }
+:is(.act-note, .msheet-brief) b.ink-mute, :is(.act-note, .msheet-brief) b.ink-sheet-mute { color: #d9a6ff; }
 :is(.act-note, .msheet-brief) b.ink-foe { color: #ff4d4d; }
 :is(.act-note, .msheet-brief) b.ink-act { color: #ffd43b; }
 :is(.act-note, .msheet-brief) b.ink-ally { color: #22b04f; }
@@ -16456,7 +16456,7 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-evo { color: #ff7ad9; }
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-blood { color: #ff3b3b; }
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-clean { color: #6fb6ff; }
-:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-mute { color: #c3c8d2; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-mute { color: #d9a6ff; }
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-act { color: #ffd43b; }
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-ally { color: #22b04f; }
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-place { color: #d9a86c; }
