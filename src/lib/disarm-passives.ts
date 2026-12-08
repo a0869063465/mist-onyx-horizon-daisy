@@ -53,7 +53,7 @@ export const DISARM_PASSIVES: Record<string, { status: DisarmStatus; note?: stri
   "the-than-cua-shien": { status: "chan", note: "Thế thân trên sân" },
   "phu-thuy-thoi-gian": { status: "chan", note: "Cường hoá Lão Hoá (nằm trong kỹ năng)" },
   "dau-si-bo-tot": { status: "chan", note: "Chiến lợi phẩm (bullAward)" },
-  "ky-si-bong-toi": { status: "chan", note: "Kỵ pháp (knightOpen), Hiến Tế (offerVow)" },
+  "ky-si-bong-toi": { status: "chan", note: "Thương xuyên phá (numb trong duoStrikeBody), Hiến tế (offerVow)" },
   "nha-ao-thuat-bong-toi": { status: "chan", note: "Phép thuật bóng đêm chỉ đánh dấu qua Quả cầu bóng tối (castOrb); Nghi thức (chaosRiteReady)" },
   "nha-ao-thuat-hon-mang": { status: "chan", note: "Phép thuật bóng tối tối thượng chỉ đánh dấu qua Liên hoàn hắc thuật (castChain)" },
   "mo-voi-ma-mut": { status: "chan", note: "Nguyền rủa: ám kẻ giao chiến (combatErode, settleGrave); lớp tự nguyền lúc triệu hồi vẫn dính" },
@@ -76,7 +76,7 @@ export const DISARM_PASSIVES: Record<string, { status: DisarmStatus; note?: stri
   "hiep-si-cua-hau": { status: "chan", note: "Lời chúc (gỡ oath), Đàm phán (startParley)" },
   "nu-chua-dieu-nhan-hoan-my": { status: "chan", note: "Giáp phản (plateBank, bankPlate)" },
   "ky-si-cuoi-rong": { status: "chan", note: "Mũi thương bị nguyền rủa, Lửa địa ngục (riding)" },
-  "chien-binh-huyen-thoai": { status: "chan", note: "Chiến sư (withLegend), Bền bỉ" },
+  "chien-binh-huyen-thoai": { status: "chan", note: "Khiên kiếm thuật (knightOpen), Bền bỉ" },
   "chan-ken": { status: "chan", note: "Chân kén (không đỡ hộ kén, không hồi máu)" },
   // Chỉ dùng từ tay
   "cuc-bong-ma-quai": { status: "tay", note: "Bông mềm" },

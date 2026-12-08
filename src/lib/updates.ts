@@ -1357,6 +1357,7 @@ export const PENDING_NOTES: string[] = [
   "Sừng lôi phá đổi luật: chỉ đòn đánh thường đầu tiên được +3 công. Sau đó sừng chỉ biến đòn đánh thường thành kỹ năng Sấm lôi phá gây sát thương phép.",
   "Giải thoát linh hồn dùng xong sẽ án ngữ trên sân như tường thành vĩnh viễn (mỗi bên 1 lá). Còn tường thì mỗi quái thú hy sinh, các lá cùng tên của chủ nó trên tay, trên sân và trong bộ bài cũng xuống mộ. Rùa máy bắn đá dùng Pháo kích phá được tường thành này.",
   "Hộp ma thuật đổi tên thành Tủ ma thuật tử thần. Chỉ dùng được khi quái đồng minh bị đòn đánh thường nhắm tới, không còn bắt skill hay phép. Không đổi chỗ được với quái đang tung đòn. Cửa tủ che lá cũ dần và hiệu ứng nhanh hơn, còn khoảng 4 giây.",
+  "Hắc ám kỵ sĩ Gaia làm lại: 5 sao, 1 mana, 3 công, 1 thủ, 1 thủ phép, 7 máu. Thương xuyên phá bỏ thủ của kẻ địch trong đòn đó, cộng vào công và hồi máu bằng 50% sát thương. Vó ngựa huỷ diệt: không tấn công bình thường, mỗi lượt chung nhận 1 lá Vó ngựa huỷ diệt để tấn công thần tốc, hạ được địch thì giữ công và tạo thêm 1 lá. Hiến tế 0 mana, đưa tối đa 4 quái 1 sao về tay, rồi mỗi lượt bấm Vùng hỗn mang để hiến tế 1 quái 1 sao trên tay. Khiên kiếm thuật chuyển sang Chiến binh huyền thoại, thay Chiến sư.",
 ];
 
 function remarkOf(notes: string[]) {

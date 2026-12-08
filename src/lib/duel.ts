@@ -16174,6 +16174,7 @@ function rushLand(state: Duel): Duel {
  *   giữ công hiện tại cho đòn kế trong lượt chung, không xám, và chủ nó nhận 1 lá Vó ngựa phản ứng 1 mana: hành động kế
  *   tiếp của chủ nó không dùng lá đó thì lá bị xé (`settleHoof`).
  */
+export { HOOF_CARD };
 export const GAIA = "ky-si-bong-toi";
 const LEGEND = "chien-binh-huyen-thoai";
 const GAIA_NO_ATTACK = "Hắc ám kỵ sĩ Gaia không tấn công bình thường, chỉ tấn công bằng lá Vó ngựa huỷ diệt.";
