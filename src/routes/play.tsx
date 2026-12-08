@@ -5606,7 +5606,7 @@ function PlayPage() {
     return rows.length ? rows : null;
   }
   const picking = Boolean(directPick || (aim && aim.kind !== "unit" && aim.kind !== "menu" && aim.kind !== "skill-info" && aim.kind !== "cast" && aim.kind !== "innate") || blockLockPick || vowAsk || hornAsk || knightAsk || chronoAsk || digPick);
-  /** Hộp ma thuật: the card becomes an icon in the middle; pick the ally struck (when several are), then the enemy. */
+  /** Tủ ma thuật tử thần: the card becomes an icon in the middle; the ally struck is already known, pick the enemy. */
   /** Mũi tên phá phép (chủ game 03/12): bảng hướng dẫn nói rõ phép nào đang bị đổi, rồi chọn điểm cuối (quái đối thủ sáng). */
   function startArrow(index: number) {
     if (!duel) return;
@@ -5623,11 +5623,12 @@ function PlayPage() {
     if (!duel) return;
     const allies = boxAllies(duel, viewer);
     if (allies.length === 0) {
-      holdNotice("Chưa có đồng minh nào bị kỹ năng nhắm.");
+      holdNotice("Chưa có đồng minh nào bị đòn đánh thường nhắm.");
       return;
     }
-    setAim({ kind: "spell", index, spellId: "hop-ma-thuat", ...(allies.length === 1 ? { from: allies[0] } : {}) });
-    holdNotice(allies.length === 1 ? "Chọn quái đối thủ để đổi chỗ." : "Chọn đồng minh đang bị nhắm.");
+    // Chủ game 08/12: chỉ bắt đòn đánh thường nên luôn đúng 1 đồng minh bị nhắm, khỏi chọn đồng minh.
+    setAim({ kind: "spell", index, spellId: "hop-ma-thuat", from: allies[0] });
+    holdNotice("Chọn quái đối thủ để đổi chỗ.");
   }
   /**
    * Lá phép Harpie Lady và Hồi sinh quái thú (chủ game 26/11). Giáp và Vuốt, Roi điện: dùng luôn (harpie bị nhắm đã rõ).
@@ -7729,14 +7730,7 @@ function PlayPage() {
       return;
     }
     if (aim?.kind === "spell" && aim.spellId === "hop-ma-thuat") {
-      if (!aim.from) {
-        if (side === viewer && boxAllies(duel, viewer).includes(mon.uid)) {
-          setAim({ ...aim, from: mon.uid });
-          askPick("Chọn quái đối thủ để đổi chỗ.");
-        }
-        return;
-      }
-      if (side !== viewer && boxFoes(duel, viewer).includes(mon.uid)) {
+      if (side !== viewer && aim.from && boxFoes(duel, viewer).includes(mon.uid)) {
         apply(castSpell(duel, aim.index, mon.uid, false, aim.from));
         setAim(null);
       }

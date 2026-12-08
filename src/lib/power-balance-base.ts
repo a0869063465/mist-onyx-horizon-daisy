@@ -114,7 +114,7 @@ export const BALANCE_BASE: Record<string, Snap> = {
   "giap-co-khi": {"kind":"spell","name":"Giáp cơ khí","stars":0,"mana":0,"atk":0,"def":0,"mdef":0,"hp":0},
   "mu-ma-phap": {"kind":"spell","name":"Mũ ảo thuật","stars":0,"mana":0,"atk":0,"def":0,"mdef":0,"hp":0},
   "suoi-nguon-sinh-menh": {"kind":"spell","name":"Suối nguồn sinh mệnh","stars":0,"mana":0,"atk":0,"def":0,"mdef":0,"hp":0},
-  "hop-ma-thuat": {"kind":"spell","name":"Hộp ma thuật","stars":0,"mana":0,"atk":0,"def":0,"mdef":0,"hp":0},
+  "hop-ma-thuat": {"kind":"spell","name":"Tủ ma thuật tử thần","stars":0,"mana":0,"atk":0,"def":0,"mdef":0,"hp":0},
   "don-cuoi-cung": {"kind":"spell","name":"Đòn cuối cùng","stars":0,"mana":1,"atk":0,"def":0,"mdef":0,"hp":0},
   "trai-tim-thien-su": {"kind":"spell","name":"Trái tim của thiên sứ","stars":0,"mana":1,"atk":0,"def":0,"mdef":0,"hp":0},
   "guong-ky-uc": {"kind":"spell","name":"Gương ký ức","stars":0,"mana":0,"atk":0,"def":0,"mdef":0,"hp":0},

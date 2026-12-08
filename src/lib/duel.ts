@@ -9453,7 +9453,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
       })()
     : null;
   if (!replay && card.id === "hop-ma-thuat") {
-    if (state.step !== "respond" || boxAllies(state, side).length === 0) return note(state, "Hộp ma thuật chỉ dùng khi kỹ năng đối phương nhắm đồng minh.");
+    if (state.step !== "respond" || boxAllies(state, side).length === 0) return note(state, "Tủ ma thuật tử thần chỉ dùng khi đòn đánh thường của đối phương nhắm đồng minh.");
     if (!boxAlly) return note(state, "Chọn đồng minh đang bị nhắm.");
     if (!targetUid || !boxFoes(state, side).includes(targetUid)) return note(state, "Chọn một quái đối thủ để đổi chỗ.");
   }
@@ -9795,7 +9795,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
   if (card.id === "hop-ma-thuat") {
     const ally = boxAlly ? next.players[side].field.find((mon) => mon?.uid === boxAlly) ?? null : null;
     const enemy = targetUid ? next.players[foe].field.find((mon) => mon?.uid === targetUid) ?? null : null;
-    if (!next.hold || !ally || !enemy) return note(next, "Hộp ma thuật không đổi được chỗ.");
+    if (!next.hold || !ally || !enemy) return note(next, "Tủ ma thuật tử thần không đổi được chỗ.");
     // Phép siêu tốc như Hoán đổi (chủ game 02/11): the two trade slots at once; the skill then falls on the enemy.
     return boxSwap(next, ally.uid, enemy.uid);
   }
@@ -10045,19 +10045,31 @@ function redirectAim(state: Duel, fromUid: string | null, toUid: string | null):
 export function boxAllies(state: Duel, side: Side): string[] {
   const pending = state.pending;
   if (state.step !== "respond" || !state.hold || state.box) return [];
-  if (!pending || (pending.kind !== "beam" && pending.kind !== "gnaw-skill") || (pending.kind === "beam" && pending.back)) return [];
-  if (ownerSide(state, pending.caster) !== ((1 - side) as Side)) return [];
+  // Chủ game 08/12: chỉ bắt đòn đánh thường (melee, gnaw), không bắt skill hay phép. Đòn của quái mang Sừng lôi phá
+  // (hoặc Gaze) là skill nên cũng không bắt.
+  if (!pending || (pending.kind !== "melee" && pending.kind !== "gnaw")) return [];
+  const attacker = state.players[0].field.concat(state.players[1].field).find((mon) => mon?.uid === pending.attacker);
+  if (!attacker || attacker.horn || attacker.gaze) return [];
+  if (ownerSide(state, pending.attacker) !== ((1 - side) as Side)) return [];
   const mine = (uid: string | null | undefined) => Boolean(uid && state.players[side].field.some((mon) => mon?.uid === uid && mon.hp > 0 && mon.abroad === undefined));
-  const out = new Set<string>();
   const aimed = aimedId(state);
-  if (mine(aimed)) out.add(aimed!);
-  if (pending.kind === "beam") for (const uid of spreadHits(state) ?? []) if (mine(uid)) out.add(uid);
-  return [...out];
+  return mine(aimed) ? [aimed!] : [];
 }
 
 /** The enemy monsters Hộp ma thuật may trade an ally with: any of them, 5 stars and the caster too (chủ game 02/11). */
 export function boxFoes(state: Duel, side: Side): string[] {
-  return state.players[(1 - side) as Side].field.filter((mon): mon is FieldMon => Boolean(mon && mon.hp > 0 && mon.abroad === undefined)).map((mon) => mon.uid);
+  // Chủ game 07/12: quái đang tung đòn không phải mục tiêu hợp lệ để đổi chỗ.
+  const caster = boxCaster(state);
+  return state.players[(1 - side) as Side].field.filter((mon): mon is FieldMon => Boolean(mon && mon.hp > 0 && mon.abroad === undefined && mon.uid !== caster)).map((mon) => mon.uid);
+}
+
+/** The monster throwing the pending hit (skill or plain attack). */
+function boxCaster(state: Duel): string | null {
+  const pending = state.pending;
+  if (!pending) return null;
+  if (pending.kind === "beam" || pending.kind === "gnaw-skill") return pending.caster;
+  if (pending.kind === "melee" || pending.kind === "gnaw") return pending.attacker;
+  return null;
 }
 
 /** A monster leaving a field drops what that field's environment gave it; the field it lands on gives its own. */
@@ -10093,7 +10105,7 @@ function setSlots(state: Duel, moves: Array<{ side: Side; slot: number; mon: Fie
 function boxSwap(state: Duel, allyUid: string, foeUid: string): Duel {
   const a = ownerSide(state, allyUid);
   const b = ownerSide(state, foeUid);
-  if (a === null || b === null || a === b) return note(state, "Hộp ma thuật không đổi được chỗ.", "spell");
+  if (a === null || b === null || a === b) return note(state, "Tủ ma thuật tử thần không đổi được chỗ.", "spell");
   const ia = state.players[a].field.findIndex((mon) => mon?.uid === allyUid);
   const ib = state.players[b].field.findIndex((mon) => mon?.uid === foeUid);
   const ally = state.players[a].field[ia]!;
@@ -10110,7 +10122,7 @@ function boxSwap(state: Duel, allyUid: string, foeUid: string): Duel {
   if (next.hold?.covers?.some((row) => row.target === allyUid)) {
     next = { ...next, hold: { ...next.hold, covers: next.hold.covers.map((row) => (row.target === allyUid ? { ...row, target: foeUid } : row)) } };
   }
-  return note(next, `Hộp ma thuật đổi chỗ ${cardOf(ally).name} với ${cardOf(foe).name} tới hết vòng.`, "spell");
+  return note(next, `Tủ ma thuật tử thần đổi chỗ ${cardOf(ally).name} với ${cardOf(foe).name} tới hết vòng.`, "spell");
 }
 
 /* ---------- Luật quái ẩn (chủ game 14/11, sửa 21/11; hidden-kinds.ts) ---------- */
@@ -10502,7 +10514,7 @@ function boxHome(state: Duel): Duel {
     if (home === null) continue;
     next = setSlots(next, [{ side: row.side, slot: home, mon: { ...(at === row.side ? mon : shedEnv(mon)), abroad: undefined } }]);
   }
-  return lifted.length ? note(next, "Hộp ma thuật mở ra, quái trở về chỗ cũ.", "spell") : next;
+  return lifted.length ? note(next, "Tủ ma thuật tử thần mở ra, quái trở về chỗ cũ.", "spell") : next;
 }
 function swapToken(player: Player, token: string): { kind: "field"; uid: string } | { kind: "reserve"; index: number } | null {
   if (token.startsWith("f:")) {
