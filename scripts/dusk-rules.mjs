@@ -1,4 +1,4 @@
-// Nhà ảo thuật bóng tối (chủ game 04/12): Phép thuật bóng đêm (dấu ấn 160%) + Quả cầu bóng tối. node scripts/dusk-rules.mjs
+// Nhà ảo thuật bóng tối (chủ game 04/12): Quả cầu bóng tối + Nghi thức + dấu cũ (Hỗn mang). Phép thuật bóng đêm đã thay bằng Hắc pháp sư (07/12, scripts/mage-rules.mjs). node scripts/dusk-rules.mjs
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
@@ -53,22 +53,21 @@ const hpOf = (s, side) => s.players[side].hp;
 /** Về lượt mình, quái mình hồi lại hành động (thử lại skill sau hết lượt chung). */
 const mine = (s) => ({ ...s, turn: 0, round: 0, step: "main", players: s.players.map((p, i) => (i === 0 ? { ...p, orb: 3, field: p.field.map((m) => (m ? { ...m, dim: false, used: false } : m)) } : p)) });
 
-test("Quả cầu bóng tối: 1 mana, 5 sát thương phép lên quái, chủ quái chịu 5, đánh dấu", () => {
+test("Quả cầu bóng tối: 1 mana, 5 sát thương phép lên quái, chủ quái chịu 5, không còn đánh dấu (Hắc pháp sư thay Phép thuật bóng đêm 07/12)", () => {
   let s = board({ myField: [mon("m", MAGE, 0)], foeField: [foeBig()] });
   const before = hpOf(s, 1);
   s = settle(D.declareSkill(s, "m", "f1", 0));
   assert.equal(find(s, "f1").hp, 25, s.live);
   assert.equal(hpOf(s, 1), before - 5);
-  assert.equal(find(s, "f1").dusk?.by, "m");
-  assert.equal(find(s, "f1").dusk?.left, 5);
+  assert.equal(find(s, "f1").dusk, undefined);
   assert.equal(s.players[0].orb, 2);
 });
 
-test("Quả cầu lần 2 lên quái đã dấu: 5 + 160% (8), rồi đánh dấu lại", () => {
-  let s = board({ myField: [mon("m", MAGE, 0)], foeField: [foeBig({ dusk: { by: "m", left: 2 } })] });
+test("Quả cầu lên quái có ấn chú hắc thuật: 5 x 1,6 = 8, mất ấn", () => {
+  let s = board({ myField: [mon("m", MAGE, 0)], foeField: [foeBig({ rune: true })] });
   s = settle(D.declareSkill(s, "m", "f1", 0));
-  assert.equal(find(s, "f1").hp, 17, s.live);
-  assert.equal(find(s, "f1").dusk?.left, 5);
+  assert.equal(find(s, "f1").hp, 22, s.live);
+  assert.equal(find(s, "f1").rune, undefined);
 });
 
 test("Thủ phép chặn hết: thủ phép về 0 trong 5 lượt, lần sau ăn đủ", () => {
@@ -79,7 +78,7 @@ test("Thủ phép chặn hết: thủ phép về 0 trong 5 lượt, lần sau ă
   s = endRound(s);
   assert.equal(find(s, "f1").nullMdef, 4);
   s = settle(D.declareSkill(mine(s), "m", "f1", 0));
-  assert.equal(find(s, "f1").hp, 17, s.live);
+  assert.equal(find(s, "f1").hp, 25, s.live);
 });
 
 test("Dấu kích bởi sát thương phép của quái khác, chỉ đợt đầu", () => {
@@ -88,24 +87,6 @@ test("Dấu kích bởi sát thương phép của quái khác, chỉ đợt đ�
   // Ma đạn 1, 2, 4; phát đầu kích dấu: round(1.6) = 2.
   assert.equal(find(s, "f1").hp, 30 - 1 - 2 - 2 - 4, s.live);
   assert.equal(find(s, "f1").dusk, undefined);
-});
-
-test("Dấu mất sau 5 lượt chung", () => {
-  let s = board({ myField: [mon("m", MAGE, 0)], foeField: [foeBig()] });
-  s = settle(D.declareSkill(s, "m", "f1", 0));
-  for (let i = 0; i < 4; i += 1) s = endRound(s);
-  assert.ok(find(s, "f1").dusk);
-  s = endRound(s);
-  assert.equal(find(s, "f1").dusk, undefined);
-});
-
-test("Chỉ 1 dấu: đánh dấu quái mới thì dấu cũ mất", () => {
-  let s = board({ myField: [mon("m", MAGE, 0)], foeField: [foeBig(), mon("f2", A, 1, { hp: 30, maxHp: 30, mdef: 0 })] });
-  s = settle(D.declareSkill(s, "m", "f1", 0));
-  s = endRound(s);
-  s = settle(D.declareSkill(mine(s), "m", "f2", 0));
-  assert.equal(find(s, "f1").dusk, undefined);
-  assert.ok(find(s, "f2").dusk);
 });
 
 test("Quả cầu vào người chơi: 5 sát thương phép", () => {

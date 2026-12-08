@@ -1348,6 +1348,14 @@ export const PENDING_NOTES: string[] = [
   "Rùa máy bắn đá: Pháo kích không còn tốn mana. Thêm skill Vo đá: tiêu hao 1 mana, tạo ra 1 Hộ vệ đá ở hàng trước, dùng được 1 lần mỗi lượt. Hộ vệ đá là quái thú 1 sao (công 0, thủ 1, thủ phép 1, máu 3), không nằm trong bộ bài.",
   "Rồng canh pháo đài giảm máu xuống 4. Lộ diện nay lật ngửa vĩnh viễn các quái thú trên tay đối thủ, kèm thông báo số quái, và nhường lượt như skill ngoài giao tranh. Hoả cầu giảm 2 thủ phép và gây 2 sát thương phép.",
   "Lời nguyền của rồng đổi skill: Địa ngục lửa chỉ gây 2 sát thương chuẩn lên mọi quái địch trên cùng hàng, đồng thời vô hiệu hoá tác dụng môi trường của đối thủ trong 4 lượt.",
+  "Bí kíp ma thuật nhập vào quái thú như Sừng lôi phá. Khi kỹ năng mang Bí kíp ma thuật tiêu diệt được mục tiêu, quái thú loé sáng, bên dùng thấy thông báo rút 1 lá bài, đối thủ thấy bảng tóm tắt của phép.",
+  "Thêm phép Màn che phù thuỷ (1 mana): khi quái thú địch tấn công người chơi, triệu hồi Nhà ảo thuật bóng tối từ tay hoặc xấp bài ra sân, lập tức dùng Quả cầu bóng tối miễn mana lên quái thú đó. Cần đủ sao. Nếu Nhà ảo thuật bóng tối đang ở mộ, dùng như phép ngoài giao tranh để lấy nó lại lên tay.",
+  "Nhà ảo thuật bóng tối đổi skill: Hắc pháp sư thay Phép thuật bóng đêm. Khi triệu hồi tạo 2 lá phép của hắc pháp sư trên tay (đổi sau 3 lượt, dùng hết thì được trao lại). Mỗi khi chủ dùng phép, khắc ấn chú hắc thuật lên quái mạnh nhất phe địch; quái có ấn dính sát thương phép bóng tối thì chịu thêm 60% rồi mất ấn. Quả cầu bóng tối không còn đánh dấu.",
+  "Thêm phép Ngàn đao (1 mana, phép chậm): gây 6 sát thương chuẩn lên 1 quái thú địch, không chặn được. Chỉ dùng được khi Nhà ảo thuật bóng tối của bạn còn trên sân; Nhà ảo thuật rời sân thì Ngàn đao trên tay bị xé bỏ vào mộ.",
+  "Mưa ma thuật đổi tác dụng: giải trừ mọi trạng thái bất lợi và hồi 1 máu (thay vì 2) cho tất cả đồng minh, đồng thời gây ẩm 2 lượt cho tất cả quái thú địch.",
+  "Con mắt thấu sự thật giảm mana từ 1 xuống 0.",
+  "Sừng lôi phá đổi luật: chỉ đòn đánh thường đầu tiên được +3 công. Sau đó sừng chỉ biến đòn đánh thường thành kỹ năng Sấm lôi phá gây sát thương phép.",
+  "Giải thoát linh hồn dùng xong sẽ án ngữ trên sân như tường thành vĩnh viễn (mỗi bên 1 lá). Còn tường thì mỗi quái thú hy sinh, các lá cùng tên của chủ nó trên tay, trên sân và trong bộ bài cũng xuống mộ. Rùa máy bắn đá dùng Pháo kích phá được tường thành này.",
   "Hộp ma thuật đổi tên thành Tủ ma thuật tử thần. Chỉ dùng được khi quái đồng minh bị đòn đánh thường nhắm tới, không còn bắt skill hay phép. Không đổi chỗ được với quái đang tung đòn. Cửa tủ che lá cũ dần và hiệu ứng nhanh hơn, còn khoảng 4 giây.",
 ];
 
