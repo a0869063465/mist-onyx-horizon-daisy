@@ -49,6 +49,8 @@ Trạng thái "áp main" dưới đây theo ghi cũ, chưa kiểm lại từng n
 
 **Nhắc chủ game mỗi phiên:** PHẦN MÁY (brain.ts) CHƯA LÀM cho nhiều lá (chủ game 04/12). Nhắc một câu khi nhắc việc đang dở, hỏi lá nào máy cần dùng trước.
 
+**Áp main cách nhau ≥60 phút (chủ game 08/12):** chỉ áp `main` khi chắc chắn được (tsc + round-rules + grep xung đột sạch); hai lần áp cách nhau ít nhất 60 phút (xem giờ commit mới nhất của `origin/main`). Lần áp chưa đủ giờ thì giữ lại, gộp vào nhánh `gop-cho-main` rồi áp một lần khi đủ giờ. Nhánh chưa vào main luôn gộp vào `gop-cho-main`.
+
 **Quy tắc đẩy code TẠM THỜI (04/12):** chỉ đẩy nhánh sau mỗi phần việc; CHỈ đẩy `main` khi chủ game nói "áp main"; sau khi đẩy `main` kiểm Vercel thật (`gh api commits/<sha>/status`) rồi mới báo. Vercel free giới hạn lần triển khai, hạn mức trượt 24 giờ; `vercel.json` có `ignoreCommand` chỉ build `main`. Gộp việc rồi mới áp `main`, đừng đẩy liên tục.
 
 **Chờ chủ game:** bài Phục kích thỉnh thoảng FAIL trong round-rules (cũ).
