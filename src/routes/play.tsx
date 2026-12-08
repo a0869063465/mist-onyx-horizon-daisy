@@ -312,6 +312,7 @@ import {
   releaseReady,
   KNIFE_CARD,
   knifeReady,
+  knightOpen,
   GAIA,
   HOOF_CARD,
   hoofReady,
@@ -873,7 +874,7 @@ function knightDue(duel: Duel, viewer: Side): { uid: string; room: 1 | 2 } | nul
   const defender = duel.players[foeSide].field.find((unit) => unit?.uid === defId) ?? null;
   const self = viewer === duel.turn ? attacker : defender;
   const other = viewer === duel.turn ? defender : attacker;
-  if (!self || self.cardId !== "chien-binh-huyen-thoai" || self.clash || (self.path ?? 0) > 0) return null;
+  if (!self || !knightOpen(self)) return null;
   const foeAllies = duel.players[viewer === 0 ? 1 : 0].field;
   return { uid: self.uid, room: knightRoom(self, other, duel.players[viewer].field, foeAllies) };
 }
@@ -1746,7 +1747,7 @@ function monsterAlert(duel: Duel, mon: FieldMon, viewer: Side): boolean {
   // Điều động của Hiệp sĩ hộ vệ (chủ game 27/11): chớp hồng khi quái của mình bị đòn tấn công nhắm.
   if (mon.cardId === "hiep-si-ho-ve" && canDispatch(duel, mon.uid)) return true;
   if (spiritTargets(duel, mon.uid).length > 0) return true;
-  if (mon.cardId === "chien-binh-huyen-thoai" && !(mon.path ?? 0) && pending?.kind === "melee" && pending.defender === mon.uid && !mon.clash) return true;
+  if (knightOpen(mon) && pending?.kind === "melee" && pending.defender === mon.uid) return true;
   return false;
 }
 
@@ -6862,7 +6863,7 @@ function PlayPage() {
       holdNotice(mon?.row === "back" ? "Hàng sau không phòng được." : "Quái này không chặn được");
       return;
     }
-    if (mon.cardId === "chien-binh-huyen-thoai" && !mon.clash) {
+    if (knightOpen(mon)) {
       const pending = duel.pending;
       const attackerUid = pending && (pending.kind === "face" || pending.kind === "melee") ? pending.attacker : "";
       const attacker = foe.field.find((unit) => unit?.uid === attackerUid) ?? null;
@@ -7322,7 +7323,7 @@ function PlayPage() {
         setHornAsk({ uid: payload.uid, foeUid, mode: null });
         return;
       }
-      if (!face && attacker?.cardId === "chien-binh-huyen-thoai" && foeUid) {
+      if (!face && attacker && knightOpen(attacker) && foeUid) {
         const foeMon = foe.field.find((unit) => unit?.uid === foeUid);
         const stars = foeMon ? (monsterCard(foeMon.cardId)?.stars ?? 0) : 0;
         const room = foeMon && (foeMon.atk > attacker.atk || stars >= 5) ? 2 : 1;
@@ -7845,7 +7846,7 @@ function PlayPage() {
         setAim(null);
         return;
       }
-      if (attacker?.cardId === "chien-binh-huyen-thoai" && !attacker.clash) {
+      if (attacker && knightOpen(attacker)) {
         const stars = monsterCard(mon.cardId)?.stars ?? 0;
         const room = mon.atk > attacker.atk || stars >= 5 ? 2 : 1;
         setKnightAsk({ uid: attacker.uid, foeUid: mon.uid, face: false, room });

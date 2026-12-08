@@ -76,7 +76,7 @@ export const DISARM_PASSIVES: Record<string, { status: DisarmStatus; note?: stri
   "hiep-si-cua-hau": { status: "chan", note: "Lời chúc (gỡ oath), Đàm phán (startParley)" },
   "nu-chua-dieu-nhan-hoan-my": { status: "chan", note: "Giáp phản (plateBank, bankPlate)" },
   "ky-si-cuoi-rong": { status: "chan", note: "Mũi thương bị nguyền rủa, Lửa địa ngục (riding)" },
-  "chien-binh-huyen-thoai": { status: "chan", note: "Khiên kiếm thuật (knightOpen), Bền bỉ" },
+  "chien-binh-huyen-thoai": { status: "chan", note: "Chiến sư (withLegend), Bền bỉ" },
   "chan-ken": { status: "chan", note: "Chân kén (không đỡ hộ kén, không hồi máu)" },
   // Chỉ dùng từ tay
   "cuc-bong-ma-quai": { status: "tay", note: "Bông mềm" },

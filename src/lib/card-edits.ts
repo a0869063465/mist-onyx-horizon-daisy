@@ -219,9 +219,9 @@ const STALE_SKILLS: Array<[string, string]> = [
   ["long-than-hoan", "Khi ngươi đạt đủ 3 sao sẽ có thêm 3 dạng"],
   ["hiep-si-ho-ve", "xuất trận như 1 quái thú 2 sao"],
   ["ky-si-bong-toi", "hoặc là quái 4 sao trở lên"],
-  // Gaia làm lại 08/12: Kỵ pháp sang Chiến binh huyền thoại (Khiên kiếm thuật), thay Chiến sư.
+  // Gaia làm lại 08/12: bỏ Kỵ pháp; Chiến sư của Chiến binh huyền thoại thêm +2 thủ phép.
   ["ky-si-bong-toi", "Kỵ pháp"],
-  ["chien-binh-huyen-thoai", "Chiến sư"],
+  ["chien-binh-huyen-thoai", "+2 thủ và +2 máu tối đa"],
   ["tieu-quy-tinh-nghich", "mỗi hành động của hắn có xác suất 25%"],
   ["yeu-tinh-chuc-phuc", "Hỗ trợ 1 đồng minh"],
   ["yeu-tinh-chuc-phuc", "Hộ thủ"],

@@ -210,13 +210,14 @@ test("Vùng hỗn mang cần 1 ô trống; triệu hồi quái 1 sao bình thư�
   assert.equal(find(sum, "g1").fed ?? 0, 0);
 });
 
-test("Khiên kiếm thuật: Chiến binh huyền thoại chọn chỉ số trước giáp lá cà; Gaia không còn; không còn Chiến sư tự cộng", () => {
-  const s = board({ myField: [mon("l1", LEGEND, 0), gaia()], foeField: [foe("f1")], myHand: [] });
+test("Chiến sư: Chiến binh huyền thoại tự +3 công +2 thủ +2 thủ phép +2 máu tối đa khi giáp lá cà; không ai còn được hỏi chọn chỉ số", () => {
+  const s = board({ myField: [mon("l1", LEGEND, 0, { atk: 2, hp: 5, maxHp: 5 }), gaia()], foeField: [foe("f1", { atk: 0, def: 0, mdef: 0, hp: 20, maxHp: 20 })], myHand: [] });
   const primed = D.primeKnight(s, "l1", ["atk", "def"]);
-  const l = find(primed, "l1");
-  assert.ok(l.clash && l.clash.atk > 0 && l.clash.def > 0);
-  const g = D.primeKnight(s, "g1", ["atk"]);
-  assert.equal(find(g, "g1").clash, undefined);
+  assert.equal(find(primed, "l1").clash, undefined, "Khiên kiếm thuật đã bỏ");
+  const hit = resolve(D.attackMonster(s, "l1", "f1"));
+  assert.ok(!hit.knightAsk);
+  assert.equal(find(hit, "f1").hp, 20 - 5, "2 công + 3 Chiến sư");
+  assert.match(hit.log.join(" ") + hit.live, /\+2 thủ phép/);
 });
 
 await server.close();

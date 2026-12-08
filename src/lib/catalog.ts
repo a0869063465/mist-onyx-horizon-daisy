@@ -1148,7 +1148,7 @@ export const FORMS: MonsterCard[] = [
     "name": "Chiến binh huyền thoại",
     "stars": 7,
     "gems": 0,
-    "skill": "__**Chiến sư:**__\nTôi nhận +3 công, +2 thủ và +2 máu tối đa trong chiến đấu.\n\n__**Bền bỉ:\n**__Giữ buff Hiến Tế. Mỗi quái đã hiến tế cộng cho tôi 1 công 1 phòng ngự 1 máu và khả năng hồi 1 máu mỗi cuối lượt.",
+    "skill": "__**Chiến sư:**__\nTôi nhận +3 công, +2 thủ, +2 thủ phép và +2 máu tối đa trong chiến đấu.\n\n__**Bền bỉ:\n**__Giữ buff Hiến Tế. Mỗi quái đã hiến tế cộng cho tôi 1 công 1 phòng ngự 1 máu và khả năng hồi 1 máu mỗi cuối lượt.",
     "atk": 2,
     "def": 0,
     "mdef": 0,

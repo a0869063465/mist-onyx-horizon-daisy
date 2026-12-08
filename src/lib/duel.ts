@@ -3530,11 +3530,11 @@ function releaseLegend(state: Duel): Duel {
 }
 
 /**
- * Khiên kiếm thuật (Kỵ pháp cũ, chủ game 08/12): chuyển từ Hắc ám kỵ sĩ Gaia sang Chiến binh huyền thoại, thay Chiến sư.
- * Trước mỗi lần giáp lá cà chọn tối đa 2 trong +công / +thủ / +máu tối đa (`primeKnight`).
+ * Kỵ pháp / Khiên kiếm thuật (chọn chỉ số trước giáp lá cà) đã bỏ (chủ game 08/12): Gaia đổi bộ skill, Chiến binh huyền
+ * thoại giữ Chiến sư (`withLegend`). Không quái nào còn được hỏi chọn; giữ hàm để các chỗ gọi cũ tự tắt.
  */
-function knightOpen(mon: FieldMon | null): boolean {
-  return Boolean(mon && mon.hp > 0 && mon.cardId === LEGEND && !mon.clash && !(mon.path ?? 0) && !numb(mon));
+export function knightOpen(_mon: FieldMon | null): boolean {
+  return false;
 }
 
 function dropGuard(mon: FieldMon): FieldMon {
@@ -5209,9 +5209,14 @@ export function vowFeed(state: Duel, reserveIndex: number): Duel {
   return note(eaten, `${name} bị hiến tế cho hỗn mang. Hắc ám kỵ sĩ Gaia +1 phòng ngự, hồi thêm 1 máu mỗi cuối lượt.`);
 }
 
-/** Chiến sư cũ của Chiến binh huyền thoại (tự +3/+2/+2 mỗi giáp lá cà) đã bỏ, thay bằng Khiên kiếm thuật (chủ game 08/12). */
+/** Chiến sư (chủ game 08/12): Chiến binh huyền thoại +3 công, +2 thủ, +2 thủ phép, +2 máu tối đa mỗi lần giáp lá cà (số đọc từ chữ lá). */
 function withLegend(mon: FieldMon): FieldMon {
-  return mon;
+  if (mon.cardId !== LEGEND || mon.clash || numb(mon)) return mon;
+  const atk = skillFigure(mon.cardId, "atk", 3);
+  const def = skillFigure(mon.cardId, "def", 2);
+  const mdef = skillFigure(mon.cardId, "mdef", 2);
+  const bonus = skillFigure(mon.cardId, "max", 2);
+  return { ...mon, hp: mon.hp + bonus, maxHp: (mon.maxHp || mon.hp) + bonus, clash: { atk, def, mdef, maxHp: bonus } };
 }
 
 function stampLegend(state: Duel, uids: string[]): Duel {
@@ -5234,8 +5239,9 @@ function stampLegend(state: Duel, uids: string[]): Duel {
   if (names.length === 0) return state;
   const atk = skillFigure("chien-binh-huyen-thoai", "atk", 3);
   const def = skillFigure("chien-binh-huyen-thoai", "def", 2);
+  const mdef = skillFigure("chien-binh-huyen-thoai", "mdef", 2);
   const max = skillFigure("chien-binh-huyen-thoai", "max", 2);
-  return note(next, `${names.join(", ")} nhận +${atk} công, +${def} thủ và +${max} máu tối đa cho lần giáp lá cà này.`);
+  return note(next, `${names.join(", ")} nhận +${atk} công, +${def} thủ, +${mdef} thủ phép và +${max} máu tối đa cho lần giáp lá cà này.`);
 }
 
 /**
@@ -14510,7 +14516,7 @@ export function primeKnight(state: Duel, uid: string, picks: Array<"atk" | "def"
   const side = (state.players[0].field.some((mon) => mon?.uid === uid) ? 0 : 1) as Side;
   const you = state.players[side];
   const mon = you.field.find((unit) => unit?.uid === uid) ?? null;
-  if (!mon || mon.cardId !== LEGEND || (mon.path ?? 0) > 0) return state;
+  if (!mon || !knightOpen(mon)) return state;
   const unique = [...new Set(picks)].slice(0, 2);
   const clash = { atk: 0, def: 0, maxHp: 0 };
   let hp = mon.hp;
