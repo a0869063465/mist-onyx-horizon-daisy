@@ -1664,6 +1664,14 @@ export const SPELLS: SpellCard[] = [
     "gems": 0,
     "effect": "Ngoài giao tranh 0 mana\nĐộ bền 2 lần dùng,\nTăng 3 sát thương phép vào kỹ năng gây sát thương cho 1 quái đồng minh ở lần tấn công kế tiếp.\nNếu kỹ năng đó hạ được mục tiêu, rút 1 lá bài.",
     "picture": "spell:bi-kip-ma-thuat"
+  },
+  // Mùi máu (chủ game 08/12, lá phép mới): chữ lá = chữ chủ game gửi. Luật ở duel.ts (chờ Opus).
+  {
+    "id": "mui-mau-phep",
+    "name": "Mùi máu",
+    "gems": 1,
+    "effect": "Tiêu diệt ngay 1 quái thú đang bị thương hoặc gây vĩnh viễn 1 sát thương chuẩn mỗi lượt (gấp đôi khi ở lượt đối thủ) lên quái thú đó.",
+    "picture": "spell:mui-mau-phep"
   }
 ];
 
