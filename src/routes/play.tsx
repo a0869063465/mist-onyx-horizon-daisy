@@ -2345,6 +2345,8 @@ function PlayPage() {
   const [prismAsk, setPrismAsk] = useState<{ index: number } | null>(null);
   /** Ký khế ước ác ma (chủ game 08/12): bảng chọn 1 phép 1 mana từ bộ bài. */
   const [pactAsk, setPactAsk] = useState<{ index: number } | null>(null);
+  /** Lá ác ma vừa ký khế ước chớp sáng một lần trên tay (chủ game 08/12). */
+  const [pactFlash, setPactFlash] = useState(false);
   const [transformAsk, setTransformAsk] = useState<{ index: number } | null>(null);
   /** Nghi thức của Nhà ảo thuật bóng tối (chủ game 04/12): bảng chọn 2 quái 1–3 sao để hiến tế. */
   const [chaosAsk, setChaosAsk] = useState<{ uid: string } | null>(null);
@@ -4357,7 +4359,11 @@ function PlayPage() {
     if (!quiet && !tutorial && duel.pactRise && duel.pactRise.id !== prev.pactRise?.id) {
       const side = duel.pactRise.side;
       const demon = monsterCard("trieu-hoi-ac-ma");
-      if (side === viewerNow) holdNotice("Đã ký khế ước ác ma.");
+      if (side === viewerNow) {
+        holdNotice("Đã ký khế ước ác ma.");
+        setPactFlash(true);
+        window.setTimeout(() => setPactFlash(false), 1600);
+      }
       else if (demon) {
         const row = skillsOf(demon.id, demon.skill ?? "").find((one) => one.name === "Khế ước ác ma");
         if (row) setFoeNote({ key: `pact-${duel.pactRise.id}`, head: { name: row.name, tone: SKILL_GLOW.passive ?? SKILL_GLOW.active, icon: row.icon, kind: "passive", art: artSrc(demon.id, 1), who: tr(demon.name) }, lines: row.text.split("\n").filter(Boolean) });
@@ -10833,7 +10839,7 @@ function PlayPage() {
                   <div key={`${id}-${index}`} className={`hand-pick${picked && !tutorial ? " is-up" : ""}${stage?.index === index && stageOk ? " is-out" : ""}${drawShows.some((show) => show.target === `r:${index}`) ? " is-away" : ""}`} data-hand={`r:${index}`} style={fanStyle(index)}>
                     <button
                       type="button"
-                      className={`hand-card press is-monster${lit ? " is-open" : ""}${standCard || swapCard ? " is-alert" : ""}${summonable ? " is-summonable" : ""}${held.fade ? " is-fade" : ""}${fuseHands.has(index) ? " is-fuse" : ""}${drag?.kind === "summon" && drag.index === index ? " is-ghosting" : ""}${(fuseAsk && fuseAsk.phase !== "ask" && fuseAsk.reserveIndex === index) || (fuseShow?.set && (fuseShow.index === index || fuseShow.set.mats.some((mat) => mat.index === index))) ? " is-fuse-hide" : ""}`}
+                      className={`hand-card press is-monster${lit ? " is-open" : ""}${standCard || swapCard ? " is-alert" : ""}${summonable ? " is-summonable" : ""}${pactFlash && id === "trieu-hoi-ac-ma" && held.pactSigned ? " is-pactflash" : ""}${held.fade ? " is-fade" : ""}${fuseHands.has(index) ? " is-fuse" : ""}${drag?.kind === "summon" && drag.index === index ? " is-ghosting" : ""}${(fuseAsk && fuseAsk.phase !== "ask" && fuseAsk.reserveIndex === index) || (fuseShow?.set && (fuseShow.index === index || fuseShow.set.mats.some((mat) => mat.index === index))) ? " is-fuse-hide" : ""}`}
                       data-reserve={index}
                       data-stars={card.stars}
                       style={standCard || swapCard ? ({ "--alert-color": SKILL_TONES.spell } as CSSProperties) : undefined}
