@@ -15484,7 +15484,10 @@ function castCatapult(state: Duel, side: Side, mon: FieldMon, targetUid: string 
   const raw = catapultDamage(ammo);
   const skill = castName(CATAPULT, 0);
   const field = paid.field.map((unit) => (unit?.uid === ammo.uid ? { ...unit, hp: 0 } : unit)) as Player["field"];
-  let next = pingStars(patch(state, side, settleCocoon(dropDead({ ...paid, field }))), side, before, paid.stars);
+  // Bắn vào Giải thoát linh hồn (chủ game 08/12): tường vỡ trước, hiệu ứng hết rồi đạn mới chết, nên đạn chỉ kéo lá cùng tên
+  // khi bên kia còn tường. Lá bị phá vào mộ chủ nó.
+  const base = shell.soul ? { ...state, players: state.players.map((p, i) => (i === foe ? { ...p, soulWall: undefined, spent: [...(p.spent ?? []), RELEASE_CARD] } : p)) as [Player, Player] } : state;
+  let next = pingStars(patch(base, side, settleCocoon(dropDead({ ...paid, field }))), side, before, paid.stars);
   let line: string;
   let to: string;
   if (target) {
@@ -15499,9 +15502,6 @@ function castCatapult(state: Duel, side: Side, mon: FieldMon, targetUid: string 
     line = `${fieldName(mon)} dùng ${skill}: ${fieldName(ammo)} bay vào lá tường thành, phá huỷ nó.`;
     to = `wall:${foe}`;
   } else if (shell.soul) {
-    // Lá bị phá vào mộ chủ nó. Bên kia còn tường thì hiệu ứng vẫn còn (chủ game 08/12).
-    const owner = next.players[foe];
-    next = patch(next, foe, { ...owner, soulWall: undefined, spent: [...(owner.spent ?? []), RELEASE_CARD] });
     line = `${fieldName(mon)} dùng ${skill}: ${fieldName(ammo)} bay vào Giải thoát linh hồn, phá huỷ nó.`;
     to = `wall:${foe}`;
   } else {

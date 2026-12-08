@@ -128,8 +128,9 @@ test("Phá tường cuối cùng: hiệu ứng tắt", () => {
   const s = board({ me: { field: [{ slot: 3, mon: mon("t", TURTLE, 3) }, { slot: 0, mon: mon("ammo", A, 0) }], deck: [A] }, foe: { wall: true } });
   const next = flush(D.useSkill(s, "t", null, 0, false, "ammo|soul"));
   assert.equal(D.soulWallActive(next), false, next.live);
-  // Claude tự hiểu (CHỜ chủ game): đạn chết lúc tường còn đứng nên vẫn kéo lá cùng tên.
-  assert.ok(!next.players[0].monsterDeck.some((c) => c.id === A), "đạn chết trước lúc tường vỡ: vẫn kéo");
+  // Chủ game 08/12: tường vỡ xong, hiệu ứng hết rồi đạn mới chết, nên không kéo.
+  assert.ok(next.players[0].monsterDeck.some((c) => c.id === A), "tường cuối vỡ trước: đạn chết không kéo");
+  assert.equal(next.players[1].spent.filter((x) => x === R).length, 1, "lá bị phá vào mộ đối thủ");
   const after = killMine({ ...next, players: next.players.map((p, i) => (i === 0 ? { ...p, field: p.field.map((m, k) => (k === 1 ? mon("m9", B, 1) : m)), reserve: [pile(B)] } : p)) }, "m9");
   assert.ok(after.players[0].reserve.some((c) => c.id === B), "hết tường: quái chết không kéo: " + after.live);
 });
