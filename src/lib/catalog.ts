@@ -1304,7 +1304,7 @@ export const SPELLS: SpellCard[] = [
     "id": "la-chan-phan-don",
     "name": "Lá chắn phản đòn",
     "gems": 0,
-    "effect": "Phản đòn kỹ năng đang nhắm mình sang 1 kẻ địch bất kỳ."
+    "effect": "Phản lại kỹ năng đa mục tiêu và đơn mục tiêu, đang nhắm mình sang phía đối thủ.\n\nLưu ý: Kỹ năng đa mục tiêu ở đây là kỹ năng không định vị."
   },
   {
     "id": "soi-xich-dia-nguc",

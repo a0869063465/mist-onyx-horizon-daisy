@@ -510,7 +510,7 @@ const PAIRS: Array<[string, string]> = [
   ["Ở trạng thái phòng thủ, tiêu 1 mana để tăng gấp đôi phòng ngự và thêm 3 máu tối đa", "In defense, spend 1 mana to double adef and gain 3 max HP"],
   ["Tường thành: Nội tại: khi ta trên sân, quái địch không thể chọn mục tiêu tấn công khác ngoài ta.\nNội tại: với mỗi đợt công kích phòng ngự của ta giảm đi 1.", "Wall: Passive: while I am on the field, enemy monsters cannot pick any attack target but me.\nPassive: each wave of attacks lowers my defense by 1."],
   ["Tường thành", "Wall"],
-  ["Phản đòn kỹ năng đang nhắm mình sang 1 kẻ địch bất kỳ.", "Reflect the skill aimed at you onto any enemy."],
+  ["Phản lại kỹ năng đa mục tiêu và đơn mục tiêu, đang nhắm mình sang phía đối thủ.\n\nLưu ý: Kỹ năng đa mục tiêu ở đây là kỹ năng không định vị.", "Reflect multi-target and single-target skills aimed at you back at the opponent.\n\nNote: A multi-target skill here means a skill with no fixed aim."],
   ["Gây (số sao hiện có của bạn) thành sát thương chuẩn lên tất cả quái thú kẻ địch.", "Deal (your current stars) as true damage to every enemy monster."],
   ["Phản nguyền chỉ chuyển sang quái đang mang trạng thái xấu.", "Curse Reflect can only move onto a monster that already has a bad status."],
   ["Không có quái đang mang trạng thái xấu.", "No monster has a bad status."],

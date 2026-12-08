@@ -5,6 +5,7 @@ Bản gọn, nạp tự động. Chi tiết từng tính năng đã làm nằm �
 Cách ghi: mỗi việc mới/đang làm chỉ ghi 3 dòng ngắn ở mục "Đang dở" dưới đây. Làm xong và chủ game đã duyệt/áp `main` thì chuyển chi tiết sang `docs/nhat-ky.md`, xoá khỏi đây.
 
 ## Đang dở (dọn 08/12: chi tiết đầy đủ đã lưu ở `docs/nhat-ky.md`, grep "Bản lưu mục" rồi tên lá)
+- Lá chắn phản đòn đổi luật (08/12, nhánh `ccr-c330d002-syl5ip`, ĐÃ ÁP main): luật + giao diện + chữ lá + 2 dòng tóm tắt (chủ game đã gửi chữ) xong, reflect-rules 9/9. CÒN: code chết `reflectPick`/`directGuide`, thử bằng mắt hình skill nổ ngược, máy (brain). CLAUDE TỰ HIỂU (CHỜ): sát thương gốc = số đầu trên chữ skill; skill hỗn hợp lấy máu mất + thủ phép; chủ skill vẫn trả mana.
 
 Trạng thái "áp main" dưới đây theo ghi cũ, chưa kiểm lại từng nhánh; kiểm bằng `git branch -r --merged origin/main`.
 
@@ -73,6 +74,7 @@ Trạng thái "áp main" dưới đây theo ghi cũ, chưa kiểm lại từng n
 - ÁP MAIN KHÔNG CẦN DUYỆT TÓM TẮT (chủ game 08/12): dòng tóm tắt (`icon-briefs`/`pick-briefs`) Claude đề xuất mà chủ game chưa kịp duyệt thì VẪN áp `main` bình thường, không chờ; vẫn in đậm dòng đó trong báo cáo để duyệt sau.
 - DÒNG TÓM TẮT CHỜ DUYỆT (chủ game 07/12): mỗi khi đề xuất dòng tóm tắt/chữ lá để chủ game duyệt, IN ĐẬM nguyên văn dòng đó trong câu trả lời để chủ game thấy ngay, không chỉ nói đã ghi vào code.
 - DÒNG TÓM TẮT (icon-briefs, chủ game 29/11 nhắc lần 2): viết ĐẦY ĐỦ, rõ ràng, dễ hiểu như câu nói thường (có chủ thể, động từ, nơi chốn), KHÔNG viết tắt kiểu bỏ chữ ("Bản sao 1 quái đồng minh" sai; đúng: "Tạo bản sao 1 đồng minh trên sân lên tay").
+- PHẦN TRONG NGOẶC DỒN XUỐNG LƯU Ý (chủ game 08/12): chữ lá viết sau này, phần nằm trong ngoặc đơn chuyển hết xuống dòng "Lưu ý:" ở cuối lá, chữ chính không còn ngoặc. Chữ đã ghi từ trước không tự sửa.
 - Đổi chữ mô tả: thêm dòng vào `STALE_SKILLS` / `STALE_ASKS` (src/lib/card-edits.ts). Mô tả trên lá là cho người chơi đọc, không tự sửa chữ.
 - Ô SỐ CAM TRƯỚC (chủ game 04/12): ô số cam trên quái (`fieldCount`, `COUNT_ICON` ở play.tsx) là chỗ hiện thông báo skill đặc trưng của quái (đếm lớp, lượt, tiến độ, cấp…). Skill nào của quái có số cần hiện (lớp, lượt còn lại, tiến độ) thì ĐỀ XUẤT dùng ô cam này TRƯỚC, không làm huy hiệu/ô/chữ mới. Chỉ khi ô cam không hợp mới hỏi chủ game làm mới.
 - Mỗi thay đổi người chơi thấy: thêm một dòng NGẮN vào `PENDING_NOTES` (src/lib/updates.ts).

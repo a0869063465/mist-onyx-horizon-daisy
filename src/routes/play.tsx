@@ -162,6 +162,7 @@ import {
   REVIVE_CARD,
   VEIL_CARD,
   veilReady,
+  reboundReady,
   PRISM_CARD,
   MEMORY_CARD,
   ARROW_CARD,
@@ -1233,7 +1234,6 @@ const SPELL_AIMS: Record<string, "foe" | "ally"> = {
   [TOME]: "ally",
   [TOME_WORN]: "ally",
   "ngan-chan-phong-ngu": "foe",
-  "la-chan-phan-don": "foe",
 };
 /** Phe mục tiêu của lá phép kéo/bấm chọn mục tiêu; lá Trang bị gắn lên quái mình. */
 function spellAimOf(id: string): "foe" | "ally" | undefined {
@@ -1282,11 +1282,6 @@ function spentSpell(prev: Duel, next: Duel) {
     }
   }
   return "";
-}
-
-function bindBeam(duel: Duel) {
-  const pending = duel.pending;
-  return pending?.kind === "beam" && fieldMon(duel, pending.caster)?.cardId === "ong-khong-lo";
 }
 
 function fieldMon(duel: Duel, uid: string) {
@@ -1537,7 +1532,8 @@ function spellCanAnswer(id: string, duel: Duel): boolean {
   const attacked = (pending?.kind === "face" || pending?.kind === "melee") && !horn;
   const skilled = pending?.kind === "beam" || pending?.kind === "gnaw-skill" || horn;
   if (id === "vong-xoay-bao-ho" || id === "guong-phong-ho") return attacked;
-  if (id === "la-chan-phan-don") return skilled && !bindBeam(duel);
+  // Lá chắn phản đòn (chủ game 08/12): không chọn mục tiêu; skill gây sát thương nào cũng phản được (Ong khổng lồ cũng vậy).
+  if (id === "la-chan-phan-don") return reboundReady(duel);
   if (id === "hap-thu-ma-phap") {
     // Roi sấm đã nạp trên đòn đánh: luật cũng cho nuốt (duel.ts chargedWhip), nên nút phải dùng được (chủ game 03/11, V3).
     const whipped = (pending?.kind === "melee" || pending?.kind === "face") && [0, 1].some((side) => duel.players[side].field.some((unit) => unit?.uid === pending.attacker && unit.bolt));
@@ -1643,7 +1639,7 @@ function answerPayoff(id: string, duel: Duel, viewer: Side) {
   if (id === "phuc-kich") {
     return duel.players[viewer].field.some((unit) => unit && unit.stun === 0 && (unit.chain ?? 0) === 0 && unit.cardId !== "chan-ken" && unit.cardId !== "ken-ngai");
   }
-  if (id === "la-chan-phan-don" || id === "ngan-chan-phong-ngu" || id === "hop-ma-thuat") return foeAlive(duel, viewer);
+  if (id === "ngan-chan-phong-ngu" || id === "hop-ma-thuat") return foeAlive(duel, viewer);
   return true;
 }
 
@@ -10953,9 +10949,8 @@ function PlayPage() {
                               return;
                             }
                             if (id === "la-chan-phan-don") {
-                              // Như mọi phép có mục tiêu (V8B): bấm hoặc rê trên sân tới kẻ địch sáng neon.
-                              setAim({ kind: "spell", index, spellId: id });
-                              askPick("Chọn 1 kẻ địch để phản đòn.");
+                              // Không chọn mục tiêu (chủ game 08/12): dùng là phản ngay.
+                              apply(castSpell(duel, index, null));
                               return;
                             }
                             if (id === "ngan-chan-phong-ngu") {

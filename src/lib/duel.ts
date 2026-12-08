@@ -367,7 +367,7 @@ export type Pending =
   | { kind: "gnaw"; attacker: string; defender: string }
   | { kind: "gnaw-skill"; caster: string; target: string; index: number }
   | { kind: "melee"; attacker: string; defender: string }
-  | { kind: "beam"; caster: string; target: string | null; index: number; back?: boolean; extra?: string | null; paid?: number }
+  | { kind: "beam"; caster: string; target: string | null; index: number; back?: boolean; extra?: string | null; paid?: number; /** Lá chắn phản đòn: skill đa mục tiêu đảo chiều. */ wide?: boolean; /** Lá chắn phản đòn: sát thương skill đơn đo được (dự phòng). */ felt?: number; /** Lá chắn phản đòn: mana skill chủ quái phải trả như dùng thường. */ toll?: number }
   | { kind: "spell"; owner: Side; cardId: string; target: string | null; source?: string | null; corrode?: CorrodePick; /** Mũi tên phá phép đã đổi điểm cuối. */ turned?: boolean }
   | { kind: "lash"; owner: Side; bird: string; foe: string; stun: boolean; key?: "armor" | "lash" }
   | null;
@@ -9013,30 +9013,139 @@ function strikeName(mon: FieldMon): string {
   return castName(mon.cardId, 0);
 }
 
-function rebound(state: Duel, victimUid: string): Duel {
+/**
+ * Lá chắn phản đòn (chủ game 08/12). Skill gây sát thương đang nhắm phe mình bị phản:
+ * - Skill đa mục tiêu: phản toàn vẹn (sát thương lẫn hiệu ứng), đảo chiều nguyên vùng về phe chủ quái, kể cả chính nó;
+ *   phần ngẫu nhiên chọn lại ngẫu nhiên trong phe đó. Nắng ấm lên đánh cả hai phe nên không phản được.
+ * - Skill đơn mục tiêu: 40% sát thương gốc của skill (làm tròn) lên mọi quái thú phe chủ quái (không vào người chơi),
+ *   mỗi quái tự trừ thủ phép; không phản hiệu ứng.
+ * Skill không gây sát thương thì không phản. Không chọn mục tiêu; chủ quái không phải trả lại mana.
+ */
+function wideSkill(cardId: string, index: number): boolean {
+  if (cardId === "loi-nguyen-cua-rong" || cardId === "thuong-quan-long" || cardId === "may-nem-bom-hinh-nhen") return index === 0;
+  if (cardId === "ngai-khong-lo" || cardId === "ngai-nu-hoang" || cardId === "ngai-hoan-my") return index === 0;
+  if (cardId === "trai-tim-hai-long") return index >= 1;
+  return false;
+}
+
+/** Quái đang ra skill có thể bị Lá chắn phản đòn phản (null = không phản được, kèm lý do). */
+function reboundCaster(state: Duel): { caster: FieldMon; index: number; beam: boolean } | string {
   const pending = state.pending;
-  if (!pending) return note(state, "Không có đòn để phản.");
+  if (!pending) return "Không có đòn để phản.";
+  if (pending.kind === "beam") {
+    if (pending.back) return "Không có đòn kỹ năng để phản.";
+    const caster = state.players[0].field.find((mon) => mon?.uid === pending.caster) ?? state.players[1].field.find((mon) => mon?.uid === pending.caster) ?? null;
+    if (!caster) return "Không còn quái thi triển.";
+    if (caster.cardId === BREEZE && pending.index === 0) return "Nắng ấm lên đánh cả hai phe, không phản được.";
+    if (!harmSkill(caster.cardId, pending.index) && !wideSkill(caster.cardId, pending.index)) return "Chỉ phản được kỹ năng gây sát thương.";
+    return { caster, index: pending.index, beam: true };
+  }
+  if (pending.kind === "face" || pending.kind === "melee") {
+    const caster = state.players[0].field.find((mon) => mon?.uid === pending.attacker) ?? state.players[1].field.find((mon) => mon?.uid === pending.attacker) ?? null;
+    if (!caster || (!caster.horn && !caster.gaze && !isHell(caster.cardId))) return "Không có đòn kỹ năng để phản.";
+    return { caster, index: 0, beam: false };
+  }
+  return "Không có đòn kỹ năng để phản.";
+}
+
+export function reboundReady(state: Duel): boolean {
+  return state.step === "respond" && typeof reboundCaster(state) !== "string";
+}
+
+function rebound(state: Duel): Duel {
+  const found = reboundCaster(state);
+  if (typeof found === "string") return note(state, found);
+  const { caster, index, beam } = found;
+  const pending = state.pending!;
   const reactor = state.hold?.priority ?? ((1 - state.turn) as Side);
   const foeSide = (1 - reactor) as Side;
-  const victim = state.players[foeSide].field.find((mon) => mon?.uid === victimUid) ?? null;
-  if (!victim) return note(state, "Chọn một kẻ địch để phản đòn.");
-  const casterUid = pending.kind === "beam" ? pending.caster : pending.kind === "face" || pending.kind === "melee" ? pending.attacker : "";
-  const caster = state.players[0].field.find((mon) => mon?.uid === casterUid) ?? state.players[1].field.find((mon) => mon?.uid === casterUid) ?? null;
-  if (pending.kind === "beam" && (caster?.cardId === "ong-khong-lo" || caster?.cardId === DISARMER)) return note(state, "Lá chắn phản đòn không phản được đòn trói.");
-  if (pending.kind === "beam" && !caster) return note(state, "Không còn quái thi triển.");
-  if ((pending.kind === "face" || pending.kind === "melee") && !caster?.horn && !caster?.gaze && !isHell(caster?.cardId ?? "")) return note(state, "Không có đòn kỹ năng để phản.");
-  if (pending.kind !== "beam" && pending.kind !== "face" && pending.kind !== "melee") return note(state, "Không có đòn kỹ năng để phản.");
-  const index = pending.kind === "beam" ? pending.index : 0;
-  const name = pending.kind === "beam" ? castName(caster!.cardId, index) : strikeName(caster!);
+  const hits = beam ? (spreadHits(state) ?? []).filter((key) => !key.startsWith("face:")) : [];
+  const wide = beam && (wideSkill(caster.cardId, index) || hits.length >= 2);
+  // Sát thương gốc của skill đơn mục tiêu: đo lúc còn nhắm phe mình (dùng khi số trên chữ skill không đọc được).
+  const aim = pending.kind === "beam" ? pending.target : pending.kind === "melee" ? pending.defender : null;
+  const aimed = aim ? state.players[reactor].field.find((mon) => mon?.uid === aim) ?? null : null;
+  let felt = 0;
+  if (!wide && beam && aimed) {
+    const open: Duel = { ...state, hold: state.hold ? { ...state.hold, blocker: null, blockerSkill: false, covers: undefined, stage: undefined } : state.hold };
+    const after = withSeed(state.hold?.seed, () => passResponseCore(open));
+    const now = after.players[reactor].field.find((mon) => mon?.uid === aimed.uid) ?? null;
+    felt = Math.max(0, aimed.hp - (now?.hp ?? 0)) + (aimed.mdef ?? 0);
+  }
+  const name = pending.kind === "beam" ? castName(caster.cardId, index) : strikeName(caster);
+  // Skill bị phản vẫn là skill đã dùng: chủ quái trả mana như thường (thiếu thì trả hết phần còn, phản không bị huỷ).
+  const toll = pending.kind === "beam"
+    ? pending.paid ? 0 : caster.cardId === "rong-phun-hoa-cau" && index > 0 ? 1 : skillManaCost(caster.cardId, index)
+    : isHell(caster.cardId) ? skillManaCost(caster.cardId, 1) : 0;
   return {
-    ...note(state, `${name} bị phản vào ${cardOf(victim).name}.`),
+    ...note(state, wide ? `${name} bị phản ngược về phe đối thủ.` : `${name} bị phản lên toàn bộ quái thú đối thủ.`),
     step: "respond",
-    pending: { kind: "beam", caster: caster!.uid, target: victim.uid, index, back: true },
+    pending: {
+      kind: "beam",
+      caster: caster.uid,
+      target: pending.kind === "beam" ? pending.target : null,
+      index: pending.kind === "beam" ? pending.index : 0,
+      back: true,
+      extra: pending.kind === "beam" ? pending.extra ?? null : null,
+      paid: pending.kind === "beam" ? pending.paid : undefined,
+      wide,
+      felt,
+      toll,
+    },
     hold: { priority: foeSide, passed: [false, false], blocker: null, blockerSkill: false, armed: null, seed: freshSeed() },
   };
 }
 
-function finishRebound(state: Duel): Duel {
+/** Sát thương gốc của skill đơn mục tiêu bị phản, và có phải sát thương chuẩn không. */
+function reboundBlow(caster: FieldMon, index: number, felt: number): { amount: number; pure: boolean } {
+  const text = skillText(caster.cardId);
+  if (caster.cardId === "ong-khong-lo") return { amount: grabNums(text, /(\d+)\s*sát thương phép/gi)[0] ?? 2, pure: false };
+  if (caster.cardId === "may-quay-thuong") return { amount: (caster.misses ?? 0) + 3, pure: false };
+  if (caster.gaze && !caster.horn) return { amount: liveAtk(caster), pure: true };
+  if (caster.horn) {
+    const atk = liveAtk(caster);
+    return { amount: caster.horn === "plus" ? Math.min(8, atk) : caster.horn === "splash" ? Math.min(4, atk) : atk, pure: false };
+  }
+  if (caster.cardId === "kiem-si-lua-thieng" && index === 8) return { amount: followDmg(caster.cardId), pure: false };
+  const figure = skillFigure(caster.cardId, "dmg", 0, index);
+  return { amount: figure > 0 ? figure : felt, pure: false };
+}
+
+/** Ô nhắm của skill đa mục tiêu khi đảo chiều: quái phe chủ ở đúng ô đó, không có thì cùng hàng, rồi bất kỳ. */
+function mirrorAim(state: Duel, home: Side, away: Side, aim: string | null): string | null {
+  if (!aim) return null;
+  const slot = state.players[away].field.findIndex((mon) => mon?.uid === aim);
+  const mine = state.players[home].field;
+  const live = (mon: FieldMon | null | undefined): mon is FieldMon => Boolean(mon && mon.hp > 0);
+  if (slot < 0) return mine.find(live)?.uid ?? null;
+  if (live(mine[slot])) return mine[slot]!.uid;
+  const front = slot < 3;
+  return mine.find((mon, at) => live(mon) && at < 3 === front)?.uid ?? mine.find(live)?.uid ?? null;
+}
+
+/** Skill đa mục tiêu nổ ngược: quái thi triển tạm đứng "sân bên kia" (như bị Hộp ma thuật mang qua) nên phe bị đánh
+ *  là phe của chính nó. Mana, sao tính trên chủ quái. */
+function mirrorSkill(clear: Duel, caster: FieldMon, home: Side, pending: { target: string | null; index: number; extra?: string | null; paid?: number; toll?: number }): Duel {
+  const away = (1 - home) as Side;
+  const mine = clear.players[home];
+  const theirs = clear.players[away];
+  const target = mirrorAim(clear, home, away, pending.target);
+  // Thiếu mana thì bù tạm để skill vẫn nổ ngược; xong trừ lại (không xuống dưới 0).
+  const lend = Math.max(0, (pending.toll ?? 0) - mine.orb);
+  let mirror = patch(clear, home, { ...mine, field: mine.field.map((mon) => (mon?.uid === caster.uid ? { ...mon, abroad: away } : mon)) as Player["field"] });
+  mirror = patch(mirror, away, { ...theirs, orb: mine.orb + lend, flask: mine.flask, starGems: mine.starGems, stars: mine.stars });
+  mirror = { ...mirror, turn: away };
+  let out = withPrepaid(mirror, away, pending.paid, (from) => useSkill(from, caster.uid, target, pending.index, true, pending.extra ?? null, true));
+  if (out.reel?.kind === "gun" && out.reel.phase === "spin" && !mirror.reel) out = settleReel(out);
+  const spent = out.players[away];
+  const back = (field: Player["field"]) => field.map((mon) => (mon?.uid === caster.uid ? { ...mon, abroad: undefined, dim: true } : mon)) as Player["field"];
+  out = patch(out, home, { ...out.players[home], orb: Math.max(0, spent.orb - lend), flask: spent.flask, starGems: spent.starGems, stars: spent.stars, field: back(out.players[home].field) });
+  out = patch(out, away, { ...spent, orb: theirs.orb, flask: theirs.flask, starGems: theirs.starGems, stars: theirs.stars, field: back(spent.field) });
+  const ping = out.starPing && out.starPing !== clear.starPing && out.starPing.side === away ? { ...out.starPing, side: home } : out.starPing;
+  return { ...out, turn: clear.turn, starPing: ping };
+}
+
+/** Giáp cơ khí (luật cũ, không đổi): skill bị phản vào chính quái thi triển. */
+function finishPlateRebound(state: Duel): Duel {
   const pending = state.pending;
   if (!pending || pending.kind !== "beam" || !pending.back || !pending.target) return { ...state, step: "main", pending: null, hold: null };
   const caster = state.players[0].field.find((mon) => mon?.uid === pending.caster) ?? state.players[1].field.find((mon) => mon?.uid === pending.caster) ?? null;
@@ -9176,6 +9285,40 @@ function finishRebound(state: Duel): Duel {
       : `${castName(caster.cardId, pending.index)} bị phản vào ${cardOf(victim).name}.`,
     "spell",
   );
+}
+
+function finishRebound(state: Duel): Duel {
+  const pending = state.pending;
+  if (!pending || pending.kind !== "beam" || !pending.back) return { ...state, step: "main", pending: null, hold: null };
+  if (pending.wide === undefined) return finishPlateRebound(state);
+  const clear: Duel = { ...state, step: "main", pending: null, hold: null, echo: null, last: null };
+  const home = ownerSide(state, pending.caster);
+  const caster = home === null ? null : state.players[home].field.find((mon) => mon?.uid === pending.caster) ?? null;
+  if (home === null || !caster) return clear;
+  if (pending.wide) return mirrorSkill(clear, caster, home, pending);
+  const { amount, pure } = reboundBlow(caster, pending.index, pending.felt ?? 0);
+  const blow = Math.round(amount * 0.4);
+  const name = pending.index === 0 && (caster.horn || caster.gaze) ? strikeName(caster) : castName(caster.cardId, pending.index);
+  const toll = Math.min(pending.toll ?? 0, state.players[home].orb);
+  const owner = toll > 0 ? bank(state.players[home], toll) : state.players[home];
+  const lines: string[] = [];
+  let field = owner.field.map((mon) => (mon?.uid === caster.uid ? { ...mon, dim: true } : mon)) as Player["field"];
+  if (blow > 0) {
+    field = field.map((mon) => {
+      if (!mon || mon.hp <= 0) return mon;
+      const who = shadeHidden(mon) || mon.lurk ? "quái thú ẩn mình" : cardOf(mon).name;
+      if (pure) {
+        const hit = trueDamage(mon, outgoing(caster, blow), field);
+        lines.push(`${who} ${Math.max(0, mon.hp - hit.hp)}`);
+        return hit;
+      }
+      lines.push(`${who} ${spellLanded(mon, blow, field, caster)}`);
+      return damageSpell(mon, blow, field, caster);
+    }) as Player["field"];
+  }
+  const next = patch(clear, home, dropDead({ ...owner, field }));
+  const kind = pure ? "sát thương chuẩn" : "sát thương phép";
+  return note(next, lines.length ? `${name} bị phản, gây ${kind}: ${lines.join(", ")}.` : `${name} bị phản.`, "spell");
 }
 
 function chargedWhip(state: Duel) {
@@ -9462,21 +9605,8 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     return note(state, hatLocked(state, side) ? "Sân không đủ chỗ cho 4 mũ." : "Mũ ảo thuật chỉ dùng khi đòn đơn mục tiêu của đối thủ nhắm quái của bạn.");
   }
   if (!replay && card.id === "la-chan-phan-don") {
-    const pending = state.pending;
-    const attacker = pending && (pending.kind === "face" || pending.kind === "melee")
-      ? state.players[state.turn].field.find((mon) => mon?.uid === pending.attacker)
-      : null;
-    const horn = Boolean(attacker?.horn || attacker?.gaze);
-    if (pending?.kind === "beam") {
-      const caster = state.players[0].field.find((mon) => mon?.uid === pending.caster) ?? state.players[1].field.find((mon) => mon?.uid === pending.caster);
-      if (caster?.cardId === "ong-khong-lo" || caster?.cardId === DISARMER) return note(state, "Lá chắn phản đòn không phản được đòn trói.");
-    }
-    if (pending?.kind !== "beam" && !horn) return note(state, "Chỉ phản được đòn kỹ năng.");
-    const reactor = state.hold?.priority ?? ((1 - state.turn) as Side);
-    const foeSide = (1 - reactor) as Side;
-    if (!targetUid || !state.players[foeSide].field.some((mon) => mon?.uid === targetUid)) {
-      return note(state, "Chọn một kẻ địch để phản đòn.");
-    }
+    const found = reboundCaster(state);
+    if (typeof found === "string") return note(state, found);
   }
   if (!replay && state.step === "respond" && !response.has(card.id)) return note(state, "Phép này không ứng biến được.");
   const guards = ["guong-phong-ho", "la-chan-phan-don", "vong-xoay-bao-ho", "phuc-kich", "vong-nguyen-rua-ac-ma", "hoan-doi", "hap-thu-ma-phap", "hop-ma-thuat", HAT_CARD];
@@ -9954,10 +10084,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     }
     return keep(marked);
   }
-  if (card.id === "la-chan-phan-don") {
-    if (!targetUid) return note(next, "Chọn một kẻ địch để phản đòn.");
-    return rebound(next, targetUid);
-  }
+  if (card.id === "la-chan-phan-don") return rebound(next);
   if (card.id === "thu-hoi-quai-thu") {
     const owner = next.players[side];
     // Chị em Harpie: cả 3 lá về thành 1 lá Chị em Harpie, tính là 1 quái (chủ game 27/11).
