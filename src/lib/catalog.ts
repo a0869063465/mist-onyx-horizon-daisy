@@ -1564,7 +1564,7 @@ export const SPELLS: SpellCard[] = [
     "id": "giai-thoat-linh-hon",
     "name": "Giải thoát linh hồn",
     "gems": 1,
-    "effect": "Phép chậm 1 mana\nGiải thoát cho tất cả các quái thú đang có trong mộ của cả 2 bên, huỷ tất cả các bản sao cùng tên ra khỏi tay và trong bộ bài, đồng thời xoá chúng khỏi danh sách quái có thể tương tâc từ mộ.",
+    "effect": "Phép chậm 1 mana\nGiải thoát cho tất cả các quái thú đang có trong mộ của cả 2 bên, huỷ tất cả các bản sao cùng tên ra khỏi tay và trong bộ bài, đồng thời xoá chúng khỏi danh sách quái có thể tương tác từ mộ.\nMỗi 1 quái thú sau này hy sinh cũng mang những lá bài cùng tên với chúng xuống mộ.\nQuân bài này dùng xong sẽ án ngữ trên sân chơi như 1 tường thành vĩnh viễn.",
     "picture": "spell:giai-thoat-linh-hon"
   },
   {

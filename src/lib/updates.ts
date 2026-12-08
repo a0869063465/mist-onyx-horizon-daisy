@@ -1349,6 +1349,7 @@ export const PENDING_NOTES: string[] = [
   "Rồng canh pháo đài giảm máu xuống 4. Lộ diện nay lật ngửa vĩnh viễn các quái thú trên tay đối thủ, kèm thông báo số quái, và nhường lượt như skill ngoài giao tranh. Hoả cầu giảm 2 thủ phép và gây 2 sát thương phép.",
   "Lời nguyền của rồng đổi skill: Địa ngục lửa chỉ gây 2 sát thương chuẩn lên mọi quái địch trên cùng hàng, đồng thời vô hiệu hoá tác dụng môi trường của đối thủ trong 4 lượt.",
   "Bí kíp ma thuật nhập vào quái thú như Sừng lôi phá. Khi kỹ năng mang Bí kíp ma thuật tiêu diệt được mục tiêu, quái thú loé sáng, bên dùng thấy thông báo rút 1 lá bài, đối thủ thấy bảng tóm tắt của phép.",
+  "Giải thoát linh hồn dùng xong sẽ án ngữ trên sân như tường thành vĩnh viễn (mỗi bên 1 lá). Còn tường thì mỗi quái thú hy sinh, các lá cùng tên của chủ nó trên tay, trên sân và trong bộ bài cũng xuống mộ. Rùa máy bắn đá dùng Pháo kích phá được tường thành này.",
 ];
 
 function remarkOf(notes: string[]) {
