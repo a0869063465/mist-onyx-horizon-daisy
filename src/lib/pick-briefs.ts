@@ -54,6 +54,8 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "roi-dien": ["{act|Huỷ} đòn skill nhắm đồng minh, {act|tăng} {sheet-atk|1 công} cho nó và {act|trả đòn} ngay"],
   "bao-ho": ["{act|Ban khiên phép} cho {ally|1 đồng minh}"],
   "dau-an-phuong-hoang": ["{act|Rút} {ally|1 quái thú mạnh nhất bộ bài} dưới dạng Tan rã"],
+  // Ống ma pháp: Claude đề xuất 08/12, CHỜ chủ game duyệt.
+  "ong-ma-phap": ["{act|Đổi hướng} skill 1 mục tiêu đang nhắm vào bạn sang {foe|1 quái thú địch}"],
   "mui-ten-pha-phep": ["{act|Chuyển} phép đang nhắm vào bạn sang {foe|đối thủ}"],
   "bi-kip-ma-thuat": ["{act|Tăng} 3 sát thương phép cho kỹ năng gây sát thương kế tiếp của {ally|1 quái đồng minh}"],
   "phu-thuy-thoi-gian": ["{act|Làm suy yếu}/ {act|Tiêu diệt} {foe|kẻ địch} hoặc {act|cường hoá}/ {act|Tiến hoá} {ally|đồng minh}"],
