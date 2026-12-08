@@ -2425,6 +2425,7 @@ function unbank(player: Player, amount: number): Player {
  */
 function prepaidCost(cardId: string, index: number): number {
   if (cardId === CATAPULT && index === 0) return CATAPULT_COST;
+  if (cardId === WIND && index === 0) return windCost();
   if (cardId === "phu-thuy-thoi-gian" && index === 2) return 2;
   return 0;
 }
@@ -7511,6 +7512,7 @@ export function waitSkill(cardId: string, index: number): boolean {
   if (cardId === WOLF) return index === WOLF_CALL;
   if (cardId === BREEZE) return index === 0;
   if (cardId === CATAPULT) return index === 0;
+  if (cardId === WIND) return index === 0;
   if (cardId === "phu-thuy-thoi-gian") return index <= 2;
   if (cardId === PERFECT) return index === 0 || index === 3;
   // Chủ game 27/11: Máu chiến và Hoá đá là phép chậm, chỉ ở lượt mình, chờ trong chuỗi. Động viên nổ ngay.
@@ -9127,6 +9129,7 @@ export function castName(cardId: string, index: number): string {
   if (cardId === "loi-nguyen-cua-rong") return chipLabel(cardId, "fire");
   if (cardId === BREEZE) return index === 1 ? "Gió dịu đi" : chipLabel(cardId, "sun");
   if (cardId === CATAPULT) return chipLabel(cardId, index === ROCK_SKILL ? "rock" : "shell");
+  if (cardId === WIND) return "Nổi gió";
   if (cardId === "phu-thuy-rung-den") return chipLabel(cardId, "curse");
   if (cardId === "rong-ac-ma") return chipLabel(cardId, "orb");
   if (cardId === "cuc-bong-ma-quai") return chipLabel(cardId, "mult");
@@ -12545,6 +12548,7 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
   }
   if (mon.cardId === BREEZE && skillIndex === 0) return castSunlight(state, side, mon);
   if (mon.cardId === CATAPULT && skillIndex === 0) return castCatapult(state, side, mon, targetUid, extra);
+  if (mon.cardId === WIND && skillIndex === 0) return castWind(state, side, mon, targetUid, extra);
   if (mon.cardId === CATAPULT && skillIndex === ROCK_SKILL) return castRock(state, side, mon);
   if (mon.cardId === ANGEL) return note(state, "Tinh linh hộ mệnh chỉ dùng khi đồng minh hoặc Nàng tiên bị nhắm bởi đòn sát thương.");
   if (mon.cardId === PERFECT) return castPerfect(state, side, mon, skillIndex, targetUid, extra);
@@ -15982,6 +15986,74 @@ function trapSpring(state: Duel, uid: string): Duel {
 
 /** Kuriboh (chủ game 21/11). */
 export const KURIBOH = "cuc-bong-ma-quai";
+
+/** Thần gió (chủ game 08/12). */
+export const WIND = "than-gio";
+
+/** Giá Nổi gió đọc từ chữ lá ("1 mana, thổi …"), mặc định 1. */
+export function windCost(): number {
+  const hit = /(\d+)\s*mana/i.exec(skillText(WIND))?.[1];
+  const value = hit ? Number(hit) : 1;
+  return Number.isFinite(value) ? Math.max(0, value) : 1;
+}
+
+/** Quái đối thủ Nổi gió thổi được: còn sống, thuộc chính phe đó (không phải quái đang ở nhờ sân bên kia hay bị Tẩy não). */
+export function windTargets(state: Duel, side: Side): string[] {
+  return state.players[(1 - side) as Side].field.flatMap((unit) => (unit && unit.hp > 0 && unit.abroad === undefined && !unit.mind ? [unit.uid] : []));
+}
+
+/**
+ * Nổi gió (chủ game 08/12): skill chậm, 1 mana trả lúc xác nhận (bị Hấp thụ ma pháp nuốt vẫn mất). Lúc nổ, thổi 1 quái
+ * thú (giữ trạng thái như Thu hồi) hoặc 1 lá tường thành (Gương phòng hộ, Giải thoát linh hồn: về bộ như lá chưa dùng)
+ * của đối thủ về bộ bài của đối thủ, xáo, rồi đối thủ rút 1 lá (không tốn mana, không tính lượt rút). Không vào mộ.
+ * `extra` "wall" / "soul" chọn lá tường thành; không có thì `targetUid` là quái.
+ */
+function castWind(state: Duel, side: Side, mon: FieldMon, targetUid: string | null, extra: string | null): Duel {
+  const foe = (1 - side) as Side;
+  const them = state.players[foe];
+  const wall = extra === "wall" ? "wall" : extra === "soul" ? "soul" : null;
+  const target = !wall && targetUid ? them.field.find((unit) => unit?.uid === targetUid && unit.hp > 0) ?? null : null;
+  if (!wall && !target) return note(state, "Chọn 1 quái thú hoặc 1 lá tường thành của đối thủ.");
+  if (target && !windTargets(state, side).includes(target.uid)) return note(state, "Không thổi được quái này.");
+  if (wall === "wall" && them.mirror <= 0) return note(state, "Đối thủ không có lá tường thành.");
+  if (wall === "soul" && !them.soulWall) return note(state, "Đối thủ không có Giải thoát linh hồn trên sân.");
+  const cost = windCost();
+  const you = state.players[side];
+  const before = you.stars;
+  const paid = payCost(you, cost);
+  if (!paid) return note(state, `Cần ${cost} mana.`);
+  let next = pingStars(patch(state, side, paid), side, before, paid.stars);
+  const owner = next.players[foe];
+  let home: Player = owner;
+  let gone: string;
+  if (target) {
+    const field = owner.field.map((unit) => (unit?.uid === target.uid ? null : unit)) as Player["field"];
+    // Token, bản sao không phải lá trong bộ: rời sân rồi biến mất, không vào bộ (như Thu hồi).
+    const kept = keptField(target) ? [pileFromField({ ...target, dim: false, used: undefined, knack: undefined, waitCounter: undefined, clash: undefined, guarding: undefined, abroad: undefined, row: undefined })] : [];
+    home = { ...owner, field, monsterDeck: shuffle([...owner.monsterDeck, ...kept]) };
+    gone = target.lurk ? "quái thú ẩn mình" : fieldName(target);
+  } else {
+    const cardId = wall === "wall" ? "guong-phong-ho" : RELEASE_CARD;
+    const tax = owner.spellTax ?? [];
+    const pairs = shuffle([...owner.spellDeck.map((id, index) => ({ id, tax: Boolean(tax[index]) })), { id: cardId, tax: false }]);
+    home = { ...owner, spellDeck: pairs.map((row) => row.id), spellTax: pairs.map((row) => row.tax), ...(wall === "wall" ? { mirror: 0 } : { soulWall: undefined }) };
+    gone = spellCard(cardId)?.name ?? "lá tường thành";
+  }
+  home = { ...home, order: mixOrder(home.monsterDeck.length, home.spellDeck.length) };
+  const top = takeTop(home);
+  let drew: string | null = null;
+  if (top) {
+    home = top.player;
+    drew = top.kind === "monster" ? "1 quái" : "1 phép";
+  }
+  next = markShuffle(patch({ ...next, seq: next.seq + 1 }, foe, home), foe);
+  // Về bộ bài không phải bị hạ: không vào mộ.
+  const players = [...next.players] as [Player, Player];
+  players[foe] = { ...players[foe], spent: owner.spent };
+  next = { ...next, players };
+  const line = `${fieldName(mon)} dùng Nổi gió: thổi ${gone} về bộ bài của ${sideName(foe)}${drew ? `, ${sideName(foe)} rút ${drew}` : ""}.`;
+  return { ...note(next, line, "spell"), skill: { id: WIND, index: 0, aim: target?.uid ?? null, hits: target ? [target.uid] : [] } };
+}
 
 /** Rùa máy bắn đá (chủ game 23/11). */
 export const CATAPULT = "rua-may-ban-da";

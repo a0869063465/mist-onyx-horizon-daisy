@@ -472,6 +472,19 @@ export const MONSTERS: MonsterCard[] = [
     "since": "2026-11-23"
   },
   {
+    "id": "than-gio",
+    "name": "Thần gió",
+    "stars": 2,
+    "gems": 0,
+    "skill": "**__Nổi gió__**:\n1 mana, thổi 1 lá tường thành hoặc 1 quái thú về bộ bài đối phương, đối thủ được rút 1 lá bài.",
+    "atk": 2,
+    "def": 0,
+    "mdef": 3,
+    "hp": 5,
+    "art": "than-gio",
+    "since": "2026-12-08"
+  },
+  {
     "id": "long-than-hoan",
     "name": "Long thần hoàn",
     "stars": 3,
