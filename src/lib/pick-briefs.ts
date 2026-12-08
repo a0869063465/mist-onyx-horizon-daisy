@@ -21,7 +21,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "phan-nguyen": ["{act|Chuyển} {mute|trạng thái xấu} đang chịu sang {foe|1 quái thú địch}"],
   "tan-cong-than-toc": ["{ally|1 quái thú đồng minh} {act|tấn công} {foe|1 quái thú địch}"],
   "hoi-sinh-quai-thu": ["{act|Hồi sinh} {ally|1 quái thú đã chết của cả 2 phe} và {act|lao ra chặn đòn}"],
-  "mua-ma-thuat": ["{act|Giải trừ} mọi trạng thái bất lợi và {act|hồi} {sheet-hp|1 máu} cho tất cả đồng minh", "{act|Gây} {mute|ẩm} cho tất cả {foe|kẻ địch}"],
+  "mua-ma-thuat": ["{act|Giải trừ} mọi trạng thái bất lợi và {act|hồi} {sheet-hp|3 máu} cho tất cả đồng minh", "{act|Gây} {mute|ẩm} cho tất cả {foe|kẻ địch}"],
   "linh-the": ["{act|Dùng} linh hồn {ally|1 quái thú đồng minh}, {act|gây} 5 sát thương chuẩn lên {foe|1 quái thú địch}"], // chủ game đã duyệt 08/12
   "bay-thu": ["{act|Tiêu diệt} quái thú địch máu dưới 4 khi nó {act|được triệu hồi} hoặc {act|tấn công}"],
   "hop-ma-thuat": ["{act|Hoán đổi} vị trí quái thú đồng minh bị nhắm với {foe|1 quái thú địch} đến hết lượt"],
