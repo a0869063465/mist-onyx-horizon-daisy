@@ -1356,6 +1356,7 @@ export const PENDING_NOTES: string[] = [
   "Con mắt thấu sự thật giảm mana từ 1 xuống 0.",
   "Sừng lôi phá đổi luật: chỉ đòn đánh thường đầu tiên được +3 công. Sau đó sừng chỉ biến đòn đánh thường thành kỹ năng Sấm lôi phá gây sát thương phép.",
   "Giải thoát linh hồn dùng xong sẽ án ngữ trên sân như tường thành vĩnh viễn (mỗi bên 1 lá). Còn tường thì mỗi quái thú hy sinh, các lá cùng tên của chủ nó trên tay, trên sân và trong bộ bài cũng xuống mộ. Rùa máy bắn đá dùng Pháo kích phá được tường thành này.",
+  "Thu hồi quái thú: quái rút lại ưu tiên sao bằng sao hiện tại của bạn, không rút quái sao cao hơn. Chọn quái ra sân theo tổng sao đã thu; từ quái thứ 2, quái từ 5 sao tốn thêm 1 mana.",
 ];
 
 function remarkOf(notes: string[]) {
