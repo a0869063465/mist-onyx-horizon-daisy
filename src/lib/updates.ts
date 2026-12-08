@@ -1370,6 +1370,7 @@ export const PENDING_NOTES: string[] = [
   "Hắc pháp sư của Nhà ảo thuật bóng tối đổi 2 lá phép sau 2 lượt, thay vì 3 lượt.",
   "Thêm Slime hồi sinh (1 sao, 1 mana). Thế mạng: tự chặn thay cho bất kỳ mục tiêu nào, kể cả quái hàng trước. Chết thì hồi sinh tại ô cũ với chỉ số gốc, mỗi đầu lượt phải trả mana bằng số lần đã hồi sinh để ở lại sân, không đủ thì vào mộ.",
   "Mưa ma thuật tốn 1 mana, và hồi 3 máu cho tất cả đồng minh, thay vì 1 máu và 0 mana.",
+  "Thêm phép phản ứng Linh thể (0 mana): chọn 1 quái thú đồng minh để dùng linh hồn (quái đó chết, vào mộ), rồi gây 5 sát thương chuẩn lên 1 quái địch bất kỳ.",
 ];
 
 function remarkOf(notes: string[]) {

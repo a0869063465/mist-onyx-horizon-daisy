@@ -1531,6 +1531,13 @@ export const SPELLS: SpellCard[] = [
     "picture": "spell:bay-thu"
   },
   {
+    "id": "linh-the",
+    "name": "Linh thể",
+    "gems": 0,
+    "effect": "Phép phản ứng 0 mana\nDùng linh hồn của 1 quái thú đồng minh, gây 5 sát thương chuẩn lên 1 quái địch bất kỳ.",
+    "picture": "spell:linh-the"
+  },
+  {
     "id": "qua-trung-thien-su",
     "name": "Quả trứng thiên sứ",
     "gems": 0,
