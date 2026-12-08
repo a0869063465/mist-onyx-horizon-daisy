@@ -117,6 +117,7 @@ import {
   fieldName,
   harmShift,
   harmSkill,
+  strikeSkill,
   reactSkillOk,
   slowSkill,
   attackRound,
@@ -12256,6 +12257,8 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
   const aimSkill = (skillIndex: number) => setAim({ kind: "skill", uid, index: skillIndex });
   // Chỉ bên giữ kiếm (token tấn công của vòng) được đánh và dùng kỹ năng gây sát thương; Trả đòn thì luôn được.
   const sword = riposte || attackRound(duel) === side;
+  // Gươm ánh sáng (chủ game 08/12): ẩn skill sát thương/tiêu diệt; skill khống chế, buff và Trả đòn vẫn còn.
+  const gagged = (mon.gag ?? 0) > 0 && !riposte;
   if (attackable && !noSkill) {
     for (const chip of fieldBindsFor(card.id, {
       cardId: card.id,
@@ -12272,6 +12275,7 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
       room: empty,
     })) {
       if (!sword && harmSkill(card.id, chip.skill)) continue;
+      if (gagged && strikeSkill(card.id, chip.skill)) continue;
       // Skill chậm (chủ game 29/10): a skill that lands on several is not for striking back; its button is hidden.
       if (riposte && !reactSkillOk(duel, uid, chip.skill)) continue;
       // Trả đòn: kỹ năng có mục tiêu đánh ngay vào kẻ ra đòn, không chọn mục tiêu, không qua hàng chờ.
@@ -12286,7 +12290,7 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
 
   if (attackable && !noSkill && !mon.copy && card.id === "ga-he-dang-so") {
     if (you.orb >= 1) y.push({ key: "charge", label: chipLabel(card.id, "charge"), go: () => apply(useSkill(duel, uid, null, 0)) });
-    if (mon.charge >= 2 && sword) z.push({ key: "cast", label: chipLabel(card.id, "cast"), go: () => aimSkill(1), slide: aimed(1) });
+    if (mon.charge >= 2 && sword && !gagged) z.push({ key: "cast", label: chipLabel(card.id, "cast"), go: () => aimSkill(1), slide: aimed(1) });
   }
   if (attackable && !mon.copy && card.id === "sat-nhan-bat-giu" && !mon.seized && mon.stun === 0 && (mon.chain ?? 0) === 0 && (mon.path ?? 0) === 0 && !mon.cage) {
     y.push({ key: "seize", label: chipLabel(card.id, "seize"), go: () => aimSkill(0), slide: aimed(0) });
@@ -12330,7 +12334,7 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
   if (attackable && !noSkill && card.id === "hiep-si-huyen-bi" && !duel.parley && you.orb >= 2) {
     z.push({ key: "talk", label: tr("Đàm phán"), go: () => apply(startParley(duel, uid)) });
   }
-  if (attackable && !noSkill && card.id === "phu-thuy-thoi-gian" && you.orb >= 2 && sword) y.push({ key: "all", label: chipLabel(card.id, "all"), go: () => onChronoFlow(uid) });
+  if (attackable && !noSkill && card.id === "phu-thuy-thoi-gian" && you.orb >= 2 && sword && !gagged) y.push({ key: "all", label: chipLabel(card.id, "all"), go: () => onChronoFlow(uid) });
   if (attackable && !noSkill && card.id === "rong-boc-trung") {
     y.push({
       key: "stance",
@@ -12351,8 +12355,8 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
       },
     });
   }
-  if (attackable && !noSkill && card.id === "may-quay-thuong" && you.orb >= 1 && sword) y.push({ key: "rage", label: chipLabel(card.id, "rage"), go: () => aimSkill(1), slide: aimed(1) });
-  if (attackable && !noSkill && card.id === "trai-tim-hai-long" && sword) {
+  if (attackable && !noSkill && card.id === "may-quay-thuong" && you.orb >= 1 && sword && !gagged) y.push({ key: "rage", label: chipLabel(card.id, "rage"), go: () => aimSkill(1), slide: aimed(1) });
+  if (attackable && !noSkill && card.id === "trai-tim-hai-long" && sword && !gagged) {
     y.push({ key: "tide", label: chipLabel(card.id, "tide"), go: () => setAim({ kind: "tide", uid }) });
   }
   // Thánh tinh linh (chủ game 05/12): bỏ Hộ thủ, không còn mục chúc phúc khi bị tấn công.

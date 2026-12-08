@@ -8805,6 +8805,8 @@ function actGate(state: Duel, uid: string, skillIndex: number, targetUid: string
   if (state.step !== "main" || state.parley) return null;
   const mon = state.players[state.turn].field.find((unit) => unit?.uid === uid) ?? null;
   if (!mon) return null;
+  // Gươm ánh sáng (chủ game 08/12): cấm skill sát thương/tiêu diệt; skill khống chế, buff vẫn dùng; Trả đòn không qua cổng này.
+  if ((mon.gag ?? 0) > 0 && strikeSkill(mon.cardId, skillIndex)) return note(state, `${cardOf(mon).name} bị Gươm ánh sáng cấm tấn công.`);
   if (harmSkill(mon.cardId, skillIndex)) {
     const taunted = tauntBar(state, uid, targetUid);
     if (taunted) return note(state, taunted);
@@ -9025,6 +9027,11 @@ function strikeName(mon: FieldMon): string {
  *   mỗi quái tự trừ thủ phép; không phản hiệu ứng.
  * Skill không gây sát thương thì không phản. Không chọn mục tiêu; chủ quái không phải trả lại mana.
  */
+/** Skill gây sát thương hoặc tiêu diệt (đơn mục tiêu hoặc lan): bị Gươm ánh sáng cấm. */
+export function strikeSkill(cardId: string, index = 0): boolean {
+  return harmSkill(cardId, index) || wideSkill(cardId, index);
+}
+
 function wideSkill(cardId: string, index: number): boolean {
   if (cardId === "loi-nguyen-cua-rong" || cardId === "thuong-quan-long" || cardId === "may-nem-bom-hinh-nhen") return index === 0;
   if (cardId === "ngai-khong-lo" || cardId === "ngai-nu-hoang" || cardId === "ngai-hoan-my") return index === 0;
