@@ -1722,8 +1722,6 @@ export const WAITING_CARDS: ReadonlySet<string> = new Set<string>([
   "bien-sau", "thao-nguyen", "dat-da", "nui", "rung-ram", "bong-toi", "cu-dia-may-moc", "thanh-dia-thien-su", "nui-dung-nham",
   // Nữ chúa điểu nhân + hoàn mỹ ẩn (chủ game 06/12, thang sao mới): sẽ làm lại dạng tiến hoá khác. Gỡ dòng này để bật lại.
   "nu-chua-dieu-nhan", "nu-chua-dieu-nhan-hoan-my",
-  // Ống ma pháp (08/12): luật đã có, chờ chữ lá chủ game + giao diện. Gỡ dòng này để bật lại.
-  "ong-ma-phap",
 ]);
 
 const monsterById = new Map([...MONSTERS, ...FORMS].map((card) => [card.id, card]));
