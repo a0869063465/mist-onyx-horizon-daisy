@@ -10089,7 +10089,7 @@ function PlayPage() {
             key="recall"
             title="Thu hồi"
             seconds={60}
-            subOf={(keys) => `Sao còn lại: ${recallLeft(duel.recall!.caps, keys.map((key) => recallStars(you.reserve[Number(key)]))).join(", ") || "hết"}. Quái từ 5 sao tốn thêm 1 mana.`}
+            subOf={(keys) => `Sao còn lại: ${recallLeft(duel.recall!.caps, keys.map((key) => recallStars(you.reserve[Number(key)]))).join(", ") || "hết"}. Quái từ 5 sao tốn thêm 1 mana từ quái thứ 2.`}
             need={1}
             max={duel.recall.caps.length}
             cards={you.reserve.flatMap((held, index): PickCard[] => {

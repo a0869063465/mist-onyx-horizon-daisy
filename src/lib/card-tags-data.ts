@@ -1214,11 +1214,10 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
  },
  "Thu hồi quái thú": {
   "lines": [
-   "{act|Thu} {ally|quái trên sân} và {ally|quái dự bị} về {place|bộ quái}. (Không tính token và bản sao.)",
-   "{ally|Phép đang cầm} về {place|bộ phép}.",
-   "{act|Rút} phép đúng số lá vừa thu. {act|Rút} quái dự bị đúng tổng số quái vừa thu.",
-   "{act|Chọn} quái {act|ra sân} đúng số quái đã thu {place|trên sân}. Mỗi con không vượt sao của một quái đã thu.",
-   "({star4|Quái từ 5 sao} tốn thêm {mana|1 mana}.)"
+   "{act|Thu hồi} {ally|quái trên sân} (Không tính token và bản sao) và {ally|trên tay} về {place|bộ bài}.",
+   "{act|Rút} lại đúng số lá vừa cho vào bộ (với số lượng quái bằng với số quái đã thu hồi, và sao cho phù hợp với {star4|sao hiện tại} của người chơi).",
+   "{act|Chọn} lại quái {act|ra sân} với tổng số sao luôn nhỏ hơn hoặc bằng với số quái thú trước đó đã thu hồi.",
+   "({star4|Quái từ 5 sao trở lên} tốn thêm {mana|1 mana} cho mỗi quái thú kể từ quái thứ 2 trở đi.)"
   ]
  },
  "Gươm ánh sáng": {

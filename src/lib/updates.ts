@@ -1357,6 +1357,7 @@ export const PENDING_NOTES: string[] = [
   "Sừng lôi phá đổi luật: chỉ đòn đánh thường đầu tiên được +3 công. Sau đó sừng chỉ biến đòn đánh thường thành kỹ năng Sấm lôi phá gây sát thương phép.",
   "Giải thoát linh hồn dùng xong sẽ án ngữ trên sân như tường thành vĩnh viễn (mỗi bên 1 lá). Còn tường thì mỗi quái thú hy sinh, các lá cùng tên của chủ nó trên tay, trên sân và trong bộ bài cũng xuống mộ. Rùa máy bắn đá dùng Pháo kích phá được tường thành này.",
   "Hộp ma thuật đổi tên thành Tủ ma thuật tử thần. Chỉ dùng được khi quái đồng minh bị đòn đánh thường nhắm tới, không còn bắt skill hay phép. Không đổi chỗ được với quái đang tung đòn. Cửa tủ che lá cũ dần và hiệu ứng nhanh hơn, còn khoảng 4 giây.",
+  "Thu hồi quái thú: quái rút lại ưu tiên sao bằng sao hiện tại của bạn, không rút quái sao cao hơn. Chọn quái ra sân theo tổng sao đã thu; từ quái thứ 2, quái từ 5 sao tốn thêm 1 mana.",
   "Lá chắn phản đòn đổi luật, không cần chọn mục tiêu. Kỹ năng đa mục tiêu gây sát thương như Địa ngục lửa, Cò quay, Súng phóng lựu, Thổi độc được phản nguyên vẹn (cả hiệu ứng) sang phía chủ kỹ năng. Kỹ năng đơn mục tiêu gây 40% sát thương lên mọi quái thú của chủ kỹ năng, chỉ sát thương, không hiệu ứng.",
 ];
 

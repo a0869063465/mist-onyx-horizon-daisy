@@ -10099,8 +10099,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     const reserveKept = owner.reserve.filter((pile) => keptPile(pile));
     const caps = fieldKept.map((pile) => cardStars(pile.id, pile.saved?.level ?? 1));
     const backMonsters = [...owner.monsterDeck, ...reserveKept, ...fieldKept];
-    const monsterDeck = shuffle(backMonsters);
-    const reserve = monsterDeck.splice(0, fieldKept.length + reserveKept.length);
+    const { drawn: reserve, rest: monsterDeck } = recallDraw(shuffle(backMonsters), fieldKept.length + reserveKept.length, owner.stars);
     const deckTax = owner.spellTax ?? [];
     const pairs = [
       ...owner.spellDeck.map((id, index) => ({ id, tax: Boolean(deckTax[index]) })),
@@ -13245,26 +13244,49 @@ export function recallStars(held: PileMon) {
   return cardStars(held.id, held.saved?.level ?? 1);
 }
 
-export function recallFits(caps: number[], stars: number[]) {
-  return recallLeft(caps, stars).length === caps.length - stars.length;
-}
-
-export function recallLeft(caps: number[], stars: number[]) {
-  const left = caps.map((cap, index) => ({ cap, index }));
-  const used = new Set<number>();
-  for (const star of [...stars].sort((a, b) => a - b)) {
-    const pick = left
-      .filter((item) => !used.has(item.index) && item.cap >= star)
-      .sort((a, b) => a.cap - b.cap || a.index - b.index)[0];
-    if (!pick) break;
-    used.add(pick.index);
+/**
+ * Thu hồi quái thú (chủ game 08/12): rút quái về dự bị theo sao hiện tại của người chơi. Quái sao lớn hơn sao hiện tại
+ * không rút; mỗi bậc sao cao hơn có trọng số gấp 1,5 lần bậc dưới (sao bằng sao hiện tại cao nhất). Rút lần lượt,
+ * không trả lại; không đủ quái hợp sao thì rút ít hơn.
+ */
+export const RECALL_STEP = 1.5;
+function recallDraw(pool: PileMon[], count: number, top: number) {
+  const rest = [...pool];
+  const drawn: PileMon[] = [];
+  while (drawn.length < count) {
+    const open = rest.map((held, index) => ({ index, star: recallStars(held) })).filter((row) => row.star <= top);
+    if (!open.length) break;
+    const weights = open.map((row) => RECALL_STEP ** row.star);
+    let roll = Math.random() * weights.reduce((sum, w) => sum + w, 0);
+    let at = open.length - 1;
+    for (let i = 0; i < open.length; i++) {
+      roll -= weights[i];
+      if (roll < 0) {
+        at = i;
+        break;
+      }
+    }
+    drawn.push(rest.splice(open[at].index, 1)[0]);
   }
-  return left.filter((item) => !used.has(item.index)).map((item) => item.cap);
+  return { drawn, rest };
 }
 
+const starSum = (list: number[]) => list.reduce((sum, star) => sum + star, 0);
+
+/** Chủ game 08/12: tổng sao quái chọn ≤ tổng sao quái đã thu trên sân, số quái không quá số đã thu. */
+export function recallFits(caps: number[], stars: number[]) {
+  return stars.length <= caps.length && starSum(stars) <= starSum(caps);
+}
+
+/** Số sao còn được chọn (rỗng khi hết). */
+export function recallLeft(caps: number[], stars: number[]) {
+  const left = starSum(caps) - starSum(stars);
+  return left > 0 ? [left] : [];
+}
+
+/** Chủ game 08/12: theo thứ tự chọn, từ quái thứ 2 trở đi mỗi quái từ 5 sao tốn thêm 1 mana. */
 export function recallCost(stars: number[]) {
-  // Thang sao mới (chủ game 06/12): quái 4 sao cũ = từ 5 sao mới tốn thêm 1 mana.
-  return stars.filter((star) => star >= 5).length;
+  return stars.slice(1).filter((star) => star >= 5).length;
 }
 
 export function recallReady(caps: number[], reserve: PileMon[], picks: number[], mana: number) {
