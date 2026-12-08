@@ -297,7 +297,7 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "guong-phong-ho":
         return ["Chặn đòn giáp lá cà", "Cướp 1/2 mọi chỉ số quái đang tấn công"];
       case "la-chan-phan-don":
-        return ["Phản kỹ năng đang nhắm mình sang phía đối thủ"];
+        return ["Phản skill đang nhắm mình sang phía đối thủ"];
       case "vong-nguyen-rua-ac-ma":
         return ["Chặn đòn", "Sát thương của quái đó còn một nửa, vĩnh viễn"];
       case "hap-thu-ma-phap":
