@@ -17,14 +17,14 @@ export type SpellKind = {
 
 export const SPELL_KINDS: SpellKind[] = [
   { key: "env", label: "Môi trường", glyph: "mountains", tone: "#e0a85a", ids: ["bien-sau", "thao-nguyen", "dat-da", "nui", "rung-ram", "bong-toi", "cu-dia-may-moc", "thanh-dia-thien-su", "nui-dung-nham"] },
-  { key: "rebound", label: "Phản đòn", react: "rebound", tone: "#ff4f93", ids: ["co-may-thoi-gian", "giap-co-khi", "hoan-doi", "la-chan-phan-don", "phuc-kich", "guong-phong-ho", "hop-ma-thuat", "qua-trung-thien-su", "tan-cong-than-toc", "hoi-sinh-quai-thu", "mui-ten-pha-phep"] },
+  { key: "rebound", label: "Phản đòn", react: "rebound", tone: "#ff4f93", ids: ["co-may-thoi-gian", "giap-co-khi", "hoan-doi", "la-chan-phan-don", "phuc-kich", "guong-phong-ho", "hop-ma-thuat", "qua-trung-thien-su", "tan-cong-than-toc", "hoi-sinh-quai-thu", "mui-ten-pha-phep", "man-che-phu-thuy"] },
   { key: "cleanse", label: "Giải trừ", react: "block", tone: "#f5c542", ids: ["hap-thu-ma-phap", "mua-ma-thuat", "trai-tim-thien-su", "vong-xoay-bao-ho", "giai-thoat-linh-hon"] },
   // Chủ game 02/12: Đa năng tách thành Chuẩn bị, Giải vây, Trang bị. Icon và màu 3 loại mới là tạm, chờ chủ game chọn.
   { key: "prepare", label: "Chuẩn bị", react: "buff", tone: "#3ddc6a", ids: ["ke-dao-mo", "kinh-van-hoa", "dau-an-phuong-hoang", "guong-ky-uc"] },
   { key: "rescue", label: "Giải vây", glyph: "angel-wings", tone: "#5fd6c8", ids: ["con-mat-thau-su-that", "mu-ma-phap", "thu-hoi-quai-thu", "thoi-bay", "harpie-thoi-bay", "phan-nguyen"] },
   { key: "gear", label: "Trang bị", glyph: "broadsword", tone: "#b784ff", ids: ["sung-loi-pha", "giap-va-vuot", "harpie-giap-va-vuot", "roi-dien", "harpie-roi-dien", "bao-ho", "suoi-nguon-sinh-menh", "suoi-nguon-sinh-menh-2", "bi-kip-ma-thuat", "bi-kip-ma-thuat-2", "long-than-bach-ho", "long-than-cuong-quyen", "long-than-huy-su", "long-than-transform", "long-than-phuong-hoang", "long-than-nguyet-quang", "long-than-kiem-vuong"] },
   { key: "bind", label: "Khống chế", react: "chain", tone: "#d7d7e2", ids: ["soi-xich-dia-nguc", "thanh-guom-anh-sang", "tay-nao", "vong-nguyen-rua-ac-ma", "ngan-chan-phong-ngu", "me-hoac", "harpie-me-hoac"] },
-  { key: "harm", label: "Sát thương", react: "skill", tone: "#4aa8ff", ids: ["sam-set-tan-the", "virus-an-mon", "don-cuoi-cung", "huy-diet", "bay-thu", "song-sat"] },
+  { key: "harm", label: "Sát thương", react: "skill", tone: "#4aa8ff", ids: ["sam-set-tan-the", "virus-an-mon", "don-cuoi-cung", "huy-diet", "ngan-dao", "bay-thu", "song-sat"] },
 ];
 
 /** The kind of a spell; a spell no kind lists (a new one) counts as an environment if it is one, else Chuẩn bị. */
@@ -45,8 +45,8 @@ export function spellKindRank(id: string): number {
 /** Spell speed (chủ game 02/11), shown under the mana gem on a spell in hand: Chậm (tím), Nhanh = phép phản ứng (hồng), Siêu tốc (xanh lam), Buff (xanh lá). A spell not listed shows none. */
 export type SpellSpeed = "slow" | "fast" | "super" | "buff";
 const SPEEDS: Record<SpellSpeed, string[]> = {
-  slow: ["giai-thoat-linh-hon", "tay-nao", "harpie-thoi-bay", "harpie-me-hoac", "sam-set-tan-the", "huy-diet", "soi-xich-dia-nguc", "thanh-guom-anh-sang", "phan-nguyen", "thoi-bay", "me-hoac"],
-  fast: ["mu-ma-phap", "bay-thu", "song-sat", "tan-cong-than-toc", "hoi-sinh-quai-thu", "harpie-giap-va-vuot", "harpie-roi-dien", "guong-phong-ho", "la-chan-phan-don", "vong-nguyen-rua-ac-ma", "phuc-kich", "ngan-chan-phong-ngu", "virus-an-mon", "co-may-thoi-gian", "giap-co-khi", "qua-trung-thien-su", "giap-va-vuot", "roi-dien"],
+  slow: ["giai-thoat-linh-hon", "tay-nao", "harpie-thoi-bay", "harpie-me-hoac", "sam-set-tan-the", "huy-diet", "ngan-dao", "soi-xich-dia-nguc", "thanh-guom-anh-sang", "phan-nguyen", "thoi-bay", "me-hoac"],
+  fast: ["man-che-phu-thuy", "mu-ma-phap", "bay-thu", "song-sat", "tan-cong-than-toc", "hoi-sinh-quai-thu", "harpie-giap-va-vuot", "harpie-roi-dien", "guong-phong-ho", "la-chan-phan-don", "vong-nguyen-rua-ac-ma", "phuc-kich", "ngan-chan-phong-ngu", "virus-an-mon", "co-may-thoi-gian", "giap-co-khi", "qua-trung-thien-su", "giap-va-vuot", "roi-dien"],
   super: ["trai-tim-thien-su", "hoan-doi", "hop-ma-thuat", "mui-ten-pha-phep", "kinh-van-hoa", "bao-ho", "don-cuoi-cung", "hap-thu-ma-phap", "vong-xoay-bao-ho", "suoi-nguon-sinh-menh", "suoi-nguon-sinh-menh-2", "long-than-bach-ho", "long-than-cuong-quyen", "long-than-huy-su", "long-than-transform", "long-than-phuong-hoang", "long-than-nguyet-quang", "long-than-kiem-vuong"],
   buff: ["con-mat-thau-su-that", "sung-loi-pha", "ke-dao-mo", "thu-hoi-quai-thu", "guong-ky-uc", "mua-ma-thuat", "bi-kip-ma-thuat", "bi-kip-ma-thuat-2"],
 };
