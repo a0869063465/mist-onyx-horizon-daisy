@@ -100,7 +100,7 @@ export const BALANCE_BASE: Record<string, Snap> = {
   "hap-thu-ma-phap": {"kind":"spell","name":"Hấp thụ ma pháp","stars":0,"mana":0,"atk":0,"def":0,"mdef":0,"hp":0},
   "phan-nguyen": {"kind":"spell","name":"Phản nguyền","stars":0,"mana":0,"atk":0,"def":0,"mdef":0,"hp":0},
   "phuc-kich": {"kind":"spell","name":"Phục kích","stars":0,"mana":0,"atk":0,"def":0,"mdef":0,"hp":0},
-  "mua-ma-thuat": {"kind":"spell","name":"Mưa ma thuật","stars":0,"mana":0,"atk":0,"def":0,"mdef":0,"hp":0},
+  "mua-ma-thuat": {"kind":"spell","name":"Mưa ma thuật","stars":0,"mana":1,"atk":0,"def":0,"mdef":0,"hp":0},
   "hoan-doi": {"kind":"spell","name":"Hoán đổi","stars":0,"mana":0,"atk":0,"def":0,"mdef":0,"hp":0},
   "vong-xoay-bao-ho": {"kind":"spell","name":"Vòng xoáy bảo hộ","stars":0,"mana":0,"atk":0,"def":0,"mdef":0,"hp":0},
   "bao-ho": {"kind":"spell","name":"Bảo hộ","stars":0,"mana":0,"atk":0,"def":0,"mdef":0,"hp":0},
