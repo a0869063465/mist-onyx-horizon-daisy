@@ -1371,6 +1371,7 @@ export const PENDING_NOTES: string[] = [
   "Mưa ma thuật tốn 1 mana, và hồi 3 máu cho tất cả đồng minh, thay vì 1 máu và 0 mana.",
   "Thêm phép phản ứng Linh thể (0 mana): chọn 1 quái thú đồng minh để dùng linh hồn (quái đó chết, vào mộ), rồi gây 5 sát thương chuẩn lên 1 quái địch bất kỳ.",
   "Lá phép kéo ra khỏi tay (hoặc bấm lá rồi dùng) giờ hiện to giữa sân như quái, có nút Dùng phép; bấm ra nền để cất lá về tay. Khi đang ở Cổng không gian GX-01, lá phép cũng có nút Khoá và Mở khoá ngay trên màn này.",
+  "Transform: mỗi lần dùng, lá Long thần hoàn gốc được xáo lại vào bộ bài.",
 ];
 
 function remarkOf(notes: string[]) {
