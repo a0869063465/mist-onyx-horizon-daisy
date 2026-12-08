@@ -1367,6 +1367,7 @@ export const PENDING_NOTES: string[] = [
   "Triệu hồi ác ma đổi skill Khế ước ác ma: ký trên tay (1 mana và 4 máu) để lấy 1 phép 1 mana từ bộ bài và giảm 1 sao triệu hồi. Ra sân thiếu sao thì mỗi 2 lượt phải ký lại. Sấm địa ngục: kẻ ẩm ướt nhận thêm 2 sát thương chuẩn, lan sang mọi kẻ ẩm ướt khác.",
   "Hắc ám kỵ sĩ Gaia làm lại: 5 sao, 1 mana, 3 công, 1 thủ, 1 thủ phép, 7 máu. Thương xuyên phá bỏ thủ của kẻ địch trong đòn đó, cộng vào công và hồi máu bằng 50% sát thương. Vó ngựa huỷ diệt: không tấn công bình thường, mỗi lượt chung nhận 1 lá Vó ngựa huỷ diệt để tấn công thần tốc, hạ được địch thì giữ công và tạo thêm 1 lá. Hiến tế 0 mana, đưa tối đa 4 quái 1 sao về tay, rồi mỗi lượt bấm Vùng hỗn mang để hiến tế 1 quái 1 sao trên tay. Chiến binh huyền thoại: Chiến sư thêm +2 thủ phép.",
   "Thêm phép siêu tốc Ống ma pháp: khi đối thủ dùng skill một mục tiêu nhắm vào bạn hoặc quái thú đồng minh của bạn, bạn đổi hướng skill đó sang 1 quái thú đối thủ.",
+  "Thêm phép phản ứng Linh thể (0 mana): chọn 1 quái thú đồng minh để dùng linh hồn (quái đó chết, vào mộ), rồi gây 5 sát thương chuẩn lên 1 quái địch bất kỳ.",
 ];
 
 function remarkOf(notes: string[]) {
