@@ -195,6 +195,7 @@ const STALE_SKILLS: Array<[string, string]> = [
   ["hop-ma-thuat", "bị nhắm đến bởi kỹ năng của đối phương"],
   // Nhà ảo thuật bóng tối (07/12): Hắc pháp sư thay Phép thuật bóng đêm.
   ["nha-ao-thuat-bong-toi", "Mỗi đợt kỹ năng đánh dấu một quái"],
+  ["nha-ao-thuat-bong-toi", "trao lại 2 lá khác sau 3 lượt"],
   // Lời nguyền của rồng đổi Địa ngục lửa 07/12: chỉ 1 hàng + vô hiệu môi trường đối thủ.
   ["loi-nguyen-cua-rong", "lên mọi quái địch. Không trúng người chơi"],
   // Giáp thú địa lôi làm lại 07/12: chữ cũ (+1 máu tối đa, Tích điện chủ động).

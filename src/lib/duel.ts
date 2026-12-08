@@ -19458,12 +19458,12 @@ function gateTick(state: Duel): Duel {
 /**
  * Hắc pháp sư (chủ game 07/12): skill nội tại của Nhà ảo thuật bóng tối, thay Phép thuật bóng đêm.
  * - Trên sân (không bị Giải giới), chủ của nó luôn giữ 2 lá phép Hắc pháp sư ngẫu nhiên trên tay: lúc triệu hồi tạo 2 lá, dùng hết
- *   hoặc còn 1 lá thì trao thêm cho đủ 2. Đếm 3 lượt chung từ lúc tạo/đổi lá, hết thì các lá đang giữ đổi ngẫu nhiên sang lá khác.
+ *   hoặc còn 1 lá thì trao thêm cho đủ 2. Đếm 2 lượt chung từ lúc tạo/đổi lá, hết thì các lá đang giữ đổi ngẫu nhiên sang lá khác.
  * - Mỗi khi chủ dùng phép (lá lên hàng chờ là khắc ngay), khắc 1 ấn chú hắc thuật lên quái mạnh nhất phe địch chưa có ấn (cộng sao,
  *   thủ, thủ phép, công, máu; hoà thì xét sao, rồi công, rồi máu), kể cả quái ẩn mình.
  * Claude tự hiểu (chủ game không hỏi lại): lá tạo ra nằm ngoài bộ, bị đổi thì biến mất; hết Hắc pháp sư trên sân thì thôi trao/đổi.
  */
-export const MAGE_TURNS = 3;
+export const MAGE_TURNS = 2;
 export const MAGE_HAND = 2;
 const MAGE_POOL = ["hop-ma-thuat", "ong-ma-phap", "ngan-dao", "hac-thuat-cong-kich", HEX_CARD, "mu-ma-phap", "bi-kip-ma-thuat", "linh-hon-bat-diet"];
 
@@ -19495,7 +19495,7 @@ function mageDraw(): string {
   return pool[Math.floor(Math.random() * pool.length)] ?? "";
 }
 
-/** Trao lá cho đủ 2 (lúc triệu hồi, hoặc dùng hết/còn 1 lá). Lá mới tạo thì đếm lại 3 lượt. */
+/** Trao lá cho đủ 2 (lúc triệu hồi, hoặc dùng hết/còn 1 lá). Lá mới tạo thì đếm lại 2 lượt. */
 function mageFill(state: Duel, side: Side): Duel {
   const player = state.players[side];
   if (!mageLive(player).length || !magePool().length) return state;
@@ -19540,7 +19540,7 @@ function settleMage(before: Duel, event: TraceEvent, state: Duel): Duel {
   return next;
 }
 
-/** Hết lượt chung: đếm lùi 3 lượt; hết thì các lá Hắc pháp sư đang giữ đổi sang lá ngẫu nhiên khác. */
+/** Hết lượt chung: đếm lùi 2 lượt; hết thì các lá Hắc pháp sư đang giữ đổi sang lá ngẫu nhiên khác. */
 function mageTick(state: Duel): Duel {
   let next = state;
   for (const side of [0, 1] as const) {
