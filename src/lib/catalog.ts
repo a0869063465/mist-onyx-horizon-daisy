@@ -102,7 +102,7 @@ export const MONSTERS: MonsterCard[] = [
     "id": "trieu-hoi-ac-ma",
     "name": "Triệu hồi ác ma",
     "stars": 5,
-    "gems": 0,
+    "gems": 1,
     "skill": "__**Khế ước ác ma:\n**__Nếu có ít nhất 4 sao, hãy hiến dâng linh hồn cho ác ma để triệu hồi ta. \nKhế ước cần 1 mana khi triệu hồi, và mỗi mana duy trì thời gian của ác ma thêm 2 lượt.\n\n**__Sấm địa ngục: __**\nGây 5 sát thương phép lên 1 kẻ địch, tốn 0 mana.\nKẻ đang ẩm ướt nhận thêm 2 sát thương và đòn lan sang kẻ địch khác cũng đang ẩm ướt.",
     "atk": 6,
     "def": 0,
