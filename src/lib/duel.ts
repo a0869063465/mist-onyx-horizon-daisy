@@ -166,6 +166,8 @@ export type FieldMon = {
   fed?: number;
   /** Vó ngựa huỷ diệt (Hắc ám kỵ sĩ Gaia, chủ game 08/12): công giữ lại sau đòn hạ địch, cho đòn kế trong lượt chung. */
   hoofCarry?: number;
+  /** Đạn Pháo kích (chủ game 08/12): đã hy sinh lúc xác nhận dùng skill, chỉ còn nằm trên sân chờ hiệu ứng nổ. */
+  shell?: boolean;
   spun?: boolean;
   misses?: number;
   shed?: string[];
@@ -1357,7 +1359,7 @@ function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
     ? { ...dodged, boom: { id: (before.boom?.id ?? 0) + 1, uids: [...new Set(booms.map((row) => row.uid))], to: Object.fromEntries(booms.flatMap((row) => (row.to ? [[row.uid, row.to] as const] : []))) } }
     : dodged;
   let after = settleMage(before, event, settleBoon(settleGrave(before, chaosCue(before, event, settlePlate(settleRage(settleImp(before, settleTome(before, settleDock(settleFoil(settleSigils(before, withHoly(before, settleRescue(before, settleDragonCards(settleDragon(before, settleKin(settleRhino(settleWileCards(settleBlockLock(settleBird(settleWit(before, wearStones(settleMult(before, markTraps(before, markRites(before, settleLurk(markLurk(before, settleDisarm(settleBox(settleHoly(flashed))), event)), event), event)))))))), event.kind === "end-turn"))))))))), event)))))));
-  after = settleHoof(before, event, tearKnives(settleSword(before, after)));
+  after = settleShells(settleHoof(before, event, tearKnives(settleSword(before, after))));
   // Nội tại kích hoạt trong các bước settle* ở trên (Long thần hoàn đủ 3 sao…) cũng loé ngay trong việc này.
   after = withFlash(before, after);
   if (strikeEvent(before, event) && !after.struck) after = { ...after, struck: true };
@@ -9038,15 +9040,40 @@ function declareSkillCore(state: Duel, uid: string, targetUid: string | null, sk
     const foeMon = foeField.find((unit) => unit?.uid === aimed && unit.hp > 0);
     if (!foeMon) return note(state, "Chọn một quái đối thủ.");
   }
+  // Pháo kích (chủ game 08/12): đạn hy sinh ngay lúc xác nhận; nó chỉ nằm lại trên sân chờ hiệu ứng nổ. Bị Hấp thụ ma pháp
+  // nuốt, bị chặn hay bị huỷ thì đạn vẫn mất (`settleShells`).
+  const shellUid = mon.cardId === CATAPULT && skillIndex === 0 ? catapultShell(extra)?.ammo ?? null : null;
+  const loaded = shellUid ? patch(state, state.turn, { ...you, field: you.field.map((unit) => (unit?.uid === shellUid ? { ...unit, shell: true } : unit)) as Player["field"] }) : state;
+  const owner = loaded.players[state.turn];
   const prepaid = prepaidCost(mon.cardId, skillIndex);
   if (prepaid > 0) {
-    const before = you.stars;
-    const paid = pay(you, prepaid);
+    const before = owner.stars;
+    const paid = pay(owner, prepaid);
     if (!paid) return note(state, `Cần ${prepaid} mana.`);
-    const charged = pingStars(patch(state, state.turn, paid), state.turn, before, paid.stars);
+    const charged = pingStars(patch(loaded, state.turn, paid), state.turn, before, paid.stars);
     return beginHold(charged, { kind: "beam", caster: uid, target: aimed, index: skillIndex, extra, paid: prepaid }, `${cardOf(mon).name} dùng ${skill}${onto}.`);
   }
-  return beginHold(state, { kind: "beam", caster: uid, target: aimed, index: skillIndex, extra }, `${cardOf(mon).name} dùng ${skill}${onto}.`);
+  return beginHold(loaded, { kind: "beam", caster: uid, target: aimed, index: skillIndex, extra }, `${cardOf(mon).name} dùng ${skill}${onto}.`);
+}
+
+/**
+ * Đạn Pháo kích đã hy sinh lúc xác nhận (chủ game 08/12): khi Pháo kích không còn chờ trong chuỗi mà đạn chưa nổ (bị Hấp thụ
+ * ma pháp nuốt, bị chặn, bị huỷ, đổi hướng), đạn vẫn mất, vào mộ như quái bị hạ. Pháo kích nổ thì `castCatapult` đã giết đạn.
+ */
+function settleShells(state: Duel): Duel {
+  if (!state.players.some((player) => player.field.some((unit) => unit?.shell))) return state;
+  const pending = state.pending;
+  const live = pending?.kind === "beam" && ownerCard(state, pending.caster) === CATAPULT && pending.index === 0 ? catapultShell(pending.extra)?.ammo ?? null : null;
+  let next = state;
+  for (const side of [0, 1] as const) {
+    const player = next.players[side];
+    const gone = player.field.filter((unit): unit is FieldMon => Boolean(unit?.shell && unit.uid !== live));
+    if (!gone.length) continue;
+    const field = player.field.map((unit) => (unit && gone.some((dead) => dead.uid === unit.uid) ? { ...unit, hp: 0 } : unit)) as Player["field"];
+    // Không ghi dòng thông báo riêng: giữ nguyên dòng vừa ghi (Hấp thụ ma pháp hoá giải…) để âm và hình của nó chạy đúng.
+    next = patch(next, side, settleCocoon(dropDead({ ...player, field })));
+  }
+  return next;
 }
 
 export function castName(cardId: string, index: number): string {
