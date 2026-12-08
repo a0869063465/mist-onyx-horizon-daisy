@@ -296,6 +296,8 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
         return againstVirus ? ["Hoá giải Virus ăn mòn", "Trả lại Virus ăn mòn"] : ["Chuyển trạng thái xấu sang quái đối thủ"];
       case "guong-phong-ho":
         return ["Chặn đòn giáp lá cà", "Cướp 1/2 mọi chỉ số quái đang tấn công"];
+      case "hac-thuat-ma-tran":
+        return ["Chọn 1 phép trong bộ bài lên tay", "Xoá hẳn lá mạnh nhất trên tay đối thủ"]; // chờ duyệt
       case "la-chan-phan-don":
         return ["Phản skill đang nhắm mình sang phía đối thủ"];
       case "vong-nguyen-rua-ac-ma":
