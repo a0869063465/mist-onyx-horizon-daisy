@@ -52,11 +52,11 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Rồng canh pháo đài",
     "stars": 3,
     "gems": 0,
-    "skill": "__**Lộ diện**__: \nTiêu hao 0 mana để làm lộ diện tất cả quái thú dự bị của đối thủ.\n\n__**Hoả cầu**__: \nTiêu hao 1 mana phóng cầu lửa, giảm 1 thủ phép và gây 3 sát thương phép lên 1 kẻ địch hoặc người chơi.",
+    "skill": "__**Lộ diện**__: \nTiêu hao 0 mana để làm lộ diện tất cả quái thú trên tay của đối thủ.\n\n__**Hoả cầu**__: \nTiêu hao 1 mana phóng cầu lửa, giảm 2 thủ phép và gây 2 sát thương phép lên 1 kẻ địch hoặc người chơi.",
     "atk": 4,
     "def": 1,
     "mdef": 2,
-    "hp": 5,
+    "hp": 4,
     "art": "rong-hoa"
   },
   {
@@ -662,8 +662,8 @@ export const MONSTERS: MonsterCard[] = [
     "id": "giap-thu-dia-loi",
     "name": "Giáp thú địa lôi",
     "stars": 2,
-    "gems": 2,
-    "skill": "__**Siêu giáp**__\nBọc người 1 lớp giáp tăng 1 phòng ngự và 1 máu tối đa trong 3 lượt.\nKhi mỗi lớp giáp hết thời gian và tiêu biến, tăng 2 mana trong mộ bài của người chơi.\n\n__**Tích điện**__\nKhi hết lượt và mỗi lớp siêu giáp tan biến, quái thú tích điện tăng 1 công.\nTa có thể tạo đòn tích điện gây sát thương phép bằng với công hiện tại vào 1 mục tiêu.\nSau khi tấn công tất cả các cộng dồn sẽ biến mất.",
+    "gems": 1,
+    "skill": "__**Siêu giáp**__\nTiêu hao 1 mana, bọc người 1 lớp giáp tăng 1 phòng ngự trong 3 lượt.\nTừ lần thứ 2, mỗi lượt tự động bọc thêm, không tốn mana.\nKhi mỗi lớp giáp hết thời gian và tiêu biến, tăng 1 mana trong mộ bài của người chơi và tích điện.\n\n__**Tích điện**__\nKhi hết lượt, quái thú tích điện tăng 1 công.\nBản thân quái thú không thể tấn công, nhưng quái thú đánh tay vào nó bị giật điện với sát thương phép bằng công của nó.\nKhi tích đủ 5 công, nó tự động phóng điện, gây 5 sát thương phép rải khắp quái thú địch.\n__Lưu ý:__ Sau khi phóng điện, toàn bộ công tích điện biến mất.",
     "atk": 0,
     "def": 1,
     "mdef": 1,
@@ -716,7 +716,7 @@ export const MONSTERS: MonsterCard[] = [
     "stars": 1,
     "gems": 2,
     "skill": "__**Hung hăng**__\nKhi ra đòn, nhận +1 công và +1 máu tối đa trong 3 lượt. Nếu ra đòn lần nữa trong 3 lượt đó, chỉ số tăng trở thành vĩnh viễn và bạn nhận 1 mana.",
-    "atk": 2,
+    "atk": 3,
     "def": 1,
     "mdef": 1,
     "hp": 2,
@@ -827,7 +827,7 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Lời nguyền của rồng",
     "stars": 4,
     "gems": 0,
-    "skill": "**__Địa ngục lửa__**: \nTiêu hao 1 mana. Gây 2 sát thương chuẩn lên mọi quái địch. Không trúng người chơi.",
+    "skill": "**__Địa ngục lửa__**: \nTiêu hao 1 mana. Gây 2 sát thương chuẩn lên mọi quái địch trên cùng 1 hàng.\nĐồng thời vô hiệu hoá tác dụng môi trường của đối thủ trong 4 lượt.",
     "atk": 4,
     "def": 1,
     "mdef": 3,
@@ -1545,6 +1545,13 @@ export const SPELLS: SpellCard[] = [
     "gems": 1,
     "effect": "Phép phản ứng 1 mana\nPhát động khi bị 1 quái thú địch tấn công, hồi sinh 1 quái thú đã chết của cả 2 phe, quái thú đó lập tức lao ra chặn ngay đòn tấn công. Tồn tại tối đa 2 lượt.\nHoặc có thể dùng như phép chậm, hồi sinh quái thú và nó có thể tồn tại đến 3 lượt.",
     "picture": "spell:hoi-sinh-quai-thu"
+  },
+  {
+    "id": "man-che-phu-thuy",
+    "name": "Màn che phù thuỷ",
+    "gems": 1,
+    "effect": "Phép 1 mana\nKích hoạt khi người chơi bị tấn công. Triệu hồi phù thuỷ bóng đêm từ trong xấp bài ra sân, lập tức tấn công quái thú đó bằng quả cầu hắc thuật.\nNếu phù thuỷ bóng đêm đang ở dưới mộ, dùng lá bài này như phép ngoài giao tranh, lấy nó lại lên tay.\nLưu ý: cần đủ sao để triệu hồi Nhà ảo thuật bóng tối.",
+    "picture": "spell:man-che-phu-thuy"
   },
   {
     "id": "trai-tim-thien-su",

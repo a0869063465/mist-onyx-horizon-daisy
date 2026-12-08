@@ -111,6 +111,7 @@ const PAIRS: Array<[string, string]> = [
   ["Lời nguyền của rồng", "Dragon's Curse"],
   ["Địa ngục lửa", "Hellfire"],
   ["Địa ngục lửa: Tiêu hao 0 mana. Chọn 1 quái địch.\nGây 2 sát thương chuẩn lên mọi quái địch. Không trúng người chơi.", "Hellfire: Spend 0 mana. Choose 1 enemy monster.\nDeal 2 true damage to every enemy monster. It does not hit the player."],
+  ["Địa ngục lửa: \nTiêu hao 1 mana. Gây 2 sát thương chuẩn lên mọi quái địch trên cùng 1 hàng.\nĐồng thời vô hiệu hoá tác dụng môi trường của đối thủ trong 4 lượt.", "Hellfire: \nSpend 1 mana. Deal 2 true damage to every enemy monster in the same row.\nAlso nullifies the opponent's environment effects for 4 turns."],
   ["Ma đạn", "Dark Bullet"],
   ["Ma đạn: Tiêu hao 1 mana, bắn 3 phát liên tục, sát thương tăng dần theo từng loại ma đạn, từ 1 rồi 2 và loạt cuối là 4", "Dark Bullet: Spend 1 mana, fire 3 shots in a row. Damage rises with each bullet: 1, then 2, and the last volley is 4."],
   ["Hơi thở rồng", "Dragon Breath"],

@@ -311,12 +311,12 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
  "Rồng canh pháo đài": {
   "Lộ diện": {
    "lines": [
-    "{act|Tiêu hao} {mana|0 mana} để {act|làm lộ diện} {foe|tất cả quái thú dự bị của đối thủ}."
+    "{act|Tiêu hao} {mana|0 mana} để {act|làm lộ diện} {foe|tất cả quái thú trên tay của đối thủ}."
    ]
   },
   "Hoả cầu": {
    "lines": [
-    "{act|Tiêu hao} {mana|1 mana} để {act|phóng} {spell|cầu lửa}: giảm {mdef|1 thủ phép} và {skill|gây 3 sát thương phép} lên {foe|1 kẻ địch} hoặc lên {foe|người chơi}."
+    "{act|Tiêu hao} {mana|1 mana} để {act|phóng} {spell|cầu lửa}: giảm {mdef|2 thủ phép} và {skill|gây 2 sát thương phép} lên {foe|1 kẻ địch} hoặc lên {foe|người chơi}."
    ]
   }
  },
@@ -860,7 +860,8 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
  "Lời nguyền của rồng": {
   "Địa ngục lửa": {
    "lines": [
-    "{act|Tiêu hao} {mana|1 mana}. {tru|Gây 2 sát thương chuẩn} lên {foe|mọi quái địch}. {mute|Không trúng} {foe|người chơi}."
+    "{act|Tiêu hao} {mana|1 mana}. {tru|Gây 2 sát thương chuẩn} lên {foe|mọi quái địch} {place|trên cùng 1 hàng}.",
+    "Đồng thời {act|vô hiệu hoá} tác dụng {place|môi trường} của {foe|đối thủ} trong {turn|4 lượt}."
    ]
   }
  },

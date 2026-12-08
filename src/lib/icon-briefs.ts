@@ -111,6 +111,8 @@ function lines(at: SkillAt): string[] {
   const side: Side | null = mon ? (duel.players[0].field.some((unit) => unit?.uid === mon.uid) ? 0 : 1) : null;
   switch (cardId) {
     case "rong-phun-hoa-cau":
+      // Lộ diện: dòng tóm tắt Claude đề xuất 07/12, CHỜ chủ game duyệt.
+      if (name === "Lộ diện") return ["Lật ngửa vĩnh viễn các quái thú trên tay đối thủ"];
       if (name !== "Hoả cầu") return [];
       if (at.ask) return [`Giảm ${skillLoss(cardId, "mdef", 1)} thủ phép của 1 kẻ địch`, `Sau đó, ${deal(blow(mon, spellOnly(num(t, /gây\s*(\d+)\s*sát thương phép/, 3)))).replace("Gây", "gây")}`];
       return [...(target ? [`Giảm ${skillLoss(cardId, "mdef", 1)} thủ phép`] : []), deal(blow(mon, spellOnly(num(t, /gây\s*(\d+)\s*sát thương phép/, 3))))];
@@ -149,6 +151,13 @@ function lines(at: SkillAt): string[] {
         ? ["{sheet-turn|Khi lao lên tấn công}, tăng cho {sheet-hp|chính nó} thêm 2 công trong lượt đó", "{sheet-hp|Quái đồng minh} có công thấp hơn nó được thêm 1 công trong lượt đó"]
         : name === "Thủ lĩnh"
           ? ["Gọi ra 2 Sói con (ưu tiên hàng trước)"]
+          : [];
+    // Giáp thú địa lôi làm lại 07/12: Claude viết, CHỜ chủ game duyệt.
+    case "giap-thu-dia-loi":
+      return name === "Siêu giáp"
+        ? ["Tiêu hao 1 mana để bọc 1 lớp giáp tăng phòng ngự", "Khi lớp giáp hết hạn thì tăng mana mộ và tích điện"]
+        : name === "Tích điện"
+          ? ["Mỗi lượt tăng 1 công, quái đánh tay vào nó bị giật điện phép", "Đủ 5 công thì phóng 5 sát thương phép khắp quái địch"]
           : [];
     // Dòng tóm tắt Tê giáp phi thú: Claude viết, CHỜ chủ game duyệt (04/12).
     case "te-giap-phi-thu":
@@ -217,7 +226,8 @@ function lines(at: SkillAt): string[] {
     case "loi-nguyen-cua-rong": {
       const each = blow(mon, { phys: 0, spell: 0, tru: num(t, /(\d+)\s*sát thương chuẩn/, 2) }, false).tru;
       const plus = mon?.skillUp ?? 0;
-      return [`Gây ${each} sát thương chuẩn lên mọi quái địch`, ...(plus > 0 ? [`Mục tiêu chọn chịu thêm ${plus}`] : [])];
+      // Chờ duyệt (Claude đề xuất 07/12): chữ lá mới là chữ chủ game, dòng tóm tắt do Claude viết.
+      return [`Gây ${each} sát thương chuẩn lên mọi quái địch cùng hàng`, `Vô hiệu hoá môi trường của đối thủ trong ${num(t, /trong\s*(\d+)\s*lượt/, 4)} lượt`, ...(plus > 0 ? [`Mục tiêu chọn chịu thêm ${plus}`] : [])];
     }
     case "thien-than-be-nho":
       if (name === "Tinh linh bé nhỏ") return ["Tạo lá chắn cho đồng minh đầu tiên lao ra chặn đòn hộ cô"];
@@ -348,6 +358,8 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
         return ["Hồi 2 máu, +1 thủ và +1 thủ phép tới khi ra đòn xong", "Linh hoạt: hồi 1 máu, +1 công cho đòn kế"];
       case "long-than-huy-su":
         return ["Phá huỷ 1 quái thú ẩn của đối thủ (tự chọn), rồi về dạng cơ bản", "Linh hoạt: hồi 1 máu, +1 công cho đòn kế"];
+      case "man-che-phu-thuy":
+        return ["Khi người chơi bị tấn công, triệu hồi Nhà ảo thuật bóng tối và dùng Quả cầu bóng tối lên kẻ tấn công", "Nhà ảo thuật ở mộ: lấy nó lại lên tay"];
       case "hoi-sinh-quai-thu":
         return ["Hồi sinh quái thú đã chết của cả 2 phe", "Lao ra chặn đòn đánh, ở lại 2 lượt (phép chậm: 3 lượt)"];
       case "bay-thu":

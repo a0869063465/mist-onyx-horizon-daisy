@@ -1341,9 +1341,15 @@ export const PENDING_NOTES: string[] = [
   "Kiếm sĩ tiên tộc đổi skill, nay là 3 sao, 1 mana, 3 công, 0 thủ, 1 thủ phép, 3 máu: bỏ Phẫn nộ và Kiếm hấp thụ linh hồn, thêm Kiếm tiên. Sau khi ra đòn, sát thương gây ra chuyển thành hồi máu cho 1 quái thú đồng minh mất máu nhiều nhất, hoặc người chơi, tối đa 3 máu. Hồi máu dư thành công cho đòn đánh kế tiếp.",
   "Bỏ các nhãn Mới, Tăng, Giảm trên mặt lá bài.",
   "Thêm icon vẽ riêng cho các skill: Rình rập, Siêu giáp, Tích điện, Giáp thép, Phi thú, Trăng tròn, Thủ lĩnh, Hắc hoả, Ban phước, Kiếm tiên, Hung hăng, Gió dịu đi và Pháo kích.",
+  "Tiểu quỷ có sừng tăng công từ 2 lên 3. Sửa lỗi bảng thông tin không hiện skill Hung hăng.",
+  "Giáp thú địa lôi giảm xuống 1 mana. Siêu giáp bấm tay một lần (1 mana), sau đó tự bọc giáp mỗi lượt, không còn +1 máu tối đa. Tích điện thành nội tại: quái đánh tay vào nó bị giật điện phép, đủ 5 tích điện thì phóng 5 sát thương phép rải khắp quái đối thủ.",
   "Rồng dơi quỷ giảm mana triệu hồi từ 1 xuống 0.",
   "Icon khống chế và bất lợi trên quái thu nhỏ còn khoảng 80%, đỡ bấm nhầm vào lá.",
   "Rùa máy bắn đá: Pháo kích không còn tốn mana. Thêm skill Vo đá: tiêu hao 1 mana, tạo ra 1 Hộ vệ đá ở hàng trước, dùng được 1 lần mỗi lượt. Hộ vệ đá là quái thú 1 sao (công 0, thủ 1, thủ phép 1, máu 3), không nằm trong bộ bài.",
+  "Rồng canh pháo đài giảm máu xuống 4. Lộ diện nay lật ngửa vĩnh viễn các quái thú trên tay đối thủ, kèm thông báo số quái, và nhường lượt như skill ngoài giao tranh. Hoả cầu giảm 2 thủ phép và gây 2 sát thương phép.",
+  "Lời nguyền của rồng đổi skill: Địa ngục lửa chỉ gây 2 sát thương chuẩn lên mọi quái địch trên cùng hàng, đồng thời vô hiệu hoá tác dụng môi trường của đối thủ trong 4 lượt.",
+  "Bí kíp ma thuật nhập vào quái thú như Sừng lôi phá. Khi kỹ năng mang Bí kíp ma thuật tiêu diệt được mục tiêu, quái thú loé sáng, bên dùng thấy thông báo rút 1 lá bài, đối thủ thấy bảng tóm tắt của phép.",
+  "Thêm phép Màn che phù thuỷ (1 mana): khi quái thú địch tấn công người chơi, triệu hồi Nhà ảo thuật bóng tối từ tay hoặc xấp bài ra sân, lập tức dùng Quả cầu bóng tối miễn mana lên quái thú đó. Cần đủ sao. Nếu Nhà ảo thuật bóng tối đang ở mộ, dùng như phép ngoài giao tranh để lấy nó lại lên tay.",
   "Nhà ảo thuật bóng tối đổi skill: Hắc pháp sư thay Phép thuật bóng đêm. Khi triệu hồi tạo 2 lá phép của hắc pháp sư trên tay (đổi sau 3 lượt, dùng hết thì được trao lại). Mỗi khi chủ dùng phép, khắc ấn chú hắc thuật lên quái mạnh nhất phe địch; quái có ấn dính sát thương phép bóng tối thì chịu thêm 60% rồi mất ấn. Quả cầu bóng tối không còn đánh dấu.",
 ];
 
