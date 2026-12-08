@@ -54,9 +54,11 @@ Trạng thái "áp main" dưới đây theo ghi cũ, chưa kiểm lại từng n
 
 **Nhắc chủ game mỗi phiên:** PHẦN MÁY (brain.ts) CHƯA LÀM cho nhiều lá (chủ game 04/12). Nhắc một câu khi nhắc việc đang dở, hỏi lá nào máy cần dùng trước.
 
-**Áp main cách nhau ≥60 phút (chủ game 08/12):** chỉ áp `main` khi chắc chắn được (tsc + round-rules + grep xung đột sạch); hai lần áp cách nhau ít nhất 60 phút; chủ game đã cho phép TỰ áp khi đủ hai điều kiện này, không cần chờ nói "áp main" (xem giờ commit mới nhất của `origin/main`). Lần áp chưa đủ giờ thì giữ lại, gộp vào nhánh `gop-cho-main` rồi áp một lần khi đủ giờ. Nhánh chưa vào main luôn gộp vào `gop-cho-main`.
-
-**Quy tắc đẩy code TẠM THỜI (04/12):** chỉ đẩy nhánh sau mỗi phần việc; CHỈ đẩy `main` khi chủ game nói "áp main"; sau khi đẩy `main` kiểm Vercel thật (`gh api commits/<sha>/status`) rồi mới báo. Vercel free giới hạn lần triển khai, hạn mức trượt 24 giờ; `vercel.json` có `ignoreCommand` chỉ build `main`. Gộp việc rồi mới áp `main`, đừng đẩy liên tục.
+**Quy tắc áp main (chủ game 08/12, thay hai quy tắc cũ về áp main):**
+- MỌI việc xong đều đẩy vào nhánh `gop-cho-main` và ĐỢI ở đó. Các nhánh làm việc chưa vào main đều gộp vào `gop-cho-main`.
+- Dù chủ game nói "áp main", cũng KHÔNG áp ngay. Chỉ áp `main` khi một trong hai điều kiện đúng: (1) `gop-cho-main` đã chứa đủ nhiều commit chờ (chủ game chưa chốt số, tạm 5 commit chưa vào main); (2) thời gian chờ quá 60 phút (tính từ commit chờ đầu tiên chưa vào main). Chưa đủ thì nói rõ "đang đợi gop-cho-main" và chưa áp.
+- Trước khi áp: gộp `origin/main` mới vào `gop-cho-main` (phiên khác có thể đã đẩy), `grep -rn '^<<<<<<<'` toàn repo, tsc + round-rules (bài Phục kích chập chờn là cũ) + bài thử của từng lá; rồi đẩy một lần (fast-forward) lên `main`.
+- Sau khi áp: kiểm Vercel thật (`gh api repos/<owner>/<repo>/commits/<sha>/status`) rồi mới báo. Vercel miễn phí có hạn mức triển khai trượt 24 giờ ("Deployment rate limited" nghĩa là build thất bại, người chơi vẫn dùng bản cũ): gặp thông báo đó thì ngừng áp, báo chủ game. `vercel.json` có `ignoreCommand` chỉ build `main`.
 
 **Chờ chủ game:** bài Phục kích thỉnh thoảng FAIL trong round-rules (cũ).
 
