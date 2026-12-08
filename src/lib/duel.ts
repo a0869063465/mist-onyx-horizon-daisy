@@ -9668,7 +9668,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     SPRING_WORN,
     WARD_CARD,
     ...(state.step === "respond" && state.pending?.kind === "spell" && state.pending.corrode ? ["phan-nguyen"] : []),
-    ...(state.step === "respond" ? [TRAP_CARD] : []),
+    ...(state.step === "respond" ? [TRAP_CARD, DEAL_CARD] : []),
   ]);
   if (!replay && card.id === "hoan-doi") {
     if (!canCastSwap(state, side)) {
@@ -9741,6 +9741,9 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     if (!pipeAim(state, side)) return note(state, `${card.name} chỉ dùng khi skill một mục tiêu của đối thủ nhắm vào bạn hoặc quái thú đồng minh của bạn.`);
     if (!targetUid || !pipePicks(state, side).includes(targetUid)) return note(state, "Chọn một quái thú đối thủ làm điểm cuối mới.");
   }
+  if (!replay && card.id === DEAL_CARD && !dealPicks(state, side).includes(targetUid ?? "")) {
+    return note(state, dealPicks(state, side).length ? "Chọn 1 quái thú đồng minh để hy sinh." : "Không có quái thú đồng minh để hy sinh.");
+  }
   if (!replay && card.id === "la-chan-phan-don") {
     const found = reboundCaster(state);
     if (typeof found === "string") return note(state, found);
@@ -9756,7 +9759,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
   if (!replay && state.step === "respond" && card.id === "ngan-chan-phong-ngu" && shelterPicks(state).length === 0) {
     return note(state, `${card.name} chỉ dùng khi có quái đã lao ra chặn hoặc che.`);
   }
-  if (!replay && state.step === "main" && !canTargetFoe(state) && card.id !== "mua-ma-thuat" && card.id !== "thu-hoi-quai-thu" && card.id !== "sung-loi-pha" && card.id !== PRISM_CARD) {
+  if (!replay && state.step === "main" && !canTargetFoe(state) && card.id !== "mua-ma-thuat" && card.id !== "thu-hoi-quai-thu" && card.id !== "sung-loi-pha" && card.id !== PRISM_CARD && card.id !== DEAL_CARD) {
     return note(state, "Lượt đầu không được nhắm đối thủ.");
   }
   if (card.id === "sung-loi-pha") {
@@ -9937,6 +9940,10 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
       return keep(note({ ...next, hold: { ...next.hold, trap: { uid: prey.uid } } }, `Bẫy thú giăng chờ ${cardOf(prey).name}.`, "spell"));
     }
     const done = slay(next, prey.uid, `Bẫy thú tiêu diệt ${cardOf(prey).name}.`);
+    return done.step === "respond" ? keep(done) : done;
+  }
+  if (card.id === DEAL_CARD) {
+    const done = castDeal(next, side, targetUid);
     return done.step === "respond" ? keep(done) : done;
   }
   if (card.id === DOOM_CARD) {
@@ -15771,6 +15778,33 @@ function castKnife(state: Duel, aim: string | null): Duel {
   const field = owner.field.map((mon) => (mon?.uid === victim.uid ? trueDamage(mon, KNIFE_DAMAGE, owner.field) : mon)) as Player["field"];
   const name = shadeHidden(victim) ? "quái thú ẩn mình" : cardOf(victim).name;
   return note(patch(state, where, dropDead({ ...owner, field })), `Ngàn lưỡi dao gây ${bits} sát thương chuẩn lên ${name}.`, "spell");
+}
+
+/**
+ * Giao kèo với ác quỷ (chủ game 08/12): phép phản ứng 0 mana. Hy sinh 1 quái thú đồng minh (chết thật: hiệu ứng chết vẫn
+ * chạy như Hiến tế) rồi rút 2 lá từ bộ bài (bộ còn ít hơn thì rút bấy nhiêu). Lượt chính mở chuỗi như phép nhanh; trong
+ * chuỗi thì nổ ngay như các phép phản ứng khác.
+ */
+export const DEAL_CARD = "giao-keo-voi-ac-quy";
+const DEAL_DRAWS = 2;
+
+/** The allies `side` may sacrifice to Giao kèo với ác quỷ: any of its own living monsters on the field. */
+export function dealPicks(state: Duel, side: Side): string[] {
+  return state.players[side].field.flatMap((mon) => (mon && mon.hp > 0 && mon.abroad === undefined ? [mon.uid] : []));
+}
+
+function castDeal(state: Duel, side: Side, uid: string | null): Duel {
+  const owner = state.players[side];
+  const ally = uid ? owner.field.find((mon) => mon?.uid === uid && mon.hp > 0) ?? null : null;
+  if (!ally) return note(state, "Giao kèo với ác quỷ không còn quái để hy sinh.", "spell");
+  const name = shadeHidden(ally) ? "quái thú ẩn mình" : cardOf(ally).name;
+  const field = owner.field.map((mon) => (mon?.uid === ally.uid ? { ...mon, hp: 0 } : mon)) as Player["field"];
+  const slain = patch(state, side, dropDead({ ...owner, field }));
+  const before = slain.players[side].stars;
+  const draw = freeDraws(slain.players[side], DEAL_DRAWS);
+  const drawn = pingStars(patch(slain, side, draw.player), side, before, draw.player.stars);
+  const tail = draw.got > 0 ? `${sideName(side)} rút ${draw.got} lá.` : "Bộ bài đã hết, không rút được lá nào.";
+  return note(drawn, `Giao kèo với ác quỷ hy sinh ${name}. ${tail}`, "spell");
 }
 
 /** Bẫy thú (chủ game 20/11): phép nhanh 1 mana, tiêu diệt quái máu dưới 4 vừa triệu hồi hoặc phát động tấn công. */
