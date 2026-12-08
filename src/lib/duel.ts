@@ -9654,7 +9654,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
   // Ngàn đao (chủ game 07/12): chỉ dùng khi Nhà ảo thuật bóng tối của chủ lá còn sống trên sân; nhắm 1 quái địch, giữ
   // mục tiêu gốc như Huỷ diệt để không ai chặn hay che được.
   if (card.id === KNIFE_CARD && !replay) {
-    if (!knifeMage(state, side)) return note(state, "Ngàn đao chỉ dùng được khi Nhà ảo thuật bóng tối của bạn còn trên sân.");
+    if (!knifeMage(state, side)) return note(state, "Ngàn lưỡi dao chỉ dùng được khi Nhà ảo thuật bóng tối của bạn còn trên sân.");
     const picked = targetUid ? state.players[foe].field.find((mon) => mon?.uid === targetUid && mon.hp > 0) ?? null : null;
     if (!picked) return note(state, "Chọn một quái đối thủ.");
     spellSource = picked.uid;
@@ -15489,12 +15489,12 @@ function tearKnives(state: Duel): Duel {
 function castKnife(state: Duel, aim: string | null): Duel {
   const where = aim === null ? null : ownerSide(state, aim);
   const victim = where === null ? null : state.players[where].field.find((mon) => mon?.uid === aim && mon.hp > 0) ?? null;
-  if (where === null || !victim) return note(state, "Ngàn đao không còn mục tiêu.", "spell");
+  if (where === null || !victim) return note(state, "Ngàn lưỡi dao không còn mục tiêu.", "spell");
   const owner = state.players[where];
   const bits = shownTru(victim, KNIFE_DAMAGE, owner.field);
   const field = owner.field.map((mon) => (mon?.uid === victim.uid ? trueDamage(mon, KNIFE_DAMAGE, owner.field) : mon)) as Player["field"];
   const name = shadeHidden(victim) ? "quái thú ẩn mình" : cardOf(victim).name;
-  return note(patch(state, where, dropDead({ ...owner, field })), `Ngàn đao gây ${bits} sát thương chuẩn lên ${name}.`, "spell");
+  return note(patch(state, where, dropDead({ ...owner, field })), `Ngàn lưỡi dao gây ${bits} sát thương chuẩn lên ${name}.`, "spell");
 }
 
 /** Bẫy thú (chủ game 20/11): phép nhanh 1 mana, tiêu diệt quái máu dưới 4 vừa triệu hồi hoặc phát động tấn công. */

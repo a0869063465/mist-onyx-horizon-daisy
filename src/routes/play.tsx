@@ -10960,7 +10960,7 @@ function PlayPage() {
                             }
                             if (slowUse && SLOW_AIM.has(id)) {
                               setAim({ kind: "spell", index, spellId: id });
-                              askPick(id === MIND_CARD ? "Chọn 1 quái đối thủ để tẩy não." : id === KNIFE_CARD ? "Chọn 1 quái đối thủ để dùng Ngàn đao." : "Chọn 1 quái đối thủ để dùng phép lên nó.");
+                              askPick(id === MIND_CARD ? "Chọn 1 quái đối thủ để tẩy não." : id === KNIFE_CARD ? "Chọn 1 quái đối thủ để dùng Ngàn lưỡi dao." : "Chọn 1 quái đối thủ để dùng phép lên nó.");
                               return;
                             }
                             if (slowUse) {

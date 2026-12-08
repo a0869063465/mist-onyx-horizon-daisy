@@ -83,7 +83,7 @@ test("Phép chậm 1 mana: chờ trong chuỗi, nổ gây đúng 6 sát thương
   const done = resolve(cast);
   assert.equal(hpOf(done, "f1"), 3);
   assert.ok(done.players[0].spent.includes(K), "dùng xong vào mộ");
-  assert.ok(done.log.some((row) => /Ngàn đao gây 6 sát thương chuẩn/.test(row.text ?? row)), "thông báo");
+  assert.ok(done.log.some((row) => /Ngàn lưỡi dao gây 6 sát thương chuẩn/.test(row.text ?? row)), "thông báo");
 });
 
 test("Đúng 6, không cộng sao: quái 4 máu chết", () => {
