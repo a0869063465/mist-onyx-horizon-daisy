@@ -9129,7 +9129,7 @@ export function castName(cardId: string, index: number): string {
   if (cardId === "loi-nguyen-cua-rong") return chipLabel(cardId, "fire");
   if (cardId === BREEZE) return index === 1 ? "Gió dịu đi" : chipLabel(cardId, "sun");
   if (cardId === CATAPULT) return chipLabel(cardId, index === ROCK_SKILL ? "rock" : "shell");
-  if (cardId === WIND) return "Nổi gió";
+  if (cardId === WIND) return chipLabel(cardId, "wind");
   if (cardId === "phu-thuy-rung-den") return chipLabel(cardId, "curse");
   if (cardId === "rong-ac-ma") return chipLabel(cardId, "orb");
   if (cardId === "cuc-bong-ma-quai") return chipLabel(cardId, "mult");

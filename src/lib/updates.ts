@@ -1368,6 +1368,7 @@ export const PENDING_NOTES: string[] = [
   "Hắc ám kỵ sĩ Gaia làm lại: 5 sao, 1 mana, 3 công, 1 thủ, 1 thủ phép, 7 máu. Thương xuyên phá bỏ thủ của kẻ địch trong đòn đó, cộng vào công và hồi máu bằng 50% sát thương. Vó ngựa huỷ diệt: không tấn công bình thường, mỗi lượt chung nhận 1 lá Vó ngựa huỷ diệt để tấn công thần tốc, hạ được địch thì giữ công và tạo thêm 1 lá. Hiến tế 0 mana, đưa tối đa 4 quái 1 sao về tay, rồi mỗi lượt bấm Vùng hỗn mang để hiến tế 1 quái 1 sao trên tay. Chiến binh huyền thoại: Chiến sư thêm +2 thủ phép.",
   "Thêm phép siêu tốc Ống ma pháp: khi đối thủ dùng skill một mục tiêu nhắm vào bạn hoặc quái thú đồng minh của bạn, bạn đổi hướng skill đó sang 1 quái thú đối thủ.",
   "Pháo kích của Rùa máy bắn đá: quái làm đạn hy sinh ngay khi xác nhận. Pháo kích bị Hấp thụ ma pháp hoá giải hay bị chặn thì đạn vẫn mất.",
+  "Thêm Thần gió. Nổi gió tốn 1 mana, thổi 1 quái thú hoặc 1 lá tường thành của đối thủ về bộ bài của họ, rồi đối thủ rút 1 lá. Lá tường thành bị thổi về bộ như lá chưa dùng.",
 ];
 
 function remarkOf(notes: string[]) {

@@ -31,7 +31,7 @@ import { Medal } from "@/components/game/medal";
 import { OracleOrb } from "@/components/game/oracle-orb";
 import { HintCard } from "@/components/game/hint-card";
 import { countHint } from "@/lib/hints";
-import { HORN_SKILL, pileStars, pactReady, pactSpells, signPact, truLanded, catapultDamage, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks } from "@/lib/duel";
+import { HORN_SKILL, pileStars, pactReady, pactSpells, signPact, truLanded, catapultDamage, WIND, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks } from "@/lib/duel";
 
 /** Mana trong mộ cần cộng dồn để có đủ n sao (mốc 1, 3, 5, 7). */
 const starPrice = (n: number) => STAR_COST.slice(0, n).reduce((a, b) => a + b, 0);
@@ -7696,6 +7696,11 @@ function PlayPage() {
     return rows.length ? { rows, box: plan.box } : null;
   }
 
+  /** Nổi gió của Thần gió đang chọn mục tiêu (quái địch hoặc lá tường thành), 1 bước (chủ game 08/12). */
+  function winding(): boolean {
+    return Boolean(duel && aim?.kind === "skill" && aim.index === 0 && fieldMon(duel, aim.uid)?.cardId === WIND);
+  }
+
   /** Pháo kích của Rùa máy bắn đá đang chọn mục tiêu hoặc đạn. */
   function shelling(): boolean {
     return Boolean(duel && aim?.kind === "skill" && aim.index === 0 && fieldMon(duel, aim.uid)?.cardId === CATAPULT);
@@ -9751,12 +9756,17 @@ function PlayPage() {
             <button
               key={`wall-${side}-${wall.id}`}
               type="button"
-              className={`wall-card${side === otherSide && shelling() && aim?.kind === "skill" && !aim.also ? " is-shell" : ""}`}
+              className={`wall-card${side === otherSide && ((shelling() && aim?.kind === "skill" && !aim.also) || (winding() && duel && duel.players[otherSide].mirror > 0)) ? " is-shell" : ""}`}
               style={{ left: `${wall.x}%`, top: `${wall.y}%`, width: `${wall.w}%`, height: `${wall.h}%` }}
               onClick={() => {
                 // Pháo kích chọn lá tường thành của đối thủ làm mục tiêu.
                 if (side === otherSide && shelling() && aim?.kind === "skill" && !aim.also) {
                   shellTap("wall", otherSide);
+                  return;
+                }
+                // Nổi gió thổi lá tường thành của đối thủ về bộ bài.
+                if (side === otherSide && winding() && aim?.kind === "skill" && duel) {
+                  apply(useSkill(duel, aim.uid, null, aim.index, true, "wall"));
                   return;
                 }
                 setInspect({ pile: "env", id: wall.id });
@@ -9806,12 +9816,17 @@ function PlayPage() {
             <button
               key={`soul-${side}`}
               type="button"
-              className={`wall-card is-soul${side === otherSide && shelling() && aim?.kind === "skill" && !aim.also ? " is-shell" : ""}`}
+              className={`wall-card is-soul${side === otherSide && ((shelling() && aim?.kind === "skill" && !aim.also) || winding()) ? " is-shell" : ""}`}
               style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.w}%`, height: `${zone.h}%` }}
               onClick={() => {
                 // Pháo kích chọn Giải thoát linh hồn đang án ngữ của đối thủ làm mục tiêu.
                 if (side === otherSide && shelling() && aim?.kind === "skill" && !aim.also) {
                   shellTap("soul", otherSide);
+                  return;
+                }
+                // Nổi gió thổi Giải thoát linh hồn của đối thủ về bộ bài.
+                if (side === otherSide && winding() && aim?.kind === "skill" && duel) {
+                  apply(useSkill(duel, aim.uid, null, aim.index, true, "soul"));
                   return;
                 }
                 setInspect({ pile: "env", id: "giai-thoat-linh-hon" });
