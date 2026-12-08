@@ -1720,7 +1720,14 @@ const KNIFE_SPELLS: SpellCard[] = [
 ];
 for (const card of KNIFE_SPELLS) card.effect = stripSpeedHead(card.effect);
 
-const SPELL_FORMS: SpellCard[] = [{ ...SPELLS.find((card) => card.id === SPRING)!, id: SPRING_WORN }, { ...SPELLS.find((card) => card.id === TOME)!, id: TOME_WORN }, ...WILE_SPELLS, ...DRAGON_SPELLS, ...GATE_SPELLS, ...KNIFE_SPELLS];
+/** Hắc thuật ma trận (chủ game 08/12): lá ngoài bộ, do Hắc pháp sư của Nhà ảo thuật bóng tối tạo. Chữ = chữ chủ game. */
+export const HEX_CARD = "hac-thuat-ma-tran";
+const HEX_SPELLS: SpellCard[] = [
+  { id: HEX_CARD, name: "Hắc thuật ma trận", gems: 1, effect: "Phép ngoài giao tranh 1 mana\nChọn 1 ma pháp lên tay. Đồng thời xoá 1 lá bài mạnh nhất trên tay đối thủ.\n\nLưu ý: Chọn 1 trong tối đa 6 phép lấy ngẫu nhiên trong bộ.\nLá mạnh nhất có thể cả phép hoặc quái.", picture: "spell:hac-thuat-ma-tran" },
+];
+for (const card of HEX_SPELLS) card.effect = stripSpeedHead(card.effect);
+
+const SPELL_FORMS: SpellCard[] = [{ ...SPELLS.find((card) => card.id === SPRING)!, id: SPRING_WORN }, { ...SPELLS.find((card) => card.id === TOME)!, id: TOME_WORN }, ...WILE_SPELLS, ...DRAGON_SPELLS, ...GATE_SPELLS, ...KNIFE_SPELLS, ...HEX_SPELLS];
 
 /** Cards shown in the collection but not yet playable (rules not built): out of packs, out of decks. */
 /** Lá đã có luật nhưng chưa có tranh/giao diện: chưa vào gói, kho, album. Bảo hộ (chủ game 28/11): chờ tranh + hiệu ứng khiên phép. */
