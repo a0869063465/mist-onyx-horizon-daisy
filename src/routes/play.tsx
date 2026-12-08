@@ -253,6 +253,9 @@ import {
   tomeReady,
   WARD_CARD,
   HEART_CARD,
+  SOUL_CARD,
+  isHeart,
+  heartTargets,
   spellWardBreaks,
   eggAim,
   eggAllies,
@@ -1224,6 +1227,7 @@ const SPELL_AIMS: Record<string, "foe" | "ally"> = {
   [SPRING]: "ally",
   [WARD_CARD]: "ally",
   [HEART_CARD]: "ally",
+  [SOUL_CARD]: "ally",
   [ARROW_CARD]: "foe",
   [SPRING_WORN]: "ally",
   [TOME]: "ally",
@@ -1237,7 +1241,7 @@ function spellAimOf(id: string): "foe" | "ally" | undefined {
 }
 /** Spells that wait as an icon in the middle of the board while their target is picked (chủ game 30/10; Phục kích first,
  *  the others once the owner has seen it). */
-const AIM_MARK = new Set(["phuc-kich", "ngan-chan-phong-ngu", "hop-ma-thuat", "qua-trung-thien-su", DUO_CARD, RUSH_CARD, SPRING, SPRING_WORN, TOME, TOME_WORN, WARD_CARD, HEART_CARD, ARROW_CARD, WILE_CARDS.gust, WILE_CARDS.charm, FREE_WILE_CARDS.gust, FREE_WILE_CARDS.charm]);
+const AIM_MARK = new Set(["phuc-kich", "ngan-chan-phong-ngu", "hop-ma-thuat", "qua-trung-thien-su", DUO_CARD, RUSH_CARD, SPRING, SPRING_WORN, TOME, TOME_WORN, WARD_CARD, HEART_CARD, SOUL_CARD, ARROW_CARD, WILE_CARDS.gust, WILE_CARDS.charm, FREE_WILE_CARDS.gust, FREE_WILE_CARDS.charm]);
 /** Loại lá phép kiểu Harpie (của Harpie Lady hoặc bản cho mọi quái, chủ game 27/11). */
 function wileOf(id: string | null | undefined): "armor" | "gust" | "charm" | "lash" | null {
   for (const key of ["armor", "gust", "charm", "lash"] as const) if (id === WILE_CARDS[key] || id === FREE_WILE_CARDS[key]) return key;
@@ -1249,17 +1253,18 @@ function isTome(id: string | undefined) {
   return id === TOME || id === TOME_WORN;
 }
 function isSpring(id: string) {
-  return id === SPRING || id === SPRING_WORN || id === WARD_CARD || id === HEART_CARD || isTome(id);
+  return id === SPRING || id === SPRING_WORN || id === WARD_CARD || isHeart(id) || isTome(id);
 }
 /** Quái đồng minh chọn được cho lá kiểu Suối nguồn; Bí kíp ma thuật chỉ nhận quái có skill gây sát thương. */
 function springPicks(duel: Duel, viewer: Side, id?: string) {
+  if (id === SOUL_CARD) return heartTargets(duel, viewer, SOUL_CARD);
   return isTome(id) ? tomePicks(duel, viewer) : springAllies(duel, viewer);
 }
 function springLive(duel: Duel, viewer: Side, id?: string) {
   // Bí kíp ma thuật (chủ game 03/12): phép ngoài giao tranh, chỉ lượt chính, ngoài chuỗi.
   if (isTome(id)) return tomeReady(duel, viewer) && !duel.upkeep && duel.gemCap !== viewer && duel.gemWarn !== viewer;
-  if (springAllies(duel, viewer).length === 0) return false;
-  if (duel.step === "respond") return duel.hold?.priority === viewer && !duel.hold?.stage && (id === HEART_CARD || (!slowWaiting(duel) && !doomWaiting(duel)));
+  if (springPicks(duel, viewer, id).length === 0) return false;
+  if (duel.step === "respond") return duel.hold?.priority === viewer && !duel.hold?.stage && (isHeart(id ?? "") || (!slowWaiting(duel) && !doomWaiting(duel)));
   return duel.step === "main" && duel.turn === viewer && !duel.upkeep && duel.gemCap !== viewer && duel.gemWarn !== viewer;
 }
 const QUIET_SPELLS = new Set(["soi-xich-dia-nguc", "vong-nguyen-rua-ac-ma", "sung-loi-pha"]);
@@ -5842,7 +5847,7 @@ function PlayPage() {
     const id = duel.players[viewer].hand[index] ?? SPRING;
     const picks = springPicks(duel, viewer, id);
     if (picks.length === 0) {
-      holdNotice(isTome(id) ? "Chưa có quái thú đồng minh nào có kỹ năng gây sát thương." : "Chưa có quái thú đồng minh nào trên sân.");
+      holdNotice(isTome(id) ? "Chưa có quái thú đồng minh nào có kỹ năng gây sát thương." : id === SOUL_CARD ? "Nhà ảo thuật bóng tối chưa có trên sân." : "Chưa có quái thú đồng minh nào trên sân.");
       return;
     }
     if (picks.length === 1) {
@@ -5851,7 +5856,7 @@ function PlayPage() {
     }
     const card = spellCard(id);
     // Chữ chủ game đọc cho từng lá; "và chuyển sang…" tách thành dòng riêng như bảng tóm tắt.
-    const lines = id === HEART_CARD ? ["Chọn 1 quái thú đồng minh để hồi máu.", "Và chuyển sang trạng thái bất khả xâm phạm."] : isTome(id) ? ["Chọn 1 quái thú đồng minh để tăng sát thương phép cho kỹ năng gây sát thương kế tiếp."] : ["Chọn 1 quái thú đồng minh để hồi máu."];
+    const lines = id === SOUL_CARD ? ["Chọn Nhà ảo thuật bóng tối để hồi máu.", "Và chuyển sang trạng thái bất khả xâm phạm."] : id === HEART_CARD ? ["Chọn 1 quái thú đồng minh để hồi máu.", "Và chuyển sang trạng thái bất khả xâm phạm."] : isTome(id) ? ["Chọn 1 quái thú đồng minh để tăng sát thương phép cho kỹ năng gây sát thương kế tiếp."] : ["Chọn 1 quái thú đồng minh để hồi máu."];
     const go = () => {
       setAim({ kind: "spell", index, spellId: id });
     };

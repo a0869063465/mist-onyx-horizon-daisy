@@ -41,6 +41,8 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "giap-co-khi": ["{act|Tăng} {sheet-atk|2 công} và {sheet-mdef|2 thủ phép} cho quái thú đồng minh bị skill nhắm và {act|phản đòn}"],
   "qua-trung-thien-su": ["{act|Ngăn chặn} đòn của quái thú địch và {act|cho} quái thú bị nhắm {act|trả đòn}"],
   "trai-tim-thien-su": ["{act|Giải trừ} mọi bất lợi và {act|hồi đầy} {sheet-hp|máu} cho {ally|1 quái thú đồng minh}"],
+  // Claude đề xuất 08/12, CHỜ chủ game duyệt.
+  "linh-hon-bat-diet": ["{act|Giải trừ} mọi bất lợi và {act|hồi đầy} {sheet-hp|máu} cho {ally|Nhà ảo thuật bóng tối}"],
   "guong-ky-uc": ["{act|Tạo bản sao} {ally|1 đồng minh đã hy sinh}"],
   // Tường thành 08/12: dòng thứ 2 chủ game đã duyệt.
   "giai-thoat-linh-hon": ["{act|Xoá} mọi quái thú trong mộ của cả 2 bên và {act|huỷ} bản sao cùng tên", "Án ngữ như tường thành: quái hy sinh về sau kéo bản sao cùng tên xuống mộ"],
