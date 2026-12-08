@@ -31,7 +31,7 @@ import { Medal } from "@/components/game/medal";
 import { OracleOrb } from "@/components/game/oracle-orb";
 import { HintCard } from "@/components/game/hint-card";
 import { countHint } from "@/lib/hints";
-import { truLanded, catapultDamage, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks } from "@/lib/duel";
+import { HORN_SKILL, truLanded, catapultDamage, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks } from "@/lib/duel";
 
 /** Mana trong mộ cần cộng dồn để có đủ n sao (mốc 1, 3, 5, 7). */
 const starPrice = (n: number) => STAR_COST.slice(0, n).reduce((a, b) => a + b, 0);
@@ -1314,7 +1314,7 @@ function shotLook(state: Duel, pending: Duel["pending"]) {
   if (pending.kind !== "beam" && pending.kind !== "gnaw-skill") return null;
   const mon = fieldMon(state, pending.caster);
   if (!mon) return null;
-  if (pending.kind === "beam" && pending.back && mon.horn) return hornFx();
+  if (pending.kind === "beam" && (pending.back || pending.index === HORN_SKILL) && mon.horn) return hornFx();
   const own = skillLook(mon.cardId, pending.index);
   if (own) return own;
   return null;
@@ -4210,9 +4210,18 @@ function PlayPage() {
       }
     }
     const blocked = Boolean(duel.hold?.blocker) && duel.hold?.blocker !== prev.hold?.blocker;
-    const beam = duel.pending?.kind === "beam" && prev.pending?.kind !== "beam";
-    const attackNow = duel.pending?.kind === "face" || duel.pending?.kind === "melee" ? duel.pending : null;
-    const attackWas = prev.pending?.kind === "face" || prev.pending?.kind === "melee" ? prev.pending : null;
+    // Đòn Sấm lôi phá chờ trong luật như skill (`HORN_SKILL`), nhưng hình vẫn là đòn sừng cũ: đổi về đòn đánh tay để các dò hình bên dưới chạy như trước.
+    const asBlow = (pending: Duel["pending"]): Duel["pending"] =>
+      pending?.kind === "beam" && pending.index === HORN_SKILL && !pending.back
+        ? pending.target
+          ? { kind: "melee", attacker: pending.caster, defender: pending.target }
+          : { kind: "face", attacker: pending.caster }
+        : pending;
+    const nowPending = asBlow(duel.pending);
+    const wasPending = asBlow(prev.pending);
+    const beam = nowPending?.kind === "beam" && wasPending?.kind !== "beam";
+    const attackNow = nowPending?.kind === "face" || nowPending?.kind === "melee" ? nowPending : null;
+    const attackWas = wasPending?.kind === "face" || wasPending?.kind === "melee" ? wasPending : null;
     const lunged = Boolean(attackNow && (!attackWas || attackWas.attacker !== attackNow.attacker || attackWas.kind !== attackNow.kind));
     const hornNow = attackNow ? Boolean(fieldMon(duel, attackNow.attacker)?.horn) : false;
     const whipNow = Boolean(attackNow && !hornNow && fieldMon(duel, attackNow.attacker)?.bolt);
