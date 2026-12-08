@@ -192,6 +192,8 @@ function write(store: Store) {
 }
 
 const STALE_SKILLS: Array<[string, string]> = [
+  // Nhà ảo thuật bóng tối (07/12): Hắc pháp sư thay Phép thuật bóng đêm.
+  ["nha-ao-thuat-bong-toi", "Mỗi đợt kỹ năng đánh dấu một quái"],
   // Lang Nha Bạc đổi luật 07/12: Trăng tròn không tốn mana, chỉ trong lượt; Thủ lĩnh 1 mana.
   ["lang-nha-bac", "thì tiêu hao 1 mana"],
   ["lang-nha-bac", "(phép chậm): 2 mana"],

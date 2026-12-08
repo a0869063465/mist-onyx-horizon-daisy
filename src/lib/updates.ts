@@ -1344,6 +1344,7 @@ export const PENDING_NOTES: string[] = [
   "Rồng dơi quỷ giảm mana triệu hồi từ 1 xuống 0.",
   "Icon khống chế và bất lợi trên quái thu nhỏ còn khoảng 80%, đỡ bấm nhầm vào lá.",
   "Rùa máy bắn đá: Pháo kích không còn tốn mana. Thêm skill Vo đá: tiêu hao 1 mana, tạo ra 1 Hộ vệ đá ở hàng trước, dùng được 1 lần mỗi lượt. Hộ vệ đá là quái thú 1 sao (công 0, thủ 1, thủ phép 1, máu 3), không nằm trong bộ bài.",
+  "Nhà ảo thuật bóng tối đổi skill: Hắc pháp sư thay Phép thuật bóng đêm. Khi triệu hồi tạo 2 lá phép của hắc pháp sư trên tay (đổi sau 3 lượt, dùng hết thì được trao lại). Mỗi khi chủ dùng phép, khắc ấn chú hắc thuật lên quái mạnh nhất phe địch; quái có ấn dính sát thương phép bóng tối thì chịu thêm 60% rồi mất ấn. Quả cầu bóng tối không còn đánh dấu.",
 ];
 
 function remarkOf(notes: string[]) {
