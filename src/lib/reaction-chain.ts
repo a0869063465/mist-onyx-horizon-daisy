@@ -196,7 +196,7 @@ function guardOf(duel: Duel, firstAim: string | null): string | null {
 
 /** Where the waiting action goes: the monster or the player it hits, or the icon of what stands in front of it.
  *  `reflect`: the icon of the spell throwing a skill back, and whether it stands in the skill's way as a dam. */
-function pendingLinks(duel: Duel, guardIcon: string | null, reflect: { id: string; dam: boolean } | null): FlowLink[] {
+function pendingLinks(duel: Duel, guardIcon: string | null, reflect: { id: string; dam: boolean; wide?: boolean } | null): FlowLink[] {
   const pending = duel.pending;
   if (!pending) return [];
   const tone = pendingTone(duel, pending);
@@ -214,6 +214,14 @@ function pendingLinks(duel: Duel, guardIcon: string | null, reflect: { id: strin
       // (Lá chắn phản đòn's a dam it surges against), then runs on from it to the one it is thrown at, round its way in.
       if ("back" in pending && pending.back) {
         const victim = pending.target ?? pending.caster;
+        // Lá chắn phản đòn (chủ game 08/12): the skill lands on every living monster of the caster's side, one branch each.
+        if (reflect?.wide) {
+          const home = sideOf(duel, pending.caster);
+          const hit = home === null ? [] : duel.players[home].field.filter((mon): mon is NonNullable<typeof mon> => Boolean(mon && mon.hp > 0));
+          if (hit.length) {
+            return [{ end: { orb: reflect.id }, tone, dam: reflect.dam }, ...hit.map((mon): FlowLink => ({ from: { orb: reflect.id }, end: { uid: mon.uid }, tone, back: true, fork: true }))];
+          }
+        }
         return reflect ? [{ end: { orb: reflect.id }, tone, dam: reflect.dam }, { from: { orb: reflect.id }, end: { uid: victim }, tone, back: true }] : [link({ uid: victim })];
       }
       // Pháo kích (chủ game 23/11): một dòng hồng tới quái làm đạn, một dòng hồng tới mục tiêu (quái, người chơi hoặc
@@ -736,7 +744,7 @@ function stepCore(prev: Duel | null, next: Duel, chain: ChainOrb[], reach: Chain
     const turner = next.pending && "back" in next.pending && next.pending.back ? [...list].reverse().find((orb) => orb.spell && REFLECT_SPELLS.has(orb.spell)) ?? null : null;
     // Giáp cơ khí is a dam only once its buff is enough to throw the skill back (chủ game 30/10): the skill surges
     // against its icon; when it is not enough there is no `turner` and the icon only steps aside.
-    const reflect = turner ? { id: turner.id, dam: DAM_SPELLS.has(turner.spell!) || turner.spell === "giap-co-khi" } : null;
+    const reflect = turner ? { id: turner.id, dam: DAM_SPELLS.has(turner.spell!) || turner.spell === "giap-co-khi", wide: turner.spell === "la-chan-phan-don" } : null;
     if (turner && turner.spell === "giap-co-khi" && turner.stops !== live.id) list = list.map((orb) => (orb === turner ? { ...orb, stops: live.id } : orb));
     const tone = pendingTone(next, next.pending);
     // A skill landing on more than one, or whose roll decides whom (dòng chảy đợt 2): to a fork, then a branch each;
