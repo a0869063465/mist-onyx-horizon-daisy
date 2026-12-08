@@ -335,6 +335,11 @@ export type Player = {
    */
   chaos?: { left: number; cue?: boolean };
   /**
+   * Giải thoát linh hồn (chủ game 07–08/12): lá án ngữ ở ô thành như tường thành vĩnh viễn, mỗi bên tối đa 1. Còn ít nhất
+   * 1 tường (bên nào cũng được) thì mọi quái chết kéo các lá cùng tên của chủ nó (tay, sân, bộ bài) xuống mộ (`soulDrag`).
+   */
+  soulWall?: boolean;
+  /**
    * Cổng không gian GX-01 (chủ game 07/12): lá môi trường tự lên sân khi bộ bài là "Bộ bài độc nhất". `left` số lần khoá
    * còn (3 mỗi trận); `held` id các lá trên tay đang khoá (mỗi lá 1 bản nên id là đủ); `freed` id vừa mở khoá từ lần mở
    * cổng trước, khoá lại thì không tốn lần.
@@ -1673,12 +1678,50 @@ function patch(state: Duel, side: Side, rawPlayer: Player): Duel {
   const players = [...state.players] as [Player, Player];
   players[side] = trimGate(trimShown(tidyHats({ ...player, spent }, prev)));
   for (const row of mind.away) players[row.from] = { ...players[row.from], spent: [...(players[row.from].spent ?? []), row.id] };
+  const drops = soulWallOn(players) ? [...mind.keep.filter((id) => Boolean(monsterCard(id))).map((id) => ({ side, id })), ...mind.away.map((row) => ({ side: row.from, id: row.id }))] : [];
   let born = state.born;
   player.field.forEach((mon, slot) => {
     if (!mon || born?.[mon.uid]) return;
     born = { ...(born ?? {}), [mon.uid]: { mon: structuredClone(mon), slot: slot as Slot } };
   });
-  return askClock({ ...state, players, born }, side);
+  const done = askClock({ ...state, players, born }, side);
+  return drops.length ? soulDrag(done, drops) : done;
+}
+
+/** Còn ít nhất 1 lá Giải thoát linh hồn án ngữ trên sân (bên nào cũng được). */
+function soulWallOn(players: readonly Player[]): boolean {
+  return players.some((player) => player.soulWall);
+}
+
+export function soulWallActive(state: Duel): boolean {
+  return soulWallOn(state.players);
+}
+
+/**
+ * Giải thoát linh hồn án ngữ (chủ game 08/12): quái vừa chết (rời sân vào mộ, mọi cách) kéo mọi lá cùng tên của CHỦ nó
+ * (tay, sân, bộ bài) xuống mộ chủ đó. Lá kéo xuống vào mộ như thường (dùng được cho Hồi sinh), không kích hiệu ứng chết.
+ * Quái trên sân bị kéo xuống đi qua `patch` nên vào mộ như quái chết; lần gọi lồng đó không còn lá cùng tên nên dừng.
+ */
+function soulDrag(state: Duel, drops: Array<{ side: Side; id: string }>): Duel {
+  let next = state;
+  for (const who of [0, 1] as Side[]) {
+    const keys = new Set(drops.filter((row) => row.side === who).map((row) => pileKey(row.id)));
+    if (!keys.size) continue;
+    const p = next.players[who];
+    const hit = (id: string) => keys.has(pileKey(id));
+    const handGone = p.reserve.filter((held) => hit(held.id)).map((held) => clockBase(held.id));
+    const deckGone = p.monsterDeck.filter((held) => hit(held.id)).map((held) => clockBase(held.id));
+    const fieldHit = p.field.some((mon) => mon && hit(mon.cardId));
+    if (!handGone.length && !deckGone.length && !fieldHit) continue;
+    next = patch(next, who, {
+      ...p,
+      field: p.field.map((mon) => (mon && hit(mon.cardId) ? null : mon)) as Player["field"],
+      reserve: p.reserve.filter((held) => !hit(held.id)),
+      monsterDeck: p.monsterDeck.filter((held) => !hit(held.id)),
+      spent: [...(p.spent ?? []), ...handGone, ...deckGone],
+    });
+  }
+  return next;
 }
 
 /** Lá Trang bị (chủ game 10/11). */
@@ -15026,8 +15069,16 @@ function castRelease(state: Duel, side: Side): Duel {
   }
   // `patch` tự đưa quái rời sân vào mộ; lá bị huỷ không vào mộ, nên xoá mọi quái được giải thoát khỏi mộ cả 2 bên.
   const players = next.players.map((p) => ({ ...p, spent: (p.spent ?? []).filter((id) => !(monsterCard(id) && hit(id))) })) as [Player, Player];
+  // Tường thành (chủ game 08/12): lá ở lại ô thành thay vì vào mộ; bên đã có tường thì lá vào mộ như thường.
+  const walled = !players[side].soulWall;
+  if (walled) {
+    const spent = [...(players[side].spent ?? [])];
+    const at = spent.lastIndexOf(RELEASE_CARD);
+    if (at >= 0) spent.splice(at, 1);
+    players[side] = { ...players[side], spent, soulWall: true };
+  }
   const names = [...freed].map((id) => monsterCard(id)?.name ?? id).join(", ");
-  const done = note({ ...next, players }, `Giải thoát linh hồn giải thoát ${names}${wiped ? `, huỷ ${wiped} lá cùng tên` : ""}.`, "spell");
+  const done = note({ ...next, players }, `Giải thoát linh hồn giải thoát ${names}${wiped ? `, huỷ ${wiped} lá cùng tên` : ""}.${walled ? " Giải thoát linh hồn án ngữ trên sân như tường thành." : ""}`, "spell");
   return done.step === "respond" ? keep(done) : done;
 }
 
@@ -15393,11 +15444,12 @@ function castRock(state: Duel, side: Side, mon: FieldMon): Duel {
   return note(placed, `${cardOf(mon).name} dùng ${castName(CATAPULT, ROCK_SKILL)}, tạo ra 1 Hộ vệ đá.`, "heal");
 }
 
-/** Pháo kích: `extra` = uid của đạn pháo, thêm "|wall" khi bắn vào lá tường thành của đối thủ. */
-export function catapultShell(extra: string | null | undefined): { ammo: string; wall: boolean } | null {
+/** Pháo kích: `extra` = uid của đạn pháo, thêm "|wall" khi bắn vào Gương phòng hộ của đối thủ, "|soul" khi bắn vào
+ *  lá Giải thoát linh hồn đang án ngữ (tường thành) của đối thủ. */
+export function catapultShell(extra: string | null | undefined): { ammo: string; wall: boolean; soul: boolean } | null {
   if (!extra) return null;
   const [ammo, mode] = extra.split("|");
-  return ammo ? { ammo, wall: mode === "wall" } : null;
+  return ammo ? { ammo, wall: mode === "wall", soul: mode === "soul" } : null;
 }
 
 /** Sát thương chuẩn của Pháo kích (chủ game 23/11): 65% máu HIỆN TẠI của quái làm đạn (làm tròn thường) + số sao của nó.
@@ -15424,6 +15476,7 @@ function castCatapult(state: Duel, side: Side, mon: FieldMon, targetUid: string 
   const target = targetUid ? them.field.find((unit) => unit?.uid === targetUid && unit.hp > 0) ?? null : null;
   if (targetUid && !target) return note(state, "Chọn một quái đối thủ.");
   if (shell.wall && them.mirror <= 0) return note(state, "Đối thủ không có lá tường thành.");
+  if (shell.soul && !them.soulWall) return note(state, "Đối thủ không có Giải thoát linh hồn trên sân.");
   const cost = CATAPULT_COST;
   const before = you.stars;
   const paid = payCost(you, cost);
@@ -15444,6 +15497,12 @@ function castCatapult(state: Duel, side: Side, mon: FieldMon, targetUid: string 
   } else if (shell.wall) {
     next = patch(next, foe, { ...next.players[foe], mirror: 0 });
     line = `${fieldName(mon)} dùng ${skill}: ${fieldName(ammo)} bay vào lá tường thành, phá huỷ nó.`;
+    to = `wall:${foe}`;
+  } else if (shell.soul) {
+    // Lá bị phá vào mộ chủ nó. Bên kia còn tường thì hiệu ứng vẫn còn (chủ game 08/12).
+    const owner = next.players[foe];
+    next = patch(next, foe, { ...owner, soulWall: undefined, spent: [...(owner.spent ?? []), RELEASE_CARD] });
+    line = `${fieldName(mon)} dùng ${skill}: ${fieldName(ammo)} bay vào Giải thoát linh hồn, phá huỷ nó.`;
     to = `wall:${foe}`;
   } else {
     const dealt = raw + charmDamage;
@@ -17202,7 +17261,7 @@ export const NEST_KINDS: ReadonlySet<string> = new Set([
 
 /** Số dấu ấn còn đặt thêm được: 6 ô thành trừ ô của lá tường thành (Gương phòng hộ), mỗi ô 2 ấn. */
 export function sigilRoom(player: Player): number {
-  const walls = (player.mirror > 0 ? 1 : 0) + (player.chaos ? 1 : 0);
+  const walls = (player.mirror > 0 ? 1 : 0) + (player.chaos ? 1 : 0) + (player.soulWall ? 1 : 0);
   return Math.max(0, (WALL_SLOTS - walls) * 2 - (player.sigils ?? 0));
 }
 

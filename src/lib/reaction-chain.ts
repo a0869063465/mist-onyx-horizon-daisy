@@ -222,7 +222,7 @@ function pendingLinks(duel: Duel, guardIcon: string | null, reflect: { id: strin
       const shell = shooter?.cardId === CATAPULT && pending.kind === "beam" ? catapultShell(pending.extra) : null;
       if (shooter && shell) {
         const foe = (1 - (sideOf(duel, pending.caster) ?? duel.turn)) as Side;
-        const aimEnd: FlowEnd = pending.target ? { uid: pending.target } : shell.wall ? { wall: foe } : { face: foe };
+        const aimEnd: FlowEnd = pending.target ? { uid: pending.target } : shell.wall || shell.soul ? { wall: foe } : { face: foe };
         return [link({ uid: shell.ammo }), link(aimEnd)];
       }
       // Mê hoặc của Harpie Lady (chủ game 25/11): dòng hồng tới quái địch bị kích động (`extra`), quái đó đánh (dòng đỏ, `charmOrb`).
