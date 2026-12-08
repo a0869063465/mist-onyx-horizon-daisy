@@ -1718,8 +1718,6 @@ const SPELL_FORMS: SpellCard[] = [{ ...SPELLS.find((card) => card.id === SPRING)
 /** Cards shown in the collection but not yet playable (rules not built): out of packs, out of decks. */
 /** Lá đã có luật nhưng chưa có tranh/giao diện: chưa vào gói, kho, album. Bảo hộ (chủ game 28/11): chờ tranh + hiệu ứng khiên phép. */
 export const WAITING_CARDS: ReadonlySet<string> = new Set<string>([
-  // Màn che phù thuỷ (chủ game 07/12): luật đã làm, chờ giao diện (Sonnet). Gỡ dòng này khi giao diện xong.
-  "man-che-phu-thuy",
   // Lá môi trường tạm ẩn (chủ game 03/12): chưa hoàn thiện, làm sau. Gỡ dòng này để bật lại.
   "bien-sau", "thao-nguyen", "dat-da", "nui", "rung-ram", "bong-toi", "cu-dia-may-moc", "thanh-dia-thien-su", "nui-dung-nham",
   // Nữ chúa điểu nhân + hoàn mỹ ẩn (chủ game 06/12, thang sao mới): sẽ làm lại dạng tiến hoá khác. Gỡ dòng này để bật lại.

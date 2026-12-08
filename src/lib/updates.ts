@@ -1345,6 +1345,7 @@ export const PENDING_NOTES: string[] = [
   "Icon khống chế và bất lợi trên quái thu nhỏ còn khoảng 80%, đỡ bấm nhầm vào lá.",
   "Rùa máy bắn đá: Pháo kích không còn tốn mana. Thêm skill Vo đá: tiêu hao 1 mana, tạo ra 1 Hộ vệ đá ở hàng trước, dùng được 1 lần mỗi lượt. Hộ vệ đá là quái thú 1 sao (công 0, thủ 1, thủ phép 1, máu 3), không nằm trong bộ bài.",
   "Rồng canh pháo đài giảm máu xuống 4. Lộ diện nay lật ngửa vĩnh viễn các quái thú trên tay đối thủ, kèm thông báo số quái, và nhường lượt như skill ngoài giao tranh. Hoả cầu giảm 2 thủ phép và gây 2 sát thương phép.",
+  "Thêm phép Màn che phù thuỷ (1 mana): khi quái thú địch tấn công người chơi, triệu hồi Nhà ảo thuật bóng tối từ tay hoặc xấp bài ra sân, lập tức dùng Quả cầu bóng tối miễn mana lên quái thú đó. Cần đủ sao. Nếu Nhà ảo thuật bóng tối đang ở mộ, dùng như phép ngoài giao tranh để lấy nó lại lên tay.",
 ];
 
 function remarkOf(notes: string[]) {
