@@ -9669,6 +9669,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     WARD_CARD,
     ...(state.step === "respond" && state.pending?.kind === "spell" && state.pending.corrode ? ["phan-nguyen"] : []),
     ...(state.step === "respond" ? [TRAP_CARD] : []),
+    SPIRIT_CARD,
   ]);
   if (!replay && card.id === "hoan-doi") {
     if (!canCastSwap(state, side)) {
@@ -9815,6 +9816,11 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     targetUid = picked;
     spellSource = picked;
   }
+  if (card.id === SPIRIT_CARD && !replay) {
+    const bad = spiritCheck(state, side, sourceUid, targetUid);
+    if (bad) return note(state, bad);
+    spellSource = targetUid;
+  }
   const turnsVirus = card.id === "phan-nguyen" && state.step === "respond";
   if (turnsVirus && !(state.pending?.kind === "spell" && state.pending.corrode && state.hold?.priority === side)) {
     return note(state, "Phản nguyền chỉ phản được Virus ăn mòn đang chờ.");
@@ -9922,6 +9928,11 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
   if (card.id === PRISM_CARD) {
     // Siêu tốc: nổ ngay; trong chuỗi thì đối thủ lại được đáp như sau mọi phép phản ứng.
     const done = castPrism(next, side, targetUid);
+    return done.step === "respond" ? keep(done) : done;
+  }
+  if (card.id === SPIRIT_CARD) {
+    // Nhắm quái địch bất kỳ: giữ mục tiêu gốc, không ai che được (như Huỷ diệt).
+    const done = castSpirit(next, side, sourceUid, targetUid);
     return done.step === "respond" ? keep(done) : done;
   }
   if (targetUid) targetUid = redirectCover(next.players[foe].field, targetUid);
@@ -15775,6 +15786,48 @@ function castKnife(state: Duel, aim: string | null): Duel {
 
 /** Bẫy thú (chủ game 20/11): phép nhanh 1 mana, tiêu diệt quái máu dưới 4 vừa triệu hồi hoặc phát động tấn công. */
 export const TRAP_CARD = "bay-thu";
+
+/**
+ * Linh thể (chủ game 08/12): phép phản ứng 0 mana. Dùng linh hồn của 1 quái thú đồng minh (quái đó chết, vào mộ, mọi
+ * hiệu ứng khi chết chạy như thường; hiến được mọi đồng minh còn sống), gây 5 sát thương chuẩn lên 1 quái địch bất kỳ
+ * (kể cả hàng sau, quái ẩn). Nổ ngay khi dùng như các phép phản ứng khác; giữ mục tiêu gốc, không bị che.
+ */
+export const SPIRIT_CARD = "linh-the";
+const SPIRIT_DAMAGE = 5;
+/** Quái đồng minh hiến được cho Linh thể. */
+export function spiritAllies(state: Duel, side: Side): string[] {
+  return state.players[side].field.flatMap((mon) => (mon && mon.hp > 0 ? [mon.uid] : []));
+}
+/** Quái địch Linh thể nhắm được. */
+export function spiritFoes(state: Duel, side: Side): string[] {
+  return state.players[(1 - side) as Side].field.flatMap((mon) => (mon && mon.hp > 0 ? [mon.uid] : []));
+}
+export function spiritReady(state: Duel, side: Side): boolean {
+  return spiritAllies(state, side).length > 0 && spiritFoes(state, side).length > 0;
+}
+function spiritCheck(state: Duel, side: Side, ally: string | null, foe: string | null): string | null {
+  if (!spiritReady(state, side)) return "Linh thể cần 1 quái đồng minh và 1 quái địch.";
+  if (!ally || !spiritAllies(state, side).includes(ally)) return "Chọn 1 quái thú đồng minh để dùng linh hồn.";
+  if (!foe || !spiritFoes(state, side).includes(foe)) return "Chọn 1 quái địch.";
+  return null;
+}
+function castSpirit(state: Duel, side: Side, allyUid: string | null, foeUid: string | null): Duel {
+  const mine = state.players[side];
+  const ally = allyUid ? mine.field.find((mon) => mon?.uid === allyUid && mon.hp > 0) ?? null : null;
+  if (!ally) return note(state, "Linh thể không còn quái đồng minh để dùng linh hồn.", "spell");
+  const allyName = shadeHidden(ally) || ally.lurk ? "quái thú ẩn mình" : cardOf(ally).name;
+  const field = mine.field.map((mon) => (mon?.uid === ally.uid ? { ...mon, hp: 0 } : mon)) as Player["field"];
+  let next = patch(state, side, dropDead({ ...mine, field }));
+  const where = foeUid ? ownerSide(next, foeUid) : null;
+  const victim = where === null ? null : next.players[where].field.find((mon) => mon?.uid === foeUid && mon.hp > 0) ?? null;
+  if (where === null || !victim) return note(next, `Linh thể dùng linh hồn của ${allyName}, nhưng không còn mục tiêu.`, "spell");
+  const owner = next.players[where];
+  const bits = shownTru(victim, SPIRIT_DAMAGE, owner.field);
+  const hit = owner.field.map((mon) => (mon?.uid === victim.uid ? trueDamage(mon, SPIRIT_DAMAGE, owner.field) : mon)) as Player["field"];
+  const name = shadeHidden(victim) || victim.lurk ? "quái thú ẩn mình" : cardOf(victim).name;
+  next = patch(next, where, dropDead({ ...owner, field: hit }));
+  return note(next, `Linh thể dùng linh hồn của ${allyName}, gây ${bits} sát thương chuẩn lên ${name}.`, "spell");
+}
 
 /** A monster dies outright (Huỷ diệt, Bẫy thú): no hp, def, shield or dodge counts; what happens on death runs as usual. */
 function slay(state: Duel, uid: string, line: string): Duel {
