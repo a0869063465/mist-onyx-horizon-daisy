@@ -935,6 +935,19 @@ export const MONSTERS: MonsterCard[] = [
     "hp": 1,
     "art": "te-giap-phi-thu",
     "since": "2026-12-04"
+  },
+  {
+    "id": "slime-hoi-sinh",
+    "name": "Slime hồi sinh",
+    "stars": 1,
+    "gems": 1,
+    "skill": "__**Thế mạng**__\nNội tại: Nó có thể chặn thay cho bất kỳ mục tiêu nào, kể cả quái hàng trước.\nNội tại: Mỗi đầu lượt của bạn, bạn phải trả số mana để duy trì tiếp nó trên sân bằng với số lần mà nó đã hồi sinh trước đó.",
+    "atk": 0,
+    "def": 0,
+    "mdef": 0,
+    "hp": 1,
+    "art": "slime-hoi-sinh",
+    "since": "2026-12-08"
   }
 ];
 

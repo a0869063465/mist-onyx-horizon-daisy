@@ -204,6 +204,10 @@ export type FieldMon = {
   phoenix?: number;
   /** Hồi sinh quái thú (chủ game 26/11): số lượt chung còn được ở trên sân; hết thì về mộ (`reviveTick`). */
   revive?: number;
+  /** Slime hồi sinh (chủ game 08/12): số lần đã hồi sinh = số mana phải trả mỗi đầu lượt của chủ để duy trì. */
+  slimeLives?: number;
+  /** Slime hồi sinh: đã trả duy trì trong lượt chung này (xoá khi hết lượt chung). */
+  slimeKept?: boolean;
   /** Quái dung hợp thiếu sao (chủ game 02/12): còn bao nhiêu vòng bị khoá (không tấn công, skill, chặn, Trả đòn). Về 0 thì
    *  vẫn khoá tới vòng chủ nó giữ token mới mở (`fuseRestTick`). Không phải khống chế: không chữ Cấm, không giải trừ. */
   fuseRest?: number;
@@ -1357,7 +1361,7 @@ function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
     ? { ...dodged, boom: { id: (before.boom?.id ?? 0) + 1, uids: [...new Set(booms.map((row) => row.uid))], to: Object.fromEntries(booms.flatMap((row) => (row.to ? [[row.uid, row.to] as const] : []))) } }
     : dodged;
   let after = settleMage(before, event, settleBoon(settleGrave(before, chaosCue(before, event, settlePlate(settleRage(settleImp(before, settleTome(before, settleDock(settleFoil(settleSigils(before, withHoly(before, settleRescue(before, settleDragonCards(settleDragon(before, settleKin(settleRhino(settleWileCards(settleBlockLock(settleBird(settleWit(before, wearStones(settleMult(before, markTraps(before, markRites(before, settleLurk(markLurk(before, settleDisarm(settleBox(settleHoly(flashed))), event)), event), event)))))))), event.kind === "end-turn"))))))))), event)))))));
-  after = settleHoof(before, event, tearKnives(settleSword(before, after)));
+  after = settleSlime(settleHoof(before, event, tearKnives(settleSword(before, after))));
   // Nội tại kích hoạt trong các bước settle* ở trên (Long thần hoàn đủ 3 sao…) cũng loé ngay trong việc này.
   after = withFlash(before, after);
   if (strikeEvent(before, event) && !after.struck) after = { ...after, struck: true };
@@ -3165,7 +3169,7 @@ export function cannotAct(mon: FieldMon | null | undefined): boolean {
 }
 
 function canIntercept(mon: FieldMon | null, committed = false): mon is FieldMon {
-  if (!mon || mon.noBlock || (mon.row === "back" && !flyer(mon)) || mon.cage || (mon.path ?? 0) > 0 || hexLocked(mon) || mon.fuseRest != null) return false;
+  if (!mon || mon.noBlock || (mon.row === "back" && !flyer(mon) && !slimeCover(mon)) || mon.cage || (mon.path ?? 0) > 0 || hexLocked(mon) || mon.fuseRest != null) return false;
   if ((held(mon) || mon.stun > 0) && !(committed && mon.guarding)) return false;
   if (!committed && mon.dim) return false;
   return true;
@@ -3659,7 +3663,7 @@ function lockIndex(player: Player, index: number): Player {
 
 function alive(field: Array<FieldMon | null>): Array<FieldMon | null> {
   // Bất khả xâm phạm: bị hạ (kể cả phép tiêu diệt) thì vẫn đứng đó, trở lại như lúc nhận.
-  return field.map((mon) => (mon && mon.hp > 0 ? mon : mon?.holy ? hallow(mon, true) : null));
+  return field.map((mon) => (mon && mon.hp > 0 ? mon : mon?.holy ? hallow(mon, true) : mon && slimeRises(mon) ? slimeRise(mon) : null));
 }
 
 function partnerId(id: string) {
@@ -4503,13 +4507,14 @@ function knackRun(state: Duel, uid: string, run: (from: Duel) => Duel): Duel | n
 function dueUpkeep(mon: FieldMon | null): mon is FieldMon {
   if (!mon || mon.hp <= 0) return false;
   if (mon.cardId === DEMON) return demonDue(mon);
+  if (mon.cardId === SLIME) return slimeUpkeep(mon) > 0 && !mon.slimeKept;
   return mon.cardId === "quai-thu-thien-su";
 }
 
 function nextUpkeep(field: Array<FieldMon | null>, except = ""): FieldMon | null {
   const demon = field.find((mon) => mon && mon.uid !== except && mon.hp > 0 && mon.cardId === DEMON && demonDue(mon));
   if (demon) return demon;
-  return field.find((mon) => mon && mon.uid !== except && mon.hp > 0 && mon.cardId === "quai-thu-thien-su") ?? null;
+  return field.find((mon) => mon && mon.uid !== except && mon.cardId !== DEMON && dueUpkeep(mon)) ?? null;
 }
 
 function scrubUpkeep(state: Duel): Duel {
@@ -7284,12 +7289,14 @@ function assignBlockCore(state: Duel, blockerUid: string, withSkill = false, bra
   if (slowWaiting(state)) return note(state, "Kỹ năng này không chặn được.");
   if (state.hold.breeze) return note(state, "Gió dịu đi đang chặn đòn này.");
   if (sureWaiting(state)) return note(state, `${spellCard((state.pending as { cardId: string }).cardId)?.name ?? "Phép này"} không chặn được.`);
+  // Slime hồi sinh (Thế mạng): chặn thay cho bất kỳ mục tiêu nào, kể cả quái hàng trước, đứng hàng sau vẫn chặn được.
+  const slimeAt = slimeCover(state.players[defender].field.find((mon) => mon?.uid === blockerUid));
   if (branch) {
     const hits = spreadHits(state);
     if (!hits || hits.length < 2) return note(state, "Chỉ chặn từng nhánh khi kỹ năng trúng nhiều mục tiêu.");
     if (!hits.includes(branch)) return note(state, "Nhánh này không trúng ai.");
     const flying = flyer(state.players[defender].field.find((mon) => mon?.uid === blockerUid) ?? null);
-    const covered = branch === `face:${defender}` || state.players[defender].field.some((mon) => mon?.uid === branch && (mon.row === "back" || flying));
+    const covered = branch === `face:${defender}` || state.players[defender].field.some((mon) => mon?.uid === branch && (mon.row === "back" || flying || slimeAt));
     if (!covered) return note(state, "Quái chỉ chặn đòn vào người chơi hoặc vào hàng sau.");
     if (state.players[defender].field.some((mon) => mon?.uid === branch && mon.noCover)) return note(state, "Quái này không được che chắn.");
     if (hits.includes(blockerUid)) return note(state, "Quái đang bị nhắm không chặn hộ được.");
@@ -7313,14 +7320,14 @@ function assignBlockCore(state: Duel, blockerUid: string, withSkill = false, bra
     const victim = aim ? state.players[defender].field.find((mon) => mon?.uid === aim) ?? null : null;
     if (!victim) return note(state, "Quái chỉ chặn đòn đánh vào người hoặc vào hàng sau.");
     if (victim.uid === blockerUid) return note(state, "Quái đang bị nhắm không chặn hộ được.");
-    if (victim.row !== "back" && !flyer(state.players[defender].field.find((mon) => mon?.uid === blockerUid) ?? null)) return note(state, "Đánh vào hàng trước thì không ai chặn hộ được.");
+    if (victim.row !== "back" && !slimeAt && !flyer(state.players[defender].field.find((mon) => mon?.uid === blockerUid) ?? null)) return note(state, "Đánh vào hàng trước thì không ai chặn hộ được.");
     if (victim.noCover) return note(state, "Quái này không được che chắn.");
   }
   const you = state.players[defender];
   const blocker = you.field.find((mon) => mon?.uid === blockerUid) ?? null;
   // Phi thú (chủ game 04/12): Tê giáp phi thú đứng hàng sau vẫn bay đỡ cho quái đồng minh (đứng yên ô cũ), không đỡ cho người chơi.
   const toFace = faceShot || pending?.kind === "face" || Boolean(branch?.startsWith("face:"));
-  if (blocker?.row === "back" && (toFace || !flyer(blocker))) return note(state, "Quái hàng sau không chặn được.");
+  if (blocker?.row === "back" && !slimeAt && (toFace || !flyer(blocker))) return note(state, "Quái hàng sau không chặn được.");
   if (!blocker || blocker.dim || blocker.cardId === "chan-ken" || held(blocker) || hexLocked(blocker) || blocker.noBlock || (blocker.path ?? 0) > 0) return note(state, "Quái này không chặn được");
   const barred = keywordBarred(state, defender, blocker);
   if (barred) return note(state, barred);
@@ -10921,7 +10928,11 @@ function pactTick(state: Duel): Duel {
 function pactAsk(state: Duel): Duel {
   if (state.upkeep || state.winner !== null || state.step !== "main") return state;
   const due = state.players[state.turn].field.find((mon) => mon && mon.hp > 0 && mon.cardId === DEMON && demonDue(mon));
-  if (!due) return state;
+  if (!due) {
+    // Slime hồi sinh: bên không mở vòng trả duy trì lúc nhận lượt đầu tiên của lượt chung.
+    const slime = state.players[state.turn].field.find((mon) => mon?.cardId === SLIME && dueUpkeep(mon));
+    return slime ? note({ ...state, upkeep: slime.uid }, `${cardOf(slime).name} cần duy trì: ${slimeUpkeep(slime)} mana, hoặc vào mộ.`) : state;
+  }
   return note({ ...state, upkeep: due.uid }, `${cardOf(due).name} cần ký lại khế ước: ${PACT_MANA} mana và ${PACT_HP} máu, hoặc về tay.`);
 }
 
@@ -14581,6 +14592,7 @@ function endTurnCore(state: Duel): Duel {
         noCover: undefined,
         fairyShot: undefined,
         seized: undefined,
+        slimeKept: undefined,
       };
       if (mon.hp > 0 && (mon.fed ?? 0) > 0 && ((mon.path ?? 0) > 0 || mon.cardId === "chien-binh-huyen-thoai")) vowHeals.push({ uid: mon.uid, n: mon.fed ?? 0 });
       return settleGuard(settleVow(next));
@@ -14646,6 +14658,7 @@ function endTurnCore(state: Duel): Duel {
         tempGuard: 0,
         noCover: undefined,
         fairyShot: undefined,
+        slimeKept: undefined,
       });
       if (mon.hp > 0 && (mon.fed ?? 0) > 0 && ((mon.path ?? 0) > 0 || mon.cardId === "chien-binh-huyen-thoai")) vowHeals.push({ uid: mon.uid, n: mon.fed ?? 0 });
       return freeCage(settleGuard(settleVow(faded)));
@@ -14815,6 +14828,13 @@ export function answerGemWarn(state: Duel): Duel {
   );
 }
 
+/** Số mana bảng duy trì đang hỏi (Slime hồi sinh: số lần đã hồi sinh; quái khác: 1). */
+export function upkeepCost(state: Duel): number {
+  const mon = state.upkeep ? state.players[state.turn].field.find((unit) => unit?.uid === state.upkeep) ?? null : null;
+  if (mon?.cardId === SLIME) return slimeUpkeep(mon);
+  return mon?.cardId === DEMON ? PACT_MANA : 1;
+}
+
 export function answerUpkeep(state: Duel, keepIt: boolean): Duel {
   const next = answerUpkeepCore(state, keepIt);
   if (next === state) return next;
@@ -14850,13 +14870,15 @@ function answerUpkeepCore(state: Duel, keepIt: boolean): Duel {
     const why = !keepIt ? "" : you.hp <= PACT_HP ? `Không đủ máu. ` : `Không đủ ${PACT_MANA} mana. `;
     return note(next, paidMana ? `${name} ký lại khế ước: mất ${PACT_MANA} mana và ${PACT_HP} máu.` : `${why}${name} về tay.`);
   }
-  const paid = keepIt ? pay(you, 1) : null;
+  const cost = mon.cardId === SLIME ? slimeUpkeep(mon) : 1;
+  const paid0 = keepIt ? pay(you, cost) : null;
+  const paid = paid0 && mon.cardId === SLIME ? { ...paid0, field: paid0.field.map((unit) => (unit?.uid === uid ? { ...unit, slimeKept: true } : unit)) } : paid0;
   const player = paid ?? { ...you, field: you.field.map((unit) => (unit?.uid === uid ? null : unit)) };
   let next = patch(scrubbed, side, player);
   const another = nextUpkeep(next.players[side].field, uid);
   next = { ...next, upkeep: another?.uid ?? null };
   const kept = mon.cardId === "quai-thu-thien-su" ? `${name} được cầu nguyện` : `${name} được duy trì`;
-  return note(next, paid ? kept : keepIt ? `Không đủ 1 mana. ${name} rời sân` : `${name} rời sân`);
+  return note(next, paid ? kept : keepIt ? `Không đủ ${cost} mana. ${name} rời sân` : `${name} rời sân`);
 }
 
 export function primeKnight(state: Duel, uid: string, picks: Array<"atk" | "def" | "hp">): Duel {
@@ -15114,7 +15136,7 @@ export function aiAnswerAsk(state: Duel): Duel | null {
   }
   if (state.gemWarn === 1 && state.turn === 1 && state.step === "main") return withLive(answerGemWarn(state));
   if (state.gemCap === 1 && state.turn === 1 && state.step === "main") return withLive(answerGemCap(state, true));
-  if (state.upkeep && state.turn === 1 && state.step === "main") return withLive(answerUpkeep(state, state.players[1].orb >= 1));
+  if (state.upkeep && state.turn === 1 && state.step === "main") return withLive(answerUpkeep(state, state.players[1].orb >= upkeepCost(state)));
   if (state.preyAsk && state.turn === 1 && state.step === "main") return withLive(answerPrey(state, true));
   if (state.lurkAsk?.side === 1) {
     const best = lurkChoices(state, 1)
@@ -19234,6 +19256,87 @@ const PLATE_GAIN = 2;
 
 function flyer(mon: FieldMon | null | undefined): boolean {
   return Boolean(mon && mon.cardId === PLATE_BEAST && mon.hp > 0 && !passiveOff(mon));
+}
+
+/**
+ * Slime hồi sinh (chủ game 08/12), skill Thế mạng gồm 2 nội tại:
+ * - Tự động chặn thay (người chơi không kéo) cho bất kỳ mục tiêu nào bị đòn nhắm: người chơi, quái hàng sau, kể cả quái hàng
+ *   trước; Slime đứng hàng sau vẫn chặn được. Chặn như chặn thường (mỗi lượt một lần, đã hành động thì không chặn).
+ * - Chết thì hồi sinh ngay tại ô cũ (đúng hàng) với chỉ số gốc; số lần hồi sinh cộng dồn. Mỗi đầu lượt của chủ phải trả mana
+ *   bằng số lần đã hồi sinh để duy trì (bảng duy trì như Quái thú thiên sứ); không trả hoặc không đủ thì vào mộ.
+ * Claude tự hiểu (CHỜ chủ game): Giải giới chỉ tắt phần chặn thay; đang bị Tẩy não, ở sân đối thủ, hay đang ở sân nhờ Hồi sinh
+ * quái thú thì chết là mất như luật chung; skill lan nhiều nhánh thì không tự chặn (vẫn chặn tay từng nhánh); hồi sinh ra uid
+ * mới (tính là đã bị hạ), giữ trạng thái đã hành động của lượt đó.
+ */
+export const SLIME = "slime-hoi-sinh";
+
+function slimeCover(mon: FieldMon | null | undefined): boolean {
+  return Boolean(mon && mon.cardId === SLIME && mon.hp > 0 && !passiveOff(mon));
+}
+
+function slimeRises(mon: FieldMon): boolean {
+  return mon.cardId === SLIME && !mon.mind && mon.abroad === undefined && !mon.revive && Boolean(monsterCard(SLIME));
+}
+
+/** Slime vừa chết đứng dậy tại chỗ: chỉ số gốc, sạch trạng thái, đếm thêm 1 lần hồi sinh. */
+function slimeRise(mon: FieldMon): FieldMon {
+  const card = monsterCard(SLIME)!;
+  const lives = (mon.slimeLives ?? 0) + 1;
+  const base = mon.uid.replace(/-r\d+$/, "");
+  return {
+    uid: `${base}-r${lives}`,
+    cardId: SLIME,
+    hp: card.hp,
+    maxHp: card.hp,
+    atk: card.atk,
+    def: card.def,
+    mdef: card.mdef,
+    dim: mon.dim,
+    blocksLeft: 1,
+    stun: 0,
+    stance: "attack",
+    stanceUsed: false,
+    bleed: 0,
+    curse: false,
+    vulnerable: 0,
+    noBlock: false,
+    charge: 0,
+    held: false,
+    copy: mon.copy,
+    level: 1,
+    ...(mon.row ? { row: mon.row } : {}),
+    ...(mon.fake ? { fake: true } : {}),
+    ...(mon.slimeKept ? { slimeKept: true } : {}),
+    slimeLives: lives,
+  };
+}
+
+/** Mana Slime cần để ở lại sân đầu lượt này (0 thì không cần hỏi). */
+export function slimeUpkeep(mon: FieldMon | null | undefined): number {
+  return mon && mon.cardId === SLIME && mon.hp > 0 ? mon.slimeLives ?? 0 : 0;
+}
+
+/** Ô chặn đang mở cho bên phòng thủ mà chưa ai chặn: Slime còn chặn được thì tự nhận chặn. */
+function settleSlime(state: Duel): Duel {
+  const hold = state.hold;
+  if (state.winner !== null || state.step !== "respond" || !hold || hold.stage || hold.blocker || hold.covers?.length) return state;
+  const defender = (1 - state.turn) as Side;
+  if (hold.priority !== defender) return state;
+  const pending = state.pending;
+  if (!pending || (pending.kind !== "melee" && pending.kind !== "face" && pending.kind !== "beam" && pending.kind !== "gnaw-skill")) return state;
+  const hits = spreadHits(state);
+  if (hits && hits.length > 1) return state;
+  const aim = pending.kind === "melee" ? pending.defender : pending.kind === "face" ? null : pending.target;
+  for (const mon of state.players[defender].field) {
+    if (!slimeCover(mon) || mon!.uid === aim) continue;
+    const next = assignBlockCore(state, mon!.uid);
+    if (next.hold?.blocker !== mon!.uid) continue;
+    // Dòng "… sẽ chặn." của chặn thường đổi thành dòng của Thế mạng.
+    const said = `${cardOf(mon!).name} sẽ chặn.`;
+    const line = `${cardOf(mon!).name} tự lao ra chặn thay (Thế mạng).`;
+    return { ...next, log: next.log.map((row) => row.replace(said, line)), live: next.live.replace(said, line) };
+  }
+  return state;
 }
 
 /** Flow đang chờ có gây sát thương không: đánh tay, skill gây sát thương, phép nhóm Sát thương. */
