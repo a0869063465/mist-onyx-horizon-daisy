@@ -5,6 +5,7 @@ import {
   GATE_CARD,
   FAKE_SPELLS,
   KNIFE_CARD,
+  HEX_CARD,
   isStill,
   monsterCard,
   spellCard,
@@ -607,6 +608,8 @@ export type Duel = {
   rescueAsk?: Array<{ side: Side; uid: string; picks: string[] }> | null;
   /** Gọi bầy: chủ Sangan chọn một lá trên tay để bỏ. */
   sanganAsk?: { side: Side; uid: string } | null;
+  /** Hắc thuật ma trận (chủ game 08/12): chủ lá chọn 1 phép (id lá) trong `picks` lấy từ bộ lên tay. */
+  hexAsk?: { side: Side; picks: string[] } | null;
   /** Tay tối đa 7 lá (chủ game 27/11): chỉ trận Vs Máy / online (không Test, Hướng dẫn, Thực chiến). */
   handCap?: boolean;
   /** Hết vòng mà tay quá 7 lá: mỗi câu là 1 bên phải chọn `n` lá để bỏ, hỏi lần lượt. */
@@ -4372,6 +4375,7 @@ function settled(state: Duel): boolean {
     !state.rescueAsk?.length &&
     !state.trimAsk?.length &&
     !state.sanganAsk &&
+    !state.hexAsk &&
     !state.clockAsk &&
     !state.preyAsk &&
     !state.reel &&
@@ -4396,7 +4400,7 @@ function yieldTurn(state: Duel): Duel {
 
 /** Xong hẳn, chỉ còn câu hỏi Giảo hoạt hoặc tiến hoá của Harpie Lady đang chờ. */
 function birdWaits(state: Duel): boolean {
-  return Boolean(state.wileAsk?.length || state.dragonAsk?.length || state.rescueAsk?.length || state.birdAsk || state.rhinoAsk || state.sanganAsk || state.echo || state.last) && settled({ ...state, wileAsk: null, dragonAsk: null, rescueAsk: null, birdAsk: null, rhinoAsk: null, sanganAsk: null, echo: null, last: null });
+  return Boolean(state.wileAsk?.length || state.dragonAsk?.length || state.rescueAsk?.length || state.birdAsk || state.rhinoAsk || state.sanganAsk || state.hexAsk || state.echo || state.last) && settled({ ...state, wileAsk: null, dragonAsk: null, rescueAsk: null, birdAsk: null, rhinoAsk: null, sanganAsk: null, hexAsk: null, echo: null, last: null });
 }
 
 /** Trả lời xong câu hỏi của Harpie Lady: việc trước đó lẽ ra nhường quyền thì giờ nhường. */
@@ -9564,6 +9568,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
   if (isHeart(card.id)) return castHeart(state, side, handIndex, targetUid, replay, card.id);
   if (card.id === MEMORY_CARD) return castMemory(state, side, handIndex, targetUid, replay);
   if (card.id === EYE_CARD) return castEye(state, side, handIndex, replay);
+  if (card.id === HEX_CARD) return castHex(state, side, handIndex, replay);
   if (!replay && card.id === "hap-thu-ma-phap" && state.pending?.kind !== "spell" && state.pending?.kind !== "lash" && !chargedWhip(state) && !slowWaiting(state) && !eatFor(state, side)) {
     return note(state, "Chỉ hấp thu được lá phép đang thi triển.");
   }
@@ -9650,7 +9655,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
   // Ngàn đao (chủ game 07/12): chỉ dùng khi Nhà ảo thuật bóng tối của chủ lá còn sống trên sân; nhắm 1 quái địch, giữ
   // mục tiêu gốc như Huỷ diệt để không ai chặn hay che được.
   if (card.id === KNIFE_CARD && !replay) {
-    if (!knifeMage(state, side)) return note(state, "Ngàn đao chỉ dùng được khi Nhà ảo thuật bóng tối của bạn còn trên sân.");
+    if (!knifeMage(state, side)) return note(state, "Ngàn lưỡi dao chỉ dùng được khi Nhà ảo thuật bóng tối của bạn còn trên sân.");
     const picked = targetUid ? state.players[foe].field.find((mon) => mon?.uid === targetUid && mon.hp > 0) ?? null : null;
     if (!picked) return note(state, "Chọn một quái đối thủ.");
     spellSource = picked.uid;
@@ -14821,6 +14826,7 @@ export function aiAnswerAsk(state: Duel): Duel | null {
   if (state.wileAsk?.[0]?.side === 1) return withLive(answerWile(state, aiWilePick(state, state.wileAsk[0])));
   if (state.dragonAsk?.[0]?.side === 1) return withLive(answerDragon(state, aiDragonPick(state, state.dragonAsk[0])));
   if (state.rescueAsk?.[0]?.side === 1) return withLive(answerRescue(state, aiRescuePick(state, state.rescueAsk[0])));
+  if (state.hexAsk?.side === 1) return withLive(answerHex(state, aiHexPick(state.hexAsk.picks)));
   if (state.birdAsk && state.players[1].field.some((mon) => mon?.uid === state.birdAsk?.uid)) return withLive(evolveBird(state, "nu-chua-dieu-nhan"));
   if (state.rhinoAsk?.side === 1) return withLive(answerRhino(state));
   if (state.clockAsk?.side === 1) return withLive(chooseClock(state, CLOCK_FIERCE));
@@ -15484,12 +15490,12 @@ function tearKnives(state: Duel): Duel {
 function castKnife(state: Duel, aim: string | null): Duel {
   const where = aim === null ? null : ownerSide(state, aim);
   const victim = where === null ? null : state.players[where].field.find((mon) => mon?.uid === aim && mon.hp > 0) ?? null;
-  if (where === null || !victim) return note(state, "Ngàn đao không còn mục tiêu.", "spell");
+  if (where === null || !victim) return note(state, "Ngàn lưỡi dao không còn mục tiêu.", "spell");
   const owner = state.players[where];
   const bits = shownTru(victim, KNIFE_DAMAGE, owner.field);
   const field = owner.field.map((mon) => (mon?.uid === victim.uid ? trueDamage(mon, KNIFE_DAMAGE, owner.field) : mon)) as Player["field"];
   const name = shadeHidden(victim) ? "quái thú ẩn mình" : cardOf(victim).name;
-  return note(patch(state, where, dropDead({ ...owner, field })), `Ngàn đao gây ${bits} sát thương chuẩn lên ${name}.`, "spell");
+  return note(patch(state, where, dropDead({ ...owner, field })), `Ngàn lưỡi dao gây ${bits} sát thương chuẩn lên ${name}.`, "spell");
 }
 
 /** Bẫy thú (chủ game 20/11): phép nhanh 1 mana, tiêu diệt quái máu dưới 4 vừa triệu hồi hoặc phát động tấn công. */
@@ -18089,6 +18095,106 @@ function castEye(state: Duel, side: Side, handIndex: number, replay: boolean): D
 }
 
 /**
+ * Hắc thuật ma trận (chủ game 08/12): lá ngoài bộ do Hắc pháp sư tạo, phép ngoài giao tranh 1 mana (chỉ lượt chính của mình,
+ * không chuỗi). Dùng xong: xoá hẳn 1 lá mạnh nhất trên tay đối thủ (không vào mộ, hiệu ứng bỏ bài như Sangan, cả hai bên
+ * thấy lá nào), rồi chủ lá chọn 1 trong tối đa 6 phép lấy ngẫu nhiên trong bộ bài lên tay. Đối thủ hết bài hoặc bộ hết phép
+ * thì vẫn dùng được, chỉ làm phần còn lại.
+ * Mạnh nhất theo nhóm (chủ game): quái ≥6 sao + phép ≥3 mana > quái 5 sao + phép 2 mana > quái 4 sao + phép 1 mana >
+ * quái 3 sao + phép 0 mana > quái 1–2 sao. Cùng nhóm thì ưu tiên quái, vẫn bằng thì ngẫu nhiên.
+ * Claude tự hiểu (CHỜ): 6 phép là 6 loại khác nhau (không trùng tên); phép được chọn rời xấp, các phép còn lại ở nguyên xấp
+ * (không xáo); hết giờ thì lấy ngẫu nhiên.
+ */
+export const HEX_PICKS = 6;
+
+/** Nhóm mạnh của 1 lá trên tay: 1 là mạnh nhất. */
+function hexTier(pick: string, player: Player): number {
+  const at = /^([rs]):(\d+)$/.exec(pick);
+  if (!at) return 9;
+  if (at[1] === "r") {
+    const held = player.reserve[Number(at[2])];
+    const stars = held ? cardStars(held.id, held.saved?.level ?? 1) : 0;
+    return stars >= 6 ? 1 : stars === 5 ? 2 : stars === 4 ? 3 : stars === 3 ? 4 : 5;
+  }
+  const gems = spellCard(player.hand[Number(at[2])] ?? "")?.gems ?? 0;
+  return gems >= 3 ? 1 : gems === 2 ? 2 : gems === 1 ? 3 : 4;
+}
+
+/** Lá mạnh nhất trên tay (dạng "r:i" / "s:i"), null nếu tay trống. */
+export function hexVictim(player: Player): string | null {
+  const picks = handPicks(player);
+  if (!picks.length) return null;
+  const best = Math.min(...picks.map((pick) => hexTier(pick, player)));
+  const top = picks.filter((pick) => hexTier(pick, player) === best);
+  const monsters = top.filter((pick) => pick.startsWith("r:"));
+  const pool = monsters.length ? monsters : top;
+  return pool[Math.floor(Math.random() * pool.length)]!;
+}
+
+/** Tối đa 6 loại phép ngẫu nhiên còn trong bộ bài. */
+function hexDraw(player: Player): string[] {
+  return shuffle([...new Set(player.spellDeck)]).slice(0, HEX_PICKS);
+}
+
+function castHex(state: Duel, side: Side, handIndex: number, replay: boolean): Duel {
+  const player = state.players[side];
+  const card = spellCard(HEX_CARD)!;
+  if (replay) return patch(state, side, dropHandCard(player, handIndex));
+  if (state.step !== "main" || state.turn !== side || state.hold || state.pending) return note(state, `${card.name} là phép ngoài giao tranh, chỉ dùng ở lượt chính của bạn.`);
+  const waiting = needUpkeep(state);
+  if (waiting) return waiting;
+  const before = player.stars;
+  const tolled = Boolean(player.tolls?.[handIndex]);
+  const bill = playBill(card.gems, tolled, player.orb, player.flask);
+  if (bill) return note(state, bill);
+  const paid = payPlayed(player, card.gems, tolled);
+  if (!paid) return note(state, `Cần ${card.gems} gem.`);
+  const dropped = dropHandCard(paid, handIndex);
+  const you: Player = { ...dropped, spent: [...(dropped.spent ?? []), card.id] };
+  let next = pingStars(patch({ ...state, seq: state.seq + 1 }, side, you), side, before, you.stars);
+  const foe = (1 - side) as Side;
+  const enemy = next.players[foe];
+  const victim = hexVictim(enemy);
+  let erased = "";
+  if (victim) {
+    const id = pickCard(enemy, victim);
+    const left = dropPick(enemy, victim);
+    if (left) {
+      erased = (monsterCard(id) ?? spellCard(id))?.name ?? "1 lá";
+      const seq = next.seq + 1;
+      // Xoá hẳn: không thêm vào mộ (`spent`), chỉ chạy hiệu ứng bỏ bài.
+      next = patch({ ...next, seq, discard: { id: seq, drops: [{ side: foe, at: victim, card: id }] } }, foe, trimShown(left));
+    }
+  }
+  const picks = hexDraw(next.players[side]);
+  const wipe = erased ? ` Xoá ${erased} trên tay ${sideName(foe).toLowerCase()}.` : ` Tay ${sideName(foe).toLowerCase()} không còn lá để xoá.`;
+  const pickLine = picks.length ? ` ${sideName(side)} chọn 1 phép trong bộ bài lên tay.` : " Bộ bài không còn phép để chọn.";
+  next = note(next, `Hắc thuật ma trận:${wipe}${pickLine}`, "spell");
+  return picks.length ? { ...next, hexAsk: { side, picks } } : next;
+}
+
+/** Trả lời Hắc thuật ma trận: `cardId` là phép chọn; null hoặc không hợp lệ (hết giờ) thì lấy ngẫu nhiên. */
+export function answerHex(state: Duel, cardId: string | null): Duel {
+  const ask = state.hexAsk;
+  if (!ask) return state;
+  let next: Duel = { ...state, hexAsk: null };
+  const player = next.players[ask.side];
+  const live = ask.picks.filter((id) => player.spellDeck.includes(id));
+  if (!live.length) return payYield(note(next, "Hắc thuật ma trận: phép đó không còn trong bộ bài.", "info"));
+  const pick = cardId && live.includes(cardId) ? cardId : live[Math.floor(Math.random() * live.length)]!;
+  const at = player.spellDeck.indexOf(pick);
+  const tax = player.spellTax ?? [];
+  const spellTax = player.spellTax ? tax.filter((_, index) => index !== at) : undefined;
+  const you = syncOrder({ ...player, spellDeck: player.spellDeck.filter((_, index) => index !== at), spellTax, hand: [...player.hand, pick], tolls: [...handTolls(player), Boolean(tax[at])] });
+  next = patch(next, ask.side, you);
+  return payYield(note(next, `Hắc thuật ma trận: ${sideName(ask.side)} lấy 1 phép từ bộ bài lên tay.`, "heal"));
+}
+
+/** Máy chọn phép tốn nhiều mana nhất (tạm, phần máy làm sau). */
+function aiHexPick(picks: string[]): string | null {
+  return [...picks].sort((a, b) => (spellCard(b)?.gems ?? 0) - (spellCard(a)?.gems ?? 0))[0] ?? null;
+}
+
+/**
  * Trái tim của thiên sứ (chủ game 29/11): siêu tốc 1 mana, 1 quái đồng minh. Giải trừ mọi khống chế và trạng thái bất
  * lợi (như Mưa ma thuật; lá đứng yên vẫn đứng yên), hồi đầy máu. Nếu nó đang bị nhắm (đòn đánh thường, skill hoặc phép)
  * thì Bất khả xâm phạm tới hết chuỗi: mọi đòn vẫn xảy ra nhưng nó không chịu gì (sát thương mọi loại, hiệu ứng, phép
@@ -18857,7 +18963,7 @@ function gateTick(state: Duel): Duel {
  */
 export const MAGE_TURNS = 3;
 export const MAGE_HAND = 2;
-const MAGE_POOL = ["hop-ma-thuat", "ong-ma-phap", "ngan-dao", "hac-thuat-cong-kich", "linh-hon-bat-diet"];
+const MAGE_POOL = ["hop-ma-thuat", "ong-ma-phap", "ngan-dao", "hac-thuat-cong-kich", HEX_CARD, "mu-ma-phap", "bi-kip-ma-thuat", "linh-hon-bat-diet"];
 
 function magePool(): string[] {
   return MAGE_POOL.filter((id) => Boolean(spellCard(id)));

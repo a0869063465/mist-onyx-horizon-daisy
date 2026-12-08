@@ -1716,13 +1716,20 @@ for (const card of [...SPELLS, ...WILE_SPELLS, ...DRAGON_SPELLS, ...GATE_SPELLS]
 /** Ngàn đao (chủ game 07/12): lá ngoài bộ, do Nhà ảo thuật bóng tối tạo, chỉ nó dùng. Cách tạo chủ game sẽ gửi sau. Chữ = chữ chủ game. */
 export const KNIFE_CARD = "ngan-dao";
 const KNIFE_SPELLS: SpellCard[] = [
-  { id: KNIFE_CARD, name: "Ngàn đao", gems: 1, effect: "Phép chậm 1 mana\nGây 6 sát thương chuẩn lên 1 quái thú", picture: "spell:ngan-dao" },
+  { id: KNIFE_CARD, name: "Ngàn lưỡi dao", gems: 1, effect: "Phép chậm 1 mana\nGây 6 sát thương chuẩn lên 1 quái thú", picture: "spell:ngan-dao" },
   // Linh hồn bất diệt (chủ game 08/12): như Trái tim của thiên sứ, chỉ dùng lên Nhà ảo thuật bóng tối; do Hắc pháp sư tạo. Chữ = chữ chủ game duyệt.
   { id: "linh-hon-bat-diet", name: "Linh hồn bất diệt", gems: 0, effect: "Siêu tốc 0 mana\nGiải trừ mọi khống chế và trạng thái bất lợi, hồi đầy máu cho Nhà ảo thuật bóng tối.\nNếu Nhà ảo thuật bóng tối đang bị nhắm đến, ban khả năng \"Bất khả xâm phạm\" cho nó, đến khi kết thúc hàng chờ.", picture: "spell:linh-hon-bat-diet" },
 ];
 for (const card of KNIFE_SPELLS) card.effect = stripSpeedHead(card.effect);
 
-const SPELL_FORMS: SpellCard[] = [{ ...SPELLS.find((card) => card.id === SPRING)!, id: SPRING_WORN }, { ...SPELLS.find((card) => card.id === TOME)!, id: TOME_WORN }, ...WILE_SPELLS, ...DRAGON_SPELLS, ...GATE_SPELLS, ...KNIFE_SPELLS];
+/** Hắc thuật ma trận (chủ game 08/12): lá ngoài bộ, do Hắc pháp sư của Nhà ảo thuật bóng tối tạo. Chữ = chữ chủ game. */
+export const HEX_CARD = "hac-thuat-ma-tran";
+const HEX_SPELLS: SpellCard[] = [
+  { id: HEX_CARD, name: "Hắc thuật ma trận", gems: 1, effect: "Phép ngoài giao tranh 1 mana\nChọn 1 ma pháp lên tay. Đồng thời xoá 1 lá bài mạnh nhất trên tay đối thủ.\n\nLưu ý: Chọn 1 trong tối đa 6 phép lấy ngẫu nhiên trong bộ.\nLá mạnh nhất có thể cả phép hoặc quái.", picture: "spell:hac-thuat-ma-tran" },
+];
+for (const card of HEX_SPELLS) card.effect = stripSpeedHead(card.effect);
+
+const SPELL_FORMS: SpellCard[] = [{ ...SPELLS.find((card) => card.id === SPRING)!, id: SPRING_WORN }, { ...SPELLS.find((card) => card.id === TOME)!, id: TOME_WORN }, ...WILE_SPELLS, ...DRAGON_SPELLS, ...GATE_SPELLS, ...KNIFE_SPELLS, ...HEX_SPELLS];
 
 /** Cards shown in the collection but not yet playable (rules not built): out of packs, out of decks. */
 /** Lá đã có luật nhưng chưa có tranh/giao diện: chưa vào gói, kho, album. Bảo hộ (chủ game 28/11): chờ tranh + hiệu ứng khiên phép. */
