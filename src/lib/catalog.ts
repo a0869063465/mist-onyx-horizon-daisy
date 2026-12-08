@@ -115,8 +115,8 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Hắc ám kỵ sĩ Gaia",
     "stars": 5,
     "gems": 1,
-    "skill": "__**Kỵ pháp: \n**__Khi giáp lá cà, Ta được nhận +3 công, +2 thủ, hoặc +2 máu tối đa.\n\nNếu đối thủ có công cao hơn hoặc là quái 5 sao trở lên, chiến ý sẽ cho phép ta được thêm 1 lựa chọn.\n\n__**Hiến tế:**__ (1 mana)\n- Hắc ám kỵ sĩ Gaia đi qua con đường hỗn mang trong 5 lượt, hiến tế linh hồn (công và phòng ngự về 0 và không thể hành động)\n- Mỗi quái thú 1 sao triệu hồi trong khoãng thời gian này làm mồi cho hiến tế, Tăng 1 điểm phòng ngự của Hắc ám kỵ sĩ Gaia, và khả năng hồi 1 máu cuối lượt đấu.\n-Sau khi băng qua hỗn mang, linh hồn kỵ sĩ quay về, tiến hoá thể xác, giải mọi trạng thái bất lợi và hồi đầy máu. Hoá thành Chiến binh huyền thoại.",
-    "atk": 4,
+    "skill": "__**Thương xuyên phá:**__\nTa đâm mũi thương xuyên thủng phòng ngự của kẻ địch, loại bỏ thủ của chúng, tăng cho công của ta. Đồng thời hồi lại máu bằng 50% sát thương gây ra.\n\n__**Vó ngựa huỷ diệt:**__\nTa không thể tấn công bình thường, mà tấn công thông qua lá phép tạo trên tay mỗi lượt.\nLưu ý: các lá vó ngựa huỷ diệt tạo ra sau sẽ biến mất nếu bạn không tấn công ngay.\n\n__**Hiến tế:**__ (0 mana)\n• Gaia đi qua con đường hỗn mang trong 5 lượt. Nó hiến tế linh hồn: công và phòng ngự về 0, và không thể hành động.\n• Đưa tất cả quái 1 sao từ sân và trong bộ về tay (tối đa 4 lá), mỗi 1 quái 1 sao triệu hồi trong thời gian này làm mồi cho hiến tế: Gaia tăng 1 phòng ngự và hồi 1 máu cuối lượt đấu.\n• Sau khi băng qua hỗn mang, linh hồn quay về, tiến hoá thể xác, giải mọi trạng thái bất lợi và hồi đầy máu. Nó hoá thành Chiến binh huyền thoại.",
+    "atk": 3,
     "def": 1,
     "mdef": 1,
     "hp": 7,
@@ -1148,7 +1148,7 @@ export const FORMS: MonsterCard[] = [
     "name": "Chiến binh huyền thoại",
     "stars": 7,
     "gems": 0,
-    "skill": "__**Chiến sư:**__\nTôi nhận +3 công, +2 thủ và +2 máu tối đa trong chiến đấu.\n\n__**Bền bỉ:\n**__Giữ buff Hiến Tế. Mỗi quái đã hiến tế cộng cho tôi 1 công 1 phòng ngự 1 máu và khả năng hồi 1 máu mỗi cuối lượt.",
+    "skill": "__**Chiến sư:**__\nTôi nhận +3 công, +2 thủ, +2 thủ phép và +2 máu tối đa trong chiến đấu.\n\n__**Bền bỉ:\n**__Giữ buff Hiến Tế. Mỗi quái đã hiến tế cộng cho tôi 1 công 1 phòng ngự 1 máu và khả năng hồi 1 máu mỗi cuối lượt.",
     "atk": 2,
     "def": 0,
     "mdef": 0,
@@ -1729,7 +1729,16 @@ const HEX_SPELLS: SpellCard[] = [
 ];
 for (const card of HEX_SPELLS) card.effect = stripSpeedHead(card.effect);
 
-const SPELL_FORMS: SpellCard[] = [{ ...SPELLS.find((card) => card.id === SPRING)!, id: SPRING_WORN }, { ...SPELLS.find((card) => card.id === TOME)!, id: TOME_WORN }, ...WILE_SPELLS, ...DRAGON_SPELLS, ...GATE_SPELLS, ...KNIFE_SPELLS, ...HEX_SPELLS];
+/**
+ * Vó ngựa huỷ diệt (chủ game 08/12): lá ngoài bộ do Hắc ám kỵ sĩ Gaia tạo trên tay mỗi lượt chung (siêu tốc 0 mana; tạo
+ * ở lượt đối thủ thì 1 mana), hạ được kẻ địch thì tạo thêm 1 lá (phản ứng 1 mana, không dùng ngay thì mất). Chữ = chữ chủ game.
+ */
+export const HOOF_CARD = "vo-ngua-huy-diet";
+const HOOF_SPELLS: SpellCard[] = [
+  { id: HOOF_CARD, name: "Vó ngựa huỷ diệt", gems: 0, effect: "Tấn công thần tốc 1 kẻ địch, nếu hạ được nó, duy trì tiếp công hiện tại cho đòn đânh kế trong lượt và tạo trên tay 1 lá Vó ngựa huỷ diệt.", picture: "spell:vo-ngua-huy-diet" },
+];
+
+const SPELL_FORMS: SpellCard[] = [{ ...SPELLS.find((card) => card.id === SPRING)!, id: SPRING_WORN }, { ...SPELLS.find((card) => card.id === TOME)!, id: TOME_WORN }, ...WILE_SPELLS, ...DRAGON_SPELLS, ...GATE_SPELLS, ...KNIFE_SPELLS, ...HEX_SPELLS, ...HOOF_SPELLS];
 
 /** Cards shown in the collection but not yet playable (rules not built): out of packs, out of decks. */
 /** Lá đã có luật nhưng chưa có tranh/giao diện: chưa vào gói, kho, album. Bảo hộ (chủ game 28/11): chờ tranh + hiệu ứng khiên phép. */

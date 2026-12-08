@@ -47,7 +47,7 @@ export type SpellSpeed = "slow" | "fast" | "super" | "buff";
 const SPEEDS: Record<SpellSpeed, string[]> = {
   slow: ["giai-thoat-linh-hon", "tay-nao", "harpie-thoi-bay", "harpie-me-hoac", "sam-set-tan-the", "huy-diet", "ngan-dao", "soi-xich-dia-nguc", "thanh-guom-anh-sang", "phan-nguyen", "thoi-bay", "me-hoac"],
   fast: ["man-che-phu-thuy", "mu-ma-phap", "bay-thu", "song-sat", "tan-cong-than-toc", "hoi-sinh-quai-thu", "harpie-giap-va-vuot", "harpie-roi-dien", "guong-phong-ho", "la-chan-phan-don", "vong-nguyen-rua-ac-ma", "phuc-kich", "ngan-chan-phong-ngu", "virus-an-mon", "co-may-thoi-gian", "giap-co-khi", "qua-trung-thien-su", "giap-va-vuot", "roi-dien"],
-  super: ["trai-tim-thien-su", "linh-hon-bat-diet", "hoan-doi", "hop-ma-thuat", "mui-ten-pha-phep", "kinh-van-hoa", "bao-ho", "don-cuoi-cung", "hap-thu-ma-phap", "vong-xoay-bao-ho", "suoi-nguon-sinh-menh", "suoi-nguon-sinh-menh-2", "long-than-bach-ho", "long-than-cuong-quyen", "long-than-huy-su", "long-than-transform", "long-than-phuong-hoang", "long-than-nguyet-quang", "long-than-kiem-vuong"],
+  super: ["vo-ngua-huy-diet", "trai-tim-thien-su", "linh-hon-bat-diet", "hoan-doi", "hop-ma-thuat", "mui-ten-pha-phep", "kinh-van-hoa", "bao-ho", "don-cuoi-cung", "hap-thu-ma-phap", "vong-xoay-bao-ho", "suoi-nguon-sinh-menh", "suoi-nguon-sinh-menh-2", "long-than-bach-ho", "long-than-cuong-quyen", "long-than-huy-su", "long-than-transform", "long-than-phuong-hoang", "long-than-nguyet-quang", "long-than-kiem-vuong"],
   buff: ["hac-thuat-ma-tran", "con-mat-thau-su-that", "sung-loi-pha", "ke-dao-mo", "thu-hoi-quai-thu", "guong-ky-uc", "mua-ma-thuat", "bi-kip-ma-thuat", "bi-kip-ma-thuat-2"],
 };
 export function spellSpeed(id: string): SpellSpeed | null {
