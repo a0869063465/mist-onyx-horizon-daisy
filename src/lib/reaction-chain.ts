@@ -84,9 +84,9 @@ let orbSeq = 1;
 const WHITE_SPELLS = new Set(["hap-thu-ma-phap", "vong-xoay-bao-ho", "mua-ma-thuat"]);
 /** Spells that stand in the way of what they answer, as a dam (chủ game 29/10): Lá chắn phản đòn a skill, Gương
  *  phòng hộ an attack, Vòng nguyền rủa ác ma both. */
-const DAM_SPELLS = new Set(["la-chan-phan-don", "guong-phong-ho", "vong-nguyen-rua-ac-ma", "phuc-kich", "qua-trung-thien-su"]);
+const DAM_SPELLS = new Set(["la-chan-phan-don", "ong-ma-phap", "guong-phong-ho", "vong-nguyen-rua-ac-ma", "phuc-kich", "qua-trung-thien-su"]);
 /** Spells that throw a skill back from their icon. */
-const REFLECT_SPELLS = new Set(["giap-co-khi", "la-chan-phan-don"]);
+const REFLECT_SPELLS = new Set(["giap-co-khi", "la-chan-phan-don", "ong-ma-phap"]);
 // Cỗ máy thời gian and Hoán đổi run pink (chủ game 30/10), like the other answers; Hoán đổi is no green spell.
 const GREEN_SPELLS = new Set(["mu-ma-phap", "giap-co-khi"]);
 
@@ -325,6 +325,7 @@ function answerOrb(prev: Duel, next: Duel, spell: string, side: Side, target: Fl
       to = answered?.spell === "virus-an-mon" ? [{ end: { orb: answered.id }, tone: "white", wrap: true }, { end: { pile: (1 - side) as Side }, tone }] : target ? [{ end: target, tone }] : into;
       break;
     case "la-chan-phan-don":
+    case "ong-ma-phap":
       // Its icon stands in the skill's way; the skill runs on from it to the one it is thrown at (the waiting action's
       // own flows draw that).
       to = [];
