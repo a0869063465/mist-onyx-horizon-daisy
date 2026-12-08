@@ -107,9 +107,11 @@ test("Nhà ảo thuật bị Huỷ diệt: mọi Ngàn đao trên tay bị xé n
   const s = { ...s0, turn: 1 };
   const done = resolve(D.castSpell(s, 0, "m1"));
   assert.equal(hpOf(done, "m1"), null, "Nhà ảo thuật chết");
-  assert.deepEqual(done.players[0].hand, ["vong-xoay-bao-ho"]);
-  assert.equal(done.players[0].spent.filter((id) => id === K).length, 2);
-  assert.deepEqual(done.discard?.drops, [{ side: 0, at: "s:0", card: K }, { side: 0, at: "s:2", card: K }]);
+  // Hắc pháp sư (main) có thể cho thêm lá ngẫu nhiên (cả Ngàn đao) lúc có Nhà ảo thuật; chỉ xét Ngàn đao.
+  assert.equal(done.players[0].hand.includes(K), false);
+  assert.ok(done.players[0].hand.includes("vong-xoay-bao-ho"));
+  assert.ok(done.players[0].spent.filter((id) => id === K).length >= 2);
+  assert.ok(done.discard?.drops.length >= 2 && done.discard.drops.every((d) => d.card === K && d.side === 0));
 });
 
 test("Nhà ảo thuật bị Tẩy não sang sân đối thủ: Ngàn đao bị xé", () => {
@@ -117,13 +119,14 @@ test("Nhà ảo thuật bị Tẩy não sang sân đối thủ: Ngàn đao bị 
   const s = { ...s0, turn: 1, players: [s0.players[0], { ...s0.players[1], orb: 9 }] };
   const done = resolve(D.castSpell(s, 0, "m1"));
   assert.ok(done.players[1].field.some((m) => m?.uid === "m1"), "đã sang sân đối thủ");
-  assert.deepEqual(done.players[0].hand, []);
+  assert.equal(done.players[0].hand.includes(K), false);
 });
 
 test("Còn Nhà ảo thuật thì Ngàn đao trên tay giữ nguyên qua các thao tác khác", () => {
   const s = board({ myField: [mon("m1", MAGE, 3)], myHand: [K, K], foeField: [big()] });
   const done = resolve(D.castSpell(s, 0, "f1"));
-  assert.deepEqual(done.players[0].hand, [K]);
+  assert.ok(done.players[0].hand.includes(K), "còn Ngàn đao");
+  assert.equal(done.players[0].spent.filter((id) => id === K).length, 1, "chỉ lá vừa dùng vào mộ");
 });
 
 test("Mũi tên phá phép không đổi hướng được Ngàn đao", () => {

@@ -860,7 +860,8 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
  "Lời nguyền của rồng": {
   "Địa ngục lửa": {
    "lines": [
-    "{act|Tiêu hao} {mana|1 mana}. {tru|Gây 2 sát thương chuẩn} lên {foe|mọi quái địch}. {mute|Không trúng} {foe|người chơi}."
+    "{act|Tiêu hao} {mana|1 mana}. {tru|Gây 2 sát thương chuẩn} lên {foe|mọi quái địch} {place|trên cùng 1 hàng}.",
+    "Đồng thời {act|vô hiệu hoá} tác dụng {place|môi trường} của {foe|đối thủ} trong {turn|4 lượt}."
    ]
   }
  },

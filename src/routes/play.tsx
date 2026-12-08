@@ -160,6 +160,8 @@ import {
   wileUsers,
   charmCode,
   REVIVE_CARD,
+  VEIL_CARD,
+  veilReady,
   PRISM_CARD,
   MEMORY_CARD,
   ARROW_CARD,
@@ -1472,6 +1474,7 @@ const ANSWER_SPELLS = new Set([
   FREE_WILE_CARDS.armor,
   FREE_WILE_CARDS.lash,
   REVIVE_CARD,
+  VEIL_CARD,
   PRISM_CARD,
   ...dragonAllForms(),
   DRAGON_TRANSFORM,
@@ -1514,6 +1517,8 @@ function spellCanAnswer(id: string, duel: Duel): boolean {
   // Lá phép Harpie Lady và Hồi sinh quái thú (chủ game 26/11): chờ trong chuỗi như Bẫy thú.
   if (wileOf(id) === "armor" || wileOf(id) === "lash") return duel.hold?.priority !== undefined && wileReady(duel, duel.hold.priority, id);
   if (id === REVIVE_CARD) return duel.hold?.priority !== undefined && reviveReady(duel, duel.hold.priority);
+  // Màn che phù thuỷ (chủ game 07/12): phản ứng khi quái địch tấn công người chơi.
+  if (id === VEIL_CARD) return duel.hold?.priority !== undefined && veilReady(duel, duel.hold.priority);
   // Kính vạn hoa (chủ game 26/11): siêu tốc, dùng được trong chuỗi khi còn quái sao chép được hoặc Harpie Lady trong bộ.
   if (id === PRISM_CARD) return duel.hold?.priority !== undefined && prismPicks(duel, duel.hold.priority).length > 0;
   // Lá biến hình Long thần hoàn (siêu tốc): dùng được trong chuỗi lúc mình giữ quyền đáp, kể cả khi Long thần bị tấn công.
@@ -1599,6 +1604,8 @@ function slowUsable(id: string, duel: Duel, viewer: Side) {
   if (id === PHOENIX_CARD) return duel.step === "main" && phoenixPick(you) >= 0;
   // Con mắt thấu sự thật (chủ game 03/12): phép ngoài giao tranh, chỉ lượt chính, cần đối thủ còn lá úp.
   if (id === EYE_CARD) return eyeReady(duel, viewer);
+  // Màn che phù thuỷ: Nhà ảo thuật bóng tối ở mộ thì là phép ngoài giao tranh, lấy nó lên tay.
+  if (id === VEIL_CARD) return veilReady(duel, viewer);
   if (id === "sung-loi-pha") return attackRound(duel) === viewer && you.field.some((mon) => mon && hornFit(mon.cardId));
   if (id === "ke-dao-mo") return canTargetFoe(duel) && digChoices(duel, viewer).length > 0;
   // Đòn cuối cùng (chủ game 20/11): ngay lúc quyền về sau khi quái mình bị quái địch hạ.
@@ -3955,12 +3962,13 @@ function PlayPage() {
     // Lá trang bị nhập vào quái (chủ game 16/11): thay lá phép to giữa sân cho Sừng lôi phá. Quái đang bị che (Biển sâu, Mũ
     // ma pháp, quái ẩn) của đối thủ thì giữ cách cũ để không lộ lá.
     const equipNow = (() => {
-      if (!HORN_EQUIP_SHOW || spent !== "sung-loi-pha" || prev.mid !== duel.mid) return null;
+      const tomeEquip = isTome(spent);
+      if (!HORN_EQUIP_SHOW || (spent !== "sung-loi-pha" && !tomeEquip) || prev.mid !== duel.mid) return null;
       for (const side of [0, 1] as const) {
         for (let index = 0; index < duel.players[side].field.length; index += 1) {
           const mon = duel.players[side].field[index];
           const was = prev.players[side].field[index];
-          if (!mon?.horn || !was || was.uid !== mon.uid || was.horn) continue;
+          if (!mon || !(tomeEquip ? mon.tome : mon.horn) || !was || was.uid !== mon.uid || (tomeEquip ? was.tome : was.horn)) continue;
           if (side !== viewerNow && (seaVeiled(duel, viewerNow, mon.uid) || mon.capped || mon.lurk)) return null;
           const before = visibleStats(was, prev.players[side].field);
           const after = visibleStats(mon, duel.players[side].field);
@@ -4340,6 +4348,27 @@ function PlayPage() {
         const index = duel.players[side].field.findIndex((unit) => unit?.uid === duel.boonRise?.uid);
         const spot = index >= 0 ? SLOT_POS[screenSide(side, viewerNow)][index] : null;
         if (spot) window.setTimeout(() => fxAt({ t: "buff", act: "buff", spot: side === viewerNow ? "self" : "target", x: spot.x, y: spot.y }), 250);
+      }
+    }
+    // Bí kíp ma thuật hạ được mục tiêu (chủ game 07/12): lá quái mang Bí kíp loé sáng. Bên dùng thấy thông báo, đối thủ
+    // thấy bảng tóm tắt 8 giây của lá phép. Việc rút 1 lá do luật (`spendTome`) làm sẵn.
+    if (!quiet && !tutorial && prev.mid === duel.mid && duel.log.length > prev.log.length && duel.log.slice(prev.log.length).some((line) => line.includes("Bí kíp ma thuật: hạ được mục tiêu"))) {
+      for (const side of [0, 1] as const) {
+        duel.players[side].field.forEach((mon, index) => {
+          const was = prev.players[side].field[index];
+          if (!mon || !was || was.uid !== mon.uid || !was.tome || mon.tome) return;
+          if (side === viewerNow) holdNotice("Đã dùng Bí kíp ma thuật tiêu diệt kẻ địch. Rút 1 lá bài.");
+          else {
+            const card = spellCardOf(TOME);
+            if (card) setFoeNote({ key: `tome-${duel.fx}`, head: { name: card.name, tone: speedTone(card.id), art: spellSrc(card.id), who: tr("Phép của đối thủ") }, lines: spellBrief(duel, TOME, side).split("\n").slice(1).filter(Boolean) });
+          }
+          if (!seaVeiled(duel, viewerNow, mon.uid)) {
+            const box = SLOT_BOX[screenSide(side, viewerNow)][index];
+            emitFx({ t: "flare", x: box.x + box.w / 2, y: box.y + box.h / 2, w: box.w });
+            setLift(mon.uid);
+            window.setTimeout(() => setLift((now) => (now === mon.uid ? null : now)), FLARE_MS);
+          }
+        });
       }
     }
     // Lộ diện (chủ game 07/12): Rồng canh pháo đài loé sáng (thay âm cũ); bên dùng thấy thông báo 2 dòng, đối thủ thấy bảng
@@ -5618,6 +5647,14 @@ function PlayPage() {
     if (id === PHOENIX_CARD) {
       if (duel.step !== "main" || phoenixPick(duel.players[viewer]) < 0) {
         holdNotice(duel.step !== "main" ? "Dấu ấn phượng hoàng không dùng được trong giao tranh." : "Bộ bài không còn quái thú để rút.");
+        return;
+      }
+      apply(castSpell(duel, index, null));
+      return;
+    }
+    if (id === VEIL_CARD) {
+      if (!veilReady(duel, viewer)) {
+        holdNotice(duel.step === "respond" ? "Màn che phù thuỷ chỉ phát động khi quái địch tấn công bạn, cần đủ sao và ô trống, và Nhà ảo thuật bóng tối phải ở trên tay hoặc trong xấp bài." : "Màn che phù thuỷ chỉ dùng ở lượt chính khi Nhà ảo thuật bóng tối đang ở mộ.");
         return;
       }
       apply(castSpell(duel, index, null));
@@ -6943,7 +6980,7 @@ function PlayPage() {
         startRush(payload.index);
         return;
       }
-      if (isWileCard(payload.spellId) || isDragonCard(payload.spellId) || payload.spellId === REVIVE_CARD || payload.spellId === PRISM_CARD || payload.spellId === MEMORY_CARD || payload.spellId === PHOENIX_CARD || payload.spellId === EYE_CARD) {
+      if (isWileCard(payload.spellId) || isDragonCard(payload.spellId) || payload.spellId === REVIVE_CARD || payload.spellId === PRISM_CARD || payload.spellId === MEMORY_CARD || payload.spellId === PHOENIX_CARD || payload.spellId === EYE_CARD || payload.spellId === VEIL_CARD) {
         if (hit?.closest(".hand")) return;
         startWileSpell(payload.index);
         return;
@@ -9518,6 +9555,10 @@ function PlayPage() {
             >
               <img src={spellSrc(id)} alt="" draggable={false} />
               <span style={{ fontSize: `calc(${spot.size} * var(--cqmin))` }}>{card.name}</span>
+              {(key === "you-env" ? you : foe).envMute ? (
+                // Địa ngục lửa (chủ game 07/12): môi trường bị vô hiệu hiện icon skill + số lượt còn lại, như ô đếm trên quái.
+                <CountBadge icon="fire-ring" parts={[{ text: String((key === "you-env" ? you : foe).envMute), tone: "red" }]} style={{ left: "50%", top: "50%", fontSize: `calc(${spot.size} * 1.5 * var(--cqmin))` }} />
+              ) : null}
               {id === GATE_CARD && (key === "you-env" ? you : foe).gate ? <b className="env-count" aria-label={tr("Số lần khoá còn lại")}>{(key === "you-env" ? you : foe).gate?.left}/{GATE_LOCKS}</b> : null}
             </button>
           );
@@ -10835,7 +10876,7 @@ function PlayPage() {
                               startRush(index);
                               return;
                             }
-                                                  if (isWileCard(id) || isDragonCard(id) || id === REVIVE_CARD || id === PRISM_CARD || id === MEMORY_CARD || id === PHOENIX_CARD || id === EYE_CARD) {
+                                                  if (isWileCard(id) || isDragonCard(id) || id === REVIVE_CARD || id === PRISM_CARD || id === MEMORY_CARD || id === PHOENIX_CARD || id === EYE_CARD || id === VEIL_CARD) {
                               startWileSpell(index);
                               return;
                             }
@@ -11637,7 +11678,7 @@ function PlayPage() {
                             startRush(index);
                             return;
                           }
-                                              if (isWileCard(shownSpell.id) || isDragonCard(shownSpell.id) || shownSpell.id === REVIVE_CARD || shownSpell.id === PRISM_CARD || shownSpell.id === MEMORY_CARD || shownSpell.id === PHOENIX_CARD || shownSpell.id === EYE_CARD) {
+                                              if (isWileCard(shownSpell.id) || isDragonCard(shownSpell.id) || shownSpell.id === REVIVE_CARD || shownSpell.id === PRISM_CARD || shownSpell.id === MEMORY_CARD || shownSpell.id === PHOENIX_CARD || shownSpell.id === EYE_CARD || shownSpell.id === VEIL_CARD) {
                             setInspect(null);
                             startWileSpell(index);
                             return;
@@ -12760,6 +12801,7 @@ const DEBUFF_TIPS: Record<string, { name: string; text: string }> = {
   "am-uot": { name: "Ẩm", text: "Quái biển này đang ẩm ướt.\nVà dễ bị các đòn điện và sét đánh thêm sát thương." },
   "ong-khong-lo:": { name: "Kim châm tê liệt", text: "Quái này bị tê liệt, không hành động được." },
   // Hắc hoả: chữ tip CLAUDE ĐỀ XUẤT (03/12), chờ chủ game duyệt.
+  "nha-ao-thuat-bong-toi::Hắc pháp sư": { name: "Ấn chú hắc thuật", text: "Quái có ấn dính sát thương phép bóng tối thì gánh thêm 60% sát thương, và huỷ ấn." },
   "rong-doi-quy::Hắc hoả": { name: "Hắc hoả", text: "Quái này bị thiêu đốt, chịu 1 sát thương phép mỗi lượt.\nNếu thủ phép chặn hết thì mất vĩnh viễn 1 thủ phép, cháy đến khi gục hoặc bị giải trừ." },
 };
 
@@ -12973,6 +13015,7 @@ function BoardSlot({
           {(mon.lava ?? 0) > 0 ? <i className="is-lava">{mon.lava}</i> : null}
           {(mon.chain ?? 0) > 0 ? debuffChip("chain", "chain", "soi-xich-dia-nguc", mon.chain) : null}
           {(mon.gag ?? 0) > 0 ? debuffChip("gag", "gag", "thanh-guom-anh-sang", mon.gag) : null}
+          {mon.rune ? debuffChip("rune", "/ui/skill/witch-face.webp", "nha-ao-thuat-bong-toi::Hắc pháp sư", undefined, "Đến khi kích hoạt") : null}
           {mon.curse ? debuffChip("curse", "curse", "vong-nguyen-rua-ac-ma", undefined, "Vĩnh viễn") : null}
           {mon.glass ? debuffChip("glass", "glass", "guong-phong-ho", undefined, "Vĩnh viễn") : null}
           {mon.vulnerable > 0 ? <i>X2</i> : null}

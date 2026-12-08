@@ -702,7 +702,7 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Nhà ảo thuật bóng tối",
     "stars": 6,
     "gems": 0,
-    "skill": "__**Phép thuật bóng đêm**__\nMỗi đợt kỹ năng đánh dấu một quái. Quái bị dấu nhận sát thương phép thì gánh thêm 160% sát thương phép lên dấu ấn rồi dấu bị huỷ.\n- Chỉ có 1 dấu cùng lúc, kéo dài 5 lượt.\n- Trong một đợt sát thương, chỉ đợt đầu kích dấu.\n- 160% chỉ tính phần phép của sát thương hỗn hợp, và tính như 1 đợt sát thương phép.\n\n__**Quả cầu bóng tối**__\nTiêu hao 1 mana, gây 5 sát thương phép lên 1 mục tiêu. Nếu bị kháng phép chặn hết thì thủ phép của quái đó về 0 trong 5 lượt. Sát thương vào quái thì chủ của nó chịu tương tự.\n\n__**Nghi thức**__\nHiến tế 2 quái 1–2★ ở sân hoặc tay (ít nhất 1 quái 1★). Nhà ảo thuật rời sân và được thay bằng lá Vùng hỗn mang. Đếm từ 6 về 0 theo lượt.\n- Khi đối phương triệu hồi, hoặc sau đòn của quái đầu tiên, có thể hiến tế quái 1–2★ để dùng Liên hoàn hắc thuật lên 1 quái địch lúc vào sân.\n- Hết số thì triệu hồi Nhà ảo thuật hỗn mang, và Vùng hỗn mang mất.",
+    "skill": "__**Hắc pháp sư**__\nKhi được triệu hồi, tạo ra 2 lá phép của hắc pháp sư ngẫu nhiên trên tay, sẽ đổi lại ngẫu nhiên hoặc trao lại 2 lá khác sau 3 lượt.\nMỗi khi người chơi dùng phép sẽ tạo ấn chú hắc thuật lên quái mạnh nhất phe địch. (Những ấn chú tiếp theo sẽ khắc lên những quái còn lại)\nQuái có ấn dính sát thương phép bóng tối thì gánh thêm 60% sát thương, và huỷ ấn.\n\n__**Quả cầu bóng tối**__\nTiêu hao 1 mana, gây 5 sát thương phép lên 1 mục tiêu. Nếu bị kháng phép chặn hết thì thủ phép của quái đó về 0 trong 5 lượt. Sát thương vào quái thì chủ của nó chịu tương tự.\n\n__**Nghi thức**__\nHiến tế 2 quái 1–2★ ở sân hoặc tay (ít nhất 1 quái 1★). Nhà ảo thuật rời sân và được thay bằng lá Vùng hỗn mang. Đếm từ 6 về 0 theo lượt.\n- Khi đối phương triệu hồi, hoặc sau đòn của quái đầu tiên, có thể hiến tế quái 1–2★ để dùng Liên hoàn hắc thuật lên 1 quái địch lúc vào sân.\n- Hết số thì triệu hồi Nhà ảo thuật hỗn mang, và Vùng hỗn mang mất.",
     "atk": 2,
     "def": 1,
     "mdef": 2,
@@ -827,7 +827,7 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Lời nguyền của rồng",
     "stars": 4,
     "gems": 0,
-    "skill": "**__Địa ngục lửa__**: \nTiêu hao 1 mana. Gây 2 sát thương chuẩn lên mọi quái địch. Không trúng người chơi.",
+    "skill": "**__Địa ngục lửa__**: \nTiêu hao 1 mana. Gây 2 sát thương chuẩn lên mọi quái địch trên cùng 1 hàng.\nĐồng thời vô hiệu hoá tác dụng môi trường của đối thủ trong 4 lượt.",
     "atk": 4,
     "def": 1,
     "mdef": 3,
@@ -1545,6 +1545,13 @@ export const SPELLS: SpellCard[] = [
     "gems": 1,
     "effect": "Phép phản ứng 1 mana\nPhát động khi bị 1 quái thú địch tấn công, hồi sinh 1 quái thú đã chết của cả 2 phe, quái thú đó lập tức lao ra chặn ngay đòn tấn công. Tồn tại tối đa 2 lượt.\nHoặc có thể dùng như phép chậm, hồi sinh quái thú và nó có thể tồn tại đến 3 lượt.",
     "picture": "spell:hoi-sinh-quai-thu"
+  },
+  {
+    "id": "man-che-phu-thuy",
+    "name": "Màn che phù thuỷ",
+    "gems": 1,
+    "effect": "Phép 1 mana\nKích hoạt khi người chơi bị tấn công. Triệu hồi phù thuỷ bóng đêm từ trong xấp bài ra sân, lập tức tấn công quái thú đó bằng quả cầu hắc thuật.\nNếu phù thuỷ bóng đêm đang ở dưới mộ, dùng lá bài này như phép ngoài giao tranh, lấy nó lại lên tay.\nLưu ý: cần đủ sao để triệu hồi Nhà ảo thuật bóng tối.",
+    "picture": "spell:man-che-phu-thuy"
   },
   {
     "id": "trai-tim-thien-su",

@@ -114,7 +114,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "chien-binh-ky-nhong": ["{act|Tăng khả năng né} đòn tấn công mạnh khi bị nhắm"],
   "chien-binh-rong": ["{act|Chia} sát thương nhận vào ra nhiều lượt"],
   "ma-dao-si": ["{act|Bắn} 3 phát {spell|ma đạn} {act|gây} sát thương tăng dần"],
-  "loi-nguyen-cua-rong": ["{act|Gây} sát thương chuẩn lên mọi {foe|quái địch}"],
+  "loi-nguyen-cua-rong": ["{act|Gây} sát thương chuẩn lên {foe|quái địch} cùng hàng", "{act|Vô hiệu hoá} môi trường của {foe|đối thủ}"],
   "thien-than-be-nho": ["{act|Tạo lá chắn} cho {ally|đồng minh} bị nhắm", "{act|Tạo lá chắn} cho đồng minh {act|chặn đòn} cho cô"],
   "hiep-si-cua-vua": ["{act|Tăng} {sheet-guard|phòng ngự} trước khi nhận sát thương", "{act|Tăng công} khi tấn công"],
   "hiep-si-ho-ve": ["{act|Xuất trận} như quái ít sao hơn, đủ sao thì {act|cường hoá}", "{act|Tăng} {sheet-guard|phòng ngự} trước khi nhận sát thương", "{act|Hoán đổi} vị trí hiệp sĩ với quái thú bị nhắm"],

@@ -20,6 +20,8 @@ Yêu tinh chớp hồng khi đối thủ tấn công người chơi hoặc bất
 
 Máu tối đa tăng bao nhiêu thì máu hiện tại tăng bấy nhiêu.
 
+Máu tối đa mất phần cộng thêm (chủ game 07/12): máu hiện tại nhỏ hơn hoặc bằng máu tối đa mới thì giữ nguyên; lớn hơn thì chỉ mất phần vượt.
+
 Khi tấn công mà hiến tế máu người chơi để tăng chỉ số, những chỉ số vừa hiến tế tự mất sau chiến đấu. Chỉ số đã cộng từ trước thì không mất.
 
 Mỗi thay đổi người chơi thấy phải ghi thêm một dòng vào PENDING_NOTES trong src/lib/updates.ts. Dòng cũ ở trên, dòng mới ở dưới. Đủ 10 dòng thì trang Cập nhật tự mở phiên bản mới. Không chờ nhắc.
