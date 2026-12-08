@@ -9387,6 +9387,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     HAT_CARD,
     PRISM_CARD,
     HEART_CARD,
+    SOUL_CARD,
     DUO_CARD,
     RUSH_CARD,
     SPRING,
@@ -9400,10 +9401,10 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
       return note(state, swapRows(player).length < 2 ? "Không đủ quái để hoán đổi." : "Hoán đổi chỉ dùng khi có quái bị nhắm.");
     }
   }
-  if (!replay && state.step === "respond" && slowWaiting(state) && card.id !== "hap-thu-ma-phap" && card.id !== "hop-ma-thuat" && card.id !== HEART_CARD) {
+  if (!replay && state.step === "respond" && slowWaiting(state) && card.id !== "hap-thu-ma-phap" && card.id !== "hop-ma-thuat" && !isHeart(card.id)) {
     return note(state, "Chỉ Hấp thụ ma pháp hoá giải được kỹ năng này.");
   }
-  if (!replay && state.step === "respond" && doomWaiting(state) && card.id !== "hap-thu-ma-phap" && card.id !== HEART_CARD) {
+  if (!replay && state.step === "respond" && doomWaiting(state) && card.id !== "hap-thu-ma-phap" && !isHeart(card.id)) {
     return note(state, "Chỉ Hấp thụ ma pháp hoá giải được Huỷ diệt.");
   }
   if (!replay && card.id === PRISM_CARD && !(targetUid && prismPicks(state, side).includes(targetUid))) {
@@ -9417,7 +9418,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
   if (isDragonCard(card.id)) return castDragon(state, side, handIndex, targetUid);
   if (card.id === REVIVE_CARD) return castRevive(state, side, handIndex, sourceUid ?? targetUid, replay);
   if (card.id === VEIL_CARD) return castVeil(state, side, handIndex, replay);
-  if (card.id === HEART_CARD) return castHeart(state, side, handIndex, targetUid, replay);
+  if (isHeart(card.id)) return castHeart(state, side, handIndex, targetUid, replay, card.id);
   if (card.id === MEMORY_CARD) return castMemory(state, side, handIndex, targetUid, replay);
   if (card.id === EYE_CARD) return castEye(state, side, handIndex, replay);
   if (!replay && card.id === "hap-thu-ma-phap" && state.pending?.kind !== "spell" && state.pending?.kind !== "lash" && !chargedWhip(state) && !slowWaiting(state) && !eatFor(state, side)) {
@@ -17967,6 +17968,12 @@ function castEye(state: Duel, side: Side, handIndex: number, replay: boolean): D
  * tiêu diệt), trừ Giải giới.
  */
 export const HEART_CARD = "trai-tim-thien-su";
+/** Linh hồn bất diệt (chủ game 08/12): y hệt Trái tim của thiên sứ, chỉ dùng lên Nhà ảo thuật bóng tối đồng minh; lá ngoài bộ
+ *  do Hắc pháp sư tạo (`MAGE_POOL`). */
+export const SOUL_CARD = "linh-hon-bat-diet";
+export function isHeart(id: string): boolean {
+  return id === HEART_CARD || id === SOUL_CARD;
+}
 
 /** Chỉ số và trạng thái Bất khả xâm phạm giữ nguyên (đòn đánh, skill, phép đổi gì cũng trả lại). */
 const HOLY_KEYS = [
@@ -18044,24 +18051,26 @@ export function heartAimed(state: Duel): string[] {
 }
 
 /** Quái đồng minh của `side` mà Trái tim của thiên sứ chọn được. */
-export function heartTargets(state: Duel, side: Side): string[] {
-  return state.players[side].field.filter((mon): mon is FieldMon => Boolean(mon && mon.hp > 0 && mon.cardId !== "mu" && mon.abroad === undefined)).map((mon) => mon.uid);
+export function heartTargets(state: Duel, side: Side, id: string = HEART_CARD): string[] {
+  return state.players[side].field
+    .filter((mon): mon is FieldMon => Boolean(mon && mon.hp > 0 && mon.cardId !== "mu" && mon.abroad === undefined && (id !== SOUL_CARD || mon.cardId === DARK_MAGE)))
+    .map((mon) => mon.uid);
 }
 
 /** Dùng được lúc này: lượt chính của mình hoặc lúc mình giữ quyền đáp trong chuỗi, và có đồng minh trên sân. */
-export function heartReady(state: Duel, side: Side): boolean {
+export function heartReady(state: Duel, side: Side, id: string = HEART_CARD): boolean {
   if (state.winner !== null) return false;
   const main = state.step === "main" && state.turn === side && !state.hold && !state.pending;
   const answer = state.step === "respond" && Boolean(state.hold) && !state.hold?.stage && state.hold?.priority === side;
-  return (main || answer) && heartTargets(state, side).length > 0;
+  return (main || answer) && heartTargets(state, side, id).length > 0;
 }
 
-function castHeart(state: Duel, side: Side, handIndex: number, targetUid: string | null, replay: boolean): Duel {
+function castHeart(state: Duel, side: Side, handIndex: number, targetUid: string | null, replay: boolean, id: string = HEART_CARD): Duel {
   const player = state.players[side];
-  const card = spellCard(HEART_CARD)!;
-  if (!replay && !heartReady(state, side)) return note(state, `${card.name} dùng ở lượt chính của bạn hoặc khi bạn giữ quyền đáp trong chuỗi.`);
-  const ally = targetUid && heartTargets(state, side).includes(targetUid) ? player.field.find((mon) => mon?.uid === targetUid) ?? null : null;
-  if (!ally) return note(state, "Chọn 1 quái thú đồng minh.");
+  const card = spellCard(id)!;
+  if (!replay && !heartReady(state, side, id)) return note(state, `${card.name} dùng ở lượt chính của bạn hoặc khi bạn giữ quyền đáp trong chuỗi.`);
+  const ally = targetUid && heartTargets(state, side, id).includes(targetUid) ? player.field.find((mon) => mon?.uid === targetUid) ?? null : null;
+  if (!ally) return note(state, id === SOUL_CARD ? "Chọn Nhà ảo thuật bóng tối đồng minh." : "Chọn 1 quái thú đồng minh.");
   const tolled = Boolean(player.tolls?.[handIndex]);
   if (!replay) {
     const bill = playBill(card.gems, tolled, player.orb, player.flask);
@@ -18721,7 +18730,7 @@ function gateTick(state: Duel): Duel {
  */
 export const MAGE_TURNS = 3;
 export const MAGE_HAND = 2;
-const MAGE_POOL = ["hop-ma-thuat", "ong-ma-phap", "ngan-dao", "hac-thuat-cong-kich"];
+const MAGE_POOL = ["hop-ma-thuat", "ong-ma-phap", "ngan-dao", "hac-thuat-cong-kich", "linh-hon-bat-diet"];
 
 function magePool(): string[] {
   return MAGE_POOL.filter((id) => Boolean(spellCard(id)));

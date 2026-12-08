@@ -116,6 +116,32 @@ test("Chọn quái địch thì không dùng được", () => {
   assert.ok(next.players[0].hand.includes(H));
 });
 
+const SOUL = "linh-hon-bat-diet";
+test("Linh hồn bất diệt (08/12): chỉ chọn được Nhà ảo thuật bóng tối đồng minh, giải trừ + hồi đầy máu như Trái tim", () => {
+  let s = board({ 0: ["may-chem", { hp: 2, maxHp: 6, stun: 2 }], 1: ["nha-ao-thuat-bong-toi", { hp: 1, maxHp: 5, stun: 2 }] }, { 0: ["khong-lo-mot-mat"] });
+  s = give(s, 0, [SOUL]);
+  assert.deepEqual(D.heartTargets(s, 0, SOUL), [at(s, 0, 1).uid]);
+  const wrong = D.castSpell(s, 0, at(s, 0, 0).uid);
+  assert.ok(wrong.players[0].hand.includes(SOUL), "không dùng lên quái khác");
+  const next = D.castSpell(s, 0, at(s, 0, 1).uid);
+  assert.equal(at(next, 0, 1).hp, 5, next.live);
+  assert.equal(at(next, 0, 1).stun, 0);
+  assert.ok(!next.players[0].hand.includes(SOUL));
+});
+test("Linh hồn bất diệt: không có Nhà ảo thuật bóng tối trên sân thì không dùng được", () => {
+  let s = board({ 0: ["may-chem", { hp: 2, maxHp: 6 }] }, { 0: ["khong-lo-mot-mat"] });
+  s = give(s, 0, [SOUL]);
+  assert.equal(D.heartReady(s, 0, SOUL), false);
+  assert.equal(D.heartReady(s, 0), true);
+});
+test("Linh hồn bất diệt: Nhà ảo thuật bị đánh nhắm thì Bất khả xâm phạm", () => {
+  let s = board({ 0: ["khong-lo-mot-mat", { atk: 20, dim: false }] }, { 0: ["nha-ao-thuat-bong-toi", { hp: 3, maxHp: 5, def: 0, mdef: 0 }] });
+  s = give(s, 1, [SOUL]);
+  const swung = D.attackMonster(s, at(s, 0, 0).uid, at(s, 1, 0).uid);
+  const cast = D.castSpell(swung, swung.players[1].hand.indexOf(SOUL), at(s, 1, 0).uid);
+  assert.ok(at(cast, 1, 0).holy, cast.live);
+});
+
 await server.close();
 console.log(failed ? `${failed} FAIL` : "Tất cả đạt");
 process.exit(failed ? 1 : 0);
