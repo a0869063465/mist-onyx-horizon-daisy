@@ -4,6 +4,7 @@ import {
   FORMS,
   GATE_CARD,
   FAKE_SPELLS,
+  KNIFE_CARD,
   isStill,
   monsterCard,
   spellCard,
@@ -1316,7 +1317,7 @@ function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
     ? { ...dodged, boom: { id: (before.boom?.id ?? 0) + 1, uids: [...new Set(booms.map((row) => row.uid))], to: Object.fromEntries(booms.flatMap((row) => (row.to ? [[row.uid, row.to] as const] : []))) } }
     : dodged;
   let after = settleBoon(settleGrave(before, chaosCue(before, event, settlePlate(settleRage(settleImp(before, settleTome(before, settleDock(settleFoil(settleSigils(before, withHoly(before, settleRescue(before, settleDragonCards(settleDragon(before, settleKin(settleRhino(settleWileCards(settleBlockLock(settleBird(settleWit(before, wearStones(settleMult(before, markTraps(before, markRites(before, settleLurk(markLurk(before, settleDisarm(settleBox(settleHoly(flashed))), event)), event), event)))))))), event.kind === "end-turn"))))))))), event))))));
-  after = settleSword(before, after);
+  after = tearKnives(settleSword(before, after));
   // Nội tại kích hoạt trong các bước settle* ở trên (Long thần hoàn đủ 3 sao…) cũng loé ngay trong việc này.
   after = withFlash(before, after);
   if (strikeEvent(before, event) && !after.struck) after = { ...after, struck: true };
@@ -1630,7 +1631,7 @@ function patch(state: Duel, side: Side, rawPlayer: Player): Duel {
     if (!mon || born?.[mon.uid]) return;
     born = { ...(born ?? {}), [mon.uid]: { mon: structuredClone(mon), slot: slot as Slot } };
   });
-  return askClock({ ...state, players, born }, side);
+  return tearKnives(askClock({ ...state, players, born }, side));
 }
 
 /** Lá Trang bị (chủ game 10/11). */
@@ -6630,7 +6631,7 @@ function passResponseCore(state: Duel): Duel {
 const STAND_IN = "the-than-cua-shien";
 
 function standAim(state: Duel): { face: boolean; uid: string | null } | null {
-  if (doomWaiting(state)) return null;
+  if (sureWaiting(state)) return null;
   const pending = state.pending;
   const hold = state.hold;
   if (!pending || !hold) return null;
@@ -6778,7 +6779,7 @@ function spendWall(mon: FieldMon): FieldMon {
 const WALLERS = new Set<string>();
 
 export function canWall(state: Duel, uid: string): boolean {
-  if (doomWaiting(state)) return false;
+  if (sureWaiting(state)) return false;
   if (state.step !== "respond" || !state.hold || !state.pending) return false;
   const ownerSide = (state.players[0].field.some((mon) => mon?.uid === uid) ? 0 : 1) as Side;
   if (state.hold.priority !== ownerSide) return false;
@@ -6852,7 +6853,7 @@ function pendingActor(state: Duel): Side | null {
  */
 export function spiritTargets(state: Duel, uid: string): string[] {
   if (state.step !== "respond" || !state.hold || !state.pending || state.winner !== null) return [];
-  if (doomWaiting(state)) return [];
+  if (sureWaiting(state)) return [];
   // Chỉ buff lá bị nhắm tới; đã có quái lao ra chặn hộ thì không dùng được nữa (chủ game 28/11).
   if (state.hold.blocker || (state.hold.covers?.length ?? 0) > 0) return [];
   const side = ownerSide(state, uid);
@@ -6943,7 +6944,7 @@ export function canSpirit(_state: Duel, _uid: string): boolean {
 }
 
 function canSpiritOld(state: Duel, uid: string): boolean {
-  if (doomWaiting(state)) return false;
+  if (sureWaiting(state)) return false;
   if (state.step !== "respond" || !state.hold || !state.pending) return false;
   const ownerSide = (state.players[0].field.some((mon) => mon?.uid === uid) ? 0 : 1) as Side;
   if (state.hold.priority !== ownerSide) return false;
@@ -7052,7 +7053,7 @@ function assignBlockCore(state: Duel, blockerUid: string, withSkill = false, bra
   }
   if (slowWaiting(state)) return note(state, "Kỹ năng này không chặn được.");
   if (state.hold.breeze) return note(state, "Gió dịu đi đang chặn đòn này.");
-  if (doomWaiting(state)) return note(state, "Huỷ diệt không chặn được.");
+  if (sureWaiting(state)) return note(state, `${spellCard((state.pending as { cardId: string }).cardId)?.name ?? "Phép này"} không chặn được.`);
   if (branch) {
     const hits = spreadHits(state);
     if (!hits || hits.length < 2) return note(state, "Chỉ chặn từng nhánh khi kỹ năng trúng nhiều mục tiêu.");
@@ -7324,7 +7325,7 @@ export function slowSkill(state: Duel, uid: string, index: number, targetUid: st
 }
 
 export function canGuardCover(state: Duel, uid: string): boolean {
-  if (doomWaiting(state)) return false;
+  if (sureWaiting(state)) return false;
   if (state.step !== "respond" || !state.hold || !state.pending) return false;
   const ownerSide = (state.players[0].field.some((mon) => mon?.uid === uid) ? 0 : 1) as Side;
   if (state.hold.priority !== ownerSide) return false;
@@ -9377,6 +9378,14 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     if (!picked) return note(state, "Chọn một quái đối thủ.");
     spellSource = picked.uid;
   }
+  // Ngàn đao (chủ game 07/12): chỉ dùng khi Nhà ảo thuật bóng tối của chủ lá còn sống trên sân; nhắm 1 quái địch, giữ
+  // mục tiêu gốc như Huỷ diệt để không ai chặn hay che được.
+  if (card.id === KNIFE_CARD && !replay) {
+    if (!knifeMage(state, side)) return note(state, "Ngàn đao chỉ dùng được khi Nhà ảo thuật bóng tối của bạn còn trên sân.");
+    const picked = targetUid ? state.players[foe].field.find((mon) => mon?.uid === targetUid && mon.hp > 0) ?? null : null;
+    if (!picked) return note(state, "Chọn một quái đối thủ.");
+    spellSource = picked.uid;
+  }
   // Tẩy não (chủ game 06/12): giữ mục tiêu gốc như Huỷ diệt; mana theo sao của quái bị nhắm.
   let cost = card.gems;
   if (card.id === MIND_CARD && !replay) {
@@ -9532,6 +9541,10 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     const owner = next.players[where];
     const field = owner.field.map((mon) => (mon?.uid === victim.uid ? { ...mon, hp: 0 } : mon)) as Player["field"];
     const done = note(patch(next, where, dropDead({ ...owner, field })), `Huỷ diệt tiêu diệt ${cardOf(victim).name}.`, "spell");
+    return done.step === "respond" ? keep(done) : done;
+  }
+  if (card.id === KNIFE_CARD) {
+    const done = castKnife(next, sourceUid ?? targetUid);
     return done.step === "respond" ? keep(done) : done;
   }
   if (card.id === MIND_CARD) {
@@ -15105,6 +15118,64 @@ export function doomWaiting(state: Duel): boolean {
   return state.step === "respond" && state.pending?.kind === "spell" && state.pending.cardId === DOOM_CARD;
 }
 
+/** Phép đang chờ mà không quái nào chặn, che hay đỡ được: Huỷ diệt, Ngàn đao (chủ game 07/12). */
+export function sureWaiting(state: Duel): boolean {
+  return state.step === "respond" && state.pending?.kind === "spell" && (state.pending.cardId === DOOM_CARD || state.pending.cardId === KNIFE_CARD);
+}
+
+/**
+ * Ngàn đao (chủ game 07/12): lá ngoài bộ, phép chậm 1 mana, gây đúng 6 sát thương chuẩn lên 1 quái địch, không chặn được.
+ * Chỉ dùng khi Nhà ảo thuật bóng tối của chủ lá còn sống trên sân (choáng, khoá, Giải giới, ẩn mình vẫn tính). Nhà ảo
+ * thuật rời sân thì mọi Ngàn đao trên tay bị xé (bỏ vào mộ, như bỏ bài của Sangan): `tearKnives` trong `patch`.
+ */
+export { KNIFE_CARD };
+const KNIFE_DAMAGE = 6;
+function knifeMage(state: Duel, side: Side): boolean {
+  return mageAlive(state.players[side]);
+}
+function mageAlive(player: Player): boolean {
+  return player.field.some((mon) => mon?.cardId === DARK_MAGE && mon.hp > 0);
+}
+/** Ngàn đao dùng được ngay: có Nhà ảo thuật bóng tối còn sống và đối thủ còn quái để nhắm. */
+export function knifeReady(state: Duel, side: Side): boolean {
+  return knifeMage(state, side) && state.players[(1 - side) as Side].field.some((mon) => mon && mon.hp > 0);
+}
+/**
+ * Xé mọi Ngàn đao trên tay của bên không còn Nhà ảo thuật bóng tối sống trên sân (bỏ vào mộ, hiệu ứng bỏ bài như Sangan).
+ * Gọi trong `patch` và cuối mỗi việc (`traced`), vì có đường đổi sân không qua `patch` (Tẩy não, đổi ô).
+ */
+function tearKnives(state: Duel): Duel {
+  // Không ghi thông báo ở đây: `note` trong `patch` sẽ nuốt dòng khiên phép/sao của việc đang chạy; hiệu ứng bỏ bài đủ báo.
+  let next = state;
+  for (const side of [0, 1] as const) {
+    const player = next.players[side];
+    if (!player.hand.includes(KNIFE_CARD) || mageAlive(player)) continue;
+    const spots = player.hand.flatMap((id, index) => (id === KNIFE_CARD ? [index] : []));
+    let left = player;
+    for (const index of [...spots].reverse()) left = dropHandCard(left, index);
+    left = { ...left, spent: [...(left.spent ?? []), ...spots.map(() => KNIFE_CARD)] };
+    const drops = spots.map((index) => ({ side: side as Side, at: `s:${index}`, card: KNIFE_CARD }));
+    const players = [...next.players] as [Player, Player];
+    players[side] = left;
+    const joined = next.discard && next.discard.id === next.seq;
+    next = joined
+      ? { ...next, players, discard: { ...next.discard!, drops: [...next.discard!.drops, ...drops] } }
+      : { ...next, players, seq: next.seq + 1, discard: { id: next.seq + 1, drops } };
+  }
+  return next;
+}
+/** Ngàn đao nổ: đúng 6 sát thương chuẩn lên mục tiêu gốc (không cộng sao, không buff). */
+function castKnife(state: Duel, aim: string | null): Duel {
+  const where = aim === null ? null : ownerSide(state, aim);
+  const victim = where === null ? null : state.players[where].field.find((mon) => mon?.uid === aim && mon.hp > 0) ?? null;
+  if (where === null || !victim) return note(state, "Ngàn đao không còn mục tiêu.", "spell");
+  const owner = state.players[where];
+  const bits = shownTru(victim, KNIFE_DAMAGE, owner.field);
+  const field = owner.field.map((mon) => (mon?.uid === victim.uid ? trueDamage(mon, KNIFE_DAMAGE, owner.field) : mon)) as Player["field"];
+  const name = shadeHidden(victim) ? "quái thú ẩn mình" : cardOf(victim).name;
+  return note(patch(state, where, dropDead({ ...owner, field })), `Ngàn đao gây ${bits} sát thương chuẩn lên ${name}.`, "spell");
+}
+
 /** Bẫy thú (chủ game 20/11): phép nhanh 1 mana, tiêu diệt quái máu dưới 4 vừa triệu hồi hoặc phát động tấn công. */
 export const TRAP_CARD = "bay-thu";
 
@@ -17104,7 +17175,7 @@ function swapCardId(player: Player, token: string | null | undefined): string | 
  * hiệp sĩ; đòn rơi vào con đứng ở đó sau khi đổi.
  */
 export function canDispatch(state: Duel, uid: string): boolean {
-  if (state.step !== "respond" || !state.hold || state.hold.stage || !state.pending || state.swap || state.hatAsk || doomWaiting(state)) return false;
+  if (state.step !== "respond" || !state.hold || state.hold.stage || !state.pending || state.swap || state.hatAsk || sureWaiting(state)) return false;
   const pending = state.pending;
   const attack = pending.kind === "melee" || pending.kind === "gnaw" || ((pending.kind === "beam" || pending.kind === "gnaw-skill") && !("back" in pending && pending.back));
   if (!attack) return false;
