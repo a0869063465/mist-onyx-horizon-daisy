@@ -3821,7 +3821,9 @@ function PlayPage() {
       gemTimer.current = window.setTimeout(() => setGemUp(false), 1300);
     }
     // Đổi bài đầu trận (chủ game 05/12): lá bị thay khỏi tay không phải phép đã dùng, nên không kêu âm của phép (khống chế, phản đòn…).
-    const spent = prev.opener ? "" : spentSpell(prev, duel);
+    // Cổng không gian GX-01 (chủ game 08/12): lá bỏ về xấp lúc mở cổng cũng không phải phép đã dùng, không kêu âm phép.
+    const gateSwap = Boolean(duel.gateOpen && duel.gateOpen.seq !== (prev.gateOpen?.seq ?? 0));
+    const spent = prev.opener || gateSwap ? "" : spentSpell(prev, duel);
     // K2 (chủ game 14/11): kỹ năng đã chờ trong chuỗi vừa được thông qua (cả hai bỏ qua): quái dùng nó tụ sáng tại chỗ, giật về
     // phía mục tiêu, rồi hiệu ứng, âm và số của kỹ năng mới tới (`pre` ms sau). Bị chặn, bị hoá giải, vòng quay / máy quay
     // mở ra thì không.
