@@ -13556,6 +13556,36 @@ export function recallCost(stars: number[]) {
   return stars.slice(1).filter((star) => star >= 5).length;
 }
 
+/**
+ * Thu hồi quái thú chọn hàng (chủ game 08/12): mỗi quái chọn đi vào hàng người chơi chọn (mặc định hàng khuyên dùng
+ * `advisedRow`, chưa có thì hàng trước). Hàng đó hết ô thì tự sang hàng kia; quái sao cao xếp trước nên giữ được hàng mình
+ * chọn, sao bằng nhau thì quái chọn trước xếp trước. Hộ vệ chỉ vào hàng trước. Trả về ô của từng quái theo thứ tự `picks`
+ * (-1 khi hết ô).
+ */
+export function recallPlan(owner: Player, picks: number[], wants: Array<"front" | "back" | null | undefined> = []): number[] {
+  const open = ALL_SLOTS.filter((index) => !owner.field[index] && (owner.locked?.[index] ?? 0) === 0) as number[];
+  const taken = new Set<number>();
+  const slots = picks.map(() => -1);
+  const order = picks
+    .map((index, at) => ({ at, star: owner.reserve[index] ? recallStars(owner.reserve[index]) : 0 }))
+    .sort((a, b) => b.star - a.star || a.at - b.at);
+  for (const { at } of order) {
+    const id = owner.reserve[picks[at]]?.id;
+    if (!id) continue;
+    const want = wants[at] ?? advisedRow(id) ?? "front";
+    const rows: Array<"front" | "back"> = want === "back" ? ["back", "front"] : ["front", "back"];
+    for (const row of rows) {
+      const slot = open.find((index) => !taken.has(index) && backSlot(index) === (row === "back") && !guardBarred(id, index));
+      if (slot !== undefined) {
+        slots[at] = slot;
+        taken.add(slot);
+        break;
+      }
+    }
+  }
+  return slots;
+}
+
 export function recallReady(caps: number[], reserve: PileMon[], picks: number[], mana: number) {
   const stars = picks.map((index) => recallStars(reserve[index]));
   if (!recallFits(caps, stars) || recallCost(stars) > mana || picks.length > caps.length) return false;
@@ -13584,7 +13614,7 @@ function chooseRecall(reserve: PileMon[], caps: number[], mana: number) {
   return picked;
 }
 
-export function confirmRecall(state: Duel, indexes: number[]): Duel {
+export function confirmRecall(state: Duel, indexes: number[], rows: Array<"front" | "back" | null | undefined> = []): Duel {
   const ask = state.recall;
   if (!ask) return state;
   const side = ask.side;
@@ -13596,11 +13626,13 @@ export function confirmRecall(state: Duel, indexes: number[]): Duel {
   const before = owner.stars;
   const paid = cost > 0 ? pay(owner, cost) : owner;
   if (!paid) return note(state, "Không đủ mana cho quái từ 5 sao.");
-  const slots = ALL_SLOTS.filter((index) => !paid.field[index] && (paid.locked?.[index] ?? 0) === 0);
+  const wants = unique.map((index) => rows[indexes.indexOf(index)]);
+  const slots = recallPlan(paid, unique, wants);
   const field = [...paid.field] as Player["field"];
   const used = new Set<number>();
   let seq = state.seq;
-  unique.slice(0, slots.length).forEach((index, at) => {
+  unique.forEach((index, at) => {
+    if (slots[at] < 0) return;
     const held = paid.reserve[index];
     field[slots[at]] = { ...place({ ...state, seq }, side, held.id, held), dim: true };
     seq += 1;
