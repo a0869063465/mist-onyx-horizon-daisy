@@ -62,7 +62,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "chien-si-gam-nham": ["Tự {act|cường hoá} khi phòng ngự"],
   "kiem-si-lua-thieng": ["{act|Đổi máu} và {act|gây} lượng sát thương khổng lồ"],
   "dau-si-bo-tot": ["{act|Hạ gục} {foe|đối thủ} để {act|cường hoá}"],
-  "trieu-hoi-ac-ma": ["{act|Hiến} linh hồn để {act|triệu hồi}", "{act|Gây} sát thương phép lên {foe|1 kẻ địch}, {foe|kẻ ẩm ướt} bị nặng hơn"],
+  "trieu-hoi-ac-ma": ["{act|Ký khế ước} trên tay để {act|lấy phép 1 mana} và {act|giảm sao triệu hồi}", "{act|Gây} sát thương phép lên {foe|1 kẻ địch}, {foe|kẻ ẩm ướt} nhận thêm sát thương chuẩn và lan ra"],
   "ky-si-bong-toi": ["Khi giáp lá cà, tự {act|cường hoá}", "{act|Hiến tế} để {act|tiến hoá} thành Chiến binh huyền thoại"],
   "yeu-tinh-chuc-phuc": ["{act|Tăng phòng ngự} cho quái khác của bạn", "{act|Ban phước} cho {ally|quái thú đồng minh} tấn công hoặc chặn đòn"],
   "mo-voi-ma-mut": ["Tự {act|nguyền} mình và {act|ám lời nguyền} lên {foe|kẻ địch từng giáp lá cà}"],

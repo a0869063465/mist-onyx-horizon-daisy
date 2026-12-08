@@ -106,7 +106,7 @@ export const MONSTER_CHIPS: Record<string, ChipDef[]> = {
 
 export const MONSTER_ASKS: Record<string, AskDef[]> = {
   "ken-ngai": [{ key: "legs", title: "Hỏi mọc chân", label: "Tạo chân kén? Tốn 1 mana." }],
-  "trieu-hoi-ac-ma": [{ key: "pact", title: "Hỏi khế ước", label: "Trả 1 mana để {tên} ở lại?" }],
+  "trieu-hoi-ac-ma": [{ key: "pact", title: "Hỏi khế ước", label: "Ký lại khế ước: trả 1 mana và 4 máu để {tên} ở lại?" }],
   "quai-thu-thien-su": [{ key: "pray", title: "Hỏi cầu nguyện", label: "Tiêu 1 mana để {tên} cầu nguyện?" }],
   "kiem-si-lua-thieng": [
     { key: "echo", title: "Hỏi đòn thêm", label: "Truy cùng diệt tận." },
@@ -215,6 +215,8 @@ const STALE_SKILLS: Array<[string, string]> = [
   ["phu-thuy-thoi-gian", "Đồng minh (1-2 sao) tăng 35% chỉ số"],
   ["dau-si-bo-tot", "Quái 1-2 sao cho 2 điểm, 3 sao cho 3, 4 sao cho 4"],
   ["trieu-hoi-ac-ma", "Nếu có ít nhất 3 sao, hãy hiến dâng linh hồn"],
+  ["trieu-hoi-ac-ma", "Khế ước cần 1 mana khi triệu hồi, và mỗi mana duy trì thời gian của ác ma thêm 2 lượt"],
+  ["trieu-hoi-ac-ma", "Nếu có ít nhất 4 sao, hãy hiến dâng linh hồn cho ác ma để triệu hồi ta"],
   ["tho-den-tinh-nghich", "lên đến 75% khi đối thủ là quái thú từ 3 sao trở lên"],
   ["long-than-hoan", "Khi ngươi đạt đủ 3 sao sẽ có thêm 3 dạng"],
   ["hiep-si-ho-ve", "xuất trận như 1 quái thú 2 sao"],

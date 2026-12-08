@@ -16,7 +16,7 @@ export const BALANCE_BASE: Record<string, Snap> = {
   "chien-si-gam-nham": {"kind":"monster","name":"Chiến sĩ gặm nhắm","stars":2,"mana":1,"atk":3,"def":1,"mdef":1,"hp":5},
   "kiem-si-lua-thieng": {"kind":"monster","name":"Kiếm sĩ lửa thiêng","stars":3,"mana":0,"atk":3,"def":0,"mdef":2,"hp":7},
   "dau-si-bo-tot": {"kind":"monster","name":"Đấu sĩ bò tót","stars":3,"mana":0,"atk":5,"def":1,"mdef":2,"hp":6},
-  "trieu-hoi-ac-ma": {"kind":"monster","name":"Triệu hồi ác ma","stars":4,"mana":0,"atk":6,"def":0,"mdef":2,"hp":5},
+  "trieu-hoi-ac-ma": {"kind":"monster","name":"Triệu hồi ác ma","stars":5,"mana":1,"atk":6,"def":0,"mdef":2,"hp":5},
   "ky-si-bong-toi": {"kind":"monster","name":"Hắc ám kỵ sĩ Gaia","stars":4,"mana":0,"atk":4,"def":1,"mdef":1,"hp":7},
   "yeu-tinh-chuc-phuc": {"kind":"monster","name":"Thánh tinh linh","stars":2,"mana":1,"atk":0,"def":2,"mdef":3,"hp":3},
   "robot-mini": {"kind":"monster","name":"Robot mini","stars":1,"mana":1,"atk":2,"def":0,"mdef":0,"hp":1},

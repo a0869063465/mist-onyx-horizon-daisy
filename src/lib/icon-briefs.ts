@@ -125,8 +125,9 @@ function lines(at: SkillAt): string[] {
       return [deal(blow(mon, spellOnly(num(t, /gây\s*(\d+)\s*sát thương phép/, 4))))];
     case "trieu-hoi-ac-ma": {
       const wet = (target?.wet ?? 0) > 0;
-      const base = num(t, /gây\s*(\d+)\s*sát thương phép/, 5) + (wet ? num(t, /nhận thêm\s*(\d+)/, 2) : 0);
-      return [deal(blow(mon, spellOnly(base))), ...(wet ? ["Lan sang kẻ địch khác đang ẩm ướt"] : [])];
+      // 08/12: kẻ ẩm ướt nhận thêm sát thương CHUẨN (không còn là phép), lan sang kẻ ẩm ướt khác chỉ phần chuẩn.
+      const spell = num(t, /gây\s*(\d+)\s*sát thương phép/, 5);
+      return [deal(blow(mon, { phys: 0, spell, tru: wet ? num(t, /nhận thêm\s*(\d+)/, 2) : 0 })), ...(wet ? ["Lan sang kẻ địch khác đang ẩm ướt, mỗi kẻ nhận phần sát thương chuẩn"] : [])];
     }
     // Dòng tóm tắt Vo đá: chủ game ĐÃ DUYỆT (07/12). Pháo kích chưa có dòng (để trống như trước).
     case "rua-may-ban-da":
