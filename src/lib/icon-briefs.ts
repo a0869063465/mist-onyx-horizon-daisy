@@ -369,7 +369,7 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "hoi-sinh-quai-thu":
         return ["Hồi sinh quái thú đã chết của cả 2 phe", "Lao ra chặn đòn đánh, ở lại 2 lượt (phép chậm: 3 lượt)"];
       case "giao-keo-voi-ac-quy":
-        return ["Hy sinh 1 quái thú đồng minh trên sân để rút 2 lá bài"]; // chờ duyệt
+        return ["Hy sinh 1 quái thú đồng minh trên sân để rút 2 lá bài"]; // Claude đề xuất 08/12, chủ game đã duyệt 08/12.
       case "bay-thu":
         return ["Tiêu diệt quái máu dưới 4 vừa triệu hồi hoặc phát động tấn công"];
       case "vong-xoay-bao-ho":
