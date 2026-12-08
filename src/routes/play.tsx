@@ -12732,6 +12732,7 @@ const DEBUFF_TIPS: Record<string, { name: string; text: string }> = {
   "am-uot": { name: "Ẩm", text: "Quái biển này đang ẩm ướt.\nVà dễ bị các đòn điện và sét đánh thêm sát thương." },
   "ong-khong-lo:": { name: "Kim châm tê liệt", text: "Quái này bị tê liệt, không hành động được." },
   // Hắc hoả: chữ tip CLAUDE ĐỀ XUẤT (03/12), chờ chủ game duyệt.
+  "nha-ao-thuat-bong-toi::Hắc pháp sư": { name: "Ấn chú hắc thuật", text: "Quái có ấn dính sát thương phép bóng tối thì gánh thêm 60% sát thương, và huỷ ấn." },
   "rong-doi-quy::Hắc hoả": { name: "Hắc hoả", text: "Quái này bị thiêu đốt, chịu 1 sát thương phép mỗi lượt.\nNếu thủ phép chặn hết thì mất vĩnh viễn 1 thủ phép, cháy đến khi gục hoặc bị giải trừ." },
 };
 
@@ -12945,6 +12946,7 @@ function BoardSlot({
           {(mon.lava ?? 0) > 0 ? <i className="is-lava">{mon.lava}</i> : null}
           {(mon.chain ?? 0) > 0 ? debuffChip("chain", "chain", "soi-xich-dia-nguc", mon.chain) : null}
           {(mon.gag ?? 0) > 0 ? debuffChip("gag", "gag", "thanh-guom-anh-sang", mon.gag) : null}
+          {mon.rune ? debuffChip("rune", "/ui/skill/witch-face.webp", "nha-ao-thuat-bong-toi::Hắc pháp sư", undefined, "Đến khi kích hoạt") : null}
           {mon.curse ? debuffChip("curse", "curse", "vong-nguyen-rua-ac-ma", undefined, "Vĩnh viễn") : null}
           {mon.glass ? debuffChip("glass", "glass", "guong-phong-ho", undefined, "Vĩnh viễn") : null}
           {mon.vulnerable > 0 ? <i>X2</i> : null}
