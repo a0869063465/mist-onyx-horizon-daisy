@@ -1282,7 +1282,8 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
  },
  "Lá chắn phản đòn": {
   "lines": [
-   "{act|Phản đòn} {foe|kỹ năng đang nhắm mình} sang {foe|1 kẻ địch bất kỳ}."
+   "{act|Phản lại} {foe|kỹ năng đa mục tiêu và đơn mục tiêu}, đang nhắm mình sang {foe|phía đối thủ}.",
+   "Lưu ý: Kỹ năng đa mục tiêu ở đây là kỹ năng không định vị."
   ]
  },
  "Gương phòng hộ": {
