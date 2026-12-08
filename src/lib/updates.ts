@@ -1358,7 +1358,7 @@ export const PENDING_NOTES: string[] = [
   "Giải thoát linh hồn dùng xong sẽ án ngữ trên sân như tường thành vĩnh viễn (mỗi bên 1 lá). Còn tường thì mỗi quái thú hy sinh, các lá cùng tên của chủ nó trên tay, trên sân và trong bộ bài cũng xuống mộ. Rùa máy bắn đá dùng Pháo kích phá được tường thành này.",
   "Hộp ma thuật đổi tên thành Tủ ma thuật tử thần. Chỉ dùng được khi quái đồng minh bị đòn đánh thường nhắm tới, không còn bắt skill hay phép. Không đổi chỗ được với quái đang tung đòn. Cửa tủ che lá cũ dần và hiệu ứng nhanh hơn, còn khoảng 4 giây.",
   "Thu hồi quái thú: quái rút lại ưu tiên sao bằng sao hiện tại của bạn, không rút quái sao cao hơn. Chọn quái ra sân theo tổng sao đã thu; từ quái thứ 2, quái từ 5 sao tốn thêm 1 mana.",
-  "Linh hồn bất diệt là lá mới do Hắc pháp sư của Nhà ảo thuật bóng tối tạo ra. Siêu tốc 1 mana, giải trừ mọi khống chế và bất lợi, hồi đầy máu cho Nhà ảo thuật bóng tối, và Bất khả xâm phạm nếu nó đang bị nhắm đến.",
+  "Linh hồn bất diệt là lá mới do Hắc pháp sư của Nhà ảo thuật bóng tối tạo ra. Siêu tốc 0 mana, giải trừ mọi khống chế và bất lợi, hồi đầy máu cho Nhà ảo thuật bóng tối, và Bất khả xâm phạm nếu nó đang bị nhắm đến.",
 ];
 
 function remarkOf(notes: string[]) {

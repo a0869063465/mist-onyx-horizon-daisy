@@ -1718,7 +1718,7 @@ export const KNIFE_CARD = "ngan-dao";
 const KNIFE_SPELLS: SpellCard[] = [
   { id: KNIFE_CARD, name: "Ngàn đao", gems: 1, effect: "Phép chậm 1 mana\nGây 6 sát thương chuẩn lên 1 quái thú", picture: "spell:ngan-dao" },
   // Linh hồn bất diệt (chủ game 08/12): như Trái tim của thiên sứ, chỉ dùng lên Nhà ảo thuật bóng tối; do Hắc pháp sư tạo. Chữ = chữ chủ game duyệt.
-  { id: "linh-hon-bat-diet", name: "Linh hồn bất diệt", gems: 1, effect: "Siêu tốc 1 mana\nGiải trừ mọi khống chế và trạng thái bất lợi, hồi đầy máu cho Nhà ảo thuật bóng tối.\nNếu Nhà ảo thuật bóng tối đang bị nhắm đến, ban khả năng \"Bất khả xâm phạm\" cho nó, đến khi kết thúc hàng chờ.", picture: "spell:linh-hon-bat-diet" },
+  { id: "linh-hon-bat-diet", name: "Linh hồn bất diệt", gems: 0, effect: "Siêu tốc 0 mana\nGiải trừ mọi khống chế và trạng thái bất lợi, hồi đầy máu cho Nhà ảo thuật bóng tối.\nNếu Nhà ảo thuật bóng tối đang bị nhắm đến, ban khả năng \"Bất khả xâm phạm\" cho nó, đến khi kết thúc hàng chờ.", picture: "spell:linh-hon-bat-diet" },
 ];
 for (const card of KNIFE_SPELLS) card.effect = stripSpeedHead(card.effect);
 

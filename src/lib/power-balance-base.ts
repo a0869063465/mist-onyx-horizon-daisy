@@ -117,7 +117,7 @@ export const BALANCE_BASE: Record<string, Snap> = {
   "hop-ma-thuat": {"kind":"spell","name":"Tủ ma thuật tử thần","stars":0,"mana":0,"atk":0,"def":0,"mdef":0,"hp":0},
   "don-cuoi-cung": {"kind":"spell","name":"Đòn cuối cùng","stars":0,"mana":1,"atk":0,"def":0,"mdef":0,"hp":0},
   "trai-tim-thien-su": {"kind":"spell","name":"Trái tim của thiên sứ","stars":0,"mana":1,"atk":0,"def":0,"mdef":0,"hp":0},
-  "linh-hon-bat-diet": {"kind":"spell","name":"Linh hồn bất diệt","stars":0,"mana":1,"atk":0,"def":0,"mdef":0,"hp":0},
+  "linh-hon-bat-diet": {"kind":"spell","name":"Linh hồn bất diệt","stars":0,"mana":0,"atk":0,"def":0,"mdef":0,"hp":0},
   "guong-ky-uc": {"kind":"spell","name":"Gương ký ức","stars":0,"mana":0,"atk":0,"def":0,"mdef":0,"hp":0},
   "cong-khong-gian-gx-01": {"kind":"spell","name":"Cổng không gian GX-01","stars":0,"mana":0,"atk":0,"def":0,"mdef":0,"hp":0},
   "bi-kip-ma-thuat": {"kind":"spell","name":"Bí kíp ma thuật","stars":0,"mana":0,"atk":0,"def":0,"mdef":0,"hp":0},

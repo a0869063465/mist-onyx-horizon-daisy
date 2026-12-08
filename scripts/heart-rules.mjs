@@ -125,6 +125,7 @@ test("Linh hồn bất diệt (08/12): chỉ chọn được Nhà ảo thuật b
   assert.ok(wrong.players[0].hand.includes(SOUL), "không dùng lên quái khác");
   const next = D.castSpell(s, 0, at(s, 0, 1).uid);
   assert.equal(at(next, 0, 1).hp, 5, next.live);
+  assert.equal(next.players[0].orb, 8, "0 mana");
   assert.equal(at(next, 0, 1).stun, 0);
   // Hắc pháp sư trao lá mới ngẫu nhiên (có thể lại là Linh hồn bất diệt), nên kiểm lá đã dùng vào mộ.
   assert.ok((next.players[0].spent ?? []).includes(SOUL), "lá đã dùng");
