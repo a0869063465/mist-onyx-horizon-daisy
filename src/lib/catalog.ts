@@ -1382,7 +1382,7 @@ export const SPELLS: SpellCard[] = [
     "id": "thu-hoi-quai-thu",
     "name": "Thu hồi quái thú",
     "gems": 0,
-    "effect": "Thu quái trên sân và quái dự bị về bộ quái. (Không tính token và bản sao).\nPhép đang cầm về bộ phép.\n\nRút phép đúng số lá vừa thu. Rút quái dự bị đúng tổng số quái vừa thu.\n\nChọn quái ra sân đúng số quái đã thu trên sân. Mỗi con không vượt sao của một quái đã thu.\n(Quái từ 5 sao tốn thêm 1 mana)."
+    "effect": "Thu hồi quái trên sân (Không tính token và bản sao) và trên tay về bộ bài.\n\nRút lại đúng số lá vừa cho vào bộ (với số lượng quái bằng với số quái đã thu hồi, và sao cho phù hợp với sao hiện tại của người chơi).\n\nChọn lại quái ra sân với tổng số sao luôn nhỏ hơn hoặc bằng với số quái thú trước đó đã thu hồi.\n(Quái từ 5 sao trở lên tốn thêm 1 mana cho mỗi quái thú kể từ quái thứ 2 trở đi)."
   },
   {
     "id": "bien-sau",
