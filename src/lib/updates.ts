@@ -1363,6 +1363,7 @@ export const PENDING_NOTES: string[] = [
   "Lá chắn phản đòn đổi luật, không cần chọn mục tiêu. Kỹ năng đa mục tiêu gây sát thương như Địa ngục lửa, Cò quay, Súng phóng lựu, Thổi độc được phản nguyên vẹn (cả hiệu ứng) sang phía chủ kỹ năng. Kỹ năng đơn mục tiêu gây 40% sát thương lên mọi quái thú của chủ kỹ năng, chỉ sát thương, không hiệu ứng.",
   "Linh hồn bất diệt là lá mới do Hắc pháp sư của Nhà ảo thuật bóng tối tạo ra. Siêu tốc 0 mana, giải trừ mọi khống chế và bất lợi, hồi đầy máu cho Nhà ảo thuật bóng tối, và Bất khả xâm phạm nếu nó đang bị nhắm đến.",
   "Gươm ánh sáng nay chặn cả kỹ năng gây sát thương và tiêu diệt, không chỉ đánh thường. Kỹ năng khống chế, buff vẫn dùng được, và quái vẫn được Trả đòn.",
+  "Cổng không gian GX-01: lúc mở cổng thu bài về xấp không còn kêu lại âm khống chế hay âm phép trước đó.",
 ];
 
 function remarkOf(notes: string[]) {
