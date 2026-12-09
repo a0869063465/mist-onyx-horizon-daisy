@@ -55,6 +55,8 @@ export const MONSTER_CHIPS: Record<string, ChipDef[]> = {
   "hoa-an-thit-nguoi": [{ key: "bite", label: "Hấp thụ", tone: "y" }],
   "thuong-quan-long": [{ key: "spin", label: "Cò quay", tone: "y" }],
   "nang-va-gio": [{ key: "sun", label: "Nắng ấm lên", tone: "y" }],
+  "than-gio": [{ key: "wind", label: "Nổi gió", tone: "y" }],
+  "vua-suong-mu": [{ key: "fog", label: "Phủ sương mù", tone: "y" }],
   "rua-may-ban-da": [
     { key: "shell", label: "Pháo kích", tone: "y" },
     { key: "rock", label: "Vo đá", tone: "y" },
@@ -195,6 +197,7 @@ const STALE_SKILLS: Array<[string, string]> = [
   ["hop-ma-thuat", "bị nhắm đến bởi kỹ năng của đối phương"],
   // Nhà ảo thuật bóng tối (07/12): Hắc pháp sư thay Phép thuật bóng đêm.
   ["nha-ao-thuat-bong-toi", "Mỗi đợt kỹ năng đánh dấu một quái"],
+  ["nha-ao-thuat-bong-toi", "trao lại 2 lá khác sau 3 lượt"],
   // Lời nguyền của rồng đổi Địa ngục lửa 07/12: chỉ 1 hàng + vô hiệu môi trường đối thủ.
   ["loi-nguyen-cua-rong", "lên mọi quái địch. Không trúng người chơi"],
   // Giáp thú địa lôi làm lại 07/12: chữ cũ (+1 máu tối đa, Tích điện chủ động).
@@ -364,7 +367,7 @@ function dropKnown(store: Store) {
     }
     changed = true;
   }
-  for (const [id, old] of [["thao-nguyen", "Nếu một đồng minh tham gia"], ["nui", "tăng thêm 2 sát thương kỹ năng"], ["hoan-doi", "rồi bấm OK"], ["co-may-thoi-gian", "Thanh phản ứng hiện ra"], ["giap-co-khi", "Thanh phản ứng hiện ra"], ["ngan-chan-phong-ngu", "Chỉ định 1 đối thú"], ["virus-an-mon", "Khi quái thú 1 sao đồng minh bị nhắm"], ["phan-nguyen", "Chọn 1 đồng minh đang mang"], ["long-than-phuong-hoang", "lá chắn cho long thần"], ["mua-ma-thuat", "Hồi phục 2 máu cho tất cả"], ["mua-ma-thuat", "Hồi phục 4 máu cho tất cả"], ["con-mat-thau-su-that", "Phép ngoài giao tranh 1 mana"], ["sung-loi-pha", "Quái nhận ngay 3 công"], ["giai-thoat-linh-hon", "có thể tương tâc từ mộ."], ["thu-hoi-quai-thu", "Thu quái trên sân và quái dự bị về bộ quái."], ["la-chan-phan-don", "sang 1 kẻ địch bất kỳ"], ["man-che-phu-thuy", "Triệu hồi phù thuỷ bóng đêm từ trong xấp bài"]] as const) {
+  for (const [id, old] of [["thao-nguyen", "Nếu một đồng minh tham gia"], ["nui", "tăng thêm 2 sát thương kỹ năng"], ["hoan-doi", "rồi bấm OK"], ["co-may-thoi-gian", "Thanh phản ứng hiện ra"], ["giap-co-khi", "Thanh phản ứng hiện ra"], ["ngan-chan-phong-ngu", "Chỉ định 1 đối thú"], ["virus-an-mon", "Khi quái thú 1 sao đồng minh bị nhắm"], ["phan-nguyen", "Chọn 1 đồng minh đang mang"], ["long-than-phuong-hoang", "lá chắn cho long thần"], ["mua-ma-thuat", "Hồi phục 2 máu cho tất cả"], ["mua-ma-thuat", "Hồi phục 4 máu cho tất cả"], ["mua-ma-thuat", "hồi 1 máu cho tất cả đồng minh"],["con-mat-thau-su-that", "Phép ngoài giao tranh 1 mana"], ["sung-loi-pha", "Quái nhận ngay 3 công"], ["giai-thoat-linh-hon", "có thể tương tâc từ mộ."], ["thu-hoi-quai-thu", "Thu quái trên sân và quái dự bị về bộ quái."], ["la-chan-phan-don", "sang 1 kẻ địch bất kỳ"], ["man-che-phu-thuy", "Triệu hồi phù thuỷ bóng đêm từ trong xấp bài"]] as const) {
     const card = store.spells[id];
     if (!card?.effect?.includes(old)) continue;
     delete card.effect;

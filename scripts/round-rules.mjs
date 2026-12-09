@@ -2208,13 +2208,13 @@ test("Pháo kích (23/11): skill chậm; nổ thì quái làm đạn mất, 65% 
   assert.equal(at(cancelled, 1, 0).hp, 10, cancelled.live);
   assert.equal(cancelled.players[0].orb, 3, "không tốn mana");
   assert.match(cancelled.live, /Pháo kích bị huỷ/);
-  // Bị Hấp thụ ma pháp nuốt: không nổ, vẫn mất mana.
+  // Bị Hấp thụ ma pháp nuốt: không nổ; đạn đã hy sinh lúc xác nhận nên vẫn mất (chủ game 08/12).
   s = make();
   const held = D.testGrant(D.useSkill(s, uid(s, 0, 0), uid(s, 1, 0), 0, true, shell), 1, "hap-thu-ma-phap", false);
   const eaten = D.castSpell(held, held.players[1].hand.indexOf("hap-thu-ma-phap"), null);
   assert.equal(eaten.step, "main", eaten.live);
   assert.equal(at(eaten, 1, 0).hp, 10);
-  assert.ok(at(eaten, 0, 1), "đạn còn");
+  assert.equal(at(eaten, 0, 1), null, "đạn vẫn mất");
   assert.equal(eaten.players[0].orb, 3, "không tốn mana");
   // Không có đạn thì không lên hàng chờ.
   assert.notEqual(D.useSkill(make(), uid(s, 0, 0), uid(s, 1, 0), 0, true, null).step, "respond");
@@ -2421,14 +2421,14 @@ test("Chị em Harpie (27/11): Máu chiến và Hoá đá chờ trong chuỗi, n
   assert.equal(cheer.step, "main");
 });
 
-test("Chị em Harpie (27/11): hồi lan cộng dồn (Mưa ma thuật +1 cho cả 3 là +3 vào bể chung)", () => {
+test("Chị em Harpie (27/11): hồi lan cộng dồn (Mưa ma thuật +3 cho cả 3 là +9 vào bể chung, kẹp theo máu tối đa 9)", () => {
   let s = sisters();
   s = { ...s, turn: 0, players: s.players.map((p, i) => ({ ...p, ...(i === 0 ? { hand: ["mua-ma-thuat"], tolls: [false], orb: 5 } : {}), field: p.field.map((m) => m && { ...m, dim: false, ...(m.kin ? { hp: 1, maxHp: 9, kin: { ...m.kin, base: { ...m.kin.base, hp: 1, maxHp: 9 } } } : {}) }) })) };
   const healed = settle(D.castSpell(s, 0, null));
-  assert.deepEqual([0, 3, 4].map((slot) => at(healed, 0, slot).hp), [4, 4, 4], healed.live);
+  assert.deepEqual([0, 3, 4].map((slot) => at(healed, 0, slot).hp), [9, 9, 9], healed.live);
 });
 
-test("Mưa ma thuật (07/12): hồi 1 máu + giải trừ đồng minh, gây Ẩm 2 lượt lên mọi quái địch kể cả ẩn mình", () => {
+test("Mưa ma thuật (07/12): hồi 3 máu + giải trừ đồng minh, gây Ẩm 2 lượt lên mọi quái địch kể cả ẩn mình", () => {
   let s = sisters();
   const foes = s.players[1].field.map((m, i) => (i < 2 ? { cardId: "khong-lo-mot-mat", uid: `rain-foe-${i}`, hp: 3, maxHp: 3, atk: 1, def: 0, mdef: 0, stun: 0, ...(i === 1 ? { hidden: true } : {}) } : m));
   s = { ...s, turn: 0, players: s.players.map((p, i) => ({ ...p, ...(i === 0 ? { hand: ["mua-ma-thuat"], tolls: [false], orb: 5 } : { field: foes }), ...(i === 0 ? { field: p.field.map((m) => m && { ...m, dim: false, stun: 2 }) } : {}) })) };

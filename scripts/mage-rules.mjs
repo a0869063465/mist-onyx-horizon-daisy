@@ -1,4 +1,4 @@
-// Hắc pháp sư (chủ game 07/12): tạo 2 lá phép, đổi sau 3 lượt, ấn chú hắc thuật 160% với phép bóng tối. node scripts/mage-rules.mjs
+// Hắc pháp sư (chủ game 07/12): tạo 2 lá phép, đổi sau 2 lượt, ấn chú hắc thuật 160% với phép bóng tối. node scripts/mage-rules.mjs
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
@@ -44,7 +44,7 @@ function test(name, fn) {
 const POOL = ["hop-ma-thuat", "ong-ma-phap", "ngan-dao", "hac-thuat-cong-kich", "hac-thuat-ma-tran", "mu-ma-phap", "bi-kip-ma-thuat", "linh-hon-bat-diet"];
 const mageCards = (s, side = 0) => s.players[side].mageHand?.ids ?? [];
 
-test("Triệu hồi (bước settle bất kỳ): chủ có 2 lá phép Hắc pháp sư trên tay, đếm 3 lượt", () => {
+test("Triệu hồi (bước settle bất kỳ): chủ có 2 lá phép Hắc pháp sư trên tay, đếm 2 lượt", () => {
   let s = board({ myField: [mon("m", MAGE, 0)], foeField: [mon("f", A, 0)] });
   s = endRound(s);
   const held = mageCards(s);
@@ -92,7 +92,7 @@ test("Hắc hoả cháy mỗi lượt kích ấn", () => {
   assert.ok(!f.rune);
 });
 
-test("Dùng hết lá thì được trao lại đủ 2; hết 3 lượt thì đổi lá", () => {
+test("Dùng hết lá thì được trao lại đủ 2; hết 2 lượt thì đổi lá", () => {
   let s = board({ myField: [mon("m", MAGE, 0)], foeField: [mon("f", A, 0)] });
   s = endRound(s);
   assert.equal(mageCards(s).length, 2);
@@ -103,7 +103,7 @@ test("Dùng hết lá thì được trao lại đủ 2; hết 3 lượt thì đ�
   assert.equal(mageCards(s).length, 2, "trao lại: " + JSON.stringify(s.players[0].mageHand));
   const seen = [s.players[0].mageHand.left];
   for (let i = 0; i < 4; i += 1) { s = endRound(s); seen.push(s.players[0].mageHand.left); }
-  assert.ok(seen.join(",").includes("1,3"), "đếm về 1 rồi đổi lá, đếm lại 3: " + seen);
+  assert.ok(seen.join(",").includes("1,2"), "đếm về 1 rồi đổi lá, đếm lại 2: " + seen);
   assert.equal(mageCards(s).length, 2);
 });
 

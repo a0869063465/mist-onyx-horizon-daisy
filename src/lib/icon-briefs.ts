@@ -130,6 +130,12 @@ function lines(at: SkillAt): string[] {
       return [deal(blow(mon, { phys: 0, spell, tru: wet ? num(t, /nhận thêm\s*(\d+)/, 2) : 0 })), ...(wet ? ["Lan sang kẻ địch khác đang ẩm ướt, mỗi kẻ nhận phần sát thương chuẩn"] : [])];
     }
     // Dòng tóm tắt Vo đá: chủ game ĐÃ DUYỆT (07/12). Pháo kích chưa có dòng (để trống như trước).
+    // Dòng tóm tắt Phủ sương mù: Claude viết, CHỜ chủ game duyệt (09/12).
+    case "vua-suong-mu":
+      return name === "Phủ sương mù" ? ["Đổi 1 quái thú đồng minh trên sân với 1 trong 2 lá có máu chênh lệch không quá 2 trong bộ bài, lá mới vào sân ở trạng thái úp"] : [];
+    // Dòng tóm tắt Nổi gió: chủ game ĐÃ DUYỆT (08/12).
+    case "than-gio":
+      return name === "Nổi gió" ? ["Thổi 1 quái thú hoặc 1 lá tường thành của đối thủ về bộ bài của họ, rồi đối thủ rút 1 lá"] : [];
     case "rua-may-ban-da":
       return name === "Vo đá" ? ["Tạo ra 1 Hộ vệ đá ở hàng trước"] : [];
     // Dòng tóm tắt Hắc hoả: Claude viết, CHỜ chủ game duyệt (03/12).
@@ -299,6 +305,8 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
         return ["Chặn đòn giáp lá cà", "Cướp 1/2 mọi chỉ số quái đang tấn công"];
       case "hac-thuat-ma-tran":
         return ["Chọn 1 phép trong bộ bài lên tay", "Xoá lá mạnh nhất trên tay đối thủ"]; // chờ duyệt
+      case "mui-mau-phep":
+        return ["Tiêu diệt ngay quái thú địch đang bị thương, hoặc gây vĩnh viễn sát thương chuẩn mỗi lượt lên quái đó"]; // Claude đề xuất 08/12, chủ game đã duyệt 08/12
       case "ong-ma-phap":
         // Claude đề xuất 08/12, chủ game đã duyệt 08/12.
         return ["Đổi hướng skill 1 mục tiêu của đối thủ sang 1 quái thú đối thủ khác"];
@@ -368,6 +376,11 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
         return ["Khi người chơi bị tấn công, triệu hồi Nhà ảo thuật bóng tối và dùng Quả cầu bóng tối lên kẻ tấn công", "Nhà ảo thuật ở mộ: lấy nó lại lên tay"];
       case "hoi-sinh-quai-thu":
         return ["Hồi sinh quái thú đã chết của cả 2 phe", "Lao ra chặn đòn đánh, ở lại 2 lượt (phép chậm: 3 lượt)"];
+      case "linh-the":
+        // Chủ game đã duyệt 08/12.
+        return ["Dùng linh hồn của 1 quái thú đồng minh", "Gây 5 sát thương chuẩn lên 1 quái thú địch"];
+      case "giao-keo-voi-ac-quy":
+        return ["Hy sinh 1 quái thú đồng minh trên sân để rút 2 lá bài"]; // Claude đề xuất 08/12, chủ game đã duyệt 08/12.
       case "bay-thu":
         return ["Tiêu diệt quái máu dưới 4 vừa triệu hồi hoặc phát động tấn công"];
       case "vong-xoay-bao-ho":

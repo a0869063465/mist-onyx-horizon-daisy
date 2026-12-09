@@ -588,7 +588,7 @@ export function brainChoose(state: Duel, budgetMs = BUDGET_MS): Act | null {
   if (state.mode !== "ai" || state.winner !== null || state.reel || state.wheel) return null;
   if (aiAnswerAsk(state)) return ["ask"];
   // Giảo hoạt / tiến hoá của Harpie Lady, bỏ lá dư của người chơi: chờ họ chọn.
-  if (state.wileAsk?.length || state.dragonAsk?.length || state.rescueAsk?.length || state.hexAsk || state.birdAsk || state.rhinoAsk || state.trimAsk?.length || sanganPicking(state)) return null;
+  if (state.wileAsk?.length || state.dragonAsk?.length || state.rescueAsk?.length || state.hexAsk || state.fogAsk || state.birdAsk || state.rhinoAsk || state.trimAsk?.length || sanganPicking(state)) return null;
   if (state.step === "respond" && state.hold?.priority === ME) return planAnswer(state);
   if (state.turn !== ME || state.step !== "main") return null;
   return planTurn(state, now() + budgetMs);

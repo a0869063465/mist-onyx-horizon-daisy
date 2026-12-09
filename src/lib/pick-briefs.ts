@@ -21,7 +21,9 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "phan-nguyen": ["{act|Chuyển} {mute|trạng thái xấu} đang chịu sang {foe|1 quái thú địch}"],
   "tan-cong-than-toc": ["{ally|1 quái thú đồng minh} {act|tấn công} {foe|1 quái thú địch}"],
   "hoi-sinh-quai-thu": ["{act|Hồi sinh} {ally|1 quái thú đã chết của cả 2 phe} và {act|lao ra chặn đòn}"],
-  "mua-ma-thuat": ["{act|Giải trừ} mọi trạng thái bất lợi và {act|hồi} {sheet-hp|1 máu} cho tất cả đồng minh", "{act|Gây} {mute|ẩm} cho tất cả {foe|kẻ địch}"],
+  "mua-ma-thuat": ["{act|Giải trừ} mọi trạng thái bất lợi và {act|hồi} {sheet-hp|3 máu} cho tất cả đồng minh", "{act|Gây} {mute|ẩm} cho tất cả {foe|kẻ địch}"],
+  "linh-the": ["{act|Dùng} linh hồn {ally|1 quái thú đồng minh}, {act|gây} 5 sát thương chuẩn lên {foe|1 quái thú địch}"], // chủ game đã duyệt 08/12
+  "giao-keo-voi-ac-quy": ["{act|Hy sinh} 1 {ally|quái thú đồng minh} để {act|rút} 2 lá bài"], // Claude đề xuất 08/12, chủ game đã duyệt 08/12.
   "bay-thu": ["{act|Tiêu diệt} quái thú địch máu dưới 4 khi nó {act|được triệu hồi} hoặc {act|tấn công}"],
   "hop-ma-thuat": ["{act|Hoán đổi} vị trí quái thú đồng minh bị nhắm với {foe|1 quái thú địch} đến hết lượt"],
   "suoi-nguon-sinh-menh": ["{act|Hồi} {sheet-hp|1 máu} và {act|tăng} {sheet-hp|2 máu tối đa} cho {ally|1 đồng minh}"],
@@ -60,6 +62,8 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "dau-an-phuong-hoang": ["{act|Rút} {ally|1 quái thú mạnh nhất bộ bài} dưới dạng Tan rã"],
   // Ống ma pháp: Claude đề xuất 08/12, chủ game đã duyệt 08/12.
   "ong-ma-phap": ["{act|Đổi hướng} skill 1 mục tiêu đang nhắm vào bạn sang {foe|1 quái thú địch}"],
+  // Mùi máu: Claude đề xuất 08/12, chủ game đã duyệt 08/12.
+  "mui-mau-phep": ["{act|Tiêu diệt} {foe|1 quái thú địch} đang bị thương, hoặc {act|gây} sát thương chuẩn mỗi lượt lên nó"],
   "mui-ten-pha-phep": ["{act|Chuyển} phép đang nhắm vào bạn sang {foe|đối thủ}"],
   "bi-kip-ma-thuat": ["{act|Tăng} 3 sát thương phép cho kỹ năng gây sát thương kế tiếp của {ally|1 quái đồng minh}"],
   "phu-thuy-thoi-gian": ["{act|Làm suy yếu}/ {act|Tiêu diệt} {foe|kẻ địch} hoặc {act|cường hoá}/ {act|Tiến hoá} {ally|đồng minh}"],
@@ -95,6 +99,8 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "sat-nhan-bat-giu": ["{act|Khoá cứng} {foe|1 quái thú địch}"],
   "kraken": ["{act|Tiêu diệt} {foe|quái thú} tấn công vật lý vào nó"],
   "nang-va-gio": ["{act|Chặn} đòn khi bị nhắm và {act|thổi bay} mana của {foe|đối thủ}", "{act|Gây} sát thương chuẩn lên quái thú và người chơi 2 bên"],
+  "vua-suong-mu": ["{act|Đổi} {ally|1 quái thú đồng minh} với 1 trong 2 lá cùng mức máu trong bộ bài, lá mới vào sân ở trạng thái úp"],
+  "than-gio": ["{act|Thổi} {foe|1 quái thú hoặc 1 lá tường thành} về bộ bài đối thủ, đối thủ rút 1 lá"],
   "rua-may-ban-da": ["{act|Dùng} quái trên sân của mình làm đạn để {act|gây} sát thương chuẩn"],
   "long-than-hoan": ["{act|Biến hình} để {act|cường hoá} và {act|ứng biến}"],
   "kazura": ["{act|Hồi máu} cho Người tiền sử đất bằng sát thương gây ra"],
