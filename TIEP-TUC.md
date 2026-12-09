@@ -56,7 +56,7 @@ Trạng thái "áp main" dưới đây theo ghi cũ, chưa kiểm lại từng n
 
 **Quy tắc áp main (chủ game 08/12, thay hai quy tắc cũ về áp main):**
 - MỌI việc xong đều đẩy vào nhánh `gop-cho-main` và ĐỢI ở đó. Các nhánh làm việc chưa vào main đều gộp vào `gop-cho-main`.
-- Dù chủ game nói "áp main", cũng KHÔNG áp ngay. Chỉ áp `main` khi một trong hai điều kiện đúng: (1) `gop-cho-main` đã chứa đủ nhiều commit chờ (chủ game chưa chốt số, tạm 5 commit chưa vào main); (2) thời gian chờ quá 60 phút (tính từ commit chờ đầu tiên chưa vào main). Chưa đủ thì nói rõ "đang đợi gop-cho-main" và chưa áp.
+- Dù chủ game nói "áp main", cũng KHÔNG áp ngay. Chỉ áp `main` khi `gop-cho-main` đã chứa đủ nhiều commit chờ (chủ game chưa chốt số, tạm 5 commit chưa vào main). KHÔNG còn luật chờ 60 phút (chủ game bỏ 09/12). Chưa đủ commit thì nói rõ "đang đợi gop-cho-main" và chưa áp. Mọi mốc giờ báo cho chủ game tính theo giờ Việt Nam (UTC+7).
 - Trước khi áp: gộp `origin/main` mới vào `gop-cho-main` (phiên khác có thể đã đẩy), `grep -rn '^<<<<<<<'` toàn repo, tsc + round-rules (bài Phục kích chập chờn là cũ) + bài thử của từng lá; rồi đẩy một lần (fast-forward) lên `main`.
 - Sau khi áp: kiểm Vercel thật (`gh api repos/<owner>/<repo>/commits/<sha>/status`) rồi mới báo. Vercel miễn phí có hạn mức triển khai trượt 24 giờ ("Deployment rate limited" nghĩa là build thất bại, người chơi vẫn dùng bản cũ): gặp thông báo đó thì ngừng áp, báo chủ game. `vercel.json` có `ignoreCommand` chỉ build `main`.
 
