@@ -305,6 +305,8 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
         return ["Chặn đòn giáp lá cà", "Cướp 1/2 mọi chỉ số quái đang tấn công"];
       case "hac-thuat-ma-tran":
         return ["Chọn 1 phép trong bộ bài lên tay", "Xoá lá mạnh nhất trên tay đối thủ"]; // chờ duyệt
+      case "mui-mau-phep":
+        return ["Tiêu diệt ngay quái thú địch đang bị thương, hoặc gây vĩnh viễn sát thương chuẩn mỗi lượt lên quái đó"]; // Claude đề xuất 08/12, chủ game đã duyệt 08/12
       case "ong-ma-phap":
         // Claude đề xuất 08/12, chủ game đã duyệt 08/12.
         return ["Đổi hướng skill 1 mục tiêu của đối thủ sang 1 quái thú đối thủ khác"];
@@ -374,6 +376,11 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
         return ["Khi người chơi bị tấn công, triệu hồi Nhà ảo thuật bóng tối và dùng Quả cầu bóng tối lên kẻ tấn công", "Nhà ảo thuật ở mộ: lấy nó lại lên tay"];
       case "hoi-sinh-quai-thu":
         return ["Hồi sinh quái thú đã chết của cả 2 phe", "Lao ra chặn đòn đánh, ở lại 2 lượt (phép chậm: 3 lượt)"];
+      case "linh-the":
+        // Chủ game đã duyệt 08/12.
+        return ["Dùng linh hồn của 1 quái thú đồng minh", "Gây 5 sát thương chuẩn lên 1 quái thú địch"];
+      case "giao-keo-voi-ac-quy":
+        return ["Hy sinh 1 quái thú đồng minh trên sân để rút 2 lá bài"]; // Claude đề xuất 08/12, chủ game đã duyệt 08/12.
       case "bay-thu":
         return ["Tiêu diệt quái máu dưới 4 vừa triệu hồi hoặc phát động tấn công"];
       case "vong-xoay-bao-ho":
