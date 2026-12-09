@@ -557,7 +557,7 @@ export const MONSTERS: MonsterCard[] = [
     "gems": 1,
     "skill": "Tôi Không đánh thường. Cũng Không thể chặn.\n__**Hấp thụ**__\nTiêu hao 0 mana. Chịu đòn vật lý, để cướp 2 máu tối đa của quái thú đó.",
     "atk": 0,
-    "def": 2,
+    "def": 0,
     "mdef": 0,
     "hp": 2,
     "art": "hoa-an-thit-nguoi",
