@@ -4597,8 +4597,10 @@ export function summon(state: Duel, reserveIndex: number, slot: Slot, hide = fal
   const gained = next.players[side].field.some((mon) => mon && !before.has(mon.uid));
   const ok = next.players[side].summons > state.players[side].summons || (next.players[side].aside ?? 0) > (state.players[side].aside ?? 0) || gained;
   if (!ok && next.upkeep && !state.upkeep && next.players === state.players) return next;
-  const marked = traced(state, next, { kind: "summon", actor: side, ok, cardId: state.players[side].reserve[reserveIndex]?.id ?? null, target: null, end: null });
-  return ok ? yieldTurn(marked) : marked;
+  const heldId = state.players[side].reserve[reserveIndex]?.id ?? null;
+  const marked = traced(state, next, { kind: "summon", actor: side, ok, cardId: heldId, target: null, end: null });
+  // Con mồi (chủ game 09/12): Mầm non thành tinh được triệu hồi không tính vào lượt chung, không nhường lượt.
+  return ok && heldId !== SPROUT ? yieldTurn(marked) : marked;
 }
 
 /** Triệu hồi Ẩn (chủ game 21/11): như triệu hồi thường, tốn thêm `HIDE_FEE` mana, quái ra sân đứng úp. */
@@ -4659,7 +4661,7 @@ function summonCore(state: Duel, reserveIndex: number, slot: Slot, hide = false,
   if (!fromSangan) {
     if (witch) {
       if ((player.aside ?? 0) >= 1) return note(state, `${card.name} đã triệu hồi trong lượt này.`);
-    } else if (player.summons >= 1 && !pairSummon(player, cardId)) return note(state, "Mỗi vòng chỉ triệu hồi 1 lần.");
+    } else if (player.summons >= 1 && !pairSummon(player, cardId) && cardId !== SPROUT) return note(state, "Mỗi vòng chỉ triệu hồi 1 lần.");
   }
   if (player.field[slot] && slot !== sanganSlot) return note(state, "Ô này đã có quái.");
   const guardRow = guardBarred(cardId, slot);
@@ -4706,7 +4708,7 @@ function summonCore(state: Duel, reserveIndex: number, slot: Slot, hide = false,
     .map((pile) => (pile.freeAt == null ? pile : { ...pile, freeAt: undefined }));
   // Lần triệu hồi thêm của Cứu bồ (Long thần hoàn / Robot mini) không tính thêm vào lượt triệu hồi, mỗi lượt 1 lần.
   const second = !witch && !fromSangan && pairSummon(player, cardId);
-  let placed = shuffleSea({ ...paid, field, reserve, summons: witch || fromSangan || second ? paid.summons : paid.summons + 1, pairUsed: second ? true : paid.pairUsed, fresh: [...(paid.fresh ?? []), next.uid], aside: witch && !fromSangan ? (paid.aside ?? 0) + 1 : paid.aside });
+  let placed = shuffleSea({ ...paid, field, reserve, summons: witch || fromSangan || second || cardId === SPROUT ? paid.summons : paid.summons + 1, pairUsed: second ? true : paid.pairUsed, fresh: [...(paid.fresh ?? []), next.uid], aside: witch && !fromSangan ? (paid.aside ?? 0) + 1 : paid.aside });
   const harp = harpSummoned(placed, cardId);
   placed = harp.player;
   // Hiến tế của Gaia đổi (chủ game 08/12): triệu hồi quái 1 sao thường không còn bị hiến tế; chỉ hiến qua Vùng hỗn mang (`vowFeed`).
@@ -4719,7 +4721,49 @@ function summonCore(state: Duel, reserveIndex: number, slot: Slot, hide = false,
     seq,
     ashes: sanganSlot === undefined ? state.ashes : { side, slots: [sanganSlot], seq },
   }, side, placed), side, before, placed.stars);
-  return askSangan(note(planted, fromSangan ? `Gọi bầy: Sangan tự hiến tế. ${line}` : line), side, next);
+  const said = note(planted, fromSangan ? `Gọi bầy: Sangan tự hiến tế. ${line}` : line);
+  return askSangan(fromSangan ? said : preyFeed(said, side, next.uid), side, next);
+}
+
+/** Mầm non thành tinh (chủ game 09/12). */
+export const SPROUT = "mam-non-thanh-tinh";
+
+/**
+ * Con mồi (chủ game 09/12): mỗi quái thú đồng minh triệu hồi từ tay sau Mầm non thành tinh ra đòn lên nó như đánh thường
+ * (sát thương thật theo công và thủ, hoặc thủ phép nếu đòn đánh phép; máu về 0 thì chết), không tính vào hành động của quái
+ * đó, Mầm non không đánh trả. Mỗi Mầm non bị đánh thì chủ hồi 1 mana và rút 1 lá (không tốn mana, không tính lượt rút).
+ * Hiệu ứng tương tác với con mồi của quái đi săn: chưa quái nào có (chỗ móc `preyHook`).
+ */
+function preyFeed(state: Duel, side: Side, hunterUid: string): Duel {
+  let next = state;
+  const hunter = next.players[side].field.find((mon) => mon?.uid === hunterUid);
+  if (!hunter || hunter.cardId === SPROUT) return state;
+  const prey = next.players[side].field.flatMap((mon) => (mon && mon.cardId === SPROUT && mon.uid !== hunterUid && mon.hp > 0 ? [mon.uid] : []));
+  for (const uid of prey) {
+    let owner = next.players[side];
+    const slot = owner.field.findIndex((mon) => mon?.uid === uid);
+    const target = owner.field[slot];
+    if (!target || target.hp <= 0) continue;
+    const before = owner.stars;
+    const magic = magicStrike(hunter);
+    const guard = magic ? liveMdef(target, owner.field) : liveDef(target, owner.field);
+    const lost = hurt(target, physical(liveAtk(hunter), guard));
+    const field = [...owner.field] as Player["field"];
+    field[slot] = applyIncoming(target, lost, owner.field).mon;
+    owner = { ...owner, field, ...pour(owner.orb, owner.flask, 1) };
+    const top = takeTop(owner);
+    if (top) owner = top.player;
+    const name = monsterCard(hunter.cardId)?.name ?? "Quái thú";
+    const fell = (field[slot]?.hp ?? 0) <= 0;
+    next = preyHook(note(pingStars(patch({ ...next, seq: next.seq + 1 }, side, dropDead(owner)), side, before, owner.stars),
+      `Con mồi: ${name} ra đòn lên Mầm non thành tinh, gây ${lost} ${magic ? "sát thương phép" : "sát thương"}${fell ? ", Mầm non thành tinh bị hạ" : ""}. ${sideName(side)} hồi 1 mana${top ? " và rút 1 lá" : ""}.`), side, hunterUid, uid);
+  }
+  return next;
+}
+
+/** Chỗ móc cho hiệu ứng "tương tác với con mồi" của quái đi săn (chưa quái nào có, chủ game 09/12). */
+function preyHook(state: Duel, _side: Side, _hunterUid: string, _preyUid: string): Duel {
+  return state;
 }
 
 export function vowCap(id: string, level = 1): number {
