@@ -1371,6 +1371,7 @@ export const PENDING_NOTES: string[] = [
   "Mưa ma thuật tốn 1 mana, và hồi 3 máu cho tất cả đồng minh, thay vì 1 máu và 0 mana.",
   "Thêm phép phản ứng Linh thể (0 mana): chọn 1 quái thú đồng minh để dùng linh hồn (quái đó chết, vào mộ), rồi gây 5 sát thương chuẩn lên 1 quái địch bất kỳ.",
   "Thêm phép nhanh Mùi máu: tiêu diệt ngay 1 quái thú đang bị thương, hoặc gây vĩnh viễn 1 sát thương chuẩn mỗi lượt lên quái thú không bị thương (gấp đôi khi ở lượt đối thủ).",
+  "Thêm phép phản ứng Giao kèo với ác quỷ (0 mana): hy sinh 1 quái thú đồng minh để rút 2 lá bài. Quái bị hy sinh tính là đã chết.",
 ];
 
 function remarkOf(notes: string[]) {

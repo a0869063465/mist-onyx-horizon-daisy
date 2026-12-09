@@ -137,6 +137,7 @@ export const BALANCE_BASE: Record<string, Snap> = {
   "hac-thuat-ma-tran": {"kind":"spell","name":"Hắc thuật ma trận","stars":0,"mana":1,"atk":0,"def":0,"mdef":0,"hp":0},
   "vo-ngua-huy-diet": {"kind":"spell","name":"Vó ngựa huỷ diệt","stars":0,"mana":0,"atk":0,"def":0,"mdef":0,"hp":0},
   "linh-the": {"kind":"spell","name":"Linh thể","stars":0,"mana":0,"atk":0,"def":0,"mdef":0,"hp":0},
+  "giao-keo-voi-ac-quy": {"kind":"spell","name":"Giao kèo với ác quỷ","stars":0,"mana":0,"atk":0,"def":0,"mdef":0,"hp":0},
   "bay-thu": {"kind":"spell","name":"Bẫy thú","stars":0,"mana":1,"atk":0,"def":0,"mdef":0,"hp":0},
   "tan-cong-than-toc": {"kind":"spell","name":"Tấn công thần tốc","stars":0,"mana":0,"atk":0,"def":0,"mdef":0,"hp":0},
   "mui-ten-pha-phep": {"kind":"spell","name":"Mũi tên phá phép","stars":0,"mana":0,"atk":0,"def":0,"mdef":0,"hp":0},
