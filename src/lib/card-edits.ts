@@ -55,6 +55,8 @@ export const MONSTER_CHIPS: Record<string, ChipDef[]> = {
   "hoa-an-thit-nguoi": [{ key: "bite", label: "Hấp thụ", tone: "y" }],
   "thuong-quan-long": [{ key: "spin", label: "Cò quay", tone: "y" }],
   "nang-va-gio": [{ key: "sun", label: "Nắng ấm lên", tone: "y" }],
+  "than-gio": [{ key: "wind", label: "Nổi gió", tone: "y" }],
+  "vua-suong-mu": [{ key: "fog", label: "Phủ sương mù", tone: "y" }],
   "rua-may-ban-da": [
     { key: "shell", label: "Pháo kích", tone: "y" },
     { key: "rock", label: "Vo đá", tone: "y" },

@@ -95,6 +95,8 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   "kraken": [SP("Đắm tàu", "kraken-tentacle", "tấn công vật lý vào ta"), NOTE("lưu ý")],
   "nang-va-gio": [S("Gió dịu đi", "gio-diu-di"), slow(A("Nắng ấm lên", "sun-rays"))],
   "rua-may-ban-da": [slow(A("Pháo kích", "phao-kich")), A("Vo đá", "stone-wall")],
+  "than-gio": [slow(A("Nổi gió", "tornado"))],
+  "vua-suong-mu": [A("Phủ sương mù", "poison-cloud")],
   "rong-doi-quy": [A("Hắc hoả", "hac-hoa")],
   "nha-ao-thuat-bong-toi": [P("Hắc pháp sư", "witch-face"), A("Quả cầu bóng tối", "bolt-spell-cast")],
   "nha-ao-thuat-hon-mang": [P("Phép thuật bóng tối tối thượng", "witch-face"), A("Liên hoàn hắc thuật", "bolt-spell-cast")],

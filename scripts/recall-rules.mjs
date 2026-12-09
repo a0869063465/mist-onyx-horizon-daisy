@@ -61,6 +61,17 @@ test("Rút quái: không rút quái sao lớn hơn sao hiện tại; sao bằng 
   assert.ok((counts[5] ?? 0) > (counts[4] ?? 0) && (counts[4] ?? 0) > (counts[2] ?? 0), JSON.stringify(counts));
 });
 
+test("Chọn hàng: theo hàng chọn, hàng đầy thì sang hàng kia, sao cao giữ hàng trước", () => {
+  const s = D.createDuel({ monsters: [byStar(1)], spells: [] }, "test");
+  const empty = { ...s.players[0], field: [null, null, null, null, null, null], locked: [], reserve: [pile(byStar(2)), pile(byStar(4)), pile(byStar(1)), pile(byStar(3))] };
+  assert.deepEqual(D.recallPlan(empty, [0, 1], ["back", "front"]), [3, 0]);
+  const tight = { ...empty, field: [null, null, null, { uid: "x" }, { uid: "y" }, null] };
+  // Hàng sau còn 1 ô: quái 4 sao (chọn sau) vẫn giữ hàng sau, quái 2 sao sang hàng trước.
+  assert.deepEqual(D.recallPlan(tight, [0, 1], ["back", "back"]), [0, 5]);
+  const full = { ...empty, field: [{ uid: "a" }, { uid: "b" }, { uid: "c" }, null, null, null] };
+  assert.deepEqual(D.recallPlan(full, [2], ["front"]), [3]);
+});
+
 await server.close();
 if (failed) process.exit(1);
 console.log("Tất cả đạt");

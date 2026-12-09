@@ -1243,7 +1243,8 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
  },
  "Mưa ma thuật": {
   "lines": [
-   "{hp|Hồi phục 2 máu} cho {ally|tất cả đồng minh}. {act|Giải trừ} tất cả {mute|trạng thái bất lợi}."
+   "{act|Giải trừ} mọi {mute|trạng thái bất lợi}, và {hp|hồi 3 máu} cho {ally|tất cả đồng minh}",
+   "{act|Gây} {mute|ẩm} cho {foe|tất cả kẻ địch}."
   ]
  },
  "Phục kích": {
