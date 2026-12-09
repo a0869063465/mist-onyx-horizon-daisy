@@ -1370,6 +1370,11 @@ export const PENDING_NOTES: string[] = [
   "Hắc pháp sư của Nhà ảo thuật bóng tối đổi 2 lá phép sau 2 lượt, thay vì 3 lượt.",
   "Mưa ma thuật tốn 1 mana, và hồi 3 máu cho tất cả đồng minh, thay vì 1 máu và 0 mana.",
   "Thêm phép phản ứng Linh thể (0 mana): chọn 1 quái thú đồng minh để dùng linh hồn (quái đó chết, vào mộ), rồi gây 5 sát thương chuẩn lên 1 quái địch bất kỳ.",
+  "Thêm phép nhanh Mùi máu: tiêu diệt ngay 1 quái thú đang bị thương, hoặc gây vĩnh viễn 1 sát thương chuẩn mỗi lượt lên quái thú không bị thương (gấp đôi khi ở lượt đối thủ).",
+  "Thêm phép phản ứng Giao kèo với ác quỷ (0 mana): hy sinh 1 quái thú đồng minh để rút 2 lá bài. Quái bị hy sinh tính là đã chết.",
+  "Pháo kích của Rùa máy bắn đá: quái làm đạn hy sinh ngay khi xác nhận. Pháo kích bị Hấp thụ ma pháp hoá giải hay bị chặn thì đạn vẫn mất.",
+  "Thêm Thần gió. Nổi gió tốn 1 mana, thổi 1 quái thú hoặc 1 lá tường thành của đối thủ về bộ bài của họ, rồi đối thủ rút 1 lá. Lá tường thành bị thổi về bộ như lá chưa dùng.",
+  "Thêm Vua sương mù. Phủ sương mù tốn 1 mana, đổi 1 quái thú đồng minh trên sân với 1 trong 2 lá có máu chênh lệch không quá 2 trong bộ bài. Lá mới vào sân ở trạng thái úp, quái cũ về bộ bài.",
 ];
 
 function remarkOf(notes: string[]) {

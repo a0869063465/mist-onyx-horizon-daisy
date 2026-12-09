@@ -1,4 +1,4 @@
-import { CATAPULT, catapultShell, DUO_CARD, RUSH_CARD, harmSkill, HORN_SKILL, type Duel, type Pending, type Side } from "./duel.ts";
+import { CATAPULT, WIND, catapultShell, DUO_CARD, RUSH_CARD, harmSkill, HORN_SKILL, type Duel, type Pending, type Side } from "./duel.ts";
 import { monsterCard } from "./catalog.ts";
 
 /**
@@ -232,6 +232,11 @@ function pendingLinks(duel: Duel, guardIcon: string | null, reflect: { id: strin
         const foe = (1 - (sideOf(duel, pending.caster) ?? duel.turn)) as Side;
         const aimEnd: FlowEnd = pending.target ? { uid: pending.target } : shell.wall || shell.soul ? { wall: foe } : { face: foe };
         return [link({ uid: shell.ammo }), link(aimEnd)];
+      }
+      // Nổi gió (chủ game 08/12): một dòng tới quái bị thổi hoặc tới lá tường thành của đối thủ (không phải người chơi).
+      if (shooter?.cardId === WIND && pending.kind === "beam") {
+        const windFoe = (1 - (sideOf(duel, pending.caster) ?? duel.turn)) as Side;
+        return [link(pending.target ? { uid: pending.target } : { wall: windFoe })];
       }
       // Mê hoặc của Harpie Lady (chủ game 25/11): dòng hồng tới quái địch bị kích động (`extra`), quái đó đánh (dòng đỏ, `charmOrb`).
       const lured = charmFoe(duel, pending);
