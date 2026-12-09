@@ -191,6 +191,8 @@ function write(store: Store) {
 }
 
 const STALE_SKILLS: Array<[string, string]> = [
+  // Hoa ăn thịt người (09/12): Hấp thụ bỏ phần chịu đòn, chủ game viết chữ mới.
+  ["hoa-an-thit-nguoi", "Chịu đòn vật lý, để cướp 2 máu tối đa của quái thú đó."],
   // Tủ ma thuật tử thần chỉ bắt đòn đánh thường 08/12: chữ cũ ghi "kỹ năng của đối phương".
   ["hop-ma-thuat", "bị nhắm đến bởi kỹ năng của đối phương"],
   // Nhà ảo thuật bóng tối (07/12): Hắc pháp sư thay Phép thuật bóng đêm.
