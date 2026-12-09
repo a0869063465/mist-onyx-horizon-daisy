@@ -1525,6 +1525,13 @@ export const SPELLS: SpellCard[] = [
     "picture": "spell:linh-the"
   },
   {
+    "id": "giao-keo-voi-ac-quy",
+    "name": "Giao kèo với ác quỷ",
+    "gems": 0,
+    "effect": "Giao kèo với ác quỷ:\nHy sinh 1 quái thú đồng minh để rút 2 lá bài.",
+    "picture": "spell:giao-keo-voi-ac-quy"
+  },
+  {
     "id": "qua-trung-thien-su",
     "name": "Quả trứng thiên sứ",
     "gems": 0,
