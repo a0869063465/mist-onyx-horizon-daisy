@@ -4733,6 +4733,7 @@ export const SPROUT = "mam-non-thanh-tinh";
  * (sát thương thật theo công và thủ, hoặc thủ phép nếu đòn đánh phép; máu về 0 thì chết), không tính vào hành động của quái
  * đó, Mầm non không đánh trả. Mỗi Mầm non bị đánh thì chủ hồi 1 mana và rút 1 lá (không tốn mana, không tính lượt rút).
  * Hiệu ứng tương tác với con mồi của quái đi săn: chưa quái nào có (chỗ móc `preyHook`).
+ * Hình (chủ game 09/12): hiệu ứng trả đòn cũ, không tông: thông báo tone "hit" nên có tiếng trúng đòn, rung và số máu bay.
  */
 function preyFeed(state: Duel, side: Side, hunterUid: string): Duel {
   let next = state;
@@ -4756,7 +4757,7 @@ function preyFeed(state: Duel, side: Side, hunterUid: string): Duel {
     const name = monsterCard(hunter.cardId)?.name ?? "Quái thú";
     const fell = (field[slot]?.hp ?? 0) <= 0;
     next = preyHook(note(pingStars(patch({ ...next, seq: next.seq + 1 }, side, dropDead(owner)), side, before, owner.stars),
-      `Con mồi: ${name} ra đòn lên Mầm non thành tinh, gây ${lost} ${magic ? "sát thương phép" : "sát thương"}${fell ? ", Mầm non thành tinh bị hạ" : ""}. ${sideName(side)} hồi 1 mana${top ? " và rút 1 lá" : ""}.`), side, hunterUid, uid);
+      `Con mồi: ${name} ra đòn lên Mầm non thành tinh, gây ${lost} ${magic ? "sát thương phép" : "sát thương"}${fell ? ", Mầm non thành tinh bị hạ" : ""}. ${sideName(side)} hồi 1 mana${top ? " và rút 1 lá" : ""}.`, "hit"), side, hunterUid, uid);
   }
   return next;
 }
