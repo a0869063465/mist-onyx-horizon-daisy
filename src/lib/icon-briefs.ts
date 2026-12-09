@@ -130,6 +130,9 @@ function lines(at: SkillAt): string[] {
       return [deal(blow(mon, { phys: 0, spell, tru: wet ? num(t, /nhận thêm\s*(\d+)/, 2) : 0 })), ...(wet ? ["Lan sang kẻ địch khác đang ẩm ướt, mỗi kẻ nhận phần sát thương chuẩn"] : [])];
     }
     // Dòng tóm tắt Vo đá: chủ game ĐÃ DUYỆT (07/12). Pháo kích chưa có dòng (để trống như trước).
+    // Dòng tóm tắt Phủ sương mù: Claude viết, CHỜ chủ game duyệt (09/12).
+    case "vua-suong-mu":
+      return name === "Phủ sương mù" ? ["Đổi 1 quái thú đồng minh trên sân với 1 trong 2 lá có máu chênh lệch không quá 2 trong bộ bài, lá mới vào sân ở trạng thái úp"] : [];
     // Dòng tóm tắt Nổi gió: chủ game ĐÃ DUYỆT (08/12).
     case "than-gio":
       return name === "Nổi gió" ? ["Thổi 1 quái thú hoặc 1 lá tường thành của đối thủ về bộ bài của họ, rồi đối thủ rút 1 lá"] : [];

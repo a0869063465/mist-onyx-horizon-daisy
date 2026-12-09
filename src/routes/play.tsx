@@ -31,7 +31,7 @@ import { Medal } from "@/components/game/medal";
 import { OracleOrb } from "@/components/game/oracle-orb";
 import { HintCard } from "@/components/game/hint-card";
 import { countHint } from "@/lib/hints";
-import { HORN_SKILL, pileStars, pactReady, pactSpells, signPact, truLanded, catapultDamage, WIND, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks } from "@/lib/duel";
+import { HORN_SKILL, pileStars, pactReady, pactSpells, signPact, truLanded, catapultDamage, WIND, answerFog, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks } from "@/lib/duel";
 
 /** Mana trong mộ cần cộng dồn để có đủ n sao (mốc 1, 3, 5, 7). */
 const starPrice = (n: number) => STAR_COST.slice(0, n).reduce((a, b) => a + b, 0);
@@ -2006,7 +2006,7 @@ function tideCost(index: 0 | 1) {
 }
 
 function allySkill(id: string) {
-  return id === "yeu-tinh-chuc-phuc" || id === "thien-than-be-nho" || id === "robot-mini";
+  return id === "yeu-tinh-chuc-phuc" || id === "thien-than-be-nho" || id === "robot-mini" || id === "vua-suong-mu";
 }
 
 function witchAllyMark(duel: Duel, casterUid: string, mon: FieldMon) {
@@ -3243,7 +3243,7 @@ function PlayPage() {
     const aiParley = Boolean(duel.parley && duel.step === "main" && parleyPicker(duel) === 1);
     // Harpie Lady (Giảo hoạt, tiến hoá): máy trả lời câu của nó; câu của người chơi thì máy chờ.
     const birdSide = duel.birdAsk ? (duel.birdAsk.side ?? (duel.players[1].field.some((mon) => mon?.uid === duel.birdAsk?.uid) ? 1 : 0)) : null;
-    const askSide = sanganPicking(duel)?.side ?? duel.trimAsk?.[0]?.side ?? duel.wileAsk?.[0]?.side ?? duel.dragonAsk?.[0]?.side ?? duel.rescueAsk?.[0]?.side ?? duel.hexAsk?.side ?? birdSide ?? duel.rhinoAsk?.side ?? null;
+    const askSide = sanganPicking(duel)?.side ?? duel.trimAsk?.[0]?.side ?? duel.wileAsk?.[0]?.side ?? duel.dragonAsk?.[0]?.side ?? duel.rescueAsk?.[0]?.side ?? duel.hexAsk?.side ?? duel.fogAsk?.side ?? birdSide ?? duel.rhinoAsk?.side ?? null;
     if (askSide === 0) return;
     const aiAsk = askSide === 1;
     if (!aiResponds && !aiMain && !aiParley && !aiAsk) return;
@@ -9559,6 +9559,27 @@ function PlayPage() {
           onTimeout={() => apply(answerHex(duel, null))}
         />
       ) : null}
+      {duel.fogAsk && (duel.fogAsk.side === viewer || duel.mode === "net") ? (() => {
+        const ask = duel.fogAsk!;
+        const deck = duel.players[ask.side].monsterDeck;
+        const ally = duel.players[ask.side].field.find((unit) => unit?.uid === ask.uid) ?? null;
+        return (
+          <PickPanel
+            key={`fog:${duel.seq}`}
+            mine={ask.side === viewer}
+            title="Phủ sương mù"
+            sub={`Chọn 1 lá trong bộ bài để đổi với ${ally ? fieldName(ally) : "quái đồng minh"}, lá mới vào sân ở trạng thái úp`}
+            cards={ask.picks.flatMap((index): PickCard[] => {
+              const held = deck[index];
+              const card = held ? monsterCard(held.id) : undefined;
+              return held && card ? [{ key: String(index), face: <CardFace monster={card} hand level={held.saved?.level ?? 1} live={reserveLive(held, card)} fake={held.fake} /> }] : [];
+            })}
+            note={(pick) => pickNote(deck[Number(pick)]?.id ?? "")}
+            onConfirm={(pick) => apply(answerFog(duel, Number(pick)))}
+            onTimeout={() => apply(answerFog(duel, null))}
+          />
+        );
+      })() : null}
       {rescueAsk && (rescueAsk.side === viewer || duel.mode === "net") ? (
         <PickPanel
           key={`rescue:${rescueAsk.uid}`}

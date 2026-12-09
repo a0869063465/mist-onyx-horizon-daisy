@@ -58,6 +58,7 @@ export const BALANCE_BASE: Record<string, Snap> = {
   "kraken": {"kind":"monster","name":"Kraken","stars":2,"mana":1,"atk":3,"def":3,"mdef":0,"hp":4},
   "kazura": {"kind":"monster","name":"Người tiền sử dung nham","stars":2,"mana":0,"atk":6,"def":1,"mdef":0,"hp":3},
   "kizuran": {"kind":"monster","name":"Người tiền sử đất","stars":2,"mana":0,"atk":2,"def":0,"mdef":0,"hp":8},
+  "vua-suong-mu": {"kind":"monster","name":"Vua sương mù","stars":2,"mana":0,"atk":3,"def":0,"mdef":4,"hp":3},
   "than-gio": {"kind":"monster","name":"Thần gió","stars":2,"mana":0,"atk":2,"def":0,"mdef":3,"hp":5},
   "ke-giam-ho-linh-hon": {"kind":"monster","name":"Kiếm sĩ tiên tộc","stars":2,"mana":2,"atk":2,"def":0,"mdef":0,"hp":4},
   "mat-xanh-huy-diet": {"kind":"monster","name":"Mắt xanh huỷ diệt","stars":4,"mana":2,"atk":8,"def":4,"mdef":4,"hp":5},

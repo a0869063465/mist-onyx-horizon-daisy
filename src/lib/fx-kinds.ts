@@ -50,6 +50,7 @@ export const CARD_FX_KIND: Record<string, [FxKind, FxStrike]> = {
   "nang-va-gio": ["fire", "magic"],
   "rua-may-ban-da": ["fire", "smash"],
   "than-gio": ["storm", "magic"],
+  "vua-suong-mu": ["water", "magic"],
   "long-than-hoan": ["storm", "smash"],
   "chien-binh-lan-khuat": ["shadow", "blade"],
   "ke-san-moi-tu-than": ["blood", "claw"],

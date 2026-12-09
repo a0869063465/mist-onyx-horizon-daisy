@@ -95,6 +95,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "sat-nhan-bat-giu": ["{act|Khoá cứng} {foe|1 quái thú địch}"],
   "kraken": ["{act|Tiêu diệt} {foe|quái thú} tấn công vật lý vào nó"],
   "nang-va-gio": ["{act|Chặn} đòn khi bị nhắm và {act|thổi bay} mana của {foe|đối thủ}", "{act|Gây} sát thương chuẩn lên quái thú và người chơi 2 bên"],
+  "vua-suong-mu": ["{act|Đổi} {ally|1 quái thú đồng minh} với 1 trong 2 lá cùng mức máu trong bộ bài, lá mới vào sân ở trạng thái úp"],
   "than-gio": ["{act|Thổi} {foe|1 quái thú hoặc 1 lá tường thành} về bộ bài đối thủ, đối thủ rút 1 lá"],
   "rua-may-ban-da": ["{act|Dùng} quái trên sân của mình làm đạn để {act|gây} sát thương chuẩn"],
   "long-than-hoan": ["{act|Biến hình} để {act|cường hoá} và {act|ứng biến}"],

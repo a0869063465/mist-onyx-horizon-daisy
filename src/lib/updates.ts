@@ -1369,6 +1369,7 @@ export const PENDING_NOTES: string[] = [
   "Thêm phép siêu tốc Ống ma pháp: khi đối thủ dùng skill một mục tiêu nhắm vào bạn hoặc quái thú đồng minh của bạn, bạn đổi hướng skill đó sang 1 quái thú đối thủ.",
   "Pháo kích của Rùa máy bắn đá: quái làm đạn hy sinh ngay khi xác nhận. Pháo kích bị Hấp thụ ma pháp hoá giải hay bị chặn thì đạn vẫn mất.",
   "Thêm Thần gió. Nổi gió tốn 1 mana, thổi 1 quái thú hoặc 1 lá tường thành của đối thủ về bộ bài của họ, rồi đối thủ rút 1 lá. Lá tường thành bị thổi về bộ như lá chưa dùng.",
+  "Thêm Vua sương mù. Phủ sương mù tốn 1 mana, đổi 1 quái thú đồng minh trên sân với 1 trong 2 lá có máu chênh lệch không quá 2 trong bộ bài. Lá mới vào sân ở trạng thái úp, quái cũ về bộ bài.",
 ];
 
 function remarkOf(notes: string[]) {
