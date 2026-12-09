@@ -1371,6 +1371,7 @@ export const PENDING_NOTES: string[] = [
   "Mưa ma thuật tốn 1 mana, và hồi 3 máu cho tất cả đồng minh, thay vì 1 máu và 0 mana.",
   "Thêm phép phản ứng Linh thể (0 mana): chọn 1 quái thú đồng minh để dùng linh hồn (quái đó chết, vào mộ), rồi gây 5 sát thương chuẩn lên 1 quái địch bất kỳ.",
   "Hoa ăn thịt người giảm thủ từ 2 xuống 0.",
+  "Hoa ăn thịt người: Hấp thụ không còn bị quái thú mục tiêu đánh trả.",
 ];
 
 function remarkOf(notes: string[]) {
