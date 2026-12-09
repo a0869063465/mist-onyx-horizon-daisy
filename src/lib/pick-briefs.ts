@@ -109,6 +109,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "may-quay-thuong": ["{act|Quay thưởng} mỗi lượt để nhận hiệu ứng", "{act|Gây} sát thương phép theo số lần quay trượt"],
   "rong-con": ["{act|Gây} sát thương chuẩn và phép lên mục tiêu"],
   "dieu-long-nho": ["{act|Để lại dấu ấn} {act|cường hoá} {ally|chim/ rồng} triệu hồi sau đó"],
+  "mam-non-thanh-tinh": ["{act|Triệu hồi} không tính vào lượt chung. Mỗi {ally|quái thú đồng minh} triệu hồi sau {atk|đánh} nó thì bạn hồi 1 {mana|mana} và {act|rút} 1 lá bài"],
   "tieu-quy-tinh-nghich": ["Mỗi hành động của {foe|đối thủ} có nguy cơ bị {act|tấn công siêu tốc} vào {foe|quái thú} ít máu nhất"],
   "giap-thu-dia-loi": ["{act|Bọc} giáp tăng phòng ngự, giáp tan thì {act|tăng} mana mộ và {act|tích điện}", "{act|Tích điện} mỗi lượt, {act|giật} quái đánh tay, đủ 5 thì {act|phóng điện}"],
   "lang-nha-bac": ["Khi tấn công, {act|tăng công} cho nó và {ally|đồng minh}", "{act|Gọi} Sói con ra sân"],

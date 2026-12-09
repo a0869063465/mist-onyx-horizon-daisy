@@ -659,6 +659,19 @@ export const MONSTERS: MonsterCard[] = [
     "since": "2026-12-03"
   },
   {
+    "id": "mam-non-thanh-tinh",
+    "name": "Mầm non thành tinh",
+    "stars": 1,
+    "gems": 0,
+    "skill": "__**Con mồi**__\nBản thân nó khi được triệu hồi không tính vào lượt chung.\nMỗi một quái thú đồng minh triệu hồi sau nó, ra đòn lên nó, hồi 1 mana và rút 1 lá bài, kích hoạt hiệu ứng tương tác với con mồi của quái thú đó nếu có.",
+    "atk": 1,
+    "def": 0,
+    "mdef": 0,
+    "hp": 2,
+    "art": "mam-non-thanh-tinh",
+    "since": "2026-12-09"
+  },
+  {
     "id": "giap-thu-dia-loi",
     "name": "Giáp thú địa lôi",
     "stars": 2,
