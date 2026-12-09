@@ -60,6 +60,12 @@ Trạng thái "áp main" dưới đây theo ghi cũ, chưa kiểm lại từng n
 - Trước khi áp: gộp `origin/main` mới vào `gop-cho-main` (phiên khác có thể đã đẩy), `grep -rn '^<<<<<<<'` toàn repo, tsc + round-rules (bài Phục kích chập chờn là cũ) + bài thử của từng lá; rồi đẩy một lần (fast-forward) lên `main`.
 - Sau khi áp: kiểm Vercel thật (`gh api repos/<owner>/<repo>/commits/<sha>/status`) rồi mới báo. Vercel miễn phí có hạn mức triển khai trượt 24 giờ ("Deployment rate limited" nghĩa là build thất bại, người chơi vẫn dùng bản cũ): gặp thông báo đó thì ngừng áp, báo chủ game. `vercel.json` có `ignoreCommand` chỉ build `main`.
 
+**Mã phiên (chủ game 09/12):** mỗi phiên chat code có một mã `<chữ><số>`: chữ cái theo NGÀY TẠO phiên (giờ Việt Nam; A = 08/12/2026, mỗi ngày có phiên thì đổi chữ cái kế; ngày không có phiên thì chữ cái của ngày đó bị bỏ luôn, không dùng lại), số = thứ tự phiên trong ngày bắt đầu từ 0 (A0, A1…; sang chữ mới thì về 0). Phiên đang viết dòng này là A0.
+- Bảng theo dõi: Artifact https://claude.ai/artifact/QmMM8sDxz7zt3j8S7Fv7Hv (cột = chữ cái ngày, hàng = số). Dữ liệu ở collection `sessions`, mỗi phiên một doc id = mã (vd `A0`) với `{day, n, date, mark, note}`; `mark` = `ok` (✔ xanh) / `fail` (✘ đỏ) / `warn` (▲ vàng, không chắc). Ghi bằng công cụ `ArtifactData` (set doc mới, update doc có sẵn kèm `if_version`).
+- Phiên mới: khi chủ game nói cụm "XxYy" (hoặc "đọc mục Mã phiên rồi XxYy") thì phiên chưa có mã tự lấy chữ cái theo ngày tạo phiên (không biết ngày thì hỏi chủ game), `list` collection `sessions`, lấy số kế tiếp chưa có của chữ đó, ĐỌC LẠI ngay trước khi ghi (hai phiên có thể chọn trùng số: thấy doc đã có thì lấy số kế tiếp), ghi doc, rồi báo mã và dùng mã đó từ đó. Chủ game đọc/dán một mã có sẵn (vd "A3") cho phiên cũ thì phiên đó ghi doc theo mã ấy.
+- Mỗi lần áp `main`: sau khi kiểm Vercel, `update` doc của MỌI phiên có commit nằm trong lần áp đó: `mark: ok` nếu build thành công; `fail` nếu đẩy hoặc build thất bại (kể cả "Deployment rate limited"); `warn` nếu không chắc (chưa kiểm được Vercel). `note` ghi sha ngắn + lý do 1 dòng.
+- Phiên đang mở từ trước chỉ đọc TIEP-TUC.md lúc mở và theo nhánh nó đứng, nên chưa biết mục này: chủ game nhắn "Đọc mục Mã phiên trong TIEP-TUC.md rồi XxYy" (sau khi mục này lên `main` và phiên gộp `main`).
+
 **Chờ chủ game:** bài Phục kích thỉnh thoảng FAIL trong round-rules (cũ).
 
 ## Quy tắc làm việc với chủ game (luật dự án ở `AGENTS.project.md`)
