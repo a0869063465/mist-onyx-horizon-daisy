@@ -485,6 +485,19 @@ export const MONSTERS: MonsterCard[] = [
     "since": "2026-12-08"
   },
   {
+    "id": "vua-suong-mu",
+    "name": "Vua sương mù",
+    "stars": 2,
+    "gems": 0,
+    "skill": "**__Phủ sương mù__**:\nTiêu hao 1 mana, để đổi 1 lá bài đồng minh trên sân, với 1 lá bài có chỉ số máu chênh lệch không quá 2 đơn vị trong bộ bài (lựa chọn từ 2 lá) về sân ở trạng thái úp.",
+    "atk": 3,
+    "def": 0,
+    "mdef": 4,
+    "hp": 3,
+    "art": "vua-suong-mu",
+    "since": "2026-12-08"
+  },
+  {
     "id": "long-than-hoan",
     "name": "Long thần hoàn",
     "stars": 3,

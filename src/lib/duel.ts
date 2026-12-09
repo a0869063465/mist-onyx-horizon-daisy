@@ -631,6 +631,8 @@ export type Duel = {
   sanganAsk?: { side: Side; uid: string } | null;
   /** Hắc thuật ma trận (chủ game 08/12): chủ lá chọn 1 phép (id lá) trong `picks` lấy từ bộ lên tay. */
   hexAsk?: { side: Side; picks: string[] } | null;
+  /** Phủ sương mù (Vua sương mù, chủ game 08/12): chờ chủ chọn 1 trong `picks` (chỉ số trong `monsterDeck`) để đổi với quái `uid`. */
+  fogAsk?: { side: Side; uid: string; picks: number[] } | null;
   /** Tay tối đa 7 lá (chủ game 27/11): chỉ trận Vs Máy / online (không Test, Hướng dẫn, Thực chiến). */
   handCap?: boolean;
   /** Hết vòng mà tay quá 7 lá: mỗi câu là 1 bên phải chọn `n` lá để bỏ, hỏi lần lượt. */
@@ -4399,6 +4401,7 @@ function settled(state: Duel): boolean {
     !state.trimAsk?.length &&
     !state.sanganAsk &&
     !state.hexAsk &&
+    !state.fogAsk &&
     !state.clockAsk &&
     !state.preyAsk &&
     !state.reel &&
@@ -4426,7 +4429,7 @@ function yieldTurn(state: Duel): Duel {
 
 /** Xong hẳn, chỉ còn câu hỏi Giảo hoạt hoặc tiến hoá của Harpie Lady đang chờ. */
 function birdWaits(state: Duel): boolean {
-  return Boolean(state.wileAsk?.length || state.dragonAsk?.length || state.rescueAsk?.length || state.birdAsk || state.rhinoAsk || state.sanganAsk || state.hexAsk || state.echo || state.last) && settled({ ...state, wileAsk: null, dragonAsk: null, rescueAsk: null, birdAsk: null, rhinoAsk: null, sanganAsk: null, hexAsk: null, echo: null, last: null });
+  return Boolean(state.wileAsk?.length || state.dragonAsk?.length || state.rescueAsk?.length || state.birdAsk || state.rhinoAsk || state.sanganAsk || state.hexAsk || state.fogAsk || state.echo || state.last) && settled({ ...state, wileAsk: null, dragonAsk: null, rescueAsk: null, birdAsk: null, rhinoAsk: null, sanganAsk: null, hexAsk: null, fogAsk: null, echo: null, last: null });
 }
 
 /** Trả lời xong câu hỏi của Harpie Lady: việc trước đó lẽ ra nhường quyền thì giờ nhường. */
@@ -9130,6 +9133,7 @@ export function castName(cardId: string, index: number): string {
   if (cardId === BREEZE) return index === 1 ? "Gió dịu đi" : chipLabel(cardId, "sun");
   if (cardId === CATAPULT) return chipLabel(cardId, index === ROCK_SKILL ? "rock" : "shell");
   if (cardId === WIND) return chipLabel(cardId, "wind");
+  if (cardId === FOG_KING) return chipLabel(cardId, "fog");
   if (cardId === "phu-thuy-rung-den") return chipLabel(cardId, "curse");
   if (cardId === "rong-ac-ma") return chipLabel(cardId, "orb");
   if (cardId === "cuc-bong-ma-quai") return chipLabel(cardId, "mult");
@@ -12549,6 +12553,7 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
   if (mon.cardId === BREEZE && skillIndex === 0) return castSunlight(state, side, mon);
   if (mon.cardId === CATAPULT && skillIndex === 0) return castCatapult(state, side, mon, targetUid, extra);
   if (mon.cardId === WIND && skillIndex === 0) return castWind(state, side, mon, targetUid, extra);
+  if (mon.cardId === FOG_KING && skillIndex === 0) return castFog(state, side, mon, targetUid);
   if (mon.cardId === CATAPULT && skillIndex === ROCK_SKILL) return castRock(state, side, mon);
   if (mon.cardId === ANGEL) return note(state, "Tinh linh hộ mệnh chỉ dùng khi đồng minh hoặc Nàng tiên bị nhắm bởi đòn sát thương.");
   if (mon.cardId === PERFECT) return castPerfect(state, side, mon, skillIndex, targetUid, extra);
@@ -15133,6 +15138,7 @@ export function aiAnswerAsk(state: Duel): Duel | null {
   if (state.dragonAsk?.[0]?.side === 1) return withLive(answerDragon(state, aiDragonPick(state, state.dragonAsk[0])));
   if (state.rescueAsk?.[0]?.side === 1) return withLive(answerRescue(state, aiRescuePick(state, state.rescueAsk[0])));
   if (state.hexAsk?.side === 1) return withLive(answerHex(state, aiHexPick(state.hexAsk.picks)));
+  if (state.fogAsk?.side === 1) return withLive(answerFog(state, null));
   if (state.birdAsk && state.players[1].field.some((mon) => mon?.uid === state.birdAsk?.uid)) return withLive(evolveBird(state, "nu-chua-dieu-nhan"));
   if (state.rhinoAsk?.side === 1) return withLive(answerRhino(state));
   if (state.clockAsk?.side === 1) return withLive(chooseClock(state, CLOCK_FIERCE));
@@ -15986,6 +15992,85 @@ function trapSpring(state: Duel, uid: string): Duel {
 
 /** Kuriboh (chủ game 21/11). */
 export const KURIBOH = "cuc-bong-ma-quai";
+
+/** Vua sương mù (chủ game 08/12). */
+export const FOG_KING = "vua-suong-mu";
+/** Phủ sương mù: máu lá trong bộ chênh với máu HIỆN TẠI của quái đồng minh không quá 2; hiện tối đa 2 lá để chọn. */
+const FOG_GAP = 2;
+const FOG_PICKS = 2;
+
+/** Chỉ số các lá trong bộ quái đổi được với `ally` đứng ở ô `slot`. */
+function fogDeck(player: Player, ally: FieldMon, slot: number): number[] {
+  return player.monsterDeck.flatMap((pile, index) => (Math.abs(pile.hp - ally.hp) <= FOG_GAP && !guardBarred(pile.id, slot) ? [index] : []));
+}
+
+/** Quái đồng minh Phủ sương mù đổi được: không phải chính Vua sương mù, là lá thật trong bộ (không token, bản sao), thuộc
+ *  phe mình (không ở nhờ, không bị Tẩy não), và bộ bài còn ít nhất 1 lá hợp. */
+export function fogAllies(state: Duel, side: Side, casterUid: string): string[] {
+  const player = state.players[side];
+  return player.field.flatMap((unit, slot) =>
+    unit && unit.uid !== casterUid && unit.hp > 0 && unit.abroad === undefined && !unit.mind && keptField(unit) && fogDeck(player, unit, slot).length ? [unit.uid] : [],
+  );
+}
+
+/** Các lá đang chờ chọn của Phủ sương mù (cho giao diện). */
+export function fogChoices(state: Duel): PileMon[] {
+  const ask = state.fogAsk;
+  if (!ask) return [];
+  const deck = state.players[ask.side].monsterDeck;
+  return ask.picks.flatMap((index) => (deck[index] ? [deck[index]!] : []));
+}
+
+/**
+ * Phủ sương mù (chủ game 08/12): skill nổ ngay, 1 mana. Chọn 1 quái đồng minh trên sân; lấy ngẫu nhiên tối đa 2 lá quái
+ * trong bộ có máu chênh với máu hiện tại của nó không quá 2; chủ chọn 1 (`answerFog`). Không có lá hợp thì không dùng được.
+ */
+function castFog(state: Duel, side: Side, mon: FieldMon, targetUid: string | null): Duel {
+  const player = state.players[side];
+  const slot = targetUid ? player.field.findIndex((unit) => unit?.uid === targetUid) : -1;
+  const ally = slot >= 0 ? player.field[slot] ?? null : null;
+  if (!ally || !fogAllies(state, side, mon.uid).includes(ally.uid)) return note(state, "Chọn 1 quái đồng minh khác có lá hợp trong bộ bài (máu chênh lệch không quá 2).");
+  const cost = skillManaCost(FOG_KING);
+  const before = player.stars;
+  const paid = payCost(player, cost);
+  if (!paid) return note(state, `Cần ${cost} mana.`);
+  const picks = shuffle(fogDeck(player, ally, slot)).slice(0, FOG_PICKS);
+  const next = pingStars(patch(state, side, paid), side, before, paid.stars);
+  const allyName = ally.lurk ? "quái thú ẩn mình" : fieldName(ally);
+  return { ...note(next, `${fieldName(mon)} dùng ${castName(FOG_KING, 0)} lên ${allyName}.`, "spell"), fogAsk: { side, uid: ally.uid, picks } };
+}
+
+/**
+ * Trả lời Phủ sương mù: `pick` là chỉ số lá trong `monsterDeck` (null hoặc không hợp lệ thì ngẫu nhiên). Quái đồng minh về
+ * bộ bài (giữ trạng thái như Thu hồi, không vào mộ), lá chọn lên đúng ô đó ở trạng thái úp (luật quái ẩn; 5 sao không ẩn),
+ * xáo bộ. Không phải triệu hồi: không chạy "Khi triệu hồi", không tính lượt triệu hồi. Xong thì nhường lượt như skill thường.
+ */
+export function answerFog(state: Duel, pick: number | null): Duel {
+  const ask = state.fogAsk;
+  if (!ask) return state;
+  let next: Duel = { ...state, fogAsk: null };
+  const player = next.players[ask.side];
+  const slot = player.field.findIndex((unit) => unit?.uid === ask.uid);
+  const ally = slot >= 0 ? player.field[slot] ?? null : null;
+  const live = ask.picks.filter((index) => Boolean(player.monsterDeck[index]));
+  if (!ally || !live.length) return payYield(note(next, "Phủ sương mù không còn tác dụng.", "info"));
+  const at = pick !== null && live.includes(pick) ? pick : live[Math.floor(Math.random() * live.length)]!;
+  const held = player.monsterDeck[at]!;
+  const back = pileFromField({ ...ally, dim: false, used: undefined, knack: undefined, waitCounter: undefined, clash: undefined, guarding: undefined, abroad: undefined, row: undefined });
+  const fresh = hideOnSummon(next, ask.side, place(next, ask.side, held.id, held), true);
+  const field = [...player.field] as Player["field"];
+  field[slot] = fresh;
+  const monsterDeck = shuffle([...player.monsterDeck.filter((_, index) => index !== at), back]);
+  const home: Player = { ...player, field, monsterDeck, order: mixOrder(monsterDeck.length, player.spellDeck.length) };
+  next = markShuffle(patch({ ...next, seq: next.seq + 1 }, ask.side, home), ask.side);
+  // Về bộ bài không phải bị hạ: không vào mộ.
+  const players = [...next.players] as [Player, Player];
+  players[ask.side] = { ...players[ask.side], spent: player.spent };
+  next = { ...next, players };
+  const allyName = ally.lurk ? "quái thú ẩn mình" : fieldName(ally);
+  const shown = fresh.lurk ? "1 quái thú ẩn mình" : fieldName(fresh);
+  return payYield(note(next, `Phủ sương mù: ${allyName} về bộ bài, ${shown} lên sân.`, "spell"));
+}
 
 /** Thần gió (chủ game 08/12). */
 export const WIND = "than-gio";
