@@ -2762,9 +2762,9 @@ test("Long thần hoàn đủ 3 sao: +1 công +2 máu vĩnh viễn (1 lần); b�
   assert.equal(t.dragonAsk?.[0]?.picks.length, 3, "đủ 3 sao: 3 dạng");
 });
 
-test("Biến hoá (chủ game 01/12): 2 sao chỉ mời Bạch hổ, Cuồng quyền, Phượng hoàng; Huy sư chỉ có từ 3 sao", () => {
-  const low = new Set(["long-than-bach-ho", "long-than-cuong-quyen", "long-than-phuong-hoang"]);
-  const all = new Set([...low, "long-than-nguyet-quang", "long-than-kiem-vuong", "long-than-huy-su"]);
+test("Biến hoá (chủ game 01/12, 10/12): 2 sao chỉ mời Bạch hổ, Cuồng quyền, Huy sư; Phượng hoàng chỉ có từ 4 sao", () => {
+  const low = new Set(["long-than-bach-ho", "long-than-cuong-quyen", "long-than-huy-su"]);
+  const all = new Set([...low, "long-than-nguyet-quang", "long-than-kiem-vuong", "long-than-phuong-hoang"]);
   const seen = new Set();
   for (const stars of [3, 4]) {
     for (let i = 0; i < 40; i += 1) {
@@ -2780,12 +2780,12 @@ test("Biến hoá (chủ game 01/12): 2 sao chỉ mời Bạch hổ, Cuồng quy
       }
     }
   }
-  assert.ok(seen.has("long-than-huy-su"), "3 sao có lúc mời Huy sư");
+  assert.ok(seen.has("long-than-phuong-hoang"), "4 sao có lúc mời Phượng hoàng");
 });
 
-test("Phượng hoàng long thần hiệu (30/11): đòn đánh phép, +4 thủ (+1 công Linh hoạt), không lá chắn, tới khi ra đòn xong", () => {
+test("Huy sư long thần hoàn (Phượng hoàng cũ 30/11, đổi tên 10/12): đòn đánh phép, +4 thủ (+1 công Linh hoạt), không lá chắn, tới khi ra đòn xong", () => {
   let s = board({ 0: ["long-than-hoan", { atk: 2, hp: 6, maxHp: 6, dragon: { last: 1, up: true } }] }, { 0: ["may-chem", { hp: 30, maxHp: 30, atk: 0, def: 9, mdef: 0 }] });
-  s = { ...s, players: s.players.map((p, i) => ({ ...p, orb: 3, flask: 0, stars: 4, hand: i === 0 ? [D.DRAGON_HIGH_CARDS.phoenix] : [], tolls: [] })) };
+  s = { ...s, players: s.players.map((p, i) => ({ ...p, orb: 3, flask: 0, stars: 4, hand: i === 0 ? [D.DRAGON_CARDS.lion] : [], tolls: [] })) };
   let t = D.castSpell(s, 0, null);
   const mon = at(t, 0, 0);
   assert.equal(mon.atk, 3, "chỉ +1 Linh hoạt: " + t.live);
@@ -2914,17 +2914,21 @@ test("Long thần hoàn bị Giải giới: không mời Biến hoá, đổi d�
   assert.ok(true, next.live);
 });
 
-test("Huy sư long thần hoàn: chỉ dùng khi đối thủ có quái ẩn; phá huỷ 1 quái ẩn", () => {
-  let s = board({ 0: ["long-than-hoan", { dragon: { last: 1, up: true } }] }, { 0: ["may-chem", {}] });
-  s = { ...s, players: s.players.map((p, i) => ({ ...p, orb: 3, flask: 0, hand: i === 0 ? [D.DRAGON_CARDS.lion] : [], tolls: [] })) };
-  assert.equal(D.dragonReady(s, 0, D.DRAGON_CARDS.lion), false, "không có quái ẩn");
-  const hidden = { ...s, players: s.players.map((p, i) => (i === 1 ? { ...p, field: p.field.map((m, k) => (k === 1 ? { ...p.field[0], uid: "lurk-1", lurk: { left: 4 } } : m)) } : p)) };
-  assert.equal(D.dragonReady(hidden, 0, D.DRAGON_CARDS.lion), true);
-  const cast = D.castSpell(hidden, 0, null);
-  assert.ok(!cast.players[1].field.some((m) => m?.uid === "lurk-1"), "quái ẩn bị phá: " + cast.live);
-  assert.ok(cast.players[1].field.some((m) => m?.uid === uid(s, 1, 0)), "quái thường còn");
-  assert.ok(!/Máy chém/.test(cast.live.split("Huy sư")[1] ?? ""), "không lộ tên quái ẩn");
-  assert.equal(at(cast, 0, 0).atk - at(s, 0, 0).atk, 2, "Huy sư: Linh hoạt khi dùng + Linh hoạt khi về lại cơ bản (30/11): " + cast.live);
+test("Phượng hoàng long thần hiệu (10/12): +1 công cho đòn kế, đòn đó lan toàn sân địch sát thương chuẩn 35% công, không vào người chơi", () => {
+  let s = board({ 0: ["long-than-hoan", { atk: 6, hp: 9, maxHp: 9, dragon: { last: 1, up: true } }] }, { 0: ["may-chem", { hp: 20, maxHp: 20, atk: 0, def: 9, mdef: 9 }], 1: ["may-chem", { hp: 20, maxHp: 20, atk: 0, def: 9, mdef: 9 }] });
+  s = { ...s, players: s.players.map((p, i) => ({ ...p, orb: 3, flask: 0, stars: 4, hand: i === 0 ? [D.DRAGON_HIGH_CARDS.phoenix] : [], tolls: [] })) };
+  let t = D.castSpell(s, 0, null);
+  assert.equal(at(t, 0, 0).atk, 8, "Linh hoạt +1, Phượng hoàng +1: " + t.live);
+  t = { ...t, turn: 0, round: 0, skipped: [false, false] };
+  const face = t.players[1].hp;
+  t = D.attackMonster(t, uid(t, 0, 0), uid(t, 1, 0));
+  for (let n = 0; n < 4 && t.step === "respond"; n += 1) t = D.passResponse(t);
+  assert.equal(at(t, 1, 0).hp, 17, "quái bị chọn chỉ nhận 35% của 8 = 3 chuẩn: " + t.live);
+  assert.equal(at(t, 1, 1).hp, 17, "quái khác cũng nhận 3 chuẩn");
+  assert.equal(t.players[1].hp, face, "không đánh người chơi");
+  const back = at(t, 0, 0);
+  assert.equal(back.guise, undefined, "về dạng gốc");
+  assert.equal(back.atk, 7, "mất +2 tạm, nhận Linh hoạt +1 mới");
 });
 
 test("Long thần hoàn (30/11): đánh xong về dạng cơ bản cũng là đổi dạng, nhận Linh hoạt; bị Giải giới thì không", () => {
