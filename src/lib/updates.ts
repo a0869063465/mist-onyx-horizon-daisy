@@ -1390,6 +1390,7 @@ export const PENDING_NOTES: string[] = [
   "Transform: mỗi lần dùng, lá Long thần hoàn gốc được xáo lại vào bộ bài.",
   "Giáp thú địa lôi không còn nút tấn công, vì nó không đánh thường.",
   "Cổng không gian GX-01 khi mở cổng, lá phép bị bỏ về xấp không còn phát tiếng khống chế, giải trừ hay phản đòn của lá đó nữa.",
+  "Mana mộ cần để lên sao đổi thành 1, 4, 5, 4, 4, 4, 4 (sao 2 và sao 4 cần 4 thay vì 5).",
 ];
 
 function remarkOf(notes: string[]) {
