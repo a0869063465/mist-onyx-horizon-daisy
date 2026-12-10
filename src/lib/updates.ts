@@ -1380,6 +1380,8 @@ export const PENDING_NOTES: string[] = [
   "Thêm quái Mầm non thành tinh, 1 sao, 0 mana. Triệu hồi không tính vào lượt chung. Mỗi quái đồng minh triệu hồi sau nó sẽ đánh nó, bạn hồi 1 mana và rút 1 lá bài.",
   "Mũ ảo thuật sửa lỗi. Quái trong mũ bấm Nhảy ra để ra khỏi mũ, mũ trống bấm Huỷ mũ. Mũ của bạn sáng viền trắng. Mũ bị đánh trúng thì mất, quái bên trong hiện ra. Mũ trống không dùng để hiến tế hay dung hợp được.",
   "Icon khống chế trên quái đứng cố định một chỗ, số lượt nằm bên phải. Dính từ 2 khống chế trở lên thì icon bỏ số, bấm icon để xem số lượt còn lại.",
+  "Long thần hoàn đổi dạng. Phượng hoàng long thần hiệu cũ đổi tên thành Huy sư long thần hoàn, giữ nguyên tác dụng. Huy sư cũ bỏ. Phượng hoàng long thần hiệu mới: +1 công, đòn đánh kế của long thần lan ra toàn sân địch với sát thương chuẩn bằng 35% công.",
+  "Cuồng quyền long thần hoàn: hồi 2 máu, ban 1 phòng ngự nếu đang bị thương, bị địch gây sát thương mà còn bị thương thì kích hoạt lại và cộng dồn. Chặn được 2 lần khi phòng ngự, ra đòn thì về dạng gốc.",
 ];
 
 function remarkOf(notes: string[]) {

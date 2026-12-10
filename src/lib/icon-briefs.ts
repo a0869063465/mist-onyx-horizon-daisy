@@ -366,7 +366,8 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "long-than-transform":
         return ["Tạo lên tay 1 trong 6 dạng biến đổi của long thần", "Dạng đó tốn 0 mana"];
       case "long-than-phuong-hoang":
-        return ["Ban đòn đánh phép cho Long thần", "Và tăng cho nó 4 thủ đến đòn đánh tiếp theo"];
+        // Claude đề xuất 10/12, CHỜ duyệt.
+        return ["Tăng 1 công cho Long thần đến hết đòn đánh kế", "Đòn đó lan ra toàn sân địch, gây sát thương chuẩn bằng 35% công cho mỗi quái thú"];
       case "long-than-nguyet-quang":
         return ["Khiên phép cho Long thần đồng minh", "Hồi 1 máu cho các đồng minh khác"];
       case "long-than-kiem-vuong":
@@ -374,9 +375,11 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "long-than-bach-ho":
         return ["Ra đòn (cả đánh trả) thì đóng băng quái bị ra đòn 2 lượt", "Linh hoạt: hồi 1 máu, +1 công cho đòn kế"];
       case "long-than-cuong-quyen":
-        return ["Hồi 2 máu, +1 thủ và +1 thủ phép tới khi ra đòn xong", "Linh hoạt: hồi 1 máu, +1 công cho đòn kế"];
+        // Claude đề xuất 10/12, CHỜ duyệt.
+        return ["Hồi 2 máu, nếu đang bị thương thì +1 thủ và +1 thủ phép", "Bị địch gây sát thương mà còn bị thương thì hồi 2 máu, +1 thủ và +1 thủ phép nữa", "Chặn được 2 lần khi phòng ngự, ra đòn thì về dạng gốc", "Linh hoạt: hồi 1 máu, +1 công cho đòn kế"];
       case "long-than-huy-su":
-        return ["Phá huỷ 1 quái thú ẩn của đối thủ (tự chọn), rồi về dạng cơ bản", "Linh hoạt: hồi 1 máu, +1 công cho đòn kế"];
+        // Dòng của Phượng hoàng cũ (đổi tên 10/12).
+        return ["Ban đòn đánh phép cho Long thần", "Và tăng cho nó 4 thủ đến đòn đánh tiếp theo"];
       case "man-che-phu-thuy":
         return ["Khi người chơi bị tấn công, triệu hồi Nhà ảo thuật bóng tối và dùng Quả cầu bóng tối lên kẻ tấn công", "Nhà ảo thuật ở mộ: lấy nó lại lên tay"];
       case "hoi-sinh-quai-thu":
