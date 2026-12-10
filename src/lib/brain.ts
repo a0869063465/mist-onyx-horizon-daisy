@@ -35,6 +35,8 @@ import {
   settleWheel,
   spreadHits,
   spiritWard,
+  hatFree,
+  uncapHat,
   spiritTargets,
   standFor,
   summon,
@@ -102,7 +104,8 @@ export type Act =
   | ["wall", string]
   | ["guard", string]
   | ["stand", string]
-  | ["spirit", string, string];
+  | ["spirit", string, string]
+  | ["uncap", string, "front" | "back"];
 
 export function runAct(state: Duel, act: Act): Duel {
   switch (act[0]) {
@@ -160,6 +163,8 @@ export function runAct(state: Duel, act: Act): Duel {
       return standFor(state, act[1]);
     case "spirit":
       return spiritWard(state, act[1], act[2]);
+    case "uncap":
+      return uncapHat(state, ME, act[1], act[2]);
   }
 }
 
@@ -483,6 +488,12 @@ export function mainMoves(state: Duel): Move[] {
     }
   });
   spellMoves(state, list);
+  // Nhảy ra / Huỷ mũ (Mũ ảo thuật): không tốn hành động, máy thử cả hai hàng rồi để điểm quyết định.
+  for (const mon of me.field) {
+    if (!mon || !hatFree(state, ME, mon.uid)) continue;
+    tryMove(list, state, ["uncap", mon.uid, "front"]);
+    tryMove(list, state, ["uncap", mon.uid, "back"]);
+  }
   const ready = own.filter((mon) => (!mon.dim || knackOpen(mon)) && mon.stun === 0 && !(mon.chain ?? 0) && !(mon.path ?? 0));
   for (const mon of ready) skillMoves(state, mon, list);
   for (const mon of own) {

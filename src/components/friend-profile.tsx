@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { stepTab, useSwipe } from "@/lib/swipe";
 import { tr } from "@/lib/i18n";
+import { appMode } from "@/lib/app-mode";
 import { artSrc } from "@/lib/catalog";
 import { START_RANK, rankBadge, rankLabel } from "@/lib/rank";
 import { readProfile, type FriendMode } from "@/lib/friends";
@@ -39,6 +40,7 @@ const percent = (have: number, total: number) => (total ? Math.floor((have / tot
  */
 export function FriendProfile({ friend, onClose }: { friend: string; onClose: () => void }) {
   const [view, setView] = useState<{ cover: string | null; name: string | null; mode: FriendMode | null; profile: Profile } | null | "fail">(null);
+  const [why, setWhy] = useState("");
   const [tab, setTab] = useState<Tab>("overview");
   const [menu, setMenu] = useState<string | null>(null);
   const [deck, setDeck] = useState<{ label: string; cards: DeckLite } | null>(null);
@@ -66,10 +68,17 @@ export function FriendProfile({ friend, onClose }: { friend: string; onClose: ()
     readProfile({ data: { id: playerId(), friend } })
       .then((got) => {
         if (stop) return;
-        if (!got.ok) setView("fail");
+        if (!got.ok) {
+          setWhy(`Máy chủ trả lời nhưng không có dòng hồ sơ cho mã ${friend}.`);
+          setView("fail");
+        }
         else setView({ cover: got.cover, name: got.name, mode: got.mode, profile: cleanProfile(got.profile) ?? EMPTY_PROFILE });
       })
-      .catch(() => !stop && setView("fail"));
+      .catch((error) => {
+        if (stop) return;
+        setWhy(`Lời gọi máy chủ lỗi: ${String((error as { message?: unknown })?.message ?? error).slice(0, 160)}`);
+        setView("fail");
+      });
     return () => {
       stop = true;
     };
@@ -181,6 +190,7 @@ export function FriendProfile({ friend, onClose }: { friend: string; onClose: ()
         </section>
       ) : null}
       {view === "fail" ? <p className="fp-note">{tr("Không tải được hồ sơ.")}</p> : null}
+      {view === "fail" && why && appMode() === "publisher" ? <p className="fp-note">{why}</p> : null}
       <div className="fp-body" key={tab}>
         {tab === "overview" ? (
           games.length === 0 ? (

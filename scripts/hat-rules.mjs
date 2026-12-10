@@ -130,14 +130,58 @@ test("Huỷ mũ: ra hàng sau, không chuyển lượt; hết quái trong mũ th
   assert.equal(out.turn, 1, "không chuyển lượt");
 });
 
-test("Quái trong mũ chết: ô đó thành mũ trống", () => {
+test("Quái trong mũ bị đánh chết: mũ bị phá, ô không thành mũ trống (chủ game 10/12)", () => {
   const s = swing({ 1: ["rong-con", { hp: 1, maxHp: 1, def: 0 }] });
   const buddy = at(s, 1, 1).uid;
   Math.random = () => 0;
   let c = settle(D.confirmHats(cast(s), [buddy]));
   assert.equal(find(c, 1, buddy), null, `quái vào thay đã chết: ${c.live}`);
-  assert.equal(at(c, 1, 0)?.cardId, "mu", "ô đó thành mũ trống");
+  assert.notEqual(at(c, 1, 0)?.cardId, "mu", "ô đó không thành mũ trống");
+  assert.ok(c.hatPop?.uids.includes(buddy), "giao diện biết quái hiện ra");
   assert.equal(c.players[1].hats, true, "còn quái bị nhắm trong mũ");
+});
+
+test("Mũ có quái bị đánh trúng mà còn sống: mũ mất, quái hiện ra (chủ game 10/12)", () => {
+  const s = swing({ 1: ["rong-con", { hp: 9, maxHp: 9, def: 0 }] });
+  const buddy = at(s, 1, 1).uid;
+  Math.random = () => 0;
+  const c = settle(D.confirmHats(cast(s), [buddy]));
+  assert.equal(find(c, 1, buddy)?.capped, undefined, c.live);
+  assert.ok(find(c, 1, buddy).hp < 9);
+});
+
+test("Mũ có quái bị đánh trúng mà không mất máu vẫn hiện ra (chủ game 10/12)", () => {
+  const s = swing({ 1: ["rong-con", { hp: 9, maxHp: 9, def: 20 }] });
+  const buddy = at(s, 1, 1).uid;
+  Math.random = () => 0;
+  const c = settle(D.confirmHats(cast(s), [buddy]));
+  assert.equal(find(c, 1, buddy)?.hp, 9, c.live);
+  assert.equal(find(c, 1, buddy)?.capped, undefined, "quái hiện ra");
+});
+
+test("Mũ trống không làm nguyên liệu hiến tế (Giao kèo, Linh thể) (chủ game 10/12)", () => {
+  const s = swing();
+  Math.random = () => 0;
+  const c = settle(D.confirmHats(cast(s), []));
+  const empties = c.players[1].field.filter((m) => m?.cardId === "mu").map((m) => m.uid);
+  assert.ok(empties.length > 0);
+  for (const uid of empties) {
+    assert.ok(!D.dealPicks(c, 1).includes(uid), "Giao kèo");
+    assert.ok(!D.spiritAllies(c, 1).includes(uid), "Linh thể");
+  }
+});
+
+test("Mũ trống: Huỷ mũ bỏ đúng mũ đó (chủ game 10/12)", () => {
+  const s = swing();
+  Math.random = () => 0;
+  let c = settle(D.confirmHats(cast(s), []));
+  c = { ...c, turn: 1, step: "main", pending: null, hold: null };
+  const empty = c.players[1].field.find((m) => m?.cardId === "mu");
+  const n = hats(c, 1);
+  assert.equal(D.hatFree(c, 1, empty.uid), true);
+  const out = D.uncapHat(c, 1, empty.uid, "front");
+  assert.equal(hats(out, 1), n - 1, out.live);
+  assert.equal(out.turn, 1, "không chuyển lượt");
 });
 
 test("Đầu lượt chung: mũ đảo chỗ trong các ô mũ", () => {
@@ -163,6 +207,48 @@ test("Triệu hồi vào mũ: vào 1 mũ trống, nằm trong mũ", () => {
   assert.ok(born, done.live);
   assert.equal(born.capped, true);
   assert.equal(hats(done, 1), before - 1);
+});
+
+// Quái ẩn trong mũ (chủ game 10/12): chỉ nhảy ra khi đủ điều kiện lật, nhảy ra thì lật luôn, không tốn hành động; mũ bị
+// đánh trúng thì quái ẩn hiện ra, chịu đòn và lật như quái ẩn thường.
+function hiddenInHat(ready) {
+  const s = swing();
+  const target = at(s, 1, 0).uid;
+  Math.random = () => 0;
+  let c = settle(D.confirmHats(cast(s), []));
+  c = { ...c, turn: 1, step: "main", pending: null, hold: null };
+  const players = c.players.map((p, i) => (i === 1 ? { ...p, field: p.field.map((m) => (m?.uid === target ? { ...m, lurk: { left: 3, ...(ready ? { ready: true } : { wake: 1 }) } } : m)) } : p));
+  return { c: { ...c, players }, target };
+}
+
+test("Quái ẩn trong mũ chưa đủ điều kiện lật: không nhảy ra được (chủ game 10/12)", () => {
+  const { c, target } = hiddenInHat(false);
+  assert.equal(D.hatFree(c, 1, target), false);
+  assert.equal(D.uncapHat(c, 1, target, "front"), c, "không đổi gì");
+});
+
+test("Quái ẩn trong mũ đủ điều kiện: nhảy ra thì lật luôn, không tốn hành động (chủ game 10/12)", () => {
+  const { c, target } = hiddenInHat(true);
+  assert.equal(D.hatFree(c, 1, target), true);
+  const out = D.uncapHat(c, 1, target, "front");
+  const mon = find(out, 1, target);
+  assert.equal(mon.capped, undefined, "ra khỏi mũ");
+  assert.equal(mon.lurk, undefined, "đã lật");
+  assert.ok(!mon.used, "không tốn hành động");
+  assert.equal(out.turn, 1, "không chuyển lượt");
+  assert.ok(out.hatPop?.uids.includes(target), "giao diện chạy hiệu ứng triệu hồi");
+});
+
+test("Mũ có quái ẩn bị đánh trúng: hiện ra, chịu đòn, lật như quái ẩn thường, không lộ tên lúc mũ vỡ (chủ game 10/12)", () => {
+  const s = swing({ 1: ["rong-con", { hp: 9, maxHp: 9, def: 0, lurk: { left: 3, wake: 1 } }] });
+  const buddy = at(s, 1, 1).uid;
+  Math.random = () => 0;
+  const c = settle(D.confirmHats(cast(s), [buddy]));
+  const mon = find(c, 1, buddy);
+  assert.equal(mon?.capped, undefined, c.live);
+  assert.ok(mon.hp < 9, "chịu đòn");
+  assert.equal(mon.lurk, undefined, "đã lật");
+  assert.ok(c.log.some((row) => String(row.text ?? row).includes("Mũ bị phá: quái thú ẩn mình")), "dòng mũ vỡ không lộ tên");
 });
 
 await server.close();

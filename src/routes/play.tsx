@@ -592,7 +592,7 @@ function floaterStyle(item: Floater) {
 }
 type Fall = { floater: Floater; side: Side; index: number; mon: FieldMon; hold?: number; laser?: boolean };
 type Linger = { id: number; side: Side; index: number; mon: FieldMon; fading?: boolean };
-type Motion = { pops: string[]; lunges: string[]; hits: string[]; glides?: Record<string, { dx: number; dy: number }> };
+type Motion = { pops: string[]; lunges: string[]; hits: string[]; glides?: Record<string, { dx: number; dy: number }>; hats?: string[] };
 type Burst = { id: number; tone: "spell" | "heal"; text: string };
 
 /**
@@ -1837,13 +1837,29 @@ function killWait(prev: Duel, next: Duel, look: string | null, spellCard = false
   return swing && next.fx !== prev.fx ? 600 : 0;
 }
 function showEffects(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: number; y: number }; foeHp: { x: number; y: number } }) {
-  if (prev.fx === next.fx && prev.pending === next.pending) return null;
+  const hatNew = Boolean(next.hatPop && next.hatPop.id !== prev.hatPop?.id);
+  if (prev.fx === next.fx && prev.pending === next.pending && !hatNew) return null;
   const floaters: Floater[] = [];
   const falls: Fall[] = [];
   const pops: string[] = [];
   const lunges: string[] = [];
   const hits: string[] = [];
   const glides: Record<string, { dx: number; dy: number }> = {};
+  // Mũ ảo thuật (chủ game 10/12): mũ bị hạ (nứt vỡ) rồi quái bên trong hiện ra với hiệu ứng triệu hồi; mũ trống bị phá chỉ nứt vỡ.
+  const hatBreaks: string[] = [];
+  if (hatNew && next.hatPop) {
+    for (const side of [0, 1] as const) {
+      next.players[side].field.forEach((mon, index) => {
+        if (mon && next.hatPop!.uids.includes(mon.uid)) {
+          hatBreaks.push(`${side}-${index}`);
+          if (mon.hp > 0 && !pops.includes(`${side}-${index}`)) pops.push(`${side}-${index}`);
+        }
+      });
+      prev.players[side].field.forEach((mon, index) => {
+        if (mon && next.hatPop!.empty.includes(mon.uid) && !next.players[side].field.some((unit) => unit?.uid === mon.uid)) hatBreaks.push(`${side}-${index}`);
+      });
+    }
+  }
   const riderSkill = next.skill?.id === "ky-si-cuoi-rong" && next.skill.hits && next.skill.vols && next.skill.hits.length === next.skill.vols.length ? next.skill : null;
   const riderIds = new Set(riderSkill?.hits ?? []);
   const bomb = next.skill?.id === "may-nem-bom-hinh-nhen" ? next.skill : null;
@@ -1989,8 +2005,12 @@ function showEffects(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: 
       floaters.push({ id: floaterSeq++, x: point.x, y: point.y, text: `-${n}`, heal: false, spot: point.spot, delay: beats[index + 1] === id ? 0 : 1.12 });
     });
   }
-  if (!shake && !burst && floaters.length === 0 && falls.length === 0 && pops.length === 0 && lunges.length === 0 && Object.keys(glides).length === 0) return null;
-  return { shake, floaters, falls, burst, motion: { pops, lunges, hits, glides } satisfies Motion };
+  if (!shake && !burst && floaters.length === 0 && falls.length === 0 && pops.length === 0 && hatBreaks.length === 0 && lunges.length === 0 && Object.keys(glides).length === 0) return null;
+  return { shake, floaters, falls, burst, motion: { pops, lunges, hits, glides, hats: hatBreaks } satisfies Motion };
+}
+
+function makeHatFx(): FieldMon {
+  return { uid: "hat-fx", cardId: "mu", hp: 1, atk: 0, def: 0, mdef: 0, maxHp: 1, dim: true, blocksLeft: 0, stun: 0, stance: "attack", stanceUsed: false, bleed: 0 } as unknown as FieldMon;
 }
 
 function fieldLook(mon: FieldMon, stars: number): { name: string; text: string; hot?: string } {
@@ -4962,6 +4982,16 @@ function PlayPage() {
           });
         }
       }
+      // Mũ bị hạ: lá mũ vỡ tại ô đó, cả hai phe đều thấy (đối thủ chỉ thấy mũ).
+      ((shown.motion as Motion).hats ?? []).forEach((key: string, at: number) => {
+        const [raw, indexRaw] = key.split("-");
+        const side = Number(raw) as Side;
+        const index = Number(indexRaw);
+        const base = duel.players[side].field[index] ?? null;
+        const hatMon = { ...(base ?? makeHatFx()), cardId: "mu", capped: undefined } as FieldMon;
+        setShatters((current) => [...current, { id: Date.now() * 10 + at, side, index, mon: hatMon }]);
+        playCue("shatter");
+      });
       for (const key of shown.motion.pops) {
         const [raw, indexRaw] = key.split("-");
         const side = Number(raw) as Side;
@@ -7590,7 +7620,8 @@ function PlayPage() {
       onUncap: (id) => {
         if (dry) return;
         setAim(null);
-        setHatOut({ uid: id });
+        if (duel!.players[viewer].field.find((unit) => unit?.uid === id)?.cardId === "mu") put(uncapHat(duel!, viewer, id, "front"));
+        else setHatOut({ uid: id });
       },
       setAim: aimTo,
       apply: put,
@@ -8127,7 +8158,7 @@ function PlayPage() {
     const blockUp = side === viewer && blockFit(mon);
     const reactive = ready || coverReady || fairyUp || wallUp || spiritUp || mysticUp || blockUp;
     if (side === viewer && sealed && !harpyUp) return;
-    const hatUp = side === viewer && canPlay && Boolean(mon.capped) && hatFree(duel, side, mon.uid);
+    const hatUp = side === viewer && canPlay && (Boolean(mon.capped) || mon.cardId === "mu") && hatFree(duel, side, mon.uid);
     if (side === viewer && (hatUp || hatchReady || reelReady || harpyUp || (!tired(mon) && (canPlay || reactive)))) {
       setAim({ kind: "menu", uid: mon.uid });
       // Quái trong mũ (chủ game 05/12): bấm vào vẫn hiện mô tả quái ở trên, menu chỉ có Huỷ mũ.
@@ -11961,6 +11992,12 @@ function PlayPage() {
               setAim(null);
               setChaosAsk({ uid });
             }}
+            onUncap={(uid) => {
+              setAim(null);
+              // Mũ trống: Huỷ mũ ngay, không chọn hàng. Quái trong mũ: Nhảy ra, chọn hàng như triệu hồi.
+              if (you.field.find((unit) => unit?.uid === uid)?.cardId === "mu") apply(uncapHat(duel, viewer, uid, "front"));
+              else setHatOut({ uid });
+            }}
             setAim={setAim}
             apply={apply}
             onAsk={askRow}
@@ -12822,7 +12859,7 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
   if (onUncap && hatFree(duel, side, uid)) {
     y.length = 0;
     z.length = 0;
-    y.push({ key: "uncap", label: "Huỷ mũ", go: () => onUncap(uid) });
+    y.push({ key: "uncap", label: mon.cardId === "mu" ? "Huỷ mũ" : "Nhảy ra", go: () => onUncap(uid) });
   }
   const strikeShown = attackable && sword && !noAttack && !mon.capped && (visibleStats(mon, you.field).atk > 0 || boulder(mon));
   // Giải giới (chủ game 22/11): quái bị vô hiệu hoá chỉ còn đánh thường.
@@ -12874,6 +12911,7 @@ function UnitChips({
   onRebirth,
   onSangan,
   onChaos,
+  onUncap,
   onSlide,
   setAim,
   apply,
@@ -12893,6 +12931,7 @@ function UnitChips({
   onRebirth?: (uid: string) => void;
   onSangan?: (uid: string) => void;
   onChaos?: (uid: string) => void;
+  onUncap?: (uid: string) => void;
   /** Ấn giữ rồi trượt (chủ game 31/10): a button that picks a target starts a slide to it. */
   onSlide?: (slide: ChipSlide, go: () => void, event: ReactPointerEvent<HTMLButtonElement>) => void;
   setAim: (aim: Aim | null) => void;
@@ -12901,7 +12940,7 @@ function UnitChips({
   onAsk?: (uid: string, row: UnitRow) => void;
   onBlock?: () => void;
 }) {
-  const built = unitRows({ duel, uid, viewer, attackable, riposte, blessOn, onBless, onChronoFlow, onLure, onRebirth, onSangan, onChaos, setAim, apply, onBlock });
+  const built = unitRows({ duel, uid, viewer, attackable, riposte, blessOn, onBless, onChronoFlow, onLure, onRebirth, onSangan, onChaos, onUncap, setAim, apply, onBlock });
   if (!built) return null;
   return <UnitActs rows={built.rows} box={built.box} soloRed={built.soloRed} riposte={riposte} rite={riposte && duel.rites?.strike === uid} free={Boolean(riposte && duel.counterAsk?.free)} onSlide={onSlide} onAsk={onAsk ? (row) => onAsk(uid, row) : undefined} />;
 }
@@ -13224,6 +13263,8 @@ function SnapTop({ keyName }: { keyName: string; x: number; y: number }) {
 
 /** Mô tả tóm tắt khi bấm icon bất lợi trên lá (Claude viết theo chữ lá/skill có sẵn, chủ game duyệt 02/12). */
 const DEBUFF_TIPS: Record<string, { name: string; text: string }> = {
+  // Chữ Claude đề xuất, CHỜ chủ game duyệt (10/12).
+  "mu-ma-phap": { name: "Mũ ảo thuật", text: "Quái này đang nằm trong mũ, không hành động được.\nBấm quái rồi chọn Nhảy ra để ra khỏi mũ." },
   "soi-xich-dia-nguc": { name: "Sợi xích địa ngục", text: "Quái này bị khống chế, không hành động được.\nVà phòng ngự của nó về 0." },
   "thanh-guom-anh-sang": { name: "Gươm ánh sáng", text: "Quái này không tấn công được.\nVà nếu đang ẩn mình thì bị hiện hình, hết lượt thì ẩn lại." },
   "vong-nguyen-rua-ac-ma": { name: "Vòng nguyền rủa ác ma", text: "Quái này bị nguyền.\nVà sát thương nó gây ra chỉ còn một nửa, vĩnh viễn." },
@@ -13358,7 +13399,7 @@ function BoardSlot({
   const [debuffTip, setDebuffTip] = useState<{ id: string; span: string } | null>(null);
   const spanOf = (n: number | null | undefined) => (n == null || n >= 90 ? "Vĩnh viễn" : `Trong ${n} lượt`);
   const tipOf = (id: string): { name: string; text: string } => DEBUFF_TIPS[id] ?? { name: "", text: "" };
-  const cls = `slot slot-${near ? "y" : "f"}${index}${hot ? ` is-hot is-${tone}` : ""}${fuse ? " is-fuse" : ""}${picked ? " is-picked" : ""}${snapped ? " is-snap" : ""}${blocked && !snapped ? " is-blocked" : ""}${dim ? " is-dim" : ""}${attack ? " is-attack" : ""}${alert ? " is-alert" : ""}${ready && !alert && !lurk ? " is-ready" : ""}${block && !alert && !lurk ? " is-block" : ""}${lurk && !alert ? " is-lurk" : ""}${fading ? " is-falling" : ""}${motion.pops.includes(`${side}-${index}`) ? " summon-pop" : ""}${motion.glides?.[`${side}-${index}`] ? " is-glide" : ""}${mon && motion.hits.includes(mon.uid) ? " is-hit" : ""}${lifted ? " is-lift" : ""}${thrust === "rouse" ? " is-rouse" : thrust ? ` is-thrust${thrust === "back" ? " is-windup" : thrust === "cast" ? " is-cast" : thrust === "mount" ? " is-mount" : thrust === "pull" ? " is-pull" : thrust === "stab" ? " is-stab" : thrust === "ease" ? " is-ease" : ""}` : ""}${mon && forecast?.dead && !veil && !mask && !decoy ? " is-doomed" : ""}`;
+  const cls = `slot slot-${near ? "y" : "f"}${index}${hot ? ` is-hot is-${tone}` : ""}${fuse ? " is-fuse" : ""}${picked ? " is-picked" : ""}${snapped ? " is-snap" : ""}${blocked && !snapped ? " is-blocked" : ""}${dim ? " is-dim" : ""}${attack ? " is-attack" : ""}${alert ? " is-alert" : ""}${ready && !alert && !lurk ? " is-ready" : ""}${block && !alert && !lurk ? " is-block" : ""}${lurk && !alert ? " is-lurk" : ""}${fading ? " is-falling" : ""}${motion.pops.includes(`${side}-${index}`) ? " summon-pop" : ""}${motion.glides?.[`${side}-${index}`] ? " is-glide" : ""}${mon && motion.hits.includes(mon.uid) ? " is-hit" : ""}${lifted ? " is-lift" : ""}${thrust === "rouse" ? " is-rouse" : thrust ? ` is-thrust${thrust === "back" ? " is-windup" : thrust === "cast" ? " is-cast" : thrust === "mount" ? " is-mount" : thrust === "pull" ? " is-pull" : thrust === "stab" ? " is-stab" : thrust === "ease" ? " is-ease" : ""}` : ""}${mon && forecast?.dead && !veil && !mask && !decoy ? " is-doomed" : ""}${near && mon && (mon.capped || mon.cardId === "mu") ? " is-hatglow" : ""}`;
   // Where the slot stands on the (possibly cut) board; the slot-f / slot-y classes hold the uncut numbers.
   const seat = SLOT_BOX[near ? 0 : 1][index];
   const place: CSSProperties = bare ? { left: 0, top: 0, width: "100%", height: "100%" } : { left: `${seat.x}%`, top: `${seat.y}%`, width: `${seat.w}%`, height: `${seat.h}%`, ...(motion.glides?.[`${side}-${index}`] ? ({ "--gx": `${motion.glides[`${side}-${index}`].dx}%`, "--gy": `${motion.glides[`${side}-${index}`].dy}%` } as CSSProperties) : {}), ...(alert && alertColor ? ({ "--alert-color": alertColor } as CSSProperties) : {}), ...(rouseTone ? ({ "--rouse": rouseTone } as CSSProperties) : {}) };
@@ -13398,6 +13439,8 @@ function BoardSlot({
   };
   const bind = Math.max(mon.stun, mon.chain ?? 0, mon.gag ?? 0, mon.path ?? 0);
   const holdTurns = Math.max(mon.stun, mon.path ?? 0);
+  // Chủ game 10/12: dính 2 khống chế trở lên thì icon bỏ số lượt (bấm icon vẫn thấy số lượt còn lại trong thông báo).
+  const manyCtl = (holdTurns > 0 ? 1 : 0) + ((mon.chain ?? 0) > 0 ? 1 : 0) + ((mon.gag ?? 0) > 0 ? 1 : 0) >= 2;
   const debuffChip = (key: string, art: string, spellId: string, turns?: number, span: string = spanOf(turns)) => (
     <i
       key={key}
@@ -13411,7 +13454,7 @@ function BoardSlot({
       }}
     >
       <img src={art.includes("/") ? art : `/ui/debuff/${art}.webp`} alt="" draggable={false} />
-      {turns && turns > 0 ? <b>{turns >= 90 ? "∞" : turns}</b> : null}
+      {turns && turns > 0 && !(manyCtl && (key === "frost" || key === "bee" || key === "chain" || key === "gag")) ? <b>{turns >= 90 ? "∞" : turns}</b> : null}
     </i>
   );
   const count = fieldCount(mon, allies);
@@ -13453,7 +13496,7 @@ function BoardSlot({
         {veil || decoy || mask || mon.cardId === "mu" || disarmed(mon) ? null : <KeywordRow cardId={mon.cardId} />}
         {veil || decoy ? (decoy ? null : <i className="sea-veil">{tr("Ẩn")}</i>) : mask || mon.cardId === "mu" ? null : (
         <span className="badges">
-          {mon.capped ? <i key="hat" className="is-debuff"><img src="/ui/mu-icon.webp?v=1" alt="" draggable={false} /></i> : null}
+          {mon.capped ? debuffChip("hat", "/ui/mu-icon.webp?v=1", "mu-ma-phap", undefined, "Đến khi nhảy ra") : null}
           {mon.stunBy === "frost" && mon.stun > 0 && !(mon.path ?? 0) ? debuffChip("frost", "frost", "long-than-bach-ho", mon.stun) : mon.stunBy === "ong-khong-lo" && mon.stun > 0 && !(mon.path ?? 0) ? debuffChip("bee", "/ui/skill/bee.webp", "ong-khong-lo:", mon.stun) : holdTurns > 0 ? <i className="is-hold">{holdTurns >= 90 ? "∞" : holdTurns}</i> : null}
           {(mon.lava ?? 0) > 0 ? <i className="is-lava">{mon.lava}</i> : null}
           {(mon.chain ?? 0) > 0 ? debuffChip("chain", "chain", "soi-xich-dia-nguc", mon.chain) : null}

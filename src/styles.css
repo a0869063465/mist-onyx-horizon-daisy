@@ -16576,3 +16576,32 @@ html[data-flatfx] .star-blast { mix-blend-mode: screen; }
 
 .dk-copied { position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); white-space: nowrap; padding: 4px 10px; border-radius: 999px; background: rgba(8, 12, 20, 0.92); color: #7dff8a; font-size: 0.8rem; font-weight: 800; pointer-events: none; }
 .wall-card.is-soul { box-shadow: 0 0 0 1px rgba(190, 150, 255, 0.8), 0 0 0.7rem rgba(190, 150, 255, 0.45); }
+
+/* Mũ ảo thuật (chủ game 10/12): icon mũ to hơn icon khống chế khác 20%, riêng icon này. */
+.badges i.is-debuff img[src^="/ui/mu-icon"] {
+  width: 2.04em;
+  height: 2.04em;
+}
+
+/* Mũ ảo thuật (chủ game 10/12): quái trong mũ và mũ trống của mình glow trắng để phân biệt với lá khác. */
+.slot.is-hatglow .field-unit {
+  filter: drop-shadow(0 0 0.35rem #fff) drop-shadow(0 0 0.8rem rgb(255 255 255 / 0.75));
+  animation: hat-glow 1.6s ease-in-out infinite;
+}
+@keyframes hat-glow {
+  0%, 100% { filter: drop-shadow(0 0 0.25rem #fff) drop-shadow(0 0 0.5rem rgb(255 255 255 / 0.5)); }
+  50% { filter: drop-shadow(0 0 0.45rem #fff) drop-shadow(0 0 1rem rgb(255 255 255 / 0.9)); }
+}
+/* Icon bất lợi/khống chế đứng cố định ở vị trí chủ game chọn (trông ở giữa lá), chừa chỗ bên phải cho ô số lượt (chủ game 10/12). */
+.badges i.is-debuff {
+  position: relative;
+  margin-right: 1.75rem;
+}
+/* Số lượt đứng ngoài, bên phải icon: icon luôn ở một chỗ, có số hay không số đều vậy (chủ game 10/12). */
+.badges i.is-debuff b {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  margin-left: 0.15rem;
+}
