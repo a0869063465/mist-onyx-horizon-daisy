@@ -1396,6 +1396,7 @@ export const PENDING_NOTES: string[] = [
   "Sửa lỗi: quái gắn Sừng lôi phá khi chọn tấn công thì quái địch hợp lệ không sáng lên.",
   "Lá phép chưa dùng được vẫn kéo ra giữa sân như quái, và có nút Khoá. Nút Dùng phép khi kéo lá ra mang icon đũa phép hồng.",
   "Triệu hồi ác ma: máu còn 4, thủ phép còn 1. Ký khế ước bấm icon đũa phép hồng giữa lá trên tay, như dùng phép.",
+  "Mũi tên chỉ xuống cạnh số mana mộ của bạn nhún nhẹ. Còn thiếu 1 hoặc 2 mana để lên sao thì mũi tên chuyển cam và nhún nhanh hơn.",
 ];
 
 function remarkOf(notes: string[]) {
