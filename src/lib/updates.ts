@@ -1378,6 +1378,8 @@ export const PENDING_NOTES: string[] = [
   "Thêm Vua sương mù. Phủ sương mù tốn 1 mana, đổi 1 quái thú đồng minh trên sân với 1 trong 2 lá có máu chênh lệch không quá 2 trong bộ bài. Lá mới vào sân ở trạng thái úp, quái cũ về bộ bài.",
   "Thu hồi quái thú cho chọn hàng. Bấm quái một lần vào hàng khuyên dùng, bấm tiếp đổi hàng, bấm nữa bỏ chọn. Hàng trước viền đỏ, hàng sau viền xanh lam. Hàng hết ô thì tự sang hàng kia.",
   "Thêm quái Mầm non thành tinh, 1 sao, 0 mana. Triệu hồi không tính vào lượt chung. Mỗi quái đồng minh triệu hồi sau nó sẽ đánh nó, bạn hồi 1 mana và rút 1 lá bài.",
+  "Giải phóng ma lực đổi luật: cầu có 3 mana và bình từ 1 mana thì hỏi, bấm chuyển lượt lúc có tổng 4 hoặc 5 mana cũng hỏi, không còn giới hạn 1 lần mỗi trận. Giải phóng giữ lại 2 mana trên cầu, phần dư xuống mộ mana.",
+  "Ô mộ mana nay hiện số mana còn thiếu để lên sao kế, thay vì số mana đang có.",
 ];
 
 function remarkOf(notes: string[]) {

@@ -8153,12 +8153,15 @@ function PlayPage() {
     if (queueBlocked()) return;
     if (canDrawNow) apply(draw(duel));
   };
+  // Hướng dẫn (tutorial) vẫn hiện số mana đang có, vì lời dạy nói "mana chuyển vào Mộ mana".
+  const gemGap = (stars: number, have: number) => (tutView || stars >= STAR_COST.length ? have : Math.max(0, STAR_COST[stars] - have));
   const marksView = [
     ["foeHp", laserHp[`face:${foeSide}`] ?? hpHold[`face:${foeSide}`] ?? heldHp(foeSide) ?? foe.hp, ""],
     ["foeOrb", (tutView?.foeOrb ?? foe.orb) + (drainHold?.orb && drainHold.side !== viewer ? 1 : 0), ""],
     ["foeFlask", Math.min(2, foe.flask), "bình"],
     ["foeStars", foe.stars, "sao"],
-    ["foeGems", foe.starGems + (drainHold?.gems && drainHold.side !== viewer ? 1 : 0), "thừa"],
+    // Ô mộ mana hiện số mana CÒN THIẾU tới sao kế (chủ game 10/12), sao cuối thì ẩn ở chỗ vẽ.
+    ["foeGems", gemGap(foe.stars, foe.starGems + (drainHold?.gems && drainHold.side !== viewer ? 1 : 0)), "thừa"],
     // Xấp bài úp bên đỏ (tấm in 3 lá) ghi số lá còn trong xấp của đối thủ; số lá trên tay họ ở chính giữa khay để bài
     // (băng rôn đỏ trên cùng), trên dải lá úp xoè (chủ game 28/10).
     ["foeHand", pileLeft(foe), "bài"],
@@ -8167,7 +8170,7 @@ function PlayPage() {
     ["youOrb", (tutView?.youOrb ?? you.orb) + (drainHold?.orb && drainHold.side === viewer ? 1 : 0), ""],
     ["youFlask", Math.min(2, you.flask), "bình"],
     ["youStars", tutView?.youStars ?? you.stars, "sao"],
-    ["youGems", (tutView?.youGems ?? you.starGems) + (drainHold?.gems && drainHold.side === viewer ? 1 : 0), "thừa"],
+    ["youGems", gemGap(tutView?.youStars ?? you.stars, (tutView?.youGems ?? you.starGems) + (drainHold?.gems && drainHold.side === viewer ? 1 : 0)), "thừa"],
   ] as const;
 
   const reserveHeld = inspect?.pile === "reserve" ? you.reserve[inspect.index] : undefined;
