@@ -16592,3 +16592,7 @@ html[data-flatfx] .star-blast { mix-blend-mode: screen; }
   0%, 100% { filter: drop-shadow(0 0 0.25rem #fff) drop-shadow(0 0 0.5rem rgb(255 255 255 / 0.5)); }
   50% { filter: drop-shadow(0 0 0.45rem #fff) drop-shadow(0 0 1rem rgb(255 255 255 / 0.9)); }
 }
+/* Icon khống chế nằm cạnh ô số lượt nên trông ở giữa lá; mũ không có số lượt, chừa chỗ ô số để icon đứng đúng vị trí đó (chủ game 10/12). */
+.badges i.is-debuff:has(img[src^="/ui/mu-icon"]) {
+  margin-right: 1.75rem;
+}
