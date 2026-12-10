@@ -7121,7 +7121,9 @@ function PlayPage() {
     }
     if (payload.kind === "spell") {
       if (!spellDragLive(payload.spellId, duel, viewer, payload.index)) {
-        holdNotice("Chưa đủ điều kiện để dùng.");
+        // Phép chưa dùng được vẫn kéo ra giữa sân như quái (chủ game 10/12): chỉ còn nút Khoá nếu có.
+        if (!tutorial && !(at && hitsHand(at.x, at.y))) openSpellStage(payload.index);
+        else holdNotice("Chưa đủ điều kiện để dùng.");
         return;
       }
       // Kéo lá phép ra khỏi tay (chủ game 08/12): lá hiện giữa sân như quái, bấm Dùng phép mới dùng.
@@ -11399,6 +11401,17 @@ function PlayPage() {
                 return (
                   <div key={`${id}-${index}`} className={`hand-pick${picked && !tutorial ? " is-up" : ""}${spellStage?.index === index && spellStage.id === id ? " is-out" : ""}${drawShows.some((show) => show.target === `s:${index}`) ? " is-away" : ""}`} data-hand={`s:${index}`} style={fanStyle(you.reserve.length + index)}>
                     {card}
+                    {picked && !(usable || slowUse) && !using && !tutorial && gateLockable(duel, viewer, id) ? (
+                      <HandUse
+                        icon="padlock"
+                        kind="spell"
+                        label={gateLocked(you, id) ? "Mở khoá" : "Khoá"}
+                        onUse={() => {
+                          setHandPick(null);
+                          apply(toggleGateLock(duel, viewer, id));
+                        }}
+                      />
+                    ) : null}
                     {picked && (usable || slowUse) && !using ? (
                       <HandUse
                         icon="fairy-wand"
@@ -11559,7 +11572,8 @@ function PlayPage() {
             acts.push({
               key: "cast",
               label: "Dùng phép",
-              tone: "gold",
+              tone: "pink",
+              emblem: "wand",
               cost: dragonFreeCard(you, sid) ? 0 : card.gems + (tolled ? 1 : 0),
               onPress: () => {
                 setSpellStage(null);
