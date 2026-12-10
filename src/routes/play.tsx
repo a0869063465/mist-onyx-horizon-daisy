@@ -6575,7 +6575,8 @@ function PlayPage() {
     foe.field.forEach((mon, slot) => {
       if (!mon) return;
       const next = attackMonster(duel, uid, mon.uid);
-      if (next !== duel && (next.pending?.kind === "melee" || Boolean(next.swordAsk && !duel.swordAsk))) keys.add(`${side}-${slot}`);
+      // Quái gắn Sừng lôi phá đánh bằng tia sét: đòn chờ là "beam" chứ không phải "melee".
+      if (next !== duel && (next.pending?.kind === "melee" || next.pending?.kind === "beam" || Boolean(next.swordAsk && !duel.swordAsk))) keys.add(`${side}-${slot}`);
     });
     const face = attackFace(duel, uid);
     if (face !== duel && (face.pending?.kind === "face" || Boolean(face.swordAsk && !duel.swordAsk))) keys.add("face");

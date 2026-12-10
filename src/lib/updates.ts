@@ -1389,6 +1389,7 @@ export const PENDING_NOTES: string[] = [
   "Lá phép kéo ra khỏi tay (hoặc bấm lá rồi dùng) giờ hiện to giữa sân như quái, có nút Dùng phép; bấm ra nền để cất lá về tay. Khi đang ở Cổng không gian GX-01, lá phép cũng có nút Khoá và Mở khoá ngay trên màn này.",
   "Transform: mỗi lần dùng, lá Long thần hoàn gốc được xáo lại vào bộ bài.",
   "Giáp thú địa lôi không còn nút tấn công, vì nó không đánh thường.",
+  "Sửa lỗi: quái gắn Sừng lôi phá khi chọn tấn công thì quái địch hợp lệ không sáng lên.",
 ];
 
 function remarkOf(notes: string[]) {
