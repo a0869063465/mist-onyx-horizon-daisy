@@ -11654,6 +11654,25 @@ function PlayPage() {
                       })()}
                     </p>
                   )}
+                  {!tutorial && stage.id === "trieu-hoi-ac-ma" && stage.mode !== "menu" && pactReady(duel, viewer, stage.index) ? (
+                    <ActionButton
+                      mini
+                      action={{
+                        key: "pact",
+                        label: "Ký khế ước",
+                        tone: "pink",
+                        emblem: "wand",
+                        cost: 1,
+                        onPress: () => {
+                          const at = stage.index;
+                          setStage(null);
+                          setHandPick(null);
+                          if (pactSpells(you).length) setPactAsk({ index: at });
+                          else apply(signPact(duel, at, null));
+                        },
+                      }}
+                    />
+                  ) : null}
                 </div>
               }
             >
