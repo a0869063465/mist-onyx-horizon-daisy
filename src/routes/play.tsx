@@ -13397,6 +13397,8 @@ function BoardSlot({
   };
   const bind = Math.max(mon.stun, mon.chain ?? 0, mon.gag ?? 0, mon.path ?? 0);
   const holdTurns = Math.max(mon.stun, mon.path ?? 0);
+  // Chủ game 10/12: dính 2 khống chế trở lên thì icon bỏ số lượt (bấm icon vẫn thấy số lượt còn lại trong thông báo).
+  const manyCtl = (holdTurns > 0 ? 1 : 0) + ((mon.chain ?? 0) > 0 ? 1 : 0) + ((mon.gag ?? 0) > 0 ? 1 : 0) >= 2;
   const debuffChip = (key: string, art: string, spellId: string, turns?: number, span: string = spanOf(turns)) => (
     <i
       key={key}
@@ -13410,7 +13412,7 @@ function BoardSlot({
       }}
     >
       <img src={art.includes("/") ? art : `/ui/debuff/${art}.webp`} alt="" draggable={false} />
-      {turns && turns > 0 ? <b>{turns >= 90 ? "∞" : turns}</b> : null}
+      {turns && turns > 0 && !(manyCtl && (key === "frost" || key === "bee" || key === "chain" || key === "gag")) ? <b>{turns >= 90 ? "∞" : turns}</b> : null}
     </i>
   );
   const count = fieldCount(mon, allies);
