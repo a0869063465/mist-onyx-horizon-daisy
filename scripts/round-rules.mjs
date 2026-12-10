@@ -2931,7 +2931,7 @@ test("Phượng hoàng long thần hiệu (10/12): +1 công cho đòn kế, đò
   assert.equal(back.atk, 7, "mất +2 tạm, nhận Linh hoạt +1 mới");
 });
 
-test("Cuồng quyền (10/12): chặn không trả đòn thì chặn được 2 lần, lần 2 xong về dạng gốc; trả đòn thì về dạng gốc ngay, không chặn thêm", () => {
+test("Cuồng quyền (10/12): chặn không trả đòn thì chặn được 2 lần, vẫn giữ dạng, lượt sau đếm lại; trả đòn thì về dạng gốc ngay, không chặn thêm", () => {
   const fist = { guise: { id: D.DRAGON_CARDS.fist }, dragonBoost: { atk: 0, def: 0, mdef: 0 }, atk: 1, def: 0, mdef: 0, hp: 30, maxHp: 30, dragon: { last: 1 } };
   let s = board({ 0: ["khong-lo-mot-mat", { atk: 1, def: 0, hp: 20, maxHp: 20 }], 1: ["khong-lo-mot-mat", { atk: 1, def: 0, hp: 20, maxHp: 20 }], 2: ["khong-lo-mot-mat", { atk: 1, def: 0, hp: 20, maxHp: 20 }] }, { 0: ["long-than-hoan", fist], 3: ["may-chem", { hp: 9 }] });
   s = { ...s, turn: 0, round: 0, players: s.players.map((p) => ({ ...p, orb: 9, flask: 0 })) };
@@ -2946,10 +2946,15 @@ test("Cuồng quyền (10/12): chặn không trả đòn thì chặn được 2 
   assert.equal(at(t, 1, 0).guise?.id, D.DRAGON_CARDS.fist, "chặn lần 1 không trả đòn: giữ dạng");
   assert.ok(!at(t, 1, 0).dim, "chặn lần 1 chưa xám");
   t = strike(t, 1, false);
-  assert.equal(at(t, 1, 0).guise, undefined, "chặn lần 2 xong về dạng gốc");
+  assert.equal(at(t, 1, 0).guise?.id, D.DRAGON_CARDS.fist, "chặn lần 2 không ra đòn: vẫn giữ dạng");
   assert.ok(at(t, 1, 0).dim, "chặn lần 2 thì xám");
   const third = D.assignBlock(D.attackMonster(t, uid(t, 0, 2), uid(t, 1, 3)), uid(t, 1, 0));
   assert.notEqual(third.hold?.blocker, uid(t, 1, 0), "không chặn lần 3");
+  const clock = t.clock ?? 1;
+  let nx = { ...t, step: "main", pending: null, hold: null, counterAsk: null, skipped: [false, false] };
+  for (let n = 0; n < 4 && (nx.clock ?? 1) === clock; n += 1) nx = D.endTurn({ ...nx, dragonAsk: null });
+  assert.equal(at(nx, 1, 0).guise?.id, D.DRAGON_CARDS.fist, "lượt sau vẫn giữ dạng: " + nx.live);
+  assert.ok(!at(nx, 1, 0).fistBlocks, "lượt sau đếm lại từ 0");
   const r = strike(s, 0, true);
   assert.equal(at(r, 1, 0).guise, undefined, "trả đòn: về dạng gốc ngay");
   assert.ok(at(r, 1, 0).dim, "trả đòn: không chặn thêm");

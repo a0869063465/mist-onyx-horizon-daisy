@@ -6007,9 +6007,6 @@ function strikePair(attacker: FieldMon, defender: FieldMon, alliesA?: Array<Fiel
     if (defender.guise?.id === DRAGON_CARDS.tiger && !numb(defender)) a = frostOf(a);
     // Cuồng quyền (chủ game 10/12): đánh trả là ra đòn, về dạng gốc ngay và không chặn thêm.
     d = fistGuard(defender) ? { ...shedGuise(d), dim: true } : shedGuise(d);
-  } else if (fistGuard(defender) && (defender.fistBlocks ?? 0) >= FIST_BLOCKS) {
-    // Cuồng quyền: chặn đủ 2 lần (không đánh trả) thì về dạng gốc.
-    d = shedGuise(d);
   }
   a = hornStrike(a);
   if (hit.answered) d = hornStrike(d);
@@ -18499,7 +18496,7 @@ function dimFist(state: Duel, uid: string): Duel {
   return patch(shed, side, { ...player, field: player.field.map((unit) => (unit?.uid === uid ? { ...unit, dim: true } : unit)) as Player["field"] });
 }
 
-/** Lượt chung mới: đếm lần chặn của Cuồng quyền về 0; đã chặn đủ 2 lần mà còn dạng (chặn skill) thì về dạng gốc. */
+/** Lượt chung mới: đếm lần chặn của Cuồng quyền về 0 (chủ game 10/12: không ra đòn thì giữ dạng, lượt sau chặn lại được 2 lần). */
 function fistTick(state: Duel): Duel {
   let next = state;
   for (const side of [0, 1] as const) {
@@ -18508,7 +18505,7 @@ function fistTick(state: Duel): Duel {
     const field = player.field.map((mon) => {
       if (!mon || !mon.fistBlocks) return mon;
       const reset = { ...mon, fistBlocks: undefined };
-      return fistGuard(mon) && mon.fistBlocks >= FIST_BLOCKS ? shedGuise(reset) : reset;
+      return reset;
     });
     next = patch(next, side, { ...player, field: field as Player["field"] });
   }
