@@ -2931,6 +2931,32 @@ test("Phượng hoàng long thần hiệu (10/12): +1 công cho đòn kế, đò
   assert.equal(back.atk, 7, "mất +2 tạm, nhận Linh hoạt +1 mới");
 });
 
+test("Cuồng quyền (10/12, chọn A): chặn 2 lần trong lượt phòng ngự, giữ dạng tới hết lượt chung", () => {
+  const fist = { guise: { id: D.DRAGON_CARDS.fist }, dragonBoost: { atk: 0, def: 1, mdef: 1 }, atk: 1, def: 1, mdef: 1, hp: 30, maxHp: 30, dragon: { last: 1 } };
+  let s = board({ 0: ["khong-lo-mot-mat", { atk: 1, def: 0, hp: 20, maxHp: 20 }], 1: ["khong-lo-mot-mat", { atk: 1, def: 0, hp: 20, maxHp: 20 }], 2: ["khong-lo-mot-mat", { atk: 1, def: 0, hp: 20, maxHp: 20 }] }, { 0: ["long-than-hoan", fist], 3: ["may-chem", { hp: 9 }] });
+  s = { ...s, turn: 0, round: 0, players: s.players.map((p) => ({ ...p, orb: 9, flask: 0 })) };
+  const strike = (t, k) => {
+    t = D.attackMonster(t, uid(t, 0, k), uid(t, 1, 3));
+    t = D.assignBlock(t, uid(t, 1, 0));
+    assert.equal(t.hold?.blocker, uid(t, 1, 0), `lần chặn ${k + 1}: ` + t.live);
+    for (let n = 0; n < 6 && (t.step === "respond" || t.counterAsk); n += 1) t = t.counterAsk ? (k === 1 ? D.pickCounter(t, "phys") : D.skipCounter(t)) : D.passResponse(t);
+    return { ...t, turn: 0 };
+  };
+  let t = strike(s, 0);
+  assert.equal(at(t, 1, 0).guise?.id, D.DRAGON_CARDS.fist, "chặn lần 1 vẫn giữ dạng");
+  assert.ok(!at(t, 1, 0).dim, "chặn lần 1 chưa xám");
+  t = strike(t, 1);
+  assert.equal(at(t, 1, 0).guise?.id, D.DRAGON_CARDS.fist, "chặn lần 2 vẫn giữ dạng");
+  assert.ok(at(t, 1, 0).dim, "chặn lần 2 thì xám");
+  const third = D.assignBlock(D.attackMonster(t, uid(t, 0, 2), uid(t, 1, 3)), uid(t, 1, 0));
+  assert.notEqual(third.hold?.blocker, uid(t, 1, 0), "không chặn lần 3");
+  const clock = t.clock ?? 1;
+  let next = { ...t, step: "main", pending: null, hold: null, counterAsk: null, skipped: [false, false] };
+  for (let n = 0; n < 4 && (next.clock ?? 1) === clock; n += 1) next = D.endTurn({ ...next, dragonAsk: null });
+  assert.notEqual(next.clock ?? 1, clock, "sang lượt chung mới: " + next.live);
+  assert.equal(at(next, 1, 0).guise, undefined, "hết lượt chung thì về dạng gốc: " + next.live);
+});
+
 test("Long thần hoàn (30/11): đánh xong về dạng cơ bản cũng là đổi dạng, nhận Linh hoạt; bị Giải giới thì không", () => {
   const run = (disarm) => {
     let s = board({ 0: ["long-than-hoan", { atk: 2, hp: 5, maxHp: 9, dragon: { last: 1, up: true }, dragonBoost: { atk: 1, def: 0, mdef: 0 }, ...(disarm ? { disarm: {} } : {}) }] }, { 0: ["may-chem", { hp: 30, maxHp: 30, atk: 0, def: 0 }] });

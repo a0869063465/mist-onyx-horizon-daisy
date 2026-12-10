@@ -183,6 +183,10 @@ export type FieldMon = {
   guise?: { id: string };
   /** Chỉ số tạm của Long thần hoàn (Linh hoạt, Cuồng quyền), mất khi nó ra đòn xong. */
   dragonBoost?: { atk: number; def: number; mdef: number; magic?: boolean };
+  /** Cuồng quyền (chủ game 10/12): đã chặn/bị đánh mà đánh trả trong lượt phòng ngự, giữ dạng tới hết lượt chung. */
+  fistHeld?: boolean;
+  /** Cuồng quyền: số lần đã chặn trong lượt chung này (tối đa 2). */
+  fistBlocks?: number;
   /** Robot mini đang Lắp ghép (chủ game 01/12): uid của Long thần hoàn nó gắn vào. Đứng nguyên ô, không hành động được. */
   dock?: string;
   /** Long thần hoàn: số Robot mini đang lắp ghép đã cộng chỉ số (+1 công, +1 máu mỗi con). */
@@ -3198,7 +3202,7 @@ const DISARM_KEEP = [
   "cardId", "atk", "def", "mdef", "maxHp", "stance", "stanceUsed", "clockLeft", "raised", "buff", "blessAtk", "blessDmg",
   "blessDef", "blessMdef", "tempGuard", "nextDef", "clash", "horn", "hornNew", "hornFirst", "gaze", "bolt", "lava", "armor", "envArmor",
   "envHp", "envSkill", "skillUp", "tome", "stored", "aegis", "spellWard", "veil", "oath", "oathBack", "guarding", "oathShot",
-  "cover", "level", "kGuard", "beauty", "rage", "cheer", "fury", "guise", "dragonBoost", "moon", "plate",
+  "cover", "level", "kGuard", "beauty", "rage", "cheer", "fury", "guise", "dragonBoost", "fistHeld", "fistBlocks", "moon", "plate",
 ] as const satisfies ReadonlyArray<keyof FieldMon>;
 
 /** Bộ đồ của đòn đã phóng (sừng, tia, khiên, lời chúc, thanh gươm): giữ tới khi đòn đó nổ xong, rồi mới gỡ. */
@@ -6002,7 +6006,8 @@ function strikePair(attacker: FieldMon, defender: FieldMon, alliesA?: Array<Fiel
   }
   if (defender.cardId === DRAGON && hit.answered) {
     if (defender.guise?.id === DRAGON_CARDS.tiger && !numb(defender)) a = frostOf(a);
-    d = shedGuise(d);
+    // Cuồng quyền (chủ game 10/12, chọn A): đánh trả trong lượt phòng ngự không làm mất dạng, giữ tới hết lượt chung.
+    d = fistGuard(defender) ? { ...d, fistHeld: true } : shedGuise(d);
   }
   a = hornStrike(a);
   if (hit.answered) d = hornStrike(d);
@@ -6195,6 +6200,8 @@ function strikePairCore(attacker: FieldMon, defender: FieldMon, alliesA?: Array<
     nextDefender.dim = false;
     nextDefender.blocksLeft -= 1;
   }
+  // Cuồng quyền: đang chặn mà chưa hết 2 lần chặn thì chưa xám (lần chặn thứ 2 đã xám từ lúc chặn).
+  if (fistGuard(defender) && (defender.fistBlocks ?? 0) > 0 && (defender.fistBlocks ?? 0) < FIST_BLOCKS) nextDefender.dim = defender.dim;
   nextDefender.guarding = undefined;
   nextDefender.oathShot = undefined;
   nextDefender.riposte = undefined;
@@ -6609,7 +6616,7 @@ function pickCounterCore(state: Duel, mode: "phys"): Duel {
   const frostLine = frozen !== blow.mon && frozen.stun > blow.mon.stun ? ` ${cardOf(attacker).name} bị đóng băng ${DRAGON_FROST} lượt.` : "";
   const swung = swordStrike(mon, lost);
   const mine = swung === mon ? state : patch(state, side, { ...state.players[side], field: state.players[side].field.map((unit) => (unit?.uid === mon.uid ? swung : unit)) as Player["field"] });
-  const hit = shedStriker(note(patch(mine, fromSide, dropDead({ ...foe, field: field as Player["field"] })), `${cardOf(mon).name} trả đòn, gây ${lost} sát thương lên ${cardOf(attacker).name}.${frostLine}`, "hit"), mon.uid);
+  const hit = (fistGuard(mon) ? holdFist : shedStriker)(note(patch(mine, fromSide, dropDead({ ...foe, field: field as Player["field"] })), `${cardOf(mon).name} trả đòn, gây ${lost} sát thương lên ${cardOf(attacker).name}.${frostLine}`, "hit"), mon.uid);
   const next = checkWinner(hornAt(hit, mon.uid));
   const marked = traced(state, done(next), { kind: "attack-monster", actor: side, ok: true, cardId: mon.cardId, target: monsterTarget(state, attacker.uid), end: null });
   return marked.winner !== null ? { ...marked, step: "over" } : marked;
@@ -7465,7 +7472,14 @@ function assignBlockCore(state: Duel, blockerUid: string, withSkill = false, bra
     skill = true;
   }
   const actor = next.players[defender].field.find((mon) => mon?.uid === blocker.uid) ?? blocker;
-  if (!actor.dim && actor.blocksLeft <= 1) {
+  if (fistGuard(actor)) {
+    // Cuồng quyền (chủ game 10/12): chặn được 2 lần trong lượt phòng ngự; lần thứ 2 mới xám.
+    const used = (actor.fistBlocks ?? 0) + 1;
+    next = patch(next, defender, {
+      ...next.players[defender],
+      field: next.players[defender].field.map((mon) => (mon?.uid === blocker.uid ? { ...mon, fistBlocks: used, fistHeld: true, dim: used >= FIST_BLOCKS } : mon)),
+    });
+  } else if (!actor.dim && actor.blocksLeft <= 1) {
     next = patch(next, defender, {
       ...next.players[defender],
       field: next.players[defender].field.map((mon) => (mon?.uid === blocker.uid ? spentAct(mon) : mon)),
@@ -14560,7 +14574,7 @@ function rewindAlly(state: Duel, side: Side, uid: string): Duel | null {
 }
 
 function stampTurn(start: Duel): Duel {
-  const state = coatTick(dropPlates(fadeTick(phoenixTick(dropSisterTemps(aegisTick(moonTick(rallyTick(rageTick(beautyTick(reviveTick(dropSprings(dropShields(start)))))))))))));
+  const state = fistTick(coatTick(dropPlates(fadeTick(phoenixTick(dropSisterTemps(aegisTick(moonTick(rallyTick(rageTick(beautyTick(reviveTick(dropSprings(dropShields(start))))))))))))));
   const now: NonNullable<Duel["now"]> = {};
   for (const team of state.players) {
     team.field.forEach((mon, slot) => {
@@ -18439,10 +18453,11 @@ function shedGuise(mon: FieldMon): FieldMon {
   if (!mon.guise && !mon.dragonBoost) return mon;
   const boost = mon.dragonBoost;
   const bare: FieldMon = !boost
-    ? { ...mon, guise: undefined }
+    ? { ...mon, guise: undefined, fistHeld: undefined }
     : {
         ...mon,
         guise: undefined,
+        fistHeld: undefined,
         dragonBoost: undefined,
         atk: Math.max(0, mon.atk - boost.atk),
         def: Math.max(0, mon.def - boost.def),
@@ -18465,6 +18480,36 @@ function dragonFlex(mon: FieldMon): FieldMon {
     raised: markRaised(mon, { atk: DRAGON_FLEX.atk }),
     dragonBoost: { ...boost, atk: boost.atk + DRAGON_FLEX.atk },
   };
+}
+
+/** Cuồng quyền (chủ game 10/12): Long thần hoàn ở dạng này chặn được 2 lần trong lượt phòng ngự. */
+const FIST_BLOCKS = 2;
+function fistGuard(mon: FieldMon | null | undefined): boolean {
+  return Boolean(mon && mon.cardId === DRAGON && mon.guise?.id === DRAGON_CARDS.fist && !numb(mon));
+}
+
+/** Cuồng quyền trả đòn trong lượt phòng ngự: giữ dạng tới hết lượt chung (`fistTick`). */
+function holdFist(state: Duel, uid: string): Duel {
+  const side = ownerSide(state, uid);
+  if (side === null) return state;
+  const player = state.players[side];
+  return patch(state, side, { ...player, field: player.field.map((unit) => (unit?.uid === uid ? { ...unit, fistHeld: true } : unit)) as Player["field"] });
+}
+
+/** Lượt chung mới: Cuồng quyền đã giữ dạng qua lượt phòng ngự thì về dạng gốc; đếm lần chặn về 0. */
+function fistTick(state: Duel): Duel {
+  let next = state;
+  for (const side of [0, 1] as const) {
+    const player = next.players[side];
+    if (!player.field.some((mon) => mon?.fistHeld || mon?.fistBlocks)) continue;
+    const field = player.field.map((mon) => {
+      if (!mon || (!mon.fistHeld && !mon.fistBlocks)) return mon;
+      const reset = { ...mon, fistBlocks: undefined };
+      return mon.fistHeld ? shedGuise(reset) : reset;
+    });
+    next = patch(next, side, { ...player, field: field as Player["field"] });
+  }
+  return next;
 }
 
 /** Long thần hoàn vừa đánh thẳng người chơi (không bị chặn): ra đòn xong thì về dạng gốc. */
