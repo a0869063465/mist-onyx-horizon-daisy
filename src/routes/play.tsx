@@ -7824,6 +7824,11 @@ function PlayPage() {
                               startRush(index);
                               return;
                             }
+                            // Vó ngựa huỷ diệt phải chọn quái địch trước `slowUse`, không thì bấm lá ở lượt chính chạy với mục tiêu rỗng và không có gì xảy ra.
+                            if (id === HOOF_CARD) {
+                              startHoof(index);
+                              return;
+                            }
                                                   if (isWileCard(id) || isDragonCard(id) || id === REVIVE_CARD || id === PRISM_CARD || id === MEMORY_CARD || id === PHOENIX_CARD || id === EYE_CARD || id === HEX_CARD || id === VEIL_CARD) {
                               startWileSpell(index);
                               return;
@@ -7889,10 +7894,6 @@ function PlayPage() {
                             }
                             if (id === PIPE_CARD) {
                               startPipe(index);
-                              return;
-                            }
-                            if (id === HOOF_CARD) {
-                              startHoof(index);
                               return;
                             }
                             if (id === "hop-ma-thuat") {

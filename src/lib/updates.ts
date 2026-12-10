@@ -1394,6 +1394,7 @@ export const PENDING_NOTES: string[] = [
   "Cuồng quyền long thần hoàn: hồi 2 máu, ban 1 phòng ngự nếu đang bị thương, bị địch gây sát thương mà còn bị thương thì kích hoạt lại và cộng dồn. Chặn được 2 lần khi phòng ngự, ra đòn thì về dạng gốc.",
   "Mana mộ cần để lên sao đổi thành 1, 4, 5, 4, 4, 4, 4 (sao 2 và sao 4 cần 4 thay vì 5).",
   "Sửa lỗi: quái gắn Sừng lôi phá khi chọn tấn công thì quái địch hợp lệ không sáng lên.",
+  "Sửa lỗi: bấm lá Vó ngựa huỷ diệt ở lượt chính rồi bấm Dùng phép không chạy. Giờ hiện chọn quái địch để Hắc ám kỵ sĩ Gaia tấn công.",
 ];
 
 function remarkOf(notes: string[]) {
