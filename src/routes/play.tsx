@@ -80,6 +80,7 @@ import {
   assignBlock,
   assignCover,
   attackFace,
+  kuribohInstant,
   attackMonster,
   boostGnawOnChain,
   canWall,
@@ -5250,6 +5251,17 @@ function PlayPage() {
       const rest = shown.falls.filter((fall) => !fall.laser);
       if (beamed.length) arm(beamed, LASER_MS + (gazeShot ? pre : 0));
       if (rest.length) arm(rest, pre + Math.max(0, wait) + Math.max(0, ...rest.map((fall) => fall.hold ?? 0)));
+      // Cấp số nhân (chủ game 10/12): Kuriboh bị hạ bằng skill/đòn thường (không nổ) thì hiệu ứng tiêu diệt chạy xong
+      // rồi hai Kuriboh mới mới hiện.
+      if (shown.falls.some((fall) => fall.mon.cardId === "cuc-bong-ma-quai" && fall.mon.mult)) {
+        const known = new Set(prev.players.flatMap((player) => player.field.map((mon) => mon?.uid)));
+        const born = duel.players.flatMap((player) => player.field.filter((mon): mon is NonNullable<typeof mon> => Boolean(mon && mon.cardId === "cuc-bong-ma-quai" && !known.has(mon.uid)))).map((mon) => mon.uid);
+        if (born.length) {
+          const fadeAt = Math.max(beamed.length ? LASER_MS + (gazeShot ? pre : 0) : 0, rest.length ? pre + Math.max(0, wait) + Math.max(0, ...rest.map((fall) => fall.hold ?? 0)) : 0);
+          setSpawnHold((now) => [...now, ...born]);
+          window.setTimeout(() => setSpawnHold((now) => now.filter((uid) => !born.includes(uid))), fadeAt + SHATTER_MS + 150);
+        }
+      }
     }
     if (shown.burst) {
       const flare = shown.burst;
@@ -6582,10 +6594,11 @@ function PlayPage() {
       if (!mon) return;
       const next = attackMonster(duel, uid, mon.uid);
       // Quái gắn Sừng lôi phá đánh bằng tia sét: đòn chờ là "beam" chứ không phải "melee".
-      if (next !== duel && (next.pending?.kind === "melee" || next.pending?.kind === "beam" || Boolean(next.swordAsk && !duel.swordAsk))) keys.add(`${side}-${slot}`);
+      // Kuriboh công ≤ 1 đánh ngay (hàng chờ đã đóng nên không còn pending): vẫn là mục tiêu hợp lệ.
+      if (next !== duel && (next.pending?.kind === "melee" || next.pending?.kind === "beam" || Boolean(next.swordAsk && !duel.swordAsk) || kuribohInstant(duel, uid))) keys.add(`${side}-${slot}`);
     });
     const face = attackFace(duel, uid);
-    if (face !== duel && (face.pending?.kind === "face" || Boolean(face.swordAsk && !duel.swordAsk))) keys.add("face");
+    if (face !== duel && (face.pending?.kind === "face" || Boolean(face.swordAsk && !duel.swordAsk) || kuribohInstant(duel, uid))) keys.add("face");
     return keys;
   }
 
