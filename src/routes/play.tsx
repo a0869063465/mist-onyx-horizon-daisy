@@ -7590,7 +7590,8 @@ function PlayPage() {
       onUncap: (id) => {
         if (dry) return;
         setAim(null);
-        setHatOut({ uid: id });
+        if (duel!.players[viewer].field.find((unit) => unit?.uid === id)?.cardId === "mu") put(uncapHat(duel!, viewer, id, "front"));
+        else setHatOut({ uid: id });
       },
       setAim: aimTo,
       apply: put,
@@ -8127,7 +8128,7 @@ function PlayPage() {
     const blockUp = side === viewer && blockFit(mon);
     const reactive = ready || coverReady || fairyUp || wallUp || spiritUp || mysticUp || blockUp;
     if (side === viewer && sealed && !harpyUp) return;
-    const hatUp = side === viewer && canPlay && Boolean(mon.capped) && hatFree(duel, side, mon.uid);
+    const hatUp = side === viewer && canPlay && (Boolean(mon.capped) || mon.cardId === "mu") && hatFree(duel, side, mon.uid);
     if (side === viewer && (hatUp || hatchReady || reelReady || harpyUp || (!tired(mon) && (canPlay || reactive)))) {
       setAim({ kind: "menu", uid: mon.uid });
       // Quái trong mũ (chủ game 05/12): bấm vào vẫn hiện mô tả quái ở trên, menu chỉ có Huỷ mũ.
@@ -11958,6 +11959,12 @@ function PlayPage() {
               setAim(null);
               setChaosAsk({ uid });
             }}
+            onUncap={(uid) => {
+              setAim(null);
+              // Mũ trống: Huỷ mũ ngay, không chọn hàng. Quái trong mũ: Nhảy ra, chọn hàng như triệu hồi.
+              if (you.field.find((unit) => unit?.uid === uid)?.cardId === "mu") apply(uncapHat(duel, viewer, uid, "front"));
+              else setHatOut({ uid });
+            }}
             setAim={setAim}
             apply={apply}
             onAsk={askRow}
@@ -12819,7 +12826,7 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
   if (onUncap && hatFree(duel, side, uid)) {
     y.length = 0;
     z.length = 0;
-    y.push({ key: "uncap", label: "Huỷ mũ", go: () => onUncap(uid) });
+    y.push({ key: "uncap", label: mon.cardId === "mu" ? "Huỷ mũ" : "Nhảy ra", go: () => onUncap(uid) });
   }
   const strikeShown = attackable && sword && !noAttack && !mon.capped && (visibleStats(mon, you.field).atk > 0 || boulder(mon));
   // Giải giới (chủ game 22/11): quái bị vô hiệu hoá chỉ còn đánh thường.
@@ -12871,6 +12878,7 @@ function UnitChips({
   onRebirth,
   onSangan,
   onChaos,
+  onUncap,
   onSlide,
   setAim,
   apply,
@@ -12890,6 +12898,7 @@ function UnitChips({
   onRebirth?: (uid: string) => void;
   onSangan?: (uid: string) => void;
   onChaos?: (uid: string) => void;
+  onUncap?: (uid: string) => void;
   /** Ấn giữ rồi trượt (chủ game 31/10): a button that picks a target starts a slide to it. */
   onSlide?: (slide: ChipSlide, go: () => void, event: ReactPointerEvent<HTMLButtonElement>) => void;
   setAim: (aim: Aim | null) => void;
@@ -12898,7 +12907,7 @@ function UnitChips({
   onAsk?: (uid: string, row: UnitRow) => void;
   onBlock?: () => void;
 }) {
-  const built = unitRows({ duel, uid, viewer, attackable, riposte, blessOn, onBless, onChronoFlow, onLure, onRebirth, onSangan, onChaos, setAim, apply, onBlock });
+  const built = unitRows({ duel, uid, viewer, attackable, riposte, blessOn, onBless, onChronoFlow, onLure, onRebirth, onSangan, onChaos, onUncap, setAim, apply, onBlock });
   if (!built) return null;
   return <UnitActs rows={built.rows} box={built.box} soloRed={built.soloRed} riposte={riposte} rite={riposte && duel.rites?.strike === uid} free={Boolean(riposte && duel.counterAsk?.free)} onSlide={onSlide} onAsk={onAsk ? (row) => onAsk(uid, row) : undefined} />;
 }
