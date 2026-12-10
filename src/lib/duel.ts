@@ -2666,7 +2666,7 @@ function settleHatHits(before: Duel, after: Duel, dodged: Set<string>): Duel {
     next = { ...next, players };
   }
   if (!popped.length && !broken.length) return next;
-  const names = popped.map((uid) => before.players.flatMap((player) => player.field).find((unit) => unit?.uid === uid)).filter((mon): mon is FieldMon => Boolean(mon)).map((mon) => cardOf(mon).name);
+  const names = popped.map((uid) => before.players.flatMap((player) => player.field).find((unit) => unit?.uid === uid)).filter((mon): mon is FieldMon => Boolean(mon)).map((mon) => (mon.lurk ? "quái thú ẩn mình" : cardOf(mon).name));
   const line = names.length ? `Mũ bị phá: ${names.join(", ")} hiện ra.` : "Mũ trống bị phá.";
   return note({ ...next, hatPop: { id: (before.hatPop?.id ?? 0) + 1, uids: popped, empty: broken } }, line, "info");
 }
@@ -11239,7 +11239,8 @@ export function confirmHats(state: Duel, picks: string[]): Duel {
 /** Bấm mũ có quái để huỷ mũ: lượt chính của mình, không tính hành động, không chuyển lượt. */
 export function hatFree(state: Duel, side: Side, uid: string): boolean {
   if (state.winner !== null || state.step !== "main" || state.turn !== side || state.hold || state.pending || state.hatAsk) return false;
-  return state.players[side].field.some((mon) => mon?.uid === uid && (mon.capped || mon.cardId === "mu") && mon.hp > 0);
+  // Quái ẩn trong mũ (chủ game 10/12): chỉ nhảy ra khi đủ điều kiện lật (`lurk.ready`).
+  return state.players[side].field.some((mon) => mon?.uid === uid && (mon.capped || mon.cardId === "mu") && mon.hp > 0 && !(mon.lurk && !mon.lurk.ready));
 }
 
 /** Quái ra khỏi mũ, chọn lại hàng như lúc triệu hồi (hàng đó đầy thì đứng yên ở ô cũ). */
@@ -11261,8 +11262,14 @@ export function uncapHat(state: Duel, side: Side, uid: string, row: "front" | "b
   }
   field[from] = null;
   field[to] = { ...mon, capped: undefined };
-  const out = note(patch(state, side, { ...you, field }), `${cardOf(mon).name} nhảy ra khỏi mũ.`, "info");
-  return { ...out, hatPop: { id: (state.hatPop?.id ?? 0) + 1, uids: [mon.uid], empty: [] } };
+  let out = note(patch(state, side, { ...you, field }), `${mon.lurk ? "Quái thú ẩn mình" : cardOf(mon).name} nhảy ra khỏi mũ.`, "info");
+  // Quái ẩn đủ điều kiện (chủ game 10/12): nhảy ra thì lật luôn như Kích hoạt; có tác dụng lật riêng thì chạy (loé qua `flashMon`).
+  if (mon.lurk) {
+    const act = LURK_ACTS[mon.cardId];
+    out = lurkFlip(act ? withFlash(out, act(out, side, mon.uid)) : out, side, mon.uid, "wake");
+  }
+  const still = out.players[side].field.some((unit) => unit?.uid === mon.uid);
+  return { ...out, hatPop: { id: (state.hatPop?.id ?? 0) + 1, uids: still ? [mon.uid] : [], empty: [] } };
 }
 
 /** Ô mũ trống của `side` (triệu hồi vào mũ). */
