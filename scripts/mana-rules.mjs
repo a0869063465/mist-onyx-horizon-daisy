@@ -1,5 +1,5 @@
 // Mana mới (chủ game 07/12): mỗi lượt chung cả hai bên +2 mana, lượt đầu 2, không còn mana thêm cho bên không giữ token;
-// cầu tối đa 3, bình tối đa 2; hỏi giải phóng khi cầu 3 và bình từ 1; mana mộ cần cho sao: 1, 3, 4, 5, 5, 5, 4.
+// cầu tối đa 3, bình tối đa 2; mana mộ cần cho sao: 1, 3, 4, 5, 5, 5, 4.
 // Chạy từ thư mục repo: node scripts/mana-rules.mjs
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
@@ -15,7 +15,10 @@ const fresh = () => D.createDuel({ monsters: [A, A, A], spells: ["hap-thu-ma-pha
 const plain = (s, orb, flask) => ({ ...s, opener: null, opening: false, gemCap: null, gemWarn: null, gemUsed: [true, true], gemWarned: [true, true], players: s.players.map((p) => ({ ...p, orb, flask, hand: [], tolls: [], field: [null, null, null, null, null, null] })) });
 function round(s) {
   const clock = s.clock ?? 1;
-  for (let i = 0; i < 4 && (s.clock ?? 1) === clock; i += 1) s = D.endTurn({ ...s, gemCap: null, gemWarn: null });
+  for (let i = 0; i < 8 && (s.clock ?? 1) === clock; i += 1) {
+    s = { ...s, gemWarn: null };
+    s = s.gemCap != null && s.gemCap === s.turn ? D.answerGemCap(s, false) : D.endTurn({ ...s, gemCap: null });
+  }
   assert.notEqual(s.clock ?? 1, clock, "hết lượt chung");
   return s;
 }
@@ -38,15 +41,46 @@ test("Cầu đầy thì dư chảy vào bình, bình tối đa 2", () => {
 test("Sao: mana mộ cần 1, 3, 4, 5, 5, 5, 4", () => {
   assert.deepEqual(D.STAR_COST, [1, 3, 4, 5, 5, 5, 4]);
 });
-test("Hỏi giải phóng khi cầu 3 và bình 1 (bình 2 cũng hỏi); giải phóng trừ 1 ngọc bình", () => {
+// Giải phóng ma lực mới (chủ game 10/12): hỏi khi cầu 3 + bình từ 1, hỏi cả lúc bấm chuyển lượt khi tổng 4–5,
+// giải phóng giữ 2 trên cầu, phần dư (cả bình) xuống mộ mana, không còn giới hạn 1 lần mỗi trận.
+const solo = (s, side, orb, flask, starGems = 0, stars = 0) => {
+  const players = s.players.map((p, i) => (i === side ? { ...p, orb, flask, starGems, stars } : p));
+  return { ...s, turn: side, players };
+};
+test("Đầu lượt: cầu 3 và bình 1 thì hỏi, kể cả đã giải phóng trước đó", () => {
   let s = plain(fresh(), 3, 0);
-  s = { ...s, gemUsed: [false, false], gemWarned: [false, false] };
   s = D.endTurn(D.endTurn(s));
-  const side = s.turn;
-  assert.equal(s.gemCap, side, "hỏi giải phóng");
-  const before = s.players[side];
-  const after = D.answerGemCap(s, true).players[side];
-  assert.deepEqual([after.orb, after.flask], [1, before.flask - 1]);
+  assert.equal(s.gemCap, s.turn, "hỏi giải phóng");
+  assert.equal(s.gemWarn, null, "không còn thông báo 1 lần mỗi trận");
+});
+test("Giải phóng tổng 5: giữ 2 trên cầu, 3 xuống mộ mana, bình 0", () => {
+  const s = { ...solo(plain(fresh(), 0, 0), 0, 3, 2), gemCap: 0 };
+  const p = D.answerGemCap(s, true).players[0];
+  assert.deepEqual([p.orb, p.flask, p.stars, p.starGems], [2, 0, 1, 2]);
+});
+test("Giải phóng tổng 4: giữ 2, 2 xuống mộ mana", () => {
+  const s = { ...solo(plain(fresh(), 0, 0), 0, 3, 1, 0, 1), gemCap: 0 };
+  const p = D.answerGemCap(s, true).players[0];
+  assert.deepEqual([p.orb, p.flask, p.stars, p.starGems], [2, 0, 1, 2]);
+});
+test("Bấm chuyển lượt khi tổng 4–5 thì hỏi; trả lời xong thì chuyển lượt", () => {
+  for (const [orb, flask] of [[3, 1], [3, 2], [2, 2]]) {
+    const s = solo(plain(fresh(), 0, 0), 0, orb, flask);
+    const asked = D.endTurn(s);
+    assert.equal(asked.gemCap, 0, `hỏi ở ${orb}+${flask}`);
+    assert.equal(asked.turn, 0, "chưa chuyển lượt");
+    const no = D.answerGemCap(asked, false);
+    assert.equal(no.turn, 1, "Không: chuyển lượt");
+    assert.deepEqual([no.players[0].orb, no.players[0].flask], [orb, flask]);
+    const yes = D.answerGemCap(asked, true);
+    assert.equal(yes.turn, 1, "Có: chuyển lượt");
+    assert.deepEqual([yes.players[0].orb, yes.players[0].flask], [2, 0]);
+  }
+});
+test("Bấm chuyển lượt khi tổng dưới 4 thì không hỏi", () => {
+  const s = D.endTurn(solo(plain(fresh(), 0, 0), 0, 3, 0));
+  assert.equal(s.gemCap ?? null, null);
+  assert.equal(s.turn, 1);
 });
 await server.close();
 if (failed) { console.log(`${failed} FAIL`); process.exit(1); }
