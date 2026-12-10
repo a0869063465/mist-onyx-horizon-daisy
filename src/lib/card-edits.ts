@@ -55,6 +55,8 @@ export const MONSTER_CHIPS: Record<string, ChipDef[]> = {
   "hoa-an-thit-nguoi": [{ key: "bite", label: "Hấp thụ", tone: "y" }],
   "thuong-quan-long": [{ key: "spin", label: "Cò quay", tone: "y" }],
   "nang-va-gio": [{ key: "sun", label: "Nắng ấm lên", tone: "y" }],
+  "than-gio": [{ key: "wind", label: "Nổi gió", tone: "y" }],
+  "vua-suong-mu": [{ key: "fog", label: "Phủ sương mù", tone: "y" }],
   "rua-may-ban-da": [
     { key: "shell", label: "Pháo kích", tone: "y" },
     { key: "rock", label: "Vo đá", tone: "y" },
@@ -191,6 +193,8 @@ function write(store: Store) {
 }
 
 const STALE_SKILLS: Array<[string, string]> = [
+  // Hoa ăn thịt người (09/12): Hấp thụ bỏ phần chịu đòn, chủ game viết chữ mới.
+  ["hoa-an-thit-nguoi", "Chịu đòn vật lý, để cướp 2 máu tối đa của quái thú đó."],
   // Tủ ma thuật tử thần chỉ bắt đòn đánh thường 08/12: chữ cũ ghi "kỹ năng của đối phương".
   ["hop-ma-thuat", "bị nhắm đến bởi kỹ năng của đối phương"],
   // Nhà ảo thuật bóng tối (07/12): Hắc pháp sư thay Phép thuật bóng đêm.

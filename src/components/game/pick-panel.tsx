@@ -10,6 +10,16 @@ export type PickCard = { key: string; face: ReactNode };
 export type PickNote = { name?: string; tone?: string; lines: ReactNode[] };
 /** Một hành động trong danh sách dưới lá (Song sát, chủ game 06/12): bấm lá hiện danh sách, bấm hành động mới tính là chọn lá. */
 export type PickAct = { key: string; label: string; icon?: ReactNode };
+/**
+ * Chọn hàng cho lá đã chọn (Thu hồi quái thú, chủ game 08/12): lá chọn glow đỏ (hàng trước, "hàng trên") hoặc xanh lam
+ * (hàng sau, "hàng dưới") kèm huy hiệu mũi tên ở góc trái trên. Bấm lá chưa chọn = chọn vào hàng khuyên dùng; bấm lần nữa
+ * = đổi sang hàng kia; bấm lần nữa = bỏ chọn. `advise` = hàng khuyên dùng của lá; `place` = hàng thật của các lá đã chọn
+ * (hàng đầy ô thì tự nhảy sang hàng kia, quái sao cao giữ hàng mình muốn); `onPicks` nhận hàng thật ở tham số acts.
+ */
+export type PickRows = {
+  advise: (key: string) => "front" | "back" | null | undefined;
+  place: (keys: string[], wants: Record<string, "front" | "back">) => Record<string, "front" | "back" | null>;
+};
 
 /**
  * Lá bay về tay sau khi chọn (chủ game 02/12, mọi bảng chọn, kể cả bảng thêm sau này): bảng ghi lại chỗ lá vừa chọn
@@ -18,6 +28,9 @@ export type PickAct = { key: string; label: string; icon?: ReactNode };
  */
 export const pickFly: { you: { rect: DOMRect; at: number } | null; foe: { rect: DOMRect; at: number } | null } = { you: null, foe: null };
 export const PICK_FLY_MS = 2500;
+
+const ROW_UP = "M0 -32L28 -2L11 -2L11 30L-11 30L-11 -2L-28 -2Z";
+const ROW_DOWN = "M0 32L28 2L11 2L11 -30L-11 -30L-11 2L-28 2Z";
 
 /** Giây để chọn mặc định (như bảng Bài khởi đầu); hết giờ thì `onTimeout`. Bảng cần nghĩ lâu đặt `seconds` riêng. */
 const LIMIT = 60;
@@ -51,6 +64,7 @@ export function PickPanel({
   note,
   onHold,
   acts,
+  rows,
 }: {
   cards: PickCard[];
   mine?: boolean;
@@ -87,10 +101,21 @@ export function PickPanel({
   onHold?: (key: string) => void;
   /** Có thì bấm lá chưa chọn chỉ mở danh sách hành động ngay dưới lá; bấm một hành động mới tính là chọn lá (bấm lá đã chọn thì bỏ chọn). `chosen` = lá đã chọn trước (đúng thứ tự) cùng hành động. */
   acts?: (key: string, chosen: string[], acts: Record<string, string>) => PickAct[];
+  /** Có thì mỗi lá chọn kèm hàng (đỏ hàng trước / xanh lam hàng sau): bấm lần 1 chọn, lần 2 đổi hàng, lần 3 bỏ chọn. */
+  rows?: PickRows;
 }) {
   const [chosen, setChosen] = useState<string[]>(preset ? [preset] : []);
   const [actOf, setActOf] = useState<Record<string, string>>({});
   const [menu, setMenu] = useState<string | null>(null);
+  const [wantOf, setWantOf] = useState<Record<string, "front" | "back">>({});
+  const [flipped, setFlipped] = useState<Record<string, boolean>>({});
+  const wantRef = useRef(wantOf);
+  wantRef.current = wantOf;
+  const flippedRef = useRef(flipped);
+  flippedRef.current = flipped;
+  const rowsRef = useRef(rows);
+  rowsRef.current = rows;
+  const placed = rows ? rows.place(chosen, wantOf) : {};
   const cap = Math.max(need, max ?? need);
   const multi = cap > 1;
   const picked = chosen.length >= need && (!valid || valid(chosen)) ? chosen[chosen.length - 1] ?? null : null;
@@ -162,6 +187,30 @@ export function PickPanel({
     if (!mine || done.current) return;
     const now = pickedRef.current;
     const on = now.includes(key);
+    const rowing = rowsRef.current;
+    if (rowing && on) {
+      // Lần 2: đổi hàng (bỏ qua nếu hàng kia không còn ô: hàng thật không đổi); lần 3: bỏ chọn.
+      const cur = rowing.place(now, wantRef.current)[key] ?? wantRef.current[key] ?? "front";
+      const other = cur === "front" ? "back" : "front";
+      const tryWants = { ...wantRef.current, [key]: other as "front" | "back" };
+      if (!flippedRef.current[key] && rowing.place(now, tryWants)[key] === other) {
+        playIntro("mark");
+        setWantOf(tryWants);
+        setFlipped((was) => ({ ...was, [key]: true }));
+        return;
+      }
+      playIntro("unmark");
+      setChosen(now.filter((one) => one !== key));
+      setWantOf((was) => {
+        const { [key]: _gone, ...rest } = was;
+        return rest;
+      });
+      setFlipped((was) => {
+        const { [key]: _gone, ...rest } = was;
+        return rest;
+      });
+      return;
+    }
     if (acts) {
       if (on) {
         playIntro("unmark");
@@ -200,6 +249,10 @@ export function PickPanel({
     }
     playIntro(on ? "unmark" : "mark");
     setChosen(next);
+    if (rowing && !on) {
+      setWantOf((was) => ({ ...was, [key]: rowing.advise(key) ?? "front" }));
+      setFlipped((was) => ({ ...was, [key]: false }));
+    }
   };
   const ok = () => {
     const now = pickedRef.current;
@@ -207,7 +260,13 @@ export function PickPanel({
     done.current = true;
     const marked = root.current?.querySelector<HTMLElement>(".pk-slot.is-marked .pk-card")?.getBoundingClientRect();
     if (marked && marked.width > 0) pickFly.you = { rect: marked, at: Date.now() };
-    if ((multi || acts) && picksRef.current) picksRef.current(now, actOf);
+    if ((multi || acts) && picksRef.current) {
+      const rowing = rowsRef.current;
+      const real = rowing ? rowing.place(now, wantRef.current) : {};
+      const out: Record<string, string> = { ...actOf };
+      for (const [key, row] of Object.entries(real)) if (row) out[key] = row;
+      picksRef.current(now, out);
+    }
     else confirmRef.current(now[0]!);
   };
 
@@ -226,9 +285,16 @@ export function PickPanel({
           const dim = mine && desc && (single || (multi && !marked && chosen.length > 0));
           const list = mine && acts && menu === card.key ? acts(card.key, chosen, actOf) : [];
           return (
-            <div key={card.key} className={`pk-slot${marked ? " is-marked" : ""}${dim ? " is-dim" : ""}${list.length ? " has-acts" : ""}`}>
+            <div key={card.key} className={`pk-slot${marked ? " is-marked" : ""}${marked && rows && placed[card.key] ? ` is-row-${placed[card.key]}` : ""}${dim ? " is-dim" : ""}${list.length ? " has-acts" : ""}`}>
               <button type="button" className="pk-card" disabled={!mine || Boolean(blocked?.([], card.key))} onClick={() => choose(card.key)} onPointerDown={() => holdOn(card.key)} onPointerUp={holdOff} onPointerLeave={holdOff} onPointerCancel={holdOff} onContextMenu={(event) => onHold && event.preventDefault()}>
                 {mine || foeSees ? <span className="pk-face">{card.face}</span> : <img className="pk-back" src="/ui/card-back-foe.webp" alt="" draggable={false} />}
+                {marked && rows && placed[card.key] ? (
+                  <span className={`pk-rowpin is-${placed[card.key]}`} aria-label={tr(placed[card.key] === "front" ? "Hàng trước" : "Hàng sau")}>
+                    <svg viewBox="-34 -38 68 76" aria-hidden="true">
+                      <path d={placed[card.key] === "front" ? ROW_UP : ROW_DOWN} fill="#fff" stroke="#fff" strokeWidth="3" strokeLinejoin="round" />
+                    </svg>
+                  </span>
+                ) : null}
               </button>
               {list.length ? (
                 <div className="pk-acts" role="menu">

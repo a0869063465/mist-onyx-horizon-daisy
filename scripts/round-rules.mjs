@@ -6,7 +6,9 @@ import assert from "node:assert/strict";
 const require = createRequire(`${process.cwd()}/package.json`);
 const { createServer } = await import(pathToFileURL(require.resolve("vite")).href);
 const server = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "error" });
-const D = await server.ssrLoadModule("/src/lib/duel.ts");
+const D0 = await server.ssrLoadModule("/src/lib/duel.ts");
+// Giải phóng ma lực lúc bấm chuyển lượt (chủ game 10/12) không phải đề tài của bài này: tự trả lời Không rồi chuyển lượt.
+const D = { ...D0, endTurn: (s) => { const n = D0.endTurn(s); return n.gemEnd && n.gemCap === n.turn ? D0.answerGemCap(n, false) : n; } };
 const C = await server.ssrLoadModule("/src/lib/catalog.ts");
 const B = await server.ssrLoadModule("/src/lib/brain.ts");
 const P = await server.ssrLoadModule("/src/lib/preview.ts");
@@ -2208,13 +2210,13 @@ test("Pháo kích (23/11): skill chậm; nổ thì quái làm đạn mất, 65% 
   assert.equal(at(cancelled, 1, 0).hp, 10, cancelled.live);
   assert.equal(cancelled.players[0].orb, 3, "không tốn mana");
   assert.match(cancelled.live, /Pháo kích bị huỷ/);
-  // Bị Hấp thụ ma pháp nuốt: không nổ, vẫn mất mana.
+  // Bị Hấp thụ ma pháp nuốt: không nổ; đạn đã hy sinh lúc xác nhận nên vẫn mất (chủ game 08/12).
   s = make();
   const held = D.testGrant(D.useSkill(s, uid(s, 0, 0), uid(s, 1, 0), 0, true, shell), 1, "hap-thu-ma-phap", false);
   const eaten = D.castSpell(held, held.players[1].hand.indexOf("hap-thu-ma-phap"), null);
   assert.equal(eaten.step, "main", eaten.live);
   assert.equal(at(eaten, 1, 0).hp, 10);
-  assert.ok(at(eaten, 0, 1), "đạn còn");
+  assert.equal(at(eaten, 0, 1), null, "đạn vẫn mất");
   assert.equal(eaten.players[0].orb, 3, "không tốn mana");
   // Không có đạn thì không lên hàng chờ.
   assert.notEqual(D.useSkill(make(), uid(s, 0, 0), uid(s, 1, 0), 0, true, null).step, "respond");

@@ -472,6 +472,32 @@ export const MONSTERS: MonsterCard[] = [
     "since": "2026-11-23"
   },
   {
+    "id": "than-gio",
+    "name": "Thần gió",
+    "stars": 2,
+    "gems": 0,
+    "skill": "**__Nổi gió__**:\n1 mana, thổi 1 lá tường thành hoặc 1 quái thú về bộ bài đối phương, đối thủ được rút 1 lá bài.",
+    "atk": 2,
+    "def": 0,
+    "mdef": 3,
+    "hp": 5,
+    "art": "than-gio",
+    "since": "2026-12-08"
+  },
+  {
+    "id": "vua-suong-mu",
+    "name": "Vua sương mù",
+    "stars": 2,
+    "gems": 0,
+    "skill": "**__Phủ sương mù__**:\nTiêu hao 1 mana, để đổi 1 lá bài đồng minh trên sân, với 1 lá bài có chỉ số máu chênh lệch không quá 2 đơn vị trong bộ bài (lựa chọn từ 2 lá) về sân ở trạng thái úp.",
+    "atk": 3,
+    "def": 0,
+    "mdef": 4,
+    "hp": 3,
+    "art": "vua-suong-mu",
+    "since": "2026-12-08"
+  },
+  {
     "id": "long-than-hoan",
     "name": "Long thần hoàn",
     "stars": 3,
@@ -555,9 +581,9 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Hoa ăn thịt người",
     "stars": 1,
     "gems": 1,
-    "skill": "Tôi Không đánh thường. Cũng Không thể chặn.\n__**Hấp thụ**__\nTiêu hao 0 mana. Chịu đòn vật lý, để cướp 2 máu tối đa của quái thú đó.",
+    "skill": "Tôi Không đánh thường. Cũng Không thể chặn.\n__**Hấp thụ**__\nCướp 2 máu tối đa của 1 kẻ địch.",
     "atk": 0,
-    "def": 2,
+    "def": 0,
     "mdef": 0,
     "hp": 2,
     "art": "hoa-an-thit-nguoi",
@@ -657,6 +683,19 @@ export const MONSTERS: MonsterCard[] = [
     "hp": 3,
     "art": "tieu-quy-tinh-nghich",
     "since": "2026-12-03"
+  },
+  {
+    "id": "mam-non-thanh-tinh",
+    "name": "Mầm non thành tinh",
+    "stars": 1,
+    "gems": 0,
+    "skill": "__**Con mồi**__\nBản thân nó khi được triệu hồi không tính vào lượt chung.\nMỗi một quái thú đồng minh triệu hồi sau nó, ra đòn lên nó, hồi 1 mana và rút 1 lá bài, kích hoạt hiệu ứng tương tác với con mồi của quái thú đó nếu có.",
+    "atk": 1,
+    "def": 0,
+    "mdef": 0,
+    "hp": 2,
+    "art": "mam-non-thanh-tinh",
+    "since": "2026-12-09"
   },
   {
     "id": "giap-thu-dia-loi",
@@ -935,6 +974,19 @@ export const MONSTERS: MonsterCard[] = [
     "hp": 1,
     "art": "te-giap-phi-thu",
     "since": "2026-12-04"
+  },
+  {
+    "id": "slime-hoi-sinh",
+    "name": "Slime hồi sinh",
+    "stars": 1,
+    "gems": 1,
+    "skill": "__**Thế mạng**__\nNội tại: Nó có thể chặn thay cho bất kỳ mục tiêu nào, kể cả quái hàng trước.\nNội tại: Mỗi đầu lượt của bạn, bạn phải trả số mana để duy trì tiếp nó trên sân bằng với số lần mà nó đã hồi sinh trước đó.",
+    "atk": 0,
+    "def": 0,
+    "mdef": 0,
+    "hp": 1,
+    "art": "slime-hoi-sinh",
+    "since": "2026-12-08"
   }
 ];
 
@@ -1525,6 +1577,13 @@ export const SPELLS: SpellCard[] = [
     "picture": "spell:linh-the"
   },
   {
+    "id": "giao-keo-voi-ac-quy",
+    "name": "Giao kèo với ác quỷ",
+    "gems": 0,
+    "effect": "Giao kèo với ác quỷ:\nHy sinh 1 quái thú đồng minh để rút 2 lá bài.",
+    "picture": "spell:giao-keo-voi-ac-quy"
+  },
+  {
     "id": "qua-trung-thien-su",
     "name": "Quả trứng thiên sứ",
     "gems": 0,
@@ -1671,6 +1730,14 @@ export const SPELLS: SpellCard[] = [
     "gems": 0,
     "effect": "Ngoài giao tranh 0 mana\nĐộ bền 2 lần dùng,\nTăng 3 sát thương phép vào kỹ năng gây sát thương cho 1 quái đồng minh ở lần tấn công kế tiếp.\nNếu kỹ năng đó hạ được mục tiêu, rút 1 lá bài.",
     "picture": "spell:bi-kip-ma-thuat"
+  },
+  // Mùi máu (chủ game 08/12, lá phép mới): chữ lá = chữ chủ game gửi. Luật ở duel.ts (chờ Opus).
+  {
+    "id": "mui-mau-phep",
+    "name": "Mùi máu",
+    "gems": 1,
+    "effect": "Tiêu diệt ngay 1 quái thú đang bị thương hoặc gây vĩnh viễn 1 sát thương chuẩn mỗi lượt (gấp đôi khi ở lượt đối thủ) lên quái thú đó.",
+    "picture": "spell:mui-mau-phep"
   }
 ];
 
