@@ -10320,7 +10320,7 @@ function PlayPage() {
           <AskBoard
             mana
             head={askHead("Giải phóng ma lực")}
-            body={askInk(tr("Bạn đã đạt đến mức gem giới hạn, có đồng ý giải phóng cầu ma lực 3 mana đổi lấy 2 mana triệu hồi hay không?"))}
+            body={askInk(tr("Cầu ma lực của bạn đã đầy. Bạn có đồng ý giải phóng ma lực không? Cầu giữ lại 2 mana, toàn bộ mana dư sẽ xuống mộ mana."))}
             actions={[
               { label: tr("OK"), go: () => apply(answerGemCap(duel, true)), primary: true },
               { label: tr("Không"), go: () => apply(answerGemCap(duel, false)) },
