@@ -153,8 +153,6 @@ export const PENDING_NOTES: string[] = [
   "Hấp thụ ma pháp ghi đúng tên lá bị nuốt, không ghi chung là lá phép.",
   "Trong Đã test, ấn giữ lá ở Testing thì sang Test 2. Bấm Testing lần nữa để xem Test 2. Bấm lá Test 2 thì ghi chú, bấm lại thì ẩn. Ấn giữ lá Test 2 mới sang Tested.",
   "Mọi lá phép chưa đủ điều kiện thì kéo không hiện mục tiêu và không dùng được. Hoán đổi cũng vậy, không còn viền mục tiêu khi chưa có quái bị nhắm.",
-  "Kuriboh bấm tấn công thì quái đối thủ hợp lệ sáng lên đầy đủ, kể cả Kuriboh mới do Cấp số nhân tách ra.",
-  "Kuriboh có Cấp số nhân bị hạ không nổ thì hiệu ứng tiêu diệt chạy xong rồi hai Kuriboh mới mới xuất hiện.",
   "Tê liệt của Ong khổng lồ là đòn trói. Có tiếng xích và icon xích. Lá chắn phản đòn không phản được.",
   "Icon phản đòn trên thanh phản ứng là mũi tên tĩnh: đi sang phải rồi quay lại. Giữ màu hồng, không còn chạy.",
   "Icon phản đòn tô rõ hai đầu mũi tên: đầu lớn bay sang phải, đầu nhỏ bên trái là đòn bị phản lại.",
