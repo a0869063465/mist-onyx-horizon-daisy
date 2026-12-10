@@ -8,12 +8,12 @@ export const PICK_BRIEFS_ON = true;
 
 export const PICK_BRIEFS: Record<string, string[]> = {
   "long-than-transform": ["{act|Chọn} 1/6 dạng của Long thần để ứng biến"],
-  "long-than-phuong-hoang": ["Long thần {act|ra đòn đánh phép} và {act|tăng} {sheet-def|4 thủ}"],
+  "long-than-phuong-hoang": ["Long thần {act|tăng} {sheet-atk|1 công} và {act|lan} đòn đánh kế ra {foe|toàn sân địch} với sát thương chuẩn bằng 35% công"],
   "long-than-nguyet-quang": ["{act|Ban khiên phép} cho Long thần và {act|hồi} {sheet-hp|1 máu} cho toàn thể đồng minh"],
   "long-than-kiem-vuong": ["Long thần {act|ra đòn bỏ qua phòng ngự} và {act|vô hiệu} skill bị động của mục tiêu"],
   "long-than-bach-ho": ["Long thần {act|ra đòn gây đóng băng}"],
-  "long-than-cuong-quyen": ["{act|Tăng} {sheet-guard|1 phòng ngự} và {act|hồi} {sheet-hp|2 máu} cho Long thần"],
-  "long-than-huy-su": ["{act|Phá huỷ} {foe|1 quái thú ẩn của đối thủ}"],
+  "long-than-cuong-quyen": ["{act|Hồi} {sheet-hp|2 máu} cho Long thần, {act|tăng} {sheet-guard|1 phòng ngự} nếu đang bị thương và {act|chặn} được 2 lần"],
+  "long-than-huy-su": ["Long thần {act|ra đòn đánh phép} và {act|tăng} {sheet-def|4 thủ}"],
   "huy-diet": ["{act|Tiêu diệt} {foe|1 quái thú địch}"],
   "song-sat": ["{ally|2 quái thú đồng minh} cùng {act|tấn công} {foe|1 quái thú địch}"],
   "thoi-bay": ["{act|Huỷ} 2 lá phép ngẫu nhiên trên tay {foe|đối thủ}"],

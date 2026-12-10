@@ -1390,6 +1390,8 @@ export const PENDING_NOTES: string[] = [
   "Transform: mỗi lần dùng, lá Long thần hoàn gốc được xáo lại vào bộ bài.",
   "Giáp thú địa lôi không còn nút tấn công, vì nó không đánh thường.",
   "Cổng không gian GX-01 khi mở cổng, lá phép bị bỏ về xấp không còn phát tiếng khống chế, giải trừ hay phản đòn của lá đó nữa.",
+  "Long thần hoàn đổi dạng. Phượng hoàng long thần hiệu cũ đổi tên thành Huy sư long thần hoàn, giữ nguyên tác dụng. Huy sư cũ bỏ. Phượng hoàng long thần hiệu mới: +1 công, đòn đánh kế của long thần lan ra toàn sân địch với sát thương chuẩn bằng 35% công.",
+  "Cuồng quyền long thần hoàn: hồi 2 máu, ban 1 phòng ngự nếu đang bị thương, bị địch gây sát thương mà còn bị thương thì kích hoạt lại và cộng dồn. Chặn được 2 lần khi phòng ngự, ra đòn thì về dạng gốc.",
   "Mana mộ cần để lên sao đổi thành 1, 4, 5, 4, 4, 4, 4 (sao 2 và sao 4 cần 4 thay vì 5).",
 ];
 
