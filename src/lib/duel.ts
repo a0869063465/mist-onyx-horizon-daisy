@@ -18493,9 +18493,24 @@ function castDragon(state: Duel, side: Side, handIndex: number, targetUid: strin
     const forms = dragonAllForms();
     const pick = formPick && forms.includes(formPick) ? formPick : forms[Math.floor(Math.random() * forms.length)]!;
     const hands = next.players[side];
-    next = patch(next, side, { ...hands, hand: [...hands.hand, pick], tolls: [...handTolls(hands), false], dragonFree: [...(hands.dragonFree ?? []), pick] });
+    // Chủ game 08/12: mỗi lần dùng Transform, lá Long thần hoàn gốc (lá đã thành Transform) xáo vào bộ bài.
+    const [origin, ...heldLeft] = hands.dragonHeld ?? [];
+    const { freeAt: _f, fade: _d, phoenix: _p, ...base } = origin ?? { id: DRAGON, hp: monsterCard(DRAGON)?.hp ?? 4, maxHp: monsterCard(DRAGON)?.hp ?? 4 };
+    const monsterDeck = shuffle([...hands.monsterDeck, base]);
+    next = markShuffle(
+      patch(next, side, {
+        ...hands,
+        hand: [...hands.hand, pick],
+        tolls: [...handTolls(hands), false],
+        dragonFree: [...(hands.dragonFree ?? []), pick],
+        dragonHeld: heldLeft.length ? heldLeft : undefined,
+        monsterDeck,
+        order: mixOrder(monsterDeck.length, hands.spellDeck.length),
+      }),
+      side,
+    );
     flashMon(dragon.uid);
-    const done = note(next, actNotice(card.name, [`${cardOf(dragon).name} tạo lá ${spellCard(pick)?.name ?? "biến hình"} lên tay`]), "spell");
+    const done = note(next, actNotice(card.name, [`${cardOf(dragon).name} tạo lá ${spellCard(pick)?.name ?? "biến hình"} lên tay`, "lá Long thần hoàn được xáo vào bộ bài"]), "spell");
     return done.step === "respond" ? keep(done) : done;
   }
   const where = ownerSide(next, dragon.uid);

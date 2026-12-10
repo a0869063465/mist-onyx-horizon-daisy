@@ -1386,6 +1386,9 @@ export const PENDING_NOTES: string[] = [
   "Giải phóng ma lực đổi luật: cầu có 3 mana và bình từ 1 mana thì hỏi, bấm chuyển lượt lúc có tổng 4 hoặc 5 mana cũng hỏi, không còn giới hạn 1 lần mỗi trận. Giải phóng giữ lại 2 mana trên cầu, phần dư xuống mộ mana.",
   "Ô mộ mana nay hiện số mana còn thiếu để lên sao kế, thay vì số mana đang có.",
   "Mana mộ cần cho mỗi sao đổi mới: sao 1 cần 1, sao 2 đến sao 4 cần 5, sao 5 đến sao 7 cần 4.",
+  "Lá phép kéo ra khỏi tay (hoặc bấm lá rồi dùng) giờ hiện to giữa sân như quái, có nút Dùng phép; bấm ra nền để cất lá về tay. Khi đang ở Cổng không gian GX-01, lá phép cũng có nút Khoá và Mở khoá ngay trên màn này.",
+  "Transform: mỗi lần dùng, lá Long thần hoàn gốc được xáo lại vào bộ bài.",
+  "Giáp thú địa lôi không còn nút tấn công, vì nó không đánh thường.",
   "Cổng không gian GX-01 khi mở cổng, lá phép bị bỏ về xấp không còn phát tiếng khống chế, giải trừ hay phản đòn của lá đó nữa.",
 ];
 
