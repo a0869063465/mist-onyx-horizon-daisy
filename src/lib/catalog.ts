@@ -1764,7 +1764,7 @@ const WILE_SPELLS: SpellCard[] = [
 /** Lá biến hình của Long thần hoàn (chủ game 28/11): tạo trên tay lúc Biến hoá, không có trong bộ bài. */
 const DRAGON_SPELLS: SpellCard[] = [
   { id: "long-than-bach-ho", name: "Bạch hổ long thần hoàn", gems: 1, effect: "Siêu tốc 1 mana\nBuff nội tại: khi ta ra đòn, đóng băng quái thú địch, khoá hành động của chúng trong 2 lượt.", picture: "spell:long-than-bach-ho" },
-  { id: "long-than-cuong-quyen", name: "Cuồng quyền long thần hoàn", gems: 1, effect: "Siêu tốc 1 mana\nHồi 2 máu cho long thần, ban 1 phòng ngự.", picture: "spell:long-than-cuong-quyen" },
+  { id: "long-than-cuong-quyen", name: "Cuồng quyền long thần hoàn", gems: 1, effect: "Siêu tốc 1 mana\nHồi 2 máu cho long thần, ban 1 phòng ngự.\nTa có thể chặn 2 lần khi phòng ngự.", picture: "spell:long-than-cuong-quyen" },
   { id: "long-than-transform", name: "Transform", gems: 0, effect: "Siêu tốc 0 mana\nChọn 1 long thần trên sân, tạo lên tay 1 trong 6 dạng biến đổi của nó. Dạng này 0 mana. Lá này không tính vào các lá biến hoá khác và tự biến thành lá long thần khi long thần rời sân.", picture: "spell:long-than-transform" },
   { id: "long-than-phuong-hoang", name: "Phượng hoàng long thần hiệu", gems: 1, effect: "Ban keyword đòn đánh phép cho long thần và tăng 4 thủ đến đòn đánh tiếp theo.", picture: "spell:long-than-phuong-hoang" },
   { id: "long-than-nguyet-quang", name: "Nguyệt quang long thần hiệu", gems: 1, effect: "Siêu tốc 1 mana\nBan 1 khiên phép cho long thần đồng minh và hồi 1 máu cho các đồng minh khác.", picture: "spell:long-than-nguyet-quang" },
