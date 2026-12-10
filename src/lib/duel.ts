@@ -599,6 +599,8 @@ export type Duel = {
   gemWarn?: Side | null;
   gemUsed?: [boolean, boolean];
   gemWarned?: [boolean, boolean];
+  /** Bảng Giải phóng ma lực mở lúc bấm chuyển lượt (chủ game 10/12): trả lời xong thì chuyển lượt tiếp. */
+  gemEnd?: boolean;
   legs?: string | null;
   mends?: { uid: string; n: number }[] | null;
   swap?: { first: string | null; side: Side; locked?: string | null; knight?: boolean } | null;
@@ -694,8 +696,8 @@ export type Duel = {
   } | null;
 };
 
-/** Mana mộ cần cho từng sao (chủ game 07/12, không cộng dồn): sao 1 cần 1, sao 2 cần 3, … sao 7 cần 4. */
-export const STAR_COST = [1, 3, 4, 5, 5, 5, 4];
+/** Mana mộ cần cho từng sao (chủ game 10/12, không cộng dồn): sao 1 cần 1, sao 2–4 cần 5, sao 5–7 cần 4. */
+export const STAR_COST = [1, 5, 5, 5, 4, 4, 4];
 
 /** Ghi lại bên `side` vừa xáo bộ bài (hiệu ứng xáo bài). */
 function markShuffle(state: Duel, side: Side): Duel {
@@ -2669,7 +2671,7 @@ function settleHatHits(before: Duel, after: Duel, dodged: Set<string>): Duel {
     next = { ...next, players };
   }
   if (!popped.length && !broken.length) return next;
-  const names = popped.map((uid) => before.players.flatMap((player) => player.field).find((unit) => unit?.uid === uid)).filter((mon): mon is FieldMon => Boolean(mon)).map((mon) => cardOf(mon).name);
+  const names = popped.map((uid) => before.players.flatMap((player) => player.field).find((unit) => unit?.uid === uid)).filter((mon): mon is FieldMon => Boolean(mon)).map((mon) => (mon.lurk ? "quái thú ẩn mình" : cardOf(mon).name));
   const line = names.length ? `Mũ bị phá: ${names.join(", ")} hiện ra.` : "Mũ trống bị phá.";
   return note({ ...next, hatPop: { id: (before.hatPop?.id ?? 0) + 1, uids: popped, empty: broken } }, line, "info");
 }
@@ -11278,7 +11280,8 @@ export function confirmHats(state: Duel, picks: string[]): Duel {
 /** Bấm mũ có quái để huỷ mũ: lượt chính của mình, không tính hành động, không chuyển lượt. */
 export function hatFree(state: Duel, side: Side, uid: string): boolean {
   if (state.winner !== null || state.step !== "main" || state.turn !== side || state.hold || state.pending || state.hatAsk) return false;
-  return state.players[side].field.some((mon) => mon?.uid === uid && (mon.capped || mon.cardId === "mu") && mon.hp > 0);
+  // Quái ẩn trong mũ (chủ game 10/12): chỉ nhảy ra khi đủ điều kiện lật (`lurk.ready`).
+  return state.players[side].field.some((mon) => mon?.uid === uid && (mon.capped || mon.cardId === "mu") && mon.hp > 0 && !(mon.lurk && !mon.lurk.ready));
 }
 
 /** Quái ra khỏi mũ, chọn lại hàng như lúc triệu hồi (hàng đó đầy thì đứng yên ở ô cũ). */
@@ -11300,8 +11303,14 @@ export function uncapHat(state: Duel, side: Side, uid: string, row: "front" | "b
   }
   field[from] = null;
   field[to] = { ...mon, capped: undefined };
-  const out = note(patch(state, side, { ...you, field }), `${cardOf(mon).name} nhảy ra khỏi mũ.`, "info");
-  return { ...out, hatPop: { id: (state.hatPop?.id ?? 0) + 1, uids: [mon.uid], empty: [] } };
+  let out = note(patch(state, side, { ...you, field }), `${mon.lurk ? "Quái thú ẩn mình" : cardOf(mon).name} nhảy ra khỏi mũ.`, "info");
+  // Quái ẩn đủ điều kiện (chủ game 10/12): nhảy ra thì lật luôn như Kích hoạt; có tác dụng lật riêng thì chạy (loé qua `flashMon`).
+  if (mon.lurk) {
+    const act = LURK_ACTS[mon.cardId];
+    out = lurkFlip(act ? withFlash(out, act(out, side, mon.uid)) : out, side, mon.uid, "wake");
+  }
+  const still = out.players[side].field.some((unit) => unit?.uid === mon.uid);
+  return { ...out, hatPop: { id: (state.hatPop?.id ?? 0) + 1, uids: still ? [mon.uid] : [], empty: [] } };
 }
 
 /** Ô mũ trống của `side` (triệu hồi vào mũ). */
@@ -11394,37 +11403,6 @@ export function pickSwap(state: Duel, token: string): Duel {
     );
   }
   return note(patch({ ...state, swap: null }, side, { ...you, field, reserve }), "Hoán đổi xong.", "spell");
-}
-
-function flowerBite(state: Duel, foe: Side, attackerUid: string, flowerUid: string, take: number, lead: string): Duel {
-  return envGuard(state, [attackerUid, flowerUid], [attackerUid, flowerUid], () => flowerBiteCore(state, foe, attackerUid, flowerUid, take, lead));
-}
-
-function flowerBiteCore(state: Duel, foe: Side, attackerUid: string, flowerUid: string, take: number, lead: string): Duel {
-  const side = (1 - foe) as Side;
-  const you = state.players[side];
-  const them = state.players[foe];
-  const attacker = them.field.find((mon) => mon?.uid === attackerUid && mon.hp > 0) ?? null;
-  const flower = you.field.find((mon) => mon?.uid === flowerUid && mon.hp > 0) ?? null;
-  if (!attacker || !flower) {
-    return { ...note(state, lead, "heal"), mends: take > 0 ? [{ uid: flowerUid, n: take }] : null };
-  }
-  const keptDim = attacker.dim;
-  const hit = strikePair(withLegend(attacker), withLegend(flower), them.field, you.field, them.roster, you.roster, rockOf(state, attacker), rockOf(state, flower));
-  const awardA = bullAward(hit.attacker, flower.cardId, hit.defender.hp <= 0);
-  const awardD = bullAward(hit.defender, attacker.cardId, hit.attacker.hp <= 0);
-  const worn = combatErode(awardA.mon, awardD.mon, foe);
-  const fed = withLeech(them.field, { ...worn.attacker, dim: keptDim }, hit.bite, hit.surplus);
-  let next = patch(state, foe, settleCocoon(dropDead({ ...them, field: fed.field })));
-  next = patch(next, side, settleCocoon(dropDead({ ...next.players[side], field: next.players[side].field.map((mon) => (mon?.uid === flower.uid ? worn.defender : mon)) })));
-  const steal = lead.replace(`${cardOf(flower).name} `, "").replace(/\.+$/u, "");
-  const noted = note(
-    next,
-    `${actNotice(cardOf(flower).name, [steal, `${cardOf(attacker).name} đánh thường vào ${cardOf(flower).name}`])}${hit.dodged ? ` ${dodgerName(attacker, flower)} né đòn.` : ""}`,
-    "heal",
-  );
-  const mends = [{ uid: flower.uid, n: take }, ...[awardA, awardD].filter((row) => row.mend > 0 && row.mon.hp > 0).map((row) => ({ uid: row.mon.uid, n: row.mend }))];
-  return growSmash(releaseLegend({ ...noted, mends }), attacker.uid, isSmasher(attacker.cardId));
 }
 
 function rainBombs(state: Duel, side: Side, mon: FieldMon, primaryUid: string | null): Duel {
@@ -12803,8 +12781,8 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
     const line = killed
       ? `${cardOf(mon).name} cướp ${take} máu tối đa và hạ ${cardOf(target).name}.`
       : `${cardOf(mon).name} cướp ${take} máu tối đa từ ${cardOf(target).name}.`;
-    if (killed) return { ...note(next, line, "heal"), mends: [{ uid: mon.uid, n: take }] };
-    return flowerBite(next, foe, target.uid, mon.uid, take, line);
+    // Hấp thụ không còn chịu đòn đánh trả (chủ game 09/12).
+    return { ...note(next, line, "heal"), mends: [{ uid: mon.uid, n: take }] };
   }
   if (mon.cardId === "thuong-quan-long") {
     if (!canTargetFoe(state)) return note(state, "Lượt đầu không được nhắm đối thủ.");
@@ -14770,6 +14748,13 @@ export function endTurn(state: Duel): Duel {
   if (state.step !== "main" || state.winner !== null || state.pending || state.hold || state.recall || state.counterAsk) return state;
   const waiting = needUpkeep(state);
   if (waiting) return waiting;
+  const pool = manaPool(state.players[state.turn]);
+  if (pool >= 4 && pool <= 5) return { ...state, gemCap: state.turn, gemEnd: true, gemWarn: null };
+  return passTurn(state);
+}
+
+/** Phần chuyển lượt sau khi đã qua bảng Giải phóng ma lực. */
+function passTurn(state: Duel): Duel {
   const due = flushVirus(state);
   if (due !== state) return due;
   const skipped: [boolean, boolean] = [Boolean(state.skipped?.[0]), Boolean(state.skipped?.[1])];
@@ -14868,8 +14853,6 @@ function endTurnCore(state: Duel): Duel {
   const { angels, harps } = turnGifts(incoming);
   const incomingMana = pour(incoming.orb, incoming.flask, TURN_MANA + angels + harps);
   const capped = incomingMana.orb >= 3 && incomingMana.flask >= 1;
-  const usedRelease = Boolean(next.gemUsed?.[foe]);
-  const warnedRelease = Boolean(next.gemWarned?.[foe]);
   const staying = next.players[side];
   // Mana mới (chủ game 07/12): bên này cũng +2 mỗi lượt chung, không còn mana thêm.
   const stayMana = pour(staying.orb, staying.flask, TURN_MANA);
@@ -14935,8 +14918,10 @@ function endTurnCore(state: Duel): Duel {
     starPing: null,
     stepNo: 0,
     upkeep: dueNow?.uid ?? null,
-    gemCap: capped && !usedRelease ? foe : null,
-    gemWarn: capped && usedRelease && !warnedRelease ? foe : null,
+    // Giải phóng ma lực (chủ game 10/12): đủ 3 mana trên cầu và bình từ 1 thì hỏi, không còn giới hạn 1 lần mỗi trận.
+    gemCap: capped ? foe : null,
+    gemEnd: undefined,
+    gemWarn: null,
   };
   const burnt = blazeTick(hoofTick(mageTick(duskTick(chaosTick(next)))));
   const smelt = scentTick(burnt.state, attackRound(state));
@@ -15057,20 +15042,28 @@ function develop(state: Duel): Duel | null {
   return null;
 }
 
+/** Giải phóng ma lực giữ lại chừng này mana trên cầu, phần dư (cả bình) xuống mộ mana (chủ game 10/12). */
+export const GEM_KEEP = 2;
+
 export function answerGemCap(state: Duel, yes: boolean): Duel {
   if (state.gemCap !== state.turn || state.winner) return state;
   const side = state.turn;
   const you = state.players[side];
-  if (!yes) return note({ ...state, gemCap: null }, "Giữ nguyên cầu ma lực.");
-  if (you.orb < 3 || you.flask < 1) return note({ ...state, gemCap: null }, "Không đủ mana để giải phóng.");
-  const before = you.stars;
-  const gained = grantUsed(you, 2);
-  const player = { ...gained, orb: you.orb - 3 + 1, flask: you.flask - 1 };
-  const used = state.gemUsed ?? [false, false];
-  const gemUsed: [boolean, boolean] = [used[0], used[1]];
-  gemUsed[side] = true;
-  const next = pingStars(patch({ ...state, gemCap: null, gemUsed }, side, player), side, before, player.stars);
-  return note(next, "Giải phóng cầu ma lực. Mất 3 mana, nhận 2 mana đã sử dụng, 1 mana bình vào cầu.");
+  const passing = Boolean(state.gemEnd);
+  const cleared: Duel = { ...state, gemCap: null, gemEnd: undefined };
+  let next: Duel;
+  if (!yes) next = note(cleared, "Giữ nguyên cầu ma lực.");
+  else if (manaPool(you) <= GEM_KEEP) next = note(cleared, "Không đủ mana để giải phóng.");
+  else {
+    const spill = manaPool(you) - GEM_KEEP;
+    const before = you.stars;
+    const player = { ...grantUsed(you, spill), orb: GEM_KEEP, flask: 0 };
+    next = note(
+      pingStars(patch(cleared, side, player), side, before, player.stars),
+      `Giải phóng cầu ma lực. ${spill} mana dư xuống mộ mana, giữ lại ${GEM_KEEP} mana trên cầu.`,
+    );
+  }
+  return passing ? passTurn(next) : next;
 }
 
 export function answerGemWarn(state: Duel): Duel {
@@ -18597,9 +18590,24 @@ function castDragon(state: Duel, side: Side, handIndex: number, targetUid: strin
     const forms = dragonAllForms();
     const pick = formPick && forms.includes(formPick) ? formPick : forms[Math.floor(Math.random() * forms.length)]!;
     const hands = next.players[side];
-    next = patch(next, side, { ...hands, hand: [...hands.hand, pick], tolls: [...handTolls(hands), false], dragonFree: [...(hands.dragonFree ?? []), pick] });
+    // Chủ game 08/12: mỗi lần dùng Transform, lá Long thần hoàn gốc (lá đã thành Transform) xáo vào bộ bài.
+    const [origin, ...heldLeft] = hands.dragonHeld ?? [];
+    const { freeAt: _f, fade: _d, phoenix: _p, ...base } = origin ?? { id: DRAGON, hp: monsterCard(DRAGON)?.hp ?? 4, maxHp: monsterCard(DRAGON)?.hp ?? 4 };
+    const monsterDeck = shuffle([...hands.monsterDeck, base]);
+    next = markShuffle(
+      patch(next, side, {
+        ...hands,
+        hand: [...hands.hand, pick],
+        tolls: [...handTolls(hands), false],
+        dragonFree: [...(hands.dragonFree ?? []), pick],
+        dragonHeld: heldLeft.length ? heldLeft : undefined,
+        monsterDeck,
+        order: mixOrder(monsterDeck.length, hands.spellDeck.length),
+      }),
+      side,
+    );
     flashMon(dragon.uid);
-    const done = note(next, actNotice(card.name, [`${cardOf(dragon).name} tạo lá ${spellCard(pick)?.name ?? "biến hình"} lên tay`]), "spell");
+    const done = note(next, actNotice(card.name, [`${cardOf(dragon).name} tạo lá ${spellCard(pick)?.name ?? "biến hình"} lên tay`, "lá Long thần hoàn được xáo vào bộ bài"]), "spell");
     return done.step === "respond" ? keep(done) : done;
   }
   const where = ownerSide(next, dragon.uid);

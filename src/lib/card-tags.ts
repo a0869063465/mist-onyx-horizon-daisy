@@ -247,7 +247,7 @@ const ASK_TAGS: Array<[RegExp, string]> = [
   [/^Chọn 1 mục cho lần giáp lá cà này\.$/, "Chọn 1 mục cho lần {atk|giáp lá cà} này."],
   [/^Chúc phúc quái nào\?$/, "{act|Chúc phúc} quái nào?"],
   [/^Chặn thường hay dùng kỹ năng\?$/, "{act|Chặn} thường hay dùng {skill|kỹ năng}?"],
-  [/^Bạn đã đạt đến mức gem giới hạn, có đồng ý giải phóng cầu ma lực 3 mana đổi lấy 2 mana triệu hồi hay không\?$/, "Bạn đã đạt đến mức gem giới hạn, có đồng ý {act|giải phóng} cầu ma lực {mana|3 mana} đổi lấy {mana|2 mana} {act|triệu hồi} hay không?"],
+  [/^Cầu ma lực của bạn đã đầy\. Bạn có đồng ý giải phóng ma lực không\? Cầu giữ lại 2 mana, toàn bộ mana dư sẽ xuống mộ mana\.$/, "Cầu ma lực của bạn đã đầy. Bạn có đồng ý {act|giải phóng} ma lực không? Cầu giữ lại {mana|2 mana}, toàn bộ mana dư sẽ xuống {mana|mộ mana}."],
   [/^Bạn chỉ được dùng "Giải phóng ma lực" 1 lần trong mỗi trận đấu\./, 'Bạn chỉ được dùng "{skill|Giải phóng ma lực}" {turn|1 lần} trong mỗi trận đấu.'],
   [/^Tiến hoá (.*) thành (.*)\? Tốn 2 mana, rồi chọn quái địch và quái của ta\.$/, "{evo|Tiến hoá} $1 thành $2? {act|Tốn} {mana|2 mana}, rồi chọn {foe|quái địch} và {ally|quái của ta}."],
   [/^Tiến hoá (.*) thành\?$/, "{evo|Tiến hoá} $1 thành?"],

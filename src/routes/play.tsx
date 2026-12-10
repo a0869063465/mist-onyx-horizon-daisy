@@ -2378,6 +2378,8 @@ function PlayPage() {
   /** Chị em Harpie (chủ game 26/11): lá nào trong 3 chị em đang xem mô tả ở bảng dung hợp. */
   const [kinAt, setKinAt] = useState(0);
   const [stage, setStage] = useState<Staged | null>(null);
+  /** Lá phép kéo ra khỏi tay (chủ game 08/12): hiện giữa sân như quái, với nút Dùng phép và Khoá (Cổng GX-01); bấm nền để huỷ. */
+  const [spellStage, setSpellStage] = useState<{ index: number; id: string; leave: boolean } | null>(null);
   const [drawShows, setDrawShows] = useState<Array<{ key: number; target: string; wait?: boolean; from?: DOMRect; auto?: boolean }>>([]);
   const [drawLeave, setDrawLeave] = useState(false);
   /** K3 (chủ game 14/11): a spell used outside the reaction chain shows big in the middle of the board, then fades. */
@@ -3853,7 +3855,9 @@ function PlayPage() {
       gemTimer.current = window.setTimeout(() => setGemUp(false), 1300);
     }
     // Đổi bài đầu trận (chủ game 05/12): lá bị thay khỏi tay không phải phép đã dùng, nên không kêu âm của phép (khống chế, phản đòn…).
-    const spent = prev.opener ? "" : spentSpell(prev, duel);
+    // Cổng không gian GX-01 (chủ game 08/12): lá bỏ về xấp lúc mở cổng cũng không phải phép đã dùng, không kêu âm phép.
+    const gateSwap = Boolean(duel.gateOpen && duel.gateOpen.seq !== (prev.gateOpen?.seq ?? 0));
+    const spent = prev.opener || gateSwap ? "" : spentSpell(prev, duel);
     // K2 (chủ game 14/11): kỹ năng đã chờ trong chuỗi vừa được thông qua (cả hai bỏ qua): quái dùng nó tụ sáng tại chỗ, giật về
     // phía mục tiêu, rồi hiệu ứng, âm và số của kỹ năng mới tới (`pre` ms sau). Bị chặn, bị hoá giải, vòng quay / máy quay
     // mở ra thì không.
@@ -5528,6 +5532,12 @@ function PlayPage() {
     }, 650);
     return () => window.clearTimeout(timer);
   }, [autoShow?.key, autoShow?.auto, drawLeave]);
+  // Lá phép giữa sân mất khỏi tay (đối thủ đánh, hết lượt) thì đóng, khỏi hiện lại khi tay bài đổi.
+  useEffect(() => {
+    if (!spellStage) return;
+    if (!duel || duel.players[viewerSide(duel, boardActor(duel), net?.seat ?? null)].hand[spellStage.index] !== spellStage.id) setSpellStage(null);
+  }, [duel, spellStage, net?.seat]);
+
   if (!duel) {
     return (
       <main className="stage">
@@ -7113,6 +7123,11 @@ function PlayPage() {
         holdNotice("Chưa đủ điều kiện để dùng.");
         return;
       }
+      // Kéo lá phép ra khỏi tay (chủ game 08/12): lá hiện giữa sân như quái, bấm Dùng phép mới dùng.
+      if (!tutorial) {
+        if (!(at && hitsHand(at.x, at.y))) openSpellStage(payload.index);
+        return;
+      }
       if (payload.spellId === "ke-dao-mo") {
         openDig(payload.index);
         return;
@@ -7775,6 +7790,143 @@ function PlayPage() {
     setUseAsk({ head: { name, tone: SKILL_GLOW[kind] ?? SKILL_GLOW.active, icon: row.icon, kind, art, who: card ? tr(card.name) : "" }, lines, text: lines.length ? undefined : hit?.text, go: row.go });
   }
   /** K5: the same for a spell used by its button on the card in hand. */
+  /** Chạy việc dùng một lá phép trên tay (đúng như bấm "Dùng phép" trước đây): chọn mục tiêu bằng icon giữa sân, hay dùng thẳng. */
+  function runHandSpell(index: number, id: string) {
+    if (!duel) return;
+    const tolled = !dragonFreeCard(you, id) && Boolean(you.tolls?.[index]);
+    const payable = tollOk(dragonFreeCard(you, id) ? 0 : spellCard(id)?.gems ?? 0, tolled, you.orb, you.flask);
+    const slowUse = canPlay && slowUsable(id, duel, viewer) && payable;
+                                                const run = () => {
+                            setHandPick(null);
+                            if (id === "ke-dao-mo") {
+                              openDig(index);
+                              return;
+                            }
+                            if (id === RITE_CARD) {
+                              startRite(index);
+                              return;
+                            }
+                            if (id === TRAP_CARD) {
+                              apply(castSpell(duel, index, trapPicks(duel, viewer)[0] ?? null));
+                              return;
+                            }
+                            if (id === "hoan-doi") {
+                              setSwapPick([]);
+                              apply(castSpell(duel, index, aimedUid(duel)));
+                              return;
+                            }
+                            if (id === DUO_CARD) {
+                              startDuo(index);
+                              return;
+                            }
+                            if (id === RUSH_CARD) {
+                              startRush(index);
+                              return;
+                            }
+                                                  if (isWileCard(id) || isDragonCard(id) || id === REVIVE_CARD || id === PRISM_CARD || id === MEMORY_CARD || id === PHOENIX_CARD || id === EYE_CARD || id === HEX_CARD || id === VEIL_CARD) {
+                              startWileSpell(index);
+                              return;
+                            }
+                            if (isSpring(id)) {
+                              startSpring(index);
+                              return;
+                            }
+                            if (slowUse && id === "sung-loi-pha") {
+                              setAim({ kind: "spell", index, spellId: id });
+                              askPick("Chọn quái để gắn sừng.");
+                              return;
+                            }
+                            if (slowUse && id === "phan-nguyen") {
+                              const cursed = you.field.filter((mon) => mon && harmShift(mon));
+                              if (cursed.length === 0) {
+                                holdNotice("Không có đồng minh đang mang trạng thái xấu.");
+                                return;
+                              }
+                              // One cursed ally is picked by itself; from two the player chooses (chủ game 30/10).
+                              if (cursed.length === 1 && cursed[0]) {
+                                setAim({ kind: "spell", index, spellId: id, from: cursed[0].uid });
+                                askPick("Chọn 1 quái đối thủ để chuyển trạng thái xấu sang nó.");
+                                return;
+                              }
+                              setAim({ kind: "spell", index, spellId: id });
+                              askPick("Chọn 1 đồng minh đang mang trạng thái xấu để chuyển trạng thái đó sang quái đối thủ.");
+                              return;
+                            }
+                            if (slowUse && SLOW_AIM.has(id)) {
+                              setAim({ kind: "spell", index, spellId: id });
+                              askPick(id === MIND_CARD ? "Chọn 1 quái đối thủ để tẩy não." : id === KNIFE_CARD ? "Chọn 1 quái đối thủ để dùng Ngàn lưỡi dao." : "Chọn 1 quái đối thủ để dùng phép lên nó.");
+                              return;
+                            }
+                            if (slowUse) {
+                              apply(castSpell(duel, index, null));
+                              return;
+                            }
+                            if (id === "la-chan-phan-don") {
+                              // Không chọn mục tiêu (chủ game 08/12): dùng là phản ngay.
+                              apply(castSpell(duel, index, null));
+                              return;
+                            }
+                            if (id === "ngan-chan-phong-ngu") {
+                              if (shelterPicks(duel).length === 0) {
+                                holdNotice("Chưa có quái nào lao ra chặn hoặc che.");
+                                return;
+                              }
+                              setAim({ kind: "spell", index, spellId: id });
+                              return;
+                            }
+                            if (id === SCENT_CARD) {
+                              startScent(index);
+                              return;
+                            }
+                            if (id === ARROW_CARD) {
+                              startArrow(index);
+                              return;
+                            }
+                            if (id === SPIRIT_CARD) {
+                              startSpirit(index);
+                              return;
+                            }
+                            if (id === PIPE_CARD) {
+                              startPipe(index);
+                              return;
+                            }
+                            if (id === HOOF_CARD) {
+                              startHoof(index);
+                              return;
+                            }
+                            if (id === "hop-ma-thuat") {
+                              startBox(index);
+                              return;
+                            }
+                            if (id === "qua-trung-thien-su") {
+                              startEgg(index);
+                              return;
+                            }
+                            if (id === HAT_CARD) {
+                              startHat(index);
+                              return;
+                            }
+                            if (id === "phuc-kich") {
+                              // Chọn mục tiêu theo video chủ game (30/10): icon giữa sân + dòng mô tả, đồng minh dùng được sáng viền.
+                              if (!you.field.some((unit) => unit && ambushReady(unit))) {
+                                holdNotice("Không có đồng minh nào ra đòn được.");
+                                return;
+                              }
+                              setAim({ kind: "spell", index, spellId: id });
+                              return;
+                            }
+                            const pending = duel.pending;
+                            const caster = pending && ("caster" in pending ? pending.caster : "attacker" in pending ? pending.attacker : null);
+                            const foeMon = foe.field.find((mon) => mon && mon.uid !== caster) ?? foe.field.find((mon) => mon) ?? null;
+                            const aimed = aimedUid(duel);
+                            const aimedFoe = aimed && foe.field.some((mon) => mon?.uid === aimed) ? aimed : null;
+                            const aimedAlly = aimed && you.field.some((mon) => mon?.uid === aimed) ? aimed : null;
+                            const target = id === "ngan-chan-phong-ngu" ? aimedFoe ?? foeMon?.uid ?? null : id === "co-may-thoi-gian" || id === "giap-co-khi" ? aimedAlly : null;
+                            apply(castSpell(duel, index, target));
+                          };
+    askSpell(id, run, tolled);
+  }
+
   function askSpell(id: string, go: () => void, toll = false) {
     const card = spellCard(id);
     if (!duel || !card || !confirmUse || tutorial) {
@@ -8184,12 +8336,15 @@ function PlayPage() {
     if (queueBlocked()) return;
     if (canDrawNow) apply(draw(duel));
   };
+  // Hướng dẫn (tutorial) vẫn hiện số mana đang có, vì lời dạy nói "mana chuyển vào Mộ mana".
+  const gemGap = (stars: number, have: number) => (tutView || stars >= STAR_COST.length ? have : Math.max(0, STAR_COST[stars] - have));
   const marksView = [
     ["foeHp", laserHp[`face:${foeSide}`] ?? hpHold[`face:${foeSide}`] ?? heldHp(foeSide) ?? foe.hp, ""],
     ["foeOrb", (tutView?.foeOrb ?? foe.orb) + (drainHold?.orb && drainHold.side !== viewer ? 1 : 0), ""],
     ["foeFlask", Math.min(2, foe.flask), "bình"],
     ["foeStars", foe.stars, "sao"],
-    ["foeGems", foe.starGems + (drainHold?.gems && drainHold.side !== viewer ? 1 : 0), "thừa"],
+    // Ô mộ mana hiện số mana CÒN THIẾU tới sao kế (chủ game 10/12), sao cuối thì ẩn ở chỗ vẽ.
+    ["foeGems", gemGap(foe.stars, foe.starGems + (drainHold?.gems && drainHold.side !== viewer ? 1 : 0)), "thừa"],
     // Xấp bài úp bên đỏ (tấm in 3 lá) ghi số lá còn trong xấp của đối thủ; số lá trên tay họ ở chính giữa khay để bài
     // (băng rôn đỏ trên cùng), trên dải lá úp xoè (chủ game 28/10).
     ["foeHand", pileLeft(foe), "bài"],
@@ -8198,7 +8353,7 @@ function PlayPage() {
     ["youOrb", (tutView?.youOrb ?? you.orb) + (drainHold?.orb && drainHold.side === viewer ? 1 : 0), ""],
     ["youFlask", Math.min(2, you.flask), "bình"],
     ["youStars", tutView?.youStars ?? you.stars, "sao"],
-    ["youGems", (tutView?.youGems ?? you.starGems) + (drainHold?.gems && drainHold.side === viewer ? 1 : 0), "thừa"],
+    ["youGems", gemGap(tutView?.youStars ?? you.stars, (tutView?.youGems ?? you.starGems) + (drainHold?.gems && drainHold.side === viewer ? 1 : 0)), "thừa"],
   ] as const;
 
   const reserveHeld = inspect?.pile === "reserve" ? you.reserve[inspect.index] : undefined;
@@ -8513,6 +8668,17 @@ function PlayPage() {
 
   /** The card id whose name and skills a field monster shows (Tê giác changes form as it levels). */
   /** Kéo lá quái ra khỏi tay (hoặc bấm mũi tên trắng): lá hiện to giữa sân với các lựa chọn luật cho phép (chủ game 13/11). */
+  function openSpellStage(index: number) {
+    const id = you.hand[index];
+    if (!duel || !id || !spellCard(id) || stage || spellStage || fuseShow || vowAsk) return;
+    if (queue && queueBlocked()) return;
+    playPack("deal");
+    playUi("confirm");
+    setInspect(null);
+    setHandPick(null);
+    setSpellStage({ index, id, leave: false });
+  }
+
   function openStage(index: number, clock?: Staged["clock"]) {
     const held = you.reserve[index];
     const card = held ? monsterCard(held.id) : undefined;
@@ -10348,7 +10514,7 @@ function PlayPage() {
           <AskBoard
             mana
             head={askHead("Giải phóng ma lực")}
-            body={askInk(tr("Bạn đã đạt đến mức gem giới hạn, có đồng ý giải phóng cầu ma lực 3 mana đổi lấy 2 mana triệu hồi hay không?"))}
+            body={askInk(tr("Cầu ma lực của bạn đã đầy. Bạn có đồng ý giải phóng ma lực không? Cầu giữ lại 2 mana, toàn bộ mana dư sẽ xuống mộ mana."))}
             actions={[
               { label: tr("OK"), go: () => apply(answerGemCap(duel, true)), primary: true },
               { label: tr("Không"), go: () => apply(answerGemCap(duel, false)) },
@@ -11005,7 +11171,7 @@ function PlayPage() {
               alert={!!mon && (monsterAlert(duel, mon, viewer) || mysticAlert(duel, mon, viewer) || (lurkReady(mon) && duel.turn === viewer && duel.step === "main"))}
               lurk={!!mon && lurking(mon)}
               unveil={mon ? unveil[mon.uid] : undefined}
-              ready={!!mon && !frozen && canPlay && !drag && !aim && !pickGuide && !swapAsk && !blockLockPick && !directPick && !duel.pending && ((attackRound(duel) === viewer && !tired(mon) && !cannotAct(mon) && !(mon.path ?? 0) && mon.cardId !== "chan-ken" && !mon.abroad && !hexLocked(mon) && (visibleStats(mon, duel.players[viewer].field).atk > 0 || boulder(mon))) || hasButton(mon.uid))}
+              ready={!!mon && !frozen && canPlay && !drag && !aim && !pickGuide && !swapAsk && !blockLockPick && !directPick && !duel.pending && ((attackRound(duel) === viewer && !tired(mon) && !cannotAct(mon) && !(mon.path ?? 0) && mon.cardId !== "chan-ken" && mon.cardId !== "giap-thu-dia-loi" && !mon.abroad && !hexLocked(mon) && (visibleStats(mon, duel.players[viewer].field).atk > 0 || boulder(mon))) || hasButton(mon.uid))}
               block={!!mon && !frozen && ((canIntercept && mon.row !== "back") || flyFit(mon)) && !isStill(mon.cardId) && !mon.noBlock && !tired(mon) && mon.stun <= 0 && !(mon.path ?? 0) && !(mon.chain ?? 0) && mon.cardId !== "chan-ken" && !mon.abroad && !hexLocked(mon)}
               alertColor={mon ? reactTone(mon.cardId) : undefined}
               forecast={mon ? sight?.mons.get(mon.uid) : undefined}
@@ -11230,7 +11396,7 @@ function PlayPage() {
                 );
                 // One tap on a spell that can be used now shows its use icon (chủ game 28/10: "Bấm 1 lần hiện icon dùng phép").
                 return (
-                  <div key={`${id}-${index}`} className={`hand-pick${picked && !tutorial ? " is-up" : ""}${drawShows.some((show) => show.target === `s:${index}`) ? " is-away" : ""}`} data-hand={`s:${index}`} style={fanStyle(you.reserve.length + index)}>
+                  <div key={`${id}-${index}`} className={`hand-pick${picked && !tutorial ? " is-up" : ""}${spellStage?.index === index && spellStage.id === id ? " is-out" : ""}${drawShows.some((show) => show.target === `s:${index}`) ? " is-away" : ""}`} data-hand={`s:${index}`} style={fanStyle(you.reserve.length + index)}>
                     {card}
                     {picked && (usable || slowUse) && !using ? (
                       <HandUse
@@ -11242,135 +11408,12 @@ function PlayPage() {
                             openSheet("spell", index);
                             return;
                           }
-                          const run = () => {
-                            setHandPick(null);
-                            if (id === "ke-dao-mo") {
-                              openDig(index);
-                              return;
-                            }
-                            if (id === RITE_CARD) {
-                              startRite(index);
-                              return;
-                            }
-                            if (id === TRAP_CARD) {
-                              apply(castSpell(duel, index, trapPicks(duel, viewer)[0] ?? null));
-                              return;
-                            }
-                            if (id === "hoan-doi") {
-                              setSwapPick([]);
-                              apply(castSpell(duel, index, aimedUid(duel)));
-                              return;
-                            }
-                            if (id === DUO_CARD) {
-                              startDuo(index);
-                              return;
-                            }
-                            if (id === RUSH_CARD) {
-                              startRush(index);
-                              return;
-                            }
-                                                  if (isWileCard(id) || isDragonCard(id) || id === REVIVE_CARD || id === PRISM_CARD || id === MEMORY_CARD || id === PHOENIX_CARD || id === EYE_CARD || id === HEX_CARD || id === VEIL_CARD) {
-                              startWileSpell(index);
-                              return;
-                            }
-                            if (isSpring(id)) {
-                              startSpring(index);
-                              return;
-                            }
-                            if (slowUse && id === "sung-loi-pha") {
-                              setAim({ kind: "spell", index, spellId: id });
-                              askPick("Chọn quái để gắn sừng.");
-                              return;
-                            }
-                            if (slowUse && id === "phan-nguyen") {
-                              const cursed = you.field.filter((mon) => mon && harmShift(mon));
-                              if (cursed.length === 0) {
-                                holdNotice("Không có đồng minh đang mang trạng thái xấu.");
-                                return;
-                              }
-                              // One cursed ally is picked by itself; from two the player chooses (chủ game 30/10).
-                              if (cursed.length === 1 && cursed[0]) {
-                                setAim({ kind: "spell", index, spellId: id, from: cursed[0].uid });
-                                askPick("Chọn 1 quái đối thủ để chuyển trạng thái xấu sang nó.");
-                                return;
-                              }
-                              setAim({ kind: "spell", index, spellId: id });
-                              askPick("Chọn 1 đồng minh đang mang trạng thái xấu để chuyển trạng thái đó sang quái đối thủ.");
-                              return;
-                            }
-                            if (slowUse && SLOW_AIM.has(id)) {
-                              setAim({ kind: "spell", index, spellId: id });
-                              askPick(id === MIND_CARD ? "Chọn 1 quái đối thủ để tẩy não." : id === KNIFE_CARD ? "Chọn 1 quái đối thủ để dùng Ngàn lưỡi dao." : "Chọn 1 quái đối thủ để dùng phép lên nó.");
-                              return;
-                            }
-                            if (slowUse) {
-                              apply(castSpell(duel, index, null));
-                              return;
-                            }
-                            if (id === "la-chan-phan-don") {
-                              // Không chọn mục tiêu (chủ game 08/12): dùng là phản ngay.
-                              apply(castSpell(duel, index, null));
-                              return;
-                            }
-                            if (id === "ngan-chan-phong-ngu") {
-                              if (shelterPicks(duel).length === 0) {
-                                holdNotice("Chưa có quái nào lao ra chặn hoặc che.");
-                                return;
-                              }
-                              setAim({ kind: "spell", index, spellId: id });
-                              return;
-                            }
-                            if (id === SCENT_CARD) {
-                              startScent(index);
-                              return;
-                            }
-                            if (id === ARROW_CARD) {
-                              startArrow(index);
-                              return;
-                            }
-                            if (id === SPIRIT_CARD) {
-                              startSpirit(index);
-                              return;
-                            }
-                            if (id === PIPE_CARD) {
-                              startPipe(index);
-                              return;
-                            }
-                            if (id === HOOF_CARD) {
-                              startHoof(index);
-                              return;
-                            }
-                            if (id === "hop-ma-thuat") {
-                              startBox(index);
-                              return;
-                            }
-                            if (id === "qua-trung-thien-su") {
-                              startEgg(index);
-                              return;
-                            }
-                            if (id === HAT_CARD) {
-                              startHat(index);
-                              return;
-                            }
-                            if (id === "phuc-kich") {
-                              // Chọn mục tiêu theo video chủ game (30/10): icon giữa sân + dòng mô tả, đồng minh dùng được sáng viền.
-                              if (!you.field.some((unit) => unit && ambushReady(unit))) {
-                                holdNotice("Không có đồng minh nào ra đòn được.");
-                                return;
-                              }
-                              setAim({ kind: "spell", index, spellId: id });
-                              return;
-                            }
-                            const pending = duel.pending;
-                            const caster = pending && ("caster" in pending ? pending.caster : "attacker" in pending ? pending.attacker : null);
-                            const foeMon = foe.field.find((mon) => mon && mon.uid !== caster) ?? foe.field.find((mon) => mon) ?? null;
-                            const aimed = aimedUid(duel);
-                            const aimedFoe = aimed && foe.field.some((mon) => mon?.uid === aimed) ? aimed : null;
-                            const aimedAlly = aimed && you.field.some((mon) => mon?.uid === aimed) ? aimed : null;
-                            const target = id === "ngan-chan-phong-ngu" ? aimedFoe ?? foeMon?.uid ?? null : id === "co-may-thoi-gian" || id === "giap-co-khi" ? aimedAlly : null;
-                            apply(castSpell(duel, index, target));
-                          };
-                          askSpell(id, run, tolled);
+                          if (tutorial) {
+                            runHandSpell(index, id);
+                            return;
+                          }
+                          setHandPick(null);
+                          openSpellStage(index);
                         }}
                       />
                     ) : null}
@@ -11500,6 +11543,52 @@ function PlayPage() {
               onCancel={() => setChaosEarlyAsk(null)}
               onTimeout={() => setChaosEarlyAsk(null)}
             />
+          );
+        })() : null}
+        {spellStage && duel && you.hand[spellStage.index] === spellStage.id ? (() => {
+          const sid = spellStage.id;
+          const sIndex = spellStage.index;
+          const card = spellCard(sid)!;
+          const tolled = !dragonFreeCard(you, sid) && Boolean(you.tolls?.[sIndex]);
+          const payable = tollOk(dragonFreeCard(you, sid) ? 0 : card.gems, tolled, you.orb, you.flask);
+          const slowUse = canPlay && slowUsable(sid, duel, viewer) && payable;
+          const live = mine && (answerUsable(sid, duel, viewer, sIndex) || slowUse || spellDragLive(sid, duel, viewer, sIndex));
+          const acts: SheetAction[] = [];
+          if (live) {
+            acts.push({
+              key: "cast",
+              label: "Dùng phép",
+              tone: "gold",
+              cost: dragonFreeCard(you, sid) ? 0 : card.gems + (tolled ? 1 : 0),
+              onPress: () => {
+                setSpellStage(null);
+                runHandSpell(sIndex, sid);
+              },
+            });
+          }
+          if (gateLockable(duel, viewer, sid)) {
+            const locked = gateLocked(you, sid);
+            acts.push({ key: "lock", label: locked ? "Mở khoá" : "Khoá", tone: "mist", emblem: "lock", on: locked, cost: 0, onPress: () => apply(toggleGateLock(duel, viewer, sid)) });
+          }
+          return (
+            <div className="stage-back" onClick={(event) => event.target === event.currentTarget && !spellStage.leave && setSpellStage({ ...spellStage, leave: true })}>
+              <CardShow
+                key={`spell-stage-${sIndex}-${sid}`}
+                from={() => document.querySelector(`.hand [data-hand="s:${sIndex}"]`)?.getBoundingClientRect()}
+                leave={spellStage.leave ? { to: () => handRect(`s:${sIndex}`) } : null}
+                onLeft={() => setSpellStage(null)}
+                top={SHOW_TOP}
+                under={
+                  <div className="stage-opts is-menu">
+                    {acts.length ? acts.map((act) => <ActionButton key={act.key} action={act} mini />) : <p className="stage-none">{tr("Chưa dùng được phép này.")}</p>}
+                  </div>
+                }
+              >
+                <div className="hand-card is-spell stage-face">
+                  <CardFace spellId={sid} hand gems={dragonFreeCard(you, sid) ? 0 : tolled ? `${card.gems}+1` : undefined} />
+                </div>
+              </CardShow>
+            </div>
           );
         })() : null}
         {stage && stageOk && stageHeld ? (
@@ -12659,7 +12748,7 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
   const box = SLOT_BOX[screenSide(side, viewer)][index];
   const you = duel.players[side];
   const noSkill = (tired(mon) && !riposte) || mon.stun > 0 || (mon.chain ?? 0) > 0 || (mon.path ?? 0) > 0 || hexLocked(mon);
-  const noAttack = noSkill || (mon.gag ?? 0) > 0 || card.id === "hoa-an-thit-nguoi";
+  const noAttack = noSkill || (mon.gag ?? 0) > 0 || card.id === "hoa-an-thit-nguoi" || card.id === "giap-thu-dia-loi";
   const empty = you.field.filter((unit) => !unit).length;
   type Row = { key: string; label: string; go: () => void; slide?: ChipSlide };
   const y: Row[] = [];

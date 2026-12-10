@@ -209,6 +209,48 @@ test("Triệu hồi vào mũ: vào 1 mũ trống, nằm trong mũ", () => {
   assert.equal(hats(done, 1), before - 1);
 });
 
+// Quái ẩn trong mũ (chủ game 10/12): chỉ nhảy ra khi đủ điều kiện lật, nhảy ra thì lật luôn, không tốn hành động; mũ bị
+// đánh trúng thì quái ẩn hiện ra, chịu đòn và lật như quái ẩn thường.
+function hiddenInHat(ready) {
+  const s = swing();
+  const target = at(s, 1, 0).uid;
+  Math.random = () => 0;
+  let c = settle(D.confirmHats(cast(s), []));
+  c = { ...c, turn: 1, step: "main", pending: null, hold: null };
+  const players = c.players.map((p, i) => (i === 1 ? { ...p, field: p.field.map((m) => (m?.uid === target ? { ...m, lurk: { left: 3, ...(ready ? { ready: true } : { wake: 1 }) } } : m)) } : p));
+  return { c: { ...c, players }, target };
+}
+
+test("Quái ẩn trong mũ chưa đủ điều kiện lật: không nhảy ra được (chủ game 10/12)", () => {
+  const { c, target } = hiddenInHat(false);
+  assert.equal(D.hatFree(c, 1, target), false);
+  assert.equal(D.uncapHat(c, 1, target, "front"), c, "không đổi gì");
+});
+
+test("Quái ẩn trong mũ đủ điều kiện: nhảy ra thì lật luôn, không tốn hành động (chủ game 10/12)", () => {
+  const { c, target } = hiddenInHat(true);
+  assert.equal(D.hatFree(c, 1, target), true);
+  const out = D.uncapHat(c, 1, target, "front");
+  const mon = find(out, 1, target);
+  assert.equal(mon.capped, undefined, "ra khỏi mũ");
+  assert.equal(mon.lurk, undefined, "đã lật");
+  assert.ok(!mon.used, "không tốn hành động");
+  assert.equal(out.turn, 1, "không chuyển lượt");
+  assert.ok(out.hatPop?.uids.includes(target), "giao diện chạy hiệu ứng triệu hồi");
+});
+
+test("Mũ có quái ẩn bị đánh trúng: hiện ra, chịu đòn, lật như quái ẩn thường, không lộ tên lúc mũ vỡ (chủ game 10/12)", () => {
+  const s = swing({ 1: ["rong-con", { hp: 9, maxHp: 9, def: 0, lurk: { left: 3, wake: 1 } }] });
+  const buddy = at(s, 1, 1).uid;
+  Math.random = () => 0;
+  const c = settle(D.confirmHats(cast(s), [buddy]));
+  const mon = find(c, 1, buddy);
+  assert.equal(mon?.capped, undefined, c.live);
+  assert.ok(mon.hp < 9, "chịu đòn");
+  assert.equal(mon.lurk, undefined, "đã lật");
+  assert.ok(c.log.some((row) => String(row.text ?? row).includes("Mũ bị phá: quái thú ẩn mình")), "dòng mũ vỡ không lộ tên");
+});
+
 await server.close();
 console.log(failed ? `${failed} bài lỗi` : "Tất cả bài đạt");
 process.exit(failed ? 1 : 0);
