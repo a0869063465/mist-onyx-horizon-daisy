@@ -694,8 +694,8 @@ export type Duel = {
   } | null;
 };
 
-/** Mana mộ cần cho từng sao (chủ game 07/12, không cộng dồn): sao 1 cần 1, sao 2 cần 3, … sao 7 cần 4. */
-export const STAR_COST = [1, 3, 4, 5, 5, 5, 4];
+/** Mana mộ cần cho từng sao (chủ game 10/12, không cộng dồn): sao 1 cần 1, sao 2–4 cần 5, sao 5–7 cần 4. */
+export const STAR_COST = [1, 5, 5, 5, 4, 4, 4];
 
 /** Ghi lại bên `side` vừa xáo bộ bài (hiệu ứng xáo bài). */
 function markShuffle(state: Duel, side: Side): Duel {

@@ -1385,6 +1385,7 @@ export const PENDING_NOTES: string[] = [
   "Hoa ăn thịt người: Hấp thụ không còn bị quái thú mục tiêu đánh trả.",
   "Giải phóng ma lực đổi luật: cầu có 3 mana và bình từ 1 mana thì hỏi, bấm chuyển lượt lúc có tổng 4 hoặc 5 mana cũng hỏi, không còn giới hạn 1 lần mỗi trận. Giải phóng giữ lại 2 mana trên cầu, phần dư xuống mộ mana.",
   "Ô mộ mana nay hiện số mana còn thiếu để lên sao kế, thay vì số mana đang có.",
+  "Mana mộ cần cho mỗi sao đổi mới: sao 1 cần 1, sao 2 đến sao 4 cần 5, sao 5 đến sao 7 cần 4.",
 ];
 
 function remarkOf(notes: string[]) {
