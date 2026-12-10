@@ -106,8 +106,8 @@ export const MONSTERS: MonsterCard[] = [
     "skill": "__**Khế ước ác ma:\n**__Sao 5 mana 1\nTiết lộ ta trên tay, đồng thời tiêu hao 1 mana và 4 máu của người chơi để ký khế ước ác ma, ngươi được chọn 1 lá phép 1 mana lên tay, đồng thời giảm sao của ta xuống 1 bậc.\nMỗi 2 lượt ra sân, ác ma cần ký kết lại khế ước. Không nó sẽ quay trở lại về tay.\nKhi đủ số sao triệu hồi, khế ước ác ma sẽ tự động biến mất.\n\n**__Sấm địa ngục: __**\nTiêu hao 0 mana để gây 5 sát thương phép lên 1 kẻ địch\nKẻ đang ẩm ướt sẽ nhận thêm 2 sát thương chuẩn, và lan ra mọi kẻ địch ẩm ướt khác trên sân.",
     "atk": 6,
     "def": 0,
-    "mdef": 2,
-    "hp": 5,
+    "mdef": 1,
+    "hp": 4,
     "art": "ac-ma"
   },
   {

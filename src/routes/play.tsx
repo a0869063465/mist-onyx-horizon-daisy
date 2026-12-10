@@ -11348,6 +11348,24 @@ function PlayPage() {
                       {gateLocked(you, id) ? <span className="gate-pin" aria-label={tr("Đang khoá")}><Glyph name="padlock" fill="#ff6ad8" /></span> : null}
                       {riteHand === index && !(drag?.kind === "summon" && drag.index === index) ? <RiteRing /> : null}
                     </button>
+                    {picked && !tutorial && id === "trieu-hoi-ac-ma" && !stage && !drawShow && !fuseShow && !pactAsk && pactReady(duel, viewer, index) ? (
+                      <HandUse
+                        icon="fairy-wand"
+                        kind="spell"
+                        label="Ký khế ước"
+                        onUse={() => {
+                          if (secondTap("reserve", index)) {
+                            openSheet("reserve", index);
+                            return;
+                          }
+                          if (pactSpells(you).length) setPactAsk({ index });
+                          else {
+                            setHandPick(null);
+                            apply(signPact(duel, index, null));
+                          }
+                        }}
+                      />
+                    ) : null}
                     {picked && react ? (
                       <HandUse
                         icon={reactLook?.icon ?? "magic-swirl"}
@@ -11439,17 +11457,6 @@ function PlayPage() {
         </div>
         {/* Tay bài theo video (chủ game 13/11): mũi tên trắng trên lá quái đang nhấc (kéo lá ra, hoặc bấm mũi tên), bảng ngắn
             phía trên, lá kéo ra hiện to giữa sân với lựa chọn, lá vừa rút hiện giữa màn. */}
-        {!tutorial && handPick?.pile === "reserve" && handPick.id === "trieu-hoi-ac-ma" && pickSpot && !stage && !drawShow && !fuseShow && mine && !pactAsk && pactReady(duel, viewer, handPick.index) ? (
-          <button
-            type="button"
-            className="hand-arrow"
-            style={{ left: `${pickSpot.x}%`, top: `${Math.max(0, pickSpot.top - 9)}%`, width: "auto", padding: "0 calc(3 * var(--cqw))", fontSize: "calc(3.4 * var(--cqw))", fontWeight: 700 }}
-            aria-label={tr("Ký khế ước ác ma")}
-            onClick={() => (pactSpells(you).length ? setPactAsk({ index: handPick.index }) : (setHandPick(null), apply(signPact(duel, handPick.index, null))))}
-          >
-            {tr("Ký khế ước")}
-          </button>
-        ) : null}
         {!tutorial && handPick?.pile === "reserve" && pickSpot && !stage && !drawShow && !fuseShow && mine ? (
           <button type="button" className="hand-arrow" style={{ left: `${pickSpot.x}%`, top: `${pickSpot.top}%` }} aria-label={tr("Đưa lá ra sân")} onClick={() => openStage(handPick.index)}>
             <svg viewBox="0 0 60 34" aria-hidden="true">
