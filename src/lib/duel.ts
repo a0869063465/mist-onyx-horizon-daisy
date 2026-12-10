@@ -11364,37 +11364,6 @@ export function pickSwap(state: Duel, token: string): Duel {
   return note(patch({ ...state, swap: null }, side, { ...you, field, reserve }), "Hoán đổi xong.", "spell");
 }
 
-function flowerBite(state: Duel, foe: Side, attackerUid: string, flowerUid: string, take: number, lead: string): Duel {
-  return envGuard(state, [attackerUid, flowerUid], [attackerUid, flowerUid], () => flowerBiteCore(state, foe, attackerUid, flowerUid, take, lead));
-}
-
-function flowerBiteCore(state: Duel, foe: Side, attackerUid: string, flowerUid: string, take: number, lead: string): Duel {
-  const side = (1 - foe) as Side;
-  const you = state.players[side];
-  const them = state.players[foe];
-  const attacker = them.field.find((mon) => mon?.uid === attackerUid && mon.hp > 0) ?? null;
-  const flower = you.field.find((mon) => mon?.uid === flowerUid && mon.hp > 0) ?? null;
-  if (!attacker || !flower) {
-    return { ...note(state, lead, "heal"), mends: take > 0 ? [{ uid: flowerUid, n: take }] : null };
-  }
-  const keptDim = attacker.dim;
-  const hit = strikePair(withLegend(attacker), withLegend(flower), them.field, you.field, them.roster, you.roster, rockOf(state, attacker), rockOf(state, flower));
-  const awardA = bullAward(hit.attacker, flower.cardId, hit.defender.hp <= 0);
-  const awardD = bullAward(hit.defender, attacker.cardId, hit.attacker.hp <= 0);
-  const worn = combatErode(awardA.mon, awardD.mon, foe);
-  const fed = withLeech(them.field, { ...worn.attacker, dim: keptDim }, hit.bite, hit.surplus);
-  let next = patch(state, foe, settleCocoon(dropDead({ ...them, field: fed.field })));
-  next = patch(next, side, settleCocoon(dropDead({ ...next.players[side], field: next.players[side].field.map((mon) => (mon?.uid === flower.uid ? worn.defender : mon)) })));
-  const steal = lead.replace(`${cardOf(flower).name} `, "").replace(/\.+$/u, "");
-  const noted = note(
-    next,
-    `${actNotice(cardOf(flower).name, [steal, `${cardOf(attacker).name} đánh thường vào ${cardOf(flower).name}`])}${hit.dodged ? ` ${dodgerName(attacker, flower)} né đòn.` : ""}`,
-    "heal",
-  );
-  const mends = [{ uid: flower.uid, n: take }, ...[awardA, awardD].filter((row) => row.mend > 0 && row.mon.hp > 0).map((row) => ({ uid: row.mon.uid, n: row.mend }))];
-  return growSmash(releaseLegend({ ...noted, mends }), attacker.uid, isSmasher(attacker.cardId));
-}
-
 function rainBombs(state: Duel, side: Side, mon: FieldMon, primaryUid: string | null): Duel {
   const foe = (1 - side) as Side;
   const you = state.players[side];
@@ -12771,8 +12740,8 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
     const line = killed
       ? `${cardOf(mon).name} cướp ${take} máu tối đa và hạ ${cardOf(target).name}.`
       : `${cardOf(mon).name} cướp ${take} máu tối đa từ ${cardOf(target).name}.`;
-    if (killed) return { ...note(next, line, "heal"), mends: [{ uid: mon.uid, n: take }] };
-    return flowerBite(next, foe, target.uid, mon.uid, take, line);
+    // Hấp thụ không còn chịu đòn đánh trả (chủ game 09/12).
+    return { ...note(next, line, "heal"), mends: [{ uid: mon.uid, n: take }] };
   }
   if (mon.cardId === "thuong-quan-long") {
     if (!canTargetFoe(state)) return note(state, "Lượt đầu không được nhắm đối thủ.");

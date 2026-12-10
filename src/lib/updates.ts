@@ -1381,6 +1381,8 @@ export const PENDING_NOTES: string[] = [
   "Mũ ảo thuật sửa lỗi. Quái trong mũ bấm Nhảy ra để ra khỏi mũ, mũ trống bấm Huỷ mũ. Mũ của bạn sáng viền trắng. Mũ bị đánh trúng thì mất, quái bên trong hiện ra. Mũ trống không dùng để hiến tế hay dung hợp được.",
   "Icon khống chế trên quái đứng cố định một chỗ, số lượt nằm bên phải. Dính từ 2 khống chế trở lên thì icon bỏ số, bấm icon để xem số lượt còn lại.",
   "Quái thú ẩn mình nằm trong Mũ ảo thuật chỉ bấm Nhảy ra được khi đã đủ điều kiện lật. Nhảy ra thì lật luôn. Mũ bị đánh trúng thì quái ẩn hiện ra, chịu đòn rồi lật như quái ẩn thường. Máy cũng biết dùng Nhảy ra và Huỷ mũ.",
+  "Hoa ăn thịt người giảm thủ từ 2 xuống 0.",
+  "Hoa ăn thịt người: Hấp thụ không còn bị quái thú mục tiêu đánh trả.",
 ];
 
 function remarkOf(notes: string[]) {
