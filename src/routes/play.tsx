@@ -592,7 +592,7 @@ function floaterStyle(item: Floater) {
 }
 type Fall = { floater: Floater; side: Side; index: number; mon: FieldMon; hold?: number; laser?: boolean };
 type Linger = { id: number; side: Side; index: number; mon: FieldMon; fading?: boolean };
-type Motion = { pops: string[]; lunges: string[]; hits: string[]; glides?: Record<string, { dx: number; dy: number }> };
+type Motion = { pops: string[]; lunges: string[]; hits: string[]; glides?: Record<string, { dx: number; dy: number }>; hats?: string[] };
 type Burst = { id: number; tone: "spell" | "heal"; text: string };
 
 /**
@@ -1837,13 +1837,29 @@ function killWait(prev: Duel, next: Duel, look: string | null, spellCard = false
   return swing && next.fx !== prev.fx ? 600 : 0;
 }
 function showEffects(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: number; y: number }; foeHp: { x: number; y: number } }) {
-  if (prev.fx === next.fx && prev.pending === next.pending) return null;
+  const hatNew = Boolean(next.hatPop && next.hatPop.id !== prev.hatPop?.id);
+  if (prev.fx === next.fx && prev.pending === next.pending && !hatNew) return null;
   const floaters: Floater[] = [];
   const falls: Fall[] = [];
   const pops: string[] = [];
   const lunges: string[] = [];
   const hits: string[] = [];
   const glides: Record<string, { dx: number; dy: number }> = {};
+  // Mũ ảo thuật (chủ game 10/12): mũ bị hạ (nứt vỡ) rồi quái bên trong hiện ra với hiệu ứng triệu hồi; mũ trống bị phá chỉ nứt vỡ.
+  const hatBreaks: string[] = [];
+  if (hatNew && next.hatPop) {
+    for (const side of [0, 1] as const) {
+      next.players[side].field.forEach((mon, index) => {
+        if (mon && next.hatPop!.uids.includes(mon.uid)) {
+          hatBreaks.push(`${side}-${index}`);
+          if (mon.hp > 0 && !pops.includes(`${side}-${index}`)) pops.push(`${side}-${index}`);
+        }
+      });
+      prev.players[side].field.forEach((mon, index) => {
+        if (mon && next.hatPop!.empty.includes(mon.uid) && !next.players[side].field.some((unit) => unit?.uid === mon.uid)) hatBreaks.push(`${side}-${index}`);
+      });
+    }
+  }
   const riderSkill = next.skill?.id === "ky-si-cuoi-rong" && next.skill.hits && next.skill.vols && next.skill.hits.length === next.skill.vols.length ? next.skill : null;
   const riderIds = new Set(riderSkill?.hits ?? []);
   const bomb = next.skill?.id === "may-nem-bom-hinh-nhen" ? next.skill : null;
@@ -1989,8 +2005,12 @@ function showEffects(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: 
       floaters.push({ id: floaterSeq++, x: point.x, y: point.y, text: `-${n}`, heal: false, spot: point.spot, delay: beats[index + 1] === id ? 0 : 1.12 });
     });
   }
-  if (!shake && !burst && floaters.length === 0 && falls.length === 0 && pops.length === 0 && lunges.length === 0 && Object.keys(glides).length === 0) return null;
-  return { shake, floaters, falls, burst, motion: { pops, lunges, hits, glides } satisfies Motion };
+  if (!shake && !burst && floaters.length === 0 && falls.length === 0 && pops.length === 0 && hatBreaks.length === 0 && lunges.length === 0 && Object.keys(glides).length === 0) return null;
+  return { shake, floaters, falls, burst, motion: { pops, lunges, hits, glides, hats: hatBreaks } satisfies Motion };
+}
+
+function makeHatFx(): FieldMon {
+  return { uid: "hat-fx", cardId: "mu", hp: 1, atk: 0, def: 0, mdef: 0, maxHp: 1, dim: true, blocksLeft: 0, stun: 0, stance: "attack", stanceUsed: false, bleed: 0 } as unknown as FieldMon;
 }
 
 function fieldLook(mon: FieldMon, stars: number): { name: string; text: string; hot?: string } {
@@ -4962,6 +4982,16 @@ function PlayPage() {
           });
         }
       }
+      // Mũ bị hạ: lá mũ vỡ tại ô đó, cả hai phe đều thấy (đối thủ chỉ thấy mũ).
+      ((shown.motion as Motion).hats ?? []).forEach((key: string, at: number) => {
+        const [raw, indexRaw] = key.split("-");
+        const side = Number(raw) as Side;
+        const index = Number(indexRaw);
+        const base = duel.players[side].field[index] ?? null;
+        const hatMon = { ...(base ?? makeHatFx()), cardId: "mu", capped: undefined } as FieldMon;
+        setShatters((current) => [...current, { id: Date.now() * 10 + at, side, index, mon: hatMon }]);
+        playCue("shatter");
+      });
       for (const key of shown.motion.pops) {
         const [raw, indexRaw] = key.split("-");
         const side = Number(raw) as Side;
