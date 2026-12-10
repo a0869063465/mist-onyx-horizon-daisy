@@ -5532,6 +5532,12 @@ function PlayPage() {
     }, 650);
     return () => window.clearTimeout(timer);
   }, [autoShow?.key, autoShow?.auto, drawLeave]);
+  // Lá phép giữa sân mất khỏi tay (đối thủ đánh, hết lượt) thì đóng, khỏi hiện lại khi tay bài đổi.
+  useEffect(() => {
+    if (!spellStage) return;
+    if (!duel || duel.players[viewerSide(duel, boardActor(duel), net?.seat ?? null)].hand[spellStage.index] !== spellStage.id) setSpellStage(null);
+  }, [duel, spellStage, net?.seat]);
+
   if (!duel) {
     return (
       <main className="stage">
@@ -8662,11 +8668,6 @@ function PlayPage() {
 
   /** The card id whose name and skills a field monster shows (Tê giác changes form as it levels). */
   /** Kéo lá quái ra khỏi tay (hoặc bấm mũi tên trắng): lá hiện to giữa sân với các lựa chọn luật cho phép (chủ game 13/11). */
-  // Lá phép giữa sân mất khỏi tay (đối thủ đánh, hết lượt) thì đóng, khỏi hiện lại khi tay bài đổi.
-  useEffect(() => {
-    if (spellStage && (!duel || duel.players[viewer].hand[spellStage.index] !== spellStage.id)) setSpellStage(null);
-  }, [duel, spellStage, viewer]);
-
   function openSpellStage(index: number) {
     const id = you.hand[index];
     if (!duel || !id || !spellCard(id) || stage || spellStage || fuseShow || vowAsk) return;
