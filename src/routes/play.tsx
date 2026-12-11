@@ -11602,17 +11602,7 @@ function PlayPage() {
                 return (
                   <div key={`${id}-${index}`} className={`hand-pick${picked && !tutorial ? " is-up" : ""}${spellStage?.index === index && spellStage.id === id ? " is-out" : ""}${drawShows.some((show) => show.target === `s:${index}`) ? " is-away" : ""}`} data-hand={`s:${index}`} style={fanStyle(you.reserve.length + index)}>
                     {card}
-                    {picked && !(usable || slowUse) && !using && !tutorial && gateLockable(duel, viewer, id) ? (
-                      <HandUse
-                        icon="padlock"
-                        kind="spell"
-                        label={gateLocked(you, id) ? "Mở khoá" : "Khoá"}
-                        onUse={() => {
-                          setHandPick(null);
-                          apply(toggleGateLock(duel, viewer, id));
-                        }}
-                      />
-                    ) : null}
+                    {/* Chủ game 11/12: lá chỉ có mỗi chức năng Khoá thì không hiện nút ổ khoá khi bấm (dễ bấm nhầm); muốn khoá phải kéo lá ra giữa sân rồi bấm Khoá. */}
                     {picked && (usable || slowUse) && !using ? (
                       <HandUse
                         icon="fairy-wand"
