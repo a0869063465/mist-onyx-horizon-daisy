@@ -16623,8 +16623,8 @@ html[data-flatfx] .star-blast { mix-blend-mode: screen; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 0.7em;
-  margin-left: 0.1em;
+  width: 0.6em;
+  margin-left: 0.3em;
   transform: translate(-50%, -62%);
   color: var(--arrow);
   filter: drop-shadow(0 0 0.1em #000) drop-shadow(0 0 0.1em #000) drop-shadow(0 0 0.25em var(--arrow));
@@ -16634,11 +16634,11 @@ html[data-flatfx] .star-blast { mix-blend-mode: screen; }
 }
 .mark .gem-arrow i {
   display: block;
-  width: 0.5em;
-  height: 0.5em;
-  margin-bottom: -0.3em;
-  border-right: 0.17em solid currentColor;
-  border-bottom: 0.17em solid currentColor;
+  width: 0.42em;
+  height: 0.42em;
+  margin-bottom: -0.17em;
+  border-right: 0.1em solid currentColor;
+  border-bottom: 0.1em solid currentColor;
   transform: rotate(45deg);
 }
 .mark .gem-arrow.is-red { --arrow: #ff3b30; }
