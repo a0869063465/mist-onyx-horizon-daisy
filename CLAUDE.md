@@ -20,6 +20,9 @@ Mỗi lần bắt đầu làm, đưa kế hoạch NGẮN, chỉ 3 mục, mỗi m
 
 Chủ game không đọc plan dài. Cùng nội dung này cũng ghi ngắn vào mục "Đang dở" của `TIEP-TUC.md` mỗi khi bắt đầu làm.
 
+## BẮT BUỘC GỌI `chu-mo-ta` TRƯỚC KHI VIẾT HOẶC ĐỤNG VÀO CHỮ (chủ game 11/12, nhắc vì Claude đã bỏ sót)
+Gọi `Skill chu-mo-ta` NGAY ĐẦU, TRƯỚC khi sửa dòng nào, mỗi khi gặp BẤT KỲ việc sau, kể cả việc nhỏ, kể cả "chỉ gắn màu", kể cả khi nghĩ mình đã nhớ luật: (1) viết hoặc sửa chữ người chơi đọc (chữ lá, bảng chi tiết mức 3 `card-tags.ts`, `icon-briefs.ts`, `pick-briefs.ts`, `PENDING_NOTES`, chữ bảng hỏi/xác nhận); (2) đổi kết cấu mô tả (thêm/bớt/đổi tên skill, đổi cách tách mục, chuyển ngoặc xuống Lưu ý, đổi màu/vai trò, sửa `role-ink.ts`, `LABEL_INKS`, CSS `.ink-*`); (3) nhập lá hoặc đổi skill khiến chữ cũ có thể sai; (4) chủ game hỏi về màu hay cách viết. Không đợi chủ game nhắc, không làm từ trí nhớ. Sau khi gọi, đối chiếu việc đang làm với từng mục của skill rồi mới làm. Skill đổi hoặc chủ game dạy thêm điều gì về chữ/màu thì ghi NGAY vào `.claude/skills/chu-mo-ta/SKILL.md` và nếu là luật chung thì thêm 1 dòng ở đây trong cùng lượt.
+
 ## Tự dùng skill đúng lúc (chủ game 30/11)
 
 Chủ game không nhớ nổi thao tác bật skill. Skill có sẵn trong `.claude/skills`; đến trạng thái phù hợp thì TỰ gọi, không đợi nhắc: viết/sửa chữ mô tả, dòng tóm tắt, màu chữ → `chu-mo-ta`; dòng chảy → `flow`; ảnh khung/nút/ô/glow → `giao-dien`; hiệu ứng/video → `vfx`, `hoc-tu-video`; bể sáng → `be-sang`; xuất icon cho chủ game vẽ → `xuat-icon-skill`; chuyển cửa sổ → `chuyen-cua-so`; khung hướng dẫn/giới thiệu mới (AskBoard có tranh lá + chữ + Có/Không) → `khung-huong-dan`. Xong phiên cần gộp/đẩy lên `gop-cho-main` → `gop`; áp `main` (chỉ một phiên, khi chủ game nói "đủ commit, áp main") → `ap-main`; chủ game nói "XxYy" → đánh mã phiên theo `gop`.

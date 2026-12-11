@@ -17,7 +17,7 @@ export type SkillKind = "active" | "risk" | "spell" | "passive" | "note";
  * words (with their indented follow-on lines). Used when one heading holds several small skills, e.g. Khiên
  * Ân Huệ holds the blessings of the knight, the king and the queen.
  */
-export type SkillEntry = { name: string; kind: SkillKind; icon: string; head?: string; pick?: string[]; chain?: boolean; cycle?: boolean; bare?: boolean; slow?: boolean; buff?: boolean };
+export type SkillEntry = { name: string; kind: SkillKind; icon: string; head?: string; pick?: string[]; chain?: boolean; cycle?: boolean; bare?: boolean; slow?: boolean; buff?: boolean; quick?: boolean };
 export type SkillShown = SkillEntry & { text: string; keyword?: KeywordId };
 
 const A = (name: string, icon: string, head = name): SkillEntry => ({ name, kind: "active", icon, head });
@@ -37,6 +37,8 @@ const joined = (entry: SkillEntry): SkillEntry => ({ ...entry, chain: true });
 const spun = (entry: SkillEntry): SkillEntry => ({ ...entry, chain: true, cycle: true, bare: true });
 /** A slow skill: only on its owner's main round, never as a reaction. Its rim is the dark red one (chủ game 03/11). */
 const slow = (entry: SkillEntry): SkillEntry => ({ ...entry, slow: true });
+/** Skill siêu tốc (chủ game 11/12): viền trắng như khung phép siêu tốc. */
+const quick = (entry: SkillEntry): SkillEntry => ({ ...entry, quick: true });
 /** A buff skill (chủ game 21/11): siêu tốc ngoài giao tranh, nổ ngay ở lượt của mình; viền xanh lá như phép buff. */
 const buff = (entry: SkillEntry): SkillEntry => ({ ...entry, buff: true });
 /** Lưu ý: the lines of the card text that are notes for the whole skill set. */
@@ -98,7 +100,7 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   "than-gio": [slow(A("Nổi gió", "tornado"))],
   "vua-suong-mu": [A("Phủ sương mù", "poison-cloud")],
   "rong-doi-quy": [A("Hắc hoả", "hac-hoa")],
-  "nha-ao-thuat-bong-toi": [P("Hắc pháp sư", "witch-face"), A("Quả cầu bóng tối", "bolt-spell-cast")],
+  "nha-ao-thuat-bong-toi": [P("Hắc pháp sư", "witch-face"), A("Quả cầu bóng tối", "bolt-spell-cast"), A("Nghi thức", "swords-shield")],
   "nha-ao-thuat-hon-mang": [P("Phép thuật bóng tối tối thượng", "witch-face"), A("Liên hoàn hắc thuật", "bolt-spell-cast")],
   "dieu-long-nho": [P("Điểu long ấn", "dieu-long-an", "")],
   // Icon TẠM (03/12): mạng nhện mượn có sẵn, chờ chủ game vẽ icon riêng cho Rình rập.
@@ -143,7 +145,7 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   "thien-than-be-nho": [A("Tinh linh hộ mệnh", "tinh-linh-ho-menh"), S("Tinh linh bé nhỏ", "fairy")],
   "hiep-si-cua-vua": [P("Khiên", "checked-shield"), A("Kiếm", "attack-sword")],
   // Hiệp sĩ hộ vệ (chủ game 27/11): Lời thề, Khiên, Điều động. Icon dùng chung tạm: Lời thề = shaking-hands, Điều động = card-exchange (chủ game sẽ vẽ riêng).
-  "hiep-si-ho-ve": [P("Lời thề", "oath-swords"), P("Khiên", "checked-shield"), S("Điều động", "dieu-dong")],
+  "hiep-si-ho-ve": [P("Lời thề", "oath-swords"), P("Khiên", "checked-shield"), quick(S("Điều động", "dieu-dong"))],
   "hiep-si-cua-hau": [P("Khiên", "checked-shield"), A("Kiếm", "energy-sword")],
   "hiep-si-huyen-bi": [P("Khiên toàn năng", "magic-shield"), A("Tấn công", "sword-clash"), S("Phòng ngự", "shield-reflect"), A("Đàm phán", "shaking-hands")],
   // Harpie Lady (chủ game 21/11): Giảo hoạt đứng đầu, 4 kỹ năng giữ nguyên, Tiến hoá cuối cùng (chữ theo chữ lá chủ game viết).
@@ -310,4 +312,23 @@ export function bookSkill(cardId: string, label: string, text: string): SkillSho
   };
   const chip = MONSTER_CHIPS[cardId]?.find((item) => chipLabel(cardId, item.key).trim().toLowerCase() === label.trim().toLowerCase());
   return find(label) ?? (chip ? find(chip.label) : undefined);
+}
+
+/**
+ * Màu viền icon skill theo TỐC ĐỘ, cùng màu khung phép (`SPEED_TONES`, chủ game 11/12): chậm đỏ, buff xanh lá, siêu tốc trắng,
+ * còn lại (dùng được lúc phản ứng) hồng. Nội tại tím và Lưu ý vàng giữ như cũ. Trả về tên viền của `Rim`.
+ */
+export function skillRim(skill: { kind: string; slow?: boolean; buff?: boolean; quick?: boolean }): "slow" | "green" | "super" | "spell" | "passive" | "note" {
+  if (skill.kind === "passive") return "passive";
+  if (skill.kind === "note") return "note";
+  if (skill.slow) return "slow";
+  if (skill.buff) return "green";
+  if (skill.quick) return "super";
+  return "spell";
+}
+
+/** Lớp CSS thêm cho viền theo tốc độ: hồng (phản ứng) hoặc trắng (siêu tốc); chậm/buff/nội tại/lưu ý đã có lớp riêng. */
+export function rimClass(skill: { kind: string; slow?: boolean; buff?: boolean; quick?: boolean }): string {
+  const rim = skillRim(skill);
+  return rim === "spell" || rim === "super" ? ` is-rim-${rim}` : "";
 }

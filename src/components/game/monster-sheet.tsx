@@ -6,7 +6,7 @@ import { taggedFor } from "@/lib/card-tags";
 import { RowArrow, type SummonRow } from "@/components/game/row-arrow";
 import { SKILL_ICONS } from "@/lib/skill-icons";
 import { SKILL_ART } from "@/lib/skill-art-ids";
-import { skillCost, type SkillKind, type SkillShown } from "@/lib/skill-book";
+import { rimClass, skillCost, skillRim, type SkillKind, type SkillShown } from "@/lib/skill-book";
 import { SPELL_KINDS } from "@/lib/spell-kinds";
 import { tr } from "@/lib/i18n";
 import { useSwipe } from "@/lib/swipe";
@@ -131,10 +131,17 @@ export function GlyphDefs() {
         </linearGradient>
         <linearGradient id="rim3d-spell" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#ffe8f2" />
-          <stop offset="0.3" stopColor="#ff4f93" />
+          <stop offset="0.3" stopColor="#ff4fa6" />
           <stop offset="0.5" stopColor="#ffd9ea" />
           <stop offset="0.75" stopColor="#7a0c3c" />
           <stop offset="1" stopColor="#ff8ab8" />
+        </linearGradient>
+        <linearGradient id="rim3d-super" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="0.3" stopColor="#e9f3ff" />
+          <stop offset="0.5" stopColor="#ffffff" />
+          <stop offset="0.75" stopColor="#7d8da6" />
+          <stop offset="1" stopColor="#f4f9ff" />
         </linearGradient>
         <linearGradient id="rim3d-note" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#fff8d6" />
@@ -210,6 +217,7 @@ const CRYSTAL: Record<SheetTone, { top: string[]; low: string[]; glow: string }>
   purple: { top: ["#f6e8ff", "#d4a2ff", "#b46cff"], low: ["#9346f0", "#6a22c0", "#3a0a78"], glow: "#c88cff" },
   fuse: { top: ["#ffe6ff", "#f39cff", "#ee5bff"], low: ["#ff3a3a", "#c0101a", "#6a0008"], glow: "#ff6ad8" },
   mist: { top: ["#ffffff", "#eef3fb", "#d6dfeb"], low: ["#b9c4d4", "#8794a8", "#4d5868"], glow: "#eef4ff" },
+  pink: { top: ["#ffe6f2", "#ff9ccb", "#ff4fa6"], low: ["#e0287e", "#a4105a", "#5a0030"], glow: "#ff6ab8" },
 };
 
 /** A faceted crystal floating over a gold ring pedestal (simple 3D, after the owner's reference picture). */
@@ -425,14 +433,14 @@ export function MonsterSheet({
       <button
         key={`${item.skill.name}-${item.index}`}
         type="button"
-        className={`sk3d is-${skill.kind}${skill.slow ? " is-slow" : ""}${skill.buff ? " is-buff" : ""}${members ? " is-cycle" : ""}${on ? " on" : ""}`}
+        className={`sk3d is-${skill.kind}${skill.slow ? " is-slow" : ""}${skill.buff ? " is-buff" : ""}${rimClass(skill)}${members ? " is-cycle" : ""}${on ? " on" : ""}`}
         onClick={() => setPicked(members ? `s${members[(at + 1) % members.length].index}` : `s${index}`)}
       >
         <span className="sk3d-gem">
           <span className="sk3d-core">
             <SkillGlyph name={skill.icon} />
           </span>
-          <Rim kind={skill.slow ? "slow" : skill.buff ? "green" : skill.kind} />
+          <Rim kind={skillRim(skill)} />
           {members ? <b className="sk3d-count">{Math.max(at, 0) + 1}/{members.length}</b> : null}
         </span>
         <span className="sk3d-name">{tr(skill.name)}</span>
@@ -618,7 +626,7 @@ export function MonsterSheet({
               <ul className="msheet-brief">
                 {brief.map((line, at) => (
                   <li key={at}>
-                    <CopyText text={line} firstTitle={false} inked />
+                    <CopyText text={line} firstTitle={false} inked roles />
                   </li>
                 ))}
               </ul>
