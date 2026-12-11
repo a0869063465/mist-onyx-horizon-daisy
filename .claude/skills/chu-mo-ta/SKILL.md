@@ -138,3 +138,11 @@ Tên nhãn `{màu|chữ}` → màu → dùng cho:
 - Dòng tóm tắt (`pick-briefs.ts`, `icon-briefs.ts`) viết chữ TRƠN bằng tiếng Việt thường, KHÔNG cần gắn `{màu|chữ}`. Game tự tô: tên quái/phép/skill (`noticeParts` trong `painted.tsx`), chỉ số, số lượt (`sheet-ink.ts`), vai trò đối thủ/đồng minh/vị trí/hành động (`role-ink.ts`, bật bằng `roles` trên `CopyText`/`Painted` ở các bảng mức 1 và 2).
 - Muốn thêm cụm vai trò mới (thấy một chữ đáng ra có màu mà thiếu): thêm vào `ROLE_RULES` trong `src/components/game/role-ink.ts` (một dòng `rule("ink", "cụm|cụm")`), KHÔNG gắn nhãn tay từng lá. Nhãn tay `{màu|chữ}` vẫn dùng được và luôn thắng khi cụm đặc biệt.
 - Lá mới: viết dòng tóm tắt đúng tên lá/skill/phép như trong game (khớp từng chữ) để tên tự ăn màu; chụp bảng kiểm. Mức 3 (`card-tags.ts`) vẫn viết tay theo 5 bước ở trên.
+
+## Làm mức 1 và mức 2 thì LẤY MỨC 3 LÀM CHUẨN MÀU (chủ game 11/12)
+Mức 3 (`card-tags.ts` / `card-tags-data.ts`, bảng chi tiết của chính skill hay phép đó) là bản đã đọc hiểu và tô đúng vai trò. Mỗi lần viết hoặc sửa dòng mức 2 (`icon-briefs.ts`) hay mức 1 (`pick-briefs.ts`):
+1. Mở mức 3 của ĐÚNG skill/phép đó, liệt kê từng cụm đang có màu và vai trò (`{act|…}`, `{foe|…}`, `{place|…}`, `{spell|…}`, `{mdef|…}`...).
+2. Mỗi cụm của dòng mức 2/1 trùng nghĩa với một cụm ở mức 3 thì phải RA CÙNG MÀU. Kiểm bằng chụp bảng (xác nhận khi bấm skill, bảng chọn lá) đặt cạnh bảng chi tiết, hoặc đối chiếu lớp `ink-*`.
+3. Cụm nào mức 3 có màu mà mức 1/2 ra chữ trơn hoặc lệch màu: dòng tóm tắt dùng nhãn tay `{màu|chữ}` đúng màu mức 3 cho cụm đó, và nếu cụm đó là loại hay lặp ở nhiều lá thì thêm vào `ROLE_RULES` (`role-ink.ts`) để các lá sau tự có.
+4. Mức 3 sai hoặc thiếu thì sửa mức 3 trước (theo 5 bước ở trên), rồi mới tô lại mức 2 và 1.
+5. Báo trong câu trả lời: những cụm đã đối chiếu và cụm nào phải gắn nhãn tay.
