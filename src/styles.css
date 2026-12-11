@@ -16636,9 +16636,9 @@ html[data-flatfx] .star-blast { mix-blend-mode: screen; }
   display: block;
   width: 0.42em;
   height: 0.42em;
-  margin-bottom: -0.17em;
-  border-right: 0.1em solid currentColor;
-  border-bottom: 0.1em solid currentColor;
+  margin-bottom: 0.04em;
+  border-right: 0.16em solid currentColor;
+  border-bottom: 0.16em solid currentColor;
   transform: rotate(45deg);
 }
 .mark .gem-arrow.is-red { --arrow: #ff3b30; }
