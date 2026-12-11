@@ -17,6 +17,7 @@ import { blueStart, boardAspect, boardCut, boardRatio, byBoard, planCut, redEnd,
 import { fieldBindsFor } from "@/lib/field-chips";
 import { playCue, playHit, playLine, playPack, playUi, setSound, soundOn, unlockSound, type Cue } from "@/lib/sfx";
 import { loadDeck } from "@/lib/deck";
+import { plainName } from "@/lib/deck-filters";
 import { fxUrl, matchJobs } from "@/lib/preload";
 import { LoadScreen, type LoadFace } from "@/components/game/load-screen";
 import { MatchIntro, type IntroSide } from "@/components/game/match-intro";
@@ -1195,6 +1196,13 @@ function impLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: n
   if (!fieldMon(prev, hit.uid) || (hit.target && !fieldMon(prev, hit.target))) return null;
   const staged: Duel = { ...prev, step: "respond", hold: null, pending: hit.target ? { kind: "melee", attacker: hit.uid, defender: hit.target } : { kind: "face", attacker: hit.uid } };
   return attackLanding(staged, next, viewer, marks, true);
+}
+
+/** Tìm tên ở chế độ test: gõ không dấu thì bỏ dấu khi so ("rong" ra rồng, rỗng); gõ có dấu bất kỳ thì so đúng dấu ("rồng" chỉ ra rồng). */
+function testFindMatch(name: string, query: string): boolean {
+  const q = query.trim();
+  if (plainName(q) === q.toLocaleLowerCase("vi")) return plainName(name).includes(plainName(q));
+  return name.toLocaleLowerCase("vi").includes(q.toLocaleLowerCase("vi"));
 }
 
 /** Bề ngang khung video nổ của Kuriboh so với bề ngang một lá (khung nổ ra tới mép ở đỉnh nổ). */
@@ -5604,7 +5612,7 @@ function PlayPage() {
   const slimeUpkeepAsk = upkeepUnit?.cardId === "slime-hoi-sinh";
   const askUpkeep = Boolean(demonUpkeep || angelUpkeep || slimeUpkeepAsk);
   const testCards = (testKind === "monster" ? [...MONSTERS, ...FORMS].sort((a, b) => a.stars - b.stars || a.name.localeCompare(b.name, "vi")) : [...SPELLS, spellCard(KNIFE_CARD)!, spellCard(HEX_CARD)!, spellCard(HOOF_CARD)!].sort((a, b) => a.gems - b.gems || a.name.localeCompare(b.name, "vi"))).filter((card) =>
-    card.name.toLocaleLowerCase("vi").includes(testFind.trim().toLocaleLowerCase("vi")),
+    testFindMatch(card.name, testFind),
   );
   const otherSide = (viewer === 0 ? 1 : 0) as Side;
   // Luật 6 ô (Grok, chủ game 28/10 C3): quái hàng trước chặn đòn đánh / kỹ năng vào người chơi hoặc vào quái hàng sau.
