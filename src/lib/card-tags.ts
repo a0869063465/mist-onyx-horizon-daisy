@@ -114,7 +114,7 @@ TAGGED_SKILLS["Rồng dơi quỷ"] = {
     ],
   },
 };
-TAGGED_SKILLS["Nhà ảo thuật bóng tối"] = {
+TAGGED_SKILLS["Phù Thuỷ Áo Đen"] = {
   "Phép thuật bóng đêm": {
     lines: [
       "Mỗi đợt {skill|kỹ năng} {act|đánh dấu} một quái. {foe|Quái bị dấu} nhận {skill|sát thương phép} thì gánh thêm {skill|160% sát thương phép} lên dấu ấn rồi dấu bị {blood|huỷ}.",

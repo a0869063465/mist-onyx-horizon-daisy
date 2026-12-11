@@ -1394,6 +1394,7 @@ export const PENDING_NOTES: string[] = [
   "Cuồng quyền long thần hoàn: hồi 2 máu, ban 1 phòng ngự nếu đang bị thương, bị địch gây sát thương mà còn bị thương thì kích hoạt lại và cộng dồn. Chặn được 2 lần khi phòng ngự, ra đòn thì về dạng gốc.",
   "Mana mộ cần để lên sao đổi thành 1, 4, 5, 4, 4, 4, 4 (sao 2 và sao 4 cần 4 thay vì 5).",
   "Sửa lỗi: quái gắn Sừng lôi phá khi chọn tấn công thì quái địch hợp lệ không sáng lên.",
+  "Nhà ảo thuật bóng tối đổi tên thành Phù Thuỷ Áo Đen. Linh hồn bất diệt giờ giống hệt Trái tim của thiên sứ: siêu tốc 1 mana, dùng cho mọi quái thú đồng minh.",
 ];
 
 function remarkOf(notes: string[]) {

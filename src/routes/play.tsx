@@ -1646,7 +1646,7 @@ function slowUsable(id: string, duel: Duel, viewer: Side) {
   if (id === EYE_CARD) return eyeReady(duel, viewer);
   // Hắc thuật ma trận (chủ game 08/12): phép ngoài giao tranh, chỉ lượt chính của mình, không chuỗi.
   if (id === HEX_CARD) return duel.step === "main" && duel.turn === viewer && !duel.hold && !duel.pending && !duel.hexAsk;
-  // Màn che phù thuỷ: Nhà ảo thuật bóng tối ở mộ thì là phép ngoài giao tranh, lấy nó lên tay.
+  // Màn che phù thuỷ: Phù Thuỷ Áo Đen ở mộ thì là phép ngoài giao tranh, lấy nó lên tay.
   if (id === VEIL_CARD) return veilReady(duel, viewer);
   if (id === "sung-loi-pha") return attackRound(duel) === viewer && you.field.some((mon) => mon && hornFit(mon.cardId));
   if (id === "ke-dao-mo") return canTargetFoe(duel) && digChoices(duel, viewer).length > 0;
@@ -1671,7 +1671,7 @@ function slowUsable(id: string, duel: Duel, viewer: Side) {
   if (id === "sam-set-tan-the") return open && foes;
   // Tẩy não (chủ game 06/12): chỉ sáng khi có quái đối thủ đủ mana và còn chỗ cùng hàng.
   if (id === MIND_CARD) return mindReady(duel, viewer);
-  // Ngàn đao (chủ game 07/12): chỉ sáng khi Nhà ảo thuật bóng tối còn sống trên sân.
+  // Ngàn đao (chủ game 07/12): chỉ sáng khi Phù Thuỷ Áo Đen còn sống trên sân.
   if (id === KNIFE_CARD) return open && knifeReady(duel, viewer);
   if (id === "phan-nguyen") return open && foes && you.field.some((mon) => mon && harmShift(mon));
   if (id === SPIRIT_CARD) return spiritReady(duel, viewer);
@@ -2414,7 +2414,7 @@ function PlayPage() {
   /** Lá ác ma vừa ký khế ước chớp sáng một lần trên tay (chủ game 08/12). */
   const [pactFlash, setPactFlash] = useState(false);
   const [transformAsk, setTransformAsk] = useState<{ index: number } | null>(null);
-  /** Nghi thức của Nhà ảo thuật bóng tối (chủ game 04/12): bảng chọn 2 quái 1–3 sao để hiến tế. */
+  /** Nghi thức của Phù Thuỷ Áo Đen (chủ game 04/12): bảng chọn 2 quái 1–3 sao để hiến tế. */
   const [chaosAsk, setChaosAsk] = useState<{ uid: string } | null>(null);
   /** Hiến tế của Hắc ám kỵ sĩ Gaia qua Vùng hỗn mang (chủ game 08/12): đang chọn quái 1 sao trên tay để hiến. */
   const [vowFeedAsk, setVowFeedAsk] = useState(false);
@@ -5806,7 +5806,7 @@ function PlayPage() {
     }
     if (id === VEIL_CARD) {
       if (!veilReady(duel, viewer)) {
-        holdNotice(duel.step === "respond" ? "Màn che phù thuỷ chỉ phát động khi quái địch tấn công bạn, cần đủ sao và ô trống, và Nhà ảo thuật bóng tối phải ở trên tay hoặc trong xấp bài." : "Màn che phù thuỷ chỉ dùng ở lượt chính khi Nhà ảo thuật bóng tối đang ở mộ.");
+        holdNotice(duel.step === "respond" ? "Màn che phù thuỷ chỉ phát động khi quái địch tấn công bạn, cần đủ sao và ô trống, và Phù Thuỷ Áo Đen phải ở trên tay hoặc trong xấp bài." : "Màn che phù thuỷ chỉ dùng ở lượt chính khi Phù Thuỷ Áo Đen đang ở mộ.");
         return;
       }
       apply(castSpell(duel, index, null));
@@ -5992,7 +5992,7 @@ function PlayPage() {
     const id = duel.players[viewer].hand[index] ?? SPRING;
     const picks = springPicks(duel, viewer, id);
     if (picks.length === 0) {
-      holdNotice(isTome(id) ? "Chưa có quái thú đồng minh nào có kỹ năng gây sát thương." : id === SOUL_CARD ? "Nhà ảo thuật bóng tối chưa có trên sân." : "Chưa có quái thú đồng minh nào trên sân.");
+      holdNotice(isTome(id) ? "Chưa có quái thú đồng minh nào có kỹ năng gây sát thương." : "Chưa có quái thú đồng minh nào trên sân.");
       return;
     }
     if (picks.length === 1) {
@@ -6001,7 +6001,7 @@ function PlayPage() {
     }
     const card = spellCard(id);
     // Chữ chủ game đọc cho từng lá; "và chuyển sang…" tách thành dòng riêng như bảng tóm tắt.
-    const lines = id === DEAL_CARD ? ["Chọn 1 quái thú đồng minh để hy sinh.", "Và rút 2 lá bài."] : id === SOUL_CARD ? ["Chọn Nhà ảo thuật bóng tối để hồi máu.", "Và chuyển sang trạng thái bất khả xâm phạm."] : id === HEART_CARD ? ["Chọn 1 quái thú đồng minh để hồi máu.", "Và chuyển sang trạng thái bất khả xâm phạm."] : isTome(id) ? ["Chọn 1 quái thú đồng minh để tăng sát thương phép cho kỹ năng gây sát thương kế tiếp."] : ["Chọn 1 quái thú đồng minh để hồi máu."];
+    const lines = id === DEAL_CARD ? ["Chọn 1 quái thú đồng minh để hy sinh.", "Và rút 2 lá bài."] : id === SOUL_CARD || id === HEART_CARD ? ["Chọn 1 quái thú đồng minh để hồi máu.", "Và chuyển sang trạng thái bất khả xâm phạm."] : isTome(id) ? ["Chọn 1 quái thú đồng minh để tăng sát thương phép cho kỹ năng gây sát thương kế tiếp."] : ["Chọn 1 quái thú đồng minh để hồi máu."];
     const go = () => {
       setAim({ kind: "spell", index, spellId: id });
     };

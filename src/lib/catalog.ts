@@ -738,7 +738,7 @@ export const MONSTERS: MonsterCard[] = [
   },
   {
     "id": "nha-ao-thuat-bong-toi",
-    "name": "Nhà ảo thuật bóng tối",
+    "name": "Phù Thuỷ Áo Đen",
     "stars": 6,
     "gems": 0,
     "skill": "__**Hắc pháp sư**__\nKhi được triệu hồi, tạo ra 2 lá phép của hắc pháp sư ngẫu nhiên trên tay, sẽ đổi lại ngẫu nhiên hoặc trao lại 2 lá khác sau 2 lượt.\nMỗi khi người chơi dùng phép sẽ tạo ấn chú hắc thuật lên quái mạnh nhất phe địch. (Những ấn chú tiếp theo sẽ khắc lên những quái còn lại)\nQuái có ấn dính sát thương phép bóng tối thì gánh thêm 60% sát thương, và huỷ ấn.\n\n__**Quả cầu bóng tối**__\nTiêu hao 1 mana, gây 5 sát thương phép lên 1 mục tiêu. Nếu bị kháng phép chặn hết thì thủ phép của quái đó về 0 trong 5 lượt. Sát thương vào quái thì chủ của nó chịu tương tự.\n\n__**Nghi thức**__\nHiến tế 2 quái 1–2★ ở sân hoặc tay (ít nhất 1 quái 1★). Nhà ảo thuật rời sân và được thay bằng lá Vùng hỗn mang. Đếm từ 6 về 0 theo lượt.\n- Khi đối phương triệu hồi, hoặc sau đòn của quái đầu tiên, có thể hiến tế quái 1–2★ để dùng Liên hoàn hắc thuật lên 1 quái địch lúc vào sân.\n- Hết số thì triệu hồi Nhà ảo thuật hỗn mang, và Vùng hỗn mang mất.",
@@ -1616,7 +1616,7 @@ export const SPELLS: SpellCard[] = [
     "id": "man-che-phu-thuy",
     "name": "Màn che phù thuỷ",
     "gems": 1,
-    "effect": "Phép 1 mana\nKích hoạt khi người chơi bị tấn công. Triệu hồi Nhà ảo thuật bóng tối từ trên tay hoặc trong xấp bài ra sân, lập tức tấn công quái thú đó bằng quả cầu hắc thuật.\nNếu Nhà ảo thuật bóng tối đang ở dưới mộ, dùng lá bài này như phép ngoài giao tranh, lấy nó lại lên tay.\nLưu ý: cần đủ sao để triệu hồi Nhà ảo thuật bóng tối.",
+    "effect": "Phép 1 mana\nKích hoạt khi người chơi bị tấn công. Triệu hồi Phù Thuỷ Áo Đen từ trên tay hoặc trong xấp bài ra sân, lập tức tấn công quái thú đó bằng quả cầu hắc thuật.\nNếu Phù Thuỷ Áo Đen đang ở dưới mộ, dùng lá bài này như phép ngoài giao tranh, lấy nó lại lên tay.\nLưu ý: cần đủ sao để triệu hồi Phù Thuỷ Áo Đen.",
     "picture": "spell:man-che-phu-thuy"
   },
   {
@@ -1794,16 +1794,16 @@ export function stripSpeedHead(effect: string | undefined): string {
 }
 for (const card of [...SPELLS, ...WILE_SPELLS, ...DRAGON_SPELLS, ...GATE_SPELLS]) card.effect = stripSpeedHead(card.effect);
 
-/** Ngàn đao (chủ game 07/12): lá ngoài bộ, do Nhà ảo thuật bóng tối tạo, chỉ nó dùng. Cách tạo chủ game sẽ gửi sau. Chữ = chữ chủ game. */
+/** Ngàn đao (chủ game 07/12): lá ngoài bộ, do Phù Thuỷ Áo Đen tạo, chỉ nó dùng. Cách tạo chủ game sẽ gửi sau. Chữ = chữ chủ game. */
 export const KNIFE_CARD = "ngan-dao";
 const KNIFE_SPELLS: SpellCard[] = [
   { id: KNIFE_CARD, name: "Ngàn lưỡi dao", gems: 1, effect: "Phép chậm 1 mana\nGây 6 sát thương chuẩn lên 1 quái thú", picture: "spell:ngan-dao" },
-  // Linh hồn bất diệt (chủ game 08/12): như Trái tim của thiên sứ, chỉ dùng lên Nhà ảo thuật bóng tối; do Hắc pháp sư tạo. Chữ = chữ chủ game duyệt.
-  { id: "linh-hon-bat-diet", name: "Linh hồn bất diệt", gems: 0, effect: "Siêu tốc 0 mana\nGiải trừ mọi khống chế và trạng thái bất lợi, hồi đầy máu cho Nhà ảo thuật bóng tối.\nNếu Nhà ảo thuật bóng tối đang bị nhắm đến, ban khả năng \"Bất khả xâm phạm\" cho nó, đến khi kết thúc hàng chờ.", picture: "spell:linh-hon-bat-diet" },
+  // Linh hồn bất diệt (chủ game 11/12): y hệt Trái tim của thiên sứ (1 mana, mọi quái); do Hắc pháp sư tạo. Chữ = chữ chủ game duyệt.
+  { id: "linh-hon-bat-diet", name: "Linh hồn bất diệt", gems: 1, effect: "Siêu tốc 1 mana\nGiải trừ mọi khống chế và trạng thái bất lợi, hồi đầy máu cho mục tiêu.\nNếu mục tiêu đang bị nhắm đến, ban khả năng \"Bất khả xâm phạm\" cho nó, đến khi kết thúc hàng chờ.", picture: "spell:linh-hon-bat-diet" },
 ];
 for (const card of KNIFE_SPELLS) card.effect = stripSpeedHead(card.effect);
 
-/** Hắc thuật ma trận (chủ game 08/12): lá ngoài bộ, do Hắc pháp sư của Nhà ảo thuật bóng tối tạo. Chữ = chữ chủ game. */
+/** Hắc thuật ma trận (chủ game 08/12): lá ngoài bộ, do Hắc pháp sư của Phù Thuỷ Áo Đen tạo. Chữ = chữ chủ game. */
 export const HEX_CARD = "hac-thuat-ma-tran";
 const HEX_SPELLS: SpellCard[] = [
   { id: HEX_CARD, name: "Hắc thuật ma trận", gems: 1, effect: "Phép ngoài giao tranh 1 mana\nChọn 1 ma pháp lên tay. Đồng thời xoá 1 lá bài mạnh nhất trên tay đối thủ.\n\nLưu ý: Chọn 1 trong tối đa 6 phép lấy ngẫu nhiên trong bộ.\nLá mạnh nhất có thể cả phép hoặc quái.", picture: "spell:hac-thuat-ma-tran" },
