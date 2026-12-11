@@ -1394,10 +1394,6 @@ export const PENDING_NOTES: string[] = [
   "Cuồng quyền long thần hoàn: hồi 2 máu, ban 1 phòng ngự nếu đang bị thương, bị địch gây sát thương mà còn bị thương thì kích hoạt lại và cộng dồn. Chặn được 2 lần khi phòng ngự, ra đòn thì về dạng gốc.",
   "Mana mộ cần để lên sao đổi thành 1, 4, 5, 4, 4, 4, 4 (sao 2 và sao 4 cần 4 thay vì 5).",
   "Sửa lỗi: quái gắn Sừng lôi phá khi chọn tấn công thì quái địch hợp lệ không sáng lên.",
-  "Sửa lỗi: bấm lá Vó ngựa huỷ diệt ở lượt chính rồi bấm Dùng phép không chạy. Giờ hiện chọn quái địch để Hắc ám kỵ sĩ Gaia tấn công.",
-  "Nút OK chỉ hiện khi chuỗi lựa chọn của bạn đã đủ. Đang chọn mục tiêu hoặc chọn dở thì nút ẩn đi, không còn bấm nhầm làm huỷ cả chuỗi. Chọn đủ là nút hiện ngay để xác nhận.",
-  "Lá được tạo thẳng lên tay (Vó ngựa huỷ diệt, lá do Hắc pháp sư tạo, lá tạo ra sau này) đều hiện giữa màn rồi bay về tay như lúc rút bài. Sangan lấy 2 lá trong bộ lên tay cũng hiện đủ cả 2 lá.",
-  "Hắc ám kỵ sĩ Gaia dùng Vó ngựa huỷ diệt thì đứng yên, không lao vào đối thủ, quái địch chỉ bị hạ.",
 ];
 
 function remarkOf(notes: string[]) {
