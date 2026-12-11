@@ -148,9 +148,10 @@ Mức 3 (`card-tags.ts` / `card-tags-data.ts`, bảng chi tiết của chính sk
 5. Báo trong câu trả lời: những cụm đã đối chiếu và cụm nào phải gắn nhãn tay.
 
 ## Tô theo NGỮ CẢNH: phe địch hay phe mình (chủ game 11/12)
-- Tên skill luôn màu hồng (mọi skill, không chỉ skill của lá phép). Tường thành và môi trường KHÔNG dùng hồng: tường thành nâu cát (`place`); màu riêng cho môi trường chờ chủ game chốt (xanh lá hoặc nâu cát, phải khác tên skill).
+- Tên skill luôn màu hồng (mọi skill, không chỉ skill của lá phép). Tường thành và môi trường KHÔNG dùng hồng: tường thành nâu cát (`place`); môi trường nâu cát ĐẬM khác tông (`env`, `#b07a45`, chủ game chốt 11/12). Tên skill quái tự ra hồng (`skname`, `#ff4f93`).
 - Không tô theo từ đơn lẻ. Đọc cả câu, suy ra đối tượng đứng phía nào rồi mới tô:
   - Đối tượng nhận tác dụng CÓ LỢI (buff, hồi máu, bảo vệ) là phe mình (`ally`, xanh lá).
   - Đối tượng đang bị NHẮM gây hại (sát thương, khống chế, bất lợi) từ phía người dùng là phe địch (`foe`, đỏ). Ví dụ "quái đó", "mục tiêu", "chủ của nó" trong skill gây hại.
   - Chủ thể skill thì theo chủ lá; bị đối thủ dùng lên mình thì đảo lại.
+- CODE ĐÃ TỰ LÀM (role-ink.ts, 11/12): mỗi câu có từ gây hại (`HARM`) mà không có từ có lợi (`HELP`) thì đối tượng trơn (`TARGET`: mục tiêu, quái đó, chủ của nó, lên/vào quái…) ra `foe`; ngược lại ra `ally`; câu có cả hai thì để trơn. Thiếu từ thì thêm vào 3 danh sách đó.
 - Khi viết mức 3/2/1: gắn nhãn tay `{foe|…}` hoặc `{ally|…}` theo suy luận này. Chỗ nào mơ hồ thì hỏi chủ game, không đoán.

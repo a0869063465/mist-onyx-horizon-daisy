@@ -16479,6 +16479,9 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 :is(.act-note, .msheet-brief) b.ink-act { color: #ffd43b; }
 :is(.act-note, .msheet-brief) b.ink-ally { color: #22b04f; }
 :is(.act-note, .msheet-brief) b.ink-place { color: #d9a86c; }
+/* Môi trường nâu cát khác tông tường thành; tên skill luôn hồng (chủ game 11/12). */
+:is(.act-note, .msheet-brief) b.ink-env { color: #b07a45; }
+:is(.act-note, .msheet-brief) b.ink-skname { color: #ff4f93; }
 /* Chữ lá tô theo vai trò (src/lib/card-tags.ts, màu lấy từ sổ duyệt chữ lá). */
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-mon { color: #ff8a00; }
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-hide { color: #9a9a9a; }
@@ -16504,6 +16507,8 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-act { color: #ffd43b; }
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-ally { color: #22b04f; }
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-place { color: #d9a86c; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-env { color: #b07a45; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-skname { color: #ff4f93; }
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b[class*="ink-t-"] { font-weight: 700; }
 
 /* Bố cục chữ lá tô theo vai trò: như sổ duyệt (chữ trắng, mỗi câu một dòng có chấm thoi vàng, Lưu ý ở khung riêng). */

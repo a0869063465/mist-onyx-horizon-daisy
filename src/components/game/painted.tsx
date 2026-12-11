@@ -20,7 +20,7 @@ const LABEL_INKS = new Set([
   "mon", "spell", "skill", "atk", "phys", "ward", "tru", "mana", "mag", "hide", "fuse", "star1", "star2", "star3", "star4",
   "sheet-turn", "sheet-blood", "sheet-atk", "sheet-def", "sheet-mdef", "sheet-guard", "sheet-mute", "sheet-hp", "sheet-evo", "sheet-boost", "sheet-clean",
   // Màu vai trò của chữ lá mức 3 (src/lib/card-tags.ts), để dòng tóm tắt mức 1 và 2 tô cùng màu.
-  "turn", "def", "mdef", "hp", "evo", "blood", "clean", "mute", "act", "ally", "place", "foe",
+  "turn", "def", "mdef", "hp", "evo", "blood", "clean", "mute", "act", "ally", "place", "foe", "env", "skname",
 ]);
 
 const NOTICE_RULES: Array<{ text: string; ink: Ink }> = [];
