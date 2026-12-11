@@ -297,8 +297,8 @@ Object.assign((TAGGED_SKILLS["Tê giáp phi thú"] ??= {}), {
 Object.assign((TAGGED_SKILLS["Slime hồi sinh"] ??= {}), {
   "Thế mạng": {
     lines: [
-      "{act|Nội tại}: Nó có thể {act|chặn thay} cho {ally|bất kỳ mục tiêu nào}, kể cả quái {place|hàng trước}.",
-      "{act|Nội tại}: {turn|Mỗi đầu lượt} của bạn, bạn phải {act|trả} số {mana|mana} để duy trì tiếp nó {place|trên sân} bằng với số lần mà nó đã {act|hồi sinh} trước đó.",
+      "{skill|Nội tại}: Nó có thể {act|chặn thay} cho {ally|bất kỳ mục tiêu nào}, kể cả quái {place|hàng trước}.",
+      "{skill|Nội tại}: {turn|Mỗi đầu lượt} của bạn, bạn phải {act|trả} số {mana|mana} để duy trì tiếp nó {place|trên sân} bằng với số lần mà nó đã {act|hồi sinh} trước đó.",
     ],
   },
 });
@@ -312,7 +312,7 @@ Object.assign((TAGGED_SKILLS["Hiệp sĩ huyền bí"] ??= {}), {
   "Phòng ngự": {
     lines: [
       "{act|Tiêu hao} {mana|1 mana}, {act|đỡ đòn} cho {ally|đồng minh} hoặc {ally|người chơi}.",
-      "{act|Phản lại} {phys|60% sát thương} khiên nuốt cho lần lá chắn bị vỡ kế tiếp.",
+      "{act|Phản lại} {skill|60% sát thương} khiên nuốt cho lần lá chắn bị vỡ kế tiếp.",
       "Khi chủ động làm {act|vỡ khiên} trong giao tranh, {act|phản} sát thương đã tích luỹ vào {foe|kẻ đối đầu}.",
       "Khiên bị vỡ đó sẽ {act|hồi} {turn|ở cuối lượt}.",
     ],
@@ -342,7 +342,7 @@ Object.assign(TAGGED_EXTRA_SPELLS, {
   "Núi": { lines: ["{mon|Chim chóc} và {mon|rồng} {turn|tăng thêm 1 sát thương kỹ năng}."] },
   "Rừng rậm": { lines: ["{mon|Thú rừng} và {mon|côn trùng} {hp|tăng 2 máu tối đa}."] },
   "Bóng tối": {
-    lines: ["Khi {mon|quái thú bóng tối} {act|gây sát thương} lên {foe|quái thú đối phương}, với mỗi quái thú chịu đòn, {foe|người chơi đối phương} sẽ nhận thêm {blood|1 sát thương}.", "{act|Nhân đôi} với sát thương trên 5."],
+    lines: ["Khi {mon|quái thú bóng tối} {act|gây sát thương} lên {foe|quái thú đối phương}, với mỗi quái thú chịu đòn, {foe|người chơi đối phương} sẽ nhận thêm {skill|1 sát thương}.", "{act|Nhân đôi} với {skill|sát thương trên 5}."],
   },
   "Cứ địa máy móc": {
     lines: ["Trang bị cho {mon|quái thú máy móc} {ally|đồng minh} {def|Áo giáp 2 Thủ} trước các đòn {phys|tấn công vật lý}."],
@@ -357,7 +357,7 @@ Object.assign(TAGGED_EXTRA_SPELLS, {
   "Núi dung nham": {
     lines: [
       "Bắt đầu từ {turn|lượt thứ 2}, {turn|mỗi khi bắt đầu lượt đấu}, dựa {star4|số sao} của ngươi, {act|gây ngẫu nhiên} bấy nhiêu {skill|sát thương phép} lên các mục tiêu ngẫu nhiên {place|trên sân đấu}.",
-      "{mon|Quái thú hệ lửa} nhận sát thương sẽ nhận được {turn|1 cộng dồn}: {turn|+1 công} và {skill|+1 sát thương phép} cho đòn tấn công kế tiếp.",
+      "{mon|Quái thú hệ lửa} {act|nhận sát thương} sẽ nhận được {turn|1 cộng dồn}: {turn|+1 công} và {skill|+1 sát thương phép} cho đòn tấn công kế tiếp.",
       "Nếu trúng vào ngươi, thì tất cả {mon|quái lửa} {place|trên sân} đều nhận được {turn|1 cộng dồn}.",
     ],
     notes: ["Kể cả người chơi.", "Có thể trùng mục tiêu.", "Cộng dồn có thể để qua nhiều lượt."],
@@ -373,8 +373,8 @@ Object.assign(TAGGED_EXTRA_SPELLS, {
   },
   "Tẩy não": {
     lines: [
-      "{act|Tiêu hao} {mana|1 mana}, {act|tẩy não} {foe|1 quái thú dưới 4 sao} {place|trên sân} của {foe|đối thủ} về {place|phe sân phe mình} {turn|trong 1 lượt}.",
-      "{foe|Quái thú 4 sao} trở lên phải trả thêm {mana|1 mana} cho mỗi sao, những quái thú cấp cao đó không thể dùng làm {act|nguyên liệu hiến tế} hay {act|dung hợp} để triệu hồi 1 quái khác.",
+      "{act|Tiêu hao} {mana|1 mana}, {act|tẩy não} {foe|1 quái thú} {star3|dưới 4 sao} {place|trên sân} của {foe|đối thủ} về {place|phe sân phe mình} {turn|trong 1 lượt}.",
+      "{star4|Quái thú 4 sao trở lên} phải trả thêm {mana|1 mana} cho mỗi sao, những quái thú cấp cao đó không thể dùng làm {act|nguyên liệu hiến tế} hay {act|dung hợp} để triệu hồi 1 quái khác.",
     ],
     notes: ["Nếu đã hết chỗ hàng trên hoặc dưới vị trí quái đó đang đứng thì không dùng được."],
   },
