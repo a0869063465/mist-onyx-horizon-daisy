@@ -266,6 +266,115 @@ const TAGGED_EXTRA_SPELLS: Record<string, TaggedSkill> = {
   },
 };
 
+/** Lá còn thiếu chữ chi tiết mức 3 (11/12): gắn nhãn màu lên ĐÚNG chữ trong catalog, không viết thêm; ngoặc đơn đã xuống `notes`. */
+Object.assign((TAGGED_SKILLS["Thần gió"] ??= {}), {
+  "Nổi gió": {
+    lines: ["{act|Tiêu hao} {mana|1 mana}, {act|thổi} {place|1 lá tường thành} hoặc {foe|1 quái thú} {place|về bộ bài} {foe|đối phương}, {foe|đối thủ} được {act|rút} 1 lá bài."],
+  },
+});
+Object.assign((TAGGED_SKILLS["Vua sương mù"] ??= {}), {
+  "Phủ sương mù": {
+    lines: ["{act|Tiêu hao} {mana|1 mana}, để {act|đổi} {ally|1 lá bài đồng minh} {place|trên sân}, với {act|1 lá bài} có {hp|chỉ số máu chênh lệch không quá 2 đơn vị} {place|trong bộ bài} {act|về sân} ở trạng thái {hide|úp}.", "{act|Lựa chọn} từ {act|2 lá}."],
+  },
+});
+Object.assign((TAGGED_SKILLS["Mầm non thành tinh"] ??= {}), {
+  "Con mồi": {
+    lines: [
+      "Bản thân nó khi {act|được triệu hồi} {turn|không tính vào lượt chung}.",
+      "Mỗi một {ally|quái thú đồng minh} {act|triệu hồi} sau nó, {act|ra đòn} lên nó, {ally|hồi} {mana|1 mana} và {act|rút} 1 lá bài, {act|kích hoạt} hiệu ứng tương tác với con mồi của {mon|quái thú} đó nếu có.",
+    ],
+  },
+});
+Object.assign((TAGGED_SKILLS["Tê giáp phi thú"] ??= {}), {
+  "Giáp thép": {
+    lines: [
+      "Khi bị {foe|1 flow sát thương} nhắm vào, tự động {act|tiêu hao} {mana|1 mana} của {ally|chủ nhân} để cộng {def|2 điểm phòng ngự} và {hp|2 máu} {turn|đến hết lượt}.",
+      "Nếu còn sống, {act|nhận lại} {mana|mana} đó.",
+    ],
+  },
+  "Phi thú": { lines: ["Có thể {act|bay đến đỡ đòn} cho {ally|bất kỳ quái đồng minh nào}."] },
+});
+Object.assign((TAGGED_SKILLS["Slime hồi sinh"] ??= {}), {
+  "Thế mạng": {
+    lines: [
+      "{act|Nội tại}: Nó có thể {act|chặn thay} cho {ally|bất kỳ mục tiêu nào}, kể cả quái {place|hàng trước}.",
+      "{act|Nội tại}: {turn|Mỗi đầu lượt} của bạn, bạn phải {act|trả} số {mana|mana} để duy trì tiếp nó {place|trên sân} bằng với số lần mà nó đã {act|hồi sinh} trước đó.",
+    ],
+  },
+});
+Object.assign((TAGGED_SKILLS["Hiệp sĩ huyền bí"] ??= {}), {
+  "Khiên toàn năng": {
+    lines: ["Luôn có {phys|lá chắn vật lý} và {ward|lá chắn phép} {turn|vĩnh viễn}.", "Và có {hp|2 máu ảo} trước mọi đòn sát thương."],
+  },
+  "Tấn công": {
+    lines: ["{act|Tiêu hao} {mana|1 mana}.", "Mỗi {atk|đòn đánh thường} chủ động {act|chém 2 phát} cùng một mục tiêu.", "Nhát 2 {turn|+5 công}."],
+  },
+  "Phòng ngự": {
+    lines: [
+      "{act|Tiêu hao} {mana|1 mana}, {act|đỡ đòn} cho {ally|đồng minh} hoặc {ally|người chơi}.",
+      "{act|Phản lại} {phys|60% sát thương} khiên nuốt cho lần lá chắn bị vỡ kế tiếp.",
+      "Khi chủ động làm {act|vỡ khiên} trong giao tranh, {act|phản} sát thương đã tích luỹ vào {foe|kẻ đối đầu}.",
+      "Khiên bị vỡ đó sẽ {act|hồi} {turn|ở cuối lượt}.",
+    ],
+  },
+  "Đàm phán": {
+    lines: [
+      "{act|Tiêu hao} {mana|2 mana} khi {foe|đối phương} có ít nhất {foe|1 quái}.",
+      "{act|Chọn} {ally|người chơi} hoặc quái khác để {act|chịu đòn}, {foe|đối thủ} chọn quái {act|ra đòn}.",
+      "Tiếp tục: {foe|đối thủ} chọn quái {act|chịu đòn}, mình chọn {foe|kẻ ra đòn}. {act|Phản ứng} không tốn {mana|mana}.",
+    ],
+    notes: ["Quái tham gia không mất trạng thái có lợi và không tính là đã hành động."],
+  },
+});
+Object.assign(TAGGED_EXTRA_SPELLS, {
+  "Biển sâu": { lines: ["{place|Lá môi trường}. {act|Tự nằm} {place|trên sân} khi vào game, mỗi bộ một lá.", "{mon|Quái biển} của bạn {hide|ẩn chỉ số} với {foe|đối thủ}. Bạn vẫn thấy.", "Khi bạn {act|triệu hồi} và {turn|khi bắt đầu lượt} của bạn, các quái đang ẩn bị {act|xáo ô}."] },
+  "Thảo nguyên": { lines: ["Nếu một {mon|chiến binh} {ally|đồng minh} tham gia giao tranh, {hp|hồi cho hắn 1 máu} {turn|vào cuối lượt đó}."] },
+  "Đất đá": { lines: ["Nếu {ally|1 đồng minh} {mon|hệ đất đá} tham gia giao tranh, {turn|tăng công} bằng với {def|40% điểm tổng phòng ngự} hiện có."] },
+  "Núi": { lines: ["{mon|Chim chóc} và {mon|rồng} {turn|tăng thêm 1 sát thương kỹ năng}."] },
+  "Rừng rậm": { lines: ["{mon|Thú rừng} và {mon|côn trùng} {hp|tăng 2 máu tối đa}."] },
+  "Bóng tối": {
+    lines: ["Khi {mon|quái thú bóng tối} {act|gây sát thương} lên {foe|quái thú đối phương}, với mỗi quái thú chịu đòn, {foe|người chơi đối phương} sẽ nhận thêm {blood|1 sát thương}.", "{act|Nhân đôi} với sát thương trên 5."],
+  },
+  "Cứ địa máy móc": {
+    lines: ["Trang bị cho {mon|quái thú máy móc} {ally|đồng minh} {def|Áo giáp 2 Thủ} trước các đòn {phys|tấn công vật lý}."],
+    notes: ["Cần 2 công trở lên để đánh vỡ áo giáp."],
+  },
+  "Thánh địa thiên sứ": {
+    lines: [
+      "{foe|Đối thủ} không thể {atk|tấn công} {mon|quái thú thiên sứ}, và {mon|các thuật sư} của ta, trước khi {atk|tấn công} toàn bộ {mon|quái thú khác} {place|trên sân}, hoặc các {mon|chiến binh thiên sứ} khác.",
+      "Khi {mon|quái thú chiến binh thiên sứ} của ta {atk|tấn công} vào {foe|người chơi} và {foe|quái thú đối phương}, {hp|hồi 1 máu} cho {ally|người chơi}.",
+    ],
+  },
+  "Núi dung nham": {
+    lines: [
+      "Bắt đầu từ {turn|lượt thứ 2}, {turn|mỗi khi bắt đầu lượt đấu}, dựa {star4|số sao} của ngươi, {act|gây ngẫu nhiên} bấy nhiêu {skill|sát thương phép} lên các mục tiêu ngẫu nhiên {place|trên sân đấu}.",
+      "{mon|Quái thú hệ lửa} nhận sát thương sẽ nhận được {turn|1 cộng dồn}: {turn|+1 công} và {skill|+1 sát thương phép} cho đòn tấn công kế tiếp.",
+      "Nếu trúng vào ngươi, thì tất cả {mon|quái lửa} {place|trên sân} đều nhận được {turn|1 cộng dồn}.",
+    ],
+    notes: ["Kể cả người chơi.", "Có thể trùng mục tiêu.", "Cộng dồn có thể để qua nhiều lượt."],
+  },
+  "Linh thể": { lines: ["{act|Dùng} linh hồn của {ally|1 quái thú đồng minh}, {act|gây} {tru|5 sát thương chuẩn} lên {foe|1 quái địch} bất kỳ."] },
+  "Giao kèo với ác quỷ": { lines: ["{act|Hy sinh} {ally|1 quái thú đồng minh} để {act|rút} 2 lá bài."] },
+  "Màn che phù thuỷ": {
+    lines: [
+      "{act|Kích hoạt} khi {ally|người chơi} bị {atk|tấn công}. {act|Triệu hồi} {mon|Phù Thuỷ Áo Đen} từ {place|trên tay} hoặc {place|trong xấp bài} ra sân, lập tức {atk|tấn công} {foe|quái thú đó} bằng {spell|quả cầu hắc thuật}.",
+      "Nếu {mon|Phù Thuỷ Áo Đen} đang ở {place|dưới mộ}, dùng lá bài này như {spell|phép ngoài giao tranh}, {act|lấy} nó lại {place|lên tay}.",
+    ],
+    notes: ["Cần đủ sao để triệu hồi Phù Thuỷ Áo Đen."],
+  },
+  "Tẩy não": {
+    lines: [
+      "{act|Tiêu hao} {mana|1 mana}, {act|tẩy não} {foe|1 quái thú dưới 4 sao} {place|trên sân} của {foe|đối thủ} về {place|phe sân phe mình} {turn|trong 1 lượt}.",
+      "{foe|Quái thú 4 sao} trở lên phải trả thêm {mana|1 mana} cho mỗi sao, những quái thú cấp cao đó không thể dùng làm {act|nguyên liệu hiến tế} hay {act|dung hợp} để triệu hồi 1 quái khác.",
+    ],
+    notes: ["Nếu đã hết chỗ hàng trên hoặc dưới vị trí quái đó đang đứng thì không dùng được."],
+  },
+  "Mùi máu": {
+    lines: ["{blood|Tiêu diệt ngay} {foe|1 quái thú đang bị thương} hoặc {act|gây vĩnh viễn} {tru|1 sát thương chuẩn} {turn|mỗi lượt} lên {foe|quái thú đó}."],
+    notes: ["Gấp đôi khi ở lượt đối thủ."],
+  },
+});
+
 /** Lá phép: một đoạn chữ, không chia skill. */
 export function taggedSpell(spellName: string): TaggedSkill | null {
   if (!taggedOn()) return null;
