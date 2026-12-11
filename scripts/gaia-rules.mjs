@@ -85,7 +85,7 @@ test("Gaia bị đánh không đánh trả, không được hỏi Trả đòn", 
 test("Thương xuyên phá: bỏ thủ (không thủ phép), +công bằng thủ bỏ, hồi 50% làm tròn lên, thủ về lại sau đòn", () => {
   const s = board({ myField: [gaia({ hp: 2 })], foeField: [foe("f1")] });
   const cast = D.castSpell(s, 0, "f1");
-  assert.equal(cast.step, "respond");
+  assert.equal(cast.step, "main", "siêu tốc nổ ngay, không mở chuỗi");
   const done = resolve(cast);
   const f1 = find(done, "f1");
   assert.equal(f1.hp, 9 - 5, "3 công + 2 thủ bỏ = 5, thủ về 0");

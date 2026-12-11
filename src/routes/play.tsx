@@ -1226,7 +1226,9 @@ function testFindMatch(name: string, query: string): boolean {
  * Chỉ là hiệu ứng, luật không đổi.
  */
 function hoofLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: number; y: number }; foeHp: { x: number; y: number } }): Landing | null {
-  const hoof = prev.hold?.hoof;
+  // Lá siêu tốc nổ ngay ở lượt chính (11/12): không có `hold.hoof`, đọc dấu `hoofHit` của trạng thái mới.
+  const quick = next.hoofHit && next.hoofHit !== prev.hoofHit && next.hoofHit.id !== prev.hoofHit?.id ? next.hoofHit : null;
+  const hoof = quick ?? prev.hold?.hoof;
   if (!hoof || next.hold?.hoof || next.fx === prev.fx) return null;
   if (!fieldMon(prev, hoof.uid) || !fieldMon(prev, hoof.target)) return null;
   const staged: Duel = { ...prev, step: "respond", hold: null, pending: { kind: "melee", attacker: hoof.uid, defender: hoof.target } };

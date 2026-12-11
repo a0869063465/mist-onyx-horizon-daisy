@@ -565,6 +565,8 @@ export type Duel = {
   /** Mũ ảo thuật (chủ game 10/12): mũ vừa bị đánh trúng thì mất, quái bên trong hiện ra (`settleHatHits`); giao diện chạy
    *  hiệu ứng mũ bị hạ rồi hiệu ứng triệu hồi trên các quái này. `empty`: mũ trống bị phá (chỉ hiệu ứng mũ bị hạ). */
   hatPop?: { id: number; uids: string[]; empty: string[] } | null;
+  /** Vó ngựa siêu tốc vừa nổ ngay ở lượt chính (không qua chuỗi): cho giao diện dựng cú tông của Gaia. */
+  hoofHit?: { id: number; side: Side; target: string; uid: string } | null;
   /** This match's own id: the rewards of a match are paid once (missions.ts). */
   mid?: string;
   /** Vs Máy: the machine played (machines.ts), for the mission "win against the same machine 3 times". */
@@ -17129,7 +17131,13 @@ function castHoof(state: Duel, side: Side, handIndex: number, targetUid: string 
   const hoof = { side, target: targetUid, uid: rider.uid };
   const victim = state.players[(1 - side) as Side].field.find((mon) => mon?.uid === targetUid)!;
   const line = `${HOOF_NAME}: ${cardOf(rider).name} nhắm ${shadeHidden(victim) ? "quái thú ẩn mình" : cardOf(victim).name}.`;
-  // Lượt chính: tự mở chuỗi như Tấn công thần tốc. Trong chuỗi: chờ, chuỗi nổ mới ra đòn.
+  // Lá siêu tốc ở lượt chính: nổ ngay, không mở chuỗi (chủ game 11/12, luật siêu tốc). Lá phản ứng ở lượt chính: mở chuỗi.
+  // Trong chuỗi: chờ, chuỗi nổ mới ra đòn.
+  if (!respond && card.id !== HOOF_FAST) {
+    const shown = { ...note(next, line, "spell"), hoofHit: { id: next.seq + 1, ...hoof } };
+    const struck = hoofStrike(shown, hoof);
+    return struck.winner !== null ? struck : yieldTurn(struck);
+  }
   if (!respond) {
     const opened = beginHold(next, { kind: "spell", owner: side, cardId: card.id, target: targetUid, source: null }, line);
     return opened.hold ? { ...opened, hold: { ...opened.hold, hoof } } : opened;
@@ -17143,9 +17151,16 @@ function hoofLand(state: Duel): Duel {
   const hold = state.hold;
   const hoof = hold?.hoof;
   if (!hold || !hoof) return state;
+  const marked = hoofStrike({ ...state, step: "main", pending: null, hold: null, turn: hoof.side, counterAsk: null, counterQueue: null }, hoof);
+  if (marked.winner !== null) return { ...marked, step: "over", hold: null };
+  return { ...marked, step: state.step, pending: state.pending, turn: state.turn, hold: { ...hold, hoof: undefined } };
+}
+
+/** Gaia ra đòn Vó ngựa lên `hoof.target` (gọi ở bước chính); hạ được địch thì giữ công + tạo lá phản ứng. */
+function hoofStrike(cur: Duel, hoof: { side: Side; target: string; uid: string }): Duel {
+  const state = cur;
   const alive = (game: Duel) => game.players.some((player) => player.field.some((mon) => mon?.uid === hoof.target && mon.hp > 0));
   const stood = alive(state);
-  const cur: Duel = { ...state, step: "main", pending: null, hold: null, turn: hoof.side, counterAsk: null, counterQueue: null };
   gaiaBlow = null;
   const run = duoStrike(cur, hoof.side, { uid: hoof.uid, act: "atk" }, hoof.target, HOOF_NAME);
   const blow = gaiaBlow as { uid: string; carry: number } | null;
@@ -17161,7 +17176,7 @@ function hoofLand(state: Duel): Duel {
     marked = note(patch(run, hoof.side, you), `${cardOf(gaia).name} hạ được mục tiêu: giữ ${kept} công cho đòn kế, tạo 1 lá ${HOOF_NAME} trên tay.`, "spell");
   }
   if (marked.winner !== null) return { ...marked, step: "over", hold: null };
-  return { ...marked, step: state.step, pending: state.pending, turn: state.turn, hold: { ...hold, hoof: undefined } };
+  return marked;
 }
 
 /** Xé các lá Vó ngựa trên tay `side` (`n` lá cuối, hoặc tất cả), vào mộ, chạy hiệu ứng bỏ bài như Ngàn đao. */
