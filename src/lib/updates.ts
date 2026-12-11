@@ -1397,6 +1397,7 @@ export const PENDING_NOTES: string[] = [
   "Lá phép chưa dùng được vẫn kéo ra giữa sân như quái, và có nút Khoá. Nút Dùng phép khi kéo lá ra mang icon đũa phép hồng.",
   "Kéo quái hoặc lá ra giữa sân mượt hơn, không còn giật.",
   "Sửa hiệu ứng: quái bị Tẩy não, đổi chỗ bằng Tủ ma thuật tử thần hay Hoán đổi giờ trượt mượt sang ô mới như Tê giác bé con tiến hoá, không còn hiện chữ Hạ rồi triệu hồi lại.",
+  "Sửa lỗi: Mũ ảo thuật dùng được khi skill gây sát thương một mục tiêu nhắm quái của bạn, và không còn hiện gậy phép ở lượt chính.",
 ];
 
 function remarkOf(notes: string[]) {

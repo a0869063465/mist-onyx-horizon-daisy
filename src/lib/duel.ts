@@ -11199,7 +11199,8 @@ export function hatLocked(state: Duel, side: Side): string | null {
   const aim = eggAim(state, side);
   const pending = state.pending;
   if (!aim || aim.aimed.length !== 1 || !pending) return null;
-  if (pending.kind === "beam" && (pending.extra || (spreadHits(state) ?? []).length > 0)) return null;
+  // Skill đơn mục tiêu vẫn có `spreadHits` = [mục tiêu]; chỉ trúng hơn 1 mới là đòn lan (chủ game 11/12).
+  if (pending.kind === "beam" && (pending.extra || (spreadHits(state) ?? []).length > 1)) return null;
   const uid = aimedId(state);
   const mon = uid ? state.players[side].field.find((unit) => unit?.uid === uid) ?? null : null;
   if (!mon || mon.hp <= 0 || mon.cardId === "mu" || mon.capped || mon.abroad !== undefined) return null;
