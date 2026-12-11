@@ -331,8 +331,8 @@ Object.assign(TAGGED_EXTRA_SPELLS, {
   "Ống ma pháp": {
     lines: [
       "{act|Tiêu hao} {mana|0 mana}, {spell|phép siêu tốc}.",
-      "Khi {skill|skill} gây sát thương lên {foe|1 mục tiêu} của {foe|quái thú đối phương} đang nhắm vào {ally|quái thú đồng minh} hoặc {ally|người chơi}, {act|đổi hướng} skill đó sang {foe|1 quái thú đối phương} do bạn chọn.",
-      "{act|Tính lại} sát thương theo skill, chủ skill vẫn {act|trả} {mana|mana}.",
+      "Khi {foe|quái thú đối phương} dùng {skill|skill} gây sát thương lên {ally|1 quái thú đồng minh} hoặc {ally|bạn}, {act|đổi hướng} skill đó sang {foe|1 quái thú đối phương} do bạn chọn.",
+      "Và sát thương được tính lại như skill đó đánh thẳng vào quái thú vừa chọn.",
     ],
     notes: ["Skill gây sát thương nhiều mục tiêu thì không đổi hướng được."],
   },
