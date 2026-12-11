@@ -16636,7 +16636,7 @@ html[data-flatfx] .star-blast { mix-blend-mode: screen; }
   display: block;
   width: 0.42em;
   height: 0.42em;
-  margin-bottom: -0.04em;
+  margin-bottom: 0.01em;
   border-right: 0.16em solid currentColor;
   border-bottom: 0.16em solid currentColor;
   transform: rotate(45deg);
