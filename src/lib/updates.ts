@@ -1417,6 +1417,8 @@ export const PENDING_NOTES: string[] = [
   "Sửa lỗi: Mũ ảo thuật dùng được khi skill gây sát thương một mục tiêu nhắm quái của bạn, và không còn hiện gậy phép ở lượt chính.",
   "Sửa lỗi: icon đũa phép ở nút Dùng phép không còn lệch khỏi vòng tròn khi lá phép tốn mana.",
   "Mũi tên cạnh số mana mộ xếp chồng như quân hàm, bằng số mana còn thiếu để lên sao: 4 mũi tên đỏ, 3 cam, 2 vàng, 1 xanh lá.",
+  "Mana mộ cần để lên sao đổi thành 1, 3, 4, 4, 4, 4, 4 (sao 2 cần 3, sao 3 cần 4), đủ 7 sao là tối đa.",
+  "Kho bài: bấm Quái thú thì chỉ hiện quái, bấm Phép thì chỉ hiện phép, giống Build deck. Sắp xếp Thông thường đi từ quái ít sao và phép ít mana đến nhiều.",
   "Sửa lỗi: số sao in trên lá Triệu hồi ác ma giờ giảm thật theo khế ước (ký một lần giảm 1 sao). Khi người chơi đủ sao thì khế ước mới mất.",
 ];
 

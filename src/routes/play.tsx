@@ -2001,7 +2001,9 @@ function showEffects(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: 
         if (gain > 0) floaters.push({ id: floaterSeq++, x: spot.x, y: spot.y, text: `+${gain}`, heal: true, spot: where, buff: true });
       }
       if (was && now && now.uid === was.uid && (now.chain ?? 0) > (was.chain ?? 0)) hits.push(now.uid);
-      if (was && !now && !glideTo && !(next.fx !== prev.fx && /Thu hồi quái/.test(next.live))) {
+      // Cấp số nhân (chủ game 11/12): Kuriboh mới tách ra đứng ngay ô của Kuriboh vừa bị hạ, ô không trống nên vẫn phải tính là "Hạ".
+      const split = Boolean(was && now && now.uid !== was.uid && was.cardId === "cuc-bong-ma-quai" && was.mult && !fieldMon(next, was.uid));
+      if (was && (!now || split) && !glideTo && !(next.fx !== prev.fx && /Thu hồi quái/.test(next.live))) {
         const said = next.fx !== prev.fx ? next.live : "";
         const beam = laserOf(`mon:${was.uid}`);
         const clockKill = next.fx !== prev.fx && side !== next.turn && /cường hoá và tiêu diệt|quét cả sân/.test(next.live);
@@ -11227,8 +11229,10 @@ function PlayPage() {
           const side = (viewer === 0 ? 1 : 0) as Side;
           const mon = foe.field[index] ?? null;
           const held = linger.find((item) => item.side === side && item.index === index);
-          const shown = mon ?? held?.mon ?? fallenMon(prevDuel.current, duel, side, index);
-          const frozen = !mon && Boolean(shown);
+          // Cấp số nhân: Kuriboh mới đang bị giữ ẩn thì ô vẫn hiện Kuriboh cũ tới lúc nó vỡ.
+          const spawning = Boolean(mon && held && spawnHold.includes(mon.uid));
+          const shown = spawning ? held!.mon : mon ?? held?.mon ?? fallenMon(prevDuel.current, duel, side, index);
+          const frozen = (!mon || spawning) && Boolean(shown);
           const allyAim = aim?.kind === "skill" && !!selectedCard && allySkill(selectedCard.id);
           const curseStep = aim?.kind === "spell" && (aim.spellId === "phan-nguyen" || aim.spellId === SPIRIT_CARD) ? (aim.from ? "foe" : "ally") : drag?.kind === "spell" && (drag.spellId === "phan-nguyen" || drag.spellId === SPIRIT_CARD) ? "ally" : null;
           const witchFoe = aim?.kind === "skill" && selectedCard?.id === "phu-thuy-thoi-gian";
@@ -11290,8 +11294,10 @@ function PlayPage() {
         {([0, 1, 2, 3, 4, 5] as const).map((index) => {
           const mon = you.field[index] ?? null;
           const held = linger.find((item) => item.side === viewer && item.index === index);
-          const shown = mon ?? held?.mon ?? fallenMon(prevDuel.current, duel, viewer, index);
-          const frozen = !mon && Boolean(shown);
+          // Cấp số nhân: Kuriboh mới đang bị giữ ẩn thì ô vẫn hiện Kuriboh cũ tới lúc nó vỡ.
+          const spawning = Boolean(mon && held && spawnHold.includes(mon.uid));
+          const shown = spawning ? held!.mon : mon ?? held?.mon ?? fallenMon(prevDuel.current, duel, viewer, index);
+          const frozen = (!mon || spawning) && Boolean(shown);
           const card = mon ? monsterCard(mon.cardId) : undefined;
           const coverDrag =
             !!mon &&
