@@ -118,10 +118,10 @@ TAGGED_SKILLS["Phù Thuỷ Áo Đen"] = {
   "Hắc pháp sư": {
     lines: [
       "Khi {act|được triệu hồi}, {act|tạo ra} {spell|2 lá phép} của {mon|hắc pháp sư} {act|ngẫu nhiên} {place|trên tay}, sẽ {act|đổi lại} {act|ngẫu nhiên} hoặc {act|trao lại} {spell|2 lá khác} sau {turn|2 lượt}.",
-      "{turn|Mỗi khi} {ally|người chơi} {act|dùng} {spell|phép} sẽ {act|tạo} {skill|ấn chú hắc thuật} lên {foe|quái mạnh nhất phe địch}.",
-      "{foe|Quái} có {skill|ấn} dính {skill|sát thương phép bóng tối} thì {act|gánh thêm} {skill|60% sát thương}, và {blood|huỷ ấn}.",
+      "{turn|Mỗi khi} {ally|người chơi} {act|dùng} {spell|phép} sẽ {act|tạo} {spell|ấn chú hắc thuật} lên {foe|quái mạnh nhất phe địch}.",
+      "{foe|Quái} có {spell|ấn} dính {spell|sát thương phép bóng tối} thì {act|gánh thêm} {skill|60% sát thương}, và {blood|huỷ ấn}.",
     ],
-    notes: ["Những {skill|ấn chú} tiếp theo sẽ khắc lên {foe|những quái còn lại}."],
+    notes: ["Những {spell|ấn chú} tiếp theo sẽ khắc lên {foe|những quái còn lại}."],
   },
   "Quả cầu bóng tối": {
     lines: [
@@ -130,9 +130,9 @@ TAGGED_SKILLS["Phù Thuỷ Áo Đen"] = {
   },
   "Nghi thức": {
     lines: [
-      "{act|Hiến tế} {star1|2 quái 1–2★} ở {place|sân} hoặc {place|tay}. {mon|Phù Thuỷ Áo Đen} rời {place|sân} và được thay bằng lá {mon|Vùng hỗn mang}. Đếm từ {turn|6 về 0} theo lượt.",
-      "Khi {foe|đối phương} {act|triệu hồi}, hoặc sau {atk|đòn} của {foe|quái đầu tiên}, có thể {act|hiến tế} {star1|quái 1–2★} để dùng {skill|Liên hoàn hắc thuật} lên {foe|1 quái địch} lúc vào sân.",
-      "Hết số thì {act|triệu hồi} {mon|Nhà ảo thuật hỗn mang}, và {mon|Vùng hỗn mang} mất.",
+      "{act|Hiến tế} {star1|2 quái 1–2★} ở {place|sân} hoặc {place|tay}. {mon|Phù Thuỷ Áo Đen} rời {place|sân} và được thay bằng lá {place|Vùng hỗn mang}. Đếm từ {turn|6 về 0} theo lượt.",
+      "Khi {foe|đối phương} {act|triệu hồi}, hoặc sau {atk|đòn} của {foe|quái đầu tiên}, có thể {act|hiến tế} {star1|quái 1–2★} để dùng {spell|Liên hoàn hắc thuật} lên {foe|1 quái địch} lúc vào sân.",
+      "Hết số thì {act|triệu hồi} {mon|Nhà ảo thuật hỗn mang}, và {place|Vùng hỗn mang} mất.",
     ],
     notes: ["Ít nhất {star1|1 quái 1★}."],
   },

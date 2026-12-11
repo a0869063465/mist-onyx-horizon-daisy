@@ -618,7 +618,7 @@ export function MonsterSheet({
               <ul className="msheet-brief">
                 {brief.map((line, at) => (
                   <li key={at}>
-                    <CopyText text={line} firstTitle={false} inked />
+                    <CopyText text={line} firstTitle={false} inked roles />
                   </li>
                 ))}
               </ul>

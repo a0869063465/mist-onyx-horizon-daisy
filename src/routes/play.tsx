@@ -776,7 +776,7 @@ function askHead(name: string, cardId?: string | null): NoteHead {
 function askInk(text: string) {
   return (
     <p className="ink-skill">
-      <CopyText text={askTagged(text)} firstTitle={false} inked />
+      <CopyText text={askTagged(text)} firstTitle={false} inked roles />
     </p>
   );
 }
@@ -5736,7 +5736,7 @@ function PlayPage() {
   /** Mô tả tóm tắt của một lá cho bảng chọn (chủ game 04/12): phép = dòng tóm tắt của phép; quái = dòng tóm tắt từng skill đã có. Không có thì không hiện. */
   function pickNote(id: string): PickNote[] | null {
     if (!duel) return null;
-    const paint = (list: string[]) => list.map((line, at) => <CopyText key={at} text={line} firstTitle={false} inked />);
+    const paint = (list: string[]) => list.map((line, at) => <CopyText key={at} text={line} firstTitle={false} inked roles />);
     const card = spellCard(id);
     // Mức 1 (chủ game 04/12): chữ siêu tinh gọn riêng cho bảng chọn; lá chưa có thì dùng mức 2 như cũ.
     const lean = PICK_BRIEFS_ON ? PICK_BRIEFS[id] : undefined;
@@ -11795,7 +11795,7 @@ function PlayPage() {
           </div>
         ) : null}
         {foeNote ? (
-          <FoeNote key={foeNote.key} head={foeNote.head} lines={foeNote.lines.map((line, index) => <Painted key={index} text={line} />)} onClose={() => setFoeNote((now) => (now?.key === foeNote.key ? null : now))} />
+          <FoeNote key={foeNote.key} head={foeNote.head} lines={foeNote.lines.map((line, index) => <Painted key={index} text={line} roles />)} onClose={() => setFoeNote((now) => (now?.key === foeNote.key ? null : now))} />
         ) : null}
         {useAsk ? (
           <ConfirmNote
@@ -11804,12 +11804,12 @@ function PlayPage() {
               useAsk.lines.length ? (
                 useAsk.lines.map((line, index) => (
                   <p key={index}>
-                    <CopyText text={line} firstTitle={false} inked />
+                    <CopyText text={line} firstTitle={false} inked roles />
                   </p>
                 ))
               ) : (
                 <p className="ink-skill">
-                  <CopyText text={useAsk.text ?? ""} firstTitle={false} inked />
+                  <CopyText text={useAsk.text ?? ""} firstTitle={false} inked roles />
                 </p>
               )
             }
@@ -11900,7 +11900,7 @@ function PlayPage() {
             head={pickGuide.head}
             body={pickGuide.lines.map((line, index) => (
               <p key={index}>
-                <CopyText text={line} firstTitle={false} inked />
+                <CopyText text={line} firstTitle={false} inked roles />
               </p>
             ))}
             onOk={() => {

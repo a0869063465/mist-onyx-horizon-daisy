@@ -1400,6 +1400,7 @@ export const PENDING_NOTES: string[] = [
   "Khi chọn mục tiêu cho Quả cầu bóng tối, quái địch đang có ấn chú hắc thuật sẽ glow tím để biết quái nào chịu thêm sát thương.",
   "Quả cầu bóng tối có hiệu ứng mới: Phù Thuỷ Áo Đen nén ma lực rồi lùi bắn, quả cầu bay nhanh tới mục tiêu và nổ khi tới nơi. Hiệu ứng Ngàn lưỡi dao cũng được chỉnh to bằng hiệu ứng nổ.",
   "Bảng chi tiết của Phù Thuỷ Áo Đen hiện đủ 3 skill (Hắc pháp sư, Quả cầu bóng tối, Nghi thức) và tô màu lại đúng vai trò. Phần chú thích trong ngoặc của nhiều lá (Sangan, Robot mini, Phù thuỷ thời gian, Rùa máy bắn đá, Harpie Lady và các Harpie, Mắt đỏ tàn phá, Rồng ác ma, Tiểu quỷ tinh nghịch, Quả trứng sinh mệnh) chuyển xuống dòng Lưu ý. Hắc ám kỵ sĩ Gaia và Rùa máy bắn đá cập nhật bảng chi tiết theo chữ lá mới.",
+  "Bảng tóm tắt khi bấm skill, bảng chọn lá và bảng xem nhanh giờ tự tô màu theo vai trò (đối thủ đỏ, đồng minh xanh lá, vị trí lá và tường thành nâu cát, hành động vàng). Vùng hỗn mang, ấn chú hắc thuật và Liên hoàn hắc thuật trong bảng chi tiết Phù Thuỷ Áo Đen đã đổi đúng màu.",
 ];
 
 function remarkOf(notes: string[]) {

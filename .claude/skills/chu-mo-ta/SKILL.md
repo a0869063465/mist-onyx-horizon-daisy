@@ -119,3 +119,22 @@ Lỗi đã xảy ra: bảng viết tay `card-tags.ts` thiếu mục, ngoặc đ�
 4. **Đọc hiểu vai trò rồi mới tô, kể cả chữ trông thường:** "sát thương" không kèm con số là HÀNH ĐỘNG (vàng); "quái"/"quái thú" ở phe địch là đối tượng phe địch (cam/đỏ theo bảng ở trên), quái nhắc lại ("quái đó") theo màu đối tượng nó chỉ về; "chịu", "gánh", "nhận", "chịu tương tự" là HÀNH ĐỘNG (vàng) và đối tượng hứng nó tô theo chủ sở hữu ("chủ của nó" xanh lá nếu là phe mình). Mỗi câu hỏi 4 điều: đâu là hành động, đối tượng, số liệu (số thuộc chỉ số nào), thời hạn.
 5. **Tự rà trước khi báo xong:** dò mọi dòng `lines` còn dấu "(" hoặc số đứng không màu; chụp panel Kỹ năng của lá ở Bộ sưu tập để xem bằng mắt; ghi dòng "Nguyên tắc rút ra" nếu có lỗi mới.
 Gặp loạt lá cùng lỗi thì sửa theo nhóm (không vá riêng), liệt kê số lá đã sửa trong báo cáo.
+
+## BẢNG MÀU CHUẨN GỘP (chủ game 11/12: "cập nhật tất cả kiến thức tô màu vào skill"). Nguồn: `styles.css` `.ink-t-*` (mức 3) và `.ink-*` trong `.act-note, .msheet-brief` (mức 1, 2), `painted.tsx`, `sheet-ink.ts`, lời chủ game. Lệch với đoạn cũ ở trên thì THEO BẢNG NÀY.
+Tên nhãn `{màu|chữ}` → màu → dùng cho:
+- `mon` cam `#ff8a00`: CHỈ quái (tên riêng, loại quái, "quái thú"). `fuse` đỏ: quái dung hợp. `hide` xám `#9a9a9a`: quái ẩn mình. KHÔNG dùng cam cho thứ khác.
+- `spell` hồng `#ff4f93`: lá phép, tên phép, và (chủ game 11/12) sát thương phép bóng tối, ấn chú hắc thuật, ấn, Liên hoàn hắc thuật. `spellu` = hồng gạch chân: tên skill đứng đầu mục của lá phép/môi trường (mẫu Cổng không gian GX-01: "Mở cổng", "Khoá không gian L-03").
+- `place` nâu cát `#d9a86c`: vị trí lá VÀ tường thành: trên sân, trên tay, bộ bài, xấp bài, hàng trước/sau, ô thành, Vùng hỗn mang, Gương phòng hộ, Giải thoát linh hồn (chủ game 11/12: "tường thành nâu cát"; sai khi viết Vùng hỗn mang màu cam).
+- `skill` xanh da trời `#3ec6ff`: tên skill của quái, "sát thương phép"/"sát thương kỹ năng" nói chung (chữ "N sát thương phép" cũng xanh da trời); riêng phép bóng tối thì hồng (xem `spell`).
+- `act` vàng `#ffd43b`: hành động và mốc kích hoạt (triệu hồi, rút, tạo, tiêu hao, hiến tế, chọn, đổi, chịu, gánh, sát thương khi không kèm số). `phys` vàng `#ffe14a`: sát thương vật lý, lá chắn vật lý.
+- `atk` đỏ `#ff4d4d`: tấn công, ra đòn, giáp lá cà, trả đòn. `foe` đỏ `#ff4d4d`: phe địch (đối thủ, kẻ địch, quái địch). `blood` đỏ `#ff3b3b`: mất mát, huỷ, bỏ, bị hạ.
+- `ally` xanh lá đậm `#22b04f`: đồng minh, phe mình, "chủ của nó" khi là phe mình. `hp` xanh lá sáng `#3ddc6a`: máu, hồi máu.
+- `turn` cam `#ff7a1a`: số lượt, công, thời hạn, "mỗi". `def` vàng đậm `#ffbe0b`: thủ. `mdef`/`ward` tím `#c084fc`: thủ phép, khiên phép; SỐ đi liền chỉ số ăn màu chỉ số.
+- `mana` xanh nhạt `#9ef4ff`. `tru` xám sáng `#d6d6d6`: sát thương chuẩn. `mag` hồng tím: đòn đánh phép. `evo` hồng `#ff7ad9`: tiến hoá. `clean` xanh `#6fb6ff`: giải trừ bất lợi. `mute` tím nhạt `#d9a6ff`: khống chế, không thể hành động.
+- Sao: `star1` xanh lá `#3ddc6a`, `star2` vàng `#ffe14a`, `star3` đỏ `#ff3b3b`, `star4` tím `#b44dff`.
+- Mức 3 trong `.msheet-desc` dùng `ink-t-*`; mức 1/2 trong `.act-note`/`.msheet-brief` dùng `ink-*` cùng màu (tên lớp khác nhau, màu giống nhau).
+
+## TỰ ĐỘNG tô màu mức 1 và mức 2 (chủ game 11/12: "đồng bộ tự động với lá mới, tôi sẽ không sửa nữa")
+- Dòng tóm tắt (`pick-briefs.ts`, `icon-briefs.ts`) viết chữ TRƠN bằng tiếng Việt thường, KHÔNG cần gắn `{màu|chữ}`. Game tự tô: tên quái/phép/skill (`noticeParts` trong `painted.tsx`), chỉ số, số lượt (`sheet-ink.ts`), vai trò đối thủ/đồng minh/vị trí/hành động (`role-ink.ts`, bật bằng `roles` trên `CopyText`/`Painted` ở các bảng mức 1 và 2).
+- Muốn thêm cụm vai trò mới (thấy một chữ đáng ra có màu mà thiếu): thêm vào `ROLE_RULES` trong `src/components/game/role-ink.ts` (một dòng `rule("ink", "cụm|cụm")`), KHÔNG gắn nhãn tay từng lá. Nhãn tay `{màu|chữ}` vẫn dùng được và luôn thắng khi cụm đặc biệt.
+- Lá mới: viết dòng tóm tắt đúng tên lá/skill/phép như trong game (khớp từng chữ) để tên tự ăn màu; chụp bảng kiểm. Mức 3 (`card-tags.ts`) vẫn viết tay theo 5 bước ở trên.
