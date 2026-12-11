@@ -6,7 +6,7 @@ import { CardFace, cardText } from "@/components/game/card-face";
 import { CopyText } from "@/components/game/copy-text";
 import { plainCopy } from "@/lib/copy-mark";
 import { Painted } from "@/components/game/painted";
-import { AegisBreak, AegisHold, HolyBlast, HolyHold, BoltBurst, BoomBlast, BuffBlast, StarBlast, DisarmBlast, BlazeBlast, FireBurst, FlareBlast, FOG_MS, FogWipe, HealBlast, LaserBeam, Spectacle, WaterBurst } from "@/components/game/spectacle";
+import { AegisBreak, AegisHold, HolyBlast, HolyHold, BoltBurst, BoomBlast, BuffBlast, StarBlast, DisarmBlast, BlazeBlast, KnifeBlast, FireBurst, FlareBlast, FOG_MS, FogWipe, HealBlast, LaserBeam, Spectacle, WaterBurst } from "@/components/game/spectacle";
 import { ArenaFx } from "@/components/game/arena-fx";
 import { artSrc, fakeMonsterCard, FORMS, GATE_CARD, HEX_CARD, isStill, MONSTERS, monsterCard, SPELLS, SPRING, SPRING_WORN, TOME, TOME_WORN, spellCard, spellCard as spellCardOf, spellSrc, type MonsterCard } from "@/lib/catalog";
 import { askLabel, attackLabel, chipLabel, MONSTER_CHIPS } from "@/lib/card-edits";
@@ -4689,7 +4689,15 @@ function PlayPage() {
         }
       }
     }
-    if (!quiet && /Thu hồi quái/.test(said)) cueAt("dispel");
+    // Ngàn lưỡi dao (chủ game 11/12): chỉ chạy khi dao thật sự trúng quái (bị Hấp thụ ma pháp nuốt hay huỷ thì dòng "gây ... sát thương" không có).
+    const knifeShot = prev.pending?.kind === "spell" && prev.pending.cardId === KNIFE_CARD && duel.pending?.kind !== "spell" && /Ngàn lưỡi dao gây/.test(said) ? prev.pending : null;
+    if (!quiet && knifeShot?.target) {
+      const seat = seatOf(prev, knifeShot.target);
+      if (seat) {
+        const box = SLOT_BOX[screenSide(seat.side, viewerNow)][seat.index];
+        fxAt({ t: "knife", x: box.x + box.w / 2, y: box.y + box.h / 2, h: box.h });
+      }
+    } else if (!quiet && /Thu hồi quái/.test(said)) cueAt("dispel");
     else if (!quiet && beamKill) cueAt("spellRise");
     else if (!quiet && damageStart) cueAt("spellRise");
     else if (!quiet && hellBoom) {
@@ -12507,6 +12515,7 @@ function PlayPage() {
         <BoomBlast />
         <DisarmBlast />
         <BlazeBlast />
+        <KnifeBlast />
         <BoltBurst />
         <LaserBeam />
         <WaterBurst />

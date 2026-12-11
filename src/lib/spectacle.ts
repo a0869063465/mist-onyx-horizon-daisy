@@ -40,7 +40,9 @@ export type FxEvent =
   | { t: "holy"; phase: "up" | "hit"; x: number; y: number; w: number; pack?: FxPack }
   | { t: "disarm"; x: number; y: number; w: number; pack?: FxPack }
   /** Hắc hoả của Rồng dơi quỷ (chủ game 03/12): `hit` = nổ đầy đủ lúc trúng 2 sát thương; `burn` = hình độc mỗi lượt cháy. Video 512×512, tâm ở 50% / 50%. `w` = bề ngang lá, % bàn. */
-  | { t: "blaze"; phase: "hit" | "burn"; x: number; y: number; w: number; pack?: FxPack };
+  | { t: "blaze"; phase: "hit" | "burn"; x: number; y: number; w: number; pack?: FxPack }
+  /** Ngàn lưỡi dao (chủ game 11/12): dao găm vọt lên từ gốc lá, `h` = chiều cao ô quái (% sân), hình nằm gọn trong lá. */
+  | { t: "knife"; x: number; y: number; h: number; pack?: FxPack };
 
 type Listener = (event: FxEvent) => void;
 const listeners = new Set<Listener>();
