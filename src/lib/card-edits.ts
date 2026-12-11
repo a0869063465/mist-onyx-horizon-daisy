@@ -202,6 +202,8 @@ const STALE_SKILLS: Array<[string, string]> = [
   ["nha-ao-thuat-bong-toi", "trao lại 2 lá khác sau 3 lượt"],
   // Đổi tên thành Phù Thuỷ Áo Đen (11/12).
   ["nha-ao-thuat-bong-toi", "Nhà ảo thuật rời sân"],
+  // Quả cầu bóng tối 0 mana (11/12).
+  ["nha-ao-thuat-bong-toi", "Tiêu hao 1 mana, gây 5 sát thương phép"],
   // Lời nguyền của rồng đổi Địa ngục lửa 07/12: chỉ 1 hàng + vô hiệu môi trường đối thủ.
   ["loi-nguyen-cua-rong", "lên mọi quái địch. Không trúng người chơi"],
   // Giáp thú địa lôi làm lại 07/12: chữ cũ (+1 máu tối đa, Tích điện chủ động).

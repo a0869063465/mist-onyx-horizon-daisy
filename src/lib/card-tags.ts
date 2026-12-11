@@ -125,7 +125,7 @@ TAGGED_SKILLS["Phù Thuỷ Áo Đen"] = {
   },
   "Quả cầu bóng tối": {
     lines: [
-      "{act|Tiêu hao} {mana|1 mana}, {skill|gây 5 sát thương phép} lên {foe|1 mục tiêu}. Nếu bị {mdef|kháng phép} chặn hết thì {mdef|thủ phép} của quái đó về 0 {turn|trong 5 lượt}. Sát thương vào quái thì {ally|chủ của nó} chịu tương tự.",
+      "{act|Tiêu hao} {mana|0 mana}, {skill|gây 5 sát thương phép} lên {foe|1 mục tiêu}. Nếu bị {mdef|kháng phép} chặn hết thì {mdef|thủ phép} của quái đó về 0 {turn|trong 5 lượt}. Sát thương vào quái thì {ally|chủ của nó} chịu tương tự.",
     ],
   },
   "Nghi thức": {
