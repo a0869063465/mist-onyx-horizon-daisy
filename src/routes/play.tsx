@@ -1905,13 +1905,19 @@ function showEffects(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: 
       const was = before.field[index];
       const now = after.field[index];
       const spot = SLOT_POS[screenSide(side, viewer)][index];
-      // Tê giác bé con tiến hoá lên hàng trước (chủ game 06/12): cùng một quái đổi ô, không tính là chết rồi triệu hồi,
-      // mà trượt từ ô cũ sang ô mới.
-      const strider = (mon: FieldMon | null | undefined, other: Duel["players"][Side]) => Boolean(mon && mon.cardId === "te-giac-be-con" && other.field.some((unit, at) => at !== index && unit?.uid === mon.uid));
-      const glideFrom = !was && now && strider(now, before) ? before.field.findIndex((unit) => unit?.uid === now.uid) : -1;
-      const glideTo = was && !now && strider(was, after);
-      if (glideFrom >= 0) {
-        const from = SLOT_BOX[screenSide(side, viewer)][glideFrom];
+      // Quái đổi ô giữ nguyên uid (Tê giác tiến hoá, Tẩy não, Tủ ma thuật tử thần, Hoán đổi…): không tính là chết rồi
+      // triệu hồi, mà trượt từ ô cũ sang ô mới, kể cả sang sân bên kia (chủ game 11/12).
+      const whereWas = (uid: string, state: Duel): { side: Side; at: number } | null => {
+        for (const who of [0, 1] as const) {
+          const at = state.players[who].field.findIndex((unit) => unit?.uid === uid);
+          if (at >= 0) return { side: who, at };
+        }
+        return null;
+      };
+      const from0 = now && now.uid !== was?.uid ? whereWas(now.uid, prev) : null;
+      const glideTo = Boolean(was && !now && whereWas(was.uid, next));
+      if (from0 && now && !(from0.side === side && from0.at === index)) {
+        const from = SLOT_BOX[screenSide(from0.side, viewer)][from0.at];
         const to = SLOT_BOX[screenSide(side, viewer)][index];
         if (from && to) glides[`${side}-${index}`] = { dx: ((from.x + from.w / 2 - (to.x + to.w / 2)) / to.w) * 100, dy: ((from.y + from.h / 2 - (to.y + to.h / 2)) / to.h) * 100 };
       } else if (!was && now && !now.lurk) pops.push(`${side}-${index}`);
