@@ -16613,33 +16613,44 @@ html[data-flatfx] .star-blast { mix-blend-mode: screen; }
 /* Nhảy ra khỏi mũ (chủ game 11/12): nền trong suốt bắt bấm ra ngoài để huỷ; mũi tên đỏ/xanh bấm được. */
 .hat-out-back { position: absolute; inset: 0; z-index: 13; background: transparent; border: 0; }
 .row-arrows.is-hatout .row-arrow { pointer-events: auto; }
-/* Mũi tên chỉ xuống cạnh số mana mộ còn thiếu (chủ game 10/12): chỉ phe mình, nhún nhẹ; còn thiếu 1 hoặc 2 thì cam và nhún nhanh. */
+/* Mũi tên chỉ xuống cạnh số mana mộ còn thiếu (chủ game 11/12): chỉ phe mình. Số mũi tên xếp chồng như quân hàm bằng số mana
+   còn thiếu (4 đỏ, 3 cam, 2 vàng, 1 xanh lá); nhún nhẹ, còn thiếu 1 hoặc 2 thì nhún nhanh hơn. */
 .mark .gem-arrow {
+  --arrow: #ff3b30;
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 0.72em;
-  height: 0.72em;
-  margin-left: -0.36em;
-  margin-top: -0.5em;
-  border-right: 0.24em solid #9fe4ff;
-  border-bottom: 0.24em solid #9fe4ff;
-  transform: rotate(45deg);
-  filter: drop-shadow(0 0 0.12em #000) drop-shadow(0 0 0.12em #000) drop-shadow(0 0 0.3em rgba(127, 216, 255, 0.9));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 0.7em;
+  margin-left: 0.1em;
+  transform: translate(-50%, -62%);
+  color: var(--arrow);
+  filter: drop-shadow(0 0 0.1em #000) drop-shadow(0 0 0.1em #000) drop-shadow(0 0 0.25em var(--arrow));
   pointer-events: none;
   z-index: 2;
   animation: gem-arrow-nudge 1.6s ease-in-out infinite;
 }
-/* Mũi tên đứng đúng chỗ số mana mộ, số lùi sang phải sau mũi tên (chủ game 11/12). */
-.mark.has-gemarrow b { position: relative; left: 0.95em; }
-.mark .gem-arrow.is-near {
-  border-color: #ffa21f;
-  filter: drop-shadow(0 0 0.12em #000) drop-shadow(0 0 0.12em #000) drop-shadow(0 0 0.35em #ff8a00);
-  animation-duration: 0.9s;
+.mark .gem-arrow i {
+  display: block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-bottom: -0.3em;
+  border-right: 0.17em solid currentColor;
+  border-bottom: 0.17em solid currentColor;
+  transform: rotate(45deg);
 }
+.mark .gem-arrow.is-red { --arrow: #ff3b30; }
+.mark .gem-arrow.is-orange { --arrow: #ff8a00; }
+.mark .gem-arrow.is-yellow { --arrow: #ffd60a; }
+.mark .gem-arrow.is-green { --arrow: #34d058; }
+.mark .gem-arrow.is-near { animation-duration: 0.9s; }
+/* Mũi tên đứng đúng chỗ số mana mộ, số lùi sang phải sau mũi tên. */
+.mark.has-gemarrow b { position: relative; left: 0.95em; }
 @keyframes gem-arrow-nudge {
-  0%, 100% { transform: translateY(-0.08em) rotate(45deg); opacity: 0.8; }
-  50% { transform: translateY(0.14em) rotate(45deg); opacity: 1; }
+  0%, 100% { transform: translate(-50%, calc(-62% - 0.06em)); opacity: 0.85; }
+  50% { transform: translate(-50%, calc(-62% + 0.12em)); opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mark .gem-arrow { animation: none; }
