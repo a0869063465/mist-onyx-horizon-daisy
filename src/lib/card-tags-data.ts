@@ -1038,7 +1038,7 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
  },
  "Mê hoặc": {
   "lines": [
-   "{act|Chọn} {ally|1 quái thú} {act|phát động} phép, {act|tiêu hao} {mana|0 mana}, {act|kích động} {foe|1 quái địch tấn công} vào {ally|1 đồng minh phe ta} (kể cả {ally|quái phát động}).",
+   "{act|Chọn} {ally|1 quái thú} {act|phát động} phép, {act|kích động} {foe|1 quái địch tấn công} vào {ally|1 đồng minh phe ta} (kể cả {ally|quái phát động}).",
    "Các {atk|đòn đánh} và {atk|skill trả đòn} {turn|sau đó} hoàn toàn không tốn thêm {mana|mana}."
   ]
  },
@@ -1113,7 +1113,7 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
  },
  "Mê hoặc của Harpie": {
   "lines": [
-   "{act|Chọn} {mon|1 Harpie Lady} {act|phát động} phép, {act|tiêu hao} {mana|0 mana}, {act|kích động} {foe|1 quái địch tấn công} vào {ally|1 đồng minh phe ta} (được {act|dùng} lên chính cô ấy).",
+   "{act|Chọn} {mon|1 Harpie Lady} {act|phát động} phép, {act|kích động} {foe|1 quái địch tấn công} vào {ally|1 đồng minh phe ta} (được {act|dùng} lên chính cô ấy).",
    "Các {atk|đòn đánh} và {atk|skill trả đòn} {turn|sau đó} hoàn toàn không tốn thêm {mana|mana}."
   ]
  },

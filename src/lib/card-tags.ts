@@ -368,7 +368,7 @@ Object.assign(TAGGED_EXTRA_SPELLS, {
   },
   "Tẩy não": {
     lines: [
-      "{act|Tiêu hao} {mana|1 mana}, {act|tẩy não} {foe|1 quái thú} {star3|dưới 4 sao} {place|trên sân} của {foe|đối thủ} về {place|phe sân phe mình} {turn|trong 1 lượt}.",
+      "{act|Tẩy não} {foe|1 quái thú} {star3|dưới 4 sao} {place|trên sân} của {foe|đối thủ} về {place|phe sân phe mình} {turn|trong 1 lượt}.",
       "{star4|Quái thú 4 sao trở lên} phải trả thêm {mana|1 mana} cho mỗi sao, những quái thú cấp cao đó không thể dùng làm {act|nguyên liệu hiến tế} hay {act|dung hợp} để triệu hồi 1 quái khác.",
     ],
     notes: ["Nếu đã hết chỗ hàng trên hoặc dưới vị trí quái đó đang đứng thì không dùng được."],
