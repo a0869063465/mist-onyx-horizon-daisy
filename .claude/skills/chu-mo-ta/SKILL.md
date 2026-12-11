@@ -95,6 +95,7 @@ Vai trò và màu (màu lấy từ bảng thông báo và bảng lá trong game)
 Cách làm mỗi đợt: viết câu, gắn nhãn vai trò, rồi tự rà lại một lượt bằng câu hỏi "trong câu này còn cụm nào là đối tượng, chi phí, điều kiện, thời hạn, số liệu mà chưa tô, hoặc tô sai vai?" TRƯỚC khi đăng cho chủ game xem. Chữ lá khác với code thì ghi vào mục "Ghi chú của Claude" của lá đó, không tự chọn một bên.
 
 ## Tự bật skill này
+**GẮT GAO (chủ game 11/12):** gọi skill này TRƯỚC khi viết hay đụng vào bất kỳ chữ người chơi đọc nào, và khi đổi kết cấu mô tả (skill, mục, ngoặc/Lưu ý, màu, `role-ink.ts`, CSS `ink-*`), kể cả việc nhỏ hoặc chỉ gắn màu. Không làm từ trí nhớ. Sau mỗi lần chủ game dạy thêm: cập nhật skill này và `CLAUDE.md` ngay trong lượt đó.
 Skill này có `description` nêu rõ lúc dùng. Gặp một trong các tình huống: sắp viết hoặc sửa chữ người chơi đọc, skill đổi mà chữ cũ sai, chủ game hỏi về màu chữ. Tự gọi skill, không đợi chủ game nhắc. Ngoài skill này, các skill khác (`flow`, `giao-dien`, `vfx`, `hoc-tu-video`, `be-sang`, `xuat-icon-skill`) cũng dùng theo cách đó (xem CLAUDE.md).
 
 ### Quy trình tô màu từng cụm (chủ game 03/12: suy luận, không theo khuôn)
