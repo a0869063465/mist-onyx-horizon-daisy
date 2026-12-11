@@ -1721,7 +1721,7 @@ export const SPELLS: SpellCard[] = [
     "id": "ong-ma-phap",
     "name": "Ống ma pháp",
     "gems": 0,
-    "effect": "Khi có 1 skill sát thương đơn mục tiêu nhắm về phía sân của bạn, đổi hướng nó sang 1 mục tiêu ở phía đối phương.",
+    "effect": "Phép siêu tốc 0 mana\nKhi có 1 skill sát thương đơn mục tiêu nhắm về phía sân của bạn, đổi hướng nó sang 1 mục tiêu ở phía đối phương.",
     "picture": "spell:ong-ma-phap"
   },
   {
