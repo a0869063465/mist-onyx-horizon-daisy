@@ -1398,6 +1398,7 @@ export const PENDING_NOTES: string[] = [
   "Ngàn lưỡi dao có hiệu ứng mới: dao găm tím vọt lên đúng lá quái bị trúng, kèm âm riêng. Bị nuốt hay huỷ thì không chạy.",
   "Quả cầu bóng tối của Phù Thuỷ Áo Đen không còn tốn mana, tiêu hao 0 mana.",
   "Khi chọn mục tiêu cho Quả cầu bóng tối, quái địch đang có ấn chú hắc thuật sẽ glow tím để biết quái nào chịu thêm sát thương.",
+  "Quả cầu bóng tối có hiệu ứng mới: Phù Thuỷ Áo Đen nén ma lực rồi lùi bắn, quả cầu bay nhanh tới mục tiêu và nổ khi tới nơi. Hiệu ứng Ngàn lưỡi dao cũng được chỉnh to bằng hiệu ứng nổ.",
 ];
 
 function remarkOf(notes: string[]) {

@@ -15297,6 +15297,13 @@ img, video, canvas, svg { -webkit-user-drag: none; user-drag: none; }
   filter: brightness(1.75) drop-shadow(0 0 16px var(--rouse, #62b8ff)) drop-shadow(0 0 5px #ffffff);
   transition: none;
 }
+/* Quả cầu bóng tối (chủ game 11/12): lúc nén ma lực lá sáng tím, lúc lùi bắn thì hết sáng (ánh sáng đã thu thành quả cầu nhỏ). */
+.slot.is-orbcast.is-thrust.is-pull .field-unit,
+.slot.is-orbcast.is-thrust.is-stab .field-unit,
+.slot.is-orbcast.is-thrust.is-ease .field-unit {
+  transform: none;
+  filter: none;
+}
 .rouse-aura {
   position: absolute;
   inset: -10%;
@@ -15670,6 +15677,16 @@ img, video, canvas, svg { -webkit-user-drag: none; user-drag: none; }
   pointer-events: none;
   object-fit: contain;
 }
+
+/* Ngàn lưỡi dao (chủ game 11/12): rộng 40% bàn như vụ nổ lửa cũ; chỗ loé (88% chiều cao khung) đặt đúng tâm lá. */
+.knife-blast { width: 40%; height: auto; transform: translate(-50%, -82%); }
+/* Quả cầu bóng tối (chủ game 11/12): nén ma lực ở lá phù thuỷ, quả cầu bay, nổ ở mục tiêu cỡ vụ nổ lửa cũ (phần thấy được ~39% bàn). */
+.orb-vid { position: absolute; z-index: 16; pointer-events: none; object-fit: contain; transform: translate(-50%, -50%); }
+.orb-charge { width: 44%; }
+.orb-fly { width: 9%; }
+.orb-boom { width: 41.5%; }
+html[data-flatfx] .orb-vid,
+html[data-flatfx] .knife-blast { mix-blend-mode: screen; }
 
 /* Khiên còn đứng (Z4, chủ game 28/11): lặp viền sáng, hiện dần sau clip dựng khiên (3 s). */
 .aegis-hold {
