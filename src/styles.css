@@ -16542,7 +16542,9 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 
 /* Nút Khoá (Cổng không gian GX-01, chủ game 07/12): viền vuông và viền tròn hồng để không nhầm với Ẩn. */
 .act3d.is-pink { --tone: #ff4fa6; --glow: rgba(255, 79, 166, 0.6); }
-.act3d-ico.is-wand .skill-art { width: 70%; height: 70%; object-fit: contain; }
+/* Ảnh đũa phép nằm gọn trong vòng tròn (skill-art mặc định tựa vào nút ngoài nên lệch khi nút rộng ra vì có mana). */
+.act3d-ico.is-wand { position: relative; overflow: hidden; }
+.act3d-ico.is-wand .skill-art { left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
 .act3d.is-lock { --tone: #ff6ad8; --glow: rgba(255, 106, 216, 0.55); }
 
 /* Màn giới thiệu Cổng không gian GX-01: lá hiện to giữa sân, chữ lá và câu hỏi bên dưới. */

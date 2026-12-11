@@ -1401,6 +1401,7 @@ export const PENDING_NOTES: string[] = [
   "Mũi tên chỉ xuống cạnh số mana mộ của bạn nhún nhẹ. Còn thiếu 1 hoặc 2 mana để lên sao thì mũi tên chuyển cam và nhún nhanh hơn.",
   "Sửa lỗi: hiệu ứng hình của Hắc hoả (Rồng dơi quỷ) không còn trễ sau âm thanh, tiếng chỉ phát khi hình bắt đầu chạy.",
   "Sửa lỗi: xoáy nổ bóng tối của Hắc hoả (Rồng dơi quỷ) hiện sớm hơn gần 1 giây, ngay sau số sát thương, và tiếng nổ khớp theo hình.",
+  "Sửa lỗi: icon đũa phép ở nút Dùng phép không còn lệch khỏi vòng tròn khi lá phép tốn mana.",
 ];
 
 function remarkOf(notes: string[]) {
