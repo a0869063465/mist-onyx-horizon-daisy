@@ -115,14 +115,6 @@ TAGGED_SKILLS["Rồng dơi quỷ"] = {
   },
 };
 TAGGED_SKILLS["Phù Thuỷ Áo Đen"] = {
-  "Phép thuật bóng đêm": {
-    lines: [
-      "Mỗi đợt {skill|kỹ năng} {act|đánh dấu} một quái. {foe|Quái bị dấu} nhận {skill|sát thương phép} thì gánh thêm {skill|160% sát thương phép} lên dấu ấn rồi dấu bị {blood|huỷ}.",
-      "Chỉ có {turn|1 dấu cùng lúc}, kéo dài {turn|5 lượt}.",
-      "Trong một đợt sát thương, chỉ {turn|đợt đầu} kích dấu.",
-      "{skill|160%} chỉ tính phần {skill|phép} của sát thương hỗn hợp, và tính như {turn|1 đợt} sát thương phép.",
-    ],
-  },
   "Quả cầu bóng tối": {
     lines: [
       "{act|Tiêu hao} {mana|0 mana}, {skill|gây 5 sát thương phép} lên {foe|1 mục tiêu}. Nếu bị {mdef|kháng phép} chặn hết thì {mdef|thủ phép} của quái đó về 0 {turn|trong 5 lượt}. Sát thương vào quái thì {ally|chủ của nó} chịu tương tự.",
