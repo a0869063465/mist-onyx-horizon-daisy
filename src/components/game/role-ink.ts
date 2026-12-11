@@ -8,7 +8,7 @@
  * đối thủ đỏ (`foe`), đồng minh xanh lá (`ally`), hành động vàng (`act`), mất mát/huỷ đỏ (`blood`).
  * Thêm cụm mới thì thêm vào ROLE_RULES; skill `chu-mo-ta` ghi bảng màu đầy đủ.
  */
-type RoleInk = "act" | "place" | "foe" | "ally" | "blood" | "spell";
+type RoleInk = "act" | "place" | "foe" | "ally" | "blood" | "spell" | "mdef";
 
 const START = String.raw`(?<![\p{L}\d])`;
 const END = String.raw`(?![\p{L}])`;
@@ -23,6 +23,10 @@ const ROLE_RULES: Array<{ ink: RoleInk; re: RegExp }> = [
   rule("ally", String.raw`quái thú đồng minh|đồng minh|phe ta|bộ bài của bạn`),
   // Mất mát, huỷ (đỏ).
   rule("blood", String.raw`huỷ bỏ|huỷ|tiêu diệt|hạ gục|mất(?:\s+\d+\s+máu)?`),
+  // Kháng phép / thủ phép (tím), số đi liền đã được sheet-ink tô.
+  rule("mdef", String.raw`kháng phép`),
+  // "Sát thương" đứng trơn (không kèm số, không phải phép/vật lý/chuẩn/kỹ năng) là hành động (vàng).
+  { ink: "act", re: /(?<![\p{L}\d])sát thương(?!\s+(?:phép|vật lý|chuẩn|kỹ năng))(?![\p{L}])/iu },
   // Hành động của người chơi và quái (vàng).
   rule("act", String.raw`triệu hồi|rút ngẫu nhiên|rút|tạo ra|tạo|tiêu hao|hiến tế|hoán đổi|đổi chỗ|hồi sinh|lật ngửa|lật|kích hoạt|chọn|trao lại|đổi lại|chịu tương tự|chịu|gánh thêm|khắc`),
 ];
