@@ -210,6 +210,7 @@ const CRYSTAL: Record<SheetTone, { top: string[]; low: string[]; glow: string }>
   purple: { top: ["#f6e8ff", "#d4a2ff", "#b46cff"], low: ["#9346f0", "#6a22c0", "#3a0a78"], glow: "#c88cff" },
   fuse: { top: ["#ffe6ff", "#f39cff", "#ee5bff"], low: ["#ff3a3a", "#c0101a", "#6a0008"], glow: "#ff6ad8" },
   mist: { top: ["#ffffff", "#eef3fb", "#d6dfeb"], low: ["#b9c4d4", "#8794a8", "#4d5868"], glow: "#eef4ff" },
+  pink: { top: ["#ffe6f2", "#ff9ccb", "#ff4fa6"], low: ["#e0287e", "#a4105a", "#5a0030"], glow: "#ff6ab8" },
 };
 
 /** A faceted crystal floating over a gold ring pedestal (simple 3D, after the owner's reference picture). */
