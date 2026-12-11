@@ -1413,6 +1413,7 @@ export const PENDING_NOTES: string[] = [
   "Quái kèm điều kiện sao (quái 1 sao, quái 2 sao…) trong bảng chi tiết và bảng tóm tắt giờ cùng màu xanh lá như đồng minh.",
   "Ống ma pháp có chữ mô tả: đổi hướng skill sát thương đơn mục tiêu nhắm về phía sân bạn sang 1 mục tiêu ở phía đối phương.",
   "Viền icon skill giờ theo tốc độ, cùng màu khung phép: chậm đỏ, dùng được lúc phản ứng hồng, siêu tốc trắng, buff xanh lá; nội tại vẫn tím.",
+  "Hấp thụ ma pháp giờ là phép phản ứng (viền hồng), không còn là phép siêu tốc.",
 ];
 
 function remarkOf(notes: string[]) {
