@@ -16632,15 +16632,7 @@ html[data-flatfx] .star-blast { mix-blend-mode: screen; }
   z-index: 2;
   animation: gem-arrow-nudge 1.6s ease-in-out infinite;
 }
-.mark .gem-arrow i {
-  display: block;
-  width: 0.42em;
-  height: 0.42em;
-  margin-bottom: 0.01em;
-  border-right: 0.16em solid currentColor;
-  border-bottom: 0.16em solid currentColor;
-  transform: rotate(45deg);
-}
+.mark .gem-arrow svg { display: block; overflow: visible; }
 .mark .gem-arrow.is-red { --arrow: #ff3b30; }
 .mark .gem-arrow.is-orange { --arrow: #ff8a00; }
 .mark .gem-arrow.is-yellow { --arrow: #ffd60a; }
