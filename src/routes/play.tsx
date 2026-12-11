@@ -2431,6 +2431,11 @@ function PlayPage() {
   const [testFind, setTestFind] = useState("");
   const [sound, setSoundOn] = useState(true);
   const [drag, setDrag] = useState<Drag | null>(null);
+  // Kéo mượt: toạ độ ngón tay chỉ nằm trong ref, cái bóng kéo dời thẳng bằng DOM; React chỉ vẽ lại khi bắt đầu/kết thúc kéo hoặc ô hút đổi.
+  const dragPos = useRef({ x: 0, y: 0 });
+  const dragSrc = useRef<Grab | null>(null);
+  const ghostEl = useRef<HTMLDivElement | null>(null);
+  const snapFrame = useRef(0);
   // Chọn mục tiêu thông minh (chủ game 31/10): while a card is dragged, the target nearest the finger lights ("<side>-<slot>"
   // as data-slot, or "face"), and a drop that is not right on a target picks it. `snapPool` holds the targets the match
   // accepts for this drag, worked out once when it starts.
@@ -6552,9 +6557,26 @@ function PlayPage() {
     }
     setInspect(null);
     setHandPick(null);
-    setDrag({ ...payload, x: event.clientX, y: event.clientY });
+    dragPos.current = { x: event.clientX, y: event.clientY };
+    if (ghostEl.current) {
+      ghostEl.current.style.left = `${event.clientX}px`;
+      ghostEl.current.style.top = `${event.clientY}px`;
+    }
+    if (dragSrc.current !== payload) {
+      dragSrc.current = payload;
+      setDrag({ ...payload, x: event.clientX, y: event.clientY });
+    } else {
+      setDrag((prev) => prev ?? { ...payload, x: event.clientX, y: event.clientY });
+    }
     if (snapPool.current?.grab !== payload) snapPool.current = { grab: payload, keys: snapKeys(payload) };
-    setSnap(snapAt(payload, event.clientX, event.clientY));
+    // Tính ô hút tối đa một lần mỗi khung hình (elementsFromPoint đắt).
+    if (!snapFrame.current) {
+      snapFrame.current = window.requestAnimationFrame(() => {
+        snapFrame.current = 0;
+        if (grab.current !== payload) return;
+        setSnap(snapAt(payload, dragPos.current.x, dragPos.current.y));
+      });
+    }
   }
 
   /** The targets this drag can land on, by the match's own rules: empty slots it can be summoned into, enemies it can attack. */
@@ -7538,6 +7560,9 @@ function PlayPage() {
     origin.current.moved = false;
     origin.current.pan = false;
     window.clearTimeout(riteHold.current);
+    dragSrc.current = null;
+    window.cancelAnimationFrame(snapFrame.current);
+    snapFrame.current = 0;
     setDrag(null);
     setSnap(null);
     const snapped = payload && moved && !panned ? snapAt(payload, event.clientX, event.clientY) : null;
@@ -12297,7 +12322,7 @@ function PlayPage() {
               </div>
             </>
           ) : null)}
-        {drag && snap ? <SnapTop keyName={snap} x={drag.x} y={drag.y} /> : null}
+        {drag && snap ? <SnapTop keyName={snap} /> : null}
         {(() => {
           // P3.2: the neon's target already shows its light while Tấn công or a skill is aimed (not for drags or spells).
           if (!duel || !aimLit || drag || snap || (aim?.kind !== "attack" && aim?.kind !== "skill")) return null;
@@ -12330,7 +12355,7 @@ function PlayPage() {
           />
         ) : null}
         {drag ? (
-          <div className="ghost" style={{ left: drag.x, top: drag.y }}>
+          <div className="ghost" ref={ghostEl} style={{ left: dragPos.current.x, top: dragPos.current.y }}>
             {drag.kind === "spell" ? (
               <CardFace spellId={drag.spellId} hand gems={you.tolls?.[drag.index] ? `${spellCard(drag.spellId)?.gems ?? 0}+1` : undefined} />
             ) : drag.kind === "unit" ? (
@@ -13341,7 +13366,7 @@ function BoardArt({ src }: { src: string; bottom?: string; cut?: BoardCut }) {
 }
 
 /** V6 (chủ game 03/11): viền neon của ô đang chọn nằm TRÊN lá đang kéo, không bị lá che. */
-function SnapTop({ keyName }: { keyName: string; x: number; y: number }) {
+function SnapTop({ keyName }: { keyName: string }) {
   const el = document.querySelector<HTMLElement>(keyName === "face" ? ".face-drop" : `[data-slot="${keyName}"]`);
   if (!el) return null;
   const r = el.getBoundingClientRect();
