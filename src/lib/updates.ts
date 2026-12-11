@@ -1395,6 +1395,7 @@ export const PENDING_NOTES: string[] = [
   "Mana mộ cần để lên sao đổi thành 1, 4, 5, 4, 4, 4, 4 (sao 2 và sao 4 cần 4 thay vì 5).",
   "Sửa lỗi: quái gắn Sừng lôi phá khi chọn tấn công thì quái địch hợp lệ không sáng lên.",
   "Sửa lỗi: bấm lá Vó ngựa huỷ diệt ở lượt chính rồi bấm Dùng phép không chạy. Giờ hiện chọn quái địch để Hắc ám kỵ sĩ Gaia tấn công.",
+  "Nút OK chỉ hiện khi chuỗi lựa chọn của bạn đã đủ. Đang chọn mục tiêu hoặc chọn dở thì nút ẩn đi, không còn bấm nhầm làm huỷ cả chuỗi. Chọn đủ là nút hiện ngay để xác nhận.",
 ];
 
 function remarkOf(notes: string[]) {

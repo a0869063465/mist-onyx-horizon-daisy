@@ -5709,6 +5709,11 @@ function PlayPage() {
     return rows.length ? rows : null;
   }
   const picking = Boolean(directPick || (aim && aim.kind !== "unit" && aim.kind !== "menu" && aim.kind !== "skill-info" && aim.kind !== "cast" && aim.kind !== "innate") || blockLockPick || vowAsk || hornAsk || knightAsk || chronoAsk || digPick);
+  /**
+   * Nút OK chỉ hiện khi chuỗi lựa chọn đã đủ (chủ game 11/12): đang chọn dở (chọn mục tiêu, bảng chọn, lá chờ mục tiêu) thì ẩn, vì bấm OK lúc đó
+   * sẽ huỷ cả chuỗi. Đủ rồi thì hiện ngay: đã xếp hàng chờ, hoặc neon đã sáng mục tiêu của đòn đánh / skill (chỉ còn chờ OK để xác nhận).
+   */
+  const okReady = Boolean(queue) || !(picking || markId) || Boolean(aimLit && (aim?.kind === "attack" || aim?.kind === "skill"));
   /** Tủ ma thuật tử thần: the card becomes an icon in the middle; the ally struck is already known, pick the enemy. */
   /** Mũi tên phá phép (chủ game 03/12): bảng hướng dẫn nói rõ phép nào đang bị đổi, rồi chọn điểm cuối (quái đối thủ sáng). */
   function startPipe(index: number) {
@@ -11937,7 +11942,7 @@ function PlayPage() {
               {eyeOn ? <OracleOrb kind="eye" state={peek ? "look" : "open"} /> : <img className="act-new is-eye" src="/ui/act2/eye-gold.webp?v=1" alt="" draggable={false} style={{ "--w": 8.25 } as CSSProperties} />}
             </button>
           )}
-          {!replay && mine && !board.endTurn.hidden && !askUpkeep && !gemHold && !dueKnight && !knightAsk && !duel.recall && !duel.counterAsk && ((duel.step === "main" && duel.turn === viewer) || (responding && duel.hold) || queue) ? (
+          {!replay && mine && okReady && !board.endTurn.hidden && !askUpkeep && !gemHold && !dueKnight && !knightAsk && !duel.recall && !duel.counterAsk && ((duel.step === "main" && duel.turn === viewer) || (responding && duel.hold) || queue) ? (
             <button
               type="button"
               className={`act medal-act press ${ticking ? "is-pass" : closesRound ? "is-end" : "is-end is-arrow"}${okFlare && ticking ? " is-flare" : ""}`}
