@@ -16607,3 +16607,7 @@ html[data-flatfx] .star-blast { mix-blend-mode: screen; }
   transform: translateY(-50%);
   margin-left: 0.15rem;
 }
+
+/* Nhảy ra khỏi mũ (chủ game 11/12): nền trong suốt bắt bấm ra ngoài để huỷ; mũi tên đỏ/xanh bấm được. */
+.hat-out-back { position: absolute; inset: 0; z-index: 13; background: transparent; border: 0; }
+.row-arrows.is-hatout .row-arrow { pointer-events: auto; }

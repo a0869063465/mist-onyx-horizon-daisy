@@ -8383,8 +8383,8 @@ function PlayPage() {
     const hatUp = side === viewer && canPlay && (Boolean(mon.capped) || mon.cardId === "mu") && hatFree(duel, side, mon.uid);
     if (side === viewer && (hatUp || hatchReady || reelReady || harpyUp || (!tired(mon) && (canPlay || reactive)))) {
       setAim({ kind: "menu", uid: mon.uid });
-      // Quái trong mũ (chủ game 05/12): bấm vào vẫn hiện mô tả quái ở trên, menu chỉ có Huỷ mũ.
-      setLook(mon.capped ? { ...fieldLook(mon, you.stars), uid: mon.uid } : null);
+      // Quái trong mũ (chủ game 11/12): bấm vào chỉ hiện menu Nhảy ra, không hiện bảng mô tả đè lên (khó bấm Nhảy ra).
+      setLook(null);
       return;
     }
     const owner = side === viewer ? you : foe;
@@ -9864,21 +9864,27 @@ function PlayPage() {
           />
         );
       })() : null}
-      {hatOut && mine ? (
-        <PickPanel
-          key={`hat-out:${hatOut.uid}`}
-          title="Huỷ mũ"
-          sub="Chọn hàng cho quái ra khỏi mũ"
-          cards={(["front", "back"] as const).map((row): PickCard => ({ key: row, face: <div className="pk-row-pick">{tr(row === "front" ? "Hàng trên" : "Hàng dưới")}</div> }))}
-          onConfirm={(row) => {
-            const uid = hatOut.uid;
-            setHatOut(null);
-            apply(uncapHat(duel, viewer, uid, row as "front" | "back"));
-          }}
-          onCancel={() => setHatOut(null)}
-          onTimeout={() => setHatOut(null)}
-        />
-      ) : null}
+      {hatOut && mine ? (() => {
+        // Chủ game 11/12: chọn hàng cho quái nhảy ra khỏi mũ bằng mũi tên đỏ (hàng trước) / xanh (hàng sau) như lúc triệu hồi, không dùng bảng đen.
+        const at = you.field.findIndex((unit) => unit?.uid === hatOut.uid);
+        const box = at >= 0 ? SLOT_BOX[screenSide(viewer, viewer)][at] : null;
+        const go = (row: "front" | "back") => {
+          const uid = hatOut.uid;
+          setHatOut(null);
+          apply(uncapHat(duel, viewer, uid, row));
+        };
+        return (
+          <>
+            <button type="button" aria-label={tr("Huỷ")} className="hat-out-back" onClick={() => setHatOut(null)} />
+            {box ? (
+              <span className="row-arrows is-hand is-hatout" style={{ left: `${box.x + box.w / 2}%`, top: `${box.y}%` }}>
+                <RowArrow row="front" onPick={() => go("front")} />
+                <RowArrow row="back" onPick={() => go("back")} />
+              </span>
+            ) : null}
+          </>
+        );
+      })() : null}
       {chaosAsk && mine && chaosRiteReady(duel, chaosAsk.uid) ? (() => {
         const offers = chaosOffers(duel, viewer, chaosAsk.uid);
         const starsOf = (key: string) => {
@@ -13613,8 +13619,10 @@ function BoardSlot({
     <i
       key={key}
       className="is-debuff"
-      onPointerDown={(event) => event.stopPropagation()}
+      onPointerDown={(event) => { if (!hot) event.stopPropagation(); }}
       onClick={(event) => {
+        // Chủ game 11/12: lúc chọn mục tiêu (ô đang sáng) icon vẫn hiện nhưng bấm vào là chọn quái, không hiện mô tả icon.
+        if (hot) return;
         event.stopPropagation();
         // Chủ game 02/12: bấm icon bất lợi thì mô tả hiện ở bảng tóm tắt phía trên, không hiện ngay tại icon.
         if (onDebuffTip) onDebuffTip({ name: tipOf(spellId).name, text: tipOf(spellId).text, span, art: art.includes("/") ? art : `/ui/debuff/${art}.webp` });
