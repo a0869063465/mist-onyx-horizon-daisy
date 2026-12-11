@@ -117,24 +117,20 @@ test("Chọn quái địch thì không dùng được", () => {
 });
 
 const SOUL = "linh-hon-bat-diet";
-test("Linh hồn bất diệt (08/12): chỉ chọn được Nhà ảo thuật bóng tối đồng minh, giải trừ + hồi đầy máu như Trái tim", () => {
+test("Linh hồn bất diệt (11/12): chọn được mọi quái đồng minh, 1 mana, giải trừ + hồi đầy máu như Trái tim", () => {
   let s = board({ 0: ["may-chem", { hp: 2, maxHp: 6, stun: 2 }], 1: ["nha-ao-thuat-bong-toi", { hp: 1, maxHp: 5, stun: 2 }] }, { 0: ["khong-lo-mot-mat"] });
   s = give(s, 0, [SOUL]);
-  assert.deepEqual(D.heartTargets(s, 0, SOUL), [at(s, 0, 1).uid]);
-  const wrong = D.castSpell(s, 0, at(s, 0, 0).uid);
-  assert.ok(wrong.players[0].hand.includes(SOUL), "không dùng lên quái khác");
-  const next = D.castSpell(s, 0, at(s, 0, 1).uid);
-  assert.equal(at(next, 0, 1).hp, 5, next.live);
-  assert.equal(next.players[0].orb, 8, "0 mana");
-  assert.equal(at(next, 0, 1).stun, 0);
-  // Hắc pháp sư trao lá mới ngẫu nhiên (có thể lại là Linh hồn bất diệt), nên kiểm lá đã dùng vào mộ.
+  assert.deepEqual(D.heartTargets(s, 0, SOUL), [at(s, 0, 0).uid, at(s, 0, 1).uid]);
+  const next = D.castSpell(s, 0, at(s, 0, 0).uid);
+  assert.equal(at(next, 0, 0).hp, 6, next.live);
+  assert.equal(next.players[0].orb, s.players[0].orb - 1, "1 mana");
+  assert.equal(at(next, 0, 0).stun, 0);
   assert.ok((next.players[0].spent ?? []).includes(SOUL), "lá đã dùng");
 });
-test("Linh hồn bất diệt: không có Nhà ảo thuật bóng tối trên sân thì không dùng được", () => {
+test("Linh hồn bất diệt: không cần Phù Thuỷ Áo Đen trên sân", () => {
   let s = board({ 0: ["may-chem", { hp: 2, maxHp: 6 }] }, { 0: ["khong-lo-mot-mat"] });
   s = give(s, 0, [SOUL]);
-  assert.equal(D.heartReady(s, 0, SOUL), false);
-  assert.equal(D.heartReady(s, 0), true);
+  assert.equal(D.heartReady(s, 0, SOUL), true);
 });
 test("Linh hồn bất diệt: Nhà ảo thuật bị đánh nhắm thì Bất khả xâm phạm", () => {
   let s = board({ 0: ["khong-lo-mot-mat", { atk: 20, dim: false }] }, { 0: ["nha-ao-thuat-bong-toi", { hp: 3, maxHp: 5, def: 0, mdef: 0 }] });

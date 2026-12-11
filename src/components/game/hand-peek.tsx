@@ -4,7 +4,7 @@ import { TaggedBody } from "@/components/game/tagged-text";
 import { taggedFor, taggedSpell } from "@/lib/card-tags";
 import { Rim, SkillGlyph } from "@/components/game/monster-sheet";
 import { KEYWORDS, keywordsOf } from "@/lib/keywords";
-import { skillCost, type SkillShown } from "@/lib/skill-book";
+import { rimClass, skillCost, skillRim, type SkillShown } from "@/lib/skill-book";
 import { tr } from "@/lib/i18n";
 
 /** What the short panel shows for one card (chủ game 13/11): a monster (stats + skills) or a spell (its text). */
@@ -132,7 +132,7 @@ export function HandPeek({ info, at, onPick, top, onTap }: { info: PeekInfo; at:
             <button
               key={`${skill.name}-${index}`}
               type="button"
-              className={`sk3d is-${skill.kind}${skill.slow ? " is-slow" : ""}${skill.buff ? " is-buff" : ""}${index === Math.min(at, info.skills.length - 1) ? " on" : ""}`}
+              className={`sk3d is-${skill.kind}${skill.slow ? " is-slow" : ""}${skill.buff ? " is-buff" : ""}${rimClass(skill)}${index === Math.min(at, info.skills.length - 1) ? " on" : ""}`}
               aria-label={tr(skill.name)}
               onClick={(event) => {
                 event.stopPropagation();
@@ -143,7 +143,7 @@ export function HandPeek({ info, at, onPick, top, onTap }: { info: PeekInfo; at:
                 <span className="sk3d-core">
                   <SkillGlyph name={skill.icon} />
                 </span>
-                <Rim kind={skill.slow ? "slow" : skill.buff ? "green" : skill.kind} />
+                <Rim kind={skillRim(skill)} />
               </span>
             </button>
           ))}

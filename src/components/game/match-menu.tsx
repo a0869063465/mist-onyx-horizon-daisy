@@ -315,7 +315,7 @@ function Line({ line, viewer, open, onTap }: { line: LogLine; viewer: Side; open
   const mine = line.side === viewer;
   const skill = skillOf(line);
   const icon = skill?.icon ?? ACT_ICON[line.act];
-  const tone = line.act === "skill" ? (skill?.slow ? "#ff5a4f" : (SKILL_TONE[skill?.kind ?? "active"] ?? ACT_TONE.skill)) : ACT_TONE[line.act];
+  const tone = line.act === "skill" ? (skill?.slow ? "#ff5a4f" : skill?.buff ? "#2fd072" : skill?.quick ? "#e9f3ff" : skill && skill.kind !== "passive" && skill.kind !== "note" ? "#ff4fa6" : (SKILL_TONE[skill?.kind ?? "active"] ?? ACT_TONE.skill)) : ACT_TONE[line.act];
   const label = line.act === "skill" ? (skill?.name ?? ACT_NAME.skill) : line.act === "spell" ? cardName(line.card) || ACT_NAME.spell : ACT_NAME[line.act];
   const { aims, self } = aimsOf(line);
   const banner = line.act === "win" || line.act === "concede";

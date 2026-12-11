@@ -10,10 +10,12 @@ const { createServer } = await import(pathToFileURL(require.resolve("vite")).hre
 const server = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "error" });
 const D = await server.ssrLoadModule("/src/lib/duel.ts");
 const C = await server.ssrLoadModule("/src/lib/catalog.ts");
+const K = await server.ssrLoadModule("/src/lib/spell-kinds.ts");
 
 const GAIA = "ky-si-bong-toi";
 const LEGEND = "chien-binh-huyen-thoai";
 const HOOF = C.HOOF_CARD;
+const FAST = C.HOOF_FAST;
 const ONE = "khong-lo-mot-mat";
 const RUSH = "tan-cong-than-toc";
 
@@ -49,7 +51,7 @@ const find = (s, uid) => {
   }
   return null;
 };
-const hoofs = (s, side = 0) => s.players[side].hand.filter((id) => id === HOOF).length;
+const hoofs = (s, side = 0) => s.players[side].hand.filter((id) => C.isHoof(id)).length;
 
 let failed = 0;
 function test(name, fn) {
@@ -112,12 +114,13 @@ test("Hạ địch: giữ công cho đòn kế, không xám, giữ lượt, tạ
   assert.equal(D.liveAtk(g), 4, "3 + 1 thủ bỏ");
   assert.equal(done.turn, 0, "chưa nhường lượt");
   assert.equal(hoofs(done), 1);
-  assert.equal(done.players[0].tolls[done.players[0].hand.indexOf(HOOF)], true, "lá phản ứng 1 mana");
+  assert.ok(done.players[0].hand.includes(FAST), "lá tạo sau khi hạ địch là lá phản ứng");
+  assert.equal(done.players[0].tolls[done.players[0].hand.indexOf(FAST)], true, "lá phản ứng 1 mana");
   assert.ok(done.players[0].hoofNext);
   assert.equal(D.hoofReady(done, 0), true);
   // Dùng ngay lá phản ứng: công giữ 4, f2 thủ 0 -> 4 sát thương, tốn 1 mana.
   const orb = done.players[0].orb;
-  const again = resolve(D.castSpell(done, done.players[0].hand.indexOf(HOOF), "f2"));
+  const again = resolve(D.castSpell(done, done.players[0].hand.indexOf(FAST), "f2"));
   assert.equal(again.players[0].orb, orb - 1);
   assert.equal(find(again, "f2").hp, 9 - 4);
   assert.equal(D.liveAtk(find(again, "g1")), 3, "công giữ đã dùng");
@@ -134,7 +137,23 @@ test("Không dùng ngay lá phản ứng: hành động kế tiếp của chủ 
   assert.ok(!ended.players[0].hoofNext);
   assert.equal(find(ended, "g1").dim, true);
   assert.equal(ended.turn, 1);
-  assert.ok((ended.players[0].spent ?? []).includes(HOOF), "lá vào mộ");
+  assert.ok((ended.players[0].spent ?? []).includes(FAST), "lá vào mộ");
+});
+
+test("Hai lá tách tốc độ: lá mỗi lượt siêu tốc, lá sau khi hạ địch phản ứng, cùng tên và chữ", () => {
+  assert.equal(K.spellSpeed(HOOF), "super");
+  assert.equal(K.spellSpeed(FAST), "fast");
+  assert.equal(C.spellCard(FAST).name, C.spellCard(HOOF).name);
+  assert.equal(C.spellCard(FAST).effect, C.spellCard(HOOF).effect);
+});
+
+test("Dùng lá siêu tốc trong khi lá phản ứng đang chờ: lá phản ứng bị xé", () => {
+  const s = board({ myField: [gaia()], foeField: [foe("f1", { hp: 3, maxHp: 3, def: 1 }), foe("f2")] });
+  const done = resolve(D.castSpell(s, 0, "f1"));
+  const withRound = { ...done, players: [{ ...done.players[0], hand: [...done.players[0].hand, HOOF], tolls: [...done.players[0].tolls, false] }, done.players[1]] };
+  const cast = D.castSpell(withRound, withRound.players[0].hand.indexOf(HOOF), "f2");
+  assert.equal(cast.players[0].hand.filter((id) => id === FAST).length, 0, "lá phản ứng bị xé");
+  assert.ok((cast.players[0].spent ?? []).includes(FAST));
 });
 
 test("Gaia đã hành động / choáng: lá không dùng được, không mất mana", () => {
