@@ -13,9 +13,9 @@ import { useSwipe } from "@/lib/swipe";
 import { SheetShell } from "@/components/game/own-screen";
 
 /** gold: Triệu hồi. red: Triệu hồi hiến tế. purple: spare. fuse: Dung hợp and summoning a fused monster (the fused-monster pink over red of the notice board). */
-export type SheetTone = "gold" | "red" | "purple" | "fuse" | "mist";
+export type SheetTone = "gold" | "red" | "purple" | "fuse" | "mist" | "pink";
 /** `swirl`: a round emblem holding the owner's whirlpool picture (Dung hợp), like Hiến tế's round emblem. */
-export type SheetAction = { key: string; label: string; tone: SheetTone; cost: number; emblem?: "swirl" | "veil" | "lock"; /** Nút bật/tắt đang bật (Khoá: lá đang khoá). */ on?: boolean; onPress?: () => void; rows?: SheetRows };
+export type SheetAction = { key: string; label: string; tone: SheetTone; cost: number; emblem?: "swirl" | "veil" | "lock" | "wand"; /** Nút bật/tắt đang bật (Khoá: lá đang khoá). */ on?: boolean; onPress?: () => void; rows?: SheetRows };
 /**
  * A summon button (chủ game 28/10): pressing it hides it, and ↑ (hàng trước) and ↓ (hàng sau) show side by side where it
  * stood; the arrow summons into that row. `front`/`back` false: the row takes no monster, its arrow is dark.
@@ -263,7 +263,7 @@ export function ActionButton({ action, mini = false }: { action: SheetAction; mi
   const tile = (
     <button type="button" className={`act3d is-${action.tone}${action.emblem === "lock" ? " is-lock" : ""}${mini ? " is-mini" : ""}`} data-ui="confirm" onClick={rows ? () => setRowsOpen(true) : action.onPress}>
       <span className={`act3d-ico${crystal ? " is-crystal" : ""}${action.emblem ? ` is-${action.emblem}` : ""}`}>
-        {action.emblem === "swirl" ? <i className="act3d-swirl" /> : action.emblem === "veil" ? <i className="act3d-veil" /> : action.emblem === "lock" ? <Glyph name="padlock" fill={action.on ? "#ff6ad8" : undefined} /> : crystal ? <Crystal tone={action.tone} /> : <Glyph name="candle-skull" fill="url(#act3d-red)" />}
+        {action.emblem === "swirl" ? <i className="act3d-swirl" /> : action.emblem === "veil" ? <i className="act3d-veil" /> : action.emblem === "wand" ? <SkillGlyph name="fairy-wand" /> : action.emblem === "lock" ? <Glyph name="padlock" fill={action.on ? "#ff6ad8" : undefined} /> : crystal ? <Crystal tone={action.tone} /> : <Glyph name="candle-skull" fill="url(#act3d-red)" />}
       </span>
       <span className="act3d-label">
         {tr(action.label)}
