@@ -16608,6 +16608,9 @@ html[data-flatfx] .star-blast { mix-blend-mode: screen; }
   margin-left: 0.15rem;
 }
 
+/* Nhảy ra khỏi mũ (chủ game 11/12): nền trong suốt bắt bấm ra ngoài để huỷ; mũi tên đỏ/xanh bấm được. */
+.hat-out-back { position: absolute; inset: 0; z-index: 13; background: transparent; border: 0; }
+.row-arrows.is-hatout .row-arrow { pointer-events: auto; }
 /* Mũi tên chỉ xuống cạnh số mana mộ còn thiếu (chủ game 10/12): chỉ phe mình, nhún nhẹ; còn thiếu 1 hoặc 2 thì cam và nhún nhanh. */
 .mark .gem-arrow {
   position: absolute;
