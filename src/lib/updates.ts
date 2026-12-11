@@ -1413,6 +1413,10 @@ export const PENDING_NOTES: string[] = [
   "Quái kèm điều kiện sao (quái 1 sao, quái 2 sao…) trong bảng chi tiết và bảng tóm tắt giờ cùng màu xanh lá như đồng minh.",
   "Ống ma pháp có chữ mô tả: đổi hướng skill sát thương đơn mục tiêu nhắm về phía sân bạn sang 1 mục tiêu ở phía đối phương.",
   "Viền icon skill giờ theo tốc độ, cùng màu khung phép: chậm đỏ, dùng được lúc phản ứng hồng, siêu tốc trắng, buff xanh lá; nội tại vẫn tím.",
+  "Hấp thụ ma pháp giờ là phép phản ứng (viền hồng), không còn là phép siêu tốc.",
+  "Sửa lỗi: Mũ ảo thuật dùng được khi skill gây sát thương một mục tiêu nhắm quái của bạn, và không còn hiện gậy phép ở lượt chính.",
+  "Sửa lỗi: icon đũa phép ở nút Dùng phép không còn lệch khỏi vòng tròn khi lá phép tốn mana.",
+  "Mũi tên cạnh số mana mộ xếp chồng như quân hàm, bằng số mana còn thiếu để lên sao: 4 mũi tên đỏ, 3 cam, 2 vàng, 1 xanh lá.",
   "Mana mộ cần để lên sao đổi thành 1, 3, 4, 4, 4, 4, 4 (sao 2 cần 3, sao 3 cần 4), đủ 7 sao là tối đa.",
   "Kho bài: bấm Quái thú thì chỉ hiện quái, bấm Phép thì chỉ hiện phép, giống Build deck. Sắp xếp Thông thường đi từ quái ít sao và phép ít mana đến nhiều.",
 ];
