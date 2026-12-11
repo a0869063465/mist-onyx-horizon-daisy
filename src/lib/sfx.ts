@@ -34,7 +34,7 @@ const CLIPS: Partial<Record<Cue, string>> = {
   // Chủ game 16/11: quái phát động kỹ năng lên hàng chờ; âm lấy từ video Grok 2, hình từ video Grok 1.
   flare: "/sfx/phat-quang.mp3?v=1",
   disarm: "/sfx/vo-hieu.mp3?v=1",
-  blazeHit: "/sfx/hac-hoa-no.mp3?v=1",
+  blazeHit: "/sfx/hac-hoa-no.mp3?v=3",
   blazeBurn: "/sfx/hac-hoa-chay.mp3?v=1",
   knifeHit: "/sfx/ngan-dao.mp3?v=1",
   orbCharge: "/sfx/orb-nen.mp3?v=1",

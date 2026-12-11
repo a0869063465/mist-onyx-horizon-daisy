@@ -13,9 +13,9 @@ import { useSwipe } from "@/lib/swipe";
 import { SheetShell } from "@/components/game/own-screen";
 
 /** gold: Triệu hồi. red: Triệu hồi hiến tế. purple: spare. fuse: Dung hợp and summoning a fused monster (the fused-monster pink over red of the notice board). */
-export type SheetTone = "gold" | "red" | "purple" | "fuse" | "mist";
+export type SheetTone = "gold" | "red" | "purple" | "fuse" | "mist" | "pink";
 /** `swirl`: a round emblem holding the owner's whirlpool picture (Dung hợp), like Hiến tế's round emblem. */
-export type SheetAction = { key: string; label: string; tone: SheetTone; cost: number; emblem?: "swirl" | "veil" | "lock"; /** Nút bật/tắt đang bật (Khoá: lá đang khoá). */ on?: boolean; onPress?: () => void; rows?: SheetRows };
+export type SheetAction = { key: string; label: string; tone: SheetTone; cost: number; emblem?: "swirl" | "veil" | "lock" | "wand"; /** Nút bật/tắt đang bật (Khoá: lá đang khoá). */ on?: boolean; onPress?: () => void; rows?: SheetRows };
 /**
  * A summon button (chủ game 28/10): pressing it hides it, and ↑ (hàng trước) and ↓ (hàng sau) show side by side where it
  * stood; the arrow summons into that row. `front`/`back` false: the row takes no monster, its arrow is dark.
@@ -217,6 +217,7 @@ const CRYSTAL: Record<SheetTone, { top: string[]; low: string[]; glow: string }>
   purple: { top: ["#f6e8ff", "#d4a2ff", "#b46cff"], low: ["#9346f0", "#6a22c0", "#3a0a78"], glow: "#c88cff" },
   fuse: { top: ["#ffe6ff", "#f39cff", "#ee5bff"], low: ["#ff3a3a", "#c0101a", "#6a0008"], glow: "#ff6ad8" },
   mist: { top: ["#ffffff", "#eef3fb", "#d6dfeb"], low: ["#b9c4d4", "#8794a8", "#4d5868"], glow: "#eef4ff" },
+  pink: { top: ["#ffe6f2", "#ff9ccb", "#ff4fa6"], low: ["#e0287e", "#a4105a", "#5a0030"], glow: "#ff6ab8" },
 };
 
 /** A faceted crystal floating over a gold ring pedestal (simple 3D, after the owner's reference picture). */
@@ -270,7 +271,7 @@ export function ActionButton({ action, mini = false }: { action: SheetAction; mi
   const tile = (
     <button type="button" className={`act3d is-${action.tone}${action.emblem === "lock" ? " is-lock" : ""}${mini ? " is-mini" : ""}`} data-ui="confirm" onClick={rows ? () => setRowsOpen(true) : action.onPress}>
       <span className={`act3d-ico${crystal ? " is-crystal" : ""}${action.emblem ? ` is-${action.emblem}` : ""}`}>
-        {action.emblem === "swirl" ? <i className="act3d-swirl" /> : action.emblem === "veil" ? <i className="act3d-veil" /> : action.emblem === "lock" ? <Glyph name="padlock" fill={action.on ? "#ff6ad8" : undefined} /> : crystal ? <Crystal tone={action.tone} /> : <Glyph name="candle-skull" fill="url(#act3d-red)" />}
+        {action.emblem === "swirl" ? <i className="act3d-swirl" /> : action.emblem === "veil" ? <i className="act3d-veil" /> : action.emblem === "wand" ? <SkillGlyph name="fairy-wand" /> : action.emblem === "lock" ? <Glyph name="padlock" fill={action.on ? "#ff6ad8" : undefined} /> : crystal ? <Crystal tone={action.tone} /> : <Glyph name="candle-skull" fill="url(#act3d-red)" />}
       </span>
       <span className="act3d-label">
         {tr(action.label)}
