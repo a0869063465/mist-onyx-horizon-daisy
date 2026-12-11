@@ -97,7 +97,7 @@ TAGGED_SKILLS["Giáp thú địa lôi"] = {
 TAGGED_SKILLS["Lang Nha Bạc"] = {
   "Trăng tròn": {
     lines: [
-      "{skill|Nội tại}: {turn|khi lao lên tấn công}, {mon|Lang Nha Bạc} tăng {turn|2 công} {turn|trong lượt đó}.",
+      "{skname|Nội tại}: {turn|khi lao lên tấn công}, {mon|Lang Nha Bạc} tăng {turn|2 công} {turn|trong lượt đó}.",
       "{ally|Quái đồng minh} có {turn|công thấp hơn} nó được {turn|+1 công}.",
     ],
   },
@@ -297,8 +297,8 @@ Object.assign((TAGGED_SKILLS["Tê giáp phi thú"] ??= {}), {
 Object.assign((TAGGED_SKILLS["Slime hồi sinh"] ??= {}), {
   "Thế mạng": {
     lines: [
-      "{skill|Nội tại}: Nó có thể {act|chặn thay} cho {ally|bất kỳ mục tiêu nào}, kể cả quái {place|hàng trước}.",
-      "{skill|Nội tại}: {turn|Mỗi đầu lượt} của bạn, bạn phải {act|trả} số {mana|mana} để duy trì tiếp nó {place|trên sân} bằng với số lần mà nó đã {act|hồi sinh} trước đó.",
+      "{skname|Nội tại}: Nó có thể {act|chặn thay} cho {ally|bất kỳ mục tiêu nào}, kể cả quái {place|hàng trước}.",
+      "{skname|Nội tại}: {turn|Mỗi đầu lượt} của bạn, bạn phải {act|trả} số {mana|mana} để duy trì tiếp nó {place|trên sân} bằng với số lần mà nó đã {act|hồi sinh} trước đó.",
     ],
   },
 });

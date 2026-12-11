@@ -41,6 +41,8 @@ const rule = (ink: RoleInk, words: string): { ink: RoleInk; re: RegExp } => ({ i
 const ROLE_RULES: Array<{ ink: RoleInk; re: RegExp }> = [
   // Tường thành, ô thành, vị trí lá (nâu cát). Dài trước để thắng cụm ngắn.
   rule("env", String.raw`lá môi trường|môi trường`),
+  // "Nội tại" là một phần của skill nên cùng hồng với tên skill (chủ game 11/12).
+  rule("skname", String.raw`nội tại`),
   rule("place", String.raw`(?:trên|ở|về|từ|lên|vào|ra)\s+(?:sân|tay|xấp bài|bộ bài|mộ)|trên cùng xấp bài|hàng trước|hàng sau|ô thành|tường thành|Vùng hỗn mang|Gương phòng hộ|Giải thoát linh hồn|bộ bài|xấp bài`),
   // Phe địch (đỏ).
   rule("foe", String.raw`người chơi đối thủ|quái thú địch|quái địch|kẻ địch|phe địch|đối thủ|đối phương`),
