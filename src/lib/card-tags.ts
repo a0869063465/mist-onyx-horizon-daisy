@@ -329,7 +329,7 @@ Object.assign((TAGGED_SKILLS["Hiệp sĩ huyền bí"] ??= {}), {
 Object.assign(TAGGED_EXTRA_SPELLS, {
   // Chữ chủ game viết 11/12 (mẫu "Khi ..., ..."): gắn màu, giữ nguyên chữ. Catalog vẫn để trống chờ chủ game nói ghi vào lá.
   "Ống ma pháp": {
-    lines: ["Khi có {skill|1 skill đơn mục tiêu} nhắm về {place|phía sân của bạn}, {act|đổi hướng} nó sang {foe|1 mục tiêu} ở {foe|phía đối phương}."],
+    lines: ["Khi có {skill|1 skill sát thương đơn mục tiêu} nhắm về {place|phía sân của bạn}, {act|đổi hướng} nó sang {foe|1 mục tiêu} ở {foe|phía đối phương}."],
   },
   "Biển sâu": { lines: ["{place|Lá môi trường}. {act|Tự nằm} {place|trên sân} khi vào game, mỗi bộ một lá.", "{mon|Quái biển} của bạn {hide|ẩn chỉ số} với {foe|đối thủ}. Bạn vẫn thấy.", "Khi bạn {act|triệu hồi} và {turn|khi bắt đầu lượt} của bạn, các quái đang ẩn bị {act|xáo ô}."] },
   "Thảo nguyên": { lines: ["Nếu một {mon|chiến binh} {ally|đồng minh} tham gia giao tranh, {hp|hồi cho hắn 1 máu} {turn|vào cuối lượt đó}."] },

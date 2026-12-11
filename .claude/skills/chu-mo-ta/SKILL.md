@@ -161,7 +161,7 @@ Mức 3 (`card-tags.ts` / `card-tags-data.ts`, bảng chi tiết của chính sk
 
 ## MẪU VIẾT GỌN: "Khi (điều kiện), (hành động)" (chủ game 11/12, dạy bằng ví dụ Ống ma pháp)
 Một câu: mở bằng "Khi ..." nêu điều kiện, dấu phẩy, rồi hành động. Không thêm câu thứ hai nhắc lại, giải thích hay "tính lại".
-- Mẫu chủ game: **"Khi có 1 skill đơn mục tiêu nhắm về phía sân của bạn, đổi hướng nó sang 1 mục tiêu ở phía đối phương."**
+- Mẫu chủ game (bản chốt 11/12, khớp code chỉ đổi skill gây sát thương): **"Khi có 1 skill sát thương đơn mục tiêu nhắm về phía sân của bạn, đổi hướng nó sang 1 mục tiêu ở phía đối phương."**
 - Gọi đối tượng bằng danh từ gọn, đúng nghĩa: "skill đơn mục tiêu", "phía sân của bạn", "phía đối phương". Không tả vòng ("quái thú đối phương dùng skill gây sát thương lên 1 quái thú đồng minh hoặc bạn", "do bạn chọn", "như skill đó đánh thẳng vào...").
 - Lủng củng đến từ chỗ diễn đạt vòng từ đầu, không phải thiếu bước rút gọn: viết thẳng đối tượng và việc ngay lần đầu, rồi mới tô màu.
 - Skill ngoài (`humanizer` 79k★, `viet-nhu-nguoi` 93★) chỉ để tham khảo cấu trúc câu, không nhận từ thay thế; thuật ngữ game giữ nguyên.
