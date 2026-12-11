@@ -108,6 +108,14 @@ export function GlyphDefs() {
           <stop offset="0.75" stopColor="#12632d" />
           <stop offset="1" stopColor="#7cf0a0" />
         </linearGradient>
+        <linearGradient id="rim3d-half" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#f6eaff" />
+          <stop offset="0.2" stopColor="#9a5fe0" />
+          <stop offset="0.49" stopColor="#40156e" />
+          <stop offset="0.51" stopColor="#12632d" />
+          <stop offset="0.8" stopColor="#3fcf6a" />
+          <stop offset="1" stopColor="#dfffe8" />
+        </linearGradient>
         <linearGradient id="rim3d-passive" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#f6eaff" />
           <stop offset="0.3" stopColor="#9a5fe0" />

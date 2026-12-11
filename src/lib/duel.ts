@@ -701,7 +701,7 @@ export type Duel = {
 };
 
 /** Mana mộ cần cho từng sao (chủ game 10/12, không cộng dồn): sao 1 cần 1, sao 2–4 cần 5, sao 5–7 cần 4. */
-export const STAR_COST = [1, 4, 5, 4, 4, 4, 4];
+export const STAR_COST = [1, 3, 4, 4, 4, 4, 4];
 
 /** Ghi lại bên `side` vừa xáo bộ bài (hiệu ứng xáo bài). */
 function markShuffle(state: Duel, side: Side): Duel {
@@ -11203,7 +11203,8 @@ export function hatLocked(state: Duel, side: Side): string | null {
   const aim = eggAim(state, side);
   const pending = state.pending;
   if (!aim || aim.aimed.length !== 1 || !pending) return null;
-  if (pending.kind === "beam" && (pending.extra || (spreadHits(state) ?? []).length > 0)) return null;
+  // Skill đơn mục tiêu vẫn có `spreadHits` = [mục tiêu]; chỉ trúng hơn 1 mới là đòn lan (chủ game 11/12).
+  if (pending.kind === "beam" && (pending.extra || (spreadHits(state) ?? []).length > 1)) return null;
   const uid = aimedId(state);
   const mon = uid ? state.players[side].field.find((unit) => unit?.uid === uid) ?? null : null;
   if (!mon || mon.hp <= 0 || mon.cardId === "mu" || mon.capped || mon.abroad !== undefined) return null;
