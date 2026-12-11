@@ -19258,7 +19258,7 @@ function aiHexPick(picks: string[]): string | null {
  * tiêu diệt), trừ Giải giới.
  */
 export const HEART_CARD = "trai-tim-thien-su";
-/** Linh hồn bất diệt (chủ game 08/12): y hệt Trái tim của thiên sứ, chỉ dùng lên Phù Thuỷ Áo Đen đồng minh; lá ngoài bộ
+/** Linh hồn bất diệt (chủ game 11/12): y hệt Trái tim của thiên sứ (1 mana, mọi quái đồng minh); lá ngoài bộ
  *  do Hắc pháp sư tạo (`MAGE_POOL`). */
 export const SOUL_CARD = "linh-hon-bat-diet";
 export function isHeart(id: string): boolean {
@@ -19343,7 +19343,7 @@ export function heartAimed(state: Duel): string[] {
 /** Quái đồng minh của `side` mà Trái tim của thiên sứ chọn được. */
 export function heartTargets(state: Duel, side: Side, id: string = HEART_CARD): string[] {
   return state.players[side].field
-    .filter((mon): mon is FieldMon => Boolean(mon && mon.hp > 0 && mon.cardId !== "mu" && mon.abroad === undefined && (id !== SOUL_CARD || mon.cardId === DARK_MAGE)))
+    .filter((mon): mon is FieldMon => Boolean(mon && mon.hp > 0 && mon.cardId !== "mu" && mon.abroad === undefined))
     .map((mon) => mon.uid);
 }
 
@@ -19360,7 +19360,7 @@ function castHeart(state: Duel, side: Side, handIndex: number, targetUid: string
   const card = spellCard(id)!;
   if (!replay && !heartReady(state, side, id)) return note(state, `${card.name} dùng ở lượt chính của bạn hoặc khi bạn giữ quyền đáp trong chuỗi.`);
   const ally = targetUid && heartTargets(state, side, id).includes(targetUid) ? player.field.find((mon) => mon?.uid === targetUid) ?? null : null;
-  if (!ally) return note(state, id === SOUL_CARD ? "Chọn Phù Thuỷ Áo Đen đồng minh." : "Chọn 1 quái thú đồng minh.");
+  if (!ally) return note(state, "Chọn 1 quái thú đồng minh.");
   const tolled = Boolean(player.tolls?.[handIndex]);
   if (!replay) {
     const bill = playBill(card.gems, tolled, player.orb, player.flask);
