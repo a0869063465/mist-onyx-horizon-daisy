@@ -16679,3 +16679,6 @@ html[data-flatfx] .star-blast { mix-blend-mode: screen; }
 /* Viền icon skill theo tốc độ, cùng màu khung phép (chủ game 11/12): phản ứng hồng, siêu tốc trắng. Chậm đỏ, buff xanh lá, nội tại tím giữ như cũ. */
 .sk3d.is-rim-spell { --ring: #ff4fa6; --deep: #4a0622; --tone: #ff4fa6; }
 .sk3d.is-rim-super { --ring: #e9f3ff; --deep: #3a4558; --tone: #e9f3ff; }
+
+.sk3d.is-rim-passive { --ring: #b45cff; --deep: #2a0d4a; --tone: #9a5fe0; }
+.sk3d.is-rim-half { --ring: #8a8fd8; --deep: #1c1a3a; --tone: #7a8ad8; }

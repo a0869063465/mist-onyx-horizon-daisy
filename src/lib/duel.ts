@@ -7,6 +7,8 @@ import {
   KNIFE_CARD,
   HEX_CARD,
   HOOF_CARD,
+  HOOF_FAST,
+  isHoof,
   isStill,
   monsterCard,
   spellCard,
@@ -6915,7 +6917,7 @@ function passResponseCore(state: Duel): Duel {
   if (hold.revive) return passResponseCore(reviveLand(state));
   if (hold.veil) return passResponseCore(veilLand(state));
   if (hold.wile) return wileLand(state);
-  if (pending.kind === "spell" && (pending.cardId === DUO_CARD || pending.cardId === RUSH_CARD || pending.cardId === HOOF_CARD)) return { ...state, step: "main", pending: null, hold: null };
+  if (pending.kind === "spell" && (pending.cardId === DUO_CARD || pending.cardId === RUSH_CARD || isHoof(pending.cardId))) return { ...state, step: "main", pending: null, hold: null };
   if (hold.ambush) return ambushStrike(state, hold.ambush.ally, hold.ambush.foe);
   if (hold.trap) return trapSpring(state, hold.trap.uid);
   if (hold.egg) return eggStrike(state, hold.egg.ally, hold.egg.foe);
@@ -9889,7 +9891,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
   if (isDragonCard(card.id)) return castDragon(state, side, handIndex, targetUid);
   if (card.id === REVIVE_CARD) return castRevive(state, side, handIndex, sourceUid ?? targetUid, replay);
   if (card.id === VEIL_CARD) return castVeil(state, side, handIndex, replay);
-  if (card.id === HOOF_CARD) return castHoof(state, side, handIndex, targetUid, sourceUid, replay);
+  if (isHoof(card.id)) return castHoof(state, side, handIndex, targetUid, sourceUid, replay, card.id);
   if (isHeart(card.id)) return castHeart(state, side, handIndex, targetUid, replay, card.id);
   if (card.id === MEMORY_CARD) return castMemory(state, side, handIndex, targetUid, replay);
   if (card.id === EYE_CARD) return castEye(state, side, handIndex, replay);
@@ -17068,7 +17070,7 @@ function rushLand(state: Duel): Duel {
  *   giữ công hiện tại cho đòn kế trong lượt chung, không xám, và chủ nó nhận 1 lá Vó ngựa phản ứng 1 mana: hành động kế
  *   tiếp của chủ nó không dùng lá đó thì lá bị xé (`settleHoof`).
  */
-export { HOOF_CARD };
+export { HOOF_CARD, HOOF_FAST, isHoof };
 export const GAIA = "ky-si-bong-toi";
 const LEGEND = "chien-binh-huyen-thoai";
 const GAIA_NO_ATTACK = "Hắc ám kỵ sĩ Gaia không tấn công bình thường, chỉ tấn công bằng lá Vó ngựa huỷ diệt.";
@@ -17098,10 +17100,10 @@ export function hoofReady(state: Duel, side: Side): boolean {
   return hoofRiders(state, side).length > 0 && hoofTargets(state, side).length > 0;
 }
 
-function castHoof(state: Duel, side: Side, handIndex: number, targetUid: string | null, sourceUid: string | null, replay: boolean): Duel {
+function castHoof(state: Duel, side: Side, handIndex: number, targetUid: string | null, sourceUid: string | null, replay: boolean, cardId: string = HOOF_CARD): Duel {
   const player = state.players[side];
   if (replay) return patch(state, side, dropHandCard(player, handIndex));
-  const card = spellCard(HOOF_CARD)!;
+  const card = spellCard(cardId)!;
   if (state.hold?.hoof) return note(state, "Đang có Vó ngựa huỷ diệt chờ trong chuỗi.");
   const riders = hoofRiders(state, side);
   if (!riders.length) return note(state, "Không có Hắc ám kỵ sĩ Gaia sẵn sàng tấn công (đã hành động, bị choáng hoặc bị khoá).");
@@ -17120,13 +17122,15 @@ function castHoof(state: Duel, side: Side, handIndex: number, targetUid: string 
   // Dùng lá là Gaia hành động (xám); hạ được địch thì `hoofLand` bỏ xám. Lá phản ứng đang chờ đã được dùng.
   const field = dropped.field.map((mon) => (mon?.uid === rider.uid ? { ...mon, dim: true } : mon)) as Player["field"];
   const buried: Player = { ...dropped, field, spent: [...(dropped.spent ?? []), card.id], hoofNext: undefined };
-  const next = pingStars(patch(state, side, buried), side, before, buried.stars);
+  const lit = pingStars(patch(state, side, buried), side, before, buried.stars);
+  // Lá phản ứng đang chờ mà chủ dùng lá siêu tốc thay vì nó: lá phản ứng không được dùng ngay nên bị xé (chủ game 11/12, hai lá đã tách id).
+  const next = player.hoofNext && card.id !== HOOF_FAST ? tearHooves(lit, side, "all", HOOF_FAST) : lit;
   const hoof = { side, target: targetUid, uid: rider.uid };
   const victim = state.players[(1 - side) as Side].field.find((mon) => mon?.uid === targetUid)!;
   const line = `${HOOF_NAME}: ${cardOf(rider).name} nhắm ${shadeHidden(victim) ? "quái thú ẩn mình" : cardOf(victim).name}.`;
   // Lượt chính: tự mở chuỗi như Tấn công thần tốc. Trong chuỗi: chờ, chuỗi nổ mới ra đòn.
   if (!respond) {
-    const opened = beginHold(next, { kind: "spell", owner: side, cardId: HOOF_CARD, target: targetUid, source: null }, line);
+    const opened = beginHold(next, { kind: "spell", owner: side, cardId: card.id, target: targetUid, source: null }, line);
     return opened.hold ? { ...opened, hold: { ...opened.hold, hoof } } : opened;
   }
   if (!next.hold) return state;
@@ -17151,7 +17155,7 @@ function hoofLand(state: Duel): Duel {
   if (run.winner === null && stood && !alive(run) && gaia && blow?.uid === hoof.uid) {
     // Hạ được địch: giữ công hiện tại cho đòn kế, Gaia không xám, tạo 1 lá Vó ngựa phản ứng 1 mana trên tay.
     const field = owner.field.map((mon) => (mon?.uid === gaia.uid ? { ...mon, dim: false, hoofCarry: blow.carry > 0 ? blow.carry : undefined } : mon)) as Player["field"];
-    const you: Player = { ...owner, field, hand: [...owner.hand, HOOF_CARD], tolls: [...handTolls(owner), true], hoofNext: { uid: gaia.uid } };
+    const you: Player = { ...owner, field, hand: [...owner.hand, HOOF_FAST], tolls: [...handTolls(owner), true], hoofNext: { uid: gaia.uid } };
     const kept = liveAtk(field.find((mon) => mon?.uid === gaia.uid)!);
     marked = note(patch(run, hoof.side, you), `${cardOf(gaia).name} hạ được mục tiêu: giữ ${kept} công cho đòn kế, tạo 1 lá ${HOOF_NAME} trên tay.`, "spell");
   }
@@ -17160,15 +17164,15 @@ function hoofLand(state: Duel): Duel {
 }
 
 /** Xé các lá Vó ngựa trên tay `side` (`n` lá cuối, hoặc tất cả), vào mộ, chạy hiệu ứng bỏ bài như Ngàn đao. */
-function tearHooves(state: Duel, side: Side, n: number | "all"): Duel {
+function tearHooves(state: Duel, side: Side, n: number | "all", only?: string): Duel {
   const player = state.players[side];
-  const all = player.hand.flatMap((id, index) => (id === HOOF_CARD ? [index] : []));
+  const all = player.hand.flatMap((id, index) => ((only ? id === only : isHoof(id)) ? [index] : []));
   const spots = n === "all" ? all : all.slice(-n);
   if (!spots.length) return state;
   let left = player;
   for (const index of [...spots].reverse()) left = dropHandCard(left, index);
-  left = { ...left, spent: [...(left.spent ?? []), ...spots.map(() => HOOF_CARD)] };
-  const drops = spots.map((index) => ({ side, at: `s:${index}`, card: HOOF_CARD }));
+  left = { ...left, spent: [...(left.spent ?? []), ...spots.map((index) => player.hand[index]!)] };
+  const drops = spots.map((index) => ({ side, at: `s:${index}`, card: player.hand[index]! }));
   const players = [...state.players] as [Player, Player];
   players[side] = left;
   const joined = state.discard && state.discard.id === state.seq;
@@ -17189,7 +17193,7 @@ function settleHoof(before: Duel, event: TraceEvent, state: Duel): Duel {
     const was = before.players[side].hoofNext;
     const now = next.players[side].hoofNext;
     if (was && now && was === now && event.actor === side && !event.auto && event.kind !== "result" && event.kind !== "win") {
-      const torn = tearHooves(next, side, 1);
+      const torn = tearHooves(next, side, 1, HOOF_FAST);
       const player = torn.players[side];
       const field = player.field.map((mon) => (mon?.uid === now.uid ? { ...mon, dim: true } : mon)) as Player["field"];
       const players = [...torn.players] as [Player, Player];
