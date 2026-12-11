@@ -1398,7 +1398,7 @@ export const PENDING_NOTES: string[] = [
   "Triệu hồi ác ma: máu còn 4, thủ phép còn 1. Ký khế ước bấm icon đũa phép hồng giữa lá trên tay, như dùng phép.",
   "Mũi tên chỉ xuống cạnh số mana mộ của bạn nhún nhẹ. Còn thiếu 1 hoặc 2 mana để lên sao thì mũi tên chuyển cam và nhún nhanh hơn.",
   "Sửa lỗi: hiệu ứng hình của Hắc hoả (Rồng dơi quỷ) không còn trễ sau âm thanh, tiếng chỉ phát khi hình bắt đầu chạy.",
-  "Sửa lỗi: tiếng nổ của Hắc hoả (Rồng dơi quỷ) vào sớm hơn 0,2 giây để khớp lúc hình nổ.",
+  "Sửa lỗi: xoáy nổ bóng tối của Hắc hoả (Rồng dơi quỷ) hiện sớm hơn gần 1 giây, ngay sau số sát thương, và tiếng nổ khớp theo hình.",
 ];
 
 function remarkOf(notes: string[]) {

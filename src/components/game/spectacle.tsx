@@ -1262,7 +1262,7 @@ export function BlazeBlast() {
         <video
           key={clip.id}
           className="flare-blast"
-          src={fxUrl(clip.phase === "hit" ? "/fx/hac-hoa-no.webm?v=1" : "/fx/hac-hoa-chay.webm?v=1")}
+          src={fxUrl(clip.phase === "hit" ? "/fx/hac-hoa-no.webm?v=2" : "/fx/hac-hoa-chay.webm?v=1")}
           autoPlay
           muted
           playsInline
