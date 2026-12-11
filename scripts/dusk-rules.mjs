@@ -55,14 +55,14 @@ const hpOf = (s, side) => s.players[side].hp;
 /** Về lượt mình, quái mình hồi lại hành động (thử lại skill sau hết lượt chung). */
 const mine = (s) => ({ ...s, turn: 0, round: 0, step: "main", players: s.players.map((p, i) => (i === 0 ? { ...p, orb: 3, field: p.field.map((m) => (m ? { ...m, dim: false, used: false } : m)) } : p)) });
 
-test("Quả cầu bóng tối: 1 mana, 5 sát thương phép lên quái, chủ quái chịu 5, không còn đánh dấu (Hắc pháp sư thay Phép thuật bóng đêm 07/12)", () => {
+test("Quả cầu bóng tối: 0 mana (11/12), 5 sát thương phép lên quái, chủ quái chịu 5, không còn đánh dấu (Hắc pháp sư thay Phép thuật bóng đêm 07/12)", () => {
   let s = board({ myField: [mon("m", MAGE, 0)], foeField: [foeBig()] });
   const before = hpOf(s, 1);
   s = settle(D.declareSkill(s, "m", "f1", 0));
   assert.equal(find(s, "f1").hp, 25, s.live);
   assert.equal(hpOf(s, 1), before - 5);
   assert.equal(find(s, "f1").dusk, undefined);
-  assert.equal(s.players[0].orb, 2);
+  assert.equal(s.players[0].orb, 3);
 });
 
 test("Quả cầu lên quái có ấn chú hắc thuật: 5 x 1,6 = 8, mất ấn", () => {

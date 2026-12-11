@@ -106,8 +106,8 @@ export const MONSTERS: MonsterCard[] = [
     "skill": "__**Khế ước ác ma:\n**__Sao 5 mana 1\nTiết lộ ta trên tay, đồng thời tiêu hao 1 mana và 4 máu của người chơi để ký khế ước ác ma, ngươi được chọn 1 lá phép 1 mana lên tay, đồng thời giảm sao của ta xuống 1 bậc.\nMỗi 2 lượt ra sân, ác ma cần ký kết lại khế ước. Không nó sẽ quay trở lại về tay.\nKhi đủ số sao triệu hồi, khế ước ác ma sẽ tự động biến mất.\n\n**__Sấm địa ngục: __**\nTiêu hao 0 mana để gây 5 sát thương phép lên 1 kẻ địch\nKẻ đang ẩm ướt sẽ nhận thêm 2 sát thương chuẩn, và lan ra mọi kẻ địch ẩm ướt khác trên sân.",
     "atk": 6,
     "def": 0,
-    "mdef": 2,
-    "hp": 5,
+    "mdef": 1,
+    "hp": 4,
     "art": "ac-ma"
   },
   {
@@ -738,10 +738,10 @@ export const MONSTERS: MonsterCard[] = [
   },
   {
     "id": "nha-ao-thuat-bong-toi",
-    "name": "Nhà ảo thuật bóng tối",
+    "name": "Phù Thuỷ Áo Đen",
     "stars": 6,
     "gems": 0,
-    "skill": "__**Hắc pháp sư**__\nKhi được triệu hồi, tạo ra 2 lá phép của hắc pháp sư ngẫu nhiên trên tay, sẽ đổi lại ngẫu nhiên hoặc trao lại 2 lá khác sau 2 lượt.\nMỗi khi người chơi dùng phép sẽ tạo ấn chú hắc thuật lên quái mạnh nhất phe địch. (Những ấn chú tiếp theo sẽ khắc lên những quái còn lại)\nQuái có ấn dính sát thương phép bóng tối thì gánh thêm 60% sát thương, và huỷ ấn.\n\n__**Quả cầu bóng tối**__\nTiêu hao 1 mana, gây 5 sát thương phép lên 1 mục tiêu. Nếu bị kháng phép chặn hết thì thủ phép của quái đó về 0 trong 5 lượt. Sát thương vào quái thì chủ của nó chịu tương tự.\n\n__**Nghi thức**__\nHiến tế 2 quái 1–2★ ở sân hoặc tay (ít nhất 1 quái 1★). Nhà ảo thuật rời sân và được thay bằng lá Vùng hỗn mang. Đếm từ 6 về 0 theo lượt.\n- Khi đối phương triệu hồi, hoặc sau đòn của quái đầu tiên, có thể hiến tế quái 1–2★ để dùng Liên hoàn hắc thuật lên 1 quái địch lúc vào sân.\n- Hết số thì triệu hồi Nhà ảo thuật hỗn mang, và Vùng hỗn mang mất.",
+    "skill": "__**Hắc pháp sư**__\nKhi được triệu hồi, tạo ra 2 lá phép của hắc pháp sư ngẫu nhiên trên tay, sẽ đổi lại ngẫu nhiên hoặc trao lại 2 lá khác sau 2 lượt.\nMỗi khi người chơi dùng phép sẽ tạo ấn chú hắc thuật lên quái mạnh nhất phe địch. (Những ấn chú tiếp theo sẽ khắc lên những quái còn lại)\nQuái có ấn dính sát thương phép bóng tối thì gánh thêm 60% sát thương, và huỷ ấn.\n\n__**Quả cầu bóng tối**__\nTiêu hao 0 mana, gây 5 sát thương phép lên 1 mục tiêu. Nếu bị kháng phép chặn hết thì thủ phép của quái đó về 0 trong 5 lượt. Sát thương vào quái thì chủ của nó chịu tương tự.\n\n__**Nghi thức**__\nHiến tế 2 quái 1–2★ ở sân hoặc tay (ít nhất 1 quái 1★). Phù Thuỷ Áo Đen rời sân và được thay bằng lá Vùng hỗn mang. Đếm từ 6 về 0 theo lượt.\n- Khi đối phương triệu hồi, hoặc sau đòn của quái đầu tiên, có thể hiến tế quái 1–2★ để dùng Liên hoàn hắc thuật lên 1 quái địch lúc vào sân.\n- Hết số thì triệu hồi Nhà ảo thuật hỗn mang, và Vùng hỗn mang mất.",
     "atk": 2,
     "def": 1,
     "mdef": 2,
@@ -1616,7 +1616,7 @@ export const SPELLS: SpellCard[] = [
     "id": "man-che-phu-thuy",
     "name": "Màn che phù thuỷ",
     "gems": 1,
-    "effect": "Phép 1 mana\nKích hoạt khi người chơi bị tấn công. Triệu hồi Nhà ảo thuật bóng tối từ trên tay hoặc trong xấp bài ra sân, lập tức tấn công quái thú đó bằng quả cầu hắc thuật.\nNếu Nhà ảo thuật bóng tối đang ở dưới mộ, dùng lá bài này như phép ngoài giao tranh, lấy nó lại lên tay.\nLưu ý: cần đủ sao để triệu hồi Nhà ảo thuật bóng tối.",
+    "effect": "Phép 1 mana\nKích hoạt khi người chơi bị tấn công. Triệu hồi Phù Thuỷ Áo Đen từ trên tay hoặc trong xấp bài ra sân, lập tức tấn công quái thú đó bằng quả cầu hắc thuật.\nNếu Phù Thuỷ Áo Đen đang ở dưới mộ, dùng lá bài này như phép ngoài giao tranh, lấy nó lại lên tay.\nLưu ý: cần đủ sao để triệu hồi Phù Thuỷ Áo Đen.",
     "picture": "spell:man-che-phu-thuy"
   },
   {
@@ -1644,7 +1644,7 @@ export const SPELLS: SpellCard[] = [
     "id": "tay-nao",
     "name": "Tẩy não",
     "gems": 1,
-    "effect": "Phép chậm 1 mana\n1 mana, tẩy não 1 quái thú dưới 4 sao trên sân của đối thủ về phe sân phe mình trong 1 lượt. (Nếu đã hết chỗ hàng trên hoặc dưới vị trí quái đó đang đứng thì không dùng được)\nQuái thú 4 sao trở lên phải trả thêm 1 mana cho mỗi sao, những quái thú cấp cao đó không thể dùng làm nguyên liệu hiến tế hay dung hợp để triệu hồi 1 quái khác.",
+    "effect": "Phép chậm 1 mana\nTẩy não 1 quái thú dưới 4 sao trên sân của đối thủ về phe sân phe mình trong 1 lượt. (Nếu đã hết chỗ hàng trên hoặc dưới vị trí quái đó đang đứng thì không dùng được)\nQuái thú 4 sao trở lên phải trả thêm 1 mana cho mỗi sao, những quái thú cấp cao đó không thể dùng làm nguyên liệu hiến tế hay dung hợp để triệu hồi 1 quái khác.",
     "picture": "spell:tay-nao"
   },
   {
@@ -1679,7 +1679,7 @@ export const SPELLS: SpellCard[] = [
     "id": "me-hoac",
     "name": "Mê hoặc",
     "gems": 0,
-    "effect": "Phép chậm 0 mana\nChọn 1 quái thú phát động phép, tiêu hao 0 mana, kích động 1 quái địch tấn công vào 1 đồng minh phe ta. (Kể cả quái phát động). Những đòn đánh và skill trả đòn sau đó hoàn toàn không tốn mana thêm.",
+    "effect": "Phép chậm 0 mana\nChọn 1 quái thú phát động phép, kích động 1 quái địch tấn công vào 1 đồng minh phe ta. (Kể cả quái phát động). Những đòn đánh và skill trả đòn sau đó hoàn toàn không tốn mana thêm.",
     "picture": "spell:harpie-me-hoac"
   },
   {
@@ -1721,7 +1721,7 @@ export const SPELLS: SpellCard[] = [
     "id": "ong-ma-phap",
     "name": "Ống ma pháp",
     "gems": 0,
-    "effect": "",
+    "effect": "Khi có 1 skill sát thương đơn mục tiêu nhắm về phía sân của bạn, đổi hướng nó sang 1 mục tiêu ở phía đối phương.",
     "picture": "spell:ong-ma-phap"
   },
   {
@@ -1757,7 +1757,7 @@ export const TOME_WORN = "bi-kip-ma-thuat-2";
 const WILE_SPELLS: SpellCard[] = [
   { id: "harpie-giap-va-vuot", name: "Giáp và Vuốt của Harpie", gems: 0, effect: "Phép phản ứng 0 mana\nKhi bị đòn đánh thường nhắm vào, Chọn 1 harpie lady để phát động. Huỷ đòn nhắm đến harpie đó. Đồng thời tăng vĩnh viễn 1 thủ và ban cho cô ấy đòn đánh phép tạm thời, và trả đòn ngay lập tức (nếu có đòn trả đòn nữa ở phía sau thì sẽ huỷ đòn đó)", picture: "spell:harpie-giap-va-vuot" },
   { id: "harpie-thoi-bay", name: "Thổi bay của Harpie", gems: 0, effect: "Phép chậm 0 mana\nChọn 1 lá harpie lady. Huỷ 2 lá phép ngẫu nhiên trên tay đối thủ.", picture: "spell:harpie-thoi-bay" },
-  { id: "harpie-me-hoac", name: "Mê hoặc của Harpie", gems: 0, effect: "Phép chậm 0 mana\nChọn 1 harpie lady phát động phép, tiêu hao 0 mana, kích động 1 quái địch tấn công vào 1 đồng minh phe ta. (Được dùng lên chính cô ấy). Những đòn đánh và skill trả đòn sau đó hoàn toàn không tốn mana thêm.", picture: "spell:harpie-me-hoac" },
+  { id: "harpie-me-hoac", name: "Mê hoặc của Harpie", gems: 0, effect: "Phép chậm 0 mana\nChọn 1 harpie lady phát động phép, kích động 1 quái địch tấn công vào 1 đồng minh phe ta. (Được dùng lên chính cô ấy). Những đòn đánh và skill trả đòn sau đó hoàn toàn không tốn mana thêm.", picture: "spell:harpie-me-hoac" },
   { id: "harpie-roi-dien", name: "Roi điện của Harpie", gems: 0, effect: "Phép phản ứng 0 mana\nKhi harpie lady bị skill của 1 quái thú nhắm tới, chọn harpie đó để dùng phép này, huỷ đòn đó. tăng cho cô ấy vĩnh viễn 1 công và trả đòn ngay trực tiếp lên kẻ ra đòn (huỷ đòn trả đòn của cô ấy sau đó nữa, nếu có)", picture: "spell:harpie-roi-dien" },
 ];
 
@@ -1794,16 +1794,16 @@ export function stripSpeedHead(effect: string | undefined): string {
 }
 for (const card of [...SPELLS, ...WILE_SPELLS, ...DRAGON_SPELLS, ...GATE_SPELLS]) card.effect = stripSpeedHead(card.effect);
 
-/** Ngàn đao (chủ game 07/12): lá ngoài bộ, do Nhà ảo thuật bóng tối tạo, chỉ nó dùng. Cách tạo chủ game sẽ gửi sau. Chữ = chữ chủ game. */
+/** Ngàn đao (chủ game 07/12): lá ngoài bộ, do Phù Thuỷ Áo Đen tạo, chỉ nó dùng. Cách tạo chủ game sẽ gửi sau. Chữ = chữ chủ game. */
 export const KNIFE_CARD = "ngan-dao";
 const KNIFE_SPELLS: SpellCard[] = [
   { id: KNIFE_CARD, name: "Ngàn lưỡi dao", gems: 1, effect: "Phép chậm 1 mana\nGây 6 sát thương chuẩn lên 1 quái thú", picture: "spell:ngan-dao" },
-  // Linh hồn bất diệt (chủ game 08/12): như Trái tim của thiên sứ, chỉ dùng lên Nhà ảo thuật bóng tối; do Hắc pháp sư tạo. Chữ = chữ chủ game duyệt.
-  { id: "linh-hon-bat-diet", name: "Linh hồn bất diệt", gems: 0, effect: "Siêu tốc 0 mana\nGiải trừ mọi khống chế và trạng thái bất lợi, hồi đầy máu cho Nhà ảo thuật bóng tối.\nNếu Nhà ảo thuật bóng tối đang bị nhắm đến, ban khả năng \"Bất khả xâm phạm\" cho nó, đến khi kết thúc hàng chờ.", picture: "spell:linh-hon-bat-diet" },
+  // Linh hồn bất diệt (chủ game 11/12): y hệt Trái tim của thiên sứ (1 mana, mọi quái); do Hắc pháp sư tạo. Chữ = chữ chủ game duyệt.
+  { id: "linh-hon-bat-diet", name: "Linh hồn bất diệt", gems: 1, effect: "Siêu tốc 1 mana\nGiải trừ mọi khống chế và trạng thái bất lợi, hồi đầy máu cho mục tiêu.\nNếu mục tiêu đang bị nhắm đến, ban khả năng \"Bất khả xâm phạm\" cho nó, đến khi kết thúc hàng chờ.", picture: "spell:linh-hon-bat-diet" },
 ];
 for (const card of KNIFE_SPELLS) card.effect = stripSpeedHead(card.effect);
 
-/** Hắc thuật ma trận (chủ game 08/12): lá ngoài bộ, do Hắc pháp sư của Nhà ảo thuật bóng tối tạo. Chữ = chữ chủ game. */
+/** Hắc thuật ma trận (chủ game 08/12): lá ngoài bộ, do Hắc pháp sư của Phù Thuỷ Áo Đen tạo. Chữ = chữ chủ game. */
 export const HEX_CARD = "hac-thuat-ma-tran";
 const HEX_SPELLS: SpellCard[] = [
   { id: HEX_CARD, name: "Hắc thuật ma trận", gems: 1, effect: "Phép ngoài giao tranh 1 mana\nChọn 1 ma pháp lên tay. Đồng thời xoá 1 lá bài mạnh nhất trên tay đối thủ.\n\nLưu ý: Chọn 1 trong tối đa 6 phép lấy ngẫu nhiên trong bộ.\nLá mạnh nhất có thể cả phép hoặc quái.", picture: "spell:hac-thuat-ma-tran" },
@@ -1815,9 +1815,13 @@ for (const card of HEX_SPELLS) card.effect = stripSpeedHead(card.effect);
  * ở lượt đối thủ thì 1 mana), hạ được kẻ địch thì tạo thêm 1 lá (phản ứng 1 mana, không dùng ngay thì mất). Chữ = chữ chủ game.
  */
 export const HOOF_CARD = "vo-ngua-huy-diet";
-const HOOF_SPELLS: SpellCard[] = [
-  { id: HOOF_CARD, name: "Vó ngựa huỷ diệt", gems: 0, effect: "Tấn công thần tốc 1 kẻ địch, nếu hạ được nó, duy trì tiếp công hiện tại cho đòn đânh kế trong lượt và tạo trên tay 1 lá Vó ngựa huỷ diệt.", picture: "spell:vo-ngua-huy-diet" },
-];
+/** Lá Vó ngựa tạo sau khi hạ được kẻ địch (chủ game 11/12): phản ứng 1 mana, chữ và cách dùng y như lá siêu tốc, chỉ khác tốc độ. */
+export const HOOF_FAST = "vo-ngua-huy-diet-phan-ung";
+export function isHoof(id: string | null | undefined): boolean {
+  return id === HOOF_CARD || id === HOOF_FAST;
+}
+const HOOF_BASE: SpellCard = { id: HOOF_CARD, name: "Vó ngựa huỷ diệt", gems: 0, effect: "Tấn công thần tốc 1 kẻ địch, nếu hạ được nó, duy trì tiếp công hiện tại cho đòn đânh kế trong lượt và tạo trên tay 1 lá Vó ngựa huỷ diệt.", picture: "spell:vo-ngua-huy-diet" };
+const HOOF_SPELLS: SpellCard[] = [HOOF_BASE, { ...HOOF_BASE, id: HOOF_FAST }];
 
 const SPELL_FORMS: SpellCard[] = [{ ...SPELLS.find((card) => card.id === SPRING)!, id: SPRING_WORN }, { ...SPELLS.find((card) => card.id === TOME)!, id: TOME_WORN }, ...WILE_SPELLS, ...DRAGON_SPELLS, ...GATE_SPELLS, ...KNIFE_SPELLS, ...HEX_SPELLS, ...HOOF_SPELLS];
 

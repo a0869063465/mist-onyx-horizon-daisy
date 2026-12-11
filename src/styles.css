@@ -8362,7 +8362,7 @@ button.watch-back {
 :is(.msheet-desc, .msheet-brief) b.ink-phys { color: #ffe14a; }
 :is(.msheet-desc, .msheet-brief) b.ink-ward { color: #c084fc; }
 :is(.msheet-desc, .msheet-brief) b.ink-tru { color: #d6d6d6; }
-:is(.msheet-desc, .msheet-brief) b.ink-star1 { color: #3ddc6a; }
+:is(.msheet-desc, .msheet-brief) b.ink-star1 { color: #22b04f; }
 .msheet-desc b[class^="ink-"] { font-weight: inherit; }
 :is(.msheet-desc, .msheet-brief) b.ink-fuse {
   color: #ff2d2d;
@@ -8371,9 +8371,9 @@ button.watch-back {
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
-:is(.msheet-desc, .msheet-brief) b.ink-star2 { color: #ffe14a; }
-:is(.msheet-desc, .msheet-brief) b.ink-star3 { color: #ff3b3b; }
-:is(.msheet-desc, .msheet-brief) b.ink-star4 { color: #b44dff; }
+:is(.msheet-desc, .msheet-brief) b.ink-star2 { color: #22b04f; }
+:is(.msheet-desc, .msheet-brief) b.ink-star3 { color: #22b04f; }
+:is(.msheet-desc, .msheet-brief) b.ink-star4 { color: #22b04f; }
 /* The sheet's own colours (sheet-ink.ts): stats, turns, healing, sacrifice, evolving, lifting bad states. */
 :is(.msheet-desc, .msheet-brief) b.ink-sheet-turn,
 :is(.msheet-desc, .msheet-brief) b.ink-sheet-atk { color: #ff7a1a; }
@@ -11947,7 +11947,10 @@ button.watch-back {
 }
 .rx-gem.is-passive { --ring: #b45cff; --deep: #2a0d4a; }
 .rx-gem.is-risk { --ring: #e36c1c; --deep: #4a2004; }
-.rx-gem.is-spell { --ring: #ff4f93; --deep: #4a0622; }
+.rx-gem.is-spell { --ring: #ff4fa6; --deep: #4a0622; }
+.rx-gem.is-slow { --ring: #e0201c; --deep: #4a0606; }
+.rx-gem.is-green { --ring: #2fd072; --deep: #063a1a; }
+.rx-gem.is-super { --ring: #e9f3ff; --deep: #3a4558; }
 .rx-gem-core {
   position: absolute;
   inset: 10%;
@@ -15297,6 +15300,13 @@ img, video, canvas, svg { -webkit-user-drag: none; user-drag: none; }
   filter: brightness(1.75) drop-shadow(0 0 16px var(--rouse, #62b8ff)) drop-shadow(0 0 5px #ffffff);
   transition: none;
 }
+/* Quả cầu bóng tối (chủ game 11/12): lúc nén ma lực lá sáng tím, lúc lùi bắn thì hết sáng (ánh sáng đã thu thành quả cầu nhỏ). */
+.slot.is-orbcast.is-thrust.is-pull .field-unit,
+.slot.is-orbcast.is-thrust.is-stab .field-unit,
+.slot.is-orbcast.is-thrust.is-ease .field-unit {
+  transform: none;
+  filter: none;
+}
 .rouse-aura {
   position: absolute;
   inset: -10%;
@@ -15670,6 +15680,16 @@ img, video, canvas, svg { -webkit-user-drag: none; user-drag: none; }
   pointer-events: none;
   object-fit: contain;
 }
+
+/* Ngàn lưỡi dao (chủ game 11/12): rộng 40% bàn như vụ nổ lửa cũ; chỗ loé (88% chiều cao khung) đặt đúng tâm lá. */
+.knife-blast { width: 40%; height: auto; transform: translate(-50%, -82%); }
+/* Quả cầu bóng tối (chủ game 11/12): nén ma lực ở lá phù thuỷ, quả cầu bay, nổ ở mục tiêu cỡ vụ nổ lửa cũ (phần thấy được ~39% bàn). */
+.orb-vid { position: absolute; z-index: 16; pointer-events: none; object-fit: contain; transform: translate(-50%, -50%); }
+.orb-charge { width: 44%; }
+.orb-fly { width: 9%; }
+.orb-boom { width: 41.5%; }
+html[data-flatfx] .orb-vid,
+html[data-flatfx] .knife-blast { mix-blend-mode: screen; }
 
 /* Khiên còn đứng (Z4, chủ game 28/11): lặp viền sáng, hiện dần sau clip dựng khiên (3 s). */
 .aegis-hold {
@@ -16443,10 +16463,10 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 :is(.act-note, .msheet-brief) b.ink-phys { color: #ffe14a; }
 :is(.act-note, .msheet-brief) b.ink-ward { color: #c084fc; }
 :is(.act-note, .msheet-brief) b.ink-tru { color: #d6d6d6; }
-:is(.act-note, .msheet-brief) b.ink-star1 { color: #3ddc6a; }
-:is(.act-note, .msheet-brief) b.ink-star2 { color: #ffe14a; }
-:is(.act-note, .msheet-brief) b.ink-star3 { color: #ff3b3b; }
-:is(.act-note, .msheet-brief) b.ink-star4 { color: #b44dff; }
+:is(.act-note, .msheet-brief) b.ink-star1 { color: #22b04f; }
+:is(.act-note, .msheet-brief) b.ink-star2 { color: #22b04f; }
+:is(.act-note, .msheet-brief) b.ink-star3 { color: #22b04f; }
+:is(.act-note, .msheet-brief) b.ink-star4 { color: #22b04f; }
 .act-note b[class^="ink-"] { font-weight: inherit; }
 /* Mức 1 và 2 tô cùng màu vai trò như chữ lá mức 3 (chủ game 05/12): cùng màu `.ink-t-*` bên dưới, cho bảng xác nhận và bảng chọn lá. */
 :is(.act-note, .msheet-brief) b.ink-mana { color: #9ef4ff; }
@@ -16462,6 +16482,9 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 :is(.act-note, .msheet-brief) b.ink-act { color: #ffd43b; }
 :is(.act-note, .msheet-brief) b.ink-ally { color: #22b04f; }
 :is(.act-note, .msheet-brief) b.ink-place { color: #d9a86c; }
+/* Môi trường nâu cát khác tông tường thành; tên skill luôn hồng (chủ game 11/12). */
+:is(.act-note, .msheet-brief) b.ink-env { color: #b07a45; }
+:is(.act-note, .msheet-brief) b.ink-skname { color: #ff4f93; }
 /* Chữ lá tô theo vai trò (src/lib/card-tags.ts, màu lấy từ sổ duyệt chữ lá). */
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-mon { color: #ff8a00; }
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-hide { color: #9a9a9a; }
@@ -16472,10 +16495,10 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-phys { color: #ffe14a; }
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-ward { color: #c084fc; }
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-tru { color: #d6d6d6; }
-:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-star1 { color: #3ddc6a; }
-:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-star2 { color: #ffe14a; }
-:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-star3 { color: #ff3b3b; }
-:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-star4 { color: #b44dff; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-star1 { color: #22b04f; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-star2 { color: #22b04f; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-star3 { color: #22b04f; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-star4 { color: #22b04f; }
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-turn { color: #ff7a1a; }
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-def { color: #ffbe0b; }
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-mdef { color: #c084fc; }
@@ -16487,6 +16510,8 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-act { color: #ffd43b; }
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-ally { color: #22b04f; }
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-place { color: #d9a86c; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-env { color: #b07a45; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-skname { color: #ff4f93; }
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b[class*="ink-t-"] { font-weight: 700; }
 
 /* Bố cục chữ lá tô theo vai trò: như sổ duyệt (chữ trắng, mỗi câu một dòng có chấm thoi vàng, Lưu ý ở khung riêng). */
@@ -16585,6 +16610,19 @@ html[data-flatfx] .star-blast { mix-blend-mode: screen; }
   height: 2.04em;
 }
 
+/* Quả cầu bóng tối (chủ game 11/12): lúc chọn mục tiêu, quái địch có ấn chú hắc thuật glow tím (nằm ngoài viền đỏ, không thay viền). */
+.slot.is-runeglow .field-unit {
+  filter: drop-shadow(0 0 0.35rem #c77dff) drop-shadow(0 0 0.8rem rgb(176 80 255 / 0.8));
+  animation: rune-glow 1.4s ease-in-out infinite;
+}
+@keyframes rune-glow {
+  0%, 100% { filter: drop-shadow(0 0 0.25rem #c77dff) drop-shadow(0 0 0.5rem rgb(176 80 255 / 0.55)); }
+  50% { filter: drop-shadow(0 0 0.5rem #e0b0ff) drop-shadow(0 0 1.1rem rgb(176 80 255 / 0.95)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slot.is-runeglow .field-unit { animation: none; }
+}
+
 /* Mũ ảo thuật (chủ game 10/12): quái trong mũ và mũ trống của mình glow trắng để phân biệt với lá khác. */
 .slot.is-hatglow .field-unit {
   filter: drop-shadow(0 0 0.35rem #fff) drop-shadow(0 0 0.8rem rgb(255 255 255 / 0.75));
@@ -16611,3 +16649,36 @@ html[data-flatfx] .star-blast { mix-blend-mode: screen; }
 /* Nhảy ra khỏi mũ (chủ game 11/12): nền trong suốt bắt bấm ra ngoài để huỷ; mũi tên đỏ/xanh bấm được. */
 .hat-out-back { position: absolute; inset: 0; z-index: 13; background: transparent; border: 0; }
 .row-arrows.is-hatout .row-arrow { pointer-events: auto; }
+/* Mũi tên chỉ xuống cạnh số mana mộ còn thiếu (chủ game 10/12): chỉ phe mình, nhún nhẹ; còn thiếu 1 hoặc 2 thì cam và nhún nhanh. */
+.mark .gem-arrow {
+  position: absolute;
+  right: calc(100% + 0.12em);
+  top: 50%;
+  width: 0.46em;
+  height: 0.46em;
+  margin-top: -0.3em;
+  border-right: 0.14em solid #7fd8ff;
+  border-bottom: 0.14em solid #7fd8ff;
+  transform: rotate(45deg);
+  filter: drop-shadow(0 0 0.25em rgba(127, 216, 255, 0.8));
+  pointer-events: none;
+  animation: gem-arrow-nudge 1.6s ease-in-out infinite;
+}
+.mark .gem-arrow.is-near {
+  border-color: #ff8a00;
+  filter: drop-shadow(0 0 0.35em #ff8a00);
+  animation-duration: 0.9s;
+}
+@keyframes gem-arrow-nudge {
+  0%, 100% { transform: translateY(-0.06em) rotate(45deg); opacity: 0.75; }
+  50% { transform: translateY(0.1em) rotate(45deg); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mark .gem-arrow { animation: none; }
+}
+/* Viền icon skill theo tốc độ, cùng màu khung phép (chủ game 11/12): phản ứng hồng, siêu tốc trắng. Chậm đỏ, buff xanh lá, nội tại tím giữ như cũ. */
+.sk3d.is-rim-spell { --ring: #ff4fa6; --deep: #4a0622; --tone: #ff4fa6; }
+.sk3d.is-rim-super { --ring: #e9f3ff; --deep: #3a4558; --tone: #e9f3ff; }
+
+.sk3d.is-rim-passive { --ring: #b45cff; --deep: #2a0d4a; --tone: #9a5fe0; }
+.sk3d.is-rim-half { --ring: #8a8fd8; --deep: #1c1a3a; --tone: #7a8ad8; }
