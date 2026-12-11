@@ -1666,6 +1666,8 @@ function slowUsable(id: string, duel: Duel, viewer: Side) {
   if (id === MEMORY_CARD) return memoryReady(duel, viewer);
   // Giải thoát linh hồn (chủ game 03/12): phép chậm, chỉ dùng được khi mộ đối thủ có quái thú.
   if (id === "giai-thoat-linh-hon") return releaseReady(duel, viewer);
+  // Mũ ảo thuật (chủ game 11/12): chỉ phản ứng khi quái mình bị nhắm, lượt chính không sáng gậy phép.
+  if (id === HAT_CARD) return false;
   if (!SLOW_SPELLS.has(id)) return false;
   const open = canTargetFoe(duel);
   const foes = foeAlive(duel, viewer);
