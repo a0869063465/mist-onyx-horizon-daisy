@@ -1397,6 +1397,7 @@ export const PENDING_NOTES: string[] = [
   "Lá phép chưa dùng được vẫn kéo ra giữa sân như quái, và có nút Khoá. Nút Dùng phép khi kéo lá ra mang icon đũa phép hồng.",
   "Triệu hồi ác ma: máu còn 4, thủ phép còn 1. Ký khế ước bấm icon đũa phép hồng giữa lá trên tay, như dùng phép.",
   "Mũi tên chỉ xuống cạnh số mana mộ của bạn nhún nhẹ. Còn thiếu 1 hoặc 2 mana để lên sao thì mũi tên chuyển cam và nhún nhanh hơn.",
+  "Sửa lỗi: hiệu ứng hình của Hắc hoả (Rồng dơi quỷ) không còn trễ sau âm thanh, tiếng chỉ phát khi hình bắt đầu chạy.",
 ];
 
 function remarkOf(notes: string[]) {

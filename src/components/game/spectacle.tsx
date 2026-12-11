@@ -1244,13 +1244,13 @@ export function FogWipe() {
 /** Chủ game 03/12: Hắc hoả của Rồng dơi quỷ. Hai video 512×512 tâm 50% / 50%: `hit` nổ đầy đủ (2,6 s), `burn` hình độc đoạn đầu (1 s); mỗi video kèm âm riêng. */
 export function BlazeBlast() {
   const [clips, setClips] = useState<{ id: number; phase: "hit" | "burn"; x: number; y: number; w: number }[]>([]);
+  const sounded = useRef(new Set<number>());
   useEffect(() => {
     const stop = subscribeFx((event) => {
       if (event.t !== "blaze") return;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const id = Date.now() + Math.random();
       setClips((list) => [...list.slice(-5), { id, phase: event.phase, x: event.x, y: event.y, w: event.w }]);
-      playCue(event.phase === "hit" ? "blazeHit" : "blazeBurn");
     });
     return () => {
       stop();
@@ -1267,6 +1267,9 @@ export function BlazeBlast() {
           muted
           playsInline
           style={{ left: `${clip.x}%`, top: `${clip.y}%`, width: `${clip.w * 2}%` }}
+          // Chủ game 11/12: tiếng chỉ phát khi video thật sự chạy (nạp + giải mã mất một lúc), để hình không trễ sau âm.
+          onPlaying={() => sounded.current.has(clip.id) || (sounded.current.add(clip.id), playCue(clip.phase === "hit" ? "blazeHit" : "blazeBurn"))}
+          onError={() => sounded.current.has(clip.id) || (sounded.current.add(clip.id), playCue(clip.phase === "hit" ? "blazeHit" : "blazeBurn"))}
           onEnded={() => setClips((list) => list.filter((item) => item.id !== clip.id))}
         />
       ))}
