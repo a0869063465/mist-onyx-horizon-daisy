@@ -11947,7 +11947,10 @@ button.watch-back {
 }
 .rx-gem.is-passive { --ring: #b45cff; --deep: #2a0d4a; }
 .rx-gem.is-risk { --ring: #e36c1c; --deep: #4a2004; }
-.rx-gem.is-spell { --ring: #ff4f93; --deep: #4a0622; }
+.rx-gem.is-spell { --ring: #ff4fa6; --deep: #4a0622; }
+.rx-gem.is-slow { --ring: #e0201c; --deep: #4a0606; }
+.rx-gem.is-green { --ring: #2fd072; --deep: #063a1a; }
+.rx-gem.is-super { --ring: #e9f3ff; --deep: #3a4558; }
 .rx-gem-core {
   position: absolute;
   inset: 10%;
@@ -16640,3 +16643,7 @@ html[data-flatfx] .star-blast { mix-blend-mode: screen; }
   transform: translateY(-50%);
   margin-left: 0.15rem;
 }
+
+/* Viền icon skill theo tốc độ, cùng màu khung phép (chủ game 11/12): phản ứng hồng, siêu tốc trắng. Chậm đỏ, buff xanh lá, nội tại tím giữ như cũ. */
+.sk3d.is-rim-spell { --ring: #ff4fa6; --deep: #4a0622; --tone: #ff4fa6; }
+.sk3d.is-rim-super { --ring: #e9f3ff; --deep: #3a4558; --tone: #e9f3ff; }

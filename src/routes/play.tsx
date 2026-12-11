@@ -1040,9 +1040,15 @@ function formOf(mon: FieldMon) {
 }
 
 /** The light of a skill by its kind (K2, K4): brighter than the metal of its rim, so it reads as a glow. */
-const SKILL_GLOW: Record<string, string> = { active: "#62b8ff", risk: "#ff8f3d", spell: "#ff6bb5", slow: "#ff5a4a", buff: "#2fd072" };
+const SKILL_GLOW: Record<string, string> = { active: "#62b8ff", risk: "#ff8f3d", spell: "#ff4fa6", slow: "#ff5a4a", buff: "#2fd072", super: "#e9f3ff" };
+/** Loại viền/glow của skill theo TỐC ĐỘ (chủ game 11/12): chậm đỏ, buff xanh lá, siêu tốc trắng, còn lại hồng; nội tại và Lưu ý giữ loại cũ. */
+function glowKind(skill: { kind: string; slow?: boolean; buff?: boolean; quick?: boolean } | null | undefined): string {
+  if (!skill) return "active";
+  if (skill.kind === "passive" || skill.kind === "note") return skill.kind;
+  return skill.slow ? "slow" : skill.buff ? "buff" : skill.quick ? "super" : "spell";
+}
 
-type SkillFacts = { cardId: string; name: string; icon: string; kind: string; slow: boolean; buff?: boolean };
+type SkillFacts = { cardId: string; name: string; icon: string; kind: string; slow: boolean; buff?: boolean; quick?: boolean };
 /** The skill a monster is using, as its sheet names it: by its number among the monster's skills ("lash" = Roi điện). */
 function skillFacts(mon: FieldMon | null, fallbackId: string | null, skill: number | "lash" | "armor" | null): SkillFacts | null {
   const cardId = mon ? formOf(mon) : fallbackId;
@@ -1059,7 +1065,7 @@ function skillFacts(mon: FieldMon | null, fallbackId: string | null, skill: numb
     ? bookSkill(cardId, label, card?.skill ?? "") ?? (label.trim().toLowerCase() === card?.name.trim().toLowerCase() ? sole() : undefined)
     : book.find((row) => row.kind === "active" || row.kind === "risk");
   const kind = hit && hit.kind !== "passive" && hit.kind !== "note" ? hit.kind : "active";
-  return { cardId, name: hit?.name ?? label, icon: hit?.icon ?? "sparkles", kind, slow: Boolean(hit?.slow), buff: Boolean(hit?.buff) };
+  return { cardId, name: hit?.name ?? label, icon: hit?.icon ?? "sparkles", kind, slow: Boolean(hit?.slow), buff: Boolean(hit?.buff), quick: Boolean(hit?.quick) };
 }
 
 /** K2 (chủ game 14/11): a monster rouses before its skill goes off: light gathers on its card (ROUSE_CAST ms), it jolts
@@ -3930,7 +3936,7 @@ function PlayPage() {
       const jolt = far < 1 ? { x: 0, y: 0 } : { x: (((dx / far) * reach) * 100) / home.w, y: (((dy / far) * reach * boardAspect()) * 100) / home.h };
       const index = cast.kind === "face" ? (mon.cardId === "may-quay-thuong" ? 1 : 0) : cast.kind === "beam" ? cast.index : 0;
       const facts = skillFacts(mon, mon.cardId, index);
-      const tone = SKILL_GLOW[facts?.slow ? "slow" : facts?.buff ? "buff" : facts?.kind ?? "active"] ?? SKILL_GLOW.active;
+      const tone = SKILL_GLOW[glowKind(facts)] ?? SKILL_GLOW.active;
       // Skill sát thương đơn mục tiêu (chủ game 02/12, MẪU Cầu sấm của Phù thuỷ tí hon): tụ sáng xong thì lùi nhẹ ra sau, thúc mạnh
       // về mục tiêu như bắn ra thứ bay tới, rồi lui chậm dần về ô. Lá vẫn ở trong ô của nó.
       const stab = STAB_SKILLS.has(`${mon.cardId}:${index}`) && far >= 1;
@@ -4203,7 +4209,7 @@ function PlayPage() {
           const card = monsterCard(facts.cardId);
           setFoeNote({
             key: foeAct.id,
-            head: { name: facts.name, tone: SKILL_GLOW[facts.slow ? "slow" : facts.buff ? "buff" : facts.kind] ?? SKILL_GLOW.active, icon: facts.icon, kind: facts.slow ? "slow" : facts.buff ? "buff" : facts.kind, art: artSrc(facts.cardId, mon?.level ?? 1), who: card ? tr(card.name) : "" },
+            head: { name: facts.name, tone: SKILL_GLOW[glowKind(facts)] ?? SKILL_GLOW.active, icon: facts.icon, kind: glowKind(facts), art: artSrc(facts.cardId, mon?.level ?? 1), who: card ? tr(card.name) : "" },
             lines: brief,
           });
           playLine("note", 0.12);
@@ -7833,7 +7839,7 @@ function PlayPage() {
     // Chủ game 17/11: thêm dòng "Tiêu hao x mana" (số lấy từ chữ skill, như icon trên bảng quái); không có phí thì không ghi.
     const cost = skillCost(hit?.text ?? "");
     if (cost && !lines.some((line) => /tiêu hao/i.test(line))) lines.unshift(`${tr("Tiêu hao")} ${cost} mana`);
-    const kind = hit?.slow ? "slow" : hit?.buff ? "buff" : row.kind;
+    const kind = glowKind(hit ?? { kind: row.kind });
     playUi("select");
     setUseAsk({ head: { name, tone: SKILL_GLOW[kind] ?? SKILL_GLOW.active, icon: row.icon, kind, art, who: card ? tr(card.name) : "" }, lines, text: lines.length ? undefined : hit?.text, go: row.go });
   }
@@ -9304,7 +9310,7 @@ function PlayPage() {
     const fresh = name && mon ? skillBrief({ duel, cardId, name, mon, target: orb.aim ? fieldMon(duel, orb.aim) : null, result: orb.result, extra }) : "";
     if (fresh) briefSeen.current.set(orb.id, fresh);
     const brief = fresh || briefSeen.current.get(orb.id) || (name ? skillBrief({ duel, cardId, name, mon: null, target: null, result: orb.result }) : "");
-    return { name, icon: hit?.icon ?? "sparkles", kind, brief };
+    return { name, icon: hit?.icon ?? "sparkles", kind: glowKind(facts) === "slow" ? "slow" : glowKind(facts) === "buff" ? "green" : glowKind(facts), brief };
   };
   const iconLook = (orb: ChainOrb): IconLook => {
     if (orb.kind === "block") return { type: "medal", tone: "gold", icon: "crossed-swords" };
