@@ -1043,13 +1043,14 @@ function formOf(mon: FieldMon) {
 /** The light of a skill by its kind (K2, K4): brighter than the metal of its rim, so it reads as a glow. */
 const SKILL_GLOW: Record<string, string> = { active: "#62b8ff", risk: "#ff8f3d", spell: "#ff4fa6", slow: "#ff5a4a", buff: "#2fd072", super: "#e9f3ff" };
 /** Loại viền/glow của skill theo TỐC ĐỘ (chủ game 11/12): chậm đỏ, buff xanh lá, siêu tốc trắng, còn lại hồng; nội tại và Lưu ý giữ loại cũ. */
-function glowKind(skill: { kind: string; slow?: boolean; buff?: boolean; quick?: boolean } | null | undefined): string {
+function glowKind(skill: { kind: string; slow?: boolean; buff?: boolean; quick?: boolean; rim?: string } | null | undefined): string {
   if (!skill) return "active";
+  if (skill.rim) return "passive";
   if (skill.kind === "passive" || skill.kind === "note") return skill.kind;
   return skill.slow ? "slow" : skill.buff ? "buff" : skill.quick ? "super" : "spell";
 }
 
-type SkillFacts = { cardId: string; name: string; icon: string; kind: string; slow: boolean; buff?: boolean; quick?: boolean };
+type SkillFacts = { cardId: string; name: string; icon: string; kind: string; slow: boolean; buff?: boolean; quick?: boolean; rim?: string };
 /** The skill a monster is using, as its sheet names it: by its number among the monster's skills ("lash" = Roi điện). */
 function skillFacts(mon: FieldMon | null, fallbackId: string | null, skill: number | "lash" | "armor" | null): SkillFacts | null {
   const cardId = mon ? formOf(mon) : fallbackId;
@@ -1066,7 +1067,7 @@ function skillFacts(mon: FieldMon | null, fallbackId: string | null, skill: numb
     ? bookSkill(cardId, label, card?.skill ?? "") ?? (label.trim().toLowerCase() === card?.name.trim().toLowerCase() ? sole() : undefined)
     : book.find((row) => row.kind === "active" || row.kind === "risk");
   const kind = hit && hit.kind !== "passive" && hit.kind !== "note" ? hit.kind : "active";
-  return { cardId, name: hit?.name ?? label, icon: hit?.icon ?? "sparkles", kind, slow: Boolean(hit?.slow), buff: Boolean(hit?.buff), quick: Boolean(hit?.quick) };
+  return { cardId, name: hit?.name ?? label, icon: hit?.icon ?? "sparkles", kind, slow: Boolean(hit?.slow), buff: Boolean(hit?.buff), quick: Boolean(hit?.quick), rim: hit?.rim };
 }
 
 /** K2 (chủ game 14/11): a monster rouses before its skill goes off: light gathers on its card (ROUSE_CAST ms), it jolts

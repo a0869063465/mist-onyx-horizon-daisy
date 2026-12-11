@@ -17,7 +17,7 @@ export type SkillKind = "active" | "risk" | "spell" | "passive" | "note";
  * words (with their indented follow-on lines). Used when one heading holds several small skills, e.g. Khiên
  * Ân Huệ holds the blessings of the knight, the king and the queen.
  */
-export type SkillEntry = { name: string; kind: SkillKind; icon: string; head?: string; pick?: string[]; chain?: boolean; cycle?: boolean; bare?: boolean; slow?: boolean; buff?: boolean; quick?: boolean };
+export type SkillEntry = { name: string; kind: SkillKind; icon: string; head?: string; pick?: string[]; chain?: boolean; cycle?: boolean; bare?: boolean; slow?: boolean; buff?: boolean; quick?: boolean; /** Ép màu viền (chủ game 11/12): nội tại thật nhưng sách xếp là skill chủ động, hoặc nửa tím nửa xanh lá. */ rim?: "passive" | "half" };
 export type SkillShown = SkillEntry & { text: string; keyword?: KeywordId };
 
 const A = (name: string, icon: string, head = name): SkillEntry => ({ name, kind: "active", icon, head });
@@ -40,6 +40,7 @@ const slow = (entry: SkillEntry): SkillEntry => ({ ...entry, slow: true });
 /** Skill siêu tốc (chủ game 11/12): viền trắng như khung phép siêu tốc. */
 const quick = (entry: SkillEntry): SkillEntry => ({ ...entry, quick: true });
 /** A buff skill (chủ game 21/11): siêu tốc ngoài giao tranh, nổ ngay ở lượt của mình; viền xanh lá như phép buff. */
+const rimOf = (entry: SkillEntry, rim: "passive" | "half"): SkillEntry => ({ ...entry, rim });
 const buff = (entry: SkillEntry): SkillEntry => ({ ...entry, buff: true });
 /** Lưu ý: the lines of the card text that are notes for the whole skill set. */
 const NOTE = (...pick: string[]): SkillEntry => ({ name: "Lưu ý", kind: "note", icon: "info", pick });
@@ -48,7 +49,7 @@ const KING = PP("Lời chúc của vua", "imperial-crown", "lời chúc của vu
 const QUEEN = PP("Lời chúc của hậu", "queen-crown", "lời chúc của hậu");
 
 export const SKILL_BOOK: Record<string, SkillEntry[]> = {
-  "sangan": [R("Gọi bầy", "goi-bay")],
+  "sangan": [rimOf(R("Gọi bầy", "goi-bay"), "half")],
   "phu-thuy-thoi-gian": [slow(A("Lão hoá", "hourglass")), P("Cường hoá Lão Hoá", "anticlockwise-rotation"), slow(A("Dòng chảy thời gian", "clockwork"))],
   "rong-phun-hoa-cau": [A("Lộ diện", "all-seeing-eye"), A("Hoả cầu", "fireball")],
   "chien-si-gam-nham": [S("Khiên thú sĩ", "wolf-head")],
@@ -84,7 +85,7 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
     joined(PP("Nở", "butterfly", "đầu lượt của bạn", "đủ 4 lần", "đủ 5 lần", "đủ 6 lần", "chết từ mốc")),
   ],
   "trai-tim-hai-long": [A("Triều lên", "wave-crest"), slow(joined(PP("Con nước lớn tàn phá", "big-wave"))), slow(joined(PP("Đại hồng thuỷ huỷ diệt", "waves"))), NOTE("kẻ bị đòn này hạ")],
-  "sua-hut-ma-phap": [SP("Phản phép", "jellyfish", "tấn công phép thuật vào ta"), NOTE("lưu ý")],
+  "sua-hut-ma-phap": [rimOf(SP("Phản phép", "jellyfish", "tấn công phép thuật vào ta"), "passive"), NOTE("lưu ý")],
   "con-thinh-no-cua-hai-vuong": [
     P("Hộ thần", "guardian-shield"),
     P("Đè nén", "trident-shield"),
@@ -110,7 +111,7 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   "lang-nha-bac": [P("Trăng tròn", "trang-tron"), slow(A("Thủ lĩnh", "thu-linh"))],
   "long-than-hoan": [P("Biến hoá", "bien-hoa"), NOTE("lưu ý")],
   "kazura": [P("Săn bắt vì bạn", "hunting-bolas"), NOTE("điểm số phía trên", "không thể bị chọn làm mục tiêu")],
-  "kizuran": [S("Chịu đòn vì bạn", "heart-shield"), NOTE("số cam:", "điểm do kazura kiếm được")],
+  "kizuran": [rimOf(S("Chịu đòn vì bạn", "heart-shield"), "passive"), NOTE("số cam:", "điểm do kazura kiếm được")],
   "ke-giam-ho-linh-hon": [P("Kiếm tiên", "kiem-tien")],
   "tieu-quy-co-sung": [P("Hung hăng", "hung-hang")],
   "mat-xanh-huy-diet": [quick(A("Cầu sấm ánh sáng", "bolt-eye"))],
@@ -142,7 +143,7 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   "chien-binh-rong": [P("Vảy rồng", "scale-mail")],
   "ma-dao-si": [A("Ma đạn", "bolt-spell-cast")],
   "loi-nguyen-cua-rong": [slow(A("Địa ngục lửa", "fire-ring"))],
-  "thien-than-be-nho": [A("Tinh linh hộ mệnh", "tinh-linh-ho-menh"), S("Tinh linh bé nhỏ", "fairy")],
+  "thien-than-be-nho": [A("Tinh linh hộ mệnh", "tinh-linh-ho-menh"), rimOf(S("Tinh linh bé nhỏ", "fairy"), "passive")],
   "hiep-si-cua-vua": [P("Khiên", "checked-shield"), A("Kiếm", "attack-sword")],
   // Hiệp sĩ hộ vệ (chủ game 27/11): Lời thề, Khiên, Điều động. Icon dùng chung tạm: Lời thề = shaking-hands, Điều động = card-exchange (chủ game sẽ vẽ riêng).
   "hiep-si-ho-ve": [P("Lời thề", "oath-swords"), P("Khiên", "checked-shield"), quick(S("Điều động", "dieu-dong"))],
@@ -318,7 +319,8 @@ export function bookSkill(cardId: string, label: string, text: string): SkillSho
  * Màu viền icon skill theo TỐC ĐỘ, cùng màu khung phép (`SPEED_TONES`, chủ game 11/12): chậm đỏ, buff xanh lá, siêu tốc trắng,
  * còn lại (dùng được lúc phản ứng) hồng. Nội tại tím và Lưu ý vàng giữ như cũ. Trả về tên viền của `Rim`.
  */
-export function skillRim(skill: { kind: string; slow?: boolean; buff?: boolean; quick?: boolean }): "slow" | "green" | "super" | "spell" | "passive" | "note" {
+export function skillRim(skill: { kind: string; slow?: boolean; buff?: boolean; quick?: boolean; rim?: string }): "slow" | "green" | "super" | "spell" | "passive" | "note" | "half" {
+  if (skill.rim === "passive" || skill.rim === "half") return skill.rim;
   if (skill.kind === "passive") return "passive";
   if (skill.kind === "note") return "note";
   if (skill.slow) return "slow";
@@ -328,7 +330,7 @@ export function skillRim(skill: { kind: string; slow?: boolean; buff?: boolean; 
 }
 
 /** Lớp CSS thêm cho viền theo tốc độ: hồng (phản ứng) hoặc trắng (siêu tốc); chậm/buff/nội tại/lưu ý đã có lớp riêng. */
-export function rimClass(skill: { kind: string; slow?: boolean; buff?: boolean; quick?: boolean }): string {
+export function rimClass(skill: { kind: string; slow?: boolean; buff?: boolean; quick?: boolean; rim?: string }): string {
   const rim = skillRim(skill);
-  return rim === "spell" || rim === "super" ? ` is-rim-${rim}` : "";
+  return rim === "spell" || rim === "super" || rim === "half" || (rim === "passive" && skill.kind !== "passive") ? ` is-rim-${rim}` : "";
 }
