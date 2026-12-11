@@ -98,7 +98,7 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   "than-gio": [slow(A("Nổi gió", "tornado"))],
   "vua-suong-mu": [A("Phủ sương mù", "poison-cloud")],
   "rong-doi-quy": [A("Hắc hoả", "hac-hoa")],
-  "nha-ao-thuat-bong-toi": [P("Hắc pháp sư", "witch-face"), A("Quả cầu bóng tối", "bolt-spell-cast")],
+  "nha-ao-thuat-bong-toi": [P("Hắc pháp sư", "witch-face"), A("Quả cầu bóng tối", "bolt-spell-cast"), A("Nghi thức", "swords-shield")],
   "nha-ao-thuat-hon-mang": [P("Phép thuật bóng tối tối thượng", "witch-face"), A("Liên hoàn hắc thuật", "bolt-spell-cast")],
   "dieu-long-nho": [P("Điểu long ấn", "dieu-long-an", "")],
   // Icon TẠM (03/12): mạng nhện mượn có sẵn, chờ chủ game vẽ icon riêng cho Rình rập.

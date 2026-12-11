@@ -115,17 +115,26 @@ TAGGED_SKILLS["Rồng dơi quỷ"] = {
   },
 };
 TAGGED_SKILLS["Phù Thuỷ Áo Đen"] = {
+  "Hắc pháp sư": {
+    lines: [
+      "Khi {act|được triệu hồi}, {act|tạo ra} {spell|2 lá phép} của {mon|hắc pháp sư} {act|ngẫu nhiên} {place|trên tay}, sẽ {act|đổi lại} {act|ngẫu nhiên} hoặc {act|trao lại} {spell|2 lá khác} sau {turn|2 lượt}.",
+      "{turn|Mỗi khi} {ally|người chơi} {act|dùng} {spell|phép} sẽ {act|tạo} {skill|ấn chú hắc thuật} lên {foe|quái mạnh nhất phe địch}.",
+      "{foe|Quái} có {skill|ấn} dính {skill|sát thương phép bóng tối} thì {act|gánh thêm} {skill|60% sát thương}, và {blood|huỷ ấn}.",
+    ],
+    notes: ["Những {skill|ấn chú} tiếp theo sẽ khắc lên {foe|những quái còn lại}."],
+  },
   "Quả cầu bóng tối": {
     lines: [
-      "{act|Tiêu hao} {mana|0 mana}, {skill|gây 5 sát thương phép} lên {foe|1 mục tiêu}. Nếu bị {mdef|kháng phép} chặn hết thì {mdef|thủ phép} của quái đó về 0 {turn|trong 5 lượt}. Sát thương vào quái thì {ally|chủ của nó} chịu tương tự.",
+      "{act|Tiêu hao} {mana|0 mana}, {skill|gây 5 sát thương phép} lên {foe|1 mục tiêu}. Nếu bị {mdef|kháng phép} chặn hết thì {mdef|thủ phép} của {foe|quái đó} {mdef|về 0} {turn|trong 5 lượt}. {act|Sát thương} vào {foe|quái} thì {foe|chủ của nó} {act|chịu tương tự}.",
     ],
   },
   "Nghi thức": {
     lines: [
-      "{act|Hiến tế} {star1|2 quái 1–2★} ở {place|sân} hoặc {place|tay} (ít nhất {star1|1 quái 1★}). {mon|Phù Thuỷ Áo Đen} rời {place|sân} và được thay bằng lá {mon|Vùng hỗn mang}. Đếm từ {turn|6 về 0} theo lượt.",
+      "{act|Hiến tế} {star1|2 quái 1–2★} ở {place|sân} hoặc {place|tay}. {mon|Phù Thuỷ Áo Đen} rời {place|sân} và được thay bằng lá {mon|Vùng hỗn mang}. Đếm từ {turn|6 về 0} theo lượt.",
       "Khi {foe|đối phương} {act|triệu hồi}, hoặc sau {atk|đòn} của {foe|quái đầu tiên}, có thể {act|hiến tế} {star1|quái 1–2★} để dùng {skill|Liên hoàn hắc thuật} lên {foe|1 quái địch} lúc vào sân.",
       "Hết số thì {act|triệu hồi} {mon|Nhà ảo thuật hỗn mang}, và {mon|Vùng hỗn mang} mất.",
     ],
+    notes: ["Ít nhất {star1|1 quái 1★}."],
   },
 };
 TAGGED_SKILLS["Nhà ảo thuật hỗn mang"] = {
@@ -178,6 +187,57 @@ export function taggedOn(): boolean {
     return typeof localStorage === "undefined" || localStorage.getItem("clash-tagged") !== "0";
   } catch {
     return true;
+  }
+}
+
+// Gaia làm lại (08/12) và Rùa máy bắn đá (Vo đá): bản sinh sẵn còn chữ cũ / thiếu skill. Chữ = đúng chữ lá trong catalog, chỉ thêm nhãn màu.
+Object.assign((TAGGED_SKILLS["Hắc ám kỵ sĩ Gaia"] ??= {}), {
+  "Thương xuyên phá": {
+    lines: [
+      "Ta {atk|đâm mũi thương} xuyên thủng {foe|phòng ngự của kẻ địch}, {blood|loại bỏ} {def|thủ} của chúng, {act|tăng} cho {turn|công} của ta.",
+      "Đồng thời {act|hồi lại} {hp|máu} bằng {turn|50%} {skill|sát thương} gây ra.",
+    ],
+  },
+  "Vó ngựa huỷ diệt": {
+    lines: ["Ta {mute|không thể tấn công bình thường}, mà {atk|tấn công} thông qua {spell|lá phép} tạo {place|trên tay} {turn|mỗi lượt}."],
+    notes: ["Các lá {spell|vó ngựa huỷ diệt} tạo ra sau sẽ {blood|biến mất} nếu bạn không {atk|tấn công} ngay."],
+  },
+  "Hiến tế": {
+    lines: [
+      "{act|Tiêu hao} {mana|0 mana}. {mon|Gaia} đi qua con đường {act|hỗn mang} {turn|trong 5 lượt}. Nó {act|hiến tế} linh hồn: {turn|công} và {def|phòng ngự} về 0, và {mute|không thể hành động}.",
+      "{act|Đưa} tất cả {star1|quái 1 sao} từ {place|sân} và trong {place|bộ bài} về {place|tay} ({turn|tối đa 4 lá}), mỗi {star1|1 quái 1 sao} {act|triệu hồi} trong thời gian này làm mồi cho {act|hiến tế}: {mon|Gaia} {act|tăng} {def|1 phòng ngự} và {hp|hồi 1 máu} cuối lượt đấu.",
+      "{turn|Sau khi} băng qua {act|hỗn mang}, linh hồn quay về, {evo|tiến hoá} thể xác, {act|giải} mọi trạng thái {blood|bất lợi} và {hp|hồi đầy máu}. Nó hoá thành {mon|Chiến binh huyền thoại}.",
+    ],
+  },
+});
+Object.assign((TAGGED_SKILLS["Rùa máy bắn đá"] ??= {}), {
+  "Vo đá": { lines: ["{act|Tiêu hao} {mana|1 mana}, {act|tạo ra} {mon|1 Hộ vệ đá} ở {place|hàng trước}."] },
+});
+
+/**
+ * Phần trong ngoặc đơn của chữ chính chuyển xuống dòng Lưu ý (chủ game 11/12). Chữ giữ nguyên, chỉ bỏ ngoặc và tách xuống `notes`.
+ * [lá, skill, đoạn cần bỏ khỏi chữ chính (cả dòng nếu bỏ hết), câu Lưu ý].
+ */
+const TO_NOTES: Array<[string[], string, string, string]> = [
+  [["Sangan"], "Gọi bầy", " (khác {mon|Sangan})", "Hai lá rút ra phải khác {mon|Sangan}."],
+  [["Robot mini"], "Cứu bồ", " (không kể {mon|Robot mini})", "Khi đếm {ally|loại quái thú}, không tính {mon|Robot mini}."],
+  [["Phù thuỷ thời gian"], "Lão hoá", " ({star2|1 đến 3 sao})", "{ally|Đồng minh} ở đây là quái thú {star2|1 đến 3 sao}."],
+  [["Rùa máy bắn đá"], "Pháo kích", " (quái thú, người chơi hoặc tường thành)", "{foe|Mục tiêu} có thể là quái thú, người chơi hoặc tường thành."],
+  [["Quả trứng sinh mệnh"], "Sinh mệnh mới", " ({turn|lần đầu}; {turn|các lần sau} {mana|0 mana})", "{turn|Lần đầu} tiêu hao {mana|1 mana}, {turn|các lần sau} {mana|0 mana}."],
+  [["Harpie Lady", "Harpie chị cả", "Harpie chị thứ", "Harpie em út"], "Giảo hoạt", " (không tính lượt {act|triệu hồi})", "Không tính lượt {act|triệu hồi}."],
+  [["Harpie Lady"], "Giáp và Vuốt", "(Nếu có {atk|đòn trả đòn} nữa ở phía sau thì sẽ {act|huỷ} {atk|đòn đó}.)", "Nếu có {atk|đòn trả đòn} nữa ở phía sau thì sẽ {act|huỷ} {atk|đòn đó}."],
+  [["Harpie Lady"], "Mê hoặc", " (được {act|dùng} lên chính cô ấy)", "Được {act|dùng} lên chính cô ấy."],
+  [["Harpie Lady"], "Roi điện", "({act|Huỷ} {atk|đòn trả đòn} của cô ấy sau đó nữa, nếu có.)", "{act|Huỷ} {atk|đòn trả đòn} của cô ấy sau đó nữa, nếu có."],
+  [["Mắt đỏ tàn phá"], "Cầu lửa địa ngục", " ({skill|4 vật lý}, {skill|5 phép} và {tru|2 chuẩn})", "Sát thương hỗn hợp gồm {skill|4 vật lý}, {skill|5 phép} và {tru|2 chuẩn}."],
+  [["Rồng ác ma"], "Hoả cầu địa ngục", " ({skill|5 vật lý}, {skill|6 phép} và {tru|3 chuẩn})", "Sát thương hỗn hợp gồm {skill|5 vật lý}, {skill|6 phép} và {tru|3 chuẩn}."],
+  [["Tiểu quỷ tinh nghịch"], "Rình rập", " ({act|triệu hồi}, {act|rút bài}, {atk|tấn công}, {spell|dùng phép}, {skill|dùng skill})", "{act|Hành động} gồm {act|triệu hồi}, {act|rút bài}, {atk|tấn công}, {spell|dùng phép}, {skill|dùng skill}."],
+];
+for (const [cards, skill, cut, note] of TO_NOTES) {
+  for (const card of cards) {
+    const src = TAGGED_SKILLS[card]?.[skill] ?? TAGGED_MONSTERS[card]?.[skill];
+    if (!src || !src.lines.some((line) => line.includes(cut))) continue;
+    const lines = src.lines.map((line) => line.replace(cut, "")).filter((line) => line.trim());
+    (TAGGED_SKILLS[card] ??= {})[skill] = { lines, notes: [...(src.notes ?? []), note] };
   }
 }
 
