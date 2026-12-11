@@ -166,3 +166,6 @@ Một câu: mở bằng "Khi ..." nêu điều kiện, dấu phẩy, rồi hành
 - Lủng củng đến từ chỗ diễn đạt vòng từ đầu, không phải thiếu bước rút gọn: viết thẳng đối tượng và việc ngay lần đầu, rồi mới tô màu.
 - Skill ngoài (`humanizer` 79k★, `viet-nhu-nguoi` 93★) chỉ để tham khảo cấu trúc câu, không nhận từ thay thế; thuật ngữ game giữ nguyên.
 - Tự rà trước khi đưa: đọc lại xem có thể cắt thành đúng "Khi ..., ..." không; có câu thứ hai thì hỏi nó thêm điều gì mới.
+
+## KHÔNG viết dòng tốc độ + mana trên lá phép (chủ game 11/12)
+Khung lá cho biết đó là phép gì (theo màu viền tốc độ), ô mana cho biết số mana. Chữ lá phép KHÔNG có dòng kiểu "Phép siêu tốc 0 mana", "Ngoài giao tranh 1 mana", "Phép chậm 1 mana". Lá phép mới viết thẳng phần tác dụng, không mở bằng dòng đó, kể cả trong dòng tóm tắt và bảng chi tiết. (Game vẫn tự bỏ dòng đó nếu lỡ có: `stripSpeedHead` trong `catalog.ts`, `withoutSpeedNote` trong `card-edits.ts`; mana nằm giữa câu như "tiêu hao thêm 1 mana" thì là tác dụng, giữ.)
