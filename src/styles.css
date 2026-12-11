@@ -16616,26 +16616,27 @@ html[data-flatfx] .star-blast { mix-blend-mode: screen; }
 /* Mũi tên chỉ xuống cạnh số mana mộ còn thiếu (chủ game 10/12): chỉ phe mình, nhún nhẹ; còn thiếu 1 hoặc 2 thì cam và nhún nhanh. */
 .mark .gem-arrow {
   position: absolute;
-  right: calc(100% + 0.12em);
+  right: calc(100% + 0.1em);
   top: 50%;
-  width: 0.46em;
-  height: 0.46em;
-  margin-top: -0.3em;
-  border-right: 0.14em solid #7fd8ff;
-  border-bottom: 0.14em solid #7fd8ff;
+  width: 0.72em;
+  height: 0.72em;
+  margin-top: -0.5em;
+  border-right: 0.24em solid #9fe4ff;
+  border-bottom: 0.24em solid #9fe4ff;
   transform: rotate(45deg);
-  filter: drop-shadow(0 0 0.25em rgba(127, 216, 255, 0.8));
+  filter: drop-shadow(0 0 0.12em #000) drop-shadow(0 0 0.12em #000) drop-shadow(0 0 0.3em rgba(127, 216, 255, 0.9));
   pointer-events: none;
+  z-index: 2;
   animation: gem-arrow-nudge 1.6s ease-in-out infinite;
 }
 .mark .gem-arrow.is-near {
-  border-color: #ff8a00;
-  filter: drop-shadow(0 0 0.35em #ff8a00);
+  border-color: #ffa21f;
+  filter: drop-shadow(0 0 0.12em #000) drop-shadow(0 0 0.12em #000) drop-shadow(0 0 0.35em #ff8a00);
   animation-duration: 0.9s;
 }
 @keyframes gem-arrow-nudge {
-  0%, 100% { transform: translateY(-0.06em) rotate(45deg); opacity: 0.75; }
-  50% { transform: translateY(0.1em) rotate(45deg); opacity: 1; }
+  0%, 100% { transform: translateY(-0.08em) rotate(45deg); opacity: 0.8; }
+  50% { transform: translateY(0.14em) rotate(45deg); opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mark .gem-arrow { animation: none; }
