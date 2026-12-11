@@ -158,3 +158,11 @@ Mức 3 (`card-tags.ts` / `card-tags-data.ts`, bảng chi tiết của chính sk
 - Khi viết mức 3/2/1: gắn nhãn tay `{foe|…}` hoặc `{ally|…}` theo suy luận này. Chỗ nào mơ hồ thì hỏi chủ game, không đoán.
 
 - Màu SAO (chủ game 11/12): cụm quái kèm điều kiện sao (quái 1 sao, 2 sao, dưới 4 sao…) ở bảng chi tiết/tóm tắt (mức 1, 2, 3) cùng xanh lá `#22b04f` như đối tượng đồng minh; bảng thông báo (`.banner`) giữ màu sao cũ. Lưu ý: cụm này nói về quái địch (Tẩy não) vẫn ra xanh lá theo lệnh này. (Ghi cũ: chủ game từng không chắc, bảng cũ 3 sao đỏ, 4 sao tím): chủ game không chắc có tô theo màu sao không, và nhớ 4 sao là đỏ trong khi bảng đang `star3` đỏ, `star4` tím. Chờ chủ game chốt trước khi đụng thêm.
+
+## MẪU VIẾT GỌN: "Khi (điều kiện), (hành động)" (chủ game 11/12, dạy bằng ví dụ Ống ma pháp)
+Một câu: mở bằng "Khi ..." nêu điều kiện, dấu phẩy, rồi hành động. Không thêm câu thứ hai nhắc lại, giải thích hay "tính lại".
+- Mẫu chủ game: **"Khi có 1 skill đơn mục tiêu nhắm về phía sân của bạn, đổi hướng nó sang 1 mục tiêu ở phía đối phương."**
+- Gọi đối tượng bằng danh từ gọn, đúng nghĩa: "skill đơn mục tiêu", "phía sân của bạn", "phía đối phương". Không tả vòng ("quái thú đối phương dùng skill gây sát thương lên 1 quái thú đồng minh hoặc bạn", "do bạn chọn", "như skill đó đánh thẳng vào...").
+- Lủng củng đến từ chỗ diễn đạt vòng từ đầu, không phải thiếu bước rút gọn: viết thẳng đối tượng và việc ngay lần đầu, rồi mới tô màu.
+- Skill ngoài (`humanizer` 79k★, `viet-nhu-nguoi` 93★) chỉ để tham khảo cấu trúc câu, không nhận từ thay thế; thuật ngữ game giữ nguyên.
+- Tự rà trước khi đưa: đọc lại xem có thể cắt thành đúng "Khi ..., ..." không; có câu thứ hai thì hỏi nó thêm điều gì mới.
