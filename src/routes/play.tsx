@@ -9810,21 +9810,27 @@ function PlayPage() {
           />
         );
       })() : null}
-      {hatOut && mine ? (
-        <PickPanel
-          key={`hat-out:${hatOut.uid}`}
-          title="Huỷ mũ"
-          sub="Chọn hàng cho quái ra khỏi mũ"
-          cards={(["front", "back"] as const).map((row): PickCard => ({ key: row, face: <div className="pk-row-pick">{tr(row === "front" ? "Hàng trên" : "Hàng dưới")}</div> }))}
-          onConfirm={(row) => {
-            const uid = hatOut.uid;
-            setHatOut(null);
-            apply(uncapHat(duel, viewer, uid, row as "front" | "back"));
-          }}
-          onCancel={() => setHatOut(null)}
-          onTimeout={() => setHatOut(null)}
-        />
-      ) : null}
+      {hatOut && mine ? (() => {
+        // Chủ game 11/12: chọn hàng cho quái nhảy ra khỏi mũ bằng mũi tên đỏ (hàng trước) / xanh (hàng sau) như lúc triệu hồi, không dùng bảng đen.
+        const at = you.field.findIndex((unit) => unit?.uid === hatOut.uid);
+        const box = at >= 0 ? SLOT_BOX[screenSide(viewer, viewer)][at] : null;
+        const go = (row: "front" | "back") => {
+          const uid = hatOut.uid;
+          setHatOut(null);
+          apply(uncapHat(duel, viewer, uid, row));
+        };
+        return (
+          <>
+            <button type="button" aria-label={tr("Huỷ")} className="hat-out-back" onClick={() => setHatOut(null)} />
+            {box ? (
+              <span className="row-arrows is-hand is-hatout" style={{ left: `${box.x + box.w / 2}%`, top: `${box.y}%` }}>
+                <RowArrow row="front" onPick={() => go("front")} />
+                <RowArrow row="back" onPick={() => go("back")} />
+              </span>
+            ) : null}
+          </>
+        );
+      })() : null}
       {chaosAsk && mine && chaosRiteReady(duel, chaosAsk.uid) ? (() => {
         const offers = chaosOffers(duel, viewer, chaosAsk.uid);
         const starsOf = (key: string) => {
