@@ -1404,6 +1404,7 @@ export const PENDING_NOTES: string[] = [
   "Dòng tóm tắt tự tô theo ngữ cảnh: mục tiêu bị gây hại tô đỏ, được buff tô xanh lá; tên skill màu hồng, môi trường nâu cát đậm.",
   "Bảng chi tiết có thêm chữ và màu cho Thần gió, Vua sương mù, Mầm non thành tinh, Tê giáp phi thú, Slime hồi sinh, Hiệp sĩ huyền bí, 9 lá môi trường, Linh thể, Giao kèo với ác quỷ, Màn che phù thuỷ, Tẩy não và Mùi máu.",
   "Quái kèm điều kiện sao (quái 1 sao, quái 2 sao…) trong bảng chi tiết và bảng tóm tắt giờ cùng màu xanh lá như đồng minh.",
+  "Ống ma pháp có chữ mô tả: đổi hướng skill sát thương đơn mục tiêu nhắm về phía sân bạn sang 1 mục tiêu ở phía đối phương.",
 ];
 
 function remarkOf(notes: string[]) {
