@@ -16583,6 +16583,19 @@ html[data-flatfx] .star-blast { mix-blend-mode: screen; }
   height: 2.04em;
 }
 
+/* Quả cầu bóng tối (chủ game 11/12): lúc chọn mục tiêu, quái địch có ấn chú hắc thuật glow tím (nằm ngoài viền đỏ, không thay viền). */
+.slot.is-runeglow .field-unit {
+  filter: drop-shadow(0 0 0.35rem #c77dff) drop-shadow(0 0 0.8rem rgb(176 80 255 / 0.8));
+  animation: rune-glow 1.4s ease-in-out infinite;
+}
+@keyframes rune-glow {
+  0%, 100% { filter: drop-shadow(0 0 0.25rem #c77dff) drop-shadow(0 0 0.5rem rgb(176 80 255 / 0.55)); }
+  50% { filter: drop-shadow(0 0 0.5rem #e0b0ff) drop-shadow(0 0 1.1rem rgb(176 80 255 / 0.95)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slot.is-runeglow .field-unit { animation: none; }
+}
+
 /* Mũ ảo thuật (chủ game 10/12): quái trong mũ và mũ trống của mình glow trắng để phân biệt với lá khác. */
 .slot.is-hatglow .field-unit {
   filter: drop-shadow(0 0 0.35rem #fff) drop-shadow(0 0 0.8rem rgb(255 255 255 / 0.75));

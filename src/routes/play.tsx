@@ -11092,6 +11092,7 @@ function PlayPage() {
               hot={foeHot}
               blocked={foeBlocked && !spotOn}
               dim={Boolean(mon) && spotOn && !foeHot && !(aim?.kind === "spell" && aim.duo?.foe === mon?.uid)}
+              runeGlow={Boolean(foeHot && mon?.rune && !mon.lurk && !mon.capped && aim?.kind === "skill" && fieldMon(duel, aim.uid)?.cardId === DARK_MAGE)}
               tone={drag?.kind === "spell" || aim?.kind === "spell" ? "spell" : aim?.kind === "skill" ? "skill" : "monster"}
               attack={foeHot && drag?.kind !== "spell" && aim?.kind !== "spell"}
               picked={(aim?.kind === "skill" && aim.also === mon?.uid) || (aim?.kind === "spell" && Boolean(aim.duo?.foe) && aim.duo?.foe === mon?.uid)}
@@ -13393,6 +13394,7 @@ function BoardSlot({
   hot,
   blocked = false,
   dim = false,
+  runeGlow = false,
   fuse = false,
   fuseHide = false,
   tone = "monster",
@@ -13441,6 +13443,8 @@ function BoardSlot({
   /** T2 (chủ game 01/11): a monster the current attack, skill or spell cannot pick, red outline and glow. */
   blocked?: boolean;
   dim?: boolean;
+  /** Quả cầu bóng tối (chủ game 11/12): quái địch có ấn chú hắc thuật glow tím lúc đang chọn mục tiêu (sát thương 160%). */
+  runeGlow?: boolean;
   fuse?: boolean;
   fuseHide?: boolean;
   tone?: "monster" | "skill" | "summon" | "spell";
@@ -13495,7 +13499,7 @@ function BoardSlot({
   const [debuffTip, setDebuffTip] = useState<{ id: string; span: string } | null>(null);
   const spanOf = (n: number | null | undefined) => (n == null || n >= 90 ? "Vĩnh viễn" : `Trong ${n} lượt`);
   const tipOf = (id: string): { name: string; text: string } => DEBUFF_TIPS[id] ?? { name: "", text: "" };
-  const cls = `slot slot-${near ? "y" : "f"}${index}${hot ? ` is-hot is-${tone}` : ""}${fuse ? " is-fuse" : ""}${picked ? " is-picked" : ""}${snapped ? " is-snap" : ""}${blocked && !snapped ? " is-blocked" : ""}${dim ? " is-dim" : ""}${attack ? " is-attack" : ""}${alert ? " is-alert" : ""}${ready && !alert && !lurk ? " is-ready" : ""}${block && !alert && !lurk ? " is-block" : ""}${lurk && !alert ? " is-lurk" : ""}${fading ? " is-falling" : ""}${motion.pops.includes(`${side}-${index}`) ? " summon-pop" : ""}${motion.glides?.[`${side}-${index}`] ? " is-glide" : ""}${mon && motion.hits.includes(mon.uid) ? " is-hit" : ""}${lifted ? " is-lift" : ""}${thrust === "rouse" ? " is-rouse" : thrust ? ` is-thrust${thrust === "back" ? " is-windup" : thrust === "cast" ? " is-cast" : thrust === "mount" ? " is-mount" : thrust === "pull" ? " is-pull" : thrust === "stab" ? " is-stab" : thrust === "ease" ? " is-ease" : ""}` : ""}${mon && forecast?.dead && !veil && !mask && !decoy ? " is-doomed" : ""}${near && mon && (mon.capped || mon.cardId === "mu") ? " is-hatglow" : ""}`;
+  const cls = `slot slot-${near ? "y" : "f"}${index}${hot ? ` is-hot is-${tone}` : ""}${fuse ? " is-fuse" : ""}${picked ? " is-picked" : ""}${snapped ? " is-snap" : ""}${blocked && !snapped ? " is-blocked" : ""}${dim ? " is-dim" : ""}${attack ? " is-attack" : ""}${alert ? " is-alert" : ""}${ready && !alert && !lurk ? " is-ready" : ""}${block && !alert && !lurk ? " is-block" : ""}${lurk && !alert ? " is-lurk" : ""}${fading ? " is-falling" : ""}${motion.pops.includes(`${side}-${index}`) ? " summon-pop" : ""}${motion.glides?.[`${side}-${index}`] ? " is-glide" : ""}${mon && motion.hits.includes(mon.uid) ? " is-hit" : ""}${lifted ? " is-lift" : ""}${thrust === "rouse" ? " is-rouse" : thrust ? ` is-thrust${thrust === "back" ? " is-windup" : thrust === "cast" ? " is-cast" : thrust === "mount" ? " is-mount" : thrust === "pull" ? " is-pull" : thrust === "stab" ? " is-stab" : thrust === "ease" ? " is-ease" : ""}` : ""}${mon && forecast?.dead && !veil && !mask && !decoy ? " is-doomed" : ""}${near && mon && (mon.capped || mon.cardId === "mu") ? " is-hatglow" : ""}${runeGlow ? " is-runeglow" : ""}`;
   // Where the slot stands on the (possibly cut) board; the slot-f / slot-y classes hold the uncut numbers.
   const seat = SLOT_BOX[near ? 0 : 1][index];
   const place: CSSProperties = bare ? { left: 0, top: 0, width: "100%", height: "100%" } : { left: `${seat.x}%`, top: `${seat.y}%`, width: `${seat.w}%`, height: `${seat.h}%`, ...(motion.glides?.[`${side}-${index}`] ? ({ "--gx": `${motion.glides[`${side}-${index}`].dx}%`, "--gy": `${motion.glides[`${side}-${index}`].dy}%` } as CSSProperties) : {}), ...(alert && alertColor ? ({ "--alert-color": alertColor } as CSSProperties) : {}), ...(rouseTone ? ({ "--rouse": rouseTone } as CSSProperties) : {}) };
