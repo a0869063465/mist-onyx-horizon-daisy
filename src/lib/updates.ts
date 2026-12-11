@@ -1417,6 +1417,7 @@ export const PENDING_NOTES: string[] = [
   "Sửa lỗi: Mũ ảo thuật dùng được khi skill gây sát thương một mục tiêu nhắm quái của bạn, và không còn hiện gậy phép ở lượt chính.",
   "Sửa lỗi: icon đũa phép ở nút Dùng phép không còn lệch khỏi vòng tròn khi lá phép tốn mana.",
   "Mũi tên cạnh số mana mộ xếp chồng như quân hàm, bằng số mana còn thiếu để lên sao: 4 mũi tên đỏ, 3 cam, 2 vàng, 1 xanh lá.",
+  "Sửa lỗi: số sao in trên lá Triệu hồi ác ma giờ giảm thật theo khế ước (ký một lần giảm 1 sao). Khi người chơi đủ sao thì khế ước mới mất.",
 ];
 
 function remarkOf(notes: string[]) {

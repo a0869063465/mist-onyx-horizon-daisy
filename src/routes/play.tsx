@@ -1822,7 +1822,7 @@ function monsterAlert(duel: Duel, mon: FieldMon, viewer: Side): boolean {
   return false;
 }
 
-function reserveLive(held: { id: string; hp: number; fake?: boolean; saved?: { level?: number; atk: number; def: number; mdef: number } }, card: MonsterCard) {
+function reserveLive(held: { id: string; hp: number; fake?: boolean; pactCut?: number; saved?: { level?: number; atk: number; def: number; mdef: number } }, card: MonsterCard) {
   const shown = held.fake ? fakeMonsterCard(card) : card;
   return {
     name: held.saved ? fieldName({ cardId: held.id, level: held.saved.level } as FieldMon) : card.name,
@@ -1830,6 +1830,8 @@ function reserveLive(held: { id: string; hp: number; fake?: boolean; saved?: { l
     def: held.saved?.def ?? shown.def,
     mdef: held.saved?.mdef ?? shown.mdef,
     hp: held.hp,
+    // Khế ước ác ma giảm số sao cần để triệu hồi: số sao in trên lá giảm thật theo (chủ game 11/12).
+    ...(held.id === "trieu-hoi-ac-ma" && held.pactCut ? { stars: Math.max(1, card.stars - held.pactCut) } : {}),
   };
 }
 
@@ -8919,7 +8921,7 @@ function PlayPage() {
     const live = reserveLive(held, card);
     const shownAs = previewMon(duel, viewer, held);
     const form = shownAs ? formOf(shownAs) : held.id;
-    return { name: live.name, cardId: form, stars: card.stars, gems: held.toll ? `${card.gems}+1` : card.gems, stats: live, skills: skillsOf(form, monsterCard(form)?.skill ?? card.skill ?? "") };
+    return { name: live.name, cardId: form, stars: live.stars ?? card.stars, gems: held.toll ? `${card.gems}+1` : card.gems, stats: live, skills: skillsOf(form, monsterCard(form)?.skill ?? card.skill ?? "") };
   };
   /** Tay xoè (chủ game 13/11): lá thứ `at` nghiêng và hạ theo vòm, lá giữa đứng thẳng. */
   const fanStyle = (at: number): CSSProperties => {
@@ -12504,7 +12506,7 @@ function PlayPage() {
                 <CardFace monster={shownMonster} gems={reserveToll ? `${shownMonster.gems}+1` : undefined} live={reserveHeld && shownMonster ? reserveLive(reserveHeld, shownMonster) : undefined} />
                 <div className="inspect-copy is-skill">
                   <strong>{shownMonster.name}</strong>
-                  <p>{`${shownMonster.stars} sao · ${reserveToll ? `${shownMonster.gems}+1` : shownMonster.gems} gem`}</p>
+                  <p>{`${reserveHeld && reserveHeld.id === "trieu-hoi-ac-ma" ? pileStars(reserveHeld) : shownMonster.stars} sao · ${reserveToll ? `${shownMonster.gems}+1` : shownMonster.gems} gem`}</p>
                   <p className="ink-skill">
                     <CopyText text={shownMonster.skill ?? ""} />
                   </p>
