@@ -128,7 +128,7 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
     spun(PP("Khiên", "round-shield", "- khiên")),
     spun(PP("Thập tự", "health-normal", "- thập tự")),
     spun(PP("Số 6", "dice-six-faces-six", "-số 6", "- số 6")),
-    A("Con bạc nổi giận", "dice-fire"),
+    slow(A("Con bạc nổi giận", "dice-fire")),
   ],
   "rong-con": [A("Hơi thở rồng", "dragon-breath")],
   "chien-binh-ky-nhong": [P("Linh hoạt", "flex-wings")],
