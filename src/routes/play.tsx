@@ -3664,12 +3664,19 @@ function PlayPage() {
       const called = duel.discard?.id !== prev.discard?.id && duel.discard?.drops[0]?.side === side
         ? duel.discard.sanganDrawn ?? 0 : 0;
       // Lá lên tay thẳng từ bộ bài mà không phải lượt rút (Cứu bồ của Robot mini…, chủ game 01/12): cũng có cảnh rút như rút thường.
-      const gone = was.monsterDeck.length - now.monsterDeck.length + (was.spellDeck.length - now.spellDeck.length);
+      const goneM = Math.max(0, was.monsterDeck.length - now.monsterDeck.length);
+      const goneS = Math.max(0, was.spellDeck.length - now.spellDeck.length);
       const gained = now.reserve.length - was.reserve.length + (now.hand.length - was.hand.length);
       // Sangan (chủ game 11/12): triệu hồi lấy 2 lá trong bộ lên tay, quái vừa triệu hồi rời tay nên số lá ròng chỉ tăng 1; đếm theo số lá rời bộ bài.
       const summoned = now.field.filter((unit) => unit && !was.field.some((old) => old?.uid === unit.uid)).length;
       const lostField = was.field.filter((unit) => unit && !now.field.some((old) => old?.uid === unit.uid)).length;
-      const pulled = prev.mid === duel.mid && now.draws <= was.draws && gone > 0 && gained + summoned > 0 ? Math.min(3, gone) : 0;
+      // Con mắt thấu sự thật, Hắc thuật ma trận, Dấu ấn phượng hoàng…(chủ game 11/12): phép dùng xong rời tay và lá rút vào tay nên số lá ròng
+      // không đổi; vì vậy đếm theo bộ bài giảm bao nhiêu lá, quái về `reserve`, phép về tay. Bộ quái giảm mà quái hiện thẳng ra sân (không qua tay) thì
+      // chỉ tính khi số lá ròng tăng, như trước.
+      const pullOk = prev.mid === duel.mid && now.draws <= was.draws;
+      const pulledM = pullOk && goneM > 0 && (summoned === 0 || gained + summoned > 0) ? Math.min(3, goneM, now.reserve.length) : 0;
+      const pulledS = pullOk ? Math.min(3, goneS, now.hand.length) : 0;
+      const pulled = Math.min(3, pulledM + pulledS);
       const accounted = called || Math.max(0, Math.min(3, now.draws - was.draws)) || pulled;
       // Lá TẠO thẳng lên tay (Vó ngựa, lá của Hắc pháp sư, Gương ký ức, lá sau này; chủ game 11/12): không qua bộ bài nên không có
       // cảnh rút ở trên. Số lá tăng trên tay mà chưa được tính thì cũng hiện giữa màn rồi bay về tay. Quái rời sân về tay (Thu hồi…) không tính.
@@ -3683,7 +3690,12 @@ function PlayPage() {
       }
       const fresh = called
         ? now.reserve.slice(-called).map((_, i) => `r:${now.reserve.length - called + i}`)
-        : (() => {
+        : pulled > 0 && now.draws <= was.draws
+          ? [
+              ...Array.from({ length: pulledM }, (_, i) => `r:${now.reserve.length - pulledM + i}`),
+              ...Array.from({ length: pulledS }, (_, i) => `s:${now.hand.length - pulledS + i}`),
+            ].slice(-n)
+          : (() => {
             const addR = Math.max(0, now.reserve.length - was.reserve.length + (pulled ? summoned : 0));
             const addH = Math.max(0, now.hand.length - was.hand.length);
             return [
