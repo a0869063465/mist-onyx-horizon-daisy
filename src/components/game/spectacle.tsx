@@ -471,7 +471,7 @@ export function Spectacle() {
         ailmentMarks = [];
         return;
       }
-      if (event.t === "fire" || event.t === "tide" || event.t === "shield" || event.t === "bolt" || event.t === "laser" || event.t === "rite" || event.t === "zap" || event.t === "clash" || event.t === "rouse" || event.t === "flare" || event.t === "boom" || event.t === "aegis" || event.t === "holy" || event.t === "disarm" || event.t === "blaze") return;
+      if (event.t === "fire" || event.t === "tide" || event.t === "shield" || event.t === "bolt" || event.t === "laser" || event.t === "rite" || event.t === "zap" || event.t === "clash" || event.t === "rouse" || event.t === "flare" || event.t === "boom" || event.t === "aegis" || event.t === "holy" || event.t === "disarm" || event.t === "blaze" || event.t === "knife" || event.t === "orb") return;
       if (event.t === "ailments") {
         const pack = event.pack ?? actPack("ailment");
         const nextIds = new Set(event.marks.map((mark) => mark.id));
@@ -1244,13 +1244,13 @@ export function FogWipe() {
 /** Chủ game 03/12: Hắc hoả của Rồng dơi quỷ. Hai video 512×512 tâm 50% / 50%: `hit` nổ đầy đủ (2,6 s), `burn` hình độc đoạn đầu (1 s); mỗi video kèm âm riêng. */
 export function BlazeBlast() {
   const [clips, setClips] = useState<{ id: number; phase: "hit" | "burn"; x: number; y: number; w: number }[]>([]);
+  const sounded = useRef(new Set<number>());
   useEffect(() => {
     const stop = subscribeFx((event) => {
       if (event.t !== "blaze") return;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const id = Date.now() + Math.random();
       setClips((list) => [...list.slice(-5), { id, phase: event.phase, x: event.x, y: event.y, w: event.w }]);
-      playCue(event.phase === "hit" ? "blazeHit" : "blazeBurn");
     });
     return () => {
       stop();
@@ -1262,14 +1262,102 @@ export function BlazeBlast() {
         <video
           key={clip.id}
           className="flare-blast"
-          src={fxUrl(clip.phase === "hit" ? "/fx/hac-hoa-no.webm?v=1" : "/fx/hac-hoa-chay.webm?v=1")}
+          src={fxUrl(clip.phase === "hit" ? "/fx/hac-hoa-no.webm?v=2" : "/fx/hac-hoa-chay.webm?v=1")}
           autoPlay
           muted
           playsInline
           style={{ left: `${clip.x}%`, top: `${clip.y}%`, width: `${clip.w * 2}%` }}
+          // Chủ game 11/12: tiếng chỉ phát khi video thật sự chạy (nạp + giải mã mất một lúc), để hình không trễ sau âm.
+          onPlaying={() => sounded.current.has(clip.id) || (sounded.current.add(clip.id), playCue(clip.phase === "hit" ? "blazeHit" : "blazeBurn"))}
+          onError={() => sounded.current.has(clip.id) || (sounded.current.add(clip.id), playCue(clip.phase === "hit" ? "blazeHit" : "blazeBurn"))}
           onEnded={() => setClips((list) => list.filter((item) => item.id !== clip.id))}
         />
       ))}
+    </>
+  );
+}
+
+/** Chủ game 11/12: Ngàn lưỡi dao. Video 352×424 (đã cắt sát phần sáng), rộng 40% bàn (cỡ vụ nổ lửa cũ): chỗ loé tím ở ~88% chiều cao khung đặt đúng tâm lá bị trúng, dao vọt lên phía trên. */
+export function KnifeBlast() {
+  const [clips, setClips] = useState<{ id: number; x: number; y: number }[]>([]);
+  useEffect(() => {
+    const stop = subscribeFx((event) => {
+      if (event.t !== "knife") return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const id = Date.now() + Math.random();
+      setClips((list) => [...list.slice(-3), { id, x: event.x, y: event.y }]);
+      playCue("knifeHit");
+    });
+    return () => {
+      stop();
+    };
+  }, []);
+  return (
+    <>
+      {clips.map((clip) => (
+        <video
+          key={clip.id}
+          className="flare-blast knife-blast"
+          src={fxUrl("/fx/ngan-dao.webm?v=1")}
+          autoPlay
+          muted
+          playsInline
+          style={{ left: `${clip.x}%`, top: `${clip.y}%` }}
+          onEnded={() => setClips((list) => list.filter((item) => item.id !== clip.id))}
+        />
+      ))}
+    </>
+  );
+}
+
+/** Quả cầu bay: video quả cầu nhỏ lặp lại, trượt nhanh từ ô phù thuỷ tới mục tiêu bằng Web Animations (toạ độ phần trăm bàn). */
+function OrbFly({ x, y, x2, y2, ms, onDone }: { x: number; y: number; x2: number; y2: number; ms: number; onDone: () => void }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const run = el.animate([{ left: `${x}%`, top: `${y}%` }, { left: `${x2}%`, top: `${y2}%` }], { duration: ms, easing: "cubic-bezier(0.45, 0, 0.9, 0.55)", fill: "forwards" });
+    run.onfinish = onDone;
+    return () => run.cancel();
+  }, [x, y, x2, y2, ms, onDone]);
+  return <video ref={ref} className="orb-vid orb-fly" src={fxUrl("/fx/orb-bay.webm?v=1")} autoPlay loop muted playsInline style={{ left: `${x}%`, top: `${y}%` }} />;
+}
+
+/** Chủ game 11/12: Quả cầu bóng tối. Ba đoạn từ một video Grok: nén ma lực ở lá phù thuỷ, quả cầu nhỏ bay nhanh, nổ ở mục tiêu (cỡ vụ nổ lửa cũ). */
+export function OrbBlast() {
+  const [clips, setClips] = useState<{ id: number; phase: "charge" | "fly" | "boom"; x: number; y: number; x2: number; y2: number; ms: number }[]>([]);
+  useEffect(() => {
+    const stop = subscribeFx((event) => {
+      if (event.t !== "orb") return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const id = Date.now() + Math.random();
+      setClips((list) => [...list.slice(-6), { id, phase: event.phase, x: event.x, y: event.y, x2: event.x2 ?? event.x, y2: event.y2 ?? event.y, ms: event.ms ?? 300 }]);
+      if (event.phase === "charge") playCue("orbCharge");
+      if (event.phase === "boom") playCue("orbBoom");
+    });
+    return () => {
+      stop();
+    };
+  }, []);
+  const drop = (id: number) => setClips((list) => list.filter((item) => item.id !== id));
+  return (
+    <>
+      {clips.map((clip) =>
+        clip.phase === "fly" ? (
+          <OrbFly key={clip.id} x={clip.x} y={clip.y} x2={clip.x2} y2={clip.y2} ms={clip.ms} onDone={() => drop(clip.id)} />
+        ) : (
+          <video
+            key={clip.id}
+            className={`orb-vid orb-${clip.phase}`}
+            src={fxUrl(clip.phase === "charge" ? "/fx/orb-nen.webm?v=1" : "/fx/orb-no.webm?v=1")}
+            autoPlay
+            muted
+            playsInline
+            style={{ left: `${clip.x}%`, top: `${clip.y}%` }}
+            onEnded={() => drop(clip.id)}
+          />
+        ),
+      )}
     </>
   );
 }

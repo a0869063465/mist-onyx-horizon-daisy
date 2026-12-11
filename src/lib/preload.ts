@@ -29,7 +29,7 @@ export function flatFx(): boolean {
 }
 
 /** Alpha clips that have a black-background MP4 twin (the box clip has none). */
-const FLAT_TWINS = /\/(fx\/(dai-hong-thuy|hoi-mau|buff-chi-so|len-sao|phat-quang|khien-vo|khien-dung|khien-giu|end-win|end-lose|khien-phep-dung|khien-phep-vo|khien-phep-giu|bat-tu-dung|bat-tu-giu|bat-tu-dap|tan-ra|thuy-tru|thuy-no|thuy-xoay|hac-hoa-no|hac-hoa-chay)|ui\/atk-(you|foe))\.webm/;
+const FLAT_TWINS = /\/(fx\/(dai-hong-thuy|hoi-mau|buff-chi-so|len-sao|phat-quang|khien-vo|khien-dung|khien-giu|end-win|end-lose|khien-phep-dung|khien-phep-vo|khien-phep-giu|bat-tu-dung|bat-tu-giu|bat-tu-dap|tan-ra|thuy-tru|thuy-no|thuy-xoay|hac-hoa-no|hac-hoa-chay|ngan-dao|orb-nen|orb-bay|orb-no)|ui\/atk-(you|foe))\.webm/;
 export function alphaSrc(src: string): string {
   return flatFx() && FLAT_TWINS.test(src) ? src.replace(".webm", ".mp4") : src;
 }
@@ -98,8 +98,12 @@ export const FX_VIDEOS = [
   "/fx/bat-tu-dap.webm?v=1",
   "/fx/kuriboh-no.webm?v=1",
   "/fx/vo-hieu.webm?v=1",
-  "/fx/hac-hoa-no.webm?v=1",
+  "/fx/hac-hoa-no.webm?v=2",
   "/fx/hac-hoa-chay.webm?v=1",
+  "/fx/ngan-dao.webm?v=1",
+  "/fx/orb-nen.webm?v=1",
+  "/fx/orb-bay.webm?v=1",
+  "/fx/orb-no.webm?v=1",
   "/fx/suong-mu-hinh1.webm?v=1",
   "/fx/suong-mu-hinh2.webm?v=1",
   "/fx/thuy-tru.webm?v=1",

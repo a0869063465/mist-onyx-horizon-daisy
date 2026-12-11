@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { applyCopySize, loadCopySize, parseCopy } from "@/lib/copy-mark";
 import { tr, useLang } from "@/lib/i18n";
 import { noticeParts } from "@/components/game/painted";
+import { addRoleInk } from "@/components/game/role-ink";
 import { addSheetInk } from "@/components/game/sheet-ink";
 import { KEYWORDS, type KeywordId } from "@/lib/keywords";
 
@@ -49,7 +50,7 @@ function wrap(ink: string | undefined, text: string, key: string) {
   return ink ? <b key={key} className={`ink-${ink}`}>{text}</b> : <span key={key}>{text}</span>;
 }
 
-export function CopyText({ text, firstTitle = true, inked = false, icons = [] }: { text: string; firstTitle?: boolean; inked?: boolean; icons?: KeywordId[] }) {
+export function CopyText({ text, firstTitle = true, inked = false, icons = [], roles = false }: { text: string; firstTitle?: boolean; inked?: boolean; icons?: KeywordId[]; /** Mức 1 và 2: tô thêm theo vai trò (đối thủ, đồng minh, vị trí, hành động), xem role-ink.ts. */ roles?: boolean }) {
   useLang();
   const bits = parseCopy(tr(text), firstTitle);
   const nodes = [];
@@ -83,7 +84,7 @@ export function CopyText({ text, firstTitle = true, inked = false, icons = [] }:
       continue;
     }
     if (inked && !bit.bold && !bit.under) {
-      const parts = addSheetInk(noticeParts(bit.text, false, true));
+      const parts = roles ? addRoleInk(addSheetInk(noticeParts(bit.text, false, true))) : addSheetInk(noticeParts(bit.text, false, true));
       const marks = icons.length ? inlineMarks(parts.map((part) => part.text).join(""), icons) : new Map<number, KeywordId>();
       let cursor = 0;
       const pieces: ReactNode[] = [];
