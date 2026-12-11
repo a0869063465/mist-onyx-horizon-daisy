@@ -80,6 +80,7 @@ import {
   assignBlock,
   assignCover,
   attackFace,
+  kuribohInstant,
   attackMonster,
   boostGnawOnChain,
   canWall,
@@ -1124,7 +1125,8 @@ function attackLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x
   if (pending.kind !== "face" && pending.kind !== "melee") return null;
   if (pending.kind === "face" && pending.skill) return null;
   const attacker = fieldMon(prev, pending.attacker);
-  if (!attacker || attacker.horn || attacker.gaze || attacker.bolt || HELL_IDS.has(attacker.cardId) || seaVeiled(prev, viewer, attacker.uid)) return null;
+  // Gaia (chủ game 11/12): Vó ngựa huỷ diệt không có cú lao, Gaia đứng yên rồi quái địch bị hạ.
+  if (!attacker || attacker.horn || attacker.gaze || attacker.bolt || attacker.cardId === GAIA || HELL_IDS.has(attacker.cardId) || seaVeiled(prev, viewer, attacker.uid)) return null;
   const seat = seatOf(prev, attacker.uid);
   if (!seat) return null;
   const foe = (1 - seat.side) as Side;
@@ -2005,6 +2007,10 @@ function showEffects(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: 
       floaters.push({ id: floaterSeq++, x: point.x, y: point.y, text: `-${n}`, heal: false, spot: point.spot, delay: beats[index + 1] === id ? 0 : 1.12 });
     });
   }
+  // Hắc ám kỵ sĩ Gaia (chủ game 11/12): dùng Vó ngựa huỷ diệt thì đứng yên, không lao vào đối thủ; quái địch chỉ bị hạ.
+  for (let at = lunges.length - 1; at >= 0; at -= 1) {
+    if (fieldMon(next, lunges[at]!)?.cardId === GAIA || fieldMon(prev, lunges[at]!)?.cardId === GAIA) lunges.splice(at, 1);
+  }
   if (!shake && !burst && floaters.length === 0 && falls.length === 0 && pops.length === 0 && hatBreaks.length === 0 && lunges.length === 0 && Object.keys(glides).length === 0) return null;
   return { shake, floaters, falls, burst, motion: { pops, lunges, hits, glides, hats: hatBreaks } satisfies Motion };
 }
@@ -2431,6 +2437,11 @@ function PlayPage() {
   const [testFind, setTestFind] = useState("");
   const [sound, setSoundOn] = useState(true);
   const [drag, setDrag] = useState<Drag | null>(null);
+  // Kéo mượt: toạ độ ngón tay chỉ nằm trong ref, cái bóng kéo dời thẳng bằng DOM; React chỉ vẽ lại khi bắt đầu/kết thúc kéo hoặc ô hút đổi.
+  const dragPos = useRef({ x: 0, y: 0 });
+  const dragSrc = useRef<Grab | null>(null);
+  const ghostEl = useRef<HTMLDivElement | null>(null);
+  const snapFrame = useRef(0);
   // Chọn mục tiêu thông minh (chủ game 31/10): while a card is dragged, the target nearest the finger lights ("<side>-<slot>"
   // as data-slot, or "face"), and a drop that is not right on a target picks it. `snapPool` holds the targets the match
   // accepts for this drag, worked out once when it starts.
@@ -3655,8 +3666,16 @@ function PlayPage() {
       // Lá lên tay thẳng từ bộ bài mà không phải lượt rút (Cứu bồ của Robot mini…, chủ game 01/12): cũng có cảnh rút như rút thường.
       const gone = was.monsterDeck.length - now.monsterDeck.length + (was.spellDeck.length - now.spellDeck.length);
       const gained = now.reserve.length - was.reserve.length + (now.hand.length - was.hand.length);
-      const pulled = prev.mid === duel.mid && now.draws <= was.draws && gone > 0 && gained > 0 ? Math.min(3, gone, gained) : 0;
-      const n = called || Math.min(3, now.draws - was.draws) || pulled;
+      // Sangan (chủ game 11/12): triệu hồi lấy 2 lá trong bộ lên tay, quái vừa triệu hồi rời tay nên số lá ròng chỉ tăng 1; đếm theo số lá rời bộ bài.
+      const summoned = now.field.filter((unit) => unit && !was.field.some((old) => old?.uid === unit.uid)).length;
+      const lostField = was.field.filter((unit) => unit && !now.field.some((old) => old?.uid === unit.uid)).length;
+      const pulled = prev.mid === duel.mid && now.draws <= was.draws && gone > 0 && gained + summoned > 0 ? Math.min(3, gone) : 0;
+      const accounted = called || Math.max(0, Math.min(3, now.draws - was.draws)) || pulled;
+      // Lá TẠO thẳng lên tay (Vó ngựa, lá của Hắc pháp sư, Gương ký ức, lá sau này; chủ game 11/12): không qua bộ bài nên không có
+      // cảnh rút ở trên. Số lá tăng trên tay mà chưa được tính thì cũng hiện giữa màn rồi bay về tay. Quái rời sân về tay (Thu hồi…) không tính.
+      const grown = now.reserve.length - was.reserve.length - lostField + (now.hand.length - was.hand.length);
+      const made = Math.max(0, Math.min(3, grown - accounted));
+      const n = Math.min(3, accounted + made);
       if (n <= 0) return;
       if (side !== me) {
         for (let i = 0; i < n; i += 1) born.push({ id: (flightId.current += 1), side: "foe", delay: i * 0.14 });
@@ -3664,10 +3683,14 @@ function PlayPage() {
       }
       const fresh = called
         ? now.reserve.slice(-called).map((_, i) => `r:${now.reserve.length - called + i}`)
-        : [
-            ...now.reserve.slice(was.reserve.length).map((_, i) => `r:${was.reserve.length + i}`),
-            ...now.hand.slice(was.hand.length).map((_, i) => `s:${was.hand.length + i}`),
-          ].slice(-n);
+        : (() => {
+            const addR = Math.max(0, now.reserve.length - was.reserve.length + (pulled ? summoned : 0));
+            const addH = Math.max(0, now.hand.length - was.hand.length);
+            return [
+              ...Array.from({ length: addR }, (_, i) => `r:${now.reserve.length - addR + i}`),
+              ...Array.from({ length: addH }, (_, i) => `s:${now.hand.length - addH + i}`),
+            ].slice(-n);
+          })();
       // Lá mình rút hiện ra giữa màn trước rồi mới về tay (chủ game 13/11); Hướng dẫn, xem trận, xem lại giữ lá bay thẳng.
       if (!tutorial && !replay && !watch) {
         const shows = fresh.map((target) => ({ key: (flightId.current += 1), target }));
@@ -5250,6 +5273,17 @@ function PlayPage() {
       const rest = shown.falls.filter((fall) => !fall.laser);
       if (beamed.length) arm(beamed, LASER_MS + (gazeShot ? pre : 0));
       if (rest.length) arm(rest, pre + Math.max(0, wait) + Math.max(0, ...rest.map((fall) => fall.hold ?? 0)));
+      // Cấp số nhân (chủ game 10/12): Kuriboh bị hạ bằng skill/đòn thường (không nổ) thì hiệu ứng tiêu diệt chạy xong
+      // rồi hai Kuriboh mới mới hiện.
+      if (shown.falls.some((fall) => fall.mon.cardId === "cuc-bong-ma-quai" && fall.mon.mult)) {
+        const known = new Set(prev.players.flatMap((player) => player.field.map((mon) => mon?.uid)));
+        const born = duel.players.flatMap((player) => player.field.filter((mon): mon is NonNullable<typeof mon> => Boolean(mon && mon.cardId === "cuc-bong-ma-quai" && !known.has(mon.uid)))).map((mon) => mon.uid);
+        if (born.length) {
+          const fadeAt = Math.max(beamed.length ? LASER_MS + (gazeShot ? pre : 0) : 0, rest.length ? pre + Math.max(0, wait) + Math.max(0, ...rest.map((fall) => fall.hold ?? 0)) : 0);
+          setSpawnHold((now) => [...now, ...born]);
+          window.setTimeout(() => setSpawnHold((now) => now.filter((uid) => !born.includes(uid))), fadeAt + SHATTER_MS + 150);
+        }
+      }
     }
     if (shown.burst) {
       const flare = shown.burst;
@@ -5709,6 +5743,11 @@ function PlayPage() {
     return rows.length ? rows : null;
   }
   const picking = Boolean(directPick || (aim && aim.kind !== "unit" && aim.kind !== "menu" && aim.kind !== "skill-info" && aim.kind !== "cast" && aim.kind !== "innate") || blockLockPick || vowAsk || hornAsk || knightAsk || chronoAsk || digPick);
+  /**
+   * Nút OK chỉ hiện khi chuỗi lựa chọn đã đủ (chủ game 11/12): đang chọn dở (chọn mục tiêu, bảng chọn, lá chờ mục tiêu) thì ẩn, vì bấm OK lúc đó
+   * sẽ huỷ cả chuỗi. Đủ rồi thì hiện ngay: đã xếp hàng chờ, hoặc neon đã sáng mục tiêu của đòn đánh / skill (chỉ còn chờ OK để xác nhận).
+   */
+  const okReady = Boolean(queue) || !(picking || markId) || Boolean(aimLit && (aim?.kind === "attack" || aim?.kind === "skill"));
   /** Tủ ma thuật tử thần: the card becomes an icon in the middle; the ally struck is already known, pick the enemy. */
   /** Mũi tên phá phép (chủ game 03/12): bảng hướng dẫn nói rõ phép nào đang bị đổi, rồi chọn điểm cuối (quái đối thủ sáng). */
   function startPipe(index: number) {
@@ -6552,9 +6591,26 @@ function PlayPage() {
     }
     setInspect(null);
     setHandPick(null);
-    setDrag({ ...payload, x: event.clientX, y: event.clientY });
+    dragPos.current = { x: event.clientX, y: event.clientY };
+    if (ghostEl.current) {
+      ghostEl.current.style.left = `${event.clientX}px`;
+      ghostEl.current.style.top = `${event.clientY}px`;
+    }
+    if (dragSrc.current !== payload) {
+      dragSrc.current = payload;
+      setDrag({ ...payload, x: event.clientX, y: event.clientY });
+    } else {
+      setDrag((prev) => prev ?? { ...payload, x: event.clientX, y: event.clientY });
+    }
     if (snapPool.current?.grab !== payload) snapPool.current = { grab: payload, keys: snapKeys(payload) };
-    setSnap(snapAt(payload, event.clientX, event.clientY));
+    // Tính ô hút tối đa một lần mỗi khung hình (elementsFromPoint đắt).
+    if (!snapFrame.current) {
+      snapFrame.current = window.requestAnimationFrame(() => {
+        snapFrame.current = 0;
+        if (grab.current !== payload) return;
+        setSnap(snapAt(payload, dragPos.current.x, dragPos.current.y));
+      });
+    }
   }
 
   /** The targets this drag can land on, by the match's own rules: empty slots it can be summoned into, enemies it can attack. */
@@ -6582,10 +6638,11 @@ function PlayPage() {
       if (!mon) return;
       const next = attackMonster(duel, uid, mon.uid);
       // Quái gắn Sừng lôi phá đánh bằng tia sét: đòn chờ là "beam" chứ không phải "melee".
-      if (next !== duel && (next.pending?.kind === "melee" || next.pending?.kind === "beam" || Boolean(next.swordAsk && !duel.swordAsk))) keys.add(`${side}-${slot}`);
+      // Kuriboh công ≤ 1 đánh ngay (hàng chờ đã đóng nên không còn pending): vẫn là mục tiêu hợp lệ.
+      if (next !== duel && (next.pending?.kind === "melee" || next.pending?.kind === "beam" || Boolean(next.swordAsk && !duel.swordAsk) || kuribohInstant(duel, uid))) keys.add(`${side}-${slot}`);
     });
     const face = attackFace(duel, uid);
-    if (face !== duel && (face.pending?.kind === "face" || Boolean(face.swordAsk && !duel.swordAsk))) keys.add("face");
+    if (face !== duel && (face.pending?.kind === "face" || Boolean(face.swordAsk && !duel.swordAsk) || kuribohInstant(duel, uid))) keys.add("face");
     return keys;
   }
 
@@ -7540,6 +7597,9 @@ function PlayPage() {
     origin.current.moved = false;
     origin.current.pan = false;
     window.clearTimeout(riteHold.current);
+    dragSrc.current = null;
+    window.cancelAnimationFrame(snapFrame.current);
+    snapFrame.current = 0;
     setDrag(null);
     setSnap(null);
     const snapped = payload && moved && !panned ? snapAt(payload, event.clientX, event.clientY) : null;
@@ -7826,6 +7886,11 @@ function PlayPage() {
                               startRush(index);
                               return;
                             }
+                            // Vó ngựa huỷ diệt phải chọn quái địch trước `slowUse`, không thì bấm lá ở lượt chính chạy với mục tiêu rỗng và không có gì xảy ra.
+                            if (id === HOOF_CARD) {
+                              startHoof(index);
+                              return;
+                            }
                                                   if (isWileCard(id) || isDragonCard(id) || id === REVIVE_CARD || id === PRISM_CARD || id === MEMORY_CARD || id === PHOENIX_CARD || id === EYE_CARD || id === HEX_CARD || id === VEIL_CARD) {
                               startWileSpell(index);
                               return;
@@ -7891,10 +7956,6 @@ function PlayPage() {
                             }
                             if (id === PIPE_CARD) {
                               startPipe(index);
-                              return;
-                            }
-                            if (id === HOOF_CARD) {
-                              startHoof(index);
                               return;
                             }
                             if (id === "hop-ma-thuat") {
@@ -11977,7 +12038,7 @@ function PlayPage() {
               {eyeOn ? <OracleOrb kind="eye" state={peek ? "look" : "open"} /> : <img className="act-new is-eye" src="/ui/act2/eye-gold.webp?v=1" alt="" draggable={false} style={{ "--w": 8.25 } as CSSProperties} />}
             </button>
           )}
-          {!replay && mine && !board.endTurn.hidden && !askUpkeep && !gemHold && !dueKnight && !knightAsk && !duel.recall && !duel.counterAsk && ((duel.step === "main" && duel.turn === viewer) || (responding && duel.hold) || queue) ? (
+          {!replay && mine && okReady && !board.endTurn.hidden && !askUpkeep && !gemHold && !dueKnight && !knightAsk && !duel.recall && !duel.counterAsk && ((duel.step === "main" && duel.turn === viewer) || (responding && duel.hold) || queue) ? (
             <button
               type="button"
               className={`act medal-act press ${ticking ? "is-pass" : closesRound ? "is-end" : "is-end is-arrow"}${okFlare && ticking ? " is-flare" : ""}`}
@@ -12338,7 +12399,7 @@ function PlayPage() {
               </div>
             </>
           ) : null)}
-        {drag && snap ? <SnapTop keyName={snap} x={drag.x} y={drag.y} /> : null}
+        {drag && snap ? <SnapTop keyName={snap} /> : null}
         {(() => {
           // P3.2: the neon's target already shows its light while Tấn công or a skill is aimed (not for drags or spells).
           if (!duel || !aimLit || drag || snap || (aim?.kind !== "attack" && aim?.kind !== "skill")) return null;
@@ -12371,7 +12432,7 @@ function PlayPage() {
           />
         ) : null}
         {drag ? (
-          <div className="ghost" style={{ left: drag.x, top: drag.y }}>
+          <div className="ghost" ref={ghostEl} style={{ left: dragPos.current.x, top: dragPos.current.y }}>
             {drag.kind === "spell" ? (
               <CardFace spellId={drag.spellId} hand gems={you.tolls?.[drag.index] ? `${spellCard(drag.spellId)?.gems ?? 0}+1` : undefined} />
             ) : drag.kind === "unit" ? (
@@ -13382,7 +13443,7 @@ function BoardArt({ src }: { src: string; bottom?: string; cut?: BoardCut }) {
 }
 
 /** V6 (chủ game 03/11): viền neon của ô đang chọn nằm TRÊN lá đang kéo, không bị lá che. */
-function SnapTop({ keyName }: { keyName: string; x: number; y: number }) {
+function SnapTop({ keyName }: { keyName: string }) {
   const el = document.querySelector<HTMLElement>(keyName === "face" ? ".face-drop" : `[data-slot="${keyName}"]`);
   if (!el) return null;
   const r = el.getBoundingClientRect();

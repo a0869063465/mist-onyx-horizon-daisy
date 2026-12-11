@@ -1395,6 +1395,7 @@ export const PENDING_NOTES: string[] = [
   "Mana mộ cần để lên sao đổi thành 1, 4, 5, 4, 4, 4, 4 (sao 2 và sao 4 cần 4 thay vì 5).",
   "Sửa lỗi: quái gắn Sừng lôi phá khi chọn tấn công thì quái địch hợp lệ không sáng lên.",
   "Lá phép chưa dùng được vẫn kéo ra giữa sân như quái, và có nút Khoá. Nút Dùng phép khi kéo lá ra mang icon đũa phép hồng.",
+  "Kéo quái hoặc lá ra giữa sân mượt hơn, không còn giật.",
   "Triệu hồi ác ma: máu còn 4, thủ phép còn 1. Ký khế ước bấm icon đũa phép hồng giữa lá trên tay, như dùng phép.",
   "Mũi tên chỉ xuống cạnh số mana mộ của bạn nhún nhẹ. Còn thiếu 1 hoặc 2 mana để lên sao thì mũi tên chuyển cam và nhún nhanh hơn.",
   "Sửa lỗi: hiệu ứng hình của Hắc hoả (Rồng dơi quỷ) không còn trễ sau âm thanh, tiếng chỉ phát khi hình bắt đầu chạy.",
