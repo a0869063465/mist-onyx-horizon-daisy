@@ -1414,6 +1414,7 @@ export const PENDING_NOTES: string[] = [
   "Ống ma pháp có chữ mô tả: đổi hướng skill sát thương đơn mục tiêu nhắm về phía sân bạn sang 1 mục tiêu ở phía đối phương.",
   "Viền icon skill giờ theo tốc độ, cùng màu khung phép: chậm đỏ, dùng được lúc phản ứng hồng, siêu tốc trắng, buff xanh lá; nội tại vẫn tím.",
   "Mana mộ cần để lên sao đổi thành 1, 3, 4, 4, 4, 4, 4 (sao 2 cần 3, sao 3 cần 4), đủ 7 sao là tối đa.",
+  "Kho bài: bấm Quái thú thì chỉ hiện quái, bấm Phép thì chỉ hiện phép, giống Build deck. Sắp xếp Thông thường đi từ quái ít sao và phép ít mana đến nhiều.",
 ];
 
 function remarkOf(notes: string[]) {
