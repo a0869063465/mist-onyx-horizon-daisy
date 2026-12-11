@@ -83,7 +83,7 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
     joined(AP("Chân kén", "spider-web", "tạo tối đa 2 chân kén")),
     joined(PP("Nở", "butterfly", "đầu lượt của bạn", "đủ 4 lần", "đủ 5 lần", "đủ 6 lần", "chết từ mốc")),
   ],
-  "trai-tim-hai-long": [A("Triều lên", "wave-crest"), joined(PP("Con nước lớn tàn phá", "big-wave")), joined(PP("Đại hồng thuỷ huỷ diệt", "waves")), NOTE("kẻ bị đòn này hạ")],
+  "trai-tim-hai-long": [A("Triều lên", "wave-crest"), slow(joined(PP("Con nước lớn tàn phá", "big-wave"))), slow(joined(PP("Đại hồng thuỷ huỷ diệt", "waves"))), NOTE("kẻ bị đòn này hạ")],
   "sua-hut-ma-phap": [SP("Phản phép", "jellyfish", "tấn công phép thuật vào ta"), NOTE("lưu ý")],
   "con-thinh-no-cua-hai-vuong": [
     P("Hộ thần", "guardian-shield"),
@@ -107,17 +107,17 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   "tieu-quy-tinh-nghich": [P("Rình rập", "rinh-rap")],
   // Icon TẠM (04/12): khiên và tia điện mượn có sẵn, chờ chủ game vẽ icon riêng.
   "giap-thu-dia-loi": [P("Siêu giáp", "sieu-giap"), P("Tích điện", "tich-dien")],
-  "lang-nha-bac": [P("Trăng tròn", "trang-tron"), A("Thủ lĩnh", "thu-linh")],
+  "lang-nha-bac": [P("Trăng tròn", "trang-tron"), slow(A("Thủ lĩnh", "thu-linh"))],
   "long-than-hoan": [P("Biến hoá", "bien-hoa"), NOTE("lưu ý")],
   "kazura": [P("Săn bắt vì bạn", "hunting-bolas"), NOTE("điểm số phía trên", "không thể bị chọn làm mục tiêu")],
   "kizuran": [S("Chịu đòn vì bạn", "heart-shield"), NOTE("số cam:", "điểm do kazura kiếm được")],
   "ke-giam-ho-linh-hon": [P("Kiếm tiên", "kiem-tien")],
   "tieu-quy-co-sung": [P("Hung hăng", "hung-hang")],
   "mat-xanh-huy-diet": [A("Cầu sấm ánh sáng", "bolt-eye")],
-  "mat-do-tan-pha": [A("Cầu lửa địa ngục", "burning-eye")],
+  "mat-do-tan-pha": [slow(A("Cầu lửa địa ngục", "burning-eye"))],
   "hoa-an-thit-nguoi": [slow(R("Hấp thụ", "carnivorous-plant")), NOTE("không đánh thường")],
-  "thuong-quan-long": [A("Cò quay", "revolver")],
-  "may-nem-bom-hinh-nhen": [A("Súng phóng lựu", "carpet-bombing")],
+  "thuong-quan-long": [slow(A("Cò quay", "revolver"))],
+  "may-nem-bom-hinh-nhen": [slow(A("Súng phóng lựu", "carpet-bombing"))],
   "khong-lo-mot-mat": [P("Đập phá", "cyclops")],
   "khong-lo-mac-giap": [P("Đập phá", "cyclops")],
   "khong-lo-thu-linh": [P("Đập phá", "cyclops")],
@@ -141,7 +141,7 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   "rong-ngan-tuoi": [A("Hơi thở rồng", "dragon-breath")],
   "chien-binh-rong": [P("Vảy rồng", "scale-mail")],
   "ma-dao-si": [A("Ma đạn", "bolt-spell-cast")],
-  "loi-nguyen-cua-rong": [A("Địa ngục lửa", "fire-ring")],
+  "loi-nguyen-cua-rong": [slow(A("Địa ngục lửa", "fire-ring"))],
   "thien-than-be-nho": [A("Tinh linh hộ mệnh", "tinh-linh-ho-menh"), S("Tinh linh bé nhỏ", "fairy")],
   "hiep-si-cua-vua": [P("Khiên", "checked-shield"), A("Kiếm", "attack-sword")],
   // Hiệp sĩ hộ vệ (chủ game 27/11): Lời thề, Khiên, Điều động. Icon dùng chung tạm: Lời thề = shaking-hands, Điều động = card-exchange (chủ game sẽ vẽ riêng).
@@ -164,9 +164,9 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   "chien-binh-huyen-thoai": [P("Chiến sư", "laurel-crown"), P("Bền bỉ", "heart-plus")],
   "ken-ngai": [A("Nở", "butterfly")],
   "chan-ken": [P("Chân kén", "spider-web", "")],
-  "ngai-khong-lo": [A("Thổi độc", "poison-cloud")],
-  "ngai-nu-hoang": [A("Thổi độc", "poison-cloud"), NOTE("độc sẽ cộng dồn")],
-  "ngai-hoan-my": [A("Thổi độc", "poison-cloud"), NOTE("độc sẽ cộng dồn")],
+  "ngai-khong-lo": [slow(A("Thổi độc", "poison-cloud"))],
+  "ngai-nu-hoang": [slow(A("Thổi độc", "poison-cloud")), NOTE("độc sẽ cộng dồn")],
+  "ngai-hoan-my": [slow(A("Thổi độc", "poison-cloud")), NOTE("độc sẽ cộng dồn")],
 };
 
 function norm(text: string) {
