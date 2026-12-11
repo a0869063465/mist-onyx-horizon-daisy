@@ -332,6 +332,8 @@ import {
   knightOpen,
   GAIA,
   HOOF_CARD,
+  HOOF_FAST,
+  isHoof,
   hoofReady,
   SPIRIT_CARD,
   spiritReady,
@@ -1137,8 +1139,7 @@ function attackLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x
   if (pending.kind !== "face" && pending.kind !== "melee") return null;
   if (pending.kind === "face" && pending.skill) return null;
   const attacker = fieldMon(prev, pending.attacker);
-  // Gaia (chủ game 11/12): Vó ngựa huỷ diệt không có cú lao, Gaia đứng yên rồi quái địch bị hạ.
-  if (!attacker || attacker.horn || attacker.gaze || attacker.bolt || attacker.cardId === GAIA || HELL_IDS.has(attacker.cardId) || seaVeiled(prev, viewer, attacker.uid)) return null;
+  if (!attacker || attacker.horn || attacker.gaze || attacker.bolt || HELL_IDS.has(attacker.cardId) || seaVeiled(prev, viewer, attacker.uid)) return null;
   const seat = seatOf(prev, attacker.uid);
   if (!seat) return null;
   const foe = (1 - seat.side) as Side;
@@ -1218,6 +1219,19 @@ function testFindMatch(name: string, query: string): boolean {
   return name.toLocaleLowerCase("vi").includes(q.toLocaleLowerCase("vi"));
 }
 
+/**
+ * Vó ngựa huỷ diệt (chủ game 11/12): đòn nổ ngay lúc chuỗi chạy xong, không có `pending`, nên trước đây Gaia đứng yên rồi quái địch mới mất máu.
+ * Dựng lại một đòn đánh thường chủ động (Gaia lao vào quái bị nhắm) từ `hold.hoof` của trạng thái trước: cú lao, va chạm, số bay, âm như đánh thường.
+ * Chỉ là hiệu ứng, luật không đổi.
+ */
+function hoofLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: number; y: number }; foeHp: { x: number; y: number } }): Landing | null {
+  const hoof = prev.hold?.hoof;
+  if (!hoof || next.hold?.hoof || next.fx === prev.fx) return null;
+  if (!fieldMon(prev, hoof.uid) || !fieldMon(prev, hoof.target)) return null;
+  const staged: Duel = { ...prev, step: "respond", hold: null, pending: { kind: "melee", attacker: hoof.uid, defender: hoof.target } };
+  return attackLanding(staged, next, viewer, marks, true);
+}
+
 /** Bề ngang khung video nổ của Kuriboh so với bề ngang một lá (khung nổ ra tới mép ở đỉnh nổ). */
 const BOOM_SPAN = 3.2;
 
@@ -1276,6 +1290,7 @@ const SPELL_AIMS: Record<string, "foe" | "ally"> = {
   [ARROW_CARD]: "foe",
   [SCENT_CARD]: "foe",
   [HOOF_CARD]: "foe",
+  [HOOF_FAST]: "foe",
   [PIPE_CARD]: "foe",
   [SPRING_WORN]: "ally",
   [TOME]: "ally",
@@ -1288,7 +1303,7 @@ function spellAimOf(id: string): "foe" | "ally" | undefined {
 }
 /** Spells that wait as an icon in the middle of the board while their target is picked (chủ game 30/10; Phục kích first,
  *  the others once the owner has seen it). */
-const AIM_MARK = new Set(["phuc-kich", "ngan-chan-phong-ngu", "hop-ma-thuat", "qua-trung-thien-su", DUO_CARD, RUSH_CARD, SPRING, SPRING_WORN, TOME, TOME_WORN, WARD_CARD, HEART_CARD, SOUL_CARD, DEAL_CARD, ARROW_CARD, SCENT_CARD, HOOF_CARD, PIPE_CARD, WILE_CARDS.gust, WILE_CARDS.charm, FREE_WILE_CARDS.gust, FREE_WILE_CARDS.charm]);
+const AIM_MARK = new Set(["phuc-kich", "ngan-chan-phong-ngu", "hop-ma-thuat", "qua-trung-thien-su", DUO_CARD, RUSH_CARD, SPRING, SPRING_WORN, TOME, TOME_WORN, WARD_CARD, HEART_CARD, SOUL_CARD, DEAL_CARD, ARROW_CARD, SCENT_CARD, HOOF_CARD, HOOF_FAST, PIPE_CARD, WILE_CARDS.gust, WILE_CARDS.charm, FREE_WILE_CARDS.gust, FREE_WILE_CARDS.charm]);
 /** Loại lá phép kiểu Harpie (của Harpie Lady hoặc bản cho mọi quái, chủ game 27/11). */
 function wileOf(id: string | null | undefined): "armor" | "gust" | "charm" | "lash" | null {
   for (const key of ["armor", "gust", "charm", "lash"] as const) if (id === WILE_CARDS[key] || id === FREE_WILE_CARDS[key]) return key;
@@ -1519,6 +1534,7 @@ const ANSWER_SPELLS = new Set([
   ARROW_CARD,
   SCENT_CARD,
   HOOF_CARD,
+  HOOF_FAST,
   PIPE_CARD,
   SPIRIT_CARD,
   WILE_CARDS.armor,
@@ -1559,7 +1575,7 @@ function spellCanAnswer(id: string, duel: Duel): boolean {
   // Mùi máu (chủ game 08/12): phép phản ứng, đáp được khi còn quái đối thủ sống.
   if (id === SCENT_CARD) return duel.hold?.priority !== undefined && scentPicks(duel, duel.hold.priority).length > 0;
   // Vó ngựa huỷ diệt (Gaia, chủ game 08/12): siêu tốc, dùng được bất cứ lúc nào có chuỗi khi Gaia còn tấn công được.
-  if (id === HOOF_CARD) return duel.hold?.priority !== undefined && hoofReady(duel, duel.hold.priority);
+  if (isHoof(id)) return duel.hold?.priority !== undefined && hoofReady(duel, duel.hold.priority);
   // Ống ma pháp (chủ game 08/12): siêu tốc, đổi hướng skill một mục tiêu của đối thủ sang 1 quái thú đối thủ.
   if (id === PIPE_CARD) return duel.hold?.priority !== undefined && pipePicks(duel, duel.hold.priority).length > 0;
   // Mũ ảo thuật (chủ game 05/12): phép phản ứng, đòn đánh thường hoặc skill đơn mục tiêu nhắm quái của bạn.
@@ -1677,7 +1693,7 @@ function slowUsable(id: string, duel: Duel, viewer: Side) {
   if (id === TRAP_CARD) return trapPicks(duel, viewer).length > 0;
   if (id === DUO_CARD) return duoReady(duel, viewer);
   if (id === RUSH_CARD) return rushReady(duel, viewer);
-  if (id === HOOF_CARD) return hoofReady(duel, viewer);
+  if (isHoof(id)) return hoofReady(duel, viewer);
   if (isWileCard(id)) return wileReady(duel, viewer, id);
   if (isDragonCard(id)) return dragonReady(duel, viewer, id);
   if (id === REVIVE_CARD) return reviveReady(duel, viewer);
@@ -2032,9 +2048,9 @@ function showEffects(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: 
       floaters.push({ id: floaterSeq++, x: point.x, y: point.y, text: `-${n}`, heal: false, spot: point.spot, delay: beats[index + 1] === id ? 0 : 1.12 });
     });
   }
-  // Hắc ám kỵ sĩ Gaia (chủ game 11/12): dùng Vó ngựa huỷ diệt thì đứng yên, không lao vào đối thủ; quái địch chỉ bị hạ.
+  // Vó ngựa huỷ diệt (chủ game 11/12): lúc bấm dùng lá Gaia mới chỉ xám chờ chuỗi, chưa lao; cú tông chạy lúc đòn nổ (`hoofLanding`).
   for (let at = lunges.length - 1; at >= 0; at -= 1) {
-    if (fieldMon(next, lunges[at]!)?.cardId === GAIA || fieldMon(prev, lunges[at]!)?.cardId === GAIA) lunges.splice(at, 1);
+    if (next.hold?.hoof?.uid === lunges[at]) lunges.splice(at, 1);
   }
   if (!shake && !burst && floaters.length === 0 && falls.length === 0 && pops.length === 0 && hatBreaks.length === 0 && lunges.length === 0 && Object.keys(glides).length === 0) return null;
   return { shake, floaters, falls, burst, motion: { pops, lunges, hits, glides, hats: hatBreaks } satisfies Motion };
@@ -3689,12 +3705,19 @@ function PlayPage() {
       const called = duel.discard?.id !== prev.discard?.id && duel.discard?.drops[0]?.side === side
         ? duel.discard.sanganDrawn ?? 0 : 0;
       // Lá lên tay thẳng từ bộ bài mà không phải lượt rút (Cứu bồ của Robot mini…, chủ game 01/12): cũng có cảnh rút như rút thường.
-      const gone = was.monsterDeck.length - now.monsterDeck.length + (was.spellDeck.length - now.spellDeck.length);
+      const goneM = Math.max(0, was.monsterDeck.length - now.monsterDeck.length);
+      const goneS = Math.max(0, was.spellDeck.length - now.spellDeck.length);
       const gained = now.reserve.length - was.reserve.length + (now.hand.length - was.hand.length);
       // Sangan (chủ game 11/12): triệu hồi lấy 2 lá trong bộ lên tay, quái vừa triệu hồi rời tay nên số lá ròng chỉ tăng 1; đếm theo số lá rời bộ bài.
       const summoned = now.field.filter((unit) => unit && !was.field.some((old) => old?.uid === unit.uid)).length;
       const lostField = was.field.filter((unit) => unit && !now.field.some((old) => old?.uid === unit.uid)).length;
-      const pulled = prev.mid === duel.mid && now.draws <= was.draws && gone > 0 && gained + summoned > 0 ? Math.min(3, gone) : 0;
+      // Con mắt thấu sự thật, Hắc thuật ma trận, Dấu ấn phượng hoàng…(chủ game 11/12): phép dùng xong rời tay và lá rút vào tay nên số lá ròng
+      // không đổi; vì vậy đếm theo bộ bài giảm bao nhiêu lá, quái về `reserve`, phép về tay. Bộ quái giảm mà quái hiện thẳng ra sân (không qua tay) thì
+      // chỉ tính khi số lá ròng tăng, như trước.
+      const pullOk = prev.mid === duel.mid && now.draws <= was.draws;
+      const pulledM = pullOk && goneM > 0 && (summoned === 0 || gained + summoned > 0) ? Math.min(3, goneM, now.reserve.length) : 0;
+      const pulledS = pullOk ? Math.min(3, goneS, now.hand.length) : 0;
+      const pulled = Math.min(3, pulledM + pulledS);
       const accounted = called || Math.max(0, Math.min(3, now.draws - was.draws)) || pulled;
       // Lá TẠO thẳng lên tay (Vó ngựa, lá của Hắc pháp sư, Gương ký ức, lá sau này; chủ game 11/12): không qua bộ bài nên không có
       // cảnh rút ở trên. Số lá tăng trên tay mà chưa được tính thì cũng hiện giữa màn rồi bay về tay. Quái rời sân về tay (Thu hồi…) không tính.
@@ -3708,7 +3731,12 @@ function PlayPage() {
       }
       const fresh = called
         ? now.reserve.slice(-called).map((_, i) => `r:${now.reserve.length - called + i}`)
-        : (() => {
+        : pulled > 0 && now.draws <= was.draws
+          ? [
+              ...Array.from({ length: pulledM }, (_, i) => `r:${now.reserve.length - pulledM + i}`),
+              ...Array.from({ length: pulledS }, (_, i) => `s:${now.hand.length - pulledS + i}`),
+            ].slice(-n)
+          : (() => {
             const addR = Math.max(0, now.reserve.length - was.reserve.length + (pulled ? summoned : 0));
             const addH = Math.max(0, now.hand.length - was.hand.length);
             return [
@@ -4611,7 +4639,7 @@ function PlayPage() {
     // lightning to reach it.
     const hud = matchBoard(duel.players[(1 - viewerNow) as Side].env, duel.players[viewerNow].env).marks;
     const hudWalls = matchBoard(duel.players[(1 - viewerNow) as Side].env, duel.players[viewerNow].env);
-    const landing = quiet ? null : (attackLanding(prev, duel, viewerNow, hud) ?? counterLanding(prev, duel, viewerNow, hud) ?? impLanding(prev, duel, viewerNow, hud) ?? boomLanding(prev, duel, viewerNow, hud, (side) => (side === viewerNow ? hudWalls.wall : hudWalls.wallFoe)));
+    const landing = quiet ? null : (attackLanding(prev, duel, viewerNow, hud) ?? counterLanding(prev, duel, viewerNow, hud) ?? impLanding(prev, duel, viewerNow, hud) ?? hoofLanding(prev, duel, viewerNow, hud) ?? boomLanding(prev, duel, viewerNow, hud, (side) => (side === viewerNow ? hudWalls.wall : hudWalls.wallFoe)));
     // Kuriboh phát nổ (chủ game 21/11): vụ nổ ở giữa hai lá lúc chạm, lá Kuriboh còn đứng đó tới đỉnh nổ rồi mất hẳn, không vỡ lá.
     const boomOn = !quiet && !tutorial && Boolean(duel.boom && duel.boom.id !== prev.boom?.id) && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const boomIds = new Set<string>(boomOn ? duel.boom?.uids ?? [] : []);
@@ -5704,7 +5732,7 @@ function PlayPage() {
   const angelUpkeep = upkeepUnit?.cardId === "quai-thu-thien-su";
   const slimeUpkeepAsk = upkeepUnit?.cardId === "slime-hoi-sinh";
   const askUpkeep = Boolean(demonUpkeep || angelUpkeep || slimeUpkeepAsk);
-  const testCards = (testKind === "monster" ? [...MONSTERS, ...FORMS].sort((a, b) => a.stars - b.stars || a.name.localeCompare(b.name, "vi")) : [...SPELLS, spellCard(KNIFE_CARD)!, spellCard(HEX_CARD)!, spellCard(HOOF_CARD)!].sort((a, b) => a.gems - b.gems || a.name.localeCompare(b.name, "vi"))).filter((card) =>
+  const testCards = (testKind === "monster" ? [...MONSTERS, ...FORMS].sort((a, b) => a.stars - b.stars || a.name.localeCompare(b.name, "vi")) : [...SPELLS, spellCard(KNIFE_CARD)!, spellCard(HEX_CARD)!, spellCard(HOOF_CARD)!, spellCard(HOOF_FAST)!].sort((a, b) => a.gems - b.gems || a.name.localeCompare(b.name, "vi"))).filter((card) =>
     testFindMatch(card.name, testFind),
   );
   const otherSide = (viewer === 0 ? 1 : 0) as Side;
@@ -5854,7 +5882,7 @@ function PlayPage() {
       holdNotice("Hắc ám kỵ sĩ Gaia đang không tấn công được (đã hành động, bị choáng hoặc bị khoá).");
       return;
     }
-    setAim({ kind: "spell", index, spellId: HOOF_CARD });
+    setAim({ kind: "spell", index, spellId: isHoof(you.hand[index]) ? you.hand[index]! : HOOF_CARD });
     askPick("Chọn 1 quái thú đối thủ để Vó ngựa huỷ diệt tấn công.");
   }
   /** Linh thể (chủ game 08/12): chọn 1 quái đồng minh để dùng linh hồn, rồi 1 quái địch nhận 5 sát thương chuẩn. */
@@ -6780,7 +6808,7 @@ function PlayPage() {
       each(foeSide, (mon) => picks.includes(mon.uid));
       return keys;
     }
-    if (id === HOOF_CARD) {
+    if (isHoof(id)) {
       const picks = hoofTargets(duel, viewer);
       each(foeSide, (mon) => picks.includes(mon.uid));
       return keys;
@@ -7348,7 +7376,7 @@ function PlayPage() {
         return;
       }
       // Vó ngựa huỷ diệt: thả lên quái địch sáng thì dùng ngay, nơi khác thì chờ chọn.
-      if (payload.spellId === HOOF_CARD) {
+      if (isHoof(payload.spellId)) {
         if (hit?.closest(".hand")) return;
         const mark = slotEl && owner !== viewer ? foe.field.find((mon) => mon?.uid === slotEl.dataset.uid) ?? null : null;
         if (mark && hoofTargets(duel, viewer).includes(mark.uid)) {
@@ -7954,7 +7982,7 @@ function PlayPage() {
                               return;
                             }
                             // Vó ngựa huỷ diệt phải chọn quái địch trước `slowUse`, không thì bấm lá ở lượt chính chạy với mục tiêu rỗng và không có gì xảy ra.
-                            if (id === HOOF_CARD) {
+                            if (isHoof(id)) {
                               startHoof(index);
                               return;
                             }
@@ -8266,7 +8294,7 @@ function PlayPage() {
       }
       return;
     }
-    if (aim?.kind === "spell" && aim.spellId === HOOF_CARD) {
+    if (aim?.kind === "spell" && isHoof(aim.spellId)) {
       if (side !== viewer && hoofTargets(duel, viewer).includes(mon.uid)) {
         apply(castSpell(duel, aim.index, mon.uid));
         setAim(null);
@@ -12397,7 +12425,7 @@ function PlayPage() {
                             startPipe(index);
                             return;
                           }
-                          if (shownSpell.id === HOOF_CARD) {
+                          if (isHoof(shownSpell.id)) {
                             setInspect(null);
                             startHoof(index);
                             return;
