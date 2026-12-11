@@ -1124,7 +1124,8 @@ function attackLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x
   if (pending.kind !== "face" && pending.kind !== "melee") return null;
   if (pending.kind === "face" && pending.skill) return null;
   const attacker = fieldMon(prev, pending.attacker);
-  if (!attacker || attacker.horn || attacker.gaze || attacker.bolt || HELL_IDS.has(attacker.cardId) || seaVeiled(prev, viewer, attacker.uid)) return null;
+  // Gaia (chủ game 11/12): Vó ngựa huỷ diệt không có cú lao, Gaia đứng yên rồi quái địch bị hạ.
+  if (!attacker || attacker.horn || attacker.gaze || attacker.bolt || attacker.cardId === GAIA || HELL_IDS.has(attacker.cardId) || seaVeiled(prev, viewer, attacker.uid)) return null;
   const seat = seatOf(prev, attacker.uid);
   if (!seat) return null;
   const foe = (1 - seat.side) as Side;
@@ -2004,6 +2005,10 @@ function showEffects(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: 
       if (!point) return;
       floaters.push({ id: floaterSeq++, x: point.x, y: point.y, text: `-${n}`, heal: false, spot: point.spot, delay: beats[index + 1] === id ? 0 : 1.12 });
     });
+  }
+  // Hắc ám kỵ sĩ Gaia (chủ game 11/12): dùng Vó ngựa huỷ diệt thì đứng yên, không lao vào đối thủ; quái địch chỉ bị hạ.
+  for (let at = lunges.length - 1; at >= 0; at -= 1) {
+    if (fieldMon(next, lunges[at]!)?.cardId === GAIA || fieldMon(prev, lunges[at]!)?.cardId === GAIA) lunges.splice(at, 1);
   }
   if (!shake && !burst && floaters.length === 0 && falls.length === 0 && pops.length === 0 && hatBreaks.length === 0 && lunges.length === 0 && Object.keys(glides).length === 0) return null;
   return { shake, floaters, falls, burst, motion: { pops, lunges, hits, glides, hats: hatBreaks } satisfies Motion };
@@ -3655,8 +3660,16 @@ function PlayPage() {
       // Lá lên tay thẳng từ bộ bài mà không phải lượt rút (Cứu bồ của Robot mini…, chủ game 01/12): cũng có cảnh rút như rút thường.
       const gone = was.monsterDeck.length - now.monsterDeck.length + (was.spellDeck.length - now.spellDeck.length);
       const gained = now.reserve.length - was.reserve.length + (now.hand.length - was.hand.length);
-      const pulled = prev.mid === duel.mid && now.draws <= was.draws && gone > 0 && gained > 0 ? Math.min(3, gone, gained) : 0;
-      const n = called || Math.min(3, now.draws - was.draws) || pulled;
+      // Sangan (chủ game 11/12): triệu hồi lấy 2 lá trong bộ lên tay, quái vừa triệu hồi rời tay nên số lá ròng chỉ tăng 1; đếm theo số lá rời bộ bài.
+      const summoned = now.field.filter((unit) => unit && !was.field.some((old) => old?.uid === unit.uid)).length;
+      const lostField = was.field.filter((unit) => unit && !now.field.some((old) => old?.uid === unit.uid)).length;
+      const pulled = prev.mid === duel.mid && now.draws <= was.draws && gone > 0 && gained + summoned > 0 ? Math.min(3, gone) : 0;
+      const accounted = called || Math.max(0, Math.min(3, now.draws - was.draws)) || pulled;
+      // Lá TẠO thẳng lên tay (Vó ngựa, lá của Hắc pháp sư, Gương ký ức, lá sau này; chủ game 11/12): không qua bộ bài nên không có
+      // cảnh rút ở trên. Số lá tăng trên tay mà chưa được tính thì cũng hiện giữa màn rồi bay về tay. Quái rời sân về tay (Thu hồi…) không tính.
+      const grown = now.reserve.length - was.reserve.length - lostField + (now.hand.length - was.hand.length);
+      const made = Math.max(0, Math.min(3, grown - accounted));
+      const n = Math.min(3, accounted + made);
       if (n <= 0) return;
       if (side !== me) {
         for (let i = 0; i < n; i += 1) born.push({ id: (flightId.current += 1), side: "foe", delay: i * 0.14 });
@@ -3664,10 +3677,14 @@ function PlayPage() {
       }
       const fresh = called
         ? now.reserve.slice(-called).map((_, i) => `r:${now.reserve.length - called + i}`)
-        : [
-            ...now.reserve.slice(was.reserve.length).map((_, i) => `r:${was.reserve.length + i}`),
-            ...now.hand.slice(was.hand.length).map((_, i) => `s:${was.hand.length + i}`),
-          ].slice(-n);
+        : (() => {
+            const addR = Math.max(0, now.reserve.length - was.reserve.length + (pulled ? summoned : 0));
+            const addH = Math.max(0, now.hand.length - was.hand.length);
+            return [
+              ...Array.from({ length: addR }, (_, i) => `r:${now.reserve.length - addR + i}`),
+              ...Array.from({ length: addH }, (_, i) => `s:${now.hand.length - addH + i}`),
+            ].slice(-n);
+          })();
       // Lá mình rút hiện ra giữa màn trước rồi mới về tay (chủ game 13/11); Hướng dẫn, xem trận, xem lại giữ lá bay thẳng.
       if (!tutorial && !replay && !watch) {
         const shows = fresh.map((target) => ({ key: (flightId.current += 1), target }));
