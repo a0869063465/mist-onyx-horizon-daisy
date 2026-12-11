@@ -26,3 +26,6 @@ Gọi `Skill chu-mo-ta` NGAY ĐẦU, TRƯỚC khi sửa dòng nào, mỗi khi g�
 ## Tự dùng skill đúng lúc (chủ game 30/11)
 
 Chủ game không nhớ nổi thao tác bật skill. Skill có sẵn trong `.claude/skills`; đến trạng thái phù hợp thì TỰ gọi, không đợi nhắc: viết/sửa chữ mô tả, dòng tóm tắt, màu chữ → `chu-mo-ta`; dòng chảy → `flow`; ảnh khung/nút/ô/glow → `giao-dien`; hiệu ứng/video → `vfx`, `hoc-tu-video`; bể sáng → `be-sang`; xuất icon cho chủ game vẽ → `xuat-icon-skill`; chuyển cửa sổ → `chuyen-cua-so`; khung hướng dẫn/giới thiệu mới (AskBoard có tranh lá + chữ + Có/Không) → `khung-huong-dan`. Xong phiên cần gộp/đẩy lên `gop-cho-main` → `gop`; áp `main` (chỉ một phiên, khi chủ game nói "đủ commit, áp main") → `ap-main`; chủ game nói "XxYy" → đánh mã phiên theo `gop`.
+
+## LUẬT LÀ BẤT BIẾN (chủ game 11/12)
+Luật đã ghi (tốc độ phép, cơ chế chung trong `docs/luat-la-bai.md`, `AGENTS.project.md`, chữ chủ game) là bất biến. KHÔNG BAO GIỜ tự ý đổi hay "mượn" cách chạy của lá khác cho tiện/cho khớp (ví dụ đã sai: Vó ngựa siêu tốc chép kiểu Tấn công thần tốc nên mở hàng chờ, trái luật siêu tốc nổ ngay). Thấy lệch luật thì làm đúng luật; chưa rõ thì hỏi.
