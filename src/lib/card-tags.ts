@@ -327,6 +327,15 @@ Object.assign((TAGGED_SKILLS["Hiệp sĩ huyền bí"] ??= {}), {
   },
 });
 Object.assign(TAGGED_EXTRA_SPELLS, {
+  // Chữ Claude đề xuất 11/12, CHỜ chủ game duyệt (catalog vẫn để trống; chỉ ghi vào lá sau khi chủ game nói ok).
+  "Ống ma pháp": {
+    lines: [
+      "{act|Tiêu hao} {mana|0 mana}, {spell|phép siêu tốc}.",
+      "Khi {skill|skill} gây sát thương lên {foe|1 mục tiêu} của {foe|quái thú đối phương} đang nhắm vào {ally|quái thú đồng minh} hoặc {ally|người chơi}, {act|đổi hướng} skill đó sang {foe|1 quái thú đối phương} do bạn chọn.",
+      "{act|Tính lại} sát thương theo skill, chủ skill vẫn {act|trả} {mana|mana}.",
+    ],
+    notes: ["Skill gây sát thương nhiều mục tiêu thì không đổi hướng được."],
+  },
   "Biển sâu": { lines: ["{place|Lá môi trường}. {act|Tự nằm} {place|trên sân} khi vào game, mỗi bộ một lá.", "{mon|Quái biển} của bạn {hide|ẩn chỉ số} với {foe|đối thủ}. Bạn vẫn thấy.", "Khi bạn {act|triệu hồi} và {turn|khi bắt đầu lượt} của bạn, các quái đang ẩn bị {act|xáo ô}."] },
   "Thảo nguyên": { lines: ["Nếu một {mon|chiến binh} {ally|đồng minh} tham gia giao tranh, {hp|hồi cho hắn 1 máu} {turn|vào cuối lượt đó}."] },
   "Đất đá": { lines: ["Nếu {ally|1 đồng minh} {mon|hệ đất đá} tham gia giao tranh, {turn|tăng công} bằng với {def|40% điểm tổng phòng ngự} hiện có."] },
