@@ -157,4 +157,4 @@ Mức 3 (`card-tags.ts` / `card-tags-data.ts`, bảng chi tiết của chính sk
 - CODE ĐÃ TỰ LÀM (role-ink.ts, 11/12): mỗi câu có từ gây hại (`HARM`) mà không có từ có lợi (`HELP`) thì đối tượng trơn (`TARGET`: mục tiêu, quái đó, chủ của nó, lên/vào quái…) ra `foe`; ngược lại ra `ally`; câu có cả hai thì để trơn. Thiếu từ thì thêm vào 3 danh sách đó.
 - Khi viết mức 3/2/1: gắn nhãn tay `{foe|…}` hoặc `{ally|…}` theo suy luận này. Chỗ nào mơ hồ thì hỏi chủ game, không đoán.
 
-- Màu SAO chưa chốt (11/12): chủ game không chắc có tô theo màu sao không, và nhớ 4 sao là đỏ trong khi bảng đang `star3` đỏ, `star4` tím. Chờ chủ game chốt trước khi đụng thêm.
+- Màu SAO (chủ game 11/12): cụm quái kèm điều kiện sao (quái 1 sao, 2 sao, dưới 4 sao…) ở bảng chi tiết/tóm tắt (mức 1, 2, 3) cùng xanh lá `#22b04f` như đối tượng đồng minh; bảng thông báo (`.banner`) giữ màu sao cũ. Lưu ý: cụm này nói về quái địch (Tẩy não) vẫn ra xanh lá theo lệnh này. (Ghi cũ: chủ game từng không chắc, bảng cũ 3 sao đỏ, 4 sao tím): chủ game không chắc có tô theo màu sao không, và nhớ 4 sao là đỏ trong khi bảng đang `star3` đỏ, `star4` tím. Chờ chủ game chốt trước khi đụng thêm.

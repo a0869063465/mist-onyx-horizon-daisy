@@ -8362,7 +8362,7 @@ button.watch-back {
 :is(.msheet-desc, .msheet-brief) b.ink-phys { color: #ffe14a; }
 :is(.msheet-desc, .msheet-brief) b.ink-ward { color: #c084fc; }
 :is(.msheet-desc, .msheet-brief) b.ink-tru { color: #d6d6d6; }
-:is(.msheet-desc, .msheet-brief) b.ink-star1 { color: #3ddc6a; }
+:is(.msheet-desc, .msheet-brief) b.ink-star1 { color: #22b04f; }
 .msheet-desc b[class^="ink-"] { font-weight: inherit; }
 :is(.msheet-desc, .msheet-brief) b.ink-fuse {
   color: #ff2d2d;
@@ -8371,9 +8371,9 @@ button.watch-back {
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
-:is(.msheet-desc, .msheet-brief) b.ink-star2 { color: #ffe14a; }
-:is(.msheet-desc, .msheet-brief) b.ink-star3 { color: #ff3b3b; }
-:is(.msheet-desc, .msheet-brief) b.ink-star4 { color: #b44dff; }
+:is(.msheet-desc, .msheet-brief) b.ink-star2 { color: #22b04f; }
+:is(.msheet-desc, .msheet-brief) b.ink-star3 { color: #22b04f; }
+:is(.msheet-desc, .msheet-brief) b.ink-star4 { color: #22b04f; }
 /* The sheet's own colours (sheet-ink.ts): stats, turns, healing, sacrifice, evolving, lifting bad states. */
 :is(.msheet-desc, .msheet-brief) b.ink-sheet-turn,
 :is(.msheet-desc, .msheet-brief) b.ink-sheet-atk { color: #ff7a1a; }
@@ -16460,10 +16460,10 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 :is(.act-note, .msheet-brief) b.ink-phys { color: #ffe14a; }
 :is(.act-note, .msheet-brief) b.ink-ward { color: #c084fc; }
 :is(.act-note, .msheet-brief) b.ink-tru { color: #d6d6d6; }
-:is(.act-note, .msheet-brief) b.ink-star1 { color: #3ddc6a; }
-:is(.act-note, .msheet-brief) b.ink-star2 { color: #ffe14a; }
-:is(.act-note, .msheet-brief) b.ink-star3 { color: #ff3b3b; }
-:is(.act-note, .msheet-brief) b.ink-star4 { color: #b44dff; }
+:is(.act-note, .msheet-brief) b.ink-star1 { color: #22b04f; }
+:is(.act-note, .msheet-brief) b.ink-star2 { color: #22b04f; }
+:is(.act-note, .msheet-brief) b.ink-star3 { color: #22b04f; }
+:is(.act-note, .msheet-brief) b.ink-star4 { color: #22b04f; }
 .act-note b[class^="ink-"] { font-weight: inherit; }
 /* Mức 1 và 2 tô cùng màu vai trò như chữ lá mức 3 (chủ game 05/12): cùng màu `.ink-t-*` bên dưới, cho bảng xác nhận và bảng chọn lá. */
 :is(.act-note, .msheet-brief) b.ink-mana { color: #9ef4ff; }
@@ -16492,10 +16492,10 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-phys { color: #ffe14a; }
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-ward { color: #c084fc; }
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-tru { color: #d6d6d6; }
-:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-star1 { color: #3ddc6a; }
-:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-star2 { color: #ffe14a; }
-:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-star3 { color: #ff3b3b; }
-:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-star4 { color: #b44dff; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-star1 { color: #22b04f; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-star2 { color: #22b04f; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-star3 { color: #22b04f; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-star4 { color: #22b04f; }
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-turn { color: #ff7a1a; }
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-def { color: #ffbe0b; }
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-mdef { color: #c084fc; }

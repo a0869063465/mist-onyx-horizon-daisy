@@ -1403,6 +1403,7 @@ export const PENDING_NOTES: string[] = [
   "Bảng tóm tắt khi bấm skill, bảng chọn lá và bảng xem nhanh giờ tự tô màu theo vai trò (đối thủ đỏ, đồng minh xanh lá, vị trí lá và tường thành nâu cát, hành động vàng). Vùng hỗn mang, ấn chú hắc thuật và Liên hoàn hắc thuật trong bảng chi tiết Phù Thuỷ Áo Đen đã đổi đúng màu.",
   "Dòng tóm tắt tự tô theo ngữ cảnh: mục tiêu bị gây hại tô đỏ, được buff tô xanh lá; tên skill màu hồng, môi trường nâu cát đậm.",
   "Bảng chi tiết có thêm chữ và màu cho Thần gió, Vua sương mù, Mầm non thành tinh, Tê giáp phi thú, Slime hồi sinh, Hiệp sĩ huyền bí, 9 lá môi trường, Linh thể, Giao kèo với ác quỷ, Màn che phù thuỷ, Tẩy não và Mùi máu.",
+  "Quái kèm điều kiện sao (quái 1 sao, quái 2 sao…) trong bảng chi tiết và bảng tóm tắt giờ cùng màu xanh lá như đồng minh.",
 ];
 
 function remarkOf(notes: string[]) {
