@@ -1815,9 +1815,13 @@ for (const card of HEX_SPELLS) card.effect = stripSpeedHead(card.effect);
  * ở lượt đối thủ thì 1 mana), hạ được kẻ địch thì tạo thêm 1 lá (phản ứng 1 mana, không dùng ngay thì mất). Chữ = chữ chủ game.
  */
 export const HOOF_CARD = "vo-ngua-huy-diet";
-const HOOF_SPELLS: SpellCard[] = [
-  { id: HOOF_CARD, name: "Vó ngựa huỷ diệt", gems: 0, effect: "Tấn công thần tốc 1 kẻ địch, nếu hạ được nó, duy trì tiếp công hiện tại cho đòn đânh kế trong lượt và tạo trên tay 1 lá Vó ngựa huỷ diệt.", picture: "spell:vo-ngua-huy-diet" },
-];
+/** Lá Vó ngựa tạo sau khi hạ được kẻ địch (chủ game 11/12): phản ứng 1 mana, chữ và cách dùng y như lá siêu tốc, chỉ khác tốc độ. */
+export const HOOF_FAST = "vo-ngua-huy-diet-phan-ung";
+export function isHoof(id: string | null | undefined): boolean {
+  return id === HOOF_CARD || id === HOOF_FAST;
+}
+const HOOF_BASE: SpellCard = { id: HOOF_CARD, name: "Vó ngựa huỷ diệt", gems: 0, effect: "Tấn công thần tốc 1 kẻ địch, nếu hạ được nó, duy trì tiếp công hiện tại cho đòn đânh kế trong lượt và tạo trên tay 1 lá Vó ngựa huỷ diệt.", picture: "spell:vo-ngua-huy-diet" };
+const HOOF_SPELLS: SpellCard[] = [HOOF_BASE, { ...HOOF_BASE, id: HOOF_FAST }];
 
 const SPELL_FORMS: SpellCard[] = [{ ...SPELLS.find((card) => card.id === SPRING)!, id: SPRING_WORN }, { ...SPELLS.find((card) => card.id === TOME)!, id: TOME_WORN }, ...WILE_SPELLS, ...DRAGON_SPELLS, ...GATE_SPELLS, ...KNIFE_SPELLS, ...HEX_SPELLS, ...HOOF_SPELLS];
 
