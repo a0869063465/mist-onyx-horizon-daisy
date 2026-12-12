@@ -4904,7 +4904,10 @@ function PlayPage() {
     const orbPending = (state: Duel) => state.pending?.kind === "beam" && state.pending.index === 0 && fieldMon(state, state.pending.caster)?.cardId === DARK_MAGE;
     const started = pendingChanged && duel.pending && !orbPending(duel) ? shotLook(duel, duel.pending) : null;
     // A skill stopped by Phục kích never goes off: no fire on the target (chủ game 01/11).
-    const stopped = Boolean(prev.hold?.ambush) || Boolean(prev.hold?.egg) || /Phục kích[^.]*chặn kỹ năng|chặn kỹ năng/.test(said);
+    // Chủ game 12/12: skill bị nuốt (Hấp thụ ma pháp) cũng không tới đích; skill bị phản (`turned`) thì hiệu ứng chỉ chạy ở nơi đòn thật sự
+    // trúng, không chạy lên quái bị nhắm ban đầu.
+    const turned = /bị phản/.test(said);
+    const stopped = Boolean(prev.hold?.ambush) || Boolean(prev.hold?.egg) || /Phục kích[^.]*chặn kỹ năng|chặn kỹ năng|Hấp thụ ma pháp/.test(said);
     const finished = pendingChanged && !duel.pending && !armingGun && !stopped && !orbSkip && !orbPending(prev) ? shotLook(prev, prev.pending) : null;
     const stamped = !started && !finished && !orbSkip && !(duel.skill?.id === DARK_MAGE && duel.skill.index === 0) && duel.skill && duel.fx !== prev.fx ? skillLook(duel.skill.id, duel.skill.index) : null;
     const fromSpell = spent ? spellFxLook(spent) : null;
@@ -5185,7 +5188,7 @@ function PlayPage() {
       };
       if (shown) for (const hit of shown.floaters) if (!hit.heal) addHit(hit);
       if (shown) for (const fall of shown.falls) addHit(fall.floater);
-      if (hits.length === 0) add(aimPoint(started ? duel : prev, started ? duel.pending : prev.pending, viewerNow));
+      if (hits.length === 0 && !turned) add(aimPoint(started ? duel : prev, started ? duel.pending : prev.pending, viewerNow));
       if (look === "spell" && hits.length === 0) {
         const aim = duel.skill?.aim;
         if (aim) {
@@ -5237,7 +5240,7 @@ function PlayPage() {
         if (!opening && (look === "gun" || fireBlastOn())) {
           const shot = finished ? prev.pending : duel.pending;
           const board = finished ? prev : duel;
-          const aimed = aimPoint(board, shot, viewerNow);
+          const aimed = turned ? null : aimPoint(board, shot, viewerNow);
           const casterUid = shot?.kind === "beam" || shot?.kind === "gnaw-skill" ? shot.caster : shot?.kind === "melee" || shot?.kind === "face" ? shot.attacker : "";
           let caster: { x: number; y: number } | null = null;
           if (casterUid) {
@@ -5249,7 +5252,7 @@ function PlayPage() {
           const landed = hits.filter((hit) => !caster || Math.abs(hit.x - caster.x) > 3 || Math.abs(hit.y - caster.y) > 3);
           const hellShot = Boolean(casterUid && ["mat-do-tan-pha", "rong-ac-ma"].includes(fieldMon(board, casterUid)?.cardId ?? ""));
           const splash = duel.skill?.id === "may-nem-bom-hinh-nhen" || duel.skill?.id === "thuong-quan-long" || duel.skill?.id === "loi-nguyen-cua-rong";
-          const where = splash
+          const where = splash || (turned && landed.length === 0)
             ? []
             : hellShot
               ? landed.length
