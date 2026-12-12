@@ -1,0 +1,121 @@
+// Luật Hắc thuật công kích (chủ game 12/12): lá ngoài bộ do Hắc pháp sư tạo, siêu tốc 1 mana. Chọn Phù Thuỷ Áo Đen, khắc ấn chú
+// lên 1 quái địch rồi phù thuỷ dùng Quả cầu bóng tối lên đúng quái đó (vào chuỗi như skill thường, ấn làm quả cầu mạnh 160%).
+// Không còn Phù Thuỷ Áo Đen thì lá tự xé. Chạy từ thư mục repo: node scripts/hex-atk-rules.mjs
+import { createRequire } from "node:module";
+import { pathToFileURL } from "node:url";
+import assert from "node:assert/strict";
+
+const require = createRequire(`${process.cwd()}/package.json`);
+const { createServer } = await import(pathToFileURL(require.resolve("vite")).href);
+const server = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "error" });
+const D = await server.ssrLoadModule("/src/lib/duel.ts");
+const C = await server.ssrLoadModule("/src/lib/catalog.ts");
+const K = await server.ssrLoadModule("/src/lib/spell-kinds.ts");
+
+const HEX = "hac-thuat-cong-kich";
+const MAGE = "nha-ao-thuat-bong-toi";
+const A = "khong-lo-mot-mat";
+const mon = (uid, cardId, slot, extra = {}) => {
+  const c = C.monsterCard(cardId);
+  return { uid, cardId, atk: c.atk, def: c.def, mdef: c.mdef, hp: c.hp, maxHp: c.hp, stun: 0, row: slot < 3 ? "front" : "back", dim: false, used: false, level: 1, copy: false, ...extra };
+};
+function board({ myField = [], foeField = [], turn = 0, hand = [HEX] } = {}) {
+  const s = D.createDuel({ monsters: [A, A, A], spells: ["hap-thu-ma-phap", "vong-xoay-bao-ho"] }, "test");
+  const field = (list) => Array.from({ length: 6 }, (_, i) => list[i] ?? null);
+  const players = s.players.map((p, i) => ({
+    ...p,
+    hand: i === 0 ? [...hand] : [],
+    tolls: i === 0 ? hand.map(() => false) : [],
+    reserve: [],
+    spellDeck: [],
+    spellTax: [],
+    order: undefined,
+    field: field(i === 0 ? myField : foeField),
+    orb: 3,
+    flask: 0,
+    stars: 3,
+    hp: 30,
+    spent: [],
+    env: undefined,
+    sea: false,
+    mageHand: i === 0 ? { ids: hand.filter((id) => id === HEX), left: 2 } : undefined,
+  }));
+  return { ...s, players, turn, round: turn, clock: 3, opening: false, skipped: [false, false], step: "main", pending: null, hold: null, counterAsk: null, upkeep: null };
+}
+const find = (s, uid) => s.players[0].field.find((m) => m?.uid === uid) ?? s.players[1].field.find((m) => m?.uid === uid) ?? null;
+function settle(s) {
+  for (let i = 0; i < 8 && s.step === "respond"; i += 1) s = D.passResponse(s);
+  for (let i = 0; i < 4 && s.counterAsk; i += 1) s = D.skipCounter(s);
+  return s;
+}
+const foes = () => [mon("f0", A, 0, { mdef: 0, hp: 30, maxHp: 30 }), mon("f1", A, 1, { mdef: 0, hp: 30, maxHp: 30 })];
+
+let failed = 0;
+function test(name, fn) {
+  try { fn(); console.log("PASS", name); } catch (error) { failed += 1; console.log("FAIL", name, "\n ", error.message); }
+}
+
+test("Lá có trong catalog: 1 mana, siêu tốc, nằm trong nhóm Hắc pháp sư", () => {
+  assert.equal(C.spellCard(HEX)?.gems, 1);
+  assert.equal(K.spellSpeed(HEX), "super");
+});
+
+test("Dùng: khắc ấn lên mục tiêu, Quả cầu bóng tối của phù thuỷ vào chuỗi nhắm đúng quái đó", () => {
+  let s = board({ myField: [mon("m0", MAGE, 0)], foeField: foes() });
+  assert.ok(D.hexAtkReady(s, 0));
+  assert.deepEqual(D.hexAtkMages(s, 0), ["m0"]);
+  s = D.castSpell(s, 0, "f0", false, "m0");
+  assert.equal(s.step, "respond", s.live);
+  assert.equal(s.pending?.kind, "beam");
+  assert.equal(s.pending?.caster, "m0");
+  assert.equal(s.pending?.target, "f0");
+  assert.equal(find(s, "f0").rune, true, "mục tiêu có ấn");
+  assert.ok(s.players[0].spent.includes(HEX), "lá vào mộ");
+  assert.equal(s.players[0].orb, 2, "trả 1 mana");
+});
+
+test("Nội tại Hắc pháp sư khắc ấn lên quái khác mục tiêu", () => {
+  let s = board({ myField: [mon("m0", MAGE, 0)], foeField: foes() });
+  s = D.castSpell(s, 0, "f0", false, "m0");
+  assert.equal(find(s, "f1").rune, true, s.live);
+});
+
+test("Quả cầu kích ấn: sát thương lớn hơn quả cầu thường, ấn mất, phù thuỷ đã hành động", () => {
+  let plain = board({ myField: [mon("m0", MAGE, 0)], foeField: foes(), hand: [] });
+  plain = settle(D.declareSkill(plain, "m0", "f0", 0));
+  const base = 30 - find(plain, "f0").hp;
+  let s = board({ myField: [mon("m0", MAGE, 0)], foeField: foes() });
+  s = settle(D.castSpell(s, 0, "f0", false, "m0"));
+  const hit = 30 - find(s, "f0").hp;
+  assert.ok(base > 0, `quả cầu thường gây ${base}`);
+  assert.ok(hit > base, `có ấn ${hit} > thường ${base}`);
+  assert.ok(!find(s, "f0").rune, "ấn đã nổ");
+  assert.ok(find(s, "m0").dim || find(s, "m0").used, "phù thuỷ đã hành động");
+});
+
+test("Không có Phù Thuỷ Áo Đen: không dùng được, không trả mana, không có quả cầu", () => {
+  const s = board({ myField: [mon("m0", A, 0)], foeField: foes() });
+  assert.equal(D.hexAtkReady(s, 0), false);
+  const next = D.castSpell(s, 0, "f0", false, "m0");
+  assert.equal(next.players[0].orb, 3);
+  assert.notEqual(next.pending?.kind, "beam");
+  assert.ok(!find(next, "f0").rune);
+});
+
+test("Phù thuỷ đã hành động: không chọn được", () => {
+  const s = board({ myField: [mon("m0", MAGE, 0, { dim: true })], foeField: foes() });
+  assert.deepEqual(D.hexAtkMages(s, 0), []);
+  assert.equal(D.hexAtkReady(s, 0), false);
+});
+
+test("Phù Thuỷ Áo Đen rời sân: lá trên tay tự xé vào mộ", () => {
+  let s = board({ myField: [mon("m0", MAGE, 0, { hp: 1, maxHp: 7, mdef: 0, def: 0 })], foeField: [mon("f0", A, 0, { atk: 9 })], turn: 1 });
+  s = settle(D.attackMonster ? D.attackMonster(s, "f0", "m0") : s);
+  assert.equal(find(s, "m0"), null, `phù thuỷ chết: ${s.live}`);
+  assert.ok(!s.players[0].hand.includes(HEX), "lá bị xé");
+  assert.ok(s.players[0].spent.includes(HEX), "lá vào mộ");
+});
+
+await server.close();
+console.log(failed ? `${failed} bài lỗi` : "Tất cả đạt");
+process.exit(failed ? 1 : 0);

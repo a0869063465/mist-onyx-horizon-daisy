@@ -1798,6 +1798,8 @@ for (const card of [...SPELLS, ...WILE_SPELLS, ...DRAGON_SPELLS, ...GATE_SPELLS]
 export const KNIFE_CARD = "ngan-dao";
 const KNIFE_SPELLS: SpellCard[] = [
   { id: KNIFE_CARD, name: "Ngàn lưỡi dao", gems: 1, effect: "Phép chậm 1 mana\nGây 6 sát thương chuẩn lên 1 quái thú", picture: "spell:ngan-dao" },
+  // Hắc thuật công kích (chủ game 12/12): do Hắc pháp sư tạo, ngoài bộ; không còn Phù Thuỷ Áo Đen thì tự xé. Chữ = chữ chủ game.
+  { id: "hac-thuat-cong-kich", name: "Hắc thuật công kích", gems: 1, effect: "Siêu tốc 1 mana\nChọn phù thủy áo đen, khắc ấn chú lên 1 kẻ địch và dùng quả cầu bóng tối lên đúng mục tiêu đó.", picture: "spell:hac-thuat-cong-kich" },
   // Linh hồn bất diệt (chủ game 11/12): y hệt Trái tim của thiên sứ (1 mana, mọi quái); do Hắc pháp sư tạo. Chữ = chữ chủ game duyệt.
   { id: "linh-hon-bat-diet", name: "Linh hồn bất diệt", gems: 1, effect: "Siêu tốc 1 mana\nGiải trừ mọi khống chế và trạng thái bất lợi, hồi đầy máu cho mục tiêu.\nNếu mục tiêu đang bị nhắm đến, ban khả năng \"Bất khả xâm phạm\" cho nó, đến khi kết thúc hàng chờ.", picture: "spell:linh-hon-bat-diet" },
 ];
