@@ -465,6 +465,8 @@ export type Hold = {
   rush?: { side: Side; target: string; pick: DuoPick };
   /** Vó ngựa huỷ diệt (chủ game 08/12): chờ trong chuỗi; chuỗi nổ thì Gaia `uid` của `side` tấn công thần tốc `target`. */
   hoof?: { side: Side; target: string; uid: string };
+  /** Hắc thuật công kích (chủ game 12/12): chờ trong chuỗi; chuỗi nổ thì khắc ấn lên `target` rồi Phù Thuỷ Áo Đen `uid` bắn Quả cầu. */
+  hexAtk?: { side: Side; target: string; uid: string };
   /** Hồi sinh quái thú (chủ game 26/11): chờ trong chuỗi; chuỗi nổ thì quái từ mộ lên sân `side` và lao ra chặn đòn. */
   revive?: { side: Side; pick: RevivePick };
   /** Màn che phù thuỷ (chủ game 07/12): chờ trong chuỗi; chuỗi nổ thì Phù Thuỷ Áo Đen lên sân `side` và bắn `foe`. */
@@ -6919,6 +6921,7 @@ function passResponseCore(state: Duel): Duel {
   if (hold.duo) return passResponseCore(duoLand(state));
   if (hold.rush) return passResponseCore(rushLand(state));
   if (hold.hoof) return passResponseCore(hoofLand(state));
+  if (hold.hexAtk) return passResponseCore(hexAtkLand(state));
   if (hold.revive) return passResponseCore(reviveLand(state));
   if (hold.veil) return passResponseCore(veilLand(state));
   if (hold.wile) return wileLand(state);
@@ -9897,6 +9900,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
   if (card.id === REVIVE_CARD) return castRevive(state, side, handIndex, sourceUid ?? targetUid, replay);
   if (card.id === VEIL_CARD) return castVeil(state, side, handIndex, replay);
   if (isHoof(card.id)) return castHoof(state, side, handIndex, targetUid, sourceUid, replay, card.id);
+  if (card.id === HEX_ATK_CARD) return castHexAtk(state, side, handIndex, targetUid, sourceUid, replay);
   if (isHeart(card.id)) return castHeart(state, side, handIndex, targetUid, replay, card.id);
   if (card.id === MEMORY_CARD) return castMemory(state, side, handIndex, targetUid, replay);
   if (card.id === EYE_CARD) return castEye(state, side, handIndex, replay);
@@ -9998,10 +10002,6 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     const picked = targetUid ? state.players[foe].field.find((mon) => mon?.uid === targetUid && mon.hp > 0) ?? null : null;
     if (!picked) return note(state, "Chọn một quái đối thủ.");
     spellSource = picked.uid;
-  }
-  if (card.id === HEX_ATK_CARD && !replay) {
-    const bad = hexAtkCheck(state, side, sourceUid, targetUid);
-    if (bad) return note(state, bad);
   }
   // Mùi máu (chủ game 08/12): phép phản ứng, nhắm 1 quái địch; giữ mục tiêu gốc như Ngàn lưỡi dao.
   if (card.id === SCENT_CARD && !replay) {
@@ -10133,8 +10133,6 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
         hold: { priority: (1 - side) as Side, passed: [false, false], blocker: null, blockerSkill: false, armed: null, seed: freshSeed() },
       };
     }
-    // Hắc thuật công kích: siêu tốc, nổ ngay (khắc ấn), rồi Quả cầu bóng tối của phù thuỷ mở chuỗi như skill thường.
-    if (card.id === HEX_ATK_CARD) return castHexAtk(state, next, side, sourceUid as string, targetUid as string);
     if (state.step === "main" && !response.has(card.id) && card.id !== "sung-loi-pha" && !burst.has(card.id)) {
       return beginHold(next, { kind: "spell", owner: side, cardId: card.id, target: targetUid, source: spellSource }, `${card.name} đang thi triển.`);
     }
@@ -16023,24 +16021,23 @@ function mageAlive(player: Player): boolean {
 
 /**
  * Hắc thuật công kích (chủ game 12/12): lá ngoài bộ do Hắc pháp sư tạo, siêu tốc 1 mana. Chọn 1 Phù Thuỷ Áo Đen đồng minh, khắc
- * ấn chú lên 1 quái địch rồi phù thuỷ đó dùng Quả cầu bóng tối lên đúng quái đó (skill thường của nó: vào chuỗi, bị Phục kích,
- * Hấp thụ ma pháp chặn được, phù thuỷ tính là đã ra skill). Quả cầu là sát thương phép bóng tối nên kích ấn vừa khắc (160%).
- * Không còn Phù Thuỷ Áo Đen sống thì lá tự xé như Ngàn lưỡi dao (`tearKnives`).
- * Claude tự hiểu (chờ chủ game): chỉ dùng ở lượt chính của mình (quả cầu cần mở chuỗi như khi phù thuỷ tự dùng skill), và phù
- * thuỷ phải qua đúng cổng của skill thường (`actGate`: vòng tấn công, Gươm ánh sáng, khiêu khích, đã hành động).
+ * ấn chú lên 1 quái địch rồi phù thuỷ đó dùng Quả cầu bóng tối lên đúng quái đó. Quả cầu là sát thương phép bóng tối nên kích
+ * ấn vừa khắc (160%). Lá được dùng như 1 hành động của phù thuỷ trong lượt này (xám). Không còn Phù Thuỷ Áo Đen sống thì lá
+ * tự xé như Ngàn lưỡi dao (`tearKnives`).
+ * Chủ game 12/12 (sau): dùng được cả ở lượt đối thủ như lá Vó ngựa của Gaia (không kiểm vòng tấn công); phù thuỷ bị khống chế,
+ * khoá, choáng, Gươm ánh sáng, vô hiệu hoá hoặc đã hành động thì không chọn được.
+ * - Lượt chính của mình: khắc ấn, rồi Quả cầu vào chuỗi như skill thường (bị Phục kích, Hấp thụ ma pháp chặn được).
+ * - Trong chuỗi: chờ (`hold.hexAtk`), chuỗi nổ mới khắc ấn và bắn (như Vó ngựa).
  */
 export const HEX_ATK_CARD = "hac-thuat-cong-kich";
 /** Lá chỉ sống khi chủ còn Phù Thuỷ Áo Đen trên sân. */
 const MAGE_ONLY = new Set<string>([KNIFE_CARD, HEX_ATK_CARD]);
 
-/** Phù Thuỷ Áo Đen của `side` chọn được cho Hắc thuật công kích (dùng được Quả cầu bóng tối ngay lúc này). */
+/** Phù Thuỷ Áo Đen của `side` dùng được cho Hắc thuật công kích (theo mẫu `hoofRiders`). */
 export function hexAtkMages(state: Duel, side: Side): string[] {
-  if (state.winner !== null || state.step !== "main" || state.turn !== side || state.parley) return [];
-  return state.players[side].field.flatMap((mon) => {
-    if (!mon || mon.cardId !== DARK_MAGE || mon.hp <= 0 || mon.abroad !== undefined) return [];
-    if (mon.dim || held(mon) || hexLocked(mon) || disarmed(mon)) return [];
-    return actGate(state, mon.uid, 0) ? [] : [mon.uid];
-  });
+  return state.players[side].field.flatMap((mon) =>
+    mon && mon.cardId === DARK_MAGE && mon.hp > 0 && mon.abroad === undefined && (mon.path ?? 0) === 0 && !mon.dim && !mon.used && !barred(mon) && !mon.cage && mon.fuseRest == null && !disarmed(mon) ? [mon.uid] : [],
+  );
 }
 
 /** Quái địch nhận ấn chú và quả cầu được: còn sống, không phải mũ trống, không được Thánh địa che. */
@@ -16048,33 +16045,83 @@ export function hexAtkFoes(state: Duel, side: Side): string[] {
   return state.players[(1 - side) as Side].field.flatMap((mon) => (mon && mon.hp > 0 && mon.cardId !== "mu" && !sanctuaryShielded(state, mon.uid) ? [mon.uid] : []));
 }
 
+/** Lá dùng được lúc này (chưa xét mana): lượt chính của mình hoặc đang giữ quyền đáp trong chuỗi (theo mẫu `hoofReady`). */
 export function hexAtkReady(state: Duel, side: Side): boolean {
-  return canTargetFoe(state) && hexAtkMages(state, side).length > 0 && hexAtkFoes(state, side).length > 0;
+  if (state.winner !== null || state.hold?.hexAtk) return false;
+  if (state.step === "main") {
+    if (state.turn !== side || state.pending || !canTargetFoe(state)) return false;
+  } else if (state.step !== "respond" || !state.hold || (state.hold.priority ?? null) !== side) return false;
+  return hexAtkMages(state, side).length > 0 && hexAtkFoes(state, side).length > 0;
 }
 
 function hexAtkCheck(state: Duel, side: Side, mageUid: string | null, targetUid: string | null): string | null {
   if (!mageAlive(state.players[side])) return "Hắc thuật công kích chỉ dùng được khi Phù Thuỷ Áo Đen của bạn còn trên sân.";
-  if (state.step !== "main" || state.turn !== side) return "Hắc thuật công kích chỉ dùng ở lượt của bạn.";
-  if (!mageUid || !hexAtkMages(state, side).includes(mageUid)) return "Chọn 1 Phù Thuỷ Áo Đen dùng được Quả cầu bóng tối.";
+  if (state.hold?.hexAtk) return "Đang có Hắc thuật công kích chờ trong chuỗi.";
+  if (!hexAtkReady(state, side) && !hexAtkMages(state, side).length) return "Không có Phù Thuỷ Áo Đen sẵn sàng (đã hành động, bị khống chế hoặc bị vô hiệu hoá).";
+  if (!hexAtkReady(state, side)) return state.step === "main" ? "Lượt đầu không được nhắm đối thủ." : "Hắc thuật công kích chỉ dùng trong lượt chính hoặc khi đang có chuỗi.";
+  if (!mageUid || !hexAtkMages(state, side).includes(mageUid)) return "Chọn 1 Phù Thuỷ Áo Đen.";
   if (!targetUid || !hexAtkFoes(state, side).includes(targetUid)) return "Chọn 1 quái đối thủ.";
   return null;
 }
 
-/** `paid`: bàn sau khi đã trả mana và bỏ lá. Khắc ấn rồi để phù thuỷ dùng Quả cầu bóng tối như skill thường. */
-function castHexAtk(before: Duel, paid: Duel, side: Side, mageUid: string, targetUid: string): Duel {
+/** Khắc ấn chú lên `target` (quái của `foe`). */
+function hexRune(state: Duel, foe: Side, target: string): Duel {
+  const them = state.players[foe];
+  const field = them.field.map((mon) => (mon?.uid === target ? { ...mon, rune: true } : mon)) as Player["field"];
+  return patch(state, foe, { ...them, field });
+}
+
+function castHexAtk(state: Duel, side: Side, handIndex: number, targetUid: string | null, sourceUid: string | null, replay: boolean): Duel {
+  const player = state.players[side];
+  if (replay) return patch(state, side, dropHandCard(player, handIndex));
+  const card = spellCard(HEX_ATK_CARD)!;
+  const bad = hexAtkCheck(state, side, sourceUid, targetUid);
+  if (bad) return note(state, bad);
+  const mageUid = sourceUid as string;
+  const target = targetUid as string;
   const foe = (1 - side) as Side;
-  const them = paid.players[foe];
-  const victim = them.field.find((mon) => mon?.uid === targetUid) ?? null;
-  if (!victim) return note(before, "Chọn 1 quái đối thủ.");
-  const field = them.field.map((mon) => (mon?.uid === targetUid ? { ...mon, rune: true } : mon)) as Player["field"];
-  const stamped = note(patch(paid, foe, { ...them, field }), `Hắc thuật công kích khắc ấn chú lên ${cardOf(victim).name}.`, "spell");
-  const gate = actGate(stamped, mageUid, 0, targetUid);
-  if (gate) return note(before, gate.live);
-  const declared = declareSkillCore(stamped, mageUid, targetUid, 0);
+  const victim = state.players[foe].field.find((mon) => mon?.uid === target)!;
+  const before = player.stars;
+  const tolled = Boolean(player.tolls?.[handIndex]);
+  const bill = playBill(card.gems, tolled, player.orb, player.flask);
+  if (bill) return note(state, bill);
+  const paid = payPlayed(player, card.gems, tolled);
+  if (!paid) return note(state, `Cần ${card.gems} gem.`);
+  const dropped = dropHandCard(paid, handIndex);
+  const name = shadeHidden(victim) ? "quái thú ẩn mình" : cardOf(victim).name;
+  if (state.step === "respond") {
+    // Trong chuỗi: phù thuỷ hành động ngay (xám), chuỗi nổ mới khắc ấn và bắn.
+    const field = dropped.field.map((mon) => (mon?.uid === mageUid ? { ...mon, dim: true } : mon)) as Player["field"];
+    const buried: Player = { ...dropped, field, spent: [...(dropped.spent ?? []), card.id] };
+    const lit = pingStars(patch(state, side, buried), side, before, buried.stars);
+    if (!lit.hold) return state;
+    // Khắc ấn ngay lúc dùng lá để nội tại Hắc pháp sư (chạy sau phép) khắc lên quái khác; chuỗi nổ thì khắc lại nếu ấn đã mất.
+    const marked = markUsed(hexRune(lit, foe, target), side, mageUid);
+    return keep(note({ ...marked, hold: { ...marked.hold!, hexAtk: { side, target, uid: mageUid } } }, `Hắc thuật công kích: Phù Thuỷ Áo Đen nhắm ${name}.`, "spell"));
+  }
+  const buried: Player = { ...dropped, spent: [...(dropped.spent ?? []), card.id] };
+  const lit = pingStars(patch(state, side, buried), side, before, buried.stars);
+  // Lượt chính: khắc ấn ngay, rồi Quả cầu của phù thuỷ vào chuỗi như skill thường (không qua cổng vòng tấn công).
+  const stamped = note(hexRune(lit, foe, target), `Hắc thuật công kích khắc ấn chú lên ${name}.`, "spell");
+  const declared = declareSkillCore(stamped, mageUid, target, 0);
   const aimed = declared.pending?.kind === "beam" && declared.pending.caster === mageUid;
-  if (!aimed) return note(before, declared.live && declared.live !== stamped.live ? declared.live : "Phù Thuỷ Áo Đen không dùng được Quả cầu bóng tối.");
+  if (!aimed) return note(state, declared.live && declared.live !== stamped.live ? declared.live : "Phù Thuỷ Áo Đen không dùng được Quả cầu bóng tối.");
   // Không gọi `traceSkill` ở đây: vòng `traced` lồng sẽ cho Hắc pháp sư tạo lá trước khi phép được ghi là đã dùng.
-  return skillIsFree(DARK_MAGE, 0) ? declared : markUsed(declared, side, mageUid);
+  return markUsed(declared, side, mageUid);
+}
+
+/** Hắc thuật công kích nổ trong chuỗi: khắc ấn, phù thuỷ bắn Quả cầu bóng tối (không trả mana skill), rồi chuỗi đi tiếp. */
+function hexAtkLand(state: Duel): Duel {
+  const hold = state.hold;
+  const job = hold?.hexAtk;
+  if (!hold || !job) return state;
+  const base: Duel = { ...state, step: "main", pending: null, hold: null, turn: job.side, counterAsk: null, counterQueue: null };
+  const foe = (1 - job.side) as Side;
+  const mage = base.players[job.side].field.find((mon) => mon?.uid === job.uid && mon.hp > 0) ?? null;
+  const victim = base.players[foe].field.find((mon) => mon?.uid === job.target && mon.hp > 0) ?? null;
+  const struck = !mage || !victim ? note(base, "Hắc thuật công kích không còn mục tiêu.", "spell") : castOrb(hexRune(base, foe, job.target), job.side, mage, job.target, 0, true);
+  if (struck.winner !== null) return { ...struck, step: "over", hold: null };
+  return { ...struck, step: state.step, pending: state.pending, turn: state.turn, hold: { ...hold, hexAtk: undefined } };
 }
 /** Ngàn đao dùng được ngay: có Phù Thuỷ Áo Đen còn sống và đối thủ còn quái để nhắm. */
 export function knifeReady(state: Duel, side: Side): boolean {

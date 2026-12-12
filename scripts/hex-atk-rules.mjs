@@ -19,7 +19,7 @@ const mon = (uid, cardId, slot, extra = {}) => {
   const c = C.monsterCard(cardId);
   return { uid, cardId, atk: c.atk, def: c.def, mdef: c.mdef, hp: c.hp, maxHp: c.hp, stun: 0, row: slot < 3 ? "front" : "back", dim: false, used: false, level: 1, copy: false, ...extra };
 };
-function board({ myField = [], foeField = [], turn = 0, hand = [HEX] } = {}) {
+function board({ myField = [], foeField = [], turn = 0, hand = [HEX], round = turn } = {}) {
   const s = D.createDuel({ monsters: [A, A, A], spells: ["hap-thu-ma-phap", "vong-xoay-bao-ho"] }, "test");
   const field = (list) => Array.from({ length: 6 }, (_, i) => list[i] ?? null);
   const players = s.players.map((p, i) => ({
@@ -40,7 +40,7 @@ function board({ myField = [], foeField = [], turn = 0, hand = [HEX] } = {}) {
     sea: false,
     mageHand: i === 0 ? { ids: hand.filter((id) => id === HEX), left: 2 } : undefined,
   }));
-  return { ...s, players, turn, round: turn, clock: 3, opening: false, skipped: [false, false], step: "main", pending: null, hold: null, counterAsk: null, upkeep: null };
+  return { ...s, players, turn, round, clock: 3, opening: false, skipped: [false, false], step: "main", pending: null, hold: null, counterAsk: null, upkeep: null };
 }
 const find = (s, uid) => s.players[0].field.find((m) => m?.uid === uid) ?? s.players[1].field.find((m) => m?.uid === uid) ?? null;
 function settle(s) {
@@ -114,6 +114,38 @@ test("Phù Thuỷ Áo Đen rời sân: lá trên tay tự xé vào mộ", () => 
   assert.equal(find(s, "m0"), null, `phù thuỷ chết: ${s.live}`);
   assert.ok(!s.players[0].hand.includes(HEX), "lá bị xé");
   assert.ok(s.players[0].spent.includes(HEX), "lá vào mộ");
+});
+
+test("Lượt đối thủ cầm token (vòng của đối thủ): vẫn dùng được, quả cầu vẫn vào chuỗi", () => {
+  let s = board({ myField: [mon("m0", MAGE, 0)], foeField: foes(), round: 1 });
+  assert.ok(D.hexAtkReady(s, 0));
+  s = D.castSpell(s, 0, "f0", false, "m0");
+  assert.equal(s.pending?.kind, "beam", s.live);
+  assert.equal(s.pending?.caster, "m0");
+});
+
+test("Phù thuỷ bị khống chế hoặc Gươm ánh sáng: không chọn được", () => {
+  for (const extra of [{ stun: 2 }, { gag: 3 }, { cage: 2 }]) {
+    const s = board({ myField: [mon("m0", MAGE, 0, extra)], foeField: foes() });
+    assert.deepEqual(D.hexAtkMages(s, 0), [], JSON.stringify(extra));
+    assert.equal(D.hexAtkReady(s, 0), false);
+  }
+});
+
+test("Trong chuỗi (đối thủ tấn công): lá chờ, chuỗi nổ thì khắc ấn và bắn quả cầu", () => {
+  let s = board({ myField: [mon("m0", MAGE, 0), mon("m1", A, 1, { hp: 30, maxHp: 30 })], foeField: foes(), turn: 1, round: 1 });
+  s = D.attackMonster(s, "f1", "m1");
+  assert.equal(s.step, "respond", s.live);
+  assert.equal(s.hold?.priority, 0, "mình giữ quyền đáp");
+  assert.ok(D.hexAtkReady(s, 0));
+  s = D.castSpell(s, 0, "f0", false, "m0");
+  assert.ok(s.hold?.hexAtk, s.live);
+  assert.ok(find(s, "m0").dim, "phù thuỷ xám ngay");
+  assert.equal(find(s, "f0").rune, true, "khắc ấn lúc dùng lá");
+  assert.equal(find(s, "f1").rune, true, "nội tại khắc quái khác");
+  s = settle(s);
+  assert.ok(find(s, "f0").hp < 30, `quả cầu trúng: ${s.live}`);
+  assert.ok(!find(s, "f0").rune, "ấn đã nổ");
 });
 
 await server.close();
