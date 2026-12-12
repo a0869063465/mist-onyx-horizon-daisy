@@ -1420,6 +1420,7 @@ export const PENDING_NOTES: string[] = [
   "Mana mộ cần để lên sao đổi thành 1, 3, 4, 4, 4, 4, 4 (sao 2 cần 3, sao 3 cần 4), đủ 7 sao là tối đa.",
   "Kho bài: bấm Quái thú thì chỉ hiện quái, bấm Phép thì chỉ hiện phép, giống Build deck. Sắp xếp Thông thường đi từ quái ít sao và phép ít mana đến nhiều.",
   "Sửa lỗi: số sao in trên lá Triệu hồi ác ma giờ giảm thật theo khế ước (ký một lần giảm 1 sao). Khi người chơi đủ sao thì khế ước mới mất.",
+  "Lá mới Sóng ma pháp lan tỏa do Hắc pháp sư tạo: khắc thêm 2 ấn chú hắc thuật, rồi Phù Thuỷ Áo Đen gây sát thương phép lên toàn bộ quái thú địch bằng 50% Quả cầu bóng tối.",
 ];
 
 function remarkOf(notes: string[]) {
