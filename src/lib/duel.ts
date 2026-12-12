@@ -5265,10 +5265,13 @@ export function offerVow(state: Duel, uid: string): Duel {
   const pulled = vowPull({ ...paid, field }, uid);
   const names = pulled.ids.map((id) => monsterCard(id)?.name ?? id);
   const back = names.length ? ` Đưa ${names.join(", ")} về tay.` : "";
-  return note(
-    pingStars(patch(state, side, pulled.player), side, before, paid.stars),
-    `${cardOf(mon).name} hiến tế. Mất hết công và phòng ngự. Không hành động trong ${turns} lượt.${back}`,
-  );
+  // Chủ game 12/12: Gaia băng qua hỗn mang thì mọi lá Vó ngựa trên tay bị xé (vào mộ), công giữ lại mất (`hoofCarry` bỏ ở trên);
+  // từ đó không tạo lá Vó ngựa nữa (đang băng qua `settleHoof` bỏ qua, xong thì thành Chiến binh huyền thoại).
+  const hooves = pulled.player.hand.filter(isHoof).length;
+  const staged = pingStars(patch(state, side, pulled.player), side, before, paid.stars);
+  const torn = hooves ? tearHooves(staged, side, "all") : staged;
+  const rip = hooves ? ` Xé ${hooves} lá ${HOOF_NAME} trên tay.` : "";
+  return note(torn, `${cardOf(mon).name} hiến tế. Mất hết công và phòng ngự. Không hành động trong ${turns} lượt.${back}${rip}`);
 }
 
 /** Hiến tế của Gaia: tốn 0 mana (chủ game 08/12, chữ lá ghi "(0 mana)"). */
@@ -20109,7 +20112,9 @@ function gateTick(state: Duel): Duel {
     const player = trimGate(next.players[side]);
     if (envLive(player) !== GATE_CARD || !player.gate) continue;
     const held = new Set(player.gate.held);
-    const keepMon = (card: PileMon) => held.has(card.id);
+    // Chủ game 12/12: phe chủ cổng có Vùng hỗn mang (Nghi thức của Phù Thuỷ Áo Đen, hoặc Gaia đang băng qua) thì quái 1 sao trên tay ở lại.
+    const chaosZone = Boolean(player.chaos) || vowGaias(player).length > 0;
+    const keepMon = (card: PileMon) => held.has(card.id) || (chaosZone && oneStar(card.id));
     const keepSpell = (id: string) => held.has(id) || gateSpared(id);
     const tolls = handTolls(player);
     const backMons = player.reserve.filter((card) => !keepMon(card)).map(({ freeAt: _f, fade: _d, phoenix: _p, ...card }) => card);

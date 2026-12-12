@@ -109,6 +109,23 @@ test("Lá phép do quái tạo (Harpie, Long thần) không bị bỏ, không t�
   assert.equal(D.gateLockable(next, 0, wile), false, "lá do quái tạo không cần khoá");
 });
 
+test("Phe chủ cổng có Vùng hỗn mang (Nghi thức hoặc Gaia băng qua): quái 1 sao trên tay ở lại, lá khác vẫn về xấp (chủ game 12/12)", () => {
+  const one = "khong-lo-mot-mat";
+  const pile = (id) => ({ id, hp: 4, maxHp: 4 });
+  for (const kind of ["rite", "gaia"]) {
+    const s = fresh();
+    const p = s.players[0];
+    const gaia = { uid: "g1", cardId: "ky-si-bong-toi", atk: 0, def: 0, mdef: 0, hp: 7, maxHp: 7, stun: 0, dim: false, used: false, path: 3, fed: 0 };
+    const field = kind === "gaia" ? [gaia, ...p.field.slice(1)] : p.field;
+    const reserve = [pile(one), pile("may-chem"), pile(one)];
+    const players = [{ ...p, field, reserve, hand: [], tolls: [], ...(kind === "rite" ? { chaos: { left: 4 } } : {}) }, s.players[1]];
+    const next = endRound({ ...s, players });
+    const r = next.players[0].reserve.map((c) => c.id);
+    assert.equal(r.filter((id) => id === one).length >= 2, true, `${kind}: 2 quái 1 sao còn trên tay`);
+    assert.equal(next.players[0].reserve.length + next.players[0].hand.length, 3, `${kind}: rút lại đúng 1 lá`);
+  }
+});
+
 test("Lá khoá rời tay thì mất khoá", () => {
   let s = fresh();
   const id = s.players[0].hand[0] ?? null;
