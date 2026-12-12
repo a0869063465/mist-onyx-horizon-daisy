@@ -10,7 +10,7 @@ const EXTRA_AFTER: Record<string, string[]> = {
   "ken-ngai": ["chan-ken"],
   // Lá phép ngoài bộ do một lá tạo ra nằm ngay sau lá đó (chủ game 12/12).
   "ky-si-bong-toi": ["vo-ngua-huy-diet"],
-  "nha-ao-thuat-bong-toi": ["ngan-dao", "hac-thuat-cong-kich", "mu-ma-phap", "ong-ma-phap", "hop-ma-thuat", "bi-kip-ma-thuat", "song-lan-toa-ma-phap", "hac-thuat-ma-tran", "linh-hon-bat-diet", "vong-nguyen-rua-ac-ma"],
+  "nha-ao-thuat-bong-toi": ["ngan-dao", "hac-thuat-cong-kich", "mu-ma-phap", "ong-ma-phap", "hop-ma-thuat", "bi-kip-ma-thuat", "song-ma-phap-lan-toa", "hac-thuat-ma-tran", "linh-hon-bat-diet", "vong-nguyen-rua-ac-ma"],
 };
 
 /** Lá phép tạo ra sau lá này; lá chưa có trong game thì bỏ qua. */
