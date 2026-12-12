@@ -1429,6 +1429,9 @@ export const PENDING_NOTES: string[] = [
   "Sửa lỗi: quái mới vào đúng ô của quái vừa bị hạ (hồi sinh, triệu hồi, tách…) chỉ hiện sau khi hiệu ứng tiêu diệt chạy xong, không còn hiện chồng lên nhau.",
   "Máy và người chơi chỉ được đi tiếp sau khi hiệu ứng của hành động trước chạy xong (đòn tông, tiêu diệt, loé nội tại, đổi chỗ, Tủ ma thuật tử thần…), không còn hành động chồng lên hiệu ứng đang chạy.",
   "Bể sáng chuyển lượt nhẹ máy hơn: ít điểm ảnh vẽ hơn và tạm đứng yên lúc đang kéo lá, hình trông như cũ.",
+  "Sửa lỗi: khi đối thủ dùng Hoán đổi lên quái đang bị bạn đánh, quái của bạn không còn tông một cú vô ích trước khi đổi chỗ. Cú tông chỉ chạy một lần, vào đúng quái bị đánh thật sự sau khi hoán đổi xong.",
+  "Lá mới Sóng ma pháp lan tỏa do Hắc pháp sư tạo: khắc thêm 2 ấn chú hắc thuật, rồi Phù Thuỷ Áo Đen gây sát thương phép lên toàn bộ quái thú địch bằng 50% Quả cầu bóng tối.",
+  "Vòng nguyền rủa ác ma đổi tên thành Thần chú lục vong tinh. Nhóm lá của Phù Thuỷ Áo Đen có thêm Mũ ảo thuật, Tủ ma thuật tử thần, Bí kíp ma thuật và Thần chú lục vong tinh.",
   "Cài đặt trong trận có mục Ghi lúc game giật (mặc định tắt): bật lên thì game ghi lại các lúc khựng, bấm Sao chép báo cáo để gửi cho nhà phát triển.",
 ];
 
