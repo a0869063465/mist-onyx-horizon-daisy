@@ -1270,7 +1270,7 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
    "{atk|Đòn đánh thường} thành kỹ năng {spell|Sấm lôi phá}, tính công thành {skill|sát thương phép}."
   ]
  },
- "Vòng nguyền rủa ác ma": {
+ "Thần chú lục vong tinh": {
   "lines": [
    "{act|Chặn} {atk|đòn tấn công} hoặc {atk|skill gây sát thương} của {foe|quái thú}, và {act|nguyền} {foe|quái đó}. {skill|Sát thương} nó gây ra còn {turn|một nửa}, {turn|vĩnh viễn}."
   ]

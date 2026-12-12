@@ -1,5 +1,5 @@
 import { EVOLUTIONS } from "./strategies.ts";
-import { SPELL_FORMS } from "./catalog.ts";
+import { SPELL_FORMS, monsterCard, spellCard } from "./catalog.ts";
 
 /**
  * Lá liên quan (owner, 19/10): the cards of one evolution or fusion family, shown together in the 3D fan when the
@@ -10,8 +10,13 @@ const EXTRA_AFTER: Record<string, string[]> = {
   "ken-ngai": ["chan-ken"],
   // Lá phép ngoài bộ do một lá tạo ra nằm ngay sau lá đó (chủ game 12/12).
   "ky-si-bong-toi": ["vo-ngua-huy-diet"],
-  "nha-ao-thuat-bong-toi": ["ngan-dao", "hac-thuat-ma-tran", "linh-hon-bat-diet", "ong-ma-phap"],
+  "nha-ao-thuat-bong-toi": ["ngan-dao", "hac-thuat-cong-kich", "mu-ma-phap", "ong-ma-phap", "hop-ma-thuat", "bi-kip-ma-thuat", "song-lan-toa-ma-phap", "hac-thuat-ma-tran", "linh-hon-bat-diet", "vong-nguyen-rua-ac-ma"],
 };
+
+/** Lá phép tạo ra sau lá này; lá chưa có trong game thì bỏ qua. */
+function afterOf(id: string): string[] {
+  return (EXTRA_AFTER[id] ?? []).filter((card) => Boolean(spellCard(card) || monsterCard(card)));
+}
 
 /** Nhóm riêng của một lá (chủ game 12/12): mỗi lá chỉ thấy các lá cùng một dòng tiến hoá/dung hợp với nó, không gộp cả họ. */
 function ownGroup(id: string): string[] {
@@ -24,7 +29,7 @@ function ownGroup(id: string): string[] {
     for (const card of [...row.needs, row.result]) add(card);
   }
   if (!ids.length) return [];
-  return ids.flatMap((card) => [card, ...(EXTRA_AFTER[card] ?? [])]);
+  return ids.flatMap((card) => [card, ...(card === id ? afterOf(card) : [])]);
 }
 
 /** Nhóm thêm theo chủ game (01/12): lá quái cùng các lá phép sinh ra từ nó. */
@@ -42,7 +47,7 @@ export function relatedCards(id: string): string[] {
   const own = ownGroup(base);
   if (own.length) return own;
   const after = EXTRA_AFTER[base];
-  return after ? [base, ...after] : [];
+  return after ? [base, ...afterOf(base)] : [];
 }
 
 /** Lá chủ tạo ra lá phép ngoài bộ này, hoặc undefined (chủ game 12/12: có lá chủ thì lá phép ngoài bộ có trong bộ sưu tập). */

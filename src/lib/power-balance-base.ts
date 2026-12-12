@@ -99,7 +99,7 @@ export const BALANCE_BASE: Record<string, Snap> = {
   "la-chan-phan-don": {"kind":"spell","name":"Lá chắn phản đòn","stars":0,"mana":0,"atk":0,"def":0,"mdef":0,"hp":0},
   "ong-ma-phap": {"kind":"spell","name":"Ống ma pháp","stars":0,"mana":0,"atk":0,"def":0,"mdef":0,"hp":0},
   "soi-xich-dia-nguc": {"kind":"spell","name":"Sợi xích địa ngục","stars":0,"mana":0,"atk":0,"def":0,"mdef":0,"hp":0},
-  "vong-nguyen-rua-ac-ma": {"kind":"spell","name":"Vòng nguyền rủa ác ma","stars":0,"mana":0,"atk":0,"def":0,"mdef":0,"hp":0},
+  "vong-nguyen-rua-ac-ma": {"kind":"spell","name":"Thần chú lục vong tinh","stars":0,"mana":0,"atk":0,"def":0,"mdef":0,"hp":0},
   "sung-loi-pha": {"kind":"spell","name":"Sừng lôi phá","stars":0,"mana":0,"atk":0,"def":0,"mdef":0,"hp":0},
   "hap-thu-ma-phap": {"kind":"spell","name":"Hấp thụ ma pháp","stars":0,"mana":0,"atk":0,"def":0,"mdef":0,"hp":0},
   "phan-nguyen": {"kind":"spell","name":"Phản nguyền","stars":0,"mana":0,"atk":0,"def":0,"mdef":0,"hp":0},

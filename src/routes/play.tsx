@@ -13627,7 +13627,7 @@ const DEBUFF_TIPS: Record<string, { name: string; text: string }> = {
   "mu-ma-phap": { name: "Mũ ảo thuật", text: "Quái này đang nằm trong mũ, không hành động được.\nBấm quái rồi chọn Nhảy ra để ra khỏi mũ." },
   "soi-xich-dia-nguc": { name: "Sợi xích địa ngục", text: "Quái này bị khống chế, không hành động được.\nVà phòng ngự của nó về 0." },
   "thanh-guom-anh-sang": { name: "Gươm ánh sáng", text: "Quái này không tấn công được.\nVà nếu đang ẩn mình thì bị hiện hình, hết lượt thì ẩn lại." },
-  "vong-nguyen-rua-ac-ma": { name: "Vòng nguyền rủa ác ma", text: "Quái này bị nguyền.\nVà sát thương nó gây ra chỉ còn một nửa, vĩnh viễn." },
+  "vong-nguyen-rua-ac-ma": { name: "Thần chú lục vong tinh", text: "Quái này bị nguyền.\nVà sát thương nó gây ra chỉ còn một nửa, vĩnh viễn." },
   "ngan-chan-phong-ngu": { name: "Ngăn chặn phòng ngự", text: "Quái này không tham gia phòng ngự được.\nVà không được quái khác che chắn." },
   "guong-phong-ho": { name: "Gương phòng hộ", text: "Quái tấn công vào đây bị cướp một nửa mọi chỉ số." },
   "long-than-bach-ho": { name: "Bạch hổ long thần hoàn", text: "Quái này bị đóng băng, khoá hành động." },

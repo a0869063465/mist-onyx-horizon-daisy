@@ -75,7 +75,7 @@ const PAIRS: Array<[string, string]> = [
   ["Gương phòng hộ", "Guard Mirror"],
   ["Lá chắn phản đòn", "Reflect Shield"],
   ["Sợi xích địa ngục", "Hell Chain"],
-  ["Vòng nguyền rủa ác ma", "Demon Curse Ring"],
+  ["Thần chú lục vong tinh", "Demon Curse Ring"],
   ["Sừng lôi phá", "Thunder Horn"],
   ["Hấp thụ ma pháp", "Magic Absorb"],
   ["Phản nguyền", "Curse Reflect"],

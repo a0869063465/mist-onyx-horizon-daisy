@@ -1366,7 +1366,7 @@ export const SPELLS: SpellCard[] = [
   },
   {
     "id": "vong-nguyen-rua-ac-ma",
-    "name": "Vòng nguyền rủa ác ma",
+    "name": "Thần chú lục vong tinh",
     "gems": 0,
     "effect": "Chặn đòn tấn công hoặc skill gây sát thương của quái thú, và nguyền quái đó. Sát thương nó gây ra còn một nửa, vĩnh viễn."
   },
