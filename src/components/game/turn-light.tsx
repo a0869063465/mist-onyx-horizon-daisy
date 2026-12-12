@@ -186,7 +186,10 @@ export class TurnLightArt {
     this.smoke = own();
   }
 
+  private bands: Partial<Record<TankSide, { y: number; h: number }>> = {};
+
   resize(w: number, h: number, dpr: number) {
+    this.bands = {};
     this.w = Math.max(1, w);
     this.h = Math.max(1, h);
     this.dpr = dpr;
@@ -234,7 +237,8 @@ export class TurnLightArt {
       if (!mask) continue;
       this.paintTank(side, now, mask);
       light.globalCompositeOperation = "lighter";
-      light.drawImage(this.layer[side].canvas, 0, 0);
+      const band = this.bands[side] ?? { y: 0, h: this.layer[side].canvas.height };
+      light.drawImage(this.layer[side].canvas, 0, band.y, light.canvas.width, band.h, 0, band.y, light.canvas.width, band.h);
       light.globalCompositeOperation = "source-over";
       this.spawn(side, now, dt, mask);
     }
@@ -276,6 +280,20 @@ export class TurnLightArt {
     return { x0, x1, base, dir, depth, at: (v: number) => base + dir * depth * v };
   }
 
+  /**
+   * Dải ngang (điểm ảnh canvas) mà bể này vẽ tới: từ miệng bể tới đáy cộng một lề cho viền, góc và khói. Chỉ xoá và chép dải
+   * này mỗi khung hình thay vì cả tấm canvas (hình không đổi, bớt việc vẽ).
+   */
+  private band(side: TankSide) {
+    const { base, dir, depth } = this.box(side);
+    const lo = Math.min(base, base + dir * depth);
+    const hi = Math.max(base, base + dir * depth);
+    const pad = this.w * BAND_PAD;
+    const y0 = Math.max(0, Math.floor((lo - pad) * this.dpr));
+    const y1 = Math.min(this.layer[side].canvas.height, Math.ceil((hi + pad) * this.dpr));
+    return { y: y0, h: Math.max(1, y1 - y0) };
+  }
+
   private paintTank(side: TankSide, now: number, mask: { front: number; entering: boolean; fade: number }) {
     const ctx = this.layer[side];
     const tone = TONE[side];
@@ -283,7 +301,12 @@ export class TurnLightArt {
     const width = x1 - x0;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalCompositeOperation = "source-over";
-    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    const band = this.band(side);
+    const was = this.bands[side];
+    // Dải đổi (đổi kích cỡ, đổi hình học bể) thì xoá cả tấm một lần để không sót hình cũ.
+    if (!was || was.y !== band.y || was.h !== band.h) ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    else ctx.clearRect(0, band.y, ctx.canvas.width, band.h);
+    this.bands[side] = band;
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     // Colour is laid down normally, so it stays deep red or blue on the light stone; only the white cores add light.
     ctx.globalCompositeOperation = "source-over";
@@ -343,7 +366,13 @@ export class TurnLightArt {
     // Smoke wisps from both walls, drawn small and scaled up so their edges are soft.
     this.paintWisps(side, now, x0, width, at);
     ctx.globalCompositeOperation = "source-over";
-    ctx.drawImage(this.smoke.canvas, 0, 0, this.w, this.h);
+    {
+      // Chỉ chép dải khói nằm trong dải của bể (cùng hình, ít điểm ảnh hơn).
+      const sc = this.smoke.canvas;
+      const sy = (band.y / ctx.canvas.height) * sc.height;
+      const sh = (band.h / ctx.canvas.height) * sc.height;
+      ctx.drawImage(sc, 0, sy, sc.width, sh, 0, band.y / this.dpr, this.w, band.h / this.dpr);
+    }
 
     this.paintCorners(ctx, side, now, x0, x1, base, dir, unit);
 
@@ -738,6 +767,8 @@ export class TurnLightArt {
  */
 /** Độ nét tối đa của canvas bể sáng (trước đây 2): vẽ ít điểm ảnh hơn, ánh sáng mềm nên mắt khó thấy khác. */
 const LIGHT_MAX_DPR = 1.5;
+/** Lề trên và dưới dải của bể, theo bề ngang canvas (viền, góc, khói vượt khỏi miệng và đáy bể một chút). */
+const BAND_PAD = 0.2;
 
 export function TurnLight({ side, geo, cue, paused = false }: { side: TankSide | null; geo: Record<TankSide, TankGeo>; cue: TitleCue | null; paused?: boolean }) {
   const lightRef = useRef<HTMLCanvasElement | null>(null);
