@@ -4,6 +4,7 @@
  * thanh, đầu hàng, về menu. Phong cách theo menu chính (xanh đen, viền vàng mảnh, góc vát).
  */
 import { pickDescOn, setPickDescOn } from "@/lib/pick-prefs";
+import { clearFrameLog, copyFrameLog, frameLogOn, setFrameLog } from "@/lib/frame-log";
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "@tanstack/react-router";
@@ -384,6 +385,53 @@ function RoundHead({ round, viewer }: { round: LogRound; viewer: Side }) {
   );
 }
 
+/** Công tắc ghi lúc game giật (mặc định tắt) + nút sao chép báo cáo. Chữ Claude đề xuất, CHỜ chủ game duyệt. */
+function FrameLogCard() {
+  const [on, setOn] = useState(frameLogOn);
+  const [copied, setCopied] = useState<boolean | null>(null);
+  const flip = (next: boolean) => {
+    setFrameLog(next);
+    setOn(next);
+    setCopied(null);
+  };
+  return (
+    <section className="mm-card">
+      <h3>{tr("Ghi lúc game giật")}</h3>
+      <div className="mm-pair">
+        <button type="button" className={`mm-opt${on ? " is-on" : ""}`} onClick={() => flip(true)}>
+          {tr("Bật")}
+        </button>
+        <button type="button" className={`mm-opt${on ? "" : " is-on"}`} onClick={() => flip(false)}>
+          {tr("Tắt")}
+        </button>
+      </div>
+      {on ? (
+        <div className="mm-pair">
+          <button
+            type="button"
+            className="mm-opt"
+            onClick={() => {
+              void copyFrameLog().then(setCopied);
+            }}
+          >
+            {copied === null ? tr("Sao chép báo cáo") : copied ? tr("Đã sao chép") : tr("Không sao chép được")}
+          </button>
+          <button
+            type="button"
+            className="mm-opt"
+            onClick={() => {
+              clearFrameLog();
+              setCopied(null);
+            }}
+          >
+            {tr("Xoá ghi chép")}
+          </button>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
 export function MatchMenu({
   duel,
   viewer,
@@ -546,6 +594,7 @@ export function MatchMenu({
                   </button>
                 </div>
               </section>
+              <FrameLogCard />
               <section className="mm-card">
                 <h3>{tr("Trận đấu")}</h3>
                 <div className="mm-pair">

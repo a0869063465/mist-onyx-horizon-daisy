@@ -1,4 +1,5 @@
 import { EnvField, hasEnvField } from "@/components/game/env-field";
+import { initFrameLog } from "@/lib/frame-log";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { KeywordRow } from "@/components/game/keyword-row";
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
@@ -328,6 +329,9 @@ import {
   blockLockChoices,
   releaseReady,
   KNIFE_CARD,
+  WAVE_CARD,
+  waveMages,
+  waveReady,
   knifeReady,
   knightOpen,
   GAIA,
@@ -1277,7 +1281,7 @@ function boomLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: 
   return null;
 }
 
-const SLOW_SPELLS = new Set(["giai-thoat-linh-hon", "sam-set-tan-the", "huy-diet", KNIFE_CARD, MIND_CARD, "soi-xich-dia-nguc", "phan-nguyen", "mua-ma-thuat", "thanh-guom-anh-sang", "thu-hoi-quai-thu", "ke-dao-mo", "mu-ma-phap"]);
+const SLOW_SPELLS = new Set(["giai-thoat-linh-hon", "sam-set-tan-the", "huy-diet", KNIFE_CARD, WAVE_CARD, MIND_CARD, "soi-xich-dia-nguc", "phan-nguyen", "mua-ma-thuat", "thanh-guom-anh-sang", "thu-hoi-quai-thu", "ke-dao-mo", "mu-ma-phap"]);
 const SLOW_AIM = new Set(["soi-xich-dia-nguc", "huy-diet", "phan-nguyen", MIND_CARD, KNIFE_CARD]);
 /** Phép có mục tiêu (chủ game 03/11, V8B): the side whose monsters it picks; kéo lá hay bấm Use rồi rê, mục tiêu dùng
  *  được sáng neon như chọn skill. Phản nguyền and Hộp ma thuật pick an ally first, then an enemy. */
@@ -1296,6 +1300,7 @@ const SPELL_AIMS: Record<string, "foe" | "ally"> = {
   [WARD_CARD]: "ally",
   [HEART_CARD]: "ally",
   [SOUL_CARD]: "ally",
+  [WAVE_CARD]: "ally",
   [DEAL_CARD]: "ally",
   [ARROW_CARD]: "foe",
   [SCENT_CARD]: "foe",
@@ -1313,7 +1318,7 @@ function spellAimOf(id: string): "foe" | "ally" | undefined {
 }
 /** Spells that wait as an icon in the middle of the board while their target is picked (chủ game 30/10; Phục kích first,
  *  the others once the owner has seen it). */
-const AIM_MARK = new Set(["phuc-kich", "ngan-chan-phong-ngu", "hop-ma-thuat", "qua-trung-thien-su", DUO_CARD, RUSH_CARD, SPRING, SPRING_WORN, TOME, TOME_WORN, WARD_CARD, HEART_CARD, SOUL_CARD, DEAL_CARD, ARROW_CARD, SCENT_CARD, HOOF_CARD, HOOF_FAST, PIPE_CARD, WILE_CARDS.gust, WILE_CARDS.charm, FREE_WILE_CARDS.gust, FREE_WILE_CARDS.charm]);
+const AIM_MARK = new Set(["phuc-kich", "ngan-chan-phong-ngu", "hop-ma-thuat", "qua-trung-thien-su", DUO_CARD, RUSH_CARD, SPRING, SPRING_WORN, TOME, TOME_WORN, WARD_CARD, HEART_CARD, SOUL_CARD, WAVE_CARD, DEAL_CARD, ARROW_CARD, SCENT_CARD, HOOF_CARD, HOOF_FAST, PIPE_CARD, WILE_CARDS.gust, WILE_CARDS.charm, FREE_WILE_CARDS.gust, FREE_WILE_CARDS.charm]);
 /** Loại lá phép kiểu Harpie (của Harpie Lady hoặc bản cho mọi quái, chủ game 27/11). */
 function wileOf(id: string | null | undefined): "armor" | "gust" | "charm" | "lash" | null {
   for (const key of ["armor", "gust", "charm", "lash"] as const) if (id === WILE_CARDS[key] || id === FREE_WILE_CARDS[key]) return key;
@@ -1325,18 +1330,21 @@ function isTome(id: string | undefined) {
   return id === TOME || id === TOME_WORN;
 }
 function isSpring(id: string) {
-  return id === SPRING || id === SPRING_WORN || id === WARD_CARD || isHeart(id) || isTome(id) || id === DEAL_CARD;
+  return id === SPRING || id === SPRING_WORN || id === WARD_CARD || isHeart(id) || isTome(id) || id === DEAL_CARD || id === WAVE_CARD;
 }
 /** Quái đồng minh chọn được cho lá kiểu Suối nguồn; Bí kíp ma thuật chỉ nhận quái có skill gây sát thương. */
 function springPicks(duel: Duel, viewer: Side, id?: string) {
   if (id === SOUL_CARD) return heartTargets(duel, viewer, SOUL_CARD);
   if (id === DEAL_CARD) return dealPicks(duel, viewer);
+  if (id === WAVE_CARD) return waveReady(duel, viewer) ? waveMages(duel, viewer) : [];
   return isTome(id) ? tomePicks(duel, viewer) : springAllies(duel, viewer);
 }
 function springLive(duel: Duel, viewer: Side, id?: string) {
   // Bí kíp ma thuật (chủ game 03/12): phép ngoài giao tranh, chỉ lượt chính, ngoài chuỗi.
   if (isTome(id)) return tomeReady(duel, viewer) && !duel.upkeep && duel.gemCap !== viewer && duel.gemWarn !== viewer;
   if (springPicks(duel, viewer, id).length === 0) return false;
+  // Sóng ma pháp lan tỏa là phép chậm: chỉ lượt chính, ngoài chuỗi.
+  if (id === WAVE_CARD && duel.step !== "main") return false;
   if (duel.step === "respond") return duel.hold?.priority === viewer && !duel.hold?.stage && (isHeart(id ?? "") || (!slowWaiting(duel) && !doomWaiting(duel)));
   return duel.step === "main" && duel.turn === viewer && !duel.upkeep && duel.gemCap !== viewer && duel.gemWarn !== viewer;
 }
@@ -1725,6 +1733,8 @@ function slowUsable(id: string, duel: Duel, viewer: Side) {
   if (id === MIND_CARD) return mindReady(duel, viewer);
   // Ngàn đao (chủ game 07/12): chỉ sáng khi Phù Thuỷ Áo Đen còn sống trên sân.
   if (id === KNIFE_CARD) return open && knifeReady(duel, viewer);
+  // Sóng ma pháp lan tỏa (chủ game 12/12): cần Phù Thuỷ Áo Đen còn hành động được và đối thủ còn quái.
+  if (id === WAVE_CARD) return open && waveReady(duel, viewer);
   if (id === "phan-nguyen") return open && foes && you.field.some((mon) => mon && harmShift(mon));
   if (id === SPIRIT_CARD) return spiritReady(duel, viewer);
   if (id === HEX_ATK_CARD) return hexAtkReady(duel, viewer);
@@ -2520,6 +2530,10 @@ function PlayPage() {
   const [testKind, setTestKind] = useState<"monster" | "spell">("monster");
   const [testFind, setTestFind] = useState("");
   const [sound, setSoundOn] = useState(true);
+  // Ghi lúc game giật: nếu chủ game đã bật trong Cài đặt trận thì bắt đầu ghi ngay khi vào trận.
+  useEffect(() => {
+    initFrameLog();
+  }, []);
   const [drag, setDrag] = useState<Drag | null>(null);
   // Kéo mượt: toạ độ ngón tay chỉ nằm trong ref, cái bóng kéo dời thẳng bằng DOM; React chỉ vẽ lại khi bắt đầu/kết thúc kéo hoặc ô hút đổi.
   const dragPos = useRef({ x: 0, y: 0 });
@@ -5805,7 +5819,7 @@ function PlayPage() {
   const angelUpkeep = upkeepUnit?.cardId === "quai-thu-thien-su";
   const slimeUpkeepAsk = upkeepUnit?.cardId === "slime-hoi-sinh";
   const askUpkeep = Boolean(demonUpkeep || angelUpkeep || slimeUpkeepAsk);
-  const testCards = (testKind === "monster" ? [...MONSTERS, ...FORMS].sort((a, b) => a.stars - b.stars || a.name.localeCompare(b.name, "vi")) : [...SPELLS, spellCard(KNIFE_CARD)!, spellCard(HEX_CARD)!, spellCard(HOOF_CARD)!, spellCard(HOOF_FAST)!].sort((a, b) => a.gems - b.gems || a.name.localeCompare(b.name, "vi"))).filter((card) =>
+  const testCards = (testKind === "monster" ? [...MONSTERS, ...FORMS].sort((a, b) => a.stars - b.stars || a.name.localeCompare(b.name, "vi")) : [...SPELLS, spellCard(KNIFE_CARD)!, spellCard(WAVE_CARD)!, spellCard(HEX_CARD)!, spellCard(HOOF_CARD)!, spellCard(HOOF_FAST)!].sort((a, b) => a.gems - b.gems || a.name.localeCompare(b.name, "vi"))).filter((card) =>
     testFindMatch(card.name, testFind),
   );
   const otherSide = (viewer === 0 ? 1 : 0) as Side;
@@ -6218,7 +6232,7 @@ function PlayPage() {
     }
     const card = spellCard(id);
     // Chữ chủ game đọc cho từng lá; "và chuyển sang…" tách thành dòng riêng như bảng tóm tắt.
-    const lines = id === DEAL_CARD ? ["Chọn 1 quái thú đồng minh để hy sinh.", "Và rút 2 lá bài."] : id === SOUL_CARD || id === HEART_CARD ? ["Chọn 1 quái thú đồng minh để hồi máu.", "Và chuyển sang trạng thái bất khả xâm phạm."] : isTome(id) ? ["Chọn 1 quái thú đồng minh để tăng sát thương phép cho kỹ năng gây sát thương kế tiếp."] : ["Chọn 1 quái thú đồng minh để hồi máu."];
+    const lines = id === DEAL_CARD ? ["Chọn 1 quái thú đồng minh để hy sinh.", "Và rút 2 lá bài."] : id === WAVE_CARD ? ["Chọn 1 Phù Thuỷ Áo Đen để kích hoạt.", "Và gây sát thương phép lên toàn bộ quái thú địch."] : id === SOUL_CARD || id === HEART_CARD ? ["Chọn 1 quái thú đồng minh để hồi máu.", "Và chuyển sang trạng thái bất khả xâm phạm."] : isTome(id) ? ["Chọn 1 quái thú đồng minh để tăng sát thương phép cho kỹ năng gây sát thương kế tiếp."] : ["Chọn 1 quái thú đồng minh để hồi máu."];
     const go = () => {
       setAim({ kind: "spell", index, spellId: id });
     };
@@ -13702,7 +13716,7 @@ const DEBUFF_TIPS: Record<string, { name: string; text: string }> = {
   "mu-ma-phap": { name: "Mũ ảo thuật", text: "Quái này đang nằm trong mũ, không hành động được.\nBấm quái rồi chọn Nhảy ra để ra khỏi mũ." },
   "soi-xich-dia-nguc": { name: "Sợi xích địa ngục", text: "Quái này bị khống chế, không hành động được.\nVà phòng ngự của nó về 0." },
   "thanh-guom-anh-sang": { name: "Gươm ánh sáng", text: "Quái này không tấn công được.\nVà nếu đang ẩn mình thì bị hiện hình, hết lượt thì ẩn lại." },
-  "vong-nguyen-rua-ac-ma": { name: "Vòng nguyền rủa ác ma", text: "Quái này bị nguyền.\nVà sát thương nó gây ra chỉ còn một nửa, vĩnh viễn." },
+  "vong-nguyen-rua-ac-ma": { name: "Thần chú lục vong tinh", text: "Quái này bị nguyền.\nVà sát thương nó gây ra chỉ còn một nửa, vĩnh viễn." },
   "ngan-chan-phong-ngu": { name: "Ngăn chặn phòng ngự", text: "Quái này không tham gia phòng ngự được.\nVà không được quái khác che chắn." },
   "guong-phong-ho": { name: "Gương phòng hộ", text: "Quái tấn công vào đây bị cướp một nửa mọi chỉ số." },
   "long-than-bach-ho": { name: "Bạch hổ long thần hoàn", text: "Quái này bị đóng băng, khoá hành động." },

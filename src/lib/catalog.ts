@@ -1366,7 +1366,7 @@ export const SPELLS: SpellCard[] = [
   },
   {
     "id": "vong-nguyen-rua-ac-ma",
-    "name": "Vòng nguyền rủa ác ma",
+    "name": "Thần chú lục vong tinh",
     "gems": 0,
     "effect": "Chặn đòn tấn công hoặc skill gây sát thương của quái thú, và nguyền quái đó. Sát thương nó gây ra còn một nửa, vĩnh viễn."
   },
@@ -1796,11 +1796,14 @@ for (const card of [...SPELLS, ...WILE_SPELLS, ...DRAGON_SPELLS, ...GATE_SPELLS]
 
 /** Ngàn đao (chủ game 07/12): lá ngoài bộ, do Phù Thuỷ Áo Đen tạo, chỉ nó dùng. Cách tạo chủ game sẽ gửi sau. Chữ = chữ chủ game. */
 export const KNIFE_CARD = "ngan-dao";
+export const WAVE_CARD = "song-ma-phap-lan-toa";
 const KNIFE_SPELLS: SpellCard[] = [
   { id: KNIFE_CARD, name: "Ngàn lưỡi dao", gems: 1, effect: "Phép chậm 1 mana\nGây 6 sát thương chuẩn lên 1 quái thú", picture: "spell:ngan-dao" },
   // Hắc thuật công kích (chủ game 12/12): do Hắc pháp sư tạo, ngoài bộ; không còn Phù Thuỷ Áo Đen thì tự xé. Chữ = chữ chủ game.
   { id: "hac-thuat-cong-kich", name: "Hắc thuật công kích", gems: 1, effect: "Siêu tốc 1 mana\nChọn phù thủy áo đen, khắc ấn chú lên 1 kẻ địch và dùng quả cầu bóng tối lên đúng mục tiêu đó.\n\nLưu ý: Lá này được dùng như 1 hành động của phù thủy áo đen trong lượt này.", picture: "spell:hac-thuat-cong-kich" },
   // Linh hồn bất diệt (chủ game 11/12): y hệt Trái tim của thiên sứ (1 mana, mọi quái); do Hắc pháp sư tạo. Chữ = chữ chủ game duyệt.
+  // Sóng ma pháp lan tỏa (chủ game 12/12): lá ngoài bộ do Hắc pháp sư tạo, phép chậm 1 mana. Chữ = chữ chủ game (bỏ dòng tốc độ, sửa "50% công" thành "50% sát thương của Quả cầu bóng tối" theo lời chủ game).
+  { id: WAVE_CARD, name: "Sóng ma pháp lan tỏa", gems: 1, effect: "Thả thêm 2 dấu ấn hắc thuật.\nChọn 1 Phù Thuỷ Áo Đen trên sân và kích hoạt. Gây sát thương phép toàn sân địch bằng 50% sát thương của Quả cầu bóng tối.\nLưu ý: Phù Thuỷ Áo Đen xem đây như 1 hành động, và không thể tấn công trong lượt này.", picture: "spell:song-ma-phap-lan-toa" },
   { id: "linh-hon-bat-diet", name: "Linh hồn bất diệt", gems: 1, effect: "Siêu tốc 1 mana\nGiải trừ mọi khống chế và trạng thái bất lợi, hồi đầy máu cho mục tiêu.\nNếu mục tiêu đang bị nhắm đến, ban khả năng \"Bất khả xâm phạm\" cho nó, đến khi kết thúc hàng chờ.", picture: "spell:linh-hon-bat-diet" },
 ];
 for (const card of KNIFE_SPELLS) card.effect = stripSpeedHead(card.effect);
