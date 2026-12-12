@@ -1430,6 +1430,7 @@ export const PENDING_NOTES: string[] = [
   "Máy và người chơi chỉ được đi tiếp sau khi hiệu ứng của hành động trước chạy xong (đòn tông, tiêu diệt, loé nội tại, đổi chỗ, Tủ ma thuật tử thần…), không còn hành động chồng lên hiệu ứng đang chạy.",
   "Bể sáng chuyển lượt nhẹ máy hơn: ít điểm ảnh vẽ hơn và tạm đứng yên lúc đang kéo lá, hình trông như cũ.",
   "Sửa lỗi: khi đối thủ dùng Hoán đổi lên quái đang bị bạn đánh, quái của bạn không còn tông một cú vô ích trước khi đổi chỗ. Cú tông chỉ chạy một lần, vào đúng quái bị đánh thật sự sau khi hoán đổi xong.",
+  "Thêm lá phép Hắc thuật công kích do Phù Thuỷ Áo Đen tạo ra: chọn 1 Phù Thuỷ Áo Đen còn hành động được, khắc ấn chú lên 1 quái thú địch rồi dùng Quả cầu bóng tối lên đúng quái thú đó. Dùng được cả ở lượt đối thủ, hết Phù Thuỷ Áo Đen thì lá tự xé.",
 ];
 
 function remarkOf(notes: string[]) {

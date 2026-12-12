@@ -22,6 +22,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "tan-cong-than-toc": ["{ally|1 quái thú đồng minh} {act|tấn công} {foe|1 quái thú địch}"],
   "hoi-sinh-quai-thu": ["{act|Hồi sinh} {ally|1 quái thú đã chết của cả 2 phe} và {act|lao ra chặn đòn}"],
   "mua-ma-thuat": ["{act|Giải trừ} mọi trạng thái bất lợi và {act|hồi} {sheet-hp|3 máu} cho tất cả đồng minh", "{act|Gây} {mute|ẩm} cho tất cả {foe|kẻ địch}"],
+  "hac-thuat-cong-kich": ["{act|Khắc} {spell|ấn chú} lên {foe|1 quái thú địch}", "Và {act|dùng} {spell|Quả cầu bóng tối} của {ally|1 Phù Thuỷ Áo Đen} lên đúng quái thú đó"], // Claude viết 12/12, chờ duyệt
   "linh-the": ["{act|Dùng} linh hồn {ally|1 quái thú đồng minh}, {act|gây} 5 sát thương chuẩn lên {foe|1 quái thú địch}"], // chủ game đã duyệt 08/12
   "giao-keo-voi-ac-quy": ["{act|Hy sinh} 1 {ally|quái thú đồng minh} để {act|rút} 2 lá bài"], // Claude đề xuất 08/12, chủ game đã duyệt 08/12.
   "bay-thu": ["{act|Tiêu diệt} quái thú địch máu dưới 4 khi nó {act|được triệu hồi} hoặc {act|tấn công}"],

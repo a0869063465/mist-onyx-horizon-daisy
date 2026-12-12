@@ -384,6 +384,8 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
         return ["Khi người chơi bị tấn công, triệu hồi Phù Thuỷ Áo Đen và dùng Quả cầu bóng tối lên kẻ tấn công", "Phù Thuỷ Áo Đen ở mộ: lấy nó lại lên tay"];
       case "hoi-sinh-quai-thu":
         return ["Hồi sinh quái thú đã chết của cả 2 phe", "Lao ra chặn đòn đánh, ở lại 2 lượt (phép chậm: 3 lượt)"];
+      case "hac-thuat-cong-kich":
+        return ["Khắc ấn chú lên 1 quái thú địch", "Và dùng Quả cầu bóng tối của 1 Phù Thuỷ Áo Đen lên đúng quái thú đó"]; // Claude viết 12/12, chờ duyệt
       case "linh-the":
         // Chủ game đã duyệt 08/12.
         return ["Dùng linh hồn của 1 quái thú đồng minh", "Gây 5 sát thương chuẩn lên 1 quái thú địch"];
