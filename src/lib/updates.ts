@@ -1423,6 +1423,7 @@ export const PENDING_NOTES: string[] = [
   "Sửa lỗi: Tủ ma thuật tử thần không còn sáng và không còn nút dùng khi đối thủ không có quái thú nào hợp lệ để đổi chỗ (quái đang tung đòn không tính).",
   "Sửa lỗi: kỹ năng hoặc phép bị Hấp thụ ma pháp nuốt thì không còn chạy hiệu ứng lên mục tiêu. Kỹ năng bị Lá chắn phản đòn phản thì hiệu ứng chỉ hiện ở nơi đòn thật sự trúng, không còn hiện lên quái bị nhắm ban đầu.",
   "Sửa lỗi: quái mới vào đúng ô của quái vừa bị hạ (hồi sinh, triệu hồi, tách…) chỉ hiện sau khi hiệu ứng tiêu diệt chạy xong, không còn hiện chồng lên nhau.",
+  "Máy và người chơi chỉ được đi tiếp sau khi hiệu ứng của hành động trước chạy xong (đòn tông, tiêu diệt, loé nội tại, đổi chỗ, Tủ ma thuật tử thần…), không còn hành động chồng lên hiệu ứng đang chạy.",
 ];
 
 function remarkOf(notes: string[]) {

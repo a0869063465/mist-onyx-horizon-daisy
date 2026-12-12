@@ -2383,6 +2383,27 @@ function PlayPage() {
   const [scene, setScene] = useState<{ win: boolean; at: { x: number; y: number }; tone: "red" | "blue" } | null>(null);
   const [tutView, setTutView] = useState<TutView | null>(null);
   const [busy, setBusy] = useState(false);
+  // Chủ game 12/12: hiệu ứng của hành động trước phải chạy xong thì máy và người chơi mới được đi tiếp. `holdBusy(ms)` giữ cổng
+  // `busy` tới hết hiệu ứng (tối đa `cap` ms để không kẹt trận); `releaseBusy()` mở lại ngay khi hiệu ứng báo xong.
+  const busyUntil = useRef(0);
+  const busyTimer = useRef(0);
+  function holdBusy(ms: number, cap = 2500) {
+    if (ms <= 0) return;
+    const until = Date.now() + Math.min(ms, cap);
+    if (until <= busyUntil.current) return;
+    busyUntil.current = until;
+    setBusy(true);
+    window.clearTimeout(busyTimer.current);
+    busyTimer.current = window.setTimeout(() => {
+      busyUntil.current = 0;
+      setBusy(false);
+    }, until - Date.now());
+  }
+  function releaseBusy() {
+    window.clearTimeout(busyTimer.current);
+    busyUntil.current = 0;
+    setBusy(false);
+  }
   const [hand, setHand] = useState<"reserve" | "spell">("reserve");
   const [inspect, setInspect] = useState<Inspect | null>(null);
   const [strike, setStrike] = useState<Strike | null>(null);
@@ -3281,6 +3302,7 @@ function PlayPage() {
               const y = mid.y + (far.y - mid.y) * Math.cos(th) + sign * n.y * bow * Math.sin(th);
               return { translate: `${x - own.x}px ${y - own.y}px`, offset: t };
             });
+          holdBusy(780);
           play(elI, ring(ci, cj, 1), 760, "linear");
           play(elJ, ring(cj, ci, -1), 760, "linear");
         } else if (!now.some((mon, k) => k !== i && mon && oldMon && mon.uid === oldMon.uid) && !was.some((mon) => mon?.uid === newMon.uid)) {
@@ -3313,7 +3335,10 @@ function PlayPage() {
         const rect = el.getBoundingClientRect();
         return [{ rect: { left: rect.left - frame.left, top: rect.top - frame.top, width: rect.width, height: rect.height }, ghost: unitEl(row.uid) }];
       });
-      if (spots.length) setBoxShow({ key: box.seq, host, spots });
+      if (spots.length) {
+        setBoxShow({ key: box.seq, host, spots });
+        holdBusy(4500, 5000);
+      }
       return;
     }
     const was = before.box?.pair ?? [];
@@ -5320,6 +5345,15 @@ function PlayPage() {
         }
       }
     } else setLaserHp((cur) => (Object.keys(cur).length ? {} : cur));
+    // Giữ cổng máy và người chơi tới khi hiệu ứng của hành động này chạy xong (chủ game 12/12: không gối lên nhau).
+    if (!quiet && !tutorial) {
+      const fallsMs = shown?.falls?.length ? pre + Math.max(0, wait) + SHATTER_MS : 0;
+      const strikeMs = landing ? lead + LAND_MS + (boomIds.has(landing.uid) ? BOOM_PEAK_MS : 0) : 0;
+      const castMs = cannon ? CANNON_MS : rouse ? (rouse.orb ? ORB_MS : ROUSE_MS) : veilOrb ? ORB_FLY_MS : 0;
+      const flareMs = passiveFlare.length ? FLARE_MS + flareLag : 0;
+      const gazeMs = gazeShot ? GAZE_WINDUP + LASER_MS : 0;
+      holdBusy(Math.max(fallsMs, castMs + strikeMs, flareMs, gazeMs));
+    }
     if (!shown) return;
     const token = wave.current + 1;
     wave.current = token;
@@ -6420,8 +6454,7 @@ function PlayPage() {
     setChronoAsk(null);
     setChronoWarn(null);
     setChronoSpin(null);
-    setBusy(true);
-    window.setTimeout(() => setBusy(false), 180);
+    holdBusy(180);
     setDuel(next);
     const seat = netRef.current;
     if (local || duel.mode !== "net" || !seat) return;
@@ -10863,7 +10896,7 @@ function PlayPage() {
           />
         ) : null}
         {swapGhost ? <SwapGhost key={swapGhost.key} ghost={swapGhost} onDone={() => setSwapGhost(null)} /> : null}
-        {boxShow ? <BoxFx key={boxShow.key} host={boxShow.host} spots={boxShow.spots} onDone={() => setBoxShow(null)} /> : null}
+        {boxShow ? <BoxFx key={boxShow.key} host={boxShow.host} spots={boxShow.spots} onDone={() => { setBoxShow(null); releaseBusy(); }} /> : null}
         {riteAsk && you.hand[riteAsk.index] === RITE_CARD && riteDeadFor(duel, viewer).length > 1 ? (
           <PickPanel
             key={`rite:${riteAsk.index}`}
