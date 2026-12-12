@@ -5,6 +5,7 @@ import {
   GATE_CARD,
   FAKE_SPELLS,
   KNIFE_CARD,
+  WAVE_CARD,
   HEX_CARD,
   HOOF_CARD,
   HOOF_FAST,
@@ -6943,7 +6944,7 @@ function passResponseCore(state: Duel): Duel {
     const released = releaseGuardMark(resolved, target);
     const foeSide = (1 - ownerSide) as Side;
     const aimedFoe = Boolean(pending.target && state.players[foeSide].field.some((mon) => mon?.uid === pending.target));
-    const pressed = aimedFoe || pending.cardId === "sam-set-tan-the" ? pressTide(released, foeSide) : released;
+    const pressed = aimedFoe || pending.cardId === "sam-set-tan-the" || pending.cardId === WAVE_CARD ? pressTide(released, foeSide) : released;
     return pressed.turn === ownerSide && !pressed.counterAsk ? { ...pressed, turn: state.turn } : pressed;
   }
   if (pending.kind === "face") {
@@ -9999,6 +10000,16 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     if (!picked) return note(state, "Chọn một quái đối thủ.");
     spellSource = picked.uid;
   }
+  // Sóng ma pháp lan tỏa (chủ game 12/12): chọn 1 Phù Thuỷ Áo Đen đồng minh còn hành động được; nó giữ trong `source`.
+  if (card.id === WAVE_CARD && !replay) {
+    const picks = waveMages(state, side);
+    const picked = sourceUid && picks.includes(sourceUid) ? sourceUid : targetUid && picks.includes(targetUid) ? targetUid : picks.length === 1 ? picks[0]! : null;
+    if (!picks.length) return note(state, "Sóng ma pháp lan tỏa cần 1 Phù Thuỷ Áo Đen của bạn còn hành động được trên sân.");
+    if (!state.players[foe].field.some((mon) => mon && mon.hp > 0)) return note(state, "Đối thủ không có quái thú trên sân.");
+    if (!picked) return note(state, "Chọn 1 Phù Thuỷ Áo Đen.");
+    spellSource = picked;
+    targetUid = null;
+  }
   // Mùi máu (chủ game 08/12): phép phản ứng, nhắm 1 quái địch; giữ mục tiêu gốc như Ngàn lưỡi dao.
   if (card.id === SCENT_CARD && !replay) {
     if (!targetUid || !scentPicks(state, side).includes(targetUid)) return note(state, "Chọn một quái đối thủ.");
@@ -10086,6 +10097,11 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     const dropped = dropHandCard(paid, handIndex);
     const buried = { ...dropped, spent: [...(dropped.spent ?? paid.spent ?? []), card.id] };
     next = pingStars(patch(state, side, buried), side, before, buried.stars);
+    if (card.id === WAVE_CARD && spellSource) {
+      // Phù Thuỷ Áo Đen được chọn tính như đã hành động ngay lúc thi triển: không tấn công được trong lượt này.
+      const mine = next.players[side];
+      next = patch(next, side, { ...mine, field: mine.field.map((mon) => (mon?.uid === spellSource ? { ...mon, dim: true } : mon)) as Player["field"] });
+    }
     const burst = new Set(["mua-ma-thuat", "hap-thu-ma-phap", "vong-xoay-bao-ho", "thu-hoi-quai-thu", PRISM_CARD, PHOENIX_CARD]);
     if (card.id === RUSH_CARD) {
       const pick = duoParse(sourceUid)[0] ?? null;
@@ -10177,6 +10193,10 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
   }
   if (card.id === SCENT_CARD) {
     const done = castScent(next, side, replay ? sourceUid : spellSource);
+    return done.step === "respond" ? keep(done) : done;
+  }
+  if (card.id === WAVE_CARD) {
+    const done = castWave(next, side, sourceUid);
     return done.step === "respond" ? keep(done) : done;
   }
   if (card.id === KNIFE_CARD) {
@@ -16006,7 +16026,7 @@ export function sureWaiting(state: Duel): boolean {
  * Chỉ dùng khi Phù Thuỷ Áo Đen của chủ lá còn sống trên sân (choáng, khoá, Giải giới, ẩn mình vẫn tính). Nhà ảo
  * thuật rời sân thì mọi Ngàn đao trên tay bị xé (bỏ vào mộ, như bỏ bài của Sangan): `tearKnives` trong `patch`.
  */
-export { KNIFE_CARD };
+export { KNIFE_CARD, WAVE_CARD };
 const KNIFE_DAMAGE = 6;
 function knifeMage(state: Duel, side: Side): boolean {
   return mageAlive(state.players[side]);
@@ -16052,6 +16072,55 @@ function castKnife(state: Duel, aim: string | null): Duel {
   const field = owner.field.map((mon) => (mon?.uid === victim.uid ? trueDamage(mon, KNIFE_DAMAGE, owner.field) : mon)) as Player["field"];
   const name = shadeHidden(victim) ? "quái thú ẩn mình" : cardOf(victim).name;
   return note(patch(state, where, dropDead({ ...owner, field })), `Ngàn lưỡi dao gây ${bits} sát thương chuẩn lên ${name}.`, "spell");
+}
+
+/**
+ * Sóng ma pháp lan tỏa (chủ game 12/12): lá ngoài bộ do Hắc pháp sư tạo, phép chậm 1 mana. Chọn 1 Phù Thuỷ Áo Đen đồng minh
+ * (tính là 1 hành động, xám ngay lúc thi triển). Lúc nổ: khắc thêm 2 ấn chú hắc thuật (nội tại Hắc pháp sư đã khắc 1 lúc thi triển,
+ * nên tổng 3 ấn lên 3 quái mạnh nhất; thiếu quái thì bỏ vì ấn không cộng dồn), rồi mọi quái địch nhận sát thương phép bóng tối
+ * bằng 50% sát thương của Quả cầu bóng tối (làm tròn như cũ: 5 → 3, quái có ấn 160% → 5). Không đánh người chơi địch.
+ * Thủ phép chặn hết thì thủ phép quái đó về 0 trong 5 lượt như Quả cầu bóng tối (quả cầu diện rộng).
+ */
+const WAVE_RUNES = 2;
+const WAVE_RATE = 0.5;
+export function waveMages(state: Duel, side: Side): string[] {
+  return state.players[side].field.flatMap((mon) =>
+    mon && mon.cardId === DARK_MAGE && mon.hp > 0 && mon.abroad === undefined && !mon.capped && !mon.dim && mon.stun === 0 && !disarmed(mon) && !hexLocked(mon) ? [mon.uid] : [],
+  );
+}
+/** Sóng ma pháp lan tỏa dùng được ngay: có Phù Thuỷ Áo Đen hành động được và đối thủ còn quái. */
+export function waveReady(state: Duel, side: Side): boolean {
+  return waveMages(state, side).length > 0 && state.players[(1 - side) as Side].field.some((mon) => mon && mon.hp > 0);
+}
+function castWave(state: Duel, side: Side, uid: string | null): Duel {
+  const foe = (1 - side) as Side;
+  const mage = uid ? state.players[side].field.find((mon) => mon?.uid === uid && mon.cardId === DARK_MAGE && mon.hp > 0) ?? null : null;
+  if (!mage) return note(state, "Sóng ma pháp lan tỏa không còn Phù Thuỷ Áo Đen để kích hoạt.", "spell");
+  let next = state;
+  for (let i = 0; i < WAVE_RUNES; i += 1) next = stampRune(next, foe);
+  const amount = Math.round(orbAmount(mage) * WAVE_RATE);
+  const zeroTurns = grabNums(skillText(DARK_MAGE), /thủ phép[^.\n]*về 0 trong\s*(\d+)\s*lượt/gi)[0] ?? 5;
+  const them = next.players[foe];
+  const gross = outgoing(mage, amount + charmDamage);
+  const rows: Array<{ name: string; bits: string }> = [];
+  const zeroed: string[] = [];
+  const field = them.field.map((mon) => {
+    if (!mon || mon.hp <= 0) return mon;
+    const walled = gross > 0 && liveMdef(mon, them.field) >= gross && !aegisWould(mon);
+    const dealt = spellLanded(mon, amount, them.field, mage);
+    let hit = damageSpell(mon, amount, them.field, mage);
+    const name = shadeHidden(mon) ? "quái thú ẩn mình" : cardOf(mon).name;
+    if (walled && hit.hp > 0) {
+      hit = { ...hit, nullMdef: zeroTurns };
+      zeroed.push(name);
+    }
+    rows.push({ name, bits: `${dealt} sát thương phép` });
+    return hit;
+  }) as Player["field"];
+  next = patch(next, foe, settleCocoon(dropDead({ ...them, field })));
+  const tail = zeroed.length ? `Thủ phép của ${zeroed.join(", ")} về 0 trong ${zeroTurns} lượt.` : "";
+  const line = aimNotice("Sóng ma pháp lan tỏa", rows, tail) ?? `Sóng ma pháp lan tỏa gây ${rows[0]?.bits ?? "0 sát thương phép"} lên ${rows[0]?.name ?? "quái thú địch"}.${tail ? ` ${tail}` : ""}`;
+  return checkWinner(note(next, line, "spell"));
 }
 
 /**
@@ -20165,7 +20234,7 @@ function gateTick(state: Duel): Duel {
  */
 export const MAGE_TURNS = 2;
 export const MAGE_HAND = 2;
-const MAGE_POOL = ["hop-ma-thuat", "ong-ma-phap", "ngan-dao", "hac-thuat-cong-kich", HEX_CARD, "mu-ma-phap", "bi-kip-ma-thuat", "linh-hon-bat-diet"];
+const MAGE_POOL = ["hop-ma-thuat", "ong-ma-phap", "ngan-dao", WAVE_CARD, "hac-thuat-cong-kich", HEX_CARD, "mu-ma-phap", "bi-kip-ma-thuat", "linh-hon-bat-diet"];
 
 function magePool(): string[] {
   return MAGE_POOL.filter((id) => Boolean(spellCard(id)));
