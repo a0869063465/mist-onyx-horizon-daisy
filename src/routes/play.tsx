@@ -1,4 +1,5 @@
 import { EnvField, hasEnvField } from "@/components/game/env-field";
+import { initFrameLog } from "@/lib/frame-log";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { KeywordRow } from "@/components/game/keyword-row";
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
@@ -2509,6 +2510,10 @@ function PlayPage() {
   const [testKind, setTestKind] = useState<"monster" | "spell">("monster");
   const [testFind, setTestFind] = useState("");
   const [sound, setSoundOn] = useState(true);
+  // Ghi lúc game giật: nếu chủ game đã bật trong Cài đặt trận thì bắt đầu ghi ngay khi vào trận.
+  useEffect(() => {
+    initFrameLog();
+  }, []);
   const [drag, setDrag] = useState<Drag | null>(null);
   // Kéo mượt: toạ độ ngón tay chỉ nằm trong ref, cái bóng kéo dời thẳng bằng DOM; React chỉ vẽ lại khi bắt đầu/kết thúc kéo hoặc ô hút đổi.
   const dragPos = useRef({ x: 0, y: 0 });

@@ -1429,6 +1429,7 @@ export const PENDING_NOTES: string[] = [
   "Sửa lỗi: quái mới vào đúng ô của quái vừa bị hạ (hồi sinh, triệu hồi, tách…) chỉ hiện sau khi hiệu ứng tiêu diệt chạy xong, không còn hiện chồng lên nhau.",
   "Máy và người chơi chỉ được đi tiếp sau khi hiệu ứng của hành động trước chạy xong (đòn tông, tiêu diệt, loé nội tại, đổi chỗ, Tủ ma thuật tử thần…), không còn hành động chồng lên hiệu ứng đang chạy.",
   "Bể sáng chuyển lượt nhẹ máy hơn: ít điểm ảnh vẽ hơn và tạm đứng yên lúc đang kéo lá, hình trông như cũ.",
+  "Cài đặt trong trận có mục Ghi lúc game giật (mặc định tắt): bật lên thì game ghi lại các lúc khựng, bấm Sao chép báo cáo để gửi cho nhà phát triển.",
 ];
 
 function remarkOf(notes: string[]) {
