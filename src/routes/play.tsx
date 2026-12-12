@@ -5393,6 +5393,20 @@ function PlayPage() {
           window.setTimeout(() => setSpawnHold((now) => now.filter((uid) => !born.includes(uid))), fadeAt + SHATTER_MS + 150);
         }
       }
+      // Chủ game 12/12: quái mới (hồi sinh, triệu hồi, tách…) vào đúng ô của quái vừa bị hạ thì chỉ hiện sau khi hiệu ứng tiêu diệt chạy xong,
+      // không gối lên nhau. Cùng cách giữ của Cấp số nhân ở trên (`spawnHold`), áp cho mọi quái mới đứng ở ô có quái chết.
+      {
+        const known = new Set(prev.players.flatMap((player) => player.field.map((mon) => mon?.uid)));
+        const fresh = shown.falls.flatMap((fall) => {
+          const mon = duel.players[fall.side].field[fall.index];
+          return mon && !known.has(mon.uid) ? [mon.uid] : [];
+        });
+        if (fresh.length) {
+          const fadeAt = Math.max(beamed.length ? LASER_MS + (gazeShot ? pre : 0) : 0, rest.length ? pre + Math.max(0, wait) + Math.max(0, ...rest.map((fall) => fall.hold ?? 0)) : 0);
+          setSpawnHold((now) => [...now, ...fresh.filter((uid) => !now.includes(uid))]);
+          window.setTimeout(() => setSpawnHold((now) => now.filter((uid) => !fresh.includes(uid))), fadeAt + SHATTER_MS + 150);
+        }
+      }
     }
     if (shown.burst) {
       const flare = shown.burst;

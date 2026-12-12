@@ -1422,6 +1422,7 @@ export const PENDING_NOTES: string[] = [
   "Sửa lỗi: số sao in trên lá Triệu hồi ác ma giờ giảm thật theo khế ước (ký một lần giảm 1 sao). Khi người chơi đủ sao thì khế ước mới mất.",
   "Sửa lỗi: Tủ ma thuật tử thần không còn sáng và không còn nút dùng khi đối thủ không có quái thú nào hợp lệ để đổi chỗ (quái đang tung đòn không tính).",
   "Sửa lỗi: kỹ năng hoặc phép bị Hấp thụ ma pháp nuốt thì không còn chạy hiệu ứng lên mục tiêu. Kỹ năng bị Lá chắn phản đòn phản thì hiệu ứng chỉ hiện ở nơi đòn thật sự trúng, không còn hiện lên quái bị nhắm ban đầu.",
+  "Sửa lỗi: quái mới vào đúng ô của quái vừa bị hạ (hồi sinh, triệu hồi, tách…) chỉ hiện sau khi hiệu ứng tiêu diệt chạy xong, không còn hiện chồng lên nhau.",
 ];
 
 function remarkOf(notes: string[]) {
