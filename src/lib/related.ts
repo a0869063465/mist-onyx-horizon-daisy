@@ -1,4 +1,5 @@
 import { EVOLUTIONS } from "./strategies.ts";
+import { SPELL_FORMS } from "./catalog.ts";
 
 /**
  * Lá liên quan (owner, 19/10): the cards of one evolution or fusion family, shown together in the 3D fan when the
@@ -12,21 +13,18 @@ const EXTRA_AFTER: Record<string, string[]> = {
   "nha-ao-thuat-bong-toi": ["ngan-dao", "hac-thuat-ma-tran", "linh-hon-bat-diet", "ong-ma-phap"],
 };
 
-function families(): string[][] {
-  const groups: Array<{ needs: string[]; results: string[] }> = [];
+/** Nhóm riêng của một lá (chủ game 12/12): mỗi lá chỉ thấy các lá cùng một dòng tiến hoá/dung hợp với nó, không gộp cả họ. */
+function ownGroup(id: string): string[] {
+  const ids: string[] = [];
+  const add = (card: string) => {
+    if (!ids.includes(card)) ids.push(card);
+  };
   for (const row of EVOLUTIONS) {
-    const ids = [...row.needs, row.result];
-    const hits = groups.filter((group) => ids.some((id) => group.needs.includes(id) || group.results.includes(id)));
-    const merged = { needs: hits.flatMap((group) => group.needs), results: hits.flatMap((group) => group.results) };
-    for (const id of row.needs) if (!merged.needs.includes(id) && !merged.results.includes(id)) merged.needs.push(id);
-    if (!merged.results.includes(row.result) && !merged.needs.includes(row.result)) merged.results.push(row.result);
-    for (const group of hits) groups.splice(groups.indexOf(group), 1);
-    groups.push(merged);
+    if (row.result !== id && !row.needs.includes(id)) continue;
+    for (const card of [...row.needs, row.result]) add(card);
   }
-  const out = groups.map((group) => [...group.needs, ...group.results].flatMap((id) => [id, ...(EXTRA_AFTER[id] ?? [])]));
-  // Lá chủ chưa thuộc họ tiến hoá nào: tự lập nhóm riêng với các lá nó tạo.
-  for (const [lead, after] of Object.entries(EXTRA_AFTER)) if (!out.some((group) => group.includes(lead))) out.push([lead, ...after]);
-  return out;
+  if (!ids.length) return [];
+  return ids.flatMap((card) => [card, ...(EXTRA_AFTER[card] ?? [])]);
 }
 
 /** Nhóm thêm theo chủ game (01/12): lá quái cùng các lá phép sinh ra từ nó. */
@@ -35,28 +33,21 @@ const EXTRA_GROUPS: string[][] = [
   ["long-than-hoan", "robot-mini", "long-than-bach-ho", "long-than-cuong-quyen", "long-than-transform", "long-than-phuong-hoang", "long-than-nguyet-quang", "long-than-kiem-vuong", "long-than-huy-su"],
 ];
 
-function withExtras(base: string[][]): string[][] {
-  const out = base.map((group) => [...group]);
-  for (const extra of EXTRA_GROUPS) {
-    const at = out.find((group) => extra.some((id) => group.includes(id)));
-    if (!at) {
-      out.push([...extra]);
-      continue;
-    }
-    for (const id of extra) if (!at.includes(id)) at.push(id);
-  }
-  return out;
-}
-
-const FAMILIES = withExtras(families());
-
 /** The family of a card, itself included, or an empty list when it has none. */
 export function relatedCards(id: string): string[] {
-  return FAMILIES.find((family) => family.includes(id)) ?? [];
+  const hub = EXTRA_GROUPS.find((group) => group.includes(id));
+  if (hub) return hub;
+  const lead = spellMaker(id);
+  const base = lead ?? id;
+  const own = ownGroup(base);
+  if (own.length) return own;
+  const after = EXTRA_AFTER[base];
+  return after ? [base, ...after] : [];
 }
 
 /** Lá chủ tạo ra lá phép ngoài bộ này, hoặc undefined (chủ game 12/12: có lá chủ thì lá phép ngoài bộ có trong bộ sưu tập). */
 export function spellMaker(id: string): string | undefined {
   for (const [lead, after] of Object.entries(EXTRA_AFTER)) if (after.includes(id)) return lead;
+  for (const group of EXTRA_GROUPS) if (group.includes(id) && SPELL_FORMS.some((card) => card.id === id)) return group[0];
   return undefined;
 }
