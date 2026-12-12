@@ -1149,6 +1149,9 @@ function attackLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x
   const toward = (point: { x: number; y: number }, travel: number) => ({ x: ((point.x - from.x) * travel * 100) / home.w, y: ((point.y - from.y) * travel * 100) / home.h });
   const blocker = prev.hold?.blocker ?? null;
   const struck = pending.kind === "melee" ? (blocker ?? pending.defender) : blocker;
+  // Chủ game 12/12: đòn chỉ bị đổi hướng giữa chừng (Hoán đổi, Tủ ma thuật… dựng `pending` mới cùng kẻ đánh) thì chưa tới đích: chưa có cú tông,
+  // cú tông chỉ chạy một lần lúc đòn thật sự giải quyết xong.
+  const stillAiming = Boolean(next.pending && (next.pending.kind === "melee" || next.pending.kind === "face") && next.pending.attacker === pending.attacker);
   if (struck) {
     const where = seatOf(prev, struck);
     const before = fieldMon(prev, struck);
@@ -1162,7 +1165,7 @@ function attackLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x
     const hurt = !after || after.hp !== before.hp || fieldMon(next, attacker.uid)?.hp !== attacker.hp || Boolean(before.aegis && !after.aegis) || Boolean(before.holy || after.holy);
     // Chủ game 05/12: đòn đã đánh mà bị thủ, thủ phép, lá chắn hay khiên phép chặn hết (0 sát thương, máu không đổi) vẫn lao vào và va chạm.
     // Đòn bị huỷ giữa chừng không ghi dòng thông báo (`fx` đứng yên) nên vẫn không chiếu.
-    if (!hurt && !forced && next.fx === prev.fx) return null;
+    if (!hurt && !forced && (next.fx === prev.fx || stillAiming)) return null;
     const box = SLOT_BOX[screenSide(where.side, viewer)][where.index];
     const target = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
     const at = { x: from.x + (target.x - from.x) * 0.8, y: from.y + (target.y - from.y) * 0.8 };
@@ -1170,7 +1173,7 @@ function attackLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x
     const ang = Math.atan2((target.y - from.y) / boardAspect(), target.x - from.x);
     return { kind: "clash", uid: attacker.uid, thrust: toward(target, 0.76), at, target, ang };
   }
-  if (!forced && next.players[foe].hp >= prev.players[foe].hp && next.fx === prev.fx) return null;
+  if (!forced && next.players[foe].hp >= prev.players[foe].hp && (next.fx === prev.fx || stillAiming)) return null;
   const top = screenSide(foe, viewer) === 1;
   const orb = top ? marks.foeHp : marks.youHp;
   const row = SLOT_BOX[screenSide(foe, viewer)];

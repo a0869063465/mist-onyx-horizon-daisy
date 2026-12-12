@@ -1428,6 +1428,7 @@ export const PENDING_NOTES: string[] = [
   "Sửa lỗi: kỹ năng hoặc phép bị Hấp thụ ma pháp nuốt thì không còn chạy hiệu ứng lên mục tiêu. Kỹ năng bị Lá chắn phản đòn phản thì hiệu ứng chỉ hiện ở nơi đòn thật sự trúng, không còn hiện lên quái bị nhắm ban đầu.",
   "Sửa lỗi: quái mới vào đúng ô của quái vừa bị hạ (hồi sinh, triệu hồi, tách…) chỉ hiện sau khi hiệu ứng tiêu diệt chạy xong, không còn hiện chồng lên nhau.",
   "Máy và người chơi chỉ được đi tiếp sau khi hiệu ứng của hành động trước chạy xong (đòn tông, tiêu diệt, loé nội tại, đổi chỗ, Tủ ma thuật tử thần…), không còn hành động chồng lên hiệu ứng đang chạy.",
+  "Sửa lỗi: khi đối thủ dùng Hoán đổi lên quái đang bị bạn đánh, quái của bạn không còn tông một cú vô ích trước khi đổi chỗ. Cú tông chỉ chạy một lần, vào đúng quái bị đánh thật sự sau khi hoán đổi xong.",
 ];
 
 function remarkOf(notes: string[]) {
