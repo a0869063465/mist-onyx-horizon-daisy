@@ -1420,6 +1420,7 @@ export const PENDING_NOTES: string[] = [
   "Mana mộ cần để lên sao đổi thành 1, 3, 4, 4, 4, 4, 4 (sao 2 cần 3, sao 3 cần 4), đủ 7 sao là tối đa.",
   "Kho bài: bấm Quái thú thì chỉ hiện quái, bấm Phép thì chỉ hiện phép, giống Build deck. Sắp xếp Thông thường đi từ quái ít sao và phép ít mana đến nhiều.",
   "Sửa lỗi: số sao in trên lá Triệu hồi ác ma giờ giảm thật theo khế ước (ký một lần giảm 1 sao). Khi người chơi đủ sao thì khế ước mới mất.",
+  "Sửa lỗi: Tủ ma thuật tử thần không còn sáng và không còn nút dùng khi đối thủ không có quái thú nào hợp lệ để đổi chỗ (quái đang tung đòn không tính).",
 ];
 
 function remarkOf(notes: string[]) {

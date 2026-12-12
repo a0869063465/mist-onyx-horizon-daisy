@@ -1724,7 +1724,9 @@ function answerPayoff(id: string, duel: Duel, viewer: Side) {
   if (id === "phuc-kich") {
     return duel.players[viewer].field.some((unit) => unit && unit.stun === 0 && (unit.chain ?? 0) === 0 && unit.cardId !== "chan-ken" && unit.cardId !== "ken-ngai");
   }
-  if (id === "ngan-chan-phong-ngu" || id === "hop-ma-thuat") return foeAlive(duel, viewer);
+  // Chủ game 12/12: Tủ ma thuật tử thần cần ít nhất một quái đối thủ hợp lệ để đổi chỗ (quái đang tung đòn không tính).
+  if (id === "hop-ma-thuat") return foeAlive(duel, viewer) && boxFoes(duel, viewer).length > 0;
+  if (id === "ngan-chan-phong-ngu") return foeAlive(duel, viewer);
   return true;
 }
 
