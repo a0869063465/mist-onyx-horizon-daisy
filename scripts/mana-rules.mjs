@@ -1,5 +1,5 @@
 // Mana mới (chủ game 07/12): mỗi lượt chung cả hai bên +2 mana, lượt đầu 2, không còn mana thêm cho bên không giữ token;
-// cầu tối đa 3, bình tối đa 2; mana mộ cần cho sao: 1, 4, 5, 4, 4, 4, 4.
+// cầu tối đa 3, bình tối đa 2; mana mộ cần cho sao: 1, 3, 4, 4, 4, 4, 4.
 // Chạy từ thư mục repo: node scripts/mana-rules.mjs
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
@@ -38,8 +38,8 @@ test("Cầu đầy thì dư chảy vào bình, bình tối đa 2", () => {
   s = round(plain(s, 3, 2));
   assert.deepEqual(s.players.map((p) => [p.orb, p.flask]), [[3, 2], [3, 2]], "không vượt 2");
 });
-test("Sao: mana mộ cần 1, 4, 5, 4, 4, 4, 4", () => {
-  assert.deepEqual(D.STAR_COST, [1, 4, 5, 4, 4, 4, 4]);
+test("Sao: mana mộ cần 1, 3, 4, 4, 4, 4, 4", () => {
+  assert.deepEqual(D.STAR_COST, [1, 3, 4, 4, 4, 4, 4]);
 });
 // Giải phóng ma lực mới (chủ game 10/12): hỏi khi cầu 3 + bình từ 1, hỏi cả lúc bấm chuyển lượt khi tổng 4–5,
 // giải phóng giữ 2 trên cầu, phần dư (cả bình) xuống mộ mana, không còn giới hạn 1 lần mỗi trận.

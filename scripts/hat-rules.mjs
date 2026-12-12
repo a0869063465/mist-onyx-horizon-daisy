@@ -61,6 +61,15 @@ test("Đánh thường nhắm quái: dùng được, quái bị nhắm chọn s�
   assert.ok(!c.players[1].hand.includes(HAT), "lá đã dùng");
 });
 
+test("Skill gây sát thương đơn mục tiêu nhắm quái: dùng được (chủ game 11/12)", () => {
+  let s = board({ 0: ["rong-con"] }, { 0: ["may-chem", { hp: 6, maxHp: 6 }] });
+  s = give(s, 1, [HAT]);
+  s = D.declareSkill(s, at(s, 0, 0).uid, at(s, 1, 0).uid, 0);
+  assert.equal(s.pending?.kind, "beam", s.live);
+  assert.equal(D.hatReady(s, 1), true, "Mũ ảo thuật dùng được với skill đơn mục tiêu");
+  assert.equal(cast(s).hatAsk?.locked, at(s, 1, 0).uid);
+});
+
 test("Không chọn thêm: 3 mũ trống; mũ trống vào ô cũ chịu đòn thì mũ mất, quái không mất máu", () => {
   const s = swing();
   const target = at(s, 1, 0).uid;

@@ -3,6 +3,8 @@ import { chipLabel, MONSTER_CHIPS } from "@/lib/card-edits";
 import { parseCopy } from "@/lib/copy-mark";
 import { FUSIONS } from "@/lib/fusion";
 import { tr, useLang } from "@/lib/i18n";
+import { addRoleInk } from "@/components/game/role-ink";
+import { addSheetInk } from "@/components/game/sheet-ink";
 
 type Ink = "mon" | "spell" | "skill" | "atk" | "star1" | "star2" | "star3" | "star4" | "hide" | "sys" | "tru" | "phys" | "ward" | "fuse" | "mana" | "mag";
 
@@ -18,7 +20,7 @@ const LABEL_INKS = new Set([
   "mon", "spell", "skill", "atk", "phys", "ward", "tru", "mana", "mag", "hide", "fuse", "star1", "star2", "star3", "star4",
   "sheet-turn", "sheet-blood", "sheet-atk", "sheet-def", "sheet-mdef", "sheet-guard", "sheet-mute", "sheet-hp", "sheet-evo", "sheet-boost", "sheet-clean",
   // Màu vai trò của chữ lá mức 3 (src/lib/card-tags.ts), để dòng tóm tắt mức 1 và 2 tô cùng màu.
-  "turn", "def", "mdef", "hp", "evo", "blood", "clean", "mute", "act", "ally", "place", "foe",
+  "turn", "def", "mdef", "hp", "evo", "blood", "clean", "mute", "act", "ally", "place", "foe", "env", "skname",
 ]);
 
 const NOTICE_RULES: Array<{ text: string; ink: Ink }> = [];
@@ -208,11 +210,11 @@ export function noticeParts(raw: string, system = false, keepLead = false): Arra
   return out;
 }
 
-export function Painted({ text, system = false }: { text: string; system?: boolean }) {
+export function Painted({ text, system = false, roles = false }: { text: string; system?: boolean; /** Mức 2 (bảng tóm tắt đối thủ): tô thêm chỉ số và vai trò, xem role-ink.ts. */ roles?: boolean }) {
   useLang();
   return (
     <>
-      {noticeParts(text, system).map((part, index) =>
+      {(roles ? addRoleInk(addSheetInk(noticeParts(text, system))) : noticeParts(text, system)).map((part, index) =>
         part.ink ? (
           <b key={index} className={`ink-${part.ink}`}>
             {tr(part.text)}

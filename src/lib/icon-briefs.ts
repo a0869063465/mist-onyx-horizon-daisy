@@ -381,7 +381,7 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
         // Dòng của Phượng hoàng cũ (đổi tên 10/12).
         return ["Ban đòn đánh phép cho Long thần", "Và tăng cho nó 4 thủ đến đòn đánh tiếp theo"];
       case "man-che-phu-thuy":
-        return ["Khi người chơi bị tấn công, triệu hồi Nhà ảo thuật bóng tối và dùng Quả cầu bóng tối lên kẻ tấn công", "Nhà ảo thuật ở mộ: lấy nó lại lên tay"];
+        return ["Khi người chơi bị tấn công, triệu hồi Phù Thuỷ Áo Đen và dùng Quả cầu bóng tối lên kẻ tấn công", "Phù Thuỷ Áo Đen ở mộ: lấy nó lại lên tay"];
       case "hoi-sinh-quai-thu":
         return ["Hồi sinh quái thú đã chết của cả 2 phe", "Lao ra chặn đòn đánh, ở lại 2 lượt (phép chậm: 3 lượt)"];
       case "linh-the":

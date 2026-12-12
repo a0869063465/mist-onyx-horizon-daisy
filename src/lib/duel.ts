@@ -7,6 +7,8 @@ import {
   KNIFE_CARD,
   HEX_CARD,
   HOOF_CARD,
+  HOOF_FAST,
+  isHoof,
   isStill,
   monsterCard,
   spellCard,
@@ -96,7 +98,7 @@ export type FieldMon = {
   /** Mùi máu (lá phép, chủ game 08/12): vĩnh viễn 1 sát thương chuẩn mỗi lượt chung, gấp đôi ở lượt chung của đối thủ người dùng
    *  (`from` = bên dùng lá). Còn tới khi chết hoặc bị giải trừ, như Hắc hoả (`scentTick`). */
   scent?: { from: Side };
-  /** Dấu ấn Phép thuật bóng đêm của Nhà ảo thuật bóng tối (chủ game 04/12): `by` = uid quái đánh dấu, `left` = lượt chung còn lại. */
+  /** Dấu ấn Phép thuật bóng đêm của Phù Thuỷ Áo Đen (chủ game 04/12): `by` = uid quái đánh dấu, `left` = lượt chung còn lại. */
   dusk?: { by: string; left: number };
   /** Ấn chú hắc thuật của Hắc pháp sư (chủ game 07/12): dính sát thương phép bóng tối thì chịu 160% rồi mất ấn. */
   rune?: boolean;
@@ -357,7 +359,7 @@ export type Player = {
   /** Dấu ấn của Điểu long nhỏ (chủ game 29/11): số ấn còn trên ô thành của phe này, mỗi ấn kích 1 lần rồi mất. */
   sigils?: number;
   /**
-   * Nghi thức của Nhà ảo thuật bóng tối (chủ game 04/12): Vùng hỗn mang đứng ở ô thành (chỉ hiển thị). `left` đếm 6 → 0 theo lượt chung;
+   * Nghi thức của Phù Thuỷ Áo Đen (chủ game 04/12): Vùng hỗn mang đứng ở ô thành (chỉ hiển thị). `left` đếm 6 → 0 theo lượt chung;
    * 0 = Nhà ảo thuật hỗn mang chờ chọn hàng (`chaosSummon`). `cue`: ở số 1, đối thủ vừa triệu hồi hoặc ra đòn, được hiến tế thêm (`chaosEarly`).
    */
   chaos?: { left: number; cue?: boolean };
@@ -465,7 +467,7 @@ export type Hold = {
   hoof?: { side: Side; target: string; uid: string };
   /** Hồi sinh quái thú (chủ game 26/11): chờ trong chuỗi; chuỗi nổ thì quái từ mộ lên sân `side` và lao ra chặn đòn. */
   revive?: { side: Side; pick: RevivePick };
-  /** Màn che phù thuỷ (chủ game 07/12): chờ trong chuỗi; chuỗi nổ thì Nhà ảo thuật bóng tối lên sân `side` và bắn `foe`. */
+  /** Màn che phù thuỷ (chủ game 07/12): chờ trong chuỗi; chuỗi nổ thì Phù Thuỷ Áo Đen lên sân `side` và bắn `foe`. */
   veil?: { side: Side; foe: string };
   /** Giáp và Vuốt / Roi điện (lá phép Harpie Lady, chủ game 26/11): chờ trong chuỗi; chuỗi nổ thì đòn của `foe` lên `bird` bị huỷ. */
   wile?: { kind: "armor" | "lash"; side: Side; bird: string; foe: string; /** Bản cho mọi quái (không phải lá của Harpie). */ free?: boolean };
@@ -563,6 +565,8 @@ export type Duel = {
   /** Mũ ảo thuật (chủ game 10/12): mũ vừa bị đánh trúng thì mất, quái bên trong hiện ra (`settleHatHits`); giao diện chạy
    *  hiệu ứng mũ bị hạ rồi hiệu ứng triệu hồi trên các quái này. `empty`: mũ trống bị phá (chỉ hiệu ứng mũ bị hạ). */
   hatPop?: { id: number; uids: string[]; empty: string[] } | null;
+  /** Vó ngựa siêu tốc vừa nổ ngay ở lượt chính (không qua chuỗi): cho giao diện dựng cú tông của Gaia. */
+  hoofHit?: { id: number; side: Side; target: string; uid: string } | null;
   /** This match's own id: the rewards of a match are paid once (missions.ts). */
   mid?: string;
   /** Vs Máy: the machine played (machines.ts), for the mission "win against the same machine 3 times". */
@@ -697,7 +701,7 @@ export type Duel = {
 };
 
 /** Mana mộ cần cho từng sao (chủ game 10/12, không cộng dồn): sao 1 cần 1, sao 2–4 cần 5, sao 5–7 cần 4. */
-export const STAR_COST = [1, 4, 5, 4, 4, 4, 4];
+export const STAR_COST = [1, 3, 4, 4, 4, 4, 4];
 
 /** Ghi lại bên `side` vừa xáo bộ bài (hiệu ứng xáo bài). */
 function markShuffle(state: Duel, side: Side): Duel {
@@ -5261,10 +5265,13 @@ export function offerVow(state: Duel, uid: string): Duel {
   const pulled = vowPull({ ...paid, field }, uid);
   const names = pulled.ids.map((id) => monsterCard(id)?.name ?? id);
   const back = names.length ? ` Đưa ${names.join(", ")} về tay.` : "";
-  return note(
-    pingStars(patch(state, side, pulled.player), side, before, paid.stars),
-    `${cardOf(mon).name} hiến tế. Mất hết công và phòng ngự. Không hành động trong ${turns} lượt.${back}`,
-  );
+  // Chủ game 12/12: Gaia băng qua hỗn mang thì mọi lá Vó ngựa trên tay bị xé (vào mộ), công giữ lại mất (`hoofCarry` bỏ ở trên);
+  // từ đó không tạo lá Vó ngựa nữa (đang băng qua `settleHoof` bỏ qua, xong thì thành Chiến binh huyền thoại).
+  const hooves = pulled.player.hand.filter(isHoof).length;
+  const staged = pingStars(patch(state, side, pulled.player), side, before, paid.stars);
+  const torn = hooves ? tearHooves(staged, side, "all") : staged;
+  const rip = hooves ? ` Xé ${hooves} lá ${HOOF_NAME} trên tay.` : "";
+  return note(torn, `${cardOf(mon).name} hiến tế. Mất hết công và phòng ngự. Không hành động trong ${turns} lượt.${back}${rip}`);
 }
 
 /** Hiến tế của Gaia: tốn 0 mana (chủ game 08/12, chữ lá ghi "(0 mana)"). */
@@ -6915,7 +6922,7 @@ function passResponseCore(state: Duel): Duel {
   if (hold.revive) return passResponseCore(reviveLand(state));
   if (hold.veil) return passResponseCore(veilLand(state));
   if (hold.wile) return wileLand(state);
-  if (pending.kind === "spell" && (pending.cardId === DUO_CARD || pending.cardId === RUSH_CARD || pending.cardId === HOOF_CARD)) return { ...state, step: "main", pending: null, hold: null };
+  if (pending.kind === "spell" && (pending.cardId === DUO_CARD || pending.cardId === RUSH_CARD || isHoof(pending.cardId))) return { ...state, step: "main", pending: null, hold: null };
   if (hold.ambush) return ambushStrike(state, hold.ambush.ally, hold.ambush.foe);
   if (hold.trap) return trapSpring(state, hold.trap.uid);
   if (hold.egg) return eggStrike(state, hold.egg.ally, hold.egg.foe);
@@ -9889,7 +9896,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
   if (isDragonCard(card.id)) return castDragon(state, side, handIndex, targetUid);
   if (card.id === REVIVE_CARD) return castRevive(state, side, handIndex, sourceUid ?? targetUid, replay);
   if (card.id === VEIL_CARD) return castVeil(state, side, handIndex, replay);
-  if (card.id === HOOF_CARD) return castHoof(state, side, handIndex, targetUid, sourceUid, replay);
+  if (isHoof(card.id)) return castHoof(state, side, handIndex, targetUid, sourceUid, replay, card.id);
   if (isHeart(card.id)) return castHeart(state, side, handIndex, targetUid, replay, card.id);
   if (card.id === MEMORY_CARD) return castMemory(state, side, handIndex, targetUid, replay);
   if (card.id === EYE_CARD) return castEye(state, side, handIndex, replay);
@@ -9984,10 +9991,10 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     if (!picked) return note(state, "Chọn một quái đối thủ.");
     spellSource = picked.uid;
   }
-  // Ngàn đao (chủ game 07/12): chỉ dùng khi Nhà ảo thuật bóng tối của chủ lá còn sống trên sân; nhắm 1 quái địch, giữ
+  // Ngàn đao (chủ game 07/12): chỉ dùng khi Phù Thuỷ Áo Đen của chủ lá còn sống trên sân; nhắm 1 quái địch, giữ
   // mục tiêu gốc như Huỷ diệt để không ai chặn hay che được.
   if (card.id === KNIFE_CARD && !replay) {
-    if (!knifeMage(state, side)) return note(state, "Ngàn lưỡi dao chỉ dùng được khi Nhà ảo thuật bóng tối của bạn còn trên sân.");
+    if (!knifeMage(state, side)) return note(state, "Ngàn lưỡi dao chỉ dùng được khi Phù Thuỷ Áo Đen của bạn còn trên sân.");
     const picked = targetUid ? state.players[foe].field.find((mon) => mon?.uid === targetUid && mon.hp > 0) ?? null : null;
     if (!picked) return note(state, "Chọn một quái đối thủ.");
     spellSource = picked.uid;
@@ -11199,7 +11206,8 @@ export function hatLocked(state: Duel, side: Side): string | null {
   const aim = eggAim(state, side);
   const pending = state.pending;
   if (!aim || aim.aimed.length !== 1 || !pending) return null;
-  if (pending.kind === "beam" && (pending.extra || (spreadHits(state) ?? []).length > 0)) return null;
+  // Skill đơn mục tiêu vẫn có `spreadHits` = [mục tiêu]; chỉ trúng hơn 1 mới là đòn lan (chủ game 11/12).
+  if (pending.kind === "beam" && (pending.extra || (spreadHits(state) ?? []).length > 1)) return null;
   const uid = aimedId(state);
   const mon = uid ? state.players[side].field.find((unit) => unit?.uid === uid) ?? null : null;
   if (!mon || mon.hp <= 0 || mon.cardId === "mu" || mon.capped || mon.abroad !== undefined) return null;
@@ -14151,7 +14159,7 @@ function castBlaze(state: Duel, side: Side, mon: FieldMon, targetUid: string | n
 }
 
 /**
- * Nhà ảo thuật bóng tối (chủ game 04/12). Quả cầu bóng tối: 1 mana, 5 sát thương phép (số đọc từ chữ lá) lên 1 mục tiêu (quái hoặc người chơi),
+ * Phù Thuỷ Áo Đen (chủ game 04/12). Quả cầu bóng tối: 1 mana, 5 sát thương phép (số đọc từ chữ lá) lên 1 mục tiêu (quái hoặc người chơi),
  * chặn được như skill đơn mục tiêu. Thủ phép chặn hết thì thủ phép quái đó về 0 trong 5 lượt chung. Trúng quái thì chủ của quái chịu thêm
  * đúng lượng sát thương phép đó (người chơi không có thủ phép). Mỗi đợt kỹ năng đánh dấu quái trúng (Phép thuật bóng đêm, 1 dấu, 5 lượt).
  */
@@ -14311,7 +14319,7 @@ function burnOffers(player: Player, tokens: string[]): Player {
   return { ...player, field, reserve: player.reserve.filter((_, index) => !hand.has(index)), spent: [...(player.spent ?? []), ...fromHand] };
 }
 
-/** Nghi thức dùng được: Nhà ảo thuật bóng tối rảnh, chưa có Vùng hỗn mang, đủ 2 quái 1–3 sao (ít nhất 1 quái 1 sao). */
+/** Nghi thức dùng được: Phù Thuỷ Áo Đen rảnh, chưa có Vùng hỗn mang, đủ 2 quái 1–3 sao (ít nhất 1 quái 1 sao). */
 export function chaosRiteReady(state: Duel, uid: string): boolean {
   if (state.step !== "main" || state.winner || state.pending) return false;
   const side = state.turn;
@@ -14324,7 +14332,7 @@ export function chaosRiteReady(state: Duel, uid: string): boolean {
 
 /**
  * Nghi thức (chủ game 04/12): không tốn mana. Hiến tế đúng 2 quái 1–3 sao ở sân hoặc tay (ít nhất 1 quái 1 sao, vào mộ).
- * Nhà ảo thuật bóng tối rời sân (vào mộ), Vùng hỗn mang hiện ở ô thành, đếm 6 lượt chung.
+ * Phù Thuỷ Áo Đen rời sân (vào mộ), Vùng hỗn mang hiện ở ô thành, đếm 6 lượt chung.
  */
 export function chaosRite(state: Duel, uid: string, picks: string[]): Duel {
   const locked = talkLock(state);
@@ -15995,7 +16003,7 @@ export function sureWaiting(state: Duel): boolean {
 
 /**
  * Ngàn đao (chủ game 07/12): lá ngoài bộ, phép chậm 1 mana, gây đúng 6 sát thương chuẩn lên 1 quái địch, không chặn được.
- * Chỉ dùng khi Nhà ảo thuật bóng tối của chủ lá còn sống trên sân (choáng, khoá, Giải giới, ẩn mình vẫn tính). Nhà ảo
+ * Chỉ dùng khi Phù Thuỷ Áo Đen của chủ lá còn sống trên sân (choáng, khoá, Giải giới, ẩn mình vẫn tính). Nhà ảo
  * thuật rời sân thì mọi Ngàn đao trên tay bị xé (bỏ vào mộ, như bỏ bài của Sangan): `tearKnives` trong `patch`.
  */
 export { KNIFE_CARD };
@@ -16006,12 +16014,12 @@ function knifeMage(state: Duel, side: Side): boolean {
 function mageAlive(player: Player): boolean {
   return player.field.some((mon) => mon?.cardId === DARK_MAGE && mon.hp > 0);
 }
-/** Ngàn đao dùng được ngay: có Nhà ảo thuật bóng tối còn sống và đối thủ còn quái để nhắm. */
+/** Ngàn đao dùng được ngay: có Phù Thuỷ Áo Đen còn sống và đối thủ còn quái để nhắm. */
 export function knifeReady(state: Duel, side: Side): boolean {
   return knifeMage(state, side) && state.players[(1 - side) as Side].field.some((mon) => mon && mon.hp > 0);
 }
 /**
- * Xé mọi Ngàn đao trên tay của bên không còn Nhà ảo thuật bóng tối sống trên sân (bỏ vào mộ, hiệu ứng bỏ bài như Sangan).
+ * Xé mọi Ngàn đao trên tay của bên không còn Phù Thuỷ Áo Đen sống trên sân (bỏ vào mộ, hiệu ứng bỏ bài như Sangan).
  * Gọi trong `patch` và cuối mỗi việc (`traced`), vì có đường đổi sân không qua `patch` (Tẩy não, đổi ô).
  */
 function tearKnives(state: Duel): Duel {
@@ -17068,7 +17076,7 @@ function rushLand(state: Duel): Duel {
  *   giữ công hiện tại cho đòn kế trong lượt chung, không xám, và chủ nó nhận 1 lá Vó ngựa phản ứng 1 mana: hành động kế
  *   tiếp của chủ nó không dùng lá đó thì lá bị xé (`settleHoof`).
  */
-export { HOOF_CARD };
+export { HOOF_CARD, HOOF_FAST, isHoof };
 export const GAIA = "ky-si-bong-toi";
 const LEGEND = "chien-binh-huyen-thoai";
 const GAIA_NO_ATTACK = "Hắc ám kỵ sĩ Gaia không tấn công bình thường, chỉ tấn công bằng lá Vó ngựa huỷ diệt.";
@@ -17098,10 +17106,10 @@ export function hoofReady(state: Duel, side: Side): boolean {
   return hoofRiders(state, side).length > 0 && hoofTargets(state, side).length > 0;
 }
 
-function castHoof(state: Duel, side: Side, handIndex: number, targetUid: string | null, sourceUid: string | null, replay: boolean): Duel {
+function castHoof(state: Duel, side: Side, handIndex: number, targetUid: string | null, sourceUid: string | null, replay: boolean, cardId: string = HOOF_CARD): Duel {
   const player = state.players[side];
   if (replay) return patch(state, side, dropHandCard(player, handIndex));
-  const card = spellCard(HOOF_CARD)!;
+  const card = spellCard(cardId)!;
   if (state.hold?.hoof) return note(state, "Đang có Vó ngựa huỷ diệt chờ trong chuỗi.");
   const riders = hoofRiders(state, side);
   if (!riders.length) return note(state, "Không có Hắc ám kỵ sĩ Gaia sẵn sàng tấn công (đã hành động, bị choáng hoặc bị khoá).");
@@ -17120,13 +17128,21 @@ function castHoof(state: Duel, side: Side, handIndex: number, targetUid: string 
   // Dùng lá là Gaia hành động (xám); hạ được địch thì `hoofLand` bỏ xám. Lá phản ứng đang chờ đã được dùng.
   const field = dropped.field.map((mon) => (mon?.uid === rider.uid ? { ...mon, dim: true } : mon)) as Player["field"];
   const buried: Player = { ...dropped, field, spent: [...(dropped.spent ?? []), card.id], hoofNext: undefined };
-  const next = pingStars(patch(state, side, buried), side, before, buried.stars);
+  const lit = pingStars(patch(state, side, buried), side, before, buried.stars);
+  // Lá phản ứng đang chờ mà chủ dùng lá siêu tốc thay vì nó: lá phản ứng không được dùng ngay nên bị xé (chủ game 11/12, hai lá đã tách id).
+  const next = player.hoofNext && card.id !== HOOF_FAST ? tearHooves(lit, side, "all", HOOF_FAST) : lit;
   const hoof = { side, target: targetUid, uid: rider.uid };
   const victim = state.players[(1 - side) as Side].field.find((mon) => mon?.uid === targetUid)!;
   const line = `${HOOF_NAME}: ${cardOf(rider).name} nhắm ${shadeHidden(victim) ? "quái thú ẩn mình" : cardOf(victim).name}.`;
-  // Lượt chính: tự mở chuỗi như Tấn công thần tốc. Trong chuỗi: chờ, chuỗi nổ mới ra đòn.
+  // Lá siêu tốc ở lượt chính: nổ ngay, không mở chuỗi (chủ game 11/12, luật siêu tốc). Lá phản ứng ở lượt chính: mở chuỗi.
+  // Trong chuỗi: chờ, chuỗi nổ mới ra đòn.
+  if (!respond && card.id !== HOOF_FAST) {
+    const shown = { ...note(next, line, "spell"), hoofHit: { id: next.seq + 1, ...hoof } };
+    const struck = hoofStrike(shown, hoof);
+    return struck.winner !== null ? struck : yieldTurn(struck);
+  }
   if (!respond) {
-    const opened = beginHold(next, { kind: "spell", owner: side, cardId: HOOF_CARD, target: targetUid, source: null }, line);
+    const opened = beginHold(next, { kind: "spell", owner: side, cardId: card.id, target: targetUid, source: null }, line);
     return opened.hold ? { ...opened, hold: { ...opened.hold, hoof } } : opened;
   }
   if (!next.hold) return state;
@@ -17138,9 +17154,16 @@ function hoofLand(state: Duel): Duel {
   const hold = state.hold;
   const hoof = hold?.hoof;
   if (!hold || !hoof) return state;
+  const marked = hoofStrike({ ...state, step: "main", pending: null, hold: null, turn: hoof.side, counterAsk: null, counterQueue: null }, hoof);
+  if (marked.winner !== null) return { ...marked, step: "over", hold: null };
+  return { ...marked, step: state.step, pending: state.pending, turn: state.turn, hold: { ...hold, hoof: undefined } };
+}
+
+/** Gaia ra đòn Vó ngựa lên `hoof.target` (gọi ở bước chính); hạ được địch thì giữ công + tạo lá phản ứng. */
+function hoofStrike(cur: Duel, hoof: { side: Side; target: string; uid: string }): Duel {
+  const state = cur;
   const alive = (game: Duel) => game.players.some((player) => player.field.some((mon) => mon?.uid === hoof.target && mon.hp > 0));
   const stood = alive(state);
-  const cur: Duel = { ...state, step: "main", pending: null, hold: null, turn: hoof.side, counterAsk: null, counterQueue: null };
   gaiaBlow = null;
   const run = duoStrike(cur, hoof.side, { uid: hoof.uid, act: "atk" }, hoof.target, HOOF_NAME);
   const blow = gaiaBlow as { uid: string; carry: number } | null;
@@ -17151,24 +17174,24 @@ function hoofLand(state: Duel): Duel {
   if (run.winner === null && stood && !alive(run) && gaia && blow?.uid === hoof.uid) {
     // Hạ được địch: giữ công hiện tại cho đòn kế, Gaia không xám, tạo 1 lá Vó ngựa phản ứng 1 mana trên tay.
     const field = owner.field.map((mon) => (mon?.uid === gaia.uid ? { ...mon, dim: false, hoofCarry: blow.carry > 0 ? blow.carry : undefined } : mon)) as Player["field"];
-    const you: Player = { ...owner, field, hand: [...owner.hand, HOOF_CARD], tolls: [...handTolls(owner), true], hoofNext: { uid: gaia.uid } };
+    const you: Player = { ...owner, field, hand: [...owner.hand, HOOF_FAST], tolls: [...handTolls(owner), true], hoofNext: { uid: gaia.uid } };
     const kept = liveAtk(field.find((mon) => mon?.uid === gaia.uid)!);
     marked = note(patch(run, hoof.side, you), `${cardOf(gaia).name} hạ được mục tiêu: giữ ${kept} công cho đòn kế, tạo 1 lá ${HOOF_NAME} trên tay.`, "spell");
   }
   if (marked.winner !== null) return { ...marked, step: "over", hold: null };
-  return { ...marked, step: state.step, pending: state.pending, turn: state.turn, hold: { ...hold, hoof: undefined } };
+  return marked;
 }
 
 /** Xé các lá Vó ngựa trên tay `side` (`n` lá cuối, hoặc tất cả), vào mộ, chạy hiệu ứng bỏ bài như Ngàn đao. */
-function tearHooves(state: Duel, side: Side, n: number | "all"): Duel {
+function tearHooves(state: Duel, side: Side, n: number | "all", only?: string): Duel {
   const player = state.players[side];
-  const all = player.hand.flatMap((id, index) => (id === HOOF_CARD ? [index] : []));
+  const all = player.hand.flatMap((id, index) => ((only ? id === only : isHoof(id)) ? [index] : []));
   const spots = n === "all" ? all : all.slice(-n);
   if (!spots.length) return state;
   let left = player;
   for (const index of [...spots].reverse()) left = dropHandCard(left, index);
-  left = { ...left, spent: [...(left.spent ?? []), ...spots.map(() => HOOF_CARD)] };
-  const drops = spots.map((index) => ({ side, at: `s:${index}`, card: HOOF_CARD }));
+  left = { ...left, spent: [...(left.spent ?? []), ...spots.map((index) => player.hand[index]!)] };
+  const drops = spots.map((index) => ({ side, at: `s:${index}`, card: player.hand[index]! }));
   const players = [...state.players] as [Player, Player];
   players[side] = left;
   const joined = state.discard && state.discard.id === state.seq;
@@ -17189,7 +17212,7 @@ function settleHoof(before: Duel, event: TraceEvent, state: Duel): Duel {
     const was = before.players[side].hoofNext;
     const now = next.players[side].hoofNext;
     if (was && now && was === now && event.actor === side && !event.auto && event.kind !== "result" && event.kind !== "win") {
-      const torn = tearHooves(next, side, 1);
+      const torn = tearHooves(next, side, 1, HOOF_FAST);
       const player = torn.players[side];
       const field = player.field.map((mon) => (mon?.uid === now.uid ? { ...mon, dim: true } : mon)) as Player["field"];
       const players = [...torn.players] as [Player, Player];
@@ -17409,18 +17432,18 @@ function castRevive(state: Duel, side: Side, handIndex: number, code: string | n
 }
 
 /**
- * Màn che phù thuỷ (chủ game 07/12): phép 1 mana, 2 cách dùng tuỳ Nhà ảo thuật bóng tối đang ở đâu.
- * - Phản ứng (Nhà ảo thuật bóng tối trên tay hoặc trong xấp quái, KHÔNG ở mộ): quái địch tấn công người chơi (đánh thường
- *   hoặc skill vào người). Chờ trong chuỗi; chuỗi nổ thì triệu hồi bằng phép Nhà ảo thuật bóng tối (tay trước, rồi xấp) vào
+ * Màn che phù thuỷ (chủ game 07/12): phép 1 mana, 2 cách dùng tuỳ Phù Thuỷ Áo Đen đang ở đâu.
+ * - Phản ứng (Phù Thuỷ Áo Đen trên tay hoặc trong xấp quái, KHÔNG ở mộ): quái địch tấn công người chơi (đánh thường
+ *   hoặc skill vào người). Chờ trong chuỗi; chuỗi nổ thì triệu hồi bằng phép Phù Thuỷ Áo Đen (tay trước, rồi xấp) vào
  *   ô trống, ưu tiên hàng khuyên dùng (`advisedRow`), chạy "Khi triệu hồi" của nó; rồi nó lập tức dùng Quả cầu bóng tối
  *   (miễn mana) lên quái địch đang tấn công. Đòn của quái địch vẫn đi tiếp nếu nó còn sống (phù thuỷ không chặn hộ).
  *   Cần đủ sao (sao người chơi >= sao lá), không tốn mana triệu hồi, không tính lượt triệu hồi. Hết ô trống thì không dùng được.
- * - Phép ngoài giao tranh (Nhà ảo thuật bóng tối đang ở mộ của bạn): lượt chính, lấy nó từ mộ lên tay. Không cần đủ sao.
+ * - Phép ngoài giao tranh (Phù Thuỷ Áo Đen đang ở mộ của bạn): lượt chính, lấy nó từ mộ lên tay. Không cần đủ sao.
  * Dùng xong lá vào mộ.
  */
 export const VEIL_CARD = "man-che-phu-thuy";
 
-/** Nhà ảo thuật bóng tối đang ở đâu: "grave" (mộ, ưu tiên), "hand" (tay), "deck" (xấp quái), hoặc null. */
+/** Phù Thuỷ Áo Đen đang ở đâu: "grave" (mộ, ưu tiên), "hand" (tay), "deck" (xấp quái), hoặc null. */
 function veilSource(player: Player): "grave" | "hand" | "deck" | null {
   if ((player.spent ?? []).includes(DARK_MAGE)) return "grave";
   if (player.reserve.some((held) => held.id === DARK_MAGE)) return "hand";
@@ -17428,7 +17451,7 @@ function veilSource(player: Player): "grave" | "hand" | "deck" | null {
   return null;
 }
 
-/** Ô trống cho Nhà ảo thuật bóng tối: hàng khuyên dùng trước, rồi hàng kia. */
+/** Ô trống cho Phù Thuỷ Áo Đen: hàng khuyên dùng trước, rồi hàng kia. */
 function veilSlots(state: Duel, side: Side): Slot[] {
   const free = reviveSlots(state, side, DARK_MAGE);
   const advised = advisedRow(DARK_MAGE);
@@ -17464,7 +17487,7 @@ export function veilReady(state: Duel, side: Side): boolean {
   return where === "grave";
 }
 
-/** Chuỗi nổ với Màn che phù thuỷ đang chờ: Nhà ảo thuật bóng tối lên sân rồi bắn Quả cầu bóng tối vào kẻ tấn công. */
+/** Chuỗi nổ với Màn che phù thuỷ đang chờ: Phù Thuỷ Áo Đen lên sân rồi bắn Quả cầu bóng tối vào kẻ tấn công. */
 function veilLand(state: Duel): Duel {
   const hold = state.hold;
   const wait = hold?.veil;
@@ -17474,7 +17497,7 @@ function veilLand(state: Duel): Duel {
   const player = cleared.players[side];
   const where = veilSource(player);
   const slot = veilSlots(cleared, side)[0];
-  if ((where !== "hand" && where !== "deck") || slot === undefined) return note(cleared, "Màn che phù thuỷ: không còn Nhà ảo thuật bóng tối hoặc ô trống.", "spell");
+  if ((where !== "hand" && where !== "deck") || slot === undefined) return note(cleared, "Màn che phù thuỷ: không còn Phù Thuỷ Áo Đen hoặc ô trống.", "spell");
   const fromHand = where === "hand";
   const at = fromHand ? player.reserve.findIndex((held) => held.id === DARK_MAGE) : player.monsterDeck.findIndex((held) => held.id === DARK_MAGE);
   const held = fromHand ? player.reserve[at] : player.monsterDeck[at];
@@ -17491,7 +17514,7 @@ function veilLand(state: Duel): Duel {
   const harp = harpSummoned(you, DARK_MAGE);
   you = harp.player;
   let next = askSangan(patch({ ...cleared, seq: cleared.seq + 1 }, side, you), side, mon);
-  next = note(next, `Màn che phù thuỷ: triệu hồi Nhà ảo thuật bóng tối ${fromHand ? "từ tay" : "từ xấp bài"}.${harp.line}`, "spell");
+  next = note(next, `Màn che phù thuỷ: triệu hồi Phù Thuỷ Áo Đen ${fromHand ? "từ tay" : "từ xấp bài"}.${harp.line}`, "spell");
   const target = next.players[(1 - side) as Side].field.find((unit) => unit?.uid === foe && unit.hp > 0);
   if (!target) return note(next, "Quái địch đã rời sân, Quả cầu bóng tối không có mục tiêu.", "spell");
   const caster = next.players[side].field.find((unit) => unit?.uid === mon.uid) ?? mon;
@@ -17506,10 +17529,10 @@ function castVeil(state: Duel, side: Side, handIndex: number, replay: boolean): 
   const respond = state.step === "respond";
   if (!veilReady(state, side)) {
     const where = veilSource(player);
-    if (where === "grave") return note(state, "Nhà ảo thuật bóng tối đang ở mộ: Màn che phù thuỷ là phép ngoài giao tranh, chỉ dùng ở lượt chính của bạn.");
-    if (!where) return note(state, "Không còn Nhà ảo thuật bóng tối trên tay, trong xấp bài hay dưới mộ.");
+    if (where === "grave") return note(state, "Phù Thuỷ Áo Đen đang ở mộ: Màn che phù thuỷ là phép ngoài giao tranh, chỉ dùng ở lượt chính của bạn.");
+    if (!where) return note(state, "Không còn Phù Thuỷ Áo Đen trên tay, trong xấp bài hay dưới mộ.");
     const mage = monsterCard(DARK_MAGE);
-    if (respond && mage && player.stars < mage.stars) return note(state, `Cần ${mage.stars} sao để triệu hồi Nhà ảo thuật bóng tối.`);
+    if (respond && mage && player.stars < mage.stars) return note(state, `Cần ${mage.stars} sao để triệu hồi Phù Thuỷ Áo Đen.`);
     return note(state, "Màn che phù thuỷ chỉ phát động khi quái địch tấn công bạn, và cần ô trống.");
   }
   const before = player.stars;
@@ -17521,17 +17544,17 @@ function castVeil(state: Duel, side: Side, handIndex: number, replay: boolean): 
   const dropped = dropHandCard(paid, handIndex);
   const buried = { ...dropped, spent: [...(dropped.spent ?? []), card.id] };
   if (!respond) {
-    // Phép ngoài giao tranh: lấy Nhà ảo thuật bóng tối từ mộ lên tay.
+    // Phép ngoài giao tranh: lấy Phù Thuỷ Áo Đen từ mộ lên tay.
     const raised = takeFromGrave(buried, DARK_MAGE);
     if (!raised) return state;
     const you: Player = { ...raised, reserve: [...raised.reserve, asPile(DARK_MAGE)] };
     const next = pingStars(patch({ ...state, seq: state.seq + 1 }, side, you), side, before, you.stars);
-    return note(next, `Màn che phù thuỷ: ${sideName(side)} lấy Nhà ảo thuật bóng tối từ mộ lên tay.`, "spell");
+    return note(next, `Màn che phù thuỷ: ${sideName(side)} lấy Phù Thuỷ Áo Đen từ mộ lên tay.`, "spell");
   }
   const foe = veilFoe(state, side)!;
   const next = pingStars(patch(state, side, buried), side, before, buried.stars);
   if (!next.hold) return state;
-  return keep(note({ ...next, hold: { ...next.hold, veil: { side, foe } } }, "Màn che phù thuỷ chờ gọi Nhà ảo thuật bóng tối ra sân.", "spell"));
+  return keep(note({ ...next, hold: { ...next.hold, veil: { side, foe } } }, "Màn che phù thuỷ chờ gọi Phù Thuỷ Áo Đen ra sân.", "spell"));
 }
 
 /**
@@ -19258,7 +19281,7 @@ function aiHexPick(picks: string[]): string | null {
  * tiêu diệt), trừ Giải giới.
  */
 export const HEART_CARD = "trai-tim-thien-su";
-/** Linh hồn bất diệt (chủ game 08/12): y hệt Trái tim của thiên sứ, chỉ dùng lên Nhà ảo thuật bóng tối đồng minh; lá ngoài bộ
+/** Linh hồn bất diệt (chủ game 11/12): y hệt Trái tim của thiên sứ (1 mana, mọi quái đồng minh); lá ngoài bộ
  *  do Hắc pháp sư tạo (`MAGE_POOL`). */
 export const SOUL_CARD = "linh-hon-bat-diet";
 export function isHeart(id: string): boolean {
@@ -19343,7 +19366,7 @@ export function heartAimed(state: Duel): string[] {
 /** Quái đồng minh của `side` mà Trái tim của thiên sứ chọn được. */
 export function heartTargets(state: Duel, side: Side, id: string = HEART_CARD): string[] {
   return state.players[side].field
-    .filter((mon): mon is FieldMon => Boolean(mon && mon.hp > 0 && mon.cardId !== "mu" && mon.abroad === undefined && (id !== SOUL_CARD || mon.cardId === DARK_MAGE)))
+    .filter((mon): mon is FieldMon => Boolean(mon && mon.hp > 0 && mon.cardId !== "mu" && mon.abroad === undefined))
     .map((mon) => mon.uid);
 }
 
@@ -19360,7 +19383,7 @@ function castHeart(state: Duel, side: Side, handIndex: number, targetUid: string
   const card = spellCard(id)!;
   if (!replay && !heartReady(state, side, id)) return note(state, `${card.name} dùng ở lượt chính của bạn hoặc khi bạn giữ quyền đáp trong chuỗi.`);
   const ally = targetUid && heartTargets(state, side, id).includes(targetUid) ? player.field.find((mon) => mon?.uid === targetUid) ?? null : null;
-  if (!ally) return note(state, id === SOUL_CARD ? "Chọn Nhà ảo thuật bóng tối đồng minh." : "Chọn 1 quái thú đồng minh.");
+  if (!ally) return note(state, "Chọn 1 quái thú đồng minh.");
   const tolled = Boolean(player.tolls?.[handIndex]);
   if (!replay) {
     const bill = playBill(card.gems, tolled, player.orb, player.flask);
@@ -20089,7 +20112,9 @@ function gateTick(state: Duel): Duel {
     const player = trimGate(next.players[side]);
     if (envLive(player) !== GATE_CARD || !player.gate) continue;
     const held = new Set(player.gate.held);
-    const keepMon = (card: PileMon) => held.has(card.id);
+    // Chủ game 12/12: phe chủ cổng có Vùng hỗn mang (Nghi thức của Phù Thuỷ Áo Đen, hoặc Gaia đang băng qua) thì quái 1 sao trên tay ở lại.
+    const chaosZone = Boolean(player.chaos) || vowGaias(player).length > 0;
+    const keepMon = (card: PileMon) => held.has(card.id) || (chaosZone && oneStar(card.id));
     const keepSpell = (id: string) => held.has(id) || gateSpared(id);
     const tolls = handTolls(player);
     const backMons = player.reserve.filter((card) => !keepMon(card)).map(({ freeAt: _f, fade: _d, phoenix: _p, ...card }) => card);
@@ -20131,7 +20156,7 @@ function gateTick(state: Duel): Duel {
 
 
 /**
- * Hắc pháp sư (chủ game 07/12): skill nội tại của Nhà ảo thuật bóng tối, thay Phép thuật bóng đêm.
+ * Hắc pháp sư (chủ game 07/12): skill nội tại của Phù Thuỷ Áo Đen, thay Phép thuật bóng đêm.
  * - Trên sân (không bị Giải giới), chủ của nó luôn giữ 2 lá phép Hắc pháp sư ngẫu nhiên trên tay: lúc triệu hồi tạo 2 lá, dùng hết
  *   hoặc còn 1 lá thì trao thêm cho đủ 2. Đếm 2 lượt chung từ lúc tạo/đổi lá, hết thì các lá đang giữ đổi ngẫu nhiên sang lá khác.
  * - Mỗi khi chủ dùng phép (lá lên hàng chờ là khắc ngay), khắc 1 ấn chú hắc thuật lên quái mạnh nhất phe địch chưa có ấn (cộng sao,
