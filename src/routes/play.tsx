@@ -13165,7 +13165,8 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
     z.length = 0;
     y.push({ key: "uncap", label: mon.cardId === "mu" ? "Huỷ mũ" : "Nhảy ra", go: () => onUncap(uid) });
   }
-  const strikeShown = attackable && sword && !noAttack && !mon.capped && (visibleStats(mon, you.field).atk > 0 || boulder(mon));
+  // Gaia không tấn công thường (chủ game 12/12): bỏ nút Tấn công ở thanh hành động; Song sát/Tấn công thần tốc dùng đường khác.
+  const strikeShown = attackable && sword && !noAttack && mon.cardId !== GAIA && !mon.capped && (visibleStats(mon, you.field).atk > 0 || boulder(mon));
   // Giải giới (chủ game 22/11): quái bị vô hiệu hoá chỉ còn đánh thường.
   if (disarmed(mon)) {
     y.length = 0;

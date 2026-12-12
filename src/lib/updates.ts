@@ -1420,6 +1420,9 @@ export const PENDING_NOTES: string[] = [
   "Mana mộ cần để lên sao đổi thành 1, 3, 4, 4, 4, 4, 4 (sao 2 cần 3, sao 3 cần 4), đủ 7 sao là tối đa.",
   "Kho bài: bấm Quái thú thì chỉ hiện quái, bấm Phép thì chỉ hiện phép, giống Build deck. Sắp xếp Thông thường đi từ quái ít sao và phép ít mana đến nhiều.",
   "Sửa lỗi: số sao in trên lá Triệu hồi ác ma giờ giảm thật theo khế ước (ký một lần giảm 1 sao). Khi người chơi đủ sao thì khế ước mới mất.",
+  "Hắc ám kỵ sĩ Gaia không còn nút Tấn công trên thanh hành động, vì Gaia không tấn công thường.",
+  "Hắc ám kỵ sĩ Gaia hiến tế (băng qua Vùng hỗn mang) thì mọi lá Vó ngựa huỷ diệt trên tay bị xé, mất công đang giữ, và không tạo lá Vó ngựa huỷ diệt nữa.",
+  "Cổng không gian GX-01: khi phe bạn có Vùng hỗn mang trên sân, quái 1 sao trên tay không còn bị đưa về xấp bài lúc mở cổng.",
   "Lá phép ngoài bộ nằm ngay sau lá tạo ra nó trong nhóm lá (bấm icon 3 lá bài): Ngàn lưỡi dao, Hắc thuật ma trận, Linh hồn bất diệt, Ống ma pháp sau Phù Thuỷ Áo Đen; Vó ngựa huỷ diệt sau Hắc ám kỵ sĩ Gaia. Mỗi lá có nhóm riêng: bấm Lời nguyền của rồng chỉ thấy Hắc ám kỵ sĩ Gaia và Kỵ sĩ cưỡi rồng. Sở hữu lá tạo ra thì lá phép ngoài bộ (cả phép của Long thần hoàn) cũng hiện trong kho bài.",
 ];
 

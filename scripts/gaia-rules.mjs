@@ -202,6 +202,18 @@ test("Hiến tế 0 mana, đưa ngẫu nhiên tối đa 4 quái 1 sao từ sân 
   assert.equal(left, 1, "còn đúng 1 quái 1 sao không về");
 });
 
+test("Gaia băng qua hỗn mang: xé mọi lá Vó ngựa trên tay vào mộ, mất công giữ lại, không tạo lá mới (chủ game 12/12)", () => {
+  const s = board({ myField: [gaia({ hoofCarry: 2 })], foeField: [foe("f1")], myHand: [HOOF, "vong-xoay-bao-ho"], deck: [] });
+  const v = D.offerVow(s, "g1");
+  assert.equal(hoofs(v), 0, "không còn lá Vó ngựa");
+  assert.deepEqual(v.players[0].hand, ["vong-xoay-bao-ho"]);
+  assert.ok((v.players[0].spent ?? []).includes(HOOF), "lá Vó ngựa vào mộ");
+  assert.equal(find(v, "g1").hoofCarry, undefined, "mất công giữ lại");
+  const later = D.passResponse ? { ...v, clock: (v.clock ?? 1) + 1 } : v;
+  const touched = D.endTurn(later);
+  assert.equal(hoofs(touched), 0, "lượt chung mới không tạo lá Vó ngựa");
+});
+
 test("Hiến tế qua Vùng hỗn mang: quái 1 sao xuống ô trống rồi bị hiến (vào mộ), Gaia +1 thủ +1 thủ phép, 1 lần mỗi lượt chung", () => {
   const s = board({ myField: [gaia({ path: 4, atk: 0, def: 0, mdef: 0, fed: 0 })], foeField: [foe("f1")], myHand: [], reserve: [{ id: ONE, hp: 4, maxHp: 4 }, { id: ONE, hp: 4, maxHp: 4 }] });
   assert.equal(D.vowFeedReady(s, 0), true);
