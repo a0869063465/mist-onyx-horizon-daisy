@@ -1421,6 +1421,8 @@ export const PENDING_NOTES: string[] = [
   "Kho bài: bấm Quái thú thì chỉ hiện quái, bấm Phép thì chỉ hiện phép, giống Build deck. Sắp xếp Thông thường đi từ quái ít sao và phép ít mana đến nhiều.",
   "Sửa lỗi: số sao in trên lá Triệu hồi ác ma giờ giảm thật theo khế ước (ký một lần giảm 1 sao). Khi người chơi đủ sao thì khế ước mới mất.",
   "Hắc ám kỵ sĩ Gaia không còn nút Tấn công trên thanh hành động, vì Gaia không tấn công thường.",
+  "Hắc ám kỵ sĩ Gaia hiến tế (băng qua Vùng hỗn mang) thì mọi lá Vó ngựa huỷ diệt trên tay bị xé, mất công đang giữ, và không tạo lá Vó ngựa huỷ diệt nữa.",
+  "Cổng không gian GX-01: khi phe bạn có Vùng hỗn mang trên sân, quái 1 sao trên tay không còn bị đưa về xấp bài lúc mở cổng.",
 ];
 
 function remarkOf(notes: string[]) {
