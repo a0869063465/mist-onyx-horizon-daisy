@@ -736,12 +736,17 @@ export class TurnLightArt {
  * Dòng sáng chuyển lượt trên bàn: `side` là bên đang có lượt (đối thủ ở trên, mình ở dưới), `geo` là hai bể theo phần
  * trăm của bàn (đã tính vết cắt), `cue` là chữ giữa sân.
  */
-export function TurnLight({ side, geo, cue }: { side: TankSide | null; geo: Record<TankSide, TankGeo>; cue: TitleCue | null }) {
+/** Độ nét tối đa của canvas bể sáng (trước đây 2): vẽ ít điểm ảnh hơn, ánh sáng mềm nên mắt khó thấy khác. */
+const LIGHT_MAX_DPR = 1.5;
+
+export function TurnLight({ side, geo, cue, paused = false }: { side: TankSide | null; geo: Record<TankSide, TankGeo>; cue: TitleCue | null; paused?: boolean }) {
   const lightRef = useRef<HTMLCanvasElement | null>(null);
   const titleRef = useRef<HTMLCanvasElement | null>(null);
   const artRef = useRef<TurnLightArt | null>(null);
   const wake = useRef<() => void>(() => undefined);
   const first = useRef(true);
+  // Đang kéo lá thì tạm không vẽ bể sáng (giữ nguyên khung cuối), thả tay thì chạy lại.
+  const hold = useRef(false);
 
   useLayoutEffect(() => {
     const light = lightRef.current;
@@ -752,6 +757,7 @@ export function TurnLight({ side, geo, cue }: { side: TankSide | null; geo: Reco
     let raf = 0;
     const frame = () => {
       raf = 0;
+      if (hold.current) return;
       if (art.draw(performance.now() / 1000)) raf = requestAnimationFrame(frame);
     };
     wake.current = () => {
@@ -760,7 +766,7 @@ export function TurnLight({ side, geo, cue }: { side: TankSide | null; geo: Reco
     const fit = () => {
       const box = light.parentElement?.getBoundingClientRect();
       if (!box) return;
-      art.resize(box.width, box.height, Math.min(2, window.devicePixelRatio || 1));
+      art.resize(box.width, box.height, Math.min(LIGHT_MAX_DPR, window.devicePixelRatio || 1));
       wake.current();
     };
     fit();
@@ -781,6 +787,11 @@ export function TurnLight({ side, geo, cue }: { side: TankSide | null; geo: Reco
     first.current = false;
     wake.current();
   }, [side, geo]);
+
+  useEffect(() => {
+    hold.current = paused;
+    if (!paused) wake.current();
+  }, [paused]);
 
   useEffect(() => {
     const art = artRef.current;

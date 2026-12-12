@@ -10061,7 +10061,7 @@ function PlayPage() {
         <BoardArt src={artTop} bottom={artBottom} cut={cut} />
         {hasEnvField(foe.env) && <EnvField key={`t-${foe.env}`} env={foe.env as string} half="top" board={cut.id} />}
         {hasEnvField(you.env) && <EnvField key={`b-${you.env}`} env={you.env as string} half="bot" board={cut.id} />}
-        <TurnLight side={duel.winner !== null ? null : actor === viewer ? "you" : "foe"} geo={tankGeo} cue={turnCue} />
+        <TurnLight side={duel.winner !== null ? null : actor === viewer ? "you" : "foe"} geo={tankGeo} cue={turnCue} paused={Boolean(drag)} />
         {(() => {
           // Tay đối thủ (chủ game 28/10): lá úp xoè trong khay để bài (băng rôn đỏ ở chính giữa trên cùng), nhìn là thấy
           // bao nhiêu lá; số lá trên tay là ô số foeReserve ở chính giữa khay, nên dải lá đi theo ô số đó.
