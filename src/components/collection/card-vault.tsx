@@ -5,7 +5,8 @@ import { CardMonsterSheet, SpellSheet } from "@/components/game/card-sheets";
 import { neighbour } from "@/lib/swipe";
 import { Glyph, SkillGlyph } from "@/components/game/monster-sheet";
 import { ReactGlyph } from "@/components/game/react-glyph";
-import { FORMS, MONSTERS, SPELLS, WAITING_CARDS, monsterCard, spellCard, spellSrc } from "@/lib/catalog";
+import { spellMaker } from "@/lib/related";
+import { FORMS, MONSTERS, SPELLS, SPELL_FORMS, WAITING_CARDS, monsterCard, spellCard, spellSrc } from "@/lib/catalog";
 import { collectionOwned, rarityOf, rarityTag } from "@/lib/collection";
 import { ENV_FILTERS, MONSTER_TYPES, passesFilter, plainName, STAR_FILTERS } from "@/lib/deck-filters";
 import { spellOfEnvs } from "@/lib/env-kinds";
@@ -100,6 +101,15 @@ export function CardVault() {
       // An environment picked: only its own card and its spells (owner, 21/10).
       if (envs.length && !spellOfEnvs(card.id, envs)) continue;
       rows.push({ id: card.id, kind: "spell", name: card.name, stars: card.gems, form: false, owned: owned.has(card.id), tier: rarityOf(card.id, rates) });
+    }
+    // Lá phép ngoài bộ: có trong kho khi người chơi sở hữu lá chủ tạo ra nó (chủ game 12/12).
+    for (const base of SPELL_FORMS) {
+      const maker = spellMaker(base.id);
+      if (!maker || !owned.has(maker) || WAITING_CARDS.has(base.id) || rows.some((row) => row.id === base.id)) continue;
+      const card = spellCard(base.id) ?? base;
+      if (!named(card.name) || (filter.kinds.length && !filter.kinds.includes(spellKind(card.id).key))) continue;
+      if (envs.length) continue;
+      rows.push({ id: card.id, kind: "spell", name: card.name, stars: card.gems, form: true, owned: false, tier: rarityOf(card.id, rates) });
     }
   }
   const swipeSheet = (dir: 1 | -1) => {

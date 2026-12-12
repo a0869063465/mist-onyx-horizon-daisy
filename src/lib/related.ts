@@ -5,7 +5,12 @@ import { EVOLUTIONS } from "./strategies.ts";
  * card on a sheet is tapped. Families come from EVOLUTIONS (what a form needs and what it becomes), the cards it
  * needs first, then the forms; Chân kén goes with Kén ngài, the form it grows legs from.
  */
-const EXTRA_AFTER: Record<string, string[]> = { "ken-ngai": ["chan-ken"] };
+const EXTRA_AFTER: Record<string, string[]> = {
+  "ken-ngai": ["chan-ken"],
+  // Lá phép ngoài bộ do một lá tạo ra nằm ngay sau lá đó (chủ game 12/12).
+  "ky-si-bong-toi": ["vo-ngua-huy-diet"],
+  "nha-ao-thuat-bong-toi": ["ngan-dao", "hac-thuat-ma-tran", "linh-hon-bat-diet", "ong-ma-phap"],
+};
 
 function families(): string[][] {
   const groups: Array<{ needs: string[]; results: string[] }> = [];
@@ -18,7 +23,10 @@ function families(): string[][] {
     for (const group of hits) groups.splice(groups.indexOf(group), 1);
     groups.push(merged);
   }
-  return groups.map((group) => [...group.needs, ...group.results].flatMap((id) => [id, ...(EXTRA_AFTER[id] ?? [])]));
+  const out = groups.map((group) => [...group.needs, ...group.results].flatMap((id) => [id, ...(EXTRA_AFTER[id] ?? [])]));
+  // Lá chủ chưa thuộc họ tiến hoá nào: tự lập nhóm riêng với các lá nó tạo.
+  for (const [lead, after] of Object.entries(EXTRA_AFTER)) if (!out.some((group) => group.includes(lead))) out.push([lead, ...after]);
+  return out;
 }
 
 /** Nhóm thêm theo chủ game (01/12): lá quái cùng các lá phép sinh ra từ nó. */
@@ -45,4 +53,10 @@ const FAMILIES = withExtras(families());
 /** The family of a card, itself included, or an empty list when it has none. */
 export function relatedCards(id: string): string[] {
   return FAMILIES.find((family) => family.includes(id)) ?? [];
+}
+
+/** Lá chủ tạo ra lá phép ngoài bộ này, hoặc undefined (chủ game 12/12: có lá chủ thì lá phép ngoài bộ có trong bộ sưu tập). */
+export function spellMaker(id: string): string | undefined {
+  for (const [lead, after] of Object.entries(EXTRA_AFTER)) if (after.includes(id)) return lead;
+  return undefined;
 }

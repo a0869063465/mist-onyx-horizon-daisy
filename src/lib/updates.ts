@@ -1420,6 +1420,7 @@ export const PENDING_NOTES: string[] = [
   "Mana mộ cần để lên sao đổi thành 1, 3, 4, 4, 4, 4, 4 (sao 2 cần 3, sao 3 cần 4), đủ 7 sao là tối đa.",
   "Kho bài: bấm Quái thú thì chỉ hiện quái, bấm Phép thì chỉ hiện phép, giống Build deck. Sắp xếp Thông thường đi từ quái ít sao và phép ít mana đến nhiều.",
   "Sửa lỗi: số sao in trên lá Triệu hồi ác ma giờ giảm thật theo khế ước (ký một lần giảm 1 sao). Khi người chơi đủ sao thì khế ước mới mất.",
+  "Lá phép ngoài bộ nằm ngay sau lá tạo ra nó trong nhóm lá (bấm icon 3 lá bài): Ngàn lưỡi dao, Hắc thuật ma trận, Linh hồn bất diệt, Ống ma pháp sau Phù Thuỷ Áo Đen; Vó ngựa huỷ diệt sau Kỵ sĩ bóng tối. Sở hữu lá tạo ra thì lá phép ngoài bộ cũng hiện trong kho bài.",
 ];
 
 function remarkOf(notes: string[]) {
