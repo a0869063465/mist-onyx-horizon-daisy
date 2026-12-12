@@ -1152,6 +1152,9 @@ function attackLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x
   const toward = (point: { x: number; y: number }, travel: number) => ({ x: ((point.x - from.x) * travel * 100) / home.w, y: ((point.y - from.y) * travel * 100) / home.h });
   const blocker = prev.hold?.blocker ?? null;
   const struck = pending.kind === "melee" ? (blocker ?? pending.defender) : blocker;
+  // Chủ game 12/12: đòn chỉ bị đổi hướng giữa chừng (Hoán đổi, Tủ ma thuật… dựng `pending` mới cùng kẻ đánh) thì chưa tới đích: chưa có cú tông,
+  // cú tông chỉ chạy một lần lúc đòn thật sự giải quyết xong.
+  const stillAiming = Boolean(next.pending && (next.pending.kind === "melee" || next.pending.kind === "face") && next.pending.attacker === pending.attacker);
   if (struck) {
     const where = seatOf(prev, struck);
     const before = fieldMon(prev, struck);
@@ -1165,7 +1168,7 @@ function attackLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x
     const hurt = !after || after.hp !== before.hp || fieldMon(next, attacker.uid)?.hp !== attacker.hp || Boolean(before.aegis && !after.aegis) || Boolean(before.holy || after.holy);
     // Chủ game 05/12: đòn đã đánh mà bị thủ, thủ phép, lá chắn hay khiên phép chặn hết (0 sát thương, máu không đổi) vẫn lao vào và va chạm.
     // Đòn bị huỷ giữa chừng không ghi dòng thông báo (`fx` đứng yên) nên vẫn không chiếu.
-    if (!hurt && !forced && next.fx === prev.fx) return null;
+    if (!hurt && !forced && (next.fx === prev.fx || stillAiming)) return null;
     const box = SLOT_BOX[screenSide(where.side, viewer)][where.index];
     const target = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
     const at = { x: from.x + (target.x - from.x) * 0.8, y: from.y + (target.y - from.y) * 0.8 };
@@ -1173,7 +1176,7 @@ function attackLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x
     const ang = Math.atan2((target.y - from.y) / boardAspect(), target.x - from.x);
     return { kind: "clash", uid: attacker.uid, thrust: toward(target, 0.76), at, target, ang };
   }
-  if (!forced && next.players[foe].hp >= prev.players[foe].hp && next.fx === prev.fx) return null;
+  if (!forced && next.players[foe].hp >= prev.players[foe].hp && (next.fx === prev.fx || stillAiming)) return null;
   const top = screenSide(foe, viewer) === 1;
   const orb = top ? marks.foeHp : marks.youHp;
   const row = SLOT_BOX[screenSide(foe, viewer)];
@@ -1733,7 +1736,9 @@ function answerPayoff(id: string, duel: Duel, viewer: Side) {
   if (id === "phuc-kich") {
     return duel.players[viewer].field.some((unit) => unit && unit.stun === 0 && (unit.chain ?? 0) === 0 && unit.cardId !== "chan-ken" && unit.cardId !== "ken-ngai");
   }
-  if (id === "ngan-chan-phong-ngu" || id === "hop-ma-thuat") return foeAlive(duel, viewer);
+  // Chủ game 12/12: Tủ ma thuật tử thần cần ít nhất một quái đối thủ hợp lệ để đổi chỗ (quái đang tung đòn không tính).
+  if (id === "hop-ma-thuat") return foeAlive(duel, viewer) && boxFoes(duel, viewer).length > 0;
+  if (id === "ngan-chan-phong-ngu") return foeAlive(duel, viewer);
   return true;
 }
 
@@ -2390,6 +2395,27 @@ function PlayPage() {
   const [scene, setScene] = useState<{ win: boolean; at: { x: number; y: number }; tone: "red" | "blue" } | null>(null);
   const [tutView, setTutView] = useState<TutView | null>(null);
   const [busy, setBusy] = useState(false);
+  // Chủ game 12/12: hiệu ứng của hành động trước phải chạy xong thì máy và người chơi mới được đi tiếp. `holdBusy(ms)` giữ cổng
+  // `busy` tới hết hiệu ứng (tối đa `cap` ms để không kẹt trận); `releaseBusy()` mở lại ngay khi hiệu ứng báo xong.
+  const busyUntil = useRef(0);
+  const busyTimer = useRef(0);
+  function holdBusy(ms: number, cap = 2500) {
+    if (ms <= 0) return;
+    const until = Date.now() + Math.min(ms, cap);
+    if (until <= busyUntil.current) return;
+    busyUntil.current = until;
+    setBusy(true);
+    window.clearTimeout(busyTimer.current);
+    busyTimer.current = window.setTimeout(() => {
+      busyUntil.current = 0;
+      setBusy(false);
+    }, until - Date.now());
+  }
+  function releaseBusy() {
+    window.clearTimeout(busyTimer.current);
+    busyUntil.current = 0;
+    setBusy(false);
+  }
   const [hand, setHand] = useState<"reserve" | "spell">("reserve");
   const [inspect, setInspect] = useState<Inspect | null>(null);
   const [strike, setStrike] = useState<Strike | null>(null);
@@ -3288,6 +3314,7 @@ function PlayPage() {
               const y = mid.y + (far.y - mid.y) * Math.cos(th) + sign * n.y * bow * Math.sin(th);
               return { translate: `${x - own.x}px ${y - own.y}px`, offset: t };
             });
+          holdBusy(780);
           play(elI, ring(ci, cj, 1), 760, "linear");
           play(elJ, ring(cj, ci, -1), 760, "linear");
         } else if (!now.some((mon, k) => k !== i && mon && oldMon && mon.uid === oldMon.uid) && !was.some((mon) => mon?.uid === newMon.uid)) {
@@ -3320,7 +3347,10 @@ function PlayPage() {
         const rect = el.getBoundingClientRect();
         return [{ rect: { left: rect.left - frame.left, top: rect.top - frame.top, width: rect.width, height: rect.height }, ghost: unitEl(row.uid) }];
       });
-      if (spots.length) setBoxShow({ key: box.seq, host, spots });
+      if (spots.length) {
+        setBoxShow({ key: box.seq, host, spots });
+        holdBusy(4500, 5000);
+      }
       return;
     }
     const was = before.box?.pair ?? [];
@@ -4911,7 +4941,10 @@ function PlayPage() {
     const orbPending = (state: Duel) => state.pending?.kind === "beam" && state.pending.index === 0 && fieldMon(state, state.pending.caster)?.cardId === DARK_MAGE;
     const started = pendingChanged && duel.pending && !orbPending(duel) ? shotLook(duel, duel.pending) : null;
     // A skill stopped by Phục kích never goes off: no fire on the target (chủ game 01/11).
-    const stopped = Boolean(prev.hold?.ambush) || Boolean(prev.hold?.egg) || /Phục kích[^.]*chặn kỹ năng|chặn kỹ năng/.test(said);
+    // Chủ game 12/12: skill bị nuốt (Hấp thụ ma pháp) cũng không tới đích; skill bị phản (`turned`) thì hiệu ứng chỉ chạy ở nơi đòn thật sự
+    // trúng, không chạy lên quái bị nhắm ban đầu.
+    const turned = /bị phản/.test(said);
+    const stopped = Boolean(prev.hold?.ambush) || Boolean(prev.hold?.egg) || /Phục kích[^.]*chặn kỹ năng|chặn kỹ năng|Hấp thụ ma pháp/.test(said);
     const finished = pendingChanged && !duel.pending && !armingGun && !stopped && !orbSkip && !orbPending(prev) ? shotLook(prev, prev.pending) : null;
     const stamped = !started && !finished && !orbSkip && !(duel.skill?.id === DARK_MAGE && duel.skill.index === 0) && duel.skill && duel.fx !== prev.fx ? skillLook(duel.skill.id, duel.skill.index) : null;
     const fromSpell = spent ? spellFxLook(spent) : null;
@@ -5192,7 +5225,7 @@ function PlayPage() {
       };
       if (shown) for (const hit of shown.floaters) if (!hit.heal) addHit(hit);
       if (shown) for (const fall of shown.falls) addHit(fall.floater);
-      if (hits.length === 0) add(aimPoint(started ? duel : prev, started ? duel.pending : prev.pending, viewerNow));
+      if (hits.length === 0 && !turned) add(aimPoint(started ? duel : prev, started ? duel.pending : prev.pending, viewerNow));
       if (look === "spell" && hits.length === 0) {
         const aim = duel.skill?.aim;
         if (aim) {
@@ -5244,7 +5277,7 @@ function PlayPage() {
         if (!opening && (look === "gun" || fireBlastOn())) {
           const shot = finished ? prev.pending : duel.pending;
           const board = finished ? prev : duel;
-          const aimed = aimPoint(board, shot, viewerNow);
+          const aimed = turned ? null : aimPoint(board, shot, viewerNow);
           const casterUid = shot?.kind === "beam" || shot?.kind === "gnaw-skill" ? shot.caster : shot?.kind === "melee" || shot?.kind === "face" ? shot.attacker : "";
           let caster: { x: number; y: number } | null = null;
           if (casterUid) {
@@ -5256,7 +5289,7 @@ function PlayPage() {
           const landed = hits.filter((hit) => !caster || Math.abs(hit.x - caster.x) > 3 || Math.abs(hit.y - caster.y) > 3);
           const hellShot = Boolean(casterUid && ["mat-do-tan-pha", "rong-ac-ma"].includes(fieldMon(board, casterUid)?.cardId ?? ""));
           const splash = duel.skill?.id === "may-nem-bom-hinh-nhen" || duel.skill?.id === "thuong-quan-long" || duel.skill?.id === "loi-nguyen-cua-rong";
-          const where = splash
+          const where = splash || (turned && landed.length === 0)
             ? []
             : hellShot
               ? landed.length
@@ -5324,6 +5357,15 @@ function PlayPage() {
         }
       }
     } else setLaserHp((cur) => (Object.keys(cur).length ? {} : cur));
+    // Giữ cổng máy và người chơi tới khi hiệu ứng của hành động này chạy xong (chủ game 12/12: không gối lên nhau).
+    if (!quiet && !tutorial) {
+      const fallsMs = shown?.falls?.length ? pre + Math.max(0, wait) + SHATTER_MS : 0;
+      const strikeMs = landing ? lead + LAND_MS + (boomIds.has(landing.uid) ? BOOM_PEAK_MS : 0) : 0;
+      const castMs = cannon ? CANNON_MS : rouse ? (rouse.orb ? ORB_MS : ROUSE_MS) : veilOrb ? ORB_FLY_MS : 0;
+      const flareMs = passiveFlare.length ? FLARE_MS + flareLag : 0;
+      const gazeMs = gazeShot ? GAZE_WINDUP + LASER_MS : 0;
+      holdBusy(Math.max(fallsMs, castMs + strikeMs, flareMs, gazeMs));
+    }
     if (!shown) return;
     const token = wave.current + 1;
     wave.current = token;
@@ -5395,6 +5437,20 @@ function PlayPage() {
           const fadeAt = Math.max(beamed.length ? LASER_MS + (gazeShot ? pre : 0) : 0, rest.length ? pre + Math.max(0, wait) + Math.max(0, ...rest.map((fall) => fall.hold ?? 0)) : 0);
           setSpawnHold((now) => [...now, ...born]);
           window.setTimeout(() => setSpawnHold((now) => now.filter((uid) => !born.includes(uid))), fadeAt + SHATTER_MS + 150);
+        }
+      }
+      // Chủ game 12/12: quái mới (hồi sinh, triệu hồi, tách…) vào đúng ô của quái vừa bị hạ thì chỉ hiện sau khi hiệu ứng tiêu diệt chạy xong,
+      // không gối lên nhau. Cùng cách giữ của Cấp số nhân ở trên (`spawnHold`), áp cho mọi quái mới đứng ở ô có quái chết.
+      {
+        const known = new Set(prev.players.flatMap((player) => player.field.map((mon) => mon?.uid)));
+        const fresh = shown.falls.flatMap((fall) => {
+          const mon = duel.players[fall.side].field[fall.index];
+          return mon && !known.has(mon.uid) ? [mon.uid] : [];
+        });
+        if (fresh.length) {
+          const fadeAt = Math.max(beamed.length ? LASER_MS + (gazeShot ? pre : 0) : 0, rest.length ? pre + Math.max(0, wait) + Math.max(0, ...rest.map((fall) => fall.hold ?? 0)) : 0);
+          setSpawnHold((now) => [...now, ...fresh.filter((uid) => !now.includes(uid))]);
+          window.setTimeout(() => setSpawnHold((now) => now.filter((uid) => !fresh.includes(uid))), fadeAt + SHATTER_MS + 150);
         }
       }
     }
@@ -6410,8 +6466,7 @@ function PlayPage() {
     setChronoAsk(null);
     setChronoWarn(null);
     setChronoSpin(null);
-    setBusy(true);
-    window.setTimeout(() => setBusy(false), 180);
+    holdBusy(180);
     setDuel(next);
     const seat = netRef.current;
     if (local || duel.mode !== "net" || !seat) return;
@@ -10180,7 +10235,7 @@ function PlayPage() {
         <BoardArt src={artTop} bottom={artBottom} cut={cut} />
         {hasEnvField(foe.env) && <EnvField key={`t-${foe.env}`} env={foe.env as string} half="top" board={cut.id} />}
         {hasEnvField(you.env) && <EnvField key={`b-${you.env}`} env={you.env as string} half="bot" board={cut.id} />}
-        <TurnLight side={duel.winner !== null ? null : actor === viewer ? "you" : "foe"} geo={tankGeo} cue={turnCue} />
+        <TurnLight side={duel.winner !== null ? null : actor === viewer ? "you" : "foe"} geo={tankGeo} cue={turnCue} paused={Boolean(drag)} />
         {(() => {
           // Tay đối thủ (chủ game 28/10): lá úp xoè trong khay để bài (băng rôn đỏ ở chính giữa trên cùng), nhìn là thấy
           // bao nhiêu lá; số lá trên tay là ô số foeReserve ở chính giữa khay, nên dải lá đi theo ô số đó.
@@ -10853,7 +10908,7 @@ function PlayPage() {
           />
         ) : null}
         {swapGhost ? <SwapGhost key={swapGhost.key} ghost={swapGhost} onDone={() => setSwapGhost(null)} /> : null}
-        {boxShow ? <BoxFx key={boxShow.key} host={boxShow.host} spots={boxShow.spots} onDone={() => setBoxShow(null)} /> : null}
+        {boxShow ? <BoxFx key={boxShow.key} host={boxShow.host} spots={boxShow.spots} onDone={() => { setBoxShow(null); releaseBusy(); }} /> : null}
         {riteAsk && you.hand[riteAsk.index] === RITE_CARD && riteDeadFor(duel, viewer).length > 1 ? (
           <PickPanel
             key={`rite:${riteAsk.index}`}
@@ -13174,7 +13229,8 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
     z.length = 0;
     y.push({ key: "uncap", label: mon.cardId === "mu" ? "Huỷ mũ" : "Nhảy ra", go: () => onUncap(uid) });
   }
-  const strikeShown = attackable && sword && !noAttack && !mon.capped && (visibleStats(mon, you.field).atk > 0 || boulder(mon));
+  // Gaia không tấn công thường (chủ game 12/12): bỏ nút Tấn công ở thanh hành động; Song sát/Tấn công thần tốc dùng đường khác.
+  const strikeShown = attackable && sword && !noAttack && mon.cardId !== GAIA && !mon.capped && (visibleStats(mon, you.field).atk > 0 || boulder(mon));
   // Giải giới (chủ game 22/11): quái bị vô hiệu hoá chỉ còn đánh thường.
   if (disarmed(mon)) {
     y.length = 0;
