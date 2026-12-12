@@ -82,6 +82,17 @@ test("Gaia bị đánh không đánh trả, không được hỏi Trả đòn", 
   assert.ok(!hit.counterAsk, "không hỏi Trả đòn");
 });
 
+test("Vó ngựa siêu tốc trong chuỗi (lượt đối thủ) nổ ngay, không chờ chuỗi chốt (chủ game 12/12)", () => {
+  const s = board({ myField: [gaia()], foeField: [foe("f1", { atk: 3 }), foe("f2")], turn: 1, round: 1 });
+  const open = D.attackMonster(s, "f1", "g1");
+  assert.equal(open.step, "respond", "đòn đối thủ mở chuỗi");
+  assert.equal(open.hold?.priority, 0);
+  const cast = D.castSpell(open, 0, "f2");
+  assert.ok(find(cast, "f2").hp < 9, "f2 mất máu ngay lúc dùng lá");
+  assert.equal(cast.hold?.hoof, undefined, "không còn chờ trong chuỗi");
+  assert.equal(hoofs(cast), 0);
+});
+
 test("Thương xuyên phá: bỏ thủ (không thủ phép), +công bằng thủ bỏ, hồi 50% làm tròn lên, thủ về lại sau đòn", () => {
   const s = board({ myField: [gaia({ hp: 2 })], foeField: [foe("f1")] });
   const cast = D.castSpell(s, 0, "f1");

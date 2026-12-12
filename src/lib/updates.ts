@@ -1423,6 +1423,7 @@ export const PENDING_NOTES: string[] = [
   "Hắc ám kỵ sĩ Gaia không còn nút Tấn công trên thanh hành động, vì Gaia không tấn công thường.",
   "Hắc ám kỵ sĩ Gaia hiến tế (băng qua Vùng hỗn mang) thì mọi lá Vó ngựa huỷ diệt trên tay bị xé, mất công đang giữ, và không tạo lá Vó ngựa huỷ diệt nữa.",
   "Cổng không gian GX-01: khi phe bạn có Vùng hỗn mang trên sân, quái 1 sao trên tay không còn bị đưa về xấp bài lúc mở cổng.",
+  "Sửa lỗi: Vó ngựa huỷ diệt dùng trong lượt đối thủ giờ nổ ngay như lá siêu tốc, không còn chờ chuỗi và không phải bấm OK.",
 ];
 
 function remarkOf(notes: string[]) {

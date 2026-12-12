@@ -17146,6 +17146,12 @@ function castHoof(state: Duel, side: Side, handIndex: number, targetUid: string 
     return opened.hold ? { ...opened, hold: { ...opened.hold, hoof } } : opened;
   }
   if (!next.hold) return state;
+  // Chủ game 12/12: lá siêu tốc trong chuỗi cũng nổ ngay (không chờ chuỗi chốt, không phải bấm OK); lá phản ứng vẫn chờ chuỗi.
+  if (card.id !== HOOF_FAST) {
+    const shown = { ...note({ ...next, hold: { ...next.hold, hoof } }, line, "spell"), hoofHit: { id: next.seq + 1, ...hoof } };
+    const struck = hoofLand(shown);
+    return struck.winner !== null ? struck : keep(struck);
+  }
   return keep(note({ ...next, hold: { ...next.hold, hoof } }, line, "spell"));
 }
 
