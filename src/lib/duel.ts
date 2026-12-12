@@ -16023,7 +16023,7 @@ export function sureWaiting(state: Duel): boolean {
  * Chỉ dùng khi Phù Thuỷ Áo Đen của chủ lá còn sống trên sân (choáng, khoá, Giải giới, ẩn mình vẫn tính). Nhà ảo
  * thuật rời sân thì mọi Ngàn đao trên tay bị xé (bỏ vào mộ, như bỏ bài của Sangan): `tearKnives` trong `patch`.
  */
-export { KNIFE_CARD };
+export { KNIFE_CARD, WAVE_CARD };
 const KNIFE_DAMAGE = 6;
 function knifeMage(state: Duel, side: Side): boolean {
   return mageAlive(state.players[side]);
