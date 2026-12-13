@@ -1459,7 +1459,8 @@ function openPending(sealed: UpdateRelease[], pending: string[]): UpdateRelease[
     const notes = [...chunk].reverse().map((text, index) => ({ n: index + 1, text }));
     opened.push({ version, remark: remarkOf(chunk), notes });
   }
-  return [...opened.reverse(), ...sealed];
+  return [...opened.reverse(), ...sealed  "Sửa lỗi hiển thị: chơi lại nhiều ván liên tiếp, đầu ván không còn hiện lá rút ra giữa sân trước khi bạn đổi bài. Lá rút chỉ ra giữa sân sau khi đổi bài xong và 3 lá đầu đã lên tay.",
+];
 }
 
 export const UPDATE_RELEASES = openPending(SEALED, PENDING_NOTES);

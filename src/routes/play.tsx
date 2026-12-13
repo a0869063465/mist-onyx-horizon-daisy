@@ -3636,6 +3636,20 @@ function PlayPage() {
   // Đầu trận (hết bảng đổi bài): mọi lá trên tay mỗi bên bay lần lượt; sau đó mỗi lần rút là lá vừa thêm vào cuối dự bị
   // hoặc cuối phép trên tay.
   const openerWas = useRef(false);
+  // Ván mới (Chơi lại, Đấu lại; chủ game 13/12): lá rút còn chờ hiện, lá đang bay và cờ bảng đổi bài của ván cũ phải bỏ hết,
+  // nếu không ván mới hiện nhầm lá ở vị trí cũ giữa sân trước cả bảng đổi bài (càng chơi lại nhiều càng dồn).
+  const matchSeen = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    const mid = duel?.mid ?? null;
+    if (matchSeen.current !== null && mid !== matchSeen.current) {
+      openerWas.current = false;
+      setDrawShows([]);
+      setDrawLeave(false);
+      setFlights([]);
+      setGateIntro(null);
+    }
+    matchSeen.current = mid;
+  }, [duel?.mid]);
   const drawPrev = useRef<Duel | null>(null);
   useLayoutEffect(() => {
     const prev = drawPrev.current;
