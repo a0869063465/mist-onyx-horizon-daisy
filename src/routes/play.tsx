@@ -1411,7 +1411,8 @@ function aimPoint(state: Duel, pending: Duel["pending"], viewer: Side): { x: num
   const uid = pending.kind === "melee" || pending.kind === "gnaw"
     ? pending.defender
     : pending.kind === "beam" || pending.kind === "gnaw-skill" || pending.kind === "spell"
-      ? pending.target
+      // Có quái đỡ thì hiệu ứng nổ lên quái đỡ, không phải mục tiêu máy nhắm ban đầu (đúng như luật `hold.blocker ?? target`).
+      ? (state.hold?.blocker ?? pending.target)
       : "";
   if (uid) {
     for (const side of [0, 1] as const) {
@@ -5225,7 +5226,7 @@ function PlayPage() {
         const aimed = pending?.kind === "melee" || pending?.kind === "gnaw"
           ? (duel.hold?.blocker ?? pending.defender)
           : pending?.kind === "beam"
-            ? pending.target
+            ? (duel.hold?.blocker ?? pending.target)
             : "";
         const foeIndex = aimed ? duel.players[foeSide].field.findIndex((mon) => mon?.uid === aimed) : -1;
         const face = HP_BOX[screenSide(foeSide, viewerNow)];
@@ -12843,6 +12844,7 @@ function PlayPage() {
             again={mazeFight.current ? { off: true } : againLook}
             onContinue={mazeFight.current ? () => void navigate({ to: "/maze" }) : leaveMatch}
             onAgain={playAgain}
+            extra={<CopyMatchButton duel={duel} className="ms-btn ms-copy" />}
           />
         ) : null}
         {duel.winner !== null && endStep === "done" && !summed ? (
