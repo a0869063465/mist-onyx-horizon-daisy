@@ -90,7 +90,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "quai-thu-thien-su": ["{act|Làm tăng} mana mộ nhanh hơn"],
   "tinh-linh-dan-hac": ["{act|Tạo thêm mana} cho bạn"],
   "thien-su-vo-hinh": ["{act|Rút} 1 lá khi {act|gây} sát thương lên người chơi"],
-  "robot-mini": ["{act|Lấy} 1 quái trong bộ bài của bạn lên tay", "{act|Lắp ghép} với Long thần hoàn để {act|cường hoá} cho nó"],
+  "robot-mini": ["{act|Lấy} 1 quái trong bộ bài của bạn lên tay", "Nếu chọn Long thần hoàn thì hồi 1 mana và thêm 1 mana mộ", "{act|Lắp ghép} với Long thần hoàn để {act|cường hoá} cho nó"],
   "te-giac-be-con": ["{act|Tiến hoá} sau khi ra đòn đủ"],
   // Slime hồi sinh 08/12: Claude viết, CHỜ chủ game duyệt.
   "slime-hoi-sinh": ["{act|Tự chặn thay} cho mọi mục tiêu, {act|hồi sinh} khi chết, trả mana duy trì mỗi đầu lượt"],

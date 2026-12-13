@@ -303,11 +303,11 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Robot mini",
     "stars": 1,
     "gems": 1,
-    "skill": "__**Cứu bồ**__\nKhi ta được triệu hồi. Nếu trong deck của bạn chỉ có từ 8 quái thú trở xuống, và chỉ tối đa 3 quái thú khác nhau, ngoài ta ra. Thì được chọn 1 trong các quái thú đó, lấy lên tay.\nNếu bạn có long thần hoàn hoặc robot mini trên sân, bạn có thể triệu hồi quái thú còn lại như 1 lần triệu hồi thêm trong lượt.\n\n__**Lắp ghép**__\nLắp ghép ta với 1 long thần hoàn trên sân, tăng cho long thần +1 công, 1 máu. (Trong lúc lắp ghép, ta sẽ không thể hành động)\nKhi long thần rời sân, trả ta về tay của bạn.",
+    "skill": "__**Cứu bồ**__\nKhi ta được triệu hồi, nếu trong bộ bài của bạn chỉ có từ 8 quái thú trở xuống, và chỉ tối đa 3 quái thú khác nhau (ngoài ta ra), thì được chọn 1 trong các quái đó và lấy lên tay. Nếu chọn Long thần, bạn được hồi 1 mana và thêm 1 mana mộ.\nNếu bạn có Long thần hoàn hoặc Robot mini trên sân, bạn có thể triệu hồi quái thú còn lại như 1 lần triệu hồi thêm trong lượt.\n\n__**Lắp ghép**__\nLắp ghép ta với 1 Long thần hoàn trên sân, tăng cho Long thần +1 công và 1 máu. Trong lúc lắp ghép, ta sẽ không thể hành động, và phòng ngự về 0.\nKhi Long thần rời sân, trả ta về tay của bạn.",
     "atk": 0,
-    "def": 2,
-    "mdef": 2,
-    "hp": 2,
+    "def": 3,
+    "mdef": 3,
+    "hp": 1,
     "art": "robot-mini"
   },
   {
