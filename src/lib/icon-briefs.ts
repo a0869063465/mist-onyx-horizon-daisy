@@ -297,8 +297,8 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "guong-phong-ho":
         return ["Chặn đòn giáp lá cà", "Cướp 1/2 mọi chỉ số quái đang tấn công"];
       case "ong-ma-phap":
-        // Claude đề xuất 08/12, chủ game đã duyệt 08/12.
-        return ["Đổi hướng skill 1 mục tiêu của đối thủ sang 1 quái thú đối thủ khác"];
+        // Claude sửa 13/12 (thêm người chơi đối thủ), CHỜ chủ game duyệt. Bản 08/12 đã duyệt: "... sang 1 quái thú đối thủ khác".
+        return ["Đổi hướng skill 1 mục tiêu của đối thủ sang 1 quái thú hoặc người chơi của đối thủ"];
       case "la-chan-phan-don":
         return ["Phản kỹ năng sang 1 kẻ địch"];
       case "vong-nguyen-rua-ac-ma":

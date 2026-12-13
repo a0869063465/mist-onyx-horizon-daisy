@@ -168,6 +168,7 @@ import {
   PIPE_CARD,
   pipeAim,
   pipePicks,
+  pipeFaceKey,
   memoryFee,
   memoryPicks,
   memoryReady,
@@ -5579,7 +5580,7 @@ function PlayPage() {
       return;
     }
     setAim({ kind: "spell", index, spellId: PIPE_CARD });
-    askPick("Chọn 1 quái thú đối thủ để skill đó đánh vào.");
+    askPick(pipePicks(duel, viewer).includes(pipeFaceKey(viewer)) ? "Chọn 1 quái thú đối thủ hoặc người chơi đối thủ để skill đó đánh vào." : "Chọn 1 quái thú đối thủ để skill đó đánh vào.");
   }
   function startArrow(index: number) {
     if (!duel) return;
@@ -6438,6 +6439,8 @@ function PlayPage() {
     if (id === PIPE_CARD) {
       const picks = pipePicks(duel, viewer);
       each(foeSide, (mon) => picks.includes(mon.uid));
+      // Skill gốc cho nhắm người chơi: người chơi đối thủ cũng là điểm cuối (chủ game 13/12).
+      if (picks.includes(pipeFaceKey(viewer))) keys.add("face");
       return keys;
     }
     if (id === "hop-ma-thuat") {
@@ -6666,6 +6669,8 @@ function PlayPage() {
 
   /** Đang chọn Lắp ghép mà quái này không phải Long thần hoàn hợp lệ: không sáng, không bấm được. */
   // Chọn mục tiêu (đánh thường, skill, phép; chủ game 02/12): tối cả sân, chỉ mục tiêu chọn được còn sáng.
+  // Ống ma pháp: skill gốc cho nhắm người chơi thì hiện ô "Người chơi" để chọn làm điểm cuối (kéo thả hoặc bấm).
+  const pipeFaceOn = Boolean(duel) && ((aim?.kind === "spell" && aim.spellId === PIPE_CARD) || (drag?.kind === "spell" && drag.spellId === PIPE_CARD)) && pipePicks(duel!, viewer).includes(pipeFaceKey(viewer));
   const spotOn = Boolean(duel) && (Boolean(directPick) || aim?.kind === "attack" || aim?.kind === "skill" || aim?.kind === "spell" || aim?.kind === "spirit" || drag?.kind === "unit" || (drag?.kind === "spell" && Boolean(spellAimOf(drag.spellId))));
   function dockMiss(uid: string): boolean {
     if (!duel || aim?.kind !== "skill" || aim.index !== 1) return false;
@@ -6980,6 +6985,10 @@ function PlayPage() {
         const mark = slotEl && owner !== viewer ? foe.field.find((mon) => mon?.uid === slotEl.dataset.uid) ?? null : null;
         if (mark && pipePicks(duel, viewer).includes(mark.uid)) {
           apply(castSpell(duel, payload.index, mark.uid));
+          return;
+        }
+        if (hit?.closest(".face-drop") && pipePicks(duel, viewer).includes(pipeFaceKey(viewer))) {
+          apply(castSpell(duel, payload.index, pipeFaceKey(viewer)));
           return;
         }
         startPipe(payload.index);
@@ -10661,7 +10670,7 @@ function PlayPage() {
             </span>
           ))}
         </div>
-        {drag?.kind === "unit" || aim?.kind === "attack" || (aim?.kind === "skill" && !(shelling() && aim.also) && selectedCard && faceSkill(selectedCard.id, aim.index)) ? (
+        {drag?.kind === "unit" || aim?.kind === "attack" || (aim?.kind === "skill" && !(shelling() && aim.also) && selectedCard && faceSkill(selectedCard.id, aim.index)) || pipeFaceOn ? (
           <button
             type="button"
             className={`face-drop${snap === "face" || (!snap && !drag && aimLit === "face") ? " is-snap" : ""}`}
@@ -10675,11 +10684,16 @@ function PlayPage() {
                 shellTap("face", otherSide);
                 return;
               }
+              if (aim?.kind === "spell" && aim.spellId === PIPE_CARD) {
+                apply(castSpell(duel, aim.index, pipeFaceKey(viewer)));
+                setAim(null);
+                return;
+              }
               if (aim?.kind === "attack") moonGate(aim.uid, (from) => apply(attackFace(from, aim.uid)));
               if (aim?.kind === "skill") apply(declareSkill(duel, aim.uid, null, aim.index));
             }}
           >
-            {aim?.kind === "skill" ? "Người chơi" : "Đánh người"}
+            {aim?.kind === "skill" || pipeFaceOn ? "Người chơi" : "Đánh người"}
           </button>
         ) : null}
         {directPick?.none ? (

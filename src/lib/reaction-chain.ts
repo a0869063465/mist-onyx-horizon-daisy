@@ -213,8 +213,10 @@ function pendingLinks(duel: Duel, guardIcon: string | null, reflect: { id: strin
       // Thrown back by Giáp cơ khí or Lá chắn phản đòn (chủ game 23/10, 29/10): the skill runs into the spell's icon
       // (Lá chắn phản đòn's a dam it surges against), then runs on from it to the one it is thrown at, round its way in.
       if ("back" in pending && pending.back) {
-        const victim = pending.target ?? pending.caster;
-        return reflect ? [{ end: { orb: reflect.id }, tone, dam: reflect.dam }, { from: { orb: reflect.id }, end: { uid: victim }, tone, back: true }] : [link({ uid: victim })];
+        // Ống ma pháp đổi vào người chơi chủ quái thi triển (`home`): dòng chạy tới người chơi đó, không về quái.
+        const homeSide = "home" in pending && pending.home ? sideOf(duel, pending.caster) : null;
+        const victim: FlowEnd = homeSide !== null ? { face: homeSide } : { uid: pending.target ?? pending.caster };
+        return reflect ? [{ end: { orb: reflect.id }, tone, dam: reflect.dam }, { from: { orb: reflect.id }, end: victim, tone, back: true }] : [link(victim)];
       }
       // Pháo kích (chủ game 23/11): một dòng hồng tới quái làm đạn, một dòng hồng tới mục tiêu (quái, người chơi hoặc
       // lá tường thành của đối thủ).
