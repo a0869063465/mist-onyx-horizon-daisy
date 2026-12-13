@@ -278,6 +278,22 @@ test("Lá phản ứng (sau khi hạ địch) dùng trong chuỗi vẫn chờ ch
 });
 
 await server.close();
+test("Đối thủ hết quái: Vó ngựa nhắm người chơi, không tạo lá; còn quái thì không nhắm người chơi (chủ game 13/12)", () => {
+  const empty = board({ myField: [gaia({ hp: 2 })], foeField: [] });
+  assert.deepEqual(D.hoofTargets(empty, 0), ["face"]);
+  assert.equal(D.hoofReady(empty, 0), true);
+  const done = resolve(D.castSpell(empty, 0, "face"));
+  assert.equal(done.players[1].hp, empty.players[1].hp - 3, done.live);
+  assert.equal(find(done, "g1").hp, 2 + 2, "hồi ceil(3/2) = 2");
+  assert.equal(hoofs(done), 0, "không tạo lá");
+  assert.ok(!done.players[0].hoofNext);
+  const busy = board({ myField: [gaia()], foeField: [foe("f1")] });
+  assert.ok(!D.hoofTargets(busy, 0).includes("face"));
+  const refused = D.castSpell(busy, 0, "face");
+  assert.equal(refused.players[1].hp, busy.players[1].hp);
+  assert.equal(hoofs(refused), 1, "lá còn trên tay");
+});
+
 if (failed) {
   console.log(`${failed} bài lỗi`);
   process.exit(1);
