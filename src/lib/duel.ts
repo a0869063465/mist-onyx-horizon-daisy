@@ -6482,6 +6482,20 @@ function frontCounter(victim: FieldMon | null, attacker: FieldMon | null): victi
   return true;
 }
 
+/**
+ * Quái có đòn để Trả đòn không (chủ game 13/12): công 0 và không có skill sát thương dùng được lúc phản ứng thì bỏ qua
+ * bước Trả đòn, không hỏi (trước đó bảng Trả đòn của Hộ vệ đá rỗng làm trận đứng). Có công mà đòn không gây sát thương
+ * (bị thủ chặn hết) vẫn được Trả đòn. Skill chậm không tính vì không dùng được để Trả đòn (`reactSkillOk`).
+ */
+function strikesBack(state: Duel, side: Side, mon: FieldMon): boolean {
+  if (visibleStats(mon, state.players[side].field).atk > 0) return true;
+  // Đòn cuối bắt buộc của nghi thức hiến tế: giữ như cũ.
+  if (state.rites?.strike === mon.uid) return true;
+  if (disarmed(mon)) return false;
+  const indexes = [0, 1, 2, 3, ...(mon.horn ? [HORN_SKILL] : [])];
+  return indexes.some((index) => strikeSkill(mon.cardId, index) && reactSkillOk(state, mon.uid, index));
+}
+
 /** Sau một đòn đã giải quyết: quái hàng trước bị đánh còn sống thì được hỏi Trả đòn. */
 function afterBlow(before: Duel, resolved: Duel, victimUid: string | null, attackerUid: string): Duel {
   if (!victimUid || before.countering != null || !settled(resolved)) return resolved;
@@ -6493,6 +6507,7 @@ function afterBlow(before: Duel, resolved: Duel, victimUid: string | null, attac
   if (!frontCounter(victim, attacker)) return resolved;
   // Đá tảng: đòn đánh qua lại đã xảy ra cùng lúc, không Trả đòn riêng nữa.
   if (boulder(victim) || boulder(attacker)) return resolved;
+  if (!strikesBack(resolved, vicSide, victim)) return resolved;
   if (!counterAffordable(resolved, vicSide)) return note(resolved, `${cardOf(victim).name} không đủ ${COUNTER_FEE} gem để Trả đòn.`, "info");
   const asked = note({ ...resolved, counterAsk: { uid: victim.uid, from: attackerUid }, turn: vicSide }, `${cardOf(victim).name} được Trả đòn.`, "info");
   return aiCounter(asked, vicSide);
@@ -6536,6 +6551,7 @@ function nextCounter(state: Duel): Duel {
     if (side === null || side === atkSide) continue;
     const victim = state.players[side].field.find((mon) => mon?.uid === uid) ?? null;
     if (!frontCounter(victim, attacker)) continue;
+    if (!strikesBack(state, side, victim)) continue;
     if (!counterAffordable(state, side)) {
       state = note(state, `${cardOf(victim).name} không đủ ${COUNTER_FEE} gem để Trả đòn.`, "info");
       continue;
@@ -6803,7 +6819,7 @@ function eggStrike(state: Duel, allyUid: string, foeUid: string): Duel {
   const ally = side === null ? null : open.players[side].field.find((mon) => mon?.uid === allyUid) ?? null;
   const attacker = foeSide === null ? null : open.players[foeSide].field.find((mon) => mon?.uid === foeUid) ?? null;
   const stopped = note(open, "Quả trứng thiên sứ chặn đòn tấn công.", "spell");
-  if (side === null || !ally || !attacker || attacker.hp <= 0 || !eggCanStrike(ally) || boulder(ally) || boulder(attacker)) return releaseLegend(stopped);
+  if (side === null || !ally || !attacker || attacker.hp <= 0 || !eggCanStrike(ally) || boulder(ally) || boulder(attacker) || !strikesBack(stopped, side, ally)) return releaseLegend(stopped);
   const asked = note({ ...stopped, counterAsk: { uid: ally.uid, from: attacker.uid, free: true }, turn: side }, `${cardOf(ally).name} được Trả đòn.`, "info");
   return releaseLegend(aiCounter(asked, side));
 }
@@ -18285,7 +18301,7 @@ function charmCounter(state: Duel, victimUid: string, attackerUid: string): Duel
   if (atkSide === null || vicSide === null || atkSide === vicSide) return state;
   const attacker = state.players[atkSide].field.find((mon) => mon?.uid === attackerUid) ?? null;
   const victim = state.players[vicSide].field.find((mon) => mon?.uid === victimUid) ?? null;
-  if (!frontCounter(victim, attacker) || boulder(victim) || boulder(attacker)) return state;
+  if (!frontCounter(victim, attacker) || boulder(victim) || boulder(attacker) || !strikesBack(state, vicSide, victim)) return state;
   const asked = note({ ...state, counterAsk: { uid: victim.uid, from: attackerUid, free: true, gratis: true }, turn: vicSide }, `${cardOf(victim).name} được Trả đòn.`, "info");
   return aiCounter(asked, vicSide);
 }

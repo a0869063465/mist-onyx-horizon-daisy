@@ -1442,6 +1442,7 @@ export const PENDING_NOTES: string[] = [
   "Long thần hoàn dạng Bạch hổ long thần hoàn đóng băng quái bị ra đòn 1 lượt (trước là 2 lượt), và ngăn mọi skill nội tại của quái đó kích hoạt cho đến hết đòn, kể cả khi đánh trả.",
   "Long thần hoàn dạng Kiếm vương long thần hiệu chỉ còn xoá bỏ phòng ngự của quái bị tấn công, không còn ngăn skill nội tại. Đòn đánh tay của Kiếm vương hạ gục quái thì sát thương dư đánh thẳng vào người chơi đối thủ.",
   "Biến hoá của Long thần hoàn: từ 4 sao, Phượng hoàng long thần hiệu, Nguyệt quang long thần hiệu và Kiếm vương long thần hiệu dễ được mời hơn Bạch hổ long thần hoàn, Cuồng quyền long thần hoàn và Huy sư long thần hoàn.",
+  "Quái 0 công và không có skill sát thương dùng được lúc phản ứng (như Hộ vệ đá) sẽ tự bỏ qua bước Trả đòn, trận đi tiếp ngay. Quái có công dù đòn không gây sát thương vẫn được Trả đòn như cũ.",
 ];
 
 function remarkOf(notes: string[]) {
