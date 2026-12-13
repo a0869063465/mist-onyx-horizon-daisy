@@ -1436,6 +1436,7 @@ export const PENDING_NOTES: string[] = [
   "Thêm lá phép Hắc thuật công kích do Phù Thuỷ Áo Đen tạo ra: chọn 1 Phù Thuỷ Áo Đen còn hành động được, khắc ấn chú lên 1 quái thú địch rồi dùng Quả cầu bóng tối lên đúng quái thú đó. Dùng được cả ở lượt đối thủ, hết Phù Thuỷ Áo Đen thì lá tự xé.",
   "Sửa hiệu ứng: Sangan rút 2 lá bằng Gọi bầy giờ ra giữa sân từng lá một như rút bài thường, không còn chỉ hiện 1 lá.",
   "Trận dài không còn khựng mỗi lần bấm: game xử lý mỗi thao tác của bạn nhanh hơn nhiều, nhất là về cuối trận.",
+  "Trong trận và màn kết thúc có nút Sao chép lịch sử trận: bấm một lần là chép lại cả trận để gửi cho nhà phát triển khi gặp lỗi.",
 ];
 
 function remarkOf(notes: string[]) {

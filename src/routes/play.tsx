@@ -56,7 +56,7 @@ import { createTrialDuel, trialFoe, trialLevels, trialVerdict } from "@/lib/tria
 import { markTutorialDone } from "@/lib/tutorial-list";
 import { absorb, freshScratch, loadHabits, saveHabits, watchSnap, type Scratch } from "@/lib/habits";
 import { newMatchId, noteFinishedAi, openingDecks, warmMatchHistory, type OpeningDecks } from "@/lib/match-history";
-import { MatchMenu } from "@/components/game/match-menu";
+import { CopyMatchButton, MatchMenu } from "@/components/game/match-menu";
 import { setLang, tr, useLang } from "@/lib/i18n";
 import { pollRoom, pushDuel, type NetSeat } from "@/lib/net-room";
 import { pickMachine, withMachine } from "@/lib/machines";
@@ -12837,6 +12837,7 @@ function PlayPage() {
                   Đấu lại
                 </button>
               )}
+              <CopyMatchButton duel={duel} className="act alt press" />
               <Link to="/deck" className="act alt press">
                 Sửa bộ bài
               </Link>

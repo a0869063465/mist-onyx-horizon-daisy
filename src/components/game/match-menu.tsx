@@ -5,6 +5,7 @@
  */
 import { pickDescOn, setPickDescOn } from "@/lib/pick-prefs";
 import { clearFrameLog, copyFrameLog, frameLogOn, setFrameLog } from "@/lib/frame-log";
+import { copyMatchReport } from "@/lib/match-report";
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "@tanstack/react-router";
@@ -386,6 +387,22 @@ function RoundHead({ round, viewer }: { round: LogRound; viewer: Side }) {
 }
 
 /** Công tắc ghi lúc game giật (mặc định tắt) + nút sao chép báo cáo. Chữ Claude đề xuất, CHỜ chủ game duyệt. */
+/** Nút chép lịch sử trận (chủ game 12/12): dùng ở menu giữa trận và màn kết thúc. */
+export function CopyMatchButton({ duel, className }: { duel: Duel; className: string }) {
+  const [copied, setCopied] = useState<boolean | null>(null);
+  return (
+    <button
+      type="button"
+      className={className}
+      onClick={() => {
+        void copyMatchReport(duel).then(setCopied);
+      }}
+    >
+      {copied === null ? tr("Sao chép lịch sử trận") : copied ? tr("Đã sao chép") : tr("Không sao chép được")}
+    </button>
+  );
+}
+
 function FrameLogCard() {
   const [on, setOn] = useState(frameLogOn);
   const [copied, setCopied] = useState<boolean | null>(null);
@@ -595,6 +612,12 @@ export function MatchMenu({
                 </div>
               </section>
               <FrameLogCard />
+              <section className="mm-card">
+                <h3>{tr("Lịch sử trận")}</h3>
+                <div className="mm-pair">
+                  <CopyMatchButton duel={duel} className="mm-opt" />
+                </div>
+              </section>
               <section className="mm-card">
                 <h3>{tr("Trận đấu")}</h3>
                 <div className="mm-pair">
