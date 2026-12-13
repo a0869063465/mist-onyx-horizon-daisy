@@ -148,6 +148,33 @@ test("Trong chuỗi (đối thủ tấn công): lá chờ, chuỗi nổ thì kh�
   assert.ok(!find(s, "f0").rune, "ấn đã nổ");
 });
 
+test("Nhắm người chơi (chủ game 13/12): không khắc ấn, Quả cầu bay vào người chơi; nội tại vẫn khắc ấn lên quái địch", () => {
+  let s = board({ myField: [mon("m0", MAGE, 0)], foeField: foes() });
+  assert.ok(D.hexAtkFoes(s, 0).includes("face"));
+  s = D.castSpell(s, 0, "face", false, "m0");
+  assert.equal(s.pending?.kind, "beam", s.live);
+  assert.equal(s.pending?.target, null);
+  assert.ok(s.players[0].spent.includes(HEX));
+  const runes = s.players[1].field.filter((m) => m?.rune).length;
+  assert.equal(runes, 1, "chỉ ấn của nội tại");
+  s = settle(s);
+  assert.ok(s.players[1].hp < 30, `người chơi mất máu: ${s.live}`);
+});
+
+test("Nhắm người chơi khi đối thủ hết quái, trong chuỗi cũng bắn vào người", () => {
+  let s = board({ myField: [mon("m0", MAGE, 0)], foeField: [] });
+  assert.deepEqual(D.hexAtkFoes(s, 0), ["face"]);
+  assert.ok(D.hexAtkReady(s, 0));
+  s = settle(D.castSpell(s, 0, "face", false, "m0"));
+  assert.ok(s.players[1].hp < 30, s.live);
+  let r = board({ myField: [mon("m0", MAGE, 0), mon("m1", A, 1, { hp: 30, maxHp: 30 })], foeField: foes(), turn: 1, round: 1 });
+  r = D.attackMonster(r, "f1", "m1");
+  r = D.castSpell(r, 0, "face", false, "m0");
+  assert.equal(r.hold?.hexAtk?.target, "face", r.live);
+  r = settle(r);
+  assert.ok(r.players[1].hp < 30, `quả cầu vào người: ${r.live}`);
+});
+
 await server.close();
 console.log(failed ? `${failed} bài lỗi` : "Tất cả đạt");
 process.exit(failed ? 1 : 0);

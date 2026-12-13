@@ -1241,8 +1241,10 @@ function hoofLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: 
   const quick = next.hoofHit && next.hoofHit !== prev.hoofHit && next.hoofHit.id !== prev.hoofHit?.id ? next.hoofHit : null;
   const hoof = quick ?? prev.hold?.hoof;
   if (!hoof || next.hold?.hoof || next.fx === prev.fx) return null;
-  if (!fieldMon(prev, hoof.uid) || !fieldMon(prev, hoof.target)) return null;
-  const staged: Duel = { ...prev, step: "respond", hold: null, pending: { kind: "melee", attacker: hoof.uid, defender: hoof.target } };
+  if (!fieldMon(prev, hoof.uid)) return null;
+  // Đối thủ hết quái: Gaia lao vào người chơi (`target` = "face").
+  if (hoof.target !== "face" && !fieldMon(prev, hoof.target)) return null;
+  const staged: Duel = { ...prev, step: "respond", hold: null, pending: hoof.target === "face" ? { kind: "face", attacker: hoof.uid } : { kind: "melee", attacker: hoof.uid, defender: hoof.target } };
   return attackLanding(staged, next, viewer, marks, true);
 }
 
@@ -5993,7 +5995,7 @@ function PlayPage() {
       return;
     }
     setAim({ kind: "spell", index, spellId: isHoof(you.hand[index]) ? you.hand[index]! : HOOF_CARD });
-    askPick("Chọn 1 quái thú đối thủ để Vó ngựa huỷ diệt tấn công.");
+    askPick(hoofTargets(duel, viewer).includes("face") ? "Đối thủ hết quái thú, bấm Người chơi để Vó ngựa huỷ diệt tấn công." : "Chọn 1 quái thú đối thủ để Vó ngựa huỷ diệt tấn công.");
   }
   /** Linh thể (chủ game 08/12): chọn 1 quái đồng minh để dùng linh hồn, rồi 1 quái địch nhận 5 sát thương chuẩn. */
   function startSpirit(index: number) {
@@ -6009,7 +6011,7 @@ function PlayPage() {
   function startHexAtk(index: number) {
     if (!duel) return;
     if (!hexAtkReady(duel, viewer)) {
-      holdNotice("Hắc thuật công kích cần 1 Phù Thuỷ Áo Đen còn hành động được và 1 quái địch.");
+      holdNotice("Hắc thuật công kích cần 1 Phù Thuỷ Áo Đen còn hành động được.");
       return;
     }
     setAim({ kind: "spell", index, spellId: HEX_ATK_CARD });
@@ -7163,6 +7165,12 @@ function PlayPage() {
 
   /** Đang chọn Lắp ghép mà quái này không phải Long thần hoàn hợp lệ: không sáng, không bấm được. */
   // Chọn mục tiêu (đánh thường, skill, phép; chủ game 02/12): tối cả sân, chỉ mục tiêu chọn được còn sáng.
+  // Vó ngựa (đối thủ hết quái) và Hắc thuật công kích (đã chọn phù thuỷ) nhắm được người chơi (chủ game 13/12).
+  const spellFace = Boolean(duel) && (
+    (aim?.kind === "spell" && isHoof(aim.spellId) && hoofTargets(duel!, viewer).includes("face")) ||
+    (aim?.kind === "spell" && aim.spellId === HEX_ATK_CARD && Boolean(aim.from) && hexAtkFoes(duel!, viewer).includes("face")) ||
+    (drag?.kind === "spell" && isHoof(drag.spellId) && hoofTargets(duel!, viewer).includes("face"))
+  );
   const spotOn = Boolean(duel) && (Boolean(directPick) || aim?.kind === "attack" || aim?.kind === "skill" || aim?.kind === "spell" || aim?.kind === "spirit" || drag?.kind === "unit" || (drag?.kind === "spell" && Boolean(spellAimOf(drag.spellId))));
   function dockMiss(uid: string): boolean {
     if (!duel || aim?.kind !== "skill" || aim.index !== 1) return false;
@@ -7507,6 +7515,11 @@ function PlayPage() {
           apply(castSpell(duel, payload.index, mark.uid));
           return;
         }
+        // Đối thủ hết quái: thả lên người chơi thì Gaia đánh thẳng vào người (chủ game 13/12).
+        if (hit?.closest("[data-face]") && hoofTargets(duel, viewer).includes("face")) {
+          apply(castSpell(duel, payload.index, "face"));
+          return;
+        }
         startHoof(payload.index);
         return;
       }
@@ -7598,7 +7611,7 @@ function PlayPage() {
             return;
           }
           setAim({ kind: "spell", index: payload.index, spellId: payload.spellId, from: mage.uid });
-          askPick("Chọn 1 quái địch để khắc ấn chú và dùng quả cầu bóng tối.");
+          askPick("Chọn 1 quái địch để khắc ấn chú, hoặc bấm Người chơi, rồi dùng quả cầu bóng tối.");
           return;
         }
         const from = aim?.kind === "spell" && aim.spellId === HEX_ATK_CARD ? aim.from : null;
@@ -8375,7 +8388,7 @@ function PlayPage() {
       if (!aim.from) {
         if (side === viewer && hexAtkMages(duel, viewer).includes(mon.uid)) {
           setAim({ ...aim, from: mon.uid });
-          askPick("Chọn 1 quái địch để khắc ấn chú và dùng quả cầu bóng tối.");
+          askPick("Chọn 1 quái địch để khắc ấn chú, hoặc bấm Người chơi, rồi dùng quả cầu bóng tối.");
         }
         return;
       }
@@ -11574,7 +11587,7 @@ function PlayPage() {
             </span>
           ))}
         </div>
-        {drag?.kind === "unit" || aim?.kind === "attack" || (aim?.kind === "skill" && !(shelling() && aim.also) && selectedCard && faceSkill(selectedCard.id, aim.index)) ? (
+        {drag?.kind === "unit" || aim?.kind === "attack" || (aim?.kind === "skill" && !(shelling() && aim.also) && selectedCard && faceSkill(selectedCard.id, aim.index)) || spellFace ? (
           <button
             type="button"
             className={`face-drop${snap === "face" || (!snap && !drag && aimLit === "face") ? " is-snap" : ""}`}
@@ -11590,9 +11603,13 @@ function PlayPage() {
               }
               if (aim?.kind === "attack") moonGate(aim.uid, (from) => apply(attackFace(from, aim.uid)));
               if (aim?.kind === "skill") apply(declareSkill(duel, aim.uid, null, aim.index));
+              if (aim?.kind === "spell" && spellFace) {
+                apply(isHoof(aim.spellId) ? castSpell(duel, aim.index, "face") : castSpell(duel, aim.index, "face", false, aim.from));
+                setAim(null);
+              }
             }}
           >
-            {aim?.kind === "skill" ? "Người chơi" : "Đánh người"}
+            {aim?.kind === "skill" || spellFace ? "Người chơi" : "Đánh người"}
           </button>
         ) : null}
         {directPick?.none ? (
