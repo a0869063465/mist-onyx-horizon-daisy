@@ -1413,7 +1413,8 @@ function aimPoint(state: Duel, pending: Duel["pending"], viewer: Side): { x: num
   const uid = pending.kind === "melee" || pending.kind === "gnaw"
     ? pending.defender
     : pending.kind === "beam" || pending.kind === "gnaw-skill" || pending.kind === "spell"
-      ? pending.target
+      // Có quái đỡ thì hiệu ứng nổ lên quái đỡ, không phải mục tiêu máy nhắm ban đầu (đúng như luật `hold.blocker ?? target`).
+      ? (state.hold?.blocker ?? pending.target)
       : "";
   if (uid) {
     for (const side of [0, 1] as const) {
@@ -3803,8 +3804,11 @@ function PlayPage() {
       const accounted = called || Math.max(0, Math.min(3, now.draws - was.draws)) || pulled;
       // Lá TẠO thẳng lên tay (Vó ngựa, lá của Hắc pháp sư, Gương ký ức, lá sau này; chủ game 11/12): không qua bộ bài nên không có
       // cảnh rút ở trên. Số lá tăng trên tay mà chưa được tính thì cũng hiện giữa màn rồi bay về tay. Quái rời sân về tay (Thu hồi…) không tính.
-      const grown = now.reserve.length - was.reserve.length - lostField + (now.hand.length - was.hand.length);
-      const made = Math.max(0, Math.min(3, grown - accounted));
+      // Tính riêng tay và hàng chờ: Phù Thuỷ Áo Đen lên sân (hàng chờ -1) cùng lúc tạo 2 lá phép (tay +2) thì không được bù trừ nhau.
+      const grown = Math.max(0, now.reserve.length - was.reserve.length - lostField) + Math.max(0, now.hand.length - was.hand.length);
+      // Phù Thuỷ Áo Đen đổi lá sau 2 lượt (chủ game 13/12): số lá trên tay không đổi, luật ghi `forged` để lá mới vẫn ra giữa sân.
+      const swapped = Math.max(0, (now.forged ?? 0) - (was.forged ?? 0));
+      const made = Math.max(0, Math.min(3, Math.max(0, grown - accounted) + swapped));
       const n = Math.min(3, accounted + made);
       if (n <= 0) return;
       if (side !== me) {
@@ -3820,7 +3824,7 @@ function PlayPage() {
             ].slice(-n)
           : (() => {
             const addR = Math.max(0, now.reserve.length - was.reserve.length + (pulled ? summoned : 0));
-            const addH = Math.max(0, now.hand.length - was.hand.length);
+            const addH = Math.min(now.hand.length, Math.max(0, now.hand.length - was.hand.length) + swapped);
             return [
               ...Array.from({ length: addR }, (_, i) => `r:${now.reserve.length - addR + i}`),
               ...Array.from({ length: addH }, (_, i) => `s:${now.hand.length - addH + i}`),
@@ -5224,7 +5228,7 @@ function PlayPage() {
         const aimed = pending?.kind === "melee" || pending?.kind === "gnaw"
           ? (duel.hold?.blocker ?? pending.defender)
           : pending?.kind === "beam"
-            ? pending.target
+            ? (duel.hold?.blocker ?? pending.target)
             : "";
         const foeIndex = aimed ? duel.players[foeSide].field.findIndex((mon) => mon?.uid === aimed) : -1;
         const face = HP_BOX[screenSide(foeSide, viewerNow)];
