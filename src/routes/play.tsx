@@ -3803,7 +3803,9 @@ function PlayPage() {
       // cảnh rút ở trên. Số lá tăng trên tay mà chưa được tính thì cũng hiện giữa màn rồi bay về tay. Quái rời sân về tay (Thu hồi…) không tính.
       // Tính riêng tay và hàng chờ: Phù Thuỷ Áo Đen lên sân (hàng chờ -1) cùng lúc tạo 2 lá phép (tay +2) thì không được bù trừ nhau.
       const grown = Math.max(0, now.reserve.length - was.reserve.length - lostField) + Math.max(0, now.hand.length - was.hand.length);
-      const made = Math.max(0, Math.min(3, grown - accounted));
+      // Phù Thuỷ Áo Đen đổi lá sau 2 lượt (chủ game 13/12): số lá trên tay không đổi, luật ghi `forged` để lá mới vẫn ra giữa sân.
+      const swapped = Math.max(0, (now.forged ?? 0) - (was.forged ?? 0));
+      const made = Math.max(0, Math.min(3, Math.max(0, grown - accounted) + swapped));
       const n = Math.min(3, accounted + made);
       if (n <= 0) return;
       if (side !== me) {
@@ -3819,7 +3821,7 @@ function PlayPage() {
             ].slice(-n)
           : (() => {
             const addR = Math.max(0, now.reserve.length - was.reserve.length + (pulled ? summoned : 0));
-            const addH = Math.max(0, now.hand.length - was.hand.length);
+            const addH = Math.min(now.hand.length, Math.max(0, now.hand.length - was.hand.length) + swapped);
             return [
               ...Array.from({ length: addR }, (_, i) => `r:${now.reserve.length - addR + i}`),
               ...Array.from({ length: addH }, (_, i) => `s:${now.hand.length - addH + i}`),
