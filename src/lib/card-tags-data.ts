@@ -1057,7 +1057,8 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
  },
  "Kiếm vương long thần hiệu": {
   "lines": [
-   "{act|Ban} {spell|nội tại}: {mute|xoá bỏ} {def|toàn bộ thủ} và {mdef|thủ phép}, {mute|ngăn} mọi {spell|skill nội tại} {act|kích hoạt} lên {foe|quái thú mà long thần đang tấn công}.",
+   "{act|Ban} {spell|nội tại}: {mute|xoá bỏ} {def|toàn bộ thủ} và {mdef|thủ phép} của {foe|quái thú bị long thần tấn công}.",
+   "Và nếu {atk|đòn đánh tay} {blood|hạ gục} {foe|nó}, sát thương dư gây thẳng lên {foe|người chơi đối thủ}.",
    "Tăng {turn|1 công} {turn|đến hết} {atk|đòn đánh tiếp theo}."
   ]
  },
@@ -1095,7 +1096,8 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
  },
  "Bạch hổ long thần hoàn": {
   "lines": [
-   "{act|Ban} {spell|nội tại}: khi {mon|long thần} {atk|ra đòn}, {mute|đóng băng} {foe|quái thú địch}, {mute|khoá hành động} của chúng {turn|trong 2 lượt}."
+   "{act|Ban} {spell|nội tại}: khi {mon|long thần} {atk|ra đòn}, {foe|quái thú bị ra đòn} bị {mute|đóng băng}, {mute|khoá hành động} {turn|trong 1 lượt}.",
+   "Và {mute|ngăn} mọi {spell|skill nội tại} của {foe|quái thú đó} {act|kích hoạt} {turn|cho đến hết} {atk|đòn}."
   ]
  },
  "Kính vạn hoa": {
