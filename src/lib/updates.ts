@@ -1434,6 +1434,9 @@ export const PENDING_NOTES: string[] = [
   "Vòng nguyền rủa ác ma đổi tên thành Thần chú lục vong tinh. Nhóm lá của Phù Thuỷ Áo Đen có thêm Mũ ảo thuật, Tủ ma thuật tử thần, Bí kíp ma thuật và Thần chú lục vong tinh.",
   "Cài đặt trong trận có mục Ghi lúc game giật (mặc định tắt): bật lên thì game ghi lại các lúc khựng, bấm Sao chép báo cáo để gửi cho nhà phát triển.",
   "Thêm lá phép Hắc thuật công kích do Phù Thuỷ Áo Đen tạo ra: chọn 1 Phù Thuỷ Áo Đen còn hành động được, khắc ấn chú lên 1 quái thú địch rồi dùng Quả cầu bóng tối lên đúng quái thú đó. Dùng được cả ở lượt đối thủ, hết Phù Thuỷ Áo Đen thì lá tự xé.",
+  "Long thần hoàn dạng Bạch hổ long thần hoàn đóng băng quái bị ra đòn 1 lượt (trước là 2 lượt), và ngăn mọi skill nội tại của quái đó kích hoạt cho đến hết đòn, kể cả khi đánh trả.",
+  "Long thần hoàn dạng Kiếm vương long thần hiệu chỉ còn xoá bỏ phòng ngự của quái bị tấn công, không còn ngăn skill nội tại. Đòn đánh tay của Kiếm vương hạ gục quái thì sát thương dư đánh thẳng vào người chơi đối thủ.",
+  "Biến hoá của Long thần hoàn: từ 4 sao, Phượng hoàng long thần hiệu, Nguyệt quang long thần hiệu và Kiếm vương long thần hiệu dễ được mời hơn Bạch hổ long thần hoàn, Cuồng quyền long thần hoàn và Huy sư long thần hoàn.",
 ];
 
 function remarkOf(notes: string[]) {
