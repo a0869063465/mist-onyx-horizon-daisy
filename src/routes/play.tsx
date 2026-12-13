@@ -12840,6 +12840,7 @@ function PlayPage() {
             again={mazeFight.current ? { off: true } : againLook}
             onContinue={mazeFight.current ? () => void navigate({ to: "/maze" }) : leaveMatch}
             onAgain={playAgain}
+            extra={<CopyMatchButton duel={duel} className="ms-btn ms-copy" />}
           />
         ) : null}
         {duel.winner !== null && endStep === "done" && !summed ? (

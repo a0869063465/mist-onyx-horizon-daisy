@@ -15,7 +15,7 @@ import { AlbumPic } from "@/components/collection/album-parts";
 import { DeckDrawer, type SummarySeat } from "@/components/game/match-summary";
 import { CardMonsterSheet, SpellSheet } from "@/components/game/card-sheets";
 import { cardName } from "@/lib/collection";
-import { cleanProfile, EMPTY_PROFILE, favourites, winRate, type DeckLite, type Profile } from "@/lib/profile";
+import { cleanProfile, EMPTY_PROFILE, favourites, loadProfile, winRate, type DeckLite, type Profile } from "@/lib/profile";
 
 const MODE_NAMES = { quick: "Đánh thường", custom: "Tuỳ chọn", ai: "Vs Máy" } as const;
 
@@ -103,7 +103,9 @@ export function FriendProfile({ friend, onClose }: { friend: string; onClose: ()
       setChangeBusy(false);
     }
   }
-  const ready = view && view !== "fail" ? view : null;
+  // Hồ sơ của mình mà máy chủ không trả được: dùng bản lưu trên máy (chủ game 13/12).
+  const localOwn = view === "fail" && friend === playerId() ? { cover: savedAccount()?.avatar ? `avatar:${savedAccount()?.avatar}` : null, name: savedAccount()?.displayName ?? null, mode: null, profile: loadProfile() } : null;
+  const ready = view && view !== "fail" ? view : localOwn;
   const profile = ready?.profile ?? EMPTY_PROFILE;
   const best = favourites(profile);
   // Ảnh đại diện = avatar (hoặc ảnh bìa cũ); nền mờ = quái của bộ bài hay dùng nhất (chủ game 30/11).
@@ -189,7 +191,7 @@ export function FriendProfile({ friend, onClose }: { friend: string; onClose: ()
           </div>
         </section>
       ) : null}
-      {view === "fail" ? <p className="fp-note">{tr("Không tải được hồ sơ.")}</p> : null}
+      {view === "fail" && !localOwn ? <p className="fp-note">{tr("Không tải được hồ sơ.")}</p> : null}
       {view === "fail" && why && appMode() === "publisher" ? <p className="fp-note">{why}</p> : null}
       <div className="fp-body" key={tab}>
         {tab === "overview" ? (

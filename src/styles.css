@@ -12791,6 +12791,8 @@ html[data-flatfx] .es-vid { mix-blend-mode: screen; }
 
 .ms-foot { position: relative; z-index: 1; display: grid; justify-items: end; gap: 0.5rem; padding: 0.4rem 0.2rem 0; animation: ms-fade 0.45s ease-out 1s both; }
 .ms-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.6rem; }
+.ms-extra { display: flex; justify-content: flex-end; margin-top: 0.6rem; }
+.ms-copy { font-size: 0.8em; opacity: 0.85; }
 .ms-note { margin: 0; font-family: var(--lor-cond); font-size: 1rem; font-weight: 600; letter-spacing: 0.04em; color: #f5d68c; text-shadow: 0 1px 2px #000; animation: ms-fade 0.3s ease-out both; }
 .ms-note.is-red { color: #ff9c88; }
 .ms-btn {
