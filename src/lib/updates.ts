@@ -1443,6 +1443,8 @@ export const PENDING_NOTES: string[] = [
   "Long thần hoàn dạng Kiếm vương long thần hiệu chỉ còn xoá bỏ phòng ngự của quái bị tấn công, không còn ngăn skill nội tại. Đòn đánh tay của Kiếm vương hạ gục quái thì sát thương dư đánh thẳng vào người chơi đối thủ.",
   "Biến hoá của Long thần hoàn: từ 4 sao, Phượng hoàng long thần hiệu, Nguyệt quang long thần hiệu và Kiếm vương long thần hiệu dễ được mời hơn Bạch hổ long thần hoàn, Cuồng quyền long thần hoàn và Huy sư long thần hoàn.",
   "Quái 0 công và không có skill sát thương dùng được lúc phản ứng (như Hộ vệ đá) sẽ tự bỏ qua bước Trả đòn, trận đi tiếp ngay. Quái có công dù đòn không gây sát thương vẫn được Trả đòn như cũ.",
+  "Sửa lỗi hiển thị: chơi lại nhiều ván liên tiếp, đầu ván không còn hiện lá rút ra giữa sân trước khi bạn đổi bài. Lá rút chỉ ra giữa sân sau khi đổi bài xong và 3 lá đầu đã lên tay.",
+  "Lá Vó ngựa huỷ diệt khung trắng (siêu tốc) dùng lúc đang có hàng chờ giờ ra đòn ngay khi chọn mục tiêu, không phải bấm Xác nhận chờ chuỗi nữa.",
 ];
 
 function remarkOf(notes: string[]) {
@@ -1459,8 +1461,7 @@ function openPending(sealed: UpdateRelease[], pending: string[]): UpdateRelease[
     const notes = [...chunk].reverse().map((text, index) => ({ n: index + 1, text }));
     opened.push({ version, remark: remarkOf(chunk), notes });
   }
-  return [...opened.reverse(), ...sealed  "Sửa lỗi hiển thị: chơi lại nhiều ván liên tiếp, đầu ván không còn hiện lá rút ra giữa sân trước khi bạn đổi bài. Lá rút chỉ ra giữa sân sau khi đổi bài xong và 3 lá đầu đã lên tay.",
-];
+  return [...opened.reverse(), ...sealed];
 }
 
 export const UPDATE_RELEASES = openPending(SEALED, PENDING_NOTES);

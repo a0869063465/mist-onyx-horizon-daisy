@@ -17367,6 +17367,13 @@ function castHoof(state: Duel, side: Side, handIndex: number, targetUid: string 
     return opened.hold ? { ...opened, hold: { ...opened.hold, hoof } } : opened;
   }
   if (!next.hold) return state;
+  // Lá siêu tốc trong chuỗi (chủ game 13/12, luật siêu tốc nổ ngay): Gaia ra đòn ngay khi chọn mục tiêu, không chờ chuỗi
+  // giải quyết; chuỗi đang chờ (đòn địch…) giữ nguyên rồi quyền đáp sang đối thủ như Trái tim của thiên sứ.
+  if (card.id !== HOOF_FAST) {
+    const shown = { ...note({ ...next, hold: { ...next.hold, hoof } }, line, "spell"), hoofHit: { id: next.seq + 1, ...hoof } };
+    const struck = hoofLand(shown);
+    return struck.winner !== null || struck.step !== "respond" ? struck : keep(struck);
+  }
   return keep(note({ ...next, hold: { ...next.hold, hoof } }, line, "spell"));
 }
 

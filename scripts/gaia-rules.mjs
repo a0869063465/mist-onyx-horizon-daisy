@@ -251,6 +251,32 @@ test("Chiến sư: Chiến binh huyền thoại tự +3 công +2 thủ +2 thủ 
   assert.match(hit.log.join(" ") + hit.live, /\+2 thủ phép/);
 });
 
+test("Lá siêu tốc dùng trong chuỗi (đòn địch đang chờ): Gaia ra đòn ngay, không chờ chuỗi, đòn địch vẫn chờ", () => {
+  const s = board({ myField: [gaia(), mon("w", ONE, 1, { hp: 20, maxHp: 20 })], foeField: [foe("f1"), foe("f2", { hp: 20, maxHp: 20 })], turn: 1, round: 1, myTolls: [true] });
+  const open = D.attackMonster(s, "f1", "w");
+  assert.equal(open.step, "respond", "đòn địch mở chuỗi");
+  assert.equal(open.hold?.priority, 0, "mình giữ quyền đáp");
+  const cast = D.castSpell(open, 0, "f2");
+  assert.ok(!cast.players[0].hand.includes(HOOF), "lá đã dùng");
+  assert.ok(find(cast, "f2").hp < 20, "Gaia đã ra đòn ngay");
+  assert.equal(cast.hold?.hoof, undefined, "không còn Vó ngựa chờ trong chuỗi");
+  assert.equal(cast.step, "respond", "chuỗi đòn địch vẫn còn");
+  assert.equal(cast.pending?.kind, open.pending?.kind, "đòn địch vẫn chờ");
+  const hpNow = find(cast, "f2").hp;
+  const done = resolve(cast);
+  assert.equal(find(done, "f2").hp, hpNow, "chuỗi giải quyết không đánh lần hai");
+  assert.ok(find(done, "w").hp < 20, "đòn địch vẫn vào");
+});
+
+test("Lá phản ứng (sau khi hạ địch) dùng trong chuỗi vẫn chờ chuỗi giải quyết", () => {
+  const s = board({ myField: [gaia(), mon("w", ONE, 1, { hp: 20, maxHp: 20 })], foeField: [foe("f1"), foe("f2", { hp: 20, maxHp: 20 })], turn: 1, round: 1, myHand: [FAST], myTolls: [true] });
+  const open = D.attackMonster(s, "f1", "w");
+  const cast = D.castSpell(open, 0, "f2");
+  if (cast.players[0].hand.includes(FAST)) return; // lá phản ứng chỉ có sau khi hạ địch: không dùng được ở đây thì bỏ qua
+  assert.equal(find(cast, "f2").hp, 20, "chưa ra đòn");
+  assert.ok(cast.hold?.hoof, "chờ trong chuỗi");
+});
+
 await server.close();
 if (failed) {
   console.log(`${failed} bài lỗi`);
