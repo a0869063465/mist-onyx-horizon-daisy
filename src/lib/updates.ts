@@ -1435,6 +1435,7 @@ export const PENDING_NOTES: string[] = [
   "Cài đặt trong trận có mục Ghi lúc game giật (mặc định tắt): bật lên thì game ghi lại các lúc khựng, bấm Sao chép báo cáo để gửi cho nhà phát triển.",
   "Thêm lá phép Hắc thuật công kích do Phù Thuỷ Áo Đen tạo ra: chọn 1 Phù Thuỷ Áo Đen còn hành động được, khắc ấn chú lên 1 quái thú địch rồi dùng Quả cầu bóng tối lên đúng quái thú đó. Dùng được cả ở lượt đối thủ, hết Phù Thuỷ Áo Đen thì lá tự xé.",
   "Sửa hiệu ứng: Sangan rút 2 lá bằng Gọi bầy giờ ra giữa sân từng lá một như rút bài thường, không còn chỉ hiện 1 lá.",
+  "Trận dài không còn khựng mỗi lần bấm: game xử lý mỗi thao tác của bạn nhanh hơn nhiều, nhất là về cuối trận.",
 ];
 
 function remarkOf(notes: string[]) {

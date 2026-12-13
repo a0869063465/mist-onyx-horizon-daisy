@@ -1118,7 +1118,10 @@ function choiceCost(before: Duel, after: Duel, side: Side) {
 
 function lookCopy(state: Duel): Duel | null {
   try {
-    return structuredClone(state);
+    // Bản chạy thử chỉ cần thế trận: nhật ký và các dòng sự kiện (kèm "mắt nhìn" của mọi nước trước) phình theo độ dài
+    // trận, chép theo thì cuối trận mỗi lần bấm khựng nhiều giây trên điện thoại (báo cáo Ghi lúc game giật 12/12).
+    // Luật chỉ đọc events/log theo kiểu so với trước đó (slice từ độ dài cũ), hoặc ở nhánh đã tắt khi listingChoices.
+    return structuredClone({ ...state, events: [], log: [] });
   } catch {
     return null;
   }
