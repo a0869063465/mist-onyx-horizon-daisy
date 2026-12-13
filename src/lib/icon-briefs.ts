@@ -180,7 +180,7 @@ function lines(at: SkillAt): string[] {
           : [];
     // Dòng tóm tắt Lắp ghép: Claude viết, CHỜ chủ game duyệt (01/12).
     case "robot-mini":
-      return name === "Lắp ghép" ? ["Gắn vào 1 Long thần hoàn trên sân, cho nó thêm 1 công và 1 máu", "Trong lúc gắn, Robot mini không hành động được", "Long thần rời sân thì Robot mini về tay"] : [];
+      return name === "Lắp ghép" ? ["Gắn vào 1 Long thần hoàn trên sân, cho nó thêm 1 công và 1 máu", "Trong lúc gắn, Robot mini không hành động được và phòng ngự về 0", "Long thần rời sân thì Robot mini về tay"] : [];
     case "dieu-long-nho":
       return name === "Điểu long ấn" ? ["Chim hoặc rồng đồng minh triệu hồi sau đó kích ấn", "Và ban cho quái đó 1 công và 1 sát thương kỹ năng vĩnh viễn", "Thu lại 1 mana"] : [];
     // Dòng tóm tắt Kiếm tiên: Claude viết, chủ game đã duyệt (07/12).
@@ -374,9 +374,11 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "long-than-nguyet-quang":
         return ["Khiên phép cho Long thần đồng minh", "Hồi 1 máu cho các đồng minh khác"];
       case "long-than-kiem-vuong":
-        return ["Xoá bỏ phòng ngự quái bị tấn công", "Ngăn skill nội tại kích hoạt lên nó, +1 công đến đòn kế"];
+        // Claude đề xuất 13/12, CHỜ duyệt (bỏ phần ngăn skill nội tại, thêm xuyên chặn).
+        return ["Xoá bỏ phòng ngự quái bị tấn công", "Đòn đánh tay hạ gục nó thì sát thương dư đánh thẳng vào người chơi đối thủ", "Và +1 công đến đòn kế"];
       case "long-than-bach-ho":
-        return ["Ra đòn (cả đánh trả) thì đóng băng quái bị ra đòn 2 lượt", "Linh hoạt: hồi 1 máu, +1 công cho đòn kế"];
+        // Claude đề xuất 13/12, CHỜ duyệt (đóng băng 1 lượt, nhận phần ngăn skill nội tại của Kiếm vương).
+        return ["Ra đòn (cả đánh trả) thì đóng băng quái bị ra đòn 1 lượt", "Và ngăn skill nội tại của quái đó kích hoạt đến hết đòn", "Linh hoạt: hồi 1 máu, +1 công cho đòn kế"];
       case "long-than-cuong-quyen":
         // Claude đề xuất 10/12, CHỜ duyệt.
         return ["Hồi 2 máu, nếu đang bị thương thì +1 thủ và +1 thủ phép", "Bị địch gây sát thương mà còn bị thương thì hồi 2 máu, +1 thủ và +1 thủ phép nữa", "Chặn được 2 lần khi phòng ngự, ra đòn thì về dạng gốc", "Linh hoạt: hồi 1 máu, +1 công cho đòn kế"];

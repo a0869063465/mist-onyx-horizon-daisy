@@ -560,6 +560,7 @@ export const BALANCE_LOG: BalanceEntry[] = [
   { id: "long-than-hoan", at: "2026-12-01", wave: 46, tone: "down", stats: { hp: { from: 4, to: 3 } } },
   { id: "long-than-hoan", at: "2026-12-02", wave: 46, tone: "down", stats: { atk: { from: 3, to: 2 } } },
   { id: "robot-mini", at: "2026-12-02", wave: 46, tone: "down", stats: { hp: { from: 3, to: 2 } } },
+  { id: "robot-mini", at: "2026-12-13", wave: 46, tone: "shift", stats: { def: { from: 2, to: 3 }, mdef: { from: 2, to: 3 }, hp: { from: 2, to: 1 } }, notes: ["Cứu bồ chọn Long thần hoàn thì hồi 1 mana và thêm 1 mana mộ", "Lắp ghép: phòng ngự của Robot mini về 0 trong lúc lắp"] },
   { id: "mua-ma-thuat", at: "2026-12-01", wave: 46, tone: "shift", stats: {}, notes: ["Thành phép ngoài giao tranh"] },
   { id: "mua-ma-thuat", at: "2026-12-08", wave: 46, tone: "shift", stats: { mana: { from: 0, to: 1 } }, notes: ["Hồi 3 máu cho tất cả đồng minh, thay vì 1"] },
   { id: "te-giac-be-con", at: "2026-12-05", wave: 46, tone: "up", stats: {}, notes: ["Tiến hoá khi gây đủ 2 sát thương, thay vì 4"] },

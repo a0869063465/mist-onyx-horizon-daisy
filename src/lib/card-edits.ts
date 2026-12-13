@@ -242,6 +242,8 @@ const STALE_SKILLS: Array<[string, string]> = [
   ["dieu-long-nho", "sẽ kích ấn và thu lại 1 mana. Đưa 1 lá"],
   ["robot-mini", "chỉ có từ 6 quái thú trở xuống"],
   ["robot-mini", "long thần hoàn trên tay"],
+  ["robot-mini", "(Trong lúc lắp ghép, ta sẽ không thể hành động)"],
+  ["robot-mini", "lấy lên tay.\nNếu bạn có long thần hoàn"],
   ["rong-boc-trung", "Đổi thế công hoặc thế thủ một lần mỗi lượt"],
   ["my-dieu-nhan", "Mỗi kỹ năng dùng 1 lần rồi biến mất vĩnh viễn"],
   ["my-dieu-nhan", "Tạo 1 skill trong bộ kỹ năng của cô ta để dùng 1 lần"],
@@ -373,7 +375,7 @@ function dropKnown(store: Store) {
     }
     changed = true;
   }
-  for (const [id, old] of [["thao-nguyen", "Nếu một đồng minh tham gia"], ["nui", "tăng thêm 2 sát thương kỹ năng"], ["hoan-doi", "rồi bấm OK"], ["co-may-thoi-gian", "Thanh phản ứng hiện ra"], ["giap-co-khi", "Thanh phản ứng hiện ra"], ["ngan-chan-phong-ngu", "Chỉ định 1 đối thú"], ["virus-an-mon", "Khi quái thú 1 sao đồng minh bị nhắm"], ["phan-nguyen", "Chọn 1 đồng minh đang mang"], ["long-than-phuong-hoang", "lá chắn cho long thần"], ["long-than-cuong-quyen", "ban 1 phòng ngự.\nTa có thể"], ["long-than-phuong-hoang", "Ban keyword đòn đánh phép"], ["long-than-huy-su", "Phá huỷ 1 quái thú đang ẩn"], ["mua-ma-thuat", "Hồi phục 2 máu cho tất cả"], ["mua-ma-thuat", "Hồi phục 4 máu cho tất cả"], ["mua-ma-thuat", "hồi 1 máu cho tất cả đồng minh"],["con-mat-thau-su-that", "Phép ngoài giao tranh 1 mana"], ["sung-loi-pha", "Quái nhận ngay 3 công"], ["giai-thoat-linh-hon", "có thể tương tâc từ mộ."], ["thu-hoi-quai-thu", "Thu quái trên sân và quái dự bị về bộ quái."], ["la-chan-phan-don", "sang 1 kẻ địch bất kỳ"], ["man-che-phu-thuy", "Triệu hồi phù thuỷ bóng đêm từ trong xấp bài"]] as const) {
+  for (const [id, old] of [["thao-nguyen", "Nếu một đồng minh tham gia"], ["nui", "tăng thêm 2 sát thương kỹ năng"], ["hoan-doi", "rồi bấm OK"], ["co-may-thoi-gian", "Thanh phản ứng hiện ra"], ["giap-co-khi", "Thanh phản ứng hiện ra"], ["ngan-chan-phong-ngu", "Chỉ định 1 đối thú"], ["virus-an-mon", "Khi quái thú 1 sao đồng minh bị nhắm"], ["phan-nguyen", "Chọn 1 đồng minh đang mang"], ["long-than-phuong-hoang", "lá chắn cho long thần"], ["long-than-cuong-quyen", "ban 1 phòng ngự.\nTa có thể"], ["long-than-phuong-hoang", "Ban keyword đòn đánh phép"], ["long-than-huy-su", "Phá huỷ 1 quái thú đang ẩn"], ["mua-ma-thuat", "Hồi phục 2 máu cho tất cả"], ["long-than-bach-ho", "đóng băng quái thú địch, khoá hành động của chúng trong 2 lượt"], ["long-than-kiem-vuong", "ngăn mọi skill nội tại kích hoạt lên quái thú long thần"], ["mua-ma-thuat", "Hồi phục 4 máu cho tất cả"], ["mua-ma-thuat", "hồi 1 máu cho tất cả đồng minh"],["con-mat-thau-su-that", "Phép ngoài giao tranh 1 mana"], ["sung-loi-pha", "Quái nhận ngay 3 công"], ["giai-thoat-linh-hon", "có thể tương tâc từ mộ."], ["thu-hoi-quai-thu", "Thu quái trên sân và quái dự bị về bộ quái."], ["la-chan-phan-don", "sang 1 kẻ địch bất kỳ"], ["man-che-phu-thuy", "Triệu hồi phù thuỷ bóng đêm từ trong xấp bài"]] as const) {
     const card = store.spells[id];
     if (!card?.effect?.includes(old)) continue;
     delete card.effect;

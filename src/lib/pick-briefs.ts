@@ -10,8 +10,8 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "long-than-transform": ["{act|Chọn} 1/6 dạng của Long thần để ứng biến"],
   "long-than-phuong-hoang": ["Long thần {act|tăng} {sheet-atk|1 công} và {act|lan} đòn đánh kế ra {foe|toàn sân địch} với sát thương chuẩn bằng 35% công"],
   "long-than-nguyet-quang": ["{act|Ban khiên phép} cho Long thần và {act|hồi} {sheet-hp|1 máu} cho toàn thể đồng minh"],
-  "long-than-kiem-vuong": ["Long thần {act|ra đòn bỏ qua phòng ngự} và {act|vô hiệu} skill bị động của mục tiêu"],
-  "long-than-bach-ho": ["Long thần {act|ra đòn gây đóng băng}"],
+  "long-than-kiem-vuong": ["Long thần {act|ra đòn bỏ qua phòng ngự}, hạ mục tiêu thì sát thương dư {act|đánh thẳng vào người chơi}"], // Claude đề xuất 13/12, CHỜ duyệt
+  "long-than-bach-ho": ["Long thần {act|ra đòn gây đóng băng} và {act|vô hiệu} skill bị động của mục tiêu"], // Claude đề xuất 13/12, CHỜ duyệt
   "long-than-cuong-quyen": ["{act|Hồi} {sheet-hp|2 máu} cho Long thần, {act|tăng} {sheet-guard|1 phòng ngự} nếu đang bị thương và {act|chặn} được 2 lần"],
   "long-than-huy-su": ["Long thần {act|ra đòn đánh phép} và {act|tăng} {sheet-def|4 thủ}"],
   "huy-diet": ["{act|Tiêu diệt} {foe|1 quái thú địch}"],
@@ -90,7 +90,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "quai-thu-thien-su": ["{act|Làm tăng} mana mộ nhanh hơn"],
   "tinh-linh-dan-hac": ["{act|Tạo thêm mana} cho bạn"],
   "thien-su-vo-hinh": ["{act|Rút} 1 lá khi {act|gây} sát thương lên người chơi"],
-  "robot-mini": ["{act|Lấy} 1 quái trong bộ bài của bạn lên tay", "{act|Lắp ghép} với Long thần hoàn để {act|cường hoá} cho nó"],
+  "robot-mini": ["{act|Lấy} 1 quái trong bộ bài của bạn lên tay", "Nếu chọn Long thần hoàn thì hồi 1 mana và thêm 1 mana mộ", "{act|Lắp ghép} với Long thần hoàn để {act|cường hoá} cho nó"],
   "te-giac-be-con": ["{act|Tiến hoá} sau khi ra đòn đủ"],
   // Slime hồi sinh 08/12: Claude viết, CHỜ chủ game duyệt.
   "slime-hoi-sinh": ["{act|Tự chặn thay} cho mọi mục tiêu, {act|hồi sinh} khi chết, trả mana duy trì mỗi đầu lượt"],

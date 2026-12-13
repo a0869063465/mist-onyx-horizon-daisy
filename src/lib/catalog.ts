@@ -303,11 +303,11 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Robot mini",
     "stars": 1,
     "gems": 1,
-    "skill": "__**Cứu bồ**__\nKhi ta được triệu hồi. Nếu trong deck của bạn chỉ có từ 8 quái thú trở xuống, và chỉ tối đa 3 quái thú khác nhau, ngoài ta ra. Thì được chọn 1 trong các quái thú đó, lấy lên tay.\nNếu bạn có long thần hoàn hoặc robot mini trên sân, bạn có thể triệu hồi quái thú còn lại như 1 lần triệu hồi thêm trong lượt.\n\n__**Lắp ghép**__\nLắp ghép ta với 1 long thần hoàn trên sân, tăng cho long thần +1 công, 1 máu. (Trong lúc lắp ghép, ta sẽ không thể hành động)\nKhi long thần rời sân, trả ta về tay của bạn.",
+    "skill": "__**Cứu bồ**__\nKhi ta được triệu hồi, nếu trong bộ bài của bạn chỉ có từ 8 quái thú trở xuống, và chỉ tối đa 3 quái thú khác nhau (ngoài ta ra), thì được chọn 1 trong các quái đó và lấy lên tay. Nếu chọn Long thần, bạn được hồi 1 mana và thêm 1 mana mộ.\nNếu bạn có Long thần hoàn hoặc Robot mini trên sân, bạn có thể triệu hồi quái thú còn lại như 1 lần triệu hồi thêm trong lượt.\n\n__**Lắp ghép**__\nLắp ghép ta với 1 Long thần hoàn trên sân, tăng cho Long thần +1 công và 1 máu. Trong lúc lắp ghép, ta sẽ không thể hành động, và phòng ngự về 0.\nKhi Long thần rời sân, trả ta về tay của bạn.",
     "atk": 0,
-    "def": 2,
-    "mdef": 2,
-    "hp": 2,
+    "def": 3,
+    "mdef": 3,
+    "hp": 1,
     "art": "robot-mini"
   },
   {
@@ -1763,12 +1763,12 @@ const WILE_SPELLS: SpellCard[] = [
 
 /** Lá biến hình của Long thần hoàn (chủ game 28/11): tạo trên tay lúc Biến hoá, không có trong bộ bài. */
 const DRAGON_SPELLS: SpellCard[] = [
-  { id: "long-than-bach-ho", name: "Bạch hổ long thần hoàn", gems: 1, effect: "Siêu tốc 1 mana\nBuff nội tại: khi ta ra đòn, đóng băng quái thú địch, khoá hành động của chúng trong 2 lượt.", picture: "spell:long-than-bach-ho" },
+  { id: "long-than-bach-ho", name: "Bạch hổ long thần hoàn", gems: 1, effect: "Siêu tốc 1 mana\nBuff nội tại: khi ta ra đòn, quái thú bị ra đòn bị đóng băng, khoá hành động trong 1 lượt.\nVà ngăn mọi skill nội tại của quái thú đó kích hoạt cho đến hết đòn.", picture: "spell:long-than-bach-ho" },
   { id: "long-than-cuong-quyen", name: "Cuồng quyền long thần hoàn", gems: 1, effect: "Siêu tốc 1 mana\nHồi 2 máu cho long thần, ban 1 phòng ngự nếu ta đang bị thương, sát thương của địch sẽ kích hoạt lại nội tại này.\nTa có thể chặn 2 lần khi phòng ngự.", picture: "spell:long-than-cuong-quyen" },
   { id: "long-than-transform", name: "Transform", gems: 0, effect: "Siêu tốc 0 mana\nChọn 1 long thần trên sân, tạo lên tay 1 trong 6 dạng biến đổi của nó. Dạng này 0 mana. Lá này không tính vào các lá biến hoá khác và tự biến thành lá long thần khi long thần rời sân.\nTạo 1 lá long thần hoàn trong bộ bài.", picture: "spell:long-than-transform" },
   { id: "long-than-phuong-hoang", name: "Phượng hoàng long thần hiệu", gems: 1, effect: "Siêu tốc 1 mana\n+1 công cho đòn đánh kế.\nĐòn đó sẽ là đòn đánh lan toàn sân địch với sát thương chuẩn bằng 35% công.", picture: "spell:long-than-phuong-hoang" },
   { id: "long-than-nguyet-quang", name: "Nguyệt quang long thần hiệu", gems: 1, effect: "Siêu tốc 1 mana\nBan 1 khiên phép cho long thần đồng minh và hồi 1 máu cho các đồng minh khác.", picture: "spell:long-than-nguyet-quang" },
-  { id: "long-than-kiem-vuong", name: "Kiếm vương long thần hiệu", gems: 1, effect: "Siêu tốc 1 mana\nBan nội tại: xoá bỏ tất cả phòng ngự và ngăn mọi skill nội tại kích hoạt lên quái thú long thần đang tấn công. +1 công đến hết đòn đánh tiếp theo.", picture: "spell:long-than-kiem-vuong" },
+  { id: "long-than-kiem-vuong", name: "Kiếm vương long thần hiệu", gems: 1, effect: "Siêu tốc 1 mana\nBan nội tại: xoá bỏ tất cả phòng ngự của quái thú bị long thần tấn công.\nVà nếu đòn đánh tay hạ gục nó, sát thương dư gây thẳng lên người chơi đối thủ.\n+1 công đến hết đòn đánh tiếp theo.", picture: "spell:long-than-kiem-vuong" },
   { id: "long-than-huy-su", name: "Huy sư long thần hoàn", gems: 1, effect: "Ban keyword đòn đánh phép cho long thần và tăng 4 thủ đến đòn đánh tiếp theo.", picture: "spell:long-than-huy-su" },
 ];
 

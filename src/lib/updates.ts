@@ -1438,6 +1438,10 @@ export const PENDING_NOTES: string[] = [
   "Trận dài không còn khựng mỗi lần bấm: game xử lý mỗi thao tác của bạn nhanh hơn nhiều, nhất là về cuối trận.",
   "Trong trận và màn kết thúc có nút Sao chép lịch sử trận: bấm một lần là chép lại cả trận để gửi cho nhà phát triển khi gặp lỗi.",
   "Sửa lỗi: khi Hộ vệ đá (hoặc quái không có đòn nào để đánh trả) được Trả đòn, bảng Trả đòn không còn trống nữa, có nút Bỏ để trận đi tiếp, không còn bị đứng mà không có nút chuyển lượt.",
+  "Robot mini đổi thành 0 công, 3 thủ, 3 thủ phép, 1 máu. Cứu bồ chọn Long thần hoàn thì bạn được hồi 1 mana và thêm 1 mana mộ. Lúc lắp ghép với Long thần hoàn, phòng ngự của Robot mini về 0.",
+  "Long thần hoàn dạng Bạch hổ long thần hoàn đóng băng quái bị ra đòn 1 lượt (trước là 2 lượt), và ngăn mọi skill nội tại của quái đó kích hoạt cho đến hết đòn, kể cả khi đánh trả.",
+  "Long thần hoàn dạng Kiếm vương long thần hiệu chỉ còn xoá bỏ phòng ngự của quái bị tấn công, không còn ngăn skill nội tại. Đòn đánh tay của Kiếm vương hạ gục quái thì sát thương dư đánh thẳng vào người chơi đối thủ.",
+  "Biến hoá của Long thần hoàn: từ 4 sao, Phượng hoàng long thần hiệu, Nguyệt quang long thần hiệu và Kiếm vương long thần hiệu dễ được mời hơn Bạch hổ long thần hoàn, Cuồng quyền long thần hoàn và Huy sư long thần hoàn.",
 ];
 
 function remarkOf(notes: string[]) {
