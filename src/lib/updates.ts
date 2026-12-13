@@ -1445,6 +1445,7 @@ export const PENDING_NOTES: string[] = [
   "Quái 0 công và không có skill sát thương dùng được lúc phản ứng (như Hộ vệ đá) sẽ tự bỏ qua bước Trả đòn, trận đi tiếp ngay. Quái có công dù đòn không gây sát thương vẫn được Trả đòn như cũ.",
   "Sửa lỗi hiển thị: chơi lại nhiều ván liên tiếp, đầu ván không còn hiện lá rút ra giữa sân trước khi bạn đổi bài. Lá rút chỉ ra giữa sân sau khi đổi bài xong và 3 lá đầu đã lên tay.",
   "Lá Vó ngựa huỷ diệt khung trắng (siêu tốc) dùng lúc đang có hàng chờ giờ ra đòn ngay khi chọn mục tiêu, không phải bấm Xác nhận chờ chuỗi nữa.",
+  "Thủ hoặc thủ phép bị trừ xuống dưới 0 thì dừng ở 0, phần âm thành sát thương chuẩn lên chính quái đó, ăn thẳng vào máu. Sửa lỗi Sói con đánh Khủng long vãy kiếm bị chết dù Khủng long vãy kiếm không Trả đòn: nay rõ là do thủ âm.",
 ];
 
 function remarkOf(notes: string[]) {

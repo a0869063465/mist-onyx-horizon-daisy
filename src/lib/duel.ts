@@ -268,6 +268,8 @@ export type FieldMon = {
   knack?: number;
   /** Lá Trang bị đang gắn: chỉ số đã cộng, `again` = đã gắn lần 2 (rời sân thì mất hẳn). */
   gear?: GearWorn[];
+  /** Thủ âm (chủ game 13/12): phần thủ (p) / thủ phép (s) âm đã đổi thành sát thương chuẩn, để không tính lại lần nữa. */
+  sunk?: { p: number; s: number };
   /** Chỉ trong lúc giáp lá cà: quái này không đánh trả ngay mà được Trả đòn riêng sau đòn (`afterBlow`). */
   waitCounter?: boolean;
   /** Hộp ma thuật (chủ game 02/11): đứng ở sân của bên kia tới hết vòng; giá trị là bên chủ thật. Không ai điều khiển. */
@@ -1387,7 +1389,7 @@ function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
     ? { ...dodged, boom: { id: (before.boom?.id ?? 0) + 1, uids: [...new Set(booms.map((row) => row.uid))], to: Object.fromEntries(booms.flatMap((row) => (row.to ? [[row.uid, row.to] as const] : []))) } }
     : dodged;
   let after = settleMage(before, event, settleBoon(settleGrave(before, chaosCue(before, event, settlePlate(settleRage(settleImp(before, settleTome(before, settleDock(settleFoil(settleSigils(before, withHoly(before, settleRescue(before, settleDragonCards(settleDragon(before, settleKin(settleRhino(settleWileCards(settleBlockLock(settleBird(settleWit(before, wearStones(settleMult(before, markTraps(before, markRites(before, settleLurk(markLurk(before, settleDisarm(settleBox(settleHoly(flashed))), event)), event), event)))))))), event.kind === "end-turn"))))))))), event)))))));
-  after = settleSlime(settleShells(settleHoof(before, event, tearKnives(settleSword(before, after)))));
+  after = settleSlime(settleSink(settleShells(settleHoof(before, event, tearKnives(settleSword(before, after))))));
   after = settleHatHits(before, after, dodgedNow);
   after = settleFist(before, after);
   // Nội tại kích hoạt trong các bước settle* ở trên (Long thần hoàn đủ 3 sao…) cũng loé ngay trong việc này.
@@ -3401,6 +3403,65 @@ function shredGuard(value: number, spent = 0): number {
 }
 
 function liveDefRaw(mon: FieldMon, allies?: Array<FieldMon | null>) {
+  return Math.max(0, defSum(mon, allies));
+}
+
+function liveMdefRaw(mon: FieldMon, allies?: Array<FieldMon | null>) {
+  return Math.max(0, mdefSum(mon, allies));
+}
+
+/**
+ * Thủ âm (chủ game 13/12, luật chung): thủ hoặc thủ phép bị trừ xuống dưới 0 thì về 0, phần âm thành sát thương chuẩn
+ * lên chính quái đó, ngay lúc âm (trừ tạm thời vẫn tính), không qua khiên hay né, ăn thẳng vào máu.
+ * Phần âm của số lưu (`def`/`mdef`) thì đưa số lưu về 0; phần âm do hiệu ứng tạm (ấn, xích…) thì ghi vào `sunk`
+ * để chỉ tính phần âm mới thêm.
+ */
+function sinkGuard(mon: FieldMon, allies?: Array<FieldMon | null>): { mon: FieldMon; n: number } {
+  let next = mon;
+  let n = 0;
+  if (next.def < 0) {
+    n += -next.def;
+    next = { ...next, def: 0 };
+  }
+  if (next.mdef < 0) {
+    n += -next.mdef;
+    next = { ...next, mdef: 0 };
+  }
+  const p = Math.max(0, -defSum(next, allies));
+  const s = Math.max(0, -mdefSum(next, allies));
+  n += Math.max(0, p - (next.sunk?.p ?? 0)) + Math.max(0, s - (next.sunk?.s ?? 0));
+  if (p !== (next.sunk?.p ?? 0) || s !== (next.sunk?.s ?? 0)) next = { ...next, sunk: p || s ? { p, s } : undefined };
+  if (n > 0) next = { ...next, hp: next.hp - n };
+  return { mon: next, n };
+}
+
+function sinkLine(mon: FieldMon, n: number): string {
+  return `${fieldName(mon)} bị trừ phòng ngự xuống dưới 0, chịu ${n} sát thương chuẩn.`;
+}
+
+/** Sau mỗi việc: quái nào có thủ/thủ phép âm thì đổi phần âm thành sát thương chuẩn (dòng ghi nối vào dòng vừa có). */
+function settleSink(state: Duel): Duel {
+  let next = state;
+  const lines: string[] = [];
+  for (const side of [0, 1] as const) {
+    const player = next.players[side];
+    let changed = false;
+    const field = player.field.map((unit) => {
+      if (!unit || unit.hp <= 0) return unit;
+      const sunk = sinkGuard(unit, player.field);
+      if (sunk.mon === unit) return unit;
+      changed = true;
+      if (sunk.n > 0) lines.push(sinkLine(unit, sunk.n));
+      return sunk.mon;
+    }) as Player["field"];
+    if (changed) next = patch(next, side, settleCocoon(dropDead({ ...player, field })));
+  }
+  if (!lines.length) return next;
+  const log = next.log.length ? [...next.log.slice(0, -1), `${next.log[next.log.length - 1]} ${lines.join(" ")}`] : next.log;
+  return { ...next, log, live: log[log.length - 1] ?? next.live };
+}
+
+function defSum(mon: FieldMon, allies?: Array<FieldMon | null>) {
   // Lắp ghép (chủ game 13/12): Robot mini đang lắp với Long thần hoàn thì phòng ngự về 0.
   if (mon.dock) return 0;
   if (bareUids.has(mon.uid) || exposedUids.has(mon.uid) || piercedUids.has(mon.uid) || mon.foil?.blade) return 0;
@@ -3410,7 +3471,7 @@ function liveDefRaw(mon: FieldMon, allies?: Array<FieldMon | null>) {
   return mon.def + (mon.tempGuard ?? 0) + (mon.nextDef ?? 0) + (mon.kGuard?.def ?? 0) + guardBonus(mon) + (mon.clash?.def ?? 0) + auraGuard(allies, mon) - hex;
 }
 
-function liveMdefRaw(mon: FieldMon, allies?: Array<FieldMon | null>) {
+function mdefSum(mon: FieldMon, allies?: Array<FieldMon | null>) {
   if (mon.dock) return 0;
   if (bareUids.has(mon.uid) || exposedUids.has(mon.uid) || mon.foil?.blade || (mon.nullMdef ?? 0) > 0) return 0;
   const hex = mon.hex && mon.hex.left > 0 ? 2 : 0;
@@ -6061,6 +6122,13 @@ function strikePairCore(attacker: FieldMon, defender: FieldMon, alliesA?: Array<
   // Vãy phá giáp: trừ thủ của quái địch TRƯỚC rồi mới tính sát thương (chủ game 11/11, luật 0.2).
   if (attacker.cardId === "khung-long-vay-kiem" && !numb(attacker)) defender = { ...defender, def: defender.def - skillLoss(attacker.cardId, "def", 2) };
   if (defender.cardId === "khung-long-vay-kiem" && !numb(defender)) attacker = { ...attacker, def: attacker.def - skillLoss(defender.cardId, "def", 2) };
+  // Thủ âm thành sát thương chuẩn ngay lúc âm (chủ game 13/12).
+  for (const which of ["attacker", "defender"] as const) {
+    const sunk = sinkGuard(which === "attacker" ? attacker : defender, which === "attacker" ? alliesA : alliesB);
+    if (sunk.n > 0) wardLines.push(sinkLine(sunk.mon, sunk.n));
+    if (which === "attacker") attacker = sunk.mon;
+    else defender = sunk.mon;
+  }
   let atk = strikeAtk(attacker) + rockA;
   let counter = liveAtk(defender) + rockB;
   // Hàng sau đánh thì không bị phản đòn; bị đánh thì cũng không phản đòn (chủ game 28/10, C2).
