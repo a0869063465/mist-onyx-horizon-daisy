@@ -41,7 +41,7 @@ test("Skill một mục tiêu nhắm quái mình: đổi sang quái đối thủ
   s = D.declareSkill(s, "dr", "m0", 0);
   assert.equal(s.step, "respond");
   assert.ok(D.pipeAim(s, 0), "Ống ma pháp dùng được");
-  assert.deepEqual(D.pipePicks(s, 0).sort(), ["dr", "f1"]);
+  assert.deepEqual(D.pipePicks(s, 0).sort(), ["dr", "f1", "face:1"]);
   s = D.castSpell(s, 0, "f1");
   assert.equal(s.players[0].hand.length, 0, "lá rời tay");
   s = settle(s);
@@ -80,6 +80,35 @@ test("Điểm cuối không phải quái đối thủ: từ chối", () => {
   s = D.declareSkill(s, "dr", "m0", 0);
   const after = D.castSpell(s, 0, "m1");
   assert.equal(after.players[0].hand.length, 1);
+});
+
+test("Skill gốc cho nhắm người chơi (Rồng con): chọn được người chơi đối thủ, người đó mất máu", () => {
+  let s = board({ myField: [big("m0", 0)], foeField: [mon("dr", "rong-con", 0), big("f1", 1)] });
+  s = D.declareSkill(s, "dr", "m0", 0);
+  const key = D.pipeFaceKey(0);
+  assert.ok(D.pipePicks(s, 0).includes(key), "có điểm cuối người chơi");
+  s = settle(D.castSpell(s, 0, key));
+  assert.equal(s.players[0].hp, 20, "mình nguyên máu");
+  assert.equal(find(s, "m0").hp, 10, "quái mình nguyên máu");
+  assert.ok(s.players[1].hp < 20, "người chơi đối thủ mất máu");
+  assert.equal(find(s, "f1").hp, 10);
+});
+
+test("Skill vào người chơi đổi sang chính người chơi đối thủ", () => {
+  let s = board({ foeField: [mon("dr", "rong-con", 0)] });
+  s = D.declareSkill(s, "dr", null, 0);
+  s = settle(D.castSpell(s, 0, D.pipeFaceKey(0)));
+  assert.equal(s.players[0].hp, 20);
+  assert.ok(s.players[1].hp < 20);
+});
+
+test("Skill gốc chỉ nhắm quái (Hắc hoả của Rồng dơi quỷ): không chọn được người chơi", () => {
+  let s = board({ myField: [big("m0", 0)], foeField: [mon("bat", "rong-doi-quy", 0), big("f1", 1)] });
+  s = D.declareSkill(s, "bat", "m0", 0);
+  assert.ok(D.pipeAim(s, 0), "Hắc hoả dùng được Ống ma pháp");
+  assert.ok(!D.pipePicks(s, 0).includes(D.pipeFaceKey(0)));
+  const after = D.castSpell(s, 0, D.pipeFaceKey(0));
+  assert.equal(after.players[0].hand.length, 1, "lá vẫn trên tay");
 });
 
 console.log(failed ? `${failed} FAIL` : "OK");
