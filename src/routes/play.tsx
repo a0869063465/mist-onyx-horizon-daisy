@@ -3740,9 +3740,16 @@ function PlayPage() {
       if (gateSides.has(side)) return;
       const was = prev.players[side];
       const now = duel.players[side];
+      // Sangan (chủ game 13/12): bảng chọn lá bỏ cũng ghi chỗ bay, nhưng 2 lá rút lên tay phải ra giữa sân từng lá như rút thường, không gộp thành 1.
+      const called = duel.discard?.id !== prev.discard?.id && duel.discard?.drops[0]?.side === side
+        ? duel.discard.sanganDrawn ?? 0 : 0;
+      if (called > 0) {
+        if (side === me) pickFly.you = null;
+        else pickFly.foe = null;
+      }
       // Lá lên tay do chọn trong bảng (Biến hoá, Cứu bồ, Giảo hoạt…) không phải rút: bay từ chỗ bảng về tay (chủ game 02/12).
       {
-        const pf = side === me ? pickFly.you : pickFly.foe;
+        const pf = called > 0 ? null : side === me ? pickFly.you : pickFly.foe;
         const grew = now.reserve.length > was.reserve.length || now.hand.length > was.hand.length;
         if (pf && Date.now() - pf.at <= PICK_FLY_MS && grew && now.draws <= was.draws) {
           if (side === me) pickFly.you = null;
@@ -3763,8 +3770,6 @@ function PlayPage() {
           return;
         }
       }
-      const called = duel.discard?.id !== prev.discard?.id && duel.discard?.drops[0]?.side === side
-        ? duel.discard.sanganDrawn ?? 0 : 0;
       // Lá lên tay thẳng từ bộ bài mà không phải lượt rút (Cứu bồ của Robot mini…, chủ game 01/12): cũng có cảnh rút như rút thường.
       const goneM = Math.max(0, was.monsterDeck.length - now.monsterDeck.length);
       const goneS = Math.max(0, was.spellDeck.length - now.spellDeck.length);
