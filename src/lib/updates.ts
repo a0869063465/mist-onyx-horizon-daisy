@@ -1445,6 +1445,7 @@ export const PENDING_NOTES: string[] = [
   "Quái 0 công và không có skill sát thương dùng được lúc phản ứng (như Hộ vệ đá) sẽ tự bỏ qua bước Trả đòn, trận đi tiếp ngay. Quái có công dù đòn không gây sát thương vẫn được Trả đòn như cũ.",
   "Sửa lỗi hiển thị: chơi lại nhiều ván liên tiếp, đầu ván không còn hiện lá rút ra giữa sân trước khi bạn đổi bài. Lá rút chỉ ra giữa sân sau khi đổi bài xong và 3 lá đầu đã lên tay.",
   "Lá Vó ngựa huỷ diệt khung trắng (siêu tốc) dùng lúc đang có hàng chờ giờ ra đòn ngay khi chọn mục tiêu, không phải bấm Xác nhận chờ chuỗi nữa.",
+  "Sửa hiệu ứng: khi Phù Thuỷ Áo Đen lên sân và tạo 2 lá phép, cả 2 lá giờ ra giữa sân từng lá một rồi mới về tay, không còn bị bỏ sót."
 ];
 
 function remarkOf(notes: string[]) {

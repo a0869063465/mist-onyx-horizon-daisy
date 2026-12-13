@@ -3801,7 +3801,8 @@ function PlayPage() {
       const accounted = called || Math.max(0, Math.min(3, now.draws - was.draws)) || pulled;
       // Lá TẠO thẳng lên tay (Vó ngựa, lá của Hắc pháp sư, Gương ký ức, lá sau này; chủ game 11/12): không qua bộ bài nên không có
       // cảnh rút ở trên. Số lá tăng trên tay mà chưa được tính thì cũng hiện giữa màn rồi bay về tay. Quái rời sân về tay (Thu hồi…) không tính.
-      const grown = now.reserve.length - was.reserve.length - lostField + (now.hand.length - was.hand.length);
+      // Tính riêng tay và hàng chờ: Phù Thuỷ Áo Đen lên sân (hàng chờ -1) cùng lúc tạo 2 lá phép (tay +2) thì không được bù trừ nhau.
+      const grown = Math.max(0, now.reserve.length - was.reserve.length - lostField) + Math.max(0, now.hand.length - was.hand.length);
       const made = Math.max(0, Math.min(3, grown - accounted));
       const n = Math.min(3, accounted + made);
       if (n <= 0) return;
