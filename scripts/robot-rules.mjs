@@ -23,7 +23,7 @@ function board(monsters, extra = {}) {
   pile.splice(pile.indexOf(R), 1);
   const players = s.players.map((p, i) =>
     i === 0
-      ? { ...p, reserve: [{ id: R, hp: 3, maxHp: 3 }], hand: [], tolls: [], monsterDeck: pile.map((id) => ({ id, hp: 3, maxHp: 3 })), order: undefined, stars: 1, orb: 3, field: Array(6).fill(null), summons: 0, ...extra }
+      ? { ...p, reserve: [{ id: R, hp: 1, maxHp: 1 }], hand: [], tolls: [], monsterDeck: pile.map((id) => ({ id, hp: 3, maxHp: 3 })), order: undefined, stars: 1, orb: 3, field: Array(6).fill(null), summons: 0, ...extra }
       : { ...p, field: Array(6).fill(null) },
   );
   return { ...s, players, turn: 0, round: 0, skipped: [false, false], step: "main", pending: null, hold: null, counterAsk: null, upkeep: null };
@@ -183,10 +183,10 @@ function field(mons, hand = [], extra = {}) {
   return { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, field: row, reserve: hand.map((id) => ({ id, hp: 3, maxHp: 3 })) } : p)) };
 }
 
-test("Robot mini chỉ số mới: 0 công, 2 thủ, 2 thủ phép, 3 máu", () => {
+test("Robot mini chỉ số mới (13/12): 0 công, 3 thủ, 3 thủ phép, 1 máu", () => {
   const s = D.summon(board([R, A, B, C, X]), 0, 0);
   const robot = s.players[0].field[0];
-  assert.deepEqual([robot.atk, robot.def, robot.mdef, robot.hp], [0, 2, 2, 3]);
+  assert.deepEqual([robot.atk, robot.def, robot.mdef, robot.hp], [0, 3, 3, 1]);
 });
 
 test("Long thần hoàn trên sân: triệu hồi thêm Robot mini (lượt sau, đã triệu hồi 1 lần)", () => {
@@ -249,7 +249,42 @@ test("Long thần rời sân: Robot đang lắp về tay (lá mới, đủ máu)
   assert.equal(after.players[0].field.some((m) => m?.cardId === R), false);
   const back = after.players[0].reserve.find((c) => c.id === R);
   assert.ok(back);
-  assert.equal(back.hp, 2);
+  assert.equal(back.hp, 1);
+});
+
+test("Cứu bồ chọn Long thần hoàn (13/12): +1 mana và +1 mana mộ", () => {
+  const s = D.summon(board([R, A, B, L], { orb: 2, flask: 0, starGems: 0 }), 0, 0);
+  const before = s.players[0];
+  const next = D.answerRescue(s, L);
+  const p = next.players[0];
+  assert.ok(p.reserve.some((c) => c.id === L));
+  assert.equal(p.orb + p.flask, before.orb + before.flask + 1);
+  assert.equal(p.stars, before.stars);
+  assert.equal(p.starGems, before.starGems + 1);
+});
+
+test("Cứu bồ chọn Long thần hoàn khi cầu đầy: mana dư vào bình", () => {
+  let s = D.summon(board([R, A, B, L]), 0, 0);
+  s = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, orb: 3, flask: 0 } : p)) };
+  const next = D.answerRescue(s, L);
+  assert.equal(next.players[0].orb, 3);
+  assert.equal(next.players[0].flask, 1);
+});
+
+test("Cứu bồ chọn quái khác: không thêm mana", () => {
+  const s = D.summon(board([R, A, B, L]), 0, 0);
+  const p0 = s.players[0];
+  const next = D.answerRescue(s, A);
+  assert.equal(next.players[0].orb, p0.orb);
+  assert.equal(next.players[0].flask, p0.flask);
+  assert.equal(next.players[0].starGems, p0.starGems);
+});
+
+test("Lắp ghép (13/12): Robot đang lắp có thủ và thủ phép về 0", () => {
+  const s = D.dockRobot(field([R, L]), "u0", "u1");
+  const robot = s.players[0].field[0];
+  const seen = D.visibleStats(robot, s.players[0].field);
+  assert.deepEqual([seen.def, seen.mdef], [0, 0]);
 });
 
 await server.close();
