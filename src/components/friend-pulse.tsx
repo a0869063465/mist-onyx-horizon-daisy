@@ -8,6 +8,7 @@ import { artSrc } from "@/lib/catalog";
 import { tr, useLang } from "@/lib/i18n";
 import { playUi } from "@/lib/sfx";
 import { loadProfile, shareable } from "@/lib/profile";
+import { errorText, logSync } from "@/lib/sync-log";
 import { collectionStat, collectionOwned } from "@/lib/collection";
 import { ownedIds } from "@/lib/shop";
 
@@ -44,6 +45,8 @@ export function FriendPulse() {
         const fresh = profile !== sentProfile.current;
         const got = await pulse({ data: { id, cover: accountCover() ?? (entry ? coverOf(entry) : null), name: savedAccount()?.displayName ?? null, ...where, ...(fresh ? { profile } : {}) } });
         if (got.ok && fresh) sentProfile.current = profile;
+        if (!got.ok) logSync(false, "Máy chủ từ chối (mã người chơi không hợp lệ?)");
+        else if (fresh) logSync(true, `Đã gửi hồ sơ lên (${profile.length} ký tự)`);
         if (stop || !got.ok) return;
         const at = Date.now();
         for (const row of got.invites) if (!seen.current.has(row.id)) seen.current.set(row.id, at);
@@ -52,8 +55,9 @@ export function FriendPulse() {
         setPulse({ asks: got.asks, invites: open, watched: got.watched });
         const reply = got.replies[0];
         if (reply) setNote(reply.state === "no" ? "Bạn bè đã từ chối lời mời." : "Lời mời vào trận đã hết hạn.");
-      } catch {
-        // Mất mạng: thử lại lần sau.
+      } catch (error) {
+        // Mất mạng: thử lại lần sau, nhưng ghi lại lý do để tra lỗi.
+        logSync(false, `Lời gọi lỗi: ${errorText(error)}`);
       } finally {
         busy.current = false;
       }

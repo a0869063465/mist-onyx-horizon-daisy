@@ -1446,6 +1446,7 @@ export const PENDING_NOTES: string[] = [
   "Sửa lỗi hiển thị: chơi lại nhiều ván liên tiếp, đầu ván không còn hiện lá rút ra giữa sân trước khi bạn đổi bài. Lá rút chỉ ra giữa sân sau khi đổi bài xong và 3 lá đầu đã lên tay.",
   "Lá Vó ngựa huỷ diệt khung trắng (siêu tốc) dùng lúc đang có hàng chờ giờ ra đòn ngay khi chọn mục tiêu, không phải bấm Xác nhận chờ chuỗi nữa.",
   "Sửa lỗi: màn Chiến thắng/Thất bại giờ có nút Sao chép lịch sử trận. Hồ sơ của chính bạn không còn báo \"Không tải được hồ sơ\" khi máy chủ chưa có dữ liệu, mà hiện danh sách trận lưu trên máy.",
+  "Hồ sơ của bạn có nút Sao chép chẩn đoán hồ sơ: bấm một lần là thử gửi và đọc lại hồ sơ từ máy chủ rồi chép kết quả, để gửi cho nhà phát triển khi danh sách trận không hiện.",
 ];
 
 function remarkOf(notes: string[]) {
