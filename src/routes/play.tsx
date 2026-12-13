@@ -13322,7 +13322,10 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
     y.length = 0;
     z.length = 0;
   }
-  if (!strikeShown && y.length === 0 && z.length === 0) return null;
+  // Quái đang được Trả đòn mà không có đòn nào để đánh trả (Hộ vệ đá: công 0, không skill) vẫn phải còn nút Bỏ, nếu không
+  // bảng Trả đòn rỗng, nút chuyển lượt bị ẩn và trận đứng im (báo cáo 13/12).
+  const mustSkip = riposte && duel.counterAsk?.uid === uid && duel.rites?.strike !== uid;
+  if (!strikeShown && y.length === 0 && z.length === 0 && !mustSkip) return null;
 
   // Each button shows the skill's emblem and name as on the monster sheet: the colour of its kind there, or blue
   // for a skill and red for a reaction when the sheet has no such skill. Attack is orange.

@@ -1437,6 +1437,7 @@ export const PENDING_NOTES: string[] = [
   "Sửa hiệu ứng: Sangan rút 2 lá bằng Gọi bầy giờ ra giữa sân từng lá một như rút bài thường, không còn chỉ hiện 1 lá.",
   "Trận dài không còn khựng mỗi lần bấm: game xử lý mỗi thao tác của bạn nhanh hơn nhiều, nhất là về cuối trận.",
   "Trong trận và màn kết thúc có nút Sao chép lịch sử trận: bấm một lần là chép lại cả trận để gửi cho nhà phát triển khi gặp lỗi.",
+  "Sửa lỗi: khi Hộ vệ đá (hoặc quái không có đòn nào để đánh trả) được Trả đòn, bảng Trả đòn không còn trống nữa, có nút Bỏ để trận đi tiếp, không còn bị đứng mà không có nút chuyển lượt.",
 ];
 
 function remarkOf(notes: string[]) {
