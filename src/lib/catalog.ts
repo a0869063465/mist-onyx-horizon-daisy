@@ -1648,7 +1648,7 @@ export const SPELLS: SpellCard[] = [
     "id": "ong-ma-phap",
     "name": "Ống ma pháp",
     "gems": 0,
-    "effect": "",
+    "effect": "Phép siêu tốc 0 mana\nPhát động khi đối thủ dùng skill chọn 1 mục tiêu, nhắm vào bạn hoặc quái thú đồng minh của bạn.\nBạn chọn 1 quái thú đối thủ làm mục tiêu mới của skill đó.\nLưu ý: không dùng được với skill nhiều mục tiêu hoặc phép.",
     "picture": "spell:ong-ma-phap"
   },
   {

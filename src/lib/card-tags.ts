@@ -172,6 +172,13 @@ Object.assign(TAGGED_SPELLS, {
     ],
     notes: ["Lưu ý: không dùng được với phép tự động chọn mục tiêu hoặc phép nhiều mục tiêu."],
   },
+  "Ống ma pháp": {
+    lines: [
+      "Phát động khi {foe|đối thủ} dùng {skill|skill} chọn 1 mục tiêu, nhắm vào {ally|bạn} hoặc {ally|quái thú đồng minh} của bạn.",
+      "{ally|Bạn} {act|chọn} 1 {foe|quái thú đối thủ} làm mục tiêu mới của {skill|skill} đó.",
+    ],
+    notes: ["Lưu ý: không dùng được với skill nhiều mục tiêu hoặc phép."],
+  },
   "Bí kíp ma thuật": {
     lines: [
       "{turn|Độ bền 2 lần dùng}.",
