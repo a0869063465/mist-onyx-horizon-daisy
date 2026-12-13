@@ -32,6 +32,7 @@ export const CARD_FX_KIND: Record<string, [FxKind, FxStrike]> = {
   "thien-su-vo-hinh": ["holy", "magic"],
   "te-giac-be-con": ["earth", "smash"],
   "te-giap-phi-thu": ["earth", "smash"],
+  "slime-hoi-sinh": ["holy", "magic"], // TẠM, chờ chủ game chọn hiệu ứng riêng
   "te-giac-hieu-thang": ["earth", "smash"],
   "te-giac-chien-binh": ["earth", "smash"],
   "phu-thuy-ti-hon": ["storm", "magic"],
@@ -49,6 +50,8 @@ export const CARD_FX_KIND: Record<string, [FxKind, FxStrike]> = {
   kraken: ["water", "smash"],
   "nang-va-gio": ["fire", "magic"],
   "rua-may-ban-da": ["fire", "smash"],
+  "than-gio": ["storm", "magic"],
+  "vua-suong-mu": ["water", "magic"],
   "long-than-hoan": ["storm", "smash"],
   "chien-binh-lan-khuat": ["shadow", "blade"],
   "ke-san-moi-tu-than": ["blood", "claw"],
@@ -128,6 +131,7 @@ export const CARD_FX_KIND: Record<string, [FxKind, FxStrike]> = {
   "hop-ma-thuat": ["arcane", "magic"],
   "don-cuoi-cung": ["shadow", "magic"],
   "trai-tim-thien-su": ["holy", "magic"],
+  "linh-hon-bat-diet": ["holy", "magic"], // TẠM (như Trái tim của thiên sứ)
   "guong-ky-uc": ["arcane", "magic"],
   "cong-khong-gian-gx-01": ["arcane", "magic"],
   "bi-kip-ma-thuat": ["arcane", "magic"],
@@ -135,11 +139,21 @@ export const CARD_FX_KIND: Record<string, [FxKind, FxStrike]> = {
   "giai-thoat-linh-hon": ["holy", "magic"],
   "tay-nao": ["shadow", "magic"],
   "con-mat-thau-su-that": ["arcane", "magic"],
+  "man-che-phu-thuy": ["shadow", "magic"],
   "kinh-van-hoa": ["arcane", "magic"],
   "bao-ho": ["arcane", "magic"],
   "dau-an-phuong-hoang": ["arcane", "magic"],
   "huy-diet": ["shadow", "magic"],
+  "ngan-dao": ["shadow", "magic"], // TẠM
+  "hac-thuat-cong-kich": ["shadow", "magic"], // TẠM
+  "song-ma-phap-lan-toa": ["shadow", "magic"], // TẠM
+  "mui-mau-phep": ["blood", "magic"], // TẠM
+  "hac-thuat-ma-tran": ["shadow", "magic"], // TẠM
+  "vo-ngua-huy-diet": ["shadow", "blade"], // TẠM
+  "vo-ngua-huy-diet-phan-ung": ["shadow", "blade"], // TẠM
   "bay-thu": ["steel", "magic"],
+  "linh-the": ["shadow", "magic"], // TẠM
+  "giao-keo-voi-ac-quy": ["shadow", "magic"], // TẠM
   "tan-cong-than-toc": ["steel", "magic"],
   "mui-ten-pha-phep": ["arcane", "magic"],
   "song-sat": ["steel", "magic"],

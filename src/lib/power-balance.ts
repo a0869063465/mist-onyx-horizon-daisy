@@ -560,7 +560,9 @@ export const BALANCE_LOG: BalanceEntry[] = [
   { id: "long-than-hoan", at: "2026-12-01", wave: 46, tone: "down", stats: { hp: { from: 4, to: 3 } } },
   { id: "long-than-hoan", at: "2026-12-02", wave: 46, tone: "down", stats: { atk: { from: 3, to: 2 } } },
   { id: "robot-mini", at: "2026-12-02", wave: 46, tone: "down", stats: { hp: { from: 3, to: 2 } } },
+  { id: "robot-mini", at: "2026-12-13", wave: 46, tone: "shift", stats: { def: { from: 2, to: 3 }, mdef: { from: 2, to: 3 }, hp: { from: 2, to: 1 } }, notes: ["Cứu bồ chọn Long thần hoàn thì hồi 1 mana và thêm 1 mana mộ", "Lắp ghép: phòng ngự của Robot mini về 0 trong lúc lắp"] },
   { id: "mua-ma-thuat", at: "2026-12-01", wave: 46, tone: "shift", stats: {}, notes: ["Thành phép ngoài giao tranh"] },
+  { id: "mua-ma-thuat", at: "2026-12-08", wave: 46, tone: "shift", stats: { mana: { from: 0, to: 1 } }, notes: ["Hồi 3 máu cho tất cả đồng minh, thay vì 1"] },
   { id: "te-giac-be-con", at: "2026-12-05", wave: 46, tone: "up", stats: {}, notes: ["Tiến hoá khi gây đủ 2 sát thương, thay vì 4"] },
   { id: "te-giac-hieu-thang", at: "2026-12-05", wave: 46, tone: "up", stats: {}, notes: ["Tiến hoá khi gây đủ 5 sát thương, thay vì 8"] },
   { id: "mo-voi-ma-mut", at: "2026-12-05", wave: 46, tone: "shift", stats: { mana: { from: 0, to: 1 }, def: { from: 3, to: 1 }, mdef: { from: 4, to: 1 }, hp: { from: 2, to: 4 } }, notes: ["Đổi skill: Nguyền rủa lên chính nó và kẻ địch từng giao chiến"] },
@@ -569,8 +571,11 @@ export const BALANCE_LOG: BalanceEntry[] = [
   { id: "giap-thu-dia-loi", at: "2026-12-07", wave: 46, tone: "up", stats: { mana: { from: 2, to: 1 } } },
   { id: "ke-giam-ho-linh-hon", at: "2026-12-07", wave: 46, tone: "shift", stats: { stars: { from: 2, to: 3 }, mana: { from: 2, to: 1 }, atk: { from: 2, to: 3 }, def: { from: 1, to: 0 }, mdef: { from: 0, to: 1 }, hp: { from: 4, to: 3 } }, notes: ["Đổi skill: Kiếm tiên thay Phẫn nộ và Kiếm hấp thụ linh hồn"] },
   { id: "rua-may-ban-da", at: "2026-12-07", wave: 46, tone: "up", stats: {}, notes: ["Pháo kích không còn tốn mana", "Thêm skill Vo đá"] },
+  { id: "con-mat-thau-su-that", at: "2026-12-07", wave: 46, tone: "up", stats: { mana: { from: 1, to: 0 } } },
   { id: "rong-doi-quy", at: "2026-12-07", wave: 46, tone: "up", stats: { mana: { from: 1, to: 0 } } },
   { id: "rong-phun-hoa-cau", at: "2026-12-07", wave: 46, tone: "shift", stats: { hp: { from: 5, to: 4 } }, notes: ["Hoả cầu giảm 2 thủ phép và gây 2 sát thương phép (trước là 1 và 3)", "Lộ diện lật ngửa vĩnh viễn quái thú trên tay đối thủ"] },
+  { id: "hoa-an-thit-nguoi", at: "2026-12-09", wave: 46, tone: "down", stats: { def: { from: 2, to: 0 } } },
+  { id: "trieu-hoi-ac-ma", at: "2026-12-10", wave: 46, tone: "down", stats: { mdef: { from: 2, to: 1 }, hp: { from: 5, to: 4 } } },
 ];
 
 const STATS: StatKey[] = ["hp", "atk", "def", "mdef", "stars", "mana"];

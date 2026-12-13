@@ -55,6 +55,8 @@ export const MONSTER_CHIPS: Record<string, ChipDef[]> = {
   "hoa-an-thit-nguoi": [{ key: "bite", label: "Hấp thụ", tone: "y" }],
   "thuong-quan-long": [{ key: "spin", label: "Cò quay", tone: "y" }],
   "nang-va-gio": [{ key: "sun", label: "Nắng ấm lên", tone: "y" }],
+  "than-gio": [{ key: "wind", label: "Nổi gió", tone: "y" }],
+  "vua-suong-mu": [{ key: "fog", label: "Phủ sương mù", tone: "y" }],
   "rua-may-ban-da": [
     { key: "shell", label: "Pháo kích", tone: "y" },
     { key: "rock", label: "Vo đá", tone: "y" },
@@ -106,13 +108,13 @@ export const MONSTER_CHIPS: Record<string, ChipDef[]> = {
 
 export const MONSTER_ASKS: Record<string, AskDef[]> = {
   "ken-ngai": [{ key: "legs", title: "Hỏi mọc chân", label: "Tạo chân kén? Tốn 1 mana." }],
-  "trieu-hoi-ac-ma": [{ key: "pact", title: "Hỏi khế ước", label: "Trả 1 mana để {tên} ở lại?" }],
+  "trieu-hoi-ac-ma": [{ key: "pact", title: "Hỏi khế ước", label: "Ký lại khế ước: trả 1 mana và 4 máu để {tên} ở lại?" }],
   "quai-thu-thien-su": [{ key: "pray", title: "Hỏi cầu nguyện", label: "Tiêu 1 mana để {tên} cầu nguyện?" }],
   "kiem-si-lua-thieng": [
     { key: "echo", title: "Hỏi đòn thêm", label: "Truy cùng diệt tận." },
     { key: "last", title: "Hoả thần long", label: "Tiêu hao thêm 3 máu và 1 mana để gây 4 sát thương phép và 2 sát thương chuẩn" },
   ],
-  "ky-si-bong-toi": [
+  "chien-binh-huyen-thoai": [
     { key: "pick1", title: "Hỏi 1 mục", label: "Chọn 1 mục cho lần giáp lá cà này." },
     { key: "pick2", title: "Hỏi thêm mục", label: "Được chọn thêm 1 mục." },
   ],
@@ -191,6 +193,17 @@ function write(store: Store) {
 }
 
 const STALE_SKILLS: Array<[string, string]> = [
+  // Hoa ăn thịt người (09/12): Hấp thụ bỏ phần chịu đòn, chủ game viết chữ mới.
+  ["hoa-an-thit-nguoi", "Chịu đòn vật lý, để cướp 2 máu tối đa của quái thú đó."],
+  // Tủ ma thuật tử thần chỉ bắt đòn đánh thường 08/12: chữ cũ ghi "kỹ năng của đối phương".
+  ["hop-ma-thuat", "bị nhắm đến bởi kỹ năng của đối phương"],
+  // Phù Thuỷ Áo Đen (07/12): Hắc pháp sư thay Phép thuật bóng đêm.
+  ["nha-ao-thuat-bong-toi", "Mỗi đợt kỹ năng đánh dấu một quái"],
+  ["nha-ao-thuat-bong-toi", "trao lại 2 lá khác sau 3 lượt"],
+  // Đổi tên thành Phù Thuỷ Áo Đen (11/12).
+  ["nha-ao-thuat-bong-toi", "Nhà ảo thuật rời sân"],
+  // Quả cầu bóng tối 0 mana (11/12).
+  ["nha-ao-thuat-bong-toi", "Tiêu hao 1 mana, gây 5 sát thương phép"],
   // Lời nguyền của rồng đổi Địa ngục lửa 07/12: chỉ 1 hàng + vô hiệu môi trường đối thủ.
   ["loi-nguyen-cua-rong", "lên mọi quái địch. Không trúng người chơi"],
   // Giáp thú địa lôi làm lại 07/12: chữ cũ (+1 máu tối đa, Tích điện chủ động).
@@ -211,10 +224,15 @@ const STALE_SKILLS: Array<[string, string]> = [
   ["phu-thuy-thoi-gian", "Đồng minh (1-2 sao) tăng 35% chỉ số"],
   ["dau-si-bo-tot", "Quái 1-2 sao cho 2 điểm, 3 sao cho 3, 4 sao cho 4"],
   ["trieu-hoi-ac-ma", "Nếu có ít nhất 3 sao, hãy hiến dâng linh hồn"],
+  ["trieu-hoi-ac-ma", "Khế ước cần 1 mana khi triệu hồi, và mỗi mana duy trì thời gian của ác ma thêm 2 lượt"],
+  ["trieu-hoi-ac-ma", "Nếu có ít nhất 4 sao, hãy hiến dâng linh hồn cho ác ma để triệu hồi ta"],
   ["tho-den-tinh-nghich", "lên đến 75% khi đối thủ là quái thú từ 3 sao trở lên"],
   ["long-than-hoan", "Khi ngươi đạt đủ 3 sao sẽ có thêm 3 dạng"],
   ["hiep-si-ho-ve", "xuất trận như 1 quái thú 2 sao"],
   ["ky-si-bong-toi", "hoặc là quái 4 sao trở lên"],
+  // Gaia làm lại 08/12: bỏ Kỵ pháp; Chiến sư của Chiến binh huyền thoại thêm +2 thủ phép.
+  ["ky-si-bong-toi", "Kỵ pháp"],
+  ["chien-binh-huyen-thoai", "+2 thủ và +2 máu tối đa"],
   ["tieu-quy-tinh-nghich", "mỗi hành động của hắn có xác suất 25%"],
   ["yeu-tinh-chuc-phuc", "Hỗ trợ 1 đồng minh"],
   ["yeu-tinh-chuc-phuc", "Hộ thủ"],
@@ -224,6 +242,8 @@ const STALE_SKILLS: Array<[string, string]> = [
   ["dieu-long-nho", "sẽ kích ấn và thu lại 1 mana. Đưa 1 lá"],
   ["robot-mini", "chỉ có từ 6 quái thú trở xuống"],
   ["robot-mini", "long thần hoàn trên tay"],
+  ["robot-mini", "(Trong lúc lắp ghép, ta sẽ không thể hành động)"],
+  ["robot-mini", "lấy lên tay.\nNếu bạn có long thần hoàn"],
   ["rong-boc-trung", "Đổi thế công hoặc thế thủ một lần mỗi lượt"],
   ["my-dieu-nhan", "Mỗi kỹ năng dùng 1 lần rồi biến mất vĩnh viễn"],
   ["my-dieu-nhan", "Tạo 1 skill trong bộ kỹ năng của cô ta để dùng 1 lần"],
@@ -355,7 +375,7 @@ function dropKnown(store: Store) {
     }
     changed = true;
   }
-  for (const [id, old] of [["thao-nguyen", "Nếu một đồng minh tham gia"], ["nui", "tăng thêm 2 sát thương kỹ năng"], ["hoan-doi", "rồi bấm OK"], ["co-may-thoi-gian", "Thanh phản ứng hiện ra"], ["giap-co-khi", "Thanh phản ứng hiện ra"], ["ngan-chan-phong-ngu", "Chỉ định 1 đối thú"], ["virus-an-mon", "Khi quái thú 1 sao đồng minh bị nhắm"], ["phan-nguyen", "Chọn 1 đồng minh đang mang"], ["long-than-phuong-hoang", "lá chắn cho long thần"]] as const) {
+  for (const [id, old] of [["thao-nguyen", "Nếu một đồng minh tham gia"], ["nui", "tăng thêm 2 sát thương kỹ năng"], ["hoan-doi", "rồi bấm OK"], ["co-may-thoi-gian", "Thanh phản ứng hiện ra"], ["giap-co-khi", "Thanh phản ứng hiện ra"], ["ngan-chan-phong-ngu", "Chỉ định 1 đối thú"], ["virus-an-mon", "Khi quái thú 1 sao đồng minh bị nhắm"], ["phan-nguyen", "Chọn 1 đồng minh đang mang"], ["long-than-phuong-hoang", "lá chắn cho long thần"], ["long-than-cuong-quyen", "ban 1 phòng ngự.\nTa có thể"], ["long-than-phuong-hoang", "Ban keyword đòn đánh phép"], ["long-than-huy-su", "Phá huỷ 1 quái thú đang ẩn"], ["mua-ma-thuat", "Hồi phục 2 máu cho tất cả"], ["long-than-bach-ho", "đóng băng quái thú địch, khoá hành động của chúng trong 2 lượt"], ["long-than-kiem-vuong", "ngăn mọi skill nội tại kích hoạt lên quái thú long thần"], ["mua-ma-thuat", "Hồi phục 4 máu cho tất cả"], ["mua-ma-thuat", "hồi 1 máu cho tất cả đồng minh"],["con-mat-thau-su-that", "Phép ngoài giao tranh 1 mana"], ["sung-loi-pha", "Quái nhận ngay 3 công"], ["giai-thoat-linh-hon", "có thể tương tâc từ mộ."], ["thu-hoi-quai-thu", "Thu quái trên sân và quái dự bị về bộ quái."], ["la-chan-phan-don", "sang 1 kẻ địch bất kỳ"], ["man-che-phu-thuy", "Triệu hồi phù thuỷ bóng đêm từ trong xấp bài"]] as const) {
     const card = store.spells[id];
     if (!card?.effect?.includes(old)) continue;
     delete card.effect;

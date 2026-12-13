@@ -23,6 +23,7 @@ export const DISARM_PASSIVES: Record<string, { status: DisarmStatus; note?: stri
   "lang-nha-bac": { status: "chan", note: "Trăng tròn (nội tại, giải giới thì tắt); Thủ lĩnh là skill chủ động" },
   "tieu-quy-co-sung": { status: "chan", note: "Hung hăng: hornStrike bỏ qua quái bị giải giới (numb)" },
   "tieu-quy-tinh-nghich": { status: "chan", note: "Rình rập: impAwake bỏ qua quái bị giải giới (passiveOff); choáng vẫn chạy" },
+  "slime-hoi-sinh": { status: "chan", note: "Thế mạng: giải giới (passiveOff) chỉ tắt tự chặn thay; hồi sinh và duy trì mana vẫn chạy" },
   "te-giap-phi-thu": { status: "chan", note: "Giáp thép và Phi thú là nội tại (passiveOff): giải giới thì không kích và không bay đỡ" },
   "robot-mini": { status: "chan", note: "Cứu bồ chạy lúc vào sân (settleRescue), lúc đó chưa thể bị giải giới" },
   "thien-su-vo-hinh": { status: "chan", note: "Khoá 1 (monKeywords), Mũi tên thiên sứ (rút lá)" },
@@ -53,7 +54,7 @@ export const DISARM_PASSIVES: Record<string, { status: DisarmStatus; note?: stri
   "the-than-cua-shien": { status: "chan", note: "Thế thân trên sân" },
   "phu-thuy-thoi-gian": { status: "chan", note: "Cường hoá Lão Hoá (nằm trong kỹ năng)" },
   "dau-si-bo-tot": { status: "chan", note: "Chiến lợi phẩm (bullAward)" },
-  "ky-si-bong-toi": { status: "chan", note: "Kỵ pháp (knightOpen), Hiến Tế (offerVow)" },
+  "ky-si-bong-toi": { status: "chan", note: "Thương xuyên phá (numb trong duoStrikeBody), Hiến tế (offerVow)" },
   "nha-ao-thuat-bong-toi": { status: "chan", note: "Phép thuật bóng đêm chỉ đánh dấu qua Quả cầu bóng tối (castOrb); Nghi thức (chaosRiteReady)" },
   "nha-ao-thuat-hon-mang": { status: "chan", note: "Phép thuật bóng tối tối thượng chỉ đánh dấu qua Liên hoàn hắc thuật (castChain)" },
   "mo-voi-ma-mut": { status: "chan", note: "Nguyền rủa: ám kẻ giao chiến (combatErode, settleGrave); lớp tự nguyền lúc triệu hồi vẫn dính" },
@@ -81,5 +82,5 @@ export const DISARM_PASSIVES: Record<string, { status: DisarmStatus; note?: stri
   // Chỉ dùng từ tay
   "cuc-bong-ma-quai": { status: "tay", note: "Bông mềm" },
   // Cố ý giữ
-  "trieu-hoi-ac-ma": { status: "giu", note: "Khế ước ác ma: phải trả 1 mana hoặc rời sân" },
+  "trieu-hoi-ac-ma": { status: "giu", note: "Khế ước ác ma: mỗi 2 lượt phải ký lại (1 mana và 4 máu) hoặc về tay" },
 };

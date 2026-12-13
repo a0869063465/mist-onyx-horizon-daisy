@@ -135,7 +135,7 @@ export function CardFace({
   spellLayout?: Record<SpellKey, Spot>;
   /** Gem and speed icon of a spell in the hand (Tuỳ chỉnh). */
   spellHandLayout?: Record<SpellHandKey, Spot>;
-  live?: { name: string; atk: number; def: number; mdef: number; hp: number };
+  live?: { name: string; atk: number; def: number; mdef: number; hp: number; stars?: number };
   gems?: number | string;
   /** A fake card (the starter deck's weaker copy): shows its cut stats, in red where below the real card's. */
   fake?: boolean;
@@ -182,14 +182,14 @@ export function CardFace({
         <>
           {hand && !hideStats ? (
             <span
-              className={`pin-stars tag-stars is-s${Math.min(8, Math.max(1, monster.stars))}`}
+              className={`pin-stars tag-stars is-s${Math.min(8, Math.max(1, live?.stars ?? monster.stars))}`}
               style={{ left: `${spots.stars.x}%`, top: `${spots.stars.y}%`, fontSize: cardText(spots.stars.size) }}
             >
               <i className="tag-star" />
-              <b>{monster.stars}</b>
+              <b>{live?.stars ?? monster.stars}</b>
             </span>
           ) : (
-            pin(spots.stars, monster.stars)
+            pin(spots.stars, live?.stars ?? monster.stars)
           )}
           {pin(spots.gems, gems ?? monster.gems, false, hand ? "gems" : undefined)}
           {pin(spots.def, live?.def ?? cut?.def ?? monster.def, false, "def")}

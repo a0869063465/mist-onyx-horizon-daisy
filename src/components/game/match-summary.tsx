@@ -42,6 +42,7 @@ export function MatchSummary({
   again = {},
   onContinue,
   onAgain,
+  extra,
 }: {
   win: boolean;
   mode: string;
@@ -51,6 +52,8 @@ export function MatchSummary({
   again?: SummaryAgain;
   onContinue: () => void;
   onAgain: () => void;
+  /** Nút phụ (sao chép lịch sử trận) đặt dưới hai nút chính. */
+  extra?: React.ReactNode;
 }) {
   const [shown, setShown] = useState<SummarySeat | null>(null);
   const [leaving, setLeaving] = useState(false);
@@ -129,6 +132,7 @@ export function MatchSummary({
             {tr(again.waiting ? "Đang chờ đối thủ…" : "Chơi lại")}
           </button>
         </div>
+        {extra ? <div className="ms-extra">{extra}</div> : null}
       </footer>
       {shown?.cards ? <DeckDrawer seat={shown} cards={shown.cards} leaving={leaving} onPick={setSheet} onClose={shut} /> : null}
       {sheet?.kind === "monster" ? <CardMonsterSheet id={sheet.id} onClose={() => setSheet(null)} /> : null}

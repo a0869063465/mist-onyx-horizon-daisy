@@ -1038,7 +1038,7 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
  },
  "Mê hoặc": {
   "lines": [
-   "{act|Chọn} {ally|1 quái thú} {act|phát động} phép, {act|tiêu hao} {mana|0 mana}, {act|kích động} {foe|1 quái địch tấn công} vào {ally|1 đồng minh phe ta} (kể cả {ally|quái phát động}).",
+   "{act|Chọn} {ally|1 quái thú} {act|phát động} phép, {act|kích động} {foe|1 quái địch tấn công} vào {ally|1 đồng minh phe ta} (kể cả {ally|quái phát động}).",
    "Các {atk|đòn đánh} và {atk|skill trả đòn} {turn|sau đó} hoàn toàn không tốn thêm {mana|mana}."
   ]
  },
@@ -1057,7 +1057,8 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
  },
  "Kiếm vương long thần hiệu": {
   "lines": [
-   "{act|Ban} {spell|nội tại}: {mute|xoá bỏ} {def|toàn bộ thủ} và {mdef|thủ phép}, {mute|ngăn} mọi {spell|skill nội tại} {act|kích hoạt} lên {foe|quái thú mà long thần đang tấn công}.",
+   "{act|Ban} {spell|nội tại}: {mute|xoá bỏ} {def|toàn bộ thủ} và {mdef|thủ phép} của {foe|quái thú bị long thần tấn công}.",
+   "Và nếu {atk|đòn đánh tay} {blood|hạ gục} {foe|nó}, sát thương dư gây thẳng lên {foe|người chơi đối thủ}.",
    "Tăng {turn|1 công} {turn|đến hết} {atk|đòn đánh tiếp theo}."
   ]
  },
@@ -1095,7 +1096,8 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
  },
  "Bạch hổ long thần hoàn": {
   "lines": [
-   "{act|Ban} {spell|nội tại}: khi {mon|long thần} {atk|ra đòn}, {mute|đóng băng} {foe|quái thú địch}, {mute|khoá hành động} của chúng {turn|trong 2 lượt}."
+   "{act|Ban} {spell|nội tại}: khi {mon|long thần} {atk|ra đòn}, {foe|quái thú bị ra đòn} bị {mute|đóng băng}, {mute|khoá hành động} {turn|trong 1 lượt}.",
+   "Và {mute|ngăn} mọi {spell|skill nội tại} của {foe|quái thú đó} {act|kích hoạt} {turn|cho đến hết} {atk|đòn}."
   ]
  },
  "Kính vạn hoa": {
@@ -1113,7 +1115,7 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
  },
  "Mê hoặc của Harpie": {
   "lines": [
-   "{act|Chọn} {mon|1 Harpie Lady} {act|phát động} phép, {act|tiêu hao} {mana|0 mana}, {act|kích động} {foe|1 quái địch tấn công} vào {ally|1 đồng minh phe ta} (được {act|dùng} lên chính cô ấy).",
+   "{act|Chọn} {mon|1 Harpie Lady} {act|phát động} phép, {act|kích động} {foe|1 quái địch tấn công} vào {ally|1 đồng minh phe ta} (được {act|dùng} lên chính cô ấy).",
    "Các {atk|đòn đánh} và {atk|skill trả đòn} {turn|sau đó} hoàn toàn không tốn thêm {mana|mana}."
   ]
  },
@@ -1170,7 +1172,7 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
    "{act|Phát động} khi {ally|1 quái thú} {foe|bị quái thú đối phương tấn công hoặc dùng kỹ năng gây sát thương nhắm đến}: {mute|ngăn chặn} {atk|đòn tấn công} đó, và cho phép {ally|1 quái thú bị nhắm đến} được {act|trả đòn} (dưới dạng hàng chờ)."
   ]
  },
- "Hộp ma thuật": {
+ "Tủ ma thuật tử thần": {
   "lines": [
    "Khi {ally|1 quái thú đồng minh} {foe|bị nhắm đến bởi kỹ năng của đối phương}, {act|hoán đổi} vị trí của nó với {foe|1 quái thú của đối phương}, {turn|cho đến hết lượt đấu}."
   ]
@@ -1214,11 +1216,10 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
  },
  "Thu hồi quái thú": {
   "lines": [
-   "{act|Thu} {ally|quái trên sân} và {ally|quái dự bị} về {place|bộ quái}. (Không tính token và bản sao.)",
-   "{ally|Phép đang cầm} về {place|bộ phép}.",
-   "{act|Rút} phép đúng số lá vừa thu. {act|Rút} quái dự bị đúng tổng số quái vừa thu.",
-   "{act|Chọn} quái {act|ra sân} đúng số quái đã thu {place|trên sân}. Mỗi con không vượt sao của một quái đã thu.",
-   "({star4|Quái từ 5 sao} tốn thêm {mana|1 mana}.)"
+   "{act|Thu hồi} {ally|quái trên sân} (Không tính token và bản sao) và {ally|trên tay} về {place|bộ bài}.",
+   "{act|Rút} lại đúng số lá vừa cho vào bộ (với số lượng quái bằng với số quái đã thu hồi, và sao cho phù hợp với {star4|sao hiện tại} của người chơi).",
+   "{act|Chọn} lại quái {act|ra sân} với tổng số sao luôn nhỏ hơn hoặc bằng với số quái thú trước đó đã thu hồi.",
+   "({star4|Quái từ 5 sao trở lên} tốn thêm {mana|1 mana} cho mỗi quái thú kể từ quái thứ 2 trở đi.)"
   ]
  },
  "Gươm ánh sáng": {
@@ -1244,7 +1245,8 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
  },
  "Mưa ma thuật": {
   "lines": [
-   "{hp|Hồi phục 2 máu} cho {ally|tất cả đồng minh}. {act|Giải trừ} tất cả {mute|trạng thái bất lợi}."
+   "{act|Giải trừ} mọi {mute|trạng thái bất lợi}, và {hp|hồi 3 máu} cho {ally|tất cả đồng minh}",
+   "{act|Gây} {mute|ẩm} cho {foe|tất cả kẻ địch}."
   ]
  },
  "Phục kích": {
@@ -1265,12 +1267,12 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
  },
  "Sừng lôi phá": {
   "lines": [
-   "{act|Gắn} {spell|sừng} cho {ally|quái} không phải {mon|dạng người}, {mon|thiên thần} hay {mon|thiên sứ}.",
-   "Quái nhận {turn|ngay 3 công}.",
-   "Kỹ năng của quái giữ nguyên. {atk|Đòn đánh thường} thành kỹ năng {spell|Sấm lôi phá}, tính công thành {skill|sát thương phép} mà không tốn {mana|mana}."
+   "{act|Gắn} {spell|sừng} cho {ally|quái} không phải {mon|dạng người} hoặc {mon|thiên sứ}.",
+   "{atk|Đòn đánh thường đầu tiên} nhận thêm {turn|3 công}.",
+   "{atk|Đòn đánh thường} thành kỹ năng {spell|Sấm lôi phá}, tính công thành {skill|sát thương phép}."
   ]
  },
- "Vòng nguyền rủa ác ma": {
+ "Thần chú lục vong tinh": {
   "lines": [
    "{act|Chặn} {atk|đòn tấn công} hoặc {atk|skill gây sát thương} của {foe|quái thú}, và {act|nguyền} {foe|quái đó}. {skill|Sát thương} nó gây ra còn {turn|một nửa}, {turn|vĩnh viễn}."
   ]
@@ -1282,7 +1284,8 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
  },
  "Lá chắn phản đòn": {
   "lines": [
-   "{act|Phản đòn} {foe|kỹ năng đang nhắm mình} sang {foe|1 kẻ địch bất kỳ}."
+   "{act|Phản lại} {foe|kỹ năng đa mục tiêu và đơn mục tiêu}, đang nhắm mình sang {foe|phía đối thủ}.",
+   "Lưu ý: Kỹ năng đa mục tiêu ở đây là kỹ năng không định vị."
   ]
  },
  "Gương phòng hộ": {

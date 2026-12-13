@@ -88,7 +88,7 @@ test("Nổ: mộ 2 bên hết quái (lá phép trong mộ giữ), lá cùng tên
   }
   assert.ok(me.field.some((m) => m?.cardId === A) && foe.field.some((m) => m?.cardId === A), "quái khác tên còn trên sân");
   assert.ok(me.reserve.some((c) => c.id === A) && foe.monsterDeck.some((c) => c.id === A), "lá khác tên còn trên tay/bộ bài");
-  assert.ok(me.spent.includes("vong-xoay-bao-ho") && me.spent.includes(R), "lá phép trong mộ giữ, lá Giải thoát vào mộ");
+  assert.ok(me.spent.includes("vong-xoay-bao-ho") && !me.spent.includes(R) && me.soulWall, "lá phép trong mộ giữ, lá Giải thoát án ngữ làm tường (08/12)");
   assert.equal((me.order ?? []).filter((k) => k === "monster").length, me.monsterDeck.length, "thứ tự rút khớp bộ bài");
 });
 

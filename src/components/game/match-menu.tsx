@@ -4,6 +4,8 @@
  * thanh, đầu hàng, về menu. Phong cách theo menu chính (xanh đen, viền vàng mảnh, góc vát).
  */
 import { pickDescOn, setPickDescOn } from "@/lib/pick-prefs";
+import { clearFrameLog, copyFrameLog, frameLogOn, setFrameLog } from "@/lib/frame-log";
+import { copyMatchReport } from "@/lib/match-report";
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "@tanstack/react-router";
@@ -315,7 +317,7 @@ function Line({ line, viewer, open, onTap }: { line: LogLine; viewer: Side; open
   const mine = line.side === viewer;
   const skill = skillOf(line);
   const icon = skill?.icon ?? ACT_ICON[line.act];
-  const tone = line.act === "skill" ? (skill?.slow ? "#ff5a4f" : (SKILL_TONE[skill?.kind ?? "active"] ?? ACT_TONE.skill)) : ACT_TONE[line.act];
+  const tone = line.act === "skill" ? (skill?.slow ? "#ff5a4f" : skill?.buff ? "#2fd072" : skill?.quick ? "#e9f3ff" : skill && skill.kind !== "passive" && skill.kind !== "note" ? "#ff4fa6" : (SKILL_TONE[skill?.kind ?? "active"] ?? ACT_TONE.skill)) : ACT_TONE[line.act];
   const label = line.act === "skill" ? (skill?.name ?? ACT_NAME.skill) : line.act === "spell" ? cardName(line.card) || ACT_NAME.spell : ACT_NAME[line.act];
   const { aims, self } = aimsOf(line);
   const banner = line.act === "win" || line.act === "concede";
@@ -381,6 +383,69 @@ function RoundHead({ round, viewer }: { round: LogRound; viewer: Side }) {
         <Heart />
       </span>
     </div>
+  );
+}
+
+/** Công tắc ghi lúc game giật (mặc định tắt) + nút sao chép báo cáo. Chữ Claude đề xuất, CHỜ chủ game duyệt. */
+/** Nút chép lịch sử trận (chủ game 12/12): dùng ở menu giữa trận và màn kết thúc. */
+export function CopyMatchButton({ duel, className }: { duel: Duel; className: string }) {
+  const [copied, setCopied] = useState<boolean | null>(null);
+  return (
+    <button
+      type="button"
+      className={className}
+      onClick={() => {
+        void copyMatchReport(duel).then(setCopied);
+      }}
+    >
+      {copied === null ? tr("Sao chép lịch sử trận") : copied ? tr("Đã sao chép") : tr("Không sao chép được")}
+    </button>
+  );
+}
+
+function FrameLogCard() {
+  const [on, setOn] = useState(frameLogOn);
+  const [copied, setCopied] = useState<boolean | null>(null);
+  const flip = (next: boolean) => {
+    setFrameLog(next);
+    setOn(next);
+    setCopied(null);
+  };
+  return (
+    <section className="mm-card">
+      <h3>{tr("Ghi lúc game giật")}</h3>
+      <div className="mm-pair">
+        <button type="button" className={`mm-opt${on ? " is-on" : ""}`} onClick={() => flip(true)}>
+          {tr("Bật")}
+        </button>
+        <button type="button" className={`mm-opt${on ? "" : " is-on"}`} onClick={() => flip(false)}>
+          {tr("Tắt")}
+        </button>
+      </div>
+      {on ? (
+        <div className="mm-pair">
+          <button
+            type="button"
+            className="mm-opt"
+            onClick={() => {
+              void copyFrameLog().then(setCopied);
+            }}
+          >
+            {copied === null ? tr("Sao chép báo cáo") : copied ? tr("Đã sao chép") : tr("Không sao chép được")}
+          </button>
+          <button
+            type="button"
+            className="mm-opt"
+            onClick={() => {
+              clearFrameLog();
+              setCopied(null);
+            }}
+          >
+            {tr("Xoá ghi chép")}
+          </button>
+        </div>
+      ) : null}
+    </section>
   );
 }
 
@@ -544,6 +609,13 @@ export function MatchMenu({
                   <button type="button" className={`mm-opt${pickDesc ? "" : " is-on"}`} onClick={() => togglePick(false)}>
                     {tr("Tắt")}
                   </button>
+                </div>
+              </section>
+              <FrameLogCard />
+              <section className="mm-card">
+                <h3>{tr("Lịch sử trận")}</h3>
+                <div className="mm-pair">
+                  <CopyMatchButton duel={duel} className="mm-opt" />
                 </div>
               </section>
               <section className="mm-card">

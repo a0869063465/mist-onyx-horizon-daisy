@@ -125,10 +125,17 @@ function lines(at: SkillAt): string[] {
       return [deal(blow(mon, spellOnly(num(t, /gây\s*(\d+)\s*sát thương phép/, 4))))];
     case "trieu-hoi-ac-ma": {
       const wet = (target?.wet ?? 0) > 0;
-      const base = num(t, /gây\s*(\d+)\s*sát thương phép/, 5) + (wet ? num(t, /nhận thêm\s*(\d+)/, 2) : 0);
-      return [deal(blow(mon, spellOnly(base))), ...(wet ? ["Lan sang kẻ địch khác đang ẩm ướt"] : [])];
+      // 08/12: kẻ ẩm ướt nhận thêm sát thương CHUẨN (không còn là phép), lan sang kẻ ẩm ướt khác chỉ phần chuẩn.
+      const spell = num(t, /gây\s*(\d+)\s*sát thương phép/, 5);
+      return [deal(blow(mon, { phys: 0, spell, tru: wet ? num(t, /nhận thêm\s*(\d+)/, 2) : 0 })), ...(wet ? ["Lan sang kẻ địch khác đang ẩm ướt, mỗi kẻ nhận phần sát thương chuẩn"] : [])];
     }
     // Dòng tóm tắt Vo đá: chủ game ĐÃ DUYỆT (07/12). Pháo kích chưa có dòng (để trống như trước).
+    // Dòng tóm tắt Phủ sương mù: Claude viết, CHỜ chủ game duyệt (09/12).
+    case "vua-suong-mu":
+      return name === "Phủ sương mù" ? ["Đổi 1 quái thú đồng minh trên sân với 1 trong 2 lá có máu chênh lệch không quá 2 trong bộ bài, lá mới vào sân ở trạng thái úp"] : [];
+    // Dòng tóm tắt Nổi gió: chủ game ĐÃ DUYỆT (08/12).
+    case "than-gio":
+      return name === "Nổi gió" ? ["Thổi 1 quái thú hoặc 1 lá tường thành của đối thủ về bộ bài của họ, rồi đối thủ rút 1 lá"] : [];
     case "rua-may-ban-da":
       return name === "Vo đá" ? ["Tạo ra 1 Hộ vệ đá ở hàng trước"] : [];
     // Dòng tóm tắt Hắc hoả: Claude viết, CHỜ chủ game duyệt (03/12).
@@ -159,6 +166,11 @@ function lines(at: SkillAt): string[] {
         : name === "Tích điện"
           ? ["Mỗi lượt tăng 1 công, quái đánh tay vào nó bị giật điện phép", "Đủ 5 công thì phóng 5 sát thương phép khắp quái địch"]
           : [];
+    // Dòng tóm tắt Slime hồi sinh: Claude viết, CHỜ chủ game duyệt (08/12).
+    case "slime-hoi-sinh":
+      return name === "Thế mạng"
+        ? ["Tự lao ra chặn thay cho bất kỳ mục tiêu nào bị nhắm, kể cả quái hàng trước", "Chết thì hồi sinh tại ô cũ với chỉ số gốc", "Mỗi đầu lượt của chủ, trả mana bằng số lần đã hồi sinh để ở lại sân"]
+        : [];
     // Dòng tóm tắt Tê giáp phi thú: Claude viết, CHỜ chủ game duyệt (04/12).
     case "te-giap-phi-thu":
       return name === "Giáp thép"
@@ -168,7 +180,7 @@ function lines(at: SkillAt): string[] {
           : [];
     // Dòng tóm tắt Lắp ghép: Claude viết, CHỜ chủ game duyệt (01/12).
     case "robot-mini":
-      return name === "Lắp ghép" ? ["Gắn vào 1 Long thần hoàn trên sân, cho nó thêm 1 công và 1 máu", "Trong lúc gắn, Robot mini không hành động được", "Long thần rời sân thì Robot mini về tay"] : [];
+      return name === "Lắp ghép" ? ["Gắn vào 1 Long thần hoàn trên sân, cho nó thêm 1 công và 1 máu", "Trong lúc gắn, Robot mini không hành động được và phòng ngự về 0", "Long thần rời sân thì Robot mini về tay"] : [];
     case "dieu-long-nho":
       return name === "Điểu long ấn" ? ["Chim hoặc rồng đồng minh triệu hồi sau đó kích ấn", "Và ban cho quái đó 1 công và 1 sát thương kỹ năng vĩnh viễn", "Thu lại 1 mana"] : [];
     // Dòng tóm tắt Kiếm tiên: Claude viết, chủ game đã duyệt (07/12).
@@ -296,11 +308,18 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
         return againstVirus ? ["Hoá giải Virus ăn mòn", "Trả lại Virus ăn mòn"] : ["Chuyển trạng thái xấu sang quái đối thủ"];
       case "guong-phong-ho":
         return ["Chặn đòn giáp lá cà", "Cướp 1/2 mọi chỉ số quái đang tấn công"];
+      case "song-ma-phap-lan-toa":
+        // Claude đề xuất 12/12, chủ game đã duyệt 12/12.
+        return ["Khắc thêm 2 ấn chú hắc thuật lên những quái thú địch mạnh nhất", "Phù Thuỷ Áo Đen gây sát thương phép lên toàn bộ quái thú địch, bằng 50% Quả cầu bóng tối"];
+      case "hac-thuat-ma-tran":
+        return ["Chọn 1 phép trong bộ bài lên tay", "Xoá lá mạnh nhất trên tay đối thủ"]; // chờ duyệt
+      case "mui-mau-phep":
+        return ["Tiêu diệt ngay quái thú địch đang bị thương, hoặc gây vĩnh viễn sát thương chuẩn mỗi lượt lên quái đó"]; // Claude đề xuất 08/12, chủ game đã duyệt 08/12
       case "ong-ma-phap":
-        // Claude sửa 13/12 (thêm người chơi đối thủ), CHỜ chủ game duyệt. Bản 08/12 đã duyệt: "... sang 1 quái thú đối thủ khác".
-        return ["Đổi hướng skill 1 mục tiêu của đối thủ sang 1 quái thú hoặc người chơi của đối thủ"];
+        // Claude đề xuất 08/12, chủ game đã duyệt 08/12.
+        return ["Đổi hướng skill 1 mục tiêu của đối thủ sang 1 quái thú đối thủ khác"];
       case "la-chan-phan-don":
-        return ["Phản kỹ năng sang 1 kẻ địch"];
+        return ["Phản skill đang nhắm mình sang phía đối thủ"];
       case "vong-nguyen-rua-ac-ma":
         return ["Chặn đòn", "Sát thương của quái đó còn một nửa, vĩnh viễn"];
       case "hap-thu-ma-phap":
@@ -350,19 +369,33 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "long-than-transform":
         return ["Tạo lên tay 1 trong 6 dạng biến đổi của long thần", "Dạng đó tốn 0 mana"];
       case "long-than-phuong-hoang":
-        return ["Ban đòn đánh phép cho Long thần", "Và tăng cho nó 4 thủ đến đòn đánh tiếp theo"];
+        // Claude đề xuất 10/12, CHỜ duyệt.
+        return ["Tăng 1 công cho Long thần đến hết đòn đánh kế", "Đòn đó lan ra toàn sân địch, gây sát thương chuẩn bằng 35% công cho mỗi quái thú"];
       case "long-than-nguyet-quang":
         return ["Khiên phép cho Long thần đồng minh", "Hồi 1 máu cho các đồng minh khác"];
       case "long-than-kiem-vuong":
-        return ["Xoá bỏ phòng ngự quái bị tấn công", "Ngăn skill nội tại kích hoạt lên nó, +1 công đến đòn kế"];
+        // Claude đề xuất 13/12, CHỜ duyệt (bỏ phần ngăn skill nội tại, thêm xuyên chặn).
+        return ["Xoá bỏ phòng ngự quái bị tấn công", "Đòn đánh tay hạ gục nó thì sát thương dư đánh thẳng vào người chơi đối thủ", "Và +1 công đến đòn kế"];
       case "long-than-bach-ho":
-        return ["Ra đòn (cả đánh trả) thì đóng băng quái bị ra đòn 2 lượt", "Linh hoạt: hồi 1 máu, +1 công cho đòn kế"];
+        // Claude đề xuất 13/12, CHỜ duyệt (đóng băng 1 lượt, nhận phần ngăn skill nội tại của Kiếm vương).
+        return ["Ra đòn (cả đánh trả) thì đóng băng quái bị ra đòn 1 lượt", "Và ngăn skill nội tại của quái đó kích hoạt đến hết đòn", "Linh hoạt: hồi 1 máu, +1 công cho đòn kế"];
       case "long-than-cuong-quyen":
-        return ["Hồi 2 máu, +1 thủ và +1 thủ phép tới khi ra đòn xong", "Linh hoạt: hồi 1 máu, +1 công cho đòn kế"];
+        // Claude đề xuất 10/12, CHỜ duyệt.
+        return ["Hồi 2 máu, nếu đang bị thương thì +1 thủ và +1 thủ phép", "Bị địch gây sát thương mà còn bị thương thì hồi 2 máu, +1 thủ và +1 thủ phép nữa", "Chặn được 2 lần khi phòng ngự, ra đòn thì về dạng gốc", "Linh hoạt: hồi 1 máu, +1 công cho đòn kế"];
       case "long-than-huy-su":
-        return ["Phá huỷ 1 quái thú ẩn của đối thủ (tự chọn), rồi về dạng cơ bản", "Linh hoạt: hồi 1 máu, +1 công cho đòn kế"];
+        // Dòng của Phượng hoàng cũ (đổi tên 10/12).
+        return ["Ban đòn đánh phép cho Long thần", "Và tăng cho nó 4 thủ đến đòn đánh tiếp theo"];
+      case "man-che-phu-thuy":
+        return ["Khi người chơi bị tấn công, triệu hồi Phù Thuỷ Áo Đen và dùng Quả cầu bóng tối lên kẻ tấn công", "Phù Thuỷ Áo Đen ở mộ: lấy nó lại lên tay"];
       case "hoi-sinh-quai-thu":
         return ["Hồi sinh quái thú đã chết của cả 2 phe", "Lao ra chặn đòn đánh, ở lại 2 lượt (phép chậm: 3 lượt)"];
+      case "hac-thuat-cong-kich":
+        return ["Khắc ấn chú lên 1 quái thú địch", "Và dùng Quả cầu bóng tối của 1 Phù Thuỷ Áo Đen lên đúng quái thú đó"]; // Claude viết 12/12, chờ duyệt
+      case "linh-the":
+        // Chủ game đã duyệt 08/12.
+        return ["Dùng linh hồn của 1 quái thú đồng minh", "Gây 5 sát thương chuẩn lên 1 quái thú địch"];
+      case "giao-keo-voi-ac-quy":
+        return ["Hy sinh 1 quái thú đồng minh trên sân để rút 2 lá bài"]; // Claude đề xuất 08/12, chủ game đã duyệt 08/12.
       case "bay-thu":
         return ["Tiêu diệt quái máu dưới 4 vừa triệu hồi hoặc phát động tấn công"];
       case "vong-xoay-bao-ho":

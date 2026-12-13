@@ -1,4 +1,4 @@
-import { CATAPULT, catapultShell, DUO_CARD, RUSH_CARD, harmSkill, type Duel, type Pending, type Side } from "./duel.ts";
+import { CATAPULT, WIND, catapultShell, DUO_CARD, RUSH_CARD, harmSkill, HORN_SKILL, type Duel, type Pending, type Side } from "./duel.ts";
 import { monsterCard } from "./catalog.ts";
 
 /**
@@ -196,7 +196,7 @@ function guardOf(duel: Duel, firstAim: string | null): string | null {
 
 /** Where the waiting action goes: the monster or the player it hits, or the icon of what stands in front of it.
  *  `reflect`: the icon of the spell throwing a skill back, and whether it stands in the skill's way as a dam. */
-function pendingLinks(duel: Duel, guardIcon: string | null, reflect: { id: string; dam: boolean } | null): FlowLink[] {
+function pendingLinks(duel: Duel, guardIcon: string | null, reflect: { id: string; dam: boolean; wide?: boolean } | null): FlowLink[] {
   const pending = duel.pending;
   if (!pending) return [];
   const tone = pendingTone(duel, pending);
@@ -213,10 +213,16 @@ function pendingLinks(duel: Duel, guardIcon: string | null, reflect: { id: strin
       // Thrown back by Giáp cơ khí or Lá chắn phản đòn (chủ game 23/10, 29/10): the skill runs into the spell's icon
       // (Lá chắn phản đòn's a dam it surges against), then runs on from it to the one it is thrown at, round its way in.
       if ("back" in pending && pending.back) {
-        // Ống ma pháp đổi vào người chơi chủ quái thi triển (`home`): dòng chạy tới người chơi đó, không về quái.
-        const homeSide = "home" in pending && pending.home ? sideOf(duel, pending.caster) : null;
-        const victim: FlowEnd = homeSide !== null ? { face: homeSide } : { uid: pending.target ?? pending.caster };
-        return reflect ? [{ end: { orb: reflect.id }, tone, dam: reflect.dam }, { from: { orb: reflect.id }, end: victim, tone, back: true }] : [link(victim)];
+        const victim = pending.target ?? pending.caster;
+        // Lá chắn phản đòn (chủ game 08/12): the skill lands on every living monster of the caster's side, one branch each.
+        if (reflect?.wide) {
+          const home = sideOf(duel, pending.caster);
+          const hit = home === null ? [] : duel.players[home].field.filter((mon): mon is NonNullable<typeof mon> => Boolean(mon && mon.hp > 0));
+          if (hit.length) {
+            return [{ end: { orb: reflect.id }, tone, dam: reflect.dam }, ...hit.map((mon): FlowLink => ({ from: { orb: reflect.id }, end: { uid: mon.uid }, tone, back: true, fork: true }))];
+          }
+        }
+        return reflect ? [{ end: { orb: reflect.id }, tone, dam: reflect.dam }, { from: { orb: reflect.id }, end: { uid: victim }, tone, back: true }] : [link({ uid: victim })];
       }
       // Pháo kích (chủ game 23/11): một dòng hồng tới quái làm đạn, một dòng hồng tới mục tiêu (quái, người chơi hoặc
       // lá tường thành của đối thủ).
@@ -224,8 +230,13 @@ function pendingLinks(duel: Duel, guardIcon: string | null, reflect: { id: strin
       const shell = shooter?.cardId === CATAPULT && pending.kind === "beam" ? catapultShell(pending.extra) : null;
       if (shooter && shell) {
         const foe = (1 - (sideOf(duel, pending.caster) ?? duel.turn)) as Side;
-        const aimEnd: FlowEnd = pending.target ? { uid: pending.target } : shell.wall ? { wall: foe } : { face: foe };
+        const aimEnd: FlowEnd = pending.target ? { uid: pending.target } : shell.wall || shell.soul ? { wall: foe } : { face: foe };
         return [link({ uid: shell.ammo }), link(aimEnd)];
+      }
+      // Nổi gió (chủ game 08/12): một dòng tới quái bị thổi hoặc tới lá tường thành của đối thủ (không phải người chơi).
+      if (shooter?.cardId === WIND && pending.kind === "beam") {
+        const windFoe = (1 - (sideOf(duel, pending.caster) ?? duel.turn)) as Side;
+        return [link(pending.target ? { uid: pending.target } : { wall: windFoe })];
       }
       // Mê hoặc của Harpie Lady (chủ game 25/11): dòng hồng tới quái địch bị kích động (`extra`), quái đó đánh (dòng đỏ, `charmOrb`).
       const lured = charmFoe(duel, pending);
@@ -274,7 +285,9 @@ function pendingOrb(duel: Duel, by: string | null = null): ChainOrb | null {
   const source = pending.kind === "lash" ? pending.bird : pending.kind === "beam" || pending.kind === "gnaw-skill" ? pending.caster : pending.attacker;
   const cardId = monOf(duel, source)?.cardId ?? null;
   // A skill at a player is a skill (its own icon, blue), though the rules hold it as a blow at the face.
-  const swing = (pending.kind === "face" && !faceSkill(pending)) || pending.kind === "melee" || pending.kind === "gnaw";
+  // Sấm lôi phá (chủ game 07/12) chờ như skill nhưng vẫn hiện như đòn sừng cũ: icon lá Sừng lôi phá, dòng xanh.
+  const horned = pending.kind === "beam" && pending.index === HORN_SKILL;
+  const swing = (pending.kind === "face" && !faceSkill(pending)) || pending.kind === "melee" || pending.kind === "gnaw" || horned;
   return {
     id,
     kind: swing ? "attack" : "skill",
@@ -286,8 +299,8 @@ function pendingOrb(duel: Duel, by: string | null = null): ChainOrb | null {
     by,
     to,
     tone,
-    skill: pending.kind === "lash" ? (pending.key ?? "lash") : pending.kind === "beam" || pending.kind === "gnaw-skill" ? pending.index : faceSkill(pending) ? faceSkillIndex(cardId) : null,
-    strike: swing ? strikeOf(duel, pending) : null,
+    skill: horned ? null : pending.kind === "lash" ? (pending.key ?? "lash") : pending.kind === "beam" || pending.kind === "gnaw-skill" ? pending.index : faceSkill(pending) ? faceSkillIndex(cardId) : null,
+    strike: horned ? "horn" : swing ? strikeOf(duel, pending) : null,
     base,
     aim,
     notice: duel.live,
@@ -737,7 +750,7 @@ function stepCore(prev: Duel | null, next: Duel, chain: ChainOrb[], reach: Chain
     const turner = next.pending && "back" in next.pending && next.pending.back ? [...list].reverse().find((orb) => orb.spell && REFLECT_SPELLS.has(orb.spell)) ?? null : null;
     // Giáp cơ khí is a dam only once its buff is enough to throw the skill back (chủ game 30/10): the skill surges
     // against its icon; when it is not enough there is no `turner` and the icon only steps aside.
-    const reflect = turner ? { id: turner.id, dam: DAM_SPELLS.has(turner.spell!) || turner.spell === "giap-co-khi" } : null;
+    const reflect = turner ? { id: turner.id, dam: DAM_SPELLS.has(turner.spell!) || turner.spell === "giap-co-khi", wide: turner.spell === "la-chan-phan-don" } : null;
     if (turner && turner.spell === "giap-co-khi" && turner.stops !== live.id) list = list.map((orb) => (orb === turner ? { ...orb, stops: live.id } : orb));
     const tone = pendingTone(next, next.pending);
     // A skill landing on more than one, or whose roll decides whom (dòng chảy đợt 2): to a fork, then a branch each;

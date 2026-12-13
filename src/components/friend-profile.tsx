@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { stepTab, useSwipe } from "@/lib/swipe";
 import { tr } from "@/lib/i18n";
+import { appMode } from "@/lib/app-mode";
 import { artSrc } from "@/lib/catalog";
 import { START_RANK, rankBadge, rankLabel } from "@/lib/rank";
 import { readProfile, type FriendMode } from "@/lib/friends";
@@ -14,7 +15,12 @@ import { AlbumPic } from "@/components/collection/album-parts";
 import { DeckDrawer, type SummarySeat } from "@/components/game/match-summary";
 import { CardMonsterSheet, SpellSheet } from "@/components/game/card-sheets";
 import { cardName } from "@/lib/collection";
-import { cleanProfile, EMPTY_PROFILE, favourites, winRate, type DeckLite, type Profile } from "@/lib/profile";
+import { errorText, logSync, syncEntries } from "@/lib/sync-log";
+import { collectionStat, collectionOwned } from "@/lib/collection";
+import { ownedIds } from "@/lib/shop";
+import { shareable } from "@/lib/profile";
+import { pulse } from "@/lib/friends";
+import { cleanProfile, EMPTY_PROFILE, favourites, loadProfile, winRate, type DeckLite, type Profile } from "@/lib/profile";
 
 const MODE_NAMES = { quick: "Đánh thường", custom: "Tuỳ chọn", ai: "Vs Máy" } as const;
 
@@ -39,6 +45,7 @@ const percent = (have: number, total: number) => (total ? Math.floor((have / tot
  */
 export function FriendProfile({ friend, onClose }: { friend: string; onClose: () => void }) {
   const [view, setView] = useState<{ cover: string | null; name: string | null; mode: FriendMode | null; profile: Profile } | null | "fail">(null);
+  const [why, setWhy] = useState("");
   const [tab, setTab] = useState<Tab>("overview");
   const [menu, setMenu] = useState<string | null>(null);
   const [deck, setDeck] = useState<{ label: string; cards: DeckLite } | null>(null);
@@ -66,14 +73,64 @@ export function FriendProfile({ friend, onClose }: { friend: string; onClose: ()
     readProfile({ data: { id: playerId(), friend } })
       .then((got) => {
         if (stop) return;
-        if (!got.ok) setView("fail");
+        if (!got.ok) {
+          setWhy(`Máy chủ trả lời nhưng không có dòng hồ sơ cho mã ${friend}.`);
+          setView("fail");
+        }
         else setView({ cover: got.cover, name: got.name, mode: got.mode, profile: cleanProfile(got.profile) ?? EMPTY_PROFILE });
       })
-      .catch(() => !stop && setView("fail"));
+      .catch((error) => {
+        if (stop) return;
+        setWhy(`Lời gọi máy chủ lỗi: ${String((error as { message?: unknown })?.message ?? error).slice(0, 160)}`);
+        setView("fail");
+      });
     return () => {
       stop = true;
     };
   }, [friend]);
+
+  const [diag, setDiag] = useState<boolean | null>(null);
+  /** Chẩn đoán hồ sơ (chủ game 13/12): thử gửi và đọc lại hồ sơ ngay bây giờ, ghép với nhật ký, chép vào bộ nhớ tạm. */
+  async function copyDiag() {
+    const lines: string[] = [];
+    const local = loadProfile();
+    lines.push(`Mã người chơi: ${playerId()} | hồ sơ đang xem: ${friend}`);
+    lines.push(`Tên đăng nhập: ${savedAccount()?.displayName ?? "(chưa có)"} | chế độ app: ${appMode()} | mạng: ${navigator.onLine ? "có" : "mất"}`);
+    lines.push(`Hồ sơ trên máy: ${local.games} trận, ${local.recent.length} trận gần đây, vs máy ${local.recent.filter((g) => g.mode === "ai").length}`);
+    const body = JSON.stringify({ ...shareable(local), collection: collectionStat(collectionOwned(ownedIds())) });
+    lines.push(`Kích cỡ hồ sơ gửi: ${body.length} ký tự (máy chủ chỉ nhận dưới 60000)`);
+    try {
+      const sent = await pulse({ data: { id: playerId(), cover: null, name: savedAccount()?.displayName ?? null, profile: body } });
+      lines.push(`Thử gửi ngay: ${sent.ok ? "máy chủ nhận ok" : "máy chủ từ chối"}`);
+      logSync(sent.ok, "Thử gửi từ nút chẩn đoán");
+    } catch (error) {
+      lines.push(`Thử gửi ngay: LỖI ${errorText(error)}`);
+      logSync(false, `Thử gửi từ nút chẩn đoán lỗi: ${errorText(error)}`);
+    }
+    try {
+      const got = await readProfile({ data: { id: playerId(), friend } });
+      lines.push(`Đọc lại: ${got.ok ? `có dòng, hồ sơ ${got.profile ? `${got.profile.length} ký tự` : "TRỐNG"}` : "KHÔNG có dòng hồ sơ"}`);
+    } catch (error) {
+      lines.push(`Đọc lại: LỖI ${errorText(error)}`);
+    }
+    lines.push("Nhật ký gửi (cũ → mới):");
+    for (const row of syncEntries()) lines.push(`${new Date(row.t).toISOString()} ${row.ok ? "OK " : "LỖI"} ${row.note}`);
+    lines.push(`Trình duyệt: ${navigator.userAgent}`);
+    const text = lines.join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      setDiag(true);
+    } catch {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      setDiag(document.execCommand("copy"));
+      area.remove();
+    }
+  }
 
   const own = friend === playerId() && Boolean(savedAccount()?.displayName);
   async function changeAvatar(name: string) {
@@ -94,7 +151,9 @@ export function FriendProfile({ friend, onClose }: { friend: string; onClose: ()
       setChangeBusy(false);
     }
   }
-  const ready = view && view !== "fail" ? view : null;
+  // Hồ sơ của mình mà máy chủ không trả được: dùng bản lưu trên máy (chủ game 13/12).
+  const localOwn = view === "fail" && friend === playerId() ? { cover: savedAccount()?.avatar ? `avatar:${savedAccount()?.avatar}` : null, name: savedAccount()?.displayName ?? null, mode: null, profile: loadProfile() } : null;
+  const ready = view && view !== "fail" ? view : localOwn;
   const profile = ready?.profile ?? EMPTY_PROFILE;
   const best = favourites(profile);
   // Ảnh đại diện = avatar (hoặc ảnh bìa cũ); nền mờ = quái của bộ bài hay dùng nhất (chủ game 30/11).
@@ -180,7 +239,13 @@ export function FriendProfile({ friend, onClose }: { friend: string; onClose: ()
           </div>
         </section>
       ) : null}
-      {view === "fail" ? <p className="fp-note">{tr("Không tải được hồ sơ.")}</p> : null}
+      {view === "fail" && !localOwn ? <p className="fp-note">{tr("Không tải được hồ sơ.")}</p> : null}
+      {view === "fail" && why && appMode() === "publisher" ? <p className="fp-note">{why}</p> : null}
+      {friend === playerId() ? (
+        <button type="button" className="fp-diag" onClick={() => void copyDiag()}>
+          {diag === null ? "Sao chép chẩn đoán hồ sơ" : diag ? "Đã sao chép, dán gửi lại" : "Không sao chép được"}
+        </button>
+      ) : null}
       <div className="fp-body" key={tab}>
         {tab === "overview" ? (
           games.length === 0 ? (

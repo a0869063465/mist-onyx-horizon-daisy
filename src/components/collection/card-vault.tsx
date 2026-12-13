@@ -5,13 +5,14 @@ import { CardMonsterSheet, SpellSheet } from "@/components/game/card-sheets";
 import { neighbour } from "@/lib/swipe";
 import { Glyph, SkillGlyph } from "@/components/game/monster-sheet";
 import { ReactGlyph } from "@/components/game/react-glyph";
-import { FORMS, MONSTERS, SPELLS, WAITING_CARDS, monsterCard, spellCard, spellSrc } from "@/lib/catalog";
+import { spellMaker } from "@/lib/related";
+import { FORMS, MONSTERS, SPELLS, SPELL_FORMS, WAITING_CARDS, monsterCard, spellCard, spellSrc } from "@/lib/catalog";
 import { collectionOwned, rarityOf, rarityTag } from "@/lib/collection";
 import { ENV_FILTERS, MONSTER_TYPES, passesFilter, plainName, STAR_FILTERS } from "@/lib/deck-filters";
 import { spellOfEnvs } from "@/lib/env-kinds";
 import { tr } from "@/lib/i18n";
 import { loadRates, ownedIds, tierRank, useStars, type Tier } from "@/lib/shop";
-import { SPELL_KINDS, spellKind, spellKindRank, type SpellKind, type SpellKindKey } from "@/lib/spell-kinds";
+import { SPELL_KINDS, spellKind, type SpellKind, type SpellKindKey } from "@/lib/spell-kinds";
 import { loadStrategies } from "@/lib/strategies";
 import { markQuiet, peekSheetBack, registerView, takeSheetBack } from "@/lib/sheet-return";
 
@@ -24,7 +25,7 @@ type Panel = "env" | "filter" | "sort" | null;
 /** Monsters and spells shown (at least one), monster types and stars, spell groups, rarities. */
 type VaultFilter = { monsters: boolean; spells: boolean; types: string[]; stars: number[]; kinds: SpellKindKey[]; tiers: Tier[] };
 
-const NO_FILTER: VaultFilter = { monsters: true, spells: true, types: [], stars: [], kinds: [], tiers: [] };
+const NO_FILTER: VaultFilter = { monsters: true, spells: false, types: [], stars: [], kinds: [], tiers: [] };
 const RARITIES: Tier[] = ["N", "SR", "UR"];
 const RARITY_NAME: Record<Tier, string> = { N: "N", SR: "SR", UR: "UR" };
 
@@ -47,7 +48,7 @@ export function CardVault() {
   const saved = back0?.view as { query?: string; envs?: string[]; filter?: VaultFilter; sort?: Sort; scroll?: number } | undefined;
   const [query, setQuery] = useState(saved?.query ?? "");
   const [envs, setEnvs] = useState<string[]>(saved?.envs ?? []);
-  const [filter, setFilter] = useState<VaultFilter>(saved?.filter ?? NO_FILTER);
+  const [filter, setFilter] = useState<VaultFilter>(saved?.filter ? { ...saved.filter, spells: saved.filter.monsters ? false : saved.filter.spells } : NO_FILTER);
   const [sort, setSort] = useState<Sort>(saved?.sort ?? { by: "rarity", up: false });
   const [panel, setPanel] = useState<Panel>(null);
   const [sheet, setSheet] = useState<Pick | null>(back0 ? { id: back0.id, kind: monsterCard(back0.id) ? "monster" : "spell" } : null);
@@ -99,7 +100,16 @@ export function CardVault() {
       if (!named(card.name) || (filter.kinds.length && !filter.kinds.includes(spellKind(card.id).key))) continue;
       // An environment picked: only its own card and its spells (owner, 21/10).
       if (envs.length && !spellOfEnvs(card.id, envs)) continue;
-      rows.push({ id: card.id, kind: "spell", name: card.name, stars: 0, form: false, owned: owned.has(card.id), tier: rarityOf(card.id, rates) });
+      rows.push({ id: card.id, kind: "spell", name: card.name, stars: card.gems, form: false, owned: owned.has(card.id), tier: rarityOf(card.id, rates) });
+    }
+    // Lá phép ngoài bộ: có trong kho khi người chơi sở hữu lá chủ tạo ra nó (chủ game 12/12).
+    for (const base of SPELL_FORMS) {
+      const maker = spellMaker(base.id);
+      if (!maker || !owned.has(maker) || WAITING_CARDS.has(base.id) || rows.some((row) => row.id === base.id)) continue;
+      const card = spellCard(base.id) ?? base;
+      if (!named(card.name) || (filter.kinds.length && !filter.kinds.includes(spellKind(card.id).key))) continue;
+      if (envs.length) continue;
+      rows.push({ id: card.id, kind: "spell", name: card.name, stars: card.gems, form: true, owned: false, tier: rarityOf(card.id, rates) });
     }
   }
   const swipeSheet = (dir: 1 | -1) => {
@@ -109,7 +119,7 @@ export function CardVault() {
   };
   const shown = (filter.tiers.length ? rows.filter((row) => filter.tiers.includes(row.tier)) : rows).sort((a, b) => order(a, b, sort));
 
-  const filterCount = filter.types.length + filter.stars.length + filter.kinds.length + filter.tiers.length + (filter.monsters && filter.spells ? 0 : 1);
+  const filterCount = filter.types.length + filter.stars.length + filter.kinds.length + filter.tiers.length;
   // Not owned: the lock; got from a pack or bought: Giám định; the default deck's and forms: nothing.
   // Chủ game 06/12: bỏ ô Giám định (ổ khoá "Chưa có lá này") khỏi bảng lá; chỗ đó dành cho mô tả tinh gọn.
   const lock = (_id: string) => null;
@@ -126,13 +136,9 @@ export function CardVault() {
     });
   }
 
-  // Monsters and spells each turn on and off; the last one on stays on.
+  // Như Build deck: mỗi lúc chỉ hiện một loại, bấm Quái thì quái hiện, bấm Phép thì quái mất và hiện phép (chủ game 11/12).
   function show(key: "monsters" | "spells") {
-    setFilter((now) => {
-      const other = key === "monsters" ? "spells" : "monsters";
-      if (now[key] && !now[other]) return now;
-      return { ...now, [key]: !now[key] };
-    });
+    setFilter((now) => ({ ...now, monsters: key === "monsters", spells: key === "spells" }));
   }
 
   return (
@@ -249,7 +255,7 @@ export function CardVault() {
           </button>
           <button type="button" data-ui="soft" className={`cv-sort${sort.by === "normal" ? " on" : ""}`} onClick={() => setSort((now) => ({ by: "normal", up: now.by === "normal" ? !now.up : false }))}>
             <span>{tr("Thông thường")}</span>
-            <small>{sort.by === "normal" && sort.up ? tr("Quái ít sao trước, rồi phép theo nhóm ngược lại") : tr("Quái nhiều sao trước, rồi phép theo nhóm")}</small>
+            <small>{sort.by === "normal" && sort.up ? tr("Quái nhiều sao, phép nhiều mana trước") : tr("Quái ít sao, phép ít mana trước")}</small>
           </button>
         </div>
       ) : null}
@@ -282,9 +288,9 @@ function order(a: Row, b: Row, sort: Sort): number {
   if (a.form !== b.form) return a.form ? 1 : -1;
   if (sort.by === "rarity" && a.tier !== b.tier) return (tierRank(a.tier) - tierRank(b.tier)) * (sort.up ? 1 : -1);
   if (a.kind !== b.kind) return a.kind === "monster" ? -1 : 1;
+  // Ít sao (quái) hoặc ít mana (phép) trước; Thông thường bấm lại thì đảo (chủ game 11/12).
   const flip = sort.by === "normal" && sort.up ? -1 : 1;
-  if (a.kind === "monster") return (b.stars - a.stars) * flip || a.name.localeCompare(b.name, "vi");
-  return (spellKindRank(a.id) - spellKindRank(b.id)) * flip || a.name.localeCompare(b.name, "vi");
+  return (a.stars - b.stars) * flip || a.name.localeCompare(b.name, "vi");
 }
 
 /** The three round buttons sit on the picture of the page (their icons are in it): here only the hit area, the ring when on, the count. */

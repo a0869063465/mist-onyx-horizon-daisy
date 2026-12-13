@@ -8,12 +8,12 @@ export const PICK_BRIEFS_ON = true;
 
 export const PICK_BRIEFS: Record<string, string[]> = {
   "long-than-transform": ["{act|Chọn} 1/6 dạng của Long thần để ứng biến"],
-  "long-than-phuong-hoang": ["Long thần {act|ra đòn đánh phép} và {act|tăng} {sheet-def|4 thủ}"],
+  "long-than-phuong-hoang": ["Long thần {act|tăng} {sheet-atk|1 công} và {act|lan} đòn đánh kế ra {foe|toàn sân địch} với sát thương chuẩn bằng 35% công"],
   "long-than-nguyet-quang": ["{act|Ban khiên phép} cho Long thần và {act|hồi} {sheet-hp|1 máu} cho toàn thể đồng minh"],
-  "long-than-kiem-vuong": ["Long thần {act|ra đòn bỏ qua phòng ngự} và {act|vô hiệu} skill bị động của mục tiêu"],
-  "long-than-bach-ho": ["Long thần {act|ra đòn gây đóng băng}"],
-  "long-than-cuong-quyen": ["{act|Tăng} {sheet-guard|1 phòng ngự} và {act|hồi} {sheet-hp|2 máu} cho Long thần"],
-  "long-than-huy-su": ["{act|Phá huỷ} {foe|1 quái thú ẩn của đối thủ}"],
+  "long-than-kiem-vuong": ["Long thần {act|ra đòn bỏ qua phòng ngự}, hạ mục tiêu thì sát thương dư {act|đánh thẳng vào người chơi}"], // Claude đề xuất 13/12, CHỜ duyệt
+  "long-than-bach-ho": ["Long thần {act|ra đòn gây đóng băng} và {act|vô hiệu} skill bị động của mục tiêu"], // Claude đề xuất 13/12, CHỜ duyệt
+  "long-than-cuong-quyen": ["{act|Hồi} {sheet-hp|2 máu} cho Long thần, {act|tăng} {sheet-guard|1 phòng ngự} nếu đang bị thương và {act|chặn} được 2 lần"],
+  "long-than-huy-su": ["Long thần {act|ra đòn đánh phép} và {act|tăng} {sheet-def|4 thủ}"],
   "huy-diet": ["{act|Tiêu diệt} {foe|1 quái thú địch}"],
   "song-sat": ["{ally|2 quái thú đồng minh} cùng {act|tấn công} {foe|1 quái thú địch}"],
   "thoi-bay": ["{act|Huỷ} 2 lá phép ngẫu nhiên trên tay {foe|đối thủ}"],
@@ -21,14 +21,18 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "phan-nguyen": ["{act|Chuyển} {mute|trạng thái xấu} đang chịu sang {foe|1 quái thú địch}"],
   "tan-cong-than-toc": ["{ally|1 quái thú đồng minh} {act|tấn công} {foe|1 quái thú địch}"],
   "hoi-sinh-quai-thu": ["{act|Hồi sinh} {ally|1 quái thú đã chết của cả 2 phe} và {act|lao ra chặn đòn}"],
-  "mua-ma-thuat": ["{act|Hồi} {sheet-hp|2 máu} cho tất cả đồng minh và {act|giải trừ} mọi trạng thái bất lợi"],
+  "mua-ma-thuat": ["{act|Giải trừ} mọi trạng thái bất lợi và {act|hồi} {sheet-hp|3 máu} cho tất cả đồng minh", "{act|Gây} {mute|ẩm} cho tất cả {foe|kẻ địch}"],
+  "hac-thuat-cong-kich": ["{act|Khắc} {spell|ấn chú} lên {foe|1 quái thú địch}", "Và {act|dùng} {spell|Quả cầu bóng tối} của {ally|1 Phù Thuỷ Áo Đen} lên đúng quái thú đó"], // Claude viết 12/12, chờ duyệt
+  "linh-the": ["{act|Dùng} linh hồn {ally|1 quái thú đồng minh}, {act|gây} 5 sát thương chuẩn lên {foe|1 quái thú địch}"], // chủ game đã duyệt 08/12
+  "giao-keo-voi-ac-quy": ["{act|Hy sinh} 1 {ally|quái thú đồng minh} để {act|rút} 2 lá bài"], // Claude đề xuất 08/12, chủ game đã duyệt 08/12.
   "bay-thu": ["{act|Tiêu diệt} quái thú địch máu dưới 4 khi nó {act|được triệu hồi} hoặc {act|tấn công}"],
   "hop-ma-thuat": ["{act|Hoán đổi} vị trí quái thú đồng minh bị nhắm với {foe|1 quái thú địch} đến hết lượt"],
   "suoi-nguon-sinh-menh": ["{act|Hồi} {sheet-hp|1 máu} và {act|tăng} {sheet-hp|2 máu tối đa} cho {ally|1 đồng minh}"],
   "guong-phong-ho": ["{act|Chặn} đòn giáp lá cà và {act|cướp} 1/2 chỉ số của {foe|quái thú đang tấn công}"],
-  "la-chan-phan-don": ["{act|Phản} skill đang nhắm mình sang {foe|1 quái thú địch}"],
+  "hac-thuat-ma-tran": ["{act|Lấy} 1 phép trong bộ bài lên tay", "{act|Xoá} lá mạnh nhất trên tay {foe|đối thủ}"], // chờ duyệt
+  "la-chan-phan-don": ["{act|Phản} skill đang nhắm mình sang {foe|phía đối thủ}"],
   "vong-nguyen-rua-ac-ma": ["{act|Chặn} đòn tấn công của quái thú và {act|nguyền} nó {act|giảm một nửa sát thương}"],
-  "sung-loi-pha": ["{act|Gắn sừng} cho 1 quái thú, {act|tăng} {sheet-atk|3 công} và {act|biến} đòn đánh thường thành skill phép"],
+  "sung-loi-pha": ["{act|Gắn sừng} cho 1 quái thú, {act|tăng} {sheet-atk|3 công} cho đòn đánh đầu tiên và {act|biến} đòn đánh thường thành skill phép"],
   "hap-thu-ma-phap": ["{act|Hấp thụ} {ally|lá phép đang thi triển}"],
   "phuc-kich": ["{act|Chặn đòn} và {act|tăng} {sheet-atk|2 công} cho 1 quái thú để {act|đánh} quái đang tấn công"],
   "hoan-doi": ["{act|Hoán đổi} quái thú đồng minh bị nhắm với 1 quái thú khác"],
@@ -41,8 +45,13 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "giap-co-khi": ["{act|Tăng} {sheet-atk|2 công} và {sheet-mdef|2 thủ phép} cho quái thú đồng minh bị skill nhắm và {act|phản đòn}"],
   "qua-trung-thien-su": ["{act|Ngăn chặn} đòn của quái thú địch và {act|cho} quái thú bị nhắm {act|trả đòn}"],
   "trai-tim-thien-su": ["{act|Giải trừ} mọi bất lợi và {act|hồi đầy} {sheet-hp|máu} cho {ally|1 quái thú đồng minh}"],
+  // Claude đề xuất 12/12, chủ game đã duyệt 12/12.
+  "song-ma-phap-lan-toa": ["{act|Khắc} thêm {spell|2 ấn chú hắc thuật}, rồi Phù Thuỷ Áo Đen {act|gây} {spell|sát thương phép bóng tối} lên {foe|toàn bộ quái thú địch}"],
+  // Claude đề xuất 08/12, CHỜ chủ game duyệt.
+  "linh-hon-bat-diet": ["{act|Giải trừ} mọi bất lợi và {act|hồi đầy} {sheet-hp|máu} cho {ally|1 quái thú đồng minh}"],
   "guong-ky-uc": ["{act|Tạo bản sao} {ally|1 đồng minh đã hy sinh}"],
-  "giai-thoat-linh-hon": ["{act|Xoá} mọi quái thú trong mộ của cả 2 bên và {act|huỷ} bản sao cùng tên"],
+  // Tường thành 08/12: dòng thứ 2 chủ game đã duyệt.
+  "giai-thoat-linh-hon": ["{act|Xoá} mọi quái thú trong mộ của cả 2 bên và {act|huỷ} bản sao cùng tên", "Án ngữ như tường thành: quái hy sinh về sau kéo bản sao cùng tên xuống mộ"],
   "kinh-van-hoa": ["{act|Tạo bản sao} {ally|1 quái thú đồng minh} với {sheet-hp|1 máu}, hoặc {act|rút} 1 lá Harpie Lady"],
   "giap-va-vuot": ["{act|Huỷ} đòn đánh thường nhắm vào 1 quái thú, {act|tăng} {sheet-def|1 thủ} và {act|cho} nó {act|trả đòn} phép ngay"],
   "me-hoac": ["{act|Kích động} {foe|1 quái thú địch} {act|tấn công} 1 {ally|quái thú đồng minh}"],
@@ -54,8 +63,10 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "roi-dien": ["{act|Huỷ} đòn skill nhắm đồng minh, {act|tăng} {sheet-atk|1 công} cho nó và {act|trả đòn} ngay"],
   "bao-ho": ["{act|Ban khiên phép} cho {ally|1 đồng minh}"],
   "dau-an-phuong-hoang": ["{act|Rút} {ally|1 quái thú mạnh nhất bộ bài} dưới dạng Tan rã"],
-  // Ống ma pháp: Claude sửa 13/12 (thêm người chơi đối thủ), CHỜ chủ game duyệt. Bản 08/12 đã duyệt: "... sang 1 quái thú địch".
-  "ong-ma-phap": ["{act|Đổi hướng} skill 1 mục tiêu đang nhắm vào bạn sang {foe|1 quái thú hoặc người chơi địch}"],
+  // Ống ma pháp: Claude đề xuất 08/12, chủ game đã duyệt 08/12.
+  "ong-ma-phap": ["{act|Đổi hướng} skill sát thương đơn mục tiêu đang nhắm về phía bạn sang {foe|1 mục tiêu ở phía đối phương}"], // Claude đề xuất 11/12, chờ duyệt
+  // Mùi máu: Claude đề xuất 08/12, chủ game đã duyệt 08/12.
+  "mui-mau-phep": ["{act|Tiêu diệt} {foe|1 quái thú địch} đang bị thương, hoặc {act|gây} sát thương chuẩn mỗi lượt lên nó"],
   "mui-ten-pha-phep": ["{act|Chuyển} phép đang nhắm vào bạn sang {foe|đối thủ}"],
   "bi-kip-ma-thuat": ["{act|Tăng} 3 sát thương phép cho kỹ năng gây sát thương kế tiếp của {ally|1 quái đồng minh}"],
   "phu-thuy-thoi-gian": ["{act|Làm suy yếu}/ {act|Tiêu diệt} {foe|kẻ địch} hoặc {act|cường hoá}/ {act|Tiến hoá} {ally|đồng minh}"],
@@ -63,8 +74,9 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "chien-si-gam-nham": ["Tự {act|cường hoá} khi phòng ngự"],
   "kiem-si-lua-thieng": ["{act|Đổi máu} và {act|gây} lượng sát thương khổng lồ"],
   "dau-si-bo-tot": ["{act|Hạ gục} {foe|đối thủ} để {act|cường hoá}"],
-  "trieu-hoi-ac-ma": ["{act|Hiến} linh hồn để {act|triệu hồi}", "{act|Gây} sát thương phép lên {foe|1 kẻ địch}, {foe|kẻ ẩm ướt} bị nặng hơn"],
-  "ky-si-bong-toi": ["Khi giáp lá cà, tự {act|cường hoá}", "{act|Hiến tế} để {act|tiến hoá} thành Chiến binh huyền thoại"],
+  "trieu-hoi-ac-ma": ["{act|Hiến tế} {sheet-blood|4 máu} và 1 mana để lấy {spell|1 phép 1 mana} từ bộ bài, {act|giảm} 1 sao triệu hồi", "{act|Gây} sát thương phép lên {foe|1 kẻ địch}; {act|lan} ra toàn thể quái địch {mute|ẩm ướt} gây thêm 2 sát thương chuẩn"],
+  "ky-si-bong-toi": ["{act|Xuyên thủ} {foe|kẻ địch} và {act|hồi máu}, chỉ {act|tấn công} bằng lá Vó ngựa huỷ diệt", "{act|Hiến tế} để {act|tiến hoá} thành Chiến binh huyền thoại"],
+  "chien-binh-huyen-thoai": ["Khi giáp lá cà, tự {act|cường hoá}"],
   "yeu-tinh-chuc-phuc": ["{act|Tăng phòng ngự} cho quái khác của bạn", "{act|Ban phước} cho {ally|quái thú đồng minh} tấn công hoặc chặn đòn"],
   "mo-voi-ma-mut": ["Tự {act|nguyền} mình và {act|ám lời nguyền} lên {foe|kẻ địch từng giáp lá cà}"],
   "ong-khong-lo": ["{act|Gây tê liệt} {foe|1 quái thú}"],
@@ -78,8 +90,10 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "quai-thu-thien-su": ["{act|Làm tăng} mana mộ nhanh hơn"],
   "tinh-linh-dan-hac": ["{act|Tạo thêm mana} cho bạn"],
   "thien-su-vo-hinh": ["{act|Rút} 1 lá khi {act|gây} sát thương lên người chơi"],
-  "robot-mini": ["{act|Lấy} 1 quái trong bộ bài của bạn lên tay", "{act|Lắp ghép} với Long thần hoàn để {act|cường hoá} cho nó"],
+  "robot-mini": ["{act|Lấy} 1 quái trong bộ bài của bạn lên tay", "Nếu chọn Long thần hoàn thì hồi 1 mana và thêm 1 mana mộ", "{act|Lắp ghép} với Long thần hoàn để {act|cường hoá} cho nó"],
   "te-giac-be-con": ["{act|Tiến hoá} sau khi ra đòn đủ"],
+  // Slime hồi sinh 08/12: Claude viết, CHỜ chủ game duyệt.
+  "slime-hoi-sinh": ["{act|Tự chặn thay} cho mọi mục tiêu, {act|hồi sinh} khi chết, trả mana duy trì mỗi đầu lượt"],
   "phu-thuy-ti-hon": ["{act|Gây} sát thương phép lên {foe|kẻ địch} hoặc người chơi"],
   "sau-non": ["{act|Hoá kén} và {act|tiến hoá} thành Ngài"],
   "trai-tim-hai-long": ["{act|Gây} sát thương đơn/ diện rộng", "{act|Chặn} ô của {foe|đối phương} khi hạ gục"],
@@ -90,6 +104,8 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "sat-nhan-bat-giu": ["{act|Khoá cứng} {foe|1 quái thú địch}"],
   "kraken": ["{act|Tiêu diệt} {foe|quái thú} tấn công vật lý vào nó"],
   "nang-va-gio": ["{act|Chặn} đòn khi bị nhắm và {act|thổi bay} mana của {foe|đối thủ}", "{act|Gây} sát thương chuẩn lên quái thú và người chơi 2 bên"],
+  "vua-suong-mu": ["{act|Đổi} {ally|1 quái thú đồng minh} với 1 trong 2 lá cùng mức máu trong bộ bài, lá mới vào sân ở trạng thái úp"],
+  "than-gio": ["{act|Thổi} {foe|1 quái thú hoặc 1 lá tường thành} về bộ bài đối thủ, đối thủ rút 1 lá"],
   "rua-may-ban-da": ["{act|Dùng} quái trên sân của mình làm đạn để {act|gây} sát thương chuẩn"],
   "long-than-hoan": ["{act|Biến hình} để {act|cường hoá} và {act|ứng biến}"],
   "kazura": ["{act|Hồi máu} cho Người tiền sử đất bằng sát thương gây ra"],
@@ -97,13 +113,14 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "ke-giam-ho-linh-hon": ["{act|Hồi máu} cho đồng minh bằng sát thương vừa gây ra"],
   "mat-xanh-huy-diet": ["Đòn đánh thành {spell|tia sáng} {act|gây} sát thương chuẩn"],
   "mat-do-tan-pha": ["{act|Khạc} {spell|cầu lửa} {act|gây} sát thương hỗn hợp và lan sang {foe|kẻ địch}"],
-  "hoa-an-thit-nguoi": ["{act|Chịu} đòn vật lý để {act|cướp} {sheet-hp|máu tối đa}"],
+  "hoa-an-thit-nguoi": ["{act|Cướp} 2 {sheet-hp|máu tối đa} của 1 kẻ địch"],
   "thuong-quan-long": ["{act|Bắn} 3 nòng, mỗi nòng {act|gây} sát thương khác loại lên {foe|kẻ địch} ngẫu nhiên"],
   "may-nem-bom-hinh-nhen": ["{act|Ném} {spell|bom} {act|gây} sát thương chuẩn vào mục tiêu chính và lan sang {foe|kẻ địch khác}"],
   "khong-lo-mot-mat": ["{act|Tăng công} sau mỗi đòn đánh"],
   "may-quay-thuong": ["{act|Quay thưởng} mỗi lượt để nhận hiệu ứng", "{act|Gây} sát thương phép theo số lần quay trượt"],
   "rong-con": ["{act|Gây} sát thương chuẩn và phép lên mục tiêu"],
   "dieu-long-nho": ["{act|Để lại dấu ấn} {act|cường hoá} {ally|chim/ rồng} triệu hồi sau đó"],
+  "mam-non-thanh-tinh": ["{act|Triệu hồi} không tính vào lượt chung. Mỗi {ally|quái thú đồng minh} triệu hồi sau {atk|đánh} nó thì bạn hồi 1 {mana|mana} và {act|rút} 1 lá bài"],
   "tieu-quy-tinh-nghich": ["Mỗi hành động của {foe|đối thủ} có nguy cơ bị {act|tấn công siêu tốc} vào {foe|quái thú} ít máu nhất"],
   "giap-thu-dia-loi": ["{act|Bọc} giáp tăng phòng ngự, giáp tan thì {act|tăng} mana mộ và {act|tích điện}", "{act|Tích điện} mỗi lượt, {act|giật} quái đánh tay, đủ 5 thì {act|phóng điện}"],
   "lang-nha-bac": ["Khi tấn công, {act|tăng công} cho nó và {ally|đồng minh}", "{act|Gọi} Sói con ra sân"],

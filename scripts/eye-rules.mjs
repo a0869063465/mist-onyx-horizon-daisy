@@ -43,11 +43,11 @@ function test(name, fn) {
   }
 }
 
-test("Dùng ở lượt chính: trừ 1 mana, KHÔNG nhường lượt, lá vào mộ", () => {
+test("Dùng ở lượt chính: 0 mana, không trừ mana, KHÔNG nhường lượt, lá vào mộ", () => {
   const s = board();
   assert.equal(D.eyeReady(s, 0), true);
   const next = D.castSpell(s, 0, null);
-  assert.equal(next.players[0].orb, 2, next.live);
+  assert.equal(next.players[0].orb, 3, next.live);
   assert.equal(next.turn, 0, "không nhường lượt");
   assert.equal(next.step, "main");
   assert.ok(next.players[0].spent.includes(E));
