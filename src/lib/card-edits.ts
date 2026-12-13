@@ -242,6 +242,8 @@ const STALE_SKILLS: Array<[string, string]> = [
   ["dieu-long-nho", "sẽ kích ấn và thu lại 1 mana. Đưa 1 lá"],
   ["robot-mini", "chỉ có từ 6 quái thú trở xuống"],
   ["robot-mini", "long thần hoàn trên tay"],
+  ["robot-mini", "(Trong lúc lắp ghép, ta sẽ không thể hành động)"],
+  ["robot-mini", "lấy lên tay.\nNếu bạn có long thần hoàn"],
   ["rong-boc-trung", "Đổi thế công hoặc thế thủ một lần mỗi lượt"],
   ["my-dieu-nhan", "Mỗi kỹ năng dùng 1 lần rồi biến mất vĩnh viễn"],
   ["my-dieu-nhan", "Tạo 1 skill trong bộ kỹ năng của cô ta để dùng 1 lần"],

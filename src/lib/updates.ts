@@ -1434,6 +1434,7 @@ export const PENDING_NOTES: string[] = [
   "Vòng nguyền rủa ác ma đổi tên thành Thần chú lục vong tinh. Nhóm lá của Phù Thuỷ Áo Đen có thêm Mũ ảo thuật, Tủ ma thuật tử thần, Bí kíp ma thuật và Thần chú lục vong tinh.",
   "Cài đặt trong trận có mục Ghi lúc game giật (mặc định tắt): bật lên thì game ghi lại các lúc khựng, bấm Sao chép báo cáo để gửi cho nhà phát triển.",
   "Thêm lá phép Hắc thuật công kích do Phù Thuỷ Áo Đen tạo ra: chọn 1 Phù Thuỷ Áo Đen còn hành động được, khắc ấn chú lên 1 quái thú địch rồi dùng Quả cầu bóng tối lên đúng quái thú đó. Dùng được cả ở lượt đối thủ, hết Phù Thuỷ Áo Đen thì lá tự xé.",
+  "Robot mini đổi thành 0 công, 3 thủ, 3 thủ phép, 1 máu. Cứu bồ chọn Long thần hoàn thì bạn được hồi 1 mana và thêm 1 mana mộ. Lúc lắp ghép với Long thần hoàn, phòng ngự của Robot mini về 0.",
 ];
 
 function remarkOf(notes: string[]) {
