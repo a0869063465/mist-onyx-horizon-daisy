@@ -30,7 +30,7 @@ function board({ myField = [], foeField = [], stars = 3 } = {}) {
   const players = s.players.map((p, i) =>
     i === 0
       ? { ...p, hand: [], tolls: [], reserve: [], order: undefined, spent: [], field: field(myField), orb: 3, flask: 0, stars, summons: 0 }
-      : { ...p, hand: [], tolls: [], reserve: [], order: undefined, spent: [], field: field(foeField), orb: 0, flask: 0, stars: 3 },
+      : { ...p, hand: [], tolls: [], reserve: [], order: undefined, spent: [], field: field(foeField), orb: 3, flask: 0, stars: 3 },
   );
   return { ...s, clock, players, turn: 0, round: 0, skipped: [false, false], step: "main", pending: null, hold: null, counterAsk: null, upkeep: null };
 }
@@ -104,6 +104,18 @@ test("Dạng khác (Cuồng quyền) không xuyên chặn, không flow", () => {
   assert.ok(!find(a, "f1").foil);
   const r = resolve(a);
   assert.equal(r.players[1].hp, hp);
+});
+
+test("Kiếm vương: Trả đòn hạ kẻ đánh thì cũng xuyên chặn", () => {
+  let u = board({ myField: [dragon(BLADE, { hp: 20, maxHp: 20 })], foeField: [foe("f1", { atk: 1 })] });
+  u = { ...u, turn: 1, round: 1 };
+  const hp = u.players[1].hp;
+  u = D.attackMonster(u, "f1", "d1");
+  for (let n = 0; n < 4 && u.step === "respond"; n += 1) u = D.passResponse(u);
+  if (u.counterAsk) u = D.pickCounter(u, "phys");
+  for (let n = 0; n < 4 && u.step === "respond"; n += 1) u = D.passResponse(u);
+  assert.equal(find(u, "f1"), null, "kẻ đánh bị hạ: " + u.live);
+  assert.equal(u.players[1].hp, hp - 3);
 });
 
 test("Tỉ lệ dạng từ 4 sao: dạng sau ~57%, dạng đầu ~43%", () => {
