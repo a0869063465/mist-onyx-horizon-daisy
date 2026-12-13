@@ -1447,6 +1447,7 @@ export const PENDING_NOTES: string[] = [
   "Lá Vó ngựa huỷ diệt khung trắng (siêu tốc) dùng lúc đang có hàng chờ giờ ra đòn ngay khi chọn mục tiêu, không phải bấm Xác nhận chờ chuỗi nữa.",
   "Sửa lỗi: màn Chiến thắng/Thất bại giờ có nút Sao chép lịch sử trận. Hồ sơ của chính bạn không còn báo \"Không tải được hồ sơ\" khi máy chủ chưa có dữ liệu, mà hiện danh sách trận lưu trên máy.",
   "Hồ sơ của bạn có nút Sao chép chẩn đoán hồ sơ: bấm một lần là thử gửi và đọc lại hồ sơ từ máy chủ rồi chép kết quả, để gửi cho nhà phát triển khi danh sách trận không hiện.",
+  "Sửa hiệu ứng: khi bạn đưa quái ra đỡ một skill (như Rồng phun hoả cầu), hình nổ giờ chạy lên quái đỡ, không còn chạy lên quái mà máy nhắm ban đầu.",
 ];
 
 function remarkOf(notes: string[]) {
