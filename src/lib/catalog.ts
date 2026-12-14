@@ -903,7 +903,7 @@ export const MONSTERS: MonsterCard[] = [
   {
     "id": "hiep-si-ho-ve",
     "name": "Hiệp sĩ hộ vệ",
-    "stars": 4,
+    "stars": 3,
     "gems": 1,
     "skill": "__**Lời thề**__\nKhi có mặt 1 hiệp sĩ khác trên sân, ta có thể xuất trận như 1 quái thú 3 sao.\nKhi đủ 4 sao, ta nhận thêm 1 phòng ngự và 3 máu.\n\n__**Khiên**__\ntrước lần nhận sát thương đầu tiên trong lượt, ta +4 thủ hoặc thủ phép tuỳ vào sát thương ta sắp nhận.\n\n__**Điều động**__\nTiêu hao 1 mana, skill siêu tốc, lập tức hoán đổi vị trí giữa 1 hiệp sĩ bất kỳ với 1 quái thú khác, khi có 1 quái thú bị nhắm đến bởi 1 đòn tấn công.",
     "atk": 4,

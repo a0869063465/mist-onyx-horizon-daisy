@@ -207,6 +207,8 @@ export type FieldMon = {
   /** Khiên của Hiệp sĩ của vua / Hiệp sĩ của hậu (chủ game 25/11): đã bật trong lượt chung này, +thủ hoặc +thủ phép tới
    *  hết lượt. Còn thì không bật lại; hết lượt thì xoá (`stampTurn`). */
   kGuard?: { def: number; mdef: number };
+  /** Lời thề của vua / hậu (chủ game 13/12): đã kích hoạt lần đầu kể từ khi vào sân. */
+  vowed?: true;
   /** Suối nguồn sinh mệnh (chủ game 25/11): máu tối đa ban tạm tới hết lượt chung; hết lượt thì trừ lại, máu hiện tại
    *  kẹp xuống nếu vượt (`stampTurn`). */
   spring?: number;
@@ -1390,6 +1392,7 @@ function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
   after = settleSlime(settleShells(settleHoof(before, event, tearKnives(settleSword(before, after)))));
   after = settleHatHits(before, after, dodgedNow);
   after = settleFist(before, after);
+  after = settleGuardGrow(settleGuardOath(before, after));
   // Nội tại kích hoạt trong các bước settle* ở trên (Long thần hoàn đủ 3 sao…) cũng loé ngay trong việc này.
   after = withFlash(before, after);
   if (strikeEvent(before, event) && !after.struck) after = { ...after, struck: true };
@@ -2794,11 +2797,105 @@ export function isKnight(cardId: string | null | undefined): boolean {
   return Boolean(cardId && ALL_KNIGHTS.has(cardId));
 }
 
-/** Lời thề của Hiệp sĩ hộ vệ (chủ game 27/11): có 1 hiệp sĩ khác trên sân thì xuất trận như quái 2 sao. */
-function knightTutor(field: Array<FieldMon | null>) {
-  return field.some((mon) => mon && mon.hp > 0 && isKnight(mon.cardId));
+
+/** Lời thề của Hiệp sĩ hộ vệ (chủ game 13/12): +1 thủ, +1 thủ phép, +3 máu, nâng lên 4 sao (`level` 2). Chỉ 1 lần. */
+function guardGrow(mon: FieldMon): FieldMon {
+  return { ...mon, level: 2, def: mon.def + 1, mdef: mon.mdef + 1, maxHp: (mon.maxHp || mon.hp) + 3, hp: mon.hp + 3, raised: markRaised(mon, { def: 1, mdef: 1, hp: 3 }) };
 }
-const OATH_STARS = 3;
+
+/**
+ * Lời thề của Hiệp sĩ hộ vệ (chủ game 13/12): đang ở sân mà bạn đủ 4 sao thì tự nâng lên 4 sao, +1 thủ +1 thủ phép +3 máu,
+ * một lần (lá đã nâng có `level` 2).
+ */
+function settleGuardGrow(state: Duel): Duel {
+  let next = state;
+  for (const side of [0, 1] as const) {
+    const player = next.players[side];
+    if (player.stars < 4) continue;
+    const grow = player.field.filter((mon): mon is FieldMon => Boolean(mon && mon.cardId === GUARD_KNIGHT && mon.hp > 0 && !mon.copy && (mon.level ?? 1) < 2));
+    if (!grow.length) continue;
+    const ids = new Set(grow.map((mon) => mon.uid));
+    const field = player.field.map((mon) => (mon && ids.has(mon.uid) ? guardGrow(mon) : mon)) as Player["field"];
+    next = note(patch(next, side, { ...player, field }), `Lời thề: ${cardOf(grow[0]!).name} lên 4 sao, +1 thủ, +1 thủ phép, +3 máu.`, "heal");
+    next = { ...next, mends: [...(next.mends ?? []), ...grow.map((mon) => ({ uid: mon.uid, n: 0 }))] };
+  }
+  return next;
+}
+
+/** Hai hiệp sĩ khác tên đi cùng Hiệp sĩ hộ vệ (chủ game 13/12): vua và hậu còn sống trên sân. Huyền bí (dung hợp) không tính. */
+function guardCalled(player: Player): boolean {
+  const live = (id: string) => player.field.some((mon) => mon && mon.cardId === id && mon.hp > 0);
+  return live(KING) && live(QUEEN_KNIGHT);
+}
+
+/**
+ * Lời thề của Hiệp sĩ hộ vệ (chủ game 13/12): lúc hiệp sĩ khác tên thứ 2 vào sân (vua và hậu cùng có mặt), mọi Hiệp sĩ hộ vệ
+ * trên tay rồi trong bộ bài tự nhảy xuống, không tốn mana, không tính lượt triệu hồi: vào hàng đề xuất trước, hàng đó đầy mới
+ * sang ô khác (Hộ vệ vẫn chỉ hàng trước). Bạn đủ 4 sao thì nó ra luôn ở dạng 4 sao.
+ * Giao diện: hiện con hộ vệ sau khi hiệu ứng triệu hồi của hiệp sĩ vừa vào chạy xong.
+ */
+function settleGuardOath(before: Duel, state: Duel): Duel {
+  let next = state;
+  for (const side of [0, 1] as const) {
+    if (guardCalled(before.players[side]) || !guardCalled(next.players[side])) continue;
+    let player = next.players[side];
+    const names: string[] = [];
+    const spot = (): Slot | null => {
+      const want = advisedRow(GUARD_KNIGHT) ?? "front";
+      const open = ALL_SLOTS.filter((slot) => !player.field[slot] && !guardBarred(GUARD_KNIGHT, slot) && (player.locked?.[slot] ?? 0) <= 0 && !boxShut(next, side, slot));
+      return open.find((slot) => backSlot(slot) === (want === "back")) ?? open[0] ?? null;
+    };
+    const take = (from: "reserve" | "monsterDeck") => {
+      for (;;) {
+        const index = player[from].findIndex((pile) => pile.id === GUARD_KNIGHT);
+        if (index < 0) return;
+        const slot = spot();
+        if (slot === null) return;
+        const held = player[from][index]!;
+        let mon = place(next, side, GUARD_KNIGHT, held);
+        if (player.stars >= 4 && (mon.level ?? 1) < 2) mon = guardGrow(mon);
+        const field = [...player.field] as Player["field"];
+        field[slot] = mon;
+        player = { ...player, field, [from]: player[from].filter((_, at) => at !== index), fresh: [...(player.fresh ?? []), mon.uid] };
+        names.push(cardOf(mon).name);
+      }
+    };
+    take("reserve");
+    take("monsterDeck");
+    if (!names.length) continue;
+    next = note(patch(next, side, syncOrder(player)), `Lời thề: ${sideName(side)} có Hiệp sĩ của vua và Hiệp sĩ của hậu, ${names.length > 1 ? `${names.length} ` : ""}${names[0]} tự xuất trận.`);
+  }
+  return next;
+}
+
+/**
+ * Lời thề của Hiệp sĩ của vua / Hiệp sĩ của hậu (chủ game 13/12): lần đầu kích hoạt skill (giương Khiên hoặc dùng Kiếm) kể từ
+ * khi vào sân: hiệp sĩ kia (vua gọi hậu, hậu gọi vua) đã có trên tay hoặc trên sân thì rút 1 lá miễn phí; chưa có thì gọi nó
+ * từ bộ bài lên tay. Bộ bài cũng không có thì không có gì (Claude tự hiểu, CHỜ chủ game).
+ */
+function knightVow(state: Duel, side: Side, mon: FieldMon): Duel {
+  if (!BLADE_KNIGHTS.has(mon.cardId) || mon.vowed) return state;
+  let player = state.players[side];
+  player = { ...player, field: player.field.map((unit) => (unit?.uid === mon.uid ? { ...unit, vowed: true } : unit)) as Player["field"] };
+  const partner = mon.cardId === KING ? QUEEN_KNIGHT : KING;
+  const partnerName = monsterCard(partner)?.name ?? partner;
+  const have = player.reserve.some((pile) => pile.id === partner) || player.field.some((unit) => unit && unit.cardId === partner && unit.hp > 0);
+  let line = "";
+  if (have) {
+    const drawn = freeDraws(player, 1);
+    player = drawn.player;
+    line = drawn.got ? `Lời thề: đã có ${partnerName}, ${sideName(side)} rút 1 lá.` : "";
+  } else {
+    const index = player.monsterDeck.findIndex((pile) => pile.id === partner);
+    if (index >= 0) {
+      const held = player.monsterDeck[index]!;
+      player = syncOrder({ ...player, monsterDeck: player.monsterDeck.filter((_, at) => at !== index), reserve: [...player.reserve, held] });
+      line = `Lời thề: ${cardOf(mon).name} gọi ${partnerName} từ bộ bài lên tay.`;
+    }
+  }
+  const next = patch(state, side, player);
+  return line ? stackAct(next, line) : next;
+}
 
 /**
  * Hiệp sĩ của vua, Hiệp sĩ của hậu (chủ game 25/11, chữ lá theo artifact "Xếp quái thú"):
@@ -2853,7 +2950,7 @@ function armSword(state: Duel, uid: string): Duel | null {
   const gain = swordGain(mon.cardId);
   const field = paid.field.map((unit) => (unit?.uid === uid ? { ...unit, blessAtk: (unit.blessAtk ?? 0) + gain } : unit));
   const armed = note(pingStars(patch(state, side, { ...paid, field }), side, before, paid.stars), `${cardOf(mon).name} dùng Kiếm, +${gain} công cho đòn này.`, "heal");
-  return { ...armed, mends: [...(armed.mends ?? []), { uid, n: 0 }] };
+  return knightVow({ ...armed, mends: [...(armed.mends ?? []), { uid, n: 0 }] }, side, mon);
 }
 
 /** Máy (bên 1, Vs Máy) tự quyết: dùng Kiếm khi còn đủ mana. */
@@ -2975,7 +3072,12 @@ function knightShield(state: Duel, outer: (state: Duel) => Duel): Duel {
       return pick.mdef > 0 ? `${cardOf(mon).name} giương Khiên, +${pick.mdef} thủ phép tới hết lượt` : `${cardOf(mon).name} giương Khiên, +${pick.def} thủ tới hết lượt`;
     });
   const mended: Duel = { ...ran, mends: [...(ran.mends ?? []), ...[...picks.keys()].map((uid) => ({ uid, n: 0 }))] };
-  return lines.reduce<Duel>((acc, line) => stackAct(acc, line), mended);
+  const shown = lines.reduce<Duel>((acc, line) => stackAct(acc, line), mended);
+  // Lời thề của vua và hậu (chủ game 13/12): giương Khiên cũng là kích hoạt skill.
+  return knights.filter((mon) => picks.has(mon.uid)).reduce<Duel>((acc, mon) => {
+    const side = state.players[0].field.some((unit) => unit?.uid === mon.uid) ? 0 : 1;
+    return knightVow(acc, side, mon);
+  }, shown);
 }
 
 function mysticBless(cardId: string): Partial<FieldMon> {
@@ -4781,9 +4883,8 @@ function summonCore(state: Duel, reserveIndex: number, slot: Slot, hide = false,
     if (short) return note(state, `Cần ${card.stars} sao.`);
     return summonSisters(state, side, reserveIndex);
   }
-  const studied = cardId === GUARD_KNIGHT && knightTutor(player.field) && player.stars >= OATH_STARS;
   const pactStars = cardId === DEMON ? pileStars(held) : card.stars;
-  if (cardId === DEMON ? player.stars < pactStars : short && !studied) return note(state, `Cần ${pactStars} sao.`);
+  if (cardId === DEMON ? player.stars < pactStars : short) return note(state, `Cần ${pactStars} sao.`);
   const gate = demonGate(player, held);
   if (typeof gate === "string") return note(state, gate);
   const before = player.stars;
@@ -4800,10 +4901,10 @@ function summonCore(state: Duel, reserveIndex: number, slot: Slot, hide = false,
   if (cardId === "kazura" && !held.saved) next.dim = true;
   if (cardId === DEMON) next = pactBorn(next, player);
   let grown = false;
-  if (cardId === GUARD_KNIGHT && !held.saved && player.stars >= 4) {
+  if (cardId === GUARD_KNIGHT && !held.saved && player.stars >= 4 && (next.level ?? 1) < 2) {
     grown = true;
     // Lời thề (chủ game 27/11): đủ 3 sao thì +1 phòng ngự (thủ và thủ phép) và +3 máu, vĩnh viễn.
-    next = { ...next, def: next.def + 1, mdef: next.mdef + 1, maxHp: (next.maxHp || next.hp) + 3, hp: next.hp + 3, raised: markRaised(next, { def: 1, mdef: 1, hp: 3 }) };
+    next = guardGrow(next);
   }
   if (gate.fresh) next.seen = true;
   const field = [...paid.field] as Player["field"];
@@ -4929,9 +5030,8 @@ function summonVowCore(state: Duel, reserveIndex: number, slot: Slot, picks: str
   if (boxShut(state, side, land) && !player.field[land]) return note(state, "Ô này bị khoá tới hết vòng.");
   const stars = cardStars(cardId, held.saved?.level ?? 1);
   const short = player.stars < stars;
-  const studied = cardId === GUARD_KNIGHT && knightTutor(player.field) && player.stars >= OATH_STARS;
   const pactStars = cardId === DEMON ? pileStars(held) : stars;
-  if (cardId === DEMON ? player.stars < pactStars : short && !studied) return note(state, `Cần ${pactStars} sao.`);
+  if (cardId === DEMON ? player.stars < pactStars : short) return note(state, `Cần ${pactStars} sao.`);
   const gate = demonGate(player, held);
   if (typeof gate === "string") return note(state, gate);
   const before = player.stars;
@@ -13783,6 +13883,8 @@ function cardStars(id: string, level = 1): number {
     const form = ["te-giac-be-con", "te-giac-hieu-thang", "te-giac-chien-binh"][Math.min(3, Math.max(1, level)) - 1];
     return monsterCard(form)?.stars ?? 1;
   }
+  // Lời thề của Hiệp sĩ hộ vệ (chủ game 13/12): bạn đủ 4 sao thì lá tự nâng lên 4 sao (`level` 2).
+  if (id === GUARD_KNIGHT && level >= 2) return 4;
   return monsterCard(id)?.stars ?? 0;
 }
 
