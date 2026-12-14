@@ -1641,6 +1641,13 @@ export const SPELLS: SpellCard[] = [
     "picture": "spell:giai-thoat-linh-hon"
   },
   {
+    "id": "muon-xac-hoan-hon",
+    "name": "Mượn xác hoàn hồn",
+    "gems": 1,
+    "effect": "Phép phản ứng 1 mana\nKhi 1 đồng minh hy sinh, mượn đúng số máu cơ bản của đồng minh đó để đưa 1 quái thú từ mộ trở về.\nTuy nhiên quái thú đó sẽ không có sức phòng ngự.\nLưu ý: lá bài này sẽ án ngữ trên sân như tường thành, tồn tại song song với quái thú đó.",
+    "picture": "spell:muon-xac-hoan-hon"
+  },
+  {
     "id": "tay-nao",
     "name": "Tẩy não",
     "gems": 1,
