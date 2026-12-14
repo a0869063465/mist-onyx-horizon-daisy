@@ -97,6 +97,6 @@ Khi ta lao lên tấn công, mỗi stack cho ta +1 công, rồi ta mất hết s
 ## Chữ Từ trường (theo form GX-01, CHỜ chủ game duyệt, chưa vào catalog)
 Từ trường
 Tự đưa lên sân, khi bộ bài của bạn có đủ Alpha, Beta, Gramma và trong mộ có chiến binh nam châm,
-Hồi từ: Mỗi lượt chung 1 lần, tốn 1 mana, chọn 1 chiến binh nam châm trong mộ đưa lên tay.
+Hồi từ: Mỗi lượt, tốn 1 mana, chọn 1 chiến binh nam châm trong mộ đưa lên tay.
 
 Lưu ý khi làm code (Opus): lá môi trường ngoài bộ như `GATE_CARD`, ô riêng như `Player.gate`, không vào kho/gói/album/bộ bài; điều kiện kiểm mỗi khi mộ đổi (ẩn khi mộ hết chiến binh nam châm).
