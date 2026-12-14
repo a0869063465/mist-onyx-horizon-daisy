@@ -394,6 +394,8 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "linh-the":
         // Chủ game đã duyệt 08/12.
         return ["Dùng linh hồn của 1 quái thú đồng minh", "Gây 5 sát thương chuẩn lên 1 quái thú địch"];
+      case "ma-phap-nhan-doi":
+        return ["Skill hoặc phép kế tiếp của bạn thi triển thành công thì được thi triển thêm 1 lần nữa", "Không thi triển thêm được thì rút 1 lá bài"]; // Claude viết 14/12, chờ duyệt
       case "giao-keo-voi-ac-quy":
         return ["Hy sinh 1 quái thú đồng minh trên sân để rút 2 lá bài"]; // Claude đề xuất 08/12, chủ game đã duyệt 08/12.
       case "bay-thu":

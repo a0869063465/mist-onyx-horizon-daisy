@@ -1655,6 +1655,13 @@ export const SPELLS: SpellCard[] = [
     "picture": "spell:con-mat-thau-su-that"
   },
   {
+    "id": "ma-phap-nhan-doi",
+    "name": "Ma pháp nhân đôi",
+    "gems": 0,
+    "effect": "Sau khi thi triển skill hoặc phép kế tiếp thành công sẽ cho phép thi triển nó thêm 1 lần nữa, nếu được phép.\nKhông thì rút 1 lá bài.",
+    "picture": "spell:ma-phap-nhan-doi"
+  },
+  {
     "id": "kinh-van-hoa",
     "name": "Kính vạn hoa",
     "gems": 0,

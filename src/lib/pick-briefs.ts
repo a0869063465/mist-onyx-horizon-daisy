@@ -59,6 +59,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "virus-an-mon": ["{act|Ăn mòn} dần quái thú cấp cao trong bộ bài {foe|đối thủ}"],
   "mu-ma-phap": ["{act|Úp mũ} lên quái thú bị nhắm và tối đa 3 quái khác để {act|giấu} chúng đi"],
   "don-cuoi-cung": ["{act|Trả đòn} {foe|quái thú địch} vừa hạ quái của bạn"],
+  "ma-phap-nhan-doi": ["Thi triển thêm 1 lần skill hoặc phép kế tiếp của bạn", "Không thi triển thêm được thì rút 1 lá bài"], // Claude viết 14/12, chờ duyệt.
   "con-mat-thau-su-that": ["{act|Lật ngửa} mọi lá của {foe|đối thủ}"],
   "roi-dien": ["{act|Huỷ} đòn skill nhắm đồng minh, {act|tăng} {sheet-atk|1 công} cho nó và {act|trả đòn} ngay"],
   "bao-ho": ["{act|Ban khiên phép} cho {ally|1 đồng minh}"],

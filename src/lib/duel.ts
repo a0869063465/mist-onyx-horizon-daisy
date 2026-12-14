@@ -388,6 +388,15 @@ export type Player = {
   hoofNext?: { uid: string };
   /** Hiến tế của Gaia qua Vùng hỗn mang (chủ game 08/12): lượt chung (`Duel.clock`) đã hiến 1 quái. */
   vowFed?: number;
+  /** Ma pháp nhân đôi (chủ game 14/12): số lá đã dùng đang chờ skill bấm hoặc phép kế tiếp của bên này (không hết hạn). */
+  twin?: number;
+  /** Skill hoặc phép đang được Ma pháp nhân đôi theo dõi, chờ chuỗi xong; `fail` = bị chặn, bị nuốt, bị phản. */
+  twinWatch?: { kind: "spell" | "skill"; cardId: string; uid?: string; skill?: number; fail?: boolean };
+  /** Lần thi triển thứ hai đang mở (giữ quyền như `hoofNext`): phép = 1 bản sao cuối cùng của lá trên tay; skill = quái `uid` dùng lại skill `skill`. Việc kế tiếp không dùng nó thì mất, rút 1 lá. */
+  twinNext?: { kind: "spell"; cardId: string } | { kind: "skill"; cardId: string; uid: string; skill: number };
+  /** Lần thứ hai đang chạy (không theo dõi lại); `twinFree` = quái có skill lần hai nổ không tốn mana. */
+  twinGo?: boolean;
+  twinFree?: string;
   sea?: boolean;
   env?: string;
   /** Địa ngục lửa của Lời nguyền của rồng (chủ game 07/12): môi trường của bên này bị vô hiệu thêm bấy nhiêu lượt chung. */
@@ -1392,6 +1401,7 @@ function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
     : dodged;
   let after = settleMage(before, event, settleBoon(settleGrave(before, chaosCue(before, event, settlePlate(settleRage(settleImp(before, settleTome(before, settleDock(settleFoil(settleSigils(before, withHoly(before, settleRescue(before, settleDragonCards(settleDragon(before, settleKin(settleRhino(settleWileCards(settleBlockLock(settleBird(settleWit(before, wearStones(settleMult(before, markTraps(before, markRites(before, settleLurk(markLurk(before, settleDisarm(settleBox(settleHoly(flashed))), event)), event), event)))))))), event.kind === "end-turn"))))))))), event)))))));
   after = settleSlime(settleSink(settleShells(settleHoof(before, event, tearKnives(settleSword(before, after))))));
+  after = settleTwin(before, event, after);
   after = settleHatHits(before, after, dodgedNow);
   after = settleFist(before, after);
   // Nội tại kích hoạt trong các bước settle* ở trên (Long thần hoàn đủ 3 sao…) cũng loé ngay trong việc này.
@@ -4583,6 +4593,8 @@ function yieldTurn(state: Duel): Duel {
   // Vó ngựa huỷ diệt vừa hạ địch (chủ game 08/12): chủ Gaia giữ quyền để dùng ngay lá Vó ngựa phản ứng; việc kế tiếp không
   // dùng lá thì lá bị xé (`settleHoof`) và việc đó tự nhường như thường.
   if (state.players[state.turn].hoofNext) return { ...state, skipped: [false, false] };
+  // Ma pháp nhân đôi (chủ game 14/12): lần thi triển thứ hai đang mở thì chủ nó giữ quyền để dùng ngay.
+  if (state.players[state.turn].twinNext) return { ...state, skipped: [false, false] };
   const foe = (1 - state.turn) as Side;
   const players = [...state.players] as [Player, Player];
   players[foe] = { ...players[foe], acted: false };
@@ -9155,6 +9167,11 @@ export function answerGnaw(state: Duel, useSkillNow: boolean): Duel {
 }
 
 export function declareSkill(state: Duel, uid: string, targetUid: string | null, skillIndex = 0, extra: string | null = null): Duel {
+  if (!twinBusy) {
+    twinCaster = { uid, skill: skillIndex };
+    const twin = twinSkillRun(state, uid, skillIndex, (from) => declareSkill(from, uid, targetUid, skillIndex, extra));
+    if (twin) return twin;
+  }
   if (!rhinoBusy) return rhinoGuard(state, (from) => declareSkill(from, uid, targetUid, skillIndex, extra), { kind: "beam", caster: uid, target: targetUid, index: skillIndex } as Pending, true);
   const second = knackRun(state, uid, (from) => declareSkill(from, uid, targetUid, skillIndex, extra));
   if (second) return second;
@@ -9812,6 +9829,10 @@ function restoreEaten(now: Duel, back: Duel): Duel {
 }
 
 export function castSpell(state: Duel, handIndex: number, targetUid: string | null = null, replay = false, sourceUid: string | null = null): Duel {
+  if (!replay && !twinBusy) {
+    const twin = twinSpellRun(state, handIndex, (from) => castSpell(from, handIndex, targetUid, replay, sourceUid));
+    if (twin) return twin;
+  }
   const next = castSpellRun(state, handIndex, targetUid, replay, sourceUid);
   if (replay || next === state || !targetUid) return next;
   // Càng xinh đẹp (chủ game 26/11): lá phép khác của chủ chọn Harpie Lady làm mục tiêu cũng tính (không khoá hành động).
@@ -10019,6 +10040,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
   if (card.id === MEMORY_CARD) return castMemory(state, side, handIndex, targetUid, replay);
   if (card.id === EYE_CARD) return castEye(state, side, handIndex, replay);
   if (card.id === HEX_CARD) return castHex(state, side, handIndex, replay);
+  if (card.id === TWIN_CARD) return castTwin(state, side, handIndex, replay);
   if (!replay && card.id === "hap-thu-ma-phap" && state.pending?.kind !== "spell" && state.pending?.kind !== "lash" && !chargedWhip(state) && !slowWaiting(state) && !eatFor(state, side)) {
     return note(state, "Chỉ hấp thu được lá phép đang thi triển.");
   }
@@ -12697,6 +12719,11 @@ function dropAid(state: Duel, uid: string): Duel {
 }
 
 export function useSkill(state: Duel, uid: string, targetUid: string | null, skillIndex = 0, skipGnaw = false, extra: string | null = null, silent = false): Duel {
+  if (!twinBusy) {
+    if (!silent) twinCaster = { uid, skill: skillIndex };
+    const twin = twinSkillRun(state, uid, skillIndex, (from) => useSkill(from, uid, targetUid, skillIndex, skipGnaw, extra, silent));
+    if (twin) return twin;
+  }
   if (!rhinoBusy) return rhinoGuard(state, (from) => useSkill(from, uid, targetUid, skillIndex, skipGnaw, extra, silent), { kind: "beam", caster: uid, target: targetUid, index: skillIndex } as Pending, true);
   if (!silent && state.rites?.strike === uid && state.counterAsk?.uid === uid) {
     return riteRun(state, (armed) => useSkillBody(armed, uid, targetUid, skillIndex, skipGnaw, extra, silent));
@@ -20631,6 +20658,226 @@ function mageTick(state: Duel): Duel {
     const fresh = held.map(() => mageDraw()).filter(Boolean);
     next = patch(next, side, { ...player, hand: [...hand, ...fresh], mageHand: { ids: fresh, left: MAGE_TURNS }, forged: (player.forged ?? 0) + fresh.length });
     next = mageFill(next, side);
+  }
+  return next;
+}
+
+/**
+ * Ma pháp nhân đôi (chủ game 14/12): phép ngoài giao tranh 0 mana, dùng ở lượt chính của mình, không hết hạn.
+ * Skill bấm (chủ động; không tính Trả đòn, nội tại) hoặc phép kế tiếp của CHỦ LÁ (không tính của đối thủ, chủ game chọn
+ * cách A) thi triển thành công thì được thi triển thêm 1 lần nữa: như 1 lần chọn mục tiêu mới, không tốn mana. Phép thì
+ * hiện 1 bản sao của lá trên tay; skill thì quái đó được bấm lại đúng skill đó dù đã hành động. Chủ lá giữ quyền để dùng
+ * ngay (như lá Vó ngựa phản ứng). Không còn mục tiêu hợp lệ (lần hai không thể thi triển) thì tự huỷ và rút 1 lá. Lần đầu
+ * không thành công (bị chặn, bị Hấp thụ ma pháp nuốt, bị phản đòn, bị huỷ) thì rút 1 lá. Lần thứ hai không được nhân đôi nữa.
+ * Claude tự hiểu (CHỜ): việc kế tiếp của chủ lá không dùng lần hai (kể cả bỏ lượt) thì lần hai mất và vẫn rút 1 lá; nhiều
+ * lá Ma pháp nhân đôi thì mỗi lá nhân đôi 1 skill/phép, lần lượt; phép dùng trong lượt đối thủ (phản ứng) chỉ được lần
+ * hai nếu lúc chuỗi xong đang là lượt chính của mình, không thì rút 1 lá; bản sao phép bị huỷ thì không vào mộ.
+ */
+export const TWIN_CARD = "ma-phap-nhan-doi";
+/** Mana bơm tạm cho lần thứ hai (như Đàm phán), xong thì trả về: lần thứ hai không tốn mana, không cộng mana mộ. */
+const TWIN_BOOST = 40;
+/** Lá của đối thủ làm skill/phép đang được theo dõi không thành công (chặn, nuốt, phản, đổi hướng). */
+const TWIN_STOPS = new Set(["hap-thu-ma-phap", "guong-phong-ho", "la-chan-phan-don", PIPE_CARD, "vong-xoay-bao-ho", "phuc-kich", "vong-nguyen-rua-ac-ma", "hop-ma-thuat", HAT_CARD, "qua-trung-thien-su", "giap-co-khi", "co-may-thoi-gian"]);
+let twinBusy = false;
+let twinProbing = false;
+/** Quái + skill vừa bấm qua `declareSkill`/`useSkill` (sự kiện skill chỉ ghi id lá, không ghi uid). */
+let twinCaster: { uid: string; skill: number } | null = null;
+
+function castTwin(state: Duel, side: Side, handIndex: number, replay: boolean): Duel {
+  const player = state.players[side];
+  const card = spellCard(TWIN_CARD)!;
+  if (replay) return patch(state, side, dropHandCard(player, handIndex));
+  if (state.step !== "main" || state.turn !== side || state.hold || state.pending) return note(state, `${card.name} là phép ngoài giao tranh, chỉ dùng ở lượt chính của bạn.`);
+  const waiting = needUpkeep(state);
+  if (waiting) return waiting;
+  const before = player.stars;
+  const tolled = Boolean(player.tolls?.[handIndex]);
+  const bill = playBill(card.gems, tolled, player.orb, player.flask);
+  if (bill) return note(state, bill);
+  const paid = payPlayed(player, card.gems, tolled);
+  if (!paid) return note(state, `Cần ${card.gems} gem.`);
+  const dropped = dropHandCard(paid, handIndex);
+  const you: Player = { ...dropped, spent: [...(dropped.spent ?? []), card.id], twin: (dropped.twin ?? 0) + 1 };
+  const next = pingStars(patch({ ...state, seq: state.seq + 1 }, side, you), side, before, you.stars);
+  return note(next, `${card.name}: skill hoặc phép kế tiếp của ${sideName(side).toLowerCase()} thi triển thành công sẽ được thi triển thêm 1 lần nữa.`, "spell");
+}
+
+/** Chạy `run` với mana bơm tạm; phần mana bị trừ trả lại hết (mana mộ cũng không tăng). `refused` = chỉ là lời từ chối. */
+function twinFreeRun(state: Duel, side: Side, run: (from: Duel) => Duel): { next: Duel; refused: boolean } {
+  const you = state.players[side];
+  const boosted = patch(state, side, { ...you, orb: you.orb + TWIN_BOOST, flask: you.flask + 2 });
+  const next = run(boosted);
+  if (next === boosted || onlyNoted(boosted, next)) return { next, refused: true };
+  const now = next.players[side];
+  const orb = now.orb - TWIN_BOOST;
+  const flask = now.flask - 2;
+  const spent = orb < you.orb || flask < you.flask;
+  const fixed: Player = { ...now, orb: Math.max(orb, you.orb), flask: Math.max(flask, you.flask), ...(spent ? { starGems: you.starGems, stars: you.stars } : {}) };
+  return { next: patch(next, side, fixed), refused: false };
+}
+
+/** Lần thứ hai của phép: bản sao là lá cuối cùng cùng id trên tay. */
+function twinSpellRun(state: Duel, handIndex: number, run: (from: Duel) => Duel): Duel | null {
+  const side = (state.step === "main" ? state.turn : (state.hold?.priority ?? ((1 - state.turn) as Side))) as Side;
+  const you = state.players[side];
+  const offer = you.twinNext;
+  if (offer?.kind !== "spell") return null;
+  const id = you.hand[handIndex];
+  if (id !== offer.cardId || you.hand.lastIndexOf(id) !== handIndex) return null;
+  const tolls = handTolls(you);
+  tolls[handIndex] = false;
+  const opened = patch(state, side, { ...you, tolls, twinNext: undefined, twinGo: true });
+  twinBusy = true;
+  try {
+    const { next, refused } = twinFreeRun(opened, side, run);
+    return refused ? { ...state, live: next.live, log: next.log, stepNo: next.stepNo, tone: next.tone } : next;
+  } finally {
+    twinBusy = false;
+  }
+}
+
+/** Lần thứ hai của skill (bấm lại đúng skill đó dù đã hành động), và lúc skill đó nổ trong chuỗi (không tốn mana). */
+function twinSkillRun(state: Duel, uid: string, skill: number, run: (from: Duel) => Duel): Duel | null {
+  const side = ownerSide(state, uid);
+  if (side === null) return null;
+  const you = state.players[side];
+  const offer = you.twinNext;
+  const asked = offer?.kind === "skill" && offer.uid === uid && offer.skill === skill;
+  const landing = !offer && you.twinFree === uid;
+  if (!asked && !landing) return null;
+  const mon = you.field.find((unit) => unit?.uid === uid) ?? null;
+  if (!mon) return null;
+  twinBusy = true;
+  try {
+    if (landing) {
+      const landed = twinFreeRun(state, side, run);
+      return landed.refused ? { ...state, live: landed.next.live, log: landed.next.log, stepNo: landed.next.stepNo, tone: landed.next.tone } : landed.next;
+    }
+    const field = you.field.map((unit) => (unit?.uid === uid ? { ...unit, used: false, dim: false } : unit)) as Player["field"];
+    const opened = patch(state, side, { ...you, field, twinNext: undefined, twinGo: true, twinFree: uid });
+    const { next, refused } = twinFreeRun(opened, side, run);
+    if (refused) return { ...state, live: next.live, log: next.log, stepNo: next.stepNo, tone: next.tone };
+    // Quái vẫn tính đã hành động như sau lần đầu (xám lại khi skill nổ, như lần đầu).
+    const owner = next.players[side];
+    const keep = owner.field.map((unit) => (unit?.uid === uid ? { ...unit, used: Boolean(mon.used || unit.used) } : unit)) as Player["field"];
+    return patch(next, side, { ...owner, field: keep });
+  } finally {
+    twinBusy = false;
+  }
+}
+
+function twinName(kind: "spell" | "skill", cardId: string, skill = 0): string {
+  return kind === "spell" ? spellCard(cardId)?.name ?? cardId : castName(cardId, skill);
+}
+
+function twinDraw(state: Duel, side: Side, why: string): Duel {
+  const draw = freeDraws(state.players[side], 1);
+  const next = patch(state, side, draw.player);
+  return note(next, draw.got ? `${why}, ${sideName(side).toLowerCase()} rút 1 lá.` : `${why}, bộ bài đã hết lá để rút.`, "info");
+}
+
+/** Lần thứ hai bị bỏ (chủ lá làm việc khác): bản sao phép tự huỷ, rút 1 lá. */
+function twinLose(state: Duel, side: Side): Duel {
+  const you = state.players[side];
+  const offer = you.twinNext;
+  if (!offer) return state;
+  let left: Player = { ...you, twinNext: undefined };
+  if (offer.kind === "spell") {
+    const at = left.hand.lastIndexOf(offer.cardId);
+    if (at >= 0) left = dropHandCard(left, at);
+  }
+  const name = twinName(offer.kind, offer.cardId, offer.kind === "skill" ? offer.skill : 0);
+  return twinDraw(patch(state, side, left), side, `Ma pháp nhân đôi: ${sideName(side)} không thi triển ${name} lần thứ hai`);
+}
+
+/** Lần thứ hai thi triển được không: thử mọi mục tiêu (không mục tiêu, mọi quái, người chơi) trên bản chạy thử. */
+function twinReady(state: Duel, side: Side): boolean {
+  const offer = state.players[side].twinNext;
+  if (!offer || state.turn !== side || state.step !== "main") return false;
+  const live = (player: Player) => player.field.flatMap((mon) => (mon && mon.hp > 0 ? [mon.uid] : []));
+  const targets: Array<string | null> = [null, ...state.players.flatMap(live), "face"];
+  twinProbing = true;
+  try {
+    if (offer.kind === "spell") {
+      const at = state.players[side].hand.lastIndexOf(offer.cardId);
+      if (at < 0) return false;
+      for (const source of [null, ...live(state.players[side])]) {
+        for (const target of targets) {
+          const tried = lookProbe(state, (copy) => castSpell(copy, at, target, false, source));
+          if (tried && spellLandedChoice(tried.copy, tried.next, side, offer.cardId)) return true;
+        }
+      }
+      return false;
+    }
+    for (const target of targets) {
+      for (const extra of [null, "hit"]) {
+        const declared = lookProbe(state, (copy) => declareSkill(copy, offer.uid, target, offer.skill, extra));
+        if (declared && skillLanded(declared.copy, declared.next, offer.uid)) return true;
+        const used = lookProbe(state, (copy) => useSkill(copy, offer.uid, target, offer.skill, false, extra));
+        if (used && skillLanded(used.copy, used.next, offer.uid)) return true;
+      }
+    }
+    return false;
+  } finally {
+    twinProbing = false;
+  }
+}
+
+/** Skill/phép đang theo dõi đã xong: không thành công thì rút 1 lá; thành công thì mở lần thứ hai (không được thì rút 1 lá). */
+function twinOffer(state: Duel, side: Side): Duel {
+  const you = state.players[side];
+  const watch = you.twinWatch;
+  if (!watch) return state;
+  const cleared = patch(state, side, { ...you, twinWatch: undefined });
+  const name = twinName(watch.kind, watch.cardId, watch.skill ?? 0);
+  if (watch.fail) return twinDraw(cleared, side, `Ma pháp nhân đôi: ${name} không thành công`);
+  const owner = cleared.players[side];
+  const armed = watch.kind === "spell"
+    ? patch(cleared, side, { ...owner, hand: [...owner.hand, watch.cardId], tolls: [...handTolls(owner), false], twinNext: { kind: "spell", cardId: watch.cardId } })
+    : patch(cleared, side, { ...owner, twinNext: { kind: "skill", cardId: watch.cardId, uid: watch.uid ?? "", skill: watch.skill ?? 0 } });
+  if (!twinReady(armed, side)) return twinDraw(cleared, side, `Ma pháp nhân đôi: ${name} không thể thi triển thêm lần nữa`);
+  return note(armed, `Ma pháp nhân đôi: ${sideName(side)} được thi triển ${name} thêm 1 lần nữa, chọn mục tiêu mới.`, "spell");
+}
+
+/**
+ * Sau mỗi việc (`traced`): bắt skill bấm/phép kế tiếp của chủ lá, đánh dấu khi đối thủ chặn/nuốt/phản nó, chuỗi xong thì
+ * mở lần thứ hai; lần thứ hai đang mở mà chủ lá làm việc khác thì mất (rút 1 lá).
+ */
+function settleTwin(before: Duel, event: TraceEvent, state: Duel): Duel {
+  if (twinProbing) return state;
+  let next = state;
+  for (const side of [0, 1] as const) {
+    const mine = event.actor === side && !event.auto && event.kind !== "result" && event.kind !== "win";
+    const was = before.players[side].twinNext;
+    const now = next.players[side].twinNext;
+    if (was && now && was === now && mine) next = twinLose(next, side);
+    let you = next.players[side];
+    if ((you.twin ?? 0) > 0 && !you.twinWatch && !you.twinGo && !you.twinNext && mine && event.ok && event.cardId) {
+      let watch: Player["twinWatch"];
+      if (event.kind === "spell" && event.cardId !== TWIN_CARD) watch = { kind: "spell", cardId: event.cardId };
+      const caster = twinCaster;
+      if (event.kind === "skill" && caster && before.counterAsk?.uid !== caster.uid && before.countering == null) {
+        const mon = before.players[side].field.find((unit) => unit?.uid === caster.uid) ?? null;
+        if (mon && mon.cardId === event.cardId) watch = { kind: "skill", cardId: mon.cardId, uid: mon.uid, skill: caster.skill };
+      }
+      if (watch) {
+        you = { ...you, twin: (you.twin ?? 1) - 1, twinWatch: watch };
+        next = patch(next, side, you);
+      }
+    }
+    const watch = you.twinWatch;
+    const stopped = (event.kind === "spell" && Boolean(event.cardId) && TWIN_STOPS.has(event.cardId!)) || event.kind === "block" || event.kind === "cover" || event.kind === "wall";
+    if (watch && !watch.fail && event.actor !== side && event.ok && stopped) {
+      you = { ...you, twinWatch: { ...watch, fail: true } };
+      next = patch(next, side, you);
+    }
+    const calm = next.winner === null && next.step === "main" && !next.pending && !next.hold;
+    if (!calm) continue;
+    if (you.twinGo || you.twinFree) {
+      you = { ...you, twinGo: undefined, twinFree: undefined };
+      next = patch(next, side, you);
+    }
+    if (you.twinWatch) next = twinOffer(next, side);
   }
   return next;
 }
