@@ -987,6 +987,45 @@ export const MONSTERS: MonsterCard[] = [
     "hp": 1,
     "art": "slime-hoi-sinh",
     "since": "2026-12-08"
+  },
+  {
+    "id": "chien-binh-nam-cham-alpha",
+    "name": "Chiến binh nam châm Alpha",
+    "stars": 2,
+    "gems": 1,
+    "skill": "__**Hút**__\nKhi ta được triệu hồi, chọn 1 chiến binh nam châm khác của bạn.\nNếu nó đang ở bộ bài hoặc mộ, đưa nó lên tay.\nNếu nó đang ở trên tay, triệu hồi nó xuống sân.\n\n__**Đẩy**__\nChọn 1 chiến binh nam châm khác của bạn.\nNếu nó đang ở trên sân, đưa nó về tay.\nNếu nó đang ở trên tay hoặc bộ bài, bỏ nó xuống mộ.\n\n__**Điện lưu**__\nMỗi loại chiến binh nam châm được triệu hồi khi ta đang ở trên sân, kể cả ta, cho ta 1 stack. Mỗi loại chỉ tính 1 lần, tối đa 3 stack.\nKhi ta lao lên tấn công, mỗi stack cho ta +1 công, rồi ta mất hết stack.",
+    "atk": 3,
+    "def": 1,
+    "mdef": 0,
+    "hp": 3,
+    "art": "chien-binh-nam-cham-alpha",
+    "since": "2026-12-14"
+  },
+  {
+    "id": "chien-binh-nam-cham-beta",
+    "name": "Chiến binh nam châm Beta",
+    "stars": 2,
+    "gems": 1,
+    "skill": "__**Đẩy**__\nKhi ta được triệu hồi, chọn 1 chiến binh nam châm khác của bạn.\nNếu nó đang ở trên sân, đưa nó về tay.\nNếu nó đang ở trên tay hoặc bộ bài, bỏ nó xuống mộ.\n\n__**Phát điện**__\nKhi ta rời sân, triệu hồi 1 chiến binh nam châm khác từ tay hoặc từ mộ xuống sân.\n\n__**Xung ngược**__\nKhi ta lao ra chặn đòn, nếu thủ của ta cao hơn công của đòn đó, phần thủ dư được nhân đôi và gây ra thành sát thương vật lý lên kẻ tấn công.\nVới đòn phép thì dùng thủ phép và gây sát thương phép.\nChỉ dùng được 1 lần.\n\n__**Điện lưu**__\nMỗi loại chiến binh nam châm được triệu hồi khi ta đang ở trên sân, kể cả ta, cho ta 1 stack. Mỗi loại chỉ tính 1 lần, tối đa 3 stack.\nKhi ta lao ra chặn đòn, mỗi stack cho ta +1 thủ và +1 thủ phép, rồi ta mất hết stack.",
+    "atk": 1,
+    "def": 2,
+    "mdef": 2,
+    "hp": 4,
+    "art": "chien-binh-nam-cham-beta",
+    "since": "2026-12-14"
+  },
+  {
+    "id": "chien-binh-nam-cham-gramma",
+    "name": "Chiến binh nam châm Gramma",
+    "stars": 2,
+    "gems": 1,
+    "skill": "__**Đảo cực**__\nKhi ta được triệu hồi, chọn Hút hoặc Đẩy rồi dùng nó lên 1 chiến binh nam châm khác của bạn.\n\n__**Kích điện**__\nChọn 1 chiến binh nam châm đồng minh khác trên sân và kích lại hiệu ứng Khi triệu hồi của nó.\n\n__**Điện lưu**__\nMỗi loại chiến binh nam châm được triệu hồi khi ta đang ở trên sân, kể cả ta, cho ta 1 stack. Mỗi loại chỉ tính 1 lần, tối đa 3 stack.\nKhi ta lao lên tấn công, mỗi stack cho ta +1 công, rồi ta mất hết stack.",
+    "atk": 3,
+    "def": 0,
+    "mdef": 1,
+    "hp": 3,
+    "art": "chien-binh-nam-cham-gramma",
+    "since": "2026-12-14"
   }
 ];
 

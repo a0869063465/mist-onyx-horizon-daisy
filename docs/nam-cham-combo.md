@@ -1,4 +1,4 @@
-# Bộ Chiến binh nam châm Alpha / Beta / Gramma, Option 2 (F8, 14/12, chữ ĐÃ DUYỆT, CHƯA code)
+# Bộ Chiến binh nam châm Alpha / Beta / Gramma, Option 2 (F8, 14/12, chữ ĐÃ DUYỆT, LUẬT ĐÃ LÀM Opus 14/12, CHƯA giao diện)
 
 Tên lá đầy đủ: Chiến binh nam châm Alpha / Beta / Gramma; trong chữ mô tả viết tắt Alpha, Beta, Gramma, còn từ chung luôn viết đủ "chiến binh nam châm" (không viết "nam châm" trơn, tối nghĩa). Chung: cả ba 2★ 1 mana, tối đa 2 bản mỗi lá. Chỉ số để sau. Hút = đưa 1 chiến binh nam châm khác lại gần 1 bước (bộ lên tay, mộ lên tay, tay xuống sân miễn phí và vẫn chạy Khi triệu hồi). Đẩy = đưa 1 chiến binh nam châm khác ra xa 1 bước (sân về tay, tay xuống mộ, bộ xuống mộ). Từ trường (môi trường, tự lên sân): mỗi lượt chung 1 lần, 1 mana, mộ lên tay 1 chiến binh nam châm.
 
