@@ -9866,7 +9866,10 @@ function castSpellRun(state: Duel, handIndex: number, targetUid: string | null =
   if (snap && cardId && done.step === "respond" && done.hold && done.pending) {
     // Lá Harpie Lady bị nuốt: Càng xinh đẹp và khoá đã có lúc chọn vẫn giữ (chủ game 26/11).
     const wile = done.hold.wile;
-    const back = wile ? (wile.free ? lockWiler(snap, wile.bird) : settleKin(blessGirls(snap, [wile.bird], true).state)) : snap;
+    // Hấp thụ ma pháp không hoàn lại tài nguyên (chủ game 14/12, mọi lá): chi phí ngoài mana + lá (quái hiến tế của
+    // Ma thuật đa chiều Lần 2) đã trả lúc dùng nên ảnh chụp lấy bàn sau khi trả (kể cả hiệu ứng chết), chỉ trả lại chuỗi.
+    const base = cardId === MULTI_WORN ? { ...done, step: state.step, pending: state.pending, hold: state.hold } : snap;
+    const back = wile ? (wile.free ? lockWiler(base, wile.bird) : settleKin(blessGirls(base, [wile.bird], true).state)) : base;
     return { ...done, hold: { ...done.hold, eat: { card: cardId, side, back } } };
   }
   return done;

@@ -157,6 +157,26 @@ test("Lần 2: Hấp thụ ma pháp nuốt được (lá phản ứng chờ tron
   assert.equal(s.hold?.priority, 1);
 });
 
+test("Lần 2 bị Hấp thụ ma pháp nuốt: mất mana + lá + quái hiến tế, đòn vẫn vào, không diệt/rút/+mana mộ", () => {
+  let s = attacked({ deck: [A, STRONG] });
+  s = { ...s, players: [s.players[0], { ...s.players[1], hand: ["hap-thu-ma-phap"], tolls: [false], orb: 5 }] };
+  const gemsBefore = s.players[0].starGems + s.players[0].stars * 100;
+  s = D.castSpell(s, 0, "m1");
+  s = D.castSpell(s, 0);
+  assert.match(s.live ?? s.log.at(-1) ?? "", /nuốt/, s.live);
+  assert.equal(find(s, "m1"), null, "quái hiến tế vẫn chết");
+  assert.ok(s.players[0].spent.includes(A), "quái hiến tế trong mộ");
+  assert.ok(s.players[0].spent.includes(ONE), "lá vào mộ");
+  assert.equal(s.players[0].hand.length, 0, "lá không về tay");
+  assert.equal(s.players[0].orb, 0, "mana đã trả không hoàn");
+  assert.equal(s.pending?.kind, "melee", "đòn tấn công vẫn chờ");
+  s = settle(s);
+  assert.ok(find(s, "f0"), "quái tấn công không bị diệt");
+  assert.equal(s.players[0].monsterDeck.length, 2, "không rút phù thủy");
+  const p = s.players[0];
+  assert.equal(p.starGems + p.stars * 100, gemsBefore + 2, "mana mộ chỉ tăng đúng 2 mana đã trả, không +3");
+});
+
 test("Lần 2: skill đối thủ nhắm phù thủy cũng dùng được, skill bị huỷ, quái dùng skill bị diệt", () => {
   let s = foeRound({ hand: [TWO], mages: [WEAK], turn: 1, myField: [mon("m0", WEAK, 0), mon("m1", A, 1)], foeField: [mon("f0", "rong-con", 0)] });
   s = D.declareSkill(s, "f0", "m0", 0);
