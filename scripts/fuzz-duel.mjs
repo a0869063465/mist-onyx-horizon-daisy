@@ -119,10 +119,13 @@ function answers0(s) {
   if (s.birdAsk && s.players[0].field.some((m) => m?.uid === s.birdAsk.uid)) add("bird", () => D.evolveBird(s, "nu-chua-dieu-nhan"));
   if (s.recall?.side === 0) add("recall", () => D.confirmRecall(s, recallPick(s)));
   if (s.swap?.side === 0 && s.swap.locked) add("swap", () => D.confirmSwap(s, s.swap.locked, D.swapRows(s.players[0]).find((t) => t !== s.swap.locked) ?? s.swap.locked));
-  if (s.hatAsk?.side === 0) add("hat", () => D.confirmHats(s, []));
+  if (s.hatAsk?.side === 0) add("hat", () => D.confirmHats(s, D.aiHatPicks(s)));
   if (s.swordAsk && s.turn === 0) add("sword", () => D.answerSword(s, false));
   if (s.plumeAsk && s.turn === 0) add("plume", () => D.answerPlume(s, false));
-  if (s.counterAsk && s.turn === 0) add("counter", () => D.skipCounter(s));
+  if (s.counterAsk && s.turn === 0) {
+    add("trả đòn", () => D.pickCounter(s, "phys"));
+    add("bỏ trả đòn", () => D.skipCounter(s));
+  }
   if (s.turn === 0 && s.step === "main") {
     if (s.legs) add("legs", () => D.answerLegs(s, 0));
     if (s.gemWarn === 0) add("gemWarn", () => D.answerGemWarn(s));

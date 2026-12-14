@@ -19339,7 +19339,7 @@ function castWile(state: Duel, side: Side, handIndex: number, targetUid: string 
   } else {
     const [bird, allyUid] = (sourceUid ?? "").split("|");
     if (!bird || !wileUsers(state, side, id).includes(bird)) return note(state, `Chọn 1 ${who} chưa hành động để phát động.`);
-    const ally = state.players[side].field.find((mon) => mon?.uid === allyUid && mon.hp > 0) ?? null;
+    const ally = allyUid ? state.players[side].field.find((mon) => mon?.uid === allyUid && mon.hp > 0) ?? null : null;
     if (!ally) return note(state, "Chọn 1 quái thú đồng minh.");
     if (harpie && isGirl(ally.cardId) && ally.uid !== bird && !wileBirds(state, side).includes(ally.uid)) return note(state, "Harpie Lady đã hành động không chọn được.");
     const enemy = state.players[foe].field.find((mon) => mon?.uid === targetUid && mon.hp > 0) ?? null;
