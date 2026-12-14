@@ -41,11 +41,9 @@ Nếu nó đang ở bộ bài hoặc mộ, đưa nó lên tay.
 Nếu nó đang ở trên tay, triệu hồi nó xuống sân.
 
 __**Đẩy**__
-Tốn 1 hành động của ta. Chọn 1 nam châm khác của bạn.
+Chọn 1 nam châm khác của bạn.
 Nếu nó đang ở trên sân, đưa nó về tay.
 Nếu nó đang ở trên tay hoặc bộ bài, bỏ nó xuống mộ.
-
-Lưu ý: Nam châm được triệu hồi bằng Hút không tốn mana, không tính vào lượt triệu hồi, và vẫn kích hiệu ứng Khi triệu hồi của nó.
 
 ### Beta (phòng ngự)
 __**Đẩy**__
@@ -56,13 +54,9 @@ Nếu nó đang ở trên tay hoặc bộ bài, bỏ nó xuống mộ.
 __**Phát điện**__
 Khi ta rời sân, triệu hồi 1 nam châm khác từ tay hoặc từ mộ xuống sân.
 
-Lưu ý: Nam châm được triệu hồi bằng Phát điện không tốn mana và vẫn kích hiệu ứng Khi triệu hồi của nó.
-
 ### Gramma (công phép)
 __**Đảo cực**__
 Khi ta được triệu hồi, chọn Hút hoặc Đẩy rồi dùng nó lên 1 nam châm khác của bạn.
 
 __**Biến đổi**__
-Tốn 1 hành động của ta. Chọn 1 nam châm đồng minh khác trên sân và kích lại hiệu ứng Khi triệu hồi của nó.
-
-Lưu ý: Nam châm được biến đổi vẫn đứng nguyên trên sân và không tính là đã hành động.
+Chọn 1 nam châm đồng minh khác trên sân và kích lại hiệu ứng Khi triệu hồi của nó.
