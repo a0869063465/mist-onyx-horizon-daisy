@@ -1456,6 +1456,7 @@ export const PENDING_NOTES: string[] = [
   "Hiệp sĩ của vua và Hiệp sĩ của hậu có Lời thề: lần đầu dùng skill thì gọi hiệp sĩ kia lên tay, đã có thì rút 1 lá bài.",
   "Lá phép mới Kiếm phong ấn thẻ bài (ngoài giao tranh, 0 mana): xé 1 lá bài ngẫu nhiên trên tay đối thủ.",
   "Thêm lá phép Bào mòn sinh mệnh. Bỏ 1 lá bài trên tay để đưa lá này lên sân như tường thành. Mỗi lượt của đối thủ nó đếm thêm 1, khi số đếm bằng hoặc lớn hơn số lá trên tay đối thủ thì đối thủ bỏ toàn bộ bài trên tay. Thần gió và Pháo kích đều nhắm được lá này.",
+  "Hồ sơ của bạn có nút sao chép: bấm để chép 3 ván Vs Máy gần nhất thành chữ, mỗi dòng đánh số theo thứ tự xảy ra.",
 ];
 
 function remarkOf(notes: string[]) {
