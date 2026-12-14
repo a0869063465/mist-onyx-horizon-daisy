@@ -24,7 +24,7 @@ Máu tối đa mất phần cộng thêm (chủ game 07/12): máu hiện tại n
 
 Khi tấn công mà hiến tế máu người chơi để tăng chỉ số, những chỉ số vừa hiến tế tự mất sau chiến đấu. Chỉ số đã cộng từ trước thì không mất.
 
-Mỗi thay đổi người chơi thấy phải ghi thêm một dòng vào PENDING_NOTES trong src/lib/updates.ts. Dòng cũ ở trên, dòng mới ở dưới. Đủ 10 dòng thì trang Cập nhật tự mở phiên bản mới. Không chờ nhắc.
+Mỗi thay đổi LIÊN QUAN ĐẾN NGƯỜI CHƠI (lá mới, đổi luật, đổi chỉ số, tính năng mới) phải ghi thêm một dòng vào PENDING_NOTES trong src/lib/updates.ts. KHÔNG ghi sửa lỗi và các thay đổi vụn vặt (chủ game 14/12). Trang Cập nhật (`/watch`) là trang ẩn, chỉ vào được khi biết link, không mở được từ trong game. Dòng cũ ở trên, dòng mới ở dưới. Đủ 10 dòng thì trang Cập nhật tự mở phiên bản mới. Không chờ nhắc.
 
 Trước khi làm, nếu chưa rõ 100% thì hỏi. Không tự ý thêm cơ chế, hiệu ứng hay cách hiểu mới.
 
