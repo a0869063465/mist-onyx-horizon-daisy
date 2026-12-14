@@ -1,4 +1,4 @@
-# Bộ Chiến binh nam châm Alpha / Beta / Gramma, Option 2 (F8, 14/12, CHỜ chủ game ok, CHƯA code)
+# Bộ Chiến binh nam châm Alpha / Beta / Gramma, Option 2 (F8, 14/12, chữ ĐÃ DUYỆT, CHƯA code)
 
 Tên lá đầy đủ: Chiến binh nam châm Alpha / Beta / Gramma; trong chữ mô tả viết tắt Alpha, Beta, Gramma, còn từ chung luôn viết đủ "chiến binh nam châm" (không viết "nam châm" trơn, tối nghĩa). Chung: cả ba 2★ 1 mana, tối đa 2 bản mỗi lá. Chỉ số để sau. Hút = đưa 1 chiến binh nam châm khác lại gần 1 bước (bộ lên tay, mộ lên tay, tay xuống sân miễn phí và vẫn chạy Khi triệu hồi). Đẩy = đưa 1 chiến binh nam châm khác ra xa 1 bước (sân về tay, tay xuống mộ, bộ xuống mộ). Từ trường (môi trường, tự lên sân): mỗi lượt chung 1 lần, 1 mana, mộ lên tay 1 chiến binh nam châm.
 
@@ -28,9 +28,9 @@ Tên lá đầy đủ: Chiến binh nam châm Alpha / Beta / Gramma; trong chữ
 - Gramma dùng Kích điện lên Alpha: Alpha chạy lại Hút, Beta từ tay xuống sân miễn phí. Beta chạy Đẩy 1 bản sao từ bộ xuống mộ.
 - Kết quả: đủ 3 lá trên sân.
 
-CHỜ chủ game: Từ trường tự lên sân lúc nào; Đẩy có tác dụng lên quái địch không. Cũng còn bảng 3 trạng thái tay có 2 lá (Alpha+Beta, Alpha+Gramma, Beta+Gramma) trong chat F8.
+Còn bảng 3 trạng thái tay có 2 lá (Alpha+Beta, Alpha+Gramma, Beta+Gramma) trong chat F8.
 
-## CHỮ LÁ ĐỀ XUẤT, bản chốt hướng 14/12 (Claude viết, CHỜ chủ game duyệt; chưa ghi vào catalog)
+## CHỮ LÁ ĐỀ XUẤT, bản chốt hướng 14/12 (chủ game ĐÃ DUYỆT 14/12; chưa ghi vào catalog)
 
 Cả ba: 2★, 1 mana. Chỉ số (chủ game đề xuất, Claude kiểm so với quái 2★ khác: đạt): Alpha 3/1/0/3, Gramma 3/0/1/3 (đòn đánh phép, đứng hàng sau), Beta 1/2/2/4 (hàng trước). Thứ tự: công / thủ / thủ phép / máu.
 
@@ -89,10 +89,6 @@ Khi ta lao lên tấn công, mỗi stack cho ta +1 công, rồi ta mất hết s
 
 ## CÒN CHỜ CHỦ GAME
 1. ĐÃ CHỐT (chủ game 14/12): không có lá môi trường nào đè nhau; Từ trường tự trang bị, không phải lá mua. Điều kiện: bộ bài có đủ 3 lá chiến binh nam châm (Alpha, Beta, Gramma), và Từ trường chỉ hiện khi trong mộ có chiến binh nam châm (hết chiến binh nam châm trong mộ thì ẩn). Tác dụng: mỗi lượt chung 1 lần, 1 mana, mộ lên tay 1 chiến binh nam châm. ĐÃ CHỐT theo đề xuất (14/12): tự trang bị là cơ chế ĐÃ CÓ (Cổng không gian GX-01, `GATE_CARD` trong catalog), tương lai còn Vùng sương mù (cho quái ẩn) và nhiều môi trường cho quái khác; Từ trường làm theo đúng form GX-01, chỉ kích khi đủ NGHIÊM NGẶT mọi điều kiện, thiếu một là không lên; Từ trường bị Địa ngục lửa (`envMute`) vô hiệu như môi trường khác; Đẩy KHÔNG tác dụng lên quái địch; Xung ngược dùng 1 lần mỗi lần Beta lên sân; Beta giữ 4 mục chữ.
-2. Đẩy có tác dụng lên quái địch không (đề xuất: không).
-3. Xung ngược "1 lần" tính theo gì (đề xuất: mỗi lần Beta lên sân).
-4. Beta có 4 mục (Đẩy, Phát điện, Xung ngược, Điện lưu): có quá nhiều chữ không?
-
 
 ## Chữ Từ trường (theo form GX-01, chủ game ĐÃ DUYỆT 14/12, chưa vào catalog)
 Từ trường
