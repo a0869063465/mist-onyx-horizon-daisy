@@ -99,6 +99,10 @@ export type FieldMon = {
   /** Mùi máu (lá phép, chủ game 08/12): vĩnh viễn 1 sát thương chuẩn mỗi lượt chung, gấp đôi ở lượt chung của đối thủ người dùng
    *  (`from` = bên dùng lá). Còn tới khi chết hoặc bị giải trừ, như Hắc hoả (`scentTick`). */
   scent?: { from: Side };
+  /** Quỷ ám của Ác quỷ Gilfer (chủ game 14/12): `from` = phe Gilfer, `at` = phe quái bị ám lúc ám, `cut` = số sát thương bị
+   *  giảm mỗi lần gây (tăng 1 mỗi cuối lượt chung), `hit` = đã gây được sát thương trong lượt chung này, `fresh` = vừa bị ám
+   *  trong lượt chung này (chưa xét chết). Giải trừ được như bất lợi thường (`hauntTick`). */
+  haunt?: { from: Side; at: Side; cut: number; hit?: boolean; fresh?: boolean };
   /** Dấu ấn Phép thuật bóng đêm của Phù Thuỷ Áo Đen (chủ game 04/12): `by` = uid quái đánh dấu, `left` = lượt chung còn lại. */
   dusk?: { by: string; left: number };
   /** Ấn chú hắc thuật của Hắc pháp sư (chủ game 07/12): dính sát thương phép bóng tối thì chịu 160% rồi mất ấn. */
@@ -653,6 +657,8 @@ export type Duel = {
   dragonAsk?: Array<{ side: Side; uid: string; picks: string[] }> | null;
   /** Cứu bồ của Robot mini (chủ game 29/11): chọn 1 quái (id lá) trong bộ bài lấy lên tay, rồi xáo bài. */
   rescueAsk?: Array<{ side: Side; uid: string; picks: string[] }> | null;
+  /** Quỷ ám (chủ game 14/12): Ác quỷ Gilfer vừa chết, chủ nó chọn 1 quái địch để ám (`answerHaunt`). */
+  hauntAsk?: Array<{ side: Side; uid: string; picks: string[] }> | null;
   /** Gọi bầy: chủ Sangan chọn một lá trên tay để bỏ. */
   sanganAsk?: { side: Side; uid: string } | null;
   /** Hắc thuật ma trận (chủ game 08/12): chủ lá chọn 1 phép (id lá) trong `picks` lấy từ bộ lên tay. */
@@ -1394,6 +1400,7 @@ function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
   after = settleSlime(settleSink(settleShells(settleHoof(before, event, tearKnives(settleSword(before, after))))));
   after = settleHatHits(before, after, dodgedNow);
   after = settleFist(before, after);
+  after = settleHaunt(before, after);
   // Nội tại kích hoạt trong các bước settle* ở trên (Long thần hoàn đủ 3 sao…) cũng loé ngay trong việc này.
   after = withFlash(before, after);
   if (strikeEvent(before, event) && !after.struck) after = { ...after, struck: true };
@@ -2120,7 +2127,7 @@ function rhinoSlot(player: Player, uid: string): Slot {
 
 /** Tiến hoá tự động của Tê giác (chủ game 27/11): đủ sát thương và đủ mana thì hỏi chủ quái xác nhận. */
 function settleRhino(state: Duel): Duel {
-  if (state.rhinoAsk || state.birdAsk || state.wileAsk?.length || state.dragonAsk?.length || state.rescueAsk?.length || state.winner !== null) return state;
+  if (state.rhinoAsk || state.birdAsk || state.wileAsk?.length || state.dragonAsk?.length || state.rescueAsk?.length || state.hauntAsk?.length || state.winner !== null) return state;
   if (!settled({ ...state, rhinoAsk: null })) return state;
   for (const side of [0, 1] as const) {
     const player = state.players[side];
@@ -2594,6 +2601,7 @@ function plainHat(mon: FieldMon): FieldMon {
     erode: undefined,
     blaze: undefined,
     scent: undefined,
+    haunt: undefined,
     dusk: undefined,
     nullMdef: undefined,
     wet: undefined,
@@ -3331,7 +3339,7 @@ export function hornFit(cardId: string) {
 
 export function harmShift(mon: FieldMon) {
   if (mon.stun > 0 || mon.bleed > 0 || mon.curse || mon.vulnerable > 0) return true;
-  if ((mon.chain ?? 0) > 0 || (mon.gag ?? 0) > 0 || mon.poison || mon.erode || mon.blaze || mon.scent || mon.dusk || (mon.nullMdef ?? 0) > 0) return true;
+  if ((mon.chain ?? 0) > 0 || (mon.gag ?? 0) > 0 || mon.poison || mon.erode || mon.blaze || mon.scent || mon.haunt || mon.dusk || (mon.nullMdef ?? 0) > 0) return true;
   if (mon.wet && mon.wet < 90) return true;
   if (mon.hex && mon.hex.left > 0) return true;
   if (mon.stone) return true;
@@ -3356,6 +3364,7 @@ function freshHarm(mon: FieldMon): Partial<FieldMon> {
   }
   if (mon.blaze) part.blaze = { ...mon.blaze };
   if (mon.scent) part.scent = { ...mon.scent };
+  if (mon.haunt) part.haunt = { ...mon.haunt };
   if (mon.dusk) part.dusk = { ...mon.dusk };
   if ((mon.nullMdef ?? 0) > 0) part.nullMdef = mon.nullMdef;
   if (mon.wet && mon.wet < 90) part.wet = 2;
@@ -3383,6 +3392,7 @@ function clearHarm(mon: FieldMon): FieldMon {
     erode: undefined,
     blaze: undefined,
     scent: undefined,
+    haunt: undefined,
     dusk: undefined,
     nullMdef: undefined,
     wet: mon.wet && mon.wet >= 90 ? mon.wet : undefined,
@@ -4235,7 +4245,7 @@ function spellLanded(target: FieldMon, amount: number, allies?: Array<FieldMon |
 function spellLandedCore(target: FieldMon, amount: number, allies?: Array<FieldMon | null>, source?: FieldMon | null): number {
   const gross = amount + charmDamage;
   const peeked = source ? hexCut(source, gross, "peek") : gross;
-  const total = source?.curse ? Math.floor(peeked / 2) : peeked;
+  const total = hauntCut(source, source?.curse ? Math.floor(peeked / 2) : peeked);
   const base = scaly(target) ? third(total) : total;
   const landed = hurt(target, Math.max(0, base - liveMdef(target, allies)));
   return aegisWould(target) && base > 0 ? 0 : landed;
@@ -4358,8 +4368,19 @@ function settleGrave(before: Duel, after: Duel): Duel {
 
 function outgoing(mon: FieldMon, amount: number): number {
   const cut = hexCut(mon, amount, "spend");
-  return mon.curse ? Math.floor(cut / 2) : cut;
+  const net = hauntCut(mon, mon.curse ? Math.floor(cut / 2) : cut);
+  if (mon.haunt && net > 0) hauntOut.add(mon.uid);
+  return net;
 }
+
+/** Quỷ ám: mỗi lần quái bị ám gây sát thương bị bớt `cut` (không dưới 0). */
+function hauntCut(mon: FieldMon | null | undefined, amount: number): number {
+  const cut = mon?.haunt?.cut ?? 0;
+  return cut > 0 ? Math.max(0, amount - cut) : amount;
+}
+
+/** Quái bị ám vừa gây sát thương (trước thủ) trong việc đang chạy; `settleHaunt` đối chiếu máu phe kia rồi xả. */
+const hauntOut = new Set<string>();
 
 type HexClip = { gross: number; net: number; seen: boolean; applied: boolean };
 let skillHex: { uid: string; left: number; clips: HexClip[] } | null = null;
@@ -4560,6 +4581,7 @@ function settled(state: Duel): boolean {
     !state.wileAsk?.length &&
     !state.dragonAsk?.length &&
     !state.rescueAsk?.length &&
+    !state.hauntAsk?.length &&
     !state.trimAsk?.length &&
     !state.sanganAsk &&
     !state.hexAsk &&
@@ -4591,7 +4613,7 @@ function yieldTurn(state: Duel): Duel {
 
 /** Xong hẳn, chỉ còn câu hỏi Giảo hoạt hoặc tiến hoá của Harpie Lady đang chờ. */
 function birdWaits(state: Duel): boolean {
-  return Boolean(state.wileAsk?.length || state.dragonAsk?.length || state.rescueAsk?.length || state.birdAsk || state.rhinoAsk || state.sanganAsk || state.hexAsk || state.fogAsk || state.echo || state.last) && settled({ ...state, wileAsk: null, dragonAsk: null, rescueAsk: null, birdAsk: null, rhinoAsk: null, sanganAsk: null, hexAsk: null, fogAsk: null, echo: null, last: null });
+  return Boolean(state.wileAsk?.length || state.dragonAsk?.length || state.rescueAsk?.length || state.hauntAsk?.length || state.birdAsk || state.rhinoAsk || state.sanganAsk || state.hexAsk || state.fogAsk || state.echo || state.last) && settled({ ...state, wileAsk: null, dragonAsk: null, rescueAsk: null, hauntAsk: null, birdAsk: null, rhinoAsk: null, sanganAsk: null, hexAsk: null, fogAsk: null, echo: null, last: null });
 }
 
 /** Trả lời xong câu hỏi của Harpie Lady: việc trước đó lẽ ra nhường quyền thì giờ nhường. */
@@ -10353,6 +10375,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
         erode: undefined,
         blaze: undefined,
         scent: undefined,
+        haunt: undefined,
         dusk: undefined,
         nullMdef: undefined,
         wet: mon.wet && mon.wet >= 90 ? mon.wet : undefined,
@@ -12354,7 +12377,7 @@ function settleWit(before: Duel, after: Duel): Duel {
 
 /** Trạng thái chung của Chị em Harpie: mọi hiệu ứng có lợi, bất lợi và bộ kỹ năng Giảo hoạt (chủ game 26/11). */
 const KIN_SHARED = [
-  "stun", "bleed", "curse", "vulnerable", "noBlock", "noCover", "chain", "gag", "buff", "erode", "blaze", "scent", "dusk", "nullMdef", "wet", "poison", "blessAtk",
+  "stun", "bleed", "curse", "vulnerable", "noBlock", "noCover", "chain", "gag", "buff", "erode", "blaze", "scent", "haunt", "dusk", "nullMdef", "wet", "poison", "blessAtk",
   "blessDmg", "lava", "nextDef", "blessDef", "blessMdef", "tempGuard", "raised", "aegis", "spellWard", "veil", "oath", "oathBack",
   "hex", "blockLock", "shed", "wit", "beauty", "moon", "disarm", "level", "spring", "cheer", "fury", "stone", "gear", "cage", "cageHp", "cageMax", "safe", "soul",
   "vows", "skillUp", "tome", "envHp", "armor", "envArmor", "envSkill", "path", "fed", "debt", "kGuard", "horn", "hornNew", "hornFirst", "gaze", "bolt",
@@ -12457,7 +12480,7 @@ function kinSwing(state: Duel, uid: string): Duel {
 function settleBird(state: Duel): Duel {
   // Chủ game 26/11: Tiến hoá tạm ẩn, làm cơ chế sau. Bỏ dòng này là bật lại.
   if (BIRD_HIDDEN) return state;
-  if (state.birdAsk || state.wileAsk?.length || state.dragonAsk?.length || state.rescueAsk?.length || state.winner !== null) return state;
+  if (state.birdAsk || state.wileAsk?.length || state.dragonAsk?.length || state.rescueAsk?.length || state.hauntAsk?.length || state.winner !== null) return state;
   if (!settled({ ...state, birdAsk: null })) return state;
   for (const side of [0, 1] as const) {
     const mon = state.players[side].field.find((unit) => unit?.cardId === GIRL && unit.hp > 0 && (unit.wit?.deeds.length ?? 0) >= 4) ?? null;
@@ -15069,7 +15092,9 @@ function endTurnCore(state: Duel): Duel {
     gemWarn: null,
   };
   const burnt = blazeTick(hoofTick(mageTick(duskTick(chaosTick(next)))));
-  const smelt = scentTick(burnt.state, attackRound(state));
+  const smelt0 = scentTick(burnt.state, attackRound(state));
+  const haunted = hauntTick(smelt0.state, attackRound(state));
+  const smelt = { state: haunted.state, line: [smelt0.line, haunted.line].filter(Boolean).join(" ") };
   const eroded = erosionTick(smelt.state);
   const virused = virusTick(eroded.state);
   const lava = lavaTick(virused.state);
@@ -15517,6 +15542,7 @@ export function aiAnswerAsk(state: Duel): Duel | null {
   if (state.wileAsk?.[0]?.side === 1) return withLive(answerWile(state, aiWilePick(state, state.wileAsk[0])));
   if (state.dragonAsk?.[0]?.side === 1) return withLive(answerDragon(state, aiDragonPick(state, state.dragonAsk[0])));
   if (state.rescueAsk?.[0]?.side === 1) return withLive(answerRescue(state, aiRescuePick(state, state.rescueAsk[0])));
+  if (state.hauntAsk?.[0]?.side === 1) return withLive(answerHaunt(state, aiHauntPick(state, state.hauntAsk[0])));
   if (state.hexAsk?.side === 1) return withLive(answerHex(state, aiHexPick(state.hexAsk.picks)));
   if (state.fogAsk?.side === 1) return withLive(answerFog(state, null));
   if (state.birdAsk && state.players[1].field.some((mon) => mon?.uid === state.birdAsk?.uid)) return withLive(evolveBird(state, "nu-chua-dieu-nhan"));
@@ -16477,6 +16503,129 @@ function scentTick(state: Duel, roundOwner: Side): { state: Duel; line: string }
       return after;
     }) as Player["field"];
     next = patch(next, at, settleCocoon(dropDead({ ...player, field })));
+  }
+  if (!bits.length) return { state: next, line: "" };
+  return { state: checkWinner(next), line: bits.join(" ") };
+}
+
+/** Ác quỷ Gilfer (chủ game 14/12): 4 sao, nội tại Quỷ ám. */
+export const GILFER = "ac-quy-gilfer";
+
+/** Quái địch Quỷ ám chọn được: quái phe `foe` còn sống, không ẩn (quái ẩn, trong mũ, Biển sâu chưa lộ), không phải mũ trống. */
+export function hauntPicks(state: Duel, foe: Side): string[] {
+  const player = state.players[foe];
+  return player.field.flatMap((mon) => {
+    if (!mon || mon.hp <= 0 || mon.cardId === "mu") return [];
+    if (mon.lurk || mon.capped || shadeHidden(mon)) return [];
+    if (player.sea && SEA_IDS.has(mon.cardId) && !mon.shown) return [];
+    return [mon.uid];
+  });
+}
+
+/** Phe `side` có bị mất máu (người chơi hoặc quái) giữa hai trạng thái không. */
+function sideHurt(before: Duel, after: Duel, side: Side): boolean {
+  if (after.players[side].hp < before.players[side].hp) return true;
+  const now = new Map(after.players.flatMap((player) => player.field.flatMap((mon) => (mon ? [[mon.uid, mon] as const] : []))));
+  return before.players[side].field.some((mon) => {
+    if (!mon || mon.hp <= 0) return false;
+    const later = now.get(mon.uid);
+    return !later ? true : later.hp < mon.hp;
+  });
+}
+
+/**
+ * Sau mỗi việc (Quỷ ám, chủ game 14/12):
+ * - quái bị ám đã gây sát thương (qua `outgoing`) mà phe kia thật sự mất máu thì ghi `hit` cho lượt chung này;
+ * - Ác quỷ Gilfer vừa chết (vào mộ, mọi cách; không tính về tay/về bộ, bản sao) thì mở Quỷ ám cho chủ nó chọn 1 quái địch.
+ */
+function settleHaunt(before: Duel, after: Duel): Duel {
+  const dealt = [...hauntOut];
+  hauntOut.clear();
+  let next = after;
+  for (const uid of dealt) {
+    const side = ownerSide(next, uid) ?? ownerSide(before, uid);
+    if (side === null) continue;
+    if (!sideHurt(before, next, (1 - side) as Side)) continue;
+    const player = next.players[side];
+    if (!player.field.some((mon) => mon?.uid === uid && mon.haunt && !mon.haunt.hit)) continue;
+    const field = player.field.map((mon) => (mon?.uid === uid && mon.haunt ? { ...mon, haunt: { ...mon.haunt, hit: true } } : mon)) as Player["field"];
+    next = { ...next, players: (next.players.map((row, at) => (at === side ? { ...player, field } : row)) as [Player, Player]) };
+  }
+  if (next.winner !== null) return next;
+  const asks = [...(next.hauntAsk ?? [])];
+  const lines: string[] = [];
+  for (const at of [0, 1] as const) {
+    const elsewhere = new Set(next.players[(1 - at) as Side].field.flatMap((mon) => (mon ? [mon.uid] : [])));
+    for (const row of diedOffRows(before.players[at], next.players[at])) {
+      const mon = row.mon;
+      if (mon.cardId !== GILFER || mon.copy || numb(mon) || elsewhere.has(mon.uid)) continue;
+      if (asks.some((ask) => ask.uid === mon.uid)) continue;
+      const side = (mon.abroad ?? at) as Side;
+      const picks = hauntPicks(next, (1 - side) as Side);
+      if (!picks.length) {
+        lines.push(`${cardOf(mon).name} chết. Quỷ ám không có kẻ địch nào để ám.`);
+        continue;
+      }
+      asks.push({ side, uid: mon.uid, picks });
+      lines.push(`${cardOf(mon).name} chết. Quỷ ám: ${sideName(side)} chọn 1 kẻ địch để ám.`);
+    }
+  }
+  if (!lines.length) return next;
+  return note(asks.length ? { ...next, hauntAsk: asks } : next, lines.join(" "), "info");
+}
+
+/** Trả lời Quỷ ám: `uid` là quái địch chọn; null hoặc không hợp lệ (hết giờ) thì chọn ngẫu nhiên trong số còn hợp lệ. */
+export function answerHaunt(state: Duel, uid: string | null): Duel {
+  const ask = state.hauntAsk?.[0];
+  if (!ask) return state;
+  const rest = (state.hauntAsk ?? []).slice(1);
+  const next: Duel = { ...state, hauntAsk: rest.length ? rest : null };
+  const foe = (1 - ask.side) as Side;
+  const live = hauntPicks(next, foe);
+  if (!live.length) return payYield(settleBird(note(next, "Quỷ ám không còn kẻ địch nào để ám.", "info")));
+  const pick = uid && live.includes(uid) ? uid : live[Math.floor(Math.random() * live.length)]!;
+  const player = next.players[foe];
+  const target = player.field.find((mon) => mon?.uid === pick)!;
+  const field = player.field.map((mon) => (mon?.uid === pick ? { ...mon, haunt: { from: ask.side, at: foe, cut: 0, hit: false, fresh: true } } : mon)) as Player["field"];
+  const done = note(patch(next, foe, { ...player, field }), `Quỷ ám bám lên ${cardOf(target).name}: mỗi lượt sát thương nó gây ra giảm thêm 1.`, "spell");
+  return payYield(settleBird(done));
+}
+
+/** Máy chọn Quỷ ám: quái địch mạnh nhất (công cao nhất, rồi máu cao nhất). */
+function aiHauntPick(state: Duel, ask: { side: Side; picks: string[] }): string | null {
+  const foe = state.players[(1 - ask.side) as Side];
+  const rows = foe.field.filter((mon): mon is FieldMon => Boolean(mon && ask.picks.includes(mon.uid)));
+  rows.sort((a, b) => liveAtk(b) - liveAtk(a) || b.hp - a.hp);
+  return rows[0]?.uid ?? null;
+}
+
+/**
+ * Hết lượt chung (Quỷ ám, chủ game 14/12), `roundOwner` = bên vừa cầm token tấn công:
+ * - quái bị ám đã sang phe khác (Tẩy não, Hoán đổi…) thì mất ám;
+ * - lượt chung của phe quái bị ám mà nó không gây được sát thương nào (kể cả bị choáng, khoá, giảm về 0) thì bị tiêu diệt;
+ *   lượt chung nó vừa bị ám thì chưa xét;
+ * - còn lại: sát thương nó gây ra giảm thêm 1 (cộng dồn), xoá dấu đã gây sát thương cho lượt chung sau.
+ */
+function hauntTick(state: Duel, roundOwner: Side): { state: Duel; line: string } {
+  let next = state;
+  const bits: string[] = [];
+  for (const at of [0, 1] as const) {
+    const player = next.players[at];
+    if (!player.field.some((mon) => mon?.haunt)) continue;
+    let died = false;
+    const field = player.field.map((mon) => {
+      if (!mon?.haunt || mon.hp <= 0) return mon;
+      const haunt = mon.haunt;
+      if (haunt.at !== at) return { ...mon, haunt: undefined };
+      if (roundOwner === at && !haunt.fresh && !haunt.hit) {
+        died = true;
+        bits.push(`${cardOf(mon).name} không gây được sát thương nào, bị Quỷ ám tiêu diệt.`);
+        return { ...mon, hp: 0 };
+      }
+      return { ...mon, haunt: { ...haunt, cut: haunt.cut + 1, hit: false, fresh: false } };
+    }) as Player["field"];
+    const body: Player = { ...player, field };
+    next = patch(next, at, died ? settleCocoon(dropDead(body)) : body);
   }
   if (!bits.length) return { state: next, line: "" };
   return { state: checkWinner(next), line: bits.join(" ") };
@@ -19661,7 +19810,7 @@ export function isHeart(id: string): boolean {
 /** Chỉ số và trạng thái Bất khả xâm phạm giữ nguyên (đòn đánh, skill, phép đổi gì cũng trả lại). */
 const HOLY_KEYS = [
   "hp", "maxHp", "atk", "def", "mdef", "raised", "buff", "cardId", "level", "stun", "bleed", "curse", "vulnerable", "noBlock",
-  "noCover", "chain", "gag", "erode", "blaze", "scent", "dusk", "nullMdef", "wet", "poison", "hex", "stone", "shred", "cage", "cageHp", "cageMax", "blockLock", "seized",
+  "noCover", "chain", "gag", "erode", "blaze", "scent", "haunt", "dusk", "nullMdef", "wet", "poison", "hex", "stone", "shred", "cage", "cageHp", "cageMax", "blockLock", "seized",
   "aegis", "spellWard", "veil", "armor", "lure",
 ] as const;
 

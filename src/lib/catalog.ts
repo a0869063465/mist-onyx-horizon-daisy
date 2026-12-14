@@ -987,6 +987,19 @@ export const MONSTERS: MonsterCard[] = [
     "hp": 1,
     "art": "slime-hoi-sinh",
     "since": "2026-12-08"
+  },
+  {
+    "id": "ac-quy-gilfer",
+    "name": "Ác quỷ Gilfer",
+    "stars": 4,
+    "gems": 1,
+    "skill": "__**Quỷ ám**__\nKhi ta bị tiêu diệt, chọn 1 kẻ địch, ta sẽ ám vĩnh viễn kẻ đó. Cuối mỗi lượt, sẽ giảm 1 sát thương do nó gây ra.\nNếu ở lượt của đối thủ, mà quái thú đó không gây được bất kỳ sát thương nào, nó sẽ bị tiêu diệt.",
+    "atk": 3,
+    "def": 3,
+    "mdef": 3,
+    "hp": 5,
+    "art": "ac-quy-gilfer",
+    "since": "2026-12-14"
   }
 ];
 
