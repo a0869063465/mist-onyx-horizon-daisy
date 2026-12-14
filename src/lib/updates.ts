@@ -1452,6 +1452,7 @@ export const PENDING_NOTES: string[] = [
   "Sửa hiệu ứng: khi bạn đưa quái ra đỡ một skill (như Rồng phun hoả cầu), hình nổ giờ chạy lên quái đỡ, không còn chạy lên quái mà máy nhắm ban đầu.",
   "Sửa hiệu ứng: lá phép Phù Thuỷ Áo Đen tạo ra (lúc lên sân và lúc đổi lá sau 2 lượt) giờ ra giữa sân từng lá một rồi mới về tay, không còn bị bỏ sót.",
   "Thủ hoặc thủ phép bị trừ xuống dưới 0 thì dừng ở 0, phần âm thành sát thương chuẩn lên chính quái đó, ăn thẳng vào máu. Sửa lỗi Sói con đánh Khủng long vãy kiếm bị chết dù Khủng long vãy kiếm không Trả đòn: nay rõ là do thủ âm.",
+  "Lá phép mới Kiếm phong ấn thẻ bài (ngoài giao tranh, 0 mana): xé 1 lá bài ngẫu nhiên trên tay đối thủ.",
 ];
 
 function remarkOf(notes: string[]) {
