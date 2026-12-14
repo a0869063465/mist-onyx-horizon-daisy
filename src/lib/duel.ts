@@ -618,6 +618,9 @@ export type Duel = {
   swap?: { first: string | null; side: Side; locked?: string | null; knight?: boolean } | null;
   /** Mũ ảo thuật đang chờ chọn quái úp mũ: `locked` = quái bị nhắm (chọn sẵn, không bỏ được). */
   hatAsk?: { side: Side; locked: string } | null;
+  /** Đền thờ của quỷ (chủ game 14/12): token Tế lễ của ác quỷ `uid` của phe `side` đang là máu người chơi đối thủ trong
+   *  hàng chờ vừa bị đổi hướng; `hp` = máu đối thủ lần đồng bộ trước (`settleAltar`). */
+  altar?: { side: Side; uid: string; hp: number } | null;
   /** Hộp ma thuật: the two monsters standing on each other's field until the round ends (`side` = real owner, `slot` =
    *  their own slot), and once one falls the slot it left on the foreign field, shut until the round ends. */
   box?: { pair: Array<{ uid: string; side: Side; slot: Slot }>; shut?: { side: Side; slot: Slot } | null; seq: number } | null;
@@ -1394,6 +1397,7 @@ function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
   after = settleSlime(settleSink(settleShells(settleHoof(before, event, tearKnives(settleSword(before, after))))));
   after = settleHatHits(before, after, dodgedNow);
   after = settleFist(before, after);
+  after = settleAltar(after);
   // Nội tại kích hoạt trong các bước settle* ở trên (Long thần hoàn đủ 3 sao…) cũng loé ngay trong việc này.
   after = withFlash(before, after);
   if (strikeEvent(before, event) && !after.struck) after = { ...after, struck: true };
@@ -9979,6 +9983,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     "hop-ma-thuat",
     "qua-trung-thien-su",
     HAT_CARD,
+    ALTAR_CARD,
     PRISM_CARD,
     HEART_CARD,
     SOUL_CARD,
@@ -10063,6 +10068,10 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     if (!pipeAim(state, side)) return note(state, `${card.name} chỉ dùng khi skill một mục tiêu của đối thủ nhắm vào bạn hoặc quái thú đồng minh của bạn.`);
     if (!targetUid || !pipePicks(state, side).includes(targetUid)) return note(state, "Chọn một quái thú đối thủ làm điểm cuối mới.");
   }
+  if (!replay && card.id === ALTAR_CARD) {
+    const why = altarBlock(state, side);
+    if (why) return note(state, why);
+  }
   if (!replay && card.id === DEAL_CARD && !dealPicks(state, side).includes(targetUid ?? "")) {
     return note(state, dealPicks(state, side).length ? "Chọn 1 quái thú đồng minh để hy sinh." : "Không có quái thú đồng minh để hy sinh.");
   }
@@ -10071,7 +10080,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     if (typeof found === "string") return note(state, found);
   }
   if (!replay && state.step === "respond" && !response.has(card.id)) return note(state, "Phép này không ứng biến được.");
-  const guards = ["guong-phong-ho", "la-chan-phan-don", PIPE_CARD, "vong-xoay-bao-ho", "phuc-kich", "vong-nguyen-rua-ac-ma", "hoan-doi", "hap-thu-ma-phap", "hop-ma-thuat", HAT_CARD];
+  const guards = ["guong-phong-ho", "la-chan-phan-don", PIPE_CARD, ALTAR_CARD, "vong-xoay-bao-ho", "phuc-kich", "vong-nguyen-rua-ac-ma", "hoan-doi", "hap-thu-ma-phap", "hop-ma-thuat", HAT_CARD];
   if (!replay && state.step === "respond" && guards.includes(card.id) && answerSide(state) !== side && !(card.id === "hap-thu-ma-phap" && eatFor(state, side))) {
     return note(state, `${card.name} chỉ dùng khi phe bạn bị nhắm.`);
   }
@@ -10296,6 +10305,10 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
   }
   if (card.id === DEAL_CARD) {
     const done = castDeal(next, side, targetUid);
+    return done.step === "respond" ? keep(done) : done;
+  }
+  if (card.id === ALTAR_CARD) {
+    const done = castAltar(next, side, replay);
     return done.step === "respond" ? keep(done) : done;
   }
   if (card.id === DOOM_CARD) {
@@ -19870,6 +19883,190 @@ export function pipeAim(state: Duel, side: Side): Pending {
 /** Điểm cuối mới Ống ma pháp chọn được lúc này: quái đối thủ còn sống (rỗng = không dùng được). */
 export function pipePicks(state: Duel, side: Side): string[] {
   return pipeAim(state, side) ? arrowRoster(state, (1 - side) as Side, []) : [];
+}
+
+/**
+ * Đền thờ của quỷ (chủ game 14/12): phép phản ứng 0 mana. Khi 1 đòn gây sát thương ĐƠN mục tiêu của quái đối thủ (đánh
+ * thường hoặc skill) nhắm vào bạn hoặc quái đồng minh của bạn: trả máu người chơi bằng sát thương GỐC của đòn (trước thủ),
+ * tạo token Tế lễ của ác quỷ ở 1 ô trống phe bạn và đổi hướng đòn vào token. Token chính là máu người chơi đối thủ: máu
+ * token = máu hiện tại của họ, token mất bao nhiêu thì họ mất bấy nhiêu, token bị hạ thì họ thua. Công, thủ, thủ phép 0.
+ * Hàng chờ xong thì token thành token thường 1 máu ở lại sân. Máu không đủ (phải còn lại ít nhất 1), sân hết ô thì không dùng.
+ */
+export const ALTAR_CARD = "den-tho-cua-quy";
+export const ALTAR_TOKEN = "te-le-cua-ac-quy";
+const ALTAR_PROBE = 999;
+
+/** Đòn đơn mục tiêu của đối thủ đang nhắm phe `side` mà Đền thờ của quỷ đổi hướng được (null = không có). */
+export function altarAim(state: Duel, side: Side): Pending {
+  if (state.winner !== null || state.step !== "respond" || state.altar) return null;
+  const hold = state.hold;
+  const pending = state.pending;
+  if (!hold || !pending || hold.stage || hold.priority !== side) return null;
+  const foe = (1 - side) as Side;
+  const theirs = (uid: string) => state.players[foe].field.find((mon) => mon?.uid === uid && mon.hp > 0) ?? null;
+  const mine = (uid: string | null | undefined) => Boolean(uid && state.players[side].field.some((mon) => mon?.uid === uid && mon.hp > 0));
+  if (pending.kind === "melee" || pending.kind === "gnaw") {
+    return theirs(pending.attacker) && mine(pending.defender) ? pending : null;
+  }
+  if (pending.kind === "face") {
+    const attacker = theirs(pending.attacker);
+    if (!attacker || state.turn !== foe) return null;
+    if (pending.skill) return pending.index !== undefined && harmSkill(attacker.cardId, pending.index) ? pending : null;
+    return pending;
+  }
+  if (pending.kind === "beam") {
+    const caster = theirs(pending.caster);
+    if (!caster || pending.back || pending.wide || !mine(pending.target) || !harmSkill(caster.cardId, pending.index)) return null;
+    if ((spreadHits(state) ?? []).some((hit) => hit !== pending.target)) return null;
+    return pending;
+  }
+  if (pending.kind === "gnaw-skill") {
+    const caster = theirs(pending.caster);
+    return caster && mine(pending.target) && harmSkill(caster.cardId, pending.index) ? pending : null;
+  }
+  return null;
+}
+
+/** Ô trống đầu tiên cho token (hàng trước rồi hàng sau); -1 = hết ô. */
+function altarSlot(player: Player): number {
+  for (let slot = 0; slot < FIELD_SLOTS; slot += 1) if (!player.field[slot]) return slot;
+  return -1;
+}
+
+function altarToken(uid: string, hp: number, slot: number): FieldMon {
+  return {
+    uid,
+    cardId: ALTAR_TOKEN,
+    hp,
+    atk: 0,
+    def: 0,
+    mdef: 0,
+    maxHp: hp,
+    dim: true,
+    blocksLeft: 0,
+    stun: 0,
+    stance: "attack",
+    stanceUsed: false,
+    bleed: 0,
+    curse: false,
+    vulnerable: 0,
+    noBlock: true,
+    charge: 0,
+    held: false,
+    copy: false,
+    level: 1,
+    ...(slot >= 3 ? { row: "back" as const } : {}),
+  };
+}
+
+/** Đòn đang chờ, đổi điểm cuối sang token (đánh thường vào người thành giáp lá cà với token, skill vào người thành skill nhắm token). */
+function altarTurn(pending: NonNullable<Pending>, uid: string): Pending {
+  if (pending.kind === "melee" || pending.kind === "gnaw") return { ...pending, defender: uid };
+  if (pending.kind === "face") {
+    return pending.skill && pending.index !== undefined
+      ? { kind: "beam", caster: pending.attacker, target: uid, index: pending.index }
+      : { kind: "melee", attacker: pending.attacker, defender: uid };
+  }
+  if (pending.kind === "beam" || pending.kind === "gnaw-skill") return { ...pending, target: uid };
+  return pending;
+}
+
+/** Đặt token vào ô trống của `side` và đổi hướng đòn vào nó; hold bỏ chặn/che (đòn vào thẳng token). */
+function altarPlace(state: Duel, side: Side, uid: string, hp: number): Duel | null {
+  const pending = altarAim(state, side);
+  const player = state.players[side];
+  const slot = altarSlot(player);
+  if (!pending || slot < 0 || !state.hold) return null;
+  const field = [...player.field] as Player["field"];
+  field[slot] = altarToken(uid, hp, slot);
+  const placed = patch(state, side, { ...player, field });
+  return {
+    ...placed,
+    pending: altarTurn(pending, uid),
+    hold: { ...state.hold, blocker: null, blockerSkill: false, armed: null, covers: undefined },
+  };
+}
+
+const altarCosts = new WeakMap<Duel, number | null>();
+
+/** Sát thương gốc của đòn đang chờ (máu phải trả): thử cho đòn nổ lên token máu rất lớn, thủ 0. null = không đo được
+ *  (đòn tiêu diệt thẳng, hoặc đòn không tới token). */
+export function altarCost(state: Duel, side: Side): number | null {
+  if (altarCosts.has(state)) return altarCosts.get(state)!;
+  let cost: number | null = null;
+  const probe = `${side}-tele-probe`;
+  const placed = altarPlace(state, side, probe, ALTAR_PROBE);
+  if (placed) {
+    try {
+      const open: Duel = { ...placed, hold: { priority: side, passed: [false, false], blocker: null, blockerSkill: false, armed: null, seed: state.hold?.seed } };
+      const after = withSeed(state.hold?.seed, () => passResponseCore(open));
+      const now = after.players[side].field.find((mon) => mon?.uid === probe) ?? null;
+      const lost = now ? ALTAR_PROBE - now.hp : ALTAR_PROBE;
+      cost = lost >= ALTAR_PROBE ? null : Math.max(0, lost);
+    } catch {
+      cost = null;
+    }
+  }
+  altarCosts.set(state, cost);
+  return cost;
+}
+
+/** Lý do Đền thờ của quỷ chưa dùng được (null = dùng được). */
+export function altarBlock(state: Duel, side: Side): string | null {
+  if (!altarAim(state, side)) return "Đền thờ của quỷ chỉ dùng khi bạn hoặc quái thú đồng minh bị nhắm bởi 1 đòn gây sát thương đơn mục tiêu của đối thủ.";
+  if (altarSlot(state.players[side]) < 0) return "Sân không còn ô trống cho Tế lễ của ác quỷ.";
+  const cost = altarCost(state, side);
+  if (cost === null) return "Không đổi hướng được đòn này.";
+  if (state.players[side].hp <= cost) return `Cần hơn ${cost} máu để kích hoạt.`;
+  return null;
+}
+
+export function altarReady(state: Duel, side: Side): boolean {
+  return altarBlock(state, side) === null;
+}
+
+function castAltar(state: Duel, side: Side, replay: boolean): Duel {
+  if (replay) return state;
+  const cost = altarCost(state, side);
+  const foe = (1 - side) as Side;
+  if (cost === null || state.players[side].hp <= cost) return note(state, "Đền thờ của quỷ không kích hoạt được.");
+  const paid = patch(state, side, { ...state.players[side], hp: state.players[side].hp - cost });
+  const uid = `${side}-tele-${paid.seq + 1}`;
+  const hp = paid.players[foe].hp;
+  const placed = altarPlace(paid, side, uid, hp);
+  if (!placed) return note(state, "Đền thờ của quỷ không kích hoạt được.");
+  const turned = { ...placed, seq: paid.seq + 1, altar: { side, uid, hp } };
+  return note(turned, `Đền thờ của quỷ: ${sideName(side)} tiêu hao ${cost} máu, đòn của ${sideName(foe).toLowerCase()} đổi hướng vào Tế lễ của ác quỷ.`, "spell");
+}
+
+/**
+ * Sau mỗi việc: token Tế lễ của ác quỷ mất bao nhiêu máu thì người chơi đối thủ mất bấy nhiêu; token bị hạ thì đối thủ thua.
+ * Token chỉ bị đối thủ tác động: máu và chỉ số luôn theo máu đối thủ, thủ 0. Hàng chờ xong thì thành token thường 1 máu.
+ */
+function settleAltar(state: Duel): Duel {
+  const altar = state.altar;
+  if (!altar) return state;
+  if (state.winner !== null) return { ...state, altar: null };
+  const owner = altar.side;
+  const foe = (1 - owner) as Side;
+  const player = state.players[owner];
+  const at = player.field.findIndex((mon) => mon?.uid === altar.uid);
+  const token = at >= 0 ? player.field[at]! : null;
+  const them = state.players[foe];
+  const lose = (line: string) => checkWinner(note({ ...patch({ ...state, altar: null }, foe, { ...them, hp: 0 }) }, line, "hit"));
+  // Token rời sân trong hàng chờ (bị hạ) thì đối thủ thua.
+  if (!token || token.hp <= 0) return lose(`Tế lễ của ác quỷ bị hạ, ${sideName(foe)} mất hết máu.`);
+  const lost = Math.max(0, altar.hp - token.hp);
+  const hp = them.hp - lost;
+  if (hp <= 0) return lose(`Tế lễ của ác quỷ bị hạ, ${sideName(foe)} mất hết máu.`);
+  const over = state.step !== "respond" || !state.pending || !state.hold;
+  const field = [...player.field] as Player["field"];
+  field[at] = over
+    ? { ...token, hp: 1, maxHp: 1, atk: 0, def: 0, mdef: 0 }
+    : { ...token, hp, maxHp: Math.max(hp, token.maxHp), atk: 0, def: 0, mdef: 0 };
+  let next = patch(state, owner, { ...player, field });
+  next = patch(next, foe, { ...next.players[foe], hp });
+  return { ...next, altar: over ? null : { ...altar, hp } };
 }
 
 function castArrow(state: Duel, side: Side, handIndex: number, targetUid: string | null, replay: boolean): Duel {
