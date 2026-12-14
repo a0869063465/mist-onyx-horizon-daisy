@@ -174,7 +174,7 @@ function lines(at: SkillAt): string[] {
     // Dòng tóm tắt Ác quỷ Gilfer: Claude viết, CHỜ chủ game duyệt (14/12).
     case "ac-quy-gilfer":
       return name === "Quỷ ám"
-        ? ["Khi chết, chọn 1 quái địch để ám vĩnh viễn", "Cuối mỗi lượt, sát thương quái bị ám gây ra giảm thêm 1", "Ở lượt của đối thủ mà không gây được sát thương nào thì bị tiêu diệt"]
+        ? ["Khi bị tiêu diệt, chọn 1 kẻ địch và ám vĩnh viễn kẻ đó", "Cuối mỗi lượt, giảm thêm 1 sát thương do kẻ bị ám gây ra", "Nếu ở lượt của đối thủ mà kẻ bị ám không gây được bất kỳ sát thương nào, nó bị tiêu diệt"]
         : [];
     // Dòng tóm tắt Tê giáp phi thú: Claude viết, CHỜ chủ game duyệt (04/12).
     case "te-giap-phi-thu":

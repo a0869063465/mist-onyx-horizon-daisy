@@ -63,6 +63,7 @@ Git không lưu tác giả riêng nên chỉ ghi được những lỗi đã th�
 - Giữ lại chữ lỗi thời khi cơ chế đổi (ví dụ dòng "Siêu tốc 1 mana", "tạo lá chắn, +1 công" của Phượng hoàng sau khi đổi sang +4 thủ): cơ chế đổi thì đưa chữ cũ cho chủ game, không để nguyên.
 - Dùng tên làm căn cứ dò chức năng: sai nhiều lần. Dò theo id lá và hiệu ứng thật trong code; tên chỉ để hiển thị và tô màu.
 - Câu cụt, nén ý, nhiều danh từ đứng liền không có động từ: người đọc phải đoán. Viết như câu nói.
+- (chủ game 14/12, Ác quỷ Gilfer) Chữ người chơi đọc KHÔNG viết "lượt chung", chỉ viết "lượt" và phải nói rõ lượt của phe nào: "lượt của đối thủ" thì rõ nghĩa, "lượt của nó", "lượt nó cầm token" thì tối nghĩa. Dòng tóm tắt viết bám sát chữ lá của chủ game (giữ cụm "Nếu ở lượt của đối thủ mà ...", "không gây được bất kỳ sát thương nào"), không tự thêm cụm mới, không dài dòng. Skill ngoài tham khảo cách sửa: `blader/humanizer` (80k★): giữ nguyên ý và giọng người viết, bỏ phần rào đón thừa, nói thẳng việc xảy ra.
 
 ## Thói quen ngắt dòng của chủ game
 - Một ý quá dài nhưng vẫn là MỘT câu: tách xuống dòng, dòng sau mở bằng "Và ..." ("Ban keyword đòn đánh phép cho long thần. / Và tăng cho nó 4 thủ đến đòn đánh tiếp theo."). Chủ game tách như vậy thay vì dồn một dòng dài hay chia thành hai ý riêng.
