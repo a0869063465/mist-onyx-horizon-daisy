@@ -171,6 +171,11 @@ function lines(at: SkillAt): string[] {
       return name === "Thế mạng"
         ? ["Tự lao ra chặn thay cho bất kỳ mục tiêu nào bị nhắm, kể cả quái hàng trước", "Chết thì hồi sinh tại ô cũ với chỉ số gốc", "Mỗi đầu lượt của chủ, trả mana bằng số lần đã hồi sinh để ở lại sân"]
         : [];
+    // Dòng tóm tắt Ác quỷ Gilfer: Claude viết, CHỜ chủ game duyệt (14/12).
+    case "ac-quy-gilfer":
+      return name === "Quỷ ám"
+        ? ["Khi chết, chọn 1 quái địch để ám vĩnh viễn", "Cuối mỗi lượt chung, sát thương quái bị ám gây ra giảm thêm 1", "Đến lượt của nó mà không gây được sát thương nào thì nó bị tiêu diệt"]
+        : [];
     // Dòng tóm tắt Tê giáp phi thú: Claude viết, CHỜ chủ game duyệt (04/12).
     case "te-giap-phi-thu":
       return name === "Giáp thép"

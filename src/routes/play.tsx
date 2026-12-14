@@ -154,6 +154,7 @@ import {
   dragonReady,
   answerDragon,
   answerRescue,
+  answerHaunt,
   dragonTargets,
   dragonAllForms,
   transformCode,
@@ -3400,7 +3401,7 @@ function PlayPage() {
     const aiParley = Boolean(duel.parley && duel.step === "main" && parleyPicker(duel) === 1);
     // Harpie Lady (Giảo hoạt, tiến hoá): máy trả lời câu của nó; câu của người chơi thì máy chờ.
     const birdSide = duel.birdAsk ? (duel.birdAsk.side ?? (duel.players[1].field.some((mon) => mon?.uid === duel.birdAsk?.uid) ? 1 : 0)) : null;
-    const askSide = sanganPicking(duel)?.side ?? duel.trimAsk?.[0]?.side ?? duel.wileAsk?.[0]?.side ?? duel.dragonAsk?.[0]?.side ?? duel.rescueAsk?.[0]?.side ?? duel.hexAsk?.side ?? duel.fogAsk?.side ?? birdSide ?? duel.rhinoAsk?.side ?? null;
+    const askSide = sanganPicking(duel)?.side ?? duel.trimAsk?.[0]?.side ?? duel.wileAsk?.[0]?.side ?? duel.dragonAsk?.[0]?.side ?? duel.rescueAsk?.[0]?.side ?? duel.hauntAsk?.[0]?.side ?? duel.hexAsk?.side ?? duel.fogAsk?.side ?? birdSide ?? duel.rhinoAsk?.side ?? null;
     if (askSide === 0) return;
     const aiAsk = askSide === 1;
     if (!aiResponds && !aiMain && !aiParley && !aiAsk) return;
@@ -9718,6 +9719,7 @@ function PlayPage() {
   const wileAsk = duel.wileAsk?.[0] ?? null;
   const dragonAsk = duel.dragonAsk?.[0] ?? null;
   const rescueAsk = duel.rescueAsk?.[0] ?? null;
+  const hauntAsk = duel.hauntAsk?.[0] ?? null;
   const rhinoAsk = duel.rhinoAsk ?? null;
   const rhinoMon = rhinoAsk ? duel.players[rhinoAsk.side].field.find((unit) => unit?.uid === rhinoAsk.uid) ?? null : null;
   const rhinoCard = rhinoAsk ? monsterCard(rhinoAsk.level >= 3 ? "te-giac-chien-binh" : "te-giac-hieu-thang") : null;
@@ -10245,6 +10247,25 @@ function PlayPage() {
           note={(pick) => pickNote(pick)}
           onConfirm={(pick) => apply(answerRescue(duel, pick))}
           onTimeout={() => apply(answerRescue(duel, null))}
+        />
+      ) : null}
+      {hauntAsk && (hauntAsk.side === viewer || duel.mode === "net") ? (
+        <PickPanel
+          key={`haunt:${hauntAsk.uid}`}
+          mine={hauntAsk.side === viewer}
+          title="Quỷ ám"
+          sub="Chọn 1 kẻ địch để ám vĩnh viễn"
+          cards={hauntAsk.picks.flatMap((uid): PickCard[] => {
+            const mon = duel.players[(1 - hauntAsk.side) as 0 | 1].field.find((unit) => unit?.uid === uid);
+            const card = mon ? monsterCard(mon.cardId) : null;
+            return card ? [{ key: uid, face: <CardFace monster={card} hand /> }] : [];
+          })}
+          note={(pick) => {
+            const mon = duel.players[(1 - hauntAsk.side) as 0 | 1].field.find((unit) => unit?.uid === pick);
+            return pickNote(mon?.cardId ?? "");
+          }}
+          onConfirm={(pick) => apply(answerHaunt(duel, pick))}
+          onTimeout={() => apply(answerHaunt(duel, null))}
         />
       ) : null}
       {rhinoAsk && rhinoCard && (rhinoAsk.side === viewer || duel.mode === "net") ? (
@@ -13778,6 +13799,7 @@ const DEBUFF_TIPS: Record<string, { name: string; text: string }> = {
   // Hắc hoả: chữ tip CLAUDE ĐỀ XUẤT (03/12), chờ chủ game duyệt.
   "nha-ao-thuat-bong-toi::Hắc pháp sư": { name: "Ấn chú hắc thuật", text: "Quái có ấn dính sát thương phép bóng tối thì gánh thêm 60% sát thương, và huỷ ấn." },
   // Mùi máu (chủ game 08/12): chữ lấy từ chữ lá chủ game gửi, Claude ghép thành dòng chip, chủ game đã duyệt 08/12.
+  "ac-quy-gilfer::Quỷ ám": { name: "Quỷ ám", text: "Mỗi lần quái này gây sát thương, sát thương bị giảm theo số trên icon (thêm 1 mỗi lượt chung, không dưới 0). Đến lượt của nó mà không gây được sát thương nào thì nó bị tiêu diệt. Giải trừ được." },
   "mui-mau-phep::Mùi máu": { name: "Mùi máu", text: "Quái này chịu vĩnh viễn 1 sát thương chuẩn mỗi lượt (gấp đôi khi ở lượt đối thủ), đến khi gục hoặc bị giải trừ." },
   "rong-doi-quy::Hắc hoả": { name: "Hắc hoả", text: "Quái này bị thiêu đốt, chịu 1 sát thương phép mỗi lượt.\nNếu thủ phép chặn hết thì mất vĩnh viễn 1 thủ phép, cháy đến khi gục hoặc bị giải trừ." },
 };
@@ -14012,6 +14034,7 @@ function BoardSlot({
           {mon.hex && mon.hex.left > 0 ? debuffChip("hex", "/ui/skill/witch-face.webp", "phu-thuy-rung-den::Nguyền rủa", mon.hex.left) : null}
           {mon.erode ? debuffChip("erode", "/ui/skill/animal-skull.webp", "mo-voi-ma-mut::Nguyền rủa", mon.erode.left == null ? 99 : mon.erode.left) : null}
           {mon.scent ? debuffChip("scent", "/ui/kw/mui-mau.webp", "mui-mau-phep::Mùi máu", undefined, "Vĩnh viễn") : null}
+          {mon.haunt ? debuffChip("haunt", "curse", "ac-quy-gilfer::Quỷ ám", mon.haunt.cut > 0 ? mon.haunt.cut : undefined, "Vĩnh viễn") : null}
           {mon.blaze ? debuffChip("blaze", "/ui/skill/hac-hoa.webp", "rong-doi-quy::Hắc hoả", undefined, "Vĩnh viễn") : null}
           {mon.aged ? debuffChip("aged", "/ui/skill/hourglass.webp", "phu-thuy-thoi-gian::Đối thủ", undefined, "Vĩnh viễn") : null}
           {disarmed(mon) ? debuffChip("disarm", "disarm", "giai-gioi", undefined, "Trong 1 lượt") : null}
