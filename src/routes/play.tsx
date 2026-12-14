@@ -10233,6 +10233,20 @@ function PlayPage() {
               return card ? [{ key: one.code, face: <div className="mag-pick"><CardFace monster={card} hand /><small>{`${one.verb === "push" ? "Đẩy" : one.verb === "store" ? "Tạo" : "Hút"} ${zoneName[one.zone] ?? ""}`}</small></div> }] : [];
             })}
             note={(pick) => pickNote(choices.find((one) => one.code === pick)?.id ?? "")}
+            // Chọn hàng chỉ cho lá Hút từ tay xuống sân (mã `pull|r|…`): bấm 1 hàng đề xuất, bấm 2 đổi hàng, bấm 3 bỏ chọn (như Thu hồi).
+            rows={{
+              advise: (key) => (key.startsWith("pull|r|") ? advisedRow(you.reserve[Number(key.split("|")[2])]?.id) : null),
+              place: (keys, wants) => Object.fromEntries(keys.map((key) => {
+                if (!key.startsWith("pull|r|")) return [key, null];
+                const at = Number(key.split("|")[2]);
+                const slot = recallPlan(you, [at], [wants[key] ?? advisedRow(you.reserve[at]?.id) ?? "front"])[0]!;
+                return [key, slot < 0 ? null : backSlot(slot) ? "back" : "front"];
+              })),
+            }}
+            need={1}
+            max={2}
+            blocked={(chosen, key) => chosen.length >= 1 && !chosen.includes(key)}
+            onPicks={(keys, acts) => apply(answerMagnet(duel, keys[0] ?? null, acts[keys[0] ?? ""] === "back" ? "back" : acts[keys[0] ?? ""] === "front" ? "front" : null))}
             onConfirm={(pick) => apply(answerMagnet(duel, pick, null))}
             onTimeout={() => apply(answerMagnet(duel, null, null))}
           />
