@@ -88,7 +88,7 @@ Khi ta lao lên tấn công, mỗi stack cho ta +1 công, rồi ta mất hết s
 - Triệu hồi bằng Hút, Kích điện, Phát điện cũng tính để cho stack.
 
 ## CÒN CHỜ CHỦ GAME
-1. Từ trường (lá môi trường) tự lên sân lúc nào, chữ lá. Claude đề xuất: khi nam châm đầu tiên của mình xuống sân, không tốn mana; mỗi lượt chung 1 lần, 1 mana, mộ lên tay 1 nam châm.
+1. ĐÃ CHỐT (chủ game 14/12): Từ trường lên sân ngay lúc đầu game, song song với lá môi trường khác (2 lá môi trường cùng lúc; mỗi lá môi trường tự bị giới hạn bởi điều kiện trang bị của nó nên không lo quá nhiều). Code hiện chỉ có `Player.env` (1 lá); GX-01 đã dùng ô riêng `Player.gate` nên Từ trường cũng cần ô riêng. Chữ lá Từ trường: mỗi lượt chung 1 lần, 1 mana, mộ lên tay 1 nam châm (CHỜ chủ game duyệt chữ).
 2. Đẩy có tác dụng lên quái địch không (đề xuất: không).
 3. Xung ngược "1 lần" tính theo gì (đề xuất: mỗi lần Beta lên sân).
 4. Beta có 4 mục (Đẩy, Phát điện, Xung ngược, Điện lưu): có quá nhiều chữ không?
