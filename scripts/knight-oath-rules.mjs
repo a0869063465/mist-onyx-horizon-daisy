@@ -43,7 +43,10 @@ function board({ mine = {}, reserve = [], deck = [], stars = 2, orb = 5 } = {}) 
 const me = (s) => s.players[0];
 const count = (s, id) => me(s).field.filter((m) => m?.cardId === id).length;
 
-test("Hiệp sĩ hộ vệ là lá 3 sao", () => assert.equal(C.MONSTERS.find((m) => m.id === GUARD).stars, 3));
+test("Hiệp sĩ hộ vệ là lá 4 sao (mỗi bộ 1 con), chưa đủ 4 sao thì triệu hồi như quái 3 sao", () => {
+  assert.equal(C.MONSTERS.find((m) => m.id === GUARD).stars, 4);
+  assert.equal(C.copyCap(GUARD), 1);
+});
 
 test("Hiệp sĩ hộ vệ cần 3 sao: 2 sao không triệu hồi được, kể cả có hiệp sĩ khác", () => {
   const s = D.summon(board({ mine: { 0: KING }, reserve: [GUARD], stars: 2 }), 0, 1);

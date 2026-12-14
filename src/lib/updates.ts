@@ -1448,6 +1448,8 @@ export const PENDING_NOTES: string[] = [
   "Sửa lỗi: màn Chiến thắng/Thất bại giờ có nút Sao chép lịch sử trận. Hồ sơ của chính bạn không còn báo \"Không tải được hồ sơ\" khi máy chủ chưa có dữ liệu, mà hiện danh sách trận lưu trên máy.",
   "Hồ sơ của bạn có nút Sao chép chẩn đoán hồ sơ: bấm một lần là thử gửi và đọc lại hồ sơ từ máy chủ rồi chép kết quả, để gửi cho nhà phát triển khi danh sách trận không hiện.",
   "Sửa hiệu ứng: khi bạn đưa quái ra đỡ một skill (như Rồng phun hoả cầu), hình nổ giờ chạy lên quái đỡ, không còn chạy lên quái mà máy nhắm ban đầu.",
+  "Hiệp sĩ hộ vệ là lá 4 sao: khi có Hiệp sĩ của vua và Hiệp sĩ của hậu trên sân thì tự xuất trận từ bộ bài hoặc từ tay; chưa đủ 4 sao thì như quái 3 sao, đủ 4 sao thì nhận thêm 1 phòng ngự và 3 máu.",
+  "Hiệp sĩ của vua và Hiệp sĩ của hậu có Lời thề: lần đầu dùng skill thì gọi hiệp sĩ kia lên tay, đã có thì rút 1 lá bài.",
 ];
 
 function remarkOf(notes: string[]) {

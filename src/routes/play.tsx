@@ -5871,7 +5871,7 @@ function PlayPage() {
   const swapFit = (unit: FieldMon | null | undefined) => Boolean(swapAsk && unit && swapKnightOk(unit.cardId) && !unit.copy && unit.cardId !== "chan-ken" && unit.cardId !== "ken-ngai" && unit.abroad === undefined && `f:${unit.uid}` !== swapAsk.locked);
   const swapBench = (held: (typeof you.reserve)[number]) => {
     const card = monsterCard(held.id);
-    return Boolean(swapAsk && card && swapKnightOk(held.id) && card.stars !== 0 && !(held.id === "trieu-hoi-ac-ma" ? you.stars < pileStars(held) : you.stars < card.stars));
+    return Boolean(swapAsk && card && swapKnightOk(held.id) && card.stars !== 0 && !(held.id === "trieu-hoi-ac-ma" || held.id === "hiep-si-ho-ve" ? you.stars < pileStars(held) : you.stars < card.stars));
   };
   const markId = aimMark?.spellId ?? (swapAsk ? "hoan-doi" : null);
   // X (chủ game 31/10): opens as soon as a skill, an attack or a target choice is under way, and cancels that choice, not
@@ -7383,8 +7383,10 @@ function PlayPage() {
         return;
       }
       turnOneHint();
-      if (needsDraw(payload.card.stars)) return;
-      if (canPlay && duel.players[viewer].stars < payload.card.stars && payload.card.id !== "trieu-hoi-ac-ma" && duel.players[viewer].draws >= 1) stuckHint(payload.card.stars);
+      const dropHeld = you.reserve[payload.index];
+      const dropNeed = dropHeld && payload.card.id === "hiep-si-ho-ve" ? pileStars(dropHeld) : payload.card.stars;
+      if (needsDraw(dropNeed)) return;
+      if (canPlay && duel.players[viewer].stars < dropNeed && payload.card.id !== "trieu-hoi-ac-ma" && duel.players[viewer].draws >= 1) stuckHint(dropNeed);
       if (!canPlay || !slotEl || owner !== viewer || slotEl.dataset.empty !== "1" || index < 0 || index >= FIELD_SLOTS) {
         holdNotice("Thả quái vào ô trống của bạn.");
         return;
@@ -9014,7 +9016,8 @@ function PlayPage() {
     const acts = handActions(index);
     if (acts.every((act) => act.key === "lock")) {
       turnOneHint();
-      if (!needsDraw(card.stars) && canPlay && you.stars < card.stars && card.id !== "trieu-hoi-ac-ma" && you.draws >= 1) stuckHint(card.stars);
+      const need = card.id === "hiep-si-ho-ve" ? pileStars(held) : card.stars;
+      if (!needsDraw(need) && canPlay && you.stars < need && card.id !== "trieu-hoi-ac-ma" && you.draws >= 1) stuckHint(need);
     }
     playPack("deal");
     playUi("confirm");

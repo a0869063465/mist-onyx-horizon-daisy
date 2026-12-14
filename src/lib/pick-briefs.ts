@@ -135,7 +135,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "ma-dao-si": ["{act|Bắn} 3 phát {spell|ma đạn} {act|gây} sát thương tăng dần"],
   "loi-nguyen-cua-rong": ["{act|Gây} sát thương chuẩn lên {foe|quái địch} cùng hàng", "{act|Vô hiệu hoá} môi trường của {foe|đối thủ}"],
   "thien-than-be-nho": ["{act|Tạo lá chắn} cho {ally|đồng minh} bị nhắm", "{act|Tạo lá chắn} cho đồng minh {act|chặn đòn} cho cô"],
-  "hiep-si-cua-vua": ["{act|Tăng} {sheet-guard|phòng ngự} trước khi nhận sát thương", "{act|Tăng công} khi tấn công"],
-  "hiep-si-ho-ve": ["{act|Xuất trận} như quái ít sao hơn, đủ sao thì {act|cường hoá}", "{act|Tăng} {sheet-guard|phòng ngự} trước khi nhận sát thương", "{act|Hoán đổi} vị trí hiệp sĩ với quái thú bị nhắm"],
-  "hiep-si-cua-hau": ["{act|Tăng} {sheet-guard|phòng ngự} trước khi nhận sát thương", "{act|Tăng công} khi tấn công"],
+  "hiep-si-cua-vua": ["{act|Tăng} {sheet-guard|phòng ngự} trước khi nhận sát thương", "Lần đầu dùng skill thì gọi Hiệp sĩ của hậu lên tay, đã có thì rút 1 lá", "{act|Tăng công} khi tấn công"],
+  "hiep-si-ho-ve": ["Có Hiệp sĩ của vua và Hiệp sĩ của hậu trên sân thì tự xuất trận", "Chưa đủ 4 sao thì xuất trận như quái 3 sao, đủ 4 sao thì mạnh hơn", "{act|Tăng} {sheet-guard|phòng ngự} trước khi nhận sát thương", "{act|Hoán đổi} vị trí hiệp sĩ với quái thú bị nhắm"],
+  "hiep-si-cua-hau": ["{act|Tăng} {sheet-guard|phòng ngự} trước khi nhận sát thương", "Lần đầu dùng skill thì gọi Hiệp sĩ của vua lên tay, đã có thì rút 1 lá", "{act|Tăng công} khi tấn công"],
 };
