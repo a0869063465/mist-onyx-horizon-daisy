@@ -88,7 +88,7 @@ Khi ta lao lên tấn công, mỗi stack cho ta +1 công, rồi ta mất hết s
 - Triệu hồi bằng Hút, Kích điện, Phát điện cũng tính để cho stack.
 
 ## CÒN CHỜ CHỦ GAME
-1. ĐÃ CHỐT (chủ game 14/12): không có lá môi trường nào đè nhau; Từ trường tự trang bị, không phải lá mua. Điều kiện: bộ bài có đủ 3 lá nam châm (Alpha, Beta, Gramma), và Từ trường chỉ hiện khi trong mộ có nam châm (hết nam châm trong mộ thì ẩn). Tác dụng: mỗi lượt chung 1 lần, 1 mana, mộ lên tay 1 nam châm. CHỜ chủ game: luật tự trang bị chỉ cho Từ trường hay mọi môi trường (đề xuất: chỉ Từ trường); có bị Địa ngục lửa vô hiệu không (đề xuất: có).
+1. ĐÃ CHỐT (chủ game 14/12): không có lá môi trường nào đè nhau; Từ trường tự trang bị, không phải lá mua. Điều kiện: bộ bài có đủ 3 lá nam châm (Alpha, Beta, Gramma), và Từ trường chỉ hiện khi trong mộ có nam châm (hết nam châm trong mộ thì ẩn). Tác dụng: mỗi lượt chung 1 lần, 1 mana, mộ lên tay 1 nam châm. ĐÃ CHỐT theo đề xuất (14/12): luật tự trang bị chỉ áp cho Từ trường (môi trường cũ giữ nguyên); Từ trường bị Địa ngục lửa (`envMute`) vô hiệu như môi trường khác; Đẩy KHÔNG tác dụng lên quái địch; Xung ngược dùng 1 lần mỗi lần Beta lên sân; Beta giữ 4 mục chữ.
 2. Đẩy có tác dụng lên quái địch không (đề xuất: không).
 3. Xung ngược "1 lần" tính theo gì (đề xuất: mỗi lần Beta lên sân).
 4. Beta có 4 mục (Đẩy, Phát điện, Xung ngược, Điện lưu): có quá nhiều chữ không?
