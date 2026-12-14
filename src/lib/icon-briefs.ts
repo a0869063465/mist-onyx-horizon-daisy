@@ -318,6 +318,8 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "ong-ma-phap":
         // Claude đề xuất 08/12, chủ game đã duyệt 08/12.
         return ["Đổi hướng skill 1 mục tiêu của đối thủ sang 1 quái thú đối thủ khác"];
+      case "den-tho-cua-quy":
+        return ["Tiêu hao máu bằng sát thương gốc của đòn đó", "Đổi hướng đòn vào token Tế lễ của ác quỷ có máu bằng máu hiện tại của đối thủ"]; // Claude viết 14/12, chờ duyệt
       case "la-chan-phan-don":
         return ["Phản skill đang nhắm mình sang phía đối thủ"];
       case "vong-nguyen-rua-ac-ma":
