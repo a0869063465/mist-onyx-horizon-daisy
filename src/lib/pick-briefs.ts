@@ -29,7 +29,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "hop-ma-thuat": ["{act|Hoán đổi} vị trí quái thú đồng minh bị nhắm với {foe|1 quái thú địch} đến hết lượt"],
   "suoi-nguon-sinh-menh": ["{act|Hồi} {sheet-hp|1 máu} và {act|tăng} {sheet-hp|2 máu tối đa} cho {ally|1 đồng minh}"],
   "guong-phong-ho": ["{act|Chặn} đòn giáp lá cà và {act|cướp} 1/2 chỉ số của {foe|quái thú đang tấn công}"],
-  "kiem-phong-an-the-bai": ["{act|Xé} 1 lá bài {act|ngẫu nhiên} trên tay {foe|đối thủ}"], // Claude viết 14/12, chờ duyệt
+  "kiem-phong-an-the-bai": ["{act|Xé} 1 lá bài {act|ngẫu nhiên} trên tay {foe|đối thủ}"], // Claude viết 14/12, chủ game ĐÃ DUYỆT 14/12
   "hac-thuat-ma-tran": ["{act|Lấy} 1 phép trong bộ bài lên tay", "{act|Xoá} lá mạnh nhất trên tay {foe|đối thủ}"], // chờ duyệt
   "la-chan-phan-don": ["{act|Phản} skill đang nhắm mình sang {foe|phía đối thủ}"],
   "vong-nguyen-rua-ac-ma": ["{act|Chặn} đòn tấn công của quái thú và {act|nguyền} nó {act|giảm một nửa sát thương}"],
