@@ -185,6 +185,8 @@ import {
   EYE_CARD,
   answerHex,
   eyeReady,
+  SEAL_CARD,
+  sealReady,
   shownCounts,
   PRISM_DRAW,
   prismPicks,
@@ -1711,6 +1713,8 @@ function slowUsable(id: string, duel: Duel, viewer: Side) {
   // Con mắt thấu sự thật (chủ game 03/12): phép ngoài giao tranh, chỉ lượt chính, cần đối thủ còn lá úp.
   if (id === EYE_CARD) return eyeReady(duel, viewer);
   if (id === WITHER_CARD) return witherReady(duel, viewer);
+  // Kiếm phong ấn thẻ bài (chủ game 14/12): phép ngoài giao tranh, lượt chính, cần đối thủ còn lá trên tay.
+  if (id === SEAL_CARD) return sealReady(duel, viewer);
   // Hắc thuật ma trận (chủ game 08/12): phép ngoài giao tranh, chỉ lượt chính của mình, không chuỗi.
   if (id === HEX_CARD) return duel.step === "main" && duel.turn === viewer && !duel.hold && !duel.pending && !duel.hexAsk;
   // Màn che phù thuỷ: Phù Thuỷ Áo Đen ở mộ thì là phép ngoài giao tranh, lấy nó lên tay.
@@ -6117,6 +6121,14 @@ function PlayPage() {
       apply(castSpell(duel, index, null));
       return;
     }
+    if (id === SEAL_CARD) {
+      if (!sealReady(duel, viewer)) {
+        holdNotice(duel.step === "main" && duel.turn === viewer && !duel.hold && !duel.pending ? "Đối thủ không còn lá nào trên tay để xé." : "Kiếm phong ấn thẻ bài là phép ngoài giao tranh, chỉ dùng ở lượt chính của bạn.");
+        return;
+      }
+      apply(castSpell(duel, index, null));
+      return;
+    }
     if (id === HEX_CARD) {
       if (!(duel.step === "main" && duel.turn === viewer && !duel.hold && !duel.pending && !duel.hexAsk)) {
         holdNotice("Hắc thuật ma trận là phép ngoài giao tranh, chỉ dùng ở lượt chính của bạn.");
@@ -7532,7 +7544,7 @@ function PlayPage() {
         startRush(payload.index);
         return;
       }
-      if (isWileCard(payload.spellId) || isDragonCard(payload.spellId) || payload.spellId === REVIVE_CARD || payload.spellId === PRISM_CARD || payload.spellId === MEMORY_CARD || payload.spellId === PHOENIX_CARD || payload.spellId === EYE_CARD || payload.spellId === HEX_CARD || payload.spellId === VEIL_CARD || payload.spellId === WITHER_CARD) {
+      if (isWileCard(payload.spellId) || isDragonCard(payload.spellId) || payload.spellId === REVIVE_CARD || payload.spellId === PRISM_CARD || payload.spellId === MEMORY_CARD || payload.spellId === PHOENIX_CARD || payload.spellId === EYE_CARD || payload.spellId === HEX_CARD || payload.spellId === SEAL_CARD || payload.spellId === VEIL_CARD || payload.spellId === WITHER_CARD) {
         if (hit?.closest(".hand")) return;
         startWileSpell(payload.index);
         return;
@@ -8213,7 +8225,7 @@ function PlayPage() {
                               startHoof(index);
                               return;
                             }
-                                                  if (isWileCard(id) || isDragonCard(id) || id === REVIVE_CARD || id === PRISM_CARD || id === MEMORY_CARD || id === PHOENIX_CARD || id === EYE_CARD || id === HEX_CARD || id === VEIL_CARD || id === WITHER_CARD) {
+                                                  if (isWileCard(id) || isDragonCard(id) || id === REVIVE_CARD || id === PRISM_CARD || id === MEMORY_CARD || id === PHOENIX_CARD || id === EYE_CARD || id === HEX_CARD || id === SEAL_CARD || id === VEIL_CARD || id === WITHER_CARD) {
                               startWileSpell(index);
                               return;
                             }
@@ -12755,7 +12767,7 @@ function PlayPage() {
                             startRush(index);
                             return;
                           }
-                                              if (isWileCard(shownSpell.id) || isDragonCard(shownSpell.id) || shownSpell.id === REVIVE_CARD || shownSpell.id === PRISM_CARD || shownSpell.id === MEMORY_CARD || shownSpell.id === PHOENIX_CARD || shownSpell.id === EYE_CARD || shownSpell.id === HEX_CARD || shownSpell.id === VEIL_CARD || shownSpell.id === WITHER_CARD) {
+                                              if (isWileCard(shownSpell.id) || isDragonCard(shownSpell.id) || shownSpell.id === REVIVE_CARD || shownSpell.id === PRISM_CARD || shownSpell.id === MEMORY_CARD || shownSpell.id === PHOENIX_CARD || shownSpell.id === EYE_CARD || shownSpell.id === HEX_CARD || shownSpell.id === SEAL_CARD || shownSpell.id === VEIL_CARD || shownSpell.id === WITHER_CARD) {
                             setInspect(null);
                             startWileSpell(index);
                             return;

@@ -10126,6 +10126,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
   if (card.id === EYE_CARD) return castEye(state, side, handIndex, replay);
   if (card.id === HEX_CARD) return castHex(state, side, handIndex, replay);
   if (card.id === WITHER_CARD) return castWither(state, side, handIndex, targetUid, replay);
+  if (card.id === SEAL_CARD) return castSeal(state, side, handIndex, replay);
   if (!replay && card.id === "hap-thu-ma-phap" && state.pending?.kind !== "spell" && state.pending?.kind !== "lash" && !chargedWhip(state) && !slowWaiting(state) && !eatFor(state, side)) {
     return note(state, "Chỉ hấp thu được lá phép đang thi triển.");
   }
@@ -19846,6 +19847,48 @@ export function answerHex(state: Duel, cardId: string | null): Duel {
   const you = syncOrder({ ...player, spellDeck: player.spellDeck.filter((_, index) => index !== at), spellTax, hand: [...player.hand, pick], tolls: [...handTolls(player), Boolean(tax[at])] });
   next = patch(next, ask.side, you);
   return payYield(note(next, `Hắc thuật ma trận: ${sideName(ask.side)} lấy 1 phép từ bộ bài lên tay.`, "heal"));
+}
+
+/**
+ * Kiếm phong ấn thẻ bài (chủ game 14/12): phép ngoài giao tranh 0 mana. Xé 1 lá ngẫu nhiên trên tay đối thủ (quái dự bị
+ * lẫn phép), đúng cách bỏ lá của Gặt hồn (`reapHand`). Tay đối thủ trống thì không dùng được. Dùng xong nhường lượt như
+ * phép buff (`castSpellRun`).
+ */
+export const SEAL_CARD = "kiem-phong-an-the-bai";
+
+export function sealReady(state: Duel, side: Side): boolean {
+  if (state.winner !== null || state.step !== "main" || state.turn !== side || state.hold || state.pending) return false;
+  return handPicks(state.players[(1 - side) as Side]).length > 0;
+}
+
+function castSeal(state: Duel, side: Side, handIndex: number, replay: boolean): Duel {
+  const player = state.players[side];
+  const card = spellCard(SEAL_CARD)!;
+  if (replay) return patch(state, side, dropHandCard(player, handIndex));
+  if (state.step !== "main" || state.turn !== side || state.hold || state.pending) return note(state, `${card.name} là phép ngoài giao tranh, chỉ dùng ở lượt chính của bạn.`);
+  const foe = (1 - side) as Side;
+  if (!handPicks(state.players[foe]).length) return note(state, `Tay ${sideName(foe).toLowerCase()} không có lá để xé.`);
+  const waiting = needUpkeep(state);
+  if (waiting) return waiting;
+  const before = player.stars;
+  const tolled = Boolean(player.tolls?.[handIndex]);
+  const bill = playBill(card.gems, tolled, player.orb, player.flask);
+  if (bill) return note(state, bill);
+  const paid = payPlayed(player, card.gems, tolled);
+  if (!paid) return note(state, `Cần ${card.gems} gem.`);
+  const dropped = dropHandCard(paid, handIndex);
+  const you: Player = { ...dropped, spent: [...(dropped.spent ?? []), card.id] };
+  let next = pingStars(patch({ ...state, seq: state.seq + 1 }, side, you), side, before, you.stars);
+  const enemy = next.players[foe];
+  const picks = handPicks(enemy);
+  const pick = picks[Math.floor(Math.random() * picks.length)]!;
+  const id = pickCard(enemy, pick);
+  const left = dropPick(enemy, pick);
+  if (left) {
+    const seq = next.seq + 1;
+    next = patch({ ...next, seq, discard: { id: seq, drops: [{ side: foe, at: pick, card: id }] } }, foe, trimShown(left));
+  }
+  return note(next, `${card.name}: ${sideName(foe)} bị xé 1 lá ngẫu nhiên trên tay.`, "spell");
 }
 
 /** Máy chọn phép tốn nhiều mana nhất (tạm, phần máy làm sau). */

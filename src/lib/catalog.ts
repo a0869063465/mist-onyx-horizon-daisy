@@ -1662,6 +1662,13 @@ export const SPELLS: SpellCard[] = [
     "picture": "spell:con-mat-thau-su-that"
   },
   {
+    "id": "kiem-phong-an-the-bai",
+    "name": "Kiếm phong ấn thẻ bài",
+    "gems": 0,
+    "effect": "Ngoài giao tranh 0 mana\nXé 1 lá bài ngẫu nhiên trên tay đối thủ.",
+    "picture": "spell:kiem-phong-an-the-bai"
+  },
+  {
     "id": "kinh-van-hoa",
     "name": "Kính vạn hoa",
     "gems": 0,

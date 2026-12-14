@@ -149,6 +149,7 @@ export const CARD_FX_KIND: Record<string, [FxKind, FxStrike]> = {
   "song-ma-phap-lan-toa": ["shadow", "magic"], // TẠM
   "mui-mau-phep": ["blood", "magic"], // TẠM
   "hac-thuat-ma-tran": ["shadow", "magic"], // TẠM
+  "kiem-phong-an-the-bai": ["shadow", "magic"], // TẠM
   "vo-ngua-huy-diet": ["shadow", "blade"], // TẠM
   "vo-ngua-huy-diet-phan-ung": ["shadow", "blade"], // TẠM
   "bay-thu": ["steel", "magic"],
