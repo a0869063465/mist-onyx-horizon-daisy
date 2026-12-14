@@ -62,13 +62,15 @@ test("Đã xám (né rồi) thì lần 2 không né", () => {
   assert.doesNotMatch(n.log.join(" "), /Băng rừng/);
 });
 
-test("Bị skill nhắm: né về hàng sau, đánh quái mạnh nhất hàng sau đối thủ (trống thì không đánh)", () => {
-  const s = board([mon("f", FIRE)], [mon("g", GAZ)]);
+test("Bị skill nhắm: né về hàng sau, vẫn đánh quái địch mạnh nhất dù nó ở hàng trước", () => {
+  const s = board([mon("f", FIRE), null, null, mon("w", "soi-con")], [mon("g", GAZ)]);
   const n = settle(D.declareSkill(s, "f", "g", 0));
   const at = find(n, 1, "g");
   assert.ok(at >= 3, `Gazelle về hàng sau (ô ${at})`);
   assert.equal(n.players[1].field[at].hp, 3, "không mất máu");
-  assert.equal(n.players[0].field[0].hp, C.monsterCard(FIRE).hp, "hàng sau đối thủ trống: không ra đòn");
+  const fire = C.monsterCard(FIRE);
+  assert.equal(n.players[0].field[0].hp, fire.hp - Math.max(0, 5 - fire.def), "đánh Kiếm sĩ lửa thiêng (mạnh nhất, hàng trước)");
+  assert.equal(n.players[0].field[3]?.hp, C.monsterCard("soi-con").hp, "Sói con hàng sau không bị đánh");
 });
 
 test("Hàng sau đầy thì sang hàng trước khi bị skill", () => {

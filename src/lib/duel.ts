@@ -5985,9 +5985,8 @@ function rebukeGuard(state: Duel, attackerUid: string | null, outer: (state: Due
  * chủ để dịch chuyển né đòn (đòn lên nó bị huỷ, mục tiêu khác của cùng đòn vẫn trúng). Né tính như 1 hành động của nó: xám ngay,
  * nên trong lượt chung đó không né lần 2 (đã xám, bị khống chế, khoá, Giải giới, trong mũ thì không né). Không đủ mana thì không né.
  * Đòn đánh tay thì ưu tiên ra hàng trước, skill và phép ưu tiên về hàng sau; hàng ưu tiên đầy thì sang hàng kia, cả hai đầy thì
- * đứng yên. Rồi nó ra đòn trả (đánh tay, công trừ thủ) lên quái mạnh nhất của hàng đối thủ cùng vị trí với hàng nó vừa tới
- * (luật chung: so tổng chỉ số, rồi sao, rồi công, bằng hết thì ngẫu nhiên); hàng đó trống thì không ra đòn. Quái bị đánh không
- * đánh trả. Cách đọc "bị nhắm gây sát thương": chạy thử đòn với nó không thủ, máu thật dày, mất máu thì là bị nhắm (như Linh hoạt).
+ * đứng yên. Rồi nó ra đòn trả (đánh tay, công trừ thủ) lên quái địch mạnh nhất trên sân, hàng nào cũng được (chủ game 14/12;
+ * luật chung: so tổng chỉ số, rồi sao, rồi công, bằng hết thì ngẫu nhiên), không đánh người chơi. Quái bị đánh không đánh trả. Cách đọc "bị nhắm gây sát thương": chạy thử đòn với nó không thủ, máu thật dày, mất máu thì là bị nhắm (như Linh hoạt).
  * Claude tự hiểu (chờ chủ game): đang đứng sẵn ở hàng ưu tiên thì đứng yên; chặn thay (Kéo/Hộ vệ) không tính là bị nhắm.
  */
 export const GAZELLE = "vua-huyen-thu-gazelle";
@@ -6069,7 +6068,7 @@ function gazelleGuard(state: Duel, kind: "melee" | "cast", foeSide: Side | null,
   return next;
 }
 
-/** Gazelle vừa né: trả mana, dịch chuyển, xám, rồi ra đòn trả lên quái mạnh nhất hàng đối thủ cùng vị trí. */
+/** Gazelle vừa né: trả mana, dịch chuyển, xám, rồi ra đòn trả lên quái địch mạnh nhất trên sân. */
 function gazelleLeap(state: Duel, side: Side, uid: string, want: "front" | "back"): Duel {
   const foe = (1 - side) as Side;
   const you = state.players[side];
@@ -6098,7 +6097,7 @@ function gazelleLeap(state: Duel, side: Side, uid: string, want: "front" | "back
   const moved = to === from ? "" : ` dịch chuyển ra ${row === "back" ? "hàng sau" : "hàng trước"}`;
   const head = `${cardOf(self).name} dùng Băng rừng: né đòn${moved}`;
   const them = next.players[foe];
-  const prey = strongestOf(them.field.filter((mon, slot): mon is FieldMon => Boolean(mon && mon.hp > 0 && mon.cardId !== "mu" && !mon.capped && backSlot(slot) === (row === "back"))));
+  const prey = strongestOf(them.field.filter((mon): mon is FieldMon => Boolean(mon && mon.hp > 0 && mon.cardId !== "mu" && !mon.capped)));
   if (!prey) return note(next, `${head}.`, "info");
   const striker = next.players[side].field[to]!;
   const slot = them.field.findIndex((mon) => mon?.uid === prey.uid);
