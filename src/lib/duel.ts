@@ -373,6 +373,11 @@ export type Player = {
    */
   soulWall?: boolean;
   /**
+   * Bào mòn sinh mệnh (chủ game 14/12): lá án ngữ ở ô thành như tường thành, mỗi bên tối đa 1. Số = bộ đếm (+1 mỗi lượt chung
+   * đối thủ cầm token tấn công); có số là lá đang trên sân.
+   */
+  wither?: number;
+  /**
    * Cổng không gian GX-01 (chủ game 07/12): lá môi trường tự lên sân khi bộ bài là "Bộ bài độc nhất". `left` số lần khoá
    * còn (3 mỗi trận); `held` id các lá trên tay đang khoá (mỗi lá 1 bản nên id là đủ); `freed` id vừa mở khoá từ lần mở
    * cổng trước, khoá lại thì không tốn lần.
@@ -10019,6 +10024,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
   if (card.id === MEMORY_CARD) return castMemory(state, side, handIndex, targetUid, replay);
   if (card.id === EYE_CARD) return castEye(state, side, handIndex, replay);
   if (card.id === HEX_CARD) return castHex(state, side, handIndex, replay);
+  if (card.id === WITHER_CARD) return castWither(state, side, handIndex, targetUid, replay);
   if (!replay && card.id === "hap-thu-ma-phap" && state.pending?.kind !== "spell" && state.pending?.kind !== "lash" && !chargedWhip(state) && !slowWaiting(state) && !eatFor(state, side)) {
     return note(state, "Chỉ hấp thu được lá phép đang thi triển.");
   }
@@ -15074,7 +15080,8 @@ function endTurnCore(state: Duel): Duel {
   const virused = virusTick(eroded.state);
   const lava = lavaTick(virused.state);
   const ticked = clockTick(lava.state);
-  let startedTurn = ticked.state;
+  const worn = witherTick(ticked.state, foe);
+  let startedTurn = worn.state;
   for (const at of [0, 1] as const) {
     const board = startedTurn.players[at];
     if (!board.hats) continue;
@@ -15100,7 +15107,7 @@ function endTurnCore(state: Duel): Duel {
     .join(". ");
   const offered = offerPrey(startedTurn);
   startedTurn = offered.state;
-  const extra = [vowLine, healLine, bloomed.line, burnt.line, smelt.line, eroded.line, virused.line, lava.line, ticked.line, owed.line, offered.line].filter(Boolean).join(" ");
+  const extra = [vowLine, healLine, bloomed.line, burnt.line, smelt.line, eroded.line, virused.line, lava.line, ticked.line, worn.line, owed.line, offered.line].filter(Boolean).join(" ");
   const mute = startedTurn.players[foe].drawLock ? " Lượt này không được rút bài." : "";
   const noted = gateTick(note(stampTurn(startedTurn), extra ? `${due}${mute} ${extra}` : `${due}${mute}`));
   const mends = [...(noted.mends ?? []), ...vowHeals];
@@ -16385,6 +16392,87 @@ function castDeal(state: Duel, side: Side, uid: string | null): Duel {
   return note(drawn, `Giao kèo với ác quỷ hy sinh ${name}. ${tail}`, "spell");
 }
 
+/**
+ * Bào mòn sinh mệnh (chủ game 14/12): phép siêu tốc 0 mana. Chi phí: bỏ 1 lá khác trên tay (người chơi chọn, `targetUid` =
+ * "r:i" / "s:i" theo tay lúc dùng; lá bỏ biến mất như Sinh mệnh mới). Lá lên ô thành như tường thành (`Player.wither`), mỗi
+ * bên tối đa 1, cần 1 ô thành trống. Mỗi lượt chung đối thủ cầm token tấn công, bộ đếm +1 rồi so ngay với số lá trên tay
+ * đối thủ: bằng hoặc lớn hơn (và tay còn lá) thì đối thủ bỏ toàn bộ bài trên tay, lá vào mộ (`witherTick`).
+ */
+export const WITHER_CARD = "bao-mon-sinh-menh";
+
+/** Còn ô thành trống cho 1 lá tường thành mới (dấu ấn Điểu long nhỏ: 2 ấn chung 1 ô). */
+function wallRoom(player: Player): boolean {
+  return WALL_SLOTS - wallCount(player) - Math.ceil((player.sigils ?? 0) / 2) > 0;
+}
+
+/** Các lá trên tay `side` bỏ được để dùng Bào mòn sinh mệnh ở ô `handIndex` (mọi lá khác trên tay, cả quái lẫn phép). */
+export function witherPicks(state: Duel, side: Side, handIndex: number): string[] {
+  return handPicks(state.players[side]).filter((pick) => pick !== `s:${handIndex}`);
+}
+
+/** Lý do Bào mòn sinh mệnh chưa dùng được (null = dùng được), không tính thời điểm. */
+function witherBar(player: Player): string | null {
+  if (player.wither != null) return "Bào mòn sinh mệnh đã có trên sân.";
+  if (!wallRoom(player)) return "Không còn ô thành trống.";
+  if (handCount(player) < 2) return "Cần bỏ 1 lá khác trên tay để kích hoạt.";
+  return null;
+}
+
+/** Bào mòn sinh mệnh dùng được ngay lúc này (siêu tốc: lượt chính của mình hoặc lúc có quyền đáp trong chuỗi). */
+export function witherReady(state: Duel, side: Side): boolean {
+  if (state.winner !== null) return false;
+  if (state.step === "main") {
+    if (state.turn !== side || state.pending) return false;
+  } else if (state.step !== "respond" || !state.hold || (state.hold.priority ?? null) !== side) return false;
+  return !witherBar(state.players[side]);
+}
+
+function castWither(state: Duel, side: Side, handIndex: number, pick: string | null, replay: boolean): Duel {
+  const player = state.players[side];
+  if (replay) return patch(state, side, dropHandCard(player, handIndex));
+  const card = spellCard(WITHER_CARD)!;
+  const bar = witherBar(player);
+  if (bar) return note(state, bar);
+  if (!pick || !witherPicks(state, side, handIndex).includes(pick)) return note(state, "Chọn 1 lá khác trên tay để bỏ.");
+  const tolled = Boolean(player.tolls?.[handIndex]);
+  const bill = playBill(card.gems, tolled, player.orb, player.flask);
+  if (bill) return note(state, bill);
+  const paid = payPlayed(player, card.gems, tolled);
+  if (!paid) return note(state, `Cần ${card.gems} gem.`);
+  const lost = pickCard(player, pick);
+  const dropped = dropPick(paid, pick);
+  if (!dropped) return note(state, "Chọn 1 lá khác trên tay để bỏ.");
+  // Lá bỏ đứng trước lá này trên tay thì chỉ số lá này lùi 1.
+  const shift = pick.startsWith("s:") && Number(pick.slice(2)) < handIndex ? 1 : 0;
+  const you: Player = { ...dropHandCard(dropped, handIndex - shift), wither: 0 };
+  const seq = state.seq + 1;
+  const next = pingStars(patch({ ...state, seq, discard: { id: seq, drops: [{ side, at: pick, card: lost }] } }, side, you), side, player.stars, you.stars);
+  return note(next, `Bào mòn sinh mệnh: ${sideName(side)} bỏ 1 lá trên tay. Bào mòn sinh mệnh án ngữ trên sân như tường thành.`, "spell");
+}
+
+/**
+ * Đầu lượt chung mới (`endTurnCore`, `holder` = bên vừa nhận token tấn công): lá Bào mòn sinh mệnh của đối thủ bên đó đếm +1,
+ * rồi so với số lá trên tay `holder`. Tay 0 lá thì không nổ, vẫn đếm.
+ */
+function witherTick(state: Duel, holder: Side): { state: Duel; line: string } {
+  const owner = (1 - holder) as Side;
+  const mine = state.players[owner];
+  if (mine.wither == null) return { state, line: "" };
+  const count = mine.wither + 1;
+  const victim = state.players[holder];
+  const size = handCount(victim);
+  if (size === 0 || count < size) {
+    return { state: patch(state, owner, { ...mine, wither: count }), line: `Bào mòn sinh mệnh đếm ${count}.` };
+  }
+  const picks = handPicks(victim);
+  const drops = picks.map((at) => ({ side: holder, at, card: pickCard(victim, at) }));
+  const seq = state.seq + 1;
+  const earlier = state.discard && state.discard.id === state.seq ? state.discard.drops : [];
+  let next = patch({ ...state, seq, discard: { id: seq, drops: [...earlier, ...drops] } }, holder, { ...victim, reserve: [], hand: [], tolls: [] });
+  next = patch(next, owner, { ...next.players[owner], wither: undefined, spent: [...(next.players[owner].spent ?? []), WITHER_CARD] });
+  return { state: next, line: `Bào mòn sinh mệnh đếm ${count}, kích hoạt: ${sideName(holder)} bỏ toàn bộ ${size} lá trên tay.` };
+}
+
 /** Bẫy thú (chủ game 20/11): phép nhanh 1 mana, tiêu diệt quái máu dưới 4 vừa triệu hồi hoặc phát động tấn công. */
 export const TRAP_CARD = "bay-thu";
 
@@ -16764,12 +16852,13 @@ export function windTargets(state: Duel, side: Side): string[] {
 function castWind(state: Duel, side: Side, mon: FieldMon, targetUid: string | null, extra: string | null): Duel {
   const foe = (1 - side) as Side;
   const them = state.players[foe];
-  const wall = extra === "wall" ? "wall" : extra === "soul" ? "soul" : null;
+  const wall = extra === "wall" ? "wall" : extra === "soul" ? "soul" : extra === "wither" ? "wither" : null;
   const target = !wall && targetUid ? them.field.find((unit) => unit?.uid === targetUid && unit.hp > 0) ?? null : null;
   if (!wall && !target) return note(state, "Chọn 1 quái thú hoặc 1 lá tường thành của đối thủ.");
   if (target && !windTargets(state, side).includes(target.uid)) return note(state, "Không thổi được quái này.");
   if (wall === "wall" && them.mirror <= 0) return note(state, "Đối thủ không có lá tường thành.");
   if (wall === "soul" && !them.soulWall) return note(state, "Đối thủ không có Giải thoát linh hồn trên sân.");
+  if (wall === "wither" && them.wither == null) return note(state, "Đối thủ không có Bào mòn sinh mệnh trên sân.");
   const cost = windCost();
   const you = state.players[side];
   const before = you.stars;
@@ -16786,10 +16875,10 @@ function castWind(state: Duel, side: Side, mon: FieldMon, targetUid: string | nu
     home = { ...owner, field, monsterDeck: shuffle([...owner.monsterDeck, ...kept]) };
     gone = target.lurk ? "quái thú ẩn mình" : fieldName(target);
   } else {
-    const cardId = wall === "wall" ? "guong-phong-ho" : RELEASE_CARD;
+    const cardId = wall === "wall" ? "guong-phong-ho" : wall === "wither" ? WITHER_CARD : RELEASE_CARD;
     const tax = owner.spellTax ?? [];
     const pairs = shuffle([...owner.spellDeck.map((id, index) => ({ id, tax: Boolean(tax[index]) })), { id: cardId, tax: false }]);
-    home = { ...owner, spellDeck: pairs.map((row) => row.id), spellTax: pairs.map((row) => row.tax), ...(wall === "wall" ? { mirror: 0 } : { soulWall: undefined }) };
+    home = { ...owner, spellDeck: pairs.map((row) => row.id), spellTax: pairs.map((row) => row.tax), ...(wall === "wall" ? { mirror: 0 } : wall === "wither" ? { wither: undefined } : { soulWall: undefined }) };
     gone = spellCard(cardId)?.name ?? "lá tường thành";
   }
   home = { ...home, order: mixOrder(home.monsterDeck.length, home.spellDeck.length) };
@@ -16859,10 +16948,10 @@ function castRock(state: Duel, side: Side, mon: FieldMon): Duel {
 
 /** Pháo kích: `extra` = uid của đạn pháo, thêm "|wall" khi bắn vào Gương phòng hộ của đối thủ, "|soul" khi bắn vào
  *  lá Giải thoát linh hồn đang án ngữ (tường thành) của đối thủ. */
-export function catapultShell(extra: string | null | undefined): { ammo: string; wall: boolean; soul: boolean } | null {
+export function catapultShell(extra: string | null | undefined): { ammo: string; wall: boolean; soul: boolean; wither: boolean } | null {
   if (!extra) return null;
   const [ammo, mode] = extra.split("|");
-  return ammo ? { ammo, wall: mode === "wall", soul: mode === "soul" } : null;
+  return ammo ? { ammo, wall: mode === "wall", soul: mode === "soul", wither: mode === "wither" } : null;
 }
 
 /** Sát thương chuẩn của Pháo kích (chủ game 23/11): 65% máu HIỆN TẠI của quái làm đạn (làm tròn thường) + số sao của nó.
@@ -16890,6 +16979,7 @@ function castCatapult(state: Duel, side: Side, mon: FieldMon, targetUid: string 
   if (targetUid && !target) return note(state, "Chọn một quái đối thủ.");
   if (shell.wall && them.mirror <= 0) return note(state, "Đối thủ không có lá tường thành.");
   if (shell.soul && !them.soulWall) return note(state, "Đối thủ không có Giải thoát linh hồn trên sân.");
+  if (shell.wither && them.wither == null) return note(state, "Đối thủ không có Bào mòn sinh mệnh trên sân.");
   const cost = CATAPULT_COST;
   const before = you.stars;
   const paid = payCost(you, cost);
@@ -16916,6 +17006,12 @@ function castCatapult(state: Duel, side: Side, mon: FieldMon, targetUid: string 
     to = `wall:${foe}`;
   } else if (shell.soul) {
     line = `${fieldName(mon)} dùng ${skill}: ${fieldName(ammo)} bay vào Giải thoát linh hồn, phá huỷ nó.`;
+    to = `wall:${foe}`;
+  } else if (shell.wither) {
+    // Lá bị phá vào mộ chủ nó, như Giải thoát linh hồn.
+    const owner = next.players[foe];
+    next = patch(next, foe, { ...owner, wither: undefined, spent: [...(owner.spent ?? []), WITHER_CARD] });
+    line = `${fieldName(mon)} dùng ${skill}: ${fieldName(ammo)} bay vào Bào mòn sinh mệnh, phá huỷ nó.`;
     to = `wall:${foe}`;
   } else {
     const dealt = raw + charmDamage;
@@ -19116,8 +19212,11 @@ export const NEST_KINDS: ReadonlySet<string> = new Set([
 
 /** Số dấu ấn còn đặt thêm được: 6 ô thành trừ ô của lá tường thành (Gương phòng hộ), mỗi ô 2 ấn. */
 export function sigilRoom(player: Player): number {
-  const walls = (player.mirror > 0 ? 1 : 0) + (player.chaos ? 1 : 0) + (player.soulWall ? 1 : 0);
-  return Math.max(0, (WALL_SLOTS - walls) * 2 - (player.sigils ?? 0));
+  return Math.max(0, (WALL_SLOTS - wallCount(player)) * 2 - (player.sigils ?? 0));
+}
+/** Số ô thành lá tường thành đang chiếm (Gương phòng hộ, Vùng hỗn mang, Giải thoát linh hồn, Bào mòn sinh mệnh). */
+function wallCount(player: Player): number {
+  return (player.mirror > 0 ? 1 : 0) + (player.chaos ? 1 : 0) + (player.soulWall ? 1 : 0) + (player.wither != null ? 1 : 0);
 }
 
 /**

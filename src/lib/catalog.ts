@@ -1584,6 +1584,13 @@ export const SPELLS: SpellCard[] = [
     "picture": "spell:giao-keo-voi-ac-quy"
   },
   {
+    "id": "bao-mon-sinh-menh",
+    "name": "Bào mòn sinh mệnh",
+    "gems": 0,
+    "effect": "Bạn bỏ 1 lá bài trên tay để kích hoạt, đưa lá này lên sân như tường thành.\nMỗi khi đến lượt đối thủ sẽ đếm, khi số này bằng hoặc lớn hơn số lá bài trên tay đối phương, nó sẽ kích hoạt, bỏ toàn bộ bài trên tay đối phương.",
+    "picture": "spell:bao-mon-sinh-menh"
+  },
+  {
     "id": "qua-trung-thien-su",
     "name": "Quả trứng thiên sứ",
     "gems": 0,
