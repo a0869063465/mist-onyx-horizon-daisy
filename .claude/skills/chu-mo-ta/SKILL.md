@@ -46,6 +46,7 @@ Dòng tóm tắt = chữ ngắn hiện khi bấm icon skill/phép trong chuỗi 
 2. Chép chữ chủ game (nếu có) hoặc viết theo cách trên; chữ đổi trong catalog thì thêm dòng cũ vào `STALE_SKILLS`/ danh sách chữ cũ ở `src/lib/card-edits.ts`.
 3. `npx tsc --noEmit`, thêm dòng NGẮN vào `PENDING_NOTES` (`src/lib/updates.ts`), ghi `TIEP-TUC.md`.
 4. Báo chủ game các chữ chưa có màu và đề xuất màu, chờ chủ game chọn.
+5. BƯỚC CUỐI BẮT BUỘC (chủ game 14/12): trước khi đưa chữ cho chủ game, đọc `.claude/skills/chu-mo-ta/humanizer-blader.md` (bản chép của skill `blader/humanizer` 80k★, vì bản clone ở /home/user mất theo phiên) rồi rà lại từng dòng vừa viết theo đó: bỏ phần rào đón thừa, câu đối lập "không phải X mà Y", câu kết thừa, cụm khoa trương; giữ ý, giọng và đúng chữ chủ game. Luật game thắng khi lệch: chỉ dùng "lượt" nêu rõ phe, thuật ngữ game giữ nguyên, không đổi nghĩa. Áp cho mọi chữ người chơi đọc (chữ lá đề xuất, `icon-briefs`, `pick-briefs`, `PENDING_NOTES`, tip chip, chữ bảng hỏi).
 
 ## Giọng văn chủ game (học 30/11 từ chữ chủ game tự viết)
 Nguồn học: chỉ các lá TIEP-TUC.md ghi "chép nguyên chữ chủ game" (Điểu long nhỏ, Tấn công thần tốc, Tê giác ba dạng, Hiệp sĩ hộ vệ, Hồi sinh quái thú, Long thần hoàn và 4 lá biến hình, Gương ký ức, Robot mini, Trái tim của thiên sứ). Git không phân biệt tác giả (231 commit đều ghi "Claude"), nên chữ nào Claude từng sửa câu cú thì KHÔNG dùng để học.
