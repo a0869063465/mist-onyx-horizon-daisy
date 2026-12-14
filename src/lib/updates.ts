@@ -1452,6 +1452,11 @@ export const PENDING_NOTES: string[] = [
   "Sửa hiệu ứng: khi bạn đưa quái ra đỡ một skill (như Rồng phun hoả cầu), hình nổ giờ chạy lên quái đỡ, không còn chạy lên quái mà máy nhắm ban đầu.",
   "Sửa hiệu ứng: lá phép Phù Thuỷ Áo Đen tạo ra (lúc lên sân và lúc đổi lá sau 2 lượt) giờ ra giữa sân từng lá một rồi mới về tay, không còn bị bỏ sót.",
   "Thủ hoặc thủ phép bị trừ xuống dưới 0 thì dừng ở 0, phần âm thành sát thương chuẩn lên chính quái đó, ăn thẳng vào máu. Sửa lỗi Sói con đánh Khủng long vãy kiếm bị chết dù Khủng long vãy kiếm không Trả đòn: nay rõ là do thủ âm.",
+  "Hiệp sĩ hộ vệ là lá 4 sao: khi có Hiệp sĩ của vua và Hiệp sĩ của hậu trên sân thì tự xuất trận từ bộ bài hoặc từ tay; chưa đủ 4 sao thì như quái 3 sao, đủ 4 sao thì nhận thêm 1 phòng ngự và 3 máu.",
+  "Hiệp sĩ của vua và Hiệp sĩ của hậu có Lời thề: lần đầu dùng skill thì gọi hiệp sĩ kia lên tay, đã có thì rút 1 lá bài.",
+  "Lá phép mới Kiếm phong ấn thẻ bài (ngoài giao tranh, 0 mana): xé 1 lá bài ngẫu nhiên trên tay đối thủ.",
+  "Thêm lá phép Bào mòn sinh mệnh. Bỏ 1 lá bài trên tay để đưa lá này lên sân như tường thành. Mỗi lượt của đối thủ nó đếm thêm 1, khi số đếm bằng hoặc lớn hơn số lá trên tay đối thủ thì đối thủ bỏ toàn bộ bài trên tay. Thần gió và Pháo kích đều nhắm được lá này.",
+  "Thêm phép Đền thờ của quỷ. Khi đòn gây sát thương đơn mục tiêu của đối thủ nhắm bạn hoặc quái của bạn, tiêu hao máu bằng sát thương đó để đổi hướng đòn vào token Tế lễ của ác quỷ, có máu bằng máu hiện tại của đối thủ. Token bị hạ thì đối thủ thua.",
   "Lá phép mới Trao đổi (0 mana): cả hai bên lộ diện mọi lá trên tay, mỗi bên chọn lấy 1 lá trên tay đối phương, rồi bạn rút 1 lá.",
 ];
 

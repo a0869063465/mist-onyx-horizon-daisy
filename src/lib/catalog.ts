@@ -893,7 +893,7 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Hiệp sĩ của vua",
     "stars": 2,
     "gems": 1,
-    "skill": "__**Khiên**__\nTrước lần nhận sát thương đầu tiên trong lượt, ta +4 thủ hoặc thủ phép tuỳ vào sát thương ta sắp nhận.\n\n__**Kiếm**__\nTiêu hao 1 mana, để +3 công khi tấn công",
+    "skill": "__**Khiên**__\nTrước lần nhận sát thương đầu tiên trong lượt, ta +4 thủ hoặc thủ phép tuỳ vào sát thương ta sắp nhận.\n\n__**Lời thề**__\nLần đầu ta kích hoạt skill, ta gọi hiệp sĩ của hậu lên tay, nếu đã có, thì rút 1 lá bài.\n\n__**Kiếm**__\nTiêu hao 1 mana, để +3 công khi tấn công",
     "atk": 3,
     "def": 0,
     "mdef": 0,
@@ -905,7 +905,7 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Hiệp sĩ hộ vệ",
     "stars": 4,
     "gems": 1,
-    "skill": "__**Lời thề**__\nKhi có mặt 1 hiệp sĩ khác trên sân, ta có thể xuất trận như 1 quái thú 3 sao.\nKhi đủ 4 sao, ta nhận thêm 1 phòng ngự và 3 máu.\n\n__**Khiên**__\ntrước lần nhận sát thương đầu tiên trong lượt, ta +4 thủ hoặc thủ phép tuỳ vào sát thương ta sắp nhận.\n\n__**Điều động**__\nTiêu hao 1 mana, skill siêu tốc, lập tức hoán đổi vị trí giữa 1 hiệp sĩ bất kỳ với 1 quái thú khác, khi có 1 quái thú bị nhắm đến bởi 1 đòn tấn công.",
+    "skill": "__**Lời thề**__\nKhi có mặt 2 hiệp sĩ khác trên sân, ta có thể tự xuất trận từ trong bộ bài hoặc từ tay.\nKhi bạn chưa đủ 4 sao, ta xuất trận như 1 quái thú 3 sao. Khi bạn đủ 4 sao, ta nhận thêm 1 phòng ngự và 3 máu.\n\n__**Khiên**__\ntrước lần nhận sát thương đầu tiên trong lượt, ta +4 thủ hoặc thủ phép tuỳ vào sát thương ta sắp nhận.\n\n__**Điều động**__\nTiêu hao 1 mana, skill siêu tốc, lập tức hoán đổi vị trí giữa 1 hiệp sĩ bất kỳ với 1 quái thú khác, khi có 1 quái thú bị nhắm đến bởi 1 đòn tấn công.",
     "atk": 4,
     "def": 0,
     "mdef": 0,
@@ -917,7 +917,7 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Hiệp sĩ của hậu",
     "stars": 2,
     "gems": 1,
-    "skill": "__**Khiên**__\nTrước lần nhận sát thương đầu tiên trong lượt, ta +4 thủ hoặc thủ phép tuỳ vào sát thương ta sắp nhận.\n\n__**Kiếm**__\nTiêu hao 1 mana, để +3 công khi tấn công",
+    "skill": "__**Khiên**__\nTrước lần nhận sát thương đầu tiên trong lượt, ta +4 thủ hoặc thủ phép tuỳ vào sát thương ta sắp nhận.\n\n__**Lời thề**__\nLần đầu ta kích hoạt skill, ta gọi hiệp sĩ của vua lên tay, nếu đã có, thì rút 1 lá bài.\n\n__**Kiếm**__\nTiêu hao 1 mana, để +3 công khi tấn công",
     "atk": 3,
     "def": 0,
     "mdef": 0,
@@ -991,6 +991,19 @@ export const MONSTERS: MonsterCard[] = [
 ];
 
 export const FORMS: MonsterCard[] = [
+  // Token Tế lễ của ác quỷ do Đền thờ của quỷ tạo (chủ game 14/12): 0/0/0, máu theo máu người chơi đối thủ. Tranh chờ chủ game.
+  {
+    "id": "te-le-cua-ac-quy",
+    "name": "Tế lễ của ác quỷ",
+    "stars": 1,
+    "gems": 0,
+    "skill": "",
+    "atk": 0,
+    "def": 0,
+    "mdef": 0,
+    "hp": 1,
+    "art": "te-le-cua-ac-quy"
+  },
   {
     "id": "chi-em-harpie",
     "name": "Chị em Harpie",
@@ -1584,6 +1597,13 @@ export const SPELLS: SpellCard[] = [
     "picture": "spell:giao-keo-voi-ac-quy"
   },
   {
+    "id": "bao-mon-sinh-menh",
+    "name": "Bào mòn sinh mệnh",
+    "gems": 0,
+    "effect": "Bạn bỏ 1 lá bài trên tay để kích hoạt, đưa lá này lên sân như tường thành.\nMỗi khi đến lượt đối thủ sẽ đếm, khi số này bằng hoặc lớn hơn số lá bài trên tay đối phương, nó sẽ kích hoạt, bỏ toàn bộ bài trên tay đối phương.",
+    "picture": "spell:bao-mon-sinh-menh"
+  },
+  {
     "id": "qua-trung-thien-su",
     "name": "Quả trứng thiên sứ",
     "gems": 0,
@@ -1660,6 +1680,13 @@ export const SPELLS: SpellCard[] = [
     "gems": 0,
     "effect": "Cả 2 bên lộ diện tất cả tay, mỗi bên lựa chọn lấy 1 lá bài trên tay đối phương.\nSau đó bạn được rút 1 lá bài.",
     "picture": "spell:trao-doi"
+  },
+  {
+    "id": "kiem-phong-an-the-bai",
+    "name": "Kiếm phong ấn thẻ bài",
+    "gems": 0,
+    "effect": "Ngoài giao tranh 0 mana\nXé 1 lá bài ngẫu nhiên trên tay đối thủ.",
+    "picture": "spell:kiem-phong-an-the-bai"
   },
   {
     "id": "kinh-van-hoa",
@@ -1745,6 +1772,14 @@ export const SPELLS: SpellCard[] = [
     "gems": 1,
     "effect": "Tiêu diệt ngay 1 quái thú đang bị thương hoặc gây vĩnh viễn 1 sát thương chuẩn mỗi lượt (gấp đôi khi ở lượt đối thủ) lên quái thú đó.",
     "picture": "spell:mui-mau-phep"
+  },
+  // Đền thờ của quỷ (chủ game 14/12): chữ lá = chữ chủ game (sửa chính tả "đơn"). Tranh chủ game gửi sau.
+  {
+    "id": "den-tho-cua-quy",
+    "name": "Đền thờ của quỷ",
+    "gems": 0,
+    "effect": "Khi bị nhắm đến bởi 1 đòn gây sát thương đơn mục tiêu của đối thủ. Tiêu hao số máu bằng với số sát thương đó để kích hoạt.\nThay đổi hướng đòn đó vào 1 token có máu bằng với số máu hiện tại của đối thủ.\nLưu ý: Token Tế lễ chỉ bị tác động bởi đối thủ, sau hàng chờ đó nó sẽ trở lại token bình thường với 1 máu.",
+    "picture": "spell:den-tho-cua-quy"
   }
 ];
 

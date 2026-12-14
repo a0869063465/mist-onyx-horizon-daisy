@@ -313,6 +313,8 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
         return ["Khắc thêm 2 ấn chú hắc thuật lên những quái thú địch mạnh nhất", "Phù Thuỷ Áo Đen gây sát thương phép lên toàn bộ quái thú địch, bằng 50% Quả cầu bóng tối"];
       case "trao-doi":
         return ["Cả hai bên lộ diện mọi lá trên tay", "Mỗi bên chọn lấy 1 lá trên tay đối phương", "Sau đó bạn rút 1 lá"]; // Claude đề xuất 14/12, chờ duyệt
+      case "kiem-phong-an-the-bai":
+        return ["Xé 1 lá bài ngẫu nhiên trên tay đối thủ"]; // Claude viết 14/12, chủ game ĐÃ DUYỆT 14/12
       case "hac-thuat-ma-tran":
         return ["Chọn 1 phép trong bộ bài lên tay", "Xoá lá mạnh nhất trên tay đối thủ"]; // chờ duyệt
       case "mui-mau-phep":
@@ -320,6 +322,8 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "ong-ma-phap":
         // Claude đề xuất 08/12, chủ game đã duyệt 08/12.
         return ["Đổi hướng skill 1 mục tiêu của đối thủ sang 1 quái thú đối thủ khác"];
+      case "den-tho-cua-quy":
+        return ["Tiêu hao máu bằng sát thương gốc của đòn đó", "Đổi hướng đòn vào token Tế lễ của ác quỷ có máu bằng máu hiện tại của đối thủ"]; // Claude viết 14/12, chủ game ĐÃ DUYỆT 14/12
       case "la-chan-phan-don":
         return ["Phản skill đang nhắm mình sang phía đối thủ"];
       case "vong-nguyen-rua-ac-ma":
@@ -396,6 +400,8 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "linh-the":
         // Chủ game đã duyệt 08/12.
         return ["Dùng linh hồn của 1 quái thú đồng minh", "Gây 5 sát thương chuẩn lên 1 quái thú địch"];
+      case "bao-mon-sinh-menh":
+        return ["Bỏ 1 lá bài trên tay để đưa lá này lên sân như tường thành", "Mỗi lượt của đối thủ, lá này đếm thêm 1", "Khi số đếm bằng hoặc lớn hơn số lá trên tay đối thủ, bắt đối thủ bỏ toàn bộ bài trên tay"]; // Claude đề xuất 14/12, CHỜ duyệt.
       case "giao-keo-voi-ac-quy":
         return ["Hy sinh 1 quái thú đồng minh trên sân để rút 2 lá bài"]; // Claude đề xuất 08/12, chủ game đã duyệt 08/12.
       case "bay-thu":
