@@ -1448,7 +1448,7 @@ export const PENDING_NOTES: string[] = [
   "Sửa lỗi: màn Chiến thắng/Thất bại giờ có nút Sao chép lịch sử trận. Hồ sơ của chính bạn không còn báo \"Không tải được hồ sơ\" khi máy chủ chưa có dữ liệu, mà hiện danh sách trận lưu trên máy.",
   "Hồ sơ của bạn có nút Sao chép chẩn đoán hồ sơ: bấm một lần là thử gửi và đọc lại hồ sơ từ máy chủ rồi chép kết quả, để gửi cho nhà phát triển khi danh sách trận không hiện.",
   "Sửa hiệu ứng: khi bạn đưa quái ra đỡ một skill (như Rồng phun hoả cầu), hình nổ giờ chạy lên quái đỡ, không còn chạy lên quái mà máy nhắm ban đầu.",
-  "Sửa hiệu ứng: lá phép Phù Thuỷ Áo Đen tạo ra (lúc lên sân và lúc đổi lá sau 2 lượt) giờ ra giữa sân từng lá một rồi mới về tay, không còn bị bỏ sót."
+  "Sửa hiệu ứng: lá phép Phù Thuỷ Áo Đen tạo ra (lúc lên sân và lúc đổi lá sau 2 lượt) giờ ra giữa sân từng lá một rồi mới về tay, không còn bị bỏ sót.",
   "Lá phép mới Mượn xác hoàn hồn: khi 1 đồng minh hy sinh, mượn máu cơ bản của nó để đưa 1 quái thú khác từ mộ trở về, không có phòng ngự; lá án ngữ như tường thành, bị phá thì quái đó cũng chết.",
 ];
 
