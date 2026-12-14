@@ -702,7 +702,7 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Vua huyễn thú Gazelle",
     "stars": 2,
     "gems": 1,
-    "skill": "__**Băng rừng**__\nMỗi khi ta bị nhắm làm mục tiêu gây sát thương, tự tiêu hao 1 mana để dịch chuyển né đòn.\nDịch chuyển đến hàng nào, ta sẽ nhắm vào ngẫu nhiên 1 quái thú mạnh nhất của hàng đó mà ra đòn.\n__Lưu ý:__ Nếu là đòn đánh tay, ưu tiên dịch chuyển ra hàng trước. Nếu là skill và phép ưu tiên về hàng sau.",
+    "skill": "__**Băng rừng**__\nMỗi khi ta bị nhắm làm mục tiêu gây sát thương, tự tiêu hao 1 mana để dịch chuyển né đòn.\nSau khi dịch chuyển, ta ra đòn lên quái thú địch mạnh nhất.\n__Lưu ý:__ Nếu là đòn đánh tay, ưu tiên dịch chuyển ra hàng trước. Nếu là skill và phép ưu tiên về hàng sau.",
     "atk": 5,
     "def": 0,
     "mdef": 0,
