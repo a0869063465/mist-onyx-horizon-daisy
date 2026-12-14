@@ -29,3 +29,32 @@ Chung: cả ba 2★ 1 mana, tối đa 2 bản mỗi lá. Chỉ số để sau. H
 - Kết quả: đủ 3 lá trên sân.
 
 CHỜ chủ game: Từ trường tự lên sân lúc nào; Đẩy có tác dụng lên quái địch không. Cũng còn bảng 3 trạng thái tay có 2 lá (Alpha+Beta, Alpha+Gramma, Beta+Gramma) trong chat F8.
+
+## CHỮ LÁ ĐỀ XUẤT (Claude viết 14/12, CHỜ chủ game duyệt; chưa ghi vào catalog)
+
+### Alpha (công vật lý)
+__**Hút**__
+Khi ta được triệu hồi, chọn 1 nam châm khác của bạn và kéo nó lại gần 1 bước: từ bộ bài lên tay, từ mộ lên tay, hoặc từ tay xuống sân.
+
+__**Đẩy**__
+Tốn 1 hành động của ta. Chọn 1 nam châm khác của bạn và đẩy nó ra xa 1 bước: từ sân về tay, từ tay xuống mộ, hoặc từ bộ bài xuống mộ.
+
+Lưu ý: Nam châm được kéo xuống sân không tốn mana, không tính vào lượt triệu hồi, và vẫn kích hiệu ứng Khi triệu hồi của nó. Nam châm ở nơi nào thì đi theo bước của nơi đó.
+
+### Beta (phòng ngự)
+__**Đẩy**__
+Khi ta được triệu hồi, chọn 1 nam châm khác của bạn và đẩy nó ra xa 1 bước: từ sân về tay, từ tay xuống mộ, hoặc từ bộ bài xuống mộ.
+
+__**Phát điện**__
+Khi ta rời sân, triệu hồi miễn phí 1 nam châm khác từ tay hoặc từ mộ xuống sân.
+
+Lưu ý: Nam châm được triệu hồi bằng Phát điện vẫn kích hiệu ứng Khi triệu hồi của nó.
+
+### Gramma (công phép)
+__**Đảo cực**__
+Khi ta được triệu hồi, chọn Hút hoặc Đẩy, rồi dùng nó lên 1 nam châm khác của bạn.
+
+__**Biến đổi**__
+Tốn 1 hành động của ta. Chọn 1 nam châm đồng minh khác trên sân và kích lại hiệu ứng Khi triệu hồi của nó.
+
+Lưu ý: Nam châm được biến đổi vẫn đứng nguyên trên sân và không tính là đã hành động.
