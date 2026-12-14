@@ -30,6 +30,7 @@ export const BALANCE_BASE: Record<string, Snap> = {
   "qua-trung-sinh-menh": {"kind":"monster","name":"Quả trứng sinh mệnh","stars":2,"mana":0,"atk":0,"def":1,"mdef":0,"hp":1},
   "tu-than-cua-nhung-la-bai": {"kind":"monster","name":"Tử thần của những lá bài","stars":2,"mana":0,"atk":4,"def":0,"mdef":0,"hp":2},
   "mam-non-thanh-tinh": {"kind":"monster","name":"Mầm non thành tinh","stars":1,"mana":0,"atk":1,"def":0,"mdef":0,"hp":2},
+  "vua-huyen-thu-gazelle": {"kind":"monster","name":"Vua huyễn thú Gazelle","stars":2,"mana":1,"atk":5,"def":0,"mdef":0,"hp":3},
   "tieu-quy-tinh-nghich": {"kind":"monster","name":"Tiểu quỷ tinh nghịch","stars":2,"mana":1,"atk":4,"def":0,"mdef":0,"hp":3},
   "giap-thu-dia-loi": {"kind":"monster","name":"Giáp thú địa lôi","stars":2,"mana":1,"atk":0,"def":1,"mdef":1,"hp":2},
   "dong-ho-kho-doan": {"kind":"monster","name":"Đồng hồ khó đoán","stars":2,"mana":1,"atk":2,"def":0,"mdef":0,"hp":2},
