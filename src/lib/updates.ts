@@ -1464,6 +1464,7 @@ export const PENDING_NOTES: string[] = [
   // ===== MỐC THƯ B.0.1: từ dòng dưới trở đi mới tính vào thư cập nhật (12 dòng một thư, xem AGENTS.project.md). Dòng phía trên chỉ dành cho trang ẩn /watch, tạm giữ. =====
   "Quái mới Vua huyễn thú Gazelle (2 sao, 1 mana): bị nhắm gây sát thương thì tự tiêu hao 1 mana dịch chuyển né đòn, rồi ra đòn lên quái thú địch mạnh nhất trên sân.",
   "Thêm Ma pháp nhân đôi: skill hoặc phép kế tiếp của bạn thi triển thành công thì được thi triển thêm 1 lần nữa, chọn mục tiêu mới và không tốn mana. Không thi triển thêm được hoặc lần đầu bị chặn thì rút 1 lá bài.",
+  "Lá phép mới Trao đổi (0 mana): cả hai bên lộ diện mọi lá trên tay, mỗi bên chọn lấy 1 lá trên tay đối phương, rồi bạn rút 1 lá.",
 ];
 
 function remarkOf(notes: string[]) {

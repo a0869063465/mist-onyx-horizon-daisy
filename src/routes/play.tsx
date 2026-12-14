@@ -188,6 +188,9 @@ import {
   EYE_CARD,
   TWIN_CARD,
   answerHex,
+  TRADE_CARD,
+  tradeReady,
+  answerTrade,
   answerBorrow,
   BORROW_CARD,
   eyeReady,
@@ -1726,6 +1729,8 @@ function slowUsable(id: string, duel: Duel, viewer: Side) {
   if (id === SEAL_CARD) return sealReady(duel, viewer);
   // Hắc thuật ma trận (chủ game 08/12): phép ngoài giao tranh, chỉ lượt chính của mình, không chuỗi.
   if (id === HEX_CARD) return duel.step === "main" && duel.turn === viewer && !duel.hold && !duel.pending && !duel.hexAsk;
+  // Trao đổi (chủ game 14/12): phép ngoài giao tranh, chỉ lượt chính; cả hai bên phải còn lá trên tay.
+  if (id === TRADE_CARD) return tradeReady(duel, viewer);
   // Ma pháp nhân đôi (chủ game 14/12): phép ngoài giao tranh, chỉ lượt chính của mình, không chuỗi.
   if (id === TWIN_CARD) return duel.step === "main" && duel.turn === viewer && !duel.hold && !duel.pending;
   // Màn che phù thuỷ: Phù Thuỷ Áo Đen ở mộ thì là phép ngoài giao tranh, lấy nó lên tay.
@@ -3434,7 +3439,7 @@ function PlayPage() {
     const aiParley = Boolean(duel.parley && duel.step === "main" && parleyPicker(duel) === 1);
     // Harpie Lady (Giảo hoạt, tiến hoá): máy trả lời câu của nó; câu của người chơi thì máy chờ.
     const birdSide = duel.birdAsk ? (duel.birdAsk.side ?? (duel.players[1].field.some((mon) => mon?.uid === duel.birdAsk?.uid) ? 1 : 0)) : null;
-    const askSide = sanganPicking(duel)?.side ?? duel.trimAsk?.[0]?.side ?? duel.wileAsk?.[0]?.side ?? duel.dragonAsk?.[0]?.side ?? duel.rescueAsk?.[0]?.side ?? duel.hexAsk?.side ?? duel.fogAsk?.side ?? duel.magnetAsk?.[0]?.side ?? duel.borrowAsk?.side ?? birdSide ?? duel.rhinoAsk?.side ?? null;
+    const askSide = sanganPicking(duel)?.side ?? duel.trimAsk?.[0]?.side ?? duel.wileAsk?.[0]?.side ?? duel.dragonAsk?.[0]?.side ?? duel.rescueAsk?.[0]?.side ?? duel.hexAsk?.side ?? (duel.tradeAsk && duel.tradeAsk.picks[viewer] == null ? viewer : null) ?? duel.fogAsk?.side ?? duel.magnetAsk?.[0]?.side ?? duel.borrowAsk?.side ?? birdSide ?? duel.rhinoAsk?.side ?? null;
     if (askSide === 0) return;
     const aiAsk = askSide === 1;
     if (!aiResponds && !aiMain && !aiParley && !aiAsk) return;
@@ -6153,6 +6158,14 @@ function PlayPage() {
       apply(castSpell(duel, index, null));
       return;
     }
+    if (id === TRADE_CARD) {
+      if (!tradeReady(duel, viewer)) {
+        holdNotice(duel.step === "main" && duel.turn === viewer && !duel.hold && !duel.pending ? "Cả hai bên phải còn lá trên tay mới dùng được Trao đổi." : "Trao đổi là phép ngoài giao tranh, chỉ dùng ở lượt chính của bạn.");
+        return;
+      }
+      apply(castSpell(duel, index, null));
+      return;
+    }
     if (id === TWIN_CARD) {
       if (!(duel.step === "main" && duel.turn === viewer && !duel.hold && !duel.pending)) {
         holdNotice("Ma pháp nhân đôi là phép ngoài giao tranh, chỉ dùng ở lượt chính của bạn.");
@@ -7593,7 +7606,7 @@ function PlayPage() {
         startRush(payload.index);
         return;
       }
-      if (isWileCard(payload.spellId) || isDragonCard(payload.spellId) || payload.spellId === REVIVE_CARD || payload.spellId === PRISM_CARD || payload.spellId === MEMORY_CARD || payload.spellId === PHOENIX_CARD || payload.spellId === EYE_CARD || payload.spellId === HEX_CARD || payload.spellId === SEAL_CARD || payload.spellId === TWIN_CARD || payload.spellId === VEIL_CARD || payload.spellId === WITHER_CARD || payload.spellId === ALTAR_CARD) {
+      if (isWileCard(payload.spellId) || isDragonCard(payload.spellId) || payload.spellId === REVIVE_CARD || payload.spellId === PRISM_CARD || payload.spellId === MEMORY_CARD || payload.spellId === PHOENIX_CARD || payload.spellId === EYE_CARD || payload.spellId === HEX_CARD || payload.spellId === TRADE_CARD || payload.spellId === SEAL_CARD || payload.spellId === TWIN_CARD || payload.spellId === VEIL_CARD || payload.spellId === WITHER_CARD || payload.spellId === ALTAR_CARD) {
         if (hit?.closest(".hand")) return;
         startWileSpell(payload.index);
         return;
@@ -8274,7 +8287,7 @@ function PlayPage() {
                               startHoof(index);
                               return;
                             }
-                                                  if (isWileCard(id) || isDragonCard(id) || id === REVIVE_CARD || id === PRISM_CARD || id === MEMORY_CARD || id === PHOENIX_CARD || id === EYE_CARD || id === HEX_CARD || id === SEAL_CARD || id === TWIN_CARD || id === VEIL_CARD || id === WITHER_CARD || id === ALTAR_CARD) {
+                                                  if (isWileCard(id) || isDragonCard(id) || id === REVIVE_CARD || id === PRISM_CARD || id === MEMORY_CARD || id === PHOENIX_CARD || id === EYE_CARD || id === HEX_CARD || id === TRADE_CARD || id === SEAL_CARD || id === TWIN_CARD || id === VEIL_CARD || id === WITHER_CARD || id === ALTAR_CARD) {
                               startWileSpell(index);
                               return;
                             }
@@ -10362,6 +10375,35 @@ function PlayPage() {
           onTimeout={() => apply(answerHex(duel, null))}
         />
       ) : null}
+      {duel.tradeAsk && duel.tradeAsk.picks[viewer] == null ? (() => {
+        const foeSide = (1 - viewer) as 0 | 1;
+        const foeHand = duel.players[foeSide];
+        const choose = (pick: string | null) => {
+          const first = answerTrade(duel, viewer, pick);
+          // Trận Test không có bên kia trả lời: bên kia chọn ngẫu nhiên.
+          apply(duel.mode === "ai" || duel.mode === "net" ? first : answerTrade(first, foeSide, null));
+        };
+        return (
+          <PickPanel
+            key={`trade:${duel.seq}`}
+            mine
+            title="Trao đổi"
+            sub="Chọn 1 lá trên tay đối thủ lấy về tay bạn. Đối thủ cũng chọn kín 1 lá của bạn."
+            cards={handPicks(foeHand).map((pick): PickCard => {
+              const at = Number(pick.slice(2));
+              if (pick.startsWith("r:")) {
+                const held = foeHand.reserve[at];
+                const card = held ? monsterCard(held.id) : undefined;
+                return { key: pick, face: held && card ? <CardFace monster={card} hand level={held.saved?.level ?? 1} live={reserveLive(held, card)} fake={held.fake} /> : null };
+              }
+              return { key: pick, face: <CardFace spellId={foeHand.hand[at] ?? ""} hand /> };
+            })}
+            note={(pick) => pickNote(foeHand.hand[Number(pick.slice(2))] ?? foeHand.reserve[Number(pick.slice(2))]?.id ?? "")}
+            onConfirm={(pick) => choose(pick)}
+            onTimeout={() => choose(null)}
+          />
+        );
+      })() : null}
       {duel.borrowAsk && (duel.borrowAsk.side === viewer || duel.mode === "net") ? (() => {
         const ask = duel.borrowAsk!;
         const deadName = monsterCard(ask.dead)?.name ?? "đồng minh";
@@ -12941,7 +12983,7 @@ function PlayPage() {
                             startRush(index);
                             return;
                           }
-                                              if (isWileCard(shownSpell.id) || isDragonCard(shownSpell.id) || shownSpell.id === REVIVE_CARD || shownSpell.id === PRISM_CARD || shownSpell.id === MEMORY_CARD || shownSpell.id === PHOENIX_CARD || shownSpell.id === EYE_CARD || shownSpell.id === HEX_CARD || shownSpell.id === SEAL_CARD || shownSpell.id === TWIN_CARD || shownSpell.id === VEIL_CARD || shownSpell.id === WITHER_CARD || shownSpell.id === ALTAR_CARD) {
+                                              if (isWileCard(shownSpell.id) || isDragonCard(shownSpell.id) || shownSpell.id === REVIVE_CARD || shownSpell.id === PRISM_CARD || shownSpell.id === MEMORY_CARD || shownSpell.id === PHOENIX_CARD || shownSpell.id === EYE_CARD || shownSpell.id === HEX_CARD || shownSpell.id === TRADE_CARD || shownSpell.id === SEAL_CARD || shownSpell.id === TWIN_CARD || shownSpell.id === VEIL_CARD || shownSpell.id === WITHER_CARD || shownSpell.id === ALTAR_CARD) {
                             setInspect(null);
                             startWileSpell(index);
                             return;
