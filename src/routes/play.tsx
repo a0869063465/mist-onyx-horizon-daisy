@@ -166,6 +166,9 @@ import {
   REVIVE_CARD,
   VEIL_CARD,
   veilReady,
+  ALTAR_CARD,
+  altarReady,
+  altarBlock,
   reboundReady,
   PRISM_CARD,
   MEMORY_CARD,
@@ -1574,6 +1577,7 @@ const ANSWER_SPELLS = new Set([
   FREE_WILE_CARDS.lash,
   REVIVE_CARD,
   VEIL_CARD,
+  ALTAR_CARD,
   PRISM_CARD,
   ...dragonAllForms(),
   DRAGON_TRANSFORM,
@@ -1628,6 +1632,8 @@ function spellCanAnswer(id: string, duel: Duel): boolean {
   if (id === REVIVE_CARD) return duel.hold?.priority !== undefined && reviveReady(duel, duel.hold.priority);
   // Màn che phù thuỷ (chủ game 07/12): phản ứng khi quái địch tấn công người chơi.
   if (id === VEIL_CARD) return duel.hold?.priority !== undefined && veilReady(duel, duel.hold.priority);
+  // Đền thờ của quỷ (chủ game 14/12): phản ứng khi đòn đơn mục tiêu của quái đối thủ nhắm bạn hoặc quái của bạn; không chọn mục tiêu.
+  if (id === ALTAR_CARD) return duel.hold?.priority !== undefined && altarReady(duel, duel.hold.priority);
   // Kính vạn hoa (chủ game 26/11): siêu tốc, dùng được trong chuỗi khi còn quái sao chép được hoặc Harpie Lady trong bộ.
   if (id === PRISM_CARD) return duel.hold?.priority !== undefined && prismPicks(duel, duel.hold.priority).length > 0;
   // Lá biến hình Long thần hoàn (siêu tốc): dùng được trong chuỗi lúc mình giữ quyền đáp, kể cả khi Long thần bị tấn công.
@@ -1738,7 +1744,7 @@ function slowUsable(id: string, duel: Duel, viewer: Side) {
   // Giải thoát linh hồn (chủ game 03/12): phép chậm, chỉ dùng được khi mộ đối thủ có quái thú.
   if (id === "giai-thoat-linh-hon") return releaseReady(duel, viewer);
   // Mũ ảo thuật (chủ game 11/12): chỉ phản ứng khi quái mình bị nhắm, lượt chính không sáng gậy phép.
-  if (id === HAT_CARD) return false;
+  if (id === HAT_CARD || id === ALTAR_CARD) return false;
   if (!SLOW_SPELLS.has(id)) return false;
   const open = canTargetFoe(duel);
   const foes = foeAlive(duel, viewer);
@@ -6107,6 +6113,15 @@ function PlayPage() {
       apply(castSpell(duel, index, null));
       return;
     }
+    if (id === ALTAR_CARD) {
+      const why = altarBlock(duel, viewer);
+      if (why) {
+        holdNotice(why);
+        return;
+      }
+      apply(castSpell(duel, index, null));
+      return;
+    }
     if (id === VEIL_CARD) {
       if (!veilReady(duel, viewer)) {
         holdNotice(duel.step === "respond" ? "Màn che phù thuỷ chỉ phát động khi quái địch tấn công bạn, cần đủ sao và ô trống, và Phù Thuỷ Áo Đen phải ở trên tay hoặc trong xấp bài." : "Màn che phù thuỷ chỉ dùng ở lượt chính khi Phù Thuỷ Áo Đen đang ở mộ.");
@@ -7554,7 +7569,7 @@ function PlayPage() {
         startRush(payload.index);
         return;
       }
-      if (isWileCard(payload.spellId) || isDragonCard(payload.spellId) || payload.spellId === REVIVE_CARD || payload.spellId === PRISM_CARD || payload.spellId === MEMORY_CARD || payload.spellId === PHOENIX_CARD || payload.spellId === EYE_CARD || payload.spellId === HEX_CARD || payload.spellId === SEAL_CARD || payload.spellId === VEIL_CARD || payload.spellId === WITHER_CARD) {
+      if (isWileCard(payload.spellId) || isDragonCard(payload.spellId) || payload.spellId === REVIVE_CARD || payload.spellId === PRISM_CARD || payload.spellId === MEMORY_CARD || payload.spellId === PHOENIX_CARD || payload.spellId === EYE_CARD || payload.spellId === HEX_CARD || payload.spellId === SEAL_CARD || payload.spellId === VEIL_CARD || payload.spellId === WITHER_CARD || payload.spellId === ALTAR_CARD) {
         if (hit?.closest(".hand")) return;
         startWileSpell(payload.index);
         return;
@@ -8235,7 +8250,7 @@ function PlayPage() {
                               startHoof(index);
                               return;
                             }
-                                                  if (isWileCard(id) || isDragonCard(id) || id === REVIVE_CARD || id === PRISM_CARD || id === MEMORY_CARD || id === PHOENIX_CARD || id === EYE_CARD || id === HEX_CARD || id === SEAL_CARD || id === VEIL_CARD || id === WITHER_CARD) {
+                                                  if (isWileCard(id) || isDragonCard(id) || id === REVIVE_CARD || id === PRISM_CARD || id === MEMORY_CARD || id === PHOENIX_CARD || id === EYE_CARD || id === HEX_CARD || id === SEAL_CARD || id === VEIL_CARD || id === WITHER_CARD || id === ALTAR_CARD) {
                               startWileSpell(index);
                               return;
                             }
@@ -12825,7 +12840,7 @@ function PlayPage() {
                             startRush(index);
                             return;
                           }
-                                              if (isWileCard(shownSpell.id) || isDragonCard(shownSpell.id) || shownSpell.id === REVIVE_CARD || shownSpell.id === PRISM_CARD || shownSpell.id === MEMORY_CARD || shownSpell.id === PHOENIX_CARD || shownSpell.id === EYE_CARD || shownSpell.id === HEX_CARD || shownSpell.id === SEAL_CARD || shownSpell.id === VEIL_CARD || shownSpell.id === WITHER_CARD) {
+                                              if (isWileCard(shownSpell.id) || isDragonCard(shownSpell.id) || shownSpell.id === REVIVE_CARD || shownSpell.id === PRISM_CARD || shownSpell.id === MEMORY_CARD || shownSpell.id === PHOENIX_CARD || shownSpell.id === EYE_CARD || shownSpell.id === HEX_CARD || shownSpell.id === SEAL_CARD || shownSpell.id === VEIL_CARD || shownSpell.id === WITHER_CARD || shownSpell.id === ALTAR_CARD) {
                             setInspect(null);
                             startWileSpell(index);
                             return;

@@ -991,6 +991,19 @@ export const MONSTERS: MonsterCard[] = [
 ];
 
 export const FORMS: MonsterCard[] = [
+  // Token Tế lễ của ác quỷ do Đền thờ của quỷ tạo (chủ game 14/12): 0/0/0, máu theo máu người chơi đối thủ. Tranh chờ chủ game.
+  {
+    "id": "te-le-cua-ac-quy",
+    "name": "Tế lễ của ác quỷ",
+    "stars": 1,
+    "gems": 0,
+    "skill": "",
+    "atk": 0,
+    "def": 0,
+    "mdef": 0,
+    "hp": 1,
+    "art": "te-le-cua-ac-quy"
+  },
   {
     "id": "chi-em-harpie",
     "name": "Chị em Harpie",
@@ -1759,6 +1772,14 @@ export const SPELLS: SpellCard[] = [
     "gems": 1,
     "effect": "Tiêu diệt ngay 1 quái thú đang bị thương hoặc gây vĩnh viễn 1 sát thương chuẩn mỗi lượt (gấp đôi khi ở lượt đối thủ) lên quái thú đó.",
     "picture": "spell:mui-mau-phep"
+  },
+  // Đền thờ của quỷ (chủ game 14/12): chữ lá = chữ chủ game (sửa chính tả "đơn"). Tranh chủ game gửi sau.
+  {
+    "id": "den-tho-cua-quy",
+    "name": "Đền thờ của quỷ",
+    "gems": 0,
+    "effect": "Khi bị nhắm đến bởi 1 đòn gây sát thương đơn mục tiêu của đối thủ. Tiêu hao số máu bằng với số sát thương đó để kích hoạt.\nThay đổi hướng đòn đó vào 1 token có máu bằng với số máu hiện tại của đối thủ.\nLưu ý: Token Tế lễ chỉ bị tác động bởi đối thủ, sau hàng chờ đó nó sẽ trở lại token bình thường với 1 máu.",
+    "picture": "spell:den-tho-cua-quy"
   }
 ];
 
