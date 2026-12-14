@@ -88,7 +88,15 @@ Khi ta lao lên tấn công, mỗi stack cho ta +1 công, rồi ta mất hết s
 - Triệu hồi bằng Hút, Kích điện, Phát điện cũng tính để cho stack.
 
 ## CÒN CHỜ CHỦ GAME
-1. ĐÃ CHỐT (chủ game 14/12): không có lá môi trường nào đè nhau; Từ trường tự trang bị, không phải lá mua. Điều kiện: bộ bài có đủ 3 lá nam châm (Alpha, Beta, Gramma), và Từ trường chỉ hiện khi trong mộ có nam châm (hết nam châm trong mộ thì ẩn). Tác dụng: mỗi lượt chung 1 lần, 1 mana, mộ lên tay 1 nam châm. ĐÃ CHỐT theo đề xuất (14/12): luật tự trang bị chỉ áp cho Từ trường (môi trường cũ giữ nguyên); Từ trường bị Địa ngục lửa (`envMute`) vô hiệu như môi trường khác; Đẩy KHÔNG tác dụng lên quái địch; Xung ngược dùng 1 lần mỗi lần Beta lên sân; Beta giữ 4 mục chữ.
+1. ĐÃ CHỐT (chủ game 14/12): không có lá môi trường nào đè nhau; Từ trường tự trang bị, không phải lá mua. Điều kiện: bộ bài có đủ 3 lá nam châm (Alpha, Beta, Gramma), và Từ trường chỉ hiện khi trong mộ có nam châm (hết nam châm trong mộ thì ẩn). Tác dụng: mỗi lượt chung 1 lần, 1 mana, mộ lên tay 1 nam châm. ĐÃ CHỐT theo đề xuất (14/12): tự trang bị là cơ chế ĐÃ CÓ (Cổng không gian GX-01, `GATE_CARD` trong catalog), tương lai còn Vùng sương mù (cho quái ẩn) và nhiều môi trường cho quái khác; Từ trường làm theo đúng form GX-01, chỉ kích khi đủ NGHIÊM NGẶT mọi điều kiện, thiếu một là không lên; Từ trường bị Địa ngục lửa (`envMute`) vô hiệu như môi trường khác; Đẩy KHÔNG tác dụng lên quái địch; Xung ngược dùng 1 lần mỗi lần Beta lên sân; Beta giữ 4 mục chữ.
 2. Đẩy có tác dụng lên quái địch không (đề xuất: không).
 3. Xung ngược "1 lần" tính theo gì (đề xuất: mỗi lần Beta lên sân).
 4. Beta có 4 mục (Đẩy, Phát điện, Xung ngược, Điện lưu): có quá nhiều chữ không?
+
+
+## Chữ Từ trường (theo form GX-01, CHỜ chủ game duyệt, chưa vào catalog)
+Từ trường
+Tự đưa lên sân, khi bộ bài của bạn có đủ Alpha, Beta, Gramma và trong mộ có nam châm,
+Hồi từ: Mỗi lượt chung 1 lần, tốn 1 mana, chọn 1 nam châm trong mộ đưa lên tay.
+
+Lưu ý khi làm code (Opus): lá môi trường ngoài bộ như `GATE_CARD`, ô riêng như `Player.gate`, không vào kho/gói/album/bộ bài; điều kiện kiểm mỗi khi mộ đổi (ẩn khi mộ hết nam châm).
