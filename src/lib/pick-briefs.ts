@@ -25,6 +25,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "hac-thuat-cong-kich": ["{act|Khắc} {spell|ấn chú} lên {foe|1 quái thú địch}", "Và {act|dùng} {spell|Quả cầu bóng tối} của {ally|1 Phù Thuỷ Áo Đen} lên đúng quái thú đó"], // Claude viết 12/12, chờ duyệt
   "linh-the": ["{act|Dùng} linh hồn {ally|1 quái thú đồng minh}, {act|gây} 5 sát thương chuẩn lên {foe|1 quái thú địch}"], // chủ game đã duyệt 08/12
   "giao-keo-voi-ac-quy": ["{act|Hy sinh} 1 {ally|quái thú đồng minh} để {act|rút} 2 lá bài"], // Claude đề xuất 08/12, chủ game đã duyệt 08/12.
+  "bao-mon-sinh-menh": ["{blood|Bỏ} 1 lá bài trên tay để đưa lá này lên {place|sân như tường thành}", "Mỗi lượt của {foe|đối thủ} lá đếm thêm 1, khi số đếm bằng hoặc lớn hơn số lá trên tay {foe|đối thủ}, {foe|đối thủ} {blood|bỏ} toàn bộ bài trên tay"], // Claude đề xuất 14/12, CHỜ duyệt.
   "bay-thu": ["{act|Tiêu diệt} quái thú địch máu dưới 4 khi nó {act|được triệu hồi} hoặc {act|tấn công}"],
   "hop-ma-thuat": ["{act|Hoán đổi} vị trí quái thú đồng minh bị nhắm với {foe|1 quái thú địch} đến hết lượt"],
   "suoi-nguon-sinh-menh": ["{act|Hồi} {sheet-hp|1 máu} và {act|tăng} {sheet-hp|2 máu tối đa} cho {ally|1 đồng minh}"],
