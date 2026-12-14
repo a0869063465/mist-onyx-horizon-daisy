@@ -16691,3 +16691,8 @@ html[data-flatfx] .star-blast { mix-blend-mode: screen; }
 
 .sk3d.is-rim-passive { --ring: #b45cff; --deep: #2a0d4a; --tone: #9a5fe0; }
 .sk3d.is-rim-half { --ring: #8a8fd8; --deep: #1c1a3a; --tone: #7a8ad8; }
+
+.mag-pick { display: flex; flex-direction: column; align-items: center; gap: 0.2em; }
+.mag-pick small { font-size: 0.7em; color: #cfe8ff; text-align: center; }
+.env-card.is-magnet { opacity: 0.75; }
+.env-card.is-magnet.is-ready { opacity: 1; box-shadow: 0 0 0 2px #7fd1ff, 0 0 0.9rem #7fd1ff; animation: react-breathe 1.2s ease-in-out infinite; }

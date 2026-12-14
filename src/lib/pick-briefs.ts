@@ -93,6 +93,9 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "robot-mini": ["{act|Lấy} 1 quái trong bộ bài của bạn lên tay", "Nếu chọn Long thần hoàn thì hồi 1 mana và thêm 1 mana mộ", "{act|Lắp ghép} với Long thần hoàn để {act|cường hoá} cho nó"],
   "te-giac-be-con": ["{act|Tiến hoá} sau khi ra đòn đủ"],
   // Slime hồi sinh 08/12: Claude viết, CHỜ chủ game duyệt.
+  "chien-binh-nam-cham-alpha": ["{act|Hút} hoặc {act|Đẩy} 1 chiến binh nam châm khác loại giữa bộ, mộ, tay và sân; Điện lưu tăng công"],
+  "chien-binh-nam-cham-beta": ["{act|Đẩy} chiến binh nam châm khác loại; rời sân thì {act|tạo} Alpha hoặc Gramma vào bộ bài; Điện lưu tăng thủ và phản đòn"],
+  "chien-binh-nam-cham-gramma": ["{act|Đảo cực} Hút hoặc Đẩy khi triệu hồi, {act|Kích điện} kích lại Khi triệu hồi của 1 nam châm đồng minh; Điện lưu tăng phép"],
   "slime-hoi-sinh": ["{act|Tự chặn thay} cho mọi mục tiêu, {act|hồi sinh} khi chết, trả mana duy trì mỗi đầu lượt"],
   "phu-thuy-ti-hon": ["{act|Gây} sát thương phép lên {foe|kẻ địch} hoặc người chơi"],
   "sau-non": ["{act|Hoá kén} và {act|tiến hoá} thành Ngài"],

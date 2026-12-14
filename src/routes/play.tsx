@@ -33,7 +33,7 @@ import { Medal } from "@/components/game/medal";
 import { OracleOrb } from "@/components/game/oracle-orb";
 import { HintCard } from "@/components/game/hint-card";
 import { countHint } from "@/lib/hints";
-import { HORN_SKILL, pileStars, pactReady, pactSpells, signPact, truLanded, catapultDamage, WIND, answerFog, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks } from "@/lib/duel";
+import { HORN_SKILL, pileStars, pactReady, pactSpells, signPact, truLanded, catapultDamage, WIND, answerFog, MAG_ALPHA, MAGNET_FIELD_NAME, magnetShown, magnetFieldReady, magnetFieldPicks, useMagnetField, fluxStacks, isMagnet, magnetPicking, magnetChoices, answerMagnet, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks } from "@/lib/duel";
 
 /** Mana trong mộ cần cộng dồn để có đủ n sao (mốc 1, 3, 5, 7). */
 const starPrice = (n: number) => STAR_COST.slice(0, n).reduce((a, b) => a + b, 0);
@@ -2124,7 +2124,7 @@ function tideCost(index: 0 | 1) {
 }
 
 function allySkill(id: string) {
-  return id === "yeu-tinh-chuc-phuc" || id === "thien-than-be-nho" || id === "robot-mini" || id === "vua-suong-mu";
+  return id === "yeu-tinh-chuc-phuc" || id === "thien-than-be-nho" || id === "robot-mini" || id === "vua-suong-mu" || id === "chien-binh-nam-cham-gramma";
 }
 
 function witchAllyMark(duel: Duel, casterUid: string, mon: FieldMon) {
@@ -2467,6 +2467,7 @@ function PlayPage() {
   const [handPick, setHandPick] = useState<{ pile: "reserve" | "spell"; index: number; id: string } | null>(null);
   /** Bấm 1 lần lá quái trên tay: hàng nút (menu) rồi 2 mũi tên chọn hàng (rows). */
   const [pickStage, setPickStage] = useState<"menu" | "rows">("menu");
+  const [magnetPick, setMagnetPick] = useState(false);
   useEffect(() => setPickStage("menu"), [handPick]);
   const lastTap = useRef<{ pile: "reserve" | "spell"; index: number; at: number } | null>(null);
   // `slot` null: chosen from the Hiến tế button, the row arrows choose where it lands; a drop on a slot keeps that slot.
@@ -3397,7 +3398,7 @@ function PlayPage() {
     const aiParley = Boolean(duel.parley && duel.step === "main" && parleyPicker(duel) === 1);
     // Harpie Lady (Giảo hoạt, tiến hoá): máy trả lời câu của nó; câu của người chơi thì máy chờ.
     const birdSide = duel.birdAsk ? (duel.birdAsk.side ?? (duel.players[1].field.some((mon) => mon?.uid === duel.birdAsk?.uid) ? 1 : 0)) : null;
-    const askSide = sanganPicking(duel)?.side ?? duel.trimAsk?.[0]?.side ?? duel.wileAsk?.[0]?.side ?? duel.dragonAsk?.[0]?.side ?? duel.rescueAsk?.[0]?.side ?? duel.hexAsk?.side ?? duel.fogAsk?.side ?? birdSide ?? duel.rhinoAsk?.side ?? null;
+    const askSide = sanganPicking(duel)?.side ?? duel.trimAsk?.[0]?.side ?? duel.wileAsk?.[0]?.side ?? duel.dragonAsk?.[0]?.side ?? duel.rescueAsk?.[0]?.side ?? duel.hexAsk?.side ?? duel.fogAsk?.side ?? duel.magnetAsk?.[0]?.side ?? birdSide ?? duel.rhinoAsk?.side ?? null;
     if (askSide === 0) return;
     const aiAsk = askSide === 1;
     if (!aiResponds && !aiMain && !aiParley && !aiAsk) return;
@@ -10215,6 +10216,28 @@ function PlayPage() {
           />
         );
       })() : null}
+      {(() => {
+        const ask = magnetPicking(duel);
+        if (!ask || !(ask.side === viewer || duel.mode === "net")) return null;
+        const choices = magnetChoices(duel);
+        const skill = ask.kind === "store" ? "Tích trữ điện" : ask.kind === "push" ? "Đẩy" : ask.kind === "pull" ? "Hút" : ask.kind === "flip" ? "Điện lưu" : "Đảo cực";
+        const zoneName: Record<string, string> = { r: "trên tay", d: "trong bộ bài", g: "trong mộ", f: "trên sân", n: "tạo mới vào bộ bài" };
+        return (
+          <PickPanel
+            key={`magnet:${duel.seq}:${ask.from}`}
+            mine={ask.side === viewer}
+            title={skill}
+            sub={ask.kind === "store" ? "Chọn Alpha hoặc Gramma, tạo 1 lá đó vào bộ bài" : "Chọn 1 chiến binh nam châm khác loại"}
+            cards={choices.flatMap((one): PickCard[] => {
+              const card = monsterCard(one.id);
+              return card ? [{ key: one.code, face: <div className="mag-pick"><CardFace monster={card} hand /><small>{`${one.verb === "push" ? "Đẩy" : one.verb === "store" ? "Tạo" : "Hút"} ${zoneName[one.zone] ?? ""}`}</small></div> }] : [];
+            })}
+            note={(pick) => pickNote(choices.find((one) => one.code === pick)?.id ?? "")}
+            onConfirm={(pick) => apply(answerMagnet(duel, pick, null))}
+            onTimeout={() => apply(answerMagnet(duel, null, null))}
+          />
+        );
+      })()}
       {rescueAsk && (rescueAsk.side === viewer || duel.mode === "net") ? (
         <PickPanel
           key={`rescue:${rescueAsk.uid}`}
@@ -10391,6 +10414,47 @@ function PlayPage() {
             </button>
           );
         })}
+        {/* Từ trường (chiến binh nam châm, chủ game 14/12): ô môi trường thứ hai cạnh ô môi trường; bấm lúc sáng thì Hút 1 nam châm từ mộ lên tay. */}
+        {([{ side: viewer, spot: board.env, mine: true }, { side: otherSide, spot: board.envFoe, mine: false }] as const).map(({ side, spot, mine }) => {
+          const owner = duel.players[side];
+          if (spot.hidden || !magnetShown(owner)) return null;
+          const ready = mine && magnetFieldReady(duel, side);
+          return (
+            <button
+              key={`mag-${side}`}
+              type="button"
+              className={`env-card is-magnet${ready ? " is-ready" : ""}`}
+              style={{ left: `${spot.x}%`, top: `${spot.y + (mine ? -1 : 1) * spot.height * 1.08}%`, width: `${spot.width}%`, height: `${spot.height}%` }}
+              onClick={() => {
+                if (ready) {
+                  const picks = magnetFieldPicks(duel, side);
+                  if (picks.length <= 1) apply(useMagnetField(duel, side, picks[0] ?? null));
+                  else setMagnetPick(true);
+                } else setInspect({ pile: "env", id: MAG_ALPHA });
+              }}
+            >
+              <img src={artSrc(MAG_ALPHA)} alt="" draggable={false} />
+              <span style={{ fontSize: `calc(${spot.size} * var(--cqmin))` }}>{MAGNET_FIELD_NAME}</span>
+              {owner.envMute ? <CountBadge icon="fire-ring" parts={[{ text: String(owner.envMute), tone: "red" }]} style={{ left: "50%", top: "50%", fontSize: `calc(${spot.size} * 1.5 * var(--cqmin))` }} /> : null}
+            </button>
+          );
+        })}
+        {magnetPick && magnetFieldReady(duel, viewer) ? (
+          <PickPanel
+            key={`magfield:${duel.seq}`}
+            mine
+            title={MAGNET_FIELD_NAME}
+            sub="Chọn 1 chiến binh nam châm trong mộ để Hút lên tay (1 mana)"
+            cards={magnetFieldPicks(duel, viewer).flatMap((index): PickCard[] => {
+              const card = monsterCard(duel.players[viewer].spent?.[index] ?? "");
+              return card ? [{ key: String(index), face: <CardFace monster={card} hand /> }] : [];
+            })}
+            note={(pick) => pickNote(duel.players[viewer].spent?.[Number(pick)] ?? "")}
+            onConfirm={(pick) => { setMagnetPick(false); apply(useMagnetField(duel, viewer, Number(pick))); }}
+            onTimeout={() => setMagnetPick(false)}
+            onCancel={() => setMagnetPick(false)}
+          />
+        ) : null}
         {markId ? (
           <AimMark
             bare={Boolean(swapAsk)}
@@ -13590,6 +13654,8 @@ function fieldCount(mon: FieldMon, allies: Array<FieldMon | null>): number | str
         ? mon.coat?.length ?? ""
       : mon.cardId === "te-giac-be-con"
         ? rhinoProgress(mon) ?? ""
+      : isMagnet(mon.cardId)
+        ? fluxStacks(mon) || ""
       : mon.cardId === "ken-ngai"
         ? mon.level ?? 0
         : mon.cardId === "con-thinh-no-cua-hai-vuong"
@@ -13621,6 +13687,10 @@ const COUNT_ICON: Record<string, string> = {
   "chien-binh-rong": "scale-mail",
   "nu-chua-dieu-nhan-hoan-my": "spiked-shell",
   "hiep-si-huyen-bi": "magic-shield",
+  // Chiến binh nam châm (14/12): số stack Điện lưu, icon TẠM dùng lại.
+  "chien-binh-nam-cham-alpha": "magic-shield",
+  "chien-binh-nam-cham-beta": "magic-shield",
+  "chien-binh-nam-cham-gramma": "magic-shield",
 };
 
 /** Màu số đếm: trắng là lượt bình thường; Gã hề hồng khi đủ thi triển, đỏ khi đã mạnh hơn lần sau; Kén hồng khi đủ lượt
