@@ -1456,6 +1456,12 @@ export const PENDING_NOTES: string[] = [
   "Hiệp sĩ của vua và Hiệp sĩ của hậu có Lời thề: lần đầu dùng skill thì gọi hiệp sĩ kia lên tay, đã có thì rút 1 lá bài.",
   "Lá phép mới Kiếm phong ấn thẻ bài (ngoài giao tranh, 0 mana): xé 1 lá bài ngẫu nhiên trên tay đối thủ.",
   "Thêm lá phép Bào mòn sinh mệnh. Bỏ 1 lá bài trên tay để đưa lá này lên sân như tường thành. Mỗi lượt của đối thủ nó đếm thêm 1, khi số đếm bằng hoặc lớn hơn số lá trên tay đối thủ thì đối thủ bỏ toàn bộ bài trên tay. Thần gió và Pháo kích đều nhắm được lá này.",
+  "Thêm phép Đền thờ của quỷ. Khi đòn gây sát thương đơn mục tiêu của đối thủ nhắm bạn hoặc quái của bạn, tiêu hao máu bằng sát thương đó để đổi hướng đòn vào token Tế lễ của ác quỷ, có máu bằng máu hiện tại của đối thủ. Token bị hạ thì đối thủ thua.",
+  "Lá phép mới Mượn xác hoàn hồn: khi 1 đồng minh hy sinh, mượn máu cơ bản của nó để đưa 1 quái thú khác từ mộ trở về, không có phòng ngự; lá án ngữ như tường thành, bị phá thì quái đó cũng chết.",
+  "Thêm 3 quái thú 2 sao: Chiến binh nam châm Alpha, Chiến binh nam châm Beta và Chiến binh nam châm Gramma. Triệu hồi chúng để Hút, Đẩy và tích stack Điện lưu.",
+  "Mộ có chiến binh nam châm thì xuất hiện môi trường Từ trường: mỗi lượt chung tốn 1 mana để Hút 1 chiến binh nam châm từ mộ lên tay, dùng được cả lượt đối thủ khi tới lượt đáp.",
+  // ===== MỐC THƯ B.0.1: từ dòng dưới trở đi mới tính vào thư cập nhật (12 dòng một thư, xem AGENTS.project.md). Dòng phía trên chỉ dành cho trang ẩn /watch, tạm giữ. =====
+  "Quái mới Vua huyễn thú Gazelle (2 sao, 1 mana): bị nhắm gây sát thương thì tự tiêu hao 1 mana dịch chuyển né đòn, rồi ra đòn lên quái thú địch mạnh nhất trên sân.",
   "Thêm Ma pháp nhân đôi: skill hoặc phép kế tiếp của bạn thi triển thành công thì được thi triển thêm 1 lần nữa, chọn mục tiêu mới và không tốn mana. Không thi triển thêm được hoặc lần đầu bị chặn thì rút 1 lá bài.",
 ];
 

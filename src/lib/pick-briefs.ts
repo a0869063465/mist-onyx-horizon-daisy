@@ -24,6 +24,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "mua-ma-thuat": ["{act|Giải trừ} mọi trạng thái bất lợi và {act|hồi} {sheet-hp|3 máu} cho tất cả đồng minh", "{act|Gây} {mute|ẩm} cho tất cả {foe|kẻ địch}"],
   "hac-thuat-cong-kich": ["{act|Khắc} {spell|ấn chú} lên {foe|1 quái thú địch}", "Và {act|dùng} {spell|Quả cầu bóng tối} của {ally|1 Phù Thuỷ Áo Đen} lên đúng quái thú đó"], // Claude viết 12/12, chờ duyệt
   "linh-the": ["{act|Dùng} linh hồn {ally|1 quái thú đồng minh}, {act|gây} 5 sát thương chuẩn lên {foe|1 quái thú địch}"], // chủ game đã duyệt 08/12
+  "muon-xac-hoan-hon": ["Khi 1 {ally|quái thú đồng minh} hy sinh, {act|đưa} 1 {mon|quái thú} khác từ mộ trở về với máu cơ bản của đồng minh đó, không có phòng ngự"], // Claude đề xuất 14/12, chờ duyệt
   "giao-keo-voi-ac-quy": ["{act|Hy sinh} 1 {ally|quái thú đồng minh} để {act|rút} 2 lá bài"], // Claude đề xuất 08/12, chủ game đã duyệt 08/12.
   "bao-mon-sinh-menh": ["{blood|Bỏ} 1 lá bài trên tay để đưa lá này lên {place|sân như tường thành}", "Mỗi lượt của {foe|đối thủ} lá đếm thêm 1, khi số đếm bằng hoặc lớn hơn số lá trên tay {foe|đối thủ}, {foe|đối thủ} {blood|bỏ} toàn bộ bài trên tay"], // Claude đề xuất 14/12, CHỜ duyệt.
   "bay-thu": ["{act|Tiêu diệt} quái thú địch máu dưới 4 khi nó {act|được triệu hồi} hoặc {act|tấn công}"],
@@ -67,6 +68,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "bao-ho": ["{act|Ban khiên phép} cho {ally|1 đồng minh}"],
   "dau-an-phuong-hoang": ["{act|Rút} {ally|1 quái thú mạnh nhất bộ bài} dưới dạng Tan rã"],
   // Ống ma pháp: Claude đề xuất 08/12, chủ game đã duyệt 08/12.
+  "den-tho-cua-quy": ["{blood|Tiêu hao máu} bằng sát thương của đòn, {act|đổi hướng} đòn đó vào {foe|token có máu bằng máu hiện tại của đối thủ}"], // Claude đề xuất 14/12, chủ game ĐÃ DUYỆT 14/12
   "ong-ma-phap": ["{act|Đổi hướng} skill sát thương đơn mục tiêu đang nhắm về phía bạn sang {foe|1 mục tiêu ở phía đối phương}"], // Claude đề xuất 11/12, chờ duyệt
   // Mùi máu: Claude đề xuất 08/12, chủ game đã duyệt 08/12.
   "mui-mau-phep": ["{act|Tiêu diệt} {foe|1 quái thú địch} đang bị thương, hoặc {act|gây} sát thương chuẩn mỗi lượt lên nó"],
@@ -96,7 +98,11 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "robot-mini": ["{act|Lấy} 1 quái trong bộ bài của bạn lên tay", "Nếu chọn Long thần hoàn thì hồi 1 mana và thêm 1 mana mộ", "{act|Lắp ghép} với Long thần hoàn để {act|cường hoá} cho nó"],
   "te-giac-be-con": ["{act|Tiến hoá} sau khi ra đòn đủ"],
   // Slime hồi sinh 08/12: Claude viết, CHỜ chủ game duyệt.
+  "chien-binh-nam-cham-alpha": ["{act|Hút} hoặc {act|Đẩy} 1 chiến binh nam châm khác loại giữa bộ, mộ, tay và sân; Điện lưu tăng công"],
+  "chien-binh-nam-cham-beta": ["{act|Đẩy} chiến binh nam châm khác loại; rời sân thì {act|tạo} Alpha hoặc Gramma vào bộ bài; Điện lưu tăng thủ và phản đòn"],
+  "chien-binh-nam-cham-gramma": ["{act|Đảo cực} Hút hoặc Đẩy khi triệu hồi, {act|Kích điện} kích lại Khi triệu hồi của 1 nam châm đồng minh; Điện lưu tăng phép"],
   "slime-hoi-sinh": ["{act|Tự chặn thay} cho mọi mục tiêu, {act|hồi sinh} khi chết, trả mana duy trì mỗi đầu lượt"],
+  "vua-huyen-thu-gazelle": ["Bị nhắm gây sát thương thì tốn 1 mana {act|dịch chuyển né đòn}, rồi {act|ra đòn} lên quái địch mạnh nhất"],
   "phu-thuy-ti-hon": ["{act|Gây} sát thương phép lên {foe|kẻ địch} hoặc người chơi"],
   "sau-non": ["{act|Hoá kén} và {act|tiến hoá} thành Ngài"],
   "trai-tim-hai-long": ["{act|Gây} sát thương đơn/ diện rộng", "{act|Chặn} ô của {foe|đối phương} khi hạ gục"],
