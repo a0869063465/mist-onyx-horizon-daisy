@@ -698,6 +698,19 @@ export const MONSTERS: MonsterCard[] = [
     "since": "2026-12-09"
   },
   {
+    "id": "vua-huyen-thu-gazelle",
+    "name": "Vua huyễn thú Gazelle",
+    "stars": 2,
+    "gems": 1,
+    "skill": "__**Băng rừng**__\nMỗi khi ta bị nhắm làm mục tiêu gây sát thương, tự tiêu hao 1 mana để dịch chuyển né đòn.\nSau khi dịch chuyển, ta ra đòn lên quái thú địch mạnh nhất.\n__Lưu ý:__ Nếu là đòn đánh tay, ưu tiên dịch chuyển ra hàng trước. Nếu là skill và phép ưu tiên về hàng sau.",
+    "atk": 5,
+    "def": 0,
+    "mdef": 0,
+    "hp": 3,
+    "art": "vua-huyen-thu-gazelle",
+    "since": "2026-12-14"
+  },
+  {
     "id": "giap-thu-dia-loi",
     "name": "Giáp thú địa lôi",
     "stars": 2,
@@ -987,6 +1000,45 @@ export const MONSTERS: MonsterCard[] = [
     "hp": 1,
     "art": "slime-hoi-sinh",
     "since": "2026-12-08"
+  },
+  {
+    "id": "chien-binh-nam-cham-alpha",
+    "name": "Chiến binh nam châm Alpha",
+    "stars": 2,
+    "gems": 1,
+    "skill": "__**Hút**__\nKhi ta được triệu hồi, chọn 1 chiến binh nam châm khác loại.\nỞ bộ hoặc mộ thì đưa lên tay.\nỞ tay thì triệu hồi xuống sân.\n\n__**Đẩy**__\nChọn 1 chiến binh nam châm khác loại.\nỞ sân thì về tay.\nỞ tay hoặc trong bộ thì xuống mộ.\n\n__**Điện lưu**__\nMỗi loại chiến binh nam châm được triệu hồi cho 1 stack. Lúc lao lên tấn công, mỗi stack cho +1 công, mất hết stack sau khi ra đòn.",
+    "atk": 3,
+    "def": 1,
+    "mdef": 0,
+    "hp": 3,
+    "art": "chien-binh-nam-cham-alpha",
+    "since": "2026-12-14"
+  },
+  {
+    "id": "chien-binh-nam-cham-beta",
+    "name": "Chiến binh nam châm Beta",
+    "stars": 2,
+    "gems": 1,
+    "skill": "__**Đẩy**__\nKhi ta được triệu hồi, chọn 1 chiến binh nam châm khác loại.\nỞ sân thì về tay.\nỞ tay hoặc trong bộ thì xuống mộ.\n\n__**Tích trữ điện**__\nKhi ta rời sân, chọn Alpha hoặc Gramma, tạo 1 lá đó vào bộ bài. Lá được tạo cũng có Tích trữ điện.\n\n__**Điện lưu**__\nMỗi loại chiến binh nam châm được triệu hồi cho 1 stack. Lúc lao ra chặn, mỗi stack cho +1 thủ và +1 thủ phép, phần phòng ngự dư so với sát thương của đòn đó nhân đôi thành sát thương lên kẻ tấn công, rồi mất hết stack.",
+    "atk": 1,
+    "def": 2,
+    "mdef": 2,
+    "hp": 4,
+    "art": "chien-binh-nam-cham-beta",
+    "since": "2026-12-14"
+  },
+  {
+    "id": "chien-binh-nam-cham-gramma",
+    "name": "Chiến binh nam châm Gramma",
+    "stars": 2,
+    "gems": 1,
+    "skill": "__**Đảo cực**__\nKhi ta được triệu hồi, chọn Hút hoặc Đẩy, dùng lên 1 chiến binh nam châm khác loại.\n\n__**Kích điện**__\nChọn 1 chiến binh nam châm đồng minh khác loại trên sân, kích lại hiệu ứng Khi triệu hồi của nó.\n\n__**Điện lưu**__\nMỗi loại chiến binh nam châm được triệu hồi cho 1 stack. Lúc lao lên tấn công, mỗi stack cho +1 công, mất hết stack sau khi ra đòn.\n\nLưu ý: Hút và Đẩy giống Alpha.",
+    "atk": 3,
+    "def": 0,
+    "mdef": 1,
+    "hp": 3,
+    "art": "chien-binh-nam-cham-gramma",
+    "since": "2026-12-14"
   }
 ];
 
@@ -1661,6 +1713,13 @@ export const SPELLS: SpellCard[] = [
     "picture": "spell:giai-thoat-linh-hon"
   },
   {
+    "id": "muon-xac-hoan-hon",
+    "name": "Mượn xác hoàn hồn",
+    "gems": 1,
+    "effect": "Phép phản ứng 1 mana\nKhi 1 đồng minh hy sinh, mượn đúng số máu cơ bản của đồng minh đó để đưa 1 quái thú từ mộ trở về.\nTuy nhiên quái thú đó sẽ không có sức phòng ngự.\nLưu ý: lá bài này sẽ án ngữ trên sân như tường thành, tồn tại song song với quái thú đó.",
+    "picture": "spell:muon-xac-hoan-hon"
+  },
+  {
     "id": "tay-nao",
     "name": "Tẩy não",
     "gems": 1,
@@ -1680,6 +1739,13 @@ export const SPELLS: SpellCard[] = [
     "gems": 0,
     "effect": "Cả 2 bên lộ diện tất cả tay, mỗi bên lựa chọn lấy 1 lá bài trên tay đối phương.\nSau đó bạn được rút 1 lá bài.",
     "picture": "spell:trao-doi"
+  },
+  {
+    "id": "ma-phap-nhan-doi",
+    "name": "Ma pháp nhân đôi",
+    "gems": 0,
+    "effect": "Sau khi thi triển skill hoặc phép kế tiếp thành công sẽ cho phép thi triển nó thêm 1 lần nữa, nếu được phép.\nKhông thì rút 1 lá bài.",
+    "picture": "spell:ma-phap-nhan-doi"
   },
   {
     "id": "kiem-phong-an-the-bai",

@@ -166,10 +166,40 @@ function lines(at: SkillAt): string[] {
         : name === "Tích điện"
           ? ["Mỗi lượt tăng 1 công, quái đánh tay vào nó bị giật điện phép", "Đủ 5 công thì phóng 5 sát thương phép khắp quái địch"]
           : [];
+    // Dòng tóm tắt chiến binh nam châm: Claude viết, CHỜ chủ game duyệt (14/12).
+    case "chien-binh-nam-cham-alpha":
+      return name === "Hút"
+        ? ["Khi triệu hồi, chọn 1 chiến binh nam châm khác loại", "Ở bộ hoặc mộ thì đưa lên tay, ở tay thì triệu hồi xuống sân"]
+        : name === "Đẩy"
+          ? ["Chọn 1 chiến binh nam châm khác loại", "Ở sân thì về tay, ở tay hoặc bộ thì xuống mộ"]
+          : name === "Điện lưu"
+            ? ["Mỗi loại chiến binh nam châm được triệu hồi cho 1 stack", "Mỗi stack tăng công cho đòn đánh kế, dùng xong mất hết stack"]
+            : [];
+    case "chien-binh-nam-cham-beta":
+      return name === "Đẩy"
+        ? ["Khi triệu hồi, chọn 1 chiến binh nam châm khác loại", "Ở sân thì về tay, ở tay hoặc bộ thì xuống mộ"]
+        : name === "Tích trữ điện"
+          ? ["Khi rời sân, chọn Alpha hoặc Gramma, tạo 1 lá đó vào bộ bài", "Lá được tạo cũng có Tích trữ điện"]
+          : name === "Điện lưu"
+            ? ["Mỗi stack cho thêm thủ và thủ phép lúc lao ra chặn", "Phần phòng ngự dư so với sát thương của đòn nhân đôi thành sát thương lên kẻ tấn công"]
+            : [];
+    case "chien-binh-nam-cham-gramma":
+      return name === "Đảo cực"
+        ? ["Khi triệu hồi, chọn Hút hoặc Đẩy, dùng lên 1 chiến binh nam châm khác loại"]
+        : name === "Kích điện"
+          ? ["Chọn 1 chiến binh nam châm đồng minh khác loại trên sân", "Kích lại hiệu ứng Khi triệu hồi của nó"]
+          : name === "Điện lưu"
+            ? ["Mỗi loại chiến binh nam châm được triệu hồi cho 1 stack", "Mỗi stack tăng sát thương phép của đòn đánh kế"]
+            : [];
     // Dòng tóm tắt Slime hồi sinh: Claude viết, CHỜ chủ game duyệt (08/12).
     case "slime-hoi-sinh":
       return name === "Thế mạng"
         ? ["Tự lao ra chặn thay cho bất kỳ mục tiêu nào bị nhắm, kể cả quái hàng trước", "Chết thì hồi sinh tại ô cũ với chỉ số gốc", "Mỗi đầu lượt của chủ, trả mana bằng số lần đã hồi sinh để ở lại sân"]
+        : [];
+    // Dòng tóm tắt Vua huyễn thú Gazelle: Claude viết, CHỜ chủ game duyệt (14/12).
+    case "vua-huyen-thu-gazelle":
+      return name === "Băng rừng"
+        ? ["Bị nhắm gây sát thương thì tốn 1 mana để dịch chuyển né đòn", "Sau khi dịch chuyển, ra đòn lên quái thú địch mạnh nhất"]
         : [];
     // Dòng tóm tắt Tê giáp phi thú: Claude viết, CHỜ chủ game duyệt (04/12).
     case "te-giap-phi-thu":
@@ -400,10 +430,15 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "linh-the":
         // Chủ game đã duyệt 08/12.
         return ["Dùng linh hồn của 1 quái thú đồng minh", "Gây 5 sát thương chuẩn lên 1 quái thú địch"];
+      case "ma-phap-nhan-doi":
+        return ["Skill hoặc phép kế tiếp của bạn thi triển thành công thì được thi triển thêm 1 lần nữa", "Không thi triển thêm được thì rút 1 lá bài"]; // Claude viết 14/12, chờ duyệt
       case "bao-mon-sinh-menh":
         return ["Bỏ 1 lá bài trên tay để đưa lá này lên sân như tường thành", "Mỗi lượt của đối thủ, lá này đếm thêm 1", "Khi số đếm bằng hoặc lớn hơn số lá trên tay đối thủ, bắt đối thủ bỏ toàn bộ bài trên tay"]; // Claude đề xuất 14/12, CHỜ duyệt.
       case "giao-keo-voi-ac-quy":
         return ["Hy sinh 1 quái thú đồng minh trên sân để rút 2 lá bài"]; // Claude đề xuất 08/12, chủ game đã duyệt 08/12.
+      case "muon-xac-hoan-hon":
+        // Claude đề xuất 14/12, chờ duyệt.
+        return ["Mượn máu cơ bản của đồng minh vừa hy sinh để đưa 1 quái thú khác từ mộ trở về", "Quái thú đó không có phòng ngự, và sẽ chết nếu lá bài này bị phá"];
       case "bay-thu":
         return ["Tiêu diệt quái máu dưới 4 vừa triệu hồi hoặc phát động tấn công"];
       case "vong-xoay-bao-ho":
