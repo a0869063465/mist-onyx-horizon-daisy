@@ -188,6 +188,12 @@ export type FieldMon = {
   dragonBoost?: { atk: number; def: number; mdef: number; magic?: boolean };
   /** Cuồng quyền: số lần đã chặn trong lượt chung này (tối đa 2). */
   fistBlocks?: number;
+  /** Vệ binh khiên lớn (Che chắn): số lần đã che chắn trong lượt chung này (tối đa 2). */
+  wallCovers?: number;
+  /** Vệ binh khiên lớn: vừa nhận che chắn, chờ đòn xong thì mất 2 thủ + 2 thủ phép; `dim` = xám hay chưa trước khi chặn. */
+  wallDue?: { dim: boolean };
+  /** Vệ binh khiên lớn: phần thủ / thủ phép đã mất vì Che chắn, chưa hồi lại. */
+  wallLost?: { p: number; s: number };
   /** Robot mini đang Lắp ghép (chủ game 01/12): uid của Long thần hoàn nó gắn vào. Đứng nguyên ô, không hành động được. */
   dock?: string;
   /** Long thần hoàn: số Robot mini đang lắp ghép đã cộng chỉ số (+1 công, +1 máu mỗi con). */
@@ -1391,7 +1397,7 @@ function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
     ? { ...dodged, boom: { id: (before.boom?.id ?? 0) + 1, uids: [...new Set(booms.map((row) => row.uid))], to: Object.fromEntries(booms.flatMap((row) => (row.to ? [[row.uid, row.to] as const] : []))) } }
     : dodged;
   let after = settleMage(before, event, settleBoon(settleGrave(before, chaosCue(before, event, settlePlate(settleRage(settleImp(before, settleTome(before, settleDock(settleFoil(settleSigils(before, withHoly(before, settleRescue(before, settleDragonCards(settleDragon(before, settleKin(settleRhino(settleWileCards(settleBlockLock(settleBird(settleWit(before, wearStones(settleMult(before, markTraps(before, markRites(before, settleLurk(markLurk(before, settleDisarm(settleBox(settleHoly(flashed))), event)), event), event)))))))), event.kind === "end-turn"))))))))), event)))))));
-  after = settleSlime(settleSink(settleShells(settleHoof(before, event, tearKnives(settleSword(before, after))))));
+  after = settleSlime(settleSink(settleWall(settleShells(settleHoof(before, event, tearKnives(settleSword(before, after)))))));
   after = settleHatHits(before, after, dodgedNow);
   after = settleFist(before, after);
   // Nội tại kích hoạt trong các bước settle* ở trên (Long thần hoàn đủ 3 sao…) cũng loé ngay trong việc này.
@@ -3271,6 +3277,7 @@ function canIntercept(mon: FieldMon | null, committed = false): mon is FieldMon 
   if (!mon || mon.noBlock || (mon.row === "back" && !flyer(mon) && !slimeCover(mon)) || mon.cage || (mon.path ?? 0) > 0 || hexLocked(mon) || mon.fuseRest != null) return false;
   if ((held(mon) || mon.stun > 0) && !(committed && mon.guarding)) return false;
   if (!committed && mon.dim) return false;
+  if (!committed && wallGuard(mon) && (mon.wallCovers ?? 0) >= WALL_COVERS) return false;
   return true;
 }
 
@@ -7598,7 +7605,14 @@ function assignBlockCore(state: Duel, blockerUid: string, withSkill = false, bra
     skill = true;
   }
   const actor = next.players[defender].field.find((mon) => mon?.uid === blocker.uid) ?? blocker;
-  if (fistGuard(actor)) {
+  if (wallGuard(actor)) {
+    // Che chắn (chủ game 14/12): không tốn hành động (không xám), tối đa 2 lần mỗi lượt chung; đòn xong mới mất phòng ngự.
+    if ((actor.wallCovers ?? 0) >= WALL_COVERS) return note(state, `${cardOf(actor).name} đã che chắn ${WALL_COVERS} lần trong lượt này.`);
+    next = patch(next, defender, {
+      ...next.players[defender],
+      field: next.players[defender].field.map((mon) => (mon?.uid === blocker.uid ? { ...mon, wallCovers: (mon.wallCovers ?? 0) + 1, wallDue: { dim: Boolean(mon.dim) } } : mon)),
+    });
+  } else if (fistGuard(actor)) {
     // Cuồng quyền (chủ game 10/12): chặn được 2 lần trong lượt phòng ngự; lần thứ 2 mới xám.
     const used = (actor.fistBlocks ?? 0) + 1;
     next = patch(next, defender, {
@@ -14697,7 +14711,7 @@ function rewindAlly(state: Duel, side: Side, uid: string): Duel | null {
 }
 
 function stampTurn(start: Duel): Duel {
-  const state = fistTick(coatTick(dropPlates(fadeTick(phoenixTick(dropSisterTemps(aegisTick(moonTick(rallyTick(rageTick(beautyTick(reviveTick(dropSprings(dropShields(start))))))))))))));
+  const state = wallTick(fistTick(coatTick(dropPlates(fadeTick(phoenixTick(dropSisterTemps(aegisTick(moonTick(rallyTick(rageTick(beautyTick(reviveTick(dropSprings(dropShields(start)))))))))))))));
   const now: NonNullable<Duel["now"]> = {};
   for (const team of state.players) {
     team.field.forEach((mon, slot) => {
@@ -18873,6 +18887,63 @@ function dimFist(state: Duel, uid: string): Duel {
   if (side === null) return shed;
   const player = shed.players[side];
   return patch(shed, side, { ...player, field: player.field.map((unit) => (unit?.uid === uid ? { ...unit, dim: true } : unit)) as Player["field"] });
+}
+
+export const WALL_GUARD = "ve-binh-khien-lon";
+/** Che chắn: tối đa 2 lần mỗi lượt chung (chủ game 14/12, chữ lá ghi 2). */
+export const WALL_COVERS = 2;
+/** Che chắn: mỗi lần mất 2 thủ và 2 thủ phép. */
+const WALL_COST = 2;
+/** Che chắn: cuối mỗi lượt chung hồi lại 2 thủ và 2 thủ phép đã mất (đúng 2, không hồi hết). */
+const WALL_MEND = 2;
+
+/** Vệ binh khiên lớn còn nội tại Che chắn (Giải giới tắt thì chặn như quái thường). */
+export function wallGuard(mon: FieldMon | null | undefined): boolean {
+  return Boolean(mon && mon.cardId === WALL_GUARD && !passiveOff(mon));
+}
+
+/**
+ * Che chắn (chủ game 14/12): đòn được Vệ binh khiên lớn chặn đã xong (không còn là quái chặn trong hàng chờ) thì nó mất
+ * 2 thủ và 2 thủ phép. Thủ xuống dưới 0 thì `settleSink` chạy sau đổi phần âm thành sát thương chuẩn.
+ */
+function settleWall(state: Duel): Duel {
+  if (!state.players.some((player) => player.field.some((unit) => unit?.wallDue))) return state;
+  const hold = state.hold;
+  const waiting = new Set<string>([...(hold?.blocker ? [hold.blocker] : []), ...(hold?.covers ?? []).map((row) => row.blocker)]);
+  let next = state;
+  for (const side of [0, 1] as const) {
+    const player = next.players[side];
+    if (!player.field.some((unit) => unit?.wallDue && !waiting.has(unit.uid))) continue;
+    const field = player.field.map((unit) => {
+      if (!unit?.wallDue || waiting.has(unit.uid)) return unit;
+      if (unit.hp <= 0) return { ...unit, wallDue: undefined };
+      const p = Math.min(WALL_COST, Math.max(0, unit.def));
+      const s = Math.min(WALL_COST, Math.max(0, unit.mdef));
+      const lost = { p: (unit.wallLost?.p ?? 0) + p, s: (unit.wallLost?.s ?? 0) + s };
+      // Không tốn hành động: chặn xong (kể cả giáp lá cà) giữ nguyên xám / chưa xám như trước khi chặn.
+      return { ...unit, dim: unit.wallDue.dim, def: unit.def - WALL_COST, mdef: unit.mdef - WALL_COST, wallDue: undefined, wallLost: lost.p || lost.s ? lost : undefined };
+    }) as Player["field"];
+    next = patch(next, side, { ...player, field });
+  }
+  return next;
+}
+
+/** Lượt chung mới: Che chắn đếm lại từ 0, hồi 2 thủ và 2 thủ phép trong phần đã mất. */
+function wallTick(state: Duel): Duel {
+  let next = state;
+  for (const side of [0, 1] as const) {
+    const player = next.players[side];
+    if (!player.field.some((mon) => mon?.wallCovers || mon?.wallLost)) continue;
+    const field = player.field.map((mon) => {
+      if (!mon || (!mon.wallCovers && !mon.wallLost)) return mon;
+      const p = Math.min(WALL_MEND, mon.wallLost?.p ?? 0);
+      const s = Math.min(WALL_MEND, mon.wallLost?.s ?? 0);
+      const left = { p: (mon.wallLost?.p ?? 0) - p, s: (mon.wallLost?.s ?? 0) - s };
+      return { ...mon, def: mon.def + p, mdef: mon.mdef + s, wallCovers: undefined, wallLost: left.p || left.s ? left : undefined };
+    });
+    next = patch(next, side, { ...player, field: field as Player["field"] });
+  }
+  return next;
 }
 
 /** Lượt chung mới: đếm lần chặn của Cuồng quyền về 0 (chủ game 10/12: không ra đòn thì giữ dạng, lượt sau chặn lại được 2 lần). */
