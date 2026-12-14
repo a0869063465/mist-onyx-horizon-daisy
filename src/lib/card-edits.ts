@@ -231,6 +231,10 @@ const STALE_SKILLS: Array<[string, string]> = [
   ["tho-den-tinh-nghich", "lên đến 75% khi đối thủ là quái thú từ 3 sao trở lên"],
   ["long-than-hoan", "Khi ngươi đạt đủ 3 sao sẽ có thêm 3 dạng"],
   ["hiep-si-ho-ve", "xuất trận như 1 quái thú 2 sao"],
+  // Ba hiệp sĩ (14/12): Lời thề mới.
+  ["hiep-si-ho-ve", "Khi có mặt 1 hiệp sĩ khác trên sân"],
+  ["hiep-si-cua-vua", "sát thương ta sắp nhận.\n\n__**Kiếm**__"],
+  ["hiep-si-cua-hau", "sát thương ta sắp nhận.\n\n__**Kiếm**__"],
   ["ky-si-bong-toi", "hoặc là quái 4 sao trở lên"],
   // Gaia làm lại 08/12: bỏ Kỵ pháp; Chiến sư của Chiến binh huyền thoại thêm +2 thủ phép.
   ["ky-si-bong-toi", "Kỵ pháp"],
