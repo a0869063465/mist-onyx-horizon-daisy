@@ -110,3 +110,8 @@ Lưu ý khi làm code (Opus): lá môi trường ngoài bộ như `GATE_CARD`, �
 ## CHỦ GAME CHỐT THÊM 14/12 (sau khi xem combo đầy đủ)
 - LUẬT NGẦM (không ghi trên lá): quái triệu hồi bằng Hút, Đảo cực, Kích điện (Hút bên trong), Phát điện thì cộng mana vào MỘ MANA bằng mana lá đó (`card.gems`, 1 mỗi lá), dù không phải trả mana, giống Sangan (duel.ts ~4815 `grantUsed(player, card.gems)`). OPUS CÒN.
 - Chữ rút gọn (chủ game viết Alpha, Claude viết Beta/Gramma theo mẫu, CHỜ duyệt): bỏ giải thích dài; Điện lưu = "mỗi loại chiến binh nam châm được triệu hồi cho 1 stack. Lúc lao lên tấn công, mỗi stack cho +1 công, mất hết stack sau khi ra đòn."; Hút = "chọn 1 chiến binh nam châm khác loại. Ở bộ hoặc mộ thì đưa lên tay. Ở tay thì triệu hồi xuống sân."; Đẩy = "chọn 1 chiến binh nam châm khác loại. Ở sân thì về tay. Ở tay hoặc trong bộ thì xuống mộ."
+
+## CHỦ GAME CHỐT 14/12 (tiếp)
+- Gramma thêm dòng Lưu ý (Hút và Đẩy giống Alpha); chữ Điện lưu giữ nguyên.
+- Beta: Phát điện đổi tên thành Tích trữ điện (CHƯA rõ chỉ đổi tên hay đổi cả tác dụng, đã hỏi). Xung ngược gộp vào Điện lưu của Beta (chữ gộp + có còn "1 lần" không: đã hỏi, CHỜ).
+- Nhận xét của chủ game: các kỹ năng khác tương tác tốt, riêng Tích trữ điện yếu mắt xích nhất (chỉ Combo 2 dùng).
