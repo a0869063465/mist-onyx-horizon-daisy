@@ -19296,8 +19296,8 @@ function castWile(state: Duel, side: Side, handIndex: number, targetUid: string 
       const [bird, allyUid] = (sourceUid ?? "").split("|");
       const them = next.players[foe];
       const owner = next.players[side];
-      const attacker = them.field.find((unit) => unit?.uid === targetUid && unit.hp > 0) ?? null;
-      const defender = owner.field.find((unit) => unit?.uid === allyUid && unit.hp > 0) ?? null;
+      const attacker = targetUid ? them.field.find((unit) => unit?.uid === targetUid && unit.hp > 0) ?? null : null;
+      const defender = allyUid ? owner.field.find((unit) => unit?.uid === allyUid && unit.hp > 0) ?? null : null;
       void bird;
       if (!attacker || !defender) return settleBird(note(next, "Mê hoặc không còn mục tiêu.", "spell"));
       const blessed = { line: "" };
