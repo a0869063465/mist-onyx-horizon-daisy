@@ -657,6 +657,9 @@ export type Duel = {
   sanganAsk?: { side: Side; uid: string } | null;
   /** Hắc thuật ma trận (chủ game 08/12): chủ lá chọn 1 phép (id lá) trong `picks` lấy từ bộ lên tay. */
   hexAsk?: { side: Side; picks: string[] } | null;
+  /** Trao đổi (chủ game 14/12): `side` = chủ lá. `picks[s]` = lá bên `s` đã chọn trên tay bên kia ("r:i"/"s:i"), null là
+   *  chưa chọn. Hai bên chọn kín, đủ cả hai thì đổi cùng lúc. */
+  tradeAsk?: { side: Side; picks: [string | null, string | null] } | null;
   /** Phủ sương mù (Vua sương mù, chủ game 08/12): chờ chủ chọn 1 trong `picks` (chỉ số trong `monsterDeck`) để đổi với quái `uid`. */
   fogAsk?: { side: Side; uid: string; picks: number[] } | null;
   /** Tay tối đa 7 lá (chủ game 27/11): chỉ trận Vs Máy / online (không Test, Hướng dẫn, Thực chiến). */
@@ -4563,6 +4566,7 @@ function settled(state: Duel): boolean {
     !state.trimAsk?.length &&
     !state.sanganAsk &&
     !state.hexAsk &&
+    !state.tradeAsk &&
     !state.fogAsk &&
     !state.clockAsk &&
     !state.preyAsk &&
@@ -4591,7 +4595,7 @@ function yieldTurn(state: Duel): Duel {
 
 /** Xong hẳn, chỉ còn câu hỏi Giảo hoạt hoặc tiến hoá của Harpie Lady đang chờ. */
 function birdWaits(state: Duel): boolean {
-  return Boolean(state.wileAsk?.length || state.dragonAsk?.length || state.rescueAsk?.length || state.birdAsk || state.rhinoAsk || state.sanganAsk || state.hexAsk || state.fogAsk || state.echo || state.last) && settled({ ...state, wileAsk: null, dragonAsk: null, rescueAsk: null, birdAsk: null, rhinoAsk: null, sanganAsk: null, hexAsk: null, fogAsk: null, echo: null, last: null });
+  return Boolean(state.wileAsk?.length || state.dragonAsk?.length || state.rescueAsk?.length || state.birdAsk || state.rhinoAsk || state.sanganAsk || state.hexAsk || state.tradeAsk || state.fogAsk || state.echo || state.last) && settled({ ...state, wileAsk: null, dragonAsk: null, rescueAsk: null, birdAsk: null, rhinoAsk: null, sanganAsk: null, hexAsk: null, tradeAsk: null, fogAsk: null, echo: null, last: null });
 }
 
 /** Trả lời xong câu hỏi của Harpie Lady: việc trước đó lẽ ra nhường quyền thì giờ nhường. */
@@ -10019,6 +10023,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
   if (card.id === MEMORY_CARD) return castMemory(state, side, handIndex, targetUid, replay);
   if (card.id === EYE_CARD) return castEye(state, side, handIndex, replay);
   if (card.id === HEX_CARD) return castHex(state, side, handIndex, replay);
+  if (card.id === TRADE_CARD) return castTrade(state, side, handIndex, replay);
   if (!replay && card.id === "hap-thu-ma-phap" && state.pending?.kind !== "spell" && state.pending?.kind !== "lash" && !chargedWhip(state) && !slowWaiting(state) && !eatFor(state, side)) {
     return note(state, "Chỉ hấp thu được lá phép đang thi triển.");
   }
@@ -15518,6 +15523,7 @@ export function aiAnswerAsk(state: Duel): Duel | null {
   if (state.dragonAsk?.[0]?.side === 1) return withLive(answerDragon(state, aiDragonPick(state, state.dragonAsk[0])));
   if (state.rescueAsk?.[0]?.side === 1) return withLive(answerRescue(state, aiRescuePick(state, state.rescueAsk[0])));
   if (state.hexAsk?.side === 1) return withLive(answerHex(state, aiHexPick(state.hexAsk.picks)));
+  if (state.tradeAsk && state.tradeAsk.picks[1] == null) return withLive(answerTrade(state, 1, hexVictim(state.players[0])));
   if (state.fogAsk?.side === 1) return withLive(answerFog(state, null));
   if (state.birdAsk && state.players[1].field.some((mon) => mon?.uid === state.birdAsk?.uid)) return withLive(evolveBird(state, "nu-chua-dieu-nhan"));
   if (state.rhinoAsk?.side === 1) return withLive(answerRhino(state));
@@ -19542,6 +19548,82 @@ function castEye(state: Duel, side: Side, handIndex: number, replay: boolean): D
   const flip = names.length ? ` Lật ngửa ${names.join(", ")}.` : "";
   const draw = drew ? " Rút 1 lá." : "";
   return note(next, `Con mắt thấu sự thật: lật ngửa mọi lá trên tay ${sideName(foe).toLowerCase()}.${flip}${draw}`, "spell");
+}
+
+/**
+ * Trao đổi (chủ game 14/12): phép ngoài giao tranh 0 mana, chỉ lượt chính của mình. Cả hai bên lộ diện mọi lá trên tay,
+ * mỗi bên chọn kín 1 lá trên tay bên kia; đủ cả hai thì đổi cùng lúc, lá chọn về tay bên chọn. Sau đó chủ lá rút 1 lá
+ * miễn phí, không tính lượt rút. Một trong hai bên hết lá trên tay (không tính chính lá Trao đổi) thì không dùng được.
+ * Claude tự hiểu (CHỜ): lá đã lộ diện giữ lộ tới khi rời tay (như Con mắt); hết giờ chọn thì chọn ngẫu nhiên; dùng xong
+ * nhường lượt như phép ngoài giao tranh khác (`OUT_COMBAT_YIELDS`); lá quái/phép đổi sang giữ nguyên trạng thái của lá.
+ */
+export const TRADE_CARD = "trao-doi";
+
+export function tradeReady(state: Duel, side: Side): boolean {
+  if (state.winner !== null || state.step !== "main" || state.turn !== side || state.hold || state.pending || state.tradeAsk) return false;
+  return handPicks(state.players[side]).length >= 2 && handPicks(state.players[(1 - side) as Side]).length >= 1;
+}
+
+function castTrade(state: Duel, side: Side, handIndex: number, replay: boolean): Duel {
+  const player = state.players[side];
+  const card = spellCard(TRADE_CARD)!;
+  if (replay) return patch(state, side, dropHandCard(player, handIndex));
+  if (state.step !== "main" || state.turn !== side || state.hold || state.pending) return note(state, `${card.name} là phép ngoài giao tranh, chỉ dùng ở lượt chính của bạn.`);
+  const waiting = needUpkeep(state);
+  if (waiting) return waiting;
+  if (!tradeReady(state, side)) return note(state, "Cả hai bên phải còn lá trên tay mới dùng được Trao đổi.");
+  const before = player.stars;
+  const tolled = Boolean(player.tolls?.[handIndex]);
+  const bill = playBill(card.gems, tolled, player.orb, player.flask);
+  if (bill) return note(state, bill);
+  const paid = payPlayed(player, card.gems, tolled);
+  if (!paid) return note(state, `Cần ${card.gems} gem.`);
+  const dropped = dropHandCard(paid, handIndex);
+  const you: Player = { ...dropped, spent: [...(dropped.spent ?? []), card.id], shown: handIds(dropped) };
+  const foe = (1 - side) as Side;
+  let next = pingStars(patch({ ...state, seq: state.seq + 1 }, side, you), side, before, you.stars);
+  next = patch(next, foe, { ...next.players[foe], shown: handIds(next.players[foe]) });
+  next = note(next, "Trao đổi: hai bên lộ diện mọi lá trên tay, mỗi bên chọn 1 lá trên tay đối phương.", "spell");
+  return { ...next, tradeAsk: { side, picks: [null, null] } };
+}
+
+/** Một bên chọn lá trên tay bên kia; `pick` null hoặc không hợp lệ (hết giờ) thì chọn ngẫu nhiên. Đủ hai bên thì đổi. */
+export function answerTrade(state: Duel, chooser: Side, pick: string | null): Duel {
+  const ask = state.tradeAsk;
+  if (!ask || ask.picks[chooser] != null) return state;
+  const other = (1 - chooser) as Side;
+  const options = handPicks(state.players[other]);
+  const chosen = pick && options.includes(pick) ? pick : options.length ? options[Math.floor(Math.random() * options.length)]! : null;
+  const picks: [string | null, string | null] = [...ask.picks];
+  picks[chooser] = chosen ?? "";
+  if (picks[0] == null || picks[1] == null) return { ...state, tradeAsk: { ...ask, picks } };
+  const old = state.players;
+  // Lấy lá từ tay gốc trước, rồi bỏ và thêm cùng lúc để chỉ số "r:i"/"s:i" không lệch.
+  const take = (from: Player, at: string): { mon?: PileMon; spell?: string; toll?: boolean } | null => {
+    const hit = /^([rs]):(\d+)$/.exec(at);
+    if (!hit) return null;
+    const index = Number(hit[2]);
+    if (hit[1] === "r") return from.reserve[index] ? { mon: from.reserve[index] } : null;
+    return from.hand[index] !== undefined ? { spell: from.hand[index], toll: Boolean(from.tolls?.[index]) } : null;
+  };
+  const got = [take(old[1], picks[0]!), take(old[0], picks[1]!)] as const;
+  const players = [...old] as [Player, Player];
+  for (const s of [0, 1] as Side[]) {
+    const lost = picks[(1 - s) as Side]!;
+    let p = (lost && dropPick(old[s], lost)) || old[s];
+    const item = got[s];
+    if (item?.mon) p = { ...p, reserve: [...p.reserve, item.mon] };
+    if (item?.spell !== undefined) p = { ...p, hand: [...p.hand, item.spell], tolls: [...handTolls(p), Boolean(item.toll)] };
+    players[s] = { ...p, shown: handIds(p).length ? handIds(p) : undefined };
+  }
+  const name = (item: (typeof got)[number]) => (item?.mon ? monsterCard(item.mon.id)?.name : item?.spell ? spellCard(item.spell)?.name : null) ?? "";
+  let next: Duel = { ...state, tradeAsk: null, players, seq: state.seq + 1 };
+  const owner = ask.side;
+  const drew = takeTop(next.players[owner]);
+  if (drew) next = patch(next, owner, { ...drew.player, shown: next.players[owner].shown });
+  const parts = ([0, 1] as Side[]).filter((s) => got[s]).map((s) => `${sideName(s)} lấy ${name(got[s])}`);
+  const line = `Trao đổi: ${parts.length ? parts.join(", ") : "không bên nào lấy được lá"}.${drew ? ` ${sideName(owner)} rút 1 lá.` : ""}`;
+  return payYield(note(next, line, "info"));
 }
 
 /**

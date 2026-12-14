@@ -60,6 +60,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "mu-ma-phap": ["{act|Úp mũ} lên quái thú bị nhắm và tối đa 3 quái khác để {act|giấu} chúng đi"],
   "don-cuoi-cung": ["{act|Trả đòn} {foe|quái thú địch} vừa hạ quái của bạn"],
   "con-mat-thau-su-that": ["{act|Lật ngửa} mọi lá của {foe|đối thủ}"],
+  "trao-doi": ["Hai bên {act|đổi} cho nhau 1 lá trên tay, rồi bạn {act|rút} 1 lá"], // Claude đề xuất 14/12, chờ duyệt
   "roi-dien": ["{act|Huỷ} đòn skill nhắm đồng minh, {act|tăng} {sheet-atk|1 công} cho nó và {act|trả đòn} ngay"],
   "bao-ho": ["{act|Ban khiên phép} cho {ally|1 đồng minh}"],
   "dau-an-phuong-hoang": ["{act|Rút} {ally|1 quái thú mạnh nhất bộ bài} dưới dạng Tan rã"],

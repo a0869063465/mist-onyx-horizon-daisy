@@ -130,6 +130,7 @@ export const BALANCE_BASE: Record<string, Snap> = {
   "tay-nao": {"kind":"spell","name":"Tẩy não","stars":0,"mana":1,"atk":0,"def":0,"mdef":0,"hp":0},
   "man-che-phu-thuy": {"kind":"spell","name":"Màn che phù thuỷ","stars":0,"mana":1,"atk":0,"def":0,"mdef":0,"hp":0},
   "con-mat-thau-su-that": {"kind":"spell","name":"Con mắt thấu sự thật","stars":0,"mana":0,"atk":0,"def":0,"mdef":0,"hp":0},
+  "trao-doi": {"kind":"spell","name":"Trao đổi","stars":0,"mana":0,"atk":0,"def":0,"mdef":0,"hp":0},
   "kinh-van-hoa": {"kind":"spell","name":"Kính vạn hoa","stars":0,"mana":1,"atk":0,"def":0,"mdef":0,"hp":0},
   "giap-va-vuot": {"kind":"spell","name":"Giáp và Vuốt","stars":0,"mana":0,"atk":0,"def":0,"mdef":0,"hp":0},
   "thoi-bay": {"kind":"spell","name":"Thổi bay","stars":0,"mana":0,"atk":0,"def":0,"mdef":0,"hp":0},

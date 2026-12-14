@@ -1655,6 +1655,13 @@ export const SPELLS: SpellCard[] = [
     "picture": "spell:con-mat-thau-su-that"
   },
   {
+    "id": "trao-doi",
+    "name": "Trao đổi",
+    "gems": 0,
+    "effect": "Cả 2 bên lộ diện tất cả tay, mỗi bên lựa chọn lấy 1 lá bài trên tay đối phương.\nSau đó bạn được rút 1 lá bài.",
+    "picture": "spell:trao-doi"
+  },
+  {
     "id": "kinh-van-hoa",
     "name": "Kính vạn hoa",
     "gems": 0,
