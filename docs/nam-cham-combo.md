@@ -88,7 +88,7 @@ Khi ta lao lên tấn công, mỗi stack cho ta +1 công, rồi ta mất hết s
 - Triệu hồi bằng Hút, Kích điện, Phát điện cũng tính để cho stack.
 
 ## CÒN CHỜ CHỦ GAME
-1. ĐÃ CHỐT (chủ game 14/12, sửa): không có lá môi trường nào đè nhau. Chủ game đổi luật chung: môi trường TỰ trang bị khi đủ điều kiện, không còn là lá mua/lá trong bộ. Từ trường theo luật này: mỗi lượt chung 1 lần, 1 mana, mộ lên tay 1 nam châm. CHỜ chủ game: điều kiện tự trang bị của Từ trường là gì (vd bộ có nam châm / có nam châm trên sân), và luật chung mới áp cho môi trường cũ ra sao (chỉ Từ trường hay mọi môi trường).
+1. ĐÃ CHỐT (chủ game 14/12): không có lá môi trường nào đè nhau; Từ trường tự trang bị, không phải lá mua. Điều kiện: bộ bài có đủ 3 lá nam châm (Alpha, Beta, Gramma), và Từ trường chỉ hiện khi nam châm ĐẦU TIÊN ra sân. Tác dụng: mỗi lượt chung 1 lần, 1 mana, mộ lên tay 1 nam châm. CHỜ chủ game: Từ trường có mất khi hết nam châm trên sân không (đề xuất: ở lại tới hết trận); luật tự trang bị chỉ cho Từ trường hay mọi môi trường (đề xuất: chỉ Từ trường); có bị Địa ngục lửa vô hiệu không (đề xuất: có).
 2. Đẩy có tác dụng lên quái địch không (đề xuất: không).
 3. Xung ngược "1 lần" tính theo gì (đề xuất: mỗi lần Beta lên sân).
 4. Beta có 4 mục (Đẩy, Phát điện, Xung ngược, Điện lưu): có quá nhiều chữ không?
