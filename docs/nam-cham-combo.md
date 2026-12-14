@@ -30,11 +30,13 @@ Chung: cả ba 2★ 1 mana, tối đa 2 bản mỗi lá. Chỉ số để sau. H
 
 CHỜ chủ game: Từ trường tự lên sân lúc nào; Đẩy có tác dụng lên quái địch không. Cũng còn bảng 3 trạng thái tay có 2 lá (Alpha+Beta, Alpha+Gramma, Beta+Gramma) trong chat F8.
 
-## CHỮ LÁ ĐỀ XUẤT, bản dễ hiểu (Claude viết 14/12, CHỜ chủ game duyệt; chưa ghi vào catalog)
+## CHỮ LÁ ĐỀ XUẤT, bản chốt hướng 14/12 (Claude viết, CHỜ chủ game duyệt; chưa ghi vào catalog)
+
+Cả ba: 2★, 1 mana. Chỉ số (chủ game đề xuất, Claude kiểm so với quái 2★ khác: đạt): Alpha 3/1/0/3, Gramma 3/0/1/3 (đòn đánh phép, đứng hàng sau), Beta 1/2/2/4 (hàng trước). Thứ tự: công / thủ / thủ phép / máu.
 
 Cách hiểu nhanh: Hút = đưa nam châm lại gần sân. Đẩy = đưa nam châm ra xa sân. "Nam châm" ở đây chỉ Alpha, Beta, Gramma của bạn.
 
-### Alpha (công vật lý)
+### Alpha (chiến binh nhẹ vật lý, hàng trước hoặc sau)
 __**Hút**__
 Khi ta được triệu hồi, chọn 1 nam châm khác của bạn.
 Nếu nó đang ở bộ bài hoặc mộ, đưa nó lên tay.
@@ -45,7 +47,11 @@ Chọn 1 nam châm khác của bạn.
 Nếu nó đang ở trên sân, đưa nó về tay.
 Nếu nó đang ở trên tay hoặc bộ bài, bỏ nó xuống mộ.
 
-### Beta (phòng ngự)
+__**Dòng điện**__
+Mỗi loại nam châm được triệu hồi khi ta đang ở trên sân, kể cả ta, cho ta 1 stack. Mỗi loại chỉ tính 1 lần, tối đa 3 stack.
+Khi ta lao lên tấn công, mỗi stack cho ta +1 công, rồi ta mất hết stack.
+
+### Beta (chiến binh đỡ đòn hàng trước)
 __**Đẩy**__
 Khi ta được triệu hồi, chọn 1 nam châm khác của bạn.
 Nếu nó đang ở trên sân, đưa nó về tay.
@@ -54,9 +60,35 @@ Nếu nó đang ở trên tay hoặc bộ bài, bỏ nó xuống mộ.
 __**Phát điện**__
 Khi ta rời sân, triệu hồi 1 nam châm khác từ tay hoặc từ mộ xuống sân.
 
-### Gramma (công phép)
+__**Phản điện**__
+Khi ta lao ra chặn đòn, nếu thủ của ta cao hơn công của đòn đó, phần thủ dư được nhân đôi và gây ra thành sát thương vật lý lên kẻ tấn công.
+Với đòn phép thì dùng thủ phép và gây sát thương phép.
+Chỉ dùng được 1 lần.
+
+__**Dòng điện**__
+Mỗi loại nam châm được triệu hồi khi ta đang ở trên sân, kể cả ta, cho ta 1 stack. Mỗi loại chỉ tính 1 lần, tối đa 3 stack.
+Khi ta lao ra chặn đòn, mỗi stack cho ta +1 thủ và +1 thủ phép, rồi ta mất hết stack.
+
+### Gramma (chiến binh công phép, đòn đánh phép, hàng sau)
 __**Đảo cực**__
 Khi ta được triệu hồi, chọn Hút hoặc Đẩy rồi dùng nó lên 1 nam châm khác của bạn.
 
 __**Biến đổi**__
 Chọn 1 nam châm đồng minh khác trên sân và kích lại hiệu ứng Khi triệu hồi của nó.
+
+__**Dòng điện**__
+Mỗi loại nam châm được triệu hồi khi ta đang ở trên sân, kể cả ta, cho ta 1 stack. Mỗi loại chỉ tính 1 lần, tối đa 3 stack.
+Khi ta lao lên tấn công, mỗi stack cho ta +1 công, rồi ta mất hết stack.
+
+## LUẬT KHÔNG GHI TRÊN LÁ (chủ game chốt 14/12, dùng khi làm code)
+- Hút, Đẩy, Phát điện, Biến đổi, Đảo cực: nam châm được triệu hồi bằng chúng không tốn mana, không tính lượt triệu hồi, vẫn kích Khi triệu hồi. Đẩy (skill của Alpha) và Biến đổi tính là 1 hành động của chính con dùng; con bị Biến đổi chỉ chạy hiệu ứng, không tính hành động.
+- Dòng điện: bonus chỉ có hiệu lực lúc lao lên tấn công (Alpha, Gramma, cả đánh thường và skill) hoặc lúc chủ động lao ra chặn (Beta). Trả đòn, bị nhắm mà không lao ra: dùng chỉ số gốc. Dùng xong thì chính con đó mất hết stack; chết cũng mất; con khác giữ nguyên. Số stack hiện ở ô số cam của quái.
+- Phản điện chỉ chạy khi Beta lao ra chặn (có bonus Dòng điện của lần chặn đó).
+- Stack tính theo loại nam châm khác nhau. Ví dụ: Alpha, Beta, Gramma lần lượt xuống thì Alpha 3, Beta 2, Gramma 1; Alpha dùng rồi chết và xuống lại thì Alpha 1, Beta 3, Gramma 2.
+- Triệu hồi bằng Hút, Biến đổi, Phát điện cũng tính để cho stack.
+
+## CÒN CHỜ CHỦ GAME
+1. Từ trường (lá môi trường) tự lên sân lúc nào, chữ lá. Claude đề xuất: khi nam châm đầu tiên của mình xuống sân, không tốn mana; mỗi lượt chung 1 lần, 1 mana, mộ lên tay 1 nam châm.
+2. Đẩy có tác dụng lên quái địch không (đề xuất: không).
+3. Phản điện "1 lần" tính theo gì (đề xuất: mỗi lần Beta lên sân).
+4. Beta có 4 mục (Đẩy, Phát điện, Phản điện, Dòng điện): có quá nhiều chữ không?
