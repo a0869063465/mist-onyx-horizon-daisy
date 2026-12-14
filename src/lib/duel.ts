@@ -5980,6 +5980,137 @@ function rebukeGuard(state: Duel, attackerUid: string | null, outer: (state: Due
   return note(next, `${lines.join(", ")}.`, "spell");
 }
 
+/**
+ * Băng rừng của Vua huyễn thú Gazelle (chủ game 14/12): bị quái/phép của đối thủ nhắm gây sát thương thì tự tiêu hao 1 mana của
+ * chủ để dịch chuyển né đòn (đòn lên nó bị huỷ, mục tiêu khác của cùng đòn vẫn trúng). Né tính như 1 hành động của nó: xám ngay,
+ * nên trong lượt chung đó không né lần 2 (đã xám, bị khống chế, khoá, Giải giới, trong mũ thì không né). Không đủ mana thì không né.
+ * Đòn đánh tay thì ưu tiên ra hàng trước, skill và phép ưu tiên về hàng sau; hàng ưu tiên đầy thì sang hàng kia, cả hai đầy thì
+ * đứng yên. Rồi nó ra đòn trả (đánh tay, công trừ thủ) lên quái mạnh nhất của hàng đối thủ cùng vị trí với hàng nó vừa tới
+ * (luật chung: so tổng chỉ số, rồi sao, rồi công, bằng hết thì ngẫu nhiên); hàng đó trống thì không ra đòn. Quái bị đánh không
+ * đánh trả. Cách đọc "bị nhắm gây sát thương": chạy thử đòn với nó không thủ, máu thật dày, mất máu thì là bị nhắm (như Linh hoạt).
+ * Claude tự hiểu (chờ chủ game): đang đứng sẵn ở hàng ưu tiên thì đứng yên; chặn thay (Kéo/Hộ vệ) không tính là bị nhắm.
+ */
+export const GAZELLE = "vua-huyen-thu-gazelle";
+function gazelleFee(): number {
+  return grabNums(skillText(GAZELLE), /tiêu hao\s*(\d+)\s*mana/gi)[0] ?? 1;
+}
+/** Luật chung chọn quái mạnh nhất (chủ game 14/12): tổng chỉ số, rồi sao, rồi công, bằng hết thì ngẫu nhiên. */
+function strongestOf(mons: FieldMon[]): FieldMon | null {
+  if (!mons.length) return null;
+  const power = (mon: FieldMon) => {
+    const stars = monsterCard(mon.cardId)?.stars ?? 1;
+    return [stars + mon.def + mon.mdef + mon.atk + mon.hp, stars, mon.atk];
+  };
+  let best: FieldMon[] = [];
+  let top: number[] | null = null;
+  for (const mon of mons) {
+    const p = power(mon);
+    const cmp = top ? p.findIndex((n, i) => n !== top![i]) : -1;
+    if (!top || (cmp >= 0 && p[cmp] > top[cmp])) {
+      top = p;
+      best = [mon];
+    } else if (cmp < 0) best.push(mon);
+  }
+  return best[Math.floor(Math.random() * best.length)] ?? null;
+}
+function gazelleReady(mon: FieldMon | null, owner: Player): mon is FieldMon {
+  return Boolean(
+    mon && mon.cardId === GAZELLE && mon.hp > 0 && mon.abroad === undefined && !mon.capped && !mon.lurk && !mon.dim && !mon.used && !mon.cage &&
+      !barred(mon) && !passiveOff(mon) && owner.orb >= gazelleFee(),
+  );
+}
+let gazelleDepth = 0;
+function gazelleGuard(state: Duel, kind: "melee" | "cast", foeSide: Side | null, outer: (state: Duel) => Duel): Duel {
+  if (foeSide === null || dodgeOff || listingChoices || gazelleDepth > 0) return outer(state);
+  const side = (1 - foeSide) as Side;
+  const ready = state.players[side].field.filter((mon): mon is FieldMon => gazelleReady(mon, state.players[side]));
+  if (!ready.length) return outer(state);
+  const run = (next: Duel) => {
+    gazelleDepth += 1;
+    try {
+      return outer(next);
+    } finally {
+      gazelleDepth -= 1;
+    }
+  };
+  const seed = Math.floor(Math.random() * 2147483646) + 1;
+  const ids = new Set(ready.map((mon) => mon.uid));
+  const BULK = 1000;
+  const bare = reshapeMons(state, ids, (mon) => ({ ...mon, def: 0, mdef: 0, armor: 0, buff: mon.buff ? { ...mon.buff, def: 0, mdef: 0 } : mon.buff, hp: mon.hp + BULK, maxHp: mon.maxHp + BULK }));
+  const ward = wardLines.splice(0);
+  const hex = skillHex ? { ...skillHex, clips: skillHex.clips.map((clip) => ({ ...clip })) } : null;
+  dodgeOff = true;
+  let dry: Duel;
+  try {
+    dry = withSeed(seed, () => run(bare));
+  } finally {
+    dodgeOff = false;
+    wardLines.splice(0, wardLines.length, ...ward);
+    skillHex = hex;
+  }
+  const after = new Map(dry.players[side].field.flatMap((mon) => (mon ? [[mon.uid, mon] as const] : [])));
+  // Mỗi đòn chỉ 1 lần trả mana: nhiều Gazelle cùng bị nhắm thì con đứng trước né trước, hết mana thì con sau chịu.
+  let purse = state.players[side].orb;
+  const dodgers = ready.filter((mon) => {
+    const now = after.get(mon.uid);
+    const hit = Boolean(now && now.hp < mon.hp + BULK);
+    if (!hit || purse < gazelleFee()) return false;
+    purse -= gazelleFee();
+    return true;
+  });
+  if (!dodgers.length) return withSeed(seed, () => run(state));
+  const safe = new Set(dodgers.map((mon) => mon.uid));
+  const shielded = reshapeMons(state, safe, (mon) => ({ ...mon, atk: 0, def: mon.def + BULK, mdef: mon.mdef + BULK, hp: mon.hp + BULK, maxHp: mon.maxHp + BULK }));
+  const ran = withSeed(seed, () => run(shielded));
+  if (ran === shielded) return state;
+  const kept = new Map(dodgers.map((mon) => [mon.uid, mon] as const));
+  let next = reshapeMons(ran, safe, (mon) => kept.get(mon.uid) ?? mon);
+  for (const mon of dodgers) next = gazelleLeap(next, side, mon.uid, kind === "melee" ? "front" : "back");
+  return next;
+}
+
+/** Gazelle vừa né: trả mana, dịch chuyển, xám, rồi ra đòn trả lên quái mạnh nhất hàng đối thủ cùng vị trí. */
+function gazelleLeap(state: Duel, side: Side, uid: string, want: "front" | "back"): Duel {
+  const foe = (1 - side) as Side;
+  const you = state.players[side];
+  const paid = pay(you, gazelleFee());
+  const from = you.field.findIndex((mon) => mon?.uid === uid);
+  const self = you.field[from];
+  if (!paid || from < 0 || !self) return state;
+  const field = Array.from({ length: FIELD_SLOTS }, (_, slot) => paid.field[slot] ?? null) as Player["field"];
+  let to = from;
+  if (backSlot(from) !== (want === "back")) {
+    const rows: Array<"front" | "back"> = [want, want === "back" ? "front" : "back"];
+    for (const row of rows) {
+      if (backSlot(from) === (row === "back")) break;
+      const open = field.findIndex((unit, slot) => !unit && backSlot(slot) === (row === "back") && (paid.locked?.[slot] ?? 0) === 0);
+      if (open >= 0) {
+        to = open;
+        break;
+      }
+    }
+  }
+  field[from] = null;
+  field[to] = { ...self, dim: true };
+  let next = patch(state, side, { ...paid, field });
+  flashMon(uid);
+  const row = backSlot(to) ? "back" : "front";
+  const moved = to === from ? "" : ` dịch chuyển ra ${row === "back" ? "hàng sau" : "hàng trước"}`;
+  const head = `${cardOf(self).name} dùng Băng rừng: né đòn${moved}`;
+  const them = next.players[foe];
+  const prey = strongestOf(them.field.filter((mon, slot): mon is FieldMon => Boolean(mon && mon.hp > 0 && mon.cardId !== "mu" && !mon.capped && backSlot(slot) === (row === "back"))));
+  if (!prey) return note(next, `${head}.`, "info");
+  const striker = next.players[side].field[to]!;
+  const slot = them.field.findIndex((mon) => mon?.uid === prey.uid);
+  const lost = hurt(prey, physical(outgoing(striker, liveAtk(striker)), liveDef(prey, them.field)));
+  const hitField = [...them.field] as Player["field"];
+  hitField[slot] = applyIncoming(prey, lost, them.field).mon;
+  const fell = (hitField[slot]?.hp ?? 0) <= 0;
+  next = patch(next, foe, settleCocoon(dropDead({ ...them, field: hitField })));
+  const name = shadeHidden(prey) ? "quái thú ẩn mình" : cardOf(prey).name;
+  return note(next, `${head}, ra đòn lên ${name}, gây ${lost} sát thương${fell ? `, ${name} bị hạ` : ""}.`, "hit");
+}
+
 /** Who dodged in a clash: the struck one if it can dodge, else the attacker (Thỏ đen tinh nghịch né cả phần đánh trả). */
 function dodgerName(attacker: FieldMon, defender: FieldMon): string {
   const struck = DODGERS.has(defender.cardId) || defender.cardId === "tho-den-tinh-nghich";
@@ -8482,9 +8613,11 @@ function resolveMelee(state: Duel, attackerUid: string, defenderUid: string): Du
 }
 
 function resolveMeleeGuarded(state: Duel, attackerUid: string, defenderUid: string): Duel {
-  return rebukeGuard(state, attackerUid, (armed0) =>
-    lavaStrike(armed0, attackerUid, defenderUid, (armed) =>
-      envGuard(armed, [attackerUid, defenderUid], [attackerUid, defenderUid], () => resolveMeleeCore(armed, attackerUid, defenderUid)),
+  return gazelleGuard(state, "melee", ownerSide(state, attackerUid), (guarded) =>
+    rebukeGuard(guarded, attackerUid, (armed0) =>
+      lavaStrike(armed0, attackerUid, defenderUid, (armed) =>
+        envGuard(armed, [attackerUid, defenderUid], [attackerUid, defenderUid], () => resolveMeleeCore(armed, attackerUid, defenderUid)),
+      ),
     ),
   );
 }
@@ -9941,7 +10074,7 @@ function castSpring(state: Duel, side: Side, handIndex: number, targetUid: strin
 
 function castSpellCore(state: Duel, handIndex: number, targetUid: string | null = null, replay = false, sourceUid: string | null = null): Duel {
   const caster = (replay || state.step === "main" ? state.turn : (state.hold?.priority ?? ((1 - state.turn) as Side))) as Side;
-  return knightShield(state, (shielded) => oneBlow(() => spellShield(shielded, caster, (warded) => lizardGuard(warded, (next) => castSpellBody(next, handIndex, targetUid, replay, sourceUid)))));
+  return knightShield(state, (shielded) => oneBlow(() => spellShield(shielded, caster, (warded) => lizardGuard(warded, (next) => gazelleGuard(next, "cast", caster, (dodged) => castSpellBody(dodged, handIndex, targetUid, replay, sourceUid))))));
 }
 
 function castSpellBody(state: Duel, handIndex: number, targetUid: string | null = null, replay = false, sourceUid: string | null = null): Duel {
@@ -12810,7 +12943,7 @@ function useSkillCore(state: Duel, uid: string, targetUid: string | null, skillI
 }
 
 function castSkill(state: Duel, uid: string, targetUid: string | null, skillIndex = 0, skipGnaw = false, extra: string | null = null): Duel {
-  return knightShield(state, (shielded) => oneBlow(() => spellShield(shielded, ownerSide(shielded, uid), (warded) => lizardGuard(warded, (next) => rebukeGuard(next, uid, (armed) => castSkillBody(armed, uid, targetUid, skillIndex, skipGnaw, extra))))));
+  return knightShield(state, (shielded) => oneBlow(() => spellShield(shielded, ownerSide(shielded, uid), (warded) => lizardGuard(warded, (next) => gazelleGuard(next, "cast", ownerSide(next, uid), (dodged) => rebukeGuard(dodged, uid, (armed) => castSkillBody(armed, uid, targetUid, skillIndex, skipGnaw, extra)))))));
 }
 
 /**
