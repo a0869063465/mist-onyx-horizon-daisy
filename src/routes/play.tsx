@@ -1100,6 +1100,8 @@ const ROUSE_CAST = 400;
 const ORB_PULL = 700;
 const ORB_FLY_AT = 920;
 const ORB_FLY_MS = 300;
+/** Lời thề Hộ vệ (chủ game 13/12): chờ hiệu ứng triệu hồi của hiệp sĩ vừa vào chạy xong rồi mới hiện con Hộ vệ tự nhảy. */
+const OATH_WAIT_MS = 1400;
 const ORB_MS = ORB_FLY_AT + ORB_FLY_MS;
 /** Skill sát thương đơn mục tiêu giật kiểu "lùi rồi thúc" (chủ game 02/12). Chủ game duyệt mẫu 02/12, áp cho 8 skill (id:số skill). */
 const STAB_SKILLS = new Set([
@@ -5208,6 +5210,40 @@ function PlayPage() {
         setShatters((current) => [...current, { id: Date.now() * 10 + at, side, index, mon: hatMon }]);
         playCue("shatter");
       });
+      // Lời thề của Hiệp sĩ hộ vệ (chủ game 13/12): con Hộ vệ tự nhảy xuống cùng lúc hiệp sĩ vừa vào (vua hoặc hậu) thì chỉ hiện sau khi
+      // hiệu ứng triệu hồi của hiệp sĩ đó chạy xong, rồi mới có hiệu ứng triệu hồi riêng.
+      {
+        const known = new Set(prev.players.flatMap((player) => player.field.map((mon) => mon?.uid)));
+        const held: Array<{ key: string; uid: string }> = [];
+        for (const side of [0, 1] as const) {
+          const field = duel.players[side].field;
+          const born = field.flatMap((mon, index) => (mon && !known.has(mon.uid) ? [{ mon, index }] : []));
+          if (!born.some((item) => item.mon.cardId === "hiep-si-cua-vua" || item.mon.cardId === "hiep-si-cua-hau")) continue;
+          for (const item of born) if (item.mon.cardId === "hiep-si-ho-ve") held.push({ key: `${side}-${item.index}`, uid: item.mon.uid });
+        }
+        if (held.length) {
+          const uids = held.map((item) => item.uid);
+          shown.motion.pops = shown.motion.pops.filter((key) => !held.some((item) => item.key === key));
+          setSpawnHold((now) => [...now, ...uids.filter((uid) => !now.includes(uid))]);
+          window.setTimeout(() => {
+            if (wave.current !== token) {
+              setSpawnHold((now) => now.filter((uid) => !uids.includes(uid)));
+              return;
+            }
+            setSpawnHold((now) => now.filter((uid) => !uids.includes(uid)));
+            const keys = held.map((item) => item.key);
+            setMotion({ pops: keys, lunges: [], hits: [] });
+            playCue("summon");
+            for (const key of keys) {
+              const [raw, indexRaw] = key.split("-");
+              const side = Number(raw) as Side;
+              const spot = SLOT_POS[screenSide(side, viewerNow)][Number(indexRaw)];
+              if (spot) fxAt({ t: "ring", act: "summon", spot: side === viewerNow ? "self" : "target", x: spot.x, y: spot.y, color: "#ffb347", power: 1.15, card: "hiep-si-ho-ve" });
+            }
+            window.setTimeout(() => wave.current === token && setMotion({ pops: [], lunges: [], hits: [] }), 1400);
+          }, pre + OATH_WAIT_MS);
+        }
+      }
       for (const key of shown.motion.pops) {
         const [raw, indexRaw] = key.split("-");
         const side = Number(raw) as Side;
@@ -5881,7 +5917,7 @@ function PlayPage() {
   const swapFit = (unit: FieldMon | null | undefined) => Boolean(swapAsk && unit && swapKnightOk(unit.cardId) && !unit.copy && unit.cardId !== "chan-ken" && unit.cardId !== "ken-ngai" && unit.abroad === undefined && `f:${unit.uid}` !== swapAsk.locked);
   const swapBench = (held: (typeof you.reserve)[number]) => {
     const card = monsterCard(held.id);
-    return Boolean(swapAsk && card && swapKnightOk(held.id) && card.stars !== 0 && !(held.id === "trieu-hoi-ac-ma" ? you.stars < pileStars(held) : you.stars < card.stars));
+    return Boolean(swapAsk && card && swapKnightOk(held.id) && card.stars !== 0 && !(held.id === "trieu-hoi-ac-ma" || held.id === "hiep-si-ho-ve" ? you.stars < pileStars(held) : you.stars < card.stars));
   };
   const markId = aimMark?.spellId ?? (swapAsk ? "hoan-doi" : null);
   // X (chủ game 31/10): opens as soon as a skill, an attack or a target choice is under way, and cancels that choice, not
@@ -7417,8 +7453,10 @@ function PlayPage() {
         return;
       }
       turnOneHint();
-      if (needsDraw(payload.card.stars)) return;
-      if (canPlay && duel.players[viewer].stars < payload.card.stars && payload.card.id !== "trieu-hoi-ac-ma" && duel.players[viewer].draws >= 1) stuckHint(payload.card.stars);
+      const dropHeld = you.reserve[payload.index];
+      const dropNeed = dropHeld && payload.card.id === "hiep-si-ho-ve" ? pileStars(dropHeld) : payload.card.stars;
+      if (needsDraw(dropNeed)) return;
+      if (canPlay && duel.players[viewer].stars < dropNeed && payload.card.id !== "trieu-hoi-ac-ma" && duel.players[viewer].draws >= 1) stuckHint(dropNeed);
       if (!canPlay || !slotEl || owner !== viewer || slotEl.dataset.empty !== "1" || index < 0 || index >= FIELD_SLOTS) {
         holdNotice("Thả quái vào ô trống của bạn.");
         return;
@@ -9053,7 +9091,8 @@ function PlayPage() {
     const acts = handActions(index);
     if (acts.every((act) => act.key === "lock")) {
       turnOneHint();
-      if (!needsDraw(card.stars) && canPlay && you.stars < card.stars && card.id !== "trieu-hoi-ac-ma" && you.draws >= 1) stuckHint(card.stars);
+      const need = card.id === "hiep-si-ho-ve" ? pileStars(held) : card.stars;
+      if (!needsDraw(need) && canPlay && you.stars < need && card.id !== "trieu-hoi-ac-ma" && you.draws >= 1) stuckHint(need);
     }
     playPack("deal");
     playUi("confirm");
