@@ -184,6 +184,8 @@ import {
   phoenixPick,
   EYE_CARD,
   answerHex,
+  answerBorrow,
+  BORROW_CARD,
   eyeReady,
   shownCounts,
   PRISM_DRAW,
@@ -3398,7 +3400,7 @@ function PlayPage() {
     const aiParley = Boolean(duel.parley && duel.step === "main" && parleyPicker(duel) === 1);
     // Harpie Lady (Giảo hoạt, tiến hoá): máy trả lời câu của nó; câu của người chơi thì máy chờ.
     const birdSide = duel.birdAsk ? (duel.birdAsk.side ?? (duel.players[1].field.some((mon) => mon?.uid === duel.birdAsk?.uid) ? 1 : 0)) : null;
-    const askSide = sanganPicking(duel)?.side ?? duel.trimAsk?.[0]?.side ?? duel.wileAsk?.[0]?.side ?? duel.dragonAsk?.[0]?.side ?? duel.rescueAsk?.[0]?.side ?? duel.hexAsk?.side ?? duel.fogAsk?.side ?? birdSide ?? duel.rhinoAsk?.side ?? null;
+    const askSide = sanganPicking(duel)?.side ?? duel.trimAsk?.[0]?.side ?? duel.wileAsk?.[0]?.side ?? duel.dragonAsk?.[0]?.side ?? duel.rescueAsk?.[0]?.side ?? duel.hexAsk?.side ?? duel.fogAsk?.side ?? duel.borrowAsk?.side ?? birdSide ?? duel.rhinoAsk?.side ?? null;
     if (askSide === 0) return;
     const aiAsk = askSide === 1;
     if (!aiResponds && !aiMain && !aiParley && !aiAsk) return;
@@ -6318,6 +6320,14 @@ function PlayPage() {
     const first = (duel.players[side].mirror > 0 ? 1 : 0) + (duel.players[side].chaos ? 1 : 0) + gaiaWalls(side);
     return { x: spot.x, y: spot.y + toward * first * (spot.height + WALL_GAP), w: spot.width, h: spot.height };
   };
+  /** Mượn xác hoàn hồn án ngữ (chủ game 14/12): lá nằm ô thành bằng ảnh lá phép, sau Giải thoát linh hồn. */
+  const borrowWallSlot = (side: Side) => {
+    const spot = side === viewer ? board.wall : board.wallFoe;
+    if (spot.hidden || !duel.players[side].borrowWall) return null;
+    const toward = side === viewer ? -1 : 1;
+    const first = (duel.players[side].mirror > 0 ? 1 : 0) + (duel.players[side].chaos ? 1 : 0) + gaiaWalls(side) + (duel.players[side].soulWall ? 1 : 0);
+    return { x: spot.x, y: spot.y + toward * first * (spot.height + WALL_GAP), w: spot.width, h: spot.height };
+  };
   /**
    * Dấu ấn Điểu long nhỏ (chủ game 29/11): chiếm một ô tường thành (sau Gương phòng hộ nếu có), không vẽ lá: mỗi loại ấn là
    * một icon vuông ở mép trái ô, kèm số lượng xN (x1, x2, x3… trên cùng một icon); loại ấn thứ hai (sau này) nằm kế bên phải,
@@ -6330,7 +6340,7 @@ function PlayPage() {
     const total = held ? held.count : duel.players[side].sigils ?? 0;
     if (total <= 0) return [];
     const toward = side === viewer ? -1 : 1;
-    const first = (duel.players[side].mirror > 0 ? 1 : 0) + (duel.players[side].chaos ? 1 : 0) + gaiaWalls(side) + (duel.players[side].soulWall ? 1 : 0);
+    const first = (duel.players[side].mirror > 0 ? 1 : 0) + (duel.players[side].chaos ? 1 : 0) + gaiaWalls(side) + (duel.players[side].soulWall ? 1 : 0) + (duel.players[side].borrowWall ? 1 : 0);
     return [{ key: 0, icons: [{ id: "dieu-long", count: total, fire: Boolean(held) }], x: spot.x, y: spot.y + toward * first * (spot.height + WALL_GAP), w: spot.width, h: spot.height }];
   };
   // Bàn cắt giữa sân thì không còn chỗ cho bảng thông báo: chỉ hiện khi bấm một chấm lịch sử (chủ game 28/10).
@@ -8310,8 +8320,8 @@ function PlayPage() {
       return;
     }
     const also = aim.also;
-    const target = also === "face" || also === "wall" || also === "soul" ? null : also;
-    apply(useSkill(duel, aim.uid, target, aim.index, true, also === "wall" || also === "soul" ? `${key}|${also}` : key));
+    const target = also === "face" || also === "wall" || also === "soul" || also === "borrow" ? null : also;
+    apply(useSkill(duel, aim.uid, target, aim.index, true, also === "wall" || also === "soul" || also === "borrow" ? `${key}|${also}` : key));
   }
 
   function onUnit(side: Side, mon: FieldMon) {
@@ -10097,12 +10107,12 @@ function PlayPage() {
         const shooter = fieldMon(duel, aim.uid);
         const also = aim.also;
         const foeField = duel.players[otherSide].field;
-        const target = also === "face" || also === "wall" || also === "soul" ? null : foeField.find((unit) => unit?.uid === also) ?? null;
-        const targetName = also === "face" ? "người chơi" : also === "wall" ? "lá tường thành" : also === "soul" ? "Giải thoát linh hồn" : target ? monsterCard(target.cardId)?.name ?? "" : "";
+        const target = also === "face" || also === "wall" || also === "soul" || also === "borrow" ? null : foeField.find((unit) => unit?.uid === also) ?? null;
+        const targetName = also === "face" ? "người chơi" : also === "wall" ? "lá tường thành" : also === "soul" ? "Giải thoát linh hồn" : also === "borrow" ? "Mượn xác hoàn hồn" : target ? monsterCard(target.cardId)?.name ?? "" : "";
         const ammos = duel.players[viewer].field.filter((unit): unit is FieldMon => Boolean(unit) && unit!.hp > 0 && unit!.uid !== aim.uid && !unit!.copy);
         const guide = "Chọn 1 quái thú của bạn làm đạn pháo";
         const leave = () => setAim({ kind: "skill", uid: aim.uid, index: aim.index });
-        const shoot = (key: string) => apply(useSkill(duel, aim.uid, also === "face" || also === "wall" || also === "soul" ? null : also, aim.index, true, also === "wall" || also === "soul" ? `${key}|${also}` : key));
+        const shoot = (key: string) => apply(useSkill(duel, aim.uid, also === "face" || also === "wall" || also === "soul" || also === "borrow" ? null : also, aim.index, true, also === "wall" || also === "soul" || also === "borrow" ? `${key}|${also}` : key));
         return (
           <PickPanel
             key={`shell:${aim.uid}:${also}`}
@@ -10111,7 +10121,7 @@ function PlayPage() {
             subOf={(keys) => {
               const ammo = ammos.find((unit) => unit.uid === keys[keys.length - 1]);
               if (!ammo) return guide;
-              if (also === "wall" || also === "soul") return <>Phá huỷ {targetName}</>;
+              if (also === "wall" || also === "soul" || also === "borrow") return <>Phá huỷ {targetName}</>;
               // Chủ game 06/12: "Gây N sát thương" vàng, tên mục tiêu đỏ, (X/Y) chữ thường ngay sau tên: X = sát thương gây ra tối đa bằng máu, Y = máu hiện tại (8 lên 6 máu là 6/6).
               const hp = Math.max(0, target ? target.hp : duel.players[otherSide].hp);
               const n = target ? truLanded(target, catapultDamage(ammo), foeField, shooter) : catapultDamage(ammo);
@@ -10198,6 +10208,27 @@ function PlayPage() {
           onTimeout={() => apply(answerHex(duel, null))}
         />
       ) : null}
+      {duel.borrowAsk && (duel.borrowAsk.side === viewer || duel.mode === "net") ? (() => {
+        const ask = duel.borrowAsk!;
+        const deadName = monsterCard(ask.dead)?.name ?? "đồng minh";
+        return (
+          <PickPanel
+            key={`borrow:${duel.seq}`}
+            mine={ask.side === viewer}
+            title="Mượn xác hoàn hồn"
+            sub={`${deadName} vừa hy sinh. Chọn 1 quái thú trong mộ trở về với ${ask.hp} máu, không có sức phòng ngự`}
+            cards={ask.picks.map((pick): PickCard => {
+              const card = monsterCard(pick);
+              return { key: pick, face: card ? <CardFace monster={card} hand /> : null };
+            })}
+            note={(pick) => pickNote(pick)}
+            onHold={(pick) => setInspect({ pile: "env", id: pick })}
+            onConfirm={(pick) => apply(answerBorrow(duel, pick))}
+            onCancel={() => apply(answerBorrow(duel, null))}
+            onTimeout={() => apply(answerBorrow(duel, null))}
+          />
+        );
+      })() : null}
       {duel.fogAsk && (duel.fogAsk.side === viewer || duel.mode === "net") ? (() => {
         const ask = duel.fogAsk!;
         const deck = duel.players[ask.side].monsterDeck;
@@ -10494,6 +10525,33 @@ function PlayPage() {
               aria-label={spellCard("giai-thoat-linh-hon")?.name ?? ""}
             >
               <img src={spellSrc("giai-thoat-linh-hon")} alt="" draggable={false} />
+            </button>,
+          ] : [];
+        })}
+        {([viewer, otherSide] as Side[]).flatMap((side) => {
+          const zone = borrowWallSlot(side);
+          return zone ? [
+            <button
+              key={`borrow-${side}`}
+              type="button"
+              className={`wall-card is-soul${side === otherSide && ((shelling() && aim?.kind === "skill" && !aim.also) || winding()) ? " is-shell" : ""}`}
+              style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.w}%`, height: `${zone.h}%` }}
+              onClick={() => {
+                // Pháo kích chọn Mượn xác hoàn hồn đang án ngữ của đối thủ làm mục tiêu.
+                if (side === otherSide && shelling() && aim?.kind === "skill" && !aim.also) {
+                  shellTap("borrow", otherSide);
+                  return;
+                }
+                // Nổi gió thổi Mượn xác hoàn hồn của đối thủ về bộ bài.
+                if (side === otherSide && winding() && aim?.kind === "skill" && duel) {
+                  apply(useSkill(duel, aim.uid, null, aim.index, true, "borrow"));
+                  return;
+                }
+                setInspect({ pile: "env", id: BORROW_CARD });
+              }}
+              aria-label={spellCard(BORROW_CARD)?.name ?? ""}
+            >
+              <img src={spellSrc(BORROW_CARD)} alt="" draggable={false} />
             </button>,
           ] : [];
         })}

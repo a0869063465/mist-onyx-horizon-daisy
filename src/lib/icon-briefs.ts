@@ -396,6 +396,9 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
         return ["Dùng linh hồn của 1 quái thú đồng minh", "Gây 5 sát thương chuẩn lên 1 quái thú địch"];
       case "giao-keo-voi-ac-quy":
         return ["Hy sinh 1 quái thú đồng minh trên sân để rút 2 lá bài"]; // Claude đề xuất 08/12, chủ game đã duyệt 08/12.
+      case "muon-xac-hoan-hon":
+        // Claude đề xuất 14/12, chờ duyệt.
+        return ["Mượn máu cơ bản của đồng minh vừa hy sinh để đưa 1 quái thú khác từ mộ trở về", "Quái thú đó không có phòng ngự, và sẽ chết nếu lá bài này bị phá"];
       case "bay-thu":
         return ["Tiêu diệt quái máu dưới 4 vừa triệu hồi hoặc phát động tấn công"];
       case "vong-xoay-bao-ho":
