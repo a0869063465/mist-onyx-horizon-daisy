@@ -115,3 +115,4 @@ Lưu ý khi làm code (Opus): lá môi trường ngoài bộ như `GATE_CARD`, �
 - Gramma thêm dòng Lưu ý (Hút và Đẩy giống Alpha); chữ Điện lưu giữ nguyên.
 - Beta: Phát điện đổi tên thành Tích trữ điện (CHƯA rõ chỉ đổi tên hay đổi cả tác dụng, đã hỏi). Xung ngược gộp vào Điện lưu của Beta (chữ gộp + có còn "1 lần" không: đã hỏi, CHỜ).
 - Nhận xét của chủ game: các kỹ năng khác tương tác tốt, riêng Tích trữ điện yếu mắt xích nhất (chỉ Combo 2 dùng).
+- Tích trữ điện ĐỔI Ý (chủ game 14/12, CHỜ làm rõ): thay vì triệu hồi lá từ tay/mộ, TẠO 1 lá khác loại (Alpha hoặc Gramma) vào bộ bài và trao lại chính khả năng Tích trữ điện cho quái đó, để có "vô hạn quái nam châm nếu đánh tiếp". Các câu hỏi: lúc nào chạy, tạo vào đâu, tạo chọn hay ngẫu nhiên, lá tạo có thêm kỹ năng hay thay.
