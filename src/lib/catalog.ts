@@ -987,6 +987,19 @@ export const MONSTERS: MonsterCard[] = [
     "hp": 1,
     "art": "slime-hoi-sinh",
     "since": "2026-12-08"
+  },
+  {
+    "id": "ve-binh-khien-lon",
+    "name": "Vệ binh khiên lớn",
+    "stars": 2,
+    "gems": 2,
+    "skill": "__**Che chắn**__\nTa có tối đa 2 lần che chắn cho đồng đội của mình mỗi lượt, tuy nhiên sẽ mất 2 điểm phòng ngự sau mỗi lần che chắn như vậy.\n\nLưu ý: Cuối mỗi lượt hồi lại 2 điểm phòng ngự đã mất.",
+    "atk": 0,
+    "def": 4,
+    "mdef": 4,
+    "hp": 6,
+    "art": "ve-binh-khien-lon",
+    "since": "2026-12-14"
   }
 ];
 
