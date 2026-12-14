@@ -96,3 +96,13 @@ Tự đưa lên sân, khi bộ bài của bạn có đủ Alpha, Beta, Gramma v�
 Hút: Mỗi lượt, tốn 1 mana, chọn 1 chiến binh nam châm trong mộ đưa lên tay.
 
 Lưu ý khi làm code (Opus): lá môi trường ngoài bộ như `GATE_CARD`, ô riêng như `Player.gate`, không vào kho/gói/album/bộ bài; điều kiện kiểm mỗi khi mộ đổi (ẩn khi mộ hết chiến binh nam châm).
+
+## LUẬT CHỐT THÊM (chủ game 14/12 "theo đề xuất", dùng khi code)
+1. "Chiến binh nam châm khác" = KHÁC LOẠI (Alpha không Hút/Đẩy bản Alpha khác; Kích điện không nhắm Gramma).
+2. Hút/Đẩy chọn theo LÁ cụ thể: bảng chọn hiện từng lá kèm nơi (tay/bộ/mộ/sân).
+3. Hút từ tay xuống sân: sân đầy thì lá trên tay không chọn được (chỉ bộ/mộ); xuống ô trống đầu tiên của hàng người chơi chọn.
+4. Phát điện chạy với MỌI cách Beta rời sân (chết, bị Đẩy về tay, bị thổi về bộ); không có lá hợp lệ hoặc sân đầy thì thôi.
+5. Điện lưu dùng hết stack thì danh sách loại đã đếm xoá, đếm lại từ đầu.
+6. Kích điện lên Alpha chạy lại Hút, lên Beta chạy lại Đẩy.
+7. Điều kiện Từ trường xét bộ bài MANG VÀO TRẬN (có ít nhất 1 Alpha, 1 Beta, 1 Gramma).
+8. Máy (brain) tạm chưa biết dùng bộ này.
