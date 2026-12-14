@@ -85,9 +85,11 @@ test("Combo 1 (tay chỉ Alpha): Alpha Hút Gramma, Gramma Đảo cực Hút Bet
   s = D.useSkill(s, gramma.uid, alpha.uid, D.MAG_KICK_SKILL);
   assert.equal(D.magnetPicking(s)?.kind, "pull", s.live);
   assert.ok(at(s, 0, gramma.uid).used, "Kích điện là 1 hành động");
+  const gems = s.players[0].starGems;
   s = D.answerMagnet(s, choice(s, "pull", "r", B), "front");
   assert.equal(onField(s, 0, B).length, 1, "Beta xuống sân");
   assert.equal(s.players[0].summons, 0, "không tính lượt triệu hồi");
+  assert.equal(s.players[0].starGems, gems + 1, "Hút xuống sân cộng 1 mana mộ như Sangan");
   assert.equal(D.magnetPicking(s)?.kind, "push", "Beta chạy Đẩy");
   assert.ok(!D.magnetChoices(s).some((c) => c.id === B), "Beta không Đẩy bản Beta khác");
   s = D.answerMagnet(s, choice(s, "push", "d", A));
@@ -99,7 +101,7 @@ test("Combo 1 (tay chỉ Alpha): Alpha Hút Gramma, Gramma Đảo cực Hút Bet
   assert.equal(s.magnetAsk ?? null, null);
 });
 
-test("Combo 2 (tay chỉ Beta): Beta Đẩy Alpha xuống mộ, Từ trường Hút Alpha lên tay (1 mana, 1 lần/lượt), Alpha Đẩy Beta về tay, Phát điện Gramma, Đảo cực Hút Beta xuống lại", () => {
+test("Combo 2 (tay chỉ Beta): Beta Đẩy Alpha xuống mộ, Từ trường Hút Alpha lên tay (1 mana, 1 lần/lượt), Alpha Đẩy Beta về tay, Tích trữ điện tạo Gramma vào bộ bài", () => {
   let s = board({ hand: [B], deck: [A, G] });
   s = D.summon(s, 0, 0);
   assert.equal(D.magnetPicking(s)?.kind, "push");
@@ -126,13 +128,27 @@ test("Combo 2 (tay chỉ Beta): Beta Đẩy Alpha xuống mộ, Từ trường H
   assert.equal(onField(s, 0, B).length, 0);
   assert.ok(handIds(s).includes(B));
   assert.ok(!s.players[0].spent.includes(B), "về tay không vào mộ");
-  assert.equal(D.magnetPicking(s)?.kind, "rise", "Phát điện");
-  s = D.answerMagnet(s, choice(s, "rise", "r", G), "back");
-  assert.equal(onField(s, 0, G).length, 1);
-  assert.equal(D.magnetPicking(s)?.kind, "flip");
-  s = D.answerMagnet(s, choice(s, "pull", "r", B));
-  assert.equal(onField(s, 0, B).length, 1);
-  assert.equal(D.magnetPicking(s)?.kind, "push", "Beta xuống lại chạy Đẩy");
+  assert.equal(D.magnetPicking(s)?.kind, "store", "Tích trữ điện");
+  assert.deepEqual(D.magnetChoices(s).map((c) => c.id).sort(), [A, G].sort(), "chọn Alpha hoặc Gramma");
+  const deck = s.players[0].monsterDeck.length;
+  s = D.answerMagnet(s, choice(s, "store", "n", G));
+  assert.equal(s.players[0].monsterDeck.length, deck + 1);
+  const made = s.players[0].monsterDeck.filter((p) => p.id === G && p.hoard);
+  assert.equal(made.length, 1, "lá tạo ra có Tích trữ điện");
+  // Lá tạo ra lên sân rồi rời sân cũng tạo tiếp (khác loại chính nó).
+  let t = board({ hand: [], deck: [] });
+  t = { ...t, players: t.players.map((p, i) => (i === 0 ? { ...p, reserve: [made[0]] } : p)) };
+  t = D.summon(t, 0, 3);
+  const g = onField(t, 0, G)[0];
+  assert.equal(g.hoard, true);
+  assert.ok(D.hoards(g));
+  t = { ...t, magnetAsk: null };
+  t = fresh(t);
+  let u = board({ mine: [{ slot: 3, mon: { ...g } }, { slot: 0, mon: mon("a", A, 0) }] });
+  u = D.useSkill(u, "a", null, D.MAG_PUSH_SKILL);
+  u = D.answerMagnet(u, choice(u, "push", "f", G));
+  assert.equal(D.magnetPicking(u)?.kind, "store", "Gramma có Tích trữ điện rời sân cũng tạo lá");
+  assert.deepEqual(D.magnetChoices(u).map((c) => c.id).sort(), [A, B].sort());
 });
 
 test("Hút từ tay: sân đầy thì lá trên tay không chọn được", () => {
@@ -156,7 +172,7 @@ test("Điện lưu: Alpha lao lên tấn công +1 công mỗi stack cho đòn đ
   assert.equal(at(s, 0, "a").surge, undefined, "hết đòn thì mất");
 });
 
-test("Beta lao ra chặn: Điện lưu +thủ +thủ phép, Xung ngược phần thủ dư x2 lên kẻ tấn công, chỉ 1 lần", () => {
+test("Beta lao ra chặn: Điện lưu +thủ +thủ phép, phần phòng ngự dư x2 lên kẻ tấn công; không còn stack thì không phản", () => {
   const foeTeam = [{ slot: 0, mon: mon("b", B, 0, { flux: ["b", "a"] }) }];
   let s = board({ mine: [{ slot: 0, mon: mon("x", X, 0, { atk: 2, def: 0, hp: 20, maxHp: 20 }) }], foe: foeTeam });
   s = D.attackFace(s, "x");
@@ -166,13 +182,24 @@ test("Beta lao ra chặn: Điện lưu +thủ +thủ phép, Xung ngược phần
   assert.equal(at(s, 1, "b").brace, "x");
   s = settle(s);
   assert.equal(at(s, 0, "x").hp, 20 - 4, `(4 - 2) x 2 = 4: ${s.log.slice(-4).join(" | ")}`);
-  assert.equal(at(s, 1, "b").recoil, true);
   assert.equal(at(s, 1, "b").surge, undefined);
-  let t = fresh(s);
+  assert.equal(at(s, 1, "b").brace, undefined);
+  let t = { ...fresh(s), counterAsk: null };
   t = { ...t, players: t.players.map((p) => ({ ...p, field: p.field.map((m) => (m ? { ...m, used: false, dim: false, blocksLeft: 1 } : m)) })) };
   t = D.attackFace(t, "x");
-  t = settle(D.assignBlock(t, "b"));
-  assert.equal(at(t, 0, "x").hp, 16, "Xung ngược đã dùng: không gây thêm");
+  assert.equal(t.step, "respond", t.log.slice(-2).join(" | "));
+  t = D.assignBlock(t, "b");
+  assert.equal(at(t, 1, "b").brace, undefined, "0 stack: không ghi phản đòn");
+  t = settle(t);
+  assert.equal(at(t, 0, "x").hp, 16, "0 stack: không phản");
+  // Có stack lại thì phản lại được (không giới hạn 1 lần mỗi lần lên sân).
+  let w = { ...fresh(s), counterAsk: null };
+  w = { ...w, players: w.players.map((p, i) => ({ ...p, field: p.field.map((m) => (m ? { ...m, used: false, dim: false, blocksLeft: 1, ...(i === 1 ? { flux: ["b", "a"] } : {}) } : m)) })) };
+  w = D.attackFace(w, "x");
+  w = D.assignBlock(w, "b");
+  assert.equal(at(w, 1, "b").surge, 2, `chặn lần 3: ${w.log.slice(-3).join(" | ")} step=${w.step}`);
+  w = settle(w);
+  assert.equal(at(w, 0, "x").hp, 16 - 2, `Khổng lồ đã +1 công: (4 - 3) x 2 = 2: ${w.log.slice(-5).join(" | ")} b=${JSON.stringify(at(w, 1, "b"))}`);
 });
 
 test("Địa ngục lửa / vô hiệu: Từ trường không dùng được khi envMute", () => {
@@ -217,10 +244,10 @@ test("Tay 2 lá: Alpha+Beta (Hút Beta xuống ngay), Alpha+Gramma (Đảo cực
   s = D.summon(fresh(s), 0, 3);
   s = D.answerMagnet(s, choice(s, "push", "f", B));
   assert.ok(handIds(s).includes(B));
-  assert.equal(D.magnetPicking(s)?.kind, "rise", "Beta rời sân: Phát điện (Alpha trong mộ)");
+  assert.equal(D.magnetPicking(s)?.kind, "store", "Beta rời sân: Tích trữ điện");
 });
 
-test("Nhường lượt: bảng nam châm còn chờ thì giữ lượt, trả lời xong mới nhường; Beta chết cũng Phát điện", () => {
+test("Nhường lượt: bảng nam châm còn chờ thì giữ lượt, trả lời xong mới nhường; Beta chết cũng Tích trữ điện", () => {
   let s = board({ hand: [A], deck: [G] });
   s = D.summon(s, 0, 0);
   assert.equal(s.turn, 0);
@@ -231,10 +258,34 @@ test("Nhường lượt: bảng nam châm còn chờ thì giữ lượt, trả l
   t = { ...t, players: t.players.map((p, i) => (i === 1 ? { ...p, reserve: [pile(A)] } : p)) };
   t = settle(D.attackMonster(t, "x", "b"));
   assert.equal(at(t, 1, "b"), null, "Beta chết");
-  assert.equal(D.magnetPicking(t)?.kind, "rise");
+  assert.equal(D.magnetPicking(t)?.kind, "store");
   assert.equal(D.magnetPicking(t)?.side, 1);
-  t = D.answerMagnet(t, null, "front");
-  assert.equal(onField(t, 1, A).length, 1, "Alpha xuống sân bên Beta");
+  t = D.answerMagnet(t, null);
+  assert.equal(t.players[1].monsterDeck.filter((p) => p.hoard).length, 1, "tạo 1 lá vào bộ bài bên Beta");
+});
+
+test("Từ trường dùng được ở lượt đối thủ (trong chuỗi, tới lượt mình đáp)", () => {
+  let s = board({ spent: [A] });
+  s = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, magnet: {} } : p)) };
+  const r = { ...s, turn: 1, step: "respond", pending: { kind: "face", attacker: "zz" }, hold: { priority: 0 } };
+  assert.equal(D.magnetFieldReady(r, 0), true);
+  assert.equal(D.magnetFieldReady({ ...r, hold: { priority: 1 } }, 0), false);
+  assert.equal(D.magnetFieldReady({ ...s, turn: 1 }, 0), false, "lượt chính của đối thủ (không có chuỗi) thì không");
+});
+
+test("Quái úp: không có stack, không cho stack, không Khi triệu hồi; lật lên thì tính như vừa triệu hồi", () => {
+  let s = board({ hand: [A], deck: [B], mine: [{ slot: 3, mon: mon("g", G, 3, { lurk: { left: 2 } }) }] });
+  s = D.summon(s, 0, 0);
+  assert.equal(at(s, 0, "g").flux, undefined, "Gramma úp không nhận stack");
+  assert.equal(D.fluxStacks({ ...at(s, 0, "g"), flux: ["a"] }), 0, "ô cam của quái úp luôn 0");
+  s = { ...s, magnetAsk: null };
+  let t = board({ mine: [{ slot: 0, mon: mon("a", A, 0, { flux: ["a"] }) }, { slot: 3, mon: mon("g", G, 3, { lurk: { left: 2, ready: true } }) }], deck: [B] });
+  t = D.wakeLurk(t, "g");
+  const g = at(t, 0, "g");
+  assert.equal(Boolean(g.lurk), false, "đã lật");
+  assert.deepEqual(g.flux, ["g"], "lật lên: có stack của chính nó");
+  assert.deepEqual(at(t, 0, "a").flux, ["a", "g"], "đồng minh nhận stack khi lật");
+  assert.equal(D.magnetPicking(t)?.kind, "flip", "lật lên chạy Khi triệu hồi");
 });
 
 await server.close();

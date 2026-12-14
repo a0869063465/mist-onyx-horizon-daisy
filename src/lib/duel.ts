@@ -222,10 +222,13 @@ export type FieldMon = {
   flux?: string[];
   /** Điện lưu đang dùng cho đúng đòn này: Alpha, Gramma +công; Beta +thủ +thủ phép. Chuỗi xong thì mất (`settleMagnet`). */
   surge?: number;
-  /** Beta vừa chủ động lao ra chặn đòn đánh của quái này (uid kẻ tấn công): đòn xong thì xét Xung ngược (`settleMagnet`). */
+  /** Beta vừa chủ động lao ra chặn đòn của quái này (uid kẻ tấn công) với ít nhất 1 stack Điện lưu: đòn xong thì xét phần
+   *  phòng ngự dư (Xung ngược gộp vào Điện lưu, chủ game 14/12, `settleMagnet`). */
   brace?: string;
-  /** Xung ngược đã dùng trong lần lên sân này (mỗi lần Beta lên sân dùng 1 lần). */
-  recoil?: boolean;
+  /** Đòn Beta chặn là skill: chỉ số skill của kẻ tấn công (so phòng ngự với sát thương ghi trên skill). Không có = đòn đánh. */
+  braceSkill?: number;
+  /** Tích trữ điện (chủ game 14/12): Beta, hoặc lá nam châm do Tích trữ điện tạo ra; rời sân thì tạo 1 lá khác loại vào bộ bài. */
+  hoard?: boolean;
   /** Slime hồi sinh: đã trả duy trì trong lượt chung này (xoá khi hết lượt chung). */
   slimeKept?: boolean;
   /** Quái dung hợp thiếu sao (chủ game 02/12): còn bao nhiêu vòng bị khoá (không tấn công, skill, chặn, Trả đòn). Về 0 thì
@@ -323,7 +326,7 @@ export type PileKind = "monster" | "spell";
 export type RiteDead = { uid: string; slot: Slot; mon: FieldMon; killer: string };
 
 /** `fade`: Tan rã (chủ game 29/11), hết lượt chung chưa triệu hồi thì bị bỏ như bỏ bài. `phoenix`: rút từ Dấu ấn phượng hoàng. */
-export type PileMon = { id: string; hp: number; maxHp: number; saved?: Omit<FieldMon, "uid">; toll?: boolean; freeAt?: number; fake?: boolean; fade?: boolean; phoenix?: boolean; pactCut?: number; pactSigned?: boolean };
+export type PileMon = { id: string; hp: number; maxHp: number; saved?: Omit<FieldMon, "uid">; /** Lá do Tích trữ điện tạo (có thêm Tích trữ điện). */ hoard?: boolean; toll?: boolean; freeAt?: number; fake?: boolean; fade?: boolean; phoenix?: boolean; pactCut?: number; pactSigned?: boolean };
 
 export type GearWorn = { id: string; again?: boolean; atk: number; def: number; mdef: number; hp: number };
 
@@ -668,7 +671,7 @@ export type Duel = {
   hexAsk?: { side: Side; picks: string[] } | null;
   /** Phủ sương mù (Vua sương mù, chủ game 08/12): chờ chủ chọn 1 trong `picks` (chỉ số trong `monsterDeck`) để đổi với quái `uid`. */
   fogAsk?: { side: Side; uid: string; picks: number[] } | null;
-  /** Chiến binh nam châm (chủ game 14/12): hàng chờ bảng chọn Hút / Đẩy / Đảo cực / Phát điện, xử lý từng câu đầu hàng. */
+  /** Chiến binh nam châm (chủ game 14/12): hàng chờ bảng chọn Hút / Đẩy / Đảo cực / Tích trữ điện, xử lý từng câu đầu hàng. */
   magnetAsk?: MagnetAsk[] | null;
   /** Tay tối đa 7 lá (chủ game 27/11): chỉ trận Vs Máy / online (không Test, Hướng dẫn, Thực chiến). */
   handCap?: boolean;
@@ -753,8 +756,8 @@ function pileFromField(field: FieldMon): PileMon {
   if (clockForm(mon.cardId)) return asPile(CLOCK, undefined, undefined, Boolean(mon.fake));
   // Chị em Harpie (chủ game 27/11): thu 1 lá về là thu về dạng lá Chị em Harpie, giữ chỉ số và trạng thái chung.
   if (isSister(mon.cardId)) return pileFromField({ ...mon, cardId: SISTERS_CARD, dim: false, used: false });
-  // Chiến binh nam châm (chủ game 14/12): rời sân thì mất stack Điện lưu; Xung ngược lần lên sân sau dùng lại được.
-  const { uid: _uid, lurk: _lurk, dock: _dock, dockBuff: _dockBuff, fuseRest: _fuseRest, capped: _capped, flux: _flux, surge: _surge, brace: _brace, recoil: _recoil, ...kept0 } = mon;
+  // Chiến binh nam châm (chủ game 14/12): rời sân thì mất stack Điện lưu (Tích trữ điện `hoard` giữ theo lá).
+  const { uid: _uid, lurk: _lurk, dock: _dock, dockBuff: _dockBuff, fuseRest: _fuseRest, capped: _capped, flux: _flux, surge: _surge, brace: _brace, braceSkill: _braceSkill, ...kept0 } = mon;
   // Lắp ghép (chủ game 01/12): Long thần hoàn rời sân thì phần Robot mini cộng mất.
   const docked = mon.dockBuff ?? 0;
   const keptCap = (kept0.maxHp || kept0.hp) - docked;
@@ -772,7 +775,7 @@ function pileFromField(field: FieldMon): PileMon {
   const saved = saved0.revive ? { ...saved0, revive: undefined } : saved0;
   const cap = saved.maxHp || saved.hp;
   const pactBits = saved.cardId === DEMON ? { ...(saved.pactCut ? { pactCut: saved.pactCut } : {}), ...(saved.pactSigned ? { pactSigned: true } : {}) } : {};
-  return { id: saved.cardId, maxHp: cap, hp: Math.max(0, Math.min(cap, saved.hp)), saved, ...(saved.fake ? { fake: true } : {}), ...pactBits };
+  return { id: saved.cardId, maxHp: cap, hp: Math.max(0, Math.min(cap, saved.hp)), saved, ...(saved.fake ? { fake: true } : {}), ...(saved.hoard ? { hoard: true } : {}), ...pactBits };
 }
 
 function pileNow(card: PileMon): number {
@@ -2762,7 +2765,7 @@ function place(state: Duel, side: Side, cardId: string, held?: PileMon): FieldMo
   const pactBits = cardId === DEMON ? { pactCut: held?.pactCut, pactSigned: held?.pactSigned } : {};
   if (held?.saved) {
     const cap = held.saved.maxHp || held.maxHp;
-    return { ...held.saved, uid, hp: Math.min(held.hp, held.saved.hp, cap), maxHp: cap, ...pactBits };
+    return { ...held.saved, uid, hp: Math.min(held.hp, held.saved.hp, cap), maxHp: cap, ...pactBits, ...(held.hoard ? { hoard: true } : {}) };
   }
   const maxHp = held?.maxHp ?? card.hp;
   return {
@@ -2794,6 +2797,7 @@ function place(state: Duel, side: Side, cardId: string, held?: PileMon): FieldMo
     ...guardBless(state, side, cardId),
     ...mysticBless(cardId),
     ...(cardId === DEMON ? { pactCut: held?.pactCut, pactSigned: held?.pactSigned } : {}),
+    ...(held?.hoard ? { hoard: true } : {}),
   };
 }
 
@@ -16686,20 +16690,25 @@ export function answerFog(state: Duel, pick: number | null): Duel {
 /**
  * Bộ Chiến binh nam châm Alpha / Beta / Gramma + Từ trường (chủ game 14/12, `docs/nam-cham-combo.md`).
  * - Hút: nam châm khác loại ở bộ bài hoặc mộ lên tay; ở trên tay thì triệu hồi xuống sân (miễn phí, không tính lượt triệu
- *   hồi, vẫn chạy Khi triệu hồi). Đẩy: nam châm khác loại trên sân về tay; ở trên tay hoặc bộ bài xuống mộ.
- * - Alpha: Khi triệu hồi Hút; skill Đẩy (1 hành động). Beta: Khi triệu hồi Đẩy; Phát điện (rời sân bằng mọi cách thì triệu hồi
- *   1 nam châm khác loại từ tay hoặc mộ); Xung ngược. Gramma: Khi triệu hồi Đảo cực (chọn Hút hoặc Đẩy); skill Kích điện (1
- *   hành động, kích lại Khi triệu hồi của 1 nam châm đồng minh khác loại trên sân).
+ *   hồi, vẫn chạy Khi triệu hồi, cộng mana mộ bằng mana lá như Sangan). Đẩy: nam châm khác loại trên sân về tay; ở trên tay
+ *   hoặc bộ bài xuống mộ.
+ * - Alpha: Khi triệu hồi Hút; skill Đẩy (1 hành động). Beta: Khi triệu hồi Đẩy; Tích trữ điện (rời sân bằng mọi cách thì
+ *   người chơi chọn 1 loại nam châm khác, tạo 1 lá đó vào bộ bài rồi xáo; lá tạo ra cũng có Tích trữ điện, không giới hạn).
+ *   Gramma: Khi triệu hồi Đảo cực (chọn Hút hoặc Đẩy); skill Kích điện (1 hành động, kích lại Khi triệu hồi của 1 nam châm
+ *   đồng minh khác loại trên sân).
  * - Điện lưu: mỗi loại nam châm được triệu hồi lúc quái này đang trên sân (kể cả chính nó) cho 1 stack, mỗi loại 1 lần, tối
- *   đa 3. Alpha, Gramma lao lên tấn công: +1 công mỗi stack; Beta chủ động lao ra chặn: +1 thủ +1 thủ phép mỗi stack. Dùng
- *   thì dồn sang `surge` cho đúng đòn đó và đếm lại từ đầu; Trả đòn, bị nhắm mà không lao ra thì chỉ số gốc.
+ *   đa 3. Alpha, Gramma lao lên tấn công: +1 công mỗi stack; Beta chủ động lao ra chặn (đòn đánh hoặc skill): +1 thủ +1 thủ
+ *   phép mỗi stack, đòn xong thì phần phòng ngự dư so với sát thương của đòn nhân đôi lên kẻ tấn công (Xung ngược gộp vào,
+ *   cần ít nhất 1 stack). Dùng thì dồn sang `surge` cho đúng đòn đó và đếm lại từ đầu.
+ * - Quái úp (ẩn mình) không có stack, không cho stack, không chạy Khi triệu hồi tới khi lật; lật lên tính như vừa triệu hồi.
  * - "Khác" = khác loại (chủ game 14/12): Alpha không Hút/Đẩy bản Alpha khác.
- * CLAUDE TỰ HIỂU (CHỜ): quái ẩn (úp) lên sân vẫn cho stack nhưng không chạy Khi triệu hồi; Xung ngược chỉ xét đòn đánh thường
- * (đánh vào người hoặc hàng sau mà Beta lao ra chặn), không xét skill; Từ trường dùng ở lượt chính của mình, không nhường lượt.
+ * CLAUDE TỰ HIỂU (CHỜ): lá do Tích trữ điện tạo chết vào mộ thì mất Tích trữ điện (mộ chỉ giữ tên lá); lá Alpha/Gramma có
+ * Tích trữ điện tạo loại khác chính nó.
  */
 export const MAG_ALPHA = "chien-binh-nam-cham-alpha";
 export const MAG_BETA = "chien-binh-nam-cham-beta";
 export const MAG_GRAMMA = "chien-binh-nam-cham-gramma";
+const MAG_IDS = [MAG_ALPHA, MAG_BETA, MAG_GRAMMA];
 const MAG_KINDS: Record<string, string> = { [MAG_ALPHA]: "a", [MAG_BETA]: "b", [MAG_GRAMMA]: "g" };
 /** Skill Đẩy của Alpha (thứ tự trên lá: Hút 0, Đẩy 1, Điện lưu 2); Kích điện của Gramma (Đảo cực 0, Kích điện 1, Điện lưu 2). */
 export const MAG_PUSH_SKILL = 1;
@@ -16708,9 +16717,11 @@ const FLUX_CAP = 3;
 const MAGNET_COST = 1;
 export const MAGNET_FIELD_NAME = "Từ trường";
 
-export type MagnetVerb = "pull" | "push" | "rise";
-/** `pull` Hút, `push` Đẩy, `flip` Đảo cực (Hút hoặc Đẩy), `rise` Phát điện. `from` = id lá gây ra (để loại cùng loại). */
-export type MagnetAsk = { side: Side; from: string; kind: "pull" | "push" | "flip" | "rise"; uid?: string };
+export type MagnetVerb = "pull" | "push" | "store";
+/** `pull` Hút, `push` Đẩy, `flip` Đảo cực (Hút hoặc Đẩy), `store` Tích trữ điện. `from` = id lá gây ra (để loại cùng loại). */
+export type MagnetAsk = { side: Side; from: string; kind: "pull" | "push" | "flip" | "store"; uid?: string };
+/** Nơi của lựa chọn: r tay, d bộ bài, g mộ, f sân, n lá mới (Tích trữ điện tạo). */
+export type MagnetZone = "r" | "d" | "g" | "f" | "n";
 
 export function magnetKind(id: string | null | undefined): string | null {
   return id ? MAG_KINDS[id] ?? null : null;
@@ -16721,7 +16732,12 @@ export function isMagnet(id: string | null | undefined): boolean {
 }
 
 function magnetDeck(monsters: readonly string[]): boolean {
-  return [MAG_ALPHA, MAG_BETA, MAG_GRAMMA].every((id) => monsters.includes(id));
+  return MAG_IDS.every((id) => monsters.includes(id));
+}
+
+/** Có Tích trữ điện: Beta, hoặc lá nam châm do Tích trữ điện tạo. */
+export function hoards(mon: FieldMon | null | undefined): boolean {
+  return Boolean(mon && isMagnet(mon.cardId) && (mon.cardId === MAG_BETA || mon.hoard));
 }
 
 /** Từ trường đang hiện trên sân của bên này: đã tự trang bị và mộ có chiến binh nam châm. */
@@ -16729,9 +16745,9 @@ export function magnetShown(player: Player): boolean {
   return Boolean(player.magnet) && (player.spent ?? []).some(isMagnet);
 }
 
-/** Stack Điện lưu đang có (cho ô số cam). */
+/** Stack Điện lưu đang có (cho ô số cam; quái úp luôn 0). */
 export function fluxStacks(mon: FieldMon | null | undefined): number {
-  return mon && isMagnet(mon.cardId) ? Math.min(FLUX_CAP, mon.flux?.length ?? 0) : 0;
+  return mon && isMagnet(mon.cardId) && !mon.lurk ? Math.min(FLUX_CAP, mon.flux?.length ?? 0) : 0;
 }
 
 function surgeAtk(mon: FieldMon): number {
@@ -16746,27 +16762,44 @@ function surgeGuard(mon: FieldMon): number {
 function fluxArm(state: Duel, side: Side, uid: string): Duel {
   const player = state.players[side];
   const mon = player.field.find((unit) => unit?.uid === uid) ?? null;
-  if (!mon || (mon.cardId !== MAG_ALPHA && mon.cardId !== MAG_GRAMMA) || !mon.flux?.length || passiveOff(mon)) return state;
+  if (!mon || (mon.cardId !== MAG_ALPHA && mon.cardId !== MAG_GRAMMA) || !fluxStacks(mon) || passiveOff(mon)) return state;
   const n = fluxStacks(mon);
   return patch(state, side, { ...player, field: player.field.map((unit) => (unit?.uid === uid ? { ...unit, flux: undefined, surge: n } : unit)) });
 }
 
-/** Beta chủ động lao ra chặn: stack dồn sang `surge` (+thủ, +thủ phép); chặn đòn đánh thường thì ghi `brace` cho Xung ngược. */
+/**
+ * Beta chủ động lao ra chặn (đòn đánh hoặc skill) với ít nhất 1 stack: stack dồn sang `surge` (+thủ, +thủ phép) và ghi
+ * `brace` (kẻ tấn công) + `braceSkill` (chỉ số skill nếu là skill) để đòn xong xét phần phòng ngự dư.
+ */
 function magnetBrace(state: Duel, side: Side, uid: string): Duel {
   const player = state.players[side];
   const mon = player.field.find((unit) => unit?.uid === uid) ?? null;
   if (!mon || mon.cardId !== MAG_BETA || passiveOff(mon)) return state;
-  const pending = state.pending;
-  const striker = pending && (pending.kind === "melee" || (pending.kind === "face" && !pending.skill)) ? pending.attacker : undefined;
   const n = fluxStacks(mon);
-  if (!n && (!striker || mon.recoil)) return state;
-  const next: FieldMon = { ...mon, ...(n ? { flux: undefined, surge: n } : {}), ...(striker && !mon.recoil ? { brace: striker } : {}) };
+  if (!n) return state;
+  const pending = state.pending;
+  let striker: string | undefined;
+  let skill: number | undefined;
+  if (pending?.kind === "melee") striker = pending.attacker;
+  else if (pending?.kind === "face") {
+    striker = pending.attacker;
+    skill = pending.skill ? pending.index ?? 0 : undefined;
+  } else if (pending?.kind === "beam" || pending?.kind === "gnaw-skill") {
+    striker = pending.caster;
+    skill = pending.index;
+  }
+  const next: FieldMon = { ...mon, flux: undefined, surge: n, brace: striker, braceSkill: striker ? skill : undefined };
   return patch(state, side, { ...player, field: player.field.map((unit) => (unit?.uid === uid ? next : unit)) });
 }
 
 /** Các uid quái đang trên sân (cả hai bên). */
 function fieldUids(state: Duel): Set<string> {
   return new Set(state.players.flatMap((player) => player.field.flatMap((mon) => (mon ? [mon.uid] : []))));
+}
+
+/** Quái trên sân theo uid (cả hai bên). */
+function fieldByUid(state: Duel): Map<string, FieldMon> {
+  return new Map(state.players.flatMap((player) => player.field.flatMap((mon) => (mon ? [[mon.uid, mon] as const] : []))));
 }
 
 /** Câu hỏi Khi triệu hồi của một nam châm. */
@@ -16785,23 +16818,25 @@ function queueMagnet(state: Duel, ask: MagnetAsk): Duel {
 
 /**
  * Sau mỗi việc (traced, và sau khi trả lời bảng nam châm):
- * - nam châm mới lên sân (uid chưa có ở sân nào trước đó, không phải quái Tẩy não / ở nhờ): mọi nam châm cùng phe (kể cả nó)
- *   nhận stack loại đó; ngửa thì chạy Khi triệu hồi.
- * - Beta rời sân (không còn ở sân nào): Phát điện.
- * - Xung ngược: Beta đã lao ra chặn đòn đánh thường và đòn đó xong.
+ * - nam châm vừa lên sân ngửa (uid mới, không phải quái Tẩy não / ở nhờ) hoặc vừa lật (trước úp, nay ngửa): mọi nam châm
+ *   ngửa cùng phe (kể cả nó) nhận stack loại đó; nó chạy Khi triệu hồi. Lên sân úp thì chưa tính gì.
+ * - Quái có Tích trữ điện rời sân (không còn ở sân nào): hỏi tạo lá.
+ * - Xung ngược (trong Điện lưu của Beta): Beta đã lao ra chặn và đòn đó xong.
  * - Chuỗi xong hẳn: bỏ `surge` (Điện lưu chỉ cho đúng đòn đó).
  */
 function settleMagnet(before: Duel, after: Duel): Duel {
-  const had = fieldUids(before);
+  const had = fieldByUid(before);
   const born: Array<{ side: Side; mon: FieldMon }> = [];
   const left: Array<{ side: Side; mon: FieldMon }> = [];
   const now = fieldUids(after);
   for (const side of [0, 1] as Side[]) {
     for (const mon of after.players[side].field) {
-      if (mon && isMagnet(mon.cardId) && !had.has(mon.uid) && !mon.mind && mon.abroad === undefined) born.push({ side, mon });
+      if (!mon || !isMagnet(mon.cardId) || mon.lurk || mon.mind || mon.abroad !== undefined) continue;
+      const old = had.get(mon.uid);
+      if (!old || old.lurk) born.push({ side, mon });
     }
     for (const mon of before.players[side].field) {
-      if (mon && mon.cardId === MAG_BETA && !now.has(mon.uid) && !mon.mind && mon.abroad === undefined) left.push({ side, mon });
+      if (mon && hoards(mon) && !now.has(mon.uid) && !mon.mind && mon.abroad === undefined) left.push({ side, mon });
     }
   }
   let next = recoilRun(before, after);
@@ -16809,20 +16844,20 @@ function settleMagnet(before: Duel, after: Duel): Duel {
     const kind = magnetKind(row.mon.cardId)!;
     const player = next.players[row.side];
     const field = player.field.map((unit) => {
-      if (!unit || !isMagnet(unit.cardId)) return unit;
-      const base = unit.uid === row.mon.uid ? { ...unit, flux: undefined, surge: undefined, brace: undefined, recoil: undefined } : unit;
+      if (!unit || !isMagnet(unit.cardId) || unit.lurk) return unit;
+      const base = unit.uid === row.mon.uid ? { ...unit, flux: undefined, surge: undefined, brace: undefined, braceSkill: undefined } : unit;
       const flux = base.flux ?? [];
       if (flux.includes(kind) || flux.length >= FLUX_CAP) return base;
       return { ...base, flux: [...flux, kind] };
     }) as Player["field"];
     next = patch(next, row.side, { ...player, field });
     const fresh = field.find((unit) => unit?.uid === row.mon.uid) ?? null;
-    const ask = fresh && !fresh.lurk ? magnetSummonAsk(row.side, fresh) : null;
+    const ask = fresh ? magnetSummonAsk(row.side, fresh) : null;
     if (ask) next = queueMagnet(next, ask);
   }
   for (const row of left) {
     if (passiveOff(row.mon)) continue;
-    next = queueMagnet(next, { side: row.side, from: MAG_BETA, kind: "rise" });
+    next = queueMagnet(next, { side: row.side, from: row.mon.cardId, kind: "store" });
   }
   if (!next.pending && !next.hold && next.players.some((player) => player.field.some((mon) => mon?.surge))) {
     for (const side of [0, 1] as Side[]) {
@@ -16834,10 +16869,18 @@ function settleMagnet(before: Duel, after: Duel): Duel {
   return next;
 }
 
+/** Dòng chữ skill thứ `index` của lá (dòng đánh số "1.", "2."… nếu có, không thì cả chữ). */
+function skillLineOf(cardId: string, index: number): string {
+  const whole = skillText(cardId);
+  const numbered = whole.split("\n").map((line) => line.trim()).filter((line) => /^\d+\./.test(line));
+  return numbered.length > 0 ? numbered[index] ?? numbered[0]! : whole;
+}
+
 /**
- * Xung ngược: Beta đã lao ra chặn đòn đánh thường của `brace`; đòn đó xong (không còn chờ) thì so thủ của Beta (thủ phép nếu
- * đòn đánh phép, gồm Điện lưu của lần chặn đó) với công của đòn, lúc trước khi đòn nổ. Thủ cao hơn: phần dư nhân đôi thành
- * sát thương vật lý (đòn phép: sát thương phép) lên kẻ tấn công. Mỗi lần Beta lên sân dùng 1 lần.
+ * Xung ngược (gộp trong Điện lưu của Beta): Beta đã lao ra chặn đòn của `brace` với stack; đòn đó xong (không còn chờ) thì
+ * so phòng ngự của Beta lúc trước khi đòn nổ (gồm Điện lưu của lần chặn đó; thủ với đòn vật lý, thủ phép với đòn phép) với
+ * sát thương của đòn (đòn đánh: công kẻ tấn công; skill: số sát thương ghi trên skill). Dư thì nhân đôi thành sát thương
+ * cùng loại lên kẻ tấn công.
  */
 function recoilRun(before: Duel, after: Duel): Duel {
   if (after.pending || after.hold) return after;
@@ -16850,21 +16893,28 @@ function recoilRun(before: Duel, after: Duel): Duel {
     const striker = before.players[foe].field.find((mon) => mon?.uid === guard.brace) ?? null;
     const target = next.players[foe].field.find((mon) => Boolean(mon && mon.uid === guard.brace && mon.hp > 0)) ?? null;
     const owner = next.players[side];
-    const field = owner.field.map((mon) => (mon?.uid === guard.uid ? { ...mon, brace: undefined } : mon)) as Player["field"];
+    const field = owner.field.map((mon) => (mon?.uid === guard.uid ? { ...mon, brace: undefined, braceSkill: undefined } : mon)) as Player["field"];
     next = patch(next, side, { ...owner, field });
     if (!striker || !target || passiveOff(was)) continue;
-    const magic = spellAtk(striker);
+    const index = guard.braceSkill;
+    let magic: boolean;
+    let blow: number;
+    if (index === undefined) {
+      magic = spellAtk(striker);
+      blow = liveAtk(striker);
+    } else {
+      const line = skillLineOf(striker.cardId, index);
+      magic = /sát thương phép/i.test(line) && !/sát thương vật lý/i.test(line);
+      blow = skillThreat(striker.cardId, index);
+    }
     const shield = magic ? liveMdef(was, before.players[side].field) : liveDef(was, before.players[side].field);
-    const blow = liveAtk(striker);
     if (shield <= blow) continue;
     const raw = (shield - blow) * 2;
     const them = next.players[foe];
     const { mon: hit, lost } = dealtTo(target, () => (magic ? damageSpell(target, raw, them.field) : takePhysical(target, raw, them.field).mon));
     next = patch(next, foe, settleCocoon(dropDead({ ...them, field: them.field.map((mon) => (mon?.uid === target.uid ? hit : mon)) as Player["field"] })));
-    const mine = next.players[side];
-    next = patch(next, side, { ...mine, field: mine.field.map((mon) => (mon?.uid === guard.uid ? { ...mon, recoil: true } : mon)) as Player["field"] });
     const name = target.lurk ? "quái thú ẩn mình" : fieldName(target);
-    next = note(next, `Xung ngược: ${fieldName(guard)} gây ${lost} ${magic ? "sát thương phép" : "sát thương"} lên ${name}.`, "hit");
+    next = note(next, `Điện lưu: ${fieldName(guard)} gây ${lost} ${magic ? "sát thương phép" : "sát thương"} lên ${name}.`, "hit");
   }
   return next;
 }
@@ -16878,8 +16928,8 @@ function magnetSlot(state: Duel, side: Side, cardId: string, row?: "front" | "ba
 }
 
 /**
- * Các lựa chọn của một câu hỏi: mã "verb|zone|ref" (zone r = tay, d = bộ bài, g = mộ, f = sân; ref = chỉ số hoặc uid).
- * Chỉ nam châm khác loại với lá gây ra, của chính bên đó.
+ * Các lựa chọn của một câu hỏi: mã "verb|zone|ref" (zone r = tay, d = bộ bài, g = mộ, f = sân, n = lá mới; ref = chỉ số,
+ * uid hoặc id lá). Chỉ nam châm khác loại với lá gây ra, của chính bên đó.
  */
 function magnetPicksFor(state: Duel, ask: MagnetAsk): string[] {
   const player = state.players[ask.side];
@@ -16898,10 +16948,7 @@ function magnetPicksFor(state: Duel, ask: MagnetAsk): string[] {
     player.reserve.forEach((held, index) => other(held.id) && out.push(`push|r|${index}`));
     player.monsterDeck.forEach((held, index) => other(held.id) && out.push(`push|d|${index}`));
   }
-  if (ask.kind === "rise") {
-    player.reserve.forEach((held, index) => other(held.id) && magnetSlot(state, ask.side, held.id) !== null && out.push(`rise|r|${index}`));
-    (player.spent ?? []).forEach((id, index) => other(id) && magnetSlot(state, ask.side, id) !== null && out.push(`rise|g|${index}`));
-  }
+  if (ask.kind === "store") MAG_IDS.forEach((id) => other(id) && out.push(`store|n|${id}`));
   return out;
 }
 
@@ -16912,18 +16959,21 @@ export function magnetPicking(state: Duel): MagnetAsk | null {
 }
 
 /** Lựa chọn của câu hỏi đang chờ, kèm id lá (cho giao diện). */
-export function magnetChoices(state: Duel): Array<{ code: string; verb: MagnetVerb; zone: "r" | "d" | "g" | "f"; id: string }> {
+export function magnetChoices(state: Duel): Array<{ code: string; verb: MagnetVerb; zone: MagnetZone; id: string }> {
   const ask = magnetPicking(state);
   if (!ask) return [];
   const player = state.players[ask.side];
   return magnetPicksFor(state, ask).flatMap((code) => {
-    const [verb, zone, ref] = code.split("|") as [MagnetVerb, "r" | "d" | "g" | "f", string];
-    const id = zone === "r" ? player.reserve[Number(ref)]?.id : zone === "d" ? player.monsterDeck[Number(ref)]?.id : zone === "g" ? player.spent?.[Number(ref)] : player.field.find((mon) => mon?.uid === ref)?.cardId;
+    const [verb, zone, ref] = code.split("|") as [MagnetVerb, MagnetZone, string];
+    const id = zone === "n" ? ref : zone === "r" ? player.reserve[Number(ref)]?.id : zone === "d" ? player.monsterDeck[Number(ref)]?.id : zone === "g" ? player.spent?.[Number(ref)] : player.field.find((mon) => mon?.uid === ref)?.cardId;
     return id ? [{ code, verb, zone, id }] : [];
   });
 }
 
-/** Triệu hồi miễn phí (Hút từ tay, Phát điện): không tốn mana, không tính lượt triệu hồi; Khi triệu hồi chạy ở `settleMagnet`. */
+/**
+ * Triệu hồi miễn phí (Hút từ tay): không tốn mana, không tính lượt triệu hồi; cộng mana mộ bằng mana lá (như Sangan, chủ game
+ * 14/12); Khi triệu hồi chạy ở `settleMagnet`.
+ */
 function magnetRise(state: Duel, side: Side, held: PileMon, row?: "front" | "back" | null): { state: Duel; mon: FieldMon } | null {
   const slot = magnetSlot(state, side, held.id, row);
   if (slot === null) return null;
@@ -16931,7 +16981,9 @@ function magnetRise(state: Duel, side: Side, held: PileMon, row?: "front" | "bac
   const player = state.players[side];
   const field = [...player.field] as Player["field"];
   field[slot] = mon;
-  return { state: patch({ ...state, seq: state.seq + 1 }, side, { ...player, field, fresh: [...(player.fresh ?? []), mon.uid] }), mon };
+  const granted = grantUsed({ ...player, field, fresh: [...(player.fresh ?? []), mon.uid] }, monsterCard(held.id)?.gems ?? 0);
+  const next = pingStars(patch({ ...state, seq: state.seq + 1 }, side, granted), side, player.stars, granted.stars);
+  return { state: next, mon };
 }
 
 /**
@@ -16946,13 +16998,18 @@ export function answerMagnet(state: Duel, pick: string | null, row: "front" | "b
   const picks = magnetPicksFor(state, ask);
   if (!picks.length) return payYield(before);
   const code = pick && picks.includes(pick) ? pick : picks[Math.floor(Math.random() * picks.length)]!;
-  const [verb, zone, ref] = code.split("|") as [MagnetVerb, "r" | "d" | "g" | "f", string];
+  const [verb, zone, ref] = code.split("|") as [MagnetVerb, MagnetZone, string];
   const side = ask.side;
   const player = before.players[side];
-  const skill = ask.kind === "pull" ? "Hút" : ask.kind === "push" ? "Đẩy" : ask.kind === "rise" ? "Phát điện" : `Đảo cực (${verb === "pull" ? "Hút" : "Đẩy"})`;
+  const skill = ask.kind === "pull" ? "Hút" : ask.kind === "push" ? "Đẩy" : ask.kind === "store" ? "Tích trữ điện" : `Đảo cực (${verb === "pull" ? "Hút" : "Đẩy"})`;
   let next = before;
   let line = "";
-  if (zone === "d") {
+  if (zone === "n") {
+    const name = monsterCard(ref)?.name ?? "";
+    const made: PileMon = { ...asPile(ref), hoard: true };
+    next = markShuffle(patch({ ...next, seq: next.seq + 1 }, side, { ...player, monsterDeck: shuffle([...player.monsterDeck, made]) }), side);
+    line = `${skill}: tạo ${name} vào bộ bài.`;
+  } else if (zone === "d") {
     const at = Number(ref);
     const held = player.monsterDeck[at];
     if (!held) return state;
@@ -16970,17 +17027,8 @@ export function answerMagnet(state: Duel, pick: string | null, row: "front" | "b
     const id = player.spent?.[at];
     if (!id) return state;
     const spent = (player.spent ?? []).filter((_, index) => index !== at);
-    const name = monsterCard(id)?.name ?? "";
-    if (verb === "pull") {
-      next = patch({ ...next, seq: next.seq + 1 }, side, { ...player, spent, reserve: [...player.reserve, asPile(id)] });
-      line = `${skill}: ${name} từ mộ lên tay.`;
-    } else {
-      const lifted = patch(next, side, { ...player, spent });
-      const rose = magnetRise(lifted, side, asPile(id), row);
-      if (!rose) return state;
-      next = rose.state;
-      line = `${skill}: ${name} từ mộ xuống sân.`;
-    }
+    next = patch({ ...next, seq: next.seq + 1 }, side, { ...player, spent, reserve: [...player.reserve, asPile(id)] });
+    line = `${skill}: ${monsterCard(id)?.name ?? ""} từ mộ lên tay.`;
   } else if (zone === "r") {
     const at = Number(ref);
     const held = player.reserve[at];
@@ -17046,16 +17094,21 @@ export function magnetFieldPicks(state: Duel, side: Side): number[] {
   return (player.spent ?? []).flatMap((id, index) => (isMagnet(id) ? [index] : []));
 }
 
-/** Dùng được Hút của Từ trường: đang hiện, không bị vô hiệu, lượt chính của mình, chưa dùng trong lượt chung này, đủ 1 mana. */
+/**
+ * Dùng được Hút của Từ trường: đang hiện, không bị vô hiệu, chưa dùng trong lượt chung này, đủ 1 mana; ở lượt của cả hai
+ * bên (chủ game 14/12): lượt chính của mình khi không có đòn chờ, hoặc trong chuỗi phản ứng khi tới lượt mình đáp.
+ */
 export function magnetFieldReady(state: Duel, side: Side): boolean {
   const player = state.players[side];
   if (state.winner !== null || !magnetShown(player) || player.envMute) return false;
-  if (state.step !== "main" || state.turn !== side || state.pending || state.hold || !settled(state)) return false;
+  if (state.step === "main") {
+    if (state.turn !== side || state.pending || state.hold || !settled(state)) return false;
+  } else if (state.step !== "respond" || !state.hold || (state.hold.priority ?? null) !== side) return false;
   if ((player.magnet?.clock ?? -1) === (state.clock ?? 1)) return false;
   return player.orb >= MAGNET_COST && magnetFieldPicks(state, side).length > 0;
 }
 
-/** Hút của Từ trường (chủ game 14/12): 1 mana, mỗi lượt chung 1 lần, 1 chiến binh nam châm trong mộ lên tay. */
+/** Hút của Từ trường (chủ game 14/12): 1 mana, mỗi lượt chung 1 lần, 1 chiến binh nam châm trong mộ lên tay. Không nhường lượt. */
 export function useMagnetField(state: Duel, side: Side, graveIndex: number | null = null): Duel {
   if (!magnetFieldReady(state, side)) return note(state, `${MAGNET_FIELD_NAME} chưa dùng được.`);
   const picks = magnetFieldPicks(state, side);
