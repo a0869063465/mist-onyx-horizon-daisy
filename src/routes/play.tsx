@@ -33,7 +33,7 @@ import { Medal } from "@/components/game/medal";
 import { OracleOrb } from "@/components/game/oracle-orb";
 import { HintCard } from "@/components/game/hint-card";
 import { countHint } from "@/lib/hints";
-import { HORN_SKILL, pileStars, pactReady, pactSpells, signPact, truLanded, catapultDamage, WIND, answerFog, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks } from "@/lib/duel";
+import { HORN_SKILL, WALL_COVERS, wallGuard, pileStars, pactReady, pactSpells, signPact, truLanded, catapultDamage, WIND, answerFog, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks } from "@/lib/duel";
 
 /** Mana trong mộ cần cộng dồn để có đủ n sao (mốc 1, 3, 5, 7). */
 const starPrice = (n: number) => STAR_COST.slice(0, n).reduce((a, b) => a + b, 0);
@@ -1871,6 +1871,11 @@ function fakeCut(mon: FieldMon, key: "atk" | "def" | "mdef" | "hp", value: numbe
 }
 
 /** Đã mệt (hành động rồi), trừ quái Tháo vát còn lượt hành động thứ hai. */
+/** Vệ binh khiên lớn hết 2 lần che chắn trong lượt: không kéo đỡ thêm được nhưng không xám (chủ game 14/12). */
+function wallSpent(mon: FieldMon) {
+  return wallGuard(mon) && (mon.wallCovers ?? 0) >= WALL_COVERS;
+}
+
 function tired(mon: FieldMon) {
   // Dùng skill (Cấp số nhân của Kuriboh…) chỉ đánh dấu `used`, không làm `dim`: vẫn là đã hành động (chủ game 28/11).
   return (mon.dim || Boolean(mon.used)) && !knackOpen(mon);
@@ -7262,6 +7267,7 @@ function PlayPage() {
       !isStill(mon.cardId) &&
       !mon.noBlock &&
       !tired(mon) &&
+      !wallSpent(mon) &&
       mon.stun <= 0 &&
       !(mon.path ?? 0) &&
       !(mon.chain ?? 0) &&
@@ -11535,7 +11541,7 @@ function PlayPage() {
               lurk={!!mon && lurking(mon)}
               unveil={mon ? unveil[mon.uid] : undefined}
               ready={!!mon && !frozen && canPlay && !drag && !aim && !pickGuide && !swapAsk && !blockLockPick && !directPick && !duel.pending && ((attackRound(duel) === viewer && !tired(mon) && !cannotAct(mon) && !(mon.path ?? 0) && mon.cardId !== "chan-ken" && mon.cardId !== "giap-thu-dia-loi" && !mon.abroad && !hexLocked(mon) && (visibleStats(mon, duel.players[viewer].field).atk > 0 || boulder(mon))) || hasButton(mon.uid))}
-              block={!!mon && !frozen && ((canIntercept && mon.row !== "back") || flyFit(mon)) && !isStill(mon.cardId) && !mon.noBlock && !tired(mon) && mon.stun <= 0 && !(mon.path ?? 0) && !(mon.chain ?? 0) && mon.cardId !== "chan-ken" && !mon.abroad && !hexLocked(mon)}
+              block={!!mon && !frozen && ((canIntercept && mon.row !== "back") || flyFit(mon)) && !isStill(mon.cardId) && !mon.noBlock && !wallSpent(mon) && !tired(mon) && mon.stun <= 0 && !(mon.path ?? 0) && !(mon.chain ?? 0) && mon.cardId !== "chan-ken" && !mon.abroad && !hexLocked(mon)}
               alertColor={mon ? reactTone(mon.cardId) : undefined}
               forecast={mon ? sight?.mons.get(mon.uid) : undefined}
               onSlot={onSlot}

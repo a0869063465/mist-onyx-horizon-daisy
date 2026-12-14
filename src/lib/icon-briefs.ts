@@ -166,6 +166,11 @@ function lines(at: SkillAt): string[] {
         : name === "Tích điện"
           ? ["Mỗi lượt tăng 1 công, quái đánh tay vào nó bị giật điện phép", "Đủ 5 công thì phóng 5 sát thương phép khắp quái địch"]
           : [];
+    // Dòng tóm tắt Vệ binh khiên lớn: Claude viết, CHỜ chủ game duyệt (14/12).
+    case "ve-binh-khien-lon":
+      return name === "Che chắn"
+        ? ["Chặn thay cho đồng đội hoặc người chơi bị nhắm, tối đa 2 lần mỗi lượt và không tốn hành động", "Mỗi lần che chắn xong thì mất 2 thủ và 2 thủ phép", "Cuối mỗi lượt hồi lại 2 thủ và 2 thủ phép đã mất"]
+        : [];
     // Dòng tóm tắt Slime hồi sinh: Claude viết, CHỜ chủ game duyệt (08/12).
     case "slime-hoi-sinh":
       return name === "Thế mạng"
