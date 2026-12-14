@@ -26,10 +26,12 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "linh-the": ["{act|Dùng} linh hồn {ally|1 quái thú đồng minh}, {act|gây} 5 sát thương chuẩn lên {foe|1 quái thú địch}"], // chủ game đã duyệt 08/12
   "muon-xac-hoan-hon": ["Khi 1 {ally|quái thú đồng minh} hy sinh, {act|đưa} 1 {mon|quái thú} khác từ mộ trở về với máu cơ bản của đồng minh đó, không có phòng ngự"], // Claude đề xuất 14/12, chờ duyệt
   "giao-keo-voi-ac-quy": ["{act|Hy sinh} 1 {ally|quái thú đồng minh} để {act|rút} 2 lá bài"], // Claude đề xuất 08/12, chủ game đã duyệt 08/12.
+  "bao-mon-sinh-menh": ["{blood|Bỏ} 1 lá bài trên tay để đưa lá này lên {place|sân như tường thành}", "Mỗi lượt của {foe|đối thủ} lá đếm thêm 1, khi số đếm bằng hoặc lớn hơn số lá trên tay {foe|đối thủ}, {foe|đối thủ} {blood|bỏ} toàn bộ bài trên tay"], // Claude đề xuất 14/12, CHỜ duyệt.
   "bay-thu": ["{act|Tiêu diệt} quái thú địch máu dưới 4 khi nó {act|được triệu hồi} hoặc {act|tấn công}"],
   "hop-ma-thuat": ["{act|Hoán đổi} vị trí quái thú đồng minh bị nhắm với {foe|1 quái thú địch} đến hết lượt"],
   "suoi-nguon-sinh-menh": ["{act|Hồi} {sheet-hp|1 máu} và {act|tăng} {sheet-hp|2 máu tối đa} cho {ally|1 đồng minh}"],
   "guong-phong-ho": ["{act|Chặn} đòn giáp lá cà và {act|cướp} 1/2 chỉ số của {foe|quái thú đang tấn công}"],
+  "kiem-phong-an-the-bai": ["{act|Xé} 1 lá bài {act|ngẫu nhiên} trên tay {foe|đối thủ}"], // Claude viết 14/12, chủ game ĐÃ DUYỆT 14/12
   "hac-thuat-ma-tran": ["{act|Lấy} 1 phép trong bộ bài lên tay", "{act|Xoá} lá mạnh nhất trên tay {foe|đối thủ}"], // chờ duyệt
   "la-chan-phan-don": ["{act|Phản} skill đang nhắm mình sang {foe|phía đối thủ}"],
   "vong-nguyen-rua-ac-ma": ["{act|Chặn} đòn tấn công của quái thú và {act|nguyền} nó {act|giảm một nửa sát thương}"],
@@ -136,7 +138,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "ma-dao-si": ["{act|Bắn} 3 phát {spell|ma đạn} {act|gây} sát thương tăng dần"],
   "loi-nguyen-cua-rong": ["{act|Gây} sát thương chuẩn lên {foe|quái địch} cùng hàng", "{act|Vô hiệu hoá} môi trường của {foe|đối thủ}"],
   "thien-than-be-nho": ["{act|Tạo lá chắn} cho {ally|đồng minh} bị nhắm", "{act|Tạo lá chắn} cho đồng minh {act|chặn đòn} cho cô"],
-  "hiep-si-cua-vua": ["{act|Tăng} {sheet-guard|phòng ngự} trước khi nhận sát thương", "{act|Tăng công} khi tấn công"],
-  "hiep-si-ho-ve": ["{act|Xuất trận} như quái ít sao hơn, đủ sao thì {act|cường hoá}", "{act|Tăng} {sheet-guard|phòng ngự} trước khi nhận sát thương", "{act|Hoán đổi} vị trí hiệp sĩ với quái thú bị nhắm"],
-  "hiep-si-cua-hau": ["{act|Tăng} {sheet-guard|phòng ngự} trước khi nhận sát thương", "{act|Tăng công} khi tấn công"],
+  "hiep-si-cua-vua": ["{act|Tăng} {sheet-guard|phòng ngự} trước khi nhận sát thương", "Lần đầu dùng skill thì gọi Hiệp sĩ của hậu lên tay, đã có thì rút 1 lá", "{act|Tăng công} khi tấn công"],
+  "hiep-si-ho-ve": ["Có Hiệp sĩ của vua và Hiệp sĩ của hậu trên sân thì tự xuất trận", "Chưa đủ 4 sao thì xuất trận như quái 3 sao, đủ 4 sao thì mạnh hơn", "{act|Tăng} {sheet-guard|phòng ngự} trước khi nhận sát thương", "{act|Hoán đổi} vị trí hiệp sĩ với quái thú bị nhắm"],
+  "hiep-si-cua-hau": ["{act|Tăng} {sheet-guard|phòng ngự} trước khi nhận sát thương", "Lần đầu dùng skill thì gọi Hiệp sĩ của vua lên tay, đã có thì rút 1 lá", "{act|Tăng công} khi tấn công"],
 };
