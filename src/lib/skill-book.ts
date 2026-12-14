@@ -74,7 +74,12 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   "te-giac-be-con": [P("Tiến hoá", "tien-hoa-te-giac")],
   "te-giap-phi-thu": [P("Giáp thép", "giap-thep"), P("Phi thú", "phi-thu")],
   "ve-binh-khien-lon": [P("Che chắn", "checked-shield")], // icon TẠM (dùng lại Khiên), chờ icon riêng
+  // Chiến binh nam châm (14/12): icon TẠM dùng lại, chờ icon riêng.
+  "chien-binh-nam-cham-alpha": [P("Hút", "phi-thu"), A("Đẩy", "phi-thu"), P("Điện lưu", "phi-thu")],
+  "chien-binh-nam-cham-beta": [P("Đẩy", "phi-thu"), P("Tích trữ điện", "phi-thu"), P("Điện lưu", "phi-thu")],
+  "chien-binh-nam-cham-gramma": [P("Đảo cực", "phi-thu"), A("Kích điện", "phi-thu"), P("Điện lưu", "phi-thu")],
   "slime-hoi-sinh": [P("Thế mạng", "phi-thu")], // icon TẠM (dùng lại Phi thú), chờ icon riêng
+  "vua-huyen-thu-gazelle": [P("Băng rừng", "phi-thu")], // icon TẠM (dùng lại Phi thú), chờ icon riêng
   "te-giac-hieu-thang": [P("Vào đây", "rhinoceros-horn"), P("Tiến hoá", "tien-hoa-te-giac")],
   "te-giac-chien-binh": [P("Xông trận", "rhino-banner")],
   "phu-thuy-ti-hon": [A("Cầu sấm", "focused-lightning")],
@@ -145,10 +150,10 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   "ma-dao-si": [A("Ma đạn", "bolt-spell-cast")],
   "loi-nguyen-cua-rong": [slow(A("Địa ngục lửa", "fire-ring"))],
   "thien-than-be-nho": [A("Tinh linh hộ mệnh", "tinh-linh-ho-menh"), rimOf(S("Tinh linh bé nhỏ", "fairy"), "passive")],
-  "hiep-si-cua-vua": [P("Khiên", "checked-shield"), A("Kiếm", "attack-sword")],
+  "hiep-si-cua-vua": [P("Khiên", "checked-shield"), P("Lời thề", "oath-swords"), A("Kiếm", "attack-sword")],
   // Hiệp sĩ hộ vệ (chủ game 27/11): Lời thề, Khiên, Điều động. Icon dùng chung tạm: Lời thề = shaking-hands, Điều động = card-exchange (chủ game sẽ vẽ riêng).
   "hiep-si-ho-ve": [P("Lời thề", "oath-swords"), P("Khiên", "checked-shield"), quick(S("Điều động", "dieu-dong"))],
-  "hiep-si-cua-hau": [P("Khiên", "checked-shield"), A("Kiếm", "energy-sword")],
+  "hiep-si-cua-hau": [P("Khiên", "checked-shield"), P("Lời thề", "oath-swords"), A("Kiếm", "energy-sword")],
   "hiep-si-huyen-bi": [P("Khiên toàn năng", "magic-shield"), A("Tấn công", "sword-clash"), S("Phòng ngự", "shield-reflect"), A("Đàm phán", "shaking-hands")],
   // Harpie Lady (chủ game 21/11): Giảo hoạt đứng đầu, 4 kỹ năng giữ nguyên, Tiến hoá cuối cùng (chữ theo chữ lá chủ game viết).
   "my-dieu-nhan": [P("Giảo hoạt", "card-draw"), S("Giáp và Vuốt", "harpy"), slow(A("Thổi bay", "thoi-bay")), slow(A("Mê hoặc", "charm")), S("Roi điện", "electric-whip"), P("Càng xinh đẹp", "beauty-sword")], // Tiến hoá tạm ẩn (chủ game 26/11),

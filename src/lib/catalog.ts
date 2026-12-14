@@ -698,6 +698,19 @@ export const MONSTERS: MonsterCard[] = [
     "since": "2026-12-09"
   },
   {
+    "id": "vua-huyen-thu-gazelle",
+    "name": "Vua huyễn thú Gazelle",
+    "stars": 2,
+    "gems": 1,
+    "skill": "__**Băng rừng**__\nMỗi khi ta bị nhắm làm mục tiêu gây sát thương, tự tiêu hao 1 mana để dịch chuyển né đòn.\nSau khi dịch chuyển, ta ra đòn lên quái thú địch mạnh nhất.\n__Lưu ý:__ Nếu là đòn đánh tay, ưu tiên dịch chuyển ra hàng trước. Nếu là skill và phép ưu tiên về hàng sau.",
+    "atk": 5,
+    "def": 0,
+    "mdef": 0,
+    "hp": 3,
+    "art": "vua-huyen-thu-gazelle",
+    "since": "2026-12-14"
+  },
+  {
     "id": "giap-thu-dia-loi",
     "name": "Giáp thú địa lôi",
     "stars": 2,
@@ -893,7 +906,7 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Hiệp sĩ của vua",
     "stars": 2,
     "gems": 1,
-    "skill": "__**Khiên**__\nTrước lần nhận sát thương đầu tiên trong lượt, ta +4 thủ hoặc thủ phép tuỳ vào sát thương ta sắp nhận.\n\n__**Kiếm**__\nTiêu hao 1 mana, để +3 công khi tấn công",
+    "skill": "__**Khiên**__\nTrước lần nhận sát thương đầu tiên trong lượt, ta +4 thủ hoặc thủ phép tuỳ vào sát thương ta sắp nhận.\n\n__**Lời thề**__\nLần đầu ta kích hoạt skill, ta gọi hiệp sĩ của hậu lên tay, nếu đã có, thì rút 1 lá bài.\n\n__**Kiếm**__\nTiêu hao 1 mana, để +3 công khi tấn công",
     "atk": 3,
     "def": 0,
     "mdef": 0,
@@ -905,7 +918,7 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Hiệp sĩ hộ vệ",
     "stars": 4,
     "gems": 1,
-    "skill": "__**Lời thề**__\nKhi có mặt 1 hiệp sĩ khác trên sân, ta có thể xuất trận như 1 quái thú 3 sao.\nKhi đủ 4 sao, ta nhận thêm 1 phòng ngự và 3 máu.\n\n__**Khiên**__\ntrước lần nhận sát thương đầu tiên trong lượt, ta +4 thủ hoặc thủ phép tuỳ vào sát thương ta sắp nhận.\n\n__**Điều động**__\nTiêu hao 1 mana, skill siêu tốc, lập tức hoán đổi vị trí giữa 1 hiệp sĩ bất kỳ với 1 quái thú khác, khi có 1 quái thú bị nhắm đến bởi 1 đòn tấn công.",
+    "skill": "__**Lời thề**__\nKhi có mặt 2 hiệp sĩ khác trên sân, ta có thể tự xuất trận từ trong bộ bài hoặc từ tay.\nKhi bạn chưa đủ 4 sao, ta xuất trận như 1 quái thú 3 sao. Khi bạn đủ 4 sao, ta nhận thêm 1 phòng ngự và 3 máu.\n\n__**Khiên**__\ntrước lần nhận sát thương đầu tiên trong lượt, ta +4 thủ hoặc thủ phép tuỳ vào sát thương ta sắp nhận.\n\n__**Điều động**__\nTiêu hao 1 mana, skill siêu tốc, lập tức hoán đổi vị trí giữa 1 hiệp sĩ bất kỳ với 1 quái thú khác, khi có 1 quái thú bị nhắm đến bởi 1 đòn tấn công.",
     "atk": 4,
     "def": 0,
     "mdef": 0,
@@ -917,7 +930,7 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Hiệp sĩ của hậu",
     "stars": 2,
     "gems": 1,
-    "skill": "__**Khiên**__\nTrước lần nhận sát thương đầu tiên trong lượt, ta +4 thủ hoặc thủ phép tuỳ vào sát thương ta sắp nhận.\n\n__**Kiếm**__\nTiêu hao 1 mana, để +3 công khi tấn công",
+    "skill": "__**Khiên**__\nTrước lần nhận sát thương đầu tiên trong lượt, ta +4 thủ hoặc thủ phép tuỳ vào sát thương ta sắp nhận.\n\n__**Lời thề**__\nLần đầu ta kích hoạt skill, ta gọi hiệp sĩ của vua lên tay, nếu đã có, thì rút 1 lá bài.\n\n__**Kiếm**__\nTiêu hao 1 mana, để +3 công khi tấn công",
     "atk": 3,
     "def": 0,
     "mdef": 0,
@@ -1000,10 +1013,62 @@ export const MONSTERS: MonsterCard[] = [
     "hp": 6,
     "art": "ve-binh-khien-lon",
     "since": "2026-12-14"
+  },
+  {
+    "id": "chien-binh-nam-cham-alpha",
+    "name": "Chiến binh nam châm Alpha",
+    "stars": 2,
+    "gems": 1,
+    "skill": "__**Hút**__\nKhi ta được triệu hồi, chọn 1 chiến binh nam châm khác loại.\nỞ bộ hoặc mộ thì đưa lên tay.\nỞ tay thì triệu hồi xuống sân.\n\n__**Đẩy**__\nChọn 1 chiến binh nam châm khác loại.\nỞ sân thì về tay.\nỞ tay hoặc trong bộ thì xuống mộ.\n\n__**Điện lưu**__\nMỗi loại chiến binh nam châm được triệu hồi cho 1 stack. Lúc lao lên tấn công, mỗi stack cho +1 công, mất hết stack sau khi ra đòn.",
+    "atk": 3,
+    "def": 1,
+    "mdef": 0,
+    "hp": 3,
+    "art": "chien-binh-nam-cham-alpha",
+    "since": "2026-12-14"
+  },
+  {
+    "id": "chien-binh-nam-cham-beta",
+    "name": "Chiến binh nam châm Beta",
+    "stars": 2,
+    "gems": 1,
+    "skill": "__**Đẩy**__\nKhi ta được triệu hồi, chọn 1 chiến binh nam châm khác loại.\nỞ sân thì về tay.\nỞ tay hoặc trong bộ thì xuống mộ.\n\n__**Tích trữ điện**__\nKhi ta rời sân, chọn Alpha hoặc Gramma, tạo 1 lá đó vào bộ bài. Lá được tạo cũng có Tích trữ điện.\n\n__**Điện lưu**__\nMỗi loại chiến binh nam châm được triệu hồi cho 1 stack. Lúc lao ra chặn, mỗi stack cho +1 thủ và +1 thủ phép, phần phòng ngự dư so với sát thương của đòn đó nhân đôi thành sát thương lên kẻ tấn công, rồi mất hết stack.",
+    "atk": 1,
+    "def": 2,
+    "mdef": 2,
+    "hp": 4,
+    "art": "chien-binh-nam-cham-beta",
+    "since": "2026-12-14"
+  },
+  {
+    "id": "chien-binh-nam-cham-gramma",
+    "name": "Chiến binh nam châm Gramma",
+    "stars": 2,
+    "gems": 1,
+    "skill": "__**Đảo cực**__\nKhi ta được triệu hồi, chọn Hút hoặc Đẩy, dùng lên 1 chiến binh nam châm khác loại.\n\n__**Kích điện**__\nChọn 1 chiến binh nam châm đồng minh khác loại trên sân, kích lại hiệu ứng Khi triệu hồi của nó.\n\n__**Điện lưu**__\nMỗi loại chiến binh nam châm được triệu hồi cho 1 stack. Lúc lao lên tấn công, mỗi stack cho +1 công, mất hết stack sau khi ra đòn.\n\nLưu ý: Hút và Đẩy giống Alpha.",
+    "atk": 3,
+    "def": 0,
+    "mdef": 1,
+    "hp": 3,
+    "art": "chien-binh-nam-cham-gramma",
+    "since": "2026-12-14"
   }
 ];
 
 export const FORMS: MonsterCard[] = [
+  // Token Tế lễ của ác quỷ do Đền thờ của quỷ tạo (chủ game 14/12): 0/0/0, máu theo máu người chơi đối thủ. Tranh chờ chủ game.
+  {
+    "id": "te-le-cua-ac-quy",
+    "name": "Tế lễ của ác quỷ",
+    "stars": 1,
+    "gems": 0,
+    "skill": "",
+    "atk": 0,
+    "def": 0,
+    "mdef": 0,
+    "hp": 1,
+    "art": "te-le-cua-ac-quy"
+  },
   {
     "id": "chi-em-harpie",
     "name": "Chị em Harpie",
@@ -1597,6 +1662,13 @@ export const SPELLS: SpellCard[] = [
     "picture": "spell:giao-keo-voi-ac-quy"
   },
   {
+    "id": "bao-mon-sinh-menh",
+    "name": "Bào mòn sinh mệnh",
+    "gems": 0,
+    "effect": "Bạn bỏ 1 lá bài trên tay để kích hoạt, đưa lá này lên sân như tường thành.\nMỗi khi đến lượt đối thủ sẽ đếm, khi số này bằng hoặc lớn hơn số lá bài trên tay đối phương, nó sẽ kích hoạt, bỏ toàn bộ bài trên tay đối phương.",
+    "picture": "spell:bao-mon-sinh-menh"
+  },
+  {
     "id": "qua-trung-thien-su",
     "name": "Quả trứng thiên sứ",
     "gems": 0,
@@ -1654,6 +1726,13 @@ export const SPELLS: SpellCard[] = [
     "picture": "spell:giai-thoat-linh-hon"
   },
   {
+    "id": "muon-xac-hoan-hon",
+    "name": "Mượn xác hoàn hồn",
+    "gems": 1,
+    "effect": "Phép phản ứng 1 mana\nKhi 1 đồng minh hy sinh, mượn đúng số máu cơ bản của đồng minh đó để đưa 1 quái thú từ mộ trở về.\nTuy nhiên quái thú đó sẽ không có sức phòng ngự.\nLưu ý: lá bài này sẽ án ngữ trên sân như tường thành, tồn tại song song với quái thú đó.",
+    "picture": "spell:muon-xac-hoan-hon"
+  },
+  {
     "id": "tay-nao",
     "name": "Tẩy não",
     "gems": 1,
@@ -1666,6 +1745,20 @@ export const SPELLS: SpellCard[] = [
     "gems": 0,
     "effect": "Phép ngoài giao tranh 0 mana\nLật ngữa vĩnh viễn tất cả các lá bài hiện tại trên tay và trên sân của đối phương, vô hiệu hoá hiệu ứng lật của nó nếu có. Sau đó rút 1 lá bài.",
     "picture": "spell:con-mat-thau-su-that"
+  },
+  {
+    "id": "ma-phap-nhan-doi",
+    "name": "Ma pháp nhân đôi",
+    "gems": 0,
+    "effect": "Sau khi thi triển skill hoặc phép kế tiếp thành công sẽ cho phép thi triển nó thêm 1 lần nữa, nếu được phép.\nKhông thì rút 1 lá bài.",
+    "picture": "spell:ma-phap-nhan-doi"
+  },
+  {
+    "id": "kiem-phong-an-the-bai",
+    "name": "Kiếm phong ấn thẻ bài",
+    "gems": 0,
+    "effect": "Ngoài giao tranh 0 mana\nXé 1 lá bài ngẫu nhiên trên tay đối thủ.",
+    "picture": "spell:kiem-phong-an-the-bai"
   },
   {
     "id": "kinh-van-hoa",
@@ -1751,6 +1844,14 @@ export const SPELLS: SpellCard[] = [
     "gems": 1,
     "effect": "Tiêu diệt ngay 1 quái thú đang bị thương hoặc gây vĩnh viễn 1 sát thương chuẩn mỗi lượt (gấp đôi khi ở lượt đối thủ) lên quái thú đó.",
     "picture": "spell:mui-mau-phep"
+  },
+  // Đền thờ của quỷ (chủ game 14/12): chữ lá = chữ chủ game (sửa chính tả "đơn"). Tranh chủ game gửi sau.
+  {
+    "id": "den-tho-cua-quy",
+    "name": "Đền thờ của quỷ",
+    "gems": 0,
+    "effect": "Khi bị nhắm đến bởi 1 đòn gây sát thương đơn mục tiêu của đối thủ. Tiêu hao số máu bằng với số sát thương đó để kích hoạt.\nThay đổi hướng đòn đó vào 1 token có máu bằng với số máu hiện tại của đối thủ.\nLưu ý: Token Tế lễ chỉ bị tác động bởi đối thủ, sau hàng chờ đó nó sẽ trở lại token bình thường với 1 máu.",
+    "picture": "spell:den-tho-cua-quy"
   }
 ];
 
