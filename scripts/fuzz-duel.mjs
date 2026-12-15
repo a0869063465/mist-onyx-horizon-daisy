@@ -46,6 +46,7 @@ const NEW_MONSTERS = [
 ].filter((id) => C.monsterCard(id));
 const NEW_SPELLS = ["muon-xac-hoan-hon", "bao-mon-sinh-menh", "den-tho-cua-quy", "kiem-phong-an-the-bai", "mui-mau-phep", "linh-the", "giao-keo-voi-ac-quy"].filter((id) => C.spellCard(id));
 const WATCH = new Set([...NEW_MONSTERS, ...NEW_SPELLS, "hac-thuat-cong-kich", "song-ma-phap-lan-toa", "vo-ngua-huy-diet", "tu-truong"]);
+const NAMES = { "tu-truong": "Từ trường (Hút)" };
 
 const pick = (list, n) => {
   const pool = [...list];
@@ -142,7 +143,7 @@ function actCard(s, act) {
   if (act[0] === "spell" || act[0] === "swap") return me.hand[act[1]] ?? null;
   if (act[0] === "skill" || act[0] === "declare" || act[0] === "stance") return me.field.find((mon) => mon?.uid === act[1])?.cardId ?? null;
   if (act[0] === "summon" || act[0] === "fuse" || act[0] === "vow") return me.reserve[act[1]]?.id ?? null;
-  if (act[0] === "magnet") return "tu-truong";
+  if (act[0] === "field") return "tu-truong";
   return act[0] === "card" ? act[1] : null;
 }
 
@@ -153,7 +154,7 @@ const started = Date.now();
 
 for (let game = 0; game < GAMES; game += 1) {
   rand = mulberry(SEED * 100003 + game);
-  const tryOne = () => {
+  const tryOne = async () => {
     const foeTrial = TRIAL_DECKS[Math.floor(rand() * TRIAL_DECKS.length)];
     let s = D.createDuel({ monsters: [...foeTrial.monsters], spells: [...foeTrial.spells] }, "ai", machineDeck());
     let stuck = false;
@@ -179,6 +180,7 @@ for (let game = 0; game < GAMES; game += 1) {
         stuck = true;
         const key = `máy chọn ${act[0]} vô hiệu (${actCard(s, act) ?? "-"}) [${asks(s) || s.step}]`;
         reasons.set(key, (reasons.get(key) ?? 0) + 1);
+        if (process.env.FUZZ_DUMP) (await import("node:fs")).writeFileSync(`${process.env.FUZZ_DUMP}-${game}-${step}.json`, JSON.stringify({ act, s }));
         const push = s.step === "respond" ? D.passResponse(s) : D.endTurn(s);
         if (!moved(s, push)) return { s, stuck, dead: key };
         s = push;
@@ -203,7 +205,7 @@ for (let game = 0; game < GAMES; game += 1) {
   };
   let out;
   try {
-    out = tryOne();
+    out = await tryOne();
   } catch (err) {
     tally.crash += 1;
     const key = `LỖI ${String(err?.message ?? err).slice(0, 90)}`;
@@ -220,7 +222,7 @@ for (let game = 0; game < GAMES; game += 1) {
 console.log(`Trận: ${GAMES}, hạt giống ${SEED}, máy nghĩ ${THINK} ms, ${Math.round((Date.now() - started) / 1000)} giây`);
 console.log(`Máy thắng ${tally.win}, thua ${tally.lose}, hoà ${tally.draw}, hết giờ/đứng ${tally.timeout}, lỗi ${tally.crash}`);
 console.log(`KẸT: trận có kẹt ${tally.stuckGames}, lần kẹt của máy ${tally.stuckMachine}, lần kẹt bên người ${tally.stuckPlayer}`);
-console.log("Lá mới máy đã dùng:", [...WATCH].map((id) => `${C.monsterCard(id)?.name ?? C.spellCard(id)?.name ?? id} ${used.get(id) ?? 0}`).join(", "));
+console.log("Lá mới máy đã dùng:", [...WATCH].map((id) => `${C.monsterCard(id)?.name ?? C.spellCard(id)?.name ?? NAMES[id] ?? id} ${used.get(id) ?? 0}`).join(", "));
 const top = [...reasons.entries()].sort((a, b) => b[1] - a[1]).slice(0, 15);
 if (top.length) {
   console.log("Lý do kẹt/lỗi hay gặp:");

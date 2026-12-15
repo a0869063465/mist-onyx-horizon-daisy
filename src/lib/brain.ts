@@ -439,7 +439,14 @@ function skillMoves(state: Duel, mon: FieldMon, list: Move[]) {
     for (const foe of foes) for (const ally of allies) tryMove(list, state, ["skill", mon.uid, ally.uid, 3, true, foe.uid]);
   }
   // Nổi gió còn thổi được lá tường thành của đối thủ (Gương phòng hộ, Giải thoát linh hồn, Bào mòn sinh mệnh, Mượn xác hoàn hồn).
-  if (id === WIND && aims.length) for (const extra of ["wall", "soul", "wither", "borrow"]) tryMove(list, state, ["skill", mon.uid, null, 0, true, extra]);
+  if (id === WIND && aims.length) {
+    for (const extra of ["wall", "soul", "wither", "borrow"]) {
+      const act: Act = ["skill", mon.uid, null, 0, true, extra];
+      const next = runAct(state, act);
+      // Chỉ tính khi Nổi gió thật sự vào chuỗi (đối thủ có đúng lá tường đó), không phải một lần từ chối.
+      if (next.pending !== state.pending && next.winner !== FOE) list.push({ act, s: next });
+    }
+  }
   for (const index of selfs) tryMove(list, state, ["skill", mon.uid, null, index, false, null]);
   for (const index of declares) tryMove(list, state, ["declare", mon.uid, null, index]);
   const shot = id !== "mo-voi-ma-mut" && id !== "yeu-tinh-chuc-phuc";
