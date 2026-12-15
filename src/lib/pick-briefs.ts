@@ -101,6 +101,8 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "robot-mini": ["{act|Lấy} 1 quái trong bộ bài của bạn lên tay", "Nếu chọn Long thần hoàn thì hồi 1 mana và thêm 1 mana mộ", "{act|Lắp ghép} với Long thần hoàn để {act|cường hoá} cho nó"],
   "te-giac-be-con": ["{act|Tiến hoá} sau khi ra đòn đủ"],
   // Slime hồi sinh 08/12: Claude viết, CHỜ chủ game duyệt.
+  "chimera": ["Khi tấn công, đổi hết phòng ngự thành công cho đòn đánh kế (50% tổng thủ và thủ phép)", "Bị đánh thì phần phòng ngự chặn được {act|chuyển} thành công cho đòn đánh kế", "{act|Chết} chưa kịp đánh thì ra đòn cuối lên quái địch mạnh nhất", "Không trả đòn, chỉ ra đòn khi tự tấn công"],
+  "berfomet": ["Bị đánh thì phần phòng ngự chặn được {act|chuyển} thành công cho đòn đánh kế", "{act|Chết} chưa kịp đánh thì ra đòn cuối lên quái địch mạnh nhất", "Không trả đòn, chỉ ra đòn khi tự tấn công"],
   // Nữ Phù Thuỷ Bóng Đêm: chủ game ĐÃ DUYỆT 15/12.
   "nu-phu-thuy-bong-dem": ["Mỗi lượt của bạn, trả 1 mana để chọn 1 trong 3 lá phép hắc thuật lấy lên tay", "Cứ 3 lần đồng minh kích hoạt skill, khắc ấn chú hắc thuật lên kẻ địch mạnh nhất", "Quả cầu bóng đêm gây 3 sát thương phép lên 1 kẻ địch, người chơi chịu 50% sát thương quái thú gánh", "Khi có Phù Thuỷ Áo Đen trên sân, bắt chước hành động của ông ấy"],
   "ac-quy-gilfer": ["Khi bị tiêu diệt, chọn 1 kẻ địch và {act|ám} vĩnh viễn kẻ đó", "Cuối mỗi lượt, giảm thêm 1 sát thương do kẻ bị ám gây ra", "Nếu ở lượt của đối thủ mà kẻ bị ám không gây được bất kỳ sát thương nào, nó bị {blood|tiêu diệt}"],
@@ -110,8 +112,8 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "kiem-si-diet-rong": ["Mỗi lần ra đòn, hồi 3 máu và +4 công cho đòn đó", "Gặp rồng thì nhân đôi hiệu ứng Rút kiếm, rồng tấn công ta thì ta Trả đòn trước"],
   // Claude viết, CHỜ chủ game duyệt (14/12).
   "ve-binh-khien-lon": ["{act|Che chắn} cho đồng đội tối đa 2 lần mỗi lượt, mỗi lần mất 2 {sheet-guard|phòng ngự}"],
-  "chien-binh-nam-cham-alpha": ["{act|Hút} hoặc {act|Đẩy} 1 chiến binh nam châm khác loại giữa bộ, mộ, tay và sân; Điện lưu tăng công"],
-  "chien-binh-nam-cham-beta": ["{act|Đẩy} chiến binh nam châm khác loại; rời sân thì {act|tạo} Alpha hoặc Gramma vào bộ bài; Điện lưu tăng thủ và phản đòn"],
+  "chien-binh-nam-cham-alpha": ["{act|Hút} hoặc {act|Đẩy} 1 chiến binh nam châm khác loại giữa bộ, mộ, tay và sân; Điện lưu tăng thủ và phản đòn"],
+  "chien-binh-nam-cham-beta": ["{act|Đẩy} chiến binh nam châm khác loại; rời sân thì {act|tạo} Alpha hoặc Gramma vào bộ bài; Điện lưu tăng công"],
   "chien-binh-nam-cham-gramma": ["{act|Đảo cực} Hút hoặc Đẩy khi triệu hồi, {act|Kích điện} kích lại Khi triệu hồi của 1 nam châm đồng minh; Điện lưu tăng phép"],
   "slime-hoi-sinh": ["{act|Tự chặn thay} cho mọi mục tiêu, {act|hồi sinh} khi chết, trả mana duy trì mỗi đầu lượt"],
   "vua-huyen-thu-gazelle": ["Bị nhắm gây sát thương thì tốn 1 mana {act|dịch chuyển né đòn}, rồi {act|ra đòn} lên quái địch mạnh nhất"],

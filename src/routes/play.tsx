@@ -1753,6 +1753,7 @@ function slowUsable(id: string, duel: Duel, viewer: Side) {
   if (id === "giai-thoat-linh-hon") return releaseReady(duel, viewer);
   // Mũ ảo thuật (chủ game 11/12): chỉ phản ứng khi quái mình bị nhắm, lượt chính không sáng gậy phép.
   if (id === HAT_CARD || id === ALTAR_CARD) return false;
+  if (id === SCENT_CARD) return scentUsable(duel, viewer);
   if (!SLOW_SPELLS.has(id)) return false;
   const open = canTargetFoe(duel);
   const foes = foeAlive(duel, viewer);
@@ -1768,6 +1769,11 @@ function slowUsable(id: string, duel: Duel, viewer: Side) {
   if (id === SPIRIT_CARD) return spiritReady(duel, viewer);
   if (id === HEX_ATK_CARD) return hexAtkReady(duel, viewer);
   return true;
+}
+
+/** Mùi máu (chủ game 15/12): dùng bất kỳ lúc nào, lượt chính thì mở chuỗi như phép nhanh; cần còn quái đối thủ. */
+function scentUsable(duel: Duel, viewer: Side) {
+  return duel.step === "main" && duel.turn === viewer && !duel.pending && !duel.hold && scentPicks(duel, viewer).length > 0;
 }
 
 function answerPayoff(id: string, duel: Duel, viewer: Side) {
@@ -8309,6 +8315,11 @@ function PlayPage() {
                               startHoof(index);
                               return;
                             }
+                            // Mùi máu (chủ game 15/12): dùng cả lượt chính, phải chọn quái đối thủ trước `slowUse`.
+                            if (id === SCENT_CARD) {
+                              startScent(index);
+                              return;
+                            }
                                                   if (isWileCard(id) || isDragonCard(id) || id === REVIVE_CARD || id === PRISM_CARD || id === MEMORY_CARD || id === PHOENIX_CARD || id === EYE_CARD || id === HEX_CARD || id === TRADE_CARD || id === SEAL_CARD || id === TWIN_CARD || id === VEIL_CARD || id === WITHER_CARD || id === ALTAR_CARD || id === MULTI_CARD || id === MULTI_WORN) {
                               startWileSpell(index);
                               return;
@@ -10490,7 +10501,7 @@ function PlayPage() {
             sub={`${deadName} vừa hy sinh. Chọn 1 quái thú trong mộ trở về với ${ask.hp} máu, không có sức phòng ngự`}
             cards={ask.picks.map((pick): PickCard => {
               const card = monsterCard(pick);
-              return { key: pick, face: card ? <CardFace monster={card} hand /> : null };
+              return { key: pick, face: card ? <CardFace monster={card} hand live={{ name: card.name, atk: card.atk, def: 0, mdef: 0, hp: ask.hp }} /> : null };
             })}
             note={(pick) => pickNote(pick)}
             onHold={(pick) => setInspect({ pile: "env", id: pick })}
@@ -10526,7 +10537,7 @@ function PlayPage() {
         if (!ask || !(ask.side === viewer || duel.mode === "net")) return null;
         const choices = magnetChoices(duel);
         const skill = ask.kind === "store" ? "Tích trữ điện" : ask.kind === "push" ? "Đẩy" : ask.kind === "pull" ? "Hút" : ask.kind === "flip" ? "Điện lưu" : "Đảo cực";
-        const zoneName: Record<string, string> = { r: "trên tay", d: "trong bộ bài", g: "trong mộ", f: "trên sân", n: "tạo mới vào bộ bài" };
+        const zoneName: Record<string, string> = { r: "trên tay", d: "trong bộ bài", g: "trong mộ", f: "trên sân", n: "mới vào bộ bài" };
         return (
           <PickPanel
             key={`magnet:${duel.seq}:${ask.from}`}
@@ -10797,7 +10808,7 @@ function PlayPage() {
           <AimMark
             bare={Boolean(swapAsk)}
             spellId={markId}
-            text={spellBrief(duel, markId, viewer).split("\n").slice(1).join("\n")}
+            text={pickGuide ? "" : spellBrief(duel, markId, viewer).split("\n").slice(1).join("\n")}
             y={ry(51)}
             onDrop={(x, y) => {
               // Kéo icon về tay là thôi dùng (lá vẫn trên tay).

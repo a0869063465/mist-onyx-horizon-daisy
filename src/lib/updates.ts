@@ -1460,6 +1460,7 @@ export const PENDING_NOTES: string[] = [
   "Thêm phép Đền thờ của quỷ. Khi đòn gây sát thương đơn mục tiêu của đối thủ nhắm bạn hoặc quái của bạn, tiêu hao máu bằng sát thương đó để đổi hướng đòn vào token Tế lễ của ác quỷ, có máu bằng máu hiện tại của đối thủ. Token bị hạ thì đối thủ thua.",
   "Lá phép mới Mượn xác hoàn hồn: khi 1 đồng minh hy sinh, mượn máu cơ bản của nó để đưa 1 quái thú khác từ mộ trở về, không có phòng ngự; lá án ngữ như tường thành, bị phá thì quái đó cũng chết.",
   "Thêm 3 quái thú 2 sao: Chiến binh nam châm Alpha, Chiến binh nam châm Beta và Chiến binh nam châm Gramma. Triệu hồi chúng để Hút, Đẩy và tích stack Điện lưu.",
+  "Đổi vai Chiến binh nam châm Alpha và Chiến binh nam châm Beta: Alpha thành quái thủ (1 công, 2 thủ, 2 thủ phép, 4 máu) với Điện lưu lúc lao ra chặn, Beta thành quái công (3 công, 1 thủ, 0 thủ phép, 3 máu) với Điện lưu lúc lao lên tấn công.",
   "Mộ có chiến binh nam châm thì xuất hiện môi trường Từ trường: mỗi lượt chung tốn 1 mana để Hút 1 chiến binh nam châm từ mộ lên tay, dùng được cả lượt đối thủ khi tới lượt đáp.",
   // ===== MỐC THƯ B.0.1: từ dòng dưới trở đi mới tính vào thư cập nhật (12 dòng một thư, xem AGENTS.project.md). Dòng phía trên chỉ dành cho trang ẩn /watch, tạm giữ. =====
   "Quái mới Vua huyễn thú Gazelle (2 sao, 1 mana): bị nhắm gây sát thương thì tự tiêu hao 1 mana dịch chuyển né đòn, rồi ra đòn lên quái thú địch mạnh nhất trên sân.",
@@ -1474,6 +1475,11 @@ export const PENDING_NOTES: string[] = [
   "Hồ sơ của bạn có nút sao chép: bấm để chép 3 ván Vs Máy gần nhất thành chữ, mỗi dòng đánh số theo thứ tự xảy ra.",
   "Thêm quái Kiếm sĩ diệt rồng (6 sao, 1 mana, công 3, thủ 2, thủ phép 1, máu 7). Mỗi lần ra đòn nó hồi 3 máu và +4 công cho đòn đó. Gặp rồng thì nhân đôi hiệu ứng Rút kiếm. Nó đánh rồng thì rồng không Trả đòn được, rồng tấn công nó, kể cả bằng skill, thì nó được Trả đòn trước.",
   "Thêm quái thú Cự thần binh Obelisk (8 sao, 0 mana, công 6, thủ 2, thủ phép 2, máu 6): cần hiến tế 4 quái thú để triệu hồi, phép sát thương và mọi đòn tiêu diệt vô hiệu trước nó, xuyên chặn, bất lợi trên nó biến mất mỗi cuối lượt. Hiến tế quái thú để nạp Cú đấm hủy diệt của thần (sát thương chuẩn bằng 200% công) hoặc Nguồn năng lượng linh hồn tối đa (đòn đánh tay đi đến toàn bộ quái thú địch).",
+  "Thêm quái mới Berfomet (2 sao, 1 mana): mỗi lần bị đánh, phần thủ hoặc thủ phép chặn được đòn chuyển thành công cho đòn đánh kế, chết trước khi kịp đánh thì ra đòn cuối cùng lên quái địch mạnh nhất.",
+  "Berfomet không còn trả đòn như các quái thú khác, chỉ ra đòn khi tự tấn công; công tích được nhờ Cuồng nộ giữ đến đòn tấn công đó.",
+  "Thêm quái dung hợp mới Chimera (5 sao): ghép từ Vua huyễn thú Gazelle và Berfomet, tấn công thì dồn toàn bộ phòng ngự thành công, kèm Cuồng nộ của Berfomet.",
+  "Mùi máu dùng được cả ở lượt chính của bạn, không chỉ khi đang có chuỗi phản ứng. Trước đó lá không sáng và không bấm được ở lượt chính.",
+  "Sửa chữ lặp \"Tạo tạo mới\" ở bảng Tích trữ điện. Bảng chọn quái của Mượn xác hoàn hồn hiện đúng máu mượn và phòng ngự 0. Chữ mô tả bên cạnh icon phép không còn lộ ra sau bảng chọn mục tiêu.",
 ];
 
 function remarkOf(notes: string[]) {

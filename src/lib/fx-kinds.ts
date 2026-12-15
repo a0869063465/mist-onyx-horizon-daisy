@@ -33,6 +33,8 @@ export const CARD_FX_KIND: Record<string, [FxKind, FxStrike]> = {
   "te-giac-be-con": ["earth", "smash"],
   "te-giap-phi-thu": ["earth", "smash"],
   "cu-than-binh-obelisk": ["holy", "magic"], // TẠM, chờ chủ game chọn hiệu ứng riêng
+  chimera: ["fire", "magic"], // TẠM, chờ chủ game chọn hiệu ứng riêng
+  berfomet: ["fire", "magic"], // TẠM, chờ chủ game chọn hiệu ứng riêng
   "kiem-si-diet-rong": ["steel", "blade"], // TẠM, chờ chủ game chọn hiệu ứng riêng
   "ve-binh-khien-lon": ["holy", "magic"], // TẠM, chờ chủ game chọn hiệu ứng riêng
   "chien-binh-nam-cham-alpha": ["storm", "magic"], // TẠM, chờ chủ game chọn hiệu ứng riêng
