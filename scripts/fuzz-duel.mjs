@@ -1,293 +1,232 @@
-// Máy đấu máy hàng loạt (chủ game 14/12): bên 1 là máy thật (brain.ts), bên 0 là người chơi ngẫu nhiên gọi thẳng luật
-// trận. Bộ bài ngẫu nhiên từ mọi lá trong catalog. Báo mọi trận KẸT (không ai làm gì được), NÉM LỖI, hoặc trạng thái
-// VÔ LÝ (máu NaN, uid trùng), gom theo lá/câu hỏi để sửa theo nhóm.
-// Chạy: node scripts/fuzz-duel.mjs [số trận=200] [hạt giống=1] [--verbose]
+// Đấu thử hàng loạt để đo bộ não của máy (chủ game 15/12): máy (bên 1, brain.ts) cầm bộ bài ngẫu nhiên có đủ các lá mới,
+// đấu với một người chơi giả (bên 0) dùng bộ bài thử có sẵn và chơi đơn giản (rút, triệu hồi, đánh). Đếm trận máy thắng,
+// thua, hết giờ, số lần KẸT (không ai đi tiếp được / nước của máy không làm trận nhúc nhích) và số lần máy dùng từng lá mới.
+// Chạy từ thư mục repo: node scripts/fuzz-duel.mjs [số trận=100] [hạt giống=1] [ms suy nghĩ=40]
+// Máy nghĩ theo giờ thật nên hai lần chạy cùng hạt giống có thể lệch nhau đôi chút.
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
-import { writeFileSync } from "node:fs";
 
-const args = process.argv.slice(2).filter((a) => !a.startsWith("--"));
-const GAMES = Number(args[0] ?? 200);
-const SEED = Number(args[1] ?? 1);
-const VERBOSE = process.argv.includes("--verbose");
-const MAX_STEPS = 1500;
-const ONLY = process.argv.find((a) => a.startsWith("--only="))?.slice(7);
+const GAMES = Number(process.argv[2] ?? 100);
+const SEED = Number(process.argv[3] ?? 1);
+const THINK = Number(process.argv[4] ?? 40);
+const MAX_STEPS = 900;
+
+function mulberry(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+let rand = mulberry(SEED);
+Math.random = () => rand();
 
 const require = createRequire(`${process.cwd()}/package.json`);
 const { createServer } = await import(pathToFileURL(require.resolve("vite")).href);
 const server = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "error" });
 const D = await server.ssrLoadModule("/src/lib/duel.ts");
-const B = await server.ssrLoadModule("/src/lib/brain.ts");
 const C = await server.ssrLoadModule("/src/lib/catalog.ts");
-const F = await server.ssrLoadModule("/src/lib/field-chips.ts");
+const B = await server.ssrLoadModule("/src/lib/brain.ts");
+const { TRIAL_DECKS } = await server.ssrLoadModule("/src/lib/trial-deck.ts");
 
-/* ── Ngẫu nhiên có hạt giống: thay Math.random để trận lặp lại được ── */
-let rngState = 1;
-function rng() {
-  rngState = (rngState + 0x6d2b79f5) | 0;
-  let t = rngState;
-  t = Math.imul(t ^ (t >>> 15), t | 1);
-  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-}
-Math.random = rng;
-const pick = (list) => list[Math.floor(rng() * list.length)];
-function shuffle(list) {
-  const a = [...list];
-  for (let i = a.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(rng() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
+/** Lá mới cần đo (máy phải biết dùng). Lá phép ngoài bộ (Hắc thuật công kích, Sóng ma pháp, Vó ngựa) do quái tạo ra. */
+const NEW_MONSTERS = [
+  "vua-huyen-thu-gazelle",
+  "slime-hoi-sinh",
+  "vua-suong-mu",
+  "chien-binh-nam-cham-alpha",
+  "chien-binh-nam-cham-beta",
+  "chien-binh-nam-cham-gramma",
+  "than-gio",
+  "ky-si-bong-toi",
+  "nha-ao-thuat-bong-toi",
+].filter((id) => C.monsterCard(id));
+const NEW_SPELLS = ["muon-xac-hoan-hon", "bao-mon-sinh-menh", "den-tho-cua-quy", "kiem-phong-an-the-bai", "mui-mau-phep", "linh-the", "giao-keo-voi-ac-quy"].filter((id) => C.spellCard(id));
+const WATCH = new Set([...NEW_MONSTERS, ...NEW_SPELLS, "hac-thuat-cong-kich", "song-ma-phap-lan-toa", "vo-ngua-huy-diet", "tu-truong"]);
+const NAMES = { "tu-truong": "Từ trường (Hút)" };
 
-const MON_IDS = C.MONSTERS.map((c) => c.id).filter((id) => !C.WAITING_CARDS.has(id));
-const SPELL_IDS = C.SPELLS.map((c) => c.id).filter((id) => !C.WAITING_CARDS.has(id));
+const pick = (list, n) => {
+  const pool = [...list];
+  const out = [];
+  while (out.length < n && pool.length) out.push(pool.splice(Math.floor(rand() * pool.length), 1)[0]);
+  return out;
+};
+const collectible = (id) => C.copyCap(id) > 0;
+const allMonsters = C.MONSTERS.map((card) => card.id).filter(collectible);
+const allSpells = C.SPELLS.map((card) => card.id).filter((id) => collectible(id) && !C.spellCard(id)?.env);
 
-function randomDeck() {
-  const monsters = [];
-  while (monsters.length < 15) {
-    const id = pick(MON_IDS);
-    if (monsters.filter((x) => x === id).length < 2) monsters.push(id);
-  }
-  const spells = [];
-  while (spells.length < 10) {
-    const id = pick(SPELL_IDS);
-    if (spells.filter((x) => x === id).length < 2) spells.push(id);
-  }
+function machineDeck() {
+  const monsters = [...NEW_MONSTERS, ...pick(allMonsters.filter((id) => !NEW_MONSTERS.includes(id)), 16 - NEW_MONSTERS.length)];
+  const spells = [...NEW_SPELLS, ...pick(allSpells.filter((id) => !NEW_SPELLS.includes(id)), 12 - NEW_SPELLS.length)];
   return { monsters, spells };
 }
 
-/* ── Trạng thái có đổi thật không (bỏ qua dòng thông báo, hiệu ứng) ── */
-const IGNORE = new Set(["log", "live", "stepNo", "fx", "tone", "skill", "starPing", "seq", "mid", "started", "events"]);
-function moved(a, b) {
-  if (a === b) return false;
-  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
-  for (const k of keys) {
-    if (IGNORE.has(k) || a[k] === b[k]) continue;
-    // Nước bị từ chối đôi khi dựng lại mảng người chơi y hệt: so nội dung.
-    if (typeof a[k] === "object" && a[k] && b[k] && JSON.stringify(a[k]) === JSON.stringify(b[k])) continue;
-    return true;
-  }
-  return false;
+/** Dấu trận để biết một nước có làm trận nhúc nhích (dòng nhật ký từ chối không tính). */
+const sig = (s) =>
+  JSON.stringify([
+    s.step,
+    s.turn,
+    s.winner,
+    s.clock,
+    s.round,
+    s.pending,
+    s.hold,
+    asks(s),
+    ...asks(s).split(",").map((key) => (key ? s[key] : null)),
+    ...s.players.flatMap((p) => [p.hp, p.orb, p.flask, p.stars, p.draws, p.summons, p.acted, p.hand, p.reserve.length, p.spent?.length ?? 0, p.monsterDeck.length, p.spellDeck.length, p.field]),
+  ]);
+const moved = (a, b) => a !== b && sig(a) !== sig(b);
+
+/** Câu hỏi đang treo (tên trường) để ghi lý do KẸT. */
+function asks(s) {
+  return Object.keys(s)
+    .filter((key) => /ask|Ask|upkeep|legs|gemCap|gemWarn|recall|swap|parley|reel|wheel/.test(key) && s[key] != null && !(Array.isArray(s[key]) && s[key].length === 0))
+    .join(",");
 }
 
-/* ── Kiểm vô lý ── */
-function insane(s) {
-  const seen = new Set();
-  for (const side of [0, 1]) {
-    const p = s.players[side];
-    if (!Number.isFinite(p.hp)) return `người chơi ${side} máu ${p.hp}`;
-    if (!Number.isFinite(p.orb) || p.orb < 0) return `người chơi ${side} mana ${p.orb}`;
-    for (const mon of p.field) {
-      if (!mon) continue;
-      for (const k of ["hp", "atk", "def", "mdef"]) if (mon[k] !== undefined && !Number.isFinite(mon[k])) return `${mon.cardId} ${k}=${mon[k]}`;
-      if (seen.has(mon.uid)) return `uid trùng ${mon.uid} (${mon.cardId})`;
-      seen.add(mon.uid);
+/** Người chơi giả (bên 0): trả lời câu hỏi của mình bằng lựa chọn đơn giản nhất, rồi rút, triệu hồi, đánh. */
+function playerStep(s) {
+  const tries = [];
+  if (s.trimAsk?.[0]?.side === 0) tries.push(() => D.answerTrim(s, null));
+  if (s.tradeAsk && s.tradeAsk.picks[0] == null) tries.push(() => D.answerTrade(s, 0, null));
+  if (s.counterAsk) tries.push(() => D.skipCounter(s), () => D.pickCounter(s, "phys"));
+  if (s.gemCap === 0) tries.push(() => D.answerGemCap(s, false));
+  if (s.gemWarn === 0) tries.push(() => D.answerGemWarn(s));
+  if (s.lurkAsk?.side === 0) tries.push(() => D.answerLurk(s, null));
+  if (s.fogAsk?.side === 0) tries.push(() => D.answerFog(s, null));
+  if (s.magnetAsk?.[0]?.side === 0) tries.push(() => D.answerMagnet(s, null));
+  if (s.borrowAsk?.side === 0) tries.push(() => D.answerBorrow(s, null));
+  if (s.turn === 0 && s.step === "main") {
+    if (s.legs) tries.push(() => D.answerLegs(s, 0));
+    if (s.upkeep) tries.push(() => D.answerUpkeep(s, false));
+    if (s.preyAsk) tries.push(() => D.answerPrey(s, true));
+  }
+  if (s.step === "respond" && s.hold && s.hold.priority === 0) tries.push(() => D.passResponse(s));
+  if (s.turn === 0 && s.step === "main" && !s.pending) {
+    const me = s.players[0];
+    if (me.draws < 1 && !me.drawLock) tries.push(() => D.draw(s));
+    const slot = me.field.findIndex((mon, at) => !mon && (me.locked?.[at] ?? 0) === 0);
+    if (slot >= 0) me.reserve.forEach((_, index) => tries.push(() => D.summon(s, index, slot)));
+    const mons = me.field.filter((mon) => mon && !mon.dim && mon.hp > 0 && mon.stun === 0);
+    for (const mon of mons) {
+      const foes = s.players[1].field.filter((m) => m && m.hp > 0);
+      const foe = foes[Math.floor(rand() * Math.max(1, foes.length))];
+      if (foe && rand() < 0.6) tries.push(() => D.attackMonster(s, mon.uid, foe.uid));
+      tries.push(() => D.attackFace(s, mon.uid));
     }
+    tries.push(() => D.endTurn(s));
+  }
+  for (const go of tries) {
+    let next;
+    try {
+      next = go();
+    } catch {
+      continue;
+    }
+    if (moved(s, next)) return next;
   }
   return null;
 }
 
-/** Thu hồi bắt chọn đủ: thử mọi tổ hợp từ nhiều tới ít, lấy cái đầu tiên luật nhận. */
-function recallPick(s) {
-  const { caps } = s.recall;
-  const p = s.players[0];
-  const n = p.reserve.length;
-  const combos = (k, from = 0) => (k === 0 ? [[]] : Array.from({ length: Math.max(0, n - from) }, (_, i) => combos(k - 1, from + i + 1).map((c) => [from + i, ...c])).flat());
-  for (let k = Math.min(caps.length, n); k >= 0; k -= 1) for (const c of combos(k)) if (D.recallReady(caps, p.reserve, c, p.orb)) return c;
-  return [];
+function roll(s) {
+  if (s.reel) return s.reel.phase === "wait" ? D.pullReel(s) : D.settleReel(s);
+  if (s.wheel) return D.settleWheel(D.pullWheel(s));
+  return null;
 }
 
-/* ── Bên 0: trả lời mọi câu hỏi dành cho mình ── */
-function answers0(s) {
-  const out = [];
-  const add = (name, fn) => out.push([name, fn]);
-  if (s.opener && !s.opener.done[0]) add("opener", () => D.openerSwap(s, 0, { reserve: [], hand: [] }));
-  if (s.trimAsk?.[0]?.side === 0) add("trim", () => D.answerTrim(s, null));
-  if (D.sanganPicking?.(s)?.side === 0) add("sangan", () => D.answerSangan(s, null));
-  if (s.wileAsk?.[0]?.side === 0) add("wile", () => D.answerWile(s, s.wileAsk[0].picks[0] ?? null));
-  if (s.dragonAsk?.[0]?.side === 0) add("dragon", () => D.answerDragon(s, s.dragonAsk[0].picks[0] ?? null));
-  if (s.rescueAsk?.[0]?.side === 0) add("rescue", () => D.answerRescue(s, s.rescueAsk[0].picks[0] ?? null));
-  if (s.borrowAsk?.side === 0) add("borrow", () => D.answerBorrow(s, rng() < 0.5 ? null : s.borrowAsk.picks[0] ?? null));
-  if (s.hexAsk?.side === 0) add("hex", () => D.answerHex(s, null));
-  if (s.fogAsk?.side === 0) add("fog", () => D.answerFog(s, null));
-  if (s.magnetAsk?.[0]?.side === 0) add("magnet", () => D.answerMagnet(s, null));
-  if (s.rhinoAsk?.side === 0) add("rhino", () => D.answerRhino(s));
-  if (s.lurkAsk?.side === 0) add("lurk", () => D.answerLurk(s, null));
-  if (s.clockAsk?.side === 0) add("clock", () => D.chooseClock(s, D.CLOCK_FIERCE ?? "fierce"));
-  if (s.birdAsk && s.players[0].field.some((m) => m?.uid === s.birdAsk.uid)) add("bird", () => D.evolveBird(s, "nu-chua-dieu-nhan"));
-  if (s.recall?.side === 0) add("recall", () => D.confirmRecall(s, recallPick(s)));
-  if (s.swap?.side === 0 && s.swap.locked) add("swap", () => D.confirmSwap(s, s.swap.locked, D.swapRows(s.players[0]).find((t) => t !== s.swap.locked) ?? s.swap.locked));
-  if (s.hatAsk?.side === 0) add("hat", () => D.confirmHats(s, D.aiHatPicks(s)));
-  if (s.swordAsk && s.turn === 0) add("sword", () => D.answerSword(s, false));
-  if (s.plumeAsk && s.turn === 0) add("plume", () => D.answerPlume(s, false));
-  if (s.counterAsk && s.turn === 0) {
-    add("trả đòn", () => D.pickCounter(s, "phys"));
-    add("bỏ trả đòn", () => D.skipCounter(s));
-  }
-  if (s.turn === 0 && s.step === "main") {
-    if (s.legs) add("legs", () => D.answerLegs(s, 0));
-    if (s.gemWarn === 0) add("gemWarn", () => D.answerGemWarn(s));
-    if (s.gemCap === 0) add("gemCap", () => D.answerGemCap(s, rng() < 0.5));
-    if (s.upkeep) add("upkeep", () => D.answerUpkeep(s, rng() < 0.5));
-    if (s.preyAsk) add("prey", () => D.answerPrey(s, false));
-  }
-  return out;
+/** Thẻ đang được dùng trong nước đi của máy (để đếm lá mới). */
+function actCard(s, act) {
+  const me = s.players[1];
+  if (act[0] === "spell" || act[0] === "swap") return me.hand[act[1]] ?? null;
+  if (act[0] === "skill" || act[0] === "declare" || act[0] === "stance") return me.field.find((mon) => mon?.uid === act[1])?.cardId ?? null;
+  if (act[0] === "summon" || act[0] === "fuse" || act[0] === "vow") return me.reserve[act[1]]?.id ?? null;
+  if (act[0] === "field") return "tu-truong";
+  return act[0] === "card" ? act[1] : null;
 }
 
-/* ── Bên 0: nước đi ngẫu nhiên ── */
-function moves0(s) {
-  const me = s.players[0];
-  const live = (side) => s.players[side].field.filter((m) => m && m.hp > 0);
-  const targets = [null, ...live(0).map((m) => m.uid), ...live(1).map((m) => m.uid)];
-  const out = [];
-  const add = (name, fn) => out.push([name, fn]);
-  if (s.step === "respond" && s.hold?.priority === 0) {
-    for (let i = 0; i < me.hand.length; i += 1) if (rng() < 0.3) add(`đáp phép ${me.hand[i]}`, () => D.castSpell(s, i, pick(targets)));
-    add("bỏ qua", () => D.passResponse(s));
-    return out;
-  }
-  if (s.turn !== 0 || s.step !== "main") return out;
-  add("rút", () => D.draw(s));
-  for (let i = 0; i < me.reserve.length; i += 1) add(`triệu hồi ${me.reserve[i].cardId ?? me.reserve[i].id ?? i}`, () => D.summon(s, i, pick([0, 1, 2, 3, 4, 5].filter((x) => !me.field[x]).concat([0]))));
-  for (let i = 0; i < me.hand.length; i += 1) add(`phép ${me.hand[i]}`, () => D.castSpell(s, i, pick(targets), false, pick(targets)));
-  for (const mon of live(0)) {
-    // Chỉ các nút skill giao diện thật hiện trên sân (field-chips), như máy dùng.
-    const card = C.monsterCard(mon.cardId);
-    const binds = { aim: [], cast: [], declare: [] };
-    F.fieldBindsFor(mon.cardId, {
-      cardId: mon.cardId,
-      orb: me.orb,
-      level: mon.level ?? 1,
-      hp: mon.hp,
-      stored: mon.stored ?? 0,
-      skillText: card?.skill ?? "",
-      afford: (cost) => me.orb >= cost,
-      aim: (i) => binds.aim.push(i),
-      cast: (i) => binds.cast.push(i),
-      declare: (i) => binds.declare.push(i),
-      spent: [...(mon.shed ?? []), ...(mon.mult ? ["mult"] : []), ...(mon.coatOn ? ["coat"] : [])],
-      room: me.field.filter((u) => !u).length,
-    }).forEach((chip) => chip.go());
-    for (const k of binds.cast) add(`skill ${mon.cardId}#${k}`, () => D.useSkill(s, mon.uid, null, k));
-    for (const k of binds.declare) add(`skill ${mon.cardId}#${k}`, () => D.declareSkill(s, mon.uid, null, k));
-    for (const k of binds.aim) add(`skill ${mon.cardId}#${k}`, () => D.declareSkill(s, mon.uid, pick(targets), k));
-    for (const foe of live(1)) add(`đánh ${mon.cardId}→${foe.cardId}`, () => D.attackMonster(s, mon.uid, foe.uid));
-    add(`đánh người ${mon.cardId}`, () => D.attackFace(s, mon.uid));
-  }
-  const end = ["hết lượt", () => D.endTurn(s)];
-  return [...shuffle(out), end];
-}
+const tally = { win: 0, lose: 0, draw: 0, timeout: 0, crash: 0, stuckMachine: 0, stuckPlayer: 0, stuckGames: 0 };
+const used = new Map();
+const reasons = new Map();
+const started = Date.now();
 
-/* ── Một trận ── */
-const findings = new Map(); // khoá → {count, sample}
-function report(kind, key, info) {
-  const k = `${kind} | ${key}`;
-  const cur = findings.get(k);
-  if (cur) cur.count += 1;
-  else findings.set(k, { count: 1, ...info });
-}
-
-function askOf(s) {
-  const asks = Object.keys(s).filter((k) => /Ask$|^recall$|^upkeep$|^legs$|^gemCap$|^gemWarn$|^opener$|^swap$|^parley$/.test(k) && s[k] != null && s[k] !== false && !(Array.isArray(s[k]) && s[k].length === 0));
-  return asks.map((k) => `${k}=${JSON.stringify(s[k]).slice(0, 80)}`).join(" ") || "(không câu hỏi)";
-}
-
-function tryRun(name, fn, s, ctx) {
+for (let game = 0; game < GAMES; game += 1) {
+  rand = mulberry(SEED * 100003 + game);
+  const tryOne = async () => {
+    const foeTrial = TRIAL_DECKS[Math.floor(rand() * TRIAL_DECKS.length)];
+    let s = D.createDuel({ monsters: [...foeTrial.monsters], spells: [...foeTrial.spells] }, "ai", machineDeck());
+    let stuck = false;
+    for (let step = 0; step < MAX_STEPS; step += 1) {
+      if (s.winner !== null && s.winner !== undefined) return { s, stuck };
+      const rolled = roll(s);
+      if (rolled) {
+        s = rolled;
+        continue;
+      }
+      const act = B.brainChoose(s, THINK);
+      if (process.env.FUZZ_TRACE && step < Number(process.env.FUZZ_TRACE)) console.log(step, s.step, s.turn, s.clock, s.players.map((p) => p.hp).join("/"), JSON.stringify(act), String(s.live ?? "").slice(0, 80));
+      if (act) {
+        const next = B.runAct(s, act);
+        if (moved(s, next)) {
+          const card = actCard(s, act);
+          if (card && WATCH.has(card)) used.set(card, (used.get(card) ?? 0) + 1);
+          if (process.env.FUZZ_CARD && card === process.env.FUZZ_CARD) console.log("DÙNG", game, step, JSON.stringify(act), String(next.live ?? "").slice(0, 160));
+          s = next;
+          continue;
+        }
+        // Nước máy chọn không làm trận nhúc nhích: KẸT của máy, rồi đẩy trận đi tiếp bằng bỏ qua/chuyển lượt.
+        tally.stuckMachine += 1;
+        stuck = true;
+        const key = `máy chọn ${act[0]} vô hiệu (${actCard(s, act) ?? "-"}) [${asks(s) || s.step}]`;
+        reasons.set(key, (reasons.get(key) ?? 0) + 1);
+        if (process.env.FUZZ_DUMP) (await import("node:fs")).writeFileSync(`${process.env.FUZZ_DUMP}-${game}-${step}.json`, JSON.stringify({ act, s }));
+        const push = s.step === "respond" ? D.passResponse(s) : D.endTurn(s);
+        if (!moved(s, push)) return { s, stuck, dead: key };
+        s = push;
+        continue;
+      }
+      const next = playerStep(s);
+      if (next) {
+        s = next;
+        continue;
+      }
+      const machineTurn = (s.step === "main" && s.turn === 1) || (s.step === "respond" && s.hold?.priority === 1);
+      const key = `${machineTurn ? "máy" : "người"} không đi được [${asks(s) || `${s.step}/${s.turn}`}]`;
+      reasons.set(key, (reasons.get(key) ?? 0) + 1);
+      if (machineTurn) tally.stuckMachine += 1;
+      else tally.stuckPlayer += 1;
+      stuck = true;
+      const push = s.step === "respond" ? D.passResponse(s) : D.endTurn(s);
+      if (!moved(s, push)) return { s, stuck, dead: key };
+      s = push;
+    }
+    return { s, stuck, timeout: true };
+  };
+  let out;
   try {
-    const next = fn();
-    return next ?? s;
+    out = await tryOne();
   } catch (err) {
-    const where = String(err?.stack ?? err).split("\n").slice(0, 7).join(" ← ");
-    report("NÉM LỖI", `${name.split(" ")[0]}: ${String(err?.message ?? err).slice(0, 120)}`, { game: ctx.game, name, where, log: s.log.slice(-6) });
-    return null;
-  }
-}
-
-let wins = [0, 0];
-let draws = 0;
-let totalSteps = 0;
-for (let g = 0; g < GAMES; g += 1) {
-  if (ONLY !== undefined && String(g) !== ONLY) continue;
-  rngState = SEED * 100003 + g;
-  const decks = [randomDeck(), randomDeck()];
-  const ctx = { game: g };
-  let s;
-  try {
-    s = D.createDuel(decks[0], "ai", decks[1]);
-  } catch (err) {
-    report("NÉM LỖI", `createDuel: ${err.message}`, { game: g, decks });
+    tally.crash += 1;
+    const key = `LỖI ${String(err?.message ?? err).slice(0, 90)}`;
+    reasons.set(key, (reasons.get(key) ?? 0) + 1);
     continue;
   }
-  let steps = 0;
-  let dead = false;
-  while (s.winner === null && s.step !== "over" && steps < MAX_STEPS) {
-    steps += 1;
-    const bad = insane(s);
-    if (bad) {
-      report("VÔ LÝ", bad, { game: g, log: s.log.slice(-8) });
-      dead = true;
-      break;
-    }
-    let next = null;
-    // Giao diện tự chạy: máy quay (kéo cần rồi dừng), vòng thời gian.
-    if (s.reel) next = tryRun("máy quay", () => (s.reel.phase === "wait" ? D.pullReel(s) : D.settleReel(s)), s, ctx);
-    else if (s.wheel) next = tryRun("vòng thời gian", () => (s.wheel.sector === null ? D.pullWheel(s) : D.settleWheel(s)), s, ctx);
-    if (next && !moved(s, next)) next = null;
-    // Bên 1: máy thật.
-    const act = next ? null : tryRun("brain", () => B.brainChoose(s, 60), s, ctx);
-    if (act === null && false) break;
-    if (act && act !== s && Array.isArray(act)) {
-      const ran = tryRun(`máy ${act[0]}`, () => B.runAct(s, act), s, ctx);
-      if (ran && moved(s, ran)) next = ran;
-      else if (ran) {
-        // Máy chọn nước không đổi gì: thử nước dự phòng như trang trận làm.
-        const fall = s.step === "respond" ? tryRun("máy bỏ qua", () => D.passResponse(s), s, ctx) : s.turn === 1 && s.step === "main" ? tryRun("máy hết lượt", () => D.endTurn(s), s, ctx) : null;
-        if (fall && moved(s, fall)) next = fall;
-      }
-    }
-    // Bên 0: câu hỏi rồi nước ngẫu nhiên.
-    if (!next) {
-      for (const [name, fn] of [...answers0(s), ...moves0(s)]) {
-        const ran = tryRun(name, fn, s, ctx);
-        if (ran && moved(s, ran)) {
-          if (process.env.WHY && steps > MAX_STEPS - 4) console.log("ĐỔI", name, Object.keys(ran).filter((k) => !IGNORE.has(k) && ran[k] !== s[k]), ran.log.at(-1));
-          next = ran;
-          break;
-        }
-      }
-    }
-    // Máy hỏi chính nó (aiAnswerAsk) khi brainChoose không nhận ra lượt.
-    if (!next) {
-      const ran = tryRun("aiStep", () => D.aiStep(s), s, ctx);
-      if (ran && moved(s, ran)) next = ran;
-    }
-    if (!next) {
-      const who = s.step === "respond" ? `respond ưu tiên=${s.hold?.priority}` : `lượt=${s.turn} bước=${s.step}`;
-      report("KẸT", `${who} ${askOf(s).replace(/"uid":"[^"]*"|[0-9a-z]{6,}-[^",]*/g, "…")}`.slice(0, 220), { game: g, log: s.log.slice(-8), pending: s.pending?.kind });
-      dead = true;
-      if (ONLY !== undefined) writeFileSync("/tmp/fuzz-stuck.json", JSON.stringify(s));
-      break;
-    }
-    s = next;
-  }
-  totalSteps += steps;
-  if (s.winner === 0 || s.winner === 1) wins[s.winner] += 1;
-  else if (!dead) {
-    draws += 1;
-    if (steps >= MAX_STEPS) report("QUÁ DÀI", `>${MAX_STEPS} bước`, { game: g, log: s.log.slice(-5) });
-  }
-  if (VERBOSE) console.log(`trận ${g}: ${s.winner ?? (dead ? "lỗi" : "chưa xong")} sau ${steps} bước`);
+  if (out.stuck) tally.stuckGames += 1;
+  if (out.dead || out.timeout) tally.timeout += 1;
+  else if (out.s.winner === 1) tally.win += 1;
+  else if (out.s.winner === 0) tally.lose += 1;
+  else tally.draw += 1;
 }
 
-const rows = [...findings.entries()].sort((a, b) => b[1].count - a[1].count);
-console.log(`\n${GAMES} trận (hạt ${SEED}): người ngẫu nhiên thắng ${wins[0]}, máy thắng ${wins[1]}, không xong ${draws}, trung bình ${Math.round(totalSteps / GAMES)} bước`);
-console.log(`${rows.length} loại lỗi:`);
-for (const [k, v] of rows) {
-  console.log(`\n[${v.count}×] ${k}  (trận đầu: ${v.game})`);
-  if (v.where) console.log(`   tại: ${v.where.slice(0, 400)}`);
-  if (v.log) console.log(`   nhật ký: ${v.log.map((l) => l.slice(0, 110)).join(" / ")}`);
+console.log(`Trận: ${GAMES}, hạt giống ${SEED}, máy nghĩ ${THINK} ms, ${Math.round((Date.now() - started) / 1000)} giây`);
+console.log(`Máy thắng ${tally.win}, thua ${tally.lose}, hoà ${tally.draw}, hết giờ/đứng ${tally.timeout}, lỗi ${tally.crash}`);
+console.log(`KẸT: trận có kẹt ${tally.stuckGames}, lần kẹt của máy ${tally.stuckMachine}, lần kẹt bên người ${tally.stuckPlayer}`);
+console.log("Lá mới máy đã dùng:", [...WATCH].map((id) => `${C.monsterCard(id)?.name ?? C.spellCard(id)?.name ?? NAMES[id] ?? id} ${used.get(id) ?? 0}`).join(", "));
+const top = [...reasons.entries()].sort((a, b) => b[1] - a[1]).slice(0, 15);
+if (top.length) {
+  console.log("Lý do kẹt/lỗi hay gặp:");
+  for (const [key, n] of top) console.log(`  ${n} × ${key}`);
 }
-writeFileSync("/tmp/fuzz-report.json", JSON.stringify(rows, null, 1));
 await server.close();

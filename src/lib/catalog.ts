@@ -754,7 +754,7 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Phù Thuỷ Áo Đen",
     "stars": 6,
     "gems": 0,
-    "skill": "__**Hắc pháp sư**__\nKhi được triệu hồi, tạo ra 2 lá phép của hắc pháp sư ngẫu nhiên trên tay, sẽ đổi lại ngẫu nhiên hoặc trao lại 2 lá khác sau 2 lượt.\nMỗi khi người chơi dùng phép sẽ tạo ấn chú hắc thuật lên quái mạnh nhất phe địch. (Những ấn chú tiếp theo sẽ khắc lên những quái còn lại)\nQuái có ấn dính sát thương phép bóng tối thì gánh thêm 60% sát thương, và huỷ ấn.\n\n__**Quả cầu bóng tối**__\nTiêu hao 0 mana, gây 5 sát thương phép lên 1 mục tiêu. Nếu bị kháng phép chặn hết thì thủ phép của quái đó về 0 trong 5 lượt. Sát thương vào quái thì chủ của nó chịu tương tự.\n\n__**Nghi thức**__\nHiến tế 2 quái 1–2★ ở sân hoặc tay (ít nhất 1 quái 1★). Phù Thuỷ Áo Đen rời sân và được thay bằng lá Vùng hỗn mang. Đếm từ 6 về 0 theo lượt.\n- Khi đối phương triệu hồi, hoặc sau đòn của quái đầu tiên, có thể hiến tế quái 1–2★ để dùng Liên hoàn hắc thuật lên 1 quái địch lúc vào sân.\n- Hết số thì triệu hồi Nhà ảo thuật hỗn mang, và Vùng hỗn mang mất.",
+    "skill": "__**Hắc pháp sư**__\nKhi được triệu hồi, chọn 2 lá phép của hắc pháp sư lên tay, sẽ đổi lại hoặc trao lại 2 lá khác sau 2 lượt.\nMỗi khi người chơi dùng phép sẽ tạo ấn chú hắc thuật lên quái mạnh nhất phe địch. (Những ấn chú tiếp theo sẽ khắc lên những quái còn lại)\nQuái có ấn dính sát thương phép bóng tối thì gánh thêm 60% sát thương, và huỷ ấn.\nLưu ý: mỗi lá được chọn 1 trong 3.\n\n__**Quả cầu bóng tối**__\nTiêu hao 0 mana, gây 5 sát thương phép lên 1 mục tiêu. Nếu bị kháng phép chặn hết thì thủ phép của quái đó về 0 trong 5 lượt. Sát thương vào quái thì chủ của nó chịu tương tự.\n\n__**Nghi thức**__\nHiến tế 2 quái 1–2★ ở sân hoặc tay (ít nhất 1 quái 1★). Phù Thuỷ Áo Đen rời sân và được thay bằng lá Vùng hỗn mang. Đếm từ 6 về 0 theo lượt.\n- Khi đối phương triệu hồi, hoặc sau đòn của quái đầu tiên, có thể hiến tế quái 1–2★ để dùng Liên hoàn hắc thuật lên 1 quái địch lúc vào sân.\n- Hết số thì triệu hồi Nhà ảo thuật hỗn mang, và Vùng hỗn mang mất.",
     "atk": 2,
     "def": 1,
     "mdef": 2,
@@ -1000,6 +1000,58 @@ export const MONSTERS: MonsterCard[] = [
     "hp": 1,
     "art": "slime-hoi-sinh",
     "since": "2026-12-08"
+  },
+  {
+    "id": "ac-quy-gilfer",
+    "name": "Ác quỷ Gilfer",
+    "stars": 4,
+    "gems": 1,
+    "skill": "__**Quỷ ám**__\nKhi ta bị tiêu diệt, chọn 1 kẻ địch, ta sẽ ám vĩnh viễn kẻ đó.\nCuối mỗi lượt, sẽ giảm 1 sát thương do nó gây ra.\nNếu ở lượt của đối thủ, mà quái thú đó không gây được bất kỳ sát thương nào, nó sẽ bị tiêu diệt.",
+    "atk": 3,
+    "def": 3,
+    "mdef": 3,
+    "hp": 5,
+    "art": "ac-quy-gilfer",
+    "since": "2026-12-14"
+  },
+  {
+    "id": "nu-phu-thuy-bong-dem",
+    "name": "Nữ Phù Thuỷ Bóng Đêm",
+    "stars": 4,
+    "gems": 0,
+    "skill": "__**Hắc thuật sư tập sự**__\nMỗi khi đến lượt của bạn, tiêu hao 1 mana, để chọn 1 trong 3 lá phép của phù thủy hắc thuật, lấy lên tay.\n\n__**Ấn chú hắc thuật**__\nMỗi khi đồng minh kích hoạt skill 3 lần, tạo ấn chú hắc thuật lên kẻ địch mạnh nhất.\nTấn công ấn chú bằng phép hắc thuật sẽ gây 160% sát thương.\n\n__**Quả cầu bóng đêm**__\nTiêu hao 0 mana để gây 3 sát thương phép lên 1 kẻ địch, 50% sát thương quái thú gánh chịu sẽ ảnh hưởng lên người chơi.\n\n__**Học trò**__\nKhi có phù thủy áo đen trên sân, ta bắt chước lại hành động của ông ấy.\nLưu ý: Tạo lại ấn chú khác khi ông ấy tạo ấn chú, thi triển quả cầu bóng tối trên 1 mục tiêu có ấn khác, khi ông ta thi triển cùng kỹ năng này.",
+    "atk": 1,
+    "def": 0,
+    "mdef": 2,
+    "hp": 5,
+    "art": "nu-phu-thuy-bong-dem",
+    "since": "2026-12-14"
+  },
+  {
+    "id": "ve-binh-khien-lon",
+    "name": "Vệ binh khiên lớn",
+    "stars": 2,
+    "gems": 2,
+    "skill": "__**Che chắn**__\nTa có tối đa 2 lần che chắn cho đồng đội của mình mỗi lượt, tuy nhiên sẽ mất 2 điểm phòng ngự sau mỗi lần che chắn như vậy.\n\nLưu ý: Cuối mỗi lượt hồi lại 2 điểm phòng ngự đã mất.",
+    "atk": 0,
+    "def": 4,
+    "mdef": 4,
+    "hp": 6,
+    "art": "ve-binh-khien-lon",
+    "since": "2026-12-14"
+  },
+  {
+    "id": "kiem-si-diet-rong",
+    "name": "Kiếm sĩ diệt rồng",
+    "stars": 6,
+    "gems": 1,
+    "skill": "__**Rút kiếm**__\nNgay trước khi ra đòn, ta được hồi 3 máu và tăng 4 công.\n\n__**Diệt rồng**__\nKhi mục tiêu là rồng, ta có quyền cướp lượt để trả đòn trước, và nhân đôi hiệu ứng của Rút kiếm.",
+    "atk": 3,
+    "def": 2,
+    "mdef": 1,
+    "hp": 7,
+    "art": "kiem-si-diet-rong",
+    "since": "2026-12-15"
   },
   {
     "id": "chien-binh-nam-cham-alpha",
@@ -1734,6 +1786,20 @@ export const SPELLS: SpellCard[] = [
     "picture": "spell:con-mat-thau-su-that"
   },
   {
+    "id": "trao-doi",
+    "name": "Trao đổi",
+    "gems": 0,
+    "effect": "Cả 2 bên lộ diện tất cả tay, mỗi bên lựa chọn lấy 1 lá bài trên tay đối phương.\nSau đó bạn được rút 1 lá bài.",
+    "picture": "spell:trao-doi"
+  },
+  {
+    "id": "ma-phap-nhan-doi",
+    "name": "Ma pháp nhân đôi",
+    "gems": 0,
+    "effect": "Sau khi thi triển skill hoặc phép kế tiếp thành công sẽ cho phép thi triển nó thêm 1 lần nữa, nếu được phép.\nKhông thì rút 1 lá bài.",
+    "picture": "spell:ma-phap-nhan-doi"
+  },
+  {
     "id": "kiem-phong-an-the-bai",
     "name": "Kiếm phong ấn thẻ bài",
     "gems": 0,
@@ -1825,6 +1891,14 @@ export const SPELLS: SpellCard[] = [
     "effect": "Tiêu diệt ngay 1 quái thú đang bị thương hoặc gây vĩnh viễn 1 sát thương chuẩn mỗi lượt (gấp đôi khi ở lượt đối thủ) lên quái thú đó.",
     "picture": "spell:mui-mau-phep"
   },
+  // Ma thuật đa chiều (chủ game 14/12, lá phép mới): chữ lá = chữ chủ game gửi. Lần 1 1 mana, lần 2 dùng bản `MULTI_WORN` 2 mana.
+  {
+    "id": "ma-thuat-da-chieu",
+    "name": "Ma thuật đa chiều",
+    "gems": 1,
+    "effect": "Ngoài giao tranh 1 mana\nLần 1: tự lộ diện bản thân, rút 1 lá phù thủy yếu nhất trong bộ bài.\nPhản ứng 2 mana\nLần 2: khi phù thủy đó bị nhắm đến trên sân.\nKích hoạt để hủy đòn, hiến tế 1 quái thú trên tay hoặc sân, để tiêu diệt quái thú tấn công, giảm 1 sao của phù thủy mạnh nhất trong bộ bài, và rút nó lên tay. (Nếu đã có, tăng mana mộ thêm 3)",
+    "picture": "spell:ma-thuat-da-chieu"
+  },
   // Đền thờ của quỷ (chủ game 14/12): chữ lá = chữ chủ game (sửa chính tả "đơn"). Tranh chủ game gửi sau.
   {
     "id": "den-tho-cua-quy",
@@ -1845,6 +1919,11 @@ export const SPRING_WORN = "suoi-nguon-sinh-menh-2";
 export const TOME = "bi-kip-ma-thuat";
 /** Bản đã dùng 1 lần của Bí kíp ma thuật: chỉ sinh ra trong trận, không vào kho, gói, album, bộ bài. */
 export const TOME_WORN = "bi-kip-ma-thuat-2";
+
+/** Ma thuật đa chiều (chủ game 14/12): lá 2 lần dùng. Lần 1 (ngoài giao tranh 1 mana) lá ở lại trên tay thành bản `MULTI_WORN`
+ *  (phản ứng 2 mana, Lần 2). Bản này đi theo lá qua bộ bài (Cổng GX-01 kéo về rồi rút lại vẫn chỉ còn Lần 2). */
+export const MULTI_CARD = "ma-thuat-da-chieu";
+export const MULTI_WORN = "ma-thuat-da-chieu-2";
 
 /** Bản khác của một lá phép, chỉ sinh ra trong trận (không bỏ vào bộ). */
 /** Lá phép Harpie Lady tạo trên tay bằng Giảo hoạt (chủ game 26/11): không vào kho, gói, album, bộ bài. Tranh do chủ game gửi 26/11. */
@@ -1922,7 +2001,7 @@ export function isHoof(id: string | null | undefined): boolean {
 const HOOF_BASE: SpellCard = { id: HOOF_CARD, name: "Vó ngựa huỷ diệt", gems: 0, effect: "Tấn công thần tốc 1 kẻ địch, nếu hạ được nó, duy trì tiếp công hiện tại cho đòn đânh kế trong lượt và tạo trên tay 1 lá Vó ngựa huỷ diệt.", picture: "spell:vo-ngua-huy-diet" };
 const HOOF_SPELLS: SpellCard[] = [HOOF_BASE, { ...HOOF_BASE, id: HOOF_FAST }];
 
-export const SPELL_FORMS: SpellCard[] = [{ ...SPELLS.find((card) => card.id === SPRING)!, id: SPRING_WORN }, { ...SPELLS.find((card) => card.id === TOME)!, id: TOME_WORN }, ...WILE_SPELLS, ...DRAGON_SPELLS, ...GATE_SPELLS, ...KNIFE_SPELLS, ...HEX_SPELLS, ...HOOF_SPELLS];
+export const SPELL_FORMS: SpellCard[] = [{ ...SPELLS.find((card) => card.id === SPRING)!, id: SPRING_WORN }, { ...SPELLS.find((card) => card.id === TOME)!, id: TOME_WORN }, { ...SPELLS.find((card) => card.id === MULTI_CARD)!, id: MULTI_WORN, gems: 2 }, ...WILE_SPELLS, ...DRAGON_SPELLS, ...GATE_SPELLS, ...KNIFE_SPELLS, ...HEX_SPELLS, ...HOOF_SPELLS];
 
 /** Cards shown in the collection but not yet playable (rules not built): out of packs, out of decks. */
 /** Lá đã có luật nhưng chưa có tranh/giao diện: chưa vào gói, kho, album. Bảo hộ (chủ game 28/11): chờ tranh + hiệu ứng khiên phép. */

@@ -31,6 +31,8 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "hop-ma-thuat": ["{act|Hoán đổi} vị trí quái thú đồng minh bị nhắm với {foe|1 quái thú địch} đến hết lượt"],
   "suoi-nguon-sinh-menh": ["{act|Hồi} {sheet-hp|1 máu} và {act|tăng} {sheet-hp|2 máu tối đa} cho {ally|1 đồng minh}"],
   "guong-phong-ho": ["{act|Chặn} đòn giáp lá cà và {act|cướp} 1/2 chỉ số của {foe|quái thú đang tấn công}"],
+  "ma-thuat-da-chieu": ["{act|Rút} 1 lá phù thủy yếu nhất trong bộ bài lên tay"], // Claude đề xuất 14/12, chờ duyệt
+  "ma-thuat-da-chieu-2": ["{act|Hiến tế} 1 quái thú để {act|huỷ} đòn và {act|tiêu diệt} quái thú tấn công", "{act|Rút} phù thủy mạnh nhất trong bộ bài lên tay, giảm 1 sao"], // Claude đề xuất 14/12, chờ duyệt
   "kiem-phong-an-the-bai": ["{act|Xé} 1 lá bài {act|ngẫu nhiên} trên tay {foe|đối thủ}"], // Claude viết 14/12, chủ game ĐÃ DUYỆT 14/12
   "hac-thuat-ma-tran": ["{act|Lấy} 1 phép trong bộ bài lên tay", "{act|Xoá} lá mạnh nhất trên tay {foe|đối thủ}"], // chờ duyệt
   "la-chan-phan-don": ["{act|Phản} skill đang nhắm mình sang {foe|phía đối thủ}"],
@@ -62,7 +64,9 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "virus-an-mon": ["{act|Ăn mòn} dần quái thú cấp cao trong bộ bài {foe|đối thủ}"],
   "mu-ma-phap": ["{act|Úp mũ} lên quái thú bị nhắm và tối đa 3 quái khác để {act|giấu} chúng đi"],
   "don-cuoi-cung": ["{act|Trả đòn} {foe|quái thú địch} vừa hạ quái của bạn"],
+  "ma-phap-nhan-doi": ["Thi triển thêm 1 lần skill hoặc phép kế tiếp của bạn", "Không thi triển thêm được thì rút 1 lá bài"], // Claude viết 14/12, chờ duyệt.
   "con-mat-thau-su-that": ["{act|Lật ngửa} mọi lá của {foe|đối thủ}"],
+  "trao-doi": ["Hai bên {act|đổi} cho nhau 1 lá trên tay, rồi bạn {act|rút} 1 lá"], // Claude đề xuất 14/12, chờ duyệt
   "roi-dien": ["{act|Huỷ} đòn skill nhắm đồng minh, {act|tăng} {sheet-atk|1 công} cho nó và {act|trả đòn} ngay"],
   "bao-ho": ["{act|Ban khiên phép} cho {ally|1 đồng minh}"],
   "dau-an-phuong-hoang": ["{act|Rút} {ally|1 quái thú mạnh nhất bộ bài} dưới dạng Tan rã"],
@@ -97,6 +101,13 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "robot-mini": ["{act|Lấy} 1 quái trong bộ bài của bạn lên tay", "Nếu chọn Long thần hoàn thì hồi 1 mana và thêm 1 mana mộ", "{act|Lắp ghép} với Long thần hoàn để {act|cường hoá} cho nó"],
   "te-giac-be-con": ["{act|Tiến hoá} sau khi ra đòn đủ"],
   // Slime hồi sinh 08/12: Claude viết, CHỜ chủ game duyệt.
+  // Nữ Phù Thuỷ Bóng Đêm: chủ game ĐÃ DUYỆT 15/12.
+  "nu-phu-thuy-bong-dem": ["Mỗi lượt của bạn, trả 1 mana để chọn 1 trong 3 lá phép hắc thuật lấy lên tay", "Cứ 3 lần đồng minh kích hoạt skill, khắc ấn chú hắc thuật lên kẻ địch mạnh nhất", "Quả cầu bóng đêm gây 3 sát thương phép lên 1 kẻ địch, người chơi chịu 50% sát thương quái thú gánh", "Khi có Phù Thuỷ Áo Đen trên sân, bắt chước hành động của ông ấy"],
+  "ac-quy-gilfer": ["Khi bị tiêu diệt, chọn 1 kẻ địch và {act|ám} vĩnh viễn kẻ đó", "Cuối mỗi lượt, giảm thêm 1 sát thương do kẻ bị ám gây ra", "Nếu ở lượt của đối thủ mà kẻ bị ám không gây được bất kỳ sát thương nào, nó bị {blood|tiêu diệt}"],
+  // Claude viết, CHỜ chủ game duyệt (15/12).
+  "kiem-si-diet-rong": ["Mỗi lần ra đòn, hồi 3 máu và +4 công cho đòn đó", "Gặp rồng thì nhân đôi hiệu ứng Rút kiếm, rồng tấn công ta thì ta Trả đòn trước"],
+  // Claude viết, CHỜ chủ game duyệt (14/12).
+  "ve-binh-khien-lon": ["{act|Che chắn} cho đồng đội tối đa 2 lần mỗi lượt, mỗi lần mất 2 {sheet-guard|phòng ngự}"],
   "chien-binh-nam-cham-alpha": ["{act|Hút} hoặc {act|Đẩy} 1 chiến binh nam châm khác loại giữa bộ, mộ, tay và sân; Điện lưu tăng công"],
   "chien-binh-nam-cham-beta": ["{act|Đẩy} chiến binh nam châm khác loại; rời sân thì {act|tạo} Alpha hoặc Gramma vào bộ bài; Điện lưu tăng thủ và phản đòn"],
   "chien-binh-nam-cham-gramma": ["{act|Đảo cực} Hút hoặc Đẩy khi triệu hồi, {act|Kích điện} kích lại Khi triệu hồi của 1 nam châm đồng minh; Điện lưu tăng phép"],

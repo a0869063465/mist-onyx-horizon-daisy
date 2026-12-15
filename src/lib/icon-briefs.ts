@@ -166,6 +166,18 @@ function lines(at: SkillAt): string[] {
         : name === "Tích điện"
           ? ["Mỗi lượt tăng 1 công, quái đánh tay vào nó bị giật điện phép", "Đủ 5 công thì phóng 5 sát thương phép khắp quái địch"]
           : [];
+    // Kiếm sĩ diệt rồng: Claude viết, CHỜ chủ game duyệt (15/12).
+    case "kiem-si-diet-rong":
+      return name === "Rút kiếm"
+        ? ["Trước mỗi lần ra đòn, hồi 3 máu và +4 công cho đòn đó"]
+        : name === "Diệt rồng"
+          ? ["Ta đánh rồng thì rồng không Trả đòn được", "Rồng tấn công ta thì ta được Trả đòn trước", "Gặp rồng thì nhân đôi hiệu ứng Rút kiếm"]
+          : [];
+    // Dòng tóm tắt Vệ binh khiên lớn: chữ chủ game (14/12).
+    case "ve-binh-khien-lon":
+      return name === "Che chắn"
+        ? ["Có thể chặn tối đa 2 lần mỗi lượt", "Sau mỗi lần chặn đòn, giảm 2 điểm phòng ngự", "Mỗi cuối lượt, hồi lại 2 điểm phòng ngự đã mất"]
+        : [];
     // Dòng tóm tắt chiến binh nam châm: Claude viết, CHỜ chủ game duyệt (14/12).
     case "chien-binh-nam-cham-alpha":
       return name === "Hút"
@@ -196,7 +208,23 @@ function lines(at: SkillAt): string[] {
       return name === "Thế mạng"
         ? ["Tự lao ra chặn thay cho bất kỳ mục tiêu nào bị nhắm, kể cả quái hàng trước", "Chết thì hồi sinh tại ô cũ với chỉ số gốc", "Mỗi đầu lượt của chủ, trả mana bằng số lần đã hồi sinh để ở lại sân"]
         : [];
+    // Dòng tóm tắt Nữ Phù Thuỷ Bóng Đêm: chủ game ĐÃ DUYỆT 15/12.
+    case "nu-phu-thuy-bong-dem":
+      return name === "Hắc thuật sư tập sự"
+        ? ["Trả 1 mana, chọn 1 trong 3 lá phép hắc thuật lấy lên tay"]
+        : name === "Ấn chú hắc thuật"
+          ? ["Cứ 3 lần đồng minh kích hoạt skill, khắc ấn chú hắc thuật lên kẻ địch mạnh nhất"]
+          : name === "Quả cầu bóng đêm"
+            ? ["Gây 3 sát thương phép lên 1 kẻ địch", "Và người chơi chịu 50% sát thương quái thú gánh"]
+            : name === "Học trò"
+              ? ["Khi có Phù Thuỷ Áo Đen trên sân, bắt chước hành động của ông ấy"]
+              : [];
+    // Dòng tóm tắt Ác quỷ Gilfer: Claude viết, CHỜ chủ game duyệt (14/12).
+    case "ac-quy-gilfer":
+      return name === "Quỷ ám"
+        ? ["Khi bị tiêu diệt, chọn 1 kẻ địch và ám vĩnh viễn kẻ đó", "Cuối mỗi lượt, giảm thêm 1 sát thương do kẻ bị ám gây ra", "Nếu ở lượt của đối thủ mà kẻ bị ám không gây được bất kỳ sát thương nào, nó bị tiêu diệt"]
     // Dòng tóm tắt Vua huyễn thú Gazelle: Claude viết, CHỜ chủ game duyệt (14/12).
+        : [];
     case "vua-huyen-thu-gazelle":
       return name === "Băng rừng"
         ? ["Bị nhắm gây sát thương thì tốn 1 mana để dịch chuyển né đòn", "Sau khi dịch chuyển, ra đòn lên quái thú địch mạnh nhất"]
@@ -341,6 +369,12 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "song-ma-phap-lan-toa":
         // Claude đề xuất 12/12, chủ game đã duyệt 12/12.
         return ["Khắc thêm 2 ấn chú hắc thuật lên những quái thú địch mạnh nhất", "Phù Thuỷ Áo Đen gây sát thương phép lên toàn bộ quái thú địch, bằng 50% Quả cầu bóng tối"];
+      case "ma-thuat-da-chieu":
+        return ["Rút 1 lá phù thủy yếu nhất trong bộ bài lên tay"]; // Claude đề xuất 14/12, chờ duyệt
+      case "ma-thuat-da-chieu-2":
+        return ["Hiến tế 1 quái thú trên tay hoặc trên sân", "Huỷ đòn nhắm vào phù thủy và tiêu diệt quái thú tấn công", "Rút phù thủy mạnh nhất trong bộ bài lên tay và giảm 1 sao của nó, nếu đã có thì tăng mana mộ thêm 3"]; // Claude đề xuất 14/12, chờ duyệt
+      case "trao-doi":
+        return ["Cả hai bên lộ diện mọi lá trên tay", "Mỗi bên chọn lấy 1 lá trên tay đối phương", "Sau đó bạn rút 1 lá"]; // Claude đề xuất 14/12, chờ duyệt
       case "kiem-phong-an-the-bai":
         return ["Xé 1 lá bài ngẫu nhiên trên tay đối thủ"]; // Claude viết 14/12, chủ game ĐÃ DUYỆT 14/12
       case "hac-thuat-ma-tran":
@@ -428,6 +462,8 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "linh-the":
         // Chủ game đã duyệt 08/12.
         return ["Dùng linh hồn của 1 quái thú đồng minh", "Gây 5 sát thương chuẩn lên 1 quái thú địch"];
+      case "ma-phap-nhan-doi":
+        return ["Skill hoặc phép kế tiếp của bạn thi triển thành công thì được thi triển thêm 1 lần nữa", "Không thi triển thêm được thì rút 1 lá bài"]; // Claude viết 14/12, chờ duyệt
       case "bao-mon-sinh-menh":
         return ["Bỏ 1 lá bài trên tay để đưa lá này lên sân như tường thành", "Mỗi lượt của đối thủ, lá này đếm thêm 1", "Khi số đếm bằng hoặc lớn hơn số lá trên tay đối thủ, bắt đối thủ bỏ toàn bộ bài trên tay"]; // Claude đề xuất 14/12, CHỜ duyệt.
       case "giao-keo-voi-ac-quy":
