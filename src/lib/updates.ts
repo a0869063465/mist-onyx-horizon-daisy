@@ -1470,6 +1470,7 @@ export const PENDING_NOTES: string[] = [
   "Phép hay skill giảm sao triệu hồi giờ hiện đúng số sao đã giảm trên lá ở tay, không chỉ với Triệu hồi ác ma.",
   "Quả cầu bóng tối của Phù Thuỷ Áo Đen: chủ của quái trúng đòn giờ chịu đúng số sát thương quái gánh sau khi trừ thủ phép.",
   "Thêm quái thú Nữ Phù Thuỷ Bóng Đêm (4 sao, 0 mana, 1 công, 0 thủ, 2 thủ phép, 5 máu): Hắc thuật sư tập sự cho chọn 1 trong 3 lá phép hắc thuật lên tay mỗi lượt, Ấn chú hắc thuật khắc ấn lên kẻ địch mạnh nhất sau mỗi 3 lần đồng minh kích hoạt skill, Quả cầu bóng đêm 0 mana, và Học trò bắt chước hành động của Phù Thuỷ Áo Đen.",
+  "Phù Thuỷ Áo Đen: Hắc pháp sư không còn tạo lá phép ngẫu nhiên. Khi được triệu hồi, và mỗi lần đổi hay trao lại lá, bạn chọn từng lá trong 3 lá phép hắc thuật.",
 ];
 
 function remarkOf(notes: string[]) {

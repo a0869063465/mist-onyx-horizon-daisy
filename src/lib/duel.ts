@@ -721,6 +721,8 @@ export type Duel = {
   hexAsk?: { side: Side; picks: string[] } | null;
   /** Hắc thuật sư tập sự (Nữ Phù Thuỷ Bóng Đêm, chủ game 14/12): chủ quái `uid` chọn 1 trong `picks` (lá phép hắc thuật) lên tay. */
   tutorAsk?: { side: Side; uid: string; picks: string[] } | null;
+  /** Hắc pháp sư (Phù Thuỷ Áo Đen, chủ game 15/12): chủ chọn 1 trong `picks` lên tay; còn `left` lá phải chọn (mỗi lá một bảng). */
+  mageAsk?: { side: Side; picks: string[]; left: number; forge: boolean } | null;
   /** Ấn chú hắc thuật: các quái đã loé (nội tại) đã được đếm, theo `dodge.id`, để không đếm 2 lần khi `traced` lồng nhau. */
   nightSeen?: { id: number; uids: string[] } | null;
   /** Học trò (Nữ Phù Thuỷ Bóng Đêm): các phát Quả cầu bóng đêm bắt chước vừa bắn, cho giao diện dựng hiệu ứng. */
@@ -4767,6 +4769,7 @@ function settled(state: Duel): boolean {
     !state.sanganAsk &&
     !state.hexAsk &&
     !state.tutorAsk &&
+    !state.mageAsk &&
     !state.tradeAsk &&
     !state.fogAsk &&
     !state.magnetAsk?.length &&
@@ -4799,7 +4802,7 @@ function yieldTurn(state: Duel): Duel {
 
 /** Xong hẳn, chỉ còn câu hỏi Giảo hoạt hoặc tiến hoá của Harpie Lady đang chờ. */
 function birdWaits(state: Duel): boolean {
-  return Boolean(state.wileAsk?.length || state.dragonAsk?.length || state.rescueAsk?.length || state.hauntAsk?.length || state.borrowAsk || state.birdAsk || state.rhinoAsk || state.sanganAsk || state.hexAsk || state.tutorAsk || state.tradeAsk || state.fogAsk || state.magnetAsk?.length || state.echo || state.last) && settled({ ...state, wileAsk: null, dragonAsk: null, rescueAsk: null, hauntAsk: null, borrowAsk: null, birdAsk: null, rhinoAsk: null, sanganAsk: null, hexAsk: null, tutorAsk: null, tradeAsk: null, fogAsk: null, magnetAsk: null, echo: null, last: null });
+  return Boolean(state.wileAsk?.length || state.dragonAsk?.length || state.rescueAsk?.length || state.hauntAsk?.length || state.borrowAsk || state.birdAsk || state.rhinoAsk || state.sanganAsk || state.hexAsk || state.tutorAsk || state.mageAsk || state.tradeAsk || state.fogAsk || state.magnetAsk?.length || state.echo || state.last) && settled({ ...state, wileAsk: null, dragonAsk: null, rescueAsk: null, hauntAsk: null, borrowAsk: null, birdAsk: null, rhinoAsk: null, sanganAsk: null, hexAsk: null, tutorAsk: null, mageAsk: null, tradeAsk: null, fogAsk: null, magnetAsk: null, echo: null, last: null });
 }
 
 /** Trả lời xong câu hỏi của Harpie Lady: việc trước đó lẽ ra nhường quyền thì giờ nhường. */
@@ -15935,6 +15938,8 @@ export function aiAnswerAsk(state: Duel): Duel | null {
   if (state.hexAsk?.side === 1) return withLive(answerHex(state, aiHexPick(state.hexAsk.picks)));
   // Hắc thuật sư tập sự (chủ game 14/12): máy chưa biết chọn, tạm chọn ngẫu nhiên.
   if (state.tutorAsk?.side === 1) return withLive(answerNightTutor(state, null));
+  // Hắc pháp sư (chủ game 15/12): máy chưa biết chọn, tạm chọn ngẫu nhiên.
+  if (state.mageAsk?.side === 1) return withLive(answerMage(state, null));
   if (state.tradeAsk && state.tradeAsk.picks[1] == null) return withLive(answerTrade(state, 1, hexVictim(state.players[0])));
   if (state.fogAsk?.side === 1) return withLive(answerFog(state, null));
   // Chiến binh nam châm (chủ game 14/12): máy chưa biết chọn, tạm chọn ngẫu nhiên.
@@ -22295,6 +22300,8 @@ function gateTick(state: Duel): Duel {
  */
 export const MAGE_TURNS = 2;
 export const MAGE_HAND = 2;
+/** Số lá mời chọn mỗi bảng Hắc pháp sư (chủ game 15/12). */
+export const MAGE_PICKS = 3;
 const MAGE_POOL = ["hop-ma-thuat", "ong-ma-phap", "ngan-dao", WAVE_CARD, "hac-thuat-cong-kich", HEX_CARD, "mu-ma-phap", "bi-kip-ma-thuat", "linh-hon-bat-diet"];
 
 function magePool(): string[] {
@@ -22320,22 +22327,42 @@ function mageHeld(player: Player): string[] {
   return kept;
 }
 
-function mageDraw(): string {
-  const pool = magePool();
-  return pool[Math.floor(Math.random() * pool.length)] ?? "";
+/** 3 lá Hắc pháp sư khác nhau để mời chọn (chủ game 15/12: chọn 1 trong 3 thay vì ngẫu nhiên). */
+function magePicks(): string[] {
+  return shuffle(magePool()).slice(0, MAGE_PICKS);
 }
 
-/** Trao lá cho đủ 2 (lúc triệu hồi, hoặc dùng hết/còn 1 lá). Lá mới tạo thì đếm lại 2 lượt. */
-function mageFill(state: Duel, side: Side): Duel {
+/**
+ * Trao lá cho đủ 2 (lúc triệu hồi, hoặc dùng hết/còn 1 lá). Chủ game 15/12: không tạo ngẫu nhiên nữa, mở bảng chọn 1 trong 3 cho
+ * từng lá còn thiếu (`mageAsk`), tự hiện không qua skill. Chờ chuỗi phản ứng xong mới mở. Lá mới tạo thì đếm lại 2 lượt.
+ */
+function mageFill(state: Duel, side: Side, forge = false): Duel {
   const player = state.players[side];
   if (!mageLive(player).length || !magePool().length) return state;
   const held = mageHeld(player);
   if (held.length >= MAGE_HAND) {
     return held.length === (player.mageHand?.ids.length ?? 0) ? state : patch(state, side, { ...player, mageHand: { ids: held, left: player.mageHand?.left ?? MAGE_TURNS } });
   }
-  const fresh = Array.from({ length: MAGE_HAND - held.length }, mageDraw).filter(Boolean);
-  const next = patch(state, side, { ...player, hand: [...player.hand, ...fresh], mageHand: { ids: [...held, ...fresh], left: MAGE_TURNS } });
-  return note(next, `Hắc pháp sư tạo ${fresh.length} lá phép trên tay.`, "heal");
+  if (state.mageAsk || state.winner !== null || state.pending || state.hold || state.step === "respond") {
+    return held.length === (player.mageHand?.ids.length ?? 0) ? state : patch(state, side, { ...player, mageHand: { ids: held, left: player.mageHand?.left ?? MAGE_TURNS } });
+  }
+  const need = MAGE_HAND - held.length;
+  const next = patch(state, side, { ...player, mageHand: { ids: held, left: MAGE_TURNS } });
+  return note({ ...next, mageAsk: { side, picks: magePicks(), left: need, forge } }, `Hắc pháp sư: ${sideName(side)} chọn ${need} lá phép hắc thuật lên tay.`, "heal");
+}
+
+/** Trả lời bảng Hắc pháp sư: `cardId` là lá chọn; null hoặc không hợp lệ (hết giờ) thì lấy ngẫu nhiên trong 3 lá. */
+export function answerMage(state: Duel, cardId: string | null): Duel {
+  const ask = state.mageAsk;
+  if (!ask) return state;
+  const pick = cardId && ask.picks.includes(cardId) ? cardId : ask.picks[Math.floor(Math.random() * ask.picks.length)];
+  const player = state.players[ask.side];
+  if (!pick || !mageLive(player).length) return { ...state, mageAsk: null };
+  const ids = [...mageHeld(player), pick];
+  const you: Player = { ...player, hand: [...player.hand, pick], tolls: [...handTolls(player), false], mageHand: { ids, left: player.mageHand?.left ?? MAGE_TURNS }, forged: (player.forged ?? 0) + (ask.forge ? 1 : 0) };
+  const left = ask.left - 1;
+  const next = patch({ ...state, mageAsk: left > 0 && ids.length < MAGE_HAND ? { ...ask, picks: magePicks(), left } : null }, ask.side, you);
+  return note(next, `Hắc pháp sư: ${sideName(ask.side)} lấy 1 lá phép hắc thuật lên tay.`, "heal");
 }
 
 function runePower(mon: FieldMon): number[] {
@@ -22384,13 +22411,17 @@ function mageTick(state: Duel): Duel {
       continue;
     }
     const hand = [...player.hand];
+    const tolls = handTolls(player);
     for (const id of held) {
       const at = hand.lastIndexOf(id);
-      if (at >= 0) hand.splice(at, 1);
+      if (at >= 0) {
+        hand.splice(at, 1);
+        tolls.splice(at, 1);
+      }
     }
-    const fresh = held.map(() => mageDraw()).filter(Boolean);
-    next = patch(next, side, { ...player, hand: [...hand, ...fresh], mageHand: { ids: fresh, left: MAGE_TURNS }, forged: (player.forged ?? 0) + fresh.length });
-    next = mageFill(next, side);
+    // Chủ game 15/12: lá cũ biến mất, rồi chọn lại từng lá trong 3 (bảng tự hiện).
+    next = patch(next, side, { ...player, hand, tolls, mageHand: { ids: [], left: MAGE_TURNS } });
+    next = mageFill(next, side, true);
   }
   return next;
 }
