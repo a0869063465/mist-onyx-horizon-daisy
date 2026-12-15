@@ -326,6 +326,16 @@ Object.assign((TAGGED_SKILLS["Slime hồi sinh"] ??= {}), {
     ],
   },
 });
+// Bảng chi tiết mức 3 của Gazelle: Claude viết từ chữ lá chủ game, CHỜ duyệt (15/12).
+Object.assign((TAGGED_SKILLS["Vua huyễn thú Gazelle"] ??= {}), {
+  "Băng rừng": {
+    lines: [
+      "{skname|Nội tại}: Mỗi khi ta {act|bị nhắm} làm mục tiêu gây {act|sát thương}, tự {act|tiêu hao} {mana|1 mana} để {act|dịch chuyển} né đòn.",
+      "Sau khi dịch chuyển, ta {atk|ra đòn} lên {foe|quái thú địch} mạnh nhất.",
+    ],
+    notes: ["Nếu là {atk|đòn đánh tay}, ưu tiên dịch chuyển ra {place|hàng trước}. Nếu là {skill|skill} và {spell|phép}, ưu tiên về {place|hàng sau}."],
+  },
+});
 Object.assign((TAGGED_SKILLS["Hiệp sĩ huyền bí"] ??= {}), {
   "Khiên toàn năng": {
     lines: ["Luôn có {phys|lá chắn vật lý} và {ward|lá chắn phép} {turn|vĩnh viễn}.", "Và có {hp|2 máu ảo} trước mọi đòn sát thương."],
