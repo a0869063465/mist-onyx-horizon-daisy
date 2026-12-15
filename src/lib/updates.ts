@@ -1469,6 +1469,7 @@ export const PENDING_NOTES: string[] = [
   "Lá phép mới Ma thuật đa chiều: dùng ở lượt của bạn để rút 1 lá phù thủy yếu nhất trong bộ bài lên tay (lá ở lại tay). Khi phù thủy đó bị đối thủ nhắm đến, dùng lá lần nữa, hiến tế 1 quái thú khác để huỷ đòn, tiêu diệt quái thú tấn công và rút phù thủy mạnh nhất trong bộ bài lên tay, giảm 1 sao.",
   "Phép hay skill giảm sao triệu hồi giờ hiện đúng số sao đã giảm trên lá ở tay, không chỉ với Triệu hồi ác ma.",
   "Quả cầu bóng tối của Phù Thuỷ Áo Đen: chủ của quái trúng đòn giờ chịu đúng số sát thương quái gánh sau khi trừ thủ phép.",
+  "Thêm quái thú Nữ Phù Thuỷ Bóng Đêm (4 sao, 0 mana, 1 công, 0 thủ, 2 thủ phép, 5 máu): Hắc thuật sư tập sự cho chọn 1 trong 3 lá phép hắc thuật lên tay mỗi lượt, Ấn chú hắc thuật khắc ấn lên kẻ địch mạnh nhất sau mỗi 3 lần đồng minh kích hoạt skill, Quả cầu bóng đêm 0 mana, và Học trò bắt chước hành động của Phù Thuỷ Áo Đen.",
 ];
 
 function remarkOf(notes: string[]) {

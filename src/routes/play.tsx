@@ -231,6 +231,10 @@ import {
   CHAOS_MAGE,
   chaosOffers,
   DARK_MAGE,
+  NIGHT_WITCH,
+  nightTutorReady,
+  startNightTutor,
+  answerNightTutor,
   answerFairy,
   swordAskLine,
   answerSword,
@@ -3450,7 +3454,7 @@ function PlayPage() {
     const aiParley = Boolean(duel.parley && duel.step === "main" && parleyPicker(duel) === 1);
     // Harpie Lady (Giảo hoạt, tiến hoá): máy trả lời câu của nó; câu của người chơi thì máy chờ.
     const birdSide = duel.birdAsk ? (duel.birdAsk.side ?? (duel.players[1].field.some((mon) => mon?.uid === duel.birdAsk?.uid) ? 1 : 0)) : null;
-    const askSide = sanganPicking(duel)?.side ?? duel.trimAsk?.[0]?.side ?? duel.wileAsk?.[0]?.side ?? duel.dragonAsk?.[0]?.side ?? duel.rescueAsk?.[0]?.side ?? duel.hauntAsk?.[0]?.side ?? duel.hexAsk?.side ?? (duel.tradeAsk && duel.tradeAsk.picks[viewer] == null ? viewer : null) ?? duel.fogAsk?.side ?? duel.magnetAsk?.[0]?.side ?? duel.borrowAsk?.side ?? birdSide ?? duel.rhinoAsk?.side ?? null;
+    const askSide = sanganPicking(duel)?.side ?? duel.trimAsk?.[0]?.side ?? duel.wileAsk?.[0]?.side ?? duel.dragonAsk?.[0]?.side ?? duel.rescueAsk?.[0]?.side ?? duel.hauntAsk?.[0]?.side ?? duel.hexAsk?.side ?? duel.tutorAsk?.side ?? (duel.tradeAsk && duel.tradeAsk.picks[viewer] == null ? viewer : null) ?? duel.fogAsk?.side ?? duel.magnetAsk?.[0]?.side ?? duel.borrowAsk?.side ?? birdSide ?? duel.rhinoAsk?.side ?? null;
     if (askSide === 0) return;
     const aiAsk = askSide === 1;
     if (!aiResponds && !aiMain && !aiParley && !aiAsk) return;
@@ -3999,6 +4003,20 @@ function PlayPage() {
     }
     seal(prev, duel);
     const viewerNow: Side = viewerSide(duel, boardActor(duel), netRef.current?.seat ?? null);
+    // Học trò (Nữ Phù Thuỷ Bóng Đêm, 15/12): mỗi lần cô bắn theo Phù Thuỷ Áo Đen, quả cầu bay từ ô cô tới mục tiêu rồi nổ (không nén ma lực).
+    if (duel.nightEcho && duel.nightEcho.id !== prev.nightEcho?.id) {
+      for (const shot of duel.nightEcho.shots) {
+        const from = seatOf(duel, shot.from);
+        if (!from) continue;
+        const home = SLOT_BOX[screenSide(from.side, viewerNow)][from.index];
+        const goalSeat = shot.aim ? seatOf(duel, shot.aim) : null;
+        const goal = goalSeat ? SLOT_BOX[screenSide(goalSeat.side, viewerNow)][goalSeat.index] : HP_BOX[screenSide((1 - shot.side) as Side, viewerNow)];
+        const start = { x: home.x + home.w / 2, y: home.y + home.h / 2 };
+        const end = { x: goal.x + goal.w / 2, y: goal.y + goal.h / 2 };
+        emitFx({ t: "orb", phase: "fly", x: start.x, y: start.y, x2: end.x, y2: end.y, ms: ORB_FLY_MS });
+        window.setTimeout(() => emitFx({ t: "orb", phase: "boom", x: end.x, y: end.y }), ORB_FLY_MS);
+      }
+    }
     if (seenViewer.current !== viewerNow) {
       seenViewer.current = viewerNow;
       keptSpots.current.clear();
@@ -4143,7 +4161,7 @@ function PlayPage() {
       const stab = STAB_SKILLS.has(`${mon.cardId}:${index}`) && far >= 1;
       const unit = far < 1 ? { x: 0, y: 0 } : { x: ((dx / far) * 100) / home.w, y: (((dy / far) * boardAspect()) * 100) / home.h };
       // Quả cầu bóng tối (chủ game 11/12): hiệu ứng riêng (nén ma lực, lùi bắn, quả cầu bay nhanh, nổ), không dùng vòng ma pháp xanh.
-      const orb = cast.kind === "beam" && mon.cardId === DARK_MAGE && cast.index === 0;
+      const orb = cast.kind === "beam" && (mon.cardId === DARK_MAGE || mon.cardId === NIGHT_WITCH) && cast.index === 0;
       return { uid, from, aim, jolt, stab: stab || orb, orb, unit, far, ang: far < 1 ? undefined : Math.atan2(dy, dx), tone: orb ? "#b45cff" : tone };
     })();
     // Màn che phù thuỷ (chủ game 11/12): phù thuỷ vừa lên sân bắn Quả cầu bóng tối ngay (không nén ma lực): quả cầu bay rồi nổ ở kẻ tấn công.
@@ -5026,7 +5044,7 @@ function PlayPage() {
     else if (!quiet && /trúng độc|chết vì độc|bị bào mòn|chết vì bào mòn|Virus ăn mòn (bắt đầu|gây|tiêu diệt|loại)/.test(said)) cueAt("poison");
     const pendingChanged = duel.pending !== prev.pending;
     const armingGun = Boolean(duel.reel?.kind === "gun" && !prev.reel);
-    const orbPending = (state: Duel) => state.pending?.kind === "beam" && state.pending.index === 0 && fieldMon(state, state.pending.caster)?.cardId === DARK_MAGE;
+    const orbPending = (state: Duel) => state.pending?.kind === "beam" && state.pending.index === 0 && [DARK_MAGE, NIGHT_WITCH].includes(fieldMon(state, state.pending.caster)?.cardId ?? "");
     const started = pendingChanged && duel.pending && !orbPending(duel) ? shotLook(duel, duel.pending) : null;
     // A skill stopped by Phục kích never goes off: no fire on the target (chủ game 01/11).
     // Chủ game 12/12: skill bị nuốt (Hấp thụ ma pháp) cũng không tới đích; skill bị phản (`turned`) thì hiệu ứng chỉ chạy ở nơi đòn thật sự
@@ -5034,7 +5052,7 @@ function PlayPage() {
     const turned = /bị phản/.test(said);
     const stopped = Boolean(prev.hold?.ambush) || Boolean(prev.hold?.egg) || /Phục kích[^.]*chặn kỹ năng|chặn kỹ năng|Hấp thụ ma pháp/.test(said);
     const finished = pendingChanged && !duel.pending && !armingGun && !stopped && !orbSkip && !orbPending(prev) ? shotLook(prev, prev.pending) : null;
-    const stamped = !started && !finished && !orbSkip && !(duel.skill?.id === DARK_MAGE && duel.skill.index === 0) && duel.skill && duel.fx !== prev.fx ? skillLook(duel.skill.id, duel.skill.index) : null;
+    const stamped = !started && !finished && !orbSkip && !((duel.skill?.id === DARK_MAGE || duel.skill?.id === NIGHT_WITCH) && duel.skill.index === 0) && duel.skill && duel.fx !== prev.fx ? skillLook(duel.skill.id, duel.skill.index) : null;
     const fromSpell = spent ? spellFxLook(spent) : null;
     const boomSpell = prev.pending?.kind === "spell" && duel.pending?.kind !== "spell" ? prev.pending.cardId : "";
     const boomFx = boomSpell ? spellFxLook(boomSpell) : null;
@@ -10441,6 +10459,19 @@ function PlayPage() {
           onTimeout={() => apply(answerHex(duel, null))}
         />
       ) : null}
+      {duel.tutorAsk && (duel.tutorAsk.side === viewer || duel.mode === "net") ? (
+        <PickPanel
+          key={`tutor:${duel.seq}`}
+          mine={duel.tutorAsk.side === viewer}
+          title="Hắc thuật sư tập sự"
+          sub="Chọn 1 lá phép hắc thuật lấy lên tay"
+          cards={duel.tutorAsk.picks.map((pick): PickCard => ({ key: pick, face: <CardFace spellId={pick} hand /> }))}
+          note={(pick) => pickNote(pick)}
+          onHold={(pick) => setInspect({ pile: "env", id: pick })}
+          onConfirm={(pick) => apply(answerNightTutor(duel, pick))}
+          onTimeout={() => apply(answerNightTutor(duel, null))}
+        />
+      ) : null}
       {duel.tradeAsk && duel.tradeAsk.picks[viewer] == null ? (() => {
         const foeSide = (1 - viewer) as 0 | 1;
         const foeHand = duel.players[foeSide];
@@ -11871,7 +11902,7 @@ function PlayPage() {
               hot={foeHot}
               blocked={foeBlocked && !spotOn}
               dim={Boolean(mon) && spotOn && !foeHot && !(aim?.kind === "spell" && aim.duo?.foe === mon?.uid)}
-              runeGlow={Boolean(foeHot && mon?.rune && !mon.lurk && !mon.capped && aim?.kind === "skill" && fieldMon(duel, aim.uid)?.cardId === DARK_MAGE)}
+              runeGlow={Boolean(foeHot && mon?.rune && !mon.lurk && !mon.capped && aim?.kind === "skill" && [DARK_MAGE, NIGHT_WITCH].includes(fieldMon(duel, aim.uid)?.cardId ?? ""))}
               tone={drag?.kind === "spell" || aim?.kind === "spell" ? "spell" : aim?.kind === "skill" ? "skill" : "monster"}
               attack={foeHot && drag?.kind !== "spell" && aim?.kind !== "spell"}
               picked={(aim?.kind === "skill" && aim.also === mon?.uid) || (aim?.kind === "spell" && Boolean(aim.duo?.foe) && aim.duo?.foe === mon?.uid)}
@@ -13643,6 +13674,10 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
   if (attackable && !noSkill && card.id === DARK_MAGE && onChaos && chaosRiteReady(duel, uid)) {
     y.push({ key: "rite", label: chipLabel(card.id, "rite"), go: () => onChaos?.(uid) });
   }
+  // Hắc thuật sư tập sự (Nữ Phù Thuỷ Bóng Đêm, chủ game 14/12): kích hoạt không tính hành động, vẫn dùng được khi đã xám.
+  if (attackable && !riposte && !mon.copy && card.id === NIGHT_WITCH && nightTutorReady(duel, uid)) {
+    y.push({ key: "tutor", label: chipLabel(card.id, "tutor"), go: () => apply(startNightTutor(duel, uid)) });
+  }
   if (attackable && !noSkill && card.id === "ky-si-bong-toi" && afford(0)) {
     y.push({ key: "vow", label: chipLabel(card.id, "vow"), go: () => apply(offerVow(duel, uid)) });
   }
@@ -14046,6 +14081,8 @@ function fieldCount(mon: FieldMon, allies: Array<FieldMon | null>): number | str
         ? rhinoProgress(mon) ?? ""
       : isMagnet(mon.cardId)
         ? fluxStacks(mon) || ""
+      : mon.cardId === NIGHT_WITCH
+        ? mon.tally || ""
       : mon.cardId === "ken-ngai"
         ? mon.level ?? 0
         : mon.cardId === "con-thinh-no-cua-hai-vuong"
@@ -14078,6 +14115,8 @@ const COUNT_ICON: Record<string, string> = {
   "nu-chua-dieu-nhan-hoan-my": "spiked-shell",
   "hiep-si-huyen-bi": "magic-shield",
   // Chiến binh nam châm (14/12): số stack Điện lưu, icon TẠM dùng lại.
+  // Nữ Phù Thuỷ Bóng Đêm (15/12): số skill đồng minh đã đếm cho Ấn chú hắc thuật (0-2), icon TẠM.
+  "nu-phu-thuy-bong-dem": "witch-face",
   "chien-binh-nam-cham-alpha": "magic-shield",
   "chien-binh-nam-cham-beta": "magic-shield",
   "chien-binh-nam-cham-gramma": "magic-shield",

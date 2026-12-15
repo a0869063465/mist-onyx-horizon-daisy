@@ -201,6 +201,17 @@ function lines(at: SkillAt): string[] {
       return name === "Thế mạng"
         ? ["Tự lao ra chặn thay cho bất kỳ mục tiêu nào bị nhắm, kể cả quái hàng trước", "Chết thì hồi sinh tại ô cũ với chỉ số gốc", "Mỗi đầu lượt của chủ, trả mana bằng số lần đã hồi sinh để ở lại sân"]
         : [];
+    // Dòng tóm tắt Nữ Phù Thuỷ Bóng Đêm: Claude viết, CHỜ chủ game duyệt (15/12).
+    case "nu-phu-thuy-bong-dem":
+      return name === "Hắc thuật sư tập sự"
+        ? ["Trả 1 mana, chọn 1 trong 3 lá phép hắc thuật lấy lên tay"]
+        : name === "Ấn chú hắc thuật"
+          ? ["Cứ 3 lần đồng minh kích hoạt skill, khắc ấn chú hắc thuật lên kẻ địch mạnh nhất"]
+          : name === "Quả cầu bóng đêm"
+            ? ["Gây 3 sát thương phép lên 1 kẻ địch", "Và người chơi chịu 50% sát thương quái thú gánh"]
+            : name === "Học trò"
+              ? ["Khi có Phù Thuỷ Áo Đen trên sân, bắt chước hành động của ông ấy"]
+              : [];
     // Dòng tóm tắt Ác quỷ Gilfer: Claude viết, CHỜ chủ game duyệt (14/12).
     case "ac-quy-gilfer":
       return name === "Quỷ ám"
