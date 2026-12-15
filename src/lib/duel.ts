@@ -4946,15 +4946,13 @@ function summonCore(state: Duel, reserveIndex: number, slot: Slot, hide = false,
   }
   const pactStars = cardId === DEMON ? pileStars(held) : need;
   if (cardId === DEMON ? player.stars < pactStars : short) return note(state, `Cần ${pactStars} sao.`);
-  const gate = demonGate(player, held);
-  if (typeof gate === "string") return note(state, gate);
   const before = player.stars;
   const gratis = fromSangan || (held.freeAt != null && held.freeAt === player.turns);
   const tolled = gratis ? false : Boolean(held.toll);
   const fee = (gratis ? 0 : card.gems) + (hide ? HIDE_FEE : 0);
   const bill = playBill(fee, tolled, player.orb, player.flask);
   if (bill) return note(state, bill);
-  const paid = fromSangan ? grantUsed(player, card.gems) : payPlayed(gate.player, fee, tolled);
+  const paid = fromSangan ? grantUsed(player, card.gems) : payPlayed(player, fee, tolled);
   if (!paid) return note(state, bill ?? `Cần ${fee} gem đang có.`);
   let next = hideOnSummon(state, side, place(state, side, cardId, held), hide);
   const rise = phoenixRise(state, side, held, next);
@@ -4967,7 +4965,6 @@ function summonCore(state: Duel, reserveIndex: number, slot: Slot, hide = false,
     // Lời thề (chủ game 27/11): đủ 3 sao thì +1 phòng ngự (thủ và thủ phép) và +3 máu, vĩnh viễn.
     next = guardGrow(next);
   }
-  if (gate.fresh) next.seen = true;
   const field = [...paid.field] as Player["field"];
   if (sanganSlot !== undefined) field[sanganSlot] = null;
   field[slot] = next;
@@ -4982,7 +4979,7 @@ function summonCore(state: Duel, reserveIndex: number, slot: Slot, hide = false,
   // Hiến tế của Gaia đổi (chủ game 08/12): triệu hồi quái 1 sao thường không còn bị hiến tế; chỉ hiến qua Vùng hỗn mang (`vowFeed`).
   const line = next.pact
       ? `${sideName(side)} triệu hồi ${card.name} theo khế ước. Mỗi ${PACT_TURNS} lượt phải ký lại khế ước.`
-      : `${sideName(side)} triệu hồi${next.lurk ? " ẩn" : ""} ${card.name}${grown ? " Lời thề: +1 thủ, +1 thủ phép, +3 máu." : ""}${gate.fresh ? " Lần ra sân này tốn 1 mana." : ""}${harp.line ? `.${harp.line}` : ""}${rise.line}`;
+      : `${sideName(side)} triệu hồi${next.lurk ? " ẩn" : ""} ${card.name}${grown ? " Lời thề: +1 thủ, +1 thủ phép, +3 máu." : ""}${harp.line ? `.${harp.line}` : ""}${rise.line}`;
   const seq = state.seq + 1;
   const planted = pingStars(patch({
     ...state,
@@ -5093,14 +5090,12 @@ function summonVowCore(state: Duel, reserveIndex: number, slot: Slot, picks: str
   const short = player.stars < stars;
   const pactStars = cardId === DEMON ? pileStars(held) : stars;
   if (cardId === DEMON ? player.stars < pactStars : short) return note(state, `Cần ${pactStars} sao.`);
-  const gate = demonGate(player, held);
-  if (typeof gate === "string") return note(state, gate);
   const before = player.stars;
   const gratis = held.freeAt != null && held.freeAt === player.turns;
   const tolled = gratis ? false : Boolean(held.toll);
   const bill = playBill(gratis ? 0 : card.gems, tolled, player.orb, player.flask);
   if (bill) return note(state, bill);
-  const paid = payPlayed(gate.player, gratis ? 0 : card.gems, tolled);
+  const paid = payPlayed(player, gratis ? 0 : card.gems, tolled);
   if (!paid) return note(state, bill ?? `Cần ${card.gems} gem đang có.`);
   const names = unique
     .map((uid) => {
@@ -5127,7 +5122,6 @@ function summonVowCore(state: Duel, reserveIndex: number, slot: Slot, picks: str
     skillUp: (born.skillUp ?? 0) + skill,
     raised: hp || atk || def ? markRaised(born, { atk, def, hp }) : born.raised,
   };
-  if (gate.fresh) born.seen = true;
   const cleared = paid.field.map((mon) => (mon && unique.includes(mon.uid) ? null : mon)) as Player["field"];
   const field = [...cleared] as Player["field"];
   field[land] = born;
@@ -11181,11 +11175,6 @@ function canBring(player: Player, held: PileMon) {
   return player.stars >= card.stars;
 }
 
-/** Khế ước cũ (trả thêm 1 mana lúc ra sân thiếu sao) đã bỏ 08/12; giữ hàm để các đường triệu hồi không đổi. */
-function demonGate(player: Player, _held: PileMon): { player: Player; fresh: boolean } | string {
-  return { player, fresh: false };
-}
-
 /**
  * Khế ước ác ma (chủ game 08/12), lá Triệu hồi ác ma (quái 5 sao, triệu hồi 1 mana).
  * - Ký trên tay: bấm như dùng phép (lượt chính, ngoài giao tranh), lá lật ngửa cho đối thủ thấy (`Player.shown`), mất
@@ -11539,17 +11528,14 @@ export function pickSwap(state: Duel, token: string): Duel {
     const mon = board ? takeField(board.uid) : null;
     const card = bench ? reserve[bench.index] : undefined;
     if (!board || !bench || !mon || !card || !canBring(you, card)) return note(state, "Quái dự bị chưa đủ điều kiện triệu hồi.");
-    const gate = demonGate(you, card);
-    if (typeof gate === "string") return note(state, gate);
     const slot = field.findIndex((unit) => unit?.uid === mon.uid);
     const seq = state.seq + 1;
     const born = hideOnSummon(state, side, place({ ...state, seq }, side, card.id, card));
-    if (gate.fresh) born.seen = true;
     field[slot] = card.id === DEMON ? pactBorn(born, you) : born;
     reserve[bench.index] = pileFromField(mon);
     const aimed = aimedId(state);
     return redirectAim(
-      note(patch({ ...state, seq: seq + 1, swap: null }, side, { ...gate.player, field, reserve }), "Hoán đổi quái trên sân với quái dự bị.", "spell"),
+      note(patch({ ...state, seq: seq + 1, swap: null }, side, { ...you, field, reserve }), "Hoán đổi quái trên sân với quái dự bị.", "spell"),
       aimed === mon.uid ? aimed : null,
       aimed === mon.uid ? born.uid : null,
     );
