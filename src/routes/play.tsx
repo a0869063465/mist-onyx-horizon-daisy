@@ -1745,6 +1745,7 @@ function slowUsable(id: string, duel: Duel, viewer: Side) {
   if (id === "giai-thoat-linh-hon") return releaseReady(duel, viewer);
   // Mũ ảo thuật (chủ game 11/12): chỉ phản ứng khi quái mình bị nhắm, lượt chính không sáng gậy phép.
   if (id === HAT_CARD || id === ALTAR_CARD) return false;
+  if (id === SCENT_CARD) return scentUsable(duel, viewer);
   if (!SLOW_SPELLS.has(id)) return false;
   const open = canTargetFoe(duel);
   const foes = foeAlive(duel, viewer);
@@ -1760,6 +1761,11 @@ function slowUsable(id: string, duel: Duel, viewer: Side) {
   if (id === SPIRIT_CARD) return spiritReady(duel, viewer);
   if (id === HEX_ATK_CARD) return hexAtkReady(duel, viewer);
   return true;
+}
+
+/** Mùi máu (chủ game 15/12): dùng bất kỳ lúc nào, lượt chính thì mở chuỗi như phép nhanh; cần còn quái đối thủ. */
+function scentUsable(duel: Duel, viewer: Side) {
+  return duel.step === "main" && duel.turn === viewer && !duel.pending && !duel.hold && scentPicks(duel, viewer).length > 0;
 }
 
 function answerPayoff(id: string, duel: Duel, viewer: Side) {
@@ -8249,6 +8255,11 @@ function PlayPage() {
                             // Vó ngựa huỷ diệt phải chọn quái địch trước `slowUse`, không thì bấm lá ở lượt chính chạy với mục tiêu rỗng và không có gì xảy ra.
                             if (isHoof(id)) {
                               startHoof(index);
+                              return;
+                            }
+                            // Mùi máu (chủ game 15/12): dùng cả lượt chính, phải chọn quái đối thủ trước `slowUse`.
+                            if (id === SCENT_CARD) {
+                              startScent(index);
                               return;
                             }
                                                   if (isWileCard(id) || isDragonCard(id) || id === REVIVE_CARD || id === PRISM_CARD || id === MEMORY_CARD || id === PHOENIX_CARD || id === EYE_CARD || id === HEX_CARD || id === SEAL_CARD || id === VEIL_CARD || id === WITHER_CARD || id === ALTAR_CARD) {
