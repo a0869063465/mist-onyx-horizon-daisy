@@ -20,6 +20,7 @@ export const DISARM_PASSIVES: Record<string, { status: DisarmStatus; note?: stri
   "tinh-linh-dan-hac": { status: "chan", note: "Tiếng nhạc du dương (mana đầu lượt; lúc triệu hồi thì chưa thể bị giải giới)" },
   "dieu-long-nho": { status: "chan", note: "Điểu long ấn: ấn đặt lúc vào sân (lúc đó chưa thể bị giải giới), ấn đã đặt là vĩnh viễn" },
   "giap-thu-dia-loi": { status: "chan", note: "Siêu giáp/Tích điện: skill qua cửa chung; plateTick bỏ cộng mana mộ và tích điện khi numb (lớp giáp vẫn hết hạn)" },
+  "than-rong-bau-troi-osiris": { status: "chan", note: "Ảo thần/Lôi điện: godLive + settleThunder bỏ qua khi numb; thưởng hiến tế (vowMend, vowPierce) gỡ trong DISARM_KEEP; Sấm từ siêu dẫn qua cửa chung" },
   "lang-nha-bac": { status: "chan", note: "Trăng tròn (nội tại, giải giới thì tắt); Thủ lĩnh là skill chủ động" },
   "tieu-quy-co-sung": { status: "chan", note: "Hung hăng: hornStrike bỏ qua quái bị giải giới (numb)" },
   "tieu-quy-tinh-nghich": { status: "chan", note: "Rình rập: impAwake bỏ qua quái bị giải giới (passiveOff); choáng vẫn chạy" },

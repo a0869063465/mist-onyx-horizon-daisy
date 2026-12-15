@@ -242,6 +242,9 @@ import {
   summonVow,
   previewMon,
   vowCap,
+  vowNeed,
+  OSIRIS,
+  OSIRIS_SKY,
   fuse,
   fuseSet,
   setFusionsFor,
@@ -2179,7 +2182,7 @@ function damageShot(cardId: string, index: number) {
 }
 
 function faceSkill(id: string, index: number) {
-  return (id === CATAPULT && index === 0) || isHexer(id) || id === "mat-do-tan-pha" || id === "may-nem-bom-hinh-nhen" || id === "ma-dao-si" || id === "rong-ac-ma" || id === "rong-con" || id === "rong-ngan-tuoi" || id === "sua-hut-ma-phap" || id === "con-thinh-no-cua-hai-vuong" || (id === "rong-phun-hoa-cau" && index === 1) || (id === "ga-he-dang-so" && index === 1) || (id === "may-quay-thuong" && index === 1);
+  return (id === CATAPULT && index === 0) || isHexer(id) || id === "mat-do-tan-pha" || id === "may-nem-bom-hinh-nhen" || id === "ma-dao-si" || id === "rong-ac-ma" || id === "rong-con" || id === "rong-ngan-tuoi" || id === "sua-hut-ma-phap" || id === "con-thinh-no-cua-hai-vuong" || (id === "rong-phun-hoa-cau" && index === 1) || (id === "ga-he-dang-so" && index === 1) || (id === "may-quay-thuong" && index === 1) || (id === OSIRIS && index === OSIRIS_SKY);
 }
 
 function skillChoices(text: string): string[] {
@@ -7503,7 +7506,7 @@ function PlayPage() {
       const cap = vowCap(payload.card.id, you.reserve[payload.index]?.saved?.level ?? 1);
       const full = you.field.every((mon) => mon);
       const armed = riteHand === payload.index;
-      if (canPlay && cap > 0 && slotEl && owner === viewer && index >= 0 && index < FIELD_SLOTS && (armed || full)) {
+      if (canPlay && cap > 0 && slotEl && owner === viewer && index >= 0 && index < FIELD_SLOTS && (armed || full || vowNeed(payload.card.id, you.reserve[payload.index]?.saved?.level ?? 1) > 0)) {
         setVowAsk({ index: payload.index, slot: index as Slot, picks: [] });
         return;
       }
@@ -8021,7 +8024,7 @@ function PlayPage() {
       return;
     }
     const cap = vowCap(held.id, held.saved?.level ?? 1);
-    if (cap > 0 && (riteHand === aim.index || you.field.every((mon) => mon))) {
+    if (cap > 0 && (riteHand === aim.index || you.field.every((mon) => mon) || vowNeed(held.id, held.saved?.level ?? 1) > 0)) {
       setAim(null);
       setVowAsk({ index: aim.index, slot: index as Slot, picks: [] });
       return;
@@ -9031,7 +9034,7 @@ function PlayPage() {
       });
     }
     if (vowCap(held.id, held.saved?.level ?? 1) > 0 && ownLive.length > 0) {
-      const offer = vowAt(index, [ownLive[0].uid]);
+      const offer = vowAt(index, ownLive.slice(0, Math.max(1, vowNeed(held.id, held.saved?.level ?? 1))).map((mon) => mon.uid));
       const slot = rowSlot("front", offer) ?? rowSlot("back", offer);
       if (slot !== null) {
         list.push({ key: "vow", label: "Hiến tế", tone: "red", cost: cost(offer(slot)), onPress: () => {
@@ -11075,6 +11078,7 @@ function PlayPage() {
         {vowAsk && mine ? (() => {
           const held = you.reserve[vowAsk.index];
           const cap = vowCap(held?.id ?? "", held?.saved?.level ?? 1);
+          const need = vowNeed(held?.id ?? "", held?.saved?.level ?? 1);
           const close = () => {
             setVowAsk(null);
             setRiteHand(null);
@@ -11099,7 +11103,7 @@ function PlayPage() {
               <GlyphDefs />
               <div className="vow3d" role="dialog">
                 <p className="vow3d-title">
-                  <CopyText text={`Hãy chọn các quái thú mà bạn muốn **Hiến tế** để **Triệu hồi**.\nTối đa là **${cap}**`} />
+                  <CopyText text={need > 0 ? `Hãy chọn đúng **${cap}** quái thú để **Hiến tế** và **Triệu hồi**.` : `Hãy chọn các quái thú mà bạn muốn **Hiến tế** để **Triệu hồi**.\nTối đa là **${cap}**`} />
                 </p>
                 <div className="vow3d-list">
                   {you.field.map((mon) => {
@@ -14085,6 +14089,7 @@ const DEBUFF_TIPS: Record<string, { name: string; text: string }> = {
   // Hắc hoả: chữ tip CLAUDE ĐỀ XUẤT (03/12), chờ chủ game duyệt.
   "nha-ao-thuat-bong-toi::Hắc pháp sư": { name: "Ấn chú hắc thuật", text: "Quái có ấn dính sát thương phép bóng tối thì gánh thêm 60% sát thương, và huỷ ấn." },
   // Mùi máu (chủ game 08/12): chữ lấy từ chữ lá chủ game gửi, Claude ghép thành dòng chip, chủ game đã duyệt 08/12.
+  "than-rong-bau-troi-osiris::Lôi điện": { name: "Ấn lôi điện", text: "Quái này bị phong ấn hành động trong lượt này, cuối lượt ấn nổ gây 5 sát thương chuẩn." }, // Claude viết 15/12, chờ duyệt; icon TẠM.
   "mui-mau-phep::Mùi máu": { name: "Mùi máu", text: "Quái này chịu vĩnh viễn 1 sát thương chuẩn mỗi lượt (gấp đôi khi ở lượt đối thủ), đến khi gục hoặc bị giải trừ." },
   "rong-doi-quy::Hắc hoả": { name: "Hắc hoả", text: "Quái này bị thiêu đốt, chịu 1 sát thương phép mỗi lượt.\nNếu thủ phép chặn hết thì mất vĩnh viễn 1 thủ phép, cháy đến khi gục hoặc bị giải trừ." },
 };
@@ -14319,6 +14324,7 @@ function BoardSlot({
           {mon.hex && mon.hex.left > 0 ? debuffChip("hex", "/ui/skill/witch-face.webp", "phu-thuy-rung-den::Nguyền rủa", mon.hex.left) : null}
           {mon.erode ? debuffChip("erode", "/ui/skill/animal-skull.webp", "mo-voi-ma-mut::Nguyền rủa", mon.erode.left == null ? 99 : mon.erode.left) : null}
           {mon.scent ? debuffChip("scent", "/ui/kw/mui-mau.webp", "mui-mau-phep::Mùi máu", undefined, "Vĩnh viễn") : null}
+          {mon.thunder !== undefined ? debuffChip("thunder", "/ui/skill/poison-cloud.webp", "than-rong-bau-troi-osiris::Lôi điện", undefined, "Trong 1 lượt") : null}
           {mon.blaze ? debuffChip("blaze", "/ui/skill/hac-hoa.webp", "rong-doi-quy::Hắc hoả", undefined, "Vĩnh viễn") : null}
           {mon.aged ? debuffChip("aged", "/ui/skill/hourglass.webp", "phu-thuy-thoi-gian::Đối thủ", undefined, "Vĩnh viễn") : null}
           {disarmed(mon) ? debuffChip("disarm", "disarm", "giai-gioi", undefined, "Trong 1 lượt") : null}

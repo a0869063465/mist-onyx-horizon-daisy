@@ -79,6 +79,7 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   "chien-binh-nam-cham-gramma": [P("Đảo cực", "phi-thu"), A("Kích điện", "phi-thu"), P("Điện lưu", "phi-thu")],
   "slime-hoi-sinh": [P("Thế mạng", "phi-thu")], // icon TẠM (dùng lại Phi thú), chờ icon riêng
   "vua-huyen-thu-gazelle": [P("Băng rừng", "phi-thu")], // icon TẠM (dùng lại Phi thú), chờ icon riêng
+  "than-rong-bau-troi-osiris": [P("Ảo thần", "phi-thu"), P("Lôi điện", "phi-thu"), A("Sấm từ siêu dẫn", "phi-thu")], // icon TẠM, chờ icon riêng
   "te-giac-hieu-thang": [P("Vào đây", "rhinoceros-horn"), P("Tiến hoá", "tien-hoa-te-giac")],
   "te-giac-chien-binh": [P("Xông trận", "rhino-banner")],
   "phu-thuy-ti-hon": [A("Cầu sấm", "focused-lightning")],

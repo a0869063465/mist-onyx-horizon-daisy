@@ -1463,6 +1463,8 @@ export const PENDING_NOTES: string[] = [
   // ===== MỐC THƯ B.0.1: từ dòng dưới trở đi mới tính vào thư cập nhật (12 dòng một thư, xem AGENTS.project.md). Dòng phía trên chỉ dành cho trang ẩn /watch, tạm giữ. =====
   "Quái mới Vua huyễn thú Gazelle (2 sao, 1 mana): bị nhắm gây sát thương thì tự tiêu hao 1 mana dịch chuyển né đòn, rồi ra đòn lên quái thú địch mạnh nhất trên sân.",
   "Thêm Ma pháp nhân đôi: skill hoặc phép kế tiếp của bạn thi triển thành công thì được thi triển thêm 1 lần nữa, chọn mục tiêu mới và không tốn mana. Không thi triển thêm được hoặc lần đầu bị chặn thì rút 1 lá bài.",
+  "Bảng hiến tế mới: quái 2 đến 4 sao hiến tối đa 1 quái, 5 đến 6 sao hiến 2, 7 sao hiến 3, 8 sao hiến 4. Thưởng hiến tế đổi theo hàng triệu hồi (hàng trước thêm máu, công, phòng ngự; hàng sau thêm công, máu, xuyên chặn), hiến 4 nhân đôi mọi thưởng. Sao tối đa vẫn là 7 nhưng triệu hồi được cả quái 8 sao.",
+  "Quái mới Thân rồng bầu trời Osiris (8 sao, 0 mana): chỉ triệu hồi được bằng cách hiến tế đủ 4 quái. Công và máu bằng 2 × (số lá trên tay + 1). Phép sát thương và đòn tiêu diệt của đối thủ vô hiệu trước nó, khi đối thủ triệu hồi thì khắc ấn lôi điện phong ấn rồi nổ 5 sát thương chuẩn, và dùng Sấm từ siêu dẫn gây sát thương chuẩn lên quái địch hoặc người chơi đối thủ.",
 ];
 
 function remarkOf(notes: string[]) {

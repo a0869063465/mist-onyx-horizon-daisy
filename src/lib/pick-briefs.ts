@@ -102,6 +102,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "chien-binh-nam-cham-beta": ["{act|Đẩy} chiến binh nam châm khác loại; rời sân thì {act|tạo} Alpha hoặc Gramma vào bộ bài; Điện lưu tăng thủ và phản đòn"],
   "chien-binh-nam-cham-gramma": ["{act|Đảo cực} Hút hoặc Đẩy khi triệu hồi, {act|Kích điện} kích lại Khi triệu hồi của 1 nam châm đồng minh; Điện lưu tăng phép"],
   "slime-hoi-sinh": ["{act|Tự chặn thay} cho mọi mục tiêu, {act|hồi sinh} khi chết, trả mana duy trì mỗi đầu lượt"],
+  "than-rong-bau-troi-osiris": ["Chỉ triệu hồi được bằng hiến tế đủ 4 quái", "Phép sát thương và đòn tiêu diệt của đối thủ vô hiệu trước nó", "Quái đối thủ vừa triệu hồi bị phong ấn rồi nổ 5 sát thương chuẩn cuối lượt", "Gây sát thương chuẩn bằng công lên 1 quái địch hoặc người chơi đối thủ"], // Claude viết 15/12, chờ duyệt.
   "vua-huyen-thu-gazelle": ["Bị nhắm gây sát thương thì tốn 1 mana {act|dịch chuyển né đòn}, rồi {act|ra đòn} lên quái địch mạnh nhất"],
   "phu-thuy-ti-hon": ["{act|Gây} sát thương phép lên {foe|kẻ địch} hoặc người chơi"],
   "sau-non": ["{act|Hoá kén} và {act|tiến hoá} thành Ngài"],

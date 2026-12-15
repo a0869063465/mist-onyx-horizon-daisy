@@ -201,6 +201,12 @@ function lines(at: SkillAt): string[] {
       return name === "Băng rừng"
         ? ["Bị nhắm gây sát thương thì tốn 1 mana để dịch chuyển né đòn", "Sau khi dịch chuyển, ra đòn lên quái thú địch mạnh nhất"]
         : [];
+    // Dòng tóm tắt Thân rồng bầu trời Osiris: Claude viết, CHỜ chủ game duyệt (15/12).
+    case "than-rong-bau-troi-osiris":
+      if (name === "Ảo thần") return ["Phép sát thương và đòn tiêu diệt của đối thủ vô hiệu trước nó", "Cuối lượt, mọi skill và hiệu ứng bất lợi trên nó biến mất", "Khi tấn công, vô hiệu hoá skill bị động của mục tiêu"];
+      if (name === "Lôi điện") return ["Khi đối thủ triệu hồi quái, khắc ấn lôi điện phong ấn hành động của quái đó trong lượt", "Cuối lượt, ấn nổ gây 5 sát thương chuẩn"];
+      if (name === "Sấm từ siêu dẫn") return ["Gây sát thương chuẩn bằng công hiện tại lên 1 quái địch hoặc người chơi đối thủ"];
+      return [];
     // Dòng tóm tắt Tê giáp phi thú: Claude viết, CHỜ chủ game duyệt (04/12).
     case "te-giap-phi-thu":
       return name === "Giáp thép"

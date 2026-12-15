@@ -9777,6 +9777,7 @@ export function castName(cardId: string, index: number): string {
   if (cardId === DISARMER) return chipLabel(cardId, "disarm");
   if (cardId === "ngai-khong-lo" || cardId === "ngai-nu-hoang" || cardId === "ngai-hoan-my") return chipLabel(cardId, "dust");
   if (cardId === "sua-hut-ma-phap") return chipLabel(cardId, "spit");
+  if (cardId === OSIRIS) return chipLabel(cardId, "sky");
   if (cardId === TIDE) return chipLabel(cardId, "rage");
   if (cardId === SHADE) return chipLabel(cardId, "hide");
   if (cardId === "trai-tim-hai-long") {

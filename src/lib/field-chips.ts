@@ -75,6 +75,7 @@ const ROWS: Row[] = [
   { ids: ["sau-non"], key: "cocoon", cast: "self", skill: 0, gate: orb(1) },
   { ids: ["ngai-khong-lo", "ngai-nu-hoang", "ngai-hoan-my"], key: "dust", cast: "aim", skill: 0, gate: orb(1) },
   { ids: ["con-thinh-no-cua-hai-vuong"], key: "rage", cast: "aim", skill: 0, gate: (ctx) => ctx.afford(1) },
+  { ids: ["than-rong-bau-troi-osiris"], key: "sky", cast: "aim", skill: 2 },
   { ids: ["chien-binh-lan-khuat"], key: "hide", cast: "self", skill: 0, gate: (ctx) => ctx.afford(1) },
 ];
 

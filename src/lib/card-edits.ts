@@ -46,6 +46,7 @@ export const MONSTER_CHIPS: Record<string, ChipDef[]> = {
   "ngai-nu-hoang": [{ key: "dust", label: "Thổi độc 2", tone: "y" }],
   "ngai-hoan-my": [{ key: "dust", label: "Thổi độc 3", tone: "y" }],
   "con-thinh-no-cua-hai-vuong": [{ key: "rage", label: "Cơn thịnh nộ của hải thần", tone: "y" }],
+  "than-rong-bau-troi-osiris": [{ key: "sky", label: "Sấm từ siêu dẫn", tone: "y" }],
   "chien-binh-lan-khuat": [{ key: "hide", label: "Ẩn mình", tone: "y" }],
   "sat-nhan-bat-giu": [{ key: "seize", label: "Bắt Giữ", tone: "y" }],
   "trai-tim-hai-long": [{ key: "tide", label: "Triều lên", tone: "y" }],
