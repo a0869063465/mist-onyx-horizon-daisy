@@ -6635,6 +6635,8 @@ function strikePairCore(attacker: FieldMon, defender: FieldMon, alliesA?: Array<
   if (shock) counter = numb(defender) ? 0 : liveAtk(defender) + rockB;
   // Hắc ám kỵ sĩ Gaia không đánh trả (chủ game 08/12): bị đánh không phản đòn.
   if (defender.cardId === GAIA) counter = 0;
+  // Berfomet không đánh trả (chủ game 15/12): chỉ ra đòn khi tự tấn công, và đòn cuối khi chết.
+  if (defender.cardId === BERFOMET) counter = 0;
   // Đòn như siêu tốc (Kiếm sĩ diệt rồng): quái bị đánh không đánh trả, kể cả Giật điện.
   if (quiet) counter = 0;
   const defB = liveDef(defender, alliesB);
@@ -7049,6 +7051,8 @@ function frontCounter(victim: FieldMon | null, attacker: FieldMon | null): victi
   if (victim.cardId === GIAP) return false;
   // Hắc ám kỵ sĩ Gaia không Trả đòn (chủ game 08/12).
   if (victim.cardId === GAIA) return false;
+  // Berfomet không Trả đòn (chủ game 15/12).
+  if (victim.cardId === BERFOMET) return false;
   return true;
 }
 

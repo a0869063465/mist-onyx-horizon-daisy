@@ -1475,6 +1475,7 @@ export const PENDING_NOTES: string[] = [
   "Hồ sơ của bạn có nút sao chép: bấm để chép 3 ván Vs Máy gần nhất thành chữ, mỗi dòng đánh số theo thứ tự xảy ra.",
   "Thêm quái Kiếm sĩ diệt rồng (6 sao, 1 mana, công 3, thủ 2, thủ phép 1, máu 7). Mỗi lần ra đòn nó hồi 3 máu và +4 công cho đòn đó. Gặp rồng thì nhân đôi hiệu ứng Rút kiếm. Nó đánh rồng thì rồng không Trả đòn được, rồng tấn công nó, kể cả bằng skill, thì nó được Trả đòn trước.",
   "Thêm quái mới Berfomet (2 sao, 1 mana): mỗi lần bị đánh, phần thủ hoặc thủ phép chặn được đòn chuyển thành công cho đòn đánh kế, chết trước khi kịp đánh thì ra đòn cuối cùng lên quái địch mạnh nhất.",
+  "Berfomet không còn trả đòn như các quái thú khác, chỉ ra đòn khi tự tấn công; công tích được nhờ Cuồng nộ giữ đến đòn tấn công đó.",
   "Mùi máu dùng được cả ở lượt chính của bạn, không chỉ khi đang có chuỗi phản ứng. Trước đó lá không sáng và không bấm được ở lượt chính.",
   "Sửa chữ lặp \"Tạo tạo mới\" ở bảng Tích trữ điện. Bảng chọn quái của Mượn xác hoàn hồn hiện đúng máu mượn và phòng ngự 0. Chữ mô tả bên cạnh icon phép không còn lộ ra sau bảng chọn mục tiêu.",
 ];

@@ -73,14 +73,15 @@ test("Cộng dồn qua 2 lần bị đánh, rồi đánh: đòn phép bằng cô
   assert.equal(find(t, "b").wrath, undefined);
 });
 
-test("Trả đòn: dùng công đã tích (3 + 2), xong thì về lại", () => {
+test("Không đánh trả, không Trả đòn (chủ game 15/12): công đã tích giữ tới đòn tấn công của nó", () => {
   const s0 = board([[0, brute("a", 2)]], [[0, mon("b", B)]]);
-  const n = fight({ ...s0, players: s0.players.map((p) => ({ ...p, orb: 5 })) }, "a", "b", "pick");
-  assert.match(n.log.join(" "), /Berfomet trả đòn|Berfomet gây/);
-  assert.equal(find(n, "a").hp, 20 - 5);
-  const st = stats(n, "b");
-  assert.equal(st.atk, 3);
-  assert.equal(st.def, 3);
+  const n0 = settle(D.attackMonster({ ...s0, players: s0.players.map((p) => ({ ...p, orb: 5 })) }, "a", "b"));
+  assert.equal(n0.counterAsk ?? null, null, "không hỏi Trả đòn");
+  assert.equal(find(n0, "a").hp, 20, "không đánh trả");
+  assert.equal(n0.players[1].orb, 5, "không trừ mana");
+  const st = stats(n0, "b");
+  assert.equal(st.atk, 5);
+  assert.equal(st.def, 1);
 });
 
 test("Sát thương phép chặn bằng thủ phép", () => {
