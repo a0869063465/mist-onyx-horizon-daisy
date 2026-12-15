@@ -112,6 +112,47 @@ test("Chết mà chưa tích được công (thủ 0): không ra đòn cuối", 
   assert.doesNotMatch(n.log.join(" "), /Cuồng nộ/);
 });
 
+// Chimera (chủ game 15/12): Cuồng nộ như Berfomet + Hỗn thú (tấn công thì phòng ngự về 0, +50% tổng thủ + thủ phép vào công).
+const CH = "chimera";
+test("Chimera: Hỗn thú đánh quái, công 2 + 4 = 6, Trả đòn đến sau khi phòng ngự đã về lại", () => {
+  const s0 = board([[0, mon("c", CH)]], [[0, brute("x", 1)]]);
+  const n = fight({ ...s0, players: s0.players.map((p) => ({ ...p, orb: 5 })) }, "c", "x", "pick");
+  assert.equal(find(n, "x").hp, 20 - 6, n.log.slice(-3).join(" | "));
+  assert.equal(find(n, "c").hp, 6, "Trả đòn đến sau đòn của Chimera: phòng ngự đã về 4, chặn hết 1");
+  const st = stats(n, "c");
+  // Cuồng nộ: thủ chặn 1 của đòn Trả đòn nên thủ 3, công 3.
+  assert.equal(st.atk, 3);
+  assert.equal(st.def, 3);
+  assert.equal(st.mdef, 4);
+});
+
+test("Chimera: không đánh trả, Cuồng nộ tích công rồi Hỗn thú cộng thêm", () => {
+  let s = fight(board([[0, brute("a", 2)]], [[0, mon("c", CH)]]), "a", "c");
+  assert.equal(find(s, "a").hp, 20, "không đánh trả");
+  let st = stats(s, "c");
+  assert.equal(st.def, 2);
+  assert.equal(st.atk, 4);
+  const players = s.players.map((p) => ({ ...p, field: p.field.map((m) => (m ? { ...m, dim: false, used: false } : m)) }));
+  const t = fight({ ...s, players, turn: 1, round: 1, step: "main", pending: null, hold: null }, "c", "a");
+  // công 2 + Cuồng nộ 2 + Hỗn thú round((2 + 4) / 2) = 3
+  assert.equal(find(t, "a").hp, 20 - 7, t.log.slice(-3).join(" | "));
+  st = stats(t, "c");
+  assert.equal(st.atk, 2);
+  assert.equal(st.def, 4);
+  assert.equal(find(t, "c").wrath, undefined);
+  assert.equal(find(t, "c").beast, undefined);
+});
+
+test("Chimera: đánh thẳng người chơi cũng có Hỗn thú", () => {
+  const s0 = board([[0, mon("c", CH)]], []);
+  const hp0 = s0.players[1].hp;
+  const n = settle(D.attackFace(s0, "c"));
+  assert.equal(n.players[1].hp, hp0 - 6, n.log.slice(-3).join(" | "));
+  const st = stats(n, "c");
+  assert.equal(st.atk, 2);
+  assert.equal(st.def, 4);
+});
+
 await server.close();
 console.log(failed ? `${failed} bài lỗi` : "berfomet-rules đạt");
 process.exit(failed ? 1 : 0);
