@@ -178,6 +178,14 @@ test("Học trò: bị choáng thì không bắt chước", () => {
   assert.equal(s.nightEcho ?? null, null);
 });
 
+test("Phù Thuỷ Áo Đen (chủ game 15/12): Quả cầu bóng tối, chủ quái chịu đúng sát thương quái gánh sau thủ phép", () => {
+  let s = board({ myField: [mon("m", MAGE, 0)], foeField: [foe("f0", 0, 20, { mdef: 2 })] });
+  const hp = s.players[1].hp;
+  s = settle(D.declareSkill(s, "m", "f0", 0));
+  assert.equal(find(s, "f0").hp, 17);
+  assert.equal(s.players[1].hp, hp - 3);
+});
+
 await server.close();
 if (failed) {
   console.log(`${failed} bài lỗi`);

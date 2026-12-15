@@ -14760,13 +14760,14 @@ function castOrbCore(state: Duel, side: Side, mon: FieldMon, targetUid: string |
   const zeroTurns = grabNums(skillText(DARK_MAGE), /thủ phép[^.\n]*về 0 trong\s*(\d+)\s*lượt/gi)[0] ?? 5;
   if (walled && hurtMon.hp > 0) hurtMon = { ...hurtMon, nullMdef: zeroTurns };
   const field = them.field.map((unit) => (unit?.uid === real ? hurtMon : unit)) as Player["field"];
-  next = patch(next, foe, settleCocoon(dropDead({ ...them, field, hp: them.hp - gross })));
+  // Chủ game 15/12: chủ của quái chịu đúng sát thương quái thật sự gánh (sau thủ phép), không phải sát thương gốc.
+  next = patch(next, foe, settleCocoon(dropDead({ ...them, field, hp: them.hp - dealt })));
   const tail = [
     walled && hurtMon.hp > 0 ? `Thủ phép của ${cardOf(victim).name} về 0 trong ${zeroTurns} lượt.` : "",
-    `Người chơi chịu ${gross} sát thương phép.`,
+    dealt > 0 ? `Người chơi chịu ${dealt} sát thương phép.` : "",
   ].filter(Boolean).join(" ");
-  const noted = checkWinner(note(next, `${name} gây ${dealt} sát thương phép lên ${cardOf(victim).name}. ${tail}`, "spell"));
-  return { ...noted, skill: { id: mon.cardId, index: skillIndex, aim: real, hits: [real, `face:${foe}`], vols: [dealt, gross] } };
+  const noted = checkWinner(note(next, `${name} gây ${dealt} sát thương phép lên ${cardOf(victim).name}.${tail ? ` ${tail}` : ""}`, "spell"));
+  return { ...noted, skill: { id: mon.cardId, index: skillIndex, aim: real, hits: [real, `face:${foe}`], vols: [dealt, dealt] } };
 }
 
 /**
