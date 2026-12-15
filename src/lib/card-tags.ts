@@ -114,14 +114,38 @@ TAGGED_SKILLS["Rồng dơi quỷ"] = {
     ],
   },
 };
+TAGGED_SKILLS["Nữ Phù Thuỷ Bóng Đêm"] = {
+  "Hắc thuật sư tập sự": {
+    lines: [
+      "{turn|Mỗi khi} đến {turn|lượt của bạn}, {act|tiêu hao} {mana|1 mana}, để {act|chọn} 1 trong 3 {spell|lá phép} của {mon|phù thủy hắc thuật}, lấy {place|lên tay}.",
+    ],
+  },
+  "Ấn chú hắc thuật": {
+    lines: [
+      "{turn|Mỗi khi} {ally|đồng minh} {act|kích hoạt} {skill|skill} {turn|3 lần}, {act|tạo} {spell|ấn chú hắc thuật} lên {foe|kẻ địch mạnh nhất}.",
+      "{atk|Tấn công} {spell|ấn chú} bằng {spell|phép hắc thuật} sẽ gây {skill|160% sát thương}.",
+    ],
+  },
+  "Quả cầu bóng đêm": {
+    lines: [
+      "{act|Tiêu hao} {mana|0 mana} để {skill|gây 3 sát thương phép} lên {foe|1 kẻ địch}, {act|50% sát thương} {mon|quái thú} {act|gánh chịu} sẽ ảnh hưởng lên {ally|người chơi}.",
+    ],
+  },
+  "Học trò": {
+    lines: [
+      "Khi có {mon|phù thủy áo đen} trên {place|sân}, ta {act|bắt chước} lại hành động của ông ấy.",
+    ],
+    notes: ["{act|Tạo lại} {spell|ấn chú} khác khi ông ấy tạo ấn chú, {act|thi triển} {spell|quả cầu bóng tối} trên 1 mục tiêu có ấn khác, khi ông ta thi triển cùng kỹ năng này."],
+  },
+};
 TAGGED_SKILLS["Phù Thuỷ Áo Đen"] = {
   "Hắc pháp sư": {
     lines: [
-      "Khi {act|được triệu hồi}, {act|tạo ra} {spell|2 lá phép} của {mon|hắc pháp sư} {act|ngẫu nhiên} {place|trên tay}, sẽ {act|đổi lại} {act|ngẫu nhiên} hoặc {act|trao lại} {spell|2 lá khác} sau {turn|2 lượt}.",
+      "Khi {act|được triệu hồi}, {act|chọn} {spell|2 lá phép} của {mon|hắc pháp sư} {place|lên tay}, sẽ {act|đổi lại} hoặc {act|trao lại} {spell|2 lá khác} sau {turn|2 lượt}.",
       "{turn|Mỗi khi} {ally|người chơi} {act|dùng} {spell|phép} sẽ {act|tạo} {spell|ấn chú hắc thuật} lên {foe|quái mạnh nhất phe địch}.",
       "{foe|Quái} có {spell|ấn} dính {spell|sát thương phép bóng tối} thì {act|gánh thêm} {skill|60% sát thương}, và {blood|huỷ ấn}.",
     ],
-    notes: ["Những {spell|ấn chú} tiếp theo sẽ khắc lên {foe|những quái còn lại}."],
+    notes: ["Những {spell|ấn chú} tiếp theo sẽ khắc lên {foe|những quái còn lại}.", "Mỗi {spell|lá} được {act|chọn} 1 trong 3."],
   },
   "Quả cầu bóng tối": {
     lines: [
@@ -300,6 +324,16 @@ Object.assign((TAGGED_SKILLS["Slime hồi sinh"] ??= {}), {
       "{skname|Nội tại}: Nó có thể {act|chặn thay} cho {ally|bất kỳ mục tiêu nào}, kể cả quái {place|hàng trước}.",
       "{skname|Nội tại}: {turn|Mỗi đầu lượt} của bạn, bạn phải {act|trả} số {mana|mana} để duy trì tiếp nó {place|trên sân} bằng với số lần mà nó đã {act|hồi sinh} trước đó.",
     ],
+  },
+});
+// Bảng chi tiết mức 3 của Gazelle: Claude viết từ chữ lá chủ game, CHỜ duyệt (15/12).
+Object.assign((TAGGED_SKILLS["Vua huyễn thú Gazelle"] ??= {}), {
+  "Băng rừng": {
+    lines: [
+      "{skname|Nội tại}: Mỗi khi ta {act|bị nhắm} làm mục tiêu gây {act|sát thương}, tự {act|tiêu hao} {mana|1 mana} để {act|dịch chuyển} né đòn.",
+      "Sau khi dịch chuyển, ta {atk|ra đòn} lên {foe|quái thú địch} mạnh nhất.",
+    ],
+    notes: ["Nếu là {atk|đòn đánh tay}, ưu tiên dịch chuyển ra {place|hàng trước}. Nếu là {skill|skill} và {spell|phép}, ưu tiên về {place|hàng sau}. Không còn {place|ô trống} để {act|dịch chuyển} thì ta {mute|không né được}."],
   },
 });
 Object.assign((TAGGED_SKILLS["Hiệp sĩ huyền bí"] ??= {}), {

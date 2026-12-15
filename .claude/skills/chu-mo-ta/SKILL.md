@@ -46,6 +46,7 @@ Dòng tóm tắt = chữ ngắn hiện khi bấm icon skill/phép trong chuỗi 
 2. Chép chữ chủ game (nếu có) hoặc viết theo cách trên; chữ đổi trong catalog thì thêm dòng cũ vào `STALE_SKILLS`/ danh sách chữ cũ ở `src/lib/card-edits.ts`.
 3. `npx tsc --noEmit`, thêm dòng NGẮN vào `PENDING_NOTES` (`src/lib/updates.ts`), ghi `TIEP-TUC.md`.
 4. Báo chủ game các chữ chưa có màu và đề xuất màu, chờ chủ game chọn.
+5. BƯỚC CUỐI BẮT BUỘC (chủ game 14/12): trước khi đưa chữ cho chủ game, đọc `.claude/skills/chu-mo-ta/humanizer-blader.md` (bản chép của skill `blader/humanizer` 80k★, vì bản clone ở /home/user mất theo phiên) rồi rà lại từng dòng vừa viết theo đó: bỏ phần rào đón thừa, câu đối lập "không phải X mà Y", câu kết thừa, cụm khoa trương; giữ ý, giọng và đúng chữ chủ game. Luật game thắng khi lệch: chỉ dùng "lượt" nêu rõ phe, thuật ngữ game giữ nguyên, không đổi nghĩa. Áp cho mọi chữ người chơi đọc (chữ lá đề xuất, `icon-briefs`, `pick-briefs`, `PENDING_NOTES`, tip chip, chữ bảng hỏi).
 
 ## Giọng văn chủ game (học 30/11 từ chữ chủ game tự viết)
 Nguồn học: chỉ các lá TIEP-TUC.md ghi "chép nguyên chữ chủ game" (Điểu long nhỏ, Tấn công thần tốc, Tê giác ba dạng, Hiệp sĩ hộ vệ, Hồi sinh quái thú, Long thần hoàn và 4 lá biến hình, Gương ký ức, Robot mini, Trái tim của thiên sứ). Git không phân biệt tác giả (231 commit đều ghi "Claude"), nên chữ nào Claude từng sửa câu cú thì KHÔNG dùng để học.
@@ -63,6 +64,7 @@ Git không lưu tác giả riêng nên chỉ ghi được những lỗi đã th�
 - Giữ lại chữ lỗi thời khi cơ chế đổi (ví dụ dòng "Siêu tốc 1 mana", "tạo lá chắn, +1 công" của Phượng hoàng sau khi đổi sang +4 thủ): cơ chế đổi thì đưa chữ cũ cho chủ game, không để nguyên.
 - Dùng tên làm căn cứ dò chức năng: sai nhiều lần. Dò theo id lá và hiệu ứng thật trong code; tên chỉ để hiển thị và tô màu.
 - Câu cụt, nén ý, nhiều danh từ đứng liền không có động từ: người đọc phải đoán. Viết như câu nói.
+- (chủ game 14/12, Ác quỷ Gilfer) Chữ người chơi đọc KHÔNG viết "lượt chung", chỉ viết "lượt" và phải nói rõ lượt của phe nào: "lượt của đối thủ" thì rõ nghĩa, "lượt của nó", "lượt nó cầm token" thì tối nghĩa. Dòng tóm tắt viết bám sát chữ lá của chủ game (giữ cụm "Nếu ở lượt của đối thủ mà ...", "không gây được bất kỳ sát thương nào"), không tự thêm cụm mới, không dài dòng. Skill ngoài tham khảo cách sửa: `blader/humanizer` (80k★): giữ nguyên ý và giọng người viết, bỏ phần rào đón thừa, nói thẳng việc xảy ra.
 
 ## Thói quen ngắt dòng của chủ game
 - Một ý quá dài nhưng vẫn là MỘT câu: tách xuống dòng, dòng sau mở bằng "Và ..." ("Ban keyword đòn đánh phép cho long thần. / Và tăng cho nó 4 thủ đến đòn đánh tiếp theo."). Chủ game tách như vậy thay vì dồn một dòng dài hay chia thành hai ý riêng.

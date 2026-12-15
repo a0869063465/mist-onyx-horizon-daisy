@@ -18,6 +18,9 @@ type WireDuel = {
   wileAsk?: Array<{ side: 0 | 1 }> | null;
   dragonAsk?: Array<{ side: 0 | 1 }> | null;
   rescueAsk?: Array<{ side: 0 | 1 }> | null;
+  hauntAsk?: Array<{ side: 0 | 1 }> | null;
+  /** Hắc pháp sư (Phù Thuỷ Áo Đen): chủ chọn lá phép, kể cả khi không tới lượt họ. */
+  mageAsk?: { side: 0 | 1 } | null;
   /** Bỏ lá dư khi tay quá 7 lá: bên phải bỏ đẩy nước đi. */
   trimAsk?: Array<{ side: 0 | 1 }> | null;
   birdAsk?: { side?: 0 | 1 } | null;
@@ -70,6 +73,8 @@ function actor(duel: WireDuel): 0 | 1 | null {
   if (duel.wileAsk?.[0]) return duel.wileAsk[0].side;
   if (duel.dragonAsk?.[0]) return duel.dragonAsk[0].side;
   if (duel.rescueAsk?.[0]) return duel.rescueAsk[0].side;
+  if (duel.hauntAsk?.[0]) return duel.hauntAsk[0].side;
+  if (duel.mageAsk) return duel.mageAsk.side;
   if (duel.birdAsk?.side != null) return duel.birdAsk.side;
   if (duel.rhinoAsk) return duel.rhinoAsk.side;
   if (duel.step === "respond") return duel.hold?.priority ?? null;
