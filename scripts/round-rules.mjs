@@ -883,6 +883,8 @@ const rich = (s) => ({ ...s, players: s.players.map((p) => ({ ...p, orb: 8 })) }
 
 test("Hấp thụ ma pháp nuốt Phục kích: kỹ năng vẫn vào, không ai đánh trả", () => {
   let s = board({ 0: ["rong-con", { hp: 20, maxHp: 20, def: 0, mdef: 0 }] }, { 0: ["khong-lo-mot-mat", { hp: 20, maxHp: 20, def: 0, mdef: 0, atk: 3 }] });
+  // Tay chia sẵn ngẫu nhiên có thể đã có thêm 1 bản Hấp thụ ma pháp (bài chập chờn): dọn tay trước khi cấp lá.
+  s = { ...s, players: s.players.map((p) => ({ ...p, hand: [], tolls: [] })) };
   s = rich(withHand(withHand(s, 1, ["phuc-kich"]), 0, ["hap-thu-ma-phap"]));
   const breath = D.declareSkill(s, uid(s, 0, 0), uid(s, 1, 0), 0);
   const waiting = D.castSpell(breath, breath.players[1].hand.indexOf("phuc-kich"), uid(s, 1, 0));
@@ -3387,9 +3389,15 @@ test("Skill nhắm người chơi (30/11): Cầu sấm, Ma đạn bắn vào ng�
     assert.equal(done.players[0].hp, shot.players[0].hp, foe + ": người chơi không mất máu");
     assert.ok(done.log.some((line) => /sát thương phép/.test(line)) && !done.log.some((line) => /lên người chơi/.test(line)), foe + ": quái chặn nhận skill: " + done.log.join(" | "));
   }
-  let b = board({ 0: ["may-chem", { hp: 20, maxHp: 20 }] }, { 0: ["may-nem-bom-hinh-nhen", {}] }, { turn: 1, round: 1 });
-  b = { ...b, players: b.players.map((p) => ({ ...p, orb: 3, flask: 0, stars: 4, hand: [], tolls: [] })) };
-  const spread = D.declareSkill(b, uid(b, 1, 0), null, 0);
+  // 5 quả bom, mỗi quả 50% rơi vào quái hay vào người: ~3% số lần cả 5 rơi cùng một phía (chỉ 1 nhánh, chặn trọn được là
+  // đúng luật). Bài chỉ kiểm khi skill thật sự lan từ 2 nhánh trở lên: thử lại tới khi có (bài chập chờn 15/12).
+  let spread = null;
+  for (let tries = 0; tries < 40 && !(spread && (D.spreadHits(spread)?.length ?? 0) > 1); tries += 1) {
+    let b = board({ 0: ["may-chem", { hp: 20, maxHp: 20 }] }, { 0: ["may-nem-bom-hinh-nhen", {}] }, { turn: 1, round: 1 });
+    b = { ...b, players: b.players.map((p) => ({ ...p, orb: 3, flask: 0, stars: 4, hand: [], tolls: [] })) };
+    spread = D.declareSkill(b, uid(b, 1, 0), null, 0);
+  }
+  assert.ok((D.spreadHits(spread)?.length ?? 0) > 1, "dựng được skill lan từ 2 nhánh");
   assert.notEqual(D.assignBlock(spread, uid(spread, 0, 0), false).hold?.blocker, uid(spread, 0, 0), "skill lan không chặn trọn được");
 });
 

@@ -27,6 +27,7 @@ export const DISARM_PASSIVES: Record<string, { status: DisarmStatus; note?: stri
   "chien-binh-nam-cham-beta": { status: "chan", note: "Điện lưu: giải giới tắt +thủ và phản đòn; Tích trữ điện vẫn chạy khi rời sân" },
   "chien-binh-nam-cham-gramma": { status: "chan", note: "Điện lưu là nội tại: giải giới tắt stack; Đảo cực chỉ chạy lúc triệu hồi" },
   "slime-hoi-sinh": { status: "chan", note: "Thế mạng: giải giới (passiveOff) chỉ tắt tự chặn thay; hồi sinh và duy trì mana vẫn chạy" },
+  "vua-huyen-thu-gazelle": { status: "chan", note: "Băng rừng là nội tại: giải giới (passiveOff) thì không né đòn" },
   "te-giap-phi-thu": { status: "chan", note: "Giáp thép và Phi thú là nội tại (passiveOff): giải giới thì không kích và không bay đỡ" },
   "robot-mini": { status: "chan", note: "Cứu bồ chạy lúc vào sân (settleRescue), lúc đó chưa thể bị giải giới" },
   "thien-su-vo-hinh": { status: "chan", note: "Khoá 1 (monKeywords), Mũi tên thiên sứ (rút lá)" },
