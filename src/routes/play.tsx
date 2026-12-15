@@ -6781,7 +6781,8 @@ function PlayPage() {
     if (pile === "reserve" && duel && canPlay) {
       const wanted = monsterCard(id);
       const mine = duel.players[viewer];
-      if (wanted && !needsDraw(wanted.stars) && mine.stars < wanted.stars && wanted.id !== "trieu-hoi-ac-ma" && mine.draws >= 1) stuckHint(wanted.stars);
+      const cutStars = mine.reserve[index] ? pileStars(mine.reserve[index]!) : wanted?.stars ?? 0;
+      if (wanted && !needsDraw(cutStars) && mine.stars < cutStars && wanted.id !== "trieu-hoi-ac-ma" && mine.draws >= 1) stuckHint(cutStars);
     }
     turnOneHint();
     setInspect(null);
@@ -7424,8 +7425,10 @@ function PlayPage() {
         return;
       }
       turnOneHint();
-      if (needsDraw(payload.card.stars)) return;
-      if (canPlay && duel.players[viewer].stars < payload.card.stars && payload.card.id !== "trieu-hoi-ac-ma" && duel.players[viewer].draws >= 1) stuckHint(payload.card.stars);
+      const dragHeld = duel.players[viewer].reserve[payload.index];
+      const dragStars = dragHeld ? pileStars(dragHeld) : payload.card.stars;
+      if (needsDraw(dragStars)) return;
+      if (canPlay && duel.players[viewer].stars < dragStars && payload.card.id !== "trieu-hoi-ac-ma" && duel.players[viewer].draws >= 1) stuckHint(dragStars);
       if (!canPlay || !slotEl || owner !== viewer || slotEl.dataset.empty !== "1" || index < 0 || index >= FIELD_SLOTS) {
         holdNotice("Thả quái vào ô trống của bạn.");
         return;
@@ -9060,7 +9063,8 @@ function PlayPage() {
     const acts = handActions(index);
     if (acts.every((act) => act.key === "lock")) {
       turnOneHint();
-      if (!needsDraw(card.stars) && canPlay && you.stars < card.stars && card.id !== "trieu-hoi-ac-ma" && you.draws >= 1) stuckHint(card.stars);
+      const heldStars = pileStars(held);
+      if (!needsDraw(heldStars) && canPlay && you.stars < heldStars && card.id !== "trieu-hoi-ac-ma" && you.draws >= 1) stuckHint(heldStars);
     }
     playPack("deal");
     playUi("confirm");
