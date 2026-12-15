@@ -208,10 +208,22 @@ type Line = { first: Act; now: Duel; score: number; stop: boolean };
 const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 
 /** A state that differs in play from the one before (not only a line in the log). */
+/** Giống hệt về nội dung (dừng sớm ở chỗ cùng tham chiếu, nên rẻ): luật trận đôi khi dựng lại sân y nguyên khi từ chối một nước. */
+function same(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (typeof a !== "object" || typeof b !== "object" || !a || !b) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  const left = a as Record<string, unknown>;
+  const right = b as Record<string, unknown>;
+  const keys = Object.keys(left);
+  if (keys.length !== Object.keys(right).length) return false;
+  return keys.every((key) => same(left[key], right[key]));
+}
+
 function moved(prev: Duel, next: Duel): boolean {
   if (next === prev) return false;
   return (
-    next.players !== prev.players ||
+    !same(next.players, prev.players) ||
     next.step !== prev.step ||
     next.pending !== prev.pending ||
     next.turn !== prev.turn ||

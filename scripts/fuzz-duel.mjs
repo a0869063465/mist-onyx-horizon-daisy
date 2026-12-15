@@ -172,6 +172,7 @@ for (let game = 0; game < GAMES; game += 1) {
         if (moved(s, next)) {
           const card = actCard(s, act);
           if (card && WATCH.has(card)) used.set(card, (used.get(card) ?? 0) + 1);
+          if (process.env.FUZZ_CARD && card === process.env.FUZZ_CARD) console.log("DÙNG", game, step, JSON.stringify(act), String(next.live ?? "").slice(0, 160));
           s = next;
           continue;
         }
