@@ -171,7 +171,7 @@ function lines(at: SkillAt): string[] {
       return name === "Rút kiếm"
         ? ["Trước mỗi lần ra đòn, hồi 3 máu và +4 công cho đòn đó"]
         : name === "Diệt rồng"
-          ? ["Nó đánh rồng thì rồng không Trả đòn được", "Rồng đánh nó thì nó được Trả đòn trước", "Gặp rồng thì nhân đôi hiệu ứng Rút kiếm"]
+          ? ["Ta đánh rồng thì rồng không Trả đòn được", "Rồng đánh ta thì ta được Trả đòn trước", "Gặp rồng thì nhân đôi hiệu ứng Rút kiếm"]
           : [];
     // Dòng tóm tắt Vệ binh khiên lớn: chữ chủ game (14/12).
     case "ve-binh-khien-lon":
