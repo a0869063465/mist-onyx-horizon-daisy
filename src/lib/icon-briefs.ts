@@ -182,7 +182,7 @@ function lines(at: SkillAt): string[] {
         : name === "Cuồng nộ"
           ? ["Mỗi lần bị dính sát thương, phần thủ hoặc thủ phép đã chặn được chuyển thành công cho đòn đánh kế tiếp", "Chưa kịp đánh mà chết thì ra đòn cuối cùng lên quái địch mạnh nhất", "Ta không trả đòn, chỉ ra đòn khi tự tấn công", "Sau đòn đánh, công và phòng ngự về lại như cũ"]
           : [];
-    // Dòng tóm tắt Berfomet: Claude viết, chủ game ĐÃ DUYỆT (15/12); dòng không trả đòn Claude viết, CHỜ duyệt.
+    // Dòng tóm tắt Berfomet: Claude viết, chủ game ĐÃ DUYỆT (15/12), kể cả dòng không trả đòn.
     case "berfomet":
       return name === "Cuồng nộ"
         ? ["Mỗi lần bị dính sát thương, phần thủ hoặc thủ phép đã chặn được chuyển thành công cho đòn đánh kế tiếp", "Chưa kịp đánh mà chết thì ra đòn cuối cùng lên quái địch mạnh nhất", "Ta không trả đòn, chỉ ra đòn khi tự tấn công", "Sau đòn đánh, công và phòng ngự về lại như cũ"]
