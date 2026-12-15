@@ -147,5 +147,58 @@ test("Bị Giải giới: không Rút kiếm, rồng đánh trả bình thườn
 });
 
 await server.close();
+
+// Diệt rồng với skill (chủ game 15/12): skill sát thương của rồng trúng nó (đơn hoặc lan) cũng hỏi cướp lượt.
+const FIRE = "rong-phun-hoa-cau";
+const fireBoard = (dragon, slayer, more = []) => board([mon("r", FIRE, dragon)], [mon("k", SLAYER, slayer), ...more]);
+const fireAt = (s, target = "k") => settle(D.declareSkill(s, "r", target, 1));
+
+test("Skill: Hoả cầu nhắm nó thì hỏi cướp lượt trước khi nổ", () => {
+  const n = fireAt(fireBoard({ hp: 30, maxHp: 30 }, { hp: 5 }));
+  assert.equal(n.counterAsk?.uid, "k");
+  assert.equal(n.counterAsk?.rob, true);
+  assert.equal(find(n, "k").hp, 5, "skill chưa nổ");
+});
+
+test("Skill: cướp lượt hạ rồng thì skill huỷ, tốn 1 mana", () => {
+  const s = fireAt(fireBoard({ hp: 5, maxHp: 5, def: 0 }, { hp: 5 }));
+  const orb = s.players[1].orb;
+  const n = settle(D.pickCounter(s, "phys"));
+  assert.equal(find(n, "r"), null, "rồng chết");
+  assert.equal(find(n, "k").hp, 7, "hồi 6 (kẹp 7), skill không nổ");
+  assert.equal(n.players[1].orb, orb - 1);
+  assert.equal(n.counterAsk ?? null, null);
+  assert.equal(n.pending ?? null, null);
+});
+
+test("Skill: cướp lượt mà rồng còn sống thì skill vẫn nổ, không Trả đòn lần hai", () => {
+  const s = fireAt(fireBoard({ hp: 30, maxHp: 30, def: 0 }, { hp: 5, mdef: 0 }));
+  const n = settle(D.pickCounter(s, "phys"));
+  assert.equal(find(n, "r").hp, 30 - 11);
+  assert.ok(find(n, "k").hp < 7, "skill đã nổ lên nó");
+  assert.equal(n.counterAsk ?? null, null);
+});
+
+test("Skill: không cướp lượt thì skill nổ, không Trả đòn sau", () => {
+  const s = fireAt(fireBoard({ hp: 30, maxHp: 30 }, { hp: 5, mdef: 0 }));
+  const orb = s.players[1].orb;
+  const n = settle(D.skipCounter(s));
+  assert.ok(find(n, "k").hp < 5, "skill đã nổ");
+  assert.equal(find(n, "r").hp, 30);
+  assert.equal(n.players[1].orb, orb);
+  assert.equal(n.counterAsk ?? null, null);
+});
+
+test("Skill lan: Địa ngục lửa nhắm quái khác cùng hàng, nó vẫn được hỏi cướp lượt; quái kia vẫn Trả đòn như thường", () => {
+  const curse = "loi-nguyen-cua-rong";
+  const s0 = board([mon("r", curse, { hp: 40, maxHp: 40, def: 0 })], [mon("k", SLAYER, { hp: 7 }), mon("w", "soi-con", { hp: 9, maxHp: 9, def: 0, mdef: 0 })]);
+  let n = settle(D.declareSkill(s0, "r", "w", 0));
+  assert.equal(n.counterAsk?.uid, "k", "Kiếm sĩ bị lan trúng: hỏi cướp lượt");
+  assert.equal(n.counterAsk?.rob, true);
+  n = settle(D.pickCounter(n, "phys"));
+  assert.equal(find(n, "r").hp, 40 - 11);
+  assert.equal(n.counterAsk?.uid ?? null, "w", "Sói con Trả đòn như thường, Kiếm sĩ không lần hai");
+});
+
 console.log(failed ? `${failed} FAIL` : "ALL PASS");
 process.exit(failed ? 1 : 0);

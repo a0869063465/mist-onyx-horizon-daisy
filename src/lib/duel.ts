@@ -6983,6 +6983,20 @@ function slayerRobAsk(state: Duel, defender: FieldMon | null, attacker: FieldMon
   return aiCounter(asked, side);
 }
 
+/** Đang chạy thử chuỗi (spreadHits): không hỏi cướp lượt, kẻo vòng lặp. */
+let robDry = 0;
+
+/**
+ * Diệt rồng với skill (chủ game 15/12): skill gây sát thương của rồng trúng Kiếm sĩ diệt rồng (nhắm thẳng hoặc lan) thì
+ * Kiếm sĩ được hỏi cướp lượt trước khi skill nổ. Trả về Kiếm sĩ đầu tiên bị trúng (trái sang phải), không có thì null.
+ */
+function slayerHitBy(state: Duel, foe: Side, target: string | null): FieldMon | null {
+  const field = state.players[foe].field;
+  const hits = new Set<string>(target ? [target] : []);
+  for (const uid of spreadHits(state) ?? []) hits.add(uid);
+  return field.find((mon): mon is FieldMon => Boolean(mon && hits.has(mon.uid) && slayerOn(mon))) ?? null;
+}
+
 /** Trả lời xong câu hỏi cướp lượt: trả lượt về bên rồng rồi cho đòn của nó nổ tiếp. */
 function robResume(state: Duel, ask: { uid: string; from: string }): Duel {
   if (state.counterAsk || state.winner !== null) return state;
@@ -7545,7 +7559,24 @@ function passResponseCore(state: Duel): Duel {
     const mon = blocker ? state.players[(1 - state.turn) as Side].field.find((unit) => unit?.uid === blocker) ?? null : null;
     const legal = canIntercept(mon, Boolean(blocker));
     const target = redirectCover(state.players[foe].field, legal ? blocker : pending.target) ?? (legal ? blocker : pending.target);
-    const open = commitGuardShot({ ...state, step: "main" as const, pending: null, hold: null }, pending.caster, target ?? "", false);
+    // Diệt rồng (chủ game 15/12): skill sát thương của rồng trúng Kiếm sĩ diệt rồng thì hỏi cướp lượt trước khi nổ;
+    // rồng bị hạ lúc Trả đòn trước thì skill huỷ, còn sống thì skill nổ và Kiếm sĩ không Trả đòn lần nữa.
+    let robbedUid: string | null = null;
+    if (!robDry && harmSkill(ownerCard(state, pending.caster), pending.index)) {
+      if (state.counterAsk?.rob) return state;
+      const caster = state.players[state.turn].field.find((unit) => unit?.uid === pending.caster) ?? null;
+      const rob = state.slayerRob;
+      if (rob && rob.attacker === pending.caster) {
+        if (!caster || caster.hp <= 0) {
+          return note({ ...state, step: "main", pending: null, hold: null, slayerRob: null }, "Diệt rồng: rồng bị hạ trước khi kịp ra skill, skill bị huỷ.", "info");
+        }
+        robbedUid = rob.defender;
+      } else {
+        const asked = slayerRobAsk(state, slayerHitBy(state, foe, target), caster);
+        if (asked) return asked;
+      }
+    }
+    const open = commitGuardShot({ ...state, step: "main" as const, pending: null, hold: null, slayerRob: null }, pending.caster, target ?? "", false);
     const witch = state.players[state.turn].field.find((unit) => unit?.uid === pending.caster) ?? null;
     if (witch?.cardId === "phu-thuy-thoi-gian" && (pending.index === 1 || pending.index === 2) && !pending.extra) {
       // The wheel turns only now that the chain is over (chủ game 30/10): its owner pulls it.
@@ -7557,8 +7588,10 @@ function passResponseCore(state: Duel): Duel {
     if (!harmSkill(ownerCard(state, pending.caster), pending.index)) return resolved;
     // Pháo kích bị huỷ (đạn đã mất): không có đòn nào trúng, không ai Trả đòn.
     if (witch?.cardId === CATAPULT && resolved.boom === state.boom) return resolved;
-    const landed = struckFront(state, resolved, foe, hold.covers);
-    return landed.length > 1 || hold.covers?.length ? afterSpread(state, resolved, pending.caster, landed) : afterBlow(state, resolved, target, pending.caster);
+    const struck = struckFront(state, resolved, foe, hold.covers);
+    if (struck.length > 1 || hold.covers?.length) return afterSpread(state, resolved, pending.caster, struck.filter((uid) => uid !== robbedUid));
+    if (robbedUid && target === robbedUid) return resolved;
+    return afterBlow(state, resolved, target, pending.caster);
   }
   if (pending.kind === "gnaw" || pending.kind === "gnaw-skill") return { ...answerGnaw(state, false), hold: null };
   if (pending.kind === "lash") return finishLash(state);
@@ -8215,7 +8248,13 @@ export function spreadHits(state: Duel): string[] | null {
   if (casterSide === null) return null;
   const side = (1 - casterSide) as Side;
   const open: Duel = { ...state, hold: { ...hold, blocker: null, blockerSkill: false, covers: undefined, stage: undefined } };
-  let after = withSeed(hold.seed, () => passResponseCore(open));
+  robDry += 1;
+  let after: Duel;
+  try {
+    after = withSeed(hold.seed, () => passResponseCore(open));
+  } finally {
+    robDry -= 1;
+  }
   if (after.reel?.kind === "gun" && after.reel.phase === "spin" && !state.reel) after = settleReel(after);
   if (after === open || (after.step === "respond" && after.pending === open.pending)) return null;
   const hits = new Set<string>(struckFront(open, after, side));

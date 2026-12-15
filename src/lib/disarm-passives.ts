@@ -25,7 +25,7 @@ export const DISARM_PASSIVES: Record<string, { status: DisarmStatus; note?: stri
   "tieu-quy-tinh-nghich": { status: "chan", note: "Rình rập: impAwake bỏ qua quái bị giải giới (passiveOff); choáng vẫn chạy" },
   "ac-quy-gilfer": { status: "chan", note: "Quỷ ám: giải giới lúc chết thì không ám; ám đã gắn vẫn chạy" },
   "ve-binh-khien-lon": { status: "chan", note: "Che chắn: giải giới (passiveOff) thì chặn như quái thường (tốn hành động, không mất phòng ngự); hồi 2 phòng ngự cuối lượt vẫn chạy nếu còn phần đã mất" },
-  "kiem-si-diet-rong": { status: "chan", note: "Rút kiếm + Diệt rồng: giải giới (numb) thì không hồi máu, không +công, không cướp lượt; rồng được Trả đòn như thường" },
+  "kiem-si-diet-rong": { status: "chan", note: "Rút kiếm + Diệt rồng: giải giới (numb) thì không hồi máu, không +công, không cướp lượt (cả khi rồng dùng skill nhắm nó); rồng được Trả đòn như thường" },
   "chien-binh-nam-cham-alpha": { status: "chan", note: "Điện lưu là nội tại: giải giới tắt stack và +công; Hút/Đẩy chỉ chạy lúc triệu hồi hoặc bấm" },
   "chien-binh-nam-cham-beta": { status: "chan", note: "Điện lưu: giải giới tắt +thủ và phản đòn; Tích trữ điện vẫn chạy khi rời sân" },
   "chien-binh-nam-cham-gramma": { status: "chan", note: "Điện lưu là nội tại: giải giới tắt stack; Đảo cực chỉ chạy lúc triệu hồi" },
