@@ -1054,6 +1054,19 @@ export const MONSTERS: MonsterCard[] = [
     "since": "2026-12-15"
   },
   {
+    "id": "cu-than-binh-obelisk",
+    "name": "Cự thần binh Obelisk",
+    "stars": 8,
+    "gems": 0,
+    "skill": "__**Ảo thần**__\nCần 4 quái thú hiến tế để triệu hồi. Các lá phép sát thương và các đòn tiêu diệt vô hiệu trước ta. Các skill và hiệu ứng bất lợi sẽ biến mất vào cuối lượt đấu. Khi tấn công, vô hiệu hoá skill bị động của quái mục tiêu.\n\n__**Cú đấm hủy diệt của thần**__\nHiến tế 1 quái thú và 1 mana, đòn kế chắc chắn xuyên chặn, obelisk tung ra cú đấm bạo kích với sát thương chuẩn bằng 200% công.\n\n__**Nguồn năng lượng linh hồn tối đa**__\nHiến tế 2 quái thú, đòn đánh của ta sẽ đi đến toàn bộ kẻ địch trên sân.\n\nLưu ý: Xuyên chặn, sát thương còn dư sau khi bị chặn đánh thẳng vào người chơi.",
+    "atk": 6,
+    "def": 2,
+    "mdef": 2,
+    "hp": 6,
+    "art": "cu-than-binh-obelisk",
+    "since": "2026-12-15"
+  },
+  {
     "id": "chien-binh-nam-cham-alpha",
     "name": "Chiến binh nam châm Alpha",
     "stars": 2,
