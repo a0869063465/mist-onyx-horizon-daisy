@@ -31,6 +31,7 @@ export const DISARM_PASSIVES: Record<string, { status: DisarmStatus; note?: stri
   "kiem-si-diet-rong": { status: "chan", note: "Rút kiếm + Diệt rồng: giải giới (numb) thì không hồi máu, không +công, không cướp lượt (cả khi rồng dùng skill nhắm nó); rồng được Trả đòn như thường" },
   "chien-binh-nam-cham-gramma": { status: "chan", note: "Điện lưu là nội tại: giải giới tắt stack; Đảo cực chỉ chạy lúc triệu hồi" },
   "slime-hoi-sinh": { status: "chan", note: "Thế mạng: giải giới (passiveOff) chỉ tắt tự chặn thay; hồi sinh và duy trì mana vẫn chạy" },
+  "berfomet": { status: "chan", note: "Cuồng nộ là nội tại: bị giải giới (numb) thì không tích công từ phần phòng ngự đã chặn và không ra đòn cuối khi chết" },
   "te-giap-phi-thu": { status: "chan", note: "Giáp thép và Phi thú là nội tại (passiveOff): giải giới thì không kích và không bay đỡ" },
   "robot-mini": { status: "chan", note: "Cứu bồ chạy lúc vào sân (settleRescue), lúc đó chưa thể bị giải giới" },
   "thien-su-vo-hinh": { status: "chan", note: "Khoá 1 (monKeywords), Mũi tên thiên sứ (rút lá)" },

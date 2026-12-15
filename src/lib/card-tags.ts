@@ -318,6 +318,16 @@ Object.assign((TAGGED_SKILLS["Tê giáp phi thú"] ??= {}), {
   },
   "Phi thú": { lines: ["Có thể {act|bay đến đỡ đòn} cho {ally|bất kỳ quái đồng minh nào}."] },
 });
+// Berfomet (chủ game 15/12): chữ lá chủ game, tô theo vai trò; chữ nằm ở dòng Lưu ý của lá thì nằm ở notes.
+Object.assign((TAGGED_SKILLS["Berfomet"] ??= {}), {
+  "Cuồng nộ": {
+    lines: [
+      "Khi {ally|ta} bị dính {foe|1 đòn} {act|sát thương}, {def|lớp phòng ngự} chặn được {act|sát thương} đó sẽ {act|chuyển thành} {turn|công} cho {atk|đòn đánh kế tiếp}.",
+      "Nếu chưa kịp đánh đã {blood|hy sinh}, {ally|ta} sẽ {atk|ra đòn cuối cùng} lên {foe|kẻ địch mạnh nhất}.",
+    ],
+    notes: ["Lưu ý: Sau {atk|đòn đánh}, {turn|công} về cơ bản, {def|phòng ngự} cũng quay trở về."],
+  },
+});
 Object.assign((TAGGED_SKILLS["Slime hồi sinh"] ??= {}), {
   "Thế mạng": {
     lines: [

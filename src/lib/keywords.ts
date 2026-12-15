@@ -148,6 +148,7 @@ export const KEYWORDS: Record<KeywordId, { src: string; label: string }> = {
 export const CARD_KEYWORDS: Record<string, KeywordId[]> = {
   // Đồng hồ khó đoán (chủ game 21/11): dạng hung bạo có Đòn đánh phép.
   "dong-ho-hung-bao": ["phep"],
+  berfomet: ["phep"],
   "chien-si-gam-nham": ["ben-bi"],
   "chien-binh-rong": ["ben-bi"],
   "hiep-si-ho-ve": ["ben-bi", "ho-ve"],

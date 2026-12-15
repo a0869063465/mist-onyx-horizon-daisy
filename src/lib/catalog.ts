@@ -1002,6 +1002,19 @@ export const MONSTERS: MonsterCard[] = [
     "since": "2026-12-08"
   },
   {
+    "id": "berfomet",
+    "name": "Berfomet",
+    "stars": 2,
+    "gems": 1,
+    "skill": "__**Cuồng nộ**__\nKhi ta bị dính 1 đòn sát thương, lớp phòng ngự chặn được sát thương đó sẽ chuyển thành công cho đòn đánh kế tiếp.\nNếu chưa kịp đánh đã hy sinh, ta sẽ ra đòn cuối cùng lên kẻ địch mạnh nhất.\n\nLưu ý:\nSau đòn đánh, công về cơ bản, phòng ngự cũng quay trở về.",
+    "atk": 3,
+    "def": 3,
+    "mdef": 3,
+    "hp": 3,
+    "art": "berfomet",
+    "since": "2026-12-15"
+  },
+  {
     "id": "ac-quy-gilfer",
     "name": "Ác quỷ Gilfer",
     "stars": 4,
