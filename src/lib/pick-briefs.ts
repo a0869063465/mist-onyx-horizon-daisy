@@ -101,6 +101,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "robot-mini": ["{act|Lấy} 1 quái trong bộ bài của bạn lên tay", "Nếu chọn Long thần hoàn thì hồi 1 mana và thêm 1 mana mộ", "{act|Lắp ghép} với Long thần hoàn để {act|cường hoá} cho nó"],
   "te-giac-be-con": ["{act|Tiến hoá} sau khi ra đòn đủ"],
   // Slime hồi sinh 08/12: Claude viết, CHỜ chủ game duyệt.
+  "chimera": ["Khi tấn công, đổi hết phòng ngự thành công cho đòn đánh kế (50% tổng thủ và thủ phép)", "Bị đánh thì phần phòng ngự chặn được {act|chuyển} thành công cho đòn đánh kế", "{act|Chết} chưa kịp đánh thì ra đòn cuối lên quái địch mạnh nhất", "Không trả đòn, chỉ ra đòn khi tự tấn công"],
   "berfomet": ["Bị đánh thì phần phòng ngự chặn được {act|chuyển} thành công cho đòn đánh kế", "{act|Chết} chưa kịp đánh thì ra đòn cuối lên quái địch mạnh nhất", "Không trả đòn, chỉ ra đòn khi tự tấn công"],
   // Nữ Phù Thuỷ Bóng Đêm: chủ game ĐÃ DUYỆT 15/12.
   "nu-phu-thuy-bong-dem": ["Mỗi lượt của bạn, trả 1 mana để chọn 1 trong 3 lá phép hắc thuật lấy lên tay", "Cứ 3 lần đồng minh kích hoạt skill, khắc ấn chú hắc thuật lên kẻ địch mạnh nhất", "Quả cầu bóng đêm gây 3 sát thương phép lên 1 kẻ địch, người chơi chịu 50% sát thương quái thú gánh", "Khi có Phù Thuỷ Áo Đen trên sân, bắt chước hành động của ông ấy"],

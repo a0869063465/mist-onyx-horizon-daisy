@@ -328,6 +328,20 @@ Object.assign((TAGGED_SKILLS["Berfomet"] ??= {}), {
     notes: ["Lưu ý: {ally|Ta} không thể {atk|trả đòn} như các {mon|quái thú} khác mà chỉ có thể {atk|ra đòn} khi {atk|tấn công}.", "Sau {atk|đòn đánh}, {turn|công} về cơ bản, {def|phòng ngự} cũng quay trở về."],
   },
 });
+// Chimera (chủ game 15/12): Claude viết từ chữ lá chủ game, CHỜ duyệt; Cuồng nộ chép của Berfomet.
+Object.assign((TAGGED_SKILLS["Chimera"] ??= {}), {
+  "Hỗn thú": {
+    lines: ["{ally|Ta} {act|dùng} tất cả điểm {def|phòng ngự} của mình cho {atk|đòn đánh kế tiếp}."],
+    notes: ["Lưu ý: {def|Phòng ngự} về 0, 50% tổng điểm {def|thủ} và {mdef|thủ phép} cộng vào {turn|công}."],
+  },
+  "Cuồng nộ": {
+    lines: [
+      "Khi {ally|ta} bị dính {foe|1 đòn} {act|sát thương}, {def|lớp phòng ngự} chặn được {act|sát thương} đó sẽ {act|chuyển thành} {turn|công} cho {atk|đòn đánh kế tiếp}.",
+      "Nếu chưa kịp đánh đã {blood|hy sinh}, {ally|ta} sẽ {atk|ra đòn cuối cùng} lên {foe|kẻ địch mạnh nhất}.",
+    ],
+    notes: ["Lưu ý: {ally|Ta} không thể {atk|trả đòn} như các {mon|quái thú} khác mà chỉ có thể {atk|ra đòn} khi {atk|tấn công}.", "Sau {atk|đòn đánh}, {turn|công} về cơ bản, {def|phòng ngự} cũng quay trở về."],
+  },
+});
 Object.assign((TAGGED_SKILLS["Slime hồi sinh"] ??= {}), {
   "Thế mạng": {
     lines: [

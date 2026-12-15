@@ -166,6 +166,13 @@ function lines(at: SkillAt): string[] {
         : name === "Tích điện"
           ? ["Mỗi lượt tăng 1 công, quái đánh tay vào nó bị giật điện phép", "Đủ 5 công thì phóng 5 sát thương phép khắp quái địch"]
           : [];
+    // Dòng tóm tắt Chimera: Claude viết, CHỜ duyệt (15/12).
+    case "chimera":
+      return name === "Hỗn thú"
+        ? ["Khi tấn công, ta dùng toàn bộ phòng ngự cho đòn đánh kế tiếp", "Phòng ngự về 0, 50% tổng thủ và thủ phép cộng vào công"]
+        : name === "Cuồng nộ"
+          ? ["Mỗi lần bị dính sát thương, phần thủ hoặc thủ phép đã chặn được chuyển thành công cho đòn đánh kế tiếp", "Chưa kịp đánh mà chết thì ra đòn cuối cùng lên quái địch mạnh nhất", "Ta không trả đòn, chỉ ra đòn khi tự tấn công", "Sau đòn đánh, công và phòng ngự về lại như cũ"]
+          : [];
     // Dòng tóm tắt Berfomet: Claude viết, chủ game ĐÃ DUYỆT (15/12); dòng không trả đòn Claude viết, CHỜ duyệt.
     case "berfomet":
       return name === "Cuồng nộ"
