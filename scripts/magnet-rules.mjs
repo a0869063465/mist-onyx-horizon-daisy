@@ -50,8 +50,8 @@ function test(name, fn) {
   try { fn(); console.log("PASS", name); } catch (error) { failed += 1; console.log("FAIL", name, "\n ", error.stack?.split("\n").slice(0, 3).join("\n  ")); }
 }
 
-test("Catalog: 3 lá 2 sao 1 mana, chỉ số đúng, Gramma đòn đánh phép", () => {
-  assert.deepEqual([A, B, G].map((id) => { const c = C.monsterCard(id); return [c.stars, c.gems, c.atk, c.def, c.mdef, c.hp]; }), [[2, 1, 3, 1, 0, 3], [2, 1, 1, 2, 2, 4], [2, 1, 3, 0, 1, 3]]);
+test("Catalog: 3 lá 2 sao 1 mana, chỉ số đúng (chủ game 15/12: Alpha thủ, Beta công), Gramma đòn đánh phép", () => {
+  assert.deepEqual([A, B, G].map((id) => { const c = C.monsterCard(id); return [c.stars, c.gems, c.atk, c.def, c.mdef, c.hp]; }), [[2, 1, 1, 2, 2, 4], [2, 1, 3, 1, 0, 3], [2, 1, 3, 0, 1, 3]]);
 });
 
 test("Từ trường: bộ đủ Alpha, Beta, Gramma thì tự trang bị; thiếu 1 loại thì không; chỉ hiện khi mộ có nam châm", () => {
@@ -160,8 +160,8 @@ test("Hút từ tay: sân đầy thì lá trên tay không chọn được", () 
   assert.ok(zones.includes("d"));
 });
 
-test("Điện lưu: Alpha lao lên tấn công +1 công mỗi stack cho đòn đó, rồi mất hết stack", () => {
-  let s = board({ mine: [{ slot: 0, mon: mon("a", A, 0, { flux: ["a", "b"] }) }] });
+test("Điện lưu: Beta lao lên tấn công (chủ game 15/12 đổi với Alpha) +1 công mỗi stack cho đòn đó, rồi mất hết stack", () => {
+  let s = board({ mine: [{ slot: 0, mon: mon("a", B, 0, { flux: ["a", "b"] }) }] });
   s = D.attackFace(s, "a");
   assert.equal(at(s, 0, "a").surge, 2);
   assert.equal(at(s, 0, "a").flux, undefined);
@@ -172,8 +172,8 @@ test("Điện lưu: Alpha lao lên tấn công +1 công mỗi stack cho đòn đ
   assert.equal(at(s, 0, "a").surge, undefined, "hết đòn thì mất");
 });
 
-test("Beta lao ra chặn: Điện lưu +thủ +thủ phép, phần phòng ngự dư x2 lên kẻ tấn công; không còn stack thì không phản", () => {
-  const foeTeam = [{ slot: 0, mon: mon("b", B, 0, { flux: ["b", "a"] }) }];
+test("Alpha lao ra chặn (chủ game 15/12 đổi với Beta): Điện lưu +thủ +thủ phép, phần phòng ngự dư x2 lên kẻ tấn công; không còn stack thì không phản", () => {
+  const foeTeam = [{ slot: 0, mon: mon("b", A, 0, { flux: ["b", "a"] }) }];
   let s = board({ mine: [{ slot: 0, mon: mon("x", X, 0, { atk: 2, def: 0, hp: 20, maxHp: 20 }) }], foe: foeTeam });
   s = D.attackFace(s, "x");
   assert.equal(s.step, "respond");
