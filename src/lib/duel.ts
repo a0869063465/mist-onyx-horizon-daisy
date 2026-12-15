@@ -5195,8 +5195,8 @@ function godOn(mon: FieldMon | null | undefined): boolean {
 }
 
 /**
- * Quái 7 và 8 sao (chủ game 15/12) chỉ lên sân bằng cách chính thống của nó (triệu hồi, dung hợp...); không "gian lận"
- * qua đường khác (Hoán đổi, Phủ sương mù, Mượn xác hoàn hồn...).
+ * Quái 7 và 8 sao (chủ game 15/12) không được đưa ra sân bằng Hoán đổi (từ tay) hay gọi từ bộ bài (Phủ sương mù).
+ * Từ mộ thì hợp lệ: nó đã chết, mọi phép hồi sinh (Hồi sinh quái thú, Mượn xác hoàn hồn...) dùng được.
  */
 function topStar(id: string): boolean {
   return cardStars(id) >= 7;
@@ -21045,7 +21045,7 @@ function settleBorrow(before: Duel, after: Duel): Duel {
       const died = graveCount(now, mon.cardId) > graveCount(was, mon.cardId) || Boolean(mon.copy);
       if (!died || now.field[slot] || (now.locked?.[slot] ?? 0) > 0) continue;
       // Chỉ quái đã nằm mộ từ trước (không phải đồng minh vừa hy sinh), còn trong mộ lúc này.
-      const picks = [...new Set((was.spent ?? []).filter((id) => Boolean(monsterCard(id)) && graveCount(now, id) > 0 && (!topStar(id) || isGodId(id))))];
+      const picks = [...new Set((was.spent ?? []).filter((id) => Boolean(monsterCard(id)) && graveCount(now, id) > 0))];
       if (!picks.length) continue;
       const hp = Math.max(1, monsterCard(mon.cardId)?.hp ?? 1);
       const ask = { side, dead: mon.cardId, hp, slot: slot as Slot, picks };

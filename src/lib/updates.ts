@@ -1475,7 +1475,7 @@ export const PENDING_NOTES: string[] = [
   "Thêm quái Kiếm sĩ diệt rồng (6 sao, 1 mana, công 3, thủ 2, thủ phép 1, máu 7). Mỗi lần ra đòn nó hồi 3 máu và +4 công cho đòn đó. Gặp rồng thì nhân đôi hiệu ứng Rút kiếm. Nó đánh rồng thì rồng không Trả đòn được, rồng tấn công nó, kể cả bằng skill, thì nó được Trả đòn trước.",
   "Thêm quái Dực Thần Long Ra (8 sao, 0 mana): triệu hồi bằng cách hiến tế đúng 4 quái thú trên sân, Ra nhận 50% chỉ số của các vật tế. Nội tại Ảo thần giúp Ra miễn nhiễm phép sát thương và mọi đòn tiêu diệt, đối thủ cũng không làm Ra rời sân được. Ra có thêm Hiến tế tăng cường, Hợp nhất sinh mệnh và Phượng hoàng bất tử (4 mana, tiêu diệt toàn bộ quái thú địch).",
   // ===== MỐC THƯ B.0.2: thư B.0.1 đã gom 12 dòng phía trên (xem MAILS trong mails.ts). Từ dòng dưới trở đi mới tính vào thư kế tiếp. =====
-  "Quái 7 sao và 8 sao chỉ lên sân bằng cách triệu hồi riêng của nó hoặc dung hợp. Hoán đổi, Vua sương mù và Mượn xác hoàn hồn không đưa được chúng lên sân.",
+  "Quái 7 sao và 8 sao chỉ lên sân bằng cách triệu hồi riêng của nó hoặc dung hợp. Hoán đổi và Phủ sương mù của Vua sương mù không đưa được chúng lên sân. Hồi sinh từ mộ thì vẫn được.",
 ];
 
 function remarkOf(notes: string[]) {
