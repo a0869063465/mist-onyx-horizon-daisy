@@ -1054,6 +1054,19 @@ export const MONSTERS: MonsterCard[] = [
     "since": "2026-12-15"
   },
   {
+    "id": "duc-than-long-ra",
+    "name": "Dực Thần Long Ra",
+    "stars": 8,
+    "gems": 0,
+    "skill": "__**Ảo thần**__\nCần 4 quái thú hiến tế để triệu hồi.\nCác lá phép sát thương và các đòn tiêu diệt vô hiệu trước ta.\nCác skill và hiệu ứng bất lợi sẽ biến mất vào cuối lượt đấu.\nKhi tấn công, vô hiệu hoá skill bị động của quái mục tiêu.\nMọi phép hồi sinh chỉ giữ ta sống lại trong 1 lượt.\n\n__**Hiến tế tăng cường**__\nTa hiến tế thêm quái thú để tăng cường chỉ số khi ở trên sân.\n\n__**Hợp nhất sinh mệnh**__\nXem người chơi như 1 vật tế (chỉ chừa lại 1 điểm gốc), một nửa máu người chơi thành công, và 1 nửa thành máu.\n\n__**Phượng hoàng bất tử**__\nTiêu hao 4 mana, thiêu rụi hoàn toàn sân chơi đối phương.\n\nLưu ý:\nChỉ số của ta nhận thêm từ 50% chỉ số của các quái hiến tế.\nTa có thể thu thập tối đa vật tế trước khi tấn công.\nXuyên chặn, sát thương còn dư sau khi bị chặn đánh thẳng vào người chơi.",
+    "atk": 2,
+    "def": 0,
+    "mdef": 0,
+    "hp": -2,
+    "art": "duc-than-long-ra",
+    "since": "2026-12-15"
+  },
+  {
     "id": "chien-binh-nam-cham-alpha",
     "name": "Chiến binh nam châm Alpha",
     "stars": 2,

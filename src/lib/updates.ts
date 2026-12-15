@@ -1461,7 +1461,7 @@ export const PENDING_NOTES: string[] = [
   "Lá phép mới Mượn xác hoàn hồn: khi 1 đồng minh hy sinh, mượn máu cơ bản của nó để đưa 1 quái thú khác từ mộ trở về, không có phòng ngự; lá án ngữ như tường thành, bị phá thì quái đó cũng chết.",
   "Thêm 3 quái thú 2 sao: Chiến binh nam châm Alpha, Chiến binh nam châm Beta và Chiến binh nam châm Gramma. Triệu hồi chúng để Hút, Đẩy và tích stack Điện lưu.",
   "Mộ có chiến binh nam châm thì xuất hiện môi trường Từ trường: mỗi lượt chung tốn 1 mana để Hút 1 chiến binh nam châm từ mộ lên tay, dùng được cả lượt đối thủ khi tới lượt đáp.",
-  // ===== MỐC THƯ B.0.1: từ dòng dưới trở đi mới tính vào thư cập nhật (12 dòng một thư, xem AGENTS.project.md). Dòng phía trên chỉ dành cho trang ẩn /watch, tạm giữ. =====
+  // ===== MỐC THƯ B.0.1 (đã gom vào thư B.0.1): từ dòng dưới trở đi mới tính vào thư cập nhật (12 dòng một thư, xem AGENTS.project.md). Dòng phía trên chỉ dành cho trang ẩn /watch, tạm giữ. =====
   "Quái mới Vua huyễn thú Gazelle (2 sao, 1 mana): bị nhắm gây sát thương thì tự tiêu hao 1 mana dịch chuyển né đòn, rồi ra đòn lên quái thú địch mạnh nhất trên sân.",
   "Thêm Ma pháp nhân đôi: skill hoặc phép kế tiếp của bạn thi triển thành công thì được thi triển thêm 1 lần nữa, chọn mục tiêu mới và không tốn mana. Không thi triển thêm được hoặc lần đầu bị chặn thì rút 1 lá bài.",
   "Lá phép mới Trao đổi (0 mana): cả hai bên lộ diện mọi lá trên tay, mỗi bên chọn lấy 1 lá trên tay đối phương, rồi bạn rút 1 lá.",
@@ -1473,6 +1473,9 @@ export const PENDING_NOTES: string[] = [
   "Phù Thuỷ Áo Đen: Hắc pháp sư không còn tạo lá phép ngẫu nhiên. Khi được triệu hồi, và mỗi lần đổi hay trao lại lá, bạn chọn từng lá trong 3 lá phép hắc thuật.",
   "Hồ sơ của bạn có nút sao chép: bấm để chép 3 ván Vs Máy gần nhất thành chữ, mỗi dòng đánh số theo thứ tự xảy ra.",
   "Thêm quái Kiếm sĩ diệt rồng (6 sao, 1 mana, công 3, thủ 2, thủ phép 1, máu 7). Mỗi lần ra đòn nó hồi 3 máu và +4 công cho đòn đó. Gặp rồng thì nhân đôi hiệu ứng Rút kiếm. Nó đánh rồng thì rồng không Trả đòn được, rồng tấn công nó, kể cả bằng skill, thì nó được Trả đòn trước.",
+  "Thêm quái Dực Thần Long Ra (8 sao, 0 mana): triệu hồi bằng cách hiến tế đúng 4 quái thú trên sân, Ra nhận 50% chỉ số của các vật tế. Nội tại Ảo thần giúp Ra miễn nhiễm phép sát thương và mọi đòn tiêu diệt, đối thủ cũng không làm Ra rời sân được. Ra có thêm Hiến tế tăng cường, Hợp nhất sinh mệnh và Phượng hoàng bất tử (4 mana, tiêu diệt toàn bộ quái thú địch).",
+  // ===== MỐC THƯ B.0.2: thư B.0.1 đã gom 12 dòng phía trên (xem MAILS trong mails.ts). Từ dòng dưới trở đi mới tính vào thư kế tiếp. =====
+  "Quái 7 sao và 8 sao chỉ lên sân bằng cách triệu hồi riêng của nó hoặc dung hợp. Hoán đổi, Vua sương mù và Mượn xác hoàn hồn không đưa được chúng lên sân.",
 ];
 
 function remarkOf(notes: string[]) {
