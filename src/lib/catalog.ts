@@ -1015,6 +1015,19 @@ export const MONSTERS: MonsterCard[] = [
     "since": "2026-12-14"
   },
   {
+    "id": "nu-phu-thuy-bong-dem",
+    "name": "Nữ Phù Thuỷ Bóng Đêm",
+    "stars": 4,
+    "gems": 0,
+    "skill": "__**Hắc thuật sư tập sự**__\nMỗi khi đến lượt của bạn, tiêu hao 1 mana, để chọn 1 trong 3 lá phép của phù thủy hắc thuật, lấy lên tay.\n\n__**Ấn chú hắc thuật**__\nMỗi khi đồng minh kích hoạt skill 3 lần, tạo ấn chú hắc thuật lên kẻ địch mạnh nhất.\nTấn công ấn chú bằng phép hắc thuật sẽ gây 160% sát thương.\n\n__**Quả cầu bóng đêm**__\nTiêu hao 0 mana để gây 3 sát thương phép lên 1 kẻ địch, 50% sát thương quái thú gánh chịu sẽ ảnh hưởng lên người chơi.\n\n__**Học trò**__\nKhi có phù thủy áo đen trên sân, ta bắt chước lại hành động của ông ấy.\nLưu ý: Tạo lại ấn chú khác khi ông ấy tạo ấn chú, thi triển quả cầu bóng tối trên 1 mục tiêu có ấn khác, khi ông ta thi triển cùng kỹ năng này.",
+    "atk": 1,
+    "def": 0,
+    "mdef": 2,
+    "hp": 5,
+    "art": "nu-phu-thuy-bong-dem",
+    "since": "2026-12-14"
+  },
+  {
     "id": "ve-binh-khien-lon",
     "name": "Vệ binh khiên lớn",
     "stars": 2,
