@@ -754,7 +754,7 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Phù Thuỷ Áo Đen",
     "stars": 6,
     "gems": 0,
-    "skill": "__**Hắc pháp sư**__\nKhi được triệu hồi, tạo ra 2 lá phép của hắc pháp sư ngẫu nhiên trên tay, sẽ đổi lại ngẫu nhiên hoặc trao lại 2 lá khác sau 2 lượt.\nMỗi khi người chơi dùng phép sẽ tạo ấn chú hắc thuật lên quái mạnh nhất phe địch. (Những ấn chú tiếp theo sẽ khắc lên những quái còn lại)\nQuái có ấn dính sát thương phép bóng tối thì gánh thêm 60% sát thương, và huỷ ấn.\n\n__**Quả cầu bóng tối**__\nTiêu hao 0 mana, gây 5 sát thương phép lên 1 mục tiêu. Nếu bị kháng phép chặn hết thì thủ phép của quái đó về 0 trong 5 lượt. Sát thương vào quái thì chủ của nó chịu tương tự.\n\n__**Nghi thức**__\nHiến tế 2 quái 1–2★ ở sân hoặc tay (ít nhất 1 quái 1★). Phù Thuỷ Áo Đen rời sân và được thay bằng lá Vùng hỗn mang. Đếm từ 6 về 0 theo lượt.\n- Khi đối phương triệu hồi, hoặc sau đòn của quái đầu tiên, có thể hiến tế quái 1–2★ để dùng Liên hoàn hắc thuật lên 1 quái địch lúc vào sân.\n- Hết số thì triệu hồi Nhà ảo thuật hỗn mang, và Vùng hỗn mang mất.",
+    "skill": "__**Hắc pháp sư**__\nKhi được triệu hồi, chọn 2 lá phép của hắc pháp sư lên tay, sẽ đổi lại hoặc trao lại 2 lá khác sau 2 lượt.\nMỗi khi người chơi dùng phép sẽ tạo ấn chú hắc thuật lên quái mạnh nhất phe địch. (Những ấn chú tiếp theo sẽ khắc lên những quái còn lại)\nQuái có ấn dính sát thương phép bóng tối thì gánh thêm 60% sát thương, và huỷ ấn.\nLưu ý: mỗi lá được chọn 1 trong 3.\n\n__**Quả cầu bóng tối**__\nTiêu hao 0 mana, gây 5 sát thương phép lên 1 mục tiêu. Nếu bị kháng phép chặn hết thì thủ phép của quái đó về 0 trong 5 lượt. Sát thương vào quái thì chủ của nó chịu tương tự.\n\n__**Nghi thức**__\nHiến tế 2 quái 1–2★ ở sân hoặc tay (ít nhất 1 quái 1★). Phù Thuỷ Áo Đen rời sân và được thay bằng lá Vùng hỗn mang. Đếm từ 6 về 0 theo lượt.\n- Khi đối phương triệu hồi, hoặc sau đòn của quái đầu tiên, có thể hiến tế quái 1–2★ để dùng Liên hoàn hắc thuật lên 1 quái địch lúc vào sân.\n- Hết số thì triệu hồi Nhà ảo thuật hỗn mang, và Vùng hỗn mang mất.",
     "atk": 2,
     "def": 1,
     "mdef": 2,
@@ -1015,6 +1015,19 @@ export const MONSTERS: MonsterCard[] = [
     "since": "2026-12-14"
   },
   {
+    "id": "nu-phu-thuy-bong-dem",
+    "name": "Nữ Phù Thuỷ Bóng Đêm",
+    "stars": 4,
+    "gems": 0,
+    "skill": "__**Hắc thuật sư tập sự**__\nMỗi khi đến lượt của bạn, tiêu hao 1 mana, để chọn 1 trong 3 lá phép của phù thủy hắc thuật, lấy lên tay.\n\n__**Ấn chú hắc thuật**__\nMỗi khi đồng minh kích hoạt skill 3 lần, tạo ấn chú hắc thuật lên kẻ địch mạnh nhất.\nTấn công ấn chú bằng phép hắc thuật sẽ gây 160% sát thương.\n\n__**Quả cầu bóng đêm**__\nTiêu hao 0 mana để gây 3 sát thương phép lên 1 kẻ địch, 50% sát thương quái thú gánh chịu sẽ ảnh hưởng lên người chơi.\n\n__**Học trò**__\nKhi có phù thủy áo đen trên sân, ta bắt chước lại hành động của ông ấy.\nLưu ý: Tạo lại ấn chú khác khi ông ấy tạo ấn chú, thi triển quả cầu bóng tối trên 1 mục tiêu có ấn khác, khi ông ta thi triển cùng kỹ năng này.",
+    "atk": 1,
+    "def": 0,
+    "mdef": 2,
+    "hp": 5,
+    "art": "nu-phu-thuy-bong-dem",
+    "since": "2026-12-14"
+  },
+  {
     "id": "ve-binh-khien-lon",
     "name": "Vệ binh khiên lớn",
     "stars": 2,
@@ -1026,6 +1039,19 @@ export const MONSTERS: MonsterCard[] = [
     "hp": 6,
     "art": "ve-binh-khien-lon",
     "since": "2026-12-14"
+  },
+  {
+    "id": "kiem-si-diet-rong",
+    "name": "Kiếm sĩ diệt rồng",
+    "stars": 6,
+    "gems": 1,
+    "skill": "__**Rút kiếm**__\nNgay trước khi ra đòn, ta được hồi 3 máu và tăng 4 công.\n\n__**Diệt rồng**__\nKhi mục tiêu là rồng, ta có quyền cướp lượt để trả đòn trước, và nhân đôi hiệu ứng của Rút kiếm.",
+    "atk": 3,
+    "def": 2,
+    "mdef": 1,
+    "hp": 7,
+    "art": "kiem-si-diet-rong",
+    "since": "2026-12-15"
   },
   {
     "id": "chien-binh-nam-cham-alpha",

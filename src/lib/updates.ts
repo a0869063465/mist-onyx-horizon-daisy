@@ -1469,6 +1469,11 @@ export const PENDING_NOTES: string[] = [
   "Thêm quái thú Ác quỷ Gilfer (4 sao, 1 mana, 3 công, 3 thủ, 3 thủ phép, 5 máu) với nội tại Quỷ ám: khi bị tiêu diệt, chọn 1 kẻ địch và ám vĩnh viễn kẻ đó. Cuối mỗi lượt, sát thương kẻ bị ám gây ra giảm thêm 1. Nếu ở lượt của đối thủ mà kẻ bị ám không gây được bất kỳ sát thương nào, nó bị tiêu diệt.",
   "Lá phép mới Ma thuật đa chiều: dùng ở lượt của bạn để rút 1 lá phù thủy yếu nhất trong bộ bài lên tay (lá ở lại tay). Khi phù thủy đó bị đối thủ nhắm đến, dùng lá lần nữa, hiến tế 1 quái thú khác để huỷ đòn, tiêu diệt quái thú tấn công và rút phù thủy mạnh nhất trong bộ bài lên tay, giảm 1 sao.",
   "Phép hay skill giảm sao triệu hồi giờ hiện đúng số sao đã giảm trên lá ở tay, không chỉ với Triệu hồi ác ma.",
+  "Quả cầu bóng tối của Phù Thuỷ Áo Đen: chủ của quái trúng đòn giờ chịu đúng số sát thương quái gánh sau khi trừ thủ phép.",
+  "Thêm quái thú Nữ Phù Thuỷ Bóng Đêm (4 sao, 0 mana, 1 công, 0 thủ, 2 thủ phép, 5 máu): Hắc thuật sư tập sự cho chọn 1 trong 3 lá phép hắc thuật lên tay mỗi lượt, Ấn chú hắc thuật khắc ấn lên kẻ địch mạnh nhất sau mỗi 3 lần đồng minh kích hoạt skill, Quả cầu bóng đêm 0 mana, và Học trò bắt chước hành động của Phù Thuỷ Áo Đen.",
+  "Phù Thuỷ Áo Đen: Hắc pháp sư không còn tạo lá phép ngẫu nhiên. Khi được triệu hồi, và mỗi lần đổi hay trao lại lá, bạn chọn từng lá trong 3 lá phép hắc thuật.",
+  "Hồ sơ của bạn có nút sao chép: bấm để chép 3 ván Vs Máy gần nhất thành chữ, mỗi dòng đánh số theo thứ tự xảy ra.",
+  "Thêm quái Kiếm sĩ diệt rồng (6 sao, 1 mana, công 3, thủ 2, thủ phép 1, máu 7). Mỗi lần ra đòn nó hồi 3 máu và +4 công cho đòn đó. Gặp rồng thì nhân đôi hiệu ứng Rút kiếm. Nó đánh rồng thì rồng không Trả đòn được, rồng tấn công nó, kể cả bằng skill, thì nó được Trả đòn trước.",
 ];
 
 function remarkOf(notes: string[]) {
