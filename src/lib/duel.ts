@@ -15868,7 +15868,8 @@ export function aiAnswerAsk(state: Duel): Duel | null {
   if (state.tradeAsk && state.tradeAsk.picks[1] == null) return withLive(answerTrade(state, 1, hexVictim(state.players[0])));
   if (state.fogAsk?.side === 1) return withLive(answerFog(state, null));
   // Chiến binh nam châm (chủ game 14/12): máy chưa biết chọn, tạm chọn ngẫu nhiên.
-  if (state.magnetAsk?.[0]?.side === 1) return withLive(answerMagnet(state, null));
+  // Chỉ trả lời khi câu hỏi đang mở (không còn đòn/chuỗi chờ), kẻo máy "trả lời" mà trận không nhúc nhích (chủ game 15/12).
+  if (magnetPicking(state)?.side === 1) return withLive(answerMagnet(state, null));
   if (state.birdAsk && state.players[1].field.some((mon) => mon?.uid === state.birdAsk?.uid)) return withLive(evolveBird(state, "nu-chua-dieu-nhan"));
   if (state.rhinoAsk?.side === 1) return withLive(answerRhino(state));
   if (state.clockAsk?.side === 1) return withLive(chooseClock(state, CLOCK_FIERCE));
