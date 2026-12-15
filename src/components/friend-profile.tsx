@@ -16,6 +16,7 @@ import { DeckDrawer, type SummarySeat } from "@/components/game/match-summary";
 import { CardMonsterSheet, SpellSheet } from "@/components/game/card-sheets";
 import { cardName } from "@/lib/collection";
 import { errorText, logSync, syncEntries } from "@/lib/sync-log";
+import { recentMatchesText } from "@/lib/match-text";
 import { collectionStat, collectionOwned } from "@/lib/collection";
 import { ownedIds } from "@/lib/shop";
 import { shareable } from "@/lib/profile";
@@ -133,6 +134,32 @@ export function FriendProfile({ friend, onClose }: { friend: string; onClose: ()
   }
 
   const own = friend === playerId() && Boolean(savedAccount()?.displayName);
+  // Nút copy ván Vs Máy gần nhất (chủ game 14/12): chỉ hồ sơ của mình.
+  const mine = friend === playerId();
+  const [copyNote, setCopyNote] = useState("");
+  async function copyMatches() {
+    const text = await recentMatchesText(3);
+    if (!text) {
+      setCopyNote(tr("Chưa có ván Vs Máy nào được lưu."));
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const area = document.createElement("textarea");
+      area.value = text;
+      document.body.appendChild(area);
+      area.select();
+      const done = document.execCommand("copy");
+      area.remove();
+      if (!done) {
+        setCopyNote(tr("Không sao chép được."));
+        return;
+      }
+    }
+    setCopyNote(tr("Đã sao chép 3 ván gần nhất."));
+    window.setTimeout(() => setCopyNote(""), 2400);
+  }
   async function changeAvatar(name: string) {
     const account = savedAccount();
     if (!account?.displayName || changeBusy) return;
@@ -192,7 +219,15 @@ export function FriendProfile({ friend, onClose }: { friend: string; onClose: ()
             </select>
           </label>
         ) : null}
+        {mine ? (
+          <button type="button" className="fp-copy" aria-label={tr("Sao chép ván Vs Máy gần nhất")} onClick={() => void copyMatches()}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z" />
+            </svg>
+          </button>
+        ) : null}
       </header>
+      {copyNote ? <p className="fp-change-note" role="status">{copyNote}</p> : null}
       <section className="fp-top">
         <span className="fp-face">
           <span className="fp-pic" style={face ? { backgroundImage: `url(${face})` } : undefined} />

@@ -111,7 +111,9 @@ test("Nhà ảo thuật bị Huỷ diệt: mọi Ngàn đao trên tay bị xé n
   assert.equal(done.players[0].hand.includes(K), false);
   assert.ok(done.players[0].hand.includes("vong-xoay-bao-ho"));
   assert.ok(done.players[0].spent.filter((id) => id === K).length >= 2);
-  assert.ok(done.discard?.drops.length >= 2 && done.discard.drops.every((d) => d.card === K && d.side === 0));
+  // Lá Hắc pháp sư tạo ngẫu nhiên (Hắc thuật công kích) cũng bị xé cùng lúc: chỉ xét phần Ngàn đao.
+  const knives = done.discard?.drops.filter((d) => d.card === K) ?? [];
+  assert.ok(knives.length >= 2 && knives.every((d) => d.side === 0));
 });
 
 test("Nhà ảo thuật bị Tẩy não sang sân đối thủ: Ngàn đao bị xé", () => {

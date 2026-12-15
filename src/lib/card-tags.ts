@@ -114,6 +114,30 @@ TAGGED_SKILLS["Rồng dơi quỷ"] = {
     ],
   },
 };
+TAGGED_SKILLS["Nữ Phù Thuỷ Bóng Đêm"] = {
+  "Hắc thuật sư tập sự": {
+    lines: [
+      "{turn|Mỗi khi} đến {turn|lượt của bạn}, {act|tiêu hao} {mana|1 mana}, để {act|chọn} 1 trong 3 {spell|lá phép} của {mon|phù thủy hắc thuật}, lấy {place|lên tay}.",
+    ],
+  },
+  "Ấn chú hắc thuật": {
+    lines: [
+      "{turn|Mỗi khi} {ally|đồng minh} {act|kích hoạt} {skill|skill} {turn|3 lần}, {act|tạo} {spell|ấn chú hắc thuật} lên {foe|kẻ địch mạnh nhất}.",
+      "{atk|Tấn công} {spell|ấn chú} bằng {spell|phép hắc thuật} sẽ gây {skill|160% sát thương}.",
+    ],
+  },
+  "Quả cầu bóng đêm": {
+    lines: [
+      "{act|Tiêu hao} {mana|0 mana} để {skill|gây 3 sát thương phép} lên {foe|1 kẻ địch}, {act|50% sát thương} {mon|quái thú} {act|gánh chịu} sẽ ảnh hưởng lên {ally|người chơi}.",
+    ],
+  },
+  "Học trò": {
+    lines: [
+      "Khi có {mon|phù thủy áo đen} trên {place|sân}, ta {act|bắt chước} lại hành động của ông ấy.",
+    ],
+    notes: ["{act|Tạo lại} {spell|ấn chú} khác khi ông ấy tạo ấn chú, {act|thi triển} {spell|quả cầu bóng tối} trên 1 mục tiêu có ấn khác, khi ông ta thi triển cùng kỹ năng này."],
+  },
+};
 TAGGED_SKILLS["Phù Thuỷ Áo Đen"] = {
   "Hắc pháp sư": {
     lines: [

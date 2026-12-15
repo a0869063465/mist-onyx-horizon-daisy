@@ -1471,6 +1471,8 @@ export const PENDING_NOTES: string[] = [
   "Quả cầu bóng tối của Phù Thuỷ Áo Đen: chủ của quái trúng đòn giờ chịu đúng số sát thương quái gánh sau khi trừ thủ phép.",
   "Thêm quái thú Nữ Phù Thuỷ Bóng Đêm (4 sao, 0 mana, 1 công, 0 thủ, 2 thủ phép, 5 máu): Hắc thuật sư tập sự cho chọn 1 trong 3 lá phép hắc thuật lên tay mỗi lượt, Ấn chú hắc thuật khắc ấn lên kẻ địch mạnh nhất sau mỗi 3 lần đồng minh kích hoạt skill, Quả cầu bóng đêm 0 mana, và Học trò bắt chước hành động của Phù Thuỷ Áo Đen.",
   "Phù Thuỷ Áo Đen: Hắc pháp sư không còn tạo lá phép ngẫu nhiên. Khi được triệu hồi, và mỗi lần đổi hay trao lại lá, bạn chọn từng lá trong 3 lá phép hắc thuật.",
+  "Hồ sơ của bạn có nút sao chép: bấm để chép 3 ván Vs Máy gần nhất thành chữ, mỗi dòng đánh số theo thứ tự xảy ra.",
+  "Thêm quái Kiếm sĩ diệt rồng (6 sao, 1 mana, công 3, thủ 2, thủ phép 1, máu 7). Mỗi lần ra đòn nó hồi 3 máu và +4 công cho đòn đó. Gặp rồng thì nhân đôi hiệu ứng Rút kiếm. Nó đánh rồng thì rồng không Trả đòn được, rồng tấn công nó, kể cả bằng skill, thì nó được Trả đòn trước.",
 ];
 
 function remarkOf(notes: string[]) {
