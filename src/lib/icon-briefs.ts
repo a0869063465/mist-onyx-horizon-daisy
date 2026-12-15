@@ -166,6 +166,15 @@ function lines(at: SkillAt): string[] {
         : name === "Tích điện"
           ? ["Mỗi lượt tăng 1 công, quái đánh tay vào nó bị giật điện phép", "Đủ 5 công thì phóng 5 sát thương phép khắp quái địch"]
           : [];
+    // Cự thần binh Obelisk: Claude viết, CHỜ chủ game duyệt (15/12).
+    case "cu-than-binh-obelisk":
+      return name === "Ảo thần"
+        ? ["Phép sát thương và mọi đòn tiêu diệt đều vô hiệu trước ta", "Cuối mỗi lượt, skill và hiệu ứng bất lợi trên ta biến mất", "Khi tấn công, vô hiệu hoá skill bị động của quái mục tiêu"]
+        : name === "Cú đấm hủy diệt của thần"
+          ? ["Hiến tế 1 quái thú đồng minh", "Đòn đánh tay kế xuyên chặn và gây sát thương chuẩn bằng 200% công"]
+          : name === "Nguồn năng lượng linh hồn tối đa"
+            ? ["Hiến tế 2 quái thú đồng minh", "Đòn đánh tay kế đi đến toàn bộ quái thú địch trên sân"]
+            : [];
     // Dòng tóm tắt Chimera: Claude viết, CHỜ duyệt (15/12).
     case "chimera":
       return name === "Hỗn thú"

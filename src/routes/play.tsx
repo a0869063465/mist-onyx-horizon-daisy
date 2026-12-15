@@ -232,6 +232,12 @@ import {
   DARK_MAGE,
   NIGHT_WITCH,
   nightTutorReady,
+  OBELISK,
+  GOD_PUNCH_SKILL,
+  GOD_WAVE_SKILL,
+  godOffers,
+  godOfferNeed,
+  godSkillBlock,
   startNightTutor,
   answerNightTutor,
   answerMage,
@@ -1176,7 +1182,11 @@ function attackLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x
     // Đòn bị huỷ giữa chừng không ghi dòng thông báo (`fx` đứng yên) nên vẫn không chiếu.
     if (!hurt && !forced && (next.fx === prev.fx || stillAiming)) return null;
     const box = SLOT_BOX[screenSide(where.side, viewer)][where.index];
-    const target = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
+    // Nguồn năng lượng linh hồn tối đa (chủ game 15/12): Obelisk lao vào GIỮA bàn, xung kích lan ra toàn quái địch, không lao vào 1 quái.
+    const middle = attacker.cardId === OBELISK && attacker.godWave
+      ? { x: 50, y: (SLOT_BOX[0].reduce((sum, b) => sum + b.y + b.h / 2, 0) / SLOT_BOX[0].length + SLOT_BOX[1].reduce((sum, b) => sum + b.y + b.h / 2, 0) / SLOT_BOX[1].length) / 2 }
+      : null;
+    const target = middle ?? { x: box.x + box.w / 2, y: box.y + box.h / 2 };
     const at = { x: from.x + (target.x - from.x) * 0.8, y: from.y + (target.y - from.y) * 0.8 };
     // The way the blow travels on the screen (the board is taller than wide), for the sparks and the speed trail.
     const ang = Math.atan2((target.y - from.y) / boardAspect(), target.x - from.x);
@@ -2506,6 +2516,7 @@ function PlayPage() {
   useEffect(() => setPickStage("menu"), [handPick]);
   const lastTap = useRef<{ pile: "reserve" | "spell"; index: number; at: number } | null>(null);
   // `slot` null: chosen from the Hiến tế button, the row arrows choose where it lands; a drop on a slot keeps that slot.
+  const [godAsk, setGodAsk] = useState<{ uid: string; index: number; picks: string[] } | null>(null);
   const [vowAsk, setVowAsk] = useState<{ index: number; slot: Slot | null; picks: string[]; stage?: boolean } | null>(null);
   // Tay bài theo video (chủ game 13/11; Hướng dẫn giữ cách cũ): bấm lá = nhấc lá + bảng ngắn (`peekAt` = kỹ năng đang xem,
   // bấm lại lá thì sang kỹ năng kế, hết thì về đầu); kéo lá quái ra = `stage` (lá to giữa sân + lựa chọn); lá vừa rút hiện
@@ -8103,6 +8114,11 @@ function PlayPage() {
         setAim(null);
         setChaosAsk({ uid: id });
       },
+      onGod: (id, index) => {
+        if (dry) return;
+        setAim(null);
+        setGodAsk({ uid: id, index, picks: [] });
+      },
       onUncap: (id) => {
         if (dry) return;
         setAim(null);
@@ -11207,6 +11223,67 @@ function PlayPage() {
             ]}
           />
         ) : null}
+        {godAsk && mine && duel.turn === viewer ? (() => {
+          const need = godOfferNeed(godAsk.index);
+          const legal = godOffers(duel, viewer, godAsk.uid);
+          const close = () => setGodAsk(null);
+          const ready = godAsk.picks.length === need && !godSkillBlock(duel, godAsk.uid, godAsk.index);
+          const name = chipLabel(OBELISK, godAsk.index === GOD_WAVE_SKILL ? "wave" : "punch");
+          return (
+            <div className="msheet-back is-vow" onClick={(event) => event.target === event.currentTarget && close()}>
+              <GlyphDefs />
+              <div className="vow3d" role="dialog">
+                <p className="vow3d-title">
+                  <CopyText text={`Hãy chọn quái thú mà bạn muốn **Hiến tế** cho **${name}**.\nCần chọn **${need}**`} />
+                </p>
+                <div className="vow3d-list">
+                  {you.field.map((mon) => {
+                    if (!mon || !legal.includes(mon.uid)) return null;
+                    const on = godAsk.picks.includes(mon.uid);
+                    return (
+                      <button
+                        key={mon.uid}
+                        type="button"
+                        className={`vow3d-pick${on ? " on" : ""}`}
+                        onClick={() =>
+                          setGodAsk((current) => {
+                            if (!current) return current;
+                            if (current.picks.includes(mon.uid)) return { ...current, picks: current.picks.filter((uid) => uid !== mon.uid) };
+                            const picks = current.picks.length >= need ? [...current.picks.slice(1), mon.uid] : [...current.picks, mon.uid];
+                            return { ...current, picks };
+                          })
+                        }
+                      >
+                        <SheetCard mon={mon} allies={you.field} layout={fieldLayout} />
+                        <span className="vow3d-name">{tr(fieldName(mon))}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="vow3d-actions">
+                  {ready ? (
+                    <ActionButton
+                      mini
+                      action={{
+                        key: "god",
+                        label: "Hiến tế",
+                        tone: "red",
+                        cost: godAsk.index === GOD_PUNCH_SKILL ? 1 : 0,
+                        onPress: () => {
+                          apply(useSkill(duel, godAsk.uid, null, godAsk.index, false, godAsk.picks.join(",")));
+                          close();
+                        },
+                      }}
+                    />
+                  ) : null}
+                  <button type="button" className="vow3d-no" onClick={close}>
+                    {tr("Không")}
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })() : null}
         {vowAsk && mine ? (() => {
           const held = you.reserve[vowAsk.index];
           const cap = vowCap(held?.id ?? "", held?.saved?.level ?? 1);
@@ -12888,6 +12965,10 @@ function PlayPage() {
               setAim(null);
               setChaosAsk({ uid });
             }}
+            onGod={(uid, index) => {
+              setAim(null);
+              setGodAsk({ uid, index, picks: [] });
+            }}
             onUncap={(uid) => {
               setAim(null);
               // Mũ trống: Huỷ mũ ngay, không chọn hàng. Quái trong mũ: Nhảy ra, chọn hàng như triệu hồi.
@@ -13550,6 +13631,7 @@ type UnitRowsArgs = {
   onRebirth?: (uid: string) => void;
   onSangan?: (uid: string) => void;
   onChaos?: (uid: string) => void;
+  onGod?: (uid: string, index: number) => void;
   onUncap?: (uid: string) => void;
   setAim: (aim: Aim | null) => void;
   apply: (next: Duel) => void;
@@ -13558,7 +13640,7 @@ type UnitRowsArgs = {
 };
 
 /** The buttons a monster on the field shows when tapped (the same list a drag onto a target filters). */
-function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onBless, onChronoFlow, onLure, onRebirth, onSangan, onChaos, onUncap, setAim, apply, onBlock }: UnitRowsArgs): { rows: UnitRow[]; box: { x: number; y: number; w: number; h: number }; soloRed: boolean } | null {
+function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onBless, onChronoFlow, onLure, onRebirth, onSangan, onChaos, onGod, onUncap, setAim, apply, onBlock }: UnitRowsArgs): { rows: UnitRow[]; box: { x: number; y: number; w: number; h: number }; soloRed: boolean } | null {
   const side = (duel.players[0].field.some((unit) => unit?.uid === uid) ? 0 : 1) as Side;
   const mon = duel.players[side].field.find((unit) => unit?.uid === uid) ?? null;
   const card = mon ? monsterCard(mon.cardId) : undefined;
@@ -13631,6 +13713,11 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
   // Hắc thuật sư tập sự (Nữ Phù Thuỷ Bóng Đêm, chủ game 14/12): kích hoạt không tính hành động, vẫn dùng được khi đã xám.
   if (attackable && !riposte && !mon.copy && card.id === NIGHT_WITCH && nightTutorReady(duel, uid)) {
     y.push({ key: "tutor", label: chipLabel(card.id, "tutor"), go: () => apply(startNightTutor(duel, uid)) });
+  }
+  // Cự thần binh Obelisk (chủ game 15/12): hai chiêu chuẩn bị, hiến tế quái rồi đòn đánh tay kế kích hoạt; sáng theo godSkillBlock.
+  if (attackable && !riposte && !mon.copy && card.id === OBELISK && onGod) {
+    if (!godSkillBlock(duel, uid, GOD_PUNCH_SKILL)) y.push({ key: "punch", label: chipLabel(card.id, "punch"), go: () => onGod(uid, GOD_PUNCH_SKILL) });
+    if (!godSkillBlock(duel, uid, GOD_WAVE_SKILL)) y.push({ key: "wave", label: chipLabel(card.id, "wave"), go: () => onGod(uid, GOD_WAVE_SKILL) });
   }
   if (attackable && !noSkill && card.id === "ky-si-bong-toi" && afford(0)) {
     y.push({ key: "vow", label: chipLabel(card.id, "vow"), go: () => apply(offerVow(duel, uid)) });
@@ -13826,6 +13913,7 @@ function UnitChips({
   onRebirth,
   onSangan,
   onChaos,
+  onGod,
   onUncap,
   onSlide,
   setAim,
@@ -13846,6 +13934,7 @@ function UnitChips({
   onRebirth?: (uid: string) => void;
   onSangan?: (uid: string) => void;
   onChaos?: (uid: string) => void;
+  onGod?: (uid: string, index: number) => void;
   onUncap?: (uid: string) => void;
   /** Ấn giữ rồi trượt (chủ game 31/10): a button that picks a target starts a slide to it. */
   onSlide?: (slide: ChipSlide, go: () => void, event: ReactPointerEvent<HTMLButtonElement>) => void;
@@ -13855,7 +13944,7 @@ function UnitChips({
   onAsk?: (uid: string, row: UnitRow) => void;
   onBlock?: () => void;
 }) {
-  const built = unitRows({ duel, uid, viewer, attackable, riposte, blessOn, onBless, onChronoFlow, onLure, onRebirth, onSangan, onChaos, onUncap, setAim, apply, onBlock });
+  const built = unitRows({ duel, uid, viewer, attackable, riposte, blessOn, onBless, onChronoFlow, onLure, onRebirth, onSangan, onChaos, onGod, onUncap, setAim, apply, onBlock });
   if (!built) return null;
   return <UnitActs rows={built.rows} box={built.box} soloRed={built.soloRed} riposte={riposte} rite={riposte && duel.rites?.strike === uid} free={Boolean(riposte && duel.counterAsk?.free)} onSlide={onSlide} onAsk={onAsk ? (row) => onAsk(uid, row) : undefined} />;
 }

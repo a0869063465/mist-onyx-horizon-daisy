@@ -26,6 +26,7 @@ export const DISARM_PASSIVES: Record<string, { status: DisarmStatus; note?: stri
   "vua-huyen-thu-gazelle": { status: "chan", note: "Băng rừng: né đòn bỏ qua khi bị giải giới (gazelleReady có !passiveOff)" },
   "ac-quy-gilfer": { status: "chan", note: "Quỷ ám: giải giới lúc chết thì không ám; ám đã gắn vẫn chạy" },
   "ve-binh-khien-lon": { status: "chan", note: "Che chắn: giải giới (passiveOff) thì chặn như quái thường (tốn hành động, không mất phòng ngự); hồi 2 phòng ngự cuối lượt vẫn chạy nếu còn phần đã mất" },
+  "cu-than-binh-obelisk": { status: "chan", note: "Ảo thần (miễn nhiễm phép, dọn bất lợi, tắt bị động mục tiêu) và Xuyên chặn tắt khi giải giới (godOn dùng numb); Cú đấm và Nguồn năng lượng bị chặn như skill bấm" },
   "chien-binh-nam-cham-alpha": { status: "chan", note: "Điện lưu: giải giới tắt +thủ và phản đòn; Hút/Đẩy chỉ chạy lúc triệu hồi hoặc bấm" },
   "chien-binh-nam-cham-beta": { status: "chan", note: "Điện lưu là nội tại: giải giới tắt stack và +công; Tích trữ điện vẫn chạy khi rời sân" },
   "kiem-si-diet-rong": { status: "chan", note: "Rút kiếm + Diệt rồng: giải giới (numb) thì không hồi máu, không +công, không cướp lượt (cả khi rồng dùng skill nhắm nó); rồng được Trả đòn như thường" },

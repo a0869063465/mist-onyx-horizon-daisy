@@ -57,6 +57,7 @@ export const BALANCE_BASE: Record<string, Snap> = {
   "chimera": {"kind":"monster","name":"Chimera","stars":4,"mana":0,"atk":2,"def":4,"mdef":4,"hp":6},
   "nu-phu-thuy-bong-dem": {"kind":"monster","name":"Nữ Phù Thuỷ Bóng Đêm","stars":4,"mana":0,"atk":1,"def":0,"mdef":2,"hp":5},
   "ac-quy-gilfer": {"kind":"monster","name":"Ác quỷ Gilfer","stars":4,"mana":1,"atk":3,"def":3,"mdef":3,"hp":5},
+  "cu-than-binh-obelisk": {"kind":"monster","name":"Cự thần binh Obelisk","stars":8,"mana":0,"atk":6,"def":2,"mdef":2,"hp":6},
   "kiem-si-diet-rong": {"kind":"monster","name":"Kiếm sĩ diệt rồng","stars":6,"mana":1,"atk":3,"def":2,"mdef":1,"hp":7},
   "ve-binh-khien-lon": {"kind":"monster","name":"Vệ binh khiên lớn","stars":2,"mana":2,"atk":0,"def":4,"mdef":4,"hp":6},
   "soi-con": {"kind":"monster","name":"Sói con","stars":1,"mana":0,"atk":1,"def":0,"mdef":0,"hp":1},

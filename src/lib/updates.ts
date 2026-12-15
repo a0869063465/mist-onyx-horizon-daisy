@@ -1474,6 +1474,7 @@ export const PENDING_NOTES: string[] = [
   "Phù Thuỷ Áo Đen: Hắc pháp sư không còn tạo lá phép ngẫu nhiên. Khi được triệu hồi, và mỗi lần đổi hay trao lại lá, bạn chọn từng lá trong 3 lá phép hắc thuật.",
   "Hồ sơ của bạn có nút sao chép: bấm để chép 3 ván Vs Máy gần nhất thành chữ, mỗi dòng đánh số theo thứ tự xảy ra.",
   "Thêm quái Kiếm sĩ diệt rồng (6 sao, 1 mana, công 3, thủ 2, thủ phép 1, máu 7). Mỗi lần ra đòn nó hồi 3 máu và +4 công cho đòn đó. Gặp rồng thì nhân đôi hiệu ứng Rút kiếm. Nó đánh rồng thì rồng không Trả đòn được, rồng tấn công nó, kể cả bằng skill, thì nó được Trả đòn trước.",
+  "Thêm quái thú Cự thần binh Obelisk (8 sao, 0 mana, công 6, thủ 2, thủ phép 2, máu 6): cần hiến tế 4 quái thú để triệu hồi, phép sát thương và mọi đòn tiêu diệt vô hiệu trước nó, xuyên chặn, bất lợi trên nó biến mất mỗi cuối lượt. Hiến tế quái thú để nạp Cú đấm hủy diệt của thần (sát thương chuẩn bằng 200% công) hoặc Nguồn năng lượng linh hồn tối đa (đòn đánh tay đi đến toàn bộ quái thú địch).",
   "Thêm quái mới Berfomet (2 sao, 1 mana): mỗi lần bị đánh, phần thủ hoặc thủ phép chặn được đòn chuyển thành công cho đòn đánh kế, chết trước khi kịp đánh thì ra đòn cuối cùng lên quái địch mạnh nhất.",
   "Berfomet không còn trả đòn như các quái thú khác, chỉ ra đòn khi tự tấn công; công tích được nhờ Cuồng nộ giữ đến đòn tấn công đó.",
   "Thêm quái dung hợp mới Chimera (4 sao): ghép từ Vua huyễn thú Gazelle và Berfomet, tấn công thì dồn toàn bộ phòng ngự thành công, kèm Cuồng nộ của Berfomet.",

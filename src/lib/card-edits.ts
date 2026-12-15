@@ -57,6 +57,10 @@ export const MONSTER_CHIPS: Record<string, ChipDef[]> = {
   "nang-va-gio": [{ key: "sun", label: "Nắng ấm lên", tone: "y" }],
   "than-gio": [{ key: "wind", label: "Nổi gió", tone: "y" }],
   "vua-suong-mu": [{ key: "fog", label: "Phủ sương mù", tone: "y" }],
+  "cu-than-binh-obelisk": [
+    { key: "punch", label: "Cú đấm hủy diệt của thần", tone: "y" },
+    { key: "wave", label: "Nguồn năng lượng linh hồn tối đa", tone: "y" },
+  ],
   "nu-phu-thuy-bong-dem": [
     { key: "orb", label: "Quả cầu bóng đêm", tone: "y" },
     { key: "tutor", label: "Hắc thuật sư tập sự", tone: "y" },
