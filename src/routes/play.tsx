@@ -235,6 +235,7 @@ import {
   nightTutorReady,
   startNightTutor,
   answerNightTutor,
+  answerMage,
   answerFairy,
   swordAskLine,
   answerSword,
@@ -3454,7 +3455,7 @@ function PlayPage() {
     const aiParley = Boolean(duel.parley && duel.step === "main" && parleyPicker(duel) === 1);
     // Harpie Lady (Giảo hoạt, tiến hoá): máy trả lời câu của nó; câu của người chơi thì máy chờ.
     const birdSide = duel.birdAsk ? (duel.birdAsk.side ?? (duel.players[1].field.some((mon) => mon?.uid === duel.birdAsk?.uid) ? 1 : 0)) : null;
-    const askSide = sanganPicking(duel)?.side ?? duel.trimAsk?.[0]?.side ?? duel.wileAsk?.[0]?.side ?? duel.dragonAsk?.[0]?.side ?? duel.rescueAsk?.[0]?.side ?? duel.hauntAsk?.[0]?.side ?? duel.hexAsk?.side ?? duel.tutorAsk?.side ?? (duel.tradeAsk && duel.tradeAsk.picks[viewer] == null ? viewer : null) ?? duel.fogAsk?.side ?? duel.magnetAsk?.[0]?.side ?? duel.borrowAsk?.side ?? birdSide ?? duel.rhinoAsk?.side ?? null;
+    const askSide = sanganPicking(duel)?.side ?? duel.trimAsk?.[0]?.side ?? duel.wileAsk?.[0]?.side ?? duel.dragonAsk?.[0]?.side ?? duel.rescueAsk?.[0]?.side ?? duel.hauntAsk?.[0]?.side ?? duel.hexAsk?.side ?? duel.tutorAsk?.side ?? duel.mageAsk?.side ?? (duel.tradeAsk && duel.tradeAsk.picks[viewer] == null ? viewer : null) ?? duel.fogAsk?.side ?? duel.magnetAsk?.[0]?.side ?? duel.borrowAsk?.side ?? birdSide ?? duel.rhinoAsk?.side ?? null;
     if (askSide === 0) return;
     const aiAsk = askSide === 1;
     if (!aiResponds && !aiMain && !aiParley && !aiAsk) return;
@@ -10470,6 +10471,19 @@ function PlayPage() {
           onHold={(pick) => setInspect({ pile: "env", id: pick })}
           onConfirm={(pick) => apply(answerNightTutor(duel, pick))}
           onTimeout={() => apply(answerNightTutor(duel, null))}
+        />
+      ) : null}
+      {duel.mageAsk && (duel.mageAsk.side === viewer || duel.mode === "net") ? (
+        <PickPanel
+          key={`mage:${duel.seq}:${duel.mageAsk.left}`}
+          mine={duel.mageAsk.side === viewer}
+          title="Hắc pháp sư"
+          sub={duel.mageAsk.left > 1 ? `Chọn 1 lá phép hắc thuật lên tay (còn ${duel.mageAsk.left} lá)` : "Chọn 1 lá phép hắc thuật lên tay"}
+          cards={duel.mageAsk.picks.map((pick): PickCard => ({ key: pick, face: <CardFace spellId={pick} hand /> }))}
+          note={(pick) => pickNote(pick)}
+          onHold={(pick) => setInspect({ pile: "env", id: pick })}
+          onConfirm={(pick) => apply(answerMage(duel, pick))}
+          onTimeout={() => apply(answerMage(duel, null))}
         />
       ) : null}
       {duel.tradeAsk && duel.tradeAsk.picks[viewer] == null ? (() => {

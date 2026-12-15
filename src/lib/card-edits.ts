@@ -206,6 +206,8 @@ const STALE_SKILLS: Array<[string, string]> = [
   // Phù Thuỷ Áo Đen (07/12): Hắc pháp sư thay Phép thuật bóng đêm.
   ["nha-ao-thuat-bong-toi", "Mỗi đợt kỹ năng đánh dấu một quái"],
   ["nha-ao-thuat-bong-toi", "trao lại 2 lá khác sau 3 lượt"],
+  // Hắc pháp sư chọn lá thay vì ngẫu nhiên (15/12).
+  ["nha-ao-thuat-bong-toi", "tạo ra 2 lá phép của hắc pháp sư ngẫu nhiên trên tay"],
   // Đổi tên thành Phù Thuỷ Áo Đen (11/12).
   ["nha-ao-thuat-bong-toi", "Nhà ảo thuật rời sân"],
   // Quả cầu bóng tối 0 mana (11/12).
