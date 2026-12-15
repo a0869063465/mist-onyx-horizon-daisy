@@ -93,6 +93,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "robot-mini": ["{act|Lấy} 1 quái trong bộ bài của bạn lên tay", "Nếu chọn Long thần hoàn thì hồi 1 mana và thêm 1 mana mộ", "{act|Lắp ghép} với Long thần hoàn để {act|cường hoá} cho nó"],
   "te-giac-be-con": ["{act|Tiến hoá} sau khi ra đòn đủ"],
   // Slime hồi sinh 08/12: Claude viết, CHỜ chủ game duyệt.
+  "berfomet": ["Bị đánh thì phần phòng ngự chặn được {act|chuyển} thành công cho đòn đánh kế", "{act|Chết} chưa kịp đánh thì ra đòn cuối lên quái địch mạnh nhất"],
   "slime-hoi-sinh": ["{act|Tự chặn thay} cho mọi mục tiêu, {act|hồi sinh} khi chết, trả mana duy trì mỗi đầu lượt"],
   "phu-thuy-ti-hon": ["{act|Gây} sát thương phép lên {foe|kẻ địch} hoặc người chơi"],
   "sau-non": ["{act|Hoá kén} và {act|tiến hoá} thành Ngài"],
