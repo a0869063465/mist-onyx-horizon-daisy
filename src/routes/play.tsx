@@ -10361,7 +10361,7 @@ function PlayPage() {
             sub={`${deadName} vừa hy sinh. Chọn 1 quái thú trong mộ trở về với ${ask.hp} máu, không có sức phòng ngự`}
             cards={ask.picks.map((pick): PickCard => {
               const card = monsterCard(pick);
-              return { key: pick, face: card ? <CardFace monster={card} hand /> : null };
+              return { key: pick, face: card ? <CardFace monster={card} hand live={{ name: card.name, atk: card.atk, def: 0, mdef: 0, hp: ask.hp }} /> : null };
             })}
             note={(pick) => pickNote(pick)}
             onHold={(pick) => setInspect({ pile: "env", id: pick })}
@@ -10397,7 +10397,7 @@ function PlayPage() {
         if (!ask || !(ask.side === viewer || duel.mode === "net")) return null;
         const choices = magnetChoices(duel);
         const skill = ask.kind === "store" ? "Tích trữ điện" : ask.kind === "push" ? "Đẩy" : ask.kind === "pull" ? "Hút" : ask.kind === "flip" ? "Điện lưu" : "Đảo cực";
-        const zoneName: Record<string, string> = { r: "trên tay", d: "trong bộ bài", g: "trong mộ", f: "trên sân", n: "tạo mới vào bộ bài" };
+        const zoneName: Record<string, string> = { r: "trên tay", d: "trong bộ bài", g: "trong mộ", f: "trên sân", n: "mới vào bộ bài" };
         return (
           <PickPanel
             key={`magnet:${duel.seq}:${ask.from}`}
@@ -10649,7 +10649,7 @@ function PlayPage() {
           <AimMark
             bare={Boolean(swapAsk)}
             spellId={markId}
-            text={spellBrief(duel, markId, viewer).split("\n").slice(1).join("\n")}
+            text={pickGuide ? "" : spellBrief(duel, markId, viewer).split("\n").slice(1).join("\n")}
             y={ry(51)}
             onDrop={(x, y) => {
               // Kéo icon về tay là thôi dùng (lá vẫn trên tay).
