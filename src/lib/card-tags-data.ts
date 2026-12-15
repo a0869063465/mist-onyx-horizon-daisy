@@ -1021,6 +1021,19 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
     "{act|Tiêu diệt} {foe|1 quái} hoặc {turn|trước khi chịu đòn}, tăng {hp|vĩnh viễn 1 máu}."
    ]
   }
+ },
+ // Claude viết 15/12, CHỜ chủ game duyệt (chữ lá chủ game).
+ "Kiếm sĩ diệt rồng": {
+  "Rút kiếm": {
+   "lines": [
+    "Ngay trước khi {atk|ra đòn}, ta được {hp|hồi 3 máu} và {turn|tăng 4 công}."
+   ]
+  },
+  "Diệt rồng": {
+   "lines": [
+    "Khi {foe|mục tiêu} là {mon|rồng}, ta có quyền {act|cướp lượt} để {atk|trả đòn} trước, và {act|nhân đôi} hiệu ứng của Rút kiếm."
+   ]
+  }
  }
 };
 
