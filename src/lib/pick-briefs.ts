@@ -104,8 +104,8 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "ac-quy-gilfer": ["Khi bị tiêu diệt, chọn 1 kẻ địch và {act|ám} vĩnh viễn kẻ đó", "Cuối mỗi lượt, giảm thêm 1 sát thương do kẻ bị ám gây ra", "Nếu ở lượt của đối thủ mà kẻ bị ám không gây được bất kỳ sát thương nào, nó bị {blood|tiêu diệt}"],
   // Claude viết, CHỜ chủ game duyệt (14/12).
   "ve-binh-khien-lon": ["{act|Che chắn} cho đồng đội tối đa 2 lần mỗi lượt, mỗi lần mất 2 {sheet-guard|phòng ngự}"],
-  "chien-binh-nam-cham-alpha": ["{act|Hút} hoặc {act|Đẩy} 1 chiến binh nam châm khác loại giữa bộ, mộ, tay và sân; Điện lưu tăng công"],
-  "chien-binh-nam-cham-beta": ["{act|Đẩy} chiến binh nam châm khác loại; rời sân thì {act|tạo} Alpha hoặc Gramma vào bộ bài; Điện lưu tăng thủ và phản đòn"],
+  "chien-binh-nam-cham-alpha": ["{act|Hút} hoặc {act|Đẩy} 1 chiến binh nam châm khác loại giữa bộ, mộ, tay và sân; Điện lưu tăng thủ và phản đòn"],
+  "chien-binh-nam-cham-beta": ["{act|Đẩy} chiến binh nam châm khác loại; rời sân thì {act|tạo} Alpha hoặc Gramma vào bộ bài; Điện lưu tăng công"],
   "chien-binh-nam-cham-gramma": ["{act|Đảo cực} Hút hoặc Đẩy khi triệu hồi, {act|Kích điện} kích lại Khi triệu hồi của 1 nam châm đồng minh; Điện lưu tăng phép"],
   "slime-hoi-sinh": ["{act|Tự chặn thay} cho mọi mục tiêu, {act|hồi sinh} khi chết, trả mana duy trì mỗi đầu lượt"],
   "vua-huyen-thu-gazelle": ["Bị nhắm gây sát thương thì tốn 1 mana {act|dịch chuyển né đòn}, rồi {act|ra đòn} lên quái địch mạnh nhất"],

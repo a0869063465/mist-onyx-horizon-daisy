@@ -195,6 +195,9 @@ function write(store: Store) {
 }
 
 const STALE_SKILLS: Array<[string, string]> = [
+  // Alpha và Beta đổi Điện lưu cho nhau (15/12): Alpha chặn, Beta tấn công.
+  ["chien-binh-nam-cham-alpha", "Lúc lao lên tấn công, mỗi stack cho +1 công, mất hết stack sau khi ra đòn."],
+  ["chien-binh-nam-cham-beta", "Lúc lao ra chặn, mỗi stack cho +1 thủ và +1 thủ phép, phần phòng ngự dư so với sát thương của đòn đó nhân đôi thành sát thương lên kẻ tấn công, rồi mất hết stack."],
   // Hoa ăn thịt người (09/12): Hấp thụ bỏ phần chịu đòn, chủ game viết chữ mới.
   ["hoa-an-thit-nguoi", "Chịu đòn vật lý, để cướp 2 máu tối đa của quái thú đó."],
   // Tủ ma thuật tử thần chỉ bắt đòn đánh thường 08/12: chữ cũ ghi "kỹ năng của đối phương".
