@@ -1317,5 +1317,16 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
   "lines": [
    "{tru|Gây sát thương chuẩn} bằng {ally|số sao hiện có của bạn}, lên {foe|tất cả quái thú địch}."
   ]
+ },
+ // Claude viết 15/12, CHỜ chủ game duyệt.
+ "Trao đổi": {
+  "lines": [
+   "Cả 2 bên {act|lộ diện} {place|tất cả lá trên tay}.",
+   "Mỗi bên {act|chọn lấy} 1 lá bài {place|trên tay} đối phương.",
+   "Sau đó {ally|bạn} {act|rút} 1 lá bài."
+  ],
+  "notes": [
+   "Lưu ý: Hai bên chọn cùng lúc và giữ kín. Một trong hai bên hết lá {place|trên tay} thì không dùng được."
+  ]
  }
 };
