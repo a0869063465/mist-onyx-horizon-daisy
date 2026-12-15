@@ -205,6 +205,13 @@ import {
   reviveReady,
   reviveChoices,
   reviveCode,
+  RA,
+  FACE_FEED,
+  raFeeds,
+  raPreviewHp,
+  borrowPreviewHp,
+  summonRa,
+  isGodId,
   chooseClock,
   summonClock,
   CLOCK,
@@ -2153,7 +2160,7 @@ function tideCost(index: 0 | 1) {
 }
 
 function allySkill(id: string) {
-  return id === "yeu-tinh-chuc-phuc" || id === "thien-than-be-nho" || id === "robot-mini" || id === "vua-suong-mu" || id === "chien-binh-nam-cham-gramma";
+  return id === "yeu-tinh-chuc-phuc" || id === "thien-than-be-nho" || id === "robot-mini" || id === "vua-suong-mu" || id === "chien-binh-nam-cham-gramma" || id === RA;
 }
 
 function witchAllyMark(duel: Duel, casterUid: string, mon: FieldMon) {
@@ -2538,6 +2545,8 @@ function PlayPage() {
   useEffect(() => setSanganPick(null), [duel?.turn, duel?.step, duel?.mid]);
   /** Hồi sinh quái thú đang chọn quái trong mộ: vị trí lá trên tay. */
   const [reviveAsk, setReviveAsk] = useState<{ index: number } | null>(null);
+  /** Dực Thần Long Ra (chủ game 15/12): bảng chọn vật tế trước khi triệu hồi / hồi sinh / mượn xác. */
+  const [raAsk, setRaAsk] = useState<{ mode: "summon"; index: number } | { mode: "revive"; index: number; from: Side } | { mode: "borrow" } | null>(null);
   const [prismAsk, setPrismAsk] = useState<{ index: number } | null>(null);
   const [witherAsk, setWitherAsk] = useState<{ index: number } | null>(null);
   /** Ký khế ước ác ma (chủ game 08/12): bảng chọn 1 phép 1 mana từ bộ bài. */
@@ -7532,6 +7541,10 @@ function PlayPage() {
         });
         return;
       }
+      if (payload.card.id === RA) {
+        if (canPlay) setRaAsk({ mode: "summon", index: payload.index });
+        return;
+      }
       const cap = vowCap(payload.card.id, you.reserve[payload.index]?.saved?.level ?? 1);
       const full = you.field.every((mon) => mon);
       const armed = riteHand === payload.index;
@@ -8043,6 +8056,11 @@ function PlayPage() {
     const held = you.reserve[aim.index];
     if (!held) {
       setAim(null);
+      return;
+    }
+    if (held.id === RA) {
+      setAim(null);
+      setRaAsk({ mode: "summon", index: aim.index });
       return;
     }
     const cap = vowCap(held.id, held.saved?.level ?? 1);
@@ -9048,6 +9066,12 @@ function PlayPage() {
         },
       });
     }
+    if (held.id === RA && ownLive.length > 0) {
+      list.push({ key: "ra", label: "Hiến tế triệu hồi", tone: "red", cost: 0, onPress: () => {
+        setInspect(null);
+        setRaAsk({ mode: "summon", index });
+      } });
+    }
     if (vowCap(held.id, held.saved?.level ?? 1) > 0 && ownLive.length > 0) {
       const offer = vowAt(index, [ownLive[0].uid]);
       const slot = rowSlot("front", offer) ?? rowSlot("back", offer);
@@ -10041,10 +10065,83 @@ function PlayPage() {
             const [from, cardId] = key.split("|");
             const index = reviveAsk.index;
             setReviveAsk(null);
+            if (isGodId(cardId)) {
+              setRaAsk({ mode: "revive", index, from: Number(from) as Side });
+              return;
+            }
             apply(castSpell(duel, index, null, false, reviveCode({ from: Number(from) as Side, cardId: cardId!, slot: null })));
           }}
         />
       ) : null}
+      {raAsk && (raAsk.mode === "borrow" ? duel.borrowAsk?.side === viewer : duel.players[viewer].hand[raAsk.index] !== undefined || duel.players[viewer].reserve[raAsk.index] !== undefined) ? (() => {
+        const mine = duel.players[viewer];
+        const borrowed = raAsk.mode === "borrow" ? duel.borrowAsk?.hp ?? 0 : 0;
+        const hpOf = (keys: string[]) => (raAsk.mode === "borrow" ? borrowPreviewHp(duel, viewer, borrowed, keys) : raPreviewHp(duel, viewer, keys));
+        const exact = raAsk.mode === "summon" ? 4 : 1;
+        const close = () => {
+          setRaAsk(null);
+          setHandPick(null);
+        };
+        const feeds = raFeeds(duel, viewer);
+        const title = raAsk.mode === "summon" ? "Triệu hồi Dực Thần Long Ra" : raAsk.mode === "revive" ? "Hồi sinh Dực Thần Long Ra" : "Mượn xác Dực Thần Long Ra";
+        return (
+          <PickPanel
+            key={`ra:${raAsk.mode}`}
+            title={title}
+            sub={raAsk.mode === "summon" ? "Chọn đúng 4 quái thú đồng minh để hiến tế. Có thể thêm người chơi (còn 1 máu)" : "Chọn vật tế để máu của Ra lớn hơn 0. Có thể thêm người chơi (còn 1 máu)"}
+            need={exact}
+            max={raAsk.mode === "summon" ? 5 : 5}
+            cards={feeds.map((token): PickCard => {
+              if (token === FACE_FEED) {
+                return {
+                  key: token,
+                  face: (
+                    <div className="pk-face-feed">
+                      <b>{tr("Người chơi")}</b>
+                      <span>{`${mine.hp} → 1 ${tr("máu")}`}</span>
+                    </div>
+                  ),
+                };
+              }
+              const mon = mine.field.find((unit) => unit?.uid === token);
+              const card = mon ? monsterCard(mon.cardId) : null;
+              return {
+                key: token,
+                face: (
+                  <>
+                    {card ? <CardFace monster={card} hand /> : null}
+                    <span className="pk-tag">{tr("Trên sân")}</span>
+                  </>
+                ),
+              };
+            })}
+            subOf={(keys) => `${tr("Máu của Ra sau khi hiến")}: ${hpOf(keys)}`}
+            valid={(keys) => {
+              const mons = keys.filter((key) => key !== FACE_FEED).length;
+              if (raAsk.mode === "summon" && mons !== 4) return false;
+              return hpOf(keys) > 0;
+            }}
+            onCancel={close}
+            onTimeout={close}
+            onConfirm={() => undefined}
+            onPicks={(keys) => {
+              if (raAsk.mode === "summon") {
+                const first = mine.field.findIndex((unit) => unit && keys.includes(unit.uid));
+                close();
+                if (first >= 0) apply(summonRa(duel, raAsk.index, first as Slot, keys));
+              } else if (raAsk.mode === "revive") {
+                const from = raAsk.from;
+                const index = raAsk.index;
+                close();
+                apply(castSpell(duel, index, null, false, reviveCode({ from, cardId: RA, slot: null, feed: keys })));
+              } else {
+                close();
+                apply(answerBorrow(duel, RA, keys));
+              }
+            }}
+          />
+        );
+      })() : null}
       {multiAsk && duel.players[viewer].hand[multiAsk.index] === MULTI_WORN && multiSecondReady(duel, viewer) ? (
         <PickPanel
           key={`multi:${multiAsk.index}`}
@@ -10478,7 +10575,13 @@ function PlayPage() {
             })}
             note={(pick) => pickNote(pick)}
             onHold={(pick) => setInspect({ pile: "env", id: pick })}
-            onConfirm={(pick) => apply(answerBorrow(duel, pick))}
+            onConfirm={(pick) => {
+              if (isGodId(pick) && ask.side === viewer) {
+                setRaAsk({ mode: "borrow" });
+                return;
+              }
+              apply(answerBorrow(duel, pick));
+            }}
             onCancel={() => apply(answerBorrow(duel, null))}
             onTimeout={() => apply(answerBorrow(duel, null))}
           />

@@ -5183,7 +5183,7 @@ export const FACE_FEED = "face";
 export const RA_FEED_SKILL = 0;
 export const RA_FUSE_SKILL = 1;
 export const RA_BLAZE_SKILL = 2;
-const RA_BLAZE_COST = 4;
+export const RA_BLAZE_COST = 4;
 
 export function isGodId(id: string | null | undefined): boolean {
   return Boolean(id && GOD_IDS.has(id));

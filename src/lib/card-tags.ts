@@ -114,6 +114,27 @@ TAGGED_SKILLS["Rồng dơi quỷ"] = {
     ],
   },
 };
+TAGGED_SKILLS["Dực Thần Long Ra"] = {
+  "Ảo thần": {
+    lines: [
+      "Cần {act|4 quái thú hiến tế} để {act|triệu hồi}.",
+      "{spell|Lá phép} {skill|sát thương} và các đòn {blood|tiêu diệt} {mute|vô hiệu} trước ta.",
+      "{skill|Skill} và hiệu ứng {blood|bất lợi} sẽ biến mất vào {turn|cuối lượt đấu}.",
+      "Khi {atk|tấn công}, {mute|vô hiệu hoá} {skill|skill bị động} của {foe|quái mục tiêu}.",
+      "Mọi {spell|phép hồi sinh} chỉ giữ ta sống lại trong {turn|1 lượt}.",
+    ],
+  },
+  "Hiến tế tăng cường": {
+    lines: ["Ta {act|hiến tế} thêm {mon|quái thú} để tăng cường chỉ số khi ở {place|trên sân}."],
+  },
+  "Hợp nhất sinh mệnh": {
+    lines: ["Xem {ally|người chơi} như 1 {act|vật tế}, một nửa {hp|máu} người chơi thành {sheet-atk|công}, và 1 nửa thành {hp|máu}."],
+    notes: ["Lưu ý: chỉ chừa lại {hp|1 điểm gốc}."],
+  },
+  "Phượng hoàng bất tử": {
+    lines: ["{act|Tiêu hao} {mana|4 mana}, {blood|thiêu rụi} hoàn toàn {place|sân} {foe|đối phương}."],
+  },
+};
 TAGGED_SKILLS["Nữ Phù Thuỷ Bóng Đêm"] = {
   "Hắc thuật sư tập sự": {
     lines: [
