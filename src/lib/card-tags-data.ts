@@ -530,6 +530,14 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
     "{turn|Trước lần nhận sát thương đầu tiên trong lượt}, nó tăng {def|4 thủ} hoặc {mdef|4 thủ phép} tuỳ loại sát thương sắp nhận."
    ]
   },
+  "Lời thề": {
+   "lines": [
+    "{turn|Lần đầu} nó {act|kích hoạt skill}, nó {act|gọi} {mon|Hiệp sĩ của hậu} từ {place|bộ bài} {place|lên tay}."
+   ],
+   "notes": [
+    "Nếu {mon|Hiệp sĩ của hậu} đã có {place|trên tay} hoặc {place|trên sân} thì {act|rút} {ally|1 lá bài}. Lần đầu được tính lại mỗi khi nó vào sân."
+   ]
+  },
   "Kiếm": {
    "lines": [
     "{act|Tiêu hao} {mana|1 mana} để tăng {turn|3 công} khi {act|tấn công}."
@@ -540,6 +548,14 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
   "Khiên": {
    "lines": [
     "{turn|Trước lần nhận sát thương đầu tiên trong lượt}, nó tăng {def|4 thủ} hoặc {mdef|4 thủ phép} tuỳ loại sát thương sắp nhận."
+   ]
+  },
+  "Lời thề": {
+   "lines": [
+    "{turn|Lần đầu} nó {act|kích hoạt skill}, nó {act|gọi} {mon|Hiệp sĩ của vua} từ {place|bộ bài} {place|lên tay}."
+   ],
+   "notes": [
+    "Nếu {mon|Hiệp sĩ của vua} đã có {place|trên tay} hoặc {place|trên sân} thì {act|rút} {ally|1 lá bài}. Lần đầu được tính lại mỗi khi nó vào sân."
    ]
   },
   "Kiếm": {
@@ -868,8 +884,11 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
  "Hiệp sĩ hộ vệ": {
   "Lời thề": {
    "lines": [
-    "{act|Khi có} {mon|1 hiệp sĩ khác} {place|trên sân}, {mon|Hiệp sĩ hộ vệ} có thể xuất trận như {star2|1 quái thú 3 sao}.",
-    "{act|Khi bạn đạt đủ} {star3|4 sao}, nó nhận thêm {def|1 thủ}, {mdef|1 thủ phép} và {hp|3 máu}."
+    "{act|Khi có} {mon|2 hiệp sĩ khác} {place|trên sân}, {mon|Hiệp sĩ hộ vệ} có thể {act|tự xuất trận} từ {place|bộ bài} hoặc {place|trên tay}.",
+    "{act|Khi bạn chưa đủ} {star4|4 sao}, nó xuất trận như {ally|1 quái thú 3 sao}. {act|Khi bạn đủ} {star4|4 sao}, nó nhận thêm {def|1 thủ}, {mdef|1 thủ phép} và {hp|3 máu}."
+   ],
+   "notes": [
+    "Hai hiệp sĩ khác phải khác tên. Tự xuất trận không tốn mana và không tính lượt triệu hồi."
    ]
   },
   "Khiên": {
@@ -1000,6 +1019,19 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
    "lines": [
     "{atk|Ra đòn}: {hp|hồi 1 máu} và tăng {turn|1 công} {turn|trong 3 lượt}.",
     "{act|Tiêu diệt} {foe|1 quái} hoặc {turn|trước khi chịu đòn}, tăng {hp|vĩnh viễn 1 máu}."
+   ]
+  }
+ },
+ // Claude viết 15/12, CHỜ chủ game duyệt (chữ lá chủ game).
+ "Kiếm sĩ diệt rồng": {
+  "Rút kiếm": {
+   "lines": [
+    "Ngay trước khi {atk|ra đòn}, ta được {hp|hồi 3 máu} và {turn|tăng 4 công}."
+   ]
+  },
+  "Diệt rồng": {
+   "lines": [
+    "Khi {foe|mục tiêu} là {mon|rồng}, ta có quyền {act|cướp lượt} để {atk|trả đòn} trước, và {act|nhân đôi} hiệu ứng của Rút kiếm."
    ]
   }
  }
@@ -1298,5 +1330,13 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
   "lines": [
    "{tru|Gây sát thương chuẩn} bằng {ally|số sao hiện có của bạn}, lên {foe|tất cả quái thú địch}."
   ]
+ },
+ // Claude viết 15/12, chủ game ĐÃ DUYỆT (bỏ Lưu ý).
+ "Trao đổi": {
+  "lines": [
+   "Cả 2 bên {act|lộ diện} {place|tất cả lá trên tay}.",
+   "Mỗi bên {act|chọn lấy} 1 lá bài {place|trên tay} đối phương.",
+   "Sau đó {ally|bạn} {act|rút} 1 lá bài."
+ ]
  }
 };

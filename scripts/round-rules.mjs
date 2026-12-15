@@ -883,6 +883,8 @@ const rich = (s) => ({ ...s, players: s.players.map((p) => ({ ...p, orb: 8 })) }
 
 test("Hấp thụ ma pháp nuốt Phục kích: kỹ năng vẫn vào, không ai đánh trả", () => {
   let s = board({ 0: ["rong-con", { hp: 20, maxHp: 20, def: 0, mdef: 0 }] }, { 0: ["khong-lo-mot-mat", { hp: 20, maxHp: 20, def: 0, mdef: 0, atk: 3 }] });
+  // Tay chia sẵn ngẫu nhiên có thể đã có thêm 1 bản Hấp thụ ma pháp (bài chập chờn): dọn tay trước khi cấp lá.
+  s = { ...s, players: s.players.map((p) => ({ ...p, hand: [], tolls: [] })) };
   s = rich(withHand(withHand(s, 1, ["phuc-kich"]), 0, ["hap-thu-ma-phap"]));
   const breath = D.declareSkill(s, uid(s, 0, 0), uid(s, 1, 0), 0);
   const waiting = D.castSpell(breath, breath.players[1].hand.indexOf("phuc-kich"), uid(s, 1, 0));
@@ -3171,29 +3173,29 @@ test("Harpie Lady: hết Harpie Lady trên sân thì lá phép của cô trên t
   assert.ok(!at(spring, 0, 0).dim, "lá khác không khoá");
 });
 
-test("Hiệp sĩ hộ vệ (27/11): Lời thề cần 2 sao khi có hiệp sĩ khác; đủ 3 sao thì +1 thủ, +1 thủ phép, +3 máu", () => {
+test("Hiệp sĩ hộ vệ (13/12): lá 3 sao; đủ 4 sao thì nâng lên 4 sao, +1 thủ, +1 thủ phép, +3 máu", () => {
   const make = (stars, mine) => {
     let s = board(mine, {});
     s = { ...s, players: s.players.map((p) => ({ ...p, orb: 5, flask: 0, stars })) };
     s = D.testGrant(s, 0, "hiep-si-ho-ve", false);
     return D.summon(s, s.players[0].reserve.findIndex((p) => p.id === "hiep-si-ho-ve"), 1);
   };
-  assert.match(make(3, {}).live, /Cần 4 sao/, "không có hiệp sĩ khác: cần 4 sao");
-  assert.equal(at(make(3, { 0: ["hiep-si-cua-vua", {}] }), 0, 1)?.cardId, "hiep-si-ho-ve", "có Hiệp sĩ của vua: 3 sao là đủ");
-  assert.match(make(2, { 0: ["hiep-si-cua-vua", {}] }).live, /Cần 4 sao/, "2 sao thì không");
-  const two = at(make(3, { 0: ["hiep-si-cua-vua", {}] }), 0, 1);
-  assert.equal(two.atk, 4);
-  assert.equal(two.hp, 4);
-  assert.equal(two.def, 0, "3 sao: không thêm phòng ngự");
+  assert.match(make(2, { 0: ["hiep-si-cua-vua", {}] }).live, /Cần 3 sao/, "2 sao thì không, kể cả có hiệp sĩ khác");
+  const three = at(make(3, {}), 0, 1);
+  assert.equal(three?.cardId, "hiep-si-ho-ve", "3 sao là đủ");
+  assert.equal(three.atk, 4);
+  assert.equal(three.hp, 4);
+  assert.equal(three.def, 0, "3 sao: không thêm phòng ngự");
   const full = at(make(4, {}), 0, 1);
-  assert.equal(full.def, 1, "đủ 3 sao: +1 thủ");
+  assert.equal(full.def, 1, "đủ 4 sao: +1 thủ");
   assert.equal(full.mdef, 1, "+1 thủ phép");
   assert.equal(full.hp, 7, "+3 máu");
   assert.equal(full.maxHp, 7);
+  assert.equal(full.level, 2, "nâng lên 4 sao");
 });
 
 test("Hiệp sĩ hộ vệ: Khiên +4 thủ trước lần nhận sát thương đầu; không còn Kiếm phòng ngự", () => {
-  const s = board({ 0: ["may-chem", { atk: 5 }] }, { 0: ["hiep-si-ho-ve", { hp: 10, maxHp: 10, def: 0, mdef: 0 }], 1: ["rong-con", { hp: 9, maxHp: 9 }] });
+  const s = board({ 0: ["may-chem", { atk: 5 }] }, { 0: ["hiep-si-ho-ve", { hp: 10, maxHp: 10, def: 0, mdef: 0, level: 2 }], 1: ["rong-con", { hp: 9, maxHp: 9 }] });
   const done = D.passResponse(D.attackMonster(s, uid(s, 0, 0), uid(s, 1, 0)));
   assert.equal(at(done, 1, 0).hp, 9, "5 công - 4 thủ của Khiên = 1: " + done.live);
   const hit = D.attackMonster(s, uid(s, 0, 0), uid(s, 1, 1));
@@ -3201,7 +3203,7 @@ test("Hiệp sĩ hộ vệ: Khiên +4 thủ trước lần nhận sát thương 
 });
 
 test("Hiệp sĩ hộ vệ: Điều động siêu tốc 1 mana, con bị nhắm đổi chỗ với 1 quái khác, một trong hai phải là hiệp sĩ; đòn rơi vào con đứng ở đó", () => {
-  let s = board({ 0: ["may-chem", { atk: 8 }] }, { 0: ["rong-con", { hp: 9, maxHp: 9 }], 1: ["hiep-si-ho-ve", { hp: 20, maxHp: 20, def: 0, mdef: 0 }], 2: ["khong-lo-mot-mat", { hp: 20, maxHp: 20 }] });
+  let s = board({ 0: ["may-chem", { atk: 8 }] }, { 0: ["rong-con", { hp: 9, maxHp: 9 }], 1: ["hiep-si-ho-ve", { hp: 20, maxHp: 20, def: 0, mdef: 0, level: 2 }], 2: ["khong-lo-mot-mat", { hp: 20, maxHp: 20 }] });
   s = { ...s, players: s.players.map((p) => ({ ...p, orb: 3, flask: 0 })) };
   const target = uid(s, 1, 0);
   const knight = uid(s, 1, 1);
@@ -3387,9 +3389,15 @@ test("Skill nhắm người chơi (30/11): Cầu sấm, Ma đạn bắn vào ng�
     assert.equal(done.players[0].hp, shot.players[0].hp, foe + ": người chơi không mất máu");
     assert.ok(done.log.some((line) => /sát thương phép/.test(line)) && !done.log.some((line) => /lên người chơi/.test(line)), foe + ": quái chặn nhận skill: " + done.log.join(" | "));
   }
-  let b = board({ 0: ["may-chem", { hp: 20, maxHp: 20 }] }, { 0: ["may-nem-bom-hinh-nhen", {}] }, { turn: 1, round: 1 });
-  b = { ...b, players: b.players.map((p) => ({ ...p, orb: 3, flask: 0, stars: 4, hand: [], tolls: [] })) };
-  const spread = D.declareSkill(b, uid(b, 1, 0), null, 0);
+  // 5 quả bom, mỗi quả 50% rơi vào quái hay vào người: ~3% số lần cả 5 rơi cùng một phía (chỉ 1 nhánh, chặn trọn được là
+  // đúng luật). Bài chỉ kiểm khi skill thật sự lan từ 2 nhánh trở lên: thử lại tới khi có (bài chập chờn 15/12).
+  let spread = null;
+  for (let tries = 0; tries < 40 && !(spread && (D.spreadHits(spread)?.length ?? 0) > 1); tries += 1) {
+    let b = board({ 0: ["may-chem", { hp: 20, maxHp: 20 }] }, { 0: ["may-nem-bom-hinh-nhen", {}] }, { turn: 1, round: 1 });
+    b = { ...b, players: b.players.map((p) => ({ ...p, orb: 3, flask: 0, stars: 4, hand: [], tolls: [] })) };
+    spread = D.declareSkill(b, uid(b, 1, 0), null, 0);
+  }
+  assert.ok((D.spreadHits(spread)?.length ?? 0) > 1, "dựng được skill lan từ 2 nhánh");
   assert.notEqual(D.assignBlock(spread, uid(spread, 0, 0), false).hold?.blocker, uid(spread, 0, 0), "skill lan không chặn trọn được");
 });
 
