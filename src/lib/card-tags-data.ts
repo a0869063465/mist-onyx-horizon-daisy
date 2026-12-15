@@ -1034,6 +1034,27 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
     "Khi {foe|mục tiêu} là {mon|rồng}, ta có quyền {act|cướp lượt} để {atk|trả đòn} trước, và {act|nhân đôi} hiệu ứng của Rút kiếm."
    ]
   }
+ },
+ // Chữ chủ game (15/12), gắn màu: Claude, CHỜ duyệt.
+ "Cự thần binh Obelisk": {
+  "Ảo thần": {
+   "lines": [
+    "Cần {act|hiến tế} {ally|4 quái thú} để {act|triệu hồi}.",
+    "Các {spell|lá phép} {skill|sát thương} và các đòn {blood|tiêu diệt} {mute|vô hiệu} trước ta.",
+    "Các {skill|skill} và hiệu ứng {foe|bất lợi} sẽ {clean|biến mất} vào {turn|cuối lượt} đấu.",
+    "Khi {atk|tấn công}, {mute|vô hiệu hoá} {skill|skill bị động} của {mon|quái mục tiêu}."
+   ]
+  },
+  "Cú đấm hủy diệt của thần": {
+   "lines": [
+    "{act|Hiến tế} {ally|1 quái thú} và {mana|1 mana}, đòn kế chắc chắn {act|xuyên chặn}, {mon|Obelisk} tung ra cú đấm {atk|bạo kích} với {tru|sát thương chuẩn} bằng {turn|200% công}."
+   ]
+  },
+  "Nguồn năng lượng linh hồn tối đa": {
+   "lines": [
+    "{act|Hiến tế} {ally|2 quái thú}, đòn đánh của ta sẽ đi đến {foe|toàn bộ kẻ địch} trên sân."
+   ]
+  }
  }
 };
 

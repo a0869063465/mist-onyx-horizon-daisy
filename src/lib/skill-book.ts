@@ -73,6 +73,7 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   // Tê giác (chủ game 27/11): tiến hoá tự động theo sát thương ra đòn, không còn nút Thăng cấp.
   "te-giac-be-con": [P("Tiến hoá", "tien-hoa-te-giac")],
   "te-giap-phi-thu": [P("Giáp thép", "giap-thep"), P("Phi thú", "phi-thu")],
+  "cu-than-binh-obelisk": [P("Ảo thần", "magic-shield"), R("Cú đấm hủy diệt của thần", "sword-clash"), R("Nguồn năng lượng linh hồn tối đa", "bolt-spell-cast")], // icon TẠM, chờ icon riêng
   "kiem-si-diet-rong": [P("Rút kiếm", "broadsword"), P("Diệt rồng", "dragon-head")], // icon TẠM, chờ icon riêng
   "ve-binh-khien-lon": [P("Che chắn", "checked-shield")], // icon TẠM (dùng lại Khiên), chờ icon riêng
   // Chiến binh nam châm (14/12): icon TẠM dùng lại, chờ icon riêng.
