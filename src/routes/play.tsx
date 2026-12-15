@@ -9,7 +9,7 @@ import { plainCopy } from "@/lib/copy-mark";
 import { Painted } from "@/components/game/painted";
 import { AegisBreak, AegisHold, HolyBlast, HolyHold, BoltBurst, BoomBlast, BuffBlast, StarBlast, DisarmBlast, BlazeBlast, KnifeBlast, OrbBlast, FireBurst, FlareBlast, FOG_MS, FogWipe, HealBlast, LaserBeam, Spectacle, WaterBurst } from "@/components/game/spectacle";
 import { ArenaFx } from "@/components/game/arena-fx";
-import { artSrc, fakeMonsterCard, FORMS, GATE_CARD, HEX_CARD, isStill, MONSTERS, monsterCard, SPELLS, SPRING, SPRING_WORN, TOME, TOME_WORN, spellCard, spellCard as spellCardOf, spellSrc, type MonsterCard } from "@/lib/catalog";
+import { artSrc, fakeMonsterCard, FORMS, GATE_CARD, HEX_CARD, MULTI_CARD, MULTI_WORN, isStill, MONSTERS, monsterCard, SPELLS, SPRING, SPRING_WORN, TOME, TOME_WORN, spellCard, spellCard as spellCardOf, spellSrc, type MonsterCard } from "@/lib/catalog";
 import { askLabel, attackLabel, chipLabel, MONSTER_CHIPS } from "@/lib/card-edits";
 import { askTagged, taggedSpell } from "@/lib/card-tags";
 import { TaggedBody } from "@/components/game/tagged-text";
@@ -346,6 +346,10 @@ import {
   hexAtkMages,
   hexAtkFoes,
   hexAtkReady,
+  multiFirstReady,
+  multiAim,
+  multiOfferings,
+  multiSecondReady,
   hoofTargets,
   vowFeedReady,
   vowFeedPicks,
@@ -1559,6 +1563,7 @@ const ANSWER_SPELLS = new Set([
   PIPE_CARD,
   SPIRIT_CARD,
   HEX_ATK_CARD,
+  MULTI_WORN,
   WILE_CARDS.armor,
   WILE_CARDS.lash,
   FREE_WILE_CARDS.armor,
@@ -1596,6 +1601,8 @@ function spellCanAnswer(id: string, duel: Duel): boolean {
   if (id === SPIRIT_CARD) return duel.hold?.priority !== undefined && spiritReady(duel, duel.hold.priority);
   // Hắc thuật công kích (chủ game 12/12): siêu tốc, dùng được trong chuỗi khi có phù thuỷ áo đen rảnh và quái địch.
   if (id === HEX_ATK_CARD) return duel.hold?.priority !== undefined && hexAtkReady(duel, duel.hold.priority);
+  // Ma thuật đa chiều Lần 2 (chủ game 14/12): phản ứng khi con phù thuỷ vừa rút bị nhắm, cần 1 quái khác để hiến tế.
+  if (id === MULTI_WORN) return duel.hold?.priority !== undefined && multiSecondReady(duel, duel.hold.priority);
   // Mùi máu (chủ game 08/12): phép phản ứng, đáp được khi còn quái đối thủ sống.
   if (id === SCENT_CARD) return duel.hold?.priority !== undefined && scentPicks(duel, duel.hold.priority).length > 0;
   // Vó ngựa huỷ diệt (Gaia, chủ game 08/12): siêu tốc, dùng được bất cứ lúc nào có chuỗi khi Gaia còn tấn công được.
@@ -1707,6 +1714,8 @@ function slowUsable(id: string, duel: Duel, viewer: Side) {
   if (id === EYE_CARD) return eyeReady(duel, viewer);
   // Hắc thuật ma trận (chủ game 08/12): phép ngoài giao tranh, chỉ lượt chính của mình, không chuỗi.
   if (id === HEX_CARD) return duel.step === "main" && duel.turn === viewer && !duel.hold && !duel.pending && !duel.hexAsk;
+  // Ma thuật đa chiều Lần 1 (chủ game 14/12): phép ngoài giao tranh, chỉ lượt chính, cần bộ bài còn phù thuỷ.
+  if (id === MULTI_CARD) return duel.step === "main" && duel.turn === viewer && !duel.hold && !duel.pending && multiFirstReady(duel, viewer);
   // Màn che phù thuỷ: Phù Thuỷ Áo Đen ở mộ thì là phép ngoài giao tranh, lấy nó lên tay.
   if (id === VEIL_CARD) return veilReady(duel, viewer);
   if (id === "sung-loi-pha") return attackRound(duel) === viewer && you.field.some((mon) => mon && hornFit(mon.cardId));
@@ -1859,7 +1868,7 @@ function reserveLive(held: { id: string; hp: number; fake?: boolean; pactCut?: n
     mdef: held.saved?.mdef ?? shown.mdef,
     hp: held.hp,
     // Khế ước ác ma giảm số sao cần để triệu hồi: số sao in trên lá giảm thật theo (chủ game 11/12).
-    ...(held.id === "trieu-hoi-ac-ma" && held.pactCut ? { stars: Math.max(1, card.stars - held.pactCut) } : {}),
+    ...(held.pactCut ? { stars: Math.max(1, card.stars - held.pactCut) } : {}),
   };
 }
 
@@ -2514,6 +2523,7 @@ function PlayPage() {
   const [prismAsk, setPrismAsk] = useState<{ index: number } | null>(null);
   /** Ký khế ước ác ma (chủ game 08/12): bảng chọn 1 phép 1 mana từ bộ bài. */
   const [pactAsk, setPactAsk] = useState<{ index: number } | null>(null);
+  const [multiAsk, setMultiAsk] = useState<{ index: number } | null>(null);
   /** Lá ác ma vừa ký khế ước chớp sáng một lần trên tay (chủ game 08/12). */
   const [pactFlash, setPactFlash] = useState(false);
   const [transformAsk, setTransformAsk] = useState<{ index: number } | null>(null);
@@ -5876,7 +5886,7 @@ function PlayPage() {
   const swapFit = (unit: FieldMon | null | undefined) => Boolean(swapAsk && unit && swapKnightOk(unit.cardId) && !unit.copy && unit.cardId !== "chan-ken" && unit.cardId !== "ken-ngai" && unit.abroad === undefined && `f:${unit.uid}` !== swapAsk.locked);
   const swapBench = (held: (typeof you.reserve)[number]) => {
     const card = monsterCard(held.id);
-    return Boolean(swapAsk && card && swapKnightOk(held.id) && card.stars !== 0 && !(held.id === "trieu-hoi-ac-ma" ? you.stars < pileStars(held) : you.stars < card.stars));
+    return Boolean(swapAsk && card && swapKnightOk(held.id) && card.stars !== 0 && !(held.id === "trieu-hoi-ac-ma" || held.pactCut ? you.stars < pileStars(held) : you.stars < card.stars));
   };
   const markId = aimMark?.spellId ?? (swapAsk ? "hoan-doi" : null);
   // X (chủ game 31/10): opens as soon as a skill, an attack or a target choice is under way, and cancels that choice, not
@@ -6074,6 +6084,26 @@ function PlayPage() {
         return;
       }
       apply(castSpell(duel, index, null));
+      return;
+    }
+    if (id === MULTI_CARD) {
+      if (!(duel.step === "main" && duel.turn === viewer && !duel.hold && !duel.pending)) {
+        holdNotice("Ma thuật đa chiều Lần 1 là phép ngoài giao tranh, chỉ dùng ở lượt chính của bạn.");
+        return;
+      }
+      if (!multiFirstReady(duel, viewer)) {
+        holdNotice("Bộ bài không còn lá phù thuỷ để rút.");
+        return;
+      }
+      apply(castSpell(duel, index, null));
+      return;
+    }
+    if (id === MULTI_WORN) {
+      if (!multiSecondReady(duel, viewer)) {
+        holdNotice(multiAim(duel, viewer) ? "Cần 1 quái thú khác trên tay hoặc trên sân để hiến tế." : "Ma thuật đa chiều Lần 2 chỉ dùng khi phù thuỷ đã rút bằng Lần 1 bị đối thủ nhắm đến trên sân.");
+        return;
+      }
+      setMultiAsk({ index });
       return;
     }
     if (id === HEX_CARD) {
@@ -7471,7 +7501,7 @@ function PlayPage() {
         startRush(payload.index);
         return;
       }
-      if (isWileCard(payload.spellId) || isDragonCard(payload.spellId) || payload.spellId === REVIVE_CARD || payload.spellId === PRISM_CARD || payload.spellId === MEMORY_CARD || payload.spellId === PHOENIX_CARD || payload.spellId === EYE_CARD || payload.spellId === HEX_CARD || payload.spellId === VEIL_CARD) {
+      if (isWileCard(payload.spellId) || isDragonCard(payload.spellId) || payload.spellId === REVIVE_CARD || payload.spellId === PRISM_CARD || payload.spellId === MEMORY_CARD || payload.spellId === PHOENIX_CARD || payload.spellId === EYE_CARD || payload.spellId === HEX_CARD || payload.spellId === MULTI_CARD || payload.spellId === MULTI_WORN || payload.spellId === VEIL_CARD) {
         if (hit?.closest(".hand")) return;
         startWileSpell(payload.index);
         return;
@@ -8152,7 +8182,7 @@ function PlayPage() {
                               startHoof(index);
                               return;
                             }
-                                                  if (isWileCard(id) || isDragonCard(id) || id === REVIVE_CARD || id === PRISM_CARD || id === MEMORY_CARD || id === PHOENIX_CARD || id === EYE_CARD || id === HEX_CARD || id === VEIL_CARD) {
+                                                  if (isWileCard(id) || isDragonCard(id) || id === REVIVE_CARD || id === PRISM_CARD || id === MEMORY_CARD || id === PHOENIX_CARD || id === EYE_CARD || id === HEX_CARD || id === MULTI_CARD || id === MULTI_WORN || id === VEIL_CARD) {
                               startWileSpell(index);
                               return;
                             }
@@ -9906,6 +9936,39 @@ function PlayPage() {
             const index = reviveAsk.index;
             setReviveAsk(null);
             apply(castSpell(duel, index, null, false, reviveCode({ from: Number(from) as Side, cardId: cardId!, slot: null })));
+          }}
+        />
+      ) : null}
+      {multiAsk && duel.players[viewer].hand[multiAsk.index] === MULTI_WORN && multiSecondReady(duel, viewer) ? (
+        <PickPanel
+          key={`multi:${multiAsk.index}`}
+          title="Ma thuật đa chiều"
+          sub="Chọn 1 quái thú trên tay hoặc trên sân để hiến tế"
+          cards={multiOfferings(duel, viewer, multiAim(duel, viewer)?.mage ?? null).map((pick): PickCard => {
+            const mine = duel.players[viewer];
+            const baseId = pick.startsWith("r:") ? mine.reserve[Number(pick.slice(2))]?.id : mine.field.find((unit) => unit?.uid === pick)?.cardId;
+            const card = baseId ? monsterCard(baseId) : null;
+            return {
+              key: pick,
+              face: (
+                <>
+                  {card ? <CardFace monster={card} hand /> : null}
+                  <span className="pk-tag">{tr(pick.startsWith("r:") ? "Trên tay" : "Trên sân")}</span>
+                </>
+              ),
+            };
+          })}
+          note={(pick) => {
+            const mine = duel.players[viewer];
+            return pickNote((pick.startsWith("r:") ? mine.reserve[Number(pick.slice(2))]?.id : mine.field.find((unit) => unit?.uid === pick)?.cardId) ?? "");
+          }}
+          onCancel={() => setMultiAsk(null)}
+          onTimeout={() => setMultiAsk(null)}
+          onConfirm={(key) => {
+            const index = multiAsk.index;
+            setMultiAsk(null);
+            setHandPick(null);
+            apply(castSpell(duel, index, key));
           }}
         />
       ) : null}
@@ -12638,7 +12701,7 @@ function PlayPage() {
                             startRush(index);
                             return;
                           }
-                                              if (isWileCard(shownSpell.id) || isDragonCard(shownSpell.id) || shownSpell.id === REVIVE_CARD || shownSpell.id === PRISM_CARD || shownSpell.id === MEMORY_CARD || shownSpell.id === PHOENIX_CARD || shownSpell.id === EYE_CARD || shownSpell.id === HEX_CARD || shownSpell.id === VEIL_CARD) {
+                                              if (isWileCard(shownSpell.id) || isDragonCard(shownSpell.id) || shownSpell.id === REVIVE_CARD || shownSpell.id === PRISM_CARD || shownSpell.id === MEMORY_CARD || shownSpell.id === PHOENIX_CARD || shownSpell.id === EYE_CARD || shownSpell.id === HEX_CARD || shownSpell.id === MULTI_CARD || shownSpell.id === MULTI_WORN || shownSpell.id === VEIL_CARD) {
                             setInspect(null);
                             startWileSpell(index);
                             return;
@@ -12688,7 +12751,7 @@ function PlayPage() {
                 <CardFace monster={shownMonster} gems={reserveToll ? `${shownMonster.gems}+1` : undefined} live={reserveHeld && shownMonster ? reserveLive(reserveHeld, shownMonster) : undefined} />
                 <div className="inspect-copy is-skill">
                   <strong>{shownMonster.name}</strong>
-                  <p>{`${reserveHeld && reserveHeld.id === "trieu-hoi-ac-ma" ? pileStars(reserveHeld) : shownMonster.stars} sao · ${reserveToll ? `${shownMonster.gems}+1` : shownMonster.gems} gem`}</p>
+                  <p>{`${reserveHeld && (reserveHeld.id === "trieu-hoi-ac-ma" || reserveHeld.pactCut) ? pileStars(reserveHeld) : shownMonster.stars} sao · ${reserveToll ? `${shownMonster.gems}+1` : shownMonster.gems} gem`}</p>
                   <p className="ink-skill">
                     <CopyText text={shownMonster.skill ?? ""} />
                   </p>

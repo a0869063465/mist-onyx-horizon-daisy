@@ -1452,6 +1452,8 @@ export const PENDING_NOTES: string[] = [
   "Sửa hiệu ứng: khi bạn đưa quái ra đỡ một skill (như Rồng phun hoả cầu), hình nổ giờ chạy lên quái đỡ, không còn chạy lên quái mà máy nhắm ban đầu.",
   "Sửa hiệu ứng: lá phép Phù Thuỷ Áo Đen tạo ra (lúc lên sân và lúc đổi lá sau 2 lượt) giờ ra giữa sân từng lá một rồi mới về tay, không còn bị bỏ sót.",
   "Thủ hoặc thủ phép bị trừ xuống dưới 0 thì dừng ở 0, phần âm thành sát thương chuẩn lên chính quái đó, ăn thẳng vào máu. Sửa lỗi Sói con đánh Khủng long vãy kiếm bị chết dù Khủng long vãy kiếm không Trả đòn: nay rõ là do thủ âm.",
+  "Lá phép mới Ma thuật đa chiều: dùng ở lượt của bạn để rút 1 lá phù thủy yếu nhất trong bộ bài lên tay (lá ở lại tay). Khi phù thủy đó bị đối thủ nhắm đến, dùng lá lần nữa, hiến tế 1 quái thú khác để huỷ đòn, tiêu diệt quái thú tấn công và rút phù thủy mạnh nhất trong bộ bài lên tay, giảm 1 sao.",
+  "Phép hay skill giảm sao triệu hồi giờ hiện đúng số sao đã giảm trên lá ở tay, không chỉ với Triệu hồi ác ma.",
 ];
 
 function remarkOf(notes: string[]) {

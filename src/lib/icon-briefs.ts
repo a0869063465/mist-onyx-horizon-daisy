@@ -311,6 +311,10 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "song-ma-phap-lan-toa":
         // Claude đề xuất 12/12, chủ game đã duyệt 12/12.
         return ["Khắc thêm 2 ấn chú hắc thuật lên những quái thú địch mạnh nhất", "Phù Thuỷ Áo Đen gây sát thương phép lên toàn bộ quái thú địch, bằng 50% Quả cầu bóng tối"];
+      case "ma-thuat-da-chieu":
+        return ["Rút 1 lá phù thủy yếu nhất trong bộ bài lên tay"]; // Claude đề xuất 14/12, chờ duyệt
+      case "ma-thuat-da-chieu-2":
+        return ["Hiến tế 1 quái thú trên tay hoặc trên sân", "Huỷ đòn nhắm vào phù thủy và tiêu diệt quái thú tấn công", "Rút phù thủy mạnh nhất trong bộ bài lên tay và giảm 1 sao của nó, nếu đã có thì tăng mana mộ thêm 3"]; // Claude đề xuất 14/12, chờ duyệt
       case "hac-thuat-ma-tran":
         return ["Chọn 1 phép trong bộ bài lên tay", "Xoá lá mạnh nhất trên tay đối thủ"]; // chờ duyệt
       case "mui-mau-phep":
