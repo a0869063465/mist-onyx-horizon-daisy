@@ -5627,10 +5627,6 @@ function lizardRoll(self: FieldMon, amount: number): boolean {
  * phương rút 1 lá, bạn rút 2 lá. Lá bỏ biến mất. Rút miễn phí, không tính lá rút của vòng.
  */
 export const EGG = "qua-trung-sinh-menh";
-/** Skill buff: không dùng trong giao tranh (Trả đòn, cửa sổ phản ứng). */
-export function buffSkill(cardId: string, index: number): boolean {
-  return cardId === EGG && index === 0;
-}
 /** Lá trên tay theo chỉ số "r:i" / "s:i": bỏ khỏi tay, null nếu không có lá đó. */
 function dropPick(player: Player, pick: string): Player | null {
   const hit = /^([rs]):(\d+)$/.exec(pick);
@@ -7524,68 +7520,9 @@ function fairyGuard(before: Duel, after: Duel, blockerUid: string, branch?: stri
   return note(patch(after, side, { ...paid, field }), `Tinh linh bé nhỏ: ${cardOf(angel).name} tạo lá chắn cho ${cardOf(blocker).name}.`, "heal");
 }
 
-function spiritAim(state: Duel): string | null {
-  const pending = state.pending;
-  if (!pending) return null;
-  if (pending.kind === "melee" || pending.kind === "gnaw") return state.hold?.blocker ?? pending.defender;
-  if ((pending.kind === "beam" || pending.kind === "gnaw-skill" || pending.kind === "spell") && pending.target) return state.hold?.blocker ?? pending.target;
-  return null;
-}
-
 /** Đỡ hộ riêng của Nàng tiên giữ khoá đã bỏ (chủ game 28/11: đồng minh hàng trước lao ra đỡ theo luật chung). */
 export function canSpirit(_state: Duel, _uid: string): boolean {
   return false;
-}
-
-function canSpiritOld(state: Duel, uid: string): boolean {
-  if (sureWaiting(state)) return false;
-  if (state.step !== "respond" || !state.hold || !state.pending) return false;
-  const ownerSide = (state.players[0].field.some((mon) => mon?.uid === uid) ? 0 : 1) as Side;
-  if (state.hold.priority !== ownerSide) return false;
-  const owner = state.players[ownerSide];
-  const mon = owner.field.find((unit) => unit?.uid === uid) ?? null;
-  if (!canIntercept(mon) || disarmed(mon) || mon.cardId === "thien-than-be-nho") return false;
-  const aim = spiritAim(state);
-  if (!aim || aim === uid) return false;
-  const ally = owner.field.find((unit) => unit?.uid === aim && unit.hp > 0 && unit.cardId === "thien-than-be-nho" && !disarmed(unit));
-  return Boolean(ally);
-}
-
-export function spiritCover(state: Duel, uid: string): Duel {
-  if (state.parley && state.step === "respond") return freeTalk(state, (next) => spiritCover(next, uid));
-  const next = spiritCoverCore(state, uid);
-  if (next === state) return next;
-  const mon = state.players.flatMap((player) => player.field).find((unit) => unit?.uid === uid) ?? null;
-  const actor = (state.players[0].field.some((unit) => unit?.uid === uid) ? 0 : 1) as Side;
-  const aim = spiritAim(state);
-  const ok = next.hold?.blocker === uid;
-  return traced(state, next, { kind: "cover", actor, ok, cardId: mon?.cardId ?? null, target: monsterTarget(state, aim), end: null });
-}
-
-function spiritCoverCore(state: Duel, uid: string): Duel {
-  if (!canSpiritOld(state, uid) || !state.hold || !state.pending) return state;
-  const ownerSide = (state.players[0].field.some((mon) => mon?.uid === uid) ? 0 : 1) as Side;
-  const owner = state.players[ownerSide];
-  const mon = owner.field.find((unit) => unit?.uid === uid);
-  const aim = spiritAim(state);
-  const ally = aim ? owner.field.find((unit) => unit?.uid === aim) : null;
-  if (!mon || !ally) return state;
-  const spent = spentAct(mon);
-  const patched = patch(state, ownerSide, { ...owner, field: owner.field.map((unit) => (unit?.uid === uid ? spent : unit)) });
-  const pending = state.pending;
-  const nextPending =
-    pending.kind === "beam" || pending.kind === "gnaw-skill" || pending.kind === "spell"
-      ? { ...pending, target: uid }
-      : pending.kind === "melee" || pending.kind === "gnaw"
-        ? { ...pending, defender: uid }
-        : pending;
-  const noted = note(patched, `${cardOf(mon).name} đỡ đòn hộ cho ${cardOf(ally).name}.`, "info");
-  return {
-    ...noted,
-    step: "respond",
-    pending: nextPending,
-    hold: { ...state.hold, blocker: uid, blockerSkill: false, armed: null, priority: state.turn, passed: [false, false] },
-  };
 }
 
 /**
@@ -7978,23 +7915,6 @@ export function guardCover(state: Duel, uid: string): Duel {
     step: "respond",
     pending: nextPending,
     hold: { ...state.hold, blocker: uid, blockerSkill: false, armed: null, priority: state.turn, passed: [false, false] },
-  };
-}
-
-export function armBlockSkill(state: Duel, uid: string, skillName: string): Duel {
-  if (state.step !== "respond" || !state.hold || state.winner) return state;
-  const ownerSide = (state.players[0].field.some((mon) => mon?.uid === uid) ? 0 : 1) as Side;
-  if (state.hold.priority !== ownerSide) return note(state, "Chưa tới lượt phản ứng.");
-  const owner = state.players[ownerSide];
-  const mon = owner.field.find((unit) => unit?.uid === uid) ?? null;
-  if (!mon || mon.cardId !== "chien-si-gam-nham" || mon.dim || held(mon) || mon.noBlock) return state;
-  const cost = skillManaCost(mon.cardId);
-  if (owner.orb < cost) return note(state, cost === 1 ? "Cần 1 gem." : `Cần ${cost} gem.`);
-  const name = skillName.trim() || "Khiên thú sĩ";
-  return {
-    ...state,
-    live: `Kéo ${cardOf(mon).name} lên icon tấn công để chặn bằng ${name}`,
-    hold: { ...state.hold, armed: uid },
   };
 }
 
@@ -15463,10 +15383,6 @@ export function armHorn(state: Duel, uid: string, mode: "splash" | "plus"): Duel
   return patch(state, side, { ...you, field });
 }
 
-export function dismissGlimpse(state: Duel): Duel {
-  return { ...state, glimpse: null };
-}
-
 function threatRank(mon: FieldMon): number {
   if (mon.cardId === "quai-thu-thien-su") return 120;
   if (mon.cardId === "ga-he-dang-so" && mon.charge >= 2) return 110;
@@ -16880,14 +16796,6 @@ export function fogAllies(state: Duel, side: Side, casterUid: string): string[] 
   );
 }
 
-/** Các lá đang chờ chọn của Phủ sương mù (cho giao diện). */
-export function fogChoices(state: Duel): PileMon[] {
-  const ask = state.fogAsk;
-  if (!ask) return [];
-  const deck = state.players[ask.side].monsterDeck;
-  return ask.picks.flatMap((index) => (deck[index] ? [deck[index]!] : []));
-}
-
 /**
  * Phủ sương mù (chủ game 08/12): skill nổ ngay, 1 mana. Chọn 1 quái đồng minh trên sân; lấy ngẫu nhiên tối đa 2 lá quái
  * trong bộ có máu chênh với máu hiện tại của nó không quá 2; chủ chọn 1 (`answerFog`). Không có lá hợp thì không dùng được.
@@ -18209,25 +18117,6 @@ function howlCost(): number {
 /** Lang Nha Bạc đứng được Trăng tròn lúc lao lên: không bị giải giới (nội tại tắt), không mang đòn đổi dạng. */
 export function moonReady(mon: FieldMon | null | undefined): boolean {
   return Boolean(mon && mon.cardId === WOLF && mon.hp > 0 && !numb(mon));
-}
-
-/** Lần Trăng tròn kế tiếp có miễn mana không (vừa dùng Thủ lĩnh trong lượt chung này). Cho bảng hỏi. */
-export function moonFree(_mon: FieldMon | null | undefined): boolean {
-  // Trăng tròn không tốn mana nữa (chủ game 07/12): không còn dòng "Miễn phí".
-  return false;
-}
-
-/**
- * Bảng Trăng tròn (chủ game 04/12): người chơi trả lời Có/Không trước khi Lang Nha Bạc lao lên. Trang trận gọi hàm này
- * rồi mới gọi `attackMonster` / `attackFace`; đòn đánh đọc câu trả lời rồi xoá.
- */
-export function armMoon(state: Duel, uid: string, on: boolean): Duel {
-  const side = ownerSide(state, uid);
-  if (side === null) return state;
-  const player = state.players[side];
-  const mon = player.field.find((unit) => unit?.uid === uid) ?? null;
-  if (!mon || mon.cardId !== WOLF) return state;
-  return patch(state, side, { ...player, field: player.field.map((unit) => (unit?.uid === uid ? { ...unit, moonPick: on } : unit)) as Player["field"] });
 }
 
 /**
