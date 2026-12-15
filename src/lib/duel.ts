@@ -300,6 +300,8 @@ export type FieldMon = {
   /** Cuồng nộ (Berfomet, chủ game 15/12): phần thủ (p) và thủ phép (s) đã chặn sát thương, bị trừ khỏi lớp đó và cộng
    *  vào công (p + s) tới hết đòn đánh kế của nó (chủ động tấn công, đánh trả, Trả đòn). */
   wrath?: { p: number; s: number };
+  /** Hỗn thú (Chimera): phòng ngự dồn sang công cho đòn đang ra (p thủ, s thủ phép bỏ, a công cộng). */
+  beast?: { p: number; s: number; a: number };
   /** Đã đánh hoặc dùng kỹ năng trong vòng này: mỗi quái một lần mỗi vòng. */
   used?: boolean;
   /** Quả trứng sinh mệnh đã dùng Sinh mệnh mới lần đầu (chủ game 21/11): các lần sau miễn mana, không rút thêm. */
@@ -3606,11 +3608,11 @@ function clearHarm(mon: FieldMon): FieldMon {
 }
 
 function liveDef(mon: FieldMon, allies?: Array<FieldMon | null>) {
-  return shredGuard(liveDefRaw(mon, allies), (mon.shred?.p ?? 0) + (mon.wrath?.p ?? 0));
+  return shredGuard(liveDefRaw(mon, allies), (mon.shred?.p ?? 0) + (mon.wrath?.p ?? 0) + (mon.beast?.p ?? 0));
 }
 
 function liveMdef(mon: FieldMon, allies?: Array<FieldMon | null>) {
-  return shredGuard(liveMdefRaw(mon, allies), (mon.shred?.s ?? 0) + (mon.wrath?.s ?? 0));
+  return shredGuard(liveMdefRaw(mon, allies), (mon.shred?.s ?? 0) + (mon.wrath?.s ?? 0) + (mon.beast?.s ?? 0));
 }
 
 /** Song sát: lớp phòng ngự còn lại sau phần đã chặn trong giao tranh. */
@@ -4031,7 +4033,7 @@ function lockIndex(player: Player, index: number): Player {
 }
 
 function alive(field: Array<FieldMon | null>): Array<FieldMon | null> {
-  for (const mon of field) if (mon && mon.hp <= 0 && mon.cardId === BERFOMET && mon.wrath) fallenWrath.set(mon.uid, mon.wrath);
+  for (const mon of field) if (mon && mon.hp <= 0 && hasWrath(mon.cardId) && mon.wrath) fallenWrath.set(mon.uid, mon.wrath);
   // Bất khả xâm phạm: bị hạ (kể cả phép tiêu diệt) thì vẫn đứng đó, trở lại như lúc nhận.
   return field.map((mon) => (mon && mon.hp > 0 ? mon : mon?.holy ? hallow(mon, true) : mon && slimeRises(mon) ? slimeRise(mon) : null));
 }
@@ -4717,9 +4719,25 @@ function plateBank(mon: FieldMon) {
  * đòn cuối không có mục tiêu (không đánh người chơi); chỉ kích khi đã tích được công (> 0).
  */
 export const BERFOMET = "berfomet";
+/** Chimera (chủ game 15/12): dung hợp Gazelle + Berfomet, có Cuồng nộ y như Berfomet (cả không trả đòn) và Hỗn thú. */
+export const CHIMERA = "chimera";
+/** Quái có Cuồng nộ: Berfomet và Chimera. */
+const hasWrath = (id: string | undefined): boolean => id === BERFOMET || id === CHIMERA;
+
+/**
+ * Hỗn thú (Chimera, chủ game 15/12): nội tại, tự kích khi nó tấn công (không bấm, không mana). Phòng ngự về 0 cho
+ * đòn đó, 50% tổng thủ + thủ phép (làm tròn) cộng vào công; ra đòn xong thì về lại (cùng lúc với Cuồng nộ).
+ * Không đổi khi đã kích cho đòn này, hoặc bị Giải giới.
+ */
+function armBeast(mon: FieldMon, allies?: Array<FieldMon | null>): FieldMon {
+  if (mon.cardId !== CHIMERA || mon.beast || numb(mon)) return mon;
+  const p = liveDef(mon, allies);
+  const s = liveMdef(mon, allies);
+  return { ...mon, beast: { p, s, a: Math.round((p + s) / 2) } };
+}
 
 function wrathAtk(mon: FieldMon): number {
-  return mon.wrath ? mon.wrath.p + mon.wrath.s : 0;
+  return (mon.wrath ? mon.wrath.p + mon.wrath.s : 0) + (mon.beast?.a ?? 0);
 }
 
 /** Công đã tích lúc Berfomet bị hạ (đòn kết liễu cũng tích), đọc ở `settleWrath`. */
@@ -4730,16 +4748,16 @@ function settleWrath(before: Duel, after: Duel): Duel {
   let next = after;
   for (const side of [0, 1] as const) {
     for (const mon of before.players[side].field) {
-      if (!mon || mon.cardId !== BERFOMET || mon.hp <= 0) continue;
+      if (!mon || !hasWrath(mon.cardId) || mon.hp <= 0) continue;
       const kept = fallenWrath.get(mon.uid);
       fallenWrath.delete(mon.uid);
       if (next.players.some((player) => player.field.some((unit) => unit?.uid === mon.uid))) continue;
       const was = before.players[side];
       const now = next.players[side];
-      if (!(now.spent ?? []).slice((was.spent ?? []).length).includes(BERFOMET)) continue;
+      if (!(now.spent ?? []).slice((was.spent ?? []).length).includes(mon.cardId)) continue;
       const wrath = kept ?? mon.wrath;
       if (!wrath || wrath.p + wrath.s <= 0 || numb(mon)) continue;
-      next = wrathBlow(next, side, { ...mon, wrath });
+      next = wrathBlow(next, side, { ...mon, wrath, beast: undefined });
     }
   }
   return next;
@@ -4765,7 +4783,7 @@ function wrathBlow(state: Duel, side: Side, mon: FieldMon): Duel {
   const field = them.field.map((unit) => (unit?.uid === target.uid ? hit.mon : unit)) as Player["field"];
   const name = target.lurk || shadeHidden(target) ? "quái thú ẩn mình" : cardOf(target).name;
   const fell = hit.mon.hp <= 0;
-  const line = `Cuồng nộ: Berfomet ra đòn cuối cùng lên ${name}, gây ${lost} ${magic ? "sát thương phép" : "sát thương"}${fell ? `, ${name} bị hạ` : ""}.`;
+  const line = `Cuồng nộ: ${cardOf(mon).name} ra đòn cuối cùng lên ${name}, gây ${lost} ${magic ? "sát thương phép" : "sát thương"}${fell ? `, ${name} bị hạ` : ""}.`;
   return note(patch(state, foe, settleCocoon(dropDead({ ...them, field }))), line, magic ? "spell" : "hit");
 }
 
@@ -4781,8 +4799,8 @@ function wrathGain(attacker: FieldMon, defender: FieldMon, beam: boolean, bolt: 
 /** Berfomet ra đòn xong: công và phòng ngự về lại. */
 function calmWrath(mon: FieldMon): FieldMon {
   fallenWrath.delete(mon.uid);
-  if (!mon.wrath) return mon;
-  return { ...mon, wrath: undefined };
+  if (!mon.wrath && !mon.beast) return mon;
+  return { ...mon, wrath: undefined, beast: undefined };
 }
 
 function bankPlate(mon: FieldMon, kind: "phys" | "spell", blocked: number): FieldMon {
@@ -4790,7 +4808,7 @@ function bankPlate(mon: FieldMon, kind: "phys" | "spell", blocked: number): Fiel
   if (mon.shred && blocked > 0) {
     mon = { ...mon, shred: { p: mon.shred.p + (kind === "phys" ? blocked : 0), s: mon.shred.s + (kind === "spell" ? blocked : 0) } };
   }
-  if (mon.cardId === BERFOMET && blocked > 0 && !numb(mon)) {
+  if (hasWrath(mon.cardId) && blocked > 0 && !numb(mon)) {
     const cur = mon.wrath ?? { p: 0, s: 0 };
     mon = { ...mon, wrath: { p: cur.p + (kind === "phys" ? blocked : 0), s: cur.s + (kind === "spell" ? blocked : 0) } };
   }
@@ -6904,7 +6922,9 @@ function strikeSlayer(attacker: FieldMon, defender: FieldMon, alliesA?: Array<Fi
   return { ...hit, attacker: sheathe(hit.attacker, atkA), defender: sheathe(hit.defender, atkD) };
 }
 
-function strikePair(attacker: FieldMon, defender: FieldMon, alliesA?: Array<FieldMon | null>, alliesB?: Array<FieldMon | null>, rosterA?: string[], rosterB?: string[], rockA = 0, rockB = 0): { attacker: FieldMon; defender: FieldMon; dodged: boolean; bite: number; surplus: number } {
+function strikePair(attacker0: FieldMon, defender: FieldMon, alliesA?: Array<FieldMon | null>, alliesB?: Array<FieldMon | null>, rosterA?: string[], rosterB?: string[], rockA = 0, rockB = 0): { attacker: FieldMon; defender: FieldMon; dodged: boolean; bite: number; surplus: number } {
+  // Hỗn thú: Chimera tấn công thì dồn phòng ngự thành công cho đòn này.
+  const attacker = armBeast(attacker0, alliesA);
   const hit = strikeSlayer(attacker, defender, alliesA, alliesB, rosterA, rosterB, rockA, rockB) ?? strikePairCore(attacker, defender, alliesA, alliesB, rosterA, rosterB, rockA, rockB);
   let a = hit.attacker;
   let d = hit.defender;
@@ -6912,8 +6932,8 @@ function strikePair(attacker: FieldMon, defender: FieldMon, alliesA?: Array<Fiel
     if (attacker.guise?.id === DRAGON_CARDS.tiger && !numb(attacker)) d = frostOf(d);
     a = shedGuise(a);
   }
-  if (attacker.cardId === BERFOMET) a = calmWrath(a);
-  if (defender.cardId === BERFOMET && hit.answered) d = calmWrath(d);
+  if (hasWrath(attacker.cardId)) a = calmWrath(a);
+  if (hasWrath(defender.cardId) && hit.answered) d = calmWrath(d);
   if (defender.cardId === DRAGON && hit.answered) {
     if (defender.guise?.id === DRAGON_CARDS.tiger && !numb(defender)) a = frostOf(a);
     // Cuồng quyền (chủ game 10/12): đánh trả là ra đòn, về dạng gốc ngay và không chặn thêm.
@@ -6959,7 +6979,7 @@ function strikePairCore(attacker: FieldMon, defender: FieldMon, alliesA?: Array<
   // Hắc ám kỵ sĩ Gaia không đánh trả (chủ game 08/12): bị đánh không phản đòn.
   if (defender.cardId === GAIA) counter = 0;
   // Berfomet không đánh trả (chủ game 15/12): chỉ ra đòn khi tự tấn công, và đòn cuối khi chết.
-  if (defender.cardId === BERFOMET) counter = 0;
+  if (hasWrath(defender.cardId)) counter = 0;
   // Đòn như siêu tốc (Kiếm sĩ diệt rồng): quái bị đánh không đánh trả, kể cả Giật điện.
   if (quiet) counter = 0;
   const defB = liveDef(defender, alliesB);
@@ -6975,7 +6995,7 @@ function strikePairCore(attacker: FieldMon, defender: FieldMon, alliesA?: Array<
   const counterBlow = !quiet && riding(defender) && !beam && !shadeHidden(attacker) && !defender.waitCounter && attacker.row !== "back" && defender.row !== "back" ? riderPackets(defender, attacker, alliesA) : null;
   const blockSpell = !attackerDodged && !beam && !counterBlow && ((defender.cardId === GUARD_KNIGHT && Boolean(defender.guarding) && guardStrikeKind(defender, rosterB) === "spell") || magicStrike(defender) || shock) && counter > 0;
   // Cuồng nộ (Berfomet): phần phòng ngự chặn được chính đòn này cũng cộng vào đòn đánh trả của nó.
-  if (counter > 0 && !counterBlow && defender.cardId === BERFOMET && !numb(defender) && !defenderDodged && !gazeTrue) {
+  if (counter > 0 && !counterBlow && hasWrath(defender.cardId) && !numb(defender) && !defenderDodged && !gazeTrue) {
     counter += wrathGain(attacker, defender, beam, bolt, atk, plate, alliesB, rosterA);
   }
   const counterRaw = outgoing(defender, counter);
@@ -7377,7 +7397,7 @@ function frontCounter(victim: FieldMon | null, attacker: FieldMon | null): victi
   // Hắc ám kỵ sĩ Gaia không Trả đòn (chủ game 08/12).
   if (victim.cardId === GAIA) return false;
   // Berfomet không Trả đòn (chủ game 15/12).
-  if (victim.cardId === BERFOMET) return false;
+  if (hasWrath(victim.cardId)) return false;
   return true;
 }
 
@@ -10037,8 +10057,9 @@ function resolveFaceRaw(state: Duel, blockerUid: string | null, withSkill = fals
   const foe = (1 - side) as Side;
   const you = state.players[side];
   const them = state.players[foe];
-  const attacker = you.field.find((mon) => mon?.uid === pending.attacker) ?? null;
-  if (!attacker) return releaseLegend({ ...state, step: "main", pending: null });
+  const found = you.field.find((mon) => mon?.uid === pending.attacker) ?? null;
+  if (!found) return releaseLegend({ ...state, step: "main", pending: null });
+  const attacker = pending.skill ? found : armBeast(found, you.field);
   if (pending.skill && attacker.cardId === "may-quay-thuong") {
     const blocker = blockerUid ? them.field.find((mon) => mon?.uid === blockerUid) ?? null : null;
     const legal = blocker && canIntercept(blocker, true) ? blocker.uid : null;
@@ -20920,9 +20941,9 @@ function shedStriker(state: Duel, uid: string): Duel {
   if (side === null) return state;
   const player = state.players[side];
   const mon = player.field.find((unit) => unit?.uid === uid) ?? null;
-  if (mon?.cardId === BERFOMET) {
+  if (mon && hasWrath(mon.cardId)) {
     fallenWrath.delete(uid);
-    if (!mon.wrath) return state;
+    if (!mon.wrath && !mon.beast) return state;
     return patch(state, side, { ...player, field: player.field.map((unit) => (unit?.uid === uid ? calmWrath(unit) : unit)) as Player["field"] });
   }
   if (!mon || mon.cardId !== DRAGON || (!mon.guise && !mon.dragonBoost)) return state;
