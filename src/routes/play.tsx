@@ -10109,7 +10109,10 @@ function PlayPage() {
                 key: token,
                 face: (
                   <>
-                    {card ? <CardFace monster={card} hand /> : null}
+                    {card && mon ? (() => {
+                      const now = visibleStats(mon, mine.field);
+                      return <CardFace monster={card} hand level={mon.level ?? 1} live={{ name: fieldName(mon), atk: now.atk, def: now.def, mdef: now.mdef, hp: mon.hp }} />;
+                    })() : card ? <CardFace monster={card} hand /> : null}
                     <span className="pk-tag">{tr("Trên sân")}</span>
                   </>
                 ),
