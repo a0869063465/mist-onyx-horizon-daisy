@@ -302,6 +302,30 @@ Object.assign((TAGGED_SKILLS["Slime hồi sinh"] ??= {}), {
     ],
   },
 });
+// Thân rồng bầu trời Osiris (chủ game 15/12): chữ chi tiết mức 3 Claude viết, CHỜ duyệt.
+Object.assign((TAGGED_SKILLS["Thân rồng bầu trời Osiris"] ??= {}), {
+  "Ảo thần": {
+    lines: [
+      "Cần {act|hiến tế} đủ {ally|4 quái thú} để {act|triệu hồi}.",
+      "{spell|Phép sát thương} và đòn {act|tiêu diệt} của {foe|đối thủ} {act|vô hiệu} trước ta.",
+      "Mọi {skill|skill} và hiệu ứng {debuff|bất lợi} trên ta {act|biến mất} {turn|vào cuối lượt}.",
+      "Khi {act|tấn công}, {act|vô hiệu hoá} skill {skname|bị động} của {foe|mục tiêu}.",
+    ],
+  },
+  "Lôi điện": {
+    lines: [
+      "Khi {foe|đối thủ} {act|triệu hồi}, {act|khắc ấn} {skill|lôi điện} {act|phong ấn} hành động của quái đó {turn|trong lượt}.",
+      "{turn|Cuối lượt}, ấn {act|nổ}, gây {skill|5 sát thương chuẩn}.",
+    ],
+  },
+  "Sấm từ siêu dẫn": {
+    lines: [
+      "{act|Tiêu hao} {mana|0 mana}, là skill {skill|nhanh}.",
+      "Gây {skill|sát thương chuẩn} bằng {atk|công hiện tại} lên {foe|1 quái địch} hoặc {foe|người chơi đối thủ}.",
+    ],
+    notes: ["Công của Thân rồng bằng 2 × (số lá bài trên tay + 1), đổi liên tục theo số lá trên tay."],
+  },
+});
 Object.assign((TAGGED_SKILLS["Hiệp sĩ huyền bí"] ??= {}), {
   "Khiên toàn năng": {
     lines: ["Luôn có {phys|lá chắn vật lý} và {ward|lá chắn phép} {turn|vĩnh viễn}.", "Và có {hp|2 máu ảo} trước mọi đòn sát thương."],

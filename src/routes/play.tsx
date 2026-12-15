@@ -9298,6 +9298,8 @@ function PlayPage() {
   const board_env_spot = (mine: boolean) => (mine ? board.env : board.envFoe);
 
   // Tapping the card on the sheet opens the 3D fan of its related cards (owner, 19/10: everywhere a sheet opens).
+  // Lưu ý Xuyên chặn (chủ game 15/12): chỉ hiện khi quái có xuyên chặn từ hiến tế hàng sau mức 3 (chữ Claude viết, CHỜ duyệt).
+  const OSIRIS_PIERCE_NOTE = "Lưu ý: Xuyên chặn chỉ áp dụng cho đòn đánh thường, hạ quái thì sát thương dư đánh vào người chơi.";
   const sheetFor = (mon: FieldMon, allies: Array<FieldMon | null>, actions: SheetAction[], onClose: () => void, note?: string, startSkill?: string, stay = false, onSwipe?: (dir: 1 | -1) => boolean | void) => {
     // Long thần hoàn đang biến hình (chủ game 30/11): bảng hiện tên và chữ của lá phép đang biến; hình vẫn là hình lá quái trên sân, chỉ số vẫn là số thật.
     const morph = mon.guise ? spellCard(mon.guise.id) : undefined;
@@ -9315,7 +9317,7 @@ function PlayPage() {
           skills={morph ? [{ name: morph.name, kind: "spell", icon: "bien-hoa", text: morph.effect ?? "" }] : skillsOf(formOf(mon), monsterCard(formOf(mon))?.skill ?? "")}
           actions={actions}
           brief={!morph && PICK_BRIEFS_ON ? PICK_BRIEFS[formOf(mon)] : undefined}
-          note={note}
+          note={note ?? (mon.vowPierce && !mon.disarm ? OSIRIS_PIERCE_NOTE : undefined)}
           onClose={onClose}
           onArt={onArt}
           startSkill={startSkill}
