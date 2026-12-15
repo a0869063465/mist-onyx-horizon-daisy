@@ -333,7 +333,7 @@ Object.assign((TAGGED_SKILLS["Vua huyễn thú Gazelle"] ??= {}), {
       "{skname|Nội tại}: Mỗi khi ta {act|bị nhắm} làm mục tiêu gây {act|sát thương}, tự {act|tiêu hao} {mana|1 mana} để {act|dịch chuyển} né đòn.",
       "Sau khi dịch chuyển, ta {atk|ra đòn} lên {foe|quái thú địch} mạnh nhất.",
     ],
-    notes: ["Nếu là {atk|đòn đánh tay}, ưu tiên dịch chuyển ra {place|hàng trước}. Nếu là {skill|skill} và {spell|phép}, ưu tiên về {place|hàng sau}."],
+    notes: ["Nếu là {atk|đòn đánh tay}, ưu tiên dịch chuyển ra {place|hàng trước}. Nếu là {skill|skill} và {spell|phép}, ưu tiên về {place|hàng sau}. Không còn {place|ô trống} để {act|dịch chuyển} thì ta {mute|không né được}."],
   },
 });
 Object.assign((TAGGED_SKILLS["Hiệp sĩ huyền bí"] ??= {}), {
