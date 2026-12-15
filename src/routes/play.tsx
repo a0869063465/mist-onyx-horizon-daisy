@@ -9,7 +9,7 @@ import { plainCopy } from "@/lib/copy-mark";
 import { Painted } from "@/components/game/painted";
 import { AegisBreak, AegisHold, HolyBlast, HolyHold, BoltBurst, BoomBlast, BuffBlast, StarBlast, DisarmBlast, BlazeBlast, KnifeBlast, OrbBlast, FireBurst, FlareBlast, FOG_MS, FogWipe, HealBlast, LaserBeam, Spectacle, WaterBurst } from "@/components/game/spectacle";
 import { ArenaFx } from "@/components/game/arena-fx";
-import { artSrc, fakeMonsterCard, FORMS, GATE_CARD, HEX_CARD, isStill, MONSTERS, monsterCard, SPELLS, SPRING, SPRING_WORN, TOME, TOME_WORN, spellCard, spellCard as spellCardOf, spellSrc, type MonsterCard } from "@/lib/catalog";
+import { artSrc, fakeMonsterCard, FORMS, GATE_CARD, HEX_CARD, MULTI_CARD, MULTI_WORN, isStill, MONSTERS, monsterCard, SPELLS, SPRING, SPRING_WORN, TOME, TOME_WORN, spellCard, spellCard as spellCardOf, spellSrc, type MonsterCard } from "@/lib/catalog";
 import { askLabel, attackLabel, chipLabel, MONSTER_CHIPS } from "@/lib/card-edits";
 import { askTagged, taggedSpell } from "@/lib/card-tags";
 import { TaggedBody } from "@/components/game/tagged-text";
@@ -154,6 +154,7 @@ import {
   dragonReady,
   answerDragon,
   answerRescue,
+  answerHaunt,
   dragonTargets,
   dragonAllForms,
   transformCode,
@@ -360,6 +361,10 @@ import {
   hexAtkMages,
   hexAtkFoes,
   hexAtkReady,
+  multiFirstReady,
+  multiAim,
+  multiOfferings,
+  multiSecondReady,
   hoofTargets,
   vowFeedReady,
   vowFeedPicks,
@@ -1575,6 +1580,7 @@ const ANSWER_SPELLS = new Set([
   PIPE_CARD,
   SPIRIT_CARD,
   HEX_ATK_CARD,
+  MULTI_WORN,
   WILE_CARDS.armor,
   WILE_CARDS.lash,
   FREE_WILE_CARDS.armor,
@@ -1613,6 +1619,8 @@ function spellCanAnswer(id: string, duel: Duel): boolean {
   if (id === SPIRIT_CARD) return duel.hold?.priority !== undefined && spiritReady(duel, duel.hold.priority);
   // Hắc thuật công kích (chủ game 12/12): siêu tốc, dùng được trong chuỗi khi có phù thuỷ áo đen rảnh và quái địch.
   if (id === HEX_ATK_CARD) return duel.hold?.priority !== undefined && hexAtkReady(duel, duel.hold.priority);
+  // Ma thuật đa chiều Lần 2 (chủ game 14/12): phản ứng khi con phù thuỷ vừa rút bị nhắm, cần 1 quái khác để hiến tế.
+  if (id === MULTI_WORN) return duel.hold?.priority !== undefined && multiSecondReady(duel, duel.hold.priority);
   // Mùi máu (chủ game 08/12): phép phản ứng, đáp được khi còn quái đối thủ sống.
   if (id === SCENT_CARD) return duel.hold?.priority !== undefined && scentPicks(duel, duel.hold.priority).length > 0;
   // Vó ngựa huỷ diệt (Gaia, chủ game 08/12): siêu tốc, dùng được bất cứ lúc nào có chuỗi khi Gaia còn tấn công được.
@@ -1729,6 +1737,8 @@ function slowUsable(id: string, duel: Duel, viewer: Side) {
   if (id === SEAL_CARD) return sealReady(duel, viewer);
   // Hắc thuật ma trận (chủ game 08/12): phép ngoài giao tranh, chỉ lượt chính của mình, không chuỗi.
   if (id === HEX_CARD) return duel.step === "main" && duel.turn === viewer && !duel.hold && !duel.pending && !duel.hexAsk;
+  // Ma thuật đa chiều Lần 1 (chủ game 14/12): phép ngoài giao tranh, chỉ lượt chính, cần bộ bài còn phù thuỷ.
+  if (id === MULTI_CARD) return duel.step === "main" && duel.turn === viewer && !duel.hold && !duel.pending && multiFirstReady(duel, viewer);
   // Trao đổi (chủ game 14/12): phép ngoài giao tranh, chỉ lượt chính; cả hai bên phải còn lá trên tay.
   if (id === TRADE_CARD) return tradeReady(duel, viewer);
   // Ma pháp nhân đôi (chủ game 14/12): phép ngoài giao tranh, chỉ lượt chính của mình, không chuỗi.
@@ -1885,7 +1895,7 @@ function reserveLive(held: { id: string; hp: number; fake?: boolean; pactCut?: n
     mdef: held.saved?.mdef ?? shown.mdef,
     hp: held.hp,
     // Khế ước ác ma giảm số sao cần để triệu hồi: số sao in trên lá giảm thật theo (chủ game 11/12).
-    ...(held.id === "trieu-hoi-ac-ma" && held.pactCut ? { stars: Math.max(1, card.stars - held.pactCut) } : {}),
+    ...(held.pactCut ? { stars: Math.max(1, card.stars - held.pactCut) } : {}),
   };
 }
 
@@ -2553,6 +2563,7 @@ function PlayPage() {
   const [witherAsk, setWitherAsk] = useState<{ index: number } | null>(null);
   /** Ký khế ước ác ma (chủ game 08/12): bảng chọn 1 phép 1 mana từ bộ bài. */
   const [pactAsk, setPactAsk] = useState<{ index: number } | null>(null);
+  const [multiAsk, setMultiAsk] = useState<{ index: number } | null>(null);
   /** Lá ác ma vừa ký khế ước chớp sáng một lần trên tay (chủ game 08/12). */
   const [pactFlash, setPactFlash] = useState(false);
   const [transformAsk, setTransformAsk] = useState<{ index: number } | null>(null);
@@ -3439,7 +3450,7 @@ function PlayPage() {
     const aiParley = Boolean(duel.parley && duel.step === "main" && parleyPicker(duel) === 1);
     // Harpie Lady (Giảo hoạt, tiến hoá): máy trả lời câu của nó; câu của người chơi thì máy chờ.
     const birdSide = duel.birdAsk ? (duel.birdAsk.side ?? (duel.players[1].field.some((mon) => mon?.uid === duel.birdAsk?.uid) ? 1 : 0)) : null;
-    const askSide = sanganPicking(duel)?.side ?? duel.trimAsk?.[0]?.side ?? duel.wileAsk?.[0]?.side ?? duel.dragonAsk?.[0]?.side ?? duel.rescueAsk?.[0]?.side ?? duel.hexAsk?.side ?? (duel.tradeAsk && duel.tradeAsk.picks[viewer] == null ? viewer : null) ?? duel.fogAsk?.side ?? duel.magnetAsk?.[0]?.side ?? duel.borrowAsk?.side ?? birdSide ?? duel.rhinoAsk?.side ?? null;
+    const askSide = sanganPicking(duel)?.side ?? duel.trimAsk?.[0]?.side ?? duel.wileAsk?.[0]?.side ?? duel.dragonAsk?.[0]?.side ?? duel.rescueAsk?.[0]?.side ?? duel.hauntAsk?.[0]?.side ?? duel.hexAsk?.side ?? (duel.tradeAsk && duel.tradeAsk.picks[viewer] == null ? viewer : null) ?? duel.fogAsk?.side ?? duel.magnetAsk?.[0]?.side ?? duel.borrowAsk?.side ?? birdSide ?? duel.rhinoAsk?.side ?? null;
     if (askSide === 0) return;
     const aiAsk = askSide === 1;
     if (!aiResponds && !aiMain && !aiParley && !aiAsk) return;
@@ -5949,7 +5960,7 @@ function PlayPage() {
   const swapFit = (unit: FieldMon | null | undefined) => Boolean(swapAsk && unit && swapKnightOk(unit.cardId) && !unit.copy && unit.cardId !== "chan-ken" && unit.cardId !== "ken-ngai" && unit.abroad === undefined && `f:${unit.uid}` !== swapAsk.locked);
   const swapBench = (held: (typeof you.reserve)[number]) => {
     const card = monsterCard(held.id);
-    return Boolean(swapAsk && card && swapKnightOk(held.id) && card.stars !== 0 && !(held.id === "trieu-hoi-ac-ma" || held.id === "hiep-si-ho-ve" ? you.stars < pileStars(held) : you.stars < card.stars));
+    return Boolean(swapAsk && card && swapKnightOk(held.id) && card.stars !== 0 && !(held.id === "trieu-hoi-ac-ma" || held.id === "hiep-si-ho-ve" || held.pactCut ? you.stars < pileStars(held) : you.stars < card.stars));
   };
   const markId = aimMark?.spellId ?? (swapAsk ? "hoan-doi" : null);
   // X (chủ game 31/10): opens as soon as a skill, an attack or a target choice is under way, and cancels that choice, not
@@ -6180,6 +6191,26 @@ function PlayPage() {
         return;
       }
       apply(castSpell(duel, index, null));
+      return;
+    }
+    if (id === MULTI_CARD) {
+      if (!(duel.step === "main" && duel.turn === viewer && !duel.hold && !duel.pending)) {
+        holdNotice("Ma thuật đa chiều Lần 1 là phép ngoài giao tranh, chỉ dùng ở lượt chính của bạn.");
+        return;
+      }
+      if (!multiFirstReady(duel, viewer)) {
+        holdNotice("Bộ bài không còn lá phù thuỷ để rút.");
+        return;
+      }
+      apply(castSpell(duel, index, null));
+      return;
+    }
+    if (id === MULTI_WORN) {
+      if (!multiSecondReady(duel, viewer)) {
+        holdNotice(multiAim(duel, viewer) ? "Cần 1 quái thú khác trên tay hoặc trên sân để hiến tế." : "Ma thuật đa chiều Lần 2 chỉ dùng khi phù thuỷ đã rút bằng Lần 1 bị đối thủ nhắm đến trên sân.");
+        return;
+      }
+      setMultiAsk({ index });
       return;
     }
     if (id === HEX_CARD) {
@@ -6883,7 +6914,8 @@ function PlayPage() {
     if (pile === "reserve" && duel && canPlay) {
       const wanted = monsterCard(id);
       const mine = duel.players[viewer];
-      if (wanted && !needsDraw(wanted.stars) && mine.stars < wanted.stars && wanted.id !== "trieu-hoi-ac-ma" && mine.draws >= 1) stuckHint(wanted.stars);
+      const cutStars = mine.reserve[index] ? pileStars(mine.reserve[index]!) : wanted?.stars ?? 0;
+      if (wanted && !needsDraw(cutStars) && mine.stars < cutStars && wanted.id !== "trieu-hoi-ac-ma" && mine.draws >= 1) stuckHint(cutStars);
     }
     turnOneHint();
     setInspect(null);
@@ -7528,7 +7560,7 @@ function PlayPage() {
       }
       turnOneHint();
       const dropHeld = you.reserve[payload.index];
-      const dropNeed = dropHeld && payload.card.id === "hiep-si-ho-ve" ? pileStars(dropHeld) : payload.card.stars;
+      const dropNeed = dropHeld && (payload.card.id === "hiep-si-ho-ve" || dropHeld.pactCut) ? pileStars(dropHeld) : payload.card.stars;
       if (needsDraw(dropNeed)) return;
       if (canPlay && duel.players[viewer].stars < dropNeed && payload.card.id !== "trieu-hoi-ac-ma" && duel.players[viewer].draws >= 1) stuckHint(dropNeed);
       if (!canPlay || !slotEl || owner !== viewer || slotEl.dataset.empty !== "1" || index < 0 || index >= FIELD_SLOTS) {
@@ -7606,7 +7638,7 @@ function PlayPage() {
         startRush(payload.index);
         return;
       }
-      if (isWileCard(payload.spellId) || isDragonCard(payload.spellId) || payload.spellId === REVIVE_CARD || payload.spellId === PRISM_CARD || payload.spellId === MEMORY_CARD || payload.spellId === PHOENIX_CARD || payload.spellId === EYE_CARD || payload.spellId === HEX_CARD || payload.spellId === TRADE_CARD || payload.spellId === SEAL_CARD || payload.spellId === TWIN_CARD || payload.spellId === VEIL_CARD || payload.spellId === WITHER_CARD || payload.spellId === ALTAR_CARD) {
+      if (isWileCard(payload.spellId) || isDragonCard(payload.spellId) || payload.spellId === REVIVE_CARD || payload.spellId === PRISM_CARD || payload.spellId === MEMORY_CARD || payload.spellId === PHOENIX_CARD || payload.spellId === EYE_CARD || payload.spellId === HEX_CARD || payload.spellId === TRADE_CARD || payload.spellId === SEAL_CARD || payload.spellId === TWIN_CARD || payload.spellId === VEIL_CARD || payload.spellId === WITHER_CARD || payload.spellId === ALTAR_CARD || payload.spellId === MULTI_CARD || payload.spellId === MULTI_WORN) {
         if (hit?.closest(".hand")) return;
         startWileSpell(payload.index);
         return;
@@ -8287,7 +8319,7 @@ function PlayPage() {
                               startHoof(index);
                               return;
                             }
-                                                  if (isWileCard(id) || isDragonCard(id) || id === REVIVE_CARD || id === PRISM_CARD || id === MEMORY_CARD || id === PHOENIX_CARD || id === EYE_CARD || id === HEX_CARD || id === TRADE_CARD || id === SEAL_CARD || id === TWIN_CARD || id === VEIL_CARD || id === WITHER_CARD || id === ALTAR_CARD) {
+                                                  if (isWileCard(id) || isDragonCard(id) || id === REVIVE_CARD || id === PRISM_CARD || id === MEMORY_CARD || id === PHOENIX_CARD || id === EYE_CARD || id === HEX_CARD || id === TRADE_CARD || id === SEAL_CARD || id === TWIN_CARD || id === VEIL_CARD || id === WITHER_CARD || id === ALTAR_CARD || id === MULTI_CARD || id === MULTI_WORN) {
                               startWileSpell(index);
                               return;
                             }
@@ -9165,8 +9197,8 @@ function PlayPage() {
     const acts = handActions(index);
     if (acts.every((act) => act.key === "lock")) {
       turnOneHint();
-      const need = card.id === "hiep-si-ho-ve" ? pileStars(held) : card.stars;
-      if (!needsDraw(need) && canPlay && you.stars < need && card.id !== "trieu-hoi-ac-ma" && you.draws >= 1) stuckHint(need);
+      const heldStars = pileStars(held);
+      if (!needsDraw(heldStars) && canPlay && you.stars < heldStars && card.id !== "trieu-hoi-ac-ma" && you.draws >= 1) stuckHint(heldStars);
     }
     playPack("deal");
     playUi("confirm");
@@ -9854,6 +9886,7 @@ function PlayPage() {
   const wileAsk = duel.wileAsk?.[0] ?? null;
   const dragonAsk = duel.dragonAsk?.[0] ?? null;
   const rescueAsk = duel.rescueAsk?.[0] ?? null;
+  const hauntAsk = duel.hauntAsk?.[0] ?? null;
   const rhinoAsk = duel.rhinoAsk ?? null;
   const rhinoMon = rhinoAsk ? duel.players[rhinoAsk.side].field.find((unit) => unit?.uid === rhinoAsk.uid) ?? null : null;
   const rhinoCard = rhinoAsk ? monsterCard(rhinoAsk.level >= 3 ? "te-giac-chien-binh" : "te-giac-hieu-thang") : null;
@@ -10042,6 +10075,39 @@ function PlayPage() {
             const index = reviveAsk.index;
             setReviveAsk(null);
             apply(castSpell(duel, index, null, false, reviveCode({ from: Number(from) as Side, cardId: cardId!, slot: null })));
+          }}
+        />
+      ) : null}
+      {multiAsk && duel.players[viewer].hand[multiAsk.index] === MULTI_WORN && multiSecondReady(duel, viewer) ? (
+        <PickPanel
+          key={`multi:${multiAsk.index}`}
+          title="Ma thuật đa chiều"
+          sub="Chọn 1 quái thú trên tay hoặc trên sân để hiến tế"
+          cards={multiOfferings(duel, viewer, multiAim(duel, viewer)?.mage ?? null).map((pick): PickCard => {
+            const mine = duel.players[viewer];
+            const baseId = pick.startsWith("r:") ? mine.reserve[Number(pick.slice(2))]?.id : mine.field.find((unit) => unit?.uid === pick)?.cardId;
+            const card = baseId ? monsterCard(baseId) : null;
+            return {
+              key: pick,
+              face: (
+                <>
+                  {card ? <CardFace monster={card} hand /> : null}
+                  <span className="pk-tag">{tr(pick.startsWith("r:") ? "Trên tay" : "Trên sân")}</span>
+                </>
+              ),
+            };
+          })}
+          note={(pick) => {
+            const mine = duel.players[viewer];
+            return pickNote((pick.startsWith("r:") ? mine.reserve[Number(pick.slice(2))]?.id : mine.field.find((unit) => unit?.uid === pick)?.cardId) ?? "");
+          }}
+          onCancel={() => setMultiAsk(null)}
+          onTimeout={() => setMultiAsk(null)}
+          onConfirm={(key) => {
+            const index = multiAsk.index;
+            setMultiAsk(null);
+            setHandPick(null);
+            apply(castSpell(duel, index, key));
           }}
         />
       ) : null}
@@ -10495,6 +10561,25 @@ function PlayPage() {
           note={(pick) => pickNote(pick)}
           onConfirm={(pick) => apply(answerRescue(duel, pick))}
           onTimeout={() => apply(answerRescue(duel, null))}
+        />
+      ) : null}
+      {hauntAsk && (hauntAsk.side === viewer || duel.mode === "net") ? (
+        <PickPanel
+          key={`haunt:${hauntAsk.uid}`}
+          mine={hauntAsk.side === viewer}
+          title="Quỷ ám"
+          sub="Chọn 1 kẻ địch để ám vĩnh viễn"
+          cards={hauntAsk.picks.flatMap((uid): PickCard[] => {
+            const mon = duel.players[(1 - hauntAsk.side) as 0 | 1].field.find((unit) => unit?.uid === uid);
+            const card = mon ? monsterCard(mon.cardId) : null;
+            return card ? [{ key: uid, face: <CardFace monster={card} hand /> }] : [];
+          })}
+          note={(pick) => {
+            const mon = duel.players[(1 - hauntAsk.side) as 0 | 1].field.find((unit) => unit?.uid === pick);
+            return pickNote(mon?.cardId ?? "");
+          }}
+          onConfirm={(pick) => apply(answerHaunt(duel, pick))}
+          onTimeout={() => apply(answerHaunt(duel, null))}
         />
       ) : null}
       {rhinoAsk && rhinoCard && (rhinoAsk.side === viewer || duel.mode === "net") ? (
@@ -12983,7 +13068,7 @@ function PlayPage() {
                             startRush(index);
                             return;
                           }
-                                              if (isWileCard(shownSpell.id) || isDragonCard(shownSpell.id) || shownSpell.id === REVIVE_CARD || shownSpell.id === PRISM_CARD || shownSpell.id === MEMORY_CARD || shownSpell.id === PHOENIX_CARD || shownSpell.id === EYE_CARD || shownSpell.id === HEX_CARD || shownSpell.id === TRADE_CARD || shownSpell.id === SEAL_CARD || shownSpell.id === TWIN_CARD || shownSpell.id === VEIL_CARD || shownSpell.id === WITHER_CARD || shownSpell.id === ALTAR_CARD) {
+                                              if (isWileCard(shownSpell.id) || isDragonCard(shownSpell.id) || shownSpell.id === REVIVE_CARD || shownSpell.id === PRISM_CARD || shownSpell.id === MEMORY_CARD || shownSpell.id === PHOENIX_CARD || shownSpell.id === EYE_CARD || shownSpell.id === HEX_CARD || shownSpell.id === TRADE_CARD || shownSpell.id === SEAL_CARD || shownSpell.id === TWIN_CARD || shownSpell.id === VEIL_CARD || shownSpell.id === WITHER_CARD || shownSpell.id === ALTAR_CARD || shownSpell.id === MULTI_CARD || shownSpell.id === MULTI_WORN) {
                             setInspect(null);
                             startWileSpell(index);
                             return;
@@ -13033,7 +13118,7 @@ function PlayPage() {
                 <CardFace monster={shownMonster} gems={reserveToll ? `${shownMonster.gems}+1` : undefined} live={reserveHeld && shownMonster ? reserveLive(reserveHeld, shownMonster) : undefined} />
                 <div className="inspect-copy is-skill">
                   <strong>{shownMonster.name}</strong>
-                  <p>{`${reserveHeld && reserveHeld.id === "trieu-hoi-ac-ma" ? pileStars(reserveHeld) : shownMonster.stars} sao · ${reserveToll ? `${shownMonster.gems}+1` : shownMonster.gems} gem`}</p>
+                  <p>{`${reserveHeld && (reserveHeld.id === "trieu-hoi-ac-ma" || reserveHeld.pactCut) ? pileStars(reserveHeld) : shownMonster.stars} sao · ${reserveToll ? `${shownMonster.gems}+1` : shownMonster.gems} gem`}</p>
                   <p className="ink-skill">
                     <CopyText text={shownMonster.skill ?? ""} />
                   </p>
@@ -14131,6 +14216,7 @@ const DEBUFF_TIPS: Record<string, { name: string; text: string }> = {
   // Hắc hoả: chữ tip CLAUDE ĐỀ XUẤT (03/12), chờ chủ game duyệt.
   "nha-ao-thuat-bong-toi::Hắc pháp sư": { name: "Ấn chú hắc thuật", text: "Quái có ấn dính sát thương phép bóng tối thì gánh thêm 60% sát thương, và huỷ ấn." },
   // Mùi máu (chủ game 08/12): chữ lấy từ chữ lá chủ game gửi, Claude ghép thành dòng chip, chủ game đã duyệt 08/12.
+  "ac-quy-gilfer::Quỷ ám": { name: "Quỷ ám", text: "Cuối mỗi lượt, sát thương kẻ bị ám gây ra giảm thêm 1 (số trên icon là mức đang giảm). Nếu ở lượt của đối thủ mà nó không gây được bất kỳ sát thương nào, nó bị tiêu diệt. Giải trừ được." },
   "mui-mau-phep::Mùi máu": { name: "Mùi máu", text: "Quái này chịu vĩnh viễn 1 sát thương chuẩn mỗi lượt (gấp đôi khi ở lượt đối thủ), đến khi gục hoặc bị giải trừ." },
   "rong-doi-quy::Hắc hoả": { name: "Hắc hoả", text: "Quái này bị thiêu đốt, chịu 1 sát thương phép mỗi lượt.\nNếu thủ phép chặn hết thì mất vĩnh viễn 1 thủ phép, cháy đến khi gục hoặc bị giải trừ." },
 };
@@ -14365,6 +14451,7 @@ function BoardSlot({
           {mon.hex && mon.hex.left > 0 ? debuffChip("hex", "/ui/skill/witch-face.webp", "phu-thuy-rung-den::Nguyền rủa", mon.hex.left) : null}
           {mon.erode ? debuffChip("erode", "/ui/skill/animal-skull.webp", "mo-voi-ma-mut::Nguyền rủa", mon.erode.left == null ? 99 : mon.erode.left) : null}
           {mon.scent ? debuffChip("scent", "/ui/kw/mui-mau.webp", "mui-mau-phep::Mùi máu", undefined, "Vĩnh viễn") : null}
+          {mon.haunt ? debuffChip("haunt", "curse", "ac-quy-gilfer::Quỷ ám", mon.haunt.cut > 0 ? mon.haunt.cut : undefined, "Vĩnh viễn") : null}
           {mon.blaze ? debuffChip("blaze", "/ui/skill/hac-hoa.webp", "rong-doi-quy::Hắc hoả", undefined, "Vĩnh viễn") : null}
           {mon.aged ? debuffChip("aged", "/ui/skill/hourglass.webp", "phu-thuy-thoi-gian::Đối thủ", undefined, "Vĩnh viễn") : null}
           {disarmed(mon) ? debuffChip("disarm", "disarm", "giai-gioi", undefined, "Trong 1 lượt") : null}

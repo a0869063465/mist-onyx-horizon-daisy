@@ -201,7 +201,12 @@ function lines(at: SkillAt): string[] {
       return name === "Thế mạng"
         ? ["Tự lao ra chặn thay cho bất kỳ mục tiêu nào bị nhắm, kể cả quái hàng trước", "Chết thì hồi sinh tại ô cũ với chỉ số gốc", "Mỗi đầu lượt của chủ, trả mana bằng số lần đã hồi sinh để ở lại sân"]
         : [];
+    // Dòng tóm tắt Ác quỷ Gilfer: Claude viết, CHỜ chủ game duyệt (14/12).
+    case "ac-quy-gilfer":
+      return name === "Quỷ ám"
+        ? ["Khi bị tiêu diệt, chọn 1 kẻ địch và ám vĩnh viễn kẻ đó", "Cuối mỗi lượt, giảm thêm 1 sát thương do kẻ bị ám gây ra", "Nếu ở lượt của đối thủ mà kẻ bị ám không gây được bất kỳ sát thương nào, nó bị tiêu diệt"]
     // Dòng tóm tắt Vua huyễn thú Gazelle: Claude viết, CHỜ chủ game duyệt (14/12).
+        : [];
     case "vua-huyen-thu-gazelle":
       return name === "Băng rừng"
         ? ["Bị nhắm gây sát thương thì tốn 1 mana để dịch chuyển né đòn", "Sau khi dịch chuyển, ra đòn lên quái thú địch mạnh nhất"]
@@ -346,6 +351,10 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "song-ma-phap-lan-toa":
         // Claude đề xuất 12/12, chủ game đã duyệt 12/12.
         return ["Khắc thêm 2 ấn chú hắc thuật lên những quái thú địch mạnh nhất", "Phù Thuỷ Áo Đen gây sát thương phép lên toàn bộ quái thú địch, bằng 50% Quả cầu bóng tối"];
+      case "ma-thuat-da-chieu":
+        return ["Rút 1 lá phù thủy yếu nhất trong bộ bài lên tay"]; // Claude đề xuất 14/12, chờ duyệt
+      case "ma-thuat-da-chieu-2":
+        return ["Hiến tế 1 quái thú trên tay hoặc trên sân", "Huỷ đòn nhắm vào phù thủy và tiêu diệt quái thú tấn công", "Rút phù thủy mạnh nhất trong bộ bài lên tay và giảm 1 sao của nó, nếu đã có thì tăng mana mộ thêm 3"]; // Claude đề xuất 14/12, chờ duyệt
       case "trao-doi":
         return ["Cả hai bên lộ diện mọi lá trên tay", "Mỗi bên chọn lấy 1 lá trên tay đối phương", "Sau đó bạn rút 1 lá"]; // Claude đề xuất 14/12, chờ duyệt
       case "kiem-phong-an-the-bai":

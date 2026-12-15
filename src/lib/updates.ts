@@ -1465,6 +1465,9 @@ export const PENDING_NOTES: string[] = [
   "Quái mới Vua huyễn thú Gazelle (2 sao, 1 mana): bị nhắm gây sát thương thì tự tiêu hao 1 mana dịch chuyển né đòn, rồi ra đòn lên quái thú địch mạnh nhất trên sân.",
   "Thêm Ma pháp nhân đôi: skill hoặc phép kế tiếp của bạn thi triển thành công thì được thi triển thêm 1 lần nữa, chọn mục tiêu mới và không tốn mana. Không thi triển thêm được hoặc lần đầu bị chặn thì rút 1 lá bài.",
   "Lá phép mới Trao đổi (0 mana): cả hai bên lộ diện mọi lá trên tay, mỗi bên chọn lấy 1 lá trên tay đối phương, rồi bạn rút 1 lá.",
+  "Thêm quái thú Ác quỷ Gilfer (4 sao, 1 mana, 3 công, 3 thủ, 3 thủ phép, 5 máu) với nội tại Quỷ ám: khi bị tiêu diệt, chọn 1 kẻ địch và ám vĩnh viễn kẻ đó. Cuối mỗi lượt, sát thương kẻ bị ám gây ra giảm thêm 1. Nếu ở lượt của đối thủ mà kẻ bị ám không gây được bất kỳ sát thương nào, nó bị tiêu diệt.",
+  "Lá phép mới Ma thuật đa chiều: dùng ở lượt của bạn để rút 1 lá phù thủy yếu nhất trong bộ bài lên tay (lá ở lại tay). Khi phù thủy đó bị đối thủ nhắm đến, dùng lá lần nữa, hiến tế 1 quái thú khác để huỷ đòn, tiêu diệt quái thú tấn công và rút phù thủy mạnh nhất trong bộ bài lên tay, giảm 1 sao.",
+  "Phép hay skill giảm sao triệu hồi giờ hiện đúng số sao đã giảm trên lá ở tay, không chỉ với Triệu hồi ác ma.",
 ];
 
 function remarkOf(notes: string[]) {

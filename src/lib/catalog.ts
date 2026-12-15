@@ -1002,6 +1002,19 @@ export const MONSTERS: MonsterCard[] = [
     "since": "2026-12-08"
   },
   {
+    "id": "ac-quy-gilfer",
+    "name": "Ác quỷ Gilfer",
+    "stars": 4,
+    "gems": 1,
+    "skill": "__**Quỷ ám**__\nKhi ta bị tiêu diệt, chọn 1 kẻ địch, ta sẽ ám vĩnh viễn kẻ đó.\nCuối mỗi lượt, sẽ giảm 1 sát thương do nó gây ra.\nNếu ở lượt của đối thủ, mà quái thú đó không gây được bất kỳ sát thương nào, nó sẽ bị tiêu diệt.",
+    "atk": 3,
+    "def": 3,
+    "mdef": 3,
+    "hp": 5,
+    "art": "ac-quy-gilfer",
+    "since": "2026-12-14"
+  },
+  {
     "id": "ve-binh-khien-lon",
     "name": "Vệ binh khiên lớn",
     "stars": 2,
@@ -1852,6 +1865,14 @@ export const SPELLS: SpellCard[] = [
     "effect": "Tiêu diệt ngay 1 quái thú đang bị thương hoặc gây vĩnh viễn 1 sát thương chuẩn mỗi lượt (gấp đôi khi ở lượt đối thủ) lên quái thú đó.",
     "picture": "spell:mui-mau-phep"
   },
+  // Ma thuật đa chiều (chủ game 14/12, lá phép mới): chữ lá = chữ chủ game gửi. Lần 1 1 mana, lần 2 dùng bản `MULTI_WORN` 2 mana.
+  {
+    "id": "ma-thuat-da-chieu",
+    "name": "Ma thuật đa chiều",
+    "gems": 1,
+    "effect": "Ngoài giao tranh 1 mana\nLần 1: tự lộ diện bản thân, rút 1 lá phù thủy yếu nhất trong bộ bài.\nPhản ứng 2 mana\nLần 2: khi phù thủy đó bị nhắm đến trên sân.\nKích hoạt để hủy đòn, hiến tế 1 quái thú trên tay hoặc sân, để tiêu diệt quái thú tấn công, giảm 1 sao của phù thủy mạnh nhất trong bộ bài, và rút nó lên tay. (Nếu đã có, tăng mana mộ thêm 3)",
+    "picture": "spell:ma-thuat-da-chieu"
+  },
   // Đền thờ của quỷ (chủ game 14/12): chữ lá = chữ chủ game (sửa chính tả "đơn"). Tranh chủ game gửi sau.
   {
     "id": "den-tho-cua-quy",
@@ -1872,6 +1893,11 @@ export const SPRING_WORN = "suoi-nguon-sinh-menh-2";
 export const TOME = "bi-kip-ma-thuat";
 /** Bản đã dùng 1 lần của Bí kíp ma thuật: chỉ sinh ra trong trận, không vào kho, gói, album, bộ bài. */
 export const TOME_WORN = "bi-kip-ma-thuat-2";
+
+/** Ma thuật đa chiều (chủ game 14/12): lá 2 lần dùng. Lần 1 (ngoài giao tranh 1 mana) lá ở lại trên tay thành bản `MULTI_WORN`
+ *  (phản ứng 2 mana, Lần 2). Bản này đi theo lá qua bộ bài (Cổng GX-01 kéo về rồi rút lại vẫn chỉ còn Lần 2). */
+export const MULTI_CARD = "ma-thuat-da-chieu";
+export const MULTI_WORN = "ma-thuat-da-chieu-2";
 
 /** Bản khác của một lá phép, chỉ sinh ra trong trận (không bỏ vào bộ). */
 /** Lá phép Harpie Lady tạo trên tay bằng Giảo hoạt (chủ game 26/11): không vào kho, gói, album, bộ bài. Tranh do chủ game gửi 26/11. */
@@ -1949,7 +1975,7 @@ export function isHoof(id: string | null | undefined): boolean {
 const HOOF_BASE: SpellCard = { id: HOOF_CARD, name: "Vó ngựa huỷ diệt", gems: 0, effect: "Tấn công thần tốc 1 kẻ địch, nếu hạ được nó, duy trì tiếp công hiện tại cho đòn đânh kế trong lượt và tạo trên tay 1 lá Vó ngựa huỷ diệt.", picture: "spell:vo-ngua-huy-diet" };
 const HOOF_SPELLS: SpellCard[] = [HOOF_BASE, { ...HOOF_BASE, id: HOOF_FAST }];
 
-export const SPELL_FORMS: SpellCard[] = [{ ...SPELLS.find((card) => card.id === SPRING)!, id: SPRING_WORN }, { ...SPELLS.find((card) => card.id === TOME)!, id: TOME_WORN }, ...WILE_SPELLS, ...DRAGON_SPELLS, ...GATE_SPELLS, ...KNIFE_SPELLS, ...HEX_SPELLS, ...HOOF_SPELLS];
+export const SPELL_FORMS: SpellCard[] = [{ ...SPELLS.find((card) => card.id === SPRING)!, id: SPRING_WORN }, { ...SPELLS.find((card) => card.id === TOME)!, id: TOME_WORN }, { ...SPELLS.find((card) => card.id === MULTI_CARD)!, id: MULTI_WORN, gems: 2 }, ...WILE_SPELLS, ...DRAGON_SPELLS, ...GATE_SPELLS, ...KNIFE_SPELLS, ...HEX_SPELLS, ...HOOF_SPELLS];
 
 /** Cards shown in the collection but not yet playable (rules not built): out of packs, out of decks. */
 /** Lá đã có luật nhưng chưa có tranh/giao diện: chưa vào gói, kho, album. Bảo hộ (chủ game 28/11): chờ tranh + hiệu ứng khiên phép. */

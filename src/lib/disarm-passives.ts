@@ -23,6 +23,7 @@ export const DISARM_PASSIVES: Record<string, { status: DisarmStatus; note?: stri
   "lang-nha-bac": { status: "chan", note: "Trăng tròn (nội tại, giải giới thì tắt); Thủ lĩnh là skill chủ động" },
   "tieu-quy-co-sung": { status: "chan", note: "Hung hăng: hornStrike bỏ qua quái bị giải giới (numb)" },
   "tieu-quy-tinh-nghich": { status: "chan", note: "Rình rập: impAwake bỏ qua quái bị giải giới (passiveOff); choáng vẫn chạy" },
+  "ac-quy-gilfer": { status: "chan", note: "Quỷ ám: giải giới lúc chết thì không ám; ám đã gắn vẫn chạy" },
   "ve-binh-khien-lon": { status: "chan", note: "Che chắn: giải giới (passiveOff) thì chặn như quái thường (tốn hành động, không mất phòng ngự); hồi 2 phòng ngự cuối lượt vẫn chạy nếu còn phần đã mất" },
   "chien-binh-nam-cham-alpha": { status: "chan", note: "Điện lưu là nội tại: giải giới tắt stack và +công; Hút/Đẩy chỉ chạy lúc triệu hồi hoặc bấm" },
   "chien-binh-nam-cham-beta": { status: "chan", note: "Điện lưu: giải giới tắt +thủ và phản đòn; Tích trữ điện vẫn chạy khi rời sân" },
