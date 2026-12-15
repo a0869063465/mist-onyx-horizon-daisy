@@ -72,9 +72,12 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   "thien-su-vo-hinh": [P("Mũi tên thiên sứ", "cupidon-arrow")],
   // Tê giác (chủ game 27/11): tiến hoá tự động theo sát thương ra đòn, không còn nút Thăng cấp.
   "te-giac-be-con": [P("Tiến hoá", "tien-hoa-te-giac")],
+  "chimera": [P("Hỗn thú", "giap-thep"), P("Cuồng nộ", "giap-thep")], // icon TẠM (dùng lại Giáp thép), chờ icon riêng
+  "berfomet": [P("Cuồng nộ", "giap-thep")], // icon TẠM (dùng lại Giáp thép), chờ icon riêng
   "te-giap-phi-thu": [P("Giáp thép", "giap-thep"), P("Phi thú", "phi-thu")],
   // Dực Thần Long Ra: icon TẠM, chờ icon riêng.
   "duc-than-long-ra": [P("Ảo thần", "angel-wings"), buff(A("Hiến tế tăng cường", "sacrificial-dagger")), buff(A("Hợp nhất sinh mệnh", "heart-plus")), slow(A("Phượng hoàng bất tử", "fire-ring"))],
+  "cu-than-binh-obelisk": [P("Ảo thần", "magic-shield"), R("Cú đấm hủy diệt của thần", "sword-clash"), R("Nguồn năng lượng linh hồn tối đa", "bolt-spell-cast")], // icon TẠM, chờ icon riêng
   "kiem-si-diet-rong": [P("Rút kiếm", "broadsword"), P("Diệt rồng", "dragon-head")], // icon TẠM, chờ icon riêng
   "ve-binh-khien-lon": [P("Che chắn", "checked-shield")], // icon TẠM (dùng lại Khiên), chờ icon riêng
   // Chiến binh nam châm (14/12): icon TẠM dùng lại, chờ icon riêng.

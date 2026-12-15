@@ -177,6 +177,27 @@ function lines(at: SkillAt): string[] {
             : name === "Phượng hoàng bất tử"
               ? ["Tiêu diệt toàn bộ quái thú của đối thủ, không đánh vào người chơi"]
               : [];
+    // Cự thần binh Obelisk: Claude viết, CHỜ chủ game duyệt (15/12).
+    case "cu-than-binh-obelisk":
+      return name === "Ảo thần"
+        ? ["Phép sát thương và mọi đòn tiêu diệt đều vô hiệu trước ta", "Cuối mỗi lượt, skill và hiệu ứng bất lợi trên ta biến mất", "Khi tấn công, vô hiệu hoá skill bị động của quái mục tiêu"]
+        : name === "Cú đấm hủy diệt của thần"
+          ? ["Hiến tế 1 quái thú đồng minh", "Đòn đánh tay kế xuyên chặn và gây sát thương chuẩn bằng 200% công"]
+          : name === "Nguồn năng lượng linh hồn tối đa"
+            ? ["Hiến tế 2 quái thú đồng minh", "Đòn đánh tay kế đi đến toàn bộ quái thú địch trên sân"]
+            : [];
+    // Dòng tóm tắt Chimera: Claude viết, CHỜ duyệt (15/12).
+    case "chimera":
+      return name === "Hỗn thú"
+        ? ["Khi tấn công, ta dùng toàn bộ phòng ngự cho đòn đánh kế tiếp", "Phòng ngự về 0, 50% tổng thủ và thủ phép cộng vào công"]
+        : name === "Cuồng nộ"
+          ? ["Mỗi lần bị dính sát thương, phần thủ hoặc thủ phép đã chặn được chuyển thành công cho đòn đánh kế tiếp", "Chưa kịp đánh mà chết thì ra đòn cuối cùng lên quái địch mạnh nhất", "Ta không trả đòn, chỉ ra đòn khi tự tấn công", "Sau đòn đánh, công và phòng ngự về lại như cũ"]
+          : [];
+    // Dòng tóm tắt Berfomet: Claude viết, chủ game ĐÃ DUYỆT (15/12), kể cả dòng không trả đòn.
+    case "berfomet":
+      return name === "Cuồng nộ"
+        ? ["Mỗi lần bị dính sát thương, phần thủ hoặc thủ phép đã chặn được chuyển thành công cho đòn đánh kế tiếp", "Chưa kịp đánh mà chết thì ra đòn cuối cùng lên quái địch mạnh nhất", "Ta không trả đòn, chỉ ra đòn khi tự tấn công", "Sau đòn đánh, công và phòng ngự về lại như cũ"]
+        : [];
     // Kiếm sĩ diệt rồng: Claude viết, CHỜ chủ game duyệt (15/12).
     case "kiem-si-diet-rong":
       return name === "Rút kiếm"
@@ -196,7 +217,7 @@ function lines(at: SkillAt): string[] {
         : name === "Đẩy"
           ? ["Chọn 1 chiến binh nam châm khác loại", "Ở sân thì về tay, ở tay hoặc bộ thì xuống mộ"]
           : name === "Điện lưu"
-            ? ["Mỗi loại chiến binh nam châm được triệu hồi cho 1 stack", "Mỗi stack tăng công cho đòn đánh kế, dùng xong mất hết stack"]
+            ? ["Mỗi loại chiến binh nam châm được triệu hồi cho 1 stack", "Mỗi stack cho thêm thủ và thủ phép lúc lao ra chặn", "Phần phòng ngự dư so với sát thương của đòn nhân đôi thành sát thương lên kẻ tấn công"]
             : [];
     case "chien-binh-nam-cham-beta":
       return name === "Đẩy"
@@ -204,7 +225,7 @@ function lines(at: SkillAt): string[] {
         : name === "Tích trữ điện"
           ? ["Khi rời sân, chọn Alpha hoặc Gramma, tạo 1 lá đó vào bộ bài", "Lá được tạo cũng có Tích trữ điện"]
           : name === "Điện lưu"
-            ? ["Mỗi stack cho thêm thủ và thủ phép lúc lao ra chặn", "Phần phòng ngự dư so với sát thương của đòn nhân đôi thành sát thương lên kẻ tấn công"]
+            ? ["Mỗi loại chiến binh nam châm được triệu hồi cho 1 stack", "Mỗi stack tăng công cho đòn đánh kế, dùng xong mất hết stack"]
             : [];
     case "chien-binh-nam-cham-gramma":
       return name === "Đảo cực"

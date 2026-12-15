@@ -170,7 +170,8 @@ for (let game = 0; game < GAMES; game += 1) {
       if (act) {
         const next = B.runAct(s, act);
         if (moved(s, next)) {
-          const card = actCard(s, act);
+          // Mượn xác hoàn hồn dùng qua câu hỏi (máy trả lời bằng nước "ask"), không qua nước phép: đếm khi lá thật sự lên ô thành.
+          const card = act[0] === "ask" && s.borrowAsk?.side === 1 && !s.players[1].borrowWall && next.players[1].borrowWall ? "muon-xac-hoan-hon" : actCard(s, act);
           if (card && WATCH.has(card)) used.set(card, (used.get(card) ?? 0) + 1);
           if (process.env.FUZZ_CARD && card === process.env.FUZZ_CARD) console.log("DÙNG", game, step, JSON.stringify(act), String(next.live ?? "").slice(0, 160));
           s = next;

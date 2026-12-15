@@ -702,7 +702,7 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Vua huyễn thú Gazelle",
     "stars": 2,
     "gems": 1,
-    "skill": "__**Băng rừng**__\nMỗi khi ta bị nhắm làm mục tiêu gây sát thương, tự tiêu hao 1 mana để dịch chuyển né đòn.\nSau khi dịch chuyển, ta ra đòn lên quái thú địch mạnh nhất.\n__Lưu ý:__ Nếu là đòn đánh tay, ưu tiên dịch chuyển ra hàng trước. Nếu là skill và phép ưu tiên về hàng sau.",
+    "skill": "__**Băng rừng**__\nMỗi khi ta bị nhắm làm mục tiêu gây sát thương, tự tiêu hao 1 mana để dịch chuyển né đòn.\nSau khi dịch chuyển, ta ra đòn lên quái thú địch mạnh nhất.\n__Lưu ý:__ Nếu là đòn đánh tay, ưu tiên dịch chuyển ra hàng trước. Nếu là skill và phép ưu tiên về hàng sau. Không còn ô trống để dịch chuyển thì ta không né được.",
     "atk": 5,
     "def": 0,
     "mdef": 0,
@@ -1002,6 +1002,19 @@ export const MONSTERS: MonsterCard[] = [
     "since": "2026-12-08"
   },
   {
+    "id": "berfomet",
+    "name": "Berfomet",
+    "stars": 2,
+    "gems": 1,
+    "skill": "__**Cuồng nộ**__\nKhi ta bị dính 1 đòn sát thương, lớp phòng ngự chặn được sát thương đó sẽ chuyển thành công cho đòn đánh kế tiếp.\nNếu chưa kịp đánh đã hy sinh, ta sẽ ra đòn cuối cùng lên kẻ địch mạnh nhất.\n\nLưu ý:\nTa không thể trả đòn như các quái thú khác mà chỉ có thể ra đòn khi tấn công.\nSau đòn đánh, công về cơ bản, phòng ngự cũng quay trở về.",
+    "atk": 3,
+    "def": 3,
+    "mdef": 3,
+    "hp": 3,
+    "art": "berfomet",
+    "since": "2026-12-15"
+  },
+  {
     "id": "ac-quy-gilfer",
     "name": "Ác quỷ Gilfer",
     "stars": 4,
@@ -1067,15 +1080,28 @@ export const MONSTERS: MonsterCard[] = [
     "since": "2026-12-15"
   },
   {
+    "id": "cu-than-binh-obelisk",
+    "name": "Cự thần binh Obelisk",
+    "stars": 8,
+    "gems": 0,
+    "skill": "__**Ảo thần**__\nCần 4 quái thú hiến tế để triệu hồi. Các lá phép sát thương và các đòn tiêu diệt vô hiệu trước ta. Các skill và hiệu ứng bất lợi sẽ biến mất vào cuối lượt đấu. Khi tấn công, vô hiệu hoá skill bị động của quái mục tiêu.\n\n__**Cú đấm hủy diệt của thần**__\nHiến tế 1 quái thú và 1 mana, đòn kế chắc chắn xuyên chặn, obelisk tung ra cú đấm bạo kích với sát thương chuẩn bằng 200% công.\n\n__**Nguồn năng lượng linh hồn tối đa**__\nHiến tế 2 quái thú, đòn đánh của ta sẽ đi đến toàn bộ kẻ địch trên sân.\n\nLưu ý: Xuyên chặn, sát thương còn dư sau khi bị chặn đánh thẳng vào người chơi.",
+    "atk": 6,
+    "def": 2,
+    "mdef": 2,
+    "hp": 6,
+    "art": "cu-than-binh-obelisk",
+    "since": "2026-12-15"
+  },
+  {
     "id": "chien-binh-nam-cham-alpha",
     "name": "Chiến binh nam châm Alpha",
     "stars": 2,
     "gems": 1,
-    "skill": "__**Hút**__\nKhi ta được triệu hồi, chọn 1 chiến binh nam châm khác loại.\nỞ bộ hoặc mộ thì đưa lên tay.\nỞ tay thì triệu hồi xuống sân.\n\n__**Đẩy**__\nChọn 1 chiến binh nam châm khác loại.\nỞ sân thì về tay.\nỞ tay hoặc trong bộ thì xuống mộ.\n\n__**Điện lưu**__\nMỗi loại chiến binh nam châm được triệu hồi cho 1 stack. Lúc lao lên tấn công, mỗi stack cho +1 công, mất hết stack sau khi ra đòn.",
-    "atk": 3,
-    "def": 1,
-    "mdef": 0,
-    "hp": 3,
+    "skill": "__**Hút**__\nKhi ta được triệu hồi, chọn 1 chiến binh nam châm khác loại.\nỞ bộ hoặc mộ thì đưa lên tay.\nỞ tay thì triệu hồi xuống sân.\n\n__**Đẩy**__\nChọn 1 chiến binh nam châm khác loại.\nỞ sân thì về tay.\nỞ tay hoặc trong bộ thì xuống mộ.\n\n__**Điện lưu**__\nMỗi loại chiến binh nam châm được triệu hồi cho 1 stack. Lúc lao ra chặn, mỗi stack cho +1 thủ và +1 thủ phép, phần phòng ngự dư so với sát thương của đòn đó nhân đôi thành sát thương lên kẻ tấn công, rồi mất hết stack.",
+    "atk": 1,
+    "def": 2,
+    "mdef": 2,
+    "hp": 4,
     "art": "chien-binh-nam-cham-alpha",
     "since": "2026-12-14"
   },
@@ -1084,11 +1110,11 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Chiến binh nam châm Beta",
     "stars": 2,
     "gems": 1,
-    "skill": "__**Đẩy**__\nKhi ta được triệu hồi, chọn 1 chiến binh nam châm khác loại.\nỞ sân thì về tay.\nỞ tay hoặc trong bộ thì xuống mộ.\n\n__**Tích trữ điện**__\nKhi ta rời sân, chọn Alpha hoặc Gramma, tạo 1 lá đó vào bộ bài. Lá được tạo cũng có Tích trữ điện.\n\n__**Điện lưu**__\nMỗi loại chiến binh nam châm được triệu hồi cho 1 stack. Lúc lao ra chặn, mỗi stack cho +1 thủ và +1 thủ phép, phần phòng ngự dư so với sát thương của đòn đó nhân đôi thành sát thương lên kẻ tấn công, rồi mất hết stack.",
-    "atk": 1,
-    "def": 2,
-    "mdef": 2,
-    "hp": 4,
+    "skill": "__**Đẩy**__\nKhi ta được triệu hồi, chọn 1 chiến binh nam châm khác loại.\nỞ sân thì về tay.\nỞ tay hoặc trong bộ thì xuống mộ.\n\n__**Tích trữ điện**__\nKhi ta rời sân, chọn Alpha hoặc Gramma, tạo 1 lá đó vào bộ bài. Lá được tạo cũng có Tích trữ điện.\n\n__**Điện lưu**__\nMỗi loại chiến binh nam châm được triệu hồi cho 1 stack. Lúc lao lên tấn công, mỗi stack cho +1 công, mất hết stack sau khi ra đòn.",
+    "atk": 3,
+    "def": 1,
+    "mdef": 0,
+    "hp": 3,
     "art": "chien-binh-nam-cham-beta",
     "since": "2026-12-14"
   },
@@ -1216,6 +1242,18 @@ export const FORMS: MonsterCard[] = [
     "mdef": 1,
     "hp": 6,
     "art": "chien-binh-cuoi-rong"
+  },
+  {
+    "id": "chimera",
+    "name": "Chimera",
+    "stars": 4,
+    "gems": 0,
+    "skill": "__**Hỗn thú**__\nTa dùng tất cả điểm phòng ngự của mình cho đòn đánh kế tiếp.\n__Lưu ý:__ Phòng ngự về 0, 50% tổng điểm thủ và thủ phép cộng vào công.\n\n__**Cuồng nộ**__\nKhi ta bị dính 1 đòn sát thương, lớp phòng ngự chặn được sát thương đó sẽ chuyển thành công cho đòn đánh kế tiếp.\nNếu chưa kịp đánh đã hy sinh, ta sẽ ra đòn cuối cùng lên kẻ địch mạnh nhất.\n\nLưu ý:\nTa không thể trả đòn như các quái thú khác mà chỉ có thể ra đòn khi tấn công.\nSau đòn đánh, công về cơ bản, phòng ngự cũng quay trở về.",
+    "atk": 2,
+    "def": 4,
+    "mdef": 4,
+    "hp": 6,
+    "art": "chimera"
   },
   {
     "id": "dong-ho-hung-bao",

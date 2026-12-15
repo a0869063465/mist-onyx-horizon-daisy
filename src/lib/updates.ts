@@ -1460,6 +1460,7 @@ export const PENDING_NOTES: string[] = [
   "Thêm phép Đền thờ của quỷ. Khi đòn gây sát thương đơn mục tiêu của đối thủ nhắm bạn hoặc quái của bạn, tiêu hao máu bằng sát thương đó để đổi hướng đòn vào token Tế lễ của ác quỷ, có máu bằng máu hiện tại của đối thủ. Token bị hạ thì đối thủ thua.",
   "Lá phép mới Mượn xác hoàn hồn: khi 1 đồng minh hy sinh, mượn máu cơ bản của nó để đưa 1 quái thú khác từ mộ trở về, không có phòng ngự; lá án ngữ như tường thành, bị phá thì quái đó cũng chết.",
   "Thêm 3 quái thú 2 sao: Chiến binh nam châm Alpha, Chiến binh nam châm Beta và Chiến binh nam châm Gramma. Triệu hồi chúng để Hút, Đẩy và tích stack Điện lưu.",
+  "Đổi vai Chiến binh nam châm Alpha và Chiến binh nam châm Beta: Alpha thành quái thủ (1 công, 2 thủ, 2 thủ phép, 4 máu) với Điện lưu lúc lao ra chặn, Beta thành quái công (3 công, 1 thủ, 0 thủ phép, 3 máu) với Điện lưu lúc lao lên tấn công.",
   "Mộ có chiến binh nam châm thì xuất hiện môi trường Từ trường: mỗi lượt chung tốn 1 mana để Hút 1 chiến binh nam châm từ mộ lên tay, dùng được cả lượt đối thủ khi tới lượt đáp.",
   // ===== MỐC THƯ B.0.1 (đã gom vào thư B.0.1): từ dòng dưới trở đi mới tính vào thư cập nhật (12 dòng một thư, xem AGENTS.project.md). Dòng phía trên chỉ dành cho trang ẩn /watch, tạm giữ. =====
   "Quái mới Vua huyễn thú Gazelle (2 sao, 1 mana): bị nhắm gây sát thương thì tự tiêu hao 1 mana dịch chuyển né đòn, rồi ra đòn lên quái thú địch mạnh nhất trên sân.",
@@ -1476,6 +1477,12 @@ export const PENDING_NOTES: string[] = [
   "Thêm quái Dực Thần Long Ra (8 sao, 0 mana): triệu hồi bằng cách hiến tế đúng 4 quái thú trên sân, Ra nhận 50% chỉ số của các vật tế. Nội tại Ảo thần giúp Ra miễn nhiễm phép sát thương và mọi đòn tiêu diệt, đối thủ cũng không làm Ra rời sân được. Ra có thêm Hiến tế tăng cường, Hợp nhất sinh mệnh và Phượng hoàng bất tử (4 mana, tiêu diệt toàn bộ quái thú địch).",
   // ===== MỐC THƯ B.0.2: thư B.0.1 đã gom 12 dòng phía trên (xem MAILS trong mails.ts). Từ dòng dưới trở đi mới tính vào thư kế tiếp. =====
   "Quái 7 sao và 8 sao chỉ lên sân bằng cách triệu hồi riêng của nó hoặc dung hợp. Hoán đổi và Phủ sương mù của Vua sương mù không đưa được chúng lên sân. Hồi sinh từ mộ thì vẫn được.",
+  "Thêm quái thú Cự thần binh Obelisk (8 sao, 0 mana, công 6, thủ 2, thủ phép 2, máu 6): cần hiến tế 4 quái thú để triệu hồi, phép sát thương và mọi đòn tiêu diệt vô hiệu trước nó, xuyên chặn, bất lợi trên nó biến mất mỗi cuối lượt. Hiến tế quái thú để nạp Cú đấm hủy diệt của thần (sát thương chuẩn bằng 200% công) hoặc Nguồn năng lượng linh hồn tối đa (đòn đánh tay đi đến toàn bộ quái thú địch).",
+  "Thêm quái mới Berfomet (2 sao, 1 mana): mỗi lần bị đánh, phần thủ hoặc thủ phép chặn được đòn chuyển thành công cho đòn đánh kế, chết trước khi kịp đánh thì ra đòn cuối cùng lên quái địch mạnh nhất.",
+  "Berfomet không còn trả đòn như các quái thú khác, chỉ ra đòn khi tự tấn công; công tích được nhờ Cuồng nộ giữ đến đòn tấn công đó.",
+  "Thêm quái dung hợp mới Chimera (4 sao): ghép từ Vua huyễn thú Gazelle và Berfomet, tấn công thì dồn toàn bộ phòng ngự thành công, kèm Cuồng nộ của Berfomet.",
+  "Mùi máu dùng được cả ở lượt chính của bạn, không chỉ khi đang có chuỗi phản ứng. Trước đó lá không sáng và không bấm được ở lượt chính.",
+  "Sửa chữ lặp \"Tạo tạo mới\" ở bảng Tích trữ điện. Bảng chọn quái của Mượn xác hoàn hồn hiện đúng máu mượn và phòng ngự 0. Chữ mô tả bên cạnh icon phép không còn lộ ra sau bảng chọn mục tiêu.",
 ];
 
 function remarkOf(notes: string[]) {
