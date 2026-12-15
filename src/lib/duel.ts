@@ -3818,14 +3818,6 @@ function releaseLegend(state: Duel): Duel {
   return next;
 }
 
-/**
- * Kỵ pháp / Khiên kiếm thuật (chọn chỉ số trước giáp lá cà) đã bỏ (chủ game 08/12): Gaia đổi bộ skill, Chiến binh huyền
- * thoại giữ Chiến sư (`withLegend`). Không quái nào còn được hỏi chọn; giữ hàm để các chỗ gọi cũ tự tắt.
- */
-export function knightOpen(_mon: FieldMon | null): boolean {
-  return false;
-}
-
 function dropGuard(mon: FieldMon): FieldMon {
   if (!mon.tempGuard) return mon;
   return { ...mon, tempGuard: 0 };
@@ -7032,13 +7024,6 @@ function keep(state: Duel): Duel {
   };
 }
 
-function askKnight(state: Duel, priority: Side): Duel {
-  if (!state.hold) return state;
-  const aimed = state.hold.priority === priority ? state : { ...state, hold: { ...state.hold, priority, passed: [false, false] as [boolean, boolean] } };
-  if (aimed.live.includes("Kỵ sĩ hãy chọn")) return aimed;
-  return note(aimed, "Kỵ sĩ hãy chọn trạng thái trước khi giáp lá cà");
-}
-
 /** A fresh seed for the random rolls of an action (`Hold.seed`). */
 function freshSeed(): number {
   return Math.floor(Math.random() * 2147483647) + 1;
@@ -7169,9 +7154,6 @@ function passResponseCore(state: Duel): Duel {
     const blocker = hold.blocker;
     const mon = blocker ? state.players[foe].field.find((unit) => unit?.uid === blocker) ?? null : null;
     const legal = canIntercept(mon, Boolean(blocker));
-    if (legal && mon && knightOpen(mon)) return askKnight(state, foe);
-    const attacker = state.players[state.turn].field.find((unit) => unit?.uid === pending.attacker) ?? null;
-    if (legal && knightOpen(attacker)) return askKnight(state, state.turn);
     const resolved = { ...resolveFace(state, legal ? blocker : null, legal && hold.blockerSkill), hold: null };
     return legal && blocker ? afterBlow(state, resolved, blocker, pending.attacker) : resolved;
   }
@@ -7181,9 +7163,6 @@ function passResponseCore(state: Duel): Duel {
     const legal = canIntercept(mon, Boolean(blocker));
     const defenderUid = redirectCover(state.players[foe].field, legal ? blocker! : pending.defender) ?? (legal ? blocker! : pending.defender);
     const defender = state.players[foe].field.find((unit) => unit?.uid === defenderUid) ?? null;
-    const attacker = state.players[state.turn].field.find((unit) => unit?.uid === pending.attacker) ?? null;
-    if (knightOpen(defender)) return askKnight(state, foe);
-    if (knightOpen(attacker)) return askKnight(state, state.turn);
     const resolved = { ...resolveMelee(state, pending.attacker, defenderUid), hold: null };
     return afterBlow(state, resolved, defenderUid, pending.attacker);
   }
@@ -15313,32 +15292,6 @@ function answerUpkeepCore(state: Duel, keepIt: boolean): Duel {
   return note(next, paid ? kept : keepIt ? `Không đủ ${cost} mana. ${name} rời sân` : `${name} rời sân`);
 }
 
-export function primeKnight(state: Duel, uid: string, picks: Array<"atk" | "def" | "hp">): Duel {
-  const side = (state.players[0].field.some((mon) => mon?.uid === uid) ? 0 : 1) as Side;
-  const you = state.players[side];
-  const mon = you.field.find((unit) => unit?.uid === uid) ?? null;
-  if (!mon || !knightOpen(mon)) return state;
-  const unique = [...new Set(picks)].slice(0, 2);
-  const clash = { atk: 0, def: 0, maxHp: 0 };
-  let hp = mon.hp;
-  let maxHp = mon.maxHp || mon.hp;
-  for (const pick of unique) {
-    if (pick === "atk") clash.atk += skillFigure(mon.cardId, "atk", 3);
-    if (pick === "def") clash.def += skillFigure(mon.cardId, "def", 2);
-    if (pick === "hp") {
-      const bonus = skillFigure(mon.cardId, "max", 2);
-      clash.maxHp += bonus;
-      maxHp += bonus;
-      hp += bonus;
-    }
-  }
-  const field = you.field.map((unit) => (unit?.uid === uid ? { ...unit, hp, maxHp, clash } : unit));
-  const bits = unique.map((pick) => (pick === "atk" ? `+${clash.atk} công` : pick === "def" ? `+${clash.def} thủ` : `+${clash.maxHp} máu tối đa`));
-  const name = cardOf(mon).name;
-  const line = bits.length > 0 ? `${name} nhận ${bits.join(", ")} cho lần giáp lá cà này` : `${name} không đổi chỉ số`;
-  return note(patch(state, side, { ...you, field }), line);
-}
-
 export function answerFairy(state: Duel, allyUid: string, yes: boolean): Duel {
   if (state.parley && state.step === "respond") return freeTalk(state, (next) => answerFairy(next, allyUid, yes));
   if (!yes) return state;
@@ -15584,35 +15537,6 @@ export function aiStep(state: Duel): Duel {
     const plume = harpyOffer(state, 1);
     if (plume === "armor") return withLive(harpyWard(state));
     if (plume === "lash") return withLive(harpyLash(state));
-    const pending = state.pending;
-    const foe = (1 - state.turn) as Side;
-    let knight: FieldMon | null = null;
-    let other: FieldMon | null = null;
-    if (pending?.kind === "melee" || (pending?.kind === "face" && state.hold.blocker)) {
-      const attacker = state.players[state.turn].field.find((mon) => mon?.uid === pending.attacker) ?? null;
-      const defId = pending.kind === "melee" ? (state.hold.blocker ?? pending.defender) : state.hold.blocker;
-      const defender = defId ? state.players[foe].field.find((mon) => mon?.uid === defId) ?? null : null;
-      if (state.turn !== 1 && defender && knightOpen(defender)) {
-        knight = defender;
-        other = attacker;
-      } else if (state.turn === 1 && attacker && knightOpen(attacker)) {
-        knight = attacker;
-        other = defender;
-      }
-    }
-    if (!knight && pending?.kind === "face" && !state.hold.blocker) {
-      const choice = chooseBlock(state);
-      const picked = choice.uid ? state.players[1].field.find((mon) => mon?.uid === choice.uid) ?? null : null;
-      if (picked && knightOpen(picked)) {
-        knight = picked;
-        other = state.players[0].field.find((mon) => mon?.uid === pending.attacker) ?? null;
-      }
-    }
-    if (knight) {
-      const stars = other ? liveStars(other) : 0;
-      const room = other && (other.atk > knight.atk || stars >= 5);
-      return withLive(primeKnight(state, knight.uid, room ? ["atk", "def"] : ["atk"]));
-    }
     // The machine only absorbs what lands on its own side; a refused cast is skipped, never retried.
     if ((state.pending?.kind === "lash" || chargedWhip(state) || (state.pending?.kind === "spell" && state.turn !== 1)) && answerSide(state) === 1) {
       const index = state.players[1].hand.indexOf("hap-thu-ma-phap");

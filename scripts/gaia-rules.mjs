@@ -243,8 +243,6 @@ test("Vùng hỗn mang cần 1 ô trống; triệu hồi quái 1 sao bình thư�
 
 test("Chiến sư: Chiến binh huyền thoại tự +3 công +2 thủ +2 thủ phép +2 máu tối đa khi giáp lá cà; không ai còn được hỏi chọn chỉ số", () => {
   const s = board({ myField: [mon("l1", LEGEND, 0, { atk: 2, hp: 5, maxHp: 5 }), gaia()], foeField: [foe("f1", { atk: 0, def: 0, mdef: 0, hp: 20, maxHp: 20 })], myHand: [] });
-  const primed = D.primeKnight(s, "l1", ["atk", "def"]);
-  assert.equal(find(primed, "l1").clash, undefined, "Khiên kiếm thuật đã bỏ");
   const hit = resolve(D.attackMonster(s, "l1", "f1"));
   assert.ok(!hit.knightAsk);
   assert.equal(find(hit, "f1").hp, 20 - 5, "2 công + 3 Chiến sư");
