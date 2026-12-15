@@ -77,8 +77,27 @@ test("Hàng sau đầy thì sang hàng trước khi bị skill", () => {
   const s = board([mon("f", FIRE)], [null, mon("g", GAZ), null, mon("x", "soi-con"), mon("y", "soi-con"), mon("z", "soi-con")]);
   const n = settle(D.declareSkill(s, "f", "g", 0));
   const at = find(n, 1, "g");
-  assert.ok(at >= 0 && at < 3, "đứng hàng trước");
+  assert.ok(at >= 0 && at < 3 && at !== 1, `nhảy sang ô trống khác ở hàng trước (ô ${at})`);
   assert.equal(n.players[1].field[at].hp, 3, "vẫn né");
+});
+
+test("Đứng sẵn ở hàng ưu tiên: vẫn phải nhảy sang 1 ô trống khác cùng hàng để né (chủ game 15/12)", () => {
+  const s = board([mon("a", "soi-con")], [mon("g", GAZ)]);
+  const n = settle(D.attackMonster(s, "a", "g"));
+  const at = find(n, 1, "g");
+  assert.ok(at > 0 && at < 3, `nhảy sang ô khác ở hàng trước (ô ${at})`);
+  assert.equal(n.players[1].field[at].hp, 3, "né");
+  assert.match(n.log.join(" "), /Băng rừng/);
+});
+
+test("Không còn ô trống nào để nhảy thì không né: chịu đòn, không tốn mana, không xám (chủ game 15/12)", () => {
+  const full = [mon("g", GAZ), mon("p", "soi-con"), mon("q", "soi-con"), mon("x", "soi-con"), mon("y", "soi-con"), mon("z", "soi-con")];
+  const s = board([mon("a", "khong-lo-mot-mat")], full, [3, 2]);
+  const n = settle(D.attackMonster(s, "a", "g"));
+  const at = find(n, 1, "g");
+  assert.ok(at < 0 || n.players[1].field[at].hp < 3, "bị đánh trúng");
+  assert.equal(n.players[1].orb, 2, "không trả mana");
+  assert.doesNotMatch(n.log.join(" "), /Băng rừng/);
 });
 
 await server.close();
