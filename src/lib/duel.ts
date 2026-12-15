@@ -6180,10 +6180,11 @@ function rebukeGuard(state: Duel, attackerUid: string | null, outer: (state: Due
  * Băng rừng của Vua huyễn thú Gazelle (chủ game 14/12): bị quái/phép của đối thủ nhắm gây sát thương thì tự tiêu hao 1 mana của
  * chủ để dịch chuyển né đòn (đòn lên nó bị huỷ, mục tiêu khác của cùng đòn vẫn trúng). Né tính như 1 hành động của nó: xám ngay,
  * nên trong lượt chung đó không né lần 2 (đã xám, bị khống chế, khoá, Giải giới, trong mũ thì không né). Không đủ mana thì không né.
- * Đòn đánh tay thì ưu tiên ra hàng trước, skill và phép ưu tiên về hàng sau; hàng ưu tiên đầy thì sang hàng kia, cả hai đầy thì
- * đứng yên. Rồi nó ra đòn trả (đánh tay, công trừ thủ) lên quái địch mạnh nhất trên sân, hàng nào cũng được (chủ game 14/12;
+ * Đòn đánh tay thì ưu tiên ra hàng trước, skill và phép ưu tiên về hàng sau: nhảy vào 1 ô trống của hàng ưu tiên, hàng đó hết
+ * ô trống thì sang hàng kia. Không còn ô trống nào để nhảy thì không né được: chịu đòn, không tốn mana (chủ game 15/12). Rồi nó ra đòn trả (đánh tay, công trừ thủ) lên quái địch mạnh nhất trên sân, hàng nào cũng được (chủ game 14/12;
  * luật chung: so tổng chỉ số, rồi sao, rồi công, bằng hết thì ngẫu nhiên), không đánh người chơi. Quái bị đánh không đánh trả. Cách đọc "bị nhắm gây sát thương": chạy thử đòn với nó không thủ, máu thật dày, mất máu thì là bị nhắm (như Linh hoạt).
- * Claude tự hiểu (chờ chủ game): đang đứng sẵn ở hàng ưu tiên thì đứng yên; chặn thay (Kéo/Hộ vệ) không tính là bị nhắm.
+ * Claude tự hiểu (chờ chủ game): đứng sẵn ở hàng ưu tiên vẫn phải nhảy sang 1 ô trống khác (ưu tiên cùng hàng); chặn thay
+ * (Kéo/Hộ vệ) không tính là bị nhắm.
  */
 export const GAZELLE = "vua-huyen-thu-gazelle";
 function gazelleFee(): number {
@@ -6213,6 +6214,16 @@ function gazelleReady(mon: FieldMon | null, owner: Player): mon is FieldMon {
     mon && mon.cardId === GAZELLE && mon.hp > 0 && mon.abroad === undefined && !mon.capped && !mon.lurk && !mon.dim && !mon.used && !mon.cage &&
       !barred(mon) && !passiveOff(mon) && owner.orb >= gazelleFee(),
   );
+}
+/** Ô trống Gazelle nhảy tới: hàng ưu tiên trước, hết ô thì hàng kia; -1 khi không còn ô nào (không né được). */
+function gazelleSpot(player: Player, want: "front" | "back", taken: Set<number> = new Set()): number {
+  for (const row of [want, want === "back" ? "front" : "back"] as const) {
+    const open = Array.from({ length: FIELD_SLOTS }, (_, slot) => slot).find(
+      (slot) => !player.field[slot] && !taken.has(slot) && backSlot(slot) === (row === "back") && (player.locked?.[slot] ?? 0) === 0,
+    );
+    if (open !== undefined) return open;
+  }
+  return -1;
 }
 let gazelleDepth = 0;
 function gazelleGuard(state: Duel, kind: "melee" | "cast", foeSide: Side | null, outer: (state: Duel) => Duel): Duel {
@@ -6246,10 +6257,16 @@ function gazelleGuard(state: Duel, kind: "melee" | "cast", foeSide: Side | null,
   const after = new Map(dry.players[side].field.flatMap((mon) => (mon ? [[mon.uid, mon] as const] : [])));
   // Mỗi đòn chỉ 1 lần trả mana: nhiều Gazelle cùng bị nhắm thì con đứng trước né trước, hết mana thì con sau chịu.
   let purse = state.players[side].orb;
+  const want = kind === "melee" ? "front" : "back";
+  const taken = new Set<number>();
   const dodgers = ready.filter((mon) => {
     const now = after.get(mon.uid);
     const hit = Boolean(now && now.hp < mon.hp + BULK);
     if (!hit || purse < gazelleFee()) return false;
+    // Không còn ô trống để nhảy thì không né (chủ game 15/12).
+    const spot = gazelleSpot(state.players[side], want, taken);
+    if (spot < 0) return false;
+    taken.add(spot);
     purse -= gazelleFee();
     return true;
   });
@@ -6260,7 +6277,7 @@ function gazelleGuard(state: Duel, kind: "melee" | "cast", foeSide: Side | null,
   if (ran === shielded) return state;
   const kept = new Map(dodgers.map((mon) => [mon.uid, mon] as const));
   let next = reshapeMons(ran, safe, (mon) => kept.get(mon.uid) ?? mon);
-  for (const mon of dodgers) next = gazelleLeap(next, side, mon.uid, kind === "melee" ? "front" : "back");
+  for (const mon of dodgers) next = gazelleLeap(next, side, mon.uid, want);
   return next;
 }
 
@@ -6273,24 +6290,14 @@ function gazelleLeap(state: Duel, side: Side, uid: string, want: "front" | "back
   const self = you.field[from];
   if (!paid || from < 0 || !self) return state;
   const field = Array.from({ length: FIELD_SLOTS }, (_, slot) => paid.field[slot] ?? null) as Player["field"];
-  let to = from;
-  if (backSlot(from) !== (want === "back")) {
-    const rows: Array<"front" | "back"> = [want, want === "back" ? "front" : "back"];
-    for (const row of rows) {
-      if (backSlot(from) === (row === "back")) break;
-      const open = field.findIndex((unit, slot) => !unit && backSlot(slot) === (row === "back") && (paid.locked?.[slot] ?? 0) === 0);
-      if (open >= 0) {
-        to = open;
-        break;
-      }
-    }
-  }
+  const to = gazelleSpot({ ...paid, field }, want);
+  if (to < 0) return state;
   field[from] = null;
   field[to] = { ...self, dim: true };
   let next = patch(state, side, { ...paid, field });
   flashMon(uid);
   const row = backSlot(to) ? "back" : "front";
-  const moved = to === from ? "" : ` dịch chuyển ra ${row === "back" ? "hàng sau" : "hàng trước"}`;
+  const moved = ` dịch chuyển ${row === "back" ? "về hàng sau" : "ra hàng trước"}`;
   const head = `${cardOf(self).name} dùng Băng rừng: né đòn${moved}`;
   const them = next.players[foe];
   const prey = strongestOf(them.field.filter((mon): mon is FieldMon => Boolean(mon && mon.hp > 0 && mon.cardId !== "mu" && !mon.capped)));
