@@ -166,7 +166,7 @@ function lines(at: SkillAt): string[] {
         : name === "Tích điện"
           ? ["Mỗi lượt tăng 1 công, quái đánh tay vào nó bị giật điện phép", "Đủ 5 công thì phóng 5 sát thương phép khắp quái địch"]
           : [];
-    // Dòng tóm tắt Berfomet: Claude viết, CHỜ chủ game duyệt (15/12).
+    // Dòng tóm tắt Berfomet: Claude viết, chủ game ĐÃ DUYỆT (15/12).
     case "berfomet":
       return name === "Cuồng nộ"
         ? ["Mỗi lần bị dính sát thương, phần thủ hoặc thủ phép đã chặn được chuyển thành công cho đòn đánh kế tiếp", "Chưa kịp đánh mà chết thì ra đòn cuối cùng lên quái địch mạnh nhất", "Sau đòn đánh, công và phòng ngự về lại như cũ"]
