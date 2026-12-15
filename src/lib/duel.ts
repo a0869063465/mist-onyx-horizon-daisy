@@ -6418,8 +6418,78 @@ export function strikeAtk(mon: FieldMon): number {
  * Long thần hoàn ra đòn (kể cả đánh trả, chủ game 28/11): ở dạng Bạch hổ thì quái bị ra đòn bị đóng băng, khoá hành động 2
  * lượt chung (khoá = tê liệt, chủ game 18/11; quái 5 sao không bị); ra đòn xong thì về dạng gốc, mất chỉ số tạm.
  */
+/**
+ * Kiếm sĩ diệt rồng (chủ game 15/12). Rút kiếm: ngay trước mỗi lần ra đòn (đánh tay, kể cả đánh trả) hồi 3 máu và +4 công,
+ * công chỉ cho đòn đó. Diệt rồng: mục tiêu là rồng thì nhân đôi (hồi 6, +8); nó đánh rồng thì như siêu tốc, rồng không
+ * đánh trả; rồng đánh nó thì nó cướp lượt, ra đòn trước, rồng còn sống mới đánh (và không bị đánh trả lần nữa).
+ * Rồng = phần rồng của bộ lọc Điểu long nhỏ (`NEST_KINDS` trừ chim).
+ */
+export const DRAGON_SLAYER = "kiem-si-diet-rong";
+const SLAYER_HEAL = 3;
+const SLAYER_ATK = 4;
+const NEST_BIRDS: ReadonlySet<string> = new Set(["my-dieu-nhan", "chi-em-harpie"]);
+export function isDragonKind(mon: FieldMon | null | undefined): boolean {
+  return Boolean(mon && NEST_KINDS.has(mon.cardId) && !NEST_BIRDS.has(mon.cardId));
+}
+function slayerOn(mon: FieldMon | null | undefined): boolean {
+  return Boolean(mon && mon.cardId === DRAGON_SLAYER && !numb(mon) && mon.hp > 0);
+}
+/** Rút kiếm: hồi máu + công tạm; trả quái đã rút kiếm và số công cần trả lại sau đòn. */
+function drawSword(mon: FieldMon, foe: FieldMon | null): { mon: FieldMon; atk: number } {
+  const times = isDragonKind(foe) ? 2 : 1;
+  const heal = SLAYER_HEAL * times;
+  const atk = SLAYER_ATK * times;
+  const mended = mendHp(mon, heal);
+  const gained = mended.hp - mon.hp;
+  wardLines.push(`Rút kiếm${times > 1 ? " (Diệt rồng nhân đôi)" : ""}: ${cardOf(mon).name}${gained > 0 ? ` hồi ${gained} máu,` : ""} +${atk} công cho đòn này.`);
+  return { mon: { ...mended, atk: mended.atk + atk }, atk };
+}
+function sheathe(mon: FieldMon, atk: number): FieldMon {
+  return atk > 0 ? { ...mon, atk: mon.atk - atk } : mon;
+}
+/** Chạy thử strikePairCore để biết quái bị đánh có đánh trả không (không để lại dòng thông báo). */
+function strikeAnswers(attacker: FieldMon, defender: FieldMon, alliesA?: Array<FieldMon | null>, alliesB?: Array<FieldMon | null>, rosterA?: string[], rosterB?: string[], rockA = 0, rockB = 0): boolean {
+  const saved = wardLines.splice(0, wardLines.length);
+  const swords = swordDue.splice(0);
+  const charm = charmDamage;
+  try {
+    return quietBooks(() => strikePairCore(attacker, defender, alliesA, alliesB, rosterA, rosterB, rockA, rockB).answered);
+  } finally {
+    wardLines.splice(0, wardLines.length, ...saved);
+    swordDue = swords;
+    charmDamage = charm;
+  }
+}
+
+function strikeSlayer(attacker: FieldMon, defender: FieldMon, alliesA?: Array<FieldMon | null>, alliesB?: Array<FieldMon | null>, rosterA?: string[], rosterB?: string[], rockA = 0, rockB = 0): ReturnType<typeof strikePairCore> | null {
+  const slayA = slayerOn(attacker);
+  const slayD = slayerOn(defender);
+  if (!slayA && !slayD) return null;
+  // Rồng đánh Kiếm sĩ diệt rồng (mà nó đánh trả được): cướp lượt, ra đòn trước như siêu tốc.
+  if (slayD && !slayA && isDragonKind(attacker) && strikeAnswers(attacker, defender, alliesA, alliesB, rosterA, rosterB, rockA, rockB)) {
+    wardLines.push(`Diệt rồng: ${cardOf(defender).name} cướp lượt, ra đòn trước.`);
+    const drawn = drawSword(defender, attacker);
+    const first = strikePairCore(drawn.mon, attacker, alliesB, alliesA, rosterB, rosterA, rockB, rockA, true);
+    const sword = sheathe(first.attacker, drawn.atk);
+    const dragon = { ...first.defender, dim: true };
+    if (dragon.hp <= 0 || sword.hp <= 0) return { attacker: dragon, defender: sword, dodged: first.dodged, bite: 0, surplus: 0, answered: true, back: first.bite + first.surplus };
+    const second = strikePairCore(dragon, sword, alliesA, alliesB, rosterA, rosterB, rockA, rockB, true);
+    return { attacker: second.attacker, defender: second.defender, dodged: first.dodged || second.dodged, bite: second.bite, surplus: second.surplus, answered: true, back: first.bite + first.surplus };
+  }
+  let a = attacker;
+  let d = defender;
+  let atkA = 0;
+  let atkD = 0;
+  if (slayA) ({ mon: a, atk: atkA } = drawSword(attacker, defender));
+  if (slayD && strikeAnswers(a, defender, alliesA, alliesB, rosterA, rosterB, rockA, rockB)) ({ mon: d, atk: atkD } = drawSword(defender, attacker));
+  // Kiếm sĩ diệt rồng đánh rồng: như siêu tốc, rồng không đánh trả.
+  const quiet = slayA && isDragonKind(defender);
+  const hit = strikePairCore(a, d, alliesA, alliesB, rosterA, rosterB, rockA, rockB, quiet);
+  return { ...hit, attacker: sheathe(hit.attacker, atkA), defender: sheathe(hit.defender, atkD) };
+}
+
 function strikePair(attacker: FieldMon, defender: FieldMon, alliesA?: Array<FieldMon | null>, alliesB?: Array<FieldMon | null>, rosterA?: string[], rosterB?: string[], rockA = 0, rockB = 0): { attacker: FieldMon; defender: FieldMon; dodged: boolean; bite: number; surplus: number } {
-  const hit = strikePairCore(attacker, defender, alliesA, alliesB, rosterA, rosterB, rockA, rockB);
+  const hit = strikeSlayer(attacker, defender, alliesA, alliesB, rosterA, rosterB, rockA, rockB) ?? strikePairCore(attacker, defender, alliesA, alliesB, rosterA, rosterB, rockA, rockB);
   let a = hit.attacker;
   let d = hit.defender;
   if (attacker.cardId === DRAGON) {
@@ -6444,7 +6514,7 @@ function frostOf(mon: FieldMon): FieldMon {
   return { ...mon, stun: Math.max(mon.stun, DRAGON_FROST), stunBy: "frost" };
 }
 
-function strikePairCore(attacker: FieldMon, defender: FieldMon, alliesA?: Array<FieldMon | null>, alliesB?: Array<FieldMon | null>, rosterA?: string[], rosterB?: string[], rockA = 0, rockB = 0): { attacker: FieldMon; defender: FieldMon; dodged: boolean; bite: number; surplus: number; answered: boolean; back: number } {
+function strikePairCore(attacker: FieldMon, defender: FieldMon, alliesA?: Array<FieldMon | null>, alliesB?: Array<FieldMon | null>, rosterA?: string[], rosterB?: string[], rockA = 0, rockB = 0, quiet = false): { attacker: FieldMon; defender: FieldMon; dodged: boolean; bite: number; surplus: number; answered: boolean; back: number } {
   // Vãy phá giáp: trừ thủ của quái địch TRƯỚC rồi mới tính sát thương (chủ game 11/11, luật 0.2).
   if (attacker.cardId === "khung-long-vay-kiem" && !numb(attacker)) defender = { ...defender, def: defender.def - skillLoss(attacker.cardId, "def", 2) };
   if (defender.cardId === "khung-long-vay-kiem" && !numb(defender)) attacker = { ...attacker, def: attacker.def - skillLoss(defender.cardId, "def", 2) };
@@ -6467,6 +6537,8 @@ function strikePairCore(attacker: FieldMon, defender: FieldMon, alliesA?: Array<
   if (shock) counter = numb(defender) ? 0 : liveAtk(defender) + rockB;
   // Hắc ám kỵ sĩ Gaia không đánh trả (chủ game 08/12): bị đánh không phản đòn.
   if (defender.cardId === GAIA) counter = 0;
+  // Đòn như siêu tốc (Kiếm sĩ diệt rồng): quái bị đánh không đánh trả, kể cả Giật điện.
+  if (quiet) counter = 0;
   const defB = liveDef(defender, alliesB);
   const plate = plateBank(attacker);
   const bolt = attacker.cardId === PERFECT && Boolean(attacker.bolt);
@@ -6477,7 +6549,7 @@ function strikePairCore(attacker: FieldMon, defender: FieldMon, alliesA?: Array<
   if (shadeHidden(attacker) || (shadeHidden(defender) && !beam) || defender.cage) counter = 0;
   const hiddenTrue = shadeHidden(attacker) && !beam;
   const gazeTrue = Boolean(attacker.gaze && !attacker.horn && !bolt) || hiddenTrue;
-  const counterBlow = riding(defender) && !beam && !shadeHidden(attacker) && !defender.waitCounter && attacker.row !== "back" && defender.row !== "back" ? riderPackets(defender, attacker, alliesA) : null;
+  const counterBlow = !quiet && riding(defender) && !beam && !shadeHidden(attacker) && !defender.waitCounter && attacker.row !== "back" && defender.row !== "back" ? riderPackets(defender, attacker, alliesA) : null;
   const blockSpell = !attackerDodged && !beam && !counterBlow && ((defender.cardId === GUARD_KNIGHT && Boolean(defender.guarding) && guardStrikeKind(defender, rosterB) === "spell") || magicStrike(defender) || shock) && counter > 0;
   const counterRaw = outgoing(defender, counter);
   const struck = attackerDodged || beam
@@ -6491,7 +6563,7 @@ function strikePairCore(attacker: FieldMon, defender: FieldMon, alliesA?: Array<
         ? strikeSpell(attacker, counterRaw, alliesA)
         : takePhysical(attacker, counterRaw, alliesA);
   if (blockSpell && counterRaw > 0) wardLines.push(`${cardOf(defender).name} gây ${counterRaw} sát thương phép`);
-  const rocky = boulder(defender) && !attackerDodged && !defenderDodged && !defender.cage && !shadeHidden(attacker) && !shadeHidden(defender);
+  const rocky = !quiet && boulder(defender) && !attackerDodged && !defenderDodged && !defender.cage && !shadeHidden(attacker) && !shadeHidden(defender);
   const struckBy = rocky ? aegisPass(() => boulderBack(attacker, defender, atk, beam, gazeTrue, alliesA, alliesB, rosterA)) : struck;
   if (rocky && struckBy.mon.hp !== attacker.hp) wardLines.push(`${cardOf(defender).name} phản đòn`);
   const nextAttacker = spendBless(clearClash({
@@ -6899,6 +6971,8 @@ function afterBlow(before: Duel, resolved: Duel, victimUid: string | null, attac
   const attacker = resolved.players[atkSide].field.find((mon) => mon?.uid === attackerUid) ?? null;
   const victim = resolved.players[vicSide].field.find((mon) => mon?.uid === victimUid) ?? null;
   if (!frontCounter(victim, attacker)) return resolved;
+  // Diệt rồng (chủ game 15/12): Kiếm sĩ diệt rồng đánh rồng thì như siêu tốc, rồng không Trả đòn.
+  if (slayerOn(attacker) && isDragonKind(victim)) return resolved;
   // Đá tảng: đòn đánh qua lại đã xảy ra cùng lúc, không Trả đòn riêng nữa.
   if (boulder(victim) || boulder(attacker)) return resolved;
   if (!strikesBack(resolved, vicSide, victim)) return resolved;
@@ -7047,13 +7121,17 @@ function pickCounterCore(state: Duel, mode: "phys"): Duel {
   const charged = ask.free ? state : payCounter(state, side);
   if (!charged) return note(state, `Trả đòn cần ${COUNTER_FEE} gem.`);
   state = charged;
-  const mon = state.players[side].field.find((unit) => unit?.uid === ask.uid) ?? null;
+  let mon = state.players[side].field.find((unit) => unit?.uid === ask.uid) ?? null;
   const foe = state.players[fromSide];
   const attacker = foe.field.find((unit) => unit?.uid === ask.from) ?? null;
   if (!mon || mon.hp <= 0 || !attacker || attacker.hp <= 0) return done(state);
   // Trả đòn cũng là ra đòn: Kiếm vương xoá phòng ngự, Bạch hổ tắt bị động của kẻ bị trả (chủ game 28/11, đổi 13/12).
   const blade = mon.cardId === DRAGON && (mon.guise?.id === DRAGON_HIGH_CARDS.blade || mon.guise?.id === DRAGON_CARDS.tiger);
-  const blow = blade ? furyRun(state, mon.uid, attacker.uid, () => takePhysical(attacker, liveAtk(mon), foe.field)) : takePhysical(attacker, liveAtk(mon), foe.field);
+  // Rút kiếm (Kiếm sĩ diệt rồng, chủ game 15/12): Trả đòn cũng là ra đòn, hồi 3 máu và +4 công cho đòn này (rồng thì nhân đôi).
+  const drawn = slayerOn(mon) ? drawSword(mon, attacker) : null;
+  const power = liveAtk(mon) + (drawn?.atk ?? 0);
+  if (drawn) mon = sheathe(drawn.mon, drawn.atk);
+  const blow = blade ? furyRun(state, mon.uid, attacker.uid, () => takePhysical(attacker, power, foe.field)) : takePhysical(attacker, power, foe.field);
   // Long thần hoàn trả đòn cũng là ra đòn (chủ game 28/11): Bạch hổ đóng băng kẻ bị đánh, xong thì về dạng gốc.
   const frozen = mon.cardId === DRAGON && mon.guise?.id === DRAGON_CARDS.tiger && !numb(mon) ? frostOf(blow.mon) : blow.mon;
   const field = foe.field.map((unit) => (unit?.uid === attacker.uid ? frozen : unit));
@@ -7061,7 +7139,7 @@ function pickCounterCore(state: Duel, mode: "phys"): Duel {
   const lost = blow.bite + blow.surplus;
   const frostLine = frozen !== blow.mon && frozen.stun > blow.mon.stun ? ` ${cardOf(attacker).name} bị đóng băng ${DRAGON_FROST} lượt.` : "";
   const swung = swordStrike(mon, lost);
-  const mine = swung === mon ? state : patch(state, side, { ...state.players[side], field: state.players[side].field.map((unit) => (unit?.uid === mon.uid ? swung : unit)) as Player["field"] });
+  const mine = swung === mon && !drawn ? state : patch(state, side, { ...state.players[side], field: state.players[side].field.map((unit) => (unit?.uid === mon.uid ? swung : unit)) as Player["field"] });
   // Kiếm vương (chủ game 13/12): Trả đòn là đánh tay nên cũng xuyên chặn, hạ kẻ bị trả thì sát thương dư vào người chơi.
   const pierce = bladePierce(mon) && frozen.hp <= 0 && blow.surplus > 0 ? blow.surplus : 0;
   const pierceLine = pierce ? ` Xuyên chặn gây ${pierce} sát thương lên người chơi.` : "";
@@ -9412,8 +9490,11 @@ function resolveFaceRaw(state: Duel, blockerUid: string | null, withSkill = fals
   const plate = plateBank(attacker);
   const bolt = Boolean(attacker.bolt);
   const spent0 = dropClash(spendBless(spendPlate(dullHorn({ ...attacker, dim: true }, attacker.horn), bolt ? { p: plate.p, s: plate.s } : plate, bolt)));
-  const spent = pending.skill ? spent0 : hornStrike(spent0);
-  const raw = attacker.horn ? attacker.atk + (attacker.blessAtk ?? 0) : strikeAtk(attacker);
+  // Rút kiếm (Kiếm sĩ diệt rồng): đánh tay vào người cũng là ra đòn, hồi 3 máu và +4 công cho đòn này.
+  const drawn = !pending.skill && !attacker.horn && !attacker.gaze && !attacker.bolt && slayerOn(attacker) ? drawSword(attacker, null) : null;
+  const spent1 = pending.skill ? spent0 : hornStrike(spent0);
+  const spent = drawn ? { ...spent1, hp: spent1.hp + (drawn.mon.hp - attacker.hp) } : spent1;
+  const raw = (attacker.horn ? attacker.atk + (attacker.blessAtk ?? 0) : strikeAtk(attacker)) + (drawn?.atk ?? 0);
   const dealt = attacker.cardId === PERFECT
     ? outgoing(attacker, bolt ? raw + plate.p + plate.s : raw + plate.p + plate.s)
     : attacker.horn || attacker.gaze

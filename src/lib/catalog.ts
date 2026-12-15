@@ -1028,6 +1028,19 @@ export const MONSTERS: MonsterCard[] = [
     "since": "2026-12-14"
   },
   {
+    "id": "kiem-si-diet-rong",
+    "name": "Kiếm sĩ diệt rồng",
+    "stars": 6,
+    "gems": 1,
+    "skill": "__**Rút kiếm**__\nNgay trước khi ra đòn, ta được hồi 3 máu và tăng 4 công.\n\n__**Diệt rồng**__\nKhi mục tiêu là rồng, ta có quyền cướp lượt để trả đòn trước, và nhân đôi hiệu ứng của Rút kiếm.",
+    "atk": 3,
+    "def": 2,
+    "mdef": 1,
+    "hp": 7,
+    "art": "kiem-si-diet-rong",
+    "since": "2026-12-15"
+  },
+  {
     "id": "chien-binh-nam-cham-alpha",
     "name": "Chiến binh nam châm Alpha",
     "stars": 2,
