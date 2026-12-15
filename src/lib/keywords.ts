@@ -196,6 +196,8 @@ export const CARD_KEYWORDS: Record<string, KeywordId[]> = {
   "phu-thuy-thoi-gian": ["debuff", "buff"],
   "con-thinh-no-cua-hai-vuong": ["sao-choi", "cuong-hoa-1"],
   "may-quay-thuong": ["sao-choi"],
+  // Chiến binh nam châm Gramma (chủ game 14/12): chiến binh công phép, đòn đánh phép.
+  "chien-binh-nam-cham-gramma": ["phep"],
 };
 
 /** Dòng mô tả (theo tên kỹ năng trên bảng quái) được in icon keyword phía trước. */

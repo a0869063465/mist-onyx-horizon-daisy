@@ -84,7 +84,7 @@ let orbSeq = 1;
 const WHITE_SPELLS = new Set(["hap-thu-ma-phap", "vong-xoay-bao-ho", "mua-ma-thuat"]);
 /** Spells that stand in the way of what they answer, as a dam (chủ game 29/10): Lá chắn phản đòn a skill, Gương
  *  phòng hộ an attack, Vòng nguyền rủa ác ma both. */
-const DAM_SPELLS = new Set(["la-chan-phan-don", "ong-ma-phap", "guong-phong-ho", "vong-nguyen-rua-ac-ma", "phuc-kich", "qua-trung-thien-su"]);
+const DAM_SPELLS = new Set(["la-chan-phan-don", "ong-ma-phap", "den-tho-cua-quy", "guong-phong-ho", "vong-nguyen-rua-ac-ma", "phuc-kich", "qua-trung-thien-su"]);
 /** Spells that throw a skill back from their icon. */
 const REFLECT_SPELLS = new Set(["giap-co-khi", "la-chan-phan-don", "ong-ma-phap"]);
 // Cỗ máy thời gian and Hoán đổi run pink (chủ game 30/10), like the other answers; Hoán đổi is no green spell.
@@ -341,6 +341,7 @@ function answerOrb(prev: Duel, next: Duel, spell: string, side: Side, target: Fl
       break;
     case "la-chan-phan-don":
     case "ong-ma-phap":
+    case "den-tho-cua-quy":
       // Its icon stands in the skill's way; the skill runs on from it to the one it is thrown at (the waiting action's
       // own flows draw that).
       to = [];

@@ -1452,6 +1452,27 @@ export const PENDING_NOTES: string[] = [
   "Sửa hiệu ứng: khi bạn đưa quái ra đỡ một skill (như Rồng phun hoả cầu), hình nổ giờ chạy lên quái đỡ, không còn chạy lên quái mà máy nhắm ban đầu.",
   "Sửa hiệu ứng: lá phép Phù Thuỷ Áo Đen tạo ra (lúc lên sân và lúc đổi lá sau 2 lượt) giờ ra giữa sân từng lá một rồi mới về tay, không còn bị bỏ sót.",
   "Thủ hoặc thủ phép bị trừ xuống dưới 0 thì dừng ở 0, phần âm thành sát thương chuẩn lên chính quái đó, ăn thẳng vào máu. Sửa lỗi Sói con đánh Khủng long vãy kiếm bị chết dù Khủng long vãy kiếm không Trả đòn: nay rõ là do thủ âm.",
+  "Thêm quái Vệ binh khiên lớn (2 sao, 2 mana, công 0, thủ 4, thủ phép 4, máu 6): có thể che chắn cho đồng đội tối đa 2 lần mỗi lượt, mỗi lần mất 2 phòng ngự và cuối lượt hồi lại 2.",
+  "Hiệp sĩ hộ vệ là lá 4 sao: khi có Hiệp sĩ của vua và Hiệp sĩ của hậu trên sân thì tự xuất trận từ bộ bài hoặc từ tay; chưa đủ 4 sao thì như quái 3 sao, đủ 4 sao thì nhận thêm 1 phòng ngự và 3 máu.",
+  "Hiệp sĩ của vua và Hiệp sĩ của hậu có Lời thề: lần đầu dùng skill thì gọi hiệp sĩ kia lên tay, đã có thì rút 1 lá bài.",
+  "Lá phép mới Kiếm phong ấn thẻ bài (ngoài giao tranh, 0 mana): xé 1 lá bài ngẫu nhiên trên tay đối thủ.",
+  "Thêm lá phép Bào mòn sinh mệnh. Bỏ 1 lá bài trên tay để đưa lá này lên sân như tường thành. Mỗi lượt của đối thủ nó đếm thêm 1, khi số đếm bằng hoặc lớn hơn số lá trên tay đối thủ thì đối thủ bỏ toàn bộ bài trên tay. Thần gió và Pháo kích đều nhắm được lá này.",
+  "Thêm phép Đền thờ của quỷ. Khi đòn gây sát thương đơn mục tiêu của đối thủ nhắm bạn hoặc quái của bạn, tiêu hao máu bằng sát thương đó để đổi hướng đòn vào token Tế lễ của ác quỷ, có máu bằng máu hiện tại của đối thủ. Token bị hạ thì đối thủ thua.",
+  "Lá phép mới Mượn xác hoàn hồn: khi 1 đồng minh hy sinh, mượn máu cơ bản của nó để đưa 1 quái thú khác từ mộ trở về, không có phòng ngự; lá án ngữ như tường thành, bị phá thì quái đó cũng chết.",
+  "Thêm 3 quái thú 2 sao: Chiến binh nam châm Alpha, Chiến binh nam châm Beta và Chiến binh nam châm Gramma. Triệu hồi chúng để Hút, Đẩy và tích stack Điện lưu.",
+  "Mộ có chiến binh nam châm thì xuất hiện môi trường Từ trường: mỗi lượt chung tốn 1 mana để Hút 1 chiến binh nam châm từ mộ lên tay, dùng được cả lượt đối thủ khi tới lượt đáp.",
+  // ===== MỐC THƯ B.0.1: từ dòng dưới trở đi mới tính vào thư cập nhật (12 dòng một thư, xem AGENTS.project.md). Dòng phía trên chỉ dành cho trang ẩn /watch, tạm giữ. =====
+  "Quái mới Vua huyễn thú Gazelle (2 sao, 1 mana): bị nhắm gây sát thương thì tự tiêu hao 1 mana dịch chuyển né đòn, rồi ra đòn lên quái thú địch mạnh nhất trên sân.",
+  "Thêm Ma pháp nhân đôi: skill hoặc phép kế tiếp của bạn thi triển thành công thì được thi triển thêm 1 lần nữa, chọn mục tiêu mới và không tốn mana. Không thi triển thêm được hoặc lần đầu bị chặn thì rút 1 lá bài.",
+  "Lá phép mới Trao đổi (0 mana): cả hai bên lộ diện mọi lá trên tay, mỗi bên chọn lấy 1 lá trên tay đối phương, rồi bạn rút 1 lá.",
+  "Thêm quái thú Ác quỷ Gilfer (4 sao, 1 mana, 3 công, 3 thủ, 3 thủ phép, 5 máu) với nội tại Quỷ ám: khi bị tiêu diệt, chọn 1 kẻ địch và ám vĩnh viễn kẻ đó. Cuối mỗi lượt, sát thương kẻ bị ám gây ra giảm thêm 1. Nếu ở lượt của đối thủ mà kẻ bị ám không gây được bất kỳ sát thương nào, nó bị tiêu diệt.",
+  "Lá phép mới Ma thuật đa chiều: dùng ở lượt của bạn để rút 1 lá phù thủy yếu nhất trong bộ bài lên tay (lá ở lại tay). Khi phù thủy đó bị đối thủ nhắm đến, dùng lá lần nữa, hiến tế 1 quái thú khác để huỷ đòn, tiêu diệt quái thú tấn công và rút phù thủy mạnh nhất trong bộ bài lên tay, giảm 1 sao.",
+  "Phép hay skill giảm sao triệu hồi giờ hiện đúng số sao đã giảm trên lá ở tay, không chỉ với Triệu hồi ác ma.",
+  "Quả cầu bóng tối của Phù Thuỷ Áo Đen: chủ của quái trúng đòn giờ chịu đúng số sát thương quái gánh sau khi trừ thủ phép.",
+  "Thêm quái thú Nữ Phù Thuỷ Bóng Đêm (4 sao, 0 mana, 1 công, 0 thủ, 2 thủ phép, 5 máu): Hắc thuật sư tập sự cho chọn 1 trong 3 lá phép hắc thuật lên tay mỗi lượt, Ấn chú hắc thuật khắc ấn lên kẻ địch mạnh nhất sau mỗi 3 lần đồng minh kích hoạt skill, Quả cầu bóng đêm 0 mana, và Học trò bắt chước hành động của Phù Thuỷ Áo Đen.",
+  "Phù Thuỷ Áo Đen: Hắc pháp sư không còn tạo lá phép ngẫu nhiên. Khi được triệu hồi, và mỗi lần đổi hay trao lại lá, bạn chọn từng lá trong 3 lá phép hắc thuật.",
+  "Hồ sơ của bạn có nút sao chép: bấm để chép 3 ván Vs Máy gần nhất thành chữ, mỗi dòng đánh số theo thứ tự xảy ra.",
+  "Thêm quái Kiếm sĩ diệt rồng (6 sao, 1 mana, công 3, thủ 2, thủ phép 1, máu 7). Mỗi lần ra đòn nó hồi 3 máu và +4 công cho đòn đó. Gặp rồng thì nhân đôi hiệu ứng Rút kiếm. Nó đánh rồng thì rồng không Trả đòn được, rồng tấn công nó, kể cả bằng skill, thì nó được Trả đòn trước.",
 ];
 
 function remarkOf(notes: string[]) {
