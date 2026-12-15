@@ -169,9 +169,9 @@ function lines(at: SkillAt): string[] {
     // Kiếm sĩ diệt rồng: Claude viết, CHỜ chủ game duyệt (15/12).
     case "kiem-si-diet-rong":
       return name === "Rút kiếm"
-        ? ["Ngay trước khi ra đòn, hồi 3 máu và tăng 4 công cho đòn đó"]
+        ? ["Trước mỗi lần ra đòn, hồi 3 máu và +4 công cho đòn đó"]
         : name === "Diệt rồng"
-          ? ["Đánh rồng thì rồng không Trả đòn được", "Bị rồng tấn công thì được cướp lượt, Trả đòn trước", "Gặp rồng thì Rút kiếm nhân đôi"]
+          ? ["Nó đánh rồng thì rồng không Trả đòn được", "Rồng đánh nó thì nó được Trả đòn trước", "Gặp rồng thì Rút kiếm gấp đôi"]
           : [];
     // Dòng tóm tắt Vệ binh khiên lớn: chữ chủ game (14/12).
     case "ve-binh-khien-lon":
