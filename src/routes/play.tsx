@@ -10883,11 +10883,13 @@ function PlayPage() {
           const starKey = key === "youStars" || key === "foeStars";
           const gemKey = key === "youGems" || key === "foeGems";
           const gemOwner = key.startsWith("you") ? you : foe;
-          if (gemKey && gemOwner.stars >= STAR_COST.length) return null;
+          // Sao tối đa (chủ game 15/12): ô mộ mana không ẩn nữa mà ghi MAX.
+          const maxed = gemKey && !tutView && gemOwner.stars >= STAR_COST.length;
+          if (gemKey && !maxed && gemOwner.stars >= STAR_COST.length) return null;
           const always = orbKey || starKey || Boolean(tutView?.show?.includes(key));
           // Số xấp địch nay nằm dưới xấp (DeckPile); số tay bài địch luôn hiện (chủ game 01/11).
           if (key === "foeHand" || (key === "foeReserve" && !tutView?.show?.includes(key))) return null;
-          if (marks[key].hidden || (value === 0 && !always)) return null;
+          if (marks[key].hidden || (value === 0 && !always && !maxed)) return null;
           const sideOrb = key.startsWith("you") ? tutView?.youOrb ?? you.orb : tutView?.foeOrb ?? foe.orb;
           const starLit = starFlash !== null && ((starFlash === viewer && key === "youStars") || (starFlash !== viewer && key === "foeStars"));
           const color = orbKey
@@ -10909,14 +10911,14 @@ function PlayPage() {
           const shift = seen !== null && hpSide !== null ? seen - duel.players[hpSide].hp : 0;
           return (
             <div key={key} data-tut={key} onClick={(key === "youGems" || key === "youStars") && !tutorial && !replay ? starGapHint : undefined} className={`mark${(key === "youGems" || key === "youStars") && !tutorial && !replay ? " is-tap" : ""}${orbKey ? " is-orb" : ""}${starLit ? " is-star" : ""}${gemUp && key === "youGems" ? " is-gemup" : ""}${key === "youGems" && !tutorial && !replay ? " has-gemarrow" : ""}${orbKey && sigilGlow !== null && ((sigilGlow === viewer && key === "youOrb") || (sigilGlow !== viewer && key === "foeOrb")) ? " is-sigil" : ""}${drainBlink && (key === (drainBlink.side === viewer ? "youOrb" : "foeOrb") ? drainBlink.orb : key === (drainBlink.side === viewer ? "youGems" : "foeGems") ? drainBlink.gems : false) ? " is-drain" : ""}${COUNT_MARKS.includes(key) ? " is-count" : ""}${shift < 0 ? " is-loss" : shift > 0 ? " is-gain" : ""}`} style={{ left: `${marks[key].x}%`, top: `${marks[key].y}%`, fontSize: `calc(${marks[key].size * markScale(key)} * var(--cqmin))`, color: shift ? undefined : color }}>
-              {key === "youGems" && !tutorial && !replay && value >= 1 ? (
+              {key === "youGems" && !tutorial && !replay && !maxed && value >= 1 ? (
                 <span className={`gem-arrow is-${value >= 4 ? "red" : value === 3 ? "orange" : value === 2 ? "yellow" : "green"}${value <= 2 ? " is-near" : ""}`} aria-hidden="true">
                   <svg viewBox={`0 0 60 ${Math.min(5, value) * 34}`} width="0.6em" height={`${Math.min(5, value) * 0.34}em`}>
                     {Array.from({ length: Math.min(5, value) }, (_, at) => <path key={at} d={`M7 ${at * 34 + 6} L30 ${at * 34 + 26} L53 ${at * 34 + 6}`} fill="none" stroke="currentColor" strokeWidth="15" strokeLinejoin="miter" />)}
                   </svg>
                 </span>
               ) : null}
-              <b>{shift ? seen : value}</b>
+              <b style={maxed ? { fontSize: "0.62em" } : undefined}>{maxed ? "MAX" : shift ? seen : value}</b>
             </div>
           );
         })}
