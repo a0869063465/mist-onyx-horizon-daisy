@@ -555,7 +555,7 @@ export type Duel = {
   /** Ai đã bỏ lượt liên tiếp. Cả hai bỏ thì hết vòng, token sang người kia, cả hai +1 mana. */
   skipped?: [boolean, boolean];
   /** Trả đòn: quái hàng trước vừa chịu đòn mà còn sống được đánh trả kẻ ra đòn (đánh thường hoặc kỹ năng). */
-  counterAsk?: { uid: string; from: string; free?: boolean; /** Mê hoặc (chủ game 02/12): Trả đòn này 0 mana, cả phí lẫn mana của kỹ năng. */ gratis?: boolean } | null;
+  counterAsk?: { uid: string; from: string; free?: boolean; /** Diệt rồng (chủ game 15/12): Trả đòn trước khi đòn của rồng nổ. */ rob?: boolean; /** Mê hoặc (chủ game 02/12): Trả đòn này 0 mana, cả phí lẫn mana của kỹ năng. */ gratis?: boolean } | null;
   /** Khoá 1 (chủ game 22/11): quái địch đã chọn khoá, chờ đòn kế tiếp của `by` vào hàng chờ (`blockLockStrike`). */
   blockLockAim?: { by: string; uid: string } | null;
   /** Bên đang Trả đòn bằng kỹ năng: xong thì quyền ở lại bên đó, như sau đòn của đối thủ. */
@@ -563,6 +563,8 @@ export type Duel = {
   /** Trả đòn after a skill that landed on several (chủ game 29/10): the front-row monsters still to strike back at
    *  `from`, left to right, one at a time once the one before is done. */
   counterQueue?: { from: string; uids: string[] } | null;
+  /** Diệt rồng: đòn rồng này đã hỏi cướp lượt (trả lời xong), nổ tiếp mà không hỏi lại, không Trả đòn sau. */
+  slayerRob?: { attacker: string; defender: string } | null;
   /**
    * Đòn cuối cùng (chủ game 20/11): quái của `side` vừa bị quái địch hạ trong việc vừa xong (`dead`, kèm kẻ hạ nó).
    * Chỉ dùng được ngay lúc quyền về `side`; việc kế tiếp xoá mất. `strike` = quái đã chết đang gượng dậy ra đòn cuối.
@@ -6962,6 +6964,34 @@ function strikesBack(state: Duel, side: Side, mon: FieldMon): boolean {
   return indexes.some((index) => strikeSkill(mon.cardId, index) && reactSkillOk(state, mon.uid, index));
 }
 
+/**
+ * Diệt rồng (chủ game 15/12): rồng giáp lá cà vào Kiếm sĩ diệt rồng thì trước khi đòn nổ, Kiếm sĩ được hỏi Trả đòn trước
+ * (tốn 1 mana như Trả đòn, chọn Có/Không). Trả lời xong thì đòn của rồng nổ tiếp (rồng còn sống), không Trả đòn sau nữa.
+ */
+function slayerRobAsk(state: Duel, defender: FieldMon | null, attacker: FieldMon | null): Duel | null {
+  if (!defender || !attacker || state.counterAsk || state.countering != null) return null;
+  if (!slayerOn(defender) || !isDragonKind(attacker) || !frontCounter(defender, attacker)) return null;
+  const side = ownerSide(state, defender.uid);
+  if (side === null || side === ownerSide(state, attacker.uid)) return null;
+  if (!strikesBack(state, side, defender)) return null;
+  if (!counterAffordable(state, side)) return null;
+  const asked = note(
+    { ...state, counterAsk: { uid: defender.uid, from: attacker.uid, rob: true }, turn: side },
+    `Diệt rồng: ${cardOf(defender).name} được cướp lượt, Trả đòn trước ${cardOf(attacker).name}.`,
+    "info",
+  );
+  return aiCounter(asked, side);
+}
+
+/** Trả lời xong câu hỏi cướp lượt: trả lượt về bên rồng rồi cho đòn của nó nổ tiếp. */
+function robResume(state: Duel, ask: { uid: string; from: string }): Duel {
+  if (state.counterAsk || state.winner !== null) return state;
+  const atkSide = ownerSide(state, ask.from) ?? ((1 - (ownerSide(state, ask.uid) ?? 0)) as Side);
+  const back: Duel = { ...state, turn: atkSide, slayerRob: { attacker: ask.from, defender: ask.uid } };
+  if (back.step !== "respond" || !back.pending) return { ...back, slayerRob: null };
+  return passResponse(back);
+}
+
 /** Sau một đòn đã giải quyết: quái hàng trước bị đánh còn sống thì được hỏi Trả đòn. */
 function afterBlow(before: Duel, resolved: Duel, victimUid: string | null, attackerUid: string): Duel {
   if (!victimUid || before.countering != null || !settled(resolved)) return resolved;
@@ -7055,6 +7085,11 @@ function payCounter(state: Duel, side: Side): Duel | null {
 export function skipCounter(state: Duel): Duel {
   const ask = state.counterAsk;
   if (!ask || state.winner !== null) return state;
+  if (ask.rob) {
+    const side = ownerSide(state, ask.uid);
+    const mon = side === null ? null : state.players[side].field.find((unit) => unit?.uid === ask.uid) ?? null;
+    return robResume(note({ ...state, counterAsk: null }, `${mon ? cardOf(mon).name : "Kiếm sĩ diệt rồng"} không cướp lượt.`, "info"), ask);
+  }
   if (state.rites?.strike === ask.uid) return note(state, "Đòn cuối cùng không bỏ được.");
   const side = ownerSide(state, ask.uid);
   const mon = side === null ? null : state.players[side].field.find((unit) => unit?.uid === ask.uid) ?? null;
@@ -7105,7 +7140,13 @@ function aiCounter(state: Duel, side: Side): Duel {
 /** Trả đòn bằng đòn đánh thường: gây sát thương vật lý bằng công của quái lên kẻ vừa ra đòn. */
 export function pickCounter(state: Duel, mode: "phys"): Duel {
   const ask = state.counterAsk;
-  if (ask && !rhinoBusy) return rhinoGuard(state, (from) => pickCounter(from, mode), { kind: "melee", attacker: ask.uid, defender: ask.from } as Pending);
+  if (ask?.rob) return robResume(pickCounterRaw(state, mode), ask);
+  return pickCounterRaw(state, mode);
+}
+
+function pickCounterRaw(state: Duel, mode: "phys"): Duel {
+  const ask = state.counterAsk;
+  if (ask && !rhinoBusy) return rhinoGuard(state, (from) => pickCounterRaw(from, mode), { kind: "melee", attacker: ask.uid, defender: ask.from } as Pending);
   if (state.rites?.strike && state.counterAsk?.uid === state.rites.strike) return riteRun(state, (armed) => pickCounterCore(armed, mode));
   return pickCounterCore(state, mode);
 }
@@ -7484,8 +7525,14 @@ function passResponseCore(state: Duel): Duel {
     const attacker = state.players[state.turn].field.find((unit) => unit?.uid === pending.attacker) ?? null;
     if (knightOpen(defender)) return askKnight(state, foe);
     if (knightOpen(attacker)) return askKnight(state, state.turn);
-    const resolved = { ...resolveMelee(state, pending.attacker, defenderUid), hold: null };
-    return afterBlow(state, resolved, defenderUid, pending.attacker);
+    if (state.counterAsk?.rob) return state;
+    const robbed = state.slayerRob?.attacker === pending.attacker && state.slayerRob.defender === defenderUid;
+    if (!robbed) {
+      const rob = slayerRobAsk(state, defender, attacker);
+      if (rob) return rob;
+    }
+    const resolved = { ...resolveMelee(state, pending.attacker, defenderUid), hold: null, slayerRob: null };
+    return robbed ? resolved : afterBlow(state, resolved, defenderUid, pending.attacker);
   }
   if (pending.kind === "beam" && pending.index === HORN_SKILL && !pending.back) {
     // Sấm lôi phá nổ bằng đường đòn sừng cũ: có mục tiêu là đánh quái, không có là bắn vào người.

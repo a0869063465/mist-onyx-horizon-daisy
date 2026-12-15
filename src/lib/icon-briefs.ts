@@ -166,6 +166,13 @@ function lines(at: SkillAt): string[] {
         : name === "Tích điện"
           ? ["Mỗi lượt tăng 1 công, quái đánh tay vào nó bị giật điện phép", "Đủ 5 công thì phóng 5 sát thương phép khắp quái địch"]
           : [];
+    // Kiếm sĩ diệt rồng: Claude viết, CHỜ chủ game duyệt (15/12).
+    case "kiem-si-diet-rong":
+      return name === "Rút kiếm"
+        ? ["Ngay trước khi ra đòn, hồi 3 máu và tăng 4 công cho đòn đó"]
+        : name === "Diệt rồng"
+          ? ["Đánh rồng thì rồng không Trả đòn được", "Bị rồng tấn công thì được cướp lượt, Trả đòn trước", "Gặp rồng thì Rút kiếm nhân đôi"]
+          : [];
     // Dòng tóm tắt Vệ binh khiên lớn: chữ chủ game (14/12).
     case "ve-binh-khien-lon":
       return name === "Che chắn"

@@ -71,6 +71,66 @@ test("Nó đánh rồng: rồng không được hỏi Trả đòn", () => {
   assert.equal(n.counterAsk ?? null, null);
 });
 
+const robBoard = (dragon, slayer) => board([mon("r", "rong-con", dragon)], [mon("k", SLAYER, slayer)]);
+const toRob = (s) => {
+  let n = D.attackMonster(s, "r", "k");
+  n = settle(n);
+  return n;
+};
+
+test("Rồng đánh nó: hỏi cướp lượt trước khi đòn nổ", () => {
+  const n = toRob(robBoard({ atk: 9 }, { hp: 3, def: 0 }));
+  assert.equal(n.counterAsk?.uid, "k");
+  assert.equal(n.counterAsk?.rob, true);
+  assert.equal(find(n, "k").hp, 3, "đòn rồng chưa nổ");
+});
+
+test("Cướp lượt: tốn 1 mana, nhân đôi Rút kiếm, hạ rồng thì rồng không gây sát thương", () => {
+  const s = robBoard({ atk: 9 }, { hp: 3, def: 0 });
+  const orb = s.players[1].orb;
+  const n = D.pickCounter(toRob(s), "phys");
+  assert.equal(find(n, "r"), null, "rồng chết");
+  assert.equal(find(n, "k").hp, 7, "hồi 6 (kẹp 7), không bị đánh");
+  assert.equal(find(n, "k").atk, 3);
+  assert.equal(n.players[1].orb, orb - 1);
+  assert.equal(n.counterAsk ?? null, null);
+  assert.equal(n.step, "main");
+  assert.match(n.log.join(" "), /Rút kiếm \(Diệt rồng nhân đôi\)/);
+});
+
+test("Cướp lượt: rồng còn sống thì đánh tiếp, nó không Trả đòn lần nữa", () => {
+  const n = D.pickCounter(toRob(robBoard({ atk: 4, hp: 30, maxHp: 30, mdef: 0 }, { hp: 7, def: 0 })), "phys");
+  assert.equal(find(n, "r").hp, 30 - 11);
+  assert.equal(find(n, "k").hp, 7 - 4);
+  assert.equal(n.counterAsk ?? null, null);
+  assert.equal(n.step, "main");
+});
+
+test("Không cướp lượt: rồng đánh như thường, không được Trả đòn sau, không mất mana", () => {
+  const s = robBoard({ atk: 4, hp: 30, maxHp: 30 }, { hp: 7, def: 0 });
+  const n = D.skipCounter(toRob(s));
+  assert.equal(find(n, "k").hp, 3);
+  assert.equal(find(n, "r").hp, 30);
+  assert.equal(n.counterAsk ?? null, null);
+  assert.equal(n.players[1].orb, s.players[1].orb);
+  assert.equal(n.step, "main");
+});
+
+test("Thiếu mana: không hỏi, rồng đánh như thường", () => {
+  let s = robBoard({ atk: 4, hp: 30, maxHp: 30 }, { hp: 7, def: 0 });
+  s = { ...s, players: s.players.map((p, i) => (i === 1 ? { ...p, orb: 0 } : p)) };
+  const n = toRob(s);
+  assert.equal(n.counterAsk ?? null, null);
+  assert.equal(find(n, "k").hp, 3);
+});
+
+test("Quái không phải rồng đánh nó: không hỏi cướp lượt", () => {
+  const s = board([mon("f", "soi-con", { atk: 2 })], [mon("k", SLAYER, { hp: 7, def: 0 })]);
+  const n = settle(D.attackMonster(s, "f", "k"));
+  assert.equal(n.counterAsk?.rob ?? false, false);
+  assert.equal(find(n, "k").hp, 5, "đòn đã nổ, Trả đòn thường hỏi sau");
+});
+
 test("Đánh vào người: hồi 3 máu, gây 7", () => {
   const s = board([mon("k", SLAYER, { hp: 2 })], []);
   const n = settle(D.attackFace(s, "k"));
