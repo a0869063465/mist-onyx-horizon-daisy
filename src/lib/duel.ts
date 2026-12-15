@@ -16270,7 +16270,7 @@ export function aiAnswerAsk(state: Duel): Duel | null {
   if (state.dragonAsk?.[0]?.side === 1) return withLive(answerDragon(state, aiDragonPick(state, state.dragonAsk[0])));
   if (state.rescueAsk?.[0]?.side === 1) return withLive(answerRescue(state, aiRescuePick(state, state.rescueAsk[0])));
   if (state.hauntAsk?.[0]?.side === 1) return withLive(answerHaunt(state, aiHauntPick(state, state.hauntAsk[0])));
-  if (state.borrowAsk?.side === 1) return withLive(answerBorrow(state, aiBorrowPick(state.borrowAsk.picks)));
+  if (state.borrowAsk?.side === 1) return withLive(answerBorrow(state, aiBorrowPick(state.borrowAsk.picks.filter((id) => !isGodId(id) || (monsterCard(id)?.hp ?? 0) + state.borrowAsk!.hp > 0))));
   if (state.hexAsk?.side === 1) return withLive(answerHex(state, aiHexPick(state.hexAsk.picks)));
   // Hắc thuật sư tập sự (chủ game 14/12): máy chưa biết chọn, tạm chọn ngẫu nhiên.
   if (state.tutorAsk?.side === 1) return withLive(answerNightTutor(state, null));
@@ -21045,7 +21045,7 @@ function settleBorrow(before: Duel, after: Duel): Duel {
       const died = graveCount(now, mon.cardId) > graveCount(was, mon.cardId) || Boolean(mon.copy);
       if (!died || now.field[slot] || (now.locked?.[slot] ?? 0) > 0) continue;
       // Chỉ quái đã nằm mộ từ trước (không phải đồng minh vừa hy sinh), còn trong mộ lúc này.
-      const picks = [...new Set((was.spent ?? []).filter((id) => Boolean(monsterCard(id)) && graveCount(now, id) > 0 && !topStar(id)))];
+      const picks = [...new Set((was.spent ?? []).filter((id) => Boolean(monsterCard(id)) && graveCount(now, id) > 0 && (!topStar(id) || isGodId(id))))];
       if (!picks.length) continue;
       const hp = Math.max(1, monsterCard(mon.cardId)?.hp ?? 1);
       const ask = { side, dead: mon.cardId, hp, slot: slot as Slot, picks };
@@ -21079,7 +21079,11 @@ function settleBorrowWall(before: Duel, after: Duel): Duel {
 }
 
 /** Trả lời Mượn xác hoàn hồn: `cardId` là quái chọn trong mộ; null là không dùng. */
-export function answerBorrow(state: Duel, cardId: string | null): Duel {
+export function borrowPreviewHp(state: Duel, side: Side, borrowed: number, tokens: readonly string[]): number {
+  return (monsterCard(RA)?.hp ?? 0) + borrowed + raGain(state, side, tokens).hp;
+}
+
+export function answerBorrow(state: Duel, cardId: string | null, feedTokens: readonly string[] = []): Duel {
   const ask = state.borrowAsk;
   if (!ask) return state;
   const cleared: Duel = { ...state, borrowAsk: null };
@@ -21090,6 +21094,11 @@ export function answerBorrow(state: Duel, cardId: string | null): Duel {
   const card2 = monsterCard(cardId);
   if (at < 0 || !card2 || !ask.picks.includes(cardId) || graveCount(player, cardId) <= 0) return payYield(note(cleared, "Mượn xác hoàn hồn: quái đó không còn trong mộ.", "info"));
   if (player.field[ask.slot] || (player.locked?.[ask.slot] ?? 0) > 0) return payYield(note(cleared, "Mượn xác hoàn hồn: ô đó không còn trống.", "info"));
+  // Ra (chủ game 15/12): vẫn là hồi sinh, máu = máu gốc của Ra + máu mượn + phần nhận từ vật tế; phải chọn vật tế trước, máu > 0, sống 1 lượt.
+  const god = isGodId(cardId);
+  const feed = god ? [...new Set(feedTokens)].filter((token) => raFeeds(cleared, ask.side).includes(token)) : [];
+  const gain = god ? raGain(cleared, ask.side, feed) : null;
+  if (god && borrowPreviewHp(cleared, ask.side, ask.hp, feed) <= 0) return payYield(note(cleared, `Mượn xác hoàn hồn: ${card2.name} không đủ máu để sống lại, hãy chọn thêm vật tế.`, "info"));
   const tolled = Boolean(player.tolls?.[at]);
   if (playBill(card.gems, tolled, player.orb, player.flask)) return payYield(note(cleared, "Mượn xác hoàn hồn: không đủ mana.", "info"));
   const paid = payPlayed(player, card.gems, tolled);
@@ -21097,13 +21106,20 @@ export function answerBorrow(state: Duel, cardId: string | null): Duel {
   const before = player.stars;
   const dropped = takeFromGrave(dropHandCard(paid, at), cardId)!;
   const base = place(cleared, ask.side, cardId);
-  const mon: FieldMon = { ...base, hp: ask.hp, maxHp: ask.hp, hollow: true };
-  const field = [...dropped.field] as Player["field"];
+  const hp = god ? base.hp + ask.hp : ask.hp;
+  const mon: FieldMon = god
+    ? { ...raLift({ ...base, hp, maxHp: hp }, gain!), hollow: true, revive: 1 }
+    : { ...base, hp: ask.hp, maxHp: ask.hp, hollow: true };
+  const fedMons = feed.filter((token) => token !== FACE_FEED);
+  const freed = fedMons.map((uid) => dropped.field.findIndex((unit) => unit?.uid === uid)).filter((index) => index >= 0) as Slot[];
+  const field = dropped.field.map((unit) => (unit && fedMons.includes(unit.uid) ? null : unit)) as Player["field"];
   field[ask.slot] = mon;
-  const you: Player = { ...dropped, field, borrowWall: mon.uid };
-  const next = pingStars(patch({ ...cleared, seq: cleared.seq + 1 }, ask.side, you), ask.side, before, you.stars);
+  const you: Player = { ...dropped, field, borrowWall: mon.uid, hp: gain?.lost ? dropped.hp - gain.lost : dropped.hp };
+  const seq = cleared.seq + 1;
+  const next = pingStars(patch(freed.length ? { ...cleared, seq, ashes: { side: ask.side, slots: freed, seq } } : { ...cleared, seq }, ask.side, you), ask.side, before, you.stars);
   const dead = monsterCard(ask.dead)?.name ?? "đồng minh";
-  return payYield(note(next, `Mượn xác hoàn hồn: mượn ${ask.hp} máu của ${dead}, ${card2.name} trở về từ mộ, không có sức phòng ngự.`, "spell"));
+  const fedLine = feed.length ? ` Vật tế: ${[...fedMons.map((uid) => feedName(cleared.players[ask.side].field.find((unit) => unit?.uid === uid)!)), ...(gain?.lost ? [`${gain.lost} máu người chơi`] : [])].join(", ")}.` : "";
+  return payYield(note(next, `Mượn xác hoàn hồn: mượn ${ask.hp} máu của ${dead}, ${card2.name} trở về từ mộ, không có sức phòng ngự${god ? ", sống lại 1 lượt" : ""}.${fedLine}`, "spell"));
 }
 
 /** Máy luôn dùng Mượn xác hoàn hồn: lấy quái mạnh nhất trong mộ (nhiều sao, rồi công). */
