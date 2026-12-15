@@ -185,7 +185,7 @@ function lines(at: SkillAt): string[] {
         : name === "Đẩy"
           ? ["Chọn 1 chiến binh nam châm khác loại", "Ở sân thì về tay, ở tay hoặc bộ thì xuống mộ"]
           : name === "Điện lưu"
-            ? ["Mỗi loại chiến binh nam châm được triệu hồi cho 1 stack", "Mỗi stack tăng công cho đòn đánh kế, dùng xong mất hết stack"]
+            ? ["Mỗi loại chiến binh nam châm được triệu hồi cho 1 stack", "Mỗi stack cho thêm thủ và thủ phép lúc lao ra chặn", "Phần phòng ngự dư so với sát thương của đòn nhân đôi thành sát thương lên kẻ tấn công"]
             : [];
     case "chien-binh-nam-cham-beta":
       return name === "Đẩy"
@@ -193,7 +193,7 @@ function lines(at: SkillAt): string[] {
         : name === "Tích trữ điện"
           ? ["Khi rời sân, chọn Alpha hoặc Gramma, tạo 1 lá đó vào bộ bài", "Lá được tạo cũng có Tích trữ điện"]
           : name === "Điện lưu"
-            ? ["Mỗi stack cho thêm thủ và thủ phép lúc lao ra chặn", "Phần phòng ngự dư so với sát thương của đòn nhân đôi thành sát thương lên kẻ tấn công"]
+            ? ["Mỗi loại chiến binh nam châm được triệu hồi cho 1 stack", "Mỗi stack tăng công cho đòn đánh kế, dùng xong mất hết stack"]
             : [];
     case "chien-binh-nam-cham-gramma":
       return name === "Đảo cực"

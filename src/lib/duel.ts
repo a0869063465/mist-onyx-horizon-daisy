@@ -240,12 +240,12 @@ export type FieldMon = {
    *  quái này đang trên sân (kể cả chính nó); số stack = độ dài, tối đa 3. Lao lên tấn công / lao ra chặn thì dồn sang `surge`
    *  và xoá (đếm lại từ đầu). */
   flux?: string[];
-  /** Điện lưu đang dùng cho đúng đòn này: Alpha, Gramma +công; Beta +thủ +thủ phép. Chuỗi xong thì mất (`settleMagnet`). */
+  /** Điện lưu đang dùng cho đúng đòn này: Beta, Gramma +công; Alpha +thủ +thủ phép. Chuỗi xong thì mất (`settleMagnet`). */
   surge?: number;
-  /** Beta vừa chủ động lao ra chặn đòn của quái này (uid kẻ tấn công) với ít nhất 1 stack Điện lưu: đòn xong thì xét phần
+  /** Alpha vừa chủ động lao ra chặn đòn của quái này (uid kẻ tấn công) với ít nhất 1 stack Điện lưu: đòn xong thì xét phần
    *  phòng ngự dư (Xung ngược gộp vào Điện lưu, chủ game 14/12, `settleMagnet`). */
   brace?: string;
-  /** Đòn Beta chặn là skill: chỉ số skill của kẻ tấn công (so phòng ngự với sát thương ghi trên skill). Không có = đòn đánh. */
+  /** Đòn Alpha chặn là skill: chỉ số skill của kẻ tấn công (so phòng ngự với sát thương ghi trên skill). Không có = đòn đánh. */
   braceSkill?: number;
   /** Tích trữ điện (chủ game 14/12): Beta, hoặc lá nam châm do Tích trữ điện tạo ra; rời sân thì tạo 1 lá khác loại vào bộ bài. */
   hoard?: boolean;
@@ -17589,7 +17589,7 @@ export function answerFog(state: Duel, pick: number | null): Duel {
  *   Gramma: Khi triệu hồi Đảo cực (chọn Hút hoặc Đẩy); skill Kích điện (1 hành động, kích lại Khi triệu hồi của 1 nam châm
  *   đồng minh khác loại trên sân).
  * - Điện lưu: mỗi loại nam châm được triệu hồi lúc quái này đang trên sân (kể cả chính nó) cho 1 stack, mỗi loại 1 lần, tối
- *   đa 3. Alpha, Gramma lao lên tấn công: +1 công mỗi stack; Beta chủ động lao ra chặn (đòn đánh hoặc skill): +1 thủ +1 thủ
+ *   đa 3. Beta, Gramma lao lên tấn công: +1 công mỗi stack; Alpha chủ động lao ra chặn (đòn đánh hoặc skill): +1 thủ +1 thủ
  *   phép mỗi stack, đòn xong thì phần phòng ngự dư so với sát thương của đòn nhân đôi lên kẻ tấn công (Xung ngược gộp vào,
  *   cần ít nhất 1 stack). Dùng thì dồn sang `surge` cho đúng đòn đó và đếm lại từ đầu.
  * - Quái úp (ẩn mình) không có stack, không cho stack, không chạy Khi triệu hồi tới khi lật; lật lên tính như vừa triệu hồi.
@@ -17643,30 +17643,31 @@ export function fluxStacks(mon: FieldMon | null | undefined): number {
 }
 
 function surgeAtk(mon: FieldMon): number {
-  return mon.surge && (mon.cardId === MAG_ALPHA || mon.cardId === MAG_GRAMMA) ? mon.surge : 0;
+  return mon.surge && (mon.cardId === MAG_BETA || mon.cardId === MAG_GRAMMA) ? mon.surge : 0;
 }
 
 function surgeGuard(mon: FieldMon): number {
-  return mon.surge && mon.cardId === MAG_BETA ? mon.surge : 0;
+  return mon.surge && mon.cardId === MAG_ALPHA ? mon.surge : 0;
 }
 
-/** Alpha / Gramma lao lên tấn công: stack dồn sang `surge` cho đòn này rồi đếm lại từ đầu. */
+/** Beta / Gramma lao lên tấn công: stack dồn sang `surge` cho đòn này rồi đếm lại từ đầu (chủ game 15/12: Điện lưu tấn công
+ *  đổi từ Alpha sang Beta, Alpha nhận Điện lưu chặn). */
 function fluxArm(state: Duel, side: Side, uid: string): Duel {
   const player = state.players[side];
   const mon = player.field.find((unit) => unit?.uid === uid) ?? null;
-  if (!mon || (mon.cardId !== MAG_ALPHA && mon.cardId !== MAG_GRAMMA) || !fluxStacks(mon) || passiveOff(mon)) return state;
+  if (!mon || (mon.cardId !== MAG_BETA && mon.cardId !== MAG_GRAMMA) || !fluxStacks(mon) || passiveOff(mon)) return state;
   const n = fluxStacks(mon);
   return patch(state, side, { ...player, field: player.field.map((unit) => (unit?.uid === uid ? { ...unit, flux: undefined, surge: n } : unit)) });
 }
 
 /**
- * Beta chủ động lao ra chặn (đòn đánh hoặc skill) với ít nhất 1 stack: stack dồn sang `surge` (+thủ, +thủ phép) và ghi
+ * Alpha chủ động lao ra chặn (đòn đánh hoặc skill) với ít nhất 1 stack: stack dồn sang `surge` (+thủ, +thủ phép) và ghi
  * `brace` (kẻ tấn công) + `braceSkill` (chỉ số skill nếu là skill) để đòn xong xét phần phòng ngự dư.
  */
 function magnetBrace(state: Duel, side: Side, uid: string): Duel {
   const player = state.players[side];
   const mon = player.field.find((unit) => unit?.uid === uid) ?? null;
-  if (!mon || mon.cardId !== MAG_BETA || passiveOff(mon)) return state;
+  if (!mon || mon.cardId !== MAG_ALPHA || passiveOff(mon)) return state;
   const n = fluxStacks(mon);
   if (!n) return state;
   const pending = state.pending;
@@ -17713,7 +17714,7 @@ function queueMagnet(state: Duel, ask: MagnetAsk): Duel {
  * - nam châm vừa lên sân ngửa (uid mới, không phải quái Tẩy não / ở nhờ) hoặc vừa lật (trước úp, nay ngửa): mọi nam châm
  *   ngửa cùng phe (kể cả nó) nhận stack loại đó; nó chạy Khi triệu hồi. Lên sân úp thì chưa tính gì.
  * - Quái có Tích trữ điện rời sân (không còn ở sân nào): hỏi tạo lá.
- * - Xung ngược (trong Điện lưu của Beta): Beta đã lao ra chặn và đòn đó xong.
+ * - Xung ngược (trong Điện lưu của Alpha): Alpha đã lao ra chặn và đòn đó xong.
  * - Chuỗi xong hẳn: bỏ `surge` (Điện lưu chỉ cho đúng đòn đó).
  */
 function settleMagnet(before: Duel, after: Duel): Duel {
@@ -17769,8 +17770,8 @@ function skillLineOf(cardId: string, index: number): string {
 }
 
 /**
- * Xung ngược (gộp trong Điện lưu của Beta): Beta đã lao ra chặn đòn của `brace` với stack; đòn đó xong (không còn chờ) thì
- * so phòng ngự của Beta lúc trước khi đòn nổ (gồm Điện lưu của lần chặn đó; thủ với đòn vật lý, thủ phép với đòn phép) với
+ * Xung ngược (gộp trong Điện lưu của Alpha, chủ game 15/12 đổi từ Beta): Alpha đã lao ra chặn đòn của `brace` với stack; đòn
+ * đó xong (không còn chờ) thì so phòng ngự của Alpha lúc trước khi đòn nổ (gồm Điện lưu của lần chặn đó; thủ với đòn vật lý, thủ phép với đòn phép) với
  * sát thương của đòn (đòn đánh: công kẻ tấn công; skill: số sát thương ghi trên skill). Dư thì nhân đôi thành sát thương
  * cùng loại lên kẻ tấn công.
  */
