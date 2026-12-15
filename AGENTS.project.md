@@ -24,7 +24,9 @@ Máu tối đa mất phần cộng thêm (chủ game 07/12): máu hiện tại n
 
 Khi tấn công mà hiến tế máu người chơi để tăng chỉ số, những chỉ số vừa hiến tế tự mất sau chiến đấu. Chỉ số đã cộng từ trước thì không mất.
 
-Mỗi thay đổi người chơi thấy phải ghi thêm một dòng vào PENDING_NOTES trong src/lib/updates.ts. Dòng cũ ở trên, dòng mới ở dưới. Đủ 10 dòng thì trang Cập nhật tự mở phiên bản mới. Không chờ nhắc.
+Mỗi thay đổi LIÊN QUAN ĐẾN NGƯỜI CHƠI (lá mới, đổi luật, đổi chỉ số, tính năng mới) phải ghi thêm một dòng vào PENDING_NOTES trong src/lib/updates.ts. KHÔNG ghi sửa lỗi và các thay đổi vụn vặt (chủ game 14/12). Trang Cập nhật (`/watch`) là trang ẩn, chỉ vào được khi biết link, không mở được từ trong game.
+
+Thư cập nhật (chủ game 14/12): cứ đủ 12 dòng PENDING_NOTES mới (đếm từ dòng chú thích `MỐC THƯ` trong src/lib/updates.ts, và chỉ dòng liên quan người chơi), Claude TỰ viết một thư tin tức (`kind: "news"`, `tag: "update"`) thêm vào CUỐI `MAILS` trong src/lib/mails.ts, KHÔNG cần chủ game duyệt (vẫn in nguyên văn trong câu trả lời). Thư ghi số phiên bản B.0.1, B.0.2, B.0.3… (B là beta; có cập nhật lớn thì chủ game đổi sang số 1.x). Viết như bài báo về cập nhật mới, tên quái và skill đủ đúng như trong game. Ảnh bìa (`cover`) là lá ĐẶC TRƯNG nhất trong 12 thay đổi, không phải lá mới nhất. Sau thư, dời `MỐC THƯ` xuống dưới 12 dòng đã gom. Dòng cũ trong PENDING_NOTES tạm giữ. Trang `/watch` vẫn là trang ẩn. Dòng cũ ở trên, dòng mới ở dưới. Đủ 10 dòng thì trang Cập nhật tự mở phiên bản mới. Không chờ nhắc.
 
 Trước khi làm, nếu chưa rõ 100% thì hỏi. Không tự ý thêm cơ chế, hiệu ứng hay cách hiểu mới.
 
@@ -87,7 +89,7 @@ Chủ game đưa ảnh linh kiện (khung, nút, ô, glow) để chèn lên thì
 
 Hiệu ứng "Khi triệu hồi" của một quái chỉ chạy khi chính quái đó được triệu hồi, không chạy khi quái khác được triệu hồi. Quái triệu hồi có hiệu ứng riêng sẽ còn thêm, theo luật này.
 
-Chữ "lượt" trên lá bài luôn là lượt chung (cả hai bên đánh xong mới tính 1 lượt), không phải lượt riêng của người chơi. Không hỏi lại.
+Chữ "lượt" trên lá bài luôn là lượt chung (cả hai bên đánh xong mới tính 1 lượt), không phải lượt riêng của người chơi. Chủ game nói rõ (14/12): lượt của tôi = đúng lượt của người chơi, lượt đối thủ = lượt địch. Chữ viết trên lá chỉ ghi "lượt", KHÔNG ghi "lượt chung". Không hỏi lại về lượt, không bổ sung câu thừa vào mô tả.
 
 "Đòn tấn công" trên lá bài nói chung luôn gồm cả đòn đánh thường lẫn skill (chủ game 27/11, quy ước chung). Không hiểu thành chỉ đòn đánh thường.
 
