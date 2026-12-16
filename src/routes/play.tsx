@@ -336,6 +336,7 @@ import {
   answerUpkeep,
   upkeepCost,
   answerGemCap,
+  gemBlink,
   answerGemWarn,
   answerLegs,
   visibleStats,
@@ -10946,7 +10947,7 @@ function PlayPage() {
               key={`mag-${side}`}
               type="button"
               className={`env-card is-magnet${ready ? " is-ready" : ""}`}
-              style={{ left: `${spot.x}%`, top: `${spot.y + (mine ? -1 : 1) * spot.height * 1.08}%`, width: `${spot.width}%`, height: `${spot.height}%` }}
+              style={{ left: `${spot.x - spot.width * 1.06}%`, top: `${spot.y}%`, width: `${spot.width}%`, height: `${spot.height}%` }}
               onClick={() => {
                 if (ready) {
                   const picks = magnetFieldPicks(duel, side);
@@ -11235,7 +11236,7 @@ function PlayPage() {
           const hpSide = key === "youHp" ? viewer : key === "foeHp" ? otherSide : null;
           const shift = ghost && hpSide !== null ? duel.players[hpSide].hp - ghost.base.players[hpSide].hp : 0;
           return (
-            <div key={key} data-tut={key} onClick={(key === "youGems" || key === "youStars") && !tutorial && !replay ? starGapHint : undefined} className={`mark${(key === "youGems" || key === "youStars") && !tutorial && !replay ? " is-tap" : ""}${orbKey ? " is-orb" : ""}${starLit ? " is-star" : ""}${gemUp && key === "youGems" ? " is-gemup" : ""}${key === "youGems" && !tutorial && !replay ? " has-gemarrow" : ""}${orbKey && sigilGlow !== null && ((sigilGlow === viewer && key === "youOrb") || (sigilGlow !== viewer && key === "foeOrb")) ? " is-sigil" : ""}${drainBlink && (key === (drainBlink.side === viewer ? "youOrb" : "foeOrb") ? drainBlink.orb : key === (drainBlink.side === viewer ? "youGems" : "foeGems") ? drainBlink.gems : false) ? " is-drain" : ""}${COUNT_MARKS.includes(key) ? " is-count" : ""}${shift < 0 ? " is-loss" : shift > 0 ? " is-gain" : ""}`} style={{ left: `${marks[key].x}%`, top: `${marks[key].y}%`, fontSize: `calc(${marks[key].size * markScale(key)} * var(--cqmin))`, color: shift ? undefined : color }}>
+            <div key={key} data-tut={key} onClick={(key === "youGems" || key === "youStars") && !tutorial && !replay ? starGapHint : undefined} className={`mark${(key === "youGems" || key === "youStars") && !tutorial && !replay ? " is-tap" : ""}${orbKey ? " is-orb" : ""}${starLit ? " is-star" : ""}${gemUp && key === "youGems" ? " is-gemup" : ""}${key === "youGems" && !tutorial && !replay ? " has-gemarrow" : ""}${orbKey && sigilGlow !== null && ((sigilGlow === viewer && key === "youOrb") || (sigilGlow !== viewer && key === "foeOrb")) ? " is-sigil" : ""}${drainBlink && (key === (drainBlink.side === viewer ? "youOrb" : "foeOrb") ? drainBlink.orb : key === (drainBlink.side === viewer ? "youGems" : "foeGems") ? drainBlink.gems : false) ? " is-drain" : ""}${(key === "youOrb" || key === "youFlask") && !tutorial && !replay && gemBlink(duel, viewer) ? " is-gemnag" : ""}${COUNT_MARKS.includes(key) ? " is-count" : ""}${shift < 0 ? " is-loss" : shift > 0 ? " is-gain" : ""}`} style={{ left: `${marks[key].x}%`, top: `${marks[key].y}%`, fontSize: `calc(${marks[key].size * markScale(key)} * var(--cqmin))`, color: shift ? undefined : color }}>
               {key === "youGems" && !tutorial && !replay && !maxed && value >= 1 ? (
                 <span className={`gem-arrow is-${value >= 4 ? "red" : value === 3 ? "orange" : value === 2 ? "yellow" : "green"}${value <= 2 ? " is-near" : ""}`} aria-hidden="true">
                   <svg viewBox={`0 0 60 ${Math.min(5, value) * 34}`} width="0.6em" height={`${Math.min(5, value) * 0.34}em`}>
@@ -12222,6 +12223,7 @@ function PlayPage() {
               side={viewer}
               near
               index={index}
+              comboGlow={Boolean(mon && !tutorial && !replay && !frozen && duel.turn === viewer && duel.step === "main" && isMagnet(mon.cardId) && (magnetPushReady(duel, viewer, mon.uid) || magnetPullReady(duel, viewer, mon.uid) || magnetKickTargets(duel, viewer, mon.uid).length > 0))}
               layout={fieldLayout}
               hot={spellAim() && plan ? plan.keys.has(`${viewer}-${index}`) : youHot}
               blocked={youBlocked && !spotOn}
@@ -12410,7 +12412,7 @@ function PlayPage() {
                   <div key={`${id}-${index}`} className={`hand-pick${picked && !tutorial ? " is-up" : ""}${stage?.index === index && stageOk ? " is-out" : ""}${drawShows.some((show) => show.target === `r:${index}`) ? " is-away" : ""}`} data-hand={`r:${index}`} style={fanStyle(index)}>
                     <button
                       type="button"
-                      className={`hand-card press is-monster${lit ? " is-open" : ""}${standCard || swapCard ? " is-alert" : ""}${summonable ? " is-summonable" : ""}${pactFlash && id === "trieu-hoi-ac-ma" && held.pactSigned ? " is-pactflash" : ""}${held.fade ? " is-fade" : ""}${fuseHands.has(index) ? " is-fuse" : ""}${drag?.kind === "summon" && drag.index === index ? " is-ghosting" : ""}${(fuseAsk && fuseAsk.phase !== "ask" && fuseAsk.reserveIndex === index) || (fuseShow?.set && (fuseShow.index === index || fuseShow.set.mats.some((mat) => mat.index === index))) ? " is-fuse-hide" : ""}`}
+                      className={`hand-card press is-monster${lit ? " is-open" : ""}${standCard || swapCard ? " is-alert" : ""}${summonable ? " is-summonable" : ""}${summonable && !tutorial && !replay && isMagnet(id) && duel.turn === viewer ? " is-combo" : ""}${pactFlash && id === "trieu-hoi-ac-ma" && held.pactSigned ? " is-pactflash" : ""}${held.fade ? " is-fade" : ""}${fuseHands.has(index) ? " is-fuse" : ""}${drag?.kind === "summon" && drag.index === index ? " is-ghosting" : ""}${(fuseAsk && fuseAsk.phase !== "ask" && fuseAsk.reserveIndex === index) || (fuseShow?.set && (fuseShow.index === index || fuseShow.set.mats.some((mat) => mat.index === index))) ? " is-fuse-hide" : ""}`}
                       data-reserve={index}
                       data-stars={card.stars}
                       style={standCard || swapCard ? ({ "--alert-color": SKILL_TONES.spell } as CSSProperties) : undefined}
@@ -14513,6 +14515,7 @@ function BoardSlot({
   blocked = false,
   dim = false,
   runeGlow = false,
+  comboGlow = false,
   fuse = false,
   fuseHide = false,
   tone = "monster",
@@ -14564,6 +14567,7 @@ function BoardSlot({
   dim?: boolean;
   /** Quả cầu bóng tối (chủ game 11/12): quái địch có ấn chú hắc thuật glow tím lúc đang chọn mục tiêu (sát thương 160%). */
   runeGlow?: boolean;
+  comboGlow?: boolean;
   fuse?: boolean;
   fuseHide?: boolean;
   tone?: "monster" | "skill" | "summon" | "spell";
@@ -14620,7 +14624,7 @@ function BoardSlot({
   const [debuffTip, setDebuffTip] = useState<{ id: string; span: string } | null>(null);
   const spanOf = (n: number | null | undefined) => (n == null || n >= 90 ? "Vĩnh viễn" : `Trong ${n} lượt`);
   const tipOf = (id: string): { name: string; text: string } => DEBUFF_TIPS[id] ?? { name: "", text: "" };
-  const cls = `slot slot-${near ? "y" : "f"}${index}${hot ? ` is-hot is-${tone}` : ""}${fuse ? " is-fuse" : ""}${picked ? " is-picked" : ""}${snapped ? " is-snap" : ""}${blocked && !snapped ? " is-blocked" : ""}${dim ? " is-dim" : ""}${attack ? " is-attack" : ""}${alert ? " is-alert" : ""}${ready && !alert && !lurk ? " is-ready" : ""}${block && !alert && !lurk ? " is-block" : ""}${lurk && !alert ? " is-lurk" : ""}${fading ? " is-falling" : ""}${motion.pops.includes(`${side}-${index}`) ? " summon-pop" : ""}${motion.glides?.[`${side}-${index}`] ? " is-glide" : ""}${mon && motion.hits.includes(mon.uid) ? " is-hit" : ""}${lifted ? " is-lift" : ""}${thrust === "rouse" ? " is-rouse" : thrust ? ` is-thrust${thrust === "back" ? " is-windup" : thrust === "cast" ? " is-cast" : thrust === "mount" ? " is-mount" : thrust === "pull" ? " is-pull" : thrust === "stab" ? " is-stab" : thrust === "ease" ? " is-ease" : ""}` : ""}${mon && forecast?.dead && !veil && !mask && !decoy ? " is-doomed" : ""}${near && mon && (mon.capped || mon.cardId === "mu") ? " is-hatglow" : ""}${runeGlow ? " is-runeglow" : ""}${orbCast ? " is-orbcast" : ""}`;
+  const cls = `slot slot-${near ? "y" : "f"}${index}${hot ? ` is-hot is-${tone}` : ""}${fuse ? " is-fuse" : ""}${picked ? " is-picked" : ""}${snapped ? " is-snap" : ""}${blocked && !snapped ? " is-blocked" : ""}${dim ? " is-dim" : ""}${attack ? " is-attack" : ""}${alert ? " is-alert" : ""}${ready && !alert && !lurk ? " is-ready" : ""}${block && !alert && !lurk ? " is-block" : ""}${lurk && !alert ? " is-lurk" : ""}${fading ? " is-falling" : ""}${motion.pops.includes(`${side}-${index}`) ? " summon-pop" : ""}${motion.glides?.[`${side}-${index}`] ? " is-glide" : ""}${mon && motion.hits.includes(mon.uid) ? " is-hit" : ""}${lifted ? " is-lift" : ""}${thrust === "rouse" ? " is-rouse" : thrust ? ` is-thrust${thrust === "back" ? " is-windup" : thrust === "cast" ? " is-cast" : thrust === "mount" ? " is-mount" : thrust === "pull" ? " is-pull" : thrust === "stab" ? " is-stab" : thrust === "ease" ? " is-ease" : ""}` : ""}${mon && forecast?.dead && !veil && !mask && !decoy ? " is-doomed" : ""}${near && mon && (mon.capped || mon.cardId === "mu") ? " is-hatglow" : ""}${runeGlow ? " is-runeglow" : ""}${comboGlow ? " is-combo" : ""}${orbCast ? " is-orbcast" : ""}`;
   // Where the slot stands on the (possibly cut) board; the slot-f / slot-y classes hold the uncut numbers.
   const seat = SLOT_BOX[near ? 0 : 1][index];
   const place: CSSProperties = bare ? { left: 0, top: 0, width: "100%", height: "100%" } : { left: `${seat.x}%`, top: `${seat.y}%`, width: `${seat.w}%`, height: `${seat.h}%`, ...(motion.glides?.[`${side}-${index}`] ? ({ "--gx": `${motion.glides[`${side}-${index}`].dx}%`, "--gy": `${motion.glides[`${side}-${index}`].dy}%` } as CSSProperties) : {}), ...(alert && alertColor ? ({ "--alert-color": alertColor } as CSSProperties) : {}), ...(rouseTone ? ({ "--rouse": rouseTone } as CSSProperties) : {}) };

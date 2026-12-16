@@ -1495,6 +1495,7 @@ export const PENDING_NOTES: string[] = [
   "Đẩy một chiến binh nam châm từ sân giờ đưa nó xuống mộ thay vì về tay: người Đẩy hồi 2 mana và được thêm 1 lần triệu hồi một chiến binh nam châm khác. Đẩy lá ở trên tay hoặc trong bộ bài xuống mộ thì hồi 1 mana. Bảng chọn ghi rõ mộ, sân, tay, bộ bài bằng màu riêng, và bảng Tích trữ điện cho biết mỗi loại hiện có bao nhiêu lá.",
   "Các chiến binh nam châm không chịu ảnh hưởng của hiệu ứng làm mới bài trên tay khi vừa chịu hiệu ứng của từ lực trong lượt.",
   "Khi bấm chuyển lượt mà cầu mana có 4 hoặc 5 mana, game hỏi có giải phóng ma lực không; chọn Không thì bạn ở lại lượt. Từ lần hỏi thứ 3 liên tiếp, game không hỏi nữa.",
+  "Lá chiến binh nam châm trên tay và nút skill nam châm nên bấm sẽ phát sáng xanh ngọc nhấp nháy để chỉ đường cho combo; khi hỏi giải phóng đủ 2 lần mà bạn vẫn chưa giải phóng, cầu mana chớp sáng liên tục; ô Từ trường nằm ngang cạnh ô môi trường, không bị che.",
 ];
 
 function remarkOf(notes: string[]) {
