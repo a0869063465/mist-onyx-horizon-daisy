@@ -1546,7 +1546,7 @@ function causeOf(state: Duel): { id: string | null; actor: 0 | 1; cardId: string
   for (let i = rows.length - 1; i >= 0; i -= 1) {
     const row = rows[i];
     if (!row || row.auto || !row.ok) continue;
-    if (row.kind === "result" || row.kind === "pass" || row.kind === "win" || row.kind === "block" || row.kind === "wall" || row.kind === "cover") continue;
+    if (row.kind === "result" || row.kind === "pass" || row.kind === "win" || row.kind === "block" || row.kind === "wall" || row.kind === "cover" || row.kind === "rescue") continue;
     return { id: row.id ?? null, actor: row.actor, cardId: row.cardId };
   }
   return { id: null, actor: state.turn, cardId: null };
@@ -21667,7 +21667,38 @@ export function answerRescue(state: Duel, cardId: string | null): Duel {
   next = markShuffle(patch(next, ask.side, you), ask.side);
   const bonus = dragon ? ` Hồi ${RESCUE_DRAGON_MANA} mana và thêm ${RESCUE_DRAGON_MANA} mana mộ.` : "";
   next = note(next, `Cứu bồ: ${sideName(ask.side)} lấy ${monsterCard(pick)?.name ?? "quái thú"} từ bộ bài lên tay, xáo bài.${bonus}`, "heal");
+  next = noteRescue(next, ask.side, pick, live, !(cardId && live.includes(cardId)));
   return payYield(settleBird(next));
+}
+
+/**
+ * Ghi lựa chọn Cứu bồ vào lịch sử ván (16/12): sổ thói quen của máy (habit-book.ts) đọc lá người chơi hay chọn trong các lá
+ * được mời. Hết giờ (lấy ngẫu nhiên) ghi là tự động nên không được học. Chỉ ghi, không đổi gì trên bàn.
+ */
+function noteRescue(state: Duel, side: Side, pick: string, offer: string[], auto: boolean): Duel {
+  const current = state.events ?? [];
+  const row: MatchEvent = {
+    n: current.length + 1,
+    id: freshId(current),
+    actor: side,
+    kind: "rescue",
+    ok: true,
+    cardId: pick,
+    target: null,
+    end: null,
+    cause: null,
+    auto,
+    hit: null,
+    offer: [...offer],
+    ...boardStats(state),
+  };
+  return { ...state, events: [...current, row] };
+}
+
+/** Thiên hướng chọn Cứu bồ của máy (bắt chước người chơi): điểm 0..1 cho mỗi lá; bộ não đặt từ sổ thói quen. */
+let rescueTaste: ((cardId: string) => number) | null = null;
+export function setRescueTaste(taste: ((cardId: string) => number) | null) {
+  rescueTaste = taste;
 }
 
 /**
@@ -21802,9 +21833,12 @@ function aiRescuePick(state: Duel, ask: { side: Side; picks: string[] }): string
     const card = monsterCard(id);
     return Boolean(card && open && player.stars >= card.stars && !playBill(card.gems, false, player.orb, player.flask));
   };
+  // Lá người chơi hay chọn khi được mời (sổ thói quen) cộng tới 150 điểm, tức hơn 1 bậc sao: thói quen rõ thì thắng một
+  // lá mạnh hơn một sao, không thắng nổi lá mạnh hơn hai sao.
   const power = (id: string) => {
     const card = monsterCard(id);
-    return card ? card.stars * 100 + card.atk + card.hp : 0;
+    const taste = rescueTaste ? Math.max(0, Math.min(1, rescueTaste(id))) * 150 : 0;
+    return card ? card.stars * 100 + card.atk + card.hp + taste : 0;
   };
   const ready = ask.picks.filter(usable);
   if (ready.length) return [...ready].sort((a, b) => power(b) - power(a))[0]!;

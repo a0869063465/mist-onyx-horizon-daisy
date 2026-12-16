@@ -3,6 +3,7 @@ import { HOOF_CARD, monsterCard, spellCard } from "./catalog.ts";
 import {
   aiAnswerAsk,
   aiStep,
+  setRescueTaste,
   assignBlock,
   assignCover,
   attackFace,
@@ -93,7 +94,7 @@ import {
   witherPicks,
 } from "./duel.ts";
 import { fieldBindsFor } from "./field-chips.ts";
-import { habitBonus, habitSig, type HabitBook } from "./habit-book.ts";
+import { habitBonus, habitSig, rescueTaste, type HabitBook } from "./habit-book.ts";
 
 /**
  * Bộ não của máy (đợt 1, chủ game 23/10): thay chuỗi luật viết tay bằng tìm kiếm. Mỗi lần đến lượt máy làm một việc:
@@ -229,6 +230,8 @@ let book: HabitBook | null = null;
 /** Trang trận (luồng chính) và luồng suy nghĩ đặt sổ trước khi máy nghĩ. null = không học. */
 export function setHabitBook(next: HabitBook | null) {
   book = next;
+  // Cứu bồ do aiAnswerAsk (duel.ts) trả lời: đưa thiên hướng từ sổ sang đó.
+  setRescueTaste(next ? (cardId) => rescueTaste(next, cardId) : null);
 }
 
 /** Tên một nước của máy theo lá, đọc trên trận ngay trước nước đó. */
