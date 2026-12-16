@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { TaggedBody } from "@/components/game/tagged-text";
 import { taggedFor } from "@/lib/card-tags";
-import { artSrc } from "@/lib/catalog";
+import { artSrc, spellSrc } from "@/lib/catalog";
 import { markRead, mailDay, useMail, type MailRow } from "@/lib/mail-box";
 import { tr } from "@/lib/i18n";
 import { playUi } from "@/lib/sfx";
@@ -89,12 +89,19 @@ export function NewsBoard() {
                 {open.mail.blocks.map((block) => (
                   <section key={block.card} className={`nw-block is-${block.type}`}>
                     <div className="nw-head">
-                      <div className="nw-art" style={{ backgroundImage: `url(${artSrc(block.card)})` }} />
+                      {block.noArt ? null : (
+                        <div className="nw-art" style={{ backgroundImage: `url(${block.type === "spell" ? spellSrc(block.card) : artSrc(block.card)})` }} />
+                      )}
                       <div className="nw-who">
                         <h3 className="nw-name">{block.name}</h3>
                         <p className="nw-tag">{tr(block.tagline)}</p>
                       </div>
                     </div>
+                    {block.lines ? (
+                      <div className="nw-skill msheet-desc">
+                        <TaggedBody lines={block.lines} notes={block.notes} />
+                      </div>
+                    ) : null}
                     {(block.skills ?? []).map((skill) => {
                       const tagged = taggedFor(block.name, skill);
                       return tagged ? (
