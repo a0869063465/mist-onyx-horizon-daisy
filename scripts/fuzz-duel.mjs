@@ -152,6 +152,9 @@ function actCard(s, act) {
 
 const tally = { win: 0, lose: 0, draw: 0, timeout: 0, crash: 0, stuckMachine: 0, stuckPlayer: 0, stuckGames: 0 };
 const used = new Map();
+/** Nút riêng ngoài thanh skill (16/12): đếm số lần máy bấm. */
+const BUTTONS = { dispatch: "Điều động", rite: "Nghi thức", chaos: "Gọi Nhà ảo thuật hỗn mang", gaia: "Hiến tế (Gaia)", feed: "Hiến quái qua Vùng hỗn mang", early: "Hiến tế thêm (hỗn mang)", dig: "Kẻ đào mộ" };
+const buttons = new Map();
 const reasons = new Map();
 const started = Date.now();
 
@@ -176,6 +179,7 @@ for (let game = 0; game < GAMES; game += 1) {
           // Mượn xác hoàn hồn dùng qua câu hỏi (máy trả lời bằng nước "ask"), không qua nước phép: đếm khi lá thật sự lên ô thành.
           const card = act[0] === "ask" && s.borrowAsk?.side === 1 && !s.players[1].borrowWall && next.players[1].borrowWall ? "muon-xac-hoan-hon" : actCard(s, act);
           if (card && WATCH.has(card)) used.set(card, (used.get(card) ?? 0) + 1);
+          if (BUTTONS[act[0]]) buttons.set(act[0], (buttons.get(act[0]) ?? 0) + 1);
           if (process.env.FUZZ_CARD && card === process.env.FUZZ_CARD) console.log("DÙNG", game, step, JSON.stringify(act), String(next.live ?? "").slice(0, 160));
           s = next;
           continue;
@@ -227,6 +231,7 @@ for (let game = 0; game < GAMES; game += 1) {
 console.log(`Trận: ${GAMES}, hạt giống ${SEED}, máy nghĩ ${THINK} ms, ${Math.round((Date.now() - started) / 1000)} giây`);
 console.log(`Máy thắng ${tally.win}, thua ${tally.lose}, hoà ${tally.draw}, hết giờ/đứng ${tally.timeout}, lỗi ${tally.crash}`);
 console.log(`KẸT: trận có kẹt ${tally.stuckGames}, lần kẹt của máy ${tally.stuckMachine}, lần kẹt bên người ${tally.stuckPlayer}`);
+console.log("Nút riêng máy đã bấm:", Object.entries(BUTTONS).map(([key, name]) => `${name} ${buttons.get(key) ?? 0}`).join(", "));
 console.log("Lá mới máy đã dùng:", [...WATCH].map((id) => `${C.monsterCard(id)?.name ?? C.spellCard(id)?.name ?? NAMES[id] ?? id} ${used.get(id) ?? 0}`).join(", "));
 const top = [...reasons.entries()].sort((a, b) => b[1] - a[1]).slice(0, 15);
 if (top.length) {
