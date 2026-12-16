@@ -365,7 +365,7 @@ import {
   mindPicks,
   PLATE_BEAST,
 } from "@/lib/duel";
-import { queueRuns, reachOf, settle, type Reach } from "@/lib/preview";
+import { foreRun, reachOf, type ForeRun, type Reach } from "@/lib/preview";
 import { advisedRow } from "@/lib/row-advice";
 import { findFusion, findKnightFusion, hexBonus, isHexer, thirdKnight, type FuseMat } from "@/lib/fusion";
 import { COUNT_MARKS, fieldSpots, SHEET_SPOTS, loadAlertLook, loadField, markScale, matchBoard, type FieldKey } from "@/lib/layouts";
@@ -829,53 +829,6 @@ function loadTestDuel(): Duel | null {
 
 /** Con mắt (chủ game 28/10): a monster after the queue goes through; `gain` is the certain change of each number. */
 type Forecast = { dead: boolean; gain: Record<"atk" | "def" | "mdef" | "hp", number> };
-type Sight = { mons: Map<string, Forecast>; hp: [number, number]; random: boolean };
-
-/**
- * What the eye shows from the outcomes of the queue under several rolls: only the part every roll agrees on (a fall
- * as small as the smallest fall, a rise as small as the smallest rise), and a monster is gone only if it falls in all.
- */
-function foresee(now: Duel, runs: Duel[]): Sight {
-  const keys = ["atk", "def", "mdef", "hp"] as const;
-  const certain = (deltas: number[]) => (deltas.every((d) => d > 0) ? Math.min(...deltas) : deltas.every((d) => d < 0) ? Math.max(...deltas) : 0);
-  const mons = new Map<string, Forecast>();
-  let random = false;
-  const find = (duel: Duel, uid: string) => {
-    for (const player of duel.players) {
-      const mon = player.field.find((unit) => unit?.uid === uid);
-      if (mon) return { mon, field: player.field };
-    }
-    return null;
-  };
-  for (const side of [0, 1] as const) {
-    for (const mon of now.players[side].field) {
-      if (!mon) continue;
-      const shown = visibleStats(mon, now.players[side].field);
-      const base = { atk: shown.atk, def: shown.def, mdef: shown.mdef, hp: mon.hp };
-      const outs = runs.map((run) => {
-        const after = find(run, mon.uid);
-        if (!after || after.mon.hp <= 0) return null;
-        const stats = visibleStats(after.mon, after.field);
-        return { atk: stats.atk, def: stats.def, mdef: stats.mdef, hp: after.mon.hp };
-      });
-      const dead = outs.every((out) => out === null);
-      if (!dead && outs.some((out) => out === null)) random = true;
-      const gain = { atk: 0, def: 0, mdef: 0, hp: 0 };
-      for (const key of keys) {
-        const deltas = outs.map((out) => (out ? out[key] - base[key] : key === "hp" ? -base.hp : 0));
-        if (new Set(deltas).size > 1) random = true;
-        gain[key] = dead ? 0 : certain(deltas);
-      }
-      if (dead || keys.some((key) => gain[key] !== 0)) mons.set(mon.uid, { dead, gain });
-    }
-  }
-  const hp = ([0, 1] as const).map((side) => {
-    const deltas = runs.map((run) => run.players[side].hp - now.players[side].hp);
-    if (new Set(deltas).size > 1) random = true;
-    return now.players[side].hp + certain(deltas);
-  }) as [number, number];
-  return { mons, hp, random };
-}
 
 function boardActor(duel: Duel): Side {
   const sangan = sanganPicking(duel);
@@ -2410,7 +2363,10 @@ function PlayPage() {
     setTutView(null);
     void navigate({ to: sessionStorage.getItem("clash-tutorial-from") || "/guide" });
   };
-  const [duel, setDuel] = useState<Duel | null>(null);
+  const [realDuel, setDuel] = useState<Duel | null>(null);
+  // Con mắt (chủ game 16/12): the preview runs on a copy. `shown` is what the board shows while it plays; `base` is the real match.
+  const [ghost, setGhost] = useState<{ base: Duel; shown: Duel; run: ForeRun; chain: ChainOrb[]; queue: object | null } | null>(null);
+  const duel = ghost ? ghost.shown : realDuel;
   const [loaded, setLoaded] = useState(false);
   const [tutorial, setTutorial] = useState(false);
   /** Thực chiến of a Giám định: the card and level being played. */
@@ -2641,8 +2597,9 @@ function PlayPage() {
   // Gương phòng hộ đứng sẵn (chủ game 09/11): sau Xác nhận, gương tự dựng và quyền còn ở bên đánh; gương chủ yếu để doạ,
   // nên đòn lỡ tay vẫn rút lại được bằng X tới khi bên đánh bấm OK. `base` là bàn lúc trước khi đánh.
   const [mirrorBack, setMirrorBack] = useState<{ base: Duel; chain: ChainOrb[] } | null>(null);
-  const [peek, setPeek] = useState(false);
-  const sightMemo = useRef<{ duel: Duel | null; kind: string | null; sight: Sight | null }>({ duel: null, kind: null, sight: null });
+  const ghostTimers = useRef<number[]>([]);
+  const okAfterGhost = useRef(false);
+  const okBtn = useRef<HTMLButtonElement | null>(null);
   // Whom the waiting action lands on (dòng chảy đợt 2), worked out once per state of the match.
   const reachMemo = useRef<{ duel: Duel | null; reach: Reach | null }>({ duel: null, reach: null });
   const reachFor = (state: Duel): Reach | null => {
@@ -3219,7 +3176,6 @@ function PlayPage() {
         setWait("");
         holdNotice(next.live ?? "", false, next.clock);
         setQueue(null);
-        setPeek(false);
         setDuel(next);
         liveDuel.current = next;
       }
@@ -3414,7 +3370,7 @@ function PlayPage() {
   }, [duel]);
 
   useEffect(() => {
-    if (!duel || busy || duel.winner !== null || duel.mode !== "ai" || duel.reel || duel.wheel || !loaded || tutorial || trial || queue) return;
+    if (!duel || ghost || busy || duel.winner !== null || duel.mode !== "ai" || duel.reel || duel.wheel || !loaded || tutorial || trial || queue) return;
     const aiResponds = duel.step === "respond" && duel.hold?.priority === 1 && !duel.hold.stage;
     const aiMain = duel.turn === 1 && duel.step === "main";
     const aiParley = Boolean(duel.parley && duel.step === "main" && parleyPicker(duel) === 1);
@@ -3454,12 +3410,12 @@ function PlayPage() {
       gone = true;
       window.clearTimeout(timer);
     };
-  }, [duel, busy, loaded, tutorial, trial, queue]);
+  }, [duel, ghost, busy, loaded, tutorial, trial, queue]);
 
   // Thực chiến: the opponent follows its script, and the match is judged after every move.
   const verdict = trial && duel ? trialVerdict(duel, trial.level) : null;
   useEffect(() => {
-    if (!trial || !duel || !loaded || busy || verdict || queue) return;
+    if (!trial || !duel || ghost || !loaded || busy || verdict || queue) return;
     const timer = window.setTimeout(() => {
       setDuel((current) => {
         if (!current) return current;
@@ -3470,7 +3426,7 @@ function PlayPage() {
       });
     }, 1200);
     return () => window.clearTimeout(timer);
-  }, [duel, trial, loaded, busy, verdict, queue]);
+  }, [duel, ghost, trial, loaded, busy, verdict, queue]);
   useEffect(() => {
     if (trial && verdict === "pass") setTrialPaid(markTrial(trial.id, trial.level));
   }, [trial, verdict]);
@@ -3479,10 +3435,10 @@ function PlayPage() {
   // tối đa mỗi 1,5 giây. Trận online thì người xem đọc thẳng phòng.
   const watchedNow = friendPulse.watched;
   const watchDuel = useRef<Duel | null>(null);
-  watchDuel.current = duel;
+  watchDuel.current = realDuel;
   useEffect(() => {
     const push = watchPush.current;
-    if (!duel || watch || tutorial || trial || !watchedNow || (duel.mode !== "ai" && duel.mode !== "test")) return;
+    if (!duel || ghost || watch || tutorial || trial || !watchedNow || (duel.mode !== "ai" && duel.mode !== "test")) return;
     const send = () => {
       const current = watchDuel.current;
       if (!current) return;
@@ -3498,7 +3454,7 @@ function PlayPage() {
         send();
       }, wait);
     }
-  }, [duel, watch, tutorial, trial, watchedNow]);
+  }, [duel, ghost, watch, tutorial, trial, watchedNow]);
   useEffect(() => () => window.clearTimeout(watchPush.current.timer), []);
 
   // Xem lại trận: tự sang khung kế theo đúng nhịp lúc đánh (chậm nhất 2,5 giây, nhanh nhất 0,25 giây), chia tốc độ.
@@ -3516,7 +3472,7 @@ function PlayPage() {
   const recorder = useRef<ReplayRecorder | null>(null);
   const replaySent = useRef<string | null>(null);
   useEffect(() => {
-    if (!duel?.mid || watch || tutorial || trial || sessionStorage.getItem(REPLAY_KEY)) return;
+    if (!duel?.mid || ghost || watch || tutorial || trial || sessionStorage.getItem(REPLAY_KEY)) return;
     if (duel.mode !== "ai" && duel.mode !== "net") return;
     const plain = { ...duel, glimpse: null };
     const rec = recorder.current;
@@ -3527,7 +3483,7 @@ function PlayPage() {
     if (duel.winner !== null) return;
     const quick = Boolean((net as { quick?: boolean } | null)?.quick);
     recorder.current = new ReplayRecorder(duel.mid, duel.mode === "ai" ? "ai" : quick ? "quick" : "custom", duel.mode === "net" ? (net?.seat ?? "host") : "host", plain);
-  }, [duel, watch, tutorial, trial, net]);
+  }, [duel, ghost, watch, tutorial, trial, net]);
 
   function sendReplay(done: Duel) {
     const rec = recorder.current;
@@ -3547,6 +3503,7 @@ function PlayPage() {
   // Elsewhere only the old panel.
   const ended = duel?.winner ?? null;
   useEffect(() => {
+    if (ghost) return;
     if (!duel || duel.winner === null) {
       setEndStep("wait");
       setGain(null);
@@ -3597,7 +3554,7 @@ function PlayPage() {
   }, [ended, duel?.mid]);
 
   useEffect(() => {
-    if (!duel || busy || duel.winner !== null || duel.step !== "main" || duel.upkeep || duel.reel?.kind !== "gun" || duel.reel.phase !== "wait") return;
+    if (!duel || ghost || busy || duel.winner !== null || duel.step !== "main" || duel.upkeep || duel.reel?.kind !== "gun" || duel.reel.phase !== "wait") return;
     const seat = netRef.current;
     const actor = boardActor(duel);
     const viewer = viewerSide(duel, actor, seat?.seat ?? null);
@@ -3624,15 +3581,15 @@ function PlayPage() {
       });
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [duel, busy]);
+  }, [duel, ghost, busy]);
 
   // The machine pulls its own time wheel (Vs Máy); it lands when the wheel stops, as for the player.
   useEffect(() => {
     const wheel = duel?.wheel;
-    if (!duel || !wheel || wheel.sector !== null || duel.mode !== "ai" || !duel.players[1].field.some((mon) => mon?.uid === wheel.uid)) return;
+    if (!duel || ghost || !wheel || wheel.sector !== null || duel.mode !== "ai" || !duel.players[1].field.some((mon) => mon?.uid === wheel.uid)) return;
     const timer = window.setTimeout(() => setDuel((current) => (current?.wheel && current.wheel.sector === null ? pullWheel(current) : current)), 900);
     return () => window.clearTimeout(timer);
-  }, [duel]);
+  }, [duel, ghost]);
 
   useLayoutEffect(() => {
     if (!duel) return;
@@ -5649,18 +5606,25 @@ function PlayPage() {
 
   // The picked card in hand goes back when the priority, the step or the round changes.
   useEffect(() => setHandPick(null), [duel?.turn, duel?.step, duel?.round]);
-  // The eye's preview goes with the reaction row it was for.
+  // The eye's preview goes when the real match or the queue moves under it.
   useEffect(() => {
-    if (peek && !queue && !(duel?.step === "respond" && duel.hold && !duel.hold.stage)) setPeek(false);
-  }, [duel, queue, peek]);
+    if (ghost && (realDuel !== ghost.base || queue !== ghost.queue)) stopGhost(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [realDuel, queue, ghost]);
+  useEffect(() => {
+    if (!ghost && okAfterGhost.current) {
+      okAfterGhost.current = false;
+      okBtn.current?.click();
+    }
+  }, [ghost]);
+  useEffect(() => () => ghostTimers.current.forEach((id) => window.clearTimeout(id)), []);
   // A queue left from another match, or an action the match no longer holds waiting, goes.
   useEffect(() => {
-    if (!queue || !duel) return;
-    if (duel.mid !== queue.base.mid || duel.winner !== null || (queue.kind === "act" && !duel.hold?.stage)) {
+    if (!queue || !realDuel) return;
+    if (realDuel.mid !== queue.base.mid || realDuel.winner !== null || (queue.kind === "act" && !realDuel.hold?.stage)) {
       setQueue(null);
-      setPeek(false);
     }
-  }, [duel, queue]);
+  }, [realDuel, queue]);
   // The withdraw of a mirror-faced attack goes once the attacker lets the mirror rise, or anything else moves on.
   useEffect(() => {
     if (!mirrorBack) return;
@@ -5816,7 +5780,7 @@ function PlayPage() {
     if (!queue) return;
     const t = window.setTimeout(() => setOkFlare(true), 2000);
     return () => window.clearTimeout(t);
-  }, [queue, aim, vowAsk, hornAsk, knightAsk, chronoAsk, digPick, peek]);
+  }, [queue, aim, vowAsk, hornAsk, knightAsk, chronoAsk, digPick, ghost]);
   // Lá chọn từ bảng (`auto`): đứng một nhịp rồi tự bay về tay. Hook phải nằm TRƯỚC `if (!duel) return`.
   const autoShow = drawShows[0] && !drawShows[0].wait ? drawShows[0] : null;
   useEffect(() => {
@@ -5849,44 +5813,29 @@ function PlayPage() {
 
   const responding = duel.step === "respond";
   const actor = boardActor(duel);
-  const viewer: Side = viewerSide(duel, actor, net?.seat ?? null);
+  const viewer: Side = ghost ? ghost.base && viewerSide(ghost.base, boardActor(ghost.base), net?.seat ?? null) : viewerSide(duel, actor, net?.seat ?? null);
   const you = duel.players[viewer];
   const foe = duel.players[viewer === 0 ? 1 : 0];
-  const mine = !busy && duel.winner === null && (duel.mode === "hotseat" || duel.mode === "test" || actor === (duel.mode === "ai" ? 0 : viewer));
+  const mine = !ghost && !busy && duel.winner === null && (duel.mode === "hotseat" || duel.mode === "test" || actor === (duel.mode === "ai" ? 0 : viewer));
   const gemHold = duel.gemCap === viewer || duel.gemWarn === viewer;
   const wheelOwner: Side | null = duel.wheel ? (duel.players[0].field.some((mon) => mon?.uid === duel.wheel?.uid) ? 0 : 1) : null;
   const canPlay = mine && duel.step === "main" && duel.turn === viewer && !duel.upkeep && !gemHold && !duel.counterAsk && !queue && !sanganPicking(duel);
   // The OK button is a tick while something waits for an answer or for this side's confirmation.
-  const ticking = responding || Boolean(queue);
+  const ticking = Boolean(ghost) || responding || Boolean(queue);
   // Con mắt (chủ game 28/10): the match after the tick, as if the opponent does not answer; only what is certain.
   // The eye is open whenever a reaction row stands, whether this side has acted or not (chủ game 30/10); only X opens
   // when this side has an action to cancel. With nothing of this side queued the preview is the match as it goes on if
   // this side lets the waiting action through.
-  const eyeOn = Boolean(queue) || Boolean(responding && duel.hold && !duel.hold.stage);
+  const eyeOn = Boolean(ghost) || Boolean(queue) || Boolean(responding && duel.hold && !duel.hold.stage);
   // X còn mở khi Gương phòng hộ đứng sẵn tự dựng trước đòn của mình và chưa phát động (chủ game 09/11).
   const withdrawOn = !queue && Boolean(mirrorBack) && mine && mirrorWaits(duel, viewer);
-  let sight: Sight | null = null;
-  if (peek && eyeOn) {
-    const memo = sightMemo.current;
-    const kind = queue?.kind ?? "pass";
-    if (memo.duel === duel && memo.kind === kind) sight = memo.sight;
-    else {
-      try {
-        sight = foresee(duel, queue ? queueRuns(duel, queue.kind, viewer) : [settle(duel)]);
-      } catch {
-        sight = null;
-      }
-      sightMemo.current = { duel, kind, sight };
-    }
-  }
   // In the preview the queued icons have gone through, so they show as cracks; one whose roll is still to come keeps
   // its icon, with no target yet (chủ game 28/10).
-  const peekIcons = sight && !queue
-    ? { cracked: new Set(chain.map((orb) => orb.id)), aimless: new Set<string>() }
-    : sight && queue
+  const peekIcons = ghost
     ? (() => {
-        const fresh = new Set(chain.filter((orb) => !queue.chain.some((old) => old.id === orb.id)).map((orb) => orb.id));
-        return sight.random && queue.kind === "act" ? { cracked: new Set<string>(), aimless: fresh } : { cracked: fresh, aimless: new Set<string>() };
+        const old = ghost.queue ? (queue?.chain ?? []) : [];
+        const fresh = new Set(chain.filter((orb) => !old.some((o) => o.id === orb.id)).map((orb) => orb.id));
+        return ghost.run.rolls.length && queue?.kind === "act" ? { cracked: new Set<string>(), aimless: fresh } : { cracked: fresh, aimless: new Set<string>() };
       })()
     : null;
   const dueKnight = mine ? knightDue(duel, viewer) : null;
@@ -6531,7 +6480,7 @@ function PlayPage() {
   }
 
   function apply(next: Duel) {
-    if (!duel || next === duel) return;
+    if (!duel || ghost || next === duel) return;
     const held = queueStep(duel, next);
     if (held) {
       const base = duel;
@@ -6540,7 +6489,6 @@ function PlayPage() {
     } else if (queue) {
       // A move made at once while answers waited takes them along to the other side.
       setQueue(null);
-      setPeek(false);
     }
     land(held ? held.next : next, Boolean(held));
   }
@@ -6550,7 +6498,6 @@ function PlayPage() {
     if (!duel || !queue) return;
     const kind = queue.kind;
     setQueue(null);
-    setPeek(false);
     if (kind === "act") {
       const sent = confirmStage(duel);
       if (mirrorWaits(sent, viewer)) setMirrorBack({ base: queue.base, chain: queue.chain });
@@ -6561,12 +6508,62 @@ function PlayPage() {
     land(open && duel.hold ? { ...duel, hold: { ...duel.hold, priority: otherSide, passed: [false, false] } } : { ...duel });
   }
 
+  /** Con mắt: ends the preview. `restore`: the match and the icons go back as they were. */
+  function stopGhost(restore = true) {
+    ghostTimers.current.forEach((id) => window.clearTimeout(id));
+    ghostTimers.current = [];
+    if (!ghost) return;
+    if (restore) {
+      prevDuel.current = ghost.base;
+      setChain(ghost.chain);
+    } else prevDuel.current = realDuel;
+    holdNotice("");
+    setFoeNote(null);
+    setGhost(null);
+  }
+
+  /** Con mắt (chủ game 16/12): runs the waiting row on a copy, quick, with the effects, sounds and notes of the real thing. */
+  function startGhost() {
+    if (!realDuel || ghost || !eyeOn) return;
+    let run: ForeRun;
+    try {
+      run = foreRun(realDuel, queue?.kind ?? "pass", viewer);
+    } catch {
+      return;
+    }
+    const base = realDuel;
+    setAim(null);
+    setInspect(null);
+    setGhost({ base, shown: base, run, chain, queue });
+    const n = run.steps.length;
+    const gap = n ? Math.min(900, Math.max(280, Math.floor(3300 / n))) : 0;
+    const timers: number[] = [];
+    run.steps.forEach((step, i) => {
+      timers.push(
+        window.setTimeout(() => {
+          setGhost((now) => (now ? { ...now, shown: step } : now));
+          holdNotice(step.live, true, step.clock);
+        }, 200 + i * gap),
+      );
+    });
+    timers.push(
+      window.setTimeout(() => {
+        const lines = run.lines.slice();
+        if (run.rolls.length) lines.push(`${run.rolls.map((roll) => roll.name).join(", ")} là ngẫu nhiên, khi chạy thật có thể khác.`);
+        if (run.stop === "hidden") lines.push("Xem trước dừng ở chỗ có quái thú ẩn mình.");
+        else if (run.stop === "many") lines.push("Xem trước dừng ở chỗ có quá nhiều kết quả có thể xảy ra.");
+        if (!lines.length) lines.push("Không có gì xảy ra thêm.");
+        setFoeNote({ key: `fore-${Date.now()}`, head: { name: tr("Xem trước"), tone: SKILL_GLOW.active }, lines });
+      }, 200 + n * gap + 250),
+    );
+    ghostTimers.current = timers;
+  }
+
   /** X: everything queued goes back (cards to the hand, mana back); the opponent never saw any of it. */
   function cancelQueue() {
     if (!duel || !queue) return;
     const { base, chain: icons } = queue;
     setQueue(null);
-    setPeek(false);
     setAim(null);
     setInspect(null);
     prevDuel.current = base;
@@ -6580,7 +6577,6 @@ function PlayPage() {
     if (!duel || !mirrorBack) return;
     const { base, chain: icons } = mirrorBack;
     setMirrorBack(null);
-    setPeek(false);
     prevDuel.current = base;
     setChain(icons);
     land({ ...base, live: "Rút lại đòn đánh." });
@@ -6595,7 +6591,7 @@ function PlayPage() {
 
   /** Puts a new state of the match on this screen and, unless it only waits here (`local`), sends it online. */
   function land(next: Duel, local = false) {
-    if (!duel || next === duel) return;
+    if (!duel || ghost || next === duel) return;
     seal(duel, next);
     if (duel.mode === "test") setTestPast((list) => [...list, structuredClone(duel)].slice(-40));
     const previous = duel;
@@ -6723,7 +6719,6 @@ function PlayPage() {
     const prev = testPast.at(-1);
     if (!prev) return;
     setQueue(null);
-    setPeek(false);
     prevDuel.current = prev;
     seenViewer.current = viewerSide(prev, boardActor(prev), netRef.current?.seat ?? null);
     trailLog.current = [];
@@ -10888,8 +10883,7 @@ function PlayPage() {
                 : undefined;
           // Con mắt: a player's health after the queue goes through, red when it falls, green when it rises.
           const hpSide = key === "youHp" ? viewer : key === "foeHp" ? otherSide : null;
-          const seen = hpSide !== null && sight ? sight.hp[hpSide] : null;
-          const shift = seen !== null && hpSide !== null ? seen - duel.players[hpSide].hp : 0;
+          const shift = ghost && hpSide !== null ? duel.players[hpSide].hp - ghost.base.players[hpSide].hp : 0;
           return (
             <div key={key} data-tut={key} onClick={(key === "youGems" || key === "youStars") && !tutorial && !replay ? starGapHint : undefined} className={`mark${(key === "youGems" || key === "youStars") && !tutorial && !replay ? " is-tap" : ""}${orbKey ? " is-orb" : ""}${starLit ? " is-star" : ""}${gemUp && key === "youGems" ? " is-gemup" : ""}${key === "youGems" && !tutorial && !replay ? " has-gemarrow" : ""}${orbKey && sigilGlow !== null && ((sigilGlow === viewer && key === "youOrb") || (sigilGlow !== viewer && key === "foeOrb")) ? " is-sigil" : ""}${drainBlink && (key === (drainBlink.side === viewer ? "youOrb" : "foeOrb") ? drainBlink.orb : key === (drainBlink.side === viewer ? "youGems" : "foeGems") ? drainBlink.gems : false) ? " is-drain" : ""}${COUNT_MARKS.includes(key) ? " is-count" : ""}${shift < 0 ? " is-loss" : shift > 0 ? " is-gain" : ""}`} style={{ left: `${marks[key].x}%`, top: `${marks[key].y}%`, fontSize: `calc(${marks[key].size * markScale(key)} * var(--cqmin))`, color: shift ? undefined : color }}>
               {key === "youGems" && !tutorial && !replay && value >= 1 ? (
@@ -10899,7 +10893,7 @@ function PlayPage() {
                   </svg>
                 </span>
               ) : null}
-              <b>{shift ? seen : value}</b>
+              <b>{value}</b>
             </div>
           );
         })}
@@ -11741,7 +11735,6 @@ function PlayPage() {
               allies={duel.players[side].field}
               prime={!!mon && isPrime(duel, mon, side)}
               lockFlash={!!mon && lockFlash === mon.uid}
-              forecast={mon && !lurking(mon) && !(duel.players[side].sea && !mon.cage && !mon.shown && SEA_KINDS.includes(mon.cardId)) && !mon.capped ? sight?.mons.get(mon.uid) : undefined}
               onSlot={onSlot}
               onUnit={onUnit}
               onDebuffTip={showDebuffTip}
@@ -11817,7 +11810,6 @@ function PlayPage() {
               ready={!!mon && !frozen && canPlay && !drag && !aim && !pickGuide && !swapAsk && !blockLockPick && !directPick && !duel.pending && ((attackRound(duel) === viewer && !tired(mon) && !cannotAct(mon) && !(mon.path ?? 0) && mon.cardId !== "chan-ken" && mon.cardId !== "giap-thu-dia-loi" && !mon.abroad && !hexLocked(mon) && (visibleStats(mon, duel.players[viewer].field).atk > 0 || boulder(mon))) || hasButton(mon.uid))}
               block={!!mon && !frozen && ((canIntercept && mon.row !== "back") || flyFit(mon)) && !isStill(mon.cardId) && !mon.noBlock && !tired(mon) && mon.stun <= 0 && !(mon.path ?? 0) && !(mon.chain ?? 0) && mon.cardId !== "chan-ken" && !mon.abroad && !hexLocked(mon)}
               alertColor={mon ? reactTone(mon.cardId) : undefined}
-              forecast={mon ? sight?.mons.get(mon.uid) : undefined}
               onSlot={onSlot}
               onUnit={onUnit}
               onDebuffTip={showDebuffTip}
@@ -12584,21 +12576,14 @@ function PlayPage() {
           {replay || board.drawSpell.hidden ? null : (
             <button
               type="button"
-              className={`oracle-act${eyeOn ? " is-live" : ""}${peek && eyeOn ? " is-peek" : ""}`}
+              className={`oracle-act${eyeOn ? " is-live" : ""}${ghost ? " is-peek" : ""}`}
               aria-label={tr("Xem trước")}
               disabled={!eyeOn}
               style={pinMedal(board.drawSpell)}
-              onPointerDown={(e) => {
-                // Chủ game 16/11: ấn và giữ để xem trước, buông tay là tắt.
-                e.currentTarget.setPointerCapture?.(e.pointerId);
-                setPeek(true);
-              }}
-              onPointerUp={() => setPeek(false)}
-              onPointerCancel={() => setPeek(false)}
-              onLostPointerCapture={() => setPeek(false)}
+              onClick={() => (ghost ? stopGhost() : startGhost())}
               onContextMenu={(e) => e.preventDefault()}
             >
-              {peek && eyeOn ? (
+              {ghost ? (
                 <span className="oracle-smoke" aria-hidden="true">
                   <i />
                   <i />
@@ -12607,16 +12592,23 @@ function PlayPage() {
                   <i />
                 </span>
               ) : null}
-              {eyeOn ? <OracleOrb kind="eye" state={peek ? "look" : "open"} /> : <img className="act-new is-eye" src="/ui/act2/eye-gold.webp?v=1" alt="" draggable={false} style={{ "--w": 8.25 } as CSSProperties} />}
+              {eyeOn ? <OracleOrb kind="eye" state={ghost ? "look" : "open"} /> : <img className="act-new is-eye" src="/ui/act2/eye-gold.webp?v=1" alt="" draggable={false} style={{ "--w": 8.25 } as CSSProperties} />}
             </button>
           )}
-          {!replay && mine && okReady && !board.endTurn.hidden && !askUpkeep && !gemHold && !dueKnight && !knightAsk && !duel.recall && !duel.counterAsk && ((duel.step === "main" && duel.turn === viewer) || (responding && duel.hold) || queue) ? (
+          {!replay && (ghost || (mine && okReady && !board.endTurn.hidden && !askUpkeep && !gemHold && !dueKnight && !knightAsk && !duel.recall && !duel.counterAsk && ((duel.step === "main" && duel.turn === viewer) || (responding && duel.hold) || queue))) ? (
             <button
+              ref={okBtn}
               type="button"
               className={`act medal-act press ${ticking ? "is-pass" : closesRound ? "is-end" : "is-end is-arrow"}${okFlare && ticking ? " is-flare" : ""}`}
               style={pinMedal(board.endTurn)}
               aria-label={ticking ? "OK" : tr("Hết lượt")}
               onClick={() => {
+                if (ghost) {
+                  // Xem trước đang chạy: bỏ bản sao rồi chạy thật.
+                  okAfterGhost.current = true;
+                  stopGhost();
+                  return;
+                }
                 if (markId) return;
                 // Luật 0.3: neon còn sáng mục tiêu mà quên OK thì chọn luôn mục tiêu đó rồi xác nhận, không huỷ.
                 if (aimLit && (aim?.kind === "attack" || aim?.kind === "skill")) {
