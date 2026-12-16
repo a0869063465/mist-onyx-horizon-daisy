@@ -75,6 +75,8 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   "chimera": [P("Hỗn thú", "giap-thep"), P("Cuồng nộ", "giap-thep")], // icon TẠM (dùng lại Giáp thép), chờ icon riêng
   "berfomet": [P("Cuồng nộ", "giap-thep")], // icon TẠM (dùng lại Giáp thép), chờ icon riêng
   "te-giap-phi-thu": [P("Giáp thép", "giap-thep"), P("Phi thú", "phi-thu")],
+  // Dực Thần Long Ra: icon TẠM, chờ icon riêng.
+  "duc-than-long-ra": [P("Ảo thần", "angel-wings"), buff(A("Hiến tế tăng cường", "sacrificial-dagger")), buff(A("Hợp nhất sinh mệnh", "heart-plus")), slow(A("Phượng hoàng bất tử", "fire-ring"))],
   "cu-than-binh-obelisk": [P("Ảo thần", "magic-shield"), R("Cú đấm hủy diệt của thần", "sword-clash"), R("Nguồn năng lượng linh hồn tối đa", "bolt-spell-cast")], // icon TẠM, chờ icon riêng
   "kiem-si-diet-rong": [P("Rút kiếm", "broadsword"), P("Diệt rồng", "dragon-head")], // icon TẠM, chờ icon riêng
   "ve-binh-khien-lon": [P("Che chắn", "checked-shield")], // icon TẠM (dùng lại Khiên), chờ icon riêng

@@ -1,5 +1,5 @@
 import { chipLabel } from "@/lib/card-edits";
-import { CATAPULT_COST, rockCost, skillManaCost, windCost } from "@/lib/duel";
+import { CATAPULT_COST, RA_BLAZE_COST, rockCost, skillManaCost, windCost } from "@/lib/duel";
 
 export type FieldBindCtx = {
   cardId: string;
@@ -46,6 +46,10 @@ const ROWS: Row[] = [
   // Phủ sương mù (Vua sương mù, chủ game 08/12): chọn 1 quái đồng minh khác, rồi chọn 1 trong 2 lá trong bộ bài.
   { ids: ["vua-suong-mu"], key: "fog", cast: "aim", skill: 0, gate: pay(1) },
   // Nổi gió (Thần gió, chủ game 08/12): thổi 1 quái địch hoặc 1 lá tường thành về bộ bài đối thủ.
+  // Dực Thần Long Ra (chủ game 15/12): Hiến tế tăng cường chọn 1 quái đồng minh khác (0 mana); Hợp nhất sinh mệnh 0 mana; Phượng hoàng bất tử 4 mana chờ trong chuỗi.
+  { ids: ["duc-than-long-ra"], key: "feed", cast: "aim", skill: 0 },
+  { ids: ["duc-than-long-ra"], key: "fuse", cast: "self", skill: 1 },
+  { ids: ["duc-than-long-ra"], key: "blaze", cast: "declare", skill: 2, gate: (ctx) => ctx.afford(RA_BLAZE_COST) },
   { ids: ["than-gio"], key: "wind", cast: "aim", skill: 0, gate: (ctx) => ctx.afford(windCost()) },
   // Chiến binh nam châm (chủ game 14/12): Đẩy của Alpha không mục tiêu; Kích điện của Gramma chọn 1 nam châm đồng minh khác loại.
   { ids: ["chien-binh-nam-cham-alpha"], key: "push", cast: "self", skill: 1 },

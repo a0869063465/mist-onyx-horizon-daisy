@@ -130,6 +130,34 @@ test("Lá tường bị Nổi gió thổi đi: quái mượn xác chết theo, l
   assert.ok(!s.players[0].field.some((m) => m?.uid === uid && m.hp > 0), "quái chết theo");
 });
 
+const RA = "duc-than-long-ra";
+test("Ra: mượn xác vẫn là hồi sinh, được mời; máu = -2 + máu mượn + vật tế, cần > 0, sống 1 lượt", () => {
+  const f = (uid, slot) => mon(uid, A, slot, { atk: 2, def: 1, mdef: 1, hp: 4, maxHp: 4 });
+  let s = kill(board({ myField: [mon("m0", A, 0), f("f1", 1), f("f2", 2)], foeField: [mon("g0", A, 0)], grave: [RA] }), "m0");
+  assert.ok(s.borrowAsk && s.borrowAsk.picks.includes(RA), s.live);
+  const base = C.monsterCard(A).hp;
+  assert.equal(D.borrowPreviewHp(s, 0, s.borrowAsk.hp, []), -2 + base);
+  const withFeed = D.borrowPreviewHp(s, 0, s.borrowAsk.hp, ["f1", "f2"]);
+  assert.equal(withFeed, -2 + base + 4);
+  s = D.answerBorrow(s, RA, ["f1", "f2"]);
+  const ra = s.players[0].field[0];
+  assert.equal(ra?.cardId, RA, s.live);
+  assert.equal(ra.hp, withFeed);
+  assert.equal(ra.revive, 1);
+  assert.equal(s.players[0].field[1], null);
+  assert.equal(s.players[0].field[2], null);
+  assert.equal(s.players[0].borrowWall, ra.uid);
+});
+
+test("Ra: máu không dương thì không hồi sinh, lá và mana giữ nguyên", () => {
+  let s = kill(board({ myField: [mon("m0", "slime-hoi-sinh", 0)], foeField: [mon("g0", A, 0)], grave: [RA] }), "m0");
+  if (!s.borrowAsk) return;
+  const orb = s.players[0].orb;
+  s = D.answerBorrow(s, RA, []);
+  assert.equal(s.players[0].field[0], null);
+  assert.equal(s.players[0].orb, orb);
+});
+
 await server.close();
 console.log(failed ? `${failed} FAIL` : "ALL PASS");
 process.exit(failed ? 1 : 0);

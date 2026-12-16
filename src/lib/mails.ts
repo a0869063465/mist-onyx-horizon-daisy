@@ -90,4 +90,14 @@ export const MAILS: Mail[] = [
     body: "Chúng tôi tặng bạn bộ bài Yami Yugi 1 trong 30 ngày, tính từ lúc bạn nhận quà. Nhận xong, bộ bài có sẵn trong mục Deck để bạn vào trận ngay. Chúc bạn chiến thắng!",
     gifts: [{ kind: "deck", id: "yami-yugi-1", days: 30 }],
   },
+  {
+    id: "tin-ban-b-0-1",
+    from: MAIL_FROM,
+    kind: "news",
+    tag: "update",
+    date: "2026-12-15",
+    cover: "nu-phu-thuy-bong-dem",
+    title: "Bản B.0.1: Dực Thần Long Ra và học trò của Phù Thuỷ Áo Đen",
+    body: "Bản B.0.1 mang tới năm quái thú mới. Nổi bật nhất là Dực Thần Long Ra, quái 8 sao đầu tiên: bạn hiến tế đúng 4 quái thú trên sân để gọi nó ra, và nó nhận 50% chỉ số của các vật tế. Nhờ nội tại Ảo thần, phép sát thương và mọi đòn tiêu diệt đều vô dụng với Ra, đối thủ cũng không đẩy được nó khỏi sân. Phượng hoàng bất tử của Ra tốn 4 mana và thiêu sạch quái thú bên địch. Từ bản này, quái 7 sao và 8 sao chỉ lên sân bằng cách triệu hồi riêng của nó hoặc dung hợp.\n\nPhù Thuỷ Áo Đen có học trò là Nữ Phù Thuỷ Bóng Đêm. Cô dùng Hắc thuật sư tập sự để chọn 1 trong 3 lá phép hắc thuật mỗi lượt, khắc ấn bằng Ấn chú hắc thuật, bắn Quả cầu bóng đêm không tốn mana, và nhờ Học trò mà làm theo từng đòn của thầy. Hắc pháp sư của Phù Thuỷ Áo Đen cũng hết ngẫu nhiên: bạn chọn từng lá trong 3 lá phép hắc thuật. Quả cầu bóng tối giờ bắt chủ của quái trúng đòn chịu đúng số sát thương quái gánh sau khi trừ thủ phép.\n\nBa quái còn lại: Vua huyễn thú Gazelle tiêu hao 1 mana để né đòn rồi đánh quái thú địch mạnh nhất. Ác quỷ Gilfer khi bị tiêu diệt ám vĩnh viễn 1 kẻ địch bằng Quỷ ám. Kiếm sĩ diệt rồng hồi máu và tăng công mỗi lần ra đòn, gặp rồng thì Rút kiếm mạnh gấp đôi.\n\nVề phép có Ma pháp nhân đôi cho skill hoặc phép kế tiếp chạy thêm 1 lần, Trao đổi cho hai bên lấy bài trên tay nhau, và Ma thuật đa chiều để gọi phù thủy từ bộ bài. Lá trên tay giờ hiện đúng số sao triệu hồi đã giảm. Hồ sơ của bạn có thêm nút sao chép 3 ván Vs Máy gần nhất.",
+  },
 ];

@@ -109,6 +109,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   // Cự thần binh Obelisk: Claude viết, CHỜ chủ game duyệt (15/12).
   "cu-than-binh-obelisk": ["Cần hiến tế 4 quái thú để triệu hồi, phép sát thương và mọi đòn tiêu diệt vô hiệu trước ta", "Hiến tế quái thú để nạp Cú đấm hủy diệt hoặc Nguồn năng lượng cho đòn đánh tay kế"],
   // Claude viết, CHỜ chủ game duyệt (15/12).
+  "duc-than-long-ra": ["Hiến tế 4 quái thú để triệu hồi, nhận 50% chỉ số của chúng", "Miễn nhiễm phép sát thương, mọi đòn tiêu diệt và hiệu ứng đẩy ta rời sân của đối thủ", "Tiêu hao 4 mana, tiêu diệt toàn bộ quái thú địch"],
   "kiem-si-diet-rong": ["Mỗi lần ra đòn, hồi 3 máu và +4 công cho đòn đó", "Gặp rồng thì nhân đôi hiệu ứng Rút kiếm, rồng tấn công ta thì ta Trả đòn trước"],
   // Claude viết, CHỜ chủ game duyệt (14/12).
   "ve-binh-khien-lon": ["{act|Che chắn} cho đồng đội tối đa 2 lần mỗi lượt, mỗi lần mất 2 {sheet-guard|phòng ngự}"],

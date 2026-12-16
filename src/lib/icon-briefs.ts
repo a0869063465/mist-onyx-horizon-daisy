@@ -166,6 +166,17 @@ function lines(at: SkillAt): string[] {
         : name === "Tích điện"
           ? ["Mỗi lượt tăng 1 công, quái đánh tay vào nó bị giật điện phép", "Đủ 5 công thì phóng 5 sát thương phép khắp quái địch"]
           : [];
+    // Dực Thần Long Ra: Claude viết, CHỜ chủ game duyệt (15/12).
+    case "duc-than-long-ra":
+      return name === "Ảo thần"
+        ? ["Phép sát thương và mọi đòn tiêu diệt vô hiệu trước ta, đối thủ cũng không làm ta rời sân được", "Skill và hiệu ứng bất lợi trên ta biến mất vào cuối lượt", "Khi ta tấn công, skill bị động của quái mục tiêu bị tắt"]
+        : name === "Hiến tế tăng cường"
+          ? ["Hiến tế 1 quái thú đồng minh khác, ta nhận 50% chỉ số của nó"]
+          : name === "Hợp nhất sinh mệnh"
+            ? ["Hiến máu người chơi cho tới khi chỉ còn 1 máu, một nửa thành công cho ta, một nửa thành máu cho ta"]
+            : name === "Phượng hoàng bất tử"
+              ? ["Tiêu diệt toàn bộ quái thú của đối thủ, không đánh vào người chơi"]
+              : [];
     // Cự thần binh Obelisk: Claude viết, CHỜ chủ game duyệt (15/12).
     case "cu-than-binh-obelisk":
       return name === "Ảo thần"

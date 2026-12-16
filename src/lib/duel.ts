@@ -1839,8 +1839,10 @@ function patch(state: Duel, side: Side, rawPlayer: Player): Duel {
   const prev = state.players[side];
   const shaped = clockHidden(gearHome(prev, envBoost(syncOrder(withRows(unsignDeck(rawPlayer))))));
   // Tẩy não (chủ game 06/12): quái bị tẩy não rời sân thì lá vào mộ chủ gốc, không vào mộ phe đang giữ.
-  const mind = mindGrave(prev, shaped, side, diedOffRows(prev, shaped));
-  const player = mind.player;
+  const died = diedOffRows(prev, shaped);
+  const mind = mindGrave(prev, shaped, side, died);
+  const god = godLeave(prev, mind.player, died);
+  const player = god.player;
   const gone = [
     ...mind.keep,
     ...(prev.env && prev.env !== player.env ? [prev.env] : []),
@@ -1856,7 +1858,8 @@ function patch(state: Duel, side: Side, rawPlayer: Player): Duel {
     born = { ...(born ?? {}), [mon.uid]: { mon: structuredClone(mon), slot: slot as Slot } };
   });
   const done = tearKnives(askClock({ ...state, players, born }, side));
-  return drops.length ? soulDrag(done, drops) : done;
+  const said = god.line ? note(done, god.line, "heal") : done;
+  return drops.length ? soulDrag(said, drops) : said;
 }
 
 /** Còn ít nhất 1 lá Giải thoát linh hồn án ngữ trên sân (bên nào cũng được). */
@@ -2563,6 +2566,7 @@ function unbank(player: Player, amount: number): Player {
 function prepaidCost(cardId: string, index: number): number {
   if (cardId === CATAPULT && index === 0) return CATAPULT_COST;
   if (cardId === WIND && index === 0) return windCost();
+  if (cardId === RA && index === RA_BLAZE_SKILL) return RA_BLAZE_COST;
   if (cardId === "phu-thuy-thoi-gian" && index === 2) return 2;
   return 0;
 }
@@ -3323,9 +3327,11 @@ function furyRun<T>(state: Duel, attackerUid: string | null | undefined, targetU
   // Chủ game 13/12: Kiếm vương long thần hiệu chỉ xoá phòng ngự (thủ, thủ phép) của quái bị đánh; phần tắt skill bị động
   // (như Máu chiến) chuyển sang Bạch hổ long thần hoàn.
   const blade = Boolean(attacker && attacker.guise?.id === DRAGON_HIGH_CARDS.blade && !attacker.disarm);
-  const tiger = Boolean(attacker && attacker.guise?.id === DRAGON_CARDS.tiger && !attacker.disarm) || godOn(attacker);
+  const tiger = Boolean(attacker && attacker.guise?.id === DRAGON_CARDS.tiger && !attacker.disarm);
+  // Ảo thần (chủ game 15/12): khi tấn công, vô hiệu hoá skill bị động của quái mục tiêu.
+  const god = Boolean(attacker && godOn(attacker));
   if (!targetUid) return run();
-  const mute = Boolean(attacker?.fury || tiger) && !furyMuted.has(targetUid);
+  const mute = Boolean(attacker?.fury || tiger || god) && !furyMuted.has(targetUid);
   const bare = blade && !exposedUids.has(targetUid);
   if (!mute && !bare) return run();
   if (mute) furyMuted.add(targetUid);
@@ -3352,7 +3358,7 @@ function settleFoil(state: Duel): Duel {
     const blade = Boolean(attacker && attacker.cardId === DRAGON && attacker.guise?.id === DRAGON_HIGH_CARDS.blade && !attacker.disarm);
     // Bạch hổ long thần hoàn (chủ game 13/12): nhận phần tắt skill bị động của Kiếm vương cũ.
     const tiger = Boolean(attacker && attacker.cardId === DRAGON && attacker.guise?.id === DRAGON_CARDS.tiger && !attacker.disarm);
-    // Ảo thần (Cự thần binh Obelisk, chủ game 15/12): khi tấn công tắt skill bị động của quái mục tiêu, như Bạch hổ.
+    // Ảo thần (chủ game 15/12): khi tấn công tắt skill bị động của quái mục tiêu, như Bạch hổ.
     const god = godOn(attacker);
     if (attacker && attacker.hp > 0 && (attacker.fury || blade || tiger || god)) {
       const target = state.hold?.blocker ?? (pending.kind === "face" ? null : pending.defender);
@@ -4657,6 +4663,7 @@ export function harmSkill(cardId: string, index = 0) {
   if (cardId === "ong-khong-lo") return true;
   if (cardId === BREEZE) return index === 0;
   if (cardId === CATAPULT) return index === 0;
+  if (cardId === RA) return index === RA_BLAZE_SKILL;
   return false;
 }
 
@@ -4945,11 +4952,15 @@ function outCombatSkill(cardId: string, index: number): boolean {
   if (cardId === GIAP && index === 0) return true;
   // Vo đá của Rùa máy bắn đá (chủ game 07/12).
   if (cardId === CATAPULT && index === ROCK_SKILL) return true;
+  // Hiến tế tăng cường, Hợp nhất sinh mệnh của Ra (chủ game 15/12).
+  if (cardId === RA && index !== RA_BLAZE_SKILL) return true;
   return (cardId === "harpie-chi-ca" || cardId === "harpie-chi-thu") && index === SISTER_SKILL;
 }
 
 function skillIsFree(cardId: string, index: number): boolean {
   if (cardId === ROBOT && index === 1) return true;
+  // Ra (chủ game 15/12): Hiến tế tăng cường dùng bao nhiêu lần cũng được, không tính hành động.
+  if (cardId === RA && index !== RA_BLAZE_SKILL) return true;
   // Thủ lĩnh (chủ game 04/12, cách A): không tính hành động, Lang Nha Bạc vẫn lao lên được trong lượt đó.
   if (cardId === WOLF && index === WOLF_CALL) return true;
   // Siêu giáp (chủ game 07/12): kích skill không ảnh hưởng chặn đòn, không tính hành động.
@@ -5149,6 +5160,7 @@ function summonCore(state: Duel, reserveIndex: number, slot: Slot, hide = false,
   const cardId = held?.id;
   const card = cardId ? monsterCard(cardId) : undefined;
   if (!card) return state;
+  if (cardId === RA) return note(state, `${card.name} cần đúng ${RA_FEED} quái thú hiến tế để triệu hồi.`);
   const fromSangan = sanganSlot !== undefined;
   if (cardId === OBELISK) return note(state, OBELISK_NEED);
   const witch = cardId === "phu-thuy-thoi-gian";
@@ -5268,6 +5280,292 @@ export function vowCap(id: string, level = 1): number {
   return stars >= 7 ? 3 : stars >= 5 ? 2 : 1;
 }
 
+/**
+ * Dực Thần Long Ra (chủ game 15/12): quái 8 sao, 0 mana, đòn đánh phép, chỉ số gốc 2/0/0/-2. Không triệu hồi thường
+ * (không cần sao, không tốn mana): hiến tế ĐÚNG 4 quái đồng minh trên sân (`summonRa`), được hiến thêm người chơi (chừa
+ * 1 máu). Ra nhận 50% chỉ số HIỆN TẠI của các quái hiến (cộng dồn rồi chia đôi, làm tròn); người chơi hiến bao nhiêu máu thì
+ * nửa thành công, nửa thành máu (làm tròn lên). Ra ra sân phải có máu > 0.
+ * - Ảo thần (nội tại, `godOn`): phép sát thương và mọi đòn tiêu diệt vô hiệu trước Ra; hiệu ứng của ĐỐI THỦ không làm Ra
+ *   rời sân được; skill và bất lợi trên Ra biến mất cuối lượt chung (`godWash`); Ra tấn công thì tắt nội tại mục tiêu
+ *   (`furyRun`/`settleFoil`); mọi phép hồi sinh chỉ giữ Ra sống lại 1 lượt (`reviveRise`).
+ * - Hiến tế tăng cường (skill 0): ngoài giao tranh, dùng bao nhiêu lần cũng được, hiến 1 quái đồng minh khác mỗi lần.
+ * - Hợp nhất sinh mệnh (skill 1): ngoài giao tranh, người chơi chừa 1 máu; nửa phần máu hiến thành công, nửa thành máu.
+ * - Phượng hoàng bất tử (skill 2): 4 mana, tiêu diệt sạch quái địch (không đánh người chơi).
+ * - Ra rời sân mà không bị tiêu diệt (hiệu ứng phe mình đưa về tay/bộ...): công + máu của Ra thành máu người chơi (`settleGod`).
+ * Xuyên chặn: như Kiếm vương (`bladePierce`).
+ */
+export const RA = "duc-than-long-ra";
+/** Quái mang nội tại Ảo thần (chủ game 15/12: 3 vị ảo thần làm song song, gộp nhánh chung thì thêm id vào đây). */
+export const GOD_IDS = new Set<string>([RA]);
+/** Số quái phải hiến để triệu hồi Ra. */
+export const RA_FEED = 4;
+/** Vật tế là người chơi (chừa lại 1 máu). */
+export const FACE_FEED = "face";
+export const RA_FEED_SKILL = 0;
+export const RA_FUSE_SKILL = 1;
+export const RA_BLAZE_SKILL = 2;
+export const RA_BLAZE_COST = 4;
+
+export function isGodId(id: string | null | undefined): boolean {
+  return Boolean(id && GOD_IDS.has(id));
+}
+
+/** Ảo thần đang có tác dụng: nội tại, bị Giải giới/Máu chiến tắt như mọi nội tại. */
+function godOn(mon: FieldMon | null | undefined): boolean {
+  return Boolean(mon && (GOD_IDS.has(mon.cardId) || mon.cardId === OBELISK) && mon.hp > 0 && !numb(mon));
+}
+
+/**
+ * Quái 7 và 8 sao (chủ game 15/12) không được đưa ra sân bằng Hoán đổi (từ tay) hay gọi từ bộ bài (Phủ sương mù).
+ * Từ mộ thì hợp lệ: nó đã chết, mọi phép hồi sinh (Hồi sinh quái thú, Mượn xác hoàn hồn...) dùng được.
+ */
+function topStar(id: string): boolean {
+  return cardStars(id) >= 7;
+}
+
+/** Vật tế `side` hiến được cho Ra: quái đồng minh trên sân (trừ `skip`) và người chơi khi còn hơn 1 máu. */
+export function raFeeds(state: Duel, side: Side, skip: string | null = null, face = true): string[] {
+  const player = state.players[side];
+  const mons = player.field.flatMap((mon) => (mon && mon.uid !== skip && mon.hp > 0 && mon.abroad === undefined && !mindBarred(mon) && !isGodId(mon.cardId) ? [mon.uid] : []));
+  return face && player.hp > 1 ? [...mons, FACE_FEED] : mons;
+}
+
+type RaGain = { atk: number; def: number; mdef: number; hp: number; lost: number };
+
+/** Chỉ số Ra nhận từ các vật tế (chỉ số hiện tại; quái: tổng rồi 50% làm tròn; người chơi: nửa máu hiến thành công, nửa thành máu). */
+function raGain(state: Duel, side: Side, tokens: readonly string[]): RaGain {
+  const player = state.players[side];
+  const sum = { atk: 0, def: 0, mdef: 0, hp: 0 };
+  for (const token of tokens) {
+    if (token === FACE_FEED) continue;
+    const mon = player.field.find((unit) => unit?.uid === token);
+    if (!mon) continue;
+    sum.atk += liveAtk(mon);
+    sum.def += liveDef(mon, player.field);
+    sum.mdef += liveMdef(mon, player.field);
+    sum.hp += Math.max(0, mon.hp);
+  }
+  const half = (n: number) => Math.floor(n / 2 + 0.5);
+  const lost = tokens.includes(FACE_FEED) ? Math.max(0, player.hp - 1) : 0;
+  const share = Math.ceil(lost / 2);
+  return { atk: half(sum.atk) + share, def: half(sum.def), mdef: half(sum.mdef), hp: half(sum.hp) + share, lost };
+}
+
+function raLift(mon: FieldMon, gain: RaGain): FieldMon {
+  const part = { atk: gain.atk, def: gain.def, mdef: gain.mdef, hp: gain.hp };
+  if (!part.atk && !part.def && !part.mdef && !part.hp) return mon;
+  return {
+    ...mon,
+    atk: mon.atk + part.atk,
+    def: mon.def + part.def,
+    mdef: mon.mdef + part.mdef,
+    hp: mon.hp + part.hp,
+    maxHp: mon.maxHp + part.hp,
+    raised: markRaised(mon, part),
+  };
+}
+
+function raGainLine(gain: RaGain): string {
+  return [gain.atk ? `+${gain.atk} công` : "", gain.def ? `+${gain.def} thủ` : "", gain.mdef ? `+${gain.mdef} thủ phép` : "", gain.hp ? `+${gain.hp} máu` : ""].filter(Boolean).join(", ");
+}
+
+function feedName(mon: FieldMon): string {
+  return mon.lurk || shadeHidden(mon) ? "quái thú ẩn mình" : cardOf(mon).name;
+}
+
+/** Máu Ra sẽ có nếu hiến `tokens` (cho giao diện: chỉ cho xác nhận khi > 0). */
+export function raPreviewHp(state: Duel, side: Side, tokens: readonly string[]): number {
+  const card = monsterCard(RA);
+  return (card?.hp ?? 0) + raGain(state, side, tokens).hp;
+}
+
+/** Triệu hồi Ra: hiến đúng `RA_FEED` quái (+ người chơi nếu có `FACE_FEED`), Ra vào ô `slot` (trống hoặc ô của vật tế). */
+export function summonRa(state: Duel, reserveIndex: number, slot: Slot, tokens: string[]): Duel {
+  const next = summonRaCore(state, reserveIndex, slot, tokens);
+  if (next === state) return next;
+  const side = state.turn;
+  const ok = next.players[side].summons > state.players[side].summons;
+  const marked = traced(state, next, { kind: "summon", actor: side, ok, cardId: state.players[side].reserve[reserveIndex]?.id ?? null, target: null, end: null });
+  return ok ? yieldTurn(marked) : marked;
+}
+
+function summonRaCore(state: Duel, reserveIndex: number, slot: Slot, tokens: string[]): Duel {
+  const locked = talkLock(state);
+  if (locked) return locked;
+  if (state.step !== "main" || state.winner) return state;
+  const waiting = needUpkeep(state);
+  if (waiting) return waiting;
+  const side = state.turn;
+  const player = state.players[side];
+  const held = player.reserve[reserveIndex];
+  if (!held || held.id !== RA) return state;
+  const card = monsterCard(RA)!;
+  if (player.summons >= 1) return note(state, "Mỗi vòng chỉ triệu hồi 1 lần.");
+  const unique = [...new Set(tokens)];
+  const legal = new Set(raFeeds(state, side));
+  if (!unique.every((token) => legal.has(token))) return note(state, "Vật tế không hợp lệ.");
+  const mons = unique.filter((token) => token !== FACE_FEED);
+  if (mons.length !== RA_FEED) return note(state, `${card.name} cần đúng ${RA_FEED} quái thú hiến tế để triệu hồi.`);
+  const occupant = player.field[slot];
+  if (occupant && !mons.includes(occupant.uid)) return note(state, "Ô này đã có quái.");
+  if (!occupant && (player.locked?.[slot] ?? 0) > 0) return note(state, "Ô này đang ngập, chưa dùng được");
+  if (!occupant && boxShut(state, side, slot)) return note(state, "Ô này bị khoá tới hết vòng.");
+  const gain = raGain(state, side, unique);
+  const born = raLift(place(state, side, RA, held), gain);
+  if (born.hp <= 0) return note(state, `Máu của ${card.name} phải lớn hơn 0: hãy chọn vật tế khác hoặc hiến thêm người chơi.`);
+  const tolled = Boolean(held.toll);
+  const bill = playBill(card.gems, tolled, player.orb, player.flask);
+  if (bill) return note(state, bill);
+  const paid = payPlayed(player, card.gems, tolled);
+  if (!paid) return note(state, `Cần ${card.gems} gem đang có.`);
+  const before = player.stars;
+  const names = mons.map((uid) => feedName(player.field.find((mon) => mon?.uid === uid)!));
+  const freed = mons.map((uid) => player.field.findIndex((mon) => mon?.uid === uid)).filter((index) => index >= 0) as Slot[];
+  const field = paid.field.map((mon) => (mon && mons.includes(mon.uid) ? null : mon)) as Player["field"];
+  field[slot] = born;
+  const reserve = paid.reserve.filter((_, index) => index !== reserveIndex).map((pile) => (pile.freeAt == null ? pile : { ...pile, freeAt: undefined }));
+  const placed: Player = { ...paid, field, reserve, summons: paid.summons + 1, fresh: [...(paid.fresh ?? []), born.uid], hp: gain.lost ? paid.hp - gain.lost : paid.hp };
+  const seq = state.seq + 1;
+  const face = gain.lost ? ` ${sideName(side)} hiến ${gain.lost} máu, chỉ còn 1.` : "";
+  const line = `${names.join(", ")} bị hiến tế.${face} ${sideName(side)} triệu hồi ${card.name}${gain.atk || gain.hp ? `: ${raGainLine(gain)}` : ""}.`;
+  return note(pingStars(patch({ ...state, seq, ashes: { side, slots: freed, seq } }, side, placed), side, before, placed.stars), line, "spell");
+}
+
+/** Skill của Ra (ngoài giao tranh: Hiến tế tăng cường, Hợp nhất sinh mệnh; Phượng hoàng bất tử nổ khi chuỗi xong). */
+function castRa(state: Duel, side: Side, mon: FieldMon, index: number, targetUid: string | null): Duel {
+  const you = state.players[side];
+  if (index === RA_BLAZE_SKILL) return castRaBlaze(state, side, mon);
+  if (state.pending || state.hold) return note(state, "Skill ngoài giao tranh: không dùng trong chuỗi.");
+  if (index === RA_FEED_SKILL) {
+    const ally = targetUid ? you.field.find((unit) => unit?.uid === targetUid) ?? null : null;
+    if (!ally || !raFeeds(state, side, mon.uid, false).includes(ally.uid)) return note(state, "Chọn 1 quái thú đồng minh trên sân để hiến tế.");
+    const gain = raGain(state, side, [ally.uid]);
+    const slot = you.field.findIndex((unit) => unit?.uid === ally.uid) as Slot;
+    const field = you.field.map((unit) => (unit?.uid === ally.uid ? null : unit?.uid === mon.uid ? raLift(unit, gain) : unit)) as Player["field"];
+    const seq = state.seq + 1;
+    const bits = raGainLine(gain);
+    return note(patch({ ...state, seq, ashes: { side, slots: [slot], seq } }, side, { ...you, field }), `${castName(RA, RA_FEED_SKILL)}: ${feedName(ally)} bị hiến tế.${bits ? ` ${cardOf(mon).name} ${bits}.` : ""}`, "heal");
+  }
+  if (index === RA_FUSE_SKILL) {
+    if (you.hp <= 1) return note(state, "Người chơi chỉ còn 1 máu, không hiến thêm được.");
+    const gain = raGain(state, side, [FACE_FEED]);
+    const field = you.field.map((unit) => (unit?.uid === mon.uid ? raLift(unit, gain) : unit)) as Player["field"];
+    return note(patch(state, side, { ...you, hp: you.hp - gain.lost, field }), `${castName(RA, RA_FUSE_SKILL)}: ${sideName(side)} hiến ${gain.lost} máu, chỉ còn 1. ${cardOf(mon).name} ${raGainLine(gain)}.`, "heal");
+  }
+  return state;
+}
+
+/** Phượng hoàng bất tử (4 mana trả lúc xác nhận, `prepaidCost`): tiêu diệt mọi quái địch; quái có Ảo thần không bị ảnh hưởng. */
+function castRaBlaze(state: Duel, side: Side, mon: FieldMon): Duel {
+  const foe = (1 - side) as Side;
+  const them = state.players[foe];
+  const burnt: string[] = [];
+  const spared: string[] = [];
+  const field = them.field.map((unit) => {
+    if (!unit || unit.hp <= 0) return unit;
+    if (godOn(unit)) {
+      spared.push(cardOf(unit).name);
+      return unit;
+    }
+    burnt.push(feedName(unit));
+    return { ...unit, hp: 0 };
+  }) as Player["field"];
+  const next = patch(state, foe, settleCocoon(dropDead({ ...them, field })));
+  const name = castName(RA, RA_BLAZE_SKILL);
+  const line = burnt.length ? `${name}: ${cardOf(mon).name} thiêu rụi ${burnt.join(", ")}.` : `${name}: không còn quái địch để thiêu.`;
+  const ward = spared.length ? ` Ảo thần: ${spared.join(", ")} không bị ảnh hưởng.` : "";
+  return checkWinner(note(next, `${line}${ward}`, "spell"));
+}
+
+/** Phép sát thương (Ảo thần vô hiệu cả lá): nhóm Sát thương, trừ lá ra lệnh tấn công (Song sát, Tấn công thần tốc, Vó ngựa). */
+function godHarmSpell(cardId: string): boolean {
+  if (cardId === DUO_CARD || cardId === RUSH_CARD || isHoof(cardId)) return false;
+  return cardId === SPIRIT_CARD || spellKind(cardId).key === "harm";
+}
+
+/**
+ * Ảo thần trước lá phép (chủ game 15/12): chạy lá phép của bên `caster`; quái có Ảo thần mà bị lá phép sát thương tác động,
+ * bị phép (của bất kỳ ai) làm mất máu hoặc tiêu diệt, hoặc bị phép của ĐỐI THỦ đưa rời sân, thì trở về y như trước.
+ */
+function godSpellGuard(state: Duel, caster: Side, cardId: string | undefined, run: (state: Duel) => Duel): Duel {
+  const gods = ([0, 1] as const).flatMap((side) => state.players[side].field.flatMap((mon, slot) => (mon && godOn(mon) ? [{ side, slot, mon }] : [])));
+  if (!gods.length || !cardId) return run(state);
+  const next = run(state);
+  if (next === state) return next;
+  const harm = godHarmSpell(cardId);
+  let out = next;
+  const names: string[] = [];
+  for (const { side, slot, mon } of gods) {
+    const at = ([0, 1] as const).map((who) => ({ who, index: out.players[who].field.findIndex((unit) => unit?.uid === mon.uid) })).find((row) => row.index >= 0) ?? null;
+    const now = at ? out.players[at.who].field[at.index] : null;
+    const graveBefore = (state.players[side].spent ?? []).filter((id) => id === mon.cardId).length;
+    const graveNow = (out.players[side].spent ?? []).filter((id) => id === mon.cardId).length;
+    const died = !now && graveNow > graveBefore;
+    const taken = (now && at && at.who !== side) || (!now && !died && caster !== side);
+    const hurtNow = Boolean(now && now.hp < mon.hp);
+    const touched = Boolean(harm && now && JSON.stringify(now) !== JSON.stringify(mon));
+    if (!died && !taken && !hurtNow && !touched) continue;
+    if (!now && !died) {
+      // Đối thủ đưa về tay/bộ: gỡ bản đã vào tay hoặc bộ.
+      const owner = out.players[side];
+      const drop = (list: PileMon[]) => {
+        const index = list.findIndex((pile) => pile.id === mon.cardId);
+        return index < 0 ? list : list.filter((_, i) => i !== index);
+      };
+      const inHand = owner.reserve.some((pile) => pile.id === mon.cardId);
+      const hp = state.players[side].hp;
+      out = patch(out, side, inHand ? { ...owner, hp, reserve: drop(owner.reserve) } : { ...owner, hp, monsterDeck: drop(owner.monsterDeck) });
+    }
+    if (at && at.who !== side) {
+      const other = out.players[at.who];
+      out = patch(out, at.who, { ...other, field: other.field.map((unit) => (unit?.uid === mon.uid ? null : unit)) as Player["field"] });
+    }
+    const owner = out.players[side];
+    const field = [...owner.field] as Player["field"];
+    const here = field.findIndex((unit) => unit?.uid === mon.uid);
+    if (here >= 0) field[here] = mon;
+    else if (!field[slot]) field[slot] = mon;
+    else continue;
+    let spent = owner.spent;
+    if (died) {
+      const list = [...(owner.spent ?? [])];
+      const drop = list.lastIndexOf(mon.cardId);
+      if (drop >= 0) list.splice(drop, 1);
+      spent = list;
+    }
+    out = patch(out, side, { ...owner, field, spent });
+    names.push(cardOf(mon).name);
+  }
+  if (!names.length) return next;
+  return note(out, `Ảo thần: ${names.join(", ")} không bị ảnh hưởng.`, "spell");
+}
+
+/** Hết lượt chung (chủ game 15/12): skill và hiệu ứng bất lợi trên quái có Ảo thần biến mất. */
+function godWash(state: Duel): Duel {
+  let next = state;
+  for (const side of [0, 1] as const) {
+    const player = next.players[side];
+    if (!player.field.some((mon) => mon && GOD_IDS.has(mon.cardId) && mon.hp > 0)) continue;
+    const field = player.field.map((mon) => (mon && GOD_IDS.has(mon.cardId) && mon.hp > 0 ? clearHarm(mon) : mon)) as Player["field"];
+    next = patch(next, side, { ...player, field });
+  }
+  return next;
+}
+
+/**
+ * Ra rời sân mà không bị tiêu diệt (chủ game 15/12, chỉ hiệu ứng phe mình làm được: về tay, về bộ...): công + máu của Ra
+ * lúc rời sân thành máu (điểm gốc) mới của người chơi. Bị tiêu diệt, hết thời gian hồi sinh (về mộ) thì không.
+ * Gọi trong `patch`: `died` là các quái rời sân vào mộ (`diedOffRows`).
+ */
+function godLeave(prev: Player, player: Player, died: ReadonlyArray<{ mon: FieldMon }>): { player: Player; line: string } {
+  const gods = prev.field.filter((mon): mon is FieldMon => Boolean(mon && GOD_IDS.has(mon.cardId) && mon.hp > 0 && !player.field.some((unit) => unit?.uid === mon.uid)));
+  const back = gods.filter((mon) => !died.some((row) => row.mon.uid === mon.uid));
+  if (!back.length) return { player, line: "" };
+  const mon = back[back.length - 1];
+  const life = Math.max(1, liveAtk(mon) + mon.hp);
+  return { player: { ...player, hp: life }, line: `${cardOf(mon).name} rời sân: công và máu của nó thành ${life} máu người chơi.` };
+}
+
 export function summonVow(state: Duel, reserveIndex: number, slot: Slot, picks: string[]): Duel {
   const next = summonVowCore(state, reserveIndex, slot, picks);
   if (next === state) return next;
@@ -5293,6 +5591,7 @@ function summonVowCore(state: Duel, reserveIndex: number, slot: Slot, picks: str
   const cardId = held?.id;
   const card = cardId ? monsterCard(cardId) : undefined;
   if (!card || !cardId || !held) return state;
+  if (cardId === RA) return note(state, `${card.name} cần đúng ${RA_FEED} quái thú hiến tế để triệu hồi.`);
   const cap = vowCap(cardId, held.saved?.level ?? 1);
   if (cap <= 0) return note(state, `${card.name} không triệu hồi hiến tế được.`);
   if (unique.length > cap) return note(state, `Tối đa ${cap} quái.`);
@@ -6294,6 +6593,7 @@ function rebukeGuard(state: Duel, attackerUid: string | null, outer: (state: Due
   const foe = side === null ? null : next.players[side].field.find((mon) => mon?.uid === attackerUid) ?? null;
   for (const mon of struck) flashMon(mon.uid);
   const lines = struck.map((mon) => `${cardOf(mon).name} kích hoạt ${REBUKE[mon.cardId].skill}`);
+  if (side !== null && foe && godOn(foe)) return note(next, `${lines.join(", ")}. Ảo thần: ${cardOf(foe).name} không bị tiêu diệt.`, "spell");
   if (side !== null && foe) {
     const field = next.players[side].field.map((mon) => (mon?.uid === attackerUid ? { ...mon, hp: 0 } : mon)) as Player["field"];
     next = patch(next, side, settleCocoon(dropDead({ ...next.players[side], field })));
@@ -6500,6 +6800,8 @@ export function spellAtk(mon: FieldMon): boolean {
 
 /** Kiếm vương long thần hiệu (chủ game 13/12): xuyên chặn, chỉ đòn đánh tay; sát thương dư khi hạ quái vào người chơi. */
 function bladePierce(attacker: FieldMon): boolean {
+  // Ra (chủ game 15/12): xuyên chặn, sát thương dư sau khi bị chặn đánh thẳng vào người chơi.
+  if (attacker.cardId === RA && !attacker.disarm) return true;
   return attacker.cardId === DRAGON && attacker.guise?.id === DRAGON_HIGH_CARDS.blade && !attacker.disarm;
 }
 
@@ -8351,6 +8653,8 @@ export function spreadHits(state: Duel): string[] | null {
  */
 export function waitSkill(cardId: string, index: number): boolean {
   if (cardId === WOLF) return index === WOLF_CALL;
+  // Phượng hoàng bất tử (chủ game 15/12): chờ trong chuỗi như skill chậm.
+  if (cardId === RA) return index === RA_BLAZE_SKILL;
   if (cardId === BREEZE) return index === 0;
   if (cardId === CATAPULT) return index === 0;
   if (cardId === WIND) return index === 0;
@@ -9279,11 +9583,6 @@ function godName(index: number): string {
   return index === GOD_WAVE_SKILL ? "Nguồn năng lượng linh hồn tối đa" : "Cú đấm hủy diệt của thần";
 }
 
-/** Ảo thần đang có hiệu lực (còn sống, không bị tắt bị động). */
-function godOn(mon: FieldMon | null | undefined): boolean {
-  return Boolean(mon && mon.cardId === OBELISK && mon.hp > 0 && !numb(mon));
-}
-
 /** Xuyên chặn của Obelisk (nội tại luôn bật, chỉ đòn đánh tay; Giải giới tắt). */
 function godPierce(mon: FieldMon): boolean {
   return mon.cardId === OBELISK && !mon.disarm;
@@ -10147,6 +10446,7 @@ function settleShells(state: Duel): Duel {
 
 export function castName(cardId: string, index: number): string {
   if (index === HORN_SKILL) return "Sấm lôi phá";
+  if (cardId === RA) return ["Hiến tế tăng cường", "Hợp nhất sinh mệnh", "Phượng hoàng bất tử"][index] ?? "Ảo thần";
   if (cardId === ROBOT) return index === 1 ? "Lắp ghép" : "Cứu bồ";
   if (cardId === WOLF) return index === WOLF_CALL ? "Thủ lĩnh" : "Trăng tròn";
   if (cardId === "kiem-si-lua-thieng") {
@@ -10727,8 +11027,9 @@ function castSpring(state: Duel, side: Side, handIndex: number, targetUid: strin
 
 function castSpellCore(state: Duel, handIndex: number, targetUid: string | null = null, replay = false, sourceUid: string | null = null): Duel {
   const caster = (replay || state.step === "main" ? state.turn : (state.hold?.priority ?? ((1 - state.turn) as Side))) as Side;
+  // Ảo thần (chủ game 15/12): phép sát thương, phép tiêu diệt, phép đối thủ đưa rời sân không tác động lên quái có Ảo thần.
   const spellId = state.players[caster]?.hand[handIndex] ?? null;
-  return godWard(state, caster, spellId, (god) => knightShield(god, (shielded) => oneBlow(() => spellShield(shielded, caster, (warded) => lizardGuard(warded, (next) => gazelleGuard(next, "cast", caster, (dodged) => castSpellBody(dodged, handIndex, targetUid, replay, sourceUid)))))));
+  return godSpellGuard(state, caster, state.players[caster].hand[handIndex], (guarded) => godWard(guarded, caster, spellId, (god) => knightShield(god, (shielded) => oneBlow(() => spellShield(shielded, caster, (warded) => lizardGuard(warded, (next) => gazelleGuard(next, "cast", caster, (dodged) => castSpellBody(dodged, handIndex, targetUid, replay, sourceUid))))))));
 }
 
 function castSpellBody(state: Duel, handIndex: number, targetUid: string | null = null, replay = false, sourceUid: string | null = null): Duel {
@@ -11504,7 +11805,7 @@ export function boxAllies(state: Duel, side: Side): string[] {
 export function boxFoes(state: Duel, side: Side): string[] {
   // Chủ game 07/12: quái đang tung đòn không phải mục tiêu hợp lệ để đổi chỗ.
   const caster = boxCaster(state);
-  return state.players[(1 - side) as Side].field.filter((mon): mon is FieldMon => Boolean(mon && mon.hp > 0 && mon.abroad === undefined && mon.uid !== caster)).map((mon) => mon.uid);
+  return state.players[(1 - side) as Side].field.filter((mon): mon is FieldMon => Boolean(mon && mon.hp > 0 && mon.abroad === undefined && mon.uid !== caster && !godOn(mon))).map((mon) => mon.uid);
 }
 
 /** The monster throwing the pending hit (skill or plain attack). */
@@ -11975,6 +12276,8 @@ function swapToken(player: Player, token: string): { kind: "field"; uid: string 
 function canBring(player: Player, held: PileMon) {
   const card = monsterCard(held.id);
   if (!card || card.stars === 0) return false;
+  // Quái 7–8 sao không lên sân bằng Hoán đổi (chủ game 15/12).
+  if (topStar(held.id)) return false;
   if (held.id === DEMON || held.id === GUARD_KNIGHT || held.pactCut) return player.stars >= pileStars(held);
   return player.stars >= card.stars;
 }
@@ -13663,8 +13966,9 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
   if (mon?.cardId === "sat-nhan-bat-giu") return castSeize(state, side, mon, targetUid);
   if (mon?.cage) return note(state, "Đang bị khoá cứng.");
   if (disarmed(mon) && !mon!.disarm!.launch) return note(state, `${cardOf(mon!).name} đang bị vô hiệu hoá, không dùng được kỹ năng.`);
-  if (!mon || stuck(mon) || hexLocked(mon) || (mon.dim && !(mon.cardId === "ken-ngai" && skillIndex === 1) && !(mon.cardId === PERFECT && (skillIndex === 0 || skillIndex === 2))) || (mon.path ?? 0) > 0) return state;
+  if (!mon || stuck(mon) || hexLocked(mon) || (mon.dim && !(mon.cardId === "ken-ngai" && skillIndex === 1) && !(mon.cardId === PERFECT && (skillIndex === 0 || skillIndex === 2)) && !(mon.cardId === RA && skillIndex !== RA_BLAZE_SKILL)) || (mon.path ?? 0) > 0) return state;
   if (mon.cardId === EGG) return castRebirth(state, side, mon, extra);
+  if (mon.cardId === RA) return castRa(state, side, mon, skillIndex, targetUid);
   if (mon.cardId === OBELISK) return castGod(state, side, mon, skillIndex, extra);
   if (mon.cardId === ROBOT) return skillIndex === 1 ? dockCore(state, uid, targetUid) : state;
   if (mon.cardId === WOLF) return skillIndex === WOLF_CALL ? castHowl(state, side, mon) : state;
@@ -14163,7 +14467,7 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
         if (unit.uid === uid) return { ...unit, dim: true };
         return timeWave(unit, false);
       });
-      const foeField = state.players[foe].field.map((unit) => (unit ? timeWave(unit, true) : unit));
+      const foeField = state.players[foe].field.map((unit) => (unit ? timeWave(unit, true) ?? (godOn(unit) ? unit : null) : unit));
       let next = pingStars(patch(state, side, { ...paid, field: yourField }), side, before, paid.stars);
       next = patch(next, foe, dropDead({ ...next.players[foe], field: foeField }));
       next = patch(next, side, dropDead(next.players[side]));
@@ -14176,6 +14480,8 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
       for (const unit of state.players[foe].field) {
         if (!unit || unit.hp <= 0) continue;
         const after = timeWave(unit, true);
+        // Ảo thần (chủ game 15/12): Lão hoá cường hoá không tiêu diệt được.
+        if (!after && godOn(unit)) continue;
         if (!after) killed.push(cardOf(unit).name);
         else if (evolved(unit, after)) foeBorn.push(`- Lão hoá tiến hoá ${cardOf(unit).name} thành ${cardOf(after).name}`);
         else foeBuff.push(cardOf(unit).name);
@@ -14222,6 +14528,7 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
         const boosted = buffMon(target);
         return put(boosted, `${name} cường hoá ${cardOf(boosted).name}, tăng 35% chỉ số.`, "heal");
       }
+      if (enemy && godOn(enemy)) return note(state, `${name} cường hoá. Ảo thần: ${cardOf(enemy).name} không bị tiêu diệt.`, "spell");
       if (enemy) return put(null, `${name} cường hoá và tiêu diệt ${cardOf(enemy).name}.`, "spell");
       return note(patch(state, side, { ...you, field: yourBase }), `${name} không có tác dụng lên ${cardOf(target).name}.`);
     }
@@ -15752,7 +16059,7 @@ function finishRound(state: Duel): Duel {
   if (next === from || (next.turn === from.turn && next.winner === from.winner && next.step === from.step)) {
     return next === from ? state : { ...next, turn: state.turn };
   }
-  const opened: Duel = godCleanse(envMuteTick(fuseRestTick(lurkTick(rearmAll({ ...next, round: (1 - owner) as Side, skipped: [false, false], counterAsk: null, struck: undefined })), (1 - owner) as Side)));
+  const opened: Duel = godCleanse(godWash(envMuteTick(fuseRestTick(lurkTick(rearmAll({ ...next, round: (1 - owner) as Side, skipped: [false, false], counterAsk: null, struck: undefined })), (1 - owner) as Side))));
   const marked = traced(state, opened, { kind: "end-turn", actor: state.turn, ok: true, cardId: null, target: null, end: null });
   return askTrim(flushVirus(withResults(state, marked, { blocked: false, reflect: false, turn: true })));
 }
@@ -16324,7 +16631,7 @@ export function aiAnswerAsk(state: Duel): Duel | null {
   if (state.dragonAsk?.[0]?.side === 1) return withLive(answerDragon(state, aiDragonPick(state, state.dragonAsk[0])));
   if (state.rescueAsk?.[0]?.side === 1) return withLive(answerRescue(state, aiRescuePick(state, state.rescueAsk[0])));
   if (state.hauntAsk?.[0]?.side === 1) return withLive(answerHaunt(state, aiHauntPick(state, state.hauntAsk[0])));
-  if (state.borrowAsk?.side === 1) return withLive(answerBorrow(state, aiBorrowPick(state.borrowAsk.picks)));
+  if (state.borrowAsk?.side === 1) return withLive(answerBorrow(state, aiBorrowPick(state.borrowAsk.picks.filter((id) => !isGodId(id) || (monsterCard(id)?.hp ?? 0) + state.borrowAsk!.hp > 0))));
   if (state.hexAsk?.side === 1) return withLive(answerHex(state, aiHexPick(state.hexAsk.picks)));
   // Hắc thuật sư tập sự (chủ game 14/12): máy chưa biết chọn, tạm chọn ngẫu nhiên.
   if (state.tutorAsk?.side === 1) return withLive(answerNightTutor(state, null));
@@ -16832,7 +17139,7 @@ export function mindPicks(state: Duel, side: Side, tolled = false): string[] {
   const foe = (1 - side) as Side;
   const player = state.players[side];
   return state.players[foe].field.flatMap((mon, slot) => {
-    if (!mon || mon.hp <= 0 || mon.cardId === "mu" || mon.capped || mon.lurk || mon.abroad !== undefined || mon.mind) return [];
+    if (!mon || mon.hp <= 0 || mon.cardId === "mu" || mon.capped || mon.lurk || mon.abroad !== undefined || mon.mind || godOn(mon)) return [];
     if (mindRoom(state, side, slot) === null) return [];
     if (playBill(mindCost(mindStars(mon)), tolled, player.orb, player.flask)) return [];
     return [mon.uid];
@@ -17693,8 +18000,9 @@ function slay(state: Duel, uid: string, line: string): Duel {
   const where = ownerSide(state, uid);
   if (where === null) return state;
   const owner = state.players[where];
-  const god = owner.field.find((mon) => mon?.uid === uid) ?? null;
-  if (godOn(god)) return note(state, `Ảo thần: ${cardOf(god!).name} miễn nhiễm đòn tiêu diệt.`, "spell");
+  const target = owner.field.find((mon) => mon?.uid === uid) ?? null;
+  // Ảo thần (chủ game 15/12): mọi đòn tiêu diệt vô hiệu.
+  if (godOn(target)) return note(state, `Ảo thần: ${cardOf(target!).name} miễn nhiễm đòn tiêu diệt.`, "spell");
   const field = owner.field.map((mon) => (mon?.uid === uid ? { ...mon, hp: 0 } : mon)) as Player["field"];
   return note(patch(state, where, dropDead({ ...owner, field })), line, "spell");
 }
@@ -17878,7 +18186,7 @@ const FOG_PICKS = 2;
 
 /** Chỉ số các lá trong bộ quái đổi được với `ally` đứng ở ô `slot`. */
 function fogDeck(player: Player, ally: FieldMon, slot: number): number[] {
-  return player.monsterDeck.flatMap((pile, index) => (Math.abs(pile.hp - ally.hp) <= FOG_GAP && !guardBarred(pile.id, slot) ? [index] : []));
+  return player.monsterDeck.flatMap((pile, index) => (Math.abs(pile.hp - ally.hp) <= FOG_GAP && !guardBarred(pile.id, slot) && !topStar(pile.id) ? [index] : []));
 }
 
 /** Quái đồng minh Phủ sương mù đổi được: không phải chính Vua sương mù, là lá thật trong bộ (không token, bản sao), thuộc
@@ -18391,7 +18699,7 @@ export function windCost(): number {
 
 /** Quái đối thủ Nổi gió thổi được: còn sống, thuộc chính phe đó (không phải quái đang ở nhờ sân bên kia hay bị Tẩy não). */
 export function windTargets(state: Duel, side: Side): string[] {
-  return state.players[(1 - side) as Side].field.flatMap((unit) => (unit && unit.hp > 0 && unit.abroad === undefined && !unit.mind ? [unit.uid] : []));
+  return state.players[(1 - side) as Side].field.flatMap((unit) => (unit && unit.hp > 0 && unit.abroad === undefined && !unit.mind && !godOn(unit) ? [unit.uid] : []));
 }
 
 /**
@@ -19263,19 +19571,22 @@ const REVIVE_SLOW = 3;
 
 /** Một quái trong mộ: `from` = mộ của phe nào. */
 export type ReviveChoice = { from: Side; cardId: string };
-export type RevivePick = ReviveChoice & { slot: Slot | null };
+/** `feed`: vật tế khi hồi sinh quái có Ảo thần (Ra, chủ game 15/12): uid quái đồng minh hoặc `FACE_FEED`. */
+export type RevivePick = ReviveChoice & { slot: Slot | null; feed?: string[] };
 
 export function reviveCode(pick: RevivePick): string {
-  return `${pick.from}|${pick.cardId}|${pick.slot ?? ""}`;
+  const feed = pick.feed?.length ? `|${pick.feed.join(",")}` : "";
+  return `${pick.from}|${pick.cardId}|${pick.slot ?? ""}${feed}`;
 }
 
 function reviveParse(code: string | null | undefined): RevivePick | null {
   if (!code) return null;
-  const [from, cardId, slot] = code.split("|");
+  const [from, cardId, slot, feed] = code.split("|");
   if ((from !== "0" && from !== "1") || !cardId || !monsterCard(cardId)) return null;
   const at = slot === "" || slot == null ? null : Number(slot);
   if (at !== null && !ALL_SLOTS.includes(at as Slot)) return null;
-  return { from: Number(from) as Side, cardId, slot: at as Slot | null };
+  const tokens = feed ? [...new Set(feed.split(",").filter(Boolean))] : [];
+  return { from: Number(from) as Side, cardId, slot: at as Slot | null, ...(tokens.length ? { feed: tokens } : {}) };
 }
 
 /** Quái đã chết trong mộ cả 2 phe (mỗi lá một dòng mỗi phe). Phản ứng thì bỏ lá đứng yên (không chặn đòn được). */
@@ -19344,17 +19655,25 @@ function reviveRise(state: Duel, side: Side, pick: RevivePick, turns: number, fr
   const free = reviveSlots(state, side, pick.cardId, front);
   const slot = pick.slot !== null && free.includes(pick.slot) ? pick.slot : free[0];
   if (slot === undefined) return { state, uid: null, line: "Hồi sinh quái thú: không còn ô trống." };
+  // Ra (chủ game 15/12): hồi sinh cũng phải chọn vật tế (không cần đủ 4, máu phải > 0); mọi phép hồi sinh chỉ giữ quái có
+  // Ảo thần sống lại 1 lượt.
+  const god = isGodId(pick.cardId);
+  const feed = god ? (pick.feed ?? []).filter((token) => raFeeds(state, side).includes(token)) : [];
+  const gain = god ? raGain(state, side, feed) : null;
+  const mon: FieldMon = gain ? raLift({ ...place(state, side, pick.cardId), revive: 1 }, gain) : { ...place(state, side, pick.cardId), revive: turns };
+  if (god && mon.hp <= 0) return { state, uid: null, line: `Hồi sinh quái thú: ${card.name} không đủ vật tế để sống lại.` };
   let next = pick.from === side ? state : patch(state, pick.from, fromPlayer);
   let player = pick.from === side ? fromPlayer : next.players[side];
-  const mon: FieldMon = { ...place(next, side, pick.cardId), revive: turns };
-  const field = [...player.field] as Player["field"];
+  const fedMons = feed.filter((token) => token !== FACE_FEED);
+  const field = player.field.map((unit) => (unit && fedMons.includes(unit.uid) ? null : unit)) as Player["field"];
   field[slot] = mon;
-  player = { ...player, field };
+  player = { ...player, field, hp: gain?.lost ? player.hp - gain.lost : player.hp };
   const harp = harpSummoned(player, pick.cardId);
   player = harp.player;
   next = patch({ ...next, seq: next.seq + 1 }, side, player);
   const whose = pick.from === side ? "" : ` của ${sideName(pick.from)}`;
-  return { state: askSangan(next, side, mon), uid: mon.uid, line: `Hồi sinh quái thú: ${card.name}${whose} sống lại, tồn tại tối đa ${turns} lượt.${harp.line}` };
+  const fedLine = feed.length ? ` Vật tế: ${[...fedMons.map((uid) => feedName(state.players[side].field.find((unit) => unit?.uid === uid)!)), ...(gain?.lost ? [`${gain.lost} máu người chơi`] : [])].join(", ")}.` : "";
+  return { state: askSangan(next, side, mon), uid: mon.uid, line: `Hồi sinh quái thú: ${card.name}${whose} sống lại, tồn tại tối đa ${mon.revive ?? turns} lượt.${fedLine}${harp.line}` };
 }
 
 /** Chuỗi nổ với Hồi sinh quái thú đang chờ: quái lên sân rồi lao ra chặn đòn đang chờ (thay mục tiêu của đòn). */
@@ -19415,6 +19734,11 @@ function castRevive(state: Duel, side: Side, handIndex: number, code: string | n
   const room = reviveSlots(state, side, pick.cardId, respond);
   if (room.length === 0) return note(state, respond ? "Không còn ô trống ở hàng trước." : "Không còn ô trống.");
   if (pick.slot !== null && !room.includes(pick.slot)) return note(state, "Ô này không đặt được.");
+  if (isGodId(pick.cardId)) {
+    const legal = raFeeds(state, side);
+    if (!(pick.feed ?? []).every((token) => legal.includes(token))) return note(state, "Vật tế không hợp lệ.");
+    if (raPreviewHp(state, side, pick.feed ?? []) <= 0) return note(state, `Máu của ${monsterCard(pick.cardId)!.name} phải lớn hơn 0: hãy chọn thêm vật tế.`);
+  }
   const before = player.stars;
   const tolled = Boolean(player.tolls?.[handIndex]);
   const bill = playBill(card.gems, tolled, player.orb, player.flask);
@@ -21122,7 +21446,11 @@ function settleBorrowWall(before: Duel, after: Duel): Duel {
 }
 
 /** Trả lời Mượn xác hoàn hồn: `cardId` là quái chọn trong mộ; null là không dùng. */
-export function answerBorrow(state: Duel, cardId: string | null): Duel {
+export function borrowPreviewHp(state: Duel, side: Side, borrowed: number, tokens: readonly string[]): number {
+  return (monsterCard(RA)?.hp ?? 0) + borrowed + raGain(state, side, tokens).hp;
+}
+
+export function answerBorrow(state: Duel, cardId: string | null, feedTokens: readonly string[] = []): Duel {
   const ask = state.borrowAsk;
   if (!ask) return state;
   const cleared: Duel = { ...state, borrowAsk: null };
@@ -21133,6 +21461,11 @@ export function answerBorrow(state: Duel, cardId: string | null): Duel {
   const card2 = monsterCard(cardId);
   if (at < 0 || !card2 || !ask.picks.includes(cardId) || graveCount(player, cardId) <= 0) return payYield(note(cleared, "Mượn xác hoàn hồn: quái đó không còn trong mộ.", "info"));
   if (player.field[ask.slot] || (player.locked?.[ask.slot] ?? 0) > 0) return payYield(note(cleared, "Mượn xác hoàn hồn: ô đó không còn trống.", "info"));
+  // Ra (chủ game 15/12): vẫn là hồi sinh, máu = máu gốc của Ra + máu mượn + phần nhận từ vật tế; phải chọn vật tế trước, máu > 0, sống 1 lượt.
+  const god = isGodId(cardId);
+  const feed = god ? [...new Set(feedTokens)].filter((token) => raFeeds(cleared, ask.side).includes(token)) : [];
+  const gain = god ? raGain(cleared, ask.side, feed) : null;
+  if (god && borrowPreviewHp(cleared, ask.side, ask.hp, feed) <= 0) return payYield(note(cleared, `Mượn xác hoàn hồn: ${card2.name} không đủ máu để sống lại, hãy chọn thêm vật tế.`, "info"));
   const tolled = Boolean(player.tolls?.[at]);
   if (playBill(card.gems, tolled, player.orb, player.flask)) return payYield(note(cleared, "Mượn xác hoàn hồn: không đủ mana.", "info"));
   const paid = payPlayed(player, card.gems, tolled);
@@ -21140,13 +21473,20 @@ export function answerBorrow(state: Duel, cardId: string | null): Duel {
   const before = player.stars;
   const dropped = takeFromGrave(dropHandCard(paid, at), cardId)!;
   const base = place(cleared, ask.side, cardId);
-  const mon: FieldMon = { ...base, hp: ask.hp, maxHp: ask.hp, hollow: true };
-  const field = [...dropped.field] as Player["field"];
+  const hp = god ? base.hp + ask.hp : ask.hp;
+  const mon: FieldMon = god
+    ? { ...raLift({ ...base, hp, maxHp: hp }, gain!), hollow: true, revive: 1 }
+    : { ...base, hp: ask.hp, maxHp: ask.hp, hollow: true };
+  const fedMons = feed.filter((token) => token !== FACE_FEED);
+  const freed = fedMons.map((uid) => dropped.field.findIndex((unit) => unit?.uid === uid)).filter((index) => index >= 0) as Slot[];
+  const field = dropped.field.map((unit) => (unit && fedMons.includes(unit.uid) ? null : unit)) as Player["field"];
   field[ask.slot] = mon;
-  const you: Player = { ...dropped, field, borrowWall: mon.uid };
-  const next = pingStars(patch({ ...cleared, seq: cleared.seq + 1 }, ask.side, you), ask.side, before, you.stars);
+  const you: Player = { ...dropped, field, borrowWall: mon.uid, hp: gain?.lost ? dropped.hp - gain.lost : dropped.hp };
+  const seq = cleared.seq + 1;
+  const next = pingStars(patch(freed.length ? { ...cleared, seq, ashes: { side: ask.side, slots: freed, seq } } : { ...cleared, seq }, ask.side, you), ask.side, before, you.stars);
   const dead = monsterCard(ask.dead)?.name ?? "đồng minh";
-  return payYield(note(next, `Mượn xác hoàn hồn: mượn ${ask.hp} máu của ${dead}, ${card2.name} trở về từ mộ, không có sức phòng ngự.`, "spell"));
+  const fedLine = feed.length ? ` Vật tế: ${[...fedMons.map((uid) => feedName(cleared.players[ask.side].field.find((unit) => unit?.uid === uid)!)), ...(gain?.lost ? [`${gain.lost} máu người chơi`] : [])].join(", ")}.` : "";
+  return payYield(note(next, `Mượn xác hoàn hồn: mượn ${ask.hp} máu của ${dead}, ${card2.name} trở về từ mộ, không có sức phòng ngự${god ? ", sống lại 1 lượt" : ""}.${fedLine}`, "spell"));
 }
 
 /** Máy luôn dùng Mượn xác hoàn hồn: lấy quái mạnh nhất trong mộ (nhiều sao, rồi công). */
