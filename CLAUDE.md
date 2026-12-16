@@ -32,3 +32,6 @@ Chủ game không nhớ nổi thao tác bật skill. Skill có sẵn trong `.cla
 
 ## LUẬT LÀ BẤT BIẾN (chủ game 11/12)
 Luật đã ghi (tốc độ phép, cơ chế chung trong `docs/luat-la-bai.md`, `AGENTS.project.md`, chữ chủ game) là bất biến. KHÔNG BAO GIỜ tự ý đổi hay "mượn" cách chạy của lá khác cho tiện/cho khớp (ví dụ đã sai: Vó ngựa siêu tốc chép kiểu Tấn công thần tốc nên mở hàng chờ, trái luật siêu tốc nổ ngay). Thấy lệch luật thì làm đúng luật; chưa rõ thì hỏi.
+
+## TÁC NHÂN OPUS: ĐẶT ĐÚNG NỖ LỰC (chủ game 16/12)
+Mở tác nhân (Agent) chạy Opus thì LUÔN đặt `effort` đúng mức đã chốt (luật `duel.ts` = `high`), không để mặc định. Chủ game đã dặn cố định, không hỏi lại. Báo rõ mô hình + nỗ lực đã đặt.
