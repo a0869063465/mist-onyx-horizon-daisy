@@ -563,6 +563,16 @@ function parseOptions(value: unknown): LookOption[] | null {
   return options;
 }
 
+/** Giữ các trường phụ (vòng, token, hàng chờ, skill thứ mấy) khi đọc lại; trước đây bị vứt nên máy không nối được chuỗi nước. */
+function extras(row: Partial<MatchEvent>): Partial<MatchEvent> {
+  const out: Partial<MatchEvent> = {};
+  if (typeof row.clock === "number" && Number.isFinite(row.clock)) out.clock = row.clock;
+  if (row.token === 0 || row.token === 1) out.token = row.token;
+  if (typeof row.wait === "boolean") out.wait = row.wait;
+  if (typeof row.skill === "number" && Number.isInteger(row.skill)) out.skill = row.skill;
+  return out;
+}
+
 function parseEvent(value: unknown): MatchEvent | null {
   if (!value || typeof value !== "object") return null;
   const row = value as Partial<MatchEvent>;
@@ -597,6 +607,7 @@ function parseEvent(value: unknown): MatchEvent | null {
       cause: row.cause ?? null,
       auto: row.auto ?? false,
       hit,
+      ...extras(row),
     };
   }
   return {
@@ -614,6 +625,7 @@ function parseEvent(value: unknown): MatchEvent | null {
     cause: row.cause ?? null,
     auto: row.auto ?? false,
     hit,
+    ...extras(row),
     ...(look ? { look } : {}),
   };
 }
