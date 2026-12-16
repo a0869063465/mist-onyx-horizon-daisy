@@ -107,9 +107,9 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "nu-phu-thuy-bong-dem": ["Mỗi lượt của bạn, trả 1 mana để chọn 1 trong 3 lá phép hắc thuật lấy lên tay", "Cứ 3 lần đồng minh kích hoạt skill, khắc ấn chú hắc thuật lên kẻ địch mạnh nhất", "Quả cầu bóng đêm gây 3 sát thương phép lên 1 kẻ địch, người chơi chịu 50% sát thương quái thú gánh", "Khi có Phù Thuỷ Áo Đen trên sân, bắt chước hành động của ông ấy"],
   "ac-quy-gilfer": ["Khi bị tiêu diệt, chọn 1 kẻ địch và {act|ám} vĩnh viễn kẻ đó", "Cuối mỗi lượt, giảm thêm 1 sát thương do kẻ bị ám gây ra", "Nếu ở lượt của đối thủ mà kẻ bị ám không gây được bất kỳ sát thương nào, nó bị {blood|tiêu diệt}"],
   // Cự thần binh Obelisk: Claude viết, CHỜ chủ game duyệt (15/12).
-  "cu-than-binh-obelisk": ["Cần hiến tế 4 quái thú để triệu hồi, phép sát thương và mọi đòn tiêu diệt vô hiệu trước ta", "Hiến tế quái thú để nạp Cú đấm hủy diệt hoặc Nguồn năng lượng cho đòn đánh tay kế"],
+  "cu-than-binh-obelisk": ["Cần hiến tế 4 quái thú để triệu hồi", "Sát thương trực tiếp từ phép, hiệu ứng trục xuất và vô hiệu của đối thủ không có tác dụng với ta", "Phép hồi sinh chỉ giữ ta sống lại trong 1 lượt", "Hiến tế quái thú để nạp Cú đấm hủy diệt hoặc Nguồn năng lượng cho đòn đánh tay kế"],
   // Claude viết, CHỜ chủ game duyệt (15/12).
-  "duc-than-long-ra": ["Hiến tế 4 quái thú để triệu hồi, nhận 50% chỉ số của chúng", "Miễn nhiễm phép sát thương, mọi đòn tiêu diệt và hiệu ứng đẩy ta rời sân của đối thủ", "Tiêu hao 4 mana, tiêu diệt toàn bộ quái thú địch"],
+  "duc-than-long-ra": ["Hiến tế 4 quái thú để triệu hồi, nhận 50% chỉ số của chúng", "Sát thương trực tiếp từ phép, hiệu ứng trục xuất và vô hiệu của đối thủ không có tác dụng với ta", "Phép hồi sinh chỉ giữ ta sống lại trong 1 lượt", "Tiêu hao 4 mana, tiêu diệt toàn bộ quái thú địch"],
   "kiem-si-diet-rong": ["Mỗi lần ra đòn, hồi 3 máu và +4 công cho đòn đó", "Gặp rồng thì nhân đôi hiệu ứng Rút kiếm, rồng tấn công ta thì ta Trả đòn trước"],
   // Claude viết, CHỜ chủ game duyệt (14/12).
   "ve-binh-khien-lon": ["{act|Che chắn} cho đồng đội tối đa 2 lần mỗi lượt, mỗi lần mất 2 {sheet-guard|phòng ngự}"],
@@ -117,7 +117,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "chien-binh-nam-cham-beta": ["{act|Đẩy} chiến binh nam châm khác loại; rời sân thì {act|tạo} Alpha hoặc Gramma vào bộ bài; Điện lưu tăng công"],
   "chien-binh-nam-cham-gramma": ["{act|Đảo cực} Hút hoặc Đẩy khi triệu hồi, {act|Kích điện} kích lại Khi triệu hồi của 1 nam châm đồng minh; Điện lưu tăng phép"],
   "slime-hoi-sinh": ["{act|Tự chặn thay} cho mọi mục tiêu, {act|hồi sinh} khi chết, trả mana duy trì mỗi đầu lượt"],
-  "than-rong-bau-troi-osiris": ["Chỉ triệu hồi được bằng hiến tế đủ 4 quái", "Phép sát thương và đòn tiêu diệt của đối thủ vô hiệu trước nó", "Quái đối thủ vừa triệu hồi bị phong ấn rồi nổ 5 sát thương chuẩn cuối lượt", "Gây sát thương chuẩn bằng công lên 1 quái địch hoặc người chơi đối thủ"], // Claude viết 15/12, chờ duyệt.
+  "than-rong-bau-troi-osiris": ["Chỉ triệu hồi được bằng hiến tế đủ 4 quái", "Sát thương trực tiếp từ phép, hiệu ứng trục xuất và vô hiệu của đối thủ không có tác dụng với nó", "Phép hồi sinh chỉ giữ nó sống lại trong 1 lượt", "Quái đối thủ vừa triệu hồi bị phong ấn rồi nổ 5 sát thương chuẩn cuối lượt", "Gây sát thương chuẩn bằng công lên 1 quái địch hoặc người chơi đối thủ"], // Claude viết 15/12, chờ duyệt.
   "vua-huyen-thu-gazelle": ["Bị nhắm gây sát thương thì tốn 1 mana {act|dịch chuyển né đòn}, rồi {act|ra đòn} lên quái địch mạnh nhất"],
   "phu-thuy-ti-hon": ["{act|Gây} sát thương phép lên {foe|kẻ địch} hoặc người chơi"],
   "sau-non": ["{act|Hoá kén} và {act|tiến hoá} thành Ngài"],
