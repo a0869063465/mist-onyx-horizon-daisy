@@ -16711,3 +16711,6 @@ html[data-flatfx] .star-blast { mix-blend-mode: screen; }
 b.ink-god-ra { color: #ffd43b; }
 b.ink-god-obelisk { color: #4a8dff; }
 b.ink-god-osiris { color: #ff3b3b; }
+.socket.is-name.is-god-ra, .msheet-name.is-god-ra, b.ink-t-god-ra { color: #ffd43b; }
+.socket.is-name.is-god-obelisk, .msheet-name.is-god-obelisk, b.ink-t-god-obelisk { color: #4a8dff; }
+.socket.is-name.is-god-osiris, .msheet-name.is-god-osiris, b.ink-t-god-osiris { color: #ff3b3b; }

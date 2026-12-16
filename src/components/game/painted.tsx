@@ -4,6 +4,7 @@ import { parseCopy } from "@/lib/copy-mark";
 import { FUSIONS } from "@/lib/fusion";
 import { tr, useLang } from "@/lib/i18n";
 import { addRoleInk } from "@/components/game/role-ink";
+import { GOD_NAMES } from "@/lib/god-names";
 import { addSheetInk } from "@/components/game/sheet-ink";
 
 type Ink = "mon" | "spell" | "skill" | "atk" | "star1" | "star2" | "star3" | "star4" | "hide" | "sys" | "tru" | "phys" | "ward" | "fuse" | "mana" | "mag" | "god-ra" | "god-obelisk" | "god-osiris";
@@ -23,12 +24,6 @@ const LABEL_INKS = new Set([
   "god-ra", "god-obelisk", "god-osiris", "turn", "def", "mdef", "hp", "evo", "blood", "clean", "mute", "act", "ally", "place", "foe", "env", "skname",
 ]);
 
-/** Ba Ảo thần (chủ game 16/12): tên hiển thị riêng, in hoa chữ cuối, mỗi vị một màu chủ đề thay cho màu cam của quái. Tên trong catalog giữ nguyên. */
-const GOD_NAMES: Record<string, { show: string; ink: Ink }> = {
-  "Dực Thần Long Ra": { show: "Dực Thần Long RA", ink: "god-ra" },
-  "Cự thần binh Obelisk": { show: "Cự Thần Binh OBELISK", ink: "god-obelisk" },
-  "Thân rồng bầu trời Osiris": { show: "Thân Rồng Bầu Trời OSIRIS", ink: "god-osiris" },
-};
 
 const NOTICE_RULES: Array<{ text: string; ink: Ink }> = [];
 for (const card of MONSTERS) NOTICE_RULES.push({ text: card.name, ink: GOD_NAMES[card.name]?.ink ?? monsterInk(card) });

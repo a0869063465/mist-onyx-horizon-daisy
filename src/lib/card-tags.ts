@@ -494,7 +494,7 @@ export function taggedSpell(spellName: string): TaggedSkill | null {
 export function taggedParts(line: string): Array<{ text: string; ink?: string }> {
   const out: Array<{ text: string; ink?: string }> = [];
   let last = 0;
-  for (const hit of line.matchAll(/\{([a-z0-9]+)\|([^}]*)\}/g)) {
+  for (const hit of line.matchAll(/\{([a-z0-9-]+)\|([^}]*)\}/g)) {
     const at = hit.index ?? 0;
     if (at > last) out.push({ text: line.slice(last, at) });
     out.push({ text: hit[2] ?? "", ink: hit[1] });

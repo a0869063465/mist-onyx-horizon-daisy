@@ -1047,7 +1047,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
   },
   "Cú đấm hủy diệt của thần": {
    "lines": [
-    "{act|Hiến tế} {ally|1 quái thú} và {mana|1 mana}, đòn kế chắc chắn {act|xuyên chặn}, {mon|Obelisk} tung ra cú đấm {atk|bạo kích} với {tru|sát thương chuẩn} bằng {turn|200% công}."
+    "{act|Hiến tế} {ally|1 quái thú} và {mana|1 mana}, đòn kế chắc chắn {act|xuyên chặn}, {god-obelisk|OBELISK} tung ra cú đấm {atk|bạo kích} với {tru|sát thương chuẩn} bằng {turn|200% công}."
    ]
   },
   "Nguồn năng lượng linh hồn tối đa": {
