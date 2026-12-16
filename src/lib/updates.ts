@@ -1460,6 +1460,7 @@ export const PENDING_NOTES: string[] = [
   "Lá phép mới Mượn xác hoàn hồn: khi 1 đồng minh hy sinh, mượn máu cơ bản của nó để đưa 1 quái thú khác từ mộ trở về, không có phòng ngự; lá án ngữ như tường thành, bị phá thì quái đó cũng chết.",
   "Thêm 3 quái thú 2 sao: Chiến binh nam châm Alpha, Chiến binh nam châm Beta và Chiến binh nam châm Gramma. Triệu hồi chúng để Hút, Đẩy và tích stack Điện lưu.",
   "Mộ có chiến binh nam châm thì xuất hiện môi trường Từ trường: mỗi lượt chung tốn 1 mana để Hút 1 chiến binh nam châm từ mộ lên tay, dùng được cả lượt đối thủ khi tới lượt đáp.",
+  "Màn kết thúc trận không còn nút Sao chép lịch sử trận. Nút này vẫn có trong menu giữa trận.",
 ];
 
 function remarkOf(notes: string[]) {
