@@ -112,44 +112,50 @@ test("Chết mà chưa tích được công (thủ 0): không ra đòn cuối", 
   assert.doesNotMatch(n.log.join(" "), /Cuồng nộ/);
 });
 
-// Chimera (chủ game 15/12, Hỗn thú đổi 16/12): công 0, Cuồng nộ như Berfomet + Hỗn thú (phát động tấn công thì
-// phòng ngự về 0, 50% tổng thủ + thủ phép còn lại vào công; đòn gây mỗi loại vật lý, phép, chuẩn bằng 50% công).
+// Chimera (chủ game 15/12, Hỗn thú đổi lần 2 ngày 16/12): công 0, Cuồng nộ như Berfomet + Hỗn thú (phát động tấn công
+// thì phòng ngự về 0; đòn = 1/2 thủ vật lý + 1/2 thủ phép phép + công hiện có chuẩn).
 const CH = "chimera";
 const wake = (s) => ({ ...s, players: s.players.map((p) => ({ ...p, field: p.field.map((m) => (m ? { ...m, dim: false, used: false } : m)) })) });
-test("Chimera: ví dụ chủ game, bị 3 vật lý + 3 phép rồi đánh: công 7, mỗi loại 4, tổng 12", () => {
-  const c = mon("c", CH, { wrath: { p: 3, s: 3 } });
+test("Chimera: ví dụ chủ game, bị 4 vật lý rồi đánh: 0 vật lý + 2 phép + 4 chuẩn", () => {
+  const c = mon("c", CH, { wrath: { p: 4, s: 0 } });
   let st = D.visibleStats(c, [c]);
-  assert.equal(st.atk, 6);
-  assert.equal(st.def, 1);
-  assert.equal(st.mdef, 1);
+  assert.equal(st.atk, 4);
+  assert.equal(st.def, 0);
+  assert.equal(st.mdef, 4);
   const n = fight(board([[0, c]], [[0, brute("x", 0)]]), "c", "x");
-  assert.equal(find(n, "x").hp, 20 - 12, n.log.slice(-3).join(" | "));
-  assert.match(n.log.join(" "), /Hỗn thú: Chimera gây 4 sát thương vật lý, 4 sát thương phép và 4 sát thương chuẩn/);
+  assert.equal(find(n, "x").hp, 20 - 6, n.log.slice(-3).join(" | "));
+  assert.match(n.log.join(" "), /Hỗn thú: Chimera gây 0 sát thương vật lý, 2 sát thương phép và 4 sát thương chuẩn/);
   st = stats(n, "c");
   assert.equal(st.atk, 0);
   assert.equal(st.def, 4);
   assert.equal(st.mdef, 4);
 });
 
-test("Chimera: phát động tấn công thì phòng ngự về 0 ngay, công 4", () => {
+test("Chimera: bị 3 vật lý + 3 phép rồi đánh: 1 vật lý + 1 phép + 6 chuẩn", () => {
+  const c = mon("c", CH, { wrath: { p: 3, s: 3 } });
+  const n = fight(board([[0, c]], [[0, brute("x", 0)]]), "c", "x");
+  assert.equal(find(n, "x").hp, 20 - 8, n.log.slice(-3).join(" | "));
+});
+
+test("Chimera: phát động tấn công thì phòng ngự về 0 ngay", () => {
   const n = D.attackMonster(board([[0, mon("c", CH)]], [[0, brute("x", 0)]]), "c", "x");
   assert.equal(n.pending?.kind, "melee");
   const st = stats(n, "c");
   assert.equal(st.def, 0);
   assert.equal(st.mdef, 0);
-  assert.equal(st.atk, 4);
+  assert.equal(st.atk, 0);
 });
 
-test("Chimera: thủ và thủ phép của mục tiêu chặn phần vật lý và phần phép, phần chuẩn ăn thẳng", () => {
+test("Chimera: thủ và thủ phép của mục tiêu chặn phần vật lý và phần phép", () => {
   const n = fight(board([[0, mon("c", CH)]], [[0, brute("x", 0, { def: 1, mdef: 1 })]]), "c", "x");
-  // công 4, mỗi phần 2: vật lý 2-1, phép 2-1, chuẩn 2.
-  assert.equal(find(n, "x").hp, 20 - 4, n.log.slice(-3).join(" | "));
+  // vật lý 2-1, phép 2-1, chuẩn 0.
+  assert.equal(find(n, "x").hp, 20 - 2, n.log.slice(-3).join(" | "));
 });
 
 test("Chimera: Trả đòn đến sau khi phòng ngự đã về lại", () => {
   const s0 = board([[0, mon("c", CH)]], [[0, brute("x", 1)]]);
   const n = fight({ ...s0, players: s0.players.map((p) => ({ ...p, orb: 5 })) }, "c", "x", "pick");
-  assert.equal(find(n, "x").hp, 20 - 6, n.log.slice(-3).join(" | "));
+  assert.equal(find(n, "x").hp, 20 - 4, n.log.slice(-3).join(" | "));
   assert.equal(find(n, "c").hp, 6, "phòng ngự đã về 4, chặn hết 1");
   const st = stats(n, "c");
   assert.equal(st.atk, 1);
@@ -157,15 +163,15 @@ test("Chimera: Trả đòn đến sau khi phòng ngự đã về lại", () => {
   assert.equal(st.mdef, 4);
 });
 
-test("Chimera: không đánh trả, Cuồng nộ tích công rồi Hỗn thú cộng thêm", () => {
+test("Chimera: không đánh trả, Cuồng nộ tích công thành phần chuẩn", () => {
   const s = fight(board([[0, brute("a", 2)]], [[0, mon("c", CH)]]), "a", "c");
   assert.equal(find(s, "a").hp, 20, "không đánh trả");
   let st = stats(s, "c");
   assert.equal(st.def, 2);
   assert.equal(st.atk, 2);
   const t = fight({ ...wake(s), turn: 1, round: 1, step: "main", pending: null, hold: null }, "c", "a");
-  // công 0 + Cuồng nộ 2 + Hỗn thú round((2 + 4) / 2) = 3 → 5; mỗi phần round(2,5) = 3, tổng 9.
-  assert.equal(find(t, "a").hp, 20 - 9, t.log.slice(-3).join(" | "));
+  // 1/2 thủ 2 = 1 vật lý, 1/2 thủ phép 4 = 2 phép, công 2 chuẩn: tổng 5.
+  assert.equal(find(t, "a").hp, 20 - 5, t.log.slice(-3).join(" | "));
   st = stats(t, "c");
   assert.equal(st.atk, 0);
   assert.equal(st.def, 4);
@@ -177,7 +183,7 @@ test("Chimera: đánh thẳng người chơi, cả ba phần vào máu", () => {
   const s0 = board([[0, mon("c", CH)]], []);
   const hp0 = s0.players[1].hp;
   const n = settle(D.attackFace(s0, "c"));
-  assert.equal(n.players[1].hp, hp0 - 6, n.log.slice(-3).join(" | "));
+  assert.equal(n.players[1].hp, hp0 - 4, n.log.slice(-3).join(" | "));
   const st = stats(n, "c");
   assert.equal(st.atk, 0);
   assert.equal(st.def, 4);
@@ -210,9 +216,9 @@ test("Chimera: chết khi đã tích Cuồng nộ thì đòn cuối cũng dùng 
   const big = mon("big", PLAIN, { atk: 1, def: 0, mdef: 0, hp: 20, maxHp: 20 });
   const n = fight(board([[0, brute("a", 12, { hp: 5, maxHp: 5 })], [1, big]], [[3, mon("c", CH)]]), "a", "c");
   assert.equal(find(n, "c"), null);
-  // chặn 4 thủ → công 4, thủ phép còn 4 → +2, công 6, mỗi phần 3, tổng 9.
-  assert.equal(find(n, "big").hp, 20 - 9, n.log.slice(-3).join(" | "));
-  assert.match(n.log.join(" "), /Hỗn thú: 3 vật lý, 3 phép, 3 chuẩn/);
+  // chặn 4 thủ → công 4, thủ 0, thủ phép 4: 0 vật lý + 2 phép + 4 chuẩn = 6.
+  assert.equal(find(n, "big").hp, 20 - 6, n.log.slice(-3).join(" | "));
+  assert.match(n.log.join(" "), /Hỗn thú: 0 vật lý, 2 phép, 4 chuẩn/);
 });
 
 await server.close();

@@ -209,6 +209,8 @@ function write(store: Store) {
 }
 
 const STALE_SKILLS: Array<[string, string]> = [
+  // Chimera (16/12): Hỗn thú đổi thành 1/2 thủ vật lý, 1/2 thủ phép, công chuẩn.
+  ["chimera", "__**Hỗn thú**__\nTa dùng tất cả điểm phòng ngự của mình cho đòn đánh kế tiếp.\n__Lưu ý:__ Phòng ngự về 0, 50% tổng điểm thủ và thủ phép cộng vào công."],
   // Berfomet (15/12): thêm dòng Lưu ý không trả đòn.
   ["berfomet", "__**Cuồng nộ**__\nKhi ta bị dính 1 đòn sát thương, lớp phòng ngự chặn được sát thương đó sẽ chuyển thành công cho đòn đánh kế tiếp.\nNếu chưa kịp đánh đã hy sinh, ta sẽ ra đòn cuối cùng lên kẻ địch mạnh nhất.\n\nLưu ý:\nSau đòn đánh, công về cơ bản, phòng ngự cũng quay trở về."],
   // Alpha và Beta đổi Điện lưu cho nhau (15/12): Alpha chặn, Beta tấn công.

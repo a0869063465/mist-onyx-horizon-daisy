@@ -352,8 +352,11 @@ Object.assign((TAGGED_SKILLS["Berfomet"] ??= {}), {
 // Chimera (chủ game 15/12): Claude viết từ chữ lá chủ game, ĐÃ DUYỆT 16/12; Cuồng nộ chép của Berfomet.
 Object.assign((TAGGED_SKILLS["Chimera"] ??= {}), {
   "Hỗn thú": {
-    lines: ["{ally|Ta} {act|dùng} tất cả điểm {def|phòng ngự} của mình cho {atk|đòn đánh kế tiếp}."],
-    notes: ["Lưu ý: {def|Phòng ngự} về 0, 50% tổng điểm {def|thủ} và {mdef|thủ phép} cộng vào {turn|công}."],
+    lines: [
+      "{ally|Ta} {act|dùng} tất cả điểm {def|phòng ngự} còn lại của mình khi {act|phát động} {atk|tấn công}, hoặc ngay trước lúc {atk|ra đòn}.",
+      "Khi ấy 1/2 {def|thủ} là {phys|sát thương vật lý}, 1/2 {mdef|thủ phép} là {skill|sát thương phép}, {turn|công} hiện có là {tru|sát thương chuẩn}.",
+    ],
+    notes: ["Lưu ý: {def|Phòng ngự} lúc {act|phát động} {atk|tấn công} sẽ về 0 và chỉ hoàn lại sau khi {atk|ra đòn} thành công, hoặc sau khi đến {turn|lượt kế tiếp} của bạn."],
   },
   "Cuồng nộ": {
     lines: [

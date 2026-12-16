@@ -1261,7 +1261,7 @@ export const FORMS: MonsterCard[] = [
     "name": "Chimera",
     "stars": 4,
     "gems": 0,
-    "skill": "__**Hỗn thú**__\nTa dùng tất cả điểm phòng ngự của mình cho đòn đánh kế tiếp.\n__Lưu ý:__ Phòng ngự về 0, 50% tổng điểm thủ và thủ phép cộng vào công.\n\n__**Cuồng nộ**__\nKhi ta bị dính 1 đòn sát thương, lớp phòng ngự chặn được sát thương đó sẽ chuyển thành công cho đòn đánh kế tiếp.\nNếu chưa kịp đánh đã hy sinh, ta sẽ ra đòn cuối cùng lên kẻ địch mạnh nhất.\n\nLưu ý:\nTa không thể trả đòn như các quái thú khác mà chỉ có thể ra đòn khi tấn công.\nSau đòn đánh, công về cơ bản, phòng ngự cũng quay trở về.",
+    "skill": "__**Hỗn thú**__\nTa dùng tất cả điểm phòng ngự còn lại của mình khi phát động tấn công, hoặc ngay trước lúc ra đòn.\nKhi ấy 1/2 thủ là sát thương vật lý, 1/2 thủ phép là sát thương phép, công hiện có là sát thương chuẩn.\n__Lưu ý:__ Phòng ngự lúc phát động tấn công sẽ về 0 và chỉ hoàn lại sau khi ra đòn thành công, hoặc sau khi đến lượt kế tiếp của bạn.\n\n__**Cuồng nộ**__\nKhi ta bị dính 1 đòn sát thương, lớp phòng ngự chặn được sát thương đó sẽ chuyển thành công cho đòn đánh kế tiếp.\nNếu chưa kịp đánh đã hy sinh, ta sẽ ra đòn cuối cùng lên kẻ địch mạnh nhất.\n\nLưu ý:\nTa không thể trả đòn như các quái thú khác mà chỉ có thể ra đòn khi tấn công.\nSau đòn đánh, công về cơ bản, phòng ngự cũng quay trở về.",
     "atk": 0,
     "def": 4,
     "mdef": 4,

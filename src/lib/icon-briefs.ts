@@ -189,7 +189,7 @@ function lines(at: SkillAt): string[] {
     // Dòng tóm tắt Chimera: Claude viết, ĐÃ DUYỆT (16/12).
     case "chimera":
       return name === "Hỗn thú"
-        ? ["Khi tấn công, ta dùng toàn bộ phòng ngự cho đòn đánh kế tiếp", "Phòng ngự về 0, 50% tổng thủ và thủ phép cộng vào công"]
+        ? ["Khi phát động tấn công, phòng ngự của ta về 0 và được dùng hết cho đòn đó", "1/2 thủ còn lại thành sát thương vật lý, 1/2 thủ phép còn lại thành sát thương phép, công hiện có thành sát thương chuẩn", "Phòng ngự hoàn lại sau khi ra đòn hoặc đến lượt kế tiếp của bạn"]
         : name === "Cuồng nộ"
           ? ["Mỗi lần bị dính sát thương, phần thủ hoặc thủ phép đã chặn được chuyển thành công cho đòn đánh kế tiếp", "Chưa kịp đánh mà chết thì ra đòn cuối cùng lên quái địch mạnh nhất", "Ta không trả đòn, chỉ ra đòn khi tự tấn công", "Sau đòn đánh, công và phòng ngự về lại như cũ"]
           : [];
