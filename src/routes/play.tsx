@@ -10700,6 +10700,9 @@ function PlayPage() {
         const choices = magnetChoices(duel);
         const skill = ask.kind === "store" ? "Tích trữ điện" : ask.kind === "push" ? "Đẩy" : ask.kind === "pull" ? "Hút" : ask.kind === "flip" ? "Điện lưu" : "Đảo cực";
         const zoneName: Record<string, string> = { r: "trên tay", d: "trong bộ bài", g: "trong mộ", f: "trên sân", n: "mới vào bộ bài" };
+        // Tích trữ điện (chủ game 16/12): ghi số lá loại đó đang có ở mộ, sân, tay và bộ bài của người chọn để dễ cân nhắc.
+        const owner = duel.players[ask.side];
+        const have = (id: string) => (owner.spent ?? []).filter((spent) => spent === id).length + owner.field.filter((unit) => unit?.cardId === id).length + owner.reserve.filter((held) => held.id === id).length + owner.monsterDeck.filter((held) => held.id === id).length;
         return (
           <PickPanel
             key={`magnet:${duel.seq}:${ask.from}`}
@@ -10708,7 +10711,7 @@ function PlayPage() {
             sub={ask.kind === "store" ? "Chọn Alpha hoặc Gramma, tạo 1 lá đó vào bộ bài" : "Chọn 1 chiến binh nam châm khác loại"}
             cards={choices.flatMap((one): PickCard[] => {
               const card = monsterCard(one.id);
-              return card ? [{ key: one.code, face: <div className="mag-pick"><CardFace monster={card} hand /><small>{`${one.verb === "push" ? "Đẩy" : one.verb === "store" ? "Tạo" : "Hút"} ${zoneName[one.zone] ?? ""}`}</small></div> }] : [];
+              return card ? [{ key: one.code, face: <div className="mag-pick"><CardFace monster={card} hand /><small>{`${one.verb === "push" ? "Đẩy" : one.verb === "store" ? "Tạo" : "Hút"} ${zoneName[one.zone] ?? ""}`}</small>{one.zone === "n" ? <small>{`Hiện có ${have(one.id)}`}</small> : null}</div> }] : [];
             })}
             note={(pick) => pickNote(choices.find((one) => one.code === pick)?.id ?? "")}
             // Chọn hàng chỉ cho lá Hút từ tay xuống sân (mã `pull|r|…`): bấm 1 hàng đề xuất, bấm 2 đổi hàng, bấm 3 bỏ chọn (như Thu hồi).
