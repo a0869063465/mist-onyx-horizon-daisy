@@ -18842,8 +18842,9 @@ function valkCensus(state: Duel): { f: Record<string, string>; z: Record<string,
     player.field.forEach((mon, slot) => {
       if (mon) f[mon.uid] = `${side}:${slot}`;
     });
-    for (const held of player.reserve) add(`${side}:r:${held.id}`);
-    for (const held of player.monsterDeck) add(`${side}:d:${held.id}`);
+    // Tay và bộ bài gộp một vùng: rút bài / trả về bộ giữa hai nơi này không tính đổi vị trí (chủ game 16/12).
+    for (const held of player.reserve) add(`${side}:h:${held.id}`);
+    for (const held of player.monsterDeck) add(`${side}:h:${held.id}`);
     for (const id of player.spent ?? []) if (monsterCard(id)) add(`${side}:g:${id}`);
   });
   return { f, z };
