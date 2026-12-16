@@ -16714,3 +16714,16 @@ b.ink-god-osiris { color: #ff3b3b; }
 .socket.is-name.is-god-ra, .msheet-name.is-god-ra, b.ink-t-god-ra { color: #ffd43b; }
 .socket.is-name.is-god-obelisk, .msheet-name.is-god-obelisk, b.ink-t-god-obelisk { color: #4a8dff; }
 .socket.is-name.is-god-osiris, .msheet-name.is-god-osiris, b.ink-t-god-osiris { color: #ff3b3b; }
+
+/* Bài tin có khối lá (chủ game 16/12): ảnh lá bên cạnh tên in màu + câu mở, dưới là chữ chi tiết mức 3 của từng skill. */
+.ml-dbody .nw-intro { font-size: 1rem; line-height: 1.65; margin-top: 0.4rem; }
+.ml-dbody .nw-block { margin: 1.4rem 0 0; padding: 0.9rem 0.9rem 1rem; border: 1px solid rgba(227, 194, 122, 0.4); border-radius: 0.6rem; background: linear-gradient(180deg, rgba(24, 34, 70, 0.9), rgba(8, 12, 28, 0.92)); box-shadow: 0 0.4rem 1.2rem rgb(0 0 0 / 0.35); }
+.ml-dbody .nw-head { display: flex; gap: 0.9rem; align-items: flex-start; }
+.ml-dbody .nw-art { flex: 0 0 38%; aspect-ratio: 3 / 4; background: #0b1126 center / cover no-repeat; border: 2px solid var(--gold); border-radius: 0.45rem; box-shadow: 0 0 0.9rem rgba(227, 194, 122, 0.35); }
+.ml-dbody .nw-who { flex: 1; min-width: 0; }
+.ml-dbody .nw-name { margin: 0.1rem 0 0; padding: 0; font-size: 1.3rem; line-height: 1.2; font-weight: 800; letter-spacing: 0.02em; text-transform: none; border: 0; border-image: none; text-shadow: 0 2px 6px rgb(0 0 0 / 0.7); }
+.ml-dbody .nw-block.is-monster .nw-name { color: #ff8a00; }
+.ml-dbody .nw-block.is-spell .nw-name { color: #ff4f93; }
+.ml-dbody .nw-tag { margin: 0.5rem 0 0; font-size: 0.98rem; line-height: 1.5; color: #e9eefc; }
+.ml-dbody .nw-skill { margin: 0.9rem 0 0; padding-top: 0.6rem; border-top: 1px solid rgba(255, 255, 255, 0.14); }
+.ml-dbody .nw-skill h4 { margin: 0 0 0.35rem; font-size: 0.98rem; letter-spacing: 0.03em; color: #ff4f93; }

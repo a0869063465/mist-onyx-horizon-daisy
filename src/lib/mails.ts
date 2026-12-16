@@ -11,6 +11,12 @@ export type Gift = { kind: "stars"; n: number } | { kind: "card"; id: string } |
 
 export type MailKind = "mail" | "warn" | "gift" | "news";
 
+/**
+ * News: một khối giới thiệu lá trong bài (ảnh lá, tên in màu, 1 câu mở, rồi chữ chi tiết mức 3 của đúng các skill nêu).
+ * `card` = id lá (ảnh), `name` = tên lá như trong game (khớp `card-tags`), `skills` = tên skill lấy chữ mức 3.
+ */
+export type NewsBlock = { card: string; name: string; type: "monster" | "spell"; tagline: string; skills?: string[] };
+
 export type Mail = {
   /** Never changes or repeats: it tells the phone the letter was got already. */
   id: string;
@@ -28,6 +34,11 @@ export type Mail = {
   date?: string;
   /** News: "new" (MỚI ĐÂY) or "update" (THÔNG TIN BẢN CẬP NHẬT), for the News page. */
   tag?: "new" | "update";
+  /** News: đoạn mở đầu đứng trên các khối lá. Có `blocks` thì trang đọc bài dùng `intro` + khối thay cho `body`. */
+  intro?: string;
+  blocks?: NewsBlock[];
+  /** News: đoạn cuối (các thay đổi nhỏ, quà). */
+  outro?: string;
 };
 
 export const MAIL_DAYS = 30;
@@ -96,7 +107,17 @@ export const MAILS: Mail[] = [
     kind: "news",
     tag: "update",
     date: "2026-12-15",
-    cover: "nu-phu-thuy-bong-dem",
+    cover: "duc-than-long-ra",
+    intro: "Battle City là giải đấu mà Yami Yugi bước vào với bộ bài đổi qua từng vòng. Ở vòng loại và tứ kết, cậu dùng các Chiến binh nam châm cùng dàn phù thuỷ. Sang bán kết và chung kết, bộ bài xoay quanh ba thần Ai Cập là Slifer, Obelisk và Winged Dragon of Ra. Bản B.0.1 đưa tinh thần đó vào Clash of the Beasts: game có quái thần 8 sao đầu tiên, và dàn phù thuỷ có thêm một học trò mới.",
+    blocks: [
+      {
+        card: "duc-than-long-ra",
+        name: "Dực Thần Long Ra",
+        type: "monster",
+        tagline: "Quái 8 sao đầu tiên của game. Muốn gọi thần ra sân, bạn phải hiến tế đúng 4 quái thú.",
+        skills: ["Ảo thần", "Hiến tế tăng cường", "Hợp nhất sinh mệnh", "Phượng hoàng bất tử"],
+      },
+    ],
     title: "Bản B.0.1: Dực Thần Long Ra và học trò của Phù Thuỷ Áo Đen",
     body: "Bản B.0.1 mang tới năm quái thú mới. Nổi bật nhất là Dực Thần Long Ra, quái 8 sao đầu tiên: bạn hiến tế đúng 4 quái thú trên sân để gọi nó ra, và nó nhận 50% chỉ số của các vật tế. Nhờ nội tại Ảo thần, phép sát thương và mọi đòn tiêu diệt đều vô dụng với Ra, đối thủ cũng không đẩy được nó khỏi sân. Phượng hoàng bất tử của Ra tốn 4 mana và thiêu sạch quái thú bên địch. Từ bản này, quái 7 sao và 8 sao chỉ lên sân bằng cách triệu hồi riêng của nó hoặc dung hợp.\n\nPhù Thuỷ Áo Đen có học trò là Nữ Phù Thuỷ Bóng Đêm. Cô dùng Hắc thuật sư tập sự để chọn 1 trong 3 lá phép hắc thuật mỗi lượt, khắc ấn bằng Ấn chú hắc thuật, bắn Quả cầu bóng đêm không tốn mana, và nhờ Học trò mà làm theo từng đòn của thầy. Hắc pháp sư của Phù Thuỷ Áo Đen cũng hết ngẫu nhiên: bạn chọn từng lá trong 3 lá phép hắc thuật. Quả cầu bóng tối giờ bắt chủ của quái trúng đòn chịu đúng số sát thương quái gánh sau khi trừ thủ phép.\n\nBa quái còn lại: Vua huyễn thú Gazelle tiêu hao 1 mana để né đòn rồi đánh quái thú địch mạnh nhất. Ác quỷ Gilfer khi bị tiêu diệt ám vĩnh viễn 1 kẻ địch bằng Quỷ ám. Kiếm sĩ diệt rồng hồi máu và tăng công mỗi lần ra đòn, gặp rồng thì Rút kiếm mạnh gấp đôi.\n\nVề phép có Ma pháp nhân đôi cho skill hoặc phép kế tiếp chạy thêm 1 lần, Trao đổi cho hai bên lấy bài trên tay nhau, và Ma thuật đa chiều để gọi phù thủy từ bộ bài. Lá trên tay giờ hiện đúng số sao triệu hồi đã giảm. Hồ sơ của bạn có thêm nút sao chép 3 ván Vs Máy gần nhất.",
   },

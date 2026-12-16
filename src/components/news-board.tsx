@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { TaggedBody } from "@/components/game/tagged-text";
+import { taggedFor } from "@/lib/card-tags";
 import { artSrc } from "@/lib/catalog";
 import { markRead, mailDay, useMail, type MailRow } from "@/lib/mail-box";
 import { tr } from "@/lib/i18n";
@@ -81,7 +83,34 @@ export function NewsBoard() {
             <p className="ml-meta">
               {tr("Ngày")}: <b>{mailDay(open)}</b>
             </p>
-            <p className="ml-body">{tr(open.mail.body)}</p>
+            {open.mail.blocks ? (
+              <>
+                {open.mail.intro ? <p className="ml-body nw-intro">{tr(open.mail.intro)}</p> : null}
+                {open.mail.blocks.map((block) => (
+                  <section key={block.card} className={`nw-block is-${block.type}`}>
+                    <div className="nw-head">
+                      <div className="nw-art" style={{ backgroundImage: `url(${artSrc(block.card)})` }} />
+                      <div className="nw-who">
+                        <h3 className="nw-name">{block.name}</h3>
+                        <p className="nw-tag">{tr(block.tagline)}</p>
+                      </div>
+                    </div>
+                    {(block.skills ?? []).map((skill) => {
+                      const tagged = taggedFor(block.name, skill);
+                      return tagged ? (
+                        <div key={skill} className="nw-skill msheet-desc">
+                          <h4>{skill}</h4>
+                          <TaggedBody lines={tagged.lines} notes={tagged.notes} />
+                        </div>
+                      ) : null;
+                    })}
+                  </section>
+                ))}
+                {open.mail.outro ? <p className="ml-body nw-outro">{tr(open.mail.outro)}</p> : null}
+              </>
+            ) : (
+              <p className="ml-body">{tr(open.mail.body)}</p>
+            )}
           </div>
         </div>
       ) : null}
