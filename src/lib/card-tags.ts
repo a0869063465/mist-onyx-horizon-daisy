@@ -366,6 +366,23 @@ Object.assign((TAGGED_SKILLS["Chimera"] ??= {}), {
     notes: ["Lưu ý: {ally|Ta} không thể {atk|trả đòn} như các {mon|quái thú} khác mà chỉ có thể {atk|ra đòn} khi {atk|tấn công}.", "Sau {atk|đòn đánh}, {turn|công} về cơ bản, {def|phòng ngự} cũng quay trở về."],
   },
 });
+// Chiến binh nam châm Valkyrion (chủ game 16/12): gắn màu lên chữ lá chủ game, CHỜ duyệt.
+Object.assign((TAGGED_SKILLS["Chiến binh nam châm Valkyrion"] ??= {}), {
+  "Điện lưu": {
+    lines: [
+      "Với mỗi {mon|quái} {act|thay đổi vị trí}, {ally|ta} {turn|tăng 2 công}, {def|1 phòng ngự} và {hp|hồi 2 máu}.",
+      "{atk|Đòn đánh tay} sẽ {act|reset} {turn|công}, khi {act|chặn đòn} sẽ {act|reset} {def|thủ} đồng thời {act|phản lại} toàn bộ sức {def|phòng ngự} thành {skill|sát thương phép} lên {foe|kẻ ra đòn}.",
+    ],
+    notes: ["Lưu ý: Đổi lại {ally|ta} không thể {atk|trả đòn} như {mon|quái thông thường}."],
+  },
+  "Hút và đẩy": {
+    lines: ["{act|Thay đổi vị trí hàng} của {foe|1 kẻ địch}, hoặc {act|đẩy} {foe|1 kẻ địch} về lại {place|tay}."],
+    notes: ["Lưu ý: {foe|Quái địch} bị trả về {place|tay} giữ nguyên trạng thái (kể cả {debuff|bất lợi}) và {hp|máu hiện tại}."],
+  },
+  "Safe mode": {
+    lines: ["Khi dưới {hp|4 máu}, {ally|ta} tự động {act|tách ra} thành {mon|3 quái thú nam châm} như ban đầu."],
+  },
+});
 Object.assign((TAGGED_SKILLS["Slime hồi sinh"] ??= {}), {
   "Thế mạng": {
     lines: [

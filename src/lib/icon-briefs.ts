@@ -186,6 +186,11 @@ function lines(at: SkillAt): string[] {
           : name === "Nguồn năng lượng linh hồn tối đa"
             ? ["Hiến tế 2 quái thú đồng minh", "Đòn đánh tay kế đi đến toàn bộ quái thú địch trên sân"]
             : [];
+    // Dòng tóm tắt Valkyrion: Claude viết, chủ game ĐÃ DUYỆT (16/12, bỏ phần công về lại ở mức 1).
+    case "chien-binh-nam-cham-valkyrion":
+      return name === "Hút và đẩy"
+        ? ["Đổi 1 quái thú địch sang hàng còn lại", "Hoặc đẩy nó về tay đối thủ, giữ nguyên trạng thái và máu hiện tại"]
+        : [];
     // Dòng tóm tắt Chimera: Claude viết, ĐÃ DUYỆT (16/12).
     case "chimera":
       return name === "Hỗn thú"

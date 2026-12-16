@@ -252,6 +252,15 @@ export type FieldMon = {
    *  quái này đang trên sân (kể cả chính nó); số stack = độ dài, tối đa 3. Lao lên tấn công / lao ra chặn thì dồn sang `surge`
    *  và xoá (đếm lại từ đầu). */
   flux?: string[];
+  /** Điện lưu của Chiến binh nam châm Valkyrion (chủ game 16/12): công và phòng ngự (thủ + thủ phép) đã cộng thêm. Đòn đánh tay
+   *  xoá `atk`, chặn đòn xoá `guard` (`settleValk`). */
+  valk?: { atk: number; guard: number };
+  /** Valkyrion vừa lao ra chặn đòn của quái này (uid kẻ tấn công): đòn xong thì phản phòng ngự (`settleValk`). */
+  valkBrace?: string;
+  /** Nam châm vừa tách ra từ Safe mode của Valkyrion: không tính là được triệu hồi (`settleMagnet` bỏ qua). */
+  parted?: boolean;
+  /** Valkyrion: lượt chung đã dùng Hút và đẩy. */
+  valkClock?: number;
   /** Điện lưu đang dùng cho đúng đòn này: Beta, Gramma +công; Alpha +thủ +thủ phép. Chuỗi xong thì mất (`settleMagnet`). */
   surge?: number;
   /** Alpha vừa chủ động lao ra chặn đòn của quái này (uid kẻ tấn công) với ít nhất 1 stack Điện lưu: đòn xong thì xét phần
@@ -755,6 +764,8 @@ export type Duel = {
   fogAsk?: { side: Side; uid: string; picks: number[] } | null;
   /** Chiến binh nam châm (chủ game 14/12): hàng chờ bảng chọn Hút / Đẩy / Đảo cực / Tích trữ điện, xử lý từng câu đầu hàng. */
   magnetAsk?: MagnetAsk[] | null;
+  /** Valkyrion (chủ game 16/12): vị trí mọi lá quái lúc kiểm lần trước, để đếm số lần quái thay đổi vị trí (`settleValk`). */
+  valkSeen?: string | null;
   /** Tay tối đa 7 lá (chủ game 27/11): chỉ trận Vs Máy / online (không Test, Hướng dẫn, Thực chiến). */
   handCap?: boolean;
   /** Hết vòng mà tay quá 7 lá: mỗi câu là 1 bên phải chọn `n` lá để bỏ, hỏi lần lượt. */
@@ -839,7 +850,7 @@ function pileFromField(field: FieldMon): PileMon {
   // Chị em Harpie (chủ game 27/11): thu 1 lá về là thu về dạng lá Chị em Harpie, giữ chỉ số và trạng thái chung.
   if (isSister(mon.cardId)) return pileFromField({ ...mon, cardId: SISTERS_CARD, dim: false, used: false });
   // Chiến binh nam châm (chủ game 14/12): rời sân thì mất stack Điện lưu (Tích trữ điện `hoard` giữ theo lá).
-  const { uid: _uid, lurk: _lurk, dock: _dock, dockBuff: _dockBuff, fuseRest: _fuseRest, capped: _capped, flux: _flux, surge: _surge, brace: _brace, braceSkill: _braceSkill, ...kept0 } = mon;
+  const { uid: _uid, lurk: _lurk, dock: _dock, dockBuff: _dockBuff, fuseRest: _fuseRest, capped: _capped, flux: _flux, surge: _surge, brace: _brace, braceSkill: _braceSkill, valk: _valk, valkBrace: _valkBrace, parted: _parted, ...kept0 } = mon;
   // Lắp ghép (chủ game 01/12): Long thần hoàn rời sân thì phần Robot mini cộng mất.
   const docked = mon.dockBuff ?? 0;
   const keptCap = (kept0.maxHp || kept0.hp) - docked;
@@ -1501,6 +1512,7 @@ function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
   after = settleAltar(after);
   after = settleBorrow(before, settleBorrowWall(before, after));
   after = settleMagnet(before, after);
+  after = settleValk(before, after);
   after = settleOsiris(settleThunder(before, after, event));
   // Nội tại kích hoạt trong các bước settle* ở trên (Long thần hoàn đủ 3 sao…) cũng loé ngay trong việc này.
   after = withFlash(before, after);
@@ -3705,7 +3717,7 @@ function defSum(mon: FieldMon, allies?: Array<FieldMon | null>) {
   const hex = mon.hex && mon.hex.left > 0 ? 2 : 0;
   if ((mon.chain ?? 0) > 0) return 0 - hex;
   if (mon.cage) return Math.max(0, mon.def - (mon.raised?.def ?? 0) - (mon.buff?.def ?? 0)) - hex;
-  return mon.def + (mon.tempGuard ?? 0) + (mon.nextDef ?? 0) + (mon.kGuard?.def ?? 0) + guardBonus(mon) + (mon.clash?.def ?? 0) + auraGuard(allies, mon) + surgeGuard(mon) - hex;
+  return mon.def + (mon.tempGuard ?? 0) + (mon.nextDef ?? 0) + (mon.kGuard?.def ?? 0) + guardBonus(mon) + (mon.clash?.def ?? 0) + auraGuard(allies, mon) + surgeGuard(mon) + valkGuard(mon) - hex;
 }
 
 function mdefSum(mon: FieldMon, allies?: Array<FieldMon | null>) {
@@ -3714,11 +3726,11 @@ function mdefSum(mon: FieldMon, allies?: Array<FieldMon | null>) {
   const hex = mon.hex && mon.hex.left > 0 ? 2 : 0;
   if ((mon.chain ?? 0) > 0) return 0 - hex;
   if (mon.cage) return Math.max(0, mon.mdef - (mon.raised?.mdef ?? 0) - (mon.buff?.mdef ?? 0)) - hex;
-  return mon.mdef + (mon.tempGuard ?? 0) + (mon.kGuard?.mdef ?? 0) + guardBonus(mon) + (mon.clash?.mdef ?? 0) + auraGuard(allies, mon) + surgeGuard(mon) - hex;
+  return mon.mdef + (mon.tempGuard ?? 0) + (mon.kGuard?.mdef ?? 0) + guardBonus(mon) + (mon.clash?.mdef ?? 0) + auraGuard(allies, mon) + surgeGuard(mon) + valkGuard(mon) - hex;
 }
 
 function rawAtk(mon: FieldMon) {
-  let atk = mon.atk + (mon.blessAtk ?? 0) + (mon.clash?.atk ?? 0) + (mon.cheer ?? 0) + (mon.hoofCarry ?? 0) + surgeAtk(mon) + wrathAtk(mon);
+  let atk = mon.atk + (mon.blessAtk ?? 0) + (mon.clash?.atk ?? 0) + (mon.cheer ?? 0) + (mon.hoofCarry ?? 0) + surgeAtk(mon) + wrathAtk(mon) + valkAtk(mon);
   if (mon.cardId === "rong-boc-trung" && mon.stance === "attack" && !passiveOff(mon)) atk += skillFigure(mon.cardId, "atk", 4);
   if (mon.cardId === "con-thinh-no-cua-hai-vuong") atk += 3 * (mon.stored ?? 0);
   return atk;
@@ -3742,9 +3754,9 @@ export function visibleStats(mon: FieldMon, allies: Array<FieldMon | null>) {
     atk: liveAtk(mon) + (mon.lava ?? 0),
     def: liveDef(mon, allies),
     mdef: liveMdef(mon, allies),
-    blueAtk: (mon.lava ?? 0) > 0 || (mon.blessAtk ?? 0) > 0 || (mon.hoofCarry ?? 0) > 0 || wrathAtk(mon) > 0 || (mon.clash?.atk ?? 0) > 0 || stanceAtk || (mon.raised?.atk ?? 0) > 0 || (mon.cardId === "con-thinh-no-cua-hai-vuong" && (mon.stored ?? 0) > 0),
-    blueDef: !mon.cage && !mon.dock && !mon.hollow && ((mon.tempGuard ?? 0) > 0 || (mon.kGuard?.def ?? 0) > 0 || (mon.nextDef ?? 0) > 0 || (mon.blessDef ?? 0) > 0 || guardBonus(mon) > 0 || (mon.clash?.def ?? 0) > 0 || aura > 0 || (mon.raised?.def ?? 0) > 0 || (mon.buff?.def ?? 0) > 0),
-    blueMdef: !mon.cage && !mon.dock && !mon.hollow && ((mon.tempGuard ?? 0) > 0 || (mon.kGuard?.mdef ?? 0) > 0 || (mon.blessMdef ?? 0) > 0 || guardBonus(mon) > 0 || aura > 0 || (mon.raised?.mdef ?? 0) > 0 || (mon.buff?.mdef ?? 0) > 0 || (mon.clash?.mdef ?? 0) > 0),
+    blueAtk: valkAtk(mon) > 0 || (mon.lava ?? 0) > 0 || (mon.blessAtk ?? 0) > 0 || (mon.hoofCarry ?? 0) > 0 || wrathAtk(mon) > 0 || (mon.clash?.atk ?? 0) > 0 || stanceAtk || (mon.raised?.atk ?? 0) > 0 || (mon.cardId === "con-thinh-no-cua-hai-vuong" && (mon.stored ?? 0) > 0),
+    blueDef: !mon.cage && !mon.dock && !mon.hollow && (valkGuard(mon) > 0 || (mon.tempGuard ?? 0) > 0 || (mon.kGuard?.def ?? 0) > 0 || (mon.nextDef ?? 0) > 0 || (mon.blessDef ?? 0) > 0 || guardBonus(mon) > 0 || (mon.clash?.def ?? 0) > 0 || aura > 0 || (mon.raised?.def ?? 0) > 0 || (mon.buff?.def ?? 0) > 0),
+    blueMdef: !mon.cage && !mon.dock && !mon.hollow && (valkGuard(mon) > 0 || (mon.tempGuard ?? 0) > 0 || (mon.kGuard?.mdef ?? 0) > 0 || (mon.blessMdef ?? 0) > 0 || guardBonus(mon) > 0 || aura > 0 || (mon.raised?.mdef ?? 0) > 0 || (mon.buff?.mdef ?? 0) > 0 || (mon.clash?.mdef ?? 0) > 0),
     blueHp: !mon.cage && ((mon.spring ?? 0) > 0 || (mon.raised?.hp ?? 0) > 0 || (mon.clash?.maxHp ?? 0) > 0 || (mon.buff?.maxHp ?? 0) > 0),
   };
 }
@@ -5042,6 +5054,8 @@ function skillIsFree(cardId: string, index: number): boolean {
   if (cardId === RA && index !== RA_BLAZE_SKILL) return true;
   // Thủ lĩnh (chủ game 04/12, cách A): không tính hành động, Lang Nha Bạc vẫn lao lên được trong lượt đó.
   if (cardId === WOLF && index === WOLF_CALL) return true;
+  // Hút và đẩy của Valkyrion (chủ game 16/12): không tính hành động.
+  if (cardId === VALK && index === VALK_SWAP_SKILL) return true;
   // Siêu giáp (chủ game 07/12): kích skill không ảnh hưởng chặn đòn, không tính hành động.
   if (cardId === GIAP && index === 0) return true;
   const text = monsterCard(cardId)?.skill ?? "";
@@ -6940,7 +6954,7 @@ export function spellAtk(mon: FieldMon): boolean {
 /** Kiếm vương long thần hiệu (chủ game 13/12): xuyên chặn, chỉ đòn đánh tay; sát thương dư khi hạ quái vào người chơi. */
 function bladePierce(attacker: FieldMon): boolean {
   // Ra (chủ game 15/12) và thưởng hiến tế hàng sau mức 3 (Osiris): xuyên chặn, sát thương dư sau khi bị chặn đánh thẳng vào người chơi.
-  if ((attacker.cardId === RA || attacker.vowPierce) && !attacker.disarm) return true;
+  if ((attacker.cardId === RA || attacker.cardId === VALK || attacker.vowPierce) && !attacker.disarm) return true;
   return attacker.cardId === DRAGON && attacker.guise?.id === DRAGON_HIGH_CARDS.blade && !attacker.disarm;
 }
 
@@ -7075,6 +7089,8 @@ function strikePair(attacker0: FieldMon, defender: FieldMon, alliesA?: Array<Fie
     a = shedGuise(a);
   }
   if (hasWrath(attacker.cardId)) a = calmWrath(a);
+  // Valkyrion (chủ game 16/12): đòn đánh tay xong thì công cộng của Điện lưu mất.
+  if (attacker.cardId === VALK) a = valkSpend(a);
   if (hasWrath(defender.cardId) && hit.answered) d = calmWrath(d);
   if (defender.cardId === DRAGON && hit.answered) {
     if (defender.guise?.id === DRAGON_CARDS.tiger && !numb(defender)) a = frostOf(a);
@@ -7122,6 +7138,8 @@ function strikePairCore(attacker: FieldMon, defender: FieldMon, alliesA?: Array<
   if (defender.cardId === GAIA) counter = 0;
   // Berfomet không đánh trả (chủ game 15/12): chỉ ra đòn khi tự tấn công, và đòn cuối khi chết.
   if (hasWrath(defender.cardId)) counter = 0;
+  // Valkyrion không đánh trả (chủ game 16/12).
+  if (defender.cardId === VALK) counter = 0;
   // Đòn như siêu tốc (Kiếm sĩ diệt rồng): quái bị đánh không đánh trả, kể cả Giật điện.
   if (quiet) counter = 0;
   const defB = liveDef(defender, alliesB);
@@ -7437,6 +7455,7 @@ function spellFigure(id: string, kind: "atk" | "heal", fallback: number) {
 export function skillManaCost(id: string, fallback = 1) {
   // Sấm từ siêu dẫn (Osiris, chủ game 15/12): 0 mana; Ảo thần và Lôi điện là nội tại.
   if (id === OSIRIS) return 0;
+  if (id === VALK) return 0;
   // Nữ Phù Thuỷ Bóng Đêm: "tiêu hao 1 mana" đầu chữ lá là của Hắc thuật sư tập sự; skill bấm (Quả cầu bóng đêm) đọc riêng.
   if (id === "nu-phu-thuy-bong-dem") return nightOrbCost();
   const hit = /tiêu(?:\s*hao)?\s*(\d+)\s*mana/i.exec(skillText(id));
@@ -7547,6 +7566,8 @@ function frontCounter(victim: FieldMon | null, attacker: FieldMon | null): victi
   if (victim.cardId === GAIA) return false;
   // Berfomet không Trả đòn (chủ game 15/12).
   if (hasWrath(victim.cardId)) return false;
+  // Valkyrion không Trả đòn (chủ game 16/12).
+  if (victim.cardId === VALK) return false;
   return true;
 }
 
@@ -14124,7 +14145,8 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
   if (mon?.cardId === "sat-nhan-bat-giu") return castSeize(state, side, mon, targetUid);
   if (mon?.cage) return note(state, "Đang bị khoá cứng.");
   if (disarmed(mon) && !mon!.disarm!.launch) return note(state, `${cardOf(mon!).name} đang bị vô hiệu hoá, không dùng được kỹ năng.`);
-  if (!mon || stuck(mon) || hexLocked(mon) || (mon.dim && !(mon.cardId === "ken-ngai" && skillIndex === 1) && !(mon.cardId === PERFECT && (skillIndex === 0 || skillIndex === 2)) && !(mon.cardId === RA && skillIndex !== RA_BLAZE_SKILL)) || (mon.path ?? 0) > 0) return state;
+  if (!mon || stuck(mon) || hexLocked(mon) || (mon.dim && !(mon.cardId === "ken-ngai" && skillIndex === 1) && !(mon.cardId === PERFECT && (skillIndex === 0 || skillIndex === 2)) && !(mon.cardId === RA && skillIndex !== RA_BLAZE_SKILL) && !(mon.cardId === VALK && skillIndex === VALK_SWAP_SKILL)) || (mon.path ?? 0) > 0) return state;
+  if (mon.cardId === VALK) return skillIndex === VALK_SWAP_SKILL ? castValk(state, side, mon, targetUid, extra) : state;
   if (mon.cardId === EGG) return castRebirth(state, side, mon, extra);
   if (mon.cardId === RA) return castRa(state, side, mon, skillIndex, targetUid);
   if (mon.cardId === OBELISK) return castGod(state, side, mon, skillIndex, extra);
@@ -18630,6 +18652,7 @@ function fluxArm(state: Duel, side: Side, uid: string): Duel {
 function magnetBrace(state: Duel, side: Side, uid: string): Duel {
   const player = state.players[side];
   const mon = player.field.find((unit) => unit?.uid === uid) ?? null;
+  if (mon?.cardId === VALK) return valkBraceArm(state, side, mon);
   if (!mon || mon.cardId !== MAG_ALPHA || passiveOff(mon)) return state;
   const n = fluxStacks(mon);
   if (!n) return state;
@@ -18689,7 +18712,7 @@ function settleMagnet(before: Duel, after: Duel): Duel {
     for (const mon of after.players[side].field) {
       if (!mon || !isMagnet(mon.cardId) || mon.lurk || mon.mind || mon.abroad !== undefined) continue;
       const old = had.get(mon.uid);
-      if (!old || old.lurk) born.push({ side, mon });
+      if ((!old || old.lurk) && !mon.parted) born.push({ side, mon });
     }
     for (const mon of before.players[side].field) {
       if (mon && hoards(mon) && !now.has(mon.uid) && !mon.mind && mon.abroad === undefined) left.push({ side, mon });
@@ -18773,6 +18796,237 @@ function recoilRun(before: Duel, after: Duel): Duel {
     next = note(next, `Điện lưu: ${fieldName(guard)} gây ${lost} ${magic ? "sát thương phép" : "sát thương"} lên ${name}.`, "hit");
   }
   return next;
+}
+
+/**
+ * Chiến binh nam châm Valkyrion (chủ game 16/12): quái dung hợp 7 sao (Alpha + Beta + Gramma), công 4 thủ 2 thủ phép 2 máu 8.
+ * - Điện lưu: mỗi lần 1 quái thú (bên nào cũng được) thay đổi vị trí (mộ, tay, bộ bài, sân, đổi ô trên sân) lúc ta đang
+ *   trên sân: +2 công, +1 thủ, +1 thủ phép, hồi 2 máu, cộng dồn. Đòn đánh tay xong thì phần công cộng mất; chặn đòn thì
+ *   phần phòng ngự cộng mất, đồng thời toàn bộ thủ + thủ phép (lúc trước đòn) thành sát thương phép lên kẻ ra đòn.
+ *   Ta không đánh trả, không Trả đòn. Xuyên chặn (`bladePierce`).
+ * - Hút và đẩy: 0 mana, không tính hành động, mỗi lượt chung 1 lần; chọn 1 trong 2: đổi 1 quái địch sang hàng kia, hoặc
+ *   đẩy 1 quái địch về tay đối thủ (giữ trạng thái, kể cả bất lợi, và máu hiện tại). `extra` "row" / "row:<ô>" / "hand".
+ * - Safe mode: máu còn dưới 4 (chưa chết) thì tự tách thành Alpha, Beta, Gramma theo hàng đề xuất; con nào hết ô thì về tay.
+ * CLAUDE TỰ HIỂU (CHỜ): rút bài (bộ → tay) cũng là đổi vị trí; token biến mất khỏi sân không tính; 3 con tách ra đủ máu gốc
+ * và không tính là được triệu hồi (không chạy Khi triệu hồi, không cho stack nam châm), Valkyrion không vào mộ; chết một
+ * phát (máu về 0) thì chết như thường; chặn đòn rồi bị huỷ đòn vẫn phản; Hút và đẩy không dùng trong chuỗi; Ảo thần không bị
+ * đẩy về tay; bị Giải giới thì không tích, không phản, không tách.
+ */
+export const VALK = "chien-binh-nam-cham-valkyrion";
+export const VALK_SWAP_SKILL = 1;
+const VALK_GAIN = { atk: 2, guard: 1, hp: 2 };
+const VALK_SAFE_HP = 4;
+
+function valkAtk(mon: FieldMon): number {
+  return mon.cardId === VALK ? mon.valk?.atk ?? 0 : 0;
+}
+
+function valkGuard(mon: FieldMon): number {
+  return mon.cardId === VALK ? mon.valk?.guard ?? 0 : 0;
+}
+
+/** Đòn đánh tay xong: công cộng thêm của Điện lưu mất. */
+function valkSpend(mon: FieldMon): FieldMon {
+  if (mon.cardId !== VALK || !mon.valk?.atk) return mon;
+  return { ...mon, valk: { ...mon.valk, atk: 0 } };
+}
+
+/** Vị trí mọi lá quái: uid trên sân theo ô, và số lá mỗi loại ở tay, bộ bài, mộ. */
+function valkCensus(state: Duel): { f: Record<string, string>; z: Record<string, number> } {
+  const f: Record<string, string> = {};
+  const z: Record<string, number> = {};
+  const add = (key: string) => {
+    z[key] = (z[key] ?? 0) + 1;
+  };
+  state.players.forEach((player, side) => {
+    player.field.forEach((mon, slot) => {
+      if (mon) f[mon.uid] = `${side}:${slot}`;
+    });
+    // Tay và bộ bài gộp một vùng: rút bài / trả về bộ giữa hai nơi này không tính đổi vị trí (chủ game 16/12).
+    for (const held of player.reserve) add(`${side}:h:${held.id}`);
+    for (const held of player.monsterDeck) add(`${side}:h:${held.id}`);
+    for (const id of player.spent ?? []) if (monsterCard(id)) add(`${side}:g:${id}`);
+  });
+  return { f, z };
+}
+
+/** Số lần quái thay đổi vị trí giữa hai lần kiểm: lá mới tới mỗi nơi (tay, bộ, mộ, sân) và quái đổi ô. */
+function valkMoves(was: { f: Record<string, string>; z: Record<string, number> }, now: { f: Record<string, string>; z: Record<string, number> }): number {
+  let n = 0;
+  for (const [key, count] of Object.entries(now.z)) n += Math.max(0, count - (was.z[key] ?? 0));
+  for (const [uid, at] of Object.entries(now.f)) if (was.f[uid] !== at) n += 1;
+  return n;
+}
+
+function valkOn(state: Duel): boolean {
+  return state.players.some((player) => player.field.some((mon) => mon?.cardId === VALK));
+}
+
+/**
+ * Sau mỗi việc: Điện lưu (đếm quái đổi vị trí từ lần kiểm trước), phản phòng ngự khi chặn xong, Safe mode.
+ */
+function settleValk(before: Duel, after: Duel): Duel {
+  if (!after.valkSeen && !valkOn(after) && !valkOn(before)) return after;
+  let next = after;
+  const now = valkCensus(next);
+  const was = next.valkSeen ? (JSON.parse(next.valkSeen) as ReturnType<typeof valkCensus>) : valkOn(before) ? valkCensus(before) : null;
+  const moves = was ? valkMoves(was, now) : 0;
+  if (was && moves > 0) {
+    const mends: Array<{ uid: string; n: number }> = [];
+    for (const side of [0, 1] as Side[]) {
+      const player = next.players[side];
+      if (!player.field.some((mon) => mon?.cardId === VALK && was.f[mon.uid] !== undefined && mon.hp > 0 && !passiveOff(mon))) continue;
+      const field = player.field.map((mon) => {
+        if (!mon || mon.cardId !== VALK || was.f[mon.uid] === undefined || mon.hp <= 0 || passiveOff(mon)) return mon;
+        const cap = mon.maxHp || mon.hp;
+        const hp = Math.min(cap, mon.hp + VALK_GAIN.hp * moves);
+        if (hp > mon.hp) mends.push({ uid: mon.uid, n: hp - mon.hp });
+        const cur = mon.valk ?? { atk: 0, guard: 0 };
+        return { ...mon, hp, valk: { atk: cur.atk + VALK_GAIN.atk * moves, guard: cur.guard + VALK_GAIN.guard * moves } };
+      }) as Player["field"];
+      next = patch(next, side, { ...player, field });
+    }
+    if (mends.length) next = { ...next, mends: [...(next.mends ?? []), ...mends] };
+  }
+  next = valkRecoil(before, next);
+  next = valkSafe(next);
+  return { ...next, valkSeen: valkOn(next) ? JSON.stringify(valkCensus(next)) : null };
+}
+
+/** Valkyrion đã lao ra chặn và đòn đó xong: phòng ngự cộng thêm mất, toàn bộ thủ + thủ phép thành sát thương phép lên kẻ ra đòn. */
+function valkRecoil(before: Duel, after: Duel): Duel {
+  if (after.pending || after.hold) return after;
+  let next = after;
+  for (const side of [0, 1] as Side[]) {
+    const braced = [...before.players[side].field, ...next.players[side].field].filter((mon): mon is FieldMon => Boolean(mon?.cardId === VALK && mon.valkBrace));
+    const seen = new Set<string>();
+    for (const row of braced) {
+      if (seen.has(row.uid)) continue;
+      seen.add(row.uid);
+      const was = before.players[side].field.find((mon) => mon?.uid === row.uid) ?? row;
+      const striker = row.valkBrace!;
+      const owner = next.players[side];
+      next = patch(next, side, { ...owner, field: owner.field.map((mon) => (mon?.uid === row.uid ? { ...mon, valkBrace: undefined, valk: mon.valk ? { ...mon.valk, guard: 0 } : undefined } : mon)) as Player["field"] });
+      if (passiveOff(was)) continue;
+      const foe = (1 - side) as Side;
+      const them = next.players[foe];
+      const target = them.field.find((mon) => Boolean(mon && mon.uid === striker && mon.hp > 0)) ?? null;
+      const raw = Math.max(0, liveDef(was, before.players[side].field)) + Math.max(0, liveMdef(was, before.players[side].field));
+      if (!target || raw <= 0) continue;
+      const { mon: hit, lost } = dealtTo(target, () => damageSpell(target, raw, them.field));
+      next = patch(next, foe, settleCocoon(dropDead({ ...them, field: them.field.map((mon) => (mon?.uid === target.uid ? hit : mon)) as Player["field"] })));
+      const name = target.lurk ? "quái thú ẩn mình" : fieldName(target);
+      next = checkWinner(note(next, `Điện lưu: ${fieldName(was)} phản ${lost} sát thương phép lên ${name}.`, "hit"));
+    }
+  }
+  return next;
+}
+
+/** Safe mode: Valkyrion còn sống mà máu dưới 4 thì tách thành Alpha, Beta, Gramma (đủ máu gốc) theo hàng đề xuất; hết ô thì về tay. */
+function valkSafe(state: Duel): Duel {
+  let next = state;
+  for (const side of [0, 1] as Side[]) {
+    for (;;) {
+      const player = next.players[side];
+      const mon = player.field.find((unit) => Boolean(unit && unit.cardId === VALK && unit.hp > 0 && unit.hp < VALK_SAFE_HP && !passiveOff(unit) && !unit.mind && unit.abroad === undefined)) ?? null;
+      if (!mon) break;
+      let work = patch(next, side, { ...player, field: player.field.map((unit) => (unit?.uid === mon.uid ? null : unit)) as Player["field"] });
+      // Tách ra không phải bị hạ: Valkyrion không vào mộ.
+      work = patch(work, side, { ...work.players[side], spent: player.spent });
+      const onField: string[] = [];
+      const toHand: string[] = [];
+      for (const id of MAG_IDS) {
+        const row = advisedRow(id);
+        const slot = magnetSlot(work, side, id, row === "front" || row === "back" ? row : null);
+        const owner = work.players[side];
+        const name = monsterCard(id)?.name ?? id;
+        if (slot === null) {
+          work = patch(work, side, { ...owner, reserve: [...owner.reserve, asPile(id)] });
+          toHand.push(name);
+          continue;
+        }
+        const born: FieldMon = { ...place({ ...work, seq: work.seq + 1 }, side, id), parted: true };
+        const field = [...owner.field] as Player["field"];
+        field[slot] = born;
+        work = patch({ ...work, seq: work.seq + 2 }, side, { ...owner, field });
+        onField.push(name);
+      }
+      const bits = [onField.length ? `${onField.join(", ")} xuống sân` : "", toHand.length ? `${toHand.join(", ")} về tay vì hết ô` : ""].filter(Boolean).join("; ");
+      next = note(work, `Safe mode: ${fieldName(mon)} tách ra: ${bits}.`, "info");
+    }
+  }
+  return next;
+}
+
+/** Valkyrion lao ra chặn: ghi kẻ ra đòn để phản phòng ngự khi đòn xong. */
+function valkBraceArm(state: Duel, side: Side, mon: FieldMon): Duel {
+  if (passiveOff(mon)) return state;
+  const pending = state.pending;
+  const striker = pending?.kind === "melee" || pending?.kind === "face" ? pending.attacker : pending?.kind === "beam" || pending?.kind === "gnaw-skill" ? pending.caster : undefined;
+  if (!striker) return state;
+  const player = state.players[side];
+  return patch(state, side, { ...player, field: player.field.map((unit) => (unit?.uid === mon.uid ? { ...unit, valkBrace: striker } : unit)) as Player["field"] });
+}
+
+/** Quái địch Hút và đẩy nhắm được. */
+export function valkTargets(state: Duel, side: Side): string[] {
+  return state.players[(1 - side) as Side].field.flatMap((unit) => (unit && unit.hp > 0 && unit.abroad === undefined && !unit.mind && !unit.capped && unit.cardId !== "mu" ? [unit.uid] : []));
+}
+
+/** Ô trống ở hàng kia mà quái `uid` của bên `side` đổi sang được. */
+export function valkRowSlots(state: Duel, side: Side, uid: string): Slot[] {
+  const player = state.players[side];
+  const at = player.field.findIndex((unit) => unit?.uid === uid);
+  if (at < 0) return [];
+  const mon = player.field[at]!;
+  const back = !backSlot(at);
+  return ALL_SLOTS.filter((slot) => backSlot(slot) === back && !player.field[slot] && !(player.locked?.[slot] ?? 0) && !boxShut(state, side, slot) && !guardBarred(mon.cardId, slot));
+}
+
+/** Hút và đẩy dùng được: Valkyrion của bên đến lượt, ngoài chuỗi, chưa dùng trong lượt chung này. */
+export function valkSwapReady(state: Duel, uid: string): boolean {
+  const side = state.turn;
+  const mon = state.players[side].field.find((unit) => unit?.uid === uid) ?? null;
+  if (!mon || mon.cardId !== VALK || state.step !== "main" || state.pending || state.hold || state.winner !== null) return false;
+  if (mon.valkClock === (state.clock ?? 1)) return false;
+  return valkTargets(state, side).length > 0;
+}
+
+function castValk(state: Duel, side: Side, mon: FieldMon, targetUid: string | null, extra: string | null): Duel {
+  if (state.pending || state.hold) return note(state, "Hút và đẩy không dùng trong chuỗi.");
+  if (mon.valkClock === (state.clock ?? 1)) return note(state, "Lượt này đã dùng Hút và đẩy.");
+  const foe = (1 - side) as Side;
+  const them = state.players[foe];
+  const target = targetUid && valkTargets(state, side).includes(targetUid) ? them.field.find((unit) => unit?.uid === targetUid) ?? null : null;
+  if (!target) return note(state, "Chọn 1 quái thú của đối thủ.");
+  const [mode, at] = (extra ?? "").split(":");
+  const name = target.lurk ? "quái thú ẩn mình" : fieldName(target);
+  const skill = castName(VALK, VALK_SWAP_SKILL);
+  const mark = (from: Duel) => {
+    const you = from.players[side];
+    return patch(from, side, { ...you, field: you.field.map((unit) => (unit?.uid === mon.uid ? { ...unit, valkClock: from.clock ?? 1 } : unit)) as Player["field"] });
+  };
+  if (mode === "row") {
+    const open = valkRowSlots(state, foe, target.uid);
+    const want = at !== undefined && at !== "" ? (Number(at) as Slot) : open[0];
+    if (want === undefined || !open.includes(want)) return note(state, "Hàng kia không còn ô trống.");
+    const field = them.field.map((unit) => (unit?.uid === target.uid ? null : unit)) as Player["field"];
+    field[want] = target;
+    const next = mark(patch(state, foe, { ...them, field }));
+    return { ...note(next, `${skill}: ${name} bị đổi sang ${backSlot(want) ? "hàng sau" : "hàng trước"}.`, "spell"), skill: { id: VALK, index: VALK_SWAP_SKILL, aim: target.uid, hits: [target.uid] } };
+  }
+  if (mode === "hand") {
+    if (godOn(target)) return note(state, "Ảo thần: không đẩy được quái này về tay.");
+    const field = them.field.map((unit) => (unit?.uid === target.uid ? null : unit)) as Player["field"];
+    const kept = keptField(target) ? [pileFromField({ ...target, dim: false, used: undefined, knack: undefined, waitCounter: undefined, clash: undefined, guarding: undefined, abroad: undefined, row: undefined })] : [];
+    let next = patch({ ...state, seq: state.seq + 1 }, foe, { ...them, field, reserve: [...them.reserve, ...kept] });
+    // Về tay không phải bị hạ: không vào mộ.
+    const players = [...next.players] as [Player, Player];
+    players[foe] = { ...players[foe], spent: them.spent };
+    next = mark({ ...next, players });
+    return { ...note(next, `${skill}: ${name} bị đẩy về tay ${sideName(foe)}.`, "spell"), skill: { id: VALK, index: VALK_SWAP_SKILL, aim: target.uid, hits: [target.uid] } };
+  }
+  return note(state, "Chọn Hút (đổi hàng) hoặc Đẩy (về tay).");
 }
 
 /** Ô trống quái `cardId` xuống được trên sân `side`; `row` ưu tiên hàng đó, đầy thì sang hàng kia. */
@@ -21237,6 +21491,7 @@ function shedStriker(state: Duel, uid: string): Duel {
   if (side === null) return state;
   const player = state.players[side];
   const mon = player.field.find((unit) => unit?.uid === uid) ?? null;
+  if (mon?.cardId === VALK) return mon.valk?.atk ? patch(state, side, { ...player, field: player.field.map((unit) => (unit?.uid === uid ? valkSpend(unit) : unit)) as Player["field"] }) : state;
   if (mon && hasWrath(mon.cardId)) {
     fallenWrath.delete(uid);
     if (!mon.wrath && !mon.beast) return state;
