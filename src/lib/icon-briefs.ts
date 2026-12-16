@@ -186,7 +186,7 @@ function lines(at: SkillAt): string[] {
           : name === "Nguồn năng lượng linh hồn tối đa"
             ? ["Hiến tế 2 quái thú đồng minh", "Đòn đánh tay kế đi đến toàn bộ quái thú địch trên sân"]
             : [];
-    // Dòng tóm tắt Chimera: Claude viết, CHỜ duyệt (15/12).
+    // Dòng tóm tắt Chimera: Claude viết, ĐÃ DUYỆT (16/12).
     case "chimera":
       return name === "Hỗn thú"
         ? ["Khi tấn công, ta dùng toàn bộ phòng ngự cho đòn đánh kế tiếp", "Phòng ngự về 0, 50% tổng thủ và thủ phép cộng vào công"]
