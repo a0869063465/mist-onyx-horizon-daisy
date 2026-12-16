@@ -4744,44 +4744,54 @@ export const CHIMERA = "chimera";
 const hasWrath = (id: string | undefined): boolean => id === BERFOMET || id === CHIMERA;
 
 /**
- * Hỗn thú (Chimera, chủ game 15/12, đổi 16/12): nội tại, tự kích lúc phát động tấn công (tuyên bố đòn) hoặc ngay
- * trước lúc ra đòn (Song sát, Tấn công thần tốc, đòn cuối Cuồng nộ). Lấy hết thủ + thủ phép CÒN LẠI (đã trừ phần
- * Cuồng nộ), phòng ngự về 0, 50% tổng đó (làm tròn) cộng vào công. Đòn đánh tay của nó gây mỗi loại sát thương vật lý,
- * phép và chuẩn bằng 50% công hiện tại (làm tròn). Phòng ngự hoàn lại sau khi ra đòn (cùng lúc với Cuồng nộ), hoặc
- * đầu lượt kế tiếp của chủ (`beastTick`) nếu đòn bị huỷ. Không đổi khi đã kích, hoặc bị Giải giới.
- * Claude tự hiểu (CHỜ): đòn bị Kéo/chặn thay thì đánh quái chặn theo cách này; đánh thẳng người chơi thì cả ba phần vào
- * máu (tổng 3 lần 50%); lá chắn chặn trọn cả đòn; đòn cuối chỉ ra khi đã tích Cuồng nộ (như Berfomet).
+ * Hỗn thú (Chimera, chủ game 15/12, đổi lần 2 ngày 16/12): nội tại, tự kích lúc phát động tấn công (tuyên bố đòn) hoặc
+ * ngay trước lúc ra đòn (Song sát, Tấn công thần tốc, đòn cuối Cuồng nộ). Lấy hết thủ + thủ phép CÒN LẠI (đã trừ phần
+ * Cuồng nộ), phòng ngự về 0. Đòn đánh tay của nó gồm 3 phần: 1/2 thủ là sát thương vật lý (bị thủ mục tiêu chặn), 1/2
+ * thủ phép là sát thương phép (bị thủ phép chặn), công hiện có (kể cả Cuồng nộ) là sát thương chuẩn. Ví dụ chủ game:
+ * bị 4 vật lý → công 4, thủ 0, thủ phép 4 → đòn 0 vật lý + 2 phép + 4 chuẩn. Phòng ngự hoàn lại sau khi ra đòn (cùng
+ * lúc với Cuồng nộ), hoặc đầu lượt kế tiếp của chủ (`beastTick`) nếu đòn bị huỷ. Không đổi khi đã kích, hoặc bị Giải giới.
+ * Claude tự hiểu (CHỜ): làm tròn nửa lên; đánh thẳng người chơi thì cả ba phần vào máu; lá chắn chặn trọn cả đòn;
+ * Nguyền rủa/Quỷ ám giảm trên từng phần; đòn cuối chỉ ra khi đã tích Cuồng nộ (như Berfomet).
  */
 function armBeast(mon: FieldMon, allies?: Array<FieldMon | null>): FieldMon {
   if (mon.cardId !== CHIMERA || mon.beast || numb(mon)) return mon;
   const p = liveDef(mon, allies);
   const s = liveMdef(mon, allies);
-  return { ...mon, beast: { p, s, a: Math.round((p + s) / 2) } };
+  return { ...mon, beast: { p, s, a: 0 } };
 }
 
-/** Hỗn thú đang bật: đòn đánh tay chia 3 loại sát thương, mỗi loại 50% công. */
+/** Hỗn thú đang bật: đòn đánh tay chia 3 phần vật lý / phép / chuẩn. */
 function beastOn(mon: FieldMon): boolean {
   return mon.cardId === CHIMERA && Boolean(mon.beast) && !numb(mon);
 }
 
-/** Mỗi phần sát thương của Hỗn thú: 50% công, làm tròn. */
-function beastHalf(atk: number): number {
-  return Math.round(Math.max(0, atk) / 2);
+type BeastParts = { p: number; s: number; t: number };
+
+/** Ba phần của Hỗn thú: 1/2 thủ vật lý, 1/2 thủ phép phép, công hiện có chuẩn (làm tròn nửa lên). */
+function beastParts(mon: FieldMon, atk: number): BeastParts {
+  const half = (n: number) => Math.round(Math.max(0, n) / 2);
+  return {
+    p: outgoing(mon, half(mon.beast?.p ?? 0)),
+    s: outgoing(mon, half(mon.beast?.s ?? 0)),
+    t: outgoing(mon, Math.max(0, atk)),
+  };
 }
 
 /** Ba phần của Hỗn thú lên một quái: vật lý (trừ thủ), phép (trừ thủ phép), chuẩn. Lá chắn chặn trọn. */
-function beastStrike(target: FieldMon, half: number, allies?: Array<FieldMon | null>): { mon: FieldMon; bite: number; surplus: number } {
-  if (half <= 0) return { mon: target, bite: 0, surplus: 0 };
-  const shield = aegisGate(target, half * 3);
+function beastStrike(target: FieldMon, part: BeastParts, allies?: Array<FieldMon | null>): { mon: FieldMon; bite: number; surplus: number } {
+  const total = part.p + part.s + part.t;
+  if (total <= 0) return { mon: target, bite: 0, surplus: 0 };
+  const shield = aegisGate(target, total);
   if (shield) return { mon: shield, bite: 0, surplus: 0 };
-  const a = takePhysical(target, half, allies);
-  const b = strikeSpell(a.mon, half, allies);
-  const c = landTrue(b.mon, half, allies);
+  const none = (mon: FieldMon) => ({ mon, bite: 0, surplus: 0 });
+  const a = part.p > 0 ? takePhysical(target, part.p, allies) : none(target);
+  const b = part.s > 0 ? strikeSpell(a.mon, part.s, allies) : none(a.mon);
+  const c = part.t > 0 ? landTrue(b.mon, part.t, allies) : none(b.mon);
   return { mon: c.mon, bite: a.bite + b.bite + c.bite, surplus: a.surplus + b.surplus + c.surplus };
 }
 
-function beastLine(mon: FieldMon, half: number): string {
-  return `Hỗn thú: ${cardOf(mon).name} gây ${half} sát thương vật lý, ${half} sát thương phép và ${half} sát thương chuẩn`;
+function beastLine(mon: FieldMon, part: BeastParts): string {
+  return `Hỗn thú: ${cardOf(mon).name} gây ${part.p} sát thương vật lý, ${part.s} sát thương phép và ${part.t} sát thương chuẩn`;
 }
 
 /** Phát động tấn công: Chimera dồn phòng ngự ngay lúc tuyên bố đòn. */
@@ -4846,13 +4856,13 @@ function wrathBlow(state: Duel, side: Side, mon: FieldMon): Duel {
   const beast = beastOn(armed);
   const magic = !beast && magicStrike(mon);
   const raw = outgoing(armed, liveAtk(armed));
-  const half = beast ? outgoing(armed, beastHalf(liveAtk(armed))) : 0;
-  const hit = beast ? beastStrike(target, half, them.field) : magic ? strikeSpell(target, raw, them.field) : takePhysical(target, raw, them.field);
+  const part = beastParts(armed, liveAtk(armed));
+  const hit = beast ? beastStrike(target, part, them.field) : magic ? strikeSpell(target, raw, them.field) : takePhysical(target, raw, them.field);
   const lost = Math.max(0, target.hp - Math.max(0, hit.mon.hp));
   const field = them.field.map((unit) => (unit?.uid === target.uid ? hit.mon : unit)) as Player["field"];
   const name = target.lurk || shadeHidden(target) ? "quái thú ẩn mình" : cardOf(target).name;
   const fell = hit.mon.hp <= 0;
-  const how = beast ? ` (Hỗn thú: ${half} vật lý, ${half} phép, ${half} chuẩn)` : "";
+  const how = beast ? ` (Hỗn thú: ${part.p} vật lý, ${part.s} phép, ${part.t} chuẩn)` : "";
   const line = `Cuồng nộ: ${cardOf(mon).name} ra đòn cuối cùng lên ${name}, gây ${lost} ${magic ? "sát thương phép" : "sát thương"}${how}${fell ? `, ${name} bị hạ` : ""}.`;
   const out = note(patch(state, foe, settleCocoon(dropDead({ ...them, field }))), line, magic ? "spell" : "hit");
   return { ...out, wrathHit: { id: (state.wrathHit?.id ?? 0) + 1, uid: mon.uid, to: target.uid } };
@@ -7211,10 +7221,10 @@ function strikePairCore(attacker: FieldMon, defender: FieldMon, alliesA?: Array<
       hit = strikeSpell(defender, raw, alliesB);
       if (raw > 0) wardLines.push(`${cardOf(attacker).name} gây ${raw} sát thương phép`);
     } else if (beastOn(attacker) && !riderAtk && !defenderDodged && !shadeHidden(defender)) {
-      // Hỗn thú (Chimera, chủ game 16/12): 50% công hiện tại thành mỗi loại vật lý, phép, chuẩn.
-      const half = outgoing(attacker, beastHalf(atk));
-      hit = beastStrike(defender, half, alliesB);
-      if (half > 0) wardLines.push(beastLine(attacker, half));
+      // Hỗn thú (Chimera, chủ game 16/12): 1/2 thủ vật lý, 1/2 thủ phép phép, công hiện có chuẩn.
+      const part = beastParts(attacker, atk);
+      hit = beastStrike(defender, part, alliesB);
+      if (part.p + part.s + part.t > 0) wardLines.push(beastLine(attacker, part));
     } else if (attacker.cardId === DRAGOON && !numb(attacker) && !defenderDodged) {
       // Cưỡi rồng (chủ game 18/11): một nửa công là sát thương chuẩn, phần còn lại là đòn vật lý; nó hồi máu bằng phần chuẩn gây ra.
       const raw = outgoing(attacker, atk);
@@ -10295,9 +10305,9 @@ function resolveFaceRaw(state: Duel, blockerUid: string | null, withSkill = fals
   const godFace = !pending.skill && godPunchOn(attacker);
   const raw = godFace ? raw0 * GOD_PUNCH_RATE : raw0;
   // Hỗn thú đánh thẳng người chơi: cả ba phần (vật lý, phép, chuẩn) vào máu.
-  const beastFace = !pending.skill && beastOn(attacker) ? outgoing(attacker, beastHalf(raw)) : 0;
-  const dealt = beastFace > 0
-    ? beastFace * 3
+  const beastFace = !pending.skill && beastOn(attacker) ? beastParts(attacker, raw) : null;
+  const dealt = beastFace
+    ? beastFace.p + beastFace.s + beastFace.t
     : attacker.cardId === PERFECT
     ? outgoing(attacker, bolt ? raw + plate.p + plate.s : raw + plate.p + plate.s)
     : attacker.horn || attacker.gaze
@@ -10322,7 +10332,7 @@ function resolveFaceRaw(state: Duel, blockerUid: string | null, withSkill = fals
   const preyHit = attacker.cardId === PREY && !numb(attacker) && attacker.preyKind === "spell" ? "sát thương phép" : attacker.cardId === PREY && !numb(attacker) && attacker.preyKind === "tru" ? "sát thương chuẩn" : "";
   const hiddenFace = shadeHidden(attacker) && !beamed ? "sát thương chuẩn" : "";
   const faceWord = godFace ? "sát thương chuẩn" : guardSpell ? "sát thương phép" : preyHit || hiddenFace || "máu";
-  const rideLine = beastFace > 0 ? ` ${beastLine(attacker, beastFace)}.` : ridden > 0 ? ` Cưỡi rồng: ${dealt - ridden} sát thương vật lý, ${ridden} sát thương chuẩn${rideHealed > 0 ? `, hồi ${rideHealed} máu` : ""}.` : "";
+  const rideLine = beastFace ? ` ${beastLine(attacker, beastFace)}.` : ridden > 0 ? ` Cưỡi rồng: ${dealt - ridden} sát thương vật lý, ${ridden} sát thương chuẩn${rideHealed > 0 ? `, hồi ${rideHealed} máu` : ""}.` : "";
   next = checkWinner(note(next, beamed ? `${cardOf(attacker).name} gây ${dealt} ${gazeTrue ? "sát thương chuẩn" : "sát thương phép"} lên người chơi.${reap.line}` : `${godFace ? `${GOD_PUNCH_NAME()}: ` : ""}${cardOf(attacker).name} gây ${dealt} ${faceWord} lên người chơi.${rideLine}${reap.line}`, beamed || guardSpell || preyHit === "sát thương phép" ? "spell" : "hit"));
   return markPrey(tideSwing(finishParley(mysticSecond(growSmash(becomePerfect(releaseLegend({ ...next, step: next.winner !== null ? "over" : "main", pending: null }), side, attacker.uid), attacker.uid, smashPlain(attacker)), attacker.uid, null)), foe, attacker.uid), side, attacker, "face", true, spent.hp <= 0);
 }
