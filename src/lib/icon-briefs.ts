@@ -201,12 +201,10 @@ function lines(at: SkillAt): string[] {
     // Siêu ma đạo kiếm sĩ: Claude viết, CHỜ chủ game duyệt (16/12).
     case "sieu-ma-dao-kiem-si":
       return name === "Kiếm sĩ"
-        ? ["Trước mỗi lần ra đòn, hồi 4 máu và +6 công cho đòn đó"]
+        ? ["Trước mỗi lần ra đòn, hồi 4 máu và +6 công cho đòn đó", "Với mọi mục tiêu, ta có quyền cướp lượt để Trả đòn trước"]
         : name === "Hắc thuật"
           ? ["Mỗi 2 lượt, chọn 1 trong 3 lá phép của hắc pháp sư lên tay", "Mỗi khi bạn dùng phép, khắc ấn chú hắc thuật lên kẻ địch mạnh nhất", "Ấn chú nhận sát thương phép bóng tối thì nổ và gây 160% sát thương"]
-          : name === "Cướp lượt"
-            ? ["Với mọi mục tiêu, ta có quyền cướp lượt để Trả đòn trước"]
-            : [];
+          : [];
     // Kiếm sĩ diệt rồng: Claude viết, CHỜ chủ game duyệt (15/12).
     case "kiem-si-diet-rong":
       return name === "Rút kiếm"

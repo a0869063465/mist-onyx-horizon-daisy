@@ -79,7 +79,7 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   "duc-than-long-ra": [P("Ảo thần", "angel-wings"), buff(A("Hiến tế tăng cường", "sacrificial-dagger")), buff(A("Hợp nhất sinh mệnh", "heart-plus")), slow(A("Phượng hoàng bất tử", "fire-ring"))],
   "cu-than-binh-obelisk": [P("Ảo thần", "magic-shield"), R("Cú đấm hủy diệt của thần", "sword-clash"), R("Nguồn năng lượng linh hồn tối đa", "bolt-spell-cast")], // icon TẠM, chờ icon riêng
   "kiem-si-diet-rong": [P("Rút kiếm", "broadsword"), P("Diệt rồng", "dragon-head")], // icon TẠM, chờ icon riêng
-  "sieu-ma-dao-kiem-si": [P("Kiếm sĩ", "broadsword"), P("Hắc thuật", "witch-face"), P("Cướp lượt", "dragon-head")], // icon TẠM, chờ icon riêng
+  "sieu-ma-dao-kiem-si": [P("Kiếm sĩ", "broadsword"), P("Hắc thuật", "witch-face")], // icon TẠM, chờ icon riêng
   "ve-binh-khien-lon": [P("Che chắn", "checked-shield")], // icon TẠM (dùng lại Khiên), chờ icon riêng
   // Chiến binh nam châm (14/12): icon TẠM dùng lại, chờ icon riêng.
   "chien-binh-nam-cham-alpha": [P("Hút", "phi-thu"), A("Đẩy", "phi-thu"), P("Điện lưu", "phi-thu")],

@@ -1084,7 +1084,7 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Siêu ma đạo kiếm sĩ",
     "stars": 7,
     "gems": 0,
-    "skill": "__**Kiếm sĩ**__\nNgay trước khi ra đòn, ta hồi 4 máu và tăng 6 công.\n\n__**Hắc thuật**__\nMỗi 2 lượt, chọn 1 trong 3 lá phép của hắc pháp sư lên tay.\nKhi bạn dùng phép, đặt 1 ấn chú hắc thuật lên kẻ địch mạnh nhất.\nLưu ý: Khi ấn chú hắc thuật nhận sát thương phép bóng tối, ấn nổ và gây 160% sát thương.\n\n__**Cướp lượt**__\nVới mọi mục tiêu, ta có quyền cướp lượt để trả đòn trước.",
+    "skill": "__**Kiếm sĩ**__\nNgay trước khi ra đòn, ta hồi 4 máu và tăng 6 công.\nVới mọi mục tiêu, ta có quyền cướp lượt để trả đòn trước.\n\n__**Hắc thuật**__\nMỗi 2 lượt, chọn 1 trong 3 lá phép của hắc pháp sư lên tay.\nKhi bạn dùng phép, đặt 1 ấn chú hắc thuật lên kẻ địch mạnh nhất.\nLưu ý: Khi ấn chú hắc thuật nhận sát thương phép bóng tối, ấn nổ và gây 160% sát thương.",
     "atk": 2,
     "def": 2,
     "mdef": 2,
