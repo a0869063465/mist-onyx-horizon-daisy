@@ -711,6 +711,19 @@ export const MONSTERS: MonsterCard[] = [
     "since": "2026-12-14"
   },
   {
+    "id": "than-rong-bau-troi-osiris",
+    "name": "Thân rồng bầu trời Osiris",
+    "stars": 8,
+    "gems": 0,
+    "skill": "__**Ảo thần**__\nCần 4 quái thú hiến tế để triệu hồi.\nCác lá phép sát thương và các đòn tiêu diệt vô hiệu trước ta.\nCác skill và hiệu ứng bất lợi sẽ biến mất vào cuối lượt đấu.\nKhi tấn công, vô hiệu hoá skill bị động.\n\n__**Lôi điện**__\nKhi đối thủ triệu hồi, khắc ấn lôi điện phong ấn hành động của nó, đồng thời kích nổ ấn chú gây 5 sát thương chuẩn vào cuối lượt.\n\n__**Sấm từ siêu dẫn**__\nTriệu hồi luồng sấm huỷ diệt, gây X sát thương chuẩn lên mục tiêu.\n__Lưu ý:__ X = 2 × (số lá bài trên tay + 1).",
+    "atk": 2,
+    "def": 1,
+    "mdef": 1,
+    "hp": 2,
+    "art": "than-rong-bau-troi-osiris",
+    "since": "2026-12-15"
+  },
+  {
     "id": "giap-thu-dia-loi",
     "name": "Giáp thú địa lôi",
     "stars": 2,

@@ -263,6 +263,9 @@ import {
   summonVow,
   previewMon,
   vowCap,
+  vowNeed,
+  OSIRIS,
+  OSIRIS_SKY,
   fuse,
   fuseSet,
   setFusionsFor,
@@ -2216,7 +2219,7 @@ function damageShot(cardId: string, index: number) {
 }
 
 function faceSkill(id: string, index: number) {
-  return (id === CATAPULT && index === 0) || isHexer(id) || id === "mat-do-tan-pha" || id === "may-nem-bom-hinh-nhen" || id === "ma-dao-si" || id === "rong-ac-ma" || id === "rong-con" || id === "rong-ngan-tuoi" || id === "sua-hut-ma-phap" || id === "con-thinh-no-cua-hai-vuong" || (id === "rong-phun-hoa-cau" && index === 1) || (id === "ga-he-dang-so" && index === 1) || (id === "may-quay-thuong" && index === 1);
+  return (id === CATAPULT && index === 0) || isHexer(id) || id === "mat-do-tan-pha" || id === "may-nem-bom-hinh-nhen" || id === "ma-dao-si" || id === "rong-ac-ma" || id === "rong-con" || id === "rong-ngan-tuoi" || id === "sua-hut-ma-phap" || id === "con-thinh-no-cua-hai-vuong" || (id === "rong-phun-hoa-cau" && index === 1) || (id === "ga-he-dang-so" && index === 1) || (id === "may-quay-thuong" && index === 1) || (id === OSIRIS && index === OSIRIS_SKY);
 }
 
 function skillChoices(text: string): string[] {
@@ -7608,7 +7611,7 @@ function PlayPage() {
       const cap = vowCap(payload.card.id, you.reserve[payload.index]?.saved?.level ?? 1);
       const full = you.field.every((mon) => mon);
       const armed = riteHand === payload.index;
-      if (canPlay && cap > 0 && slotEl && owner === viewer && index >= 0 && index < FIELD_SLOTS && (armed || full)) {
+      if (canPlay && cap > 0 && slotEl && owner === viewer && index >= 0 && index < FIELD_SLOTS && (armed || full || vowNeed(payload.card.id, you.reserve[payload.index]?.saved?.level ?? 1) > 0)) {
         setVowAsk({ index: payload.index, slot: index as Slot, picks: [] });
         return;
       }
@@ -8124,7 +8127,7 @@ function PlayPage() {
       return;
     }
     const cap = vowCap(held.id, held.saved?.level ?? 1);
-    if (cap > 0 && (riteHand === aim.index || you.field.every((mon) => mon))) {
+    if (cap > 0 && (riteHand === aim.index || you.field.every((mon) => mon) || vowNeed(held.id, held.saved?.level ?? 1) > 0)) {
       setAim(null);
       setVowAsk({ index: aim.index, slot: index as Slot, picks: [] });
       return;
@@ -9143,7 +9146,7 @@ function PlayPage() {
       } });
     }
     if (vowCap(held.id, held.saved?.level ?? 1) > 0 && ownLive.length > 0) {
-      const offer = vowAt(index, [ownLive[0].uid]);
+      const offer = vowAt(index, ownLive.slice(0, Math.max(1, vowNeed(held.id, held.saved?.level ?? 1))).map((mon) => mon.uid));
       const slot = rowSlot("front", offer) ?? rowSlot("back", offer);
       if (slot !== null) {
         list.push({ key: "vow", label: "Hiến tế", tone: "red", cost: cost(offer(slot)), onPress: () => {
@@ -9407,6 +9410,8 @@ function PlayPage() {
   const board_env_spot = (mine: boolean) => (mine ? board.env : board.envFoe);
 
   // Tapping the card on the sheet opens the 3D fan of its related cards (owner, 19/10: everywhere a sheet opens).
+  // Lưu ý Xuyên chặn (chủ game 15/12): chỉ hiện khi quái có xuyên chặn từ hiến tế hàng sau mức 3 (chữ Claude viết, CHỜ duyệt).
+  const OSIRIS_PIERCE_NOTE = "Lưu ý: Xuyên chặn chỉ áp dụng cho đòn đánh thường, hạ quái thì sát thương dư đánh vào người chơi.";
   const sheetFor = (mon: FieldMon, allies: Array<FieldMon | null>, actions: SheetAction[], onClose: () => void, note?: string, startSkill?: string, stay = false, onSwipe?: (dir: 1 | -1) => boolean | void) => {
     // Long thần hoàn đang biến hình (chủ game 30/11): bảng hiện tên và chữ của lá phép đang biến; hình vẫn là hình lá quái trên sân, chỉ số vẫn là số thật.
     const morph = mon.guise ? spellCard(mon.guise.id) : undefined;
@@ -9424,7 +9429,7 @@ function PlayPage() {
           skills={morph ? [{ name: morph.name, kind: "spell", icon: "bien-hoa", text: morph.effect ?? "" }] : skillsOf(formOf(mon), monsterCard(formOf(mon))?.skill ?? "")}
           actions={actions}
           brief={!morph && PICK_BRIEFS_ON ? PICK_BRIEFS[formOf(mon)] : undefined}
-          note={note}
+          note={note ?? (mon.vowPierce && !mon.disarm ? OSIRIS_PIERCE_NOTE : undefined)}
           onClose={onClose}
           onArt={onArt}
           startSkill={startSkill}
@@ -11185,11 +11190,13 @@ function PlayPage() {
           const starKey = key === "youStars" || key === "foeStars";
           const gemKey = key === "youGems" || key === "foeGems";
           const gemOwner = key.startsWith("you") ? you : foe;
-          if (gemKey && gemOwner.stars >= STAR_COST.length) return null;
+          // Sao tối đa (chủ game 15/12): ô mộ mana không ẩn nữa mà ghi MAX.
+          const maxed = gemKey && !tutView && gemOwner.stars >= STAR_COST.length;
+          if (gemKey && !maxed && gemOwner.stars >= STAR_COST.length) return null;
           const always = orbKey || starKey || Boolean(tutView?.show?.includes(key));
           // Số xấp địch nay nằm dưới xấp (DeckPile); số tay bài địch luôn hiện (chủ game 01/11).
           if (key === "foeHand" || (key === "foeReserve" && !tutView?.show?.includes(key))) return null;
-          if (marks[key].hidden || (value === 0 && !always)) return null;
+          if (marks[key].hidden || (value === 0 && !always && !maxed)) return null;
           const sideOrb = key.startsWith("you") ? tutView?.youOrb ?? you.orb : tutView?.foeOrb ?? foe.orb;
           const starLit = starFlash !== null && ((starFlash === viewer && key === "youStars") || (starFlash !== viewer && key === "foeStars"));
           const color = orbKey
@@ -11211,14 +11218,14 @@ function PlayPage() {
           const shift = seen !== null && hpSide !== null ? seen - duel.players[hpSide].hp : 0;
           return (
             <div key={key} data-tut={key} onClick={(key === "youGems" || key === "youStars") && !tutorial && !replay ? starGapHint : undefined} className={`mark${(key === "youGems" || key === "youStars") && !tutorial && !replay ? " is-tap" : ""}${orbKey ? " is-orb" : ""}${starLit ? " is-star" : ""}${gemUp && key === "youGems" ? " is-gemup" : ""}${key === "youGems" && !tutorial && !replay ? " has-gemarrow" : ""}${orbKey && sigilGlow !== null && ((sigilGlow === viewer && key === "youOrb") || (sigilGlow !== viewer && key === "foeOrb")) ? " is-sigil" : ""}${drainBlink && (key === (drainBlink.side === viewer ? "youOrb" : "foeOrb") ? drainBlink.orb : key === (drainBlink.side === viewer ? "youGems" : "foeGems") ? drainBlink.gems : false) ? " is-drain" : ""}${COUNT_MARKS.includes(key) ? " is-count" : ""}${shift < 0 ? " is-loss" : shift > 0 ? " is-gain" : ""}`} style={{ left: `${marks[key].x}%`, top: `${marks[key].y}%`, fontSize: `calc(${marks[key].size * markScale(key)} * var(--cqmin))`, color: shift ? undefined : color }}>
-              {key === "youGems" && !tutorial && !replay && value >= 1 ? (
+              {key === "youGems" && !tutorial && !replay && !maxed && value >= 1 ? (
                 <span className={`gem-arrow is-${value >= 4 ? "red" : value === 3 ? "orange" : value === 2 ? "yellow" : "green"}${value <= 2 ? " is-near" : ""}`} aria-hidden="true">
                   <svg viewBox={`0 0 60 ${Math.min(5, value) * 34}`} width="0.6em" height={`${Math.min(5, value) * 0.34}em`}>
                     {Array.from({ length: Math.min(5, value) }, (_, at) => <path key={at} d={`M7 ${at * 34 + 6} L30 ${at * 34 + 26} L53 ${at * 34 + 6}`} fill="none" stroke="currentColor" strokeWidth="15" strokeLinejoin="miter" />)}
                   </svg>
                 </span>
               ) : null}
-              <b>{shift ? seen : value}</b>
+              <b style={maxed ? { fontSize: "0.62em" } : undefined}>{maxed ? "MAX" : shift ? seen : value}</b>
             </div>
           );
         })}
@@ -11436,6 +11443,7 @@ function PlayPage() {
         {vowAsk && mine ? (() => {
           const held = you.reserve[vowAsk.index];
           const cap = vowCap(held?.id ?? "", held?.saved?.level ?? 1);
+          const need = vowNeed(held?.id ?? "", held?.saved?.level ?? 1);
           const close = () => {
             setVowAsk(null);
             setRiteHand(null);
@@ -11460,7 +11468,7 @@ function PlayPage() {
               <GlyphDefs />
               <div className="vow3d" role="dialog">
                 <p className="vow3d-title">
-                  <CopyText text={`Hãy chọn các quái thú mà bạn muốn **Hiến tế** để **Triệu hồi**.\nTối đa là **${cap}**`} />
+                  <CopyText text={need > 0 ? `Hãy chọn đúng **${cap}** quái thú để **Hiến tế** và **Triệu hồi**.` : `Hãy chọn các quái thú mà bạn muốn **Hiến tế** để **Triệu hồi**.\nTối đa là **${cap}**`} />
                 </p>
                 <div className="vow3d-list">
                   {you.field.map((mon) => {
@@ -14417,6 +14425,7 @@ const DEBUFF_TIPS: Record<string, { name: string; text: string }> = {
   // Hắc hoả: chữ tip CLAUDE ĐỀ XUẤT (03/12), chờ chủ game duyệt.
   "nha-ao-thuat-bong-toi::Hắc pháp sư": { name: "Ấn chú hắc thuật", text: "Quái có ấn dính sát thương phép bóng tối thì gánh thêm 60% sát thương, và huỷ ấn." },
   // Mùi máu (chủ game 08/12): chữ lấy từ chữ lá chủ game gửi, Claude ghép thành dòng chip, chủ game đã duyệt 08/12.
+  "than-rong-bau-troi-osiris::Lôi điện": { name: "Ấn lôi điện", text: "Quái này bị phong ấn hành động trong lượt này, cuối lượt ấn nổ gây 5 sát thương chuẩn." }, // Claude viết 15/12, chờ duyệt; icon TẠM.
   "ac-quy-gilfer::Quỷ ám": { name: "Quỷ ám", text: "Cuối mỗi lượt, sát thương kẻ bị ám gây ra giảm thêm 1 (số trên icon là mức đang giảm). Nếu ở lượt của đối thủ mà nó không gây được bất kỳ sát thương nào, nó bị tiêu diệt. Giải trừ được." },
   "mui-mau-phep::Mùi máu": { name: "Mùi máu", text: "Quái này chịu vĩnh viễn 1 sát thương chuẩn mỗi lượt (gấp đôi khi ở lượt đối thủ), đến khi gục hoặc bị giải trừ." },
   "rong-doi-quy::Hắc hoả": { name: "Hắc hoả", text: "Quái này bị thiêu đốt, chịu 1 sát thương phép mỗi lượt.\nNếu thủ phép chặn hết thì mất vĩnh viễn 1 thủ phép, cháy đến khi gục hoặc bị giải trừ." },
@@ -14652,6 +14661,7 @@ function BoardSlot({
           {mon.hex && mon.hex.left > 0 ? debuffChip("hex", "/ui/skill/witch-face.webp", "phu-thuy-rung-den::Nguyền rủa", mon.hex.left) : null}
           {mon.erode ? debuffChip("erode", "/ui/skill/animal-skull.webp", "mo-voi-ma-mut::Nguyền rủa", mon.erode.left == null ? 99 : mon.erode.left) : null}
           {mon.scent ? debuffChip("scent", "/ui/kw/mui-mau.webp", "mui-mau-phep::Mùi máu", undefined, "Vĩnh viễn") : null}
+          {mon.thunder !== undefined ? debuffChip("thunder", "/ui/skill/poison-cloud.webp", "than-rong-bau-troi-osiris::Lôi điện", undefined, "Trong 1 lượt") : null}
           {mon.haunt ? debuffChip("haunt", "curse", "ac-quy-gilfer::Quỷ ám", mon.haunt.cut > 0 ? mon.haunt.cut : undefined, "Vĩnh viễn") : null}
           {mon.blaze ? debuffChip("blaze", "/ui/skill/hac-hoa.webp", "rong-doi-quy::Hắc hoả", undefined, "Vĩnh viễn") : null}
           {mon.aged ? debuffChip("aged", "/ui/skill/hourglass.webp", "phu-thuy-thoi-gian::Đối thủ", undefined, "Vĩnh viễn") : null}

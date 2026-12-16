@@ -1483,6 +1483,8 @@ export const PENDING_NOTES: string[] = [
   "Thêm quái dung hợp mới Chimera (4 sao): ghép từ Vua huyễn thú Gazelle và Berfomet, tấn công thì dồn toàn bộ phòng ngự thành công, kèm Cuồng nộ của Berfomet.",
   "Mùi máu dùng được cả ở lượt chính của bạn, không chỉ khi đang có chuỗi phản ứng. Trước đó lá không sáng và không bấm được ở lượt chính.",
   "Sửa chữ lặp \"Tạo tạo mới\" ở bảng Tích trữ điện. Bảng chọn quái của Mượn xác hoàn hồn hiện đúng máu mượn và phòng ngự 0. Chữ mô tả bên cạnh icon phép không còn lộ ra sau bảng chọn mục tiêu.",
+  "Bảng hiến tế mới: quái 2 đến 4 sao hiến tối đa 1 quái, 5 đến 6 sao hiến 2, 7 sao hiến 3, 8 sao hiến 4. Thưởng hiến tế đổi theo hàng triệu hồi (hàng trước thêm máu, công, phòng ngự; hàng sau thêm công, máu, xuyên chặn), hiến 4 nhân đôi mọi thưởng. Sao tối đa vẫn là 7 nhưng triệu hồi được cả quái 8 sao.",
+  "Quái mới Thân rồng bầu trời Osiris (8 sao, 0 mana): chỉ triệu hồi được bằng cách hiến tế đủ 4 quái. Công và máu bằng 2 × (số lá trên tay + 1). Phép sát thương và đòn tiêu diệt của đối thủ vô hiệu trước nó, khi đối thủ triệu hồi thì khắc ấn lôi điện phong ấn rồi nổ 5 sát thương chuẩn, và dùng Sấm từ siêu dẫn gây sát thương chuẩn lên quái địch hoặc người chơi đối thủ.",
 ];
 
 function remarkOf(notes: string[]) {
