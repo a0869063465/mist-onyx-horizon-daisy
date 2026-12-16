@@ -4811,7 +4811,7 @@ function PlayPage() {
     // lightning to reach it.
     const hud = matchBoard(duel.players[(1 - viewerNow) as Side].env, duel.players[viewerNow].env).marks;
     const hudWalls = matchBoard(duel.players[(1 - viewerNow) as Side].env, duel.players[viewerNow].env);
-    const landing = quiet ? null : (attackLanding(prev, duel, viewerNow, hud) ?? counterLanding(prev, duel, viewerNow, hud) ?? impLanding(prev, duel, viewerNow, hud) ?? hoofLanding(prev, duel, viewerNow, hud) ?? wrathLanding(prev, duel, viewerNow) ?? boomLanding(prev, duel, viewerNow, hud, (side) => (side === viewerNow ? hudWalls.wall : hudWalls.wallFoe)));
+    const landing = quiet ? null : (attackLanding(prev, duel, viewerNow, hud) ?? counterLanding(prev, duel, viewerNow, hud) ?? impLanding(prev, duel, viewerNow, hud) ?? hoofLanding(prev, duel, viewerNow, hud) ?? boomLanding(prev, duel, viewerNow, hud, (side) => (side === viewerNow ? hudWalls.wall : hudWalls.wallFoe)));
     // Kuriboh phát nổ (chủ game 21/11): vụ nổ ở giữa hai lá lúc chạm, lá Kuriboh còn đứng đó tới đỉnh nổ rồi mất hẳn, không vỡ lá.
     const boomOn = !quiet && !tutorial && Boolean(duel.boom && duel.boom.id !== prev.boom?.id) && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const boomIds = new Set<string>(boomOn ? duel.boom?.uids ?? [] : []);
@@ -5211,6 +5211,34 @@ function PlayPage() {
         playHit("ram", LAND_MS / 1000);
       }
     }
+    // Đòn cuối của Cuồng nộ: chạy NỐI SAU cú lao của đòn kết liễu (cùng một lần đổi trạng thái); lá đã chết nằm lại (`hold`) tới khi lao xong rồi mới vỡ.
+    const wrathGo = quiet ? null : wrathLanding(prev, duel, viewerNow);
+    const WRATH_WIND = 150;
+    const WRATH_LAND = 110 + WRATH_WIND;
+    const wrathAt = (landing ? lead + LAND_MS + 200 : 0) + pre;
+    if (wrathGo && wrathGo.kind === "clash" && shown) {
+      const gap = wrathAt + WRATH_LAND + 260;
+      for (const fall of shown.falls) if (fall.mon.uid === wrathGo.uid) fall.hold = Math.max(fall.hold ?? 0, gap);
+      for (const item of shown.floaters) {
+        if (Math.hypot(item.x - wrathGo.target.x, item.y - wrathGo.target.y) < 6) item.delay = Math.max(item.delay ?? 0, (wrathAt + WRATH_LAND) / 1000);
+      }
+      const hit = duel.wrathHit;
+      const heldKey = hit ? `mon:${hit.to}` : "";
+      const was = hit ? fieldMon(prev, hit.to) : null;
+      if (hit && was) {
+        setHpHold((now) => ({ ...now, [heldKey]: was.hp }));
+        window.setTimeout(() => setHpHold((now) => {
+          const rest = { ...now };
+          delete rest[heldKey];
+          return rest;
+        }), wrathAt + WRATH_LAND + 60);
+      }
+      window.setTimeout(() => setThrust({ uid: wrathGo.uid, x: -wrathGo.thrust.x * 0.2, y: -wrathGo.thrust.y * 0.2, phase: "back" }), wrathAt);
+      window.setTimeout(() => setThrust((now) => (now?.uid === wrathGo.uid ? { uid: wrathGo.uid, ...wrathGo.thrust, phase: "ram", ang: wrathGo.ang } : now)), wrathAt + WRATH_WIND);
+      window.setTimeout(() => playHit("dash", 0), wrathAt + WRATH_WIND - 40);
+      window.setTimeout(() => { fxAt({ t: "clash", x: wrathGo.at.x, y: wrathGo.at.y, ang: wrathGo.ang }); playHit("ram", 0); }, wrathAt + WRATH_LAND);
+      window.setTimeout(() => setThrust((now) => (now?.uid === wrathGo.uid ? null : now)), wrathAt + WRATH_LAND + 130);
+    }
     const fxSourceUid = strikeUid(prev) || strikeUid(duel);
     const fxCard = (fxSourceUid ? (fieldMon(prev, fxSourceUid) ?? fieldMon(duel, fxSourceUid))?.cardId : undefined)
       ?? (spent || boomSpell || duel.skill?.id || undefined);
@@ -5522,7 +5550,7 @@ function PlayPage() {
       const castMs = cannon ? CANNON_MS : rouse ? (rouse.orb ? ORB_MS : ROUSE_MS) : veilOrb ? ORB_FLY_MS : 0;
       const flareMs = passiveFlare.length ? FLARE_MS + flareLag : 0;
       const gazeMs = gazeShot ? GAZE_WINDUP + LASER_MS : 0;
-      holdBusy(Math.max(fallsMs, castMs + strikeMs, flareMs, gazeMs));
+      holdBusy(Math.max(fallsMs, castMs + strikeMs, flareMs, gazeMs, wrathGo ? wrathAt + WRATH_LAND + 400 : 0));
     }
     if (!shown) return;
     const token = wave.current + 1;
