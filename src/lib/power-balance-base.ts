@@ -55,7 +55,7 @@ export const BALANCE_BASE: Record<string, Snap> = {
   "chien-binh-nam-cham-gramma": {"kind":"monster","name":"Chiến binh nam châm Gramma","stars":2,"mana":1,"atk":3,"def":0,"mdef":1,"hp":3},
   "slime-hoi-sinh": {"kind":"monster","name":"Slime hồi sinh","stars":1,"mana":1,"atk":0,"def":0,"mdef":0,"hp":1},
   "berfomet": {"kind":"monster","name":"Berfomet","stars":2,"mana":1,"atk":3,"def":3,"mdef":3,"hp":3},
-  "chimera": {"kind":"monster","name":"Chimera","stars":4,"mana":0,"atk":2,"def":4,"mdef":4,"hp":6},
+  "chimera": {"kind":"monster","name":"Chimera","stars":4,"mana":0,"atk":0,"def":4,"mdef":4,"hp":6},
   "nu-phu-thuy-bong-dem": {"kind":"monster","name":"Nữ Phù Thuỷ Bóng Đêm","stars":4,"mana":0,"atk":1,"def":0,"mdef":2,"hp":5},
   "ac-quy-gilfer": {"kind":"monster","name":"Ác quỷ Gilfer","stars":4,"mana":1,"atk":3,"def":3,"mdef":3,"hp":5},
   "duc-than-long-ra": {"kind":"monster","name":"Dực Thần Long Ra","stars":8,"mana":0,"atk":2,"def":0,"mdef":0,"hp":-2},
