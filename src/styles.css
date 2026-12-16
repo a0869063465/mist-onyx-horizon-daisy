@@ -16706,3 +16706,8 @@ html[data-flatfx] .star-blast { mix-blend-mode: screen; }
 .mag-pick small { font-size: 0.7em; color: #cfe8ff; text-align: center; }
 .env-card.is-magnet { opacity: 0.75; }
 .env-card.is-magnet.is-ready { opacity: 1; box-shadow: 0 0 0 2px #7fd1ff, 0 0 0.9rem #7fd1ff; animation: react-breathe 1.2s ease-in-out infinite; }
+
+/* Tên ba Ảo thần (chủ game 16/12): mỗi vị một màu chủ đề, dùng chung mọi bảng chữ. */
+b.ink-god-ra { color: #ffd43b; }
+b.ink-god-obelisk { color: #4a8dff; }
+b.ink-god-osiris { color: #ff3b3b; }
