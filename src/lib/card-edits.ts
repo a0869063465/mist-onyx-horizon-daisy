@@ -46,6 +46,7 @@ export const MONSTER_CHIPS: Record<string, ChipDef[]> = {
   "ngai-nu-hoang": [{ key: "dust", label: "Thổi độc 2", tone: "y" }],
   "ngai-hoan-my": [{ key: "dust", label: "Thổi độc 3", tone: "y" }],
   "con-thinh-no-cua-hai-vuong": [{ key: "rage", label: "Cơn thịnh nộ của hải thần", tone: "y" }],
+  "than-rong-bau-troi-osiris": [{ key: "sky", label: "Sấm từ siêu dẫn", tone: "y" }],
   "chien-binh-lan-khuat": [{ key: "hide", label: "Ẩn mình", tone: "y" }],
   "sat-nhan-bat-giu": [{ key: "seize", label: "Bắt Giữ", tone: "y" }],
   "trai-tim-hai-long": [{ key: "tide", label: "Triều lên", tone: "y" }],
@@ -56,7 +57,20 @@ export const MONSTER_CHIPS: Record<string, ChipDef[]> = {
   "thuong-quan-long": [{ key: "spin", label: "Cò quay", tone: "y" }],
   "nang-va-gio": [{ key: "sun", label: "Nắng ấm lên", tone: "y" }],
   "than-gio": [{ key: "wind", label: "Nổi gió", tone: "y" }],
+  "duc-than-long-ra": [
+    { key: "feed", label: "Hiến tế tăng cường", tone: "y" },
+    { key: "fuse", label: "Hợp nhất sinh mệnh", tone: "y" },
+    { key: "blaze", label: "Phượng hoàng bất tử", tone: "y" },
+  ],
   "vua-suong-mu": [{ key: "fog", label: "Phủ sương mù", tone: "y" }],
+  "cu-than-binh-obelisk": [
+    { key: "punch", label: "Cú đấm hủy diệt của thần", tone: "y" },
+    { key: "wave", label: "Nguồn năng lượng linh hồn tối đa", tone: "y" },
+  ],
+  "nu-phu-thuy-bong-dem": [
+    { key: "orb", label: "Quả cầu bóng đêm", tone: "y" },
+    { key: "tutor", label: "Hắc thuật sư tập sự", tone: "y" },
+  ],
   "chien-binh-nam-cham-alpha": [{ key: "push", label: "Đẩy", tone: "y" }],
   "chien-binh-nam-cham-gramma": [{ key: "kick", label: "Kích điện", tone: "y" }],
   "rua-may-ban-da": [
@@ -195,6 +209,13 @@ function write(store: Store) {
 }
 
 const STALE_SKILLS: Array<[string, string]> = [
+  // Chimera (16/12): Hỗn thú đổi thành 1/2 thủ vật lý, 1/2 thủ phép, công chuẩn.
+  ["chimera", "__**Hỗn thú**__\nTa dùng tất cả điểm phòng ngự của mình cho đòn đánh kế tiếp.\n__Lưu ý:__ Phòng ngự về 0, 50% tổng điểm thủ và thủ phép cộng vào công."],
+  // Berfomet (15/12): thêm dòng Lưu ý không trả đòn.
+  ["berfomet", "__**Cuồng nộ**__\nKhi ta bị dính 1 đòn sát thương, lớp phòng ngự chặn được sát thương đó sẽ chuyển thành công cho đòn đánh kế tiếp.\nNếu chưa kịp đánh đã hy sinh, ta sẽ ra đòn cuối cùng lên kẻ địch mạnh nhất.\n\nLưu ý:\nSau đòn đánh, công về cơ bản, phòng ngự cũng quay trở về."],
+  // Alpha và Beta đổi Điện lưu cho nhau (15/12): Alpha chặn, Beta tấn công.
+  ["chien-binh-nam-cham-alpha", "Lúc lao lên tấn công, mỗi stack cho +1 công, mất hết stack sau khi ra đòn."],
+  ["chien-binh-nam-cham-beta", "Lúc lao ra chặn, mỗi stack cho +1 thủ và +1 thủ phép, phần phòng ngự dư so với sát thương của đòn đó nhân đôi thành sát thương lên kẻ tấn công, rồi mất hết stack."],
   // Hoa ăn thịt người (09/12): Hấp thụ bỏ phần chịu đòn, chủ game viết chữ mới.
   ["hoa-an-thit-nguoi", "Chịu đòn vật lý, để cướp 2 máu tối đa của quái thú đó."],
   // Tủ ma thuật tử thần chỉ bắt đòn đánh thường 08/12: chữ cũ ghi "kỹ năng của đối phương".
@@ -202,6 +223,8 @@ const STALE_SKILLS: Array<[string, string]> = [
   // Phù Thuỷ Áo Đen (07/12): Hắc pháp sư thay Phép thuật bóng đêm.
   ["nha-ao-thuat-bong-toi", "Mỗi đợt kỹ năng đánh dấu một quái"],
   ["nha-ao-thuat-bong-toi", "trao lại 2 lá khác sau 3 lượt"],
+  // Hắc pháp sư chọn lá thay vì ngẫu nhiên (15/12).
+  ["nha-ao-thuat-bong-toi", "tạo ra 2 lá phép của hắc pháp sư ngẫu nhiên trên tay"],
   // Đổi tên thành Phù Thuỷ Áo Đen (11/12).
   ["nha-ao-thuat-bong-toi", "Nhà ảo thuật rời sân"],
   // Quả cầu bóng tối 0 mana (11/12).

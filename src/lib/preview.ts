@@ -1,4 +1,6 @@
-import { confirmStage, passResponse, pickCounter, settleReel, type Duel, type FieldMon, type Side } from "@/lib/duel";
+import { castName, confirmStage, lurking, passResponse, pickCounter, pullReel, pullWheel, settleReel, settleWheel, withSeed, type Duel, type FieldMon, type Side } from "@/lib/duel";
+import { monsterCard, spellCard } from "@/lib/catalog";
+import { SEA_KINDS } from "@/lib/env-kinds";
 
 /**
  * Con mắt của hàng chờ (chủ game 28/10): bàn sau khi xác nhận, tính như đối thủ không phản ứng. Một hành động còn
@@ -155,4 +157,164 @@ export function reachOf(state: Duel): Reach | null {
     return !Array.isArray(other) || other.join("|") !== real.join("|");
   });
   return { side: aimed.side, hits: real, random, known: true };
+}
+
+/**
+ * Con mắt tương lai làm lại (chủ game 16/12): bấm mắt thì hàng chờ chạy thật trên BẢN SAO của trận (đối thủ không phản
+ * ứng), từng bước, để trang trận chạy đủ hiệu ứng, âm và thông báo rồi bỏ bản sao; trận thật không đổi.
+ * - Bước có ít biến (2 đến 5 kết quả khác nhau, như Phù thuỷ thời gian, Máy quay thưởng) cứ chạy, bốc một kết quả
+ *   ngẫu nhiên MỚI mỗi lần xem (có thể khác lúc chạy thật); tên chỗ ngẫu nhiên ghi vào `rolls` để hiện icon biến.
+ * - Bước có quá nhiều biến (từ `FORE_MANY` kết quả) thì dừng ngay trước bước đó (`stop` "many").
+ * - Bước làm lộ thông tin ẩn (quái úp/quái trong mũ/quái Biển sâu của đối thủ bị chạm, lá rời bộ bài, lá trên tay đối
+ *   thủ bị lấy đi) thì dừng ngay trước bước đó (`stop` "hidden"): quái ẩn vẫn úp, không lộ gì.
+ */
+export const FORE_MANY = 6;
+/** Số lần thử mỗi bước để đếm số kết quả khác nhau. */
+const FORE_TRIES = 12;
+/** Số bước tối đa (như `settle`). */
+const FORE_STEPS = 24;
+
+export type ForeRoll = { name: string; at: string | null; outcomes: number };
+export type ForeRun = {
+  /** Trận sau mỗi bước, theo thứ tự (không gồm trận đầu). */
+  steps: Duel[];
+  /** Trận cuối cùng được xem (bằng trận đầu khi dừng ngay bước đầu). */
+  final: Duel;
+  /** Các dòng thông báo mới, cho bảng tổng kết cuối xem trước. */
+  lines: string[];
+  /** Các chỗ ngẫu nhiên ít biến đã bốc (tên skill/lá), cho icon biến "X, Y". */
+  rolls: ForeRoll[];
+  /** Vì sao dừng sớm: "many" quá nhiều biến, "hidden" sắp lộ thông tin ẩn; null là chạy hết hàng chờ. */
+  stop: "many" | "hidden" | null;
+};
+
+/** Quái này của `side` đang ẩn với bên kia (úp, trong mũ, Biển sâu chưa lộ). */
+function veiled(state: Duel, side: Side, mon: FieldMon): boolean {
+  const player = state.players[side];
+  return lurking(mon) || Boolean(mon.capped) || Boolean(player.sea && !mon.cage && !mon.shown && SEA_KINDS.includes(mon.cardId));
+}
+
+/** Lá các bên đang cầm (quái dự bị + phép), đếm theo id. */
+function heldCount(state: Duel, side: Side): Map<string, number> {
+  const count = new Map<string, number>();
+  const player = state.players[side];
+  for (const id of [...player.reserve.map((pile) => pile.id), ...player.hand]) count.set(id, (count.get(id) ?? 0) + 1);
+  return count;
+}
+
+/** Bước `before` → `after` có làm `viewer` biết điều đang ẩn không. */
+export function revealsHidden(before: Duel, after: Duel, viewer: Side): boolean {
+  const foe = (1 - viewer) as Side;
+  for (const mon of before.players[foe].field) {
+    if (!mon || !veiled(before, foe, mon)) continue;
+    const now = findMon(after, mon.uid);
+    if (!now || !veiled(after, foe, now) || touch(mon) !== touch(now)) return true;
+  }
+  for (const side of [0, 1] as const) {
+    const was = before.players[side];
+    const is = after.players[side];
+    if (is.monsterDeck.length < was.monsterDeck.length || is.spellDeck.length < was.spellDeck.length) return true;
+  }
+  const had = heldCount(before, foe);
+  const has = heldCount(after, foe);
+  for (const [id, n] of had) if ((has.get(id) ?? 0) < n) return true;
+  return false;
+}
+
+/** Kết quả một bước như người xem thấy (bỏ mầm quay, thứ tự bộ bài, sự kiện), để đếm số kết quả khác nhau. */
+function outcomeKey(after: Duel, baseLog: number): string {
+  return JSON.stringify(after, (key, value) => {
+    if (key === "seed" || key === "events" || key === "mid") return undefined;
+    if ((key === "monsterDeck" || key === "spellDeck" || key === "order") && Array.isArray(value)) return value.length;
+    if (key === "log" && Array.isArray(value)) return value.slice(baseLog);
+    return value;
+  });
+}
+
+/** Tên chỗ ngẫu nhiên của bước sắp chạy: skill, lá phép hoặc quái ra đòn đang chờ. */
+function rollOf(state: Duel): ForeRoll | null {
+  const mon = (uid: string) => findMon(state, uid);
+  const spinner = state.wheel ? mon(state.wheel.uid) : state.reel ? mon(state.reel.uid) : null;
+  if (spinner) {
+    const name = state.wheel ? castName(spinner.cardId, state.wheel.index) : (monsterCard(spinner.cardId)?.name ?? spinner.cardId);
+    return { name, at: spinner.uid, outcomes: 0 };
+  }
+  const pending = state.pending;
+  if (!pending) return null;
+  if (pending.kind === "beam" || pending.kind === "gnaw-skill") {
+    const caster = mon(pending.caster);
+    return caster ? { name: castName(caster.cardId, pending.index), at: caster.uid, outcomes: 0 } : null;
+  }
+  if (pending.kind === "spell") return { name: spellCard(pending.cardId)?.name ?? pending.cardId, at: pending.source ?? null, outcomes: 0 };
+  if (pending.kind === "lash") return null;
+  const attacker = mon(pending.attacker);
+  return attacker ? { name: monsterCard(attacker.cardId)?.name ?? attacker.cardId, at: attacker.uid, outcomes: 0 } : null;
+}
+
+/** Một bước của hàng chờ (như một vòng của `settle`) với mầm `seed`: mọi lần quay trong bước đều theo mầm này. */
+function foreStep(state: Duel, seed: number): Duel {
+  return withSeed(seed, () => {
+    // Vòng quay thời gian (Phù thuỷ thời gian) và Cò quay chờ trang trận quay: xem trước quay luôn trong bước này.
+    if (state.wheel) return settleWheel(pullWheel(state));
+    if (state.reel) return settleReel(state.reel.phase === "wait" ? pullReel(state) : state);
+    if (state.counterAsk) return pickCounter(state, "phys");
+    if (state.step === "respond" && state.hold && !state.hold.stage) return passResponse({ ...state, hold: { ...state.hold, seed } });
+    return state;
+  });
+}
+
+function stuck(s: Duel, next: Duel): boolean {
+  if (next === s) return true;
+  if (next.wheel !== s.wheel || next.reel !== s.reel || next.log.length !== s.log.length) return false;
+  return next.step === s.step && next.pending === s.pending && next.hold?.priority === s.hold?.priority && next.counterAsk === s.counterAsk;
+}
+
+const freshSeed = () => Math.floor(Math.random() * 2147483646) + 1;
+
+/**
+ * Xem trước hàng chờ trên bản sao (chủ game 16/12). `kind`: "act" = hành động của `viewer` đang chờ xác nhận; "answer" =
+ * các câu trả lời của `viewer` đã xếp, đối thủ bỏ qua; "pass" = không xếp gì, `viewer` để hành động đang chờ đi qua.
+ * Không đổi `state`; mỗi lần gọi bốc kết quả ngẫu nhiên mới.
+ */
+export function foreRun(state: Duel, kind: "act" | "answer" | "pass", viewer: Side): ForeRun {
+  let start: Duel = state;
+  if (kind === "act") start = confirmStage(state, freshSeed());
+  else if (kind === "answer" && state.step === "respond" && state.hold && state.hold.priority === viewer) {
+    start = { ...state, hold: { ...state.hold, priority: (1 - viewer) as Side, passed: [false, false] } };
+  }
+  const baseLog = state.log.length;
+  const steps: Duel[] = [];
+  const rolls: ForeRoll[] = [];
+  let stop: ForeRun["stop"] = null;
+  let s = start;
+  for (let i = 0; i < FORE_STEPS && s.winner === null; i += 1) {
+    const tries: Duel[] = [];
+    for (let t = 0; t < FORE_TRIES; t += 1) {
+      try {
+        tries.push(foreStep(s, freshSeed()));
+      } catch {
+        // Một lần thử lỗi: bỏ qua lần đó.
+      }
+    }
+    if (!tries.length || tries.every((next) => stuck(s, next))) break;
+    if (tries.some((next) => revealsHidden(s, next, viewer))) {
+      stop = "hidden";
+      break;
+    }
+    const keys = new Set(tries.map((next) => outcomeKey(next, s.log.length)));
+    if (keys.size >= FORE_MANY) {
+      stop = "many";
+      break;
+    }
+    const next = tries[Math.floor(Math.random() * tries.length)]!;
+    if (keys.size > 1) {
+      const roll = rollOf(s);
+      rolls.push({ name: roll?.name ?? "", at: roll?.at ?? null, outcomes: keys.size });
+    }
+    if (stuck(s, next)) break;
+    steps.push(next);
+    s = next;
+  }
+  const final = steps.length ? steps[steps.length - 1]! : start;
+  return { steps, final, lines: final.log.slice(baseLog), rolls, stop };
 }

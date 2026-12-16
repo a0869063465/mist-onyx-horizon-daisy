@@ -1,3 +1,4 @@
+import { GOD_NAMES } from "@/lib/god-names";
 import { Fragment, useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { KEYWORDS, titleKeywords } from "@/lib/keywords";
 import { CopyText } from "@/components/game/copy-text";
@@ -616,7 +617,7 @@ export function MonsterSheet({
           </div>
           <div className="msheet-side" onClick={cycle}>
             <div className="msheet-head">
-              <h2 className="msheet-name">{tr(name)}</h2>
+              <h2 className={`msheet-name${GOD_NAMES[name] ? ` is-${GOD_NAMES[name].ink}` : ""}`}>{GOD_NAMES[name]?.show ?? tr(name)}</h2>
               {tag?.gems ? (
                 <span className="msheet-tag tag-gems">
                   <img className="tag-gem" src="/ui/gem.webp" alt="" draggable={false} />

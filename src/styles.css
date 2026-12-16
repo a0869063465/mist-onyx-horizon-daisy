@@ -16271,6 +16271,8 @@ html[data-flatfx] .turn-sword video { mix-blend-mode: screen; }
 .hat-pick { width: calc(9.6 * var(--cqw)); height: calc(9.6 * var(--cqw)); padding: 0; border: 0; background: none; cursor: pointer; filter: drop-shadow(0 0 calc(1.2 * var(--cqw)) rgb(255 90 200 / 0.8)); }
 .hat-pick img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
 .pk .pk-tag { position: absolute; left: 50%; bottom: calc(-3.4 * var(--cqh)); transform: translateX(-50%); padding: calc(0.5 * var(--cqh)) calc(2 * var(--cqw)); border-radius: calc(1 * var(--cqw)); background: rgb(14 10 8 / 0.86); border: 1px solid rgb(233 196 106 / 0.5); color: #f1e2b8; font: 700 calc(3.4 * var(--cqw))/1 "Barlow Condensed", system-ui, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; pointer-events: none; }
+.pk .pk-face-feed { aspect-ratio: 5 / 7; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(1.5 * var(--cqh)); border-radius: calc(2 * var(--cqw)); background: radial-gradient(circle at 50% 35%, #5a1d1d, #1a0a0a); border: 2px solid rgb(233 196 106 / 0.7); color: #f1e2b8; text-align: center; font: 700 calc(4.4 * var(--cqw))/1.1 "Barlow Condensed", system-ui, sans-serif; }
+.pk .pk-face-feed b { font-size: 1.25em; }
 /* Chị em Harpie (chủ game 26/11): dung hợp xong hiện 3 lá chị cả, chị thứ, em út trái giữa phải, mỗi lá 1 mũi tên cố định
    đúng hàng của mình, nút Triệu hồi ở giữa bên dưới; bấm thì cả 3 đáp xuống ô. Theo khuôn 2 lá của Đồng hồ khó đoán. */
 .kin-card { position: absolute; top: 47%; z-index: 8; width: calc(28 * var(--cqw)); aspect-ratio: 0.72; padding: 0; border: 0; background: none; transform: translate(-50%, -50%); filter: drop-shadow(0 0 10px rgba(190, 255, 170, 0.55)) drop-shadow(0 12px 16px rgba(0, 0, 0, 0.8)); cursor: pointer; }
@@ -16698,7 +16700,17 @@ html[data-flatfx] .star-blast { mix-blend-mode: screen; }
 .wall-card.is-wither { box-shadow: 0 0 0 1px rgba(255, 122, 26, 0.85), 0 0 0.7rem rgba(255, 122, 26, 0.5); }
 .wall-card.is-wither b { top: 50%; color: #ff7a1a; text-shadow: 0 0 0.35rem #000, 0 1px 2px #000; }
 
+.fp-copy { margin-left: auto; width: 2.1rem; height: 2.1rem; padding: 0.35rem; border: 1px solid rgba(190, 215, 255, 0.45); border-radius: 0.4rem; background: rgba(5, 20, 60, 0.55); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fp-copy svg { width: 100%; height: 100%; fill: #f0c060; }
 .mag-pick { display: flex; flex-direction: column; align-items: center; gap: 0.2em; }
 .mag-pick small { font-size: 0.7em; color: #cfe8ff; text-align: center; }
 .env-card.is-magnet { opacity: 0.75; }
 .env-card.is-magnet.is-ready { opacity: 1; box-shadow: 0 0 0 2px #7fd1ff, 0 0 0.9rem #7fd1ff; animation: react-breathe 1.2s ease-in-out infinite; }
+
+/* Tên ba Ảo thần (chủ game 16/12): mỗi vị một màu chủ đề, dùng chung mọi bảng chữ. */
+b.ink-god-ra { color: #ffd43b; }
+b.ink-god-obelisk { color: #4a8dff; }
+b.ink-god-osiris { color: #ff3b3b; }
+.socket.is-name.is-god-ra, .msheet-name.is-god-ra, b.ink-t-god-ra { color: #ffd43b; }
+.socket.is-name.is-god-obelisk, .msheet-name.is-god-obelisk, b.ink-t-god-obelisk { color: #4a8dff; }
+.socket.is-name.is-god-osiris, .msheet-name.is-god-osiris, b.ink-t-god-osiris { color: #ff3b3b; }

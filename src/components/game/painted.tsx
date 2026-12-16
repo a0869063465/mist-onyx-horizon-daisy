@@ -4,9 +4,10 @@ import { parseCopy } from "@/lib/copy-mark";
 import { FUSIONS } from "@/lib/fusion";
 import { tr, useLang } from "@/lib/i18n";
 import { addRoleInk } from "@/components/game/role-ink";
+import { GOD_NAMES } from "@/lib/god-names";
 import { addSheetInk } from "@/components/game/sheet-ink";
 
-type Ink = "mon" | "spell" | "skill" | "atk" | "star1" | "star2" | "star3" | "star4" | "hide" | "sys" | "tru" | "phys" | "ward" | "fuse" | "mana" | "mag";
+type Ink = "mon" | "spell" | "skill" | "atk" | "star1" | "star2" | "star3" | "star4" | "hide" | "sys" | "tru" | "phys" | "ward" | "fuse" | "mana" | "mag" | "god-ra" | "god-obelisk" | "god-osiris";
 
 const FUSED = new Set(FUSIONS.map((recipe) => recipe.result));
 
@@ -20,11 +21,12 @@ const LABEL_INKS = new Set([
   "mon", "spell", "skill", "atk", "phys", "ward", "tru", "mana", "mag", "hide", "fuse", "star1", "star2", "star3", "star4",
   "sheet-turn", "sheet-blood", "sheet-atk", "sheet-def", "sheet-mdef", "sheet-guard", "sheet-mute", "sheet-hp", "sheet-evo", "sheet-boost", "sheet-clean",
   // Màu vai trò của chữ lá mức 3 (src/lib/card-tags.ts), để dòng tóm tắt mức 1 và 2 tô cùng màu.
-  "turn", "def", "mdef", "hp", "evo", "blood", "clean", "mute", "act", "ally", "place", "foe", "env", "skname",
+  "god-ra", "god-obelisk", "god-osiris", "turn", "def", "mdef", "hp", "evo", "blood", "clean", "mute", "act", "ally", "place", "foe", "env", "skname",
 ]);
 
+
 const NOTICE_RULES: Array<{ text: string; ink: Ink }> = [];
-for (const card of MONSTERS) NOTICE_RULES.push({ text: card.name, ink: monsterInk(card) });
+for (const card of MONSTERS) NOTICE_RULES.push({ text: card.name, ink: GOD_NAMES[card.name]?.ink ?? monsterInk(card) });
 for (const card of FORMS) NOTICE_RULES.push({ text: card.name, ink: monsterInk(card) });
 for (const card of SPELLS) NOTICE_RULES.push({ text: card.name, ink: "spell" });
 for (const chips of Object.values(MONSTER_CHIPS)) {
@@ -168,7 +170,7 @@ export function noticeParts(raw: string, system = false, keepLead = false): Arra
   while (index < text.length) {
     const hit = buckets.get(text[index])?.find((rule) => text.startsWith(rule.text, index));
     if (hit) {
-      out.push({ text: hit.text, ink: hit.ink });
+      out.push({ text: GOD_NAMES[hit.text]?.show ?? hit.text, ink: hit.ink });
       index += hit.text.length;
       continue;
     }
