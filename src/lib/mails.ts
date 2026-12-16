@@ -174,7 +174,6 @@ export const MAILS: Mail[] = [
         card: "ma-thuat-da-chieu",
         name: "Ma thuật đa chiều",
         type: "spell",
-        noArt: true,
         tagline: "Gọi phù thuỷ từ bộ bài, rồi đảo ngược cả đòn đánh nhắm vào nó.",
         lines: [
           "{place|Ngoài giao tranh} {mana|1 mana}",
