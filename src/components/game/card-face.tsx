@@ -2,6 +2,7 @@ import { spellSpeed } from "@/lib/spell-kinds";
 import { KeywordRow } from "@/components/game/keyword-row";
 import { useLayoutEffect, useRef, useState } from "react";
 import { artSrc, fakeMonsterCard, spellCard, spellSrc, type MonsterCard } from "@/lib/catalog";
+import { GOD_NAMES } from "@/lib/god-names";
 import { tr, useLang } from "@/lib/i18n";
 import { loadCard, loadHand, loadSpell, loadSpellHand, type CardKey, type SpellHandKey, type SpellKey, type Spot } from "@/lib/layouts";
 
@@ -13,7 +14,9 @@ export function cardText(size: number, unit = "cqw") {
   return `calc(${size} * var(--${unit}) * var(--card-text, 1))`;
 }
 
-function FittedName({ spot, value }: { spot: Spot; value: string }) {
+function FittedName({ spot, value: raw }: { spot: Spot; value: string }) {
+  const god = GOD_NAMES[raw];
+  const value = god?.show ?? raw;
   const ref = useRef<HTMLSpanElement>(null);
   const [size, setSize] = useState(spot.size);
 
@@ -72,7 +75,7 @@ function FittedName({ spot, value }: { spot: Spot; value: string }) {
   return (
     <span
       ref={ref}
-      className="socket is-name"
+      className={`socket is-name${god ? ` is-${god.ink}` : ""}`}
       style={{
         left: `${spot.x}%`,
         top: `${spot.y}%`,

@@ -1,5 +1,5 @@
 import { isHexer } from "./fusion.ts";
-import { monsterCard, spellCard } from "./catalog.ts";
+import { HOOF_CARD, monsterCard, spellCard } from "./catalog.ts";
 import {
   aiAnswerAsk,
   aiStep,
@@ -48,6 +48,16 @@ import {
   useSkill as fireSkill,
   visibleStats,
   vowCap,
+  vowNeed,
+  summonRa,
+  raFeeds,
+  godOffers,
+  godSkillReady,
+  RA,
+  OBELISK,
+  OSIRIS,
+  FACE_FEED,
+  GOD_ALL,
   wallAlly,
   type Duel,
   type Slot,
@@ -56,6 +66,29 @@ import {
   knackOpen,
   blockLockStrike,
   aiBlockLockPick,
+  answerFog,
+  answerMagnet,
+  answerUpkeep,
+  fogAllies,
+  FOG_KING,
+  HEX_ATK_CARD,
+  hexAtkFoes,
+  hexAtkMages,
+  hoofRiders,
+  hoofTargets,
+  MAG_GRAMMA,
+  magnetChoices,
+  magnetFieldPicks,
+  magnetFieldReady,
+  magnetKickTargets,
+  magnetPicking,
+  SPIRIT_CARD,
+  spiritAllies,
+  spiritFoes,
+  useMagnetField,
+  WIND,
+  WITHER_CARD,
+  witherPicks,
 } from "./duel.ts";
 import { fieldBindsFor } from "./field-chips.ts";
 
@@ -87,10 +120,11 @@ export type Act =
   | ["draw"]
   | ["summon", number, 0 | 1 | 2]
   | ["vow", number, 0 | 1 | 2, string]
+  | ["ra", number, Slot, string]
   | ["sangan", string, number, Slot]
   | ["fuse", number, string, 0 | 1 | 2]
   | ["fuseSet", number, string, Slot]
-  | ["spell", number, string | null]
+  | ["spell", number, string | null, (string | null)?]
   | ["swap", number, string | null, string]
   | ["skill", string, string | null, number, boolean, string | null]
   | ["declare", string, string | null, number]
@@ -105,7 +139,11 @@ export type Act =
   | ["guard", string]
   | ["stand", string]
   | ["spirit", string, string]
-  | ["uncap", string, "front" | "back"];
+  | ["uncap", string, "front" | "back"]
+  | ["field", number]
+  | ["fog", number]
+  | ["magnet", string, "front" | "back" | null]
+  | ["upkeep", boolean];
 
 export function runAct(state: Duel, act: Act): Duel {
   switch (act[0]) {
@@ -124,13 +162,15 @@ export function runAct(state: Duel, act: Act): Duel {
     case "sangan":
       return summonWithSangan(state, act[1], act[2], act[3]);
     case "vow":
-      return summonVow(state, act[1], act[2], [act[3]]);
+      return summonVow(state, act[1], act[2], act[3].split(","));
+    case "ra":
+      return summonRa(state, act[1], act[2], act[3].split(","));
     case "fuse":
       return fuse(state, act[1], act[2], act[3]);
     case "fuseSet":
       return fuseSet(state, act[1], act[2], act[3]);
     case "spell": {
-      const cast = castSpell(state, act[1], act[2]);
+      const cast = castSpell(state, act[1], act[2], false, act[3] ?? null);
       return cast.hatAsk ? confirmHats(cast, aiHatPicks(cast)) : cast;
     }
     case "swap": {
@@ -165,6 +205,14 @@ export function runAct(state: Duel, act: Act): Duel {
       return spiritWard(state, act[1], act[2]);
     case "uncap":
       return uncapHat(state, ME, act[1], act[2]);
+    case "field":
+      return useMagnetField(state, ME, act[1]);
+    case "fog":
+      return answerFog(state, act[1]);
+    case "magnet":
+      return answerMagnet(state, act[1], act[2]);
+    case "upkeep":
+      return answerUpkeep(state, act[1]);
   }
 }
 
@@ -173,10 +221,22 @@ type Line = { first: Act; now: Duel; score: number; stop: boolean };
 const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 
 /** A state that differs in play from the one before (not only a line in the log). */
+/** Giống hệt về nội dung (dừng sớm ở chỗ cùng tham chiếu, nên rẻ): luật trận đôi khi dựng lại sân y nguyên khi từ chối một nước. */
+function same(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (typeof a !== "object" || typeof b !== "object" || !a || !b) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  const left = a as Record<string, unknown>;
+  const right = b as Record<string, unknown>;
+  const keys = Object.keys(left);
+  if (keys.length !== Object.keys(right).length) return false;
+  return keys.every((key) => same(left[key], right[key]));
+}
+
 function moved(prev: Duel, next: Duel): boolean {
   if (next === prev) return false;
   return (
-    next.players !== prev.players ||
+    !same(next.players, prev.players) ||
     next.step !== prev.step ||
     next.pending !== prev.pending ||
     next.turn !== prev.turn ||
@@ -198,11 +258,19 @@ function moved(prev: Duel, next: Duel): boolean {
     next.wileAsk !== prev.wileAsk ||
     next.dragonAsk !== prev.dragonAsk ||
     next.rescueAsk !== prev.rescueAsk ||
+    next.hauntAsk !== prev.hauntAsk ||
+    next.tutorAsk !== prev.tutorAsk ||
+    next.mageAsk !== prev.mageAsk ||
     next.trimAsk !== prev.trimAsk ||
     next.sanganAsk !== prev.sanganAsk ||
     next.clockAsk !== prev.clockAsk ||
     next.plumeAsk !== prev.plumeAsk ||
-    next.lurkAsk !== prev.lurkAsk
+    next.lurkAsk !== prev.lurkAsk ||
+    next.fogAsk !== prev.fogAsk ||
+    next.magnetAsk !== prev.magnetAsk ||
+    next.borrowAsk !== prev.borrowAsk ||
+    next.hexAsk !== prev.hexAsk ||
+    next.tradeAsk !== prev.tradeAsk
   );
 }
 
@@ -218,6 +286,8 @@ function life(hp: number): number {
   return h * 2.4 + Math.min(h, 6) * 2.2;
 }
 
+const GOD_BONUS = 25;
+
 function monValue(mon: FieldMon, allies: Array<FieldMon | null>): number {
   const s = visibleStats(mon, allies);
   const card = monsterCard(mon.cardId);
@@ -226,6 +296,9 @@ function monValue(mon: FieldMon, allies: Array<FieldMon | null>): number {
   if (mon.stun > 0) v -= 1.5 + s.atk * 0.4;
   if ((mon.chain ?? 0) > 0) v -= 1 + s.atk * 0.3;
   if (mon.copy) v *= 0.8;
+  // Ảo thần (Ra, Obelisk, Osiris): miễn phép sát thương, trục xuất, vô hiệu và tự dọn bất lợi, nên đáng hơn chỉ số trên lá
+  // (đủ để máy chịu hiến 4 quái yếu triệu hồi thần).
+  if (GOD_ALL.has(mon.cardId) && mon.hp > 0) v += GOD_BONUS;
   return v;
 }
 
@@ -249,6 +322,9 @@ export function judge(state: Duel, me: Side = ME): number {
   score += P.reserve.length * 2.2 + P.hand.length * 2 - F.reserve.length * 2.2 - F.hand.length * 2;
   score += P.stars * 2.5 - F.stars * 2.5;
   score += Math.min(3, P.orb) * 0.5 + Math.min(2, P.flask) * 0.4;
+  // Bào mòn sinh mệnh đang trên sân: sớm muộn đối thủ bỏ cả tay, nên đáng giá theo số lá trên tay họ (máy mới thấy lá này có lợi).
+  const wither = (own: typeof P, other: typeof P) => (own.wither == null ? 0 : 1.5 + Math.min(7, other.hand.length + other.reserve.length) * 1.3);
+  score += wither(P, F) - wither(F, P);
   // Đòn kết liễu của đối thủ ở lượt sau, và của máy.
   const danger = threat(state, foe);
   if (danger >= P.hp) score -= 60;
@@ -387,6 +463,24 @@ function skillMoves(state: Duel, mon: FieldMon, list: Move[]) {
       for (const foe of foes) for (const ally of allies) if (ally.uid !== mon.uid) tryMove(list, state, ["skill", mon.uid, ally.uid, 1, true, foe.uid]);
     }
   }
+  // Ra: Hiến tế tăng cường nhắm 1 đồng minh khác (không phải quái địch); Hợp nhất sinh mệnh và Phượng hoàng bất tử đi đường thường.
+  if (id === RA) {
+    const at = aims.indexOf(0);
+    if (at >= 0) aims.splice(at, 1);
+    for (const ally of raFeeds(state, ME, mon.uid, false)) tryMove(list, state, ["skill", mon.uid, ally, 0, true, null]);
+  }
+  // Obelisk: hiến quái yếu nhất cho Cú đấm (1) hoặc Nguồn năng lượng (2).
+  if (id === OBELISK) {
+    const offers = godOffers(state, ME, mon.uid)
+      .map((uid) => allies.find((unit) => unit.uid === uid))
+      .filter((unit): unit is FieldMon => Boolean(unit))
+      .sort((a, b) => a.atk + a.hp - (b.atk + b.hp));
+    for (const index of [0, 1]) {
+      const need = index === 1 ? 2 : 1;
+      if (!godSkillReady(state, mon.uid, index) || offers.length < need) continue;
+      tryMove(list, state, ["skill", mon.uid, null, index, false, offers.slice(0, need).map((unit) => unit.uid).join(",")]);
+    }
+  }
   if (id === "phu-thuy-thoi-gian" && me.orb >= 2) tryMove(list, state, ["skill", mon.uid, null, 2, true, null]);
   if (id === "rong-boc-trung") tryMove(list, state, ["stance", mon.uid]);
   if (id === "ken-ngai" && (mon.level ?? 0) >= 4 && (mon.level ?? 0) <= 5) selfs.push(1);
@@ -395,11 +489,26 @@ function skillMoves(state: Duel, mon: FieldMon, list: Move[]) {
   if ((id === "nu-chua-dieu-nhan" && mon.lure) || id === "nu-chua-dieu-nhan-hoan-my") {
     for (const foe of foes) for (const ally of allies) tryMove(list, state, ["skill", mon.uid, ally.uid, 3, true, foe.uid]);
   }
+  // Nổi gió còn thổi được lá tường thành của đối thủ (Gương phòng hộ, Giải thoát linh hồn, Bào mòn sinh mệnh, Mượn xác hoàn hồn).
+  if (id === WIND && aims.length) {
+    for (const extra of ["wall", "soul", "wither", "borrow"]) {
+      const act: Act = ["skill", mon.uid, null, 0, true, extra];
+      const next = runAct(state, act);
+      // Chỉ tính khi Nổi gió thật sự vào chuỗi (đối thủ có đúng lá tường đó), không phải một lần từ chối.
+      if (next.pending !== state.pending && next.winner !== FOE) list.push({ act, s: next });
+    }
+  }
   for (const index of selfs) tryMove(list, state, ["skill", mon.uid, null, index, false, null]);
   for (const index of declares) tryMove(list, state, ["declare", mon.uid, null, index]);
   const shot = id !== "mo-voi-ma-mut" && id !== "yeu-tinh-chuc-phuc";
   const allySkill = id === "yeu-tinh-chuc-phuc" || id === "thien-than-be-nho";
   for (const index of aims) {
+    // Phủ sương mù (Vua sương mù) và Kích điện (Gramma) nhắm đồng minh của chính máy, không phải quái địch (chủ game 15/12).
+    if (id === FOG_KING || id === MAG_GRAMMA) {
+      const aims = id === FOG_KING ? fogAllies(state, ME, mon.uid) : magnetKickTargets(state, ME, mon.uid);
+      for (const ally of aims) tryMove(list, state, ["declare", mon.uid, ally, index]);
+      continue;
+    }
     if (allySkill) {
       for (const ally of allies) {
         if (ally.uid === mon.uid && id !== "thien-than-be-nho") continue;
@@ -424,6 +533,7 @@ function faceSkill(id: string, index: number) {
     id === "rong-ngan-tuoi" ||
     id === "con-thinh-no-cua-hai-vuong" ||
     (id === "rong-phun-hoa-cau" && index === 1) ||
+    (id === OSIRIS && index === 2) ||
     (id === "ga-he-dang-so" && index === 1) ||
     (id === "may-quay-thuong" && index === 1)
   );
@@ -438,6 +548,30 @@ function finishSwap(cast: Duel, list: Move[], base: Duel, index: number, target:
   for (const token of tokens) tryMove(list, base, ["swap", index, target, token]);
 }
 
+/** Lá phép đã thật sự được dùng: lá rời tay, hoặc có phép/câu hỏi mới đang chờ (không phải chỉ một lần từ chối mà luật trận
+ *  tự chạy việc cuối lượt như tạo lá Vó ngựa, Hắc pháp sư). */
+function spellUsed(state: Duel, next: Duel, cardId: string): boolean {
+  const count = (hand: string[]) => hand.filter((id) => id === cardId).length;
+  if (count(next.players[ME].hand) < count(state.players[ME].hand)) return true;
+  if (next.players[ME].orb !== state.players[ME].orb || next.players.some((player, at) => player.hp !== state.players[at].hp)) return true;
+  // Phép 0 mana đánh trúng quái (Vó ngựa hạ mục tiêu rồi tự tạo lá mới cùng tên): sân đổi là đã dùng.
+  const board = (duel: Duel) => duel.players.map((player) => player.field.map((mon) => (mon ? `${mon.uid}:${mon.hp}:${mon.dim ? 1 : 0}` : "")).join(",")).join("|");
+  if (board(next) !== board(state)) return true;
+  return next.pending !== state.pending || next.swap !== state.swap || next.hatAsk !== state.hatAsk || next.fogAsk !== state.fogAsk || next.hexAsk !== state.hexAsk || next.tradeAsk !== state.tradeAsk;
+}
+
+/** Lá bỏ đi rẻ nhất cho Bào mòn sinh mệnh: lá ít sao/ít mana nhất trên tay (máy không bỏ lá mạnh để đổi lấy bộ đếm). */
+function cheapDrops(state: Duel, picks: string[]): string[] {
+  const me = state.players[ME];
+  const worth = (pick: string) => {
+    const [zone, at] = pick.split(":");
+    const id = zone === "r" ? me.reserve[Number(at)]?.id : me.hand[Number(at)];
+    if (!id) return 99;
+    return monsterCard(id)?.stars ?? (spellCard(id)?.gems ?? 0) + 0.5;
+  };
+  return [...picks].sort((a, b) => worth(a) - worth(b)).slice(0, 2);
+}
+
 function spellMoves(state: Duel, list: Move[]) {
   const me = state.players[ME];
   const targets = [null, ...live(state.players[ME].field).map((mon) => mon.uid), ...live(state.players[FOE].field).map((mon) => mon.uid)];
@@ -445,15 +579,38 @@ function spellMoves(state: Duel, list: Move[]) {
   me.hand.forEach((id, index) => {
     if (seen.has(id) || !spellCard(id)) return;
     seen.add(id);
-    // Hoán đổi only swaps the machine's own monster, so a monster of the other side is never its target.
-    // Gương ký ức: mục tiêu là id lá quái trong mộ; máy chấm điểm như mọi nước, không có lợi thì giữ lá trên tay.
-    const aims = id === MEMORY_CARD ? memoryPicks(state, ME) : id === "hoan-doi" ? targets.filter((uid) => uid === null || live(state.players[ME].field).some((mon) => mon.uid === uid)) : targets;
-    for (const target of aims) {
-      const next = castSpell(state, index, target);
+    // Lá cần chọn thêm quái nguồn (chủ game 15/12, máy học dùng): Linh thể (đồng minh hy sinh), Hắc thuật công kích (Phù Thuỷ
+    // Áo Đen), Vó ngựa huỷ diệt (Gaia); Bào mòn sinh mệnh nhận lá bỏ đi thay mục tiêu.
+    const pairs: Array<[string | null, string | null]> =
+      id === SPIRIT_CARD
+        ? spiritAllies(state, ME).flatMap((ally) => spiritFoes(state, ME).map((foe): [string | null, string | null] => [foe, ally]))
+        : id === HEX_ATK_CARD
+          ? hexAtkMages(state, ME).flatMap((mage) => hexAtkFoes(state, ME).map((foe): [string | null, string | null] => [foe, mage]))
+          : id === HOOF_CARD
+            ? hoofRiders(state, ME).flatMap((rider) => hoofTargets(state, ME).map((foe): [string | null, string | null] => [foe, rider.uid]))
+            : id === WITHER_CARD
+              ? cheapDrops(state, witherPicks(state, ME, index)).map((drop): [string | null, string | null] => [drop, null])
+              : // Hoán đổi only swaps the machine's own monster, so a monster of the other side is never its target.
+                // Gương ký ức: mục tiêu là id lá quái trong mộ; máy chấm điểm như mọi nước, không có lợi thì giữ lá trên tay.
+                (id === MEMORY_CARD ? memoryPicks(state, ME) : id === "hoan-doi" ? targets.filter((uid) => uid === null || live(state.players[ME].field).some((mon) => mon.uid === uid)) : targets).map((target): [string | null, string | null] => [target, null]);
+    for (const [target, source] of pairs) {
+      const next = castSpell(state, index, target, false, source);
       if (next.swap) finishSwap(next, list, state, index, target);
-      else if (moved(state, next) && next.winner !== FOE) list.push({ act: ["spell", index, target], s: next });
+      else if (moved(state, next) && next.winner !== FOE && spellUsed(state, next, id)) list.push({ act: source ? ["spell", index, target, source] : ["spell", index, target], s: next });
     }
   });
+}
+
+/** Hút của Từ trường: đưa từng loại chiến binh nam châm trong mộ lên tay (mỗi loại một nước, điểm quyết định). */
+function fieldMoves(state: Duel, list: Move[]) {
+  if (!magnetFieldReady(state, ME)) return;
+  const spent = state.players[ME].spent ?? [];
+  const kinds = new Set<string>();
+  for (const at of magnetFieldPicks(state, ME)) {
+    if (kinds.has(spent[at]!)) continue;
+    kinds.add(spent[at]!);
+    tryMove(list, state, ["field", at]);
+  }
 }
 
 /** Mọi nước đi của máy ở bước chính của lượt mình. */
@@ -470,6 +627,28 @@ export function mainMoves(state: Duel): Move[] {
     if (ids.has(held.id)) return;
     ids.add(held.id);
     if (free >= 0) tryMove(list, state, ["summon", index, free as 0 | 1 | 2]);
+    // Ảo thần (Ra, Obelisk, Osiris): bắt buộc hiến đúng 4 quái. Máy thử 4 quái yếu nhất (và với Ra: 4 quái mạnh nhất,
+    // có/không hiến thêm người chơi); điểm quyết định nước nào đáng đi.
+    const must = vowNeed(held.id, held.saved?.level ?? 1);
+    if (held.id === RA || must >= 4) {
+      const feeds = held.id === RA ? raFeeds(state, ME, null, false) : own.map((mon) => mon.uid);
+      const weight = (uid: string) => {
+        const mon = own.find((unit) => unit.uid === uid);
+        return mon ? mon.atk + mon.hp + mon.def + mon.mdef : 0;
+      };
+      const sorted = [...feeds].sort((a, b) => weight(a) - weight(b));
+      if (sorted.length >= 4) {
+        const sets = held.id === RA && sorted.length > 4 ? [sorted.slice(0, 4), sorted.slice(-4)] : [sorted.slice(0, 4)];
+        for (const set of sets) {
+          const slot = (free >= 0 ? free : me.field.findIndex((unit) => unit?.uid === set[0])) as Slot;
+          if (held.id === RA) {
+            tryMove(list, state, ["ra", index, slot, set.join(",")]);
+            if (me.hp > 1) tryMove(list, state, ["ra", index, slot, [...set, FACE_FEED].join(",")]);
+          } else tryMove(list, state, ["vow", index, slot as 0 | 1 | 2, set.join(",")]);
+        }
+      }
+      return;
+    }
     if (vowCap(held.id, held.saved?.level ?? 1) > 0) {
       for (const mon of own) {
         const slot = (free >= 0 ? free : me.field.findIndex((unit) => unit?.uid === mon.uid)) as 0 | 1 | 2;
@@ -488,6 +667,7 @@ export function mainMoves(state: Duel): Move[] {
     }
   });
   spellMoves(state, list);
+  fieldMoves(state, list);
   // Nhảy ra / Huỷ mũ (Mũ ảo thuật): không tốn hành động, máy thử cả hai hàng rồi để điểm quyết định.
   for (const mon of me.field) {
     if (!mon || !hatFree(state, ME, mon.uid)) continue;
@@ -550,6 +730,7 @@ function answerMoves(state: Duel): Move[] {
     for (const aim of spiritTargets(state, mon.uid)) tryMove(list, state, ["spirit", mon.uid, aim]);
   }
   spellMoves(state, list);
+  fieldMoves(state, list);
   return list;
 }
 
@@ -594,12 +775,52 @@ function planAnswer(state: Duel): Act {
   return best?.act ?? ["pass"];
 }
 
+/** Điểm tốt nhất máy đạt được từ thế này nếu còn đi tiếp trong lượt (một nước), để so hai cách trả lời có tốn mana. */
+function bestAfter(state: Duel): number {
+  const settled = quiet(state);
+  let best = judge(settled);
+  if (settled.turn !== ME || settled.step !== "main" || settled.winner !== null || askOf(settled) !== null) return best;
+  for (const move of mainMoves(settled)) best = Math.max(best, judge(quiet(move.s)));
+  return best;
+}
+
+/**
+ * Câu hỏi máy chọn bằng chấm điểm thay vì ngẫu nhiên (chủ game 15/12): lá mới của Phủ sương mù, chiến binh nam châm của Hút,
+ * Đẩy, Đảo cực, Kích điện, Tích trữ điện (kèm hàng đặt), và trả duy trì (Slime hồi sinh, Triệu hồi ác ma) chỉ khi giữ quái có lợi
+ * hơn dùng mana vào việc khác trong lượt.
+ */
+function pickAsk(state: Duel): Act | null {
+  let acts: Act[] = [];
+  let ahead = false;
+  if (state.fogAsk?.side === ME) acts = state.fogAsk.picks.map((at): Act => ["fog", at]);
+  else if (magnetPicking(state)?.side === ME) {
+    acts = magnetChoices(state).flatMap((choice): Act[] => [
+      ["magnet", choice.code, "front"],
+      ["magnet", choice.code, "back"],
+    ]);
+  } else if (state.upkeep && state.turn === ME && state.step === "main" && !state.legs && state.gemCap == null && state.gemWarn == null && !state.preyAsk) {
+    acts = [["upkeep", true], ["upkeep", false]];
+    ahead = true;
+  }
+  if (acts.length < 2) return acts[0] ?? null;
+  let best: { act: Act; score: number } | null = null;
+  for (const act of acts) {
+    const next = runAct(state, act);
+    if (!moved(state, next)) continue;
+    const score = ahead ? bestAfter(next) : judge(quiet(next));
+    if (!best || score > best.score) best = { act, score };
+  }
+  return best?.act ?? null;
+}
+
 /** Nước máy (bên 1) chọn lúc này; null khi không tới lượt máy. */
 export function brainChoose(state: Duel, budgetMs = BUDGET_MS): Act | null {
   if (state.mode !== "ai" || state.winner !== null || state.reel || state.wheel) return null;
+  const picked = pickAsk(state);
+  if (picked) return picked;
   if (aiAnswerAsk(state)) return ["ask"];
   // Giảo hoạt / tiến hoá của Harpie Lady, bỏ lá dư của người chơi: chờ họ chọn.
-  if (state.wileAsk?.length || state.dragonAsk?.length || state.rescueAsk?.length || state.hexAsk || state.fogAsk || state.birdAsk || state.rhinoAsk || state.trimAsk?.length || sanganPicking(state)) return null;
+  if (state.wileAsk?.length || state.dragonAsk?.length || state.rescueAsk?.length || state.hauntAsk?.length || state.hexAsk || state.tutorAsk || state.mageAsk || state.tradeAsk || state.fogAsk || state.birdAsk || state.rhinoAsk || state.trimAsk?.length || sanganPicking(state)) return null;
   if (state.step === "respond" && state.hold?.priority === ME) return planAnswer(state);
   if (state.turn !== ME || state.step !== "main") return null;
   return planTurn(state, now() + budgetMs);

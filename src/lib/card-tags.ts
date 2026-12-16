@@ -114,14 +114,59 @@ TAGGED_SKILLS["Rồng dơi quỷ"] = {
     ],
   },
 };
+TAGGED_SKILLS["Dực Thần Long Ra"] = {
+  "Ảo thần": {
+    lines: [
+      "Cần {act|4 quái thú hiến tế} để {act|triệu hồi}.",
+      "{spell|Lá phép} {skill|sát thương} và các đòn {blood|tiêu diệt} {mute|vô hiệu} trước ta.",
+      "{skill|Skill} và hiệu ứng {blood|bất lợi} sẽ biến mất vào {turn|cuối lượt đấu}.",
+      "Khi {atk|tấn công}, {mute|vô hiệu hoá} {skill|skill bị động} của {foe|quái mục tiêu}.",
+      "Mọi {spell|phép hồi sinh} chỉ giữ ta sống lại trong {turn|1 lượt}.",
+    ],
+  },
+  "Hiến tế tăng cường": {
+    lines: ["Ta {act|hiến tế} thêm {mon|quái thú} để tăng cường chỉ số khi ở {place|trên sân}."],
+  },
+  "Hợp nhất sinh mệnh": {
+    lines: ["Xem {ally|người chơi} như 1 {act|vật tế}, một nửa {hp|máu} người chơi thành {sheet-atk|công}, và 1 nửa thành {hp|máu}."],
+    notes: ["Lưu ý: chỉ chừa lại {hp|1 điểm gốc}."],
+  },
+  "Phượng hoàng bất tử": {
+    lines: ["{act|Tiêu hao} {mana|4 mana}, {blood|thiêu rụi} hoàn toàn {place|sân} {foe|đối phương}."],
+  },
+};
+TAGGED_SKILLS["Nữ Phù Thuỷ Bóng Đêm"] = {
+  "Hắc thuật sư tập sự": {
+    lines: [
+      "{turn|Mỗi khi} đến {turn|lượt của bạn}, {act|tiêu hao} {mana|1 mana}, để {act|chọn} 1 trong 3 {spell|lá phép} của {mon|phù thủy hắc thuật}, lấy {place|lên tay}.",
+    ],
+  },
+  "Ấn chú hắc thuật": {
+    lines: [
+      "{turn|Mỗi khi} {ally|đồng minh} {act|kích hoạt} {skill|skill} {turn|3 lần}, {act|tạo} {spell|ấn chú hắc thuật} lên {foe|kẻ địch mạnh nhất}.",
+      "{atk|Tấn công} {spell|ấn chú} bằng {spell|phép hắc thuật} sẽ gây {skill|160% sát thương}.",
+    ],
+  },
+  "Quả cầu bóng đêm": {
+    lines: [
+      "{act|Tiêu hao} {mana|0 mana} để {skill|gây 3 sát thương phép} lên {foe|1 kẻ địch}, {act|50% sát thương} {mon|quái thú} {act|gánh chịu} sẽ ảnh hưởng lên {ally|người chơi}.",
+    ],
+  },
+  "Học trò": {
+    lines: [
+      "Khi có {mon|phù thủy áo đen} trên {place|sân}, ta {act|bắt chước} lại hành động của ông ấy.",
+    ],
+    notes: ["{act|Tạo lại} {spell|ấn chú} khác khi ông ấy tạo ấn chú, {act|thi triển} {spell|quả cầu bóng tối} trên 1 mục tiêu có ấn khác, khi ông ta thi triển cùng kỹ năng này."],
+  },
+};
 TAGGED_SKILLS["Phù Thuỷ Áo Đen"] = {
   "Hắc pháp sư": {
     lines: [
-      "Khi {act|được triệu hồi}, {act|tạo ra} {spell|2 lá phép} của {mon|hắc pháp sư} {act|ngẫu nhiên} {place|trên tay}, sẽ {act|đổi lại} {act|ngẫu nhiên} hoặc {act|trao lại} {spell|2 lá khác} sau {turn|2 lượt}.",
+      "Khi {act|được triệu hồi}, {act|chọn} {spell|2 lá phép} của {mon|hắc pháp sư} {place|lên tay}, sẽ {act|đổi lại} hoặc {act|trao lại} {spell|2 lá khác} sau {turn|2 lượt}.",
       "{turn|Mỗi khi} {ally|người chơi} {act|dùng} {spell|phép} sẽ {act|tạo} {spell|ấn chú hắc thuật} lên {foe|quái mạnh nhất phe địch}.",
       "{foe|Quái} có {spell|ấn} dính {spell|sát thương phép bóng tối} thì {act|gánh thêm} {skill|60% sát thương}, và {blood|huỷ ấn}.",
     ],
-    notes: ["Những {spell|ấn chú} tiếp theo sẽ khắc lên {foe|những quái còn lại}."],
+    notes: ["Những {spell|ấn chú} tiếp theo sẽ khắc lên {foe|những quái còn lại}.", "Mỗi {spell|lá} được {act|chọn} 1 trong 3."],
   },
   "Quả cầu bóng tối": {
     lines: [
@@ -294,12 +339,73 @@ Object.assign((TAGGED_SKILLS["Tê giáp phi thú"] ??= {}), {
   },
   "Phi thú": { lines: ["Có thể {act|bay đến đỡ đòn} cho {ally|bất kỳ quái đồng minh nào}."] },
 });
+// Berfomet (chủ game 15/12): chữ lá chủ game, tô theo vai trò; chữ nằm ở dòng Lưu ý của lá thì nằm ở notes.
+Object.assign((TAGGED_SKILLS["Berfomet"] ??= {}), {
+  "Cuồng nộ": {
+    lines: [
+      "Khi {ally|ta} bị dính {foe|1 đòn} {act|sát thương}, {def|lớp phòng ngự} chặn được {act|sát thương} đó sẽ {act|chuyển thành} {turn|công} cho {atk|đòn đánh kế tiếp}.",
+      "Nếu chưa kịp đánh đã {blood|hy sinh}, {ally|ta} sẽ {atk|ra đòn cuối cùng} lên {foe|kẻ địch mạnh nhất}.",
+    ],
+    notes: ["Lưu ý: {ally|Ta} không thể {atk|trả đòn} như các {mon|quái thú} khác mà chỉ có thể {atk|ra đòn} khi {atk|tấn công}.", "Sau {atk|đòn đánh}, {turn|công} về cơ bản, {def|phòng ngự} cũng quay trở về."],
+  },
+});
+// Chimera (chủ game 15/12): Claude viết từ chữ lá chủ game, ĐÃ DUYỆT 16/12; Cuồng nộ chép của Berfomet.
+Object.assign((TAGGED_SKILLS["Chimera"] ??= {}), {
+  "Hỗn thú": {
+    lines: [
+      "{ally|Ta} {act|dùng} tất cả điểm {def|phòng ngự} còn lại của mình khi {act|phát động} {atk|tấn công}, hoặc ngay trước lúc {atk|ra đòn}.",
+      "Khi ấy 1/2 {def|thủ} là {phys|sát thương vật lý}, 1/2 {mdef|thủ phép} là {skill|sát thương phép}, {turn|công} hiện có là {tru|sát thương chuẩn}.",
+    ],
+    notes: ["Lưu ý: {def|Phòng ngự} lúc {act|phát động} {atk|tấn công} sẽ về 0 và chỉ hoàn lại sau khi {atk|ra đòn} thành công, hoặc sau khi đến {turn|lượt kế tiếp} của bạn."],
+  },
+  "Cuồng nộ": {
+    lines: [
+      "Khi {ally|ta} bị dính {foe|1 đòn} {act|sát thương}, {def|lớp phòng ngự} chặn được {act|sát thương} đó sẽ {act|chuyển thành} {turn|công} cho {atk|đòn đánh kế tiếp}.",
+      "Nếu chưa kịp đánh đã {blood|hy sinh}, {ally|ta} sẽ {atk|ra đòn cuối cùng} lên {foe|kẻ địch mạnh nhất}.",
+    ],
+    notes: ["Lưu ý: {ally|Ta} không thể {atk|trả đòn} như các {mon|quái thú} khác mà chỉ có thể {atk|ra đòn} khi {atk|tấn công}.", "Sau {atk|đòn đánh}, {turn|công} về cơ bản, {def|phòng ngự} cũng quay trở về."],
+  },
+});
 Object.assign((TAGGED_SKILLS["Slime hồi sinh"] ??= {}), {
   "Thế mạng": {
     lines: [
       "{skname|Nội tại}: Nó có thể {act|chặn thay} cho {ally|bất kỳ mục tiêu nào}, kể cả quái {place|hàng trước}.",
       "{skname|Nội tại}: {turn|Mỗi đầu lượt} của bạn, bạn phải {act|trả} số {mana|mana} để duy trì tiếp nó {place|trên sân} bằng với số lần mà nó đã {act|hồi sinh} trước đó.",
     ],
+  },
+});
+// Thân rồng bầu trời Osiris (chủ game 15/12): chữ chi tiết mức 3 Claude viết, CHỜ duyệt.
+Object.assign((TAGGED_SKILLS["Thân rồng bầu trời Osiris"] ??= {}), {
+  "Ảo thần": {
+    lines: [
+      "Cần {act|hiến tế} đủ {ally|4 quái thú} để {act|triệu hồi}.",
+      "{spell|Phép sát thương} và đòn {act|tiêu diệt} của {foe|đối thủ} {act|vô hiệu} trước ta.",
+      "Mọi {skill|skill} và hiệu ứng {debuff|bất lợi} trên ta {act|biến mất} {turn|vào cuối lượt}.",
+      "Khi {act|tấn công}, {act|vô hiệu hoá} skill {skname|bị động} của {foe|mục tiêu}.",
+    ],
+  },
+  "Lôi điện": {
+    lines: [
+      "Khi {foe|đối thủ} {act|triệu hồi}, {act|khắc ấn} {skill|lôi điện} {act|phong ấn} hành động của quái đó {turn|trong lượt}.",
+      "{turn|Cuối lượt}, ấn {act|nổ}, gây {skill|5 sát thương chuẩn}.",
+    ],
+  },
+  "Sấm từ siêu dẫn": {
+    lines: [
+      "{act|Tiêu hao} {mana|0 mana}, là skill {skill|nhanh}.",
+      "Gây {skill|sát thương chuẩn} bằng {atk|công hiện tại} lên {foe|1 quái địch} hoặc {foe|người chơi đối thủ}.",
+    ],
+    notes: ["Công của Thân rồng bằng 2 × (số lá bài trên tay + 1), đổi liên tục theo số lá trên tay."],
+  },
+});
+// Bảng chi tiết mức 3 của Gazelle: Claude viết từ chữ lá chủ game, CHỜ duyệt (15/12).
+Object.assign((TAGGED_SKILLS["Vua huyễn thú Gazelle"] ??= {}), {
+  "Băng rừng": {
+    lines: [
+      "{skname|Nội tại}: Mỗi khi ta {act|bị nhắm} làm mục tiêu gây {act|sát thương}, tự {act|tiêu hao} {mana|1 mana} để {act|dịch chuyển} né đòn.",
+      "Sau khi dịch chuyển, ta {atk|ra đòn} lên {foe|quái thú địch} mạnh nhất.",
+    ],
+    notes: ["Nếu là {atk|đòn đánh tay}, ưu tiên dịch chuyển ra {place|hàng trước}. Nếu là {skill|skill} và {spell|phép}, ưu tiên về {place|hàng sau}. Không còn {place|ô trống} để {act|dịch chuyển} thì ta {mute|không né được}."],
   },
 });
 Object.assign((TAGGED_SKILLS["Hiệp sĩ huyền bí"] ??= {}), {
@@ -388,7 +494,7 @@ export function taggedSpell(spellName: string): TaggedSkill | null {
 export function taggedParts(line: string): Array<{ text: string; ink?: string }> {
   const out: Array<{ text: string; ink?: string }> = [];
   let last = 0;
-  for (const hit of line.matchAll(/\{([a-z0-9]+)\|([^}]*)\}/g)) {
+  for (const hit of line.matchAll(/\{([a-z0-9-]+)\|([^}]*)\}/g)) {
     const at = hit.index ?? 0;
     if (at > last) out.push({ text: line.slice(last, at) });
     out.push({ text: hit[2] ?? "", ink: hit[1] });
