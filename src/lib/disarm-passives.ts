@@ -33,6 +33,7 @@ export const DISARM_PASSIVES: Record<string, { status: DisarmStatus; note?: stri
   "chien-binh-nam-cham-beta": { status: "chan", note: "Điện lưu là nội tại: giải giới tắt stack và +công; Tích trữ điện vẫn chạy khi rời sân" },
   "kiem-si-diet-rong": { status: "chan", note: "Rút kiếm + Diệt rồng: giải giới (numb) thì không hồi máu, không +công, không cướp lượt (cả khi rồng dùng skill nhắm nó); rồng được Trả đòn như thường" },
   "chien-binh-nam-cham-gramma": { status: "chan", note: "Điện lưu là nội tại: giải giới tắt stack; Đảo cực chỉ chạy lúc triệu hồi" },
+  "chien-binh-nam-cham-valkyrion": { status: "chan", note: "Điện lưu, phản phòng ngự, Safe mode là nội tại: giải giới (passiveOff) thì không tích công/thủ/hồi máu, không phản, không tách 3 nam châm; Hút và đẩy là skill dùng được." },
   "slime-hoi-sinh": { status: "chan", note: "Thế mạng: giải giới (passiveOff) chỉ tắt tự chặn thay; hồi sinh và duy trì mana vẫn chạy" },
   "chimera": { status: "chan", note: "Hỗn thú và Cuồng nộ đều là nội tại: bị giải giới (numb) thì không đổi phòng ngự thành công và không tích công/đòn cuối" },
   "berfomet": { status: "chan", note: "Cuồng nộ là nội tại: bị giải giới (numb) thì không tích công từ phần phòng ngự đã chặn và không ra đòn cuối khi chết" },

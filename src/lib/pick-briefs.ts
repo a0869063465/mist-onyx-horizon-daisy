@@ -116,6 +116,8 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "chien-binh-nam-cham-alpha": ["{act|Hút} hoặc {act|Đẩy} 1 chiến binh nam châm khác loại giữa bộ, mộ, tay và sân; Điện lưu tăng thủ và phản đòn"],
   "chien-binh-nam-cham-beta": ["{act|Đẩy} chiến binh nam châm khác loại; rời sân thì {act|tạo} Alpha hoặc Gramma vào bộ bài; Điện lưu tăng công"],
   "chien-binh-nam-cham-gramma": ["{act|Đảo cực} Hút hoặc Đẩy khi triệu hồi, {act|Kích điện} kích lại Khi triệu hồi của 1 nam châm đồng minh; Điện lưu tăng phép"],
+  // Dòng tóm tắt Valkyrion: Claude viết, CHỜ chủ game duyệt (16/12).
+  "chien-binh-nam-cham-valkyrion": ["{act|Mỗi quái đổi vị trí}: ta +2 công, +1 phòng ngự, hồi 2 máu; ra đòn thì công về lại, chặn đòn thì phản phòng ngự thành sát thương phép", "{act|Hút và đẩy}: đổi hàng hoặc đẩy 1 quái địch về tay", "Dưới 4 máu thì tách thành 3 quái nam châm"],
   "slime-hoi-sinh": ["{act|Tự chặn thay} cho mọi mục tiêu, {act|hồi sinh} khi chết, trả mana duy trì mỗi đầu lượt"],
   "than-rong-bau-troi-osiris": ["Chỉ triệu hồi được bằng hiến tế đủ 4 quái", "Sát thương trực tiếp từ phép, hiệu ứng trục xuất và vô hiệu của đối thủ không có tác dụng với nó", "Phép hồi sinh chỉ giữ nó sống lại trong 1 lượt", "Quái đối thủ vừa triệu hồi bị phong ấn rồi nổ 5 sát thương chuẩn cuối lượt", "Gây sát thương chuẩn bằng công lên 1 quái địch hoặc người chơi đối thủ"], // Claude viết 15/12, chờ duyệt.
   "vua-huyen-thu-gazelle": ["Bị nhắm gây sát thương thì tốn 1 mana {act|dịch chuyển né đòn}, rồi {act|ra đòn} lên quái địch mạnh nhất"],
