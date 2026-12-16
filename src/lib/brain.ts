@@ -16,6 +16,10 @@ import {
   canDispatch,
   dispatchKnight,
   chaosOffers,
+  chaosEarly,
+  chaosEarlyReady,
+  digChoices,
+  digGrave,
   chaosRite,
   chaosRiteReady,
   chaosSummon,
@@ -148,6 +152,8 @@ export type Act =
   | ["chaos", Slot]
   | ["gaia", string]
   | ["feed", number]
+  | ["early", string, Slot, string | null]
+  | ["dig", number, string]
   | ["skill", string, string | null, number, boolean, string | null]
   | ["declare", string, string | null, number]
   | ["stance", string]
@@ -212,6 +218,10 @@ export function runAct(state: Duel, act: Act): Duel {
       return offerVow(state, act[1]);
     case "feed":
       return vowFeed(state, act[1]);
+    case "early":
+      return chaosEarly(state, ME, act[1], act[2], act[3]);
+    case "dig":
+      return digGrave(state, act[1], act[2]);
     case "skill":
       return blockLockStrike(state, act[1], aiBlockLockPick(state, act[1], act[2]), (s) => fireSkill(s, act[1], act[2], act[3], act[4], act[5]));
     case "declare":
@@ -284,6 +294,8 @@ export function actSig(state: Duel, act: Act): string | null {
       return habitSig("skill", monOf(act[1]), act[3]);
     case "rite":
       return habitSig("skill", DARK_MAGE);
+    case "dig":
+      return habitSig("spell", me.hand[act[1]]);
     case "face":
       return habitSig("attack-face", monOf(act[1]));
     case "hit":
@@ -377,6 +389,7 @@ function life(hp: number): number {
 }
 
 const GOD_BONUS = 25;
+const DIG_CARD = "ke-dao-mo";
 /** Liên hoàn hắc thuật (1 mana, 3 đợt 3 sát thương phép mỗi lượt, gần như hạ 1 quái mỗi lượt) đáng hơn chỉ số 2/0/0/5 trên lá Nhà ảo thuật hỗn mang (ước lượng). */
 const CHAOS_BONUS = 12;
 
@@ -434,6 +447,8 @@ export function judge(state: Duel, me: Side = ME): number {
   score += live(P.field).reduce((sum, mon) => sum + monValue(mon, P.field), 0);
   score -= live(F.field).reduce((sum, mon) => sum + monValue(mon, F.field), 0);
   score += P.reserve.length * 2.2 + P.hand.length * 2 - F.reserve.length * 2.2 - F.hand.length * 2;
+  // Kẻ đào mộ chỉ là lá đi lấy lá khác từ mộ đối thủ: đáng nửa lá, để máy chịu dùng nó (lá lấy về đáng 1 lá đủ).
+  score -= P.hand.filter((id) => id === DIG_CARD).length * 1;
   score += P.stars * 2.5 - F.stars * 2.5;
   score += Math.min(3, P.orb) * 0.5 + Math.min(2, P.flask) * 0.4;
   // Bào mòn sinh mệnh đang trên sân: sớm muộn đối thủ bỏ cả tay, nên đáng giá theo số lá trên tay họ (máy mới thấy lá này có lợi).
@@ -767,6 +782,37 @@ function riteMoves(state: Duel, list: Move[]) {
     }
     if (mon.cardId === GAIA && !mon.dim && !(mon.path ?? 0)) tryMove(list, state, ["gaia", mon.uid]);
   }
+  // Hiến tế thêm (Vùng hỗn mang ở số 1 vừa chớp hồng): Nhà ảo thuật hỗn mang xuống sớm + Liên hoàn hắc thuật 0 mana.
+  if (chaosEarlyReady(state, ME)) {
+    const open = (from: number, to: number) => me.field.findIndex((cell, at) => at >= from && at < to && !cell && (me.locked?.[at] ?? 0) === 0);
+    const slot = [open(0, 3), open(3, 6)].find((at) => at >= 0);
+    if (slot !== undefined) {
+      const worth = (token: string) => {
+        if (!token.startsWith("f:")) return 2.2;
+        const unit = me.field.find((cell) => cell?.uid === token.slice(2));
+        return unit ? monValue(unit, me.field) : 99;
+      };
+      const offers = chaosOffers(state, ME).sort((a, b) => worth(a) - worth(b)).slice(0, 2);
+      const foes = live(state.players[FOE].field);
+      for (const offer of offers) {
+        if (!foes.length) tryMove(list, state, ["early", offer, slot as Slot, null]);
+        for (const foe of foes) tryMove(list, state, ["early", offer, slot as Slot, foe.uid]);
+      }
+    }
+  }
+  // Kẻ đào mộ: lấy 1 lá đã rời sân của đối thủ. Máy thử quái mạnh nhất và phép tốn nhiều mana nhất (điểm thế trận không
+  // phân biệt lá trên tay mạnh hay yếu).
+  me.hand.forEach((id, index) => {
+    if (id !== DIG_CARD || me.hand.indexOf(id) !== index) return;
+    const rows = digChoices(state, ME);
+    const power = (row: { id: string; kind: string }) => {
+      const mon = monsterCard(row.id);
+      if (mon) return mon.stars * 10 + mon.atk + mon.hp;
+      return (spellCard(row.id)?.gems ?? 0) * 10;
+    };
+    const best = (kind: string) => rows.filter((row) => row.kind === kind).sort((a, b) => power(b) - power(a))[0];
+    for (const row of [best("monster"), best("spell")]) if (row) tryMove(list, state, ["dig", index, row.id]);
+  });
   if (me.chaos?.left === 0 && !state.pending) {
     const open = (from: number, to: number) => me.field.findIndex((cell, at) => at >= from && at < to && !cell && (me.locked?.[at] ?? 0) === 0);
     for (const at of [open(0, 3), open(3, 6)]) if (at >= 0) tryMove(list, state, ["chaos", at as Slot]);

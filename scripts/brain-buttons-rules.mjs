@@ -120,6 +120,31 @@ test("Gaia đang băng qua hỗn mang: máy hiến quái 1 sao trên tay qua Vù
   assert.equal(done.players[1].reserve.length, 0);
 });
 
+test("Hiến tế thêm: Vùng hỗn mang ở số 1 chớp hồng thì máy gọi Nhà ảo thuật hỗn mang sớm và bắn quái địch", () => {
+  let s = board({ 0: ["may-chem", { hp: 6, maxHp: 6, mdef: 0 }] }, {});
+  s = mine(s, (p) => ({ ...p, orb: 3, draws: 1, chaos: { left: 1, cue: true }, reserve: [{ id: "khong-lo-mot-mat" }] }));
+  const foe = uid(s, 0, 0);
+  assert.equal(D.chaosEarlyReady(s, 1), true);
+  const act = B.brainChoose(s, 400);
+  assert.equal(act?.[0], "early", JSON.stringify(act));
+  assert.equal(act[3], foe);
+  const done = B.quiet(B.runAct(s, act));
+  assert.ok(done.players[1].field.some((m) => m?.cardId === "nha-ao-thuat-hon-mang"), "Nhà ảo thuật hỗn mang lên sân");
+  assert.equal(done.players[1].chaos, undefined);
+  assert.equal(done.players[1].reserve.length, 0, "quái trên tay bị hiến");
+});
+
+test("Kẻ đào mộ: máy lấy quái mạnh nhất đã rời sân của đối thủ về tay", () => {
+  let s = board({}, {});
+  s = mine(s, (p) => ({ ...p, orb: 3, draws: 1, hand: ["ke-dao-mo"], tolls: [false] }));
+  s = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, spent: ["khong-lo-mot-mat", "long-than-hoan", "hap-thu-ma-phap"] } : p)) };
+  const act = B.brainChoose(s, 400);
+  assert.deepEqual(act, ["dig", 0, "long-than-hoan"], JSON.stringify(act));
+  const done = B.runAct(s, act);
+  assert.ok(!done.players[1].hand.includes("ke-dao-mo"));
+  assert.equal(done.players[1].reserve.at(-1)?.id, "long-than-hoan");
+});
+
 await server.close();
 if (failed) {
   console.log(`${failed} bài lỗi`);

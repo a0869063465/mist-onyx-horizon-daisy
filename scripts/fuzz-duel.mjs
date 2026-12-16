@@ -153,7 +153,7 @@ function actCard(s, act) {
 const tally = { win: 0, lose: 0, draw: 0, timeout: 0, crash: 0, stuckMachine: 0, stuckPlayer: 0, stuckGames: 0 };
 const used = new Map();
 /** Nút riêng ngoài thanh skill (16/12): đếm số lần máy bấm. */
-const BUTTONS = { dispatch: "Điều động", rite: "Nghi thức", chaos: "Gọi Nhà ảo thuật hỗn mang", gaia: "Hiến tế (Gaia)", feed: "Hiến quái qua Vùng hỗn mang" };
+const BUTTONS = { dispatch: "Điều động", rite: "Nghi thức", chaos: "Gọi Nhà ảo thuật hỗn mang", gaia: "Hiến tế (Gaia)", feed: "Hiến quái qua Vùng hỗn mang", early: "Hiến tế thêm (hỗn mang)", dig: "Kẻ đào mộ" };
 const buttons = new Map();
 const reasons = new Map();
 const started = Date.now();
