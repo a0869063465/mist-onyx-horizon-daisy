@@ -73,7 +73,8 @@ export const MONSTER_CHIPS: Record<string, ChipDef[]> = {
     { key: "tutor", label: "Hắc thuật sư tập sự", tone: "y" },
   ],
   "chien-binh-nam-cham-alpha": [{ key: "push", label: "Đẩy", tone: "y" }],
-  "chien-binh-nam-cham-gramma": [{ key: "kick", label: "Kích điện", tone: "y" }],
+  "chien-binh-nam-cham-gramma": [{ key: "pull", label: "Hút", tone: "y" }],
+  "chien-binh-nam-cham-beta": [{ key: "kick", label: "Kích điện", tone: "y" }],
   "rua-may-ban-da": [
     { key: "shell", label: "Pháo kích", tone: "y" },
     { key: "rock", label: "Vo đá", tone: "y" },
