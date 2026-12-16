@@ -43,6 +43,9 @@ const NEW_MONSTERS = [
   "than-gio",
   "ky-si-bong-toi",
   "nha-ao-thuat-bong-toi",
+  "duc-than-long-ra",
+  "cu-than-binh-obelisk",
+  "than-rong-bau-troi-osiris",
 ].filter((id) => C.monsterCard(id));
 const NEW_SPELLS = ["muon-xac-hoan-hon", "bao-mon-sinh-menh", "den-tho-cua-quy", "kiem-phong-an-the-bai", "mui-mau-phep", "linh-the", "giao-keo-voi-ac-quy"].filter((id) => C.spellCard(id));
 const WATCH = new Set([...NEW_MONSTERS, ...NEW_SPELLS, "hac-thuat-cong-kich", "song-ma-phap-lan-toa", "vo-ngua-huy-diet", "tu-truong"]);
@@ -142,7 +145,7 @@ function actCard(s, act) {
   const me = s.players[1];
   if (act[0] === "spell" || act[0] === "swap") return me.hand[act[1]] ?? null;
   if (act[0] === "skill" || act[0] === "declare" || act[0] === "stance") return me.field.find((mon) => mon?.uid === act[1])?.cardId ?? null;
-  if (act[0] === "summon" || act[0] === "fuse" || act[0] === "vow") return me.reserve[act[1]]?.id ?? null;
+  if (act[0] === "summon" || act[0] === "fuse" || act[0] === "vow" || act[0] === "ra") return me.reserve[act[1]]?.id ?? null;
   if (act[0] === "field") return "tu-truong";
   return act[0] === "card" ? act[1] : null;
 }

@@ -11,6 +11,7 @@ const require = createRequire(`${process.cwd()}/package.json`);
 const { createServer } = await import(pathToFileURL(require.resolve("vite")).href);
 const server = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "error" });
 const D = await server.ssrLoadModule("/src/lib/duel.ts");
+const B = await server.ssrLoadModule("/src/lib/brain.ts");
 const C = await server.ssrLoadModule("/src/lib/catalog.ts");
 
 const RA = "duc-than-long-ra";
@@ -195,6 +196,18 @@ test("Hồi sinh Obelisk và Osiris cũng chỉ sống 1 lượt", () => {
     const g = next.players[0].field.find((m) => m?.cardId === id);
     assert.ok(g, `${id}: ${next.live}`);
     assert.equal(g.revive, 1, id);
+  }
+});
+
+test("Máy hiến 4 quái để triệu hồi Ra và Obelisk (sân đối thủ trống)", () => {
+  for (const id of [RA, OBE]) {
+    const base = board({ reserve: [], mine: [] });
+    const players = base.players.map((p, i) => ({ ...p, reserve: i === 1 ? [pileOf(id)] : [], field: i === 1 ? field([feeder("m0", 0), feeder("m1", 1), feeder("m2", 2), feeder("m3", 3)].map((m) => ({ ...m, dim: true, used: true }))) : p.field, draws: 1 }));
+    let s = { ...base, mode: "ai", players, turn: 1, round: 1 };
+    const act = B.brainChoose(s, 800);
+    assert.ok(act && (act[0] === "ra" || act[0] === "vow"), `${id}: ${JSON.stringify(act)}`);
+    s = settle(B.runAct(s, act));
+    assert.ok(s.players[1].field.some((m) => m?.cardId === id), `${id}: ${s.live}`);
   }
 });
 

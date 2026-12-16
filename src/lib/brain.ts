@@ -48,6 +48,16 @@ import {
   useSkill as fireSkill,
   visibleStats,
   vowCap,
+  vowNeed,
+  summonRa,
+  raFeeds,
+  godOffers,
+  godSkillReady,
+  RA,
+  OBELISK,
+  OSIRIS,
+  FACE_FEED,
+  GOD_ALL,
   wallAlly,
   type Duel,
   type Slot,
@@ -110,6 +120,7 @@ export type Act =
   | ["draw"]
   | ["summon", number, 0 | 1 | 2]
   | ["vow", number, 0 | 1 | 2, string]
+  | ["ra", number, Slot, string]
   | ["sangan", string, number, Slot]
   | ["fuse", number, string, 0 | 1 | 2]
   | ["fuseSet", number, string, Slot]
@@ -151,7 +162,9 @@ export function runAct(state: Duel, act: Act): Duel {
     case "sangan":
       return summonWithSangan(state, act[1], act[2], act[3]);
     case "vow":
-      return summonVow(state, act[1], act[2], [act[3]]);
+      return summonVow(state, act[1], act[2], act[3].split(","));
+    case "ra":
+      return summonRa(state, act[1], act[2], act[3].split(","));
     case "fuse":
       return fuse(state, act[1], act[2], act[3]);
     case "fuseSet":
@@ -273,6 +286,8 @@ function life(hp: number): number {
   return h * 2.4 + Math.min(h, 6) * 2.2;
 }
 
+const GOD_BONUS = 25;
+
 function monValue(mon: FieldMon, allies: Array<FieldMon | null>): number {
   const s = visibleStats(mon, allies);
   const card = monsterCard(mon.cardId);
@@ -281,6 +296,9 @@ function monValue(mon: FieldMon, allies: Array<FieldMon | null>): number {
   if (mon.stun > 0) v -= 1.5 + s.atk * 0.4;
   if ((mon.chain ?? 0) > 0) v -= 1 + s.atk * 0.3;
   if (mon.copy) v *= 0.8;
+  // Ảo thần (Ra, Obelisk, Osiris): miễn phép sát thương, trục xuất, vô hiệu và tự dọn bất lợi, nên đáng hơn chỉ số trên lá
+  // (đủ để máy chịu hiến 4 quái yếu triệu hồi thần).
+  if (GOD_ALL.has(mon.cardId) && mon.hp > 0) v += GOD_BONUS;
   return v;
 }
 
@@ -445,6 +463,24 @@ function skillMoves(state: Duel, mon: FieldMon, list: Move[]) {
       for (const foe of foes) for (const ally of allies) if (ally.uid !== mon.uid) tryMove(list, state, ["skill", mon.uid, ally.uid, 1, true, foe.uid]);
     }
   }
+  // Ra: Hiến tế tăng cường nhắm 1 đồng minh khác (không phải quái địch); Hợp nhất sinh mệnh và Phượng hoàng bất tử đi đường thường.
+  if (id === RA) {
+    const at = aims.indexOf(0);
+    if (at >= 0) aims.splice(at, 1);
+    for (const ally of raFeeds(state, ME, mon.uid, false)) tryMove(list, state, ["skill", mon.uid, ally, 0, true, null]);
+  }
+  // Obelisk: hiến quái yếu nhất cho Cú đấm (1) hoặc Nguồn năng lượng (2).
+  if (id === OBELISK) {
+    const offers = godOffers(state, ME, mon.uid)
+      .map((uid) => allies.find((unit) => unit.uid === uid))
+      .filter((unit): unit is FieldMon => Boolean(unit))
+      .sort((a, b) => a.atk + a.hp - (b.atk + b.hp));
+    for (const index of [0, 1]) {
+      const need = index === 1 ? 2 : 1;
+      if (!godSkillReady(state, mon.uid, index) || offers.length < need) continue;
+      tryMove(list, state, ["skill", mon.uid, null, index, false, offers.slice(0, need).map((unit) => unit.uid).join(",")]);
+    }
+  }
   if (id === "phu-thuy-thoi-gian" && me.orb >= 2) tryMove(list, state, ["skill", mon.uid, null, 2, true, null]);
   if (id === "rong-boc-trung") tryMove(list, state, ["stance", mon.uid]);
   if (id === "ken-ngai" && (mon.level ?? 0) >= 4 && (mon.level ?? 0) <= 5) selfs.push(1);
@@ -497,6 +533,7 @@ function faceSkill(id: string, index: number) {
     id === "rong-ngan-tuoi" ||
     id === "con-thinh-no-cua-hai-vuong" ||
     (id === "rong-phun-hoa-cau" && index === 1) ||
+    (id === OSIRIS && index === 2) ||
     (id === "ga-he-dang-so" && index === 1) ||
     (id === "may-quay-thuong" && index === 1)
   );
@@ -590,6 +627,28 @@ export function mainMoves(state: Duel): Move[] {
     if (ids.has(held.id)) return;
     ids.add(held.id);
     if (free >= 0) tryMove(list, state, ["summon", index, free as 0 | 1 | 2]);
+    // Ảo thần (Ra, Obelisk, Osiris): bắt buộc hiến đúng 4 quái. Máy thử 4 quái yếu nhất (và với Ra: 4 quái mạnh nhất,
+    // có/không hiến thêm người chơi); điểm quyết định nước nào đáng đi.
+    const must = vowNeed(held.id, held.saved?.level ?? 1);
+    if (held.id === RA || must >= 4) {
+      const feeds = held.id === RA ? raFeeds(state, ME, null, false) : own.map((mon) => mon.uid);
+      const weight = (uid: string) => {
+        const mon = own.find((unit) => unit.uid === uid);
+        return mon ? mon.atk + mon.hp + mon.def + mon.mdef : 0;
+      };
+      const sorted = [...feeds].sort((a, b) => weight(a) - weight(b));
+      if (sorted.length >= 4) {
+        const sets = held.id === RA && sorted.length > 4 ? [sorted.slice(0, 4), sorted.slice(-4)] : [sorted.slice(0, 4)];
+        for (const set of sets) {
+          const slot = (free >= 0 ? free : me.field.findIndex((unit) => unit?.uid === set[0])) as Slot;
+          if (held.id === RA) {
+            tryMove(list, state, ["ra", index, slot, set.join(",")]);
+            if (me.hp > 1) tryMove(list, state, ["ra", index, slot, [...set, FACE_FEED].join(",")]);
+          } else tryMove(list, state, ["vow", index, slot as 0 | 1 | 2, set.join(",")]);
+        }
+      }
+      return;
+    }
     if (vowCap(held.id, held.saved?.level ?? 1) > 0) {
       for (const mon of own) {
         const slot = (free >= 0 ? free : me.field.findIndex((unit) => unit?.uid === mon.uid)) as 0 | 1 | 2;
