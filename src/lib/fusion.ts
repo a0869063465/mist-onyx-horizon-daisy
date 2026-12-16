@@ -51,6 +51,8 @@ export const SET_FUSIONS: Array<{ result: string; materials: string[] }> = [
   { result: "chi-em-harpie", materials: ["my-dieu-nhan", "my-dieu-nhan"] },
   // Chimera = Vua huyễn thú Gazelle + Berfomet (chủ game 15/12), nguyên liệu trên tay hoặc trên sân.
   { result: "chimera", materials: ["vua-huyen-thu-gazelle", "berfomet"] },
+  // Siêu ma đạo kiếm sĩ = Phù Thuỷ Áo Đen + Kiếm sĩ diệt rồng (chủ game 16/12), nguyên liệu trên tay hoặc trên sân.
+  { result: "sieu-ma-dao-kiem-si", materials: ["nha-ao-thuat-bong-toi", "kiem-si-diet-rong"] },
 ];
 
 /** One material of a set fusion: a card in the hand (by index) or a monster on the field (by uid). */

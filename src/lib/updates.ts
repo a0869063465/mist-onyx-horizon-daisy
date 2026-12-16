@@ -1490,6 +1490,7 @@ export const PENDING_NOTES: string[] = [
   "Nút con mắt xem trước làm lại: khi hàng chờ lên, bấm con mắt để chạy thử hàng chờ nhanh với hiệu ứng, âm thanh và thông báo như thật nhưng không thật sự xảy ra; bấm lại để về, bấm OK để chạy thật.",
   "Màn kết thúc trận không còn nút Sao chép lịch sử trận. Nút này vẫn có trong menu giữa trận.",
   "Ở chế độ Vs Máy, máy học theo cách bạn chơi: những nước và chuỗi nước bạn hay dùng trong các ván trước (ví dụ triệu hồi Robot mini, gọi Long thần hoàn rồi Lắp ghép) sẽ được máy ưu tiên khi nó có đủ lá. Máy cũng đã biết dùng Lắp ghép.",
+  "Thêm quái dung hợp mới Siêu ma đạo kiếm sĩ (7 sao): ghép từ Phù Thuỷ Áo Đen và Kiếm sĩ diệt rồng, mang Đâm xuyên và Đòn đánh phép. Trước khi ra đòn nó hồi 4 máu và +6 công, mỗi 2 lượt chọn lá phép hắc thuật và khắc ấn chú lên kẻ địch mạnh nhất, và có thể cướp lượt trả đòn trước với mọi mục tiêu.",
 ];
 
 function remarkOf(notes: string[]) {

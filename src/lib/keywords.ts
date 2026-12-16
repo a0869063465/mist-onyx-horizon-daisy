@@ -151,6 +151,8 @@ export const CARD_KEYWORDS: Record<string, KeywordId[]> = {
   // Dực Thần Long Ra (chủ game 15/12): đòn đánh phép.
   "duc-than-long-ra": ["phep"],
   berfomet: ["phep"],
+  // Siêu ma đạo kiếm sĩ (chủ game 16/12): Xuyên chặn (keyword Đâm xuyên) + Đòn đánh phép.
+  "sieu-ma-dao-kiem-si": ["dam-xuyen", "phep"],
   "chien-si-gam-nham": ["ben-bi"],
   "chien-binh-rong": ["ben-bi"],
   "hiep-si-ho-ve": ["ben-bi", "ho-ve"],

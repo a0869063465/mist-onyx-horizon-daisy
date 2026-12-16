@@ -31,6 +31,7 @@ export const DISARM_PASSIVES: Record<string, { status: DisarmStatus; note?: stri
   "cu-than-binh-obelisk": { status: "chan", note: "Ảo thần (miễn nhiễm phép, dọn bất lợi, tắt bị động mục tiêu) và Xuyên chặn tắt khi giải giới (godOn dùng numb); Cú đấm và Nguồn năng lượng bị chặn như skill bấm" },
   "chien-binh-nam-cham-alpha": { status: "chan", note: "Điện lưu: giải giới tắt +thủ và phản đòn; Hút/Đẩy chỉ chạy lúc triệu hồi hoặc bấm" },
   "chien-binh-nam-cham-beta": { status: "chan", note: "Điện lưu là nội tại: giải giới tắt stack và +công; Tích trữ điện vẫn chạy khi rời sân" },
+  "sieu-ma-dao-kiem-si": { status: "chan", note: "Kiếm sĩ, Hắc thuật và Cướp lượt đều là nội tại: giải giới (numb) thì không hồi máu, không +công, không khắc ấn, không cướp lượt" },
   "kiem-si-diet-rong": { status: "chan", note: "Rút kiếm + Diệt rồng: giải giới (numb) thì không hồi máu, không +công, không cướp lượt (cả khi rồng dùng skill nhắm nó); rồng được Trả đòn như thường" },
   "chien-binh-nam-cham-gramma": { status: "chan", note: "Điện lưu là nội tại: giải giới tắt stack; Đảo cực chỉ chạy lúc triệu hồi" },
   "slime-hoi-sinh": { status: "chan", note: "Thế mạng: giải giới (passiveOff) chỉ tắt tự chặn thay; hồi sinh và duy trì mana vẫn chạy" },

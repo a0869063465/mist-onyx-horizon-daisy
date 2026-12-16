@@ -110,6 +110,8 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "cu-than-binh-obelisk": ["Cần hiến tế 4 quái thú để triệu hồi", "Sát thương trực tiếp từ phép, hiệu ứng trục xuất và vô hiệu của đối thủ không có tác dụng với ta", "Phép hồi sinh chỉ giữ ta sống lại trong 1 lượt", "Hiến tế quái thú để nạp Cú đấm hủy diệt hoặc Nguồn năng lượng cho đòn đánh tay kế"],
   // Claude viết, CHỜ chủ game duyệt (15/12).
   "duc-than-long-ra": ["Hiến tế 4 quái thú để triệu hồi, nhận 50% chỉ số của chúng", "Sát thương trực tiếp từ phép, hiệu ứng trục xuất và vô hiệu của đối thủ không có tác dụng với ta", "Phép hồi sinh chỉ giữ ta sống lại trong 1 lượt", "Tiêu hao 4 mana, tiêu diệt toàn bộ quái thú địch"],
+  // Siêu ma đạo kiếm sĩ: Claude viết, CHỜ chủ game duyệt (16/12).
+  "sieu-ma-dao-kiem-si": ["Mỗi lần ra đòn, hồi 4 máu và +6 công cho đòn đó", "Mỗi 2 lượt, chọn 1 trong 3 lá phép của hắc pháp sư lên tay; mỗi khi bạn dùng phép, khắc ấn chú hắc thuật lên kẻ địch mạnh nhất", "Với mọi mục tiêu, ta có quyền cướp lượt để Trả đòn trước"],
   "kiem-si-diet-rong": ["Mỗi lần ra đòn, hồi 3 máu và +4 công cho đòn đó", "Gặp rồng thì nhân đôi hiệu ứng Rút kiếm, rồng tấn công ta thì ta Trả đòn trước"],
   // Claude viết, CHỜ chủ game duyệt (14/12).
   "ve-binh-khien-lon": ["{act|Che chắn} cho đồng đội tối đa 2 lần mỗi lượt, mỗi lần mất 2 {sheet-guard|phòng ngự}"],
