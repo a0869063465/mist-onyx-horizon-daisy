@@ -166,10 +166,10 @@ function lines(at: SkillAt): string[] {
         : name === "Tích điện"
           ? ["Mỗi lượt tăng 1 công, quái đánh tay vào nó bị giật điện phép", "Đủ 5 công thì phóng 5 sát thương phép khắp quái địch"]
           : [];
-    // Dực Thần Long Ra: Claude viết, CHỜ chủ game duyệt (15/12).
+    // Dực Thần Long Ra: Claude viết, chủ game ĐÃ DUYỆT chữ Ảo thần (16/12).
     case "duc-than-long-ra":
       return name === "Ảo thần"
-        ? ["Phép sát thương và mọi đòn tiêu diệt vô hiệu trước ta, đối thủ cũng không làm ta rời sân được", "Skill và hiệu ứng bất lợi trên ta biến mất vào cuối lượt", "Khi ta tấn công, skill bị động của quái mục tiêu bị tắt"]
+        ? ["Sát thương trực tiếp từ phép, hiệu ứng trục xuất và vô hiệu của đối thủ không có tác dụng với ta", "Cuối lượt, skill và hiệu ứng bất lợi trên ta biến mất", "Khi tấn công, vô hiệu hoá skill bị động của quái mục tiêu", "Phép hồi sinh chỉ giữ ta sống lại trong 1 lượt"]
         : name === "Hiến tế tăng cường"
           ? ["Hiến tế 1 quái thú đồng minh khác, ta nhận 50% chỉ số của nó"]
           : name === "Hợp nhất sinh mệnh"
@@ -180,7 +180,7 @@ function lines(at: SkillAt): string[] {
     // Cự thần binh Obelisk: Claude viết, CHỜ chủ game duyệt (15/12).
     case "cu-than-binh-obelisk":
       return name === "Ảo thần"
-        ? ["Phép sát thương và mọi đòn tiêu diệt đều vô hiệu trước ta", "Cuối mỗi lượt, skill và hiệu ứng bất lợi trên ta biến mất", "Khi tấn công, vô hiệu hoá skill bị động của quái mục tiêu"]
+        ? ["Sát thương trực tiếp từ phép, hiệu ứng trục xuất và vô hiệu của đối thủ không có tác dụng với ta", "Cuối lượt, skill và hiệu ứng bất lợi trên ta biến mất", "Khi tấn công, vô hiệu hoá skill bị động của quái mục tiêu", "Phép hồi sinh chỉ giữ ta sống lại trong 1 lượt"]
         : name === "Cú đấm hủy diệt của thần"
           ? ["Hiến tế 1 quái thú đồng minh", "Đòn đánh tay kế xuyên chặn và gây sát thương chuẩn bằng 200% công"]
           : name === "Nguồn năng lượng linh hồn tối đa"
@@ -263,7 +263,7 @@ function lines(at: SkillAt): string[] {
         : [];
     // Dòng tóm tắt Thân rồng bầu trời Osiris: Claude viết, CHỜ chủ game duyệt (15/12).
     case "than-rong-bau-troi-osiris":
-      if (name === "Ảo thần") return ["Phép sát thương và đòn tiêu diệt của đối thủ vô hiệu trước nó", "Cuối lượt, mọi skill và hiệu ứng bất lợi trên nó biến mất", "Khi tấn công, vô hiệu hoá skill bị động của mục tiêu"];
+      if (name === "Ảo thần") return ["Sát thương trực tiếp từ phép, hiệu ứng trục xuất và vô hiệu của đối thủ không có tác dụng với nó", "Cuối lượt, skill và hiệu ứng bất lợi trên nó biến mất", "Khi tấn công, vô hiệu hoá skill bị động của quái mục tiêu", "Phép hồi sinh chỉ giữ nó sống lại trong 1 lượt"];
       if (name === "Lôi điện") return ["Khi đối thủ triệu hồi quái, khắc ấn lôi điện phong ấn hành động của quái đó trong lượt", "Cuối lượt, ấn nổ gây 5 sát thương chuẩn"];
       if (name === "Sấm từ siêu dẫn") return ["Gây sát thương chuẩn bằng công hiện tại lên 1 quái địch hoặc người chơi đối thủ"];
       return [];
