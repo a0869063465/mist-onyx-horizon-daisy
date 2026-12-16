@@ -129,7 +129,7 @@ test("Hắc thuật: trên sân thì mở bảng chọn 1 trong 3 lá hắc thu�
   assert.ok(find(s, "big")?.rune, "ấn lên quái mạnh nhất: " + s.live);
   assert.ok(!find(s, "weak")?.rune);
   assert.ok(s.mageAsk && s.mageAsk.side === 0 && s.mageAsk.picks.length === 3, "bảng Hắc thuật: " + JSON.stringify(s.mageAsk));
-  for (const id of s.mageAsk.picks) assert.ok(!["ngan-dao", "hac-thuat-cong-kich"].includes(id), "không mời lá chỉ dùng kèm Phù Thuỷ Áo Đen");
+  // Chủ game 16/12: nó thuộc nhóm phù thuỷ áo đen nên Ngàn lưỡi dao, Hắc thuật công kích vẫn được mời, không bị xé.
   s = close(s);
   assert.equal(s.players[0].mageHand?.ids.length, 2);
 });
@@ -161,6 +161,39 @@ test("Học trò: kiếm sĩ đánh thẳng người chơi thì cô bắn ngư�
   let t = board([at(0, mon("k", SWORD, 0)), at(1, mon("w", WITCH, 1))], [at(0, tough("a", 0, 20)), at(1, tough("b", 1, 10))]);
   t = settle(D.castSpell(t, 0, null));
   assert.ok(find(t, "a").rune && find(t, "b").rune, "kiếm sĩ khắc a, Học trò khắc b");
+});
+
+test("Trả đòn (cướp lượt) là sát thương phép bóng tối, kích ấn chú: 8 x 160% = 13", () => {
+  const s = settle(D.attackMonster(board([at(0, tough("f", 0, 30, { atk: 1, rune: true }))], [at(0, mon("k", SWORD, 0))]), "f", "k"));
+  assert.equal(s.counterAsk?.rob, true);
+  const n = settle(D.pickCounter(s, "phys"));
+  assert.equal(find(n, "f").hp, 30 - 13);
+  assert.ok(!find(n, "f").rune);
+  assert.match(n.log.join(" "), /trả đòn, gây 13 sát thương phép/);
+});
+
+test("Nhóm phù thuỷ áo đen: chỉ có nó trên sân thì Ngàn lưỡi dao trên tay không bị xé", () => {
+  let s = board([at(0, mon("k", SWORD, 0))], [at(0, tough("f", 0, 20))]);
+  s = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, hand: ["ngan-dao", "mua-ma-thuat"], tolls: [false, false] } : p)) };
+  s = close(settle(D.castSpell(s, 1, null)));
+  assert.ok(s.players[0].hand.includes("ngan-dao"));
+});
+
+test("Sóng ma pháp lan tỏa: nó dùng được, sát thương = 50% công đã buff (2 + 6 = 8 → 4)", () => {
+  let s = board([at(0, mon("k", SWORD, 0))], [at(0, tough("a", 0, 40, { atk: 9 })), at(1, tough("b", 1, 30, { atk: 8 })), at(2, tough("c", 2, 20, { atk: 7 })), at(3, tough("d", 3, 10))]);
+  s = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, hand: ["song-ma-phap-lan-toa"], tolls: [false], orb: 5 } : p)) };
+  assert.ok(D.waveMages(s, 0).includes("k"));
+  s = close(settle(D.castSpell(s, 0, null, false, "k")));
+  assert.equal(find(s, "d").hp, 10 - 4, "quái không ấn nhận 4: " + s.live);
+  assert.equal(find(s, "a").hp, 40 - 6, "quái có ấn: 4 x 160% = 6");
+});
+
+test("Hắc thuật công kích: Nữ Phù Thuỷ Bóng Đêm chọn được, bắn Quả cầu bóng đêm", () => {
+  let s = board([at(0, mon("w", WITCH, 0))], [at(0, tough("f", 0, 20))]);
+  s = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, hand: ["hac-thuat-cong-kich"], tolls: [false], orb: 5 } : p)) };
+  assert.deepEqual(D.hexAtkMages(s, 0), ["w"]);
+  s = close(settle(D.castSpell(s, 0, "f", false, "w")));
+  assert.equal(find(s, "f").hp, 20 - 5, "3 x 160% = 5: " + s.live);
 });
 
 await server.close();

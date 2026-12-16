@@ -26,7 +26,7 @@ import { readStyle } from "./habits.ts";
 import { advisedRow } from "./row-advice.ts";
 import { chipLabel } from "./card-edits.ts";
 import { skillVisual } from "./card-fx.ts";
-import { findFusion, findKnightFusion, hexBonus, isHexer, setFusions, type FuseMat } from "./fusion.ts";
+import { findFusion, findKnightFusion, hexBonus, isHexer, setFusions, SET_FUSIONS, type FuseMat } from "./fusion.ts";
 import { envFavors, SANCTUARY_GUARDED, SEA_KINDS } from "./env-kinds.ts";
 import { plainCopy } from "./copy-mark.ts";
 import { keywordsOf, type KeywordId } from "./keywords.ts";
@@ -7823,7 +7823,13 @@ function pickCounterCore(state: Duel, mode: "phys"): Duel {
   const drawn = slayerOn(mon) ? drawSword(mon, attacker) : null;
   const power = liveAtk(mon) + (drawn?.atk ?? 0);
   if (drawn) mon = sheathe(drawn.mon, drawn.atk);
-  const blow = blade ? furyRun(state, mon.uid, attacker.uid, () => takePhysical(attacker, power, foe.field)) : takePhysical(attacker, power, foe.field);
+  // Siêu ma đạo kiếm sĩ (chủ game 16/12): Trả đòn của nó (cả lúc cướp lượt) là sát thương phép bóng tối, kích ấn chú.
+  const darkCounter = mon.cardId === MAGIC_SWORD && magicStrike(mon);
+  const darkHit = () => {
+    const dark = darkRune(attacker, power, mon);
+    return strikeSpell(dark.mon, dark.raw, foe.field);
+  };
+  const blow = blade ? furyRun(state, mon.uid, attacker.uid, () => takePhysical(attacker, power, foe.field)) : darkCounter ? darkHit() : takePhysical(attacker, power, foe.field);
   // Long thần hoàn trả đòn cũng là ra đòn (chủ game 28/11): Bạch hổ đóng băng kẻ bị đánh, xong thì về dạng gốc.
   const frozen = mon.cardId === DRAGON && mon.guise?.id === DRAGON_CARDS.tiger && !numb(mon) ? frostOf(blow.mon) : blow.mon;
   const field = foe.field.map((unit) => (unit?.uid === attacker.uid ? frozen : unit));
@@ -7835,7 +7841,7 @@ function pickCounterCore(state: Duel, mode: "phys"): Duel {
   // Kiếm vương (chủ game 13/12): Trả đòn là đánh tay nên cũng xuyên chặn, hạ kẻ bị trả thì sát thương dư vào người chơi.
   const pierce = bladePierce(mon) && frozen.hp <= 0 && blow.surplus > 0 ? blow.surplus : 0;
   const pierceLine = pierce ? ` Xuyên chặn gây ${pierce} sát thương lên người chơi.` : "";
-  const hit = (fistGuard(mon) ? dimFist : shedStriker)(note(patch(mine, fromSide, dropDead({ ...foe, hp: foe.hp - pierce, field: field as Player["field"] })), `${cardOf(mon).name} trả đòn, gây ${lost} sát thương lên ${cardOf(attacker).name}.${frostLine}${pierceLine}`, "hit"), mon.uid);
+  const hit = (fistGuard(mon) ? dimFist : shedStriker)(note(patch(mine, fromSide, dropDead({ ...foe, hp: foe.hp - pierce, field: field as Player["field"] })), `${cardOf(mon).name} trả đòn, gây ${lost} ${darkCounter ? "sát thương phép" : "sát thương"} lên ${cardOf(attacker).name}.${frostLine}${pierceLine}`, darkCounter ? "spell" : "hit"), mon.uid);
   const next = checkWinner(hornAt(hit, mon.uid));
   const marked = traced(state, done(next), { kind: "attack-monster", actor: side, ok: true, cardId: mon.cardId, target: monsterTarget(state, attacker.uid), end: null });
   return marked.winner !== null ? { ...marked, step: "over" } : marked;
@@ -17576,7 +17582,30 @@ function knifeMage(state: Duel, side: Side): boolean {
   return mageAlive(state.players[side]);
 }
 function mageAlive(player: Player): boolean {
-  return player.field.some((mon) => mon?.cardId === DARK_MAGE && mon.hp > 0);
+  return player.field.some((mon) => Boolean(mon && mageKin(mon.cardId) && mon.hp > 0));
+}
+
+/**
+ * Nhóm "phù thuỷ áo đen" (chủ game 16/12) cho các lá Hắc pháp sư chỉ dùng kèm phù thuỷ (Ngàn lưỡi dao, Hắc thuật công kích,
+ * Sóng ma pháp lan tỏa): Phù Thuỷ Áo Đen, Nữ Phù Thuỷ Bóng Đêm và mọi quái dung hợp từ chúng (đọc bảng dung hợp, nên lá dung hợp
+ * sau này tự vào nhóm).
+ */
+let mageKinIds: Set<string> | null = null;
+function mageKin(cardId: string): boolean {
+  if (!mageKinIds) {
+    const kin = new Set<string>([DARK_MAGE, NIGHT_WITCH]);
+    for (let grown = true; grown; ) {
+      grown = false;
+      for (const row of SET_FUSIONS) {
+        if (!kin.has(row.result) && row.materials.some((id) => kin.has(id))) {
+          kin.add(row.result);
+          grown = true;
+        }
+      }
+    }
+    mageKinIds = kin;
+  }
+  return mageKinIds.has(cardId);
 }
 
 /**
@@ -17596,7 +17625,9 @@ const MAGE_ONLY = new Set<string>([KNIFE_CARD, HEX_ATK_CARD]);
 /** Phù Thuỷ Áo Đen của `side` dùng được cho Hắc thuật công kích (theo mẫu `hoofRiders`). */
 export function hexAtkMages(state: Duel, side: Side): string[] {
   return state.players[side].field.flatMap((mon) =>
-    mon && mon.cardId === DARK_MAGE && mon.hp > 0 && mon.abroad === undefined && (mon.path ?? 0) === 0 && !mon.dim && !mon.used && !barred(mon) && !mon.cage && mon.fuseRest == null && !disarmed(mon) ? [mon.uid] : [],
+    // Nhóm phù thuỷ áo đen có Quả cầu (chủ game 16/12): Phù Thuỷ Áo Đen (Quả cầu bóng tối), Nữ Phù Thuỷ Bóng Đêm (Quả cầu bóng
+    // đêm). Siêu ma đạo kiếm sĩ không có Quả cầu: CHỜ chủ game chốt nó dùng lá này thế nào.
+    mon && (mon.cardId === DARK_MAGE || mon.cardId === NIGHT_WITCH) && mon.hp > 0 && mon.abroad === undefined && (mon.path ?? 0) === 0 && !mon.dim && !mon.used && !barred(mon) && !mon.cage && mon.fuseRest == null && !disarmed(mon) ? [mon.uid] : [],
   );
 }
 
@@ -17691,9 +17722,11 @@ function hexAtkLand(state: Duel): Duel {
   const victim = face ? null : base.players[foe].field.find((mon) => mon?.uid === job.target && mon.hp > 0) ?? null;
   const struck = !mage || (!face && !victim)
     ? note(base, "Hắc thuật công kích không còn mục tiêu.", "spell")
-    : face
-      ? castOrb(base, job.side, mage, null, 0, true)
-      : castOrb(hexRune(base, foe, job.target), job.side, mage, job.target, 0, true);
+    : mage.cardId === NIGHT_WITCH
+      ? (nightShot(face ? base : hexRune(base, foe, job.target), job.side, mage, face ? null : job.target)?.state ?? note(base, "Hắc thuật công kích không còn mục tiêu.", "spell"))
+      : face
+        ? castOrb(base, job.side, mage, null, 0, true)
+        : castOrb(hexRune(base, foe, job.target), job.side, mage, job.target, 0, true);
   if (struck.winner !== null) return { ...struck, step: "over", hold: null };
   return { ...struck, step: state.step, pending: state.pending, turn: state.turn, hold: { ...hold, hexAtk: undefined } };
 }
@@ -17746,9 +17779,19 @@ function castKnife(state: Duel, aim: string | null): Duel {
  */
 const WAVE_RUNES = 2;
 const WAVE_RATE = 0.5;
+/**
+ * Sức gốc của Sóng theo phù thuỷ kích hoạt (chủ game 16/12): Phù Thuỷ Áo Đen = Quả cầu bóng tối, Nữ Phù Thuỷ Bóng Đêm = Quả cầu
+ * bóng đêm, Siêu ma đạo kiếm sĩ = công của nó coi như đã buff Kiếm sĩ (+6 công).
+ */
+function waveBase(mage: FieldMon): number {
+  if (mage.cardId === DARK_MAGE) return orbAmount(mage);
+  if (mage.cardId === NIGHT_WITCH) return nightOrbAmount(mage);
+  if (mage.cardId === MAGIC_SWORD) return liveAtk(mage) + (numb(mage) ? 0 : MAGIC_SWORD_ATK);
+  return orbAmount(mage);
+}
 export function waveMages(state: Duel, side: Side): string[] {
   return state.players[side].field.flatMap((mon) =>
-    mon && mon.cardId === DARK_MAGE && mon.hp > 0 && mon.abroad === undefined && !mon.capped && !mon.dim && mon.stun === 0 && !disarmed(mon) && !hexLocked(mon) ? [mon.uid] : [],
+    mon && mageKin(mon.cardId) && mon.hp > 0 && mon.abroad === undefined && !mon.capped && !mon.dim && mon.stun === 0 && !disarmed(mon) && !hexLocked(mon) ? [mon.uid] : [],
   );
 }
 /** Sóng ma pháp lan tỏa dùng được ngay: có Phù Thuỷ Áo Đen hành động được và đối thủ còn quái. */
@@ -17757,11 +17800,11 @@ export function waveReady(state: Duel, side: Side): boolean {
 }
 function castWave(state: Duel, side: Side, uid: string | null): Duel {
   const foe = (1 - side) as Side;
-  const mage = uid ? state.players[side].field.find((mon) => mon?.uid === uid && mon.cardId === DARK_MAGE && mon.hp > 0) ?? null : null;
+  const mage = uid ? state.players[side].field.find((mon) => mon?.uid === uid && mageKin(mon.cardId) && mon.hp > 0) ?? null : null;
   if (!mage) return note(state, "Sóng ma pháp lan tỏa không còn Phù Thuỷ Áo Đen để kích hoạt.", "spell");
   let next = state;
   for (let i = 0; i < WAVE_RUNES; i += 1) next = mageStamp(next, side);
-  const amount = Math.round(orbAmount(mage) * WAVE_RATE);
+  const amount = Math.round(waveBase(mage) * WAVE_RATE);
   const zeroTurns = grabNums(skillText(DARK_MAGE), /thủ phép[^.\n]*về 0 trong\s*(\d+)\s*lượt/gi)[0] ?? 5;
   const them = next.players[foe];
   const gross = outgoing(mage, amount + charmDamage);
