@@ -1259,6 +1259,21 @@ function hoofLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: 
   return attackLanding(staged, next, viewer, marks, true);
 }
 
+/** Đòn cuối của Cuồng nộ (Berfomet, Chimera): kẻ đã chết vẫn lao vào quái bị đánh rồi tan rã; chỉ là hiệu ứng, luật không đổi. */
+function wrathLanding(prev: Duel, next: Duel, viewer: Side): Landing | null {
+  const hit = next.wrathHit;
+  if (!hit || hit.id === prev.wrathHit?.id) return null;
+  const seat = seatOf(prev, hit.uid);
+  const where = seatOf(prev, hit.to);
+  if (!seat || !where || seaVeiled(prev, viewer, hit.uid)) return null;
+  const home = SLOT_BOX[screenSide(seat.side, viewer)][seat.index];
+  const from = { x: home.x + home.w / 2, y: home.y + home.h / 2 };
+  const box = SLOT_BOX[screenSide(where.side, viewer)][where.index];
+  const target = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
+  const toward = (point: { x: number; y: number }, travel: number) => ({ x: ((point.x - from.x) * travel * 100) / home.w, y: ((point.y - from.y) * travel * 100) / home.h });
+  return { kind: "clash", uid: hit.uid, thrust: toward(target, 0.76), at: { x: from.x + (target.x - from.x) * 0.8, y: from.y + (target.y - from.y) * 0.8 }, target, ang: Math.atan2((target.y - from.y) / boardAspect(), target.x - from.x) };
+}
+
 /** Bề ngang khung video nổ của Kuriboh so với bề ngang một lá (khung nổ ra tới mép ở đỉnh nổ). */
 const BOOM_SPAN = 3.2;
 
@@ -4784,7 +4799,7 @@ function PlayPage() {
     // lightning to reach it.
     const hud = matchBoard(duel.players[(1 - viewerNow) as Side].env, duel.players[viewerNow].env).marks;
     const hudWalls = matchBoard(duel.players[(1 - viewerNow) as Side].env, duel.players[viewerNow].env);
-    const landing = quiet ? null : (attackLanding(prev, duel, viewerNow, hud) ?? counterLanding(prev, duel, viewerNow, hud) ?? impLanding(prev, duel, viewerNow, hud) ?? hoofLanding(prev, duel, viewerNow, hud) ?? boomLanding(prev, duel, viewerNow, hud, (side) => (side === viewerNow ? hudWalls.wall : hudWalls.wallFoe)));
+    const landing = quiet ? null : (attackLanding(prev, duel, viewerNow, hud) ?? counterLanding(prev, duel, viewerNow, hud) ?? impLanding(prev, duel, viewerNow, hud) ?? hoofLanding(prev, duel, viewerNow, hud) ?? wrathLanding(prev, duel, viewerNow) ?? boomLanding(prev, duel, viewerNow, hud, (side) => (side === viewerNow ? hudWalls.wall : hudWalls.wallFoe)));
     // Kuriboh phát nổ (chủ game 21/11): vụ nổ ở giữa hai lá lúc chạm, lá Kuriboh còn đứng đó tới đỉnh nổ rồi mất hẳn, không vỡ lá.
     const boomOn = !quiet && !tutorial && Boolean(duel.boom && duel.boom.id !== prev.boom?.id) && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const boomIds = new Set<string>(boomOn ? duel.boom?.uids ?? [] : []);

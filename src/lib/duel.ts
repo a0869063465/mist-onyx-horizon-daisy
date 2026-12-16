@@ -639,6 +639,8 @@ export type Duel = {
   /** Mũ ảo thuật (chủ game 10/12): mũ vừa bị đánh trúng thì mất, quái bên trong hiện ra (`settleHatHits`); giao diện chạy
    *  hiệu ứng mũ bị hạ rồi hiệu ứng triệu hồi trên các quái này. `empty`: mũ trống bị phá (chỉ hiệu ứng mũ bị hạ). */
   hatPop?: { id: number; uids: string[]; empty: string[] } | null;
+  /** Đòn cuối của Cuồng nộ (Berfomet, Chimera): kẻ ra đòn và quái bị đánh, để giao diện dựng cú lao rồi tan rã. */
+  wrathHit?: { id: number; uid: string; to: string } | null;
   /** Vó ngựa siêu tốc vừa nổ ngay ở lượt chính (không qua chuỗi): cho giao diện dựng cú tông của Gaia. */
   hoofHit?: { id: number; side: Side; target: string; uid: string } | null;
   /** This match's own id: the rewards of a match are paid once (missions.ts). */
@@ -4777,7 +4779,8 @@ function wrathBlow(state: Duel, side: Side, mon: FieldMon): Duel {
   const name = target.lurk || shadeHidden(target) ? "quái thú ẩn mình" : cardOf(target).name;
   const fell = hit.mon.hp <= 0;
   const line = `Cuồng nộ: ${cardOf(mon).name} ra đòn cuối cùng lên ${name}, gây ${lost} ${magic ? "sát thương phép" : "sát thương"}${fell ? `, ${name} bị hạ` : ""}.`;
-  return note(patch(state, foe, settleCocoon(dropDead({ ...them, field }))), line, magic ? "spell" : "hit");
+  const out = note(patch(state, foe, settleCocoon(dropDead({ ...them, field }))), line, magic ? "spell" : "hit");
+  return { ...out, wrathHit: { id: (state.wrathHit?.id ?? 0) + 1, uid: mon.uid, to: target.uid } };
 }
 
 /** Phần phòng ngự của Berfomet sẽ chặn được đòn đánh tay đang tới (để cộng vào đòn đánh trả cùng lúc). */
