@@ -41,6 +41,7 @@ export const CARD_FX_KIND: Record<string, [FxKind, FxStrike]> = {
   "chien-binh-nam-cham-alpha": ["storm", "magic"], // TẠM, chờ chủ game chọn hiệu ứng riêng
   "chien-binh-nam-cham-beta": ["storm", "magic"], // TẠM
   "chien-binh-nam-cham-gramma": ["storm", "magic"], // TẠM
+  "chien-binh-nam-cham-valkyrion": ["storm", "magic"], // TẠM
   "slime-hoi-sinh": ["holy", "magic"], // TẠM, chờ chủ game chọn hiệu ứng riêng
   "ac-quy-gilfer": ["shadow", "magic"], // TẠM, chờ chủ game chọn hiệu ứng riêng
   "nu-phu-thuy-bong-dem": ["shadow", "magic"], // TẠM, chờ chủ game chọn hiệu ứng riêng

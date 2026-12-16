@@ -1257,6 +1257,19 @@ export const FORMS: MonsterCard[] = [
     "art": "chien-binh-cuoi-rong"
   },
   {
+    "id": "chien-binh-nam-cham-valkyrion",
+    "name": "Chiến binh nam châm Valkyrion",
+    "stars": 7,
+    "gems": 0,
+    "skill": "__**Điện lưu**__\nVới mỗi quái thay đổi vị trí, tăng 2 công, 1 phòng ngự và hồi 2 máu.\nĐòn đánh tay sẽ reset công, khi chặn đòn sẽ reset thủ đồng thời phản lại toàn bộ sức phòng ngự thành sát thương phép lên kẻ ra đòn.\nLưu ý:\nĐổi lại ta không thể trả đòn như quái thông thường.\n\n__**Hút và đẩy**__\nThay đổi vị trí hàng của 1 kẻ địch, hoặc đẩy 1 kẻ địch về lại tay.\nLưu ý:\nQuái địch bị trả về tay giữ nguyên trạng thái (kể cả bất lợi) và máu hiện tại.\n\n__**Safe mode**__\nKhi dưới 4 máu, ta tự động tách ra thành 3 quái thú nam châm như ban đầu.",
+    "atk": 4,
+    "def": 2,
+    "mdef": 2,
+    "hp": 8,
+    "art": "chien-binh-nam-cham-valkyrion",
+    "since": "2026-12-16"
+  },
+  {
     "id": "chimera",
     "name": "Chimera",
     "stars": 4,
