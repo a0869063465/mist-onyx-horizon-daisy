@@ -166,6 +166,50 @@ function lines(at: SkillAt): string[] {
         : name === "Tích điện"
           ? ["Mỗi lượt tăng 1 công, quái đánh tay vào nó bị giật điện phép", "Đủ 5 công thì phóng 5 sát thương phép khắp quái địch"]
           : [];
+    // Dực Thần Long Ra: Claude viết, CHỜ chủ game duyệt (15/12).
+    case "duc-than-long-ra":
+      return name === "Ảo thần"
+        ? ["Phép sát thương và mọi đòn tiêu diệt vô hiệu trước ta, đối thủ cũng không làm ta rời sân được", "Skill và hiệu ứng bất lợi trên ta biến mất vào cuối lượt", "Khi ta tấn công, skill bị động của quái mục tiêu bị tắt"]
+        : name === "Hiến tế tăng cường"
+          ? ["Hiến tế 1 quái thú đồng minh khác, ta nhận 50% chỉ số của nó"]
+          : name === "Hợp nhất sinh mệnh"
+            ? ["Hiến máu người chơi cho tới khi chỉ còn 1 máu, một nửa thành công cho ta, một nửa thành máu cho ta"]
+            : name === "Phượng hoàng bất tử"
+              ? ["Tiêu diệt toàn bộ quái thú của đối thủ, không đánh vào người chơi"]
+              : [];
+    // Cự thần binh Obelisk: Claude viết, CHỜ chủ game duyệt (15/12).
+    case "cu-than-binh-obelisk":
+      return name === "Ảo thần"
+        ? ["Phép sát thương và mọi đòn tiêu diệt đều vô hiệu trước ta", "Cuối mỗi lượt, skill và hiệu ứng bất lợi trên ta biến mất", "Khi tấn công, vô hiệu hoá skill bị động của quái mục tiêu"]
+        : name === "Cú đấm hủy diệt của thần"
+          ? ["Hiến tế 1 quái thú đồng minh", "Đòn đánh tay kế xuyên chặn và gây sát thương chuẩn bằng 200% công"]
+          : name === "Nguồn năng lượng linh hồn tối đa"
+            ? ["Hiến tế 2 quái thú đồng minh", "Đòn đánh tay kế đi đến toàn bộ quái thú địch trên sân"]
+            : [];
+    // Dòng tóm tắt Chimera: Claude viết, CHỜ duyệt (15/12).
+    case "chimera":
+      return name === "Hỗn thú"
+        ? ["Khi tấn công, ta dùng toàn bộ phòng ngự cho đòn đánh kế tiếp", "Phòng ngự về 0, 50% tổng thủ và thủ phép cộng vào công"]
+        : name === "Cuồng nộ"
+          ? ["Mỗi lần bị dính sát thương, phần thủ hoặc thủ phép đã chặn được chuyển thành công cho đòn đánh kế tiếp", "Chưa kịp đánh mà chết thì ra đòn cuối cùng lên quái địch mạnh nhất", "Ta không trả đòn, chỉ ra đòn khi tự tấn công", "Sau đòn đánh, công và phòng ngự về lại như cũ"]
+          : [];
+    // Dòng tóm tắt Berfomet: Claude viết, chủ game ĐÃ DUYỆT (15/12), kể cả dòng không trả đòn.
+    case "berfomet":
+      return name === "Cuồng nộ"
+        ? ["Mỗi lần bị dính sát thương, phần thủ hoặc thủ phép đã chặn được chuyển thành công cho đòn đánh kế tiếp", "Chưa kịp đánh mà chết thì ra đòn cuối cùng lên quái địch mạnh nhất", "Ta không trả đòn, chỉ ra đòn khi tự tấn công", "Sau đòn đánh, công và phòng ngự về lại như cũ"]
+        : [];
+    // Kiếm sĩ diệt rồng: Claude viết, CHỜ chủ game duyệt (15/12).
+    case "kiem-si-diet-rong":
+      return name === "Rút kiếm"
+        ? ["Trước mỗi lần ra đòn, hồi 3 máu và +4 công cho đòn đó"]
+        : name === "Diệt rồng"
+          ? ["Ta đánh rồng thì rồng không Trả đòn được", "Rồng tấn công ta thì ta được Trả đòn trước", "Gặp rồng thì nhân đôi hiệu ứng Rút kiếm"]
+          : [];
+    // Dòng tóm tắt Vệ binh khiên lớn: chữ chủ game (14/12).
+    case "ve-binh-khien-lon":
+      return name === "Che chắn"
+        ? ["Có thể chặn tối đa 2 lần mỗi lượt", "Sau mỗi lần chặn đòn, giảm 2 điểm phòng ngự", "Mỗi cuối lượt, hồi lại 2 điểm phòng ngự đã mất"]
+        : [];
     // Dòng tóm tắt chiến binh nam châm: Claude viết, CHỜ chủ game duyệt (14/12).
     case "chien-binh-nam-cham-alpha":
       return name === "Hút"
@@ -173,7 +217,7 @@ function lines(at: SkillAt): string[] {
         : name === "Đẩy"
           ? ["Chọn 1 chiến binh nam châm khác loại", "Ở sân thì về tay, ở tay hoặc bộ thì xuống mộ"]
           : name === "Điện lưu"
-            ? ["Mỗi loại chiến binh nam châm được triệu hồi cho 1 stack", "Mỗi stack tăng công cho đòn đánh kế, dùng xong mất hết stack"]
+            ? ["Mỗi loại chiến binh nam châm được triệu hồi cho 1 stack", "Mỗi stack cho thêm thủ và thủ phép lúc lao ra chặn", "Phần phòng ngự dư so với sát thương của đòn nhân đôi thành sát thương lên kẻ tấn công"]
             : [];
     case "chien-binh-nam-cham-beta":
       return name === "Đẩy"
@@ -181,7 +225,7 @@ function lines(at: SkillAt): string[] {
         : name === "Tích trữ điện"
           ? ["Khi rời sân, chọn Alpha hoặc Gramma, tạo 1 lá đó vào bộ bài", "Lá được tạo cũng có Tích trữ điện"]
           : name === "Điện lưu"
-            ? ["Mỗi stack cho thêm thủ và thủ phép lúc lao ra chặn", "Phần phòng ngự dư so với sát thương của đòn nhân đôi thành sát thương lên kẻ tấn công"]
+            ? ["Mỗi loại chiến binh nam châm được triệu hồi cho 1 stack", "Mỗi stack tăng công cho đòn đánh kế, dùng xong mất hết stack"]
             : [];
     case "chien-binh-nam-cham-gramma":
       return name === "Đảo cực"
@@ -196,7 +240,23 @@ function lines(at: SkillAt): string[] {
       return name === "Thế mạng"
         ? ["Tự lao ra chặn thay cho bất kỳ mục tiêu nào bị nhắm, kể cả quái hàng trước", "Chết thì hồi sinh tại ô cũ với chỉ số gốc", "Mỗi đầu lượt của chủ, trả mana bằng số lần đã hồi sinh để ở lại sân"]
         : [];
+    // Dòng tóm tắt Nữ Phù Thuỷ Bóng Đêm: chủ game ĐÃ DUYỆT 15/12.
+    case "nu-phu-thuy-bong-dem":
+      return name === "Hắc thuật sư tập sự"
+        ? ["Trả 1 mana, chọn 1 trong 3 lá phép hắc thuật lấy lên tay"]
+        : name === "Ấn chú hắc thuật"
+          ? ["Cứ 3 lần đồng minh kích hoạt skill, khắc ấn chú hắc thuật lên kẻ địch mạnh nhất"]
+          : name === "Quả cầu bóng đêm"
+            ? ["Gây 3 sát thương phép lên 1 kẻ địch", "Và người chơi chịu 50% sát thương quái thú gánh"]
+            : name === "Học trò"
+              ? ["Khi có Phù Thuỷ Áo Đen trên sân, bắt chước hành động của ông ấy"]
+              : [];
+    // Dòng tóm tắt Ác quỷ Gilfer: Claude viết, CHỜ chủ game duyệt (14/12).
+    case "ac-quy-gilfer":
+      return name === "Quỷ ám"
+        ? ["Khi bị tiêu diệt, chọn 1 kẻ địch và ám vĩnh viễn kẻ đó", "Cuối mỗi lượt, giảm thêm 1 sát thương do kẻ bị ám gây ra", "Nếu ở lượt của đối thủ mà kẻ bị ám không gây được bất kỳ sát thương nào, nó bị tiêu diệt"]
     // Dòng tóm tắt Vua huyễn thú Gazelle: Claude viết, CHỜ chủ game duyệt (14/12).
+        : [];
     case "vua-huyen-thu-gazelle":
       return name === "Băng rừng"
         ? ["Bị nhắm gây sát thương thì tốn 1 mana để dịch chuyển né đòn", "Sau khi dịch chuyển, ra đòn lên quái thú địch mạnh nhất"]
@@ -347,6 +407,12 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "song-ma-phap-lan-toa":
         // Claude đề xuất 12/12, chủ game đã duyệt 12/12.
         return ["Khắc thêm 2 ấn chú hắc thuật lên những quái thú địch mạnh nhất", "Phù Thuỷ Áo Đen gây sát thương phép lên toàn bộ quái thú địch, bằng 50% Quả cầu bóng tối"];
+      case "ma-thuat-da-chieu":
+        return ["Rút 1 lá phù thủy yếu nhất trong bộ bài lên tay"]; // Claude đề xuất 14/12, chờ duyệt
+      case "ma-thuat-da-chieu-2":
+        return ["Hiến tế 1 quái thú trên tay hoặc trên sân", "Huỷ đòn nhắm vào phù thủy và tiêu diệt quái thú tấn công", "Rút phù thủy mạnh nhất trong bộ bài lên tay và giảm 1 sao của nó, nếu đã có thì tăng mana mộ thêm 3"]; // Claude đề xuất 14/12, chờ duyệt
+      case "trao-doi":
+        return ["Cả hai bên lộ diện mọi lá trên tay", "Mỗi bên chọn lấy 1 lá trên tay đối phương", "Sau đó bạn rút 1 lá"]; // Claude đề xuất 14/12, chờ duyệt
       case "kiem-phong-an-the-bai":
         return ["Xé 1 lá bài ngẫu nhiên trên tay đối thủ"]; // Claude viết 14/12, chủ game ĐÃ DUYỆT 14/12
       case "hac-thuat-ma-tran":

@@ -45,13 +45,38 @@ function test(name, fn) {
 }
 const POOL = ["hop-ma-thuat", "ong-ma-phap", "ngan-dao", "song-ma-phap-lan-toa", "hac-thuat-cong-kich", "hac-thuat-ma-tran", "mu-ma-phap", "bi-kip-ma-thuat", "linh-hon-bat-diet"];
 const mageCards = (s, side = 0) => s.players[side].mageHand?.ids ?? [];
+/** Hắc pháp sư (chủ game 15/12): chọn 1 trong 3 cho từng lá; trả về lá đã chọn. */
+function choose(s, chosen = []) {
+  for (let i = 0; i < 4 && s.mageAsk; i += 1) {
+    assert.equal(s.mageAsk.picks.length, 3, "mời 3 lá");
+    assert.equal(new Set(s.mageAsk.picks).size, 3, "3 lá khác nhau");
+    const id = s.mageAsk.picks[1];
+    chosen.push(id);
+    s = D.answerMage(s, id);
+  }
+  return s;
+}
 
 test("Triệu hồi (bước settle bất kỳ): chủ có 2 lá phép Hắc pháp sư trên tay, đếm 2 lượt", () => {
   let s = board({ myField: [mon("m", MAGE, 0)], foeField: [mon("f", A, 0)] });
   s = endRound(s);
+  assert.ok(s.mageAsk && s.mageAsk.side === 0 && s.mageAsk.left === 2, "bảng chọn tự hiện, cần 2 lá: " + JSON.stringify(s.mageAsk));
+  assert.equal(mageCards(s).length, 0, "chưa tạo lá ngẫu nhiên");
+  const chosen = [];
+  s = choose(s, chosen);
+  assert.equal(chosen.length, 2, "2 bảng liên tiếp");
   const held = mageCards(s);
-  assert.equal(held.length, 2, JSON.stringify(s.players[0].mageHand));
+  assert.deepEqual(held, chosen, "đúng lá đã chọn: " + JSON.stringify(s.players[0].mageHand));
   for (const id of held) assert.ok(POOL.includes(id) && s.players[0].hand.includes(id));
+});
+
+test("Hết giờ (null): lấy ngẫu nhiên 1 trong 3 lá đang mời", () => {
+  let s = board({ myField: [mon("m", MAGE, 0)], foeField: [mon("f", A, 0)] });
+  s = endRound(s);
+  const picks = s.mageAsk.picks;
+  s = D.answerMage(s, null);
+  assert.ok(picks.includes(mageCards(s)[0]));
+  assert.ok(s.mageAsk && s.mageAsk.left === 1);
 });
 
 test("Dùng phép: khắc ấn lên quái mạnh nhất phe địch (cộng chỉ số), lần sau lên quái còn lại, quái ẩn cũng khắc", () => {
@@ -96,15 +121,17 @@ test("Hắc hoả cháy mỗi lượt kích ấn", () => {
 
 test("Dùng hết lá thì được trao lại đủ 2; hết 2 lượt thì đổi lá", () => {
   let s = board({ myField: [mon("m", MAGE, 0)], foeField: [mon("f", A, 0)] });
-  s = endRound(s);
+  s = choose(endRound(s));
   assert.equal(mageCards(s).length, 2);
   const p = s.players[0];
   const gone = mageCards(s)[0];
   const hand = [...p.hand]; hand.splice(hand.indexOf(gone), 1);
-  s = settle(D.endTurn({ ...s, players: s.players.map((q, i) => (i === 0 ? { ...q, hand } : q)) }));
+  s = settle(D.endTurn({ ...s, gemCap: null, gemWarn: null, players: s.players.map((q, i) => (i === 0 ? { ...q, hand } : q)) }));
+  assert.ok(s.mageAsk && s.mageAsk.left === 1, "còn 1 lá thì mời chọn 1 lá: " + JSON.stringify({ ask: s.mageAsk, held: s.players[0].mageHand, live: s.live }));
+  s = choose(s);
   assert.equal(mageCards(s).length, 2, "trao lại: " + JSON.stringify(s.players[0].mageHand));
   const seen = [s.players[0].mageHand.left];
-  for (let i = 0; i < 4; i += 1) { s = endRound(s); seen.push(s.players[0].mageHand.left); }
+  for (let i = 0; i < 4; i += 1) { s = choose(endRound(s)); seen.push(s.players[0].mageHand.left); }
   assert.ok(seen.join(",").includes("1,2"), "đếm về 1 rồi đổi lá, đếm lại 2: " + seen);
   assert.equal(mageCards(s).length, 2);
 });

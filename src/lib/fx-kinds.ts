@@ -32,10 +32,18 @@ export const CARD_FX_KIND: Record<string, [FxKind, FxStrike]> = {
   "thien-su-vo-hinh": ["holy", "magic"],
   "te-giac-be-con": ["earth", "smash"],
   "te-giap-phi-thu": ["earth", "smash"],
+  "duc-than-long-ra": ["fire", "magic"], // TẠM, chờ chủ game chọn hiệu ứng riêng
+  "cu-than-binh-obelisk": ["holy", "magic"], // TẠM, chờ chủ game chọn hiệu ứng riêng
+  chimera: ["fire", "magic"], // TẠM, chờ chủ game chọn hiệu ứng riêng
+  berfomet: ["fire", "magic"], // TẠM, chờ chủ game chọn hiệu ứng riêng
+  "kiem-si-diet-rong": ["steel", "blade"], // TẠM, chờ chủ game chọn hiệu ứng riêng
+  "ve-binh-khien-lon": ["holy", "magic"], // TẠM, chờ chủ game chọn hiệu ứng riêng
   "chien-binh-nam-cham-alpha": ["storm", "magic"], // TẠM, chờ chủ game chọn hiệu ứng riêng
   "chien-binh-nam-cham-beta": ["storm", "magic"], // TẠM
   "chien-binh-nam-cham-gramma": ["storm", "magic"], // TẠM
   "slime-hoi-sinh": ["holy", "magic"], // TẠM, chờ chủ game chọn hiệu ứng riêng
+  "ac-quy-gilfer": ["shadow", "magic"], // TẠM, chờ chủ game chọn hiệu ứng riêng
+  "nu-phu-thuy-bong-dem": ["shadow", "magic"], // TẠM, chờ chủ game chọn hiệu ứng riêng
   "vua-huyen-thu-gazelle": ["storm", "magic"], // TẠM, chờ chủ game chọn hiệu ứng riêng
   "than-rong-bau-troi-osiris": ["storm", "magic"], // TẠM, chờ chủ game chọn hiệu ứng riêng
   "te-giac-hieu-thang": ["earth", "smash"],
@@ -145,6 +153,7 @@ export const CARD_FX_KIND: Record<string, [FxKind, FxStrike]> = {
   "giai-thoat-linh-hon": ["holy", "magic"],
   "tay-nao": ["shadow", "magic"],
   "con-mat-thau-su-that": ["arcane", "magic"],
+  "trao-doi": ["arcane", "magic"],
   "ma-phap-nhan-doi": ["arcane", "magic"], // TẠM, chờ hiệu ứng riêng
   "man-che-phu-thuy": ["shadow", "magic"],
   "kinh-van-hoa": ["arcane", "magic"],
@@ -156,6 +165,8 @@ export const CARD_FX_KIND: Record<string, [FxKind, FxStrike]> = {
   "song-ma-phap-lan-toa": ["shadow", "magic"], // TẠM
   "mui-mau-phep": ["blood", "magic"], // TẠM
   "hac-thuat-ma-tran": ["shadow", "magic"], // TẠM
+  "ma-thuat-da-chieu": ["shadow", "magic"], // TẠM
+  "ma-thuat-da-chieu-2": ["shadow", "magic"], // TẠM
   "kiem-phong-an-the-bai": ["shadow", "magic"], // TẠM
   "vo-ngua-huy-diet": ["shadow", "blade"], // TẠM
   "vo-ngua-huy-diet-phan-ung": ["shadow", "blade"], // TẠM
