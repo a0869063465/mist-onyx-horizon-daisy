@@ -11,6 +11,7 @@ const require = createRequire(`${process.cwd()}/package.json`);
 const { createServer } = await import(pathToFileURL(require.resolve("vite")).href);
 const server = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "error" });
 const D = await server.ssrLoadModule("/src/lib/duel.ts");
+const B = await server.ssrLoadModule("/src/lib/brain.ts");
 const C = await server.ssrLoadModule("/src/lib/catalog.ts");
 
 const RA = "duc-than-long-ra";
@@ -174,6 +175,40 @@ test("Hồi sinh Ra: phải chọn vật tế để máu > 0, chỉ sống 1 lư
   assert.equal(r.revive, 1);
   assert.equal(r.hp, -2 + 4);
   assert.equal(find(next, "f0"), null);
+});
+
+// Ảo thần dùng chung (chủ game 16/12): Obelisk, Osiris cùng luật với Ra.
+const OBE = "cu-than-binh-obelisk";
+const OSI = "than-rong-bau-troi-osiris";
+test("Ảo thần không bị Giải giới (cả 3 vị thần)", () => {
+  for (const id of [RA, OBE, OSI]) {
+    const s = board({ theirs: [mon("g", id, 0, { atk: 4, def: 1, mdef: 1, hp: 6, maxHp: 6 })] });
+    const next = D.disarmMon(s, 1, "g", "Giải giới");
+    assert.equal(find(next, "g").disarm, undefined, id);
+    assert.match(next.live ?? "", /miễn nhiễm/);
+  }
+});
+test("Hồi sinh Obelisk và Osiris cũng chỉ sống 1 lượt", () => {
+  for (const id of [OBE, OSI]) {
+    const base = board({ hand0: ["hoi-sinh-quai-thu"] });
+    const s = { ...base, players: [{ ...base.players[0], field: field([feeder("f0", 0)]), spent: [id] }, base.players[1]] };
+    const next = settle(D.castSpell(s, 0, null, false, D.reviveCode({ from: 0, cardId: id, slot: 2 })));
+    const g = next.players[0].field.find((m) => m?.cardId === id);
+    assert.ok(g, `${id}: ${next.live}`);
+    assert.equal(g.revive, 1, id);
+  }
+});
+
+test("Máy hiến 4 quái để triệu hồi Ra và Obelisk (sân đối thủ trống)", () => {
+  for (const id of [RA, OBE]) {
+    const base = board({ reserve: [], mine: [] });
+    const players = base.players.map((p, i) => ({ ...p, reserve: i === 1 ? [pileOf(id)] : [], field: i === 1 ? field([feeder("m0", 0), feeder("m1", 1), feeder("m2", 2), feeder("m3", 3)].map((m) => ({ ...m, dim: true, used: true }))) : p.field, draws: 1 }));
+    let s = { ...base, mode: "ai", players, turn: 1, round: 1 };
+    const act = B.brainChoose(s, 800);
+    assert.ok(act && (act[0] === "ra" || act[0] === "vow"), `${id}: ${JSON.stringify(act)}`);
+    s = settle(B.runAct(s, act));
+    assert.ok(s.players[1].field.some((m) => m?.cardId === id), `${id}: ${s.live}`);
+  }
 });
 
 await server.close();
