@@ -33,7 +33,7 @@ import { Medal } from "@/components/game/medal";
 import { OracleOrb } from "@/components/game/oracle-orb";
 import { HintCard } from "@/components/game/hint-card";
 import { countHint } from "@/lib/hints";
-import { HORN_SKILL, WALL_COVERS, wallGuard, pileStars, pactReady, pactSpells, signPact, truLanded, catapultDamage, WIND, answerFog, MAG_ALPHA, MAGNET_FIELD_NAME, magnetShown, magnetFieldReady, magnetFieldPicks, useMagnetField, fluxStacks, isMagnet, magnetPicking, magnetChoices, answerMagnet, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks } from "@/lib/duel";
+import { HORN_SKILL, WALL_COVERS, wallGuard, pileStars, pactReady, pactSpells, signPact, truLanded, catapultDamage, WIND, answerFog, MAG_ALPHA, MAGNET_FIELD_NAME, magnetShown, magnetFieldReady, magnetFieldPicks, useMagnetField, fluxStacks, isMagnet, magnetPushReady, magnetKickTargets, magnetPicking, magnetChoices, answerMagnet, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks } from "@/lib/duel";
 
 /** Mana trong mộ cần cộng dồn để có đủ n sao (mốc 1, 3, 5, 7). */
 const starPrice = (n: number) => STAR_COST.slice(0, n).reduce((a, b) => a + b, 0);
@@ -7402,6 +7402,7 @@ function PlayPage() {
   function dockMiss(uid: string): boolean {
     if (!duel || aim?.kind !== "skill" || aim.index !== 1) return false;
     const caster = you.field.find((unit) => unit?.uid === aim.uid);
+    if (caster?.cardId === "chien-binh-nam-cham-gramma") return !magnetKickTargets(duel, viewer, aim.uid).includes(uid);
     return caster?.cardId === "robot-mini" && !dockTargets(duel, aim.uid).includes(uid);
   }
 
@@ -13890,6 +13891,9 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
       if (twinOpen && you.twinNext?.kind === "skill" && chip.skill !== you.twinNext.skill) continue;
       if (!sword && harmSkill(card.id, chip.skill)) continue;
       if (gagged && strikeSkill(card.id, chip.skill)) continue;
+      // Nam châm (chủ game 16/12, L5): không có mục tiêu hợp lệ thì ẩn nút Đẩy / Kích điện.
+      if (chip.key === "push" && !magnetPushReady(duel, side, uid)) continue;
+      if (chip.key === "kick" && !magnetKickTargets(duel, side, uid).length) continue;
       // Skill chậm (chủ game 29/10): a skill that lands on several is not for striking back; its button is hidden.
       if (riposte && !reactSkillOk(duel, uid, chip.skill)) continue;
       // Trả đòn: kỹ năng có mục tiêu đánh ngay vào kẻ ra đòn, không chọn mục tiêu, không qua hàng chờ.

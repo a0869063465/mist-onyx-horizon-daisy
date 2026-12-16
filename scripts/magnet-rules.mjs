@@ -288,6 +288,15 @@ test("Quái úp: không có stack, không cho stack, không Khi triệu hồi; l
   assert.equal(D.magnetPicking(t)?.kind, "flip", "lật lên chạy Khi triệu hồi");
 });
 
+test("L5 (16/12): không còn nam châm khác thì Đẩy/Kích điện không có mục tiêu hợp lệ (giao diện ẩn nút)", () => {
+  const alone = fresh(board({ mine: [{ slot: 0, mon: mon("a", A, 0) }] }));
+  assert.equal(D.magnetPushReady(alone, 0, "a"), false);
+  const gAlone = fresh(board({ mine: [{ slot: 0, mon: mon("g", G, 0) }, { slot: 1, mon: mon("g2", G, 1) }] }));
+  assert.deepEqual(D.magnetKickTargets(gAlone, 0, "g"), []);
+  const withBeta = fresh(board({ mine: [{ slot: 0, mon: mon("a", A, 0) }, { slot: 1, mon: mon("b", B, 1) }] }));
+  assert.equal(D.magnetPushReady(withBeta, 0, "a"), true);
+});
+
 await server.close();
 if (failed) {
   console.log(`${failed} bài lỗi`);

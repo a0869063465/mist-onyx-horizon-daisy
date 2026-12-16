@@ -19170,6 +19170,13 @@ export function answerMagnet(state: Duel, pick: string | null, row: "front" | "b
   return payYield(next);
 }
 
+/** Giao diện: Alpha còn lá nào để Đẩy không (không có thì ẩn nút, chủ game 16/12). */
+export function magnetPushReady(state: Duel, side: Side, casterUid: string): boolean {
+  const mon = state.players[side].field.find((unit) => unit?.uid === casterUid) ?? null;
+  if (!mon) return false;
+  return magnetPicksFor(state, { side, from: mon.cardId, kind: "push", uid: mon.uid }).length > 0;
+}
+
 /** Đẩy của Alpha (skill, 1 hành động, 0 mana): mở bảng chọn. Không có lá nào để đẩy thì không dùng được. */
 function castMagnetPush(state: Duel, side: Side, mon: FieldMon): Duel {
   const ask: MagnetAsk = { side, from: mon.cardId, kind: "push", uid: mon.uid };
