@@ -1,0 +1,130 @@
+/**
+ * Sổ thói quen (chủ game 16/12): máy học bắt chước người chơi theo tình huống. Đọc các nước người chơi (bên 0) tự chọn
+ * trong lịch sử ván Vs Máy đã xong, ghi theo từng lá:
+ * - `uni`: mỗi nước (vd `skill:robot-mini:1` = Lắp ghép) người chơi chọn bao nhiêu lần, trên số lần nước đó có thể chọn
+ *   (đọc từ `look.options` của ván mới; ván cũ không có thì coi như mỗi lần chọn là một lần có thể chọn);
+ * - `bi`: chuỗi hai nước liền nhau trong cùng một lượt chung (vd triệu hồi Robot mini rồi triệu hồi Long thần hoàn).
+ * Bộ não (brain.ts) cộng một điểm nhỏ có trần cho nước giống thói quen; tìm kiếm vẫn chấm hậu quả nên máy không đi bừa.
+ * Chỉ đọc, không gửi đi đâu. Luồng suy nghĩ (worker) không đọc được bộ nhớ trình duyệt nên sổ được gửi kèm mỗi lần hỏi.
+ */
+
+import { loadMatchHistory, type MatchEvent, type MatchRecord } from "./match-history.ts";
+
+export type HabitCount = { pick: number; seen: number };
+export type HabitBook = {
+  games: number;
+  uni: Record<string, HabitCount>;
+  bi: Record<string, Record<string, number>>;
+  /** Số lần mỗi nước có nước kế trong cùng lượt (mẫu số của `bi`). */
+  lead: Record<string, number>;
+};
+
+/** Trọng số điểm cộng (thang `judge`: một quái thường đáng 10–20 điểm). */
+export const HABIT_UNI = 2.5;
+export const HABIT_BI = 5;
+export const HABIT_CAP = 6;
+
+const LEARN_KINDS = new Set(["summon", "fuse", "skill", "spell", "attack-face", "attack-monster"]);
+
+export function emptyBook(): HabitBook {
+  return { games: 0, uni: {}, bi: {}, lead: {} };
+}
+
+/** Tên một nước theo lá: loại nước + lá (+ số thứ tự skill). Không theo uid nên dùng được giữa các ván. */
+export function habitSig(kind: string, cardId: string | null | undefined, skill?: number | null): string | null {
+  if (!cardId || !LEARN_KINDS.has(kind)) return null;
+  if (kind === "skill") return `skill:${cardId}:${skill ?? 0}`;
+  return `${kind}:${cardId}`;
+}
+
+function eventSig(event: MatchEvent): string | null {
+  return habitSig(event.kind, event.cardId, event.skill);
+}
+
+/** Tên nước của một lựa chọn trong `look.options` (id skill có dạng `skill:<uid>:<số>:<đích>`). */
+function optionSig(option: { id: string; kind: string; cardId: string | null }): string | null {
+  if (option.kind === "skill") {
+    const parts = option.id.split(":");
+    const index = Number(parts[parts.length - 2]);
+    return habitSig("skill", option.cardId, Number.isFinite(index) ? index : 0);
+  }
+  return habitSig(option.kind, option.cardId);
+}
+
+function chosen(event: MatchEvent | null | undefined): event is MatchEvent {
+  return Boolean(event && typeof event === "object" && event.actor === 0 && event.ok === true && event.auto !== true);
+}
+
+export function learnBook(matches: readonly unknown[]): HabitBook {
+  const book = emptyBook();
+  if (!Array.isArray(matches)) return book;
+  for (const item of matches) {
+    const events = (item as Partial<MatchRecord> | null)?.events;
+    if (!Array.isArray(events)) continue;
+    book.games += 1;
+    let prev: { sig: string; clock: number } | null = null;
+    for (const event of events) {
+      if (!chosen(event)) continue;
+      const sig = eventSig(event);
+      if (event.look?.options?.length) {
+        const offered = new Set<string>();
+        for (const option of event.look.options) {
+          const other = optionSig(option);
+          if (other) offered.add(other);
+        }
+        if (sig) offered.add(sig);
+        for (const other of offered) (book.uni[other] ??= { pick: 0, seen: 0 }).seen += 1;
+      } else if (sig) {
+        (book.uni[sig] ??= { pick: 0, seen: 0 }).seen += 1;
+      }
+      if (sig) book.uni[sig]!.pick += 1;
+      // Lượt kết thúc hoặc nước không học được thì cắt chuỗi.
+      if (event.kind === "end-turn" || !sig) {
+        if (event.kind === "end-turn") prev = null;
+        continue;
+      }
+      const clock = typeof event.clock === "number" ? event.clock : null;
+      if (prev && clock !== null && prev.clock === clock) {
+        const row = (book.bi[prev.sig] ??= {});
+        row[sig] = (row[sig] ?? 0) + 1;
+        book.lead[prev.sig] = (book.lead[prev.sig] ?? 0) + 1;
+      }
+      prev = clock === null ? null : { sig, clock };
+    }
+  }
+  return book;
+}
+
+/** Điểm cộng cho nước `sig` khi nước trước đó của máy trong cùng lượt là `prev`. 0 khi chưa đủ mẫu. */
+export function habitBonus(book: HabitBook | null, sig: string | null, prev: string | null): number {
+  if (!book || !sig) return 0;
+  let bonus = 0;
+  const count = book.uni[sig];
+  if (count && count.pick > 0) {
+    const rate = count.pick / Math.max(count.seen, count.pick, 1);
+    bonus += HABIT_UNI * rate * Math.min(1, count.pick / 3);
+  }
+  if (prev) {
+    const lead = book.lead[prev] ?? 0;
+    const pair = book.bi[prev]?.[sig] ?? 0;
+    if (lead >= 2 && pair > 0) bonus += HABIT_BI * (pair / lead) * Math.min(1, pair / 2);
+  }
+  return Math.min(HABIT_CAP, bonus);
+}
+
+/* Sổ của trang trận: đọc lại lịch sử tối đa mỗi 2 phút (lịch sử chỉ đổi khi một ván kết thúc). */
+const BOOK_TTL_MS = 120_000;
+let cached: { at: number; book: HabitBook } | null = null;
+
+export function currentBook(): HabitBook {
+  const at = Date.now();
+  if (cached && at - cached.at < BOOK_TTL_MS) return cached.book;
+  let book = emptyBook();
+  try {
+    book = learnBook(loadMatchHistory());
+  } catch {
+    book = emptyBook();
+  }
+  cached = { at, book };
+  return book;
+}

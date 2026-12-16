@@ -1,4 +1,5 @@
-import type { Act } from "./brain.ts";
+import { setHabitBook, type Act } from "./brain.ts";
+import { currentBook } from "./habit-book.ts";
 import type { Duel } from "./duel.ts";
 
 /**
@@ -34,6 +35,9 @@ function boot(): Worker | null {
 }
 
 export function think(state: Duel, budget: number): Promise<Act | null | undefined> {
+  // Sổ thói quen (habit-book.ts): đặt cho luồng chính (khi phải tự nghĩ) và gửi kèm sang luồng riêng.
+  const book = currentBook();
+  setHabitBook(book);
   const thread = typeof Worker === "undefined" ? null : boot();
   if (!thread) return Promise.resolve(undefined);
   seq += 1;
@@ -48,7 +52,7 @@ export function think(state: Duel, budget: number): Promise<Act | null | undefin
       resolve(act);
     });
     try {
-      thread.postMessage({ id, state, budget });
+      thread.postMessage({ id, state, budget, book });
     } catch {
       waiting.delete(id);
       clearTimeout(timer);

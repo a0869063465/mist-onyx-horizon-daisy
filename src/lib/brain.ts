@@ -54,10 +54,13 @@ import {
   type FieldMon,
   type Side,
   knackOpen,
+  dockReady,
+  dockTargets,
   blockLockStrike,
   aiBlockLockPick,
 } from "./duel.ts";
 import { fieldBindsFor } from "./field-chips.ts";
+import { habitBonus, habitSig, type HabitBook } from "./habit-book.ts";
 
 /**
  * Bộ não của máy (đợt 1, chủ game 23/10): thay chuỗi luật viết tay bằng tìm kiếm. Mỗi lần đến lượt máy làm một việc:
@@ -168,7 +171,58 @@ export function runAct(state: Duel, act: Act): Duel {
   }
 }
 
-type Line = { first: Act; now: Duel; score: number; stop: boolean };
+/** `bonus`: điểm thói quen cộng dồn của đường đi; `last`: nước vừa đi (theo lá), để chấm chuỗi hai nước. */
+type Line = { first: Act; now: Duel; score: number; stop: boolean; bonus: number; last: string | null };
+
+/* ── Sổ thói quen (habit-book.ts): nước người chơi hay chọn được cộng điểm nhỏ có trần ── */
+
+let book: HabitBook | null = null;
+
+/** Trang trận (luồng chính) và luồng suy nghĩ đặt sổ trước khi máy nghĩ. null = không học. */
+export function setHabitBook(next: HabitBook | null) {
+  book = next;
+}
+
+/** Tên một nước của máy theo lá, đọc trên trận ngay trước nước đó. */
+export function actSig(state: Duel, act: Act): string | null {
+  const me = state.players[ME];
+  const monOf = (uid: string) => me.field.find((mon) => mon?.uid === uid)?.cardId ?? null;
+  switch (act[0]) {
+    case "summon":
+    case "vow":
+      return habitSig("summon", me.reserve[act[1]]?.id);
+    case "fuse":
+    case "fuseSet":
+      return habitSig("fuse", me.reserve[act[1]]?.id);
+    case "spell":
+    case "swap":
+      return habitSig("spell", me.hand[act[1]]);
+    case "skill":
+    case "declare":
+      return habitSig("skill", monOf(act[1]), act[3]);
+    case "face":
+      return habitSig("attack-face", monOf(act[1]));
+    case "hit":
+      return habitSig("attack-monster", monOf(act[1]));
+    default:
+      return null;
+  }
+}
+
+/** Nước học được gần nhất của máy trong lượt chung đang chạy (để nối chuỗi với nước kế). */
+function lastOwnSig(state: Duel): string | null {
+  const events = state.events ?? [];
+  const clock = state.clock;
+  for (let i = events.length - 1; i >= 0; i -= 1) {
+    const row = events[i]!;
+    if (clock !== undefined && row.clock !== undefined && row.clock !== clock) return null;
+    if (row.actor !== ME || row.auto === true || !row.ok) continue;
+    if (row.kind === "end-turn") return null;
+    const sig = habitSig(row.kind, row.cardId, row.skill);
+    if (sig) return sig;
+  }
+  return null;
+}
 
 const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 
@@ -391,6 +445,10 @@ function skillMoves(state: Duel, mon: FieldMon, list: Move[]) {
   if (id === "rong-boc-trung") tryMove(list, state, ["stance", mon.uid]);
   if (id === "ken-ngai" && (mon.level ?? 0) >= 4 && (mon.level ?? 0) <= 5) selfs.push(1);
   if (id === "may-quay-thuong" && me.orb >= 1) aims.push(1);
+  // Lắp ghép của Robot mini (nút riêng ở trang trận, không có trong fieldBindsFor): gắn vào từng Long thần hoàn trên sân.
+  if (id === "robot-mini" && dockReady(state, mon.uid)) {
+    for (const dragon of dockTargets(state, mon.uid)) tryMove(list, state, ["skill", mon.uid, dragon, 1, true, null]);
+  }
   // Hai lượt chọn của nữ chúa điểu nhân: quái đối thủ rồi quái của ta.
   if ((id === "nu-chua-dieu-nhan" && mon.lure) || id === "nu-chua-dieu-nhan-hoan-my") {
     for (const foe of foes) for (const ally of allies) tryMove(list, state, ["skill", mon.uid, ally.uid, 3, true, foe.uid]);
@@ -558,23 +616,35 @@ function answerMoves(state: Duel): Move[] {
 /** Tìm theo chùm trong lượt của máy: giữ BEAM đường tốt nhất, đi tối đa DEPTH nước. Trả về nước đầu tốt nhất. */
 function planTurn(state: Duel, deadline: number): Act {
   const base = judge(quiet(state));
+  const start = book ? lastOwnSig(state) : null;
   let best: Line | null = null;
   let frontier: Line[] = [];
-  for (const move of mainMoves(state)) {
+  const grow = (parent: { first: Act | null; bonus: number; last: string | null }, at: Duel, move: Move): Line => {
     const settled = quiet(move.s);
-    const line = { first: move.act, now: settled, score: judge(settled), stop: Boolean(move.leaf) || settled.turn !== ME || settled.winner !== null };
+    const sig = book ? actSig(at, move.act) : null;
+    const bonus = parent.bonus + habitBonus(book, sig, parent.last);
+    return {
+      first: parent.first ?? move.act,
+      now: settled,
+      score: judge(settled) + bonus,
+      stop: Boolean(move.leaf) || settled.turn !== ME || settled.winner !== null,
+      bonus,
+      last: sig ?? parent.last,
+    };
+  };
+  for (const move of mainMoves(state)) {
+    const line = grow({ first: null, bonus: 0, last: start }, state, move);
     if (!best || line.score > best.score) best = line;
     frontier.push(line);
   }
   for (let depth = 1; depth < DEPTH && now() < deadline; depth += 1) {
-    const grow = frontier.filter((line) => !line.stop && line.now.step === "main" && line.now.turn === ME && askOf(line.now) === null);
-    grow.sort((a, b) => b.score - a.score);
+    const open = frontier.filter((line) => !line.stop && line.now.step === "main" && line.now.turn === ME && askOf(line.now) === null);
+    open.sort((a, b) => b.score - a.score);
     const next: Line[] = [];
-    for (const line of grow.slice(0, BEAM)) {
+    for (const line of open.slice(0, BEAM)) {
       if (now() >= deadline) break;
       for (const move of mainMoves(line.now)) {
-        const settled = quiet(move.s);
-        const child: Line = { first: line.first, now: settled, score: judge(settled), stop: Boolean(move.leaf) || settled.turn !== ME || settled.winner !== null };
+        const child = grow(line, line.now, move);
         if (child.score > (best?.score ?? -Infinity)) best = child;
         next.push(child);
       }
@@ -588,7 +658,7 @@ function planTurn(state: Duel, deadline: number): Act {
 function planAnswer(state: Duel): Act {
   let best: { act: Act; score: number } | null = null;
   for (const move of answerMoves(state)) {
-    const score = judge(quiet(move.s));
+    const score = judge(quiet(move.s)) + habitBonus(book, book ? actSig(state, move.act) : null, null);
     if (!best || score > best.score) best = { act: move.act, score };
   }
   return best?.act ?? ["pass"];
