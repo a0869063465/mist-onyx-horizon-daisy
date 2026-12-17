@@ -16756,3 +16756,35 @@ b.ink-god-osiris { color: #ff3b3b; }
 /* Hướng dẫn combo: lá trong bảng chọn và ô Từ trường cũng glow xanh ngọc. */
 .pk-card.is-combo,
 .env-card.is-magnet.is-combo { animation: combo-glow 1.1s ease-in-out infinite; }
+
+/* Bài tin Battle City (chủ game 17/12): trình bày bắt mắt hơn. Mỗi nhóm có một màu `--hue`; băng tiêu đề nhóm, dải ảnh các lá,
+   dải chỉ số, nhãn DUNG HỢP/THẦN, khối lá viền và nền theo màu nhóm. */
+.ml-dbody .nw-kicker { margin: 0.2rem 0 0.1rem; font-family: var(--cond); font-size: 0.78rem; font-weight: 800; letter-spacing: 0.2em; color: #ffd43b; text-shadow: 0 0 0.6rem rgba(255, 212, 59, 0.55); }
+.ml-dbody .nw-intro { padding: 0.8rem 0.95rem; border-left: 3px solid #ffd43b; border-radius: 0 0.5rem 0.5rem 0; background: linear-gradient(90deg, rgba(255, 212, 59, 0.14), rgba(255, 212, 59, 0.02)); }
+.ml-dbody .nw-strip { margin: 1rem -1.3rem 0; padding: 0.2rem 1.3rem 0.6rem; list-style: none; display: flex; gap: 0.55rem; overflow-x: auto; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+.ml-dbody .nw-strip li { flex: 0 0 4.1rem; scroll-snap-align: start; }
+.ml-dbody .nw-strip a { display: grid; gap: 0.25rem; color: inherit; text-decoration: none; }
+.ml-dbody .nw-strip span { display: block; aspect-ratio: 3 / 4; background: #0b1126 center / cover no-repeat; border: 1.5px solid rgba(227, 194, 122, 0.7); border-radius: 0.35rem; box-shadow: 0 0.2rem 0.6rem rgb(0 0 0 / 0.45); }
+.ml-dbody .nw-strip b { font-size: 0.6rem; line-height: 1.15; font-weight: 700; text-align: center; color: #dfe6fb; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ml-dbody .nw-sec { margin: 2.2rem -1.3rem 0; padding: 0.95rem 1.3rem; display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; position: relative; overflow: hidden; border-top: 2px solid var(--hue); border-bottom: 2px solid var(--hue); background: linear-gradient(100deg, color-mix(in srgb, var(--hue) 55%, #060a18) 0%, color-mix(in srgb, var(--hue) 16%, #060a18) 70%, #060a18 100%); box-shadow: 0 0 1.6rem color-mix(in srgb, var(--hue) 40%, transparent); }
+.ml-dbody .nw-sec-text { min-width: 0; position: relative; z-index: 1; }
+.ml-dbody .nw-sec h3 { margin: 0; padding: 0; border: 0; border-image: none; font-size: 1.25rem; line-height: 1.15; font-weight: 900; letter-spacing: 0.03em; text-transform: uppercase; color: #fff; text-shadow: 0 0 0.9rem var(--hue), 0 2px 5px rgb(0 0 0 / 0.8); }
+.ml-dbody .nw-sec p { margin: 0.35rem 0 0; font-size: 0.88rem; line-height: 1.4; color: #eef1fb; }
+.ml-dbody .nw-sec-art { flex: 0 0 auto; display: flex; padding-right: 0.5rem; }
+.ml-dbody .nw-sec-art i { display: block; width: 2.5rem; aspect-ratio: 3 / 4; margin-right: -0.7rem; background: #0b1126 center / cover no-repeat; border: 1.5px solid var(--hue); border-radius: 0.3rem; box-shadow: 0 0.2rem 0.6rem rgb(0 0 0 / 0.6); transform: rotate(var(--tilt, 0deg)); }
+.ml-dbody .nw-sec-art i:nth-child(odd) { --tilt: -4deg; }
+.ml-dbody .nw-sec-art i:nth-child(even) { --tilt: 4deg; margin-top: 0.35rem; }
+.ml-dbody .nw-block { margin-top: 1.1rem; border-color: color-mix(in srgb, var(--hue, #e3c27a) 65%, transparent); background: linear-gradient(180deg, color-mix(in srgb, var(--hue, #e3c27a) 22%, #101a3a), rgba(8, 12, 28, 0.95) 60%); box-shadow: 0 0.4rem 1.2rem rgb(0 0 0 / 0.35), 0 0 0.9rem color-mix(in srgb, var(--hue, #e3c27a) 22%, transparent); scroll-margin-top: 3.5rem; }
+.ml-dbody .nw-art { border-color: var(--hue, var(--gold)); box-shadow: 0 0 1rem color-mix(in srgb, var(--hue, #e3c27a) 55%, transparent); }
+.ml-dbody .nw-badge { display: inline-block; margin: 0 0 0.3rem; padding: 0.08rem 0.5rem; font-style: normal; font-family: var(--cond); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.14em; color: #1a0b00; border-radius: 0.25rem; background: linear-gradient(#ffe38a, #ffb82e); box-shadow: 0 0 0.6rem rgba(255, 190, 50, 0.6); }
+.ml-dbody .nw-stats { margin: 0.4rem 0 0; display: flex; flex-wrap: wrap; gap: 0.25rem; font-size: 0.72rem; font-weight: 800; }
+.ml-dbody .nw-stats span { padding: 0.08rem 0.42rem; border-radius: 0.3rem; background: rgba(0, 0, 0, 0.45); box-shadow: inset 0 0 0 1px currentColor; }
+.ml-dbody .nw-stats .st-star { color: #ffe14a; }
+.ml-dbody .nw-stats .st-mana { color: #9ef4ff; }
+.ml-dbody .nw-stats .st-atk { color: #ff7a1a; }
+.ml-dbody .nw-stats .st-def { color: #ffbe0b; }
+.ml-dbody .nw-stats .st-mdef { color: #c084fc; }
+.ml-dbody .nw-stats .st-hp { color: #3ddc6a; }
+.ml-dbody .nw-skill h4 { color: color-mix(in srgb, var(--hue, #ff4f93) 45%, #ff4f93); }
+.ml-dbody .nw-plain { font-size: 0.92rem; line-height: 1.5; color: #e9eefc; }
+.ml-dbody .nw-outro { margin-top: 1.6rem; padding: 0.9rem 1rem; border: 1px solid rgba(255, 212, 59, 0.5); border-radius: 0.6rem; background: linear-gradient(180deg, rgba(255, 212, 59, 0.14), rgba(255, 212, 59, 0.03)); }
