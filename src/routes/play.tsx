@@ -9477,13 +9477,14 @@ function PlayPage() {
   const lookMon = look?.uid ? [...you.field, ...foe.field].find((mon) => mon?.uid === look.uid) ?? null : null;
   const lookAllies = lookMon && you.field.some((mon) => mon?.uid === lookMon.uid) ? you.field : foe.field;
   const swapMon = swapSheet ? foe.field.find((unit) => unit?.uid === swapSheet) ?? null : null;
-  const swapSheetEl = (() => {
+  // Danh sách hành động của quái địch (Hoán vị từ trường): cùng khung nút như quái mình, mở xuống dưới quái.
+  const swapActs = (() => {
     if (!swapMon || !(swapMagAsk || valkOpen)) return null;
     const close = () => setSwapSheet(null);
-    const acts: SheetAction[] = [];
+    const rows: UnitRow[] = [];
     if (swapMagAsk) {
       for (const one of magnetChoices(duel).filter((pick) => pick.uid === swapMon.uid)) {
-        acts.push({ key: `swap-${one.verb}`, label: one.verb === "hand" ? "Về tay" : "Đổi hàng", tone: "red", cost: 0, onPress: () => { close(); apply(answerMagnet(duel, `${one.verb}|f|${swapMon.uid}`)); } });
+        rows.push({ key: `swap-${one.verb}`, label: one.verb === "hand" ? "Về tay" : "Đổi hàng", icon: "phi-thu", kind: "attack", go: () => { close(); apply(answerMagnet(duel, `${one.verb}|f|${swapMon.uid}`)); } });
       }
     } else if (valkAsk) {
       const pickAct = (verb: "row" | "hand") => {
@@ -9492,10 +9493,12 @@ function PlayPage() {
         if (Object.keys(next).length >= 2) valkGo(next);
         else setValkAsk({ ...valkAsk, acts: next });
       };
-      if (valkRowSlots(duel, swapFoeSide, swapMon.uid).length > 0) acts.push({ key: "swap-row", label: "Đổi hàng", tone: "red", cost: 1, onPress: () => pickAct("row") });
-      if (!GOD_ALL.has(swapMon.cardId)) acts.push({ key: "swap-hand", label: "Về tay", tone: "red", cost: 1, onPress: () => pickAct("hand") });
+      if (valkRowSlots(duel, swapFoeSide, swapMon.uid).length > 0) rows.push({ key: "swap-row", label: "Đổi hàng", icon: "phi-thu", kind: "attack", go: () => pickAct("row") });
+      if (!GOD_ALL.has(swapMon.cardId)) rows.push({ key: "swap-hand", label: "Về tay", icon: "phi-thu", kind: "attack", go: () => pickAct("hand") });
     }
-    return sheetFor(swapMon, foe.field, acts, close);
+    const slot = foe.field.findIndex((unit) => unit?.uid === swapMon.uid);
+    if (slot < 0 || rows.length === 0) return null;
+    return { rows, box: SLOT_BOX[screenSide(swapFoeSide, viewer)][slot] };
   })();
   const lookSheet = lookMon ? sheetFor(lookMon, lookAllies, [], () => setLook(null), look?.hot ? `${look.text}${look.hot}` : undefined, look?.skill, false, browse) : null;
 
@@ -13143,6 +13146,7 @@ function PlayPage() {
               );
             })()
           : null}
+        {swapActs ? <UnitActs rows={swapActs.rows} box={swapActs.box} soloRed={false} down /> : null}
         {aim?.kind === "menu" && !duel.counterAsk ? (
           <UnitChips
             duel={duel}
@@ -13200,7 +13204,7 @@ function PlayPage() {
             onAsk={askRow}
           />
         ) : null}
-        {swapSheetEl ?? lookSheet ?? (look ? (
+        {lookSheet ?? (look ? (
           <div className="overlay">
             <div className="sheet is-skill is-read">
               <h2>{look.name}</h2>
@@ -14176,11 +14180,11 @@ function UnitChips({
 }
 
 /** The list of buttons above a monster on the field (tapped, or dragged onto a target). */
-function UnitActs({ rows, box, soloRed, riposte = false, free = false, rite = false, onSlide, onAsk }: { rows: UnitRow[]; box: { x: number; y: number; w: number; h: number }; soloRed: boolean; riposte?: boolean; /** Quả trứng thiên sứ: this Trả đòn costs no fee. */ free?: boolean; /** Đòn cuối cùng: quái đã chết đang ra đòn cuối, không tốn phí Trả đòn. */ rite?: boolean; onSlide?: (slide: ChipSlide, go: () => void, event: ReactPointerEvent<HTMLButtonElement>) => void; /** K5: a press goes through the confirm panel first. */ onAsk?: (row: UnitRow) => void }) {
+function UnitActs({ rows, box, soloRed, down = false, riposte = false, free = false, rite = false, onSlide, onAsk }: { rows: UnitRow[]; box: { x: number; y: number; w: number; h: number }; soloRed: boolean; /** Mở xuống dưới quái (quái địch ở hàng trên). */ down?: boolean; riposte?: boolean; /** Quả trứng thiên sứ: this Trả đòn costs no fee. */ free?: boolean; /** Đòn cuối cùng: quái đã chết đang ra đòn cuối, không tốn phí Trả đòn. */ rite?: boolean; onSlide?: (slide: ChipSlide, go: () => void, event: ReactPointerEvent<HTMLButtonElement>) => void; /** K5: a press goes through the confirm panel first. */ onAsk?: (row: UnitRow) => void }) {
   const wide = Math.max(box.w + 8, 31);
   const left = Math.min(Math.max(box.x + box.w / 2 - wide / 2, 1), 99 - wide);
   return (
-    <div className={`unit-acts${riposte ? " is-riposte" : ""}`} style={{ left: `${left}%`, width: `${wide}%`, ...(soloRed ? { top: `${box.y + box.h * 0.3}%` } : { bottom: `${100 - box.y + 0.8}%` }) } as CSSProperties}>
+    <div className={`unit-acts${riposte ? " is-riposte" : ""}`} style={{ left: `${left}%`, width: `${wide}%`, ...(down ? { top: `${box.y + box.h + 0.8}%` } : soloRed ? { top: `${box.y + box.h * 0.3}%` } : { bottom: `${100 - box.y + 0.8}%` }) } as CSSProperties}>
       {riposte ? <p className="riposte-title">{rite ? tr("Đòn cuối cùng") : tr("Trả đòn")} {rite || free ? null : <small>{tr("(+1 mana)")}</small>}</p> : null}
       {rows.map((row) => (
         <button
