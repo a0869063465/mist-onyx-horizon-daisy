@@ -506,8 +506,8 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
         // Chữ theo người tạo lá (chủ game 17/12): kiếm sĩ ra đòn, hai phù thuỷ bắn quả cầu của mình.
         const mine = duel.players[owner].field.map((mon) => mon?.cardId);
         const maker = mine.includes("sieu-ma-dao-kiem-si") ? "Siêu ma đạo kiếm sĩ ra đòn lên quái thú đó"
-          : mine.includes("nu-phu-thuy-bong-dem") ? "Nữ Phù Thuỷ Bóng Đêm bắn Quả cầu bóng đêm lên quái thú đó"
-          : "Phù Thuỷ Áo Đen bắn Quả cầu bóng tối lên quái thú đó";
+          : mine.includes("nu-phu-thuy-bong-dem") ? "Nữ Phù Thuỷ Bóng Đêm dùng Quả cầu bóng đêm lên quái thú đó"
+          : "Phù Thuỷ Áo Đen dùng Quả cầu bóng tối lên quái thú đó";
         return ["Khắc ấn chú lên 1 quái thú địch", maker]; // Claude viết 12/12, sửa 17/12 theo chủ game, chờ duyệt
       }
       case "linh-the":
