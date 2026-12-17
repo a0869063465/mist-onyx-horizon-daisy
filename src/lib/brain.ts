@@ -109,6 +109,12 @@ import {
   spiritAllies,
   spiritFoes,
   useMagnetField,
+  VALK,
+  VALK_SWAP_MAX,
+  VALK_SWAP_SKILL,
+  valkRowSlots,
+  valkSwapReady,
+  valkTargets,
   WIND,
   WITHER_CARD,
   witherPicks,
@@ -821,6 +827,7 @@ function riteMoves(state: Duel, list: Move[]) {
     const open = (from: number, to: number) => me.field.findIndex((cell, at) => at >= from && at < to && !cell && (me.locked?.[at] ?? 0) === 0);
     for (const at of [open(0, 3), open(3, 6)]) if (at >= 0) tryMove(list, state, ["chaos", at as Slot]);
   }
+  valkMoves(state, list);
   if (vowFeedReady(state, ME)) {
     const ids = new Set<string>();
     for (const at of vowFeedPicks(state, ME)) {
@@ -828,6 +835,34 @@ function riteMoves(state: Duel, list: Move[]) {
       if (ids.has(id)) continue;
       ids.add(id);
       tryMove(list, state, ["feed", at]);
+    }
+  }
+}
+
+/** Số quái địch mạnh nhất máy thử với Hoán vị từ trường của Valkyrion (giữ số nước trong ngân sách thời gian). */
+const VALK_TRY = 3;
+
+/**
+ * Hoán vị từ trường của Valkyrion (nút riêng ở trang trận, 1 mana, không tính hành động, mỗi lượt chung 1 lần): máy thử từng
+ * quái địch mạnh nhất với Về tay / Đổi hàng, rồi từng cặp (tối đa 2 kẻ, mỗi kẻ chọn riêng). Điểm thế trận quyết định nước nào đáng đi.
+ */
+function valkMoves(state: Duel, list: Move[]) {
+  const me = state.players[ME];
+  const them = state.players[FOE];
+  for (const mon of live(me.field)) {
+    if (mon.cardId !== VALK || !valkSwapReady(state, mon.uid)) continue;
+    const foes = valkTargets(state, ME)
+      .map((uid) => them.field.find((unit) => unit?.uid === uid))
+      .filter((unit): unit is FieldMon => Boolean(unit))
+      .sort((a, b) => monValue(b, them.field) - monValue(a, them.field))
+      .slice(0, VALK_TRY);
+    // Cách làm được của từng quái: Về tay (trừ Ảo thần), Đổi hàng (hàng kia còn ô trống).
+    const ways = foes.map((foe) => [...(GOD_ALL.has(foe.cardId) ? [] : [`${foe.uid}=hand`]), ...(valkRowSlots(state, FOE, foe.uid).length ? [`${foe.uid}=row`] : [])]);
+    const fire = (parts: string[]) => tryMove(list, state, ["skill", mon.uid, null, VALK_SWAP_SKILL, false, parts.join(",")]);
+    for (const own of ways) for (const way of own) fire([way]);
+    if (VALK_SWAP_MAX < 2) continue;
+    for (let i = 0; i < ways.length; i += 1) {
+      for (let j = i + 1; j < ways.length; j += 1) for (const a of ways[i]!) for (const b of ways[j]!) fire([a, b]);
     }
   }
 }

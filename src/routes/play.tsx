@@ -24,6 +24,7 @@ import { LoadScreen, type LoadFace } from "@/components/game/load-screen";
 import { MatchIntro, type IntroSide } from "@/components/game/match-intro";
 import { OpenerPanel, type OpenerCard } from "@/components/game/opener-panel";
 import { comboGuide, type ComboGuide } from "@/lib/combo-guide";
+import { handArrivals } from "@/lib/hand-gain";
 import { PickPanel, type PickCard, type PickNote } from "@/components/game/pick-panel";
 import { RebirthPanel, type RebirthCard } from "@/components/game/rebirth-panel";
 import { Tutorial, type TutView } from "@/components/game/tutorial";
@@ -1004,7 +1005,7 @@ function lungedAttackerPoint(duel: Duel, viewer: Side): { x: number; y: number }
  */
 type Landing =
   | { kind: "face"; uid: string; thrust: { x: number; y: number }; ang: number; at: { x: number; y: number }; dir: -1 | 1; path: Array<[number, number]>; orb: { x: number; y: number } }
-  | { kind: "clash"; uid: string; thrust: { x: number; y: number }; at: { x: number; y: number }; target: { x: number; y: number }; ang: number };
+  | { kind: "clash"; uid: string; thrust: { x: number; y: number }; at: { x: number; y: number }; target: { x: number; y: number }; ang: number; void?: boolean };
 
 const HELL_IDS = new Set(["mat-do-tan-pha", "rong-ac-ma"]);
 const BOARD_EDGE = 4;
@@ -1124,7 +1125,10 @@ function attackTerms(mon: FieldMon): string | null {
   return null;
 }
 
-function attackLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: number; y: number }; foeHp: { x: number; y: number } }, forced = false): Landing | null {
+/** Chỗ ngồi cũ của một quái đã rời sân (trang trận nhớ qua các lần đổi trạng thái), để đòn vẫn lao vào ô trống của nó. */
+type SeatMemo = (uid: string) => { side: Side; index: number } | null;
+
+function attackLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: number; y: number }; foeHp: { x: number; y: number } }, forced = false, lastSeat?: SeatMemo): Landing | null {
   const pending = prev.pending;
   if (prev.step !== "respond" || !pending || next.pending === pending) return null;
   if (pending.kind !== "face" && pending.kind !== "melee") return null;
@@ -1143,6 +1147,20 @@ function attackLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x
   // cú tông chỉ chạy một lần lúc đòn thật sự giải quyết xong.
   const stillAiming = Boolean(next.pending && (next.pending.kind === "melee" || next.pending.kind === "face") && next.pending.attacker === pending.attacker);
   if (struck) {
+    // L3 (chủ game 16/12): quái bị nhắm đột ngột rời ô giữa chuỗi (Giao kèo với ác quỷ hy sinh, khế ước…), luật huỷ đòn. Hình:
+    // kẻ đánh vẫn lao vào KHOẢNG KHÔNG ở ô cũ (cảm giác quái né đòn); không ai mất máu thì không có số bay, glow bám quái đã mất
+    // tự hết vì quái không còn trên sân.
+    const gone = !fieldMon(prev, struck) && !fieldMon(next, struck) && !stillAiming ? lastSeat?.(struck) ?? null : null;
+    if (gone) {
+      const unhurt = ([0, 1] as const).every((side) => next.players[side].hp >= prev.players[side].hp && prev.players[side].field.every((mon) => !mon || (fieldMon(next, mon.uid)?.hp ?? 0) >= mon.hp));
+      if (!unhurt) return null;
+      const box = SLOT_BOX[screenSide(gone.side, viewer)][gone.index];
+      if (!box) return null;
+      const target = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
+      const at = { x: from.x + (target.x - from.x) * 0.8, y: from.y + (target.y - from.y) * 0.8 };
+      const ang = Math.atan2((target.y - from.y) / boardAspect(), target.x - from.x);
+      return { kind: "clash", uid: attacker.uid, thrust: toward(target, 0.76), at, target, ang, void: true };
+    }
     const where = seatOf(prev, struck);
     const before = fieldMon(prev, struck);
     if (!where || !before) return null;
@@ -2683,6 +2701,8 @@ function PlayPage() {
   const openerWant = useRef<{ side: Side; pick: OpenerPick } | null>(null);
   /** The slot of each monster the reaction line points at, so a stream still lands where one fell as its orb fired. */
   const lineSeats = useRef(new Map<string, { side: Side; index: number }>());
+  /** Ô cuối cùng mỗi quái đứng (qua các lần đổi trạng thái của trận): đòn bị huỷ vì mục tiêu đột ngột rời sân vẫn lao vào ô cũ (L3). */
+  const seatsSeen = useRef(new Map<string, { side: Side; index: number }>());
   // Where each reaction icon stood: an icon that has done its work stays put while the others fade.
   const keptSpots = useRef(new Map<string, IconSpot>());
   /** The branches of the spread on the board that a monster can stand in front of (worked out as the icons are). */
@@ -3835,16 +3855,16 @@ function PlayPage() {
       // Lá lên tay thẳng từ bộ bài mà không phải lượt rút (Cứu bồ của Robot mini…, chủ game 01/12): cũng có cảnh rút như rút thường.
       const goneM = Math.max(0, was.monsterDeck.length - now.monsterDeck.length);
       const goneS = Math.max(0, was.spellDeck.length - now.spellDeck.length);
-      const gained = now.reserve.length - was.reserve.length + (now.hand.length - was.hand.length);
       // Sangan (chủ game 11/12): triệu hồi lấy 2 lá trong bộ lên tay, quái vừa triệu hồi rời tay nên số lá ròng chỉ tăng 1; đếm theo số lá rời bộ bài.
       const summoned = now.field.filter((unit) => unit && !was.field.some((old) => old?.uid === unit.uid)).length;
       const lostField = was.field.filter((unit) => unit && !now.field.some((old) => old?.uid === unit.uid)).length;
       // Con mắt thấu sự thật, Hắc thuật ma trận, Dấu ấn phượng hoàng…(chủ game 11/12): phép dùng xong rời tay và lá rút vào tay nên số lá ròng
-      // không đổi; vì vậy đếm theo bộ bài giảm bao nhiêu lá, quái về `reserve`, phép về tay. Bộ quái giảm mà quái hiện thẳng ra sân (không qua tay) thì
-      // chỉ tính khi số lá ròng tăng, như trước.
+      // không đổi; vì vậy đếm theo bộ bài giảm bao nhiêu lá, quái về `reserve`, phép về tay.
+      // Chỉ tính lá thật sự tới tay (`handArrivals`): bộ bài giảm mà lá đi thẳng xuống sân hoặc xuống mộ (Hút của Beta, Đẩy từ
+      // bộ bài của nam châm; chủ game báo L2 16/12) thì không có cảnh rút, trước đây lá cuối trên tay bị chiếu lại như vừa rút.
       const pullOk = prev.mid === duel.mid && now.draws <= was.draws;
-      const pulledM = pullOk && goneM > 0 && (summoned === 0 || gained + summoned > 0) ? Math.min(3, goneM, now.reserve.length) : 0;
-      const pulledS = pullOk ? Math.min(3, goneS, now.hand.length) : 0;
+      const pulledM = pullOk && goneM > 0 ? Math.min(3, goneM, handArrivals(was.reserve.map((held) => held.id), now.reserve.map((held) => held.id))) : 0;
+      const pulledS = pullOk && goneS > 0 ? Math.min(3, goneS, handArrivals(was.hand, now.hand)) : 0;
       const pulled = Math.min(3, pulledM + pulledS);
       const accounted = called || Math.max(0, Math.min(3, now.draws - was.draws)) || pulled;
       // Lá TẠO thẳng lên tay (Vó ngựa, lá của Hắc pháp sư, Gương ký ức, lá sau này; chủ game 11/12): không qua bộ bài nên không có
@@ -3980,6 +4000,7 @@ function PlayPage() {
     }
     // A new match (Đấu lại, Chơi lại) starts clean: nothing of the last one plays out on it.
     if (prev.mid !== duel.mid) {
+      seatsSeen.current.clear();
       setFloaters([]);
       setMotion({ pops: [], lunges: [], hits: [] });
       setBurst(null);
@@ -3993,6 +4014,8 @@ function PlayPage() {
       if (open && duel.live && open !== duel.live) dropTrail(open);
     }
     seal(prev, duel);
+    for (const side of [0, 1] as const) prev.players[side].field.forEach((mon, index) => mon && seatsSeen.current.set(mon.uid, { side, index }));
+    const lastSeat: SeatMemo = (uid) => seatsSeen.current.get(uid) ?? null;
     const viewerNow: Side = viewerSide(duel, boardActor(duel), netRef.current?.seat ?? null);
     // Học trò (Nữ Phù Thuỷ Bóng Đêm, 15/12): mỗi lần cô bắn theo Phù Thuỷ Áo Đen, quả cầu bay từ ô cô tới mục tiêu rồi nổ (không nén ma lực).
     if (duel.nightEcho && duel.nightEcho.id !== prev.nightEcho?.id) {
@@ -4784,7 +4807,7 @@ function PlayPage() {
     // lightning to reach it.
     const hud = matchBoard(duel.players[(1 - viewerNow) as Side].env, duel.players[viewerNow].env).marks;
     const hudWalls = matchBoard(duel.players[(1 - viewerNow) as Side].env, duel.players[viewerNow].env);
-    const landing = quiet ? null : (attackLanding(prev, duel, viewerNow, hud) ?? counterLanding(prev, duel, viewerNow, hud) ?? impLanding(prev, duel, viewerNow, hud) ?? hoofLanding(prev, duel, viewerNow, hud) ?? boomLanding(prev, duel, viewerNow, hud, (side) => (side === viewerNow ? hudWalls.wall : hudWalls.wallFoe)));
+    const landing = quiet ? null : (attackLanding(prev, duel, viewerNow, hud, false, lastSeat) ?? counterLanding(prev, duel, viewerNow, hud) ?? impLanding(prev, duel, viewerNow, hud) ?? hoofLanding(prev, duel, viewerNow, hud) ?? boomLanding(prev, duel, viewerNow, hud, (side) => (side === viewerNow ? hudWalls.wall : hudWalls.wallFoe)));
     // Kuriboh phát nổ (chủ game 21/11): vụ nổ ở giữa hai lá lúc chạm, lá Kuriboh còn đứng đó tới đỉnh nổ rồi mất hẳn, không vỡ lá.
     const boomOn = !quiet && !tutorial && Boolean(duel.boom && duel.boom.id !== prev.boom?.id) && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const boomIds = new Set<string>(boomOn ? duel.boom?.uids ?? [] : []);
@@ -5125,8 +5148,9 @@ function PlayPage() {
         window.setTimeout(() => setSpawnHold((now) => now.filter((uid) => !born.includes(uid))), lead + LAND_MS + BOOM_PEAK_MS + 200);
       }
     }
-    if (landing && shown) {
-      for (const item of shown.floaters) {
+    // Đòn lao vào ô trống (L3): không có số bay, không có gì khác để chiếu nhưng cú lao vẫn chạy.
+    if (landing && (shown || (landing.kind === "clash" && landing.void))) {
+      for (const item of shown?.floaters ?? []) {
         if (item.heal) continue;
         item.delay = Math.max(item.delay ?? 0, (lead + LAND_MS) / 1000);
       }

@@ -48,7 +48,7 @@ const NEW_MONSTERS = [
   "than-rong-bau-troi-osiris",
 ].filter((id) => C.monsterCard(id));
 const NEW_SPELLS = ["muon-xac-hoan-hon", "bao-mon-sinh-menh", "den-tho-cua-quy", "kiem-phong-an-the-bai", "mui-mau-phep", "linh-the", "giao-keo-voi-ac-quy"].filter((id) => C.spellCard(id));
-const WATCH = new Set([...NEW_MONSTERS, ...NEW_SPELLS, "hac-thuat-cong-kich", "song-ma-phap-lan-toa", "vo-ngua-huy-diet", "tu-truong"]);
+const WATCH = new Set([...NEW_MONSTERS, ...NEW_SPELLS, "chien-binh-nam-cham-valkyrion", "hac-thuat-cong-kich", "song-ma-phap-lan-toa", "vo-ngua-huy-diet", "tu-truong"]);
 const NAMES = { "tu-truong": "Từ trường (Hút)" };
 
 const pick = (list, n) => {
@@ -163,6 +163,8 @@ for (let game = 0; game < GAMES; game += 1) {
   const tryOne = async () => {
     const foeTrial = TRIAL_DECKS[Math.floor(rand() * TRIAL_DECKS.length)];
     let s = D.createDuel({ monsters: [...foeTrial.monsters], spells: [...foeTrial.spells] }, "ai", machineDeck());
+    // FUZZ_VALK=1: máy có sẵn Chiến binh nam châm Valkyrion trên sân (quái dung hợp, ít khi tự lên) để thử Hoán vị từ trường.
+    if (process.env.FUZZ_VALK) s = { ...D.testGrant({ ...s, mode: "test" }, 1, "chien-binh-nam-cham-valkyrion", true), mode: "ai" };
     let stuck = false;
     for (let step = 0; step < MAX_STEPS; step += 1) {
       if (s.winner !== null && s.winner !== undefined) return { s, stuck };

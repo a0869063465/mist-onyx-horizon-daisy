@@ -488,6 +488,27 @@ test("L3 (16/12): Giao kèo hy sinh nam châm lúc đối thủ đang đánh nó
   assert.equal(s.turn, 0, `trả lời xong: lượt về người chơi: turn=${s.turn} owed=${s.owedYield} ask=${JSON.stringify(s.magnetAsk)} ${s.log.slice(-4).join(" | ")}`);
 });
 
+// L2 (chủ game 16/12, "lá nam châm bay lên tay / rút lặp"): trang trận đếm cảnh rút theo số lá rời bộ bài; Hút của Beta
+// (bộ → sân) và Đẩy từ bộ bài (bộ → mộ) không đưa lá nào lên tay nên không được có cảnh rút (trước đây lá cuối trên tay bị chiếu lại).
+const HG = await server.ssrLoadModule("/src/lib/hand-gain.ts");
+test("L2: cảnh rút chỉ tính lá thật sự tới tay (Hút của Beta, Đẩy từ bộ bài: 0; Hút từ bộ bài lên tay: 1)", () => {
+  const ids = (s) => s.players[0].reserve.map((p) => p.id);
+  const cases = [
+    [{ side: 0, from: B, kind: "call", uid: "b" }, [A, X], "call|d|0", 0],
+    [{ side: 0, from: G, kind: "push", uid: "g" }, [A, X], "push|d|0", 0],
+    [{ side: 0, from: A, kind: "pull", uid: "a" }, [B, X], "pull|d|0", 1],
+  ];
+  for (const [ask, deck, code, want] of cases) {
+    const s = { ...board({ hand: [X, "may-chem"], deck }), magnetAsk: [ask] };
+    const n = D.answerMagnet(s, code, "front");
+    assert.equal(n.players[0].monsterDeck.length, s.players[0].monsterDeck.length - 1, `${code}: lá rời bộ bài`);
+    assert.equal(HG.handArrivals(ids(s), ids(n)), want, `${code}: số lá tới tay`);
+  }
+  // Sangan: lá triệu hồi rời tay cùng lúc 2 lá tới tay; Hắc thuật ma trận: lá phép rời tay, 1 lá tới.
+  assert.equal(HG.handArrivals([X, "may-chem"], ["may-chem", A, B]), 2);
+  assert.equal(HG.handArrivals(["hac-thuat-ma-tran", "hap-thu-ma-phap"], ["hap-thu-ma-phap", "con-mat"]), 1);
+});
+
 await server.close();
 if (failed) {
   console.log(`${failed} bài lỗi`);

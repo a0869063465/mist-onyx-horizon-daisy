@@ -145,6 +145,34 @@ test("Kẻ đào mộ: máy lấy quái mạnh nhất đã rời sân của đ�
   assert.equal(done.players[1].reserve.at(-1)?.id, "long-than-hoan");
 });
 
+const VALK = "chien-binh-nam-cham-valkyrion";
+
+test("Hoán vị từ trường: máy có Valkyrion + 1 mana thì đẩy quái địch mạnh nhất về tay", () => {
+  let s = board({ 0: ["khong-lo-mot-mat", { atk: 9, hp: 14, maxHp: 14 }], 1: ["rong-con", {}] }, { 0: [VALK, { dim: true, used: true }] });
+  s = mine(s, (p) => ({ ...p, orb: 2, flask: 0, draws: 1, hand: [], tolls: [] }));
+  const valk = uid(s, 1, 0);
+  const big = uid(s, 0, 0);
+  assert.equal(D.valkSwapReady(s, valk), true);
+  const moves = B.mainMoves(s).filter((m) => m.act[0] === "skill" && m.act[1] === valk);
+  assert.ok(moves.some((m) => String(m.act[5]).includes(",")), "có nước chọn 2 kẻ địch");
+  const act = B.brainChoose(s, 400);
+  assert.equal(act?.[0], "skill", JSON.stringify(act));
+  assert.equal(act[3], D.VALK_SWAP_SKILL);
+  assert.ok(String(act[5]).includes(`${big}=hand`), JSON.stringify(act));
+  const done = B.runAct(s, act);
+  assert.ok(!done.players[0].field.some((m) => m?.uid === big), "quái mạnh rời sân");
+  assert.ok(done.players[0].reserve.some((r) => r.id === "khong-lo-mot-mat"), "về tay đối thủ");
+  assert.equal(done.players[1].orb, 1, "trả 1 mana");
+  assert.equal(done.turn, 1, "không nhường lượt");
+  assert.equal(B.mainMoves(done).filter((m) => m.act[0] === "skill" && m.act[1] === valk).length, 0, "mỗi lượt chung 1 lần");
+});
+
+test("Hoán vị từ trường: hết mana thì máy không dùng", () => {
+  let s = board({ 0: ["khong-lo-mot-mat", { atk: 9, hp: 14, maxHp: 14 }] }, { 0: [VALK, { dim: true, used: true }] });
+  s = mine(s, (p) => ({ ...p, orb: 0, flask: 0, draws: 1, hand: [], tolls: [] }));
+  assert.equal(B.mainMoves(s).filter((m) => m.act[0] === "skill" && m.act[1] === uid(s, 1, 0)).length, 0);
+});
+
 await server.close();
 if (failed) {
   console.log(`${failed} bài lỗi`);
