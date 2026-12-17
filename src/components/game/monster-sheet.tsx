@@ -1,6 +1,6 @@
 import { GOD_NAMES } from "@/lib/god-names";
 import { Fragment, useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
-import { KEYWORDS, titleKeywords } from "@/lib/keywords";
+import { KEYWORDS, KEYWORD_INFO, titleKeywords, type KeywordId } from "@/lib/keywords";
 import { CopyText } from "@/components/game/copy-text";
 import { TaggedBody } from "@/components/game/tagged-text";
 import { taggedFor } from "@/lib/card-tags";
@@ -407,6 +407,8 @@ export function MonsterSheet({
   const startAt = wanted ? skills.findIndex((skill) => skill.name.toLowerCase() === wanted || wanted.startsWith(skill.name.toLowerCase())) : -1;
   const first = startAt >= 0 ? `s${startAt}` : skills.length ? "s0" : extras[0] ? `x:${extras[0].key}` : "";
   const [picked, setPicked] = useState(first);
+  // Bấm icon keyword trên lá thì hiện khung mô tả keyword ở bên phải (chủ game 17/12).
+  const [kwOpen, setKwOpen] = useState<{ name: string; id: KeywordId } | null>(null);
   useEffect(() => setPicked(first), [name, startSkill]); // eslint-disable-line react-hooks/exhaustive-deps
   // Skills that come together stay in one group, in the row of the first of them.
   const groups: Array<Array<{ skill: SkillShown; index: number }>> = [];
@@ -611,7 +613,16 @@ export function MonsterSheet({
             tabIndex={onArt && !shelled ? 0 : undefined}
             aria-label={onArt && !shelled ? tr("Lá liên quan") : undefined}
             aria-hidden={shelled || undefined}
-            onClick={shelled ? undefined : onArt}
+            onClick={(event) => {
+              const icon = (event.target as HTMLElement).closest<HTMLElement>(".kw-icon[data-kw]");
+              const id = icon?.dataset.kw as KeywordId | undefined;
+              if (id && KEYWORD_INFO[id]) {
+                event.stopPropagation();
+                setKwOpen(kwOpen && kwOpen.name === name && kwOpen.id === id ? null : { name, id });
+                return;
+              }
+              if (!shelled) onArt?.();
+            }}
           >
             {cardFace}
           </div>
@@ -631,6 +642,12 @@ export function MonsterSheet({
                 </span>
               ) : null}
             </div>
+            {onSkills && kwOpen && kwOpen.name === name && KEYWORD_INFO[kwOpen.id] ? (
+              <div className="msheet-kwinfo" onClick={(event) => { event.stopPropagation(); setKwOpen(null); }}>
+                <b className={`kwi-name${KEYWORD_INFO[kwOpen.id]!.glow ? " is-glow" : ""}`} style={{ color: KEYWORD_INFO[kwOpen.id]!.ink }}>{KEYWORDS[kwOpen.id].label}</b>
+                <p className="kwi-text">{KEYWORD_INFO[kwOpen.id]!.text}</p>
+              </div>
+            ) : null}
             {onSkills && brief?.length ? (
               <ul className="msheet-brief">
                 {brief.map((line, at) => (

@@ -153,7 +153,7 @@ export const CARD_KEYWORDS: Record<string, KeywordId[]> = {
   berfomet: ["phep"],
   "chien-si-gam-nham": ["ben-bi"],
   "chien-binh-rong": ["ben-bi"],
-  "hiep-si-ho-ve": ["ben-bi", "ho-ve"],
+  "hiep-si-ho-ve": ["ben-bi"],
   // Chủ game 25/11: Hiệp sĩ của hậu có keyword Đòn đánh phép (đòn đánh thường gây sát thương phép).
   "hiep-si-cua-hau": ["phep"],
   "khong-lo-mot-mat": ["luc-luong", "cuong-hoa-vinh-vien"],
@@ -208,7 +208,7 @@ export const KEYWORD_LINES: Record<string, Record<string, KeywordId>> = {
   "chien-si-gam-nham": { "Khiên thú sĩ": "ben-bi" },
   "chien-binh-rong": { "Vảy rồng": "ben-bi" },
   "hiep-si-cua-hau": { "Kiếm": "phep" },
-  "hiep-si-ho-ve": { "Kiếm hộ vệ": "ho-ve", "Lời chúc của kỵ sĩ": "ben-bi", "Lời chúc của vua": "ben-bi", "Lời chúc của hậu": "ben-bi" },
+  "hiep-si-ho-ve": { "Lời chúc của kỵ sĩ": "ben-bi", "Lời chúc của vua": "ben-bi", "Lời chúc của hậu": "ben-bi" },
   "trai-tim-hai-long": { "Đại hồng thuỷ huỷ diệt": "tan-pha" },
   "loi-nguyen-cua-rong": { "Địa ngục lửa": "tan-pha" },
   "thuong-quan-long": { "Cò quay": "tan-pha" },
@@ -256,6 +256,34 @@ export function keywordsOf(cardId: string | undefined | null): KeywordId[] {
 }
 
 /**
+ * Keyword còn HIỆN hình cho người chơi (chủ game 17/12): chỉ 12 keyword có luật thật. Các nhãn nhóm còn lại tạm ẩn hình,
+ * dữ liệu và luật trong engine giữ nguyên. Muốn hiện lại keyword nào thì thêm id vào đây (và viết mô tả ở `KEYWORD_INFO`).
+ */
+export const SHOWN_KEYWORDS: ReadonlySet<KeywordId> = new Set<KeywordId>([
+  "boc-thep", "khong-lo", "sieu-toc", "nanh-vuot", "khoa-1", "luon-lach-2", "phep", "dam-xuyen", "ho-ve", "thao-vat", "da-tang", "trang-bi",
+]);
+
+export function shownKeywordsOf(cardId: string | undefined | null): KeywordId[] {
+  return keywordsOf(cardId).filter((id) => SHOWN_KEYWORDS.has(id));
+}
+
+/** Mô tả khung keyword khi bấm icon trên bảng quái (Claude viết 17/12, chờ chủ game duyệt). `ink` = màu tên keyword (chủ game chọn ngẫu hứng, chưa có hệ thống). */
+export const KEYWORD_INFO: Partial<Record<KeywordId, { text: string; ink: string; glow?: boolean }>> = {
+  "boc-thep": { ink: "#ffd43b", text: "Khi quái có Bọc thép tấn công, chỉ quái có tổng thủ và thủ phép từ 3 trở lên mới chặn được." },
+  "khong-lo": { ink: "#ffd43b", text: "Khi quái có Khổng lồ tấn công, chỉ quái có từ 5 máu trở lên mới chặn được." },
+  "nanh-vuot": { ink: "#ffd43b", text: "Khi quái có Nanh vuốt tấn công, chỉ quái có từ 4 công trở lên mới chặn được." },
+  "sieu-toc": { ink: "#ffffff", glow: true, text: "Đòn của quái có Siêu tốc không quái nào chặn được." },
+  "khoa-1": { ink: "#c084fc", text: "Trước khi đánh hoặc dùng skill, chọn 1 quái địch. Quái đó bị khoá hành động cho đến hết hàng chờ của đòn ấy." },
+  "luon-lach-2": { ink: "#c084fc", text: "Khi quái có Luồn lách 2 tấn công, số quái được chặn bằng số quái hàng trước của bên chặn trừ 2." },
+  phep: { ink: "#ee5bff", text: "Đòn đánh thường của quái này gây sát thương phép." },
+  "dam-xuyen": { ink: "#ff4d4d", text: "Khi đòn đánh thường hạ được quái, sát thương còn dư đánh thẳng vào người chơi." },
+  "ho-ve": { ink: "#e6bf86", text: "Quái có thể đỡ đòn bất chấp keyword cấm chặn của kẻ tấn công, nhưng chỉ được đặt ở hàng trước." },
+  "thao-vat": { ink: "#3ec6ff", text: "Hành động 2 lần mỗi lượt." },
+  "da-tang": { ink: "#e6bf86", text: "Quái có thủ và máu cao nhưng không có công. Đánh chủ động bằng 70% máu và bị trả đòn cùng lúc. Khi bị đánh thì phản đòn bằng phần sát thương mà thủ và thủ phép đã chặn, cộng 25% máu hiện tại." },
+  "trang-bi": { ink: "#3ddc6a", text: "Vật phẩm gắn cho quái, khi quái rời sân thì trang bị về tay. Dùng lần 2 tốn thêm 1 mana và không về tay nữa." },
+};
+
+/**
  * Keyword ghi bằng chữ sau tên skill, dạng (x, y) (chủ game 12/11): keyword chính đứng trước, phụ đứng sau (Sát thương trước Debuff). Cùng luật với icon chèn giữa câu. Không đổi chữ lá.
  */
 const SCAN_RULES: { id: KeywordId; re: RegExp }[] = [
@@ -264,9 +292,9 @@ const SCAN_RULES: { id: KeywordId; re: RegExp }[] = [
 ];
 
 export function titleKeywords(own: KeywordId | undefined, text: string | undefined): KeywordId[] {
-  const list: KeywordId[] = own ? [own] : [];
+  const list: KeywordId[] = own && SHOWN_KEYWORDS.has(own) ? [own] : [];
   const plain = (text ?? "").replace(/\*\*|__/g, "");
-  for (const rule of SCAN_RULES) if (rule.re.test(plain) && !list.includes(rule.id)) list.push(rule.id);
+  for (const rule of SCAN_RULES) if (SHOWN_KEYWORDS.has(rule.id) && rule.re.test(plain) && !list.includes(rule.id)) list.push(rule.id);
   // Keyword chính đứng trước, phụ đứng sau (chủ game 12/11): Sát thương trước Debuff.
   const rank = (id: KeywordId) => { const i = SCAN_RULES.findIndex((r) => r.id === id); return i < 0 ? -1 : i; };
   return list.sort((a, b) => rank(a) - rank(b));
