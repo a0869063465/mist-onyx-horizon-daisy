@@ -578,3 +578,46 @@ Object.assign((TAGGED_SKILLS["Chiến binh nam châm Gramma"] ??= {}), {
   "Hoán vị từ trường": { "lines": ["Khi {ally|ta} {act|rời sân}, {act|chọn} {foe|1 kẻ địch} trên {place|sân}, {act|đẩy} nó về {place|tay} hoặc {act|thay đổi hàng} của nó."] },
   "Điện lưu": { ...FLUX_ATK, notes: ["Lưu ý: {act|Hút} và {act|Đẩy} giống {mon|Alpha}.", MAG_NOTE] },
 });
+// Bộ Yugi Battle City (chủ game 17/12, tự duyệt): Claude gắn màu lên chữ lá chủ game, ĐÃ DUYỆT 17/12.
+Object.assign((TAGGED_SKILLS["Ác quỷ Gilfer"] ??= {}), {
+  "Quỷ ám": {
+    lines: [
+      "Khi {ally|ta} bị {blood|tiêu diệt}, {act|chọn} {foe|1 kẻ địch}, {ally|ta} sẽ {act|ám} {turn|vĩnh viễn} {foe|kẻ đó}.",
+      "Cuối {turn|mỗi lượt}, {act|giảm} {turn|1} {act|sát thương} do {foe|nó} gây ra.",
+      "Nếu ở {turn|lượt} của {foe|đối thủ}, mà {mon|quái thú} đó không gây được bất kỳ {act|sát thương} nào, {foe|nó} sẽ bị {blood|tiêu diệt}.",
+    ],
+  },
+});
+Object.assign((TAGGED_SKILLS["Vệ binh khiên lớn"] ??= {}), {
+  "Che chắn": {
+    lines: [
+      "{ally|Ta} có tối đa {turn|2 lần} {act|che chắn} cho {ally|đồng đội} của mình {turn|mỗi lượt}, tuy nhiên sẽ {blood|mất} {def|2 điểm phòng ngự} sau mỗi lần {act|che chắn} như vậy.",
+    ],
+    notes: ["Lưu ý: Cuối {turn|mỗi lượt} {hp|hồi lại} {def|2 điểm phòng ngự} đã mất."],
+  },
+});
+Object.assign(TAGGED_EXTRA_SPELLS, {
+  "Giao kèo với ác quỷ": {
+    lines: ["{blood|Hy sinh} {ally|1 quái thú đồng minh} để {act|rút} {place|2 lá bài}."],
+  },
+  "Bào mòn sinh mệnh": {
+    lines: [
+      "{ally|Bạn} {blood|bỏ} {place|1 lá bài trên tay} để {act|kích hoạt}, {act|đưa} lá này {place|lên sân} như {place|tường thành}.",
+      "Mỗi khi đến {turn|lượt} {foe|đối thủ} sẽ {act|đếm}, khi số này bằng hoặc lớn hơn số {place|lá bài trên tay} {foe|đối phương}, nó sẽ {act|kích hoạt}, {blood|bỏ} toàn bộ {place|bài trên tay} {foe|đối phương}.",
+    ],
+  },
+  "Mượn xác hoàn hồn": {
+    lines: [
+      "Khi {ally|1 đồng minh} {blood|hy sinh}, {act|mượn} đúng số {hp|máu cơ bản} của đồng minh đó để {act|đưa} {mon|1 quái thú} từ {place|mộ} {act|trở về}.",
+      "Tuy nhiên {mon|quái thú} đó sẽ không có {def|sức phòng ngự}.",
+    ],
+    notes: ["Lưu ý: lá bài này sẽ {act|án ngữ} {place|trên sân} như {place|tường thành}, tồn tại song song với {mon|quái thú} đó."],
+  },
+  "Tẩy não": {
+    lines: [
+      "{act|Tẩy não} {foe|1 quái thú dưới 4 sao} {place|trên sân} của {foe|đối thủ} về {ally|phe sân phe mình} trong {turn|1 lượt}.",
+      "{mon|Quái thú} {star4|4 sao trở lên} phải {act|trả thêm} {mana|1 mana} cho mỗi sao, những quái thú cấp cao đó không thể dùng làm nguyên liệu {act|hiến tế} hay {act|dung hợp} để {act|triệu hồi} 1 quái thú khác.",
+    ],
+    notes: ["Lưu ý: Nếu đã hết chỗ {place|hàng trên} hoặc {place|hàng dưới} vị trí quái đó đang đứng thì không dùng được."],
+  },
+});
