@@ -62,6 +62,7 @@ export const BALANCE_BASE: Record<string, Snap> = {
   "duc-than-long-ra": {"kind":"monster","name":"Dực Thần Long Ra","stars":8,"mana":0,"atk":2,"def":0,"mdef":0,"hp":-2},
   "cu-than-binh-obelisk": {"kind":"monster","name":"Cự thần binh Obelisk","stars":8,"mana":0,"atk":6,"def":2,"mdef":2,"hp":6},
   "kiem-si-diet-rong": {"kind":"monster","name":"Kiếm sĩ diệt rồng","stars":6,"mana":1,"atk":3,"def":2,"mdef":1,"hp":7},
+  "sieu-ma-dao-kiem-si": {"kind":"monster","name":"Siêu ma đạo kiếm sĩ","stars":7,"mana":0,"atk":2,"def":2,"mdef":2,"hp":7},
   "ve-binh-khien-lon": {"kind":"monster","name":"Vệ binh khiên lớn","stars":2,"mana":2,"atk":0,"def":4,"mdef":4,"hp":6},
   "soi-con": {"kind":"monster","name":"Sói con","stars":1,"mana":0,"atk":1,"def":0,"mdef":0,"hp":1},
   "ho-ve-da": {"kind":"monster","name":"Hộ vệ đá","stars":1,"mana":0,"atk":0,"def":1,"mdef":1,"hp":3},

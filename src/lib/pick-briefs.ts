@@ -22,7 +22,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "tan-cong-than-toc": ["{ally|1 quái thú đồng minh} {act|tấn công} {foe|1 quái thú địch}"],
   "hoi-sinh-quai-thu": ["{act|Hồi sinh} {ally|1 quái thú đã chết của cả 2 phe} và {act|lao ra chặn đòn}"],
   "mua-ma-thuat": ["{act|Giải trừ} mọi trạng thái bất lợi và {act|hồi} {sheet-hp|3 máu} cho tất cả đồng minh", "{act|Gây} {mute|ẩm} cho tất cả {foe|kẻ địch}"],
-  "hac-thuat-cong-kich": ["{act|Khắc} {spell|ấn chú} lên {foe|1 quái thú địch}", "Và {act|dùng} {spell|Quả cầu bóng tối} của {ally|1 Phù Thuỷ Áo Đen} lên đúng quái thú đó"], // Claude viết 12/12, chờ duyệt
+  "hac-thuat-cong-kich": ["{act|Khắc} {spell|ấn chú} lên {foe|1 quái thú địch}", "Và {ally|1 phù thuỷ áo đen đồng minh} {atk|ra đòn} lên quái thú đó"], // chủ game đã duyệt 17/12
   "linh-the": ["{act|Dùng} linh hồn {ally|1 quái thú đồng minh}, {act|gây} 5 sát thương chuẩn lên {foe|1 quái thú địch}"], // chủ game đã duyệt 08/12
   "muon-xac-hoan-hon": ["Khi 1 {ally|quái thú đồng minh} hy sinh, {act|đưa} 1 {mon|quái thú} khác từ mộ trở về với máu cơ bản của đồng minh đó, không có phòng ngự"], // Claude đề xuất 14/12, chờ duyệt
   "giao-keo-voi-ac-quy": ["{act|Hy sinh} 1 {ally|quái thú đồng minh} để {act|rút} 2 lá bài"], // Claude đề xuất 08/12, chủ game đã duyệt 08/12.
@@ -101,6 +101,8 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "robot-mini": ["{act|Lấy} 1 quái trong bộ bài của bạn lên tay", "Nếu chọn Long thần hoàn thì hồi 1 mana và thêm 1 mana mộ", "{act|Lắp ghép} với Long thần hoàn để {act|cường hoá} cho nó"],
   "te-giac-be-con": ["{act|Tiến hoá} sau khi ra đòn đủ"],
   // Slime hồi sinh 08/12: Claude viết, CHỜ chủ game duyệt.
+  // Hiệp sĩ át chủ bài: Claude viết, CHỜ chủ game duyệt (17/12).
+  "hiep-si-huyen-bi": ["Ra đòn: công thành sát thương chuẩn, thêm 3 sát thương vật lý và 3 sát thương phép", "Mỗi lượt tự {act|tạo} lá chắn trước đòn mạnh, hoặc khiên phép trước hiệu ứng bất lợi", "{act|Đổi chỗ} với 1 đồng minh trên sân khi quái thú của bạn bị tấn công"],
   "chimera": ["Khi tấn công, phòng ngự về 0: 1/2 thủ thành sát thương vật lý, 1/2 thủ phép thành sát thương phép, công hiện có thành sát thương chuẩn", "Bị đánh thì phần phòng ngự chặn được {act|chuyển} thành công cho đòn đánh kế", "{act|Chết} chưa kịp đánh thì ra đòn cuối lên quái địch mạnh nhất", "Không trả đòn, chỉ ra đòn khi tự tấn công"],
   "berfomet": ["Bị đánh thì phần phòng ngự chặn được {act|chuyển} thành công cho đòn đánh kế", "{act|Chết} chưa kịp đánh thì ra đòn cuối lên quái địch mạnh nhất", "Không trả đòn, chỉ ra đòn khi tự tấn công"],
   // Nữ Phù Thuỷ Bóng Đêm: chủ game ĐÃ DUYỆT 15/12.
@@ -110,6 +112,8 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "cu-than-binh-obelisk": ["Cần hiến tế 4 quái thú để triệu hồi", "Sát thương trực tiếp từ phép, hiệu ứng trục xuất và vô hiệu của đối thủ không có tác dụng với ta", "Phép hồi sinh chỉ giữ ta sống lại trong 1 lượt", "Hiến tế quái thú để nạp Cú đấm hủy diệt hoặc Nguồn năng lượng cho đòn đánh tay kế"],
   // Claude viết, CHỜ chủ game duyệt (15/12).
   "duc-than-long-ra": ["Hiến tế 4 quái thú để triệu hồi, nhận 50% chỉ số của chúng", "Sát thương trực tiếp từ phép, hiệu ứng trục xuất và vô hiệu của đối thủ không có tác dụng với ta", "Phép hồi sinh chỉ giữ ta sống lại trong 1 lượt", "Tiêu hao 4 mana, tiêu diệt toàn bộ quái thú địch"],
+  // Siêu ma đạo kiếm sĩ: Claude viết, CHỜ chủ game duyệt (16/12).
+  "sieu-ma-dao-kiem-si": ["Mỗi lần ra đòn, hồi 4 máu và +6 công cho đòn đó, và với mọi mục tiêu ta có quyền cướp lượt để Trả đòn trước", "Mỗi 2 lượt, chọn 1 trong 3 lá phép của hắc pháp sư lên tay; mỗi khi bạn dùng phép, khắc ấn chú hắc thuật lên kẻ địch mạnh nhất"],
   "kiem-si-diet-rong": ["Mỗi lần ra đòn, hồi 3 máu và +4 công cho đòn đó", "Gặp rồng thì nhân đôi hiệu ứng Rút kiếm, rồng tấn công ta thì ta Trả đòn trước"],
   // Claude viết, CHỜ chủ game duyệt (14/12).
   "ve-binh-khien-lon": ["{act|Che chắn} cho đồng đội tối đa 2 lần mỗi lượt, mỗi lần mất 2 {sheet-guard|phòng ngự}"],

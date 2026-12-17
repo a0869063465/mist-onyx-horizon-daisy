@@ -95,6 +95,9 @@ import {
   canGuardCover,
   canDispatch,
   dispatchKnight,
+  canAceDispatch,
+  aceDispatch,
+  ACE_KNIGHT,
   dockReady,
   dockTargets,
   isKnight,
@@ -1826,13 +1829,9 @@ function aimedUid(duel: Duel): string | null {
   return null;
 }
 
-function mysticAlert(duel: Duel, mon: FieldMon, viewer: Side): boolean {
-  if (mon.cardId !== "hiep-si-huyen-bi" || mon.dim || mon.hp <= 0) return false;
-  if (canGuardCover(duel, mon.uid)) return true;
-  if (duel.step !== "main" || duel.turn !== viewer || duel.parley || duel.winner) return false;
-  if (mon.stun > 0 || (mon.chain ?? 0) > 0 || (mon.path ?? 0) > 0) return false;
-  if (duel.players[viewer].orb < 2) return false;
-  return duel.players[(1 - viewer) as Side].field.some((unit) => unit && unit.hp > 0 && unit.cardId !== "mu");
+/** Phòng ngự và Đàm phán của Hiệp sĩ huyền bí đã bỏ (chủ game 17/12: lá đổi thành Hiệp sĩ át chủ bài). */
+function mysticAlert(_duel: Duel, _mon: FieldMon, _viewer: Side): boolean {
+  return false;
 }
 
 /** Mỹ điểu nhân and Nữ chúa điểu nhân answer from the board, as other reaction skills do: the bird the skill, spell
@@ -1862,6 +1861,8 @@ function monsterAlert(duel: Duel, mon: FieldMon, viewer: Side): boolean {
   if (mon.cardId === "linh-chien-da-khong-lo" && canWall(duel, mon.uid)) return true;
   // Điều động của Hiệp sĩ hộ vệ (chủ game 27/11): chớp hồng khi quái của mình bị đòn tấn công nhắm.
   if (mon.cardId === "hiep-si-ho-ve" && canDispatch(duel, mon.uid)) return true;
+  // Điều động của Hiệp sĩ át chủ bài (chủ game 17/12): chớp hồng như Hiệp sĩ hộ vệ.
+  if (mon.cardId === ACE_KNIGHT && canAceDispatch(duel, mon.uid)) return true;
   if (spiritTargets(duel, mon.uid).length > 0) return true;
   return false;
 }
@@ -5985,7 +5986,8 @@ function PlayPage() {
   const swapFit = (unit: FieldMon | null | undefined) => Boolean(swapAsk && unit && swapKnightOk(unit.cardId) && !unit.copy && unit.cardId !== "chan-ken" && unit.cardId !== "ken-ngai" && unit.abroad === undefined && `f:${unit.uid}` !== swapAsk.locked);
   const swapBench = (held: (typeof you.reserve)[number]) => {
     const card = monsterCard(held.id);
-    return Boolean(swapAsk && card && swapKnightOk(held.id) && card.stars !== 0 && !(held.id === "trieu-hoi-ac-ma" || held.id === "hiep-si-ho-ve" || held.pactCut ? you.stars < pileStars(held) : you.stars < card.stars));
+    // Điều động của Hiệp sĩ át chủ bài chỉ đổi với đồng minh trên sân.
+    return Boolean(swapAsk && !swapAsk.ace && card && swapKnightOk(held.id) && card.stars !== 0 && !(held.id === "trieu-hoi-ac-ma" || held.id === "hiep-si-ho-ve" || held.pactCut ? you.stars < pileStars(held) : you.stars < card.stars));
   };
   const markId = aimMark?.spellId ?? (swapAsk ? "hoan-doi" : null);
   // X (chủ game 31/10): opens as soon as a skill, an attack or a target choice is under way, and cancels that choice, not
@@ -13975,9 +13977,6 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
       });
     }
   }
-  if (attackable && !noSkill && card.id === "hiep-si-huyen-bi" && !duel.parley && you.orb >= 2) {
-    z.push({ key: "talk", label: tr("Đàm phán"), go: () => apply(startParley(duel, uid)) });
-  }
   if (attackable && !noSkill && card.id === "phu-thuy-thoi-gian" && you.orb >= 2 && sword && !gagged) y.push({ key: "all", label: chipLabel(card.id, "all"), go: () => onChronoFlow(uid) });
   if (attackable && !noSkill && card.id === "rong-boc-trung") {
     y.push({
@@ -14032,6 +14031,9 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
   }
   if (side === viewer && mon.cardId === "hiep-si-ho-ve" && canDispatch(duel, uid)) {
     z.push({ key: "dispatch", label: tr("Điều động"), go: () => apply(dispatchKnight(duel, uid)) });
+  }
+  if (side === viewer && mon.cardId === ACE_KNIGHT && canAceDispatch(duel, uid)) {
+    z.push({ key: "dispatch", label: tr("Điều động"), go: () => apply(aceDispatch(duel, uid)) });
   }
   if (canWall(duel, uid) && !mon.dim) {
     z.push({ key: "wall", label: chipLabel(mon.cardId, "wall"), go: () => apply(wallAlly(duel, uid)) });

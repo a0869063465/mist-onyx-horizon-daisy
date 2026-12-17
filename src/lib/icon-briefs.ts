@@ -191,6 +191,15 @@ function lines(at: SkillAt): string[] {
       return name === "Hoán vị từ trường"
         ? ["Chọn tối đa 2 kẻ địch trên sân", "Mỗi kẻ đổi sang hàng còn lại, hoặc bị đẩy về tay đối thủ, giữ nguyên trạng thái và máu hiện tại"]
         : [];
+    // Hiệp sĩ át chủ bài: Claude viết, CHỜ chủ game duyệt (17/12).
+    case "hiep-si-huyen-bi":
+      return name === "Kiếm"
+        ? ["Mỗi lần ra đòn, công hiện tại thành sát thương chuẩn", "Và cộng thêm 3 sát thương vật lý, 3 sát thương phép vào đòn đó"]
+        : name === "Khiên"
+          ? ["Tạo lá chắn trước đòn đầu tiên trong lượt có hơn 2 sát thương chuẩn, hoặc hơn 5 sát thương vật lý hay phép nhắm vào ta", "Tạo khiên phép trước hiệu ứng bất lợi đầu tiên trong lượt nhắm vào ta", "Mỗi lượt chỉ tạo 1 trong 2 loại khiên"]
+          : name === "Điều động"
+            ? ["Khi quái thú của bạn bị tấn công, đổi chỗ ta với 1 đồng minh trên sân"]
+            : [];
     // Dòng tóm tắt Chimera: Claude viết, ĐÃ DUYỆT (16/12).
     case "chimera":
       return name === "Hỗn thú"
@@ -203,6 +212,13 @@ function lines(at: SkillAt): string[] {
       return name === "Cuồng nộ"
         ? ["Mỗi lần bị dính sát thương, phần thủ hoặc thủ phép đã chặn được chuyển thành công cho đòn đánh kế tiếp", "Chưa kịp đánh mà chết thì ra đòn cuối cùng lên quái địch mạnh nhất", "Ta không trả đòn, chỉ ra đòn khi tự tấn công", "Sau đòn đánh, công và phòng ngự về lại như cũ"]
         : [];
+    // Siêu ma đạo kiếm sĩ: Claude viết, CHỜ chủ game duyệt (16/12).
+    case "sieu-ma-dao-kiem-si":
+      return name === "Kiếm sĩ"
+        ? ["Trước mỗi lần ra đòn, hồi 4 máu và +6 công cho đòn đó", "Với mọi mục tiêu, ta có quyền cướp lượt để Trả đòn trước"]
+        : name === "Hắc thuật"
+          ? ["Mỗi 2 lượt, chọn 1 trong 3 lá phép của hắc pháp sư lên tay", "Mỗi khi bạn dùng phép, khắc ấn chú hắc thuật lên kẻ địch mạnh nhất", "Ấn chú nhận sát thương phép bóng tối thì nổ và gây 160% sát thương"]
+          : [];
     // Kiếm sĩ diệt rồng: Claude viết, CHỜ chủ game duyệt (15/12).
     case "kiem-si-diet-rong":
       return name === "Rút kiếm"
@@ -506,8 +522,14 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
         return ["Khi người chơi bị tấn công, triệu hồi Phù Thuỷ Áo Đen và dùng Quả cầu bóng tối lên kẻ tấn công", "Phù Thuỷ Áo Đen ở mộ: lấy nó lại lên tay"];
       case "hoi-sinh-quai-thu":
         return ["Hồi sinh quái thú đã chết của cả 2 phe", "Lao ra chặn đòn đánh, ở lại 2 lượt (phép chậm: 3 lượt)"];
-      case "hac-thuat-cong-kich":
-        return ["Khắc ấn chú lên 1 quái thú địch", "Và dùng Quả cầu bóng tối của 1 Phù Thuỷ Áo Đen lên đúng quái thú đó"]; // Claude viết 12/12, chờ duyệt
+      case "hac-thuat-cong-kich": {
+        // Chữ theo người tạo lá (chủ game 17/12): kiếm sĩ ra đòn, hai phù thuỷ bắn quả cầu của mình.
+        const mine = duel.players[owner].field.map((mon) => mon?.cardId);
+        const maker = mine.includes("sieu-ma-dao-kiem-si") ? "Siêu ma đạo kiếm sĩ ra đòn lên quái thú đó"
+          : mine.includes("nu-phu-thuy-bong-dem") ? "Nữ Phù Thuỷ Bóng Đêm thi triển Quả cầu bóng đêm lên quái thú đó"
+          : "Phù Thuỷ Áo Đen thi triển Quả cầu bóng tối lên quái thú đó";
+        return ["Khắc ấn chú lên 1 quái thú địch", maker]; // chủ game đã duyệt 17/12
+      }
       case "linh-the":
         // Chủ game đã duyệt 08/12.
         return ["Dùng linh hồn của 1 quái thú đồng minh", "Gây 5 sát thương chuẩn lên 1 quái thú địch"];

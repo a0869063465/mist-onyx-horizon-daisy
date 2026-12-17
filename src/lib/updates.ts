@@ -1496,6 +1496,10 @@ export const PENDING_NOTES: string[] = [
   "Các chiến binh nam châm không chịu ảnh hưởng của hiệu ứng làm mới bài trên tay khi vừa chịu hiệu ứng của từ lực trong lượt.",
   "Khi bấm chuyển lượt mà cầu mana có 4 hoặc 5 mana, game hỏi có giải phóng ma lực không; chọn Không thì bạn ở lại lượt. Từ lần hỏi thứ 3 liên tiếp, game không hỏi nữa.",
   "Lá chiến binh nam châm trên tay và nút skill nam châm nên bấm sẽ phát sáng xanh ngọc nhấp nháy để chỉ đường cho combo; khi hỏi giải phóng đủ 2 lần mà bạn vẫn chưa giải phóng, cầu mana chớp sáng liên tục; ô Từ trường nằm ngang cạnh ô môi trường, không bị che.",
+  "Hiệp sĩ huyền bí đổi thành Hiệp sĩ át chủ bài (7 sao, 0 mana, công 4, thủ 3, thủ phép 3, máu 7). Kiếm: mỗi lần ra đòn, công thành sát thương chuẩn và cộng thêm 3 sát thương vật lý, 3 sát thương phép. Khiên: mỗi lượt tự tạo lá chắn trước đòn mạnh, hoặc khiên phép trước hiệu ứng bất lợi. Điều động: tốn 1 mana, đổi chỗ với 1 đồng minh trên sân khi quái thú của bạn bị tấn công.",
+  "Thêm quái dung hợp mới Siêu ma đạo kiếm sĩ (7 sao): ghép từ Phù Thuỷ Áo Đen và Kiếm sĩ diệt rồng, mang Đâm xuyên và Đòn đánh phép. Trước khi ra đòn nó hồi 4 máu và +6 công, mỗi 2 lượt chọn lá phép hắc thuật và khắc ấn chú lên kẻ địch mạnh nhất, và có thể cướp lượt trả đòn trước với mọi mục tiêu.",
+  "Siêu ma đạo kiếm sĩ: Trả đòn của nó là sát thương phép bóng tối nên kích ấn chú. Nó dùng được Sóng ma pháp lan tỏa, sát thương bằng 50% công sau khi Kiếm sĩ tăng công, và Hắc thuật công kích: khắc ấn chú lên 1 kẻ địch rồi đánh thường vào đúng mục tiêu đó, mục tiêu không đánh trả. Nữ Phù Thuỷ Bóng Đêm cũng dùng được Hắc thuật công kích, bắn bằng Quả cầu bóng đêm.",
+  "Kiếm sĩ diệt rồng và Siêu ma đạo kiếm sĩ giờ cũng hồi máu và tăng công khi ra đòn bằng Song sát hoặc Tấn công thần tốc.",
 ];
 
 function remarkOf(notes: string[]) {
