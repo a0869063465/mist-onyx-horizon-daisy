@@ -14,6 +14,9 @@ type Filter = "new" | "update";
 
 const thumb = (id: string) => (monsterCard(id) ? artSrc(id) : spellSrc(id));
 
+/** Chữ mức 3 đôi khi đã có sẵn tiền tố "Lưu ý:" trong dòng ghi chú; tiêu đề bảng đã ghi "Lưu ý" nên bỏ đi cho khỏi lặp. */
+const cleanNotes = (notes?: string[]) => notes?.map((note) => note.replace(/^\s*Lưu ý:\s*/i, ""));
+
 /** Chữ chi tiết của một lá trong bài khi không viết tay: skill có mức 3 thì dùng mức 3, thiếu thì dùng chữ lá. */
 function AutoText({ block }: { block: NewsBlock }) {
   if (block.type === "spell") {
@@ -22,7 +25,7 @@ function AutoText({ block }: { block: NewsBlock }) {
     const tagged = taggedSpell(card.name);
     return (
       <div className="nw-skill msheet-desc">
-        {tagged ? <TaggedBody lines={tagged.lines} notes={tagged.notes} /> : <div className="nw-plain"><CopyText text={card.effect} firstTitle={false} inked roles /></div>}
+        {tagged ? <TaggedBody lines={tagged.lines} notes={cleanNotes(tagged.notes)} /> : <div className="nw-plain"><CopyText text={card.effect} firstTitle={false} inked roles /></div>}
       </div>
     );
   }
@@ -35,7 +38,7 @@ function AutoText({ block }: { block: NewsBlock }) {
         return (
           <div key={row.name} className="nw-skill msheet-desc">
             <h4>{row.name}</h4>
-            {tagged ? <TaggedBody lines={tagged.lines} notes={tagged.notes} /> : <div className="nw-plain"><CopyText text={row.text} firstTitle={false} inked roles /></div>}
+            {tagged ? <TaggedBody lines={tagged.lines} notes={cleanNotes(tagged.notes)} /> : <div className="nw-plain"><CopyText text={row.text} firstTitle={false} inked roles /></div>}
           </div>
         );
       })}
@@ -182,7 +185,7 @@ export function NewsBoard() {
                           </div>
                           {block.lines ? (
                             <div className="nw-skill msheet-desc">
-                              <TaggedBody lines={block.lines} notes={block.notes} />
+                              <TaggedBody lines={block.lines} notes={cleanNotes(block.notes)} />
                             </div>
                           ) : block.skills ? (
                             block.skills.map((skill) => {
@@ -190,7 +193,7 @@ export function NewsBoard() {
                               return tagged ? (
                                 <div key={skill} className="nw-skill msheet-desc">
                                   <h4>{skill}</h4>
-                                  <TaggedBody lines={tagged.lines} notes={tagged.notes} />
+                                  <TaggedBody lines={tagged.lines} notes={cleanNotes(tagged.notes)} />
                                 </div>
                               ) : null;
                             })
