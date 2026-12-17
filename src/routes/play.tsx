@@ -10752,10 +10752,10 @@ function PlayPage() {
         // Hoán vị từ trường (chủ game 17/12): chọn 1 kẻ địch, rồi chọn hành động Về tay / Đổi hàng trong danh sách dưới lá.
         if (ask.kind === "swap") return null;
         const skill = ask.kind === "store" ? "Tích trữ điện" : ask.kind === "push" ? "Đẩy" : "Hút";
-        // Chữ lựa chọn rõ nguồn và đích (chủ game 16/12): mộ đỏ, sân vàng, tay xanh lá, bộ nâu cát.
-        const spot = (zone: string) => (zone === "g" ? "{blood|mộ}" : zone === "f" ? "{act|sân}" : zone === "r" ? "{ally|tay}" : "{place|bộ bài}");
+        // Chữ lựa chọn rõ nguồn và đích (chủ game 16/12): mộ đỏ, sân vàng, tay và bộ bài xanh lá.
+        const spot = (zone: string) => (zone === "g" ? "{blood|mộ}" : zone === "f" ? "{act|sân}" : zone === "r" ? "{ally|tay}" : "{ally|bộ bài}");
         const choiceText = (one: { verb: string; zone: string }) =>
-          one.verb === "store" ? "Tạo mới vào {place|bộ bài}"
+          one.verb === "store" ? "Tạo mới vào {ally|bộ bài}"
           : one.verb === "push" ? `Đẩy từ ${spot(one.zone)} xuống ${spot("g")}`
           : one.verb === "call" ? `Hút từ ${spot("d")} xuống ${spot("f")}`
           : one.zone === "r" ? `Hút từ ${spot("r")} xuống ${spot("f")}`
