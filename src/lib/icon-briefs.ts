@@ -502,8 +502,14 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
         return ["Khi người chơi bị tấn công, triệu hồi Phù Thuỷ Áo Đen và dùng Quả cầu bóng tối lên kẻ tấn công", "Phù Thuỷ Áo Đen ở mộ: lấy nó lại lên tay"];
       case "hoi-sinh-quai-thu":
         return ["Hồi sinh quái thú đã chết của cả 2 phe", "Lao ra chặn đòn đánh, ở lại 2 lượt (phép chậm: 3 lượt)"];
-      case "hac-thuat-cong-kich":
-        return ["Khắc ấn chú lên 1 quái thú địch", "Và 1 phù thuỷ áo đen đồng minh bắn quả cầu của mình lên đúng quái thú đó", "Siêu ma đạo kiếm sĩ thì đánh thường lên quái thú đó, quái thú đó không đánh trả"]; // Claude viết 12/12, sửa 17/12, chờ duyệt
+      case "hac-thuat-cong-kich": {
+        // Chữ theo người tạo lá (chủ game 17/12): kiếm sĩ ra đòn, hai phù thuỷ bắn quả cầu của mình.
+        const mine = duel.players[owner].field.map((mon) => mon?.cardId);
+        const maker = mine.includes("sieu-ma-dao-kiem-si") ? "Siêu ma đạo kiếm sĩ ra đòn lên quái thú đó"
+          : mine.includes("nu-phu-thuy-bong-dem") ? "Nữ Phù Thuỷ Bóng Đêm bắn Quả cầu bóng đêm lên quái thú đó"
+          : "Phù Thuỷ Áo Đen bắn Quả cầu bóng tối lên quái thú đó";
+        return ["Khắc ấn chú lên 1 quái thú địch", maker]; // Claude viết 12/12, sửa 17/12 theo chủ game, chờ duyệt
+      }
       case "linh-the":
         // Chủ game đã duyệt 08/12.
         return ["Dùng linh hồn của 1 quái thú đồng minh", "Gây 5 sát thương chuẩn lên 1 quái thú địch"];
