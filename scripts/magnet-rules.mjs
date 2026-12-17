@@ -111,7 +111,7 @@ test("Thưởng Đẩy: không triệu hồi thêm cùng loại lá gây Đẩy;
   assert.equal(t.players[0].magnetCall ?? null, null, "hết vòng thì mất");
 });
 
-test("Đẩy thường (tay/bộ bài xuống mộ): hồi 1 mana, không thưởng triệu hồi; Alpha skill Đẩy là 1 hành động, 0 mana", () => {
+test("Đẩy từ tay xuống mộ: hồi 1 mana, không thưởng triệu hồi; Alpha skill Đẩy là 1 hành động, 0 mana", () => {
   let s = board({ mine: [{ slot: 0, mon: mon("a", A, 0) }], hand: [G], deck: [B], orb: 1 });
   assert.equal(D.magnetPushReady(s, 0, "a"), true);
   s = D.useSkill(s, "a", null, D.MAG_PUSH_SKILL);
@@ -123,6 +123,17 @@ test("Đẩy thường (tay/bộ bài xuống mộ): hồi 1 mana, không thư�
   assert.equal(s.players[0].orb + s.players[0].flask, 2, "hồi 1 mana");
   assert.equal(s.players[0].magnetCall ?? null, null);
   assert.equal(D.magnetPicking(s), null, "Gramma từ tay xuống mộ không phải rời sân");
+});
+
+test("Đẩy từ bộ bài xuống mộ: không hồi mana, không thưởng triệu hồi (chủ game 17/12, chữ lá chỉ ghi tay và sân)", () => {
+  let s = board({ mine: [{ slot: 0, mon: mon("a", A, 0) }], hand: [G], deck: [B], orb: 1 });
+  s = D.useSkill(s, "a", null, D.MAG_PUSH_SKILL);
+  assert.equal(D.magnetPicking(s)?.kind, "push", s.live);
+  s = D.answerMagnet(s, choice(s, "push", "d", B));
+  assert.ok(s.players[0].spent.includes(B));
+  assert.ok(!s.players[0].monsterDeck.some((p) => p.id === B), "lá rời bộ bài");
+  assert.equal(s.players[0].orb + s.players[0].flask, 1, "không hồi mana");
+  assert.equal(s.players[0].magnetCall ?? null, null);
 });
 
 test("Gramma skill Hút (1 hành động, 0 mana): nam châm khác loại từ mộ/bộ lên tay, từ tay xuống sân", () => {

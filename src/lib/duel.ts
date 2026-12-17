@@ -18640,9 +18640,10 @@ const MAG_KINDS: Record<string, string> = { [MAG_ALPHA]: "a", [MAG_BETA]: "b", [
 export const MAG_PUSH_SKILL = 1;
 export const MAG_PULL_SKILL = 1;
 export const MAG_KICK_SKILL = 1;
-/** Thưởng Đẩy (chủ game 16/12): đẩy từ sân xuống mộ hồi 2 mana + 1 lần triệu hồi nam châm thêm; đẩy từ tay/bộ hồi 1 mana. */
+/** Thưởng Đẩy (chủ game 17/12, theo chữ lá): đẩy từ sân xuống mộ hồi 2 mana + 1 lần triệu hồi nam châm thêm; đẩy từ tay
+ *  hồi 1 mana; đẩy từ bộ bài không hồi mana. */
 const MAG_PUSH_FIELD_MANA = 2;
-const MAG_PUSH_PILE_MANA = 1;
+const MAG_PUSH_HAND_MANA = 1;
 const FLUX_CAP = 3;
 const MAGNET_COST = 1;
 export const MAGNET_FIELD_NAME = "Từ trường";
@@ -19185,11 +19186,12 @@ function magnetRise(state: Duel, side: Side, held: PileMon, row?: "front" | "bac
 
 /**
  * Thưởng Đẩy cho bên `side` (chủ game 16/12, mọi nguồn Đẩy): hồi mana như mana đầu lượt (cầu rồi bình, `pour`); đẩy từ sân
- * xuống mộ thì hồi 2 và thêm 1 lần triệu hồi chiến binh nam châm khác loại `from`; từ tay/bộ bài xuống mộ thì hồi 1.
+ * xuống mộ thì hồi 2 và thêm 1 lần triệu hồi chiến binh nam châm khác loại `from`; từ tay xuống mộ thì hồi 1. Đẩy từ bộ bài
+ * không gọi hàm này: không có thưởng (chủ game 17/12, chữ lá chỉ ghi tay và sân).
  */
 function magnetPushPay(state: Duel, side: Side, fromField: boolean, from: string): { state: Duel; line: string } {
   const player = state.players[side];
-  const gain = fromField ? MAG_PUSH_FIELD_MANA : MAG_PUSH_PILE_MANA;
+  const gain = fromField ? MAG_PUSH_FIELD_MANA : MAG_PUSH_HAND_MANA;
   const next: Player = { ...player, ...pour(player.orb, player.flask, gain), ...(fromField ? { magnetCall: [...(player.magnetCall ?? []), from] } : {}) };
   return { state: patch(state, side, next), line: fromField ? ` Hồi ${gain} mana, được triệu hồi thêm 1 chiến binh nam châm.` : ` Hồi ${gain} mana.` };
 }
@@ -19227,10 +19229,9 @@ export function answerMagnet(state: Duel, pick: string | null, row: "front" | "b
       next = patch({ ...next, seq: next.seq + 1 }, side, { ...player, monsterDeck, reserve: [...player.reserve, jolt(held, next)] });
       line = `${skill}: ${name} từ bộ bài lên tay.`;
     } else {
+      // Đẩy từ bộ bài: không hồi mana (chủ game 17/12, chữ lá chỉ thưởng Đẩy từ tay và từ sân).
       next = patch({ ...next, seq: next.seq + 1 }, side, { ...player, monsterDeck, spent: [...(player.spent ?? []), held.id] });
-      const paid = magnetPushPay(next, side, false, ask.from);
-      next = paid.state;
-      line = `${skill}: ${name} từ bộ bài xuống mộ.${paid.line}`;
+      line = `${skill}: ${name} từ bộ bài xuống mộ.`;
     }
   } else if (zone === "g") {
     const at = Number(ref);
