@@ -188,8 +188,8 @@ function lines(at: SkillAt): string[] {
             : [];
     // Dòng tóm tắt Valkyrion: Claude viết, chủ game ĐÃ DUYỆT (16/12, bỏ phần công về lại ở mức 1).
     case "chien-binh-nam-cham-valkyrion":
-      return name === "Hút và đẩy"
-        ? ["Đổi 1 quái thú địch sang hàng còn lại", "Hoặc đẩy nó về tay đối thủ, giữ nguyên trạng thái và máu hiện tại"]
+      return name === "Hoán vị từ trường"
+        ? ["Chọn tối đa 2 kẻ địch trên sân", "Mỗi kẻ đổi sang hàng còn lại, hoặc bị đẩy về tay đối thủ, giữ nguyên trạng thái và máu hiện tại"]
         : [];
     // Dòng tóm tắt Chimera: Claude viết, ĐÃ DUYỆT (16/12).
     case "chimera":
@@ -221,14 +221,14 @@ function lines(at: SkillAt): string[] {
         ? ["Khi triệu hồi, chọn 1 chiến binh nam châm khác loại", "Đưa lên tay từ mộ hoặc bộ bài, hoặc triệu hồi xuống sân từ tay"]
         : name === "Đẩy"
           ? ["Chọn 1 chiến binh nam châm khác loại, đẩy xuống mộ từ sân, tay hoặc bộ bài", "Đẩy từ tay thì nhận thêm 1 mana", "Đẩy từ sân thì nhận thêm 2 mana và được thêm 1 lần triệu hồi chiến binh nam châm trong lượt"]
-          : name === "Tích trữ điện"
-            ? ["Khi rời sân, chọn Beta hoặc Gramma, tạo 1 lá đó vào bộ bài"]
+          : name === "Hoán vị từ trường"
+            ? ["Khi rời sân, chọn 1 kẻ địch trên sân", "Đẩy nó về tay, hoặc thay đổi hàng của nó"]
             : name === "Điện lưu"
               ? ["Mỗi loại chiến binh nam châm được triệu hồi cho 1 stack", "Mỗi stack cho thêm thủ và thủ phép lúc lao ra chặn", "Phần phòng ngự dư so với sát thương của đòn nhân đôi thành sát thương lên kẻ tấn công, rồi mất hết stack"]
               : [];
     case "chien-binh-nam-cham-beta":
-      return name === "Tích trữ điện"
-        ? ["Khi triệu hồi, chọn Alpha hoặc Gramma, tạo 1 lá đó vào bộ bài"]
+      return name === "Hoán vị từ trường"
+        ? ["Khi triệu hồi, chọn 1 kẻ địch trên sân", "Đẩy nó về tay, hoặc thay đổi hàng của nó"]
         : name === "Kích điện"
           ? ["Chọn 1 chiến binh nam châm đồng minh khác loại trên sân", "Kích lại hiệu ứng Khi triệu hồi của nó"]
           : name === "Hút"
@@ -241,8 +241,8 @@ function lines(at: SkillAt): string[] {
         ? ["Khi triệu hồi, chọn 1 chiến binh nam châm khác loại, đẩy xuống mộ từ sân, tay hoặc bộ bài", "Đẩy từ tay thì nhận thêm 1 mana", "Đẩy từ sân thì nhận thêm 2 mana và được thêm 1 lần triệu hồi chiến binh nam châm trong lượt"]
         : name === "Hút"
           ? ["Chọn 1 chiến binh nam châm khác loại", "Đưa lên tay từ mộ hoặc bộ bài, hoặc triệu hồi xuống sân từ tay"]
-          : name === "Tích trữ điện"
-            ? ["Khi rời sân, chọn Alpha hoặc Beta, tạo 1 lá đó vào bộ bài"]
+          : name === "Hoán vị từ trường"
+            ? ["Khi rời sân, chọn 1 kẻ địch trên sân", "Đẩy nó về tay, hoặc thay đổi hàng của nó"]
             : name === "Điện lưu"
               ? ["Mỗi loại chiến binh nam châm được triệu hồi cho 1 stack", "Mỗi stack tăng sát thương phép của đòn đánh kế"]
               : [];

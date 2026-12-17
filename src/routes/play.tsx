@@ -2506,7 +2506,7 @@ function PlayPage() {
   // `slot` null: chosen from the Hiến tế button, the row arrows choose where it lands; a drop on a slot keeps that slot.
   const [godAsk, setGodAsk] = useState<{ uid: string; index: number; picks: string[] } | null>(null);
   // Valkyrion: Hút và đẩy (chủ game 16/12): chọn 1 quái địch, rồi Đổi hàng hoặc Về tay.
-  const [valkAsk, setValkAsk] = useState<{ uid: string; target: string | null } | null>(null);
+  const [valkAsk, setValkAsk] = useState<{ uid: string; acts: Record<string, "row" | "hand"> } | null>(null);
   const [vowAsk, setVowAsk] = useState<{ index: number; slot: Slot | null; picks: string[]; stage?: boolean } | null>(null);
   // Tay bài theo video (chủ game 13/11; Hướng dẫn giữ cách cũ): bấm lá = nhấc lá + bảng ngắn (`peekAt` = kỹ năng đang xem,
   // bấm lại lá thì sang kỹ năng kế, hết thì về đầu); kéo lá quái ra = `stage` (lá to giữa sân + lựa chọn); lá vừa rút hiện
@@ -8189,7 +8189,7 @@ function PlayPage() {
         if (dry) return;
         setAim(null);
         if (duel?.players[viewer].field.some((unit) => unit?.uid === id && unit.cardId === VALK)) {
-          setValkAsk({ uid: id, target: null });
+          setValkAsk({ uid: id, acts: {} });
           return;
         }
         setGodAsk({ uid: id, index, picks: [] });
@@ -10701,6 +10701,29 @@ function PlayPage() {
         const ask = magnetPicking(duel);
         if (!ask || !(ask.side === viewer || duel.mode === "net")) return null;
         const choices = magnetChoices(duel);
+        // Hoán vị từ trường (chủ game 17/12): chọn 1 kẻ địch, rồi chọn hành động Về tay / Đổi hàng trong danh sách dưới lá.
+        if (ask.kind === "swap") {
+          const foes = [...new Map(choices.filter((one) => one.uid).map((one) => [one.uid!, one])).values()];
+          return (
+            <PickPanel
+              key={`magnet-swap:${duel.seq}:${ask.from}`}
+              mine={ask.side === viewer}
+              title="Hoán vị từ trường"
+              sub="Chọn 1 kẻ địch, rồi chọn Về tay hoặc Đổi hàng"
+              cards={foes.map((one): PickCard => {
+                const card = monsterCard(one.id);
+                return { key: one.uid!, face: one.lurk || !card ? <div className="mag-pick"><small>{tr("Quái thú ẩn mình")}</small></div> : <CardFace monster={card} hand /> };
+              })}
+              note={(pick) => pickNote(foes.find((one) => one.uid === pick && !one.lurk)?.id ?? "")}
+              acts={(uid) => choices.filter((one) => one.uid === uid).map((one) => ({ key: one.verb, label: one.verb === "hand" ? "Về tay" : "Đổi hàng" }))}
+              need={1}
+              max={1}
+              onPicks={(keys, acts) => apply(answerMagnet(duel, keys[0] && acts[keys[0]] ? `${acts[keys[0]]}|f|${keys[0]}` : null))}
+              onConfirm={() => undefined}
+              onTimeout={() => apply(answerMagnet(duel, null))}
+            />
+          );
+        }
         const skill = ask.kind === "store" ? "Tích trữ điện" : ask.kind === "push" ? "Đẩy" : "Hút";
         // Chữ lựa chọn rõ nguồn và đích (chủ game 16/12): mộ đỏ, sân vàng, tay xanh lá, bộ nâu cát.
         const spot = (zone: string) => (zone === "g" ? "{blood|mộ}" : zone === "f" ? "{act|sân}" : zone === "r" ? "{ally|tay}" : "{place|bộ bài}");
@@ -11464,11 +11487,21 @@ function PlayPage() {
           const foeSide = (1 - viewer) as Side;
           const foes = duel.players[foeSide].field;
           const legal = valkTargets(duel, viewer);
-          const picked = foes.find((unit) => unit?.uid === valkAsk.target) ?? null;
-          const canRow = picked ? valkRowSlots(duel, foeSide, picked.uid).length > 0 : false;
-          const canHand = picked ? !GOD_ALL.has(picked.cardId) : false;
-          const go = (extra: string) => {
-            apply(useSkill(duel, valkAsk.uid, valkAsk.target, VALK_SWAP_SKILL, false, extra));
+          // Hoán vị từ trường của Valkyrion (chủ game 17/12): chọn 1 lần tối đa 2 kẻ địch, mỗi kẻ chọn riêng Đổi hàng hoặc Về tay, tốn 1 mana.
+          const chosen = Object.keys(valkAsk.acts);
+          const canRowOf = (uid: string) => valkRowSlots(duel, foeSide, uid).length > 0;
+          const canHandOf = (uid: string) => { const unit = foes.find((m) => m?.uid === uid); return Boolean(unit) && !GOD_ALL.has(unit!.cardId); };
+          const toggle = (uid: string) => setValkAsk((current) => {
+            if (!current) return current;
+            const acts = { ...current.acts };
+            if (acts[uid]) delete acts[uid];
+            else if (Object.keys(acts).length < 2) acts[uid] = canRowOf(uid) ? "row" : "hand";
+            return { ...current, acts };
+          });
+          const setAct = (uid: string, act: "row" | "hand") => setValkAsk((current) => (current ? { ...current, acts: { ...current.acts, [uid]: act } } : current));
+          const go = () => {
+            const only = chosen.length === 1 ? chosen[0]! : null;
+            apply(only ? useSkill(duel, valkAsk.uid, only, VALK_SWAP_SKILL, false, valkAsk.acts[only]!) : useSkill(duel, valkAsk.uid, null, VALK_SWAP_SKILL, false, chosen.map((uid) => `${uid}=${valkAsk.acts[uid]}`).join(",")));
             close();
           };
           return (
@@ -11476,27 +11509,34 @@ function PlayPage() {
               <GlyphDefs />
               <div className="vow3d" role="dialog">
                 <p className="vow3d-title">
-                  <CopyText text={`Hãy chọn 1 quái thú của đối thủ cho **${chipLabel(VALK, "swap")}**.`} />
+                  <CopyText text={`Hãy chọn tối đa 2 quái thú của đối thủ cho **${chipLabel(VALK, "swap")}**, mỗi quái chọn **Đổi hàng** hoặc **Về tay**.`} />
                 </p>
                 <div className="vow3d-list">
                   {foes.map((mon) => {
                     if (!mon || !legal.includes(mon.uid)) return null;
-                    const on = valkAsk.target === mon.uid;
+                    const act = valkAsk.acts[mon.uid];
                     return (
-                      <button key={mon.uid} type="button" className={`vow3d-pick${on ? " on" : ""}`} onClick={() => setValkAsk((current) => (current ? { ...current, target: mon.uid } : current))}>
-                        {mon.lurk ? <span className="vow3d-name">{tr("Quái thú ẩn mình")}</span> : (
-                          <>
-                            <SheetCard mon={mon} allies={foes} layout={fieldLayout} />
-                            <span className="vow3d-name">{tr(fieldName(mon))}</span>
-                          </>
-                        )}
-                      </button>
+                      <div key={mon.uid} className="vow3d-col">
+                        <button type="button" className={`vow3d-pick${act ? " on" : ""}`} onClick={() => toggle(mon.uid)}>
+                          {mon.lurk ? <span className="vow3d-name">{tr("Quái thú ẩn mình")}</span> : (
+                            <>
+                              <SheetCard mon={mon} allies={foes} layout={fieldLayout} />
+                              <span className="vow3d-name">{tr(fieldName(mon))}</span>
+                            </>
+                          )}
+                        </button>
+                        {act ? (
+                          <div className="vow3d-acts">
+                            {canRowOf(mon.uid) ? <button type="button" className={`vow3d-mini${act === "row" ? " on" : ""}`} onClick={() => setAct(mon.uid, "row")}>{tr("Đổi hàng")}</button> : null}
+                            {canHandOf(mon.uid) ? <button type="button" className={`vow3d-mini${act === "hand" ? " on" : ""}`} onClick={() => setAct(mon.uid, "hand")}>{tr("Về tay")}</button> : null}
+                          </div>
+                        ) : null}
+                      </div>
                     );
                   })}
                 </div>
                 <div className="vow3d-actions">
-                  {picked && canRow ? <ActionButton mini action={{ key: "valk-row", label: "Đổi hàng", tone: "red", cost: 0, onPress: () => go("row") }} /> : null}
-                  {picked && canHand ? <ActionButton mini action={{ key: "valk-hand", label: "Về tay", tone: "red", cost: 0, onPress: () => go("hand") }} /> : null}
+                  {chosen.length ? <ActionButton mini action={{ key: "valk-go", label: "Dùng", tone: "red", cost: 1, onPress: go }} /> : null}
                   <button type="button" className="vow3d-no" onClick={close}>
                     {tr("Không")}
                   </button>
@@ -13189,7 +13229,7 @@ function PlayPage() {
             onGod={(uid, index) => {
               setAim(null);
               if (duel.players[viewer].field.some((unit) => unit?.uid === uid && unit.cardId === VALK)) {
-                setValkAsk({ uid, target: null });
+                setValkAsk({ uid, acts: {} });
                 return;
               }
               setGodAsk({ uid, index, picks: [] });
@@ -13946,7 +13986,7 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
     if (!godSkillBlock(duel, uid, GOD_PUNCH_SKILL)) y.push({ key: "punch", label: chipLabel(card.id, "punch"), go: () => onGod(uid, GOD_PUNCH_SKILL) });
     if (!godSkillBlock(duel, uid, GOD_WAVE_SKILL)) y.push({ key: "wave", label: chipLabel(card.id, "wave"), go: () => onGod(uid, GOD_WAVE_SKILL) });
   }
-  // Chiến binh nam châm Valkyrion (chủ game 16/12): Hút và đẩy 0 mana, không tính hành động; sáng theo valkSwapReady.
+  // Chiến binh nam châm Valkyrion (chủ game 16/12): Hoán vị từ trường 1 mana, không tính hành động; sáng theo valkSwapReady (cần mana).
   if (attackable && !riposte && !mon.copy && card.id === VALK && onGod && valkSwapReady(duel, uid)) {
     y.push({ key: "swap", label: chipLabel(card.id, "swap"), go: () => onGod(uid, VALK_SWAP_SKILL) });
   }

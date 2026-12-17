@@ -82,10 +82,10 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   "ve-binh-khien-lon": [P("Che chắn", "checked-shield")], // icon TẠM (dùng lại Khiên), chờ icon riêng
   // Chiến binh nam châm (14/12): icon TẠM dùng lại, chờ icon riêng.
   // Thiết kế lại 16/12 (chủ game): Khi triệu hồi / skill bấm / rời sân / Điện lưu. Chữ lá chờ chủ game viết lại.
-  "chien-binh-nam-cham-alpha": [P("Hút", "phi-thu"), A("Đẩy", "phi-thu"), P("Tích trữ điện", "phi-thu"), P("Điện lưu", "phi-thu")],
-  "chien-binh-nam-cham-beta": [P("Tích trữ điện", "phi-thu"), A("Kích điện", "phi-thu"), P("Hút", "phi-thu"), P("Điện lưu", "phi-thu")],
-  "chien-binh-nam-cham-gramma": [P("Đẩy", "phi-thu"), A("Hút", "phi-thu"), P("Tích trữ điện", "phi-thu"), P("Điện lưu", "phi-thu")],
-  "chien-binh-nam-cham-valkyrion": [P("Điện lưu", "phi-thu"), A("Hút và đẩy", "phi-thu"), P("Safe mode", "phi-thu")], // icon TẠM, chờ icon riêng
+  "chien-binh-nam-cham-alpha": [P("Hút", "phi-thu"), A("Đẩy", "phi-thu"), P("Hoán vị từ trường", "phi-thu"), P("Điện lưu", "phi-thu")],
+  "chien-binh-nam-cham-beta": [P("Hoán vị từ trường", "phi-thu"), A("Kích điện", "phi-thu"), P("Hút", "phi-thu"), P("Điện lưu", "phi-thu")],
+  "chien-binh-nam-cham-gramma": [P("Đẩy", "phi-thu"), A("Hút", "phi-thu"), P("Hoán vị từ trường", "phi-thu"), P("Điện lưu", "phi-thu")],
+  "chien-binh-nam-cham-valkyrion": [P("Điện lưu", "phi-thu"), A("Hoán vị từ trường", "phi-thu"), P("Safe mode", "phi-thu")], // icon TẠM, chờ icon riêng
   "slime-hoi-sinh": [P("Thế mạng", "phi-thu")], // icon TẠM (dùng lại Phi thú), chờ icon riêng
   "ac-quy-gilfer": [P("Quỷ ám", "witch-face")], // icon TẠM, chờ icon riêng
   "nu-phu-thuy-bong-dem": [A("Hắc thuật sư tập sự", "witch-face"), P("Ấn chú hắc thuật", "witch-face"), A("Quả cầu bóng đêm", "bolt-spell-cast"), P("Học trò", "witch-face")], // icon TẠM, chờ icon riêng

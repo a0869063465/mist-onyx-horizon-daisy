@@ -62,7 +62,7 @@ export const MONSTER_CHIPS: Record<string, ChipDef[]> = {
     { key: "fuse", label: "Hợp nhất sinh mệnh", tone: "y" },
     { key: "blaze", label: "Phượng hoàng bất tử", tone: "y" },
   ],
-  "chien-binh-nam-cham-valkyrion": [{ key: "swap", label: "Hút và đẩy", tone: "y" }],
+  "chien-binh-nam-cham-valkyrion": [{ key: "swap", label: "Hoán vị từ trường", tone: "y" }],
   "vua-suong-mu": [{ key: "fog", label: "Phủ sương mù", tone: "y" }],
   "cu-than-binh-obelisk": [
     { key: "punch", label: "Cú đấm hủy diệt của thần", tone: "y" },
