@@ -1,5 +1,6 @@
 import { EVOLUTIONS } from "./strategies.ts";
 import { SPELL_FORMS, monsterCard, spellCard } from "./catalog.ts";
+import { SET_FUSIONS } from "./fusion.ts";
 
 /**
  * Lá liên quan (owner, 19/10): the cards of one evolution or fusion family, shown together in the 3D fan when the
@@ -38,10 +39,26 @@ const EXTRA_GROUPS: string[][] = [
   ["long-than-hoan", "robot-mini", "long-than-bach-ho", "long-than-cuong-quyen", "long-than-transform", "long-than-phuong-hoang", "long-than-nguyet-quang", "long-than-kiem-vuong", "long-than-huy-su"],
 ];
 
+/**
+ * Nhóm liên kết (chủ game 17/12): quái dung hợp theo bảng `SET_FUSIONS` chung nhóm với nguyên liệu của nó (Valkyrion với
+ * 3 nam châm, Siêu ma đạo kiếm sĩ với Phù Thuỷ Áo Đen + Kiếm sĩ diệt rồng, Chimera với Gazelle + Berfomet), cộng nhóm Hắc
+ * pháp sư viết tay. Kiếm sĩ diệt rồng KHÔNG chung nhóm Hắc pháp sư. Quái ở nhiều nhóm thì gộp.
+ */
+const EXTRA_LINKS: string[][] = [["sieu-ma-dao-kiem-si", "nha-ao-thuat-bong-toi", "nu-phu-thuy-bong-dem"]];
+
+export function linkGroup(id: string): string[] {
+  const groups = [...SET_FUSIONS.map((fusion) => [...fusion.materials, fusion.result]), ...EXTRA_LINKS].filter((group) => group.includes(id));
+  const ids: string[] = [];
+  for (const group of groups) for (const card of group) if (!ids.includes(card) && monsterCard(card)) ids.push(card);
+  return ids;
+}
+
 /** The family of a card, itself included, or an empty list when it has none. */
 export function relatedCards(id: string): string[] {
   const hub = EXTRA_GROUPS.find((group) => group.includes(id));
   if (hub) return hub;
+  const linked = linkGroup(id);
+  if (linked.length > 1) return linked.flatMap((card) => [card, ...(card === id ? afterOf(card) : [])]);
   const lead = spellMaker(id);
   const base = lead ?? id;
   const own = ownGroup(base);
