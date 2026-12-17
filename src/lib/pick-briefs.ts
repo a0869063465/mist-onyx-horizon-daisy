@@ -33,6 +33,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "guong-phong-ho": ["{act|Chặn} đòn giáp lá cà và {act|cướp} 1/2 chỉ số của {foe|quái thú đang tấn công}"],
   "ma-thuat-da-chieu": ["{act|Rút} 1 lá phù thủy yếu nhất trong bộ bài lên tay"], // Claude đề xuất 14/12, chờ duyệt
   "ma-thuat-da-chieu-2": ["{act|Hiến tế} 1 quái thú để {act|huỷ} đòn và {act|tiêu diệt} quái thú tấn công", "{act|Rút} phù thủy mạnh nhất trong bộ bài lên tay, giảm 1 sao"], // Claude đề xuất 14/12, chờ duyệt
+  "huy-diet-tay-bai": ["Hai bên {act|xé} hết lá trên tay, {act|xáo} bộ bài và {act|rút} lại đúng số lá đó"], // Claude viết 17/12, chờ duyệt
   "lien-ket-suc-manh": ["Chọn 1 đồng minh có nhóm liên kết trên sân", "Lấy 1 lá khác trong nhóm đó từ bộ bài lên tay"], // Claude viết 17/12, chờ duyệt
   "kiem-phong-an-the-bai": ["{act|Xé} 1 lá bài {act|ngẫu nhiên} trên tay {foe|đối thủ}"], // Claude viết 14/12, chủ game ĐÃ DUYỆT 14/12
   "hac-thuat-ma-tran": ["{act|Lấy} 1 phép trong bộ bài lên tay", "{act|Xoá} lá mạnh nhất trên tay {foe|đối thủ}"], // chờ duyệt

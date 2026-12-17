@@ -11437,6 +11437,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
   if (card.id === TWIN_CARD) return castTwin(state, side, handIndex, replay);
   if (card.id === WITHER_CARD) return castWither(state, side, handIndex, targetUid, replay);
   if (card.id === SEAL_CARD) return castSeal(state, side, handIndex, replay);
+  if (card.id === PURGE_CARD) return castPurge(state, side, handIndex, replay);
   if (!replay && card.id === "hap-thu-ma-phap" && state.pending?.kind !== "spell" && state.pending?.kind !== "lash" && !chargedWhip(state) && !slowWaiting(state) && !eatFor(state, side)) {
     return note(state, "Chỉ hấp thu được lá phép đang thi triển.");
   }
@@ -23023,6 +23024,78 @@ function castSeal(state: Duel, side: Side, handIndex: number, replay: boolean): 
     next = patch({ ...next, seq, discard: { id: seq, drops: [{ side: foe, at: pick, card: id }] } }, foe, trimShown(left));
   }
   return note(next, `${card.name}: ${sideName(foe)} bị xé 1 lá ngẫu nhiên trên tay.`, "spell");
+}
+
+/**
+ * Hủy diệt tay bài (chủ game 17/12): phép ngoài giao tranh 0 mana. Hai bên xé hết lá trên tay (cách bỏ lá của Kiếm phong
+ * ấn: lá biến mất, có hiệu ứng bỏ bài), xáo bộ bài, rồi mỗi bên rút đúng số lá mình vừa bị xé. Rút bằng phép: miễn phí,
+ * không tính lượt rút. Bộ ít hơn thì rút hết số còn lại.
+ * Claude tự hiểu (CHỜ): là hiệu ứng làm mới tay nên chiến binh nam châm vừa chịu từ lực trong lượt ở lại (`magnetJolted`,
+ * luật chủ game 16/12); chỉ dùng được khi ít nhất 1 bên còn lá để xé (không tính chính lá này); nhường lượt như phép buff.
+ */
+export const PURGE_CARD = "huy-diet-tay-bai";
+
+function purgeDrops(state: Duel, player: Player, skip = -1): string[] {
+  const clock = state.clock ?? 1;
+  return [
+    ...player.reserve.flatMap((card, index) => (magnetJolted(card, clock) ? [] : [`r:${index}`])),
+    ...player.hand.flatMap((_, index) => (index === skip ? [] : [`s:${index}`])),
+  ];
+}
+
+export function purgeReady(state: Duel, side: Side): boolean {
+  if (state.winner !== null || state.step !== "main" || state.turn !== side || state.hold || state.pending) return false;
+  const own = state.players[side];
+  const skip = own.hand.indexOf(PURGE_CARD);
+  return purgeDrops(state, own, skip).length + purgeDrops(state, state.players[(1 - side) as Side]).length > 0;
+}
+
+function castPurge(state: Duel, side: Side, handIndex: number, replay: boolean): Duel {
+  const player = state.players[side];
+  const card = spellCard(PURGE_CARD)!;
+  if (replay) return patch(state, side, dropHandCard(player, handIndex));
+  if (state.step !== "main" || state.turn !== side || state.hold || state.pending) return note(state, `${card.name} là phép ngoài giao tranh, chỉ dùng ở lượt chính của bạn.`);
+  const foe = (1 - side) as Side;
+  if (purgeDrops(state, player, handIndex).length + purgeDrops(state, state.players[foe]).length === 0) return note(state, "Cả hai bên không có lá trên tay để xé.");
+  const waiting = needUpkeep(state);
+  if (waiting) return waiting;
+  const before = player.stars;
+  const tolled = Boolean(player.tolls?.[handIndex]);
+  const bill = playBill(card.gems, tolled, player.orb, player.flask);
+  if (bill) return note(state, bill);
+  const paid = payPlayed(player, card.gems, tolled);
+  if (!paid) return note(state, `Cần ${card.gems} gem.`);
+  const dropped = dropHandCard(paid, handIndex);
+  const you: Player = { ...dropped, spent: [...(dropped.spent ?? []), card.id] };
+  let next = pingStars(patch({ ...state, seq: state.seq + 1 }, side, you), side, before, you.stars);
+  const drops: Array<{ side: Side; at: string; card: string }> = [];
+  const lines: string[] = [];
+  for (const at of [side, foe] as Side[]) {
+    const held = next.players[at];
+    const picks = purgeDrops(next, held);
+    if (!picks.length) continue;
+    for (const pick of picks) drops.push({ side: at, at: pick, card: pickCard(held, pick) });
+    const clock = next.clock ?? 1;
+    const spellPile = shuffle(held.spellDeck.map((id, index): [string, boolean] => [id, held.spellTax?.[index] ?? false]));
+    const monsterDeck = shuffle(held.monsterDeck);
+    const emptied: Player = {
+      ...held,
+      reserve: held.reserve.filter((mon) => magnetJolted(mon, clock)),
+      hand: [],
+      tolls: [],
+      monsterDeck,
+      spellDeck: spellPile.map(([id]) => id),
+      spellTax: spellPile.map(([, tax]) => tax),
+      order: mixOrder(monsterDeck.length, spellPile.length),
+    };
+    // Lá đã lộ (Con mắt, Trao đổi…) bị xé thì hết lộ, kể cả khi rút lại đúng lá cùng tên.
+    const drawn = freeDraws(trimShown(emptied), picks.length);
+    next = markShuffle(patch(next, at, drawn.player), at);
+    lines.push(`${sideName(at)} xé ${picks.length} lá, rút lại ${drawn.got} lá.`);
+  }
+  const seq = next.seq + 1;
+  next = { ...next, seq, discard: { id: seq, drops } };
+  return note(next, `${card.name}: ${lines.join(" ")}`, "spell");
 }
 
 /** Máy chọn phép tốn nhiều mana nhất (tạm, phần máy làm sau). */
