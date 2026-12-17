@@ -3,7 +3,7 @@ import { CopyText } from "@/components/game/copy-text";
 import { TaggedBody } from "@/components/game/tagged-text";
 import { taggedFor, taggedSpell } from "@/lib/card-tags";
 import { Rim, SkillGlyph } from "@/components/game/monster-sheet";
-import { KEYWORDS, keywordsOf } from "@/lib/keywords";
+import { KEYWORDS, shownKeywordsOf } from "@/lib/keywords";
 import { rimClass, skillCost, skillRim, type SkillShown } from "@/lib/skill-book";
 import { tr } from "@/lib/i18n";
 
@@ -25,7 +25,7 @@ export type PeekInfo = {
  * năng và dãy icon kỹ năng ở đáy. Bấm icon để xem kỹ năng đó; nơi gọi đổi `at` khi lá được bấm thêm lần nữa.
  */
 export function HandPeek({ info, at, onPick, top, onTap }: { info: PeekInfo; at: number; onPick: (index: number) => void; top: number; onTap?: () => void }) {
-  const keywords = keywordsOf(info.cardId);
+  const keywords = shownKeywordsOf(info.cardId);
   const shown = info.skills.length ? info.skills[Math.min(at, info.skills.length - 1)] : undefined;
   const cost = shown ? skillCost(shown.text) : "";
   const descRef = useRef<HTMLDivElement>(null);

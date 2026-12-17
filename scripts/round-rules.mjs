@@ -1044,10 +1044,17 @@ test("Hộ vệ: chặn được kẻ có Siêu tốc; chỉ triệu hồi vào 
   });
   let s = board({}, {});
   s = { ...s, players: s.players.map((p) => ({ ...p, orb: 8, flask: 0, stars: 4 })) };
-  s = D.testGrant(s, 0, "hiep-si-ho-ve", false);
-  const index = s.players[0].reserve.findIndex((p) => p.id === "hiep-si-ho-ve");
+  // Hiệp sĩ hộ vệ bỏ keyword Hộ vệ (chủ game 17/12): lá còn keyword này là Lính chiến đá khổng lồ.
+  s = D.testGrant(s, 0, "linh-chien-da-khong-lo", false);
+  const index = s.players[0].reserve.findIndex((p) => p.id === "linh-chien-da-khong-lo");
   assert.match(D.summon(s, index, 3).live, /hàng trước/);
   assert.ok(D.summon(s, index, 0).players[0].field[0], "hàng trước thì được");
+  // Hiệp sĩ hộ vệ không còn bị ép hàng trước.
+  let k = board({}, {});
+  k = { ...k, players: k.players.map((p) => ({ ...p, orb: 8, flask: 0, stars: 4 })) };
+  k = D.testGrant(k, 0, "hiep-si-ho-ve", false);
+  const ki = k.players[0].reserve.findIndex((p) => p.id === "hiep-si-ho-ve");
+  assert.ok(D.summon(k, ki, 3).players[0].field[3], "hiệp sĩ hộ vệ đứng được hàng sau");
 });
 
 /** Bỏ hộp hỏi giải phóng cầu ma lực (mana đầy) để bài thử đi tiếp. */

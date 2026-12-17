@@ -1504,6 +1504,8 @@ export const PENDING_NOTES: string[] = [
   "Kiếm sĩ diệt rồng và Siêu ma đạo kiếm sĩ giờ cũng hồi máu và tăng công khi ra đòn bằng Song sát hoặc Tấn công thần tốc.",
   "Ở chế độ Vs Máy, máy đã biết dùng Hoán vị từ trường của Chiến binh nam châm Valkyrion: đẩy tối đa 2 quái của bạn về tay hoặc đổi hàng.",
   "Lá phép mới Hủy diệt tay bài (ngoài giao tranh, 0 mana): cả hai bên xé hết lá trên tay, xáo bộ bài rồi rút lại đúng số lá vừa mất.",
+  "Keyword: chỉ còn hiện các keyword có luật riêng (Bọc thép, Khổng lồ, Đột kích, Nanh vuốt, Khoá 1, Luồn lách 2, Đòn đánh phép, Đâm xuyên, Hộ vệ, Tháo vát, Đá tảng). Siêu tốc đổi tên thành Đột kích. Bấm icon keyword trên bảng quái để xem tên và mô tả. Hiệp sĩ hộ vệ không còn bị giới hạn chỉ đứng hàng trước.",
+  "Lá phép mới Liên kết sức mạnh (0 mana): chọn 1 đồng minh có nhóm liên kết trên sân, lấy 1 lá khác trong nhóm đó từ bộ bài lên tay.",
 ];
 
 function remarkOf(notes: string[]) {

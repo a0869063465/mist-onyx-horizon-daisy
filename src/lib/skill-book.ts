@@ -72,26 +72,26 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   "thien-su-vo-hinh": [P("Mũi tên thiên sứ", "cupidon-arrow")],
   // Tê giác (chủ game 27/11): tiến hoá tự động theo sát thương ra đòn, không còn nút Thăng cấp.
   "te-giac-be-con": [P("Tiến hoá", "tien-hoa-te-giac")],
-  "chimera": [P("Hỗn thú", "giap-thep"), P("Cuồng nộ", "giap-thep")], // icon TẠM (dùng lại Giáp thép), chờ icon riêng
-  "berfomet": [P("Cuồng nộ", "giap-thep")], // icon TẠM (dùng lại Giáp thép), chờ icon riêng
+  "chimera": [P("Hỗn thú", "hon-thu"), P("Cuồng nộ", "cuong-no")],
+  "berfomet": [P("Cuồng nộ", "cuong-no")],
   "te-giap-phi-thu": [P("Giáp thép", "giap-thep"), P("Phi thú", "phi-thu")],
   // Dực Thần Long Ra: icon TẠM, chờ icon riêng.
-  "duc-than-long-ra": [P("Ảo thần", "angel-wings"), buff(A("Hiến tế tăng cường", "sacrificial-dagger")), buff(A("Hợp nhất sinh mệnh", "heart-plus")), slow(A("Phượng hoàng bất tử", "fire-ring"))],
-  "cu-than-binh-obelisk": [P("Ảo thần", "magic-shield"), R("Cú đấm hủy diệt của thần", "sword-clash"), R("Nguồn năng lượng linh hồn tối đa", "bolt-spell-cast")], // icon TẠM, chờ icon riêng
-  "kiem-si-diet-rong": [P("Rút kiếm", "broadsword"), P("Diệt rồng", "dragon-head")], // icon TẠM, chờ icon riêng
-  "sieu-ma-dao-kiem-si": [P("Kiếm sĩ", "broadsword"), P("Hắc thuật", "witch-face")], // icon TẠM, chờ icon riêng
-  "ve-binh-khien-lon": [P("Che chắn", "checked-shield")], // icon TẠM (dùng lại Khiên), chờ icon riêng
+  "duc-than-long-ra": [P("Ảo thần", "ao-than"), buff(A("Hiến tế tăng cường", "hien-te-tang-cuong")), buff(A("Hợp nhất sinh mệnh", "hop-nhat-sinh-menh")), slow(A("Phượng hoàng bất tử", "phuong-hoang-bat-tu"))],
+  "cu-than-binh-obelisk": [P("Ảo thần", "ao-than"), R("Cú đấm hủy diệt của thần", "cu-dam-huy-diet"), R("Nguồn năng lượng linh hồn tối đa", "nguon-nang-luong")],
+  "kiem-si-diet-rong": [P("Rút kiếm", "rut-kiem"), P("Diệt rồng", "diet-rong")],
+  "sieu-ma-dao-kiem-si": [P("Kiếm sĩ", "kiem-si"), P("Hắc thuật", "hac-thuat")],
+  "ve-binh-khien-lon": [P("Che chắn", "che-chan")],
   // Chiến binh nam châm (14/12): icon TẠM dùng lại, chờ icon riêng.
   // Thiết kế lại 16/12 (chủ game): Khi triệu hồi / skill bấm / rời sân / Điện lưu. Chữ lá chờ chủ game viết lại.
-  "chien-binh-nam-cham-alpha": [P("Hút", "phi-thu"), A("Đẩy", "phi-thu"), P("Hoán vị từ trường", "phi-thu"), P("Điện lưu", "phi-thu")],
-  "chien-binh-nam-cham-beta": [P("Hoán vị từ trường", "phi-thu"), A("Kích điện", "phi-thu"), P("Hút", "phi-thu"), P("Điện lưu", "phi-thu")],
-  "chien-binh-nam-cham-gramma": [P("Đẩy", "phi-thu"), A("Hút", "phi-thu"), P("Hoán vị từ trường", "phi-thu"), P("Điện lưu", "phi-thu")],
-  "chien-binh-nam-cham-valkyrion": [P("Điện lưu", "phi-thu"), A("Hoán vị từ trường", "phi-thu"), P("Safe mode", "phi-thu")], // icon TẠM, chờ icon riêng
-  "slime-hoi-sinh": [P("Thế mạng", "phi-thu")], // icon TẠM (dùng lại Phi thú), chờ icon riêng
-  "ac-quy-gilfer": [P("Quỷ ám", "witch-face")], // icon TẠM, chờ icon riêng
-  "nu-phu-thuy-bong-dem": [A("Hắc thuật sư tập sự", "witch-face"), P("Ấn chú hắc thuật", "witch-face"), A("Quả cầu bóng đêm", "bolt-spell-cast"), P("Học trò", "witch-face")], // icon TẠM, chờ icon riêng
-  "vua-huyen-thu-gazelle": [P("Băng rừng", "phi-thu")], // icon TẠM (dùng lại Phi thú), chờ icon riêng
-  "than-rong-bau-troi-osiris": [P("Ảo thần", "phi-thu"), P("Lôi điện", "phi-thu"), A("Sấm từ siêu dẫn", "phi-thu")], // icon TẠM, chờ icon riêng
+  "chien-binh-nam-cham-alpha": [P("Hút", "hut"), A("Đẩy", "day"), P("Hoán vị từ trường", "hoan-vi-tu-truong"), P("Điện lưu", "dien-luu")],
+  "chien-binh-nam-cham-beta": [P("Hoán vị từ trường", "hoan-vi-tu-truong"), A("Kích điện", "kich-dien"), P("Hút", "hut"), P("Điện lưu", "dien-luu")],
+  "chien-binh-nam-cham-gramma": [P("Đẩy", "day"), A("Hút", "hut"), P("Hoán vị từ trường", "hoan-vi-tu-truong"), P("Điện lưu", "dien-luu")],
+  "chien-binh-nam-cham-valkyrion": [P("Điện lưu", "dien-luu"), A("Hoán vị từ trường", "hoan-vi-tu-truong"), P("Safe mode", "safe-mode")],
+  "slime-hoi-sinh": [P("Thế mạng", "the-mang")],
+  "ac-quy-gilfer": [P("Quỷ ám", "quy-am")],
+  "nu-phu-thuy-bong-dem": [A("Hắc thuật sư tập sự", "hac-thuat-su-tap-su"), P("Ấn chú hắc thuật", "an-chu-hac-thuat"), A("Quả cầu bóng đêm", "qua-cau-bong-dem"), P("Học trò", "hoc-tro")],
+  "vua-huyen-thu-gazelle": [P("Băng rừng", "bang-rung")],
+  "than-rong-bau-troi-osiris": [P("Ảo thần", "ao-than"), P("Lôi điện", "loi-dien"), A("Sấm từ siêu dẫn", "sam-tu-sieu-dan")],
   "te-giac-hieu-thang": [P("Vào đây", "rhinoceros-horn"), P("Tiến hoá", "tien-hoa-te-giac")],
   "te-giac-chien-binh": [P("Xông trận", "rhino-banner")],
   "phu-thuy-ti-hon": [A("Cầu sấm", "focused-lightning")],

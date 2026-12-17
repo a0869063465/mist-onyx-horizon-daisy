@@ -29,6 +29,7 @@ import { skillVisual } from "./card-fx.ts";
 import { findFusion, findKnightFusion, hexBonus, isHexer, setFusions, SET_FUSIONS, type FuseMat } from "./fusion.ts";
 import { envFavors, SANCTUARY_GUARDED, SEA_KINDS } from "./env-kinds.ts";
 import { plainCopy } from "./copy-mark.ts";
+import { relatedCards } from "./related.ts";
 import { keywordsOf, type KeywordId } from "./keywords.ts";
 import { spellKind, spellSpeed } from "./spell-kinds.ts";
 import { FOG_ENV, HIDE_FEE, LURK_ROUNDS, LURK_WAKE } from "./hidden-kinds.ts";
@@ -757,6 +758,8 @@ export type Duel = {
   hexAsk?: { side: Side; picks: string[] } | null;
   /** Hắc thuật sư tập sự (Nữ Phù Thuỷ Bóng Đêm, chủ game 14/12): chủ quái `uid` chọn 1 trong `picks` (lá phép hắc thuật) lên tay. */
   tutorAsk?: { side: Side; uid: string; picks: string[] } | null;
+  /** Liên kết sức mạnh (chủ game 17/12): bên `side` chọn 1 loại lá trong nhóm liên kết còn trong bộ bài lên tay. */
+  linkAsk?: { side: Side; uid: string; picks: string[] } | null;
   /** Hắc pháp sư (Phù Thuỷ Áo Đen, chủ game 15/12): chủ chọn 1 trong `picks` lên tay; còn `left` lá phải chọn (mỗi lá một bảng). */
   mageAsk?: { side: Side; picks: string[]; left: number; forge: boolean } | null;
   /** Ấn chú hắc thuật: các quái đã loé (nội tại) đã được đếm, theo `dodge.id`, để không đếm 2 lần khi `traced` lồng nhau. */
@@ -5092,6 +5095,7 @@ function settled(state: Duel): boolean {
     !state.sanganAsk &&
     !state.hexAsk &&
     !state.tutorAsk &&
+    !state.linkAsk &&
     !state.mageAsk &&
     !state.tradeAsk &&
     !state.fogAsk &&
@@ -5125,7 +5129,7 @@ function yieldTurn(state: Duel): Duel {
 
 /** Xong hẳn, chỉ còn câu hỏi Giảo hoạt hoặc tiến hoá của Harpie Lady đang chờ. */
 function birdWaits(state: Duel): boolean {
-  return Boolean(state.wileAsk?.length || state.dragonAsk?.length || state.rescueAsk?.length || state.hauntAsk?.length || state.borrowAsk || state.birdAsk || state.rhinoAsk || state.sanganAsk || state.hexAsk || state.tutorAsk || state.mageAsk || state.tradeAsk || state.fogAsk || state.magnetAsk?.length || state.echo || state.last) && settled({ ...state, wileAsk: null, dragonAsk: null, rescueAsk: null, hauntAsk: null, borrowAsk: null, birdAsk: null, rhinoAsk: null, sanganAsk: null, hexAsk: null, tutorAsk: null, mageAsk: null, tradeAsk: null, fogAsk: null, magnetAsk: null, echo: null, last: null });
+  return Boolean(state.wileAsk?.length || state.dragonAsk?.length || state.rescueAsk?.length || state.hauntAsk?.length || state.borrowAsk || state.birdAsk || state.rhinoAsk || state.sanganAsk || state.hexAsk || state.tutorAsk || state.linkAsk || state.mageAsk || state.tradeAsk || state.fogAsk || state.magnetAsk?.length || state.echo || state.last) && settled({ ...state, wileAsk: null, dragonAsk: null, rescueAsk: null, hauntAsk: null, borrowAsk: null, birdAsk: null, rhinoAsk: null, sanganAsk: null, hexAsk: null, tutorAsk: null, linkAsk: null, mageAsk: null, tradeAsk: null, fogAsk: null, magnetAsk: null, echo: null, last: null });
 }
 
 /** Trả lời xong câu hỏi của Harpie Lady: việc trước đó lẽ ra nhường quyền thì giờ nhường. */
@@ -11389,6 +11393,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     PRISM_CARD,
     HEART_CARD,
     SOUL_CARD,
+    LINK_CARD,
     DUO_CARD,
     RUSH_CARD,
     SPRING,
@@ -11423,6 +11428,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
   if (isHoof(card.id)) return castHoof(state, side, handIndex, targetUid, sourceUid, replay, card.id);
   if (card.id === HEX_ATK_CARD) return castHexAtk(state, side, handIndex, targetUid, sourceUid, replay);
   if (isHeart(card.id)) return castHeart(state, side, handIndex, targetUid, replay, card.id);
+  if (card.id === LINK_CARD) return castLink(state, side, handIndex, targetUid, replay);
   if (card.id === MEMORY_CARD) return castMemory(state, side, handIndex, targetUid, replay);
   if (card.id === EYE_CARD) return castEye(state, side, handIndex, replay);
   if (card.id === HEX_CARD) return castHex(state, side, handIndex, replay);
@@ -17144,6 +17150,8 @@ export function aiAnswerAsk(state: Duel): Duel | null {
   if (state.hexAsk?.side === 1) return withLive(answerHex(state, aiHexPick(state.hexAsk.picks)));
   // Hắc thuật sư tập sự (chủ game 14/12): máy chưa biết chọn, tạm chọn ngẫu nhiên.
   if (state.tutorAsk?.side === 1) return withLive(answerNightTutor(state, null));
+  // Liên kết sức mạnh (chủ game 17/12): máy chưa biết chọn, tạm chọn ngẫu nhiên.
+  if (state.linkAsk?.side === 1) return withLive(answerLink(state, null));
   // Hắc pháp sư (chủ game 15/12): máy chưa biết chọn, tạm chọn ngẫu nhiên.
   if (state.mageAsk?.side === 1) return withLive(answerMage(state, null));
   if (state.tradeAsk && state.tradeAsk.picks[1] == null) return withLive(answerTrade(state, 1, hexVictim(state.players[0])));
@@ -23223,6 +23231,85 @@ function castHeart(state: Duel, side: Side, handIndex: number, targetUid: string
   const line = `${card.name}: ${cardOf(ally).name} được giải trừ mọi trạng thái bất lợi${mended > 0 ? `, hồi ${mended} máu` : ""}${aimed ? ", Bất khả xâm phạm tới hết chuỗi" : ""}.`;
   const done = note(patch({ ...state, seq: state.seq + 1 }, side, { ...you, field, spent }), line, "heal");
   return done.step === "respond" ? keep(done) : done;
+}
+
+/**
+ * Liên kết sức mạnh (chủ game 17/12): phép siêu tốc 0 mana. Chọn 1 đồng minh trên sân có nhóm liên kết (nhóm của icon 3 lá
+ * trong kho, `relatedCards`: dòng tiến hoá/dung hợp, quái dung hợp chung nhóm nguyên liệu, nhiều nhóm thì gộp), rồi chọn
+ * 1 loại lá KHÁC trong nhóm đó còn trong bộ bài lên tay. Chỉ lấy lá còn trong bộ bài (quái dung hợp không bao giờ có trong
+ * bộ nên không lấy được; chọn quái dung hợp trên sân thì lấy được nguyên liệu còn trong bộ). Không còn lá nào để lấy thì
+ * đồng minh đó không chọn được; không đồng minh nào chọn được thì lá không sáng. Siêu tốc nên không nhường lượt, dùng
+ * được trong chuỗi khi giữ quyền đáp (như Trái tim của thiên sứ).
+ */
+export const LINK_CARD = "lien-ket-suc-manh";
+
+/** Các loại lá trong nhóm liên kết của `cardId` (trừ chính nó) còn trong bộ bài của `player`. */
+export function linkPicks(player: Player, cardId: string): string[] {
+  return relatedCards(cardId).filter((id) => id !== cardId && (player.monsterDeck.some((pile) => pile.id === id) || player.spellDeck.includes(id)));
+}
+
+/** Đồng minh trên sân chọn được cho Liên kết sức mạnh: còn lá trong nhóm để lấy. */
+export function linkAllies(state: Duel, side: Side): string[] {
+  const player = state.players[side];
+  return heartTargets(state, side).filter((uid) => {
+    const mon = player.field.find((unit) => unit?.uid === uid);
+    return Boolean(mon && linkPicks(player, mon.cardId).length);
+  });
+}
+
+export function linkReady(state: Duel, side: Side): boolean {
+  if (state.winner !== null || state.linkAsk) return false;
+  const main = state.step === "main" && state.turn === side && !state.hold && !state.pending;
+  const answer = state.step === "respond" && Boolean(state.hold) && !state.hold?.stage && state.hold?.priority === side;
+  return (main || answer) && linkAllies(state, side).length > 0;
+}
+
+function castLink(state: Duel, side: Side, handIndex: number, targetUid: string | null, replay: boolean): Duel {
+  const player = state.players[side];
+  const card = spellCard(LINK_CARD)!;
+  if (!replay && !linkReady(state, side)) return note(state, `${card.name} dùng ở lượt chính của bạn hoặc khi bạn giữ quyền đáp trong chuỗi, cần 1 đồng minh có nhóm liên kết còn lá trong bộ bài.`);
+  const ally = targetUid && linkAllies(state, side).includes(targetUid) ? player.field.find((mon) => mon?.uid === targetUid) ?? null : null;
+  if (!ally) return note(state, "Chọn 1 quái thú đồng minh có nhóm liên kết còn lá trong bộ bài.");
+  const tolled = Boolean(player.tolls?.[handIndex]);
+  if (!replay) {
+    const bill = playBill(card.gems, tolled, player.orb, player.flask);
+    if (bill) return note(state, bill);
+  }
+  const before = player.stars;
+  const paid = replay ? player : payPlayed(player, card.gems, tolled);
+  if (!paid) return note(state, `Cần ${card.gems} gem.`);
+  const dropped = dropHandCard(paid, handIndex);
+  const you: Player = { ...dropped, spent: [...(dropped.spent ?? []), card.id] };
+  let next = pingStars(patch({ ...state, seq: state.seq + 1 }, side, you), side, before, you.stars);
+  const picks = linkPicks(next.players[side], ally.cardId);
+  next = note(next, `${card.name}: ${sideName(side)} chọn 1 lá trong nhóm liên kết của ${cardOf(ally).name} từ bộ bài lên tay.`, "spell");
+  next = { ...next, linkAsk: { side, uid: ally.uid, picks } };
+  return next.step === "respond" ? keep(next) : next;
+}
+
+/** Trả lời Liên kết sức mạnh: `cardId` là loại lá chọn; null hoặc không hợp lệ (hết giờ) thì lấy ngẫu nhiên. Không nhường lượt. */
+export function answerLink(state: Duel, cardId: string | null): Duel {
+  const ask = state.linkAsk;
+  if (!ask) return state;
+  let next: Duel = { ...state, linkAsk: null };
+  const player = next.players[ask.side];
+  const live = ask.picks.filter((id) => player.monsterDeck.some((pile) => pile.id === id) || player.spellDeck.includes(id));
+  if (!live.length) return note(next, "Liên kết sức mạnh: lá đó không còn trong bộ bài.", "info");
+  const pick = cardId && live.includes(cardId) ? cardId : live[Math.floor(Math.random() * live.length)]!;
+  const monAt = player.monsterDeck.findIndex((pile) => pile.id === pick);
+  let you: Player;
+  if (monAt >= 0) {
+    const held = player.monsterDeck[monAt]!;
+    you = syncOrder({ ...player, monsterDeck: player.monsterDeck.filter((_, at) => at !== monAt), reserve: [...player.reserve, held] });
+  } else {
+    const at = player.spellDeck.indexOf(pick);
+    const tax = player.spellTax ?? [];
+    const spellTax = player.spellTax ? tax.filter((_, index) => index !== at) : undefined;
+    you = syncOrder({ ...player, spellDeck: player.spellDeck.filter((_, index) => index !== at), spellTax, hand: [...player.hand, pick], tolls: [...handTolls(player), Boolean(tax[at])] });
+  }
+  next = patch(next, ask.side, you);
+  const name = (monsterCard(pick) ?? spellCard(pick))?.name ?? "1 lá";
+  return note(next, `Liên kết sức mạnh: ${sideName(ask.side)} lấy ${name} từ bộ bài lên tay.`, "heal");
 }
 
 /**

@@ -311,6 +311,10 @@ import {
   WARD_CARD,
   HEART_CARD,
   SOUL_CARD,
+  LINK_CARD,
+  linkAllies,
+  linkReady,
+  answerLink,
   DEAL_CARD,
   dealPicks,
   WITHER_CARD,
@@ -408,7 +412,7 @@ import {
   PLATE_BEAST,
 } from "@/lib/duel";
 import { foreRun, reachOf, type ForeRun, type Reach } from "@/lib/preview";
-import { advisedRow } from "@/lib/row-advice";
+import { advisedAt, advisedMark, advisedRow } from "@/lib/row-advice";
 import { findFusion, findKnightFusion, hexBonus, isHexer, thirdKnight, type FuseMat } from "@/lib/fusion";
 import { COUNT_MARKS, fieldSpots, SHEET_SPOTS, loadAlertLook, loadField, markScale, matchBoard, type FieldKey } from "@/lib/layouts";
 import { bottomArt, topArt } from "@/lib/env-boards";
@@ -1323,6 +1327,7 @@ const SPELL_AIMS: Record<string, "foe" | "ally"> = {
   [WARD_CARD]: "ally",
   [HEART_CARD]: "ally",
   [SOUL_CARD]: "ally",
+  [LINK_CARD]: "ally",
   [WAVE_CARD]: "ally",
   [DEAL_CARD]: "ally",
   [ARROW_CARD]: "foe",
@@ -1341,7 +1346,7 @@ function spellAimOf(id: string): "foe" | "ally" | undefined {
 }
 /** Spells that wait as an icon in the middle of the board while their target is picked (chủ game 30/10; Phục kích first,
  *  the others once the owner has seen it). */
-const AIM_MARK = new Set(["phuc-kich", "ngan-chan-phong-ngu", "hop-ma-thuat", "qua-trung-thien-su", DUO_CARD, RUSH_CARD, SPRING, SPRING_WORN, TOME, TOME_WORN, WARD_CARD, HEART_CARD, SOUL_CARD, WAVE_CARD, DEAL_CARD, ARROW_CARD, SCENT_CARD, HOOF_CARD, HOOF_FAST, PIPE_CARD, WILE_CARDS.gust, WILE_CARDS.charm, FREE_WILE_CARDS.gust, FREE_WILE_CARDS.charm]);
+const AIM_MARK = new Set(["phuc-kich", "ngan-chan-phong-ngu", "hop-ma-thuat", "qua-trung-thien-su", DUO_CARD, RUSH_CARD, SPRING, SPRING_WORN, TOME, TOME_WORN, WARD_CARD, HEART_CARD, SOUL_CARD, LINK_CARD, WAVE_CARD, DEAL_CARD, ARROW_CARD, SCENT_CARD, HOOF_CARD, HOOF_FAST, PIPE_CARD, WILE_CARDS.gust, WILE_CARDS.charm, FREE_WILE_CARDS.gust, FREE_WILE_CARDS.charm]);
 /** Loại lá phép kiểu Harpie (của Harpie Lady hoặc bản cho mọi quái, chủ game 27/11). */
 function wileOf(id: string | null | undefined): "armor" | "gust" | "charm" | "lash" | null {
   for (const key of ["armor", "gust", "charm", "lash"] as const) if (id === WILE_CARDS[key] || id === FREE_WILE_CARDS[key]) return key;
@@ -1353,11 +1358,12 @@ function isTome(id: string | undefined) {
   return id === TOME || id === TOME_WORN;
 }
 function isSpring(id: string) {
-  return id === SPRING || id === SPRING_WORN || id === WARD_CARD || isHeart(id) || isTome(id) || id === DEAL_CARD || id === WAVE_CARD;
+  return id === SPRING || id === SPRING_WORN || id === WARD_CARD || isHeart(id) || id === LINK_CARD || isTome(id) || id === DEAL_CARD || id === WAVE_CARD;
 }
 /** Quái đồng minh chọn được cho lá kiểu Suối nguồn; Bí kíp ma thuật chỉ nhận quái có skill gây sát thương. */
 function springPicks(duel: Duel, viewer: Side, id?: string) {
   if (id === SOUL_CARD) return heartTargets(duel, viewer, SOUL_CARD);
+  if (id === LINK_CARD) return linkReady(duel, viewer) ? linkAllies(duel, viewer) : [];
   if (id === DEAL_CARD) return dealPicks(duel, viewer);
   if (id === WAVE_CARD) return waveReady(duel, viewer) ? waveMages(duel, viewer) : [];
   return isTome(id) ? tomePicks(duel, viewer) : springAllies(duel, viewer);
@@ -1368,7 +1374,7 @@ function springLive(duel: Duel, viewer: Side, id?: string) {
   if (springPicks(duel, viewer, id).length === 0) return false;
   // Sóng ma pháp lan tỏa là phép chậm: chỉ lượt chính, ngoài chuỗi.
   if (id === WAVE_CARD && duel.step !== "main") return false;
-  if (duel.step === "respond") return duel.hold?.priority === viewer && !duel.hold?.stage && (isHeart(id ?? "") || (!slowWaiting(duel) && !doomWaiting(duel)));
+  if (duel.step === "respond") return duel.hold?.priority === viewer && !duel.hold?.stage && (isHeart(id ?? "") || id === LINK_CARD || (!slowWaiting(duel) && !doomWaiting(duel)));
   return duel.step === "main" && duel.turn === viewer && !duel.upkeep && duel.gemCap !== viewer && duel.gemWarn !== viewer;
 }
 const QUIET_SPELLS = new Set(["soi-xich-dia-nguc", "vong-nguyen-rua-ac-ma", "sung-loi-pha"]);
@@ -3472,7 +3478,7 @@ function PlayPage() {
     const birdSide = duel.birdAsk ? (duel.birdAsk.side ?? (duel.players[1].field.some((mon) => mon?.uid === duel.birdAsk?.uid) ? 1 : 0)) : null;
     // L3 (16/12): câu hỏi nam châm xếp hàng trong chuỗi (vd Giao kèo hy sinh nam châm lúc máy đang đánh) chỉ hiện khi chuỗi
     // xong (`magnetPicking`); đọc thẳng `magnetAsk` thì máy chờ người chơi trả lời bảng chưa hiện: kẹt.
-    const askSide = sanganPicking(duel)?.side ?? duel.trimAsk?.[0]?.side ?? duel.wileAsk?.[0]?.side ?? duel.dragonAsk?.[0]?.side ?? duel.rescueAsk?.[0]?.side ?? duel.hauntAsk?.[0]?.side ?? duel.hexAsk?.side ?? duel.tutorAsk?.side ?? duel.mageAsk?.side ?? (duel.tradeAsk && duel.tradeAsk.picks[viewer] == null ? viewer : null) ?? duel.fogAsk?.side ?? magnetPicking(duel)?.side ?? duel.borrowAsk?.side ?? birdSide ?? duel.rhinoAsk?.side ?? null;
+    const askSide = sanganPicking(duel)?.side ?? duel.trimAsk?.[0]?.side ?? duel.wileAsk?.[0]?.side ?? duel.dragonAsk?.[0]?.side ?? duel.rescueAsk?.[0]?.side ?? duel.hauntAsk?.[0]?.side ?? duel.hexAsk?.side ?? duel.tutorAsk?.side ?? duel.linkAsk?.side ?? duel.mageAsk?.side ?? (duel.tradeAsk && duel.tradeAsk.picks[viewer] == null ? viewer : null) ?? duel.fogAsk?.side ?? magnetPicking(duel)?.side ?? duel.borrowAsk?.side ?? birdSide ?? duel.rhinoAsk?.side ?? null;
     if (askSide === 0) return;
     const aiAsk = askSide === 1;
     if (!aiResponds && !aiMain && !aiParley && !aiAsk) return;
@@ -6503,7 +6509,7 @@ function PlayPage() {
     }
     const card = spellCard(id);
     // Chữ chủ game đọc cho từng lá; "và chuyển sang…" tách thành dòng riêng như bảng tóm tắt.
-    const lines = id === DEAL_CARD ? ["Chọn 1 quái thú đồng minh để hy sinh.", "Và rút 2 lá bài."] : id === WAVE_CARD ? ["Chọn 1 Phù Thuỷ Áo Đen để kích hoạt.", "Và gây sát thương phép lên toàn bộ quái thú địch."] : id === SOUL_CARD || id === HEART_CARD ? ["Chọn 1 quái thú đồng minh để hồi máu.", "Và chuyển sang trạng thái bất khả xâm phạm."] : isTome(id) ? ["Chọn 1 quái thú đồng minh để tăng sát thương phép cho kỹ năng gây sát thương kế tiếp."] : ["Chọn 1 quái thú đồng minh để hồi máu."];
+    const lines = id === DEAL_CARD ? ["Chọn 1 quái thú đồng minh để hy sinh.", "Và rút 2 lá bài."] : id === WAVE_CARD ? ["Chọn 1 Phù Thuỷ Áo Đen để kích hoạt.", "Và gây sát thương phép lên toàn bộ quái thú địch."] : id === LINK_CARD ? ["Chọn 1 quái thú đồng minh có nhóm liên kết.", "Và lấy 1 lá khác trong nhóm đó từ bộ bài lên tay."] : id === SOUL_CARD || id === HEART_CARD ? ["Chọn 1 quái thú đồng minh để hồi máu.", "Và chuyển sang trạng thái bất khả xâm phạm."] : isTome(id) ? ["Chọn 1 quái thú đồng minh để tăng sát thương phép cho kỹ năng gây sát thương kế tiếp."] : ["Chọn 1 quái thú đồng minh để hồi máu."];
     const go = () => {
       setAim({ kind: "spell", index, spellId: id });
     };
@@ -9192,7 +9198,7 @@ function PlayPage() {
         rows: {
           front: front !== null,
           back: back !== null,
-          advice: advisedRow(held.id),
+          advice: advisedMark(held.id),
           onRow: (row) => {
             const slot = row === "front" ? front : back;
             if (slot === null) return;
@@ -9217,7 +9223,7 @@ function PlayPage() {
         rows: {
           front: hideFront !== null,
           back: hideBack !== null,
-          advice: advisedRow(held.id),
+          advice: advisedMark(held.id),
           onRow: (row) => {
             const slot = row === "front" ? hideFront : hideBack;
             if (slot === null) return;
@@ -9543,7 +9549,7 @@ function PlayPage() {
     const rows: UnitRow[] = [];
     if (swapMagAsk) {
       for (const one of magnetChoices(duel).filter((pick) => pick.uid === swapMon.uid)) {
-        rows.push({ key: `swap-${one.verb}`, label: one.verb === "hand" ? "Về tay" : "Đổi hàng", icon: "phi-thu", kind: "attack", go: () => { close(); apply(answerMagnet(duel, `${one.verb}|f|${swapMon.uid}`)); } });
+        rows.push({ key: `swap-${one.verb}`, label: one.verb === "hand" ? "Về tay" : "Đổi hàng", icon: one.verb === "hand" ? "day-ve-tay" : "doi-hang", kind: "attack", go: () => { close(); apply(answerMagnet(duel, `${one.verb}|f|${swapMon.uid}`)); } });
       }
     } else if (valkAsk) {
       const pickAct = (verb: "row" | "hand") => {
@@ -9552,7 +9558,7 @@ function PlayPage() {
         if (Object.keys(next).length >= 2) valkGo(next);
         else setValkAsk({ ...valkAsk, acts: next });
       };
-      if (valkRowSlots(duel, swapFoeSide, swapMon.uid).length > 0) rows.push({ key: "swap-row", label: "Đổi hàng", icon: "phi-thu", kind: "attack", go: () => pickAct("row") });
+      if (valkRowSlots(duel, swapFoeSide, swapMon.uid).length > 0) rows.push({ key: "swap-row", label: "Đổi hàng", icon: "doi-hang", kind: "attack", go: () => pickAct("row") });
       if (!GOD_ALL.has(swapMon.cardId)) rows.push({ key: "swap-hand", label: "Về tay", icon: "phi-thu", kind: "attack", go: () => pickAct("hand") });
     }
     const slot = foe.field.findIndex((unit) => unit?.uid === swapMon.uid);
@@ -10708,6 +10714,31 @@ function PlayPage() {
           onTimeout={() => apply(answerNightTutor(duel, null))}
         />
       ) : null}
+      {duel.linkAsk && (duel.linkAsk.side === viewer || duel.mode === "net") ? (() => {
+        const ask = duel.linkAsk!;
+        const me = duel.players[ask.side];
+        const ally = me.field.find((unit) => unit?.uid === ask.uid) ?? null;
+        return (
+          <PickPanel
+            key={`link:${duel.seq}`}
+            mine={ask.side === viewer}
+            title="Liên kết sức mạnh"
+            sub={`Chọn 1 lá trong nhóm liên kết của ${ally ? fieldName(ally) : "quái đồng minh"} lấy lên tay`}
+            cards={ask.picks.flatMap((pick): PickCard[] => {
+              const mon = monsterCard(pick);
+              if (mon) {
+                const held = me.monsterDeck.find((pile) => pile.id === pick);
+                return [{ key: pick, face: <CardFace monster={mon} hand level={held?.saved?.level ?? 1} live={held ? reserveLive(held, mon) : undefined} /> }];
+              }
+              return spellCard(pick) ? [{ key: pick, face: <CardFace spellId={pick} hand /> }] : [];
+            })}
+            note={(pick) => pickNote(pick)}
+            onHold={(pick) => (monsterCard(pick) ? undefined : setInspect({ pile: "env", id: pick }))}
+            onConfirm={(pick) => apply(answerLink(duel, pick))}
+            onTimeout={() => apply(answerLink(duel, null))}
+          />
+        );
+      })() : null}
       {duel.mageAsk && (duel.mageAsk.side === viewer || duel.mode === "net") ? (
         <PickPanel
           key={`mage:${duel.seq}:${duel.mageAsk.left}`}
@@ -11643,7 +11674,7 @@ function PlayPage() {
                               rows: {
                                 front: front !== null,
                                 back: back !== null,
-                                advice: advisedRow(held.id),
+                                advice: advisedMark(held.id),
                                 onRow: (row: SummonRow) => {
                                   const slot = row === "front" ? front : back;
                                   if (slot !== null) go(slot);
@@ -12615,8 +12646,8 @@ function PlayPage() {
                 top={SHOW_TOP}
                 under={
                   <div className="stage-opts is-rows">
-                    <RowArrow row="front" off={rows.front === null || land !== null} advised={advisedRow(CHAOS_MAGE) === "front"} onPick={() => rows.front !== null && (playPack("cut"), setChaosLand({ ...(early ? { early } : {}), slot: rows.front }))} />
-                    <RowArrow row="back" off={rows.back === null || land !== null} advised={advisedRow(CHAOS_MAGE) === "back"} onPick={() => rows.back !== null && (playPack("cut"), setChaosLand({ ...(early ? { early } : {}), slot: rows.back }))} />
+                    <RowArrow row="front" off={rows.front === null || land !== null} advised={advisedAt(CHAOS_MAGE, "front")} onPick={() => rows.front !== null && (playPack("cut"), setChaosLand({ ...(early ? { early } : {}), slot: rows.front }))} />
+                    <RowArrow row="back" off={rows.back === null || land !== null} advised={advisedAt(CHAOS_MAGE, "back")} onPick={() => rows.back !== null && (playPack("cut"), setChaosLand({ ...(early ? { early } : {}), slot: rows.back }))} />
                   </div>
                 }
               >
@@ -12761,8 +12792,8 @@ function PlayPage() {
                 <div className={`stage-opts is-${stage.mode}`}>
                   {stage.mode === "rows" && stageRows ? (
                     <>
-                      <RowArrow row="front" off={stageRows.front === null || stageWaits} advised={advisedRow(stage.id) === "front"} onPick={() => stageRows.front !== null && (playPack("cut"), setStage({ ...stage, leave: { kind: "land", slot: stageRows.front } }))} />
-                      <RowArrow row="back" off={stageRows.back === null || stageWaits} advised={advisedRow(stage.id) === "back"} onPick={() => stageRows.back !== null && (playPack("cut"), setStage({ ...stage, leave: { kind: "land", slot: stageRows.back } }))} />
+                      <RowArrow row="front" off={stageRows.front === null || stageWaits} advised={advisedAt(stage.id, "front")} onPick={() => stageRows.front !== null && (playPack("cut"), setStage({ ...stage, leave: { kind: "land", slot: stageRows.front } }))} />
+                      <RowArrow row="back" off={stageRows.back === null || stageWaits} advised={advisedAt(stage.id, "back")} onPick={() => stageRows.back !== null && (playPack("cut"), setStage({ ...stage, leave: { kind: "land", slot: stageRows.back } }))} />
                       {hatSlots(duel, viewer).length > 0 && !stageWaits ? (
                         <button type="button" className="hat-pick" aria-label={tr("Vào mũ")} onClick={(event) => { event.stopPropagation(); const at = hatSlots(duel, viewer)[0]; if (at !== undefined) { playPack("cut"); setStage({ ...stage, hat: true, leave: { kind: "land", slot: at as Slot } }); } }}>
                           <img src="/ui/mu-icon.webp?v=1" alt="" draggable={false} />
@@ -13050,8 +13081,8 @@ function PlayPage() {
         {tutorial && (pickStage === "rows" || (pickActs.length === 1 && pickActs[0].key === "summon")) && pickShown && pickSpot && pickMon !== null ? (
           // Mũi tên chọn hàng (chủ game 28/10): ngoài lá, ngay trên mép trên lá, nằm cạnh nhau như ở nút Triệu hồi.
           <span className="row-arrows is-hand" style={{ left: `${pickSpot.x}%`, top: `${pickSpot.top}%` }}>
-            <RowArrow row="front" off={pickShown.front === null} advised={advisedRow(you.reserve[pickMon]?.id) === "front"} onPick={() => pickRow(pickMon, "front")} />
-            <RowArrow row="back" off={pickShown.back === null} advised={advisedRow(you.reserve[pickMon]?.id) === "back"} onPick={() => pickRow(pickMon, "back")} />
+            <RowArrow row="front" off={pickShown.front === null} advised={advisedAt(you.reserve[pickMon]?.id, "front")} onPick={() => pickRow(pickMon, "front")} />
+            <RowArrow row="back" off={pickShown.back === null} advised={advisedAt(you.reserve[pickMon]?.id, "back")} onPick={() => pickRow(pickMon, "back")} />
           </span>
         ) : null}
         {/* Bố cục chung (chủ game 28/10, theo bàn Grok): OK / chuyển lượt to trên cầu mana; X đỏ (huỷ) và con mắt (xem trước)
@@ -13803,8 +13834,8 @@ function PlayPage() {
             ) : null}
             {fuseShow.phase === "rows" && fuseRows ? (
               <div className="stage-opts is-rows is-fuse">
-                <RowArrow row="front" off={fuseRows.front === null} advised={advisedRow(fuseShow.resultId) === "front"} onPick={() => fuseLand("front")} />
-                <RowArrow row="back" off={fuseRows.back === null} advised={advisedRow(fuseShow.resultId) === "back"} onPick={() => fuseLand("back")} />
+                <RowArrow row="front" off={fuseRows.front === null} advised={advisedAt(fuseShow.resultId, "front")} onPick={() => fuseLand("front")} />
+                <RowArrow row="back" off={fuseRows.back === null} advised={advisedAt(fuseShow.resultId, "back")} onPick={() => fuseLand("back")} />
               </div>
             ) : null}
           </div>
