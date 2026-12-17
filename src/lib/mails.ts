@@ -118,287 +118,117 @@ export const MAILS: Mail[] = [
     gifts: [{ kind: "deck", id: "yami-yugi-1", days: 30 }],
   },
   {
-    id: "tin-battle-city-1",
+    id: "tin-battle-city-4",
     from: MAIL_FROM,
     kind: "news",
     tag: "update",
     date: "2026-12-17",
-    cover: "chien-binh-nam-cham-valkyrion",
-    kicker: "BẢN B.0.1 · BATTLE CITY · PHẦN 1/4",
-    title: "Battle City phần 1: Chiến binh nam châm và các Hiệp sĩ",
-    body: "Battle City là giải đấu mà Yami Yugi bước vào với bộ bài đổi qua từng vòng. Ở vòng loại và tứ kết, cậu dùng các Chiến binh nam châm cùng dàn phù thuỷ. Clash of the Beasts đưa cả bộ bài ấy vào game, chia làm 4 phần tin. Phần 1 mở đầu bằng hai nhóm lớn: Chiến binh nam châm và các Hiệp sĩ, mỗi nhóm có một quái dung hợp ngoài bộ, rồi tới những quái thú và phép đi cùng.",
-    intro: "Battle City là giải đấu mà Yami Yugi bước vào với bộ bài đổi qua từng vòng. Ở vòng loại và tứ kết, cậu dùng các Chiến binh nam châm cùng dàn phù thuỷ. Clash of the Beasts đưa cả bộ bài ấy vào game, chia làm 4 phần tin. Phần 1 mở đầu bằng hai nhóm lớn: Chiến binh nam châm và các Hiệp sĩ, mỗi nhóm có một quái dung hợp ngoài bộ, rồi tới những quái thú và phép đi cùng.",
+    cover: "ky-si-bong-toi",
+    kicker: "BẢN B.0.1 · BATTLE CITY · PHẦN 4/4",
+    title: "Bản B.0.1, phần 4/4: Những lá cùng đợt",
+    body: "Phần cuối gom những lá ra mắt cùng thời gian với bộ Battle City nhưng không thuộc nhóm nào ở ba phần trước: năm quái thú mới với Hắc ám kỵ sĩ Gaia dẫn đầu, và bảy lá phép như Màn che phù thuỷ, Ống ma pháp, Tẩy não, Mượn xác hoàn hồn.",
+    intro: "Phần cuối gom những lá ra mắt cùng thời gian với bộ Battle City nhưng không thuộc nhóm nào ở ba phần trước: năm quái thú mới với Hắc ám kỵ sĩ Gaia dẫn đầu, và bảy lá phép như Màn che phù thuỷ, Ống ma pháp, Tẩy não, Mượn xác hoàn hồn.",
     blocks: [
       {
-        "card": "chien-binh-nam-cham-alpha",
-        "name": "Chiến binh nam châm Alpha",
+        "card": "ky-si-bong-toi",
+        "name": "Hắc ám kỵ sĩ Gaia",
         "type": "monster",
-        "tagline": "Khi triệu hồi, Hút một chiến binh nam châm khác loại về tay hoặc xuống sân. Skill Đẩy đưa một lá khác xuống mộ và đổi lại mana.",
+        "tagline": "Không tấn công thường mà đánh bằng lá Vó ngựa huỷ diệt tạo ra mỗi lượt. Thương xuyên phá bỏ hết thủ của địch.",
         "section": {
-          "title": "Chiến binh nam châm",
-          "sub": "Ba lá 2 sao cùng một bộ, mỗi lá đảm nhận một việc: Hút, Đẩy hoặc Hoán vị từ trường. Gom đủ ba để dung hợp ra Valkyrion.",
-          "hue": "#3ec6ff",
+          "title": "Quái thú cùng đợt",
+          "sub": "Năm quái thú ra mắt cùng thời gian với bộ Battle City, mỗi con một cách chơi riêng.",
+          "hue": "#e3c27a",
           "cards": [
-            "chien-binh-nam-cham-alpha",
-            "chien-binh-nam-cham-beta",
-            "chien-binh-nam-cham-gramma",
-            "chien-binh-nam-cham-valkyrion"
+            "ky-si-bong-toi",
+            "than-gio",
+            "vua-suong-mu",
+            "mam-non-thanh-tinh",
+            "slime-hoi-sinh"
           ]
         }
       },
       {
-        "card": "chien-binh-nam-cham-beta",
-        "name": "Chiến binh nam châm Beta",
+        "card": "than-gio",
+        "name": "Thần gió",
         "type": "monster",
-        "tagline": "Khi triệu hồi, đẩy một kẻ địch về tay hoặc đổi hàng của nó. Khi rời sân, Hút một nam châm từ bộ bài xuống thẳng sân."
+        "tagline": "Nổi gió: thổi một quái thú hoặc một tường thành về bộ bài của đối thủ."
       },
       {
-        "card": "chien-binh-nam-cham-gramma",
-        "name": "Chiến binh nam châm Gramma",
+        "card": "vua-suong-mu",
+        "name": "Vua sương mù",
         "type": "monster",
-        "tagline": "Khi triệu hồi, Đẩy một chiến binh nam châm khác loại xuống mộ và nhận thêm mana. Skill Hút đưa nam châm từ mộ hoặc bộ bài lên tay."
+        "tagline": "Phủ sương mù: đổi một đồng minh trên sân với một lá có máu gần bằng trong bộ bài, lá mới vào sân ở trạng thái úp."
       },
       {
-        "card": "chien-binh-nam-cham-valkyrion",
-        "name": "Chiến binh nam châm Valkyrion",
+        "card": "mam-non-thanh-tinh",
+        "name": "Mầm non thành tinh",
         "type": "monster",
-        "tagline": "Ba nam châm hợp thể. Mỗi quái đổi vị trí đều cho nó thêm công, phòng ngự và hồi máu, và nó phản lại phòng ngự thành sát thương phép. Dưới 4 máu, nó tách lại thành ba nam châm.",
-        "badge": "DUNG HỢP"
+        "tagline": "Con mồi: mỗi quái thú đồng minh triệu hồi sau sẽ ra đòn lên nó để bạn hồi 1 mana và rút 1 lá bài."
       },
       {
-        "card": "hiep-si-cua-vua",
-        "name": "Hiệp sĩ của vua",
+        "card": "slime-hoi-sinh",
+        "name": "Slime hồi sinh",
         "type": "monster",
-        "tagline": "Khiên tự dựng trước lần nhận sát thương đầu tiên, Kiếm tăng công khi tấn công. Lời thề gọi Hiệp sĩ của hậu lên tay.",
-        "section": {
-          "title": "Các Hiệp sĩ",
-          "sub": "Bộ ba hiệp sĩ cùng một lời thề: Hộ vệ, vua và hậu gọi nhau ra sân. Gom đủ ba để dung hợp ra Hiệp sĩ át chủ bài.",
-          "hue": "#ffbe0b",
-          "cards": [
-            "hiep-si-cua-vua",
-            "hiep-si-cua-hau",
-            "hiep-si-ho-ve",
-            "hiep-si-huyen-bi"
-          ]
-        }
+        "tagline": "Thế mạng: chặn thay cho bất kỳ mục tiêu nào, hồi sinh sau khi chết nhưng bạn phải trả mana để duy trì."
       },
       {
-        "card": "hiep-si-cua-hau",
-        "name": "Hiệp sĩ của hậu",
-        "type": "monster",
-        "tagline": "Cũng có Khiên và Kiếm như vua. Lời thề của hậu gọi Hiệp sĩ của vua lên tay, nếu đã có thì bạn rút 1 lá bài."
-      },
-      {
-        "card": "hiep-si-ho-ve",
-        "name": "Hiệp sĩ hộ vệ",
-        "type": "monster",
-        "tagline": "Tự xuất trận khi có 2 hiệp sĩ khác tên trên sân, và đổi chỗ với một đồng minh khi có quái bị nhắm tới."
-      },
-      {
-        "card": "hiep-si-huyen-bi",
-        "name": "Hiệp sĩ át chủ bài",
-        "type": "monster",
-        "tagline": "Ba hiệp sĩ hợp thể. Kiếm áp cho mọi lần ra đòn, Khiên tự dựng thành lá chắn hoặc khiên phép, Điều động đưa đồng minh vào thế chỗ khi có đòn nhắm tới.",
-        "badge": "DUNG HỢP"
-      },
-      {
-        "card": "cuc-bong-ma-quai",
-        "name": "Kuriboh",
-        "type": "monster",
-        "tagline": "Quái 1 sao tự phát nổ khi giáp lá cà, và có thể nhân đôi sau khi bị tiêu diệt.",
-        "section": {
-          "title": "Những quái thú khác",
-          "sub": "Ba lá nhỏ nhưng mỗi lá một lối chơi riêng, hợp với mọi bộ bài.",
-          "hue": "#d9a86c",
-          "cards": [
-            "cuc-bong-ma-quai",
-            "linh-chien-da-khong-lo",
-            "tieu-quy-tinh-nghich"
-          ]
-        }
-      },
-      {
-        "card": "linh-chien-da-khong-lo",
-        "name": "Lính chiến đá khổng lồ",
-        "type": "monster",
-        "tagline": "Là tường thành sống: khi nó ở trên sân, quái địch không thể chọn mục tiêu tấn công nào khác ngoài nó."
-      },
-      {
-        "card": "tieu-quy-tinh-nghich",
-        "name": "Tiểu quỷ tinh nghịch",
-        "type": "monster",
-        "tagline": "Mỗi hành động của đối thủ đều có 25% dính bẫy, và nó lập tức tấn công siêu tốc quái thú có máu thấp nhất."
-      },
-      {
-        "card": "mui-ten-pha-phep",
-        "name": "Mũi tên phá phép",
+        "card": "man-che-phu-thuy",
+        "name": "Màn che phù thuỷ",
         "type": "spell",
-        "tagline": "Đổi điểm cuối của phép mà đối thủ đã nhắm vào bạn hoặc quái đồng minh.",
+        "tagline": "Khi người chơi bị tấn công, triệu hồi Phù Thuỷ Áo Đen ra sân và lập tức đáp trả bằng quả cầu hắc thuật.",
         "section": {
-          "title": "Phép đi cùng",
-          "sub": "Bốn lá phép hợp với hai nhóm trên: bẻ hướng phép, hút phép, đào lại quái và hồi sinh.",
+          "title": "Lá phép cùng đợt",
+          "sub": "Bảy lá phép của đợt Battle City: che chắn, bẻ hướng, mượn xác, đảo vị trí.",
           "hue": "#ff4f93",
           "cards": [
-            "mui-ten-pha-phep",
-            "hap-thu-ma-phap",
-            "ke-dao-mo",
-            "hoi-sinh-quai-thu"
+            "man-che-phu-thuy",
+            "ong-ma-phap",
+            "guong-ky-uc",
+            "tay-nao",
+            "muon-xac-hoan-hon",
+            "hop-ma-thuat",
+            "bi-kip-ma-thuat"
           ]
         }
       },
       {
-        "card": "hap-thu-ma-phap",
-        "name": "Hấp thụ ma pháp",
+        "card": "ong-ma-phap",
+        "name": "Ống ma pháp",
         "type": "spell",
-        "tagline": "Hấp thụ lá phép đang được thi triển."
+        "tagline": "Đổi hướng skill sát thương đơn mục tiêu đang nhắm về sân bạn sang một mục tiêu phía đối phương."
       },
       {
-        "card": "ke-dao-mo",
-        "name": "Kẻ đào mộ",
+        "card": "guong-ky-uc",
+        "name": "Gương ký ức",
         "type": "spell",
-        "tagline": "Đào lại một quái thú hoặc phép của đối thủ đã rời sân."
+        "tagline": "Tạo bản sao của một đồng minh đã hy sinh lên tay."
       },
       {
-        "card": "hoi-sinh-quai-thu",
-        "name": "Hồi sinh quái thú",
+        "card": "tay-nao",
+        "name": "Tẩy não",
         "type": "spell",
-        "tagline": "Hồi sinh một quái thú đã chết của cả hai phe, lập tức lao ra chặn đòn tấn công."
+        "tagline": "Đưa một quái thú dưới 4 sao của đối thủ về phe bạn trong 1 lượt."
+      },
+      {
+        "card": "muon-xac-hoan-hon",
+        "name": "Mượn xác hoàn hồn",
+        "type": "spell",
+        "tagline": "Mượn máu của đồng minh vừa hy sinh để đưa một quái thú từ mộ trở về, nhưng quái đó không có phòng ngự."
+      },
+      {
+        "card": "hop-ma-thuat",
+        "name": "Tủ ma thuật tử thần",
+        "type": "spell",
+        "tagline": "Khi đồng minh bị đánh thường, hoán đổi vị trí của nó với một quái thú đối phương cho tới hết lượt."
+      },
+      {
+        "card": "bi-kip-ma-thuat",
+        "name": "Bí kíp ma thuật",
+        "type": "spell",
+        "tagline": "Tăng 3 sát thương phép cho skill kế tiếp của đồng minh, hạ được mục tiêu thì rút 1 lá."
       }
     ],
-    outro: "Thay đổi hệ thống đi kèm: game chỉ còn hiện các keyword có luật riêng, bấm vào icon keyword trên bảng quái để xem tên và mô tả. Siêu tốc đổi tên thành Đột kích, và Hiệp sĩ hộ vệ không còn bị giới hạn chỉ đứng hàng trước. Khi chơi bộ Chiến binh nam châm, các lá nên bấm kế tiếp sẽ sáng viền xanh ngọc để bạn dễ nhìn ra combo.",
-  },
-  {
-    id: "tin-battle-city-2",
-    from: MAIL_FROM,
-    kind: "news",
-    tag: "update",
-    date: "2026-12-17",
-    cover: "duc-than-long-ra",
-    kicker: "BẢN B.0.2 · BATTLE CITY · PHẦN 2/4",
-    title: "Battle City phần 2: Ba vị thần Ai Cập",
-    body: "Sang bán kết và chung kết, bộ bài của Battle City xoay quanh ba vị thần Ai Cập. Game có quái 8 sao đầu tiên: bạn hiến tế đúng 4 quái thú để gọi thần ra sân. Phần 2 giới thiệu Dực Thần Long Ra, Cự thần binh Obelisk, Thân rồng bầu trời Osiris, hai quái thú hỗ trợ và chín lá phép xoay quanh mộ, tay bài và những cái giá phải trả.",
-    intro: "Sang bán kết và chung kết, bộ bài của Battle City xoay quanh ba vị thần Ai Cập. Game có quái 8 sao đầu tiên: bạn hiến tế đúng 4 quái thú để gọi thần ra sân. Phần 2 giới thiệu Dực Thần Long Ra, Cự thần binh Obelisk, Thân rồng bầu trời Osiris, hai quái thú hỗ trợ và chín lá phép xoay quanh mộ, tay bài và những cái giá phải trả.",
-    blocks: [
-      {
-        "card": "duc-than-long-ra",
-        "name": "Dực Thần Long Ra",
-        "type": "monster",
-        "tagline": "Muốn gọi thần ra sân, bạn phải hiến tế đúng 4 quái thú, và nó nhận một nửa chỉ số của các vật tế.",
-        "badge": "THẦN 8★",
-        "section": {
-          "title": "Ba vị thần Ai Cập",
-          "sub": "Ba quái 8 sao, ba cách gọi ra sân. Cả ba đều mang Ảo thần: phép sát thương và hiệu ứng trục xuất không có tác dụng với thần.",
-          "hue": "#ffd43b",
-          "cards": [
-            "duc-than-long-ra",
-            "cu-than-binh-obelisk",
-            "than-rong-bau-troi-osiris"
-          ]
-        }
-      },
-      {
-        "card": "cu-than-binh-obelisk",
-        "name": "Cự thần binh Obelisk",
-        "type": "monster",
-        "tagline": "Hiến tế quái thú để tung cú đấm xuyên chặn, hoặc đánh lan ra toàn bộ kẻ địch trên sân.",
-        "badge": "THẦN 8★"
-      },
-      {
-        "card": "than-rong-bau-troi-osiris",
-        "name": "Thân rồng bầu trời Osiris",
-        "type": "monster",
-        "tagline": "Công và máu của nó đổi theo số lá trên tay bạn. Khi đối thủ triệu hồi quái, nó khắc ấn lôi điện lên quái đó.",
-        "badge": "THẦN 8★"
-      },
-      {
-        "card": "ac-quy-gilfer",
-        "name": "Ác quỷ Gilfer",
-        "type": "monster",
-        "tagline": "Chết đi vẫn để lại lời nguyền, ám vĩnh viễn một kẻ địch.",
-        "section": {
-          "title": "Quái thú hỗ trợ",
-          "sub": "Hai quái thú giữ nhịp cho trận đấu trong lúc bạn chuẩn bị gọi thần.",
-          "hue": "#b44dff",
-          "cards": [
-            "ac-quy-gilfer",
-            "ve-binh-khien-lon"
-          ]
-        }
-      },
-      {
-        "card": "ve-binh-khien-lon",
-        "name": "Vệ binh khiên lớn",
-        "type": "monster",
-        "tagline": "Che chắn tối đa 2 lần mỗi lượt cho đồng đội, và cuối lượt hồi lại phòng ngự đã mất."
-      },
-      {
-        "card": "den-tho-cua-quy",
-        "name": "Đền thờ của quỷ",
-        "type": "spell",
-        "tagline": "Đổi hướng một đòn đơn mục tiêu vào một token Tế lễ, đổi lấy máu của chính bạn.",
-        "section": {
-          "title": "Phép của đợt này",
-          "sub": "Chín lá phép xoay quanh mộ, tay bài và những cái giá phải trả.",
-          "hue": "#ff4f93",
-          "cards": [
-            "den-tho-cua-quy",
-            "giao-keo-voi-ac-quy",
-            "giai-thoat-linh-hon",
-            "huy-diet",
-            "huy-diet-tay-bai"
-          ]
-        }
-      },
-      {
-        "card": "giao-keo-voi-ac-quy",
-        "name": "Giao kèo với ác quỷ",
-        "type": "spell",
-        "tagline": "Hy sinh một quái thú đồng minh để rút 2 lá bài."
-      },
-      {
-        "card": "giai-thoat-linh-hon",
-        "name": "Giải thoát linh hồn",
-        "type": "spell",
-        "tagline": "Giải thoát mọi quái thú trong mộ của cả hai bên, rồi án ngữ trên sân như một tường thành vĩnh viễn."
-      },
-      {
-        "card": "huy-diet",
-        "name": "Huỷ diệt",
-        "type": "spell",
-        "tagline": "Tiêu diệt một quái thú địch bất kỳ."
-      },
-      {
-        "card": "huy-diet-tay-bai",
-        "name": "Hủy diệt tay bài",
-        "type": "spell",
-        "tagline": "Hai bên cùng bỏ hết bài trên tay, xáo bài và rút lại đúng số lá đó."
-      },
-      {
-        "card": "vong-nguyen-rua-ac-ma",
-        "name": "Thần chú lục vong tinh",
-        "type": "spell",
-        "tagline": "Chặn đòn tấn công hoặc skill gây sát thương của một quái thú và nguyền nó, sát thương nó gây ra chỉ còn một nửa."
-      },
-      {
-        "card": "trao-doi",
-        "name": "Trao đổi",
-        "type": "spell",
-        "tagline": "Hai bên lộ bài trên tay và lấy của nhau mỗi người một lá."
-      },
-      {
-        "card": "kiem-phong-an-the-bai",
-        "name": "Kiếm phong ấn thẻ bài",
-        "type": "spell",
-        "tagline": "Xé 1 lá bài ngẫu nhiên trên tay đối thủ."
-      },
-      {
-        "card": "bao-mon-sinh-menh",
-        "name": "Bào mòn sinh mệnh",
-        "type": "spell",
-        "tagline": "Bỏ 1 lá bài để đưa lá này lên sân như tường thành, rồi đếm cho tới khi đối thủ phải bỏ hết bài trên tay."
-      }
-    ],
-    outro: "Thay đổi đi kèm: nút mắt trên bàn đấu nay bấm để bật hoặc tắt. Khi bật, game chạy thử hàng chờ trên một bản sao của ván đấu với đủ hiệu ứng và âm thanh, rồi hiện bảng tóm tắt kết quả. Bấm lại nút mắt, ván đấu về nguyên trạng.",
+    outro: "Đó là toàn bộ bộ bài Yugi Battle City trong bản cập nhật này. Chúc bạn tìm ra những combo của riêng mình.",
   },
   {
     id: "tin-battle-city-3",
@@ -407,8 +237,8 @@ export const MAILS: Mail[] = [
     tag: "update",
     date: "2026-12-17",
     cover: "nha-ao-thuat-bong-toi",
-    kicker: "BẢN B.0.3 · BATTLE CITY · PHẦN 3/4",
-    title: "Battle City phần 3: Dàn phù thuỷ và những thú huyền thoại",
+    kicker: "BẢN B.0.1 · BATTLE CITY · PHẦN 3/4",
+    title: "Bản B.0.1, phần 3/4: Dàn phù thuỷ và những thú huyền thoại",
     body: "Dàn phù thuỷ là gương mặt quen của Yami Yugi. Phần 3 gom nhóm Phù Thuỷ Áo Đen cùng Kiếm sĩ diệt rồng và quái dung hợp Siêu ma đạo kiếm sĩ, cô học trò Nữ Phù Thuỷ Bóng Đêm, nhóm thú huyền thoại Gazelle, Berfomet và Chimera, cùng các lá phép hắc thuật và lá Liên kết sức mạnh mới.",
     intro: "Dàn phù thuỷ là gương mặt quen của Yami Yugi. Phần 3 gom nhóm Phù Thuỷ Áo Đen cùng Kiếm sĩ diệt rồng và quái dung hợp Siêu ma đạo kiếm sĩ, cô học trò Nữ Phù Thuỷ Bóng Đêm, nhóm thú huyền thoại Gazelle, Berfomet và Chimera, cùng các lá phép hắc thuật và lá Liên kết sức mạnh mới.",
     blocks: [
@@ -552,116 +382,286 @@ export const MAILS: Mail[] = [
     outro: "Thay đổi đi kèm: Hắc pháp sư của Phù Thuỷ Áo Đen không còn tạo lá ngẫu nhiên, bạn chọn từng lá trong 3 lá phép hắc thuật. Lá Liên kết sức mạnh dùng được với mọi quái có nhóm liên kết trong kho: bấm icon 3 lá ở góc trên lá quái để xem nhóm của nó.",
   },
   {
-    id: "tin-battle-city-4",
+    id: "tin-battle-city-2",
     from: MAIL_FROM,
     kind: "news",
     tag: "update",
     date: "2026-12-17",
-    cover: "ky-si-bong-toi",
-    kicker: "BẢN B.0.4 · BATTLE CITY · PHẦN 4/4",
-    title: "Battle City phần 4: Những lá cùng đợt",
-    body: "Phần cuối gom những lá ra mắt cùng thời gian với bộ Battle City nhưng không thuộc nhóm nào ở ba phần trước: năm quái thú mới với Hắc ám kỵ sĩ Gaia dẫn đầu, và bảy lá phép như Màn che phù thuỷ, Ống ma pháp, Tẩy não, Mượn xác hoàn hồn.",
-    intro: "Phần cuối gom những lá ra mắt cùng thời gian với bộ Battle City nhưng không thuộc nhóm nào ở ba phần trước: năm quái thú mới với Hắc ám kỵ sĩ Gaia dẫn đầu, và bảy lá phép như Màn che phù thuỷ, Ống ma pháp, Tẩy não, Mượn xác hoàn hồn.",
+    cover: "duc-than-long-ra",
+    kicker: "BẢN B.0.1 · BATTLE CITY · PHẦN 2/4",
+    title: "Bản B.0.1, phần 2/4: Ba vị thần Ai Cập",
+    body: "Sang bán kết và chung kết, bộ bài của Battle City xoay quanh ba vị thần Ai Cập. Game có quái 8 sao đầu tiên: bạn hiến tế đúng 4 quái thú để gọi thần ra sân. Phần 2 giới thiệu Dực Thần Long Ra, Cự thần binh Obelisk, Thân rồng bầu trời Osiris, hai quái thú hỗ trợ và chín lá phép xoay quanh mộ, tay bài và những cái giá phải trả.",
+    intro: "Sang bán kết và chung kết, bộ bài của Battle City xoay quanh ba vị thần Ai Cập. Game có quái 8 sao đầu tiên: bạn hiến tế đúng 4 quái thú để gọi thần ra sân. Phần 2 giới thiệu Dực Thần Long Ra, Cự thần binh Obelisk, Thân rồng bầu trời Osiris, hai quái thú hỗ trợ và chín lá phép xoay quanh mộ, tay bài và những cái giá phải trả.",
     blocks: [
       {
-        "card": "ky-si-bong-toi",
-        "name": "Hắc ám kỵ sĩ Gaia",
+        "card": "duc-than-long-ra",
+        "name": "Dực Thần Long Ra",
         "type": "monster",
-        "tagline": "Không tấn công thường mà đánh bằng lá Vó ngựa huỷ diệt tạo ra mỗi lượt. Thương xuyên phá bỏ hết thủ của địch.",
+        "tagline": "Muốn gọi thần ra sân, bạn phải hiến tế đúng 4 quái thú, và nó nhận một nửa chỉ số của các vật tế.",
+        "badge": "THẦN 8★",
         "section": {
-          "title": "Quái thú cùng đợt",
-          "sub": "Năm quái thú ra mắt cùng thời gian với bộ Battle City, mỗi con một cách chơi riêng.",
-          "hue": "#e3c27a",
+          "title": "Ba vị thần Ai Cập",
+          "sub": "Ba quái 8 sao, ba cách gọi ra sân. Cả ba đều mang Ảo thần: phép sát thương và hiệu ứng trục xuất không có tác dụng với thần.",
+          "hue": "#ffd43b",
           "cards": [
-            "ky-si-bong-toi",
-            "than-gio",
-            "vua-suong-mu",
-            "mam-non-thanh-tinh",
-            "slime-hoi-sinh"
+            "duc-than-long-ra",
+            "cu-than-binh-obelisk",
+            "than-rong-bau-troi-osiris"
           ]
         }
       },
       {
-        "card": "than-gio",
-        "name": "Thần gió",
+        "card": "cu-than-binh-obelisk",
+        "name": "Cự thần binh Obelisk",
         "type": "monster",
-        "tagline": "Nổi gió: thổi một quái thú hoặc một tường thành về bộ bài của đối thủ."
+        "tagline": "Hiến tế quái thú để tung cú đấm xuyên chặn, hoặc đánh lan ra toàn bộ kẻ địch trên sân.",
+        "badge": "THẦN 8★"
       },
       {
-        "card": "vua-suong-mu",
-        "name": "Vua sương mù",
+        "card": "than-rong-bau-troi-osiris",
+        "name": "Thân rồng bầu trời Osiris",
         "type": "monster",
-        "tagline": "Phủ sương mù: đổi một đồng minh trên sân với một lá có máu gần bằng trong bộ bài, lá mới vào sân ở trạng thái úp."
+        "tagline": "Công và máu của nó đổi theo số lá trên tay bạn. Khi đối thủ triệu hồi quái, nó khắc ấn lôi điện lên quái đó.",
+        "badge": "THẦN 8★"
       },
       {
-        "card": "mam-non-thanh-tinh",
-        "name": "Mầm non thành tinh",
+        "card": "ac-quy-gilfer",
+        "name": "Ác quỷ Gilfer",
         "type": "monster",
-        "tagline": "Con mồi: mỗi quái thú đồng minh triệu hồi sau sẽ ra đòn lên nó để bạn hồi 1 mana và rút 1 lá bài."
-      },
-      {
-        "card": "slime-hoi-sinh",
-        "name": "Slime hồi sinh",
-        "type": "monster",
-        "tagline": "Thế mạng: chặn thay cho bất kỳ mục tiêu nào, hồi sinh sau khi chết nhưng bạn phải trả mana để duy trì."
-      },
-      {
-        "card": "man-che-phu-thuy",
-        "name": "Màn che phù thuỷ",
-        "type": "spell",
-        "tagline": "Khi người chơi bị tấn công, triệu hồi Phù Thuỷ Áo Đen ra sân và lập tức đáp trả bằng quả cầu hắc thuật.",
+        "tagline": "Chết đi vẫn để lại lời nguyền, ám vĩnh viễn một kẻ địch.",
         "section": {
-          "title": "Lá phép cùng đợt",
-          "sub": "Bảy lá phép của đợt Battle City: che chắn, bẻ hướng, mượn xác, đảo vị trí.",
+          "title": "Quái thú hỗ trợ",
+          "sub": "Hai quái thú giữ nhịp cho trận đấu trong lúc bạn chuẩn bị gọi thần.",
+          "hue": "#b44dff",
+          "cards": [
+            "ac-quy-gilfer",
+            "ve-binh-khien-lon"
+          ]
+        }
+      },
+      {
+        "card": "ve-binh-khien-lon",
+        "name": "Vệ binh khiên lớn",
+        "type": "monster",
+        "tagline": "Che chắn tối đa 2 lần mỗi lượt cho đồng đội, và cuối lượt hồi lại phòng ngự đã mất."
+      },
+      {
+        "card": "den-tho-cua-quy",
+        "name": "Đền thờ của quỷ",
+        "type": "spell",
+        "tagline": "Đổi hướng một đòn đơn mục tiêu vào một token Tế lễ, đổi lấy máu của chính bạn.",
+        "section": {
+          "title": "Phép của đợt này",
+          "sub": "Chín lá phép xoay quanh mộ, tay bài và những cái giá phải trả.",
           "hue": "#ff4f93",
           "cards": [
-            "man-che-phu-thuy",
-            "ong-ma-phap",
-            "guong-ky-uc",
-            "tay-nao",
-            "muon-xac-hoan-hon",
-            "hop-ma-thuat",
-            "bi-kip-ma-thuat"
+            "den-tho-cua-quy",
+            "giao-keo-voi-ac-quy",
+            "giai-thoat-linh-hon",
+            "huy-diet",
+            "huy-diet-tay-bai"
           ]
         }
       },
       {
-        "card": "ong-ma-phap",
-        "name": "Ống ma pháp",
+        "card": "giao-keo-voi-ac-quy",
+        "name": "Giao kèo với ác quỷ",
         "type": "spell",
-        "tagline": "Đổi hướng skill sát thương đơn mục tiêu đang nhắm về sân bạn sang một mục tiêu phía đối phương."
+        "tagline": "Hy sinh một quái thú đồng minh để rút 2 lá bài."
       },
       {
-        "card": "guong-ky-uc",
-        "name": "Gương ký ức",
+        "card": "giai-thoat-linh-hon",
+        "name": "Giải thoát linh hồn",
         "type": "spell",
-        "tagline": "Tạo bản sao của một đồng minh đã hy sinh lên tay."
+        "tagline": "Giải thoát mọi quái thú trong mộ của cả hai bên, rồi án ngữ trên sân như một tường thành vĩnh viễn."
       },
       {
-        "card": "tay-nao",
-        "name": "Tẩy não",
+        "card": "huy-diet",
+        "name": "Huỷ diệt",
         "type": "spell",
-        "tagline": "Đưa một quái thú dưới 4 sao của đối thủ về phe bạn trong 1 lượt."
+        "tagline": "Tiêu diệt một quái thú địch bất kỳ."
       },
       {
-        "card": "muon-xac-hoan-hon",
-        "name": "Mượn xác hoàn hồn",
+        "card": "huy-diet-tay-bai",
+        "name": "Hủy diệt tay bài",
         "type": "spell",
-        "tagline": "Mượn máu của đồng minh vừa hy sinh để đưa một quái thú từ mộ trở về, nhưng quái đó không có phòng ngự."
+        "tagline": "Hai bên cùng bỏ hết bài trên tay, xáo bài và rút lại đúng số lá đó."
       },
       {
-        "card": "hop-ma-thuat",
-        "name": "Tủ ma thuật tử thần",
+        "card": "vong-nguyen-rua-ac-ma",
+        "name": "Thần chú lục vong tinh",
         "type": "spell",
-        "tagline": "Khi đồng minh bị đánh thường, hoán đổi vị trí của nó với một quái thú đối phương cho tới hết lượt."
+        "tagline": "Chặn đòn tấn công hoặc skill gây sát thương của một quái thú và nguyền nó, sát thương nó gây ra chỉ còn một nửa."
       },
       {
-        "card": "bi-kip-ma-thuat",
-        "name": "Bí kíp ma thuật",
+        "card": "trao-doi",
+        "name": "Trao đổi",
         "type": "spell",
-        "tagline": "Tăng 3 sát thương phép cho skill kế tiếp của đồng minh, hạ được mục tiêu thì rút 1 lá."
+        "tagline": "Hai bên lộ bài trên tay và lấy của nhau mỗi người một lá."
+      },
+      {
+        "card": "kiem-phong-an-the-bai",
+        "name": "Kiếm phong ấn thẻ bài",
+        "type": "spell",
+        "tagline": "Xé 1 lá bài ngẫu nhiên trên tay đối thủ."
+      },
+      {
+        "card": "bao-mon-sinh-menh",
+        "name": "Bào mòn sinh mệnh",
+        "type": "spell",
+        "tagline": "Bỏ 1 lá bài để đưa lá này lên sân như tường thành, rồi đếm cho tới khi đối thủ phải bỏ hết bài trên tay."
       }
     ],
-    outro: "Đó là toàn bộ bộ bài Yugi Battle City trong bản cập nhật này. Chúc bạn tìm ra những combo của riêng mình.",
+    outro: "Thay đổi đi kèm: nút mắt trên bàn đấu nay bấm để bật hoặc tắt. Khi bật, game chạy thử hàng chờ trên một bản sao của ván đấu với đủ hiệu ứng và âm thanh, rồi hiện bảng tóm tắt kết quả. Bấm lại nút mắt, ván đấu về nguyên trạng.",
+  },
+  {
+    id: "tin-battle-city-1",
+    from: MAIL_FROM,
+    kind: "news",
+    tag: "update",
+    date: "2026-12-17",
+    cover: "chien-binh-nam-cham-valkyrion",
+    kicker: "BẢN B.0.1 · BATTLE CITY · PHẦN 1/4",
+    title: "Bản B.0.1, phần 1/4: Chiến binh nam châm và các Hiệp sĩ",
+    body: "Battle City là giải đấu mà Yami Yugi bước vào với bộ bài đổi qua từng vòng. Ở vòng loại và tứ kết, cậu dùng các Chiến binh nam châm cùng dàn phù thuỷ. Clash of the Beasts đưa cả bộ bài ấy vào game, chia làm 4 phần tin. Phần 1 mở đầu bằng hai nhóm lớn: Chiến binh nam châm và các Hiệp sĩ, mỗi nhóm có một quái dung hợp ngoài bộ, rồi tới những quái thú và phép đi cùng.",
+    intro: "Battle City là giải đấu mà Yami Yugi bước vào với bộ bài đổi qua từng vòng. Ở vòng loại và tứ kết, cậu dùng các Chiến binh nam châm cùng dàn phù thuỷ. Clash of the Beasts đưa cả bộ bài ấy vào game, chia làm 4 phần tin. Phần 1 mở đầu bằng hai nhóm lớn: Chiến binh nam châm và các Hiệp sĩ, mỗi nhóm có một quái dung hợp ngoài bộ, rồi tới những quái thú và phép đi cùng.",
+    blocks: [
+      {
+        "card": "chien-binh-nam-cham-alpha",
+        "name": "Chiến binh nam châm Alpha",
+        "type": "monster",
+        "tagline": "Khi triệu hồi, Hút một chiến binh nam châm khác loại về tay hoặc xuống sân. Skill Đẩy đưa một lá khác xuống mộ và đổi lại mana.",
+        "section": {
+          "title": "Chiến binh nam châm",
+          "sub": "Ba lá 2 sao cùng một bộ, mỗi lá đảm nhận một việc: Hút, Đẩy hoặc Hoán vị từ trường. Gom đủ ba để dung hợp ra Valkyrion.",
+          "hue": "#3ec6ff",
+          "cards": [
+            "chien-binh-nam-cham-alpha",
+            "chien-binh-nam-cham-beta",
+            "chien-binh-nam-cham-gramma",
+            "chien-binh-nam-cham-valkyrion"
+          ]
+        }
+      },
+      {
+        "card": "chien-binh-nam-cham-beta",
+        "name": "Chiến binh nam châm Beta",
+        "type": "monster",
+        "tagline": "Khi triệu hồi, đẩy một kẻ địch về tay hoặc đổi hàng của nó. Khi rời sân, Hút một nam châm từ bộ bài xuống thẳng sân."
+      },
+      {
+        "card": "chien-binh-nam-cham-gramma",
+        "name": "Chiến binh nam châm Gramma",
+        "type": "monster",
+        "tagline": "Khi triệu hồi, Đẩy một chiến binh nam châm khác loại xuống mộ và nhận thêm mana. Skill Hút đưa nam châm từ mộ hoặc bộ bài lên tay."
+      },
+      {
+        "card": "chien-binh-nam-cham-valkyrion",
+        "name": "Chiến binh nam châm Valkyrion",
+        "type": "monster",
+        "tagline": "Ba nam châm hợp thể. Mỗi quái đổi vị trí đều cho nó thêm công, phòng ngự và hồi máu, và nó phản lại phòng ngự thành sát thương phép. Dưới 4 máu, nó tách lại thành ba nam châm.",
+        "badge": "DUNG HỢP"
+      },
+      {
+        "card": "hiep-si-cua-vua",
+        "name": "Hiệp sĩ của vua",
+        "type": "monster",
+        "tagline": "Khiên tự dựng trước lần nhận sát thương đầu tiên, Kiếm tăng công khi tấn công. Lời thề gọi Hiệp sĩ của hậu lên tay.",
+        "section": {
+          "title": "Các Hiệp sĩ",
+          "sub": "Bộ ba hiệp sĩ cùng một lời thề: Hộ vệ, vua và hậu gọi nhau ra sân. Gom đủ ba để dung hợp ra Hiệp sĩ át chủ bài.",
+          "hue": "#ffbe0b",
+          "cards": [
+            "hiep-si-cua-vua",
+            "hiep-si-cua-hau",
+            "hiep-si-ho-ve",
+            "hiep-si-huyen-bi"
+          ]
+        }
+      },
+      {
+        "card": "hiep-si-cua-hau",
+        "name": "Hiệp sĩ của hậu",
+        "type": "monster",
+        "tagline": "Cũng có Khiên và Kiếm như vua. Lời thề của hậu gọi Hiệp sĩ của vua lên tay, nếu đã có thì bạn rút 1 lá bài."
+      },
+      {
+        "card": "hiep-si-ho-ve",
+        "name": "Hiệp sĩ hộ vệ",
+        "type": "monster",
+        "tagline": "Tự xuất trận khi có 2 hiệp sĩ khác tên trên sân, và đổi chỗ với một đồng minh khi có quái bị nhắm tới."
+      },
+      {
+        "card": "hiep-si-huyen-bi",
+        "name": "Hiệp sĩ át chủ bài",
+        "type": "monster",
+        "tagline": "Ba hiệp sĩ hợp thể. Kiếm áp cho mọi lần ra đòn, Khiên tự dựng thành lá chắn hoặc khiên phép, Điều động đưa đồng minh vào thế chỗ khi có đòn nhắm tới.",
+        "badge": "DUNG HỢP"
+      },
+      {
+        "card": "cuc-bong-ma-quai",
+        "name": "Kuriboh",
+        "type": "monster",
+        "tagline": "Quái 1 sao tự phát nổ khi giáp lá cà, và có thể nhân đôi sau khi bị tiêu diệt.",
+        "section": {
+          "title": "Những quái thú khác",
+          "sub": "Ba lá nhỏ nhưng mỗi lá một lối chơi riêng, hợp với mọi bộ bài.",
+          "hue": "#d9a86c",
+          "cards": [
+            "cuc-bong-ma-quai",
+            "linh-chien-da-khong-lo",
+            "tieu-quy-tinh-nghich"
+          ]
+        }
+      },
+      {
+        "card": "linh-chien-da-khong-lo",
+        "name": "Lính chiến đá khổng lồ",
+        "type": "monster",
+        "tagline": "Là tường thành sống: khi nó ở trên sân, quái địch không thể chọn mục tiêu tấn công nào khác ngoài nó."
+      },
+      {
+        "card": "tieu-quy-tinh-nghich",
+        "name": "Tiểu quỷ tinh nghịch",
+        "type": "monster",
+        "tagline": "Mỗi hành động của đối thủ đều có 25% dính bẫy, và nó lập tức tấn công siêu tốc quái thú có máu thấp nhất."
+      },
+      {
+        "card": "mui-ten-pha-phep",
+        "name": "Mũi tên phá phép",
+        "type": "spell",
+        "tagline": "Đổi điểm cuối của phép mà đối thủ đã nhắm vào bạn hoặc quái đồng minh.",
+        "section": {
+          "title": "Phép đi cùng",
+          "sub": "Bốn lá phép hợp với hai nhóm trên: bẻ hướng phép, hút phép, đào lại quái và hồi sinh.",
+          "hue": "#ff4f93",
+          "cards": [
+            "mui-ten-pha-phep",
+            "hap-thu-ma-phap",
+            "ke-dao-mo",
+            "hoi-sinh-quai-thu"
+          ]
+        }
+      },
+      {
+        "card": "hap-thu-ma-phap",
+        "name": "Hấp thụ ma pháp",
+        "type": "spell",
+        "tagline": "Hấp thụ lá phép đang được thi triển."
+      },
+      {
+        "card": "ke-dao-mo",
+        "name": "Kẻ đào mộ",
+        "type": "spell",
+        "tagline": "Đào lại một quái thú hoặc phép của đối thủ đã rời sân."
+      },
+      {
+        "card": "hoi-sinh-quai-thu",
+        "name": "Hồi sinh quái thú",
+        "type": "spell",
+        "tagline": "Hồi sinh một quái thú đã chết của cả hai phe, lập tức lao ra chặn đòn tấn công."
+      }
+    ],
+    outro: "Thay đổi hệ thống đi kèm: game chỉ còn hiện các keyword có luật riêng, bấm vào icon keyword trên bảng quái để xem tên và mô tả. Siêu tốc đổi tên thành Đột kích, và Hiệp sĩ hộ vệ không còn bị giới hạn chỉ đứng hàng trước. Khi chơi bộ Chiến binh nam châm, các lá nên bấm kế tiếp sẽ sáng viền xanh ngọc để bạn dễ nhìn ra combo.",
   },
 ];
