@@ -14,6 +14,7 @@ import { CopySize } from "@/components/game/copy-text";
 import { publishLayout } from "@/lib/layouts";
 import { GameLoad } from "@/components/game/load-screen";
 import { gameJobs } from "@/lib/preload";
+import { PerfProbe } from "@/components/perf-probe";
 import appCss from "../styles.css?url";
 
 const APP_NAME = "Clash of the Beasts";
@@ -61,6 +62,7 @@ export const Route = createRootRoute({
           <FriendPulse />
         </AuthProvider>
         <GameLoad jobs={gameJobs} />
+        <PerfProbe />
         <Scripts />
       </body>
     </html>
