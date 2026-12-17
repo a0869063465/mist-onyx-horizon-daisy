@@ -375,8 +375,10 @@ Object.assign((TAGGED_SKILLS["Chiến binh nam châm Valkyrion"] ??= {}), {
     ],
     notes: ["Lưu ý: Đổi lại {ally|ta} không thể {atk|trả đòn} như {mon|quái thông thường}."],
   },
-  "Hút và đẩy": {
-    lines: ["{act|Thay đổi vị trí hàng} của {foe|1 kẻ địch}, hoặc {act|đẩy} {foe|1 kẻ địch} về lại {place|tay}."],
+  "Hoán vị từ trường": {
+    lines: [
+      "{act|Tiêu hao} {mana|1 mana}, {act|chọn} {foe|tối đa 2 kẻ địch} trên {place|sân}. Với mỗi kẻ, {act|đẩy} nó về {place|tay} hoặc {act|thay đổi hàng} của nó.",
+    ],
     notes: ["Lưu ý: {foe|Quái địch} bị trả về {place|tay} giữ nguyên trạng thái (kể cả {debuff|bất lợi}) và {hp|máu hiện tại}."],
   },
   "Safe mode": {
@@ -551,7 +553,6 @@ export function askTagged(text: string): string {
 
 // Bộ chiến binh nam châm Alpha/Beta/Gramma (17/12): gắn màu lên chữ lá đã duyệt trong catalog, ngoặc không có; CHỜ duyệt màu.
 const MAG_NOTE = "Lưu ý: Các {mon|chiến binh nam châm} không chịu ảnh hưởng của hiệu ứng {act|làm mới bài} {place|trên tay} khi vừa chịu hiệu ứng của {act|từ lực} trong {turn|lượt}.";
-const MAG_HOOK = (who: string) => `Khi ${who} {act|rời sân}, chọn {mon|%1} hoặc {mon|%2}, {act|tạo} {mon|1 lá} đó vào {place|bộ bài}.`;
 const MAG_PULL = [
   "{act|Đưa} {mon|chiến binh nam châm khác loại} {act|lên tay} từ {place|mộ} hoặc {place|bộ bài}, hoặc {act|triệu hồi} {place|xuống sân} từ {place|tay}.",
 ];
@@ -567,14 +568,14 @@ const FLUX_ATK = {
 Object.assign((TAGGED_SKILLS["Chiến binh nam châm Alpha"] ??= {}), {
   "Hút": { lines: ["Khi {ally|ta} được {act|triệu hồi}, {act|chọn} {mon|1 chiến binh nam châm khác loại}.", ...MAG_PULL] },
   "Đẩy": { lines: MAG_PUSH },
-  "Tích trữ điện": { lines: [MAG_HOOK("{ally|ta}").replace("%1", "Beta").replace("%2", "Gramma")] },
+  "Hoán vị từ trường": { "lines": ["Khi {ally|ta} {act|rời sân}, {act|chọn} {foe|1 kẻ địch} trên {place|sân}, {act|đẩy} nó về {place|tay} hoặc {act|thay đổi hàng} của nó."] },
   "Điện lưu": {
     lines: ["Mỗi loại {mon|chiến binh nam châm} được {act|triệu hồi} cho {turn|1 stack}. Lúc {atk|lao ra chặn}, mỗi {turn|stack} cho {def|+1 thủ} và {mdef|+1 thủ phép}, phần {def|phòng ngự} dư so với {skill|sát thương} của đòn đó {act|nhân đôi} thành {skill|sát thương} lên {foe|kẻ tấn công}, rồi {blood|mất hết} {turn|stack}."],
     notes: [MAG_NOTE],
   },
 });
 Object.assign((TAGGED_SKILLS["Chiến binh nam châm Beta"] ??= {}), {
-  "Tích trữ điện": { lines: ["Khi {ally|ta} được {act|triệu hồi}, {act|chọn} {mon|Alpha} hoặc {mon|Gramma}, {act|tạo} {mon|1 lá} đó vào {place|bộ bài}."] },
+  "Hoán vị từ trường": { "lines": ["Khi {ally|ta} được {act|triệu hồi}, {act|chọn} {foe|1 kẻ địch} trên {place|sân}, {act|đẩy} nó về {place|tay} hoặc {act|thay đổi hàng} của nó."] },
   "Kích điện": { lines: ["{act|Chọn} {mon|1 chiến binh nam châm} {ally|đồng minh} khác loại trên {place|sân}, {act|kích lại} hiệu ứng {act|Khi triệu hồi} của nó."] },
   "Hút": { lines: ["Khi {ally|ta} {act|rời sân}, {act|chọn} {mon|1 chiến binh nam châm khác loại}.", ...MAG_PULL] },
   "Điện lưu": FLUX_ATK,
@@ -582,6 +583,6 @@ Object.assign((TAGGED_SKILLS["Chiến binh nam châm Beta"] ??= {}), {
 Object.assign((TAGGED_SKILLS["Chiến binh nam châm Gramma"] ??= {}), {
   "Đẩy": { lines: ["Khi {ally|ta} được {act|triệu hồi}, {act|chọn} {mon|1 chiến binh nam châm khác loại}, {blood|đẩy xuống mộ} từ {place|sân}, {place|tay} hoặc {place|bộ bài}.", ...MAG_PUSH.slice(1)] },
   "Hút": { lines: ["{act|Chọn} {mon|1 chiến binh nam châm khác loại}.", ...MAG_PULL] },
-  "Tích trữ điện": { lines: [MAG_HOOK("{ally|ta}").replace("%1", "Alpha").replace("%2", "Beta")] },
+  "Hoán vị từ trường": { "lines": ["Khi {ally|ta} {act|rời sân}, {act|chọn} {foe|1 kẻ địch} trên {place|sân}, {act|đẩy} nó về {place|tay} hoặc {act|thay đổi hàng} của nó."] },
   "Điện lưu": { ...FLUX_ATK, notes: ["Lưu ý: {act|Hút} và {act|Đẩy} giống {mon|Alpha}.", MAG_NOTE] },
 });
