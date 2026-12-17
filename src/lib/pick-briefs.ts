@@ -22,7 +22,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "tan-cong-than-toc": ["{ally|1 quái thú đồng minh} {act|tấn công} {foe|1 quái thú địch}"],
   "hoi-sinh-quai-thu": ["{act|Hồi sinh} {ally|1 quái thú đã chết của cả 2 phe} và {act|lao ra chặn đòn}"],
   "mua-ma-thuat": ["{act|Giải trừ} mọi trạng thái bất lợi và {act|hồi} {sheet-hp|3 máu} cho tất cả đồng minh", "{act|Gây} {mute|ẩm} cho tất cả {foe|kẻ địch}"],
-  "hac-thuat-cong-kich": ["{act|Khắc} {spell|ấn chú} lên {foe|1 quái thú địch}", "Và {ally|1 phù thuỷ áo đen đồng minh} {atk|ra đòn} lên quái thú đó"], // Claude viết 12/12, sửa 17/12 theo chủ game, chờ duyệt
+  "hac-thuat-cong-kich": ["{act|Khắc} {spell|ấn chú} lên {foe|1 quái thú địch}", "Và {ally|1 phù thuỷ áo đen đồng minh} {atk|ra đòn} lên quái thú đó"], // chủ game đã duyệt 17/12
   "linh-the": ["{act|Dùng} linh hồn {ally|1 quái thú đồng minh}, {act|gây} 5 sát thương chuẩn lên {foe|1 quái thú địch}"], // chủ game đã duyệt 08/12
   "muon-xac-hoan-hon": ["Khi 1 {ally|quái thú đồng minh} hy sinh, {act|đưa} 1 {mon|quái thú} khác từ mộ trở về với máu cơ bản của đồng minh đó, không có phòng ngự"], // Claude đề xuất 14/12, chờ duyệt
   "giao-keo-voi-ac-quy": ["{act|Hy sinh} 1 {ally|quái thú đồng minh} để {act|rút} 2 lá bài"], // Claude đề xuất 08/12, chủ game đã duyệt 08/12.

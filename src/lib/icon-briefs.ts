@@ -508,7 +508,7 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
         const maker = mine.includes("sieu-ma-dao-kiem-si") ? "Siêu ma đạo kiếm sĩ ra đòn lên quái thú đó"
           : mine.includes("nu-phu-thuy-bong-dem") ? "Nữ Phù Thuỷ Bóng Đêm thi triển Quả cầu bóng đêm lên quái thú đó"
           : "Phù Thuỷ Áo Đen thi triển Quả cầu bóng tối lên quái thú đó";
-        return ["Khắc ấn chú lên 1 quái thú địch", maker]; // Claude viết 12/12, sửa 17/12 theo chủ game, chờ duyệt
+        return ["Khắc ấn chú lên 1 quái thú địch", maker]; // chủ game đã duyệt 17/12
       }
       case "linh-the":
         // Chủ game đã duyệt 08/12.
