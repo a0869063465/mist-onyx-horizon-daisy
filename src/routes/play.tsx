@@ -202,6 +202,8 @@ import {
   eyeReady,
   SEAL_CARD,
   sealReady,
+  PURGE_CARD,
+  purgeReady,
   shownCounts,
   PRISM_DRAW,
   prismPicks,
@@ -1733,6 +1735,8 @@ function slowUsable(id: string, duel: Duel, viewer: Side) {
   if (id === WITHER_CARD) return witherReady(duel, viewer);
   // Kiếm phong ấn thẻ bài (chủ game 14/12): phép ngoài giao tranh, lượt chính, cần đối thủ còn lá trên tay.
   if (id === SEAL_CARD) return sealReady(duel, viewer);
+  // Hủy diệt tay bài (chủ game 17/12): phép ngoài giao tranh, lượt chính, cần ít nhất 1 bên còn lá để xé.
+  if (id === PURGE_CARD) return purgeReady(duel, viewer);
   // Hắc thuật ma trận (chủ game 08/12): phép ngoài giao tranh, chỉ lượt chính của mình, không chuỗi.
   if (id === HEX_CARD) return duel.step === "main" && duel.turn === viewer && !duel.hold && !duel.pending && !duel.hexAsk;
   // Ma thuật đa chiều Lần 1 (chủ game 14/12): phép ngoài giao tranh, chỉ lượt chính, cần bộ bài còn phù thuỷ.
@@ -6281,6 +6285,14 @@ function PlayPage() {
       apply(castSpell(duel, index, null));
       return;
     }
+    if (id === PURGE_CARD) {
+      if (!purgeReady(duel, viewer)) {
+        holdNotice(duel.step === "main" && duel.turn === viewer && !duel.hold && !duel.pending ? "Cả hai bên không có lá nào trên tay để xé." : "Hủy diệt tay bài là phép ngoài giao tranh, chỉ dùng ở lượt chính của bạn.");
+        return;
+      }
+      apply(castSpell(duel, index, null));
+      return;
+    }
     if (id === MULTI_CARD) {
       if (!(duel.step === "main" && duel.turn === viewer && !duel.hold && !duel.pending)) {
         holdNotice("Ma thuật đa chiều Lần 1 là phép ngoài giao tranh, chỉ dùng ở lượt chính của bạn.");
@@ -7767,7 +7779,7 @@ function PlayPage() {
         startRush(payload.index);
         return;
       }
-      if (isWileCard(payload.spellId) || isDragonCard(payload.spellId) || payload.spellId === REVIVE_CARD || payload.spellId === PRISM_CARD || payload.spellId === MEMORY_CARD || payload.spellId === PHOENIX_CARD || payload.spellId === EYE_CARD || payload.spellId === HEX_CARD || payload.spellId === TRADE_CARD || payload.spellId === SEAL_CARD || payload.spellId === TWIN_CARD || payload.spellId === VEIL_CARD || payload.spellId === WITHER_CARD || payload.spellId === ALTAR_CARD || payload.spellId === MULTI_CARD || payload.spellId === MULTI_WORN) {
+      if (isWileCard(payload.spellId) || isDragonCard(payload.spellId) || payload.spellId === REVIVE_CARD || payload.spellId === PRISM_CARD || payload.spellId === MEMORY_CARD || payload.spellId === PHOENIX_CARD || payload.spellId === EYE_CARD || payload.spellId === HEX_CARD || payload.spellId === TRADE_CARD || payload.spellId === SEAL_CARD || payload.spellId === PURGE_CARD || payload.spellId === TWIN_CARD || payload.spellId === VEIL_CARD || payload.spellId === WITHER_CARD || payload.spellId === ALTAR_CARD || payload.spellId === MULTI_CARD || payload.spellId === MULTI_WORN) {
         if (hit?.closest(".hand")) return;
         startWileSpell(payload.index);
         return;
@@ -8460,7 +8472,7 @@ function PlayPage() {
                               startScent(index);
                               return;
                             }
-                                                  if (isWileCard(id) || isDragonCard(id) || id === REVIVE_CARD || id === PRISM_CARD || id === MEMORY_CARD || id === PHOENIX_CARD || id === EYE_CARD || id === HEX_CARD || id === TRADE_CARD || id === SEAL_CARD || id === TWIN_CARD || id === VEIL_CARD || id === WITHER_CARD || id === ALTAR_CARD || id === MULTI_CARD || id === MULTI_WORN) {
+                                                  if (isWileCard(id) || isDragonCard(id) || id === REVIVE_CARD || id === PRISM_CARD || id === MEMORY_CARD || id === PHOENIX_CARD || id === EYE_CARD || id === HEX_CARD || id === TRADE_CARD || id === SEAL_CARD || id === PURGE_CARD || id === TWIN_CARD || id === VEIL_CARD || id === WITHER_CARD || id === ALTAR_CARD || id === MULTI_CARD || id === MULTI_WORN) {
                               startWileSpell(index);
                               return;
                             }
@@ -13411,7 +13423,7 @@ function PlayPage() {
                             startRush(index);
                             return;
                           }
-                                              if (isWileCard(shownSpell.id) || isDragonCard(shownSpell.id) || shownSpell.id === REVIVE_CARD || shownSpell.id === PRISM_CARD || shownSpell.id === MEMORY_CARD || shownSpell.id === PHOENIX_CARD || shownSpell.id === EYE_CARD || shownSpell.id === HEX_CARD || shownSpell.id === TRADE_CARD || shownSpell.id === SEAL_CARD || shownSpell.id === TWIN_CARD || shownSpell.id === VEIL_CARD || shownSpell.id === WITHER_CARD || shownSpell.id === ALTAR_CARD || shownSpell.id === MULTI_CARD || shownSpell.id === MULTI_WORN) {
+                                              if (isWileCard(shownSpell.id) || isDragonCard(shownSpell.id) || shownSpell.id === REVIVE_CARD || shownSpell.id === PRISM_CARD || shownSpell.id === MEMORY_CARD || shownSpell.id === PHOENIX_CARD || shownSpell.id === EYE_CARD || shownSpell.id === HEX_CARD || shownSpell.id === TRADE_CARD || shownSpell.id === SEAL_CARD || shownSpell.id === PURGE_CARD || shownSpell.id === PURGE_CARD || shownSpell.id === TWIN_CARD || shownSpell.id === VEIL_CARD || shownSpell.id === WITHER_CARD || shownSpell.id === ALTAR_CARD || shownSpell.id === MULTI_CARD || shownSpell.id === MULTI_WORN) {
                             setInspect(null);
                             startWileSpell(index);
                             return;

@@ -442,6 +442,8 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
         return ["Cả hai bên lộ diện mọi lá trên tay", "Mỗi bên chọn lấy 1 lá trên tay đối phương", "Sau đó bạn rút 1 lá"]; // Claude đề xuất 14/12, chờ duyệt
       case "kiem-phong-an-the-bai":
         return ["Xé 1 lá bài ngẫu nhiên trên tay đối thủ"]; // Claude viết 14/12, chủ game ĐÃ DUYỆT 14/12
+      case "huy-diet-tay-bai":
+        return ["Hai bên xé hết lá trên tay", "Xáo bộ bài và rút lại đúng số lá vừa mất"]; // Claude viết 17/12, chờ duyệt
       case "hac-thuat-ma-tran":
         return ["Chọn 1 phép trong bộ bài lên tay", "Xoá lá mạnh nhất trên tay đối thủ"]; // chờ duyệt
       case "mui-mau-phep":
