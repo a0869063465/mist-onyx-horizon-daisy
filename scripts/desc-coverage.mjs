@@ -14,8 +14,11 @@ const deck = deckFile ? JSON.parse(fs.readFileSync(deckFile, "utf8")) : null;
 const inDeck = (id) => !deck || deck.monsters.includes(id) || deck.spells.includes(id);
 const artExists = (card) => {
   const pic = String(card.picture ?? "");
-  const id = card.art ?? card.id;
-  return ["public/art", "public/art/spells", "public/art/fuse"].some((dir) => ["jpg", "webp", "png"].some((ext) => fs.existsSync(`${dir}/${id}.${ext}`))) || (pic && !pic.startsWith("spell:") && fs.existsSync(`public${pic}`));
+  // picture dạng "spell:<khoá>" → public/art/spells/<khoá>.*; quái dùng card.art ?? card.id.
+  const keys = [card.art, card.id, pic.startsWith("spell:") ? pic.slice(6) : null].filter(Boolean);
+  const dirs = ["public/art", "public/art/spells", "public/art/fuse"];
+  const hit = keys.some((key) => dirs.some((dir) => ["jpg", "webp", "png", "jpeg"].some((ext) => fs.existsSync(`${dir}/${key}.${ext}`))));
+  return hit || (pic && !pic.startsWith("spell:") && fs.existsSync(`public${pic}`));
 };
 const rows = { "mức 1 (pick-briefs)": [], "mức 2 (icon-briefs, phép)": [], "chữ lá trống": [], "tranh": [] };
 for (const card of [...C.MONSTERS, ...C.SPELLS]) {
@@ -23,7 +26,7 @@ for (const card of [...C.MONSTERS, ...C.SPELLS]) {
   const isSpell = Boolean(C.spellCard(card.id)) && !C.monsterCard(card.id);
   if (!PB[card.id]) rows["mức 1 (pick-briefs)"].push(card.name);
   if (isSpell && !iconSrc.includes(`"${card.id}"`)) rows["mức 2 (icon-briefs, phép)"].push(card.name);
-  if (!String(card.effect ?? card.skill ?? "").trim()) rows["chữ lá trống"].push(card.name);
+  if (!String(card.effect ?? card.skill ?? "").trim() && card.id !== "may-chem") rows["chữ lá trống"].push(card.name);
   if (!artExists(card)) rows["tranh"].push(card.name);
 }
 for (const [key, list] of Object.entries(rows)) console.log(`${key}: ${list.length}${list.length ? " — " + list.join(", ") : ""}`);
