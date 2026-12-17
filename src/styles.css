@@ -8176,11 +8176,6 @@ button.watch-back {
 .vow3d-pick .sheet-unit { border-radius: 0.5rem; box-shadow: 0 6px 10px rgba(0, 0, 0, 0.6); }
 .vow3d-pick.on { filter: none; transform: translateY(-5px) perspective(600px) rotateX(6deg); }
 .vow3d-pick.on .sheet-unit { box-shadow: 0 0 0 2px #ff5a3a, 0 0 18px 4px rgba(255, 60, 20, 0.85), 0 10px 14px rgba(0, 0, 0, 0.6); }
-.vow3d-col { width: 28%; display: grid; gap: 0.35rem; align-content: start; }
-.vow3d-col .vow3d-pick { width: 100%; }
-.vow3d-acts { display: grid; gap: 0.25rem; }
-.vow3d-mini { padding: 0.25rem 0.1rem; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 0.4rem; background: rgba(0, 0, 0, 0.55); color: #ffe7d6; font-size: 0.62rem; font-weight: 800; }
-.vow3d-mini.on { border-color: #ff5a3a; background: rgba(255, 90, 58, 0.45); }
 .vow3d-name { font-size: 0.64rem; font-weight: 800; text-align: center; color: #ffe7d6; text-shadow: 0 1px 0 #000; }
 .vow3d-actions { display: flex; justify-content: center; align-items: center; gap: 0.7rem; }
 .vow3d-no {
