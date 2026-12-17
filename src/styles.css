@@ -16727,3 +16727,19 @@ b.ink-god-osiris { color: #ff3b3b; }
 .ml-dbody .nw-tag { margin: 0.5rem 0 0; font-size: 0.98rem; line-height: 1.5; color: #e9eefc; }
 .ml-dbody .nw-skill { margin: 0.9rem 0 0; padding-top: 0.6rem; border-top: 1px solid rgba(255, 255, 255, 0.14); }
 .ml-dbody .nw-skill h4 { margin: 0 0 0.35rem; font-size: 0.98rem; letter-spacing: 0.03em; color: #ff4f93; }
+/* Chủ game 16/12: hỏi giải phóng mana đủ 2 lần thì cầu mana chớp sáng liên tục (cầu + bình, 4–5 mana). */
+.mark.is-gemnag,
+.mark.is-gemnag b { animation: gem-nag 0.9s ease-in-out infinite; }
+@keyframes gem-nag {
+  0%, 100% { filter: none; transform: scale(1); }
+  50% { filter: drop-shadow(0 0 var(--cqw) #ff4d4d) drop-shadow(0 0 calc(var(--cqw) * 2) #ffd43b) brightness(1.6); transform: scale(1.18); }
+}
+
+/* Hướng dẫn combo nam châm (chủ game 16/12): lá nên bấm glow xanh ngọc điện nhấp nháy, khác chớp hồng của phản ứng. */
+.slot.is-combo,
+.hand-card.is-combo { animation: combo-glow 1.1s ease-in-out infinite; }
+.hand-card.is-combo { z-index: 3; }
+@keyframes combo-glow {
+  0%, 100% { filter: drop-shadow(0 0 calc(var(--cqw) * 0.6) #19e6d2); }
+  50% { filter: drop-shadow(0 0 calc(var(--cqw) * 1.6) #19e6d2) drop-shadow(0 0 calc(var(--cqw) * 3) #7ffcf0) brightness(1.25); }
+}

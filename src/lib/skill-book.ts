@@ -82,9 +82,11 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   "sieu-ma-dao-kiem-si": [P("Kiếm sĩ", "broadsword"), P("Hắc thuật", "witch-face")], // icon TẠM, chờ icon riêng
   "ve-binh-khien-lon": [P("Che chắn", "checked-shield")], // icon TẠM (dùng lại Khiên), chờ icon riêng
   // Chiến binh nam châm (14/12): icon TẠM dùng lại, chờ icon riêng.
-  "chien-binh-nam-cham-alpha": [P("Hút", "phi-thu"), A("Đẩy", "phi-thu"), P("Điện lưu", "phi-thu")],
-  "chien-binh-nam-cham-beta": [P("Đẩy", "phi-thu"), P("Tích trữ điện", "phi-thu"), P("Điện lưu", "phi-thu")],
-  "chien-binh-nam-cham-gramma": [P("Đảo cực", "phi-thu"), A("Kích điện", "phi-thu"), P("Điện lưu", "phi-thu")],
+  // Thiết kế lại 16/12 (chủ game): Khi triệu hồi / skill bấm / rời sân / Điện lưu. Chữ lá chờ chủ game viết lại.
+  "chien-binh-nam-cham-alpha": [P("Hút", "phi-thu"), A("Đẩy", "phi-thu"), P("Tích trữ điện", "phi-thu"), P("Điện lưu", "phi-thu")],
+  "chien-binh-nam-cham-beta": [P("Tích trữ điện", "phi-thu"), A("Kích điện", "phi-thu"), P("Hút", "phi-thu"), P("Điện lưu", "phi-thu")],
+  "chien-binh-nam-cham-gramma": [P("Đẩy", "phi-thu"), A("Hút", "phi-thu"), P("Tích trữ điện", "phi-thu"), P("Điện lưu", "phi-thu")],
+  "chien-binh-nam-cham-valkyrion": [P("Điện lưu", "phi-thu"), A("Hút và đẩy", "phi-thu"), P("Safe mode", "phi-thu")], // icon TẠM, chờ icon riêng
   "slime-hoi-sinh": [P("Thế mạng", "phi-thu")], // icon TẠM (dùng lại Phi thú), chờ icon riêng
   "ac-quy-gilfer": [P("Quỷ ám", "witch-face")], // icon TẠM, chờ icon riêng
   "nu-phu-thuy-bong-dem": [A("Hắc thuật sư tập sự", "witch-face"), P("Ấn chú hắc thuật", "witch-face"), A("Quả cầu bóng đêm", "bolt-spell-cast"), P("Học trò", "witch-face")], // icon TẠM, chờ icon riêng
@@ -164,7 +166,8 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   // Hiệp sĩ hộ vệ (chủ game 27/11): Lời thề, Khiên, Điều động. Icon dùng chung tạm: Lời thề = shaking-hands, Điều động = card-exchange (chủ game sẽ vẽ riêng).
   "hiep-si-ho-ve": [P("Lời thề", "oath-swords"), P("Khiên", "checked-shield"), quick(S("Điều động", "dieu-dong"))],
   "hiep-si-cua-hau": [P("Khiên", "checked-shield"), P("Lời thề", "oath-swords"), A("Kiếm", "energy-sword")],
-  "hiep-si-huyen-bi": [P("Khiên toàn năng", "magic-shield"), A("Tấn công", "sword-clash"), S("Phòng ngự", "shield-reflect"), A("Đàm phán", "shaking-hands")],
+  // Hiệp sĩ át chủ bài (chủ game 17/12, đổi từ Hiệp sĩ huyền bí): icon dùng chung tạm.
+  "hiep-si-huyen-bi": [P("Kiếm", "sword-clash"), P("Khiên", "magic-shield"), quick(S("Điều động", "dieu-dong"))],
   // Harpie Lady (chủ game 21/11): Giảo hoạt đứng đầu, 4 kỹ năng giữ nguyên, Tiến hoá cuối cùng (chữ theo chữ lá chủ game viết).
   "my-dieu-nhan": [P("Giảo hoạt", "card-draw"), S("Giáp và Vuốt", "harpy"), slow(A("Thổi bay", "thoi-bay")), slow(A("Mê hoặc", "charm")), S("Roi điện", "electric-whip"), P("Càng xinh đẹp", "beauty-sword")], // Tiến hoá tạm ẩn (chủ game 26/11),
   // Chị em Harpie (chủ game 26/11): lá dung hợp và 3 lá trên sân, mỗi lá thêm 1 skill riêng.

@@ -94,7 +94,7 @@ test("Hắc thuật sư tập sự: trả 1 mana, không xám, mời 3 lá khác
   assert.ok(s.tutorAsk);
   assert.equal(s.tutorAsk.picks.length, 3);
   assert.equal(new Set(s.tutorAsk.picks).size, 3);
-  for (const id of s.tutorAsk.picks) assert.ok(!["ngan-dao", HEX].includes(id), "không mời lá chỉ dùng kèm Phù Thuỷ Áo Đen");
+  // Chủ game 16/12: Nữ Phù Thuỷ Bóng Đêm thuộc nhóm phù thuỷ áo đen nên Ngàn lưỡi dao, Hắc thuật công kích được mời khi có cô.
   assert.ok(!find(s, "w").dim && !find(s, "w").used);
   const pick = s.tutorAsk.picks[1];
   s = D.answerNightTutor(s, pick);

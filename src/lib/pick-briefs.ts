@@ -101,6 +101,8 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "robot-mini": ["{act|Lấy} 1 quái trong bộ bài của bạn lên tay", "Nếu chọn Long thần hoàn thì hồi 1 mana và thêm 1 mana mộ", "{act|Lắp ghép} với Long thần hoàn để {act|cường hoá} cho nó"],
   "te-giac-be-con": ["{act|Tiến hoá} sau khi ra đòn đủ"],
   // Slime hồi sinh 08/12: Claude viết, CHỜ chủ game duyệt.
+  // Hiệp sĩ át chủ bài: Claude viết, CHỜ chủ game duyệt (17/12).
+  "hiep-si-huyen-bi": ["Ra đòn: công thành sát thương chuẩn, thêm 3 sát thương vật lý và 3 sát thương phép", "Mỗi lượt tự {act|tạo} lá chắn trước đòn mạnh, hoặc khiên phép trước hiệu ứng bất lợi", "{act|Đổi chỗ} với 1 đồng minh trên sân khi quái thú của bạn bị tấn công"],
   "chimera": ["Khi tấn công, phòng ngự về 0: 1/2 thủ thành sát thương vật lý, 1/2 thủ phép thành sát thương phép, công hiện có thành sát thương chuẩn", "Bị đánh thì phần phòng ngự chặn được {act|chuyển} thành công cho đòn đánh kế", "{act|Chết} chưa kịp đánh thì ra đòn cuối lên quái địch mạnh nhất", "Không trả đòn, chỉ ra đòn khi tự tấn công"],
   "berfomet": ["Bị đánh thì phần phòng ngự chặn được {act|chuyển} thành công cho đòn đánh kế", "{act|Chết} chưa kịp đánh thì ra đòn cuối lên quái địch mạnh nhất", "Không trả đòn, chỉ ra đòn khi tự tấn công"],
   // Nữ Phù Thuỷ Bóng Đêm: chủ game ĐÃ DUYỆT 15/12.
@@ -115,9 +117,11 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "kiem-si-diet-rong": ["Mỗi lần ra đòn, hồi 3 máu và +4 công cho đòn đó", "Gặp rồng thì nhân đôi hiệu ứng Rút kiếm, rồng tấn công ta thì ta Trả đòn trước"],
   // Claude viết, CHỜ chủ game duyệt (14/12).
   "ve-binh-khien-lon": ["{act|Che chắn} cho đồng đội tối đa 2 lần mỗi lượt, mỗi lần mất 2 {sheet-guard|phòng ngự}"],
-  "chien-binh-nam-cham-alpha": ["{act|Hút} hoặc {act|Đẩy} 1 chiến binh nam châm khác loại giữa bộ, mộ, tay và sân; Điện lưu tăng thủ và phản đòn"],
-  "chien-binh-nam-cham-beta": ["{act|Đẩy} chiến binh nam châm khác loại; rời sân thì {act|tạo} Alpha hoặc Gramma vào bộ bài; Điện lưu tăng công"],
-  "chien-binh-nam-cham-gramma": ["{act|Đảo cực} Hút hoặc Đẩy khi triệu hồi, {act|Kích điện} kích lại Khi triệu hồi của 1 nam châm đồng minh; Điện lưu tăng phép"],
+  "chien-binh-nam-cham-alpha": ["{act|Hút} hoặc {act|Đẩy} 1 chiến binh nam châm khác loại giữa bộ, mộ, tay và sân; rời sân thì {act|tạo} Beta hoặc Gramma vào bộ bài; Điện lưu tăng thủ và phản đòn"],
+  "chien-binh-nam-cham-beta": ["{act|Tạo} Alpha hoặc Gramma vào bộ bài khi triệu hồi, {act|Kích điện} kích lại Khi triệu hồi của 1 nam châm đồng minh, rời sân thì {act|Hút}; Điện lưu tăng công"],
+  "chien-binh-nam-cham-gramma": ["{act|Đẩy} khi triệu hồi, {act|Hút} khi bấm skill, rời sân thì {act|tạo} Alpha hoặc Beta vào bộ bài; Điện lưu tăng phép"],
+  // Dòng tóm tắt Valkyrion: Claude viết, chủ game ĐÃ DUYỆT (16/12, bỏ phần công về lại ở mức 1).
+  "chien-binh-nam-cham-valkyrion": ["{act|Mỗi quái đổi vị trí}: ta +2 công, +1 phòng ngự, hồi 2 máu; chặn đòn thì phản phòng ngự thành sát thương phép", "{act|Hút và đẩy}: đổi hàng hoặc đẩy 1 quái địch về tay", "Dưới 4 máu thì tách thành 3 quái nam châm"],
   "slime-hoi-sinh": ["{act|Tự chặn thay} cho mọi mục tiêu, {act|hồi sinh} khi chết, trả mana duy trì mỗi đầu lượt"],
   "than-rong-bau-troi-osiris": ["Chỉ triệu hồi được bằng hiến tế đủ 4 quái", "Sát thương trực tiếp từ phép, hiệu ứng trục xuất và vô hiệu của đối thủ không có tác dụng với nó", "Phép hồi sinh chỉ giữ nó sống lại trong 1 lượt", "Quái đối thủ vừa triệu hồi bị phong ấn rồi nổ 5 sát thương chuẩn cuối lượt", "Gây sát thương chuẩn bằng công lên 1 quái địch hoặc người chơi đối thủ"], // Claude viết 15/12, chờ duyệt.
   "vua-huyen-thu-gazelle": ["Bị nhắm gây sát thương thì tốn 1 mana {act|dịch chuyển né đòn}, rồi {act|ra đòn} lên quái địch mạnh nhất"],

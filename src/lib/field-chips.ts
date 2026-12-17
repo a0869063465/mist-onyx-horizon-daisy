@@ -51,9 +51,10 @@ const ROWS: Row[] = [
   { ids: ["duc-than-long-ra"], key: "fuse", cast: "self", skill: 1 },
   { ids: ["duc-than-long-ra"], key: "blaze", cast: "declare", skill: 2, gate: (ctx) => ctx.afford(RA_BLAZE_COST) },
   { ids: ["than-gio"], key: "wind", cast: "aim", skill: 0, gate: (ctx) => ctx.afford(windCost()) },
-  // Chiến binh nam châm (chủ game 14/12): Đẩy của Alpha không mục tiêu; Kích điện của Gramma chọn 1 nam châm đồng minh khác loại.
+  // Chiến binh nam châm (chủ game 16/12): Đẩy của Alpha, Hút của Gramma không mục tiêu; Kích điện của Beta chọn 1 nam châm đồng minh khác loại.
   { ids: ["chien-binh-nam-cham-alpha"], key: "push", cast: "self", skill: 1 },
-  { ids: ["chien-binh-nam-cham-gramma"], key: "kick", cast: "aim", skill: 1 },
+  { ids: ["chien-binh-nam-cham-gramma"], key: "pull", cast: "self", skill: 1 },
+  { ids: ["chien-binh-nam-cham-beta"], key: "kick", cast: "aim", skill: 1 },
   { ids: ["may-nem-bom-hinh-nhen"], key: "bomb", cast: "aim", skill: 0, gate: pay(1) },
   { ids: ["rong-con", "rong-ngan-tuoi"], key: "breath", cast: "aim", skill: 0, gate: pay(1) },
   { ids: ["phu-thuy-ti-hon", "phu-thuy-tap-su", "phu-thuy-bac-thay"], key: "hex", cast: "aim", skill: 0, gate: orb(1) },
