@@ -2541,6 +2541,10 @@ function PlayPage() {
   /** Lá phép kéo ra khỏi tay (chủ game 08/12): hiện giữa sân như quái, với nút Dùng phép và Khoá (Cổng GX-01); bấm nền để huỷ. */
   const [spellStage, setSpellStage] = useState<{ index: number; id: string; leave: boolean } | null>(null);
   const [drawShows, setDrawShows] = useState<Array<{ key: number; target: string; wait?: boolean; from?: DOMRect; auto?: boolean }>>([]);
+  // Chủ game 17/12: lá rút hiện giữa màn xong (bay về tay) thì cú lao của đòn mới chạy, không chạy chồng lên cảnh rút.
+  // `drawGate` bật ngay lúc luật vừa cho rút (trước khi `drawShows` kịp cập nhật); việc chờ xếp trong `afterDraw`.
+  const drawGate = useRef(false);
+  const afterDraw = useRef<Array<() => void>>([]);
   const [drawLeave, setDrawLeave] = useState(false);
   /** K3 (chủ game 14/11): a spell used outside the reaction chain shows big in the middle of the board, then fades. */
   const [castShow, setCastShow] = useState<{ key: string; id: string } | null>(null);
@@ -3898,6 +3902,7 @@ function PlayPage() {
       // Lá mình rút hiện ra giữa màn trước rồi mới về tay (chủ game 13/11); Hướng dẫn, xem trận, xem lại giữ lá bay thẳng.
       if (!tutorial && !replay && !watch) {
         const shows = fresh.map((target) => ({ key: (flightId.current += 1), target }));
+        drawGate.current = true;
         setDrawShows((list) => [...list, ...shows]);
         playPack("flip", 0.26);
         playPack("flash", 0.3);
@@ -5646,11 +5651,16 @@ function PlayPage() {
     if (shown.motion.pops.length || shown.motion.lunges.length || shown.motion.hits.length || Object.keys((shown.motion as Motion).glides ?? {}).length) {
       // Lá bị tông giật lúc đòn chạm, không giật trước.
       const late = rammed ? LAND_MS + pre : pre;
-      if (late) window.setTimeout(() => wave.current === token && setMotion(shown.motion), late);
-      else setMotion(shown.motion);
-      window.setTimeout(() => {
-        if (wave.current === token) setMotion({ pops: [], lunges: [], hits: [] });
-      }, 1400 + late);
+      const playMotion = () => {
+        if (late) window.setTimeout(() => wave.current === token && setMotion(shown.motion), late);
+        else setMotion(shown.motion);
+        window.setTimeout(() => {
+          if (wave.current === token) setMotion({ pops: [], lunges: [], hits: [] });
+        }, 1400 + late);
+      };
+      // Cú lao (đòn đánh) chờ cảnh rút bài chạy xong; các chuyển động khác (hiện lá, giật) vẫn chạy ngay.
+      if (shown.motion.lunges.length && (drawGate.current || drawShows.length > 0)) afterDraw.current.push(playMotion);
+      else playMotion();
     }
   }, [duel]);
 
@@ -5917,6 +5927,13 @@ function PlayPage() {
   }, [queue, aim, vowAsk, hornAsk, chronoAsk, digPick, ghost]);
   // Lá chọn từ bảng (`auto`): đứng một nhịp rồi tự bay về tay. Hook phải nằm TRƯỚC `if (!duel) return`.
   const autoShow = drawShows[0] && !drawShows[0].wait ? drawShows[0] : null;
+  useEffect(() => {
+    if (drawShows.length > 0) return;
+    drawGate.current = false;
+    const queued = afterDraw.current;
+    afterDraw.current = [];
+    queued.forEach((run) => run());
+  }, [drawShows]);
   useEffect(() => {
     if (!autoShow?.auto || drawLeave) return;
     const timer = window.setTimeout(() => {
