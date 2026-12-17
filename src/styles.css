@@ -16725,7 +16725,6 @@ b.ink-god-osiris { color: #ff3b3b; }
 
 /* Hướng dẫn combo nam châm (chủ game 16/12): lá nên bấm glow xanh ngọc điện nhấp nháy, khác chớp hồng của phản ứng. */
 .slot.is-combo,
-.mag-pick.is-combo > :first-child,
 .hand-card.is-combo { animation: combo-glow 1.1s ease-in-out infinite; }
 .hand-card.is-combo { z-index: 3; }
 @keyframes combo-glow {
