@@ -9531,7 +9531,7 @@ function PlayPage() {
     const rows: UnitRow[] = [];
     if (swapMagAsk) {
       for (const one of magnetChoices(duel).filter((pick) => pick.uid === swapMon.uid)) {
-        rows.push({ key: `swap-${one.verb}`, label: one.verb === "hand" ? "Về tay" : "Đổi hàng", icon: "phi-thu", kind: "attack", go: () => { close(); apply(answerMagnet(duel, `${one.verb}|f|${swapMon.uid}`)); } });
+        rows.push({ key: `swap-${one.verb}`, label: one.verb === "hand" ? "Về tay" : "Đổi hàng", icon: one.verb === "hand" ? "day-ve-tay" : "doi-hang", kind: "attack", go: () => { close(); apply(answerMagnet(duel, `${one.verb}|f|${swapMon.uid}`)); } });
       }
     } else if (valkAsk) {
       const pickAct = (verb: "row" | "hand") => {
@@ -9540,7 +9540,7 @@ function PlayPage() {
         if (Object.keys(next).length >= 2) valkGo(next);
         else setValkAsk({ ...valkAsk, acts: next });
       };
-      if (valkRowSlots(duel, swapFoeSide, swapMon.uid).length > 0) rows.push({ key: "swap-row", label: "Đổi hàng", icon: "phi-thu", kind: "attack", go: () => pickAct("row") });
+      if (valkRowSlots(duel, swapFoeSide, swapMon.uid).length > 0) rows.push({ key: "swap-row", label: "Đổi hàng", icon: "doi-hang", kind: "attack", go: () => pickAct("row") });
       if (!GOD_ALL.has(swapMon.cardId)) rows.push({ key: "swap-hand", label: "Về tay", icon: "phi-thu", kind: "attack", go: () => pickAct("hand") });
     }
     const slot = foe.field.findIndex((unit) => unit?.uid === swapMon.uid);
