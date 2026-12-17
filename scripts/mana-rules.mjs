@@ -15,7 +15,7 @@ const fresh = () => D.createDuel({ monsters: [A, A, A], spells: ["hap-thu-ma-pha
 const plain = (s, orb, flask) => ({ ...s, opener: null, opening: false, gemCap: null, gemWarn: null, gemUsed: [true, true], gemWarned: [true, true], players: s.players.map((p) => ({ ...p, orb, flask, hand: [], tolls: [], field: [null, null, null, null, null, null] })) });
 function round(s) {
   const clock = s.clock ?? 1;
-  for (let i = 0; i < 8 && (s.clock ?? 1) === clock; i += 1) {
+  for (let i = 0; i < 24 && (s.clock ?? 1) === clock; i += 1) {
     s = { ...s, gemWarn: null };
     s = s.gemCap != null && s.gemCap === s.turn ? D.answerGemCap(s, false) : D.endTurn({ ...s, gemCap: null });
   }
@@ -63,19 +63,51 @@ test("Giải phóng tổng 4: giữ 2, 2 xuống mộ mana", () => {
   const p = D.answerGemCap(s, true).players[0];
   assert.deepEqual([p.orb, p.flask, p.stars, p.starGems], [2, 0, 1, 2]);
 });
-test("Bấm chuyển lượt khi tổng 4–5 thì hỏi; trả lời xong thì chuyển lượt", () => {
+test("Bấm chuyển lượt khi tổng 4–5 thì hỏi; Có thì giải phóng rồi chuyển lượt, Không (Huỷ) thì ở lại lượt (chủ game 16/12)", () => {
   for (const [orb, flask] of [[3, 1], [3, 2], [2, 2]]) {
     const s = solo(plain(fresh(), 0, 0), 0, orb, flask);
     const asked = D.endTurn(s);
     assert.equal(asked.gemCap, 0, `hỏi ở ${orb}+${flask}`);
     assert.equal(asked.turn, 0, "chưa chuyển lượt");
     const no = D.answerGemCap(asked, false);
-    assert.equal(no.turn, 1, "Không: chuyển lượt");
+    assert.equal(no.turn, 0, "Không: ở lại lượt");
+    assert.equal(no.gemCap ?? null, null, "bảng đóng");
+    assert.equal(no.step, "main");
     assert.deepEqual([no.players[0].orb, no.players[0].flask], [orb, flask]);
     const yes = D.answerGemCap(asked, true);
     assert.equal(yes.turn, 1, "Có: chuyển lượt");
     assert.deepEqual([yes.players[0].orb, yes.players[0].flask], [2, 0]);
+    assert.equal(yes.players[0].gemNag ?? 0, 0, "giải phóng thì đếm lại");
   }
+});
+test("Hỏi liên tục tối đa 2 lần; lần bấm thứ 3 liền nhau chuyển lượt thẳng, cầu mana chớp (gemBlink)", () => {
+  let s = solo(plain(fresh(), 0, 0), 0, 3, 1);
+  assert.equal(D.GEM_NAG_MAX, 2);
+  s = D.endTurn(s);
+  assert.equal(s.gemCap, 0, "lần 1 hỏi");
+  assert.equal(D.gemBlink(s, 0), false);
+  s = D.answerGemCap(s, false);
+  s = D.endTurn(s);
+  assert.equal(s.gemCap, 0, "lần 2 hỏi");
+  s = D.answerGemCap(s, false);
+  assert.equal(D.gemBlink(s, 0), true, "đã hỏi đủ 2 lần: cầu chớp");
+  s = D.endTurn(s);
+  assert.equal(s.gemCap ?? null, null, "lần 3 không hỏi");
+  assert.equal(s.turn, 1, "lần 3 chuyển lượt thẳng");
+  assert.deepEqual([s.players[0].orb, s.players[0].flask], [3, 1], "không tự giải phóng");
+  assert.equal(D.gemBlink(s, 0), true, "vẫn chớp khi cầu còn 4–5");
+  // Lượt sau vẫn 4–5 mà chưa giải phóng: bấm chuyển lượt không hỏi nữa.
+  let t = { ...s, turn: 0 };
+  t = D.endTurn(t);
+  assert.equal(t.gemCap ?? null, null);
+  assert.equal(t.turn, 1);
+  // Bấm chuyển lượt lúc dưới 4: đếm lại.
+  let u = D.endTurn(solo({ ...s, turn: 0 }, 0, 2, 1));
+  assert.equal(u.players[0].gemNag ?? 0, 0, "dưới 4 thì đếm lại");
+  assert.equal(D.gemBlink(u, 0), false);
+  // Đếm lại rồi thì lần sau lại hỏi.
+  u = D.endTurn(solo({ ...u, turn: 0 }, 0, 3, 1));
+  assert.equal(u.gemCap, 0, "đếm lại xong thì hỏi lại");
 });
 test("Bấm chuyển lượt khi tổng dưới 4 thì không hỏi", () => {
   const s = D.endTurn(solo(plain(fresh(), 0, 0), 0, 3, 0));

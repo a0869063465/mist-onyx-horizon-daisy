@@ -62,6 +62,7 @@ export const MONSTER_CHIPS: Record<string, ChipDef[]> = {
     { key: "fuse", label: "Hợp nhất sinh mệnh", tone: "y" },
     { key: "blaze", label: "Phượng hoàng bất tử", tone: "y" },
   ],
+  "chien-binh-nam-cham-valkyrion": [{ key: "swap", label: "Hoán vị từ trường", tone: "y" }],
   "vua-suong-mu": [{ key: "fog", label: "Phủ sương mù", tone: "y" }],
   "cu-than-binh-obelisk": [
     { key: "punch", label: "Cú đấm hủy diệt của thần", tone: "y" },
@@ -72,7 +73,8 @@ export const MONSTER_CHIPS: Record<string, ChipDef[]> = {
     { key: "tutor", label: "Hắc thuật sư tập sự", tone: "y" },
   ],
   "chien-binh-nam-cham-alpha": [{ key: "push", label: "Đẩy", tone: "y" }],
-  "chien-binh-nam-cham-gramma": [{ key: "kick", label: "Kích điện", tone: "y" }],
+  "chien-binh-nam-cham-gramma": [{ key: "pull", label: "Hút", tone: "y" }],
+  "chien-binh-nam-cham-beta": [{ key: "kick", label: "Kích điện", tone: "y" }],
   "rua-may-ban-da": [
     { key: "shell", label: "Pháo kích", tone: "y" },
     { key: "rock", label: "Vo đá", tone: "y" },
@@ -209,6 +211,17 @@ function write(store: Store) {
 }
 
 const STALE_SKILLS: Array<[string, string]> = [
+  // Beta (17/12): Hút thẳng từ bộ bài xuống sân, hoàn 1 mana nếu không làm được.
+  ["chien-binh-nam-cham-beta", "__**Hoán vị từ trường**__\nKhi ta được triệu hồi, chọn 1 kẻ địch trên sân, đẩy nó về tay hoặc thay đổi hàng của nó.\n\n__**Kích điện**__\nChọn 1 chiến binh nam châm đồng minh khác loại trên sân, kích lại hiệu ứng Khi triệu hồi của nó.\n\n__**Hút**__\nKhi ta rời sân, chọn 1 chiến binh nam châm khác loại.\nĐưa lên tay từ mộ hoặc bộ bài, hoặc triệu hồi xuống sân từ tay.\n\n__**Điện lưu**__\nMỗi loại chiến binh nam châm được triệu hồi cho 1 stack. Lúc lao lên tấn công, mỗi stack cho +1 công, mất hết stack sau khi ra đòn.\n\nLưu ý: Các chiến binh nam châm không chịu ảnh hưởng của hiệu ứng làm mới bài trên tay khi vừa chịu hiệu ứng của từ lực trong lượt."],
+  // Hoán vị từ trường (17/12): thay Tích trữ điện ở 3 lá, thay Hút và đẩy ở Valkyrion.
+  ["chien-binh-nam-cham-alpha", "__**Hút**__\nKhi ta được triệu hồi, chọn 1 chiến binh nam châm khác loại.\nĐưa lên tay từ mộ hoặc bộ bài, hoặc triệu hồi xuống sân từ tay.\n\n__**Đẩy**__\nChọn 1 chiến binh nam châm khác loại, đẩy xuống mộ từ sân, tay hoặc bộ bài.\nĐẩy từ tay thì ta nhận thêm 1 mana.\nĐẩy từ sân thì ta nhận thêm 2 mana và được thêm 1 lần triệu hồi chiến binh nam châm trong lượt.\n\n__**Tích trữ điện**__\nKhi ta rời sân, chọn Beta hoặc Gramma, tạo 1 lá đó vào bộ bài.\n\n__**Điện lưu**__\nMỗi loại chiến binh nam châm được triệu hồi cho 1 stack. Lúc lao ra chặn, mỗi stack cho +1 thủ và +1 thủ phép, phần phòng ngự dư so với sát thương của đòn đó nhân đôi thành sát thương lên kẻ tấn công, rồi mất hết stack.\n\nLưu ý: Các chiến binh nam châm không chịu ảnh hưởng của hiệu ứng làm mới bài trên tay khi vừa chịu hiệu ứng của từ lực trong lượt."],
+  ["chien-binh-nam-cham-beta", "__**Tích trữ điện**__\nKhi ta được triệu hồi, chọn Alpha hoặc Gramma, tạo 1 lá đó vào bộ bài.\n\n__**Kích điện**__\nChọn 1 chiến binh nam châm đồng minh khác loại trên sân, kích lại hiệu ứng Khi triệu hồi của nó.\n\n__**Hút**__\nKhi ta rời sân, chọn 1 chiến binh nam châm khác loại.\nĐưa lên tay từ mộ hoặc bộ bài, hoặc triệu hồi xuống sân từ tay.\n\n__**Điện lưu**__\nMỗi loại chiến binh nam châm được triệu hồi cho 1 stack. Lúc lao lên tấn công, mỗi stack cho +1 công, mất hết stack sau khi ra đòn.\n\nLưu ý: Các chiến binh nam châm không chịu ảnh hưởng của hiệu ứng làm mới bài trên tay khi vừa chịu hiệu ứng của từ lực trong lượt."],
+  ["chien-binh-nam-cham-gramma", "__**Đẩy**__\nKhi ta được triệu hồi, chọn 1 chiến binh nam châm khác loại, đẩy xuống mộ từ sân, tay hoặc bộ bài.\nĐẩy từ tay thì ta nhận thêm 1 mana.\nĐẩy từ sân thì ta nhận thêm 2 mana và được thêm 1 lần triệu hồi chiến binh nam châm trong lượt.\n\n__**Hút**__\nChọn 1 chiến binh nam châm khác loại.\nĐưa lên tay từ mộ hoặc bộ bài, hoặc triệu hồi xuống sân từ tay.\n\n__**Tích trữ điện**__\nKhi ta rời sân, chọn Alpha hoặc Beta, tạo 1 lá đó vào bộ bài.\n\n__**Điện lưu**__\nMỗi loại chiến binh nam châm được triệu hồi cho 1 stack. Lúc lao lên tấn công, mỗi stack cho +1 công, mất hết stack sau khi ra đòn.\n\nLưu ý: Hút và Đẩy giống Alpha.\nCác chiến binh nam châm không chịu ảnh hưởng của hiệu ứng làm mới bài trên tay khi vừa chịu hiệu ứng của từ lực trong lượt."],
+  ["chien-binh-nam-cham-valkyrion", "__**Điện lưu**__\nVới mỗi quái thay đổi vị trí, tăng 2 công, 1 phòng ngự và hồi 2 máu.\nĐòn đánh tay sẽ reset công, khi chặn đòn sẽ reset thủ đồng thời phản lại toàn bộ sức phòng ngự thành sát thương phép lên kẻ ra đòn.\nLưu ý:\nĐổi lại ta không thể trả đòn như quái thông thường.\n\n__**Hút và đẩy**__\nThay đổi vị trí hàng của 1 kẻ địch, hoặc đẩy 1 kẻ địch về lại tay.\nLưu ý:\nQuái địch bị trả về tay giữ nguyên trạng thái (kể cả bất lợi) và máu hiện tại.\n\n__**Safe mode**__\nKhi dưới 4 máu, ta tự động tách ra thành 3 quái thú nam châm như ban đầu."],
+  // Bộ nam châm làm lại (16/12): Đẩy xuống mộ, Tích trữ điện, Hút, Kích điện sang Beta.
+  ["chien-binh-nam-cham-alpha", "__**Hút**__\nKhi ta được triệu hồi, chọn 1 chiến binh nam châm khác loại.\nỞ bộ hoặc mộ thì đưa lên tay.\nỞ tay thì triệu hồi xuống sân.\n\n__**Đẩy**__\nChọn 1 chiến binh nam châm khác loại.\nỞ sân thì về tay.\nỞ tay hoặc trong bộ thì xuống mộ.\n\n__**Điện lưu**__\nMỗi loại chiến binh nam châm được triệu hồi cho 1 stack. Lúc lao ra chặn, mỗi stack cho +1 thủ và +1 thủ phép, phần phòng ngự dư so với sát thương của đòn đó nhân đôi thành sát thương lên kẻ tấn công, rồi mất hết stack."],
+  ["chien-binh-nam-cham-beta", "__**Đẩy**__\nKhi ta được triệu hồi, chọn 1 chiến binh nam châm khác loại.\nỞ sân thì về tay.\nỞ tay hoặc trong bộ thì xuống mộ.\n\n__**Tích trữ điện**__\nKhi ta rời sân, chọn Alpha hoặc Gramma, tạo 1 lá đó vào bộ bài. Lá được tạo cũng có Tích trữ điện.\n\n__**Điện lưu**__\nMỗi loại chiến binh nam châm được triệu hồi cho 1 stack. Lúc lao lên tấn công, mỗi stack cho +1 công, mất hết stack sau khi ra đòn."],
+  ["chien-binh-nam-cham-gramma", "__**Đảo cực**__\nKhi ta được triệu hồi, chọn Hút hoặc Đẩy, dùng lên 1 chiến binh nam châm khác loại.\n\n__**Kích điện**__\nChọn 1 chiến binh nam châm đồng minh khác loại trên sân, kích lại hiệu ứng Khi triệu hồi của nó.\n\n__**Điện lưu**__\nMỗi loại chiến binh nam châm được triệu hồi cho 1 stack. Lúc lao lên tấn công, mỗi stack cho +1 công, mất hết stack sau khi ra đòn.\n\nLưu ý: Hút và Đẩy giống Alpha."],
   // Chimera (16/12): Hỗn thú đổi thành 1/2 thủ vật lý, 1/2 thủ phép, công chuẩn.
   ["chimera", "__**Hỗn thú**__\nTa dùng tất cả điểm phòng ngự của mình cho đòn đánh kế tiếp.\n__Lưu ý:__ Phòng ngự về 0, 50% tổng điểm thủ và thủ phép cộng vào công."],
   // Berfomet (15/12): thêm dòng Lưu ý không trả đòn.
@@ -315,6 +328,7 @@ const STALE_SKILLS: Array<[string, string]> = [
   ["khung-long-vay-kiem", "giảm 1 thủ và 1 thủ phép"],
   ["kiem-si-lua-thieng", "4 sát thương phép và 3 sát thương chuẩn"],
   ["hiep-si-huyen-bi", "Ghi 100% sát thương khiên nuốt"],
+  ["hiep-si-huyen-bi", "Khiên toàn năng"],
   ["chien-si-gam-nham", "thêm 3 máu tối đa"],
   ["ga-he-dang-so", "gây 5 sát thương, cứ thêm"],
   ["rong-ac-ma", "Gây 6 sát thương chuẩn lên 1 mục tiêu"],

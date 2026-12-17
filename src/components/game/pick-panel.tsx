@@ -44,6 +44,7 @@ export const PICK_HOLD_MS = 500;
  */
 export function PickPanel({
   cards,
+  glow,
   mine = true,
   title,
   sub,
@@ -67,6 +68,8 @@ export function PickPanel({
   rows,
 }: {
   cards: PickCard[];
+  /** Khoá các lá glow xanh ngọc (hướng dẫn combo). */
+  glow?: string[];
   mine?: boolean;
   title: string;
   sub?: string;
@@ -286,7 +289,7 @@ export function PickPanel({
           const list = mine && acts && menu === card.key ? acts(card.key, chosen, actOf) : [];
           return (
             <div key={card.key} className={`pk-slot${marked ? " is-marked" : ""}${marked && rows && placed[card.key] ? ` is-row-${placed[card.key]}` : ""}${dim ? " is-dim" : ""}${list.length ? " has-acts" : ""}`}>
-              <button type="button" className="pk-card" disabled={!mine || Boolean(blocked?.([], card.key))} onClick={() => choose(card.key)} onPointerDown={() => holdOn(card.key)} onPointerUp={holdOff} onPointerLeave={holdOff} onPointerCancel={holdOff} onContextMenu={(event) => onHold && event.preventDefault()}>
+              <button type="button" className={`pk-card${mine && glow?.includes(card.key) ? " is-combo" : ""}`} disabled={!mine || Boolean(blocked?.([], card.key))} onClick={() => choose(card.key)} onPointerDown={() => holdOn(card.key)} onPointerUp={holdOff} onPointerLeave={holdOff} onPointerCancel={holdOff} onContextMenu={(event) => onHold && event.preventDefault()}>
                 {mine || foeSees ? <span className="pk-face">{card.face}</span> : <img className="pk-back" src="/ui/card-back-foe.webp" alt="" draggable={false} />}
                 {marked && rows && placed[card.key] ? (
                   <span className={`pk-rowpin is-${placed[card.key]}`} aria-label={tr(placed[card.key] === "front" ? "Hàng trước" : "Hàng sau")}>

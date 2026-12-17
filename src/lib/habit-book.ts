@@ -3,7 +3,8 @@
  * trong lịch sử ván Vs Máy đã xong, ghi theo từng lá:
  * - `uni`: mỗi nước (vd `skill:robot-mini:1` = Lắp ghép) người chơi chọn bao nhiêu lần, trên số lần nước đó có thể chọn
  *   (đọc từ `look.options` của ván mới; ván cũ không có thì coi như mỗi lần chọn là một lần có thể chọn);
- * - `bi`: chuỗi hai nước liền nhau trong cùng một lượt chung (vd triệu hồi Robot mini rồi triệu hồi Long thần hoàn).
+ * - `bi`: chuỗi hai nước liền nhau trong cùng một lượt chung (vd triệu hồi Robot mini rồi triệu hồi Long thần hoàn);
+ * - Cứu bồ: lá người chơi chọn trên số lần lá đó được mời, ghi trong `uni` với tên `rescue:<lá>` (không vào chuỗi `bi`).
  * Bộ não (brain.ts) cộng một điểm nhỏ có trần cho nước giống thói quen; tìm kiếm vẫn chấm hậu quả nên máy không đi bừa.
  * Chỉ đọc, không gửi đi đâu. Luồng suy nghĩ (worker) không đọc được bộ nhớ trình duyệt nên sổ được gửi kèm mỗi lần hỏi.
  */
@@ -65,6 +66,14 @@ export function learnBook(matches: readonly unknown[]): HabitBook {
     let prev: { sig: string; clock: number } | null = null;
     for (const event of events) {
       if (!chosen(event)) continue;
+      // Cứu bồ là câu trả lời giữa trận, không phải một nước trong lượt: đếm riêng, không cắt chuỗi `bi`.
+      if (event.kind === "rescue") {
+        if (!event.cardId) continue;
+        const offered = new Set([...(event.offer ?? []), event.cardId]);
+        for (const id of offered) (book.uni[`rescue:${id}`] ??= { pick: 0, seen: 0 }).seen += 1;
+        book.uni[`rescue:${event.cardId}`]!.pick += 1;
+        continue;
+      }
       const sig = eventSig(event);
       if (event.look?.options?.length) {
         const offered = new Set<string>();
@@ -110,6 +119,16 @@ export function habitBonus(book: HabitBook | null, sig: string | null, prev: str
     if (lead >= 2 && pair > 0) bonus += HABIT_BI * (pair / lead) * Math.min(1, pair / 2);
   }
   return Math.min(HABIT_CAP, bonus);
+}
+
+/**
+ * Thiên hướng Cứu bồ của lá `cardId`, 0..1: tỉ lệ người chơi chọn lá đó khi được mời, cần ít nhất 2 lần chọn mới đủ tin
+ * (1 lần chỉ tính một nửa). 0 khi chưa có mẫu.
+ */
+export function rescueTaste(book: HabitBook | null, cardId: string): number {
+  const count = book?.uni[`rescue:${cardId}`];
+  if (!count || count.pick <= 0) return 0;
+  return (count.pick / Math.max(count.seen, count.pick, 1)) * Math.min(1, count.pick / 2);
 }
 
 /* Sổ của trang trận: đọc lại lịch sử tối đa mỗi 2 phút (lịch sử chỉ đổi khi một ván kết thúc). */

@@ -257,7 +257,9 @@ export function CardMonsterSheet({
  * icon), the spell card with its name and actions, and the text of the tapped icon below.
  */
 /** Mô tả tinh gọn mức 1 của lá (chủ game 06/12), undefined nếu lá chưa có. */
-const briefOf = (id: string) => (PICK_BRIEFS_ON ? PICK_BRIEFS[id] : undefined);
+// Tóm tắt bên phải lá (chủ game 17/12): ẩn ở bảng lá ngoài trận, sẽ chuyển sang tab Hướng dẫn làm sau. Dữ liệu `PICK_BRIEFS` giữ nguyên.
+const BRIEF_BESIDE_CARD = false;
+const briefOf = (id: string) => (BRIEF_BESIDE_CARD && PICK_BRIEFS_ON ? PICK_BRIEFS[id] : undefined);
 
 export function SpellSheet({
   id,

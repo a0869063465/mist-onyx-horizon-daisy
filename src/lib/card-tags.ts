@@ -366,6 +366,25 @@ Object.assign((TAGGED_SKILLS["Chimera"] ??= {}), {
     notes: ["Lưu ý: {ally|Ta} không thể {atk|trả đòn} như các {mon|quái thú} khác mà chỉ có thể {atk|ra đòn} khi {atk|tấn công}.", "Sau {atk|đòn đánh}, {turn|công} về cơ bản, {def|phòng ngự} cũng quay trở về."],
   },
 });
+// Chiến binh nam châm Valkyrion (chủ game 16/12): gắn màu lên chữ lá chủ game, CHỜ duyệt.
+Object.assign((TAGGED_SKILLS["Chiến binh nam châm Valkyrion"] ??= {}), {
+  "Điện lưu": {
+    lines: [
+      "Với mỗi {mon|quái} {act|thay đổi vị trí}, {ally|ta} {turn|tăng 2 công}, {def|1 phòng ngự} và {hp|hồi 2 máu}.",
+      "{atk|Đòn đánh tay} sẽ {act|reset} {turn|công}, khi {act|chặn đòn} sẽ {act|reset} {def|thủ} đồng thời {act|phản lại} toàn bộ sức {def|phòng ngự} thành {skill|sát thương phép} lên {foe|kẻ ra đòn}.",
+    ],
+    notes: ["Lưu ý: Đổi lại {ally|ta} không thể {atk|trả đòn} như {mon|quái thông thường}."],
+  },
+  "Hoán vị từ trường": {
+    lines: [
+      "{act|Tiêu hao} {mana|1 mana}, {act|chọn} {foe|tối đa 2 kẻ địch} trên {place|sân}. Với mỗi kẻ, {act|đẩy} nó về {place|tay} hoặc {act|thay đổi hàng} của nó.",
+    ],
+    notes: ["Lưu ý: {foe|Quái địch} bị trả về {place|tay} giữ nguyên trạng thái (kể cả {debuff|bất lợi}) và {hp|máu hiện tại}."],
+  },
+  "Safe mode": {
+    lines: ["Khi dưới {hp|4 máu}, {ally|ta} tự động {act|tách ra} thành {mon|3 quái thú nam châm} như ban đầu."],
+  },
+});
 Object.assign((TAGGED_SKILLS["Slime hồi sinh"] ??= {}), {
   "Thế mạng": {
     lines: [
@@ -408,28 +427,20 @@ Object.assign((TAGGED_SKILLS["Vua huyễn thú Gazelle"] ??= {}), {
     notes: ["Nếu là {atk|đòn đánh tay}, ưu tiên dịch chuyển ra {place|hàng trước}. Nếu là {skill|skill} và {spell|phép}, ưu tiên về {place|hàng sau}. Không còn {place|ô trống} để {act|dịch chuyển} thì ta {mute|không né được}."],
   },
 });
-Object.assign((TAGGED_SKILLS["Hiệp sĩ huyền bí"] ??= {}), {
-  "Khiên toàn năng": {
-    lines: ["Luôn có {phys|lá chắn vật lý} và {ward|lá chắn phép} {turn|vĩnh viễn}.", "Và có {hp|2 máu ảo} trước mọi đòn sát thương."],
+// Hiệp sĩ át chủ bài (chủ game 17/12): gắn màu lên chữ chủ game, giữ nguyên chữ (Claude tô, CHỜ duyệt).
+Object.assign((TAGGED_SKILLS["Hiệp sĩ át chủ bài"] ??= {}), {
+  "Kiếm": {
+    lines: ["{turn|Công hiện tại} là {tru|sát thương chuẩn}, ngay trước khi {atk|ra đòn} {phys|+3 dame vật lý}, {skill|+3 dame phép} vào {atk|đòn đánh}."],
   },
-  "Tấn công": {
-    lines: ["{act|Tiêu hao} {mana|1 mana}.", "Mỗi {atk|đòn đánh thường} chủ động {act|chém 2 phát} cùng một mục tiêu.", "Nhát 2 {turn|+5 công}."],
-  },
-  "Phòng ngự": {
+  "Khiên": {
     lines: [
-      "{act|Tiêu hao} {mana|1 mana}, {act|đỡ đòn} cho {ally|đồng minh} hoặc {ally|người chơi}.",
-      "{act|Phản lại} {skill|60% sát thương} khiên nuốt cho lần lá chắn bị vỡ kế tiếp.",
-      "Khi chủ động làm {act|vỡ khiên} trong giao tranh, {act|phản} sát thương đã tích luỹ vào {foe|kẻ đối đầu}.",
-      "Khiên bị vỡ đó sẽ {act|hồi} {turn|ở cuối lượt}.",
+      "Ta sẽ {act|tạo} {phys|lá chắn} ngay trước khi {atk|đòn đánh} đầu tiên {turn|trong lượt} có hơn {tru|2 sát thương chuẩn} hoặc hơn {skill|5 sát thương phép} hoặc {phys|vật lý} {act|nhắm vào ta}.",
+      "Ta sẽ {act|tạo} {ward|khiên phép} ngay trước khi {mute|hiệu ứng bất lợi} đầu tiên {turn|trong lượt} {act|nhắm vào ta}.",
     ],
+    notes: ["2 khiên này là riêng biệt, và chỉ được phép kích hoạt 1 loại {turn|mỗi lượt}."],
   },
-  "Đàm phán": {
-    lines: [
-      "{act|Tiêu hao} {mana|2 mana} khi {foe|đối phương} có ít nhất {foe|1 quái}.",
-      "{act|Chọn} {ally|người chơi} hoặc quái khác để {act|chịu đòn}, {foe|đối thủ} chọn quái {act|ra đòn}.",
-      "Tiếp tục: {foe|đối thủ} chọn quái {act|chịu đòn}, mình chọn {foe|kẻ ra đòn}. {act|Phản ứng} không tốn {mana|mana}.",
-    ],
-    notes: ["Quái tham gia không mất trạng thái có lợi và không tính là đã hành động."],
+  "Điều động": {
+    lines: ["Khi {atk|hàng chờ giao tranh} được phát động, {act|tiêu hao} {mana|1 mana}, để {act|hoán đổi vị trí} của ta với {ally|1 đồng minh} bất kỳ {place|trên sân}."],
   },
 });
 Object.assign(TAGGED_EXTRA_SPELLS, {
@@ -531,3 +542,39 @@ export function askTagged(text: string): string {
   for (const [re, out] of ASK_TAGS) if (re.test(text)) return text.replace(re, out);
   return text;
 }
+
+// Bộ chiến binh nam châm Alpha/Beta/Gramma (17/12): gắn màu lên chữ lá đã duyệt trong catalog, ngoặc không có; CHỜ duyệt màu.
+const MAG_NOTE = "Lưu ý: Các {mon|chiến binh nam châm} không chịu ảnh hưởng của hiệu ứng {act|làm mới bài} {place|trên tay} khi vừa chịu hiệu ứng của {act|từ lực} trong {turn|lượt}.";
+const MAG_PULL = [
+  "{act|Đưa} {mon|chiến binh nam châm khác loại} {act|lên tay} từ {place|mộ} hoặc {place|bộ bài}, hoặc {act|triệu hồi} {place|xuống sân} từ {place|tay}.",
+];
+const MAG_PUSH = [
+  "{act|Chọn} {mon|1 chiến binh nam châm khác loại}, {blood|đẩy xuống mộ} từ {place|sân}, {place|tay} hoặc {place|bộ bài}.",
+  "{blood|Đẩy} từ {place|tay} thì {ally|ta} nhận thêm {mana|1 mana}.",
+  "{blood|Đẩy} từ {place|sân} thì {ally|ta} nhận thêm {mana|2 mana} và được thêm {turn|1 lần} {act|triệu hồi} {mon|chiến binh nam châm} trong {turn|lượt}.",
+];
+const FLUX_ATK = {
+  lines: ["Mỗi loại {mon|chiến binh nam châm} được {act|triệu hồi} cho {turn|1 stack}. Lúc {atk|lao lên tấn công}, mỗi {turn|stack} cho {turn|+1 công}, {blood|mất hết} {turn|stack} sau khi {atk|ra đòn}."],
+  notes: [MAG_NOTE],
+};
+Object.assign((TAGGED_SKILLS["Chiến binh nam châm Alpha"] ??= {}), {
+  "Hút": { lines: ["Khi {ally|ta} được {act|triệu hồi}, {act|chọn} {mon|1 chiến binh nam châm khác loại}.", ...MAG_PULL] },
+  "Đẩy": { lines: MAG_PUSH },
+  "Hoán vị từ trường": { "lines": ["Khi {ally|ta} {act|rời sân}, {act|chọn} {foe|1 kẻ địch} trên {place|sân}, {act|đẩy} nó về {place|tay} hoặc {act|thay đổi hàng} của nó."] },
+  "Điện lưu": {
+    lines: ["Mỗi loại {mon|chiến binh nam châm} được {act|triệu hồi} cho {turn|1 stack}. Lúc {atk|lao ra chặn}, mỗi {turn|stack} cho {def|+1 thủ} và {mdef|+1 thủ phép}, phần {def|phòng ngự} dư so với {skill|sát thương} của đòn đó {act|nhân đôi} thành {skill|sát thương} lên {foe|kẻ tấn công}, rồi {blood|mất hết} {turn|stack}."],
+    notes: [MAG_NOTE],
+  },
+});
+Object.assign((TAGGED_SKILLS["Chiến binh nam châm Beta"] ??= {}), {
+  "Hoán vị từ trường": { "lines": ["Khi {ally|ta} được {act|triệu hồi}, {act|chọn} {foe|1 kẻ địch} trên {place|sân}, {act|đẩy} nó về {place|tay} hoặc {act|thay đổi hàng} của nó."] },
+  "Kích điện": { lines: ["{act|Chọn} {mon|1 chiến binh nam châm} {ally|đồng minh} khác loại trên {place|sân}, {act|kích lại} hiệu ứng {act|Khi triệu hồi} của nó."] },
+  "Hút": { lines: ["Khi {ally|ta} {act|rời sân}, {act|chọn} {mon|1 chiến binh nam châm khác loại} trong {place|bộ bài}, và {act|đưa} nó {place|lên sân}."], notes: ["Lưu ý: Nếu không làm được, thì {act|hoàn lại} {mana|1 mana}."] },
+  "Điện lưu": FLUX_ATK,
+});
+Object.assign((TAGGED_SKILLS["Chiến binh nam châm Gramma"] ??= {}), {
+  "Đẩy": { lines: ["Khi {ally|ta} được {act|triệu hồi}, {act|chọn} {mon|1 chiến binh nam châm khác loại}, {blood|đẩy xuống mộ} từ {place|sân}, {place|tay} hoặc {place|bộ bài}.", ...MAG_PUSH.slice(1)] },
+  "Hút": { lines: ["{act|Chọn} {mon|1 chiến binh nam châm khác loại}.", ...MAG_PULL] },
+  "Hoán vị từ trường": { "lines": ["Khi {ally|ta} {act|rời sân}, {act|chọn} {foe|1 kẻ địch} trên {place|sân}, {act|đẩy} nó về {place|tay} hoặc {act|thay đổi hàng} của nó."] },
+  "Điện lưu": { ...FLUX_ATK, notes: ["Lưu ý: {act|Hút} và {act|Đẩy} giống {mon|Alpha}.", MAG_NOTE] },
+});

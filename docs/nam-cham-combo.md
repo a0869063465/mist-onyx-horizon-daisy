@@ -1,3 +1,26 @@
+# CẬP NHẬT 17/12: combo hiện hành (luật mới, thay các combo cũ bên dưới)
+
+Điều kiện: có đủ Alpha, Beta, Gramma (sân/tay/bộ bài/mộ) và lá Từ trường. Từ trường: 1 mana, 1 lần mỗi lượt chung, Hút 1 nam châm từ mộ lên tay. Hoán vị từ trường chạy khi có kẻ địch trên sân, trong combo bấm Không (bỏ qua). Hướng dẫn trong game chỉ glow (xanh ngọc), không chữ, và chỉ bắt đầu khi 1 nam châm đã xuống sân.
+
+## Bắt đầu bằng Gramma (5 bước)
+- Lượt 1: thả Gramma, Đẩy Alpha từ bộ bài xuống mộ. Từ trường: Hút Alpha từ mộ lên tay. Hút của Gramma: triệu hồi Alpha xuống sân; Alpha Hút Beta từ bộ bài lên tay. Hết lượt.
+- Lượt 2: thả Beta. Đủ 3 lá.
+
+## Bắt đầu bằng Alpha (5 bước)
+- Lượt 1: thả Alpha, Hút Gramma từ bộ bài lên tay. Hết lượt.
+- Lượt 2: thả Gramma, Đẩy Beta từ bộ bài xuống mộ. Từ trường: Hút Beta từ mộ lên tay. Hút của Gramma: triệu hồi Beta xuống sân. Đủ 3 lá.
+
+## Đường dự phòng (6 bước, Gramma)
+- A: lượt 1 thả Gramma, Đẩy Alpha xuống mộ, Hút của Gramma lấy Beta lên tay; lượt 2 Từ trường Hút Alpha lên tay, thả Alpha (Alpha Hút Beta ở tay xuống sân).
+- B: lượt 1 thả Gramma, Đẩy Alpha xuống mộ, Từ trường Hút Alpha lên tay; lượt 2 thả Alpha (Hút Beta từ bộ bài lên tay), Hút của Gramma triệu hồi Beta xuống sân.
+- C: lượt 1 thả Gramma, Đẩy Alpha, Từ trường Hút Alpha, Hút của Gramma lấy Beta lên tay; lượt 2 thả Alpha (Hút Beta ở tay xuống sân) hoặc Hút của Gramma triệu hồi Beta rồi thả Alpha.
+
+## Bắt đầu bằng Beta
+Không có bước riêng. Đợi Beta rời sân (chết hoặc bị Đẩy): Hút của Beta đưa 1 nam châm khác loại từ bộ bài xuống sân (không làm được thì hoàn 1 mana), rồi theo đường của lá đó. Hướng dẫn tự nhìn lại bàn nên tự rẽ khi đường bị gián đoạn.
+
+---
+(Bên dưới là bản cũ 14/12, luật đã đổi, chỉ để tra lịch sử.)
+
 # Bộ Chiến binh nam châm Alpha / Beta / Gramma, Option 2 (F8, 14/12, chữ ĐÃ DUYỆT, LUẬT ĐÃ LÀM Opus 14/12, CHƯA giao diện)
 
 Tên lá đầy đủ: Chiến binh nam châm Alpha / Beta / Gramma; trong chữ mô tả viết tắt Alpha, Beta, Gramma, còn từ chung luôn viết đủ "chiến binh nam châm" (không viết "nam châm" trơn, tối nghĩa). Chung: cả ba 2★ 1 mana, tối đa 2 bản mỗi lá. Chỉ số để sau. Hút = đưa 1 chiến binh nam châm khác lại gần 1 bước (bộ lên tay, mộ lên tay, tay xuống sân miễn phí và vẫn chạy Khi triệu hồi). Đẩy = đưa 1 chiến binh nam châm khác ra xa 1 bước (sân về tay, tay xuống mộ, bộ xuống mộ). Từ trường (môi trường, tự lên sân): mỗi lượt chung 1 lần, 1 mana, mộ lên tay 1 chiến binh nam châm.

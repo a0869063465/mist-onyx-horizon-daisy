@@ -10,7 +10,6 @@ import { loadStrategies, saveStrategies, sortCards, sortStrategies, type Strateg
 import { useAppMode } from "@/lib/app-mode";
 import { CodeEntry } from "@/components/code-entry";
 import { tr, useLang } from "@/lib/i18n";
-import { UPDATE_RELEASES } from "@/lib/updates";
 
 const AI_INTRO = "AI nhìn cách bạn chơi, theo hướng của đối thủ. Chưa đủ dữ liệu thì nó đánh lối cơ bản.";
 const AI_BASICS = [
@@ -30,7 +29,7 @@ function planStamp(plan: Strategy) {
 
 function currentMark(): ExportMark {
   return {
-    notes: UPDATE_RELEASES.flatMap((release) => release.notes.map((note) => `${release.version}|${note.n}|${note.text}`)),
+    notes: [],
     plans: Object.fromEntries(loadStrategies().map((plan) => [plan.id, planStamp(plan)])),
     tested: testedStamp(loadTested()),
   };
@@ -105,20 +104,13 @@ function testedBlock(board: TestBoard) {
 }
 
 function infoText(previous: ExportMark) {
-  const known = new Set(previous.notes);
-  const updates = UPDATE_RELEASES.flatMap((release) => {
-    const notes = [...release.notes].sort((a, b) => a.n - b.n).filter((note) => !known.has(`${release.version}|${note.n}|${note.text}`));
-    if (!notes.length) return [];
-    return [`${release.version}\n${notes.map((note) => `${note.n}. ${note.text}`).join("\n")}`];
-  });
   const plans = sortStrategies(loadStrategies())
     .filter((plan) => previous.plans[plan.id] !== planStamp(plan))
     .map(planBlock);
   const saved = loadTested();
   const savedChanged = previous.tested !== undefined ? previous.tested !== testedStamp(saved) : testedHasCards(saved);
-  if (!updates.length && !plans.length && !savedChanged) return "THÔNG TIN MỚI\n\nKhông có thông tin mới.\n";
+  if (!plans.length && !savedChanged) return "THÔNG TIN MỚI\n\nKhông có thông tin mới.\n";
   const parts = ["THÔNG TIN MỚI"];
-  if (updates.length) parts.push(`CẬP NHẬT\n${updates.join("\n\n")}`);
   if (plans.length) parts.push(`CHIẾN THUẬT\n${plans.join("\n\n")}`);
   if (savedChanged) parts.push(`ĐÃ LƯU\n${testedBlock(saved)}`);
   return `${parts.join("\n\n")}\n`;
@@ -156,7 +148,7 @@ function exportInfo(onDone: (saved: boolean) => void) {
 export const Route = createFileRoute("/watch")({ component: InfoPage });
 
 function InfoPage() {
-  const [pane, setPane] = useState<"menu" | "updates" | "ai" | "plans" | "tested" | "matches" | "code">("menu");
+  const [pane, setPane] = useState<"menu" | "ai" | "plans" | "tested" | "matches" | "code">("menu");
   const [exported, setExported] = useState(false);
   // The guest view keeps only Chiến thuật and Nhập mã (owner, 18/10).
   const guest = useAppMode() === "guest";
@@ -164,7 +156,6 @@ function InfoPage() {
   useEffect(() => {
     if (!readMark()) writeMark(currentMark());
   }, []);
-  if (pane === "updates") return <Updates onBack={() => setPane("menu")} />;
   if (pane === "ai") return <AiWatch onBack={() => setPane("menu")} />;
   if (pane === "plans") return <Plans onBack={() => setPane("menu")} />;
   if (pane === "tested") return <Tested onBack={() => setPane("menu")} />;
@@ -177,11 +168,6 @@ function InfoPage() {
       </Link>
       <h1>{tr("Thông tin")}</h1>
       <div className="mode-list">
-        {guest ? null : (
-          <button type="button" className="act press" onClick={() => setPane("updates")}>
-            {tr("Cập nhật")}
-          </button>
-        )}
         <button type="button" className="act press" onClick={() => setPane("plans")}>
           {tr("Chiến thuật")}
         </button>
@@ -600,51 +586,6 @@ ${diag.lines.join("\n")}`}
           Chẩn đoán
         </button>
       </div>
-    </main>
-  );
-}
-
-function Updates({ onBack }: { onBack: () => void }) {
-  useLang();
-  const [index, setIndex] = useState(0);
-  const current = UPDATE_RELEASES[index];
-  const last = UPDATE_RELEASES.length - 1;
-  return (
-    <main className="watch menu-page">
-      <button type="button" className="watch-back" onClick={onBack}>
-        Quay lại
-      </button>
-      <h1>{tr("Cập nhật")}</h1>
-      <section className="watch-card">
-        {current ? (
-          <>
-            <div className="day-nav">
-              <button type="button" aria-label="Bản mới hơn" disabled={index <= 0} onClick={() => setIndex(index - 1)}>
-                ‹
-              </button>
-              <strong className="update-version">{current.version}</strong>
-              <button type="button" aria-label="Bản cũ hơn" disabled={index >= last} onClick={() => setIndex(index + 1)}>
-                ›
-              </button>
-            </div>
-            <p className="update-remark">
-              <Painted text={current.remark} system />
-            </p>
-            <ol className="update-list">
-              {[...current.notes].sort((a, b) => a.n - b.n).map((note) => (
-                <li key={note.n}>
-                  <b className="update-n">{note.n}</b>
-                  <span>
-                    <Painted text={note.text} system />
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </>
-        ) : (
-          <p>{tr("Chưa có bản cập nhật.")}</p>
-        )}
-      </section>
     </main>
   );
 }

@@ -99,7 +99,8 @@ function waits(event: MatchEvent): boolean {
 }
 
 export function buildLog(duel: Duel, viewer: Side): LogRound[] {
-  const events = (duel.events ?? []).filter((row) => row.ok);
+  // Cứu bồ chỉ ghi cho sổ thói quen của máy, không hiện trong nhật ký (dòng thông báo đã có).
+  const events = (duel.events ?? []).filter((row) => row.ok && row.kind !== "rescue");
   const rounds: LogRound[] = [];
   let round: LogRound | null = null;
   let block: LogBlock | null = null;
