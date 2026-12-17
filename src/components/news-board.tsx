@@ -1,13 +1,67 @@
 import { useState } from "react";
+import { CopyText } from "@/components/game/copy-text";
 import { TaggedBody } from "@/components/game/tagged-text";
-import { taggedFor } from "@/lib/card-tags";
-import { artSrc, spellSrc } from "@/lib/catalog";
+import { taggedFor, taggedSpell } from "@/lib/card-tags";
+import { artSrc, monsterCard, spellCard, spellSrc } from "@/lib/catalog";
+import { skillsOf } from "@/lib/skill-book";
+import type { NewsBlock } from "@/lib/mails";
 import { markRead, mailDay, useMail, type MailRow } from "@/lib/mail-box";
 import { tr } from "@/lib/i18n";
 import { playUi } from "@/lib/sfx";
 import { useSwipe } from "@/lib/swipe";
 
 type Filter = "new" | "update";
+
+const thumb = (id: string) => (monsterCard(id) ? artSrc(id) : spellSrc(id));
+
+/** Chữ chi tiết của một lá trong bài khi không viết tay: skill có mức 3 thì dùng mức 3, thiếu thì dùng chữ lá. */
+function AutoText({ block }: { block: NewsBlock }) {
+  if (block.type === "spell") {
+    const card = spellCard(block.card);
+    if (!card) return null;
+    const tagged = taggedSpell(card.name);
+    return (
+      <div className="nw-skill msheet-desc">
+        {tagged ? <TaggedBody lines={tagged.lines} notes={tagged.notes} /> : <div className="nw-plain"><CopyText text={card.effect} firstTitle={false} inked roles /></div>}
+      </div>
+    );
+  }
+  const card = monsterCard(block.card);
+  if (!card) return null;
+  return (
+    <>
+      {skillsOf(card.id, card.skill).map((row) => {
+        const tagged = taggedFor(card.name, row.name);
+        return (
+          <div key={row.name} className="nw-skill msheet-desc">
+            <h4>{row.name}</h4>
+            {tagged ? <TaggedBody lines={tagged.lines} notes={tagged.notes} /> : <div className="nw-plain"><CopyText text={row.text} firstTitle={false} inked roles /></div>}
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
+/** Dải chỉ số của quái (sao, mana, công, thủ, thủ phép, máu) hoặc mana của phép. */
+function StatRow({ block }: { block: NewsBlock }) {
+  if (block.type === "spell") {
+    const card = spellCard(block.card);
+    return card ? <p className="nw-stats"><span className="st-mana">{card.gems} mana</span></p> : null;
+  }
+  const card = monsterCard(block.card);
+  if (!card) return null;
+  return (
+    <p className="nw-stats">
+      <span className="st-star">{card.stars}★</span>
+      <span className="st-mana">{card.gems} mana</span>
+      <span className="st-atk">{card.atk} công</span>
+      <span className="st-def">{card.def} thủ</span>
+      <span className="st-mdef">{card.mdef} thủ phép</span>
+      <span className="st-hp">{card.hp} máu</span>
+    </p>
+  );
+}
 
 /** The grid of posts with its two tabs and the open post, on the Tin tức page and in the Tin tức tab of Hộp thư (chủ game 06/11). */
 export function NewsBoard() {
@@ -79,6 +133,7 @@ export function NewsBoard() {
           </header>
           <div className="ml-dbody">
             <div className="ml-hero" style={{ backgroundImage: `url(${artSrc(open.mail.cover ?? "khong-lo-mot-mat")})` }} />
+            {open.mail.kicker ? <p className="nw-kicker">{tr(open.mail.kicker)}</p> : null}
             <h2>{tr(open.mail.title)}</h2>
             <p className="ml-meta">
               {tr("Ngày")}: <b>{mailDay(open)}</b>
@@ -86,33 +141,67 @@ export function NewsBoard() {
             {open.mail.blocks ? (
               <>
                 {open.mail.intro ? <p className="ml-body nw-intro">{tr(open.mail.intro)}</p> : null}
-                {open.mail.blocks.map((block) => (
-                  <section key={block.card} className={`nw-block is-${block.type}`}>
-                    <div className="nw-head">
-                      {block.noArt ? null : (
-                        <div className="nw-art" style={{ backgroundImage: `url(${block.type === "spell" ? spellSrc(block.card) : artSrc(block.card)})` }} />
-                      )}
-                      <div className="nw-who">
-                        <h3 className="nw-name">{block.name}</h3>
-                        <p className="nw-tag">{tr(block.tagline)}</p>
+                <ul className="nw-strip" aria-label={tr("Các lá trong bài")}>
+                  {open.mail.blocks.map((block) => (
+                    <li key={block.card}>
+                      <a href={`#nw-${block.card}`} onClick={(event) => { event.preventDefault(); document.getElementById(`nw-${block.card}`)?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+                        <span style={{ backgroundImage: `url(${thumb(block.card)})` }} />
+                        <b>{block.name}</b>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                {(() => {
+                  let hue = "#e3c27a";
+                  return open.mail.blocks.map((block) => {
+                    if (block.section) hue = block.section.hue;
+                    return (
+                      <div key={block.card} style={{ ["--hue" as string]: hue }}>
+                        {block.section ? (
+                          <header className="nw-sec">
+                            <div className="nw-sec-text">
+                              <h3>{block.section.title}</h3>
+                              <p>{block.section.sub}</p>
+                            </div>
+                            {block.section.cards ? (
+                              <div className="nw-sec-art" aria-hidden="true">
+                                {block.section.cards.map((id) => <i key={id} style={{ backgroundImage: `url(${thumb(id)})` }} />)}
+                              </div>
+                            ) : null}
+                          </header>
+                        ) : null}
+                        <section id={`nw-${block.card}`} className={`nw-block is-${block.type}`}>
+                          <div className="nw-head">
+                            {block.noArt ? null : <div className="nw-art" style={{ backgroundImage: `url(${thumb(block.card)})` }} />}
+                            <div className="nw-who">
+                              {block.badge ? <em className="nw-badge">{block.badge}</em> : null}
+                              <h3 className="nw-name">{block.name}</h3>
+                              <StatRow block={block} />
+                              <p className="nw-tag">{tr(block.tagline)}</p>
+                            </div>
+                          </div>
+                          {block.lines ? (
+                            <div className="nw-skill msheet-desc">
+                              <TaggedBody lines={block.lines} notes={block.notes} />
+                            </div>
+                          ) : block.skills ? (
+                            block.skills.map((skill) => {
+                              const tagged = taggedFor(block.name, skill);
+                              return tagged ? (
+                                <div key={skill} className="nw-skill msheet-desc">
+                                  <h4>{skill}</h4>
+                                  <TaggedBody lines={tagged.lines} notes={tagged.notes} />
+                                </div>
+                              ) : null;
+                            })
+                          ) : (
+                            <AutoText block={block} />
+                          )}
+                        </section>
                       </div>
-                    </div>
-                    {block.lines ? (
-                      <div className="nw-skill msheet-desc">
-                        <TaggedBody lines={block.lines} notes={block.notes} />
-                      </div>
-                    ) : null}
-                    {(block.skills ?? []).map((skill) => {
-                      const tagged = taggedFor(block.name, skill);
-                      return tagged ? (
-                        <div key={skill} className="nw-skill msheet-desc">
-                          <h4>{skill}</h4>
-                          <TaggedBody lines={tagged.lines} notes={tagged.notes} />
-                        </div>
-                      ) : null;
-                    })}
-                  </section>
-                ))}
+                    );
+                  });
+                })()}
                 {open.mail.outro ? <p className="ml-body nw-outro">{tr(open.mail.outro)}</p> : null}
               </>
             ) : (

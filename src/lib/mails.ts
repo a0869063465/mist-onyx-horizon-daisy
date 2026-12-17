@@ -15,7 +15,21 @@ export type MailKind = "mail" | "warn" | "gift" | "news";
  * News: một khối giới thiệu lá trong bài (ảnh lá, tên in màu, 1 câu mở, rồi chữ chi tiết mức 3 của đúng các skill nêu).
  * `card` = id lá (ảnh), `name` = tên lá như trong game (khớp `card-tags`), `skills` = tên skill lấy chữ mức 3.
  */
-export type NewsBlock = { card: string; name: string; type: "monster" | "spell"; tagline: string; skills?: string[]; lines?: string[]; notes?: string[]; noArt?: boolean };
+export type NewsBlock = {
+  card: string;
+  name: string;
+  type: "monster" | "spell";
+  tagline: string;
+  /** Không ghi `skills` và `lines` thì bài tự lấy chữ chi tiết của lá (mức 3, thiếu thì chữ lá). */
+  skills?: string[];
+  lines?: string[];
+  notes?: string[];
+  noArt?: boolean;
+  /** Nhãn nhỏ cạnh tên lá ("DUNG HỢP", "THẦN 8★"). */
+  badge?: string;
+  /** Khối này mở đầu một nhóm: băng tiêu đề màu `hue`, kèm ảnh các lá trong nhóm; các khối sau lấy màu này tới nhóm kế. */
+  section?: { title: string; sub: string; hue: string; cards?: string[] };
+};
 
 export type Mail = {
   /** Never changes or repeats: it tells the phone the letter was got already. */
@@ -37,6 +51,8 @@ export type Mail = {
   /** News: đoạn mở đầu đứng trên các khối lá. Có `blocks` thì trang đọc bài dùng `intro` + khối thay cho `body`. */
   intro?: string;
   blocks?: NewsBlock[];
+  /** News: dòng nhỏ trên tiêu đề ("BẢN B.0.1 · BATTLE CITY · PHẦN 1/4"). */
+  kicker?: string;
   /** News: đoạn cuối (các thay đổi nhỏ, quà). */
   outro?: string;
 };
