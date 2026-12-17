@@ -18,7 +18,6 @@ const FRONT = new Set([
   "hoa-an-thit-nguoi",
   "khong-lo-mot-mat",
   "dieu-long-nho",
-  "tieu-quy-co-sung",
   "may-chem",
   "chien-si-gam-nham",
   "mo-voi-ma-mut",
@@ -28,8 +27,6 @@ const FRONT = new Set([
   "giap-thu-dia-loi",
   "dong-ho-kho-doan",
   "chien-binh-ky-nhong",
-  "hiep-si-cua-vua",
-  "hiep-si-cua-hau",
   "te-giac-hieu-thang",
   "rong-phun-hoa-cau",
   "long-than-hoan",
@@ -37,7 +34,6 @@ const FRONT = new Set([
   "rong-boc-trung",
   "trai-tim-hai-long",
   "chien-binh-rong",
-  "hiep-si-ho-ve",
   "khong-lo-thu-linh",
   "chien-binh-cuoi-rong",
   "ken-ngai",
@@ -52,6 +48,15 @@ const FRONT = new Set([
   "hiep-si-huyen-bi",
   "rong-ac-ma",
   "ngai-hoan-my",
+  // Lá mới (chủ game 17/12).
+  "berfomet",
+  "slime-hoi-sinh",
+  "ve-binh-khien-lon",
+  "chien-binh-nam-cham-alpha",
+  "ac-quy-gilfer",
+  "kiem-si-diet-rong",
+  "cu-than-binh-obelisk",
+  "chimera",
 ]);
 
 const BACK = new Set([
@@ -99,7 +104,19 @@ const BACK = new Set([
   "nha-ao-thuat-bong-toi",
   "ngai-nu-hoang",
   "nha-ao-thuat-hon-mang",
+  // Lá mới (chủ game 17/12).
+  "than-gio",
+  "vua-suong-mu",
+  "mam-non-thanh-tinh",
+  "vua-huyen-thu-gazelle",
+  "chien-binh-nam-cham-beta",
+  "chien-binh-nam-cham-gramma",
+  "nu-phu-thuy-bong-dem",
+  "duc-than-long-ra",
 ]);
+
+/** Quái đề xuất sáng CẢ HAI hàng (chủ game 17/12: không toả thì không biết được). */
+const BOTH = new Set(["hiep-si-cua-vua", "hiep-si-cua-hau", "hiep-si-ho-ve", "tieu-quy-co-sung", "than-rong-bau-troi-osiris"]);
 
 /** Quái dung hợp chưa được xếp thì dùng hàng khuyên dùng của nguyên liệu mạnh nhất (chủ game 18/11): nhiều sao nhất, hoà thì công + máu cao hơn. */
 function fromMaterials(cardId: string, seen: Set<string>): AdvisedRow | null {
@@ -117,6 +134,7 @@ function fromMaterials(cardId: string, seen: Set<string>): AdvisedRow | null {
 }
 
 function advice(cardId: string, seen: Set<string>): AdvisedRow | null {
+  if (BOTH.has(cardId)) return "front";
   if (FRONT.has(cardId)) return "front";
   if (BACK.has(cardId)) return "back";
   if (seen.has(cardId)) return null;
@@ -127,3 +145,13 @@ function advice(cardId: string, seen: Set<string>): AdvisedRow | null {
 export function advisedRow(cardId: string | null | undefined): AdvisedRow | null {
   return cardId ? advice(cardId, new Set()) : null;
 }
+
+/** Hàng toả sáng của quái: "both" khi đề xuất cả hai hàng (hàng mặc định vẫn là `advisedRow`, tức hàng trước). */
+export function advisedMark(cardId: string | null | undefined): AdvisedRow | "both" | null {
+  return cardId && BOTH.has(cardId) ? "both" : advisedRow(cardId);
+}
+
+export const advisedAt = (cardId: string | null | undefined, row: AdvisedRow): boolean => {
+  const mark = advisedMark(cardId);
+  return mark === "both" || mark === row;
+};
