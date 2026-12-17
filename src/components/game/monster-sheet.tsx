@@ -199,6 +199,7 @@ export function GlyphDefs() {
 }
 
 /** Emblem colours of the action buttons over a monster on the board: a skill kind, or orange for attack. */
+const BRIEF_ON = false;
 export type UnitActKind = SkillKind | "attack";
 
 /** Mid tone of each rim's metal, for the bar that joins skills that come together. */
@@ -631,7 +632,8 @@ export function MonsterSheet({
                 </span>
               ) : null}
             </div>
-            {onSkills && brief?.length ? (
+            {/* Tóm tắt bên phải lá ẩn hết (chủ game 17/12): thuộc tab Hướng dẫn, làm sau. */}
+            {BRIEF_ON && onSkills && brief?.length ? (
               <ul className="msheet-brief">
                 {brief.map((line, at) => (
                   <li key={at}>
