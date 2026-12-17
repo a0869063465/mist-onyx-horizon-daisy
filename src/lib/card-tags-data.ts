@@ -1359,5 +1359,11 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
    "Mỗi bên {act|chọn lấy} 1 lá bài {place|trên tay} đối phương.",
    "Sau đó {ally|bạn} {act|rút} 1 lá bài."
  ]
+ },
+ // Claude gắn màu lên chữ chủ game 17/12, CHỜ duyệt.
+ "Liên kết sức mạnh": {
+  "lines": [
+   "{act|Chọn} {ally|1 đồng minh} có nhóm liên kết {place|trên sân}, {act|lấy} {place|lên tay} 1 lá khác trong nhóm liên kết đó {place|từ trong bộ bài}."
+  ]
  }
 };

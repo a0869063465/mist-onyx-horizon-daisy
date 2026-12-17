@@ -47,7 +47,7 @@ const NEW_MONSTERS = [
   "cu-than-binh-obelisk",
   "than-rong-bau-troi-osiris",
 ].filter((id) => C.monsterCard(id));
-const NEW_SPELLS = ["muon-xac-hoan-hon", "bao-mon-sinh-menh", "den-tho-cua-quy", "kiem-phong-an-the-bai", "mui-mau-phep", "linh-the", "giao-keo-voi-ac-quy"].filter((id) => C.spellCard(id));
+const NEW_SPELLS = ["muon-xac-hoan-hon", "bao-mon-sinh-menh", "den-tho-cua-quy", "kiem-phong-an-the-bai", "mui-mau-phep", "linh-the", "giao-keo-voi-ac-quy", "lien-ket-suc-manh"].filter((id) => C.spellCard(id));
 const WATCH = new Set([...NEW_MONSTERS, ...NEW_SPELLS, "chien-binh-nam-cham-valkyrion", "hac-thuat-cong-kich", "song-ma-phap-lan-toa", "vo-ngua-huy-diet", "tu-truong"]);
 const NAMES = { "tu-truong": "Từ trường (Hút)" };
 

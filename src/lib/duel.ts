@@ -17150,8 +17150,8 @@ export function aiAnswerAsk(state: Duel): Duel | null {
   if (state.hexAsk?.side === 1) return withLive(answerHex(state, aiHexPick(state.hexAsk.picks)));
   // Hắc thuật sư tập sự (chủ game 14/12): máy chưa biết chọn, tạm chọn ngẫu nhiên.
   if (state.tutorAsk?.side === 1) return withLive(answerNightTutor(state, null));
-  // Liên kết sức mạnh (chủ game 17/12): máy chưa biết chọn, tạm chọn ngẫu nhiên.
-  if (state.linkAsk?.side === 1) return withLive(answerLink(state, null));
+  // Liên kết sức mạnh (chủ game 17/12): máy lấy quái nhiều sao nhất (rồi công cao), không có quái thì phép nhiều mana nhất.
+  if (state.linkAsk?.side === 1) return withLive(answerLink(state, aiLinkPick(state.linkAsk.picks)));
   // Hắc pháp sư (chủ game 15/12): máy chưa biết chọn, tạm chọn ngẫu nhiên.
   if (state.mageAsk?.side === 1) return withLive(answerMage(state, null));
   if (state.tradeAsk && state.tradeAsk.picks[1] == null) return withLive(answerTrade(state, 1, hexVictim(state.players[0])));
@@ -23285,6 +23285,15 @@ function castLink(state: Duel, side: Side, handIndex: number, targetUid: string 
   next = note(next, `${card.name}: ${sideName(side)} chọn 1 lá trong nhóm liên kết của ${cardOf(ally).name} từ bộ bài lên tay.`, "spell");
   next = { ...next, linkAsk: { side, uid: ally.uid, picks } };
   return next.step === "respond" ? keep(next) : next;
+}
+
+/** Máy chọn lá cho Liên kết sức mạnh: quái nhiều sao nhất rồi công cao nhất; không có quái thì phép nhiều mana nhất. */
+function aiLinkPick(picks: string[]): string | null {
+  const power = (id: string) => {
+    const card = monsterCard(id);
+    return card ? 1000 + card.stars * 100 + card.atk : (spellCard(id)?.gems ?? 0);
+  };
+  return [...picks].sort((a, b) => power(b) - power(a))[0] ?? null;
 }
 
 /** Trả lời Liên kết sức mạnh: `cardId` là loại lá chọn; null hoặc không hợp lệ (hết giờ) thì lấy ngẫu nhiên. Không nhường lượt. */
