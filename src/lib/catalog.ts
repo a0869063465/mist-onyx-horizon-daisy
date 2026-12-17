@@ -1897,6 +1897,13 @@ export const SPELLS: SpellCard[] = [
     "picture": "spell:kiem-phong-an-the-bai"
   },
   {
+    "id": "huy-diet-tay-bai",
+    "name": "Hủy diệt tay bài",
+    "gems": 0,
+    "effect": "2 bên bỏ hết những lá bài trên tay, xáo bài và rút ra đúng số lá đó.",
+    "picture": "spell:huy-diet-tay-bai"
+  },
+  {
     "id": "kinh-van-hoa",
     "name": "Kính vạn hoa",
     "gems": 0,

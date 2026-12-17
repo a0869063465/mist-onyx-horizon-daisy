@@ -1503,6 +1503,7 @@ export const PENDING_NOTES: string[] = [
   "Siêu ma đạo kiếm sĩ: Trả đòn của nó là sát thương phép bóng tối nên kích ấn chú. Nó dùng được Sóng ma pháp lan tỏa, sát thương bằng 50% công sau khi Kiếm sĩ tăng công, và Hắc thuật công kích: khắc ấn chú lên 1 kẻ địch rồi đánh thường vào đúng mục tiêu đó, mục tiêu không đánh trả. Nữ Phù Thuỷ Bóng Đêm cũng dùng được Hắc thuật công kích, bắn bằng Quả cầu bóng đêm.",
   "Kiếm sĩ diệt rồng và Siêu ma đạo kiếm sĩ giờ cũng hồi máu và tăng công khi ra đòn bằng Song sát hoặc Tấn công thần tốc.",
   "Ở chế độ Vs Máy, máy đã biết dùng Hoán vị từ trường của Chiến binh nam châm Valkyrion: đẩy tối đa 2 quái của bạn về tay hoặc đổi hàng.",
+  "Lá phép mới Hủy diệt tay bài (ngoài giao tranh, 0 mana): cả hai bên xé hết lá trên tay, xáo bộ bài rồi rút lại đúng số lá vừa mất.",
 ];
 
 function remarkOf(notes: string[]) {
