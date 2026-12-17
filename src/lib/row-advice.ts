@@ -57,6 +57,8 @@ const FRONT = new Set([
   "kiem-si-diet-rong",
   "cu-than-binh-obelisk",
   "chimera",
+  "chien-binh-nam-cham-valkyrion",
+  "sieu-ma-dao-kiem-si",
 ]);
 
 const BACK = new Set([
