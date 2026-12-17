@@ -10753,6 +10753,7 @@ function PlayPage() {
         const choiceText = (one: { verb: string; zone: string }) =>
           one.verb === "store" ? "Tạo mới vào {place|bộ bài}"
           : one.verb === "push" ? `Đẩy từ ${spot(one.zone)} xuống ${spot("g")}`
+          : one.verb === "call" ? `Hút từ ${spot("d")} xuống ${spot("f")}`
           : one.zone === "r" ? `Hút từ ${spot("r")} xuống ${spot("f")}`
           : `Hút từ ${spot(one.zone)} lên ${spot("r")}`;
         // Tích trữ điện (chủ game 16/12): ghi số lá loại đó đang có ở mộ, sân, tay và bộ bài của người chọn để dễ cân nhắc.
@@ -10771,11 +10772,14 @@ function PlayPage() {
             note={(pick) => pickNote(choices.find((one) => one.code === pick)?.id ?? "")}
             // Chọn hàng chỉ cho lá Hút từ tay xuống sân (mã `pull|r|…`): bấm 1 hàng đề xuất, bấm 2 đổi hàng, bấm 3 bỏ chọn (như Thu hồi).
             rows={{
-              advise: (key) => (key.startsWith("pull|r|") ? advisedRow(you.reserve[Number(key.split("|")[2])]?.id) : null),
+              // Hút từ tay (`pull|r|…`) hoặc từ bộ bài (`call|d|…`, Beta) xuống sân: lá nằm ở tay hoặc bộ bài.
+              advise: (key) => (key.startsWith("pull|r|") ? advisedRow(you.reserve[Number(key.split("|")[2])]?.id) : key.startsWith("call|d|") ? advisedRow(you.monsterDeck[Number(key.split("|")[2])]?.id) : null),
               place: (keys, wants) => Object.fromEntries(keys.map((key) => {
-                if (!key.startsWith("pull|r|")) return [key, null];
+                const fromDeck = key.startsWith("call|d|");
+                if (!key.startsWith("pull|r|") && !fromDeck) return [key, null];
                 const at = Number(key.split("|")[2]);
-                const slot = recallPlan(you, [at], [wants[key] ?? advisedRow(you.reserve[at]?.id) ?? "front"])[0]!;
+                const held = fromDeck ? you.monsterDeck[at] : you.reserve[at];
+                const slot = recallPlan(fromDeck ? { ...you, reserve: [you.monsterDeck[at]] } : you, [fromDeck ? 0 : at], [wants[key] ?? advisedRow(held?.id) ?? "front"])[0]!;
                 return [key, slot < 0 ? null : backSlot(slot) ? "back" : "front"];
               })),
             }}

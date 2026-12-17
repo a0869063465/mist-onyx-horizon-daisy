@@ -30,7 +30,7 @@ export const DISARM_PASSIVES: Record<string, { status: DisarmStatus; note?: stri
   "duc-than-long-ra": { status: "chan", note: "Ảo thần: giải giới (numb) thì mất miễn nhiễm phép sát thương, tiêu diệt, rời sân và tắt skill bị động của mục tiêu; bất lợi vẫn hết cuối lượt chung" },
   "cu-than-binh-obelisk": { status: "chan", note: "Ảo thần (miễn nhiễm phép, dọn bất lợi, tắt bị động mục tiêu) và Xuyên chặn tắt khi giải giới (godOn dùng numb); Cú đấm và Nguồn năng lượng bị chặn như skill bấm" },
   "chien-binh-nam-cham-alpha": { status: "chan", note: "Điện lưu: giải giới tắt +thủ và phản đòn; Hút chạy lúc triệu hồi, Đẩy chạy khi bấm, Hoán vị từ trường chạy lúc rời sân" },
-  "chien-binh-nam-cham-beta": { status: "chan", note: "Điện lưu là nội tại: giải giới tắt stack và +công; Hoán vị từ trường chạy lúc triệu hồi, Hút chạy lúc rời sân, Kích điện chạy khi bấm" },
+  "chien-binh-nam-cham-beta": { status: "chan", note: "Điện lưu là nội tại: giải giới tắt stack và +công; Hoán vị từ trường chạy lúc triệu hồi, Hút (bộ bài xuống sân) chạy lúc rời sân, Kích điện chạy khi bấm" },
   "sieu-ma-dao-kiem-si": { status: "chan", note: "Kiếm sĩ (gồm cướp lượt) và Hắc thuật đều là nội tại: giải giới (numb) thì không hồi máu, không +công, không khắc ấn, không cướp lượt" },
   "kiem-si-diet-rong": { status: "chan", note: "Rút kiếm + Diệt rồng: giải giới (numb) thì không hồi máu, không +công, không cướp lượt (cả khi rồng dùng skill nhắm nó); rồng được Trả đòn như thường" },
   "chien-binh-nam-cham-gramma": { status: "chan", note: "Điện lưu là nội tại: giải giới tắt stack; Đẩy chạy lúc triệu hồi, Hút chạy khi bấm, Hoán vị từ trường chạy lúc rời sân" },

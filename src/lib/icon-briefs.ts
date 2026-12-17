@@ -248,7 +248,7 @@ function lines(at: SkillAt): string[] {
         : name === "Kích điện"
           ? ["Chọn 1 chiến binh nam châm đồng minh khác loại trên sân", "Kích lại hiệu ứng Khi triệu hồi của nó"]
           : name === "Hút"
-            ? ["Khi rời sân, chọn 1 chiến binh nam châm khác loại", "Đưa lên tay từ mộ hoặc bộ bài, hoặc triệu hồi xuống sân từ tay"]
+            ? ["Khi rời sân, chọn 1 chiến binh nam châm khác loại trong bộ bài", "Đưa nó lên sân", "Nếu không làm được, hoàn lại 1 mana"]
             : name === "Điện lưu"
               ? ["Mỗi loại chiến binh nam châm được triệu hồi cho 1 stack", "Mỗi stack tăng công cho đòn đánh kế, dùng xong mất hết stack"]
               : [];

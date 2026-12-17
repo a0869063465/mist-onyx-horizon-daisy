@@ -18883,10 +18883,11 @@ const MAGNET_COST = 1;
 export const MAGNET_FIELD_NAME = "Từ trường";
 
 /** `hand` / `row`: lựa chọn của Hoán vị từ trường (đẩy quái địch về tay / đổi hàng quái địch). */
-export type MagnetVerb = "pull" | "push" | "store" | "hand" | "row";
-/** `pull` Hút, `push` Đẩy, `store` Tích trữ điện, `swap` Hoán vị từ trường. `from` = id lá quyết định "khác loại" (lá gây ra;
+export type MagnetVerb = "pull" | "push" | "store" | "hand" | "row" | "call";
+/** `pull` Hút, `push` Đẩy, `store` Tích trữ điện, `swap` Hoán vị từ trường, `call` Hút của Beta khi rời sân (chủ game 17/12:
+ *  1 nam châm khác loại từ bộ bài thẳng xuống sân, mã "call|d|<chỉ số>"). `from` = id lá quyết định "khác loại" (lá gây ra;
  *  Kích điện thì là Beta); `uid` = quái đang làm (không tự Đẩy chính nó). */
-export type MagnetAsk = { side: Side; from: string; kind: "pull" | "push" | "store" | "swap"; uid?: string };
+export type MagnetAsk = { side: Side; from: string; kind: "pull" | "push" | "store" | "swap" | "call"; uid?: string };
 /** Nơi của lựa chọn: r tay, d bộ bài, g mộ, f sân (Hoán vị từ trường: sân đối thủ), n lá mới (Tích trữ điện tạo). */
 export type MagnetZone = "r" | "d" | "g" | "f" | "n";
 
@@ -18909,12 +18910,25 @@ function magnetDeck(monsters: readonly string[]): boolean {
 const STORE_ON_SUMMON: ReadonlySet<string> = new Set<string>();
 const STORE_ON_LEAVE: ReadonlySet<string> = new Set<string>();
 
-/** Câu hỏi khi rời sân (chủ game 17/12): Alpha, Gramma Hoán vị từ trường; Beta Hút. */
+/**
+ * Câu hỏi khi rời sân (chủ game 17/12): Alpha, Gramma Hoán vị từ trường; Beta Hút đặc biệt (`call`): chọn 1 chiến binh nam
+ * châm khác loại trong bộ bài, đưa thẳng xuống sân; không làm được thì hoàn 1 mana (`MAG_CALL_REFUND`).
+ */
 function magnetLeaveAsk(side: Side, mon: FieldMon): MagnetAsk | null {
   if (STORE_ON_LEAVE.has(mon.cardId)) return { side, from: mon.cardId, kind: "store" };
   if (mon.cardId === MAG_ALPHA || mon.cardId === MAG_GRAMMA) return { side, from: mon.cardId, kind: "swap" };
-  if (mon.cardId === MAG_BETA) return { side, from: mon.cardId, kind: "pull" };
+  if (mon.cardId === MAG_BETA) return { side, from: mon.cardId, kind: "call" };
   return null;
+}
+
+/** Hút của Beta khi rời sân không làm được (bộ bài không có nam châm khác loại, hoặc sân hết ô): hoàn 1 mana (chủ game 17/12). */
+const MAG_CALL_REFUND = 1;
+
+/** Hoàn mana cho Hút của Beta không làm được: hồi như mana đầu lượt (cầu rồi bình, `pour`), kèm dòng thông báo. */
+function magnetCallRefund(state: Duel, side: Side): Duel {
+  const player = state.players[side];
+  const next = patch(state, side, { ...player, ...pour(player.orb, player.flask, MAG_CALL_REFUND) });
+  return note(next, `Hút: không có chiến binh nam châm khác loại trong bộ bài để đưa lên sân, hoàn ${MAG_CALL_REFUND} mana.`, "info");
 }
 
 /**
@@ -19070,7 +19084,10 @@ function settleMagnet(before: Duel, after: Duel): Duel {
   for (const row of left) {
     if (passiveOff(row.mon)) continue;
     const ask = magnetLeaveAsk(row.side, row.mon);
-    if (ask) next = queueMagnet(next, ask);
+    if (!ask) continue;
+    // Hút của Beta không có gì để đưa lên sân: không hiện bảng, hoàn 1 mana (chủ game 17/12).
+    if (ask.kind === "call" && !magnetPicksFor(next, ask).length) next = magnetCallRefund(next, row.side);
+    else next = queueMagnet(next, ask);
   }
   if (!next.pending && !next.hold && next.players.some((player) => player.field.some((mon) => mon?.surge))) {
     for (const side of [0, 1] as Side[]) {
@@ -19432,6 +19449,15 @@ function magnetPicksFor(state: Duel, ask: MagnetAsk): string[] {
     (player.spent ?? []).forEach((id, index) => other(id) && out.push(`pull|g|${index}`));
     player.reserve.forEach((held, index) => other(held.id) && magnetSlot(state, ask.side, held.id) !== null && out.push(`pull|r|${index}`));
   }
+  if (ask.kind === "call") {
+    // Hút của Beta (chủ game 17/12): chỉ từ bộ bài, thẳng xuống sân; mỗi loại 1 lựa chọn (lá đầu tiên loại đó trong bộ).
+    const seen = new Set<string>();
+    player.monsterDeck.forEach((held, index) => {
+      if (!other(held.id) || seen.has(held.id) || magnetSlot(state, ask.side, held.id) === null) return;
+      seen.add(held.id);
+      out.push(`call|d|${index}`);
+    });
+  }
   if (ask.kind === "push") {
     player.field.forEach((mon) => mon && other(mon.cardId) && mon.hp > 0 && !mon.mind && mon.abroad === undefined && mon.uid !== ask.uid && out.push(`push|f|${mon.uid}`));
     player.reserve.forEach((held, index) => other(held.id) && out.push(`push|r|${index}`));
@@ -19520,7 +19546,8 @@ export function answerMagnet(state: Duel, pick: string | null, row: "front" | "b
   const rest = (state.magnetAsk ?? []).slice(1);
   const before: Duel = { ...state, magnetAsk: rest.length ? rest : null };
   const picks = magnetPicksFor(state, ask);
-  if (!picks.length) return payYield(before);
+  // Hút của Beta xếp hàng lúc còn lá, tới lượt trả lời thì hết (câu trước đã lấp ô cuối…): hoàn 1 mana (chủ game 17/12).
+  if (!picks.length) return payYield(ask.kind === "call" ? magnetCallRefund(before, ask.side) : before);
   const parts = (pick ?? "").split("|");
   const base = parts.slice(0, 3).join("|");
   const code = pick && picks.includes(base) ? base : picks[Math.floor(Math.random() * picks.length)]!;
@@ -19534,10 +19561,21 @@ export function answerMagnet(state: Duel, pick: string | null, row: "front" | "b
     if (typeof done === "string") return state;
     return payYield(settleMagnet(before, done.state));
   }
-  const skill = ask.kind === "pull" ? "Hút" : ask.kind === "push" ? "Đẩy" : "Tích trữ điện";
+  const skill = ask.kind === "pull" || ask.kind === "call" ? "Hút" : ask.kind === "push" ? "Đẩy" : "Tích trữ điện";
   let next = before;
   let line = "";
-  if (zone === "n") {
+  if (verb === "call") {
+    // Hút của Beta: lá rời bộ bài thẳng xuống sân như Hút từ tay (không tốn mana, không tính lượt triệu hồi, cộng mana mộ
+    // bằng mana lá; Khi triệu hồi + Điện lưu chạy ở `settleMagnet`). Không hoàn mana khi làm được.
+    const at = Number(ref);
+    const held = player.monsterDeck[at];
+    if (!held) return state;
+    const monsterDeck = player.monsterDeck.filter((_, index) => index !== at);
+    const rose = magnetRise(patch(next, side, { ...player, monsterDeck }), side, held, row);
+    if (!rose) return state;
+    next = rose.state;
+    line = `${skill}: ${monsterCard(held.id)?.name ?? ""} từ bộ bài xuống sân.`;
+  } else if (zone === "n") {
     const name = monsterCard(ref)?.name ?? "";
     // Lá tạo ra là lá thường, không truyền lại Tích trữ điện (CLAUDE TỰ HIỂU 16/12).
     next = markShuffle(patch({ ...next, seq: next.seq + 1 }, side, { ...player, monsterDeck: shuffle([...player.monsterDeck, asPile(ref)]) }), side);

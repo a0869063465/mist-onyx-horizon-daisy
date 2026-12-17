@@ -569,7 +569,7 @@ Object.assign((TAGGED_SKILLS["Chiến binh nam châm Alpha"] ??= {}), {
 Object.assign((TAGGED_SKILLS["Chiến binh nam châm Beta"] ??= {}), {
   "Hoán vị từ trường": { "lines": ["Khi {ally|ta} được {act|triệu hồi}, {act|chọn} {foe|1 kẻ địch} trên {place|sân}, {act|đẩy} nó về {place|tay} hoặc {act|thay đổi hàng} của nó."] },
   "Kích điện": { lines: ["{act|Chọn} {mon|1 chiến binh nam châm} {ally|đồng minh} khác loại trên {place|sân}, {act|kích lại} hiệu ứng {act|Khi triệu hồi} của nó."] },
-  "Hút": { lines: ["Khi {ally|ta} {act|rời sân}, {act|chọn} {mon|1 chiến binh nam châm khác loại}.", ...MAG_PULL] },
+  "Hút": { lines: ["Khi {ally|ta} {act|rời sân}, {act|chọn} {mon|1 chiến binh nam châm khác loại} trong {place|bộ bài}, và {act|đưa} nó {place|lên sân}."], notes: ["Lưu ý: Nếu không làm được, thì {act|hoàn lại} {mana|1 mana}."] },
   "Điện lưu": FLUX_ATK,
 });
 Object.assign((TAGGED_SKILLS["Chiến binh nam châm Gramma"] ??= {}), {

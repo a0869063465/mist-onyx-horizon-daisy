@@ -51,8 +51,8 @@ function test(name, fn) {
   try { fn(); console.log("PASS", name); } catch (error) { failed += 1; console.log("FAIL", name, "\n ", error.stack?.split("\n").slice(0, 3).join("\n  ")); }
 }
 
-test("Catalog: 3 lá 2 sao 1 mana, chỉ số đúng (chủ game 15/12: Alpha thủ, Beta công), Gramma đòn đánh phép", () => {
-  assert.deepEqual([A, B, G].map((id) => { const c = C.monsterCard(id); return [c.stars, c.gems, c.atk, c.def, c.mdef, c.hp]; }), [[2, 1, 1, 2, 2, 4], [2, 1, 3, 1, 0, 3], [2, 1, 3, 0, 1, 3]]);
+test("Catalog: 3 lá 2 sao, Alpha/Gramma 1 mana, Beta 2 mana 4/1/0/2 (chủ game 17/12), Gramma đòn đánh phép", () => {
+  assert.deepEqual([A, B, G].map((id) => { const c = C.monsterCard(id); return [c.stars, c.gems, c.atk, c.def, c.mdef, c.hp]; }), [[2, 1, 1, 2, 2, 4], [2, 2, 4, 1, 0, 2], [2, 1, 3, 0, 1, 3]]);
 });
 
 test("Từ trường: bộ đủ Alpha, Beta, Gramma thì tự trang bị; thiếu 1 loại thì không; chỉ hiện khi mộ có nam châm", () => {
@@ -265,22 +265,83 @@ test("Beta Kích điện: kích Hút của Alpha / Đẩy của Gramma, 'khác l
   assert.deepEqual(p.players[0].magnetCall, [B], "thưởng thuộc người đẩy, khác loại tính theo Beta");
 });
 
-test("Beta rời sân: Hút (thay Tích trữ điện); trả lời xong mới nhường lượt", () => {
+test("Beta rời sân: Hút (chủ game 17/12) đưa 1 nam châm khác loại từ BỘ BÀI thẳng xuống sân, chạy Khi triệu hồi; không lên tay", () => {
   let s = board({ hand: [A], deck: [G] });
   s = D.summon(s, 0, 0);
   assert.equal(s.turn, 0);
   s = D.answerMagnet(s, null);
   assert.equal(s.magnetAsk ?? null, null);
   assert.equal(s.turn, 1, "trả lời xong thì nhường lượt");
-  let t = board({ mine: [{ slot: 0, mon: mon("x", X, 0, { atk: 9 }) }], foe: [{ slot: 0, mon: mon("b", B, 0, { hp: 1 }) }] });
-  t = { ...t, players: t.players.map((p, i) => (i === 1 ? { ...p, monsterDeck: [pile(A), pile(B)] } : p)) };
+  let t = board({ mine: [{ slot: 0, mon: mon("x", X, 0, { atk: 9 }) }], foe: [{ slot: 0, mon: mon("b", B, 0, { hp: 1 }) }, { slot: 1, mon: mon("g0", G, 1) }] });
+  t = { ...t, players: t.players.map((p, i) => (i === 1 ? { ...p, monsterDeck: [pile(B), pile(A), pile(A)], reserve: [pile(G)], spent: [G], orb: 1, flask: 0, stars: 3 } : p)) };
   t = settle(D.attackMonster(t, "x", "b"));
+  if (t.counterAsk) t = settle(D.skipCounter(t));
   assert.equal(at(t, 1, "b"), null, "Beta chết");
-  assert.equal(D.magnetPicking(t)?.kind, "pull");
+  assert.equal(D.magnetPicking(t)?.kind, "call");
   assert.equal(D.magnetPicking(t)?.side, 1);
-  assert.deepEqual(D.magnetChoices(t).map((c) => c.id), [A], "Beta Hút loại khác Beta");
-  t = D.answerMagnet(t, null);
-  assert.ok(t.players[1].reserve.some((p) => p.id === A), "Hút Alpha lên tay bên Beta");
+  const picks = D.magnetChoices(t);
+  assert.deepEqual(picks.map((c) => [c.verb, c.zone, c.id]), [["call", "d", A]], "chỉ bộ bài, loại khác Beta, mỗi loại 1 lựa chọn (không mộ, không tay)");
+  const orb = t.players[1].orb + t.players[1].flask;
+  const deck = t.players[1].monsterDeck.length;
+  const grave = t.players[1].starGems + t.players[1].stars * 100;
+  const summons = t.players[1].summons;
+  t = D.answerMagnet(t, picks[0].code, "back");
+  const alpha = onField(t, 1, A);
+  assert.equal(alpha.length, 1, `Alpha xuống sân: ${t.log.slice(-2).join(" | ")}`);
+  assert.ok(t.players[1].field.findIndex((m) => m?.cardId === A) >= 3, "đặt theo hàng chọn (hàng sau)");
+  assert.ok(!t.players[1].reserve.some((p) => p.id === A), "không lên tay");
+  assert.equal(t.players[1].monsterDeck.length, deck - 1, "lá rời bộ bài");
+  assert.equal(t.players[1].orb + t.players[1].flask, orb, "làm được thì không hoàn mana");
+  assert.equal(t.players[1].summons, summons, "không tính lượt triệu hồi");
+  assert.ok(t.players[1].starGems + t.players[1].stars * 100 > grave, "cộng mana mộ (mana lá Alpha) như Hút từ tay");
+  assert.ok(alpha[0].flux?.includes("a"), "nhận Điện lưu như vừa triệu hồi");
+  assert.ok(at(t, 1, "g0").flux?.includes("a"), "đồng minh nam châm nhận stack");
+  assert.equal(D.magnetPicking(t)?.kind, "pull", "Alpha chạy Khi triệu hồi (Hút)");
+  assert.equal(D.magnetPicking(t)?.side, 1);
+  assert.ok(t.log.some((line) => line.includes("từ bộ bài xuống sân")), t.log.slice(-3).join(" | "));
+});
+
+test("Beta rời sân: bộ bài không có nam châm khác loại (hoặc sân hết ô) thì không hỏi, hoàn 1 mana", () => {
+  const kill = (deck, extraFoe = []) => {
+    let t = board({ mine: [{ slot: 0, mon: mon("x", X, 0, { atk: 9 }) }], foe: [{ slot: 0, mon: mon("b", B, 0, { hp: 1 }) }, ...extraFoe] });
+    t = { ...t, players: t.players.map((p, i) => (i === 1 ? { ...p, monsterDeck: deck.map(pile), reserve: [pile(A)], spent: [G], orb: 1, flask: 0 } : p)) };
+    const pool = t.players[1].orb + t.players[1].flask;
+    t = settle(D.attackMonster(t, "x", "b"));
+    if (t.counterAsk) t = settle(D.skipCounter(t));
+    return { t, pool };
+  };
+  const { t, pool } = kill([B, X]);
+  assert.equal(at(t, 1, "b"), null, "Beta chết");
+  assert.equal(D.magnetPicking(t), null, "không có gì để chọn: không hiện bảng");
+  assert.equal(t.players[1].orb + t.players[1].flask, pool + 1, "hoàn 1 mana");
+  assert.ok(t.players[1].reserve.some((p) => p.id === A) && !onField(t, 1, A).length, "Alpha trên tay không bị kéo xuống (chỉ bộ bài)");
+  assert.ok(t.log.some((line) => line.includes("hoàn 1 mana")), t.log.slice(-3).join(" | "));
+  // Sân hết ô: 5 ô còn lại đầy, ô của Beta bị khoá.
+  const full = [1, 2, 3, 4, 5].map((slot) => ({ slot, mon: mon(`y${slot}`, X, slot) }));
+  let u = board({ mine: [{ slot: 0, mon: mon("x", X, 0, { atk: 9 }) }], foe: [{ slot: 0, mon: mon("b", B, 0, { hp: 1 }) }, ...full] });
+  u = { ...u, players: u.players.map((p, i) => (i === 1 ? { ...p, monsterDeck: [pile(A)], orb: 1, flask: 0, locked: [9, 0, 0, 0, 0, 0] } : p)) };
+  const before = u.players[1].orb + u.players[1].flask;
+  u = settle(D.attackMonster(u, "x", "b"));
+  if (u.counterAsk) u = settle(D.skipCounter(u));
+  assert.equal(at(u, 1, "b"), null, "Beta chết");
+  assert.equal(D.magnetPicking(u), null, "hết ô: không hiện bảng");
+  assert.equal(u.players[1].orb + u.players[1].flask, before + 1, "hết ô: hoàn 1 mana");
+  assert.equal(u.players[1].monsterDeck.length, 1, "Alpha vẫn trong bộ bài");
+});
+
+test("Beta rời sân: máy (bên 1) trả lời được bảng Hút, không kẹt", () => {
+  let t = board({ mine: [{ slot: 0, mon: mon("x", X, 0, { atk: 9 }) }], foe: [{ slot: 0, mon: mon("b", B, 0, { hp: 1 }) }] });
+  t = { ...t, mode: "ai", players: t.players.map((p, i) => (i === 1 ? { ...p, monsterDeck: [pile(A), pile(G)] } : p)) };
+  t = settle(D.attackMonster(t, "x", "b"));
+  if (t.counterAsk) t = settle(D.skipCounter(t));
+  assert.equal(D.magnetPicking(t)?.kind, "call");
+  const act = await_brain.brainChoose(t, 100);
+  assert.ok(act && act[0] === "magnet", `máy có nước trả lời: ${JSON.stringify(act)}`);
+  const u = await_brain.runAct(t, act);
+  assert.equal(onField(u, 1, A).length + onField(u, 1, G).length, 1, "1 nam châm xuống sân");
+  let v = t;
+  for (let i = 0; i < 6 && D.magnetPicking(v)?.side === 1; i += 1) v = D.aiAnswerAsk(v) ?? v;
+  assert.equal(D.magnetPicking(v)?.side === 1, false, "aiAnswerAsk trả lời hết");
 });
 
 test("Hút từ tay: sân đầy thì lá trên tay không chọn được", () => {
@@ -297,10 +358,10 @@ test("Điện lưu: Beta lao lên tấn công (chủ game 15/12 đổi với Alp
   s = D.attackFace(s, "a");
   assert.equal(at(s, 0, "a").surge, 2);
   assert.equal(at(s, 0, "a").flux, undefined);
-  assert.equal(D.liveAtk(at(s, 0, "a")), 5);
+  assert.equal(D.liveAtk(at(s, 0, "a")), 6);
   const hp = s.players[1].hp;
   s = settle(s);
-  assert.equal(s.players[1].hp, hp - 5);
+  assert.equal(s.players[1].hp, hp - 6);
   assert.equal(at(s, 0, "a").surge, undefined, "hết đòn thì mất");
 });
 
@@ -404,7 +465,8 @@ test("Từ lực (chủ game 16/12): nam châm vừa bị Hút lên tay trong l�
 test("L3 (16/12): Giao kèo hy sinh nam châm lúc đối thủ đang đánh nó: câu hỏi rời sân chỉ hiện khi chuỗi xong, máy không đứng chờ", () => {
   const DEAL = "giao-keo-voi-ac-quy";
   const B2 = await_brain;
-  let s = board({ mine: [{ slot: 0, mon: mon("b", B, 0) }, { slot: 1, mon: mon("x0", X, 1) }], foe: [{ slot: 0, mon: mon("f", X, 0) }], deck: [A, G, X], orb: 2 });
+  let s = board({ mine: [{ slot: 0, mon: mon("b", B, 0) }, { slot: 1, mon: mon("x0", X, 1) }], foe: [{ slot: 0, mon: mon("f", X, 0) }], deck: [A, A, A, G, G, G, X], orb: 2 });
+  // Giao kèo rút 2 lá: bộ còn nam châm khác loại để Hút của Beta (chủ game 17/12: chỉ từ bộ bài) có lựa chọn.
   s = { ...s, mode: "ai", turn: 1, round: 1, players: s.players.map((p, i) => (i === 0 ? { ...p, hand: [DEAL], tolls: [false] } : p)) };
   s = D.attackMonster(s, "f", "b");
   assert.equal(s.step, "respond", s.live);
