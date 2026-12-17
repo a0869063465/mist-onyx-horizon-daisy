@@ -61,7 +61,10 @@ const collectible = (id) => C.copyCap(id) > 0;
 const allMonsters = C.MONSTERS.map((card) => card.id).filter(collectible);
 const allSpells = C.SPELLS.map((card) => card.id).filter((id) => collectible(id) && !C.spellCard(id)?.env);
 
+// FUZZ_DECK=scripts/decks/x.json: máy dùng đúng bộ bài này (thay bộ ngẫu nhiên); FUZZ_DECK_FOE=1: bên "người giả" cũng dùng bộ đó (đấu gương).
+const fixedDeck = process.env.FUZZ_DECK ? JSON.parse((await import("node:fs")).readFileSync(process.env.FUZZ_DECK, "utf8")) : null;
 function machineDeck() {
+  if (fixedDeck) return { monsters: [...fixedDeck.monsters], spells: [...fixedDeck.spells] };
   const monsters = [...NEW_MONSTERS, ...pick(allMonsters.filter((id) => !NEW_MONSTERS.includes(id)), 16 - NEW_MONSTERS.length)];
   const spells = [...NEW_SPELLS, ...pick(allSpells.filter((id) => !NEW_SPELLS.includes(id)), 12 - NEW_SPELLS.length)];
   return { monsters, spells };
@@ -162,7 +165,8 @@ for (let game = 0; game < GAMES; game += 1) {
   rand = mulberry(SEED * 100003 + game);
   const tryOne = async () => {
     const foeTrial = TRIAL_DECKS[Math.floor(rand() * TRIAL_DECKS.length)];
-    let s = D.createDuel({ monsters: [...foeTrial.monsters], spells: [...foeTrial.spells] }, "ai", machineDeck());
+    const foeDeck = fixedDeck && process.env.FUZZ_DECK_FOE ? fixedDeck : foeTrial;
+    let s = D.createDuel({ monsters: [...foeDeck.monsters], spells: [...foeDeck.spells] }, "ai", machineDeck());
     // FUZZ_VALK=1: máy có sẵn Chiến binh nam châm Valkyrion trên sân (quái dung hợp, ít khi tự lên) để thử Hoán vị từ trường.
     if (process.env.FUZZ_VALK) s = { ...D.testGrant({ ...s, mode: "test" }, 1, "chien-binh-nam-cham-valkyrion", true), mode: "ai" };
     let stuck = false;
@@ -180,7 +184,7 @@ for (let game = 0; game < GAMES; game += 1) {
         if (moved(s, next)) {
           // Mượn xác hoàn hồn dùng qua câu hỏi (máy trả lời bằng nước "ask"), không qua nước phép: đếm khi lá thật sự lên ô thành.
           const card = act[0] === "ask" && s.borrowAsk?.side === 1 && !s.players[1].borrowWall && next.players[1].borrowWall ? "muon-xac-hoan-hon" : actCard(s, act);
-          if (card && WATCH.has(card)) used.set(card, (used.get(card) ?? 0) + 1);
+          if (card && (WATCH.has(card) || fixedDeck?.spells.includes(card) || fixedDeck?.monsters.includes(card))) used.set(card, (used.get(card) ?? 0) + 1);
           if (BUTTONS[act[0]]) buttons.set(act[0], (buttons.get(act[0]) ?? 0) + 1);
           if (process.env.FUZZ_CARD && card === process.env.FUZZ_CARD) console.log("DÙNG", game, step, JSON.stringify(act), String(next.live ?? "").slice(0, 160));
           s = next;
@@ -234,7 +238,7 @@ console.log(`Trận: ${GAMES}, hạt giống ${SEED}, máy nghĩ ${THINK} ms, ${
 console.log(`Máy thắng ${tally.win}, thua ${tally.lose}, hoà ${tally.draw}, hết giờ/đứng ${tally.timeout}, lỗi ${tally.crash}`);
 console.log(`KẸT: trận có kẹt ${tally.stuckGames}, lần kẹt của máy ${tally.stuckMachine}, lần kẹt bên người ${tally.stuckPlayer}`);
 console.log("Nút riêng máy đã bấm:", Object.entries(BUTTONS).map(([key, name]) => `${name} ${buttons.get(key) ?? 0}`).join(", "));
-console.log("Lá mới máy đã dùng:", [...WATCH].map((id) => `${C.monsterCard(id)?.name ?? C.spellCard(id)?.name ?? NAMES[id] ?? id} ${used.get(id) ?? 0}`).join(", "));
+console.log("Lá máy đã dùng:", (fixedDeck ? [...fixedDeck.monsters, ...fixedDeck.spells] : [...WATCH]).map((id) => `${C.monsterCard(id)?.name ?? C.spellCard(id)?.name ?? NAMES[id] ?? id} ${used.get(id) ?? 0}`).join(", "));
 const top = [...reasons.entries()].sort((a, b) => b[1] - a[1]).slice(0, 15);
 if (top.length) {
   console.log("Lý do kẹt/lỗi hay gặp:");

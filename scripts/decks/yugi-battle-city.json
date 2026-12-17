@@ -1,0 +1,5 @@
+{
+  "name": "Yugi Battle City (36 lá, chủ game 17/12, lệch 2-3 phép so với bộ chính thức)",
+  "monsters": ["kiem-si-diet-rong","nha-ao-thuat-bong-toi","than-rong-bau-troi-osiris","nu-phu-thuy-bong-dem","hiep-si-ho-ve","ac-quy-gilfer","vua-huyen-thu-gazelle","ve-binh-khien-lon","hiep-si-cua-hau","hiep-si-cua-vua","berfomet","cuc-bong-ma-quai","chien-binh-nam-cham-alpha","chien-binh-nam-cham-beta","chien-binh-nam-cham-gramma","tieu-quy-tinh-nghich","linh-chien-da-khong-lo"],
+  "spells": ["hoi-sinh-quai-thu","mui-ten-pha-phep","den-tho-cua-quy","hap-thu-ma-phap","giai-thoat-linh-hon","ke-dao-mo","ma-phap-nhan-doi","bao-mon-sinh-menh","giao-keo-voi-ac-quy","kiem-phong-an-the-bai","mu-ma-phap","trao-doi","ma-thuat-da-chieu","muon-xac-hoan-hon","tay-nao","huy-diet","hop-ma-thuat","bi-kip-ma-thuat","vong-nguyen-rua-ac-ma"]
+}
