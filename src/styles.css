@@ -16743,3 +16743,7 @@ b.ink-god-osiris { color: #ff3b3b; }
   0%, 100% { filter: drop-shadow(0 0 calc(var(--cqw) * 0.6) #19e6d2); }
   50% { filter: drop-shadow(0 0 calc(var(--cqw) * 1.6) #19e6d2) drop-shadow(0 0 calc(var(--cqw) * 3) #7ffcf0) brightness(1.25); }
 }
+
+/* Hướng dẫn combo: lá trong bảng chọn và ô Từ trường cũng glow xanh ngọc. */
+.pk-card.is-combo,
+.env-card.is-magnet.is-combo { animation: combo-glow 1.1s ease-in-out infinite; }

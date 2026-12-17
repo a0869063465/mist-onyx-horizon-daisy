@@ -23,6 +23,7 @@ import { fxUrl, matchJobs } from "@/lib/preload";
 import { LoadScreen, type LoadFace } from "@/components/game/load-screen";
 import { MatchIntro, type IntroSide } from "@/components/game/match-intro";
 import { OpenerPanel, type OpenerCard } from "@/components/game/opener-panel";
+import { comboGuide, type ComboGuide } from "@/lib/combo-guide";
 import { PickPanel, type PickCard, type PickNote } from "@/components/game/pick-panel";
 import { RebirthPanel, type RebirthCard } from "@/components/game/rebirth-panel";
 import { Tutorial, type TutView } from "@/components/game/tutorial";
@@ -422,6 +423,7 @@ import { loadReplayAsk, PLAYER_NAME, playerId, PROFILE_BACK_KEY, REPLAY_KEY, use
 
 export const Route = createFileRoute("/play")({ component: PlayPage });
 
+const NO_COMBO: ComboGuide = { hand: [], units: [], field: false, fieldPick: null, pick: null };
 const SEA_IDS = new Set(SEA_KINDS);
 const SEA_NAMES = SEA_KINDS.map((id) => monsterCard(id)?.name ?? "").filter(Boolean);
 
@@ -6001,6 +6003,8 @@ function PlayPage() {
       })()
     : [];
   // Hoán vị từ trường (chủ game 17/12): chọn thẳng kẻ địch trên sân (kẻ hợp lệ sáng), bấm thì hiện danh sách hành động như bấm quái mình.
+  // Hướng dẫn combo nam châm (chủ game 17/12): glow đúng thứ nên bấm, không chữ.
+  const combo = !tutorial && !replay ? comboGuide(duel, viewer) : NO_COMBO;
   const swapMagAsk = (() => { const ask = magnetPicking(duel); return ask && ask.kind === "swap" && ask.side === viewer ? ask : null; })();
   const valkOpen = Boolean(valkAsk && mine && duel.turn === viewer);
   const valkGo = (acts: Record<string, "row" | "hand">) => {
@@ -10764,6 +10768,7 @@ function PlayPage() {
             key={`magnet:${duel.seq}:${ask.from}`}
             mine={ask.side === viewer}
             title={skill}
+            glow={combo.pick ? [combo.pick] : undefined}
             sub={ask.kind === "store" ? "Chọn 1 loại chiến binh nam châm khác loại, tạo 1 lá đó vào bộ bài" : "Chọn 1 chiến binh nam châm khác loại"}
             cards={choices.flatMap((one): PickCard[] => {
               const card = monsterCard(one.id);
@@ -10996,7 +11001,7 @@ function PlayPage() {
             <button
               key={`mag-${side}`}
               type="button"
-              className={`env-card is-magnet${ready ? " is-ready" : ""}`}
+              className={`env-card is-magnet${ready ? " is-ready" : ""}${mine && combo.field ? " is-combo" : ""}`}
               style={{ left: `${spot.x - spot.width * 1.06}%`, top: `${spot.y}%`, width: `${spot.width}%`, height: `${spot.height}%` }}
               onClick={() => {
                 if (ready) {
@@ -11018,6 +11023,7 @@ function PlayPage() {
             mine
             title={MAGNET_FIELD_NAME}
             sub="Chọn 1 chiến binh nam châm trong mộ để Hút lên tay (1 mana)"
+            glow={combo.fieldPick !== null ? [String(combo.fieldPick)] : undefined}
             cards={magnetFieldPicks(duel, viewer).flatMap((index): PickCard[] => {
               const card = monsterCard(duel.players[viewer].spent?.[index] ?? "");
               return card ? [{ key: String(index), face: <CardFace monster={card} hand /> }] : [];
@@ -12227,7 +12233,7 @@ function PlayPage() {
               side={viewer}
               near
               index={index}
-              comboGlow={Boolean(mon && !tutorial && !replay && !frozen && duel.turn === viewer && duel.step === "main" && isMagnet(mon.cardId) && (magnetPushReady(duel, viewer, mon.uid) || magnetPullReady(duel, viewer, mon.uid) || magnetKickTargets(duel, viewer, mon.uid).length > 0))}
+              comboGlow={Boolean(mon && !frozen && combo.units.includes(mon.uid))}
               layout={fieldLayout}
               hot={spellAim() && plan ? plan.keys.has(`${viewer}-${index}`) : youHot}
               blocked={youBlocked && !spotOn}
@@ -12416,7 +12422,7 @@ function PlayPage() {
                   <div key={`${id}-${index}`} className={`hand-pick${picked && !tutorial ? " is-up" : ""}${stage?.index === index && stageOk ? " is-out" : ""}${drawShows.some((show) => show.target === `r:${index}`) ? " is-away" : ""}`} data-hand={`r:${index}`} style={fanStyle(index)}>
                     <button
                       type="button"
-                      className={`hand-card press is-monster${lit ? " is-open" : ""}${standCard || swapCard ? " is-alert" : ""}${summonable ? " is-summonable" : ""}${summonable && !tutorial && !replay && isMagnet(id) && duel.turn === viewer ? " is-combo" : ""}${pactFlash && id === "trieu-hoi-ac-ma" && held.pactSigned ? " is-pactflash" : ""}${held.fade ? " is-fade" : ""}${fuseHands.has(index) ? " is-fuse" : ""}${drag?.kind === "summon" && drag.index === index ? " is-ghosting" : ""}${(fuseAsk && fuseAsk.phase !== "ask" && fuseAsk.reserveIndex === index) || (fuseShow?.set && (fuseShow.index === index || fuseShow.set.mats.some((mat) => mat.index === index))) ? " is-fuse-hide" : ""}`}
+                      className={`hand-card press is-monster${lit ? " is-open" : ""}${standCard || swapCard ? " is-alert" : ""}${summonable ? " is-summonable" : ""}${summonable && combo.hand.includes(index) ? " is-combo" : ""}${pactFlash && id === "trieu-hoi-ac-ma" && held.pactSigned ? " is-pactflash" : ""}${held.fade ? " is-fade" : ""}${fuseHands.has(index) ? " is-fuse" : ""}${drag?.kind === "summon" && drag.index === index ? " is-ghosting" : ""}${(fuseAsk && fuseAsk.phase !== "ask" && fuseAsk.reserveIndex === index) || (fuseShow?.set && (fuseShow.index === index || fuseShow.set.mats.some((mat) => mat.index === index))) ? " is-fuse-hide" : ""}`}
                       data-reserve={index}
                       data-stars={card.stars}
                       style={standCard || swapCard ? ({ "--alert-color": SKILL_TONES.spell } as CSSProperties) : undefined}
