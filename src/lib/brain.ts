@@ -1019,7 +1019,7 @@ function bestAfter(state: Duel): number {
 
 /**
  * Câu hỏi máy chọn bằng chấm điểm thay vì ngẫu nhiên (chủ game 15/12): lá mới của Phủ sương mù, chiến binh nam châm của Hút,
- * Đẩy, Kích điện, Tích trữ điện (kèm hàng đặt), và trả duy trì (Slime hồi sinh, Triệu hồi ác ma) chỉ khi giữ quái có lợi
+ * Đẩy, Kích điện, Hoán vị từ trường (kèm hàng đặt), và trả duy trì (Slime hồi sinh, Triệu hồi ác ma) chỉ khi giữ quái có lợi
  * hơn dùng mana vào việc khác trong lượt.
  */
 function pickAsk(state: Duel): Act | null {
@@ -1027,10 +1027,15 @@ function pickAsk(state: Duel): Act | null {
   let ahead = false;
   if (state.fogAsk?.side === ME) acts = state.fogAsk.picks.map((at): Act => ["fog", at]);
   else if (magnetPicking(state)?.side === ME) {
-    acts = magnetChoices(state).flatMap((choice): Act[] => [
-      ["magnet", choice.code, "front"],
-      ["magnet", choice.code, "back"],
-    ]);
+    // Hoán vị từ trường (đẩy về tay / đổi hàng quái địch): không có hàng đặt.
+    acts = magnetChoices(state).flatMap((choice): Act[] =>
+      choice.verb === "hand" || choice.verb === "row"
+        ? [["magnet", choice.code, null]]
+        : [
+            ["magnet", choice.code, "front"],
+            ["magnet", choice.code, "back"],
+          ],
+    );
   } else if (state.upkeep && state.turn === ME && state.step === "main" && !state.legs && state.gemCap == null && state.gemWarn == null && !state.preyAsk) {
     acts = [["upkeep", true], ["upkeep", false]];
     ahead = true;

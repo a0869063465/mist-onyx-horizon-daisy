@@ -64,7 +64,7 @@ test("Từ trường: bộ đủ Alpha, Beta, Gramma thì tự trang bị; thi�
   assert.equal(t.players[0].magnet, undefined);
 });
 
-test("Alpha Khi triệu hồi Hút; Gramma Khi triệu hồi Đẩy: sân xuống mộ hồi 2 mana + triệu hồi thêm 1 nam châm; Alpha rời sân Tích trữ điện (chủ game 16/12)", () => {
+test("Alpha Khi triệu hồi Hút; Gramma Khi triệu hồi Đẩy: sân xuống mộ hồi 2 mana + triệu hồi thêm 1 nam châm; không có quái địch thì Hoán vị từ trường bỏ qua (chủ game 17/12)", () => {
   let s = board({ hand: [A, G, X], deck: [B], orb: 3 });
   s = D.summon(s, 0, 0);
   assert.equal(D.magnetPicking(s)?.kind, "pull");
@@ -82,14 +82,8 @@ test("Alpha Khi triệu hồi Hút; Gramma Khi triệu hồi Đẩy: sân xuốn
   assert.ok(!handIds(s).includes(A));
   assert.equal(s.players[0].orb + s.players[0].flask, pool + 2, "hồi 2 mana");
   assert.deepEqual(s.players[0].magnetCall, [G], "được triệu hồi thêm 1 nam châm khác loại Gramma");
-  assert.equal(D.magnetPicking(s)?.kind, "store", "Alpha rời sân: Tích trữ điện");
-  assert.deepEqual(D.magnetChoices(s).map((c) => c.id).sort(), [B, G].sort());
-  const deck = s.players[0].monsterDeck.length;
-  s = D.answerMagnet(s, choice(s, "store", "n", G));
-  assert.equal(s.players[0].monsterDeck.length, deck + 1);
-  const made = s.players[0].monsterDeck.filter((p) => p.id === G);
-  assert.equal(made.length, 1);
-  assert.deepEqual(Object.keys(made[0]).sort(), ["hp", "id", "maxHp"], "lá tạo ra là lá thường, không truyền lại Tích trữ điện");
+  assert.equal(D.magnetPicking(s), null, "Alpha rời sân: Hoán vị từ trường, đối thủ không có quái nên bỏ qua (không Tích trữ điện)");
+  assert.equal(s.players[0].monsterDeck.length, 0, "không tạo lá nào");
   s = { ...s, turn: 0, step: "main", magnetAsk: null };
   assert.equal(s.players[0].summons, 1, "đã dùng lượt triệu hồi thường");
   const noX = D.summon(s, s.players[0].reserve.findIndex((p) => p.id === X), 1);
@@ -98,8 +92,106 @@ test("Alpha Khi triệu hồi Hút; Gramma Khi triệu hồi Đẩy: sân xuốn
   assert.equal(onField(s, 0, B).length, 1, `triệu hồi thêm Beta: ${s.log.slice(-2).join(" | ")}`);
   assert.equal(s.players[0].summons, 1, "lần thêm không tính vào lượt triệu hồi");
   assert.equal(s.players[0].magnetCall ?? null, null, "đã dùng");
-  assert.equal(D.magnetPicking(s)?.kind, "store", "Beta Khi triệu hồi Tích trữ điện");
-  assert.deepEqual(D.magnetChoices(s).map((c) => c.id).sort(), [A, G].sort(), "Beta tạo Alpha hoặc Gramma");
+  assert.equal(D.magnetPicking(s), null, "Beta Khi triệu hồi Hoán vị từ trường: không có quái địch thì không hỏi, không kẹt");
+  assert.equal(s.turn, 1, "không có gì để hỏi thì nhường lượt như triệu hồi thường");
+});
+
+test("Tích trữ điện (tạm ẩn khỏi 3 lá 17/12): cơ chế còn chạy khi có câu hỏi store (dành cho nhóm khác sau)", () => {
+  let s = board({ hand: [X] });
+  s = { ...s, magnetAsk: [{ side: 0, from: A, kind: "store" }] };
+  assert.equal(D.magnetPicking(s)?.kind, "store");
+  assert.deepEqual(D.magnetChoices(s).map((c) => c.id).sort(), [B, G].sort(), "khác loại lá gây ra");
+  const deck = s.players[0].monsterDeck.length;
+  s = D.answerMagnet(s, choice(s, "store", "n", G));
+  assert.equal(s.players[0].monsterDeck.length, deck + 1);
+  const made = s.players[0].monsterDeck.filter((p) => p.id === G);
+  assert.equal(made.length, 1);
+  assert.deepEqual(Object.keys(made[0]).sort(), ["hp", "id", "maxHp"], "lá tạo ra là lá thường");
+  assert.equal(s.magnetAsk ?? null, null);
+});
+
+const foeMon = (uid, cardId, slot, extra = {}) => ({ slot, mon: mon(uid, cardId, slot, extra) });
+const swapCode = (s, verb, uid) => {
+  const row = D.magnetChoices(s).find((c) => c.verb === verb && c.uid === uid);
+  assert.ok(row, `không có lựa chọn ${verb} ${uid}: ${JSON.stringify(D.magnetChoices(s))}`);
+  return row.code;
+};
+
+test("Hoán vị từ trường: Beta được triệu hồi, chọn quái địch Đẩy về tay (giữ máu + trạng thái, không vào mộ), 0 mana, không tính hành động", () => {
+  let s = board({ hand: [B], foe: [foeMon("f", X, 0, { hp: 2, stun: 1 })], orb: 3 });
+  s = D.summon(s, 0, 1);
+  const ask = D.magnetPicking(s);
+  assert.equal(ask?.kind, "swap");
+  assert.equal(ask?.side, 0);
+  assert.deepEqual(D.magnetChoices(s).map((c) => c.verb).sort(), ["hand", "row"]);
+  assert.deepEqual(D.magnetChoices(s).find((c) => c.verb === "row").slots, [3, 4, 5]);
+  const orb = s.players[0].orb;
+  s = D.answerMagnet(s, swapCode(s, "hand", "f"));
+  assert.equal(at(s, 1, "f"), null);
+  const held = s.players[1].reserve.at(-1);
+  assert.equal(held.id, X);
+  assert.equal(held.hp, 2, "giữ máu");
+  assert.equal(held.saved?.stun, 1, "giữ trạng thái");
+  assert.ok(!(s.players[1].spent ?? []).includes(X), "không vào mộ");
+  assert.equal(s.players[0].orb, orb, "0 mana");
+  assert.equal(s.turn, 1, "trả lời xong thì nhường lượt (triệu hồi)");
+  assert.ok(s.log.at(-1).includes("Hoán vị từ trường"), s.log.at(-1));
+});
+
+test("Hoán vị từ trường: đổi hàng vĩnh viễn (ô trống đầu tiên hoặc ô chọn); hàng kia đầy thì chỉ còn Đẩy về tay", () => {
+  let s = board({ hand: [B], foe: [foeMon("f", X, 0)], orb: 3 });
+  s = D.summon(s, 0, 1);
+  const first = D.answerMagnet(s, swapCode(s, "row", "f"));
+  assert.equal(first.players[1].field.findIndex((m) => m?.uid === "f"), 3, "ô trống đầu tiên hàng sau");
+  const pick = D.answerMagnet(s, `${swapCode(s, "row", "f")}|5`);
+  assert.equal(pick.players[1].field.findIndex((m) => m?.uid === "f"), 5, "ô chọn");
+  const later = D.endTurn(D.endTurn({ ...pick, players: pick.players.map((p) => ({ ...p, orb: 0, flask: 0 })) }));
+  assert.equal(later.players[1].field.findIndex((m) => m?.uid === "f"), 5, "đổi hàng vĩnh viễn");
+  const full = [3, 4, 5].map((slot) => foeMon(`b${slot}`, X, slot));
+  let t = board({ hand: [B], foe: [foeMon("f", X, 0), ...full], orb: 3 });
+  t = D.summon(t, 0, 1);
+  const verbs = D.magnetChoices(t).filter((c) => c.uid === "f").map((c) => c.verb);
+  assert.deepEqual(verbs, ["hand"], "hàng sau đầy: quái hàng trước không đổi hàng được");
+  assert.ok(D.magnetChoices(t).some((c) => c.uid === "b3" && c.verb === "row"), "quái hàng sau đổi lên hàng trước còn ô");
+});
+
+test("Hoán vị từ trường: Ảo thần không bị đẩy về tay (chỉ đổi hàng); quái ẩn mình không lộ tên", () => {
+  const RA = "duc-than-long-ra";
+  let s = board({ hand: [B], foe: [foeMon("ra", RA, 0, { hp: 6, maxHp: 6 }), foeMon("h", X, 1, { lurk: { left: 2 } })], orb: 3 });
+  s = D.summon(s, 0, 2);
+  const ra = D.magnetChoices(s).filter((c) => c.uid === "ra").map((c) => c.verb);
+  assert.deepEqual(ra, ["row"], "Ảo thần: không có Đẩy về tay");
+  const hid = D.magnetChoices(s).find((c) => c.uid === "h");
+  assert.equal(hid.lurk, true, "giao diện biết quái úp");
+  const n = D.answerMagnet(s, swapCode(s, "hand", "h"));
+  assert.ok(n.log.at(-1).includes("quái thú ẩn mình"), n.log.at(-1));
+  const bad = D.answerMagnet(s, "hand|f|ra");
+  assert.ok(bad.players[1].field.some((m) => m?.uid === "ra") || bad.players[1].field.some((m) => m?.uid === "h"), "mã sai thì chọn ngẫu nhiên hợp lệ, Ra không về tay");
+  assert.ok(!bad.players[1].reserve.some((p) => p.id === RA), "Ra không về tay");
+});
+
+test("Hoán vị từ trường: Alpha / Gramma rời sân thì hỏi (mỗi lần, bên chủ lá), máy tự chọn hợp lệ", () => {
+  // Alpha bị Gramma Đẩy từ sân xuống mộ: Alpha rời sân, đối thủ có quái.
+  let s = board({ hand: [G], mine: [{ slot: 0, mon: mon("a", A, 0) }], foe: [foeMon("f", X, 0), foeMon("e", X, 1)], orb: 3 });
+  s = D.summon(s, 0, 3);
+  assert.equal(D.magnetPicking(s)?.kind, "push");
+  s = D.answerMagnet(s, choice(s, "push", "f", A));
+  assert.equal(D.magnetPicking(s)?.kind, "swap", "Alpha rời sân: Hoán vị từ trường");
+  s = D.answerMagnet(s, swapCode(s, "hand", "f"));
+  assert.equal(at(s, 1, "f"), null);
+  // Gramma bị đánh chết ở sân đối thủ (bên 1): bên 1 được hỏi, máy trả lời ngẫu nhiên hợp lệ.
+  let t = board({ mine: [{ slot: 0, mon: mon("x", X, 0, { atk: 9 }) }, { slot: 1, mon: mon("y", X, 1) }], foe: [{ slot: 0, mon: mon("g", G, 0, { hp: 1 }) }] });
+  t = { ...t, mode: "ai" };
+  t = settle(D.attackMonster(t, "x", "g"));
+  if (t.counterAsk) t = settle(D.skipCounter(t));
+  assert.equal(at(t, 1, "g"), null, "Gramma chết");
+  assert.equal(D.magnetPicking(t)?.kind, "swap");
+  assert.equal(D.magnetPicking(t)?.side, 1);
+  assert.ok(D.aiAnswerAsk(t), "máy trả lời được");
+  const u = D.aiAnswerAsk(t);
+  assert.equal(D.magnetPicking(u), null, "đã trả lời");
+  const moved = !u.players[0].field.some((m) => m?.uid === "y") || u.players[0].field.findIndex((m) => m?.uid === "y") !== 1 || !u.players[0].field.some((m) => m?.uid === "x") || u.players[0].field.findIndex((m) => m?.uid === "x") !== 0;
+  assert.ok(moved, `một quái của người chơi bị đổi: ${u.log.slice(-2).join(" | ")}`);
 });
 
 test("Thưởng Đẩy: không triệu hồi thêm cùng loại lá gây Đẩy; hết vòng thì mất", () => {

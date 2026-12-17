@@ -41,19 +41,60 @@ function test(name, fn) {
   try { fn(); console.log("PASS", name); } catch (e) { failed += 1; console.log("FAIL", name, "\n ", e.stack.split("\n").slice(0, 3).join("\n ")); }
 }
 
-test("Hút và đẩy đổi hàng quái địch: 0 mana, không tính hành động, Điện lưu +2 công +1 thủ +1 thủ phép, hồi 2 máu", () => {
+test("Chỉ số mới (chủ game 17/12): 1 công, 1 thủ, 1 thủ phép, 8 máu", () => {
+  const c = C.monsterCard(V);
+  assert.deepEqual([c.atk, c.def, c.mdef, c.hp], [1, 1, 1, 8]);
+  assert.equal(D.skillManaCost(V), 1);
+});
+
+test("Hoán vị từ trường đổi hàng quái địch: 1 mana, không tính hành động, Điện lưu +2 công +1 thủ +1 thủ phép, hồi 2 máu", () => {
   let s = board([[0, mon("v", V, { hp: 5 })]], [[0, brute("x", 1)]]);
   s = D.useSkill(s, "v", "x", D.VALK_SWAP_SKILL, false, "row");
   assert.equal(slotOf(s, 1, "x"), 3, s.live);
-  assert.equal(s.players[0].orb, 3);
+  assert.equal(s.players[0].orb, 2, "tiêu hao 1 mana");
   const v = find(s, "v");
   assert.equal(v.used || v.dim ? "used" : "free", "free");
   assert.equal(v.hp, 7);
   const st = stats(s, "v");
-  assert.deepEqual([st.atk, st.def, st.mdef], [6, 3, 3]);
+  assert.deepEqual([st.atk, st.def, st.mdef], [3, 2, 2]);
   assert.equal(s.turn, 0, "không nhường lượt");
   const again = D.useSkill(s, "v", "x", D.VALK_SWAP_SKILL, false, "row");
   assert.equal(slotOf(again, 1, "x"), 3, "mỗi lượt 1 lần");
+  assert.equal(again.players[0].orb, 2);
+  assert.equal(D.valkSwapReady(s, "v"), false);
+});
+
+test("Hoán vị từ trường: chọn tối đa 2 quái địch khác nhau, mỗi con một cách; 1 mana cho cả lần; Điện lưu tính cả 2", () => {
+  let s = board([[0, mon("v", V)]], [[0, brute("x", 1)], [1, brute("y", 1, { hp: 6 })], [2, brute("z", 1)]]);
+  assert.equal(D.valkSwapReady(s, "v"), true);
+  const both = D.useSkill(s, "v", null, D.VALK_SWAP_SKILL, false, "x=row:5,y=hand");
+  assert.equal(slotOf(both, 1, "x"), 5, both.live);
+  assert.equal(find(both, "y"), null);
+  assert.equal(both.players[1].reserve.at(-1).hp, 6);
+  assert.equal(both.players[0].orb, 2, "1 mana cho cả lần");
+  assert.equal(stats(both, "v").atk, 1 + 2 * 2, "2 quái đổi vị trí: +4 công");
+  assert.deepEqual(both.skill?.hits, ["x", "y"]);
+  const three = D.useSkill(s, "v", null, D.VALK_SWAP_SKILL, false, "x=row,y=row,z=row");
+  assert.equal(slotOf(three, 1, "x"), 0, "quá 2 con thì không làm");
+  assert.equal(three.players[0].orb, 3);
+  const same = D.useSkill(s, "v", null, D.VALK_SWAP_SKILL, false, "x=row,x=hand");
+  assert.equal(slotOf(same, 1, "x"), 0, "trùng con thì không làm");
+  const bad = D.useSkill(s, "v", null, D.VALK_SWAP_SKILL, false, "x=row,q=hand");
+  assert.equal(slotOf(bad, 1, "x"), 0, "một con không làm được thì cả lần không làm, không mất mana");
+  assert.equal(bad.players[0].orb, 3);
+  const one = D.useSkill(s, "v", null, D.VALK_SWAP_SKILL, false, "z=hand");
+  assert.equal(find(one, "z"), null, "1 con theo dạng uid=cách");
+});
+
+test("Hoán vị từ trường: thiếu mana thì không dùng được; Ảo thần không bị đẩy về tay", () => {
+  let s = board([[0, mon("v", V)]], [[0, brute("x", 1)]], { 0: { orb: 0, flask: 2 } });
+  assert.equal(D.valkSwapReady(s, "v"), false);
+  const n = D.useSkill(s, "v", "x", D.VALK_SWAP_SKILL, false, "row");
+  assert.equal(slotOf(n, 1, "x"), 0);
+  let g = board([[0, mon("v", V)]], [[0, mon("ra", "duc-than-long-ra", { hp: 6, maxHp: 6 })]]);
+  const h = D.useSkill(g, "v", "ra", D.VALK_SWAP_SKILL, false, "hand");
+  assert.ok(find(h, "ra"), "Ảo thần không về tay");
+  assert.equal(h.players[0].orb, 3);
 });
 
 test("Đẩy về tay: giữ máu và bất lợi, không vào mộ", () => {
@@ -67,15 +108,15 @@ test("Đẩy về tay: giữ máu và bất lợi, không vào mộ", () => {
   assert.equal((s.players[1].spent ?? []).includes(PLAIN), false);
 });
 
-test("Đòn đánh tay xong thì công về 4; xuyên chặn hạ quái thì sát thương dư vào người chơi", () => {
+test("Đòn đánh tay xong thì công về 1; xuyên chặn hạ quái thì sát thương dư vào người chơi", () => {
   let s = board([[0, mon("v", V, { valk: { atk: 6, guard: 0 } })]], [[0, brute("x", 0, { hp: 3, maxHp: 3 })]]);
   const hp = s.players[1].hp;
   s = settle(D.attackMonster(s, "v", "x"));
   if (s.counterAsk) s = settle(D.skipCounter(s));
   assert.equal(find(s, "x"), null);
-  assert.equal(s.players[1].hp, hp - 7, s.log.slice(-3).join(" | "));
+  assert.equal(s.players[1].hp, hp - 4, s.log.slice(-3).join(" | "));
   // Quái địch vừa chết (sân → mộ) cũng là đổi vị trí: +2 công sau khi đã reset.
-  assert.equal(stats(s, "v").atk, 6);
+  assert.equal(stats(s, "v").atk, 3);
 });
 
 test("Không đánh trả, không Trả đòn", () => {
@@ -92,7 +133,7 @@ test("Chặn đòn: phản toàn bộ thủ + thủ phép thành sát thương p
   assert.equal(s.step, "respond");
   s = D.assignBlock(s, "v");
   s = settle(s);
-  assert.equal(find(s, "x").hp, 20 - 8, s.log.slice(-4).join(" | "));
+  assert.equal(find(s, "x").hp, 20 - 6, s.log.slice(-4).join(" | "));
   assert.equal(find(s, "v").valk.guard, 0);
   assert.equal(find(s, "v").valkBrace, undefined);
 });

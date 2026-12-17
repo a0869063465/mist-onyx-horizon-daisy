@@ -259,7 +259,7 @@ export type FieldMon = {
   valkBrace?: string;
   /** Nam châm vừa tách ra từ Safe mode của Valkyrion: không tính là được triệu hồi (`settleMagnet` bỏ qua). */
   parted?: boolean;
-  /** Valkyrion: lượt chung đã dùng Hút và đẩy. */
+  /** Valkyrion: lượt chung đã dùng Hoán vị từ trường (trước tên Hút và đẩy). */
   valkClock?: number;
   /** Điện lưu đang dùng cho đúng đòn này: Beta, Gramma +công; Alpha +thủ +thủ phép. Chuỗi xong thì mất (`settleMagnet`). */
   surge?: number;
@@ -5058,7 +5058,7 @@ function skillIsFree(cardId: string, index: number): boolean {
   if (cardId === RA && index !== RA_BLAZE_SKILL) return true;
   // Thủ lĩnh (chủ game 04/12, cách A): không tính hành động, Lang Nha Bạc vẫn lao lên được trong lượt đó.
   if (cardId === WOLF && index === WOLF_CALL) return true;
-  // Hút và đẩy của Valkyrion (chủ game 16/12): không tính hành động.
+  // Hoán vị từ trường (trước tên Hút và đẩy) của Valkyrion (chủ game 16/12): không tính hành động.
   if (cardId === VALK && index === VALK_SWAP_SKILL) return true;
   // Siêu giáp (chủ game 07/12): kích skill không ảnh hưởng chặn đòn, không tính hành động.
   if (cardId === GIAP && index === 0) return true;
@@ -7462,7 +7462,8 @@ function spellFigure(id: string, kind: "atk" | "heal", fallback: number) {
 export function skillManaCost(id: string, fallback = 1) {
   // Sấm từ siêu dẫn (Osiris, chủ game 15/12): 0 mana; Ảo thần và Lôi điện là nội tại.
   if (id === OSIRIS) return 0;
-  if (id === VALK) return 0;
+  // Hoán vị từ trường của Valkyrion (chủ game 17/12, trước là Hút và đẩy 0 mana): tiêu hao 1 mana.
+  if (id === VALK) return VALK_SWAP_COST;
   // Nữ Phù Thuỷ Bóng Đêm: "tiêu hao 1 mana" đầu chữ lá là của Hắc thuật sư tập sự; skill bấm (Quả cầu bóng đêm) đọc riêng.
   if (id === "nu-phu-thuy-bong-dem") return nightOrbCost();
   const hit = /tiêu(?:\s*hao)?\s*(\d+)\s*mana/i.exec(skillText(id));
@@ -18612,11 +18613,15 @@ export function answerFog(state: Duel, pick: number | null): Duel {
  * - Đẩy (chủ game 16/12, mọi nguồn Đẩy): nam châm khác loại trên sân xuống mộ (không còn về tay): người đẩy hồi 2 mana và
  *   được thêm 1 lần triệu hồi 1 chiến binh nam châm khác (`Player.magnetCall`); ở trên tay hoặc bộ bài xuống mộ: hồi 1 mana.
  *   Không rút bài.
- * - Alpha: Khi triệu hồi Hút; skill Đẩy (1 hành động, 0 mana); rời sân Tích trữ điện.
- *   Gramma: Khi triệu hồi Đẩy; skill Hút (1 hành động, 0 mana); rời sân Tích trữ điện.
- *   Beta: Khi triệu hồi Tích trữ điện; skill Kích điện (1 hành động, 0 mana: kích lại Khi triệu hồi của 1 nam châm đồng minh
+ * - Alpha: Khi triệu hồi Hút; skill Đẩy (1 hành động, 0 mana); rời sân Hoán vị từ trường.
+ *   Gramma: Khi triệu hồi Đẩy; skill Hút (1 hành động, 0 mana); rời sân Hoán vị từ trường.
+ *   Beta: Khi triệu hồi Hoán vị từ trường; skill Kích điện (1 hành động, 0 mana: kích lại Khi triệu hồi của 1 nam châm đồng minh
  *   khác loại trên sân, lá bị Hút/Đẩy chọn trong 2 loại khác Beta); rời sân Hút.
- * - Tích trữ điện: chọn 1 loại nam châm khác loại lá gây ra, tạo 1 lá đó vào bộ bài rồi xáo.
+ * - Hoán vị từ trường (chủ game 17/12, thay Tích trữ điện của 3 lá): chọn 1 quái địch trên sân, đẩy nó về tay đối thủ (giữ
+ *   trạng thái + máu) hoặc đổi nó sang hàng kia (vĩnh viễn, ô trống đầu tiên). 0 mana, không tính hành động, kích mỗi lần.
+ *   Dùng chung lõi với Hút và đẩy của Valkyrion (`magnetSwapMove`). Không có quái địch hợp lệ thì bỏ qua.
+ * - Tích trữ điện (tạm ẩn 17/12, giữ cơ chế cho nhóm khác sau: `STORE_ON_SUMMON` / `STORE_ON_LEAVE` đang rỗng): chọn 1
+ *   loại nam châm khác loại lá gây ra, tạo 1 lá đó vào bộ bài rồi xáo.
  * - Điện lưu: mỗi loại nam châm được triệu hồi lúc quái này đang trên sân (kể cả chính nó) cho 1 stack, mỗi loại 1 lần, tối
  *   đa 3. Beta, Gramma lao lên tấn công: +1 công mỗi stack; Alpha chủ động lao ra chặn (đòn đánh hoặc skill): +1 thủ +1 thủ
  *   phép mỗi stack, đòn xong thì phần phòng ngự dư so với sát thương của đòn nhân đôi lên kẻ tấn công (Xung ngược gộp vào,
@@ -18648,11 +18653,12 @@ const FLUX_CAP = 3;
 const MAGNET_COST = 1;
 export const MAGNET_FIELD_NAME = "Từ trường";
 
-export type MagnetVerb = "pull" | "push" | "store";
-/** `pull` Hút, `push` Đẩy, `store` Tích trữ điện. `from` = id lá quyết định "khác loại" (lá gây ra; Kích điện thì là Beta);
- *  `uid` = quái đang làm (không tự Đẩy chính nó). */
-export type MagnetAsk = { side: Side; from: string; kind: "pull" | "push" | "store"; uid?: string };
-/** Nơi của lựa chọn: r tay, d bộ bài, g mộ, f sân, n lá mới (Tích trữ điện tạo). */
+/** `hand` / `row`: lựa chọn của Hoán vị từ trường (đẩy quái địch về tay / đổi hàng quái địch). */
+export type MagnetVerb = "pull" | "push" | "store" | "hand" | "row";
+/** `pull` Hút, `push` Đẩy, `store` Tích trữ điện, `swap` Hoán vị từ trường. `from` = id lá quyết định "khác loại" (lá gây ra;
+ *  Kích điện thì là Beta); `uid` = quái đang làm (không tự Đẩy chính nó). */
+export type MagnetAsk = { side: Side; from: string; kind: "pull" | "push" | "store" | "swap"; uid?: string };
+/** Nơi của lựa chọn: r tay, d bộ bài, g mộ, f sân (Hoán vị từ trường: sân đối thủ), n lá mới (Tích trữ điện tạo). */
 export type MagnetZone = "r" | "d" | "g" | "f" | "n";
 
 export function magnetKind(id: string | null | undefined): string | null {
@@ -18667,9 +18673,17 @@ function magnetDeck(monsters: readonly string[]): boolean {
   return MAG_IDS.every((id) => monsters.includes(id));
 }
 
-/** Câu hỏi khi rời sân (chủ game 16/12): Alpha, Gramma Tích trữ điện; Beta Hút. */
+/**
+ * Lá kích Tích trữ điện lúc được triệu hồi / lúc rời sân. Chủ game 17/12: tạm ẩn Tích trữ điện khỏi Alpha, Beta, Gramma (thay
+ * bằng Hoán vị từ trường) nhưng giữ cơ chế để dùng cho nhóm khác sau: thêm id lá vào đây là lá đó kích lại.
+ */
+const STORE_ON_SUMMON: ReadonlySet<string> = new Set<string>();
+const STORE_ON_LEAVE: ReadonlySet<string> = new Set<string>();
+
+/** Câu hỏi khi rời sân (chủ game 17/12): Alpha, Gramma Hoán vị từ trường; Beta Hút. */
 function magnetLeaveAsk(side: Side, mon: FieldMon): MagnetAsk | null {
-  if (mon.cardId === MAG_ALPHA || mon.cardId === MAG_GRAMMA) return { side, from: mon.cardId, kind: "store" };
+  if (STORE_ON_LEAVE.has(mon.cardId)) return { side, from: mon.cardId, kind: "store" };
+  if (mon.cardId === MAG_ALPHA || mon.cardId === MAG_GRAMMA) return { side, from: mon.cardId, kind: "swap" };
   if (mon.cardId === MAG_BETA) return { side, from: mon.cardId, kind: "pull" };
   return null;
 }
@@ -18770,11 +18784,12 @@ function fieldByUid(state: Duel): Map<string, FieldMon> {
   return new Map(state.players.flatMap((player) => player.field.flatMap((mon) => (mon ? [[mon.uid, mon] as const] : []))));
 }
 
-/** Câu hỏi Khi triệu hồi của một nam châm. */
+/** Câu hỏi Khi triệu hồi của một nam châm (Beta: Hoán vị từ trường, chủ game 17/12). */
 function magnetSummonAsk(side: Side, mon: FieldMon): MagnetAsk | null {
+  if (STORE_ON_SUMMON.has(mon.cardId)) return { side, from: mon.cardId, kind: "store", uid: mon.uid };
   if (mon.cardId === MAG_ALPHA) return { side, from: mon.cardId, kind: "pull", uid: mon.uid };
   if (mon.cardId === MAG_GRAMMA) return { side, from: mon.cardId, kind: "push", uid: mon.uid };
-  if (mon.cardId === MAG_BETA) return { side, from: mon.cardId, kind: "store", uid: mon.uid };
+  if (mon.cardId === MAG_BETA) return { side, from: mon.cardId, kind: "swap", uid: mon.uid };
   return null;
 }
 
@@ -18788,7 +18803,7 @@ function queueMagnet(state: Duel, ask: MagnetAsk): Duel {
  * Sau mỗi việc (traced, và sau khi trả lời bảng nam châm):
  * - nam châm vừa lên sân ngửa (uid mới, không phải quái Tẩy não / ở nhờ) hoặc vừa lật (trước úp, nay ngửa): mọi nam châm
  *   ngửa cùng phe (kể cả nó) nhận stack loại đó; nó chạy Khi triệu hồi. Lên sân úp thì chưa tính gì.
- * - Nam châm rời sân (không còn ở sân nào): Alpha / Gramma hỏi Tích trữ điện, Beta hỏi Hút.
+ * - Nam châm rời sân (không còn ở sân nào): Alpha / Gramma hỏi Hoán vị từ trường, Beta hỏi Hút.
  * - Xung ngược (trong Điện lưu của Alpha): Alpha đã lao ra chặn và đòn đó xong.
  * - Chuỗi xong hẳn: bỏ `surge` (Điện lưu chỉ cho đúng đòn đó).
  */
@@ -18894,8 +18909,11 @@ function recoilRun(before: Duel, after: Duel): Duel {
  *   trên sân: +2 công, +1 thủ, +1 thủ phép, hồi 2 máu, cộng dồn. Đòn đánh tay xong thì phần công cộng mất; chặn đòn thì
  *   phần phòng ngự cộng mất, đồng thời toàn bộ thủ + thủ phép (lúc trước đòn) thành sát thương phép lên kẻ ra đòn.
  *   Ta không đánh trả, không Trả đòn. Xuyên chặn (`bladePierce`).
- * - Hút và đẩy: 0 mana, không tính hành động, mỗi lượt chung 1 lần; chọn 1 trong 2: đổi 1 quái địch sang hàng kia, hoặc
- *   đẩy 1 quái địch về tay đối thủ (giữ trạng thái, kể cả bất lợi, và máu hiện tại). `extra` "row" / "row:<ô>" / "hand".
+ * - Hoán vị từ trường (chủ game 17/12, trước tên Hút và đẩy 0 mana): 1 mana, không tính hành động, mỗi lượt chung 1 lần;
+ *   chọn tối đa 2 quái địch khác nhau (chủ game 17/12), mỗi
+ *   con chọn 1 trong 2: đổi sang hàng kia, hoặc đẩy về tay đối thủ (giữ trạng thái, kể cả bất lợi, và máu hiện tại).
+ *   `extra` 1 con: "row" / "row:<ô>" / "hand" (mục tiêu = `targetUid`); nhiều con: "<uid>=<cách>,<uid>=<cách>" (cách như trên,
+ *   làm lần lượt theo thứ tự ghi). CLAUDE TỰ HIỂU (CHỜ): mỗi con chọn riêng cách; một con không làm được thì cả lần không làm.
  * - Safe mode: máu còn dưới 4 (chưa chết) thì tự tách thành Alpha, Beta, Gramma theo hàng đề xuất; con nào hết ô thì về tay.
  * CLAUDE TỰ HIỂU (CHỜ): rút bài (bộ → tay) cũng là đổi vị trí; token biến mất khỏi sân không tính; 3 con tách ra đủ máu gốc
  * và không tính là được triệu hồi (không chạy Khi triệu hồi, không cho stack nam châm), Valkyrion không vào mộ; chết một
@@ -19058,7 +19076,7 @@ function valkBraceArm(state: Duel, side: Side, mon: FieldMon): Duel {
   return patch(state, side, { ...player, field: player.field.map((unit) => (unit?.uid === mon.uid ? { ...unit, valkBrace: striker } : unit)) as Player["field"] });
 }
 
-/** Quái địch Hút và đẩy nhắm được. */
+/** Quái địch Hoán vị từ trường (Valkyrion và 3 lá) nhắm được. */
 export function valkTargets(state: Duel, side: Side): string[] {
   return state.players[(1 - side) as Side].field.flatMap((unit) => (unit && unit.hp > 0 && unit.abroad === undefined && !unit.mind && !unit.capped && unit.cardId !== "mu" ? [unit.uid] : []));
 }
@@ -19073,50 +19091,93 @@ export function valkRowSlots(state: Duel, side: Side, uid: string): Slot[] {
   return ALL_SLOTS.filter((slot) => backSlot(slot) === back && !player.field[slot] && !(player.locked?.[slot] ?? 0) && !boxShut(state, side, slot) && !guardBarred(mon.cardId, slot));
 }
 
-/** Hút và đẩy dùng được: Valkyrion của bên đến lượt, ngoài chuỗi, chưa dùng trong lượt chung này. */
+/** Hoán vị từ trường của Valkyrion dùng được: bên đến lượt, ngoài chuỗi, chưa dùng trong lượt chung này, đủ 1 mana trên cầu. */
 export function valkSwapReady(state: Duel, uid: string): boolean {
   const side = state.turn;
   const mon = state.players[side].field.find((unit) => unit?.uid === uid) ?? null;
   if (!mon || mon.cardId !== VALK || state.step !== "main" || state.pending || state.hold || state.winner !== null) return false;
   if (mon.valkClock === (state.clock ?? 1)) return false;
+  if (state.players[side].orb < VALK_SWAP_COST) return false;
   return valkTargets(state, side).length > 0;
 }
 
-function castValk(state: Duel, side: Side, mon: FieldMon, targetUid: string | null, extra: string | null): Duel {
-  if (state.pending || state.hold) return note(state, "Hút và đẩy không dùng trong chuỗi.");
-  if (mon.valkClock === (state.clock ?? 1)) return note(state, "Lượt này đã dùng Hút và đẩy.");
+/** Hoán vị từ trường của Valkyrion chọn tối đa bấy nhiêu quái địch một lần (chủ game 17/12). */
+export const VALK_SWAP_MAX = 2;
+/** Hoán vị từ trường của Valkyrion tiêu hao 1 mana mỗi lần dùng (chủ game 17/12; Hoán vị từ trường của 3 lá vẫn 0 mana). */
+const VALK_SWAP_COST = 1;
+
+/**
+ * Lõi dùng chung của Hút và đẩy (Valkyrion) và Hoán vị từ trường (Alpha/Beta/Gramma, chủ game 17/12): bên `side` đổi quái địch
+ * `targetUid` sang hàng kia (`row`, ô `slot` hoặc ô trống đầu tiên, vĩnh viễn) hoặc đẩy nó về tay đối thủ (`hand`, giữ trạng
+ * thái + máu, không vào mộ, token biến mất; Ảo thần không bị đẩy về tay). Trả chuỗi lỗi khi không làm được.
+ */
+function magnetSwapMove(state: Duel, side: Side, targetUid: string, mode: string, slot: Slot | null, skill: string): { state: Duel; uid: string } | string {
   const foe = (1 - side) as Side;
   const them = state.players[foe];
-  const target = targetUid && valkTargets(state, side).includes(targetUid) ? them.field.find((unit) => unit?.uid === targetUid) ?? null : null;
-  if (!target) return note(state, "Chọn 1 quái thú của đối thủ.");
-  const [mode, at] = (extra ?? "").split(":");
+  const target = valkTargets(state, side).includes(targetUid) ? them.field.find((unit) => unit?.uid === targetUid) ?? null : null;
+  if (!target) return "Chọn 1 quái thú của đối thủ.";
   const name = target.lurk ? "quái thú ẩn mình" : fieldName(target);
-  const skill = castName(VALK, VALK_SWAP_SKILL);
-  const mark = (from: Duel) => {
-    const you = from.players[side];
-    return patch(from, side, { ...you, field: you.field.map((unit) => (unit?.uid === mon.uid ? { ...unit, valkClock: from.clock ?? 1 } : unit)) as Player["field"] });
-  };
   if (mode === "row") {
     const open = valkRowSlots(state, foe, target.uid);
-    const want = at !== undefined && at !== "" ? (Number(at) as Slot) : open[0];
-    if (want === undefined || !open.includes(want)) return note(state, "Hàng kia không còn ô trống.");
+    const want = slot ?? open[0];
+    if (want === undefined || !open.includes(want)) return "Hàng kia không còn ô trống.";
     const field = them.field.map((unit) => (unit?.uid === target.uid ? null : unit)) as Player["field"];
     field[want] = target;
-    const next = mark(patch(state, foe, { ...them, field }));
-    return { ...note(next, `${skill}: ${name} bị đổi sang ${backSlot(want) ? "hàng sau" : "hàng trước"}.`, "spell"), skill: { id: VALK, index: VALK_SWAP_SKILL, aim: target.uid, hits: [target.uid] } };
+    const next = patch(state, foe, { ...them, field });
+    return { state: note(next, `${skill}: ${name} bị đổi sang ${backSlot(want) ? "hàng sau" : "hàng trước"}.`, "spell"), uid: target.uid };
   }
   if (mode === "hand") {
-    if (godOn(target)) return note(state, "Ảo thần: không đẩy được quái này về tay.");
+    if (godOn(target)) return "Ảo thần: không đẩy được quái này về tay.";
     const field = them.field.map((unit) => (unit?.uid === target.uid ? null : unit)) as Player["field"];
     const kept = keptField(target) ? [pileFromField({ ...target, dim: false, used: undefined, knack: undefined, waitCounter: undefined, clash: undefined, guarding: undefined, abroad: undefined, row: undefined })] : [];
-    let next = patch({ ...state, seq: state.seq + 1 }, foe, { ...them, field, reserve: [...them.reserve, ...kept] });
+    const next = patch({ ...state, seq: state.seq + 1 }, foe, { ...them, field, reserve: [...them.reserve, ...kept] });
     // Về tay không phải bị hạ: không vào mộ.
     const players = [...next.players] as [Player, Player];
     players[foe] = { ...players[foe], spent: them.spent };
-    next = mark({ ...next, players });
-    return { ...note(next, `${skill}: ${name} bị đẩy về tay ${sideName(foe)}.`, "spell"), skill: { id: VALK, index: VALK_SWAP_SKILL, aim: target.uid, hits: [target.uid] } };
+    return { state: note({ ...next, players }, `${skill}: ${name} bị đẩy về tay ${sideName(foe)}.`, "spell"), uid: target.uid };
   }
-  return note(state, "Chọn Hút (đổi hàng) hoặc Đẩy (về tay).");
+  return "Chọn Hút (đổi hàng) hoặc Đẩy (về tay).";
+}
+
+/** Đọc cách "row" / "row:<ô>" / "hand" thành cách + ô. */
+function swapMode(text: string): { mode: string; slot: Slot | null } {
+  const [mode, at] = text.split(":");
+  return { mode: mode ?? "", slot: at !== undefined && at !== "" && Number.isInteger(Number(at)) ? (Number(at) as Slot) : null };
+}
+
+function castValk(state: Duel, side: Side, mon: FieldMon, targetUid: string | null, extra: string | null): Duel {
+  const skill = castName(VALK, VALK_SWAP_SKILL);
+  if (state.pending || state.hold) return note(state, `${skill} không dùng trong chuỗi.`);
+  if (mon.valkClock === (state.clock ?? 1)) return note(state, `Lượt này đã dùng ${skill}.`);
+  if (state.players[side].orb < VALK_SWAP_COST) return note(state, `Cần ${VALK_SWAP_COST} mana.`);
+  const text = extra ?? "";
+  const rows: Array<{ uid: string; mode: string; slot: Slot | null }> = text.includes("=")
+    ? text.split(",").filter(Boolean).map((part) => {
+        const [uid, how] = part.split("=");
+        return { uid: uid ?? "", ...swapMode(how ?? "") };
+      })
+    : targetUid
+      ? [{ uid: targetUid, ...swapMode(text) }]
+      : [];
+  if (!rows.length) return note(state, "Chọn 1 quái thú của đối thủ.");
+  if (rows.length > VALK_SWAP_MAX) return note(state, `Chọn tối đa ${VALK_SWAP_MAX} quái thú của đối thủ.`);
+  if (new Set(rows.map((row) => row.uid)).size !== rows.length) return note(state, "Chọn các quái thú khác nhau.");
+  let next = state;
+  const hits: string[] = [];
+  for (const row of rows) {
+    const done = magnetSwapMove(next, side, row.uid, row.mode, row.slot, skill);
+    if (typeof done === "string") return note(state, done);
+    next = done.state;
+    hits.push(done.uid);
+  }
+  // Trả 1 mana sau khi mọi con đều làm được (một con không làm được thì cả lần không làm, không mất mana).
+  const you = next.players[side];
+  const starsBefore = you.stars;
+  const paid = payCost(you, VALK_SWAP_COST);
+  if (!paid) return note(state, `Cần ${VALK_SWAP_COST} mana.`);
+  next = patch(next, side, { ...paid, field: paid.field.map((unit) => (unit?.uid === mon.uid ? { ...unit, valkClock: next.clock ?? 1 } : unit)) as Player["field"] });
+  next = pingStars(next, side, starsBefore, paid.stars);
+  return { ...next, skill: { id: VALK, index: VALK_SWAP_SKILL, aim: hits[0]!, hits } };
 }
 
 /** Ô trống quái `cardId` xuống được trên sân `side`; `row` ưu tiên hàng đó, đầy thì sang hàng kia. */
@@ -19129,7 +19190,8 @@ function magnetSlot(state: Duel, side: Side, cardId: string, row?: "front" | "ba
 
 /**
  * Các lựa chọn của một câu hỏi: mã "verb|zone|ref" (zone r = tay, d = bộ bài, g = mộ, f = sân, n = lá mới; ref = chỉ số,
- * uid hoặc id lá). Chỉ nam châm khác loại với `ask.from`, của chính bên đó.
+ * uid hoặc id lá). Chỉ nam châm khác loại với `ask.from`, của chính bên đó. Hoán vị từ trường: "hand|f|<uid>" /
+ * "row|f|<uid>" với uid là quái của ĐỐI THỦ (Ảo thần không có "hand"; hàng kia đầy thì không có "row").
  */
 function magnetPicksFor(state: Duel, ask: MagnetAsk): string[] {
   const player = state.players[ask.side];
@@ -19147,6 +19209,14 @@ function magnetPicksFor(state: Duel, ask: MagnetAsk): string[] {
     player.monsterDeck.forEach((held, index) => other(held.id) && out.push(`push|d|${index}`));
   }
   if (ask.kind === "store") MAG_IDS.forEach((id) => other(id) && out.push(`store|n|${id}`));
+  if (ask.kind === "swap") {
+    const foe = (1 - ask.side) as Side;
+    for (const uid of valkTargets(state, ask.side)) {
+      const target = state.players[foe].field.find((unit) => unit?.uid === uid) ?? null;
+      if (target && !godOn(target)) out.push(`hand|f|${uid}`);
+      if (valkRowSlots(state, foe, uid).length) out.push(`row|f|${uid}`);
+    }
+  }
   return out;
 }
 
@@ -19156,17 +19226,30 @@ export function magnetPicking(state: Duel): MagnetAsk | null {
   return ask && !state.pending && !state.hold ? ask : null;
 }
 
-/** Lựa chọn của câu hỏi đang chờ, kèm id lá (cho giao diện). */
-export function magnetChoices(state: Duel): Array<{ code: string; verb: MagnetVerb; zone: MagnetZone; id: string }> {
+/**
+ * Lựa chọn của câu hỏi đang chờ, kèm id lá (cho giao diện). Hoán vị từ trường (`verb` "hand" / "row"): `uid` = quái địch,
+ * `id` = lá của nó, `lurk` = quái địch đang úp (giao diện không lộ mặt lá), `slots` = ô trống hàng kia (cho "row").
+ */
+export type MagnetChoice = { code: string; verb: MagnetVerb; zone: MagnetZone; id: string; uid?: string; lurk?: boolean; slots?: Slot[] };
+export function magnetChoices(state: Duel): MagnetChoice[] {
   const ask = magnetPicking(state);
   if (!ask) return [];
   const player = state.players[ask.side];
-  return magnetPicksFor(state, ask).flatMap((code) => {
+  const foe = (1 - ask.side) as Side;
+  return magnetPicksFor(state, ask).flatMap((code): MagnetChoice[] => {
     const [verb, zone, ref] = code.split("|") as [MagnetVerb, MagnetZone, string];
+    if (verb === "hand" || verb === "row") {
+      const target = state.players[foe].field.find((mon) => mon?.uid === ref) ?? null;
+      if (!target) return [];
+      return [{ code, verb, zone, id: target.cardId, uid: ref, ...(target.lurk ? { lurk: true } : {}), ...(verb === "row" ? { slots: valkRowSlots(state, foe, ref) } : {}) }];
+    }
     const id = zone === "n" ? ref : zone === "r" ? player.reserve[Number(ref)]?.id : zone === "d" ? player.monsterDeck[Number(ref)]?.id : zone === "g" ? player.spent?.[Number(ref)] : player.field.find((mon) => mon?.uid === ref)?.cardId;
     return id ? [{ code, verb, zone, id }] : [];
   });
 }
+
+/** Tên Hoán vị từ trường trong dòng thông báo. */
+export const MAGNET_SWAP_NAME = "Hoán vị từ trường";
 
 /**
  * Triệu hồi miễn phí (Hút từ tay): không tốn mana, không tính lượt triệu hồi; cộng mana mộ bằng mana lá (như Sangan, chủ game
@@ -19199,6 +19282,8 @@ function magnetPushPay(state: Duel, side: Side, fromField: boolean, from: string
 /**
  * Trả lời câu hỏi nam châm đầu hàng. `pick` là mã từ `magnetChoices` (null hoặc sai thì chọn ngẫu nhiên); `row` là hàng muốn
  * đặt khi triệu hồi xuống sân (đầy thì sang hàng kia). Xong thì hỏi câu kế (nếu có) hoặc trả lượt còn nợ.
+ * Hoán vị từ trường "row|f|<uid>" nhận thêm ô muốn đặt ở cuối: "row|f|<uid>|<ô>" (ô phải nằm trong `slots`; thiếu hoặc sai thì
+ * ô trống đầu tiên hàng kia).
  */
 export function answerMagnet(state: Duel, pick: string | null, row: "front" | "back" | null = null): Duel {
   const ask = magnetPicking(state);
@@ -19207,10 +19292,19 @@ export function answerMagnet(state: Duel, pick: string | null, row: "front" | "b
   const before: Duel = { ...state, magnetAsk: rest.length ? rest : null };
   const picks = magnetPicksFor(state, ask);
   if (!picks.length) return payYield(before);
-  const code = pick && picks.includes(pick) ? pick : picks[Math.floor(Math.random() * picks.length)]!;
+  const parts = (pick ?? "").split("|");
+  const base = parts.slice(0, 3).join("|");
+  const code = pick && picks.includes(base) ? base : picks[Math.floor(Math.random() * picks.length)]!;
   const [verb, zone, ref] = code.split("|") as [MagnetVerb, MagnetZone, string];
   const side = ask.side;
   const player = before.players[side];
+  if (verb === "hand" || verb === "row") {
+    const want = code === base && parts[3] !== undefined && parts[3] !== "" && Number.isInteger(Number(parts[3])) ? (Number(parts[3]) as Slot) : null;
+    const foeOpen = verb === "row" ? valkRowSlots(before, (1 - side) as Side, ref) : [];
+    const done = magnetSwapMove(before, side, ref, verb, want !== null && foeOpen.includes(want) ? want : null, MAGNET_SWAP_NAME);
+    if (typeof done === "string") return state;
+    return payYield(settleMagnet(before, done.state));
+  }
   const skill = ask.kind === "pull" ? "Hút" : ask.kind === "push" ? "Đẩy" : "Tích trữ điện";
   let next = before;
   let line = "";
@@ -19296,7 +19390,7 @@ function castMagnetVerb(state: Duel, side: Side, mon: FieldMon, kind: "push" | "
 /** Câu hỏi khi Beta Kích điện lên nam châm `mon`: Khi triệu hồi (Hút/Đẩy) của nó, "khác loại" tính theo Beta (chủ game 16/12). */
 function magnetKickAsk(side: Side, mon: FieldMon): MagnetAsk | null {
   const ask = magnetSummonAsk(side, mon);
-  return ask && ask.kind !== "store" ? { ...ask, from: MAG_BETA } : null;
+  return ask && (ask.kind === "pull" || ask.kind === "push") ? { ...ask, from: MAG_BETA } : null;
 }
 
 /** Nam châm đồng minh Kích điện của Beta nhắm được: khác loại Beta, ngửa, còn sống, phe mình, Khi triệu hồi (Hút/Đẩy) dùng được. */
