@@ -1,6 +1,6 @@
 // Hướng dẫn combo nam châm (chủ game 17/12): chỉ glow, không chữ. Chỉ hiện khi bạn có đủ 3 chiến binh nam châm
 // (sân, tay, bộ bài hoặc mộ) và lá Từ trường đang ở sân. Mỗi lần bàn đổi, hàm này nhìn lại bàn rồi chọn bước kế gần nhất,
-// nên đường nào bị gián đoạn thì tự rẽ sang đường khác. Beta không có bước riêng: đợi nó rời sân và tự Hút lá xuống sân.
+// nên đường nào bị gián đoạn thì tự rẽ sang đường khác. Bước đầu chưa có nam châm nào ở sân thì không glow (chủ game 17/12). Beta không có bước riêng: đợi nó rời sân và tự Hút lá xuống sân.
 import { MAG_ALPHA, MAG_BETA, MAG_GRAMMA, magnetChoices, magnetFieldPicks, magnetFieldReady, magnetPicking, magnetPullReady, type Duel, type Side } from "@/lib/duel";
 
 export type ComboGuide = {
@@ -52,6 +52,8 @@ export function comboGuide(state: Duel, side: Side): ComboGuide {
   }
 
   if (state.turn !== side || state.step !== "main" || state.pending || state.hold) return NONE;
+  // Bước đầu (chưa có nam châm nào ở sân) không glow: glow xanh lá của các lá khác sẽ át. Hướng dẫn bắt đầu khi có 1 lá đã xuống sân.
+  if (!SET.some(onField)) return NONE;
   const missing = SET.filter((id) => !onField(id));
   const out: ComboGuide = { hand: [], units: [], field: false, fieldPick: null, pick: null };
 
@@ -63,12 +65,9 @@ export function comboGuide(state: Duel, side: Side): ComboGuide {
       if (at !== undefined && missing.includes(id)) { out.field = true; out.fieldPick = at; break; }
     }
   }
-  // Thả lá nam châm trên tay. Chưa có nam châm nào ở sân thì chỉ thả Alpha hoặc Gramma (Beta đợi chết rồi tự Hút).
-  const anyField = SET.some(onField);
+  // Thả lá nam châm trên tay.
   me.reserve.forEach((held, index) => {
-    if (!SET.includes(held.id) || onField(held.id)) return;
-    if (!anyField && held.id === MAG_BETA) return;
-    out.hand.push(index);
+    if (SET.includes(held.id) && !onField(held.id)) out.hand.push(index);
   });
   // Skill Hút của Gramma khi còn nam châm chưa ở sân.
   for (const unit of me.field) if (unit?.cardId === MAG_GRAMMA && magnetPullReady(state, side, unit.uid)) out.units.push(unit.uid);
