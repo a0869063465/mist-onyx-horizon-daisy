@@ -105,6 +105,16 @@ function playerStep(s) {
   if (s.fogAsk?.side === 0) tries.push(() => D.answerFog(s, null));
   if (s.magnetAsk?.[0]?.side === 0) tries.push(() => D.answerMagnet(s, null));
   if (s.borrowAsk?.side === 0) tries.push(() => D.answerBorrow(s, null));
+  // Câu hỏi của bộ bài chủ game (17/12): người giả cũng phải trả lời được (đấu gương FUZZ_DECK_FOE).
+  if (s.mageAsk?.side === 0) tries.push(() => D.answerMage(s, null));
+  if (s.swordAsk) tries.push(() => D.answerSword(s, false));
+  if (s.hexAsk?.side === 0) tries.push(() => D.answerHex(s, null));
+  if (s.tutorAsk?.side === 0) tries.push(() => D.answerNightTutor(s, null));
+  if (s.linkAsk?.side === 0) tries.push(() => D.answerLink(s, null));
+  if (s.hauntAsk?.[0]?.side === 0) tries.push(() => D.answerHaunt(s, null));
+  if (s.dragonAsk?.[0]?.side === 0) tries.push(() => D.answerDragon(s, null));
+  if (s.rescueAsk?.[0]?.side === 0) tries.push(() => D.answerRescue(s, null));
+  if (s.wileAsk?.[0]?.side === 0) tries.push(() => D.answerWile(s, null));
   if (s.turn === 0 && s.step === "main") {
     if (s.legs) tries.push(() => D.answerLegs(s, 0));
     if (s.upkeep) tries.push(() => D.answerUpkeep(s, false));
@@ -209,6 +219,7 @@ for (let game = 0; game < GAMES; game += 1) {
       const machineTurn = (s.step === "main" && s.turn === 1) || (s.step === "respond" && s.hold?.priority === 1);
       const key = `${machineTurn ? "máy" : "người"} không đi được [${asks(s) || `${s.step}/${s.turn}`}]`;
       reasons.set(key, (reasons.get(key) ?? 0) + 1);
+      if (process.env.FUZZ_DUMP) (await import("node:fs")).writeFileSync(`${process.env.FUZZ_DUMP}-kẹt-${game}-${step}.json`, JSON.stringify({ s }));
       if (machineTurn) tally.stuckMachine += 1;
       else tally.stuckPlayer += 1;
       stuck = true;
