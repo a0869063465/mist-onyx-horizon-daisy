@@ -22,5 +22,7 @@ has("nha-ao-thuat-bong-toi", "kiem-si-diet-rong", "nu-phu-thuy-bong-dem", "sieu-
 has("chimera", "vua-huyen-thu-gazelle", "berfomet");
 has("vua-huyen-thu-gazelle", "chimera", "berfomet");
 has("hiep-si-huyen-bi", "hiep-si-cua-vua", "hiep-si-cua-hau", "hiep-si-ho-ve");
+has("phu-thuy-ti-hon", "phu-thuy-tap-su", "phu-thuy-bac-thay");
+has("phu-thuy-bac-thay", "phu-thuy-ti-hon", "phu-thuy-tap-su");
 console.log("related-link-rules: đạt");
 await server.close();
