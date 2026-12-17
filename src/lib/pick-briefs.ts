@@ -113,9 +113,9 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "kiem-si-diet-rong": ["Mỗi lần ra đòn, hồi 3 máu và +4 công cho đòn đó", "Gặp rồng thì nhân đôi hiệu ứng Rút kiếm, rồng tấn công ta thì ta Trả đòn trước"],
   // Claude viết, CHỜ chủ game duyệt (14/12).
   "ve-binh-khien-lon": ["{act|Che chắn} cho đồng đội tối đa 2 lần mỗi lượt, mỗi lần mất 2 {sheet-guard|phòng ngự}"],
-  "chien-binh-nam-cham-alpha": ["{act|Hút} hoặc {act|Đẩy} 1 chiến binh nam châm khác loại giữa bộ, mộ, tay và sân; Điện lưu tăng thủ và phản đòn"],
-  "chien-binh-nam-cham-beta": ["{act|Đẩy} chiến binh nam châm khác loại; rời sân thì {act|tạo} Alpha hoặc Gramma vào bộ bài; Điện lưu tăng công"],
-  "chien-binh-nam-cham-gramma": ["{act|Đảo cực} Hút hoặc Đẩy khi triệu hồi, {act|Kích điện} kích lại Khi triệu hồi của 1 nam châm đồng minh; Điện lưu tăng phép"],
+  "chien-binh-nam-cham-alpha": ["{act|Hút} hoặc {act|Đẩy} 1 chiến binh nam châm khác loại giữa bộ, mộ, tay và sân; rời sân thì {act|tạo} Beta hoặc Gramma vào bộ bài; Điện lưu tăng thủ và phản đòn"],
+  "chien-binh-nam-cham-beta": ["{act|Tạo} Alpha hoặc Gramma vào bộ bài khi triệu hồi, {act|Kích điện} kích lại Khi triệu hồi của 1 nam châm đồng minh, rời sân thì {act|Hút}; Điện lưu tăng công"],
+  "chien-binh-nam-cham-gramma": ["{act|Đẩy} khi triệu hồi, {act|Hút} khi bấm skill, rời sân thì {act|tạo} Alpha hoặc Beta vào bộ bài; Điện lưu tăng phép"],
   // Dòng tóm tắt Valkyrion: Claude viết, chủ game ĐÃ DUYỆT (16/12, bỏ phần công về lại ở mức 1).
   "chien-binh-nam-cham-valkyrion": ["{act|Mỗi quái đổi vị trí}: ta +2 công, +1 phòng ngự, hồi 2 máu; chặn đòn thì phản phòng ngự thành sát thương phép", "{act|Hút và đẩy}: đổi hàng hoặc đẩy 1 quái địch về tay", "Dưới 4 máu thì tách thành 3 quái nam châm"],
   "slime-hoi-sinh": ["{act|Tự chặn thay} cho mọi mục tiêu, {act|hồi sinh} khi chết, trả mana duy trì mỗi đầu lượt"],
