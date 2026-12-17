@@ -10712,6 +10712,8 @@ function PlayPage() {
         // Tích trữ điện (chủ game 16/12): ghi số lá loại đó đang có ở mộ, sân, tay và bộ bài của người chọn để dễ cân nhắc.
         const owner = duel.players[ask.side];
         const have = (id: string) => (owner.spent ?? []).filter((spent) => spent === id).length + owner.field.filter((unit) => unit?.cardId === id).length + owner.reserve.filter((held) => held.id === id).length + owner.monsterDeck.filter((held) => held.id === id).length;
+        // Hướng dẫn combo (chủ game 17/12): bảng Hút glow cyan lá có sao cao nhất (hoà thì glow hết), không chọn sẵn.
+        const topPullStars = Math.max(0, ...choices.filter((one) => one.verb === "pull").map((one) => monsterCard(one.id)?.stars ?? 0));
         return (
           <PickPanel
             key={`magnet:${duel.seq}:${ask.from}`}
@@ -10720,7 +10722,7 @@ function PlayPage() {
             sub={ask.kind === "store" ? "Chọn 1 loại chiến binh nam châm khác loại, tạo 1 lá đó vào bộ bài" : "Chọn 1 chiến binh nam châm khác loại"}
             cards={choices.flatMap((one): PickCard[] => {
               const card = monsterCard(one.id);
-              return card ? [{ key: one.code, face: <div className="mag-pick"><CardFace monster={card} hand /><small><Painted text={choiceText(one)} /></small>{one.zone === "n" ? <small>{`Hiện có ${have(one.id)}`}</small> : null}</div> }] : [];
+              return card ? [{ key: one.code, face: <div className={`mag-pick${ask.kind === "pull" && one.verb === "pull" && card.stars === topPullStars ? " is-combo" : ""}`}><CardFace monster={card} hand /><small><Painted text={choiceText(one)} /></small>{one.zone === "n" ? <small>{`Hiện có ${have(one.id)}`}</small> : null}</div> }] : [];
             })}
             note={(pick) => pickNote(choices.find((one) => one.code === pick)?.id ?? "")}
             // Chọn hàng chỉ cho lá Hút từ tay xuống sân (mã `pull|r|…`): bấm 1 hàng đề xuất, bấm 2 đổi hàng, bấm 3 bỏ chọn (như Thu hồi).
