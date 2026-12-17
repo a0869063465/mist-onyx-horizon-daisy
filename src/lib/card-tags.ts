@@ -425,28 +425,20 @@ Object.assign((TAGGED_SKILLS["Vua huyễn thú Gazelle"] ??= {}), {
     notes: ["Nếu là {atk|đòn đánh tay}, ưu tiên dịch chuyển ra {place|hàng trước}. Nếu là {skill|skill} và {spell|phép}, ưu tiên về {place|hàng sau}. Không còn {place|ô trống} để {act|dịch chuyển} thì ta {mute|không né được}."],
   },
 });
-Object.assign((TAGGED_SKILLS["Hiệp sĩ huyền bí"] ??= {}), {
-  "Khiên toàn năng": {
-    lines: ["Luôn có {phys|lá chắn vật lý} và {ward|lá chắn phép} {turn|vĩnh viễn}.", "Và có {hp|2 máu ảo} trước mọi đòn sát thương."],
+// Hiệp sĩ át chủ bài (chủ game 17/12): gắn màu lên chữ chủ game, giữ nguyên chữ (Claude tô, CHỜ duyệt).
+Object.assign((TAGGED_SKILLS["Hiệp sĩ át chủ bài"] ??= {}), {
+  "Kiếm": {
+    lines: ["{turn|Công hiện tại} là {tru|sát thương chuẩn}, ngay trước khi {atk|ra đòn} {phys|+3 dame vật lý}, {skill|+3 dame phép} vào {atk|đòn đánh}."],
   },
-  "Tấn công": {
-    lines: ["{act|Tiêu hao} {mana|1 mana}.", "Mỗi {atk|đòn đánh thường} chủ động {act|chém 2 phát} cùng một mục tiêu.", "Nhát 2 {turn|+5 công}."],
-  },
-  "Phòng ngự": {
+  "Khiên": {
     lines: [
-      "{act|Tiêu hao} {mana|1 mana}, {act|đỡ đòn} cho {ally|đồng minh} hoặc {ally|người chơi}.",
-      "{act|Phản lại} {skill|60% sát thương} khiên nuốt cho lần lá chắn bị vỡ kế tiếp.",
-      "Khi chủ động làm {act|vỡ khiên} trong giao tranh, {act|phản} sát thương đã tích luỹ vào {foe|kẻ đối đầu}.",
-      "Khiên bị vỡ đó sẽ {act|hồi} {turn|ở cuối lượt}.",
+      "Ta sẽ {act|tạo} {phys|lá chắn} ngay trước khi {atk|đòn đánh} đầu tiên {turn|trong lượt} có hơn {tru|2 sát thương chuẩn} hoặc hơn {skill|5 sát thương phép} hoặc {phys|vật lý} {act|nhắm vào ta}.",
+      "Ta sẽ {act|tạo} {ward|khiên phép} ngay trước khi {mute|hiệu ứng bất lợi} đầu tiên {turn|trong lượt} {act|nhắm vào ta}.",
     ],
+    notes: ["2 khiên này là riêng biệt, và chỉ được phép kích hoạt 1 loại {turn|mỗi lượt}."],
   },
-  "Đàm phán": {
-    lines: [
-      "{act|Tiêu hao} {mana|2 mana} khi {foe|đối phương} có ít nhất {foe|1 quái}.",
-      "{act|Chọn} {ally|người chơi} hoặc quái khác để {act|chịu đòn}, {foe|đối thủ} chọn quái {act|ra đòn}.",
-      "Tiếp tục: {foe|đối thủ} chọn quái {act|chịu đòn}, mình chọn {foe|kẻ ra đòn}. {act|Phản ứng} không tốn {mana|mana}.",
-    ],
-    notes: ["Quái tham gia không mất trạng thái có lợi và không tính là đã hành động."],
+  "Điều động": {
+    lines: ["Khi {atk|hàng chờ giao tranh} được phát động, {act|tiêu hao} {mana|1 mana}, để {act|hoán đổi vị trí} của ta với {ally|1 đồng minh} bất kỳ {place|trên sân}."],
   },
 });
 Object.assign(TAGGED_EXTRA_SPELLS, {

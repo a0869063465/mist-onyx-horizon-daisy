@@ -1491,6 +1491,7 @@ export const PENDING_NOTES: string[] = [
   "Màn kết thúc trận không còn nút Sao chép lịch sử trận. Nút này vẫn có trong menu giữa trận.",
   "Ở chế độ Vs Máy, máy học theo cách bạn chơi: những nước và chuỗi nước bạn hay dùng trong các ván trước (ví dụ triệu hồi Robot mini, gọi Long thần hoàn rồi Lắp ghép) sẽ được máy ưu tiên khi nó có đủ lá. Máy cũng đã biết dùng Lắp ghép.",
   "Thêm quái dung hợp mới Chiến binh nam châm Valkyrion (7 sao): ghép từ Chiến binh nam châm Alpha, Beta và Gramma. Mỗi khi có quái thú đổi vị trí, nó mạnh thêm và hồi máu; chặn đòn thì phản phòng ngự thành sát thương phép, có xuyên chặn, dùng Hút và đẩy để đổi hàng hoặc đẩy quái địch về tay, và tự tách lại thành 3 nam châm khi còn dưới 4 máu.",
+  "Hiệp sĩ huyền bí đổi thành Hiệp sĩ át chủ bài (7 sao, 0 mana, công 4, thủ 3, thủ phép 3, máu 7). Kiếm: mỗi lần ra đòn, công thành sát thương chuẩn và cộng thêm 3 sát thương vật lý, 3 sát thương phép. Khiên: mỗi lượt tự tạo lá chắn trước đòn mạnh, hoặc khiên phép trước hiệu ứng bất lợi. Điều động: tốn 1 mana, đổi chỗ với 1 đồng minh trên sân khi quái thú của bạn bị tấn công.",
 ];
 
 function remarkOf(notes: string[]) {

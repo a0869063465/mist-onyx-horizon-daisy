@@ -15,6 +15,9 @@ import {
   confirmSwap,
   canDispatch,
   dispatchKnight,
+  canAceDispatch,
+  aceDispatch,
+  aceDispatchTargets,
   chaosOffers,
   chaosEarly,
   chaosEarlyReady,
@@ -207,7 +210,8 @@ export function runAct(state: Duel, act: Act): Duel {
     }
     case "dispatch": {
       // Điều động (Hiệp sĩ hộ vệ): trả mana, rồi đổi quái bị nhắm với quái/lá dự bị đã chọn trong cùng một nước.
-      const cast = dispatchKnight(state, act[1]);
+      // Hiệp sĩ át chủ bài: tự đổi chỗ với 1 đồng minh trên sân ("f:<uid>").
+      const cast = canAceDispatch(state, act[1]) ? aceDispatch(state, act[1]) : dispatchKnight(state, act[1]);
       return cast.swap?.locked ? confirmSwap(cast, cast.swap.locked, act[2]) : cast;
     }
     case "rite":
@@ -949,6 +953,7 @@ function answerMoves(state: Duel): Move[] {
       const locked = dispatchKnight(state, mon.uid).swap?.locked;
       if (locked) for (const token of swapRows(me).filter((t) => t !== locked)) tryMove(list, state, ["dispatch", mon.uid, token]);
     }
+    if (canAceDispatch(state, mon.uid)) for (const ally of aceDispatchTargets(state, mon.uid)) tryMove(list, state, ["dispatch", mon.uid, `f:${ally}`]);
   }
   spellMoves(state, list);
   fieldMoves(state, list);

@@ -101,6 +101,8 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "robot-mini": ["{act|Lấy} 1 quái trong bộ bài của bạn lên tay", "Nếu chọn Long thần hoàn thì hồi 1 mana và thêm 1 mana mộ", "{act|Lắp ghép} với Long thần hoàn để {act|cường hoá} cho nó"],
   "te-giac-be-con": ["{act|Tiến hoá} sau khi ra đòn đủ"],
   // Slime hồi sinh 08/12: Claude viết, CHỜ chủ game duyệt.
+  // Hiệp sĩ át chủ bài: Claude viết, CHỜ chủ game duyệt (17/12).
+  "hiep-si-huyen-bi": ["Ra đòn: công thành sát thương chuẩn, thêm 3 sát thương vật lý và 3 sát thương phép", "Mỗi lượt tự {act|tạo} lá chắn trước đòn mạnh, hoặc khiên phép trước hiệu ứng bất lợi", "{act|Đổi chỗ} với 1 đồng minh trên sân khi quái thú của bạn bị tấn công"],
   "chimera": ["Khi tấn công, phòng ngự về 0: 1/2 thủ thành sát thương vật lý, 1/2 thủ phép thành sát thương phép, công hiện có thành sát thương chuẩn", "Bị đánh thì phần phòng ngự chặn được {act|chuyển} thành công cho đòn đánh kế", "{act|Chết} chưa kịp đánh thì ra đòn cuối lên quái địch mạnh nhất", "Không trả đòn, chỉ ra đòn khi tự tấn công"],
   "berfomet": ["Bị đánh thì phần phòng ngự chặn được {act|chuyển} thành công cho đòn đánh kế", "{act|Chết} chưa kịp đánh thì ra đòn cuối lên quái địch mạnh nhất", "Không trả đòn, chỉ ra đòn khi tự tấn công"],
   // Nữ Phù Thuỷ Bóng Đêm: chủ game ĐÃ DUYỆT 15/12.

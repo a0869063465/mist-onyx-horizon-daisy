@@ -61,7 +61,7 @@ export const DISARM_PASSIVES: Record<string, { status: DisarmStatus; note?: stri
   "dong-ho-mong-manh": { status: "chan", note: "Tiktok" },
   "thien-than-be-nho": { status: "chan", note: "Tinh linh bé nhỏ" },
   "hiep-si-ho-ve": { status: "chan", note: "Kiếm hộ vệ, Lời chúc (gỡ oath), Học tập (vua/hậu bị giải giới thì không dạy)" },
-  "hiep-si-huyen-bi": { status: "chan", note: "Phòng ngự, Khiên toàn năng (gỡ veil)" },
+  "hiep-si-huyen-bi": { status: "chan", note: "Kiếm (đòn ba phần), Khiên (tự tạo lá chắn/khiên phép); Điều động vẫn dùng (numb chặn)" },
   "my-dieu-nhan": { status: "chan", note: "Giáp và Vuốt, Roi điện" },
   "nu-chua-dieu-nhan": { status: "chan", note: "Giáp và Vuốt, Roi điện" },
   "the-than-cua-shien": { status: "chan", note: "Thế thân trên sân" },

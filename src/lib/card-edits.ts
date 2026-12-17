@@ -316,6 +316,7 @@ const STALE_SKILLS: Array<[string, string]> = [
   ["khung-long-vay-kiem", "giảm 1 thủ và 1 thủ phép"],
   ["kiem-si-lua-thieng", "4 sát thương phép và 3 sát thương chuẩn"],
   ["hiep-si-huyen-bi", "Ghi 100% sát thương khiên nuốt"],
+  ["hiep-si-huyen-bi", "Khiên toàn năng"],
   ["chien-si-gam-nham", "thêm 3 máu tối đa"],
   ["ga-he-dang-so", "gây 5 sát thương, cứ thêm"],
   ["rong-ac-ma", "Gây 6 sát thương chuẩn lên 1 mục tiêu"],

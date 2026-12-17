@@ -1210,14 +1210,14 @@ export const FORMS: MonsterCard[] = [
   },
   {
     "id": "hiep-si-huyen-bi",
-    "name": "Hiệp sĩ huyền bí",
-    "stars": 8,
+    "name": "Hiệp sĩ át chủ bài",
+    "stars": 7,
     "gems": 0,
-    "skill": "__**Khiên toàn năng**__:\nLuôn có lá chắn vật lý và lá chắn phép vĩnh viễn. và có 2 máu ảo trước mọi đòn sát thương.\n\n__**Kiếm toàn năng**__:\n__**Tấn công**__: tiêu hao 1 mana. Mỗi đòn đánh thường chủ động chém 2 phát cùng một mục tiêu. Nhát 2 +5 công. \n\n__**Phòng ngự**__: tiêu hao 1 mana, đỡ đòn cho đồng minh hoặc người chơi. Phản lại 60% sát thương khiên nuốt cho lần lá chắn bị vỡ kế tiếp. \n\nKhi chủ động làm vỡ khiên trong giao tranh, phản sát thương đã tích luỹ vào kẻ đối đầu. Khiên bị vỡ đó sẽ hồi ở cuối lượt.\n\n__**Đàm phán**__: tiêu hao 2 mana khi đối phương có ít nhất 1 quái.\n\n- Chọn người chơi hoặc quái khác để chịu đòn, đối thủ chọn quái ra đòn.\n- Tiếp tục: đối thủ chọn quái chịu đòn, mình chọn kẻ ra đòn. Phản ứng không tốn mana. (Quái tham gia không mất trạng thái có lợi và không tính là đã hành động.)",
-    "atk": 2,
+    "skill": "__**Kiếm**__:\nCông hiện tại là sát thương chuẩn, ngay trước khi ra đòn +3 dame vật lý, +3 dame phép vào đòn đánh.\n\n__**Khiên**__:\nTa sẽ tạo lá chắn ngay trước khi đòn đánh đầu tiên trong lượt có hơn 2 sát thương chuẩn hoặc hơn 5 sát thương phép hoặc vật lý nhắm vào ta.\nTa sẽ tạo khiên phép ngay trước khi hiệu ứng bất lợi đầu tiên trong lượt nhắm vào ta.\nLưu ý: 2 khiên này là riêng biệt, và chỉ được phép kích hoạt 1 loại mỗi lượt.\n\n__**Điều động**__:\nKhi hàng chờ giao tranh được phát động, tiêu hao 1 mana, để hoán đổi vị trí của ta với 1 đồng minh bất kỳ trên sân.",
+    "atk": 4,
     "def": 3,
     "mdef": 3,
-    "hp": 3,
+    "hp": 7,
     "art": "hiep-si-huyen-bi"
   },
   {

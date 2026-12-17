@@ -191,6 +191,15 @@ function lines(at: SkillAt): string[] {
       return name === "Hút và đẩy"
         ? ["Đổi 1 quái thú địch sang hàng còn lại", "Hoặc đẩy nó về tay đối thủ, giữ nguyên trạng thái và máu hiện tại"]
         : [];
+    // Hiệp sĩ át chủ bài: Claude viết, CHỜ chủ game duyệt (17/12).
+    case "hiep-si-huyen-bi":
+      return name === "Kiếm"
+        ? ["Mỗi lần ra đòn, công hiện tại thành sát thương chuẩn", "Và cộng thêm 3 sát thương vật lý, 3 sát thương phép vào đòn đó"]
+        : name === "Khiên"
+          ? ["Tạo lá chắn trước đòn đầu tiên trong lượt có hơn 2 sát thương chuẩn, hoặc hơn 5 sát thương vật lý hay phép nhắm vào ta", "Tạo khiên phép trước hiệu ứng bất lợi đầu tiên trong lượt nhắm vào ta", "Mỗi lượt chỉ tạo 1 trong 2 loại khiên"]
+          : name === "Điều động"
+            ? ["Khi quái thú của bạn bị tấn công, đổi chỗ ta với 1 đồng minh trên sân"]
+            : [];
     // Dòng tóm tắt Chimera: Claude viết, ĐÃ DUYỆT (16/12).
     case "chimera":
       return name === "Hỗn thú"
