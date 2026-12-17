@@ -17619,15 +17619,16 @@ function mageKin(cardId: string): boolean {
  * - Trong chuỗi: chờ (`hold.hexAtk`), chuỗi nổ mới khắc ấn và bắn (như Vó ngựa).
  */
 export const HEX_ATK_CARD = "hac-thuat-cong-kich";
+const HEX_ATK_NAME = "Hắc thuật công kích";
 /** Lá chỉ sống khi chủ còn Phù Thuỷ Áo Đen trên sân. */
 const MAGE_ONLY = new Set<string>([KNIFE_CARD, HEX_ATK_CARD]);
 
 /** Phù Thuỷ Áo Đen của `side` dùng được cho Hắc thuật công kích (theo mẫu `hoofRiders`). */
 export function hexAtkMages(state: Duel, side: Side): string[] {
   return state.players[side].field.flatMap((mon) =>
-    // Nhóm phù thuỷ áo đen có Quả cầu (chủ game 16/12): Phù Thuỷ Áo Đen (Quả cầu bóng tối), Nữ Phù Thuỷ Bóng Đêm (Quả cầu bóng
-    // đêm). Siêu ma đạo kiếm sĩ không có Quả cầu: CHỜ chủ game chốt nó dùng lá này thế nào.
-    mon && (mon.cardId === DARK_MAGE || mon.cardId === NIGHT_WITCH) && mon.hp > 0 && mon.abroad === undefined && (mon.path ?? 0) === 0 && !mon.dim && !mon.used && !barred(mon) && !mon.cage && mon.fuseRest == null && !disarmed(mon) ? [mon.uid] : [],
+    // Nhóm phù thuỷ áo đen (chủ game 16/12): Phù Thuỷ Áo Đen (Quả cầu bóng tối), Nữ Phù Thuỷ Bóng Đêm (Quả cầu bóng đêm).
+    // Siêu ma đạo kiếm sĩ (chủ game 17/12) không có Quả cầu: khắc ấn rồi đánh thường vào mục tiêu (`hexSwordStrike`).
+    mon && (mon.cardId === DARK_MAGE || mon.cardId === NIGHT_WITCH || (mon.cardId === MAGIC_SWORD && duoCanAttack(mon))) && mon.hp > 0 && mon.abroad === undefined && (mon.path ?? 0) === 0 && !mon.dim && !mon.used && !barred(mon) && !mon.cage && mon.fuseRest == null && !disarmed(mon) ? [mon.uid] : [],
   );
 }
 
@@ -17697,10 +17698,21 @@ function castHexAtk(state: Duel, side: Side, handIndex: number, targetUid: strin
     if (!lit.hold) return state;
     // Khắc ấn ngay lúc dùng lá để nội tại Hắc pháp sư (chạy sau phép) khắc lên quái khác; chuỗi nổ thì khắc lại nếu ấn đã mất.
     const marked = markUsed(runed(lit), side, mageUid);
-    return keep(note({ ...marked, hold: { ...marked.hold!, hexAtk: { side, target, uid: mageUid } } }, `Hắc thuật công kích: Phù Thuỷ Áo Đen nhắm ${name}.`, "spell"));
+    return keep(note({ ...marked, hold: { ...marked.hold!, hexAtk: { side, target, uid: mageUid } } }, `Hắc thuật công kích: ${cardOf(state.players[side].field.find((mon) => mon?.uid === mageUid)!).name} nhắm ${name}.`, "spell"));
   }
   const buried: Player = { ...dropped, spent: [...(dropped.spent ?? []), card.id] };
   const lit = pingStars(patch(state, side, buried), side, before, buried.stars);
+  const sword = state.players[side].field.find((mon) => mon?.uid === mageUid)?.cardId === MAGIC_SWORD;
+  if (sword) {
+    // Siêu ma đạo kiếm sĩ (chủ game 17/12): khắc ấn rồi đánh thường ngay (siêu tốc nổ ngay), là 1 hành động của nó.
+    const stamped = face ? lit : note(runed(lit), `Hắc thuật công kích khắc ấn chú lên ${name}.`, "spell");
+    const struck = hexSwordStrike(stamped, side, mageUid, target);
+    if (struck.winner !== null) return struck;
+    if (!face) runeSpare = target;
+    const you = struck.players[side];
+    const field = you.field.map((mon) => (mon?.uid === mageUid ? { ...mon, dim: true } : mon)) as Player["field"];
+    return markUsed(patch(struck, side, { ...you, field }), side, mageUid);
+  }
   // Lượt chính: khắc ấn ngay, rồi Quả cầu của phù thuỷ vào chuỗi như skill thường (không qua cổng vòng tấn công).
   const stamped = face ? note(lit, "Hắc thuật công kích: Phù Thuỷ Áo Đen nhắm người chơi.", "spell") : note(runed(lit), `Hắc thuật công kích khắc ấn chú lên ${name}.`, "spell");
   const declared = declareSkillCore(stamped, mageUid, face ? null : target, 0);
@@ -17708,6 +17720,33 @@ function castHexAtk(state: Duel, side: Side, handIndex: number, targetUid: strin
   if (!aimed) return note(state, declared.live && declared.live !== stamped.live ? declared.live : "Phù Thuỷ Áo Đen không dùng được Quả cầu bóng tối.");
   // Không gọi `traceSkill` ở đây: vòng `traced` lồng sẽ cho Hắc pháp sư tạo lá trước khi phép được ghi là đã dùng.
   return markUsed(declared, side, mageUid);
+}
+
+/**
+ * Siêu ma đạo kiếm sĩ ra đòn Hắc thuật công kích (chủ game 17/12): đánh thường lên `target` như Tấn công thần tốc (không ai chặn,
+ * mục tiêu không đánh trả), có Kiếm sĩ (hồi 4 máu, +6 công), đòn đánh phép bóng tối kích ấn vừa khắc. Học trò bắt chước như đánh thường.
+ */
+function hexSwordStrike(state: Duel, side: Side, uid: string, target: string): Duel {
+  if (target !== "face") return duoStrike(state, side, { uid, act: "atk" }, target, HEX_ATK_NAME);
+  const foe = (1 - side) as Side;
+  const you = state.players[side];
+  const them = state.players[foe];
+  const mon = you.field.find((unit) => unit?.uid === uid && unit.hp > 0) ?? null;
+  if (!mon || mon.abroad !== undefined) return note(state, `${HEX_ATK_NAME}: quái đồng minh không còn trên sân.`, "info");
+  if (them.hp <= 0) return state;
+  const drawn = slayerOn(mon) ? drawSword(mon, null) : null;
+  const striker = drawn?.mon ?? mon;
+  const dealt = Math.max(0, liveAtk(striker));
+  const magic = spellAtk(striker);
+  const swung = sheathe(swordStrike(striker, dealt), drawn?.atk ?? 0);
+  const field = you.field.map((unit) => (unit?.uid === mon.uid ? swung : unit)) as Player["field"];
+  const hit = patch(patch(state, side, { ...you, field }), foe, { ...them, hp: them.hp - dealt });
+  const healed = swung.hp - mon.hp;
+  const struck = note(hit, `${HEX_ATK_NAME}: ${cardOf(mon).name} đánh thường vào người chơi, gây ${dealt} ${magic ? "sát thương phép" : "sát thương"}.`, "hit");
+  const mends = healed > 0 ? { mends: [...(struck.mends ?? []), { uid: mon.uid, n: healed }] } : {};
+  const done = swordEcho(state, checkWinner({ ...struck, ...mends }), mon.uid, null);
+  const marked = traced(state, done, { kind: "attack-face", actor: side, ok: true, cardId: mon.cardId, target: { kind: "face" }, end: null });
+  return marked.winner !== null ? { ...marked, step: "over", hold: null } : marked;
 }
 
 /** Hắc thuật công kích nổ trong chuỗi: khắc ấn, phù thuỷ bắn Quả cầu bóng tối (không trả mana skill), rồi chuỗi đi tiếp. */
@@ -17722,6 +17761,8 @@ function hexAtkLand(state: Duel): Duel {
   const victim = face ? null : base.players[foe].field.find((mon) => mon?.uid === job.target && mon.hp > 0) ?? null;
   const struck = !mage || (!face && !victim)
     ? note(base, "Hắc thuật công kích không còn mục tiêu.", "spell")
+    : mage.cardId === MAGIC_SWORD
+      ? hexSwordStrike(face ? base : hexRune(base, foe, job.target), job.side, mage.uid, job.target)
     : mage.cardId === NIGHT_WITCH
       ? (nightShot(face ? base : hexRune(base, foe, job.target), job.side, mage, face ? null : job.target)?.state ?? note(base, "Hắc thuật công kích không còn mục tiêu.", "spell"))
       : face
@@ -19458,21 +19499,26 @@ function duoStrikeBody(state: Duel, side: Side, pick: DuoPick, target: string, l
   if (pick.act === "atk") {
     if (!duoCanAttack(mon)) return note(state, `${label}: ${cardOf(mon).name} không đánh thường được.`, "info");
     const field = state.players[victimSide].field;
+    // Rút kiếm / Kiếm sĩ (chủ game 15-16/12, "mọi lần ra đòn"): Song sát, Tấn công thần tốc, Hắc thuật công kích đánh thường cũng
+    // là ra đòn, hồi máu + công chỉ cho đòn này. Mục tiêu không đánh trả nên không có cướp lượt.
+    const drawn = slayerOn(mon) ? drawSword(mon, victim) : null;
+    const striker = drawn?.mon ?? mon;
     // Thương xuyên phá (Gaia, chủ game 08/12): bỏ hết THỦ (không thủ phép) của mục tiêu trong đòn này, cộng vào công.
     const lance = mon.cardId === GAIA && !numb(mon);
     const pierce = lance ? Math.max(0, liveDef(victim, field)) : 0;
-    const raw = liveAtk(mon) + pierce;
-    const magic = spellAtk(mon);
+    const raw = liveAtk(striker) + pierce;
+    const magic = spellAtk(striker);
     if (lance) piercedUids.add(victim.uid);
     let dealt: { mon: FieldMon; lost: number };
     try {
-      dealt = dealtTo(victim, () => (magic ? damageSpell(victim, raw, field) : takePhysical(victim, raw, field).mon));
+      // Đòn đánh phép của nguồn bóng tối (Siêu ma đạo kiếm sĩ) kích ấn chú như đòn đánh thường.
+      dealt = dealtTo(victim, () => (magic ? damageSpell(victim, raw, field, null, darkSource(striker)) : takePhysical(victim, raw, field).mon));
     } finally {
       piercedUids.delete(victim.uid);
     }
     const { mon: hit, lost } = dealt;
     // Kiếm tiên: Song sát / Tấn công thần tốc đánh thường cũng là ra đòn.
-    let swung = swordStrike(mon, lost);
+    let swung = sheathe(swordStrike(striker, lost), drawn?.atk ?? 0);
     let mended = 0;
     if (mon.cardId === GAIA) {
       // Công cộng thêm (thủ bỏ, công giữ từ đòn hạ địch trước) mất sau đòn; Vó ngựa huỷ diệt đọc `gaiaBlow` để giữ lại khi hạ địch.
@@ -19490,7 +19536,9 @@ function duoStrikeBody(state: Duel, side: Side, pick: DuoPick, target: string, l
       "hit",
     );
     const mends = mended > 0 ? { mends: [...(struck.mends ?? []), { uid: mon.uid, n: mended }] } : {};
-    return traced(state, checkWinner({ ...struck, ...mends }), { kind: "attack-monster", actor: side, ok: true, cardId: mon.cardId, target: monsterTarget(state, victim.uid), end: null });
+    // Học trò bắt chước đòn đánh thường của Siêu ma đạo kiếm sĩ (chủ game 16/12).
+    const echoed = victimSide === foe ? swordEcho(state, checkWinner({ ...struck, ...mends }), mon.uid, victim.uid) : checkWinner({ ...struck, ...mends });
+    return traced(state, echoed, { kind: "attack-monster", actor: side, ok: true, cardId: mon.cardId, target: monsterTarget(state, victim.uid), end: null });
   }
   const index = pick.act;
   if (victimSide === side) return state;
@@ -23419,12 +23467,13 @@ export function answerMage(state: Duel, cardId: string | null): Duel {
   if (!ask) return state;
   const pick = cardId && ask.picks.includes(cardId) ? cardId : ask.picks[Math.floor(Math.random() * ask.picks.length)];
   const player = state.players[ask.side];
-  if (!pick || !mageLive(player).length) return { ...state, mageAsk: null };
+  // Việc trước bảng lẽ ra nhường lượt (dùng phép ở lượt chính…) thì chọn xong mới nhường (`payYield`).
+  if (!pick || !mageLive(player).length) return payYield({ ...state, mageAsk: null });
   const ids = [...mageHeld(player), pick];
   const you: Player = { ...player, hand: [...player.hand, pick], tolls: [...handTolls(player), false], mageHand: { ids, left: player.mageHand?.left ?? MAGE_TURNS }, forged: (player.forged ?? 0) + (ask.forge ? 1 : 0) };
   const left = ask.left - 1;
   const next = patch({ ...state, mageAsk: left > 0 && ids.length < MAGE_HAND ? { ...ask, picks: magePicks(player), left } : null }, ask.side, you);
-  return note(next, `Hắc pháp sư: ${sideName(ask.side)} lấy 1 lá phép hắc thuật lên tay.`, "heal");
+  return payYield(note(next, `Hắc pháp sư: ${sideName(ask.side)} lấy 1 lá phép hắc thuật lên tay.`, "heal"));
 }
 
 function runePower(mon: FieldMon): number[] {
@@ -23432,10 +23481,16 @@ function runePower(mon: FieldMon): number[] {
   return [stars + mon.def + mon.mdef + mon.atk + mon.hp, stars, mon.atk, mon.hp];
 }
 
+/**
+ * Mục tiêu Hắc thuật công kích của Siêu ma đạo kiếm sĩ vừa bị đánh (ấn đã nổ ngay): nội tại Hắc pháp sư chạy sau phép phải khắc
+ * lên quái địch KHÁC mục tiêu này (chủ game 12/12). Đặt trong `castHexAtk`, `settleMage` xoá sau khi đọc.
+ */
+let runeSpare: string | null = null;
+
 /** Khắc 1 ấn chú lên quái mạnh nhất phe địch chưa có ấn. */
 function stampRune(state: Duel, foe: Side): Duel {
   const them = state.players[foe];
-  const open = them.field.filter((mon): mon is FieldMon => Boolean(mon && mon.hp > 0 && mon.cardId !== "mu" && !mon.rune));
+  const open = them.field.filter((mon): mon is FieldMon => Boolean(mon && mon.hp > 0 && mon.cardId !== "mu" && !mon.rune && mon.uid !== runeSpare));
   if (!open.length) return state;
   const ranked = [...open].sort((a, b) => {
     const pa = runePower(a);
@@ -23455,6 +23510,7 @@ function settleMage(before: Duel, event: TraceEvent, state: Duel): Duel {
     const mages = mageLive(before.players[side]).length ? mageLive(next.players[side]) : [];
     for (let i = 0; i < mages.length; i += 1) next = mageStamp(next, side, mages[i]!.uid);
   }
+  runeSpare = null;
   for (const side of [0, 1] as const) next = mageFill(next, side);
   return next;
 }

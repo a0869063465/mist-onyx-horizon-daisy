@@ -1491,6 +1491,8 @@ export const PENDING_NOTES: string[] = [
   "Màn kết thúc trận không còn nút Sao chép lịch sử trận. Nút này vẫn có trong menu giữa trận.",
   "Ở chế độ Vs Máy, máy học theo cách bạn chơi: những nước và chuỗi nước bạn hay dùng trong các ván trước (ví dụ triệu hồi Robot mini, gọi Long thần hoàn rồi Lắp ghép) sẽ được máy ưu tiên khi nó có đủ lá. Máy cũng đã biết dùng Lắp ghép.",
   "Thêm quái dung hợp mới Siêu ma đạo kiếm sĩ (7 sao): ghép từ Phù Thuỷ Áo Đen và Kiếm sĩ diệt rồng, mang Đâm xuyên và Đòn đánh phép. Trước khi ra đòn nó hồi 4 máu và +6 công, mỗi 2 lượt chọn lá phép hắc thuật và khắc ấn chú lên kẻ địch mạnh nhất, và có thể cướp lượt trả đòn trước với mọi mục tiêu.",
+  "Siêu ma đạo kiếm sĩ: Trả đòn của nó là sát thương phép bóng tối nên kích ấn chú. Nó dùng được Sóng ma pháp lan tỏa, sát thương bằng 50% công sau khi Kiếm sĩ tăng công, và Hắc thuật công kích: khắc ấn chú lên 1 kẻ địch rồi đánh thường vào đúng mục tiêu đó, mục tiêu không đánh trả. Nữ Phù Thuỷ Bóng Đêm cũng dùng được Hắc thuật công kích, bắn bằng Quả cầu bóng đêm.",
+  "Kiếm sĩ diệt rồng và Siêu ma đạo kiếm sĩ giờ cũng hồi máu và tăng công khi ra đòn bằng Song sát hoặc Tấn công thần tốc.",
 ];
 
 function remarkOf(notes: string[]) {

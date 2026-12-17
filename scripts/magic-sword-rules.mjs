@@ -196,6 +196,57 @@ test("Hắc thuật công kích: Nữ Phù Thuỷ Bóng Đêm chọn được, b
   assert.equal(find(s, "f").hp, 20 - 5, "3 x 160% = 5: " + s.live);
 });
 
+const hexHand = (s, orb = 5) => ({ ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, hand: ["hac-thuat-cong-kich"], tolls: [false], orb } : p)) });
+
+test("Hắc thuật công kích: kiếm sĩ khắc ấn rồi đánh thường (Kiếm sĩ, kích ấn 13), mục tiêu không đánh trả, nó đã hành động", () => {
+  let s = hexHand(board([at(0, mon("k", SWORD, 0, { hp: 2 }))], [at(0, tough("f", 0, 30, { atk: 5 }))]));
+  assert.deepEqual(D.hexAtkMages(s, 0), ["k"]);
+  s = close(settle(D.castSpell(s, 0, "f", false, "k")));
+  assert.equal(find(s, "f").hp, 30 - 13, "8 x 160% = 13: " + s.live);
+  assert.ok(!find(s, "f").rune, "ấn đã nổ");
+  assert.equal(s.counterAsk ?? null, null, "không hỏi Trả đòn");
+  const k = find(s, "k");
+  assert.equal(k.hp, 6, "hồi 4, không bị đánh trả");
+  assert.equal(k.atk, 2, "công về 2");
+  assert.ok(k.dim || k.used, "đã hành động");
+  assert.match(s.log.join(" "), /Kiếm sĩ: Siêu ma đạo kiếm sĩ hồi 4 máu, \+6 công/);
+  assert.equal(s.turn, 1, "nhường lượt");
+});
+
+test("Hắc thuật công kích của kiếm sĩ: nội tại Hắc pháp sư khắc lên quái địch khác mục tiêu", () => {
+  let s = hexHand(board([at(0, mon("k", SWORD, 0))], [at(0, tough("f", 0, 30, { atk: 9 })), at(1, tough("g", 1, 30))]));
+  s = close(settle(D.castSpell(s, 0, "f", false, "k")));
+  assert.ok(!find(s, "f").rune, "mục tiêu không bị khắc lại");
+  assert.ok(find(s, "g").rune, "nội tại khắc g: " + s.live);
+});
+
+test("Hắc thuật công kích: kiếm sĩ đã hành động thì không chọn được", () => {
+  const s = hexHand(board([at(0, mon("k", SWORD, 0, { dim: true }))], [at(0, tough("f", 0, 30))]));
+  assert.deepEqual(D.hexAtkMages(s, 0), []);
+});
+
+test("Hắc thuật công kích: kiếm sĩ nhắm người chơi thì đánh thường vào người (8), không khắc ấn", () => {
+  let s = hexHand(board([at(0, mon("k", SWORD, 0))], [at(0, tough("f", 0, 30))]));
+  const hp = s.players[1].hp;
+  s = close(settle(D.castSpell(s, 0, "face", false, "k")));
+  assert.equal(s.players[1].hp, hp - 8, s.live);
+  assert.ok(!/khắc ấn chú lên/.test(s.log.join(" ")), "lá không khắc ấn khi nhắm người chơi");
+});
+
+test("Hắc thuật công kích: Học trò khắc thêm ấn và bắn theo đòn đánh của kiếm sĩ (mục tiêu có ấn → quái có ấn còn lại)", () => {
+  let s = hexHand(board([at(0, mon("k", SWORD, 0)), at(1, mon("w", WITCH, 1))], [at(0, tough("a", 0, 30, { atk: 9 })), at(1, tough("b", 1, 30, { atk: 3 }))]));
+  s = close(settle(D.castSpell(s, 0, "a", false, "k")));
+  assert.equal(find(s, "a").hp, 30 - 13, s.live);
+  assert.equal(s.nightEcho?.shots?.[0]?.aim, "b", "Học trò bắn b: " + JSON.stringify(s.nightEcho));
+  assert.equal(find(s, "b").hp, 30 - 5, "Quả cầu bóng đêm 3 x 160% = 5");
+});
+
+test("Tấn công thần tốc / Song sát dùng chung đòn: kiếm sĩ ra đòn cũng có Kiếm sĩ (không còn đánh bằng 2 công)", () => {
+  let s = hexHand(board([at(0, mon("k", SWORD, 0))], [at(0, tough("f", 0, 30))]));
+  s = close(settle(D.castSpell(s, 0, "f", false, "k")));
+  assert.ok(30 - find(s, "f").hp >= 8);
+});
+
 await server.close();
 console.log(failed ? `${failed} FAIL` : "ALL PASS");
 process.exit(failed ? 1 : 0);

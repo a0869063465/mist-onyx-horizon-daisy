@@ -503,7 +503,7 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "hoi-sinh-quai-thu":
         return ["Hồi sinh quái thú đã chết của cả 2 phe", "Lao ra chặn đòn đánh, ở lại 2 lượt (phép chậm: 3 lượt)"];
       case "hac-thuat-cong-kich":
-        return ["Khắc ấn chú lên 1 quái thú địch", "Và dùng Quả cầu bóng tối của 1 Phù Thuỷ Áo Đen lên đúng quái thú đó"]; // Claude viết 12/12, chờ duyệt
+        return ["Khắc ấn chú lên 1 quái thú địch", "Và 1 phù thuỷ áo đen đồng minh bắn quả cầu của mình lên đúng quái thú đó", "Siêu ma đạo kiếm sĩ thì đánh thường lên quái thú đó, quái thú đó không đánh trả"]; // Claude viết 12/12, sửa 17/12, chờ duyệt
       case "linh-the":
         // Chủ game đã duyệt 08/12.
         return ["Dùng linh hồn của 1 quái thú đồng minh", "Gây 5 sát thương chuẩn lên 1 quái thú địch"];
