@@ -1841,6 +1841,13 @@ export const SPELLS: SpellCard[] = [
     "picture": "spell:trai-tim-thien-su"
   },
   {
+    "id": "lien-ket-suc-manh",
+    "name": "Liên kết sức mạnh",
+    "gems": 0,
+    "effect": "Chọn 1 đồng minh có nhóm liên kết trên sân, lấy lên tay 1 lá khác trong nhóm liên kết đó từ trong bộ bài.",
+    "picture": "spell:lien-ket-suc-manh"
+  },
+  {
     "id": "guong-ky-uc",
     "name": "Gương ký ức",
     "gems": 0,

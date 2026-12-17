@@ -1503,7 +1503,8 @@ export const PENDING_NOTES: string[] = [
   "Siêu ma đạo kiếm sĩ: Trả đòn của nó là sát thương phép bóng tối nên kích ấn chú. Nó dùng được Sóng ma pháp lan tỏa, sát thương bằng 50% công sau khi Kiếm sĩ tăng công, và Hắc thuật công kích: khắc ấn chú lên 1 kẻ địch rồi đánh thường vào đúng mục tiêu đó, mục tiêu không đánh trả. Nữ Phù Thuỷ Bóng Đêm cũng dùng được Hắc thuật công kích, bắn bằng Quả cầu bóng đêm.",
   "Kiếm sĩ diệt rồng và Siêu ma đạo kiếm sĩ giờ cũng hồi máu và tăng công khi ra đòn bằng Song sát hoặc Tấn công thần tốc.",
   "Ở chế độ Vs Máy, máy đã biết dùng Hoán vị từ trường của Chiến binh nam châm Valkyrion: đẩy tối đa 2 quái của bạn về tay hoặc đổi hàng.",
-  "Keyword: chỉ còn hiện các keyword có luật riêng (Bọc thép, Khổng lồ, Siêu tốc, Nanh vuốt, Khoá 1, Luồn lách 2, Đòn đánh phép, Đâm xuyên, Hộ vệ, Tháo vát, Đá tảng, Trang bị). Bấm icon keyword trên bảng quái để xem tên và mô tả. Hiệp sĩ hộ vệ không còn bị giới hạn chỉ đứng hàng trước.",
+  "Keyword: chỉ còn hiện các keyword có luật riêng (Bọc thép, Khổng lồ, Đột kích, Nanh vuốt, Khoá 1, Luồn lách 2, Đòn đánh phép, Đâm xuyên, Hộ vệ, Tháo vát, Đá tảng). Siêu tốc đổi tên thành Đột kích. Bấm icon keyword trên bảng quái để xem tên và mô tả. Hiệp sĩ hộ vệ không còn bị giới hạn chỉ đứng hàng trước.",
+  "Lá phép mới Liên kết sức mạnh (0 mana): chọn 1 đồng minh có nhóm liên kết trên sân, lấy 1 lá khác trong nhóm đó từ bộ bài lên tay.",
 ];
 
 function remarkOf(notes: string[]) {
