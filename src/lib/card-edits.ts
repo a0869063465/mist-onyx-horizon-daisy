@@ -73,7 +73,8 @@ export const MONSTER_CHIPS: Record<string, ChipDef[]> = {
     { key: "tutor", label: "Hắc thuật sư tập sự", tone: "y" },
   ],
   "chien-binh-nam-cham-alpha": [{ key: "push", label: "Đẩy", tone: "y" }],
-  "chien-binh-nam-cham-gramma": [{ key: "kick", label: "Kích điện", tone: "y" }],
+  "chien-binh-nam-cham-gramma": [{ key: "pull", label: "Hút", tone: "y" }],
+  "chien-binh-nam-cham-beta": [{ key: "kick", label: "Kích điện", tone: "y" }],
   "rua-may-ban-da": [
     { key: "shell", label: "Pháo kích", tone: "y" },
     { key: "rock", label: "Vo đá", tone: "y" },
@@ -210,6 +211,10 @@ function write(store: Store) {
 }
 
 const STALE_SKILLS: Array<[string, string]> = [
+  // Bộ nam châm làm lại (16/12): Đẩy xuống mộ, Tích trữ điện, Hút, Kích điện sang Beta.
+  ["chien-binh-nam-cham-alpha", "__**Hút**__\nKhi ta được triệu hồi, chọn 1 chiến binh nam châm khác loại.\nỞ bộ hoặc mộ thì đưa lên tay.\nỞ tay thì triệu hồi xuống sân.\n\n__**Đẩy**__\nChọn 1 chiến binh nam châm khác loại.\nỞ sân thì về tay.\nỞ tay hoặc trong bộ thì xuống mộ.\n\n__**Điện lưu**__\nMỗi loại chiến binh nam châm được triệu hồi cho 1 stack. Lúc lao ra chặn, mỗi stack cho +1 thủ và +1 thủ phép, phần phòng ngự dư so với sát thương của đòn đó nhân đôi thành sát thương lên kẻ tấn công, rồi mất hết stack."],
+  ["chien-binh-nam-cham-beta", "__**Đẩy**__\nKhi ta được triệu hồi, chọn 1 chiến binh nam châm khác loại.\nỞ sân thì về tay.\nỞ tay hoặc trong bộ thì xuống mộ.\n\n__**Tích trữ điện**__\nKhi ta rời sân, chọn Alpha hoặc Gramma, tạo 1 lá đó vào bộ bài. Lá được tạo cũng có Tích trữ điện.\n\n__**Điện lưu**__\nMỗi loại chiến binh nam châm được triệu hồi cho 1 stack. Lúc lao lên tấn công, mỗi stack cho +1 công, mất hết stack sau khi ra đòn."],
+  ["chien-binh-nam-cham-gramma", "__**Đảo cực**__\nKhi ta được triệu hồi, chọn Hút hoặc Đẩy, dùng lên 1 chiến binh nam châm khác loại.\n\n__**Kích điện**__\nChọn 1 chiến binh nam châm đồng minh khác loại trên sân, kích lại hiệu ứng Khi triệu hồi của nó.\n\n__**Điện lưu**__\nMỗi loại chiến binh nam châm được triệu hồi cho 1 stack. Lúc lao lên tấn công, mỗi stack cho +1 công, mất hết stack sau khi ra đòn.\n\nLưu ý: Hút và Đẩy giống Alpha."],
   // Chimera (16/12): Hỗn thú đổi thành 1/2 thủ vật lý, 1/2 thủ phép, công chuẩn.
   ["chimera", "__**Hỗn thú**__\nTa dùng tất cả điểm phòng ngự của mình cho đòn đánh kế tiếp.\n__Lưu ý:__ Phòng ngự về 0, 50% tổng điểm thủ và thủ phép cộng vào công."],
   // Berfomet (15/12): thêm dòng Lưu ý không trả đòn.

@@ -33,7 +33,7 @@ import { Medal } from "@/components/game/medal";
 import { OracleOrb } from "@/components/game/oracle-orb";
 import { HintCard } from "@/components/game/hint-card";
 import { countHint } from "@/lib/hints";
-import { HORN_SKILL, WALL_COVERS, wallGuard, pileStars, pactReady, pactSpells, signPact, truLanded, catapultDamage, WIND, answerFog, MAG_ALPHA, MAGNET_FIELD_NAME, magnetShown, magnetFieldReady, magnetFieldPicks, useMagnetField, fluxStacks, isMagnet, magnetPushReady, magnetKickTargets, magnetPicking, magnetChoices, answerMagnet, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks } from "@/lib/duel";
+import { HORN_SKILL, WALL_COVERS, wallGuard, pileStars, pactReady, pactSpells, signPact, truLanded, catapultDamage, WIND, answerFog, MAG_ALPHA, MAGNET_FIELD_NAME, magnetShown, magnetFieldReady, magnetFieldPicks, useMagnetField, fluxStacks, isMagnet, magnetPushReady, magnetPullReady, magnetKickTargets, magnetPicking, magnetChoices, answerMagnet, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks } from "@/lib/duel";
 
 /** Mana trong mộ cần cộng dồn để có đủ n sao (mốc 1, 3, 5, 7). */
 const starPrice = (n: number) => STAR_COST.slice(0, n).reduce((a, b) => a + b, 0);
@@ -339,6 +339,7 @@ import {
   answerUpkeep,
   upkeepCost,
   answerGemCap,
+  gemBlink,
   answerGemWarn,
   answerLegs,
   visibleStats,
@@ -2154,7 +2155,7 @@ function tideCost(index: 0 | 1) {
 }
 
 function allySkill(id: string) {
-  return id === "yeu-tinh-chuc-phuc" || id === "thien-than-be-nho" || id === "robot-mini" || id === "vua-suong-mu" || id === "chien-binh-nam-cham-gramma" || id === RA;
+  return id === "yeu-tinh-chuc-phuc" || id === "thien-than-be-nho" || id === "robot-mini" || id === "vua-suong-mu" || id === "chien-binh-nam-cham-beta" || id === RA;
 }
 
 function witchAllyMark(duel: Duel, casterUid: string, mon: FieldMon) {
@@ -3437,7 +3438,9 @@ function PlayPage() {
     const aiParley = Boolean(duel.parley && duel.step === "main" && parleyPicker(duel) === 1);
     // Harpie Lady (Giảo hoạt, tiến hoá): máy trả lời câu của nó; câu của người chơi thì máy chờ.
     const birdSide = duel.birdAsk ? (duel.birdAsk.side ?? (duel.players[1].field.some((mon) => mon?.uid === duel.birdAsk?.uid) ? 1 : 0)) : null;
-    const askSide = sanganPicking(duel)?.side ?? duel.trimAsk?.[0]?.side ?? duel.wileAsk?.[0]?.side ?? duel.dragonAsk?.[0]?.side ?? duel.rescueAsk?.[0]?.side ?? duel.hauntAsk?.[0]?.side ?? duel.hexAsk?.side ?? duel.tutorAsk?.side ?? duel.mageAsk?.side ?? (duel.tradeAsk && duel.tradeAsk.picks[viewer] == null ? viewer : null) ?? duel.fogAsk?.side ?? duel.magnetAsk?.[0]?.side ?? duel.borrowAsk?.side ?? birdSide ?? duel.rhinoAsk?.side ?? null;
+    // L3 (16/12): câu hỏi nam châm xếp hàng trong chuỗi (vd Giao kèo hy sinh nam châm lúc máy đang đánh) chỉ hiện khi chuỗi
+    // xong (`magnetPicking`); đọc thẳng `magnetAsk` thì máy chờ người chơi trả lời bảng chưa hiện: kẹt.
+    const askSide = sanganPicking(duel)?.side ?? duel.trimAsk?.[0]?.side ?? duel.wileAsk?.[0]?.side ?? duel.dragonAsk?.[0]?.side ?? duel.rescueAsk?.[0]?.side ?? duel.hauntAsk?.[0]?.side ?? duel.hexAsk?.side ?? duel.tutorAsk?.side ?? duel.mageAsk?.side ?? (duel.tradeAsk && duel.tradeAsk.picks[viewer] == null ? viewer : null) ?? duel.fogAsk?.side ?? magnetPicking(duel)?.side ?? duel.borrowAsk?.side ?? birdSide ?? duel.rhinoAsk?.side ?? null;
     if (askSide === 0) return;
     const aiAsk = askSide === 1;
     if (!aiResponds && !aiMain && !aiParley && !aiAsk) return;
@@ -7404,7 +7407,7 @@ function PlayPage() {
   function dockMiss(uid: string): boolean {
     if (!duel || aim?.kind !== "skill" || aim.index !== 1) return false;
     const caster = you.field.find((unit) => unit?.uid === aim.uid);
-    if (caster?.cardId === "chien-binh-nam-cham-gramma") return !magnetKickTargets(duel, viewer, aim.uid).includes(uid);
+    if (caster?.cardId === "chien-binh-nam-cham-beta") return !magnetKickTargets(duel, viewer, aim.uid).includes(uid);
     return caster?.cardId === "robot-mini" && !dockTargets(duel, aim.uid).includes(uid);
   }
 
@@ -10700,8 +10703,14 @@ function PlayPage() {
         const ask = magnetPicking(duel);
         if (!ask || !(ask.side === viewer || duel.mode === "net")) return null;
         const choices = magnetChoices(duel);
-        const skill = ask.kind === "store" ? "Tích trữ điện" : ask.kind === "push" ? "Đẩy" : ask.kind === "pull" ? "Hút" : ask.kind === "flip" ? "Điện lưu" : "Đảo cực";
-        const zoneName: Record<string, string> = { r: "trên tay", d: "trong bộ bài", g: "trong mộ", f: "trên sân", n: "mới vào bộ bài" };
+        const skill = ask.kind === "store" ? "Tích trữ điện" : ask.kind === "push" ? "Đẩy" : "Hút";
+        // Chữ lựa chọn rõ nguồn và đích (chủ game 16/12): mộ đỏ, sân vàng, tay xanh lá, bộ nâu cát.
+        const spot = (zone: string) => (zone === "g" ? "{blood|mộ}" : zone === "f" ? "{act|sân}" : zone === "r" ? "{ally|tay}" : "{place|bộ bài}");
+        const choiceText = (one: { verb: string; zone: string }) =>
+          one.verb === "store" ? "Tạo mới vào {place|bộ bài}"
+          : one.verb === "push" ? `Đẩy từ ${spot(one.zone)} xuống ${spot("g")}`
+          : one.zone === "r" ? `Hút từ ${spot("r")} xuống ${spot("f")}`
+          : `Hút từ ${spot(one.zone)} lên ${spot("r")}`;
         // Tích trữ điện (chủ game 16/12): ghi số lá loại đó đang có ở mộ, sân, tay và bộ bài của người chọn để dễ cân nhắc.
         const owner = duel.players[ask.side];
         const have = (id: string) => (owner.spent ?? []).filter((spent) => spent === id).length + owner.field.filter((unit) => unit?.cardId === id).length + owner.reserve.filter((held) => held.id === id).length + owner.monsterDeck.filter((held) => held.id === id).length;
@@ -10710,10 +10719,10 @@ function PlayPage() {
             key={`magnet:${duel.seq}:${ask.from}`}
             mine={ask.side === viewer}
             title={skill}
-            sub={ask.kind === "store" ? "Chọn Alpha hoặc Gramma, tạo 1 lá đó vào bộ bài" : "Chọn 1 chiến binh nam châm khác loại"}
+            sub={ask.kind === "store" ? "Chọn 1 loại chiến binh nam châm khác loại, tạo 1 lá đó vào bộ bài" : "Chọn 1 chiến binh nam châm khác loại"}
             cards={choices.flatMap((one): PickCard[] => {
               const card = monsterCard(one.id);
-              return card ? [{ key: one.code, face: <div className="mag-pick"><CardFace monster={card} hand /><small>{`${one.verb === "push" ? "Đẩy" : one.verb === "store" ? "Tạo" : "Hút"} ${zoneName[one.zone] ?? ""}`}</small>{one.zone === "n" ? <small>{`Hiện có ${have(one.id)}`}</small> : null}</div> }] : [];
+              return card ? [{ key: one.code, face: <div className="mag-pick"><CardFace monster={card} hand /><small><Painted text={choiceText(one)} /></small>{one.zone === "n" ? <small>{`Hiện có ${have(one.id)}`}</small> : null}</div> }] : [];
             })}
             note={(pick) => pickNote(choices.find((one) => one.code === pick)?.id ?? "")}
             // Chọn hàng chỉ cho lá Hút từ tay xuống sân (mã `pull|r|…`): bấm 1 hàng đề xuất, bấm 2 đổi hàng, bấm 3 bỏ chọn (như Thu hồi).
@@ -10940,7 +10949,7 @@ function PlayPage() {
               key={`mag-${side}`}
               type="button"
               className={`env-card is-magnet${ready ? " is-ready" : ""}`}
-              style={{ left: `${spot.x}%`, top: `${spot.y + (mine ? -1 : 1) * spot.height * 1.08}%`, width: `${spot.width}%`, height: `${spot.height}%` }}
+              style={{ left: `${spot.x - spot.width * 1.06}%`, top: `${spot.y}%`, width: `${spot.width}%`, height: `${spot.height}%` }}
               onClick={() => {
                 if (ready) {
                   const picks = magnetFieldPicks(duel, side);
@@ -11229,7 +11238,7 @@ function PlayPage() {
           const hpSide = key === "youHp" ? viewer : key === "foeHp" ? otherSide : null;
           const shift = ghost && hpSide !== null ? duel.players[hpSide].hp - ghost.base.players[hpSide].hp : 0;
           return (
-            <div key={key} data-tut={key} onClick={(key === "youGems" || key === "youStars") && !tutorial && !replay ? starGapHint : undefined} className={`mark${(key === "youGems" || key === "youStars") && !tutorial && !replay ? " is-tap" : ""}${orbKey ? " is-orb" : ""}${starLit ? " is-star" : ""}${gemUp && key === "youGems" ? " is-gemup" : ""}${key === "youGems" && !tutorial && !replay ? " has-gemarrow" : ""}${orbKey && sigilGlow !== null && ((sigilGlow === viewer && key === "youOrb") || (sigilGlow !== viewer && key === "foeOrb")) ? " is-sigil" : ""}${drainBlink && (key === (drainBlink.side === viewer ? "youOrb" : "foeOrb") ? drainBlink.orb : key === (drainBlink.side === viewer ? "youGems" : "foeGems") ? drainBlink.gems : false) ? " is-drain" : ""}${COUNT_MARKS.includes(key) ? " is-count" : ""}${shift < 0 ? " is-loss" : shift > 0 ? " is-gain" : ""}`} style={{ left: `${marks[key].x}%`, top: `${marks[key].y}%`, fontSize: `calc(${marks[key].size * markScale(key)} * var(--cqmin))`, color: shift ? undefined : color }}>
+            <div key={key} data-tut={key} onClick={(key === "youGems" || key === "youStars") && !tutorial && !replay ? starGapHint : undefined} className={`mark${(key === "youGems" || key === "youStars") && !tutorial && !replay ? " is-tap" : ""}${orbKey ? " is-orb" : ""}${starLit ? " is-star" : ""}${gemUp && key === "youGems" ? " is-gemup" : ""}${key === "youGems" && !tutorial && !replay ? " has-gemarrow" : ""}${orbKey && sigilGlow !== null && ((sigilGlow === viewer && key === "youOrb") || (sigilGlow !== viewer && key === "foeOrb")) ? " is-sigil" : ""}${drainBlink && (key === (drainBlink.side === viewer ? "youOrb" : "foeOrb") ? drainBlink.orb : key === (drainBlink.side === viewer ? "youGems" : "foeGems") ? drainBlink.gems : false) ? " is-drain" : ""}${(key === "youOrb" || key === "youFlask") && !tutorial && !replay && gemBlink(duel, viewer) ? " is-gemnag" : ""}${COUNT_MARKS.includes(key) ? " is-count" : ""}${shift < 0 ? " is-loss" : shift > 0 ? " is-gain" : ""}`} style={{ left: `${marks[key].x}%`, top: `${marks[key].y}%`, fontSize: `calc(${marks[key].size * markScale(key)} * var(--cqmin))`, color: shift ? undefined : color }}>
               {key === "youGems" && !tutorial && !replay && !maxed && value >= 1 ? (
                 <span className={`gem-arrow is-${value >= 4 ? "red" : value === 3 ? "orange" : value === 2 ? "yellow" : "green"}${value <= 2 ? " is-near" : ""}`} aria-hidden="true">
                   <svg viewBox={`0 0 60 ${Math.min(5, value) * 34}`} width="0.6em" height={`${Math.min(5, value) * 0.34}em`}>
@@ -12216,6 +12225,7 @@ function PlayPage() {
               side={viewer}
               near
               index={index}
+              comboGlow={Boolean(mon && !tutorial && !replay && !frozen && duel.turn === viewer && duel.step === "main" && isMagnet(mon.cardId) && (magnetPushReady(duel, viewer, mon.uid) || magnetPullReady(duel, viewer, mon.uid) || magnetKickTargets(duel, viewer, mon.uid).length > 0))}
               layout={fieldLayout}
               hot={spellAim() && plan ? plan.keys.has(`${viewer}-${index}`) : youHot}
               blocked={youBlocked && !spotOn}
@@ -12404,7 +12414,7 @@ function PlayPage() {
                   <div key={`${id}-${index}`} className={`hand-pick${picked && !tutorial ? " is-up" : ""}${stage?.index === index && stageOk ? " is-out" : ""}${drawShows.some((show) => show.target === `r:${index}`) ? " is-away" : ""}`} data-hand={`r:${index}`} style={fanStyle(index)}>
                     <button
                       type="button"
-                      className={`hand-card press is-monster${lit ? " is-open" : ""}${standCard || swapCard ? " is-alert" : ""}${summonable ? " is-summonable" : ""}${pactFlash && id === "trieu-hoi-ac-ma" && held.pactSigned ? " is-pactflash" : ""}${held.fade ? " is-fade" : ""}${fuseHands.has(index) ? " is-fuse" : ""}${drag?.kind === "summon" && drag.index === index ? " is-ghosting" : ""}${(fuseAsk && fuseAsk.phase !== "ask" && fuseAsk.reserveIndex === index) || (fuseShow?.set && (fuseShow.index === index || fuseShow.set.mats.some((mat) => mat.index === index))) ? " is-fuse-hide" : ""}`}
+                      className={`hand-card press is-monster${lit ? " is-open" : ""}${standCard || swapCard ? " is-alert" : ""}${summonable ? " is-summonable" : ""}${summonable && !tutorial && !replay && isMagnet(id) && duel.turn === viewer ? " is-combo" : ""}${pactFlash && id === "trieu-hoi-ac-ma" && held.pactSigned ? " is-pactflash" : ""}${held.fade ? " is-fade" : ""}${fuseHands.has(index) ? " is-fuse" : ""}${drag?.kind === "summon" && drag.index === index ? " is-ghosting" : ""}${(fuseAsk && fuseAsk.phase !== "ask" && fuseAsk.reserveIndex === index) || (fuseShow?.set && (fuseShow.index === index || fuseShow.set.mats.some((mat) => mat.index === index))) ? " is-fuse-hide" : ""}`}
                       data-reserve={index}
                       data-stars={card.stars}
                       style={standCard || swapCard ? ({ "--alert-color": SKILL_TONES.spell } as CSSProperties) : undefined}
@@ -13899,6 +13909,7 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
       // Nam châm (chủ game 16/12, L5): không có mục tiêu hợp lệ thì ẩn nút Đẩy / Kích điện.
       if (chip.key === "push" && !magnetPushReady(duel, side, uid)) continue;
       if (chip.key === "kick" && !magnetKickTargets(duel, side, uid).length) continue;
+      if (chip.key === "pull" && !magnetPullReady(duel, side, uid)) continue;
       // Skill chậm (chủ game 29/10): a skill that lands on several is not for striking back; its button is hidden.
       if (riposte && !reactSkillOk(duel, uid, chip.skill)) continue;
       // Trả đòn: kỹ năng có mục tiêu đánh ngay vào kẻ ra đòn, không chọn mục tiêu, không qua hàng chờ.
@@ -14506,6 +14517,7 @@ function BoardSlot({
   blocked = false,
   dim = false,
   runeGlow = false,
+  comboGlow = false,
   fuse = false,
   fuseHide = false,
   tone = "monster",
@@ -14557,6 +14569,7 @@ function BoardSlot({
   dim?: boolean;
   /** Quả cầu bóng tối (chủ game 11/12): quái địch có ấn chú hắc thuật glow tím lúc đang chọn mục tiêu (sát thương 160%). */
   runeGlow?: boolean;
+  comboGlow?: boolean;
   fuse?: boolean;
   fuseHide?: boolean;
   tone?: "monster" | "skill" | "summon" | "spell";
@@ -14613,7 +14626,7 @@ function BoardSlot({
   const [debuffTip, setDebuffTip] = useState<{ id: string; span: string } | null>(null);
   const spanOf = (n: number | null | undefined) => (n == null || n >= 90 ? "Vĩnh viễn" : `Trong ${n} lượt`);
   const tipOf = (id: string): { name: string; text: string } => DEBUFF_TIPS[id] ?? { name: "", text: "" };
-  const cls = `slot slot-${near ? "y" : "f"}${index}${hot ? ` is-hot is-${tone}` : ""}${fuse ? " is-fuse" : ""}${picked ? " is-picked" : ""}${snapped ? " is-snap" : ""}${blocked && !snapped ? " is-blocked" : ""}${dim ? " is-dim" : ""}${attack ? " is-attack" : ""}${alert ? " is-alert" : ""}${ready && !alert && !lurk ? " is-ready" : ""}${block && !alert && !lurk ? " is-block" : ""}${lurk && !alert ? " is-lurk" : ""}${fading ? " is-falling" : ""}${motion.pops.includes(`${side}-${index}`) ? " summon-pop" : ""}${motion.glides?.[`${side}-${index}`] ? " is-glide" : ""}${mon && motion.hits.includes(mon.uid) ? " is-hit" : ""}${lifted ? " is-lift" : ""}${thrust === "rouse" ? " is-rouse" : thrust ? ` is-thrust${thrust === "back" ? " is-windup" : thrust === "cast" ? " is-cast" : thrust === "mount" ? " is-mount" : thrust === "pull" ? " is-pull" : thrust === "stab" ? " is-stab" : thrust === "ease" ? " is-ease" : ""}` : ""}${mon && forecast?.dead && !veil && !mask && !decoy ? " is-doomed" : ""}${near && mon && (mon.capped || mon.cardId === "mu") ? " is-hatglow" : ""}${runeGlow ? " is-runeglow" : ""}${orbCast ? " is-orbcast" : ""}`;
+  const cls = `slot slot-${near ? "y" : "f"}${index}${hot ? ` is-hot is-${tone}` : ""}${fuse ? " is-fuse" : ""}${picked ? " is-picked" : ""}${snapped ? " is-snap" : ""}${blocked && !snapped ? " is-blocked" : ""}${dim ? " is-dim" : ""}${attack ? " is-attack" : ""}${alert ? " is-alert" : ""}${ready && !alert && !lurk ? " is-ready" : ""}${block && !alert && !lurk ? " is-block" : ""}${lurk && !alert ? " is-lurk" : ""}${fading ? " is-falling" : ""}${motion.pops.includes(`${side}-${index}`) ? " summon-pop" : ""}${motion.glides?.[`${side}-${index}`] ? " is-glide" : ""}${mon && motion.hits.includes(mon.uid) ? " is-hit" : ""}${lifted ? " is-lift" : ""}${thrust === "rouse" ? " is-rouse" : thrust ? ` is-thrust${thrust === "back" ? " is-windup" : thrust === "cast" ? " is-cast" : thrust === "mount" ? " is-mount" : thrust === "pull" ? " is-pull" : thrust === "stab" ? " is-stab" : thrust === "ease" ? " is-ease" : ""}` : ""}${mon && forecast?.dead && !veil && !mask && !decoy ? " is-doomed" : ""}${near && mon && (mon.capped || mon.cardId === "mu") ? " is-hatglow" : ""}${runeGlow ? " is-runeglow" : ""}${comboGlow ? " is-combo" : ""}${orbCast ? " is-orbcast" : ""}`;
   // Where the slot stands on the (possibly cut) board; the slot-f / slot-y classes hold the uncut numbers.
   const seat = SLOT_BOX[near ? 0 : 1][index];
   const place: CSSProperties = bare ? { left: 0, top: 0, width: "100%", height: "100%" } : { left: `${seat.x}%`, top: `${seat.y}%`, width: `${seat.w}%`, height: `${seat.h}%`, ...(motion.glides?.[`${side}-${index}`] ? ({ "--gx": `${motion.glides[`${side}-${index}`].dx}%`, "--gy": `${motion.glides[`${side}-${index}`].dy}%` } as CSSProperties) : {}), ...(alert && alertColor ? ({ "--alert-color": alertColor } as CSSProperties) : {}), ...(rouseTone ? ({ "--rouse": rouseTone } as CSSProperties) : {}) };

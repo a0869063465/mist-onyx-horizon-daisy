@@ -104,6 +104,22 @@ test("Trong chuỗi (skill đối thủ nhắm quái mình): dùng được, n�
   assert.equal(handSize(next.players[0]), 2);
 });
 
+test("L3 (16/12): đối thủ đang đánh quái mình, hy sinh đúng quái đó: đòn vào ô trống không làm gì, không kẹt, quái tấn công vẫn xám", () => {
+  let s = { ...board({ turn: 1, myField: [mon("m0", A, 0), mon("m1", A, 1)], foeField: [mon("f0", A, 0)] }), round: 1 };
+  s = D.attackMonster(s, "f0", "m0");
+  assert.equal(s.step, "respond", s.live);
+  s = D.castSpell(s, 0, "m0");
+  assert.equal(find(s, "m0"), null);
+  s = settle(s);
+  assert.equal(s.step, "main");
+  assert.equal(s.pending, null);
+  assert.equal(s.hold, null);
+  assert.ok(find(s, "f0").used, "quái tấn công tính đã hành động");
+  assert.equal(find(s, "m1").hp, C.monsterCard(A).hp, "đòn không chuyển sang quái khác");
+  assert.equal(s.players[0].hp, 20, "đòn không vào người chơi");
+  assert.equal(s.turn, 0, "lượt về người chơi");
+});
+
 await server.close();
 if (failed) {
   console.log(`${failed} bài lỗi`);

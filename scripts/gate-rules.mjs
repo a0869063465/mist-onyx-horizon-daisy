@@ -9,7 +9,7 @@ const { createServer } = await import(pathToFileURL(require.resolve("vite")).hre
 const server = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "error" });
 const D0 = await server.ssrLoadModule("/src/lib/duel.ts");
 // Giải phóng ma lực lúc bấm chuyển lượt (chủ game 10/12) không phải đề tài của bài này: tự trả lời Không rồi chuyển lượt.
-const D = { ...D0, endTurn: (s) => { const n = D0.endTurn(s); return n.gemEnd && n.gemCap === n.turn ? D0.answerGemCap(n, false) : n; } };
+const D = { ...D0, endTurn: (s) => { let n = D0.endTurn(s); for (let i = 0; i < 4 && n.gemEnd && n.gemCap === n.turn; i += 1) n = D0.endTurn(D0.answerGemCap(n, false)); return n; } };
 
 const GATE = "cong-khong-gian-gx-01";
 const UNIQUE = { monsters: ["khong-lo-mot-mat", "may-chem", "rong-con", "sangan", "khong-lo-mac-giap", "ga-he-dang-so"], spells: ["hap-thu-ma-phap", "vong-xoay-bao-ho", "huy-diet", "thoi-bay"] };

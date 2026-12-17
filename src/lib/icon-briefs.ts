@@ -224,31 +224,37 @@ function lines(at: SkillAt): string[] {
       return name === "Che chắn"
         ? ["Có thể chặn tối đa 2 lần mỗi lượt", "Sau mỗi lần chặn đòn, giảm 2 điểm phòng ngự", "Mỗi cuối lượt, hồi lại 2 điểm phòng ngự đã mất"]
         : [];
-    // Dòng tóm tắt chiến binh nam châm: Claude viết, CHỜ chủ game duyệt (14/12).
+    // Dòng tóm tắt chiến binh nam châm: Claude viết lại theo chữ chủ game 17/12, CHỜ duyệt.
     case "chien-binh-nam-cham-alpha":
       return name === "Hút"
-        ? ["Khi triệu hồi, chọn 1 chiến binh nam châm khác loại", "Ở bộ hoặc mộ thì đưa lên tay, ở tay thì triệu hồi xuống sân"]
+        ? ["Khi triệu hồi, chọn 1 chiến binh nam châm khác loại", "Đưa lên tay từ mộ hoặc bộ bài, hoặc triệu hồi xuống sân từ tay"]
         : name === "Đẩy"
-          ? ["Chọn 1 chiến binh nam châm khác loại", "Ở sân thì về tay, ở tay hoặc bộ thì xuống mộ"]
-          : name === "Điện lưu"
-            ? ["Mỗi loại chiến binh nam châm được triệu hồi cho 1 stack", "Mỗi stack cho thêm thủ và thủ phép lúc lao ra chặn", "Phần phòng ngự dư so với sát thương của đòn nhân đôi thành sát thương lên kẻ tấn công"]
-            : [];
+          ? ["Chọn 1 chiến binh nam châm khác loại, đẩy xuống mộ từ sân, tay hoặc bộ bài", "Đẩy từ tay thì nhận thêm 1 mana", "Đẩy từ sân thì nhận thêm 2 mana và được thêm 1 lần triệu hồi chiến binh nam châm trong lượt"]
+          : name === "Tích trữ điện"
+            ? ["Khi rời sân, chọn Beta hoặc Gramma, tạo 1 lá đó vào bộ bài"]
+            : name === "Điện lưu"
+              ? ["Mỗi loại chiến binh nam châm được triệu hồi cho 1 stack", "Mỗi stack cho thêm thủ và thủ phép lúc lao ra chặn", "Phần phòng ngự dư so với sát thương của đòn nhân đôi thành sát thương lên kẻ tấn công, rồi mất hết stack"]
+              : [];
     case "chien-binh-nam-cham-beta":
-      return name === "Đẩy"
-        ? ["Khi triệu hồi, chọn 1 chiến binh nam châm khác loại", "Ở sân thì về tay, ở tay hoặc bộ thì xuống mộ"]
-        : name === "Tích trữ điện"
-          ? ["Khi rời sân, chọn Alpha hoặc Gramma, tạo 1 lá đó vào bộ bài", "Lá được tạo cũng có Tích trữ điện"]
-          : name === "Điện lưu"
-            ? ["Mỗi loại chiến binh nam châm được triệu hồi cho 1 stack", "Mỗi stack tăng công cho đòn đánh kế, dùng xong mất hết stack"]
-            : [];
-    case "chien-binh-nam-cham-gramma":
-      return name === "Đảo cực"
-        ? ["Khi triệu hồi, chọn Hút hoặc Đẩy, dùng lên 1 chiến binh nam châm khác loại"]
+      return name === "Tích trữ điện"
+        ? ["Khi triệu hồi, chọn Alpha hoặc Gramma, tạo 1 lá đó vào bộ bài"]
         : name === "Kích điện"
           ? ["Chọn 1 chiến binh nam châm đồng minh khác loại trên sân", "Kích lại hiệu ứng Khi triệu hồi của nó"]
-          : name === "Điện lưu"
-            ? ["Mỗi loại chiến binh nam châm được triệu hồi cho 1 stack", "Mỗi stack tăng sát thương phép của đòn đánh kế"]
-            : [];
+          : name === "Hút"
+            ? ["Khi rời sân, chọn 1 chiến binh nam châm khác loại", "Đưa lên tay từ mộ hoặc bộ bài, hoặc triệu hồi xuống sân từ tay"]
+            : name === "Điện lưu"
+              ? ["Mỗi loại chiến binh nam châm được triệu hồi cho 1 stack", "Mỗi stack tăng công cho đòn đánh kế, dùng xong mất hết stack"]
+              : [];
+    case "chien-binh-nam-cham-gramma":
+      return name === "Đẩy"
+        ? ["Khi triệu hồi, chọn 1 chiến binh nam châm khác loại, đẩy xuống mộ từ sân, tay hoặc bộ bài", "Đẩy từ tay thì nhận thêm 1 mana", "Đẩy từ sân thì nhận thêm 2 mana và được thêm 1 lần triệu hồi chiến binh nam châm trong lượt"]
+        : name === "Hút"
+          ? ["Chọn 1 chiến binh nam châm khác loại", "Đưa lên tay từ mộ hoặc bộ bài, hoặc triệu hồi xuống sân từ tay"]
+          : name === "Tích trữ điện"
+            ? ["Khi rời sân, chọn Alpha hoặc Beta, tạo 1 lá đó vào bộ bài"]
+            : name === "Điện lưu"
+              ? ["Mỗi loại chiến binh nam châm được triệu hồi cho 1 stack", "Mỗi stack tăng sát thương phép của đòn đánh kế"]
+              : [];
     // Dòng tóm tắt Slime hồi sinh: Claude viết, CHỜ chủ game duyệt (08/12).
     case "slime-hoi-sinh":
       return name === "Thế mạng"
