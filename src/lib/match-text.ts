@@ -37,3 +37,12 @@ export async function recentMatchesText(count = 3): Promise<string | null> {
   if (!recent.length) return null;
   return recent.map((match, i) => matchText(match, i + 1)).join("\n\n");
 }
+
+/** Chữ của đúng một ván Vs Máy theo mã ván (`ProfileGame.mid` = `MatchRecord.id`); null khi ván không còn trên máy. */
+export async function matchTextById(mid: string): Promise<string | null> {
+  const pack = await exportStoredHistory();
+  if (pack.status !== "ready") return null;
+  const matches = (JSON.parse(pack.json) as { matches: MatchRecord[] }).matches;
+  const at = matches.findIndex((match) => match.id === mid);
+  return at < 0 ? null : matchText(matches[at]!, 1);
+}
