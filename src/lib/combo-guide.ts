@@ -1,7 +1,7 @@
 // Hướng dẫn combo nam châm (chủ game 17/12): chỉ glow, không chữ. Chỉ hiện khi bạn có đủ 3 chiến binh nam châm
 // (sân, tay, bộ bài hoặc mộ) và lá Từ trường đang ở sân. Mỗi lần bàn đổi, hàm này nhìn lại bàn rồi chọn bước kế gần nhất,
 // nên đường nào bị gián đoạn thì tự rẽ sang đường khác. Bước đầu chưa có nam châm nào ở sân thì không glow (chủ game 17/12). Beta không có bước riêng: đợi nó rời sân và tự Hút lá xuống sân.
-import { MAG_ALPHA, MAG_BETA, MAG_GRAMMA, magnetChoices, magnetFieldPicks, magnetFieldReady, magnetPicking, magnetPullReady, type Duel, type Side } from "@/lib/duel";
+import { MAG_ALPHA, MAG_BETA, MAG_GRAMMA, magnetChoices, magnetFieldPicks, magnetFieldReady, magnetPicking, magnetPullReady, cannotAct, type Duel, type Side } from "@/lib/duel";
 
 export type ComboGuide = {
   /** Chỉ số lá trên tay nên thả. */
@@ -70,6 +70,7 @@ export function comboGuide(state: Duel, side: Side): ComboGuide {
     if (SET.includes(held.id) && !onField(held.id)) out.hand.push(index);
   });
   // Skill Hút của Gramma khi còn nam châm chưa ở sân.
-  for (const unit of me.field) if (unit?.cardId === MAG_GRAMMA && magnetPullReady(state, side, unit.uid)) out.units.push(unit.uid);
+  // G5 (chủ game 18/12): Gramma đã hết hành động (xám/đã dùng), choáng hoặc bị khoá thì không chớp xanh.
+  for (const unit of me.field) if (unit?.cardId === MAG_GRAMMA && !unit.dim && unit.stun === 0 && !cannotAct(unit) && magnetPullReady(state, side, unit.uid)) out.units.push(unit.uid);
   return out;
 }
