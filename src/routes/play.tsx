@@ -6863,8 +6863,8 @@ function PlayPage() {
         setFoeNote({ key: `fore-${Date.now()}`, head: { name: tr("Xem trước"), tone: SKILL_GLOW.active }, lines });
       }, 200 + n * gap + 250),
     );
-    // Tự về thực tại sau 12 giây (chủ game 18/12).
-    timers.push(window.setTimeout(() => ghostStop.current(), 12000));
+    // Tự về thực tại sau 8 giây (chủ game 18/12).
+    timers.push(window.setTimeout(() => ghostStop.current(), 8000));
     ghostTimers.current = timers;
   }
   ghostStop.current = stopGhost;
