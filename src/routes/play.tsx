@@ -2548,6 +2548,14 @@ function PlayPage() {
   // bấm lại lá thì sang kỹ năng kế, hết thì về đầu); kéo lá quái ra = `stage` (lá to giữa sân + lựa chọn); lá vừa rút hiện
   // giữa màn (`drawShows`, lần lượt từng lá) rồi mới về tay.
   const [peekAt, setPeekAt] = useState(0);
+  /** Lá giữa sân luôn nằm trên bảng mô tả; bấm bảng thì bảng nổi lên trên lá để đọc, bấm chỗ khác thì hạ xuống (chủ game 18/12). */
+  const [peekFront, setPeekFront] = useState(false);
+  useEffect(() => {
+    if (!peekFront) return;
+    const down = (event: Event) => { if (!(event.target as HTMLElement | null)?.closest?.(".hand-peek")) setPeekFront(false); };
+    window.addEventListener("pointerdown", down, true);
+    return () => window.removeEventListener("pointerdown", down, true);
+  }, [peekFront]);
   /** Chị em Harpie (chủ game 26/11): lá nào trong 3 chị em đang xem mô tả ở bảng dung hợp. */
   const [kinAt, setKinAt] = useState(0);
   const [stage, setStage] = useState<Staged | null>(null);
@@ -9447,6 +9455,7 @@ function PlayPage() {
     pickPeekRaw && clockShown
       ? { ...pickPeekRaw, name: tr(clockShown.name), cardId: clockShown.id, stats: { atk: clockShown.atk, def: clockShown.def, mdef: clockShown.mdef, hp: clockShown.hp }, skills: skillsOf(clockShown.id, clockShown.skill ?? "") }
       : pickPeekRaw;
+  const peekTap = () => (playUi("soft"), peekFront ? setPeekAt((at) => at + 1) : setPeekFront(true));
   const handRect = (target: string) => {
     const pick = document.querySelector<HTMLElement>(`.hand [data-hand="${target}"]`);
     pick?.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -12869,7 +12878,8 @@ function PlayPage() {
                 at={pickPeek.skills.length ? peekAt % pickPeek.skills.length : 0}
                 onPick={(index) => (playUi("soft"), setPeekAt(index))}
                 top={PEEK_TOP}
-                onTap={() => (playUi("soft"), setPeekAt((at) => at + 1))}
+                front={peekFront}
+                onTap={peekTap}
               />
             ) : null}
           </div>
@@ -13071,7 +13081,9 @@ function PlayPage() {
             at={pickPeek.skills.length ? peekAt % pickPeek.skills.length : 0}
             onPick={(index) => (playUi("soft"), setPeekAt(index))}
             top={PEEK_TOP}
-            onTap={() => (playUi("soft"), setPeekAt((at) => at + 1))}
+            front={peekFront}
+            under={Boolean(stage)}
+            onTap={peekTap}
           />
         ) : null}
         {tutorial && pickStage === "menu" && pickActs.length > 1 && pickSpot && pickMon !== null ? (
