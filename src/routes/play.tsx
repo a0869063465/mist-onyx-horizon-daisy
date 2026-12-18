@@ -14814,7 +14814,7 @@ function BoardSlot({
         {fog || unveil === "foe" ? <img className={`lurk-fog${unveil === "foe" ? " is-out" : ""}`} src="/ui/suong-mu-dung.webp" alt="" draggable={false} /> : null}
         {unveil === "foe" ? <FogWipe /> : null}
         {(mask ? HAT_ART : fieldArt(mon)) ? <img className="art" src={mask ? HAT_ART : fieldArt(mon)} alt="" draggable={false} style={veil ? { filter: "brightness(0)" } : undefined} /> : null}
-        <img className="frame" src="/ui/frame-hand-nogem.png" alt="" draggable={false} />
+        <img className="frame" src="/ui/frame-hand-nogem.webp" alt="" draggable={false} />
         {veil || decoy || mask || mon.cardId === "mu" || disarmed(mon) ? null : <KeywordRow cardId={mon.cardId} />}
         {veil || decoy ? (decoy ? null : <i className="sea-veil">{tr("Ẩn")}</i>) : mask || mon.cardId === "mu" ? null : (
         <span className="badges">

@@ -90,7 +90,7 @@ function FittedName({ spot, value: raw }: { spot: Spot; value: string }) {
 }
 
 function NewMark({ spot, kind }: { spot: Spot; kind: "new" | "up" | "down" }) {
-  const src = kind === "up" ? "/mark-tang.png" : kind === "down" ? "/mark-giam.png" : "/mark-moi.png";
+  const src = kind === "up" ? "/mark-tang.webp" : kind === "down" ? "/mark-giam.webp" : "/mark-moi.png";
   return (
     <span
       className="socket is-new"
@@ -180,7 +180,7 @@ export function CardFace({
       ) : spell ? (
         <img className="art" src={spellSrc(spell.id)} alt="" draggable={false} />
       ) : null}
-      <img className="frame" src={spell ? (hand ? (spellSpeed(spell.id) ? `/ui/spell-frame-${spellSpeed(spell.id)}${parseInt(String(gems ?? spell.gems), 10) > 0 ? "" : "-nogem"}.png` : "/spell-frame-hand.png") : "/spell-frame.png") : hand ? (Number(gems ?? monster?.gems ?? 0) > 0 ? "/ui/frame-hand.png" : "/ui/frame-hand-nogem.png") : "/card-frame.png"} alt="" draggable={false} />
+      <img className="frame" src={spell ? (hand ? (spellSpeed(spell.id) ? `/ui/spell-frame-${spellSpeed(spell.id)}${parseInt(String(gems ?? spell.gems), 10) > 0 ? "" : "-nogem"}.png` : "/spell-frame-hand.png") : "/spell-frame.png") : hand ? (Number(gems ?? monster?.gems ?? 0) > 0 ? "/ui/frame-hand.webp" : "/ui/frame-hand-nogem.webp") : "/card-frame.png"} alt="" draggable={false} />
       {monster ? (
         <>
           {hand && !hideStats ? (
