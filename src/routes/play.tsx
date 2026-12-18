@@ -14010,8 +14010,8 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
       if (chip.key === "push" && !magnetPushReady(duel, side, uid)) continue;
       if (chip.key === "kick" && !magnetKickTargets(duel, side, uid).length) continue;
       if (chip.key === "pull" && !magnetPullReady(duel, side, uid)) continue;
-      // G1 (chủ game 18/12): danh sách Trả đòn chỉ gồm skill NHANH gây sát thương. Đẩy / Hút / Kích điện của nam châm là skill ngoài giao tranh, không gây sát thương nên không hiện khi Trả đòn.
-      if (riposte && (chip.key === "push" || chip.key === "pull" || chip.key === "kick")) continue;
+      // G1 (chủ game 18/12, sửa theo CƠ CHẾ, không vá từng skill): danh sách Trả đòn chỉ gồm skill NHANH GÂY SÁT THƯƠNG (`harmSkill`, skill chậm đã loại ở dòng dưới). Skill ngoài giao tranh (Đẩy, Hút, Kích điện, buff, tiện ích) không hiện khi Trả đòn.
+      if (riposte && !harmSkill(card.id, chip.skill)) continue;
       // Skill chậm (chủ game 29/10): a skill that lands on several is not for striking back; its button is hidden.
       if (riposte && !reactSkillOk(duel, uid, chip.skill)) continue;
       // Trả đòn: kỹ năng có mục tiêu đánh ngay vào kẻ ra đòn, không chọn mục tiêu, không qua hàng chờ.
