@@ -55,7 +55,7 @@ test("Dùng: không tốn mana, lá vào mộ, đối thủ mất đúng 1 lá, 
   assert.equal(next.discard?.drops?.length, 1);
   assert.equal(next.discard.drops[0].side, 1);
   assert.equal(next.turn, 1, "nhường lượt như phép buff");
-  assert.ok(next.log.some((l) => /bị xé 1 lá ngẫu nhiên/.test(l.text ?? l)), "có dòng thông báo");
+  assert.ok(next.log.some((l) => /bị xé .+ \(1 lá ngẫu nhiên/.test(l.text ?? l)), "có dòng thông báo");
 });
 
 test("Ngẫu nhiên: xé được cả quái dự bị lẫn phép", () => {
