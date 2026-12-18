@@ -10,6 +10,7 @@ const gaps: Row[] = [];
 const slowEvents: Row[] = [];
 const routes: Row[] = [];
 const clicks: Row[] = [];
+const frames: Row[] = [];
 const resources: PerformanceResourceTiming[] = [];
 const paints: string[] = [];
 let started = false;
@@ -41,6 +42,17 @@ function start() {
     } catch {}
   };
   watch("longtask", (l) => l.forEach((e) => cap(longTasks, { t: e.startTime - T0, d: e.duration, text: "" })));
+  // Khung hình dài kèm tên hàm/tệp gây treo (Chrome 123+).
+  watch("long-animation-frame", (l) => l.forEach((e) => {
+    const f = e as unknown as {
+      blockingDuration?: number; renderStart?: number; styleAndLayoutStart?: number;
+      scripts?: { sourceFunctionName?: string; sourceURL?: string; sourceCharPosition?: number; invoker?: string; invokerType?: string; duration: number; forcedStyleAndLayoutDuration?: number }[];
+    };
+    const sc = (f.scripts || []).slice().sort((a, b) => b.duration - a.duration).slice(0, 3)
+      .map((x) => `[${Math.round(x.duration)}ms ${x.invokerType || ""} ${x.invoker || ""} → ${x.sourceFunctionName || "?"} @${short(x.sourceURL || "")}:${x.sourceCharPosition ?? ""}${x.forcedStyleAndLayoutDuration ? ` ép bố cục ${Math.round(x.forcedStyleAndLayoutDuration)}ms` : ""}]`).join(" ");
+    const render = f.renderStart ? Math.round(e.startTime + e.duration - f.renderStart) : 0;
+    cap(frames, { t: e.startTime - T0, d: e.duration, text: `chặn ${Math.round(f.blockingDuration || 0)}ms, vẽ ${render}ms, bố cục ${f.styleAndLayoutStart ? Math.round(e.startTime + e.duration - f.styleAndLayoutStart) : 0}ms ${sc || "(không có script: do vẽ/bố cục)"}` });
+  }));
   watch("resource", (l) => l.forEach((e) => resources.push(e as PerformanceResourceTiming)));
   watch("paint", (l) => l.forEach((e) => paints.push(`${e.name} ${sec(e.startTime)}s`)));
   watch("largest-contentful-paint", (l) => l.forEach((e) => paints.push(`LCP ${sec(e.startTime)}s`)));
@@ -112,12 +124,13 @@ function build(): string {
     [...rows].sort((a, b) => b.d - a.d).slice(0, n).sort((a, b) => a.t - b.t)
       .forEach((r) => out.push(`  ${sec(r.t)}s  ${Math.round(r.d)}ms ${r.text}`));
   };
+  block("KHUNG HÌNH DÀI KÈM HÀM GÂY TREO (LoAF)", frames, 40);
   block("TREO LUỒNG CHÍNH >50ms (longtask)", longTasks);
   block("KHỰNG KHUNG HÌNH >120ms", gaps);
   block("BẤM XONG MÀ ĐỢI LÂU >200ms", slowEvents);
-  out.push("", "== ĐỔI TRANG / BẤM (theo thời gian) ==");
-  [...routes.map((r) => ({ ...r, text: "ĐỔI TRANG → " + r.text })), ...clicks]
-    .sort((a, b) => a.t - b.t).slice(-60).forEach((r) => out.push(`  ${sec(r.t)}s ${r.text}`));
+  out.push("", "== ĐỔI TRANG / BẤM (theo thời gian, 40 đầu + 60 cuối) ==");
+  const all = [...routes.map((r) => ({ ...r, text: "ĐỔI TRANG → " + r.text })), ...clicks].sort((a, b) => a.t - b.t);
+  (all.length > 100 ? [...all.slice(0, 40), { t: 0, d: 0, text: "…" }, ...all.slice(-60)] : all).forEach((r) => out.push(`  ${sec(r.t)}s ${r.text}`));
   return out.join("\n");
 }
 

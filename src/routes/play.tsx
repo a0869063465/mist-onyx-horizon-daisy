@@ -3976,7 +3976,12 @@ function PlayPage() {
         const box = back?.getBoundingClientRect();
         if (box && box.width > 0) {
           place = { left: box.left, top: box.top, width: box.width, height: box.height };
-          face = <img src="/ui/card-back-foe.webp" alt="" draggable={false} />;
+          // Mọi lá bị bỏ khỏi tay đối thủ đều lật mặt để biết bỏ lá gì (chủ game 18/12).
+          const shownMon = drop.card ? monsterCard(drop.card) : null;
+          const shownSpell = drop.card && !shownMon && spellCard(drop.card) ? drop.card : null;
+          face = shownMon ? <CardFace monster={shownMon} hand level={1} />
+            : shownSpell ? <CardFace spellId={shownSpell} hand />
+            : <img src="/ui/card-back-foe.webp" alt="" draggable={false} />;
         }
       }
       if (face && place) born.push({ id: (flightId.current += 1), rect: place, face, dust });
