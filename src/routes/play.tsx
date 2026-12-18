@@ -78,6 +78,7 @@ import { CardShatter, SHATTER_BURST, SHATTER_MS } from "@/components/game/card-s
 import { EquipShow, EQUIP_MS } from "@/components/game/equip-show";
 import { HandPeek, type PeekInfo } from "@/components/game/hand-peek";
 import { brainStep, runAct } from "@/lib/brain";
+import { FUSE_ART_SCALE } from "@/lib/fuse-art-scale";
 import { think } from "@/lib/brain-client";
 import { ownFace, roomFace } from "@/lib/match-faces";
 import {
@@ -13846,6 +13847,7 @@ function PlayPage() {
               <div key={opt.resultId} className={`fuse-pick-col${i === fuseChoice.at ? " is-on" : ""}`} onClick={(event) => event.stopPropagation()}>
                 <img
                   className="fuse-pick-art"
+                  style={FUSE_ART_SCALE[opt.resultId] ? ({ transform: `scale(${FUSE_ART_SCALE[opt.resultId]})`, transformOrigin: "50% 64%" } as CSSProperties) : undefined}
                   src={`/art/fuse/${opt.resultId}.webp`}
                   alt={tr(monsterCard(opt.resultId)?.name ?? "")}
                   onError={(event) => { const el = event.currentTarget; if (!el.dataset.fallback) { el.dataset.fallback = "1"; el.src = artSrc(opt.resultId, 1); el.classList.add("is-flat"); } }}
