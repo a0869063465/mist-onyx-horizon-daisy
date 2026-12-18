@@ -3494,6 +3494,12 @@ function PlayPage() {
           if (!current) return current;
           let next = current === asked && act ? runAct(current, act) : brainStep(current, 300);
           if (next === current) next = brainStep(current, 300);
+          // G3 (chủ game 18/12): bộ não không ra nước nào thì trả lại đúng trận cũ, trận không đổi nên lượt máy không chạy lại:
+          // máy đứng im mãi. Không có câu hỏi nào chờ máy thì lượt chính bỏ lượt, đang chờ máy đáp thì bỏ qua.
+          if (next === current && !aiAsk) {
+            if (current.turn === 1 && current.step === "main") next = endTurn(current);
+            else if (current.step === "respond" && current.hold?.priority === 1) next = passResponse(current);
+          }
           if (next === current) return current;
           const stuck = next.live === current.live && next.step === current.step && next.turn === current.turn && next.pending === current.pending;
           if (stuck) {
@@ -5639,11 +5645,12 @@ function PlayPage() {
       }
       // Chủ game 12/12: quái mới (hồi sinh, triệu hồi, tách…) vào đúng ô của quái vừa bị hạ thì chỉ hiện sau khi hiệu ứng tiêu diệt chạy xong,
       // không gối lên nhau. Cùng cách giữ của Cấp số nhân ở trên (`spawnHold`), áp cho mọi quái mới đứng ở ô có quái chết.
+      // G2 (chủ game 18/12): quái CŨ quay về đúng ô đó (Tủ ma thuật tử thần trả quái về khi quái kia trong cặp bị hạ) cũng chờ
+      // hiệu ứng bị hạ chạy xong rồi mới hiện, không đè lên quái đang bị hạ.
       {
-        const known = new Set(prev.players.flatMap((player) => player.field.map((mon) => mon?.uid)));
         const fresh = shown.falls.flatMap((fall) => {
           const mon = duel.players[fall.side].field[fall.index];
-          return mon && !known.has(mon.uid) ? [mon.uid] : [];
+          return mon && mon.uid !== fall.mon.uid ? [mon.uid] : [];
         });
         if (fresh.length) {
           const fadeAt = Math.max(beamed.length ? LASER_MS + (gazeShot ? pre : 0) : 0, rest.length ? pre + Math.max(0, wait) + Math.max(0, ...rest.map((fall) => fall.hold ?? 0)) : 0);

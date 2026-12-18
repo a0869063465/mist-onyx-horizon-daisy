@@ -1576,6 +1576,10 @@ function causeOf(state: Duel): { id: string | null; actor: 0 | 1; cardId: string
 
 function collectHits(before: Duel, after: Duel, flags: { blocked: boolean; reflect: boolean; turn: boolean }): HitNote[] {
   const notes: HitNote[] = [];
+  // G2 (chủ game 18/12): quái đổi sân giữ nguyên uid (Tủ ma thuật tử thần, Tẩy não…): tìm nó ở CẢ HAI sân, không coi là
+  // đã chết chỉ vì rời sân cũ (trước đây Tủ ma thuật ghi "Alpha 2 → 0" dù Alpha còn sống).
+  const olderAll = new Map(before.players.flatMap((player) => player.field.flatMap((mon) => (mon ? [[mon.uid, mon] as const] : []))));
+  const stillAll = new Set(after.players.flatMap((player) => player.field.flatMap((mon) => (mon ? [mon.uid] : []))));
   for (const side of [0, 1] as const) {
     const previousHp = before.players[side].hp;
     const nextHp = after.players[side].hp;
@@ -1594,10 +1598,9 @@ function collectHits(before: Duel, after: Duel, flags: { blocked: boolean; refle
       });
     }
     const older = new Map(before.players[side].field.flatMap((mon) => (mon ? [[mon.uid, mon] as const] : [])));
-    const still = new Set(after.players[side].field.flatMap((mon) => (mon ? [mon.uid] : [])));
     for (const mon of after.players[side].field) {
       if (!mon) continue;
-      const prev = older.get(mon.uid);
+      const prev = olderAll.get(mon.uid);
       if (!prev) continue;
       const queued = debtSum(mon) - debtSum(prev);
       const dropped = mon.hp < prev.hp;
@@ -1616,7 +1619,7 @@ function collectHits(before: Duel, after: Duel, flags: { blocked: boolean; refle
       });
     }
     for (const [uid, prev] of older) {
-      if (still.has(uid) || prev.hp <= 0) continue;
+      if (stillAll.has(uid) || prev.hp <= 0) continue;
       notes.push({
         who: side,
         to: "monster",
