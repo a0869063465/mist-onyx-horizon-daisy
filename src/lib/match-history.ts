@@ -71,6 +71,19 @@ export type MatchEvent = {
   wait?: boolean;
   /** Cứu bồ (16/12): các lá được mời; `cardId` là lá đã chọn. Cho sổ thói quen của máy. */
   offer?: string[];
+  /** Nước của máy (18/12): tay bài, kho và sân của máy ngay trước nước đó. Chỉ lưu trong lịch sử, không hiện khi chơi. */
+  seen?: MachineLook;
+};
+
+/** Bản chụp nhẹ trước một nước của máy (bên 1): không kèm danh sách nước có thể đi để máy không chậm đi. */
+export type MachineLook = {
+  step: string;
+  orb: number;
+  flask: number;
+  stars: number;
+  hand: string[];
+  reserve: string[];
+  field: [Array<LookMon | null>, Array<LookMon | null>];
 };
 
 export type LookMon = {
@@ -519,6 +532,18 @@ function parseLook(value: unknown): DecisionLook | null | undefined {
   return { turn: row.turn, step: row.step, hp: row.hp, orb: row.orb, flask: row.flask, stars: row.stars, hand, reserve, field, pending: row.pending ?? null, options, pick: row.pick };
 }
 
+function parseSeen(value: unknown): MachineLook | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const row = value as Partial<MachineLook>;
+  if (typeof row.step !== "string" || row.step.length === 0 || row.step.length > 40) return undefined;
+  if (typeof row.orb !== "number" || typeof row.flask !== "number" || typeof row.stars !== "number") return undefined;
+  if (!Array.isArray(row.hand) || !row.hand.every((id) => typeof id === "string")) return undefined;
+  if (!Array.isArray(row.reserve) || !row.reserve.every((id) => typeof id === "string")) return undefined;
+  const field = parseField(row.field);
+  if (!field) return undefined;
+  return { step: row.step, orb: row.orb, flask: row.flask, stars: row.stars, hand: [...row.hand], reserve: [...row.reserve], field };
+}
+
 function parseIdLists(value: unknown): [string[], string[]] | null {
   if (!Array.isArray(value) || value.length !== 2) return null;
   const lists = value.map((row) => (Array.isArray(row) && row.every((id) => typeof id === "string") ? [...row] : null));
@@ -539,7 +564,8 @@ function parseLookMon(value: unknown): LookMon | null | undefined {
 function parseField(value: unknown): [Array<LookMon | null>, Array<LookMon | null>] | null {
   if (!Array.isArray(value) || value.length !== 2) return null;
   const sides = value.map((side) => {
-    if (!Array.isArray(side) || side.length !== 3) return null;
+    // Sân có hàng trước + hàng sau (6 ô); ván rất cũ 3 ô. Trước 18/12 chỉ nhận 3 ô nên mọi bản chụp bàn cờ bị bỏ khi lưu.
+    if (!Array.isArray(side) || side.length < 1 || side.length > 12) return null;
     const slots = side.map((slot) => parseLookMon(slot));
     if (slots.some((slot) => slot === undefined)) return null;
     return slots as Array<LookMon | null>;
@@ -592,6 +618,8 @@ function parseEvent(value: unknown): MatchEvent | null {
   if (typeof row.skill === "number" && Number.isInteger(row.skill) && row.skill >= 0) extra.skill = row.skill;
   if (typeof row.wait === "boolean") extra.wait = row.wait;
   if (Array.isArray(row.offer) && row.offer.length <= 20 && row.offer.every((id) => typeof id === "string" && id.length > 0 && id.length <= 80)) extra.offer = [...row.offer];
+  const seen = parseSeen(row.seen);
+  if (seen) extra.seen = seen;
   if (look === null) {
     return {
       n: row.n,
@@ -680,8 +708,16 @@ function readBook(store: HistoryStore): { matches: MatchRecord[]; writable: bool
   }
 }
 
+/** Bản chụp bàn cờ (`look`, `seen`) nặng gấp ~4 lần phần còn lại: chỉ giữ ở các ván mới nhất (18/12). */
+const LOOK_MATCHES = 10;
+
+function slimMatch(match: MatchRecord): MatchRecord {
+  if (!match.events.some((row) => row.look || row.seen)) return match;
+  return { ...match, events: match.events.map(({ look: _look, seen: _seen, ...row }) => row) };
+}
+
 function writeBook(store: HistoryStore, matches: MatchRecord[]): boolean {
-  let rows = matches.slice(-MAX_MATCHES);
+  let rows = matches.slice(-MAX_MATCHES).map((match, i, all) => (i < all.length - LOOK_MATCHES ? slimMatch(match) : match));
   while (rows.length > 0) {
     try {
       store.setItem(MATCH_HISTORY_KEY, JSON.stringify({ version: MATCH_HISTORY_VERSION, matches: rows }));

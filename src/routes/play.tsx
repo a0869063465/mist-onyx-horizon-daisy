@@ -35,7 +35,7 @@ import { Medal } from "@/components/game/medal";
 import { OracleOrb } from "@/components/game/oracle-orb";
 import { HintCard } from "@/components/game/hint-card";
 import { countHint } from "@/lib/hints";
-import { HORN_SKILL, WALL_COVERS, wallGuard, pileStars, pactReady, pactSpells, signPact, truLanded, catapultDamage, WIND, answerFog, MAG_ALPHA, MAGNET_FIELD_NAME, magnetShown, magnetFieldReady, magnetFieldPicks, useMagnetField, fluxStacks, isMagnet, magnetPushReady, magnetPullReady, magnetKickTargets, magnetPicking, magnetChoices, answerMagnet, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks } from "@/lib/duel";
+import { HORN_SKILL, WALL_COVERS, wallGuard, pileStars, pactReady, pactSpells, signPact, truLanded, catapultDamage, WIND, answerFog, MAG_ALPHA, MAGNET_FIELD_NAME, magnetShown, magnetFieldReady, magnetFieldPicks, useMagnetField, fluxStacks, isMagnet, magnetPushReady, magnetPullReady, magnetKickTargets, magnetPicking, magnetChoices, answerMagnet, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks, setMachineLook } from "@/lib/duel";
 
 /** Mana trong mộ cần cộng dồn để có đủ n sao (mốc 1, 3, 5, 7). */
 const starPrice = (n: number) => STAR_COST.slice(0, n).reduce((a, b) => a + b, 0);
@@ -428,6 +428,9 @@ import { markReplay, recordGame } from "@/lib/profile";
 import { ReplayBook, ReplayRecorder, packReplay, unpackReplay } from "@/lib/replay";
 import { loadReplayAsk, PLAYER_NAME, playerId, PROFILE_BACK_KEY, REPLAY_KEY, usePulse, WATCH_KEY, WATCH_SEAT_KEY } from "@/lib/friend-state";
 
+// Trang chơi chạy ở luồng chính: bật chụp nước của máy vào lịch sử ván (18/12, chỉ để chép gửi, không hiện khi chơi).
+setMachineLook(true);
+
 export const Route = createFileRoute("/play")({ component: PlayPage });
 
 const NO_COMBO: ComboGuide = { hand: [], units: [], field: false, fieldPick: null, pick: null };
@@ -604,6 +607,8 @@ type Staged = {
 /** Giữa lá hiện to giữa sân, theo % chiều cao bàn. */
 const SHOW_TOP = 47;
 const PEEK_TOP = 9;
+/** Đỉnh hình dung hợp trong bảng chọn dung hợp, tính theo chiều cao sân (chân hình ở 61,7%). */
+const FUSE_ART_TOP = 0.292;
 /** `third` and `c`: the third knight of a three-knight fusion and where it stands, so all three cards fly in. */
 type FuseOpt = { uid: string; slot: 0 | 1 | 2 | 3 | 4 | 5; resultId: string; cost: number; set?: { mats: FuseMat[] } };
 /** Dung hợp từ lá giống nhau: hình và chỗ của từng nguyên liệu ngoài lá đang kéo, để cảnh dung hợp bay đúng. */
@@ -1945,8 +1950,28 @@ function gnawBoosted(prev: Duel, next: Duel) {
   return false;
 }
 
+/**
+ * Quái bị ĐẨY VỀ TAY (Hoán vị từ trường của nam châm, chủ game 18/12): còn sống, rời sân, và dòng báo mới nói "bị đẩy về tay".
+ * Không phải bị hạ nên không hiện "Hạ"; hình lá bay thẳng về tay bài (hiệu ứng ở `homeGhosts`).
+ */
+function pushedHome(prev: Duel | null, next: Duel): Array<{ side: Side; index: number; mon: FieldMon }> {
+  if (!prev || prev === next) return [];
+  const fresh = next.log.length > prev.log.length ? next.log.slice(prev.log.length) : [next.live];
+  if (!fresh.some((line) => /bị đẩy về tay/.test(line ?? ""))) return [];
+  const out: Array<{ side: Side; index: number; mon: FieldMon }> = [];
+  for (const side of [0, 1] as const) {
+    prev.players[side].field.forEach((mon, index) => {
+      if (!mon || mon.hp <= 0) return;
+      const stays = next.players[0].field.some((unit) => unit?.uid === mon.uid) || next.players[1].field.some((unit) => unit?.uid === mon.uid);
+      if (!stays && next.players[side].reserve.length > prev.players[side].reserve.length) out.push({ side, index, mon });
+    });
+  }
+  return out;
+}
+
 function fallenMon(prev: Duel | null, next: Duel, side: Side, index: number): FieldMon | null {
   if (!prev || prev === next) return null;
+  if (pushedHome(prev, next).some((row) => row.side === side && row.index === index)) return null;
   if (prev.fx === next.fx && prev.pending === next.pending) return null;
   if (next.fx !== prev.fx && /Thu hồi quái/.test(next.live)) return null;
   const was = prev.players[side].field[index];
@@ -1970,6 +1995,7 @@ function showEffects(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: 
   const floaters: Floater[] = [];
   const falls: Fall[] = [];
   const pops: string[] = [];
+  const pushedUids = new Set(pushedHome(prev, next).map((row) => row.mon.uid));
   const lunges: string[] = [];
   const hits: string[] = [];
   const glides: Record<string, { dx: number; dy: number }> = {};
@@ -2089,7 +2115,7 @@ function showEffects(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: 
       if (was && now && now.uid === was.uid && (now.chain ?? 0) > (was.chain ?? 0)) hits.push(now.uid);
       // Cấp số nhân (chủ game 11/12): Kuriboh mới tách ra đứng ngay ô của Kuriboh vừa bị hạ, ô không trống nên vẫn phải tính là "Hạ".
       const split = Boolean(was && now && now.uid !== was.uid && was.cardId === "cuc-bong-ma-quai" && was.mult && !fieldMon(next, was.uid));
-      if (was && (!now || split) && !glideTo && !(next.fx !== prev.fx && /Thu hồi quái/.test(next.live))) {
+      if (was && (!now || split) && !glideTo && !pushedUids.has(was.uid) && !(next.fx !== prev.fx && /Thu hồi quái/.test(next.live))) {
         const said = next.fx !== prev.fx ? next.live : "";
         const beam = laserOf(`mon:${was.uid}`);
         const clockKill = next.fx !== prev.fx && side !== next.turn && /cường hoá và tiêu diệt|quét cả sân/.test(next.live);
@@ -2497,16 +2523,17 @@ function PlayPage() {
   const [fuseChoice, setFuseChoice] = useState<{ index: number; opts: FuseOpt[]; at: number } | null>(null);
   const [clockOn, setClockOn] = useState<string | null>(null);
   const fusePickRef = useRef<HTMLDivElement | null>(null);
+  /** Bảng chọn dung hợp: bấm bảng mô tả (nằm sau hình) thì bảng nổi lên trên hình để đọc; bấm hình hoặc nền thì hạ xuống. */
+  const [fusePeekFront, setFusePeekFront] = useState(false);
+  useEffect(() => { setFusePeekFront(false); }, [fuseChoice?.at, Boolean(fuseChoice)]);
   // Bảng chọn dung hợp: hình quái nằm ngay dưới bảng mô tả (cao thấp tuỳ số dòng), nút Dung hợp cố định ở ~60% sân (chủ game 18/11).
   useLayoutEffect(() => {
     const box = fusePickRef.current;
     if (!box) return;
     const fit = () => {
-      const peek = box.querySelector<HTMLElement>(".hand-peek");
       const whole = box.getBoundingClientRect();
-      const bottom = peek ? peek.getBoundingClientRect().bottom - whole.top : whole.height * 0.34;
-      // Chân hình luôn ở 61,7% sân, cao tối đa 28,5% (đo theo ảnh chụp bảng Khổng lồ của chủ game 18/11); bảng mô tả dài hơn thì hình thấp lại.
-      const top = Math.max(whole.height * 0.332, bottom + whole.height * 0.012);
+      // Chủ game 18/12: hình dung hợp luôn to bằng nhau, chân hình ở 61,7% sân, nằm TRÊN bảng mô tả (không bị bảng che, bảng dài cũng không đẩy hình thấp xuống).
+      const top = whole.height * FUSE_ART_TOP;
       box.style.setProperty("--pick-top", `${top}px`);
       box.style.setProperty("--pick-h", `${Math.max(120, whole.height * 0.617 - top)}px`);
     };
@@ -2545,6 +2572,14 @@ function PlayPage() {
   // bấm lại lá thì sang kỹ năng kế, hết thì về đầu); kéo lá quái ra = `stage` (lá to giữa sân + lựa chọn); lá vừa rút hiện
   // giữa màn (`drawShows`, lần lượt từng lá) rồi mới về tay.
   const [peekAt, setPeekAt] = useState(0);
+  /** Lá giữa sân luôn nằm trên bảng mô tả; bấm bảng thì bảng nổi lên trên lá để đọc, bấm chỗ khác thì hạ xuống (chủ game 18/12). */
+  const [peekFront, setPeekFront] = useState(false);
+  useEffect(() => {
+    if (!peekFront) return;
+    const down = (event: Event) => { if (!(event.target as HTMLElement | null)?.closest?.(".hand-peek")) setPeekFront(false); };
+    window.addEventListener("pointerdown", down, true);
+    return () => window.removeEventListener("pointerdown", down, true);
+  }, [peekFront]);
   /** Chị em Harpie (chủ game 26/11): lá nào trong 3 chị em đang xem mô tả ở bảng dung hợp. */
   const [kinAt, setKinAt] = useState(0);
   const [stage, setStage] = useState<Staged | null>(null);
@@ -2648,6 +2683,9 @@ function PlayPage() {
   /** Hoán đổi (chủ game 30/10): the monster that goes back into a hand flies there as a ghost of its card. */
   const [swapGhost, setSwapGhost] = useState<{ key: number; mon: FieldMon; rect: { left: number; top: number; width: number; height: number }; to: { x: number; y: number } } | null>(null);
   const swapSeen = useRef<Duel | null>(null);
+  /** Quái bị đẩy về tay (chủ game 18/12): mỗi con là một hình lá bay từ ô của nó về tay bài. */
+  const [homeGhosts, setHomeGhosts] = useState<Array<{ key: number; mon: FieldMon; rect: { left: number; top: number; width: number; height: number }; to: { x: number; y: number } }>>([]);
+  const homeSeen = useRef<Duel | null>(null);
   const boxSeen = useRef<Duel | null>(null);
   const [boxShow, setBoxShow] = useState<{ key: number; host: HTMLElement; spots: BoxSpot[] } | null>(null);
   const [recallPick, setRecallPick] = useState<number[]>([]);
@@ -2698,6 +2736,8 @@ function PlayPage() {
   const [mirrorBack, setMirrorBack] = useState<{ base: Duel; chain: ChainOrb[] } | null>(null);
   const ghostTimers = useRef<number[]>([]);
   const okAfterGhost = useRef(false);
+  const peekCatch = useRef<((next: Duel) => void) | null>(null);
+  const ghostStop = useRef<(restore?: boolean) => void>(() => undefined);
   const okBtn = useRef<HTMLButtonElement | null>(null);
   // Whom the waiting action lands on (dòng chảy đợt 2), worked out once per state of the match.
   const reachMemo = useRef<{ duel: Duel | null; reach: Reach | null }>({ duel: null, reach: null });
@@ -3420,6 +3460,28 @@ function PlayPage() {
     }
   }, [duel]);
 
+  // Quái bị đẩy về tay (chủ game 18/12): thay "bị hạ rồi biến lên tay" bằng hình lá bay từ ô về tay bài.
+  useLayoutEffect(() => {
+    const before = homeSeen.current;
+    homeSeen.current = duel;
+    if (!duel || !before) return;
+    const rows = pushedHome(before, duel);
+    if (!rows.length) return;
+    const made: Array<{ key: number; mon: FieldMon; rect: { left: number; top: number; width: number; height: number }; to: { x: number; y: number } }> = [];
+    rows.forEach((row, n) => {
+      const el = document.querySelector<HTMLElement>(`[data-slot="${row.side}-${row.index}"]`);
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const cy = rect.top + rect.height / 2;
+      const box = document.querySelector(cy > window.innerHeight / 2 ? ".hand" : ".foe-fan")?.getBoundingClientRect();
+      const to = box ? { x: box.left + box.width / 2, y: box.top + box.height / 2 } : { x: window.innerWidth / 2, y: cy > window.innerHeight / 2 ? window.innerHeight : 0 };
+      made.push({ key: Date.now() + n, mon: row.mon, rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height }, to });
+    });
+    if (!made.length) return;
+    holdBusy(780);
+    setHomeGhosts((list) => [...list, ...made]);
+  }, [duel]);
+
   // Hộp ma thuật (chủ game 02/11): a cabinet over each of the two slots that traded, the old card showing until the
   // doors close; when they come home (the round ends, or one falls) the cards slide back.
   useLayoutEffect(() => {
@@ -3971,7 +4033,12 @@ function PlayPage() {
         const box = back?.getBoundingClientRect();
         if (box && box.width > 0) {
           place = { left: box.left, top: box.top, width: box.width, height: box.height };
-          face = <img src="/ui/card-back-foe.webp" alt="" draggable={false} />;
+          // Mọi lá bị bỏ khỏi tay đối thủ đều lật mặt để biết bỏ lá gì (chủ game 18/12).
+          const shownMon = drop.card ? monsterCard(drop.card) : null;
+          const shownSpell = drop.card && !shownMon && spellCard(drop.card) ? drop.card : null;
+          face = shownMon ? <CardFace monster={shownMon} hand level={1} />
+            : shownSpell ? <CardFace spellId={shownSpell} hand />
+            : <img src="/ui/card-back-foe.webp" alt="" draggable={false} />;
         }
       }
       if (face && place) born.push({ id: (flightId.current += 1), rect: place, face, dust });
@@ -5994,7 +6061,9 @@ function PlayPage() {
   // The eye is open whenever a reaction row stands, whether this side has acted or not (chủ game 30/10); only X opens
   // when this side has an action to cancel. With nothing of this side queued the preview is the match as it goes on if
   // this side lets the waiting action through.
-  const eyeOn = Boolean(ghost) || Boolean(queue) || Boolean(responding && duel.hold && !duel.hold.stage);
+  // Dòng chảy đã lên (chủ game 18/12): đòn đánh đang ngắm đã đủ mục tiêu thì mắt được mở, xem trước như đã tuyên bố.
+  const aimEye = !queue && mine && duel.step === "main" && duel.turn === viewer && Boolean(aimLit) && (aim?.kind === "attack" || aim?.kind === "skill");
+  const eyeOn = Boolean(ghost) || Boolean(queue) || Boolean(responding && duel.hold && !duel.hold.stage) || aimEye;
   // X còn mở khi Gương phòng hộ đứng sẵn tự dựng trước đòn của mình và chưa phát động (chủ game 09/11).
   const withdrawOn = !queue && Boolean(mirrorBack) && mine && mirrorWaits(duel, viewer);
   // In the preview the queued icons have gone through, so they show as cracks; one whose roll is still to come keeps
@@ -6709,6 +6778,10 @@ function PlayPage() {
   }
 
   function apply(next: Duel) {
+    if (peekCatch.current) {
+      peekCatch.current(next);
+      return;
+    }
     if (!duel || ghost || next === duel) return;
     const held = queueStep(duel, next);
     if (held) {
@@ -6756,12 +6829,35 @@ function PlayPage() {
     if (!realDuel || ghost || !eyeOn) return;
     let run: ForeRun;
     try {
-      run = foreRun(realDuel, queue?.kind ?? "pass", viewer);
+      let start: Duel = realDuel;
+      let kind: "act" | "answer" | "pass" = queue?.kind ?? "pass";
+      if (!queue && aimEye && aimLit) {
+        // Hành động đang ngắm (đánh thường hoặc mọi skill): chạy đúng đường bấm OK nhưng chỉ bắt kết quả, chưa áp thật.
+        let got: Duel | null = null;
+        const keepAim = aim;
+        const keepLit = aimLit;
+        peekCatch.current = (next) => {
+          got = next;
+        };
+        try {
+          slideFire.current(aimLit);
+        } finally {
+          peekCatch.current = null;
+        }
+        setAim(keepAim);
+        setAimLit(keepLit);
+        if (!got) return;
+        const held = queueStep(realDuel, got);
+        if (!held) return;
+        start = held.next;
+        kind = "act";
+      }
+      run = foreRun(start, kind, viewer);
     } catch {
       return;
     }
     const base = realDuel;
-    setAim(null);
+    if (!aimEye) setAim(null);
     setInspect(null);
     setGhost({ base, shown: base, run, chain, queue });
     const n = run.steps.length;
@@ -6785,8 +6881,11 @@ function PlayPage() {
         setFoeNote({ key: `fore-${Date.now()}`, head: { name: tr("Xem trước"), tone: SKILL_GLOW.active }, lines });
       }, 200 + n * gap + 250),
     );
+    // Tự về thực tại sau 8 giây (chủ game 18/12).
+    timers.push(window.setTimeout(() => ghostStop.current(), 8000));
     ghostTimers.current = timers;
   }
+  ghostStop.current = stopGhost;
 
   /** X: everything queued goes back (cards to the hand, mana back); the opponent never saw any of it. */
   function cancelQueue() {
@@ -9451,6 +9550,7 @@ function PlayPage() {
     pickPeekRaw && clockShown
       ? { ...pickPeekRaw, name: tr(clockShown.name), cardId: clockShown.id, stats: { atk: clockShown.atk, def: clockShown.def, mdef: clockShown.mdef, hp: clockShown.hp }, skills: skillsOf(clockShown.id, clockShown.skill ?? "") }
       : pickPeekRaw;
+  const peekTap = () => (playUi("soft"), peekFront ? setPeekAt((at) => at + 1) : setPeekFront(true));
   const handRect = (target: string) => {
     const pick = document.querySelector<HTMLElement>(`.hand [data-hand="${target}"]`);
     pick?.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -11853,6 +11953,7 @@ function PlayPage() {
           />
         ) : null}
         {swapGhost ? <SwapGhost key={swapGhost.key} ghost={swapGhost} onDone={() => setSwapGhost(null)} /> : null}
+        {homeGhosts.map((ghost) => <SwapGhost key={ghost.key} ghost={ghost} onDone={() => setHomeGhosts((list) => list.filter((row) => row.key !== ghost.key))} />)}
         {boxShow ? <BoxFx key={boxShow.key} host={boxShow.host} spots={boxShow.spots} onDone={() => { setBoxShow(null); releaseBusy(); }} /> : null}
         {riteAsk && you.hand[riteAsk.index] === RITE_CARD && riteDeadFor(duel, viewer).length > 1 ? (
           <PickPanel
@@ -12873,7 +12974,8 @@ function PlayPage() {
                 at={pickPeek.skills.length ? peekAt % pickPeek.skills.length : 0}
                 onPick={(index) => (playUi("soft"), setPeekAt(index))}
                 top={PEEK_TOP}
-                onTap={() => (playUi("soft"), setPeekAt((at) => at + 1))}
+                front={peekFront}
+                onTap={peekTap}
               />
             ) : null}
           </div>
@@ -13075,7 +13177,9 @@ function PlayPage() {
             at={pickPeek.skills.length ? peekAt % pickPeek.skills.length : 0}
             onPick={(index) => (playUi("soft"), setPeekAt(index))}
             top={PEEK_TOP}
-            onTap={() => (playUi("soft"), setPeekAt((at) => at + 1))}
+            front={peekFront}
+            under={Boolean(stage)}
+            onTap={peekTap}
           />
         ) : null}
         {tutorial && pickStage === "menu" && pickActs.length > 1 && pickSpot && pickMon !== null ? (
@@ -13848,18 +13952,19 @@ function PlayPage() {
           </div>
         ) : null}
         {fuseChoice && !fuseShow ? (
-          <div ref={fusePickRef} className="fuse-pick" onClick={() => setFuseChoice(null)}>
+          <div ref={fusePickRef} className={`fuse-pick${fusePeekFront ? " is-peek-front" : ""}`} onClick={(event) => { if ((event.target as HTMLElement).closest(".hand-peek")) return; if (fusePeekFront) setFusePeekFront(false); else setFuseChoice(null); }}>
             {fuseChoice.opts.map((opt, i) => (
-              <div key={opt.resultId} className={`fuse-pick-col${i === fuseChoice.at ? " is-on" : ""}`} onClick={(event) => event.stopPropagation()}>
+              <div key={opt.resultId} className={`fuse-pick-col${i === fuseChoice.at ? " is-on" : ""}`} onClick={(event) => { event.stopPropagation(); setFusePeekFront(false); }}>
                 <img
                   className="fuse-pick-art"
-                  src={`/art/fuse/${opt.resultId}.webp`}
+                                  src={`/art/fuse/${opt.resultId}.webp`}
                   alt={tr(monsterCard(opt.resultId)?.name ?? "")}
                   onError={(event) => { const el = event.currentTarget; if (!el.dataset.fallback) { el.dataset.fallback = "1"; el.src = artSrc(opt.resultId, 1); el.classList.add("is-flat"); } }}
                   draggable={false}
                   onClick={() => {
                     playUi("soft");
                     setPeekAt(0);
+                    setFusePeekFront(false);
                     setFuseChoice({ ...fuseChoice, at: i });
                   }}
                 />
@@ -13870,7 +13975,7 @@ function PlayPage() {
               const card = monsterCard(fuseChoice.opts[fuseChoice.at].resultId);
               if (!card) return null;
               const info: PeekInfo = { name: tr(card.name), cardId: card.id, stars: card.stars, stats: { atk: card.atk, def: card.def, mdef: card.mdef, hp: card.hp }, skills: skillsOf(card.id, card.skill ?? "") };
-              return <HandPeek info={info} at={info.skills.length ? peekAt % info.skills.length : 0} onPick={(index) => (playUi("soft"), setPeekAt(index))} top={PEEK_TOP} onTap={() => (playUi("soft"), setPeekAt((at) => at + 1))} />;
+              return <HandPeek info={info} at={info.skills.length ? peekAt % info.skills.length : 0} onPick={(index) => (playUi("soft"), setPeekAt(index))} top={PEEK_TOP} onTap={() => (playUi("soft"), fusePeekFront ? setPeekAt((at) => at + 1) : setFusePeekFront(true))} />;
             })()}
           </div>
         ) : null}
@@ -14823,7 +14928,7 @@ function BoardSlot({
         {fog || unveil === "foe" ? <img className={`lurk-fog${unveil === "foe" ? " is-out" : ""}`} src="/ui/suong-mu-dung.webp" alt="" draggable={false} /> : null}
         {unveil === "foe" ? <FogWipe /> : null}
         {(mask ? HAT_ART : fieldArt(mon)) ? <img className="art" src={mask ? HAT_ART : fieldArt(mon)} alt="" draggable={false} style={veil ? { filter: "brightness(0)" } : undefined} /> : null}
-        <img className="frame" src="/ui/frame-hand-nogem.png" alt="" draggable={false} />
+        <img className="frame" src="/ui/frame-hand-nogem.webp" alt="" draggable={false} />
         {veil || decoy || mask || mon.cardId === "mu" || disarmed(mon) ? null : <KeywordRow cardId={mon.cardId} />}
         {veil || decoy ? (decoy ? null : <i className="sea-veil">{tr("Ẩn")}</i>) : mask || mon.cardId === "mu" ? null : (
         <span className="badges">

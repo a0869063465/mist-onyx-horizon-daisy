@@ -4,6 +4,7 @@ import {
   aiAnswerAsk,
   aiStep,
   setRescueTaste,
+  setMachineLook,
   assignBlock,
   assignCover,
   attackFace,
@@ -99,7 +100,9 @@ import {
   hexAtkMages,
   hoofRiders,
   hoofTargets,
+  MAG_ALPHA,
   MAG_BETA,
+  MAG_GRAMMA,
   magnetChoices,
   magnetFieldPicks,
   magnetFieldReady,
@@ -120,6 +123,7 @@ import {
   witherPicks,
 } from "./duel.ts";
 import { fieldBindsFor } from "./field-chips.ts";
+import { comboGuide, type ComboGuide } from "./combo-guide.ts";
 import { habitBonus, habitSig, rescueTaste, type HabitBook } from "./habit-book.ts";
 
 /**
@@ -537,6 +541,12 @@ export function quiet(state: Duel, budget = 2): Duel {
     }
     const ask = askOf(s);
     if (ask === FOE) return s;
+    // Bảng Hút/Đẩy của máy trong lúc thử nước: chọn theo đường combo nam châm (nếu có), để máy thấy được cả chuỗi.
+    const guided = guidedMagnet(s);
+    if (guided && moved(s, guided)) {
+      s = guided;
+      continue;
+    }
     const answered = aiAnswerAsk(s);
     if (answered && answered !== s && moved(s, answered)) {
       s = answered;
@@ -551,6 +561,56 @@ export function quiet(state: Duel, budget = 2): Duel {
     return s;
   }
   return s;
+}
+
+/* ── Combo của chủ game (18/12): bước đúng đường combo được cộng điểm, máy đi trọn chuỗi thay vì từng nước rời ── */
+
+/** Điểm thưởng cho mỗi bước đúng đường combo: đủ thắng một nước "ngang điểm" khác, không đủ để bỏ đòn kết liễu. */
+const COMBO_STEP = 3;
+const MAGNETS = [MAG_ALPHA, MAG_BETA, MAG_GRAMMA];
+
+const guideMemo = new WeakMap<Duel, ComboGuide>();
+function guideOf(state: Duel): ComboGuide {
+  let guide = guideMemo.get(state);
+  if (!guide) {
+    guide = comboGuide(state, ME);
+    guideMemo.set(state, guide);
+  }
+  return guide;
+}
+
+/**
+ * Combo nam châm (`docs/nam-cham-combo.md`): mở bằng Gramma hoặc Alpha (hướng dẫn trong game chỉ bắt đầu khi đã có
+ * 1 lá trên sân, máy thì cần biết cả bước mở), rồi theo `comboGuide` như glow xanh ngọc của người chơi.
+ */
+function comboStep(state: Duel, act: Act): number {
+  const me = state.players[ME];
+  if (!me.magnet || state.turn !== ME) return 0;
+  const guide = guideOf(state);
+  switch (act[0]) {
+    case "summon": {
+      if (guide.hand.includes(act[1])) return COMBO_STEP;
+      const id = me.reserve[act[1]]?.id;
+      if (id !== MAG_GRAMMA && id !== MAG_ALPHA) return 0;
+      const has = (want: string) => me.field.some((mon) => mon?.cardId === want) || me.reserve.some((held) => held.id === want) || me.monsterDeck.some((held) => held.id === want) || (me.spent ?? []).includes(want);
+      const opening = !me.field.some((mon) => mon && MAGNETS.includes(mon.cardId)) && MAGNETS.every(has);
+      // Mở bằng Gramma (xong trong 1 lượt khi có Từ trường), Alpha là đường thứ hai.
+      return opening ? (id === MAG_GRAMMA ? COMBO_STEP : COMBO_STEP * 0.7) : 0;
+    }
+    case "field":
+      return guide.field && guide.fieldPick === act[1] ? COMBO_STEP : 0;
+    case "skill":
+      return guide.units.includes(act[1]) ? COMBO_STEP : 0;
+    default:
+      return 0;
+  }
+}
+
+/** Lựa chọn Hút/Đẩy theo đường combo; null khi bảng không phải của máy hay không có đường. */
+function guidedMagnet(state: Duel): Duel | null {
+  if (magnetPicking(state)?.side !== ME) return null;
+  const pick = guideOf(state).pick;
+  return pick ? answerMagnet(state, pick) : null;
 }
 
 /* ── Liệt kê nước đi ── */
@@ -1007,7 +1067,7 @@ function planTurn(state: Duel, deadline: number): Act {
   const grow = (parent: { first: Act | null; bonus: number; last: string | null }, at: Duel, move: Move): Line => {
     const settled = quiet(move.s);
     const sig = book ? actSig(at, move.act) : null;
-    const bonus = parent.bonus + habitBonus(book, sig, parent.last);
+    const bonus = parent.bonus + habitBonus(book, sig, parent.last) + comboStep(at, move.act);
     return {
       first: parent.first ?? move.act,
       now: settled,
@@ -1077,6 +1137,10 @@ function pickAsk(state: Duel): Act | null {
             ["magnet", choice.code, "back"],
           ],
     );
+    // Đường combo nam châm: chỉ xét lá combo (hàng đặt vẫn chấm điểm).
+    const pick = guideOf(state).pick;
+    const combo = pick ? acts.filter((act) => act[1] === pick) : [];
+    if (combo.length) acts = combo;
   } else if (state.upkeep && state.turn === ME && state.step === "main" && !state.legs && state.gemCap == null && state.gemWarn == null && !state.preyAsk) {
     acts = [["upkeep", true], ["upkeep", false]];
     ahead = true;
@@ -1094,6 +1158,16 @@ function pickAsk(state: Duel): Act | null {
 
 /** Nước máy (bên 1) chọn lúc này; null khi không tới lượt máy. */
 export function brainChoose(state: Duel, budgetMs = BUDGET_MS): Act | null {
+  // Máy thử nước thì không chụp nước của máy (chỉ nước thật, chạy ở `runAct` sau đó, mới chụp).
+  const was = setMachineLook(false);
+  try {
+    return chooseCore(state, budgetMs);
+  } finally {
+    setMachineLook(was);
+  }
+}
+
+function chooseCore(state: Duel, budgetMs: number): Act | null {
   if (state.mode !== "ai" || state.winner !== null || state.reel || state.wheel) return null;
   const picked = pickAsk(state);
   if (picked) return picked;

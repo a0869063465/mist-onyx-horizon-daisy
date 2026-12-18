@@ -120,7 +120,7 @@ export const FX_VIDEOS = [
 
 const CORE_PICTURES = [
   "/home-bg-video.jpg",
-  "/title.png",
+  "/title.webp",
   ...BOARD_ARTS,
   "/ui/act-pass.webp?v=1",
   "/ui/act-turn.webp?v=1",
@@ -139,8 +139,8 @@ const CORE_PICTURES = [
   "/card-frame.png",
   "/spell-frame.png",
   "/field-frame.png",
-  "/mark-tang.png",
-  "/mark-giam.png",
+  "/mark-tang.webp",
+  "/mark-giam.webp",
   "/mark-moi.png",
   "/env/seam.png",
   "/tutorial/nguoi-giu-khoa.webp",

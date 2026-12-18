@@ -33,7 +33,7 @@ import { relatedCards } from "./related.ts";
 import { keywordsOf, type KeywordId } from "./keywords.ts";
 import { spellKind, spellSpeed } from "./spell-kinds.ts";
 import { FOG_ENV, HIDE_FEE, LURK_ROUNDS, LURK_WAKE } from "./hidden-kinds.ts";
-import type { DecisionLook, EventTarget, HitNote, LookOption, MatchEvent } from "./match-history.ts";
+import type { DecisionLook, EventTarget, HitNote, LookOption, MachineLook, MatchEvent } from "./match-history.ts";
 
 export type Side = 0 | 1;
 
@@ -1232,6 +1232,16 @@ const LOOK_SKILLS: Record<string, Array<{ index: number; cast: "self" | "aim" | 
   "nang-va-gio": [{ index: 0, cast: "declare" }],
 };
 let listingChoices = false;
+/**
+ * Chụp nước của máy (18/12): chỉ trang chơi bật (luồng chính); luồng tính nước của máy (worker) và các lần máy thử nước
+ * trong `brainChoose` đều tắt, nên máy không chậm đi. Trả lại giá trị cũ để bọc try/finally.
+ */
+let machineLook = false;
+export function setMachineLook(on: boolean): boolean {
+  const was = machineLook;
+  machineLook = on;
+  return was;
+}
 
 function manaPool(player: { orb: number; flask: number }) {
   return player.orb + player.flask;
@@ -1495,6 +1505,19 @@ function buildLook(before: Duel, after: Duel, event: TraceEvent): DecisionLook |
   };
 }
 
+function buildSeen(before: Duel): MachineLook {
+  const me = before.players[1];
+  return {
+    step: before.step,
+    orb: me.orb,
+    flask: me.flask,
+    stars: me.stars,
+    hand: [...me.hand],
+    reserve: me.reserve.map((card) => card.id),
+    field: [before.players[0].field.map((mon) => lookMon(mon)), me.field.map((mon) => lookMon(mon))],
+  };
+}
+
 /** Một lần phát động tấn công của bên giữ token (đánh thường hoặc skill gây sát thương), cho Dấu ấn phượng hoàng. */
 function strikeEvent(before: Duel, event: TraceEvent): boolean {
   if (!event.ok || event.actor !== attackRound(before)) return false;
@@ -1544,12 +1567,21 @@ function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
       listingChoices = false;
     }
   }
+  let seen: MachineLook | undefined;
+  if (machineLook && !listingChoices && event.actor === 1 && event.ok && event.auto !== true && LOOK_KINDS.has(event.kind)) {
+    try {
+      seen = buildSeen(before);
+    } catch {
+      seen = undefined;
+    }
+  }
   const row: MatchEvent = {
     cause: null,
     auto: false,
     hit: null,
     ...event,
     ...(look ? { look } : {}),
+    ...(seen ? { seen } : {}),
     n: start + 1,
     id: freshId(current),
     ...boardStats(after),
@@ -6428,6 +6460,10 @@ function dropPick(player: Player, pick: string): Player | null {
   return index < player.hand.length ? dropHandCard(player, index) : null;
 }
 /** The card id at "r:i" / "s:i" on a hand. */
+/** Tên lá (quái hoặc phép) theo id, dùng ghi báo cáo khi xé lá trên tay. */
+function anyCardName(id: string): string {
+  return monsterCard(id)?.name ?? spellCard(id)?.name ?? "1 lá";
+}
 function pickCard(player: Player, pick: string): string {
   const hit = /^([rs]):(\d+)$/.exec(pick);
   if (!hit) return "";
@@ -6453,8 +6489,9 @@ function reapHand(state: Duel, side: Side, attacker: FieldMon): { state: Duel; l
   const pick = picks[Math.floor(Math.random() * picks.length)];
   const dropped = dropPick(foe, pick);
   if (!dropped) return { state, line: "" };
-  const next = patch({ ...state, seq: state.seq + 1, discard: { id: state.seq + 1, drops: [{ side: foeSide, at: pick, card: pickCard(foe, pick) }] } }, foeSide, dropped);
-  return { state: next, line: ` Gặt hồn: ${sideName(foeSide)} huỷ 1 lá ngẫu nhiên trên tay.` };
+  const lost = pickCard(foe, pick);
+  const next = patch({ ...state, seq: state.seq + 1, discard: { id: state.seq + 1, drops: [{ side: foeSide, at: pick, card: lost }] } }, foeSide, dropped);
+  return { state: next, line: ` Gặt hồn: ${sideName(foeSide)} huỷ ${anyCardName(lost)} (1 lá ngẫu nhiên trên tay).` };
 }
 /** Every card on a hand as "r:i" / "s:i". */
 export function handPicks(player: Player): string[] {
@@ -6503,7 +6540,7 @@ export function answerSangan(state: Duel, pick: string | null): Duel {
     sanganAsk: null,
     discard: { id: seq, drops, sanganDrawn: drawn.length },
   }, ask.side, { ...dropped, monsterDeck, reserve: [...dropped.reserve, ...drawn] });
-  return payYield(note(next, `Gọi bầy: ${sideName(ask.side)} bỏ 1 lá và ${drawn.length ? `rút ${drawn.length} lá` : "không còn quái phù hợp để rút"}.`));
+  return payYield(note(next, `Gọi bầy: ${sideName(ask.side)} bỏ ${anyCardName(drops[0]!.card)} và ${drawn.length ? `rút ${drawn.length} lá` : "không còn quái phù hợp để rút"}.`));
 }
 function freeDraws(player: Player, n: number): { player: Player; got: number } {
   let next = player;
@@ -6541,8 +6578,8 @@ function castRebirth(state: Duel, side: Side, mon: FieldMon, extra: string | nul
   next = patch(next, foeSide, foeDrawn.player);
   next = pingStars({ ...next, seq: next.seq + 1, discard: { id: next.seq + 1, drops } }, side, before, paid.stars);
   // Viết hoa "Bạn"/"Đối thủ" để trang trận đổi đúng góc nhìn; tránh cụm "Đối thủ rút" (trang trận che tên lá rút ở đó).
-  const foeLine = foePicks.length ? `${sideName(foeSide)} bỏ 1 lá ngẫu nhiên và rút ${foeDrawn.got} lá` : `${sideName(foeSide)} không có lá để bỏ, vẫn rút ${foeDrawn.got} lá`;
-  return note(next, `${chipLabel(EGG, "life")}: ${sideName(side)} bỏ 1 lá và rút ${yourDrawn.got} lá; ${foeLine}.`, "heal");
+  const foeLine = foePicks.length ? `${sideName(foeSide)} bỏ ${anyCardName(drops[1]!.card)} (ngẫu nhiên) và rút ${foeDrawn.got} lá` : `${sideName(foeSide)} không có lá để bỏ, vẫn rút ${foeDrawn.got} lá`;
+  return note(next, `${chipLabel(EGG, "life")}: ${sideName(side)} bỏ ${anyCardName(drops[0]!.card)} và rút ${yourDrawn.got} lá; ${foeLine}.`, "heal");
 }
 
 /** Tay tối đa (chủ game 27/11): quái dự bị và phép trên tay gộp chung. */
@@ -6583,7 +6620,7 @@ export function answerTrim(state: Duel, picks: string[] | null): Duel {
   let left = player;
   for (const pick of order) left = dropPick(left, pick) ?? left;
   const next = patch({ ...state, trimAsk: rest.length ? rest : null, seq: state.seq + 1, discard: { id: state.seq + 1, drops } }, ask.side, left);
-  return note(next, `${sideName(ask.side)} bỏ ${need} lá dư trên tay.`, "info");
+  return note(next, `${sideName(ask.side)} bỏ ${need} lá dư trên tay: ${drops.map((drop) => anyCardName(drop.card)).join(", ")}.`, "info");
 }
 /**
  * Máy bỏ lá dư (chủ game 27/11): bỏ lá không cần và không hợp chiến thuật, không phải lá yếu nhất. Lá giữ lại: quái
@@ -18348,7 +18385,7 @@ function castWither(state: Duel, side: Side, handIndex: number, pick: string | n
   const you: Player = { ...dropHandCard(dropped, handIndex - shift), wither: 0 };
   const seq = state.seq + 1;
   const next = pingStars(patch({ ...state, seq, discard: { id: seq, drops: [{ side, at: pick, card: lost }] } }, side, you), side, player.stars, you.stars);
-  return note(next, `Bào mòn sinh mệnh: ${sideName(side)} bỏ 1 lá trên tay. Bào mòn sinh mệnh án ngữ trên sân như tường thành.`, "spell");
+  return note(next, `Bào mòn sinh mệnh: ${sideName(side)} bỏ ${anyCardName(lost)} trên tay. Bào mòn sinh mệnh án ngữ trên sân như tường thành.`, "spell");
 }
 
 /**
@@ -18371,7 +18408,7 @@ function witherTick(state: Duel, holder: Side): { state: Duel; line: string } {
   const earlier = state.discard && state.discard.id === state.seq ? state.discard.drops : [];
   let next = patch({ ...state, seq, discard: { id: seq, drops: [...earlier, ...drops] } }, holder, { ...victim, reserve: [], hand: [], tolls: [] });
   next = patch(next, owner, { ...next.players[owner], wither: undefined, spent: [...(next.players[owner].spent ?? []), WITHER_CARD] });
-  return { state: next, line: `Bào mòn sinh mệnh đếm ${count}, kích hoạt: ${sideName(holder)} bỏ toàn bộ ${size} lá trên tay.` };
+  return { state: next, line: `Bào mòn sinh mệnh đếm ${count}, kích hoạt: ${sideName(holder)} bỏ toàn bộ ${size} lá trên tay (${drops.map((drop) => anyCardName(drop.card)).join(", ")}).` };
 }
 
 /** Bẫy thú (chủ game 20/11): phép nhanh 1 mana, tiêu diệt quái máu dưới 4 vừa triệu hồi hoặc phát động tấn công. */
@@ -23026,7 +23063,7 @@ function castSeal(state: Duel, side: Side, handIndex: number, replay: boolean): 
     const seq = next.seq + 1;
     next = patch({ ...next, seq, discard: { id: seq, drops: [{ side: foe, at: pick, card: id }] } }, foe, trimShown(left));
   }
-  return note(next, `${card.name}: ${sideName(foe)} bị xé 1 lá ngẫu nhiên trên tay.`, "spell");
+  return note(next, `${card.name}: ${sideName(foe)} bị xé ${anyCardName(id)} (1 lá ngẫu nhiên trên tay).`, "spell");
 }
 
 /**
@@ -23094,7 +23131,7 @@ function castPurge(state: Duel, side: Side, handIndex: number, replay: boolean):
     // Lá đã lộ (Con mắt, Trao đổi…) bị xé thì hết lộ, kể cả khi rút lại đúng lá cùng tên.
     const drawn = freeDraws(trimShown(emptied), picks.length);
     next = markShuffle(patch(next, at, drawn.player), at);
-    lines.push(`${sideName(at)} xé ${picks.length} lá, rút lại ${drawn.got} lá.`);
+    lines.push(`${sideName(at)} xé ${picks.length} lá (${picks.map((pick) => anyCardName(pickCard(held, pick))).join(", ")}), rút lại ${drawn.got} lá.`);
   }
   const seq = next.seq + 1;
   next = { ...next, seq, discard: { id: seq, drops } };

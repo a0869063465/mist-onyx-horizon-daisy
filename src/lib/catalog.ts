@@ -2140,7 +2140,7 @@ export function isWarrior(name: string): boolean {
 const ART_REV = "60";
 
 export function librarySrc(picture: string): string {
-  if (picture.startsWith("spell:")) return `/art/spells/${picture.slice(6)}.jpg?v=${ART_REV}`;
+  if (picture.startsWith("spell:")) return `/art/spells/${picture.slice(6)}.webp?v=${ART_REV}`;
   if (picture.startsWith("monster:")) return `/art/${picture.slice(8)}.jpg?v=${ART_REV}`;
   return "";
 }
@@ -2151,7 +2151,7 @@ export function spellSrc(id: string): string {
     const src = librarySrc(picture);
     if (src) return src;
   }
-  return `/art/spells/${id}.jpg?v=${ART_REV}`;
+  return `/art/spells/${id}.webp?v=${ART_REV}`;
 }
 
 export function artSrc(id: string, level = 1): string {
