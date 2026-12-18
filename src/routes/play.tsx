@@ -2499,6 +2499,9 @@ function PlayPage() {
   const [fuseChoice, setFuseChoice] = useState<{ index: number; opts: FuseOpt[]; at: number } | null>(null);
   const [clockOn, setClockOn] = useState<string | null>(null);
   const fusePickRef = useRef<HTMLDivElement | null>(null);
+  /** Bảng chọn dung hợp: bấm bảng mô tả (nằm sau hình) thì bảng nổi lên trên hình để đọc; bấm hình hoặc nền thì hạ xuống. */
+  const [fusePeekFront, setFusePeekFront] = useState(false);
+  useEffect(() => { setFusePeekFront(false); }, [fuseChoice?.at, Boolean(fuseChoice)]);
   // Bảng chọn dung hợp: hình quái nằm ngay dưới bảng mô tả (cao thấp tuỳ số dòng), nút Dung hợp cố định ở ~60% sân (chủ game 18/11).
   useLayoutEffect(() => {
     const box = fusePickRef.current;
@@ -13841,9 +13844,9 @@ function PlayPage() {
           </div>
         ) : null}
         {fuseChoice && !fuseShow ? (
-          <div ref={fusePickRef} className="fuse-pick" onClick={() => setFuseChoice(null)}>
+          <div ref={fusePickRef} className={`fuse-pick${fusePeekFront ? " is-peek-front" : ""}`} onClick={(event) => { if ((event.target as HTMLElement).closest(".hand-peek")) return; if (fusePeekFront) setFusePeekFront(false); else setFuseChoice(null); }}>
             {fuseChoice.opts.map((opt, i) => (
-              <div key={opt.resultId} className={`fuse-pick-col${i === fuseChoice.at ? " is-on" : ""}`} onClick={(event) => event.stopPropagation()}>
+              <div key={opt.resultId} className={`fuse-pick-col${i === fuseChoice.at ? " is-on" : ""}`} onClick={(event) => { event.stopPropagation(); setFusePeekFront(false); }}>
                 <img
                   className="fuse-pick-art"
                                   src={`/art/fuse/${opt.resultId}.webp`}
@@ -13853,6 +13856,7 @@ function PlayPage() {
                   onClick={() => {
                     playUi("soft");
                     setPeekAt(0);
+                    setFusePeekFront(false);
                     setFuseChoice({ ...fuseChoice, at: i });
                   }}
                 />
@@ -13863,7 +13867,7 @@ function PlayPage() {
               const card = monsterCard(fuseChoice.opts[fuseChoice.at].resultId);
               if (!card) return null;
               const info: PeekInfo = { name: tr(card.name), cardId: card.id, stars: card.stars, stats: { atk: card.atk, def: card.def, mdef: card.mdef, hp: card.hp }, skills: skillsOf(card.id, card.skill ?? "") };
-              return <HandPeek info={info} at={info.skills.length ? peekAt % info.skills.length : 0} onPick={(index) => (playUi("soft"), setPeekAt(index))} top={PEEK_TOP} onTap={() => (playUi("soft"), setPeekAt((at) => at + 1))} />;
+              return <HandPeek info={info} at={info.skills.length ? peekAt % info.skills.length : 0} onPick={(index) => (playUi("soft"), setPeekAt(index))} top={PEEK_TOP} onTap={() => (playUi("soft"), fusePeekFront ? setPeekAt((at) => at + 1) : setFusePeekFront(true))} />;
             })()}
           </div>
         ) : null}
