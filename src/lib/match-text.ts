@@ -50,3 +50,13 @@ export async function matchTextAt(at: number): Promise<string | null> {
   for (const match of matches) if (!best || Math.abs(match.endedAt - at) < Math.abs(best.endedAt - at)) best = match;
   return best && Math.abs(best.endedAt - at) < 120000 ? matchText(best, 1) : null;
 }
+
+/** Mã ván lưu và giờ kết thúc của ván Vs Máy khớp giờ `at` của hồ sơ (cùng cách ghép với `matchTextAt`); null khi không thấy. */
+export async function matchRefAt(at: number): Promise<{ id: string; endedAt: number } | null> {
+  const pack = await exportStoredHistory();
+  if (pack.status !== "ready") return null;
+  const matches = (JSON.parse(pack.json) as { matches: MatchRecord[] }).matches;
+  let best: MatchRecord | null = null;
+  for (const match of matches) if (!best || Math.abs(match.endedAt - at) < Math.abs(best.endedAt - at)) best = match;
+  return best && Math.abs(best.endedAt - at) < 120000 ? { id: best.id, endedAt: best.endedAt } : null;
+}

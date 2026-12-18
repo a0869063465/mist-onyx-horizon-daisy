@@ -16,7 +16,10 @@ import { DeckDrawer, type SummarySeat } from "@/components/game/match-summary";
 import { CardMonsterSheet, SpellSheet } from "@/components/game/card-sheets";
 import { cardName } from "@/lib/collection";
 import { errorText, logSync, syncEntries } from "@/lib/sync-log";
-import { matchTextAt, recentMatchesText } from "@/lib/match-text";
+import { matchRefAt, matchTextAt, recentMatchesText } from "@/lib/match-text";
+import { taughtIds, toggleTaught } from "@/lib/taught";
+import { resetBook } from "@/lib/habit-book";
+import { loadMatchHistory } from "@/lib/match-history";
 import { collectionStat, collectionOwned } from "@/lib/collection";
 import { ownedIds } from "@/lib/shop";
 import { shareable } from "@/lib/profile";
@@ -44,6 +47,20 @@ const percent = (have: number, total: number) => (total ? Math.floor((have / tot
  * Hồ sơ bạn bè (chủ game 31/10, theo ảnh Liên Quân: Lịch sử đấu, Chỉ số, Huy chương danh dự, Phần thưởng bộ sưu tập):
  * phần đầu (bố cục Tổng quan cũ) luôn hiện, 3 tab dưới cùng: Lịch sử đấu, Chỉ số, Bộ sưu tập. Chỉ tính trận với người.
  */
+/** Ẩn hai nút chép chẩn đoán hồ sơ và chép 3 ván (chủ game 18/12); đặt true để hiện lại. */
+const SHOW_COPY_TOOLS = false;
+
+/** Giờ kết thúc các ván lịch sử đã đánh dấu dạy máy. */
+function taughtEndTimes(): number[] {
+  const ids = taughtIds();
+  if (!ids.size) return [];
+  try {
+    return loadMatchHistory().filter((match) => ids.has(match.id)).map((match) => match.endedAt);
+  } catch {
+    return [];
+  }
+}
+
 export function FriendProfile({ friend, onClose }: { friend: string; onClose: () => void }) {
   const [view, setView] = useState<{ cover: string | null; name: string | null; mode: FriendMode | null; profile: Profile } | null | "fail">(null);
   const [why, setWhy] = useState("");
@@ -137,6 +154,21 @@ export function FriendProfile({ friend, onClose }: { friend: string; onClose: ()
   // Nút copy ván Vs Máy gần nhất (chủ game 14/12): chỉ hồ sơ của mình.
   const mine = friend === playerId();
   const [copyNote, setCopyNote] = useState("");
+  const [taughtTick, setTaughtTick] = useState(0);
+  /** Giờ kết thúc các ván đã đánh dấu dạy máy (đọc lại mỗi lần bấm). */
+  const taughtEnds = taughtTick >= 0 && mine ? taughtEndTimes() : [];
+  async function teachMatch(at: number) {
+    const ref = await matchRefAt(at);
+    if (!ref) {
+      setCopyNote(tr("Ván này không còn lưu trên máy."));
+      return;
+    }
+    const on = toggleTaught(ref.id);
+    resetBook();
+    setTaughtTick((n) => n + 1);
+    setCopyNote(tr(on ? "Đã đánh dấu ván dạy máy." : "Đã bỏ dấu dạy máy."));
+    window.setTimeout(() => setCopyNote(""), 2400);
+  }
   async function copyMatches(at?: number) {
     const text = at !== undefined ? await matchTextAt(at) : await recentMatchesText(3);
     if (!text) {
@@ -219,7 +251,7 @@ export function FriendProfile({ friend, onClose }: { friend: string; onClose: ()
             </select>
           </label>
         ) : null}
-        {mine ? (
+        {mine && SHOW_COPY_TOOLS ? (
           <button type="button" className="fp-copy" aria-label={tr("Sao chép ván Vs Máy gần nhất")} onClick={() => void copyMatches()}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z" />
@@ -276,7 +308,7 @@ export function FriendProfile({ friend, onClose }: { friend: string; onClose: ()
       ) : null}
       {view === "fail" && !localOwn ? <p className="fp-note">{tr("Không tải được hồ sơ.")}</p> : null}
       {view === "fail" && why && appMode() === "publisher" ? <p className="fp-note">{why}</p> : null}
-      {friend === playerId() ? (
+      {friend === playerId() && SHOW_COPY_TOOLS ? (
         <button type="button" className="fp-diag" onClick={() => void copyDiag()}>
           {diag === null ? "Sao chép chẩn đoán hồ sơ" : diag ? "Đã sao chép, dán gửi lại" : "Không sao chép được"}
         </button>
@@ -302,11 +334,18 @@ export function FriendProfile({ friend, onClose }: { friend: string; onClose: ()
                     <div className="fp-meta">
                       <i>
                         {mine && game.mode === "ai" ? (
-                          <button type="button" className="fp-rowcopy" aria-label={tr("Sao chép ván này")} onClick={() => void copyMatches(game.at)}>
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                              <path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z" />
-                            </svg>
-                          </button>
+                          <>
+                            <button type="button" className="fp-rowcopy is-bug" aria-label={tr("Sao chép ván này để báo lỗi")} onClick={() => void copyMatches(game.at)}>
+                              <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M10.6 3h2.8l-.5 11h-1.8zM12 16.6a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4z" />
+                              </svg>
+                            </button>
+                            <button type="button" className={`fp-rowcopy is-teach${taughtEnds.some((end) => Math.abs(end - game.at) < 120000) ? " is-on" : ""}`} aria-label={tr("Dạy máy ván này")} onClick={() => void teachMatch(game.at)}>
+                              <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M3 21l1.2-5L16.6 3.6a2 2 0 0 1 2.8 0l1 1a2 2 0 0 1 0 2.8L8 20l-5 1zm3.1-4.1l-.5 2 2-.5L18.7 7.7l-1.5-1.5z" />
+                              </svg>
+                            </button>
+                          </>
                         ) : null}
                         {game.turns ? `${game.turns} ${tr("lượt")}` : "—"}
                       </i>

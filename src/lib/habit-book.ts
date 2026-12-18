@@ -10,6 +10,7 @@
  */
 
 import { loadMatchHistory, type MatchEvent, type MatchRecord } from "./match-history.ts";
+import { taughtIds } from "./taught.ts";
 
 export type HabitCount = { pick: number; seen: number };
 export type HabitBook = {
@@ -135,12 +136,21 @@ export function rescueTaste(book: HabitBook | null, cardId: string): number {
 const BOOK_TTL_MS = 120_000;
 let cached: { at: number; book: HabitBook } | null = null;
 
+/** Xoá bản nhớ tạm để lần sau đọc lại (sau khi đổi dấu dạy máy). */
+export function resetBook() {
+  cached = null;
+}
+
 export function currentBook(): HabitBook {
   const at = Date.now();
   if (cached && at - cached.at < BOOK_TTL_MS) return cached.book;
   let book = emptyBook();
   try {
-    book = learnBook(loadMatchHistory());
+    // Chủ game đánh dấu ván dạy máy (18/12): có dấu thì chỉ học từ các ván đó, chưa dấu ván nào thì học mọi ván.
+    const all = loadMatchHistory();
+    const taught = taughtIds();
+    const picked = taught.size ? all.filter((match) => taught.has(match.id)) : [];
+    book = learnBook(picked.length ? picked : all);
   } catch {
     book = emptyBook();
   }

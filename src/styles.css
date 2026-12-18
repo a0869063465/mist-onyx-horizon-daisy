@@ -16792,3 +16792,8 @@ b.ink-god-osiris { color: #ff3b3b; }
 .fp-meta i { display: inline-flex; align-items: center; gap: 0.35rem; }
 .fp-rowcopy { width: 1.5rem; height: 1.5rem; padding: 0.25rem; border: 1px solid rgba(190, 215, 255, 0.45); border-radius: 0.35rem; background: rgba(5, 20, 60, 0.55); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .fp-rowcopy svg { width: 100%; height: 100%; fill: #f0c060; display: block; }
+.fp-rowcopy.is-bug { border-color: rgba(255, 110, 110, 0.7); }
+.fp-rowcopy.is-bug svg { fill: #ff3b3b; }
+.fp-rowcopy.is-teach svg { fill: #ffffff; opacity: 0.55; }
+.fp-rowcopy.is-teach.is-on { border-color: #f0c060; background: rgba(240, 192, 96, 0.28); }
+.fp-rowcopy.is-teach.is-on svg { opacity: 1; }
