@@ -4,7 +4,6 @@ Bản gọn, nạp tự động. Chi tiết từng tính năng đã làm nằm �
 
 Cách ghi: mỗi việc mới/đang làm chỉ ghi 3 dòng ngắn ở mục "Đang dở" dưới đây. Làm xong và chủ game đã duyệt/áp `main` thì chuyển chi tiết sang `docs/nhat-ky.md`, xoá khỏi đây.
 
-<<<<<<< HEAD
 ## Đang dở (bản RẤT gọn, 18/12; nguyên văn từng việc ở `docs/viec-dang-do-luu.md`, KHÔNG nạp tự động: làm việc nào thì `grep -n "tên"` rồi đọc mục đó TRƯỚC khi làm). Mỗi việc tối đa 1 dòng ở đây; xong và duyệt thì chuyển sang `docs/nhat-ky.md`.
 - BÀO MÒN SINH MỆNH ĐẾM: luật đúng, KHÔNG SỬA, ĐỪNG HỎI LẠI (chủ game 18/12). Chỉ xem lại khi có báo cáo ván khác.
 - G1 Trả đòn (đã sửa hình Sonnet 18/12, CHƯA thử mắt): Trả đòn = skill GÂY SÁT THƯƠNG VÀ phản ứng (`harmSkill` && `reactSkillOk`), skill khống chế không có. `play.tsx` `unitRows` ~14014; `declareSkill` duel.ts ~10559 chưa chặn ở luật (cần thì Opus cao). ĐỪNG HỎI LẠI.
