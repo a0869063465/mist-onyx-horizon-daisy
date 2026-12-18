@@ -78,7 +78,6 @@ import { CardShatter, SHATTER_BURST, SHATTER_MS } from "@/components/game/card-s
 import { EquipShow, EQUIP_MS } from "@/components/game/equip-show";
 import { HandPeek, type PeekInfo } from "@/components/game/hand-peek";
 import { brainStep, runAct } from "@/lib/brain";
-import { FUSE_ART_SCALE } from "@/lib/fuse-art-scale";
 import { think } from "@/lib/brain-client";
 import { ownFace, roomFace } from "@/lib/match-faces";
 import {
@@ -605,6 +604,8 @@ type Staged = {
 /** Giữa lá hiện to giữa sân, theo % chiều cao bàn. */
 const SHOW_TOP = 47;
 const PEEK_TOP = 9;
+/** Đỉnh hình dung hợp trong bảng chọn dung hợp, tính theo chiều cao sân (chân hình ở 61,7%). */
+const FUSE_ART_TOP = 0.235;
 /** `third` and `c`: the third knight of a three-knight fusion and where it stands, so all three cards fly in. */
 type FuseOpt = { uid: string; slot: 0 | 1 | 2 | 3 | 4 | 5; resultId: string; cost: number; set?: { mats: FuseMat[] } };
 /** Dung hợp từ lá giống nhau: hình và chỗ của từng nguyên liệu ngoài lá đang kéo, để cảnh dung hợp bay đúng. */
@@ -2503,11 +2504,9 @@ function PlayPage() {
     const box = fusePickRef.current;
     if (!box) return;
     const fit = () => {
-      const peek = box.querySelector<HTMLElement>(".hand-peek");
       const whole = box.getBoundingClientRect();
-      const bottom = peek ? peek.getBoundingClientRect().bottom - whole.top : whole.height * 0.34;
-      // Chân hình luôn ở 61,7% sân, cao tối đa 28,5% (đo theo ảnh chụp bảng Khổng lồ của chủ game 18/11); bảng mô tả dài hơn thì hình thấp lại.
-      const top = Math.max(whole.height * 0.332, bottom + whole.height * 0.012);
+      // Chủ game 18/12: hình dung hợp luôn to bằng nhau, chân hình ở 61,7% sân, nằm TRÊN bảng mô tả (không bị bảng che, bảng dài cũng không đẩy hình thấp xuống).
+      const top = whole.height * FUSE_ART_TOP;
       box.style.setProperty("--pick-top", `${top}px`);
       box.style.setProperty("--pick-h", `${Math.max(120, whole.height * 0.617 - top)}px`);
     };
@@ -13847,8 +13846,7 @@ function PlayPage() {
               <div key={opt.resultId} className={`fuse-pick-col${i === fuseChoice.at ? " is-on" : ""}`} onClick={(event) => event.stopPropagation()}>
                 <img
                   className="fuse-pick-art"
-                  style={FUSE_ART_SCALE[opt.resultId] ? ({ transform: `scale(${FUSE_ART_SCALE[opt.resultId]})`, transformOrigin: "50% 64%" } as CSSProperties) : undefined}
-                  src={`/art/fuse/${opt.resultId}.webp`}
+                                  src={`/art/fuse/${opt.resultId}.webp`}
                   alt={tr(monsterCard(opt.resultId)?.name ?? "")}
                   onError={(event) => { const el = event.currentTarget; if (!el.dataset.fallback) { el.dataset.fallback = "1"; el.src = artSrc(opt.resultId, 1); el.classList.add("is-flat"); } }}
                   draggable={false}
