@@ -168,6 +168,8 @@ const used = new Map();
 /** Nút riêng ngoài thanh skill (16/12): đếm số lần máy bấm. */
 const BUTTONS = { dispatch: "Điều động", rite: "Nghi thức", chaos: "Gọi Nhà ảo thuật hỗn mang", gaia: "Hiến tế (Gaia)", feed: "Hiến quái qua Vùng hỗn mang", early: "Hiến tế thêm (hỗn mang)", dig: "Kẻ đào mộ" };
 const buttons = new Map();
+const TRIO = ["chien-binh-nam-cham-alpha", "chien-binh-nam-cham-beta", "chien-binh-nam-cham-gramma"];
+const trioAt = new Map();
 const reasons = new Map();
 const started = Date.now();
 
@@ -198,6 +200,11 @@ for (let game = 0; game < GAMES; game += 1) {
           if (BUTTONS[act[0]]) buttons.set(act[0], (buttons.get(act[0]) ?? 0) + 1);
           if (process.env.FUZZ_CARD && card === process.env.FUZZ_CARD) console.log("DÙNG", game, step, JSON.stringify(act), String(next.live ?? "").slice(0, 160));
           s = next;
+          // Combo nam châm (18/12): lần đầu máy có đủ Alpha + Beta + Gramma trên sân, hoặc ra Valkyrion.
+          if (!trioAt.has(game)) {
+            const ids = new Set(s.players[1].field.map((mon) => mon?.cardId));
+            if (ids.has("chien-binh-nam-cham-valkyrion") || TRIO.every((id) => ids.has(id))) trioAt.set(game, s.clock ?? 0);
+          }
           continue;
         }
         // Nước máy chọn không làm trận nhúc nhích: KẸT của máy, rồi đẩy trận đi tiếp bằng bỏ qua/chuyển lượt.
@@ -248,6 +255,7 @@ for (let game = 0; game < GAMES; game += 1) {
 console.log(`Trận: ${GAMES}, hạt giống ${SEED}, máy nghĩ ${THINK} ms, ${Math.round((Date.now() - started) / 1000)} giây`);
 console.log(`Máy thắng ${tally.win}, thua ${tally.lose}, hoà ${tally.draw}, hết giờ/đứng ${tally.timeout}, lỗi ${tally.crash}`);
 console.log(`KẸT: trận có kẹt ${tally.stuckGames}, lần kẹt của máy ${tally.stuckMachine}, lần kẹt bên người ${tally.stuckPlayer}`);
+if (trioAt.size || fixedDeck?.monsters.includes(TRIO[0])) console.log(`Combo nam châm (đủ 3 lá trên sân hoặc Valkyrion): ${trioAt.size}/${GAMES} trận, vòng ${[...trioAt.values()].join(",") || "-"}`);
 console.log("Nút riêng máy đã bấm:", Object.entries(BUTTONS).map(([key, name]) => `${name} ${buttons.get(key) ?? 0}`).join(", "));
 console.log("Lá máy đã dùng:", (fixedDeck ? [...fixedDeck.monsters, ...fixedDeck.spells] : [...WATCH]).map((id) => `${C.monsterCard(id)?.name ?? C.spellCard(id)?.name ?? NAMES[id] ?? id} ${used.get(id) ?? 0}`).join(", "));
 const top = [...reasons.entries()].sort((a, b) => b[1] - a[1]).slice(0, 15);
