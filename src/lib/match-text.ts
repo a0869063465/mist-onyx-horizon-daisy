@@ -25,7 +25,17 @@ export function matchText(match: MatchRecord, index: number): string {
     head.push(`Bộ bài bạn: quái ${names(match.decks.you.monsters)}; phép ${names(match.decks.you.spells)}`);
     head.push(`Bộ bài máy: quái ${names(match.decks.foe.monsters)}; phép ${names(match.decks.foe.spells)}`);
   }
-  return [...head, ...match.log.map((line, i) => `${i + 1}. ${line.trim()}`), ...movesText(match.events)].join("\n");
+  return [...head, ...match.log.map((line, i) => `${i + 1}. ${line.trim()}`), ...movesText(match.events), ...reportJson(match)].join("\n");
+}
+
+/** Khối JSON y như nút "Sao chép lịch sử trận" giữa trận (`matchReport`): head, log, events đầy đủ, bỏ `look` cho nhẹ. */
+function reportJson(match: MatchRecord): string[] {
+  const events = match.events.map((row) => {
+    const { look: _look, ...rest } = row;
+    return rest;
+  });
+  const head = { mode: match.mode, winner: match.winner, machine: match.machine ?? null, startedAt: match.startedAt, endedAt: match.endedAt };
+  return ["", "--- Dữ liệu ván (JSON, như nút chép giữa trận) ---", JSON.stringify({ head, decks: match.decks, log: match.log, events })];
 }
 
 const KIND: Record<string, string> = {
