@@ -6947,6 +6947,14 @@ function PlayPage() {
   }
   ghostStop.current = stopGhost;
 
+  /** G6 (chủ game 18/12): bấm Huỷ lúc mắt đang sáng = về hiện tại rồi huỷ hàng chờ / đòn đang ngắm như huỷ bình thường. */
+  function cancelGhost() {
+    const hadQueue = Boolean(queue);
+    stopGhost();
+    if (hadQueue) cancelQueue();
+    else cancelPick();
+  }
+
   /** X: everything queued goes back (cards to the hand, mana back); the opponent never saw any of it. */
   function cancelQueue() {
     if (!duel || !queue) return;
@@ -13270,13 +13278,13 @@ function PlayPage() {
           {replay || board.drawMon.hidden ? null : (
             <button
               type="button"
-              className={`oracle-act${queue || markId || picking || withdrawOn ? " is-live" : ""}`}
+              className={`oracle-act${queue || markId || picking || withdrawOn || ghost ? " is-live" : ""}`}
               aria-label={tr("Huỷ hàng chờ")}
-              disabled={!queue && !markId && !picking && !withdrawOn}
+              disabled={!queue && !markId && !picking && !withdrawOn && !ghost}
               style={pinMedal(board.drawMon)}
-              onClick={() => (swapAsk ? cancelQueue() : picking ? cancelPick() : queue ? cancelQueue() : withdrawOn ? withdrawMirror() : undefined)}
+              onClick={() => (ghost ? cancelGhost() : swapAsk ? cancelQueue() : picking ? cancelPick() : queue ? cancelQueue() : withdrawOn ? withdrawMirror() : undefined)}
             >
-              {queue || markId || picking || withdrawOn ? <OracleOrb kind="cancel" state="open" /> : <img className="act-new is-eye" src="/ui/act2/eye-red.webp?v=1" alt="" draggable={false} style={{ "--w": 8.25 } as CSSProperties} />}
+              {queue || markId || picking || withdrawOn || ghost ? <OracleOrb kind="cancel" state="open" /> : <img className="act-new is-eye" src="/ui/act2/eye-red.webp?v=1" alt="" draggable={false} style={{ "--w": 8.25 } as CSSProperties} />}
             </button>
           )}
           {replay || board.drawSpell.hidden ? null : (
