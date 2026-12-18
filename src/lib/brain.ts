@@ -4,6 +4,7 @@ import {
   aiAnswerAsk,
   aiStep,
   setRescueTaste,
+  setMachineLook,
   assignBlock,
   assignCover,
   attackFace,
@@ -1094,6 +1095,16 @@ function pickAsk(state: Duel): Act | null {
 
 /** Nước máy (bên 1) chọn lúc này; null khi không tới lượt máy. */
 export function brainChoose(state: Duel, budgetMs = BUDGET_MS): Act | null {
+  // Máy thử nước thì không chụp nước của máy (chỉ nước thật, chạy ở `runAct` sau đó, mới chụp).
+  const was = setMachineLook(false);
+  try {
+    return chooseCore(state, budgetMs);
+  } finally {
+    setMachineLook(was);
+  }
+}
+
+function chooseCore(state: Duel, budgetMs: number): Act | null {
   if (state.mode !== "ai" || state.winner !== null || state.reel || state.wheel) return null;
   const picked = pickAsk(state);
   if (picked) return picked;

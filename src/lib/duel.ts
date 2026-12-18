@@ -33,7 +33,7 @@ import { relatedCards } from "./related.ts";
 import { keywordsOf, type KeywordId } from "./keywords.ts";
 import { spellKind, spellSpeed } from "./spell-kinds.ts";
 import { FOG_ENV, HIDE_FEE, LURK_ROUNDS, LURK_WAKE } from "./hidden-kinds.ts";
-import type { DecisionLook, EventTarget, HitNote, LookOption, MatchEvent } from "./match-history.ts";
+import type { DecisionLook, EventTarget, HitNote, LookOption, MachineLook, MatchEvent } from "./match-history.ts";
 
 export type Side = 0 | 1;
 
@@ -1232,6 +1232,16 @@ const LOOK_SKILLS: Record<string, Array<{ index: number; cast: "self" | "aim" | 
   "nang-va-gio": [{ index: 0, cast: "declare" }],
 };
 let listingChoices = false;
+/**
+ * Chụp nước của máy (18/12): chỉ trang chơi bật (luồng chính); luồng tính nước của máy (worker) và các lần máy thử nước
+ * trong `brainChoose` đều tắt, nên máy không chậm đi. Trả lại giá trị cũ để bọc try/finally.
+ */
+let machineLook = false;
+export function setMachineLook(on: boolean): boolean {
+  const was = machineLook;
+  machineLook = on;
+  return was;
+}
 
 function manaPool(player: { orb: number; flask: number }) {
   return player.orb + player.flask;
@@ -1495,6 +1505,19 @@ function buildLook(before: Duel, after: Duel, event: TraceEvent): DecisionLook |
   };
 }
 
+function buildSeen(before: Duel): MachineLook {
+  const me = before.players[1];
+  return {
+    step: before.step,
+    orb: me.orb,
+    flask: me.flask,
+    stars: me.stars,
+    hand: [...me.hand],
+    reserve: me.reserve.map((card) => card.id),
+    field: [before.players[0].field.map((mon) => lookMon(mon)), me.field.map((mon) => lookMon(mon))],
+  };
+}
+
 /** Một lần phát động tấn công của bên giữ token (đánh thường hoặc skill gây sát thương), cho Dấu ấn phượng hoàng. */
 function strikeEvent(before: Duel, event: TraceEvent): boolean {
   if (!event.ok || event.actor !== attackRound(before)) return false;
@@ -1544,12 +1567,21 @@ function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
       listingChoices = false;
     }
   }
+  let seen: MachineLook | undefined;
+  if (machineLook && !listingChoices && event.actor === 1 && event.ok && event.auto !== true && LOOK_KINDS.has(event.kind)) {
+    try {
+      seen = buildSeen(before);
+    } catch {
+      seen = undefined;
+    }
+  }
   const row: MatchEvent = {
     cause: null,
     auto: false,
     hit: null,
     ...event,
     ...(look ? { look } : {}),
+    ...(seen ? { seen } : {}),
     n: start + 1,
     id: freshId(current),
     ...boardStats(after),
