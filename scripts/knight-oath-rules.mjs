@@ -78,10 +78,12 @@ test("Huyền bí và bản Hộ vệ khác không tính là hiệp sĩ khác", 
   assert.equal(count(s, GUARD), 1, s.log.join("\n"));
 });
 
-test("Hàng trước đầy thì Hộ vệ không tự xuất trận (Hộ vệ chỉ đứng hàng trước)", () => {
+// Hiệp sĩ hộ vệ bỏ keyword Hộ vệ (chủ game 17/12, phiên I): không còn bị ép hàng trước, hàng trước đầy thì xuống hàng sau.
+test("Hàng trước đầy thì Hộ vệ tự xuất trận xuống hàng sau", () => {
   const s = D.summon(board({ mine: { 0: KING, 1: FILL, 2: FILL }, reserve: [QUEEN, GUARD] }), 0, 3);
   assert.equal(count(s, QUEEN), 1, s.live);
-  assert.equal(count(s, GUARD), 0);
+  assert.equal(count(s, GUARD), 1);
+  assert.ok(me(s).field.findIndex((m) => m?.cardId === GUARD) >= 3, "Hộ vệ ở hàng sau");
 });
 
 test("Bạn đủ 4 sao: Hộ vệ tự xuất trận ở dạng 4 sao (+1 thủ, +1 thủ phép, +3 máu)", () => {

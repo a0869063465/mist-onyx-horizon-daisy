@@ -578,3 +578,109 @@ Object.assign((TAGGED_SKILLS["Chiến binh nam châm Gramma"] ??= {}), {
   "Hoán vị từ trường": { "lines": ["Khi {ally|ta} {act|rời sân}, {act|chọn} {foe|1 kẻ địch} trên {place|sân}, {act|đẩy} nó về {place|tay} hoặc {act|thay đổi hàng} của nó."] },
   "Điện lưu": { ...FLUX_ATK, notes: ["Lưu ý: {act|Hút} và {act|Đẩy} giống {mon|Alpha}.", MAG_NOTE] },
 });
+// Bộ Yugi Battle City (chủ game 17/12, tự duyệt): Claude gắn màu lên chữ lá chủ game, ĐÃ DUYỆT 17/12.
+Object.assign((TAGGED_SKILLS["Ác quỷ Gilfer"] ??= {}), {
+  "Quỷ ám": {
+    lines: [
+      "Khi {ally|ta} bị {blood|tiêu diệt}, {act|chọn} {foe|1 kẻ địch}, {ally|ta} sẽ {act|ám} {turn|vĩnh viễn} {foe|kẻ đó}.",
+      "Cuối {turn|mỗi lượt}, {act|giảm} {turn|1} {act|sát thương} do {foe|nó} gây ra.",
+      "Nếu ở {turn|lượt} của {foe|đối thủ}, mà {mon|quái thú} đó không gây được bất kỳ {act|sát thương} nào, {foe|nó} sẽ bị {blood|tiêu diệt}.",
+    ],
+  },
+});
+Object.assign((TAGGED_SKILLS["Vệ binh khiên lớn"] ??= {}), {
+  "Che chắn": {
+    lines: [
+      "{ally|Ta} có tối đa {turn|2 lần} {act|che chắn} cho {ally|đồng đội} của mình {turn|mỗi lượt}, tuy nhiên sẽ {blood|mất} {def|2 điểm phòng ngự} sau mỗi lần {act|che chắn} như vậy.",
+    ],
+    notes: ["Lưu ý: Cuối {turn|mỗi lượt} {hp|hồi lại} {def|2 điểm phòng ngự} đã mất."],
+  },
+});
+Object.assign(TAGGED_EXTRA_SPELLS, {
+  "Giao kèo với ác quỷ": {
+    lines: ["{blood|Hy sinh} {ally|1 quái thú đồng minh} để {act|rút} {place|2 lá bài}."],
+  },
+  "Bào mòn sinh mệnh": {
+    lines: [
+      "{ally|Bạn} {blood|bỏ} {place|1 lá bài trên tay} để {act|kích hoạt}, {act|đưa} lá này {place|lên sân} như {place|tường thành}.",
+      "Mỗi khi đến {turn|lượt} {foe|đối thủ} sẽ {act|đếm}, khi số này bằng hoặc lớn hơn số {place|lá bài trên tay} {foe|đối phương}, nó sẽ {act|kích hoạt}, {blood|bỏ} toàn bộ {place|bài trên tay} {foe|đối phương}.",
+    ],
+  },
+  "Mượn xác hoàn hồn": {
+    lines: [
+      "Khi {ally|1 đồng minh} {blood|hy sinh}, {act|mượn} đúng số {hp|máu cơ bản} của đồng minh đó để {act|đưa} {mon|1 quái thú} từ {place|mộ} {act|trở về}.",
+      "Tuy nhiên {mon|quái thú} đó sẽ không có {def|sức phòng ngự}.",
+    ],
+    notes: ["Lưu ý: lá bài này sẽ {act|án ngữ} {place|trên sân} như {place|tường thành}, tồn tại song song với {mon|quái thú} đó."],
+  },
+  "Tẩy não": {
+    lines: [
+      "{act|Tẩy não} {foe|1 quái thú dưới 4 sao} {place|trên sân} của {foe|đối thủ} về {ally|phe sân phe mình} trong {turn|1 lượt}.",
+      "{mon|Quái thú} {star4|4 sao trở lên} phải {act|trả thêm} {mana|1 mana} cho mỗi sao, những quái thú cấp cao đó không thể dùng làm nguyên liệu {act|hiến tế} hay {act|dung hợp} để {act|triệu hồi} 1 quái thú khác.",
+    ],
+    notes: ["Lưu ý: Nếu đã hết chỗ {place|hàng trên} hoặc {place|hàng dưới} vị trí quái đó đang đứng thì không dùng được."],
+  },
+});
+// Mức 3 các phép còn thiếu + Siêu ma đạo kiếm sĩ (17/12, chủ game bảo tự duyệt): Claude gắn màu lên chữ lá chủ game, ĐÃ DUYỆT 17/12.
+Object.assign(TAGGED_EXTRA_SPELLS, {
+  "Kiếm phong ấn thẻ bài": { lines: ["{act|Xé} {place|1 lá bài} {act|ngẫu nhiên} {place|trên tay} {foe|đối thủ}."] },
+  "Hủy diệt tay bài": { lines: ["{foe|2 bên} {blood|bỏ} hết những {place|lá bài trên tay}, {act|xáo} {place|bài} và {act|rút} ra đúng số lá đó."] },
+  "Ma pháp nhân đôi": {
+    lines: [
+      "Sau khi {act|thi triển} {skill|skill} hoặc {spell|phép} kế tiếp {act|thành công} sẽ cho phép {act|thi triển} nó thêm {turn|1 lần} nữa, nếu được phép.",
+      "Không thì {act|rút} {place|1 lá bài}.",
+    ],
+  },
+  "Ma thuật đa chiều": {
+    lines: [
+      "{turn|Lần 1}: {act|tự lộ diện} bản thân, {act|rút} {mon|1 lá phù thủy yếu nhất} {place|trong bộ bài}.",
+      "{turn|Lần 2}: khi {mon|phù thủy} đó bị {act|nhắm đến} {place|trên sân}.",
+      "{act|Kích hoạt} để {act|hủy} đòn, {blood|hiến tế} {ally|1 quái thú} {place|trên tay hoặc sân}, để {blood|tiêu diệt} {foe|quái thú tấn công}, {act|giảm} {star2|1 sao} của {mon|phù thủy mạnh nhất} {place|trong bộ bài}, và {act|rút} nó {place|lên tay}.",
+    ],
+    notes: ["Lưu ý: Nếu đã có, {act|tăng} {mana|mana mộ} thêm {mana|3}."],
+  },
+  "Đền thờ của quỷ": {
+    lines: [
+      "Khi bị {act|nhắm đến} bởi {foe|1 đòn} gây {act|sát thương} đơn mục tiêu của {foe|đối thủ}. {blood|Tiêu hao} số {hp|máu} bằng với số {act|sát thương} đó để {act|kích hoạt}.",
+      "{act|Thay đổi hướng} đòn đó vào {mon|1 token} có {hp|máu} bằng với số {hp|máu hiện tại} của {foe|đối thủ}.",
+    ],
+    notes: ["Lưu ý: {mon|Token Tế lễ} chỉ bị tác động bởi {foe|đối thủ}, sau {atk|hàng chờ} đó nó sẽ trở lại {mon|token} bình thường với {hp|1 máu}."],
+  },
+  "Hắc thuật công kích": {
+    lines: ["{act|Chọn} {mon|phù thủy áo đen}, {act|khắc} {spell|ấn chú} lên {foe|1 kẻ địch} và dùng {spell|quả cầu bóng tối} lên đúng {foe|mục tiêu} đó."],
+    notes: ["Lưu ý: Lá này được dùng như {turn|1 hành động} của {mon|phù thủy áo đen} trong lượt này."],
+  },
+  "Hắc thuật ma trận": {
+    lines: ["{act|Chọn} {place|1 ma pháp lên tay}. Đồng thời {blood|xoá} {foe|1 lá bài mạnh nhất} {place|trên tay đối thủ}."],
+    notes: ["Lưu ý: {act|Chọn} 1 trong tối đa {turn|6 phép} lấy ngẫu nhiên {place|trong bộ}.", "Lá mạnh nhất có thể cả {spell|phép} hoặc {mon|quái}."],
+  },
+  "Ngàn lưỡi dao": { lines: ["{act|Gây} {tru|6 sát thương chuẩn} lên {foe|1 quái thú}."] },
+  "Linh hồn bất diệt": {
+    lines: [
+      "{clean|Giải trừ} mọi {mute|khống chế} và trạng thái bất lợi, {hp|hồi đầy máu} cho {ally|mục tiêu}.",
+      "Nếu {ally|mục tiêu} đang bị {act|nhắm đến}, {act|ban} khả năng \"Bất khả xâm phạm\" cho nó, đến khi kết thúc {atk|hàng chờ}.",
+    ],
+  },
+  "Sóng ma pháp lan tỏa": {
+    lines: [
+      "{act|Thả thêm} {turn|2} {spell|dấu ấn hắc thuật}.",
+      "{act|Chọn} {mon|1 Phù Thuỷ Áo Đen} {place|trên sân} và {act|kích hoạt}. {act|Gây} {skill|sát thương phép} toàn {place|sân} {foe|địch} bằng {turn|50%} sát thương của {spell|Quả cầu bóng tối}.",
+    ],
+    notes: ["Lưu ý: {mon|Phù Thuỷ Áo Đen} xem đây như {turn|1 hành động}, và không thể {atk|tấn công} trong lượt này."],
+  },
+});
+Object.assign((TAGGED_SKILLS["Siêu ma đạo kiếm sĩ"] ??= {}), {
+  "Kiếm sĩ": {
+    lines: [
+      "Ngay trước khi {atk|ra đòn}, {ally|ta} {hp|hồi 4 máu} và {turn|tăng 6 công}.",
+      "Với mọi {foe|mục tiêu}, {ally|ta} có quyền {act|cướp lượt} để {atk|trả đòn} trước.",
+    ],
+  },
+  "Hắc thuật": {
+    lines: [
+      "Mỗi {turn|2 lượt}, {act|chọn} {turn|1 trong 3} lá {spell|phép} của {mon|hắc pháp sư} {place|lên tay}.",
+      "Khi {ally|bạn} dùng {spell|phép}, {act|đặt} {turn|1} {spell|ấn chú hắc thuật} lên {foe|kẻ địch mạnh nhất}.",
+    ],
+    notes: ["Lưu ý: Khi {spell|ấn chú hắc thuật} nhận {skill|sát thương phép bóng tối}, ấn {act|nổ} và gây {turn|160%} {act|sát thương}."],
+  },
+});

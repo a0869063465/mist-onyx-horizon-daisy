@@ -534,6 +534,28 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
           : "Phù Thuỷ Áo Đen thi triển Quả cầu bóng tối lên quái thú đó";
         return ["Khắc ấn chú lên 1 quái thú địch", maker]; // chủ game đã duyệt 17/12
       }
+      case "ke-dao-mo":
+        return ["Chọn 1 quái thú hoặc phép của đối thủ đã rời sân", "Đưa quái vào dự bị hoặc phép lên tay bạn"]; // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
+      case "giai-thoat-linh-hon":
+        return ["Xoá mọi quái thú trong mộ của cả hai bên", "Huỷ bản sao cùng tên trên tay và trong bộ bài", "Lá án ngữ như tường thành: quái hy sinh về sau cũng mang bản cùng tên xuống mộ"]; // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
+      case "tay-nao":
+        return ["Chiếm 1 quái thú địch dưới 4 sao về sân bạn trong 1 lượt"]; // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
+      case "mui-ten-pha-phep":
+        return ["Chọn lại điểm cuối của phép đối thủ đang nhắm bạn hoặc đồng minh"]; // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
+      case "bi-kip-ma-thuat":
+        return ["Tăng 3 sát thương phép cho kỹ năng gây sát thương kế tiếp của 1 đồng minh", "Kỹ năng đó hạ được mục tiêu thì rút 1 lá bài"]; // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
+      case "sung-loi-pha":
+        return ["Gắn sừng cho 1 quái thú không phải dạng người hoặc thiên sứ", "Đòn đánh thường đầu tiên nhận thêm 3 công và thành kỹ năng phép Sấm lôi phá"]; // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
+      case "mua-ma-thuat":
+        return ["Giải trừ mọi trạng thái bất lợi và hồi 3 máu cho tất cả đồng minh", "Gây ẩm cho tất cả kẻ địch"]; // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
+      case "thu-hoi-quai-thu":
+        return ["Thu quái thú trên sân và trên tay về bộ bài", "Rút lại đúng số lá vừa thu", "Chọn lại quái ra sân, tổng sao không vượt số quái đã thu"]; // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
+      case "trai-tim-thien-su":
+        return ["Giải trừ mọi khống chế và trạng thái bất lợi, hồi đầy máu cho mục tiêu", "Mục tiêu đang bị nhắm thì bất khả xâm phạm đến hết hàng chờ"]; // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
+      case "guong-ky-uc":
+        return ["Tạo bản sao của 1 đồng minh đã hy sinh lên tay"]; // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
+      case "con-mat-thau-su-that":
+        return ["Lật ngửa vĩnh viễn mọi lá trên tay và trên sân của đối phương", "Sau đó bạn rút 1 lá bài"]; // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
       case "linh-the":
         // Chủ game đã duyệt 08/12.
         return ["Dùng linh hồn của 1 quái thú đồng minh", "Gây 5 sát thương chuẩn lên 1 quái thú địch"];
