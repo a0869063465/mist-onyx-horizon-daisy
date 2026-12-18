@@ -4,6 +4,7 @@ Bản gọn, nạp tự động. Chi tiết từng tính năng đã làm nằm �
 
 Cách ghi: mỗi việc mới/đang làm chỉ ghi 3 dòng ngắn ở mục "Đang dở" dưới đây. Làm xong và chủ game đã duyệt/áp `main` thì chuyển chi tiết sang `docs/nhat-ky.md`, xoá khỏi đây.
 
+<<<<<<< HEAD
 ## Đang dở (bản RẤT gọn, 18/12; nguyên văn từng việc ở `docs/viec-dang-do-luu.md`, KHÔNG nạp tự động: làm việc nào thì `grep -n "tên"` rồi đọc mục đó TRƯỚC khi làm). Mỗi việc tối đa 1 dòng ở đây; xong và duyệt thì chuyển sang `docs/nhat-ky.md`.
 - BÀO MÒN SINH MỆNH ĐẾM: luật đúng, KHÔNG SỬA, ĐỪNG HỎI LẠI (chủ game 18/12). Chỉ xem lại khi có báo cáo ván khác.
 - G1 Trả đòn (đã sửa hình Sonnet 18/12, CHƯA thử mắt): Trả đòn = skill GÂY SÁT THƯƠNG VÀ phản ứng (`harmSkill` && `reactSkillOk`), skill khống chế không có. `play.tsx` `unitRows` ~14014; `declareSkill` duel.ts ~10559 chưa chặn ở luật (cần thì Opus cao). ĐỪNG HỎI LẠI.
@@ -18,6 +19,7 @@ Cách ghi: mỗi việc mới/đang làm chỉ ghi 3 dòng ngắn ở mục "Đa
 - Lá mới/đổi đang CHƯA thử bằng mắt (chi tiết ở file lưu, grep tên): Siêu ma đạo kiếm sĩ, Hiệp sĩ át chủ bài, Valkyrion, Nam châm (sửa + thêm), Ra/Obelisk/Osiris + Ảo thần, Berfomet, Chimera, Gazelle, Nữ Phù Thuỷ Bóng Đêm, Kiếm sĩ diệt rồng, Gilfer, Vệ binh khiên lớn, Ma pháp nhân đôi, Mượn xác hoàn hồn, Kiếm phong ấn, Hiệp sĩ (3 lá), Đền thờ của quỷ, Trao đổi, Hắc thuật công kích, Sóng ma pháp lan tỏa, Long thần hoàn, Robot mini, và các lá 07-12/12 cũ hơn.
 - Mã DK03 = thử bằng mắt các lá "CHƯA thử bằng mắt" (nhóm A xong). Kiểm toàn diện Yugi: `scripts/fuzz-duel.mjs`, `scripts/desc-coverage.mjs` (xem file lưu).
 - Mô tả: Claude tự đề xuất chữ, in đậm, chủ game duyệt sau; mô tả mức 1/2/3 đã bổ sung 17/12.
+- G4-G11 (phiên khác, 18/12, nguyên văn ở file lưu, grep "G4 " … "G11"): G4 nút mắt khép lúc KÉO quái (ĐANG HỎI chủ game); G5 Gramma chớp xanh khi không bấm được (đã sửa); G6 nút Huỷ bật khi `ghost` (đã sửa); G7 phản đòn Alpha hàng trên (Sonnet sửa `duel.ts`, Opus xem lại); G8 Thần chú lục vong tinh nguyền nửa sát thương (đã sửa Opus); G9 bảng Trao đổi bấm OK không đổi lá (đã sửa giao diện); G10+G11 quái về tay bay trực tiếp, thấy mặt lá (đã làm). V1/V4/V5 đã sửa (V4 mọi quái keyword Đòn đánh phép dùng âm điện). Tất cả CHƯA thử bằng mắt.
 
 **Nhắc chủ game mỗi phiên:** PHẦN MÁY (brain.ts) CHƯA LÀM cho nhiều lá (chủ game 04/12); hỏi lá nào máy cần dùng trước. Trạng thái "áp main" từng nhánh theo ghi cũ chưa kiểm: `git branch -r --merged origin/main`.
 

@@ -764,6 +764,14 @@ test("Hoa ăn thịt người chỉ hấp thụ ở vòng tấn công của mìn
   assert.ok(at(own, 1, 0).maxHp < 6, own.live);
 });
 
+test("G8: Hoa ăn thịt người bị nguyền (lục vong tinh) chỉ cướp nửa máu tối đa", () => {
+  const s = board({ 0: ["hoa-an-thit-nguoi", { hp: 3, maxHp: 3, curse: true }] }, { 0: ["khong-lo-mot-mat", { hp: 6, maxHp: 6 }] });
+  let bit = D.useSkill(s, uid(s, 0, 0), uid(s, 1, 0), 0);
+  if (bit.step === "respond") bit = D.passResponse(bit);
+  assert.equal(at(bit, 1, 0).maxHp, 5, bit.live);
+  assert.equal(at(bit, 0, 0).maxHp, 4, bit.live);
+});
+
 test("Ong khổng lồ: Kim châm tê liệt và gây thêm 2 sát thương phép; chỉ ở vòng của mình", () => {
   const s = board({ 0: ["ong-khong-lo", { hp: 1, maxHp: 1 }] }, { 0: ["khong-lo-mot-mat", { hp: 10, maxHp: 10, mdef: 0 }] });
   const off = { ...s, round: 1 };

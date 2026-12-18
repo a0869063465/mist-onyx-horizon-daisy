@@ -337,6 +337,8 @@ import {
   boxFoes,
   virusTargets,
   slowWaiting,
+  magicStrike,
+  sureWaiting,
   spreadHits,
   answerSide,
   canTestReset,
@@ -1424,8 +1426,11 @@ function shotLook(state: Duel, pending: Duel["pending"]) {
     const mon = fieldMon(state, pending.attacker);
     if (mon?.horn) return hornFx();
     if (mon?.gaze) return null;
+    if (mon && magicStrike(mon)) return "spark";
     if (pending.kind === "face" && pending.skill) {
       if (!mon) return null;
+      // V4 (chủ game 18/12): Kiếm của Hiệp sĩ của hậu (đòn đánh phép) dùng hình + âm điện như Sừng lôi phá, cú lao vào đánh giữ nguyên.
+      if (magicStrike(mon)) return "spark";
       const index = mon.cardId === "may-quay-thuong" ? 1 : 0;
       return skillLook(mon.cardId, index);
     }
@@ -1435,6 +1440,7 @@ function shotLook(state: Duel, pending: Duel["pending"]) {
   const mon = fieldMon(state, pending.caster);
   if (!mon) return null;
   if (pending.kind === "beam" && (pending.back || pending.index === HORN_SKILL) && mon.horn) return hornFx();
+  if (mon.cardId === "hiep-si-cua-hau" && pending.index === 2) return "spark";
   const own = skillLook(mon.cardId, pending.index);
   if (own) return own;
   return null;
@@ -1951,8 +1957,29 @@ function gnawBoosted(prev: Duel, next: Duel) {
 }
 
 /**
+ * Trao đổi (G10): so tay trước và sau của một bên. `lost` = ô lá không còn (theo tay cũ), `gained` = ô lá mới (theo tay mới),
+ * dạng "r:i" (hàng chờ) hoặc "s:i" (phép trên tay); lá nhận nằm trước lá rút thêm vì luật nối thêm theo thứ tự đó.
+ */
+function tradeDiff(was: Duel["players"][0], now: Duel["players"][0]): { lost: string[]; gained: string[] } {
+  const lost: string[] = [];
+  const gained: string[] = [];
+  const split = (tag: "r" | "s", before: string[], after: string[]) => {
+    const left = after.map((_, k) => k);
+    before.forEach((id, i) => {
+      const hit = left.findIndex((k) => after[k] === id);
+      if (hit >= 0) left.splice(hit, 1);
+      else lost.push(`${tag}:${i}`);
+    });
+    left.forEach((k) => gained.push(`${tag}:${k}`));
+  };
+  split("r", was.reserve.map((held) => held.id), now.reserve.map((held) => held.id));
+  split("s", was.hand, now.hand);
+  return { lost, gained };
+}
+
+/**
  * Quái bị ĐẨY VỀ TAY (Hoán vị từ trường của nam châm, chủ game 18/12): còn sống, rời sân, và dòng báo mới nói "bị đẩy về tay".
- * Không phải bị hạ nên không hiện "Hạ"; hình lá bay thẳng về tay bài (hiệu ứng ở `homeGhosts`).
+ * Không phải bị hạ nên không hiện "Hạ"; lá bay từ ô lên tay như cảnh rút bài (DrawFlight có `from`).
  */
 function pushedHome(prev: Duel | null, next: Duel): Array<{ side: Side; index: number; mon: FieldMon }> {
   if (!prev || prev === next) return [];
@@ -3467,19 +3494,30 @@ function PlayPage() {
     if (!duel || !before) return;
     const rows = pushedHome(before, duel);
     if (!rows.length) return;
-    const made: Array<{ key: number; mon: FieldMon; rect: { left: number; top: number; width: number; height: number }; to: { x: number; y: number } }> = [];
+    // G11 (chủ game 18/12): lá quái trên sân lên tay thật như rút bài đầu trận (bay từ ô, lật mặt, về đúng chỗ trên tay).
+    const mineRows = rows.filter((row) => {
+      const box = document.querySelector<HTMLElement>(`[data-slot="${row.side}-${row.index}"]`)?.getBoundingClientRect();
+      return box ? box.top + box.height / 2 > window.innerHeight / 2 : false;
+    });
+    const mineSide = mineRows[0]?.side;
+    const reserveLen = mineSide === undefined ? 0 : duel.players[mineSide].reserve.length;
+    const born: DrawFlight[] = [];
+    let mineN = 0;
     rows.forEach((row, n) => {
       const el = document.querySelector<HTMLElement>(`[data-slot="${row.side}-${row.index}"]`);
       if (!el) return;
       const rect = el.getBoundingClientRect();
-      const cy = rect.top + rect.height / 2;
-      const box = document.querySelector(cy > window.innerHeight / 2 ? ".hand" : ".foe-fan")?.getBoundingClientRect();
-      const to = box ? { x: box.left + box.width / 2, y: box.top + box.height / 2 } : { x: window.innerWidth / 2, y: cy > window.innerHeight / 2 ? window.innerHeight : 0 };
-      made.push({ key: Date.now() + n, mon: row.mon, rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height }, to });
+      const mine = rect.top + rect.height / 2 > window.innerHeight / 2;
+      const delay = n * 0.14;
+      if (mine) {
+        const target = `r:${reserveLen - mineRows.length + mineN}`;
+        mineN += 1;
+        born.push({ id: (flightId.current += 1), side: "you", target, delay, from: rect });
+      } else born.push({ id: (flightId.current += 1), side: "foe", delay, from: rect });
     });
-    if (!made.length) return;
-    holdBusy(780);
-    setHomeGhosts((list) => [...list, ...made]);
+    if (!born.length) return;
+    holdBusy(900);
+    setFlights((list) => [...list, ...born]);
   }, [duel]);
 
   // Hộp ma thuật (chủ game 02/11): a cabinet over each of the two slots that traded, the old card showing until the
@@ -3540,7 +3578,7 @@ function PlayPage() {
     const birdSide = duel.birdAsk ? (duel.birdAsk.side ?? (duel.players[1].field.some((mon) => mon?.uid === duel.birdAsk?.uid) ? 1 : 0)) : null;
     // L3 (16/12): câu hỏi nam châm xếp hàng trong chuỗi (vd Giao kèo hy sinh nam châm lúc máy đang đánh) chỉ hiện khi chuỗi
     // xong (`magnetPicking`); đọc thẳng `magnetAsk` thì máy chờ người chơi trả lời bảng chưa hiện: kẹt.
-    const askSide = sanganPicking(duel)?.side ?? duel.trimAsk?.[0]?.side ?? duel.wileAsk?.[0]?.side ?? duel.dragonAsk?.[0]?.side ?? duel.rescueAsk?.[0]?.side ?? duel.hauntAsk?.[0]?.side ?? duel.hexAsk?.side ?? duel.tutorAsk?.side ?? duel.linkAsk?.side ?? duel.mageAsk?.side ?? (duel.tradeAsk && duel.tradeAsk.picks[viewer] == null ? viewer : null) ?? duel.fogAsk?.side ?? magnetPicking(duel)?.side ?? duel.borrowAsk?.side ?? birdSide ?? duel.rhinoAsk?.side ?? null;
+    const askSide = sanganPicking(duel)?.side ?? duel.trimAsk?.[0]?.side ?? duel.wileAsk?.[0]?.side ?? duel.dragonAsk?.[0]?.side ?? duel.rescueAsk?.[0]?.side ?? duel.hauntAsk?.[0]?.side ?? duel.hexAsk?.side ?? duel.tutorAsk?.side ?? duel.linkAsk?.side ?? duel.mageAsk?.side ?? (duel.tradeAsk && duel.tradeAsk.picks[viewer] == null ? viewer : null) ?? (duel.mode === "ai" && duel.tradeAsk && duel.tradeAsk.picks[viewer] != null && duel.tradeAsk.picks[1 - viewer] == null ? ((1 - viewer) as 0 | 1) : null) ?? duel.fogAsk?.side ?? magnetPicking(duel)?.side ?? duel.borrowAsk?.side ?? birdSide ?? duel.rhinoAsk?.side ?? null;
     if (askSide === 0) return;
     const aiAsk = askSide === 1;
     if (!aiResponds && !aiMain && !aiParley && !aiAsk) return;
@@ -3900,8 +3938,36 @@ function PlayPage() {
         });
       }
     }
+    // Trao đổi (chủ game 18/12, G10): lá mình mất bay sang tay địch, rồi lá lấy được hiện giữa màn như rút bài (bấm cho về tay),
+    // rồi lá rút thêm của chủ lá. Phía địch làm trực tiếp: lá địch mất bay ra giữa màn của mình, lá mình bay lên tay địch.
+    let tradeHandled = false;
+    if (prev.tradeAsk && !duel.tradeAsk) {
+      tradeHandled = true;
+      const foeSide = (1 - me) as Side;
+      const mine = tradeDiff(prev.players[me], duel.players[me]);
+      const theirs = tradeDiff(prev.players[foeSide], duel.players[foeSide]);
+      const lostRect = mine.lost[0] ? handRects.current[mine.lost[0]] : undefined;
+      born.push({ id: (flightId.current += 1), side: "foe", delay: 0, ...(lostRect ? { from: lostRect as unknown as DOMRect } : {}) });
+      playCue("draw", 0);
+      const pickedKind = prev.tradeAsk.picks[me]?.[0];
+      const recv = mine.gained.find((at) => at[0] === pickedKind) ?? mine.gained[0];
+      const rest = mine.gained.filter((at) => at !== recv);
+      if (recv && !tutorial && !replay && !watch) {
+        const fan = document.querySelector(".foe-fan")?.getBoundingClientRect();
+        const key = (flightId.current += 1);
+        drawGate.current = true;
+        setDrawShows((list) => [...list, { key, target: recv, wait: true, auto: true, ...(fan ? { from: fan } : {}) }, ...rest.map((target) => ({ key: (flightId.current += 1), target }))]);
+        window.setTimeout(() => {
+          setDrawShows((list) => list.map((show) => (show.key === key ? { ...show, wait: false } : show)));
+          playPack("flip", 0.26);
+          playPack("flash", 0.3);
+        }, 760);
+      } else mine.gained.forEach((target, i) => born.push({ id: (flightId.current += 1), side: "you", target, delay: 0.7 + i * 0.14 }));
+      // Địch rút thêm 1 lá (khi địch là chủ lá): lá nhận được nằm trước, lá rút nằm sau.
+      if (theirs.gained.length > 1) born.push({ id: (flightId.current += 1), side: "foe", delay: 0.9 });
+    }
     ([0, 1] as const).forEach((side) => {
-      if (gateSides.has(side)) return;
+      if (gateSides.has(side) || tradeHandled) return;
       const was = prev.players[side];
       const now = duel.players[side];
       // Sangan (chủ game 13/12): bảng chọn lá bỏ cũng ghi chỗ bay, nhưng 2 lá rút lên tay phải ra giữa sân từng lá như rút thường, không gộp thành 1.
@@ -4927,7 +4993,10 @@ function PlayPage() {
       }, 320);
     }
     if (!quiet && spent === "phuc-kich" && /phục kích/.test(said)) cueAt("attack");
-    if (!quiet && lunged && !hornNow && !gazing && !hellFace && !whipNow && spent !== "phuc-kich") {
+    // V4: quái có keyword Đòn đánh phép lao ra đánh tay thì kêu tiếng điện chuẩn bị, không kêu tiếng đánh thường.
+    const phepNow = Boolean(attackNow && (attackNow.kind === "face" || attackNow.kind === "melee") && magicStrike(fieldMon(duel, attackNow.attacker)) && !hornNow && !gazing);
+    if (!quiet && lunged && phepNow) cueAt("boltPrep");
+    if (!quiet && lunged && !hornNow && !phepNow && !gazing && !hellFace && !whipNow && spent !== "phuc-kich") {
       cueAt("attack");
       const swung = duel.pending?.kind === "melee" ? duel.pending : null;
       const riderSwing = Boolean(swung && (fieldMon(duel, swung.attacker)?.cardId === "ky-si-cuoi-rong" || fieldMon(duel, duel.hold?.blocker ?? swung.defender)?.cardId === "ky-si-cuoi-rong"));
@@ -5118,6 +5187,11 @@ function PlayPage() {
     else if (!quiet && hornBoom) {
       if (!wasHorn) cueAt("boltPrep");
       cueAt("boltSmall", wasHorn ? 0 : 0.24);
+    }
+    else if (!quiet && attackWas && !attackNow && (attackWas.kind === "face" || attackWas.kind === "melee") && magicStrike(fieldMon(prev, attackWas.attacker)) && /sát thương phép/.test(said)) {
+      // V4: Kiếm của Hiệp sĩ của hậu: tiếng điện nhỏ như Sừng lôi phá, luôn kêu (không còn nổ phép chỉ khi hạ quái).
+      cueAt("boltPrep");
+      cueAt("boltSmall", 0.24);
     }
     else if (!quiet && monsterKill && !waterCast && !whipNow && !whipBoom && !/Sấm lôi phá/.test(said) && !/Sấm sét tận thế/.test(said) && !/Roi điện/.test(said) && !/Roi sấm/.test(said) && !(duel.skill && skillLook(duel.skill.id, duel.skill.index) === "gun") && !/cường hoá và tiêu diệt/.test(said) && !/quét cả sân/.test(said)) {
       if (!cameFromBeam) cueAt("spellRise");
@@ -6091,15 +6165,17 @@ function PlayPage() {
   const coverBack = (() => {
     const pending = duel.pending;
     const aimed = pending?.kind === "melee" ? pending.defender : pending?.kind === "beam" || pending?.kind === "gnaw-skill" ? pending.target : null;
-    return Boolean(aimed && you.field.some((unit) => unit?.uid === aimed && unit.row === "back"));
+    return Boolean(aimed && you.field.some((unit) => unit?.uid === aimed && unit.row === "back" && !unit.noCover));
   })();
+  // V5 (chủ game 18/12): kỹ năng chậm, phép chắc trúng và gió dịu đi không chặn được (luật `assignBlockCore`): ô chớp vàng phải theo đúng điều kiện đó.
+  const blockOpen = !slowWaiting(duel) && !sureWaiting(duel) && !duel.hold?.breeze;
   // Skill nhắm người chơi (Cầu sấm, Ma đạn…: `beam` không mục tiêu quái) chặn được như đòn vào người (chủ game 30/11).
   const faceShot = responding && duel.hold?.priority === viewer && faceShotAt(duel, viewer);
-  const canIntercept = responding && duel.hold?.priority === viewer && (duel.pending?.kind === "face" || coverBack || faceShot);
+  const canIntercept = responding && duel.hold?.priority === viewer && blockOpen && (duel.pending?.kind === "face" || coverBack || faceShot);
   // Phi thú (Tê giáp phi thú, chủ game 04/12): đòn nhắm 1 quái đồng minh (hàng nào cũng được) thì Tê giáp phi thú bay đỡ, đứng hàng sau cũng đỡ được.
   const flyAim = (() => {
     const pending = duel.pending;
-    if (!responding || duel.hold?.priority !== viewer) return null;
+    if (!responding || duel.hold?.priority !== viewer || !blockOpen) return null;
     const aimed = pending?.kind === "melee" ? pending.defender : pending?.kind === "beam" || pending?.kind === "gnaw-skill" ? pending.target : null;
     return aimed && you.field.some((unit) => unit?.uid === aimed) ? aimed : null;
   })();
@@ -6886,6 +6962,14 @@ function PlayPage() {
     ghostTimers.current = timers;
   }
   ghostStop.current = stopGhost;
+
+  /** G6 (chủ game 18/12): bấm Huỷ lúc mắt đang sáng = về hiện tại rồi huỷ hàng chờ / đòn đang ngắm như huỷ bình thường. */
+  function cancelGhost() {
+    const hadQueue = Boolean(queue);
+    stopGhost();
+    if (hadQueue) cancelQueue();
+    else cancelPick();
+  }
 
   /** X: everything queued goes back (cards to the hand, mana back); the opponent never saw any of it. */
   function cancelQueue() {
@@ -9073,7 +9157,8 @@ function PlayPage() {
     const fairyUp = false as boolean; // Bỏ Hộ thủ (chủ game 05/12)
     const wallUp = side === viewer && canWall(duel, mon.uid);
     const spiritUp = side === viewer && spiritTargets(duel, mon.uid).length > 0;
-    const mysticUp = side === viewer && mysticAlert(duel, mon, side);
+    // V1 (chủ game 18/12): quái đang chớp hồng (monsterAlert, gồm Điều động của hai hiệp sĩ) thì bấm vào phải mở danh sách hành động, không mở bảng mô tả.
+    const mysticUp = side === viewer && (mysticAlert(duel, mon, side) || monsterAlert(duel, mon, viewer));
     const harpyUp = side === viewer && harpyAlert(duel, mon, viewer);
     const blockUp = side === viewer && blockFit(mon);
     const reactive = ready || coverReady || fairyUp || wallUp || spiritUp || mysticUp || blockUp;
@@ -13210,13 +13295,13 @@ function PlayPage() {
           {replay || board.drawMon.hidden ? null : (
             <button
               type="button"
-              className={`oracle-act${queue || markId || picking || withdrawOn ? " is-live" : ""}`}
+              className={`oracle-act${queue || markId || picking || withdrawOn || ghost ? " is-live" : ""}`}
               aria-label={tr("Huỷ hàng chờ")}
-              disabled={!queue && !markId && !picking && !withdrawOn}
+              disabled={!queue && !markId && !picking && !withdrawOn && !ghost}
               style={pinMedal(board.drawMon)}
-              onClick={() => (swapAsk ? cancelQueue() : picking ? cancelPick() : queue ? cancelQueue() : withdrawOn ? withdrawMirror() : undefined)}
+              onClick={() => (ghost ? cancelGhost() : swapAsk ? cancelQueue() : picking ? cancelPick() : queue ? cancelQueue() : withdrawOn ? withdrawMirror() : undefined)}
             >
-              {queue || markId || picking || withdrawOn ? <OracleOrb kind="cancel" state="open" /> : <img className="act-new is-eye" src="/ui/act2/eye-red.webp?v=1" alt="" draggable={false} style={{ "--w": 8.25 } as CSSProperties} />}
+              {queue || markId || picking || withdrawOn || ghost ? <OracleOrb kind="cancel" state="open" /> : <img className="act-new is-eye" src="/ui/act2/eye-red.webp?v=1" alt="" draggable={false} style={{ "--w": 8.25 } as CSSProperties} />}
             </button>
           )}
           {replay || board.drawSpell.hidden ? null : (
@@ -14998,7 +15083,17 @@ function SwapGhost({ ghost, onDone }: { ghost: { mon: FieldMon; rect: { left: nu
     if (!el) return;
     const dx = ghost.to.x - (ghost.rect.left + ghost.rect.width / 2);
     const dy = ghost.to.y - (ghost.rect.top + ghost.rect.height / 2);
-    const run = el.animate([{ translate: "0px 0px", scale: "1", opacity: 1 }, { translate: `${dx}px ${dy}px`, scale: "0.3", opacity: 0 }], { duration: 720, easing: "cubic-bezier(.5,0,.8,.4)", fill: "forwards" });
+    // G11 (chủ game 18/12): lá bay cong về tay như lá thật bị đá về (nhấc lên, nghiêng, thu nhỏ dần, tan khi chạm tay), giữ mặt lá.
+    const bow = (dx >= 0 ? 1 : -1) * Math.min(90, Math.abs(dy) * 0.25 + 30);
+    const run = el.animate(
+      [
+        { translate: "0px 0px", scale: "1", rotate: "0deg", opacity: 1, offset: 0 },
+        { translate: `${dx * 0.35 + bow}px ${dy * 0.3}px`, scale: "1.08", rotate: `${bow > 0 ? 10 : -10}deg`, opacity: 1, offset: 0.35 },
+        { translate: `${dx * 0.85}px ${dy * 0.85}px`, scale: "0.6", rotate: `${bow > 0 ? 16 : -16}deg`, opacity: 1, offset: 0.85 },
+        { translate: `${dx}px ${dy}px`, scale: "0.45", rotate: `${bow > 0 ? 18 : -18}deg`, opacity: 0, offset: 1 },
+      ],
+      { duration: 860, easing: "cubic-bezier(.4,.1,.5,1)", fill: "forwards" },
+    );
     run.onfinish = onDone;
     return () => run.cancel();
     // eslint-disable-next-line react-hooks/exhaustive-deps

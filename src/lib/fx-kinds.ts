@@ -32,12 +32,12 @@ export const CARD_FX_KIND: Record<string, [FxKind, FxStrike]> = {
   "thien-su-vo-hinh": ["holy", "magic"],
   "te-giac-be-con": ["earth", "smash"],
   "te-giap-phi-thu": ["earth", "smash"],
-  "duc-than-long-ra": ["fire", "magic"], // TẠM, chờ chủ game chọn hiệu ứng riêng
+  "duc-than-long-ra": ["storm", "magic"], // TẠM, chờ chủ game chọn hiệu ứng riêng
   "cu-than-binh-obelisk": ["holy", "magic"], // TẠM, chờ chủ game chọn hiệu ứng riêng
   chimera: ["fire", "magic"], // TẠM, chờ chủ game chọn hiệu ứng riêng
-  berfomet: ["fire", "magic"], // TẠM, chờ chủ game chọn hiệu ứng riêng
+  berfomet: ["storm", "magic"], // TẠM, chờ chủ game chọn hiệu ứng riêng
   "kiem-si-diet-rong": ["steel", "blade"], // TẠM, chờ chủ game chọn hiệu ứng riêng
-  "sieu-ma-dao-kiem-si": ["shadow", "blade"], // TẠM, chờ chủ game chọn hiệu ứng riêng
+  "sieu-ma-dao-kiem-si": ["storm", "blade"], // TẠM, chờ chủ game chọn hiệu ứng riêng
   "ve-binh-khien-lon": ["holy", "magic"], // TẠM, chờ chủ game chọn hiệu ứng riêng
   "chien-binh-nam-cham-alpha": ["storm", "magic"], // TẠM, chờ chủ game chọn hiệu ứng riêng
   "chien-binh-nam-cham-beta": ["storm", "magic"], // TẠM
@@ -60,7 +60,7 @@ export const CARD_FX_KIND: Record<string, [FxKind, FxStrike]> = {
   "ngai-nu-hoang": ["nature", "magic"],
   "ngai-hoan-my": ["nature", "magic"],
   "trai-tim-hai-long": ["water", "magic"],
-  "sua-hut-ma-phap": ["water", "magic"],
+  "sua-hut-ma-phap": ["storm", "magic"],
   "con-thinh-no-cua-hai-vuong": ["water", "pierce"],
   kraken: ["water", "smash"],
   "nang-va-gio": ["fire", "magic"],
@@ -96,7 +96,7 @@ export const CARD_FX_KIND: Record<string, [FxKind, FxStrike]> = {
   "soi-con": ["nature", "claw"],
   "ho-ve-da": ["arcane", "smash"],
   "dong-ho-kho-doan": ["holy", "magic"],
-  "dong-ho-hung-bao": ["holy", "magic"],
+  "dong-ho-hung-bao": ["storm", "magic"],
   "dong-ho-mong-manh": ["holy", "magic"],
   "chien-binh-cuoi-rong": ["fire", "blade"],
   "may-chem": ["steel", "blade"],
@@ -105,7 +105,7 @@ export const CARD_FX_KIND: Record<string, [FxKind, FxStrike]> = {
   "thien-than-be-nho": ["holy", "magic"],
   "hiep-si-cua-vua": ["holy", "blade"],
   "hiep-si-ho-ve": ["holy", "blade"],
-  "hiep-si-cua-hau": ["holy", "blade"],
+  "hiep-si-cua-hau": ["storm", "blade"],
   "my-dieu-nhan": ["storm", "claw"],
   "chi-em-harpie": ["storm", "claw"],
   "harpie-chi-ca": ["storm", "claw"],
