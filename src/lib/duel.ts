@@ -789,7 +789,7 @@ export type Duel = {
    * Lá vừa bị bỏ khỏi tay (Gặt hồn, Sinh mệnh mới; chủ game 22/11), cho trang trận chạy hiệu ứng bỏ lá. `at` = "r:i"
    * (quái dự bị) / "s:i" (phép) theo tay TRƯỚC khi bỏ; `id` mới so với lần trước thì là lần bỏ mới.
    */
-  discard?: { id: number; sanganDrawn?: number; drops: Array<{ side: Side; at: string; card: string }> } | null;
+  discard?: { id: number; sanganDrawn?: number; open?: boolean; drops: Array<{ side: Side; at: string; card: string }> } | null;
   prey?: { side: Side; aim: string; kind: "phys" | "spell" | "tru" } | null;
   preyAsk?: boolean;
   recall?: { side: Side; caps: number[] } | null;
@@ -6425,6 +6425,10 @@ function dropPick(player: Player, pick: string): Player | null {
   return index < player.hand.length ? dropHandCard(player, index) : null;
 }
 /** The card id at "r:i" / "s:i" on a hand. */
+/** Tên lá (quái hoặc phép) theo id, dùng ghi báo cáo khi xé lá trên tay. */
+function anyCardName(id: string): string {
+  return monsterCard(id)?.name ?? spellCard(id)?.name ?? "1 lá";
+}
 function pickCard(player: Player, pick: string): string {
   const hit = /^([rs]):(\d+)$/.exec(pick);
   if (!hit) return "";
@@ -6450,8 +6454,9 @@ function reapHand(state: Duel, side: Side, attacker: FieldMon): { state: Duel; l
   const pick = picks[Math.floor(Math.random() * picks.length)];
   const dropped = dropPick(foe, pick);
   if (!dropped) return { state, line: "" };
-  const next = patch({ ...state, seq: state.seq + 1, discard: { id: state.seq + 1, drops: [{ side: foeSide, at: pick, card: pickCard(foe, pick) }] } }, foeSide, dropped);
-  return { state: next, line: ` Gặt hồn: ${sideName(foeSide)} huỷ 1 lá ngẫu nhiên trên tay.` };
+  const lost = pickCard(foe, pick);
+  const next = patch({ ...state, seq: state.seq + 1, discard: { id: state.seq + 1, open: true, drops: [{ side: foeSide, at: pick, card: lost }] } }, foeSide, dropped);
+  return { state: next, line: ` Gặt hồn: ${sideName(foeSide)} huỷ ${anyCardName(lost)} (1 lá ngẫu nhiên trên tay).` };
 }
 /** Every card on a hand as "r:i" / "s:i". */
 export function handPicks(player: Player): string[] {
@@ -23021,9 +23026,9 @@ function castSeal(state: Duel, side: Side, handIndex: number, replay: boolean): 
   const left = dropPick(enemy, pick);
   if (left) {
     const seq = next.seq + 1;
-    next = patch({ ...next, seq, discard: { id: seq, drops: [{ side: foe, at: pick, card: id }] } }, foe, trimShown(left));
+    next = patch({ ...next, seq, discard: { id: seq, open: true, drops: [{ side: foe, at: pick, card: id }] } }, foe, trimShown(left));
   }
-  return note(next, `${card.name}: ${sideName(foe)} bị xé 1 lá ngẫu nhiên trên tay.`, "spell");
+  return note(next, `${card.name}: ${sideName(foe)} bị xé ${anyCardName(id)} (1 lá ngẫu nhiên trên tay).`, "spell");
 }
 
 /**
@@ -23091,10 +23096,10 @@ function castPurge(state: Duel, side: Side, handIndex: number, replay: boolean):
     // Lá đã lộ (Con mắt, Trao đổi…) bị xé thì hết lộ, kể cả khi rút lại đúng lá cùng tên.
     const drawn = freeDraws(trimShown(emptied), picks.length);
     next = markShuffle(patch(next, at, drawn.player), at);
-    lines.push(`${sideName(at)} xé ${picks.length} lá, rút lại ${drawn.got} lá.`);
+    lines.push(`${sideName(at)} xé ${picks.length} lá (${picks.map((pick) => anyCardName(pickCard(held, pick))).join(", ")}), rút lại ${drawn.got} lá.`);
   }
   const seq = next.seq + 1;
-  next = { ...next, seq, discard: { id: seq, drops } };
+  next = { ...next, seq, discard: { id: seq, open: true, drops } };
   return note(next, `${card.name}: ${lines.join(" ")}`, "spell");
 }
 
