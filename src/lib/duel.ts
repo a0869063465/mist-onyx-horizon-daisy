@@ -7099,7 +7099,8 @@ function guardStrikeKind(mon: FieldMon, roster?: string[]): "phys" | "spell" {
 }
 
 /** Keyword Đòn đánh phép (chủ game 09/11): đòn đánh thường của quái này gây sát thương phép. */
-function magicStrike(mon: FieldMon): boolean {
+export function magicStrike(mon: FieldMon | null | undefined): boolean {
+  if (!mon) return false;
   // Phượng hoàng long thần hiệu (chủ game 28/11): keyword Đòn đánh phép tạm tới khi Long thần hoàn ra đòn xong.
   return monKeywords(mon).includes("phep") || Boolean(mon.dragonBoost?.magic && !mon.disarm);
 }

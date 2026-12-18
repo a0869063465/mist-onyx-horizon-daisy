@@ -1,4 +1,3 @@
-import { keywordsOf } from "@/lib/keywords";
 import { EnvField, hasEnvField } from "@/components/game/env-field";
 import { initFrameLog } from "@/lib/frame-log";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -338,6 +337,7 @@ import {
   boxFoes,
   virusTargets,
   slowWaiting,
+  magicStrike,
   sureWaiting,
   spreadHits,
   answerSide,
@@ -1426,11 +1426,11 @@ function shotLook(state: Duel, pending: Duel["pending"]) {
     const mon = fieldMon(state, pending.attacker);
     if (mon?.horn) return hornFx();
     if (mon?.gaze) return null;
-    if (mon && keywordsOf(mon.cardId).includes("phep")) return "spark";
+    if (mon && magicStrike(mon)) return "spark";
     if (pending.kind === "face" && pending.skill) {
       if (!mon) return null;
       // V4 (chủ game 18/12): Kiếm của Hiệp sĩ của hậu (đòn đánh phép) dùng hình + âm điện như Sừng lôi phá, cú lao vào đánh giữ nguyên.
-      if (keywordsOf(mon.cardId).includes("phep")) return "spark";
+      if (magicStrike(mon)) return "spark";
       const index = mon.cardId === "may-quay-thuong" ? 1 : 0;
       return skillLook(mon.cardId, index);
     }
@@ -4994,7 +4994,7 @@ function PlayPage() {
     }
     if (!quiet && spent === "phuc-kich" && /phục kích/.test(said)) cueAt("attack");
     // V4: quái có keyword Đòn đánh phép lao ra đánh tay thì kêu tiếng điện chuẩn bị, không kêu tiếng đánh thường.
-    const phepNow = Boolean(attackNow && (attackNow.kind === "face" || attackNow.kind === "melee") && keywordsOf(fieldMon(duel, attackNow.attacker)?.cardId).includes("phep") && !hornNow && !gazing);
+    const phepNow = Boolean(attackNow && (attackNow.kind === "face" || attackNow.kind === "melee") && magicStrike(fieldMon(duel, attackNow.attacker)) && !hornNow && !gazing);
     if (!quiet && lunged && phepNow) cueAt("boltPrep");
     if (!quiet && lunged && !hornNow && !phepNow && !gazing && !hellFace && !whipNow && spent !== "phuc-kich") {
       cueAt("attack");
@@ -5188,7 +5188,7 @@ function PlayPage() {
       if (!wasHorn) cueAt("boltPrep");
       cueAt("boltSmall", wasHorn ? 0 : 0.24);
     }
-    else if (!quiet && attackWas && !attackNow && (attackWas.kind === "face" || attackWas.kind === "melee") && keywordsOf(fieldMon(prev, attackWas.attacker)?.cardId).includes("phep") && /sát thương phép/.test(said)) {
+    else if (!quiet && attackWas && !attackNow && (attackWas.kind === "face" || attackWas.kind === "melee") && magicStrike(fieldMon(prev, attackWas.attacker)) && /sát thương phép/.test(said)) {
       // V4: Kiếm của Hiệp sĩ của hậu: tiếng điện nhỏ như Sừng lôi phá, luôn kêu (không còn nổ phép chỉ khi hạ quái).
       cueAt("boltPrep");
       cueAt("boltSmall", 0.24);
