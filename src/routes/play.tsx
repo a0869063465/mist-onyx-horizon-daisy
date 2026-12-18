@@ -605,7 +605,7 @@ type Staged = {
 const SHOW_TOP = 47;
 const PEEK_TOP = 9;
 /** Đỉnh hình dung hợp trong bảng chọn dung hợp, tính theo chiều cao sân (chân hình ở 61,7%). */
-const FUSE_ART_TOP = 0.235;
+const FUSE_ART_TOP = 0.292;
 /** `third` and `c`: the third knight of a three-knight fusion and where it stands, so all three cards fly in. */
 type FuseOpt = { uid: string; slot: 0 | 1 | 2 | 3 | 4 | 5; resultId: string; cost: number; set?: { mats: FuseMat[] } };
 /** Dung hợp từ lá giống nhau: hình và chỗ của từng nguyên liệu ngoài lá đang kéo, để cảnh dung hợp bay đúng. */
