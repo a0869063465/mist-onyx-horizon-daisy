@@ -337,6 +337,7 @@ import {
   boxFoes,
   virusTargets,
   slowWaiting,
+  sureWaiting,
   spreadHits,
   answerSide,
   canTestReset,
@@ -1426,6 +1427,8 @@ function shotLook(state: Duel, pending: Duel["pending"]) {
     if (mon?.gaze) return null;
     if (pending.kind === "face" && pending.skill) {
       if (!mon) return null;
+      // V4 (chủ game 18/12): Kiếm của Hiệp sĩ của hậu (đòn đánh phép) dùng hình + âm điện như Sừng lôi phá, cú lao vào đánh giữ nguyên.
+      if (mon.cardId === "hiep-si-cua-hau") return "spark";
       const index = mon.cardId === "may-quay-thuong" ? 1 : 0;
       return skillLook(mon.cardId, index);
     }
@@ -1435,6 +1438,7 @@ function shotLook(state: Duel, pending: Duel["pending"]) {
   const mon = fieldMon(state, pending.caster);
   if (!mon) return null;
   if (pending.kind === "beam" && (pending.back || pending.index === HORN_SKILL) && mon.horn) return hornFx();
+  if (mon.cardId === "hiep-si-cua-hau" && pending.index === 2) return "spark";
   const own = skillLook(mon.cardId, pending.index);
   if (own) return own;
   return null;
@@ -5179,6 +5183,11 @@ function PlayPage() {
       if (!wasHorn) cueAt("boltPrep");
       cueAt("boltSmall", wasHorn ? 0 : 0.24);
     }
+    else if (!quiet && attackWas && !attackNow && attackWas.kind === "face" && attackWas.skill && fieldMon(prev, attackWas.attacker)?.cardId === "hiep-si-cua-hau" && /sát thương phép/.test(said)) {
+      // V4: Kiếm của Hiệp sĩ của hậu: tiếng điện nhỏ như Sừng lôi phá, luôn kêu (không còn nổ phép chỉ khi hạ quái).
+      cueAt("boltPrep");
+      cueAt("boltSmall", 0.24);
+    }
     else if (!quiet && monsterKill && !waterCast && !whipNow && !whipBoom && !/Sấm lôi phá/.test(said) && !/Sấm sét tận thế/.test(said) && !/Roi điện/.test(said) && !/Roi sấm/.test(said) && !(duel.skill && skillLook(duel.skill.id, duel.skill.index) === "gun") && !/cường hoá và tiêu diệt/.test(said) && !/quét cả sân/.test(said)) {
       if (!cameFromBeam) cueAt("spellRise");
       cueAt("spellBoom");
@@ -6151,15 +6160,17 @@ function PlayPage() {
   const coverBack = (() => {
     const pending = duel.pending;
     const aimed = pending?.kind === "melee" ? pending.defender : pending?.kind === "beam" || pending?.kind === "gnaw-skill" ? pending.target : null;
-    return Boolean(aimed && you.field.some((unit) => unit?.uid === aimed && unit.row === "back"));
+    return Boolean(aimed && you.field.some((unit) => unit?.uid === aimed && unit.row === "back" && !unit.noCover));
   })();
+  // V5 (chủ game 18/12): kỹ năng chậm, phép chắc trúng và gió dịu đi không chặn được (luật `assignBlockCore`): ô chớp vàng phải theo đúng điều kiện đó.
+  const blockOpen = !slowWaiting(duel) && !sureWaiting(duel) && !duel.hold?.breeze;
   // Skill nhắm người chơi (Cầu sấm, Ma đạn…: `beam` không mục tiêu quái) chặn được như đòn vào người (chủ game 30/11).
   const faceShot = responding && duel.hold?.priority === viewer && faceShotAt(duel, viewer);
-  const canIntercept = responding && duel.hold?.priority === viewer && (duel.pending?.kind === "face" || coverBack || faceShot);
+  const canIntercept = responding && duel.hold?.priority === viewer && blockOpen && (duel.pending?.kind === "face" || coverBack || faceShot);
   // Phi thú (Tê giáp phi thú, chủ game 04/12): đòn nhắm 1 quái đồng minh (hàng nào cũng được) thì Tê giáp phi thú bay đỡ, đứng hàng sau cũng đỡ được.
   const flyAim = (() => {
     const pending = duel.pending;
-    if (!responding || duel.hold?.priority !== viewer) return null;
+    if (!responding || duel.hold?.priority !== viewer || !blockOpen) return null;
     const aimed = pending?.kind === "melee" ? pending.defender : pending?.kind === "beam" || pending?.kind === "gnaw-skill" ? pending.target : null;
     return aimed && you.field.some((unit) => unit?.uid === aimed) ? aimed : null;
   })();
@@ -9141,7 +9152,8 @@ function PlayPage() {
     const fairyUp = false as boolean; // Bỏ Hộ thủ (chủ game 05/12)
     const wallUp = side === viewer && canWall(duel, mon.uid);
     const spiritUp = side === viewer && spiritTargets(duel, mon.uid).length > 0;
-    const mysticUp = side === viewer && mysticAlert(duel, mon, side);
+    // V1 (chủ game 18/12): quái đang chớp hồng (monsterAlert, gồm Điều động của hai hiệp sĩ) thì bấm vào phải mở danh sách hành động, không mở bảng mô tả.
+    const mysticUp = side === viewer && (mysticAlert(duel, mon, side) || monsterAlert(duel, mon, viewer));
     const harpyUp = side === viewer && harpyAlert(duel, mon, viewer);
     const blockUp = side === viewer && blockFit(mon);
     const reactive = ready || coverReady || fairyUp || wallUp || spiritUp || mysticUp || blockUp;
