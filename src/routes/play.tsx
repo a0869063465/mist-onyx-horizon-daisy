@@ -4993,7 +4993,10 @@ function PlayPage() {
       }, 320);
     }
     if (!quiet && spent === "phuc-kich" && /phục kích/.test(said)) cueAt("attack");
-    if (!quiet && lunged && !hornNow && !gazing && !hellFace && !whipNow && spent !== "phuc-kich") {
+    // V4: quái có keyword Đòn đánh phép lao ra đánh tay thì kêu tiếng điện chuẩn bị, không kêu tiếng đánh thường.
+    const phepNow = Boolean(attackNow && (attackNow.kind === "face" || attackNow.kind === "melee") && keywordsOf(fieldMon(duel, attackNow.attacker)?.cardId).includes("phep") && !hornNow && !gazing);
+    if (!quiet && lunged && phepNow) cueAt("boltPrep");
+    if (!quiet && lunged && !hornNow && !phepNow && !gazing && !hellFace && !whipNow && spent !== "phuc-kich") {
       cueAt("attack");
       const swung = duel.pending?.kind === "melee" ? duel.pending : null;
       const riderSwing = Boolean(swung && (fieldMon(duel, swung.attacker)?.cardId === "ky-si-cuoi-rong" || fieldMon(duel, duel.hold?.blocker ?? swung.defender)?.cardId === "ky-si-cuoi-rong"));
