@@ -2736,6 +2736,7 @@ function PlayPage() {
   const [mirrorBack, setMirrorBack] = useState<{ base: Duel; chain: ChainOrb[] } | null>(null);
   const ghostTimers = useRef<number[]>([]);
   const okAfterGhost = useRef(false);
+  const peekCatch = useRef<((next: Duel) => void) | null>(null);
   const ghostStop = useRef<(restore?: boolean) => void>(() => undefined);
   const okBtn = useRef<HTMLButtonElement | null>(null);
   // Whom the waiting action lands on (dòng chảy đợt 2), worked out once per state of the match.
@@ -6054,7 +6055,7 @@ function PlayPage() {
   // when this side has an action to cancel. With nothing of this side queued the preview is the match as it goes on if
   // this side lets the waiting action through.
   // Dòng chảy đã lên (chủ game 18/12): đòn đánh đang ngắm đã đủ mục tiêu thì mắt được mở, xem trước như đã tuyên bố.
-  const aimEye = !queue && mine && duel.step === "main" && duel.turn === viewer && Boolean(aimLit) && aim?.kind === "attack";
+  const aimEye = !queue && mine && duel.step === "main" && duel.turn === viewer && Boolean(aimLit) && (aim?.kind === "attack" || aim?.kind === "skill");
   const eyeOn = Boolean(ghost) || Boolean(queue) || Boolean(responding && duel.hold && !duel.hold.stage) || aimEye;
   // X còn mở khi Gương phòng hộ đứng sẵn tự dựng trước đòn của mình và chưa phát động (chủ game 09/11).
   const withdrawOn = !queue && Boolean(mirrorBack) && mine && mirrorWaits(duel, viewer);
@@ -6770,6 +6771,10 @@ function PlayPage() {
   }
 
   function apply(next: Duel) {
+    if (peekCatch.current) {
+      peekCatch.current(next);
+      return;
+    }
     if (!duel || ghost || next === duel) return;
     const held = queueStep(duel, next);
     if (held) {
@@ -6819,17 +6824,23 @@ function PlayPage() {
     try {
       let start: Duel = realDuel;
       let kind: "act" | "answer" | "pass" = queue?.kind ?? "pass";
-      if (!queue && aimEye && aim?.kind === "attack" && aimLit) {
-        // Đòn đang ngắm: dựng đòn như bấm OK rồi xem trước như hàng chờ.
-        let next: Duel;
-        if (aimLit === "face") next = attackFace(realDuel, aim.uid);
-        else {
-          const [side, slot] = aimLit.split("-").map(Number);
-          const foe = realDuel.players[side as Side]?.field[slot];
-          if (!foe) return;
-          next = attackMonster(realDuel, aim.uid, foe.uid);
+      if (!queue && aimEye && aimLit) {
+        // Hành động đang ngắm (đánh thường hoặc mọi skill): chạy đúng đường bấm OK nhưng chỉ bắt kết quả, chưa áp thật.
+        let got: Duel | null = null;
+        const keepAim = aim;
+        const keepLit = aimLit;
+        peekCatch.current = (next) => {
+          got = next;
+        };
+        try {
+          slideFire.current(aimLit);
+        } finally {
+          peekCatch.current = null;
         }
-        const held = queueStep(realDuel, next);
+        setAim(keepAim);
+        setAimLit(keepLit);
+        if (!got) return;
+        const held = queueStep(realDuel, got);
         if (!held) return;
         start = held.next;
         kind = "act";
