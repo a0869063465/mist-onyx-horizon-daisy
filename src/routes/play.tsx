@@ -2736,6 +2736,7 @@ function PlayPage() {
   const [mirrorBack, setMirrorBack] = useState<{ base: Duel; chain: ChainOrb[] } | null>(null);
   const ghostTimers = useRef<number[]>([]);
   const okAfterGhost = useRef(false);
+  const ghostStop = useRef<(restore?: boolean) => void>(() => undefined);
   const okBtn = useRef<HTMLButtonElement | null>(null);
   // Whom the waiting action lands on (dòng chảy đợt 2), worked out once per state of the match.
   const reachMemo = useRef<{ duel: Duel | null; reach: Reach | null }>({ duel: null, reach: null });
@@ -6052,7 +6053,9 @@ function PlayPage() {
   // The eye is open whenever a reaction row stands, whether this side has acted or not (chủ game 30/10); only X opens
   // when this side has an action to cancel. With nothing of this side queued the preview is the match as it goes on if
   // this side lets the waiting action through.
-  const eyeOn = Boolean(ghost) || Boolean(queue) || Boolean(responding && duel.hold && !duel.hold.stage);
+  // Dòng chảy đã lên (chủ game 18/12): đòn đánh đang ngắm đã đủ mục tiêu thì mắt được mở, xem trước như đã tuyên bố.
+  const aimEye = !queue && mine && duel.step === "main" && duel.turn === viewer && Boolean(aimLit) && aim?.kind === "attack";
+  const eyeOn = Boolean(ghost) || Boolean(queue) || Boolean(responding && duel.hold && !duel.hold.stage) || aimEye;
   // X còn mở khi Gương phòng hộ đứng sẵn tự dựng trước đòn của mình và chưa phát động (chủ game 09/11).
   const withdrawOn = !queue && Boolean(mirrorBack) && mine && mirrorWaits(duel, viewer);
   // In the preview the queued icons have gone through, so they show as cracks; one whose roll is still to come keeps
@@ -6814,12 +6817,29 @@ function PlayPage() {
     if (!realDuel || ghost || !eyeOn) return;
     let run: ForeRun;
     try {
-      run = foreRun(realDuel, queue?.kind ?? "pass", viewer);
+      let start: Duel = realDuel;
+      let kind: "act" | "answer" | "pass" = queue?.kind ?? "pass";
+      if (!queue && aimEye && aim?.kind === "attack" && aimLit) {
+        // Đòn đang ngắm: dựng đòn như bấm OK rồi xem trước như hàng chờ.
+        let next: Duel;
+        if (aimLit === "face") next = attackFace(realDuel, aim.uid);
+        else {
+          const [side, slot] = aimLit.split("-").map(Number);
+          const foe = realDuel.players[side as Side]?.field[slot];
+          if (!foe) return;
+          next = attackMonster(realDuel, aim.uid, foe.uid);
+        }
+        const held = queueStep(realDuel, next);
+        if (!held) return;
+        start = held.next;
+        kind = "act";
+      }
+      run = foreRun(start, kind, viewer);
     } catch {
       return;
     }
     const base = realDuel;
-    setAim(null);
+    if (!aimEye) setAim(null);
     setInspect(null);
     setGhost({ base, shown: base, run, chain, queue });
     const n = run.steps.length;
@@ -6843,8 +6863,11 @@ function PlayPage() {
         setFoeNote({ key: `fore-${Date.now()}`, head: { name: tr("Xem trước"), tone: SKILL_GLOW.active }, lines });
       }, 200 + n * gap + 250),
     );
+    // Tự về thực tại sau 12 giây (chủ game 18/12).
+    timers.push(window.setTimeout(() => ghostStop.current(), 12000));
     ghostTimers.current = timers;
   }
+  ghostStop.current = stopGhost;
 
   /** X: everything queued goes back (cards to the hand, mana back); the opponent never saw any of it. */
   function cancelQueue() {
