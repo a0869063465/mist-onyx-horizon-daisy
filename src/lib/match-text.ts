@@ -38,11 +38,15 @@ export async function recentMatchesText(count = 3): Promise<string | null> {
   return recent.map((match, i) => matchText(match, i + 1)).join("\n\n");
 }
 
-/** Chữ của đúng một ván Vs Máy theo mã ván (`ProfileGame.mid` = `MatchRecord.id`); null khi ván không còn trên máy. */
-export async function matchTextById(mid: string): Promise<string | null> {
+/**
+ * Chữ của đúng một ván Vs Máy. Mã ván của hồ sơ (`ProfileGame.mid`, từ `duel.mid`) khác mã lưu lịch sử (`MatchRecord.id`),
+ * nên ghép theo giờ kết thúc: lấy ván lưu có `endedAt` gần `at` nhất, chỉ nhận khi lệch dưới 2 phút. null khi không thấy.
+ */
+export async function matchTextAt(at: number): Promise<string | null> {
   const pack = await exportStoredHistory();
   if (pack.status !== "ready") return null;
   const matches = (JSON.parse(pack.json) as { matches: MatchRecord[] }).matches;
-  const at = matches.findIndex((match) => match.id === mid);
-  return at < 0 ? null : matchText(matches[at]!, 1);
+  let best: MatchRecord | null = null;
+  for (const match of matches) if (!best || Math.abs(match.endedAt - at) < Math.abs(best.endedAt - at)) best = match;
+  return best && Math.abs(best.endedAt - at) < 120000 ? matchText(best, 1) : null;
 }

@@ -16,7 +16,7 @@ import { DeckDrawer, type SummarySeat } from "@/components/game/match-summary";
 import { CardMonsterSheet, SpellSheet } from "@/components/game/card-sheets";
 import { cardName } from "@/lib/collection";
 import { errorText, logSync, syncEntries } from "@/lib/sync-log";
-import { matchTextById, recentMatchesText } from "@/lib/match-text";
+import { matchTextAt, recentMatchesText } from "@/lib/match-text";
 import { collectionStat, collectionOwned } from "@/lib/collection";
 import { ownedIds } from "@/lib/shop";
 import { shareable } from "@/lib/profile";
@@ -137,10 +137,10 @@ export function FriendProfile({ friend, onClose }: { friend: string; onClose: ()
   // Nút copy ván Vs Máy gần nhất (chủ game 14/12): chỉ hồ sơ của mình.
   const mine = friend === playerId();
   const [copyNote, setCopyNote] = useState("");
-  async function copyMatches(mid?: string) {
-    const text = mid ? await matchTextById(mid) : await recentMatchesText(3);
+  async function copyMatches(at?: number) {
+    const text = at !== undefined ? await matchTextAt(at) : await recentMatchesText(3);
     if (!text) {
-      setCopyNote(tr(mid ? "Ván này không còn lưu trên máy." : "Chưa có ván Vs Máy nào được lưu."));
+      setCopyNote(tr(at !== undefined ? "Ván này không còn lưu trên máy." : "Chưa có ván Vs Máy nào được lưu."));
       return;
     }
     try {
@@ -157,7 +157,7 @@ export function FriendProfile({ friend, onClose }: { friend: string; onClose: ()
         return;
       }
     }
-    setCopyNote(tr(mid ? "Đã sao chép ván này." : "Đã sao chép 3 ván gần nhất."));
+    setCopyNote(tr(at !== undefined ? "Đã sao chép ván này." : "Đã sao chép 3 ván gần nhất."));
     window.setTimeout(() => setCopyNote(""), 2400);
   }
   async function changeAvatar(name: string) {
@@ -302,7 +302,7 @@ export function FriendProfile({ friend, onClose }: { friend: string; onClose: ()
                     <div className="fp-meta">
                       <i>
                         {mine && game.mode === "ai" ? (
-                          <button type="button" className="fp-rowcopy" aria-label={tr("Sao chép ván này")} onClick={() => void copyMatches(game.mid)}>
+                          <button type="button" className="fp-rowcopy" aria-label={tr("Sao chép ván này")} onClick={() => void copyMatches(game.at)}>
                             <svg viewBox="0 0 24 24" aria-hidden="true">
                               <path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z" />
                             </svg>
