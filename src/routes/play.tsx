@@ -1951,6 +1951,27 @@ function gnawBoosted(prev: Duel, next: Duel) {
 }
 
 /**
+ * Trao đổi (G10): so tay trước và sau của một bên. `lost` = ô lá không còn (theo tay cũ), `gained` = ô lá mới (theo tay mới),
+ * dạng "r:i" (hàng chờ) hoặc "s:i" (phép trên tay); lá nhận nằm trước lá rút thêm vì luật nối thêm theo thứ tự đó.
+ */
+function tradeDiff(was: Duel["players"][0], now: Duel["players"][0]): { lost: string[]; gained: string[] } {
+  const lost: string[] = [];
+  const gained: string[] = [];
+  const split = (tag: "r" | "s", before: string[], after: string[]) => {
+    const left = after.map((_, k) => k);
+    before.forEach((id, i) => {
+      const hit = left.findIndex((k) => after[k] === id);
+      if (hit >= 0) left.splice(hit, 1);
+      else lost.push(`${tag}:${i}`);
+    });
+    left.forEach((k) => gained.push(`${tag}:${k}`));
+  };
+  split("r", was.reserve.map((held) => held.id), now.reserve.map((held) => held.id));
+  split("s", was.hand, now.hand);
+  return { lost, gained };
+}
+
+/**
  * Quái bị ĐẨY VỀ TAY (Hoán vị từ trường của nam châm, chủ game 18/12): còn sống, rời sân, và dòng báo mới nói "bị đẩy về tay".
  * Không phải bị hạ nên không hiện "Hạ"; hình lá bay thẳng về tay bài (hiệu ứng ở `homeGhosts`).
  */
@@ -3900,8 +3921,36 @@ function PlayPage() {
         });
       }
     }
+    // Trao đổi (chủ game 18/12, G10): lá mình mất bay sang tay địch, rồi lá lấy được hiện giữa màn như rút bài (bấm cho về tay),
+    // rồi lá rút thêm của chủ lá. Phía địch làm trực tiếp: lá địch mất bay ra giữa màn của mình, lá mình bay lên tay địch.
+    let tradeHandled = false;
+    if (prev.tradeAsk && !duel.tradeAsk) {
+      tradeHandled = true;
+      const foeSide = (1 - me) as Side;
+      const mine = tradeDiff(prev.players[me], duel.players[me]);
+      const theirs = tradeDiff(prev.players[foeSide], duel.players[foeSide]);
+      const lostRect = mine.lost[0] ? handRects.current[mine.lost[0]] : undefined;
+      born.push({ id: (flightId.current += 1), side: "foe", delay: 0, ...(lostRect ? { from: lostRect as unknown as DOMRect } : {}) });
+      playCue("draw", 0);
+      const pickedKind = prev.tradeAsk.picks[me]?.[0];
+      const recv = mine.gained.find((at) => at[0] === pickedKind) ?? mine.gained[0];
+      const rest = mine.gained.filter((at) => at !== recv);
+      if (recv && !tutorial && !replay && !watch) {
+        const fan = document.querySelector(".foe-fan")?.getBoundingClientRect();
+        const key = (flightId.current += 1);
+        drawGate.current = true;
+        setDrawShows((list) => [...list, { key, target: recv, wait: true, auto: true, ...(fan ? { from: fan } : {}) }, ...rest.map((target) => ({ key: (flightId.current += 1), target }))]);
+        window.setTimeout(() => {
+          setDrawShows((list) => list.map((show) => (show.key === key ? { ...show, wait: false } : show)));
+          playPack("flip", 0.26);
+          playPack("flash", 0.3);
+        }, 760);
+      } else mine.gained.forEach((target, i) => born.push({ id: (flightId.current += 1), side: "you", target, delay: 0.7 + i * 0.14 }));
+      // Địch rút thêm 1 lá (khi địch là chủ lá): lá nhận được nằm trước, lá rút nằm sau.
+      if (theirs.gained.length > 1) born.push({ id: (flightId.current += 1), side: "foe", delay: 0.9 });
+    }
     ([0, 1] as const).forEach((side) => {
-      if (gateSides.has(side)) return;
+      if (gateSides.has(side) || tradeHandled) return;
       const was = prev.players[side];
       const now = duel.players[side];
       // Sangan (chủ game 13/12): bảng chọn lá bỏ cũng ghi chỗ bay, nhưng 2 lá rút lên tay phải ra giữa sân từng lá như rút thường, không gộp thành 1.
@@ -14998,7 +15047,17 @@ function SwapGhost({ ghost, onDone }: { ghost: { mon: FieldMon; rect: { left: nu
     if (!el) return;
     const dx = ghost.to.x - (ghost.rect.left + ghost.rect.width / 2);
     const dy = ghost.to.y - (ghost.rect.top + ghost.rect.height / 2);
-    const run = el.animate([{ translate: "0px 0px", scale: "1", opacity: 1 }, { translate: `${dx}px ${dy}px`, scale: "0.3", opacity: 0 }], { duration: 720, easing: "cubic-bezier(.5,0,.8,.4)", fill: "forwards" });
+    // G11 (chủ game 18/12): lá bay cong về tay như lá thật bị đá về (nhấc lên, nghiêng, thu nhỏ dần, tan khi chạm tay), giữ mặt lá.
+    const bow = (dx >= 0 ? 1 : -1) * Math.min(90, Math.abs(dy) * 0.25 + 30);
+    const run = el.animate(
+      [
+        { translate: "0px 0px", scale: "1", rotate: "0deg", opacity: 1, offset: 0 },
+        { translate: `${dx * 0.35 + bow}px ${dy * 0.3}px`, scale: "1.08", rotate: `${bow > 0 ? 10 : -10}deg`, opacity: 1, offset: 0.35 },
+        { translate: `${dx * 0.85}px ${dy * 0.85}px`, scale: "0.6", rotate: `${bow > 0 ? 16 : -16}deg`, opacity: 1, offset: 0.85 },
+        { translate: `${dx}px ${dy}px`, scale: "0.45", rotate: `${bow > 0 ? 18 : -18}deg`, opacity: 0, offset: 1 },
+      ],
+      { duration: 860, easing: "cubic-bezier(.4,.1,.5,1)", fill: "forwards" },
+    );
     run.onfinish = onDone;
     return () => run.cancel();
     // eslint-disable-next-line react-hooks/exhaustive-deps
