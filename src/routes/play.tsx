@@ -1,3 +1,4 @@
+import { keywordsOf } from "@/lib/keywords";
 import { EnvField, hasEnvField } from "@/components/game/env-field";
 import { initFrameLog } from "@/lib/frame-log";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -1425,10 +1426,11 @@ function shotLook(state: Duel, pending: Duel["pending"]) {
     const mon = fieldMon(state, pending.attacker);
     if (mon?.horn) return hornFx();
     if (mon?.gaze) return null;
+    if (mon && keywordsOf(mon.cardId).includes("phep")) return "spark";
     if (pending.kind === "face" && pending.skill) {
       if (!mon) return null;
       // V4 (chủ game 18/12): Kiếm của Hiệp sĩ của hậu (đòn đánh phép) dùng hình + âm điện như Sừng lôi phá, cú lao vào đánh giữ nguyên.
-      if (mon.cardId === "hiep-si-cua-hau") return "spark";
+      if (keywordsOf(mon.cardId).includes("phep")) return "spark";
       const index = mon.cardId === "may-quay-thuong" ? 1 : 0;
       return skillLook(mon.cardId, index);
     }
@@ -5183,7 +5185,7 @@ function PlayPage() {
       if (!wasHorn) cueAt("boltPrep");
       cueAt("boltSmall", wasHorn ? 0 : 0.24);
     }
-    else if (!quiet && attackWas && !attackNow && attackWas.kind === "face" && attackWas.skill && fieldMon(prev, attackWas.attacker)?.cardId === "hiep-si-cua-hau" && /sát thương phép/.test(said)) {
+    else if (!quiet && attackWas && !attackNow && (attackWas.kind === "face" || attackWas.kind === "melee") && keywordsOf(fieldMon(prev, attackWas.attacker)?.cardId).includes("phep") && /sát thương phép/.test(said)) {
       // V4: Kiếm của Hiệp sĩ của hậu: tiếng điện nhỏ như Sừng lôi phá, luôn kêu (không còn nổ phép chỉ khi hạ quái).
       cueAt("boltPrep");
       cueAt("boltSmall", 0.24);
