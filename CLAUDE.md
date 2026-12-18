@@ -39,5 +39,5 @@ Mở tác nhân (Agent) chạy Opus thì LUÔN đặt `effort` đúng mức đã
 ## Nhật ký vấn đề (Artifact, chủ game 18/12, áp mọi lúc)
 Trang https://claude.ai/artifact/8D8NPj6fERkPVyTh7dBmDj (slug `3a616fe3-201d-401c-9f95-399f5275eda2`), dữ liệu ở collection `issues`, mỗi vấn đề một doc `<yyyy-mm-dd>-<mã>` gồm `date, batch, batchName, code, loc, title, st, note`. Dùng `db_write` (nạp bằng ToolSearch `select:mcp__claude-artifacts__db_write`; sửa/xoá doc có sẵn cần `ifVersion`, đọc bằng `db_list`).
 - Mã theo ngày: G, L, S + số thứ tự trong ngày. Vị trí (`loc`): Claude, Giao diện ngoài, Trong trận... Mỗi lần chủ game kể danh sách rồi CHỐT thì ghi thành một đợt mới (`batch` tăng dần), bậc 1.
-- Bậc: 1 đã chốt, 2 đã xử lý xong (đổi NGAY khi xử lý xong, không đợi gộp), 3 đã áp main (đổi khi áp `main`, bỏ qua bước gộp).
+- Bậc: 1 đã chốt, 2 đã xử lý xong (đổi NGAY khi xử lý xong, không đợi gộp), 3 đã áp main (đổi khi áp `main`, bỏ qua bước gộp), 4 đã check (chủ game đã thử trong game và xác nhận đúng; CHỈ đổi khi chủ game nói đã check).
 - Chủ game bảo một vấn đề là nhầm lẫn hoặc đã xử lý rồi thì XOÁ doc đó khỏi danh sách ngay, không hỏi lại.
