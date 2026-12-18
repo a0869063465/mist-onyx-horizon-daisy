@@ -134,12 +134,12 @@ test("Tỉ lệ dạng từ 4 sao: dạng sau ~57%, dạng đầu ~43%", () => {
   assert.ok(Math.abs(pLo - 0.429) < 0.015, `dạng đầu ${pLo}`);
 });
 
-test("Dưới 4 sao: 2 trong 3 dạng đầu", () => {
+test("Dưới 4 sao: mời đủ 3 dạng đầu (chủ game 18/12)", () => {
   const s = board({ stars: 3 });
   const high = new Set(Object.values(D.DRAGON_HIGH_CARDS));
   for (let i = 0; i < 200; i += 1) {
     const picks = D.dragonOffer(s, 0);
-    assert.equal(picks.length, 2);
+    assert.equal(picks.length, 3);
     assert.ok(picks.every((id) => !high.has(id)));
   }
 });

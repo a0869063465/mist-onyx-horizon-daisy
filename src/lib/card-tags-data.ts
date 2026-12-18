@@ -264,8 +264,21 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
  "Long thần hoàn": {
   "Biến hoá": {
    "lines": [
-    "Khi {act|ra sân}, bạn {act|chọn} 1 trong {spell|3 lá phép biến hình} để {act|tạo lên tay}: {spell|Bạch hổ long thần hoàn}, {spell|Cuồng quyền long thần hoàn} hoặc {spell|Phượng hoàng long thần hiệu}.",
-    "{act|Khi bạn đạt đủ} {star3|4 sao}, có thêm 3 dạng nữa để chọn: {spell|Nguyệt quang long thần hiệu}, {spell|Kiếm vương long thần hiệu} và {spell|Huy sư long thần hoàn}. Đồng thời {mon|Long thần hoàn} được nâng cấp thêm {turn|1 công} và {hp|2 máu}."
+    "{act|Khi bạn đạt} {star3|3 sao}, {turn|khi} {act|ra sân} và {turn|đầu mỗi lượt} của bạn, {act|chọn} 1 trong {spell|3 lá phép} {act|tạo ra} để {evo|biến hình}.",
+    "{act|Khi bạn đạt} {star4|4 sao}, có thêm {spell|3 dạng biến hình} nữa, và chỉ số nhận từ {mon|Robot mini} {act|tăng gấp đôi}."
+   ],
+   "notes": [
+    "{spell|Lá phép biến hình} đổi hình dáng của {mon|Long thần}, và có {act|hiệu ứng} ngay lập tức."
+   ]
+  },
+  "Tiến hóa": {
+   "lines": [
+    "{act|Khi bạn đạt} {star4|5 sao}, {mon|Long thần hoàn} có thêm {turn|1 lần} {act|hành động} trong lượt, và buff nhận từ {skname|Linh hoạt} {act|tăng gấp ba}.",
+    "{act|Khi bạn đạt} {star4|6 sao}, {act|hiệu ứng} dạng biến hình được lưu lại vĩnh viễn.",
+    "{turn|Mỗi lần} {atk|tấn công}, {mon|Long thần hoàn} có thể {act|hiến tế} {ally|1 quái 1 sao} để {turn|tăng 4 công} và nhận {atk|xuyên chặn}."
+   ],
+   "notes": [
+    "Ở {star4|6 sao}, {mon|Long thần hoàn} mang cùng lúc tối đa 1 + x dạng, x là số {mon|Robot mini} đang {act|lắp ghép}. Mang đủ mà {evo|biến} thêm thì bỏ dạng cũ nhất."
    ]
   },
   "Linh hoạt": {
@@ -273,9 +286,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
     "{turn|Mỗi lần} {evo|đổi dạng}, {mon|Long thần} {hp|hồi 1 máu} và {turn|nhận 1 công} cho lần {act|tấn công} kế tiếp."
    ],
    "notes": [
-    "{spell|Lá phép biến hình} đổi hình dáng của {mon|Long thần}, và có {act|hiệu ứng} ngay lập tức.",
-    "{turn|Sau khi} {act|tấn công} xong, {mon|Long thần} {act|trở về} {hp|chỉ số gốc}.",
-    "{turn|Lúc} {mon|Long thần} {act|trở về} {hp|dạng cơ bản} {turn|sau khi} {atk|ra đòn} cũng tính là một lần {evo|đổi dạng}."
+    "{turn|Sau khi} {act|tấn công} xong, {mon|Long thần} {act|trở về} chỉ số gốc."
    ]
   }
  },
