@@ -3540,7 +3540,7 @@ function PlayPage() {
     const birdSide = duel.birdAsk ? (duel.birdAsk.side ?? (duel.players[1].field.some((mon) => mon?.uid === duel.birdAsk?.uid) ? 1 : 0)) : null;
     // L3 (16/12): câu hỏi nam châm xếp hàng trong chuỗi (vd Giao kèo hy sinh nam châm lúc máy đang đánh) chỉ hiện khi chuỗi
     // xong (`magnetPicking`); đọc thẳng `magnetAsk` thì máy chờ người chơi trả lời bảng chưa hiện: kẹt.
-    const askSide = sanganPicking(duel)?.side ?? duel.trimAsk?.[0]?.side ?? duel.wileAsk?.[0]?.side ?? duel.dragonAsk?.[0]?.side ?? duel.rescueAsk?.[0]?.side ?? duel.hauntAsk?.[0]?.side ?? duel.hexAsk?.side ?? duel.tutorAsk?.side ?? duel.linkAsk?.side ?? duel.mageAsk?.side ?? (duel.tradeAsk && duel.tradeAsk.picks[viewer] == null ? viewer : null) ?? duel.fogAsk?.side ?? magnetPicking(duel)?.side ?? duel.borrowAsk?.side ?? birdSide ?? duel.rhinoAsk?.side ?? null;
+    const askSide = sanganPicking(duel)?.side ?? duel.trimAsk?.[0]?.side ?? duel.wileAsk?.[0]?.side ?? duel.dragonAsk?.[0]?.side ?? duel.rescueAsk?.[0]?.side ?? duel.hauntAsk?.[0]?.side ?? duel.hexAsk?.side ?? duel.tutorAsk?.side ?? duel.linkAsk?.side ?? duel.mageAsk?.side ?? (duel.tradeAsk && duel.tradeAsk.picks[viewer] == null ? viewer : null) ?? (duel.mode === "ai" && duel.tradeAsk && duel.tradeAsk.picks[viewer] != null && duel.tradeAsk.picks[1 - viewer] == null ? ((1 - viewer) as 0 | 1) : null) ?? duel.fogAsk?.side ?? magnetPicking(duel)?.side ?? duel.borrowAsk?.side ?? birdSide ?? duel.rhinoAsk?.side ?? null;
     if (askSide === 0) return;
     const aiAsk = askSide === 1;
     if (!aiResponds && !aiMain && !aiParley && !aiAsk) return;
