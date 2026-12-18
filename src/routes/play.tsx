@@ -1945,8 +1945,28 @@ function gnawBoosted(prev: Duel, next: Duel) {
   return false;
 }
 
+/**
+ * Quái bị ĐẨY VỀ TAY (Hoán vị từ trường của nam châm, chủ game 18/12): còn sống, rời sân, và dòng báo mới nói "bị đẩy về tay".
+ * Không phải bị hạ nên không hiện "Hạ"; hình lá bay thẳng về tay bài (hiệu ứng ở `homeGhosts`).
+ */
+function pushedHome(prev: Duel | null, next: Duel): Array<{ side: Side; index: number; mon: FieldMon }> {
+  if (!prev || prev === next) return [];
+  const fresh = next.log.length > prev.log.length ? next.log.slice(prev.log.length) : [next.live];
+  if (!fresh.some((line) => /bị đẩy về tay/.test(line ?? ""))) return [];
+  const out: Array<{ side: Side; index: number; mon: FieldMon }> = [];
+  for (const side of [0, 1] as const) {
+    prev.players[side].field.forEach((mon, index) => {
+      if (!mon || mon.hp <= 0) return;
+      const stays = next.players[0].field.some((unit) => unit?.uid === mon.uid) || next.players[1].field.some((unit) => unit?.uid === mon.uid);
+      if (!stays && next.players[side].reserve.length > prev.players[side].reserve.length) out.push({ side, index, mon });
+    });
+  }
+  return out;
+}
+
 function fallenMon(prev: Duel | null, next: Duel, side: Side, index: number): FieldMon | null {
   if (!prev || prev === next) return null;
+  if (pushedHome(prev, next).some((row) => row.side === side && row.index === index)) return null;
   if (prev.fx === next.fx && prev.pending === next.pending) return null;
   if (next.fx !== prev.fx && /Thu hồi quái/.test(next.live)) return null;
   const was = prev.players[side].field[index];
@@ -1970,6 +1990,7 @@ function showEffects(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: 
   const floaters: Floater[] = [];
   const falls: Fall[] = [];
   const pops: string[] = [];
+  const pushedUids = new Set(pushedHome(prev, next).map((row) => row.mon.uid));
   const lunges: string[] = [];
   const hits: string[] = [];
   const glides: Record<string, { dx: number; dy: number }> = {};
@@ -2089,7 +2110,7 @@ function showEffects(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: 
       if (was && now && now.uid === was.uid && (now.chain ?? 0) > (was.chain ?? 0)) hits.push(now.uid);
       // Cấp số nhân (chủ game 11/12): Kuriboh mới tách ra đứng ngay ô của Kuriboh vừa bị hạ, ô không trống nên vẫn phải tính là "Hạ".
       const split = Boolean(was && now && now.uid !== was.uid && was.cardId === "cuc-bong-ma-quai" && was.mult && !fieldMon(next, was.uid));
-      if (was && (!now || split) && !glideTo && !(next.fx !== prev.fx && /Thu hồi quái/.test(next.live))) {
+      if (was && (!now || split) && !glideTo && !pushedUids.has(was.uid) && !(next.fx !== prev.fx && /Thu hồi quái/.test(next.live))) {
         const said = next.fx !== prev.fx ? next.live : "";
         const beam = laserOf(`mon:${was.uid}`);
         const clockKill = next.fx !== prev.fx && side !== next.turn && /cường hoá và tiêu diệt|quét cả sân/.test(next.live);
@@ -2648,6 +2669,9 @@ function PlayPage() {
   /** Hoán đổi (chủ game 30/10): the monster that goes back into a hand flies there as a ghost of its card. */
   const [swapGhost, setSwapGhost] = useState<{ key: number; mon: FieldMon; rect: { left: number; top: number; width: number; height: number }; to: { x: number; y: number } } | null>(null);
   const swapSeen = useRef<Duel | null>(null);
+  /** Quái bị đẩy về tay (chủ game 18/12): mỗi con là một hình lá bay từ ô của nó về tay bài. */
+  const [homeGhosts, setHomeGhosts] = useState<Array<{ key: number; mon: FieldMon; rect: { left: number; top: number; width: number; height: number }; to: { x: number; y: number } }>>([]);
+  const homeSeen = useRef<Duel | null>(null);
   const boxSeen = useRef<Duel | null>(null);
   const [boxShow, setBoxShow] = useState<{ key: number; host: HTMLElement; spots: BoxSpot[] } | null>(null);
   const [recallPick, setRecallPick] = useState<number[]>([]);
@@ -3418,6 +3442,28 @@ function PlayPage() {
         }
       }
     }
+  }, [duel]);
+
+  // Quái bị đẩy về tay (chủ game 18/12): thay "bị hạ rồi biến lên tay" bằng hình lá bay từ ô về tay bài.
+  useLayoutEffect(() => {
+    const before = homeSeen.current;
+    homeSeen.current = duel;
+    if (!duel || !before) return;
+    const rows = pushedHome(before, duel);
+    if (!rows.length) return;
+    const made: Array<{ key: number; mon: FieldMon; rect: { left: number; top: number; width: number; height: number }; to: { x: number; y: number } }> = [];
+    rows.forEach((row, n) => {
+      const el = document.querySelector<HTMLElement>(`[data-slot="${row.side}-${row.index}"]`);
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const cy = rect.top + rect.height / 2;
+      const box = document.querySelector(cy > window.innerHeight / 2 ? ".hand" : ".foe-fan")?.getBoundingClientRect();
+      const to = box ? { x: box.left + box.width / 2, y: box.top + box.height / 2 } : { x: window.innerWidth / 2, y: cy > window.innerHeight / 2 ? window.innerHeight : 0 };
+      made.push({ key: Date.now() + n, mon: row.mon, rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height }, to });
+    });
+    if (!made.length) return;
+    holdBusy(780);
+    setHomeGhosts((list) => [...list, ...made]);
   }, [duel]);
 
   // Hộp ma thuật (chủ game 02/11): a cabinet over each of the two slots that traded, the old card showing until the
@@ -11846,6 +11892,7 @@ function PlayPage() {
           />
         ) : null}
         {swapGhost ? <SwapGhost key={swapGhost.key} ghost={swapGhost} onDone={() => setSwapGhost(null)} /> : null}
+        {homeGhosts.map((ghost) => <SwapGhost key={ghost.key} ghost={ghost} onDone={() => setHomeGhosts((list) => list.filter((row) => row.key !== ghost.key))} />)}
         {boxShow ? <BoxFx key={boxShow.key} host={boxShow.host} spots={boxShow.spots} onDone={() => { setBoxShow(null); releaseBusy(); }} /> : null}
         {riteAsk && you.hand[riteAsk.index] === RITE_CARD && riteDeadFor(duel, viewer).length > 1 ? (
           <PickPanel
