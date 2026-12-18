@@ -46,6 +46,8 @@ import {
   fuse,
   fuseSet,
   setFusionsFor,
+  fuseField,
+  fieldFusionsFor,
   guardCover,
   harpyLash,
   harpyOffer,
@@ -158,6 +160,7 @@ export type Act =
   | ["sangan", string, number, Slot]
   | ["fuse", number, string, 0 | 1 | 2]
   | ["fuseSet", number, string, Slot]
+  | ["fuseField", string, Slot]
   | ["spell", number, string | null, (string | null)?]
   | ["swap", number, string | null, string]
   | ["dispatch", string, string]
@@ -210,6 +213,8 @@ export function runAct(state: Duel, act: Act): Duel {
       return fuse(state, act[1], act[2], act[3]);
     case "fuseSet":
       return fuseSet(state, act[1], act[2], act[3]);
+    case "fuseField":
+      return fuseField(state, act[1].split(","), act[2]);
     case "spell": {
       const cast = castSpell(state, act[1], act[2], false, act[3] ?? null);
       return cast.hatAsk ? confirmHats(cast, aiHatPicks(cast)) : cast;
@@ -300,6 +305,8 @@ export function actSig(state: Duel, act: Act): string | null {
     case "fuse":
     case "fuseSet":
       return habitSig("fuse", me.reserve[act[1]]?.id);
+    case "fuseField":
+      return habitSig("fuse", monOf(act[1].split(",")[0] ?? ""));
     case "spell":
     case "swap":
       return habitSig("spell", me.hand[act[1]]);
@@ -981,6 +988,17 @@ export function mainMoves(state: Duel): Move[] {
       if (slot >= 0) tryMove(list, state, ["fuseSet", index, way.result, slot as Slot]);
     }
   });
+  // Dung hợp trên sân (chủ game 18/12): mọi nguyên liệu đã đứng trên sân, tốn thêm 1 mana; mỗi bộ nguyên liệu thử một lần.
+  const fieldWays = new Set<string>();
+  for (const mon of own) {
+    for (const way of fieldFusionsFor(state, ME, mon.uid)) {
+      const key = `${[...way.uids].sort().join(",")}:${way.result}`;
+      if (fieldWays.has(key)) continue;
+      fieldWays.add(key);
+      const slot = way.uids.map((uid) => me.field.findIndex((unit) => unit?.uid === uid)).find((at) => at >= 0) ?? free;
+      if (slot >= 0) tryMove(list, state, ["fuseField", way.uids.join(","), slot as Slot]);
+    }
+  }
   spellMoves(state, list);
   fieldMoves(state, list);
   riteMoves(state, list);

@@ -1506,6 +1506,7 @@ export const PENDING_NOTES: string[] = [
   "Lá phép mới Hủy diệt tay bài (ngoài giao tranh, 0 mana): cả hai bên xé hết lá trên tay, xáo bộ bài rồi rút lại đúng số lá vừa mất.",
   "Keyword: chỉ còn hiện các keyword có luật riêng (Bọc thép, Khổng lồ, Đột kích, Nanh vuốt, Khoá 1, Luồn lách 2, Đòn đánh phép, Đâm xuyên, Hộ vệ, Tháo vát, Đá tảng). Siêu tốc đổi tên thành Đột kích. Bấm icon keyword trên bảng quái để xem tên và mô tả. Hiệp sĩ hộ vệ không còn bị giới hạn chỉ đứng hàng trước.",
   "Lá phép mới Liên kết sức mạnh (0 mana): chọn 1 đồng minh có nhóm liên kết trên sân, lấy 1 lá khác trong nhóm đó từ bộ bài lên tay.",
+  "Dung hợp trên sân: khi mọi nguyên liệu của một quái dung hợp đều đang đứng trên sân, bạn dung hợp được ngay mà không cần lá nào trên tay, tốn thêm 1 mana.",
 ];
 
 function remarkOf(notes: string[]) {

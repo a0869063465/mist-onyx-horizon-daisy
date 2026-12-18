@@ -1390,6 +1390,17 @@ function listChoices(state: Duel): LookOption[] {
         });
       }
     }
+    // Dung hợp trên sân (chủ game 18/12): mọi nguyên liệu trên sân, tốn thêm 1 mana.
+    for (const host of allies) {
+      for (const way of fieldFusionsFor(state, 0, host.uid)) {
+        const id = `fuse-field:${[...way.uids].sort().join(",")}:${way.result}`;
+        if (seen.has(id)) continue;
+        const slot = way.uids.map((uid) => you.field.findIndex((mon) => mon?.uid === uid)).find((at) => at >= 0) ?? 0;
+        const tried = lookProbe(state, (copy) => fuseField(copy, way.uids, slot as Slot));
+        if (!tried || tried.next.players === tried.copy.players) continue;
+        add({ id, kind: "fuse", cardId: host.cardId, target: { kind: "monster", cardId: host.cardId, uid: host.uid }, cost: choiceCost(tried.copy, tried.next, 0) });
+      }
+    }
     const ended = lookProbe(state, (copy) => endTurn(copy));
     if (ended && (ended.next.turn !== ended.copy.turn || ended.next.winner !== ended.copy.winner)) {
       add({ id: "end-turn", kind: "end-turn", cardId: null, target: null, cost: 0 });
@@ -6137,6 +6148,148 @@ function fuseSetCore(state: Duel, reserveIndex: number, resultId: string, slot: 
   const placed = { ...player, field, reserve, summons: player.summons + 1, spent: [...(player.spent ?? []), ...[...handIdx].map((i) => player.reserve[i].id)] };
   const names = usedIds.map((id) => monsterCard(id)?.name ?? id);
   return note(patch({ ...state, seq: state.seq + 2 }, side, placed), `Hợp nhất ${names.join(", ")} trở thành ${result.name}.`);
+}
+
+/**
+ * Dung hợp ngay trên sân (chủ game 18/12): mọi nguyên liệu của công thức đều đang đứng trên sân (không lá nào trên tay)
+ * thì dung hợp được luôn, tốn thêm 1 mana. Còn nguyên liệu trên tay thì vẫn đi đường cũ (`fuse`/`fuseSet`, 0 mana).
+ */
+export const FIELD_FUSE_COST = 1;
+
+const FIELD_KNIGHTS = ["hiep-si-cua-vua", "hiep-si-ho-ve", "hiep-si-cua-hau"];
+
+/** Một cách dung hợp trên sân: `uids` là mọi nguyên liệu (quái hỏi đứng đầu), `cost` là mana tốn thêm. */
+export type FieldFusion = { result: string; uids: string[]; cost: number };
+
+/** Quái dùng được làm nguyên liệu trên sân: như đường cũ (không đang ở sân đối thủ, không bị Tẩy não chặn) và còn sống. */
+function fieldFuseMats(player: Player): FieldMon[] {
+  return player.field.filter((mon): mon is FieldMon => Boolean(mon && mon.abroad === undefined && !mindBarred(mon) && mon.hp > 0));
+}
+
+/** Quái ra từ đúng bộ nguyên liệu `ids` (thứ tự bất kỳ), hoặc null. Gồm công thức 2 lá, ba hiệp sĩ và dung hợp lá giống nhau. */
+function fieldRecipe(ids: string[]): string | null {
+  if (ids.length === 2) {
+    const pair = findFusion(ids[0], ids[1]);
+    if (pair) return pair.result;
+  }
+  if (ids.length === 3) {
+    const knight = findKnightFusion(ids[0], ids[1], ids);
+    if (knight && FIELD_KNIGHTS.every((id) => ids.includes(id))) return knight.result;
+  }
+  const sorted = [...ids].sort().join("|");
+  return SET_FUSIONS.find((row) => [...row.materials].sort().join("|") === sorted)?.result ?? null;
+}
+
+/**
+ * Các cách dung hợp trên sân mà quái `uid` (phe `side`) mở được: mỗi quái ra một cách, nguyên liệu lấy trên sân (cùng ra
+ * một quái bằng 2 cách thì giữ cách ít lá hơn). Chỉ liệt kê công thức; đủ điều kiện hay không thì thử `fuseField` trên bản sao.
+ */
+export function fieldFusionsFor(state: Duel, side: Side, uid: string): FieldFusion[] {
+  const mons = fieldFuseMats(state.players[side]);
+  const self = mons.find((mon) => mon.uid === uid);
+  if (!self) return [];
+  const out: FieldFusion[] = [];
+  const add = (result: string, uids: string[]) => {
+    const prior = out.findIndex((way) => way.result === result);
+    if (prior >= 0) {
+      if (out[prior].uids.length > uids.length) out[prior] = { result, uids, cost: FIELD_FUSE_COST };
+      return;
+    }
+    out.push({ result, uids, cost: FIELD_FUSE_COST });
+  };
+  for (const mon of mons) {
+    if (mon.uid === self.uid) continue;
+    const pair = findFusion(self.cardId, mon.cardId);
+    if (pair) add(pair.result, [self.uid, mon.uid]);
+  }
+  if (FIELD_KNIGHTS.includes(self.cardId)) {
+    const rest = FIELD_KNIGHTS.filter((id) => id !== self.cardId).map((id) => mons.find((mon) => mon.uid !== self.uid && mon.cardId === id));
+    if (rest.every(Boolean)) {
+      const uids = [self.uid, ...rest.map((mon) => mon!.uid)];
+      const result = fieldRecipe([self.cardId, ...rest.map((mon) => mon!.cardId)]);
+      if (result) add(result, uids);
+    }
+  }
+  for (const row of SET_FUSIONS) {
+    if (!row.materials.includes(self.cardId)) continue;
+    const need = [...row.materials];
+    need.splice(need.indexOf(self.cardId), 1);
+    const used = new Set([self.uid]);
+    const uids = [self.uid];
+    for (const id of need) {
+      const mon = mons.find((unit) => unit.cardId === id && !used.has(unit.uid));
+      if (!mon) break;
+      used.add(mon.uid);
+      uids.push(mon.uid);
+    }
+    if (uids.length === row.materials.length) add(row.result, uids);
+  }
+  return out;
+}
+
+/**
+ * Dung hợp trên sân (chủ game 18/12): `uids` là MỌI nguyên liệu (đều trên sân phe đang lượt), ra quái đặt vào `slot` (ô trống
+ * hoặc ô của một nguyên liệu; Chị em Harpie tự chia ô). Tốn thêm `FIELD_FUSE_COST` mana; mọi điều kiện khác như dung hợp kéo từ tay.
+ */
+export function fuseField(state: Duel, uids: string[], slot: Slot): Duel {
+  const next = fuseFieldCore(state, uids, slot);
+  if (next === state) return next;
+  const ok = next.players !== state.players;
+  if (!ok && next.upkeep && !state.upkeep) return next;
+  const first = state.players[state.turn].field.find((mon) => mon?.uid === uids[0]) ?? null;
+  const marked = traced(state, next, {
+    kind: "fuse",
+    actor: state.turn,
+    ok,
+    cardId: first?.cardId ?? null,
+    target: first ? monsterTarget(state, first.uid) : null,
+    end: null,
+  });
+  return ok ? yieldTurn(marked) : marked;
+}
+
+function fuseFieldCore(state: Duel, uids: string[], slot: Slot): Duel {
+  const locked = talkLock(state);
+  if (locked) return locked;
+  if (state.step !== "main" || state.winner) return state;
+  const waiting = needUpkeep(state);
+  if (waiting) return waiting;
+  const side = state.turn;
+  const player = state.players[side];
+  const unique = [...new Set(uids)];
+  const mons = fieldFuseMats(player);
+  const picked = unique.map((uid) => mons.find((mon) => mon.uid === uid) ?? null);
+  if (unique.length < 2 || unique.length !== uids.length || picked.some((mon) => !mon)) return note(state, "Không hợp nhất được.");
+  const resultId = fieldRecipe(picked.map((mon) => mon!.cardId));
+  const result = resultId ? monsterCard(resultId) : undefined;
+  if (!result) return note(state, "Không hợp nhất được.");
+  // Như đường cũ (chủ game 17/11): sao người chơi không thấp hơn sao quái ra quá 1.
+  if (player.stars < result.stars - 1) return note(state, `Cần ${result.stars - 1} sao để dung hợp ra ${result.name}.`);
+  const bar = fuseSummonBar(player, unique);
+  if (bar) return note(state, bar);
+  if (player.orb < FIELD_FUSE_COST) return note(state, `Cần ${FIELD_FUSE_COST} gem để dung hợp trên sân.`);
+  let fused: Duel;
+  if (result.id === SISTERS_CARD) {
+    fused = fuseSisters(state, side, unique.map((uid) => ({ from: "field" as const, uid })));
+  } else {
+    const there = player.field[slot];
+    if (there && !unique.includes(there.uid)) return note(state, "Ô này đã có quái.");
+    const guardRow = guardBarred(result.id, slot);
+    if (guardRow) return note(state, guardRow);
+    if ((player.locked?.[slot] ?? 0) > 0) return note(state, "Ô này đang ngập, chưa dùng được");
+    if (boxShut(state, side, slot)) return note(state, "Ô này bị khoá tới hết vòng.");
+    const born = fuseShort(place({ ...state, seq: state.seq + 1 }, side, result.id), player, result.stars);
+    const field = player.field.map((mon) => (mon && unique.includes(mon.uid) ? null : mon)) as Player["field"];
+    field[slot] = born;
+    const names = picked.map((mon) => fieldName(mon!));
+    fused = note(patch({ ...state, seq: state.seq + 2 }, side, { ...player, field, summons: player.summons + 1 }), `Hợp nhất ${names.join(", ")} trở thành ${result.name}.`);
+  }
+  // Ô Chị em Harpie không đủ: `fuseSisters` trả trận cũ kèm thông báo, không trừ mana.
+  if (fused.players === state.players) return fused;
+  const after = fused.players[side];
+  const paid = pay(after, FIELD_FUSE_COST);
+  if (!paid) return note(state, `Cần ${FIELD_FUSE_COST} gem để dung hợp trên sân.`);
+  return pingStars(patch(fused, side, paid), side, after.stars, paid.stars);
 }
 
 /**
