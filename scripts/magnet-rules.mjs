@@ -51,8 +51,8 @@ function test(name, fn) {
   try { fn(); console.log("PASS", name); } catch (error) { failed += 1; console.log("FAIL", name, "\n ", error.stack?.split("\n").slice(0, 3).join("\n  ")); }
 }
 
-test("Catalog: 3 lá 2 sao, Alpha/Gramma 1 mana, Beta 2 mana 4/1/0/2 (chủ game 17/12), Gramma đòn đánh phép", () => {
-  assert.deepEqual([A, B, G].map((id) => { const c = C.monsterCard(id); return [c.stars, c.gems, c.atk, c.def, c.mdef, c.hp]; }), [[2, 1, 1, 2, 2, 4], [2, 2, 4, 1, 0, 2], [2, 1, 3, 0, 1, 3]]);
+test("Catalog: Alpha/Gramma 2 sao 1 mana, Beta 3 sao 1 mana 4/1/0/2 (chủ game 18/12), Gramma đòn đánh phép", () => {
+  assert.deepEqual([A, B, G].map((id) => { const c = C.monsterCard(id); return [c.stars, c.gems, c.atk, c.def, c.mdef, c.hp]; }), [[2, 1, 1, 2, 2, 4], [3, 1, 4, 1, 0, 2], [2, 1, 3, 0, 1, 3]]);
 });
 
 test("Từ trường: bộ đủ Alpha, Beta, Gramma thì tự trang bị; thiếu 1 loại thì không; chỉ hiện khi mộ có nam châm", () => {

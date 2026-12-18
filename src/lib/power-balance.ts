@@ -577,6 +577,11 @@ export const BALANCE_LOG: BalanceEntry[] = [
   { id: "hoa-an-thit-nguoi", at: "2026-12-09", wave: 46, tone: "down", stats: { def: { from: 2, to: 0 } } },
   { id: "trieu-hoi-ac-ma", at: "2026-12-10", wave: 46, tone: "down", stats: { mdef: { from: 2, to: 1 }, hp: { from: 5, to: 4 } } },
   { id: "hiep-si-huyen-bi", at: "2026-12-17", wave: 46, tone: "shift", stats: { stars: { from: 8, to: 7 }, atk: { from: 2, to: 4 }, hp: { from: 3, to: 7 } }, notes: ["Đổi tên thành Hiệp sĩ át chủ bài", "Đổi skill: Kiếm, Khiên, Điều động"] },
+  { id: "vua-huyen-thu-gazelle", at: "2026-12-18", wave: 47, tone: "down", stats: { hp: { from: 3, to: 1 } } },
+  { id: "berfomet", at: "2026-12-18", wave: 47, tone: "down", stats: { stars: { from: 2, to: 3 } } },
+  { id: "hiep-si-cua-vua", at: "2026-12-18", wave: 47, tone: "down", stats: { stars: { from: 2, to: 3 } } },
+  { id: "hiep-si-cua-hau", at: "2026-12-18", wave: 47, tone: "down", stats: { stars: { from: 2, to: 3 } } },
+  { id: "chien-binh-nam-cham-beta", at: "2026-12-18", wave: 47, tone: "shift", stats: { stars: { from: 2, to: 3 }, mana: { from: 2, to: 1 } } },
 ];
 
 const STATS: StatKey[] = ["hp", "atk", "def", "mdef", "stars", "mana"];

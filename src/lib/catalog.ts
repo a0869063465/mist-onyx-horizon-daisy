@@ -706,7 +706,7 @@ export const MONSTERS: MonsterCard[] = [
     "atk": 5,
     "def": 0,
     "mdef": 0,
-    "hp": 3,
+    "hp": 1,
     "art": "vua-huyen-thu-gazelle",
     "since": "2026-12-14"
   },
@@ -917,7 +917,7 @@ export const MONSTERS: MonsterCard[] = [
   {
     "id": "hiep-si-cua-vua",
     "name": "Hiệp sĩ của vua",
-    "stars": 2,
+    "stars": 3,
     "gems": 1,
     "skill": "__**Khiên**__\nTrước lần nhận sát thương đầu tiên trong lượt, ta +4 thủ hoặc thủ phép tuỳ vào sát thương ta sắp nhận.\n\n__**Lời thề**__\nLần đầu ta kích hoạt skill, ta gọi hiệp sĩ của hậu lên tay, nếu đã có, thì rút 1 lá bài.\n\n__**Kiếm**__\nTiêu hao 1 mana, để +3 công khi tấn công",
     "atk": 3,
@@ -941,7 +941,7 @@ export const MONSTERS: MonsterCard[] = [
   {
     "id": "hiep-si-cua-hau",
     "name": "Hiệp sĩ của hậu",
-    "stars": 2,
+    "stars": 3,
     "gems": 1,
     "skill": "__**Khiên**__\nTrước lần nhận sát thương đầu tiên trong lượt, ta +4 thủ hoặc thủ phép tuỳ vào sát thương ta sắp nhận.\n\n__**Lời thề**__\nLần đầu ta kích hoạt skill, ta gọi hiệp sĩ của vua lên tay, nếu đã có, thì rút 1 lá bài.\n\n__**Kiếm**__\nTiêu hao 1 mana, để +3 công khi tấn công",
     "atk": 3,
@@ -1017,7 +1017,7 @@ export const MONSTERS: MonsterCard[] = [
   {
     "id": "berfomet",
     "name": "Berfomet",
-    "stars": 2,
+    "stars": 3,
     "gems": 1,
     "skill": "__**Cuồng nộ**__\nKhi ta bị dính 1 đòn sát thương, lớp phòng ngự chặn được sát thương đó sẽ chuyển thành công cho đòn đánh kế tiếp.\nNếu chưa kịp đánh đã hy sinh, ta sẽ ra đòn cuối cùng lên kẻ địch mạnh nhất.\n\nLưu ý:\nTa không thể trả đòn như các quái thú khác mà chỉ có thể ra đòn khi tấn công.\nSau đòn đánh, công về cơ bản, phòng ngự cũng quay trở về.",
     "atk": 3,
@@ -1134,8 +1134,8 @@ export const MONSTERS: MonsterCard[] = [
   {
     "id": "chien-binh-nam-cham-beta",
     "name": "Chiến binh nam châm Beta",
-    "stars": 2,
-    "gems": 2,
+    "stars": 3,
+    "gems": 1,
     "skill": "__**Hoán vị từ trường**__\nKhi ta được triệu hồi, chọn 1 kẻ địch trên sân, đẩy nó về tay hoặc thay đổi hàng của nó.\n\n__**Kích điện**__\nChọn 1 chiến binh nam châm đồng minh khác loại trên sân, kích lại hiệu ứng Khi triệu hồi của nó.\n\n__**Hút**__\nKhi ta rời sân, chọn 1 chiến binh nam châm khác loại trong bộ bài, và đưa nó lên sân.\nLưu ý:\nNếu không làm được, thì hoàn lại 1 mana.\n\n__**Điện lưu**__\nMỗi loại chiến binh nam châm được triệu hồi cho 1 stack. Lúc lao lên tấn công, mỗi stack cho +1 công, mất hết stack sau khi ra đòn.\n\nLưu ý: Các chiến binh nam châm không chịu ảnh hưởng của hiệu ứng làm mới bài trên tay khi vừa chịu hiệu ứng của từ lực trong lượt.",
     "atk": 4,
     "def": 1,
