@@ -1973,7 +1973,7 @@ function tradeDiff(was: Duel["players"][0], now: Duel["players"][0]): { lost: st
 
 /**
  * Quái bị ĐẨY VỀ TAY (Hoán vị từ trường của nam châm, chủ game 18/12): còn sống, rời sân, và dòng báo mới nói "bị đẩy về tay".
- * Không phải bị hạ nên không hiện "Hạ"; hình lá bay thẳng về tay bài (hiệu ứng ở `homeGhosts`).
+ * Không phải bị hạ nên không hiện "Hạ"; lá bay từ ô lên tay như cảnh rút bài (DrawFlight có `from`).
  */
 function pushedHome(prev: Duel | null, next: Duel): Array<{ side: Side; index: number; mon: FieldMon }> {
   if (!prev || prev === next) return [];
@@ -3488,19 +3488,30 @@ function PlayPage() {
     if (!duel || !before) return;
     const rows = pushedHome(before, duel);
     if (!rows.length) return;
-    const made: Array<{ key: number; mon: FieldMon; rect: { left: number; top: number; width: number; height: number }; to: { x: number; y: number } }> = [];
+    // G11 (chủ game 18/12): lá quái trên sân lên tay thật như rút bài đầu trận (bay từ ô, lật mặt, về đúng chỗ trên tay).
+    const mineRows = rows.filter((row) => {
+      const box = document.querySelector<HTMLElement>(`[data-slot="${row.side}-${row.index}"]`)?.getBoundingClientRect();
+      return box ? box.top + box.height / 2 > window.innerHeight / 2 : false;
+    });
+    const mineSide = mineRows[0]?.side;
+    const reserveLen = mineSide === undefined ? 0 : duel.players[mineSide].reserve.length;
+    const born: DrawFlight[] = [];
+    let mineN = 0;
     rows.forEach((row, n) => {
       const el = document.querySelector<HTMLElement>(`[data-slot="${row.side}-${row.index}"]`);
       if (!el) return;
       const rect = el.getBoundingClientRect();
-      const cy = rect.top + rect.height / 2;
-      const box = document.querySelector(cy > window.innerHeight / 2 ? ".hand" : ".foe-fan")?.getBoundingClientRect();
-      const to = box ? { x: box.left + box.width / 2, y: box.top + box.height / 2 } : { x: window.innerWidth / 2, y: cy > window.innerHeight / 2 ? window.innerHeight : 0 };
-      made.push({ key: Date.now() + n, mon: row.mon, rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height }, to });
+      const mine = rect.top + rect.height / 2 > window.innerHeight / 2;
+      const delay = n * 0.14;
+      if (mine) {
+        const target = `r:${reserveLen - mineRows.length + mineN}`;
+        mineN += 1;
+        born.push({ id: (flightId.current += 1), side: "you", target, delay, from: rect });
+      } else born.push({ id: (flightId.current += 1), side: "foe", delay, from: rect });
     });
-    if (!made.length) return;
-    holdBusy(780);
-    setHomeGhosts((list) => [...list, ...made]);
+    if (!born.length) return;
+    holdBusy(900);
+    setFlights((list) => [...list, ...born]);
   }, [duel]);
 
   // Hộp ma thuật (chủ game 02/11): a cabinet over each of the two slots that traded, the old card showing until the

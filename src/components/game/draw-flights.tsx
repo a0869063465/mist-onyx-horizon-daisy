@@ -52,7 +52,7 @@ function MyFlight({ flight, onDone }: { flight: DrawFlight; onDone: (id: number)
     pick.style.visibility = "hidden";
     bringIntoView(pick);
     const to = face.getBoundingClientRect();
-    const from = top.getBoundingClientRect();
+    const from = flight.from ?? top.getBoundingClientRect();
     const copy = face.cloneNode(true) as HTMLElement;
     copy.removeAttribute("data-reserve");
     copy.classList.remove("press", "is-open", "is-alert");
