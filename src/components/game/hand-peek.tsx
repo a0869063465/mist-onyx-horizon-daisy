@@ -24,7 +24,7 @@ export type PeekInfo = {
  * Bảng mô tả ngắn (chủ game 13/11, theo video): tên, sao, mana, icon keyword, công / thủ / thủ phép / máu, mô tả MỘT kỹ
  * năng và dãy icon kỹ năng ở đáy. Bấm icon để xem kỹ năng đó; nơi gọi đổi `at` khi lá được bấm thêm lần nữa.
  */
-export function HandPeek({ info, at, onPick, top, onTap }: { info: PeekInfo; at: number; onPick: (index: number) => void; top: number; onTap?: () => void }) {
+export function HandPeek({ info, at, onPick, top, onTap, front, under }: { info: PeekInfo; at: number; onPick: (index: number) => void; top: number; onTap?: () => void; front?: boolean; under?: boolean }) {
   const keywords = shownKeywordsOf(info.cardId);
   const shown = info.skills.length ? info.skills[Math.min(at, info.skills.length - 1)] : undefined;
   const cost = shown ? skillCost(shown.text) : "";
@@ -57,7 +57,7 @@ export function HandPeek({ info, at, onPick, top, onTap }: { info: PeekInfo; at:
     return () => window.removeEventListener("resize", fit);
   }, [info.cardId, at, shown?.name]);
   return (
-    <div className="hand-peek" style={{ top: `${top}%`, ...(info.tone ? ({ "--peek": info.tone } as CSSProperties) : {}) }} role="note" onClick={onTap}>
+    <div className={`hand-peek${front ? " is-front" : under ? " is-under" : ""}`} style={{ top: `${top}%`, ...(info.tone ? ({ "--peek": info.tone } as CSSProperties) : {}) }} role="note" onClick={onTap}>
       <div className="hp-head">
         <b className="hp-name">{tr(info.name)}</b>
         {info.gems ? (

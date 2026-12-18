@@ -604,6 +604,8 @@ type Staged = {
 /** Giữa lá hiện to giữa sân, theo % chiều cao bàn. */
 const SHOW_TOP = 47;
 const PEEK_TOP = 9;
+/** Đỉnh hình dung hợp trong bảng chọn dung hợp, tính theo chiều cao sân (chân hình ở 61,7%). */
+const FUSE_ART_TOP = 0.292;
 /** `third` and `c`: the third knight of a three-knight fusion and where it stands, so all three cards fly in. */
 type FuseOpt = { uid: string; slot: 0 | 1 | 2 | 3 | 4 | 5; resultId: string; cost: number; set?: { mats: FuseMat[] } };
 /** Dung hợp từ lá giống nhau: hình và chỗ của từng nguyên liệu ngoài lá đang kéo, để cảnh dung hợp bay đúng. */
@@ -2518,16 +2520,17 @@ function PlayPage() {
   const [fuseChoice, setFuseChoice] = useState<{ index: number; opts: FuseOpt[]; at: number } | null>(null);
   const [clockOn, setClockOn] = useState<string | null>(null);
   const fusePickRef = useRef<HTMLDivElement | null>(null);
+  /** Bảng chọn dung hợp: bấm bảng mô tả (nằm sau hình) thì bảng nổi lên trên hình để đọc; bấm hình hoặc nền thì hạ xuống. */
+  const [fusePeekFront, setFusePeekFront] = useState(false);
+  useEffect(() => { setFusePeekFront(false); }, [fuseChoice?.at, Boolean(fuseChoice)]);
   // Bảng chọn dung hợp: hình quái nằm ngay dưới bảng mô tả (cao thấp tuỳ số dòng), nút Dung hợp cố định ở ~60% sân (chủ game 18/11).
   useLayoutEffect(() => {
     const box = fusePickRef.current;
     if (!box) return;
     const fit = () => {
-      const peek = box.querySelector<HTMLElement>(".hand-peek");
       const whole = box.getBoundingClientRect();
-      const bottom = peek ? peek.getBoundingClientRect().bottom - whole.top : whole.height * 0.34;
-      // Chân hình luôn ở 61,7% sân, cao tối đa 28,5% (đo theo ảnh chụp bảng Khổng lồ của chủ game 18/11); bảng mô tả dài hơn thì hình thấp lại.
-      const top = Math.max(whole.height * 0.332, bottom + whole.height * 0.012);
+      // Chủ game 18/12: hình dung hợp luôn to bằng nhau, chân hình ở 61,7% sân, nằm TRÊN bảng mô tả (không bị bảng che, bảng dài cũng không đẩy hình thấp xuống).
+      const top = whole.height * FUSE_ART_TOP;
       box.style.setProperty("--pick-top", `${top}px`);
       box.style.setProperty("--pick-h", `${Math.max(120, whole.height * 0.617 - top)}px`);
     };
@@ -2566,6 +2569,14 @@ function PlayPage() {
   // bấm lại lá thì sang kỹ năng kế, hết thì về đầu); kéo lá quái ra = `stage` (lá to giữa sân + lựa chọn); lá vừa rút hiện
   // giữa màn (`drawShows`, lần lượt từng lá) rồi mới về tay.
   const [peekAt, setPeekAt] = useState(0);
+  /** Lá giữa sân luôn nằm trên bảng mô tả; bấm bảng thì bảng nổi lên trên lá để đọc, bấm chỗ khác thì hạ xuống (chủ game 18/12). */
+  const [peekFront, setPeekFront] = useState(false);
+  useEffect(() => {
+    if (!peekFront) return;
+    const down = (event: Event) => { if (!(event.target as HTMLElement | null)?.closest?.(".hand-peek")) setPeekFront(false); };
+    window.addEventListener("pointerdown", down, true);
+    return () => window.removeEventListener("pointerdown", down, true);
+  }, [peekFront]);
   /** Chị em Harpie (chủ game 26/11): lá nào trong 3 chị em đang xem mô tả ở bảng dung hợp. */
   const [kinAt, setKinAt] = useState(0);
   const [stage, setStage] = useState<Staged | null>(null);
@@ -4011,7 +4022,12 @@ function PlayPage() {
         const box = back?.getBoundingClientRect();
         if (box && box.width > 0) {
           place = { left: box.left, top: box.top, width: box.width, height: box.height };
-          face = <img src="/ui/card-back-foe.webp" alt="" draggable={false} />;
+          // Mọi lá bị bỏ khỏi tay đối thủ đều lật mặt để biết bỏ lá gì (chủ game 18/12).
+          const shownMon = drop.card ? monsterCard(drop.card) : null;
+          const shownSpell = drop.card && !shownMon && spellCard(drop.card) ? drop.card : null;
+          face = shownMon ? <CardFace monster={shownMon} hand level={1} />
+            : shownSpell ? <CardFace spellId={shownSpell} hand />
+            : <img src="/ui/card-back-foe.webp" alt="" draggable={false} />;
         }
       }
       if (face && place) born.push({ id: (flightId.current += 1), rect: place, face, dust });
@@ -9490,6 +9506,7 @@ function PlayPage() {
     pickPeekRaw && clockShown
       ? { ...pickPeekRaw, name: tr(clockShown.name), cardId: clockShown.id, stats: { atk: clockShown.atk, def: clockShown.def, mdef: clockShown.mdef, hp: clockShown.hp }, skills: skillsOf(clockShown.id, clockShown.skill ?? "") }
       : pickPeekRaw;
+  const peekTap = () => (playUi("soft"), peekFront ? setPeekAt((at) => at + 1) : setPeekFront(true));
   const handRect = (target: string) => {
     const pick = document.querySelector<HTMLElement>(`.hand [data-hand="${target}"]`);
     pick?.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -12913,7 +12930,8 @@ function PlayPage() {
                 at={pickPeek.skills.length ? peekAt % pickPeek.skills.length : 0}
                 onPick={(index) => (playUi("soft"), setPeekAt(index))}
                 top={PEEK_TOP}
-                onTap={() => (playUi("soft"), setPeekAt((at) => at + 1))}
+                front={peekFront}
+                onTap={peekTap}
               />
             ) : null}
           </div>
@@ -13115,7 +13133,9 @@ function PlayPage() {
             at={pickPeek.skills.length ? peekAt % pickPeek.skills.length : 0}
             onPick={(index) => (playUi("soft"), setPeekAt(index))}
             top={PEEK_TOP}
-            onTap={() => (playUi("soft"), setPeekAt((at) => at + 1))}
+            front={peekFront}
+            under={Boolean(stage)}
+            onTap={peekTap}
           />
         ) : null}
         {tutorial && pickStage === "menu" && pickActs.length > 1 && pickSpot && pickMon !== null ? (
@@ -13888,18 +13908,19 @@ function PlayPage() {
           </div>
         ) : null}
         {fuseChoice && !fuseShow ? (
-          <div ref={fusePickRef} className="fuse-pick" onClick={() => setFuseChoice(null)}>
+          <div ref={fusePickRef} className={`fuse-pick${fusePeekFront ? " is-peek-front" : ""}`} onClick={(event) => { if ((event.target as HTMLElement).closest(".hand-peek")) return; if (fusePeekFront) setFusePeekFront(false); else setFuseChoice(null); }}>
             {fuseChoice.opts.map((opt, i) => (
-              <div key={opt.resultId} className={`fuse-pick-col${i === fuseChoice.at ? " is-on" : ""}`} onClick={(event) => event.stopPropagation()}>
+              <div key={opt.resultId} className={`fuse-pick-col${i === fuseChoice.at ? " is-on" : ""}`} onClick={(event) => { event.stopPropagation(); setFusePeekFront(false); }}>
                 <img
                   className="fuse-pick-art"
-                  src={`/art/fuse/${opt.resultId}.webp`}
+                                  src={`/art/fuse/${opt.resultId}.webp`}
                   alt={tr(monsterCard(opt.resultId)?.name ?? "")}
                   onError={(event) => { const el = event.currentTarget; if (!el.dataset.fallback) { el.dataset.fallback = "1"; el.src = artSrc(opt.resultId, 1); el.classList.add("is-flat"); } }}
                   draggable={false}
                   onClick={() => {
                     playUi("soft");
                     setPeekAt(0);
+                    setFusePeekFront(false);
                     setFuseChoice({ ...fuseChoice, at: i });
                   }}
                 />
@@ -13910,7 +13931,7 @@ function PlayPage() {
               const card = monsterCard(fuseChoice.opts[fuseChoice.at].resultId);
               if (!card) return null;
               const info: PeekInfo = { name: tr(card.name), cardId: card.id, stars: card.stars, stats: { atk: card.atk, def: card.def, mdef: card.mdef, hp: card.hp }, skills: skillsOf(card.id, card.skill ?? "") };
-              return <HandPeek info={info} at={info.skills.length ? peekAt % info.skills.length : 0} onPick={(index) => (playUi("soft"), setPeekAt(index))} top={PEEK_TOP} onTap={() => (playUi("soft"), setPeekAt((at) => at + 1))} />;
+              return <HandPeek info={info} at={info.skills.length ? peekAt % info.skills.length : 0} onPick={(index) => (playUi("soft"), setPeekAt(index))} top={PEEK_TOP} onTap={() => (playUi("soft"), fusePeekFront ? setPeekAt((at) => at + 1) : setFusePeekFront(true))} />;
             })()}
           </div>
         ) : null}
