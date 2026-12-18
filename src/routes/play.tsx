@@ -280,6 +280,8 @@ import {
   OSIRIS,
   OSIRIS_SKY,
   fuse,
+  fuseField,
+  fieldFusionsFor,
   fuseSet,
   setFusionsFor,
   sisterSlots,
@@ -14373,6 +14375,26 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
   }
   if (attackable && !riposte && onSangan && sanganSummons(duel, uid).length) {
     y.push({ key: "sangan", label: "Gọi bầy", go: () => onSangan(uid) });
+  }
+  // Dung hợp ngay trên sân (chủ game 18/12, L9): cuối hành động quái; mọi nguyên liệu đều trên sân thì tốn thêm 1 mana.
+  // Nút chỉ hiện khi thử trên bản sao thành công (đủ sao, đủ mana, còn lượt triệu hồi, có ô); ô đặt là ô của chính quái này,
+  // không thì ô đầu tiên được. Bấm thẳng dung hợp (chưa có hiệu ứng bay riêng như kéo lá từ tay).
+  if (attackable && !riposte && duel.step === "main" && duel.turn === side) {
+    const ways = fieldFusionsFor(duel, side, uid);
+    const seen = new Set<string>();
+    for (const way of ways) {
+      if (seen.has(way.result)) continue;
+      const own = you.field.findIndex((unit) => unit?.uid === uid);
+      const order = [own, ...Array.from({ length: FIELD_SLOTS }, (_, at) => at)].filter((at, i, all) => at >= 0 && all.indexOf(at) === i);
+      const slot = order.find((at) => {
+        const next = fuseField(duel, way.uids, at as Slot);
+        return next.players !== duel.players;
+      });
+      if (slot === undefined) continue;
+      seen.add(way.result);
+      const name = monsterCard(way.result)?.name ?? "";
+      y.push({ key: `fuse-field-${way.result}`, label: ways.filter((one, i, all) => all.findIndex((two) => two.result === one.result) === i).length > 1 && name ? `Dung hợp ${name}` : "Dung hợp", go: () => apply(fuseField(duel, way.uids, slot as Slot)) });
+    }
   }
   // Luật L2: quái ẩn kiểu 2 đủ vòng chờ thì chớp hồng, bấm Kích hoạt.
   if (attackable && !riposte && lurkReady(mon) && duel.step === "main" && duel.turn === side && mon.stun <= 0 && (mon.chain ?? 0) === 0) {

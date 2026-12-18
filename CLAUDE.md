@@ -8,7 +8,7 @@ Việc đang dở + quy tắc làm việc (bản gọn), đọc trước khi b�
 
 @TIEP-TUC.md
 
-Nhật ký đầy đủ các tính năng đã làm nằm ở `docs/nhat-ky.md`, KHÔNG nạp tự động, chỉ mở khi cần tra (grep theo từ khoá). Làm xong và đã duyệt thì chuyển chi tiết từ TIEP-TUC.md sang đó.
+Nhật ký đầy đủ các tính năng đã làm nằm ở `docs/nhat-ky.md`, KHÔNG nạp tự động, chỉ mở khi cần tra (grep theo từ khoá). Làm xong và đã duyệt thì chuyển chi tiết từ TIEP-TUC.md sang đó. GIỮ TIEP-TUC.md NHẸ (chủ game 18/12): mục "Đang dở" mỗi việc tối đa 1 dòng, chi tiết dài ghi ở `docs/viec-dang-do-luu.md` (không nạp tự động); giữ nguyên các câu "CHỦ GAME CHỐT, ĐỪNG HỎI LẠI".
 
 ## Cách trình bày kế hoạch (chủ game 04/11, áp dụng mọi lúc)
 
@@ -35,3 +35,9 @@ Luật đã ghi (tốc độ phép, cơ chế chung trong `docs/luat-la-bai.md`,
 
 ## TÁC NHÂN OPUS: ĐẶT ĐÚNG NỖ LỰC (chủ game 16/12)
 Mở tác nhân (Agent) chạy Opus thì LUÔN đặt `effort` đúng mức đã chốt (luật `duel.ts` = `high`), không để mặc định. Chủ game đã dặn cố định, không hỏi lại. Báo rõ mô hình + nỗ lực đã đặt.
+
+## Nhật ký vấn đề (Artifact, chủ game 18/12, áp mọi lúc)
+Trang https://claude.ai/artifact/8D8NPj6fERkPVyTh7dBmDj (slug `3a616fe3-201d-401c-9f95-399f5275eda2`), dữ liệu ở collection `issues`, mỗi vấn đề một doc `<yyyy-mm-dd>-<mã>` gồm `date, batch, batchName, code, loc, title, st, note`. Dùng `db_write` (nạp bằng ToolSearch `select:mcp__claude-artifacts__db_write`; sửa/xoá doc có sẵn cần `ifVersion`, đọc bằng `db_list`).
+- Mã theo ngày: G, L, S + số thứ tự trong ngày. Vị trí (`loc`): Claude, Giao diện ngoài, Trong trận... Mỗi lần chủ game kể danh sách rồi CHỐT thì ghi thành một đợt mới (`batch` tăng dần), bậc 1.
+- Bậc: 1 đã chốt, 2 đã xử lý xong (đổi NGAY khi xử lý xong, không đợi gộp), 3 đã áp main (đổi khi áp `main`, bỏ qua bước gộp), 4 đã check (chủ game đã thử trong game và xác nhận đúng; CHỈ đổi khi chủ game nói đã check).
+- Chủ game bảo một vấn đề là nhầm lẫn hoặc đã xử lý rồi thì XOÁ doc đó khỏi danh sách ngay, không hỏi lại.

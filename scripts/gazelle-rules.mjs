@@ -9,6 +9,7 @@ const server = await createServer({ server: { middlewareMode: true }, appType: "
 const D = await server.ssrLoadModule("/src/lib/duel.ts");
 const C = await server.ssrLoadModule("/src/lib/catalog.ts");
 const GAZ = "vua-huyen-thu-gazelle";
+const GAZ_HP = () => C.monsterCard(GAZ).hp; // 18/12: máu 3 -> 1, bài thử đọc theo lá
 const FIRE = "kiem-si-lua-thieng";
 
 const mon = (uid, cardId, extra = {}) => {
@@ -38,7 +39,7 @@ test("Bị đánh tay: né, trả 1 mana, ra hàng trước, xám, đánh quái 
   const at = find(n, 1, "g");
   const g = n.players[1].field[at];
   assert.ok(at >= 0 && at < 3, `Gazelle ra hàng trước (ô ${at})`);
-  assert.equal(g.hp, 3, "không mất máu");
+  assert.equal(g.hp, GAZ_HP(), "không mất máu");
   assert.ok(g.dim, "xám");
   assert.equal(n.players[1].orb, 0, "trả 1 mana");
   const big = n.players[0].field[1];
@@ -51,7 +52,7 @@ test("Không đủ mana thì không né, chịu đòn", () => {
   const s = board([mon("a", "khong-lo-mot-mat")], [null, null, null, mon("g", GAZ)], [3, 0]);
   const n = settle(D.attackMonster(s, "a", "g"));
   const at = find(n, 1, "g");
-  assert.ok(at < 0 || n.players[1].field[at].hp < 3, "bị đánh trúng");
+  assert.ok(at < 0 || (n.players[1].field[at]?.hp ?? 0) < GAZ_HP(), "bị đánh trúng");
   assert.doesNotMatch(n.log.join(" "), /Băng rừng/);
 });
 
@@ -67,7 +68,7 @@ test("Bị skill nhắm: né về hàng sau, vẫn đánh quái địch mạnh n
   const n = settle(D.declareSkill(s, "f", "g", 0));
   const at = find(n, 1, "g");
   assert.ok(at >= 3, `Gazelle về hàng sau (ô ${at})`);
-  assert.equal(n.players[1].field[at].hp, 3, "không mất máu");
+  assert.equal(n.players[1].field[at].hp, GAZ_HP(), "không mất máu");
   const fire = C.monsterCard(FIRE);
   assert.equal(n.players[0].field[0].hp, fire.hp - Math.max(0, 5 - fire.def), "đánh Kiếm sĩ lửa thiêng (mạnh nhất, hàng trước)");
   assert.equal(n.players[0].field[3]?.hp, C.monsterCard("soi-con").hp, "Sói con hàng sau không bị đánh");
@@ -78,7 +79,7 @@ test("Hàng sau đầy thì sang hàng trước khi bị skill", () => {
   const n = settle(D.declareSkill(s, "f", "g", 0));
   const at = find(n, 1, "g");
   assert.ok(at >= 0 && at < 3 && at !== 1, `nhảy sang ô trống khác ở hàng trước (ô ${at})`);
-  assert.equal(n.players[1].field[at].hp, 3, "vẫn né");
+  assert.equal(n.players[1].field[at].hp, GAZ_HP(), "vẫn né");
 });
 
 test("Đứng sẵn ở hàng ưu tiên: vẫn phải nhảy sang 1 ô trống khác cùng hàng để né (chủ game 15/12)", () => {
@@ -86,7 +87,7 @@ test("Đứng sẵn ở hàng ưu tiên: vẫn phải nhảy sang 1 ô trống k
   const n = settle(D.attackMonster(s, "a", "g"));
   const at = find(n, 1, "g");
   assert.ok(at > 0 && at < 3, `nhảy sang ô khác ở hàng trước (ô ${at})`);
-  assert.equal(n.players[1].field[at].hp, 3, "né");
+  assert.equal(n.players[1].field[at].hp, GAZ_HP(), "né");
   assert.match(n.log.join(" "), /Băng rừng/);
 });
 
@@ -95,7 +96,7 @@ test("Không còn ô trống nào để nhảy thì không né: chịu đòn, kh
   const s = board([mon("a", "khong-lo-mot-mat")], full, [3, 2]);
   const n = settle(D.attackMonster(s, "a", "g"));
   const at = find(n, 1, "g");
-  assert.ok(at < 0 || n.players[1].field[at].hp < 3, "bị đánh trúng");
+  assert.ok(at < 0 || (n.players[1].field[at]?.hp ?? 0) < GAZ_HP(), "bị đánh trúng");
   assert.equal(n.players[1].orb, 2, "không trả mana");
   assert.doesNotMatch(n.log.join(" "), /Băng rừng/);
 });
