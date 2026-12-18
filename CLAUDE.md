@@ -8,7 +8,7 @@ Việc đang dở + quy tắc làm việc (bản gọn), đọc trước khi b�
 
 @TIEP-TUC.md
 
-Nhật ký đầy đủ các tính năng đã làm nằm ở `docs/nhat-ky.md`, KHÔNG nạp tự động, chỉ mở khi cần tra (grep theo từ khoá). Làm xong và đã duyệt thì chuyển chi tiết từ TIEP-TUC.md sang đó.
+Nhật ký đầy đủ các tính năng đã làm nằm ở `docs/nhat-ky.md`, KHÔNG nạp tự động, chỉ mở khi cần tra (grep theo từ khoá). Làm xong và đã duyệt thì chuyển chi tiết từ TIEP-TUC.md sang đó. GIỮ TIEP-TUC.md NHẸ (chủ game 18/12): mục "Đang dở" mỗi việc tối đa 1 dòng, chi tiết dài ghi ở `docs/viec-dang-do-luu.md` (không nạp tự động); giữ nguyên các câu "CHỦ GAME CHỐT, ĐỪNG HỎI LẠI".
 
 ## Cách trình bày kế hoạch (chủ game 04/11, áp dụng mọi lúc)
 
