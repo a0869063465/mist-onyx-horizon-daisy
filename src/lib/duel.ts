@@ -1534,7 +1534,7 @@ function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
     ? { ...dodged, boom: { id: (before.boom?.id ?? 0) + 1, uids: [...new Set(booms.map((row) => row.uid))], to: Object.fromEntries(booms.flatMap((row) => (row.to ? [[row.uid, row.to] as const] : []))) } }
     : dodged;
   let after = settleMage(before, event, settleBoon(settleGrave(before, chaosCue(before, event, settlePlate(settleRage(settleImp(before, settleTome(before, settleDock(settleFoil(settleSigils(before, withHoly(before, settleRescue(before, settleDragonCards(settleDragon(before, settleKin(settleRhino(settleWileCards(settleBlockLock(settleBird(settleWit(before, wearStones(settleMult(before, markTraps(before, markRites(before, settleLurk(markLurk(before, settleDisarm(settleBox(settleHoly(flashed))), event)), event), event)))))))), event.kind === "end-turn"))))))))), event)))))));
-  after = settleSlime(settleSink(settleWall(settleShells(settleHoof(before, event, tearKnives(settleSword(before, after)))))));
+  after = settleCounter(settleSlime(settleSink(settleWall(settleShells(settleHoof(before, event, tearKnives(settleSword(before, after))))))));
   after = settleTwin(before, event, after);
   after = settleWrath(before, after);
   after = settleHatHits(before, after, dodgedNow);
@@ -10789,6 +10789,20 @@ function declareSkillCore(state: Duel, uid: string, targetUid: string | null, sk
  * Đạn Pháo kích đã hy sinh lúc xác nhận (chủ game 08/12): khi Pháo kích không còn chờ trong chuỗi mà đạn chưa nổ (bị Hấp thụ
  * ma pháp nuốt, bị chặn, bị huỷ, đổi hướng), đạn vẫn mất, vào mộ như quái bị hạ. Pháo kích nổ thì `castCatapult` đã giết đạn.
  */
+/**
+ * G7 (chủ game 18/12): kẻ vừa ra đòn đã không còn trên sân (chết vì đòn phản, hiệu ứng muộn…) thì câu hỏi Trả đòn nhắm vào
+ * nó không còn nghĩa: đóng như bỏ Trả đòn (không thu phí), rồi sang quái kế trong hàng chờ. Làm chung ở đây để mọi đường
+ * mở `counterAsk` đều được dọn, không chỉ vài đường. Đòn cuối của nghi thức và cướp lượt của Kiếm sĩ diệt rồng giữ nguyên.
+ */
+function settleCounter(state: Duel): Duel {
+  const ask = state.counterAsk;
+  if (!ask || ask.rob || state.winner !== null || state.rites?.strike === ask.uid) return state;
+  const side = ownerSide(state, ask.from);
+  const attacker = side === null ? null : state.players[side].field.find((mon) => mon?.uid === ask.from) ?? null;
+  if (attacker && attacker.hp > 0) return state;
+  return nextCounter({ ...state, counterAsk: null, skipped: [false, false] });
+}
+
 function settleShells(state: Duel): Duel {
   if (!state.players.some((player) => player.field.some((unit) => unit?.shell))) return state;
   const pending = state.pending;
