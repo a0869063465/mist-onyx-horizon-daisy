@@ -14403,7 +14403,8 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
     const them = state.players[foe];
     const target = them.field.find((unit) => unit?.uid === targetUid && unit.hp > 0) ?? null;
     if (!target) return note(state, "Chọn một quái đối thủ.");
-    const bite = grabNums(skillText(mon.cardId), /cướp\s*(\d+)\s*máu\s*tối\s*đa/gi)[0] ?? 2;
+    // G8 (chủ game 18/12): Hấp thụ là sát thương của Hoa, nên lời nguyền (Thần chú lục vong tinh: còn một nửa), Quỷ ám, ấn chú cũng giảm nó, qua `outgoing` như mọi đòn.
+    const bite = outgoing(mon, grabNums(skillText(mon.cardId), /cướp\s*(\d+)\s*máu\s*tối\s*đa/gi)[0] ?? 2);
     const take = Math.min(bite, target.hp);
     const drained = {
       ...target,
