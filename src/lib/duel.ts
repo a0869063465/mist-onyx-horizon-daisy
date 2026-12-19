@@ -6179,7 +6179,7 @@ function fuseCore(state: Duel, reserveIndex: number, fieldUid: string, slot: Slo
   if (guardRow) return note(state, guardRow);
   if ((player.locked?.[slot] ?? 0) > 0) return note(state, "Ô này đang ngập, chưa dùng được");
   if (boxShut(state, side, slot)) return note(state, "Ô này bị khoá tới hết vòng.");
-  const born = fuseShort(place({ ...state, seq: state.seq + 1 }, side, result.id), player, starsOf(result));
+  const born = fuseShort(place({ ...state, seq: state.seq + 1 }, side, result.id), player.stars, starsOf(result));
   const knights = new Set(["hiep-si-cua-vua", "hiep-si-ho-ve", "hiep-si-cua-hau"]);
   const field = player.field.map((mon) => (knight && mon && !mon.abroad && !mindBarred(mon) && knights.has(mon.cardId) ? null : mon?.uid === fieldUid ? null : mon)) as Player["field"];
   field[slot] = born;
@@ -6206,9 +6206,11 @@ const FUSE_REST = 2;
 /**
  * Quái dung hợp nhiều sao hơn sao người chơi (vd 3 sao mà mình 2 sao): bị khoá ít nhất 2 vòng (tính cả vòng vừa dung hợp),
  * rồi tới vòng chủ nó giữ token mới hành động được (chủ game 02/12, thay luật 18/11 chỉ khoá vòng vừa dung hợp).
+ * Sao người chơi bằng hoặc lớn hơn sao quái thì hành động ngay. Sao Max (7) đủ cho cả quái 7 và 8 sao (chủ game 19/12, Gc9/Gc8,
+ * cùng mốc `starNeed` của triệu hồi). `have` = sao người chơi lúc quái ra sân (dung hợp trên sân: sau khi trả mana dung hợp).
  */
-function fuseShort(born: FieldMon, player: Player, stars: number): FieldMon {
-  return player.stars < stars ? { ...born, dim: true, fuseRest: FUSE_REST } : born;
+function fuseShort(born: FieldMon, have: number, stars: number): FieldMon {
+  return have < starNeed(stars) ? { ...born, dim: true, fuseRest: FUSE_REST } : born;
 }
 
 /** Hết một vòng (`finishRound`): trừ 1 vòng khoá; về 0 mà vòng mới thuộc chủ quái thì mở, không thì giữ khoá. */
@@ -6273,7 +6275,7 @@ function fuseSetCore(state: Duel, reserveIndex: number, resultId: string, slot: 
   if (guardRow) return note(state, guardRow);
   if ((player.locked?.[slot] ?? 0) > 0) return note(state, "Ô này đang ngập, chưa dùng được");
   if (boxShut(state, side, slot)) return note(state, "Ô này bị khoá tới hết vòng.");
-  const born = fuseShort(place({ ...state, seq: state.seq + 1 }, side, result.id), player, starsOf(result));
+  const born = fuseShort(place({ ...state, seq: state.seq + 1 }, side, result.id), player.stars, starsOf(result));
   const field = player.field.map((mon) => (mon && fieldUids.includes(mon.uid) ? null : mon)) as Player["field"];
   field[slot] = born;
   const usedIds = [...[...handIdx].map((i) => player.reserve[i].id), ...player.field.flatMap((mon) => (mon && fieldUids.includes(mon.uid) ? [mon.cardId] : []))];
@@ -6401,9 +6403,12 @@ function fuseFieldCore(state: Duel, uids: string[], slot: Slot): Duel {
   const bar = fuseSummonBar(player, unique);
   if (bar) return note(state, bar);
   if (player.orb < FIELD_FUSE_COST) return note(state, `Cần ${FIELD_FUSE_COST} gem để dung hợp trên sân.`);
+  // Gc8 (chủ game 19/12): mana dung hợp trên sân trả cùng lúc quái ra sân, nên so sao SAU khi trả (6 sao lên Max nhờ mana
+  // này thì quái 7 sao hành động ngay).
+  const have = pay(player, FIELD_FUSE_COST)?.stars ?? player.stars;
   let fused: Duel;
   if (result.id === SISTERS_CARD) {
-    fused = fuseSisters(state, side, unique.map((uid) => ({ from: "field" as const, uid })));
+    fused = fuseSisters(state, side, unique.map((uid) => ({ from: "field" as const, uid })), have);
   } else {
     const there = player.field[slot];
     if (there && !unique.includes(there.uid)) return note(state, "Ô này đã có quái.");
@@ -6411,7 +6416,7 @@ function fuseFieldCore(state: Duel, uids: string[], slot: Slot): Duel {
     if (guardRow) return note(state, guardRow);
     if ((player.locked?.[slot] ?? 0) > 0) return note(state, "Ô này đang ngập, chưa dùng được");
     if (boxShut(state, side, slot)) return note(state, "Ô này bị khoá tới hết vòng.");
-    const born = fuseShort(place({ ...state, seq: state.seq + 1 }, side, result.id), player, starsOf(result));
+    const born = fuseShort(place({ ...state, seq: state.seq + 1 }, side, result.id), have, starsOf(result));
     const field = player.field.map((mon) => (mon && unique.includes(mon.uid) ? null : mon)) as Player["field"];
     field[slot] = born;
     const names = picked.map((mon) => fieldName(mon!));
@@ -6472,7 +6477,7 @@ function summonSisters(state: Duel, side: Side, reserveIndex: number): Duel {
   return note(patch({ ...state, seq: state.seq + 30 }, side, placed), `Triệu hồi ${card.name}.`);
 }
 
-function fuseSisters(state: Duel, side: Side, mats: FuseMat[]): Duel {
+function fuseSisters(state: Duel, side: Side, mats: FuseMat[], have = state.players[side].stars): Duel {
   const player = state.players[side];
   const card = monsterCard(SISTERS_CARD);
   if (!card) return state;
@@ -6493,7 +6498,7 @@ function fuseSisters(state: Duel, side: Side, mats: FuseMat[]): Duel {
     const fresh = place({ ...state, seq: state.seq + 1 + k * 7 }, side, id);
     if (!kinId) kinId = `kin-${fresh.uid}`;
     const mon: FieldMon = { ...fresh, ...kept, ...stats, kin: { id: kinId, n: 3, base: stats, snap: "" } };
-    field[slot] = fuseShort(kinStamp(mon), player, starsOf(card));
+    field[slot] = fuseShort(kinStamp(mon), have, starsOf(card));
   });
   const usedIds = [...[...handIdx].map((i) => player.reserve[i].id), ...player.field.flatMap((mon) => (mon && fieldUids.includes(mon.uid) ? [mon.cardId] : []))];
   const reserve = player.reserve.filter((_, index) => !handIdx.has(index));

@@ -175,6 +175,52 @@ test("Nhắm người chơi khi đối thủ hết quái, trong chuỗi cũng b�
   assert.ok(r.players[1].hp < 30, `quả cầu vào người: ${r.live}`);
 });
 
+// Gc3 (chủ game 19/12): lá dùng cho MỌI phù thuỷ hắc thuật trong nhóm (Phù Thuỷ Áo Đen, Nữ Phù Thuỷ Bóng Đêm, Siêu ma đạo
+// kiếm sĩ), cả lượt chính (ngoài giao tranh) lẫn trong chuỗi. Luật đã đúng; lỗi không sáng ở lượt chính nằm ở giao diện.
+const WITCH = "nu-phu-thuy-bong-dem";
+test("Gc3: Nữ Phù Thuỷ Bóng Đêm, lượt chính (ngoài giao tranh): dùng được, khắc ấn, Quả cầu bóng đêm vào chuỗi đúng mục tiêu", () => {
+  let s = board({ myField: [mon("w0", WITCH, 0)], foeField: foes() });
+  assert.ok(D.hexAtkReady(s, 0));
+  assert.deepEqual(D.hexAtkMages(s, 0), ["w0"]);
+  s = D.castSpell(s, 0, "f0", false, "w0");
+  assert.equal(s.pending?.kind, "beam", s.live);
+  assert.equal(s.pending?.caster, "w0");
+  assert.equal(s.pending?.target, "f0");
+  assert.equal(find(s, "f0").rune, true);
+  assert.ok(s.players[0].spent.includes(HEX));
+  s = settle(s);
+  assert.ok(find(s, "f0").hp < 30, s.live);
+  assert.ok(find(s, "w0").dim || find(s, "w0").used, "tính 1 hành động");
+});
+
+test("Gc3: Nữ Phù Thuỷ Bóng Đêm lấy lá bằng Hắc thuật sư tập sự rồi dùng ngay trong lượt chính", () => {
+  // 3 lá mời ngẫu nhiên: thử lại tới khi có Hắc thuật công kích (lá phải nằm trong bể mời khi chỉ có Nữ Phù Thuỷ).
+  const start = board({ myField: [mon("w0", WITCH, 0)], foeField: foes(), hand: [] });
+  let s = D.startNightTutor(start, "w0");
+  for (let i = 0; i < 200 && !s.tutorAsk?.picks.includes(HEX); i += 1) s = D.startNightTutor(start, "w0");
+  assert.ok(s.tutorAsk?.picks.includes(HEX), "lá được mời khi chỉ có Nữ Phù Thuỷ");
+  s = D.answerNightTutor(s, HEX);
+  assert.ok(D.hexAtkReady(s, 0));
+  s = D.castSpell(s, s.players[0].hand.indexOf(HEX), "f0", false, "w0");
+  assert.equal(s.pending?.kind, "beam", s.live);
+});
+
+test("Gc3: Nữ Phù Thuỷ Bóng Đêm trong chuỗi (đối thủ tấn công): lá chờ, chuỗi nổ thì khắc ấn và bắn", () => {
+  let s = board({ myField: [mon("w0", WITCH, 0), mon("m1", A, 1, { hp: 30, maxHp: 30 })], foeField: foes(), turn: 1, round: 1 });
+  s = D.attackMonster(s, "f1", "m1");
+  assert.ok(D.hexAtkReady(s, 0), s.live);
+  s = D.castSpell(s, 0, "f0", false, "w0");
+  assert.ok(s.hold?.hexAtk, s.live);
+  s = settle(s);
+  assert.ok(find(s, "f0").hp < 30, s.live);
+});
+
+test("Gc3: Nữ Phù Thuỷ Bóng Đêm nhắm người chơi ở lượt chính", () => {
+  let s = board({ myField: [mon("w0", WITCH, 0)], foeField: foes() });
+  s = settle(D.castSpell(s, 0, "face", false, "w0"));
+  assert.ok(s.players[1].hp < 30, s.live);
+});
+
 await server.close();
 console.log(failed ? `${failed} bài lỗi` : "Tất cả đạt");
 process.exit(failed ? 1 : 0);
