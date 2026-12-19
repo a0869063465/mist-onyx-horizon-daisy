@@ -113,6 +113,7 @@ const SEALED: UpdateRelease[] = [
 
 /** Cũ ở trên, mới ở dưới. Đủ 10 dòng thì tự mở phiên bản mới. */
 export const PENDING_NOTES: string[] = [
+  "Lá phép mới Gương của các linh hồn (phép chậm 1 mana): án ngữ trên sân như tường thành, mỗi khi 1 quái thú xuống mộ thì gây 1 sát thương vào người chơi phía còn lại.",
   "Cập nhật đủ 10 thay đổi thì tự mở bản mới, không cần nhắc.",
   "Người chơi còn 16 máu, thay vì 20. Hồi máu không vượt quá 16.",
   "Chớp cam chỉnh riêng kích thước quầng và độ dày viền. Cả hai đều giữ.",

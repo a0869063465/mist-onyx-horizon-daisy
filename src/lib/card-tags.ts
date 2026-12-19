@@ -600,6 +600,12 @@ Object.assign(TAGGED_EXTRA_SPELLS, {
   "Giao kèo với ác quỷ": {
     lines: ["{blood|Hy sinh} {ally|1 quái thú đồng minh} để {act|rút} {place|2 lá bài}."],
   },
+  "Gương của các linh hồn": {
+    lines: [
+      "{act|Án ngữ} {place|trên sân} như {place|tường thành}.",
+      "Mỗi khi 1 {mon|quái thú} {blood|xuống} {place|mộ}, {act|gây} {skill|1 sát thương} vào {foe|người chơi} phía còn lại.",
+    ],
+  },
   "Bào mòn sinh mệnh": {
     lines: [
       "{ally|Bạn} {blood|bỏ} {place|1 lá bài trên tay} để {act|kích hoạt}, {act|đưa} lá này {place|lên sân} như {place|tường thành}.",
