@@ -1875,7 +1875,7 @@ export const SPELLS: SpellCard[] = [
     "effect": "Phép chậm 1 mana\nTẩy não 1 quái thú dưới 4 sao trên sân của đối thủ về phe sân phe mình trong 1 lượt. (Nếu đã hết chỗ hàng trên hoặc dưới vị trí quái đó đang đứng thì không dùng được)\nQuái thú 4 sao trở lên phải trả thêm 1 mana cho mỗi sao, những quái thú cấp cao đó không thể dùng làm nguyên liệu hiến tế hay dung hợp để triệu hồi 1 quái khác.",
     "picture": "spell:tay-nao"
   },
-  // Đánh cắp linh hồn (C1c, chủ game 19/12): chữ nguyên văn chủ game, tạm để luật chạy; bước nhập lá + chu-mo-ta xếp lại.
+  // Đánh cắp linh hồn (C1c, chủ game 19/12): chữ nguyên văn chủ game.
   {
     "id": "danh-cap-linh-hon",
     "name": "Đánh cắp linh hồn",

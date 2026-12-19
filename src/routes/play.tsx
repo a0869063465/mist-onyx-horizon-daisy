@@ -414,6 +414,9 @@ import {
   MIND_CARD,
   mindReady,
   mindPicks,
+  STEAL_CARD,
+  stealReady,
+  stealPicks,
   PLATE_BEAST,
 } from "@/lib/duel";
 import { foreRun, reachOf, type ForeRun, type Reach } from "@/lib/preview";
@@ -1040,6 +1043,7 @@ function seatOf(duel: Duel, uid: string): { side: Side; index: number } | null {
 /** The card a monster on the field shows as: Tê giác bé con grown up is its grown card. */
 /** Tranh quái trên sân: Long thần hoàn đang biến hình thì mang tranh lá phép biến hình (chủ game 28/11), vẫn là con đó. */
 function fieldArt(mon: FieldMon, cardId: string = mon.cardId, level: number | undefined = mon.level) {
+  if (mon.wraith && cardId === mon.cardId) return "/art/linh-hon.webp";
   if (mon.guise && cardId === mon.cardId) return spellSrc(mon.guise.id);
   return artSrc(cardId, level);
 }
@@ -1318,14 +1322,15 @@ function boomLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: 
   return null;
 }
 
-const SLOW_SPELLS = new Set(["giai-thoat-linh-hon", "sam-set-tan-the", "huy-diet", KNIFE_CARD, WAVE_CARD, MIND_CARD, "soi-xich-dia-nguc", "phan-nguyen", "mua-ma-thuat", "thanh-guom-anh-sang", "thu-hoi-quai-thu", "ke-dao-mo", "mu-ma-phap"]);
-const SLOW_AIM = new Set(["soi-xich-dia-nguc", "huy-diet", "phan-nguyen", MIND_CARD, KNIFE_CARD]);
+const SLOW_SPELLS = new Set(["giai-thoat-linh-hon", "sam-set-tan-the", "huy-diet", KNIFE_CARD, WAVE_CARD, MIND_CARD, STEAL_CARD, "soi-xich-dia-nguc", "phan-nguyen", "mua-ma-thuat", "thanh-guom-anh-sang", "thu-hoi-quai-thu", "ke-dao-mo", "mu-ma-phap"]);
+const SLOW_AIM = new Set(["soi-xich-dia-nguc", "huy-diet", "phan-nguyen", MIND_CARD, STEAL_CARD, KNIFE_CARD]);
 /** Phép có mục tiêu (chủ game 03/11, V8B): the side whose monsters it picks; kéo lá hay bấm Use rồi rê, mục tiêu dùng
  *  được sáng neon như chọn skill. Phản nguyền and Hộp ma thuật pick an ally first, then an enemy. */
 const SPELL_AIMS: Record<string, "foe" | "ally"> = {
   "soi-xich-dia-nguc": "foe",
   "huy-diet": "foe",
   [MIND_CARD]: "foe",
+  [STEAL_CARD]: "foe",
   [KNIFE_CARD]: "foe",
   "sung-loi-pha": "ally",
   "giap-co-khi": "ally",
@@ -1793,6 +1798,7 @@ function slowUsable(id: string, duel: Duel, viewer: Side) {
   if (id === "sam-set-tan-the") return open && foes;
   // Tẩy não (chủ game 06/12): chỉ sáng khi có quái đối thủ đủ mana và còn chỗ cùng hàng.
   if (id === MIND_CARD) return mindReady(duel, viewer);
+  if (id === STEAL_CARD) return stealReady(duel, viewer);
   // Ngàn đao (chủ game 07/12): chỉ sáng khi Phù Thuỷ Áo Đen còn sống trên sân.
   if (id === KNIFE_CARD) return open && knifeReady(duel, viewer);
   // Sóng ma pháp lan tỏa (chủ game 12/12): cần Phù Thuỷ Áo Đen còn hành động được và đối thủ còn quái.
@@ -4544,7 +4550,7 @@ function PlayPage() {
       const born = now.flatMap((mon, index) => (mon && !was.some((one) => one?.uid === mon.uid) ? [{ mon, index }] : []));
       if (!born.length) return null;
       const resultId = born.length >= 3 || isSister(born[0].mon.cardId) ? SISTERS_CARD : born[0].mon.cardId;
-      const srcs = [...(row.cardId ? [artSrc(row.cardId, 1)] : []), ...gone.map(({ mon }) => artSrc(mon.cardId, mon.level ?? 1))].filter(Boolean) as string[];
+      const srcs = [...(row.cardId ? [artSrc(row.cardId, 1)] : []), ...gone.map(({ mon }) => fieldArt(mon))].filter(Boolean) as string[];
       const spot = (index: number, fallback: BoardSpot) => boardSpot(document.querySelector(`[data-slot="${screenSide(side, viewerNow)}-${index}"]`), fallback);
       const at = spot(born[0].index, { x: 50, y: 30, w: 18 });
       return {
@@ -7462,6 +7468,7 @@ function PlayPage() {
     each(aims === "foe" ? foeSide : viewer, (mon) => {
       if (id === "soi-xich-dia-nguc" || id === "huy-diet" || id === KNIFE_CARD) return true;
       if (id === MIND_CARD) return mindPicks(duel, viewer).includes(mon.uid);
+      if (id === STEAL_CARD) return stealPicks(duel, viewer).includes(mon.uid);
       if (id === "sung-loi-pha") return hornFit(mon.cardId);
       if (id === "phuc-kich") return ambushReady(mon);
       if (id === "qua-trung-thien-su") return eggAllies(duel, viewer).includes(mon.uid);
@@ -8085,7 +8092,7 @@ function PlayPage() {
       }
       if (!mine || hit?.closest(".hand") || hit?.closest(".face-pile")) return;
       const uid = slotEl?.dataset.uid || "";
-      if (payload.spellId === "soi-xich-dia-nguc" || payload.spellId === "huy-diet" || payload.spellId === KNIFE_CARD || payload.spellId === MIND_CARD) {
+      if (payload.spellId === "soi-xich-dia-nguc" || payload.spellId === "huy-diet" || payload.spellId === KNIFE_CARD || payload.spellId === MIND_CARD || payload.spellId === STEAL_CARD) {
         const marked = slotEl && owner !== viewer ? foe.field.find((mon) => mon?.uid === uid) ?? null : null;
         if (!marked) {
           holdNotice("Chọn một quái đối thủ.");
@@ -8093,6 +8100,10 @@ function PlayPage() {
         }
         if (payload.spellId === MIND_CARD && !mindPicks(duel, viewer, Boolean(you.tolls?.[payload.index])).includes(marked.uid)) {
           holdNotice("Không tẩy não được quái này: thiếu mana hoặc sân bạn hết chỗ ở hàng của nó.");
+          return;
+        }
+        if (payload.spellId === STEAL_CARD && !stealPicks(duel, viewer).includes(marked.uid)) {
+          holdNotice("Không đánh cắp được linh hồn quái này: thiếu mana hoặc sân bạn hết chỗ ở hàng của nó.");
           return;
         }
         apply(castSpell(duel, payload.index, marked.uid));
@@ -8702,7 +8713,7 @@ function PlayPage() {
                             }
                             if (slowUse && SLOW_AIM.has(id)) {
                               setAim({ kind: "spell", index, spellId: id });
-                              askPick(id === MIND_CARD ? "Chọn 1 quái đối thủ để tẩy não." : id === KNIFE_CARD ? "Chọn 1 quái đối thủ để dùng Ngàn lưỡi dao." : "Chọn 1 quái đối thủ để dùng phép lên nó.");
+                              askPick(id === MIND_CARD ? "Chọn 1 quái đối thủ để tẩy não." : id === STEAL_CARD ? "Chọn 1 quái đối thủ để đánh cắp linh hồn." : id === KNIFE_CARD ? "Chọn 1 quái đối thủ để dùng Ngàn lưỡi dao." : "Chọn 1 quái đối thủ để dùng phép lên nó.");
                               return;
                             }
                             if (slowUse) {
@@ -9057,6 +9068,15 @@ function PlayPage() {
       }
       return;
     }
+    if (aim?.kind === "spell" && aim.spellId === STEAL_CARD && side !== viewer) {
+      if (!stealPicks(duel, viewer).includes(mon.uid)) {
+        holdNotice("Không đánh cắp được linh hồn quái này: thiếu mana hoặc sân bạn hết chỗ ở hàng của nó.");
+        return;
+      }
+      apply(castSpell(duel, aim.index, mon.uid));
+      setAim(null);
+      return;
+    }
     if (aim?.kind === "spell" && side !== viewer) {
       apply(castSpell(duel, aim.index, mon.uid));
       setAim(null);
@@ -9337,7 +9357,7 @@ function PlayPage() {
         }
         const unit = you.field.find((at) => at?.uid === mat.uid);
         const at = you.field.findIndex((one) => one?.uid === mat.uid);
-        return unit ? [{ src: artSrc(unit.cardId, unit.level ?? 1), spot: boardSpot(document.querySelector(`[data-slot="${viewer}-${at}"]`), slotSpot), uid: unit.uid }] : [];
+        return unit ? [{ src: fieldArt(unit), spot: boardSpot(document.querySelector(`[data-slot="${viewer}-${at}"]`), slotSpot), uid: unit.uid }] : [];
       });
       setFuseChoice(null);
       setKinAt(0);
@@ -12427,7 +12447,7 @@ function PlayPage() {
           const foeHot = plan ? !!mon && plan.keys.has(`${side}-${index}`) : attacking && !untouchable;
           const foeSpell =
             curseStep === "foe" ||
-            (drag?.kind === "spell" && !["sung-loi-pha", "phan-nguyen", SPIRIT_CARD, HEX_ATK_CARD, "hoan-doi", "ke-dao-mo", "soi-xich-dia-nguc", "huy-diet", KNIFE_CARD, MIND_CARD].includes(drag.spellId) && spellDragLive(drag.spellId, duel, viewer, drag.index)) ||
+            (drag?.kind === "spell" && !["sung-loi-pha", "phan-nguyen", SPIRIT_CARD, HEX_ATK_CARD, "hoan-doi", "ke-dao-mo", "soi-xich-dia-nguc", "huy-diet", KNIFE_CARD, MIND_CARD, STEAL_CARD].includes(drag.spellId) && spellDragLive(drag.spellId, duel, viewer, drag.index)) ||
             (aim?.kind === "spell" && !["phan-nguyen", SPIRIT_CARD, HEX_ATK_CARD, "sung-loi-pha", "hoan-doi", "ke-dao-mo", "phuc-kich", "qua-trung-thien-su"].includes(aim.spellId) && (aim.spellId === "ngan-chan-phong-ngu" || (aim.spellId === "hop-ma-thuat" ? Boolean(aim.from) : spellDragLive(aim.spellId, duel, viewer, aim.index))));
           const foeBlocked = !!mon && !frozen && !foeHot && (plan ? plan.foe : foeSpell);
           return (
@@ -12492,7 +12512,7 @@ function PlayPage() {
               const aimed = pending?.kind === "melee" || pending?.kind === "gnaw" ? pending.defender : pending?.kind === "beam" || pending?.kind === "gnaw-skill" || pending?.kind === "spell" ? pending.target : null;
               return unit.uid === aimed;
             });
-          const youHot = ((drag?.kind === "summon" || aim?.kind === "summon") && !mon) || (drag?.kind === "spell" && drag.spellId !== "hoan-doi" && drag.spellId !== "phan-nguyen" && drag.spellId !== HEX_ATK_CARD && drag.spellId !== "soi-xich-dia-nguc" && drag.spellId !== "huy-diet" && drag.spellId !== KNIFE_CARD && drag.spellId !== MIND_CARD && drag.spellId !== "ke-dao-mo" && spellDragLive(drag.spellId, duel, viewer, drag.index) && !!mon && (drag.spellId !== "sung-loi-pha" || hornFit(mon.cardId))) || (aim?.kind === "spell" && aim.spellId === "sung-loi-pha" && !!mon && hornFit(mon.cardId)) || (aim?.kind === "spell" && aim.spellId === "phuc-kich" && !!mon && ambushReady(mon)) || (aim?.kind === "spell" && aim.spellId === "qua-trung-thien-su" && !!mon && eggAllies(duel, viewer).includes(mon.uid)) || (!!mon && swapFit(mon)) || (!!mon && aim?.kind === "spirit" && spiritTargets(duel, aim.uid).includes(mon.uid)) || (aim?.kind === "spell" && aim.spellId === "phan-nguyen" && !aim.from && !!mon && harmShift(mon)) || (aim?.kind === "spell" && aim.spellId === SPIRIT_CARD && !aim.from && !!mon && mon.hp > 0) || (aim?.kind === "spell" && aim.spellId === HEX_ATK_CARD && !aim.from && !!mon && hexAtkMages(duel, viewer).includes(mon.uid)) || (aim?.kind === "spell" && aim.spellId === "hop-ma-thuat" && !aim.from && !!mon && boxAllies(duel, viewer).includes(mon.uid)) || (!!mon && aim?.kind === "skill" && !!selectedCard && allySkill(selectedCard.id) && (mon.uid !== aim.uid || selectedCard.id === "thien-than-be-nho") && !dockMiss(mon.uid)) || (!!mon && aim?.kind === "skill" && selectedCard?.id === "phu-thuy-thoi-gian" && witchAllyMark(duel, aim.uid, mon));
+          const youHot = ((drag?.kind === "summon" || aim?.kind === "summon") && !mon) || (drag?.kind === "spell" && drag.spellId !== "hoan-doi" && drag.spellId !== "phan-nguyen" && drag.spellId !== HEX_ATK_CARD && drag.spellId !== "soi-xich-dia-nguc" && drag.spellId !== "huy-diet" && drag.spellId !== KNIFE_CARD && drag.spellId !== MIND_CARD && drag.spellId !== STEAL_CARD && drag.spellId !== "ke-dao-mo" && spellDragLive(drag.spellId, duel, viewer, drag.index) && !!mon && (drag.spellId !== "sung-loi-pha" || hornFit(mon.cardId))) || (aim?.kind === "spell" && aim.spellId === "sung-loi-pha" && !!mon && hornFit(mon.cardId)) || (aim?.kind === "spell" && aim.spellId === "phuc-kich" && !!mon && ambushReady(mon)) || (aim?.kind === "spell" && aim.spellId === "qua-trung-thien-su" && !!mon && eggAllies(duel, viewer).includes(mon.uid)) || (!!mon && swapFit(mon)) || (!!mon && aim?.kind === "spirit" && spiritTargets(duel, aim.uid).includes(mon.uid)) || (aim?.kind === "spell" && aim.spellId === "phan-nguyen" && !aim.from && !!mon && harmShift(mon)) || (aim?.kind === "spell" && aim.spellId === SPIRIT_CARD && !aim.from && !!mon && mon.hp > 0) || (aim?.kind === "spell" && aim.spellId === HEX_ATK_CARD && !aim.from && !!mon && hexAtkMages(duel, viewer).includes(mon.uid)) || (aim?.kind === "spell" && aim.spellId === "hop-ma-thuat" && !aim.from && !!mon && boxAllies(duel, viewer).includes(mon.uid)) || (!!mon && aim?.kind === "skill" && !!selectedCard && allySkill(selectedCard.id) && (mon.uid !== aim.uid || selectedCard.id === "thien-than-be-nho") && !dockMiss(mon.uid)) || (!!mon && aim?.kind === "skill" && selectedCard?.id === "phu-thuy-thoi-gian" && witchAllyMark(duel, aim.uid, mon));
           const plan = targetPlan();
           const youLit = spellAim() && plan ? plan.keys.has(`${viewer}-${index}`) : youHot;
           const youSpell =
@@ -15060,7 +15080,8 @@ function BoardSlot({
           {mon.haunt ? debuffChip("haunt", "curse", "ac-quy-gilfer::Quỷ ám", mon.haunt.cut > 0 ? mon.haunt.cut : undefined, "Vĩnh viễn") : null}
           {mon.blaze ? debuffChip("blaze", "/ui/skill/hac-hoa.webp", "rong-doi-quy::Hắc hoả", undefined, "Vĩnh viễn") : null}
           {mon.aged ? debuffChip("aged", "/ui/skill/hourglass.webp", "phu-thuy-thoi-gian::Đối thủ", undefined, "Vĩnh viễn") : null}
-          {disarmed(mon) ? debuffChip("disarm", "disarm", "giai-gioi", undefined, "Trong 1 lượt") : null}
+          {disarmed(mon) ? debuffChip("disarm", "disarm", "giai-gioi", undefined, mon.reft ? "Đến khi linh hồn trở về" : "Trong 1 lượt") : null}
+          {mon.reft ? debuffChip("reft", "chain", "soi-xich-dia-nguc", undefined, "Đến khi linh hồn trở về") : null}
           {mon.seized ? debuffChip("seized", "/ui/skill/manacles.webp", "sat-nhan-bat-giu:", undefined, "Trong 1 lượt") : null}
           {(mon.wet ?? 0) > 0 ? debuffChip("wet", "wet", "am-uot", mon.wet) : null}
           {mon.cover ? <i>{tr("Đỡ")}</i> : null}
