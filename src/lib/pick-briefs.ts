@@ -34,12 +34,15 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "ma-thuat-da-chieu": ["{act|Rút} 1 lá phù thủy yếu nhất trong bộ bài lên tay"], // Claude đề xuất 14/12, chờ duyệt
   "ma-thuat-da-chieu-2": ["{act|Hiến tế} 1 quái thú để {act|huỷ} đòn và {act|tiêu diệt} quái thú tấn công", "{act|Rút} phù thủy mạnh nhất trong bộ bài lên tay, giảm 1 sao"], // Claude đề xuất 14/12, chờ duyệt
   "nha-ao-thuat-bong-toi": ["Khi triệu hồi chọn 2 lá phép hắc thuật lên tay, và mỗi lần bạn dùng phép thì khắc ấn chú lên kẻ địch mạnh nhất", "Quả cầu bóng tối gây 5 sát thương phép, người chơi chịu tương tự khi nó đánh quái", "Nghi thức hiến tế 2 quái nhỏ để đổi lấy Vùng hỗn mang"], // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
+  "thay-doi-trai-tim": ["{act|Chọn} 1 quái thú đồng minh và 1 kẻ địch từ 2 sao trở xuống", "Cấp lại đầy đủ hành động cho cả hai đến hết lượt"], // Claude viết 19/12, tự duyệt
+  "danh-cap-linh-hon": ["{act|Đánh cắp} linh hồn 1 {foe|kẻ địch}, {foe|quái gốc} bị giải giới và trói chân đến khi linh hồn chết"], // Claude viết 19/12, tự duyệt
   "tay-nao": ["{act|Chiếm} 1 quái thú địch dưới 4 sao về sân bạn trong 1 lượt"], // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
   "my-dieu-nhan": ["Tạo lá phép riêng của Harpie Lady lên tay khi triệu hồi và mỗi 3 lượt", "Các lá phép này chỉ dùng được khi còn Harpie Lady trên sân"], // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
   "the-than-cua-shien": ["Trên sân: nhận mọi đòn nhắm vào đồng minh khác", "Trên tay: tốn 1 mana đổi chỗ với đồng minh bị nhắm, lần triệu hồi sau miễn mana"], // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
   "phu-thuy-rung-den": ["Tốn 1 mana nguyền 1 kẻ địch trong 6 lượt: giảm công, sát thương kỹ năng, thủ và thủ phép"], // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
   "te-giap-phi-thu": ["Bị đòn sát thương nhắm vào thì tốn 1 mana tăng 2 phòng ngự và 2 máu, còn sống thì nhận lại mana", "Bay đến đỡ đòn cho mọi đồng minh"], // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
   "man-che-phu-thuy": ["Khi bạn bị tấn công, triệu hồi Phù Thuỷ Áo Đen ra sân và dùng quả cầu hắc thuật đánh kẻ tấn công", "Phù Thuỷ Áo Đen dưới mộ thì lấy nó lại lên tay"], // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
+  "pha-giai-phep-thuat": ["{act|Giải trừ} khống chế và bất lợi trên 1 {ally|đồng minh}, hoặc {act|phá} 1 tường thành, hoặc tạm dừng 1 môi trường của {foe|đối thủ} trong {turn|7 lượt}"], // Claude viết 19/12, tự duyệt, chờ chủ game xem
   "huy-diet-tay-bai": ["Hai bên {act|xé} hết lá trên tay, {act|xáo} bộ bài và {act|rút} lại đúng số lá đó"], // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
   "lien-ket-suc-manh": ["Chọn 1 đồng minh có nhóm liên kết trên sân", "Lấy 1 lá khác trong nhóm đó từ bộ bài lên tay"], // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
   "kiem-phong-an-the-bai": ["{act|Xé} 1 lá bài {act|ngẫu nhiên} trên tay {foe|đối thủ}"], // Claude viết 14/12, chủ game ĐÃ DUYỆT 14/12
@@ -65,7 +68,9 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "linh-hon-bat-diet": ["{act|Giải trừ} mọi bất lợi và {act|hồi đầy} {sheet-hp|máu} cho {ally|1 quái thú đồng minh}"],
   "guong-ky-uc": ["{act|Tạo bản sao} {ally|1 đồng minh đã hy sinh}"],
   // Tường thành 08/12: dòng thứ 2 chủ game đã duyệt.
+  "guong-cua-cac-linh-hon": ["{place|Án ngữ trên sân như tường thành}", "Mỗi khi 1 {mon|quái thú} xuống {place|mộ}, gây 1 sát thương vào {foe|người chơi} phía còn lại"], // Claude viết 19/12, chờ duyệt.
   "giai-thoat-linh-hon": ["{act|Xoá} mọi quái thú trong mộ của cả 2 bên và {act|huỷ} bản sao cùng tên", "Án ngữ như tường thành: quái hy sinh về sau kéo bản sao cùng tên xuống mộ"],
+  "xieng-xich-pha-hoai": ["{act|Xoá} mọi quái thú trong mộ của cả 2 bên và {act|huỷ} bản sao cùng tên", "Án ngữ như tường thành: quái hy sinh về sau kéo bản sao cùng tên xuống mộ"],
   "kinh-van-hoa": ["{act|Tạo bản sao} {ally|1 quái thú đồng minh} với {sheet-hp|1 máu}, hoặc {act|rút} 1 lá Harpie Lady"],
   "giap-va-vuot": ["{act|Huỷ} đòn đánh thường nhắm vào 1 quái thú, {act|tăng} {sheet-def|1 thủ} và {act|cho} nó {act|trả đòn} phép ngay"],
   "me-hoac": ["{act|Kích động} {foe|1 quái thú địch} {act|tấn công} 1 {ally|quái thú đồng minh}"],

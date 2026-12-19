@@ -13653,6 +13653,11 @@ html[data-flatfx] .es-vid { mix-blend-mode: screen; }
 /* Tin tức trong Hộp thư (chủ game 06/11): lưới tin nằm dưới hàng 4 tab. */
 .ml-news { position: relative; z-index: 2; flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .ml-news .nw-tabs { margin-top: 0.4rem; }
+/* Đang đọc chi tiết một thư/tin (chủ game 19/12): ẩn đầu trang + thanh 4 tab; bảng đọc có đầu trang riêng. Bảng tin tức nằm trong .ml-news
+   (tạo lớp chồng riêng) nên nâng cả khối lên trên khung viền, nếu không đầu trang Hộp thư và thanh tab lộ chồng lên bảng đọc. */
+.ml.is-reading .ml-head, .ml.is-reading > .ml-tabs { visibility: hidden; }
+.ml.is-reading .ml-news { z-index: 8; }
+.ml-head h1 { min-width: 0; white-space: nowrap; text-transform: uppercase; padding-right: 0.3rem; }
 .nw-tabs > button { padding: 0.85rem 0.3rem 0.8rem; }
 .nw-tabs > button span { font-size: 0.8rem; letter-spacing: 0.08em; white-space: normal; text-align: center; line-height: 1.15; padding: 0 1.3rem; }
 .nw-tabs .ml-ink { width: 50%; }
@@ -16216,6 +16221,8 @@ html[data-flatfx] .turn-sword video { mix-blend-mode: screen; }
 .slot.is-thrust.is-mount .field-unit { filter: brightness(1.15) drop-shadow(0 0.35rem 0.5rem rgba(0, 0, 0, 0.6)) drop-shadow(0 0 6px rgba(255, 120, 190, 0.85)); }
 /* Lá tường thành của đối thủ chọn được làm mục tiêu Pháo kích. */
 .wall-card.is-shell { --alert-color: #ff4fa6; z-index: 13; box-shadow: 0 0 0 2px #ff4fa6, 0 0 0.9rem #ff4fa6, 0 0 1.6rem rgba(255, 79, 166, 0.7); animation: react-breathe 1.2s ease-in-out infinite; }
+/* Phá giải phép thuật: môi trường của đối thủ chọn được sáng hồng như lá tường thành. */
+.env-card.is-shell { --alert-color: #ff4fa6; z-index: 13; box-shadow: 0 0 0 2px #ff4fa6, 0 0 0.9rem #ff4fa6, 0 0 1.6rem rgba(255, 79, 166, 0.7); animation: react-breathe 1.2s ease-in-out infinite; }
 
 /* Bảng chọn 1 lá chung (chủ game 26/11, Giảo hoạt + Hồi sinh quái thú): khuôn bảng Bài khởi đầu, lá xếp hàng ngang vuốt
    được, lá chọn glow xanh lá. Bảng của đối thủ chỉ thấy lá úp. */
@@ -16803,3 +16810,28 @@ b.ink-god-osiris { color: #ff3b3b; }
 .fp-rowcopy.is-teach svg { fill: #ffffff; opacity: 0.55; }
 .fp-rowcopy.is-teach.is-on { border-color: #f0c060; background: rgba(240, 192, 96, 0.28); }
 .fp-rowcopy.is-teach.is-on svg { opacity: 1; }
+
+/* ── Màn tải dùng chung của các mục lớn (Kho bài, Nhiệm vụ, Album): xem section-loader.tsx ── */
+.sl {
+  position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; overflow: hidden;
+  background: linear-gradient(115deg, transparent 38%, rgba(120, 170, 255, 0.06) 46%, transparent 54%), radial-gradient(120% 60% at 50% -5%, #1b2c56 0%, #0c1530 52%, #060a16 100%);
+  color: #e9eefc; font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  animation: sl-in 0.2s ease-out both;
+}
+.sl::before { content: ""; position: absolute; inset: 0.35rem; border: 1px solid rgba(227, 194, 122, 0.55); box-shadow: inset 0 0 0 3px rgba(6, 10, 22, 0.9), inset 0 0 0 4px rgba(227, 194, 122, 0.2); pointer-events: none; }
+.sl-corner { position: absolute; width: 0.55rem; height: 0.55rem; background: linear-gradient(135deg, #fff0c2, #c8993a); transform: rotate(45deg); box-shadow: 0 0 6px rgba(255, 214, 120, 0.7); }
+.sl-corner.is-tl { top: 0.05rem; left: 0.05rem; } .sl-corner.is-tr { top: 0.05rem; right: 0.05rem; }
+.sl-corner.is-bl { bottom: 0.05rem; left: 0.05rem; } .sl-corner.is-br { bottom: 0.05rem; right: 0.05rem; }
+.sl-core { display: grid; justify-items: center; gap: 0.9rem; width: min(70%, 18rem); }
+.sl-gem { position: relative; width: 4.2rem; height: 4.2rem; display: block; }
+.sl-gem i { position: absolute; inset: 0; border: 2px solid #e3c27a; transform: rotate(45deg); box-shadow: 0 0 14px rgba(255, 210, 110, 0.45); animation: sl-spin 2.4s cubic-bezier(0.5, 0, 0.3, 1) infinite; }
+.sl-gem i:nth-child(2) { inset: 0.7rem; border-color: #ffe9a8; animation-direction: reverse; animation-duration: 1.8s; }
+.sl-gem i:nth-child(3) { inset: 1.5rem; background: linear-gradient(135deg, #fff0c2, #c8993a); border: 0; animation: sl-pulse 1.2s ease-in-out infinite; }
+.sl-name { font-family: "Barlow Condensed", "Be Vietnam Pro", system-ui, sans-serif; font-size: 1.15rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; text-align: center; background: linear-gradient(180deg, #fff3cf 10%, #e3b45a 90%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sl-bar { width: 100%; height: 0.6rem; border-radius: 99px; border: 1px solid rgba(227, 194, 122, 0.6); background: rgba(5, 9, 24, 0.8); overflow: hidden; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6); }
+.sl-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #c8993a, #ffe3a3); box-shadow: 0 0 10px rgba(255, 210, 110, 0.7); transition: width 0.25s ease-out; }
+.sl-pct { font-family: "Barlow Condensed", system-ui, sans-serif; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.1em; color: rgba(233, 238, 252, 0.6); }
+@keyframes sl-in { from { opacity: 0; } }
+@keyframes sl-spin { from { transform: rotate(45deg); } to { transform: rotate(405deg); } }
+@keyframes sl-pulse { 50% { transform: rotate(45deg) scale(0.7); opacity: 0.7; } }
+@media (prefers-reduced-motion: reduce) { .sl, .sl-gem i { animation: none; } }

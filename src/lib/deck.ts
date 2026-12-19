@@ -1,4 +1,4 @@
-import { copyCap, DECK_MIN, DECK_SIZE, DEFAULT_DECK, deckLegal, FORMS, MIN_MONSTERS, MIN_SPELLS, monsterCard, spellCard, STARTER_NAME, type MonsterCard, type SpellCard } from "./catalog.ts";
+import { copyCap, DECK_MIN, DECK_SIZE, DEFAULT_DECK, deckLegal, FORMS, MIN_MONSTERS, MIN_SPELLS, monsterCard, spellCard, STARTER_NAME, starsOf, type MonsterCard, type SpellCard } from "./catalog.ts";
 import { copiesOf, fakeIds, keepCopies } from "./owned-cards.ts";
 
 const KEY = "clash-beasts-deck";
@@ -11,7 +11,7 @@ export type BeastDeck = { monsters: string[]; spells: string[]; fake?: string[] 
 
 /** The deck list's order: monsters by stars, spells by mana, then by name. */
 export function byStars(a: MonsterCard, b: MonsterCard) {
-  return a.stars - b.stars || a.name.localeCompare(b.name, "vi");
+  return starsOf(a) - starsOf(b) || a.name.localeCompare(b.name, "vi");
 }
 
 export function byMana(a: SpellCard, b: SpellCard) {

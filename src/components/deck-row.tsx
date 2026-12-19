@@ -1,7 +1,7 @@
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import { Glyph, SkillGlyph } from "@/components/game/monster-sheet";
 import { ReactGlyph } from "@/components/game/react-glyph";
-import { artSrc, monsterCard, spellCard, spellSrc } from "@/lib/catalog";
+import { artSrc, monsterCard, spellCard, spellSrc, starsOf } from "@/lib/catalog";
 import { tr } from "@/lib/i18n";
 import { spellKind } from "@/lib/spell-kinds";
 
@@ -25,13 +25,13 @@ export function DeckRow({ id, kind, count = 1, canAdd = false, onAdd, spare = tr
       onContextMenu={(event) => event.preventDefault()}
     >
       {art ? <span className="dk-row-art" style={{ backgroundImage: `url(${art})` }} /> : null}
-      <span className={`dk-row-badge is-${kind}${monster ? ` is-s${Math.min(8, Math.max(1, monster.stars))}` : ""}`}>
+      <span className={`dk-row-badge is-${kind}${monster ? ` is-s${Math.min(8, Math.max(1, starsOf(monster)))}` : ""}`}>
         {monster ? (
           <>
             <i className="dk-row-star" aria-hidden="true">
               ★
             </i>
-            <b>{monster.stars}</b>
+            <b>{starsOf(monster)}</b>
           </>
         ) : spell && spell.gems > 0 ? (
           <b>{spell.gems}</b>

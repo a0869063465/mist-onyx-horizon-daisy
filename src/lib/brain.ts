@@ -1,5 +1,5 @@
 import { isHexer } from "./fusion.ts";
-import { HOOF_CARD, monsterCard, spellCard } from "./catalog.ts";
+import { HOOF_CARD, isToken, monsterCard, spellCard, starsOf } from "./catalog.ts";
 import {
   aiAnswerAsk,
   aiStep,
@@ -98,6 +98,9 @@ import {
   fogAllies,
   FOG_KING,
   HEX_ATK_CARD,
+  CHANGE_CARD,
+  changeAllies,
+  changeFoes,
   hexAtkFoes,
   hexAtkMages,
   hoofRiders,
@@ -123,6 +126,13 @@ import {
   WIND,
   WITHER_CARD,
   witherPicks,
+  DESPELL_CARD,
+  despellPicks,
+  despellWalls,
+  envLive,
+  envPause,
+  harmShift,
+  magnetShown,
 } from "./duel.ts";
 import { fieldBindsFor } from "./field-chips.ts";
 import { comboGuide, type ComboGuide } from "./combo-guide.ts";
@@ -419,7 +429,7 @@ const CHAOS_BONUS = 12;
 function chaosWorth(): number {
   const card = monsterCard(CHAOS_MAGE);
   if (!card) return 0;
-  return 3 + card.stars * 1.4 + card.atk * 1.3 + card.hp * 1.05 + card.def * 0.9 + card.mdef * 0.6 + CHAOS_BONUS;
+  return 3 + starsOf(card) * 1.4 + card.atk * 1.3 + card.hp * 1.05 + card.def * 0.9 + card.mdef * 0.6 + CHAOS_BONUS;
 }
 
 /**
@@ -431,16 +441,19 @@ function legendWorth(mon: FieldMon): number {
   const card = monsterCard("chien-binh-huyen-thoai");
   if (!card) return 0;
   const fed = mon.fed ?? 0;
-  return 3 + card.stars * 1.4 + (card.atk + fed + 1.5) * 1.3 + (card.hp + fed) * 1.05 + (card.def + fed + 1) * 0.9 + (card.mdef + fed + 1) * 0.6 + fed * 0.8;
+  return 3 + starsOf(card) * 1.4 + (card.atk + fed + 1.5) * 1.3 + (card.hp + fed) * 1.05 + (card.def + fed + 1) * 0.9 + (card.mdef + fed + 1) * 0.6 + fed * 0.8;
 }
 
 function monValue(mon: FieldMon, allies: Array<FieldMon | null>): number {
   const s = visibleStats(mon, allies);
   const card = monsterCard(mon.cardId);
-  const stars = card?.stars ?? 1;
+  // Quái token (không sao: Mũ, Tế lễ, Chân kén, linh hồn bị đánh cắp) tính 0 sao (chủ game 19/12).
+  const stars = isToken(mon) ? 0 : starsOf(card);
   let v = 3 + stars * 1.4 + Math.max(0, s.atk) * 1.3 + Math.max(0, mon.hp) * 1.05 + Math.max(0, s.def) * 0.9 + Math.max(0, s.mdef) * 0.6;
   if (mon.stun > 0) v -= 1.5 + s.atk * 0.4;
   if ((mon.chain ?? 0) > 0) v -= 1 + s.atk * 0.3;
+  // Quái gốc bị Đánh cắp linh hồn: bị trói chân (không đánh, không chặn) tới khi linh hồn trở về.
+  if (mon.reft) v -= 1 + s.atk * 0.3;
   if (mon.copy) v *= 0.8;
   // Ảo thần (Ra, Obelisk, Osiris): miễn phép sát thương, trục xuất, vô hiệu và tự dọn bất lợi, nên đáng hơn chỉ số trên lá
   // (đủ để máy chịu hiến 4 quái yếu triệu hồi thần).
@@ -453,9 +466,9 @@ function monValue(mon: FieldMon, allies: Array<FieldMon | null>): number {
 
 /** The damage the side can bring on the other player next turn, after the other side's untapped blockers. */
 function threat(state: Duel, side: Side): number {
-  const hitters = live(state.players[side].field).filter((mon) => mon.stun === 0 && (mon.chain ?? 0) === 0 && mon.cardId !== "hoa-an-thit-nguoi");
+  const hitters = live(state.players[side].field).filter((mon) => mon.stun === 0 && (mon.chain ?? 0) === 0 && !mon.reft && mon.cardId !== "hoa-an-thit-nguoi");
   const atk = hitters.map((mon) => Math.max(0, visibleStats(mon, state.players[side].field).atk)).sort((a, b) => b - a);
-  const walls = live(state.players[(1 - side) as Side].field).filter((mon) => !mon.noBlock && mon.stun === 0).length;
+  const walls = live(state.players[(1 - side) as Side].field).filter((mon) => !mon.noBlock && mon.stun === 0 && !mon.reft).length;
   return atk.slice(walls).reduce((sum, n) => sum + n, 0);
 }
 
@@ -476,9 +489,21 @@ export function judge(state: Duel, me: Side = ME): number {
   // Bào mòn sinh mệnh đang trên sân: sớm muộn đối thủ bỏ cả tay, nên đáng giá theo số lá trên tay họ (máy mới thấy lá này có lợi).
   const wither = (own: typeof P, other: typeof P) => (own.wither == null ? 0 : 1.5 + Math.min(7, other.hand.length + other.reserve.length) * 1.3);
   score += wither(P, F) - wither(F, P);
+  // Gương của các linh hồn (lá của bên nào cũng vậy): quái của bên nào vào mộ thì bên kia mất máu, nên gương có lợi cho bên
+  // đang có nhiều quái trên sân hơn (nhiều quái có thể chết hơn). Mỗi lá tính riêng.
+  const mirrors = (P.soulMirror ? 1 : 0) + (F.soulMirror ? 1 : 0);
+  if (mirrors) score += mirrors * 0.9 * (live(P.field).length - live(F.field).length);
+  // Phá giải phép thuật (C1e): máy chỉ thấy lợi khi gỡ được thứ đang cản mình, nên chỉ trừ điểm tường thành và môi trường
+  // còn tác dụng của đối thủ, và bất lợi trên quái của chính máy (ngoài choáng/xích đã tính trong monValue). Ước lượng.
+  score -= despellWalls(F).filter((wall) => wall !== "wither").length * 3;
+  // Mỗi môi trường còn chạy của đối thủ tính riêng (lá chỉ tạm dừng 1 môi trường mỗi lần); Vùng hỗn mang đã tính ở `chaos` dưới.
+  if (envLive(F)) score -= 3;
+  if (magnetShown(F) && !envPause(F, "magnet")) score -= 3;
+  score -= live(P.field).filter((mon) => harmShift(mon)).length * 2.5;
   // Vùng hỗn mang đang đếm (Nghi thức): Nhà ảo thuật hỗn mang chắc chắn xuống sân, đáng giá dần theo số lượt còn lại;
   // về 0 thì vẫn kém hơn quái đã đứng trên sân một chút, để máy gọi nó xuống ngay.
-  const chaos = (own: typeof P) => (own.chaos ? chaosWorth() * Math.max(0, 0.95 - 0.04 * own.chaos.left) : 0);
+  // Bị Phá giải phép thuật tạm dừng thì bộ đếm đứng thêm bấy nhiêu lượt: tính như còn xa hơn.
+  const chaos = (own: typeof P) => (own.chaos ? chaosWorth() * Math.max(0, 0.95 - 0.04 * (own.chaos.left + envPause(own, "chaos"))) : 0);
   score += chaos(P) - chaos(F);
   // Đòn kết liễu của đối thủ ở lượt sau, và của máy.
   const danger = threat(state, foe);
@@ -704,9 +729,10 @@ function skillMoves(state: Duel, mon: FieldMon, list: Move[]) {
   if ((id === "nu-chua-dieu-nhan" && mon.lure) || id === "nu-chua-dieu-nhan-hoan-my") {
     for (const foe of foes) for (const ally of allies) tryMove(list, state, ["skill", mon.uid, ally.uid, 3, true, foe.uid]);
   }
-  // Nổi gió còn thổi được lá tường thành của đối thủ (Gương phòng hộ, Giải thoát linh hồn, Bào mòn sinh mệnh, Mượn xác hoàn hồn).
+  // Nổi gió còn thổi được lá tường thành của đối thủ (Gương phòng hộ, Giải thoát linh hồn, Bào mòn sinh mệnh, Mượn xác hoàn hồn,
+  // Gương của các linh hồn).
   if (id === WIND && aims.length) {
-    for (const extra of ["wall", "soul", "wither", "borrow"]) {
+    for (const extra of ["wall", "soul", "wither", "borrow", "souls"]) {
       const act: Act = ["skill", mon.uid, null, 0, true, extra];
       const next = runAct(state, act);
       // Chỉ tính khi Nổi gió thật sự vào chuỗi (đối thủ có đúng lá tường đó), không phải một lần từ chối.
@@ -782,7 +808,8 @@ function cheapDrops(state: Duel, picks: string[]): string[] {
     const [zone, at] = pick.split(":");
     const id = zone === "r" ? me.reserve[Number(at)]?.id : me.hand[Number(at)];
     if (!id) return 99;
-    return monsterCard(id)?.stars ?? (spellCard(id)?.gems ?? 0) + 0.5;
+    const mon = monsterCard(id);
+    return mon ? starsOf(mon) : (spellCard(id)?.gems ?? 0) + 0.5;
   };
   return [...picks].sort((a, b) => worth(a) - worth(b)).slice(0, 2);
 }
@@ -803,9 +830,14 @@ function spellMoves(state: Duel, list: Move[]) {
           ? hexAtkMages(state, ME).flatMap((mage) => hexAtkFoes(state, ME).map((foe): [string | null, string | null] => [foe, mage]))
           : id === HOOF_CARD
             ? hoofRiders(state, ME).flatMap((rider) => hoofTargets(state, ME).map((foe): [string | null, string | null] => [foe, rider.uid]))
+            : id === CHANGE_CARD
+              ? // Thay đổi trái tim (C1a): mọi cặp đồng minh × kẻ địch 2 sao trở xuống; máy chấm điểm như mọi nước.
+                changeAllies(state, ME).flatMap((ally) => changeFoes(state, ME).map((foe): [string | null, string | null] => [foe, ally]))
             : id === WITHER_CARD
               ? cheapDrops(state, witherPicks(state, ME, index)).map((drop): [string | null, string | null] => [drop, null])
-              : // Hoán đổi only swaps the machine's own monster, so a monster of the other side is never its target.
+              : id === DESPELL_CARD
+                ? despellPicks(state, ME).map((pick): [string | null, string | null] => [pick, null])
+                : // Hoán đổi only swaps the machine's own monster, so a monster of the other side is never its target.
                 // Gương ký ức: mục tiêu là id lá quái trong mộ; máy chấm điểm như mọi nước, không có lợi thì giữ lá trên tay.
                 (id === MEMORY_CARD ? memoryPicks(state, ME) : id === "hoan-doi" ? targets.filter((uid) => uid === null || live(state.players[ME].field).some((mon) => mon.uid === uid)) : targets).map((target): [string | null, string | null] => [target, null]);
     for (const [target, source] of pairs) {
@@ -842,7 +874,7 @@ function riteMoves(state: Duel, list: Move[]) {
           const unit = me.field.find((cell) => cell?.uid === token.slice(2));
           return unit ? monValue(unit, me.field) : 99;
         }
-        return 2.2 + (monsterCard(me.reserve[Number(token.slice(2))]?.id ?? "")?.stars ?? 0);
+        return 2.2 + starsOf(monsterCard(me.reserve[Number(token.slice(2))]?.id ?? ""));
       };
       const offers = chaosOffers(state, ME, mon.uid)
         .filter((token) => {
@@ -885,13 +917,13 @@ function riteMoves(state: Duel, list: Move[]) {
     const rows = digChoices(state, ME);
     const power = (row: { id: string; kind: string }) => {
       const mon = monsterCard(row.id);
-      if (mon) return mon.stars * 10 + mon.atk + mon.hp;
+      if (mon) return starsOf(mon) * 10 + mon.atk + mon.hp;
       return (spellCard(row.id)?.gems ?? 0) * 10;
     };
     const best = (kind: string) => rows.filter((row) => row.kind === kind).sort((a, b) => power(b) - power(a))[0];
     for (const row of [best("monster"), best("spell")]) if (row) tryMove(list, state, ["dig", index, row.id]);
   });
-  if (me.chaos?.left === 0 && !state.pending) {
+  if (me.chaos?.left === 0 && !state.pending && !envPause(me, "chaos")) {
     const open = (from: number, to: number) => me.field.findIndex((cell, at) => at >= from && at < to && !cell && (me.locked?.[at] ?? 0) === 0);
     for (const at of [open(0, 3), open(3, 6)]) if (at >= 0) tryMove(list, state, ["chaos", at as Slot]);
   }

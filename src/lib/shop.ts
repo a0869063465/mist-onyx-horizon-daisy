@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FORMS, MONSTERS, SPELLS, WAITING_CARDS, copyCap, monsterCard, spellCard } from "@/lib/catalog";
+import { FORMS, MONSTERS, SPELLS, WAITING_CARDS, copyCap, monsterCard, spellCard, starsOf } from "@/lib/catalog";
 import { spellKindRank } from "@/lib/spell-kinds";
 import { noteCards } from "@/lib/mission-store";
 
@@ -56,7 +56,7 @@ export function tierRank(tier: Tier): number {
 export function packPool(): PackEntry[] {
   const forms = new Set(FORMS.map((card) => card.id));
   const monsters: PackEntry[] = MONSTERS.map((card) => monsterCard(card.id) ?? card)
-    .filter((card) => !forms.has(card.id) && card.stars <= 7)
+    .filter((card) => !forms.has(card.id) && starsOf(card) <= 7)
     .map((card) => ({ id: card.id, kind: "monster" }));
   const spells: PackEntry[] = SPELLS.filter((card) => !WAITING_CARDS.has(card.id)).map((card) => ({ id: card.id, kind: "spell" }));
   return [...monsters, ...spells];

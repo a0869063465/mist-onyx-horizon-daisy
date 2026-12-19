@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CopyText } from "@/components/game/copy-text";
 import { TaggedBody } from "@/components/game/tagged-text";
 import { taggedFor, taggedSpell } from "@/lib/card-tags";
@@ -56,7 +56,7 @@ function StatRow({ block }: { block: NewsBlock }) {
   if (!card) return null;
   return (
     <p className="nw-stats">
-      <span className="st-star">{card.stars}★</span>
+      {card.stars ? <span className="st-star">{card.stars}★</span> : null}
       <span className="st-mana">{card.gems} mana</span>
       <span className="st-atk">{card.atk} công</span>
       <span className="st-def">{card.def} thủ</span>
@@ -67,12 +67,18 @@ function StatRow({ block }: { block: NewsBlock }) {
 }
 
 /** The grid of posts with its two tabs and the open post, on the Tin tức page and in the Tin tức tab of Hộp thư (chủ game 06/11). */
-export function NewsBoard() {
+export function NewsBoard({ onReading }: { onReading?: (reading: boolean) => void } = {}) {
   const rows = useMail().filter((row) => row.kind === "news");
   const [filter, setFilter] = useState<Filter>("new");
   const [openId, setOpenId] = useState<string | null>(null);
   const shown = filter === "update" ? rows.filter((row) => row.mail.tag === "update") : rows;
   const open = rows.find((row) => row.mail.id === openId) ?? null;
+  const reading = open !== null;
+  // Báo trang cha khi đang đọc một bài để nó ẩn đầu trang và thanh tab (chủ game 19/12).
+  useEffect(() => {
+    onReading?.(reading);
+    return () => onReading?.(false);
+  }, [reading, onReading]);
   const fresh = (list: MailRow[]) => list.filter((row) => !row.read).length;
 
   const swipe = useSwipe((dir) => {

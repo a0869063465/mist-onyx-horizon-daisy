@@ -1,12 +1,14 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { trialTag } from "@/lib/owned-cards";
+import { SectionLoader } from "@/components/section-loader";
+import { useSectionPreload } from "@/lib/section-preload";
 import { AlbumPic, RarityBadge } from "@/components/collection/album-parts";
 import { CardMonsterSheet, SpellSheet } from "@/components/game/card-sheets";
 import { neighbour } from "@/lib/swipe";
 import { Glyph, SkillGlyph } from "@/components/game/monster-sheet";
 import { ReactGlyph } from "@/components/game/react-glyph";
 import { spellMaker } from "@/lib/related";
-import { FORMS, MONSTERS, SPELLS, SPELL_FORMS, WAITING_CARDS, monsterCard, spellCard, spellSrc } from "@/lib/catalog";
+import { FORMS, MONSTERS, artSrc, SPELLS, SPELL_FORMS, WAITING_CARDS, monsterCard, spellCard, spellSrc, starsOf } from "@/lib/catalog";
 import { collectionOwned, rarityOf, rarityTag } from "@/lib/collection";
 import { ENV_FILTERS, MONSTER_TYPES, passesFilter, plainName, STAR_FILTERS } from "@/lib/deck-filters";
 import { spellOfEnvs } from "@/lib/env-kinds";
@@ -24,6 +26,15 @@ type Sort = { by: "normal"; up: boolean } | { by: "rarity"; up: boolean };
 type Panel = "env" | "filter" | "sort" | null;
 /** Monsters and spells shown (at least one), monster types and stars, spell groups, rarities. */
 type VaultFilter = { monsters: boolean; spells: boolean; types: string[]; stars: number[]; kinds: SpellKindKey[]; tiers: Tier[] };
+
+/** Khung của ô lá trong kho và của bảng chi tiết lá (quái, 4 màu tốc độ phép có/không ngọc), tải trước để mở lá hiện ngay. */
+const VAULT_FRAMES = [
+  "/ui/col/bg-vault.webp",
+  "/ui/col/card-frame.webp",
+  "/ui/frame-sheet.png",
+  "/spell-frame-hand.png",
+  ...["buff", "fast", "slow", "super"].flatMap((speed) => [`/ui/spell-frame-${speed}.png`, `/ui/spell-frame-${speed}-nogem.png`]),
+];
 
 const NO_FILTER: VaultFilter = { monsters: true, spells: false, types: [], stars: [], kinds: [], tiers: [] };
 const RARITIES: Tier[] = ["N", "SR", "UR"];
@@ -90,7 +101,7 @@ export function CardVault() {
       const card = monsterCard(base.id) ?? base;
       if (!named(card.name) || !passesFilter(card.id, { envs, types: filter.types, stars: filter.stars }, plans)) continue;
       const form = forms.has(card.id);
-      rows.push({ id: card.id, kind: "monster", name: card.name, stars: card.stars, form, owned: !form && owned.has(card.id), tier: rarityOf(card.id, rates) });
+      rows.push({ id: card.id, kind: "monster", name: card.name, stars: starsOf(card), form, owned: !form && owned.has(card.id), tier: rarityOf(card.id, rates) });
     }
   }
   if (filter.spells) {
@@ -118,6 +129,17 @@ export function CardVault() {
     setSheet(next);
   };
   const shown = (filter.tiers.length ? rows.filter((row) => filter.tiers.includes(row.tier)) : rows).sort((a, b) => order(a, b, sort));
+
+  // Màn tải (chủ game 19/12): tải trước ảnh các lá thấy lúc đầu + khung bảng chi tiết, xong mới hiện kho để bấm vào lá là hiện ngay.
+  // Về từ Mua pack/Album (back0) thì ảnh đã có sẵn, không chặn.
+  const artOf = (row: Row) => (row.kind === "monster" ? artSrc(row.id, 1) : spellSrc(row.id));
+  const gate = useSectionPreload(
+    "vault",
+    () => [...VAULT_FRAMES, ...shown.slice(0, 20).map(artOf)],
+    () => [...shown.slice(20).map(artOf)],
+    back0 !== null,
+  );
+  if (!gate.ready) return <SectionLoader name="Kho bài" pct={gate.pct} />;
 
   const filterCount = filter.types.length + filter.stars.length + filter.kinds.length + filter.tiers.length;
   // Not owned: the lock; got from a pack or bought: Giám định; the default deck's and forms: nothing.

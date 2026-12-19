@@ -6,7 +6,7 @@ import { CardFace, cardText } from "@/components/game/card-face";
 import { CopyEdit } from "@/components/game/copy-text";
 import { CardFxPage } from "@/components/game/card-fx-page";
 import { FxLab } from "@/components/game/fx-lab";
-import { artSrc, FORMS, MONSTERS, monsterCard, SPELLS, spellCard, type MonsterCard, type SpellCard } from "@/lib/catalog";
+import { artSrc, FORMS, MONSTERS, monsterCard, SPELLS, spellCard, starsOf, type MonsterCard, type SpellCard } from "@/lib/catalog";
 import { defaultMonsterPicture, defaultSpellPicture, hideArt, monsterArts, spellArts, type ArtShot } from "@/lib/art-library";
 import { askDraft, attackLabel, chipDraft, MONSTER_ASKS, MONSTER_CHIPS, resetMonster, resetSpell, saveAttack, saveMonster, saveSpell as saveSpellText } from "@/lib/card-edits";
 import { ailmentHolds, defaultFxPrefs, defaultLooks, loadActivePack, loadFxPrefs, loadLooks } from "@/lib/fx-prefs";
@@ -1238,7 +1238,7 @@ function exportNumbers() {
     const live = monsterCard(base.id);
     if (!live) return [];
     const diff: Record<string, number | string | Record<string, string>> = {};
-    for (const key of keys) if (live[key] !== base[key]) diff[key] = live[key];
+    for (const key of keys) if (live[key] !== base[key]) diff[key] = live[key] ?? 0;
     if (live.name !== base.name) diff.name = live.name;
     if (live.skill !== base.skill) diff.skill = live.skill;
     if ((live.strong ?? "") !== (base.strong ?? "")) diff.strong = live.strong ?? "";
@@ -1282,7 +1282,7 @@ function CardTextTune({ onBack }: { onBack: () => void }) {
   const [note, setNote] = useState("");
   const [dump, setDump] = useState("");
   const outside = new Set(FORMS.map((card) => card.id));
-  const starOf = (card: (typeof MONSTERS)[number]) => monsterCard(card.id)?.stars ?? card.stars;
+  const starOf = (card: (typeof MONSTERS)[number]) => starsOf(monsterCard(card.id) ?? card);
   const gemOf = (card: (typeof SPELLS)[number]) => spellCard(card.id)?.gems ?? card.gems;
   const roster = [...MONSTERS, ...FORMS].sort(
     (a, b) => starOf(a) - starOf(b) || Number(outside.has(a.id)) - Number(outside.has(b.id)) || a.name.localeCompare(b.name, "vi"),

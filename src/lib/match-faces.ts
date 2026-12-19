@@ -1,4 +1,4 @@
-import { monsterCard } from "./catalog.ts";
+import { monsterCard, starsOf } from "./catalog.ts";
 import { coverOf, loadBook } from "./deck-book.ts";
 import type { DuelFace } from "./duel.ts";
 import type { NetDeck } from "./net-room.ts";
@@ -13,8 +13,8 @@ import { savedAccount } from "./account-store.ts";
 function topMonsters(monsters: string[], skip: string | null): string[] {
   const cards = monsters.filter((id) => id !== skip).map((id) => monsterCard(id)).filter((card): card is NonNullable<typeof card> => Boolean(card));
   if (!cards.length) return [];
-  const top = Math.max(...cards.map((card) => card.stars));
-  return cards.filter((card) => card.stars === top).map((card) => card.id);
+  const top = Math.max(...cards.map((card) => starsOf(card)));
+  return cards.filter((card) => starsOf(card) === top).map((card) => card.id);
 }
 
 /** The deck this match was opened with (`cards`, the saved deck): Chơi ngay makes it the deck book's active deck. */

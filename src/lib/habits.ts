@@ -1,4 +1,4 @@
-import { monsterCard } from "./catalog.ts";
+import { isToken, monsterCard, starsOf } from "./catalog.ts";
 import type { Duel, Side } from "./duel.ts";
 
 const KEY = "clash-habits";
@@ -76,8 +76,7 @@ export function watchSnap(duel: Duel): WatchSnap {
     reserve: you.reserve.length,
     field: you.field.flatMap((mon) => {
       if (!mon) return [];
-      const card = monsterCard(mon.cardId);
-      return [{ uid: mon.uid, stars: card?.stars ?? 1 }];
+      return [{ uid: mon.uid, stars: isToken(mon) ? 0 : starsOf(monsterCard(mon.cardId)) }];
     }),
     pending: kind,
     blocker: duel.hold?.blocker ?? null,

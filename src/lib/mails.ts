@@ -126,8 +126,8 @@ export const MAILS: Mail[] = [
     cover: "ky-si-bong-toi",
     kicker: "BẢN B.0.1 · BATTLE CITY · PHẦN 4/4",
     title: "Bản B.0.1, phần 4/4: Những lá cùng đợt",
-    body: "Phần cuối gom những lá ra mắt cùng thời gian với bộ Battle City nhưng không thuộc nhóm nào ở ba phần trước: năm quái thú mới với Hắc ám kỵ sĩ Gaia dẫn đầu, và bảy lá phép như Màn che phù thuỷ, Ống ma pháp, Tẩy não, Mượn xác hoàn hồn.",
-    intro: "Phần cuối gom những lá ra mắt cùng thời gian với bộ Battle City nhưng không thuộc nhóm nào ở ba phần trước: năm quái thú mới với Hắc ám kỵ sĩ Gaia dẫn đầu, và bảy lá phép như Màn che phù thuỷ, Ống ma pháp, Tẩy não, Mượn xác hoàn hồn.",
+    body: "Phần cuối gom những lá ra mắt cùng thời gian với bộ Battle City nhưng không thuộc nhóm nào ở ba phần trước: năm quái thú mới với Hắc ám kỵ sĩ Gaia dẫn đầu, và bảy lá phép như Màn che phù thuỷ, Ống ma pháp, Thay đổi trái tim, Mượn xác hoàn hồn.",
+    intro: "Phần cuối gom những lá ra mắt cùng thời gian với bộ Battle City nhưng không thuộc nhóm nào ở ba phần trước: năm quái thú mới với Hắc ám kỵ sĩ Gaia dẫn đầu, và bảy lá phép như Màn che phù thuỷ, Ống ma pháp, Thay đổi trái tim, Mượn xác hoàn hồn.",
     blocks: [
       {
         "card": "ky-si-bong-toi",
@@ -184,7 +184,7 @@ export const MAILS: Mail[] = [
             "man-che-phu-thuy",
             "ong-ma-phap",
             "guong-ky-uc",
-            "tay-nao",
+            "thay-doi-trai-tim",
             "muon-xac-hoan-hon",
             "hop-ma-thuat",
             "bi-kip-ma-thuat"
@@ -204,10 +204,10 @@ export const MAILS: Mail[] = [
         "tagline": "Tạo bản sao của một đồng minh đã hy sinh lên tay."
       },
       {
-        "card": "tay-nao",
-        "name": "Tẩy não",
+        "card": "thay-doi-trai-tim",
+        "name": "Thay đổi trái tim",
         "type": "spell",
-        "tagline": "Đưa một quái thú dưới 4 sao của đối thủ về phe bạn trong 1 lượt."
+        "tagline": "Chọn 1 quái thú đồng minh và 1 kẻ địch từ 2 sao trở xuống, cấp lại đầy đủ hành động, 2 bên có quyền tùy ý sử dụng chúng đến hết lượt."
       },
       {
         "card": "muon-xac-hoan-hon",
@@ -457,8 +457,8 @@ export const MAILS: Mail[] = [
           "cards": [
             "den-tho-cua-quy",
             "giao-keo-voi-ac-quy",
-            "giai-thoat-linh-hon",
-            "huy-diet",
+            "xieng-xich-pha-hoai",
+            "danh-cap-linh-hon",
             "huy-diet-tay-bai"
           ]
         }
@@ -470,16 +470,16 @@ export const MAILS: Mail[] = [
         "tagline": "Hy sinh một quái thú đồng minh để rút 2 lá bài."
       },
       {
-        "card": "giai-thoat-linh-hon",
-        "name": "Giải thoát linh hồn",
+        "card": "xieng-xich-pha-hoai",
+        "name": "Xiềng xích phá hoại",
         "type": "spell",
-        "tagline": "Giải thoát mọi quái thú trong mộ của cả hai bên, rồi án ngữ trên sân như một tường thành vĩnh viễn."
+        "tagline": "Giải thoát cho tất cả các quái thú đang có trong mộ của cả 2 bên, rồi án ngữ trên sân chơi như 1 tường thành vĩnh viễn."
       },
       {
-        "card": "huy-diet",
-        "name": "Huỷ diệt",
+        "card": "danh-cap-linh-hon",
+        "name": "Đánh cắp linh hồn",
         "type": "spell",
-        "tagline": "Tiêu diệt một quái thú địch bất kỳ."
+        "tagline": "Đánh cắp linh hồn của 1 kẻ địch, linh hồn có đầy đủ kỹ năng và công như quái gốc nhưng không có phòng ngự và máu bằng 1."
       },
       {
         "card": "huy-diet-tay-bai",
@@ -627,33 +627,26 @@ export const MAILS: Mail[] = [
         "tagline": "Mỗi hành động của đối thủ đều có 25% dính bẫy, và nó lập tức tấn công siêu tốc quái thú có máu thấp nhất."
       },
       {
-        "card": "mui-ten-pha-phep",
-        "name": "Mũi tên phá phép",
+        "card": "guong-cua-cac-linh-hon",
+        "name": "Gương của các linh hồn",
         "type": "spell",
-        "tagline": "Đổi điểm cuối của phép mà đối thủ đã nhắm vào bạn hoặc quái đồng minh.",
+        "tagline": "Ngự ở trên sân như tường thành, mỗi 1 quái thú xuống mộ sẽ gây cho phía còn lại 1 sát thương vào người chơi.",
         "section": {
           "title": "Phép đi cùng",
-          "sub": "Bốn lá phép hợp với hai nhóm trên: bẻ hướng phép, hút phép, đào lại quái và hồi sinh.",
+          "sub": "Ba lá phép hợp với hai nhóm trên: gương linh hồn, phá giải phép và hồi sinh.",
           "hue": "#ff4f93",
           "cards": [
-            "mui-ten-pha-phep",
-            "hap-thu-ma-phap",
-            "ke-dao-mo",
+            "guong-cua-cac-linh-hon",
+            "pha-giai-phep-thuat",
             "hoi-sinh-quai-thu"
           ]
         }
       },
       {
-        "card": "hap-thu-ma-phap",
-        "name": "Hấp thụ ma pháp",
+        "card": "pha-giai-phep-thuat",
+        "name": "Phá giải phép thuật",
         "type": "spell",
-        "tagline": "Hấp thụ lá phép đang được thi triển."
-      },
-      {
-        "card": "ke-dao-mo",
-        "name": "Kẻ đào mộ",
-        "type": "spell",
-        "tagline": "Đào lại một quái thú hoặc phép của đối thủ đã rời sân."
+        "tagline": "Giải trừ các khống chế và bất lợi trên 1 đồng minh, phá bỏ 1 tường thành, hay tạm dừng tác dụng của 1 môi trường trong 7 lượt đấu."
       },
       {
         "card": "hoi-sinh-quai-thu",

@@ -1,6 +1,6 @@
 import { isHexer } from "@/lib/fusion";
 import { MONSTER_CHIPS } from "@/lib/card-edits";
-import { FORMS, MONSTERS, SPELLS, monsterCard } from "@/lib/catalog";
+import { FORMS, MONSTERS, SPELLS, monsterCard, starsOf } from "@/lib/catalog";
 
 export type CardFx = "fire" | "spell" | "gun";
 export type SpellFx = CardFx | "bolt" | "spark" | "none";
@@ -201,7 +201,7 @@ export function skillVisual(cardId: string, index = 0): SkillLook {
 }
 
 export function cardFxMonsters() {
-  return [...MONSTERS, ...FORMS].sort((a, b) => a.stars - b.stars || a.name.localeCompare(b.name, "vi"));
+  return [...MONSTERS, ...FORMS].sort((a, b) => starsOf(a) - starsOf(b) || a.name.localeCompare(b.name, "vi"));
 }
 
 export function cardFxSpells() {

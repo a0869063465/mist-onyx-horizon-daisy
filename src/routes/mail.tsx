@@ -8,7 +8,7 @@ import { GIFT_DECKS } from "@/lib/gift-decks";
 import type { Gift, MailKind } from "@/lib/mails";
 import { useAppMode } from "@/lib/app-mode";
 import { tr, useLang } from "@/lib/i18n";
-import { cardName, useStars } from "@/lib/shop";
+import { cardName } from "@/lib/shop";
 import { playReward, playUi } from "@/lib/sfx";
 import { NewsBoard } from "@/components/news-board";
 import { stepTab, useSwipe } from "@/lib/swipe";
@@ -33,12 +33,13 @@ export const Route = createFileRoute("/mail")({
 function MailPage() {
   useLang();
   const mode = useAppMode();
-  const stars = useStars();
   const rows = useMail();
   const navigate = Route.useNavigate();
   const { tab = "mail" } = Route.useSearch();
   const [openId, setOpenId] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
+  // Đang đọc chi tiết một tin tức (NewsBoard tự giữ bảng đọc): ẩn đầu trang và thanh tab của Hộp thư.
+  const [reading, setReading] = useState(false);
   const [got, setGot] = useState<(Claimed & { id: string | null }) | null>(null);
   const unseen = unseenByKind(rows);
   const here = rows.filter((row) => row.kind === tab);
@@ -52,6 +53,7 @@ function MailPage() {
     if (key === tab) return;
     playUi("select");
     setOpenId(null);
+    setReading(false);
     setGot(null);
     void navigate({ search: { tab: key }, replace: true });
   };
@@ -76,7 +78,7 @@ function MailPage() {
   };
 
   return (
-    <main className="ml" data-tab={tab} {...swipe}>
+    <main className={`ml${open || reading ? " is-reading" : ""}`} data-tab={tab} {...swipe}>
       <i className="ml-corner is-tl" aria-hidden="true" />
       <i className="ml-corner is-tr" aria-hidden="true" />
       <i className="ml-corner is-bl" aria-hidden="true" />
@@ -87,11 +89,7 @@ function MailPage() {
             <path d="M14.5 5L7.5 12l7 7" />
           </svg>
         </Link>
-        <h1>{tr("HỘP THƯ")}</h1>
-        <span className="ml-wallet" aria-label={tr("Sao của bạn")}>
-          <i aria-hidden="true">★</i>
-          <b>{stars}</b>
-        </span>
+        <h1>{tr(info.label)}</h1>
       </header>
       <nav className="ml-tabs" role="tablist" style={{ ["--at" as string]: index }}>
         {TABS.map((one) => (
@@ -105,7 +103,7 @@ function MailPage() {
       </nav>
       {tab === "news" ? (
         <div className="ml-news">
-          <NewsBoard />
+          <NewsBoard onReading={setReading} />
         </div>
       ) : (
       <section className="ml-pane" key={tab}>

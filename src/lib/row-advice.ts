@@ -2,7 +2,7 @@
  * Hàng khuyên dùng cho từng quái (chủ game chọn 18/11, xếp lại cho 90 quái theo thang sao mới 06/12; nguồn `docs/thang-sao-moi-xep.md`): mũi tên hàng khuyên dùng toả sáng khi chọn hàng triệu hồi.
  * Quái không có trong hai danh sách thì không toả sáng (chủ game chưa chọn). Thêm quái mới: thêm id vào danh sách.
  */
-import { monsterCard } from "./catalog";
+import { monsterCard, starsOf } from "./catalog";
 import { FUSIONS, SET_FUSIONS } from "./fusion";
 
 export type AdvisedRow = "front" | "back";
@@ -125,7 +125,7 @@ function fromMaterials(cardId: string, seen: Set<string>): AdvisedRow | null {
   const recipes = [...FUSIONS.filter((row) => row.result === cardId).map((row) => row.materials as string[]), ...SET_FUSIONS.filter((row) => row.result === cardId).map((row) => row.materials)];
   const power = (id: string) => {
     const card = monsterCard(id);
-    return card ? card.stars * 1000 + card.atk + card.hp : 0;
+    return card ? starsOf(card) * 1000 + card.atk + card.hp : 0;
   };
   const mats = [...new Set(recipes.flat())].sort((a, b) => power(b) - power(a));
   for (const id of mats) {

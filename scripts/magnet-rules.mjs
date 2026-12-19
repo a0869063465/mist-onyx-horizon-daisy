@@ -170,6 +170,19 @@ test("Hoán vị từ trường: Ảo thần không bị đẩy về tay (chỉ 
   assert.ok(!bad.players[1].reserve.some((p) => p.id === RA), "Ra không về tay");
 });
 
+test("Lá về tay ngửa (chủ game 19/12): quái ngửa bị Đẩy về tay nằm ngửa trên tay tới khi rời tay; quái úp về tay vẫn úp", () => {
+  let s = board({ hand: [B], foe: [foeMon("f", X, 0), foeMon("h", X, 1, { lurk: { left: 2 } })], orb: 3 });
+  s = D.summon(s, 0, 2);
+  const up = D.answerMagnet(s, swapCode(s, "hand", "f"));
+  assert.equal(D.shownCounts(up.players[1]).get(X), 1, "quái ngửa về tay: đối thủ thấy mặt");
+  const down = D.answerMagnet(s, swapCode(s, "hand", "h"));
+  assert.ok(down.players[1].reserve.some((p) => p.id === X), "quái úp về tay");
+  assert.equal(D.shownCounts(down.players[1]).get(X) ?? 0, 0, "quái úp về tay: vẫn úp");
+  // Rời tay (bỏ khỏi tay) thì thôi ngửa.
+  const gone = { ...up, players: up.players.map((p, i) => (i === 1 ? { ...p, reserve: p.reserve.filter((c) => c.id !== X) } : p)) };
+  assert.equal(D.shownCounts(gone.players[1]).get(X) ?? 0, 0, "lá rời tay thì không còn ngửa");
+});
+
 test("Hoán vị từ trường: Alpha / Gramma rời sân thì hỏi (mỗi lần, bên chủ lá), máy tự chọn hợp lệ", () => {
   // Alpha bị Gramma Đẩy từ sân xuống mộ: Alpha rời sân, đối thủ có quái.
   let s = board({ hand: [G], mine: [{ slot: 0, mon: mon("a", A, 0) }], foe: [foeMon("f", X, 0), foeMon("e", X, 1)], orb: 3 });

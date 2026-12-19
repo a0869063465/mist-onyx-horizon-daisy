@@ -2,6 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AlbumTab } from "@/components/collection/album-shelf";
 import { CardVault } from "@/components/collection/card-vault";
+import { SectionLoader } from "@/components/section-loader";
+import { BOOKS } from "@/components/collection/album-parts";
+import { useSectionPreload } from "@/lib/section-preload";
 import { GlyphDefs } from "@/components/game/monster-sheet";
 import { ALBUM_GOTO_KEY } from "@/lib/collection";
 import { peekSheetBack, SHEET_BACK_EVENT } from "@/lib/sheet-return";
@@ -64,8 +67,21 @@ function CollectionPage() {
           {tr("Album sưu tập")}
         </button>
       </nav>
-      {booted ? tab === "vault" ? <CardVault /> : <AlbumTab /> : null}
+      {booted ? tab === "vault" ? <CardVault /> : <AlbumGate /> : <SectionLoader name="Kho bài" pct={0} />}
     </main>
     </>
   );
+}
+
+/** Album: tải trước nền, khung ô lá và bìa các cuốn sách trên kệ, rồi mới hiện kệ; ảnh trang mở sách tải nền sau (chủ game 19/12). */
+function AlbumGate() {
+  const books = [...BOOKS];
+  const gate = useSectionPreload(
+    "album",
+    () => ["/ui/col/bg-album.webp", "/ui/col/slot.webp", "/ui/col/card-frame.webp", "/ui/cover-frame.png", ...books.map((id) => `/ui/col/shelf/${id}.webp`)],
+    () => books.map((id) => `/ui/col/open/${id}.webp`),
+    peekSheetBack()?.from === "album",
+  );
+  if (!gate.ready) return <SectionLoader name="Album sưu tập" pct={gate.pct} />;
+  return <AlbumTab />;
 }

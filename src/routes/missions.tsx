@@ -1,5 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useRef, useState, type CSSProperties } from "react";
+import { SectionLoader } from "@/components/section-loader";
+import { useSectionPreload } from "@/lib/section-preload";
 import { Burst } from "@/components/shop/pack-opening";
 import { DailyCard } from "@/components/mission-card";
 import { useDaily, useWeekly, type WeeklyView } from "@/lib/daily-missions";
@@ -10,6 +12,17 @@ import { playReward, playUi } from "@/lib/sfx";
 import { stepTab, useSwipe } from "@/lib/swipe";
 
 type Tab = "daily" | "weekly";
+
+/** Mọi ảnh một tab nhiệm vụ cần: nền, tab, ba trạng thái của từng hàng (đang làm / chờ nhận / đã nhận) và ô sao. */
+function missionArts(tab: Tab): string[] {
+  const m = "/ui/mission";
+  if (tab === "daily") {
+    const at = DAILY_LIST.map((_, i) => i);
+    return [`${m}/bg-day.webp`, `${m}/q-fill.webp`, `${m}/star-glow.webp`, ...at.map((i) => `${m}/q-b${i}.webp`), ...at.map((i) => `${m}/q-g${i}.webp`), ...at.map((i) => `${m}/q-d${i}.webp`)];
+  }
+  const at = WEEKLY_LIST.map((_, i) => i);
+  return [`${m}/bg-week.webp`, `${m}/tab-week-neon.webp`, `${m}/wk-fill.webp`, `${m}/wk-star.webp`, `${m}/wk-star1.webp`, `${m}/wk-glow1.webp`, `${m}/wk-glow2.webp`, ...at.map((i) => `${m}/w-p${i}.webp`), ...at.map((i) => `${m}/w-g${i}.webp`), ...at.map((i) => `${m}/w-d${i}.webp`)];
+}
 
 export const Route = createFileRoute("/missions")({
   validateSearch: (search: Record<string, unknown>): { tab?: Tab } => (search.tab === "weekly" ? { tab: "weekly" } : {}),
@@ -29,6 +42,9 @@ function MissionsPage() {
   const daily = useDaily();
   const weekly = useWeekly();
 
+  // Màn tải (chủ game 19/12): nền + các hàng của tab đang mở tải trước (ba trạng thái mỗi hàng), tab còn lại tải nền sau.
+  const gate = useSectionPreload(`missions-${tab}`, () => missionArts(tab), () => missionArts(tab === "weekly" ? "daily" : "weekly"));
+
   const pick = (next: Tab) => {
     if (next === tab) return;
     playUi("select");
@@ -40,6 +56,8 @@ function MissionsPage() {
     if (!next) return false;
     pick(next);
   });
+
+  if (!gate.ready) return <SectionLoader name={tab === "weekly" ? "Nhiệm vụ tuần" : "Nhiệm vụ ngày"} pct={gate.pct} />;
 
   return (
     <main className="mx-page" {...swipe}>

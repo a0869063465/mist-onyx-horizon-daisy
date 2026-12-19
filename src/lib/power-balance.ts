@@ -1,5 +1,5 @@
 import { CARD_CLOCK } from "@/lib/card-clock";
-import { FORMS, MONSTERS, SPELLS } from "@/lib/catalog";
+import { FORMS, MONSTERS, SPELLS, starsOf } from "@/lib/catalog";
 import { BALANCE_BASE, type Snap } from "@/lib/power-balance-base";
 
 export type { Snap };
@@ -733,7 +733,7 @@ export function statLine(key: StatKey, from: number, to: number): LineBit[] {
 function liveSnaps(): Map<string, Snap> {
   const map = new Map<string, Snap>();
   for (const card of [...MONSTERS, ...FORMS]) {
-    map.set(card.id, { kind: "monster", name: card.name, stars: card.stars, mana: card.gems, atk: card.atk, def: card.def, mdef: card.mdef, hp: card.hp });
+    map.set(card.id, { kind: "monster", name: card.name, stars: starsOf(card), mana: card.gems, atk: card.atk, def: card.def, mdef: card.mdef, hp: card.hp });
   }
   for (const card of SPELLS) {
     map.set(card.id, { kind: "spell", name: card.name, stars: 0, mana: card.gems, atk: 0, def: 0, mdef: 0, hp: 0 });

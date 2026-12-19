@@ -1,4 +1,4 @@
-import { monsterCard } from "./catalog.ts";
+import { monsterCard, starsOf } from "./catalog.ts";
 import type { Duel, DuelFace } from "./duel.ts";
 import { ENV_KINDS } from "./env-kinds.ts";
 import { PACK } from "./shop.ts";
@@ -137,9 +137,9 @@ export function machineChampion(machine: Machine): string | null {
   let stars = -1;
   for (const id of machine.monsters) {
     const card = monsterCard(id);
-    if (card && card.stars > stars) {
+    if (card && starsOf(card) > stars) {
       best = id;
-      stars = card.stars;
+      stars = starsOf(card);
     }
   }
   return best;

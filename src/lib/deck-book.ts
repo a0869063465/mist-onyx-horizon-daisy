@@ -1,5 +1,5 @@
 import { raiseDefaultDeck, type BeastDeck } from "./deck.ts";
-import { DEFAULT_DECK, monsterCard, spellCard, STARTER_NAME } from "./catalog.ts";
+import { DEFAULT_DECK, monsterCard, spellCard, STARTER_NAME, starsOf } from "./catalog.ts";
 import { keepCopies, trialCount } from "./owned-cards.ts";
 import { TRIAL_SWAP_OVER, trialDeck, weekIndex } from "./trial-deck.ts";
 import { EVOLUTIONS } from "./strategies.ts";
@@ -147,8 +147,8 @@ export function coverOf(entry: DeckEntry): string | null {
   if (entry.coverSet && entry.cover && coverChoices(entry).includes(entry.cover)) return entry.cover;
   const cards = entry.monsters.map((id) => monsterCard(id)).filter((card): card is NonNullable<typeof card> => Boolean(card));
   if (!cards.length) return null;
-  const top = Math.max(...cards.map((card) => card.stars));
-  const pool = cards.filter((card) => card.stars === top).map((card) => card.id);
+  const top = Math.max(...cards.map((card) => starsOf(card)));
+  const pool = cards.filter((card) => starsOf(card) === top).map((card) => card.id);
   if (entry.cover && pool.includes(entry.cover)) return entry.cover;
   return pool[Math.floor(Math.random() * pool.length)] ?? null;
 }
