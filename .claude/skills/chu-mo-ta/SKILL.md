@@ -171,3 +171,6 @@ Một câu: mở bằng "Khi ..." nêu điều kiện, dấu phẩy, rồi hành
 
 ## KHÔNG viết dòng tốc độ + mana trên lá phép (chủ game 11/12)
 Khung lá cho biết đó là phép gì (theo màu viền tốc độ), ô mana cho biết số mana. Chữ lá phép KHÔNG có dòng kiểu "Phép siêu tốc 0 mana", "Ngoài giao tranh 1 mana", "Phép chậm 1 mana". Lá phép mới viết thẳng phần tác dụng, không mở bằng dòng đó, kể cả trong dòng tóm tắt và bảng chi tiết. (Game vẫn tự bỏ dòng đó nếu lỡ có: `stripSpeedHead` trong `catalog.ts`, `withoutSpeedNote` trong `card-edits.ts`; mana nằm giữa câu như "tiêu hao thêm 1 mana" thì là tác dụng, giữ.)
+
+## Tự duyệt chữ, không thêm giải thích thừa (chủ game 19/12)
+Bước duyệt chữ (dòng tóm tắt, `card-tags`, `PENDING_NOTES`) Claude TỰ DUYỆT rồi đi tiếp, không dừng chờ chủ game. Chủ game vẫn xem sau và thường chỉ nhắc một điều: ĐỪNG TỰ Ý THÊM NHỮNG GIẢI THÍCH KHÔNG CẦN THIẾT. Viết đúng ý chữ lá chủ game đã gửi, không thêm câu giải nghĩa, ví dụ hay ngoặc đơn.
