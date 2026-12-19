@@ -59,6 +59,7 @@ import { markTutorialDone } from "@/lib/tutorial-list";
 import { absorb, freshScratch, loadHabits, saveHabits, watchSnap, type Scratch } from "@/lib/habits";
 import { newMatchId, noteFinishedAi, openingDecks, warmMatchHistory, type OpeningDecks } from "@/lib/match-history";
 import { MatchMenu } from "@/components/game/match-menu";
+import { MatchNoteLayer, EndCopyIcon } from "@/components/game/match-note";
 import { setLang, tr, useLang } from "@/lib/i18n";
 import { pollRoom, pushDuel, type NetSeat } from "@/lib/net-room";
 import { pickMachine, withMachine } from "@/lib/machines";
@@ -13920,6 +13921,8 @@ function PlayPage() {
             </div>
           </div>
         ) : null}
+        {!ghost && !tutorial ? <MatchNoteLayer duel={duel} /> : null}
+        {duel.winner !== null && !ghost && !tutorial ? <EndCopyIcon duel={duel} /> : null}
         {duel.winner !== null && endStep === "scene" && scene ? (
           <EndScene win={scene.win} at={scene.at} tone={scene.tone} onDone={() => setEndStep(gain ? "missions" : "done")} />
         ) : null}
