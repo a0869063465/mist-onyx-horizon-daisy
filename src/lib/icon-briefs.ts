@@ -453,6 +453,8 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
         return ["Chọn 1 đồng minh có nhóm liên kết trên sân", "Lấy 1 lá khác trong nhóm đó từ bộ bài lên tay"]; // Claude viết 17/12, chờ duyệt
       case "kiem-phong-an-the-bai":
         return ["Xé 1 lá bài ngẫu nhiên trên tay đối thủ"]; // Claude viết 14/12, chủ game ĐÃ DUYỆT 14/12
+      case "pha-giai-phep-thuat":
+        return ["Chọn 1 mục tiêu", "Giải trừ khống chế và bất lợi trên 1 đồng minh, hoặc phá 1 tường thành của đối thủ, hoặc tạm dừng 1 môi trường của đối thủ trong 7 lượt"]; // Claude viết 19/12, tự duyệt, chờ chủ game xem
       case "huy-diet-tay-bai":
         return ["Hai bên xé hết lá trên tay", "Xáo bộ bài và rút lại đúng số lá vừa mất"]; // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
       case "hac-thuat-ma-tran":

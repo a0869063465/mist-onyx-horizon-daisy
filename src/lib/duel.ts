@@ -482,6 +482,10 @@ export type Player = {
   env?: string;
   /** Địa ngục lửa của Lời nguyền của rồng (chủ game 07/12): môi trường của bên này bị vô hiệu thêm bấy nhiêu lượt chung. */
   envMute?: number;
+  /** Phá giải phép thuật (C1e, chủ game 19/12): từng môi trường của bên này bị tạm dừng riêng bấy nhiêu lượt chung (dùng
+   *  lại thì tính lại từ đầu). `card` = lá môi trường ở `env` (kể cả GX-01), `magnet` = Từ trường, `chaos` = Vùng hỗn mang
+   *  (bộ đếm `chaos.left` đứng yên, không hiến tế thêm, không gọi Nhà ảo thuật hỗn mang). Song song với `envMute`. */
+  envHold?: Partial<Record<EnvKind, number>>;
   /** Từ trường (chủ game 14/12): môi trường tự trang bị, song song với `env`, có khi bộ bài mang vào trận có đủ Alpha, Beta,
    *  Gramma; chỉ hiện khi mộ có chiến binh nam châm. `clock` = lượt chung (`Duel.clock`) đã dùng Hút của Từ trường. */
   magnet?: { clock?: number };
@@ -1831,7 +1835,7 @@ function envForm(mon: FieldMon): string {
  * per form while the card is on the field.
  */
 function envBoost(player: Player): Player {
-  if (player.envMute) return muteEnv(player);
+  if (envPause(player, "card")) return muteEnv(player);
   const env = player.env;
   if (env !== "rung-ram" && env !== "nui" && env !== "cu-dia-may-moc") return player;
   let changed = false;
@@ -1859,9 +1863,21 @@ function envBoost(player: Player): Player {
 /** Địa ngục lửa vô hiệu môi trường đối thủ bấy nhiêu lượt chung (chủ game 07/12). Dùng lại thì tính lại từ đầu. */
 const HELLFIRE_MUTE = 4;
 
-/** Môi trường còn tác dụng: bị Địa ngục lửa vô hiệu thì như không có. */
+/** Các môi trường riêng của một bên: lá môi trường (`env`, kể cả GX-01), Từ trường, Vùng hỗn mang (Nghi thức). */
+export type EnvKind = "card" | "magnet" | "chaos";
+
+/**
+ * Số lượt chung môi trường `kind` của bên này còn bị vô hiệu/tạm dừng (0 = đang chạy): Địa ngục lửa (`envMute`) vô hiệu
+ * lá môi trường và Từ trường; Phá giải phép thuật (`envHold`) tạm dừng riêng từng môi trường. Giao diện đọc số này cho ô đếm.
+ */
+export function envPause(player: Player, kind: EnvKind): number {
+  const hold = player.envHold?.[kind] ?? 0;
+  return kind === "chaos" ? hold : Math.max(hold, player.envMute ?? 0);
+}
+
+/** Môi trường còn tác dụng: bị Địa ngục lửa vô hiệu hoặc Phá giải phép thuật tạm dừng thì như không có. */
 export function envLive(player: Player): string | undefined {
-  return player.envMute ? undefined : player.env;
+  return envPause(player, "card") ? undefined : player.env;
 }
 
 /**
@@ -1888,14 +1904,19 @@ function muteEnv(player: Player): Player {
   return changed ? { ...player, sea: false, field: field as Player["field"] } : player;
 }
 
-/** Hết mỗi lượt chung: môi trường bị vô hiệu bớt 1 lượt; về 0 thì Biển sâu ẩn lại, chỉ số môi trường cộng lại (`envBoost`). */
+/**
+ * Hết mỗi lượt chung: môi trường bị vô hiệu (`envMute`) và từng môi trường bị tạm dừng (`envHold`) bớt 1 lượt; lá môi
+ * trường hết bị vô hiệu thì Biển sâu ẩn lại, chỉ số môi trường cộng lại (`envBoost`).
+ */
 function envMuteTick(state: Duel): Duel {
   let next = state;
   for (const side of [0, 1] as Side[]) {
     const player = next.players[side];
-    if (!player.envMute) continue;
-    const left = player.envMute - 1;
-    const rest: Player = { ...player, envMute: left > 0 ? left : undefined, ...(left > 0 ? {} : { sea: player.env === "bien-sau" }) };
+    if (!player.envMute && !player.envHold) continue;
+    const left = player.envMute ? player.envMute - 1 : 0;
+    const hold = Object.fromEntries(Object.entries(player.envHold ?? {}).flatMap(([kind, n]) => (n && n > 1 ? [[kind, n - 1]] : []))) as Partial<Record<EnvKind, number>>;
+    let rest: Player = { ...player, envMute: left > 0 ? left : undefined, envHold: Object.keys(hold).length ? hold : undefined };
+    if (envPause(player, "card") && !envPause(rest, "card")) rest = { ...rest, sea: player.env === "bien-sau" };
     next = patch(next, side, rest);
   }
   return next;
@@ -11702,6 +11723,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
   if (card.id === CHANGE_CARD) return castChange(state, side, handIndex, targetUid, sourceUid, replay);
   if (card.id === SEAL_CARD) return castSeal(state, side, handIndex, replay);
   if (card.id === PURGE_CARD) return castPurge(state, side, handIndex, replay);
+  if (card.id === DESPELL_CARD) return castDespell(state, side, handIndex, targetUid, replay);
   if (!replay && card.id === "hap-thu-ma-phap" && state.pending?.kind !== "spell" && state.pending?.kind !== "lash" && !chargedWhip(state) && !slowWaiting(state) && !eatFor(state, side)) {
     return note(state, "Chỉ hấp thu được lá phép đang thi triển.");
   }
@@ -16247,7 +16269,7 @@ function chaosTick(state: Duel): Duel {
   let next = state;
   for (const side of [0, 1] as const) {
     const player = next.players[side];
-    if (!player.chaos || player.chaos.left <= 0) continue;
+    if (!player.chaos || player.chaos.left <= 0 || envPause(player, "chaos")) continue;
     const left = player.chaos.left - 1;
     next = patch(next, side, { ...player, chaos: { left } });
     if (left === 0) next = note(next, "Nghi thức hoàn tất: Nhà ảo thuật hỗn mang chờ xuống sân.", "spell");
@@ -16262,7 +16284,7 @@ function chaosCue(before: Duel, event: TraceEvent, after: Duel): Duel {
   if (!strike) return after;
   const owner = (1 - event.actor) as Side;
   const player = after.players[owner];
-  if (!player?.chaos || player.chaos.left !== 1 || player.chaos.cue) return after;
+  if (!player?.chaos || player.chaos.left !== 1 || player.chaos.cue || envPause(player, "chaos")) return after;
   void before;
   return patch(after, owner, { ...player, chaos: { ...player.chaos, cue: true } });
 }
@@ -16284,6 +16306,7 @@ function chaosPlace(state: Duel, side: Side, slot: Slot): { state: Duel; uid: st
 export function chaosSummon(state: Duel, side: Side, slot: Slot): Duel {
   const player = state.players[side];
   if (!player.chaos || player.chaos.left !== 0 || state.winner) return state;
+  if (envPause(player, "chaos")) return note(state, "Vùng hỗn mang đang bị tạm dừng.");
   if (state.pending) return note(state, "Chờ chuỗi phản ứng xong.");
   if (!chaosSlotFree(player, slot)) return note(state, "Chọn một ô trống.");
   const placed = chaosPlace(state, side, slot);
@@ -16294,7 +16317,7 @@ export function chaosSummon(state: Duel, side: Side, slot: Slot): Duel {
 /** Hiến tế thêm ở số 1 dùng được: Vùng hỗn mang đang chớp hồng và còn quái 1–3 sao để hiến. */
 export function chaosEarlyReady(state: Duel, side: Side): boolean {
   const player = state.players[side];
-  if (!player.chaos || player.chaos.left !== 1 || !player.chaos.cue || state.winner || state.pending) return false;
+  if (!player.chaos || player.chaos.left !== 1 || !player.chaos.cue || state.winner || state.pending || envPause(player, "chaos")) return false;
   return chaosOffers(state, side).length > 0;
 }
 
@@ -20114,7 +20137,7 @@ export function magnetFieldPicks(state: Duel, side: Side): number[] {
  */
 export function magnetFieldReady(state: Duel, side: Side): boolean {
   const player = state.players[side];
-  if (state.winner !== null || !magnetShown(player) || player.envMute) return false;
+  if (state.winner !== null || !magnetShown(player) || envPause(player, "magnet")) return false;
   if (state.step === "main") {
     if (state.turn !== side || state.pending || state.hold || !settled(state)) return false;
   } else if (state.step !== "respond" || !state.hold || (state.hold.priority ?? null) !== side) return false;
@@ -23557,6 +23580,120 @@ function castPurge(state: Duel, side: Side, handIndex: number, replay: boolean):
   return note(next, `${card.name}: ${lines.join(" ")}`, "spell");
 }
 
+/**
+ * Phá giải phép thuật (C1e, tên tạm, chủ game 19/12): phép ngoài giao tranh 0 mana, mỗi lần dùng chọn 1 trong 3:
+ * - giải trừ mọi khống chế và bất lợi trên 1 đồng minh (như Linh hồn bất diệt, `clearHarm`; lá đứng yên vẫn đứng yên);
+ * - phá 1 tường thành của ĐỊCH (Gương phòng hộ, Giải thoát linh hồn, Mượn xác hoàn hồn, Bào mòn sinh mệnh); lá bị phá vào
+ *   mộ chủ nó như Pháo kích (Mượn xác bị phá thì quái mượn xác chết theo, `settleBorrowWall`);
+ * - tạm dừng ĐÚNG 1 môi trường của ĐỊCH 7 lượt chung (chủ game 19/12: "mỗi lần chọn 1, vùng hỗn mang không ngoại lệ");
+ *   các môi trường khác của địch vẫn chạy (`envHold`, khác Địa ngục lửa vô hiệu cả bên); dùng lại thì tính lại từ đầu.
+ * Lá này vào mộ như lá đã dùng. Mục tiêu (`despellPicks`): uid đồng minh đang có bất lợi, "wall:mirror" / "wall:soul" /
+ * "wall:borrow" / "wall:wither", hoặc "env:card" (lá môi trường, kể cả GX-01) / "env:magnet" (Từ trường) / "env:chaos"
+ * (Vùng hỗn mang). Claude tự hiểu (CHỜ): đồng minh không có bất lợi nào không chọn được.
+ */
+export const DESPELL_CARD = "pha-giai-phep-thuat";
+export type DespellWall = "mirror" | "soul" | "borrow" | "wither";
+export const DESPELL_WALLS: DespellWall[] = ["mirror", "soul", "borrow", "wither"];
+export const DESPELL_ENVS: EnvKind[] = ["card", "magnet", "chaos"];
+
+/** Số lượt chung môi trường bị tạm dừng, đọc từ chữ lá ("trong 7 lượt"), mặc định 7. */
+export function despellMute(): number {
+  return grabNums(spellText(DESPELL_CARD), /(\d+)\s*lượt/gi)[0] ?? 7;
+}
+
+/** Tường thành của `player` đang đứng mà lá phá được. */
+export function despellWalls(player: Player): DespellWall[] {
+  return DESPELL_WALLS.filter((wall) =>
+    wall === "mirror" ? player.mirror > 0 : wall === "soul" ? Boolean(player.soulWall) : wall === "borrow" ? Boolean(player.borrowWall) : player.wither != null,
+  );
+}
+
+/** Từng môi trường của `player` đang trên sân (lá môi trường/GX-01, Từ trường đang hiện, Vùng hỗn mang), kể cả đang bị tạm dừng. */
+export function despellEnvs(player: Player): EnvKind[] {
+  return DESPELL_ENVS.filter((kind) => (kind === "card" ? Boolean(player.env) : kind === "magnet" ? magnetShown(player) : Boolean(player.chaos)));
+}
+
+/** `player` có ít nhất 1 môi trường để tạm dừng. */
+export function despellEnvOn(player: Player): boolean {
+  return despellEnvs(player).length > 0;
+}
+
+/** Tên môi trường `kind` của `player` (cho dòng thông báo). */
+function envKindName(player: Player, kind: EnvKind): string {
+  return kind === "card" ? (spellCard(player.env ?? "")?.name ?? "môi trường") : kind === "magnet" ? MAGNET_FIELD_NAME : "Vùng hỗn mang";
+}
+
+/** Đồng minh của `side` giải trừ được: còn sống trên sân mình và đang có khống chế/bất lợi gỡ được. */
+export function despellAllies(state: Duel, side: Side): string[] {
+  const player = state.players[side];
+  return heartTargets(state, side).filter((uid) => {
+    const mon = player.field.find((unit) => unit?.uid === uid);
+    return Boolean(mon && harmShift(mon));
+  });
+}
+
+/** Mọi lựa chọn đang hợp lệ: đồng minh, "wall:<loại>" của địch, "env:<loại>" của địch. Rỗng = lá chưa đủ điều kiện. */
+export function despellPicks(state: Duel, side: Side): string[] {
+  const foe = state.players[(1 - side) as Side];
+  return [...despellAllies(state, side), ...despellWalls(foe).map((wall) => `wall:${wall}`), ...despellEnvs(foe).map((kind) => `env:${kind}`)];
+}
+
+/** Dùng được lúc này: lượt chính của mình, không có đòn/chuỗi đang chờ, và có ít nhất 1 lựa chọn hợp lệ. */
+export function despellReady(state: Duel, side: Side): boolean {
+  if (state.winner !== null || state.step !== "main" || state.turn !== side || state.hold || state.pending) return false;
+  return despellPicks(state, side).length > 0;
+}
+
+function castDespell(state: Duel, side: Side, handIndex: number, pick: string | null, replay: boolean): Duel {
+  const player = state.players[side];
+  const card = spellCard(DESPELL_CARD)!;
+  if (replay) return patch(state, side, dropHandCard(player, handIndex));
+  if (state.step !== "main" || state.turn !== side || state.hold || state.pending) return note(state, `${card.name} là phép ngoài giao tranh, chỉ dùng ở lượt chính của bạn.`);
+  const picks = despellPicks(state, side);
+  if (!picks.length) return note(state, "Không có đồng minh dính bất lợi, tường thành hay môi trường của đối thủ để phá giải.");
+  if (!pick || !picks.includes(pick)) return note(state, "Chọn 1 đồng minh dính bất lợi, 1 tường thành hoặc môi trường của đối thủ.");
+  const waiting = needUpkeep(state);
+  if (waiting) return waiting;
+  const foe = (1 - side) as Side;
+  const before = player.stars;
+  const tolled = Boolean(player.tolls?.[handIndex]);
+  const bill = playBill(card.gems, tolled, player.orb, player.flask);
+  if (bill) return note(state, bill);
+  const paid = payPlayed(player, card.gems, tolled);
+  if (!paid) return note(state, `Cần ${card.gems} gem.`);
+  const dropped = dropHandCard(paid, handIndex);
+  let you: Player = { ...dropped, spent: [...(dropped.spent ?? []), card.id] };
+  // Giải trừ 1 đồng minh.
+  const ally = you.field.find((mon) => mon?.uid === pick) ?? null;
+  if (ally) {
+    you = { ...you, field: you.field.map((mon) => (mon?.uid === ally.uid ? clearHarm(mon) : mon)) as Player["field"] };
+    const next = pingStars(patch({ ...state, seq: state.seq + 1 }, side, you), side, before, you.stars);
+    return note(next, `${card.name}: ${fieldName(ally)} được giải trừ mọi khống chế và trạng thái bất lợi.`, "heal");
+  }
+  let next = pingStars(patch({ ...state, seq: state.seq + 1 }, side, you), side, before, you.stars);
+  const them = next.players[foe];
+  if (pick.startsWith("env:")) {
+    const kind = pick.slice("env:".length) as EnvKind;
+    const turns = despellMute();
+    next = patch(next, foe, { ...them, envHold: { ...(them.envHold ?? {}), [kind]: turns } });
+    return note(next, `${card.name}: ${envKindName(them, kind)} của ${sideName(foe).toLowerCase()} bị tạm dừng tác dụng ${turns} lượt.`, "spell");
+  }
+  // Phá 1 tường thành của địch: lá vào mộ chủ nó (Gương phòng hộ đã vào mộ từ lúc dùng, chỉ hạ xuống).
+  const wall = pick.slice("wall:".length) as DespellWall;
+  const wallId = wall === "mirror" ? "guong-phong-ho" : wall === "soul" ? RELEASE_CARD : wall === "borrow" ? BORROW_CARD : WITHER_CARD;
+  const grave = wall === "mirror" ? them.spent : [...(them.spent ?? []), wallId];
+  const broken: Player =
+    wall === "mirror"
+      ? { ...them, mirror: 0 }
+      : wall === "soul"
+        ? { ...them, soulWall: undefined, spent: grave }
+        : wall === "borrow"
+          ? { ...them, borrowWall: undefined, spent: grave }
+          : { ...them, wither: undefined, spent: grave };
+  next = patch(next, foe, broken);
+  return note(next, `${card.name}: phá huỷ ${spellCard(wallId)?.name ?? "lá tường thành"} của ${sideName(foe).toLowerCase()}.`, "spell");
+}
+
 /** Máy chọn phép tốn nhiều mana nhất (tạm, phần máy làm sau). */
 function aiHexPick(picks: string[]): string | null {
   return [...picks].sort((a, b) => (spellCard(b)?.gems ?? 0) - (spellCard(a)?.gems ?? 0))[0] ?? null;
@@ -24673,7 +24810,8 @@ function gateTick(state: Duel): Duel {
     if (envLive(player) !== GATE_CARD || !player.gate) continue;
     const held = new Set(player.gate.held);
     // Chủ game 12/12: phe chủ cổng có Vùng hỗn mang (Nghi thức của Phù Thuỷ Áo Đen, hoặc Gaia đang băng qua) thì quái 1 sao trên tay ở lại.
-    const chaosZone = Boolean(player.chaos) || vowGaias(player).length > 0;
+    // Vùng hỗn mang bị Phá giải phép thuật tạm dừng thì không giữ (Claude tự hiểu, CHỜ chủ game).
+    const chaosZone = (Boolean(player.chaos) && !envPause(player, "chaos")) || vowGaias(player).length > 0;
     // Từ lực (chủ game 16/12): chiến binh nam châm vừa chịu từ lực lên tay trong lượt chung vừa xong thì ở lại. gateTick chạy
     // ngay sau `stampTurn` (clock đã sang lượt mới) nên so với lượt vừa xong.
     const ended = (next.clock ?? 1) - 1;

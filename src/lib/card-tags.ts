@@ -624,6 +624,7 @@ Object.assign(TAGGED_EXTRA_SPELLS, {
 // Mức 3 các phép còn thiếu + Siêu ma đạo kiếm sĩ (17/12, chủ game bảo tự duyệt): Claude gắn màu lên chữ lá chủ game, ĐÃ DUYỆT 17/12.
 Object.assign(TAGGED_EXTRA_SPELLS, {
   "Kiếm phong ấn thẻ bài": { lines: ["{act|Xé} {place|1 lá bài} {act|ngẫu nhiên} {place|trên tay} {foe|đối thủ}."] },
+  "Phá giải phép thuật": { lines: ["{clean|Giải trừ} các {mute|khống chế} và {mute|bất lợi} trên 1 {ally|đồng minh}, {act|phá bỏ} 1 {place|tường thành} của {foe|đối thủ}, hay tạm dừng tác dụng của 1 {place|môi trường} của {foe|đối thủ} trong {turn|7 lượt}."], notes: ["Lưu ý: Mỗi lần chỉ chọn 1 mục tiêu.", "Lưu ý: Lá đứng yên không giải trừ được."] }, // Claude viết 19/12, tự duyệt
   "Hủy diệt tay bài": { lines: ["{foe|2 bên} {blood|bỏ} hết những {place|lá bài trên tay}, {act|xáo} {place|bài} và {act|rút} ra đúng số lá đó."] },
   "Ma pháp nhân đôi": {
     lines: [
