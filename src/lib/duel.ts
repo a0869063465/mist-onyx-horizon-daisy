@@ -442,6 +442,8 @@ export type Player = {
    * 1 tường (bên nào cũng được) thì mọi quái chết kéo các lá cùng tên của chủ nó (tay, sân, bộ bài) xuống mộ (`soulDrag`).
    */
   soulWall?: boolean;
+  /** Lá nào đang án ngữ ô thành (Giải thoát linh hồn hoặc Xiềng xích phá hoại, luật y hệt); trống = Giải thoát linh hồn. */
+  soulCard?: string;
   /** Mượn xác hoàn hồn (chủ game 14/12): uid quái được đưa về từ mộ; lá án ngữ ở ô thành song song với quái đó (`settleBorrowWall`). */
   borrowWall?: string;
   /**
@@ -11885,7 +11887,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     return note(state, state.hold?.rush ? "Đang có Tấn công thần tốc chờ trong chuỗi." : "Tấn công thần tốc cần 1 quái đồng minh và 1 quái địch.");
   }
   if (!replay && card.id === BORROW_CARD) return note(state, "Mượn xác hoàn hồn chỉ dùng khi 1 đồng minh vừa hy sinh.");
-  if (!replay && card.id === RELEASE_CARD && !releaseReady(state, side)) {
+  if (!replay && isReleaseCard(card.id) && !releaseReady(state, side)) {
     return note(state, "Giải thoát linh hồn chỉ dùng khi mộ đối thủ có quái thú.");
   }
   if (!replay && card.id === DUO_CARD && !duoReady(state, side)) {
@@ -12016,7 +12018,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     const done = castMind(next, side, sourceUid ?? targetUid);
     return done.step === "respond" ? keep(done) : done;
   }
-  if (card.id === RELEASE_CARD) return castRelease(next, side);
+  if (isReleaseCard(card.id)) return castRelease(next, side, card.id);
   if (card.id === "sam-set-tan-the") {
     const amount = next.players[side].stars;
     const living = next.players[foe].field.filter((mon): mon is FieldMon => Boolean(mon && mon.hp > 0));
@@ -17837,6 +17839,11 @@ export const DOOM_CARD = "huy-diet";
  * vẫn vào mộ như thường.
  */
 export const RELEASE_CARD = "giai-thoat-linh-hon";
+/** Xiềng xích phá hoại (chủ game 19/12): lá mới y hệt Giải thoát linh hồn, chỉ khác tên và hình. */
+export const RELEASE_TWIN = "xieng-xich-pha-hoai";
+export function isReleaseCard(id: string): boolean {
+  return id === RELEASE_CARD || id === RELEASE_TWIN;
+}
 
 function graveMons(player: Player): string[] {
   return (player.spent ?? []).filter((id) => Boolean(monsterCard(id)));
@@ -17847,7 +17854,8 @@ export function releaseReady(state: Duel, side: Side): boolean {
   return graveMons(state.players[(1 - side) as Side]).length > 0;
 }
 
-function castRelease(state: Duel, side: Side): Duel {
+function castRelease(state: Duel, side: Side, cardId: string = RELEASE_CARD): Duel {
+  const cardName = spellCard(cardId)?.name ?? "Giải thoát linh hồn";
   const freed = new Set([...graveMons(state.players[0]), ...graveMons(state.players[1])].map(pileKey));
   if (freed.size === 0) return note(state, "Giải thoát linh hồn: mộ không còn quái thú.", "spell");
   const hit = (id: string) => freed.has(pileKey(id));
@@ -17867,12 +17875,12 @@ function castRelease(state: Duel, side: Side): Duel {
   const walled = !players[side].soulWall;
   if (walled) {
     const spent = [...(players[side].spent ?? [])];
-    const at = spent.lastIndexOf(RELEASE_CARD);
+    const at = spent.lastIndexOf(cardId);
     if (at >= 0) spent.splice(at, 1);
-    players[side] = { ...players[side], spent, soulWall: true };
+    players[side] = { ...players[side], spent, soulWall: true, soulCard: cardId };
   }
   const names = [...freed].map((id) => monsterCard(id)?.name ?? id).join(", ");
-  const done = note({ ...next, players }, `Giải thoát linh hồn giải thoát ${names}${wiped ? `, huỷ ${wiped} lá cùng tên` : ""}.${walled ? " Giải thoát linh hồn án ngữ trên sân như tường thành." : ""}`, "spell");
+  const done = note({ ...next, players }, `${cardName} giải thoát ${names}${wiped ? `, huỷ ${wiped} lá cùng tên` : ""}.${walled ? ` ${cardName} án ngữ trên sân như tường thành.` : ""}`, "spell");
   return done.step === "respond" ? keep(done) : done;
 }
 
@@ -20037,10 +20045,10 @@ function castWind(state: Duel, side: Side, mon: FieldMon, targetUid: string | nu
     home = { ...owner, field, monsterDeck: shuffle([...owner.monsterDeck, ...kept]) };
     gone = target.lurk ? "quái thú ẩn mình" : fieldName(target);
   } else {
-    const cardId = wall === "wall" ? "guong-phong-ho" : wall === "borrow" ? BORROW_CARD : wall === "wither" ? WITHER_CARD : RELEASE_CARD;
+    const cardId = wall === "wall" ? "guong-phong-ho" : wall === "borrow" ? BORROW_CARD : wall === "wither" ? WITHER_CARD : owner.soulCard ?? RELEASE_CARD;
     const tax = owner.spellTax ?? [];
     const pairs = shuffle([...owner.spellDeck.map((id, index) => ({ id, tax: Boolean(tax[index]) })), { id: cardId, tax: false }]);
-    home = { ...owner, spellDeck: pairs.map((row) => row.id), spellTax: pairs.map((row) => row.tax), ...(wall === "wall" ? { mirror: 0 } : wall === "borrow" ? { borrowWall: undefined } : wall === "wither" ? { wither: undefined } : { soulWall: undefined }) };
+    home = { ...owner, spellDeck: pairs.map((row) => row.id), spellTax: pairs.map((row) => row.tax), ...(wall === "wall" ? { mirror: 0 } : wall === "borrow" ? { borrowWall: undefined } : wall === "wither" ? { wither: undefined } : { soulWall: undefined, soulCard: undefined }) };
     gone = spellCard(cardId)?.name ?? "lá tường thành";
   }
   home = { ...home, order: mixOrder(home.monsterDeck.length, home.spellDeck.length) };
@@ -20153,7 +20161,7 @@ function castCatapult(state: Duel, side: Side, mon: FieldMon, targetUid: string 
   // Bắn vào Giải thoát linh hồn (chủ game 08/12): tường vỡ trước, hiệu ứng hết rồi đạn mới chết, nên đạn chỉ kéo lá cùng tên
   // khi bên kia còn tường. Lá bị phá vào mộ chủ nó.
   const base = shell.soul
-    ? { ...state, players: state.players.map((p, i) => (i === foe ? { ...p, soulWall: undefined, spent: [...(p.spent ?? []), RELEASE_CARD] } : p)) as [Player, Player] }
+    ? { ...state, players: state.players.map((p, i) => (i === foe ? { ...p, soulWall: undefined, soulCard: undefined, spent: [...(p.spent ?? []), p.soulCard ?? RELEASE_CARD] } : p)) as [Player, Player] }
     : shell.borrow
       ? { ...state, players: state.players.map((p, i) => (i === foe ? { ...p, borrowWall: undefined, spent: [...(p.spent ?? []), BORROW_CARD] } : p)) as [Player, Player] }
       : state;

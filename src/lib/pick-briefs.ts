@@ -66,6 +66,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "guong-ky-uc": ["{act|Tạo bản sao} {ally|1 đồng minh đã hy sinh}"],
   // Tường thành 08/12: dòng thứ 2 chủ game đã duyệt.
   "giai-thoat-linh-hon": ["{act|Xoá} mọi quái thú trong mộ của cả 2 bên và {act|huỷ} bản sao cùng tên", "Án ngữ như tường thành: quái hy sinh về sau kéo bản sao cùng tên xuống mộ"],
+  "xieng-xich-pha-hoai": ["{act|Xoá} mọi quái thú trong mộ của cả 2 bên và {act|huỷ} bản sao cùng tên", "Án ngữ như tường thành: quái hy sinh về sau kéo bản sao cùng tên xuống mộ"],
   "kinh-van-hoa": ["{act|Tạo bản sao} {ally|1 quái thú đồng minh} với {sheet-hp|1 máu}, hoặc {act|rút} 1 lá Harpie Lady"],
   "giap-va-vuot": ["{act|Huỷ} đòn đánh thường nhắm vào 1 quái thú, {act|tăng} {sheet-def|1 thủ} và {act|cho} nó {act|trả đòn} phép ngay"],
   "me-hoac": ["{act|Kích động} {foe|1 quái thú địch} {act|tấn công} 1 {ally|quái thú đồng minh}"],

@@ -201,6 +201,11 @@ TAGGED_SKILLS["Tiểu quỷ có sừng"] = {
   },
 };
 Object.assign(TAGGED_SPELLS, {
+  "Xiềng xích phá hoại": {
+    lines: [
+      "{act|Giải thoát} cho tất cả {mon|quái thú} đang có trong {place|mộ} của {turn|cả 2 bên}, {blood|huỷ} tất cả bản sao cùng tên ra khỏi {place|tay} và {place|bộ bài}, đồng thời {blood|xoá} chúng khỏi danh sách quái có thể tương tác từ {place|mộ}.",
+    ],
+  },
   "Giải thoát linh hồn": {
     lines: [
       "{act|Giải thoát} cho tất cả {mon|quái thú} đang có trong {place|mộ} của {turn|cả 2 bên}, {blood|huỷ} tất cả bản sao cùng tên ra khỏi {place|tay} và {place|bộ bài}, đồng thời {blood|xoá} chúng khỏi danh sách quái có thể tương tác từ {place|mộ}.",
