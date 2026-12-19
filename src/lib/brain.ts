@@ -437,10 +437,13 @@ function legendWorth(mon: FieldMon): number {
 function monValue(mon: FieldMon, allies: Array<FieldMon | null>): number {
   const s = visibleStats(mon, allies);
   const card = monsterCard(mon.cardId);
-  const stars = card?.stars ?? 1;
+  // Linh hồn bị đánh cắp (Đánh cắp linh hồn) là quái 1 sao.
+  const stars = mon.wraith ? 1 : card?.stars ?? 1;
   let v = 3 + stars * 1.4 + Math.max(0, s.atk) * 1.3 + Math.max(0, mon.hp) * 1.05 + Math.max(0, s.def) * 0.9 + Math.max(0, s.mdef) * 0.6;
   if (mon.stun > 0) v -= 1.5 + s.atk * 0.4;
   if ((mon.chain ?? 0) > 0) v -= 1 + s.atk * 0.3;
+  // Quái gốc bị Đánh cắp linh hồn: bị trói chân (không đánh, không chặn) tới khi linh hồn trở về.
+  if (mon.reft) v -= 1 + s.atk * 0.3;
   if (mon.copy) v *= 0.8;
   // Ảo thần (Ra, Obelisk, Osiris): miễn phép sát thương, trục xuất, vô hiệu và tự dọn bất lợi, nên đáng hơn chỉ số trên lá
   // (đủ để máy chịu hiến 4 quái yếu triệu hồi thần).
@@ -453,9 +456,9 @@ function monValue(mon: FieldMon, allies: Array<FieldMon | null>): number {
 
 /** The damage the side can bring on the other player next turn, after the other side's untapped blockers. */
 function threat(state: Duel, side: Side): number {
-  const hitters = live(state.players[side].field).filter((mon) => mon.stun === 0 && (mon.chain ?? 0) === 0 && mon.cardId !== "hoa-an-thit-nguoi");
+  const hitters = live(state.players[side].field).filter((mon) => mon.stun === 0 && (mon.chain ?? 0) === 0 && !mon.reft && mon.cardId !== "hoa-an-thit-nguoi");
   const atk = hitters.map((mon) => Math.max(0, visibleStats(mon, state.players[side].field).atk)).sort((a, b) => b - a);
-  const walls = live(state.players[(1 - side) as Side].field).filter((mon) => !mon.noBlock && mon.stun === 0).length;
+  const walls = live(state.players[(1 - side) as Side].field).filter((mon) => !mon.noBlock && mon.stun === 0 && !mon.reft).length;
   return atk.slice(walls).reduce((sum, n) => sum + n, 0);
 }
 
