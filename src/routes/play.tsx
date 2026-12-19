@@ -9528,7 +9528,7 @@ function PlayPage() {
   };
   const fuseAt = (show: FuseShow) => (slot: Slot) => (show.field ? fuseField(duel, show.field.uids, slot) : show.set ? fuseSet(duel, show.index, show.resultId, slot) : fuse(duel, show.index, show.uid, slot));
   /** Ô đầu tiên của hàng mà luật nhận dung hợp: kéo từ tay thì lá rời tay; dung hợp trên sân không đổi tay nên so `players`. */
-  const fuseRowSlot = (show: FuseShow, row: SummonRow): Slot | null => (show.field ? ROW_SLOTS[row].find((slot) => fuseAt(show)(slot).players !== duel.players) ?? null : rowSlot(row, fuseAt(show)));
+  const fuseRowSlot = (show: FuseShow, row: SummonRow): Slot | null => (show.field ? [...ROW_SLOTS[row]].sort((x, y) => Number(y === you.field.findIndex((unit) => unit?.uid === show.field!.uids[0])) - Number(x === you.field.findIndex((unit) => unit?.uid === show.field!.uids[0]))).find((slot) => fuseAt(show)(slot).players !== duel.players) ?? null : rowSlot(row, fuseAt(show)));
   const cost = (next: Duel) => Math.max(0, you.orb - next.players[viewer].orb);
   function startFuse(index: number, opt: FuseOpt) {
     const held = you.reserve[index];
