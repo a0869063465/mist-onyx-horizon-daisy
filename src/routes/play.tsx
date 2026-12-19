@@ -2984,6 +2984,8 @@ function PlayPage() {
   const burnSeen = useRef<{ mid: string | null; id: number }>({ mid: null, id: 0 });
   const handRects = useRef<Record<string, BurnRect>>({});
   const burnPrev = useRef<Duel | null>(null);
+  // Chỗ lá úp đầu dải tay đối thủ ở lần vẽ trước: tay đối thủ bị bỏ sạch (Bào mòn sinh mệnh) thì dải đã biến mất lúc đo.
+  const foeBackRect = useRef<BurnRect | null>(null);
   const flightId = useRef(0);
   const flightDone = (id: number) => setFlights((list) => list.filter((flight) => flight.id !== id));
   // Số lá còn trong xấp / trên tay: ẩn, chỉ hiện khi bấm (chủ game 30/10). Địch: bấm xấp hoặc khay tay bật/tắt; xấp mình: nhấp
@@ -4100,7 +4102,8 @@ function PlayPage() {
         }
       } else {
         const back = document.querySelector<HTMLElement>(".foe-fan img");
-        const box = back?.getBoundingClientRect();
+        const live = back?.getBoundingClientRect();
+        const box = live && live.width > 0 ? live : foeBackRect.current;
         if (box && box.width > 0) {
           place = { left: box.left, top: box.top, width: box.width, height: box.height };
           // Mọi lá bị bỏ khỏi tay đối thủ đều lật mặt để biết bỏ lá gì (chủ game 18/12).
@@ -4128,6 +4131,8 @@ function PlayPage() {
       if (box && key && box.width > 0) rects[key] = { left: box.left, top: box.top, width: box.width, height: box.height };
     });
     handRects.current = rects;
+    const foeBack = document.querySelector<HTMLElement>(".foe-fan img")?.getBoundingClientRect();
+    if (foeBack && foeBack.width > 0) foeBackRect.current = { left: foeBack.left, top: foeBack.top, width: foeBack.width, height: foeBack.height };
     burnPrev.current = duel;
   });
 
