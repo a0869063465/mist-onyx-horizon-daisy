@@ -204,6 +204,10 @@ import {
   sealReady,
   PURGE_CARD,
   purgeReady,
+  DESPELL_CARD,
+  despellReady,
+  despellPicks,
+  envPause,
   shownCounts,
   PRISM_DRAW,
   prismPicks,
@@ -1389,7 +1393,7 @@ function springLive(duel: Duel, viewer: Side, id?: string) {
 }
 const QUIET_SPELLS = new Set(["soi-xich-dia-nguc", "vong-nguyen-rua-ac-ma", "sung-loi-pha"]);
 const REFLECT_SPELLS = new Set(["guong-phong-ho", "la-chan-phan-don", "phan-nguyen"]);
-const DISPEL_SPELLS = new Set(["giai-thoat-linh-hon", "hap-thu-ma-phap", "mua-ma-thuat", "vong-xoay-bao-ho", "thu-hoi-quai-thu", WILE_CARDS.gust, FREE_WILE_CARDS.gust]);
+const DISPEL_SPELLS = new Set([DESPELL_CARD, "giai-thoat-linh-hon", "hap-thu-ma-phap", "mua-ma-thuat", "vong-xoay-bao-ho", "thu-hoi-quai-thu", WILE_CARDS.gust, FREE_WILE_CARDS.gust]);
 const BIND_SPELLS = new Set(["soi-xich-dia-nguc", "thanh-guom-anh-sang", "ngan-chan-phong-ngu", "vong-nguyen-rua-ac-ma"]);
 
 function spentSpell(prev: Duel, next: Duel) {
@@ -1757,6 +1761,8 @@ function slowUsable(id: string, duel: Duel, viewer: Side) {
   if (id === SEAL_CARD) return sealReady(duel, viewer);
   // Hủy diệt tay bài (chủ game 17/12): phép ngoài giao tranh, lượt chính, cần ít nhất 1 bên còn lá để xé.
   if (id === PURGE_CARD) return purgeReady(duel, viewer);
+  // Phá giải phép thuật (C1e): chưa có mục tiêu hợp lệ thì kéo không hiện mục tiêu, không chọn được.
+  if (id === DESPELL_CARD) return despellReady(duel, viewer);
   // Hắc thuật ma trận (chủ game 08/12): phép ngoài giao tranh, chỉ lượt chính của mình, không chuỗi.
   if (id === HEX_CARD) return duel.step === "main" && duel.turn === viewer && !duel.hold && !duel.pending && !duel.hexAsk;
   // Ma thuật đa chiều Lần 1 (chủ game 14/12): phép ngoài giao tranh, chỉ lượt chính, cần bộ bài còn phù thuỷ.
@@ -6446,6 +6452,15 @@ function PlayPage() {
       apply(castSpell(duel, index, null));
       return;
     }
+    if (id === DESPELL_CARD) {
+      if (!despellReady(duel, viewer)) {
+        holdNotice(duel.step === "main" && duel.turn === viewer && !duel.hold && !duel.pending ? "Chưa có đồng minh dính bất lợi, tường thành hay môi trường của đối thủ để phá giải." : "Phá giải phép thuật là phép ngoài giao tranh, chỉ dùng ở lượt chính của bạn.");
+        return;
+      }
+      setAim({ kind: "spell", index, spellId: DESPELL_CARD });
+      holdNotice("Chọn 1 đồng minh, tường thành hoặc môi trường của đối thủ.");
+      return;
+    }
     if (id === PURGE_CARD) {
       if (!purgeReady(duel, viewer)) {
         holdNotice(duel.step === "main" && duel.turn === viewer && !duel.hold && !duel.pending ? "Cả hai bên không có lá nào trên tay để xé." : "Hủy diệt tay bài là phép ngoài giao tranh, chỉ dùng ở lượt chính của bạn.");
@@ -7425,6 +7440,11 @@ function PlayPage() {
       }
       return keys;
     }
+    if (id === DESPELL_CARD) {
+      const picks = despellPicks(duel, viewer);
+      each(viewer, (mon) => picks.includes(mon.uid));
+      return keys;
+    }
     if (id === SCENT_CARD) {
       const picks = scentPicks(duel, viewer);
       each(foeSide, (mon) => picks.includes(mon.uid));
@@ -7475,7 +7495,7 @@ function PlayPage() {
   /** The spell being aimed now (dragged, or picked with Use), if it takes a target. */
   function spellAim(): { id: string; index: number; from?: string } | null {
     if (drag?.kind === "spell") return spellAimOf(drag.spellId) ? { id: drag.spellId, index: drag.index } : null;
-    if (aim?.kind === "spell" && (spellAimOf(aim.spellId) || aim.spellId === "phan-nguyen" || aim.spellId === SPIRIT_CARD || aim.spellId === HEX_ATK_CARD || aim.spellId === "hop-ma-thuat" || aim.spellId === DUO_CARD || aim.spellId === RUSH_CARD || wileOf(aim.spellId) === "gust" || wileOf(aim.spellId) === "charm")) return { id: aim.spellId, index: aim.index, from: aim.from };
+    if (aim?.kind === "spell" && (spellAimOf(aim.spellId) || aim.spellId === "phan-nguyen" || aim.spellId === SPIRIT_CARD || aim.spellId === HEX_ATK_CARD || aim.spellId === "hop-ma-thuat" || aim.spellId === DESPELL_CARD || aim.spellId === DUO_CARD || aim.spellId === RUSH_CARD || wileOf(aim.spellId) === "gust" || wileOf(aim.spellId) === "charm")) return { id: aim.spellId, index: aim.index, from: aim.from };
     return null;
   }
 
@@ -7978,7 +7998,7 @@ function PlayPage() {
         startRush(payload.index);
         return;
       }
-      if (isWileCard(payload.spellId) || isDragonCard(payload.spellId) || payload.spellId === REVIVE_CARD || payload.spellId === PRISM_CARD || payload.spellId === MEMORY_CARD || payload.spellId === PHOENIX_CARD || payload.spellId === EYE_CARD || payload.spellId === HEX_CARD || payload.spellId === TRADE_CARD || payload.spellId === SEAL_CARD || payload.spellId === PURGE_CARD || payload.spellId === TWIN_CARD || payload.spellId === VEIL_CARD || payload.spellId === WITHER_CARD || payload.spellId === ALTAR_CARD || payload.spellId === MULTI_CARD || payload.spellId === MULTI_WORN) {
+      if (isWileCard(payload.spellId) || isDragonCard(payload.spellId) || payload.spellId === REVIVE_CARD || payload.spellId === PRISM_CARD || payload.spellId === MEMORY_CARD || payload.spellId === PHOENIX_CARD || payload.spellId === EYE_CARD || payload.spellId === HEX_CARD || payload.spellId === TRADE_CARD || payload.spellId === SEAL_CARD || payload.spellId === PURGE_CARD || payload.spellId === DESPELL_CARD || payload.spellId === TWIN_CARD || payload.spellId === VEIL_CARD || payload.spellId === WITHER_CARD || payload.spellId === ALTAR_CARD || payload.spellId === MULTI_CARD || payload.spellId === MULTI_WORN) {
         if (hit?.closest(".hand")) return;
         startWileSpell(payload.index);
         return;
@@ -8671,7 +8691,7 @@ function PlayPage() {
                               startScent(index);
                               return;
                             }
-                                                  if (isWileCard(id) || isDragonCard(id) || id === REVIVE_CARD || id === PRISM_CARD || id === MEMORY_CARD || id === PHOENIX_CARD || id === EYE_CARD || id === HEX_CARD || id === TRADE_CARD || id === SEAL_CARD || id === PURGE_CARD || id === TWIN_CARD || id === VEIL_CARD || id === WITHER_CARD || id === ALTAR_CARD || id === MULTI_CARD || id === MULTI_WORN) {
+                                                  if (isWileCard(id) || isDragonCard(id) || id === REVIVE_CARD || id === PRISM_CARD || id === MEMORY_CARD || id === PHOENIX_CARD || id === EYE_CARD || id === HEX_CARD || id === TRADE_CARD || id === SEAL_CARD || id === PURGE_CARD || id === DESPELL_CARD || id === TWIN_CARD || id === VEIL_CARD || id === WITHER_CARD || id === ALTAR_CARD || id === MULTI_CARD || id === MULTI_WORN) {
                               startWileSpell(index);
                               return;
                             }
@@ -8810,6 +8830,24 @@ function PlayPage() {
         },
       }));
     return rows.length ? { rows, box: plan.box } : null;
+  }
+
+  /** Phá giải phép thuật (C1e) đang chọn: mục tiêu là đồng minh, tường thành hoặc môi trường của đối thủ. */
+  function despelling(): boolean {
+    return Boolean(duel && aim?.kind === "spell" && aim.spellId === DESPELL_CARD);
+  }
+  /** `pick` ("wall:<loại>" / "env:<loại>") của đối thủ chọn được lúc này (sáng hồng, bấm là dùng). */
+  function despellLit(pick: string): boolean {
+    return despelling() && Boolean(duel) && despellPicks(duel!, viewer).includes(pick);
+  }
+  /** Bấm lá tường thành/môi trường của đối thủ lúc đang chọn Phá giải phép thuật: dùng luôn. Trả true nếu đã xử lý. */
+  function despellTap(pick: string): boolean {
+    if (!duel || aim?.kind !== "spell" || aim.spellId !== DESPELL_CARD) return false;
+    if (!despellPicks(duel, viewer).includes(pick)) return false;
+    apply(castSpell(duel, aim.index, pick));
+    setAim(null);
+    holdNotice("");
+    return true;
   }
 
   /** Nổi gió của Thần gió đang chọn mục tiêu (quái địch hoặc lá tường thành), 1 bước (chủ game 08/12). */
@@ -8980,6 +9018,13 @@ function PlayPage() {
           setPickGuide(null);
         }
         return;
+      }
+      return;
+    }
+    if (aim?.kind === "spell" && aim.spellId === DESPELL_CARD) {
+      if (side === viewer && despellPicks(duel, viewer).includes(mon.uid)) {
+        apply(castSpell(duel, aim.index, mon.uid));
+        setAim(null);
       }
       return;
     }
@@ -11257,15 +11302,18 @@ function PlayPage() {
             <button
               key={key}
               type="button"
-              className="env-card"
+              className={`env-card${key === "foe-env" && despellLit("env:card") ? " is-shell" : ""}`}
               style={{ left: `${spot.x}%`, top: `${spot.y}%`, width: `${spot.width}%`, height: `${spot.height}%` }}
-              onClick={() => setInspect({ pile: "env", id })}
+              onClick={() => {
+                if (key === "foe-env" && despellTap("env:card")) return;
+                setInspect({ pile: "env", id });
+              }}
             >
               <img src={spellSrc(id)} alt="" draggable={false} />
               <span style={{ fontSize: `calc(${spot.size} * var(--cqmin))` }}>{card.name}</span>
-              {(key === "you-env" ? you : foe).envMute ? (
-                // Địa ngục lửa (chủ game 07/12): môi trường bị vô hiệu hiện icon skill + số lượt còn lại, như ô đếm trên quái.
-                <CountBadge icon="fire-ring" parts={[{ text: String((key === "you-env" ? you : foe).envMute), tone: "red" }]} style={{ left: "50%", top: "50%", fontSize: `calc(${spot.size} * 1.5 * var(--cqmin))` }} />
+              {envPause(key === "you-env" ? you : foe, "card") ? (
+                // Địa ngục lửa (chủ game 07/12) hoặc Phá giải phép thuật: môi trường bị vô hiệu/tạm dừng hiện icon + số lượt còn lại, như ô đếm trên quái.
+                <CountBadge icon="fire-ring" parts={[{ text: String(envPause(key === "you-env" ? you : foe, "card")), tone: "red" }]} style={{ left: "50%", top: "50%", fontSize: `calc(${spot.size} * 1.5 * var(--cqmin))` }} />
               ) : null}
               {id === GATE_CARD && (key === "you-env" ? you : foe).gate ? <b className="env-count" aria-label={tr("Số lần khoá còn lại")}>{(key === "you-env" ? you : foe).gate?.left}/{GATE_LOCKS}</b> : null}
             </button>
@@ -11280,9 +11328,10 @@ function PlayPage() {
             <button
               key={`mag-${side}`}
               type="button"
-              className={`env-card is-magnet${ready ? " is-ready" : ""}${mine && combo.field ? " is-combo" : ""}`}
+              className={`env-card is-magnet${ready ? " is-ready" : ""}${mine && combo.field ? " is-combo" : ""}${!mine && despellLit("env:magnet") ? " is-shell" : ""}`}
               style={{ left: `${spot.x - spot.width * 1.06}%`, top: `${spot.y}%`, width: `${spot.width}%`, height: `${spot.height}%` }}
               onClick={() => {
+                if (!mine && despellTap("env:magnet")) return;
                 if (ready) {
                   const picks = magnetFieldPicks(duel, side);
                   if (picks.length <= 1) apply(useMagnetField(duel, side, picks[0] ?? null));
@@ -11292,7 +11341,7 @@ function PlayPage() {
             >
               <img src={artSrc(MAG_ALPHA)} alt="" draggable={false} />
               <span style={{ fontSize: `calc(${spot.size} * var(--cqmin))` }}>{MAGNET_FIELD_NAME}</span>
-              {owner.envMute ? <CountBadge icon="fire-ring" parts={[{ text: String(owner.envMute), tone: "red" }]} style={{ left: "50%", top: "50%", fontSize: `calc(${spot.size} * 1.5 * var(--cqmin))` }} /> : null}
+              {envPause(owner, "magnet") ? <CountBadge icon="fire-ring" parts={[{ text: String(envPause(owner, "magnet")), tone: "red" }]} style={{ left: "50%", top: "50%", fontSize: `calc(${spot.size} * 1.5 * var(--cqmin))` }} /> : null}
             </button>
           );
         })}
@@ -11334,9 +11383,10 @@ function PlayPage() {
             <button
               key={`wall-${side}-${wall.id}`}
               type="button"
-              className={`wall-card${side === otherSide && ((shelling() && aim?.kind === "skill" && !aim.also) || (winding() && duel && duel.players[otherSide].mirror > 0)) ? " is-shell" : ""}`}
+              className={`wall-card${side === otherSide && ((shelling() && aim?.kind === "skill" && !aim.also) || (winding() && duel && duel.players[otherSide].mirror > 0) || (wall.id === "guong-phong-ho" && despellLit("wall:mirror"))) ? " is-shell" : ""}`}
               style={{ left: `${wall.x}%`, top: `${wall.y}%`, width: `${wall.w}%`, height: `${wall.h}%` }}
               onClick={() => {
+                if (side === otherSide && wall.id === "guong-phong-ho" && despellTap("wall:mirror")) return;
                 // Pháo kích chọn lá tường thành của đối thủ làm mục tiêu.
                 if (side === otherSide && shelling() && aim?.kind === "skill" && !aim.also) {
                   shellTap("wall", otherSide);
@@ -11362,13 +11412,18 @@ function PlayPage() {
             <button
               key={`chaos-${side}`}
               type="button"
-              className={`wall-card is-chaos${zone.cue && side === viewer ? " is-cue" : ""}`}
+              className={`wall-card is-chaos${zone.cue && side === viewer ? " is-cue" : ""}${side === otherSide && despellLit("env:chaos") ? " is-shell" : ""}`}
               style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.w}%`, height: `${zone.h}%` }}
-              onClick={() => (zone.cue && side === viewer ? setChaosEarlyAsk({ step: "offer" }) : holdNotice(tr("Nghi thức hiến tế bóng tối đang diễn ra")))}
+              onClick={() => {
+                if (side === otherSide && despellTap("env:chaos")) return;
+                if (zone.cue && side === viewer) setChaosEarlyAsk({ step: "offer" });
+                else holdNotice(tr("Nghi thức hiến tế bóng tối đang diễn ra"));
+              }}
               aria-label={`${tr("Vùng hỗn mang")}: ${zone.left}`}
             >
               <img src="/ui/fuse-swirl.webp" alt="" draggable={false} />
               <b className={zone.left === 1 ? "is-last" : ""}>{zone.left}</b>
+              {envPause(duel.players[side], "chaos") ? <CountBadge icon="fire-ring" parts={[{ text: String(envPause(duel.players[side], "chaos")), tone: "red" }]} style={{ left: "50%", top: "50%", fontSize: `calc(${(side === viewer ? board.wall : board.wallFoe).size} * 1.5 * var(--cqmin))` }} /> : null}
             </button>,
           ] : [];
         })}
@@ -11394,9 +11449,10 @@ function PlayPage() {
             <button
               key={`soul-${side}`}
               type="button"
-              className={`wall-card is-soul${side === otherSide && ((shelling() && aim?.kind === "skill" && !aim.also) || winding()) ? " is-shell" : ""}`}
+              className={`wall-card is-soul${side === otherSide && ((shelling() && aim?.kind === "skill" && !aim.also) || winding() || despellLit("wall:soul")) ? " is-shell" : ""}`}
               style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.w}%`, height: `${zone.h}%` }}
               onClick={() => {
+                if (side === otherSide && despellTap("wall:soul")) return;
                 // Pháo kích chọn Giải thoát linh hồn đang án ngữ của đối thủ làm mục tiêu.
                 if (side === otherSide && shelling() && aim?.kind === "skill" && !aim.also) {
                   shellTap("soul", otherSide);
@@ -11421,9 +11477,10 @@ function PlayPage() {
             <button
               key={`borrow-${side}`}
               type="button"
-              className={`wall-card is-soul${side === otherSide && ((shelling() && aim?.kind === "skill" && !aim.also) || winding()) ? " is-shell" : ""}`}
+              className={`wall-card is-soul${side === otherSide && ((shelling() && aim?.kind === "skill" && !aim.also) || winding() || despellLit("wall:borrow")) ? " is-shell" : ""}`}
               style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.w}%`, height: `${zone.h}%` }}
               onClick={() => {
+                if (side === otherSide && despellTap("wall:borrow")) return;
                 // Pháo kích chọn Mượn xác hoàn hồn đang án ngữ của đối thủ làm mục tiêu.
                 if (side === otherSide && shelling() && aim?.kind === "skill" && !aim.also) {
                   shellTap("borrow", otherSide);
@@ -11448,9 +11505,10 @@ function PlayPage() {
             <button
               key={`wither-${side}`}
               type="button"
-              className={`wall-card is-wither${side === otherSide && ((shelling() && aim?.kind === "skill" && !aim.also) || winding()) ? " is-shell" : ""}`}
+              className={`wall-card is-wither${side === otherSide && ((shelling() && aim?.kind === "skill" && !aim.also) || winding() || despellLit("wall:wither")) ? " is-shell" : ""}`}
               style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.w}%`, height: `${zone.h}%` }}
               onClick={() => {
+                if (side === otherSide && despellTap("wall:wither")) return;
                 // Pháo kích phá, Nổi gió thổi Bào mòn sinh mệnh của đối thủ như các lá tường thành khác.
                 if (side === otherSide && shelling() && aim?.kind === "skill" && !aim.also) {
                   shellTap("wither", otherSide);
@@ -12821,7 +12879,7 @@ function PlayPage() {
             </svg>
           </button>
         ) : null}
-        {mine && !stage && duel.winner === null && duel.step === "main" && !duel.pending && (chaosLand || you.chaos?.left === 0) && !chaosAsk && !chaosEarlyAsk ? (() => {
+        {mine && !stage && duel.winner === null && duel.step === "main" && !duel.pending && (chaosLand || (you.chaos?.left === 0 && !envPause(you, "chaos"))) && !chaosAsk && !chaosEarlyAsk ? (() => {
           const early = chaosLand?.early;
           const play = (slot: Slot) => (early ? chaosEarly(duel, viewer, early.offer, slot, early.target) : chaosSummon(duel, viewer, slot));
           const free = (row: SummonRow): Slot | null => ROW_SLOTS[row].find((slot) => play(slot) !== duel && (play(slot).players[viewer].field[slot]?.cardId === CHAOS_MAGE)) ?? null;
@@ -13653,7 +13711,7 @@ function PlayPage() {
                             startRush(index);
                             return;
                           }
-                                              if (isWileCard(shownSpell.id) || isDragonCard(shownSpell.id) || shownSpell.id === REVIVE_CARD || shownSpell.id === PRISM_CARD || shownSpell.id === MEMORY_CARD || shownSpell.id === PHOENIX_CARD || shownSpell.id === EYE_CARD || shownSpell.id === HEX_CARD || shownSpell.id === TRADE_CARD || shownSpell.id === SEAL_CARD || shownSpell.id === PURGE_CARD || shownSpell.id === PURGE_CARD || shownSpell.id === TWIN_CARD || shownSpell.id === VEIL_CARD || shownSpell.id === WITHER_CARD || shownSpell.id === ALTAR_CARD || shownSpell.id === MULTI_CARD || shownSpell.id === MULTI_WORN) {
+                                              if (isWileCard(shownSpell.id) || isDragonCard(shownSpell.id) || shownSpell.id === REVIVE_CARD || shownSpell.id === PRISM_CARD || shownSpell.id === MEMORY_CARD || shownSpell.id === PHOENIX_CARD || shownSpell.id === EYE_CARD || shownSpell.id === HEX_CARD || shownSpell.id === TRADE_CARD || shownSpell.id === SEAL_CARD || shownSpell.id === PURGE_CARD || shownSpell.id === DESPELL_CARD || shownSpell.id === TWIN_CARD || shownSpell.id === VEIL_CARD || shownSpell.id === WITHER_CARD || shownSpell.id === ALTAR_CARD || shownSpell.id === MULTI_CARD || shownSpell.id === MULTI_WORN) {
                             setInspect(null);
                             startWileSpell(index);
                             return;
