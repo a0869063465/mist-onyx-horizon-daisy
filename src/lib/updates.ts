@@ -113,6 +113,7 @@ const SEALED: UpdateRelease[] = [
 
 /** Cũ ở trên, mới ở dưới. Đủ 10 dòng thì tự mở phiên bản mới. */
 export const PENDING_NOTES: string[] = [
+  "Lá phép chậm mới Đánh cắp linh hồn (2 mana): lấy linh hồn 1 kẻ địch về sân bạn, quái gốc bị giải giới và trói chân đến khi linh hồn chết.",
   "Cập nhật đủ 10 thay đổi thì tự mở bản mới, không cần nhắc.",
   "Người chơi còn 16 máu, thay vì 20. Hồi máu không vượt quá 16.",
   "Chớp cam chỉnh riêng kích thước quầng và độ dày viền. Cả hai đều giữ.",

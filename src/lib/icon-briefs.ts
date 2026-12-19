@@ -551,6 +551,8 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
         return ["Xoá mọi quái thú trong mộ của cả hai bên", "Huỷ bản sao cùng tên trên tay và trong bộ bài", "Lá án ngữ như tường thành: quái hy sinh về sau cũng mang bản cùng tên xuống mộ"]; // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
       case "thay-doi-trai-tim":
         return ["Chọn 1 quái thú đồng minh và 1 kẻ địch từ 2 sao trở xuống", "Cấp lại đầy đủ hành động cho cả hai đến hết lượt"]; // Claude viết 19/12, tự duyệt
+      case "danh-cap-linh-hon":
+        return ["Đánh cắp linh hồn 1 kẻ địch về cùng hàng bên bạn, giữ kỹ năng và công, thủ và thủ phép bằng 0, máu bằng 1", "Quái gốc bị giải giới và trói chân đến khi linh hồn bị tiêu diệt và trở về"]; // Claude viết 19/12, tự duyệt
       case "tay-nao":
         return ["Chiếm 1 quái thú địch dưới 4 sao về sân bạn trong 1 lượt"]; // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
       case "mui-ten-pha-phep":

@@ -35,6 +35,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "ma-thuat-da-chieu-2": ["{act|Hiến tế} 1 quái thú để {act|huỷ} đòn và {act|tiêu diệt} quái thú tấn công", "{act|Rút} phù thủy mạnh nhất trong bộ bài lên tay, giảm 1 sao"], // Claude đề xuất 14/12, chờ duyệt
   "nha-ao-thuat-bong-toi": ["Khi triệu hồi chọn 2 lá phép hắc thuật lên tay, và mỗi lần bạn dùng phép thì khắc ấn chú lên kẻ địch mạnh nhất", "Quả cầu bóng tối gây 5 sát thương phép, người chơi chịu tương tự khi nó đánh quái", "Nghi thức hiến tế 2 quái nhỏ để đổi lấy Vùng hỗn mang"], // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
   "thay-doi-trai-tim": ["{act|Chọn} 1 quái thú đồng minh và 1 kẻ địch từ 2 sao trở xuống", "Cấp lại đầy đủ hành động cho cả hai đến hết lượt"], // Claude viết 19/12, tự duyệt
+  "danh-cap-linh-hon": ["{act|Đánh cắp} linh hồn 1 {foe|kẻ địch}, {foe|quái gốc} bị giải giới và trói chân đến khi linh hồn chết"], // Claude viết 19/12, tự duyệt
   "tay-nao": ["{act|Chiếm} 1 quái thú địch dưới 4 sao về sân bạn trong 1 lượt"], // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
   "my-dieu-nhan": ["Tạo lá phép riêng của Harpie Lady lên tay khi triệu hồi và mỗi 3 lượt", "Các lá phép này chỉ dùng được khi còn Harpie Lady trên sân"], // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
   "the-than-cua-shien": ["Trên sân: nhận mọi đòn nhắm vào đồng minh khác", "Trên tay: tốn 1 mana đổi chỗ với đồng minh bị nhắm, lần triệu hồi sau miễn mana"], // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12

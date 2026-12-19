@@ -1883,6 +1883,14 @@ export const SPELLS: SpellCard[] = [
     "effect": "",
     "picture": "spell:thay-doi-trai-tim"
   },
+  // Đánh cắp linh hồn (C1c, chủ game 19/12): chữ nguyên văn chủ game.
+  {
+    "id": "danh-cap-linh-hon",
+    "name": "Đánh cắp linh hồn",
+    "gems": 2,
+    "effect": "Phép chậm 2 mana, đánh cắp linh hồn của 1 kẻ địch.\nLinh hồn đánh cắp có đầy đủ kỹ năng và công như quái gốc, nhưng lại không có phòng ngự và máu bằng 1.\nKẻ địch bị đánh cắp linh hồn sẽ bị giải giới và trói chân cho đến khi linh hồn bị tiêu diệt và trở về.",
+    "picture": "spell:danh-cap-linh-hon"
+  },
   {
     "id": "con-mat-thau-su-that",
     "name": "Con mắt thấu sự thật",
