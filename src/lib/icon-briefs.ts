@@ -301,7 +301,7 @@ function lines(at: SkillAt): string[] {
         : name === "Phi thú"
           ? ["Bay ra đỡ đòn cho bất kỳ quái đồng minh nào", "Đứng hàng sau vẫn đỡ được, nhưng không đỡ cho người chơi"]
           : [];
-    // Dòng tóm tắt Long thần hoàn: Claude viết, CHỜ chủ game duyệt (18/12).
+    // Dòng tóm tắt Long thần hoàn: Claude viết, chủ game ĐÃ DUYỆT (nói ok, 19/12).
     case "long-than-hoan":
       return name === "Biến hoá"
         ? ["Khi ra sân và đầu mỗi lượt của bạn, chọn 1 trong 3 lá phép biến hình lên tay", "Bạn đủ 4 sao thì có thêm 3 dạng, và chỉ số nhận từ Robot mini tăng gấp đôi"]
