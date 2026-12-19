@@ -359,6 +359,7 @@ import {
   answerUpkeep,
   upkeepCost,
   answerGemCap,
+  GEM_NAG_MAX,
   gemBlink,
   answerGemWarn,
   answerLegs,
@@ -434,7 +435,7 @@ import {
 } from "@/lib/duel";
 import { foreRun, reachOf, type ForeRun, type Reach } from "@/lib/preview";
 import { advisedAt, advisedMark, advisedRow } from "@/lib/row-advice";
-import { findFusion, findKnightFusion, hexBonus, isHexer, thirdKnight, type FuseMat } from "@/lib/fusion";
+import { findFusion, findKnightFusion, FUSIONS, hexBonus, isHexer, SET_FUSIONS, thirdKnight, type FuseMat } from "@/lib/fusion";
 import { COUNT_MARKS, fieldSpots, SHEET_SPOTS, loadAlertLook, loadField, markScale, matchBoard, type FieldKey } from "@/lib/layouts";
 import { bottomArt, topArt } from "@/lib/env-boards";
 import { spellFxLook } from "@/lib/card-fx";
@@ -634,7 +635,7 @@ const FUSE_ART_TOP = 0.292;
 type FuseOpt = { uid: string; slot: 0 | 1 | 2 | 3 | 4 | 5; resultId: string; cost: number; set?: { mats: FuseMat[] } };
 /** Dung hợp từ lá giống nhau: hình và chỗ của từng nguyên liệu ngoài lá đang kéo, để cảnh dung hợp bay đúng. */
 type FuseMatShow = { src: string; spot: BoardSpot; uid?: string; index?: number };
-type FuseShow = { foe?: { srcs: string[]; ev: number }; kin?: BoardSpot[]; index: number; uid: string; slot: 0 | 1 | 2 | 3 | 4 | 5; resultId: string; phase: FusePhase; n: number; a: BoardSpot; b: BoardSpot; at: BoardSpot; third?: string; c?: BoardSpot; set?: { mats: FuseMatShow[] } };
+type FuseShow = { foe?: { srcs: string[]; ev: number }; kin?: BoardSpot[]; index: number; uid: string; slot: 0 | 1 | 2 | 3 | 4 | 5; resultId: string; phase: FusePhase; n: number; a: BoardSpot; b: BoardSpot; at: BoardSpot; third?: string; c?: BoardSpot; set?: { mats: FuseMatShow[] }; /** Dung hợp TRÊN SÂN (L9): mọi nguyên liệu là quái đang đứng trên sân, `set.mats` giữ hình + ô của từng quái. */ field?: { uids: string[] } };
 
 /** The rays of the fusion flash: angle (deg), length and thickness (vmin), delay (ms). */
 const FUSE_RAYS = [
@@ -1055,6 +1056,35 @@ function seatOf(duel: Duel, uid: string): { side: Side; index: number } | null {
 
 /** The card a monster on the field shows as: Tê giác bé con grown up is its grown card. */
 /** Tranh quái trên sân: Long thần hoàn đang biến hình thì mang tranh lá phép biến hình (chủ game 28/11), vẫn là con đó. */
+/**
+ * Các lá từ TAY trong một lần dung hợp của đối thủ (máy mình chỉ thấy quái rời sân và lá kéo `heldId`): công thức ra `resultId`
+ * trừ các quái `goneIds` đã mất khỏi sân; phần còn lại là lá trên tay (phải gồm lá kéo). Công thức khớp mà không còn lá nào thì là
+ * dung hợp trên sân (trả mảng rỗng). Không khớp công thức nào thì null (dùng cách cũ: lá kéo + quái mất khỏi sân).
+ */
+function foeFuseHand(resultId: string, heldId: string | null, goneIds: string[]): string[] | null {
+  const recipes: string[][] = [
+    ...FUSIONS.filter((recipe) => recipe.result === resultId).map((recipe) => [...recipe.materials]),
+    ...SET_FUSIONS.filter((recipe) => recipe.result === resultId).map((recipe) => [...recipe.materials]),
+    ...(resultId === "hiep-si-huyen-bi" ? [["hiep-si-cua-vua", "hiep-si-ho-ve", "hiep-si-cua-hau"]] : []),
+  ];
+  for (const mats of recipes) {
+    const rest = [...mats];
+    const missing = goneIds.some((id) => {
+      const at = rest.indexOf(id);
+      if (at < 0) return true;
+      rest.splice(at, 1);
+      return false;
+    });
+    if (missing) continue;
+    if (rest.length === 0) return [];
+    if (heldId && rest.includes(heldId)) return rest;
+  }
+  return null;
+}
+
+/** Nút mắt xem trước (L4, `preview.ts`) tạm ẩn (chủ game 19/12: khá vô dụng). Giữ nguyên code; đổi thành true để hiện lại. */
+const SHOW_PEEK_EYE = false;
+
 function fieldArt(mon: FieldMon, cardId: string = mon.cardId, level: number | undefined = mon.level) {
   if (mon.wraith && cardId === mon.cardId) return "/art/linh-hon.webp";
   if (mon.guise && cardId === mon.cardId) return spellSrc(mon.guise.id);
@@ -2291,7 +2321,8 @@ function damageShot(cardId: string, index: number) {
 }
 
 function faceSkill(id: string, index: number) {
-  return (id === CATAPULT && index === 0) || isHexer(id) || id === "mat-do-tan-pha" || id === "may-nem-bom-hinh-nhen" || id === "ma-dao-si" || id === "rong-ac-ma" || id === "rong-con" || id === "rong-ngan-tuoi" || id === "sua-hut-ma-phap" || id === "con-thinh-no-cua-hai-vuong" || (id === "rong-phun-hoa-cau" && index === 1) || (id === "ga-he-dang-so" && index === 1) || (id === "may-quay-thuong" && index === 1) || (id === OSIRIS && index === OSIRIS_SKY);
+  // Quả cầu bóng tối / bóng đêm (chủ game 19/12): đánh được người chơi nên hiện nút "Người chơi" làm mục tiêu như skill khác.
+  return ((id === DARK_MAGE || id === NIGHT_WITCH) && index === 0) || (id === CATAPULT && index === 0) || isHexer(id) || id === "mat-do-tan-pha" || id === "may-nem-bom-hinh-nhen" || id === "ma-dao-si" || id === "rong-ac-ma" || id === "rong-con" || id === "rong-ngan-tuoi" || id === "sua-hut-ma-phap" || id === "con-thinh-no-cua-hai-vuong" || (id === "rong-phun-hoa-cau" && index === 1) || (id === "ga-he-dang-so" && index === 1) || (id === "may-quay-thuong" && index === 1) || (id === OSIRIS && index === OSIRIS_SKY);
 }
 
 function skillChoices(text: string): string[] {
@@ -2982,11 +3013,11 @@ function PlayPage() {
       body:
         mine.stars >= STAR_COST.length ? (
           <p>
-            Bạn đã đủ <b className="hint-s7">{STAR_COST.length} sao</b>.
+            Bạn đã đủ sao <b className="hint-s7">Max</b>.
           </p>
         ) : (
           <p>
-            <b className="hint-gem">{STAR_COST[mine.stars] - mine.starGems}</b> <i className="mana-gem" aria-hidden="true" /> → <b className={`hint-s${Math.min(7, next)}`}>{next} ★</b>
+            <b className="hint-gem">{STAR_COST[mine.stars] - mine.starGems}</b> <i className="mana-gem" aria-hidden="true" /> → <b className={`hint-s${Math.min(7, next)}`}>{next >= 7 ? "Max" : `${next} ★`}</b>
           </p>
         ),
     });
@@ -4583,9 +4614,16 @@ function PlayPage() {
       const born = now.flatMap((mon, index) => (mon && !was.some((one) => one?.uid === mon.uid) ? [{ mon, index }] : []));
       if (!born.length) return null;
       const resultId = born.length >= 3 || isSister(born[0].mon.cardId) ? SISTERS_CARD : born[0].mon.cardId;
-      const srcs = [...(row.cardId ? [artSrc(row.cardId, 1)] : []), ...gone.map(({ mon }) => fieldArt(mon))].filter(Boolean) as string[];
+      // Nguyên liệu từ tay (chủ game 19/12): theo công thức ra `resultId` trừ các quái đã mất khỏi sân; dung hợp 2 lá cùng khuôn đều ở trên tay
+      // (Phù thuỷ tập sự, Khổng lồ mặc giáp) thì cả 2 lá phải hiện, dung hợp trên sân thì không có lá nào từ tay (không lặp lá đầu).
+      const handIds = foeFuseHand(resultId, row.cardId, gone.map(({ mon }) => mon.cardId));
+      const srcs = (handIds ? [...handIds.map((id) => artSrc(id, 1)), ...gone.map(({ mon }) => fieldArt(mon))] : [...(row.cardId ? [artSrc(row.cardId, 1)] : []), ...gone.map(({ mon }) => fieldArt(mon))]).filter(Boolean) as string[];
+      const handN = handIds ? handIds.length : row.cardId ? 1 : 0;
       const spot = (index: number, fallback: BoardSpot) => boardSpot(document.querySelector(`[data-slot="${screenSide(side, viewerNow)}-${index}"]`), fallback);
       const at = spot(born[0].index, { x: 50, y: 30, w: 18 });
+      const fan = boardSpot(document.querySelector(".foe-fan img"), { x: 62, y: 8, w: 14 });
+      // Vị trí xuất phát của từng hình: lá từ tay bay ra từ xấp tay đối thủ, quái trên sân từ ô của nó.
+      const spots = srcs.map((_, i) => (i < handN ? fan : gone[i - handN] ? spot(gone[i - handN].index, at) : at));
       return {
         index: -1,
         uid: gone[0]?.mon.uid ?? born[0].mon.uid,
@@ -4593,9 +4631,9 @@ function PlayPage() {
         resultId,
         phase: "lift" as const,
         n: Date.now(),
-        a: boardSpot(document.querySelector(".foe-fan img"), { x: 62, y: 8, w: 14 }),
-        b: gone[0] ? spot(gone[0].index, at) : at,
-        c: gone[1] ? spot(gone[1].index, at) : undefined,
+        a: spots[0] ?? fan,
+        b: spots[1] ?? at,
+        c: spots[2],
         at,
         foe: { srcs, ev: (duel.events ?? []).length },
       } satisfies FuseShow;
@@ -8586,6 +8624,11 @@ function PlayPage() {
         if (duel!.players[viewer].field.find((unit) => unit?.uid === id)?.cardId === "mu") put(uncapHat(duel!, viewer, id, "front"));
         else setHatOut({ uid: id });
       },
+      onFieldFuse: (uids, result) => {
+        if (dry) return;
+        aimTo(null);
+        startFieldFuse(uids, result);
+      },
       setAim: aimTo,
       apply: put,
     };
@@ -9483,7 +9526,9 @@ function PlayPage() {
     const mon = you.field[slot];
     return mon && !picks.includes(mon.uid) ? duel : summonVow(duel, index, slot, picks);
   };
-  const fuseAt = (show: FuseShow) => (slot: Slot) => (show.set ? fuseSet(duel, show.index, show.resultId, slot) : fuse(duel, show.index, show.uid, slot));
+  const fuseAt = (show: FuseShow) => (slot: Slot) => (show.field ? fuseField(duel, show.field.uids, slot) : show.set ? fuseSet(duel, show.index, show.resultId, slot) : fuse(duel, show.index, show.uid, slot));
+  /** Ô đầu tiên của hàng mà luật nhận dung hợp: kéo từ tay thì lá rời tay; dung hợp trên sân không đổi tay nên so `players`. */
+  const fuseRowSlot = (show: FuseShow, row: SummonRow): Slot | null => (show.field ? ROW_SLOTS[row].find((slot) => fuseAt(show)(slot).players !== duel.players) ?? null : rowSlot(row, fuseAt(show)));
   const cost = (next: Duel) => Math.max(0, you.orb - next.players[viewer].orb);
   function startFuse(index: number, opt: FuseOpt) {
     const held = you.reserve[index];
@@ -9534,6 +9579,26 @@ function PlayPage() {
       at: slotSpot,
       ...trioOf(held.id, mon),
     });
+    setInspect(null);
+  }
+  /** Dung hợp TRÊN SÂN (chủ game 19/12): chạy đúng cảnh dung hợp như kéo lá từ tay (nguyên liệu bay lên, va, xoáy, chớp, lá mới xoay ra), rồi chọn hàng và hợp nhất. */
+  function startFieldFuse(uids: string[], result: string) {
+    if (!duel || fuseShow) return;
+    const own = you.field.findIndex((unit) => unit?.uid === uids[0]);
+    const order = [own, ...Array.from({ length: FIELD_SLOTS }, (_, at) => at)].filter((at, i, all) => at >= 0 && all.indexOf(at) === i);
+    const slot = order.find((at) => fuseField(duel, uids, at as Slot).players !== duel.players) as Slot | undefined;
+    if (slot === undefined) return;
+    const slotSpot = boardSpot(document.querySelector(`[data-slot="${viewer}-${slot}"]`), { x: 50, y: 62, w: 18 });
+    const mats: FuseMatShow[] = uids.flatMap((uid): FuseMatShow[] => {
+      const at = you.field.findIndex((unit) => unit?.uid === uid);
+      const unit = you.field[at];
+      return unit ? [{ src: fieldArt(unit), spot: boardSpot(document.querySelector(`[data-slot="${viewer}-${at}"]`), slotSpot), uid }] : [];
+    });
+    if (mats.length < 2) return;
+    setFuseChoice(null);
+    setKinAt(0);
+    setPeekAt(0);
+    setFuseShow({ index: -1, uid: uids[0], slot, resultId: result, phase: "lift", n: Date.now(), a: mats[0].spot, b: mats[1].spot, c: mats[2]?.spot, at: slotSpot, set: { mats }, field: { uids } });
     setInspect(null);
   }
   /** What the held monster can do right now; a button only shows when the match would accept it. */
@@ -10476,7 +10541,7 @@ function PlayPage() {
   const fuseThird = fuseShow?.third ? you.field.find((mon) => mon?.uid === fuseShow.third) ?? null : null;
   const fuseBorn = fuseShow ? previewMon(duel, viewer, { id: fuseShow.resultId, hp: monsterCard(fuseShow.resultId)?.hp ?? 1, maxHp: monsterCard(fuseShow.resultId)?.hp ?? 1 }) : null;
   // Dung hợp xong thì phải triệu hồi quái mới (chủ game 28/10): bảng không đóng được, nút Triệu hồi hiện mũi tên chọn hàng.
-  const fuseRows = !fuseShow?.foe && (fuseShow?.phase === "reveal" || fuseShow?.phase === "rows") ? { front: rowSlot("front", fuseAt(fuseShow)), back: rowSlot("back", fuseAt(fuseShow)) } : null;
+  const fuseRows = !fuseShow?.foe && (fuseShow?.phase === "reveal" || fuseShow?.phase === "rows") ? { front: fuseRowSlot(fuseShow, "front"), back: fuseRowSlot(fuseShow, "back") } : null;
   /** Dung hợp xong (chủ game 13/11): xem bảng của quái mới (reveal), bấm ra ngoài thì chọn hàng trên / dưới (rows), rồi đáp xuống ô. */
   const fuseLand = (row: SummonRow) => {
     if (!fuseShow || !fuseRows) return;
@@ -11781,7 +11846,7 @@ function PlayPage() {
                   </svg>
                 </span>
               ) : null}
-              <b style={maxed ? { fontSize: "0.62em" } : undefined}>{maxed ? "MAX" : value}</b>
+              <b style={maxed || (starKey && value >= 7) ? { fontSize: "0.62em" } : undefined}>{maxed ? "MAX" : starKey && value >= 7 ? "Max" : value}</b>
             </div>
           );
         })}
@@ -12090,7 +12155,23 @@ function PlayPage() {
             </div>
           );
         })() : null}
-        {mine && duel.gemCap === viewer && duel.turn === viewer ? (
+        {mine && duel.gemCap === viewer && duel.turn === viewer && you.orb === 3 && you.flask === 1 ? (
+          // Chủ game 19/12: đúng 3 mana trên cầu và 1 bình thì KHÔNG hỏi giải phóng; tự trả lời Không rồi đi tiếp (đang bấm chuyển lượt thì chuyển luôn).
+          <RunOnce
+            go={() => {
+              const kept = answerGemCap(duel, false);
+              if (!duel.gemEnd) {
+                apply(kept);
+                return;
+              }
+              const side = duel.turn;
+              const primed = { ...duel, gemCap: null, gemEnd: undefined, players: duel.players.map((one, at) => (at === side ? { ...one, gemNag: GEM_NAG_MAX } : one)) as Duel["players"] };
+              const passed = endTurn(primed);
+              apply({ ...passed, players: passed.players.map((one, at) => (at === side ? { ...one, gemNag: undefined } : one)) as Duel["players"] });
+            }}
+          />
+        ) : null}
+        {mine && duel.gemCap === viewer && duel.turn === viewer && !(you.orb === 3 && you.flask === 1) ? (
           <AskBoard
             mana
             head={askHead("Giải phóng ma lực")}
@@ -12721,7 +12802,7 @@ function PlayPage() {
               blocked={youBlocked && !spotOn}
               dim={Boolean(mon) && spotOn && !youLit && !(aim?.kind === "spell" && Boolean(aim.duo) && aim.duo!.picks.some((pick) => pick.uid === mon?.uid))}
               fuse={Boolean(mon && ((fuseOn && fuseUids.has(mon.uid)) || (drag?.kind === "summon" && fuseStarsOk((findFusion(drag.card.id, mon.cardId) ?? findKnightFusion(drag.card.id, mon.cardId, you.field.filter((unit): unit is NonNullable<typeof unit> => Boolean(unit)).map((unit) => unit.cardId)))?.result))))}
-              fuseHide={Boolean(mon && fuseAsk && fuseAsk.phase !== "ask" && fuseAsk.fieldUid === mon.uid)}
+              fuseHide={Boolean(mon && ((fuseAsk && fuseAsk.phase !== "ask" && fuseAsk.fieldUid === mon.uid) || fuseShow?.field?.uids.includes(mon.uid)))}
               tone={drag?.kind === "summon" || aim?.kind === "summon" ? "summon" : drag?.kind === "spell" || aim?.kind === "spell" ? "spell" : aim?.kind === "skill" ? "skill" : "monster"}
               picked={!!mon && ((!!aim && "uid" in aim && aim.uid === mon.uid) || duel.hold?.armed === mon.uid || (blessArm && mon.cardId === "yeu-tinh-chuc-phuc") || (aim?.kind === "spell" && Boolean(aim.duo) && (aim.duo!.foe === mon.uid || aim.duo!.picks.some((pick) => pick.uid === mon.uid))))}
               snapped={snap === `${viewer}-${index}` || (!snap && !drag && aimLit === `${viewer}-${index}`)}
@@ -13509,7 +13590,7 @@ function PlayPage() {
               {queue || markId || picking || withdrawOn || ghost ? <OracleOrb kind="cancel" state="open" /> : <img className="act-new is-eye" src="/ui/act2/eye-red.webp?v=1" alt="" draggable={false} style={{ "--w": 8.25 } as CSSProperties} />}
             </button>
           )}
-          {replay || board.drawSpell.hidden ? null : (
+          {replay || !SHOW_PEEK_EYE || board.drawSpell.hidden ? null : (
             <button
               type="button"
               className={`oracle-act${eyeOn ? " is-live" : ""}${ghost ? " is-peek" : ""}`}
@@ -13695,6 +13776,10 @@ function PlayPage() {
               // Mũ trống: Huỷ mũ ngay, không chọn hàng. Quái trong mũ: Nhảy ra, chọn hàng như triệu hồi.
               if (you.field.find((unit) => unit?.uid === uid)?.cardId === "mu") apply(uncapHat(duel, viewer, uid, "front"));
               else setHatOut({ uid });
+            }}
+            onFieldFuse={(uids, result) => {
+              setAim(null);
+              startFieldFuse(uids, result);
             }}
             setAim={setAim}
             apply={apply}
@@ -14145,6 +14230,13 @@ function PlayPage() {
                 ))}
               </FuseDance>
             ) : null}
+            {fuseShow.field && fuseShow.set && (fuseShow.phase === "lift" || fuseShow.phase === "clash" || fuseShow.phase === "apart" || fuseShow.phase === "swirl" || fuseShow.phase === "flash") ? (
+              <FuseDance a={fuseShow.a} b={fuseShow.b} c={fuseShow.set.mats[2] ? fuseShow.c : undefined}>
+                {fuseShow.set.mats.slice(0, 3).map((mat, i) => (
+                  <FusePic key={i} src={mat.src} />
+                ))}
+              </FuseDance>
+            ) : null}
             {(fuseShow.phase === "lift" || fuseShow.phase === "clash" || fuseShow.phase === "apart" || fuseShow.phase === "swirl" || fuseShow.phase === "flash") && fuseHeld && fuseShow.set && fuseShow.set.mats.length ? (
               <FuseDance a={fuseShow.a} b={fuseShow.b} c={fuseShow.set.mats[1] ? fuseShow.c : undefined}>
                 {[
@@ -14307,6 +14399,19 @@ function PlayPage() {
   );
 }
 
+/** Chạy `go` đúng một lần khi gắn vào (dùng khi một bảng hỏi bị bỏ nhưng vẫn phải trả lời thay người chơi). */
+function RunOnce({ go }: { go: () => void }) {
+  const run = useRef(go);
+  const done = useRef(false);
+  run.current = go;
+  useEffect(() => {
+    if (done.current) return;
+    done.current = true;
+    run.current();
+  }, []);
+  return null;
+}
+
 function SpeakerIcon({ muted }: { muted: boolean }) {
   return (
     <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
@@ -14362,6 +14467,8 @@ type UnitRowsArgs = {
   onChaos?: (uid: string) => void;
   onGod?: (uid: string, index: number) => void;
   onUncap?: (uid: string) => void;
+  /** Dung hợp trên sân: có thì bấm nút Dung hợp chạy cảnh dung hợp như kéo lá từ tay (rồi mới hợp nhất); không có thì hợp nhất ngay. */
+  onFieldFuse?: (uids: string[], result: string) => void;
   setAim: (aim: Aim | null) => void;
   apply: (next: Duel) => void;
   /** Bấm quái rồi chọn Chặn (chủ game 1/12): có thì hiện mục Chặn trong danh sách. */
@@ -14369,7 +14476,7 @@ type UnitRowsArgs = {
 };
 
 /** The buttons a monster on the field shows when tapped (the same list a drag onto a target filters). */
-function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onBless, onChronoFlow, onLure, onRebirth, onSangan, onChaos, onGod, onUncap, setAim, apply, onBlock }: UnitRowsArgs): { rows: UnitRow[]; box: { x: number; y: number; w: number; h: number }; soloRed: boolean } | null {
+function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onBless, onChronoFlow, onLure, onRebirth, onSangan, onChaos, onGod, onUncap, onFieldFuse, setAim, apply, onBlock }: UnitRowsArgs): { rows: UnitRow[]; box: { x: number; y: number; w: number; h: number }; soloRed: boolean } | null {
   const side = (duel.players[0].field.some((unit) => unit?.uid === uid) ? 0 : 1) as Side;
   const mon = duel.players[side].field.find((unit) => unit?.uid === uid) ?? null;
   const card = mon ? monsterCard(mon.cardId) : undefined;
@@ -14590,7 +14697,7 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
   }
   // Dung hợp ngay trên sân (chủ game 18/12, L9): cuối hành động quái; mọi nguyên liệu đều trên sân thì tốn thêm 1 mana.
   // Nút chỉ hiện khi thử trên bản sao thành công (đủ sao, đủ mana, còn lượt triệu hồi, có ô); ô đặt là ô của chính quái này,
-  // không thì ô đầu tiên được. Bấm thẳng dung hợp (chưa có hiệu ứng bay riêng như kéo lá từ tay).
+  // không thì ô đầu tiên được. Bấm thì chạy cảnh dung hợp như kéo lá từ tay (`onFieldFuse`), rồi chọn hàng và hợp nhất.
   if (attackable && !riposte && duel.step === "main" && duel.turn === side) {
     const ways = fieldFusionsFor(duel, side, uid);
     const seen = new Set<string>();
@@ -14605,7 +14712,7 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
       if (slot === undefined) continue;
       seen.add(way.result);
       const name = monsterCard(way.result)?.name ?? "";
-      y.push({ key: `fuse-field-${way.result}`, label: ways.filter((one, i, all) => all.findIndex((two) => two.result === one.result) === i).length > 1 && name ? `Dung hợp ${name}` : "Dung hợp", go: () => apply(fuseField(duel, way.uids, slot as Slot)) });
+      y.push({ key: `fuse-field-${way.result}`, label: ways.filter((one, i, all) => all.findIndex((two) => two.result === one.result) === i).length > 1 && name ? `Dung hợp ${name}` : "Dung hợp", go: () => (onFieldFuse ? onFieldFuse(way.uids, way.result) : apply(fuseField(duel, way.uids, slot as Slot))) });
     }
   }
   // Luật L2: quái ẩn kiểu 2 đủ vòng chờ thì chớp hồng, bấm Kích hoạt.
@@ -14674,6 +14781,7 @@ function UnitChips({
   onChaos,
   onGod,
   onUncap,
+  onFieldFuse,
   onSlide,
   setAim,
   apply,
@@ -14695,6 +14803,7 @@ function UnitChips({
   onChaos?: (uid: string) => void;
   onGod?: (uid: string, index: number) => void;
   onUncap?: (uid: string) => void;
+  onFieldFuse?: (uids: string[], result: string) => void;
   /** Ấn giữ rồi trượt (chủ game 31/10): a button that picks a target starts a slide to it. */
   onSlide?: (slide: ChipSlide, go: () => void, event: ReactPointerEvent<HTMLButtonElement>) => void;
   setAim: (aim: Aim | null) => void;
@@ -14703,7 +14812,7 @@ function UnitChips({
   onAsk?: (uid: string, row: UnitRow) => void;
   onBlock?: () => void;
 }) {
-  const built = unitRows({ duel, uid, viewer, attackable, riposte, blessOn, onBless, onChronoFlow, onLure, onRebirth, onSangan, onChaos, onGod, onUncap, setAim, apply, onBlock });
+  const built = unitRows({ duel, uid, viewer, attackable, riposte, blessOn, onBless, onChronoFlow, onLure, onRebirth, onSangan, onChaos, onGod, onUncap, onFieldFuse, setAim, apply, onBlock });
   if (!built) return null;
   return <UnitActs rows={built.rows} box={built.box} soloRed={built.soloRed} riposte={riposte} rite={riposte && duel.rites?.strike === uid} free={Boolean(riposte && duel.counterAsk?.free)} onSlide={onSlide} onAsk={onAsk ? (row) => onAsk(uid, row) : undefined} />;
 }
