@@ -1290,6 +1290,11 @@ function manaPool(player: { orb: number; flask: number }) {
   return player.orb + player.flask;
 }
 
+/** Chủ game 19/12 (Gc4): đúng 3 mana trên cầu và 1 bình thì KHÔNG hỏi Giải phóng ma lực (cả đầu lượt lẫn lúc bấm chuyển lượt). */
+export function gemSpared(player: { orb: number; flask: number }): boolean {
+  return player.orb === 3 && player.flask === 1;
+}
+
 function choiceCost(before: Duel, after: Duel, side: Side) {
   return Math.max(0, manaPool(before.players[side]) - manaPool(after.players[side]));
 }
@@ -16789,6 +16794,8 @@ export function endTurn(state: Duel): Duel {
   const you = state.players[side];
   const pool = manaPool(you);
   if (pool < 4 || pool > 5) return passTurn(you.gemNag ? patch(state, side, { ...you, gemNag: undefined }) : state);
+  // Gc4 (chủ game 19/12): đúng 3 cầu + 1 bình thì không hỏi, chuyển lượt luôn; số lần đã hỏi (`gemNag`) giữ nguyên.
+  if (gemSpared(you)) return passTurn(state);
   // Chủ game 16/12: hỏi liên tục tối đa `GEM_NAG_MAX` lần; lần bấm kế tiếp (chưa giải phóng) thì chuyển lượt thẳng, không hỏi,
   // khu vực cầu mana chớp sáng (`gemBlink`).
   const nag = (you.gemNag ?? 0) + 1;
@@ -16817,7 +16824,7 @@ export const GEM_NAG_MAX = 2;
 export function gemBlink(state: Duel, side: Side): boolean {
   const player = state.players[side];
   const pool = manaPool(player);
-  return (player.gemNag ?? 0) >= GEM_NAG_MAX && pool >= 4 && pool <= 5;
+  return (player.gemNag ?? 0) >= GEM_NAG_MAX && pool >= 4 && pool <= 5 && !gemSpared(player);
 }
 
 /** Phần chuyển lượt sau khi đã qua bảng Giải phóng ma lực. */
@@ -17051,7 +17058,7 @@ function endTurnCore(state: Duel): Duel {
   const drawBan = incoming.drawBan ?? 0;
   const { angels, harps } = turnGifts(incoming);
   const incomingMana = pour(incoming.orb, incoming.flask, TURN_MANA + angels + harps);
-  const capped = incomingMana.orb >= 3 && incomingMana.flask >= 1;
+  const capped = incomingMana.orb >= 3 && incomingMana.flask >= 1 && !gemSpared(incomingMana);
   const staying = next.players[side];
   // Mana mới (chủ game 07/12): bên này cũng +2 mỗi lượt chung, không còn mana thêm.
   const stayMana = pour(staying.orb, staying.flask, TURN_MANA);
@@ -17119,7 +17126,7 @@ function endTurnCore(state: Duel): Duel {
     starPing: null,
     stepNo: 0,
     upkeep: dueNow?.uid ?? null,
-    // Giải phóng ma lực (chủ game 10/12): đủ 3 mana trên cầu và bình từ 1 thì hỏi, không còn giới hạn 1 lần mỗi trận.
+    // Giải phóng ma lực (chủ game 10/12): đủ 3 mana trên cầu và bình từ 1 thì hỏi, không còn giới hạn 1 lần mỗi trận; đúng 3 + 1 bình thì không hỏi (Gc4, 19/12).
     gemCap: capped ? foe : null,
     gemEnd: undefined,
     gemWarn: null,
