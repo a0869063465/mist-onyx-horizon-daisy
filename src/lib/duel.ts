@@ -7525,7 +7525,20 @@ function drawSword(mon: FieldMon, foe: FieldMon | null): { mon: FieldMon; atk: n
   const gained = mended.hp - mon.hp;
   const head = magic ? "Kiếm sĩ" : `Rút kiếm${times > 1 ? " (Diệt rồng nhân đôi)" : ""}`;
   wardLines.push(`${head}: ${cardOf(mon).name}${gained > 0 ? ` hồi ${gained} máu,` : ""} +${atk} công cho đòn này.`);
+  swordWatch?.push({ uid: mon.uid, atk });
   return { mon: { ...mended, atk: mended.atk + atk }, atk };
+}
+/** Báo trước hàng chờ (Gc6, `queueForecast`): các lần Rút kiếm/Kiếm sĩ trong lúc chạy thử, vì công đó chỉ có trong đòn. */
+let swordWatch: Array<{ uid: string; atk: number }> | null = null;
+export function watchSwords<T>(run: () => T): { value: T; swords: Array<{ uid: string; atk: number }> } {
+  const outer = swordWatch;
+  const swords: Array<{ uid: string; atk: number }> = [];
+  swordWatch = swords;
+  try {
+    return { value: run(), swords };
+  } finally {
+    swordWatch = outer;
+  }
 }
 function sheathe(mon: FieldMon, atk: number): FieldMon {
   return atk > 0 ? { ...mon, atk: mon.atk - atk } : mon;
