@@ -301,6 +301,15 @@ function lines(at: SkillAt): string[] {
         : name === "Phi thú"
           ? ["Bay ra đỡ đòn cho bất kỳ quái đồng minh nào", "Đứng hàng sau vẫn đỡ được, nhưng không đỡ cho người chơi"]
           : [];
+    // Dòng tóm tắt Long thần hoàn: Claude viết, chủ game ĐÃ DUYỆT (nói ok, 19/12).
+    case "long-than-hoan":
+      return name === "Biến hoá"
+        ? ["Khi ra sân và đầu mỗi lượt của bạn, chọn 1 trong 3 lá phép biến hình lên tay", "Bạn đủ 4 sao thì có thêm 3 dạng, và chỉ số nhận từ Robot mini tăng gấp đôi"]
+        : name === "Tiến hóa"
+          ? ["Bạn đủ 5 sao thì Long thần hoàn có thêm 1 lần hành động trong lượt, và buff từ Linh hoạt tăng gấp ba", "Bạn đủ 6 sao thì hiệu ứng dạng biến hình được giữ vĩnh viễn", "Mỗi lần tấn công, có thể hiến tế 1 quái 1 sao để tăng 4 công và xuyên chặn cho đòn đó"]
+          : name === "Linh hoạt"
+            ? ["Mỗi lần đổi dạng, hồi 1 máu và nhận 1 công cho lần tấn công kế tiếp"]
+            : [];
     // Dòng tóm tắt Lắp ghép: Claude viết, CHỜ chủ game duyệt (01/12).
     case "robot-mini":
       return name === "Lắp ghép" ? ["Gắn vào 1 Long thần hoàn trên sân, cho nó thêm 1 công và 1 máu", "Trong lúc gắn, Robot mini không hành động được và phòng ngự về 0", "Long thần rời sân thì Robot mini về tay"] : [];
