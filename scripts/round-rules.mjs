@@ -2687,14 +2687,14 @@ test("Hồi sinh quái thú: Hấp thụ ma pháp nuốt thì không ai lên sâ
 const GIRL_WIT = { wit: { born: 1, last: 1, picked: [], deeds: [] }, shed: ["armor", "gust", "charm", "lash"] };
 const girlBoard = (mine, theirs) => board(mine, theirs);
 
-test("Long thần hoàn (28/11): ra sân loé sáng, Biến hoá mời 2 trong 3 lá biến hình; luôn chỉ 1 lá trên tay; lượt mình giữ tấn công thì mời lại", () => {
+test("Long thần hoàn (28/11, 18/12): ra sân loé sáng, Biến hoá mời 3 lá biến hình; luôn chỉ 1 lá trên tay; lượt mình giữ tấn công thì mời lại", () => {
   let s = board({}, { 0: ["may-chem", {}] });
   s = { ...s, players: s.players.map((p) => ({ ...p, orb: 5, flask: 0, stars: 3, hand: [], tolls: [] })) };
   s = D.testGrant(s, 0, "long-than-hoan", false);
   const summoned = D.summon(s, s.players[0].reserve.findIndex((p) => p.id === "long-than-hoan"), 0);
   const ask = summoned.dragonAsk?.[0];
   assert.ok(ask, summoned.live);
-  assert.equal(ask.picks.length, 2);
+  assert.equal(ask.picks.length, 3);
   assert.ok(ask.picks.every((id) => D.isDragonCard(id)));
   assert.ok(summoned.dodge?.uids.includes(ask.uid), "loé sáng");
   assert.equal(summoned.turn, 0, "chưa nhường khi chưa chọn");
@@ -2765,17 +2765,14 @@ test("Bạch hổ long thần hoàn: ra đòn (cả đánh trả) thì quái b�
   assert.equal(at(u, 0, 0).guise, undefined, "đánh trả xong về dạng gốc");
 });
 
-test("Long thần hoàn đủ 3 sao: +1 công +2 máu vĩnh viễn (1 lần); bảng chọn 3 dạng", () => {
+test("Long thần hoàn 4 sao (chủ game 18/12): bỏ nâng cấp +1 công +2 máu; bảng chọn 3 dạng", () => {
   let s = board({ 0: ["long-than-hoan", { atk: 2, hp: 4, maxHp: 4, dragon: { last: 1 } }] }, { 0: ["may-chem", {}] });
   s = { ...s, players: s.players.map((p) => ({ ...p, orb: 5, flask: 0, stars: 4, hand: [], tolls: [] })) };
   const drawn = D.draw(s, "spell");
   const mon = at(drawn, 0, 0);
-  assert.equal(mon.atk, 3, drawn.live);
-  assert.equal(mon.maxHp, 6);
-  assert.equal(mon.hp, 6);
-  assert.ok(drawn.dodge?.uids.includes(mon.uid), "nội tại kích hoạt thì loé sáng (chủ game 30/11)");
-  const again = D.draw({ ...drawn, players: drawn.players.map((p) => ({ ...p, draws: 0 })) }, "spell");
-  assert.equal(at(again, 0, 0).atk, 3, "chỉ 1 lần");
+  assert.equal(mon.atk, 2, drawn.live);
+  assert.equal(mon.maxHp, 4);
+  assert.equal(mon.hp, 4);
   let t = D.testGrant({ ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, field: [null, ...p.field.slice(1)] } : p)) }, 0, "long-than-hoan", false);
   t = D.summon(t, t.players[0].reserve.findIndex((p) => p.id === "long-than-hoan"), 0);
   assert.equal(t.dragonAsk?.[0]?.picks.length, 3, "đủ 3 sao: 3 dạng");
@@ -2792,7 +2789,7 @@ test("Biến hoá (chủ game 01/12, 10/12): 2 sao chỉ mời Bạch hổ, Cu�
       s = D.testGrant(s, 0, "long-than-hoan", false);
       const t = D.summon(s, s.players[0].reserve.findIndex((p) => p.id === "long-than-hoan"), 0);
       const picks = t.dragonAsk?.[0]?.picks ?? [];
-      assert.equal(picks.length, stars >= 4 ? 3 : 2, t.live);
+      assert.equal(picks.length, 3, t.live);
       for (const id of picks) {
         assert.ok((stars >= 4 ? all : low).has(id), `${stars} sao mời ${id}`);
         if (stars >= 4) seen.add(id);
@@ -2928,7 +2925,8 @@ test("Long thần hoàn bị Giải giới: không mời Biến hoá, đổi d�
   s = D.disarmMon(s, 0, uid(s, 0, 0), "Giải giới");
   const cast = D.castSpell(s, 0, null);
   assert.equal(at(cast, 0, 0).atk, 2, "không +1 công: " + cast.live);
-  assert.equal(at(cast, 0, 0).hp, 3, "không hồi");
+  // Máu gốc 2 (chủ game 18/12): Giải giới đưa máu tối đa về gốc, máu hiện tại không vượt.
+  assert.equal(at(cast, 0, 0).hp, Math.min(3, at(cast, 0, 0).maxHp), "không hồi");
   const next = closeRound(closeRound(cast));
   assert.ok(true, next.live);
 });

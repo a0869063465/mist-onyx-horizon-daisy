@@ -211,6 +211,8 @@ function write(store: Store) {
 }
 
 const STALE_SKILLS: Array<[string, string]> = [
+  // Long thần hoàn (18/12): Biến hoá theo mốc 3/4 sao, thêm Tiến hóa 5/6 sao, mỗi skill một Lưu ý.
+  ["long-than-hoan", "**__Biến hoá__**:\nKhi ra sân, chọn 1 trong 3 lá phép tạo trên tay để biến hình.\n(Khi ngươi đạt đủ 4 sao sẽ có thêm 3 dạng biến hình nữa, và được nâng cấp thêm 1 công 2 máu)\n\n**__Linh hoạt__**:\nMỗi lần đổi dạng, long thần hồi 1 máu, nhận 1 công dùng cho lần tấn công tiếp theo.\n\nLưu ý: Các lá phép biến hình sẽ biến đổi hình dáng của long thần, và ban hiệu ứng ngay lập tức.\nLong thần sẽ trở về các chỉ số gốc sau khi nó tấn công xong."],
   // Beta (17/12): Hút thẳng từ bộ bài xuống sân, hoàn 1 mana nếu không làm được.
   ["chien-binh-nam-cham-beta", "__**Hoán vị từ trường**__\nKhi ta được triệu hồi, chọn 1 kẻ địch trên sân, đẩy nó về tay hoặc thay đổi hàng của nó.\n\n__**Kích điện**__\nChọn 1 chiến binh nam châm đồng minh khác loại trên sân, kích lại hiệu ứng Khi triệu hồi của nó.\n\n__**Hút**__\nKhi ta rời sân, chọn 1 chiến binh nam châm khác loại.\nĐưa lên tay từ mộ hoặc bộ bài, hoặc triệu hồi xuống sân từ tay.\n\n__**Điện lưu**__\nMỗi loại chiến binh nam châm được triệu hồi cho 1 stack. Lúc lao lên tấn công, mỗi stack cho +1 công, mất hết stack sau khi ra đòn.\n\nLưu ý: Các chiến binh nam châm không chịu ảnh hưởng của hiệu ứng làm mới bài trên tay khi vừa chịu hiệu ứng của từ lực trong lượt."],
   // Hoán vị từ trường (17/12): thay Tích trữ điện ở 3 lá, thay Hút và đẩy ở Valkyrion.

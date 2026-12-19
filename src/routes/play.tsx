@@ -263,6 +263,7 @@ import {
   answerMage,
   answerFairy,
   swordAskLine,
+  dragonOfferLine,
   answerSword,
   armHorn,
   howlReady,
@@ -12131,10 +12132,10 @@ function PlayPage() {
         ) : null}
         {duel.swordAsk && duel.turn === viewer ? (
           <AskBoard
-            head={askHead("Kiếm", you.field.find((unit) => unit?.uid === duel.swordAsk?.uid)?.cardId)}
-            body={askInk(tr(swordAskLine(you.field.find((unit) => unit?.uid === duel.swordAsk?.uid) ?? ({ cardId: "" } as never))))}
+            head={askHead(duel.swordAsk.dragon ? "Tiến hóa" : "Kiếm", you.field.find((unit) => unit?.uid === duel.swordAsk?.uid)?.cardId)}
+            body={askInk(tr(duel.swordAsk.dragon ? dragonOfferLine() : swordAskLine(you.field.find((unit) => unit?.uid === duel.swordAsk?.uid) ?? ({ cardId: "" } as never))))}
             actions={[
-              { label: tr("Dùng Kiếm"), go: () => apply(answerSword(duel, true)), primary: true },
+              { label: tr(duel.swordAsk.dragon ? "Hiến tế" : "Dùng Kiếm"), go: () => apply(answerSword(duel, true)), primary: true },
               { label: tr("Không"), go: () => apply(answerSword(duel, false)) },
             ]}
           />

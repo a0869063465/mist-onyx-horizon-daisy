@@ -208,9 +208,13 @@ export type FieldMon = {
    *  `picked` = kỹ năng đã nhận (không mời lại), `deeds` = các hành động khác nhau đã thi triển (3 thì tiến hoá). */
   wit?: { born: number; last: number; picked: string[]; deeds: string[] };
   /** Long thần hoàn (chủ game 28/11): `last` = lượt chung của lần Biến hoá gần nhất; `up` = đã nhận nâng cấp đủ 3 sao. */
-  dragon?: { last: number; up?: boolean };
+  dragon?: { last: number; up?: boolean; tier?: number };
   /** Long thần hoàn đang ở dạng biến hình (id lá phép, chỉ đổi tranh), tới khi nó ra đòn xong. */
   guise?: { id: string };
+  /** Long thần hoàn 6 sao (chủ game 18/12): các dạng đang mang (cũ trước), hiệu ứng giữ vĩnh viễn, tối đa 1 + số Robot mini. */
+  forms?: string[];
+  /** Long thần hoàn 6 sao: vừa hiến tế 1 quái 1 sao, xuyên chặn cho đòn này (mất cùng +công của đòn). */
+  dragonPierce?: boolean;
   /** Chỉ số tạm của Long thần hoàn (Linh hoạt, Cuồng quyền), mất khi nó ra đòn xong. */
   dragonBoost?: { atk: number; def: number; mdef: number; magic?: boolean };
   /** Cuồng quyền: số lần đã chặn trong lượt chung này (tối đa 2). */
@@ -724,7 +728,7 @@ export type Duel = {
   /** The last bites of Virus ăn mòn, for their icons. */
   corrosions?: CorrodeHit[];
   /** Kiếm của Hiệp sĩ của vua / hậu: lúc tấn công chủ động, hỏi có trả mana để +công cho đòn này không. */
-  swordAsk?: { uid: string; kind: "melee" | "face"; target?: string } | null;
+  swordAsk?: { uid: string; kind: "melee" | "face"; target?: string; dragon?: boolean } | null;
   plumeAsk?: { bird: string; foe: string } | null;
   parley?: {
     queen: string;
@@ -3121,6 +3125,41 @@ export function swordAskLine(mon: FieldMon): string {
   return `Tiêu hao ${swordCost(mon.cardId)} mana để +${swordGain(mon.cardId)} công cho đòn này?`;
 }
 
+/** Câu hỏi hiến tế của Long thần hoàn 6 sao (bảng hỏi lúc tấn công). */
+export function dragonOfferLine(): string {
+  return `Hiến tế 1 quái 1 sao để +${DRAGON_OFFER_ATK} công và xuyên chặn cho đòn này?`;
+}
+
+/** Quái 1 sao đồng minh trên sân hiến tế được cho Long thần hoàn `uid` (không tính chính nó). */
+export function dragonOfferPicks(state: Duel, side: Side, uid: string): string[] {
+  return state.players[side].field.flatMap((mon) => (mon && mon.uid !== uid && mon.hp > 0 && mon.abroad === undefined && mon.cardId !== "mu" && liveStars(mon) === 1 ? [mon] : [])).map((mon) => mon.uid);
+}
+
+function dragonOfferOpen(state: Duel, attacker: FieldMon, chosen: boolean): boolean {
+  if (chosen || attacker.cardId !== DRAGON || dragonTier(attacker) < DRAGON_KEEP_STARS || numb(attacker) || attacker.horn || attacker.gaze || attacker.bolt) return false;
+  return dragonOfferPicks(state, state.turn, attacker.uid).length > 0;
+}
+
+/**
+ * Hiến tế của Long thần hoàn 6 sao (chủ game 18/12): hiến 1 quái 1 sao đồng minh trên sân, +4 công và xuyên chặn cho đòn này.
+ * Claude hiểu (CHỜ): nhiều quái 1 sao thì tự hiến con yếu nhất (máu + công thấp nhất).
+ */
+function armDragonOffer(state: Duel, uid: string): Duel | null {
+  const side = state.turn;
+  const you = state.players[side];
+  const mon = you.field.find((unit) => unit?.uid === uid && unit.hp > 0) ?? null;
+  const picks = dragonOfferPicks(state, side, uid).map((id) => you.field.find((unit) => unit?.uid === id)!).sort((a, b) => a.hp + liveAtk(a) - (b.hp + liveAtk(b)));
+  const victim = picks[0];
+  if (!mon || !victim) return null;
+  const slot = you.field.findIndex((unit) => unit?.uid === victim.uid) as Slot;
+  const field = you.field.map((unit) => (unit?.uid === victim.uid ? { ...unit, hp: 0 } : unit?.uid === uid ? { ...unit, blessAtk: (unit.blessAtk ?? 0) + DRAGON_OFFER_ATK, dragonPierce: true } : unit)) as Player["field"];
+  const seq = state.seq + 1;
+  const name = shadeHidden(victim) ? "quái thú ẩn mình" : cardOf(victim).name;
+  flashMon(uid);
+  const next = patch({ ...state, seq, ashes: { side, slots: [slot], seq } }, side, dropDead({ ...you, field }));
+  return note({ ...next, mends: [...(next.mends ?? []), { uid, n: 0 }] }, `${cardOf(mon).name} hiến tế ${name}: +${DRAGON_OFFER_ATK} công và xuyên chặn cho đòn này.`, "heal");
+}
+
 function swordOffer(state: Duel, attacker: FieldMon, chosen: boolean): boolean {
   if (chosen || !BLADE_KNIGHTS.has(attacker.cardId) || attacker.horn || attacker.gaze || attacker.bolt) return false;
   return state.players[state.turn].orb >= swordCost(attacker.cardId);
@@ -3149,7 +3188,11 @@ export function answerSword(state: Duel, yes: boolean): Duel {
   const ask = state.swordAsk;
   if (!ask) return state;
   let next: Duel = { ...state, swordAsk: null };
-  if (yes) {
+  if (yes && ask.dragon) {
+    const armed = armDragonOffer(next, ask.uid);
+    if (!armed) return note(next, "Không còn quái 1 sao để hiến tế.");
+    next = armed;
+  } else if (yes) {
     const armed = armSword(next, ask.uid);
     if (!armed) {
       const mon = next.players[next.turn].field.find((unit) => unit?.uid === ask.uid) ?? null;
@@ -3488,8 +3531,8 @@ function furyRun<T>(state: Duel, attackerUid: string | null | undefined, targetU
   const attacker = attackerUid ? [...state.players[0].field, ...state.players[1].field].find((mon) => mon?.uid === attackerUid) : null;
   // Chủ game 13/12: Kiếm vương long thần hiệu chỉ xoá phòng ngự (thủ, thủ phép) của quái bị đánh; phần tắt skill bị động
   // (như Máu chiến) chuyển sang Bạch hổ long thần hoàn.
-  const blade = Boolean(attacker && attacker.guise?.id === DRAGON_HIGH_CARDS.blade && !attacker.disarm);
-  const tiger = Boolean(attacker && attacker.guise?.id === DRAGON_CARDS.tiger && !attacker.disarm);
+  const blade = Boolean(attacker && wears(attacker, DRAGON_HIGH_CARDS.blade) && !attacker.disarm);
+  const tiger = Boolean(attacker && wears(attacker, DRAGON_CARDS.tiger) && !attacker.disarm);
   // Ảo thần (chủ game 15/12): khi tấn công, vô hiệu hoá skill bị động của quái mục tiêu.
   const god = Boolean(attacker && godOn(attacker));
   if (!targetUid) return run();
@@ -3517,9 +3560,9 @@ function settleFoil(state: Duel): Duel {
   let want: { uid: string; by: string; blade: boolean; mute: boolean } | null = null;
   if (pending && (pending.kind === "melee" || pending.kind === "gnaw" || (pending.kind === "face" && !pending.skill))) {
     const attacker = [...state.players[0].field, ...state.players[1].field].find((mon) => mon?.uid === pending.attacker) ?? null;
-    const blade = Boolean(attacker && attacker.cardId === DRAGON && attacker.guise?.id === DRAGON_HIGH_CARDS.blade && !attacker.disarm);
+    const blade = Boolean(attacker && attacker.cardId === DRAGON && wears(attacker, DRAGON_HIGH_CARDS.blade) && !attacker.disarm);
     // Bạch hổ long thần hoàn (chủ game 13/12): nhận phần tắt skill bị động của Kiếm vương cũ.
-    const tiger = Boolean(attacker && attacker.cardId === DRAGON && attacker.guise?.id === DRAGON_CARDS.tiger && !attacker.disarm);
+    const tiger = Boolean(attacker && attacker.cardId === DRAGON && wears(attacker, DRAGON_CARDS.tiger) && !attacker.disarm);
     // Ảo thần (chủ game 15/12): khi tấn công tắt skill bị động của quái mục tiêu, như Bạch hổ.
     const god = godOn(attacker);
     if (attacker && attacker.hp > 0 && (attacker.fury || blade || tiger || god)) {
@@ -4103,8 +4146,8 @@ function dropGuard(mon: FieldMon): FieldMon {
 }
 
 function spendBless(mon: FieldMon): FieldMon {
-  if (!mon.blessAtk && !mon.blessDmg && !mon.nextDef) return mon;
-  return { ...mon, blessAtk: 0, blessDmg: 0, nextDef: 0 };
+  if (!mon.blessAtk && !mon.blessDmg && !mon.nextDef && !mon.dragonPierce) return mon;
+  return { ...mon, blessAtk: 0, blessDmg: 0, nextDef: 0, dragonPierce: undefined };
 }
 
 function applyPoison(mon: FieldMon, kind: "giant" | "queen" | "perfect", from: Side): FieldMon {
@@ -5236,6 +5279,8 @@ function markUsed(state: Duel, side: Side, uid: string): Duel {
 
 /** Tháo vát (chủ game 10/11): đánh thường hoặc dùng kỹ năng 2 lần mỗi vòng; chặn vẫn như quái thường. */
 function knackOf(mon: FieldMon): boolean {
+  // Long thần hoàn 5 sao (chủ game 18/12): thêm 1 lần hành động trong lượt, như Tháo vát.
+  if (dragonTier(mon) >= DRAGON_DEFT_STARS && !numb(mon)) return true;
   return monKeywords(mon).includes("thao-vat");
 }
 
@@ -7255,7 +7300,7 @@ function guardStrikeKind(mon: FieldMon, roster?: string[]): "phys" | "spell" {
 export function magicStrike(mon: FieldMon | null | undefined): boolean {
   if (!mon) return false;
   // Phượng hoàng long thần hiệu (chủ game 28/11): keyword Đòn đánh phép tạm tới khi Long thần hoàn ra đòn xong.
-  return monKeywords(mon).includes("phep") || Boolean(mon.dragonBoost?.magic && !mon.disarm);
+  return monKeywords(mon).includes("phep") || Boolean((mon.dragonBoost?.magic || wears(mon, DRAGON_CARDS.lion)) && !mon.disarm);
 }
 
 /** Công phép (chủ game 16/11): đòn đánh thường của quái này gây sát thương phép (đang mang Sừng lôi phá, hoặc keyword
@@ -7268,7 +7313,8 @@ export function spellAtk(mon: FieldMon): boolean {
 function bladePierce(attacker: FieldMon): boolean {
   // Ra (chủ game 15/12) và thưởng hiến tế hàng sau mức 3 (Osiris): xuyên chặn, sát thương dư sau khi bị chặn đánh thẳng vào người chơi.
   if ((attacker.cardId === RA || attacker.cardId === VALK || attacker.vowPierce) && !attacker.disarm) return true;
-  return attacker.cardId === DRAGON && attacker.guise?.id === DRAGON_HIGH_CARDS.blade && !attacker.disarm;
+  if (attacker.cardId === DRAGON && attacker.dragonPierce && !attacker.disarm) return true;
+  return attacker.cardId === DRAGON && wears(attacker, DRAGON_HIGH_CARDS.blade) && !attacker.disarm;
 }
 
 /** Tên hiện trong thông báo sát thương dư vào người chơi. */
@@ -7432,7 +7478,7 @@ function strikePair(attacker0: FieldMon, defender: FieldMon, alliesA?: Array<Fie
   let a = hit.attacker;
   let d = hit.defender;
   if (attacker.cardId === DRAGON) {
-    if (attacker.guise?.id === DRAGON_CARDS.tiger && !numb(attacker)) d = frostOf(d);
+    if (wears(attacker, DRAGON_CARDS.tiger) && !numb(attacker)) d = frostOf(d);
     a = shedGuise(a);
   }
   if (hasWrath(attacker.cardId)) a = calmWrath(a);
@@ -7440,7 +7486,7 @@ function strikePair(attacker0: FieldMon, defender: FieldMon, alliesA?: Array<Fie
   if (attacker.cardId === VALK) a = valkSpend(a);
   if (hasWrath(defender.cardId) && hit.answered) d = calmWrath(d);
   if (defender.cardId === DRAGON && hit.answered) {
-    if (defender.guise?.id === DRAGON_CARDS.tiger && !numb(defender)) a = frostOf(a);
+    if (wears(defender, DRAGON_CARDS.tiger) && !numb(defender)) a = frostOf(a);
     // Cuồng quyền (chủ game 10/12): đánh trả là ra đòn, về dạng gốc ngay và không chặn thêm.
     d = fistGuard(defender) ? { ...shedGuise(d), dim: true } : shedGuise(d);
   }
@@ -8163,7 +8209,7 @@ function pickCounterCore(state: Duel, mode: "phys"): Duel {
   const attacker = foe.field.find((unit) => unit?.uid === ask.from) ?? null;
   if (!mon || mon.hp <= 0 || !attacker || attacker.hp <= 0) return done(state);
   // Trả đòn cũng là ra đòn: Kiếm vương xoá phòng ngự, Bạch hổ tắt bị động của kẻ bị trả (chủ game 28/11, đổi 13/12).
-  const blade = mon.cardId === DRAGON && (mon.guise?.id === DRAGON_HIGH_CARDS.blade || mon.guise?.id === DRAGON_CARDS.tiger);
+  const blade = mon.cardId === DRAGON && (wears(mon, DRAGON_HIGH_CARDS.blade) || wears(mon, DRAGON_CARDS.tiger));
   // Rút kiếm (Kiếm sĩ diệt rồng, chủ game 15/12): Trả đòn cũng là ra đòn, hồi 3 máu và +4 công cho đòn này (rồng thì nhân đôi).
   const drawn = slayerOn(mon) ? drawSword(mon, attacker) : null;
   const power = liveAtk(mon) + (drawn?.atk ?? 0);
@@ -8178,7 +8224,7 @@ function pickCounterCore(state: Duel, mode: "phys"): Duel {
   const acePart = aceOn(mon) ? aceParts(mon, power) : null;
   const blow = blade ? furyRun(state, mon.uid, attacker.uid, () => takePhysical(attacker, power, foe.field)) : acePart ? beastStrike(attacker, acePart, foe.field) : darkCounter ? darkHit() : takePhysical(attacker, power, foe.field);
   // Long thần hoàn trả đòn cũng là ra đòn (chủ game 28/11): Bạch hổ đóng băng kẻ bị đánh, xong thì về dạng gốc.
-  const frozen = mon.cardId === DRAGON && mon.guise?.id === DRAGON_CARDS.tiger && !numb(mon) ? frostOf(blow.mon) : blow.mon;
+  const frozen = mon.cardId === DRAGON && wears(mon, DRAGON_CARDS.tiger) && !numb(mon) ? frostOf(blow.mon) : blow.mon;
   const field = foe.field.map((unit) => (unit?.uid === attacker.uid ? frozen : unit));
   // Sát thương gây ra tính đủ, không kẹp theo máu còn lại (chủ game 07/12).
   const lost = blow.bite + blow.surplus;
@@ -9926,7 +9972,7 @@ function resolveMeleeCore(state: Duel, attackerUid: string, defenderUid: string)
   if (!attacker || !defender) return releaseLegend({ ...state, step: "main", pending: null, hold: null });
   const boom = kuribohClash(state, attacker.uid, defender.uid);
   if (boom) return boom;
-  if (attacker.cardId === DRAGON && attacker.guise?.id === DRAGON_HIGH_CARDS.phoenix && !numb(attacker)) return phoenixBlow(state, side, attacker);
+  if (attacker.cardId === DRAGON && wears(attacker, DRAGON_HIGH_CARDS.phoenix) && !numb(attacker)) return phoenixBlow(state, side, attacker);
   if (godWaveOn(attacker)) return godWaveBlow(state, side, attacker);
   const meleeBlow = !attacker.horn && !attacker.gaze && !attacker.bolt;
   const shot = openGuardShot(attacker, defender, meleeBlow, you.field, them.roster);
@@ -10395,6 +10441,10 @@ function attackMonsterCore(state: Duel, attackerUid: string, defenderUid: string
     if (state.mode === "ai" && state.turn === 1) return attackMonster(aiSword(state, attacker.uid), attackerUid, defenderUid, _skipGnaw, true);
     return { ...state, swordAsk: { uid: attacker.uid, kind: "melee", target: defenderUid } };
   }
+  if (dragonOfferOpen(state, attacker, soulChosen)) {
+    if (state.mode === "ai" && state.turn === 1) return attackMonster(armDragonOffer(state, attacker.uid) ?? state, attackerUid, defenderUid, _skipGnaw, true);
+    return { ...state, swordAsk: { uid: attacker.uid, kind: "melee", target: defenderUid, dragon: true } };
+  }
   const landed = them.field.find((mon) => mon?.uid === defenderUid) ?? defender;
   let ready: Duel = { ...state, echo: null, last: null };
   if (attacker.horn === "splash" || attacker.horn === "plus") {
@@ -10471,6 +10521,10 @@ function attackFaceCore(state: Duel, attackerUid: string, soulChosen = false): D
   if (swordOffer(state, attacker, soulChosen)) {
     if (state.mode === "ai" && state.turn === 1) return attackFace(aiSword(state, attacker.uid), attackerUid, true);
     return { ...state, swordAsk: { uid: attacker.uid, kind: "face" } };
+  }
+  if (dragonOfferOpen(state, attacker, soulChosen)) {
+    if (state.mode === "ai" && state.turn === 1) return attackFace(armDragonOffer(state, attacker.uid) ?? state, attackerUid, true);
+    return { ...state, swordAsk: { uid: attacker.uid, kind: "face", dragon: true } };
   }
   let cast: Duel = { ...state, echo: null, last: null };
   if (smashPlain(attacker) || reapPlain(attacker) || mysticDue(attacker)) {
@@ -21876,6 +21930,33 @@ const MOON_WARD = 2;
 const MOON_HEAL = 1;
 /** Linh hoạt: mỗi lần đổi dạng hồi 1 máu, +1 công cho lần tấn công kế. */
 const DRAGON_FLEX = { hp: 1, atk: 1 };
+/** Mốc sao của Long thần hoàn (chủ game 18/12, theo sao người chơi): 5 sao thêm 1 lần hành động + Linh hoạt gấp ba; 6 sao giữ
+ *  hiệu ứng dạng biến hình vĩnh viễn (tối đa 1 + số Robot mini đang lắp ghép, bỏ dạng cũ nhất) và hiến tế 1 quái 1 sao khi
+ *  tấn công để +4 công và xuyên chặn cho đòn đó. */
+const DRAGON_DEFT_STARS = 5;
+const DRAGON_KEEP_STARS = 6;
+const DRAGON_FLEX_DEFT = 3;
+const DRAGON_OFFER_ATK = 4;
+
+/** Mốc sao Long thần hoàn đang có (bằng sao của chủ, ghi ở `settleDragon`); quái khác là 0. */
+function dragonTier(mon: FieldMon | null | undefined): number {
+  return mon && mon.cardId === DRAGON ? mon.dragon?.tier ?? 0 : 0;
+}
+
+/** Long thần hoàn đang mang dạng `id`: dạng hiện tại, hoặc một trong các dạng giữ lại ở 6 sao. */
+function wears(mon: FieldMon | null | undefined, id: string): boolean {
+  return Boolean(mon && (mon.guise?.id === id || mon.forms?.includes(id)));
+}
+
+/** Linh hoạt nhân mấy lần (5 sao: gấp ba, cả hồi máu lẫn công). */
+function flexMul(mon: FieldMon): number {
+  return dragonTier(mon) >= DRAGON_DEFT_STARS ? DRAGON_FLEX_DEFT : 1;
+}
+
+/** Số Robot mini đang lắp ghép vào Long thần hoàn `uid` (còn sống). */
+function dockedCount(state: Duel, uid: string): number {
+  return state.players.flatMap((player) => player.field).filter((mon) => mon?.dock === uid && mon.hp > 0).length;
+}
 
 export function isDragonCard(id: string | null | undefined): boolean {
   return Boolean(id && DRAGON_IDS.has(id));
@@ -21890,7 +21971,8 @@ function sideDragons(state: Duel, side: Side): FieldMon[] {
 function dragonPicks(state: Duel, side: Side): string[] {
   const high = state.players[side].stars >= DRAGON_HIGH_STARS;
   const pool = dragonForms(state, side);
-  const count = Math.min(pool.length, high ? 3 : 2);
+  // Chủ game 18/12: 'chọn 1 trong 3 lá phép tạo ra': luôn mời 3 dạng.
+  const count = Math.min(pool.length, 3);
   if (!high) return shuffled(pool).slice(0, count);
   // Chủ game 13/12: từ 4 sao, mỗi dạng sau ra nhiều hơn dạng đầu 133% (khuôn 100% chia 6 dạng: 14,3% và 19,0%). Rút 3
   // không lặp nên trọng số 1,47 mới giữ đúng tỉ lệ 133%: mỗi lần mời, dạng sau có mặt khoảng 57%, dạng đầu khoảng 43%.
@@ -21916,7 +21998,6 @@ function settleDragon(before: Duel, after: Duel): Duel {
   const clock = after.clock ?? 1;
   const asks = [...(after.dragonAsk ?? [])];
   const lit: string[] = [];
-  const upped: string[] = [];
   let next = after;
   for (const at of [0, 1] as const) {
     const board = next.players[at];
@@ -21925,10 +22006,16 @@ function settleDragon(before: Duel, after: Duel): Duel {
       let mon = unit;
       if (!mon || mon.cardId !== DRAGON || mon.hp <= 0 || mon.copy) return mon;
       const side = (mon.abroad ?? at) as Side;
-      if (mon.dragon && !mon.dragon.up && next.players[side].stars >= DRAGON_HIGH_STARS) {
+      // Mốc sao (chủ game 18/12): Long thần hoàn đạt mốc khi chủ đạt sao đó. Bỏ nâng cấp +1 công 2 máu cũ ở 4 sao.
+      const tier = next.players[side].stars;
+      if (mon.dragon && mon.dragon.tier !== tier) {
         changed = true;
-        upped.push(mon.uid);
-        mon = dragonUp(mon);
+        mon = { ...mon, dragon: { ...mon.dragon, tier } };
+      }
+      const kept = keptForms(mon, tier, dockedCount(next, mon.uid));
+      if (kept !== mon) {
+        changed = true;
+        mon = kept;
       }
       if (asks.some((ask) => ask.uid === mon!.uid) || disarmed(mon)) return mon;
       const fresh = clock > (before.clock ?? 1) && attackRound(next) === side && mon.dragon?.last !== clock;
@@ -21936,15 +22023,10 @@ function settleDragon(before: Duel, after: Duel): Duel {
       changed = true;
       asks.push({ side, uid: mon.uid, picks: dragonPicks(next, side) });
       lit.push(mon.uid);
-      const marked: FieldMon = { ...mon, dragon: { last: clock, up: mon.dragon?.up } };
-      if (marked.dragon?.up || next.players[side].stars < DRAGON_HIGH_STARS) return marked;
-      upped.push(mon.uid);
-      return dragonUp(marked);
+      return { ...mon, dragon: { last: clock, up: mon.dragon?.up, tier } };
     });
     if (changed) next = patch(next, at, { ...board, field });
   }
-  for (const uid of upped) flashMon(uid);
-  if (upped.length) next = note(next, `Long thần hoàn đủ 3 sao: +${DRAGON_UP.atk} công, +${DRAGON_UP.hp} máu vĩnh viễn.`, "heal");
   if (!lit.length) return next;
   const dodge = { id: (next.dodge?.id ?? before.dodge?.id ?? 0) + 1, uids: [...new Set([...(next.dodge && next.dodge !== before.dodge ? next.dodge.uids : []), ...lit])] };
   return note({ ...next, dragonAsk: asks, dodge }, "Biến hoá: chọn 1 lá biến hình của Long thần hoàn.", "info");
@@ -22046,11 +22128,13 @@ export function dragonTargets(state: Duel, side: Side): string[] {
 function shedGuise(mon: FieldMon): FieldMon {
   if (!mon.guise && !mon.dragonBoost) return mon;
   const boost = mon.dragonBoost;
+  // 6 sao (chủ game 18/12): giữ dạng và hiệu ứng dạng, chỉ số tạm vẫn mất; không về dạng gốc nên không có Linh hoạt.
+  const keep = dragonTier(mon) >= DRAGON_KEEP_STARS && Boolean(mon.forms?.length);
   const bare: FieldMon = !boost
-    ? { ...mon, guise: undefined }
+    ? { ...mon, guise: keep ? mon.guise : undefined }
     : {
         ...mon,
-        guise: undefined,
+        guise: keep ? mon.guise : undefined,
         dragonBoost: undefined,
         atk: Math.max(0, mon.atk - boost.atk),
         def: Math.max(0, mon.def - boost.def),
@@ -22058,7 +22142,7 @@ function shedGuise(mon: FieldMon): FieldMon {
         raised: mon.raised ? { ...mon.raised, atk: mon.raised.atk - boost.atk, def: mon.raised.def - boost.def, mdef: mon.raised.mdef - boost.mdef } : mon.raised,
       };
   // Chủ game 30/11: về dạng cơ bản cũng là đổi dạng, nên Linh hoạt chạy (hồi 1 máu, +1 công cho đòn kế).
-  return dragonFlex(bare);
+  return keep ? bare : dragonFlex(bare);
 }
 
 /** Linh hoạt của Long thần hoàn (một lần đổi dạng): hồi 1 máu, +1 công tạm tới khi ra đòn xong; tắt nội tại thì không có. */
@@ -22066,19 +22150,20 @@ function dragonFlex(mon: FieldMon): FieldMon {
   if (mon.cardId !== DRAGON || mon.hp <= 0 || numb(mon)) return mon;
   flashMon(mon.uid);
   const boost = { atk: 0, def: 0, mdef: 0, ...(mon.dragonBoost ?? {}) };
+  const mul = flexMul(mon);
   return {
     ...mon,
-    hp: Math.min(mon.maxHp || mon.hp, mon.hp + DRAGON_FLEX.hp),
-    atk: mon.atk + DRAGON_FLEX.atk,
-    raised: markRaised(mon, { atk: DRAGON_FLEX.atk }),
-    dragonBoost: { ...boost, atk: boost.atk + DRAGON_FLEX.atk },
+    hp: Math.min(mon.maxHp || mon.hp, mon.hp + DRAGON_FLEX.hp * mul),
+    atk: mon.atk + DRAGON_FLEX.atk * mul,
+    raised: markRaised(mon, { atk: DRAGON_FLEX.atk * mul }),
+    dragonBoost: { ...boost, atk: boost.atk + DRAGON_FLEX.atk * mul },
   };
 }
 
 /** Cuồng quyền (chủ game 10/12): Long thần hoàn ở dạng này chặn được 2 lần trong lượt phòng ngự. */
 const FIST_BLOCKS = 2;
 function fistGuard(mon: FieldMon | null | undefined): boolean {
-  return Boolean(mon && mon.cardId === DRAGON && mon.guise?.id === DRAGON_CARDS.fist && !numb(mon));
+  return Boolean(mon && mon.cardId === DRAGON && wears(mon, DRAGON_CARDS.fist) && !numb(mon));
 }
 
 /** Cuồng quyền Trả đòn (chủ game 10/12): ra đòn thì về dạng gốc ngay và không chặn thêm (xám). */
@@ -22209,15 +22294,18 @@ function shedStriker(state: Duel, uid: string): Duel {
   return patch(state, side, { ...player, field: player.field.map((unit) => (unit?.uid === uid ? shedGuise(unit) : unit)) as Player["field"] });
 }
 
-/** Đủ 3 sao (chủ game 28/11): Long thần hoàn được +1 công, +2 máu vĩnh viễn (máu tối đa tăng bao nhiêu máu tăng bấy nhiêu). */
-const DRAGON_UP = { atk: 1, hp: 2 };
 /** Huy sư long thần hoàn (Phượng hoàng cũ): +4 thủ tới khi ra đòn xong (chủ game 30/11, đổi tên 10/12). */
 const PHOENIX_DEF = 4;
 /** Phượng hoàng long thần hiệu mới (chủ game 10/12): đòn đánh kế lan toàn sân địch, sát thương chuẩn bằng 35% công. */
 const PHOENIX_SPREAD = 0.35;
-function dragonUp(mon: FieldMon): FieldMon {
-  const cap = (mon.maxHp || mon.hp) + DRAGON_UP.hp;
-  return { ...mon, atk: mon.atk + DRAGON_UP.atk, maxHp: cap, hp: mon.hp + DRAGON_UP.hp, raised: markRaised(mon, DRAGON_UP), dragon: { last: mon.dragon?.last ?? 0, up: true } };
+/** Các dạng giữ lại của Long thần hoàn: dưới 6 sao thì bỏ; từ 6 sao giữ tối đa 1 + số Robot mini, bỏ dạng cũ nhất. */
+function keptForms(mon: FieldMon, tier: number, robots: number): FieldMon {
+  if (!mon.forms?.length) return mon;
+  if (tier < DRAGON_KEEP_STARS) return { ...mon, forms: undefined };
+  const cap = 1 + robots;
+  if (mon.forms.length <= cap) return mon;
+  const forms = mon.forms.slice(mon.forms.length - cap);
+  return { ...mon, forms, guise: { id: forms[forms.length - 1]! } };
 }
 
 /** Tung lá biến hình: đổi dạng, loé sáng, hiệu ứng ngay (siêu tốc: trong chuỗi thì đối thủ lại được đáp). */
@@ -22285,8 +22373,13 @@ function castDragon(state: Duel, side: Side, handIndex: number, targetUid: strin
   // Huy sư (Phượng hoàng cũ, chủ game 30/11 + 10/12): không có +1 công riêng, thay bằng +4 thủ (chỉ thủ) tới khi ra đòn xong.
   // Phượng hoàng mới (chủ game 10/12): +1 công cho đòn đánh kế như Kiếm vương.
   const extraAtk = id === DRAGON_HIGH_CARDS.blade || id === DRAGON_HIGH_CARDS.phoenix ? 1 : 0;
-  const atkUp = (flex ? DRAGON_FLEX.atk : 0) + extraAtk;
-  const heal = (flex ? DRAGON_FLEX.hp : 0) + (id === DRAGON_CARDS.fist ? DRAGON_HEAL : 0);
+  const mul = flexMul(now);
+  const atkUp = (flex ? DRAGON_FLEX.atk * mul : 0) + extraAtk;
+  const heal = (flex ? DRAGON_FLEX.hp * mul : 0) + (id === DRAGON_CARDS.fist ? DRAGON_HEAL : 0);
+  // 6 sao (chủ game 18/12): giữ cả dạng mới cùng các dạng đang mang, tối đa 1 + số Robot mini, bỏ dạng cũ nhất.
+  const lasting = dragonTier(now) >= DRAGON_KEEP_STARS;
+  const worn = (now.forms ?? (now.guise ? [now.guise.id] : [])).filter((form) => form !== id);
+  const carried = lasting ? [...worn, id].slice(-(1 + dockedCount(next, now.uid))) : undefined;
   // Cuồng quyền (chủ game 10/12): hồi 2 máu; +1 thủ và +1 thủ phép chỉ khi lúc dùng đang bị thương.
   const guard = id === DRAGON_CARDS.fist && now.hp < (now.maxHp || now.hp) ? 1 : 0;
   const phoenixDef = id === DRAGON_CARDS.lion ? PHOENIX_DEF : 0;
@@ -22294,6 +22387,7 @@ function castDragon(state: Duel, side: Side, handIndex: number, targetUid: strin
   let body: FieldMon = {
     ...now,
     guise: { id },
+    forms: carried,
     hp,
     atk: now.atk + atkUp,
     def: now.def + guard + phoenixDef,
@@ -22302,7 +22396,7 @@ function castDragon(state: Duel, side: Side, handIndex: number, targetUid: strin
     dragonBoost: { atk: boost.atk + atkUp, def: boost.def + guard + phoenixDef, mdef: boost.mdef + guard, ...(boost.magic || id === DRAGON_CARDS.lion ? { magic: true } : {}) },
   };
   const bits = [`${cardOf(now).name} biến hình`];
-  if (flex) bits.push(`Linh hoạt: +${DRAGON_FLEX.atk} công cho đòn kế`);
+  if (flex) bits.push(`Linh hoạt: +${DRAGON_FLEX.atk * mul} công cho đòn kế`);
   if (hp > now.hp) bits.push(`hồi ${hp - now.hp} máu`);
   const mends: NonNullable<Duel["mends"]> = hp > now.hp ? [{ uid: now.uid, n: hp - now.hp }] : [];
   if (id === DRAGON_CARDS.fist) bits.push(guard ? "+1 thủ và +1 thủ phép tới khi ra đòn xong" : "chặn được 2 lần khi phòng ngự");
@@ -22565,6 +22659,11 @@ function dockGain(): { atk: number; hp: number } {
   return { atk: grabNums(text, /\+\s*(\d+)\s*công/gi)[0] ?? 1, hp: grabNums(text, /công,\s*(\d+)\s*máu/gi)[0] ?? 1 };
 }
 
+/** Lắp ghép: Long thần hoàn 4 sao trở lên (sao của chủ, chủ game 18/12) nhận gấp đôi chỉ số từ mỗi Robot mini. */
+function dockMul(state: Duel, side: Side): number {
+  return state.players[side].stars >= DRAGON_HIGH_STARS ? 2 : 1;
+}
+
 /** Long thần hoàn trên sân phe `side` mà Robot mini `uid` lắp ghép được. */
 export function dockTargets(state: Duel, uid: string): string[] {
   const side = ownerSide(state, uid);
@@ -22608,7 +22707,8 @@ function dockCore(state: Duel, uid: string, dragonUid: string | null): Duel {
   const robot = player.field.find((mon) => mon?.uid === uid)!;
   const dragon = player.field.find((mon) => mon?.uid === pick)!;
   const gain = dockGain();
-  return note(patch(state, side, { ...player, field }), `${cardOf(robot).name} lắp ghép với ${cardOf(dragon).name}: +${gain.atk} công, +${gain.hp} máu.`, "heal");
+  const mul = dockMul(state, side);
+  return note(patch(state, side, { ...player, field }), `${cardOf(robot).name} lắp ghép với ${cardOf(dragon).name}: +${gain.atk * mul} công, +${gain.hp * mul} máu.`, "heal");
 }
 
 /**
@@ -22635,7 +22735,8 @@ function settleDock(after: Duel): Duel {
     const count = (dragonUid: string) => next.players.flatMap((p) => p.field).filter((mon) => mon?.dock === dragonUid && mon.hp > 0 && alive.has(dragonUid)).length;
     field = field.map((mon) => {
       if (!mon || mon.cardId !== DRAGON) return mon;
-      const want = mon.hp > 0 ? count(mon.uid) : mon.dockBuff ?? 0;
+      // `dockBuff` = số phần cộng đã nhận; chủ đủ 4 sao (chủ game 18/12) thì mỗi Robot mini cho gấp đôi.
+      const want = mon.hp > 0 ? count(mon.uid) * dockMul(next, (mon.abroad ?? side) as Side) : mon.dockBuff ?? 0;
       const had = mon.dockBuff ?? 0;
       if (want === had) return mon;
       const diff = want - had;

@@ -27,7 +27,8 @@ function test(name, fn) {
 }
 
 /** Sân phe 0 dựng bằng testGrant: `mine` = {ô: id}. */
-function board({ mine = {}, reserve = [], deck = [], stars = 2, orb = 5 } = {}) {
+function board({ mine = {}, reserve = [], deck = [], stars = 3, // 18/12: hiệp sĩ vua/hậu lên 3 sao
+  orb = 5 } = {}) {
   let s = D.createDuel({ monsters: [FILL], spells: [] }, "test");
   const field = Array(6).fill(null);
   for (const [slot, id] of Object.entries(mine)) {

@@ -786,10 +786,18 @@ export function TurnLight({ side, geo, cue, paused = false }: { side: TankSide |
     const art = new TurnLightArt(light, title);
     artRef.current = art;
     let raf = 0;
+    // Giật máy yếu (chủ game 18/12): bể sáng chỉ vẽ tối đa ~30 khung/giây (bỏ khung nếu chưa đủ 30 ms), nửa tải canvas.
+    let lastDraw = 0;
     const frame = () => {
       raf = 0;
       if (hold.current) return;
-      if (art.draw(performance.now() / 1000)) raf = requestAnimationFrame(frame);
+      const t = performance.now();
+      if (t - lastDraw < 30) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
+      lastDraw = t;
+      if (art.draw(t / 1000)) raf = requestAnimationFrame(frame);
     };
     wake.current = () => {
       if (!raf) raf = requestAnimationFrame(frame);

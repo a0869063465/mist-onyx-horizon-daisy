@@ -502,11 +502,11 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Long thần hoàn",
     "stars": 3,
     "gems": 1,
-    "skill": "**__Biến hoá__**:\nKhi ra sân, chọn 1 trong 3 lá phép tạo trên tay để biến hình.\n(Khi ngươi đạt đủ 4 sao sẽ có thêm 3 dạng biến hình nữa, và được nâng cấp thêm 1 công 2 máu)\n\n**__Linh hoạt__**:\nMỗi lần đổi dạng, long thần hồi 1 máu, nhận 1 công dùng cho lần tấn công tiếp theo.\n\nLưu ý: Các lá phép biến hình sẽ biến đổi hình dáng của long thần, và ban hiệu ứng ngay lập tức.\nLong thần sẽ trở về các chỉ số gốc sau khi nó tấn công xong.",
+    "skill": "__**Biến hoá**__\nKhi ta 3 sao, khi ra sân và đầu mỗi lượt của ngươi, chọn 1 trong 3 lá phép tạo ra để biến hình.\nKhi ta 4 sao, sẽ có thêm 3 dạng biến hình nữa, tăng gấp đôi chỉ số nhận được từ Robot mini.\nLưu ý:\nCác lá phép biến hình sẽ biến đổi hình dáng của long thần, và ban hiệu ứng ngay lập tức.\n\n__**Tiến hóa**__\nKhi ta 5 sao, sẽ có thêm 1 lần hành động nữa trong lượt, tăng gấp ba buff nhận từ Linh hoạt.\nKhi ta 6 sao, hiệu ứng dạng biến hình được lưu lại vĩnh viễn, mỗi lần tấn công, ta có thể hiến tế 1 quái 1 sao để tăng 4 công và nhận xuyên chặn.\nLưu ý:\nỞ 6 sao ta mang cùng lúc tối đa 1 + x dạng, x là số Robot mini ta đang lắp ghép. Mang đủ mà biến thêm thì bỏ dạng cũ nhất.\n\n__**Linh hoạt**__\nMỗi lần đổi dạng, long thần hồi 1 máu, nhận 1 công dùng cho lần tấn công tiếp theo.\nLưu ý:\nLong thần sẽ trở về các chỉ số gốc sau khi nó tấn công xong.",
     "atk": 2,
     "def": 1,
     "mdef": 1,
-    "hp": 3,
+    "hp": 2,
     "art": "long-than-hoan",
     "since": "2026-11-28"
   },
@@ -706,7 +706,7 @@ export const MONSTERS: MonsterCard[] = [
     "atk": 5,
     "def": 0,
     "mdef": 0,
-    "hp": 3,
+    "hp": 1,
     "art": "vua-huyen-thu-gazelle",
     "since": "2026-12-14"
   },
@@ -917,7 +917,7 @@ export const MONSTERS: MonsterCard[] = [
   {
     "id": "hiep-si-cua-vua",
     "name": "Hiệp sĩ của vua",
-    "stars": 2,
+    "stars": 3,
     "gems": 1,
     "skill": "__**Khiên**__\nTrước lần nhận sát thương đầu tiên trong lượt, ta +4 thủ hoặc thủ phép tuỳ vào sát thương ta sắp nhận.\n\n__**Lời thề**__\nLần đầu ta kích hoạt skill, ta gọi hiệp sĩ của hậu lên tay, nếu đã có, thì rút 1 lá bài.\n\n__**Kiếm**__\nTiêu hao 1 mana, để +3 công khi tấn công",
     "atk": 3,
@@ -941,7 +941,7 @@ export const MONSTERS: MonsterCard[] = [
   {
     "id": "hiep-si-cua-hau",
     "name": "Hiệp sĩ của hậu",
-    "stars": 2,
+    "stars": 3,
     "gems": 1,
     "skill": "__**Khiên**__\nTrước lần nhận sát thương đầu tiên trong lượt, ta +4 thủ hoặc thủ phép tuỳ vào sát thương ta sắp nhận.\n\n__**Lời thề**__\nLần đầu ta kích hoạt skill, ta gọi hiệp sĩ của vua lên tay, nếu đã có, thì rút 1 lá bài.\n\n__**Kiếm**__\nTiêu hao 1 mana, để +3 công khi tấn công",
     "atk": 3,
@@ -1017,7 +1017,7 @@ export const MONSTERS: MonsterCard[] = [
   {
     "id": "berfomet",
     "name": "Berfomet",
-    "stars": 2,
+    "stars": 3,
     "gems": 1,
     "skill": "__**Cuồng nộ**__\nKhi ta bị dính 1 đòn sát thương, lớp phòng ngự chặn được sát thương đó sẽ chuyển thành công cho đòn đánh kế tiếp.\nNếu chưa kịp đánh đã hy sinh, ta sẽ ra đòn cuối cùng lên kẻ địch mạnh nhất.\n\nLưu ý:\nTa không thể trả đòn như các quái thú khác mà chỉ có thể ra đòn khi tấn công.\nSau đòn đánh, công về cơ bản, phòng ngự cũng quay trở về.",
     "atk": 3,
@@ -1134,8 +1134,8 @@ export const MONSTERS: MonsterCard[] = [
   {
     "id": "chien-binh-nam-cham-beta",
     "name": "Chiến binh nam châm Beta",
-    "stars": 2,
-    "gems": 2,
+    "stars": 3,
+    "gems": 1,
     "skill": "__**Hoán vị từ trường**__\nKhi ta được triệu hồi, chọn 1 kẻ địch trên sân, đẩy nó về tay hoặc thay đổi hàng của nó.\n\n__**Kích điện**__\nChọn 1 chiến binh nam châm đồng minh khác loại trên sân, kích lại hiệu ứng Khi triệu hồi của nó.\n\n__**Hút**__\nKhi ta rời sân, chọn 1 chiến binh nam châm khác loại trong bộ bài, và đưa nó lên sân.\nLưu ý:\nNếu không làm được, thì hoàn lại 1 mana.\n\n__**Điện lưu**__\nMỗi loại chiến binh nam châm được triệu hồi cho 1 stack. Lúc lao lên tấn công, mỗi stack cho +1 công, mất hết stack sau khi ra đòn.\n\nLưu ý: Các chiến binh nam châm không chịu ảnh hưởng của hiệu ứng làm mới bài trên tay khi vừa chịu hiệu ứng của từ lực trong lượt.",
     "atk": 4,
     "def": 1,

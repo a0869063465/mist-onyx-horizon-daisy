@@ -1,5 +1,5 @@
 import { GOD_NAMES } from "@/lib/god-names";
-import { Fragment, useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { Fragment, memo, useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { KEYWORDS, KEYWORD_INFO, titleKeywords, type KeywordId } from "@/lib/keywords";
 import { CopyText } from "@/components/game/copy-text";
 import { TaggedBody } from "@/components/game/tagged-text";
@@ -65,7 +65,7 @@ export function SkillGlyph({ name, center = false }: { name: string; center?: bo
 }
 
 /** Gradients the 3D glyphs and gems share; rendered once per sheet. */
-export function GlyphDefs() {
+export const GlyphDefs = memo(function GlyphDefs() {
   return (
     <svg className="glyph-defs" width="0" height="0" aria-hidden="true">
       <defs>
@@ -196,7 +196,7 @@ export function GlyphDefs() {
       </defs>
     </svg>
   );
-}
+});
 
 /** Emblem colours of the action buttons over a monster on the board: a skill kind, or orange for attack. */
 const BRIEF_ON = false;

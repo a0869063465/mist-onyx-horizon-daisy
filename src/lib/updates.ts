@@ -1507,6 +1507,8 @@ export const PENDING_NOTES: string[] = [
   "Keyword: chỉ còn hiện các keyword có luật riêng (Bọc thép, Khổng lồ, Đột kích, Nanh vuốt, Khoá 1, Luồn lách 2, Đòn đánh phép, Đâm xuyên, Hộ vệ, Tháo vát, Đá tảng). Siêu tốc đổi tên thành Đột kích. Bấm icon keyword trên bảng quái để xem tên và mô tả. Hiệp sĩ hộ vệ không còn bị giới hạn chỉ đứng hàng trước.",
   "Lá phép mới Liên kết sức mạnh (0 mana): chọn 1 đồng minh có nhóm liên kết trên sân, lấy 1 lá khác trong nhóm đó từ bộ bài lên tay.",
   "Dung hợp trên sân: khi mọi nguyên liệu của một quái dung hợp đều đang đứng trên sân, bạn dung hợp được ngay mà không cần lá nào trên tay, tốn thêm 1 mana.",
+  "Cân bằng: Vua huyễn thú Gazelle còn 1 máu. Berfomet, Hiệp sĩ của vua và Hiệp sĩ của hậu lên 3 sao. Chiến binh nam châm Beta lên 3 sao, mana còn 1.",
+  "Long thần hoàn còn 2 máu. Biến hoá mời 3 dạng ngay từ 3 sao; từ 4 sao chỉ số nhận từ Robot mini gấp đôi. Thêm Tiến hóa: 5 sao có thêm 1 lần hành động và Linh hoạt gấp ba; 6 sao giữ hiệu ứng dạng biến hình và có thể hiến tế 1 quái 1 sao khi tấn công để +4 công và xuyên chặn.",
 ];
 
 function remarkOf(notes: string[]) {
