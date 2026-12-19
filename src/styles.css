@@ -13253,11 +13253,9 @@ html[data-flatfx] .es-vid { mix-blend-mode: screen; }
 .mark.is-loss b,
 .mark.is-gain b { animation: peek-number 1.4s ease-in-out infinite; }
 @keyframes peek-number { 50% { filter: brightness(1.35); } }
-/* A monster the queue would bring down shows as a blue ghost. */
+/* Gc6: quái sắp bị hạ trong hàng chờ: lá gốc ẩn đi, thay bằng hình tĩnh "lá chớm vỡ" (.fore-crack) vẽ ngay trên ô. */
 .slot.is-doomed .field-unit {
-  filter: grayscale(0.7) sepia(0.5) hue-rotate(170deg) saturate(2.6) brightness(1.05) drop-shadow(0 0 calc(1.2 * var(--cqw)) rgba(90, 190, 255, 0.9));
-  opacity: 0.55;
-  animation: peek-ghost 1.8s ease-in-out infinite;
+  opacity: 0;
 }
 @keyframes peek-ghost { 50% { opacity: 0.36; } }
 /* A queued icon that has gone through in the preview: a crack in the board where it was. */
@@ -16835,3 +16833,48 @@ b.ink-god-osiris { color: #ff3b3b; }
 @keyframes sl-spin { from { transform: rotate(45deg); } to { transform: rotate(405deg); } }
 @keyframes sl-pulse { 50% { transform: rotate(45deg) scale(0.7); opacity: 0.7; } }
 @media (prefers-reduced-motion: reduce) { .sl, .sl-gem i { animation: none; } }
+
+/* ---- Gc6 (chủ game 19/12): báo trước kết quả hàng chờ, chỉ để hiển thị (không chặn bấm, không đổi luật) ---- */
+/* Hình tĩnh "lá chớm vỡ" phủ đúng ô quái; khung hình dùng lại .shatter* của hiệu ứng vỡ. */
+.fore-crack { position: absolute; z-index: 14; pointer-events: none; }
+/* Số chỉ số/máu trên quái: tăng xanh da trời (như buff), giảm và máu còn lại đỏ, hồi máu xanh lục, "?" khi ngẫu nhiên. */
+.field-unit .fstat.is-fore-up { --tier: #3ec6ff; color: #8fdcff; }
+.field-unit .fstat.is-fore-down { --tier: #ff2a20; color: #ff5a50; }
+.field-unit .fstat.is-fore-heal { --tier: #2fd36b; color: #a6ffc3; }
+.field-unit .fstat.is-fore-unsure { --tier: #d9c27a; color: #fff1c2; }
+/* Mũi tên theo độ chênh: tăng ▲ phía trên số, giảm ▼ phía dưới số. */
+.field-unit .fstat.is-fore-up::after,
+.field-unit .fstat.is-fore-heal::after,
+.field-unit .fstat.is-fore-down::after {
+  position: absolute;
+  left: 50%;
+  font-size: 0.42em;
+  line-height: 1;
+  transform: translateX(-50%);
+  -webkit-text-stroke: 0;
+  text-shadow: 0 0 0.3em currentColor;
+  pointer-events: none;
+}
+.field-unit .fstat.is-fore-up::after,
+.field-unit .fstat.is-fore-heal::after { content: "\25B2"; top: -0.5em; }
+.field-unit .fstat.is-fore-down::after { content: "\25BC"; bottom: -0.5em; }
+.field-unit .fstat.is-fore { animation: peek-number 1.4s ease-in-out infinite; }
+/* Máu người chơi: "?" khi kết quả hàng chờ tuỳ lần quay. */
+.mark.is-fore-unsure, .mark.is-fore-unsure b { color: #fff1c2; }
+/* Icon khống chế/bất lợi: sắp gắn thì mờ và nhấp nháy, sắp bị gỡ thì mờ và gạch chéo. */
+.badges i.is-fore-new { opacity: 0.72; pointer-events: none; animation: peek-number 1.2s ease-in-out infinite; filter: drop-shadow(0 0 0.25em rgba(255, 70, 70, 0.9)); }
+.badges i.is-debuff.is-fore-new { pointer-events: none; }
+.badges i.is-fore-clear { position: relative; opacity: 0.4; filter: grayscale(0.7); }
+.badges i.is-fore-clear::after {
+  content: "";
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  top: 50%;
+  height: 0.16em;
+  min-height: 2px;
+  background: #ff4141;
+  transform: rotate(-18deg);
+  box-shadow: 0 0 0.3em rgba(255, 40, 40, 0.8);
+  pointer-events: none;
+}
