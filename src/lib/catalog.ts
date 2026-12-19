@@ -1875,6 +1875,14 @@ export const SPELLS: SpellCard[] = [
     "effect": "Phép chậm 1 mana\nTẩy não 1 quái thú dưới 4 sao trên sân của đối thủ về phe sân phe mình trong 1 lượt. (Nếu đã hết chỗ hàng trên hoặc dưới vị trí quái đó đang đứng thì không dùng được)\nQuái thú 4 sao trở lên phải trả thêm 1 mana cho mỗi sao, những quái thú cấp cao đó không thể dùng làm nguyên liệu hiến tế hay dung hợp để triệu hồi 1 quái khác.",
     "picture": "spell:tay-nao"
   },
+  // Thay đổi trái tim (C1a, chủ game 19/12): phép chậm 1 mana, luật `CHANGE_CARD` trong duel.ts. Chữ lá để trống, chờ bước chữ mô tả.
+  {
+    "id": "thay-doi-trai-tim",
+    "name": "Thay đổi trái tim",
+    "gems": 1,
+    "effect": "",
+    "picture": "spell:thay-doi-trai-tim"
+  },
   {
     "id": "con-mat-thau-su-that",
     "name": "Con mắt thấu sự thật",

@@ -339,8 +339,9 @@ export type FieldMon = {
   /** Hộp ma thuật (chủ game 02/11): đứng ở sân của bên kia tới hết vòng; giá trị là bên chủ thật. Không ai điều khiển. */
   abroad?: Side;
   /** Tẩy não (chủ game 06/12): quái bị lấy sang sân bên này tới hết lượt chung, phe này điều khiển. `from` = chủ gốc, `slot` = ô cũ
-   *  bên chủ gốc (về lại lúc hết lượt). Chết hay rời sân thì vào mộ chủ gốc. */
-  mind?: { from: Side; slot: Slot };
+   *  bên chủ gốc (về lại lúc hết lượt). Chết hay rời sân thì vào mộ chủ gốc. `heart`: đổi chủ vì Thay đổi trái tim (C1a,
+   *  chủ game 19/12): dùng tuỳ ý cả hiến tế, ngoại lệ luật vòng tấn công tới hết lượt chung (`heartFree`). */
+  mind?: { from: Side; slot: Slot; heart?: true };
   /** Luật L2 quái ẩn (hidden-kinds.ts): `left` vòng còn đứng úp, `wake` vòng còn chờ kích hoạt (kiểu 2), `ready` đã
    *  chớp hồng, `hit` đã bị đánh/kỹ năng (giao tranh xong thì về xấp). */
   lurk?: { left: number; wake?: number; ready?: boolean; hit?: boolean };
@@ -10408,7 +10409,7 @@ function attackMonsterCore(state: Duel, attackerUid: string, defenderUid: string
   if (state.step !== "main" || state.winner || !canTargetFoe(state)) {
     return canTargetFoe(state) ? state : note(state, "Lượt đầu không được nhắm đối thủ.");
   }
-  if (attackRound(state) !== state.turn) return note(state, "Chưa đến vòng của bạn, không được tấn công.");
+  if (attackRound(state) !== state.turn && !heartFree(state.players[state.turn].field.find((mon) => mon?.uid === attackerUid))) return note(state, "Chưa đến vòng của bạn, không được tấn công.");
   const waiting = needUpkeep(state);
   if (waiting) return waiting;
   const you = state.players[state.turn];
@@ -10502,7 +10503,7 @@ function attackFaceCore(state: Duel, attackerUid: string, soulChosen = false): D
   const waiting = needUpkeep(state);
   if (waiting) return waiting;
   if (!canTargetFoe(state)) return note(state, "Lượt đầu không được nhắm đối thủ.");
-  if (attackRound(state) !== state.turn) return note(state, "Chưa đến vòng của bạn, không được tấn công.");
+  if (attackRound(state) !== state.turn && !heartFree(state.players[state.turn].field.find((mon) => mon?.uid === attackerUid))) return note(state, "Chưa đến vòng của bạn, không được tấn công.");
   const you = state.players[state.turn];
   if (you.attackLock > 0) return note(state, "Bạn đang bị cấm tấn công.");
   const attacker = you.field.find((mon) => mon?.uid === attackerUid) ?? null;
@@ -10840,7 +10841,7 @@ function actGate(state: Duel, uid: string, skillIndex: number, targetUid: string
     const taunted = tauntBar(state, uid, targetUid);
     if (taunted) return note(state, taunted);
   }
-  if (harmSkill(mon.cardId, skillIndex) && attackRound(state) !== state.turn) return note(state, "Chưa đến vòng của bạn, không được tấn công.");
+  if (harmSkill(mon.cardId, skillIndex) && attackRound(state) !== state.turn && !heartFree(mon)) return note(state, "Chưa đến vòng của bạn, không được tấn công.");
   if (mon.used && !skillIsFree(mon.cardId, skillIndex)) return note(state, "Quái này đã hành động trong vòng này.");
   return null;
 }
@@ -11698,6 +11699,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
   if (card.id === TRADE_CARD) return castTrade(state, side, handIndex, replay);
   if (card.id === TWIN_CARD) return castTwin(state, side, handIndex, replay);
   if (card.id === WITHER_CARD) return castWither(state, side, handIndex, targetUid, replay);
+  if (card.id === CHANGE_CARD) return castChange(state, side, handIndex, targetUid, sourceUid, replay);
   if (card.id === SEAL_CARD) return castSeal(state, side, handIndex, replay);
   if (card.id === PURGE_CARD) return castPurge(state, side, handIndex, replay);
   if (!replay && card.id === "hap-thu-ma-phap" && state.pending?.kind !== "spell" && state.pending?.kind !== "lash" && !chargedWhip(state) && !slowWaiting(state) && !eatFor(state, side)) {
@@ -17901,7 +17903,7 @@ function mindStars(mon: FieldMon): number {
 /** Quái từ 4 sao đang bị tẩy não, hoặc mũ trống của Mũ ảo thuật (chủ game 10/12): không làm nguyên liệu hiến tế hay dung hợp. */
 function mindBarred(mon: FieldMon | null | undefined): boolean {
   if (mon?.cardId === "mu") return true;
-  return Boolean(mon?.mind && mindStars(mon) >= MIND_HIGH);
+  return Boolean(mon?.mind && !mon.mind.heart && mindStars(mon) >= MIND_HIGH);
 }
 
 /** Ô trên sân `side` cho quái đang đứng ở ô `from` bên kia: đúng ô đó nếu trống, không thì ô trống gần nhất cùng hàng. */
@@ -17954,18 +17956,24 @@ function mindHome(state: Duel): Duel {
   );
   if (rows.length === 0) return state;
   let next = setSlots(state, rows.map(({ at, slot }) => ({ side: at, slot, mon: null })));
-  for (const { at, mon } of rows) {
-    const { from, slot } = mon.mind!;
+  // Thay đổi trái tim về trước (về đúng ô cũ, cặp đổi chỗ cho nhau nên ô cũ thường còn trống), rồi tới Tẩy não.
+  const order = [...rows.filter((row) => row.mon.mind!.heart), ...rows.filter((row) => !row.mon.mind!.heart)];
+  for (const { at, mon } of order) {
+    const { from, slot, heart } = mon.mind!;
     const back: FieldMon = { ...(at === from ? mon : shedEnv(mon)), mind: undefined };
-    const home = homeSlot(next, from, slot);
+    const home = heart ? heartHome(next, from, slot) : homeSlot(next, from, slot);
     if (home === null) {
       const owner = next.players[from];
       next = { ...next, players: next.players.map((player, who) => (who === from ? { ...owner, spent: [...(owner.spent ?? []), clockBase(mon.cardId)] } : player)) as [Player, Player] };
-      next = note(next, `${cardOf(mon).name} hết tẩy não nhưng sân chủ đã đầy, vào mộ.`, "spell");
+      next = note(next, heart ? `${cardOf(mon).name} hết Thay đổi trái tim nhưng sân chủ đã đầy, vào mộ.` : `${cardOf(mon).name} hết tẩy não nhưng sân chủ đã đầy, vào mộ.`, "spell");
       continue;
     }
     next = setSlots(next, [{ side: from, slot: home, mon: back }]);
   }
+  const hearts = rows.some((row) => row.mon.mind!.heart);
+  const minds = rows.some((row) => !row.mon.mind!.heart);
+  if (hearts && !minds) return note(next, "Thay đổi trái tim hết tác dụng, quái trở về chủ cũ.", "spell");
+  if (hearts) next = note(next, "Thay đổi trái tim hết tác dụng, quái trở về chủ cũ.", "spell");
   return note(next, "Tẩy não hết tác dụng, quái trở về chỗ cũ.", "spell");
 }
 
@@ -18000,6 +18008,147 @@ function mindGrave(prev: Player, player: Player, side: Side, died: Array<{ id: s
     away.push({ from: mon.mind!.from, id: clockBase(mon.cardId) });
   }
   return { player: reserve === player.reserve && monsterDeck === player.monsterDeck ? player : { ...player, reserve, monsterDeck }, keep, away };
+}
+
+/**
+ * Thay đổi trái tim (C1a, chủ game 19/12): phép chậm 1 mana. Chọn 1 quái đồng minh và 1 quái địch từ 2 sao trở xuống; khi phép
+ * nổ, 2 quái HOÁN ĐỔI Ô và ĐỔI CHỦ cho nhau (`mind` có `heart`), cả hai được cấp lại đầy đủ hành động (`heartRefresh`), mỗi
+ * bên dùng tuỳ ý (đánh, skill, chặn, ngoài giao tranh, cả hiến tế; ngoại lệ luật vòng tấn công: `heartFree`) tới hết lượt
+ * chung. Hết lượt chung (`mindHome`) mỗi quái về chủ cũ, về ô cũ; ô cũ bị chiếm thì ô trống đầu tiên cùng hàng (`heartHome`).
+ * Chủ game chốt: không tính quái token (bản sao, Mũ, Chân kén, Kén ngài); quái địch ẩn mình không chọn được; thiếu 1 trong 2
+ * mục tiêu thì không dùng được; phép còn chờ mà 1 trong 2 quái hết hợp lệ (chết, rời sân, lên từ 3 sao) thì cả phép mất hiệu
+ * lực; đang mượn mà 1 quái chết (vào mộ chủ gốc như Tẩy não, `mindGrave`) thì quái kia vẫn về chủ cũ; không gỡ khống chế.
+ * Claude tự hiểu (CHỜ chủ game): không chọn quái đang trong mũ, đang ở nhờ sân kia (Hộp ma thuật), đang bị Tẩy não hoặc đang
+ * đổi chủ, quái đồng minh đang úp (ẩn); sân chủ đầy lúc về thì vào mộ chủ gốc (như Tẩy não).
+ */
+export const CHANGE_CARD = "thay-doi-trai-tim";
+/** Quái địch phải từ mốc sao này trở xuống. */
+export const CHANGE_MAX_STARS = 2;
+
+/** Quái token (chủ game 19/12: không tính): bản sao, Mũ (cả mũ của Mũ ảo thuật), Chân kén, Kén ngài. */
+function changeToken(mon: FieldMon): boolean {
+  return mon.copy || mon.cardId === "mu" || mon.cardId === "chan-ken" || mon.cardId === "ken-ngai";
+}
+
+/** Điều kiện chung của 2 quái: còn sống, không token, không trong mũ, không ở nhờ sân kia, không đang bị mượn. */
+function changeBase(mon: FieldMon | null | undefined): mon is FieldMon {
+  return Boolean(mon && mon.hp > 0 && !changeToken(mon) && !mon.capped && mon.abroad === undefined && !mon.mind);
+}
+
+function changeAllyFits(mon: FieldMon | null | undefined): mon is FieldMon {
+  return changeBase(mon) && !mon.lurk;
+}
+
+function changeFoeFits(mon: FieldMon | null | undefined): mon is FieldMon {
+  return changeBase(mon) && !mon.lurk && !godOn(mon) && liveStars(mon) <= CHANGE_MAX_STARS;
+}
+
+/** Quái đồng minh của `side` chọn được cho Thay đổi trái tim. */
+export function changeAllies(state: Duel, side: Side): string[] {
+  return state.players[side].field.flatMap((mon) => (changeAllyFits(mon) ? [mon.uid] : []));
+}
+
+/** Quái địch (của bên kia) mà `side` chọn được cho Thay đổi trái tim: từ 2 sao trở xuống. */
+export function changeFoes(state: Duel, side: Side): string[] {
+  return state.players[(1 - side) as Side].field.flatMap((mon) => (changeFoeFits(mon) ? [mon.uid] : []));
+}
+
+/** Dùng được ngay (lượt chính của `side`, đủ mana, có đủ cả 2 mục tiêu). Thiếu thì kéo rê không hiện mục tiêu. */
+export function changeReady(state: Duel, side: Side, handIndex?: number): boolean {
+  if (state.winner !== null || state.step !== "main" || state.turn !== side || state.pending || !canTargetFoe(state)) return false;
+  const player = state.players[side];
+  const tolled = handIndex === undefined ? false : Boolean(player.tolls?.[handIndex]);
+  const gems = spellCard(CHANGE_CARD)?.gems ?? 1;
+  if (playBill(gems, tolled, player.orb, player.flask)) return false;
+  return changeAllies(state, side).length > 0 && changeFoes(state, side).length > 0;
+}
+
+/** Mã nguồn của phép chờ trong chuỗi: "uid đồng minh|uid địch" (giữ đúng 2 mục tiêu gốc, không ai che hay đổi hướng). */
+function changeCode(allyUid: string, foeUid: string): string {
+  return `${allyUid}|${foeUid}`;
+}
+
+function changeParse(code: string | null): { ally: string; foe: string } | null {
+  const [ally, foe] = (code ?? "").split("|");
+  return ally && foe ? { ally, foe } : null;
+}
+
+/** Cấp lại đầy đủ hành động (chủ game 19/12): bỏ đã hành động, xám, lần Tháo vát, lượt tấn công của nhóm. Không gỡ khống chế. */
+function heartRefresh(mon: FieldMon): FieldMon {
+  return { ...mon, used: false, dim: false, knack: undefined, stanceUsed: false, kin: mon.kin ? { ...mon.kin, swung: false } : undefined };
+}
+
+/** Quái đang đổi chủ vì Thay đổi trái tim: được tấn công, dùng skill gây sát thương dù phe đang điều khiển không giữ token vòng. */
+export function heartFree(mon: FieldMon | null | undefined): boolean {
+  return Boolean(mon?.mind?.heart);
+}
+
+/** Ô về của quái hết Thay đổi trái tim: ô cũ; bị chiếm thì ô trống đầu tiên cùng hàng, rồi ô trống bất kỳ; hết chỗ thì null. */
+function heartHome(state: Duel, side: Side, slot: number): number | null {
+  const field = state.players[side].field;
+  if (!field[slot]) return slot;
+  const row = backSlot(slot as Slot) ? [3, 4, 5] : [0, 1, 2];
+  const free = row.find((at) => !field[at]);
+  if (free !== undefined) return free;
+  const any = ALL_SLOTS.find((at) => !field[at]);
+  return any ?? null;
+}
+
+function changeCheck(state: Duel, side: Side, allyUid: string | null, foeUid: string | null): string | null {
+  if (state.step !== "main" || state.turn !== side || state.pending) return "Thay đổi trái tim là phép chậm, chỉ dùng trong lượt chính của bạn.";
+  const allies = changeAllies(state, side);
+  const foes = changeFoes(state, side);
+  if (!allies.length || !foes.length) return "Thay đổi trái tim cần 1 quái thú đồng minh và 1 kẻ địch từ 2 sao trở xuống (không tính quái token).";
+  if (!allyUid || !allies.includes(allyUid)) return "Chọn 1 quái thú đồng minh.";
+  if (!foeUid || !foes.includes(foeUid)) return "Chọn 1 kẻ địch từ 2 sao trở xuống.";
+  return null;
+}
+
+function castChange(state: Duel, side: Side, handIndex: number, targetUid: string | null, sourceUid: string | null, replay: boolean): Duel {
+  const player = state.players[side];
+  if (replay) {
+    // Phép nổ: lá đã vào mộ lúc thi triển, chỉ bỏ bản tạm trên tay rồi đổi chỗ.
+    const pick = changeParse(sourceUid);
+    return changeLand(patch(state, side, dropHandCard(player, handIndex)), side, pick?.ally ?? null, pick?.foe ?? null);
+  }
+  const card = spellCard(CHANGE_CARD)!;
+  // Giao diện gửi đồng minh ở `sourceUid`, địch ở `targetUid`; máy và bản cũ có thể gửi gộp "đồng minh|địch".
+  const packed = changeParse(sourceUid);
+  const allyUid = packed?.ally ?? sourceUid;
+  const foeUid = packed?.foe ?? targetUid;
+  const bad = changeCheck(state, side, allyUid, foeUid);
+  if (bad) return note(state, bad);
+  const before = player.stars;
+  const tolled = Boolean(player.tolls?.[handIndex]);
+  const bill = playBill(card.gems, tolled, player.orb, player.flask);
+  if (bill) return note(state, bill);
+  const paid = payPlayed(player, card.gems, tolled);
+  if (!paid) return note(state, `Cần ${card.gems} gem.`);
+  const dropped = dropHandCard(paid, handIndex);
+  const buried: Player = { ...dropped, spent: [...(dropped.spent ?? []), card.id] };
+  const next = pingStars(patch(state, side, buried), side, before, buried.stars);
+  const ally = state.players[side].field.find((mon) => mon?.uid === allyUid)!;
+  const foe = state.players[(1 - side) as Side].field.find((mon) => mon?.uid === foeUid)!;
+  return beginHold(next, { kind: "spell", owner: side, cardId: card.id, target: foeUid, source: changeCode(allyUid!, foeUid!) }, `${card.name} đang thi triển: ${cardOf(ally).name} và ${cardOf(foe).name}.`);
+}
+
+/** Thay đổi trái tim nổ: 2 quái vẫn hợp lệ thì đổi ô, đổi chủ, cấp lại hành động; 1 trong 2 hết hợp lệ thì cả phép mất hiệu lực. */
+function changeLand(state: Duel, side: Side, allyUid: string | null, foeUid: string | null): Duel {
+  const foeSide = (1 - side) as Side;
+  const ia = allyUid ? state.players[side].field.findIndex((mon) => mon?.uid === allyUid) : -1;
+  const ib = foeUid ? state.players[foeSide].field.findIndex((mon) => mon?.uid === foeUid) : -1;
+  const ally = ia >= 0 ? state.players[side].field[ia] : null;
+  const foe = ib >= 0 ? state.players[foeSide].field[ib] : null;
+  if (!changeAllyFits(ally) || !changeFoeFits(foe)) {
+    const done = note(state, "Thay đổi trái tim mất hiệu lực: 1 trong 2 quái không còn hợp lệ.", "spell");
+    return done.step === "respond" ? keep(done) : done;
+  }
+  const next = setSlots(state, [
+    { side, slot: ia, mon: { ...heartRefresh(shedEnv(foe)), mind: { from: foeSide, slot: ib as Slot, heart: true } } },
+    { side: foeSide, slot: ib, mon: { ...heartRefresh(shedEnv(ally)), mind: { from: side, slot: ia as Slot, heart: true } } },
+  ]);
+  const done = note(next, `Thay đổi trái tim: ${cardOf(ally).name} và ${cardOf(foe).name} đổi chỗ, đổi chủ tới hết lượt.`, "spell");
+  return done.step === "respond" ? keep(done) : done;
 }
 
 /** Huỷ diệt đang chờ trong chuỗi: chỉ Hấp thụ ma pháp hoá giải được, không quái nào chặn hay che được. */

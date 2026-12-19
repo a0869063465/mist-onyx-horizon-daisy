@@ -98,6 +98,9 @@ import {
   fogAllies,
   FOG_KING,
   HEX_ATK_CARD,
+  CHANGE_CARD,
+  changeAllies,
+  changeFoes,
   hexAtkFoes,
   hexAtkMages,
   hoofRiders,
@@ -803,6 +806,9 @@ function spellMoves(state: Duel, list: Move[]) {
           ? hexAtkMages(state, ME).flatMap((mage) => hexAtkFoes(state, ME).map((foe): [string | null, string | null] => [foe, mage]))
           : id === HOOF_CARD
             ? hoofRiders(state, ME).flatMap((rider) => hoofTargets(state, ME).map((foe): [string | null, string | null] => [foe, rider.uid]))
+            : id === CHANGE_CARD
+              ? // Thay đổi trái tim (C1a): mọi cặp đồng minh × kẻ địch 2 sao trở xuống; máy chấm điểm như mọi nước.
+                changeAllies(state, ME).flatMap((ally) => changeFoes(state, ME).map((foe): [string | null, string | null] => [foe, ally]))
             : id === WITHER_CARD
               ? cheapDrops(state, witherPicks(state, ME, index)).map((drop): [string | null, string | null] => [drop, null])
               : // Hoán đổi only swaps the machine's own monster, so a monster of the other side is never its target.
