@@ -684,3 +684,12 @@ Object.assign((TAGGED_SKILLS["Siêu ma đạo kiếm sĩ"] ??= {}), {
     notes: ["Lưu ý: Khi {spell|ấn chú hắc thuật} nhận {skill|sát thương phép bóng tối}, ấn {act|nổ} và gây {turn|160%} {act|sát thương}."],
   },
 });
+// Thay đổi trái tim (C1a, 19/12): Claude viết theo chữ chủ game, tự duyệt.
+Object.assign(TAGGED_EXTRA_SPELLS, {
+  "Thay đổi trái tim": {
+    lines: [
+      "{act|Chọn} {ally|1 quái thú đồng minh}, và {foe|1 kẻ địch} {star2|từ 2 sao trở xuống}, {act|cấp lại} đầy đủ {turn|hành động}, {ally|2 bên} có quyền tùy ý {act|sử dụng} chúng {turn|đến hết lượt}.",
+    ],
+    notes: ["Lưu ý: không tính các {mon|quái token}."],
+  },
+});
