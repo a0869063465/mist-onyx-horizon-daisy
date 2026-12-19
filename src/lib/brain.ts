@@ -127,6 +127,7 @@ import {
   despellPicks,
   despellWalls,
   envLive,
+  envPause,
   harmShift,
   magnetShown,
 } from "./duel.ts";
@@ -485,11 +486,14 @@ export function judge(state: Duel, me: Side = ME): number {
   // Phá giải phép thuật (C1e): máy chỉ thấy lợi khi gỡ được thứ đang cản mình, nên chỉ trừ điểm tường thành và môi trường
   // còn tác dụng của đối thủ, và bất lợi trên quái của chính máy (ngoài choáng/xích đã tính trong monValue). Ước lượng.
   score -= despellWalls(F).filter((wall) => wall !== "wither").length * 3;
-  if (envLive(F) || (magnetShown(F) && !F.envMute)) score -= 3;
+  // Mỗi môi trường còn chạy của đối thủ tính riêng (lá chỉ tạm dừng 1 môi trường mỗi lần); Vùng hỗn mang đã tính ở `chaos` dưới.
+  if (envLive(F)) score -= 3;
+  if (magnetShown(F) && !envPause(F, "magnet")) score -= 3;
   score -= live(P.field).filter((mon) => harmShift(mon)).length * 2.5;
   // Vùng hỗn mang đang đếm (Nghi thức): Nhà ảo thuật hỗn mang chắc chắn xuống sân, đáng giá dần theo số lượt còn lại;
   // về 0 thì vẫn kém hơn quái đã đứng trên sân một chút, để máy gọi nó xuống ngay.
-  const chaos = (own: typeof P) => (own.chaos ? chaosWorth() * Math.max(0, 0.95 - 0.04 * own.chaos.left) : 0);
+  // Bị Phá giải phép thuật tạm dừng thì bộ đếm đứng thêm bấy nhiêu lượt: tính như còn xa hơn.
+  const chaos = (own: typeof P) => (own.chaos ? chaosWorth() * Math.max(0, 0.95 - 0.04 * (own.chaos.left + envPause(own, "chaos"))) : 0);
   score += chaos(P) - chaos(F);
   // Đòn kết liễu của đối thủ ở lượt sau, và của máy.
   const danger = threat(state, foe);
@@ -904,7 +908,7 @@ function riteMoves(state: Duel, list: Move[]) {
     const best = (kind: string) => rows.filter((row) => row.kind === kind).sort((a, b) => power(b) - power(a))[0];
     for (const row of [best("monster"), best("spell")]) if (row) tryMove(list, state, ["dig", index, row.id]);
   });
-  if (me.chaos?.left === 0 && !state.pending) {
+  if (me.chaos?.left === 0 && !state.pending && !envPause(me, "chaos")) {
     const open = (from: number, to: number) => me.field.findIndex((cell, at) => at >= from && at < to && !cell && (me.locked?.[at] ?? 0) === 0);
     for (const at of [open(0, 3), open(3, 6)]) if (at >= 0) tryMove(list, state, ["chaos", at as Slot]);
   }

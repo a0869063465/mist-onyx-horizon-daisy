@@ -1,6 +1,7 @@
 // Phá giải phép thuật (C1e, tên tạm, chủ game 19/12): phép ngoài giao tranh 0 mana, mỗi lần chọn 1 trong 3: giải trừ mọi khống
 // chế và bất lợi trên 1 đồng minh (lá đứng yên vẫn đứng yên), phá 1 tường thành của ĐỊCH (lá vào mộ chủ nó), hoặc tạm dừng
-// môi trường của ĐỊCH 7 lượt chung (dùng lại thì tính lại 7). Lá này vào mộ. Không có lựa chọn nào thì không dùng được.
+// ĐÚNG 1 môi trường của ĐỊCH 7 lượt chung (chủ game 19/12: mỗi lần chọn 1, Vùng hỗn mang không ngoại lệ; dùng lại thì
+// tính lại 7). Lá này vào mộ. Không có lựa chọn nào thì không dùng được.
 // Chạy từ thư mục repo: node scripts/despell-rules.mjs
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
@@ -128,33 +129,96 @@ test("Phá tường: chỉ tường của địch; tường của mình không p
   assert.equal(n.players[0].mirror, 3);
 });
 
-test("Môi trường: tạm dừng môi trường của địch 7 lượt chung, hết hạn thì có lại", () => {
+test("Môi trường: tạm dừng lá môi trường của địch 7 lượt chung, hết hạn thì có lại", () => {
   let s = board({ them: { env: GATE } });
-  assert.ok(D.despellPicks(s, 0).includes("env"));
-  s = D.castSpell(s, 0, "env");
+  assert.deepEqual(D.despellPicks(s, 0), ["env:card"]);
+  s = D.castSpell(s, 0, "env:card");
   assert.ok(!s.players[0].hand.includes(CARD), s.live);
-  assert.equal(s.players[1].envMute, 7);
+  assert.equal(s.players[1].envHold?.card, 7);
+  assert.equal(s.players[1].envMute, undefined, "không dùng cờ chung của Địa ngục lửa");
   assert.equal(D.envLive(s.players[1]), undefined);
   for (let i = 0; i < 6; i += 1) s = endRound(s);
-  assert.ok(s.players[1].envMute > 0, "chưa hết hạn sau 6 lượt");
+  assert.ok(D.envPause(s.players[1], "card") > 0, "chưa hết hạn sau 6 lượt");
   s = endRound(s);
-  assert.equal(s.players[1].envMute, undefined, "hết 7 lượt");
+  assert.equal(s.players[1].envHold, undefined, "hết 7 lượt");
   assert.equal(D.envLive(s.players[1]), GATE);
 });
 
+test("Môi trường: Biển sâu bị tạm dừng thì thôi ẩn chỉ số, hết 7 lượt thì ẩn lại", () => {
+  let s = board({ them: { env: "bien-sau", sea: true } });
+  s = D.castSpell(s, 0, "env:card");
+  assert.equal(s.players[1].sea, false);
+  for (let i = 0; i < 6; i += 1) s = endRound(s);
+  assert.equal(s.players[1].sea, false);
+  s = endRound(s);
+  assert.equal(s.players[1].sea, true);
+});
+
 test("Môi trường: dùng lại lên môi trường đang bị tạm dừng thì tính lại 7 lượt", () => {
-  const s = board({ them: { env: GATE, envMute: 2 } });
-  assert.ok(D.despellPicks(s, 0).includes("env"));
-  const n = D.castSpell(s, 0, "env");
-  assert.equal(n.players[1].envMute, 7);
+  const s = board({ them: { env: GATE, envHold: { card: 2 } } });
+  assert.ok(D.despellPicks(s, 0).includes("env:card"));
+  const n = D.castSpell(s, 0, "env:card");
+  assert.equal(n.players[1].envHold.card, 7);
+});
+
+test("Môi trường: địch có 2 môi trường, chỉ cái được chọn bị tạm dừng, cái kia vẫn chạy", () => {
+  const magnet = { magnet: {}, spent: [D.MAG_ALPHA] };
+  let s = board({ them: { env: GATE, ...magnet } });
+  assert.deepEqual(D.despellPicks(s, 0), ["env:card", "env:magnet"]);
+  const a = D.castSpell(s, 0, "env:magnet");
+  assert.equal(a.players[1].envHold.magnet, 7);
+  assert.equal(D.envPause(a.players[1], "magnet"), 7);
+  assert.equal(D.envPause(a.players[1], "card"), 0);
+  assert.equal(D.envLive(a.players[1]), GATE, "lá môi trường vẫn chạy");
+  const b = D.castSpell(s, 0, "env:card");
+  assert.equal(D.envLive(b.players[1]), undefined);
+  assert.equal(D.envPause(b.players[1], "magnet"), 0, "Từ trường vẫn chạy");
+});
+
+test("Môi trường: Từ trường bị tạm dừng thì không dùng được Hút", () => {
+  const s = board({ turn: 1, them: { magnet: {}, spent: [D.MAG_ALPHA] } });
+  assert.equal(D.magnetFieldReady(s, 1), true, "chưa tạm dừng thì dùng được");
+  const held = { ...s, players: [s.players[0], { ...s.players[1], envHold: { magnet: 3 } }] };
+  assert.equal(D.magnetFieldReady(held, 1), false);
+});
+
+test("Môi trường: Vùng hỗn mang bị tạm dừng 7 lượt chung, bộ đếm đứng yên rồi chạy tiếp", () => {
+  let s = board({ them: { chaos: { left: 4 } } });
+  assert.deepEqual(D.despellPicks(s, 0), ["env:chaos"]);
+  s = D.castSpell(s, 0, "env:chaos");
+  assert.ok(!s.players[0].hand.includes(CARD), s.live);
+  assert.equal(s.players[1].envHold.chaos, 7);
+  for (let i = 0; i < 7; i += 1) {
+    s = endRound(s);
+    assert.equal(s.players[1].chaos?.left, 4, `đứng yên sau ${i + 1} lượt`);
+  }
+  assert.equal(D.envPause(s.players[1], "chaos"), 0, "hết 7 lượt");
+  s = endRound(s);
+  assert.equal(s.players[1].chaos?.left, 3, "đếm tiếp");
+});
+
+test("Môi trường: Vùng hỗn mang về 0 mà bị tạm dừng thì chưa gọi Nhà ảo thuật hỗn mang; số 1 không hiến tế thêm", () => {
+  const zero = board({ turn: 1, foeField: [], them: { chaos: { left: 0 }, envHold: { chaos: 2 } } });
+  const n = D.chaosSummon(zero, 1, 0);
+  assert.equal(n.players[1].field[0], null);
+  assert.ok(n.players[1].chaos, "Vùng hỗn mang còn");
+  const one = board({ turn: 1, them: { chaos: { left: 1, cue: true }, envHold: { chaos: 2 }, reserve: [pile(A)] } });
+  assert.equal(D.chaosEarlyReady(one, 1), false);
+});
+
+test("Môi trường: Địa ngục lửa vẫn vô hiệu cả lá môi trường lẫn Từ trường (cờ chung), không đụng Vùng hỗn mang", () => {
+  const s = board({ them: { env: GATE, magnet: {}, spent: [D.MAG_ALPHA], chaos: { left: 3 }, envMute: 4 } });
+  assert.equal(D.envPause(s.players[1], "card"), 4);
+  assert.equal(D.envPause(s.players[1], "magnet"), 4);
+  assert.equal(D.envPause(s.players[1], "chaos"), 0);
 });
 
 test("Môi trường: chỉ môi trường của địch; môi trường của mình không phải lựa chọn", () => {
-  const s = board({ me: { env: GATE } });
+  const s = board({ me: { env: GATE, chaos: { left: 3 } } });
   assert.deepEqual(D.despellPicks(s, 0), []);
-  const n = D.castSpell(s, 0, "env");
+  const n = D.castSpell(s, 0, "env:card");
   assert.ok(n.players[0].hand.includes(CARD));
-  assert.equal(n.players[0].envMute, undefined);
+  assert.equal(n.players[0].envHold, undefined);
 });
 
 test("Ngoài giao tranh: không dùng trong chuỗi phản ứng, không dùng ở lượt đối thủ", () => {
@@ -172,7 +236,7 @@ test("Máy: thấy nước dùng lá lên đồng minh dính bất lợi, tườ
   const acts = B.mainMoves(s).map((move) => move.act).filter((act) => act[0] === "spell" && s.players[1].hand[act[1]] === CARD).map((act) => act[2]);
   assert.ok(acts.includes("m1"), JSON.stringify(acts));
   assert.ok(acts.includes("wall:mirror"), JSON.stringify(acts));
-  assert.ok(acts.includes("env"), JSON.stringify(acts));
+  assert.ok(acts.includes("env:card"), JSON.stringify(acts));
 });
 
 await server.close();
