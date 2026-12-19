@@ -168,7 +168,7 @@ export type FieldMon = {
   soul?: number;
   /** Mượn xác hoàn hồn (chủ game 14/12): quái mượn xác không có sức phòng ngự (thủ và thủ phép luôn 0). */
   hollow?: boolean;
-  /** Đánh cắp linh hồn (chủ game 19/12): quái này là linh hồn bị đánh cắp (token) của quái gốc `of`. Tính là quái 1 sao;
+  /** Đánh cắp linh hồn (chủ game 19/12): quái này là linh hồn bị đánh cắp (token) của quái gốc `of`. Token thuần tuý: quái 0 sao;
    *  chết hay rời sân thì biến mất như token, không vào mộ, không về tay/bộ bài (`shedWraiths`, `settleSteal`). */
   wraith?: { of: string };
   /** Đánh cắp linh hồn: quái gốc đang bị đánh cắp linh hồn (uid linh hồn). Bị giải giới + trói chân vô thời hạn, giải trừ
@@ -4104,9 +4104,9 @@ function feedBull(mon: FieldMon, points: number): { mon: FieldMon; healed: numbe
   return { mon: next, healed: heal };
 }
 
-function bullAward(mon: FieldMon, victimId: string, victimDead: boolean): { mon: FieldMon; mend: number } {
+function bullAward(mon: FieldMon, victim: FieldMon, victimDead: boolean): { mon: FieldMon; mend: number } {
   if (mon.cardId !== "dau-si-bo-tot" || !victimDead || numb(mon)) return { mon, mend: 0 };
-  const stars = monsterCard(victimId)?.stars ?? 1;
+  const stars = printStars(victim);
   const points = stars >= 5 ? 4 : stars >= 4 ? 3 : 2;
   const fed = feedBull(mon, points);
   flashMon(mon.uid);
@@ -7197,7 +7197,7 @@ function gazelleFee(): number {
 function strongestOf(mons: FieldMon[]): FieldMon | null {
   if (!mons.length) return null;
   const power = (mon: FieldMon) => {
-    const stars = monsterCard(mon.cardId)?.stars ?? 1;
+    const stars = printStars(mon);
     return [stars + mon.def + mon.mdef + mon.atk + mon.hp, stars, mon.atk];
   };
   let best: FieldMon[] = [];
@@ -10046,8 +10046,8 @@ function resolveMeleeCore(state: Duel, attackerUid: string, defenderUid: string)
   const defPool = phantomPool(defender, them.field);
   const atkPool = phantomPool(attacker, you.field);
   const hit = strikePair(withLegend(shot.attacker), withLegend(answersLater(shot.attacker, shot.defender, meleeBlow)), you.field, them.field, you.roster, them.roster, rockOf(state, attacker), rockOf(state, defender));
-  const awardA = bullAward(hit.attacker, defender.cardId, hit.defender.hp <= 0);
-  const awardD = bullAward(hit.defender, attacker.cardId, hit.attacker.hp <= 0);
+  const awardA = bullAward(hit.attacker, defender, hit.defender.hp <= 0);
+  const awardD = bullAward(hit.defender, attacker, hit.attacker.hp <= 0);
   let wornA = dullHorn(awardA.mon, attacker.horn);
   let wornD = awardD.mon;
   const hornRaw = attacker.horn === "plus" ? Math.min(8, liveAtk(attacker)) : attacker.horn === "splash" ? Math.min(4, liveAtk(attacker)) : liveAtk(attacker);
@@ -10713,8 +10713,8 @@ function resolveFaceRaw(state: Duel, blockerUid: string | null, withSkill = fals
     const shot = openGuardShot(attacker, blocker, meleeBlow, you.field, them.roster);
     const body = withLegend(answersLater(shot.attacker, shot.defender, meleeBlow));
     const hit = strikePair(withLegend(shot.attacker), body, you.field, guarding.field, you.roster, them.roster, rockOf(state, attacker), rockOf(state, blocker));
-    const awardA = bullAward(hit.attacker, body.cardId, hit.defender.hp <= 0);
-    const awardD = bullAward(hit.defender, attacker.cardId, hit.attacker.hp <= 0);
+    const awardA = bullAward(hit.attacker, body, hit.defender.hp <= 0);
+    const awardD = bullAward(hit.defender, attacker, hit.attacker.hp <= 0);
     let wornA = dullHorn(awardA.mon, attacker.horn);
     let wornD = awardD.mon;
     const worn = combatErode(wornA, wornD, side);
@@ -15686,9 +15686,14 @@ function cardStars(id: string, level = 1): number {
 }
 
 /** Sao của quái đang ở sân theo lá in; riêng Hiệp sĩ hộ vệ chưa nâng tính 3 sao (chủ game 14/12). */
+/** Sao in trên lá của quái đang ở sân (không xét cấp); linh hồn bị đánh cắp là token 0 sao (chủ game 19/12). */
+function printStars(mon: Pick<FieldMon, "cardId" | "wraith">): number {
+  return mon.wraith ? 0 : monsterCard(mon.cardId)?.stars ?? 1;
+}
+
 function liveStars(mon: Pick<FieldMon, "cardId" | "level" | "wraith">): number {
-  // Linh hồn bị đánh cắp là quái 1 sao (chủ game 19/12).
-  if (mon.wraith) return 1;
+  // Linh hồn bị đánh cắp là token thuần tuý: quái 0 sao (chủ game 19/12, ĐÃ CHỐT).
+  if (mon.wraith) return 0;
   if (mon.cardId === GUARD_KNIGHT) return cardStars(GUARD_KNIGHT, mon.level ?? 1);
   return monsterCard(mon.cardId)?.stars ?? 0;
 }
@@ -15698,9 +15703,9 @@ function keptField(mon: FieldMon) {
   return !mon.copy && !mon.wraith && mon.cardId !== "chan-ken" && cardStars(mon.cardId, mon.level ?? 1) > 0;
 }
 
-/** Sao của quái trên sân theo lá in và cấp (Tê giác, Hiệp sĩ hộ vệ); linh hồn bị đánh cắp luôn 1 sao (chủ game 19/12). */
+/** Sao của quái trên sân theo lá in và cấp (Tê giác, Hiệp sĩ hộ vệ); linh hồn bị đánh cắp là token 0 sao (chủ game 19/12). */
 function monStars(mon: Pick<FieldMon, "cardId" | "level" | "wraith">): number {
-  return mon.wraith ? 1 : cardStars(mon.cardId, mon.level ?? 1);
+  return mon.wraith ? 0 : cardStars(mon.cardId, mon.level ?? 1);
 }
 
 function keptPile(pile: PileMon) {
@@ -18009,9 +18014,12 @@ export function soulMirrorCount(state: Duel): number {
   return state.players.filter((player) => player.soulMirror).length;
 }
 
-/** Token (Hộ vệ đá, Tế lễ của ác quỷ, quái 0 sao như Chân kén) không phải lá trong bộ: vào mộ cũng không tính. */
+/**
+ * Quái token thuần tuý là quái 0 sao (chủ game 19/12, ĐÃ CHỐT): vào mộ cũng không tính. Quái thật do skill tạo ra (Hộ vệ đá,
+ * Sói con...) từ 1 sao trở lên vẫn tính; bản sao Kuriboh tính theo sao của lá gốc.
+ */
 function mirrorToken(id: string): boolean {
-  return id === ROCK_GUARD || id === ALTAR_TOKEN || (monsterCard(id)?.stars ?? 0) <= 0;
+  return (monsterCard(id)?.stars ?? 0) <= 0;
 }
 
 function mirrorGraves(state: Duel): [string[], string[]] {
@@ -18360,7 +18368,7 @@ function changeLand(state: Duel, side: Side, allyUid: string | null, foeUid: str
 
 /**
  * Đánh cắp linh hồn (C1c, chủ game 19/12, ĐÃ CHỐT): phép chậm 2 mana, nhắm 1 quái trên sân đối thủ. Nổ thì linh hồn của nó
- * thành 1 token bên người dùng lá (`FieldMon.wraith`), đứng cùng hàng (trước/sau) với quái gốc (`mindRoom`): quái 1 sao,
+ * thành 1 token bên người dùng lá (`FieldMon.wraith`), đứng cùng hàng (trước/sau) với quái gốc (`mindRoom`): token 0 sao,
  * đủ kỹ năng (cùng lá, cùng cấp) và công như quái gốc, thủ và thủ phép 0 (`hollow`), máu 1, hành động như quái mới triệu hồi
  * (không chạy "Khi triệu hồi", không tính lượt triệu hồi). Quái gốc ở yên trên sân đối thủ, bị giải giới (`disarmBody`) và
  * trói chân (`FieldMon.reft`, `stuck`) vô thời hạn, giải trừ không gỡ được. Linh hồn bị tiêu diệt (hay rời sân) thì biến

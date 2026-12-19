@@ -447,8 +447,8 @@ function legendWorth(mon: FieldMon): number {
 function monValue(mon: FieldMon, allies: Array<FieldMon | null>): number {
   const s = visibleStats(mon, allies);
   const card = monsterCard(mon.cardId);
-  // Linh hồn bị đánh cắp (Đánh cắp linh hồn) là quái 1 sao.
-  const stars = mon.wraith ? 1 : card?.stars ?? 1;
+  // Linh hồn bị đánh cắp (Đánh cắp linh hồn) là token 0 sao.
+  const stars = mon.wraith ? 0 : card?.stars ?? 1;
   let v = 3 + stars * 1.4 + Math.max(0, s.atk) * 1.3 + Math.max(0, mon.hp) * 1.05 + Math.max(0, s.def) * 0.9 + Math.max(0, s.mdef) * 0.6;
   if (mon.stun > 0) v -= 1.5 + s.atk * 0.4;
   if ((mon.chain ?? 0) > 0) v -= 1 + s.atk * 0.3;

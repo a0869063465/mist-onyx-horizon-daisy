@@ -1,5 +1,5 @@
 // Luật Đánh cắp linh hồn (C1c, chủ game 19/12): phép chậm 2 mana, nhắm 1 quái đối thủ. Linh hồn thành token bên người dùng
-// lá, cùng hàng với quái gốc: 1 sao, đủ kỹ năng + công, thủ/thủ phép 0, máu 1. Quái gốc bị giải giới + trói chân tới khi
+// lá, cùng hàng với quái gốc: token 0 sao, đủ kỹ năng + công, thủ/thủ phép 0, máu 1. Quái gốc bị giải giới + trói chân tới khi
 // linh hồn chết (rồi trở về, giữ máu hiện tại); quái gốc chết thì linh hồn mất; linh hồn chết không vào mộ. Không nhắm quái
 // ẩn mình, token, quái đang bị đánh cắp; giải trừ không gỡ được.
 // Chạy từ thư mục repo: node scripts/c1c-rules.mjs
@@ -141,6 +141,14 @@ test("Không nhắm quái ẩn mình, token (Tế lễ của ác quỷ, Mũ), qu
   assert.deepEqual(D.stealPicks(s, 0), []);
   assert.equal(D.stealReady(s, 0), false);
   assert.equal(D.castSpell(s, 0, "f0").players[0].orb, 3);
+});
+
+test("Linh hồn là token 0 sao (chủ game 19/12): không làm quái 1 sao để hiến (Long thần hoàn), không làm vật hiến Nghi thức", () => {
+  const done = steal(board({ foeField: [mon("f1", ONE, 0)] }), "f1");
+  const soul = soulOf(done, "f1");
+  assert.ok(soul, done.live);
+  assert.ok(!D.dragonOfferPicks(done, 0, "zz").includes(soul.uid), "linh hồn không phải quái 1 sao");
+  assert.ok(!D.chaosOffers(done, 0).includes(`f:${soul.uid}`), "linh hồn không trong 1-3 sao");
 });
 
 test("Linh hồn bị tiêu diệt: biến mất, không vào mộ; quái gốc trở về, giữ máu hiện tại", () => {

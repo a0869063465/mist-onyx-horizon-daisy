@@ -1,6 +1,6 @@
 // Luật Gương của các linh hồn (chủ game 19/12, C1b): phép chậm 1 mana, nổ xong án ngữ ô thành như tường thành vĩnh viễn
 // (mỗi bên tối đa 1, Nổi gió thổi về bộ). Mỗi quái thú vào mộ thật thì người chơi phía đối diện chủ quái mất 1 máu cho mỗi
-// lá đang án ngữ; token không tính; về tay/về bộ không tính; nhiều quái cùng lúc cộng dồn.
+// lá đang án ngữ; quái token thuần tuý (0 sao) không tính, quái thật do skill tạo ra (Hộ vệ đá) vẫn tính; về tay/về bộ không tính; nhiều quái cùng lúc cộng dồn.
 // Chạy từ thư mục repo: node scripts/guong-linh-hon-rules.mjs
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
@@ -17,6 +17,7 @@ const A = "khong-lo-mot-mat";
 const B = "phu-thuy-ti-hon";
 const TURTLE = "rua-may-ban-da";
 const ROCK = "ho-ve-da";
+const CHRYSALIS = "chan-ken";
 
 const mon = (uid, cardId, slot, extra = {}) => {
   const c = C.monsterCard(cardId);
@@ -147,10 +148,28 @@ test("Nhiều quái vào mộ cùng lúc: cộng dồn (Sấm sét tận thế h
   assert.equal(next.players[0].hp, 14, next.live);
 });
 
-test("Token (Hộ vệ đá) bị hạ: không tính", () => {
+test("Quái thật do skill tạo ra (Hộ vệ đá, 1 sao) bị hạ: vẫn tính (chủ game 19/12)", () => {
   const s = board({ me: { mirror: true, field: [{ slot: 0, mon: mon("r1", ROCK, 0) }] } });
   const next = doom(s, 1, "r1");
   assert.ok(!next.players[0].field.some((m) => m?.uid === "r1"), next.live);
+  assert.equal(next.players[1].hp, 15, next.live);
+});
+
+test("Quái token thuần tuý (0 sao, như Chân kén) vào mộ: không tính", () => {
+  assert.equal(C.monsterCard(CHRYSALIS).stars, 0);
+  const s = board({ me: { mirror: true, field: [{ slot: 0, mon: mon("k1", CHRYSALIS, 0) }] } });
+  const next = doom(s, 1, "k1");
+  assert.ok(!next.players[0].field.some((m) => m?.uid === "k1"), next.live);
+  assert.equal(next.players[1].hp, 16, next.live);
+});
+
+test("Linh hồn bị đánh cắp (token 0 sao) bị hạ: không vào mộ, không tính", () => {
+  const set = { ...board({ hand: ["danh-cap-linh-hon"], me: { mirror: true }, foe: { field: [{ slot: 0, mon: mon("f1", A, 0) }] } }), turn: 0, round: 0 };
+  const stolen = flush(D.castSpell(set, 0, "f1"));
+  const soul = stolen.players[0].field.find((m) => m?.wraith?.of === "f1");
+  assert.ok(soul, stolen.live);
+  const next = doom(stolen, 1, soul.uid);
+  assert.ok(!next.players[0].field.some((m) => m?.uid === soul.uid), next.live);
   assert.equal(next.players[1].hp, 16, next.live);
 });
 
