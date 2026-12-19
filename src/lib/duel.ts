@@ -4182,6 +4182,8 @@ function tauntFace(state: Duel, next: Duel, uid: string): boolean {
   const side = state.players[0].field.some((mon) => mon?.uid === uid) ? 0 : 1;
   const foe = (1 - side) as Side;
   if (next.pending?.kind === "face" && next.pending.attacker === uid && next.pending !== state.pending) return true;
+  // Kỹ năng khai không mục tiêu (máy hay khai thế) sẽ nổ vào người chơi: cũng bị Lính đá ép mục tiêu từ chối (báo lỗi nhỏ 19/12).
+  if (next.pending?.kind === "beam" && next.pending.caster === uid && next.pending.target === null && next.pending !== state.pending && next.pending.index !== HORN_SKILL) return true;
   return next.players[foe].hp < state.players[foe].hp;
 }
 
