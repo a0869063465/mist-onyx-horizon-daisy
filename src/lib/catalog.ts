@@ -1861,6 +1861,13 @@ export const SPELLS: SpellCard[] = [
     "effect": "Phép chậm 1 mana\nGiải thoát cho tất cả các quái thú đang có trong mộ của cả 2 bên, huỷ tất cả các bản sao cùng tên ra khỏi tay và trong bộ bài, đồng thời xoá chúng khỏi danh sách quái có thể tương tác từ mộ.\nMỗi 1 quái thú sau này hy sinh cũng mang những lá bài cùng tên với chúng xuống mộ.\nQuân bài này dùng xong sẽ án ngữ trên sân chơi như 1 tường thành vĩnh viễn.",
     "picture": "spell:giai-thoat-linh-hon"
   },
+  // Gương của các linh hồn (chủ game 19/12, C1b): chữ nguyên văn chủ game. Tranh chờ chủ game.
+  {
+    "id": "guong-cua-cac-linh-hon",
+    "name": "Gương của các linh hồn",
+    "gems": 1,
+    "effect": "Phép chậm 1 mana\nNgự ở trên sân như tường thành, mỗi 1 quái thú xuống mộ, sẽ gây cho phía còn lại 1 sát thương vào người chơi."
+  },
   {
     "id": "muon-xac-hoan-hon",
     "name": "Mượn xác hoàn hồn",

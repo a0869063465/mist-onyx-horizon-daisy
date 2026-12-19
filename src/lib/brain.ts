@@ -476,6 +476,10 @@ export function judge(state: Duel, me: Side = ME): number {
   // Bào mòn sinh mệnh đang trên sân: sớm muộn đối thủ bỏ cả tay, nên đáng giá theo số lá trên tay họ (máy mới thấy lá này có lợi).
   const wither = (own: typeof P, other: typeof P) => (own.wither == null ? 0 : 1.5 + Math.min(7, other.hand.length + other.reserve.length) * 1.3);
   score += wither(P, F) - wither(F, P);
+  // Gương của các linh hồn (lá của bên nào cũng vậy): quái của bên nào vào mộ thì bên kia mất máu, nên gương có lợi cho bên
+  // đang có nhiều quái trên sân hơn (nhiều quái có thể chết hơn). Mỗi lá tính riêng.
+  const mirrors = (P.soulMirror ? 1 : 0) + (F.soulMirror ? 1 : 0);
+  if (mirrors) score += mirrors * 0.9 * (live(P.field).length - live(F.field).length);
   // Vùng hỗn mang đang đếm (Nghi thức): Nhà ảo thuật hỗn mang chắc chắn xuống sân, đáng giá dần theo số lượt còn lại;
   // về 0 thì vẫn kém hơn quái đã đứng trên sân một chút, để máy gọi nó xuống ngay.
   const chaos = (own: typeof P) => (own.chaos ? chaosWorth() * Math.max(0, 0.95 - 0.04 * own.chaos.left) : 0);
@@ -704,9 +708,10 @@ function skillMoves(state: Duel, mon: FieldMon, list: Move[]) {
   if ((id === "nu-chua-dieu-nhan" && mon.lure) || id === "nu-chua-dieu-nhan-hoan-my") {
     for (const foe of foes) for (const ally of allies) tryMove(list, state, ["skill", mon.uid, ally.uid, 3, true, foe.uid]);
   }
-  // Nổi gió còn thổi được lá tường thành của đối thủ (Gương phòng hộ, Giải thoát linh hồn, Bào mòn sinh mệnh, Mượn xác hoàn hồn).
+  // Nổi gió còn thổi được lá tường thành của đối thủ (Gương phòng hộ, Giải thoát linh hồn, Bào mòn sinh mệnh, Mượn xác hoàn hồn,
+  // Gương của các linh hồn).
   if (id === WIND && aims.length) {
-    for (const extra of ["wall", "soul", "wither", "borrow"]) {
+    for (const extra of ["wall", "soul", "wither", "borrow", "souls"]) {
       const act: Act = ["skill", mon.uid, null, 0, true, extra];
       const next = runAct(state, act);
       // Chỉ tính khi Nổi gió thật sự vào chuỗi (đối thủ có đúng lá tường đó), không phải một lần từ chối.
