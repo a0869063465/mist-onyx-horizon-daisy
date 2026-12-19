@@ -447,8 +447,8 @@ export type Player = {
   /** Mượn xác hoàn hồn (chủ game 14/12): uid quái được đưa về từ mộ; lá án ngữ ở ô thành song song với quái đó (`settleBorrowWall`). */
   borrowWall?: string;
   /**
-   * Bào mòn sinh mệnh (chủ game 14/12): lá án ngữ ở ô thành như tường thành, mỗi bên tối đa 1. Số = bộ đếm (+1 mỗi lượt chung
-   * đối thủ cầm token tấn công); có số là lá đang trên sân.
+   * Bào mòn sinh mệnh (chủ game 14/12): lá án ngữ ở ô thành như tường thành, mỗi bên tối đa 1. Số = bộ đếm (đánh ra là 1, chủ game 19/12;
+   * +1 mỗi lượt chung đối thủ cầm token tấn công); có số là lá đang trên sân.
    */
   wither?: number;
   /**
@@ -18564,7 +18564,7 @@ function multiLand(state: Duel, side: Side, attacker: string | null): Duel {
 /**
  * Bào mòn sinh mệnh (chủ game 14/12): phép siêu tốc 0 mana. Chi phí: bỏ 1 lá khác trên tay (người chơi chọn, `targetUid` =
  * "r:i" / "s:i" theo tay lúc dùng; lá bỏ biến mất như Sinh mệnh mới). Lá lên ô thành như tường thành (`Player.wither`), mỗi
- * bên tối đa 1, cần 1 ô thành trống. Mỗi lượt chung đối thủ cầm token tấn công, bộ đếm +1 rồi so ngay với số lá trên tay
+ * bên tối đa 1, cần 1 ô thành trống. Lúc đánh ra bộ đếm đã là 1 (chủ game 19/12). Mỗi lượt chung đối thủ cầm token tấn công, bộ đếm +1 rồi so ngay với số lá trên tay
  * đối thủ: bằng hoặc lớn hơn (và tay còn lá) thì đối thủ bỏ toàn bộ bài trên tay, lá vào mộ (`witherTick`).
  */
 export const WITHER_CARD = "bao-mon-sinh-menh";
@@ -18613,7 +18613,8 @@ function castWither(state: Duel, side: Side, handIndex: number, pick: string | n
   if (!dropped) return note(state, "Chọn 1 lá khác trên tay để bỏ.");
   // Lá bỏ đứng trước lá này trên tay thì chỉ số lá này lùi 1.
   const shift = pick.startsWith("s:") && Number(pick.slice(2)) < handIndex ? 1 : 0;
-  const you: Player = { ...dropHandCard(dropped, handIndex - shift), wither: 0 };
+  // Chủ game 19/12 (C1f): lúc đánh ra lá đã có sẵn 1 số đếm (bộ đếm bắt đầu từ 1, không phải 0); lượt đối thủ vẫn +1 rồi so.
+  const you: Player = { ...dropHandCard(dropped, handIndex - shift), wither: 1 };
   const seq = state.seq + 1;
   const next = pingStars(patch({ ...state, seq, discard: { id: seq, drops: [{ side, at: pick, card: lost }] } }, side, you), side, player.stars, you.stars);
   return note(next, `Bào mòn sinh mệnh: ${sideName(side)} bỏ ${anyCardName(lost)} trên tay. Bào mòn sinh mệnh án ngữ trên sân như tường thành.`, "spell");

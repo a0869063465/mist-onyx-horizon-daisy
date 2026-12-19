@@ -1,5 +1,5 @@
 // Luật Bào mòn sinh mệnh (chủ game 14/12): phép siêu tốc 0 mana. Bỏ 1 lá khác trên tay để kích hoạt, lá lên ô thành như
-// tường thành. Mỗi lượt chung đối thủ cầm token tấn công thì đếm +1, đếm bằng hoặc hơn số lá trên tay đối thủ thì đối thủ
+// tường thành, đánh ra đã đếm 1 (chủ game 19/12). Mỗi lượt chung đối thủ cầm token tấn công thì đếm +1, đếm bằng hoặc hơn số lá trên tay đối thủ thì đối thủ
 // bỏ toàn bộ bài trên tay, lá vào mộ.
 // Chạy từ thư mục repo: node scripts/bao-mon-rules.mjs
 import { createRequire } from "node:module";
@@ -69,12 +69,12 @@ test("Lá có trong catalog: 0 mana, siêu tốc", () => {
   assert.equal(K.spellSpeed(W), "super");
 });
 
-test("Lượt chính: bỏ 1 lá đã chọn, lá lên ô thành với bộ đếm 0, không vào mộ", () => {
+test("Lượt chính: bỏ 1 lá đã chọn, lá lên ô thành với bộ đếm có sẵn 1, không vào mộ", () => {
   let s = board();
   assert.ok(D.witherReady(s, 0));
   assert.deepEqual(D.witherPicks(s, 0, 0), ["r:0", "s:1"]);
   s = D.castSpell(s, 0, "r:0");
-  assert.equal(s.players[0].wither, 0, s.live);
+  assert.equal(s.players[0].wither, 1, s.live);
   assert.deepEqual(s.players[0].hand, [X]);
   assert.equal(s.players[0].reserve.length, 0, "quái bị bỏ");
   assert.ok(!s.players[0].spent.includes(W), "lá nằm ở ô thành, không vào mộ");
@@ -84,7 +84,7 @@ test("Lượt chính: bỏ 1 lá đã chọn, lá lên ô thành với bộ đ�
 test("Bỏ lá phép đứng trước: chỉ số lá này lùi đúng, không mất nhầm lá", () => {
   let s = board({ myHand: [X, W, Y], myReserve: [] });
   s = D.castSpell(s, 1, "s:0");
-  assert.equal(s.players[0].wither, 0, s.live);
+  assert.equal(s.players[0].wither, 1, s.live);
   assert.deepEqual(s.players[0].hand, [Y]);
 });
 
@@ -109,22 +109,36 @@ test("Đã có Bào mòn sinh mệnh trên sân thì không dùng lá thứ hai"
 });
 
 test("Đếm +1 chỉ ở lượt chung đối thủ cầm token; đủ số thì đối thủ bỏ hết bài, lá vào mộ", () => {
-  // Đối thủ 3 lá trên tay (2 phép + 1 quái).
-  let s = board({ myHand: [X], myReserve: [], wither: 0, round: 0 });
-  s = endRound(s); // token sang đối thủ: đếm 1
-  assert.equal(s.round, 1);
+  // Đối thủ 4 lá trên tay (3 phép + 1 quái). Đánh ra thật để bộ đếm bắt đầu từ 1.
+  let s = board({ myHand: [W, X], myReserve: [], foeHand: [X, Y, X], round: 0 });
+  s = D.castSpell(s, 0, "s:1");
   assert.equal(s.players[0].wither, 1, s.live);
+  s = endRound(s); // token sang đối thủ: đếm 2
+  assert.equal(s.round, 1);
+  assert.equal(s.players[0].wither, 2, s.live);
   s = endRound(s); // token về mình: không đếm
-  assert.equal(s.players[0].wither, 1);
-  s = endRound(s); // token sang đối thủ: đếm 2 (< 3)
   assert.equal(s.players[0].wither, 2);
-  assert.equal(handSize(s.players[1]), 3);
+  s = endRound(s); // token sang đối thủ: đếm 3 (< 4)
+  assert.equal(s.players[0].wither, 3);
+  assert.equal(handSize(s.players[1]), 4);
   s = endRound(s);
-  s = endRound(s); // đếm 3 >= 3: nổ
+  s = endRound(s); // đếm 4 >= 4: nổ
   assert.equal(s.players[0].wither, undefined, s.live);
   assert.equal(handSize(s.players[1]), 0, "đối thủ bỏ toàn bộ bài trên tay");
   assert.ok(s.players[0].spent.includes(W), "lá vào mộ");
-  assert.equal(s.discard?.drops?.length, 3);
+  assert.equal(s.discard?.drops?.length, 4);
+});
+
+test("Có sẵn 1 số đếm: đối thủ 2 lá trên tay thì nổ ngay lượt đầu của đối thủ (đếm 2)", () => {
+  let s = board({ myHand: [W, X], myReserve: [], foeHand: [X], round: 0 });
+  s = D.castSpell(s, 0, "s:1");
+  assert.equal(s.players[0].wither, 1, s.live);
+  assert.ok(!s.players[0].spent.includes(W), "đánh ra chưa so, không nổ ngay");
+  assert.equal(handSize(s.players[1]), 2);
+  s = endRound(s); // token sang đối thủ: đếm 2 >= 2: nổ
+  assert.equal(s.players[0].wither, undefined, s.live);
+  assert.equal(handSize(s.players[1]), 0);
+  assert.ok(s.players[0].spent.includes(W));
 });
 
 test("Tay đối thủ 0 lá: không nổ, vẫn đếm", () => {
@@ -142,7 +156,7 @@ test("Dùng trong chuỗi khi có quyền đáp: nổ ngay, chuỗi vẫn chờ"
   assert.equal(s.hold?.priority, 0);
   assert.ok(D.witherReady(s, 0));
   s = D.castSpell(s, 0, "r:0");
-  assert.equal(s.players[0].wither, 0, s.live);
+  assert.equal(s.players[0].wither, 1, s.live);
   assert.equal(s.step, "respond");
 });
 
