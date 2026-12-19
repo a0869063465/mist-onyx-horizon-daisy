@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createDuel, concede, checkWinner, draw, endTurn, summon, attackFace, attackMonster, passResponse, assignBlock, aiStep, fuse, answerUpkeep, scoreReel, startReel, pullReel, settleReel, testGrant, useSkill, type Duel } from "./duel.ts";
+import { createDuel, concede, checkWinner, draw, endTurn, summon, attackFace, passResponse, assignBlock, aiStep, fuse, answerUpkeep, scoreReel, startReel, pullReel, settleReel, testGrant, useSkill, type Duel } from "./duel.ts";
 import { FUSIONS } from "./fusion.ts";
 import {
   MATCH_HISTORY_KEY,

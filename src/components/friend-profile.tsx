@@ -220,7 +220,6 @@ export function FriendProfile({ friend, onClose }: { friend: string; onClose: ()
   const pet = best.cover ? artSrc(best.cover, 1) : null;
   const bg = pet ?? (ready?.cover && !ready.cover.startsWith("avatar:") ? face : null);
   const col = profile.collection;
-  const albumsDone = col ? col.albums.filter((row) => row.total > 0 && row.have >= row.total).length : 0;
   const games = profile.recent.filter((game) => filter === "all" || game.mode === filter);
   const sets = col?.sets ?? [];
   const set = sets[Math.min(pick, Math.max(0, sets.length - 1))];

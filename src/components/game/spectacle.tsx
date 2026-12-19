@@ -85,11 +85,6 @@ function hot(color: string) {
   return c;
 }
 
-function gentle(color: string) {
-  const c = new THREE.Color(color);
-  return c.b > c.r + 0.08 && c.g > 0.45;
-}
-
 function makeMat(fragment: string, color: THREE.Color) {
   return new THREE.ShaderMaterial({
     transparent: true,

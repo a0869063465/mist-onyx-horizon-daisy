@@ -1,13 +1,12 @@
 import { PICK_BRIEFS, PICK_BRIEFS_ON } from "@/lib/pick-briefs";
 import { useState, type ReactNode } from "react";
 import { KeywordRow } from "@/components/game/keyword-row";
-import { CardFace, cardText } from "@/components/game/card-face";
+import { cardText } from "@/components/game/card-face";
 import { CardCarousel } from "@/components/game/card-carousel";
 import { CopyText } from "@/components/game/copy-text";
 import { TaggedBody } from "@/components/game/tagged-text";
 import { taggedSpell } from "@/lib/card-tags";
-import { Glyph, SkillGlyph, MonsterSheet, type SheetAction, type SheetExtra, type SheetTab } from "@/components/game/monster-sheet";
-import { ReactGlyph } from "@/components/game/react-glyph";
+import { SkillGlyph, MonsterSheet, type SheetAction, type SheetExtra, type SheetTab } from "@/components/game/monster-sheet";
 import { OwnPanel } from "@/components/game/own-panel";
 import { OwnBody } from "@/components/game/own-screen";
 import type { OwnFrom } from "@/lib/sheet-return";

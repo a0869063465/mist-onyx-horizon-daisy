@@ -1,4 +1,4 @@
-import { DEFAULT_DECK, FORMS, MONSTERS, WAITING_CARDS, artSrc, copyCap, SPELLS, monsterCard, spellCard, spellSrc } from "./catalog.ts";
+import { FORMS, MONSTERS, WAITING_CARDS, artSrc, copyCap, SPELLS, monsterCard, spellCard, spellSrc } from "./catalog.ts";
 import { ENV_KINDS } from "./env-kinds.ts";
 import { trialTag } from "./owned-cards.ts";
 import { addOwned, addStars, loadRates, naturalTier, ownedCount, ownedIds, starCount, tierOf, type PackEntry, type Rates, type Tier } from "./shop.ts";

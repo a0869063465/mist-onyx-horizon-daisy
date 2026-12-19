@@ -31,7 +31,6 @@ import { Tutorial, type TutView } from "@/components/game/tutorial";
 import { CountBadge, type CountPart } from "@/components/game/count-badge";
 import { ActionButton, Glyph, GlyphDefs, hasSkillArt, MonsterSheet, Rim, SkillGlyph, type SheetAction, type UnitActKind } from "@/components/game/monster-sheet";
 import { FUSE_BEATS, FuseDance, FusePic } from "@/components/game/fuse-dance";
-import { Medal } from "@/components/game/medal";
 import { OracleOrb } from "@/components/game/oracle-orb";
 import { HintCard } from "@/components/game/hint-card";
 import { countHint } from "@/lib/hints";
@@ -43,8 +42,8 @@ import { AimMark } from "@/components/game/aim-mark";
 import { RowArrow, type SummonRow } from "@/components/game/row-arrow";
 import { AimPad, type PadBox, type PadDir } from "@/components/game/aim-pad";
 import { TurnLight, type TankGeo, type TankSide, type TitleCue } from "@/components/game/turn-light";
-import { SKILL_BOOK, bookSkill, skillCost, skillsOf } from "@/lib/skill-book";
-import { spellKind, spellSpeed, speedTone } from "@/lib/spell-kinds";
+import { bookSkill, skillCost, skillsOf } from "@/lib/skill-book";
+import { spellSpeed, speedTone } from "@/lib/spell-kinds";
 import { skillBrief, spellBrief } from "@/lib/icon-briefs";
 import { PICK_BRIEFS, PICK_BRIEFS_ON } from "@/lib/pick-briefs";
 import { createTutorialDuel, TUTORIAL_MODE } from "@/lib/tutorial";
@@ -1384,7 +1383,6 @@ function springLive(duel: Duel, viewer: Side, id?: string) {
   if (duel.step === "respond") return duel.hold?.priority === viewer && !duel.hold?.stage && (isHeart(id ?? "") || id === LINK_CARD || (!slowWaiting(duel) && !doomWaiting(duel)));
   return duel.step === "main" && duel.turn === viewer && !duel.upkeep && duel.gemCap !== viewer && duel.gemWarn !== viewer;
 }
-const QUIET_SPELLS = new Set(["soi-xich-dia-nguc", "vong-nguyen-rua-ac-ma", "sung-loi-pha"]);
 const REFLECT_SPELLS = new Set(["guong-phong-ho", "la-chan-phan-don", "phan-nguyen"]);
 const DISPEL_SPELLS = new Set(["giai-thoat-linh-hon", "hap-thu-ma-phap", "mua-ma-thuat", "vong-xoay-bao-ho", "thu-hoi-quai-thu", WILE_CARDS.gust, FREE_WILE_CARDS.gust]);
 const BIND_SPELLS = new Set(["soi-xich-dia-nguc", "thanh-guom-anh-sang", "ngan-chan-phong-ngu", "vong-nguyen-rua-ac-ma"]);
@@ -2221,16 +2219,6 @@ function fieldLook(mon: FieldMon, stars: number): { name: string; text: string; 
   return { name, text: monsterCard(mon.cardId)?.skill ?? "" };
 }
 
-function innateText(id: string, skill: string): string | null {
-  if (id === "tho-den-tinh-nghich" || id === "quai-thu-thien-su") return skill;
-  return null;
-}
-
-function activeText(id: string, skill: string): string | null {
-  if (id === "tho-den-tinh-nghich" || id === "quai-thu-thien-su") return null;
-  return skill.trim() ? skill : null;
-}
-
 function tideCost(index: 0 | 1) {
   const text = monsterCard("trai-tim-hai-long")?.skill ?? "";
   const found = [...text.matchAll(/thêm\s*(\d+)\s*mana/gi)].map((hit) => Number(hit[1]));
@@ -2706,7 +2694,7 @@ function PlayPage() {
   /** A target press (startPress) is on: the field's own drags stay off. */
   const pressing = useRef(false);
   const planCache = useRef<{ duel: Duel | null; aim: Aim | null; uid: string | null; plan: TargetPlan | null }>({ duel: null, aim: null, uid: null, plan: null });
-  const [swapPick, setSwapPick] = useState<string[]>([]);
+  const [, setSwapPick] = useState<string[]>([]);
   /** Hoán đổi (chủ game 30/10): the monster that goes back into a hand flies there as a ghost of its card. */
   const [swapGhost, setSwapGhost] = useState<{ key: number; mon: FieldMon; rect: { left: number; top: number; width: number; height: number }; to: { x: number; y: number } } | null>(null);
   const swapSeen = useRef<Duel | null>(null);
@@ -2715,7 +2703,7 @@ function PlayPage() {
   const homeSeen = useRef<Duel | null>(null);
   const boxSeen = useRef<Duel | null>(null);
   const [boxShow, setBoxShow] = useState<{ key: number; host: HTMLElement; spots: BoxSpot[] } | null>(null);
-  const [recallPick, setRecallPick] = useState<number[]>([]);
+  const [, setRecallPick] = useState<number[]>([]);
   const [reflectPick, setReflectPick] = useState<{ index: number; uid: string | null } | null>(null);
   const [ambushPick, setAmbushPick] = useState<{ index: number; uid: string | null } | null>(null);
   const [digPick, setDigPick] = useState<{ index: number; id: string | null } | null>(null);
@@ -2752,7 +2740,7 @@ function PlayPage() {
   /** Chủ game 16/11: monsters being shattered (the video effect), kept apart from the slot so a new summon there is not hidden. */
   const [shatters, setShatters] = useState<Array<{ id: number; side: Side; index: number; mon: FieldMon }>>([]);
   const [laserHp, setLaserHp] = useState<Record<string, number>>({});
-  const [burst, setBurst] = useState<Burst | null>(null);
+  const [, setBurst] = useState<Burst | null>(null);
   const [chain, setChain] = useState<ChainOrb[]>([]);
   // Hàng chờ (chủ game 28/10): what this screen's player has queued and not confirmed yet, kept on this screen only
   // until the tick. `act`: one action at the opponent; `answer`: answers to the opponent's action. `base` is the
@@ -2986,7 +2974,6 @@ function PlayPage() {
   // đôi hiện 3 giây rồi tự mất (nhấp đơn là rút, nên rút chờ DOUBLE_TAP xem có lần bấm thứ hai không).
   const [surrenderAsk, setSurrenderAsk] = useState(false);
   const pileTap = useRef(0);
-  const countTimer = useRef(0);
   const drawNow = useRef<() => void>(() => undefined);
   const stall = useRef({ live: "", n: 0 });
   const resetHold = useRef(0);
@@ -14093,22 +14080,6 @@ function PlayPage() {
   );
 }
 
-function SpeakerIcon({ muted }: { muted: boolean }) {
-  return (
-    <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
-      <path fill="currentColor" d="M3.5 9.2h3.6L12 5v14l-4.9-4.2H3.5z" />
-      {muted ? (
-        <path d="M16 9.2l5.2 5.6M21.2 9.2L16 14.8" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" />
-      ) : (
-        <>
-          <path d="M15.6 8.4a4.2 4.2 0 0 1 0 7.2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-          <path d="M18 5.6a7.4 7.4 0 0 1 0 12.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-        </>
-      )}
-    </svg>
-  );
-}
-
 function gnawReady(duel: Duel, mon: FieldMon, side: Side) {
   if (mon.cardId !== "chien-si-gam-nham" || mon.dim || mon.stun > 0 || mon.noBlock) return false;
   if ((duel.players[side].orb < skillManaCost(mon.cardId) && !duel.parley) || duel.step !== "respond" || duel.hold?.priority !== side || !duel.pending) return false;
@@ -14989,7 +14960,6 @@ function BoardSlot({
     ...(mon.cardId === "nu-chua-dieu-nhan-hoan-my" || mon.cardId === "hiep-si-ho-ve" || mon.cardId === "hiep-si-huyen-bi" ? [] : [{ k: "t" as const, n: due?.t ?? 0 }]),
   ];
   const debtOn = debtSlots.some((part) => part.n > 0);
-  const hideName = countShown.length >= 2 || debtOn;
   const lunging = Boolean(shift);
   return (
     <button

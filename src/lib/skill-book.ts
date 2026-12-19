@@ -44,9 +44,6 @@ const rimOf = (entry: SkillEntry, rim: "passive" | "half"): SkillEntry => ({ ...
 const buff = (entry: SkillEntry): SkillEntry => ({ ...entry, buff: true });
 /** Lưu ý: the lines of the card text that are notes for the whole skill set. */
 const NOTE = (...pick: string[]): SkillEntry => ({ name: "Lưu ý", kind: "note", icon: "info", pick });
-const KNIGHT = PP("Lời chúc của kỵ sĩ", "black-knight-helm", "lời chúc của kỵ sĩ");
-const KING = PP("Lời chúc của vua", "imperial-crown", "lời chúc của vua");
-const QUEEN = PP("Lời chúc của hậu", "queen-crown", "lời chúc của hậu");
 
 export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   "sangan": [rimOf(R("Gọi bầy", "goi-bay"), "half")],

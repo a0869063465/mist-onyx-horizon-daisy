@@ -18,7 +18,6 @@ import { fxVolume, musicVolume, playCue, playUi, setFxVolume, setMusicVolume, se
 import {
   BOARD_ACTS,
   BOARD_FACES,
-  CARD_MARKS,
   DEFAULT_HAND,
   HAND_MARKS,
   loadHand,
@@ -48,21 +47,17 @@ import {
   type MenuIconKey,
   type SpellHandKey,
   saveBoard,
-  clearBoard,
   savedBoards,
-  saveCard,
   saveField,
   saveSpell,
   type ActKey,
   type BoardLayout,
   type FaceKey,
-  type CardKey,
   type FieldKey,
   type HudKey,
   type SpellKey,
   type Spot,
 } from "@/lib/layouts";
-import { ENV_BOARDS } from "@/lib/env-boards";
 import { board as boardOf, boardOfWindow, setBoardCut } from "@/lib/board-cut";
 
 export const Route = createFileRoute("/tune")({ component: TunePage });

@@ -32,7 +32,6 @@ const AHEAD = 0.6;
 /** How far up a card's side a branch meets it, from the edge facing the fork (in card heights); how far to the side
  *  of a card straight ahead it meets its near edge (in card widths). */
 const ENTRY_UP = 1 / 3;
-const NEAR_SIDE = 0.35;
 /** A front-row card is met at the corner of its near edge on the side its branch comes from, slanting in across the
  *  corner (chủ game 29/10); the one ahead of the fork rises this far (in % of the board's width) outside that corner. */
 const NEAR_OUT = 4;

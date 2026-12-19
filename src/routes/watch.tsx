@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { CardFace } from "@/components/game/card-face";
 import { CopyText } from "@/components/game/copy-text";
-import { Painted } from "@/components/game/painted";
 import { DECK_NOTES, FORMS, MONSTERS, SPELLS, monsterCard, spellCard } from "@/lib/catalog";
 import { clearHabits, loadHabits, watchLines } from "@/lib/habits";
 import { diagnoseHistory, exportStoredHistory, matchHistoryProblem, type HistoryDiag, type HistoryPack } from "@/lib/match-history";

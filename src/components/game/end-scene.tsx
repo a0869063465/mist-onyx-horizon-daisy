@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import { tr } from "@/lib/i18n";
 import { fxUrl } from "@/lib/preload";
 import { playCue, playEnd } from "@/lib/sfx";

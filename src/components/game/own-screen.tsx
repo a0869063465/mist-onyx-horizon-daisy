@@ -118,17 +118,6 @@ function feel(el: HTMLElement | null, cue: UiCue, mode: "tap" | "pop" | "deny" =
   run.onfinish = () => ring.remove();
 }
 
-const pad = (n: number) => String(n).padStart(2, "0");
-/** Thời gian còn lại của lá thử: "7D 12:24", dưới một ngày chỉ "12:24". */
-function leftText(now: number): string {
-  const left = Math.max(0, trialEnds(now) - now);
-  const day = 24 * 60 * 60 * 1000;
-  const days = Math.floor(left / day);
-  const rest = left % day;
-  const clock = `${pad(Math.floor(rest / 3600000))}:${pad(Math.floor((rest % 3600000) / 60000))}`;
-  return days >= 1 ? `${days}D ${clock}` : clock;
-}
-
 /**
  * Vỏ chung của bảng lá có tab (chủ game 01/12): khung mới, hàng tab, nút ✕. Các tab dùng chung một vỏ nên chuyển tab chỉ đổi
  * phần thân, khung đứng yên và giãn dần tới chiều cao mới. `fixed`: thân là bố cục thiết kế cố định (Sở hữu); không thì thân
@@ -320,8 +309,6 @@ export function OwnBody({
     return () => window.clearInterval(timer);
   }, [lent]);
   const lines = nameLines(name);
-  const selected = TABS.find((item) => tabs.some((one) => one.key === tab && one.label === item.label)) ?? TABS[3];
-  const barWidth = selected.w;
 
   return (
     <>

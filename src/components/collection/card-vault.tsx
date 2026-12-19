@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { trialTag } from "@/lib/owned-cards";
 import { AlbumPic, RarityBadge } from "@/components/collection/album-parts";
 import { CardMonsterSheet, SpellSheet } from "@/components/game/card-sheets";
@@ -314,16 +314,6 @@ function KindIcon({ kind }: { kind: SpellKind }) {
   }
   if (kind.react) return <ReactGlyph kind={kind.react} />;
   return <Glyph name={kind.glyph ?? "info"} fill={kind.tone} />;
-}
-
-/** Bars of three lengths with an arrow: the sort button; the arrow points the way of the rarity sort. */
-function SortIcon({ up }: { up: boolean | null }) {
-  return (
-    <svg className="cv-sort-ico" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M4 6h9M4 12h6M4 18h3" />
-      <path d={up === false ? "M18 5v14M14.5 15.5 18 19l3.5-3.5" : "M18 19V5M14.5 8.5 18 5l3.5 3.5"} />
-    </svg>
-  );
 }
 
 /** On the sheet of a card not owned yet: the lock (Giám định comes here later; owner, 21/10). */

@@ -1,5 +1,5 @@
 import { board, byBoard } from "./board-cut.ts";
-import { boardEnv, ENV_BOARDS } from "./env-boards.ts";
+import { boardEnv } from "./env-boards.ts";
 export type HudKey =
   | "foeHp"
   | "foeOrb"

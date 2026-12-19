@@ -1,18 +1,11 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { DeckBox, LorDefs } from "@/components/deck-box";
+import { LorDefs } from "@/components/deck-box";
 import { GoldText } from "@/components/gold-text";
 import { Glyph } from "@/components/game/monster-sheet";
 import { artSrc } from "@/lib/catalog";
 import { deckIssues, saveDeck } from "@/lib/deck";
-import { trialCount } from "@/lib/owned-cards";
-import { TRIAL_SWAP_OVER, trialLeft } from "@/lib/trial-deck";
 
-/** A deck with more than 16 trial cards shows the time left on its box (chủ game 08/11). */
-function trialMark(row: { monsters: string[]; spells: string[] }): string | null {
-  if (typeof localStorage === "undefined") return null;
-  return trialCount([...row.monsters, ...row.spells]) > TRIAL_SWAP_OVER ? trialLeft() : null;
-}
 import {
   cardsOf,
   coverOf,
@@ -205,10 +198,6 @@ function DeckSelectPage() {
     saveBook({ decks: next, active: active ?? row.n });
     sessionStorage.setItem(EDIT_KEY, String(row.n));
     void navigate({ to: "/deck" });
-  }
-
-  function toggleFav(n: number) {
-    setBook((current) => current.map((row) => (row.n === n ? { ...row, fav: !row.fav } : row)));
   }
 
   function remove(n: number) {
