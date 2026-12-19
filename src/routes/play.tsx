@@ -14028,7 +14028,9 @@ function PlayPage() {
                 at={fusePeek.skills.length ? peekAt % fusePeek.skills.length : 0}
                 onPick={(index) => (playUi("soft"), setPeekAt(index))}
                 top={PEEK_TOP}
-                onTap={() => (playUi("soft"), setPeekAt((at) => at + 1))}
+                front={peekFront}
+                under
+                onTap={peekTap}
               />
             ) : null}
             {fuseShow.phase === "rows" && fuseRows ? (
