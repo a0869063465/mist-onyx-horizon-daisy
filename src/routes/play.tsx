@@ -12155,23 +12155,7 @@ function PlayPage() {
             </div>
           );
         })() : null}
-        {mine && duel.gemCap === viewer && duel.turn === viewer && you.orb === 3 && you.flask === 1 ? (
-          // Chủ game 19/12: đúng 3 mana trên cầu và 1 bình thì KHÔNG hỏi giải phóng; tự trả lời Không rồi đi tiếp (đang bấm chuyển lượt thì chuyển luôn).
-          <RunOnce
-            go={() => {
-              const kept = answerGemCap(duel, false);
-              if (!duel.gemEnd) {
-                apply(kept);
-                return;
-              }
-              const side = duel.turn;
-              const primed = { ...duel, gemCap: null, gemEnd: undefined, players: duel.players.map((one, at) => (at === side ? { ...one, gemNag: GEM_NAG_MAX } : one)) as Duel["players"] };
-              const passed = endTurn(primed);
-              apply({ ...passed, players: passed.players.map((one, at) => (at === side ? { ...one, gemNag: undefined } : one)) as Duel["players"] });
-            }}
-          />
-        ) : null}
-        {mine && duel.gemCap === viewer && duel.turn === viewer && !(you.orb === 3 && you.flask === 1) ? (
+        {mine && duel.gemCap === viewer && duel.turn === viewer ? (
           <AskBoard
             mana
             head={askHead("Giải phóng ma lực")}
