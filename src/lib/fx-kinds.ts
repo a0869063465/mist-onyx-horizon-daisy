@@ -149,6 +149,7 @@ export const CARD_FX_KIND: Record<string, [FxKind, FxStrike]> = {
   "trai-tim-thien-su": ["holy", "magic"],
   "lien-ket-suc-manh": ["arcane", "magic"], // TẠM
   "linh-hon-bat-diet": ["holy", "magic"], // TẠM (như Trái tim của thiên sứ)
+  "pha-giai-phep-thuat": ["holy", "magic"], // TẠM (như Linh hồn bất diệt)
   "guong-ky-uc": ["arcane", "magic"],
   "cong-khong-gian-gx-01": ["arcane", "magic"],
   "bi-kip-ma-thuat": ["arcane", "magic"],

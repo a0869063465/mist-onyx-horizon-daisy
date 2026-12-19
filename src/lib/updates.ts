@@ -1510,6 +1510,7 @@ export const PENDING_NOTES: string[] = [
   "Dung hợp trên sân: khi mọi nguyên liệu của một quái dung hợp đều đang đứng trên sân, bạn dung hợp được ngay mà không cần lá nào trên tay, tốn thêm 1 mana.",
   "Cân bằng: Vua huyễn thú Gazelle còn 1 máu. Berfomet, Hiệp sĩ của vua và Hiệp sĩ của hậu lên 3 sao. Chiến binh nam châm Beta lên 3 sao, mana còn 1.",
   "Long thần hoàn còn 2 máu. Biến hoá mời 3 dạng ngay từ 3 sao; từ 4 sao chỉ số nhận từ Robot mini gấp đôi. Thêm Tiến hóa: 5 sao có thêm 1 lần hành động và Linh hoạt gấp ba; 6 sao giữ hiệu ứng dạng biến hình và có thể hiến tế 1 quái 1 sao khi tấn công để +4 công và xuyên chặn.",
+  "Lá phép mới Phá giải phép thuật (0 mana): giải trừ khống chế và bất lợi trên 1 đồng minh, phá 1 tường thành của đối thủ, hoặc tạm dừng 1 môi trường của đối thủ trong 7 lượt.",
 ];
 
 function remarkOf(notes: string[]) {
