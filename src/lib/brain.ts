@@ -1,5 +1,5 @@
 import { isHexer } from "./fusion.ts";
-import { HOOF_CARD, monsterCard, spellCard } from "./catalog.ts";
+import { HOOF_CARD, isToken, monsterCard, spellCard, starsOf } from "./catalog.ts";
 import {
   aiAnswerAsk,
   aiStep,
@@ -429,7 +429,7 @@ const CHAOS_BONUS = 12;
 function chaosWorth(): number {
   const card = monsterCard(CHAOS_MAGE);
   if (!card) return 0;
-  return 3 + card.stars * 1.4 + card.atk * 1.3 + card.hp * 1.05 + card.def * 0.9 + card.mdef * 0.6 + CHAOS_BONUS;
+  return 3 + starsOf(card) * 1.4 + card.atk * 1.3 + card.hp * 1.05 + card.def * 0.9 + card.mdef * 0.6 + CHAOS_BONUS;
 }
 
 /**
@@ -441,14 +441,14 @@ function legendWorth(mon: FieldMon): number {
   const card = monsterCard("chien-binh-huyen-thoai");
   if (!card) return 0;
   const fed = mon.fed ?? 0;
-  return 3 + card.stars * 1.4 + (card.atk + fed + 1.5) * 1.3 + (card.hp + fed) * 1.05 + (card.def + fed + 1) * 0.9 + (card.mdef + fed + 1) * 0.6 + fed * 0.8;
+  return 3 + starsOf(card) * 1.4 + (card.atk + fed + 1.5) * 1.3 + (card.hp + fed) * 1.05 + (card.def + fed + 1) * 0.9 + (card.mdef + fed + 1) * 0.6 + fed * 0.8;
 }
 
 function monValue(mon: FieldMon, allies: Array<FieldMon | null>): number {
   const s = visibleStats(mon, allies);
   const card = monsterCard(mon.cardId);
-  // Linh hồn bị đánh cắp (Đánh cắp linh hồn) là token 0 sao.
-  const stars = mon.wraith ? 0 : card?.stars ?? 1;
+  // Quái token (không sao: Mũ, Tế lễ, Chân kén, linh hồn bị đánh cắp) tính 0 sao (chủ game 19/12).
+  const stars = isToken(mon) ? 0 : starsOf(card);
   let v = 3 + stars * 1.4 + Math.max(0, s.atk) * 1.3 + Math.max(0, mon.hp) * 1.05 + Math.max(0, s.def) * 0.9 + Math.max(0, s.mdef) * 0.6;
   if (mon.stun > 0) v -= 1.5 + s.atk * 0.4;
   if ((mon.chain ?? 0) > 0) v -= 1 + s.atk * 0.3;
@@ -808,7 +808,8 @@ function cheapDrops(state: Duel, picks: string[]): string[] {
     const [zone, at] = pick.split(":");
     const id = zone === "r" ? me.reserve[Number(at)]?.id : me.hand[Number(at)];
     if (!id) return 99;
-    return monsterCard(id)?.stars ?? (spellCard(id)?.gems ?? 0) + 0.5;
+    const mon = monsterCard(id);
+    return mon ? starsOf(mon) : (spellCard(id)?.gems ?? 0) + 0.5;
   };
   return [...picks].sort((a, b) => worth(a) - worth(b)).slice(0, 2);
 }
@@ -873,7 +874,7 @@ function riteMoves(state: Duel, list: Move[]) {
           const unit = me.field.find((cell) => cell?.uid === token.slice(2));
           return unit ? monValue(unit, me.field) : 99;
         }
-        return 2.2 + (monsterCard(me.reserve[Number(token.slice(2))]?.id ?? "")?.stars ?? 0);
+        return 2.2 + starsOf(monsterCard(me.reserve[Number(token.slice(2))]?.id ?? ""));
       };
       const offers = chaosOffers(state, ME, mon.uid)
         .filter((token) => {
@@ -916,7 +917,7 @@ function riteMoves(state: Duel, list: Move[]) {
     const rows = digChoices(state, ME);
     const power = (row: { id: string; kind: string }) => {
       const mon = monsterCard(row.id);
-      if (mon) return mon.stars * 10 + mon.atk + mon.hp;
+      if (mon) return starsOf(mon) * 10 + mon.atk + mon.hp;
       return (spellCard(row.id)?.gems ?? 0) * 10;
     };
     const best = (kind: string) => rows.filter((row) => row.kind === kind).sort((a, b) => power(b) - power(a))[0];

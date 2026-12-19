@@ -9,7 +9,7 @@ import { plainCopy } from "@/lib/copy-mark";
 import { Painted } from "@/components/game/painted";
 import { AegisBreak, AegisHold, HolyBlast, HolyHold, BoltBurst, BoomBlast, BuffBlast, StarBlast, DisarmBlast, BlazeBlast, KnifeBlast, OrbBlast, FireBurst, FlareBlast, FOG_MS, FogWipe, HealBlast, LaserBeam, Spectacle, WaterBurst } from "@/components/game/spectacle";
 import { ArenaFx } from "@/components/game/arena-fx";
-import { artSrc, fakeMonsterCard, FORMS, GATE_CARD, HEX_CARD, MULTI_CARD, MULTI_WORN, isStill, MONSTERS, monsterCard, SPELLS, SPRING, SPRING_WORN, TOME, TOME_WORN, spellCard, spellCard as spellCardOf, spellSrc, type MonsterCard } from "@/lib/catalog";
+import { artSrc, fakeMonsterCard, FORMS, GATE_CARD, HEX_CARD, MULTI_CARD, MULTI_WORN, isStill, isToken, MONSTERS, monsterCard, SPELLS, SPRING, SPRING_WORN, TOME, TOME_WORN, spellCard, spellCard as spellCardOf, spellSrc, starsOf, type MonsterCard } from "@/lib/catalog";
 import { askLabel, attackLabel, chipLabel, MONSTER_CHIPS } from "@/lib/card-edits";
 import { askTagged, taggedSpell } from "@/lib/card-tags";
 import { TaggedBody } from "@/components/game/tagged-text";
@@ -1945,7 +1945,7 @@ function reserveLive(held: { id: string; hp: number; fake?: boolean; pactCut?: n
     mdef: held.saved?.mdef ?? shown.mdef,
     hp: held.hp,
     // Khế ước ác ma giảm số sao cần để triệu hồi: số sao in trên lá giảm thật theo (chủ game 11/12).
-    ...(held.pactCut ? { stars: Math.max(1, card.stars - held.pactCut) } : {}),
+    ...(held.pactCut ? { stars: Math.max(1, starsOf(card) - held.pactCut) } : {}),
   };
 }
 
@@ -6199,7 +6199,7 @@ function PlayPage() {
   const angelUpkeep = upkeepUnit?.cardId === "quai-thu-thien-su";
   const slimeUpkeepAsk = upkeepUnit?.cardId === "slime-hoi-sinh";
   const askUpkeep = Boolean(demonUpkeep || angelUpkeep || slimeUpkeepAsk);
-  const testCards = (testKind === "monster" ? [...MONSTERS, ...FORMS].sort((a, b) => a.stars - b.stars || a.name.localeCompare(b.name, "vi")) : [...SPELLS, spellCard(KNIFE_CARD)!, spellCard(WAVE_CARD)!, spellCard(HEX_CARD)!, spellCard(TWIN_CARD)!, spellCard(HOOF_CARD)!, spellCard(HOOF_FAST)!].sort((a, b) => a.gems - b.gems || a.name.localeCompare(b.name, "vi"))).filter((card) =>
+  const testCards = (testKind === "monster" ? [...MONSTERS, ...FORMS].sort((a, b) => starsOf(a) - starsOf(b) || a.name.localeCompare(b.name, "vi")) : [...SPELLS, spellCard(KNIFE_CARD)!, spellCard(WAVE_CARD)!, spellCard(HEX_CARD)!, spellCard(TWIN_CARD)!, spellCard(HOOF_CARD)!, spellCard(HOOF_FAST)!].sort((a, b) => a.gems - b.gems || a.name.localeCompare(b.name, "vi"))).filter((card) =>
     testFindMatch(card.name, testFind),
   );
   const otherSide = (viewer === 0 ? 1 : 0) as Side;
@@ -6234,7 +6234,7 @@ function PlayPage() {
   const swapBench = (held: (typeof you.reserve)[number]) => {
     const card = monsterCard(held.id);
     // Điều động của Hiệp sĩ át chủ bài chỉ đổi với đồng minh trên sân.
-    return Boolean(swapAsk && !swapAsk.ace && card && swapKnightOk(held.id) && card.stars !== 0 && !(held.id === "trieu-hoi-ac-ma" || held.id === "hiep-si-ho-ve" || held.pactCut ? you.stars < pileStars(held) : you.stars < card.stars));
+    return Boolean(swapAsk && !swapAsk.ace && card && swapKnightOk(held.id) && !isToken(card) && !(held.id === "trieu-hoi-ac-ma" || held.id === "hiep-si-ho-ve" || held.pactCut ? you.stars < pileStars(held) : you.stars < starsOf(card)));
   };
   const markId = aimMark?.spellId ?? (swapAsk ? "hoan-doi" : null);
   // X (chủ game 31/10): opens as soon as a skill, an attack or a target choice is under way, and cancels that choice, not
@@ -7977,7 +7977,7 @@ function PlayPage() {
       }
       turnOneHint();
       const dropHeld = you.reserve[payload.index];
-      const dropNeed = dropHeld && (payload.card.id === "hiep-si-ho-ve" || dropHeld.pactCut) ? pileStars(dropHeld) : payload.card.stars;
+      const dropNeed = dropHeld && (payload.card.id === "hiep-si-ho-ve" || dropHeld.pactCut) ? pileStars(dropHeld) : starsOf(payload.card);
       if (needsDraw(dropNeed)) return;
       if (canPlay && duel.players[viewer].stars < dropNeed && payload.card.id !== "trieu-hoi-ac-ma" && duel.players[viewer].draws >= 1) stuckHint(dropNeed);
       if (!canPlay || !slotEl || owner !== viewer || slotEl.dataset.empty !== "1" || index < 0 || index >= FIELD_SLOTS) {
@@ -9876,7 +9876,7 @@ function PlayPage() {
           card={<SheetCard mon={mon} allies={allies} layout={fieldLayout} />}
           count={sheetCount(mon, allies)}
           countBadge={sheetBadge(mon, allies)}
-          tag={{ stars: monsterCard(formOf(mon))?.stars }}
+          tag={{ stars: isToken(mon) ? undefined : monsterCard(formOf(mon))?.stars }}
           skills={morph ? [{ name: morph.name, kind: "spell", icon: "bien-hoa", text: morph.effect ?? "" }] : skillsOf(formOf(mon), monsterCard(formOf(mon))?.skill ?? "")}
           actions={actions}
           brief={!morph && PICK_BRIEFS_ON ? PICK_BRIEFS[formOf(mon)] : undefined}
@@ -13207,7 +13207,7 @@ function PlayPage() {
                         const sc = monsterCard(stage.id);
                         if (!sc) return tr("Chưa triệu hồi được.");
                         if (you.orb < sc.gems) return <>{tr("Cần")} {sc.gems} <i className="mana-gem stage-need" /> {tr("để triệu hồi")}</>;
-                        if (you.stars < sc.stars) return <>{tr("Cần")} {sc.stars} <i className="stage-need-star">★</i> {tr("để triệu hồi")}</>;
+                        if (you.stars < starsOf(sc)) return <>{tr("Cần")} {starsOf(sc)} <i className="stage-need-star">★</i> {tr("để triệu hồi")}</>;
                         if (you.summons >= 1) return tr("Đã hết lượt triệu hồi.");
                         return tr("Chưa triệu hồi được.");
                       })()}
@@ -15166,7 +15166,7 @@ function BoardSlot({
   if (!mon) {
     return <button type="button" className={cls} style={place} aria-label={`Ô ${index + 1}`} {...slotProps} onClick={() => onSlot(side, index)} />;
   }
-  const tokenName = (monsterCard(mon.cardId)?.stars ?? 1) <= 0;
+  const tokenName = isToken(mon);
   const layout = fieldSpots();
   const stats = visibleStats(mon, allies);
   const spot = (key: FieldKey, value: string | number, blue = false, hold = false, cut = false) => {

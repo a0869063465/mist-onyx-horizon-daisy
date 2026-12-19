@@ -1,6 +1,6 @@
 // Luật Gương của các linh hồn (chủ game 19/12, C1b): phép chậm 1 mana, nổ xong án ngữ ô thành như tường thành vĩnh viễn
 // (mỗi bên tối đa 1, Nổi gió thổi về bộ). Mỗi quái thú vào mộ thật thì người chơi phía đối diện chủ quái mất 1 máu cho mỗi
-// lá đang án ngữ; quái token thuần tuý (0 sao) không tính, quái thật do skill tạo ra (Hộ vệ đá) vẫn tính; về tay/về bộ không tính; nhiều quái cùng lúc cộng dồn.
+// lá đang án ngữ; quái token thuần tuý (không có sao) không tính, quái thật do skill tạo ra (Hộ vệ đá) vẫn tính; về tay/về bộ không tính; nhiều quái cùng lúc cộng dồn.
 // Chạy từ thư mục repo: node scripts/guong-linh-hon-rules.mjs
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
@@ -155,15 +155,24 @@ test("Quái thật do skill tạo ra (Hộ vệ đá, 1 sao) bị hạ: vẫn t�
   assert.equal(next.players[1].hp, 15, next.live);
 });
 
-test("Quái token thuần tuý (0 sao, như Chân kén) vào mộ: không tính", () => {
-  assert.equal(C.monsterCard(CHRYSALIS).stars, 0);
+test("Quái token thuần tuý KHÔNG có sao (chủ game 19/12): Mũ, Tế lễ, Chân kén, linh hồn; quái thật do skill tạo + bản sao có sao", () => {
+  for (const id of ["mu", "te-le-cua-ac-quy", CHRYSALIS]) {
+    assert.ok(C.isToken(id), id);
+    assert.equal(C.monsterCard(id)?.stars, undefined, id);
+  }
+  assert.ok(C.isToken({ cardId: A, wraith: { of: "x" } }), "linh hồn bị đánh cắp là token");
+  for (const id of [ROCK, "soi-con", "ken-ngai"]) assert.ok(!C.isToken(id) && C.monsterCard(id).stars >= 1, id);
+  assert.ok(!C.isToken({ cardId: D.KURIBOH, copy: true }), "bản sao Kuriboh là quái thật");
+});
+
+test("Quái token thuần tuý (không sao, như Chân kén) vào mộ: không tính", () => {
   const s = board({ me: { mirror: true, field: [{ slot: 0, mon: mon("k1", CHRYSALIS, 0) }] } });
   const next = doom(s, 1, "k1");
   assert.ok(!next.players[0].field.some((m) => m?.uid === "k1"), next.live);
   assert.equal(next.players[1].hp, 16, next.live);
 });
 
-test("Linh hồn bị đánh cắp (token 0 sao) bị hạ: không vào mộ, không tính", () => {
+test("Linh hồn bị đánh cắp (token không sao) bị hạ: không vào mộ, không tính", () => {
   const set = { ...board({ hand: ["danh-cap-linh-hon"], me: { mirror: true }, foe: { field: [{ slot: 0, mon: mon("f1", A, 0) }] } }), turn: 0, round: 0 };
   const stolen = flush(D.castSpell(set, 0, "f1"));
   const soul = stolen.players[0].field.find((m) => m?.wraith?.of === "f1");

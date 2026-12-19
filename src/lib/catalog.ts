@@ -4,7 +4,8 @@ import { TRIAL_DECKS } from "@/lib/trial-deck";
 export type MonsterCard = {
   id: string;
   name: string;
-  stars: number;
+  /** Quái token thuần tuý KHÔNG có sao (chủ game 19/12): Mũ, Tế lễ của ác quỷ, Chân kén, linh hồn bị đánh cắp. */
+  stars?: number;
   gems: number;
   skill: string;
   atk: number;
@@ -1164,7 +1165,6 @@ export const FORMS: MonsterCard[] = [
   {
     "id": "te-le-cua-ac-quy",
     "name": "Tế lễ của ác quỷ",
-    "stars": 1,
     "gems": 0,
     "skill": "",
     "atk": 0,
@@ -1454,7 +1454,6 @@ export const FORMS: MonsterCard[] = [
   {
     "id": "chan-ken",
     "name": "Chân kén",
-    "stars": 0,
     "gems": 0,
     "skill": "Khi còn trên sân, những sát thương kén ngài phải chịu chuyển toàn bộ cho tôi.",
     "atk": 0,
@@ -2161,6 +2160,22 @@ export function monsterCard(id: string): MonsterCard | undefined {
   return card ? applyMonster(card) : undefined;
 }
 
+/**
+ * Quái token thuần tuý (chủ game 19/12, ĐÃ CHỐT): là quái KHÔNG CÓ SAO (không có trường `stars`): Mũ (cả mũ của Mũ ảo
+ * thuật, không có lá trong catalog), Tế lễ của ác quỷ, Chân kén, linh hồn của Đánh cắp linh hồn (`wraith`). Quái thật do
+ * skill tạo ra (Hộ vệ đá, Sói con, Kén ngài) và bản sao Kuriboh vẫn có sao. Nhận mã lá, lá quái hoặc quái trên sân.
+ */
+export function isToken(unit: string | Pick<MonsterCard, "stars"> | { cardId: string; wraith?: unknown }): boolean {
+  if (typeof unit === "string") return isToken(monsterCard(unit) ?? {});
+  if ("cardId" in unit) return Boolean(unit.wraith) || isToken(unit.cardId);
+  return !unit.stars;
+}
+
+/** Số sao của lá quái; quái token (không sao) tính 0 cho các phép so/cộng sao. */
+export function starsOf(card: Pick<MonsterCard, "stars"> | null | undefined): number {
+  return card?.stars ?? 0;
+}
+
 export function isStill(id: string): boolean {
   return Boolean(monsterCard(id)?.still);
 }
@@ -2222,7 +2237,7 @@ export const MIN_SPELLS = 0;
 export function copyCap(id: string): number {
   if (FORMS.some((card) => card.id === id) || SPELL_FORMS.some((card) => card.id === id)) return 0;
   const monster = monsterCard(id);
-  if (monster) return monster.stars <= 1 ? 3 : monster.stars <= 3 ? 2 : 1;
+  if (monster) return starsOf(monster) <= 1 ? 3 : starsOf(monster) <= 3 ? 2 : 1;
   const spell = spellCard(id);
   if (!spell) return 0;
   if (spell.env) return 1;

@@ -1,4 +1,4 @@
-import { FORMS, MONSTERS, SPELLS } from "@/lib/catalog";
+import { FORMS, isToken, MONSTERS, SPELLS } from "@/lib/catalog";
 import { chipLabel, MONSTER_CHIPS } from "@/lib/card-edits";
 import { parseCopy } from "@/lib/copy-mark";
 import { FUSIONS } from "@/lib/fusion";
@@ -11,9 +11,10 @@ type Ink = "mon" | "spell" | "skill" | "atk" | "star1" | "star2" | "star3" | "st
 
 const FUSED = new Set(FUSIONS.map((recipe) => recipe.result));
 
-function monsterInk(card: { id: string; stars: number }): Ink {
+/** Quái dung hợp màu dung hợp; quái token không có sao (Chân kén, Tế lễ của ác quỷ) in tên màu xám (bản 1.1, mục 9); còn lại màu quái. */
+function monsterInk(card: { id: string; stars?: number }): Ink {
   if (FUSED.has(card.id)) return "fuse";
-  return card.stars > 0 ? "mon" : "hide";
+  return isToken(card) ? "hide" : "mon";
 }
 
 /** Tên màu dùng được trong nhãn `{màu|cụm chữ}`: cùng tên lớp `ink-…` của bảng thông báo và bảng lá. */

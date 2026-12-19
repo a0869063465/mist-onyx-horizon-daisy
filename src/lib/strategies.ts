@@ -1,4 +1,4 @@
-import { monsterCard, spellCard } from "./catalog.ts";
+import { monsterCard, spellCard, starsOf } from "./catalog.ts";
 
 const KEY = "clash-strategies";
 
@@ -139,7 +139,7 @@ export function sortCards(ids: string[]): string[] {
   return [...ids].sort((a, b) => {
     const left = monsterCard(a);
     const right = monsterCard(b);
-    if (left && right) return left.stars - right.stars || left.name.localeCompare(right.name, "vi");
+    if (left && right) return starsOf(left) - starsOf(right) || left.name.localeCompare(right.name, "vi");
     if (left) return -1;
     if (right) return 1;
     const spellA = spellCard(a);

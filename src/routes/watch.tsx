@@ -3,7 +3,7 @@ import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { CardFace } from "@/components/game/card-face";
 import { CopyText } from "@/components/game/copy-text";
 import { Painted } from "@/components/game/painted";
-import { DECK_NOTES, FORMS, MONSTERS, SPELLS, monsterCard, spellCard } from "@/lib/catalog";
+import { DECK_NOTES, FORMS, MONSTERS, SPELLS, monsterCard, spellCard, starsOf } from "@/lib/catalog";
 import { clearHabits, loadHabits, watchLines } from "@/lib/habits";
 import { diagnoseHistory, exportStoredHistory, matchHistoryProblem, type HistoryDiag, type HistoryPack } from "@/lib/match-history";
 import { loadStrategies, saveStrategies, sortCards, sortStrategies, type Strategy } from "@/lib/strategies";
@@ -409,8 +409,8 @@ function Tested({ onBack }: { onBack: () => void }) {
   );
 }
 
-function byStars(a: { stars: number; name: string }, b: { stars: number; name: string }) {
-  return a.stars - b.stars || a.name.localeCompare(b.name, "vi");
+function byStars(a: { stars?: number; name: string }, b: { stars?: number; name: string }) {
+  return starsOf(a) - starsOf(b) || a.name.localeCompare(b.name, "vi");
 }
 
 function byGems(a: { gems: number; name: string }, b: { gems: number; name: string }) {
@@ -700,7 +700,7 @@ function Plans({ onBack }: { onBack: () => void }) {
   const grayIds = new Set(FORMS.map((card) => card.id));
   const poolCards = plan
     ? pool === "monster"
-      ? [...MONSTERS, ...FORMS].filter((card) => !taken.has(card.id)).sort((a, b) => a.stars - b.stars || a.name.localeCompare(b.name, "vi"))
+      ? [...MONSTERS, ...FORMS].filter((card) => !taken.has(card.id)).sort((a, b) => starsOf(a) - starsOf(b) || a.name.localeCompare(b.name, "vi"))
       : [...SPELLS].filter((card) => !taken.has(card.id)).sort((a, b) => a.gems - b.gems || a.name.localeCompare(b.name, "vi"))
     : [];
   const long = plan ? plan.text.length > 140 || plan.source.length > 80 : false;

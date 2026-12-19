@@ -1,7 +1,7 @@
 import { spellSpeed } from "@/lib/spell-kinds";
 import { KeywordRow } from "@/components/game/keyword-row";
 import { useLayoutEffect, useRef, useState } from "react";
-import { artSrc, fakeMonsterCard, spellCard, spellSrc, type MonsterCard } from "@/lib/catalog";
+import { artSrc, fakeMonsterCard, isToken, spellCard, spellSrc, starsOf, type MonsterCard } from "@/lib/catalog";
 import { GOD_NAMES } from "@/lib/god-names";
 import { tr, useLang } from "@/lib/i18n";
 import { loadCard, loadHand, loadSpell, loadSpellHand, type CardKey, type SpellHandKey, type SpellKey, type Spot } from "@/lib/layouts";
@@ -154,7 +154,9 @@ export function CardFace({
   const spots = layout ?? (hand && monster ? { ...loadCard(), ...loadHand() } : loadCard());
   const spellSpots = spellLayout ?? loadSpell();
   const handSpell = hand && spell ? (spellHandLayout ?? loadSpellHand()) : null;
-  const tier = monster ? monsterTier(monster.stars) : spell ? spellTier(spell.gems) : "";
+  const tier = monster ? monsterTier(starsOf(monster)) : spell ? spellTier(spell.gems) : "";
+  // Quái token không có sao (chủ game 19/12): không hiện ô sao.
+  const starCount = monster && !isToken(monster) ? (live?.stars ?? starsOf(monster)) : 0;
   const cut = monster && fake && !live ? fakeMonsterCard(monster) : monster;
   const pin = (spot: Spot, value: string | number, name = false, key?: "atk" | "def" | "mdef" | "hp" | "gems") =>
     hideStats || (!name && value === 0) ? null : name ? (
@@ -184,15 +186,17 @@ export function CardFace({
       {monster ? (
         <>
           {hand && !hideStats ? (
+            starCount ? (
             <span
-              className={`pin-stars tag-stars is-s${Math.min(8, Math.max(1, live?.stars ?? monster.stars))}`}
+              className={`pin-stars tag-stars is-s${Math.min(8, Math.max(1, starCount))}`}
               style={{ left: `${spots.stars.x}%`, top: `${spots.stars.y}%`, fontSize: cardText(spots.stars.size) }}
             >
               <i className="tag-star" />
-              <b>{live?.stars ?? monster.stars}</b>
+              <b>{starCount}</b>
             </span>
+            ) : null
           ) : (
-            pin(spots.stars, live?.stars ?? monster.stars)
+            pin(spots.stars, starCount)
           )}
           {pin(spots.gems, gems ?? monster.gems, false, hand ? "gems" : undefined)}
           {pin(spots.def, live?.def ?? cut?.def ?? monster.def, false, "def")}

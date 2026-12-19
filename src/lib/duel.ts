@@ -11,6 +11,8 @@ import {
   HOOF_FAST,
   isHoof,
   isStill,
+  isToken,
+  starsOf,
   monsterCard,
   spellCard,
   SPRING,
@@ -168,7 +170,7 @@ export type FieldMon = {
   soul?: number;
   /** Mượn xác hoàn hồn (chủ game 14/12): quái mượn xác không có sức phòng ngự (thủ và thủ phép luôn 0). */
   hollow?: boolean;
-  /** Đánh cắp linh hồn (chủ game 19/12): quái này là linh hồn bị đánh cắp (token) của quái gốc `of`. Token thuần tuý: quái 0 sao;
+  /** Đánh cắp linh hồn (chủ game 19/12): quái này là linh hồn bị đánh cắp (token) của quái gốc `of`. Token thuần tuý: không có sao (`isToken`);
    *  chết hay rời sân thì biến mất như token, không vào mộ, không về tay/bộ bài (`shedWraiths`, `settleSteal`). */
   wraith?: { of: string };
   /** Đánh cắp linh hồn: quái gốc đang bị đánh cắp linh hồn (uid linh hồn). Bị giải giới + trói chân vô thời hạn, giải trừ
@@ -2162,7 +2164,7 @@ function castGear(state: Duel, handIndex: number, targetUid: string | null, repl
 
 function cardOf(mon: FieldMon): MonsterCard {
   if (mon.cardId === "mu") {
-    return { id: "mu", name: "Mũ", stars: 0, gems: 0, atk: 0, def: 0, mdef: 0, hp: 1, art: "mu", skill: "" };
+    return { id: "mu", name: "Mũ", gems: 0, atk: 0, def: 0, mdef: 0, hp: 1, art: "mu", skill: "" };
   }
   const card = monsterCard(mon.cardId);
   if (!card) throw new Error(mon.cardId);
@@ -3216,7 +3218,7 @@ export function dragonOfferLine(): string {
 
 /** Quái 1 sao đồng minh trên sân hiến tế được cho Long thần hoàn `uid` (không tính chính nó). */
 export function dragonOfferPicks(state: Duel, side: Side, uid: string): string[] {
-  return state.players[side].field.flatMap((mon) => (mon && mon.uid !== uid && mon.hp > 0 && mon.abroad === undefined && mon.cardId !== "mu" && liveStars(mon) === 1 ? [mon] : [])).map((mon) => mon.uid);
+  return state.players[side].field.flatMap((mon) => (mon && mon.uid !== uid && mon.hp > 0 && mon.abroad === undefined && liveStars(mon) === 1 ? [mon] : [])).map((mon) => mon.uid);
 }
 
 function dragonOfferOpen(state: Duel, attacker: FieldMon, chosen: boolean): boolean {
@@ -5514,7 +5516,7 @@ export function sanganSummons(state: Duel, uid: string): Array<{ index: number; 
       lurking(source) || cannotAct(source) || disarmed(source)) return [];
   return player.reserve.flatMap((held, index) => {
     const card = sanganTarget(held);
-    if (!card || player.stars < card.stars) return [];
+    if (!card || player.stars < starsOf(card)) return [];
     const slots = ALL_SLOTS.filter((slot) => {
       const occupant = player.field[slot];
       return (!occupant || occupant.uid === uid) && !(player.locked?.[slot] ?? 0) &&
@@ -5563,15 +5565,15 @@ function summonCore(state: Duel, reserveIndex: number, slot: Slot, hide = false,
   if ((player.locked?.[slot] ?? 0) > 0) return note(state, "Ô này đang ngập, chưa dùng được");
   if (boxShut(state, side, slot)) return note(state, "Ô này bị khoá tới hết vòng.");
   if (hide && cardStars(cardId, held.saved?.level ?? 1) >= 5) return note(state, "Quái 5 sao không ẩn được.");
-  const need = cardId === GUARD_KNIGHT ? pileStars(held) : card.stars;
+  const need = cardId === GUARD_KNIGHT ? pileStars(held) : starsOf(card);
   const short = player.stars < need;
   if (cardId === SISTERS_CARD) {
     if (hide) return note(state, `${card.name} không triệu hồi Ẩn được.`);
-    if (short) return note(state, `Cần ${card.stars} sao.`);
+    if (short) return note(state, `Cần ${starsOf(card)} sao.`);
     return summonSisters(state, side, reserveIndex);
   }
   const cutStars = cardId === DEMON || cardId === GUARD_KNIGHT || Boolean(held.pactCut);
-  const pactStars = cutStars ? pileStars(held) : card.stars;
+  const pactStars = cutStars ? pileStars(held) : starsOf(card);
   if (cutStars ? player.stars < pactStars : short) return note(state, `Cần ${pactStars} sao.`);
   const before = player.stars;
   const gratis = fromSangan || (held.freeAt != null && held.freeAt === player.turns);
@@ -6169,7 +6171,7 @@ function fuseCore(state: Duel, reserveIndex: number, fieldUid: string, slot: Slo
   const result = resultId ? monsterCard(resultId) : undefined;
   if ((!recipe && !knight) || !handCard || !result) return note(state, "Không hợp nhất được.");
   // Chủ game 17/11: chỉ dung hợp được khi sao của người chơi không thấp hơn sao quái ra quá 1 (ra 5 sao thì cần từ 4 sao).
-  if (player.stars < result.stars - 1) return note(state, `Cần ${result.stars - 1} sao để dung hợp ra ${result.name}.`);
+  if (player.stars < starsOf(result) - 1) return note(state, `Cần ${starsOf(result) - 1} sao để dung hợp ra ${result.name}.`);
   const fuseBar = fuseSummonBar(player, [fieldUid]);
   if (fuseBar) return note(state, fuseBar);
   if (player.field[slot] && player.field[slot]?.uid !== fieldUid && !(knight && player.field[slot]?.cardId && ["hiep-si-cua-vua", "hiep-si-ho-ve", "hiep-si-cua-hau"].includes(player.field[slot]?.cardId ?? ""))) return note(state, "Ô này đã có quái.");
@@ -6177,7 +6179,7 @@ function fuseCore(state: Duel, reserveIndex: number, fieldUid: string, slot: Slo
   if (guardRow) return note(state, guardRow);
   if ((player.locked?.[slot] ?? 0) > 0) return note(state, "Ô này đang ngập, chưa dùng được");
   if (boxShut(state, side, slot)) return note(state, "Ô này bị khoá tới hết vòng.");
-  const born = fuseShort(place({ ...state, seq: state.seq + 1 }, side, result.id), player, result.stars);
+  const born = fuseShort(place({ ...state, seq: state.seq + 1 }, side, result.id), player, starsOf(result));
   const knights = new Set(["hiep-si-cua-vua", "hiep-si-ho-ve", "hiep-si-cua-hau"]);
   const field = player.field.map((mon) => (knight && mon && !mon.abroad && !mindBarred(mon) && knights.has(mon.cardId) ? null : mon?.uid === fieldUid ? null : mon)) as Player["field"];
   field[slot] = born;
@@ -6258,7 +6260,7 @@ function fuseSetCore(state: Duel, reserveIndex: number, resultId: string, slot: 
   const way = setFusionsFor(state, side, reserveIndex).find((fusion) => fusion.result === resultId);
   const result = monsterCard(resultId);
   if (!held || !way || !result) return note(state, "Không hợp nhất được.");
-  if (player.stars < result.stars - 1) return note(state, `Cần ${result.stars - 1} sao để dung hợp ra ${result.name}.`);
+  if (player.stars < starsOf(result) - 1) return note(state, `Cần ${starsOf(result) - 1} sao để dung hợp ra ${result.name}.`);
   const fieldUids = way.mats.flatMap((mat) => (mat.from === "field" ? [mat.uid] : []));
   const handIdx = new Set(way.mats.flatMap((mat) => (mat.from === "hand" ? [mat.index] : [])));
   const bar = fuseSummonBar(player, fieldUids);
@@ -6271,7 +6273,7 @@ function fuseSetCore(state: Duel, reserveIndex: number, resultId: string, slot: 
   if (guardRow) return note(state, guardRow);
   if ((player.locked?.[slot] ?? 0) > 0) return note(state, "Ô này đang ngập, chưa dùng được");
   if (boxShut(state, side, slot)) return note(state, "Ô này bị khoá tới hết vòng.");
-  const born = fuseShort(place({ ...state, seq: state.seq + 1 }, side, result.id), player, result.stars);
+  const born = fuseShort(place({ ...state, seq: state.seq + 1 }, side, result.id), player, starsOf(result));
   const field = player.field.map((mon) => (mon && fieldUids.includes(mon.uid) ? null : mon)) as Player["field"];
   field[slot] = born;
   const usedIds = [...[...handIdx].map((i) => player.reserve[i].id), ...player.field.flatMap((mon) => (mon && fieldUids.includes(mon.uid) ? [mon.cardId] : []))];
@@ -6395,7 +6397,7 @@ function fuseFieldCore(state: Duel, uids: string[], slot: Slot): Duel {
   const result = resultId ? monsterCard(resultId) : undefined;
   if (!result) return note(state, "Không hợp nhất được.");
   // Như đường cũ (chủ game 17/11): sao người chơi không thấp hơn sao quái ra quá 1.
-  if (player.stars < result.stars - 1) return note(state, `Cần ${result.stars - 1} sao để dung hợp ra ${result.name}.`);
+  if (player.stars < starsOf(result) - 1) return note(state, `Cần ${starsOf(result) - 1} sao để dung hợp ra ${result.name}.`);
   const bar = fuseSummonBar(player, unique);
   if (bar) return note(state, bar);
   if (player.orb < FIELD_FUSE_COST) return note(state, `Cần ${FIELD_FUSE_COST} gem để dung hợp trên sân.`);
@@ -6409,7 +6411,7 @@ function fuseFieldCore(state: Duel, uids: string[], slot: Slot): Duel {
     if (guardRow) return note(state, guardRow);
     if ((player.locked?.[slot] ?? 0) > 0) return note(state, "Ô này đang ngập, chưa dùng được");
     if (boxShut(state, side, slot)) return note(state, "Ô này bị khoá tới hết vòng.");
-    const born = fuseShort(place({ ...state, seq: state.seq + 1 }, side, result.id), player, result.stars);
+    const born = fuseShort(place({ ...state, seq: state.seq + 1 }, side, result.id), player, starsOf(result));
     const field = player.field.map((mon) => (mon && unique.includes(mon.uid) ? null : mon)) as Player["field"];
     field[slot] = born;
     const names = picked.map((mon) => fieldName(mon!));
@@ -6491,7 +6493,7 @@ function fuseSisters(state: Duel, side: Side, mats: FuseMat[]): Duel {
     const fresh = place({ ...state, seq: state.seq + 1 + k * 7 }, side, id);
     if (!kinId) kinId = `kin-${fresh.uid}`;
     const mon: FieldMon = { ...fresh, ...kept, ...stats, kin: { id: kinId, n: 3, base: stats, snap: "" } };
-    field[slot] = fuseShort(kinStamp(mon), player, card.stars);
+    field[slot] = fuseShort(kinStamp(mon), player, starsOf(card));
   });
   const usedIds = [...[...handIdx].map((i) => player.reserve[i].id), ...player.field.flatMap((mon) => (mon && fieldUids.includes(mon.uid) ? [mon.cardId] : []))];
   const reserve = player.reserve.filter((_, index) => !handIdx.has(index));
@@ -6585,7 +6587,7 @@ function oneStar(id: string): boolean {
 function vowPull(player: Player, gaiaUid: string): { player: Player; ids: string[] } {
   type Spot = { from: "field"; uid: string } | { from: "deck"; index: number };
   const spots: Spot[] = [
-    ...player.field.flatMap((mon): Spot[] => (mon && mon.uid !== gaiaUid && mon.hp > 0 && !mon.copy && !mon.wraith && mon.cardId !== "mu" && mon.abroad === undefined && !mon.mind && oneStar(mon.cardId) ? [{ from: "field", uid: mon.uid }] : [])),
+    ...player.field.flatMap((mon): Spot[] => (mon && mon.uid !== gaiaUid && mon.hp > 0 && !mon.copy && !isToken(mon) && mon.abroad === undefined && !mon.mind && oneStar(mon.cardId) ? [{ from: "field", uid: mon.uid }] : [])),
     ...player.monsterDeck.flatMap((pile, index): Spot[] => (oneStar(pile.id) ? [{ from: "deck", index }] : [])),
   ];
   const picked = shuffle(spots).slice(0, VOW_PULL);
@@ -6928,7 +6930,7 @@ export function aiTrimPick(state: Duel, side: Side, need = handCount(state.playe
       const held = player.reserve[Number(pick.slice(2))];
       const card = held ? monsterCard(held.id) : null;
       if (!card) return score - 5;
-      const gap = card.stars - player.stars;
+      const gap = starsOf(card) - player.stars;
       score += gap <= 0 ? 5 : gap === 1 ? 3 : -2 * gap;
       score += (card.atk + card.hp + card.def + card.mdef) / 4;
       if (card.gems > player.flask + 3) score -= 2;
@@ -6961,7 +6963,7 @@ export function prismBase(mon: FieldMon): string | null {
   if (mon.cardId === "mu") return null;
   const id = clockForm(mon.cardId) ? CLOCK : mon.cardId;
   const card = monsterCard(id);
-  if (!card || (card.stars >= 7 && id !== "mat-xanh-huy-diet") || FORMS.some((form) => form.id === id)) return null;
+  if (!card || (starsOf(card) >= 7 && id !== "mat-xanh-huy-diet") || FORMS.some((form) => form.id === id)) return null;
   return id;
 }
 /** Mọi lựa chọn của Kính vạn hoa lúc này: uid quái đồng minh sao chép được, và PRISM_DRAW nếu bộ còn Harpie Lady. */
@@ -7003,7 +7005,7 @@ export function phoenixPick(player: Player): number {
   player.monsterDeck.forEach((held, index) => {
     const card = monsterCard(held.id);
     if (!card) return;
-    const key: [number, number, number] = [card.atk + card.hp + card.def + card.mdef + card.stars, card.stars, card.atk];
+    const key: [number, number, number] = [card.atk + card.hp + card.def + card.mdef + starsOf(card), starsOf(card), card.atk];
     const cmp = top ? key[0] - top[0] || key[1] - top[1] || key[2] - top[2] : 1;
     if (cmp > 0) {
       top = key;
@@ -12984,11 +12986,11 @@ function swapToken(player: Player, token: string): { kind: "field"; uid: string 
 
 function canBring(player: Player, held: PileMon) {
   const card = monsterCard(held.id);
-  if (!card || card.stars === 0) return false;
+  if (!card || isToken(card)) return false;
   // Quái 7–8 sao không lên sân bằng Hoán đổi (chủ game 15/12).
   if (topStar(held.id)) return false;
   if (held.id === DEMON || held.id === GUARD_KNIGHT || held.pactCut) return player.stars >= pileStars(held);
-  return player.stars >= card.stars;
+  return player.stars >= starsOf(card);
 }
 
 /**
@@ -15708,31 +15710,33 @@ function cardStars(id: string, level = 1): number {
   return monsterCard(id)?.stars ?? 0;
 }
 
-/** Sao của quái đang ở sân theo lá in; riêng Hiệp sĩ hộ vệ chưa nâng tính 3 sao (chủ game 14/12). */
-/** Sao in trên lá của quái đang ở sân (không xét cấp); linh hồn bị đánh cắp là token 0 sao (chủ game 19/12). */
+/**
+ * Sao in trên lá của quái đang ở sân (không xét cấp). Quái token (`isToken`: không có sao, gồm linh hồn bị đánh cắp) tính 0
+ * cho mọi phép so/cộng sao (chủ game 19/12).
+ */
 function printStars(mon: Pick<FieldMon, "cardId" | "wraith">): number {
-  return mon.wraith ? 0 : monsterCard(mon.cardId)?.stars ?? 1;
+  return isToken(mon) ? 0 : starsOf(monsterCard(mon.cardId));
 }
 
+/** Sao của quái đang ở sân theo lá in; riêng Hiệp sĩ hộ vệ chưa nâng tính 3 sao (chủ game 14/12). Token: 0. */
 function liveStars(mon: Pick<FieldMon, "cardId" | "level" | "wraith">): number {
-  // Linh hồn bị đánh cắp là token thuần tuý: quái 0 sao (chủ game 19/12, ĐÃ CHỐT).
-  if (mon.wraith) return 0;
+  if (isToken(mon)) return 0;
   if (mon.cardId === GUARD_KNIGHT) return cardStars(GUARD_KNIGHT, mon.level ?? 1);
-  return monsterCard(mon.cardId)?.stars ?? 0;
+  return starsOf(monsterCard(mon.cardId));
 }
 
 function keptField(mon: FieldMon) {
-  // Linh hồn bị đánh cắp là token: không thu về tay hay bộ bài.
-  return !mon.copy && !mon.wraith && mon.cardId !== "chan-ken" && cardStars(mon.cardId, mon.level ?? 1) > 0;
+  // Quái token (không sao: Mũ, Tế lễ, Chân kén, linh hồn) và bản sao không thu về tay hay bộ bài.
+  return !mon.copy && !isToken(mon);
 }
 
-/** Sao của quái trên sân theo lá in và cấp (Tê giác, Hiệp sĩ hộ vệ); linh hồn bị đánh cắp là token 0 sao (chủ game 19/12). */
+/** Sao của quái trên sân theo lá in và cấp (Tê giác, Hiệp sĩ hộ vệ); quái token (không sao) tính 0 (chủ game 19/12). */
 function monStars(mon: Pick<FieldMon, "cardId" | "level" | "wraith">): number {
-  return mon.wraith ? 0 : cardStars(mon.cardId, mon.level ?? 1);
+  return isToken(mon) ? 0 : cardStars(mon.cardId, mon.level ?? 1);
 }
 
 function keptPile(pile: PileMon) {
-  return !pile.saved?.copy && cardStars(pile.id, pile.saved?.level ?? 1) > 0;
+  return !pile.saved?.copy && !isToken(pile.id);
 }
 
 export function recallStars(held: PileMon) {
@@ -17166,7 +17170,7 @@ function summonAside(state: Duel): Duel | null {
   if (index < 0) return null;
   const held = player.reserve[index];
   const card = monsterCard(held.id);
-  if (!card || player.stars < card.stars) return null;
+  if (!card || player.stars < starsOf(card)) return null;
   if (playBill(card.gems, Boolean(held.toll), player.orb, player.flask)) return null;
   const slot = ALL_SLOTS.find((index) => !player.field[index] && (player.locked?.[index] ?? 0) === 0);
   if (slot === undefined) return null;
@@ -17201,11 +17205,11 @@ function summonPick(state: Duel, bias: "low" | "high" | "atk"): Duel | null {
     .filter((row) => {
       if (!row.card) return false;
       const held = player.reserve[row.index];
-      const ready = held && (row.id === DEMON || row.id === GUARD_KNIGHT || held.pactCut) ? player.stars >= pileStars(held) : player.stars >= row.card.stars;
+      const ready = held && (row.id === DEMON || row.id === GUARD_KNIGHT || held.pactCut) ? player.stars >= pileStars(held) : player.stars >= starsOf(row.card);
       return ready && playBill(row.card.gems, row.toll, player.orb, player.flask) === null;
     })
     .sort((a, b) => {
-      if (bias !== "atk" && a.card && b.card && a.card.stars !== b.card.stars) return bias === "low" ? a.card.stars - b.card.stars : b.card.stars - a.card.stars;
+      if (bias !== "atk" && a.card && b.card && starsOf(a.card) !== starsOf(b.card)) return bias === "low" ? starsOf(a.card) - starsOf(b.card) : starsOf(b.card) - starsOf(a.card);
       return (b.card?.atk ?? 0) - (a.card?.atk ?? 0);
     });
   const pick = options[0];
@@ -17648,7 +17652,7 @@ export function aiStep(state: Duel): Duel {
   const room = me.field.some((slot) => !slot);
   const canSummon = me.reserve.some((held) => {
     const card = monsterCard(held.id);
-    return Boolean(card && me.stars >= card.stars && playBill(card.gems, Boolean(held.toll), me.orb, me.flask) === null);
+    return Boolean(card && me.stars >= starsOf(card) && playBill(card.gems, Boolean(held.toll), me.orb, me.flask) === null);
   });
 
   const chrono = ready.find((mon) => mon.cardId === "phu-thuy-thoi-gian");
@@ -18044,15 +18048,11 @@ export function soulMirrorCount(state: Duel): number {
 }
 
 /**
- * Quái token thuần tuý là quái 0 sao (chủ game 19/12, ĐÃ CHỐT): vào mộ cũng không tính. Quái thật do skill tạo ra (Hộ vệ đá,
- * Sói con...) từ 1 sao trở lên vẫn tính; bản sao Kuriboh tính theo sao của lá gốc.
+ * Quái token thuần tuý KHÔNG có sao (chủ game 19/12, ĐÃ CHỐT): vào mộ cũng không tính (`isToken`). Quái thật do skill tạo ra
+ * (Hộ vệ đá, Sói con...) có sao vẫn tính; bản sao Kuriboh tính theo lá gốc.
  */
-function mirrorToken(id: string): boolean {
-  return (monsterCard(id)?.stars ?? 0) <= 0;
-}
-
 function mirrorGraves(state: Duel): [string[], string[]] {
-  return state.players.map((player) => (player.spent ?? []).filter((id) => Boolean(monsterCard(id)) && !mirrorToken(id))) as [string[], string[]];
+  return state.players.map((player) => (player.spent ?? []).filter((id) => Boolean(monsterCard(id)) && !isToken(id))) as [string[], string[]];
 }
 
 /** Số quái có trong `now` mà `seen` chưa có (đếm theo từng bản). */
@@ -18269,9 +18269,12 @@ export const CHANGE_CARD = "thay-doi-trai-tim";
 /** Cả quái đồng minh lẫn quái địch phải từ mốc sao này trở xuống (chủ game 19/12). */
 export const CHANGE_MAX_STARS = 2;
 
-/** Quái token (chủ game 19/12: không tính): bản sao, Mũ (cả mũ của Mũ ảo thuật), Chân kén, Kén ngài. */
+/**
+ * Không chọn được cho Thay đổi trái tim (chữ lá: "không tính các quái token"): quái token (`isToken`, không sao: Mũ, Chân kén,
+ * Tế lễ, linh hồn) và bản sao Kuriboh (giữ như cũ). Kén ngài là quái thật 4 sao, mốc ≤2 sao tự loại.
+ */
 function changeToken(mon: FieldMon): boolean {
-  return mon.copy || mon.cardId === "mu" || mon.cardId === "chan-ken" || mon.cardId === "ken-ngai";
+  return mon.copy || isToken(mon);
 }
 
 /** Điều kiện chung của 2 quái: còn sống, không token, không trong mũ, không ở nhờ sân kia, không đang bị mượn. */
@@ -18397,7 +18400,7 @@ function changeLand(state: Duel, side: Side, allyUid: string | null, foeUid: str
 
 /**
  * Đánh cắp linh hồn (C1c, chủ game 19/12, ĐÃ CHỐT): phép chậm 2 mana, nhắm 1 quái trên sân đối thủ. Nổ thì linh hồn của nó
- * thành 1 token bên người dùng lá (`FieldMon.wraith`), đứng cùng hàng (trước/sau) với quái gốc (`mindRoom`): token 0 sao,
+ * thành 1 token bên người dùng lá (`FieldMon.wraith`), đứng cùng hàng (trước/sau) với quái gốc (`mindRoom`): token không sao,
  * đủ kỹ năng (cùng lá, cùng cấp) và công như quái gốc, thủ và thủ phép 0 (`hollow`), máu 1, hành động như quái mới triệu hồi
  * (không chạy "Khi triệu hồi", không tính lượt triệu hồi). Quái gốc ở yên trên sân đối thủ, bị giải giới (`disarmBody`) và
  * trói chân (`FieldMon.reft`, `stuck`) vô thời hạn, giải trừ không gỡ được. Linh hồn bị tiêu diệt (hay rời sân) thì biến
@@ -18409,9 +18412,9 @@ function changeLand(state: Duel, side: Side, allyUid: string | null, foeUid: str
  */
 export const STEAL_CARD = "danh-cap-linh-hon";
 
-/** Quái token (không đánh cắp được): Mũ, Tế lễ của ác quỷ, linh hồn bị đánh cắp. */
+/** Quái token (không sao, `isToken`) không đánh cắp được: Mũ, Tế lễ của ác quỷ, Chân kén, linh hồn bị đánh cắp. */
 function stealToken(mon: FieldMon): boolean {
-  return mon.cardId === "mu" || mon.cardId === ALTAR_TOKEN || Boolean(mon.wraith);
+  return isToken(mon);
 }
 
 /** Quái đối thủ này có bị đánh cắp linh hồn được không (chưa xét chỗ đứng bên mình). */
@@ -18856,7 +18859,7 @@ export function isWitch(id: string): boolean {
 function witchScore(id: string): [number, number, number] | null {
   const card = monsterCard(id);
   if (!card || !isWitch(id)) return null;
-  return [card.atk + card.hp + card.def + card.mdef + card.stars, card.stars, card.atk];
+  return [card.atk + card.hp + card.def + card.mdef + starsOf(card), starsOf(card), card.atk];
 }
 
 /** Lá phù thủy yếu nhất trong bộ bài quái (−1 nếu không có). */
@@ -20625,8 +20628,9 @@ export function catapultShell(extra: string | null | undefined): { ammo: string;
 
 /** Sát thương chuẩn của Pháo kích (chủ game 23/11): 65% máu HIỆN TẠI của quái làm đạn (làm tròn thường) + số sao của nó.
  *  Số % đọc từ chữ lá. */
-export function catapultDamage(ammo: { cardId: string; hp: number }): number {
-  const stars = monsterCard(ammo.cardId)?.stars ?? 1;
+export function catapultDamage(ammo: { cardId: string; hp: number; wraith?: unknown }): number {
+  // Quái token (không sao) làm đạn: cộng 0 sao (chủ game 19/12).
+  const stars = isToken(ammo) ? 0 : starsOf(monsterCard(ammo.cardId));
   const pct = grabNums(skillText(CATAPULT), /(\d+)\s*%/g)[0] ?? 65;
   return Math.round((Math.max(0, ammo.hp) * pct) / 100) + stars;
 }
@@ -21629,7 +21633,7 @@ export function veilReady(state: Duel, side: Side): boolean {
   if (state.step === "respond") {
     if (where !== "hand" && where !== "deck") return false;
     const card = monsterCard(DARK_MAGE);
-    if (!card || player.stars < card.stars) return false;
+    if (!card || player.stars < starsOf(card)) return false;
     return veilFoe(state, side) !== null && veilSlots(state, side).length > 0;
   }
   if (state.step !== "main" || state.turn !== side || state.hold || state.pending) return false;
@@ -21681,7 +21685,7 @@ function castVeil(state: Duel, side: Side, handIndex: number, replay: boolean): 
     if (where === "grave") return note(state, "Phù Thuỷ Áo Đen đang ở mộ: Màn che phù thuỷ là phép ngoài giao tranh, chỉ dùng ở lượt chính của bạn.");
     if (!where) return note(state, "Không còn Phù Thuỷ Áo Đen trên tay, trong xấp bài hay dưới mộ.");
     const mage = monsterCard(DARK_MAGE);
-    if (respond && mage && player.stars < mage.stars) return note(state, `Cần ${mage.stars} sao để triệu hồi Phù Thuỷ Áo Đen.`);
+    if (respond && mage && player.stars < starsOf(mage)) return note(state, `Cần ${starsOf(mage)} sao để triệu hồi Phù Thuỷ Áo Đen.`);
     return note(state, "Màn che phù thuỷ chỉ phát động khi quái địch tấn công bạn, và cần ô trống.");
   }
   const before = player.stars;
@@ -23442,7 +23446,7 @@ export function answerBorrow(state: Duel, cardId: string | null, feedTokens: rea
 function aiBorrowPick(picks: string[]): string | null {
   const power = (id: string) => {
     const card = monsterCard(id);
-    return card ? card.stars * 100 + card.atk : 0;
+    return card ? starsOf(card) * 100 + card.atk : 0;
   };
   return [...picks].sort((a, b) => power(b) - power(a))[0] ?? null;
 }
@@ -23456,14 +23460,14 @@ function aiRescuePick(state: Duel, ask: { side: Side; picks: string[] }): string
   const open = player.field.some((mon, slot) => !mon && (player.locked?.[slot] ?? 0) <= 0);
   const usable = (id: string) => {
     const card = monsterCard(id);
-    return Boolean(card && open && player.stars >= card.stars && !playBill(card.gems, false, player.orb, player.flask));
+    return Boolean(card && open && player.stars >= starsOf(card) && !playBill(card.gems, false, player.orb, player.flask));
   };
   // Lá người chơi hay chọn khi được mời (sổ thói quen) cộng tới 150 điểm, tức hơn 1 bậc sao: thói quen rõ thì thắng một
   // lá mạnh hơn một sao, không thắng nổi lá mạnh hơn hai sao.
   const power = (id: string) => {
     const card = monsterCard(id);
     const taste = rescueTaste ? Math.max(0, Math.min(1, rescueTaste(id))) * 150 : 0;
-    return card ? card.stars * 100 + card.atk + card.hp + taste : 0;
+    return card ? starsOf(card) * 100 + card.atk + card.hp + taste : 0;
   };
   const ready = ask.picks.filter(usable);
   if (ready.length) return [...ready].sort((a, b) => power(b) - power(a))[0]!;
@@ -24234,7 +24238,7 @@ function castLink(state: Duel, side: Side, handIndex: number, targetUid: string 
 function aiLinkPick(picks: string[]): string | null {
   const power = (id: string) => {
     const card = monsterCard(id);
-    return card ? 1000 + card.stars * 100 + card.atk : (spellCard(id)?.gems ?? 0);
+    return card ? 1000 + starsOf(card) * 100 + card.atk : (spellCard(id)?.gems ?? 0);
   };
   return [...picks].sort((a, b) => power(b) - power(a))[0] ?? null;
 }

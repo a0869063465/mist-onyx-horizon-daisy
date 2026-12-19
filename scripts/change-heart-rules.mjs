@@ -92,6 +92,15 @@ test("Mục tiêu: cả đồng minh lẫn địch chỉ từ 2 sao trở xuốn
   assert.equal(D.changeReady(s, 0, 0), true);
 });
 
+test("Quái token không sao (Chân kén, Tế lễ của ác quỷ, linh hồn bị đánh cắp) không chọn được (chủ game 19/12)", () => {
+  const s = board({
+    myField: [mon("a1", ONE, 0), { ...mon("ak", ONE, 1), cardId: "chan-ken" }, { ...mon("aw", ONE, 2), wraith: { of: "zz" } }],
+    foeField: [mon("f1", ONE, 0), { ...mon("ft", ONE, 1), cardId: "te-le-cua-ac-quy" }, { ...mon("fk", ONE, 2), cardId: "chan-ken" }],
+  });
+  assert.deepEqual(D.changeAllies(s, 0), ["a1"]);
+  assert.deepEqual(D.changeFoes(s, 0), ["f1"]);
+});
+
 test("Thiếu 1 trong 2 mục tiêu thì không dùng được, không trừ gì", () => {
   const noFoe = board({ myField: [mon("a", ONE, 0)], foeField: [mon("f3", THREE, 0)] });
   assert.equal(D.changeReady(noFoe, 0, 0), false);
