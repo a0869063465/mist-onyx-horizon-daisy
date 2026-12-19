@@ -18022,7 +18022,7 @@ function mindGrave(prev: Player, player: Player, side: Side, died: Array<{ id: s
  * đổi chủ, quái đồng minh đang úp (ẩn); sân chủ đầy lúc về thì vào mộ chủ gốc (như Tẩy não).
  */
 export const CHANGE_CARD = "thay-doi-trai-tim";
-/** Quái địch phải từ mốc sao này trở xuống. */
+/** Cả quái đồng minh lẫn quái địch phải từ mốc sao này trở xuống (chủ game 19/12). */
 export const CHANGE_MAX_STARS = 2;
 
 /** Quái token (chủ game 19/12: không tính): bản sao, Mũ (cả mũ của Mũ ảo thuật), Chân kén, Kén ngài. */
@@ -18036,7 +18036,7 @@ function changeBase(mon: FieldMon | null | undefined): mon is FieldMon {
 }
 
 function changeAllyFits(mon: FieldMon | null | undefined): mon is FieldMon {
-  return changeBase(mon) && !mon.lurk;
+  return changeBase(mon) && !mon.lurk && liveStars(mon) <= CHANGE_MAX_STARS;
 }
 
 function changeFoeFits(mon: FieldMon | null | undefined): mon is FieldMon {
@@ -18098,8 +18098,8 @@ function changeCheck(state: Duel, side: Side, allyUid: string | null, foeUid: st
   if (state.step !== "main" || state.turn !== side || state.pending) return "Thay đổi trái tim là phép chậm, chỉ dùng trong lượt chính của bạn.";
   const allies = changeAllies(state, side);
   const foes = changeFoes(state, side);
-  if (!allies.length || !foes.length) return "Thay đổi trái tim cần 1 quái thú đồng minh và 1 kẻ địch từ 2 sao trở xuống (không tính quái token).";
-  if (!allyUid || !allies.includes(allyUid)) return "Chọn 1 quái thú đồng minh.";
+  if (!allies.length || !foes.length) return "Thay đổi trái tim cần 1 quái thú đồng minh và 1 kẻ địch, đều từ 2 sao trở xuống (không tính quái token).";
+  if (!allyUid || !allies.includes(allyUid)) return "Chọn 1 quái thú đồng minh từ 2 sao trở xuống.";
   if (!foeUid || !foes.includes(foeUid)) return "Chọn 1 kẻ địch từ 2 sao trở xuống.";
   return null;
 }

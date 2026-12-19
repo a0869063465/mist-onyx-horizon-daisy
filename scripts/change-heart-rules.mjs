@@ -19,7 +19,7 @@ const H = "thay-doi-trai-tim";
 const ONE = "may-chem"; // 1 sao, không skill
 const TWO = "mo-voi-ma-mut"; // 2 sao
 const THREE = "ke-giam-ho-linh-hon"; // 3 sao
-const SIX = "mat-do-tan-pha"; // 6 sao
+const SIX = "mat-do-tan-pha"; // 6 sao (không còn chọn được làm đồng minh)
 const FOUR = "dau-si-bo-tot"; // 4 sao, hiến được 1 quái
 
 const mon = (uid, cardId, slot) => {
@@ -82,12 +82,12 @@ test("Lá có trong catalog: phép chậm 1 mana, vào gói/kho (không ở WAIT
   assert.ok(C.SPELLS.some((c) => c.id === H));
 });
 
-test("Mục tiêu: đồng minh mọi sao; địch chỉ từ 2 sao trở xuống, không token, không ẩn mình", () => {
+test("Mục tiêu: cả đồng minh lẫn địch chỉ từ 2 sao trở xuống, không token, không ẩn mình", () => {
   const s = board({
-    myField: [mon("a6", SIX, 0), { ...mon("ac", ONE, 1), copy: true }, { ...mon("ken", ONE, 2), cardId: "ken-ngai" }],
+    myField: [mon("a2", TWO, 0), mon("a6", SIX, 3), { ...mon("ac", ONE, 1), copy: true }, { ...mon("ken", ONE, 2), cardId: "ken-ngai" }],
     foeField: [mon("f1", ONE, 0), mon("f2", TWO, 1), mon("f3", THREE, 2), { ...mon("fl", ONE, 3), lurk: { left: 2 } }, { ...mon("fc", TWO, 4), copy: true }, { ...mon("mu", ONE, 5), cardId: "mu" }],
   });
-  assert.deepEqual(D.changeAllies(s, 0), ["a6"], "bản sao và Kén ngài không chọn được");
+  assert.deepEqual(D.changeAllies(s, 0), ["a2"], "bản sao và Kén ngài không chọn được");
   assert.deepEqual(D.changeFoes(s, 0).sort(), ["f1", "f2"], "3 sao, ẩn mình, bản sao, Mũ không chọn được");
   assert.equal(D.changeReady(s, 0, 0), true);
 });
@@ -105,7 +105,7 @@ test("Thiếu 1 trong 2 mục tiêu thì không dùng được, không trừ gì
 });
 
 test("Thi triển: trừ 1 mana, chờ trong chuỗi (chưa đổi); nổ thì hoán đổi ô, đổi chủ, cấp lại hành động", () => {
-  const s = board({ myField: [null, { ...mon("a", SIX, 1), used: true, dim: true, knack: 1 }], foeField: [null, null, null, null, { ...mon("f", TWO, 4), used: true, dim: true }] });
+  const s = board({ myField: [null, { ...mon("a", TWO, 1), used: true, dim: true, knack: 1 }], foeField: [null, null, null, null, { ...mon("f", TWO, 4), used: true, dim: true }] });
   const cast = D.castSpell(s, 0, "f", false, "a");
   assert.equal(cast.step, "respond", "phép chậm mở chuỗi");
   assert.equal(cast.players[0].orb, 2);
@@ -245,16 +245,16 @@ test("Hiến tế quái mượn được: lá vào mộ chủ gốc", () => {
   assert.ok(done.players[1].spent.includes(TWO), "mộ chủ gốc có lá");
 });
 
-test("Quái từ 4 sao đổi chủ vẫn làm nguyên liệu hiến tế (khác Tẩy não)", () => {
-  const s = board({ myField: [mon("a6", SIX, 0)], foeField: [mon("f", ONE, 0)], foeHand: [FOUR], foeStars: 7 });
-  let next = resolve(s, "a6", "f");
+test("Quái đổi chủ làm nguyên liệu hiến tế được", () => {
+  const s = board({ myField: [mon("a2", TWO, 0)], foeField: [mon("f", ONE, 0)], foeHand: [FOUR], foeStars: 7 });
+  let next = resolve(s, "a2", "f");
   assert.equal(next.turn, 1);
   next = { ...next, players: [next.players[0], { ...next.players[1], orb: 5 }] };
-  const slot = where(next, "a6").slot;
-  const done = D.summonVow(next, 0, slot, ["a6"]);
-  assert.equal(where(done, "a6"), null, "quái 6 sao bị hiến");
+  const slot = where(next, "a2").slot;
+  const done = D.summonVow(next, 0, slot, ["a2"]);
+  assert.equal(where(done, "a2"), null, "quái 6 sao bị hiến");
   assert.equal(done.players[1].field[slot]?.cardId, FOUR);
-  assert.ok(done.players[0].spent.includes(SIX), "mộ chủ gốc có lá");
+  assert.ok(done.players[0].spent.includes(TWO), "mộ chủ gốc có lá");
 });
 
 test("Quái đang đổi chủ không bị chọn lại, không bị Tẩy não", () => {
