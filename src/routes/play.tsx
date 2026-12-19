@@ -906,6 +906,10 @@ type Forecast = { dead: boolean; gain: Record<"atk" | "def" | "mdef" | "hp", num
 function boardActor(duel: Duel): Side {
   const sangan = sanganPicking(duel);
   if (sangan) return sangan.side;
+  // Câu hỏi nam châm của người chơi lúc máy đang đánh (Gramma chết giữa lượt máy): bên bị hỏi là bên làm việc, nếu không bảng
+  // Hoán vị từ trường bị ẩn mà máy lại chờ: đứng máy (chủ game 19/12).
+  const magnet = magnetPicking(duel);
+  if (magnet) return magnet.side;
   const picker = parleyPicker(duel);
   if (picker !== null) return picker;
   // A queued action not yet confirmed (hàng chờ) still belongs to the side that queued it.
