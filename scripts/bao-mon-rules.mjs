@@ -161,7 +161,7 @@ test("Dùng trong chuỗi khi có quyền đáp: nổ ngay, chuỗi vẫn chờ"
 });
 
 test("Pháo kích phá Bào mòn sinh mệnh: lá vào mộ chủ nó", () => {
-  assert.deepEqual(D.catapultShell("a|wither"), { ammo: "a", wall: false, soul: false, borrow: false, wither: true });
+  assert.deepEqual(D.catapultShell("a|wither"), { ammo: "a", wall: false, soul: false, borrow: false, wither: true, souls: false });
 });
 
 await server.close();

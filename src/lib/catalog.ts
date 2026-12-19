@@ -1861,6 +1861,13 @@ export const SPELLS: SpellCard[] = [
     "effect": "Phép chậm 1 mana\nGiải thoát cho tất cả các quái thú đang có trong mộ của cả 2 bên, huỷ tất cả các bản sao cùng tên ra khỏi tay và trong bộ bài, đồng thời xoá chúng khỏi danh sách quái có thể tương tác từ mộ.\nMỗi 1 quái thú sau này hy sinh cũng mang những lá bài cùng tên với chúng xuống mộ.\nQuân bài này dùng xong sẽ án ngữ trên sân chơi như 1 tường thành vĩnh viễn.",
     "picture": "spell:giai-thoat-linh-hon"
   },
+  // Gương của các linh hồn (chủ game 19/12, C1b): chữ nguyên văn chủ game. Tranh chờ chủ game.
+  {
+    "id": "guong-cua-cac-linh-hon",
+    "name": "Gương của các linh hồn",
+    "gems": 1,
+    "effect": "Phép chậm 1 mana\nNgự ở trên sân như tường thành, mỗi 1 quái thú xuống mộ, sẽ gây cho phía còn lại 1 sát thương vào người chơi."
+  },
   {
     "id": "xieng-xich-pha-hoai",
     "name": "Xiềng xích phá hoại",
@@ -1881,6 +1888,22 @@ export const SPELLS: SpellCard[] = [
     "gems": 1,
     "effect": "Phép chậm 1 mana\nTẩy não 1 quái thú dưới 4 sao trên sân của đối thủ về phe sân phe mình trong 1 lượt. (Nếu đã hết chỗ hàng trên hoặc dưới vị trí quái đó đang đứng thì không dùng được)\nQuái thú 4 sao trở lên phải trả thêm 1 mana cho mỗi sao, những quái thú cấp cao đó không thể dùng làm nguyên liệu hiến tế hay dung hợp để triệu hồi 1 quái khác.",
     "picture": "spell:tay-nao"
+  },
+  // Thay đổi trái tim (C1a, chủ game 19/12): phép chậm 1 mana, luật `CHANGE_CARD` trong duel.ts. Chữ lá để trống, chờ bước chữ mô tả.
+  {
+    "id": "thay-doi-trai-tim",
+    "name": "Thay đổi trái tim",
+    "gems": 1,
+    "effect": "",
+    "picture": "spell:thay-doi-trai-tim"
+  },
+  // Đánh cắp linh hồn (C1c, chủ game 19/12): chữ nguyên văn chủ game.
+  {
+    "id": "danh-cap-linh-hon",
+    "name": "Đánh cắp linh hồn",
+    "gems": 2,
+    "effect": "Phép chậm 2 mana, đánh cắp linh hồn của 1 kẻ địch.\nLinh hồn đánh cắp có đầy đủ kỹ năng và công như quái gốc, nhưng lại không có phòng ngự và máu bằng 1.\nKẻ địch bị đánh cắp linh hồn sẽ bị giải giới và trói chân cho đến khi linh hồn bị tiêu diệt và trở về.",
+    "picture": "spell:danh-cap-linh-hon"
   },
   {
     "id": "con-mat-thau-su-that",
@@ -1916,6 +1939,13 @@ export const SPELLS: SpellCard[] = [
     "gems": 0,
     "effect": "2 bên bỏ hết những lá bài trên tay, xáo bài và rút ra đúng số lá đó.",
     "picture": "spell:huy-diet-tay-bai"
+  },
+  {
+    "id": "pha-giai-phep-thuat",
+    "name": "Phá giải phép thuật",
+    "gems": 0,
+    "effect": "Phép ngoài giao tranh 0 mana\nGiải trừ các khống chế và bất lợi trên 1 đồng minh, phá bỏ 1 tường thành, hay tạm dừng tác dụng của 1 môi trường trong 7 lượt đấu.",
+    "picture": "spell:pha-giai-phep-thuat"
   },
   {
     "id": "kinh-van-hoa",
@@ -2144,7 +2174,7 @@ export function isWarrior(name: string): boolean {
   return /kiếm sĩ|chiến binh|chiến sĩ/i.test(name);
 }
 
-const ART_REV = "60";
+const ART_REV = "61";
 
 export function librarySrc(picture: string): string {
   if (picture.startsWith("spell:")) return `/art/spells/${picture.slice(6)}.webp?v=${ART_REV}`;

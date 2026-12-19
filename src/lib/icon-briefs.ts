@@ -453,6 +453,8 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
         return ["Chọn 1 đồng minh có nhóm liên kết trên sân", "Lấy 1 lá khác trong nhóm đó từ bộ bài lên tay"]; // Claude viết 17/12, chờ duyệt
       case "kiem-phong-an-the-bai":
         return ["Xé 1 lá bài ngẫu nhiên trên tay đối thủ"]; // Claude viết 14/12, chủ game ĐÃ DUYỆT 14/12
+      case "pha-giai-phep-thuat":
+        return ["Chọn 1 mục tiêu", "Giải trừ khống chế và bất lợi trên 1 đồng minh, hoặc phá 1 tường thành của đối thủ, hoặc tạm dừng 1 môi trường của đối thủ trong 7 lượt"]; // Claude viết 19/12, tự duyệt, chờ chủ game xem
       case "huy-diet-tay-bai":
         return ["Hai bên xé hết lá trên tay", "Xáo bộ bài và rút lại đúng số lá vừa mất"]; // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
       case "hac-thuat-ma-tran":
@@ -548,6 +550,12 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "xieng-xich-pha-hoai":
       case "giai-thoat-linh-hon":
         return ["Xoá mọi quái thú trong mộ của cả hai bên", "Huỷ bản sao cùng tên trên tay và trong bộ bài", "Lá án ngữ như tường thành: quái hy sinh về sau cũng mang bản cùng tên xuống mộ"]; // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
+      case "guong-cua-cac-linh-hon":
+        return ["Án ngữ trên sân như tường thành", "Mỗi khi 1 quái thú xuống mộ, gây 1 sát thương vào người chơi phía còn lại"]; // Claude viết 19/12, chờ duyệt.
+      case "thay-doi-trai-tim":
+        return ["Chọn 1 quái thú đồng minh và 1 kẻ địch từ 2 sao trở xuống", "Cấp lại đầy đủ hành động cho cả hai đến hết lượt"]; // Claude viết 19/12, tự duyệt
+      case "danh-cap-linh-hon":
+        return ["Đánh cắp linh hồn 1 kẻ địch về cùng hàng bên bạn, giữ kỹ năng và công, thủ và thủ phép bằng 0, máu bằng 1", "Quái gốc bị giải giới và trói chân đến khi linh hồn bị tiêu diệt và trở về"]; // Claude viết 19/12, tự duyệt
       case "tay-nao":
         return ["Chiếm 1 quái thú địch dưới 4 sao về sân bạn trong 1 lượt"]; // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
       case "mui-ten-pha-phep":

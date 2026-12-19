@@ -4,6 +4,21 @@ import type { Duel } from "./duel";
  * Sao chép lịch sử trận (chủ game 12/12): một bấm chép lại cả trận để dán cho Claude tra lỗi. Chỉ đọc từ trận đang
  * chạy, không gửi đi đâu. Bỏ phần "mắt nhìn" (`look`) của từng sự kiện cho nhẹ: tra lỗi không cần các nước khác.
  */
+/** Ghi chú giữ-lá (chủ game 19/12): chủ game giữ vào lá/ô, điền lỗi, bấm OK thì nằm đây, nhập vào báo cáo, xoá khi sang trận mới. */
+export type MatchNote = { at: string; where: string; text: string; turn: number; step: string; clock: number | null };
+let notes: MatchNote[] = [];
+let notesMid: string | null = null;
+export function addMatchNote(duel: Duel, where: string, text: string) {
+  if (notesMid !== (duel.mid ?? "")) {
+    notes = [];
+    notesMid = duel.mid ?? "";
+  }
+  notes.push({ at: new Date().toISOString(), where, text, turn: duel.turn, step: duel.step, clock: duel.clock ?? null });
+}
+export function matchNoteCount(duel: Duel): number {
+  return notesMid === (duel.mid ?? "") ? notes.length : 0;
+}
+
 export function matchReport(duel: Duel): string {
   const sides = duel.players.map((player, side) => ({
     side,
@@ -28,7 +43,7 @@ export function matchReport(duel: Duel): string {
     ua: typeof navigator === "undefined" ? "" : navigator.userAgent,
     at: new Date().toISOString(),
   };
-  return JSON.stringify({ head, now: sides, log: duel.log, events });
+  return JSON.stringify({ head, notes: notesMid === (duel.mid ?? "") ? notes : [], now: sides, log: duel.log, events });
 }
 
 export async function copyMatchReport(duel: Duel): Promise<boolean> {

@@ -605,6 +605,12 @@ Object.assign(TAGGED_EXTRA_SPELLS, {
   "Giao kèo với ác quỷ": {
     lines: ["{blood|Hy sinh} {ally|1 quái thú đồng minh} để {act|rút} {place|2 lá bài}."],
   },
+  "Gương của các linh hồn": {
+    lines: [
+      "{act|Án ngữ} {place|trên sân} như {place|tường thành}.",
+      "Mỗi khi 1 {mon|quái thú} {blood|xuống} {place|mộ}, {act|gây} {skill|1 sát thương} vào {foe|người chơi} phía còn lại.",
+    ],
+  },
   "Bào mòn sinh mệnh": {
     lines: [
       "{ally|Bạn} {blood|bỏ} {place|1 lá bài trên tay} để {act|kích hoạt}, {act|đưa} lá này {place|lên sân} như {place|tường thành}.",
@@ -629,6 +635,7 @@ Object.assign(TAGGED_EXTRA_SPELLS, {
 // Mức 3 các phép còn thiếu + Siêu ma đạo kiếm sĩ (17/12, chủ game bảo tự duyệt): Claude gắn màu lên chữ lá chủ game, ĐÃ DUYỆT 17/12.
 Object.assign(TAGGED_EXTRA_SPELLS, {
   "Kiếm phong ấn thẻ bài": { lines: ["{act|Xé} {place|1 lá bài} {act|ngẫu nhiên} {place|trên tay} {foe|đối thủ}."] },
+  "Phá giải phép thuật": { lines: ["{clean|Giải trừ} các {mute|khống chế} và {mute|bất lợi} trên 1 {ally|đồng minh}, {act|phá bỏ} 1 {place|tường thành} của {foe|đối thủ}, hay tạm dừng tác dụng của 1 {place|môi trường} của {foe|đối thủ} trong {turn|7 lượt}."], notes: ["Lưu ý: Mỗi lần chỉ chọn 1 mục tiêu.", "Lưu ý: Lá đứng yên không giải trừ được."] }, // Claude viết 19/12, tự duyệt
   "Hủy diệt tay bài": { lines: ["{foe|2 bên} {blood|bỏ} hết những {place|lá bài trên tay}, {act|xáo} {place|bài} và {act|rút} ra đúng số lá đó."] },
   "Ma pháp nhân đôi": {
     lines: [
@@ -687,5 +694,14 @@ Object.assign((TAGGED_SKILLS["Siêu ma đạo kiếm sĩ"] ??= {}), {
       "Khi {ally|bạn} dùng {spell|phép}, {act|đặt} {turn|1} {spell|ấn chú hắc thuật} lên {foe|kẻ địch mạnh nhất}.",
     ],
     notes: ["Lưu ý: Khi {spell|ấn chú hắc thuật} nhận {skill|sát thương phép bóng tối}, ấn {act|nổ} và gây {turn|160%} {act|sát thương}."],
+  },
+});
+// Thay đổi trái tim (C1a, 19/12): Claude viết theo chữ chủ game, tự duyệt.
+Object.assign(TAGGED_EXTRA_SPELLS, {
+  "Thay đổi trái tim": {
+    lines: [
+      "{act|Chọn} {ally|1 quái thú đồng minh}, và {foe|1 kẻ địch} {star2|từ 2 sao trở xuống}, {act|cấp lại} đầy đủ {turn|hành động}, {ally|2 bên} có quyền tùy ý {act|sử dụng} chúng {turn|đến hết lượt}.",
+    ],
+    notes: ["Lưu ý: không tính các {mon|quái token}."],
   },
 });
