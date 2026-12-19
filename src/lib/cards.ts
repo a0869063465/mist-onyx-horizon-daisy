@@ -137,8 +137,8 @@ export function tryCard(id: string): CardDef | undefined {
 }
 
 export function artSrc(card: CardDef, level = 1): string {
-  if (card.id === "te-giac" && level >= 3) return "/art/te-giac-3.jpg";
-  return `/art/${card.art}.jpg`;
+  if (card.id === "te-giac" && level >= 3) return "/art/te-giac-3.webp";
+  return `/art/${card.art}.webp`;
 }
 
 export function displayName(card: CardDef, level = 1): string {
