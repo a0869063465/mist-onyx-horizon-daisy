@@ -3518,8 +3518,12 @@ function PlayPage() {
       if (mine) {
         const target = `r:${reserveLen - mineRows.length + mineN}`;
         mineN += 1;
-        born.push({ id: (flightId.current += 1), side: "you", target, delay, from: rect });
-      } else born.push({ id: (flightId.current += 1), side: "foe", delay, from: rect });
+        born.push({ id: (flightId.current += 1), side: "you", target, delay, from: rect, faceUp: true });
+      } else {
+        // Lá đối thủ đang ngửa trên tay (Con mắt thấu sự thật, xem lại trận) thì bay về tay cũng ngửa (chủ game 19/12).
+        const open = Boolean(replay) || (shownCounts(duel.players[row.side]).get(row.mon.cardId) ?? 0) > 0;
+        born.push({ id: (flightId.current += 1), side: "foe", delay, from: rect, ...(open ? { faceUp: true, faceSrc: artSrc(row.mon.cardId) } : {}) });
+      }
     });
     if (!born.length) return;
     holdBusy(900);
@@ -4099,6 +4103,11 @@ function PlayPage() {
             const spell = was.hand[index];
             if (spell) face = <CardFace spellId={spell} hand gems={was.tolls?.[index] ? `${spellCard(spell)?.gems ?? 0}+1` : undefined} />;
           }
+        }
+        // Không đo/tra được lá cũ thì vẫn dùng `drop.card` để lá xé luôn ngửa (chủ game 19/12).
+        if (!face && place && drop.card) {
+          const mon = monsterCard(drop.card);
+          face = mon ? <CardFace monster={mon} hand level={1} /> : spellCard(drop.card) ? <CardFace spellId={drop.card} hand /> : null;
         }
       } else {
         const back = document.querySelector<HTMLElement>(".foe-fan img");
