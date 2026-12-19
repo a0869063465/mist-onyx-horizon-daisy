@@ -321,6 +321,8 @@ import {
   DEAL_CARD,
   dealPicks,
   WITHER_CARD,
+  SOUL_MIRROR_CARD,
+  soulMirrorReady,
   witherPicks,
   witherReady,
   isHeart,
@@ -1318,7 +1320,7 @@ function boomLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: 
   return null;
 }
 
-const SLOW_SPELLS = new Set(["giai-thoat-linh-hon", "sam-set-tan-the", "huy-diet", KNIFE_CARD, WAVE_CARD, MIND_CARD, "soi-xich-dia-nguc", "phan-nguyen", "mua-ma-thuat", "thanh-guom-anh-sang", "thu-hoi-quai-thu", "ke-dao-mo", "mu-ma-phap"]);
+const SLOW_SPELLS = new Set(["giai-thoat-linh-hon", SOUL_MIRROR_CARD, "sam-set-tan-the", "huy-diet", KNIFE_CARD, WAVE_CARD, MIND_CARD, "soi-xich-dia-nguc", "phan-nguyen", "mua-ma-thuat", "thanh-guom-anh-sang", "thu-hoi-quai-thu", "ke-dao-mo", "mu-ma-phap"]);
 const SLOW_AIM = new Set(["soi-xich-dia-nguc", "huy-diet", "phan-nguyen", MIND_CARD, KNIFE_CARD]);
 /** Phép có mục tiêu (chủ game 03/11, V8B): the side whose monsters it picks; kéo lá hay bấm Use rồi rê, mục tiêu dùng
  *  được sáng neon như chọn skill. Phản nguyền and Hộp ma thuật pick an ally first, then an enemy. */
@@ -1783,6 +1785,8 @@ function slowUsable(id: string, duel: Duel, viewer: Side) {
   if (id === MEMORY_CARD) return memoryReady(duel, viewer);
   // Giải thoát linh hồn (chủ game 03/12): phép chậm, chỉ dùng được khi mộ đối thủ có quái thú.
   if (id === "giai-thoat-linh-hon") return releaseReady(duel, viewer);
+  // Gương của các linh hồn (chủ game 19/12): phép chậm, cần chưa có lá trên sân và còn ô thành trống.
+  if (id === SOUL_MIRROR_CARD) return soulMirrorReady(duel, viewer);
   // Mũ ảo thuật (chủ game 11/12): chỉ phản ứng khi quái mình bị nhắm, lượt chính không sáng gậy phép.
   if (id === HAT_CARD || id === ALTAR_CARD) return false;
   if (id === SCENT_CARD) return scentUsable(duel, viewer);
@@ -6743,6 +6747,14 @@ function PlayPage() {
     const first = (duel.players[side].mirror > 0 ? 1 : 0) + (duel.players[side].chaos ? 1 : 0) + gaiaWalls(side) + (duel.players[side].soulWall ? 1 : 0) + (duel.players[side].borrowWall ? 1 : 0);
     return { count, x: spot.x, y: spot.y + toward * first * (spot.height + WALL_GAP), w: spot.width, h: spot.height };
   };
+  /** Gương của các linh hồn án ngữ (chủ game 19/12): lá nằm ô thành, sau Bào mòn sinh mệnh. */
+  const soulMirrorSlot = (side: Side) => {
+    const spot = side === viewer ? board.wall : board.wallFoe;
+    if (spot.hidden || !duel.players[side].soulMirror) return null;
+    const toward = side === viewer ? -1 : 1;
+    const first = (duel.players[side].mirror > 0 ? 1 : 0) + (duel.players[side].chaos ? 1 : 0) + gaiaWalls(side) + (duel.players[side].soulWall ? 1 : 0) + (duel.players[side].borrowWall ? 1 : 0) + (duel.players[side].wither != null ? 1 : 0);
+    return { x: spot.x, y: spot.y + toward * first * (spot.height + WALL_GAP), w: spot.width, h: spot.height };
+  };
   /**
    * Dấu ấn Điểu long nhỏ (chủ game 29/11): chiếm một ô tường thành (sau Gương phòng hộ nếu có), không vẽ lá: mỗi loại ấn là
    * một icon vuông ở mép trái ô, kèm số lượng xN (x1, x2, x3… trên cùng một icon); loại ấn thứ hai (sau này) nằm kế bên phải,
@@ -6755,7 +6767,7 @@ function PlayPage() {
     const total = held ? held.count : duel.players[side].sigils ?? 0;
     if (total <= 0) return [];
     const toward = side === viewer ? -1 : 1;
-    const first = (duel.players[side].mirror > 0 ? 1 : 0) + (duel.players[side].chaos ? 1 : 0) + gaiaWalls(side) + (duel.players[side].soulWall ? 1 : 0) + (duel.players[side].borrowWall ? 1 : 0) + (duel.players[side].wither != null ? 1 : 0);
+    const first = (duel.players[side].mirror > 0 ? 1 : 0) + (duel.players[side].chaos ? 1 : 0) + gaiaWalls(side) + (duel.players[side].soulWall ? 1 : 0) + (duel.players[side].borrowWall ? 1 : 0) + (duel.players[side].wither != null ? 1 : 0) + (duel.players[side].soulMirror ? 1 : 0);
     return [{ key: 0, icons: [{ id: "dieu-long", count: total, fire: Boolean(held) }], x: spot.x, y: spot.y + toward * first * (spot.height + WALL_GAP), w: spot.width, h: spot.height }];
   };
   // Bàn cắt giữa sân thì không còn chỗ cho bảng thông báo: chỉ hiện khi bấm một chấm lịch sử (chủ game 28/10).
@@ -11439,6 +11451,28 @@ function PlayPage() {
               aria-label={spellCard(BORROW_CARD)?.name ?? ""}
             >
               <img src={spellSrc(BORROW_CARD)} alt="" draggable={false} />
+            </button>,
+          ] : [];
+        })}
+        {([viewer, otherSide] as Side[]).flatMap((side) => {
+          const zone = soulMirrorSlot(side);
+          return zone ? [
+            <button
+              key={`soul-mirror-${side}`}
+              type="button"
+              className={`wall-card is-soul${side === otherSide && winding() ? " is-shell" : ""}`}
+              style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.w}%`, height: `${zone.h}%` }}
+              onClick={() => {
+                // Nổi gió thổi Gương của các linh hồn của đối thủ về bộ bài.
+                if (side === otherSide && winding() && aim?.kind === "skill" && duel) {
+                  apply(useSkill(duel, aim.uid, null, aim.index, true, "souls"));
+                  return;
+                }
+                setInspect({ pile: "env", id: SOUL_MIRROR_CARD });
+              }}
+              aria-label={spellCard(SOUL_MIRROR_CARD)?.name ?? ""}
+            >
+              <img src={spellSrc(SOUL_MIRROR_CARD)} alt="" draggable={false} />
             </button>,
           ] : [];
         })}
