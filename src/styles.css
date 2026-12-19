@@ -15924,6 +15924,9 @@ html[data-flatfx] .turn-sword video { mix-blend-mode: screen; }
 .fuse-pick.is-peek-front .hand-peek { z-index: 90; }
 .hand-peek.is-front { z-index: 95; }
 .hand-peek.is-under { z-index: 57; }
+/* L7 (chủ game 18/12): sau dung hợp, lá quái dung hợp (z 8 trong .fuse3d) nằm TRÊN bảng mô tả; bấm bảng thì bảng nổi lên đọc. */
+.fuse3d .hand-peek.is-under { z-index: 6; }
+.fuse3d .hand-peek.is-front { z-index: 95; }
 .fuse-pick-art.is-flat { -webkit-mask-image: radial-gradient(ellipse 62% 64% at 50% 50%, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 62% 64% at 50% 50%, #000 62%, transparent 100%); }
 .fuse-pick-art { width: 95%; max-width: none; height: var(--pick-h, 60vw); object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.8)); cursor: pointer; }
 .fuse-pick .act3d { transform: scale(1.1); transform-origin: top center; margin-bottom: 0.6rem; }
