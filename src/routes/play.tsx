@@ -8959,8 +8959,8 @@ function PlayPage() {
       return;
     }
     const also = aim.also;
-    const target = also === "face" || also === "wall" || also === "soul" || also === "borrow" || also === "wither" ? null : also;
-    apply(useSkill(duel, aim.uid, target, aim.index, true, also === "wall" || also === "soul" || also === "borrow" || also === "wither" ? `${key}|${also}` : key));
+    const target = also === "face" || also === "wall" || also === "soul" || also === "borrow" || also === "wither" || also === "souls" ? null : also;
+    apply(useSkill(duel, aim.uid, target, aim.index, true, also === "wall" || also === "soul" || also === "borrow" || also === "wither" || also === "souls" ? `${key}|${also}` : key));
   }
 
   function onUnit(side: Side, mon: FieldMon) {
@@ -10942,12 +10942,12 @@ function PlayPage() {
         const shooter = fieldMon(duel, aim.uid);
         const also = aim.also;
         const foeField = duel.players[otherSide].field;
-        const target = also === "face" || also === "wall" || also === "soul" || also === "borrow" || also === "wither" ? null : foeField.find((unit) => unit?.uid === also) ?? null;
-        const targetName = also === "face" ? "người chơi" : also === "wall" ? "lá tường thành" : also === "soul" ? "Giải thoát linh hồn" : also === "borrow" ? "Mượn xác hoàn hồn" : also === "wither" ? "Bào mòn sinh mệnh" : target ? monsterCard(target.cardId)?.name ?? "" : "";
+        const target = also === "face" || also === "wall" || also === "soul" || also === "borrow" || also === "wither" || also === "souls" ? null : foeField.find((unit) => unit?.uid === also) ?? null;
+        const targetName = also === "face" ? "người chơi" : also === "wall" ? "lá tường thành" : also === "soul" ? "Giải thoát linh hồn" : also === "borrow" ? "Mượn xác hoàn hồn" : also === "wither" ? "Bào mòn sinh mệnh" : also === "souls" ? "Gương của các linh hồn" : target ? monsterCard(target.cardId)?.name ?? "" : "";
         const ammos = duel.players[viewer].field.filter((unit): unit is FieldMon => Boolean(unit) && unit!.hp > 0 && unit!.uid !== aim.uid && !unit!.copy);
         const guide = "Chọn 1 quái thú của bạn làm đạn pháo";
         const leave = () => setAim({ kind: "skill", uid: aim.uid, index: aim.index });
-        const shoot = (key: string) => apply(useSkill(duel, aim.uid, also === "face" || also === "wall" || also === "soul" || also === "borrow" || also === "wither" ? null : also, aim.index, true, also === "wall" || also === "soul" || also === "borrow" || also === "wither" ? `${key}|${also}` : key));
+        const shoot = (key: string) => apply(useSkill(duel, aim.uid, also === "face" || also === "wall" || also === "soul" || also === "borrow" || also === "wither" || also === "souls" ? null : also, aim.index, true, also === "wall" || also === "soul" || also === "borrow" || also === "wither" || also === "souls" ? `${key}|${also}` : key));
         return (
           <PickPanel
             key={`shell:${aim.uid}:${also}`}
@@ -10956,7 +10956,7 @@ function PlayPage() {
             subOf={(keys) => {
               const ammo = ammos.find((unit) => unit.uid === keys[keys.length - 1]);
               if (!ammo) return guide;
-              if (also === "wall" || also === "soul" || also === "borrow" || also === "wither") return <>Phá huỷ {targetName}</>;
+              if (also === "wall" || also === "soul" || also === "borrow" || also === "wither" || also === "souls") return <>Phá huỷ {targetName}</>;
               // Chủ game 06/12: "Gây N sát thương" vàng, tên mục tiêu đỏ, (X/Y) chữ thường ngay sau tên: X = sát thương gây ra tối đa bằng máu, Y = máu hiện tại (8 lên 6 máu là 6/6).
               const hp = Math.max(0, target ? target.hp : duel.players[otherSide].hp);
               const n = target ? truLanded(target, catapultDamage(ammo), foeField, shooter) : catapultDamage(ammo);
@@ -11607,9 +11607,14 @@ function PlayPage() {
             <button
               key={`soul-mirror-${side}`}
               type="button"
-              className={`wall-card is-soul${side === otherSide && winding() ? " is-shell" : ""}`}
+              className={`wall-card is-soul${side === otherSide && ((shelling() && aim?.kind === "skill" && !aim.also) || winding()) ? " is-shell" : ""}`}
               style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.w}%`, height: `${zone.h}%` }}
               onClick={() => {
+                // Pháo kích chọn Gương của các linh hồn đang án ngữ của đối thủ làm mục tiêu.
+                if (side === otherSide && shelling() && aim?.kind === "skill" && !aim.also) {
+                  shellTap("souls", otherSide);
+                  return;
+                }
                 // Nổi gió thổi Gương của các linh hồn của đối thủ về bộ bài.
                 if (side === otherSide && winding() && aim?.kind === "skill" && duel) {
                   apply(useSkill(duel, aim.uid, null, aim.index, true, "souls"));
