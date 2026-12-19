@@ -886,6 +886,22 @@ function pileFromField(field: FieldMon): PileMon {
   return { id: saved.cardId, maxHp: cap, hp: Math.max(0, Math.min(cap, saved.hp)), saved, ...(saved.fake ? { fake: true } : {}), ...pactBits };
 }
 
+/** Quái đang ngửa trên sân: không úp Ẩn mình (`lurk`), không nằm trong Mũ ảo thuật (`capped`). */
+function faceUpOnField(mon: FieldMon): boolean {
+  return !mon.lurk && !mon.capped;
+}
+
+/**
+ * Lá về tay ngửa (chủ game 19/12): lá đang ngửa trên sân bị hiệu ứng đưa về tay chủ (Hoán vị từ trường đẩy về tay, Thế thân,
+ * Hiến tế, Hoán đổi với quái dự bị, khế ước không ký lại, Robot mini…) nằm ngửa trên tay, đối thủ thấy mặt và bấm xem được
+ * (`Player.shown`, tới khi rời tay, như Con mắt thấu sự thật). Lá đang úp trên sân thì về tay vẫn úp: người gọi chỉ đưa id
+ * của lá ngửa (`faceUpOnField`). `ids` là id lá trên tay (id của `pileFromField`/`asPile`).
+ */
+function showHome(player: Player, ids: string[]): Player {
+  if (!ids.length) return player;
+  return { ...player, shown: [...(player.shown ?? []), ...ids] };
+}
+
 function pileNow(card: PileMon): number {
   return card.saved ? Math.min(card.hp, card.saved.hp) : card.hp;
 }
@@ -2042,8 +2058,9 @@ function gearHome(prev: Player, player: Player): Player {
   const worn = lost.flatMap((mon) => mon.gear ?? []);
   const back = worn.filter((g) => !g.again).map((g) => g.id);
   const gone = worn.filter((g) => g.again).map((g) => g.id);
+  // Lá về tay ngửa (chủ game 19/12): lá Trang bị đang gắn ngửa trên sân về tay thì nằm ngửa trên tay.
   return {
-    ...player,
+    ...showHome(player, back),
     reserve,
     monsterDeck,
     hand: [...player.hand, ...back],
@@ -6509,11 +6526,13 @@ function vowPull(player: Player, gaiaUid: string): { player: Player; ids: string
   const fromField = new Set(picked.flatMap((spot) => (spot.from === "field" ? [spot.uid] : [])));
   const fromDeck = new Set(picked.flatMap((spot) => (spot.from === "deck" ? [spot.index] : [])));
   const fieldBack = player.field.flatMap((mon) => (mon && fromField.has(mon.uid) ? [pileFromField(mon)] : []));
+  // Lá về tay ngửa (chủ game 19/12): chỉ quái từ sân (đang ngửa); lá lấy từ bộ bài lên tay vẫn úp.
+  const openBack = player.field.flatMap((mon) => (mon && fromField.has(mon.uid) && faceUpOnField(mon) ? [pileFromField(mon).id] : []));
   const deckBack = player.monsterDeck.filter((_, index) => fromDeck.has(index));
   const field = player.field.map((mon) => (mon && fromField.has(mon.uid) ? null : mon)) as Player["field"];
   const monsterDeck = player.monsterDeck.filter((_, index) => !fromDeck.has(index));
   const back = [...fieldBack, ...deckBack];
-  return { player: { ...player, field, monsterDeck, reserve: [...player.reserve, ...back] }, ids: back.map((pile) => pile.id) };
+  return { player: showHome({ ...player, field, monsterDeck, reserve: [...player.reserve, ...back] }, openBack), ids: back.map((pile) => pile.id) };
 }
 
 /** Gaia đang băng qua hỗn mang (Hiến tế còn lượt) của người chơi này. */
@@ -8753,8 +8772,9 @@ function standInCore(state: Duel, reserveIndex: number): Duel {
   const field = [...paid.field] as Player["field"];
   field[slot] = body;
   const reserve = paid.reserve.filter((_, index) => index !== reserveIndex);
-  reserve.push({ ...pileFromField(ally), freeAt: owner.turns });
-  const swapped = { ...paid, field, reserve };
+  const allyPile = pileFromField(ally);
+  reserve.push({ ...allyPile, freeAt: owner.turns });
+  const swapped = showHome({ ...paid, field, reserve }, faceUpOnField(ally) ? [allyPile.id] : []);
   const line = actNotice("Thế thân", [`đưa ${cardOf(ally).name} về tay`, "đòn rơi vào Thế thân của shien"]);
   return finishStand({ ...state, seq: seq + 1 }, ownerSide, swapped, body.uid, line);
 }
@@ -13236,8 +13256,9 @@ export function pickSwap(state: Duel, token: string): Duel {
     field[slot] = card.id === DEMON ? pactBorn(born, you) : born;
     reserve[bench.index] = pileFromField(mon);
     const aimed = aimedId(state);
+    const swapped = showHome({ ...you, field, reserve }, faceUpOnField(mon) ? [reserve[bench.index]!.id] : []);
     return redirectAim(
-      note(patch({ ...state, seq: seq + 1, swap: null }, side, { ...you, field, reserve }), "Hoán đổi quái trên sân với quái dự bị.", "spell"),
+      note(patch({ ...state, seq: seq + 1, swap: null }, side, swapped), "Hoán đổi quái trên sân với quái dự bị.", "spell"),
       aimed === mon.uid ? aimed : null,
       aimed === mon.uid ? born.uid : null,
     );
@@ -17179,7 +17200,7 @@ function answerUpkeepCore(state: Duel, keepIt: boolean): Duel {
     const paidMana = keepIt && you.hp > PACT_HP ? pay(you, PACT_MANA) : null;
     const player = paidMana
       ? { ...paidMana, hp: paidMana.hp - PACT_HP, field: paidMana.field.map((unit) => (unit?.uid === uid ? { ...unit, pactLeft: PACT_TURNS } : unit)) }
-      : { ...you, field: you.field.map((unit) => (unit?.uid === uid ? null : unit)), reserve: [...you.reserve, pileFromField(mon)] };
+      : showHome({ ...you, field: you.field.map((unit) => (unit?.uid === uid ? null : unit)), reserve: [...you.reserve, pileFromField(mon)] }, faceUpOnField(mon) ? [pileFromField(mon).id] : []);
     let next = patch(scrubbed, side, player);
     if (paidMana) next = pingStars(next, side, you.stars, paidMana.stars);
     next = { ...next, upkeep: nextUpkeep(next.players[side].field, uid)?.uid ?? null };
@@ -19576,7 +19597,8 @@ function valkSafe(state: Duel): Duel {
         const owner = work.players[side];
         const name = monsterCard(id)?.name ?? id;
         if (slot === null) {
-          work = patch(work, side, { ...owner, reserve: [...owner.reserve, asPile(id)] });
+          // Lá về tay ngửa (chủ game 19/12): Valkyrion đang ngửa trên sân thì lá tách ra về tay cũng ngửa.
+          work = patch(work, side, showHome({ ...owner, reserve: [...owner.reserve, asPile(id)] }, faceUpOnField(mon) ? [id] : []));
           toHand.push(name);
           continue;
         }
@@ -19657,7 +19679,9 @@ function magnetSwapMove(state: Duel, side: Side, targetUid: string, mode: string
     if (godOn(target)) return "Ảo thần: không đẩy được quái này về tay.";
     const field = them.field.map((unit) => (unit?.uid === target.uid ? null : unit)) as Player["field"];
     const kept = keptField(target) ? [pileFromField({ ...target, dim: false, used: undefined, knack: undefined, waitCounter: undefined, clash: undefined, guarding: undefined, abroad: undefined, row: undefined })] : [];
-    const next = patch({ ...state, seq: state.seq + 1 }, foe, { ...them, field, reserve: [...them.reserve, ...kept] });
+    // Lá về tay ngửa (chủ game 19/12): quái đang ngửa trên sân về tay ngửa; quái đang úp (Ẩn mình) về tay úp.
+    const open = faceUpOnField(target) ? kept.map((pile) => pile.id) : [];
+    const next = patch({ ...state, seq: state.seq + 1 }, foe, showHome({ ...them, field, reserve: [...them.reserve, ...kept] }, open));
     // Về tay không phải bị hạ: không vào mộ.
     const players = [...next.players] as [Player, Player];
     players[foe] = { ...players[foe], spent: them.spent };
@@ -22734,10 +22758,12 @@ function settleDock(after: Duel): Duel {
   for (const side of [0, 1] as const) {
     const player = next.players[side];
     const home: PileMon[] = [];
+    const open: string[] = [];
     let field = player.field.map((mon) => {
       if (!mon?.dock || alive.has(mon.dock)) return mon;
       if (mon.hp <= 0) return { ...mon, dock: undefined };
       if (!mon.copy) home.push(asPile(ROBOT));
+      if (!mon.copy && faceUpOnField(mon)) open.push(ROBOT);
       lines.push(`${cardOf(mon).name} trở về tay vì Long thần hoàn đã rời sân.`);
       return null;
     }) as Player["field"];
@@ -22754,7 +22780,7 @@ function settleDock(after: Duel): Duel {
       const raised = markRaised(mon, { atk: diff * gain.atk, hp: diff * gain.hp });
       return { ...mon, atk: mon.atk + diff * gain.atk, maxHp: cap, hp, raised, dockBuff: want || undefined };
     }) as Player["field"];
-    if (home.length || field.some((mon, i) => mon !== player.field[i])) next = patch(next, side, { ...player, field, reserve: [...player.reserve, ...home] });
+    if (home.length || field.some((mon, i) => mon !== player.field[i])) next = patch(next, side, showHome({ ...player, field, reserve: [...player.reserve, ...home] }, open));
   }
   return lines.length ? note(next, lines.join(" "), "info") : next;
 }
