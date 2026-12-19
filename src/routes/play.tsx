@@ -1826,6 +1826,7 @@ function slowUsable(id: string, duel: Duel, viewer: Side) {
   if (id === DUO_CARD) return duoReady(duel, viewer);
   if (id === RUSH_CARD) return rushReady(duel, viewer);
   if (isHoof(id)) return hoofReady(duel, viewer);
+  if (id === HEX_ATK_CARD) return hexAtkReady(duel, viewer);
   if (isWileCard(id)) return wileReady(duel, viewer, id);
   if (isDragonCard(id)) return dragonReady(duel, viewer, id);
   if (id === REVIVE_CARD) return reviveReady(duel, viewer);
@@ -1854,7 +1855,6 @@ function slowUsable(id: string, duel: Duel, viewer: Side) {
   if (id === WAVE_CARD) return open && waveReady(duel, viewer);
   if (id === "phan-nguyen") return open && foes && you.field.some((mon) => mon && harmShift(mon));
   if (id === SPIRIT_CARD) return spiritReady(duel, viewer);
-  if (id === HEX_ATK_CARD) return hexAtkReady(duel, viewer);
   return true;
 }
 
