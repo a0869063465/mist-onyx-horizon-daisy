@@ -1911,6 +1911,13 @@ export const SPELLS: SpellCard[] = [
     "picture": "spell:huy-diet-tay-bai"
   },
   {
+    "id": "pha-giai-phep-thuat",
+    "name": "Phá giải phép thuật",
+    "gems": 0,
+    "effect": "Phép ngoài giao tranh 0 mana\nGiải trừ các khống chế và bất lợi trên 1 đồng minh, phá bỏ 1 tường thành, hay tạm dừng tác dụng của 1 môi trường trong 7 lượt đấu.",
+    "picture": "spell:pha-giai-phep-thuat"
+  },
+  {
     "id": "kinh-van-hoa",
     "name": "Kính vạn hoa",
     "gems": 0,
