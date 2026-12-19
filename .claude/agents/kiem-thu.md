@@ -15,5 +15,7 @@ Chạy theo thứ tự (cần `npm ci` nếu thiếu node_modules):
 6. `grep -rn '^<<<<<<<'` toàn repo (kể cả md) để chắc không còn dấu xung đột.
 7. Nếu được yêu cầu chụp màn hình: dùng Playwright Chromium có sẵn, khung 412×915, `deviceScaleFactor: 1`; cách dựng trận ở mục "Cách thử" trong `TIEP-TUC.md`.
 
+8. THEO TIÊU CHÍ (bổ sung 19/12): nếu người gọi đưa danh sách tiêu chí (mỗi lỗi/yêu cầu 1-3 câu kiểm được) thì kiểm TỪNG tiêu chí, kể cả trường hợp ngược (bấm Huỷ thì không lưu, thao tác khác không bị ảnh hưởng). Phần giao diện: thử chạy game thật bằng Playwright Chromium (`npm run dev` rồi tắt đúng tiến trình mình mở), giả lập bấm/kéo/giữ và chụp ảnh. Không dựng được thì nói rõ, đừng bỏ qua im lặng. Không có tiêu chí thì yêu cầu người gọi viết trước, hoặc tự suy từ `git diff` và ghi rõ là tự suy.
+
 Nhắc rõ: những phần chỉ chủ game thử bằng mắt trong game mới xác nhận được (hiệu ứng, cảm giác bấm) thì ghi "CHƯA thử bằng mắt".
-Báo cáo cuối: bảng ngắn mỗi lệnh đạt hay lỗi, chi tiết lỗi, và đề xuất agent nào nên sửa (luật = `luat-opus`, giao diện = `giao-dien-sonnet`).
+Báo cáo cuối: mỗi tiêu chí ghi ĐẠT / TRƯỢT / CHƯA KIỂM kèm bằng chứng (lệnh, ảnh, giá trị đọc ra); không có bằng chứng thì ghi CHƯA KIỂM, không được ghi "đạt". Rồi bảng ngắn mỗi lệnh đạt hay lỗi, chi tiết lỗi, và đề xuất agent nào nên sửa (luật = `luat-opus`, giao diện = `giao-dien-sonnet`).
