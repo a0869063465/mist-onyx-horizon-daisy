@@ -547,6 +547,7 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       }
       case "ke-dao-mo":
         return ["Chọn 1 quái thú hoặc phép của đối thủ đã rời sân", "Đưa quái vào dự bị hoặc phép lên tay bạn"]; // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
+      case "xieng-xich-pha-hoai":
       case "giai-thoat-linh-hon":
         return ["Xoá mọi quái thú trong mộ của cả hai bên", "Huỷ bản sao cùng tên trên tay và trong bộ bài", "Lá án ngữ như tường thành: quái hy sinh về sau cũng mang bản cùng tên xuống mộ"]; // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
       case "guong-cua-cac-linh-hon":

@@ -1513,6 +1513,9 @@ export const PENDING_NOTES: string[] = [
   "Long thần hoàn còn 2 máu. Biến hoá mời 3 dạng ngay từ 3 sao; từ 4 sao chỉ số nhận từ Robot mini gấp đôi. Thêm Tiến hóa: 5 sao có thêm 1 lần hành động và Linh hoạt gấp ba; 6 sao giữ hiệu ứng dạng biến hình và có thể hiến tế 1 quái 1 sao khi tấn công để +4 công và xuyên chặn.",
   "Lá phép mới Thay đổi trái tim (phép chậm, 1 mana): chọn 1 quái thú đồng minh và 1 kẻ địch từ 2 sao trở xuống, cấp lại đầy đủ hành động cho cả hai đến hết lượt.",
   "Lá phép mới Phá giải phép thuật (0 mana): giải trừ khống chế và bất lợi trên 1 đồng minh, phá 1 tường thành của đối thủ, hoặc tạm dừng 1 môi trường của đối thủ trong 7 lượt.",
+  "Lá phép mới Xiềng xích phá hoại (phép chậm 1 mana, nhóm Giải trừ): luật y hệt Giải thoát linh hồn, chỉ khác tên và hình.",
+  "Bào mòn sinh mệnh vừa đánh ra đã có sẵn số đếm 1.",
+  "Lá đang ngửa trên sân bị đưa về tay (như Hoán vị từ trường của Chiến binh nam châm Beta) thì nằm ngửa trên tay, đối thủ thấy mặt lá và bấm xem được tới khi lá rời tay. Lá đang úp thì về tay vẫn úp.",
 ];
 
 function remarkOf(notes: string[]) {

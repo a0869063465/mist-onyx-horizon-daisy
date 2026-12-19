@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
  * "s:1" a spell), so the card that flies is that very card; the opponent's flies face down into their tray.
  * `deal` marks the opening hand, where every card is new and no older card needs to make room.
  */
-export type DrawFlight = { id: number; side: "you" | "foe"; target?: string; delay: number; deal?: boolean; play?: "mon" | "spell"; slot?: string; from?: DOMRect };
+export type DrawFlight = { id: number; side: "you" | "foe"; target?: string; delay: number; deal?: boolean; play?: "mon" | "spell"; slot?: string; from?: DOMRect; faceUp?: boolean; faceSrc?: string };
 
 const FLIGHT_MS = 620;
 /** The point of the flight where the card is edge on and turns from its back to its face. */
@@ -93,8 +93,8 @@ function MyFlight({ flight, onDone }: { flight: DrawFlight; onDone: (id: number)
     );
     const back = el.querySelector<HTMLElement>(".draw-back");
     const turn = back?.animate([{ opacity: 1 }, { opacity: 1, offset: TURN - 0.001 }, { opacity: 0, offset: TURN }, { opacity: 0 }], timing);
-    // The face (with its name tag above the card) only shows once the card has turned over.
-    const show = copy.animate([{ opacity: 0 }, { opacity: 0, offset: TURN - 0.001 }, { opacity: 1, offset: TURN }, { opacity: 1 }], timing);
+    // The face (with its name tag above the card) only shows once the card has turned over; a card already face up (back to hand) never shows its back.
+    const show = flight.faceUp ? undefined : copy.animate([{ opacity: 0 }, { opacity: 0, offset: TURN - 0.001 }, { opacity: 1, offset: TURN }, { opacity: 1 }], timing);
     // The cards after the new one slide aside to make room for it (not in the opening deal, where all are new).
     const gap = parseFloat(getComputedStyle(pick.parentElement ?? pick).columnGap) || 0;
     const room = flight.deal ? [] : (Array.from(pick.parentElement?.children ?? []) as HTMLElement[]).slice(Array.from(pick.parentElement?.children ?? []).indexOf(pick) + 1);
@@ -116,7 +116,7 @@ function MyFlight({ flight, onDone }: { flight: DrawFlight; onDone: (id: number)
       fly.cancel();
       shade.cancel();
       turn?.cancel();
-      show.cancel();
+      show?.cancel();
       slides.forEach((slide) => slide.cancel());
       copy.remove();
       pick.style.visibility = "";
@@ -125,7 +125,7 @@ function MyFlight({ flight, onDone }: { flight: DrawFlight; onDone: (id: number)
   }, []);
   return (
     <div ref={ref} className="draw-flight is-you">
-      <img className="draw-back" src="/ui/card-back-you.webp" alt="" draggable={false} />
+      {flight.faceUp ? null : <img className="draw-back" src="/ui/card-back-you.webp" alt="" draggable={false} />}
     </div>
   );
 }
@@ -190,7 +190,7 @@ function FoeFlight({ flight, onDone }: { flight: DrawFlight; onDone: (id: number
   }, []);
   return (
     <div ref={ref} className="draw-flight is-foe">
-      <img className="draw-back" src="/ui/card-back-foe.webp" alt="" draggable={false} />
+      <img className="draw-back" src={flight.faceSrc ?? "/ui/card-back-foe.webp"} alt="" draggable={false} />
     </div>
   );
 }

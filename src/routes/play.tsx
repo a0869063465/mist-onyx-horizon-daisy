@@ -393,6 +393,7 @@ import {
   TRAP_CARD,
   blockLockChoices,
   releaseReady,
+  isReleaseCard,
   KNIFE_CARD,
   WAVE_CARD,
   waveMages,
@@ -1334,7 +1335,7 @@ function boomLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: 
   return null;
 }
 
-const SLOW_SPELLS = new Set(["giai-thoat-linh-hon", SOUL_MIRROR_CARD, "sam-set-tan-the", "huy-diet", KNIFE_CARD, WAVE_CARD, MIND_CARD, CHANGE_CARD, STEAL_CARD, "soi-xich-dia-nguc", "phan-nguyen", "mua-ma-thuat", "thanh-guom-anh-sang", "thu-hoi-quai-thu", "ke-dao-mo", "mu-ma-phap"]);
+const SLOW_SPELLS = new Set(["giai-thoat-linh-hon", "xieng-xich-pha-hoai", SOUL_MIRROR_CARD, "sam-set-tan-the", "huy-diet", KNIFE_CARD, WAVE_CARD, MIND_CARD, CHANGE_CARD, STEAL_CARD, "soi-xich-dia-nguc", "phan-nguyen", "mua-ma-thuat", "thanh-guom-anh-sang", "thu-hoi-quai-thu", "ke-dao-mo", "mu-ma-phap"]);
 const SLOW_AIM = new Set(["soi-xich-dia-nguc", "huy-diet", "phan-nguyen", MIND_CARD, STEAL_CARD, KNIFE_CARD]);
 /** Phép có mục tiêu (chủ game 03/11, V8B): the side whose monsters it picks; kéo lá hay bấm Use rồi rê, mục tiêu dùng
  *  được sáng neon như chọn skill. Phản nguyền and Hộp ma thuật pick an ally first, then an enemy. */
@@ -1406,7 +1407,7 @@ function springLive(duel: Duel, viewer: Side, id?: string) {
 }
 const QUIET_SPELLS = new Set(["soi-xich-dia-nguc", "vong-nguyen-rua-ac-ma", "sung-loi-pha"]);
 const REFLECT_SPELLS = new Set(["guong-phong-ho", "la-chan-phan-don", "phan-nguyen"]);
-const DISPEL_SPELLS = new Set([DESPELL_CARD, "giai-thoat-linh-hon", "hap-thu-ma-phap", "mua-ma-thuat", "vong-xoay-bao-ho", "thu-hoi-quai-thu", WILE_CARDS.gust, FREE_WILE_CARDS.gust]);
+const DISPEL_SPELLS = new Set([DESPELL_CARD, "giai-thoat-linh-hon", "xieng-xich-pha-hoai", "hap-thu-ma-phap", "mua-ma-thuat", "vong-xoay-bao-ho", "thu-hoi-quai-thu", WILE_CARDS.gust, FREE_WILE_CARDS.gust]);
 const BIND_SPELLS = new Set(["soi-xich-dia-nguc", "thanh-guom-anh-sang", "ngan-chan-phong-ngu", "vong-nguyen-rua-ac-ma"]);
 
 function spentSpell(prev: Duel, next: Duel) {
@@ -1801,7 +1802,7 @@ function slowUsable(id: string, duel: Duel, viewer: Side) {
   if (id === PRISM_CARD) return prismPicks(duel, viewer).length > 0;
   if (id === MEMORY_CARD) return memoryReady(duel, viewer);
   // Giải thoát linh hồn (chủ game 03/12): phép chậm, chỉ dùng được khi mộ đối thủ có quái thú.
-  if (id === "giai-thoat-linh-hon") return releaseReady(duel, viewer);
+  if (isReleaseCard(id)) return releaseReady(duel, viewer);
   // Gương của các linh hồn (chủ game 19/12): phép chậm, cần chưa có lá trên sân và còn ô thành trống.
   if (id === SOUL_MIRROR_CARD) return soulMirrorReady(duel, viewer);
   // Mũ ảo thuật (chủ game 11/12): chỉ phản ứng khi quái mình bị nhắm, lượt chính không sáng gậy phép.
@@ -3007,6 +3008,8 @@ function PlayPage() {
   const burnSeen = useRef<{ mid: string | null; id: number }>({ mid: null, id: 0 });
   const handRects = useRef<Record<string, BurnRect>>({});
   const burnPrev = useRef<Duel | null>(null);
+  // Chỗ lá úp đầu dải tay đối thủ ở lần vẽ trước: tay đối thủ bị bỏ sạch (Bào mòn sinh mệnh) thì dải đã biến mất lúc đo.
+  const foeBackRect = useRef<BurnRect | null>(null);
   const flightId = useRef(0);
   const flightDone = (id: number) => setFlights((list) => list.filter((flight) => flight.id !== id));
   // Số lá còn trong xấp / trên tay: ẩn, chỉ hiện khi bấm (chủ game 30/10). Địch: bấm xấp hoặc khay tay bật/tắt; xấp mình: nhấp
@@ -3539,8 +3542,12 @@ function PlayPage() {
       if (mine) {
         const target = `r:${reserveLen - mineRows.length + mineN}`;
         mineN += 1;
-        born.push({ id: (flightId.current += 1), side: "you", target, delay, from: rect });
-      } else born.push({ id: (flightId.current += 1), side: "foe", delay, from: rect });
+        born.push({ id: (flightId.current += 1), side: "you", target, delay, from: rect, faceUp: true });
+      } else {
+        // Lá đối thủ đang ngửa trên tay (Con mắt thấu sự thật, xem lại trận) thì bay về tay cũng ngửa (chủ game 19/12).
+        const open = Boolean(replay) || (shownCounts(duel.players[row.side]).get(row.mon.cardId) ?? 0) > 0;
+        born.push({ id: (flightId.current += 1), side: "foe", delay, from: rect, ...(open ? { faceUp: true, faceSrc: artSrc(row.mon.cardId) } : {}) });
+      }
     });
     if (!born.length) return;
     holdBusy(900);
@@ -4121,9 +4128,15 @@ function PlayPage() {
             if (spell) face = <CardFace spellId={spell} hand gems={was.tolls?.[index] ? `${spellCard(spell)?.gems ?? 0}+1` : undefined} />;
           }
         }
+        // Không đo/tra được lá cũ thì vẫn dùng `drop.card` để lá xé luôn ngửa (chủ game 19/12).
+        if (!face && place && drop.card) {
+          const mon = monsterCard(drop.card);
+          face = mon ? <CardFace monster={mon} hand level={1} /> : spellCard(drop.card) ? <CardFace spellId={drop.card} hand /> : null;
+        }
       } else {
         const back = document.querySelector<HTMLElement>(".foe-fan img");
-        const box = back?.getBoundingClientRect();
+        const live = back?.getBoundingClientRect();
+        const box = live && live.width > 0 ? live : foeBackRect.current;
         if (box && box.width > 0) {
           place = { left: box.left, top: box.top, width: box.width, height: box.height };
           // Mọi lá bị bỏ khỏi tay đối thủ đều lật mặt để biết bỏ lá gì (chủ game 18/12).
@@ -4151,6 +4164,8 @@ function PlayPage() {
       if (box && key && box.width > 0) rects[key] = { left: box.left, top: box.top, width: box.width, height: box.height };
     });
     handRects.current = rects;
+    const foeBack = document.querySelector<HTMLElement>(".foe-fan img")?.getBoundingClientRect();
+    if (foeBack && foeBack.width > 0) foeBackRect.current = { left: foeBack.left, top: foeBack.top, width: foeBack.width, height: foeBack.height };
     burnPrev.current = duel;
   });
 
@@ -11565,11 +11580,11 @@ function PlayPage() {
                   apply(useSkill(duel, aim.uid, null, aim.index, true, "soul"));
                   return;
                 }
-                setInspect({ pile: "env", id: "giai-thoat-linh-hon" });
+                setInspect({ pile: "env", id: duel.players[side].soulCard ?? "giai-thoat-linh-hon" });
               }}
-              aria-label={spellCard("giai-thoat-linh-hon")?.name ?? ""}
+              aria-label={spellCard(duel.players[side].soulCard ?? "giai-thoat-linh-hon")?.name ?? ""}
             >
-              <img src={spellSrc("giai-thoat-linh-hon")} alt="" draggable={false} />
+              <img src={spellSrc(duel.players[side].soulCard ?? "giai-thoat-linh-hon")} alt="" draggable={false} />
             </button>,
           ] : [];
         })}
