@@ -47,7 +47,7 @@ const solo = (s, side, orb, flask, starGems = 0, stars = 0) => {
   const players = s.players.map((p, i) => (i === side ? { ...p, orb, flask, starGems, stars } : p));
   return { ...s, turn: side, players };
 };
-test("Đầu lượt: cầu 3 và bình 1 thì hỏi, kể cả đã giải phóng trước đó", () => {
+test("Đầu lượt: cầu 3 và bình 2 thì hỏi, kể cả đã giải phóng trước đó", () => {
   let s = plain(fresh(), 3, 0);
   s = D.endTurn(D.endTurn(s));
   assert.equal(s.gemCap, s.turn, "hỏi giải phóng");
@@ -64,7 +64,7 @@ test("Giải phóng tổng 4: giữ 2, 2 xuống mộ mana", () => {
   assert.deepEqual([p.orb, p.flask, p.stars, p.starGems], [2, 0, 1, 2]);
 });
 test("Bấm chuyển lượt khi tổng 4–5 thì hỏi; Có thì giải phóng rồi chuyển lượt, Không (Huỷ) thì ở lại lượt (chủ game 16/12)", () => {
-  for (const [orb, flask] of [[3, 1], [3, 2], [2, 2]]) {
+  for (const [orb, flask] of [[3, 2], [2, 2]]) {
     const s = solo(plain(fresh(), 0, 0), 0, orb, flask);
     const asked = D.endTurn(s);
     assert.equal(asked.gemCap, 0, `hỏi ở ${orb}+${flask}`);
@@ -81,7 +81,7 @@ test("Bấm chuyển lượt khi tổng 4–5 thì hỏi; Có thì giải phóng
   }
 });
 test("Hỏi liên tục tối đa 2 lần; lần bấm thứ 3 liền nhau chuyển lượt thẳng, cầu mana chớp (gemBlink)", () => {
-  let s = solo(plain(fresh(), 0, 0), 0, 3, 1);
+  let s = solo(plain(fresh(), 0, 0), 0, 3, 2);
   assert.equal(D.GEM_NAG_MAX, 2);
   s = D.endTurn(s);
   assert.equal(s.gemCap, 0, "lần 1 hỏi");
@@ -94,7 +94,7 @@ test("Hỏi liên tục tối đa 2 lần; lần bấm thứ 3 liền nhau chuy�
   s = D.endTurn(s);
   assert.equal(s.gemCap ?? null, null, "lần 3 không hỏi");
   assert.equal(s.turn, 1, "lần 3 chuyển lượt thẳng");
-  assert.deepEqual([s.players[0].orb, s.players[0].flask], [3, 1], "không tự giải phóng");
+  assert.deepEqual([s.players[0].orb, s.players[0].flask], [3, 2], "không tự giải phóng");
   assert.equal(D.gemBlink(s, 0), true, "vẫn chớp khi cầu còn 4–5");
   // Lượt sau vẫn 4–5 mà chưa giải phóng: bấm chuyển lượt không hỏi nữa.
   let t = { ...s, turn: 0 };
@@ -106,13 +106,38 @@ test("Hỏi liên tục tối đa 2 lần; lần bấm thứ 3 liền nhau chuy�
   assert.equal(u.players[0].gemNag ?? 0, 0, "dưới 4 thì đếm lại");
   assert.equal(D.gemBlink(u, 0), false);
   // Đếm lại rồi thì lần sau lại hỏi.
-  u = D.endTurn(solo({ ...u, turn: 0 }, 0, 3, 1));
+  u = D.endTurn(solo({ ...u, turn: 0 }, 0, 3, 2));
   assert.equal(u.gemCap, 0, "đếm lại xong thì hỏi lại");
 });
 test("Bấm chuyển lượt khi tổng dưới 4 thì không hỏi", () => {
   const s = D.endTurn(solo(plain(fresh(), 0, 0), 0, 3, 0));
   assert.equal(s.gemCap ?? null, null);
   assert.equal(s.turn, 1);
+});
+// Gc4 (chủ game 19/12): đúng 3 mana trên cầu và 1 bình thì KHÔNG hỏi Giải phóng ma lực.
+test("Gc4: đầu lượt cầu 3 + bình 1 thì không hỏi; cầu 3 + bình 2 vẫn hỏi", () => {
+  let s = plain(fresh(), 2, 0);
+  s = D.endTurn(D.endTurn(s));
+  assert.deepEqual([s.players[s.turn].orb, s.players[s.turn].flask], [3, 1]);
+  assert.equal(s.gemCap ?? null, null, "3 + 1: không hỏi");
+  let t = plain(fresh(), 3, 0);
+  t = D.endTurn(D.endTurn(t));
+  assert.deepEqual([t.players[t.turn].orb, t.players[t.turn].flask], [3, 2]);
+  assert.equal(t.gemCap, t.turn, "3 + 2: hỏi");
+});
+test("Gc4: bấm chuyển lượt lúc cầu 3 + bình 1 thì chuyển luôn, không hỏi, không chớp", () => {
+  const s = solo(plain(fresh(), 0, 0), 0, 3, 1);
+  const passed = D.endTurn(s);
+  assert.equal(passed.gemCap ?? null, null, "không hỏi");
+  assert.equal(passed.turn, 1, "chuyển lượt");
+  assert.deepEqual([passed.players[0].orb, passed.players[0].flask], [3, 1], "giữ nguyên mana");
+  const nagged = solo({ ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, gemNag: D.GEM_NAG_MAX } : p)) }, 0, 3, 1);
+  assert.equal(D.gemBlink(nagged, 0), false, "3 + 1 không chớp");
+  assert.equal(D.gemBlink(solo(nagged, 0, 3, 2), 0), true, "3 + 2 vẫn chớp");
+  assert.equal(D.gemBlink(solo(nagged, 0, 2, 2), 0), true, "2 + 2 vẫn chớp");
+  assert.equal(D.gemSpared({ orb: 3, flask: 1 }), true);
+  assert.equal(D.gemSpared({ orb: 3, flask: 2 }), false);
+  assert.equal(D.gemSpared({ orb: 2, flask: 2 }), false);
 });
 await server.close();
 if (failed) { console.log(`${failed} FAIL`); process.exit(1); }

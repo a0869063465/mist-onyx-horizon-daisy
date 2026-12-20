@@ -53,14 +53,30 @@ function picture(src: string): Promise<unknown> {
   return img.decode().catch(() => undefined);
 }
 
-/** Tải ảnh vào bộ nhớ đệm của trình duyệt, KHÔNG giải mã và không giữ lại (hàng trăm tranh lá giải mã hết sẽ ngốn RAM điện thoại). */
-function warm(src: string): Promise<unknown> {
-  if (!src) return Promise.resolve();
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.onload = img.onerror = () => resolve(undefined);
-    img.src = src;
-  });
+let warmStarted = false;
+/**
+ * Tải nền tranh mọi lá để mở kho/bộ sưu tập không chờ ảnh (chủ game 19/12), nhưng không tranh băng thông với việc đang làm
+ * (báo cáo chậm 20/12): chờ 25 giây sau khi vào game, mỗi lần 2 ảnh, ưu tiên thấp; bỏ qua khi bật tiết kiệm dữ liệu hoặc
+ * đang dùng mạng di động (khi đó ảnh tải lúc cần như trước).
+ */
+function warmAllArtLater(): void {
+  if (warmStarted || typeof window === "undefined") return;
+  warmStarted = true;
+  const link = (navigator as Navigator & { connection?: { saveData?: boolean; type?: string; effectiveType?: string } }).connection;
+  if (link?.saveData || link?.type === "cellular" || (link?.effectiveType && link.effectiveType !== "4g")) return;
+  const srcs = [...new Set([...MONSTERS.map((card) => artSrc(card.id, 1)), ...SPELLS.map((card) => spellSrc(card.id))])].filter(Boolean);
+  window.setTimeout(() => {
+    let next = 0;
+    const lane = () => {
+      if (next >= srcs.length) return;
+      const img = new Image();
+      (img as HTMLImageElement & { fetchPriority?: string }).fetchPriority = "low";
+      img.onload = img.onerror = () => window.setTimeout(lane, 150);
+      img.src = srcs[next++]!;
+    };
+    lane();
+    lane();
+  }, 25000);
 }
 
 function clip(src: string): Promise<unknown> {
@@ -190,8 +206,11 @@ export function gameJobs(): Job[] {
     ...FX_VIDEOS.map((src) => alphaSrc(src)).filter((src) => !(flatFx() && src.includes("box-open"))).map((src) => () => clip(src)),
     ...soundJobs(),
     () => clip(FIRST_TRACK),
-    // Tranh mọi lá (chủ game 19/12): tải đủ ở màn loading để mở kho và bộ sưu tập không phải chờ ảnh.
-    ...[...new Set([...MONSTERS.map((card) => artSrc(card.id, 1)), ...SPELLS.map((card) => spellSrc(card.id))])].map((src) => () => warm(src)),
+    // Tranh mọi lá (chủ game 19/12) KHÔNG còn chặn màn loading (20/12: ~300 tranh làm vào game rất chậm trên 4G): chỉ hẹn tải nền.
+    () => {
+      warmAllArtLater();
+      return Promise.resolve();
+    },
   ];
 }
 

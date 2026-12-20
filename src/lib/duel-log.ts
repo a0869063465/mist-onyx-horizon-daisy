@@ -40,6 +40,8 @@ export type LogLine = {
   hits: LogHit[];
   /** Dòng đáp trả trong khối (không phải việc mở đầu). */
   reply: boolean;
+  /** Thông báo trận của việc này (đã bỏ số thứ tự), cho hiệu ứng không có hình: xé lá, hút, đẩy... (chủ game 20/12). */
+  texts?: string[];
 };
 
 export type LogBlock = { key: string; lines: LogLine[] };
@@ -106,6 +108,7 @@ export function buildLog(duel: Duel, viewer: Side): LogRound[] {
   let block: LogBlock | null = null;
   let prev: MatchEvent | null = null;
   let prevAct: MatchEvent | null = null;
+  const shownTexts = new Set<string>();
   let hp: [number, number] = events[0] ? [Math.max(events[0].hp[0], 0), Math.max(events[0].hp[1], 0)] : [0, 0];
   const other = (side: Side): Side => (side === 0 ? 1 : 0);
 
@@ -181,6 +184,12 @@ export function buildLog(duel: Duel, viewer: Side): LogRound[] {
             : event.kind === "win" || event.kind === "concede"
               ? null
               : seen(duel, viewer, event.actor, event.cardId, null);
+        // Thông báo chưa hiện ở việc nào trước (việc lồng ghi lại cùng dòng thì chỉ hiện một lần); đòn đánh và rút bài đã có hình.
+        const texts =
+          act === "attack" || act === "draw" || act === "block" || act === "cover"
+            ? []
+            : (event.texts ?? []).filter((raw) => !shownTexts.has(raw)).map((raw) => raw.replace(/^\d+\.\s*/, ""));
+        (event.texts ?? []).forEach((raw) => shownTexts.add(raw));
         const line: LogLine = {
           key: event.id,
           act: strikesBack && act === "attack" ? "counter" : joins && act === "attack" && head && event.actor !== head.side && event.kind === "attack-monster" ? "counter" : act,
@@ -190,6 +199,7 @@ export function buildLog(duel: Duel, viewer: Side): LogRound[] {
           target,
           hits: [],
           reply: joins || strikesBack,
+          ...(texts.length ? { texts } : {}),
         };
         if ((joins || strikesBack) && block) (block as LogBlock).lines.push(line);
         else {

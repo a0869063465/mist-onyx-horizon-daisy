@@ -1,4 +1,4 @@
-import { CATAPULT, WIND, catapultShell, DUO_CARD, RUSH_CARD, harmSkill, HORN_SKILL, type Duel, type Pending, type Side } from "./duel.ts";
+import { CATAPULT, WIND, catapultShell, wallByShot, type WallKey, DUO_CARD, RUSH_CARD, harmSkill, HORN_SKILL, type Duel, type Pending, type Side } from "./duel.ts";
 import { monsterCard } from "./catalog.ts";
 
 /**
@@ -10,7 +10,7 @@ import { monsterCard } from "./catalog.ts";
  * into its own icon. When the wait ends, the icon of what waited fires if both sides let it through, or fizzles if an
  * answer stopped it; the others have done their work and fade with it.
  */
-export type FlowEnd = { uid: string } | { face: Side } | { orb: string } | { hand: Side } | { pile: Side } | { mana: Side; part: "orb" | "gems" | "stars" } | { wall: Side };
+export type FlowEnd = { uid: string } | { face: Side } | { orb: string } | { hand: Side } | { pile: Side } | { mana: Side; part: "orb" | "gems" | "stars" } | { wall: Side; at?: WallKey };
 
 /** Where a bite of Virus ăn mòn lands (chủ game 30/10): the card on the field, the hand for a reserve card, the
  *  face-down deck for one still in it. */
@@ -230,13 +230,15 @@ function pendingLinks(duel: Duel, guardIcon: string | null, reflect: { id: strin
       const shell = shooter?.cardId === CATAPULT && pending.kind === "beam" ? catapultShell(pending.extra) : null;
       if (shooter && shell) {
         const foe = (1 - (sideOf(duel, pending.caster) ?? duel.turn)) as Side;
-        const aimEnd: FlowEnd = pending.target ? { uid: pending.target } : shell.wall || shell.soul ? { wall: foe } : { face: foe };
+        // Tường bị bắn (`shell.hit`, danh sách chung `WALLS`): dòng chảy tới đúng ô của loại tường đó.
+        const aimEnd: FlowEnd = pending.target ? { uid: pending.target } : shell.hit ? { wall: foe, at: shell.hit.key } : { face: foe };
         return [link({ uid: shell.ammo }), link(aimEnd)];
       }
       // Nổi gió (chủ game 08/12): một dòng tới quái bị thổi hoặc tới lá tường thành của đối thủ (không phải người chơi).
       if (shooter?.cardId === WIND && pending.kind === "beam") {
         const windFoe = (1 - (sideOf(duel, pending.caster) ?? duel.turn)) as Side;
-        return [link(pending.target ? { uid: pending.target } : { wall: windFoe })];
+        const windWall = wallByShot(pending.extra);
+        return [link(pending.target ? { uid: pending.target } : { wall: windFoe, at: windWall?.key })];
       }
       // Mê hoặc của Harpie Lady (chủ game 25/11): dòng hồng tới quái địch bị kích động (`extra`), quái đó đánh (dòng đỏ, `charmOrb`).
       const lured = charmFoe(duel, pending);

@@ -13253,11 +13253,9 @@ html[data-flatfx] .es-vid { mix-blend-mode: screen; }
 .mark.is-loss b,
 .mark.is-gain b { animation: peek-number 1.4s ease-in-out infinite; }
 @keyframes peek-number { 50% { filter: brightness(1.35); } }
-/* A monster the queue would bring down shows as a blue ghost. */
+/* Gc6: quái sắp bị hạ trong hàng chờ: lá gốc ẩn đi, thay bằng hình tĩnh "lá chớm vỡ" (.fore-crack) vẽ ngay trên ô. */
 .slot.is-doomed .field-unit {
-  filter: grayscale(0.7) sepia(0.5) hue-rotate(170deg) saturate(2.6) brightness(1.05) drop-shadow(0 0 calc(1.2 * var(--cqw)) rgba(90, 190, 255, 0.9));
-  opacity: 0.55;
-  animation: peek-ghost 1.8s ease-in-out infinite;
+  opacity: 0;
 }
 @keyframes peek-ghost { 50% { opacity: 0.36; } }
 /* A queued icon that has gone through in the preview: a crack in the board where it was. */
@@ -15761,6 +15759,10 @@ html[data-flatfx] .knife-blast { mix-blend-mode: screen; }
   mask-repeat: no-repeat;
 }
 .shatter-card { position: absolute; transform-origin: 50% 50%; will-change: transform; }
+/* Tường thành bị phá (chủ game 20/12): lá tường vỡ như quái bị hạ; `.wall-hold` giữ lá đứng chờ tới lúc đòn chạm. */
+.wall-hold { position: absolute; z-index: 6; transform: translate(-50%, -50%); pointer-events: none; }
+.wall-hold .wall-card.is-break,
+.shatter .wall-card.is-break { position: absolute; inset: 0; width: 100%; height: 100%; transform: none; z-index: auto; animation: none; }
 .shatter .slot { position: absolute; transition: none; animation: none; z-index: auto; }
 .shatter-light {
   position: absolute;
@@ -16200,6 +16202,9 @@ html[data-flatfx] .turn-sword video { mix-blend-mode: screen; }
   mask-repeat: no-repeat;
 }
 .burn-card { position: absolute; }
+/* Lá từ tay/bộ bài xuống mộ (chủ game 20/12): lá thật bay tới ô môi trường, không chặn thao tác. */
+.grave-fly { position: fixed; z-index: 120; pointer-events: none; will-change: transform, opacity; }
+.grave-fly > .card, .grave-fly > img { width: 100%; height: 100%; aspect-ratio: auto; display: block; }
 .burn-card > .card, .burn-card > img { width: 100%; height: 100%; aspect-ratio: auto; display: block; }
 .burn-light {
   position: absolute;
@@ -16306,6 +16311,11 @@ html[data-flatfx] .turn-sword video { mix-blend-mode: screen; }
 .stage-opts.is-kin { top: calc(47% + 43 * var(--cqw)); z-index: 9; }
 /* Giải giới (chủ game 22/11): quái bị vô hiệu hoá xám đi như trong video, sáng lại khi hết vòng. */
 .field-unit.is-disarmed { filter: grayscale(0.85) brightness(0.92); transition: filter 0.6s ease 0.5s; }
+/* Môi trường bị Phá giải phép thuật tạm dừng (chủ game 20/12): xám như quái bị giải giới, icon phép Giải trừ ở giữa lá, số lượt còn lại ở góc dưới phải icon. */
+.env-card.is-paused img, .wall-card.is-chaos.is-paused > img { filter: grayscale(0.9) brightness(0.8); transition: filter 0.6s ease; }
+.env-pause { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: block; width: 1em; height: 1em; font-style: normal; pointer-events: none; z-index: 2; }
+.env-pause img { width: 100%; height: 100%; display: block; border-radius: 50%; object-fit: cover; opacity: 1; filter: drop-shadow(0 0 0.15em rgba(0, 0, 0, 0.8)); }
+.env-pause em { position: absolute; font-style: normal; right: -0.28em; bottom: -0.12em; min-width: 0.62em; padding: 0.04em 0.16em; font-size: 0.52em; line-height: 1.1; text-align: center; font-weight: 900; border-radius: 0.4em; color: #ffe7bc; background: rgba(18, 10, 6, 0.9); text-shadow: none; }
 /* Tan rã (chủ game 29/11, Dấu ấn phượng hoàng): lá rõ 3 giây, mờ dần, rõ dần lại, lặp; quanh lá là lớp mây tím xanh trắng nhạt bồng bềnh,
    trôi chậm quanh lá (hai lớp mây quay ngược chiều nhau, mỗi lớp mờ dần rồi đậm dần). Không viền kẻ. */
 @property --fade-spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
@@ -16835,3 +16845,48 @@ b.ink-god-osiris { color: #ff3b3b; }
 @keyframes sl-spin { from { transform: rotate(45deg); } to { transform: rotate(405deg); } }
 @keyframes sl-pulse { 50% { transform: rotate(45deg) scale(0.7); opacity: 0.7; } }
 @media (prefers-reduced-motion: reduce) { .sl, .sl-gem i { animation: none; } }
+
+/* ---- Gc6 (chủ game 19/12): báo trước kết quả hàng chờ, chỉ để hiển thị (không chặn bấm, không đổi luật) ---- */
+/* Hình tĩnh "lá chớm vỡ" phủ đúng ô quái; khung hình dùng lại .shatter* của hiệu ứng vỡ. */
+.fore-crack { position: absolute; z-index: 14; pointer-events: none; }
+/* Số chỉ số/máu trên quái: tăng xanh da trời (như buff), giảm và máu còn lại đỏ, hồi máu xanh lục, "?" khi ngẫu nhiên. */
+.field-unit .fstat.is-fore-up { --tier: #3ec6ff; color: #8fdcff; }
+.field-unit .fstat.is-fore-down { --tier: #ff2a20; color: #ff5a50; }
+.field-unit .fstat.is-fore-heal { --tier: #2fd36b; color: #a6ffc3; }
+.field-unit .fstat.is-fore-unsure { --tier: #d9c27a; color: #fff1c2; }
+/* Mũi tên theo độ chênh: tăng ▲ phía trên số, giảm ▼ phía dưới số. */
+.field-unit .fstat.is-fore-up::after,
+.field-unit .fstat.is-fore-heal::after,
+.field-unit .fstat.is-fore-down::after {
+  position: absolute;
+  left: 50%;
+  font-size: 0.42em;
+  line-height: 1;
+  transform: translateX(-50%);
+  -webkit-text-stroke: 0;
+  text-shadow: 0 0 0.3em currentColor;
+  pointer-events: none;
+}
+.field-unit .fstat.is-fore-up::after,
+.field-unit .fstat.is-fore-heal::after { content: "\25B2"; top: -0.5em; }
+.field-unit .fstat.is-fore-down::after { content: "\25BC"; bottom: -0.5em; }
+.field-unit .fstat.is-fore { animation: peek-number 1.4s ease-in-out infinite; }
+/* Máu người chơi: "?" khi kết quả hàng chờ tuỳ lần quay. */
+.mark.is-fore-unsure, .mark.is-fore-unsure b { color: #fff1c2; }
+/* Icon khống chế/bất lợi: sắp gắn thì mờ và nhấp nháy, sắp bị gỡ thì mờ và gạch chéo. */
+.badges i.is-fore-new { opacity: 0.72; pointer-events: none; animation: peek-number 1.2s ease-in-out infinite; filter: drop-shadow(0 0 0.25em rgba(255, 70, 70, 0.9)); }
+.badges i.is-debuff.is-fore-new { pointer-events: none; }
+.badges i.is-fore-clear { position: relative; opacity: 0.4; filter: grayscale(0.7); }
+.badges i.is-fore-clear::after {
+  content: "";
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  top: 50%;
+  height: 0.16em;
+  min-height: 2px;
+  background: #ff4141;
+  transform: rotate(-18deg);
+  box-shadow: 0 0 0.3em rgba(255, 40, 40, 0.8);
+  pointer-events: none;
+}

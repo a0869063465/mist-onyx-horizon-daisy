@@ -73,6 +73,8 @@ export type MatchEvent = {
   offer?: string[];
   /** Nước của máy (18/12): tay bài, kho và sân của máy ngay trước nước đó. Chỉ lưu trong lịch sử, không hiện khi chơi. */
   seen?: MachineLook;
+  /** Dòng thông báo trận sinh ra trong việc này (20/12): lịch sử trong cài đặt hiện cả hiệu ứng không có hình (xé lá, hút, đẩy...). Tối đa 6 dòng, đã có số thứ tự đầu dòng. */
+  texts?: string[];
 };
 
 /** Bản chụp nhẹ trước một nước của máy (bên 1): không kèm danh sách nước có thể đi để máy không chậm đi. */

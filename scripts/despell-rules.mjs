@@ -121,8 +121,55 @@ test("Phá tường: Mượn xác hoàn hồn của địch bị phá thì quái
   assert.ok(!find(n, "z") || find(n, "z").hp <= 0, "quái mượn xác chết theo");
 });
 
+// Luật chung (chủ game 20/12, ĐỪNG HỎI LẠI): MỌI tường thành của địch (danh sách chung D.WALLS) đều phá được. Lá tường thêm
+// sau phải có cách dựng ở đây, nếu không bài này báo lỗi.
+const WALL_SETUP = {
+  mirror: { them: { mirror: 2 } },
+  soul: { them: { soulWall: true } },
+  borrow: { foeField: [mon("z", A, 0)], them: { borrowWall: "z" } },
+  wither: { them: { wither: 2 } },
+  souls: { them: { soulMirror: true } },
+};
+
+test("Phá tường: MỌI tường trong danh sách chung đều phá được (chọn được, vỡ, cờ wallBreaks, lá vào mộ chủ nó)", () => {
+  assert.ok(D.WALLS.length >= 5);
+  for (const def of D.WALLS) {
+    const setup = WALL_SETUP[def.key];
+    assert.ok(setup, `bài thử chưa có cách dựng tường "${def.key}"`);
+    const s = board(setup);
+    assert.ok(def.standing(s.players[1]), `${def.key}: dựng được`);
+    assert.ok(D.despellPicks(s, 0).includes(`wall:${def.key}`), `${def.key}: chọn được`);
+    assert.ok(D.despellReady(s, 0), `${def.key}: lá sáng`);
+    const n = D.castSpell(s, 0, `wall:${def.key}`);
+    assert.ok(used(s, n), `${def.key}: ${n.live}`);
+    assert.equal(def.standing(n.players[1]), false, `${def.key}: đã vỡ`);
+    const card = def.card(s.players[1]);
+    const breaks = D.freshWallBreaks(s, n);
+    assert.equal(breaks.length, 1, `${def.key}: ${JSON.stringify(breaks)}`);
+    assert.equal(breaks[0].side, 1); assert.equal(breaks[0].wall, def.key); assert.equal(breaks[0].card, card);
+    if (!def.graved) assert.ok(n.players[1].spent.includes(card), `${def.key}: lá vào mộ chủ nó`);
+    assert.ok(!n.players[1].spellDeck.includes(card), `${def.key}: không về bộ`);
+    // Tường của mình không phải lựa chọn.
+    const mine = board({ field: setup.foeField ?? [], me: setup.them, foeField: [mon("f1", A, 0)] });
+    assert.ok(!D.despellPicks(mine, 0).includes(`wall:${def.key}`), `${def.key}: tường của mình không chọn được`);
+  }
+});
+
+test("Phá tường: Gương của các linh hồn của địch vào mộ chủ nó, quái đã vào mộ trước lúc phá vẫn tính với gương", () => {
+  // Quái của bên 0 đã vào mộ nhưng gương chưa tính (mirrorSeen cũ): phá gương thì vẫn tính trước, bên 1 mất 1 máu.
+  const s = board({ me: { spent: [A] }, them: { soulMirror: true }, });
+  const stale = { ...s, mirrorSeen: [[], []] };
+  const hp = stale.players[1].hp;
+  const n = D.castSpell(stale, 0, "wall:souls");
+  assert.ok(used(stale, n), n.live);
+  assert.equal(n.players[1].soulMirror, undefined);
+  assert.ok(n.players[1].spent.includes(D.SOUL_MIRROR_CARD));
+  assert.equal(n.players[1].hp, hp - 1, "quái vào mộ trước lúc phá vẫn tính");
+  assert.equal(n.mirrorSeen, undefined, "hết gương thì thôi theo dõi mộ");
+});
+
 test("Phá tường: chỉ tường của địch; tường của mình không phải lựa chọn", () => {
-  const s = board({ me: { mirror: 3, soulWall: true, wither: 1 } });
+  const s = board({ me: { mirror: 3, soulWall: true, wither: 1, soulMirror: true } });
   assert.deepEqual(D.despellPicks(s, 0), []);
   const n = D.castSpell(s, 0, "wall:mirror");
   assert.ok(n.players[0].hand.includes(CARD));
@@ -237,6 +284,12 @@ test("Máy: thấy nước dùng lá lên đồng minh dính bất lợi, tườ
   assert.ok(acts.includes("m1"), JSON.stringify(acts));
   assert.ok(acts.includes("wall:mirror"), JSON.stringify(acts));
   assert.ok(acts.includes("env:card"), JSON.stringify(acts));
+});
+
+test("Máy: thấy nước phá Gương của các linh hồn của người chơi", () => {
+  const s = board({ turn: 1, field: [mon("p1", A, 0), mon("p2", A, 1)], foeField: [mon("m1", A, 0)], me: { soulMirror: true } });
+  const acts = B.mainMoves(s).map((move) => move.act).filter((act) => act[0] === "spell" && s.players[1].hand[act[1]] === CARD).map((act) => act[2]);
+  assert.ok(acts.includes("wall:souls"), JSON.stringify(acts));
 });
 
 await server.close();

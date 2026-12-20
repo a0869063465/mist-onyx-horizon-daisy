@@ -264,6 +264,11 @@ function Say({ line, viewer }: { line: LogLine; viewer: Side }) {
           )}
         </span>
       ))}
+      {(line.texts ?? []).map((text, index) => (
+        <span key={`t${index}`} className="mm-say-row">
+          <Painted text={text} />
+        </span>
+      ))}
     </span>
   );
 }

@@ -129,6 +129,7 @@ import {
   DESPELL_CARD,
   despellPicks,
   despellWalls,
+  WALLS,
   envLive,
   envPause,
   harmShift,
@@ -495,7 +496,8 @@ export function judge(state: Duel, me: Side = ME): number {
   if (mirrors) score += mirrors * 0.9 * (live(P.field).length - live(F.field).length);
   // Phá giải phép thuật (C1e): máy chỉ thấy lợi khi gỡ được thứ đang cản mình, nên chỉ trừ điểm tường thành và môi trường
   // còn tác dụng của đối thủ, và bất lợi trên quái của chính máy (ngoài choáng/xích đã tính trong monValue). Ước lượng.
-  score -= despellWalls(F).filter((wall) => wall !== "wither").length * 3;
+  // Bào mòn sinh mệnh và Gương của các linh hồn đã có điểm riêng ở trên (gương lợi/hại tuỳ số quái hai bên), không trừ thêm.
+  score -= despellWalls(F).filter((wall) => wall !== "wither" && wall !== "souls").length * 3;
   // Mỗi môi trường còn chạy của đối thủ tính riêng (lá chỉ tạm dừng 1 môi trường mỗi lần); Vùng hỗn mang đã tính ở `chaos` dưới.
   if (envLive(F)) score -= 3;
   if (magnetShown(F) && !envPause(F, "magnet")) score -= 3;
@@ -732,7 +734,8 @@ function skillMoves(state: Duel, mon: FieldMon, list: Move[]) {
   // Nổi gió còn thổi được lá tường thành của đối thủ (Gương phòng hộ, Giải thoát linh hồn, Bào mòn sinh mệnh, Mượn xác hoàn hồn,
   // Gương của các linh hồn).
   if (id === WIND && aims.length) {
-    for (const extra of ["wall", "soul", "wither", "borrow", "souls"]) {
+    // Danh sách tường chung `WALLS` (mọi tường thành, lá tường thêm sau tự có).
+    for (const extra of WALLS.map((def) => def.shot)) {
       const act: Act = ["skill", mon.uid, null, 0, true, extra];
       const next = runAct(state, act);
       // Chỉ tính khi Nổi gió thật sự vào chuỗi (đối thủ có đúng lá tường đó), không phải một lần từ chối.

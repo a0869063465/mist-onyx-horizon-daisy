@@ -161,7 +161,10 @@ test("Dùng trong chuỗi khi có quyền đáp: nổ ngay, chuỗi vẫn chờ"
 });
 
 test("Pháo kích phá Bào mòn sinh mệnh: lá vào mộ chủ nó", () => {
-  assert.deepEqual(D.catapultShell("a|wither"), { ammo: "a", wall: false, soul: false, borrow: false, wither: true, souls: false });
+  const { hit, ...shell } = D.catapultShell("a|wither");
+  assert.deepEqual(shell, { ammo: "a", wall: false, soul: false, borrow: false, wither: true, souls: false });
+  // Tường bị bắn lấy từ danh sách tường chung (chủ game 20/12).
+  assert.equal(hit?.key, "wither");
 });
 
 await server.close();
