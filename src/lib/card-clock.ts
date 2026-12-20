@@ -2,7 +2,7 @@ export type ClockTone = "up" | "down";
 
 export type CardClock = {
   kind: "monster" | "spell";
-  stars: number;
+  stars?: number;
   mana: number;
   atk: number;
   def: number;
