@@ -16202,6 +16202,9 @@ html[data-flatfx] .turn-sword video { mix-blend-mode: screen; }
   mask-repeat: no-repeat;
 }
 .burn-card { position: absolute; }
+/* Lá từ tay/bộ bài xuống mộ (chủ game 20/12): lá thật bay tới ô môi trường, không chặn thao tác. */
+.grave-fly { position: fixed; z-index: 120; pointer-events: none; will-change: transform, opacity; }
+.grave-fly > .card, .grave-fly > img { width: 100%; height: 100%; aspect-ratio: auto; display: block; }
 .burn-card > .card, .burn-card > img { width: 100%; height: 100%; aspect-ratio: auto; display: block; }
 .burn-light {
   position: absolute;

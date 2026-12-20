@@ -68,6 +68,7 @@ import { BoxFx, type BoxSpot } from "@/components/game/box-fx";
 import { DeckPile, SHUFFLE_MS } from "@/components/game/deck-pile";
 import { DrawFlights, type DrawFlight } from "@/components/game/draw-flights";
 import { CardBurn, type BurnRect } from "@/components/game/card-burn";
+import { GraveFlightCard, graveBound, type GraveFly, type GraveRect } from "@/components/game/grave-flight";
 import { CardDust } from "@/components/game/card-dust";
 import { CardShow } from "@/components/game/card-show";
 import { pickFly, PICK_FLY_MS } from "@/components/game/pick-panel";
@@ -3086,6 +3087,10 @@ function PlayPage() {
   const burnSeen = useRef<{ mid: string | null; id: number }>({ mid: null, id: 0 });
   const handRects = useRef<Record<string, BurnRect>>({});
   const burnPrev = useRef<Duel | null>(null);
+  // Chủ game 20/12: lá từ tay/bộ bài xuống mộ bay (lá thật) tới ô môi trường; lá nam châm tới ô Từ trường thì Từ trường loé khi nhận.
+  const [graveFlies, setGraveFlies] = useState<GraveFly[]>([]);
+  const graveSeen = useRef<Duel | null>(null);
+  const graveKey = useRef(0);
   // Chỗ lá úp đầu dải tay đối thủ ở lần vẽ trước: tay đối thủ bị bỏ sạch (Bào mòn sinh mệnh) thì dải đã biến mất lúc đo.
   const foeBackRect = useRef<BurnRect | null>(null);
   const flightId = useRef(0);
@@ -3632,6 +3637,69 @@ function PlayPage() {
     setFlights((list) => [...list, ...born]);
   }, [duel]);
 
+  // Lá từ tay hoặc bộ bài xuống mộ (chủ game 20/12, mọi lá, cả hai bên): lá thật bay từ chỗ nó nằm tới ô môi trường (nơi hiện mộ).
+  // Lá nam châm vào mộ thì bay tới ô Từ trường, tới nơi Từ trường loé một nhịp (hiệu ứng `flare` có sẵn, TẠM: chưa có hiệu ứng riêng
+  // cho Từ trường nhận lá). Phép vừa đánh ra, lá bị huỷ khỏi tay, nguyên liệu dung hợp đã có cảnh riêng nên `graveBound` bỏ ra.
+  // Đặt TRƯỚC lần đo chỗ lá trên tay (`handRects` còn là của lần vẽ trước).
+  useLayoutEffect(() => {
+    const before = graveSeen.current;
+    graveSeen.current = duel;
+    if (!duel || !before || before === duel || before.mid !== duel.mid) return;
+    if (!loaded || tutorial || ghost || document.hidden) return;
+    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const frame = document.querySelector(".board")?.getBoundingClientRect();
+    if (!frame || frame.width <= 0) return;
+    const me = viewer;
+    const lay = matchBoard(duel.players[(1 - me) as Side].env, duel.players[me].env);
+    const rectOf = (el: Element | null | undefined): GraveRect | null => {
+      const box = el?.getBoundingClientRect();
+      return box && box.width > 0 ? { left: box.left, top: box.top, width: box.width, height: box.height } : null;
+    };
+    const born: GraveFly[] = [];
+    for (const side of [0, 1] as const) {
+      const rows = graveBound(before, duel, side);
+      const mine = side === me;
+      const spot = mine ? lay.env : lay.envFoe;
+      if (!rows.length || spot.hidden) continue;
+      const owner = duel.players[side];
+      rows.forEach((row, n) => {
+        const toMagnet = row.magnet && magnetShown(owner);
+        const off = toMagnet ? spot.width * 1.06 : 0;
+        const centre = { x: spot.x - off, y: spot.y };
+        const to = { x: frame.left + (centre.x / 100) * frame.width, y: frame.top + (centre.y / 100) * frame.height, w: (spot.width / 100) * frame.width };
+        const was = before.players[side];
+        let from: GraveRect | null;
+        if (row.zone === "r" || row.zone === "s") {
+          from = mine
+            ? handRects.current[`${row.zone}:${row.index}`] ?? (() => {
+              const strip = rectOf(document.querySelector(".hand"));
+              return strip ? { left: strip.left + strip.width / 2 - strip.height * 0.35, top: strip.top, width: strip.height * 0.7, height: strip.height } : null;
+            })()
+            : rectOf(document.querySelector(".foe-fan img")) ?? foeBackRect.current;
+        } else {
+          from = rectOf(document.querySelector(mine ? ".face-pile .deck-pile img:last-child" : ".foe-pile .deck-pile img:last-child") ?? document.querySelector(mine ? ".face-pile" : ".foe-pile"));
+        }
+        if (!from) return;
+        const mon = row.zone === "r" ? was.reserve[row.index] : row.zone === "dm" ? was.monsterDeck[row.index] : undefined;
+        const card = row.zone === "r" || row.zone === "dm" ? monsterCard(row.id) : null;
+        const face = card
+          ? <CardFace monster={card} hand level={mon?.saved?.level ?? 1} {...(mine && row.zone === "r" && mon ? { live: reserveLive(mon, card), fake: mon.fake } : {})} />
+          : spellCard(row.id) ? <CardFace spellId={row.id} hand /> : null;
+        if (!face) return;
+        born.push({
+          key: (graveKey.current += 1),
+          face,
+          from,
+          to,
+          delay: n * 0.14,
+          ...(toMagnet ? { land: () => emitFx({ t: "flare", x: centre.x, y: centre.y, w: spot.width }) } : {}),
+        });
+      });
+    }
+    if (born.length) setGraveFlies((list) => [...list, ...born]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [duel]);
+
   // Hộp ma thuật (chủ game 02/11): a cabinet over each of the two slots that traded, the old card showing until the
   // doors close; when they come home (the round ends, or one falls) the cards slide back.
   useLayoutEffect(() => {
@@ -3946,6 +4014,7 @@ function PlayPage() {
       setDrawShows([]);
       setDrawLeave(false);
       setFlights([]);
+      setGraveFlies([]);
       setGateIntro(null);
     }
     matchSeen.current = mid;
@@ -12398,6 +12467,7 @@ function PlayPage() {
         ) : null}
         {swapGhost ? <SwapGhost key={swapGhost.key} ghost={swapGhost} onDone={() => setSwapGhost(null)} /> : null}
         {homeGhosts.map((ghost) => <SwapGhost key={ghost.key} ghost={ghost} onDone={() => setHomeGhosts((list) => list.filter((row) => row.key !== ghost.key))} />)}
+        {graveFlies.map((fly) => <GraveFlightCard key={fly.key} fly={fly} onDone={(key) => setGraveFlies((list) => list.filter((row) => row.key !== key))} />)}
         {boxShow ? <BoxFx key={boxShow.key} host={boxShow.host} spots={boxShow.spots} onDone={() => { setBoxShow(null); releaseBusy(); }} /> : null}
         {riteAsk && you.hand[riteAsk.index] === RITE_CARD && riteDeadFor(duel, viewer).length > 1 ? (
           <PickPanel
