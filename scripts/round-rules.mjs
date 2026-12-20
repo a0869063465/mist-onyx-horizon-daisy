@@ -3466,6 +3466,17 @@ test("Dung hợp thiếu sao (02/12): khoá ít nhất 2 vòng rồi chờ vòng
   assert.equal(boss(full).dim, false);
 });
 
+test("Dung hợp thiếu sao (20/12): sao người chơi lên bằng sao quái thì mở khoá ngay, mọi quái dung hợp", () => {
+  const withHand = (s) => ({ ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, reserve: [1, 2, 3].map(() => ({ id: "khong-lo-mot-mat", hp: 3, maxHp: 3 })), stars: 3, orb: 3, summons: 0, fresh: [] } : p)) });
+  const boss = (s) => s.players[0].field.find((m) => m?.cardId === "khong-lo-thu-linh");
+  let s = D.fuseSet(withHand(board({}, {}, { turn: 0, round: 0 })), 0, "khong-lo-thu-linh", 0);
+  assert.equal(boss(s).fuseRest, 2, s.live);
+  s = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, stars: 4 } : p)) };
+  s = D.draw(s);
+  assert.equal(boss(s).fuseRest, undefined, "đủ sao: mở khoá ngay");
+  assert.equal(boss(s).dim, false);
+});
+
 test("Bỏ Trả đòn (02/12): chỉ đóng lượt hỏi, không thu phí, lượt như sau khi Trả đòn; máy bỏ khi tiếc mana", () => {
   const make = (mode, defHp = { def: 0, hp: 20 }) => {
     let s = board({ 0: ["khong-lo-mot-mat", { atk: 3, def: defHp.def, hp: defHp.hp, maxHp: defHp.hp }] }, { 0: ["khong-lo-mot-mat", { atk: 4, def: 0, hp: 20, maxHp: 20 }] }, mode ? { mode } : {});

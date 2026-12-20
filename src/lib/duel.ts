@@ -1604,6 +1604,7 @@ function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
   after = settleGemNag(after);
   // Gương của các linh hồn: tính sau mọi bước trên để quái vào mộ trong các bước đó cũng tính ngay trong việc này.
   after = settleSoulMirror(before, after);
+  after = settleFuseWake(after);
   // Nội tại kích hoạt trong các bước settle* ở trên (Long thần hoàn đủ 3 sao…) cũng loé ngay trong việc này.
   after = withFlash(before, after);
   if (strikeEvent(before, event) && !after.struck) after = { ...after, struck: true };
@@ -6211,6 +6212,27 @@ const FUSE_REST = 2;
  */
 function fuseShort(born: FieldMon, player: Player, stars: number): FieldMon {
   return player.stars < stars ? { ...born, dim: true, fuseRest: FUSE_REST } : born;
+}
+
+/**
+ * Quái dung hợp đang bị khoá vì thiếu sao: sao người chơi lên bằng sao của quái thì mở khoá ngay, hành động được luôn
+ * (chủ game 20/12, áp mọi quái dung hợp).
+ */
+function settleFuseWake(state: Duel): Duel {
+  let next = state;
+  for (const side of [0, 1] as const) {
+    const player = next.players[side];
+    const waits = player.field.some((mon) => mon?.fuseRest != null && player.stars >= (monsterCard(mon.cardId) ? starsOf(monsterCard(mon.cardId)!) : 99));
+    if (!waits) continue;
+    const field = player.field.map((mon) => {
+      if (!mon || mon.fuseRest == null) return mon;
+      const card = monsterCard(mon.cardId);
+      if (!card || player.stars < starsOf(card)) return mon;
+      return { ...mon, fuseRest: undefined, dim: false };
+    }) as Player["field"];
+    next = patch(next, side, { ...player, field });
+  }
+  return next;
 }
 
 /** Hết một vòng (`finishRound`): trừ 1 vòng khoá; về 0 mà vòng mới thuộc chủ quái thì mở, không thì giữ khoá. */
