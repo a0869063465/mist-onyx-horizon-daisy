@@ -1642,6 +1642,7 @@ function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
     n: start + 1,
     id: freshId(current),
     ...boardStats(after),
+    ...(after.log.length > before.log.length ? { texts: after.log.slice(before.log.length, before.log.length + 6).map((line) => (line.length > 240 ? `${line.slice(0, 240)}…` : line)) } : {}),
   };
   const events = [...current.slice(0, start), row, ...current.slice(start)].map((item, index) => ({ ...item, n: index + 1 }));
   return { ...after, events };

@@ -71,6 +71,6 @@ export function comboGuide(state: Duel, side: Side): ComboGuide {
   });
   // Skill Hút của Gramma khi còn nam châm chưa ở sân.
   // G5 (chủ game 18/12): Gramma đã hết hành động (xám/đã dùng), choáng hoặc bị khoá thì không chớp xanh.
-  for (const unit of me.field) if (unit?.cardId === MAG_GRAMMA && !unit.dim && unit.stun === 0 && !cannotAct(unit) && magnetPullReady(state, side, unit.uid)) out.units.push(unit.uid);
+  for (const unit of me.field) if (unit?.cardId === MAG_GRAMMA && !unit.dim && !unit.used && unit.stun === 0 && !cannotAct(unit) && magnetPullReady(state, side, unit.uid)) out.units.push(unit.uid);
   return out;
 }

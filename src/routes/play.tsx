@@ -8819,6 +8819,11 @@ function PlayPage() {
                               askPick(id === MIND_CARD ? "Chọn 1 quái đối thủ để tẩy não." : id === STEAL_CARD ? "Chọn 1 quái đối thủ để đánh cắp linh hồn." : id === KNIFE_CARD ? "Chọn 1 quái đối thủ để dùng Ngàn lưỡi dao." : "Chọn 1 quái đối thủ để dùng phép lên nó.");
                               return;
                             }
+                            // Thay đổi trái tim phải chọn 2 quái trước `slowUse`, không thì chạy với mục tiêu rỗng: bấm dùng không có gì xảy ra (chủ game 20/12).
+                            if (slowUse && id === CHANGE_CARD) {
+                              startChange(index);
+                              return;
+                            }
                             if (slowUse) {
                               apply(castSpell(duel, index, null));
                               return;
@@ -8842,10 +8847,6 @@ function PlayPage() {
                             }
                             if (id === ARROW_CARD) {
                               startArrow(index);
-                              return;
-                            }
-                            if (slowUse && id === CHANGE_CARD) {
-                              startChange(index);
                               return;
                             }
                             if (id === SPIRIT_CARD) {
