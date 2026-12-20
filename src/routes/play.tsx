@@ -606,7 +606,7 @@ type BoardSpot = { x: number; y: number; w: number };
  * appears (turn). Its sheet asks to summon (reveal), and it lays down onto the slot with lightning (land).
  */
 /** Ảnh mũ trên sân (chủ game gửi 05/12, giữ nguyên ảnh). */
-const HAT_ART = "/art/mu-tren-san.jpg?v=1";
+const HAT_ART = "/art/mu-tren-san.webp?v=1";
 type FusePhase = "lift" | "clash" | "apart" | "swirl" | "flash" | "turn" | "reveal" | "rows" | "land";
 /** Lá quái đưa từ tay ra giữa sân (chủ game 13/11): chọn hình thức triệu hồi (menu) rồi hàng (rows); `picks` = quân đã chọn
  *  hiến tế; `leave` = lá đang bay về tay (home) hoặc đáp xuống ô (land). */
