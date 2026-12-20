@@ -607,6 +607,12 @@ export type AgainVote = "want" | "left" | null;
 /** Opening cards picked to replace: indexes into the reserve (the 2 monsters) and the hand (the spell). */
 export type OpenerPick = { reserve: number[]; hand: number[] };
 
+/** Khoá ô tường thành (cùng khoá giao diện đang dùng): Gương phòng hộ, Giải thoát linh hồn / Xiềng xích phá hoại, Mượn xác
+ *  hoàn hồn, Bào mòn sinh mệnh, Gương của các linh hồn. */
+export type WallKey = "mirror" | "soul" | "borrow" | "wither" | "souls";
+/** Một tường vừa bị phá: `side` = chủ tường, `card` = id lá tường, `at` = `stepNo` lúc phá. */
+export type WallBreakMark = { side: Side; wall: WallKey; card: string; at: number };
+
 export type Duel = {
   players: [Player, Player];
   /** Người đang giữ quyền hành động. Quyền nhường qua lại trong một vòng (`yieldTurn`, `endTurn`). */
@@ -687,6 +693,13 @@ export type Duel = {
   /** Mũ ảo thuật (chủ game 10/12): mũ vừa bị đánh trúng thì mất, quái bên trong hiện ra (`settleHatHits`); giao diện chạy
    *  hiệu ứng mũ bị hạ rồi hiệu ứng triệu hồi trên các quái này. `empty`: mũ trống bị phá (chỉ hiệu ứng mũ bị hạ). */
   hatPop?: { id: number; uids: string[]; empty: string[] } | null;
+  /**
+   * Tường thành vừa bị PHÁ (chủ game 20/12), cho giao diện cho lá tường vỡ như quái bị hạ: chỉ Phá giải phép thuật và Pháo
+   * kích. KHÔNG có cho hết hạn, gió thổi về bộ, Bào mòn sinh mệnh tự nổ, Hấp thụ ma pháp nuốt Gương phòng hộ (chủ game
+   * 20/12 đính chính: không tính là phá), quái mượn xác rời sân. Vùng hỗn mang là môi trường, không phải tường.
+   * Mỗi mục mang `at` = `stepNo` lúc bị phá; lần phá sau xoá mục cũ (`markWallBreak`). Giao diện đọc qua `freshWallBreaks`.
+   */
+  wallBreaks?: WallBreakMark[] | null;
   /** Đòn cuối của Cuồng nộ (Berfomet, Chimera): kẻ ra đòn và quái bị đánh, để giao diện dựng cú lao rồi tan rã. */
   wrathHit?: { id: number; uid: string; to: string } | null;
   /** Vó ngựa siêu tốc vừa nổ ngay ở lượt chính (không qua chuỗi): cho giao diện dựng cú tông của Gaia. */
@@ -12313,6 +12326,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     }
     if (!replay && state.hold?.mirror === "up" && !eat && !state.hold.breeze) {
       // A mirror that stood up by itself (dựng sẵn): swallowed, it stops nothing and is gone (chủ game 21/10 G2).
+      // Bị nuốt KHÔNG tính là phá (chủ game 20/12 đính chính): không ghi `wallBreaks`, lá không vỡ.
       const owner = next.players[foe];
       const kept = { ...patch(next, foe, { ...owner, mirror: 0 }), step: "respond" as const };
       return note({ ...kept, hold: { ...state.hold, mirror: undefined, priority: foe, passed: [false, false] } }, "Hấp thụ ma pháp nuốt Gương phòng hộ.", "spell");
@@ -20660,6 +20674,37 @@ export function catapultDamage(ammo: { cardId: string; hp: number; wraith?: unkn
   return Math.round((Math.max(0, ammo.hp) * pct) / 100) + stars;
 }
 
+/** Ghi tường `wall` của `side` (lá `card`) vừa bị PHÁ ở việc đang chạy; mục của việc trước (`at` cũ hơn) bị xoá. */
+function markWallBreak(state: Duel, side: Side, wall: WallKey, card: string): Duel {
+  const at = state.stepNo;
+  const kept = (state.wallBreaks ?? []).filter((row) => row.at >= at);
+  return { ...state, wallBreaks: [...kept, { side, wall, card, at }] };
+}
+
+/** Tường `wall` của `player` đang đứng không. */
+function wallStanding(player: Player, wall: WallKey): boolean {
+  return wall === "mirror" ? player.mirror > 0 : wall === "soul" ? Boolean(player.soulWall) : wall === "borrow" ? Boolean(player.borrowWall) : wall === "wither" ? player.wither != null : Boolean(player.soulMirror);
+}
+
+/**
+ * Tường vừa bị PHÁ giữa hai trạng thái liền nhau `prev` → `next` (cho giao diện cho lá tường vỡ): mục mới trong
+ * `next.wallBreaks` (chưa có trong `prev`) mà tường còn đứng ở `prev` và đã mất ở `next`. `count` = số trên ô đếm lúc
+ * trước khi vỡ (Gương phòng hộ: lượt còn lại; Bào mòn sinh mệnh: số đếm), các tường khác null.
+ */
+export function freshWallBreaks(prev: Duel, next: Duel): Array<{ side: Side; wall: WallKey; card: string; count: number | null }> {
+  const key = (row: WallBreakMark) => `${row.at}:${row.side}:${row.wall}`;
+  const seen = new Set((prev.wallBreaks ?? []).map(key));
+  const found: Array<{ side: Side; wall: WallKey; card: string; count: number | null }> = [];
+  for (const row of next.wallBreaks ?? []) {
+    if (seen.has(key(row))) continue;
+    const was = prev.players[row.side];
+    if (!wallStanding(was, row.wall) || wallStanding(next.players[row.side], row.wall)) continue;
+    if (found.some((hit) => hit.side === row.side && hit.wall === row.wall)) continue;
+    found.push({ side: row.side, wall: row.wall, card: row.card, count: row.wall === "mirror" ? was.mirror : row.wall === "wither" ? (was.wither ?? null) : null });
+  }
+  return found;
+}
+
 /**
  * Pháo kích (chủ game 23/11): skill chậm, chờ trong chuỗi. Lúc nổ, 1 quái thú của mình trên sân làm đạn pháo: nó bay
  * vào mục tiêu (quái, người chơi hoặc lá tường thành của đối thủ) và nổ, gây sát thương chuẩn bằng 65% máu hiện tại + số sao của nó;
@@ -20714,16 +20759,17 @@ function castCatapult(state: Duel, side: Side, mon: FieldMon, targetUid: string 
     line = `${fieldName(mon)} dùng ${skill}: ${fieldName(ammo)} bay vào ${fieldName(target)}, gây ${shown} sát thương chuẩn.`;
     to = target.uid;
   } else if (shell.wall) {
-    next = patch(next, foe, { ...next.players[foe], mirror: 0 });
+    next = markWallBreak(patch(next, foe, { ...next.players[foe], mirror: 0 }), foe, "mirror", "guong-phong-ho");
     line = `${fieldName(mon)} dùng ${skill}: ${fieldName(ammo)} bay vào lá tường thành, phá huỷ nó.`;
     to = `wall:${foe}`;
   } else if (shell.soul || shell.borrow || shell.souls) {
+    next = shell.borrow ? markWallBreak(next, foe, "borrow", BORROW_CARD) : shell.souls ? markWallBreak(next, foe, "souls", SOUL_MIRROR_CARD) : markWallBreak(next, foe, "soul", them.soulCard ?? RELEASE_CARD);
     line = `${fieldName(mon)} dùng ${skill}: ${fieldName(ammo)} bay vào ${shell.borrow ? "Mượn xác hoàn hồn" : shell.souls ? "Gương của các linh hồn" : "Giải thoát linh hồn"}, phá huỷ nó.`;
     to = `wall:${foe}`;
   } else if (shell.wither) {
     // Lá bị phá vào mộ chủ nó, như Giải thoát linh hồn.
     const owner = next.players[foe];
-    next = patch(next, foe, { ...owner, wither: undefined, spent: [...(owner.spent ?? []), WITHER_CARD] });
+    next = markWallBreak(patch(next, foe, { ...owner, wither: undefined, spent: [...(owner.spent ?? []), WITHER_CARD] }), foe, "wither", WITHER_CARD);
     line = `${fieldName(mon)} dùng ${skill}: ${fieldName(ammo)} bay vào Bào mòn sinh mệnh, phá huỷ nó.`;
     to = `wall:${foe}`;
   } else {
@@ -24056,17 +24102,18 @@ function castDespell(state: Duel, side: Side, handIndex: number, pick: string | 
   }
   // Phá 1 tường thành của địch: lá vào mộ chủ nó (Gương phòng hộ đã vào mộ từ lúc dùng, chỉ hạ xuống).
   const wall = pick.slice("wall:".length) as DespellWall;
-  const wallId = wall === "mirror" ? "guong-phong-ho" : wall === "soul" ? RELEASE_CARD : wall === "borrow" ? BORROW_CARD : WITHER_CARD;
+  // Giải thoát linh hồn / Xiềng xích phá hoại: lá nào đang án ngữ thì lá đó vào mộ (như Pháo kích, `soulCard`).
+  const wallId = wall === "mirror" ? "guong-phong-ho" : wall === "soul" ? (them.soulCard ?? RELEASE_CARD) : wall === "borrow" ? BORROW_CARD : WITHER_CARD;
   const grave = wall === "mirror" ? them.spent : [...(them.spent ?? []), wallId];
   const broken: Player =
     wall === "mirror"
       ? { ...them, mirror: 0 }
       : wall === "soul"
-        ? { ...them, soulWall: undefined, spent: grave }
+        ? { ...them, soulWall: undefined, soulCard: undefined, spent: grave }
         : wall === "borrow"
           ? { ...them, borrowWall: undefined, spent: grave }
           : { ...them, wither: undefined, spent: grave };
-  next = patch(next, foe, broken);
+  next = markWallBreak(patch(next, foe, broken), foe, wall, wallId);
   return note(next, `${card.name}: phá huỷ ${spellCard(wallId)?.name ?? "lá tường thành"} của ${sideName(foe).toLowerCase()}.`, "spell");
 }
 

@@ -35,7 +35,7 @@ import { Medal } from "@/components/game/medal";
 import { OracleOrb } from "@/components/game/oracle-orb";
 import { HintCard } from "@/components/game/hint-card";
 import { countHint } from "@/lib/hints";
-import { HORN_SKILL, WALL_COVERS, wallGuard, pileStars, pactReady, pactSpells, signPact, truLanded, catapultDamage, WIND, answerFog, MAG_ALPHA, MAGNET_FIELD_NAME, magnetShown, magnetFieldReady, magnetFieldPicks, useMagnetField, fluxStacks, isMagnet, magnetPushReady, magnetPullReady, magnetKickTargets, magnetPicking, magnetChoices, answerMagnet, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks, setMachineLook } from "@/lib/duel";
+import { HORN_SKILL, WALL_COVERS, wallGuard, pileStars, pactReady, pactSpells, signPact, truLanded, catapultDamage, WIND, answerFog, MAG_ALPHA, MAGNET_FIELD_NAME, magnetShown, magnetFieldReady, magnetFieldPicks, useMagnetField, fluxStacks, isMagnet, magnetPushReady, magnetPullReady, magnetKickTargets, magnetPicking, magnetChoices, answerMagnet, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks, setMachineLook, freshWallBreaks } from "@/lib/duel";
 
 /** Mana trong mộ cần cộng dồn để có đủ n sao (mốc 1, 3, 5, 7). */
 const starPrice = (n: number) => STAR_COST.slice(0, n).reduce((a, b) => a + b, 0);
@@ -997,8 +997,7 @@ const WALL_GAP = 0.8;
 
 /**
  * Tường thành bị PHÁ vỡ như quái bị hạ (chủ game 20/12): Phá giải phép thuật, Pháo kích. Tự hết hạn, bị thổi về bộ (Nổi gió),
- * nổ (Bào mòn sinh mệnh), bị Hấp thụ ma pháp nuốt thì KHÔNG vỡ. Luật không có cờ "bị phá", nên nhận bằng: tường biến mất khỏi state
- * VÀ dòng nhật ký mới của bước đó có chữ "phá huỷ" kèm tên lá (hoặc "tường thành" với Gương phòng hộ).
+ * nổ (Bào mòn sinh mệnh), bị Hấp thụ ma pháp nuốt thì KHÔNG vỡ. Luật ghi cờ `wallBreaks` ở đúng chỗ phá; đọc qua `freshWallBreaks`.
  */
 type WallKind = "mirror" | "soul" | "borrow" | "wither" | "souls";
 type WallBreak = { id: number; kind: WallKind; card: string; count: number | null; x: number; y: number; w: number; h: number; go: boolean };
@@ -1014,24 +1013,7 @@ function wallRow(state: Duel, side: Side, kind: WallKind): number {
 }
 
 function brokenWalls(prev: Duel, next: Duel): Array<{ side: Side; kind: WallKind; card: string; count: number | null }> {
-  const lines = next.log.length > prev.log.length ? next.log.slice(prev.log.length) : [next.live];
-  const said = lines.filter((line) => /phá hu/.test(line)).join(" ");
-  if (!said) return [];
-  const found: Array<{ side: Side; kind: WallKind; card: string; count: number | null }> = [];
-  const named = (card: string, extra = "") => said.includes(spellCard(card)?.name ?? "\u0000") || (extra !== "" && said.includes(extra));
-  for (const side of [0, 1] as const) {
-    const was = prev.players[side];
-    const now = next.players[side];
-    if (was.mirror > 0 && now.mirror <= 0 && (named("guong-phong-ho") || said.includes("tường thành"))) found.push({ side, kind: "mirror", card: "guong-phong-ho", count: was.mirror });
-    if (was.soulWall && !now.soulWall) {
-      const card = was.soulCard ?? RELEASE_CARD;
-      if (named(card, "Giải thoát linh hồn")) found.push({ side, kind: "soul", card, count: null });
-    }
-    if (was.borrowWall && !now.borrowWall && named(BORROW_CARD)) found.push({ side, kind: "borrow", card: BORROW_CARD, count: null });
-    if (was.wither != null && now.wither == null && named(WITHER_CARD)) found.push({ side, kind: "wither", card: WITHER_CARD, count: was.wither });
-    if (was.soulMirror && !now.soulMirror && named(SOUL_MIRROR_CARD)) found.push({ side, kind: "souls", card: SOUL_MIRROR_CARD, count: null });
-  }
-  return found;
+  return freshWallBreaks(prev, next).map((hit) => ({ side: hit.side, kind: hit.wall, card: hit.card, count: hit.count }));
 }
 /** How far along a branch, from its fork to what it lands on, the icon of a monster covering it stands. */
 const COVER_ALONG = 0.7;
