@@ -35,7 +35,7 @@ import { Medal } from "@/components/game/medal";
 import { OracleOrb } from "@/components/game/oracle-orb";
 import { HintCard } from "@/components/game/hint-card";
 import { countHint } from "@/lib/hints";
-import { HORN_SKILL, WALL_COVERS, wallGuard, pileStars, pactReady, pactSpells, signPact, truLanded, catapultDamage, WIND, answerFog, MAG_ALPHA, MAGNET_FIELD_NAME, magnetShown, magnetFieldReady, magnetFieldPicks, useMagnetField, fluxStacks, isMagnet, magnetPushReady, magnetPullReady, magnetKickTargets, magnetPicking, magnetChoices, answerMagnet, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks, setMachineLook, freshWallBreaks } from "@/lib/duel";
+import { HORN_SKILL, WALL_COVERS, wallGuard, pileStars, pactReady, pactSpells, signPact, truLanded, catapultDamage, WIND, answerFog, MAG_ALPHA, MAGNET_FIELD_NAME, magnetShown, magnetFieldReady, magnetFieldPicks, useMagnetField, fluxStacks, isMagnet, magnetPushReady, magnetPullReady, magnetKickTargets, magnetPicking, magnetChoices, answerMagnet, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks, setMachineLook, freshWallBreaks, WALLS, wallByShot, type WallKey } from "@/lib/duel";
 
 /** Mana trong mộ cần cộng dồn để có đủ n sao (mốc 1, 3, 5, 7). */
 const starPrice = (n: number) => STAR_COST.slice(0, n).reduce((a, b) => a + b, 0);
@@ -1000,17 +1000,29 @@ const WALL_GAP = 0.8;
  * Tường thành bị PHÁ vỡ như quái bị hạ (chủ game 20/12): Phá giải phép thuật, Pháo kích. Tự hết hạn, bị thổi về bộ (Nổi gió),
  * nổ (Bào mòn sinh mệnh), bị Hấp thụ ma pháp nuốt thì KHÔNG vỡ. Luật ghi cờ `wallBreaks` ở đúng chỗ phá; đọc qua `freshWallBreaks`.
  */
-type WallKind = "mirror" | "soul" | "borrow" | "wither" | "souls";
+type WallKind = WallKey;
 type WallBreak = { id: number; kind: WallKind; card: string; count: number | null; x: number; y: number; w: number; h: number; go: boolean };
 let wallBreakSeq = 0;
 
 /** Số tường đứng trước lá `kind` trong cột ô thành (cùng thứ tự với `wallCards`, `chaosWall`... ở render). */
 function wallRow(state: Duel, side: Side, kind: WallKind): number {
   const player = state.players[side];
+  // Thứ tự cột ô thành = thứ tự `WALLS` (Gương phòng hộ đầu), Vùng hỗn mang + Gaia băng hỗn mang chen ngay sau Gương phòng hộ.
+  const at = WALLS.findIndex((def) => def.key === kind);
   const gaia = player.field.some((mon) => mon && mon.cardId === GAIA && mon.hp > 0 && (mon.path ?? 0) > 0);
-  const order = [player.mirror > 0, Boolean(player.chaos), gaia, Boolean(player.soulWall), Boolean(player.borrowWall), player.wither != null, Boolean(player.soulMirror)];
-  const at = { mirror: 0, soul: 3, borrow: 4, wither: 5, souls: 6 }[kind];
-  return order.slice(0, at).filter(Boolean).length;
+  const before = WALLS.slice(0, at).filter((def) => def.standing(player)).length;
+  return before + (at > 0 ? (player.chaos ? 1 : 0) + (gaia ? 1 : 0) : 0);
+}
+
+/**
+ * Đạn Pháo kích bay tới lá tường thành bị bắn: luật chỉ ghi "wall:<bên>", nên ô đích lấy theo lá tường vừa vỡ (`freshWallBreaks`,
+ * đúng hàng trong cột ô thành như `wallRow`); không có mục vỡ thì giữ ô đầu tiên.
+ */
+function wallShotSpot<T extends { x: number; y: number; height: number }>(prev: Duel, next: Duel, side: Side, viewer: Side, spot: T): T {
+  const hit = freshWallBreaks(prev, next).find((row) => row.side === side);
+  if (!hit) return spot;
+  const toward = side === viewer ? -1 : 1;
+  return { ...spot, y: spot.y + toward * wallRow(prev, side, hit.wall) * (spot.height + WALL_GAP) };
 }
 
 function brokenWalls(prev: Duel, next: Duel): Array<{ side: Side; kind: WallKind; card: string; count: number | null }> {
@@ -4465,7 +4477,7 @@ function PlayPage() {
       const to = boom.to[ammo] ?? "";
       const wallSpot = (side: Side) => {
         const layout = matchBoard(duel.players[(1 - viewerNow) as Side].env, duel.players[viewerNow].env);
-        return side === viewerNow ? layout.wall : layout.wallFoe;
+        return wallShotSpot(prev, duel, side, viewerNow, side === viewerNow ? layout.wall : layout.wallFoe);
       };
       const marksNow = matchBoard(duel.players[(1 - viewerNow) as Side].env, duel.players[viewerNow].env).marks;
       const aimAt = to.startsWith("face:")
@@ -5157,7 +5169,7 @@ function PlayPage() {
     // lightning to reach it.
     const hud = matchBoard(duel.players[(1 - viewerNow) as Side].env, duel.players[viewerNow].env).marks;
     const hudWalls = matchBoard(duel.players[(1 - viewerNow) as Side].env, duel.players[viewerNow].env);
-    const landing = quiet ? null : (attackLanding(prev, duel, viewerNow, hud, false, lastSeat) ?? counterLanding(prev, duel, viewerNow, hud) ?? impLanding(prev, duel, viewerNow, hud) ?? hoofLanding(prev, duel, viewerNow, hud) ?? boomLanding(prev, duel, viewerNow, hud, (side) => (side === viewerNow ? hudWalls.wall : hudWalls.wallFoe)));
+    const landing = quiet ? null : (attackLanding(prev, duel, viewerNow, hud, false, lastSeat) ?? counterLanding(prev, duel, viewerNow, hud) ?? impLanding(prev, duel, viewerNow, hud) ?? hoofLanding(prev, duel, viewerNow, hud) ?? boomLanding(prev, duel, viewerNow, hud, (side) => wallShotSpot(prev, duel, side, viewerNow, side === viewerNow ? hudWalls.wall : hudWalls.wallFoe)));
     // Kuriboh phát nổ (chủ game 21/11): vụ nổ ở giữa hai lá lúc chạm, lá Kuriboh còn đứng đó tới đỉnh nổ rồi mất hẳn, không vỡ lá.
     const boomOn = !quiet && !tutorial && Boolean(duel.boom && duel.boom.id !== prev.boom?.id) && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const boomIds = new Set<string>(boomOn ? duel.boom?.uids ?? [] : []);
@@ -9174,8 +9186,8 @@ function PlayPage() {
       return;
     }
     const also = aim.also;
-    const target = also === "face" || also === "wall" || also === "soul" || also === "borrow" || also === "wither" || also === "souls" ? null : also;
-    apply(useSkill(duel, aim.uid, target, aim.index, true, also === "wall" || also === "soul" || also === "borrow" || also === "wither" || also === "souls" ? `${key}|${also}` : key));
+    const target = also === "face" || wallByShot(also) ? null : also;
+    apply(useSkill(duel, aim.uid, target, aim.index, true, wallByShot(also) ? `${key}|${also}` : key));
   }
 
   function onUnit(side: Side, mon: FieldMon) {
@@ -10326,7 +10338,9 @@ function PlayPage() {
     }
     // Pháo kích bắn vào lá tường thành (chủ game 23/11): dòng chạy vào hào quanh lá nằm ngang đầu tiên của bên đó.
     if ("wall" in end) {
-      const lying = wallCards(end.wall)[0] ?? soulWallSlot(end.wall);
+      // `at` = loại tường bị bắn/thổi: tới đúng ô của nó; không có thì lá tường đầu tiên như cũ.
+      const slots = { mirror: wallCards(end.wall)[0], soul: soulWallSlot(end.wall), borrow: borrowWallSlot(end.wall), wither: witherSlot(end.wall), souls: soulMirrorSlot(end.wall) };
+      const lying = (end.at ? slots[end.at] : null) ?? wallCards(end.wall)[0] ?? soulWallSlot(end.wall);
       if (!lying) return null;
       const below = from.y > lying.y;
       return { x: lying.x, y: below ? lying.y + lying.h * 0.5 : lying.y - lying.h * 0.5, into: { x: 0, y: below ? -1 : 1 }, moat: { kind: "box", x: lying.x, y: lying.y, w: lying.w, h: lying.h } };
@@ -11179,12 +11193,13 @@ function PlayPage() {
         const shooter = fieldMon(duel, aim.uid);
         const also = aim.also;
         const foeField = duel.players[otherSide].field;
-        const target = also === "face" || also === "wall" || also === "soul" || also === "borrow" || also === "wither" || also === "souls" ? null : foeField.find((unit) => unit?.uid === also) ?? null;
-        const targetName = also === "face" ? "người chơi" : also === "wall" ? "lá tường thành" : also === "soul" ? "Giải thoát linh hồn" : also === "borrow" ? "Mượn xác hoàn hồn" : also === "wither" ? "Bào mòn sinh mệnh" : also === "souls" ? "Gương của các linh hồn" : target ? monsterCard(target.cardId)?.name ?? "" : "";
+        const wallHit = wallByShot(also);
+        const target = also === "face" || wallHit ? null : foeField.find((unit) => unit?.uid === also) ?? null;
+        const targetName = also === "face" ? "người chơi" : wallHit ? wallHit.label : target ? monsterCard(target.cardId)?.name ?? "" : "";
         const ammos = duel.players[viewer].field.filter((unit): unit is FieldMon => Boolean(unit) && unit!.hp > 0 && unit!.uid !== aim.uid && !unit!.copy);
         const guide = "Chọn 1 quái thú của bạn làm đạn pháo";
         const leave = () => setAim({ kind: "skill", uid: aim.uid, index: aim.index });
-        const shoot = (key: string) => apply(useSkill(duel, aim.uid, also === "face" || also === "wall" || also === "soul" || also === "borrow" || also === "wither" || also === "souls" ? null : also, aim.index, true, also === "wall" || also === "soul" || also === "borrow" || also === "wither" || also === "souls" ? `${key}|${also}` : key));
+        const shoot = (key: string) => apply(useSkill(duel, aim.uid, also === "face" || wallHit ? null : also, aim.index, true, wallHit ? `${key}|${also}` : key));
         return (
           <PickPanel
             key={`shell:${aim.uid}:${also}`}
@@ -11193,7 +11208,7 @@ function PlayPage() {
             subOf={(keys) => {
               const ammo = ammos.find((unit) => unit.uid === keys[keys.length - 1]);
               if (!ammo) return guide;
-              if (also === "wall" || also === "soul" || also === "borrow" || also === "wither" || also === "souls") return <>Phá huỷ {targetName}</>;
+              if (wallHit) return <>Phá huỷ {targetName}</>;
               // Chủ game 06/12: "Gây N sát thương" vàng, tên mục tiêu đỏ, (X/Y) chữ thường ngay sau tên: X = sát thương gây ra tối đa bằng máu, Y = máu hiện tại (8 lên 6 máu là 6/6).
               const hp = Math.max(0, target ? target.hp : duel.players[otherSide].hp);
               const n = target ? truLanded(target, catapultDamage(ammo), foeField, shooter) : catapultDamage(ammo);
@@ -11841,9 +11856,10 @@ function PlayPage() {
             <button
               key={`soul-mirror-${side}`}
               type="button"
-              className={`wall-card is-soul${side === otherSide && ((shelling() && aim?.kind === "skill" && !aim.also) || winding()) ? " is-shell" : ""}`}
+              className={`wall-card is-soul${side === otherSide && ((shelling() && aim?.kind === "skill" && !aim.also) || winding() || despellLit("wall:souls")) ? " is-shell" : ""}`}
               style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.w}%`, height: `${zone.h}%` }}
               onClick={() => {
+                if (side === otherSide && despellTap("wall:souls")) return;
                 // Pháo kích chọn Gương của các linh hồn đang án ngữ của đối thủ làm mục tiêu.
                 if (side === otherSide && shelling() && aim?.kind === "skill" && !aim.also) {
                   shellTap("souls", otherSide);
