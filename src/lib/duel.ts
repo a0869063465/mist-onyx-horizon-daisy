@@ -1660,6 +1660,7 @@ function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
     n: start + 1,
     id: freshId(current),
     ...boardStats(after),
+    ...(after.log.length > before.log.length ? { texts: after.log.slice(before.log.length, before.log.length + 6).map((line) => (line.length > 240 ? `${line.slice(0, 240)}…` : line)) } : {}),
   };
   const events = [...current.slice(0, start), row, ...current.slice(start)].map((item, index) => ({ ...item, n: index + 1 }));
   return { ...after, events };
@@ -4200,6 +4201,8 @@ function tauntFace(state: Duel, next: Duel, uid: string): boolean {
   const side = state.players[0].field.some((mon) => mon?.uid === uid) ? 0 : 1;
   const foe = (1 - side) as Side;
   if (next.pending?.kind === "face" && next.pending.attacker === uid && next.pending !== state.pending) return true;
+  // Kỹ năng khai không mục tiêu (máy hay khai thế) sẽ nổ vào người chơi: cũng bị Lính đá ép mục tiêu từ chối (báo lỗi nhỏ 19/12).
+  if (next.pending?.kind === "beam" && next.pending.caster === uid && next.pending.target === null && next.pending !== state.pending && next.pending.index !== HORN_SKILL) return true;
   return next.players[foe].hp < state.players[foe].hp;
 }
 

@@ -6,7 +6,18 @@ const KEY = "clash-framelog";
 const MIN_MS = 80;
 const MAX_ENTRIES = 300;
 
-type Entry = { at: number; ms: number; blocking: number; scripts: string[] };
+type Entry = { at: number; ms: number; blocking: number; scripts: string[]; dom: number; anims: number };
+type Commit = { at: number; ms: number; phase: string };
+const commits: Commit[] = [];
+let renders = 0;
+
+/** Gắn vào onRender của React.Profiler: chỉ ghi lần dựng từ 25 ms trở lên. */
+export function profileRender(_id: string, phase: string, actual: number) {
+  renders++;
+  if (!frameLogOn() || actual < 25) return;
+  commits.push({ at: Math.round(performance.now()), ms: Math.round(actual), phase });
+  if (commits.length > 300) commits.shift();
+}
 
 const entries: Entry[] = [];
 let observer: PerformanceObserver | null = null;
@@ -29,7 +40,7 @@ function watch() {
       const file = String(script.sourceURL || "").split("/").pop()?.split("?")[0] ?? "";
       return `${name}@${file}:${script.sourceCharPosition ?? "?"} ${Math.round(Number(script.duration) || 0)}ms`;
     });
-    entries.push({ at: Math.round(entry.startTime), ms: Math.round(entry.duration), blocking: Math.round(entry.blockingDuration ?? 0), scripts });
+    entries.push({ at: Math.round(entry.startTime), ms: Math.round(entry.duration), blocking: Math.round(entry.blockingDuration ?? 0), scripts, dom: document.getElementsByTagName("*").length, anims: document.getAnimations ? document.getAnimations().length : -1 });
     if (entries.length > MAX_ENTRIES) entries.shift();
   };
   for (const type of ["long-animation-frame", "longtask"] as const) {
@@ -80,10 +91,11 @@ export function frameLogReport(): string {
     `Tệp game: ${Array.from(document.scripts).map((s) => s.src.split("/").pop()).filter(Boolean).join(", ")}`,
     `Số lần: ${entries.length} (>=150 ms: ${entries.filter((e) => e.ms >= 150).length}, >=300 ms: ${entries.filter((e) => e.ms >= 300).length})`,
     "",
-    "giây | ms | chặn | hàm gây ra",
+    "giây | ms | chặn | số phần tử DOM | hoạt ảnh đang chạy | hàm gây ra",
   ];
-  const rows = entries.map((e) => `${(e.at / 1000).toFixed(1)} | ${e.ms} | ${e.blocking} | ${e.scripts.join(" ; ") || "-"}`);
-  return [...head, ...rows].join("\n");
+  const rows = entries.map((e) => `${(e.at / 1000).toFixed(1)} | ${e.ms} | ${e.blocking} | ${e.dom} | ${e.anims} | ${e.scripts.join(" ; ") || "-"}`);
+  const slow = commits.map((c) => `${(c.at / 1000).toFixed(1)} | ${c.ms} | ${c.phase}`);
+  return [...head, ...rows, "", `Lần dựng của sân (React Profiler): tổng ${renders}; chỉ ghi lần >= 25 ms`, "giây | ms | giai đoạn", ...slow].join("\n");
 }
 
 export async function copyFrameLog(): Promise<boolean> {

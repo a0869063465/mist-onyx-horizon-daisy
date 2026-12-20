@@ -8,16 +8,16 @@ export type Tab = { key: string; label: string; pic: MenuIconKey; bg: string; to
 
 // Menu chính (chủ game 06/11): trái Bộ sưu tập, Sự kiện, Bảng xếp hạng, Cửa hàng; phải Phần thưởng, Nhiệm vụ, Bạn bè, Thư. Chấm đỏ do trang menu gắn.
 export const LEFT_TABS: Tab[] = [
-  { key: "album", label: "Bộ sưu tập", pic: "album", bg: "/art/ky-si-cuoi-rong.jpg", to: "/collection" },
-  { key: "events", label: "Sự kiện", pic: "events", bg: "/art/rong-ac-ma.jpg" },
-  { key: "ranks", label: "Bảng xếp hạng", pic: "ranks", bg: "/art/phu-thuy-rung-den.jpg" },
-  { key: "shop", label: "Cửa hàng", pic: "shop", bg: "/art/khong-lo-mot-mat.jpg", to: "/shop" },
+  { key: "album", label: "Bộ sưu tập", pic: "album", bg: "/art/ky-si-cuoi-rong.webp", to: "/collection" },
+  { key: "events", label: "Sự kiện", pic: "events", bg: "/art/rong-ac-ma.webp" },
+  { key: "ranks", label: "Bảng xếp hạng", pic: "ranks", bg: "/art/phu-thuy-rung-den.webp" },
+  { key: "shop", label: "Cửa hàng", pic: "shop", bg: "/art/khong-lo-mot-mat.webp", to: "/shop" },
 ];
 export const RIGHT_TABS: Tab[] = [
-  { key: "gifts", label: "Phần thưởng", pic: "gifts", bg: "/art/thien-su.jpg" },
-  { key: "missions", label: "Nhiệm vụ", pic: "missions", bg: "/art/hiep-si-cua-hau.jpg", to: "/missions" },
-  { key: "friends", label: "Bạn bè", pic: "friends", bg: "/art/kizuran.jpg", to: "/friends" },
-  { key: "mail", label: "Thư", pic: "mail", bg: "/art/my-dieu-nhan.jpg", to: "/mail" },
+  { key: "gifts", label: "Phần thưởng", pic: "gifts", bg: "/art/thien-su.webp" },
+  { key: "missions", label: "Nhiệm vụ", pic: "missions", bg: "/art/hiep-si-cua-hau.webp", to: "/missions" },
+  { key: "friends", label: "Bạn bè", pic: "friends", bg: "/art/kizuran.webp", to: "/friends" },
+  { key: "mail", label: "Thư", pic: "mail", bg: "/art/my-dieu-nhan.webp", to: "/mail" },
 ];
 
 /** Kéo icon trong Tuỳ chỉnh (xem trước): thẻ thành khối không bấm được, icon kéo được. */

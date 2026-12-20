@@ -1,8 +1,8 @@
 import { EnvField, hasEnvField } from "@/components/game/env-field";
-import { initFrameLog } from "@/lib/frame-log";
+import { initFrameLog, profileRender } from "@/lib/frame-log";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { KeywordRow } from "@/components/game/keyword-row";
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { Fragment, Profiler, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { CardFace, cardText } from "@/components/game/card-face";
 import { CopyText } from "@/components/game/copy-text";
 import { plainCopy } from "@/lib/copy-mark";
@@ -80,6 +80,7 @@ import { CardShatter, SHATTER_BURST, SHATTER_MS, SHATTER_PICTURES } from "@/comp
 import { EquipShow, EQUIP_MS } from "@/components/game/equip-show";
 import { HandPeek, type PeekInfo } from "@/components/game/hand-peek";
 import { brainStep, runAct } from "@/lib/brain";
+import { setReportUi } from "@/lib/match-report";
 import { think } from "@/lib/brain-client";
 import { ownFace, roomFace } from "@/lib/match-faces";
 import {
@@ -609,7 +610,7 @@ type BoardSpot = { x: number; y: number; w: number };
  * appears (turn). Its sheet asks to summon (reveal), and it lays down onto the slot with lightning (land).
  */
 /** Ảnh mũ trên sân (chủ game gửi 05/12, giữ nguyên ảnh). */
-const HAT_ART = "/art/mu-tren-san.jpg?v=1";
+const HAT_ART = "/art/mu-tren-san.webp?v=1";
 type FusePhase = "lift" | "clash" | "apart" | "swirl" | "flash" | "turn" | "reveal" | "rows" | "land";
 /** Lá quái đưa từ tay ra giữa sân (chủ game 13/11): chọn hình thức triệu hồi (menu) rồi hàng (rows); `picks` = quân đã chọn
  *  hiến tế; `leave` = lá đang bay về tay (home) hoặc đáp xuống ô (land). */
@@ -932,6 +933,10 @@ const FORE_CHIPS: Array<[ForecastStatus, { key: string; art: string; id: string;
 function boardActor(duel: Duel): Side {
   const sangan = sanganPicking(duel);
   if (sangan) return sangan.side;
+  // Câu hỏi nam châm của người chơi lúc máy đang đánh (Gramma chết giữa lượt máy): bên bị hỏi là bên làm việc, nếu không bảng
+  // Hoán vị từ trường bị ẩn mà máy lại chờ: đứng máy (chủ game 19/12).
+  const magnet = magnetPicking(duel);
+  if (magnet) return magnet.side;
   const picker = parleyPicker(duel);
   if (picker !== null) return picker;
   // A queued action not yet confirmed (hàng chờ) still belongs to the side that queued it.
@@ -3760,6 +3765,10 @@ function PlayPage() {
       };
     }
   }, [duel]);
+
+  useEffect(() => {
+    setReportUi({ busy, queue: Boolean(queue), ghost: Boolean(ghost), loaded: Boolean(loaded) });
+  }, [busy, queue, ghost, loaded]);
 
   useEffect(() => {
     if (!duel || ghost || busy || duel.winner !== null || duel.mode !== "ai" || duel.reel || duel.wheel || !loaded || tutorial || trial || queue) return;
@@ -9027,6 +9036,11 @@ function PlayPage() {
                               askPick(id === MIND_CARD ? "Chọn 1 quái đối thủ để tẩy não." : id === STEAL_CARD ? "Chọn 1 quái đối thủ để đánh cắp linh hồn." : id === KNIFE_CARD ? "Chọn 1 quái đối thủ để dùng Ngàn lưỡi dao." : "Chọn 1 quái đối thủ để dùng phép lên nó.");
                               return;
                             }
+                            // Thay đổi trái tim phải chọn 2 quái trước `slowUse`, không thì chạy với mục tiêu rỗng: bấm dùng không có gì xảy ra (chủ game 20/12).
+                            if (slowUse && id === CHANGE_CARD) {
+                              startChange(index);
+                              return;
+                            }
                             if (slowUse) {
                               apply(castSpell(duel, index, null));
                               return;
@@ -9050,10 +9064,6 @@ function PlayPage() {
                             }
                             if (id === ARROW_CARD) {
                               startArrow(index);
-                              return;
-                            }
-                            if (slowUse && id === CHANGE_CARD) {
-                              startChange(index);
                               return;
                             }
                             if (id === SPIRIT_CARD) {
@@ -10769,6 +10779,7 @@ function PlayPage() {
 
   return (
     <main className={`stage is-play${replay ? " is-replay" : ""}${countBlink ? " count-blink" : ""}`} data-cut={cut.top > 0 ? "" : undefined}>
+      <Profiler id="play" onRender={profileRender}>
       <GlyphDefs />
       <DrawFlights flights={flights} onDone={flightDone} />
       {burns.map((item) =>
@@ -14587,6 +14598,7 @@ function PlayPage() {
           </div>
         ) : null}
       </section>
+      </Profiler>
     </main>
   );
 }
