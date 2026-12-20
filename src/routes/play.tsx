@@ -200,6 +200,7 @@ import {
   answerTrade,
   answerBorrow,
   BORROW_CARD,
+  RELEASE_CARD,
   eyeReady,
   SEAL_CARD,
   sealReady,
@@ -993,6 +994,45 @@ const LUNGE_BLOCK = 0.2;
 const LANE_REACH = 7;
 /** The gap between a wall card and the card beside it, in % of the board's width. */
 const WALL_GAP = 0.8;
+
+/**
+ * Tường thành bị PHÁ vỡ như quái bị hạ (chủ game 20/12): Phá giải phép thuật, Pháo kích. Tự hết hạn, bị thổi về bộ (Nổi gió),
+ * nổ (Bào mòn sinh mệnh), bị Hấp thụ ma pháp nuốt thì KHÔNG vỡ. Luật không có cờ "bị phá", nên nhận bằng: tường biến mất khỏi state
+ * VÀ dòng nhật ký mới của bước đó có chữ "phá huỷ" kèm tên lá (hoặc "tường thành" với Gương phòng hộ).
+ */
+type WallKind = "mirror" | "soul" | "borrow" | "wither" | "souls";
+type WallBreak = { id: number; kind: WallKind; card: string; count: number | null; x: number; y: number; w: number; h: number; go: boolean };
+let wallBreakSeq = 0;
+
+/** Số tường đứng trước lá `kind` trong cột ô thành (cùng thứ tự với `wallCards`, `chaosWall`... ở render). */
+function wallRow(state: Duel, side: Side, kind: WallKind): number {
+  const player = state.players[side];
+  const gaia = player.field.some((mon) => mon && mon.cardId === GAIA && mon.hp > 0 && (mon.path ?? 0) > 0);
+  const order = [player.mirror > 0, Boolean(player.chaos), gaia, Boolean(player.soulWall), Boolean(player.borrowWall), player.wither != null, Boolean(player.soulMirror)];
+  const at = { mirror: 0, soul: 3, borrow: 4, wither: 5, souls: 6 }[kind];
+  return order.slice(0, at).filter(Boolean).length;
+}
+
+function brokenWalls(prev: Duel, next: Duel): Array<{ side: Side; kind: WallKind; card: string; count: number | null }> {
+  const lines = next.log.length > prev.log.length ? next.log.slice(prev.log.length) : [next.live];
+  const said = lines.filter((line) => /phá hu/.test(line)).join(" ");
+  if (!said) return [];
+  const found: Array<{ side: Side; kind: WallKind; card: string; count: number | null }> = [];
+  const named = (card: string, extra = "") => said.includes(spellCard(card)?.name ?? "\u0000") || (extra !== "" && said.includes(extra));
+  for (const side of [0, 1] as const) {
+    const was = prev.players[side];
+    const now = next.players[side];
+    if (was.mirror > 0 && now.mirror <= 0 && (named("guong-phong-ho") || said.includes("tường thành"))) found.push({ side, kind: "mirror", card: "guong-phong-ho", count: was.mirror });
+    if (was.soulWall && !now.soulWall) {
+      const card = was.soulCard ?? RELEASE_CARD;
+      if (named(card, "Giải thoát linh hồn")) found.push({ side, kind: "soul", card, count: null });
+    }
+    if (was.borrowWall && !now.borrowWall && named(BORROW_CARD)) found.push({ side, kind: "borrow", card: BORROW_CARD, count: null });
+    if (was.wither != null && now.wither == null && named(WITHER_CARD)) found.push({ side, kind: "wither", card: WITHER_CARD, count: was.wither });
+    if (was.soulMirror && !now.soulMirror && named(SOUL_MIRROR_CARD)) found.push({ side, kind: "souls", card: SOUL_MIRROR_CARD, count: null });
+  }
+  return found;
+}
 /** How far along a branch, from its fork to what it lands on, the icon of a monster covering it stands. */
 const COVER_ALONG = 0.7;
 /** How far an attacker lunges toward a monster that blocks it. */
@@ -2833,6 +2873,8 @@ function PlayPage() {
   const [linger, setLinger] = useState<Linger[]>([]);
   /** Chủ game 16/11: monsters being shattered (the video effect), kept apart from the slot so a new summon there is not hidden. */
   const [shatters, setShatters] = useState<Array<{ id: number; side: Side; index: number; mon: FieldMon }>>([]);
+  /** Tường thành bị phá (chủ game 20/12): vỡ như quái bị hạ; `go` false = lá còn đứng chờ tới lúc đòn chạm (Pháo kích). */
+  const [wallBreaks, setWallBreaks] = useState<WallBreak[]>([]);
   const [laserHp, setLaserHp] = useState<Record<string, number>>({});
   const [burst, setBurst] = useState<Burst | null>(null);
   const [chain, setChain] = useState<ChainOrb[]>([]);
@@ -5805,6 +5847,37 @@ function PlayPage() {
         }
       }
     } else setLaserHp((cur) => (Object.keys(cur).length ? {} : cur));
+    // Tường thành bị phá (Phá giải phép thuật, Pháo kích) vỡ y như quái bị hạ: cùng video + chớp + âm vỡ lá, đặt đúng ô tường bằng hình lá tường.
+    // Pháo kích: lá còn đứng tới lúc đạn chạm (`lead + LAND_MS`), rồi mới vỡ.
+    let wallsMs = 0;
+    if (!tutorial && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      const made: WallBreak[] = [];
+      const shotAtWall = Boolean(duel.boom && duel.boom.id !== prev.boom?.id && Object.values(duel.boom.to).some((to) => to.startsWith("wall:")));
+      const hitAt = shotAtWall && landing ? lead + LAND_MS : pre;
+      for (const brk of brokenWalls(prev, duel)) {
+        const spot = brk.side === viewerNow ? hudWalls.wall : hudWalls.wallFoe;
+        if (spot.hidden) continue;
+        const toward = brk.side === viewerNow ? -1 : 1;
+        const row = wallRow(prev, brk.side, brk.kind);
+        wallBreakSeq += 1;
+        made.push({ id: wallBreakSeq, kind: brk.kind, card: brk.card, count: brk.count, x: spot.x, y: spot.y + toward * row * (spot.height + WALL_GAP), w: spot.width, h: spot.height, go: hitAt <= 0 });
+      }
+      if (made.length) {
+        setWallBreaks((current) => [...current, ...made]);
+        if (hitAt <= 0) playCue("shatter");
+        else {
+          const ids = new Set(made.map((item) => item.id));
+          window.setTimeout(() => {
+            setWallBreaks((current) => current.map((item) => (ids.has(item.id) ? { ...item, go: true } : item)));
+            playCue("shatter");
+          }, hitAt);
+        }
+        wallsMs = hitAt + SHATTER_MS;
+        // Phòng khi bị thay ván giữa chừng: dọn sau khi hết hiệu ứng.
+        const ids = new Set(made.map((item) => item.id));
+        window.setTimeout(() => setWallBreaks((current) => current.filter((item) => !ids.has(item.id))), hitAt + SHATTER_MS + 1500);
+      }
+    }
     // Giữ cổng máy và người chơi tới khi hiệu ứng của hành động này chạy xong (chủ game 12/12: không gối lên nhau).
     if (!quiet && !tutorial) {
       const fallsMs = shown?.falls?.length ? pre + Math.max(0, wait) + SHATTER_MS : 0;
@@ -5812,7 +5885,7 @@ function PlayPage() {
       const castMs = cannon ? CANNON_MS : rouse ? (rouse.orb ? ORB_MS : ROUSE_MS) : veilOrb ? ORB_FLY_MS : 0;
       const flareMs = passiveFlare.length ? FLARE_MS + flareLag : 0;
       const gazeMs = gazeShot ? GAZE_WINDUP + LASER_MS : 0;
-      holdBusy(Math.max(fallsMs, castMs + strikeMs, flareMs, gazeMs, wrathGo ? wrathAt + WRATH_LAND + 400 : 0));
+      holdBusy(Math.max(fallsMs, wallsMs, castMs + strikeMs, flareMs, gazeMs, wrathGo ? wrathAt + WRATH_LAND + 400 : 0));
     }
     if (!shown) return;
     const token = wave.current + 1;
@@ -12880,6 +12953,21 @@ function PlayPage() {
           return (
             <CardShatter key={item.id} box={seat} onDone={() => setShatters((current) => current.filter((row) => row.id !== item.id))}>
               <BoardSlot mon={item.mon} frozen bare side={item.side} near={item.side === viewer} index={item.index} layout={fieldLayout} hot={false} attack={false} motion={{ pops: [], lunges: [], hits: [] }} allies={[]} onSlot={() => undefined} onUnit={() => undefined} />
+            </CardShatter>
+          );
+        })}
+        {/* Tường thành bị phá (chủ game 20/12): lá tường vỡ đúng như quái bị hạ (cùng CardShatter), đặt tại ô tường. */}
+        {wallBreaks.map((item) => {
+          const body = (
+            <div className={`wall-card is-break${item.kind === "wither" ? " is-wither" : item.kind === "mirror" ? "" : " is-soul"}`}>
+              <img src={spellSrc(item.card)} alt="" draggable={false} />
+              {item.count != null ? <b>{item.count}</b> : null}
+            </div>
+          );
+          if (!item.go) return <div key={`wb-${item.id}`} className="wall-hold" style={{ left: `${item.x}%`, top: `${item.y}%`, width: `${item.w}%`, height: `${item.h}%` }} aria-hidden="true">{body}</div>;
+          return (
+            <CardShatter key={`wb-${item.id}`} box={{ x: item.x - item.w / 2, y: item.y - item.h / 2, w: item.w, h: item.h }} onDone={() => setWallBreaks((current) => current.filter((row) => row.id !== item.id))}>
+              {body}
             </CardShatter>
           );
         })}

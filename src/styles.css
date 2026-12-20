@@ -15759,6 +15759,10 @@ html[data-flatfx] .knife-blast { mix-blend-mode: screen; }
   mask-repeat: no-repeat;
 }
 .shatter-card { position: absolute; transform-origin: 50% 50%; will-change: transform; }
+/* Tường thành bị phá (chủ game 20/12): lá tường vỡ như quái bị hạ; `.wall-hold` giữ lá đứng chờ tới lúc đòn chạm. */
+.wall-hold { position: absolute; z-index: 6; transform: translate(-50%, -50%); pointer-events: none; }
+.wall-hold .wall-card.is-break,
+.shatter .wall-card.is-break { position: absolute; inset: 0; width: 100%; height: 100%; transform: none; z-index: auto; animation: none; }
 .shatter .slot { position: absolute; transition: none; animation: none; z-index: auto; }
 .shatter-light {
   position: absolute;
