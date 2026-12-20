@@ -1023,11 +1023,10 @@ function wallRow(state: Duel, side: Side, kind: WallKind): number {
  * Đạn Pháo kích bay tới lá tường thành bị bắn: luật chỉ ghi "wall:<bên>", nên ô đích lấy theo lá tường vừa vỡ (`freshWallBreaks`,
  * đúng hàng trong cột ô thành như `wallRow`); không có mục vỡ thì giữ ô đầu tiên.
  */
-function wallShotSpot<T extends { x: number; y: number; height: number }>(prev: Duel, next: Duel, side: Side, viewer: Side, spot: T): T {
+function wallShotSpot<T extends { x: number; y: number; width: number }>(prev: Duel, next: Duel, side: Side, viewer: Side, spot: T): T {
   const hit = freshWallBreaks(prev, next).find((row) => row.side === side);
   if (!hit) return spot;
-  const toward = side === viewer ? -1 : 1;
-  return { ...spot, y: spot.y + toward * wallRow(prev, side, hit.wall) * (spot.height + WALL_GAP) };
+  return { ...spot, x: spot.x - wallRow(prev, side, hit.wall) * (spot.width + WALL_GAP) };
 }
 
 function brokenWalls(prev: Duel, next: Duel): Array<{ side: Side; kind: WallKind; card: string; count: number | null }> {
@@ -2969,6 +2968,7 @@ function PlayPage() {
   const [askAt, setAskAt] = useState<{ x: number; y: number } | null>(null);
   const askDrag = useRef<{ pointer: number; x: number; y: number; left: number; top: number } | null>(null);
   const prevDuel = useRef<Duel | null>(null);
+  const echoDone = useRef(0);
   const seenViewer = useRef<Side | null>(null);
   const wave = useRef(0);
   const grab = useRef<Grab | null>(null);
@@ -4382,7 +4382,11 @@ function PlayPage() {
     const lastSeat: SeatMemo = (uid) => seatsSeen.current.get(uid) ?? null;
     const viewerNow: Side = viewerSide(duel, boardActor(duel), netRef.current?.seat ?? null);
     // Học trò (Nữ Phù Thuỷ Bóng Đêm, 15/12): mỗi lần cô bắn theo Phù Thuỷ Áo Đen, quả cầu bay từ ô cô tới mục tiêu rồi nổ (không nén ma lực).
-    if (duel.nightEcho && duel.nightEcho.id !== prev.nightEcho?.id) {
+    // Chỉ phát mỗi đợt Học trò một lần (`echoDone`): ván dựng lại từ bản chụp cũ không được bắn lại quả cầu.
+    if (duel.nightEcho && duel.nightEcho.id !== prev.nightEcho?.id && duel.nightEcho.id !== echoDone.current) {
+      echoDone.current = duel.nightEcho.id;
+      // Phù Thuỷ Áo Đen đang nén ma lực thì Học trò bắn cùng lúc quả cầu của ông rời tay, không bắn trước.
+      const lag = prev.pending?.kind === "beam" && fieldMon(prev, prev.pending.caster)?.cardId === DARK_MAGE && prev.pending.index === 0 ? ORB_FLY_AT : 0;
       for (const shot of duel.nightEcho.shots) {
         const from = seatOf(duel, shot.from);
         if (!from) continue;
@@ -4391,8 +4395,8 @@ function PlayPage() {
         const goal = goalSeat ? SLOT_BOX[screenSide(goalSeat.side, viewerNow)][goalSeat.index] : HP_BOX[screenSide((1 - shot.side) as Side, viewerNow)];
         const start = { x: home.x + home.w / 2, y: home.y + home.h / 2 };
         const end = { x: goal.x + goal.w / 2, y: goal.y + goal.h / 2 };
-        emitFx({ t: "orb", phase: "fly", x: start.x, y: start.y, x2: end.x, y2: end.y, ms: ORB_FLY_MS });
-        window.setTimeout(() => emitFx({ t: "orb", phase: "boom", x: end.x, y: end.y }), ORB_FLY_MS);
+        window.setTimeout(() => emitFx({ t: "orb", phase: "fly", x: start.x, y: start.y, x2: end.x, y2: end.y, ms: ORB_FLY_MS }), lag);
+        window.setTimeout(() => emitFx({ t: "orb", phase: "boom", x: end.x, y: end.y }), lag + ORB_FLY_MS);
       }
     }
     if (seenViewer.current !== viewerNow) {
@@ -5929,10 +5933,9 @@ function PlayPage() {
       for (const brk of brokenWalls(prev, duel)) {
         const spot = brk.side === viewerNow ? hudWalls.wall : hudWalls.wallFoe;
         if (spot.hidden) continue;
-        const toward = brk.side === viewerNow ? -1 : 1;
         const row = wallRow(prev, brk.side, brk.kind);
         wallBreakSeq += 1;
-        made.push({ id: wallBreakSeq, kind: brk.kind, card: brk.card, count: brk.count, x: spot.x, y: spot.y + toward * row * (spot.height + WALL_GAP), w: spot.width, h: spot.height, go: hitAt <= 0 });
+        made.push({ id: wallBreakSeq, kind: brk.kind, card: brk.card, count: brk.count, x: spot.x - row * (spot.width + WALL_GAP), y: spot.y, w: spot.width, h: spot.height, go: hitAt <= 0 });
       }
       if (made.length) {
         setWallBreaks((current) => [...current, ...made]);
@@ -6963,23 +6966,21 @@ function PlayPage() {
   }
   /**
    * Tường thành (chủ game 29/10, xếp dọc 01/11): cards lying across, the first at the spot the owner sets in the settings screen,
-   * the rest stacked in a column toward the middle of the board (the opponent's go down, yours go up). Gương phòng hộ
+   * the rest laid out side by side toward the left, one slot each (chủ game 20/12). Gương phòng hộ
    * shows the turns it has left. In % of the board: the centre and the size (the same anchor as the settings screen).
    */
   const wallCards = (side: Side) => {
     const spot = side === viewer ? board.wall : board.wallFoe;
-    const toward = side === viewer ? -1 : 1;
     const walls = !spot.hidden && duel.players[side].mirror > 0 ? [{ id: "guong-phong-ho", left: duel.players[side].mirror }] : [];
-    return walls.map((wall, index) => ({ ...wall, x: spot.x, y: spot.y + toward * index * (spot.height + WALL_GAP), w: spot.width, h: spot.height }));
+    return walls.map((wall, index) => ({ ...wall, x: spot.x - index * (spot.width + WALL_GAP), y: spot.y, w: spot.width, h: spot.height }));
   };
   /** Vùng hỗn mang (chủ game 04/12): lá tường thành chỉ hiển thị của Nghi thức, đứng sau Gương phòng hộ. `left` 6 → 0; số 1 đỏ; chớp hồng khi hiến tế thêm được. */
   const chaosWall = (side: Side) => {
     const spot = side === viewer ? board.wall : board.wallFoe;
     const chaos = duel.players[side].chaos;
     if (spot.hidden || !chaos) return null;
-    const toward = side === viewer ? -1 : 1;
     const first = duel.players[side].mirror > 0 ? 1 : 0;
-    return { left: chaos.left, cue: chaosEarlyReady(duel, side), x: spot.x, y: spot.y + toward * first * (spot.height + WALL_GAP), w: spot.width, h: spot.height };
+    return { left: chaos.left, cue: chaosEarlyReady(duel, side), x: spot.x - first * (spot.width + WALL_GAP), y: spot.y, w: spot.width, h: spot.height };
   };
   /** Vùng hỗn mang của Hắc ám kỵ sĩ Gaia (chủ game 08/12): cùng ảnh nhưng là cơ chế khác, hiện khi Gaia đang băng qua hỗn mang;
    *  `left` = số lượt còn của Gaia; chớp hồng khi hiến tế được (`vowFeedReady`). Nằm sau Gương phòng hộ và Vùng hỗn mang của Nghi thức. */
@@ -6987,43 +6988,38 @@ function PlayPage() {
     const spot = side === viewer ? board.wall : board.wallFoe;
     const gaia = duel.players[side].field.find((mon) => mon && mon.cardId === GAIA && mon.hp > 0 && (mon.path ?? 0) > 0);
     if (spot.hidden || !gaia) return null;
-    const toward = side === viewer ? -1 : 1;
     const first = (duel.players[side].mirror > 0 ? 1 : 0) + (duel.players[side].chaos ? 1 : 0);
-    return { left: gaia.path ?? 0, cue: vowFeedReady(duel, side), x: spot.x, y: spot.y + toward * first * (spot.height + WALL_GAP), w: spot.width, h: spot.height };
+    return { left: gaia.path ?? 0, cue: vowFeedReady(duel, side), x: spot.x - first * (spot.width + WALL_GAP), y: spot.y, w: spot.width, h: spot.height };
   };
   const gaiaWalls = (side: Side) => (gaiaChaosWall(side) ? 1 : 0);
   /** Giải thoát linh hồn án ngữ (chủ game 08/12): lá nằm ô thành bằng ảnh lá phép, sau Gương phòng hộ và Vùng hỗn mang. */
   const soulWallSlot = (side: Side) => {
     const spot = side === viewer ? board.wall : board.wallFoe;
     if (spot.hidden || !duel.players[side].soulWall) return null;
-    const toward = side === viewer ? -1 : 1;
     const first = (duel.players[side].mirror > 0 ? 1 : 0) + (duel.players[side].chaos ? 1 : 0) + gaiaWalls(side);
-    return { x: spot.x, y: spot.y + toward * first * (spot.height + WALL_GAP), w: spot.width, h: spot.height };
+    return { x: spot.x - first * (spot.width + WALL_GAP), y: spot.y, w: spot.width, h: spot.height };
   };
   /** Mượn xác hoàn hồn án ngữ (chủ game 14/12): lá nằm ô thành bằng ảnh lá phép, sau Giải thoát linh hồn. */
   const borrowWallSlot = (side: Side) => {
     const spot = side === viewer ? board.wall : board.wallFoe;
     if (spot.hidden || !duel.players[side].borrowWall) return null;
-    const toward = side === viewer ? -1 : 1;
     const first = (duel.players[side].mirror > 0 ? 1 : 0) + (duel.players[side].chaos ? 1 : 0) + gaiaWalls(side) + (duel.players[side].soulWall ? 1 : 0);
-    return { x: spot.x, y: spot.y + toward * first * (spot.height + WALL_GAP), w: spot.width, h: spot.height };
+    return { x: spot.x - first * (spot.width + WALL_GAP), y: spot.y, w: spot.width, h: spot.height };
   };
   /** Bào mòn sinh mệnh (chủ game 14/12): lá án ngữ ở ô thành, sau Gương phòng hộ, Vùng hỗn mang, Giải thoát linh hồn; số đếm ở ô cam. */
   const witherSlot = (side: Side) => {
     const spot = side === viewer ? board.wall : board.wallFoe;
     const count = duel.players[side].wither;
     if (spot.hidden || count == null) return null;
-    const toward = side === viewer ? -1 : 1;
     const first = (duel.players[side].mirror > 0 ? 1 : 0) + (duel.players[side].chaos ? 1 : 0) + gaiaWalls(side) + (duel.players[side].soulWall ? 1 : 0) + (duel.players[side].borrowWall ? 1 : 0);
-    return { count, x: spot.x, y: spot.y + toward * first * (spot.height + WALL_GAP), w: spot.width, h: spot.height };
+    return { count, x: spot.x - first * (spot.width + WALL_GAP), y: spot.y, w: spot.width, h: spot.height };
   };
   /** Gương của các linh hồn án ngữ (chủ game 19/12): lá nằm ô thành, sau Bào mòn sinh mệnh. */
   const soulMirrorSlot = (side: Side) => {
     const spot = side === viewer ? board.wall : board.wallFoe;
     if (spot.hidden || !duel.players[side].soulMirror) return null;
-    const toward = side === viewer ? -1 : 1;
     const first = (duel.players[side].mirror > 0 ? 1 : 0) + (duel.players[side].chaos ? 1 : 0) + gaiaWalls(side) + (duel.players[side].soulWall ? 1 : 0) + (duel.players[side].borrowWall ? 1 : 0) + (duel.players[side].wither != null ? 1 : 0);
-    return { x: spot.x, y: spot.y + toward * first * (spot.height + WALL_GAP), w: spot.width, h: spot.height };
+    return { x: spot.x - first * (spot.width + WALL_GAP), y: spot.y, w: spot.width, h: spot.height };
   };
   /**
    * Dấu ấn Điểu long nhỏ (chủ game 29/11): chiếm một ô tường thành (sau Gương phòng hộ nếu có), không vẽ lá: mỗi loại ấn là
@@ -7036,9 +7032,8 @@ function PlayPage() {
     const held = sigilHold?.side === side ? sigilHold : null;
     const total = held ? held.count : duel.players[side].sigils ?? 0;
     if (total <= 0) return [];
-    const toward = side === viewer ? -1 : 1;
     const first = (duel.players[side].mirror > 0 ? 1 : 0) + (duel.players[side].chaos ? 1 : 0) + gaiaWalls(side) + (duel.players[side].soulWall ? 1 : 0) + (duel.players[side].borrowWall ? 1 : 0) + (duel.players[side].wither != null ? 1 : 0) + (duel.players[side].soulMirror ? 1 : 0);
-    return [{ key: 0, icons: [{ id: "dieu-long", count: total, fire: Boolean(held) }], x: spot.x, y: spot.y + toward * first * (spot.height + WALL_GAP), w: spot.width, h: spot.height }];
+    return [{ key: 0, icons: [{ id: "dieu-long", count: total, fire: Boolean(held) }], x: spot.x - first * (spot.width + WALL_GAP), y: spot.y, w: spot.width, h: spot.height }];
   };
   // Bàn cắt giữa sân thì không còn chỗ cho bảng thông báo: chỉ hiện khi bấm một chấm lịch sử (chủ game 28/10).
   const compact = cut.to - cut.from > 1;

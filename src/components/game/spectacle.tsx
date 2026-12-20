@@ -1326,10 +1326,16 @@ function OrbFly({ x, y, x2, y2, ms, onDone }: { x: number; y: number; x2: number
 /** Chủ game 11/12: Quả cầu bóng tối. Ba đoạn từ một video Grok: nén ma lực ở lá phù thuỷ, quả cầu nhỏ bay nhanh, nổ ở mục tiêu (cỡ vụ nổ lửa cũ). */
 export function OrbBlast() {
   const [clips, setClips] = useState<{ id: number; phase: "charge" | "fly" | "boom"; x: number; y: number; x2: number; y2: number; ms: number }[]>([]);
+  const lastOrb = useRef<{ key: string; at: number }>({ key: "", at: 0 });
   useEffect(() => {
     const stop = subscribeFx((event) => {
       if (event.t !== "orb") return;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      // Cùng pha, cùng toạ độ phát lại trong 350 ms là phát đôi: bỏ (không cho một quả cầu chạy 2 lần chồng nhau).
+      const key = `${event.phase}:${event.x.toFixed(1)}:${event.y.toFixed(1)}:${(event.x2 ?? 0).toFixed(1)}:${(event.y2 ?? 0).toFixed(1)}`;
+      const now = Date.now();
+      if (lastOrb.current.key === key && now - lastOrb.current.at < 350) return;
+      lastOrb.current = { key, at: now };
       const id = Date.now() + Math.random();
       setClips((list) => [...list.slice(-6), { id, phase: event.phase, x: event.x, y: event.y, x2: event.x2 ?? event.x, y2: event.y2 ?? event.y, ms: event.ms ?? 300 }]);
       if (event.phase === "charge") playCue("orbCharge");
