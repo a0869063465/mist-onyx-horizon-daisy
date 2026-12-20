@@ -1,6 +1,6 @@
 import { artSrc, monsterCard, MONSTERS, spellCard, spellSrc, SPELLS } from "./catalog.ts";
 import { ENV_BOARDS, BOARD_ARTS, bottomArt, topArt } from "./env-boards.ts";
-import { FIRST_TRACK, MATCH_TRACKS } from "./music.ts";
+import { FIRST_TRACK } from "./music.ts";
 import { soundJobs } from "./sfx.ts";
 import type { Duel } from "./duel.ts";
 
@@ -205,7 +205,11 @@ export function gameJobs(): Job[] {
     ...[...new Set([...CORE_PICTURES, ...boards])].map((src) => () => picture(src)),
     ...FX_VIDEOS.map((src) => alphaSrc(src)).filter((src) => !(flatFx() && src.includes("box-open"))).map((src) => () => clip(src)),
     ...soundJobs(),
-    () => clip(FIRST_TRACK),
+    // Bài mở đầu tải ngầm, không chặn màn loading (20/12): trên mạng chậm 3,7 MB làm vào game chậm cả chục giây.
+    () => {
+      void clip(FIRST_TRACK);
+      return Promise.resolve();
+    },
     // Tranh mọi lá (chủ game 19/12) KHÔNG còn chặn màn loading (20/12: ~300 tranh làm vào game rất chậm trên 4G): chỉ hẹn tải nền.
     () => {
       warmAllArtLater();
@@ -233,7 +237,8 @@ export function matchJobs(duel: Duel): Job[] {
   }
   // The champions of the VS screen: a cover can be a form the deck makes, not a card in it.
   for (const face of duel.faces ?? []) if (face.cover && monsterCard(face.cover)) srcs.add(artSrc(face.cover));
-  return [...[...srcs].filter(Boolean).map((src) => () => picture(src)), ...MATCH_TRACKS.map((src) => () => clip(src))];
+  // Nhạc trận không tải cả file ở màn loading nữa (20/12, mạng chậm): phát dần (stream), bài kế tải khi bài này qua 60%.
+  return [...srcs].filter(Boolean).map((src) => () => picture(src));
 }
 
 /** Runs every job, a few at a time; progress counts finished jobs, failed ones included, so it always reaches 100%. */

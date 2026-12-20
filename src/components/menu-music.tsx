@@ -34,11 +34,20 @@ export function MenuMusic() {
     const load = (src: string) => {
       track.current = src;
       audio.src = fxUrl(src);
-      // Fetch the other tracks whole in the background, so the next one starts at once too.
-      for (const other of [...TRACKS, ...MATCH_TRACKS]) if (other !== src) void musicJob(other);
     };
+    // Chủ game 20/12 (mạng 1,25 Mb/s vào game rất chậm): KHÔNG tải cả 8 bài (~29 MB) lúc mở game nữa. Chỉ khi bài đang
+    // phát qua 60% mới chọn sẵn bài kế và tải đúng bài đó, để chuyển bài vẫn không phải chờ mạng.
+    let upcoming = "";
+    const prefetch = () => {
+      if (upcoming || !audio.duration || audio.currentTime / audio.duration < 0.6) return;
+      upcoming = pick(list());
+      void musicJob(upcoming);
+    };
+    audio.addEventListener("timeupdate", prefetch);
     const next = () => {
-      load(pick(list()));
+      const chosen = upcoming && list().includes(upcoming) ? upcoming : pick(list());
+      upcoming = "";
+      load(chosen);
       audio.volume = level(matchRef.current);
       if (audio.volume > 0) void audio.play().catch(() => undefined);
     };
@@ -65,6 +74,7 @@ export function MenuMusic() {
       window.removeEventListener("pointerdown", start);
       window.removeEventListener(MUSIC_EVENT, follow);
       audio.removeEventListener("ended", next);
+      audio.removeEventListener("timeupdate", prefetch);
       audio.pause();
       player.current = null;
     };
