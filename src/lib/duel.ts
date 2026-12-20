@@ -2035,7 +2035,7 @@ function patch(state: Duel, side: Side, rawPlayer: Player): Duel {
   ];
   const spent = [...(player.spent ?? prev.spent ?? []), ...gone];
   const players = [...state.players] as [Player, Player];
-  players[side] = trimGate(trimShown(tidyHats({ ...player, spent }, prev)));
+  players[side] = fuseWake(trimGate(trimShown(tidyHats({ ...player, spent }, prev))));
   for (const row of mind.away) players[row.from] = { ...players[row.from], spent: [...(players[row.from].spent ?? []), row.id] };
   const drops = soulWallOn(players) ? [...mind.keep.filter((id) => Boolean(monsterCard(id))).map((id) => ({ side, id })), ...mind.away.map((row) => ({ side: row.from, id: row.id }))] : [];
   let born = state.born;
@@ -6232,6 +6232,23 @@ const FUSE_REST = 2;
  */
 function fuseShort(born: FieldMon, have: number, stars: number): FieldMon {
   return have < starNeed(stars) ? { ...born, dim: true, fuseRest: FUSE_REST } : born;
+}
+
+/** Đang chạy thử với sao mượn/tạm (skill nổ ngược mang sao chủ quái sang, phép miễn phí bơm mana rồi trả sao cũ): không mở khoá. */
+let fuseWakeOff = 0;
+
+/**
+ * Quái dung hợp đang khoá vì thiếu sao (`fuseRest`) mở NGAY khi sao người chơi giữ nó đủ mốc `starNeed` (chủ game 20/12):
+ * sao tăng giữa lượt (trả mana, thu mana vào mộ mana, ...) hay đầu lượt đều mở, không đợi đủ vòng khoá. Gọi trong `patch`
+ * nên mọi chỗ đổi sao đều qua đây. Mở thì bỏ luôn trạng thái xám do khoá (`dim`), quái hành động được ngay.
+ */
+function fuseWake(player: Player): Player {
+  if (fuseWakeOff > 0 || riteRunning) return player;
+  if (!player.field.some((mon) => mon?.fuseRest != null && player.stars >= starNeed(liveStars(mon)))) return player;
+  const field = player.field.map((mon) =>
+    mon && mon.fuseRest != null && player.stars >= starNeed(liveStars(mon)) ? { ...mon, fuseRest: undefined, dim: false } : mon,
+  ) as Player["field"];
+  return { ...player, field };
 }
 
 /** Hết một vòng (`finishRound`): trừ 1 vòng khoá; về 0 mà vòng mới thuộc chủ quái thì mở, không thì giữ khoá. */
@@ -11375,9 +11392,16 @@ function mirrorSkill(clear: Duel, caster: FieldMon, home: Side, pending: { targe
   // Thiếu mana thì bù tạm để skill vẫn nổ ngược; xong trừ lại (không xuống dưới 0).
   const lend = Math.max(0, (pending.toll ?? 0) - mine.orb);
   let mirror = patch(clear, home, { ...mine, field: mine.field.map((mon) => (mon?.uid === caster.uid ? { ...mon, abroad: away } : mon)) as Player["field"] });
-  mirror = patch(mirror, away, { ...theirs, orb: mine.orb + lend, flask: mine.flask, starGems: mine.starGems, stars: mine.stars });
-  mirror = { ...mirror, turn: away };
-  let out = withPrepaid(mirror, away, pending.paid, (from) => useSkill(from, caster.uid, target, pending.index, true, pending.extra ?? null, true));
+  let out: Duel;
+  // Phe bên kia tạm mang sao của chủ quái: không để sao mượn mở khoá quái dung hợp của phe đó.
+  fuseWakeOff += 1;
+  try {
+    mirror = patch(mirror, away, { ...theirs, orb: mine.orb + lend, flask: mine.flask, starGems: mine.starGems, stars: mine.stars });
+    mirror = { ...mirror, turn: away };
+    out = withPrepaid(mirror, away, pending.paid, (from) => useSkill(from, caster.uid, target, pending.index, true, pending.extra ?? null, true));
+  } finally {
+    fuseWakeOff -= 1;
+  }
   if (out.reel?.kind === "gun" && out.reel.phase === "spin" && !mirror.reel) out = settleReel(out);
   const spent = out.players[away];
   const back = (field: Player["field"]) => field.map((mon) => (mon?.uid === caster.uid ? { ...mon, abroad: undefined, dim: true } : mon)) as Player["field"];
@@ -25845,8 +25869,16 @@ function castTwin(state: Duel, side: Side, handIndex: number, replay: boolean): 
 /** Chạy `run` với mana bơm tạm; phần mana bị trừ trả lại hết (mana mộ cũng không tăng). `refused` = chỉ là lời từ chối. */
 function twinFreeRun(state: Duel, side: Side, run: (from: Duel) => Duel): { next: Duel; refused: boolean } {
   const you = state.players[side];
-  const boosted = patch(state, side, { ...you, orb: you.orb + TWIN_BOOST, flask: you.flask + 2 });
-  const next = run(boosted);
+  let boosted: Duel;
+  let next: Duel;
+  // Mana bơm tạm trả lại hết (sao về như cũ): sao tạm tăng trong lúc chạy không mở khoá quái dung hợp.
+  fuseWakeOff += 1;
+  try {
+    boosted = patch(state, side, { ...you, orb: you.orb + TWIN_BOOST, flask: you.flask + 2 });
+    next = run(boosted);
+  } finally {
+    fuseWakeOff -= 1;
+  }
   if (next === boosted || onlyNoted(boosted, next)) return { next, refused: true };
   const now = next.players[side];
   const orb = now.orb - TWIN_BOOST;

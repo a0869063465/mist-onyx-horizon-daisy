@@ -231,6 +231,48 @@ test("Gc8: sao Max (7) đủ cho quái dung hợp 8 sao (công thức tạm Osir
   }
 });
 
+// Chủ game 20/12: quái dung hợp đang khoá vì thiếu sao mở NGAY khi sao người chơi tăng đủ giữa lượt (không đợi đủ vòng khoá).
+const lockedValk = () => mon("v", VALK, { fuseRest: 2, dim: true });
+
+test("20/12: Valkyrion khoá ở 6 sao, triệu hồi trả mana làm sao lên Max thì mở ngay trong lượt", () => {
+  const s = withGems(board([[0, lockedValk()]], { stars: 6, reserve: [pile(GAZ)] }), 3);
+  const n = D.summon(s, 0, 1);
+  assert.equal(n.players[0].stars, 7, "trả mana lên sao Max");
+  const v = valkOf(n);
+  assert.ok(v, n.live);
+  assert.equal(v.fuseRest, undefined, "hết khoá dung hợp");
+  assert.equal(v.dim, false, "hết xám, hành động được");
+});
+
+test("20/12: sao chưa đủ sau khi trả mana thì Valkyrion vẫn khoá", () => {
+  const s = withGems(board([[0, lockedValk()]], { stars: 6, reserve: [pile(GAZ)] }), 0);
+  const n = D.summon(s, 0, 1);
+  assert.equal(n.players[0].stars, 6);
+  const v = valkOf(n);
+  assert.equal(v.fuseRest, 2);
+  assert.equal(v.dim, true);
+});
+
+test("20/12: áp mọi quái dung hợp (Chimera 4 sao khoá ở 3 sao, sao lên 4 thì mở)", () => {
+  const s = withGems(board([[0, mon("c", CHIM, { fuseRest: 1, dim: true })]], { stars: 3, reserve: [pile(GAZ)] }), 3);
+  const n = D.summon(s, 0, 1);
+  assert.equal(n.players[0].stars, 4);
+  const c = n.players[0].field.find((m) => m?.cardId === CHIM);
+  assert.equal(c.fuseRest, undefined);
+  assert.equal(c.dim, false);
+});
+
+test("20/12: quái dung hợp khoá của đối thủ không mở theo sao của mình", () => {
+  const s0 = withGems(board([], { stars: 6, reserve: [pile(GAZ)] }), 3);
+  const foeField = s0.players[1].field.map((m, i) => (i === 0 ? lockedValk() : m));
+  const s = { ...s0, players: s0.players.map((p, i) => (i === 1 ? { ...p, field: foeField } : p)) };
+  const n = D.summon(s, 0, 1);
+  assert.equal(n.players[0].stars, 7);
+  const v = n.players[1].field[0];
+  assert.equal(v.fuseRest, 2);
+  assert.equal(v.dim, true);
+});
+
 await server.close();
 console.log(failed ? `${failed} bài hỏng` : "Tất cả bài đạt");
 process.exit(failed ? 1 : 0);
