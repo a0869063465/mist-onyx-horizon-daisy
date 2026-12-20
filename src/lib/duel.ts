@@ -1620,6 +1620,7 @@ function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
   after = settleValk(before, after);
   after = settleOsiris(settleThunder(before, after, event));
   after = settleGemNag(after);
+  after = settleFuseWake(after);
   // Gương của các linh hồn: tính sau mọi bước trên để quái vào mộ trong các bước đó cũng tính ngay trong việc này.
   after = settleSoulMirror(before, after);
   // Nội tại kích hoạt trong các bước settle* ở trên (Long thần hoàn đủ 3 sao…) cũng loé ngay trong việc này.
@@ -6249,6 +6250,17 @@ function fuseWake(player: Player): Player {
     mon && mon.fuseRest != null && player.stars >= starNeed(liveStars(mon)) ? { ...mon, fuseRest: undefined, dim: false } : mon,
   ) as Player["field"];
   return { ...player, field };
+}
+
+/** Lưới an toàn sau mỗi việc: sao đã đổi ngoài `patch` (vd dựng thế cờ thẳng) vẫn mở khoá quái dung hợp đủ sao. */
+function settleFuseWake(state: Duel): Duel {
+  let next = state;
+  for (const side of [0, 1] as const) {
+    const player = next.players[side];
+    const woke = fuseWake(player);
+    if (woke !== player) next = patch(next, side, woke);
+  }
+  return next;
 }
 
 /** Hết một vòng (`finishRound`): trừ 1 vòng khoá; về 0 mà vòng mới thuộc chủ quái thì mở, không thì giữ khoá. */
