@@ -1,5 +1,5 @@
-import { castName, confirmStage, lurking, passResponse, pickCounter, pullReel, pullWheel, settleReel, settleWheel, withSeed, type Duel, type FieldMon, type Side } from "@/lib/duel";
-import { monsterCard, spellCard } from "@/lib/catalog";
+import { castName, confirmStage, lurking, passResponse, pickCounter, pullReel, pullWheel, settleReel, settleWheel, visibleStats, watchSwords, withSeed, type Duel, type FieldMon, type Side } from "@/lib/duel";
+import { isStill, monsterCard, spellCard } from "@/lib/catalog";
 import { SEA_KINDS } from "@/lib/env-kinds";
 
 /**
@@ -317,4 +317,203 @@ export function foreRun(state: Duel, kind: "act" | "answer" | "pass", viewer: Si
   }
   const final = steps.length ? steps[steps.length - 1]! : start;
   return { steps, final, lines: final.log.slice(baseLog), rolls, stop };
+}
+
+/**
+ * Báo trước kết quả hàng chờ (Gc6, chủ game 19/12; thay con mắt xem trước): lúc một đòn đánh tay, skill hay phép đã vào
+ * hàng chờ, giao diện hiện sẵn kết quả trên từng mục tiêu ngay khi flow chạy, không đợi OK. Hàng chờ chạy trên BẢN SAO
+ * như không ai phản ứng thêm (`settle`, cả vòng quay/Cò quay), với nhiều mầm quay; mục tiêu nào kết quả khác nhau giữa
+ * các mầm là ngẫu nhiên (`sure` false), không hiện số. Quái ẩn của đối thủ (úp, trong mũ, Biển sâu) không lộ gì
+ * (`hidden`). Không đổi `state`.
+ */
+export type ForecastStatus =
+  | "stun" | "chain" | "gag" | "bleed" | "vulnerable" | "curse" | "poison" | "erode" | "blaze" | "scent" | "haunt" | "dusk"
+  | "nullMdef" | "wet" | "hex" | "stone" | "noBlock" | "disarm" | "reft" | "seized" | "aged" | "thunder" | "glass" | "blockLock" | "rune";
+
+/** Khống chế và bất lợi trên quái, theo đúng khoá trong `FieldMon` (0 = không có; số lớn hơn = nặng/lâu hơn). */
+const STATUS_READ: Array<[ForecastStatus, (mon: FieldMon) => number]> = [
+  ["stun", (mon) => mon.stun],
+  ["chain", (mon) => mon.chain ?? 0],
+  ["gag", (mon) => mon.gag ?? 0],
+  ["bleed", (mon) => mon.bleed],
+  ["vulnerable", (mon) => mon.vulnerable],
+  ["curse", (mon) => (mon.curse ? 1 : 0)],
+  ["poison", (mon) => mon.poison?.stacks ?? 0],
+  ["erode", (mon) => (mon.erode ? (mon.erode.layers?.length ?? 1) : 0)],
+  ["blaze", (mon) => (mon.blaze ? 1 : 0)],
+  ["scent", (mon) => (mon.scent ? 1 : 0)],
+  ["haunt", (mon) => (mon.haunt ? 1 : 0)],
+  ["dusk", (mon) => (mon.dusk ? 1 : 0)],
+  ["nullMdef", (mon) => mon.nullMdef ?? 0],
+  ["wet", (mon) => (mon.wet && mon.wet < 90 ? mon.wet : 0)],
+  ["hex", (mon) => mon.hex?.left ?? 0],
+  ["stone", (mon) => (mon.stone ? 1 : 0)],
+  ["noBlock", (mon) => (mon.noBlock && !isStill(mon.cardId) ? 1 : 0)],
+  ["disarm", (mon) => (mon.disarm ? 1 : 0)],
+  ["reft", (mon) => (mon.reft ? 1 : 0)],
+  ["seized", (mon) => (mon.seized ? 1 : 0)],
+  ["aged", (mon) => (mon.aged ? 1 : 0)],
+  ["thunder", (mon) => (mon.thunder !== undefined ? 1 : 0)],
+  ["glass", (mon) => (mon.glass ? 1 : 0)],
+  ["blockLock", (mon) => (mon.blockLock ? 1 : 0)],
+  ["rune", (mon) => (mon.rune ? 1 : 0)],
+];
+
+export type Forecast = {
+  /** uid của quái, hoặc "face:N" cho người chơi N. */
+  key: string;
+  kind: "mon" | "face";
+  /** Bên sở hữu lúc trước hàng chờ. */
+  side: Side;
+  /** false: kết quả tuỳ lần quay (ngẫu nhiên), mọi số dưới đây là null. */
+  sure: boolean;
+  /** Quái ẩn của đối thủ: không lộ gì, mọi số dưới đây là null. */
+  hidden: boolean;
+  hpBefore: number | null;
+  hpAfter: number | null;
+  /** Bị hạ (máu về 0, kể cả quái token và quái làm vật hiến tế/đạn Pháo kích). Người chơi: máu về 0. */
+  dies: boolean | null;
+  /** Rời sân mà không chết: về tay (`hand`) hoặc về bộ bài (`deck`). */
+  gone: "hand" | "deck" | null;
+  /** Quái đang làm vật hiến tế cho hành động trong hàng chờ (đạn Pháo kích). */
+  sacrifice: boolean;
+  /** Chỉ số nhìn thấy sau hàng chờ (như `visibleStats`) và độ chênh so với trước; null với người chơi hoặc quái đã rời sân. */
+  atkAfter: number | null;
+  defAfter: number | null;
+  mdefAfter: number | null;
+  atkDelta: number;
+  defDelta: number;
+  mdefDelta: number;
+  /** Công dùng trong đòn khi quái được cộng công chỉ cho đòn đó (Rút kiếm, Kiếm sĩ), và phần cộng; null nếu không có. */
+  atkBlow: number | null;
+  atkBlowDelta: number;
+  /** Khống chế/bất lợi mới gắn (hoặc nặng thêm) và bị gỡ. */
+  statuses: ForecastStatus[];
+  cleared: ForecastStatus[];
+};
+
+const FORECAST_SEEDS = [11, 23, 37, 53, 71, 97];
+
+/** Chạy hết hàng chờ trên bản sao với một mầm, như không ai phản ứng thêm; trả trận cuối và các lần Rút kiếm. */
+function runOut(state: Duel, seed: number): { end: Duel; swords: Map<string, number> } {
+  const { value, swords } = watchSwords(() => {
+    let s = state.hold?.stage ? confirmStage(state, seed) : state;
+    for (let i = 0; i < FORE_STEPS && s.winner === null; i += 1) {
+      const next = foreStep(s, ((seed * 7919 + i * 104729) % 2147483646) + 1);
+      if (stuck(s, next)) break;
+      s = next;
+    }
+    return s;
+  });
+  const most = new Map<string, number>();
+  for (const sword of swords) most.set(sword.uid, Math.max(most.get(sword.uid) ?? 0, sword.atk));
+  return { end: value, swords: most };
+}
+
+function reserveCount(state: Duel, side: Side, cardId: string): number {
+  return state.players[side].reserve.filter((pile) => pile.id === cardId).length;
+}
+
+/** Kết quả của một mục tiêu trong một lần chạy (đủ số, chưa che). */
+function judge(before: Duel, after: Duel, swords: Map<string, number>, key: string): Forecast | null {
+  if (key.startsWith("face:")) {
+    const side = Number(key.slice(5)) as Side;
+    const hpBefore = before.players[side].hp;
+    const hpAfter = after.players[side].hp;
+    if (hpBefore === hpAfter) return null;
+    return { key, kind: "face", side, sure: true, hidden: false, hpBefore, hpAfter: Math.max(0, hpAfter), dies: hpAfter <= 0, gone: null, sacrifice: false, atkAfter: null, defAfter: null, mdefAfter: null, atkDelta: 0, defDelta: 0, mdefDelta: 0, atkBlow: null, atkBlowDelta: 0, statuses: [], cleared: [] };
+  }
+  const side = sideOfUid(before, key);
+  const mon = findMon(before, key);
+  if (side === null || !mon) return null;
+  const was = visibleStats(mon, before.players[side].field);
+  const nowSide = sideOfUid(after, key);
+  const now = findMon(after, key);
+  const blow = swords.get(key) ?? 0;
+  const base = { key, kind: "mon" as const, side, sure: true, hidden: false, hpBefore: mon.hp, sacrifice: Boolean(mon.shell), atkBlow: blow > 0 ? was.atk + blow : null, atkBlowDelta: blow };
+  if (!now || nowSide === null || now.hp <= 0) {
+    const home = !now && reserveCount(after, side, mon.cardId) > reserveCount(before, side, mon.cardId);
+    const deck = !now && !home && after.players[side].monsterDeck.length > before.players[side].monsterDeck.length;
+    const gone = home ? ("hand" as const) : deck ? ("deck" as const) : null;
+    return { ...base, hpAfter: gone ? null : 0, dies: !gone, gone, atkAfter: null, defAfter: null, mdefAfter: null, atkDelta: 0, defDelta: 0, mdefDelta: 0, statuses: [], cleared: [] };
+  }
+  const is = visibleStats(now, after.players[nowSide].field);
+  const statuses: ForecastStatus[] = [];
+  const cleared: ForecastStatus[] = [];
+  for (const [name, read] of STATUS_READ) {
+    const a = read(mon);
+    const b = read(now);
+    if (b > a) statuses.push(name);
+    else if (a > 0 && b === 0) cleared.push(name);
+  }
+  const changed = now.hp !== mon.hp || is.atk !== was.atk || is.def !== was.def || is.mdef !== was.mdef || statuses.length > 0 || cleared.length > 0 || blow > 0;
+  if (!changed) return null;
+  return { ...base, hpAfter: now.hp, dies: false, gone: null, atkAfter: is.atk, defAfter: is.def, mdefAfter: is.mdef, atkDelta: is.atk - was.atk, defDelta: is.def - was.def, mdefDelta: is.mdef - was.mdef, statuses, cleared };
+}
+
+/** Che một kết quả: không chắc (ngẫu nhiên) hoặc quái ẩn của đối thủ. */
+function blank(item: Forecast, why: "sure" | "hidden"): Forecast {
+  return {
+    ...item,
+    sure: why === "sure" ? false : item.sure,
+    hidden: why === "hidden",
+    hpBefore: why === "hidden" ? null : item.hpBefore,
+    hpAfter: null,
+    dies: null,
+    gone: null,
+    sacrifice: why === "hidden" ? false : item.sacrifice,
+    atkAfter: null,
+    defAfter: null,
+    mdefAfter: null,
+    atkDelta: 0,
+    defDelta: 0,
+    mdefDelta: 0,
+    atkBlow: null,
+    atkBlowDelta: 0,
+    statuses: [],
+    cleared: [],
+  };
+}
+
+/** Hàng chờ đang có hành động chờ giải quyết mà `viewer` được thấy (hành động còn chờ xác nhận của đối thủ thì chưa thấy). */
+function queueShown(state: Duel, viewer: Side): boolean {
+  if (state.winner !== null) return false;
+  if (state.step === "respond" && state.hold && state.pending) return !state.hold.stage || state.turn === viewer;
+  return Boolean(state.counterAsk || state.wheel || state.reel);
+}
+
+/**
+ * Gc6: kết quả hàng chờ hiện tại trên mọi mục tiêu bị ảnh hưởng (quái theo uid, người chơi theo "face:N"), như người
+ * xem `viewer` được biết. Rỗng khi không có hàng chờ. Gọi lại mỗi khi trận đổi (nên nhớ theo `state`).
+ */
+export function queueForecast(state: Duel, viewer: Side): Map<string, Forecast> {
+  const out = new Map<string, Forecast>();
+  if (!queueShown(state, viewer)) return out;
+  const runs: Array<{ end: Duel; swords: Map<string, number> }> = [];
+  for (const seed of FORECAST_SEEDS) {
+    try {
+      runs.push(runOut(state, seed));
+    } catch {
+      // Một lần chạy lỗi: bỏ qua lần đó.
+    }
+  }
+  if (!runs.length) return out;
+  const keys: string[] = ["face:0", "face:1"];
+  for (const player of state.players) for (const mon of player.field) if (mon && mon.hp > 0) keys.push(mon.uid);
+  const foe = (1 - viewer) as Side;
+  for (const key of keys) {
+    const results = runs.map((run) => judge(state, run.end, run.swords, key));
+    const first = results.find((item): item is Forecast => item !== null);
+    if (!first) continue;
+    const same = results.every((item) => JSON.stringify(item) === JSON.stringify(first));
+    const mon = first.kind === "mon" ? findMon(state, key) : null;
+    // Quái của đối thủ đang ẩn, hoặc thành ẩn sau hàng chờ (ở lần chạy nào cũng vậy): không lộ.
+    const veiledAfter = runs.some((run) => {
+      const now = findMon(run.end, key);
+      return Boolean(now && sideOfUid(run.end, key) === foe && veiled(run.end, foe, now));
+    });
+    const hidden = Boolean(mon && first.side === foe && (veiled(state, foe, mon) || veiledAfter));
+    out.set(key, hidden ? blank(first, "hidden") : same ? first : blank(first, "sure"));
+  }
+  return out;
 }

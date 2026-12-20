@@ -10,6 +10,7 @@ const { createServer } = await import(pathToFileURL(require.resolve("vite")).hre
 const server = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "error" });
 const D = await server.ssrLoadModule("/src/lib/duel.ts");
 const C = await server.ssrLoadModule("/src/lib/catalog.ts");
+const FU = await server.ssrLoadModule("/src/lib/fusion.ts");
 
 const GAZ = "vua-huyen-thu-gazelle";
 const BER = "berfomet";
@@ -162,6 +163,72 @@ test("Chị em Harpie: 2 Harpie Lady trên sân tự chia 3 ô, tốn 1 mana", (
 test("Không phải lượt chính (đang đáp) thì không được", () => {
   const s = { ...board([[0, mon("g", GAZ)], [1, mon("b", BER)]]), step: "respond" };
   assert.ok(!done(s, D.fuseField(s, ["g", "b"], 0)));
+});
+
+// Gc8 (chủ game 19/12): sao người chơi >= sao quái dung hợp thì hành động ngay; sao Max (7) đủ cho cả quái 7 và 8 sao.
+const ALPHA = "chien-binh-nam-cham-alpha";
+const BETA = "chien-binh-nam-cham-beta";
+const GRAMMA = "chien-binh-nam-cham-gramma";
+const VALK = "chien-binh-nam-cham-valkyrion";
+const magnets = () => [[0, mon("a", ALPHA)], [1, mon("b", BETA)], [2, mon("g", GRAMMA)]];
+const valkOf = (s) => s.players[0].field.find((m) => m?.cardId === VALK) ?? null;
+const withGems = (s, starGems) => ({ ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, starGems } : p)) });
+
+test("Gc8: sao Max (7) dung hợp Valkyrion 7 sao trên sân thì hành động ngay (không khoá)", () => {
+  const s = board(magnets(), { stars: 7 });
+  const n = D.fuseField(s, ["a", "b", "g"], 0);
+  const v = valkOf(n);
+  assert.ok(v, n.live);
+  assert.equal(v.fuseRest, undefined, "không khoá dung hợp");
+  assert.equal(v.dim, false);
+});
+
+test("Gc8: 6 sao, mana dung hợp trên sân đẩy lên Max thì Valkyrion hành động ngay", () => {
+  const s = withGems(board(magnets(), { stars: 6 }), 3);
+  const n = D.fuseField(s, ["a", "b", "g"], 0);
+  assert.equal(n.players[0].stars, 7, "trả 1 mana lên sao Max");
+  const v = valkOf(n);
+  assert.ok(v, n.live);
+  assert.equal(v.fuseRest, undefined);
+  assert.equal(v.dim, false);
+});
+
+test("Gc8: 6 sao và mana dung hợp không đủ lên Max thì Valkyrion vẫn khoá như cũ", () => {
+  const s = withGems(board(magnets(), { stars: 6 }), 0);
+  const n = D.fuseField(s, ["a", "b", "g"], 0);
+  assert.equal(n.players[0].stars, 6);
+  const v = valkOf(n);
+  assert.ok(v, n.live);
+  assert.equal(v.fuseRest, 2);
+  assert.equal(v.dim, true);
+});
+
+test("Gc8: dung hợp từ tay (Valkyrion, 1 nguyên liệu trên tay) ở sao Max cũng hành động ngay", () => {
+  const s = board([[0, mon("a", ALPHA)], [1, mon("b", BETA)]], { stars: 7, reserve: [pile(GRAMMA)] });
+  const way = D.setFusionsFor(s, 0, 0).find((f) => f.result === VALK);
+  assert.ok(way, "có cách dung hợp từ tay");
+  const n = D.fuseSet(s, 0, VALK, 0);
+  const v = valkOf(n);
+  assert.ok(v, n.live);
+  assert.equal(v.fuseRest, undefined);
+  assert.equal(v.dim, false);
+});
+
+test("Gc8: sao Max (7) đủ cho quái dung hợp 8 sao (công thức tạm Osiris, chỉ trong bài thử)", () => {
+  const F = { id: "than-rong-bau-troi-osiris" };
+  assert.equal(C.monsterCard(F.id).stars, 8);
+  const WOLF = "soi-con";
+  const row = { result: F.id, materials: [WOLF, WOLF] };
+  FU.SET_FUSIONS.push(row);
+  try {
+    const s = board([[0, mon("e", WOLF)], [1, mon("r", WOLF)]], { stars: 7 });
+    const n = D.fuseField(s, ["e", "r"], 0);
+    const o = n.players[0].field.find((m) => m?.cardId === F.id) ?? null;
+    assert.ok(o, n.live);
+    assert.equal(o.fuseRest, undefined, "sao Max không khoá quái 8 sao");
+  } finally {
+    FU.SET_FUSIONS.splice(FU.SET_FUSIONS.indexOf(row), 1);
+  }
 });
 
 await server.close();
