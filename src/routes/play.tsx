@@ -11572,7 +11572,7 @@ function PlayPage() {
             <button
               key={key}
               type="button"
-              className={`env-card${key === "foe-env" && despellLit("env:card") ? " is-shell" : ""}`}
+              className={`env-card${envPause(key === "you-env" ? you : foe, "card") ? " is-paused" : ""}${key === "foe-env" && despellLit("env:card") ? " is-shell" : ""}`}
               style={{ left: `${spot.x}%`, top: `${spot.y}%`, width: `${spot.width}%`, height: `${spot.height}%` }}
               onClick={() => {
                 if (key === "foe-env" && despellTap("env:card")) return;
@@ -11581,10 +11581,7 @@ function PlayPage() {
             >
               <img src={spellSrc(id)} alt="" draggable={false} />
               <span style={{ fontSize: `calc(${spot.size} * var(--cqmin))` }}>{card.name}</span>
-              {envPause(key === "you-env" ? you : foe, "card") ? (
-                // Địa ngục lửa (chủ game 07/12) hoặc Phá giải phép thuật: môi trường bị vô hiệu/tạm dừng hiện icon + số lượt còn lại, như ô đếm trên quái.
-                <CountBadge icon="fire-ring" parts={[{ text: String(envPause(key === "you-env" ? you : foe, "card")), tone: "red" }]} style={{ left: "50%", top: "50%", fontSize: `calc(${spot.size} * 1.5 * var(--cqmin))` }} />
-              ) : null}
+              {envPause(key === "you-env" ? you : foe, "card") ? <EnvPauseChip turns={envPause(key === "you-env" ? you : foe, "card")} size={spot.size} /> : null}
               {id === GATE_CARD && (key === "you-env" ? you : foe).gate ? <b className="env-count" aria-label={tr("Số lần khoá còn lại")}>{(key === "you-env" ? you : foe).gate?.left}/{GATE_LOCKS}</b> : null}
             </button>
           );
@@ -11598,7 +11595,7 @@ function PlayPage() {
             <button
               key={`mag-${side}`}
               type="button"
-              className={`env-card is-magnet${ready ? " is-ready" : ""}${mine && combo.field ? " is-combo" : ""}${!mine && despellLit("env:magnet") ? " is-shell" : ""}`}
+              className={`env-card is-magnet${envPause(owner, "magnet") ? " is-paused" : ""}${ready ? " is-ready" : ""}${mine && combo.field ? " is-combo" : ""}${!mine && despellLit("env:magnet") ? " is-shell" : ""}`}
               style={{ left: `${spot.x - spot.width * 1.06}%`, top: `${spot.y}%`, width: `${spot.width}%`, height: `${spot.height}%` }}
               onClick={() => {
                 if (!mine && despellTap("env:magnet")) return;
@@ -11611,7 +11608,7 @@ function PlayPage() {
             >
               <img src={artSrc(MAG_ALPHA)} alt="" draggable={false} />
               <span style={{ fontSize: `calc(${spot.size} * var(--cqmin))` }}>{MAGNET_FIELD_NAME}</span>
-              {envPause(owner, "magnet") ? <CountBadge icon="fire-ring" parts={[{ text: String(envPause(owner, "magnet")), tone: "red" }]} style={{ left: "50%", top: "50%", fontSize: `calc(${spot.size} * 1.5 * var(--cqmin))` }} /> : null}
+              {envPause(owner, "magnet") ? <EnvPauseChip turns={envPause(owner, "magnet")} size={spot.size} /> : null}
             </button>
           );
         })}
@@ -11682,7 +11679,7 @@ function PlayPage() {
             <button
               key={`chaos-${side}`}
               type="button"
-              className={`wall-card is-chaos${zone.cue && side === viewer ? " is-cue" : ""}${side === otherSide && despellLit("env:chaos") ? " is-shell" : ""}`}
+              className={`wall-card is-chaos${envPause(duel.players[side], "chaos") ? " is-paused" : ""}${zone.cue && side === viewer ? " is-cue" : ""}${side === otherSide && despellLit("env:chaos") ? " is-shell" : ""}`}
               style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.w}%`, height: `${zone.h}%` }}
               onClick={() => {
                 if (side === otherSide && despellTap("env:chaos")) return;
@@ -11693,7 +11690,7 @@ function PlayPage() {
             >
               <img src="/ui/fuse-swirl.webp" alt="" draggable={false} />
               <b className={zone.left === 1 ? "is-last" : ""}>{zone.left}</b>
-              {envPause(duel.players[side], "chaos") ? <CountBadge icon="fire-ring" parts={[{ text: String(envPause(duel.players[side], "chaos")), tone: "red" }]} style={{ left: "50%", top: "50%", fontSize: `calc(${(side === viewer ? board.wall : board.wallFoe).size} * 1.5 * var(--cqmin))` }} /> : null}
+              {envPause(duel.players[side], "chaos") ? <EnvPauseChip turns={envPause(duel.players[side], "chaos")} size={(side === viewer ? board.wall : board.wallFoe).size} /> : null}
             </button>,
           ] : [];
         })}
@@ -15223,6 +15220,16 @@ function SnapTop({ keyName }: { keyName: string }) {
 }
 
 /** Mô tả tóm tắt khi bấm icon bất lợi trên lá (Claude viết theo chữ lá/skill có sẵn, chủ game duyệt 02/12). */
+/** Môi trường bị Phá giải phép thuật tạm dừng (chủ game 20/12): lá xám đi như quái dính bất lợi (CSS `.is-paused`), kèm icon phép Giải trừ của lá + số lượt còn lại cạnh icon; hết lượt thì `envPause` về 0 nên cả hai biến mất. */
+function EnvPauseChip({ turns, size }: { turns: number; size: number | string }) {
+  return (
+    <i className="env-pause" style={{ fontSize: `calc(${size} * 1.5 * var(--cqmin))` }} aria-label={`${tr("Tạm dừng")}: ${turns}`}>
+      <img src="/ui/skill/kind-cleanse.webp" alt="" draggable={false} />
+      <em>{turns}</em>
+    </i>
+  );
+}
+
 const DEBUFF_TIPS: Record<string, { name: string; text: string }> = {
   // Chữ Claude đề xuất, CHỜ chủ game duyệt (10/12).
   "mu-ma-phap": { name: "Mũ ảo thuật", text: "Quái này đang nằm trong mũ, không hành động được.\nBấm quái rồi chọn Nhảy ra để ra khỏi mũ." },
