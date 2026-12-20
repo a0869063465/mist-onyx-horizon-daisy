@@ -79,6 +79,7 @@ import { CardShatter, SHATTER_BURST, SHATTER_MS } from "@/components/game/card-s
 import { EquipShow, EQUIP_MS } from "@/components/game/equip-show";
 import { HandPeek, type PeekInfo } from "@/components/game/hand-peek";
 import { brainStep, runAct } from "@/lib/brain";
+import { setReportUi } from "@/lib/match-report";
 import { think } from "@/lib/brain-client";
 import { ownFace, roomFace } from "@/lib/match-faces";
 import {
@@ -3602,6 +3603,10 @@ function PlayPage() {
       };
     }
   }, [duel]);
+
+  useEffect(() => {
+    setReportUi({ busy, queue: Boolean(queue), ghost: Boolean(ghost), loaded: Boolean(loaded) });
+  }, [busy, queue, ghost, loaded]);
 
   useEffect(() => {
     if (!duel || ghost || busy || duel.winner !== null || duel.mode !== "ai" || duel.reel || duel.wheel || !loaded || tutorial || trial || queue) return;
