@@ -2193,7 +2193,7 @@ const ART_REV = "61";
 
 export function librarySrc(picture: string): string {
   if (picture.startsWith("spell:")) return `/art/spells/${picture.slice(6)}.webp?v=${ART_REV}`;
-  if (picture.startsWith("monster:")) return `/art/${picture.slice(8)}.jpg?v=${ART_REV}`;
+  if (picture.startsWith("monster:")) return `/art/${picture.slice(8)}.webp?v=${ART_REV}`;
   return "";
 }
 
@@ -2216,11 +2216,11 @@ export function artSrc(id: string, level = 1): string {
     const src = librarySrc(card.picture);
     if (src) return src;
   }
-  if (id === "mu") return `/art/mu.jpg?v=${ART_REV}`;
-  if (id === "te-giac-be-con" && level >= 3) return `/art/te-giac-3.jpg?v=${ART_REV}`;
-  if (id === "te-giac-be-con" && level === 2) return `/art/te-giac-2.jpg?v=${ART_REV}`;
-  if (!card?.art) return card ? "" : `/art/tho-den.jpg?v=${ART_REV}`;
-  const file = card.art.endsWith(".webp") ? card.art : `${card.art}.jpg`;
+  if (id === "mu") return `/art/mu.webp?v=${ART_REV}`;
+  if (id === "te-giac-be-con" && level >= 3) return `/art/te-giac-3.webp?v=${ART_REV}`;
+  if (id === "te-giac-be-con" && level === 2) return `/art/te-giac-2.webp?v=${ART_REV}`;
+  if (!card?.art) return card ? "" : `/art/tho-den.webp?v=${ART_REV}`;
+  const file = card.art.endsWith(".webp") ? card.art : `${card.art}.webp`;
   return `/art/${file}?v=${ART_REV}`;
 }
 

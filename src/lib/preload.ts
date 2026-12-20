@@ -1,4 +1,4 @@
-import { artSrc, monsterCard, spellCard, spellSrc } from "./catalog.ts";
+import { artSrc, monsterCard, MONSTERS, spellCard, spellSrc, SPELLS } from "./catalog.ts";
 import { ENV_BOARDS, BOARD_ARTS, bottomArt, topArt } from "./env-boards.ts";
 import { FIRST_TRACK, MATCH_TRACKS } from "./music.ts";
 import { soundJobs } from "./sfx.ts";
@@ -51,6 +51,16 @@ function picture(src: string): Promise<unknown> {
   img.src = src;
   pictures.set(src, img);
   return img.decode().catch(() => undefined);
+}
+
+/** Tải ảnh vào bộ nhớ đệm của trình duyệt, KHÔNG giải mã và không giữ lại (hàng trăm tranh lá giải mã hết sẽ ngốn RAM điện thoại). */
+function warm(src: string): Promise<unknown> {
+  if (!src) return Promise.resolve();
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = img.onerror = () => resolve(undefined);
+    img.src = src;
+  });
 }
 
 function clip(src: string): Promise<unknown> {
@@ -180,6 +190,8 @@ export function gameJobs(): Job[] {
     ...FX_VIDEOS.map((src) => alphaSrc(src)).filter((src) => !(flatFx() && src.includes("box-open"))).map((src) => () => clip(src)),
     ...soundJobs(),
     () => clip(FIRST_TRACK),
+    // Tranh mọi lá (chủ game 19/12): tải đủ ở màn loading để mở kho và bộ sưu tập không phải chờ ảnh.
+    ...[...new Set([...MONSTERS.map((card) => artSrc(card.id, 1)), ...SPELLS.map((card) => spellSrc(card.id))])].map((src) => () => warm(src)),
   ];
 }
 
