@@ -1,8 +1,8 @@
 import { EnvField, hasEnvField } from "@/components/game/env-field";
-import { initFrameLog } from "@/lib/frame-log";
+import { initFrameLog, profileRender } from "@/lib/frame-log";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { KeywordRow } from "@/components/game/keyword-row";
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { Fragment, Profiler, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { CardFace, cardText } from "@/components/game/card-face";
 import { CopyText } from "@/components/game/copy-text";
 import { plainCopy } from "@/lib/copy-mark";
@@ -10533,6 +10533,7 @@ function PlayPage() {
 
   return (
     <main className={`stage is-play${replay ? " is-replay" : ""}${countBlink ? " count-blink" : ""}`} data-cut={cut.top > 0 ? "" : undefined}>
+      <Profiler id="play" onRender={profileRender}>
       <GlyphDefs />
       <DrawFlights flights={flights} onDone={flightDone} />
       {burns.map((item) =>
@@ -14303,6 +14304,7 @@ function PlayPage() {
           </div>
         ) : null}
       </section>
+      </Profiler>
     </main>
   );
 }
