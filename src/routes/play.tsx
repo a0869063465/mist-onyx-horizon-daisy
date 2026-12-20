@@ -1,8 +1,8 @@
 import { EnvField, hasEnvField } from "@/components/game/env-field";
-import { initFrameLog } from "@/lib/frame-log";
+import { initFrameLog, profileRender } from "@/lib/frame-log";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { KeywordRow } from "@/components/game/keyword-row";
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { Fragment, Profiler, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { CardFace, cardText } from "@/components/game/card-face";
 import { CopyText } from "@/components/game/copy-text";
 import { plainCopy } from "@/lib/copy-mark";
@@ -79,6 +79,7 @@ import { CardShatter, SHATTER_BURST, SHATTER_MS } from "@/components/game/card-s
 import { EquipShow, EQUIP_MS } from "@/components/game/equip-show";
 import { HandPeek, type PeekInfo } from "@/components/game/hand-peek";
 import { brainStep, runAct } from "@/lib/brain";
+import { setReportUi } from "@/lib/match-report";
 import { think } from "@/lib/brain-client";
 import { ownFace, roomFace } from "@/lib/match-faces";
 import {
@@ -3606,6 +3607,10 @@ function PlayPage() {
       };
     }
   }, [duel]);
+
+  useEffect(() => {
+    setReportUi({ busy, queue: Boolean(queue), ghost: Boolean(ghost), loaded: Boolean(loaded) });
+  }, [busy, queue, ghost, loaded]);
 
   useEffect(() => {
     if (!duel || ghost || busy || duel.winner !== null || duel.mode !== "ai" || duel.reel || duel.wheel || !loaded || tutorial || trial || queue) return;
@@ -10538,6 +10543,7 @@ function PlayPage() {
 
   return (
     <main className={`stage is-play${replay ? " is-replay" : ""}${countBlink ? " count-blink" : ""}`} data-cut={cut.top > 0 ? "" : undefined}>
+      <Profiler id="play" onRender={profileRender}>
       <GlyphDefs />
       <DrawFlights flights={flights} onDone={flightDone} />
       {burns.map((item) =>
@@ -14308,6 +14314,7 @@ function PlayPage() {
           </div>
         ) : null}
       </section>
+      </Profiler>
     </main>
   );
 }

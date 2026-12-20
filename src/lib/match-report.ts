@@ -19,6 +19,23 @@ export function matchNoteCount(duel: Duel): number {
   return notesMid === (duel.mid ?? "") ? notes.length : 0;
 }
 
+// Cờ giao diện (busy, queue, ghost) do trang trận cập nhật, để bản chép ván cho biết vì sao máy đứng (báo lỗi nhỏ 19/12).
+let ui: Record<string, boolean> = {};
+export function setReportUi(next: Record<string, boolean>) {
+  ui = next;
+}
+
+const ASK_KEYS = ["wileAsk", "dragonAsk", "rescueAsk", "hauntAsk", "hexAsk", "tutorAsk", "linkAsk", "mageAsk", "tradeAsk", "fogAsk", "birdAsk", "rhinoAsk", "trimAsk", "magnetAsk", "borrowAsk", "counterAsk", "parley", "pending", "hold", "reel", "wheel", "upkeep"] as const;
+
+/** Tên các câu hỏi/trạng thái đang treo trong trận (để biết máy đứng chờ gì). */
+function waiting(duel: Duel): string[] {
+  const bag = duel as unknown as Record<string, unknown>;
+  return ASK_KEYS.filter((key) => {
+    const value = bag[key];
+    return Array.isArray(value) ? value.length > 0 : Boolean(value);
+  });
+}
+
 export function matchReport(duel: Duel): string {
   const sides = duel.players.map((player, side) => ({
     side,
@@ -40,6 +57,8 @@ export function matchReport(duel: Duel): string {
     turn: duel.turn,
     step: duel.step,
     clock: duel.clock ?? null,
+    waiting: waiting(duel),
+    ui,
     ua: typeof navigator === "undefined" ? "" : navigator.userAgent,
     at: new Date().toISOString(),
   };
