@@ -1260,6 +1260,8 @@ function attackLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x
   if (pending.kind === "face" && pending.skill) return null;
   const attacker = fieldMon(prev, pending.attacker);
   if (!attacker || attacker.horn || attacker.gaze || attacker.bolt || HELL_IDS.has(attacker.cardId) || seaVeiled(prev, viewer, attacker.uid)) return null;
+  // Bẫy thú (chủ game 20/12): kẻ đánh bị tiêu diệt trước khi ra đòn, đòn bị huỷ thì không chạy hiệu ứng đánh.
+  if (!fieldMon(next, attacker.uid) && String(next.live ?? "").includes("đòn bị huỷ")) return null;
   const seat = seatOf(prev, attacker.uid);
   if (!seat) return null;
   const foe = (1 - seat.side) as Side;
@@ -6359,13 +6361,28 @@ function PlayPage() {
   // Gc6 (chủ game 19/12): đòn đang ở hàng chờ thì hiện SẴN kết quả trên máu/chỉ số/bất lợi, không cần bấm OK (OK chỉ chốt
   // hàng chờ). Chỉ để vẽ, không đổi luật, không chặn bấm; hàng chờ xong thì duel đổi và bản này tự tắt.
   const foreMap = useMemo(() => {
-    if (!duel || ghost || duel.step !== "respond" || !duel.hold) return NO_FORE;
+    if (!duel || ghost) return NO_FORE;
     try {
-      return queueForecast(duel, viewerSide(duel, boardActor(duel), net?.seat ?? null));
+      const side = viewerSide(duel, boardActor(duel), net?.seat ?? null);
+      if (duel.step === "respond" && duel.hold) return queueForecast(duel, side);
+      // Dòng chảy đã lên mà chưa bấm OK (đòn đánh tay đang ngắm đủ mục tiêu): báo trước như đã tuyên bố đòn đó (chủ game 20/12).
+      if (queue || duel.step !== "main" || duel.turn !== side || duel.hold || aim?.kind !== "attack" || !aimLit) return NO_FORE;
+      const attacker = duel.players[side].field.find((unit) => unit?.uid === aim.uid);
+      if (!attacker || attacker.hornNew) return NO_FORE;
+      let declared: Duel;
+      if (aimLit === "face") declared = attackFace(duel, aim.uid);
+      else {
+        const [foeSide, slot] = aimLit.split("-").map(Number);
+        const target = duel.players[foeSide as Side]?.field[slot];
+        if (!target || foeSide === side) return NO_FORE;
+        declared = attackMonster(duel, aim.uid, target.uid);
+      }
+      if (declared === duel || declared.step !== "respond" || !declared.hold || declared.hold.stage) return NO_FORE;
+      return queueForecast(stageHold(declared), side);
     } catch {
       return NO_FORE;
     }
-  }, [duel, ghost, net?.seat]);
+  }, [duel, ghost, net?.seat, queue, aim, aimLit]);
 
   if (!duel) {
     return (

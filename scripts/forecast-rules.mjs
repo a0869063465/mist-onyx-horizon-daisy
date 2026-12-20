@@ -148,6 +148,15 @@ test("Quái úp của đối thủ: không lộ số", () => {
   assert.equal(foe.dies, null);
 });
 
+test("Đánh chớp nhoáng (hàng sau) vào quái: số đỏ có ngay lúc đòn vừa khai (giao diện dựng từ dòng chảy đang ngắm)", () => {
+  const s = board({ 3: ["khong-lo-mot-mat", { atk: 4 }] }, { 0: ["khong-lo-mot-mat", tough()] });
+  const declared = D.attackMonster(s, uid(s, 0, 3), uid(s, 1, 0));
+  assert.equal(declared.step, "respond");
+  const foe = P.queueForecast(D.stageHold(declared), 0).get(uid(s, 1, 0));
+  assert.ok(foe && foe.sure);
+  assert.ok(foe.hpAfter < 30);
+});
+
 test("Nhanh: một lần báo trước dưới 1 giây", () => {
   const s = board({ 0: ["khong-lo-mot-mat", { atk: 3 }] }, { 0: ["khong-lo-mot-mat", tough()] });
   const q = D.stageHold(D.attackMonster(s, uid(s, 0, 0), uid(s, 1, 0)));
