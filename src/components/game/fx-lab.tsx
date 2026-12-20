@@ -220,8 +220,8 @@ export function FxLab({ onBack }: { onBack: () => void }) {
           <>
             <div className="fx-stage" aria-hidden>
               <img className="fx-board" src="/board.png" alt="" />
-              <img className="fx-card is-you" src="/art/kiem-si.jpg" alt="" />
-              <img className="fx-card is-foe" src="/art/ac-ma.jpg" alt="" />
+              <img className="fx-card is-you" src="/art/kiem-si.webp" alt="" />
+              <img className="fx-card is-foe" src="/art/ac-ma.webp" alt="" />
               <ArenaFx />
             </div>
             <p className="tuner-note">Hệ</p>
@@ -305,8 +305,8 @@ export function FxLab({ onBack }: { onBack: () => void }) {
         </div>
         <div className="fx-stage" aria-hidden>
           <img className="fx-board" src="/board.png" alt="" />
-          <img className="fx-card is-you" src="/art/kiem-si.jpg" alt="" />
-          <img className="fx-card is-foe" src="/art/ac-ma.jpg" alt="" />
+          <img className="fx-card is-you" src="/art/kiem-si.webp" alt="" />
+          <img className="fx-card is-foe" src="/art/ac-ma.webp" alt="" />
           <Spectacle />
           <FireBurst />
           <BoltBurst />
