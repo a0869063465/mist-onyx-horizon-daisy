@@ -50,6 +50,13 @@ NOTICE_RULES.push(
   { text: "khiên phép", ink: "ward" },
   { text: "sát thương vật lý", ink: "phys" },
   { text: "sát thương chuẩn", ink: "tru" },
+  // Viết hoa chữ đầu dòng (dòng tóm tắt icon tự viết hoa chữ đầu mỗi dòng, chủ game 21/12: "Sát thương chuẩn" phải xám sáng).
+  { text: "Sát thương chuẩn", ink: "tru" },
+  { text: "Sát thương phép", ink: "skill" },
+  { text: "Sát thương kỹ năng", ink: "skill" },
+  { text: "Sát thương vật lý", ink: "phys" },
+  { text: "Giáp lá cà", ink: "atk" },
+  { text: "Tấn công", ink: "atk" },
   { text: "quái thú tấn công", ink: "atk" },
   { text: "giáp lá cà", ink: "atk" },
   { text: "va chạm", ink: "atk" },

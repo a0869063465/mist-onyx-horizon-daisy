@@ -4,6 +4,7 @@
 //   --lines   in từng dòng kèm tỉ lệ
 //   --low     chỉ in dòng có dưới 40% chữ có màu
 //   --sample N in N câu mẫu dạng [màu|chữ] để đọc bằng mắt
+//   --say "câu 1" "câu 2"  tô thử các câu tự gõ (đặt cuối dòng lệnh)
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import { readFileSync } from "node:fs";
@@ -20,7 +21,7 @@ const args = process.argv.slice(2);
 const flag = (name) => args.includes(name);
 const val = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : null);
 
-const paint = (line) => R.addRoleInk(S.addSheetInk(P.noticeParts(line)));
+const paint = (line) => R.addRoleInk(S.addSheetInk(P.noticeParts(line, false, true)));
 const letters = (s) => (s.match(/[\p{L}\d]/gu) ?? []).length;
 const stat = (line) => {
   const parts = paint(line);
@@ -45,7 +46,7 @@ for (const m of src.matchAll(/(["`])((?:\\.|(?!\1)[^\\\n])*?)\1/g)) {
   let text = m[2].replace(/\$\{[^}]*\}/g, "3");
   if (!/\s/.test(text) || !/[À-ỹ]/u.test(text) || text.length < 12) continue;
   if (/^(?:\/|@|[a-z-]+$)/.test(text)) continue;
-  level2.push({ id: "icon", row: text });
+  level2.push({ id: "icon", row: `${text.charAt(0).toUpperCase()}${text.slice(1)}` }); // `sentence()` của icon-briefs viết hoa chữ đầu dòng
 }
 
 function report(name, items) {
@@ -82,4 +83,6 @@ if (sample) {
   console.log("\n== MẪU");
   for (let i = 0; i < pool.length && i / step < sample; i += step) console.log(`${(stat(pool[i].row).ratio * 100).toFixed(0).padStart(3)}% ${show(stat(pool[i].row).parts)}`);
 }
+const say = args.indexOf("--say");
+if (say >= 0) for (const line of args.slice(say + 1)) console.log(show(paint(line)));
 await server.close();

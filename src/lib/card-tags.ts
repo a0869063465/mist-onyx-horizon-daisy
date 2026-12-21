@@ -128,7 +128,7 @@ TAGGED_SKILLS["Dực Thần Long Ra"] = {
     lines: ["Ta {act|hiến tế} thêm {mon|quái thú} để tăng cường chỉ số khi ở {place|trên sân}."],
   },
   "Hợp nhất sinh mệnh": {
-    lines: ["Xem {ally|người chơi} như 1 {act|vật tế}, một nửa {hp|máu} người chơi thành {sheet-atk|công}, và 1 nửa thành {hp|máu}."],
+    lines: ["Xem {ally|người chơi} như 1 {act|vật tế}, một nửa {hp|máu} người chơi thành {turn|công}, và 1 nửa thành {hp|máu}."],
     notes: ["Lưu ý: chỉ chừa lại {hp|1 điểm gốc}."],
   },
   "Phượng hoàng bất tử": {
@@ -269,6 +269,13 @@ Object.assign((TAGGED_SKILLS["Rùa máy bắn đá"] ??= {}), {
  * [lá, skill, đoạn cần bỏ khỏi chữ chính (cả dòng nếu bỏ hết), câu Lưu ý].
  */
 const TO_NOTES: Array<[string[], string, string, string]> = [
+  // Đợt 2 (chủ game 21/12): ngoặc đơn còn sót trong chữ chính mức 3 chuyển xuống Lưu ý, viết thành câu đủ.
+  [["Hắc ám kỵ sĩ Gaia"], "Hiến tế", " ({turn|tối đa 4 lá})", "Số lá đưa về {place|tay} {turn|tối đa 4 lá}."],
+  [["Máy quay thưởng"], "Số 7", " ({evo|Cường hoá}: nhận mọi {act|hiệu ứng} {evo|cường hoá}.)", "{evo|Cường hoá}: nhận mọi {act|hiệu ứng} {evo|cường hoá}."],
+  [["Máy quay thưởng"], "Kiếm", " ({evo|Cường hoá}: thêm {turn|2 công}.)", "{evo|Cường hoá}: thêm {turn|2 công}."],
+  [["Máy quay thưởng"], "Khiên", " ({evo|Cường hoá}: thêm {def|1 thủ} và {mdef|1 thủ phép}.)", "{evo|Cường hoá}: thêm {def|1 thủ} và {mdef|1 thủ phép}."],
+  [["Máy quay thưởng"], "Thập tự", " ({evo|Cường hoá}: thêm {hp|3 máu tối đa}.)", "{evo|Cường hoá}: thêm {hp|3 máu tối đa}."],
+  [["Máy quay thưởng"], "Số 6", " ({evo|Cường hoá}: {blood|tự huỷ}.)", "{evo|Cường hoá}: {blood|tự huỷ}."],
   [["Sangan"], "Gọi bầy", " (khác {mon|Sangan})", "Hai lá rút ra phải khác {mon|Sangan}."],
   [["Robot mini"], "Cứu bồ", " (không kể {mon|Robot mini})", "Khi đếm {ally|loại quái thú}, không tính {mon|Robot mini}."],
   [["Phù thuỷ thời gian"], "Lão hoá", " ({star2|1 đến 3 sao})", "{ally|Đồng minh} ở đây là quái thú {star2|1 đến 3 sao}."],
@@ -289,6 +296,36 @@ for (const [cards, skill, cut, note] of TO_NOTES) {
     const lines = src.lines.map((line) => line.replace(cut, "")).filter((line) => line.trim());
     (TAGGED_SKILLS[card] ??= {})[skill] = { lines, notes: [...(src.notes ?? []), note] };
   }
+}
+
+/**
+ * Như `TO_NOTES` nhưng cho lá phép (`TAGGED_SPELLS`, dữ liệu sinh): [tên phép, đoạn cần bỏ khỏi chữ chính (cả dòng nếu bỏ hết), câu Lưu ý].
+ * Sửa tại chỗ để bảng Harpie Lady dùng chung đối tượng cũng thấy bản mới. Chữ giữ nguyên, chỉ bỏ ngoặc (chủ game 21/12).
+ */
+const SPELL_TO_NOTES: Array<[string, string, string]> = [
+  ["Dấu ấn phượng hoàng", " (không dùng sẽ {blood|mất} {turn|khi hết lượt})", "Lá không dùng sẽ {blood|mất} {turn|khi hết lượt}."],
+  ["Roi điện", "({act|Huỷ} {atk|đòn trả đòn} của {ally|quái đồng minh} {turn|sau đó nữa}, nếu có.)", "{act|Huỷ} {atk|đòn trả đòn} của {ally|quái đồng minh} {turn|sau đó nữa}, nếu có."],
+  ["Mê hoặc", " (kể cả {ally|quái phát động})", "{ally|1 đồng minh phe ta} kể cả {ally|quái phát động}."],
+  ["Giáp và Vuốt", "(Nếu có {atk|đòn trả đòn} nữa ở phía sau thì sẽ {act|huỷ} {atk|đòn đó}.)", "Nếu có {atk|đòn trả đòn} nữa ở phía sau thì sẽ {act|huỷ} {atk|đòn đó}."],
+  ["Kính vạn hoa", " ({hp|máu tối đa} không đổi)", "{hp|Máu tối đa} không đổi."],
+  ["Roi điện của Harpie", "({act|Huỷ} {atk|đòn trả đòn} của cô ấy sau đó nữa, nếu có.)", "{act|Huỷ} {atk|đòn trả đòn} của cô ấy sau đó nữa, nếu có."],
+  ["Mê hoặc của Harpie", " (được {act|dùng} lên chính cô ấy)", "Được {act|dùng} lên chính cô ấy."],
+  ["Giáp và Vuốt của Harpie", "(Nếu có {atk|đòn trả đòn} nữa ở phía sau thì sẽ {act|huỷ} {atk|đòn đó}.)", "Nếu có {atk|đòn trả đòn} nữa ở phía sau thì sẽ {act|huỷ} {atk|đòn đó}."],
+  ["Đòn cuối cùng", " (tức là không phản ứng được)", "Dạng {atk|trả đòn} tức là không phản ứng được."],
+  ["Quả trứng thiên sứ", " (dưới dạng hàng chờ)", "Được {act|trả đòn} dưới dạng hàng chờ."],
+  ["Giáp cơ khí", " ({skill|Sát thương} của phép chỉ tính loại sát thương cao nhất.)", "{skill|Sát thương} của phép chỉ tính loại sát thương cao nhất."],
+  ["Cỗ máy thời gian", "(Nếu nó được {act|triệu hồi} {turn|sau mốc đó} thì về đúng trạng thái lúc vừa {act|triệu hồi}.)", "Nếu nó được {act|triệu hồi} {turn|sau mốc đó} thì về đúng trạng thái lúc vừa {act|triệu hồi}."],
+  ["Virus ăn mòn", " ({star3|từ 3 sao trở lên})", "{foe|Quái thú cấp cao} là quái thú {star3|từ 3 sao trở lên}."],
+  ["Thu hồi quái thú", " (Không tính token và bản sao)", "Không tính token và bản sao."],
+  ["Thu hồi quái thú", " (với số lượng quái bằng với số quái đã thu hồi, và sao cho phù hợp với {star4|sao hiện tại} của người chơi)", "Số lượng quái bằng với số quái đã {act|thu hồi}, và sao cho phù hợp với {star4|sao hiện tại} của người chơi."],
+  ["Thu hồi quái thú", "({star4|Quái từ 5 sao trở lên} tốn thêm {mana|1 mana} cho mỗi quái thú kể từ quái thứ 2 trở đi.)", "{star4|Quái từ 5 sao trở lên} tốn thêm {mana|1 mana} cho mỗi quái thú kể từ quái thứ 2 trở đi."],
+  ["Hoán đổi", " (đủ điều kiện để {act|triệu hồi})", "{ally|1 quái thú khác} đủ điều kiện để {act|triệu hồi}."],
+];
+for (const [name, cut, note] of SPELL_TO_NOTES) {
+  const src = TAGGED_SPELLS[name];
+  if (!src || !src.lines.some((line) => line.includes(cut))) continue;
+  src.lines = src.lines.map((line) => line.replace(cut, "")).filter((line) => line.trim());
+  src.notes = [...(src.notes ?? []), note];
 }
 
 export function taggedFor(cardName: string, skillName: string): TaggedSkill | null {
@@ -384,7 +421,7 @@ Object.assign((TAGGED_SKILLS["Chiến binh nam châm Valkyrion"] ??= {}), {
     lines: [
       "{act|Tiêu hao} {mana|1 mana}, {act|chọn} {foe|tối đa 2 kẻ địch} trên {place|sân}. Với mỗi kẻ, {act|đẩy} nó về {place|tay} hoặc {act|thay đổi hàng} của nó.",
     ],
-    notes: ["Lưu ý: {foe|Quái địch} bị trả về {place|tay} giữ nguyên trạng thái (kể cả {debuff|bất lợi}) và {hp|máu hiện tại}."],
+    notes: ["Lưu ý: {foe|Quái địch} bị trả về {place|tay} giữ nguyên trạng thái (kể cả {mute|bất lợi}) và {hp|máu hiện tại}."],
   },
   "Safe mode": {
     lines: ["Khi dưới {hp|4 máu}, {ally|ta} tự động {act|tách ra} thành {mon|3 quái thú nam châm} như ban đầu."],
@@ -404,7 +441,7 @@ Object.assign((TAGGED_SKILLS["Thân rồng bầu trời Osiris"] ??= {}), {
     lines: [
       "Cần {act|hiến tế} đủ {ally|4 quái thú} để {act|triệu hồi}.",
       "{spell|Phép sát thương} và đòn {act|tiêu diệt} của {foe|đối thủ} {act|vô hiệu} trước ta.",
-      "Mọi {skill|skill} và hiệu ứng {debuff|bất lợi} trên ta {act|biến mất} {turn|vào cuối lượt}.",
+      "Mọi {skill|skill} và hiệu ứng {mute|bất lợi} trên ta {act|biến mất} {turn|vào cuối lượt}.",
       "Khi {act|tấn công}, {act|vô hiệu hoá} skill {skname|bị động} của {foe|mục tiêu}.",
     ],
   },

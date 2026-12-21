@@ -20,7 +20,7 @@ type Ink =
  * - "máu", "máu tối đa", "hồi 1 máu", "hồi đầy máu": green; "tiến hoá": pink;
  * - "không thể hành động / tấn công…": a readable grey; lifting bad states ("giải mọi trạng thái bất lợi"): blue.
  */
-const NUM = String.raw`(?:[+\-−]?\d+\s*(?:điểm\s+)?)?`;
+const NUM = String.raw`(?:[+\-−]?(?:\d+/)?\d+\s*(?:điểm\s+)?)?`;
 const START = String.raw`(?<![\p{L}\d])`;
 /** A bare number right after the word ("thủ 3", "máu 4"), not one that starts a new phrase ("công 2 lần"). */
 const AFTER = String.raw`(?:\s+\d+(?!\s*[\p{L}\d]))?`;

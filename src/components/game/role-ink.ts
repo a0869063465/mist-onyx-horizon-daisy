@@ -5,13 +5,15 @@
  * (nhãn tay, tên quái/phép/skill, chỉ số của `sheet-ink.ts`). Nhãn tay `{màu|chữ}` vẫn thắng.
  *
  * Bảng màu chuẩn (chủ game): quái cam (`mon`), lá phép hồng (`spell`), tường thành/vị trí lá nâu cát (`place`),
- * đối thủ đỏ (`foe`), đồng minh xanh lá (`ally`), hành động vàng (`act`), mất mát/huỷ đỏ (`blood`).
+ * đối thủ đỏ (`foe`), đồng minh xanh lá (`ally`), hành động vàng (`act`, gồm "huỷ", chủ game 21/12), mất mát đỏ (`blood`),
+ * lượt/số lần cam (`turn`), mana (`mana`), phép hồng (`spell`), khống chế/bất lợi (`mute`), tấn công/ra đòn/đòn đỏ (`atk`),
+ * số sao xanh lá (`star1`, cả bốn mức cùng xanh lá, chủ game 21/12).
  * Thêm cụm mới thì thêm vào ROLE_RULES; skill `chu-mo-ta` ghi bảng màu đầy đủ.
  */
 import { SPELLS } from "@/lib/catalog";
 import { MONSTER_CHIPS } from "@/lib/card-edits";
 
-type RoleInk = "act" | "place" | "foe" | "ally" | "blood" | "spell" | "mdef" | "env" | "skname";
+type RoleInk = "act" | "place" | "foe" | "ally" | "blood" | "spell" | "mdef" | "env" | "skname" | "turn" | "mana" | "mute" | "atk" | "star1" | "mon" | "hide";
 
 /** Tên lá môi trường: nâu cát khác tông tường thành (chủ game 11/12). */
 const ENV_NAMES = new Set(SPELLS.filter((card) => card.env).map((card) => card.name));
@@ -43,22 +45,103 @@ const ROLE_RULES: Array<{ ink: RoleInk; re: RegExp }> = [
   rule("env", String.raw`lá môi trường|môi trường`),
   // "Nội tại" là một phần của skill nên cùng hồng với tên skill (chủ game 11/12).
   rule("skname", String.raw`nội tại`),
-  rule("place", String.raw`(?:trên|ở|về|từ|lên|vào|ra)\s+(?:sân|tay|xấp bài|bộ bài|mộ)|trên cùng xấp bài|hàng trước|hàng sau|ô thành|tường thành|Vùng hỗn mang|Gương phòng hộ|Giải thoát linh hồn|bộ bài|xấp bài`),
+  // "ra sân", "rời sân" là mốc hành động (vàng, như mức 3); "trên sân", "về tay", "bộ bài", "mộ" là vị trí (nâu cát).
+  rule("act", String.raw`ra sân|rời sân`),
+  rule("place", String.raw`(?:trên|ở|về|từ|lên|vào)\s+(?:sân|tay|xấp bài|bộ bài|mộ)|trên cùng xấp bài|hàng trước|hàng sau|ô thành|tường thành|Vùng hỗn mang|Gương phòng hộ|Giải thoát linh hồn|bộ bài|xấp bài|mộ`),
   // Phe địch (đỏ).
-  rule("foe", String.raw`người chơi đối thủ|(?:\d+\s+)?(?:quái\s+thú\s+địch|quái\s+địch|kẻ\s+địch)(?:\s+(?:bất\s+kỳ|đầu\s+tiên|khác|mạnh\s+nhất|yếu\s+nhất))?|phe địch|đối thủ|đối phương`),
-  // Phe mình (xanh lá).
-  rule("ally", String.raw`(?:\d+\s+)?(?:quái\s+thú\s+đồng\s+minh|đồng\s+minh)(?:\s+(?:bất\s+kỳ|đầu\s+tiên|khác))?|phe ta|bộ bài của bạn`),
-  // Mất mát, huỷ (đỏ).
-  rule("blood", String.raw`huỷ bỏ|huỷ|tiêu diệt|hạ gục|mất(?:\s+\d+\s+máu)?`),
+  rule("foe", String.raw`người chơi đối thủ|(?:\d+\s+)?(?:quái\s+thú\s+địch|quái\s+địch|kẻ\s+địch)(?:\s+(?:bất\s+kỳ|đầu\s+tiên|khác|mạnh\s+nhất|yếu\s+nhất|ngẫu\s+nhiên))?|phe địch|đối thủ|đối phương|địch`),
+  // Phe mình (xanh lá). "ta" và "bạn" là phe mình (mức 3 tô xanh lá).
+  rule("ally", String.raw`(?:\d+\s+)?(?:quái\s+thú\s+đồng\s+minh|đồng\s+minh)(?:\s+(?:bất\s+kỳ|đầu\s+tiên|khác))?|phe ta|bộ bài của bạn|bạn|ta`),
+  // Quái: loại quái chung cam, quái ẩn mình xám (như mức 3).
+  rule("hide", String.raw`(?:quái\s+thú\s+|quái\s+)?ẩn\s+mình`),
+  rule("mon", String.raw`(?:\d+\s+)?(?:chiến\s+binh\s+nam\s+châm|chiến\s+binh|nam\s+châm|hiệp\s+sĩ|phù\s+th(?:uỷ|ủy)|long\s+thần|quái\s+thú|quái|chim|rồng)`),
+  // Số sao: xanh lá cả bốn mức (chủ game 21/12).
+  rule("star1", String.raw`(?:quái(?:\s+thú)?\s+)?(?:(?:dưới|từ|trên|tối\s+đa|đủ)\s+)?\d+\s+sao(?:\s+trở\s+(?:lên|xuống))?`),
+  // Mất mát (đỏ). "huỷ" KHÔNG đỏ nữa mà vàng (chủ game 21/12).
+  rule("blood", String.raw`(?:bị\s+)?(?:tiêu diệt|hạ gục|hạ)|hy sinh|bỏ(?!\s+qua)|xoá|xé|loại bỏ|biến mất|mất(?:\s+\d+\s+máu)?|chết`),
   // Kháng phép / thủ phép (tím), số đi liền đã được sheet-ink tô.
   rule("mdef", String.raw`kháng phép`),
+  // "Đòn đánh phép" đỏ như mức 3 (đòn). Dài trước, vì cụm dài thắng cụm ngắn ở cùng chỗ.
+  rule("atk", String.raw`đòn\s+(?:đánh(?:\s+(?:thường|phép|tay|tiếp\s+theo|kế\s+tiếp|kế|sau))?|tấn\s+công(?:\s+giáp\s+lá\s+cà)?|trả\s+đòn|đó|này|sau|lan)|ra\s+đòn|trả\s+đòn|phản\s+đòn|đánh\s+(?:thường|tay|phép)|giáp\s+lá\s+cà|đòn`),
+  // Phép (hồng): "lá phép", "phép hắc thuật", "ấn chú hắc thuật". Không bắt "thủ phép", "sát thương phép", "khiên phép", "kháng phép", "đánh phép".
+  rule("spell", String.raw`(?<!(?:thủ|sát thương|khiên|kháng|đánh|vật lý)\s)(?:(?:\d+\s+)?lá\s+phép|phép)(?:\s+(?:hắc\s+thuật|siêu\s+tốc|chậm|thuật))?|ấn\s+chú(?:\s+hắc\s+thuật)?`),
+  // Mana (xanh ngọc): "1 mana" đã do `noticeParts` tô, còn "mana" đứng lẻ ("nhận lại mana", "tăng mana mộ").
+  rule("mana", String.raw`mana`),
+  // Khống chế, bất lợi (tím nhạt, như mức 3): "ngăn", "vô hiệu" cũng nằm nhóm này.
+  rule("mute", String.raw`tê\s+liệt|ẩm\s+ướt|choáng|lời\s+nguyền|không\s+(?:thể\s+|được\s+)?(?:hành\s+động|tấn\s+công|chặn|che|đánh\s+thường|rút\s+bài)(?:\s+được)?|khống chế|(?:mọi\s+)?(?:trạng thái|hiệu ứng)\s+(?:xấu|bất lợi)|bất lợi|đóng băng|trói chân|giải giới|bịt miệng|khoá hành động|khoá cứng|bị khoá|ngăn(?:\s+chặn)?|vô\s+hiệu(?:\s+hoá)?`),
+  // Số lượt, số lần, thời hạn (cam, như mức 3): "mỗi lượt", "đến hết lượt", "lượt của đối thủ", "mỗi lần", "N lần", "N% chỉ số".
+  rule("turn", String.raw`(?:ở\s+)?lượt\s+(?:của\s+(?:bạn|đối\s+thủ|đối\s+phương|nó|ta)|đối\s+thủ|sau|kế\s+tiếp|kế|này|đó|chung)|(?:đầu|cuối)\s+(?:mỗi\s+)?lượt(?:\s+(?:đấu|của\s+(?:bạn|đối\s+thủ|chủ)))?|(?:đến\s+)?hết\s+lượt(?:\s+(?:này|kế\s+tiếp|kế|của\s+(?:bạn|đối\s+thủ|họ)))?|mỗi\s+(?:\d+\s+)?lượt(?:\s+đấu)?(?:\s+của\s+(?:bạn|đối\s+thủ))?|(?:trong|qua)\s+lượt(?:\s+(?:này|đó|sau))?|mỗi\s+(?:lần|khi)|(?:\d+|một|hai|ba)\s+lần(?:\s+mỗi\s+lượt)?|(?:\d+\s+)?stack|gấp\s+(?:đôi|ba)|(?:\d+%|\d+/\d+|một\s+nửa)\s+(?:mọi\s+)?chỉ\s+số|lượt`),
   // "Sát thương" đứng trơn (không kèm số, không phải phép/vật lý/chuẩn/kỹ năng) là hành động (vàng).
   { ink: "act", re: /(?<![\p{L}\d])sát thương(?!\s+(?:phép|vật lý|chuẩn|kỹ năng))(?![\p{L}])/iu },
-  // Hành động của người chơi và quái (vàng).
-  rule("act", String.raw`triệu hồi|rút ngẫu nhiên|rút|tạo ra|tạo|tiêu hao|hiến tế|hoán đổi|đổi chỗ|hồi sinh|lật ngửa|lật|kích hoạt|chọn|trao lại|đổi lại|chịu tương tự|chịu|gánh thêm|khắc`),
+  // Hành động của người chơi và quái (vàng). "huỷ" vàng (chủ game 21/12).
+  rule("act", String.raw`gây|hiến|gắn|triệu hồi|rút ngẫu nhiên|rút|tạo bản sao|tạo thêm|tạo ra|tạo|tiêu hao|hiến tế|hoán đổi|đổi chỗ|đổi hướng|đổi|hồi sinh|lật ngửa|lật|kích hoạt|chọn|trao lại|đổi lại|chịu tương tự|chịu|gánh thêm|khắc|huỷ bỏ|huỷ|giải trừ|giải thoát|thi triển|phát động|phát nổ|nhắm\s+(?:đến|vào)|nhắm|phản(?:\s+lại)?|dùng|ban|tăng|giảm|hoàn lại|chuyển thành|chuyển|đưa|đẩy|tách|nhân đôi|dịch chuyển|che chắn|chặn|cướp\s+lượt|cướp|buộc|nguyền|tích luỹ|tích điện|kích ấn|dung hợp|duy trì|tốn|bắn|phóng|hút|thổi\s+bay|thổi|xáo|giữ|gọi|thu\s+hồi|thu|lấy|trả|nhận|hồi|úp|giấu|làm hiện hình|né|truy sát|chiếm|đánh cắp|phá|thế chỗ|kích động|ăn mòn|ném|xuyên`),
 ];
 
+type Part<T extends string> = { text: string; ink?: T | RoleInk };
+
+/**
+ * Dọn sau khi tô: gom chữ trơn sát cạnh một cụm đã có màu vào cụm đó, để cả cụm ra một màu như mức 3
+ * ("mọi quái thú địch", "quái thú đồng minh bị nhắm", "trong 7 lượt", "+3 công vĩnh viễn", "vĩnh viễn 1 công").
+ * "vĩnh viễn" không có màu riêng, lấy màu cụm nó bổ nghĩa (chủ game 03/12).
+ */
+function tidy<T extends string>(parts: Array<Part<T>>): Array<Part<T>> {
+  const out: Array<Part<T>> = [];
+  for (let i = 0; i < parts.length; i += 1) {
+    const part = parts[i]!;
+    if (part.ink) {
+      out.push(part);
+      continue;
+    }
+    let text = part.text;
+    const prev = out.at(-1);
+    const next = parts[i + 1];
+    // Đuôi bổ nghĩa của cụm phe đứng liền trước: "bị nhắm", "đầu tiên", "khác", "bất kỳ"…
+    if (prev?.ink === "foe" || prev?.ink === "ally") {
+      const tail = /^\s+(?:bị\s+(?:nhắm(?:\s+đến)?|chọn)|đang\s+tấn\s+công|đầu\s+tiên|khác|bất\s+kỳ|mạnh\s+nhất|yếu\s+nhất|ngẫu\s+nhiên|còn\s+lại)(?![\p{L}])/iu.exec(text);
+      if (tail) {
+        out.push({ text: tail[0], ink: prev.ink });
+        text = text.slice(tail[0].length);
+      }
+    }
+    // "vĩnh viễn" đứng sau cụm có màu thì lấy màu cụm đó.
+    if (prev?.ink) {
+      const forever = /^\s*vĩnh viễn(?![\p{L}])/iu.exec(text);
+      if (forever) {
+        out.push({ text: forever[0], ink: prev.ink });
+        text = text.slice(forever[0].length);
+      }
+    }
+    // Chữ mở đầu cụm đứng liền sau: "mọi/tất cả/toàn bộ" + cụm phe; "trong/mỗi/sau" + số lượt; "vĩnh viễn" + chỉ số.
+    let lead: { text: string; ink: T | RoleInk } | null = null;
+    if (next?.ink) {
+      const re =
+        next.ink === "foe" || next.ink === "ally"
+          ? /(?<![\p{L}\d])(?:mọi|tất cả|toàn bộ|cả)\s+$/iu
+          : next.ink === "sheet-turn"
+            ? /(?<![\p{L}\d])(?:trong|mỗi|đến hết|đến|qua|sau|ở)\s+$/iu
+            : /(?<![\p{L}\d])vĩnh viễn\s+$/iu;
+      const m = re.exec(text);
+      if (m && (next.ink !== "act")) {
+        lead = { text: m[0], ink: next.ink };
+        text = text.slice(0, m.index);
+      }
+    }
+    if (text) out.push({ text });
+    if (lead) out.push(lead);
+  }
+  // "quái" + "mục tiêu"/"đối thủ"…: quái nhắc kèm cụm có phe thì cùng màu phe, không để "quái" cam rồi cụm sau đỏ.
+  for (let i = 0; i + 2 < out.length; i += 1) {
+    const [a, gap, b] = [out[i]!, out[i + 1]!, out[i + 2]!];
+    if (a.ink === "mon" && /^(?:quái(?:\s+thú)?)$/iu.test(a.text) && !gap.ink && /^\s+$/.test(gap.text) && (b.ink === "foe" || b.ink === "ally") && !/^(?:\d+\s+)?(?:quái|kẻ)/iu.test(b.text)) a.ink = b.ink;
+  }
+  return out;
+}
+
 export function addRoleInk<T extends string>(parts: Array<{ text: string; ink?: T }>): Array<{ text: string; ink?: T | RoleInk }> {
+  return tidy(paintRoles(parts));
+}
+
+function paintRoles<T extends string>(parts: Array<{ text: string; ink?: T }>): Array<{ text: string; ink?: T | RoleInk }> {
   const out: Array<{ text: string; ink?: T | RoleInk }> = [];
   // Phe theo từng câu: tính trên cả dòng (câu có thể vắt qua nhiều phần đã tô).
   const whole = parts.map((part) => part.text).join("");
@@ -97,7 +180,7 @@ export function addRoleInk<T extends string>(parts: Array<{ text: string; ink?: 
       const t = TARGET.exec(rest);
       if (t) {
         const side = sideAt(at + t.index);
-        if (side && (!best || t.index < best.at || (t.index === best.at && t[0].length > best.len))) best = { at: t.index, len: t[0].length, ink: side };
+        if (side && (!best || t.index < best.at || (t.index === best.at && t[0].length >= best.len))) best = { at: t.index, len: t[0].length, ink: side };
       }
       if (!best) {
         plain += rest;
