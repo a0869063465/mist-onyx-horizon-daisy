@@ -2117,13 +2117,20 @@ function tradeDiff(was: Duel["players"][0], now: Duel["players"][0]): { lost: st
 function pushedHome(prev: Duel | null, next: Duel): Array<{ side: Side; index: number; mon: FieldMon }> {
   if (!prev || prev === next) return [];
   const fresh = next.log.length > prev.log.length ? next.log.slice(prev.log.length) : [next.live];
-  if (!fresh.some((line) => /bị đẩy về tay/.test(line ?? ""))) return [];
+  const pushed = fresh.some((line) => /bị đẩy về tay/.test(line ?? ""));
+  // Chiến binh thỏ đen né trượt (Nhảy qua lại): "…né trượt, nhảy về tay"; chỉ nhận đúng con thỏ, không nhận quái chết cùng lúc.
+  const hopped = fresh.some((line) => /Nhảy qua lại: .*né trượt, nhảy về tay/.test(line ?? ""));
+  if (!pushed && !hopped) return [];
   const out: Array<{ side: Side; index: number; mon: FieldMon }> = [];
   for (const side of [0, 1] as const) {
     prev.players[side].field.forEach((mon, index) => {
       if (!mon || mon.hp <= 0) return;
+      const hopper = hopped && mon.cardId === "chien-binh-tho-den";
+      if (!pushed && !hopper) return;
       const stays = next.players[0].field.some((unit) => unit?.uid === mon.uid) || next.players[1].field.some((unit) => unit?.uid === mon.uid);
-      if (!stays && next.players[side].reserve.length > prev.players[side].reserve.length) out.push({ side, index, mon });
+      // Thỏ đang bị đổi chủ (`abroad`) về tay chủ gốc, nên chỉ cần một bên có thêm lá.
+      const grew = next.players[side].reserve.length > prev.players[side].reserve.length || (hopper && next.players[1 - side].reserve.length > prev.players[1 - side].reserve.length);
+      if (!stays && grew) out.push({ side, index, mon });
     });
   }
   return out;
@@ -2355,12 +2362,12 @@ function fieldLook(mon: FieldMon, stars: number): { name: string; text: string; 
 }
 
 function innateText(id: string, skill: string): string | null {
-  if (id === "tho-den-tinh-nghich" || id === "quai-thu-thien-su") return skill;
+  if (id === "tho-den-tinh-nghich" || id === "chien-binh-tho-den" || id === "quai-thu-thien-su") return skill;
   return null;
 }
 
 function activeText(id: string, skill: string): string | null {
-  if (id === "tho-den-tinh-nghich" || id === "quai-thu-thien-su") return null;
+  if (id === "tho-den-tinh-nghich" || id === "chien-binh-tho-den" || id === "quai-thu-thien-su") return null;
   return skill.trim() ? skill : null;
 }
 
@@ -15354,6 +15361,7 @@ const COUNT_ICON: Record<string, string> = {
   "cuc-bong-ma-quai": "three-friends",
   "ga-he-dang-so": "concentration-orb",
   "tho-den-tinh-nghich": "rabbit",
+  "chien-binh-tho-den": "rabbit",
   "kazura": "hunting-bolas",
   "kizuran": "heart-shield",
   "ken-ngai": "butterfly",

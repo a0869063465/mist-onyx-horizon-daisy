@@ -88,6 +88,8 @@ export const CARD_FX_KIND: Record<string, [FxKind, FxStrike]> = {
   "rong-con": ["fire", "claw"],
   "chien-binh-rong": ["fire", "blade"],
   "chien-binh-ky-nhong": ["nature", "blade"],
+  // Chiến binh thỏ đen (21/12): giống Chiến binh kỳ nhông (nguyên liệu, lưỡi liềm).
+  "chien-binh-tho-den": ["nature", "blade"],
   "qua-trung-sinh-menh": ["holy", "magic"],
   "tu-than-cua-nhung-la-bai": ["shadow", "blade"],
   // TẠM (03/12): chờ hiệu ứng riêng của Tiểu quỷ tinh nghịch.
