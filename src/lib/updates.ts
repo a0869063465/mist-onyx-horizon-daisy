@@ -1520,6 +1520,7 @@ export const PENDING_NOTES: string[] = [
   "Khi dung hợp, quái nguyên liệu truyền chỉ số cộng thêm vĩnh viễn, Sừng lôi phá và số quái Cầu sấm đã hạ sang quái dung hợp, cộng dồn. Điện lưu của 3 Chiến binh nam châm cộng vào Chiến binh nam châm Valkyrion. Buff tạm cũng truyền và vẫn hết hạn như trên quái cũ. Bất lợi và hào quang của quái khác không truyền.",
   "Luật bộ bài: một bộ mang tối đa 3 bản phép 0 mana, 2 bản phép 1 mana và 1 bản phép từ 2 mana trở lên.",
   "Huỷ diệt: sau khi tiêu diệt 1 quái thú địch, hoàn lại cho chủ nhân của quái đó 1 mana.",
+  "Quái dung hợp có giá triệu hồi khi được đưa về tay: 1 mana cho quái dung hợp thường, 2 mana cho Khổng lồ thủ lĩnh và Phù thuỷ bậc thầy.",
 ];
 
 function remarkOf(notes: string[]) {
