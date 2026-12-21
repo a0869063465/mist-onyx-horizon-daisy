@@ -19307,7 +19307,7 @@ export const WITHER_CARD = "bao-mon-sinh-menh";
 
 /** Còn ô thành trống cho 1 lá tường thành mới (dấu ấn Điểu long nhỏ: 2 ấn chung 1 ô). */
 function wallRoom(player: Player): boolean {
-  return WALL_SLOTS - wallCount(player) - Math.ceil((player.sigils ?? 0) / 2) > 0;
+  return wallSlotsFree(player) > 0;
 }
 
 /** Các lá trên tay `side` bỏ được để dùng Bào mòn sinh mệnh ở ô `handIndex` (mọi lá khác trên tay, cả quái lẫn phép). */
@@ -23420,14 +23420,24 @@ export const NEST_KINDS: ReadonlySet<string> = new Set([
   "thuong-quan-long", "trai-tim-hai-long", "loi-nguyen-cua-rong", "chien-binh-rong", "my-dieu-nhan", "chi-em-harpie", BAT_DRAGON,
 ]);
 
-/** Số dấu ấn còn đặt thêm được: 6 ô thành trừ ô của lá tường thành (Gương phòng hộ), mỗi ô 2 ấn. */
+/** Số dấu ấn còn đặt thêm được: 6 ô thành trừ ô của tường thành và môi trường (`wallCount`), mỗi ô 2 ấn. */
 export function sigilRoom(player: Player): number {
   return Math.max(0, (WALL_SLOTS - wallCount(player)) * 2 - (player.sigils ?? 0));
 }
-/** Số ô thành lá tường thành đang chiếm (Gương phòng hộ, Vùng hỗn mang, Giải thoát linh hồn, Bào mòn sinh mệnh). */
+/**
+ * Số ô thành đang bị chiếm (chưa tính dấu ấn). MÔI TRƯỜNG VÀ TƯỜNG THÀNH DÙNG CHUNG `WALL_SLOTS` ô (chủ game 21/12, ĐỪNG HỎI
+ * LẠI): mỗi tường thành (danh sách chung `WALLS`) 1 ô, mỗi môi trường 1 ô: lá môi trường của bộ hay GX-01 (`env`, tính từ đầu
+ * trận), Cổng dung hợp (`fuseGate`, tính từ đầu trận), Vùng hỗn mang (`chaos`). Môi trường bị tạm dừng (`envHold`, `envMute`)
+ * vẫn nằm trên sân nên vẫn chiếm ô.
+ */
 function wallCount(player: Player): number {
-  // Mọi tường thành (danh sách chung `WALLS`) + Vùng hỗn mang (môi trường nhưng cũng chiếm 1 ô thành).
-  return wallsUp(player).length + (player.chaos ? 1 : 0);
+  const envs = (player.env ? 1 : 0) + (player.fuseGate ? 1 : 0) + (player.chaos ? 1 : 0);
+  return wallsUp(player).length + envs;
+}
+
+/** Số ô thành còn trống của `player` (môi trường + tường thành + dấu ấn, 2 ấn chung 1 ô), cho giao diện và máy. */
+export function wallSlotsFree(player: Player): number {
+  return Math.max(0, WALL_SLOTS - wallCount(player) - Math.ceil((player.sigils ?? 0) / 2));
 }
 
 /**
@@ -23716,10 +23726,6 @@ function graveCount(player: Player, id: string): number {
   return (player.spent ?? []).filter((spent) => spent === id).length;
 }
 
-function borrowWalls(player: Player): number {
-  return (player.mirror > 0 ? 1 : 0) + (player.chaos ? 1 : 0) + (player.soulWall ? 1 : 0) + (player.borrowWall ? 1 : 0) + (player.soulMirror ? 1 : 0);
-}
-
 /** Sau mỗi việc: đồng minh của bên nào vừa hy sinh mà bên đó dùng được Mượn xác hoàn hồn thì hỏi. */
 function settleBorrow(before: Duel, after: Duel): Duel {
   if (after.winner !== null || after.borrowAsk) return after;
@@ -23728,7 +23734,7 @@ function settleBorrow(before: Duel, after: Duel): Duel {
     const was = before.players[side];
     const now = after.players[side];
     const at = now.hand.indexOf(BORROW_CARD);
-    if (at < 0 || now.borrowWall || borrowWalls(now) >= WALL_SLOTS) continue;
+    if (at < 0 || now.borrowWall || !wallRoom(now)) continue;
     const card = spellCard(BORROW_CARD);
     if (!card || playBill(card.gems, Boolean(now.tolls?.[at]), now.orb, now.flask)) continue;
     for (let slot = 0; slot < was.field.length; slot += 1) {

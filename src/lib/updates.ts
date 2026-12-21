@@ -1519,6 +1519,7 @@ export const PENDING_NOTES: string[] = [
   "Lá đang ngửa trên sân bị đưa về tay (như Hoán vị từ trường của Chiến binh nam châm Beta) thì nằm ngửa trên tay, đối thủ thấy mặt lá và bấm xem được tới khi lá rời tay. Lá đang úp thì về tay vẫn úp.",
   "Khi dung hợp, quái nguyên liệu truyền chỉ số cộng thêm vĩnh viễn, Sừng lôi phá và số quái Cầu sấm đã hạ sang quái dung hợp, cộng dồn. Điện lưu của 3 Chiến binh nam châm cộng vào Chiến binh nam châm Valkyrion. Buff tạm cũng truyền và vẫn hết hạn như trên quái cũ. Bất lợi và hào quang của quái khác không truyền.",
   "Lá môi trường mới Cổng dung hợp: tự lên sân khi bộ bài làm được ít nhất 5 loại quái dung hợp. Mỗi khi bạn triệu hồi 1 quái dung hợp hoặc nó xuống mộ, bạn rút 1 lá; quái dung hợp bậc 2 rút 2 lá, nếu làm từ quái bậc 1 thì rút 1 lá.",
+  "Môi trường và tường thành dùng chung 6 ô thành: mỗi môi trường (lá môi trường của bộ, Cổng không gian GX-01, Cổng dung hợp, Vùng hỗn mang) chiếm 1 ô. Hết ô thì không đặt thêm tường thành hay dấu ấn.",
 ];
 
 function remarkOf(notes: string[]) {

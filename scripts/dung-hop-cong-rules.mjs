@@ -325,6 +325,35 @@ test("Phá giải phép thuật của đối thủ chọn env:fuse: cổng tạm
   assert.equal(D.fuseGateLive(next.players[0]), false);
 });
 
+// Môi trường và tường thành DÙNG CHUNG 6 ô thành (chủ game 21/12): mỗi môi trường (lá môi trường/GX-01, Cổng dung hợp,
+// Vùng hỗn mang) chiếm 1 ô, tính ngay từ đầu trận với lá tự lên sân; môi trường tạm dừng vẫn chiếm ô.
+test("Ô thành dùng chung: Cổng dung hợp tự lên sân chiếm 1 ô ngay từ đầu trận", () => {
+  const deck = { monsters: [TINY, TINY, TINY, EYE, EYE, EYE, HARPY, HARPY, WOLF], spells: ["hap-thu-ma-phap", "vong-xoay-bao-ho"] };
+  const s = D.createDuel(deck, "test", deck);
+  assert.ok(s.players[0].fuseGate);
+  assert.equal(D.wallSlotsFree(s.players[0]), D.WALL_SLOTS - 1);
+  assert.equal(D.sigilRoom(s.players[0]), (D.WALL_SLOTS - 1) * 2);
+});
+
+test("Ô thành dùng chung: GX-01 + Cổng dung hợp + Vùng hỗn mang = 3 ô; tạm dừng vẫn chiếm ô", () => {
+  const s = board({ me: { gate: true } });
+  const p = { ...s.players[0], env: C.GATE_CARD, chaos: { left: 6 } };
+  assert.equal(D.wallSlotsFree(p), D.WALL_SLOTS - 3);
+  assert.equal(D.wallSlotsFree({ ...p, envHold: { card: 7, fuse: 7, chaos: 7 }, envMute: 2 }), D.WALL_SLOTS - 3);
+  assert.equal(D.wallSlotsFree({ ...p, sigils: 3 }), D.WALL_SLOTS - 5);
+});
+
+test("Ô thành dùng chung: môi trường + tường thành đủ 6 ô thì lá tường thành mới không dùng được", () => {
+  const s = board({ me: { gate: true } });
+  const full = { ...s.players[0], env: C.GATE_CARD, chaos: { left: 6 }, mirror: 3, soulWall: true, wither: 1 };
+  assert.equal(D.wallSlotsFree(full), 0);
+  assert.equal(D.sigilRoom(full), 0);
+  const set = { ...s, players: [full, s.players[1]] };
+  assert.equal(D.soulMirrorBar(set, 0), "Không còn ô thành trống.");
+  const roomy = { ...s, players: [{ ...full, wither: undefined }, s.players[1]] };
+  assert.equal(D.soulMirrorBar(roomy, 0), null);
+});
+
 await server.close();
 console.log(failed ? `${failed} FAIL` : "Tất cả đạt");
 process.exit(failed ? 1 : 0);
