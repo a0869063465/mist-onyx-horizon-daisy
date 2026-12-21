@@ -9,7 +9,7 @@ import { plainCopy } from "@/lib/copy-mark";
 import { Painted } from "@/components/game/painted";
 import { AegisBreak, AegisHold, HolyBlast, HolyHold, BoltBurst, BoomBlast, BuffBlast, StarBlast, DisarmBlast, BlazeBlast, KnifeBlast, OrbBlast, FireBurst, FlareBlast, FOG_MS, FogWipe, HealBlast, LaserBeam, Spectacle, WaterBurst } from "@/components/game/spectacle";
 import { ArenaFx } from "@/components/game/arena-fx";
-import { artSrc, fakeMonsterCard, FORMS, GATE_CARD, HEX_CARD, MULTI_CARD, MULTI_WORN, isStill, isToken, MONSTERS, monsterCard, SPELLS, SPRING, SPRING_WORN, TOME, TOME_WORN, spellCard, spellCard as spellCardOf, spellSrc, starsOf, type MonsterCard } from "@/lib/catalog";
+import { artSrc, fakeMonsterCard, FORMS, FUSE_GATE_CARD, GATE_CARD, HEX_CARD, MULTI_CARD, MULTI_WORN, isStill, isToken, MONSTERS, monsterCard, SPELLS, SPRING, SPRING_WORN, TOME, TOME_WORN, spellCard, spellCard as spellCardOf, spellSrc, starsOf, type MonsterCard } from "@/lib/catalog";
 import { askLabel, attackLabel, chipLabel, MONSTER_CHIPS } from "@/lib/card-edits";
 import { askTagged, taggedSpell } from "@/lib/card-tags";
 import { TaggedBody } from "@/components/game/tagged-text";
@@ -35,7 +35,7 @@ import { Medal } from "@/components/game/medal";
 import { OracleOrb } from "@/components/game/oracle-orb";
 import { HintCard } from "@/components/game/hint-card";
 import { countHint } from "@/lib/hints";
-import { fuseSummonBar, HORN_SKILL, WALL_COVERS, wallGuard, pileStars, pactReady, pactSpells, signPact, truLanded, catapultDamage, WIND, answerFog, MAG_ALPHA, MAGNET_FIELD_NAME, magnetShown, magnetFieldReady, magnetFieldPicks, useMagnetField, fluxStacks, isMagnet, magnetPushReady, magnetPullReady, magnetKickTargets, magnetPicking, magnetChoices, answerMagnet, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks, setMachineLook, freshWallBreaks, WALLS, wallByShot, type WallKey } from "@/lib/duel";
+import { fusionDeck, fuseSummonBar, HORN_SKILL, WALL_COVERS, wallGuard, pileStars, pactReady, pactSpells, signPact, truLanded, catapultDamage, WIND, answerFog, MAG_ALPHA, MAGNET_FIELD_NAME, magnetShown, magnetFieldReady, magnetFieldPicks, useMagnetField, fluxStacks, isMagnet, magnetPushReady, magnetPullReady, magnetKickTargets, magnetPicking, magnetChoices, answerMagnet, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks, setMachineLook, freshWallBreaks, WALLS, wallByShot, type WallKey } from "@/lib/duel";
 
 /** Mana trong mộ cần cộng dồn để có đủ n sao (mốc 1, 3, 5, 7). */
 const starPrice = (n: number) => STAR_COST.slice(0, n).reduce((a, b) => a + b, 0);
@@ -2699,6 +2699,7 @@ function PlayPage() {
     test("wither", /Bào mòn sinh mệnh/, (p) => p.wither != null);
     test("chaos", /Vùng hỗn mang/, (p) => Boolean(p.chaos));
     test("magnet", /Từ trường: Hút/, (p) => p.magnet?.clock === d.clock);
+    test("fuse", /Cổng dung hợp:/, (p) => Boolean(p.fuseGate));
     if (!Object.keys(hit).length) return;
     setFlare((old) => ({ ...old, ...hit }));
     const timer = window.setTimeout(() => setFlare((old) => Object.fromEntries(Object.entries(old).filter(([key]) => !hit[key]))), 1000);
@@ -2956,7 +2957,7 @@ function PlayPage() {
   const [nestGlow, setNestGlow] = useState<Side | null>(null);
   // Bảng hướng dẫn chọn mục tiêu (chủ game 30/11): phép/skill phải chọn thêm thì ghi cách chọn trong bảng, chỉ có OK, OK mới sang bước chọn.
   // Màn giới thiệu Cổng không gian GX-01 (chủ game 07/12): hiện một lần với mỗi bộ bài mới, bấm Có mới mất rồi lá rút đầu mới hiện.
-  const [gateIntro, setGateIntro] = useState<{ deck: string[]; draw: number | null } | null>(null);
+  const [gateIntro, setGateIntro] = useState<{ deck: string[]; draw: number | null; fuse?: boolean } | null>(null);
   const [pickGuide, setPickGuide] = useState<{ head: NoteHead; lines: string[]; go: () => void } | null>(null);
   // Lắp ghép (Robot mini): vừa chọn skill thì hiện bảng "Chọn Long thần, để lắp ghép" (chủ game 01/12).
   const dockAimed = aim?.kind === "skill" && aim.index === 1 ? aim.uid : null;
@@ -4101,7 +4102,14 @@ function PlayPage() {
         you.env === GATE_CARD && duel.mode !== "test" && !tutorial && !replay && !watch
           ? [...(you.roster ?? []), ...you.hand, ...you.spellDeck]
           : null;
-      const needIntro = introDeck && gateIntroNeeded(introDeck) ? introDeck : null;
+      // Cổng dung hợp (chủ game 21/12): bộ dung hợp cũng có màn giới thiệu lần đầu (nhớ riêng); có cả GX-01 thì GX-01 hiện trước.
+      const fuseDeck =
+        you.fuseGate && fusionDeck(you.roster ?? []) && duel.mode !== "test" && !tutorial && !replay && !watch
+          ? [...(you.roster ?? []), ...you.hand, ...you.spellDeck]
+          : null;
+      const needGx = introDeck && gateIntroNeeded(introDeck) ? introDeck : null;
+      const needFuse = !needGx && fuseDeck && gateIntroNeeded(fuseDeck, true) ? fuseDeck : null;
+      const needIntro = needGx ?? needFuse;
       let drawKey: number | null = null;
       if (drawn) {
         // Lá tự rút của lượt đầu cũng như lần rút thường (chủ game 15/11): hiện giữa màn rồi mới về tay, sau 3 lá đầu.
@@ -4118,7 +4126,8 @@ function PlayPage() {
       if (needIntro) {
         const deck = needIntro;
         const draw = drawKey;
-        window.setTimeout(() => setGateIntro({ deck, draw }), (AUTO_DRAW_AT + lag) * 1000);
+        const fuse = deck === needFuse;
+        window.setTimeout(() => setGateIntro({ deck, draw, ...(fuse ? { fuse: true } : {}) }), (AUTO_DRAW_AT + lag) * 1000);
       }
       if (duel.players[1 - me].draws >= 1) born.push({ id: (flightId.current += 1), side: "foe", delay: AUTO_DRAW_AT + lag });
       setFlights((list) => [...list, ...born]);
@@ -4170,6 +4179,8 @@ function PlayPage() {
         });
       }
     }
+    // Cổng dung hợp (chủ game 21/12): bên rút được thì tiếng rút; lá Cổng tự loé theo dòng log "Cổng dung hợp:" (`flare`).
+    if (duel.fuseGateDraw && duel.fuseGateDraw.seq !== (prev.fuseGateDraw?.seq ?? 0)) playCue("draw", 0.3);
     // Trao đổi (chủ game 18/12, G10): lá mình mất bay sang tay địch, rồi lá lấy được hiện giữa màn như rút bài (bấm cho về tay),
     // rồi lá rút thêm của chủ lá. Phía địch làm trực tiếp: lá địch mất bay ra giữa màn của mình, lá mình bay lên tay địch.
     let tradeHandled = false;
@@ -11760,6 +11771,30 @@ function PlayPage() {
             </button>
           );
         })}
+        {/* Cổng dung hợp (chủ game 21/12): môi trường thứ hai cạnh ô môi trường (dùng chung hệ với Từ trường, nằm lệch thêm 1 ô nếu có Từ trường). */}
+        {([{ side: viewer, spot: board.env, mine: true }, { side: otherSide, spot: board.envFoe, mine: false }] as const).map(({ side, spot, mine }) => {
+          const owner = duel.players[side];
+          if (spot.hidden || !owner.fuseGate) return null;
+          const card = spellCard(FUSE_GATE_CARD);
+          if (!card) return null;
+          const slot = magnetShown(owner) ? 2.12 : 1.06;
+          return (
+            <button
+              key={`fuse-${side}`}
+              type="button"
+              className={`env-card is-fuse${flare[`fuse-${side}`] ? " is-flare" : ""}${envPause(owner, "fuse") ? " is-paused" : ""}${!mine && despellLit("env:fuse") ? " is-shell" : ""}`}
+              style={{ left: `${spot.x - spot.width * slot}%`, top: `${spot.y}%`, width: `${spot.width}%`, height: `${spot.height}%` }}
+              onClick={() => {
+                if (!mine && despellTap("env:fuse")) return;
+                setInspect({ pile: "env", id: FUSE_GATE_CARD });
+              }}
+            >
+              <img src={spellSrc(FUSE_GATE_CARD)} alt="" draggable={false} />
+              <span style={{ fontSize: `calc(${spot.size} * var(--cqmin))` }}>{card.name}</span>
+              {envPause(owner, "fuse") ? <EnvPauseChip turns={envPause(owner, "fuse")} size={spot.size} /> : null}
+            </button>
+          );
+        })}
         {magnetPick && magnetFieldReady(duel, viewer) ? (
           <PickPanel
             key={`magfield:${duel.seq}`}
@@ -12602,14 +12637,16 @@ function PlayPage() {
         ) : null}
         {gateIntro ? (
           <AskBoard
-            head={{ name: tr("Cổng không gian GX-01"), tone: SKILL_GLOW.active, art: spellSrc(GATE_CARD), who: tr("Môi trường") }}
+            head={{ name: tr(gateIntro.fuse ? "Cổng dung hợp" : "Cổng không gian GX-01"), tone: SKILL_GLOW.active, art: spellSrc(gateIntro.fuse ? FUSE_GATE_CARD : GATE_CARD), who: tr("Môi trường") }}
             body={
               <>
-                <img className="gate-intro-art" src={spellSrc(GATE_CARD)} alt="" draggable={false} />
+                <img className="gate-intro-art" src={spellSrc(gateIntro.fuse ? FUSE_GATE_CARD : GATE_CARD)} alt="" draggable={false} />
                 <div className="gate-intro-box msheet-desc">
                   {(() => {
-                    const tagged = taggedSpell("Cổng không gian GX-01");
-                    return tagged ? <TaggedBody lines={tagged.lines} notes={tagged.notes} /> : null;
+                    const tagged = taggedSpell(gateIntro.fuse ? "Cổng dung hợp" : "Cổng không gian GX-01");
+                    if (tagged) return <TaggedBody lines={tagged.lines} notes={tagged.notes} />;
+                    // Cổng dung hợp chưa có bản tô màu: hiện đúng chữ lá trong catalog.
+                    return gateIntro.fuse ? (spellCard(FUSE_GATE_CARD)?.effect ?? "").split("\n").map((line, at) => <p key={at}>{line}</p>) : null;
                   })()}
                 </div>
                 <div className="gate-intro-ask">{askInk(tr("Bạn đã nắm rõ luật của môi trường chưa?"))}</div>
@@ -12621,7 +12658,7 @@ function PlayPage() {
                 primary: true,
                 go: () => {
                   const intro = gateIntro;
-                  markGateIntro(intro.deck);
+                  markGateIntro(intro.deck, intro.fuse);
                   setGateIntro(null);
                   playUi("confirm");
                   if (intro.draw !== null) {
