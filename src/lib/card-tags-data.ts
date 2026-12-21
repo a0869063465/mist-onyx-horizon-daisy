@@ -1006,7 +1006,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
   },
   "Cưỡi rồng": {
    "lines": [
-    "{turn|Khi phát động tấn công}, {turn|50% công} sẽ {tru|gây sát thương chuẩn}, và {hp|hồi máu} cho bản thân."
+    "{turn|Khi phát động tấn công}, {turn|60% công} sẽ {tru|gây sát thương chuẩn}, và {hp|hồi máu} cho bản thân."
    ]
   }
  },

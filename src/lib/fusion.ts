@@ -113,4 +113,4 @@ export function setFusions(
 export const HEXERS = ["phu-thuy-ti-hon", "phu-thuy-tap-su", "phu-thuy-bac-thay"] as const;
 export const isHexer = (id: string | null | undefined): boolean => Boolean(id && (HEXERS as readonly string[]).includes(id));
 /** Sát thương Cầu sấm cộng thêm theo lá: Tập sự +1, Bậc thầy +1. */
-export const hexBonus = (id: string | null | undefined): number => (id === "phu-thuy-tap-su" || id === "phu-thuy-bac-thay" ? 1 : 0);
+export const hexBonus = (id: string | null | undefined): number => (id === "phu-thuy-tap-su" ? 1 : id === "phu-thuy-bac-thay" ? 2 : 0);

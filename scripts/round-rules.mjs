@@ -1447,7 +1447,7 @@ test("Phù thuỷ tập sự / bậc thầy (18/11): dung hợp từ tí hơn, C
   const base = hand(board({}, {}), ["phu-thuy-ti-hon", "phu-thuy-ti-hon", "phu-thuy-ti-hon"], 4);
   const ways = D.setFusionsFor(base, 0, 0).map((w) => w.result).sort();
   assert.deepEqual(ways, ["phu-thuy-bac-thay", "phu-thuy-tap-su"]);
-  // Cầu sấm (thang sao mới 06/12): tí hơn 1 + sao, tập sự 2 + sao, bậc thầy 2 + sao (sao 3: 4 / 5 / 5).
+  // Cầu sấm (thang sao mới 06/12): tí hơn 1 + sao, tập sự 2 + sao, bậc thầy 2 + sao (sao 3: 4 / 5 / 6, chủ game 21/12: bậc thầy gốc cao hơn tập sự 1).
   const hit = (id, extraMon = {}) => {
     let s = board({ 0: [id, extraMon] }, { 0: ["may-chem", { hp: 20, maxHp: 20, def: 0, mdef: 0 }] });
     s = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, stars: 3, orb: 3 } : p)) };
@@ -1456,7 +1456,7 @@ test("Phù thuỷ tập sự / bậc thầy (18/11): dung hợp từ tí hơn, C
   };
   assert.equal(hit("phu-thuy-ti-hon").dealt, 4);
   assert.equal(hit("phu-thuy-tap-su").dealt, 5);
-  assert.equal(hit("phu-thuy-bac-thay").dealt, 5);
+  assert.equal(hit("phu-thuy-bac-thay").dealt, 6);
   // Bậc thầy giết được mục tiêu: Cầu sấm của nó +1 vĩnh viễn; không giết thì không tăng.
   let kill = board({ 0: ["phu-thuy-bac-thay", {}] }, { 0: ["may-chem", { hp: 2, maxHp: 2, def: 0, mdef: 0 }] });
   kill = { ...kill, players: kill.players.map((p, i) => (i === 0 ? { ...p, stars: 3, orb: 3 } : p)) };
@@ -1505,17 +1505,17 @@ test("Chiến binh kỳ nhông / cưỡi rồng (18/11): dung hợp với Rồng
   assert.ok(hex.players[0].orb < 3, "skill vẫn tốn mana");
   const breath = skill("rong-con", 0);
   assert.ok(!at(breath, 1, 0) || at(breath, 1, 0).hp < 4, "đòn 3 sát thương: không né");
-  // Cưỡi rồng: công 4 = 2 vật lý + 2 chuẩn; vào quái thủ 1 mất 3 máu, nó hồi 2 máu.
+  // Cưỡi rồng (21/12): công 5, 60% = 3 chuẩn + 2 vật lý; vào quái thủ 1 mất 4 máu, nó hồi 3 máu.
   let r = board({ 0: ["chien-binh-cuoi-rong", { hp: 3, maxHp: 6 }] }, { 0: ["may-chem", { atk: 0, def: 1, mdef: 0, hp: 20, maxHp: 20 }] });
   r = D.passResponse(D.attackMonster(r, uid(r, 0, 0), uid(r, 1, 0)));
-  assert.equal(at(r, 1, 0).hp, 17, r.live);
-  assert.equal(at(r, 0, 0).hp, 5, r.live);
+  assert.equal(at(r, 1, 0).hp, 16, r.live);
+  assert.equal(at(r, 0, 0).hp, 6, r.live);
   // Vào người chơi: mất 4 máu, nó hồi 2.
   let face = board({ 0: ["chien-binh-cuoi-rong", { hp: 3, maxHp: 6 }] }, {});
   const hp = face.players[1].hp;
   face = D.passResponse(D.attackFace(face, uid(face, 0, 0)));
-  assert.equal(face.players[1].hp, hp - 4, face.live);
-  assert.equal(at(face, 0, 0).hp, 5, face.live);
+  assert.equal(face.players[1].hp, hp - 5, face.live);
+  assert.equal(at(face, 0, 0).hp, 6, face.live);
 });
 
 test("Gió dịu đi: Nắng và gió ẩn bị đánh thì tự lật, chặn đòn; kẻ đánh đã hành động, đối thủ mất 1 mana và 1 mana trong mộ", () => {

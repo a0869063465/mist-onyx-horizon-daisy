@@ -6763,7 +6763,7 @@ function stampLegend(state: Duel, uids: string[]): Duel {
  * lên (đánh thường: công kẻ đánh; skill, phép: tổng sát thương của đòn lên nó) thì né đòn đó với xác suất 65%. Số đọc từ chữ lá.
  */
 export const DODGERS: ReadonlySet<string> = new Set(["chien-binh-ky-nhong", "chien-binh-cuoi-rong"]);
-/** Chiến binh cưỡi rồng: Cưỡi rồng, khi phát động tấn công 50% công thành sát thương chuẩn và hồi máu cho nó (chủ game 18/11). */
+/** Chiến binh cưỡi rồng: Cưỡi rồng, khi phát động tấn công 60% công thành sát thương chuẩn và hồi máu cho nó (chủ game 18/11). */
 export const DRAGOON = "chien-binh-cuoi-rong";
 function dodgeFloor(id: string): number {
   return grabNums(skillText(id), /từ\s*(\d+)\s*trở lên/gi)[0] ?? 5;
@@ -6774,7 +6774,7 @@ function dodgeChance(id: string): number {
 /** Phần công thành sát thương chuẩn của Cưỡi rồng, làm tròn (luật làm tròn chung). */
 const beamedFace = (mon: FieldMon): boolean => Boolean(mon.horn || mon.gaze || mon.bolt);
 export function rideTrue(raw: number): number {
-  const pct = grabNums(skillText(DRAGOON), /(\d+)\s*%\s*công/gi)[0] ?? 50;
+  const pct = grabNums(skillText(DRAGOON), /(\d+)\s*%\s*công/gi)[0] ?? 60;
   return Math.max(0, Math.round((raw * pct) / 100));
 }
 /** Né của Linh hoạt trong một việc: lần gieo đầu quyết định, các lần hỏi lại trong cùng việc dùng lại kết quả đó. */
@@ -24404,7 +24404,7 @@ export const LINK_CARD = "lien-ket-suc-manh";
 
 /** Các loại lá trong nhóm liên kết của `cardId` (trừ chính nó) còn trong bộ bài của `player`. */
 export function linkPicks(player: Player, cardId: string): string[] {
-  return relatedCards(cardId).filter((id) => id !== cardId && (player.monsterDeck.some((pile) => pile.id === id) || player.spellDeck.includes(id)));
+  return relatedCards(cardId).filter((id) => (player.monsterDeck.some((pile) => pile.id === id) || player.spellDeck.includes(id)));
 }
 
 /** Đồng minh trên sân chọn được cho Liên kết sức mạnh: còn lá trong nhóm để lấy. */
