@@ -13587,11 +13587,11 @@ function growSmash(state: Duel, uid: string | null | undefined, allow: boolean):
   // Khổng lồ thủ lĩnh: Đập phá also heals 1 (chủ game 18/11); health stops at the maximum.
   const leader = mon.cardId === "khong-lo-thu-linh";
   const cap = mon.maxHp || mon.hp;
-  const healed = leader ? Math.min(1, Math.max(0, cap - mon.hp)) : 0;
+  const healed = leader ? Math.min(3, Math.max(0, cap - mon.hp)) : 0;
   const grown = { ...grantAtk(mon, 1), hp: mon.hp + healed };
   const field = you.field.map((unit) => (unit?.uid === uid ? grown : unit));
   const next = patch(state, side, { ...you, field });
-  return stackAct(next, leader ? `${cardOf(mon).name} dùng Đập phá, tăng 1 công vĩnh viễn và hồi 1 máu.` : `${cardOf(mon).name} dùng Đập phá, tăng 1 công vĩnh viễn.`);
+  return stackAct(next, leader ? `${cardOf(mon).name} dùng Đập phá, tăng 1 công vĩnh viễn và hồi 3 máu.` : `${cardOf(mon).name} dùng Đập phá, tăng 1 công vĩnh viễn.`);
 }
 
 function grantWard(mon: FieldMon, n: number): FieldMon {

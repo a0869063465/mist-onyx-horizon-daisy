@@ -1382,8 +1382,8 @@ test("Phản phép: quái có Đòn đánh phép đánh vào Sứa bị tiêu di
   assert.equal(at(hit, 1, 0)?.lurk, undefined, "lật thành quái thường");
 });
 
-test("Khổng lồ thủ lĩnh: Đập phá +1 công và hồi 1 máu (không vượt máu tối đa); mặc giáp chỉ +1 công", () => {
-  for (const [id, heal] of [["khong-lo-thu-linh", 1], ["khong-lo-mac-giap", 0]]) {
+test("Khổng lồ thủ lĩnh: Đập phá +1 công và hồi 3 máu (không vượt máu tối đa); mặc giáp chỉ +1 công", () => {
+  for (const [id, heal] of [["khong-lo-thu-linh", 3], ["khong-lo-mac-giap", 0]]) {
     let s = board({ 0: [id, { hp: 5, maxHp: 9 }] }, { 0: ["may-chem", { hp: 20, maxHp: 20, atk: 0 }] });
     s = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, orb: 2 } : p)) };
     const atk0 = at(s, 0, 0).atk;
@@ -1408,7 +1408,7 @@ test("Dung hợp: ra quái N sao cần người chơi từ N-1 sao (rồng ác m
 });
 
 test("Dung hợp Khổng lồ (18/11): 3 lá 1 mắt trên tay chọn Mặc giáp hoặc Thủ lĩnh; tính 1 lượt triệu hồi; thiếu sao thì đứng yên", () => {
-  const withHand = (s, ids, extra = {}) => ({ ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, reserve: ids.map((id) => ({ id, hp: 3, maxHp: 3 })), stars: 3, orb: 3, summons: 0, fresh: [], ...extra } : p)) });
+  const withHand = (s, ids, extra = {}) => ({ ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, reserve: ids.map((id) => ({ id, hp: 3, maxHp: 3 })), stars: 4, orb: 3, summons: 0, fresh: [], ...extra } : p)) });
   const s = withHand(board({}, {}), ["khong-lo-mot-mat", "khong-lo-mot-mat", "khong-lo-mot-mat"]);
   const ways = D.setFusionsFor(s, 0, 0).map((w) => w.result).sort();
   assert.deepEqual(ways, ["khong-lo-mac-giap", "khong-lo-thu-linh"]);
@@ -3429,7 +3429,7 @@ test("Cầu sấm vào người (30/11, kiểm lại): mọi Phù thuỷ bắn v
 });
 
 test("Dung hợp thiếu sao (02/12): khoá ít nhất 2 vòng rồi chờ vòng chủ giữ token; không chặn, không Trả đòn", () => {
-  const withHand = (s) => ({ ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, reserve: [1, 2, 3].map(() => ({ id: "khong-lo-mot-mat", hp: 3, maxHp: 3 })), stars: 3, orb: 3, summons: 0, fresh: [] } : p)) });
+  const withHand = (s) => ({ ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, reserve: [1, 2, 3].map(() => ({ id: "khong-lo-mot-mat", hp: 3, maxHp: 3 })), stars: 4, orb: 3, summons: 0, fresh: [] } : p)) });
   // Hết vòng: cả hai bỏ lượt liên tiếp.
   const nextRound = (s) => {
     const r0 = s.round ?? s.turn;
@@ -3461,17 +3461,17 @@ test("Dung hợp thiếu sao (02/12): khoá ít nhất 2 vòng rồi chờ vòng
   t = nextRound(t);
   assert.equal(boss(t).fuseRest, undefined, "vòng 4 token mình: mở");
   // Đủ sao: không khoá.
-  const full = D.fuseSet({ ...withHand(board({}, {})), players: withHand(board({}, {})).players.map((p, i) => (i === 0 ? { ...p, stars: 4 } : p)) }, 0, "khong-lo-thu-linh", 0);
+  const full = D.fuseSet({ ...withHand(board({}, {})), players: withHand(board({}, {})).players.map((p, i) => (i === 0 ? { ...p, stars: 5 } : p)) }, 0, "khong-lo-thu-linh", 0);
   assert.equal(boss(full).fuseRest, undefined);
   assert.equal(boss(full).dim, false);
 });
 
 test("Dung hợp thiếu sao (20/12): sao người chơi lên bằng sao quái thì mở khoá ngay, mọi quái dung hợp", () => {
-  const withHand = (s) => ({ ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, reserve: [1, 2, 3].map(() => ({ id: "khong-lo-mot-mat", hp: 3, maxHp: 3 })), stars: 3, orb: 3, summons: 0, fresh: [] } : p)) });
+  const withHand = (s) => ({ ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, reserve: [1, 2, 3].map(() => ({ id: "khong-lo-mot-mat", hp: 3, maxHp: 3 })), stars: 4, orb: 3, summons: 0, fresh: [] } : p)) });
   const boss = (s) => s.players[0].field.find((m) => m?.cardId === "khong-lo-thu-linh");
   let s = D.fuseSet(withHand(board({}, {}, { turn: 0, round: 0 })), 0, "khong-lo-thu-linh", 0);
   assert.equal(boss(s).fuseRest, 2, s.live);
-  s = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, stars: 4 } : p)) };
+  s = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, stars: 5 } : p)) };
   s = D.draw(s);
   assert.equal(boss(s).fuseRest, undefined, "đủ sao: mở khoá ngay");
   assert.equal(boss(s).dim, false);
