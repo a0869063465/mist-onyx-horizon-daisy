@@ -6229,42 +6229,39 @@ export function fuseSummonBar(player: Player, fieldUids: string[]): string | nul
 /**
  * Nguyên liệu truyền phần có lợi CỦA CHÍNH NÓ sang quái dung hợp (chủ game 21/12, áp mọi đường dung hợp: kéo từ tay, lá
  * giống nhau, trên sân, ba hiệp sĩ, Chị em Harpie, Valkyrion). Nhiều nguyên liệu thì cộng dồn. Truyền:
- * - chỉ số cộng thêm vĩnh viễn (phần `raised` còn lại sau khi bỏ phần tạm): Đập phá, thưởng hiến tế, Lão hoá đồng minh,
- *   ấn Điểu long, Lời thề hộ vệ, Giáp cơ khí, bậc Giảo hoạt…; máu tối đa tăng bao nhiêu thì máu hiện tại tăng bấy nhiêu;
- * - `skillUp` vĩnh viễn (bỏ phần Bí kíp ma thuật `tome` chờ dùng và phần môi trường Núi `envSkill`);
- * - `hexKills` (số quái Cầu sấm đã hạ, kể cả của Phù thuỷ tí hơn); Phù thuỷ bậc thầy đổi tổng đó thành `skillUp`;
- * - Sừng lôi phá (`horn`, cả +3 công đòn đầu `hornFirst` chưa dùng), nếu quái ra mang sừng được (`hornFit`);
- * - thưởng hiến tế còn lại (`vowMend`, `vowPierce`);
- * - Điện lưu của nam châm: mỗi stack thành 1 lần Điện lưu của Valkyrion (+2 công, +1 thủ, +1 thủ phép).
- * KHÔNG truyền: hào quang của quái khác (tính lúc đọc, không lưu trên nguyên liệu), bất lợi và khống chế, chỉ số tạm có hạn
- * (Trăng tròn, Xông trận, Càng xinh đẹp, lớp Hung hăng chưa thành vĩnh viễn, Siêu giáp, Kiếm tiên, Long thần hoàn, Dấu ấn
- * phượng hoàng, Cuồng nộ của Berfomet, phù hộ/khiên/lá chắn tạm…), phần môi trường (Cứ địa máy móc, Rừng rậm), lá Trang bị.
+ * - chỉ số cộng thêm (`raised`, trừ phần môi trường và Robot mini): Đập phá, thưởng hiến tế, Lão hoá đồng minh, ấn Điểu long,
+ *   Lời thề hộ vệ, Giáp cơ khí…; máu tối đa tăng bao nhiêu thì máu hiện tại tăng bấy nhiêu;
+ * - buff TẠM có lợi giữ NGUYÊN tính chất tạm (chủ game 21/12): Trăng tròn, Xông trận, Càng xinh đẹp, lớp Hung hăng, Siêu giáp,
+ *   Tích điện (giữ số), Kiếm tiên, chỉ số tạm Long thần hoàn, Dấu ấn phượng hoàng, lá Trang bị, Suối nguồn sinh mệnh, giáp lá
+ *   cà, phù hộ (công, sát thương, thủ đòn kế, thủ tạm), khiên hiệp sĩ, Động viên, Máu chiến, Vó ngựa, Núi dung nham, lá chắn,
+ *   khiên phép, Bí kíp ma thuật: hết hạn trên quái dung hợp như trên nguyên liệu;
+ * - `skillUp` (bỏ phần môi trường Núi `envSkill`), `hexKills` (Phù thuỷ bậc thầy đổi tổng thành `skillUp`);
+ * - Sừng lôi phá (`horn`, `hornFirst`) nếu quái ra mang sừng được (`hornFit`); thưởng hiến tế còn lại (`vowMend`, `vowPierce`);
+ * - Điện lưu của nam châm: mỗi stack thành 1 lần Điện lưu của Valkyrion (`VALK_GAIN`: +2 công, +1 thủ, +1 thủ phép, nội tại nâng cấp).
+ * KHÔNG truyền: hào quang của quái khác (tính lúc đọc, không lưu trên nguyên liệu), bất lợi và khống chế, Cuồng nộ của
+ * Berfomet và Hỗn thú, phần môi trường, Robot mini lắp ghép, bộ đồ của đòn/skill riêng (`veil`, `oath`, `guarding`, `gaze`,
+ * `bolt`, `godPunch`, `godWave`), cường hoá Chiến sĩ gặm nhấm (`buff`), Giáp thép (`plate`).
  * Chị em Harpie vẫn giữ luật riêng 26/11 với Harpie Lady trên sân làm gốc; các nguyên liệu còn lại truyền theo luật này.
  */
 type FuseMatMon = Omit<FieldMon, "uid">;
 
-/** Phần chỉ số cộng thêm vĩnh viễn của một nguyên liệu (không âm), `horn`: quái ra có giữ sừng không. */
+/** Chỉ số cộng thêm của một nguyên liệu (không âm), gồm cả phần buff tạm nằm trong `raised`; `horn`: quái ra có giữ sừng không. */
 function fuseKeepStats(mon: FuseMatMon, horn: boolean): { atk: number; def: number; mdef: number; hp: number } {
   const raised = mon.raised ?? { atk: 0, def: 0, mdef: 0, hp: 0 };
-  const gear = (mon.gear ?? []).reduce((sum, worn) => ({ atk: sum.atk + worn.atk, def: sum.def + worn.def, mdef: sum.mdef + worn.mdef, hp: sum.hp + worn.hp }), { atk: 0, def: 0, mdef: 0, hp: 0 });
-  const moon = (mon.moon ?? []).reduce((sum, layer) => sum + layer.n, 0);
-  const rally = mon.rally?.length ?? 0;
-  const beauty = mon.beauty?.length ?? 0;
-  const rage = mon.rage ? 1 : 0;
-  const coat = mon.coat?.length ?? 0;
-  const boost = mon.dragonBoost ?? { atk: 0, def: 0, mdef: 0 };
   const dock = mon.dockBuff ?? 0;
-  const tempAtk = gear.atk + moon + rally + beauty + rage + (mon.volt ?? 0) + (mon.edge ?? 0) + boost.atk + dock + (horn ? 0 : mon.hornFirst ?? 0);
-  const tempDef = gear.def + (mon.armor ?? 0) + coat + boost.def;
-  const tempMdef = gear.mdef + coat + boost.mdef;
-  const tempHp = gear.hp + (mon.envHp ? 2 : 0) + beauty + rage + (mon.phoenix ? PHOENIX_HP : 0) + dock;
+  const tempAtk = dock + (horn ? 0 : mon.hornFirst ?? 0);
+  const tempDef = mon.armor ?? 0;
+  const tempHp = (mon.envHp ? 2 : 0) + dock;
   return {
     atk: Math.max(0, raised.atk - tempAtk),
     def: Math.max(0, raised.def - tempDef),
-    mdef: Math.max(0, raised.mdef - tempMdef),
+    mdef: Math.max(0, raised.mdef),
     hp: Math.max(0, raised.hp - tempHp),
   };
 }
+
+const sumOr = (a: number | undefined, b: number | undefined) => (b ? (a ?? 0) + b : a);
+const joinOr = <T,>(a: T[] | undefined, b: T[] | undefined): T[] | undefined => (b?.length ? [...(a ?? []), ...b] : a);
 
 /** Quái dung hợp `born` (vừa `place`) nhận phần có lợi của các nguyên liệu `mats` (quái trên sân, hoặc `saved` của lá trên tay). */
 function fuseInherit(born: FieldMon, mats: Array<FuseMatMon | null | undefined>): FieldMon {
@@ -6274,25 +6271,71 @@ function fuseInherit(born: FieldMon, mats: Array<FuseMatMon | null | undefined>)
   const gain = { atk: 0, def: 0, mdef: 0, hp: 0 };
   let skill = 0;
   let kills = 0;
-  let hornFirst = 0;
-  let mend = 0;
-  let pierce = false;
   let flux = 0;
+  let next: FieldMon = born;
+  // Hung hăng và Dấu ấn phượng hoàng chỉ giữ 1 lớp trên một quái: lớp dư không truyền (bỏ cả phần chỉ số của lớp đó).
+  let rageTaken = Boolean(next.rage);
+  let phoenixTaken = Boolean(next.phoenix);
   for (const mat of list) {
     const part = fuseKeepStats(mat, horn);
+    if (mat.rage) {
+      if (rageTaken) {
+        part.atk = Math.max(0, part.atk - 1);
+        part.hp = Math.max(0, part.hp - 1);
+      } else next = { ...next, rage: mat.rage };
+      rageTaken = true;
+    }
+    if (mat.phoenix) {
+      if (phoenixTaken) part.hp = Math.max(0, part.hp - PHOENIX_HP);
+      else next = { ...next, phoenix: mat.phoenix };
+      phoenixTaken = true;
+    }
+    // Buff tạm nằm thẳng trong chỉ số (không trong `raised`): Suối nguồn và giáp lá cà (máu tối đa), phù hộ thủ / thủ phép.
+    const spring = mat.spring ?? 0;
+    const clashHp = mat.clash?.maxHp ?? 0;
     gain.atk += part.atk;
-    gain.def += part.def;
-    gain.mdef += part.mdef;
-    gain.hp += part.hp;
-    skill += Math.max(0, (mat.skillUp ?? 0) - (mat.tome ?? 0) - (mat.envSkill ? 1 : 0));
+    gain.def += part.def + (mat.blessDef ?? 0);
+    gain.mdef += part.mdef + (mat.blessMdef ?? 0);
+    gain.hp += part.hp + spring + clashHp;
+    skill += Math.max(0, (mat.skillUp ?? 0) - (mat.envSkill ? 1 : 0));
     kills += mat.hexKills ?? 0;
-    if (horn) hornFirst += mat.hornFirst ?? 0;
-    mend += mat.vowMend ?? 0;
-    pierce = pierce || Boolean(mat.vowPierce);
     flux += fluxStacks(mat as FieldMon);
+    const boost = mat.dragonBoost;
+    const clash = mat.clash;
+    next = {
+      ...next,
+      moon: joinOr(next.moon, mat.moon),
+      rally: joinOr(next.rally, mat.rally),
+      beauty: joinOr(next.beauty, mat.beauty),
+      coat: joinOr(next.coat, mat.coat),
+      gear: joinOr(next.gear, mat.gear),
+      volt: sumOr(next.volt, mat.volt),
+      edge: sumOr(next.edge, mat.edge),
+      tome: sumOr(next.tome, mat.tome),
+      spring: sumOr(next.spring, mat.spring),
+      blessDef: sumOr(next.blessDef, mat.blessDef),
+      blessMdef: sumOr(next.blessMdef, mat.blessMdef),
+      blessAtk: sumOr(next.blessAtk, mat.blessAtk),
+      blessDmg: sumOr(next.blessDmg, mat.blessDmg),
+      nextDef: sumOr(next.nextDef, mat.nextDef),
+      tempGuard: sumOr(next.tempGuard, mat.tempGuard),
+      cheer: sumOr(next.cheer, mat.cheer),
+      hoofCarry: sumOr(next.hoofCarry, mat.hoofCarry),
+      lava: sumOr(next.lava, mat.lava),
+      vowMend: sumOr(next.vowMend, mat.vowMend),
+      ...(mat.fury ? { fury: true } : {}),
+      ...(mat.vowPierce ? { vowPierce: true } : {}),
+      ...(horn && mat.hornFirst ? { hornFirst: (next.hornFirst ?? 0) + mat.hornFirst } : {}),
+      ...(mat.aegis ? { aegis: Math.max(next.aegis ?? 0, mat.aegis) } : {}),
+      ...(mat.spellWard ? { spellWard: Math.max(next.spellWard ?? 0, mat.spellWard) } : {}),
+      ...(mat.kGuard ? { kGuard: { def: (next.kGuard?.def ?? 0) + mat.kGuard.def, mdef: (next.kGuard?.mdef ?? 0) + mat.kGuard.mdef } } : {}),
+      ...(boost ? { dragonBoost: { atk: (next.dragonBoost?.atk ?? 0) + boost.atk, def: (next.dragonBoost?.def ?? 0) + boost.def, mdef: (next.dragonBoost?.mdef ?? 0) + boost.mdef, ...(boost.magic || next.dragonBoost?.magic ? { magic: true } : {}) } } : {}),
+      ...(clash ? { clash: { atk: (next.clash?.atk ?? 0) + clash.atk, def: (next.clash?.def ?? 0) + clash.def, maxHp: (next.clash?.maxHp ?? 0) + clash.maxHp, mdef: (next.clash?.mdef ?? 0) + (clash.mdef ?? 0) } } : {}),
+    };
   }
-  let next: FieldMon = born;
   if (gain.atk || gain.def || gain.mdef || gain.hp) {
+    // Phần nằm thẳng trong chỉ số không qua `raised` (Suối nguồn, giáp lá cà, phù hộ thủ) giữ đúng như trên nguyên liệu.
+    const outside = list.reduce((sum, mat) => ({ def: sum.def + (mat.blessDef ?? 0), mdef: sum.mdef + (mat.blessMdef ?? 0), hp: sum.hp + (mat.spring ?? 0) + (mat.clash?.maxHp ?? 0) }), { def: 0, mdef: 0, hp: 0 });
     next = {
       ...next,
       atk: next.atk + gain.atk,
@@ -6300,7 +6343,7 @@ function fuseInherit(born: FieldMon, mats: Array<FuseMatMon | null | undefined>)
       mdef: next.mdef + gain.mdef,
       maxHp: (next.maxHp || next.hp) + gain.hp,
       hp: next.hp + gain.hp,
-      raised: markRaised(next, gain),
+      raised: markRaised(next, { atk: gain.atk, def: gain.def - outside.def, mdef: gain.mdef - outside.mdef, hp: gain.hp - outside.hp }),
     };
   }
   // Phù thuỷ bậc thầy (chủ game 21/12, Gc5): số quái Cầu sấm nguyên liệu đã hạ cộng vào Cầu sấm của nó.
@@ -6308,9 +6351,7 @@ function fuseInherit(born: FieldMon, mats: Array<FuseMatMon | null | undefined>)
   if (master) skill += kills;
   if (skill) next = { ...next, skillUp: (next.skillUp ?? 0) + skill };
   if (kills && !master) next = { ...next, hexKills: (next.hexKills ?? 0) + kills };
-  if (horn) next = { ...next, horn: "plain", ...(hornFirst ? { hornFirst: (next.hornFirst ?? 0) + hornFirst } : {}) };
-  if (mend) next = { ...next, vowMend: (next.vowMend ?? 0) + mend };
-  if (pierce) next = { ...next, vowPierce: true };
+  if (horn) next = { ...next, horn: "plain" };
   if (flux && next.cardId === VALK) {
     const valk = next.valk ?? { atk: 0, guard: 0 };
     next = { ...next, valk: { atk: valk.atk + flux * VALK_GAIN.atk, guard: valk.guard + flux * VALK_GAIN.guard } };
@@ -7739,7 +7780,7 @@ function strikePair(attacker0: FieldMon, defender: FieldMon, alliesA?: Array<Fie
   if (attacker.cardId === DRAGON) {
     if (wears(attacker, DRAGON_CARDS.tiger) && !numb(attacker)) d = frostOf(d);
     a = shedGuise(a);
-  }
+  } else if (a.dragonBoost) a = shedGuise(a);
   if (hasWrath(attacker.cardId)) a = calmWrath(a);
   // Valkyrion (chủ game 16/12): đòn đánh tay xong thì công cộng của Điện lưu mất.
   if (attacker.cardId === VALK) a = valkSpend(a);
@@ -7748,7 +7789,7 @@ function strikePair(attacker0: FieldMon, defender: FieldMon, alliesA?: Array<Fie
     if (wears(defender, DRAGON_CARDS.tiger) && !numb(defender)) a = frostOf(a);
     // Cuồng quyền (chủ game 10/12): đánh trả là ra đòn, về dạng gốc ngay và không chặn thêm.
     d = fistGuard(defender) ? { ...shedGuise(d), dim: true } : shedGuise(d);
-  }
+  } else if (hit.answered && d.dragonBoost) d = shedGuise(d);
   a = hornStrike(a);
   if (hit.answered) d = hornStrike(d);
   // Kiếm tiên: kẻ ra đòn hồi theo sát thương gây ra; quái bị đánh mà đánh trả cũng là ra đòn.
@@ -10583,7 +10624,8 @@ function swordCap(): number {
 
 /** Kiếm sĩ tiên tộc vừa ra đòn gây `dealt` sát thương thật: ghi lại để hồi máu, bỏ công cộng thêm vừa dùng. */
 function swordStrike(mon: FieldMon, dealt: number): FieldMon {
-  if (mon.cardId !== SOUL_ID) return mon;
+  // Công Kiếm tiên truyền sang quái dung hợp (chủ game 21/12) vẫn chỉ cho lần ra đòn kế tiếp.
+  if (mon.cardId !== SOUL_ID) return mon.edge ? dropEdge(mon) : mon;
   if (!numb(mon) && dealt > 0) swordDue.push({ uid: mon.uid, n: dealt });
   return dropEdge(mon);
 }
@@ -23123,7 +23165,8 @@ function shedStriker(state: Duel, uid: string): Duel {
     if (!mon.wrath && !mon.beast) return state;
     return patch(state, side, { ...player, field: player.field.map((unit) => (unit?.uid === uid ? calmWrath(unit) : unit)) as Player["field"] });
   }
-  if (!mon || mon.cardId !== DRAGON || (!mon.guise && !mon.dragonBoost)) return state;
+  // Chỉ số tạm Long thần hoàn truyền sang quái dung hợp (chủ game 21/12) cũng mất sau lần ra đòn.
+  if (!mon || (!mon.dragonBoost && (mon.cardId !== DRAGON || !mon.guise))) return state;
   return patch(state, side, { ...player, field: player.field.map((unit) => (unit?.uid === uid ? shedGuise(unit) : unit)) as Player["field"] });
 }
 
@@ -25161,9 +25204,15 @@ function coatTick(state: Duel): Duel {
   const bursts: Array<{ side: Side; uid: string }> = [];
   for (const side of [0, 1] as const) {
     const player = next.players[side];
-    if (!player.field.some((mon) => mon && mon.hp > 0 && mon.cardId === GIAP)) continue;
+    if (!player.field.some((mon) => mon && mon.hp > 0 && (mon.cardId === GIAP || mon.coat?.length))) continue;
     const gifts: Array<{ owner: Side; n: number }> = [];
     const field = player.field.map((mon) => {
+      // Lớp Siêu giáp truyền sang quái dung hợp (chủ game 21/12): vẫn bớt lượt và tan, không có phần nội tại của Giáp thú.
+      if (mon && mon.hp > 0 && mon.cardId !== GIAP && mon.coat?.length) {
+        const left = mon.coat.map((n) => n - 1);
+        const kept = left.filter((n) => n > 0);
+        return { ...dropCoat(mon, left.length - kept.length), coat: kept.length ? kept : undefined };
+      }
       if (!mon || mon.hp <= 0 || mon.cardId !== GIAP) return mon;
       const left = (mon.coat ?? []).map((n) => n - 1);
       const gone = left.filter((n) => n <= 0).length;

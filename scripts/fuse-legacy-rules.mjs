@@ -119,10 +119,11 @@ test("Tí hơn (2 + 1 quái đã hạ) → Tập sự giữ hexKills 3; Tập s�
   assert.ok(!at(n2, 0).hexKills, "đã đổi thành Cầu sấm");
 });
 
-test("skillUp vĩnh viễn truyền, phần Bí kíp ma thuật chờ dùng (tome) và môi trường Núi không truyền", () => {
+test("skillUp truyền, Bí kíp ma thuật (tome) truyền vẫn là phần chờ dùng, môi trường Núi không truyền", () => {
   const s = board([[0, mon("a", TINY, { skillUp: 4, tome: 2 })], [1, mon("b", TINY, { skillUp: 2, envSkill: true })]]);
   const n = D.fuseField(s, ["a", "b"], 0);
-  assert.equal(at(n, 0).skillUp, 3);
+  assert.equal(at(n, 0).skillUp, 5);
+  assert.equal(at(n, 0).tome, 2);
 });
 
 test("Valkyrion nhận Điện lưu của 3 nam châm (3 + 2 + 1 stack = 6 lần: +12 công, +6 phòng ngự)", () => {
@@ -165,13 +166,40 @@ test("Hào quang (Yêu tinh chúc phúc) không truyền: chỉ số ra như lá
   assert.ok(!out.raised);
 });
 
-test("Chỉ số tạm (Trăng tròn, Xông trận, Siêu giáp, lá Trang bị) không truyền", () => {
-  const a = grown("a", EYE, { atk: 3, def: 2, mdef: 1 }, { moon: [{ n: 1, left: 1 }], rally: [2], coat: [2], gear: [{ id: "x", atk: 0, def: 1, mdef: 0, hp: 0 }] });
-  const s = board([[0, a], [1, mon("b", EYE)]]);
+test("Buff tạm truyền, giữ nguyên tính chất tạm (Trăng tròn, Xông trận, Siêu giáp, Trang bị, Suối nguồn, lá chắn)", () => {
+  const a = grown("a", EYE, { atk: 3, def: 2, mdef: 1 }, { moon: [{ n: 1, left: 1 }], rally: [2], coat: [2], gear: [{ id: "x", atk: 0, def: 1, mdef: 0, hp: 0 }], aegis: 2, blessAtk: 2 });
+  const b = mon("b", EYE, { spring: 2, maxHp: card(EYE).hp + 2, hp: card(EYE).hp + 2, kGuard: { def: 1, mdef: 0 } });
+  const s = board([[0, a], [1, b]]);
   const out = at(D.fuseField(s, ["a", "b"], 0), 0);
-  assert.equal(out.atk, card(ARMOR).atk + 1, "chỉ còn 1 công vĩnh viễn");
-  assert.equal(out.def, card(ARMOR).def, "Siêu giáp + Trang bị không truyền");
-  assert.equal(out.mdef, card(ARMOR).mdef);
+  assert.equal(out.atk, card(ARMOR).atk + 3);
+  assert.deepEqual(out.moon, [{ n: 1, left: 1 }]);
+  assert.deepEqual(out.rally, [2]);
+  assert.deepEqual(out.coat, [2]);
+  assert.equal(out.gear.length, 1);
+  assert.equal(out.def, card(ARMOR).def + 2);
+  assert.equal(out.mdef, card(ARMOR).mdef + 1);
+  assert.equal(out.spring, 2);
+  assert.equal(out.maxHp, card(ARMOR).hp + 2, "Suối nguồn nằm trong máu tối đa");
+  assert.equal(out.aegis, 2);
+  assert.equal(out.blessAtk, 2);
+  assert.deepEqual(out.kGuard, { def: 1, mdef: 0 });
+  assert.ok(!out.raised.hp, "Suối nguồn không thành cộng vĩnh viễn");
+});
+
+test("Chỉ số tạm Long thần hoàn truyền sang quái dung hợp, mất sau lần ra đòn kế", () => {
+  const a = grown("a", EYE, { atk: 2 }, { dragonBoost: { atk: 2, def: 0, mdef: 0 } });
+  const s = { ...board([[0, a], [1, mon("b", EYE)]], { theirs: [[0, mon("x", "may-chem", { hp: 30, maxHp: 30 })]] }), round: 0 };
+  const n = D.fuseField(s, ["a", "b"], 0);
+  const out = at(n, 0);
+  assert.equal(out.atk, card(ARMOR).atk + 2);
+  assert.deepEqual(out.dragonBoost, { atk: 2, def: 0, mdef: 0 });
+  let t = { ...n, turn: 0, players: n.players.map((p, i) => (i === 0 ? { ...p, field: p.field.map((m) => (m ? { ...m, dim: false, used: false, fuseRest: undefined } : m)) } : p)) };
+  t = D.attackMonster(t, out.uid, "x");
+  for (let k = 0; k < 4 && (t.pending || t.hold); k += 1) t = D.passResponse(t);
+  const after = t.players[0].field.find((m) => m?.uid === out.uid);
+  assert.ok(after, t.live);
+  assert.ok(!after.dragonBoost, "hết sau đòn");
+  assert.equal(after.atk, card(ARMOR).atk + 1, "chỉ còn phần Đập phá của đòn này"); 
 });
 
 test("Bất lợi và khống chế không truyền", () => {
