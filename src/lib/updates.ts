@@ -1515,6 +1515,7 @@ export const PENDING_NOTES: string[] = [
   "Lá phép mới Phá giải phép thuật (0 mana): giải trừ khống chế và bất lợi trên 1 đồng minh, phá 1 tường thành của đối thủ, hoặc tạm dừng 1 môi trường của đối thủ trong 7 lượt.",
   "Lá phép mới Xiềng xích phá hoại (phép chậm 1 mana, nhóm Giải trừ): luật y hệt Giải thoát linh hồn, chỉ khác tên và hình.",
   "Bào mòn sinh mệnh vừa đánh ra đã có sẵn số đếm 1.",
+  "Hiệp sĩ của vua, Hiệp sĩ của hậu: Kiếm giảm từ +3 xuống +2 công cho đòn tấn công.",
   "Lá đang ngửa trên sân bị đưa về tay (như Hoán vị từ trường của Chiến binh nam châm Beta) thì nằm ngửa trên tay, đối thủ thấy mặt lá và bấm xem được tới khi lá rời tay. Lá đang úp thì về tay vẫn úp.",
 ];
 

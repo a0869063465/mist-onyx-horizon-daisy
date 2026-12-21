@@ -3198,7 +3198,7 @@ function knightVow(state: Duel, side: Side, mon: FieldMon): Duel {
  * Hiệp sĩ của vua, Hiệp sĩ của hậu (chủ game 25/11, chữ lá theo artifact "Xếp quái thú"):
  * Khiên: trước lần nhận sát thương đầu tiên trong lượt (chung), +4 thủ hoặc +4 thủ phép tuỳ sát thương sắp nhận, giữ tới
  * hết lượt. Đòn có cả vật lý lẫn phép thì theo phần nhiều hơn, bằng nhau thì thủ.
- * Kiếm: chỉ lúc tấn công chủ động (không chặn, không Trả đòn), hỏi có tiêu hao 1 mana để +3 công cho đòn đó không.
+ * Kiếm: chỉ lúc tấn công chủ động (không chặn, không Trả đòn), hỏi có tiêu hao 1 mana để +2 công cho đòn đó không.
  * Số đọc từ chữ lá nếu có, không thì dùng số chủ game chốt.
  */
 const BLADE_KNIGHTS = new Set([KING, QUEEN_KNIGHT]);
@@ -3219,7 +3219,7 @@ export function swordCost(cardId: string): number {
 }
 
 export function swordGain(cardId: string): number {
-  return knightFigure(cardId, /\+(\d+)\s*công khi tấn công/i, 3);
+  return knightFigure(cardId, /\+(\d+)\s*công khi tấn công/i, 2);
 }
 
 function shieldGain(cardId: string): number {

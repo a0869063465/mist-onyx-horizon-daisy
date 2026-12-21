@@ -9564,7 +9564,7 @@ function PlayPage() {
     const reactive = ready || coverReady || fairyUp || wallUp || spiritUp || mysticUp || blockUp;
     if (side === viewer && sealed && !harpyUp) return;
     const hatUp = side === viewer && canPlay && (Boolean(mon.capped) || mon.cardId === "mu") && hatFree(duel, side, mon.uid);
-    if (side === viewer && (hatUp || hatchReady || reelReady || harpyUp || ((!tired(mon) || twinSkillOpen(duel, side, mon.uid)) && (canPlay || reactive)))) {
+    if (side === viewer && (hatUp || hatchReady || reelReady || harpyUp || ((!tired(mon) || twinSkillOpen(duel, side, mon.uid) || (canPlay && hasButton(mon.uid))) && (canPlay || reactive)))) {
       setAim({ kind: "menu", uid: mon.uid });
       // Quái trong mũ (chủ game 11/12): bấm vào chỉ hiện menu Nhảy ra, không hiện bảng mô tả đè lên (khó bấm Nhảy ra).
       setLook(null);
@@ -15049,12 +15049,18 @@ function UnitActs({ rows, box, soloRed, down = false, riposte = false, free = fa
           onClick={onAsk ? () => onAsk(row) : row.go}
           onPointerDown={row.slide && onSlide ? (event) => onSlide(row.slide!, row.go, event) : undefined}
         >
-          <span className="unit-act-ico">
-            <span className="unit-act-core">
-              <SkillGlyph name={row.icon} />
+          {row.key.startsWith("fuse-field") ? (
+            <span className="unit-act-ico is-fuse-swirl">
+              <i className="act3d-swirl" />
             </span>
-            <Rim kind={row.kind} />
-          </span>
+          ) : (
+            <span className="unit-act-ico">
+              <span className="unit-act-core">
+                <SkillGlyph name={row.icon} />
+              </span>
+              <Rim kind={row.kind} />
+            </span>
+          )}
           <span className="unit-act-name">{tr(row.label)}</span>
         </button>
       ))}
