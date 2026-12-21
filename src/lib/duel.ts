@@ -12330,7 +12330,10 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
     if (where === null || !victim) return note(next, "Huỷ diệt không còn mục tiêu.", "spell");
     const owner = next.players[where];
     const field = owner.field.map((mon) => (mon?.uid === victim.uid ? { ...mon, hp: 0 } : mon)) as Player["field"];
-    const done = note(patch(next, where, dropDead({ ...owner, field })), `Huỷ diệt tiêu diệt ${cardOf(victim).name}.`, "spell");
+    // Chủ game 21/12: tiêu diệt xong thì hoàn lại cho chủ nhân của quái đó 1 mana.
+    const dead = dropDead({ ...owner, field });
+    const refunded = { ...dead, ...pour(dead.orb, dead.flask, 1) };
+    const done = note(patch(next, where, refunded), `Huỷ diệt tiêu diệt ${cardOf(victim).name} và hoàn lại cho chủ nhân của nó 1 mana.`, "spell");
     return done.step === "respond" ? keep(done) : done;
   }
   if (card.id === SCENT_CARD) {

@@ -1766,7 +1766,7 @@ export const SPELLS: SpellCard[] = [
     "id": "huy-diet",
     "name": "Huỷ diệt",
     "gems": 2,
-    "effect": "Tiêu diệt 1 quái thú địch bất kỳ.",
+    "effect": "Tiêu diệt 1 quái thú địch bất kỳ và hoàn lại cho chủ nhân của nó 1 mana",
     "picture": "spell:huy-diet"
   },
   {

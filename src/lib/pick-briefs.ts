@@ -14,7 +14,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "long-than-bach-ho": ["Long thần {act|ra đòn gây đóng băng} và {act|vô hiệu} skill bị động của mục tiêu"], // Claude đề xuất 13/12, CHỜ duyệt
   "long-than-cuong-quyen": ["{act|Hồi} {sheet-hp|2 máu} cho Long thần, {act|tăng} {sheet-guard|1 phòng ngự} nếu đang bị thương và {act|chặn} được 2 lần"],
   "long-than-huy-su": ["Long thần {act|ra đòn đánh phép} và {act|tăng} {sheet-def|4 thủ}"],
-  "huy-diet": ["{act|Tiêu diệt} {foe|1 quái thú địch}"],
+  "huy-diet": ["{act|Tiêu diệt} {foe|1 quái thú địch}", "Và {act|hoàn lại} cho chủ nhân của nó {mana|1 mana}"],
   "song-sat": ["{ally|2 quái thú đồng minh} cùng {act|tấn công} {foe|1 quái thú địch}"],
   "thoi-bay": ["{act|Huỷ} 2 lá phép ngẫu nhiên trên tay {foe|đối thủ}"],
   "soi-xich-dia-nguc": ["{act|Khống chế} và {act|xoá} {sheet-guard|phòng ngự} của {foe|1 quái thú địch}"],

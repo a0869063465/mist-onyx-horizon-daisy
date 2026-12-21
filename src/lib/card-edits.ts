@@ -213,6 +213,8 @@ function write(store: Store) {
 }
 
 const STALE_SKILLS: Array<[string, string]> = [
+  // Huỷ diệt (21/12): thêm hoàn lại cho chủ nhân quái bị diệt 1 mana.
+  ["huy-diet", "Tiêu diệt 1 quái thú địch bất kỳ."],
   // Long thần hoàn (18/12): Biến hoá theo mốc 3/4 sao, thêm Tiến hóa 5/6 sao, mỗi skill một Lưu ý.
   ["long-than-hoan", "**__Biến hoá__**:\nKhi ra sân, chọn 1 trong 3 lá phép tạo trên tay để biến hình.\n(Khi ngươi đạt đủ 4 sao sẽ có thêm 3 dạng biến hình nữa, và được nâng cấp thêm 1 công 2 máu)\n\n**__Linh hoạt__**:\nMỗi lần đổi dạng, long thần hồi 1 máu, nhận 1 công dùng cho lần tấn công tiếp theo.\n\nLưu ý: Các lá phép biến hình sẽ biến đổi hình dáng của long thần, và ban hiệu ứng ngay lập tức.\nLong thần sẽ trở về các chỉ số gốc sau khi nó tấn công xong."],
   // Beta (17/12): Hút thẳng từ bộ bài xuống sân, hoàn 1 mana nếu không làm được.

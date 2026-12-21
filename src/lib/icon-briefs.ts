@@ -497,7 +497,7 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "don-cuoi-cung":
         return ["Quái vừa bị hạ ra đòn cuối lên kẻ hạ nó", "Sát thương chuẩn, không né được"];
       case "huy-diet":
-        return ["Tiêu diệt 1 quái địch bất kỳ"];
+        return ["Tiêu diệt 1 quái địch bất kỳ", "Và hoàn lại cho chủ nhân của nó 1 mana"];
       case "harpie-giap-va-vuot":
         return ["Huỷ đòn đánh thường nhắm vào Harpie Lady", "+1 thủ vĩnh viễn", "Cô trả đòn ngay bằng sát thương phép"];
       case "harpie-roi-dien":
