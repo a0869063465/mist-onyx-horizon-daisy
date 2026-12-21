@@ -26,6 +26,8 @@ const LABEL_INKS = new Set([
 ]);
 
 
+/** "1 quái địch", "1 quái thú đồng minh", "2 kẻ địch bất kỳ"…: số + loại + phe + bổ nghĩa, một cụm. */
+export const SIDED_PHRASE = /^(?:\d+\s+)?(?:quái(?:\s+thú)?|kẻ)\s+(?:địch|đối\s+phương|đối\s+thủ|đồng\s+minh)(?:\s+(?:bất\s+kỳ|đầu\s+tiên|khác|mạnh\s+nhất|yếu\s+nhất|ẩn\s+mình))?/u;
 const NOTICE_RULES: Array<{ text: string; ink: Ink }> = [];
 for (const card of MONSTERS) NOTICE_RULES.push({ text: card.name, ink: GOD_NAMES[card.name]?.ink ?? monsterInk(card) });
 for (const card of FORMS) NOTICE_RULES.push({ text: card.name, ink: monsterInk(card) });
@@ -62,6 +64,7 @@ NOTICE_RULES.push(
   { text: "quái thú đồng minh", ink: "mon" },
   { text: "bất khả xâm phạm", ink: "phys" },
   { text: "Bất khả xâm phạm", ink: "phys" },
+  { text: "1 quái thú", ink: "mon" },
   { text: "1 quái", ink: "mon" },
   { text: "1 phép", ink: "spell" },
   { text: "Đại hồng thuỷ huỷ diệt", ink: "skill" },
@@ -169,6 +172,14 @@ export function noticeParts(raw: string, system = false, keepLead = false): Arra
   const out: Array<{ text: string; ink?: Ink }> = [];
   let index = 0;
   while (index < text.length) {
+    // Cụm đối tượng có phe ("1 quái địch", "1 quái thú đồng minh khác") là MỘT cụm, không cắt "1 quái" ra khỏi phần chỉ phe
+    // (chủ game 21/12: lỗi lặp nhiều lần). Phe do `addRoleInk` tô (địch đỏ, đồng minh xanh lá); chỗ không tô vai trò giữ cam.
+    const sided = index === 0 || !/[\p{L}\d]/u.test(text[index - 1] ?? "") ? SIDED_PHRASE.exec(text.slice(index)) : null;
+    if (sided) {
+      out.push({ text: sided[0], ink: "mon" });
+      index += sided[0].length;
+      continue;
+    }
     const hit = buckets.get(text[index])?.find((rule) => text.startsWith(rule.text, index));
     if (hit) {
       out.push({ text: GOD_NAMES[hit.text]?.show ?? hit.text, ink: hit.ink });
@@ -187,19 +198,19 @@ export function noticeParts(raw: string, system = false, keepLead = false): Arra
       index += dealt[0].length;
       continue;
     }
-    const phys = /^\d+ sát thương vật lý/.exec(text.slice(index));
+    const phys = /^(?:[Gg]ây(?: thêm)? )?\d+ sát thương vật lý/.exec(text.slice(index));
     if (phys) {
       out.push({ text: phys[0], ink: "phys" });
       index += phys[0].length;
       continue;
     }
-    const spell = /^\d+ sát thương phép/.exec(text.slice(index));
+    const spell = /^(?:[Gg]ây(?: thêm)? )?\d+ sát thương phép/.exec(text.slice(index));
     if (spell) {
       out.push({ text: spell[0], ink: "skill" });
       index += spell[0].length;
       continue;
     }
-    const tru = /^\d+ sát thương chuẩn/.exec(text.slice(index));
+    const tru = /^(?:[Gg]ây(?: thêm)? )?\d+ sát thương chuẩn/.exec(text.slice(index));
     if (tru) {
       out.push({ text: tru[0], ink: "tru" });
       index += tru[0].length;

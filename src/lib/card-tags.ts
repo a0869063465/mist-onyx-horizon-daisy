@@ -411,13 +411,13 @@ Object.assign((TAGGED_SKILLS["Thân rồng bầu trời Osiris"] ??= {}), {
   "Lôi điện": {
     lines: [
       "Khi {foe|đối thủ} {act|triệu hồi}, {act|khắc ấn} {skill|lôi điện} {act|phong ấn} hành động của quái đó {turn|trong lượt}.",
-      "{turn|Cuối lượt}, ấn {act|nổ}, gây {skill|5 sát thương chuẩn}.",
+      "{turn|Cuối lượt}, ấn {act|nổ}, {act|gây} {tru|5 sát thương chuẩn}.",
     ],
   },
   "Sấm từ siêu dẫn": {
     lines: [
       "{act|Tiêu hao} {mana|0 mana}, là skill {skill|nhanh}.",
-      "Gây {skill|sát thương chuẩn} bằng {atk|công hiện tại} lên {foe|1 quái địch} hoặc {foe|người chơi đối thủ}.",
+      "{act|Gây} {tru|sát thương chuẩn} bằng {atk|công hiện tại} lên {foe|1 quái địch} hoặc {foe|người chơi đối thủ}.",
     ],
     notes: ["Công của Thân rồng bằng 2 × (số lá bài trên tay + 1), đổi liên tục theo số lá trên tay."],
   },

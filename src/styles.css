@@ -16521,6 +16521,26 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 :is(.act-note, .msheet-brief) b.ink-act { color: #ffd43b; }
 :is(.act-note, .msheet-brief) b.ink-ally { color: #22b04f; }
 :is(.act-note, .msheet-brief) b.ink-place { color: #d9a86c; }
+/* Bảng chọn lá và bảng xác nhận thiếu 4 lớp này (chỉ có ở bảng chi tiết) nên chữ phòng ngự, đòn đánh phép, quái dung hợp, cường hoá ra trơn. */
+.act-note b.ink-sheet-guard, .act-note b.ink-fuse, .act-note b.ink-mag, .act-note b.ink-sheet-boost { font-weight: inherit; }
+.act-note b.ink-sheet-guard {
+  color: #ffbe0b;
+  background-image: linear-gradient(to bottom, #ffbe0b 0 55%, #b45cff 55% 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.act-note b.ink-fuse {
+  color: #ff2d2d;
+  background-image: linear-gradient(to bottom, #ee5bff 0 50%, #ff2d2d 50% 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.act-note b.ink-mag { color: #ee5bff; }
+.act-note b.ink-sheet-boost { color: #ffb800; }
 /* Môi trường nâu cát khác tông tường thành; tên skill luôn hồng (chủ game 11/12). */
 :is(.act-note, .msheet-brief) b.ink-env { color: #b07a45; }
 :is(.act-note, .msheet-brief) b.ink-skname { color: #ff4f93; }

@@ -45,9 +45,9 @@ const ROLE_RULES: Array<{ ink: RoleInk; re: RegExp }> = [
   rule("skname", String.raw`nội tại`),
   rule("place", String.raw`(?:trên|ở|về|từ|lên|vào|ra)\s+(?:sân|tay|xấp bài|bộ bài|mộ)|trên cùng xấp bài|hàng trước|hàng sau|ô thành|tường thành|Vùng hỗn mang|Gương phòng hộ|Giải thoát linh hồn|bộ bài|xấp bài`),
   // Phe địch (đỏ).
-  rule("foe", String.raw`người chơi đối thủ|quái thú địch|quái địch|kẻ địch|phe địch|đối thủ|đối phương`),
+  rule("foe", String.raw`người chơi đối thủ|(?:\d+\s+)?(?:quái\s+thú\s+địch|quái\s+địch|kẻ\s+địch)(?:\s+(?:bất\s+kỳ|đầu\s+tiên|khác|mạnh\s+nhất|yếu\s+nhất))?|phe địch|đối thủ|đối phương`),
   // Phe mình (xanh lá).
-  rule("ally", String.raw`quái thú đồng minh|đồng minh|phe ta|bộ bài của bạn`),
+  rule("ally", String.raw`(?:\d+\s+)?(?:quái\s+thú\s+đồng\s+minh|đồng\s+minh)(?:\s+(?:bất\s+kỳ|đầu\s+tiên|khác))?|phe ta|bộ bài của bạn`),
   // Mất mát, huỷ (đỏ).
   rule("blood", String.raw`huỷ bỏ|huỷ|tiêu diệt|hạ gục|mất(?:\s+\d+\s+máu)?`),
   // Kháng phép / thủ phép (tím), số đi liền đã được sheet-ink tô.
@@ -70,6 +70,15 @@ export function addRoleInk<T extends string>(parts: Array<{ text: string; ink?: 
     const base = offset;
     offset += part.text.length;
     if (part.ink) {
+      // Cụm đối tượng có phe (SIDED_PHRASE) tô theo phe: địch đỏ, đồng minh xanh lá; "quái thú đồng minh" đứng một mình cũng xanh lá.
+      if (part.ink === "mon" && /(?:địch|đối\s+phương|đối\s+thủ)(?:\s|$)/u.test(part.text) && /^(?:\d+\s+)?(?:quái|kẻ)/u.test(part.text)) {
+        out.push({ text: part.text, ink: "foe" });
+        continue;
+      }
+      if (part.ink === "mon" && /đồng\s+minh/u.test(part.text)) {
+        out.push({ text: part.text, ink: "ally" });
+        continue;
+      }
       if (part.ink === "spell" && ENV_NAMES.has(part.text)) out.push({ text: part.text, ink: "env" });
       else if (part.ink === "skill" && SKILL_NAMES.has(part.text)) out.push({ text: part.text, ink: "skname" });
       else out.push(part);

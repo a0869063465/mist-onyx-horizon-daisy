@@ -174,3 +174,7 @@ Khung lá cho biết đó là phép gì (theo màu viền tốc độ), ô mana 
 
 ## Tự duyệt chữ, không thêm giải thích thừa (chủ game 19/12)
 Bước duyệt chữ (dòng tóm tắt, `card-tags`, `PENDING_NOTES`) Claude TỰ DUYỆT rồi đi tiếp, không dừng chờ chủ game. Chủ game vẫn xem sau và thường chỉ nhắc một điều: ĐỪNG TỰ Ý THÊM NHỮNG GIẢI THÍCH KHÔNG CẦN THIẾT. Viết đúng ý chữ lá chủ game đã gửi, không thêm câu giải nghĩa, ví dụ hay ngoặc đơn.
+
+
+## CỤM ĐỐI TƯỢNG CÓ PHE LÀ MỘT CỤM, ĐỌC HIỂU CẢ CỤM (chủ game 21/12, lỗi lặp nhiều lần, ĐỪNG ĐỂ LẶP LẠI)
+"1 quái địch", "1 quái thú địch bất kỳ", "2 kẻ địch", "1 quái thú đồng minh khác": số + loại + PHE + bổ nghĩa = MỘT cụm, tô TRỌN cụm một màu theo PHE (địch đỏ `foe`, đồng minh xanh lá `ally`). Không bao giờ cắt "1 quái" cam rồi để "địch"/"thú" trơn. Cài ở `painted.tsx` (`SIDED_PHRASE`, `noticeParts` gom cả cụm; `1 quái thú` đứng trước `1 quái`), `role-ink.ts` (cụm mang phe được tô theo phe; rule `foe`/`ally` nhận số đứng trước và bổ nghĩa). Tương tự "Gây N sát thương X" tô trọn cả "Gây". Lỗi cùng họ: mỗi lần chủ game chỉ ra một cụm bị cắt nửa, KHÔNG vá riêng cụm đó mà tìm mọi cụm cùng họ (số + loại + phe/bổ nghĩa; động từ + lượng) và sửa cả nhóm. Mỗi lần sửa màu xong: chạy script tô thử (vite ssrLoadModule, `noticeParts` -> `addSheetInk` -> `addRoleInk`) trên vài câu mẫu rồi đọc kết quả, đừng tin mình đọc code.
