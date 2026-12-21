@@ -6237,7 +6237,7 @@ export function fuseSummonBar(player: Player, fieldUids: string[]): string | nul
  *   khiên phép, Bí kíp ma thuật: hết hạn trên quái dung hợp như trên nguyên liệu;
  * - `skillUp` (bỏ phần môi trường Núi `envSkill`), `hexKills` (Phù thuỷ bậc thầy đổi tổng thành `skillUp`);
  * - Sừng lôi phá (`horn`, `hornFirst`) nếu quái ra mang sừng được (`hornFit`); thưởng hiến tế còn lại (`vowMend`, `vowPierce`);
- * - Điện lưu của nam châm: mỗi stack thành 1 lần Điện lưu của Valkyrion (`VALK_GAIN`: +2 công, +1 thủ, +1 thủ phép, nội tại nâng cấp).
+ * - Điện lưu của nam châm: mỗi stack thành 1 lần Điện lưu của Valkyrion (`VALK_GAIN`: +1 công, +0,5 thủ và thủ phép cộng dồn làm tròn, nội tại nâng cấp).
  * KHÔNG truyền: hào quang của quái khác (tính lúc đọc, không lưu trên nguyên liệu), bất lợi và khống chế, Cuồng nộ của
  * Berfomet và Hỗn thú, phần môi trường, Robot mini lắp ghép, bộ đồ của đòn/skill riêng (`veil`, `oath`, `guarding`, `gaze`,
  * `bolt`, `godPunch`, `godWave`), cường hoá Chiến sĩ gặm nhấm (`buff`), Giáp thép (`plate`).
@@ -20171,7 +20171,8 @@ function recoilRun(before: Duel, after: Duel): Duel {
  */
 export const VALK = "chien-binh-nam-cham-valkyrion";
 export const VALK_SWAP_SKILL = 1;
-const VALK_GAIN = { atk: 2, guard: 1, hp: 2 };
+/** Điện lưu mỗi quái đổi vị trí (chủ game 21/12): +1 công, +0,5 phòng ngự (cộng dồn số lẻ rồi làm tròn), hồi 1 máu. */
+const VALK_GAIN = { atk: 1, guard: 0.5, hp: 1 };
 const VALK_SAFE_HP = 4;
 
 function valkAtk(mon: FieldMon): number {
@@ -20179,7 +20180,7 @@ function valkAtk(mon: FieldMon): number {
 }
 
 function valkGuard(mon: FieldMon): number {
-  return mon.cardId === VALK ? mon.valk?.guard ?? 0 : 0;
+  return mon.cardId === VALK ? Math.round(mon.valk?.guard ?? 0) : 0;
 }
 
 /** Đòn đánh tay xong: công cộng thêm của Điện lưu mất. */

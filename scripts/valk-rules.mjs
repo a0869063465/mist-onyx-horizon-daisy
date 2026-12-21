@@ -47,16 +47,16 @@ test("Chỉ số mới (chủ game 17/12): 1 công, 1 thủ, 1 thủ phép, 8 m�
   assert.equal(D.skillManaCost(V), 1);
 });
 
-test("Hoán vị từ trường đổi hàng quái địch: 1 mana, không tính hành động, Điện lưu +2 công +1 thủ +1 thủ phép, hồi 2 máu", () => {
+test("Hoán vị từ trường đổi hàng quái địch: 1 mana, không tính hành động, Điện lưu +1 công +0,5 thủ và thủ phép (làm tròn), hồi 1 máu", () => {
   let s = board([[0, mon("v", V, { hp: 5 })]], [[0, brute("x", 1)]]);
   s = D.useSkill(s, "v", "x", D.VALK_SWAP_SKILL, false, "row");
   assert.equal(slotOf(s, 1, "x"), 3, s.live);
   assert.equal(s.players[0].orb, 2, "tiêu hao 1 mana");
   const v = find(s, "v");
   assert.equal(v.used || v.dim ? "used" : "free", "free");
-  assert.equal(v.hp, 7);
+  assert.equal(v.hp, 6);
   const st = stats(s, "v");
-  assert.deepEqual([st.atk, st.def, st.mdef], [3, 2, 2]);
+  assert.deepEqual([st.atk, st.def, st.mdef], [2, 2, 2]);
   assert.equal(s.turn, 0, "không nhường lượt");
   const again = D.useSkill(s, "v", "x", D.VALK_SWAP_SKILL, false, "row");
   assert.equal(slotOf(again, 1, "x"), 3, "mỗi lượt 1 lần");
@@ -72,7 +72,7 @@ test("Hoán vị từ trường: chọn tối đa 2 quái địch khác nhau, m�
   assert.equal(find(both, "y"), null);
   assert.equal(both.players[1].reserve.at(-1).hp, 6);
   assert.equal(both.players[0].orb, 2, "1 mana cho cả lần");
-  assert.equal(stats(both, "v").atk, 1 + 2 * 2, "2 quái đổi vị trí: +4 công");
+  assert.equal(stats(both, "v").atk, 1 + 2, "2 quái đổi vị trí: +2 công");
   assert.deepEqual(both.skill?.hits, ["x", "y"]);
   const three = D.useSkill(s, "v", null, D.VALK_SWAP_SKILL, false, "x=row,y=row,z=row");
   assert.equal(slotOf(three, 1, "x"), 0, "quá 2 con thì không làm");
@@ -115,8 +115,8 @@ test("Đòn đánh tay xong thì công về 1; xuyên chặn hạ quái thì sá
   if (s.counterAsk) s = settle(D.skipCounter(s));
   assert.equal(find(s, "x"), null);
   assert.equal(s.players[1].hp, hp - 4, s.log.slice(-3).join(" | "));
-  // Quái địch vừa chết (sân → mộ) cũng là đổi vị trí: +2 công sau khi đã reset.
-  assert.equal(stats(s, "v").atk, 3);
+  // Quái địch vừa chết (sân → mộ) cũng là đổi vị trí: +1 công sau khi đã reset.
+  assert.equal(stats(s, "v").atk, 2);
 });
 
 test("Không đánh trả, không Trả đòn", () => {

@@ -126,7 +126,7 @@ test("skillUp truyền, Bí kíp ma thuật (tome) truyền vẫn là phần ch�
   assert.equal(at(n, 0).tome, 2);
 });
 
-test("Valkyrion nhận Điện lưu của 3 nam châm (3 + 2 + 1 stack = 6 lần: +12 công, +6 phòng ngự)", () => {
+test("Valkyrion nhận Điện lưu của 3 nam châm (3 + 2 + 1 stack = 6 lần: +6 công, +3 phòng ngự)", () => {
   const s = board([
     [0, mon("a", ALPHA, { flux: ["a", "b", "g"] })],
     [1, mon("b", BETA, { flux: ["b", "a"] })],
@@ -136,15 +136,15 @@ test("Valkyrion nhận Điện lưu của 3 nam châm (3 + 2 + 1 stack = 6 lần
   assert.ok(done(s, n), n.live);
   const v = find(n, VALK);
   assert.ok(v, "ra Valkyrion");
-  assert.deepEqual(v.valk, { atk: 12, guard: 6 });
-  assert.equal(D.liveAtk(v), card(VALK).atk + 12);
+  assert.deepEqual(v.valk, { atk: 6, guard: 3 });
+  assert.equal(D.liveAtk(v), card(VALK).atk + 6);
 });
 
 test("Valkyrion kéo từ tay: nam châm trên sân vẫn truyền Điện lưu", () => {
   const s = board([[1, mon("b", BETA, { flux: ["b", "a"] })], [2, mon("g", GRAMMA, { flux: ["g", "b"] })]], { reserve: [pile(ALPHA)] });
   const n = D.fuseSet(s, 0, VALK, 0);
   assert.ok(done(s, n), n.live);
-  assert.deepEqual(find(n, VALK).valk, { atk: 8, guard: 4 });
+  assert.deepEqual(find(n, VALK).valk, { atk: 4, guard: 2 });
 });
 
 test("Sừng lôi phá truyền (sừng + 3 công đòn đầu chưa dùng)", () => {
