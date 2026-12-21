@@ -59,8 +59,6 @@ export const ENV_KINDS: Record<string, string[]> = {
     "te-giac-hieu-thang",
     "te-giac-chien-binh",
     "hoa-an-thit-nguoi",
-    "hoa-ac-ma",
-    "hoa-mang-xa-tu-than",
     "lang-nha-bac",
     "soi-con",
     "te-giap-phi-thu",
