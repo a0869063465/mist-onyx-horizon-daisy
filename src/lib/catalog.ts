@@ -224,7 +224,7 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Thỏ đen tinh nghịch",
     "stars": 1,
     "gems": 1,
-    "skill": "__**Nhảy qua lại**__: \nCó khả năng né 40% đối với các đòn đánh vật lý, lên đến 75% khi đối thủ là quái thú từ 4 sao trở lên.",
+    "skill": "__**Nhảy qua lại**__: \nCó khả năng né 60% đối với các đòn đánh vật lý.\nLưu ý:\nCác đòn đánh phép và sát thương hỗn hợp sẽ không né được.",
     "atk": 4,
     "def": 0,
     "mdef": 0,

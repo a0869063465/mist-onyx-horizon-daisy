@@ -271,6 +271,8 @@ const STALE_SKILLS: Array<[string, string]> = [
   ["trieu-hoi-ac-ma", "Khế ước cần 1 mana khi triệu hồi, và mỗi mana duy trì thời gian của ác ma thêm 2 lượt"],
   ["trieu-hoi-ac-ma", "Nếu có ít nhất 4 sao, hãy hiến dâng linh hồn cho ác ma để triệu hồi ta"],
   ["tho-den-tinh-nghich", "lên đến 75% khi đối thủ là quái thú từ 3 sao trở lên"],
+  // Thỏ đen tinh nghịch (21/12): né 60% chung, bỏ mức riêng cho quái từ 4 sao.
+  ["tho-den-tinh-nghich", "né 40% đối với các đòn đánh vật lý, lên đến 75% khi đối thủ là quái thú từ 4 sao trở lên"],
   ["long-than-hoan", "Khi ngươi đạt đủ 3 sao sẽ có thêm 3 dạng"],
   ["hiep-si-ho-ve", "xuất trận như 1 quái thú 2 sao"],
   // Ba hiệp sĩ (14/12): Lời thề mới.

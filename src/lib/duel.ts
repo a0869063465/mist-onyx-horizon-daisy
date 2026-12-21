@@ -7619,18 +7619,43 @@ function gazelleLeap(state: Duel, side: Side, uid: string, want: "front" | "back
 
 /** Who dodged in a clash: the struck one if it can dodge, else the attacker (Thỏ đen tinh nghịch né cả phần đánh trả). */
 function dodgerName(attacker: FieldMon, defender: FieldMon): string {
-  const struck = DODGERS.has(defender.cardId) || defender.cardId === "tho-den-tinh-nghich";
+  const struck = DODGERS.has(defender.cardId) || defender.cardId === RABBIT;
   return cardOf(struck ? defender : attacker).name;
 }
 
-function rabbitDodge(self: FieldMon, other: FieldMon, aimed = true): boolean {
+const RABBIT = "tho-den-tinh-nghich";
+/** Kẻ đánh đang dùng cộng dồn dung nham trong đòn này (`lavaStrike`): đòn vật lý kèm sát thương phép. */
+let lavaBlow: string | null = null;
+
+/**
+ * Thỏ đen tinh nghịch (chủ game 21/12) không né được đòn đánh phép và sát thương hỗn hợp (một đòn có cả vật lý lẫn phép).
+ * `other` ra đòn lên `self`: `aimed` là `self` bị đánh, không thì `other` đánh trả. Đòn vật lý, vật lý kèm chuẩn (Cưỡi
+ * rồng, Mũi thương bị nguyền rủa) và đòn chuẩn vẫn né được. Claude tự hiểu (CHỜ): sát thương chuẩn né như đòn vật lý.
+ */
+function rabbitCaught(self: FieldMon, other: FieldMon, aimed: boolean, roster?: string[], allies?: Array<FieldMon | null>): boolean {
+  if (!aimed) {
+    // Đá tảng trả lại phần đã chặn cùng loại với đòn của thỏ, kèm phần vật lý theo máu.
+    if (boulder(other)) return (Boolean(self.horn) || (!self.gaze && !shadeHidden(self) && magicStrike(self))) && liveMdef(other, allies) > 0;
+    if (riding(other)) return false;
+    if (aceOn(other) || magicStrike(other) || other.cardId === GIAP) return true;
+    return other.cardId === GUARD_KNIGHT && Boolean(other.guarding) && guardStrikeKind(other, roster) === "spell";
+  }
+  if (other.horn || (other.cardId === PERFECT && other.bolt)) return true;
+  if (other.gaze || shadeHidden(other) || godPunchOn(other)) return false;
+  if (other.cardId === PREY && !numb(other) && other.preyKind && other.preyKind !== "phys") return other.preyKind === "spell";
+  if (lavaBlow === other.uid) return true;
+  if (riding(other)) return false;
+  if (guardStrikeKind(other, roster) === "spell" || magicStrike(other) || aceOn(other)) return true;
+  if (beastOn(other)) return (other.beast?.s ?? 0) > 0;
+  return plateBank(other).s > 0;
+}
+
+function rabbitDodge(self: FieldMon, other: FieldMon, aimed = true, roster?: string[], allies?: Array<FieldMon | null>): boolean {
   if (riteRunning) return false;
   if (passiveOff(self)) return false;
   if (DODGERS.has(self.cardId)) return aimed && lizardRoll(self, liveAtk(other));
-  if (self.cardId !== "tho-den-tinh-nghich") return false;
-  const rates = grabNums(skillText(self.cardId), /(\d+)\s*%/gi);
-  const stars = liveStars(other);
-  const pct = stars >= 4 ? (rates[1] ?? rates[0] ?? 70) : (rates[0] ?? 35);
+  if (self.cardId !== RABBIT || rabbitCaught(self, other, aimed, roster, allies)) return false;
+  const pct = grabNums(skillText(self.cardId), /(\d+)\s*%/gi)[0] ?? 60;
   const dodged = Math.random() < pct / 100;
   // Thỏ đen tinh nghịch né cũng chớp sáng như Linh hoạt (chủ game 18/11).
   if (dodged && !dodgeOff && !listingChoices && !dodgeSeen.includes(self.uid)) dodgeSeen.push(self.uid);
@@ -7836,9 +7861,9 @@ function strikeSlayer(attacker: FieldMon, defender: FieldMon, alliesA?: Array<Fi
     const first = strikePairCore(drawn.mon, attacker, alliesB, alliesA, rosterB, rosterA, rockB, rockA, true);
     const sword = sheathe(first.attacker, drawn.atk);
     const dragon = { ...first.defender, dim: true };
-    if (dragon.hp <= 0 || sword.hp <= 0) return { attacker: dragon, defender: sword, dodged: first.dodged, bite: 0, surplus: 0, answered: true, back: first.bite + first.surplus };
+    if (dragon.hp <= 0 || sword.hp <= 0) return { attacker: dragon, defender: sword, dodged: first.dodged, dodgedA: first.dodgedD, dodgedD: false, bite: 0, surplus: 0, answered: true, back: first.bite + first.surplus };
     const second = strikePairCore(dragon, sword, alliesA, alliesB, rosterA, rosterB, rockA, rockB, true);
-    return { attacker: second.attacker, defender: second.defender, dodged: first.dodged || second.dodged, bite: second.bite, surplus: second.surplus, answered: true, back: first.bite + first.surplus };
+    return { attacker: second.attacker, defender: second.defender, dodged: first.dodged || second.dodged, dodgedA: first.dodgedD, dodgedD: second.dodgedD, bite: second.bite, surplus: second.surplus, answered: true, back: first.bite + first.surplus };
   }
   let a = attacker;
   let d = defender;
@@ -7852,7 +7877,7 @@ function strikeSlayer(attacker: FieldMon, defender: FieldMon, alliesA?: Array<Fi
   return { ...hit, attacker: sheathe(hit.attacker, atkA), defender: sheathe(hit.defender, atkD) };
 }
 
-function strikePair(attacker0: FieldMon, defender: FieldMon, alliesA?: Array<FieldMon | null>, alliesB?: Array<FieldMon | null>, rosterA?: string[], rosterB?: string[], rockA = 0, rockB = 0): { attacker: FieldMon; defender: FieldMon; dodged: boolean; bite: number; surplus: number } {
+function strikePair(attacker0: FieldMon, defender: FieldMon, alliesA?: Array<FieldMon | null>, alliesB?: Array<FieldMon | null>, rosterA?: string[], rosterB?: string[], rockA = 0, rockB = 0): { attacker: FieldMon; defender: FieldMon; dodged: boolean; dodgedA: boolean; dodgedD: boolean; bite: number; surplus: number } {
   // Hỗn thú: Chimera tấn công thì dồn phòng ngự thành công cho đòn này.
   const attacker = armBeast(attacker0, alliesA);
   const hit = strikeSlayer(attacker, defender, alliesA, alliesB, rosterA, rosterB, rockA, rockB) ?? strikePairCore(attacker, defender, alliesA, alliesB, rosterA, rosterB, rockA, rockB);
@@ -7876,7 +7901,7 @@ function strikePair(attacker0: FieldMon, defender: FieldMon, alliesA?: Array<Fie
   // Kiếm tiên: kẻ ra đòn hồi theo sát thương gây ra; quái bị đánh mà đánh trả cũng là ra đòn.
   a = swordStrike(a, hit.bite + hit.surplus);
   if (hit.answered) d = swordStrike(d, hit.back);
-  return { attacker: a, defender: d, dodged: hit.dodged, bite: hit.bite, surplus: hit.surplus };
+  return { attacker: a, defender: d, dodged: hit.dodged, dodgedA: hit.dodgedA, dodgedD: hit.dodgedD, bite: hit.bite, surplus: hit.surplus };
 }
 
 function frostOf(mon: FieldMon): FieldMon {
@@ -7884,7 +7909,7 @@ function frostOf(mon: FieldMon): FieldMon {
   return { ...mon, stun: Math.max(mon.stun, DRAGON_FROST), stunBy: "frost" };
 }
 
-function strikePairCore(attacker: FieldMon, defender: FieldMon, alliesA?: Array<FieldMon | null>, alliesB?: Array<FieldMon | null>, rosterA?: string[], rosterB?: string[], rockA = 0, rockB = 0, quiet = false): { attacker: FieldMon; defender: FieldMon; dodged: boolean; bite: number; surplus: number; answered: boolean; back: number } {
+function strikePairCore(attacker: FieldMon, defender: FieldMon, alliesA?: Array<FieldMon | null>, alliesB?: Array<FieldMon | null>, rosterA?: string[], rosterB?: string[], rockA = 0, rockB = 0, quiet = false): { attacker: FieldMon; defender: FieldMon; dodged: boolean; dodgedA: boolean; dodgedD: boolean; bite: number; surplus: number; answered: boolean; back: number } {
   // Vãy phá giáp: trừ thủ của quái địch TRƯỚC rồi mới tính sát thương (chủ game 11/11, luật 0.2).
   if (attacker.cardId === "khung-long-vay-kiem" && !numb(attacker)) defender = { ...defender, def: defender.def - skillLoss(attacker.cardId, "def", 2) };
   if (defender.cardId === "khung-long-vay-kiem" && !numb(defender)) attacker = { ...attacker, def: attacker.def - skillLoss(defender.cardId, "def", 2) };
@@ -7922,8 +7947,8 @@ function strikePairCore(attacker: FieldMon, defender: FieldMon, alliesA?: Array<
   const plate = plateBank(attacker);
   const bolt = attacker.cardId === PERFECT && Boolean(attacker.bolt);
   if (!bolt) atk += plate.p;
-  const attackerDodged = rabbitDodge(attacker, defender, false);
-  const defenderDodged = rabbitDodge(defender, attacker);
+  const attackerDodged = rabbitDodge(attacker, defender, false, rosterB, alliesB);
+  const defenderDodged = rabbitDodge(defender, attacker, true, rosterA, alliesA);
   const beam = Boolean(attacker.horn || attacker.gaze || bolt);
   if (shadeHidden(attacker) || (shadeHidden(defender) && !beam) || defender.cage) counter = 0;
   const hiddenTrue = shadeHidden(attacker) && !beam;
@@ -8119,7 +8144,7 @@ function strikePairCore(attacker: FieldMon, defender: FieldMon, alliesA?: Array<
   const finalAttacker = defenderBreak.foe ?? attackerBreak.mon;
   if (rideShown > 0) wardLines.push(`Cưỡi rồng gây ${rideShown} sát thương chuẩn${rideHeal > 0 && finalAttacker.hp > 0 ? `, ${cardOf(attacker).name} hồi ${Math.min(rideHeal, Math.max(0, finalAttacker.maxHp - finalAttacker.hp))} máu` : ""}`);
   const healed = rideHeal > 0 && finalAttacker.hp > 0 ? { ...finalAttacker, hp: Math.min(finalAttacker.maxHp, finalAttacker.hp + rideHeal) } : finalAttacker;
-  return { attacker: healed, defender: defenderBreak.mon, dodged: attackerDodged || defenderDodged, bite, surplus, answered: !beam && (counter > 0 || Boolean(counterBlow)), back: struckBy.bite + struckBy.surplus };
+  return { attacker: healed, defender: defenderBreak.mon, dodged: attackerDodged || defenderDodged, dodgedA: attackerDodged, dodgedD: defenderDodged, bite, surplus, answered: !beam && (counter > 0 || Boolean(counterBlow)), back: struckBy.bite + struckBy.surplus };
 }
 
 function withLeech(field: Array<FieldMon | null>, attacker: FieldMon, bite: number, surplus: number) {
@@ -10331,7 +10356,14 @@ function lavaStrike(state: Duel, attackerUid: string, targetUid: string | null, 
     const field = player.field.map((mon) => (mon?.uid === attackerUid ? { ...mon, atk: mon.atk + by, lava: spend ? undefined : mon.lava } : mon));
     return patch(duel, side, { ...player, field: field as Player["field"] });
   };
-  let next = run(lift(state, n, false));
+  const lavaWas = lavaBlow;
+  lavaBlow = attackerUid;
+  let next: Duel;
+  try {
+    next = run(lift(state, n, false));
+  } finally {
+    lavaBlow = lavaWas;
+  }
   if (next === state) return state;
   if (next.players[side].field.some((mon) => mon?.uid === attackerUid)) next = lift(next, -n, true);
   const foe = (1 - side) as Side;
@@ -10378,10 +10410,11 @@ function resolveMeleeCore(state: Duel, attackerUid: string, defenderUid: string)
   let wornA = dullHorn(awardA.mon, attacker.horn);
   let wornD = awardD.mon;
   const hornRaw = attacker.horn === "plus" ? Math.min(8, liveAtk(attacker)) : attacker.horn === "splash" ? Math.min(4, liveAtk(attacker)) : liveAtk(attacker);
-  const hornDealt = attacker.horn && !rabbitDodge(defender, attacker) ? spellLanded(defender, hornRaw, them.field, attacker) : attacker.horn ? 0 : 0;
-  const gazeDealt = attacker.gaze && !attacker.horn && !rabbitDodge(defender, attacker) ? truLanded(defender, liveAtk(attacker), them.field, attacker) : 0;
+  // Né hay không đọc từ chính đòn vừa đánh (một đòn chỉ gieo một lần), để số báo và đợt sát thương sau khớp với đòn.
+  const hornDealt = attacker.horn && !hit.dodgedD ? spellLanded(defender, hornRaw, them.field, attacker) : attacker.horn ? 0 : 0;
+  const gazeDealt = attacker.gaze && !attacker.horn && !hit.dodgedD ? truLanded(defender, liveAtk(attacker), them.field, attacker) : 0;
   const hiddenStrike = shadeHidden(attacker) && !attacker.horn && !attacker.gaze && !attacker.bolt;
-  const hiddenDealt = hiddenStrike && !rabbitDodge(defender, attacker) ? truLanded(defender, liveAtk(attacker), them.field, attacker) : 0;
+  const hiddenDealt = hiddenStrike && !hit.dodgedD ? truLanded(defender, liveAtk(attacker), them.field, attacker) : 0;
   let splashLine = "";
   let splash = 0;
   let others: FieldMon[] = [];
@@ -10400,7 +10433,7 @@ function resolveMeleeCore(state: Duel, attackerUid: string, defenderUid: string)
   const riderBits: string[] = [];
   let riderSkill: Duel["skill"] = null;
   const clash = !attacker.horn && !attacker.gaze;
-  if (clash && riding(attacker) && !rabbitDodge(defender, attacker)) {
+  if (clash && riding(attacker) && !hit.dodgedD) {
     const packets = riderPackets(withLegend(attacker), defender, them.field);
     body = applyIncoming(body, packets.second, them.field, veilLeft(defender, packets.first)).mon;
     const hits = [defender.uid, defender.uid];
@@ -10419,7 +10452,7 @@ function resolveMeleeCore(state: Duel, attackerUid: string, defenderUid: string)
     riderBits.push(`- Mũi thương bị nguyền rủa lên ${fieldName(defender)} gây ${shownTru(defender, packets.physical, them.field, 0, defPool)} sát thương vật lý, ${shownTru(defender, packets.tru, them.field, packets.physical, defPool)} sát thương chuẩn.`);
     if (fires.length) riderBits.push(riderFireLine(fires));
   }
-  if (clash && riding(defender) && !rabbitDodge(attacker, defender, false)) {
+  if (clash && riding(defender) && !hit.dodgedA) {
     const packets = riderPackets(withLegend(defender), attacker, you.field);
     riderAttacker = applyIncoming(riderAttacker, packets.second, you.field, veilLeft(attacker, packets.first)).mon;
     const hits = [attacker.uid, attacker.uid, ...(riderSkill?.hits ?? [])];
@@ -11057,7 +11090,7 @@ function resolveFaceRaw(state: Duel, blockerUid: string | null, withSkill = fals
     const how = beamed ? "đỡ phép" : withSkill ? "chặn bằng kỹ năng" : "chặn bằng giáp lá cà";
     const plate = plateBank(attacker);
     const taken = beamed
-      ? rabbitDodge(body, attacker)
+      ? hit.dodgedD
         ? 0
         : spellLanded(
             body,
@@ -11071,7 +11104,7 @@ function resolveFaceRaw(state: Duel, blockerUid: string | null, withSkill = fals
             guarding.field,
             attacker,
           )
-      : (gazeOnly || hiddenOnly) && !rabbitDodge(body, attacker)
+      : (gazeOnly || hiddenOnly) && !hit.dodgedD
         ? truLanded(body, liveAtk(attacker), guarding.field, attacker)
         : 0;
     const hurtBit = beamed ? `, chịu ${taken} sát thương phép` : gazeOnly || hiddenOnly ? `, chịu ${taken} sát thương chuẩn` : "";
