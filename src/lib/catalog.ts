@@ -2232,7 +2232,7 @@ export const MIN_MONSTERS = 0;
 export const MIN_SPELLS = 0;
 
 /**
- * Bản tối đa của một lá trong một bộ (chủ game 08/11): quái 1 sao 3 bản, quái 2 sao 2 bản, phép 0 mana 2 bản,
+ * Bản tối đa của một lá trong một bộ (chủ game 08/11): quái 1 sao 3 bản, quái 2 sao 2 bản, phép 0 mana 3 bản (đổi 21/12: 1 mana 2 bản, 2 mana trở lên 1 bản),
  * mọi lá khác 1 bản. Dạng ngoài bộ (tiến hoá, dung hợp) không bỏ vào bộ: 0. Lá môi trường vẫn chỉ 1 lá mỗi bộ.
  */
 export function copyCap(id: string): number {
@@ -2242,7 +2242,8 @@ export function copyCap(id: string): number {
   const spell = spellCard(id);
   if (!spell) return 0;
   if (spell.env) return 1;
-  return spell.gems === 0 ? 2 : 1;
+  // Chủ game 21/12: phép 0 mana tối đa 3 bản, 1 mana 2 bản, từ 2 mana trở lên 1 bản.
+  return spell.gems === 0 ? 3 : spell.gems === 1 ? 2 : 1;
 }
 
 export function deckLegal(monsterCount: number, spellCount: number): boolean {
