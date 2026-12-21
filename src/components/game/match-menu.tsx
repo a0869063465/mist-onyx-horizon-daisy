@@ -393,6 +393,9 @@ function RoundHead({ round, viewer }: { round: LogRound; viewer: Side }) {
 
 /** Công tắc ghi lúc game giật (mặc định tắt) + nút sao chép báo cáo. Chữ Claude đề xuất, CHỜ chủ game duyệt. */
 /** Nút chép lịch sử trận (chủ game 12/12): dùng ở menu giữa trận và màn kết thúc. */
+/** Tạm ẩn mục "Xem tác dụng lá khi chọn" trong Cài đặt (chủ game 21/12); đổi true để hiện lại. Giá trị người chơi đã chọn vẫn giữ. */
+const SHOW_PICK_DESC_SETTING = false;
+
 export function CopyMatchButton({ duel, className }: { duel: Duel; className: string }) {
   const [copied, setCopied] = useState<boolean | null>(null);
   return (
@@ -605,6 +608,7 @@ export function MatchMenu({
                   </button>
                 </div>
               </section>
+              {SHOW_PICK_DESC_SETTING ? (
               <section className="mm-card">
                 <h3>{tr("Xem tác dụng lá khi chọn")}</h3>
                 <div className="mm-pair">
@@ -616,6 +620,7 @@ export function MatchMenu({
                   </button>
                 </div>
               </section>
+              ) : null}
               <FrameLogCard />
               <section className="mm-card">
                 <h3>{tr("Lịch sử trận")}</h3>
