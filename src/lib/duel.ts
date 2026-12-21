@@ -13555,9 +13555,9 @@ function grantAtk(mon: FieldMon, n: number): FieldMon {
 const SMASHERS = ["khong-lo-mot-mat", "khong-lo-mac-giap", "khong-lo-thu-linh"];
 const isSmasher = (id: string) => SMASHERS.includes(id);
 
-/** Đập phá tốn mana khi chủ động đánh thường. Khổng lồ 1 mắt bỏ hẳn tiêu hao (chủ game 21/12, Gc1). */
-function smashPays(mon: FieldMon): boolean {
-  return smashPlain(mon) && mon.cardId !== "khong-lo-mot-mat";
+/** Đập phá không còn tiêu hao mana khi chủ động đánh thường, cả 3 Khổng lồ chung bộ skill (chủ game 21/12, Gc1). */
+function smashPays(_mon: FieldMon): boolean {
+  return false;
 }
 
 function smashPlain(mon: FieldMon): boolean {
