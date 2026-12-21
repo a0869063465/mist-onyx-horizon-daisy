@@ -46,6 +46,7 @@ import {
   fuse,
   fuseSet,
   setFusionsFor,
+  stillFlower,
   fuseField,
   fieldFusionsFor,
   guardCover,
@@ -469,7 +470,7 @@ function monValue(mon: FieldMon, allies: Array<FieldMon | null>): number {
 
 /** The damage the side can bring on the other player next turn, after the other side's untapped blockers. */
 function threat(state: Duel, side: Side): number {
-  const hitters = live(state.players[side].field).filter((mon) => mon.stun === 0 && (mon.chain ?? 0) === 0 && !mon.reft && mon.cardId !== "hoa-an-thit-nguoi");
+  const hitters = live(state.players[side].field).filter((mon) => mon.stun === 0 && (mon.chain ?? 0) === 0 && !mon.reft && !stillFlower(mon.cardId));
   const atk = hitters.map((mon) => Math.max(0, visibleStats(mon, state.players[side].field).atk)).sort((a, b) => b - a);
   const walls = live(state.players[(1 - side) as Side].field).filter((mon) => !mon.noBlock && mon.stun === 0 && !mon.reft).length;
   return atk.slice(walls).reduce((sum, n) => sum + n, 0);
@@ -1060,7 +1061,7 @@ export function mainMoves(state: Duel): Move[] {
   }
   if (canTargetFoe(state) && me.attackLock === 0) {
     for (const mon of ready) {
-      if ((mon.gag ?? 0) > 0 || mon.cardId === "hoa-an-thit-nguoi") continue;
+      if ((mon.gag ?? 0) > 0 || stillFlower(mon.cardId)) continue;
       tryMove(list, state, ["face", mon.uid]);
       for (const foe of live(state.players[FOE].field)) tryMove(list, state, ["hit", mon.uid, foe.uid]);
     }

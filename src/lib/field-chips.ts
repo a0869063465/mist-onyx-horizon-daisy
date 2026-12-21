@@ -37,7 +37,7 @@ const orb = (n: number): Gate => (ctx) => ctx.orb >= n;
 const ROWS: Row[] = [
   { ids: ["mat-do-tan-pha"], key: "ball", cast: "aim", skill: 0, gate: pay(1) },
   { ids: ["cuc-bong-ma-quai"], key: "mult", cast: "self", skill: 0, gate: (ctx) => ctx.afford(skillManaCost(ctx.cardId, 1)) && !ctx.spent.includes("mult") },
-  { ids: ["hoa-an-thit-nguoi"], key: "bite", cast: "aim", skill: 0 },
+  { ids: ["hoa-an-thit-nguoi", "hoa-ac-ma", "hoa-mang-xa-tu-than"], key: "bite", cast: "aim", skill: 0 },
   { ids: ["thuong-quan-long"], key: "spin", cast: "declare", skill: 0, gate: pay(1) },
   { ids: ["nang-va-gio"], key: "sun", cast: "declare", skill: 0, gate: pay(2) },
   // Pháo kích: cần 1 quái thú khác của mình trên sân làm đạn (sân 6 ô, còn trống nhiều nhất 4 ô).

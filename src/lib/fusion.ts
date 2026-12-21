@@ -55,6 +55,10 @@ export const SET_FUSIONS: Array<{ result: string; materials: string[] }> = [
   { result: "sieu-ma-dao-kiem-si", materials: ["nha-ao-thuat-bong-toi", "kiem-si-diet-rong"] },
   // Chiến binh nam châm Valkyrion = Alpha + Beta + Gramma (chủ game 16/12), nguyên liệu trên tay hoặc trên sân.
   { result: "chien-binh-nam-cham-valkyrion", materials: ["chien-binh-nam-cham-alpha", "chien-binh-nam-cham-beta", "chien-binh-nam-cham-gramma"] },
+  // Họ Hoa (chủ game 21/12): Hoa ác ma = 2 Hoa ăn thịt người; Hoa mãng xà tử thần = Hoa ác ma + 1 Hoa ăn thịt người, hoặc 3 Hoa ăn thịt người.
+  { result: "hoa-ac-ma", materials: ["hoa-an-thit-nguoi", "hoa-an-thit-nguoi"] },
+  { result: "hoa-mang-xa-tu-than", materials: ["hoa-ac-ma", "hoa-an-thit-nguoi"] },
+  { result: "hoa-mang-xa-tu-than", materials: ["hoa-an-thit-nguoi", "hoa-an-thit-nguoi", "hoa-an-thit-nguoi"] },
 ];
 
 /** One material of a set fusion: a card in the hand (by index) or a monster on the field (by uid). */

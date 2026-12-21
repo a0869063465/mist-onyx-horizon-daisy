@@ -1266,6 +1266,8 @@ const LOOK_SKILLS: Record<string, Array<{ index: number; cast: "self" | "aim" | 
   "hiep-si-cua-hau": [{ index: 0, cast: "aim" }],
   "mat-do-tan-pha": [{ index: 0, cast: "aim" }],
   "hoa-an-thit-nguoi": [{ index: 0, cast: "aim" }],
+  "hoa-ac-ma": [{ index: 0, cast: "aim" }],
+  "hoa-mang-xa-tu-than": [{ index: 0, cast: "aim" }],
   "thuong-quan-long": [{ index: 0, cast: "declare" }],
   "may-nem-bom-hinh-nhen": [{ index: 0, cast: "aim" }],
   "rong-con": [{ index: 0, cast: "aim" }],
@@ -4989,6 +4991,40 @@ export function skillLook(cardId: string, index = 0): "spell" | "fire" | "gun" |
   return skillVisual(cardId, index);
 }
 
+/** Họ Hoa (chủ game 21/12): Hoa ăn thịt người và 2 quái dung hợp của nó (Hoa ác ma, Hoa mãng xà tử thần), đều có Hấp thụ (skill 0). */
+export const FLOWERS = ["hoa-an-thit-nguoi", "hoa-ac-ma", "hoa-mang-xa-tu-than"] as const;
+export const isFlower = (id: string | null | undefined): boolean => Boolean(id && (FLOWERS as readonly string[]).includes(id));
+/** Hoa đứng yên (lá có `still`): không đánh thường, không chặn. Hoa ăn thịt người, Hoa ác ma; Hoa mãng xà tử thần thì không. */
+export const stillFlower = (id: string | null | undefined): boolean => Boolean(id && isFlower(id) && isStill(id));
+
+/**
+ * Số của Hấp thụ theo lá (đọc từ chữ lá, chủ game 21/12). `bite`: máu tối đa cướp tối đa (cướp thật = min(bite, máu mục tiêu)).
+ * `fixed` (Hoa mãng xà tử thần): luôn tăng `grow` máu tối đa và hồi `heal` máu, không theo số cướp thật. Không cố định thì theo
+ * số cướp thật `take` (như Hoa ăn thịt người): tăng min(grow, take) máu tối đa, hồi phần còn lại. Hoa ăn thịt người: grow = bite.
+ */
+export function flowerBite(cardId: string): { bite: number; grow: number; heal: number; fixed: boolean } {
+  const text = skillText(cardId);
+  if (cardId === "hoa-an-thit-nguoi") {
+    const bite = grabNums(text, /cướp\s*(\d+)\s*máu\s*tối\s*đa/gi)[0] ?? 2;
+    return { bite, grow: bite, heal: 0, fixed: false };
+  }
+  const fallback = cardId === "hoa-mang-xa-tu-than" ? { bite: 4, grow: 2, heal: 2 } : { bite: 3, grow: 2, heal: 1 };
+  return {
+    bite: grabNums(text, /hấp\s*thụ\s*(\d+)\s*máu\s*tối\s*đa/gi)[0] ?? fallback.bite,
+    grow: grabNums(text, /tăng\s*(\d+)\s*máu\s*tối\s*đa/gi)[0] ?? fallback.grow,
+    heal: grabNums(text, /hồi\s*(\d+)\s*máu/gi)[0] ?? fallback.heal,
+    fixed: cardId === "hoa-mang-xa-tu-than",
+  };
+}
+
+/** Phần mình nhận khi Hấp thụ cướp thật `take` máu tối đa: `grow` máu tối đa tăng, `heal` máu hồi (máu hiện tại tăng grow + heal, không quá máu tối đa mới). */
+export function flowerGain(cardId: string, take: number): { grow: number; heal: number } {
+  const bite = flowerBite(cardId);
+  if (bite.fixed) return { grow: bite.grow, heal: bite.heal };
+  const grow = Math.min(bite.grow, take);
+  return { grow, heal: Math.max(0, take - grow) };
+}
+
 export function harmSkill(cardId: string, index = 0) {
   if (index === HORN_SKILL) return true;
   if (cardId === "kiem-si-lua-thieng" || isHexer(cardId) || cardId === "trieu-hoi-ac-ma" || cardId === "sua-hut-ma-phap" || cardId === "trai-tim-hai-long" || cardId === "mo-voi-ma-mut" || cardId === "mat-do-tan-pha" || cardId === "may-nem-bom-hinh-nhen") return true;
@@ -5004,7 +5040,7 @@ export function harmSkill(cardId: string, index = 0) {
   if (cardId === CHAOS_MAGE) return true;
   if (cardId === "ma-dao-si" || cardId === "loi-nguyen-cua-rong" || cardId === "rong-ac-ma" || cardId === "con-thinh-no-cua-hai-vuong") return true;
   // Hấp thụ cướp máu tối đa của quái địch (dame chuẩn): chỉ ở vòng tấn công của mình (chủ game 01/11).
-  if (cardId === "hoa-an-thit-nguoi") return true;
+  if (isFlower(cardId)) return true;
   // Kim châm gây thêm sát thương phép (chủ game 01/11).
   if (cardId === "ong-khong-lo") return true;
   if (cardId === BREEZE) return index === 0;
@@ -10758,7 +10794,7 @@ function attackMonsterCore(state: Duel, attackerUid: string, defenderUid: string
   const defender = them.field.find((mon) => mon?.uid === defenderUid) ?? null;
   if (attacker && (attacker.path ?? 0) > 0) return note(state, `${cardOf(attacker).name} không thể hành động.`);
   if (attacker?.cardId === GAIA) return note(state, GAIA_NO_ATTACK);
-  if (!attacker || attacker.dim || attacker.cardId === "chan-ken" || attacker.cardId === "hoa-an-thit-nguoi" || attacker.cardId === "mu" || attacker.cardId === GIAP || barred(attacker) || (attacker.path ?? 0) > 0 || !defender) return state;
+  if (!attacker || attacker.dim || attacker.cardId === "chan-ken" || stillFlower(attacker.cardId) || attacker.cardId === "mu" || attacker.cardId === GIAP || barred(attacker) || (attacker.path ?? 0) > 0 || !defender) return state;
   if (attacker.cage) return note(state, "Đang bị khoá cứng.");
   if (attacker.preyAim === "face") return note(state, "Chỉ được truy sát người chơi đối thủ.");
   if (attacker.preyAim && attacker.preyAim !== defender.uid) return note(state, "Chỉ được truy sát con mồi đã ghi nhớ.");
@@ -10845,7 +10881,7 @@ function attackFaceCore(state: Duel, attackerUid: string, soulChosen = false): D
   if (attacker?.cardId === GAIA) return note(state, GAIA_NO_ATTACK);
   // Nguồn năng lượng linh hồn tối đa chỉ lan lên quái địch (chủ game 15/12); đối thủ hết quái thì đánh vào người như thường.
   if (attacker && godWaveOn(attacker) && state.players[(1 - state.turn) as Side].field.some((mon) => mon && mon.hp > 0)) return note(state, `${godName(GOD_WAVE_SKILL)} chỉ đánh lan quái thú địch, hãy tấn công 1 quái thú.`);
-  if (!attacker || attacker.dim || attacker.cardId === "chan-ken" || attacker.cardId === "hoa-an-thit-nguoi" || attacker.cardId === GIAP || barred(attacker) || (attacker.path ?? 0) > 0) return state;
+  if (!attacker || attacker.dim || attacker.cardId === "chan-ken" || stillFlower(attacker.cardId) || attacker.cardId === GIAP || barred(attacker) || (attacker.path ?? 0) > 0) return state;
   if (attacker.cage) return note(state, "Đang bị khoá cứng.");
   if (attacker.preyAim && attacker.preyAim !== "face") return note(state, "Chỉ được truy sát con mồi đã ghi nhớ.");
   if (attacker.cardId === "rong-boc-trung" && attacker.stance === "guard") return note(state, "Thế thủ không được tấn công");
@@ -11388,7 +11424,7 @@ export function castName(cardId: string, index: number): string {
   }
   if (cardId === "mat-xanh-huy-diet") return "Cầu sấm ánh sáng";
   if (cardId === "mat-do-tan-pha") return "Cầu lửa địa ngục";
-  if (cardId === "hoa-an-thit-nguoi") return chipLabel(cardId, "bite");
+  if (isFlower(cardId)) return chipLabel(cardId, "bite");
   if (cardId === PERFECT) {
     if (index === 2) return "Roi sấm";
     if (index === 3) return "Dụ dỗ";
@@ -12603,7 +12639,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
             : null
         : null;
     if (!skillAt) return note(state, "Phục kích chỉ chặn kỹ năng gây sát thương nhắm vào bạn.");
-    const ready = next.players[side].field.filter((mon) => mon && mon.stun === 0 && (mon.chain ?? 0) === 0 && mon.abroad === undefined && mon.cardId !== "chan-ken" && mon.cardId !== "ken-ngai" && mon.cardId !== "hoa-an-thit-nguoi");
+    const ready = next.players[side].field.filter((mon) => mon && mon.stun === 0 && (mon.chain ?? 0) === 0 && mon.abroad === undefined && mon.cardId !== "chan-ken" && mon.cardId !== "ken-ngai" && !stillFlower(mon.cardId));
     const fighter = targetUid ? ready.find((mon) => mon?.uid === targetUid) ?? null : null;
     const attacker = next.players[foe].field.find((mon) => mon?.uid === skillAt) ?? null;
     if (!fighter || !attacker) return note(state, "Chọn quái để phục kích.");
@@ -14997,14 +15033,18 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
     if (!canTargetFoe(state)) return note(state, "Lượt đầu không được nhắm đối thủ.");
     return rainBombs(state, side, mon, targetUid);
   }
-  if (mon.cardId === "hoa-an-thit-nguoi") {
+  if (isFlower(mon.cardId)) {
     if (!canTargetFoe(state)) return note(state, "Lượt đầu không được nhắm đối thủ.");
     const them = state.players[foe];
     const target = them.field.find((unit) => unit?.uid === targetUid && unit.hp > 0) ?? null;
     if (!target) return note(state, "Chọn một quái đối thủ.");
     // G8 (chủ game 18/12): Hấp thụ là sát thương của Hoa, nên lời nguyền (Thần chú lục vong tinh: còn một nửa), Quỷ ám, ấn chú cũng giảm nó, qua `outgoing` như mọi đòn.
-    const bite = outgoing(mon, grabNums(skillText(mon.cardId), /cướp\s*(\d+)\s*máu\s*tối\s*đa/gi)[0] ?? 2);
+    // Họ Hoa (chủ game 21/12): số cướp/hồi/tăng theo từng lá (`flowerBite`/`flowerGain`).
+    const bite = outgoing(mon, flowerBite(mon.cardId).bite);
     const take = Math.min(bite, target.hp);
+    const gain = flowerGain(mon.cardId, take);
+    const grownMax = (mon.maxHp || mon.hp) + gain.grow;
+    const grownHp = Math.min(grownMax, mon.hp + gain.grow + gain.heal);
     const drained = {
       ...target,
       maxHp: Math.max(0, (target.maxHp || target.hp) - take),
@@ -15013,9 +15053,9 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
     };
     const fed = {
       ...mon,
-      maxHp: (mon.maxHp || mon.hp) + take,
-      hp: mon.hp + take,
-      raised: markRaised(mon, { hp: take }),
+      maxHp: grownMax,
+      hp: grownHp,
+      raised: gain.grow > 0 ? markRaised(mon, { hp: gain.grow }) : mon.raised,
       dim: true,
     };
     const foeField = them.field.map((unit) => (unit?.uid === target.uid ? drained : unit));
@@ -15023,11 +15063,12 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
     let next = patch(state, side, { ...you, field: yourField });
     next = patch(next, foe, dropDead({ ...them, field: foeField }));
     const killed = drained.hp <= 0;
+    const verb = mon.cardId === "hoa-an-thit-nguoi" ? "cướp" : "hấp thụ";
     const line = killed
-      ? `${cardOf(mon).name} cướp ${take} máu tối đa và hạ ${cardOf(target).name}.`
-      : `${cardOf(mon).name} cướp ${take} máu tối đa từ ${cardOf(target).name}.`;
+      ? `${cardOf(mon).name} ${verb} ${take} máu tối đa và hạ ${cardOf(target).name}.`
+      : `${cardOf(mon).name} ${verb} ${take} máu tối đa từ ${cardOf(target).name}.`;
     // Hấp thụ không còn chịu đòn đánh trả (chủ game 09/12).
-    return { ...note(next, line, "heal"), mends: [{ uid: mon.uid, n: take }] };
+    return { ...note(next, line, "heal"), mends: [{ uid: mon.uid, n: grownHp - mon.hp }] };
   }
   if (mon.cardId === "thuong-quan-long") {
     if (!canTargetFoe(state)) return note(state, "Lượt đầu không được nhắm đối thủ.");
