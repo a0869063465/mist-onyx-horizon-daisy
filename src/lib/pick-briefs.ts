@@ -179,6 +179,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "dong-ho-kho-doan": ["{act|Đổi} trạng thái hung bạo hoặc mỏng manh"],
   "doi-mat-tran-giu": ["{act|Giải giới} {foe|1 quái thú địch}"],
   "chien-binh-ky-nhong": ["{act|Tăng khả năng né} đòn tấn công mạnh khi bị nhắm"],
+  "chien-binh-tho-den": ["{act|Né} 65% loại sát thương nhiều nhất của đòn nhắm vào nó", "Né trượt thì {act|nhảy về tay}"],
   "chien-binh-rong": ["{act|Chia} sát thương nhận vào ra nhiều lượt"],
   "ma-dao-si": ["{act|Bắn} 3 phát {spell|ma đạn} {act|gây} sát thương tăng dần"],
   "loi-nguyen-cua-rong": ["{act|Gây} sát thương chuẩn lên {foe|quái địch} cùng hàng", "{act|Vô hiệu hoá} môi trường của {foe|đối thủ}"],

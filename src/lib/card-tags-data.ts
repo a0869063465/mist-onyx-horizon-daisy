@@ -230,6 +230,17 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
    ]
   }
  },
+ "Chiến binh thỏ đen": {
+  "Nhảy qua lại": {
+   "lines": [
+    "Khi {act|bị nhắm đến} bởi 1 đòn sát thương, {mon|Chiến binh thỏ đen} {act|tập trung} vào loại sát thương nhiều nhất gây ra, và có 65% {act|khả năng né} loại sát thương đó.",
+    "Nếu né trượt, nó sẽ {act|nhảy về tay} ngay lập tức."
+   ],
+   "notes": [
+    "Với sát thương hỗn hợp, nó phải {act|nhận} đủ lượng sát thương không né được trước khi về tay."
+   ]
+  }
+ },
  "Gã hề đáng sợ": {
   "Quả cầu bóng đêm": {
    "lines": [
