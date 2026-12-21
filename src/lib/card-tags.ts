@@ -375,7 +375,7 @@ Object.assign((TAGGED_SKILLS["Chimera"] ??= {}), {
 Object.assign((TAGGED_SKILLS["Chiến binh nam châm Valkyrion"] ??= {}), {
   "Điện lưu": {
     lines: [
-      "Với mỗi {mon|quái} {act|thay đổi vị trí}, {ally|ta} {turn|tăng 2 công}, {def|1 phòng ngự} và {hp|hồi 2 máu}.",
+      "Với mỗi {mon|quái} {act|thay đổi vị trí}, {ally|ta} {turn|tăng 1 công}, {def|0,5 phòng ngự} và {hp|hồi 1 máu}.",
       "{atk|Đòn đánh tay} sẽ {act|reset} {turn|công}, khi {act|chặn đòn} sẽ {act|reset} {def|thủ} đồng thời {act|phản lại} toàn bộ sức {def|phòng ngự} thành {skill|sát thương phép} lên {foe|kẻ ra đòn}.",
     ],
     notes: ["Lưu ý: Đổi lại {ally|ta} không thể {atk|trả đòn} như {mon|quái thông thường}."],

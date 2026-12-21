@@ -1274,7 +1274,7 @@ export const FORMS: MonsterCard[] = [
     "name": "Chiến binh nam châm Valkyrion",
     "stars": 7,
     "gems": 0,
-    "skill": "__**Điện lưu**__\nVới mỗi quái thay đổi vị trí, tăng 2 công, 1 phòng ngự và hồi 2 máu.\nĐòn đánh tay sẽ reset công, khi chặn đòn sẽ reset thủ đồng thời phản lại toàn bộ sức phòng ngự thành sát thương phép lên kẻ ra đòn.\nLưu ý:\nĐổi lại ta không thể trả đòn như quái thông thường.\n\n__**Hoán vị từ trường**__\nTiêu hao 1 mana, chọn tối đa 2 kẻ địch trên sân. Với mỗi kẻ, đẩy nó về tay hoặc thay đổi hàng của nó.\nLưu ý:\nQuái địch bị trả về tay giữ nguyên trạng thái (kể cả bất lợi) và máu hiện tại.\n\n__**Safe mode**__\nKhi dưới 4 máu, ta tự động tách ra thành 3 quái thú nam châm như ban đầu.",
+    "skill": "__**Điện lưu**__\nVới mỗi quái thay đổi vị trí, tăng 1 công, 0,5 phòng ngự và hồi 1 máu.\nĐòn đánh tay sẽ reset công, khi chặn đòn sẽ reset thủ đồng thời phản lại toàn bộ sức phòng ngự thành sát thương phép lên kẻ ra đòn.\nLưu ý:\nĐổi lại ta không thể trả đòn như quái thông thường.\n\n__**Hoán vị từ trường**__\nTiêu hao 1 mana, chọn tối đa 2 kẻ địch trên sân. Với mỗi kẻ, đẩy nó về tay hoặc thay đổi hàng của nó.\nLưu ý:\nQuái địch bị trả về tay giữ nguyên trạng thái (kể cả bất lợi) và máu hiện tại.\n\n__**Safe mode**__\nKhi dưới 4 máu, ta tự động tách ra thành 3 quái thú nam châm như ban đầu.",
     "atk": 1,
     "def": 1,
     "mdef": 1,
