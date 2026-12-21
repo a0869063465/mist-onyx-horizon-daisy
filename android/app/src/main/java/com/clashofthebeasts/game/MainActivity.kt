@@ -94,6 +94,12 @@ class MainActivity : ComponentActivity() {
             cacheMode = WebSettings.LOAD_DEFAULT
             userAgentString = "$userAgentString ClashOfTheBeastsApp/${BuildConfig.VERSION_NAME}"
         }
+        // A new APK may change a file that keeps its name: drop what the page kept from the old one.
+        val prefs = getSharedPreferences("clash", MODE_PRIVATE)
+        if (prefs.getInt("cacheFor", 0) != BuildConfig.VERSION_CODE) {
+            web.clearCache(true)
+            prefs.edit().putInt("cacheFor", BuildConfig.VERSION_CODE).apply()
+        }
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true)
 

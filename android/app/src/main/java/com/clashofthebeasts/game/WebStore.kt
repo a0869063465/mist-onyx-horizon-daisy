@@ -64,7 +64,11 @@ class WebStore(private val context: Context) {
     }
 
     private fun respond(status: Int, type: String, body: InputStream, extra: Map<String, String> = emptyMap()): WebResourceResponse {
-        val headers = mutableMapOf("Access-Control-Allow-Origin" to "*", "Cache-Control" to "no-cache")
+        // The files never change inside one APK, so the page may keep every picture and sound it has already read: a screen
+        // opened again shows them at once instead of asking for each one again (no-cache made every return to a screen wait).
+        // The page itself and the empty answers are not kept.
+        val keep = status in 200..206 && type != "text/html" && type != "text/plain"
+        val headers = mutableMapOf("Access-Control-Allow-Origin" to "*", "Cache-Control" to if (keep) "public, max-age=31536000, immutable" else "no-cache")
         headers.putAll(extra)
         val reason = when (status) { 200 -> "OK"; 206 -> "Partial Content"; 404 -> "Not Found"; else -> "OK" }
         return WebResourceResponse(type, if (type in TEXT) "utf-8" else null, status, reason, headers, body)
