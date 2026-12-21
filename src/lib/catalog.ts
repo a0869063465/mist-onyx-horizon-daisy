@@ -2097,7 +2097,19 @@ const GATE_SPELLS: SpellCard[] = [
     env: true,
     picture: "spell:cong-khong-gian-gx-01",
   },
+  // Cổng dung hợp (chủ game 21/12): lá môi trường ngoài bộ như GX-01, tự lên sân khi bộ bài là "Bộ bài dung hợp" (duel.ts
+  // `fusionDeck`), song song với GX-01 / lá môi trường khác (`Player.fuseGate`). Chữ = chữ chủ game.
+  {
+    id: "cong-dung-hop",
+    name: "Cổng dung hợp",
+    gems: 0,
+    effect: "Tự đưa lên sân, khi bộ bài của bạn là \"Bộ bài dung hợp\",\nMở cổng: mỗi khi bạn triệu hồi 1 quái thú dung hợp hoặc khi nó xuống mồ, bạn được rút 1 lá bài (nếu đó là quái dung hợp bậc 2 thì được rút 2 lá)\nLưu ý:\nBộ bài dung hợp, là bộ bài có ít nhất 5 quái thú hợp nhất trở lên.\nNếu bạn đã nhận 1 lá từ quái dung hợp bậc 1, thì chỉ nhận thêm 1 lá khi nâng lên bậc 2.",
+    env: true,
+    picture: "spell:cong-dung-hop",
+  },
 ];
+/** Cổng dung hợp (chủ game 21/12). */
+export const FUSE_GATE_CARD = "cong-dung-hop";
 
 /**
  * Chữ lá phép không in dòng tốc độ + số mana ("Phép chậm 0 mana", "Siêu tốc 1 mana"…): lá đã có màu viền và ô mana

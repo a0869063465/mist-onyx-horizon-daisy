@@ -3,6 +3,7 @@ import {
   fakeMonsterCard,
   FORMS,
   GATE_CARD,
+  FUSE_GATE_CARD,
   FAKE_SPELLS,
   KNIFE_CARD,
   WAVE_CARD,
@@ -28,7 +29,7 @@ import { readStyle } from "./habits.ts";
 import { advisedRow } from "./row-advice.ts";
 import { chipLabel } from "./card-edits.ts";
 import { skillVisual } from "./card-fx.ts";
-import { findFusion, findKnightFusion, hexBonus, isHexer, setFusions, SET_FUSIONS, type FuseMat } from "./fusion.ts";
+import { findFusion, findKnightFusion, FUSIONS, hexBonus, isHexer, setFusions, SET_FUSIONS, type FuseMat } from "./fusion.ts";
 import { envFavors, SANCTUARY_GUARDED, SEA_KINDS } from "./env-kinds.ts";
 import { plainCopy } from "./copy-mark.ts";
 import { relatedCards } from "./related.ts";
@@ -473,6 +474,13 @@ export type Player = {
    * cổng trước, khoá lại thì không tốn lần.
    */
   gate?: { left: number; held: string[]; freed?: string[] };
+  /**
+   * Cổng dung hợp (chủ game 21/12): lá môi trường tự lên sân khi bộ bài là "Bộ bài dung hợp" (`fusionDeck`), song song với
+   * `env` (GX-01 hay lá môi trường khác). Có trường này là lá đang trên sân. Sổ ghi để rút đúng 1 lần mỗi việc (`fuseGateTick`):
+   * `seen` khoá các quái dung hợp đã tính lần triệu hồi (uid; Chị em Harpie theo `kin.id`), `watch` quái dung hợp của bên này
+   * đang ở sân và số lá rút khi nó xuống mộ, `grave` các lá dung hợp đang trong mộ ở lần tính trước.
+   */
+  fuseGate?: { seen: string[]; watch: Array<{ key: string; id: string; n: number }>; grave: string[] };
   /** Lá phép Hắc pháp sư tạo trên tay (chủ game 07/12): id các lá còn giữ, `left` = lượt chung còn lại trước khi đổi. */
   mageHand?: { ids: string[]; left: number };
   /** Đếm cộng dồn số lá tạo thẳng lên tay mà số lá trên tay không đổi (Phù Thuỷ Áo Đen đổi lá sau 2 lượt): giao diện đọc chênh lệch để cho lá mới ra giữa sân. */
@@ -677,6 +685,9 @@ export type Duel = {
   /** Cổng không gian GX-01 (chủ game 07/12): lần mở cổng cuối lượt chung gần nhất, cho trang trận loé lá ở tường thành
    *  và chạy hiệu ứng rút. `seq` tăng mỗi lần mở; `sides` = bên mở và số lá đã bỏ về xấp rồi rút lại. */
   gateOpen?: { seq: number; sides: Array<{ side: Side; n: number; /** Vị trí lá vừa rút lại trên tay ("r:i" quái, "s:i" phép), cho hiệu ứng rút. */ fresh: string[] }> };
+  /** Cổng dung hợp (chủ game 21/12): lần rút gần nhất của cổng, cho trang trận loé lá ở tường thành. `seq` tăng mỗi lần
+   *  có bên rút; `sides` = bên rút và số lá đã rút được (`fuseGateTick`). */
+  fuseGateDraw?: { seq: number; sides: Array<{ side: Side; n: number }> };
   /** Số lần mỗi bên vừa xáo bộ bài (Suối nguồn sinh mệnh, đổi bài đầu trận, quái Ẩn về xấp), cho trang trận chạy hiệu
    *  ứng xáo bài (chủ game 26/11): bên nào số tăng là bên đó vừa xáo. */
   shuffles?: [number, number];
@@ -1032,6 +1043,8 @@ function emptyPlayer(monsters: string[], spells: string[], fake: string[] = []):
     sea: env === "bien-sau",
     roster: [...monsters],
     ...(env === GATE_CARD ? { gate: { left: GATE_LOCKS, held: [] } } : {}),
+    // Cổng dung hợp (chủ game 21/12): bộ bài dung hợp thì tự lên sân, song song lá môi trường khác (bộ vừa độc nhất vừa dung hợp có cả hai cổng).
+    ...(fusionDeck(monsters) ? { fuseGate: { seen: [], watch: [], grave: [] } } : {}),
     // Từ trường (chủ game 14/12): bộ bài mang vào trận có đủ Alpha, Beta, Gramma thì tự trang bị (song song môi trường khác).
     ...(magnetDeck(monsters) ? { magnet: {} } : {}),
   };
@@ -1625,6 +1638,8 @@ function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
   after = settleFuseWake(after);
   // Gương của các linh hồn: tính sau mọi bước trên để quái vào mộ trong các bước đó cũng tính ngay trong việc này.
   after = settleSoulMirror(before, after);
+  // Cổng dung hợp: cũng tính sau mọi bước trên (quái dung hợp ra sân hay vào mộ trong các bước đó rút ngay trong việc này).
+  after = fuseGateTick(after);
   // Nội tại kích hoạt trong các bước settle* ở trên (Long thần hoàn đủ 3 sao…) cũng loé ngay trong việc này.
   after = withFlash(before, after);
   if (strikeEvent(before, event) && !after.struck) after = { ...after, struck: true };
@@ -1948,8 +1963,8 @@ function envBoost(player: Player): Player {
 /** Địa ngục lửa vô hiệu môi trường đối thủ bấy nhiêu lượt chung (chủ game 07/12). Dùng lại thì tính lại từ đầu. */
 const HELLFIRE_MUTE = 4;
 
-/** Các môi trường riêng của một bên: lá môi trường (`env`, kể cả GX-01), Từ trường, Vùng hỗn mang (Nghi thức). */
-export type EnvKind = "card" | "magnet" | "chaos";
+/** Các môi trường riêng của một bên: lá môi trường (`env`, kể cả GX-01), Từ trường, Vùng hỗn mang (Nghi thức), Cổng dung hợp. */
+export type EnvKind = "card" | "magnet" | "chaos" | "fuse";
 
 /**
  * Số lượt chung môi trường `kind` của bên này còn bị vô hiệu/tạm dừng (0 = đang chạy): Địa ngục lửa (`envMute`) vô hiệu
@@ -15373,7 +15388,7 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
       return trueDamage(unit, blow + (unit.uid === picked.uid ? vow : 0), allies);
     }, [], offRow);
     let next = pingStars(patch(state, side, { ...paid, field: yourField }), side, before, paid.stars);
-    next = patch(next, foe, settleCocoon(dropDead({ ...them, field: foeField, ...(them.env || magnetShown(them) ? { envMute: HELLFIRE_MUTE } : {}) })));
+    next = patch(next, foe, settleCocoon(dropDead({ ...them, field: foeField, ...(them.env || magnetShown(them) || them.fuseGate ? { envMute: HELLFIRE_MUTE } : {}) })));
     const lone = curseRows[0]?.bits ?? `${blow} sát thương chuẩn`;
     const muteNames = [...(them.env ? [spellCard(them.env)?.name ?? ""] : []), ...(magnetShown(them) ? [MAGNET_FIELD_NAME] : [])];
     const muted = muteNames.length ? ` Môi trường ${muteNames.join(" và ")} của đối thủ bị vô hiệu ${HELLFIRE_MUTE} lượt.` : "";
@@ -24304,7 +24319,7 @@ export const DESPELL_CARD = "pha-giai-phep-thuat";
 // Phá được MỌI tường thành của địch (chủ game 20/12, ĐỪNG HỎI LẠI): khoá lấy từ danh sách chung `WALLS`.
 export type DespellWall = WallKey;
 export const DESPELL_WALLS: readonly DespellWall[] = WALLS.map((def) => def.key);
-export const DESPELL_ENVS: EnvKind[] = ["card", "magnet", "chaos"];
+export const DESPELL_ENVS: EnvKind[] = ["card", "magnet", "chaos", "fuse"];
 
 /** Số lượt chung môi trường bị tạm dừng, đọc từ chữ lá ("trong 7 lượt"), mặc định 7. */
 export function despellMute(): number {
@@ -24318,7 +24333,7 @@ export function despellWalls(player: Player): DespellWall[] {
 
 /** Từng môi trường của `player` đang trên sân (lá môi trường/GX-01, Từ trường đang hiện, Vùng hỗn mang), kể cả đang bị tạm dừng. */
 export function despellEnvs(player: Player): EnvKind[] {
-  return DESPELL_ENVS.filter((kind) => (kind === "card" ? Boolean(player.env) : kind === "magnet" ? magnetShown(player) : Boolean(player.chaos)));
+  return DESPELL_ENVS.filter((kind) => (kind === "card" ? Boolean(player.env) : kind === "magnet" ? magnetShown(player) : kind === "fuse" ? Boolean(player.fuseGate) : Boolean(player.chaos)));
 }
 
 /** `player` có ít nhất 1 môi trường để tạm dừng. */
@@ -24328,7 +24343,7 @@ export function despellEnvOn(player: Player): boolean {
 
 /** Tên môi trường `kind` của `player` (cho dòng thông báo). */
 function envKindName(player: Player, kind: EnvKind): string {
-  return kind === "card" ? (spellCard(player.env ?? "")?.name ?? "môi trường") : kind === "magnet" ? MAGNET_FIELD_NAME : "Vùng hỗn mang";
+  return kind === "card" ? (spellCard(player.env ?? "")?.name ?? "môi trường") : kind === "magnet" ? MAGNET_FIELD_NAME : kind === "fuse" ? (spellCard(FUSE_GATE_CARD)?.name ?? "Cổng dung hợp") : "Vùng hỗn mang";
 }
 
 /** Đồng minh của `side` giải trừ được: còn sống trên sân mình và đang có khống chế/bất lợi gỡ được. */
@@ -25560,6 +25575,218 @@ function gateTick(state: Duel): Duel {
   if (!opened.length) return next;
   const line = opened.map((row) => `Mở cổng: ${sideName(row.side)} bỏ ${row.n} lá về xấp bài, xáo, rút lại ${row.n} lá.`).join(" ");
   return note({ ...next, gateOpen: { seq: (next.gateOpen?.seq ?? 0) + 1, sides: opened } }, line, "info");
+}
+
+// ---- Cổng dung hợp (chủ game 21/12) ----
+
+/** Mọi công thức dung hợp (cách cơ bản): cặp 2 lá (`FUSIONS`), ba hiệp sĩ, lá giống nhau và nhiều lá (`SET_FUSIONS`). */
+function fuseRecipes(): Array<{ result: string; materials: readonly string[] }> {
+  const knight = findKnightFusion(FIELD_KNIGHTS[0], FIELD_KNIGHTS[1], FIELD_KNIGHTS)?.result;
+  return [...FUSIONS, ...(knight ? [{ result: knight, materials: FIELD_KNIGHTS }] : []), ...SET_FUSIONS];
+}
+
+let fuseTierMap: Map<string, number> | null = null;
+
+/**
+ * Bậc của quái dung hợp theo LÁ (chủ game 21/12): bậc 1 = dung hợp 1 lần; bậc 2 = dung hợp từ quái dung hợp bậc 1 (một công
+ * thức của nó có nguyên liệu là quái dung hợp): Phù thuỷ bậc thầy, Khổng lồ thủ lĩnh. 0 = không phải quái dung hợp. Chị em
+ * Harpie trên sân (3 lá) tính theo lá Chị em Harpie.
+ */
+export function fuseTier(id: string | null | undefined): number {
+  if (!id) return 0;
+  if (!fuseTierMap) {
+    const rows = fuseRecipes();
+    const map = new Map<string, number>();
+    const tier = (result: string, path: Set<string>): number => {
+      const known = map.get(result);
+      if (known !== undefined) return known;
+      let best = 1;
+      for (const row of rows) {
+        if (row.result !== result) continue;
+        for (const mat of row.materials) {
+          if (path.has(mat) || !rows.some((other) => other.result === mat)) continue;
+          best = Math.max(best, 1 + tier(mat, new Set([...path, mat])));
+        }
+      }
+      map.set(result, best);
+      return best;
+    };
+    for (const row of rows) tier(row.result, new Set([row.result]));
+    fuseTierMap = map;
+  }
+  return fuseTierMap.get(isSister(id) ? SISTERS_CARD : id) ?? 0;
+}
+
+/** Số mốc "Bộ bài dung hợp", đọc từ chữ lá ("ít nhất 5 quái thú"), mặc định 5. */
+export function fusionDeckNeed(): number {
+  return grabNums(spellText(FUSE_GATE_CARD), /ít\s*nhất\s*(\d+)/gi)[0] ?? 5;
+}
+
+/**
+ * Số LOẠI quái dung hợp làm được từ bộ bài (chủ game 21/12): đếm theo quái dung hợp KẾT QUẢ, mỗi loại 1 lần, bằng cách cơ bản
+ * từ các lá quái trong bộ (nguyên liệu là quái dung hợp thì tính bằng lá gốc của nó; không tính Kính vạn hoa sao chép). Ví
+ * dụ Phù thuỷ tí hơn 2 lá = 1 (Tập sự), 3 lá = 2 (thêm Bậc thầy).
+ */
+export function fusionDeckCount(monsters: readonly string[]): number {
+  const have = new Map<string, number>();
+  for (const id of monsters) have.set(clockBase(id), (have.get(clockBase(id)) ?? 0) + 1);
+  const rows = fuseRecipes();
+  // Nguyên liệu gốc ít lá nhất của một quái (đã đổi hết quái dung hợp ra lá gốc).
+  const base = (id: string, path: Set<string>): string[] | null => {
+    if (!rows.some((row) => row.result === id)) return [id];
+    let best: string[] | null = null;
+    for (const row of rows) {
+      if (row.result !== id || row.materials.some((mat) => path.has(mat))) continue;
+      const parts: string[] = [];
+      let ok = true;
+      for (const mat of row.materials) {
+        const sub = base(mat, new Set([...path, mat]));
+        if (!sub) {
+          ok = false;
+          break;
+        }
+        parts.push(...sub);
+      }
+      if (ok && (!best || parts.length < best.length)) best = parts;
+    }
+    return best;
+  };
+  const results = [...new Set(rows.map((row) => row.result))];
+  return results.filter((result) => {
+    const need = base(result, new Set([result]));
+    if (!need) return false;
+    const left = new Map(have);
+    return need.every((id) => {
+      const n = left.get(id) ?? 0;
+      if (n <= 0) return false;
+      left.set(id, n - 1);
+      return true;
+    });
+  }).length;
+}
+
+/** "Bộ bài dung hợp" (chủ game 21/12): bộ làm được ít nhất 5 loại quái dung hợp (`fusionDeckCount`). Kiểm 1 lần lúc vào trận. */
+export function fusionDeck(monsters: readonly string[]): boolean {
+  return fusionDeckCount(monsters) >= fusionDeckNeed();
+}
+
+/** Cổng dung hợp của bên này đang chạy (có trên sân, không bị Địa ngục lửa vô hiệu hay Phá giải phép thuật tạm dừng). */
+export function fuseGateLive(player: Player): boolean {
+  return Boolean(player.fuseGate) && !envPause(player, "fuse");
+}
+
+/** Khoá ghi nhớ một quái dung hợp trên sân: uid; 3 lá Chị em Harpie chung 1 khoá (`kin.id`). */
+function fuseKey(mon: FieldMon): string {
+  return isSister(mon.cardId) && mon.kin ? mon.kin.id : mon.uid;
+}
+
+/** Lá dung hợp (kể cả 3 lá Chị em Harpie) trong mộ của bên này. */
+function fuseGraveIds(player: Player): string[] {
+  return (player.spent ?? []).filter((id) => fuseTier(id) > 0);
+}
+
+/**
+ * Cổng dung hợp (chủ game 21/12, ĐÃ CHỐT), chạy sau mỗi việc (`traced`), mỗi bên chỉ tính quái dung hợp của MÌNH:
+ * - Triệu hồi (mọi đường: kéo từ tay, dung hợp trên sân, Chị em Harpie, Valkyrion, hồi sinh…): quái dung hợp mới lên sân mình
+ *   (uid chưa tính; không tính linh hồn Đánh cắp linh hồn, quái mượn/tẩy não, quái ở nhờ Hộp ma thuật) thì rút 1 lá; bậc 2 rút 2,
+ *   trừ khi nó làm từ nguyên liệu bậc 1 (phần bậc 1 đã rút lúc nguyên liệu vào mộ) thì rút 1.
+ * - Xuống mộ (vào mộ thật, kể cả làm nguyên liệu dung hợp ra quái khác, bị kéo từ tay/bộ xuống mộ): rút đúng số đã rút lúc
+ *   triệu hồi nó (bậc 1: 1; bậc 2: 2, làm từ bậc 1: 1); lá dung hợp vào mộ không từ sân thì theo bậc. Token, về tay, về bộ, tách
+ *   ra (Safe mode Valkyrion) không tính. Chị em Harpie tính 1 lần khi lá cuối cùng của nhóm xuống mộ (Claude tự hiểu, CHỜ).
+ * - Ghi nhớ theo từng quái: chết rồi triệu hồi lại là quái mới. Hết bộ bài thì rút được bao nhiêu hay bấy nhiêu.
+ * - Cổng bị tạm dừng / vô hiệu: vẫn ghi sổ nhưng không rút.
+ */
+function fuseGateTick(state: Duel): Duel {
+  if (!state.players.some((player) => player.fuseGate)) return state;
+  // Quái đang đứng trên sân (cả 2 bên) theo khoá: quái bị tẩy não / mượn / ở nhờ vẫn tính là còn trên sân.
+  const onField = new Set(state.players.flatMap((player) => player.field.flatMap((mon) => (mon ? [fuseKey(mon)] : []))));
+  let next = state;
+  const drew: Array<{ side: Side; n: number }> = [];
+  const lines: string[] = [];
+  for (const side of [0, 1] as Side[]) {
+    const player = next.players[side];
+    const book = player.fuseGate;
+    if (!book) continue;
+    const graveNow = fuseGraveIds(player);
+    // Lá dung hợp mới vào mộ từ lần tính trước (đếm theo từng bản).
+    const left = new Map<string, number>();
+    for (const id of book.grave) left.set(id, (left.get(id) ?? 0) + 1);
+    const gain = new Map<string, number>();
+    for (const id of graveNow) {
+      const n = left.get(id) ?? 0;
+      if (n > 0) left.set(id, n - 1);
+      else gain.set(id, (gain.get(id) ?? 0) + 1);
+    }
+    const fresh = new Map(gain);
+    const take = (match: (id: string) => boolean): boolean => {
+      for (const [id, n] of gain) {
+        if (n > 0 && match(id)) {
+          gain.set(id, n - 1);
+          return true;
+        }
+      }
+      return false;
+    };
+    const events: Array<{ n: number; text: string }> = [];
+    // Xuống mộ: quái đang theo dõi đã rời mọi sân và lá của nó vừa vào mộ.
+    const watch: Array<{ key: string; id: string; n: number }> = [];
+    for (const row of book.watch) {
+      if (onField.has(row.key)) {
+        watch.push(row);
+        continue;
+      }
+      const sister = row.id === SISTERS_CARD;
+      if (take((id) => (sister ? isSister(id) || id === SISTERS_CARD : id === row.id))) events.push({ n: row.n, text: `${monsterCard(row.id)?.name ?? row.id} xuống mộ` });
+    }
+    // Lá dung hợp vào mộ không từ sân (nguyên liệu trên tay, bị kéo từ tay/bộ): rút theo bậc.
+    for (const [id, n] of gain) {
+      if (isSister(id) || n <= 0) continue;
+      for (let k = 0; k < n; k += 1) events.push({ n: fuseTier(id), text: `${monsterCard(id)?.name ?? id} xuống mộ` });
+    }
+    // Triệu hồi: quái dung hợp mới trên sân mình.
+    const seen = [...book.seen];
+    const known = new Set(seen);
+    const rows = fuseRecipes();
+    for (const mon of player.field) {
+      if (!mon || mon.wraith || mon.mind || mon.abroad !== undefined) continue;
+      const tier = fuseTier(mon.cardId);
+      if (!tier) continue;
+      const key = fuseKey(mon);
+      if (known.has(key)) continue;
+      known.add(key);
+      seen.push(key);
+      const id = isSister(mon.cardId) ? SISTERS_CARD : mon.cardId;
+      // Bậc 2 làm từ nguyên liệu bậc 1 (nguyên liệu đó vừa vào mộ trong cùng việc): phần bậc 1 đã rút, chỉ rút thêm 1.
+      const fed = tier >= 2 && rows.some((row) => row.result === id && row.materials.some((mat) => fuseTier(mat) === tier - 1 && (fresh.get(mat) ?? 0) > 0));
+      const n = fed ? 1 : tier;
+      watch.push({ key, id, n });
+      events.push({ n, text: `${mon.lurk ? "quái thú ẩn mình" : (monsterCard(id)?.name ?? id)} được triệu hồi` });
+    }
+    const same = !events.length && watch.length === book.watch.length && seen.length === book.seen.length && graveNow.length === book.grave.length && graveNow.every((id, at) => id === book.grave[at]);
+    if (same) continue;
+    let you: Player = { ...player, fuseGate: { seen, watch, grave: graveNow } };
+    let got = 0;
+    if (events.length && fuseGateLive(player) && next.winner === null) {
+      for (const event of events) {
+        const draw = freeDraws(you, event.n);
+        you = draw.player;
+        got += draw.got;
+        lines.push(`Cổng dung hợp: ${event.text}, ${sideName(side)} ${draw.got ? `rút ${draw.got} lá` : "hết bài để rút"}.`);
+      }
+    }
+    if (got) {
+      next = patch(next, side, you);
+      drew.push({ side, n: got });
+    } else {
+      // Chỉ ghi sổ (không rút): không cần chạy lại các bước của `patch`.
+      const players = [...next.players] as [Player, Player];
+      players[side] = you;
+      next = { ...next, players };
+    }
+  }
+  if (!lines.length) return next;
+  const marked: Duel = drew.length ? { ...next, fuseGateDraw: { seq: (next.fuseGateDraw?.seq ?? 0) + 1, sides: drew } } : next;
+  return note(marked, lines.join(" "), "info");
 }
 
 
