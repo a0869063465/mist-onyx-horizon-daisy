@@ -6321,7 +6321,9 @@ function PlayPage() {
     const fresh = aimSeen.current !== aim;
     aimSeen.current = aim;
     setAimLit((lit) => {
-      if (!fresh && lit && keys.has(lit)) return lit;
+      // Chủ game 21/12: chọn skill/đánh tay xong KHÔNG tự sáng mục tiêu (flow chỉ hiện khi bấm mục tiêu hoặc bấm mũi tên).
+      if (fresh) return null;
+      if (lit && keys.has(lit)) return lit;
       const cx = caster.left + caster.width / 2;
       const cy = caster.top + caster.height / 2;
       let best: string | null = null;
@@ -8056,7 +8058,7 @@ function PlayPage() {
    * the way with a sideways miss counting double; none, the arrow hides.
    */
   function stepLit(dir: PadDir): string | null {
-    if (!aimLit) return null;
+    if (!aimLit) return nearestLit(dir);
     const boxes = torchBoxes(padKeys());
     const at = boxes.find((one) => one.key === aimLit);
     if (!at) return null;
@@ -8080,6 +8082,23 @@ function PlayPage() {
         score = Math.min(score, cost);
         best = one.key;
         bestX = one.left + one.width / 2;
+      }
+    }
+    return best;
+  }
+
+  /** Chưa sáng mục tiêu nào: mũi tên đầu tiên sáng mục tiêu gần quái đang ngắm nhất (chủ game 21/12). */
+  function nearestLit(_dir: PadDir): string | null {
+    if (!padBox) return null;
+    const cx = padBox.left + padBox.width / 2;
+    const cy = padBox.top + padBox.height / 2;
+    let best: string | null = null;
+    let far = Infinity;
+    for (const one of torchBoxes(padKeys())) {
+      const d = Math.hypot(one.left + one.width / 2 - cx, one.top + one.height / 2 - cy);
+      if (d < far) {
+        far = d;
+        best = one.key;
       }
     }
     return best;
@@ -14280,11 +14299,11 @@ function PlayPage() {
           const tone = kind === "attack" ? "red" : aim.kind === "skill" && allySkill(you.field.find((unit) => unit?.uid === aim.uid)?.cardId ?? "") ? "green" : "blue";
           return <AimFlow from={{ ...from, face: card.top ? 1 : -1 }} to={to} tone={tone} />;
         })()}
-        {padBox && aimLit && !drag && !snap && (aim?.kind === "attack" || aim?.kind === "skill") ? (
+        {padBox && !drag && !snap && (aim?.kind === "attack" || aim?.kind === "skill") ? (
           <AimPad
             box={padBox}
             kind={aimKind()}
-            open={{ up: Boolean(stepLit("up")), down: Boolean(stepLit("down")), left: Boolean(stepLit("left")), right: Boolean(stepLit("right")) }}
+            open={aimLit ? { up: Boolean(stepLit("up")), down: Boolean(stepLit("down")), left: Boolean(stepLit("left")), right: Boolean(stepLit("right")) } : { up: true, down: true, left: true, right: true }}
             onStep={(dir) => {
               const next = stepLit(dir);
               if (next) setAimLit(next);
