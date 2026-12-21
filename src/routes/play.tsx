@@ -2676,6 +2676,34 @@ function PlayPage() {
   /** Bảng chọn dung hợp: bấm bảng mô tả (nằm sau hình) thì bảng nổi lên trên hình để đọc; bấm hình hoặc nền thì hạ xuống. */
   const [fusePeekFront, setFusePeekFront] = useState(false);
   useEffect(() => { setFusePeekFront(false); }, [fuseChoice?.at, Boolean(fuseChoice)]);
+  // Lóe sáng lá tường thành / Từ trường khi phát huy tác dụng (chủ game 21/12): đọc dòng thông báo mới, lá nào đang đứng trên sân thì lóe.
+  const [flare, setFlare] = useState<Record<string, boolean>>({});
+  const flareLog = useRef<number | null>(null);
+  useEffect(() => {
+    const d = realDuel;
+    if (!d) return;
+    const len = d.log.length;
+    const prev = flareLog.current;
+    flareLog.current = len;
+    if (prev === null || len <= prev) return;
+    const text = d.log.slice(prev).join(" ");
+    const hit: Record<string, boolean> = {};
+    const test = (key: string, re: RegExp, has: (player: Duel["players"][number]) => boolean) => {
+      if (!re.test(text)) return;
+      for (const side of [0, 1] as const) if (has(d.players[side])) hit[`${key}-${side}`] = true;
+    };
+    test("mirror", /Gương phòng hộ/, (p) => p.mirror > 0);
+    test("soul", /Giải thoát linh hồn|Xiềng xích phá hoại/, (p) => Boolean(p.soulWall));
+    test("borrow", /Mượn xác hoàn hồn/, (p) => Boolean(p.borrowWall));
+    test("souls", /Gương của các linh hồn/, (p) => Boolean(p.soulMirror));
+    test("wither", /Bào mòn sinh mệnh/, (p) => p.wither != null);
+    test("chaos", /Vùng hỗn mang/, (p) => Boolean(p.chaos));
+    test("magnet", /Từ trường: Hút/, (p) => p.magnet?.clock === d.clock);
+    if (!Object.keys(hit).length) return;
+    setFlare((old) => ({ ...old, ...hit }));
+    const timer = window.setTimeout(() => setFlare((old) => Object.fromEntries(Object.entries(old).filter(([key]) => !hit[key]))), 1000);
+    return () => window.clearTimeout(timer);
+  }, [realDuel?.log.length]);
   // Bảng chọn dung hợp: hình quái nằm ngay dưới bảng mô tả (cao thấp tuỳ số dòng), nút Dung hợp cố định ở ~60% sân (chủ game 18/11).
   useLayoutEffect(() => {
     const box = fusePickRef.current;
@@ -5230,6 +5258,14 @@ function PlayPage() {
     if (!quiet && lunged && hornNow) cueAt("boltPrep");
     if (!quiet && /dùng Ẩn mình/.test(said)) cueAt("sacrifice");
     if (!quiet && /thành Chiến binh huyền thoại/.test(said)) cueAt("dispel");
+    // Gương của các linh hồn (chủ game 21/12): sát thương vào người chơi dùng hiệu ứng lửa, nhuộm xanh lam linh hồn.
+    if (!quiet && duel.fx !== prev.fx && /Gương của các linh hồn:/.test(duel.live) && fireBlastOn()) {
+      for (const side of [0, 1] as const) {
+        if (duel.players[side].hp >= prev.players[side].hp) continue;
+        const box = HP_BOX[screenSide(side, viewerNow)];
+        fxAt({ t: "fire", x: box.x + box.w / 2, y: box.y + box.h / 2, tint: "soul" });
+      }
+    }
     if (fireBlastOn()) {
       for (const side of [0, 1] as const) {
         duel.players[side].field.forEach((mon, index) => {
@@ -9564,12 +9600,14 @@ function PlayPage() {
     const reactive = ready || coverReady || fairyUp || wallUp || spiritUp || mysticUp || blockUp;
     if (side === viewer && sealed && !harpyUp) return;
     const hatUp = side === viewer && canPlay && (Boolean(mon.capped) || mon.cardId === "mu") && hatFree(duel, side, mon.uid);
-    if (side === viewer && (hatUp || hatchReady || reelReady || harpyUp || ((!tired(mon) || twinSkillOpen(duel, side, mon.uid)) && (canPlay || reactive)))) {
+    if (side === viewer && (hatUp || hatchReady || reelReady || harpyUp || ((!tired(mon) || twinSkillOpen(duel, side, mon.uid) || (canPlay && hasButton(mon.uid))) && (canPlay || reactive)))) {
       setAim({ kind: "menu", uid: mon.uid });
       // Quái trong mũ (chủ game 11/12): bấm vào chỉ hiện menu Nhảy ra, không hiện bảng mô tả đè lên (khó bấm Nhảy ra).
       setLook(null);
       return;
     }
+    // Gc4 (chủ game 21/12): quái mình bấm 1 lần mà không mở được danh sách thì không làm gì; xem mô tả phải nhấp đôi (mọi trường hợp).
+    if (side === viewer) return;
     const owner = side === viewer ? you : foe;
     const veiled = side !== viewer && (mon.capped || (owner.sea && !mon.cage && !mon.shown && (mon.cardId === "trai-tim-hai-long" || mon.cardId === "sua-hut-ma-phap" || mon.cardId === "kraken")) || lurking(mon));
     if (side !== viewer && mon.capped) {
@@ -10170,7 +10208,8 @@ function PlayPage() {
       const pickAct = (verb: "row" | "hand") => {
         const next = { ...valkAsk.acts, [swapMon.uid]: verb };
         close();
-        if (Object.keys(next).length >= 2) valkGo(next);
+        // Gc6 (chủ game 21/12): đủ 2 mục tiêu, hoặc mọi mục tiêu hợp lệ đã chọn (chỉ còn 1), thì chạy luôn, không bấm xác nhận nữa.
+        if (Object.keys(next).length >= 2 || valkTargets(duel, viewer).every((id) => next[id])) valkGo(next);
         else setValkAsk({ ...valkAsk, acts: next });
       };
       if (valkRowSlots(duel, swapFoeSide, swapMon.uid).length > 0) rows.push({ key: "swap-row", label: "Đổi hàng", icon: "doi-hang", kind: "attack", go: () => pickAct("row") });
@@ -11704,7 +11743,7 @@ function PlayPage() {
             <button
               key={`mag-${side}`}
               type="button"
-              className={`env-card is-magnet${envPause(owner, "magnet") ? " is-paused" : ""}${ready ? " is-ready" : ""}${mine && combo.field ? " is-combo" : ""}${!mine && despellLit("env:magnet") ? " is-shell" : ""}`}
+              className={`env-card is-magnet${flare[`magnet-${side}`] ? " is-flare" : ""}${envPause(owner, "magnet") ? " is-paused" : ""}${ready ? " is-ready" : ""}${mine && combo.field ? " is-combo" : ""}${!mine && despellLit("env:magnet") ? " is-shell" : ""}`}
               style={{ left: `${spot.x - spot.width * 1.06}%`, top: `${spot.y}%`, width: `${spot.width}%`, height: `${spot.height}%` }}
               onClick={() => {
                 if (!mine && despellTap("env:magnet")) return;
@@ -11759,7 +11798,7 @@ function PlayPage() {
             <button
               key={`wall-${side}-${wall.id}`}
               type="button"
-              className={`wall-card${side === otherSide && ((shelling() && aim?.kind === "skill" && !aim.also) || (winding() && duel && duel.players[otherSide].mirror > 0) || (wall.id === "guong-phong-ho" && despellLit("wall:mirror"))) ? " is-shell" : ""}`}
+              className={`wall-card${flare[`mirror-${side}`] ? " is-flare" : ""}${side === otherSide && ((shelling() && aim?.kind === "skill" && !aim.also) || (winding() && duel && duel.players[otherSide].mirror > 0) || (wall.id === "guong-phong-ho" && despellLit("wall:mirror"))) ? " is-shell" : ""}`}
               style={{ left: `${wall.x}%`, top: `${wall.y}%`, width: `${wall.w}%`, height: `${wall.h}%` }}
               onClick={() => {
                 if (side === otherSide && wall.id === "guong-phong-ho" && despellTap("wall:mirror")) return;
@@ -11788,7 +11827,7 @@ function PlayPage() {
             <button
               key={`chaos-${side}`}
               type="button"
-              className={`wall-card is-chaos${envPause(duel.players[side], "chaos") ? " is-paused" : ""}${zone.cue && side === viewer ? " is-cue" : ""}${side === otherSide && despellLit("env:chaos") ? " is-shell" : ""}`}
+              className={`wall-card is-chaos${flare[`chaos-${side}`] ? " is-flare" : ""}${envPause(duel.players[side], "chaos") ? " is-paused" : ""}${zone.cue && side === viewer ? " is-cue" : ""}${side === otherSide && despellLit("env:chaos") ? " is-shell" : ""}`}
               style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.w}%`, height: `${zone.h}%` }}
               onClick={() => {
                 if (side === otherSide && despellTap("env:chaos")) return;
@@ -11825,7 +11864,7 @@ function PlayPage() {
             <button
               key={`soul-${side}`}
               type="button"
-              className={`wall-card is-soul${side === otherSide && ((shelling() && aim?.kind === "skill" && !aim.also) || winding() || despellLit("wall:soul")) ? " is-shell" : ""}`}
+              className={`wall-card is-soul${flare[`soul-${side}`] ? " is-flare" : ""}${side === otherSide && ((shelling() && aim?.kind === "skill" && !aim.also) || winding() || despellLit("wall:soul")) ? " is-shell" : ""}`}
               style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.w}%`, height: `${zone.h}%` }}
               onClick={() => {
                 if (side === otherSide && despellTap("wall:soul")) return;
@@ -11853,7 +11892,7 @@ function PlayPage() {
             <button
               key={`borrow-${side}`}
               type="button"
-              className={`wall-card is-soul${side === otherSide && ((shelling() && aim?.kind === "skill" && !aim.also) || winding() || despellLit("wall:borrow")) ? " is-shell" : ""}`}
+              className={`wall-card is-soul${flare[`borrow-${side}`] ? " is-flare" : ""}${side === otherSide && ((shelling() && aim?.kind === "skill" && !aim.also) || winding() || despellLit("wall:borrow")) ? " is-shell" : ""}`}
               style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.w}%`, height: `${zone.h}%` }}
               onClick={() => {
                 if (side === otherSide && despellTap("wall:borrow")) return;
@@ -11881,7 +11920,7 @@ function PlayPage() {
             <button
               key={`soul-mirror-${side}`}
               type="button"
-              className={`wall-card is-soul${side === otherSide && ((shelling() && aim?.kind === "skill" && !aim.also) || winding() || despellLit("wall:souls")) ? " is-shell" : ""}`}
+              className={`wall-card is-soul${flare[`souls-${side}`] ? " is-flare" : ""}${side === otherSide && ((shelling() && aim?.kind === "skill" && !aim.also) || winding() || despellLit("wall:souls")) ? " is-shell" : ""}`}
               style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.w}%`, height: `${zone.h}%` }}
               onClick={() => {
                 if (side === otherSide && despellTap("wall:souls")) return;
@@ -11909,7 +11948,7 @@ function PlayPage() {
             <button
               key={`wither-${side}`}
               type="button"
-              className={`wall-card is-wither${side === otherSide && ((shelling() && aim?.kind === "skill" && !aim.also) || winding() || despellLit("wall:wither")) ? " is-shell" : ""}`}
+              className={`wall-card is-wither${flare[`wither-${side}`] ? " is-flare" : ""}${side === otherSide && ((shelling() && aim?.kind === "skill" && !aim.also) || winding() || despellLit("wall:wither")) ? " is-shell" : ""}`}
               style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.w}%`, height: `${zone.h}%` }}
               onClick={() => {
                 if (side === otherSide && despellTap("wall:wither")) return;
@@ -12916,7 +12955,7 @@ function PlayPage() {
               runeGlow={Boolean(foeHot && mon?.rune && !mon.lurk && !mon.capped && aim?.kind === "skill" && [DARK_MAGE, NIGHT_WITCH].includes(fieldMon(duel, aim.uid)?.cardId ?? ""))}
               tone={drag?.kind === "spell" || aim?.kind === "spell" ? "spell" : aim?.kind === "skill" ? "skill" : "monster"}
               attack={foeHot && drag?.kind !== "spell" && aim?.kind !== "spell"}
-              picked={(aim?.kind === "skill" && aim.also === mon?.uid) || (aim?.kind === "spell" && Boolean(aim.duo?.foe) && aim.duo?.foe === mon?.uid)}
+              picked={(aim?.kind === "skill" && aim.also === mon?.uid) || (aim?.kind === "spell" && Boolean(aim.duo?.foe) && aim.duo?.foe === mon?.uid) || Boolean(mon && valkAsk?.acts[mon.uid])}
               snapped={snap === `${side}-${index}` || (!snap && !drag && aimLit === `${side}-${index}`)}
               shift={mon ? (attackShift(duel, mon.uid, viewer) ?? blockShift(duel, mon.uid, viewer) ?? coverShifts.get(mon.uid) ?? (pounce === mon.uid ? ambushShift(duel, mon.uid, viewer) : null) ?? (thrust?.uid === mon.uid ? thrust : null)) : shown && thrust?.uid === shown.uid ? thrust : null}
               thrust={shown && thrust?.uid === shown.uid ? (thrust.phase ?? "ram") : false}
@@ -15050,12 +15089,18 @@ function UnitActs({ rows, box, soloRed, down = false, riposte = false, free = fa
           onClick={onAsk ? () => onAsk(row) : row.go}
           onPointerDown={row.slide && onSlide ? (event) => onSlide(row.slide!, row.go, event) : undefined}
         >
-          <span className="unit-act-ico">
-            <span className="unit-act-core">
-              <SkillGlyph name={row.icon} />
+          {row.key.startsWith("fuse-field") ? (
+            <span className="unit-act-ico is-fuse-swirl">
+              <i className="act3d-swirl" />
             </span>
-            <Rim kind={row.kind} />
-          </span>
+          ) : (
+            <span className="unit-act-ico">
+              <span className="unit-act-core">
+                <SkillGlyph name={row.icon} />
+              </span>
+              <Rim kind={row.kind} />
+            </span>
+          )}
           <span className="unit-act-name">{tr(row.label)}</span>
         </button>
       ))}

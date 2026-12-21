@@ -2239,7 +2239,7 @@ test("Pháo kích (23/11): skill chậm; nổ thì quái làm đạn mất, 65% 
   assert.notEqual(D.useSkill(make(), uid(s, 0, 0), uid(s, 1, 0), 0, true, null).step, "respond");
 });
 
-test("Hiệp sĩ của vua/hậu (25/11): Kiếm hỏi lúc tấn công chủ động, 1 mana +3 công cho đòn đó; thiếu mana thì không hỏi", () => {
+test("Hiệp sĩ của vua/hậu (25/11): Kiếm hỏi lúc tấn công chủ động, 1 mana +2 công cho đòn đó; thiếu mana thì không hỏi", () => {
   const make = (orb) => {
     const s = board({ 0: ["hiep-si-cua-vua", { atk: 3, def: 0, mdef: 0, hp: 3, maxHp: 3 }] }, { 0: ["may-chem", { atk: 0, def: 0, mdef: 0, hp: 20, maxHp: 20 }] });
     return { ...s, players: s.players.map((p, i) => ({ ...p, orb: i === 0 ? orb : 0 })) };
@@ -2252,8 +2252,8 @@ test("Hiệp sĩ của vua/hậu (25/11): Kiếm hỏi lúc tấn công chủ đ
   assert.equal(yes.pending?.kind, "melee", yes.live);
   assert.equal(yes.players[0].orb, 1, "Kiếm tốn 1 mana");
   const hit = D.passResponse(yes);
-  assert.equal(at(hit, 1, 0).hp, 14, "3 công + 3 Kiếm: " + hit.live);
-  assert.equal(at(hit, 0, 0).blessAtk ?? 0, 0, "hết đòn thì mất +3");
+  assert.equal(at(hit, 1, 0).hp, 15, "3 công + 2 Kiếm: " + hit.live);
+  assert.equal(at(hit, 0, 0).blessAtk ?? 0, 0, "hết đòn thì mất +2");
   const no = D.passResponse(D.answerSword(D.attackMonster(s, uid(s, 0, 0), uid(s, 1, 0)), false));
   assert.equal(at(no, 1, 0).hp, 17, "không dùng Kiếm: " + no.live);
   assert.equal(no.players[0].orb, 2);
@@ -2266,7 +2266,7 @@ test("Hiệp sĩ của vua/hậu (25/11): Kiếm hỏi lúc tấn công chủ đ
   const face = D.attackFace(s, uid(s, 0, 0));
   assert.equal(face.swordAsk?.kind, "face", face.live);
   const landed = D.passResponse(D.answerSword(face, true));
-  assert.equal(landed.players[1].hp, s.players[1].hp - 6, landed.live);
+  assert.equal(landed.players[1].hp, s.players[1].hp - 5, landed.live);
 });
 
 test("Hiệp sĩ của vua/hậu (25/11): Khiên +4 thủ trước đòn vật lý đầu tiên trong lượt, +4 thủ phép trước đòn phép (đòn đánh của hậu là phép); hết lượt thì mất", () => {

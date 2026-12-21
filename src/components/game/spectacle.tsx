@@ -1084,13 +1084,13 @@ export function BoomBlast() {
 }
 
 export function FireBurst() {
-  const [clips, setClips] = useState<{ id: number; x: number; y: number }[]>([]);
+  const [clips, setClips] = useState<{ id: number; x: number; y: number; tint?: "soul" }[]>([]);
   useEffect(() => {
     const stop = subscribeFx((event) => {
       if (event.t !== "fire") return;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const id = Date.now() + Math.random();
-      setClips((list) => [...list.slice(-2), { id, x: event.x, y: event.y }]);
+      setClips((list) => [...list.slice(-2), { id, x: event.x, y: event.y, tint: event.tint }]);
     });
     return () => {
       stop();
@@ -1101,7 +1101,7 @@ export function FireBurst() {
       {clips.map((clip) => (
         <video
           key={clip.id}
-          className="fire-blast"
+          className={`fire-blast${clip.tint === "soul" ? " is-soul" : ""}`}
           src={fxUrl("/fx/lua-no.mp4?v=2")}
           autoPlay
           muted

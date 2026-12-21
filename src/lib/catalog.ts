@@ -920,7 +920,7 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Hiệp sĩ của vua",
     "stars": 3,
     "gems": 1,
-    "skill": "__**Khiên**__\nTrước lần nhận sát thương đầu tiên trong lượt, ta +4 thủ hoặc thủ phép tuỳ vào sát thương ta sắp nhận.\n\n__**Lời thề**__\nLần đầu ta kích hoạt skill, ta gọi hiệp sĩ của hậu lên tay, nếu đã có, thì rút 1 lá bài.\n\n__**Kiếm**__\nTiêu hao 1 mana, để +3 công khi tấn công",
+    "skill": "__**Khiên**__\nTrước lần nhận sát thương đầu tiên trong lượt, ta +4 thủ hoặc thủ phép tuỳ vào sát thương ta sắp nhận.\n\n__**Lời thề**__\nLần đầu ta kích hoạt skill, ta gọi hiệp sĩ của hậu lên tay, nếu đã có, thì rút 1 lá bài.\n\n__**Kiếm**__\nTiêu hao 1 mana, để +2 công khi tấn công",
     "atk": 3,
     "def": 0,
     "mdef": 0,
@@ -944,7 +944,7 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Hiệp sĩ của hậu",
     "stars": 3,
     "gems": 1,
-    "skill": "__**Khiên**__\nTrước lần nhận sát thương đầu tiên trong lượt, ta +4 thủ hoặc thủ phép tuỳ vào sát thương ta sắp nhận.\n\n__**Lời thề**__\nLần đầu ta kích hoạt skill, ta gọi hiệp sĩ của vua lên tay, nếu đã có, thì rút 1 lá bài.\n\n__**Kiếm**__\nTiêu hao 1 mana, để +3 công khi tấn công",
+    "skill": "__**Khiên**__\nTrước lần nhận sát thương đầu tiên trong lượt, ta +4 thủ hoặc thủ phép tuỳ vào sát thương ta sắp nhận.\n\n__**Lời thề**__\nLần đầu ta kích hoạt skill, ta gọi hiệp sĩ của vua lên tay, nếu đã có, thì rút 1 lá bài.\n\n__**Kiếm**__\nTiêu hao 1 mana, để +2 công khi tấn công",
     "atk": 3,
     "def": 0,
     "mdef": 0,
@@ -1081,19 +1081,6 @@ export const MONSTERS: MonsterCard[] = [
     "since": "2026-12-15"
   },
   {
-    "id": "sieu-ma-dao-kiem-si",
-    "name": "Siêu ma đạo kiếm sĩ",
-    "stars": 7,
-    "gems": 0,
-    "skill": "__**Kiếm sĩ**__\nNgay trước khi ra đòn, ta hồi 4 máu và tăng 6 công.\nVới mọi mục tiêu, ta có quyền cướp lượt để trả đòn trước.\n\n__**Hắc thuật**__\nMỗi 2 lượt, chọn 1 trong 3 lá phép của hắc pháp sư lên tay.\nKhi bạn dùng phép, đặt 1 ấn chú hắc thuật lên kẻ địch mạnh nhất.\nLưu ý: Khi ấn chú hắc thuật nhận sát thương phép bóng tối, ấn nổ và gây 160% sát thương.",
-    "atk": 2,
-    "def": 2,
-    "mdef": 2,
-    "hp": 7,
-    "art": "sieu-ma-dao-kiem-si",
-    "since": "2026-12-16"
-  },
-  {
     "id": "duc-than-long-ra",
     "name": "Dực Thần Long Ra",
     "stars": 8,
@@ -1161,6 +1148,20 @@ export const MONSTERS: MonsterCard[] = [
 ];
 
 export const FORMS: MonsterCard[] = [
+  // Siêu ma đạo kiếm sĩ (chủ game 21/12): quái ngoài bộ (dung hợp), không nằm trong danh sách lá chính.
+  {
+    "id": "sieu-ma-dao-kiem-si",
+    "name": "Siêu ma đạo kiếm sĩ",
+    "stars": 7,
+    "gems": 0,
+    "skill": "__**Kiếm sĩ**__\nNgay trước khi ra đòn, ta hồi 4 máu và tăng 6 công.\nVới mọi mục tiêu, ta có quyền cướp lượt để trả đòn trước.\n\n__**Hắc thuật**__\nMỗi 2 lượt, chọn 1 trong 3 lá phép của hắc pháp sư lên tay.\nKhi bạn dùng phép, đặt 1 ấn chú hắc thuật lên kẻ địch mạnh nhất.\nLưu ý: Khi ấn chú hắc thuật nhận sát thương phép bóng tối, ấn nổ và gây 160% sát thương.",
+    "atk": 2,
+    "def": 2,
+    "mdef": 2,
+    "hp": 7,
+    "art": "sieu-ma-dao-kiem-si",
+    "since": "2026-12-16"
+  },
   // Token Tế lễ của ác quỷ do Đền thờ của quỷ tạo (chủ game 14/12): 0/0/0, máu theo máu người chơi đối thủ. Tranh chờ chủ game.
   {
     "id": "te-le-cua-ac-quy",

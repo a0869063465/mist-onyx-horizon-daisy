@@ -8,7 +8,7 @@ export type FxEvent =
   | { t: "beam"; act: "attack"; x1: number; y1: number; x2: number; y2: number; color: string; pack?: FxPack; card?: string }
   | { t: "shake"; act: "shake"; spot: "center"; power: number; pack?: FxPack }
   | { t: "ailments"; act: "ailment"; pack?: FxPack; marks: { id: string; x: number; y: number; spot: "self" | "target" }[] }
-  | { t: "fire"; x: number; y: number; pack?: FxPack }
+  | { t: "fire"; x: number; y: number; pack?: FxPack; /** Đổi màu lửa (Gương của các linh hồn: xanh lam linh hồn). */ tint?: "soul" }
   /** Hồi máu thật (máu hiện tại hồi lại): video hồi máu xanh lục, chủ game 06/11. */
   | { t: "heal"; act: "heal"; spot: FxSpot; x: number; y: number; pack?: FxPack }
   /** Buff chỉ số (công, thủ, thủ phép, máu tối đa), KHÔNG phải hồi phục: video vòng cam, chủ game 26/11. */
