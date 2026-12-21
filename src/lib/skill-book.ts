@@ -65,6 +65,7 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   "rong-boc-trung": [buff(A("Thế công", "dragon-spiral")), buff(A("Thế thủ", "egg-defense")), NOTE("đổi thế công hoặc thế thủ")],
   "ga-he-dang-so": [A("Quả cầu bóng đêm", "concentration-orb")],
   "tho-den-tinh-nghich": [P("Nhảy qua lại", "rabbit")],
+  "chien-binh-tho-den": [P("Nhảy qua lại", "rabbit")],
   "cuc-bong-ma-quai": [P("Phát nổ", "spiky-explosion"), quick(A("Cấp số nhân", "three-friends"))],
   "quai-thu-thien-su": [P("Cầu nguyện", "prayer"), P("Ân huệ thiên sứ", "angel-wings")],
   "tinh-linh-dan-hac": [P("Tiếng nhạc du dương", "harp")],

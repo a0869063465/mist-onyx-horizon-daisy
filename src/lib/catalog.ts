@@ -1299,6 +1299,19 @@ export const FORMS: MonsterCard[] = [
     "art": "chien-binh-cuoi-rong"
   },
   {
+    "id": "chien-binh-tho-den",
+    "name": "Chiến binh thỏ đen",
+    "stars": 4,
+    "gems": 1,
+    "skill": "__**Nhảy qua lại**__:\nKhi bị nhắm đến bởi 1 đòn sát thương, tập trung vào loại sát thương nhiều nhất gây ra, và có 65% khả năng để né loại sát thương đó.\nNếu né trượt, nó sẽ nhảy về tay ngay lập tức.\nLưu ý:\nVới sát thương hỗn hợp, nó phải nhận đủ lượng sát thương không né được trước khi về tay.",
+    "atk": 5,
+    "def": 1,
+    "mdef": 1,
+    "hp": 3,
+    "art": "chien-binh-tho-den",
+    "since": "2026-12-21"
+  },
+  {
     "id": "chien-binh-nam-cham-valkyrion",
     "name": "Chiến binh nam châm Valkyrion",
     "stars": 7,
