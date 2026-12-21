@@ -6751,6 +6751,11 @@ function settleVow(mon: FieldMon): FieldMon {
   return { ...mon, hp: Math.min(cap, mon.hp + fed), path: path - 1 };
 }
 
+/** Lý do chưa dùng được Hiến tế của Gaia vì ô thành (Vùng hỗn mang của Gaia cần 1 ô, chủ game 21/12), hoặc null. */
+export function vowBar(state: Duel, side: Side): string | null {
+  return wallRoom(state.players[side]) ? null : "Không còn ô thành trống.";
+}
+
 export function offerVow(state: Duel, uid: string): Duel {
   if (state.step !== "main" || state.winner) return state;
   const waiting = needUpkeep(state);
@@ -6762,6 +6767,8 @@ export function offerVow(state: Duel, uid: string): Duel {
   // Gaia vừa hạ địch, còn lá Vó ngựa chờ dùng: nó đã hành động trong lượt này.
   if (you.hoofNext?.uid === uid) return note(state, `${cardOf(mon).name} đã hành động.`);
   if (disarmed(mon)) return note(state, `${cardOf(mon).name} đang bị vô hiệu hoá, không dùng được kỹ năng.`);
+  const bar = vowBar(state, side);
+  if (bar) return note(state, bar);
   const cost = VOW_COST;
   const before = you.stars;
   const paid = pay(you, cost);
@@ -12419,10 +12426,12 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
   if (card.id === "guong-phong-ho") {
     // Tường thành (chủ game 29/10): it lies by the environment card for 3 turns. Played against an attack, it rises at
     // once, as its owner's action: the attacker answers, then the owner's OK lets it land (blocks, takes half).
-    const armed = patch(next, side, { ...next.players[side], mirror: 3 });
+    // Hết ô thành (chủ game 21/12): lá vẫn nổ (đang bị đánh thì vẫn chặn đòn đó) rồi nằm trong mộ, không đứng ô thành.
+    const stands = next.players[side].mirror > 0 || wallRoom(next.players[side]);
+    const armed = stands ? patch(next, side, { ...next.players[side], mirror: 3 }) : next;
     const pending = state.pending;
     const swing = state.step === "respond" && pending && state.turn !== side && (pending.kind === "melee" || (pending.kind === "face" && !pending.skill));
-    if (!swing || !armed.hold) return note(armed, "Gương phòng hộ dựng lên trong 3 lượt.", "spell");
+    if (!swing || !armed.hold) return note(armed, stands ? "Gương phòng hộ dựng lên trong 3 lượt." : "Gương phòng hộ: không còn ô thành trống, lá vào mộ.", "spell");
     return keep(note({ ...armed, hold: { ...armed.hold, mirror: "up" } }, "Gương phòng hộ dựng lên chặn đòn.", "spell"));
   }
   if (card.id === "soi-xich-dia-nguc") {
@@ -16586,13 +16595,14 @@ function burnOffers(player: Player, tokens: string[]): Player {
   return { ...player, field, reserve: player.reserve.filter((_, index) => !hand.has(index)), spent: [...(player.spent ?? []), ...fromHand] };
 }
 
-/** Nghi thức dùng được: Phù Thuỷ Áo Đen rảnh, chưa có Vùng hỗn mang, đủ 2 quái 1–3 sao (ít nhất 1 quái 1 sao). */
+/** Nghi thức dùng được: Phù Thuỷ Áo Đen rảnh, chưa có Vùng hỗn mang, còn ô thành trống cho nó (chủ game 21/12), đủ 2 quái 1–3
+ *  sao (ít nhất 1 quái 1 sao). */
 export function chaosRiteReady(state: Duel, uid: string): boolean {
   if (state.step !== "main" || state.winner || state.pending) return false;
   const side = state.turn;
   const player = state.players[side];
   const mon = player.field.find((unit) => unit?.uid === uid) ?? null;
-  if (!mon || mon.cardId !== DARK_MAGE || mon.dim || held(mon) || hexLocked(mon) || disarmed(mon) || player.chaos) return false;
+  if (!mon || mon.cardId !== DARK_MAGE || mon.dim || held(mon) || hexLocked(mon) || disarmed(mon) || player.chaos || !wallRoom(player)) return false;
   const offers = chaosOffers(state, side, uid);
   return offers.length >= 2 && offers.some((t) => offerStars(player, t) === 1);
 }
@@ -18253,8 +18263,9 @@ function castRelease(state: Duel, side: Side, cardId: string = RELEASE_CARD): Du
   }
   // `patch` tự đưa quái rời sân vào mộ; lá bị huỷ không vào mộ, nên xoá mọi quái được giải thoát khỏi mộ cả 2 bên.
   const players = next.players.map((p) => ({ ...p, spent: (p.spent ?? []).filter((id) => !(monsterCard(id) && hit(id))) })) as [Player, Player];
-  // Tường thành (chủ game 08/12): lá ở lại ô thành thay vì vào mộ; bên đã có tường thì lá vào mộ như thường.
-  const walled = !players[side].soulWall;
+  // Tường thành (chủ game 08/12): lá ở lại ô thành thay vì vào mộ; bên đã có tường hoặc hết ô thành (21/12) thì lá vào mộ
+  // như thường.
+  const walled = !players[side].soulWall && wallRoom(players[side]);
   if (walled) {
     const spent = [...(players[side].spent ?? [])];
     const at = spent.lastIndexOf(cardId);
@@ -23427,11 +23438,12 @@ export function sigilRoom(player: Player): number {
 /**
  * Số ô thành đang bị chiếm (chưa tính dấu ấn). MÔI TRƯỜNG VÀ TƯỜNG THÀNH DÙNG CHUNG `WALL_SLOTS` ô (chủ game 21/12, ĐỪNG HỎI
  * LẠI): mỗi tường thành (danh sách chung `WALLS`) 1 ô, mỗi môi trường 1 ô: lá môi trường của bộ hay GX-01 (`env`, tính từ đầu
- * trận), Cổng dung hợp (`fuseGate`, tính từ đầu trận), Vùng hỗn mang (`chaos`). Môi trường bị tạm dừng (`envHold`, `envMute`)
- * vẫn nằm trên sân nên vẫn chiếm ô.
+ * trận), Cổng dung hợp (`fuseGate`, tính từ đầu trận), Từ trường (`magnet`, tính từ đầu trận, kể cả lúc còn ẩn), Vùng hỗn mang
+ * của Nghi thức (`chaos`), Vùng hỗn mang của Gaia (`vowGaias`, nhiều Gaia băng qua vẫn chung 1 lá). Môi trường bị tạm dừng
+ * (`envHold`, `envMute`) vẫn nằm trên sân nên vẫn chiếm ô.
  */
 function wallCount(player: Player): number {
-  const envs = (player.env ? 1 : 0) + (player.fuseGate ? 1 : 0) + (player.chaos ? 1 : 0);
+  const envs = [player.env, player.fuseGate, player.magnet, player.chaos, vowGaias(player).length].filter(Boolean).length;
   return wallsUp(player).length + envs;
 }
 

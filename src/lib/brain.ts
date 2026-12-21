@@ -31,6 +31,7 @@ import {
   DARK_MAGE,
   GAIA,
   offerVow,
+  vowBar,
   vowFeed,
   vowFeedPicks,
   vowFeedReady,
@@ -893,7 +894,7 @@ function riteMoves(state: Duel, list: Move[]) {
         for (let j = i + 1; j < offers.length; j += 1) tryMove(list, state, ["rite", mon.uid, `${offers[i]},${offers[j]}`]);
       }
     }
-    if (mon.cardId === GAIA && !mon.dim && !(mon.path ?? 0)) tryMove(list, state, ["gaia", mon.uid]);
+    if (mon.cardId === GAIA && !mon.dim && !(mon.path ?? 0) && !vowBar(state, ME)) tryMove(list, state, ["gaia", mon.uid]);
   }
   // Hiến tế thêm (Vùng hỗn mang ở số 1 vừa chớp hồng): Nhà ảo thuật hỗn mang xuống sớm + Liên hoàn hắc thuật 0 mana.
   if (chaosEarlyReady(state, ME)) {
