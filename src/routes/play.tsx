@@ -2376,6 +2376,8 @@ function chronoSpecial(mon: FieldMon) {
   return mon.cardId === "te-giac-hieu-thang" || (mon.cardId === "te-giac-be-con" && (mon.level ?? 1) < 3);
 }
 
+const SHOW_AIM_PAD = false;
+
 function shotSkill(id: string) {
   return id !== "mo-voi-ma-mut" && id !== "yeu-tinh-chuc-phuc";
 }
@@ -6308,7 +6310,8 @@ function PlayPage() {
   // 4 mũi tên (chủ game 10/11): a new aim lights the target nearest the caster; the lit one stays while it can still be taken.
   useLayoutEffect(() => {
     // Chủ game 21/12: skill chưa có xem trước kết quả khi di mũi tên, nên skill bỏ mũi tên (bấm thẳng mục tiêu); đánh tay giữ.
-    const on = aim?.kind === "attack";
+    // Tạm ẩn mũi tên cho cả đánh tay lẫn skill (chủ game 21/12); bật lại bằng SHOW_AIM_PAD.
+    const on = SHOW_AIM_PAD && aim?.kind === "attack";
     const keys = on ? padKeys() : new Set<string>();
     const slot = on && aim ? you.field.findIndex((unit) => unit?.uid === aim.uid) : -1;
     const caster = slot >= 0 ? document.querySelector<HTMLElement>(`[data-slot="${viewer}-${slot}"]`)?.getBoundingClientRect() : undefined;
