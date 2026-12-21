@@ -223,7 +223,10 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
  "Thỏ đen tinh nghịch": {
   "Nhảy qua lại": {
    "lines": [
-    "{mon|Thỏ đen tinh nghịch} có {act|khả năng né} 40% các {atk|đòn đánh} vật lý, lên đến 75% khi {foe|đối thủ} là {star3|quái thú từ 4 sao trở lên}."
+    "{mon|Thỏ đen tinh nghịch} có {act|khả năng né} 60% đối với các {atk|đòn đánh} vật lý."
+   ],
+   "notes": [
+    "Các {atk|đòn đánh} phép và {tru|sát thương hỗn hợp} sẽ không né được."
    ]
   }
  },

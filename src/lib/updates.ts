@@ -1520,6 +1520,7 @@ export const PENDING_NOTES: string[] = [
   "Lá đang ngửa trên sân bị đưa về tay (như Hoán vị từ trường của Chiến binh nam châm Beta) thì nằm ngửa trên tay, đối thủ thấy mặt lá và bấm xem được tới khi lá rời tay. Lá đang úp thì về tay vẫn úp.",
   "Khi dung hợp, quái nguyên liệu truyền chỉ số cộng thêm vĩnh viễn, Sừng lôi phá và số quái Cầu sấm đã hạ sang quái dung hợp, cộng dồn. Điện lưu của 3 Chiến binh nam châm cộng vào Chiến binh nam châm Valkyrion. Buff tạm cũng truyền và vẫn hết hạn như trên quái cũ. Bất lợi và hào quang của quái khác không truyền.",
   "Hoa ăn thịt người có 2 quái dung hợp mới: Hoa ác ma (3 sao, dung hợp 2 Hoa ăn thịt người) và Hoa mãng xà tử thần (5 sao, dung hợp 3 Hoa ăn thịt người, hoặc Hoa ác ma và Hoa ăn thịt người).",
+  "Thỏ đen tinh nghịch né 60% đòn đánh vật lý với mọi đối thủ, không né được đòn đánh phép và sát thương hỗn hợp.",
 ];
 
 function remarkOf(notes: string[]) {

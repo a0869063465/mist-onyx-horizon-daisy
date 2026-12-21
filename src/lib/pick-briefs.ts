@@ -107,7 +107,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "khung-long-vay-kiem": ["{act|Giảm} {sheet-def|thủ} của {foe|quái địch} khi giáp lá cà"],
   "rong-boc-trung": ["{act|Chuyển} thế công để {act|tăng công}", "{act|Chuyển} thế thủ để {act|tăng phòng ngự} và {act|hồi máu}"],
   "ga-he-dang-so": ["{act|Tích} năng lượng bóng tối để {act|gây} sát thương lớn lên {foe|1 kẻ địch}"],
-  "tho-den-tinh-nghich": ["{act|Né} đòn đánh vật lý"],
+  "tho-den-tinh-nghich": ["{act|Né} 60% đòn đánh vật lý"],
   "sangan": ["{act|Bỏ} 1 lá để {act|rút} 2 lá 1 sao", "{act|Hiến tế} mình để {act|triệu hồi} thêm 1 quái 1 sao"],
   "cuc-bong-ma-quai": ["Tự {act|phát nổ} khi giáp lá cà", "{act|Tự nhân đôi} sau khi bị tiêu diệt"],
   "quai-thu-thien-su": ["{act|Làm tăng} mana mộ nhanh hơn"],
