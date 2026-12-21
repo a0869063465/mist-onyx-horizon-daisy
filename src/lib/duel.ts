@@ -180,7 +180,7 @@ export type FieldMon = {
   edge?: number;
   vows?: number;
   skillUp?: number;
-  /** Phù thuỷ tập sự: số quái Cầu sấm đã hạ, cộng vào Cầu sấm của Phù thuỷ bậc thầy khi dung hợp (chủ game 21/12). */
+  /** Phù thuỷ tí hơn / tập sự: số quái Cầu sấm đã hạ, truyền khi dung hợp, thành Cầu sấm cộng thêm của Phù thuỷ bậc thầy (chủ game 21/12). */
   hexKills?: number;
   /** Bí kíp ma thuật: phần sát thương skill (đã cộng trong `skillUp`) chờ skill gây sát thương kế tiếp. */
   tome?: number;
@@ -6203,11 +6203,11 @@ function fuseCore(state: Duel, reserveIndex: number, fieldUid: string, slot: Slo
   if (guardRow) return note(state, guardRow);
   if ((player.locked?.[slot] ?? 0) > 0) return note(state, "Ô này đang ngập, chưa dùng được");
   if (boxShut(state, side, slot)) return note(state, "Ô này bị khoá tới hết vòng.");
-  let born = fuseShort(place({ ...state, seq: state.seq + 1 }, side, result.id), player.stars, starsOf(result));
-  // Phù thuỷ bậc thầy nhận số quái Phù thuỷ tập sự đã hạ bằng Cầu sấm (chủ game 21/12, Gc5).
-  if (result.id === "phu-thuy-bac-thay" && host.hexKills) born = { ...born, skillUp: (born.skillUp ?? 0) + host.hexKills };
   const knights = new Set(["hiep-si-cua-vua", "hiep-si-ho-ve", "hiep-si-cua-hau"]);
   const field = player.field.map((mon) => (knight && mon && !mon.abroad && !mindBarred(mon) && knights.has(mon.cardId) ? null : mon?.uid === fieldUid ? null : mon)) as Player["field"];
+  // Nguyên liệu truyền phần có lợi sang quái dung hợp (chủ game 21/12): lá trên tay (nếu từng ở sân) + mọi quái rời sân.
+  const gone = player.field.filter((mon, index): mon is FieldMon => Boolean(mon && !field[index]));
+  const born = fuseInherit(fuseShort(place({ ...state, seq: state.seq + 1 }, side, result.id), player.stars, starsOf(result)), [held.saved, ...gone]);
   field[slot] = born;
   const reserve = player.reserve.filter((_, index) => index !== reserveIndex);
   const placed = { ...player, field, reserve, summons: player.summons + 1, spent: [...(player.spent ?? []), held.id, ...(knight ? ids.filter((id) => knights.has(id) && id !== held.id) : [])] };
@@ -6224,6 +6224,98 @@ export function fuseSummonBar(player: Player, fieldUids: string[]): string | nul
   if (player.summons < 1) return null;
   if (fieldUids.some((uid) => (player.fresh ?? []).includes(uid))) return null;
   return "Mỗi vòng chỉ triệu hồi 1 lần.";
+}
+
+/**
+ * Nguyên liệu truyền phần có lợi CỦA CHÍNH NÓ sang quái dung hợp (chủ game 21/12, áp mọi đường dung hợp: kéo từ tay, lá
+ * giống nhau, trên sân, ba hiệp sĩ, Chị em Harpie, Valkyrion). Nhiều nguyên liệu thì cộng dồn. Truyền:
+ * - chỉ số cộng thêm vĩnh viễn (phần `raised` còn lại sau khi bỏ phần tạm): Đập phá, thưởng hiến tế, Lão hoá đồng minh,
+ *   ấn Điểu long, Lời thề hộ vệ, Giáp cơ khí, bậc Giảo hoạt…; máu tối đa tăng bao nhiêu thì máu hiện tại tăng bấy nhiêu;
+ * - `skillUp` vĩnh viễn (bỏ phần Bí kíp ma thuật `tome` chờ dùng và phần môi trường Núi `envSkill`);
+ * - `hexKills` (số quái Cầu sấm đã hạ, kể cả của Phù thuỷ tí hơn); Phù thuỷ bậc thầy đổi tổng đó thành `skillUp`;
+ * - Sừng lôi phá (`horn`, cả +3 công đòn đầu `hornFirst` chưa dùng), nếu quái ra mang sừng được (`hornFit`);
+ * - thưởng hiến tế còn lại (`vowMend`, `vowPierce`);
+ * - Điện lưu của nam châm: mỗi stack thành 1 lần Điện lưu của Valkyrion (+2 công, +1 thủ, +1 thủ phép).
+ * KHÔNG truyền: hào quang của quái khác (tính lúc đọc, không lưu trên nguyên liệu), bất lợi và khống chế, chỉ số tạm có hạn
+ * (Trăng tròn, Xông trận, Càng xinh đẹp, lớp Hung hăng chưa thành vĩnh viễn, Siêu giáp, Kiếm tiên, Long thần hoàn, Dấu ấn
+ * phượng hoàng, Cuồng nộ của Berfomet, phù hộ/khiên/lá chắn tạm…), phần môi trường (Cứ địa máy móc, Rừng rậm), lá Trang bị.
+ * Chị em Harpie vẫn giữ luật riêng 26/11 với Harpie Lady trên sân làm gốc; các nguyên liệu còn lại truyền theo luật này.
+ */
+type FuseMatMon = Omit<FieldMon, "uid">;
+
+/** Phần chỉ số cộng thêm vĩnh viễn của một nguyên liệu (không âm), `horn`: quái ra có giữ sừng không. */
+function fuseKeepStats(mon: FuseMatMon, horn: boolean): { atk: number; def: number; mdef: number; hp: number } {
+  const raised = mon.raised ?? { atk: 0, def: 0, mdef: 0, hp: 0 };
+  const gear = (mon.gear ?? []).reduce((sum, worn) => ({ atk: sum.atk + worn.atk, def: sum.def + worn.def, mdef: sum.mdef + worn.mdef, hp: sum.hp + worn.hp }), { atk: 0, def: 0, mdef: 0, hp: 0 });
+  const moon = (mon.moon ?? []).reduce((sum, layer) => sum + layer.n, 0);
+  const rally = mon.rally?.length ?? 0;
+  const beauty = mon.beauty?.length ?? 0;
+  const rage = mon.rage ? 1 : 0;
+  const coat = mon.coat?.length ?? 0;
+  const boost = mon.dragonBoost ?? { atk: 0, def: 0, mdef: 0 };
+  const dock = mon.dockBuff ?? 0;
+  const tempAtk = gear.atk + moon + rally + beauty + rage + (mon.volt ?? 0) + (mon.edge ?? 0) + boost.atk + dock + (horn ? 0 : mon.hornFirst ?? 0);
+  const tempDef = gear.def + (mon.armor ?? 0) + coat + boost.def;
+  const tempMdef = gear.mdef + coat + boost.mdef;
+  const tempHp = gear.hp + (mon.envHp ? 2 : 0) + beauty + rage + (mon.phoenix ? PHOENIX_HP : 0) + dock;
+  return {
+    atk: Math.max(0, raised.atk - tempAtk),
+    def: Math.max(0, raised.def - tempDef),
+    mdef: Math.max(0, raised.mdef - tempMdef),
+    hp: Math.max(0, raised.hp - tempHp),
+  };
+}
+
+/** Quái dung hợp `born` (vừa `place`) nhận phần có lợi của các nguyên liệu `mats` (quái trên sân, hoặc `saved` của lá trên tay). */
+function fuseInherit(born: FieldMon, mats: Array<FuseMatMon | null | undefined>): FieldMon {
+  const list = mats.filter((mat): mat is FuseMatMon => Boolean(mat)).map((mat) => rearmMon(mat as FieldMon) as FuseMatMon);
+  if (!list.length) return born;
+  const horn = hornFit(born.cardId) && list.some((mat) => mat.horn);
+  const gain = { atk: 0, def: 0, mdef: 0, hp: 0 };
+  let skill = 0;
+  let kills = 0;
+  let hornFirst = 0;
+  let mend = 0;
+  let pierce = false;
+  let flux = 0;
+  for (const mat of list) {
+    const part = fuseKeepStats(mat, horn);
+    gain.atk += part.atk;
+    gain.def += part.def;
+    gain.mdef += part.mdef;
+    gain.hp += part.hp;
+    skill += Math.max(0, (mat.skillUp ?? 0) - (mat.tome ?? 0) - (mat.envSkill ? 1 : 0));
+    kills += mat.hexKills ?? 0;
+    if (horn) hornFirst += mat.hornFirst ?? 0;
+    mend += mat.vowMend ?? 0;
+    pierce = pierce || Boolean(mat.vowPierce);
+    flux += fluxStacks(mat as FieldMon);
+  }
+  let next: FieldMon = born;
+  if (gain.atk || gain.def || gain.mdef || gain.hp) {
+    next = {
+      ...next,
+      atk: next.atk + gain.atk,
+      def: next.def + gain.def,
+      mdef: next.mdef + gain.mdef,
+      maxHp: (next.maxHp || next.hp) + gain.hp,
+      hp: next.hp + gain.hp,
+      raised: markRaised(next, gain),
+    };
+  }
+  // Phù thuỷ bậc thầy (chủ game 21/12, Gc5): số quái Cầu sấm nguyên liệu đã hạ cộng vào Cầu sấm của nó.
+  const master = next.cardId === "phu-thuy-bac-thay";
+  if (master) skill += kills;
+  if (skill) next = { ...next, skillUp: (next.skillUp ?? 0) + skill };
+  if (kills && !master) next = { ...next, hexKills: (next.hexKills ?? 0) + kills };
+  if (horn) next = { ...next, horn: "plain", ...(hornFirst ? { hornFirst: (next.hornFirst ?? 0) + hornFirst } : {}) };
+  if (mend) next = { ...next, vowMend: (next.vowMend ?? 0) + mend };
+  if (pierce) next = { ...next, vowPierce: true };
+  if (flux && next.cardId === VALK) {
+    const valk = next.valk ?? { atk: 0, guard: 0 };
+    next = { ...next, valk: { atk: valk.atk + flux * VALK_GAIN.atk, guard: valk.guard + flux * VALK_GAIN.guard } };
+  }
+  return next;
 }
 
 /** Số vòng quái dung hợp thiếu sao bị khoá (chủ game 02/12). */
@@ -6329,7 +6421,8 @@ function fuseSetCore(state: Duel, reserveIndex: number, resultId: string, slot: 
   if (guardRow) return note(state, guardRow);
   if ((player.locked?.[slot] ?? 0) > 0) return note(state, "Ô này đang ngập, chưa dùng được");
   if (boxShut(state, side, slot)) return note(state, "Ô này bị khoá tới hết vòng.");
-  const born = fuseShort(place({ ...state, seq: state.seq + 1 }, side, result.id), player.stars, starsOf(result));
+  const mats = [...[...handIdx].map((i) => player.reserve[i].saved), ...player.field.filter((mon) => mon && fieldUids.includes(mon.uid))];
+  const born = fuseInherit(fuseShort(place({ ...state, seq: state.seq + 1 }, side, result.id), player.stars, starsOf(result)), mats);
   const field = player.field.map((mon) => (mon && fieldUids.includes(mon.uid) ? null : mon)) as Player["field"];
   field[slot] = born;
   const usedIds = [...[...handIdx].map((i) => player.reserve[i].id), ...player.field.flatMap((mon) => (mon && fieldUids.includes(mon.uid) ? [mon.cardId] : []))];
@@ -6470,11 +6563,7 @@ function fuseFieldCore(state: Duel, uids: string[], slot: Slot): Duel {
     if (guardRow) return note(state, guardRow);
     if ((player.locked?.[slot] ?? 0) > 0) return note(state, "Ô này đang ngập, chưa dùng được");
     if (boxShut(state, side, slot)) return note(state, "Ô này bị khoá tới hết vòng.");
-    let born = fuseShort(place({ ...state, seq: state.seq + 1 }, side, result.id), have, starsOf(result));
-    if (result.id === "phu-thuy-bac-thay") {
-      const kills = picked.reduce((sum, mon) => sum + (mon?.hexKills ?? 0), 0);
-      if (kills) born = { ...born, skillUp: (born.skillUp ?? 0) + kills };
-    }
+    const born = fuseInherit(fuseShort(place({ ...state, seq: state.seq + 1 }, side, result.id), have, starsOf(result)), picked);
     const field = player.field.map((mon) => (mon && unique.includes(mon.uid) ? null : mon)) as Player["field"];
     field[slot] = born;
     const names = picked.map((mon) => fieldName(mon!));
@@ -6549,13 +6638,17 @@ function fuseSisters(state: Duel, side: Side, mats: FuseMat[], have = state.play
     ? { atk: source.atk + lift.atk, def: source.def + lift.def, mdef: source.mdef + lift.mdef, maxHp: (source.maxHp || source.hp) + lift.hp, hp: source.hp + lift.hp }
     : { atk: card.atk, def: card.def, mdef: card.mdef, maxHp: card.hp, hp: card.hp };
   const kept: Partial<FieldMon> = source ? { ...kinPart(source), raised: markRaised(source, lift) } : {};
+  // Các nguyên liệu khác (ngoài Harpie Lady gốc trên sân) truyền phần có lợi theo luật chung (chủ game 21/12, `fuseInherit`).
+  const others = [...[...handIdx].map((i) => player.reserve[i].saved), ...player.field.filter((mon) => mon && fieldUids.includes(mon.uid) && mon.uid !== source?.uid)];
   const field = player.field.map((mon) => (mon && fieldUids.includes(mon.uid) ? null : mon)) as Player["field"];
   const order: Array<[string, Slot]> = [[SISTER_FRONT, spots.front], [SISTER_BACK[0], spots.back[0]], [SISTER_BACK[1], spots.back[1]]];
   let kinId = "";
   order.forEach(([id, slot], k) => {
     const fresh = place({ ...state, seq: state.seq + 1 + k * 7 }, side, id);
     if (!kinId) kinId = `kin-${fresh.uid}`;
-    const mon: FieldMon = { ...fresh, ...kept, ...stats, kin: { id: kinId, n: 3, base: stats, snap: "" } };
+    const grown = fuseInherit({ ...fresh, ...kept, ...stats }, others);
+    const base = kinStats(grown);
+    const mon: FieldMon = { ...grown, kin: { id: kinId, n: 3, base, snap: "" } };
     field[slot] = fuseShort(kinStamp(mon), have, starsOf(card));
   });
   const usedIds = [...[...handIdx].map((i) => player.reserve[i].id), ...player.field.flatMap((mon) => (mon && fieldUids.includes(mon.uid) ? [mon.cardId] : []))];
@@ -15267,7 +15360,8 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
     let text = `${castName(mon.cardId, skillIndex)} gây ${spellLanded(them.field.find((unit) => unit?.uid === real) ?? target, amount, undefined, mon)} sát thương phép.`;
     // Phù thuỷ bậc thầy (chủ game 18/11): Cầu sấm giết được mục tiêu thì Cầu sấm của chính nó tăng thêm 1 sát thương vĩnh viễn (cộng dồn).
     const struck = foeField.find((unit) => unit?.uid === real);
-    if (mon.cardId === "phu-thuy-tap-su" && struck && struck.hp <= 0) {
+    // Tí hơn và Tập sự đếm số quái đã hạ (không tăng Cầu sấm của chính nó), truyền khi dung hợp (chủ game 21/12, `fuseInherit`).
+    if ((mon.cardId === "phu-thuy-tap-su" || mon.cardId === "phu-thuy-ti-hon") && struck && struck.hp <= 0) {
       const mine = next.players[side];
       next = patch(next, side, { ...mine, field: mine.field.map((unit) => (unit?.uid === uid ? { ...unit, hexKills: (unit.hexKills ?? 0) + 1 } : unit)) });
     }
