@@ -35,7 +35,7 @@ import { Medal } from "@/components/game/medal";
 import { OracleOrb } from "@/components/game/oracle-orb";
 import { HintCard } from "@/components/game/hint-card";
 import { countHint } from "@/lib/hints";
-import { fuseSummonBar, HORN_SKILL, WALL_COVERS, wallGuard, pileStars, pactReady, pactSpells, signPact, truLanded, catapultDamage, WIND, answerFog, MAG_ALPHA, MAGNET_FIELD_NAME, magnetShown, magnetFieldReady, magnetFieldPicks, useMagnetField, fluxStacks, isMagnet, magnetPushReady, magnetPullReady, magnetKickTargets, magnetPicking, magnetChoices, answerMagnet, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks, setMachineLook, freshWallBreaks, WALLS, wallByShot, type WallKey } from "@/lib/duel";
+import { fuseSummonBar, HORN_SKILL, WALL_COVERS, wallGuard, pileStars, pactReady, pactSpells, signPact, truLanded, stillFlower, catapultDamage, WIND, answerFog, MAG_ALPHA, MAGNET_FIELD_NAME, magnetShown, magnetFieldReady, magnetFieldPicks, useMagnetField, fluxStacks, isMagnet, magnetPushReady, magnetPullReady, magnetKickTargets, magnetPicking, magnetChoices, answerMagnet, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks, setMachineLook, freshWallBreaks, WALLS, wallByShot, type WallKey } from "@/lib/duel";
 
 /** Mana trong mộ cần cộng dồn để có đủ n sao (mốc 1, 3, 5, 7). */
 const starPrice = (n: number) => STAR_COST.slice(0, n).reduce((a, b) => a + b, 0);
@@ -1059,7 +1059,7 @@ function blockShift(duel: Duel, uid: string, viewer: Side): { x: number; y: numb
 const POUNCE_AFTER = 1100;
 /** An ally Phục kích can send: not stunned, not chained, and not a card that never fights. */
 function ambushReady(mon: FieldMon): boolean {
-  return mon.hp > 0 && mon.stun === 0 && (mon.chain ?? 0) === 0 && mon.cardId !== "chan-ken" && mon.cardId !== "ken-ngai" && mon.cardId !== "hoa-an-thit-nguoi";
+  return mon.hp > 0 && mon.stun === 0 && (mon.chain ?? 0) === 0 && mon.cardId !== "chan-ken" && mon.cardId !== "ken-ngai" && !stillFlower(mon.cardId);
 }
 
 function ambushShift(duel: Duel, uid: string, viewer: Side): { x: number; y: number } | null {
@@ -14855,7 +14855,7 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
   const you = duel.players[side];
   const twinOpen = !riposte && twinSkillOpen(duel, side, uid);
   const noSkill = (tired(mon) && !riposte && !twinOpen) || mon.stun > 0 || (mon.chain ?? 0) > 0 || (mon.path ?? 0) > 0 || hexLocked(mon);
-  const noAttack = noSkill || twinOpen || (mon.gag ?? 0) > 0 || card.id === "hoa-an-thit-nguoi" || card.id === "giap-thu-dia-loi";
+  const noAttack = noSkill || twinOpen || (mon.gag ?? 0) > 0 || stillFlower(card.id) || card.id === "giap-thu-dia-loi";
   const empty = you.field.filter((unit) => !unit).length;
   type Row = { key: string; label: string; go: () => void; slide?: ChipSlide };
   const y: Row[] = [];

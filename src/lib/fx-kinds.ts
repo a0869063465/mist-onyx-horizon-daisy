@@ -77,6 +77,8 @@ export const CARD_FX_KIND: Record<string, [FxKind, FxStrike]> = {
   "mat-xanh-huy-diet": ["holy", "claw"],
   "mat-do-tan-pha": ["fire", "claw"],
   "hoa-an-thit-nguoi": ["nature", "claw"],
+  "hoa-ac-ma": ["nature", "claw"],
+  "hoa-mang-xa-tu-than": ["nature", "claw"],
   "thuong-quan-long": ["steel", "shot"],
   "may-nem-bom-hinh-nhen": ["steel", "shot"],
   "khong-lo-mot-mat": ["earth", "smash"],
