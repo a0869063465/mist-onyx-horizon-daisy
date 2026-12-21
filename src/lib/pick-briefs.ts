@@ -44,6 +44,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "man-che-phu-thuy": ["Khi bạn bị tấn công, triệu hồi Phù Thuỷ Áo Đen ra sân và dùng quả cầu hắc thuật đánh kẻ tấn công", "Phù Thuỷ Áo Đen dưới mộ thì lấy nó lại lên tay"], // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
   "pha-giai-phep-thuat": ["{act|Giải trừ} khống chế và bất lợi trên 1 {ally|đồng minh}, hoặc {act|phá} 1 tường thành, hoặc tạm dừng 1 môi trường của {foe|đối thủ} trong {turn|7 lượt}"], // Claude viết 19/12, tự duyệt, chờ chủ game xem
   "huy-diet-tay-bai": ["Hai bên {act|xé} hết lá trên tay, {act|xáo} bộ bài và {act|rút} lại đúng số lá đó"], // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
+  "giai-tru-hop-nhat": ["{act|Tiêu diệt} 1 quái thú dung hợp, trả lại các quái nguyên liệu của nó lên sân với 1 máu, hoặc loại bỏ buff có lợi bên ngoài trên 1 quái thú rồi {act|rút} 1 lá bài"], // Claude viết 21/12, tự duyệt
   "lien-ket-suc-manh": ["Chọn 1 đồng minh có nhóm liên kết trên sân", "Lấy 1 lá khác trong nhóm đó từ bộ bài lên tay"], // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
   "kiem-phong-an-the-bai": ["{act|Xé} 1 lá bài {act|ngẫu nhiên} trên tay {foe|đối thủ}"], // Claude viết 14/12, chủ game ĐÃ DUYỆT 14/12
   "hac-thuat-ma-tran": ["{act|Lấy} 1 phép trong bộ bài lên tay", "{act|Xoá} lá mạnh nhất trên tay {foe|đối thủ}"], // chờ duyệt
