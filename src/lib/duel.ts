@@ -7717,14 +7717,19 @@ function drawSword(mon: FieldMon, foe: FieldMon | null): { mon: FieldMon; atk: n
 }
 /** Báo trước hàng chờ (Gc6, `queueForecast`): các lần Rút kiếm/Kiếm sĩ trong lúc chạy thử, vì công đó chỉ có trong đòn. */
 let swordWatch: Array<{ uid: string; atk: number }> | null = null;
-export function watchSwords<T>(run: () => T): { value: T; swords: Array<{ uid: string; atk: number }> } {
+let strikeWatch: Array<{ uid: string; atk: number }> | null = null;
+export function watchSwords<T>(run: () => T): { value: T; swords: Array<{ uid: string; atk: number }>; strikes: Array<{ uid: string; atk: number }> } {
   const outer = swordWatch;
+  const outerStrikes = strikeWatch;
   const swords: Array<{ uid: string; atk: number }> = [];
+  const strikes: Array<{ uid: string; atk: number }> = [];
   swordWatch = swords;
+  strikeWatch = strikes;
   try {
-    return { value: run(), swords };
+    return { value: run(), swords, strikes };
   } finally {
     swordWatch = outer;
+    strikeWatch = outerStrikes;
   }
 }
 function sheathe(mon: FieldMon, atk: number): FieldMon {
@@ -7839,6 +7844,8 @@ function strikePairCore(attacker: FieldMon, defender: FieldMon, alliesA?: Array<
   const plate = plateBank(attacker);
   const bolt = attacker.cardId === PERFECT && Boolean(attacker.bolt);
   if (!bolt) atk += plate.p;
+  // Báo trước hàng chờ: công thật lúc ra đòn (kể cả phần chỉ có trong đòn, mất sau đòn) để hiện thay vì công sau đòn.
+  strikeWatch?.push({ uid: attacker.uid, atk });
   const attackerDodged = rabbitDodge(attacker, defender, false);
   const defenderDodged = rabbitDodge(defender, attacker);
   const beam = Boolean(attacker.horn || attacker.gaze || bolt);

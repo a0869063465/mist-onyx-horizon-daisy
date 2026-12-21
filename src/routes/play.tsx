@@ -15596,7 +15596,7 @@ function BoardSlot({
       } else if (!foreUnsure) {
         const after = key === "atk" ? fv.atkAfter : key === "def" ? fv.defAfter : fv.mdefAfter;
         const delta = key === "atk" ? fv.atkDelta : key === "def" ? fv.defDelta : fv.mdefDelta;
-        if (key === "atk" && fv.atkBlow !== null && delta === 0) {
+        if (key === "atk" && fv.atkBlow !== null && (delta === 0 || fv.atkBlow > (after ?? value))) {
           tone = "up";
           value = fv.atkBlow;
         } else if (delta !== 0 && after !== null) {

@@ -395,10 +395,12 @@ export type Forecast = {
 const FORECAST_SEEDS = [11, 23, 37, 53, 71, 97];
 
 /** Chạy hết hàng chờ trên bản sao với một mầm, như không ai phản ứng thêm; trả trận cuối và các lần Rút kiếm. */
-function runOut(state: Duel, seed: number): { end: Duel; swords: Map<string, number> } {
-  const { value, swords } = watchSwords(() => {
+function runOut(state: Duel, seed: number): { end: Duel; swords: Map<string, number>; strikes: Map<string, number> } {
+  const { value, swords, strikes } = watchSwords(() => {
     let s = state.hold?.stage ? confirmStage(state, seed) : state;
     for (let i = 0; i < FORE_STEPS && s.winner === null; i += 1) {
+      // Chủ game 21/12: dừng trước Trả đòn, kết quả của quái Trả đòn quá xa, chỉ hiện sau khi đòn đánh kết thúc.
+      if (s.counterAsk) break;
       const next = foreStep(s, ((seed * 7919 + i * 104729) % 2147483646) + 1);
       if (stuck(s, next)) break;
       s = next;
@@ -407,7 +409,9 @@ function runOut(state: Duel, seed: number): { end: Duel; swords: Map<string, num
   });
   const most = new Map<string, number>();
   for (const sword of swords) most.set(sword.uid, Math.max(most.get(sword.uid) ?? 0, sword.atk));
-  return { end: value, swords: most };
+  const peak = new Map<string, number>();
+  for (const strike of strikes) peak.set(strike.uid, Math.max(peak.get(strike.uid) ?? 0, strike.atk));
+  return { end: value, swords: most, strikes: peak };
 }
 
 function reserveCount(state: Duel, side: Side, cardId: string): number {
@@ -415,7 +419,7 @@ function reserveCount(state: Duel, side: Side, cardId: string): number {
 }
 
 /** Kết quả của một mục tiêu trong một lần chạy (đủ số, chưa che). */
-function judge(before: Duel, after: Duel, swords: Map<string, number>, key: string): Forecast | null {
+function judge(before: Duel, after: Duel, swords: Map<string, number>, key: string, strikes: Map<string, number> = new Map()): Forecast | null {
   if (key.startsWith("face:")) {
     const side = Number(key.slice(5)) as Side;
     const hpBefore = before.players[side].hp;
@@ -430,7 +434,10 @@ function judge(before: Duel, after: Duel, swords: Map<string, number>, key: stri
   const nowSide = sideOfUid(after, key);
   const now = findMon(after, key);
   const blow = swords.get(key) ?? 0;
-  const base = { key, kind: "mon" as const, side, sure: true, hidden: false, hpBefore: mon.hp, sacrifice: Boolean(mon.shell), atkBlow: blow > 0 ? was.atk + blow : null, atkBlowDelta: blow };
+  // Công thật lúc ra đòn (Điệu lưu của Beta, Khổng lồ một mắt…): lớn hơn công đang thấy thì hiện số lúc đánh, không phải số sau đòn.
+  const struckAt = strikes.get(key) ?? 0;
+  const blowAtk = blow > 0 ? was.atk + blow : struckAt > was.atk ? struckAt : null;
+  const base = { key, kind: "mon" as const, side, sure: true, hidden: false, hpBefore: mon.hp, sacrifice: Boolean(mon.shell), atkBlow: blowAtk, atkBlowDelta: blowAtk !== null ? blowAtk - was.atk : 0 };
   if (!now || nowSide === null || now.hp <= 0) {
     const home = !now && reserveCount(after, side, mon.cardId) > reserveCount(before, side, mon.cardId);
     const deck = !now && !home && after.players[side].monsterDeck.length > before.players[side].monsterDeck.length;
@@ -489,7 +496,7 @@ function queueShown(state: Duel, viewer: Side): boolean {
 export function queueForecast(state: Duel, viewer: Side): Map<string, Forecast> {
   const out = new Map<string, Forecast>();
   if (!queueShown(state, viewer)) return out;
-  const runs: Array<{ end: Duel; swords: Map<string, number> }> = [];
+  const runs: Array<{ end: Duel; swords: Map<string, number>; strikes: Map<string, number> }> = [];
   for (const seed of FORECAST_SEEDS) {
     try {
       runs.push(runOut(state, seed));
@@ -502,7 +509,7 @@ export function queueForecast(state: Duel, viewer: Side): Map<string, Forecast> 
   for (const player of state.players) for (const mon of player.field) if (mon && mon.hp > 0) keys.push(mon.uid);
   const foe = (1 - viewer) as Side;
   for (const key of keys) {
-    const results = runs.map((run) => judge(state, run.end, run.swords, key));
+    const results = runs.map((run) => judge(state, run.end, run.swords, key, run.strikes));
     const first = results.find((item): item is Forecast => item !== null);
     if (!first) continue;
     const same = results.every((item) => JSON.stringify(item) === JSON.stringify(first));
