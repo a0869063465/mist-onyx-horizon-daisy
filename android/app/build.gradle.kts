@@ -18,11 +18,31 @@ android {
         versionName = "1.0.$build"
     }
 
+    // The key never goes into this public repository: the build (GitHub Actions) passes it in the environment, either the
+    // real one from the repository's Secrets or a throwaway one made for that build (test APK).
+    val keyFile = System.getenv("KEYSTORE_FILE")
+    signingConfigs {
+        if (keyFile != null) {
+            create("release") {
+                storeFile = file(keyFile)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Signed afterwards (scripts/apk/sign-apk.py): the key never goes into this public repository.
             isMinifyEnabled = false
+            if (keyFile != null) signingConfig = signingConfigs.getByName("release")
         }
+    }
+
+    // The game's pictures, sounds and videos are already compressed: stored as they are, they open without unpacking
+    // and a sound or video can be read from the middle.
+    androidResources {
+        noCompress += listOf("webp", "png", "jpg", "jpeg", "mp3", "m4a", "ogg", "wav", "mp4", "webm", "woff2", "gif")
     }
 
     compileOptions {

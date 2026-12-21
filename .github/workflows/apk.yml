@@ -1,13 +1,14 @@
-# The Android app (chủ game 30/10). Builds an UNSIGNED APK carrying the live site's files and publishes it on the
-# Releases page under the tag apk-latest; it is signed afterwards, away from this public repository
-# (scripts/apk/sign-apk.py). An unsigned APK does not install.
+# The Android app (chủ game 21/12). Builds the game from THIS repository (SPA build, vite.apk.config.ts), packs every
+# file into the APK (scripts/apk/bundle-web.mjs), signs it and publishes it on the Releases page as
+# Clash-of-the-Beasts-<version>.apk. Run by hand (Actions tab → apk → Run workflow), only when the owner asks.
+#
+# Signing: with the secrets APK_KEYSTORE_BASE64, APK_KEYSTORE_PASSWORD, APK_KEY_ALIAS, APK_KEY_PASSWORD set, the real
+# key signs the release. Without them a throwaway key is made for this build (TEST APK: it installs, but a later build
+# has another key, so the app must be uninstalled before the next one is installed). The key is never in the repository.
 name: apk
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main, ccr-6ec5ff6c-vl497v]
-    paths: ["android/**", "scripts/apk/**", ".github/workflows/apk.yml"]
 
 permissions:
   contents: write
@@ -25,27 +26,68 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.14.3"
 
-      - name: Game files from the live site
-        run: node scripts/apk/bundle-web.mjs https://clashofthebeasts.vercel.app android/app/src/main/assets
+      - name: Game build (SPA)
+        run: |
+          npm ci --no-audit --no-fund
+          node scripts/with-app-env.mjs npx vite build -c vite.apk.config.ts
+          test -f .output/public/_shell.html
 
-      - name: Build
+      - name: Game files into the app
+        run: node scripts/apk/bundle-web.mjs .output/public android/app/src/main/assets
+
+      - name: Signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.APK_KEYSTORE_BASE64 }}
+          REAL_PASSWORD: ${{ secrets.APK_KEYSTORE_PASSWORD }}
+          REAL_ALIAS: ${{ secrets.APK_KEY_ALIAS }}
+          REAL_KEY_PASSWORD: ${{ secrets.APK_KEY_PASSWORD }}
+        run: |
+          KEYSTORE="$RUNNER_TEMP/clash.p12"
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE"
+            PASS="$REAL_PASSWORD"; ALIAS="$REAL_ALIAS"; KEYPASS="${REAL_KEY_PASSWORD:-$REAL_PASSWORD}"
+            echo "SIGNED_WITH=real key" >> "$GITHUB_ENV"
+          else
+            PASS="$(openssl rand -hex 16)"; ALIAS=clash-test; KEYPASS="$PASS"
+            keytool -genkeypair -keystore "$KEYSTORE" -storetype PKCS12 -storepass "$PASS" -alias "$ALIAS" \
+              -keypass "$PASS" -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Clash of the Beasts test"
+            echo "SIGNED_WITH=throwaway test key" >> "$GITHUB_ENV"
+          fi
+          echo "::add-mask::$PASS"
+          echo "::add-mask::$KEYPASS"
+          {
+            echo "KEYSTORE_FILE=$KEYSTORE"
+            echo "KEYSTORE_PASSWORD=$PASS"
+            echo "KEY_ALIAS=$ALIAS"
+            echo "KEY_PASSWORD=$KEYPASS"
+          } >> "$GITHUB_ENV"
+
+      - name: Build APK
         run: gradle -p android assembleRelease --no-daemon --stacktrace
         env:
           VERSION_CODE: ${{ github.run_number }}
 
+      - name: Check signature
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          APKSIGNER="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"
+          "$APKSIGNER" verify --verbose "$APK" | head -8
+          ls -l "$APK"
+
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.run_number }}
         run: |
-          cp android/app/build/outputs/apk/release/app-release-unsigned.apk clash-unsigned.apk
-          ls -l clash-unsigned.apk
-          gh release delete apk-latest --yes --cleanup-tag || true
-          gh release create apk-latest clash-unsigned.apk --prerelease --target "$GITHUB_SHA" \
-            --title "APK chưa ký (bản dựng ${{ github.run_number }})" \
-            --notes "Bản chưa ký, không cài được. Claude ký rồi gửi chủ game."
+          NAME="Clash-of-the-Beasts-1.0.${RUN}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "$NAME"
+          NOTE="Bản dựng ${RUN}, ký bằng ${SIGNED_WITH}. APK chứa sẵn toàn bộ game, cài đè bản cũ (cùng khóa ký); không tải thêm lúc chơi."
+          if [ "$SIGNED_WITH" != "real key" ]; then NOTE="$NOTE BẢN THỬ: khóa tạm của riêng bản dựng này, muốn cài bản dựng khác phải gỡ app cũ trước."; fi
+          gh release create "apk-1.0.${RUN}" "$NAME" --prerelease --target "$GITHUB_SHA" \
+            --title "Clash of the Beasts 1.0.${RUN} (APK)" --notes "$NOTE"

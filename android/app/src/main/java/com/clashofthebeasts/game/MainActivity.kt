@@ -22,9 +22,9 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 
 /**
- * The game as an Android app (chủ game 30/10): one full screen page of the live site, its files kept on the phone
- * ([WebStore]), the system bars hidden like a game (a swipe from the edge shows them for a moment), so there is none of
- * Chrome's "swipe to exit full screen" notice.
+ * The game as an Android app (chủ game 30/10): one full screen page, every file of it inside the APK ([WebStore], chủ game
+ * 21/12: nothing is downloaded while playing, a new version is a new APK), the system bars hidden like a game (a swipe
+ * from the edge shows them for a moment), so there is none of Chrome's "swipe to exit full screen" notice.
  */
 class MainActivity : ComponentActivity() {
     private lateinit var web: WebView
@@ -137,7 +137,6 @@ class MainActivity : ComponentActivity() {
         setContentView(web)
         if (savedInstanceState != null) web.restoreState(savedInstanceState)
         else web.loadUrl("${WebStore.ORIGIN}/")
-        store.sync()
     }
 
     private fun hideBars() {
