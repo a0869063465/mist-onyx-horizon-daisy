@@ -706,3 +706,19 @@ Object.assign(TAGGED_EXTRA_SPELLS, {
     notes: ["Lưu ý: không tính các {mon|quái token}."],
   },
 });
+
+// Hoa ác ma, Hoa mãng xà tử thần (21/12): Claude viết, tự duyệt, bám chữ lá chủ game.
+TAGGED_SKILLS["Hoa ác ma"] = {
+  "": {
+    lines: ["{mon|Hoa ác ma} {mute|không đánh thường được}, và cũng {mute|không thể chặn} đòn."],
+  },
+  "Hấp thụ": {
+    lines: ["{act|Hấp thụ} {hp|3 máu tối đa} của {foe|1 kẻ địch}, {hp|hồi 1 máu} và {hp|tăng 2 máu tối đa} cho {ally|mình}."],
+  },
+};
+TAGGED_SKILLS["Hoa mãng xà tử thần"] = {
+  "Hấp thụ": {
+    lines: ["{act|Hấp thụ} {hp|4 máu tối đa} của {foe|1 kẻ địch}, {hp|hồi 2 máu} và {hp|tăng 2 máu tối đa} cho {ally|mình}."],
+    notes: ["{ally|Ta} {act|chuyển hóa} toàn bộ {turn|công} và {skill|sát thương thêm kỹ năng} vào {act|hấp thụ}, lượng sát thương thêm này sẽ {hp|hồi máu} cho {ally|ta}."],
+  },
+};

@@ -357,6 +357,12 @@ function lines(at: SkillAt): string[] {
       const bite = num(t, /cướp\s*(\d+)\s*máu tối đa/, 2);
       return [`Cướp ${target ? Math.min(bite, target.hp) : bite} máu tối đa`];
     }
+    // Hoa ác ma, Hoa mãng xà tử thần: Claude viết 21/12, tự duyệt, bám chữ lá.
+    case "hoa-ac-ma":
+    case "hoa-mang-xa-tu-than": {
+      const bite = num(t, /Hấp thụ\s*(\d+)\s*máu tối đa/, cardId === "hoa-ac-ma" ? 3 : 4);
+      return [`Hấp thụ ${target ? Math.min(bite, target.hp) : bite} máu tối đa`, `Hồi ${num(t, /hồi\s*(\d+)\s*máu/, cardId === "hoa-ac-ma" ? 1 : 2)} máu và tăng ${num(t, /tăng\s*(\d+)\s*máu tối đa/, 2)} máu tối đa cho mình`];
+    }
     case "thuong-quan-long":
       return at.result ? came(at.result) : [`3 nòng, mỗi nòng ${num(t, /(\d+)%/, 45)}% nổ`];
     case "may-nem-bom-hinh-nhen":

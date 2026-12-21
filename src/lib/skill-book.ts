@@ -136,6 +136,8 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   "mat-xanh-huy-diet": [quick(A("Cầu sấm ánh sáng", "bolt-eye"))],
   "mat-do-tan-pha": [slow(A("Cầu lửa địa ngục", "burning-eye"))],
   "hoa-an-thit-nguoi": [slow(R("Hấp thụ", "carnivorous-plant")), NOTE("không đánh thường")],
+  "hoa-ac-ma": [slow(R("Hấp thụ", "carnivorous-plant")), NOTE("không đánh thường")],
+  "hoa-mang-xa-tu-than": [slow(R("Hấp thụ", "carnivorous-plant"))],
   "thuong-quan-long": [slow(A("Cò quay", "revolver"))],
   "may-nem-bom-hinh-nhen": [slow(A("Súng phóng lựu", "carpet-bombing"))],
   "khong-lo-mot-mat": [P("Đập phá", "cyclops")],

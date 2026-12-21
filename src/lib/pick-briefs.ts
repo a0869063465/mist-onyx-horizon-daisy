@@ -160,6 +160,8 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "mat-xanh-huy-diet": ["Đòn đánh thành {spell|tia sáng} {act|gây} sát thương chuẩn"],
   "mat-do-tan-pha": ["{act|Khạc} {spell|cầu lửa} {act|gây} sát thương hỗn hợp và lan sang {foe|kẻ địch}"],
   "hoa-an-thit-nguoi": ["{act|Cướp} 2 {sheet-hp|máu tối đa} của 1 kẻ địch"],
+  "hoa-ac-ma": ["{act|Hấp thụ} 3 {sheet-hp|máu tối đa} của 1 kẻ địch, hồi 1 máu và tăng 2 máu tối đa cho mình"],
+  "hoa-mang-xa-tu-than": ["{act|Hấp thụ} 4 {sheet-hp|máu tối đa} của 1 kẻ địch, hồi 2 máu và tăng 2 máu tối đa cho mình"],
   "thuong-quan-long": ["{act|Bắn} 3 nòng, mỗi nòng {act|gây} sát thương khác loại lên {foe|kẻ địch} ngẫu nhiên"],
   "may-nem-bom-hinh-nhen": ["{act|Ném} {spell|bom} {act|gây} sát thương chuẩn vào mục tiêu chính và lan sang {foe|kẻ địch khác}"],
   "khong-lo-mot-mat": ["{act|Tăng công} sau mỗi đòn đánh"],
