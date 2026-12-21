@@ -9570,6 +9570,8 @@ function PlayPage() {
       setLook(null);
       return;
     }
+    // Gc4 (chủ game 21/12): quái mình bấm 1 lần mà không mở được danh sách thì không làm gì; xem mô tả phải nhấp đôi (mọi trường hợp).
+    if (side === viewer) return;
     const owner = side === viewer ? you : foe;
     const veiled = side !== viewer && (mon.capped || (owner.sea && !mon.cage && !mon.shown && (mon.cardId === "trai-tim-hai-long" || mon.cardId === "sua-hut-ma-phap" || mon.cardId === "kraken")) || lurking(mon));
     if (side !== viewer && mon.capped) {
@@ -10169,7 +10171,8 @@ function PlayPage() {
       const pickAct = (verb: "row" | "hand") => {
         const next = { ...valkAsk.acts, [swapMon.uid]: verb };
         close();
-        if (Object.keys(next).length >= 2) valkGo(next);
+        // Gc6 (chủ game 21/12): đủ 2 mục tiêu, hoặc mọi mục tiêu hợp lệ đã chọn (chỉ còn 1), thì chạy luôn, không bấm xác nhận nữa.
+        if (Object.keys(next).length >= 2 || valkTargets(duel, viewer).every((id) => next[id])) valkGo(next);
         else setValkAsk({ ...valkAsk, acts: next });
       };
       if (valkRowSlots(duel, swapFoeSide, swapMon.uid).length > 0) rows.push({ key: "swap-row", label: "Đổi hàng", icon: "doi-hang", kind: "attack", go: () => pickAct("row") });
@@ -12915,7 +12918,7 @@ function PlayPage() {
               runeGlow={Boolean(foeHot && mon?.rune && !mon.lurk && !mon.capped && aim?.kind === "skill" && [DARK_MAGE, NIGHT_WITCH].includes(fieldMon(duel, aim.uid)?.cardId ?? ""))}
               tone={drag?.kind === "spell" || aim?.kind === "spell" ? "spell" : aim?.kind === "skill" ? "skill" : "monster"}
               attack={foeHot && drag?.kind !== "spell" && aim?.kind !== "spell"}
-              picked={(aim?.kind === "skill" && aim.also === mon?.uid) || (aim?.kind === "spell" && Boolean(aim.duo?.foe) && aim.duo?.foe === mon?.uid)}
+              picked={(aim?.kind === "skill" && aim.also === mon?.uid) || (aim?.kind === "spell" && Boolean(aim.duo?.foe) && aim.duo?.foe === mon?.uid) || Boolean(mon && valkAsk?.acts[mon.uid])}
               snapped={snap === `${side}-${index}` || (!snap && !drag && aimLit === `${side}-${index}`)}
               shift={mon ? (attackShift(duel, mon.uid, viewer) ?? blockShift(duel, mon.uid, viewer) ?? coverShifts.get(mon.uid) ?? (pounce === mon.uid ? ambushShift(duel, mon.uid, viewer) : null) ?? (thrust?.uid === mon.uid ? thrust : null)) : shown && thrust?.uid === shown.uid ? thrust : null}
               thrust={shown && thrust?.uid === shown.uid ? (thrust.phase ?? "ram") : false}
