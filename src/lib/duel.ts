@@ -4996,6 +4996,11 @@ export const FLOWERS = ["hoa-an-thit-nguoi", "hoa-ac-ma", "hoa-mang-xa-tu-than"]
 export const isFlower = (id: string | null | undefined): boolean => Boolean(id && (FLOWERS as readonly string[]).includes(id));
 /** Hoa đứng yên (lá có `still`): không đánh thường, không chặn. Hoa ăn thịt người, Hoa ác ma; Hoa mãng xà tử thần thì không. */
 export const stillFlower = (id: string | null | undefined): boolean => Boolean(id && isFlower(id) && isStill(id));
+/** Hoa không đánh tay được (không nút Tấn công, không vào Phục kích): cả họ. Hoa mãng xà tử thần (chủ game 21/12) không đánh
+ *  tay nhưng KHÔNG phải quái đứng yên: vẫn chặn được. */
+export const noStrike = (id: string | null | undefined): boolean => isFlower(id);
+/** Hoa mãng xà tử thần (chủ game 21/12): công chỉ dùng cho Hấp thụ, nên cũng không đánh trả hay Trả đòn bằng tay. */
+export const noStrikeBack = (id: string | null | undefined): boolean => id === "hoa-mang-xa-tu-than";
 
 /**
  * Số của Hấp thụ theo lá (đọc từ chữ lá, chủ game 21/12).
@@ -7909,6 +7914,8 @@ function strikePairCore(attacker: FieldMon, defender: FieldMon, alliesA?: Array<
   if (hasWrath(defender.cardId)) counter = 0;
   // Valkyrion không đánh trả (chủ game 16/12).
   if (defender.cardId === VALK) counter = 0;
+  // Hoa mãng xà tử thần không đánh trả (chủ game 21/12): công chỉ dùng cho Hấp thụ.
+  if (noStrikeBack(defender.cardId)) counter = 0;
   // Đòn như siêu tốc (Kiếm sĩ diệt rồng): quái bị đánh không đánh trả, kể cả Giật điện.
   if (quiet) counter = 0;
   const defB = liveDef(defender, alliesB);
@@ -8360,7 +8367,7 @@ function frontCounter(victim: FieldMon | null, attacker: FieldMon | null): victi
  * (bị thủ chặn hết) vẫn được Trả đòn. Skill chậm không tính vì không dùng được để Trả đòn (`reactSkillOk`).
  */
 function strikesBack(state: Duel, side: Side, mon: FieldMon): boolean {
-  if (visibleStats(mon, state.players[side].field).atk > 0) return true;
+  if (!noStrikeBack(mon.cardId) && visibleStats(mon, state.players[side].field).atk > 0) return true;
   // Đòn cuối bắt buộc của nghi thức hiến tế: giữ như cũ.
   if (state.rites?.strike === mon.uid) return true;
   if (disarmed(mon)) return false;
@@ -8534,6 +8541,8 @@ function aiCounter(state: Duel, side: Side): Duel {
     return tried;
   };
   if (state.rites?.strike === ask.uid) return take();
+  // Hoa mãng xà tử thần không Trả đòn bằng tay (chủ game 21/12): máy bỏ, kể cả lần Trả đòn không mất phí.
+  if (noStrikeBack(ownerCard(state, ask.uid))) return skipCounter(state);
   const foe = (1 - side) as Side;
   const hpOf = (duel: Duel, at: Side) => duel.players[at].field.reduce((sum, mon) => sum + (mon && mon.hp > 0 ? mon.hp : 0), 0) + duel.players[at].hp;
   const dealt = hpOf(state, foe) - hpOf(tried, foe);
@@ -8577,6 +8586,13 @@ function pickCounterCore(state: Duel, mode: "phys"): Duel {
   const done = (next: Duel) => nextCounter({ ...next, counterAsk: null, skipped: [false, false] as [boolean, boolean] });
   if (owner === null || fromSide === null) return done(state);
   const side = owner;
+  // Hoa mãng xà tử thần không Trả đòn bằng tay (chủ game 21/12): từ chối, không thu phí (còn Hấp thụ hoặc Bỏ). Đòn cuối cùng
+  // không bỏ được nên đóng luôn để trận không đứng.
+  const bare = state.players[side].field.find((unit) => unit?.uid === ask.uid) ?? null;
+  if (bare && noStrikeBack(bare.cardId)) {
+    const refused = note(state, `${cardOf(bare).name} không đánh thường được.`, "info");
+    return state.rites?.strike === ask.uid ? done(refused) : refused;
+  }
   const charged = ask.free ? state : payCounter(state, side);
   if (!charged) return note(state, `Trả đòn cần ${COUNTER_FEE} gem.`);
   state = charged;
@@ -10806,7 +10822,7 @@ function attackMonsterCore(state: Duel, attackerUid: string, defenderUid: string
   const defender = them.field.find((mon) => mon?.uid === defenderUid) ?? null;
   if (attacker && (attacker.path ?? 0) > 0) return note(state, `${cardOf(attacker).name} không thể hành động.`);
   if (attacker?.cardId === GAIA) return note(state, GAIA_NO_ATTACK);
-  if (!attacker || attacker.dim || attacker.cardId === "chan-ken" || stillFlower(attacker.cardId) || attacker.cardId === "mu" || attacker.cardId === GIAP || barred(attacker) || (attacker.path ?? 0) > 0 || !defender) return state;
+  if (!attacker || attacker.dim || attacker.cardId === "chan-ken" || noStrike(attacker.cardId) || attacker.cardId === "mu" || attacker.cardId === GIAP || barred(attacker) || (attacker.path ?? 0) > 0 || !defender) return state;
   if (attacker.cage) return note(state, "Đang bị khoá cứng.");
   if (attacker.preyAim === "face") return note(state, "Chỉ được truy sát người chơi đối thủ.");
   if (attacker.preyAim && attacker.preyAim !== defender.uid) return note(state, "Chỉ được truy sát con mồi đã ghi nhớ.");
@@ -10893,7 +10909,7 @@ function attackFaceCore(state: Duel, attackerUid: string, soulChosen = false): D
   if (attacker?.cardId === GAIA) return note(state, GAIA_NO_ATTACK);
   // Nguồn năng lượng linh hồn tối đa chỉ lan lên quái địch (chủ game 15/12); đối thủ hết quái thì đánh vào người như thường.
   if (attacker && godWaveOn(attacker) && state.players[(1 - state.turn) as Side].field.some((mon) => mon && mon.hp > 0)) return note(state, `${godName(GOD_WAVE_SKILL)} chỉ đánh lan quái thú địch, hãy tấn công 1 quái thú.`);
-  if (!attacker || attacker.dim || attacker.cardId === "chan-ken" || stillFlower(attacker.cardId) || attacker.cardId === GIAP || barred(attacker) || (attacker.path ?? 0) > 0) return state;
+  if (!attacker || attacker.dim || attacker.cardId === "chan-ken" || noStrike(attacker.cardId) || attacker.cardId === GIAP || barred(attacker) || (attacker.path ?? 0) > 0) return state;
   if (attacker.cage) return note(state, "Đang bị khoá cứng.");
   if (attacker.preyAim && attacker.preyAim !== "face") return note(state, "Chỉ được truy sát con mồi đã ghi nhớ.");
   if (attacker.cardId === "rong-boc-trung" && attacker.stance === "guard") return note(state, "Thế thủ không được tấn công");
@@ -12651,7 +12667,7 @@ function castSpellBody(state: Duel, handIndex: number, targetUid: string | null 
             : null
         : null;
     if (!skillAt) return note(state, "Phục kích chỉ chặn kỹ năng gây sát thương nhắm vào bạn.");
-    const ready = next.players[side].field.filter((mon) => mon && mon.stun === 0 && (mon.chain ?? 0) === 0 && mon.abroad === undefined && mon.cardId !== "chan-ken" && mon.cardId !== "ken-ngai" && !stillFlower(mon.cardId));
+    const ready = next.players[side].field.filter((mon) => mon && mon.stun === 0 && (mon.chain ?? 0) === 0 && mon.abroad === undefined && mon.cardId !== "chan-ken" && mon.cardId !== "ken-ngai" && !noStrike(mon.cardId));
     const fighter = targetUid ? ready.find((mon) => mon?.uid === targetUid) ?? null : null;
     const attacker = next.players[foe].field.find((mon) => mon?.uid === skillAt) ?? null;
     if (!fighter || !attacker) return note(state, "Chọn quái để phục kích.");
@@ -18015,9 +18031,10 @@ export function aiStep(state: Duel): Duel {
     if (cast) return cast;
   }
 
+  const strikers = ready.filter((mon) => !noStrike(mon.cardId));
   if (canTargetFoe(state) && swingRound && me.attackLock === 0 && threats.length > 0) {
     let best: { atk: FieldMon; def: FieldMon; take: number; suicide: boolean } | null = null;
-    for (const atk of ready) {
+    for (const atk of strikers) {
       if ((smashPays(atk) || reapPlain(atk)) && me.orb < 1) continue;
       for (const def of threats) {
         if (kazuraSafe(def) || sanctuaryShielded(state, def.uid)) continue;
@@ -18102,13 +18119,13 @@ export function aiStep(state: Duel): Duel {
     if (aside) return withLive(aside);
   }
 
-  if (canTargetFoe(state) && swingRound && me.attackLock === 0 && ready.length > 0) {
+  if (canTargetFoe(state) && swingRound && me.attackLock === 0 && strikers.length > 0) {
     const style = readStyle();
     const lean = state.adapt ?? readLean();
-    const faceFirst = [...ready].filter((mon) => (!smashPays(mon) && !reapPlain(mon)) || me.orb >= 1).sort((a, b) => b.atk - a.atk)[0];
+    const faceFirst = [...strikers].filter((mon) => (!smashPays(mon) && !reapPlain(mon)) || me.orb >= 1).sort((a, b) => b.atk - a.atk)[0];
     const bestClash = (strict: boolean) => {
       let found: { atk: FieldMon; def: FieldMon; deal: number; take: number } | null = null;
-      for (const atk of ready) {
+      for (const atk of strikers) {
         if ((smashPays(atk) || reapPlain(atk)) && me.orb < 1) continue;
         for (const def of foes) {
           if (kazuraSafe(def) || sanctuaryShielded(state, def.uid)) continue;
@@ -21287,7 +21304,7 @@ function duoSkillBarred(mon: FieldMon): boolean {
 
 /** Đánh thường được trong Song sát: không phải lá đứng yên, có công. */
 export function duoCanAttack(mon: FieldMon): boolean {
-  return !isStill(mon.cardId) && mon.cardId !== "mu" && mon.cardId !== GIAP && liveAtk(mon) > 0;
+  return !isStill(mon.cardId) && !noStrike(mon.cardId) && mon.cardId !== "mu" && mon.cardId !== GIAP && liveAtk(mon) > 0;
 }
 
 /** Kỹ năng `index` dùng được trong Song sát: skill Trả đòn được (`reactSkillOk`), gây sát thương, không bị khoá. */

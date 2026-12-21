@@ -114,15 +114,74 @@ test("Hoa ác ma đứng yên: không đánh thường, không chặn", () => {
   assert.notEqual(D.assignBlock(hit, "h").hold?.blocker, "h", "không chặn được");
 });
 
-test("Hoa mãng xà tử thần không đứng yên: chặn được, đánh thường được như quái thường", () => {
+test("Hoa mãng xà tử thần không đứng yên: chặn được; không đánh tay được dù có công", () => {
   assert.ok(!C.isStill(XA) && !D.stillFlower(XA));
   const born = D.fuseSet(board([], [], { me: { reserve: [HOA, HOA, HOA].map(pile) } }), 0, XA, 0).players[0].field[0];
   assert.equal(born.noBlock, false);
   const hit = D.attackFace(board([[0, mon("x", PLAIN, { atk: 3 })]], [[0, mon("h", XA)]]), "x");
   const block = D.assignBlock(hit, "h");
   assert.equal(block.hold?.blocker, "h", block.live);
-  const s = board([[0, mon("h", XA)]], [prey(10)]);
-  assert.equal(D.attackMonster(s, "h", "x").pending?.attacker, "h", "đánh thường được");
+  assert.ok(D.noStrike(XA) && D.noStrikeBack(XA) && !D.noStrikeBack(MA));
+  const s = board([[0, mon("h", XA, { atk: 5 })]], [prey(10)]);
+  for (const n of [D.attackMonster(s, "h", "x"), D.attackFace(s, "h")]) {
+    assert.equal(n.pending, null, n.live);
+    assert.equal(n.players, s.players);
+  }
+  assert.equal(D.duoCanAttack(mon("h", XA, { atk: 5 })), false, "Song sát, Tấn công thần tốc");
+  // Bị Ngăn chặn phòng ngự thì là bất lợi thật (không phải đứng yên).
+  assert.equal(D.harmShift(mon("h", XA, { noBlock: true })), true);
+  assert.equal(D.harmShift(mon("h", MA)), false);
+});
+
+/** Quái địch (công 3, 10 máu) đánh mãng xà công 5; trả trận sau khi chuỗi nổ. */
+function struck(extra = {}, opts = {}) {
+  const s = board([[0, mon("x", PLAIN, { atk: 3, hp: 10, maxHp: 10, def: 0, mdef: 0 })]], [[opts.slot ?? 0, mon("h", XA, { atk: 5, hp: 20, maxHp: 20, ...extra })]], { mode: opts.mode });
+  let n = opts.face ? D.assignBlock(D.attackFace(s, "x"), "h") : D.attackMonster(s, "x", "h");
+  for (let i = 0; i < 6 && n.step === "respond"; i += 1) n = D.passResponse(n);
+  return n;
+}
+test("Hoa mãng xà tử thần không đánh trả: chặn đòn hay bị đánh đều không gây sát thương tay", () => {
+  for (const face of [false, true]) {
+    const n = struck({}, { face });
+    assert.ok(find(n, "h").hp < 20, `đã chịu đòn: ${n.live}`);
+    assert.equal(find(n, "x").hp, 10, n.live);
+  }
+});
+
+test("Trả đòn: mãng xà không Trả đòn bằng tay (không mất phí), vẫn Hấp thụ được với công cộng vào, hoặc Bỏ", () => {
+  const n = struck();
+  assert.equal(n.counterAsk?.uid, "h", n.live);
+  const hand = D.pickCounter(n, "phys");
+  assert.match(hand.live, /không đánh thường được/);
+  assert.equal(hand.players, n.players, "không thu phí");
+  assert.equal(hand.counterAsk?.uid, "h", "vẫn còn chọn Hấp thụ hoặc Bỏ");
+  const suck = D.useSkill(hand, "h", "x", 0);
+  assert.equal(find(suck, "x")?.maxHp, 10 - 9, suck.live);
+  assert.equal(D.skipCounter(hand).counterAsk, null);
+  // Máy: bỏ, trận không đứng.
+  const ai = struck({}, { mode: "ai" });
+  assert.equal(ai.counterAsk ?? null, null, ai.live);
+  assert.equal(find(ai, "x").hp, 10);
+  // Bị giải giới: không còn gì để Trả đòn thì không hỏi, dù có công.
+  const cut = struck({ disarm: { keep: {}, cut: {}, left: 3 } });
+  assert.equal(cut.counterAsk ?? null, null, cut.live);
+});
+
+test("Đòn cuối cùng: máy gượng mãng xà dậy thì đóng lượt, trận không đứng", () => {
+  const s = board([[0, mon("x", PLAIN, { hp: 10, maxHp: 10 })]], [[0, mon("h", XA, { atk: 5 })]], { mode: "ai", turn: 1 });
+  const n = D.pickCounter({ ...s, counterAsk: { uid: "h", from: "x", free: true }, rites: { side: 1, dead: [], strike: "h" } }, "phys");
+  assert.equal(n.counterAsk ?? null, null, n.live);
+  assert.equal(n.rites?.strike ?? null, null);
+  assert.equal(find(n, "x").hp, 10);
+});
+
+test("Phục kích không chọn được mãng xà (đánh tay)", () => {
+  const s = board([[0, mon("c", "rong-con", { hp: 9, maxHp: 9 })]], [[0, mon("h", XA, { atk: 5 })], [1, mon("p", PLAIN, { hp: 9, maxHp: 9 })]], { them: { hand: ["phuc-kich"], tolls: [false] } });
+  const cast = D.declareSkill(s, "c", "p", 0);
+  assert.equal(cast.step, "respond", cast.live);
+  const no = D.castSpell(cast, 0, "h");
+  assert.match(no.live, /Chọn quái để phục kích/);
+  assert.equal(D.castSpell(cast, 0, "p").hold?.ambush?.ally, "p");
 });
 
 test("Hoa ác ma cướp đủ 3: tăng 2 máu tối đa, hồi 1; hồi không vượt máu tối đa mới", () => {
@@ -232,12 +291,12 @@ test("Giải trừ hợp nhất: ác ma trả 2 hoa; mãng xà (dựng từ ác 
   assert.equal(of(n, 0, MA).length + of(n, 0, XA).length, 0);
 });
 
-test("Máy: có Hấp thụ cho cả họ Hoa trong danh sách nước đi, không có nước đánh thường cho hoa đứng yên", () => {
+test("Máy: có Hấp thụ cho cả họ Hoa trong danh sách nước đi, không có nước đánh thường cho cả họ (kể cả khi có công)", () => {
   for (const id of [HOA, MA, XA]) {
-    const s = board([[0, mon("x", PLAIN, { hp: 6, maxHp: 6 })]], [[0, mon("h", id)]], { turn: 1, mode: "ai" });
+    const s = board([[0, mon("x", PLAIN, { hp: 6, maxHp: 6 })]], [[0, mon("h", id, { atk: 4 })]], { turn: 1, mode: "ai" });
     const acts = B.mainMoves(s).map((m) => m.act);
     assert.ok(acts.some((act) => act.includes("h") && act.includes("x") && act[0] !== "hit"), `${id}: ${JSON.stringify(acts)}`);
-    assert.equal(acts.some((act) => (act[0] === "hit" || act[0] === "face") && act[1] === "h"), id === XA, id);
+    assert.equal(acts.some((act) => (act[0] === "hit" || act[0] === "face") && act[1] === "h"), false, id);
   }
 });
 
