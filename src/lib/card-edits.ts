@@ -15,6 +15,8 @@ export const MONSTER_CHIPS: Record<string, ChipDef[]> = {
   "cuc-bong-ma-quai": [{ key: "mult", label: "Cấp số nhân", tone: "y" }],
   "qua-trung-sinh-menh": [{ key: "life", label: "Sinh mệnh mới", tone: "y" }],
   "phu-thuy-ti-hon": [{ key: "hex", label: "Cầu Sấm", tone: "y" }],
+  "phu-thuy-tap-su": [{ key: "hex", label: "Cầu Sấm", tone: "y" }],
+  "phu-thuy-bac-thay": [{ key: "hex", label: "Cầu Sấm", tone: "y" }],
   "rong-phun-hoa-cau": [
     { key: "peek", label: "Lộ diện", tone: "y" },
     { key: "fire", label: "Hoả cầu", tone: "y" },

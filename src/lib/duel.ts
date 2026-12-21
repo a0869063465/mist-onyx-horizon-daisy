@@ -180,6 +180,8 @@ export type FieldMon = {
   edge?: number;
   vows?: number;
   skillUp?: number;
+  /** Phù thuỷ tập sự: số quái Cầu sấm đã hạ, cộng vào Cầu sấm của Phù thuỷ bậc thầy khi dung hợp (chủ game 21/12). */
+  hexKills?: number;
   /** Bí kíp ma thuật: phần sát thương skill (đã cộng trong `skillUp`) chờ skill gây sát thương kế tiếp. */
   tome?: number;
   /** Thảo nguyên: took part in a clash this turn. */
@@ -6201,7 +6203,9 @@ function fuseCore(state: Duel, reserveIndex: number, fieldUid: string, slot: Slo
   if (guardRow) return note(state, guardRow);
   if ((player.locked?.[slot] ?? 0) > 0) return note(state, "Ô này đang ngập, chưa dùng được");
   if (boxShut(state, side, slot)) return note(state, "Ô này bị khoá tới hết vòng.");
-  const born = fuseShort(place({ ...state, seq: state.seq + 1 }, side, result.id), player.stars, starsOf(result));
+  let born = fuseShort(place({ ...state, seq: state.seq + 1 }, side, result.id), player.stars, starsOf(result));
+  // Phù thuỷ bậc thầy nhận số quái Phù thuỷ tập sự đã hạ bằng Cầu sấm (chủ game 21/12, Gc5).
+  if (result.id === "phu-thuy-bac-thay" && host.hexKills) born = { ...born, skillUp: (born.skillUp ?? 0) + host.hexKills };
   const knights = new Set(["hiep-si-cua-vua", "hiep-si-ho-ve", "hiep-si-cua-hau"]);
   const field = player.field.map((mon) => (knight && mon && !mon.abroad && !mindBarred(mon) && knights.has(mon.cardId) ? null : mon?.uid === fieldUid ? null : mon)) as Player["field"];
   field[slot] = born;
@@ -6216,7 +6220,7 @@ function fuseCore(state: Duel, reserveIndex: number, fieldUid: string, slot: Slo
  * Dung hợp tính là 1 lượt triệu hồi (chủ game 18/11). Đã triệu hồi vòng này thì chỉ còn dung hợp được khi một nguyên liệu
  * trên sân chính là quái vừa triệu hồi (lỡ kéo nguyên liệu ra sân trước: châm chước).
  */
-function fuseSummonBar(player: Player, fieldUids: string[]): string | null {
+export function fuseSummonBar(player: Player, fieldUids: string[]): string | null {
   if (player.summons < 1) return null;
   if (fieldUids.some((uid) => (player.fresh ?? []).includes(uid))) return null;
   return "Mỗi vòng chỉ triệu hồi 1 lần.";
@@ -6466,7 +6470,11 @@ function fuseFieldCore(state: Duel, uids: string[], slot: Slot): Duel {
     if (guardRow) return note(state, guardRow);
     if ((player.locked?.[slot] ?? 0) > 0) return note(state, "Ô này đang ngập, chưa dùng được");
     if (boxShut(state, side, slot)) return note(state, "Ô này bị khoá tới hết vòng.");
-    const born = fuseShort(place({ ...state, seq: state.seq + 1 }, side, result.id), have, starsOf(result));
+    let born = fuseShort(place({ ...state, seq: state.seq + 1 }, side, result.id), have, starsOf(result));
+    if (result.id === "phu-thuy-bac-thay") {
+      const kills = picked.reduce((sum, mon) => sum + (mon?.hexKills ?? 0), 0);
+      if (kills) born = { ...born, skillUp: (born.skillUp ?? 0) + kills };
+    }
     const field = player.field.map((mon) => (mon && unique.includes(mon.uid) ? null : mon)) as Player["field"];
     field[slot] = born;
     const names = picked.map((mon) => fieldName(mon!));
@@ -10615,7 +10623,7 @@ function attackMonsterCore(state: Duel, attackerUid: string, defenderUid: string
   }
   const named = ready.players[state.turn].field.find((mon) => mon?.uid === attacker.uid) ?? attacker;
   let cast = ready;
-  if (smashPlain(named) || reapPlain(named) || mysticDue(named)) {
+  if (smashPays(named) || reapPlain(named) || mysticDue(named)) {
     const paid = pay(cast.players[state.turn], 1);
     if (!paid) return note(state, "Cần 1 mana.");
     cast = patch(cast, state.turn, paid);
@@ -10686,7 +10694,7 @@ function attackFaceCore(state: Duel, attackerUid: string, soulChosen = false): D
     return { ...state, swordAsk: { uid: attacker.uid, kind: "face", dragon: true } };
   }
   let cast: Duel = { ...state, echo: null, last: null };
-  if (smashPlain(attacker) || reapPlain(attacker) || mysticDue(attacker)) {
+  if (smashPays(attacker) || reapPlain(attacker) || mysticDue(attacker)) {
     const paid = pay(cast.players[state.turn], 1);
     if (!paid) return note(state, "Cần 1 mana.");
     cast = patch(cast, state.turn, paid);
@@ -13547,6 +13555,11 @@ function grantAtk(mon: FieldMon, n: number): FieldMon {
 const SMASHERS = ["khong-lo-mot-mat", "khong-lo-mac-giap", "khong-lo-thu-linh"];
 const isSmasher = (id: string) => SMASHERS.includes(id);
 
+/** Đập phá tốn mana khi chủ động đánh thường. Khổng lồ 1 mắt bỏ hẳn tiêu hao (chủ game 21/12, Gc1). */
+function smashPays(mon: FieldMon): boolean {
+  return smashPlain(mon) && mon.cardId !== "khong-lo-mot-mat";
+}
+
 function smashPlain(mon: FieldMon): boolean {
   return isSmasher(mon.cardId) && !numb(mon) && !mon.horn && !mon.gaze && !mon.bolt;
 }
@@ -15254,6 +15267,10 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
     let text = `${castName(mon.cardId, skillIndex)} gây ${spellLanded(them.field.find((unit) => unit?.uid === real) ?? target, amount, undefined, mon)} sát thương phép.`;
     // Phù thuỷ bậc thầy (chủ game 18/11): Cầu sấm giết được mục tiêu thì Cầu sấm của chính nó tăng thêm 1 sát thương vĩnh viễn (cộng dồn).
     const struck = foeField.find((unit) => unit?.uid === real);
+    if (mon.cardId === "phu-thuy-tap-su" && struck && struck.hp <= 0) {
+      const mine = next.players[side];
+      next = patch(next, side, { ...mine, field: mine.field.map((unit) => (unit?.uid === uid ? { ...unit, hexKills: (unit.hexKills ?? 0) + 1 } : unit)) });
+    }
     if (mon.cardId === "phu-thuy-bac-thay" && struck && struck.hp <= 0) {
       const mine = next.players[side];
       next = patch(next, side, { ...mine, field: mine.field.map((unit) => (unit?.uid === uid ? { ...unit, skillUp: (unit.skillUp ?? 0) + 1 } : unit)) });
@@ -17506,7 +17523,7 @@ function chooseBlock(state: Duel): { uid: string | null; skill: boolean } {
   let best: FieldMon | null = null;
   let bestScore = -Infinity;
   for (const mon of options) {
-    if (smashPlain(mon) && state.players[1].orb < 1) continue;
+    if (smashPays(mon) && state.players[1].orb < 1) continue;
     const hit = clashCost(attacker, mon);
     let score = attacker.atk * 2;
     if (hit.kill && !hit.suicide) score += 80;
@@ -17779,7 +17796,7 @@ export function aiStep(state: Duel): Duel {
   if (canTargetFoe(state) && swingRound && me.attackLock === 0 && threats.length > 0) {
     let best: { atk: FieldMon; def: FieldMon; take: number; suicide: boolean } | null = null;
     for (const atk of ready) {
-      if ((smashPlain(atk) || reapPlain(atk)) && me.orb < 1) continue;
+      if ((smashPays(atk) || reapPlain(atk)) && me.orb < 1) continue;
       for (const def of threats) {
         if (kazuraSafe(def) || sanctuaryShielded(state, def.uid)) continue;
         const hit = clashCost(atk, def);
@@ -17866,11 +17883,11 @@ export function aiStep(state: Duel): Duel {
   if (canTargetFoe(state) && swingRound && me.attackLock === 0 && ready.length > 0) {
     const style = readStyle();
     const lean = state.adapt ?? readLean();
-    const faceFirst = [...ready].filter((mon) => (!smashPlain(mon) && !reapPlain(mon)) || me.orb >= 1).sort((a, b) => b.atk - a.atk)[0];
+    const faceFirst = [...ready].filter((mon) => (!smashPays(mon) && !reapPlain(mon)) || me.orb >= 1).sort((a, b) => b.atk - a.atk)[0];
     const bestClash = (strict: boolean) => {
       let found: { atk: FieldMon; def: FieldMon; deal: number; take: number } | null = null;
       for (const atk of ready) {
-        if ((smashPlain(atk) || reapPlain(atk)) && me.orb < 1) continue;
+        if ((smashPays(atk) || reapPlain(atk)) && me.orb < 1) continue;
         for (const def of foes) {
           if (kazuraSafe(def) || sanctuaryShielded(state, def.uid)) continue;
           const hit = clashCost(atk, def);
