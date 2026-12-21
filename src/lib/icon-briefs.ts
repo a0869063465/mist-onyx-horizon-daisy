@@ -455,9 +455,9 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
         return ["Xé 1 lá bài ngẫu nhiên trên tay đối thủ"]; // Claude viết 14/12, chủ game ĐÃ DUYỆT 14/12
       case "pha-giai-phep-thuat":
         return ["Chọn 1 mục tiêu", "Giải trừ khống chế và bất lợi trên 1 đồng minh, hoặc phá 1 tường thành của đối thủ, hoặc tạm dừng 1 môi trường của đối thủ trong 7 lượt"]; // Claude viết 19/12, tự duyệt, chờ chủ game xem
-      case "huy-diet-tay-bai":
       case "giai-tru-hop-nhat":
         return ["Tiêu diệt 1 quái thú dung hợp và trả lại các quái nguyên liệu của nó lên sân với 1 máu", "Hoặc loại bỏ tất cả buff có lợi bên ngoài trực tiếp vào 1 quái thú, sau đó rút 1 lá bài"]; // Claude viết 21/12, tự duyệt
+      case "huy-diet-tay-bai":
         return ["Hai bên xé hết lá trên tay", "Xáo bộ bài và rút lại đúng số lá vừa mất"]; // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
       case "hac-thuat-ma-tran":
         return ["Chọn 1 phép trong bộ bài lên tay", "Xoá lá mạnh nhất trên tay đối thủ"]; // chờ duyệt
