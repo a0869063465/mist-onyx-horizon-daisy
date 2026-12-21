@@ -16919,3 +16919,27 @@ b.ink-god-osiris { color: #ff3b3b; }
   100% { background: rgba(255, 255, 255, 0); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0), inset 0 0 0 rgba(255, 255, 255, 0); }
 }
 .env-card.is-flare, .wall-card.is-flare { opacity: 1; }
+
+/* Giải trừ hợp nhất (21/12): xem trước nguyên liệu trả về, chỉ hình nhỏ + tên. */
+.unfuse-mats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(2 * var(--cqw));
+  margin: 0;
+}
+.unfuse-mat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(0.6 * var(--cqw));
+  width: calc(16 * var(--cqw));
+  font-size: calc(2.6 * var(--cqw));
+  text-align: center;
+}
+.unfuse-mat img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: calc(1 * var(--cqw));
+}
