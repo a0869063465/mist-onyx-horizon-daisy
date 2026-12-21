@@ -1947,6 +1947,14 @@ export const SPELLS: SpellCard[] = [
     "effect": "Phép ngoài giao tranh 0 mana\nGiải trừ các khống chế và bất lợi trên 1 đồng minh, phá bỏ 1 tường thành, hay tạm dừng tác dụng của 1 môi trường trong 7 lượt đấu.",
     "picture": "spell:pha-giai-phep-thuat"
   },
+  // Giải trừ hợp nhất (chủ game 21/12): phép siêu tốc 0 mana (tốc độ ở spell-kinds.ts), luật `UNFUSE_CARD` trong duel.ts. Chữ lá
+  // nguyên văn chủ game, bỏ dòng tốc độ + mana theo luật game. Tranh chờ chủ game.
+  {
+    "id": "giai-tru-hop-nhat",
+    "name": "Giải trừ hợp nhất",
+    "gems": 0,
+    "effect": "Tiêu diệt 1 quái thú dung hợp, trả lại các quái nguyên liệu của nó lên sân với 1 máu.\nHoặc loại bỏ tất cả buff có lợi bên ngoài trực tiếp vào 1 quái thú, sau đó rút 1 lá bài.\nLưu ý: Nếu sân địch không đủ ô, quái sẽ lên tay."
+  },
   {
     "id": "kinh-van-hoa",
     "name": "Kính vạn hoa",

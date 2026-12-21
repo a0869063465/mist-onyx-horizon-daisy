@@ -128,6 +128,8 @@ import {
   witherPicks,
   DESPELL_CARD,
   despellPicks,
+  UNFUSE_CARD,
+  unfusePicks,
   despellWalls,
   WALLS,
   envLive,
@@ -840,6 +842,9 @@ function spellMoves(state: Duel, list: Move[]) {
               ? cheapDrops(state, witherPicks(state, ME, index)).map((drop): [string | null, string | null] => [drop, null])
               : id === DESPELL_CARD
                 ? despellPicks(state, ME).map((pick): [string | null, string | null] => [pick, null])
+              : id === UNFUSE_CARD
+                ? // Giải trừ hợp nhất: thử từng lựa chọn (tiêu diệt quái dung hợp / gỡ buff ngoài), điểm thế trận quyết định.
+                  unfusePicks(state, ME).map((pick): [string | null, string | null] => [pick, null])
                 : // Hoán đổi only swaps the machine's own monster, so a monster of the other side is never its target.
                 // Gương ký ức: mục tiêu là id lá quái trong mộ; máy chấm điểm như mọi nước, không có lợi thì giữ lá trên tay.
                 (id === MEMORY_CARD ? memoryPicks(state, ME) : id === "hoan-doi" ? targets.filter((uid) => uid === null || live(state.players[ME].field).some((mon) => mon.uid === uid)) : targets).map((target): [string | null, string | null] => [target, null]);
