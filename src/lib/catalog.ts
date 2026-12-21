@@ -594,33 +594,6 @@ export const MONSTERS: MonsterCard[] = [
     "counter": "Tiêu diệt sớm với skill phép."
   },
   {
-    "id": "hoa-ac-ma",
-    "name": "Hoa ác ma",
-    "stars": 3,
-    "gems": 0,
-    "skill": "Tôi Không đánh thường. Cũng Không thể chặn.\n__**Hấp thụ**__\nHấp thụ 3 máu tối đa của 1 kẻ địch, hồi 1 máu và tăng 2 máu tối đa cho mình.",
-    "atk": 0,
-    "def": 1,
-    "mdef": 1,
-    "hp": 3,
-    "art": "hoa-ac-ma",
-    "since": "2026-12-21",
-    "still": true
-  },
-  {
-    "id": "hoa-mang-xa-tu-than",
-    "name": "Hoa mãng xà tử thần",
-    "stars": 5,
-    "gems": 0,
-    "skill": "__**Hấp thụ**__\nHấp thụ 4 máu tối đa của 1 kẻ địch, hồi 2 máu và tăng 2 máu tối đa cho mình.",
-    "atk": 0,
-    "def": 1,
-    "mdef": 1,
-    "hp": 4,
-    "art": "hoa-mang-xa-tu-than",
-    "since": "2026-12-21"
-  },
-  {
     "id": "thuong-quan-long",
     "name": "Thương quản long",
     "stars": 6,
@@ -1284,6 +1257,34 @@ export const FORMS: MonsterCard[] = [
     "mdef": 0,
     "hp": 9,
     "art": "khong-lo-thu-linh"
+  },
+  // Hoa ác ma, Hoa mãng xà tử thần (chủ game 21/12): quái dung hợp họ Hoa ăn thịt người. `art` chưa có hình.
+  {
+    "id": "hoa-ac-ma",
+    "name": "Hoa ác ma",
+    "stars": 3,
+    "gems": 0,
+    "skill": "Tôi Không đánh thường. Cũng Không thể chặn.\n__**Hấp thụ**__\nHấp thụ 3 máu tối đa của 1 kẻ địch, hồi 1 máu và tăng 2 máu tối đa cho mình.",
+    "atk": 0,
+    "def": 1,
+    "mdef": 1,
+    "hp": 3,
+    "art": "hoa-ac-ma",
+    "since": "2026-12-21",
+    "still": true
+  },
+  {
+    "id": "hoa-mang-xa-tu-than",
+    "name": "Hoa mãng xà tử thần",
+    "stars": 5,
+    "gems": 0,
+    "skill": "__**Hấp thụ**__\nHấp thụ 4 máu tối đa của 1 kẻ địch, hồi 2 máu và tăng 2 máu tối đa cho mình.\nLưu ý:\nTa chuyển hóa toàn bộ công và sát thương thêm kỹ năng vào hấp thụ, lượng sát thương thêm này sẽ hồi máu cho ta.",
+    "atk": 0,
+    "def": 1,
+    "mdef": 1,
+    "hp": 4,
+    "art": "hoa-mang-xa-tu-than",
+    "since": "2026-12-21"
   },
   {
     "id": "chien-binh-cuoi-rong",

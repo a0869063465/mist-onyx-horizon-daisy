@@ -4998,9 +4998,11 @@ export const isFlower = (id: string | null | undefined): boolean => Boolean(id &
 export const stillFlower = (id: string | null | undefined): boolean => Boolean(id && isFlower(id) && isStill(id));
 
 /**
- * Số của Hấp thụ theo lá (đọc từ chữ lá, chủ game 21/12). `bite`: máu tối đa cướp tối đa (cướp thật = min(bite, máu mục tiêu)).
- * `fixed` (Hoa mãng xà tử thần): luôn tăng `grow` máu tối đa và hồi `heal` máu, không theo số cướp thật. Không cố định thì theo
- * số cướp thật `take` (như Hoa ăn thịt người): tăng min(grow, take) máu tối đa, hồi phần còn lại. Hoa ăn thịt người: grow = bite.
+ * Số của Hấp thụ theo lá (đọc từ chữ lá, chủ game 21/12).
+ * - Hoa ăn thịt người, Hoa ác ma: cướp thật `take` = min(bite, máu mục tiêu), nhận theo `take`: tăng min(grow, take) máu tối
+ *   đa, hồi phần còn lại (Hoa ăn thịt người: grow = bite).
+ * - `fixed` (Hoa mãng xà tử thần): cướp ĐỦ `bite` máu tối đa kể cả khi mục tiêu còn ít máu hơn, nhận cố định `grow` máu tối đa
+ *   và hồi `heal`. Công và sát thương kỹ năng cộng thêm (`flowerExtra`) cộng vào số cướp, phần đó chỉ hồi máu.
  */
 export function flowerBite(cardId: string): { bite: number; grow: number; heal: number; fixed: boolean } {
   const text = skillText(cardId);
@@ -5017,10 +5019,20 @@ export function flowerBite(cardId: string): { bite: number; grow: number; heal: 
   };
 }
 
-/** Phần mình nhận khi Hấp thụ cướp thật `take` máu tối đa: `grow` máu tối đa tăng, `heal` máu hồi (máu hiện tại tăng grow + heal, không quá máu tối đa mới). */
+/**
+ * Lưu ý của Hoa mãng xà tử thần (chủ game 21/12): toàn bộ công (gốc và buff) cùng sát thương kỹ năng cộng thêm (`skillUp`,
+ * `blessDmg`) chuyển vào Hấp thụ. Đọc chứ không tiêu: buff nào dùng một lần thì mất theo luật riêng của nó. Lá khác là 0.
+ */
+export function flowerExtra(mon: FieldMon): number {
+  if (!flowerBite(mon.cardId).fixed) return 0;
+  return Math.max(0, liveAtk(mon)) + Math.max(0, mon.skillUp ?? 0) + Math.max(0, mon.blessDmg ?? 0);
+}
+
+/** Phần mình nhận khi Hấp thụ cướp `take` máu tối đa: `grow` máu tối đa tăng, `heal` máu hồi (máu hiện tại tăng grow + heal, không quá máu tối đa mới). */
 export function flowerGain(cardId: string, take: number): { grow: number; heal: number } {
   const bite = flowerBite(cardId);
-  if (bite.fixed) return { grow: bite.grow, heal: bite.heal };
+  // Phần cướp vượt mức cơ bản (từ công và sát thương thêm) hồi trọn, không tăng máu tối đa.
+  if (bite.fixed) return { grow: bite.grow, heal: bite.heal + Math.max(0, take - bite.bite) };
   const grow = Math.min(bite.grow, take);
   return { grow, heal: Math.max(0, take - grow) };
 }
@@ -15040,15 +15052,16 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
     if (!target) return note(state, "Chọn một quái đối thủ.");
     // G8 (chủ game 18/12): Hấp thụ là sát thương của Hoa, nên lời nguyền (Thần chú lục vong tinh: còn một nửa), Quỷ ám, ấn chú cũng giảm nó, qua `outgoing` như mọi đòn.
     // Họ Hoa (chủ game 21/12): số cướp/hồi/tăng theo từng lá (`flowerBite`/`flowerGain`).
-    const bite = outgoing(mon, flowerBite(mon.cardId).bite);
-    const take = Math.min(bite, target.hp);
+    const flower = flowerBite(mon.cardId);
+    const bite = outgoing(mon, flower.bite + flowerExtra(mon));
+    const take = flower.fixed ? bite : Math.min(bite, target.hp);
     const gain = flowerGain(mon.cardId, take);
     const grownMax = (mon.maxHp || mon.hp) + gain.grow;
     const grownHp = Math.min(grownMax, mon.hp + gain.grow + gain.heal);
     const drained = {
       ...target,
       maxHp: Math.max(0, (target.maxHp || target.hp) - take),
-      hp: target.hp - take,
+      hp: Math.max(0, target.hp - take),
       raised: target.raised ? { ...target.raised, hp: Math.max(0, target.raised.hp - take) } : undefined,
     };
     const fed = {
