@@ -167,7 +167,6 @@ class MainActivity : ComponentActivity() {
         shown = true
         hideBars()
         web.onResume()
-        web.resumeTimers()
         web.evaluateJavascript("window.__clashBack && window.__clashBack()", null)
     }
 
@@ -176,8 +175,9 @@ class MainActivity : ComponentActivity() {
         // The page stops its sounds first, then rests until the game comes back.
         web.evaluateJavascript("window.__clashAway && window.__clashAway()") {
             if (!shown) {
+                // Not pauseTimers(): it stops every WebView in the process, and a game opened again after Back
+                // could start with its scripts stopped (black screen).
                 web.onPause()
-                web.pauseTimers()
             }
         }
         CookieManager.getInstance().flush()
