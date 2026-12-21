@@ -1278,7 +1278,7 @@ export const FORMS: MonsterCard[] = [
     "name": "Hoa mãng xà tử thần",
     "stars": 5,
     "gems": 0,
-    "skill": "__**Hấp thụ**__\nHấp thụ 4 máu tối đa của 1 kẻ địch, hồi 2 máu và tăng 2 máu tối đa cho mình.\nLưu ý:\nTa chuyển hóa toàn bộ công và sát thương thêm kỹ năng vào hấp thụ, lượng sát thương thêm này sẽ hồi máu cho ta.",
+    "skill": "__**Hấp thụ**__\nHấp thụ 4 máu tối đa của 1 kẻ địch, hồi 2 máu và tăng 2 máu tối đa cho mình.\nLưu ý:\nTa không thể đánh thường.\nTa chuyển hóa toàn bộ công và sát thương thêm kỹ năng vào hấp thụ, lượng sát thương thêm này sẽ hồi máu cho ta.",
     "atk": 0,
     "def": 1,
     "mdef": 1,

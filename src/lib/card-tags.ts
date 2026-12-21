@@ -719,6 +719,6 @@ TAGGED_SKILLS["Hoa ác ma"] = {
 TAGGED_SKILLS["Hoa mãng xà tử thần"] = {
   "Hấp thụ": {
     lines: ["{act|Hấp thụ} {hp|4 máu tối đa} của {foe|1 kẻ địch}, {hp|hồi 2 máu} và {hp|tăng 2 máu tối đa} cho {ally|mình}."],
-    notes: ["{ally|Ta} {act|chuyển hóa} toàn bộ {turn|công} và {skill|sát thương thêm kỹ năng} vào {act|hấp thụ}, lượng sát thương thêm này sẽ {hp|hồi máu} cho {ally|ta}."],
+    notes: ["{ally|Ta} {mute|không thể đánh thường}.", "{ally|Ta} {act|chuyển hóa} toàn bộ {turn|công} và {skill|sát thương thêm kỹ năng} vào {act|hấp thụ}, lượng sát thương thêm này sẽ {hp|hồi máu} cho {ally|ta}."],
   },
 };
