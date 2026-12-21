@@ -293,7 +293,7 @@ function Slot({ gift, done }: { gift: Gift; done: boolean }) {
     return (
       <span className={`ml-slot is-card is-deck${done ? " is-done" : ""}`} aria-label={`${tr("Bộ")} ${deck?.name ?? gift.id}`}>
         <AlbumPic id={cover} />
-        <em className="al-rarity">{tr("{n} ngày").replace("{n}", String(gift.days))}</em>
+        <em className="al-rarity">{gift.days > 0 ? tr("{n} ngày").replace("{n}", String(gift.days)) : tr("Vĩnh viễn")}</em>
       </span>
     );
   }
@@ -317,7 +317,7 @@ function Reward({ got, onClose }: { got: Claimed; onClose: () => void }) {
   const items: Array<{ key: string; gift: Gift; note: string }> = [];
   if (got.stars > 0) items.push({ key: "stars", gift: { kind: "stars", n: got.stars }, note: `${tr("SAO")} ×${got.stars}` });
   got.cards.forEach((card, index) => items.push({ key: `c${index}`, gift: { kind: "card", id: card.id }, note: card.fresh ? tr("MỚI") : card.copy ? tr("+1 bản") : tr("Đã có · hoàn +1★") }));
-  got.decks.forEach((deck, index) => items.push({ key: `d${index}`, gift: { kind: "deck", id: deck.id, days: deck.days }, note: tr("Bộ bài · {n} ngày").replace("{n}", String(deck.days)) }));
+  got.decks.forEach((deck, index) => items.push({ key: `d${index}`, gift: { kind: "deck", id: deck.id, days: deck.days }, note: deck.days > 0 ? tr("Bộ bài · {n} ngày").replace("{n}", String(deck.days)) : tr("Bộ bài · vĩnh viễn") }));
   return (
     <div className="ml-got" role="dialog" aria-label={tr("BẠN ĐÃ NHẬN ĐƯỢC")} onClick={onClose}>
       <h2>{tr("BẠN ĐÃ NHẬN ĐƯỢC")}</h2>

@@ -108,7 +108,11 @@ function takeDeck(id: string, days: number, now: number): boolean {
   for (const card of [...deck.monsters, ...deck.spells]) want.set(card, (want.get(card) ?? 0) + 1);
   for (const [card, n] of want) {
     const need = Math.min(n, copyCap(card)) - (ownedCopiesOf(card) + rentedOf(card, now));
-    for (let k = 0; k < need; k += 1) addRental(card, days, now);
+    // days <= 0: bộ tặng vĩnh viễn (chủ game 21/12), lá thiếu được cho hẳn thay vì mượn.
+    for (let k = 0; k < need; k += 1) {
+      if (days > 0) addRental(card, days, now);
+      else addOwned(card);
+    }
   }
   try {
     const book = loadBook();

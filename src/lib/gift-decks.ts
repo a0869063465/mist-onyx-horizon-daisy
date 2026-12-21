@@ -48,10 +48,30 @@ export const YAMI_YUGI_1_DECK: GiftDeck = {
   ],
 };
 
+/** Bộ Yugi Battle City (chủ game 21/12): 18 quái + 16 phép = 34 lá, mỗi lá 1 bản; tặng qua thư, lưu vĩnh viễn. */
+export const YUGI_BATTLE_CITY_DECK: GiftDeck = {
+  id: "yugi-battle-city",
+  name: "Yugi Battle City",
+  cover: "nu-phu-thuy-bong-dem",
+  monsters: [
+    "kiem-si-diet-rong", "nha-ao-thuat-bong-toi", "than-rong-bau-troi-osiris", "nu-phu-thuy-bong-dem", "hiep-si-ho-ve",
+    "ac-quy-gilfer", "vua-huyen-thu-gazelle", "ve-binh-khien-lon", "hiep-si-cua-hau", "hiep-si-cua-vua",
+    "berfomet", "cuc-bong-ma-quai", "chien-binh-nam-cham-alpha", "chien-binh-nam-cham-beta", "chien-binh-nam-cham-gramma",
+    "tieu-quy-tinh-nghich", "linh-chien-da-khong-lo", "duc-than-long-ra",
+  ],
+  spells: [
+    "hoi-sinh-quai-thu", "den-tho-cua-quy", "bao-mon-sinh-menh", "giao-keo-voi-ac-quy", "kiem-phong-an-the-bai",
+    "mu-ma-phap", "trao-doi", "ma-thuat-da-chieu", "hop-ma-thuat", "vong-nguyen-rua-ac-ma",
+    "lien-ket-suc-manh", "guong-cua-cac-linh-hon", "danh-cap-linh-hon", "thay-doi-trai-tim", "pha-giai-phep-thuat",
+    "xieng-xich-pha-hoai",
+  ],
+};
+
 export const FUSION_DECK: GiftDeck = TRIAL_DECKS.find((deck) => deck.id === "fusion") ?? TRIAL_DECKS[0];
 
 export const GIFT_DECKS: Record<string, GiftDeck> = {
   [LONG_THAN_DECK.id]: LONG_THAN_DECK,
   [FUSION_DECK.id]: FUSION_DECK,
   [YAMI_YUGI_1_DECK.id]: YAMI_YUGI_1_DECK,
+  [YUGI_BATTLE_CITY_DECK.id]: YUGI_BATTLE_CITY_DECK,
 };

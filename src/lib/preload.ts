@@ -1,6 +1,7 @@
 import { artSrc, monsterCard, MONSTERS, spellCard, spellSrc, SPELLS } from "./catalog.ts";
 import { ENV_BOARDS, BOARD_ARTS, bottomArt, topArt } from "./env-boards.ts";
 import { FIRST_TRACK } from "./music.ts";
+import { inApp } from "./in-app.ts";
 import { soundJobs } from "./sfx.ts";
 import type { Duel } from "./duel.ts";
 
@@ -63,7 +64,9 @@ function warmAllArtLater(): void {
   if (warmStarted || typeof window === "undefined") return;
   warmStarted = true;
   const link = (navigator as Navigator & { connection?: { saveData?: boolean; type?: string; effectiveType?: string } }).connection;
-  if (link?.saveData || link?.type === "cellular" || (link?.effectiveType && link.effectiveType !== "4g")) return;
+  // Trong app Android mọi ảnh đã nằm trong máy: không có mạng để tranh, chạy ngay và nhiều ảnh một lúc.
+  const app = inApp();
+  if (!app && (link?.saveData || link?.type === "cellular" || (link?.effectiveType && link.effectiveType !== "4g"))) return;
   const srcs = [...new Set([...MONSTERS.map((card) => artSrc(card.id, 1)), ...SPELLS.map((card) => spellSrc(card.id))])].filter(Boolean);
   window.setTimeout(() => {
     let next = 0;
@@ -71,12 +74,11 @@ function warmAllArtLater(): void {
       if (next >= srcs.length) return;
       const img = new Image();
       (img as HTMLImageElement & { fetchPriority?: string }).fetchPriority = "low";
-      img.onload = img.onerror = () => window.setTimeout(lane, 150);
+      img.onload = img.onerror = () => window.setTimeout(lane, app ? 20 : 150);
       img.src = srcs[next++]!;
     };
-    lane();
-    lane();
-  }, 25000);
+    for (let k = 0; k < (app ? 4 : 2); k += 1) lane();
+  }, app ? 1500 : 25000);
 }
 
 function clip(src: string): Promise<unknown> {
@@ -219,11 +221,11 @@ function startLateJobs(): void {
   if (lateStarted) return;
   lateStarted = true;
   window.setTimeout(() => {
-    void runJobs(lateJobs(), () => undefined, 2).then(() => {
+    void runJobs(lateJobs(), () => undefined, inApp() ? 4 : 2).then(() => {
       void clip(FIRST_TRACK);
       warmAllArtLater();
     });
-  }, 1500);
+  }, inApp() ? 300 : 1500);
 }
 
 /** Game load (màn loading đầu): chỉ phần thiết yếu; còn lại tải nền (21/12). */

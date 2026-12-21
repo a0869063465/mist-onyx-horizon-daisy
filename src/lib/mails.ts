@@ -4,7 +4,7 @@
  * Four tabs as in LoR: Thư, Báo vi phạm, Thư quà, Tin tức. Gifts are the owner's to set; none is made up here.
  */
 /**
- * `deck` (chủ game 02/12): một bộ dựng sẵn của GIFT_DECKS, có hạn `days` ngày tính từ lúc bấm nhận thư. Nhận thì lá còn
+ * `deck` (chủ game 02/12): một bộ dựng sẵn của GIFT_DECKS, có hạn `days` ngày tính từ lúc bấm nhận thư (`days: 0` = vĩnh viễn: lá thiếu được cho hẳn). Nhận thì lá còn
  * thiếu thành bản mượn (rentals.ts) hết hạn cùng lúc, và bộ bài đó được thêm sẵn vào mục Deck.
  */
 export type Gift = { kind: "stars"; n: number } | { kind: "card"; id: string } | { kind: "deck"; id: string; days: number };
@@ -116,6 +116,13 @@ export const MAILS: Mail[] = [
     title: "Quà tặng bộ Yami Yugi 1",
     body: "Chúng tôi tặng bạn bộ bài Yami Yugi 1 trong 30 ngày, tính từ lúc bạn nhận quà. Nhận xong, bộ bài có sẵn trong mục Deck để bạn vào trận ngay. Chúc bạn chiến thắng!",
     gifts: [{ kind: "deck", id: "yami-yugi-1", days: 30 }],
+  },
+  {
+    id: "qua-bo-yugi-battle-city",
+    from: MAIL_FROM,
+    title: "Quà tặng bộ Yugi Battle City",
+    body: "Chúng tôi tặng bạn bộ bài Yugi Battle City với 34 lá. Nhận xong, bộ bài có sẵn trong mục Deck và được giữ vĩnh viễn. Chúc bạn chiến thắng!",
+    gifts: [{ kind: "deck", id: "yugi-battle-city", days: 0 }],
   },
   {
     id: "tin-battle-city-4",

@@ -7,6 +7,12 @@ import { trialCopies, trialLeft } from "./trial-deck.ts";
 const OWNED_KEY = "clash-owned";
 
 /**
+ * Tạm thời mọi tài khoản có đủ mọi lá (chủ game 21/12: game chưa công bố). Đặt false là trở lại luật cũ: chỉ dùng lá đã
+ * mở từ gói, mua, tặng hoặc đang thuê; toàn bộ phần sở hữu, thuê, bản dùng thử vẫn nguyên.
+ */
+const FULL_CARDS = true;
+
+/**
  * Which cards a player may put in a deck (owner, 19/10): a guest has the default deck's cards and the cards opened
  * from packs; the publisher has every card. Kept on this phone with the rest of the shop.
  */
@@ -34,20 +40,20 @@ export function usableCopies(id: string, counts: Map<string, number> = ownedCopi
   if (WAITING_CARDS.has(id)) return 0;
   const cap = copyCap(id);
   if (cap === 0) return 0;
-  if (appMode() === "publisher") return cap;
+  if (FULL_CARDS || appMode() === "publisher") return cap;
   // Copies owned, or the copies this week's trial deck lends, whichever is more (chủ game 08/11).
   return Math.min(cap, Math.max((counts.get(id) ?? 0) + rentedOf(id), trialCopies(id)));
 }
 
 /** Copies owned (capped), without the trial ones. */
 export function ownedCopiesOf(id: string, counts: Map<string, number> = ownedCopies()): number {
-  if (appMode() === "publisher") return copyCap(id);
+  if (FULL_CARDS || appMode() === "publisher") return copyCap(id);
   return Math.min(copyCap(id), counts.get(id) ?? 0);
 }
 
 /** The trial label of a card ("6D", "5H") while some of its usable copies are only lent this week; null otherwise. */
 export function trialTag(id: string, counts: Map<string, number> = ownedCopies()): string | null {
-  if (typeof localStorage === "undefined" || appMode() === "publisher") return null;
+  if (FULL_CARDS || typeof localStorage === "undefined" || appMode() === "publisher") return null;
   if (usableCopies(id, counts) > ownedCopiesOf(id, counts) + rentedOf(id)) return trialLeft();
   // Bản thuê (chủ game 01/12): nhãn là thời gian còn lại của bản sắp hết hạn.
   const end = rentEnds(id);

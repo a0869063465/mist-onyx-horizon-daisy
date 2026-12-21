@@ -113,6 +113,8 @@ const SEALED: UpdateRelease[] = [
 
 /** Cũ ở trên, mới ở dưới. Đủ 10 dòng thì tự mở phiên bản mới. */
 export const PENDING_NOTES: string[] = [
+  "Bộ bài Yugi Battle City (18 quái thú, 16 lá phép) được tặng qua thư và lưu vĩnh viễn trong mục Deck.",
+  "Tạm thời mọi tài khoản có đủ mọi lá bài để dựng bộ bài.",
   "Lá phép mới Gương của các linh hồn (phép chậm 1 mana): án ngữ trên sân như tường thành, mỗi khi 1 quái thú xuống mộ thì gây 1 sát thương vào người chơi phía còn lại.",
   "Lá phép chậm mới Đánh cắp linh hồn (2 mana): lấy linh hồn 1 kẻ địch về sân bạn, quái gốc bị giải giới và trói chân đến khi linh hồn chết.",
   "Cập nhật đủ 10 thay đổi thì tự mở bản mới, không cần nhắc.",

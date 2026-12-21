@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { inApp } from "./in-app.ts";
 
 /**
  * Tải trước ảnh cho từng mục lớn (Kho bài, Nhiệm vụ, Hộp thư...): màn tải hiện trong lúc ảnh được tải + giải mã, xong mới
@@ -72,7 +73,7 @@ export function sectionDone(key: string): boolean {
  * `later` tải nền sau khi mục đã hiện. Danh sách chỉ đọc một lần lúc vào mục (đổi sau đó không tải lại). `skip` bỏ qua cổng.
  */
 export function useSectionPreload(key: string, first: () => string[], later?: () => string[], skip = false): { ready: boolean; pct: number } {
-  const [ready, setReady] = useState(() => skip || finished.has(key));
+  const [ready, setReady] = useState(() => skip || finished.has(key) || inApp());
   const [pct, setPct] = useState(0);
   const lists = useRef({ first, later });
   lists.current = { first, later };
