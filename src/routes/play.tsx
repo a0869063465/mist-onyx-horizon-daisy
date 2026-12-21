@@ -35,7 +35,7 @@ import { Medal } from "@/components/game/medal";
 import { OracleOrb } from "@/components/game/oracle-orb";
 import { HintCard } from "@/components/game/hint-card";
 import { countHint } from "@/lib/hints";
-import { fuseSummonBar, HORN_SKILL, WALL_COVERS, wallGuard, pileStars, pactReady, pactSpells, signPact, truLanded, catapultDamage, WIND, answerFog, MAG_ALPHA, MAGNET_FIELD_NAME, magnetShown, magnetFieldReady, magnetFieldPicks, useMagnetField, fluxStacks, isMagnet, magnetPushReady, magnetPullReady, magnetKickTargets, magnetPicking, magnetChoices, answerMagnet, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks, setMachineLook, freshWallBreaks, WALLS, wallByShot, type WallKey } from "@/lib/duel";
+import { fuseSummonBar, HORN_SKILL, WALL_COVERS, wallGuard, pileStars, pactReady, pactSpells, signPact, truLanded, catapultDamage, WIND, answerFog, MAG_ALPHA, MAGNET_FIELD_NAME, magnetShown, magnetFieldReady, magnetFieldPicks, useMagnetField, fluxStacks, isMagnet, magnetPushReady, magnetPullReady, magnetKickTargets, magnetPicking, magnetChoices, answerMagnet, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, mindBarred, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks, setMachineLook, freshWallBreaks, WALLS, wallByShot, type WallKey } from "@/lib/duel";
 
 /** Mana trong mộ cần cộng dồn để có đủ n sao (mốc 1, 3, 5, 7). */
 const starPrice = (n: number) => STAR_COST.slice(0, n).reduce((a, b) => a + b, 0);
@@ -2015,12 +2015,18 @@ function reactTone(_cardId: string): string {
   return SKILL_TONES.spell;
 }
 
+/** Dung hợp trên sân có ra quái `result` thật không (`note()` luôn tạo `players` mới nên không so được bằng `players`). */
+function fieldFuseDone(before: Duel, next: Duel, side: Side, result: string): boolean {
+  const had = new Set(before.players[side].field.filter((unit): unit is NonNullable<typeof unit> => Boolean(unit)).map((unit) => unit.uid));
+  return next.players[side].field.some((unit) => Boolean(unit && unit.cardId === result && !had.has(unit.uid)));
+}
+
 function monsterAlert(duel: Duel, mon: FieldMon, viewer: Side): boolean {
   if (canStand(duel, mon.uid)) return true;
   if (harpyAlert(duel, mon, viewer)) return true;
   if (duel.step !== "respond" || duel.hold?.priority !== viewer || mon.dim || cannotAct(mon)) return false;
   const pending = duel.pending;
-  if (mon.cardId === "chien-si-gam-nham" && pending?.kind === "face") return true;
+  if (mon.cardId === "chien-si-gam-nham" && pending?.kind === "face" && gnawReady(duel, mon, viewer)) return true;
   // Thánh tinh linh (chủ game 05/12): bỏ Hộ thủ, không còn chớp hồng khi bị tấn công.
   if (mon.cardId === "linh-chien-da-khong-lo" && canWall(duel, mon.uid)) return true;
   // Điều động của Hiệp sĩ hộ vệ (chủ game 27/11): chớp hồng khi quái của mình bị đòn tấn công nhắm.
@@ -6138,10 +6144,12 @@ function PlayPage() {
 
   const drawShowing = drawShows.length > 0;
   const fuseKey = (() => {
-    if (!duel || duel.step !== "main" || duel.winner) return "";
+    if (!duel || duel.step !== "main" || duel.winner || duel.turn !== viewerSide(duel, boardActor(duel), net?.seat ?? null)) return "";
     const player = duel.players[duel.turn];
     const bits: string[] = [];
-    const ids = player.field.filter((mon): mon is NonNullable<typeof mon> => Boolean(mon)).map((mon) => mon.cardId);
+    // Như `fuseCore`: quái ở sân bên kia (Hộp ma thuật) hay bị tẩy não nặng không làm nguyên liệu.
+    const usable = (mon: FieldMon | null): mon is FieldMon => Boolean(mon && mon.abroad === undefined && !mindBarred(mon));
+    const ids = player.field.filter(usable).map((mon) => mon.cardId);
     // Chưa đủ sao thì không dung hợp được, không báo glow (chủ game 30/11): cần sao ≥ sao quái ra − 1.
     const starsOk = (resultId: string | undefined) => {
       const result = resultId ? monsterCard(resultId) : undefined;
@@ -6149,7 +6157,7 @@ function PlayPage() {
     };
     player.reserve.forEach((held, index) => {
       player.field.forEach((mon) => {
-        const recipe = mon ? findFusion(held.id, mon.cardId) ?? findKnightFusion(held.id, mon.cardId, ids) : null;
+        const recipe = usable(mon) ? findFusion(held.id, mon.cardId) ?? findKnightFusion(held.id, mon.cardId, ids) : null;
         if (mon && recipe && starsOk(recipe.result)) bits.push(`${index}:${mon.uid}`);
       });
       for (const way of setFusionsFor(duel, duel.turn, index)) if (starsOk(way.result)) bits.push(`${index}:${way.result}`);
@@ -8140,7 +8148,9 @@ function PlayPage() {
       !(mon.path ?? 0) &&
       !(mon.chain ?? 0) &&
       mon.cardId !== "chan-ken" &&
-      !mon.abroad &&
+      mon.abroad === undefined &&
+      !cannotAct(mon) &&
+      !mon.blockLock &&
       !hexLocked(mon)
     );
   }
@@ -8158,7 +8168,7 @@ function PlayPage() {
   function offerBlock(uid: string) {
     if (!duel) return;
     const mon = you.field.find((unit) => unit?.uid === uid) ?? null;
-    if (!mon || mon.dim || mon.stun > 0 || mon.noBlock || (mon.row === "back" && !flyFit(mon)) || (mon.path ?? 0) > 0) {
+    if (!mon || mon.dim || mon.stun > 0 || mon.noBlock || cannotAct(mon) || mon.blockLock || (mon.row === "back" && !flyFit(mon)) || (mon.path ?? 0) > 0) {
       holdNotice(mon?.row === "back" ? "Hàng sau không phòng được." : "Quái này không chặn được");
       return;
     }
@@ -9745,11 +9755,12 @@ function PlayPage() {
     const result = resultId ? monsterCard(resultId) : undefined;
     return Boolean(result) && you.stars >= (result?.stars ?? 0) - 1;
   };
-  if (fuseOn) {
-    const ids = you.field.filter((unit): unit is NonNullable<typeof unit> => Boolean(unit)).map((unit) => unit.cardId);
+  if (fuseOn && duel.turn === viewer) {
+    const usable = (unit: FieldMon | null): unit is FieldMon => Boolean(unit && unit.abroad === undefined && !mindBarred(unit));
+    const ids = you.field.filter(usable).map((unit) => unit.cardId);
     you.reserve.forEach((held, index) => {
       you.field.forEach((mon) => {
-        const recipe = mon ? findFusion(held.id, mon.cardId) ?? findKnightFusion(held.id, mon.cardId, ids) : null;
+        const recipe = usable(mon) ? findFusion(held.id, mon.cardId) ?? findKnightFusion(held.id, mon.cardId, ids) : null;
         if (mon && recipe && fuseStarsOk(recipe.result) && !fuseSummonBar(you, [mon.uid])) {
           fuseHands.add(index);
           fuseUids.add(mon.uid);
@@ -9783,7 +9794,7 @@ function PlayPage() {
   };
   const fuseAt = (show: FuseShow) => (slot: Slot) => (show.field ? fuseField(duel, show.field.uids, slot) : show.set ? fuseSet(duel, show.index, show.resultId, slot) : fuse(duel, show.index, show.uid, slot));
   /** Ô đầu tiên của hàng mà luật nhận dung hợp: kéo từ tay thì lá rời tay; dung hợp trên sân không đổi tay nên so `players`. */
-  const fuseRowSlot = (show: FuseShow, row: SummonRow): Slot | null => (show.field ? ROW_SLOTS[row].find((slot) => fuseAt(show)(slot).players !== duel.players) ?? null : rowSlot(row, fuseAt(show)));
+  const fuseRowSlot = (show: FuseShow, row: SummonRow): Slot | null => (show.field ? ROW_SLOTS[row].find((slot) => fieldFuseDone(duel, fuseAt(show)(slot), viewer, show.resultId)) ?? null : rowSlot(row, fuseAt(show)));
   const cost = (next: Duel) => Math.max(0, you.orb - next.players[viewer].orb);
   function startFuse(index: number, opt: FuseOpt) {
     const held = you.reserve[index];
@@ -13070,8 +13081,8 @@ function PlayPage() {
               alert={!!mon && (monsterAlert(duel, mon, viewer) || mysticAlert(duel, mon, viewer) || (lurkReady(mon) && duel.turn === viewer && duel.step === "main"))}
               lurk={!!mon && lurking(mon)}
               unveil={mon ? unveil[mon.uid] : undefined}
-              ready={!!mon && !frozen && canPlay && !drag && !aim && !pickGuide && !swapAsk && !blockLockPick && !directPick && !duel.pending && (((attackRound(duel) === viewer || heartFree(mon)) && !tired(mon) && !cannotAct(mon) && !(mon.path ?? 0) && mon.cardId !== "chan-ken" && mon.cardId !== "giap-thu-dia-loi" && !mon.abroad && !hexLocked(mon) && (visibleStats(mon, duel.players[viewer].field).atk > 0 || boulder(mon))) || hasButton(mon.uid))}
-              block={!!mon && !frozen && ((canIntercept && mon.row !== "back") || flyFit(mon)) && !isStill(mon.cardId) && !mon.noBlock && !wallSpent(mon) && !tired(mon) && mon.stun <= 0 && !(mon.path ?? 0) && !(mon.chain ?? 0) && mon.cardId !== "chan-ken" && !mon.abroad && !hexLocked(mon)}
+              ready={!!mon && !frozen && canPlay && !drag && !aim && !pickGuide && !swapAsk && !blockLockPick && !directPick && !duel.pending && (((attackRound(duel) === viewer || heartFree(mon)) && !tired(mon) && !cannotAct(mon) && !(mon.path ?? 0) && mon.cardId !== "chan-ken" && mon.cardId !== "giap-thu-dia-loi" && mon.abroad === undefined && !mon.cage && !(mon.gag ?? 0) && !mon.blockLock && !hexLocked(mon) && (visibleStats(mon, duel.players[viewer].field).atk > 0 || boulder(mon))) || hasButton(mon.uid))}
+              block={!!mon && !frozen && ((canIntercept && mon.row !== "back") || flyFit(mon)) && !isStill(mon.cardId) && !mon.noBlock && !wallSpent(mon) && !tired(mon) && mon.stun <= 0 && !(mon.path ?? 0) && !(mon.chain ?? 0) && mon.cardId !== "chan-ken" && mon.abroad === undefined && !cannotAct(mon) && !mon.blockLock && !hexLocked(mon)}
               alertColor={mon ? reactTone(mon.cardId) : undefined}
               onSlot={onSlot}
               onUnit={onUnit}
@@ -14710,7 +14721,7 @@ function SpeakerIcon({ muted }: { muted: boolean }) {
 }
 
 function gnawReady(duel: Duel, mon: FieldMon, side: Side) {
-  if (mon.cardId !== "chien-si-gam-nham" || mon.dim || mon.stun > 0 || mon.noBlock) return false;
+  if (mon.cardId !== "chien-si-gam-nham" || mon.dim || mon.stun > 0 || mon.noBlock || mon.row === "back" || cannotAct(mon) || hexLocked(mon)) return false;
   if ((duel.players[side].orb < skillManaCost(mon.cardId) && !duel.parley) || duel.step !== "respond" || duel.hold?.priority !== side || !duel.pending) return false;
   const pending = duel.pending;
   if (pending.kind === "melee") return pending.attacker !== mon.uid && (pending.defender === mon.uid || duel.hold?.blocker === mon.uid);
@@ -14766,7 +14777,7 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
   const box = SLOT_BOX[screenSide(side, viewer)][index];
   const you = duel.players[side];
   const twinOpen = !riposte && twinSkillOpen(duel, side, uid);
-  const noSkill = (tired(mon) && !riposte && !twinOpen) || mon.stun > 0 || (mon.chain ?? 0) > 0 || (mon.path ?? 0) > 0 || hexLocked(mon);
+  const noSkill = (tired(mon) && !riposte && !twinOpen) || Boolean(mon.cage) || mon.stun > 0 || (mon.chain ?? 0) > 0 || (mon.path ?? 0) > 0 || hexLocked(mon);
   const noAttack = noSkill || twinOpen || (mon.gag ?? 0) > 0 || card.id === "hoa-an-thit-nguoi" || card.id === "giap-thu-dia-loi";
   const empty = you.field.filter((unit) => !unit).length;
   type Row = { key: string; label: string; go: () => void; slide?: ChipSlide };
@@ -14988,7 +14999,7 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
       const order = [own, ...Array.from({ length: FIELD_SLOTS }, (_, at) => at)].filter((at, i, all) => at >= 0 && all.indexOf(at) === i);
       const slot = order.find((at) => {
         const next = fuseField(duel, way.uids, at as Slot);
-        return next.players !== duel.players;
+        return fieldFuseDone(duel, next, side, way.result);
       });
       if (slot === undefined) continue;
       seen.add(way.result);
@@ -15007,7 +15018,7 @@ function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onB
     y.push({ key: "uncap", label: mon.cardId === "mu" ? "Huỷ mũ" : "Nhảy ra", go: () => onUncap(uid) });
   }
   // Gaia không tấn công thường (chủ game 12/12): bỏ nút Tấn công ở thanh hành động; Song sát/Tấn công thần tốc dùng đường khác.
-  const strikeShown = attackable && sword && !noAttack && mon.cardId !== GAIA && !mon.capped && (visibleStats(mon, you.field).atk > 0 || boulder(mon));
+  const strikeShown = attackable && sword && !noAttack && !cannotAct(mon) && !mon.cage && !mon.blockLock && mon.abroad === undefined && mon.cardId !== GAIA && !mon.capped && (visibleStats(mon, you.field).atk > 0 || boulder(mon));
   // Giải giới (chủ game 22/11): quái bị vô hiệu hoá chỉ còn đánh thường.
   if (disarmed(mon)) {
     y.length = 0;

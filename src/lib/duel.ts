@@ -18384,7 +18384,7 @@ function mindStars(mon: FieldMon): number {
 }
 
 /** Quái từ 4 sao đang bị tẩy não, hoặc mũ trống của Mũ ảo thuật (chủ game 10/12): không làm nguyên liệu hiến tế hay dung hợp. */
-function mindBarred(mon: FieldMon | null | undefined): boolean {
+export function mindBarred(mon: FieldMon | null | undefined): boolean {
   if (mon?.cardId === "mu") return true;
   return Boolean(mon?.mind && !mon.mind.heart && mindStars(mon) >= MIND_HIGH);
 }
