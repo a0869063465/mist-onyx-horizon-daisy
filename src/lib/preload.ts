@@ -196,23 +196,44 @@ const CORE_PICTURES = [
   "/art/time-needle.png?v=1",
 ];
 
-/** Game load: everything any match may need that does not depend on the decks. */
-export function gameJobs(): Job[] {
+/** Việc phải xong TRƯỚC khi vào màn hình chính: chỉ phông, logo, nền màn hình chính (chủ game 21/12: chờ tải hết rất lâu trên mạng yếu). */
+const ESSENTIAL_PICTURES = ["/home-bg-video.jpg", "/title.webp", "/ui/logo.webp", "/ui/logo-snake.webp"];
+
+/**
+ * Phần còn lại mà trận cần (tranh khung/hiệu ứng, video hiệu ứng, âm thanh, sân): tải NỀN sau khi vào game, 2 việc một lúc.
+ * Trận đấu cũng gọi lại (`matchJobs`): việc đã xong thì không tải lại (đều ghi nhớ), nên vào trận vẫn đủ như trước.
+ */
+export function lateJobs(): Job[] {
   if (typeof window === "undefined") return [];
   const boards = Object.values(ENV_BOARDS).flatMap((art) => [art.top, art.bottom]);
+  const rest = [...new Set([...CORE_PICTURES, ...boards])].filter((src) => !ESSENTIAL_PICTURES.includes(src));
   return [
-    font,
-    ...[...new Set([...CORE_PICTURES, ...boards])].map((src) => () => picture(src)),
+    ...rest.map((src) => () => picture(src)),
     ...FX_VIDEOS.map((src) => alphaSrc(src)).filter((src) => !(flatFx() && src.includes("box-open"))).map((src) => () => clip(src)),
     ...soundJobs(),
-    // Bài mở đầu tải ngầm, không chặn màn loading (20/12): trên mạng chậm 3,7 MB làm vào game chậm cả chục giây.
-    () => {
+  ];
+}
+
+let lateStarted = false;
+function startLateJobs(): void {
+  if (lateStarted) return;
+  lateStarted = true;
+  window.setTimeout(() => {
+    void runJobs(lateJobs(), () => undefined, 2).then(() => {
       void clip(FIRST_TRACK);
-      return Promise.resolve();
-    },
-    // Tranh mọi lá (chủ game 19/12) KHÔNG còn chặn màn loading (20/12: ~300 tranh làm vào game rất chậm trên 4G): chỉ hẹn tải nền.
-    () => {
       warmAllArtLater();
+    });
+  }, 1500);
+}
+
+/** Game load (màn loading đầu): chỉ phần thiết yếu; còn lại tải nền (21/12). */
+export function gameJobs(): Job[] {
+  if (typeof window === "undefined") return [];
+  return [
+    font,
+    ...ESSENTIAL_PICTURES.map((src) => () => picture(src)),
+    () => {
+      startLateJobs();
       return Promise.resolve();
     },
   ];
@@ -238,7 +259,7 @@ export function matchJobs(duel: Duel): Job[] {
   // The champions of the VS screen: a cover can be a form the deck makes, not a card in it.
   for (const face of duel.faces ?? []) if (face.cover && monsterCard(face.cover)) srcs.add(artSrc(face.cover));
   // Nhạc trận không tải cả file ở màn loading nữa (20/12, mạng chậm): phát dần (stream), bài kế tải khi bài này qua 60%.
-  return [...srcs].filter(Boolean).map((src) => () => picture(src));
+  return [...[...srcs].filter(Boolean).map((src) => () => picture(src)), ...lateJobs()];
 }
 
 /** Runs every job, a few at a time; progress counts finished jobs, failed ones included, so it always reaches 100%. */
