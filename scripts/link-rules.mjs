@@ -47,10 +47,10 @@ test("Alpha trên sân, Beta + Gramma trong bộ: chọn 1 loại lên tay, 0 ma
   assert.equal(done.turn, 0);
 });
 
-test("Lá khác: không lấy chính nó; nhóm chỉ còn chính nó trong bộ thì không sáng", () => {
+test("Lá cùng loại trong nhóm lấy được (chủ game 21/12): nhóm chỉ còn chính nó trong bộ thì vẫn sáng", () => {
   const s = give(board({ 0: A }, { 0: "khong-lo-mot-mat" }, [A]), 0, [L]);
-  assert.deepEqual(D.linkPicks(s.players[0], A), []);
-  assert.equal(D.linkReady(s, 0), false);
+  assert.deepEqual(D.linkPicks(s.players[0], A), [A]);
+  assert.equal(D.linkReady(s, 0), true);
 });
 
 test("Quái không có nhóm thì không chọn được", () => {
@@ -61,7 +61,7 @@ test("Quái không có nhóm thì không chọn được", () => {
 test("Quái dung hợp trên sân lấy được nguyên liệu; quái dung hợp không bao giờ được lấy", () => {
   const s = board({ 0: V, 1: TI }, { 0: "khong-lo-mot-mat" }, [A, TI]);
   assert.deepEqual(D.linkPicks(s.players[0], V), [A]);
-  assert.deepEqual(D.linkPicks(s.players[0], TI), [], "tí hon chỉ còn chính nó trong bộ");
+  assert.deepEqual(D.linkPicks(s.players[0], TI), [TI], "lá cùng loại lấy được (21/12)");
   const t = board({ 0: TAP }, { 0: "khong-lo-mot-mat" }, [TI]);
   assert.deepEqual(D.linkPicks(t.players[0], TAP), [TI]);
   const u = board({ 0: BAC }, { 0: "khong-lo-mot-mat" }, []);
