@@ -81,6 +81,9 @@ import {
   summonRa,
   raFeeds,
   godOffers,
+  godOfferNeed,
+  offerSets,
+  vowOffers,
   godSkillReady,
   RA,
   OBELISK,
@@ -719,16 +722,16 @@ function skillMoves(state: Duel, mon: FieldMon, list: Move[]) {
     if (at >= 0) aims.splice(at, 1);
     for (const ally of raFeeds(state, ME, mon.uid, false)) tryMove(list, state, ["skill", mon.uid, ally, 0, true, null]);
   }
-  // Obelisk: hiến quái yếu nhất cho Cú đấm (1) hoặc Nguồn năng lượng (2).
+  // Obelisk: hiến nhóm quái yếu nhất đủ điểm cho Cú đấm (1) hoặc Nguồn năng lượng (2).
   if (id === OBELISK) {
-    const offers = godOffers(state, ME, mon.uid)
-      .map((uid) => allies.find((unit) => unit.uid === uid))
-      .filter((unit): unit is FieldMon => Boolean(unit))
-      .sort((a, b) => a.atk + a.hp - (b.atk + b.hp));
+    const offers = godOffers(state, ME, mon.uid);
+    const weight = (uid: string) => {
+      const unit = allies.find((ally) => ally.uid === uid);
+      return unit ? unit.atk + unit.hp : 0;
+    };
     for (const index of [0, 1]) {
-      const need = index === 1 ? 2 : 1;
-      if (!godSkillReady(state, mon.uid, index) || offers.length < need) continue;
-      tryMove(list, state, ["skill", mon.uid, null, index, false, offers.slice(0, need).map((unit) => unit.uid).join(",")]);
+      if (!godSkillReady(state, mon.uid, index)) continue;
+      for (const set of cheapSets(state, offers, godOfferNeed(index), weight).slice(0, 2)) tryMove(list, state, ["skill", mon.uid, null, index, false, set.join(",")]);
     }
   }
   if (id === "phu-thuy-thoi-gian" && me.orb >= 2 && me.hp > FLOW_MISS_HP) tryMove(list, state, ["skill", mon.uid, null, 2, true, null]);
@@ -985,6 +988,12 @@ function valkMoves(state: Duel, list: Move[]) {
   }
 }
 
+/** Mọi nhóm vật tế hợp lệ của máy cho chỗ cần `need` quái thú (điểm theo sao), nhóm yếu nhất trước. */
+function cheapSets(state: Duel, tokens: string[], need: number, weight: (uid: string) => number): string[][] {
+  const total = (set: string[]) => set.reduce((sum, uid) => sum + weight(uid), 0);
+  return offerSets(state, ME, tokens, need).sort((a, b) => total(a) - total(b) || a.length - b.length);
+}
+
 /** Mọi nước đi của máy ở bước chính của lượt mình. */
 export function mainMoves(state: Duel): Move[] {
   const list: Move[] = [];
@@ -999,25 +1008,23 @@ export function mainMoves(state: Duel): Move[] {
     if (ids.has(held.id)) return;
     ids.add(held.id);
     if (free >= 0) tryMove(list, state, ["summon", index, free as 0 | 1 | 2]);
-    // Ảo thần (Ra, Obelisk, Osiris): bắt buộc hiến đúng 4 quái. Máy thử 4 quái yếu nhất (và với Ra: 4 quái mạnh nhất,
-    // có/không hiến thêm người chơi); điểm quyết định nước nào đáng đi.
+    // Ảo thần (Ra, Obelisk, Osiris): bắt buộc hiến đủ 4 điểm theo sao (chủ game 22/12). Máy thử vài nhóm yếu nhất và ít con
+    // nhất (với Ra: thêm nhóm mạnh nhất, có/không hiến người chơi); điểm quyết định nước nào đáng đi.
     const must = vowNeed(held.id, held.saved?.level ?? 1);
-    if (held.id === RA || must >= 4) {
-      const feeds = held.id === RA ? raFeeds(state, ME, null, false) : own.map((mon) => mon.uid);
+    if (must > 0) {
       const weight = (uid: string) => {
         const mon = own.find((unit) => unit.uid === uid);
         return mon ? mon.atk + mon.hp + mon.def + mon.mdef : 0;
       };
-      const sorted = [...feeds].sort((a, b) => weight(a) - weight(b));
-      if (sorted.length >= 4) {
-        const sets = held.id === RA && sorted.length > 4 ? [sorted.slice(0, 4), sorted.slice(-4)] : [sorted.slice(0, 4)];
-        for (const set of sets) {
-          const slot = (free >= 0 ? free : me.field.findIndex((unit) => unit?.uid === set[0])) as Slot;
-          if (held.id === RA) {
-            tryMove(list, state, ["ra", index, slot, set.join(",")]);
-            if (me.hp > 1) tryMove(list, state, ["ra", index, slot, [...set, FACE_FEED].join(",")]);
-          } else tryMove(list, state, ["vow", index, slot as 0 | 1 | 2, set.join(",")]);
-        }
+      const all = cheapSets(state, vowOffers(state, ME, held.id), must, weight);
+      const pick = (sets: string[][]) => {
+        const few = [...sets].sort((a, b) => a.length - b.length)[0];
+        return [...new Set([sets[0], sets[1], few, held.id === RA ? sets.at(-1) : undefined])].filter((set): set is string[] => Boolean(set));
+      };
+      const groups = [pick(all.filter((set) => !set.includes(FACE_FEED))), pick(all.filter((set) => set.includes(FACE_FEED)))];
+      for (const set of groups.flat()) {
+        const slot = (free >= 0 ? free : me.field.findIndex((unit) => unit && set.includes(unit.uid))) as Slot;
+        tryMove(list, state, held.id === RA ? ["ra", index, slot, set.join(",")] : ["vow", index, slot as 0 | 1 | 2, set.join(",")]);
       }
       return;
     }

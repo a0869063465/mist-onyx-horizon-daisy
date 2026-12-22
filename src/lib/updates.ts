@@ -1541,6 +1541,7 @@ export const PENDING_NOTES: string[] = [
   "Cổng dung hợp: mỗi loại quái dung hợp chỉ cho rút bài 1 lần khi triệu hồi và 1 lần khi xuống mộ trong cả trận.",
   "Trả đòn, Đòn cuối cùng, Vó ngựa huỷ diệt siêu tốc và Rình rập của Tiểu quỷ tinh nghịch giờ hiện ở hàng chờ. Người đang đến lượt bấm OK thì hiệu ứng mới chạy, không ai phản ứng thêm được.",
   "Chiến binh thỏ đen không né được sát thương do phép phát động, gồm sát thương của chính lá phép và đòn quái ra do phép.",
+  "Khi cần một số quái thú để hiến tế, quái 1 và 2 sao tính là 1, 3 sao là 1,5, 4 và 5 sao là 2, 6 sao là 2,5, 7 và 8 sao là 3. Tổng phải đủ số cần, không làm tròn, và không chọn được quái token. Khi triệu hồi Dực Thần Long Ra, máu người chơi tính là 2.",
 ];
 
 function remarkOf(notes: string[]) {
