@@ -1338,6 +1338,8 @@ function counterLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { 
   if (!ask || prev.countering != null || next.counterAsk?.uid === ask.uid || next.countering != null) return null;
   // Bỏ qua Trả đòn, hoặc Trả đòn bằng kỹ năng (`countering`), thì không đổi máu ai: `attackLanding` tự trả null.
   if (next.fx === prev.fx) return null;
+  // Kẻ bị trả đòn né được (chủ game 22/12): đòn trượt, không lao vào, không va chạm, không âm trúng; chỉ lóe sáng quái né (`dodge.uids`).
+  if (next.dodge && next.dodge.id !== prev.dodge?.id && next.dodge.uids.includes(ask.from)) return null;
   const staged: Duel = { ...prev, step: "respond", hold: null, pending: { kind: "melee", attacker: ask.uid, defender: ask.from } };
   return attackLanding(staged, next, viewer, marks);
 }
@@ -6416,6 +6418,8 @@ function PlayPage() {
     try {
       const side = viewerSide(duel, boardActor(duel), net?.seat ?? null);
       if (duel.step === "respond" && duel.hold) return queueFates(duel, side);
+      // Đang được hỏi Trả đòn (chủ game 22/12): cũng báo trước kết quả Trả đòn đánh tay, xoay "?"/thuận lợi/bất lợi như hàng chờ.
+      if (duel.counterAsk) return queueFates(duel, side);
       // Dòng chảy đã lên mà chưa bấm OK (đòn đánh tay đang ngắm đủ mục tiêu): báo trước như đã tuyên bố đòn đó (chủ game 20/12).
       if (queue || duel.step !== "main" || duel.turn !== side || duel.hold || aim?.kind !== "attack" || !aimLit) return null;
       const attacker = duel.players[side].field.find((unit) => unit?.uid === aim.uid);
