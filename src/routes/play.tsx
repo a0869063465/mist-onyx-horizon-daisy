@@ -4450,7 +4450,8 @@ function PlayPage() {
       const box = percent(rect);
       const spot = mine ? "self" : "target";
       const centre = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
-      const ids: number[] = [];
+      // Hắc hoả: cùng hiệu ứng cháy như trên sân (`blazeHits`, trễ 1500 ms), đặt tại chỗ lá trên tay; nhận ra qua `saved.blaze` của lá ở ván trước.
+      if (prev.players[hit.side].reserve[hit.index]?.saved?.blaze) window.setTimeout(() => emitFx({ t: "blaze", phase: "burn", x: centre.x, y: centre.y, w: box.w }), 1500);
       if (hit.n > 0) {
         const id = floaterSeq++;
         ids.push(id);
