@@ -1241,7 +1241,8 @@ function stabVector(duel: Duel, uid: string, aim: { x: number; y: number }, view
 
 /** K5: a normal attack that asks first: only a monster whose attack has a condition of its own (chủ game 14/11). */
 function attackTerms(mon: FieldMon): string | null {
-  if (["khong-lo-mot-mat", "khong-lo-mac-giap", "khong-lo-thu-linh", "tu-than-cua-nhung-la-bai"].includes(mon.cardId) && !mon.horn && !mon.gaze && !mon.bolt) {
+  // Chủ game 21/12: 3 Khổng lồ (Đập phá) bỏ tiêu hao mana, không còn hỏi xác nhận.
+  if (["tu-than-cua-nhung-la-bai"].includes(mon.cardId) && !mon.horn && !mon.gaze && !mon.bolt) {
     const cost = /Tiêu hao\s*(\d+)\s*mana/i.exec(plainCopy(monsterCard(mon.cardId)?.skill ?? ""))?.[1] ?? "1";
     return `Tiêu hao ${cost} mana để tấn công`;
   }
@@ -2378,6 +2379,8 @@ function chronoImmortal(mon: FieldMon) {
 function chronoSpecial(mon: FieldMon) {
   return mon.cardId === "te-giac-hieu-thang" || (mon.cardId === "te-giac-be-con" && (mon.level ?? 1) < 3);
 }
+
+const SHOW_AIM_PAD = false;
 
 function shotSkill(id: string) {
   return id !== "mo-voi-ma-mut" && id !== "yeu-tinh-chuc-phuc";
@@ -6323,7 +6326,9 @@ function PlayPage() {
   }, [aim]);
   // 4 mũi tên (chủ game 10/11): a new aim lights the target nearest the caster; the lit one stays while it can still be taken.
   useLayoutEffect(() => {
-    const on = aim?.kind === "attack" || aim?.kind === "skill";
+    // Chủ game 21/12: skill chưa có xem trước kết quả khi di mũi tên, nên skill bỏ mũi tên (bấm thẳng mục tiêu); đánh tay giữ.
+    // Tạm ẩn mũi tên cho cả đánh tay lẫn skill (chủ game 21/12); bật lại bằng SHOW_AIM_PAD.
+    const on = SHOW_AIM_PAD && aim?.kind === "attack";
     const keys = on ? padKeys() : new Set<string>();
     const slot = on && aim ? you.field.findIndex((unit) => unit?.uid === aim.uid) : -1;
     const caster = slot >= 0 ? document.querySelector<HTMLElement>(`[data-slot="${viewer}-${slot}"]`)?.getBoundingClientRect() : undefined;
@@ -6337,7 +6342,9 @@ function PlayPage() {
     const fresh = aimSeen.current !== aim;
     aimSeen.current = aim;
     setAimLit((lit) => {
-      if (!fresh && lit && keys.has(lit)) return lit;
+      // Chủ game 21/12: chọn skill/đánh tay xong KHÔNG tự sáng mục tiêu (flow chỉ hiện khi bấm mục tiêu hoặc bấm mũi tên).
+      if (fresh) return null;
+      if (lit && keys.has(lit)) return lit;
       const cx = caster.left + caster.width / 2;
       const cy = caster.top + caster.height / 2;
       let best: string | null = null;
@@ -8094,7 +8101,7 @@ function PlayPage() {
    * the way with a sideways miss counting double; none, the arrow hides.
    */
   function stepLit(dir: PadDir): string | null {
-    if (!aimLit) return null;
+    if (!aimLit) return nearestLit(dir);
     const boxes = torchBoxes(padKeys());
     const at = boxes.find((one) => one.key === aimLit);
     if (!at) return null;
@@ -8118,6 +8125,23 @@ function PlayPage() {
         score = Math.min(score, cost);
         best = one.key;
         bestX = one.left + one.width / 2;
+      }
+    }
+    return best;
+  }
+
+  /** Chưa sáng mục tiêu nào: mũi tên đầu tiên sáng mục tiêu gần quái đang ngắm nhất (chủ game 21/12). */
+  function nearestLit(_dir: PadDir): string | null {
+    if (!padBox) return null;
+    const cx = padBox.left + padBox.width / 2;
+    const cy = padBox.top + padBox.height / 2;
+    let best: string | null = null;
+    let far = Infinity;
+    for (const one of torchBoxes(padKeys())) {
+      const d = Math.hypot(one.left + one.width / 2 - cx, one.top + one.height / 2 - cy);
+      if (d < far) {
+        far = d;
+        best = one.key;
       }
     }
     return best;
@@ -14351,11 +14375,11 @@ function PlayPage() {
           const tone = kind === "attack" ? "red" : aim.kind === "skill" && allySkill(you.field.find((unit) => unit?.uid === aim.uid)?.cardId ?? "") ? "green" : "blue";
           return <AimFlow from={{ ...from, face: card.top ? 1 : -1 }} to={to} tone={tone} />;
         })()}
-        {padBox && aimLit && !drag && !snap && (aim?.kind === "attack" || aim?.kind === "skill") ? (
+        {padBox && !drag && !snap && (aim?.kind === "attack" || aim?.kind === "skill") ? (
           <AimPad
             box={padBox}
             kind={aimKind()}
-            open={{ up: Boolean(stepLit("up")), down: Boolean(stepLit("down")), left: Boolean(stepLit("left")), right: Boolean(stepLit("right")) }}
+            open={aimLit ? { up: Boolean(stepLit("up")), down: Boolean(stepLit("down")), left: Boolean(stepLit("left")), right: Boolean(stepLit("right")) } : { up: true, down: true, left: true, right: true }}
             onStep={(dir) => {
               const next = stepLit(dir);
               if (next) setAimLit(next);
