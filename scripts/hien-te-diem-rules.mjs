@@ -1,5 +1,5 @@
-// Điểm hiến tế để TRIỆU HỒI Ảo thần (chủ game 22/12): 1–2 sao 1, 3 sao 1,5, 4–5 sao 2, 6 sao 2,5, 7–8 sao 3; không làm tròn;
-// cần tổng điểm >= 4. Hiến tế khác (skill Obelisk, Nghi thức...) đếm theo con. Quái token cấm hiến ở mọi chỗ; người chơi tính 2 điểm lúc triệu hồi Ra; không hiến thừa; thưởng đếm theo con.
+// Điểm hiến tế lúc TRIỆU HỒI, mọi quái (chủ game 22/12): 1–2 sao 1, 3 sao 1,5, 4–5 sao 2, 6 sao 2,5, 7–8 sao 3; không làm tròn;
+// Ảo thần cần tổng >= 4; được dư tối đa 0,5 điểm, thưởng tối đa ở mức của lá. Hiến tế sau khi quái đã trên sân (skill Obelisk, Nghi thức...) đếm theo con. Quái token cấm hiến ở mọi chỗ; người chơi tính 2 điểm lúc triệu hồi Ra.
 // Chạy từ thư mục repo: node scripts/hien-te-diem-rules.mjs
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
@@ -47,15 +47,15 @@ for (const [label, id] of [["Obelisk", OB], ["Osiris", OSI], ["Ra", RA]]) {
     return id === RA ? D.summonRa(s, 0, 0, picks) : D.summonVow(s, 0, 0, picks);
   };
   test(`${label}: đủ 4 điểm thì lên sân, không làm tròn`, () => {
-    for (const stars of [[1, 1, 1, 1], [4, 5], [3, 3, 1], [3, 6], [7, 1], [7, 7], [3, 3, 3], [2, 2, 4]]) assert.ok(god(call(stars), id), `${stars}: ${call(stars).live}`);
+    for (const stars of [[1, 1, 1, 1], [4, 5], [3, 3, 1], [3, 6], [7, 1], [3, 3, 3], [2, 2, 4], [7, 3], [6, 1, 1], [3, 1, 4]]) assert.ok(god(call(stars), id), `${stars}: ${call(stars).live}`);
     for (const stars of [[1, 1, 1], [3, 4], [3, 1, 1], [6, 1], [7], [4, 1]]) assert.equal(god(call(stars), id), null, String(stars));
     assert.match(call([3, 4]).live, /mới được 3,5/);
   });
-  test(`${label}: không nhận quái thừa`, () => {
-    for (const stars of [[1, 1, 1, 1, 1], [4, 4, 1], [1, 1, 1, 7]]) {
+  test(`${label}: tổng từ 5 trở lên thì không được`, () => {
+    for (const stars of [[1, 1, 1, 1, 1], [4, 4, 1], [7, 4], [7, 7], [3, 3, 4]]) {
       const n = call(stars);
       assert.equal(god(n, id), null, String(stars));
-      assert.match(n.live, /bỏ bớt/);
+      assert.match(n.live, /quá số quy định/);
     }
   });
   test(`${label}: quái token và linh hồn không hiến được`, () => {
@@ -80,19 +80,36 @@ test("Ra: người chơi tính 2 điểm lúc triệu hồi, chỉ số nhận n
   assert.equal(n.players[0].hp, 1);
 });
 
-test("Ra: người chơi + 1 quái 1 sao (3 điểm), hoặc người chơi còn 1 máu thì chưa đủ; vẫn được hiến người chơi thêm khi quái đã đủ", () => {
+test("Ra: người chơi + 1 quái 1 sao (3 điểm), hoặc người chơi còn 1 máu thì chưa đủ; có người chơi tổng cũng không quá 4,5", () => {
   assert.equal(god(D.summonRa(board({ mine: fed([1]), reserve: [RA] }), 0, 0, ["s0", "face"]), RA), null);
+  for (const stars of [[1, 1, 1], [1, 1, 1, 1], [7]]) assert.equal(god(D.summonRa(board({ mine: fed(stars), reserve: [RA] }), 0, 0, [...uids(stars.length), "face"]), RA), null, String(stars));
   assert.equal(god(D.summonRa(board({ mine: fed([1, 1]), reserve: [RA], hp0: 1 }), 0, 0, ["s0", "s1", "face"]), RA), null);
-  for (const stars of [[1, 1, 1], [1, 1, 1, 1], [4]]) assert.ok(god(D.summonRa(board({ mine: fed(stars), reserve: [RA] }), 0, 0, [...uids(stars.length), "face"]), RA), String(stars));
+  for (const stars of [[1, 1], [1, 3], [4], [6]]) assert.ok(god(D.summonRa(board({ mine: fed(stars), reserve: [RA] }), 0, 0, [...uids(stars.length), "face"]), RA), String(stars));
 });
 
-test("Thưởng vẫn đếm theo con: Osiris hiến 2 quái 4 sao chỉ nhận thưởng mức 2", () => {
-  const n = D.summonVow(board({ mine: fed([4, 4]), reserve: [OSI] }), 0, 0, uids(2));
-  const o = god(n, OSI);
-  const want = D.vowReward(2, false);
-  assert.equal(o.skillUp, want.skill);
-  assert.equal(o.def, C.monsterCard(OSI).def + want.guard);
-  assert.ok(!o.vowMend);
+test("Osiris: 4 và 4,5 điểm đều nhận thưởng mức 4, dù bao nhiêu con", () => {
+  const want = D.vowReward(4, false);
+  for (const stars of [[4, 4], [1, 1, 1, 1], [3, 3, 3], [7, 3]]) {
+    const o = god(D.summonVow(board({ mine: fed(stars), reserve: [OSI] }), 0, 0, uids(stars.length)), OSI);
+    assert.deepEqual([o.skillUp, o.def, o.vowMend], [want.skill, C.monsterCard(OSI).def + want.guard, want.mend], String(stars));
+  }
+});
+
+test("Quái thường: thưởng theo điểm (làm tròn trên tổng), tối đa mức của lá; tổng không quá mức đó + 0,5", () => {
+  const at = (n, stars) => {
+    const id = byStars(n);
+    const next = D.summonVow(board({ mine: fed(stars), reserve: [id], orb: 7 }), 0, 0, uids(stars.length));
+    const unit = next.players[0].field.find((m) => m && !m.uid.startsWith("s"));
+    if (!unit) return next.live;
+    return [unit.maxHp - C.monsterCard(id).hp, unit.skillUp ?? 0, unit.vowMend ?? 0];
+  };
+  const gift = (level) => { const g = D.vowReward(level, false); return [g.hp, g.skill, g.mend]; };
+  // 3 sao tối đa 1, 4–5 sao tối đa 2, 6–7 sao tối đa 3.
+  const good = [[3, [1], 1], [3, [3], 1], [4, [1], 1], [4, [4], 2], [4, [6], 2], [5, [3], 2], [5, [1, 3], 2], [6, [7], 3], [6, [1, 1, 1], 3], [6, [4, 3], 3], [7, [4], 2], [7, [6], 3], [7, [3, 3], 3]];
+  for (const [n, stars, level] of good) assert.deepEqual(at(n, stars), gift(level), `${n} sao hiến ${stars}`);
+  for (const [n, stars] of [[3, [4]], [3, [1, 1]], [4, [7]], [5, [3, 3]], [6, [4, 4]], [7, [7, 1]]]) assert.match(at(n, stars), /quá số quy định/, `${n} sao hiến ${stars}`);
+  assert.match(at(2, [1]), /không triệu hồi hiến tế được/);
+  assert.equal(D.vowCap(D.DARK_MAGE), 3, "Phù Thuỷ Áo Đen 6 sao");
 });
 
 test("Skill Obelisk: Nguồn năng lượng đếm theo con, đúng 2 quái bất kể sao, không token", () => {
@@ -167,20 +184,18 @@ test("Token cấm ở mọi chỗ hiến tế: Hiến tế tăng cường, hiế
   assert.deepEqual([D.raFeeds(soul, 0, "ra", false), D.dealPicks(soul, 0)], [[], ["ra"]], "linh hồn bị đánh cắp cũng là token");
 });
 
-test("Triệu hồi hiến tế quái thường không đổi: tối đa theo số con", () => {
-  const five = byStars(5);
-  const n = D.summonVow(board({ mine: fed([4, 4]), reserve: [five] }), 0, 0, uids(2));
-  assert.equal(n.players[0].summons, 1, n.live);
-  assert.match(D.summonVow(board({ mine: fed([1, 1, 1]), reserve: [five] }), 0, 0, uids(3)).live, /Tối đa 2/);
-});
-
 test("Hàm cho bảng chọn: offerCanAdd, offerFits, offerSets", () => {
   const s = board({ mine: fed([1, 1, 1, 1, 7, 0]) });
   assert.ok(D.offerCanAdd(s, 0, ["s0"], "s4", 4));
-  assert.ok(!D.offerCanAdd(s, 0, ["s0", "s4"], "s1", 4), "đã đủ");
+  assert.ok(!D.offerCanAdd(s, 0, ["s0", "s4"], "s1", 4), "quá 4,5");
+  assert.ok(!D.offerCanAdd(s, 0, ["s0"], "s0", 4), "đã chọn");
+  assert.equal(D.offerLevel(s, 0, ["s4"], 2), 2);
   assert.ok(!D.offerCanAdd(s, 0, ["s0"], "s5", 4), "token");
-  assert.ok(D.offerCanAdd(s, 0, ["s0", "s4"], "face", 4));
+  assert.ok(D.offerCanAdd(s, 0, ["s0", "s1"], "face", 4));
+  assert.ok(!D.offerCanAdd(s, 0, ["s0", "s4"], "face", 4));
   assert.ok(D.offerFits(s, 0, ["s0", "s4"], 4));
+  assert.ok(!D.offerFits(s, 0, ["s0", "s1", "s4"], 4));
+  assert.ok(D.offerFits(board({ mine: fed([3, 3, 3]) }), 0, uids(3), 4), "4,5");
   assert.equal(D.offerSets(s, 0, ["s0", "s1", "s2", "s3", "s4", "s5"], 4).length, 5, "4 con 1 sao, hoặc 7 sao + 1 con 1 sao");
 });
 

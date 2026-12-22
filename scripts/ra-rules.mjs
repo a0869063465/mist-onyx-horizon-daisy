@@ -83,17 +83,17 @@ test("Hiến đúng 4 quái: Ra nhận 50% chỉ số hiện tại, vật tế v
   assert.equal(next.players[0].orb, 5, "0 mana");
 });
 
-test("Máu Ra phải > 0; hiến thêm người chơi thì đủ (nửa thành công, nửa thành máu)", () => {
+test("Máu Ra phải > 0; hiến người chơi (tính 2) thì đủ (nửa thành công, nửa thành máu)", () => {
   const weak = [0, 1, 2, 3].map((i) => feeder(`f${i}`, i, { hp: 1, maxHp: 1 }));
   const fail = D.summonRa(board({ mine: weak }), 0, 0, feed4);
   assert.equal(ra(fail), null, "4 máu → +2 → máu 0");
-  const ok = D.summonRa(board({ mine: weak }), 0, 0, [...feed4, "face"]);
+  const ok = D.summonRa(board({ mine: weak }), 0, 0, ["f0", "f1", "face"]);
   const r = ra(ok);
   assert.ok(r, ok.live);
   assert.equal(ok.players[0].hp, 1, "người chơi chừa 1 máu");
-  // 19 máu hiến → +10 công, +10 máu.
-  assert.equal(r.atk, 2 + 4 + 10);
-  assert.equal(r.hp, -2 + 2 + 10);
+  // 2 quái 2 công 1 máu: +2 công, +1 máu; 19 máu hiến → +10 công, +10 máu.
+  assert.equal(r.atk, 2 + 2 + 10);
+  assert.equal(r.hp, -2 + 1 + 10);
 });
 
 test("Hiến tế tăng cường: dùng nhiều lần, không tính hành động", () => {

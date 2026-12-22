@@ -6058,24 +6058,26 @@ export function vowCap(id: string, level = 1): number {
   // Cự thần binh Obelisk (chủ game 15/12): cần 4 quái hiến tế.
   if (id === OBELISK) return OBELISK_OFFER;
   const stars = cardStars(id, level);
-  // Bảng hiến tế mới (chủ game 15/12): 2–4 sao hiến 1, 5–6 hiến 2, 7 hiến 3, 8 hiến 4 (tối đa, không bắt buộc).
-  if (stars < 2) return 0;
-  return stars >= 8 ? 4 : stars >= 7 ? 3 : stars >= 5 ? 2 : 1;
+  // Bảng hiến tế (chủ game 22/12, thay bảng 15/12): 3 sao hiến 1, 4–5 sao hiến 2, 6–7 sao hiến 3, 8 sao hiến 4 (điểm tối đa,
+  // không bắt buộc). 1–2 sao không hiến: chủ game không nêu, Claude tự chọn, CHỜ duyệt.
+  if (stars < 3) return 0;
+  return stars >= 8 ? 4 : stars >= 6 ? 3 : stars >= 4 ? 2 : 1;
 }
 
 /**
  * Số quái BẮT BUỘC hiến (chủ game 15/12): lá Ảo thần phải hiến đủ mức tối đa và không triệu hồi thường được; lá khác 0.
- * Từ 22/12 là số ĐIỂM vật tế phải đủ (`offerFits`), không phải số con.
+ * Từ 22/12 là số ĐIỂM vật tế phải đủ (`offerFits`), không phải số con; `vowCap` cũng là mức điểm thưởng tối đa.
  */
 export function vowNeed(id: string, level = 1): number {
   return godCard(id) ? vowCap(id, level) : 0;
 }
 
 /**
- * Điểm hiến tế (chủ game 22/12): CHỈ dùng khi hiến tế để TRIỆU HỒI lá Ảo thần (cần 4; các hiến tế khác như skill Obelisk,
- * Nghi thức... đếm theo con). Cộng điểm theo sao của từng vật tế, đủ khi tổng >= N,
- * KHÔNG làm tròn (cần 4 mà được 3,5 là chưa đủ). 1–2 sao 1 điểm, 3 sao 1,5, 4–5 sao 2, 6 sao 2,5, 7–8 sao 3; quái token
- * (không sao) 0 điểm và không chọn được. Phần thưởng tính theo số quái đã hiến (`vowReward`, `raGain`) vẫn đếm theo con.
+ * Điểm hiến tế (chủ game 22/12): dùng cho MỌI hiến tế lúc TRIỆU HỒI quái ra sân (lá Ảo thần cần 4, quái thường hiến lấy chỉ
+ * số, quái hiến tế bắt buộc thêm sau này). Skill hiến tế sau khi quái đã trên sân (skill Obelisk, Nghi thức, Hiến tế tăng
+ * cường, Gọi bầy...) đếm theo CON. 1–2 sao 1 điểm, 3 sao 1,5, 4–5 sao 2, 6 sao 2,5, 7–8 sao 3; quái token (không sao) 0 điểm
+ * và không chọn được. Xét ĐỦ thì không làm tròn (cần 4 mà được 3,5 là chưa đủ); chỉ được dư tới 0,5 điểm (`OFFER_SLACK`)
+ * vì quái 3 sao tính 1,5 nên có lúc không khớp đúng số. Phần dư không được thêm chỉ số (`offerLevel`).
  */
 export function offerPoint(stars: number): number {
   if (stars < 1) return 0;
@@ -6084,6 +6086,9 @@ export function offerPoint(stars: number): number {
   if (stars < 6) return 2;
   return stars < 7 ? 2.5 : 3;
 }
+
+/** Điểm được dư tối đa so với số quy định của lá (chủ game 22/12): cần 4 thì tổng 4 hoặc 4,5. */
+export const OFFER_SLACK = 0.5;
 
 /** Người chơi làm vật tế lúc TRIỆU HỒI Ra (chủ game 22/12) được tính như 2 điểm. */
 export const FACE_POINT = 2;
@@ -6101,30 +6106,31 @@ export function offerTotal(state: Duel, side: Side, tokens: readonly string[]): 
   return [...new Set(tokens)].reduce((sum, token) => sum + offerValue(state, side, token), 0);
 }
 
-/**
- * Quái thừa trong `tokens`: bỏ nó ra mà các quái còn lại vẫn đủ `need` điểm. Người chơi (`FACE_FEED`) là phần hiến thêm tuỳ
- * chọn của Ra nên không tính khi xét thừa (4 quái 1 sao + người chơi vẫn hợp lệ).
- */
-export function offerSpare(state: Duel, side: Side, tokens: readonly string[], need: number): string[] {
-  const mons = [...new Set(tokens)].filter((token) => token !== FACE_FEED);
-  const sum = offerTotal(state, side, mons);
-  return mons.filter((token) => sum - offerValue(state, side, token) >= need);
-}
-
-/** Tập vật tế hợp lệ để triệu hồi lá cần `need` quái thú: đủ điểm và không có quái thừa. */
+/** Tập vật tế hợp lệ để triệu hồi lá cần `need` điểm: `need` <= tổng <= `need` + 0,5 (tính cả người chơi của Ra). */
 export function offerFits(state: Duel, side: Side, tokens: readonly string[], need: number): boolean {
-  return offerTotal(state, side, tokens) >= need && offerSpare(state, side, tokens, need).length === 0;
+  const sum = offerTotal(state, side, tokens);
+  return sum >= need && sum <= need + OFFER_SLACK;
 }
 
-/** Còn chọn thêm được `token` vào `picks` không (cho bảng chọn): chưa chọn, có điểm, và thêm vào không làm quái nào thành thừa. */
+/**
+ * Còn chọn thêm được `token` vào `picks` không (cho bảng chọn): chưa chọn, có điểm, thêm vào không vượt mức `need` + 0,5.
+ * `need` là số lá Ảo thần cần, hoặc số tối đa của quái thường (`vowCap`).
+ */
 export function offerCanAdd(state: Duel, side: Side, picks: readonly string[], token: string, need: number): boolean {
-  if (picks.includes(token) || offerValue(state, side, token) <= 0) return false;
-  return token === FACE_FEED || offerSpare(state, side, [...picks, token], need).length === 0;
+  return !picks.includes(token) && offerValue(state, side, token) > 0 && offerTotal(state, side, [...picks, token]) <= need + OFFER_SLACK;
 }
 
-/** Mọi tập vật tế hợp lệ lấy từ `tokens` (máy và giao diện dùng để biết có hiến đủ không, gợi ý sẵn một tập). */
+/**
+ * Mức thưởng khi triệu hồi bằng Hiến tế (đưa vào `vowReward`): tổng điểm làm tròn như mọi buff (1,5 → 2; 2,5 → 3), làm tròn
+ * MỘT lần trên tổng, rồi kẹp ở mức tối đa `cap` của lá (`vowCap`), phần dư 0,5 không được thêm.
+ */
+export function offerLevel(state: Duel, side: Side, tokens: readonly string[], cap: number): number {
+  return Math.min(cap, Math.floor(offerTotal(state, side, tokens) + 0.5));
+}
+
+/** Mọi tập vật tế hợp lệ (`offerFits`) lấy từ `tokens`; rỗng là không hiến được. */
 export function offerSets(state: Duel, side: Side, tokens: readonly string[], need: number): string[][] {
-  const all = [...new Set(tokens)];
+  const all = [...new Set(tokens)].filter((token) => offerValue(state, side, token) > 0);
   const out: string[][] = [];
   for (let mask = 1; mask < 1 << all.length; mask += 1) {
     const set = all.filter((_, at) => mask & (1 << at));
@@ -6140,11 +6146,15 @@ export function vowOffers(state: Duel, side: Side, cardId: string): string[] {
   return player.field.flatMap((mon) => (mon && mon.hp > 0 && mon.abroad === undefined && !mindBarred(mon) && !isToken(mon) ? [mon.uid] : []));
 }
 
+function offerOver(state: Duel, side: Side, tokens: readonly string[], need: number): string {
+  return `Hiến tế quá số quy định: cần ${need}, đang chọn ${String(offerTotal(state, side, tokens)).replace(".", ",")}.`;
+}
+
 /** Lý do tập vật tế chưa hợp lệ để triệu hồi lá `name` cần `need` quái thú (null = hợp lệ). */
 function offerFault(state: Duel, side: Side, tokens: readonly string[], need: number, name: string): string | null {
   const have = offerTotal(state, side, tokens);
   if (have < need) return `${name} cần hiến tế đủ ${need} quái thú${tokens.length ? `, mới được ${String(have).replace(".", ",")}` : ""}.`;
-  return offerSpare(state, side, tokens, need).length ? "Đã đủ vật tế, hãy bỏ bớt quái thú thừa." : null;
+  return offerFits(state, side, tokens, need) ? null : offerOver(state, side, tokens, need);
 }
 
 /** Sao cần để triệu hồi lá `stars` sao (chủ game 15/12): sao tối đa của người chơi là 7, ở mức đó gọi được cả lá 7 và 8 sao. */
@@ -6153,7 +6163,7 @@ export function starNeed(stars: number): number {
 }
 
 /**
- * Thưởng hiến tế theo hàng (chủ game 15/12), cộng dồn theo mức (hiến 3 có cả mức 1, 2, 3); hiến 4 nhân đôi mọi thứ mức 1–3.
+ * Thưởng hiến tế theo hàng (chủ game 15/12; mức `count` tính theo điểm sao từ 22/12, `offerLevel`), cộng dồn theo mức (hiến 3 có cả mức 1, 2, 3); hiến 4 nhân đôi mọi thứ mức 1–3.
  * Hàng trước: 1 = +2 máu; 2 = +1 công, +1 sát thương skill; 3 = +1 phòng ngự (thủ và thủ phép), tự hồi 1 máu cuối lượt.
  * Hàng sau: 1 = +1 công, +1 sát thương skill; 2 = +2 máu; 3 = +1 công, +1 sát thương skill, xuyên chặn.
  */
@@ -6339,6 +6349,7 @@ function summonRaCore(state: Duel, reserveIndex: number, slot: Slot, tokens: str
   if (occupant && !mons.includes(occupant.uid)) return note(state, "Ô này đã có quái.");
   if (!occupant && (player.locked?.[slot] ?? 0) > 0) return note(state, "Ô này đang ngập, chưa dùng được");
   if (!occupant && boxShut(state, side, slot)) return note(state, "Ô này bị khoá tới hết vòng.");
+  // Tổng tối đa 4,5 điểm mà mỗi vật tế ít nhất 1 điểm, nên không có con nào nằm ngoài mức 4: mọi vật tế đều cộng chỉ số.
   const gain = raGain(state, side, unique);
   const born = raLift(place(state, side, RA, held), gain);
   if (born.hp <= 0) return note(state, `Máu của ${card.name} phải lớn hơn 0: hãy chọn vật tế khác hoặc hiến thêm người chơi.`);
@@ -6515,10 +6526,10 @@ function summonVowCore(state: Duel, reserveIndex: number, slot: Slot, picks: str
   if (!unique.every((uid) => legal.has(uid))) return note(state, "Quái token không hiến tế được.");
   const must = vowNeed(cardId, held.saved?.level ?? 1);
   if (must > 0) {
-    // Lá Ảo thần (chủ game 22/12): đủ điểm theo sao, không hiến thừa.
+    // Lá Ảo thần (chủ game 22/12): đủ điểm theo sao.
     const fault = offerFault(state, side, unique, must, card.name);
     if (fault) return note(state, fault);
-  } else if (unique.length > cap) return note(state, `Tối đa ${cap} quái.`);
+  } else if (offerTotal(state, side, unique) > cap + OFFER_SLACK) return note(state, offerOver(state, side, unique, cap));
   const full = player.field.every((mon) => mon);
   if (full && unique.length === 0) return note(state, "Sân đầy, hãy hiến ít nhất 1 quái.");
   const witch = cardId === "phu-thuy-thoi-gian";
@@ -6561,8 +6572,8 @@ function summonVowCore(state: Duel, reserveIndex: number, slot: Slot, picks: str
   born = rise.mon;
   if (cardId === "kazura" && !held.saved) born = { ...born, dim: true };
   if (cardId === DEMON) born = pactBorn(born, player);
-  // Thưởng đếm theo CON, không theo điểm (chủ game 22/12). Obelisk: 4 quái hiến là điều kiện triệu hồi, không nhận thưởng hiến tế (G1).
-  const count = unique.length;
+  // Thưởng theo điểm sao, tối đa mức của lá (chủ game 22/12). Obelisk: 4 quái hiến là điều kiện triệu hồi, không nhận thưởng hiến tế (G1).
+  const count = offerLevel(state, side, unique, cap);
   const gift = cardId === OBELISK ? { hp: 0, atk: 0, skill: 0, guard: 0, mend: 0, pierce: false } : vowReward(count, backSlot(land));
   const { hp, atk, skill } = gift;
   const def = gift.guard;

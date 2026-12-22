@@ -1,5 +1,5 @@
 // Thân rồng bầu trời Osiris + bảng hiến tế mới (chủ game 15/12).
-// Bảng hiến: 2–4 sao 1, 5–6 sao 2, 7 sao 3, 8 sao 4 (tối đa); lá Ảo thần bắt buộc hiến đủ, không triệu hồi thường.
+// Bảng hiến (22/12): 3 sao 1, 4–5 sao 2, 6–7 sao 3, 8 sao 4 (tối đa); lá Ảo thần bắt buộc hiến đủ, không triệu hồi thường.
 // Thưởng theo hàng, cộng dồn theo mức, hiến 4 nhân đôi. Osiris: công = máu = X = 2 × (số lá trên tay + 1), đổi liên tục.
 // Chạy từ thư mục repo: node scripts/osiris-rules.mjs
 import { createRequire } from "node:module";
@@ -68,8 +68,8 @@ function test(name, fn) {
 }
 const byStars = (n) => C.MONSTERS.find((c) => c.stars === n && !D0.godCard(c.id))?.id;
 
-test("Bảng hiến tối đa: 1 sao 0, 2–4 sao 1, 5–6 sao 2, 7 sao 3, 8 sao 4", () => {
-  const want = { 1: 0, 2: 1, 3: 1, 4: 1, 5: 2, 6: 2, 7: 3 };
+test("Bảng hiến tối đa (22/12): 1–2 sao 0, 3 sao 1, 4–5 sao 2, 6–7 sao 3, 8 sao 4", () => {
+  const want = { 1: 0, 2: 0, 3: 1, 4: 2, 5: 2, 6: 3, 7: 3 };
   for (const [n, cap] of Object.entries(want)) {
     const id = byStars(Number(n));
     if (id) assert.equal(D0.vowCap(id), cap, `${n} sao (${id})`);
