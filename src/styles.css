@@ -16954,3 +16954,106 @@ b.ink-god-osiris { color: #ff3b3b; }
 /* Đòn đánh phép hồng tím cho cả mức 1, 2 (`.act-note`) và nhãn mức 3 (`ink-t-mag`). */
 :is(.act-note, .msheet-brief, .hp-desc, .op-sub) b:is(.ink-mag, .ink-t-mag) { color: #ee5bff; }
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-mag { color: #ee5bff; }
+
+/* ===== Nút mắt thông báo + bảng thông báo trên cao (chủ game 22/12) =====
+   Mắt vàng luôn bật cạnh nút X. Bấm thì 3 chấm thông báo mới nhất bo quanh mắt (7, 8, 9 giờ; mới nhất ở 7 giờ) và bảng
+   hiện trên cao cùng khung bảng hỏi. Không thao tác 2 giây thì mắt nheo dần 6 giây rồi bảng và chấm tắt. */
+.stage .actions.is-spread > .eye-note {
+  position: absolute;
+  width: calc(var(--medal) * 1.2);
+  height: var(--medal);
+  margin: calc(var(--medal) / -2) 0 0 calc(var(--medal) * -0.6);
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: visible;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.stage .actions.is-spread > .eye-note:active { transform: scale(0.93); }
+.stage .actions.is-spread > .eye-note.is-open .act-new {
+  filter: drop-shadow(0 0 0.35rem rgba(255, 214, 120, 0.95)) drop-shadow(0 3px 3px rgb(0 0 0 / 0.55));
+}
+.stage .actions.is-spread > .eye-note.is-squint .act-new { animation: eye-squint 6s linear forwards; }
+@keyframes eye-squint {
+  0% { transform: translate(-50%, -50%) scaleY(1); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scaleY(0.1); opacity: 0.7; }
+}
+.eye-dots {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+.eye-dot {
+  position: absolute;
+  display: block;
+  width: calc(var(--medal) * 0.36);
+  height: calc(var(--medal) * 0.36);
+  margin: calc(var(--medal) * -0.18) 0 0 calc(var(--medal) * -0.18);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 28%, #fff 0 9%, rgb(255 255 255 / 0.55) 15%, transparent 36%),
+    radial-gradient(circle at 50% 115%, rgb(0 0 0 / 0.55), transparent 62%),
+    currentColor;
+  box-shadow:
+    0 0 0 1px #2a1a08,
+    0 0 0 2px #d9a441,
+    0 0 0 3px rgb(0 0 0 / 0.55),
+    0 0 6px color-mix(in srgb, currentColor 55%, transparent);
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 140ms ease-out;
+  animation: eye-dot-in 0.26s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+.eye-dot.is-on {
+  transform: scale(1.22);
+  box-shadow:
+    0 0 0 1px #2a1a08,
+    0 0 0 2px #fff2c2,
+    0 0 0 3px rgb(0 0 0 / 0.5),
+    0 0 10px currentColor,
+    0 0 18px currentColor;
+}
+@keyframes eye-dot-in { from { opacity: 0; scale: 0.2; } to { opacity: 1; scale: 1; } }
+/* Bảng thông báo: cùng khung bảng hỏi, ở đầu màn, nằm trên các bảng hỏi / chọn mục tiêu. */
+.act-note.is-notice {
+  position: fixed;
+  z-index: 100;
+  left: 50%;
+  top: calc(env(safe-area-inset-top, 0px) + 0.45rem + var(--stack, 0px));
+  translate: -50% 0;
+  max-height: 34vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  touch-action: pan-y;
+  pointer-events: auto;
+  scrollbar-width: thin;
+  animation: an-drop 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.act-note.is-notice .an-lines { margin-top: 0; border-top: 0; padding-top: 0.1rem; }
+.act-note.is-notice .an-lines p { margin: 0; }
+.act-note.is-notice .an-lines p::before { display: none; }
+.act-note.is-notice .an-lines p { padding-left: 0.3rem; }
+/* Quái dung hợp đỏ như bảng chữ lá mức 3 (bảng thông báo cũ có, khung mới chưa có). */
+.act-note b.ink-fuse {
+  color: #ff2d2d;
+  background-image: linear-gradient(to bottom, #ee5bff 0 50%, #ff2d2d 50% 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  .act-note.is-notice, .eye-dot { animation: none; }
+  .stage .actions.is-spread > .eye-note.is-squint .act-new { animation-duration: 6s; }
+}

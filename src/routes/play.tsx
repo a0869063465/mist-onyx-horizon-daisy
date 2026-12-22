@@ -72,7 +72,7 @@ import { GraveFlightCard, graveBound, type GraveFly, type GraveRect } from "@/co
 import { CardDust } from "@/components/game/card-dust";
 import { CardShow } from "@/components/game/card-show";
 import { pickFly, PICK_FLY_MS } from "@/components/game/pick-panel";
-import { AskBoard, ConfirmNote, FoeNote, type NoteHead } from "@/components/game/act-notes";
+import { AskBoard, ConfirmNote, FoeNote, NoticeBoard, type NoteHead } from "@/components/game/act-notes";
 import { confirmOn, setConfirmOn } from "@/lib/confirm-ask";
 import { gateIntroNeeded, markGateIntro } from "@/lib/gate-intro";
 import { CastShow } from "@/components/game/cast-show";
@@ -761,7 +761,11 @@ const TRAIL_INK = {
 type TrailInk = keyof typeof TRAIL_INK;
 type TrailMark = { id: number; text: string; ink: TrailInk; clock: number };
 
-const TRAIL_SLOTS = 5;
+/** Nút mắt thông báo (chủ game 22/12): chỉ 3 chấm mới nhất xếp quanh mắt theo hướng 7, 8, 9 giờ (mới nhất ở 7 giờ). */
+const EYE_DOT_HOURS = [7, 8, 9] as const;
+/** Mắt mở rồi mà người chơi không thao tác 2 giây thì mắt bắt đầu nheo; nheo 6 giây nữa (tổng 8 giây) thì bảng và chấm tắt. */
+const NOTICE_IDLE_MS = 2000;
+const NOTICE_CLOSE_MS = 8000;
 const SKILL_NAMES = [...new Set(Object.values(MONSTER_CHIPS).flatMap((chips) => chips.map((chip) => chip.label)))].sort((a, b) => b.length - a.length);
 const SPELL_NAMES = [...SPELLS].map((card) => card.name).sort((a, b) => b.length - a.length);
 
@@ -823,18 +827,18 @@ function noticeInk(text: string): TrailInk {
   return "sys";
 }
 
-function NoticeText({ text }: { text: string }) {
+function NoticeText({ text, roles = false }: { text: string; roles?: boolean }) {
   const lines = text.split("\n");
   const listed = lines.length > 1 && lines.slice(1).some((line) => line.startsWith("- "));
-  if (!listed) return <Painted text={text} />;
+  if (!listed) return <Painted text={text} roles={roles} />;
   return (
     <>
       <span className="banner-title">
-        <Painted text={lines[0] ?? ""} />
+        <Painted text={lines[0] ?? ""} roles={roles} />
       </span>
       {lines.slice(1).filter((line) => line.trim()).map((line, index) => (
         <span key={index} className="banner-line">
-          <Painted text={line} />
+          <Painted text={line} roles={roles} />
         </span>
       ))}
     </>
@@ -3040,8 +3044,7 @@ function PlayPage() {
   useLayoutEffect(() => {
     if (handStrip.current) fadeEdges(handStrip.current);
   });
-  const noticeRef = useRef<HTMLParagraphElement | null>(null);
-  const noticePan = useRef<{ id: number; y: number; top: number } | null>(null);
+  const noticeRef = useRef<HTMLDivElement | null>(null);
   const laserTimers = useRef<number[]>([]);
   const skillPan = useRef<{ id: number; y: number; top: number } | null>(null);
   const suppressClick = useRef(false);
@@ -3192,7 +3195,14 @@ function PlayPage() {
   const turnClock = useRef(1);
   const windupText = useRef<string | null>(null);
   const [trailDots, setTrailDots] = useState<TrailMark[]>([]);
+  /** Chấm thông báo đã chọn tay; null = đang theo chấm mới nhất. */
   const [pinnedId, setPinnedId] = useState<number | null>(null);
+  /** Nút mắt thông báo đang mở (hiện 3 chấm + bảng thông báo trên cao), và đã sang giai đoạn mắt nheo chưa. */
+  const [noticeOpen, setNoticeOpen] = useState(false);
+  const [noticeSquint, setNoticeSquint] = useState(false);
+  const noticeTouch = useRef(0);
+  /** Bảng báo việc đối thủ (FoeNote) đang ở đầu màn thì bảng thông báo nằm ngay dưới nó (px). */
+  const [noticeDrop, setNoticeDrop] = useState(0);
   const [net, setNet] = useState<{ code: string; seat: NetSeat } | null>(null);
   // Kiếm sĩ lửa thiêng hỏi đánh thêm (Truy cùng diệt tận / Đòn cuối): bảng hướng dẫn một lần khi câu hỏi mở, rồi chọn thẳng trên sân.
   const swordAsking = duel && duel.step === "main" && !duel.winner ? duel.echo ?? duel.last ?? null : null;
@@ -3337,32 +3347,62 @@ function PlayPage() {
 
   useEffect(() => {
     const box = noticeRef.current;
-    if (!box || pinnedId !== null) return;
-    box.scrollTop = 0;
-  }, [toast, duel?.turn, pinnedId]);
-
-  useEffect(() => {
-    const box = noticeRef.current;
     if (box) box.scrollTop = 0;
-  }, [pinnedId]);
+  }, [pinnedId, noticeOpen, trailDots]);
 
   useEffect(() => {
     if (pinnedId === null) return;
     if (!trailDots.some((dot) => dot.id === pinnedId)) setPinnedId(null);
   }, [pinnedId, trailDots]);
 
+  // Mắt thông báo tự tắt (chủ game 22/12): chỉ đếm khi người chơi DỪNG thao tác 2 giây (mắt bắt đầu nheo), nheo 6 giây nữa
+  // thì bảng và chấm tạm mất, mắt về trạng thái mở sẵn. Mọi lần bấm, chạm, kéo, cuộn đều đặt lại bộ đếm.
   useEffect(() => {
-    if (pinnedId === null) return;
-    const down = (event: PointerEvent) => {
-      const target = event.target;
-      if (!(target instanceof Node)) return;
-      if (noticeRef.current?.contains(target)) return;
-      if (target instanceof Element && target.closest(".trail-dot, .notice-trail")) return;
-      setPinnedId(null);
+    if (!noticeOpen) {
+      setNoticeSquint(false);
+      return;
+    }
+    noticeTouch.current = Date.now();
+    const touch = () => {
+      noticeTouch.current = Date.now();
+      setNoticeSquint(false);
     };
-    document.addEventListener("pointerdown", down);
-    return () => document.removeEventListener("pointerdown", down);
-  }, [pinnedId]);
+    const drag = (event: PointerEvent) => {
+      if (event.buttons > 0) touch();
+    };
+    document.addEventListener("pointerdown", touch, true);
+    document.addEventListener("pointermove", drag, true);
+    document.addEventListener("scroll", touch, true);
+    document.addEventListener("wheel", touch, { capture: true, passive: true });
+    const timer = window.setInterval(() => {
+      const idle = Date.now() - noticeTouch.current;
+      if (idle >= NOTICE_CLOSE_MS) {
+        setNoticeOpen(false);
+        setPinnedId(null);
+        setNoticeSquint(false);
+      } else {
+        setNoticeSquint(idle >= NOTICE_IDLE_MS);
+      }
+    }, 120);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("pointerdown", touch, true);
+      document.removeEventListener("pointermove", drag, true);
+      document.removeEventListener("scroll", touch, true);
+      document.removeEventListener("wheel", touch, true);
+    };
+  }, [noticeOpen]);
+
+  // Bảng báo việc đối thủ đang ở đầu màn thì bảng thông báo nằm ngay dưới nó, không đè lên.
+  useLayoutEffect(() => {
+    if (!foeNote) {
+      setNoticeDrop(0);
+      return;
+    }
+    const el = document.querySelector<HTMLElement>(".act-note.is-foe");
+    if (!el) return;
+    setNoticeDrop(el.offsetHeight + 8);
+  }, [foeNote]);
 
   useEffect(() => {
     const ask = loadReplayAsk();
@@ -7128,11 +7168,8 @@ function PlayPage() {
     const first = (duel.players[side].mirror > 0 ? 1 : 0) + (duel.players[side].chaos ? 1 : 0) + gaiaWalls(side) + (duel.players[side].soulWall ? 1 : 0) + (duel.players[side].borrowWall ? 1 : 0) + (duel.players[side].wither != null ? 1 : 0) + (duel.players[side].soulMirror ? 1 : 0);
     return [{ key: 0, icons: [{ id: "dieu-long", count: total, fire: Boolean(held) }], x: spot.x - first * (spot.width + WALL_GAP), y: spot.y, w: spot.width, h: spot.height }];
   };
-  // Bàn cắt giữa sân thì không còn chỗ cho bảng thông báo: chỉ hiện khi bấm một chấm lịch sử (chủ game 28/10).
-  const compact = cut.to - cut.from > 1;
   // Nút OK: bên kia đã bỏ lượt thì lần bấm này kết thúc vòng (đồng hồ cát), chưa thì chỉ chuyển quyền (mũi tên).
   const closesRound = Boolean(duel.skipped?.[1 - viewer]);
-  const trailSlots = compact ? 3 : TRAIL_SLOTS;
   // Before the transition effect has run, a blow about to land still shows the HP it hits at its old value.
   const lastDuel = prevDuel.current;
   const landingNow = lastDuel && lastDuel !== duel ? attackLanding(lastDuel, duel, viewer, board.marks) : null;
@@ -7510,6 +7547,7 @@ function PlayPage() {
     windupText.current = null;
     setTrailDots([]);
     setPinnedId(null);
+    setNoticeOpen(false);
     holdNotice("");
     setAim(null);
     setInspect(null);
@@ -7540,6 +7578,7 @@ function PlayPage() {
     windupText.current = null;
     setTrailDots([]);
     setPinnedId(null);
+    setNoticeOpen(false);
     holdNotice("Ván test bắt đầu lại.");
     setAim(null);
     setInspect(null);
@@ -10828,10 +10867,9 @@ function PlayPage() {
         ...you.hand.map((id, index): RebirthCard => ({ pick: `s:${index}`, face: <CardFace spellId={id} hand gems={you.tolls?.[index] ? `${spellCard(id)?.gems ?? 0}+1` : undefined} /> })),
       ]
     : [];
-  const pinnedLine = pinnedId === null ? null : trailDots.find((dot) => dot.id === pinnedId)?.text ?? null;
   // While the icons show, a notice of one of them shows only when it is tapped; anything else is a prompt to the
   // player (a wrong move, a pick to make) and shows by itself for a few seconds (chủ game 23/10).
-  const lineText = pinnedLine ?? (toast && !chain.some((orb) => orb.notice === toast) ? toast : "");
+  const lineText = toast && !chain.some((orb) => orb.notice === toast) ? toast : "";
   const fuseHeld = fuseShow ? you.reserve[fuseShow.index] : undefined;
   const fusePartner = fuseShow ? you.field.find((mon) => mon?.uid === fuseShow.uid) ?? null : null;
   const fuseThird = fuseShow?.third ? you.field.find((mon) => mon?.uid === fuseShow.third) ?? null : null;
@@ -12150,85 +12188,19 @@ function PlayPage() {
             </div>
           );
         })}
-        {/* Chấm lịch sử và bảng thông báo ẩn hẳn trong trận (chủ game 01/11); Hướng dẫn và Thực chiến còn chỉ vào bảng nên giữ. */}
-        {board.trail.hidden || !(tutorial || trial) ? null : (
-          <div
-            className="notice-trail"
-            style={{
-              left: `${board.trail.x}%`,
-              top: `${board.trail.y}%`,
-              width: `${board.trail.w}%`,
-              height: `${board.trail.h}%`,
-              ["--dot" as string]: board.trail.dot / 1.6,
-            } as CSSProperties}
-          >
-            {Array.from({ length: trailSlots }, (_, slot) => {
-              const history = trailDots.slice(-trailSlots);
-              const dot = history[slot - (trailSlots - history.length)];
-              if (!dot) return <span key={`empty-${slot}`} className="trail-slot" />;
-              const prev = history[slot - (trailSlots - history.length) - 1];
+        {/* Bảng thông báo (chủ game 22/12): hiện trên cao khi bấm nút mắt (cạnh nút Huỷ), 3 chấm mới nhất bo quanh mắt. */}
+        {noticeOpen && !replay
+          ? (() => {
+              const dot = trailDots.find((one) => one.id === pinnedId) ?? trailDots[trailDots.length - 1] ?? null;
+              const bannerText = dot?.text ?? "";
+              const tone = dot && dot.ink !== "sys" ? TRAIL_INK[dot.ink] : "#62b8ff";
               return (
-                <span key={dot.id} className="trail-slot">
-                  {prev && prev.clock !== dot.clock ? <i className="trail-gap" /> : null}
-                  <button
-                    type="button"
-                    className={`trail-dot${pinnedId === dot.id ? " is-on" : ""}`}
-                    aria-label="Xem lại thông báo"
-                    style={{
-                      color: TRAIL_INK[dot.ink],
-                      boxShadow: `0 0 ${board.trail.glow}px ${board.trail.glow * 0.2}px ${TRAIL_INK[dot.ink]}`,
-                    }}
-                    onPointerDown={(event) => {
-                      event.stopPropagation();
-                      setPinnedId((current) => (current === dot.id ? null : dot.id));
-                    }}
-                  />
-                </span>
+                <NoticeBoard tone={tone} noteKey={String(dot?.id ?? "none")} top={noticeDrop} boardRef={noticeRef}>
+                  {bannerText ? <NoticeText text={veilNotice(spoken(bannerText, viewer), duel, viewer)} roles /> : duel.turn === viewer ? tr("Kéo lá lên ô. Bấm lá để xem kỹ năng.") : tr("Đợi đối thủ.")}
+                </NoticeBoard>
               );
-            })}
-          </div>
-        )}
-        {board.notice.hidden || pinnedId === null ? null : (
-          <p
-            className={`banner${lineOn ? " is-quiet" : ""}`}
-            ref={noticeRef}
-            style={{
-              left: `${board.notice.x}%`,
-              top: `${board.notice.y}%`,
-              width: `${board.notice.w}%`,
-              height: `${board.notice.h}%`,
-              right: "auto",
-              fontSize: `calc(${board.notice.font} * var(--cqmin))`,
-            }}
-            onPointerDown={(event) => {
-              const box = event.currentTarget;
-              if (box.scrollHeight <= box.clientHeight + 2) return;
-              noticePan.current = { id: event.pointerId, y: event.clientY, top: box.scrollTop };
-              box.setPointerCapture(event.pointerId);
-            }}
-            onPointerMove={(event) => {
-              const pan = noticePan.current;
-              if (!pan || pan.id !== event.pointerId) return;
-              event.currentTarget.scrollTop = pan.top - (event.clientY - pan.y);
-            }}
-            onPointerUp={() => {
-              noticePan.current = null;
-            }}
-            onPointerCancel={() => {
-              noticePan.current = null;
-            }}
-          >
-            <span className="banner-copy">
-              <span className="banner-body">
-                {(() => {
-                  const pinned = pinnedId === null ? null : trailDots.find((dot) => dot.id === pinnedId);
-                  const bannerText = pinned?.text ?? toast;
-                  return bannerText ? <NoticeText text={veilNotice(spoken(bannerText, viewer), duel, viewer)} /> : duel.turn === viewer ? tr("Kéo lá lên ô. Bấm lá để xem kỹ năng.") : tr("Đợi đối thủ.");
-                })()}
-              </span>
-            </span>
-          </p>
-        )}
+            })()
+          : null}
         {hint ? (
           <HintCard targets={hint.targets} onClose={() => setHint(null)}>
             {hint.body}
@@ -12278,8 +12250,8 @@ function PlayPage() {
             lookOf={iconLook}
             noteOf={iconNote}
             hint={responding && lineText ? <NoticeText text={veilNotice(spoken(lineText, viewer), duel, viewer)} /> : null}
-            hintKey={`${pinnedId ?? ""}:${lineText}`}
-            hintPinned={pinnedLine !== null}
+            hintKey={lineText}
+            hintPinned={false}
             cardOf={orbCard}
             onSheet={openIcon}
             onClosed={() => setChain((list) => (list.every((orb) => orb.done) ? [] : list))}
@@ -13960,10 +13932,67 @@ function PlayPage() {
               aria-label={tr("Huỷ hàng chờ")}
               disabled={!queue && !markId && !picking && !withdrawOn && !ghost}
               style={pinMedal(board.drawMon)}
-              onClick={() => (ghost ? cancelGhost() : swapAsk ? cancelQueue() : picking ? cancelPick() : queue ? cancelQueue() : withdrawOn ? withdrawMirror() : undefined)}
+              onClick={() => {
+                // Huỷ hàng chờ cũng tắt luôn việc xem thông báo (chủ game 22/12).
+                setNoticeOpen(false);
+                setPinnedId(null);
+                if (ghost) cancelGhost();
+                else if (swapAsk) cancelQueue();
+                else if (picking) cancelPick();
+                else if (queue) cancelQueue();
+                else if (withdrawOn) withdrawMirror();
+              }}
             >
               {queue || markId || picking || withdrawOn || ghost ? <OracleOrb kind="cancel" state="open" /> : <img className="act-new is-eye" src="/ui/act2/eye-red.webp?v=1" alt="" draggable={false} style={{ "--w": 8.25 } as CSSProperties} />}
             </button>
+          )}
+          {replay || board.drawSpell.hidden ? null : (
+            <>
+              {noticeOpen ? (
+                <div className="eye-dots" style={pinMedal(board.drawSpell)}>
+                  {EYE_DOT_HOURS.map((hour, slot) => {
+                    // Mới nhất ở 7 giờ, kế tiếp 8 giờ, cũ nhất 9 giờ.
+                    const dot = trailDots[trailDots.length - 1 - slot];
+                    if (!dot) return null;
+                    const angle = (hour * Math.PI) / 6;
+                    const on = (pinnedId ?? trailDots[trailDots.length - 1]?.id) === dot.id;
+                    return (
+                      <button
+                        key={dot.id}
+                        type="button"
+                        className={`eye-dot${on ? " is-on" : ""}`}
+                        aria-label={tr("Xem lại thông báo")}
+                        style={{
+                          color: TRAIL_INK[dot.ink],
+                          left: `calc(var(--medal) * ${(0.83 * Math.sin(angle)).toFixed(3)})`,
+                          top: `calc(var(--medal) * ${(-0.83 * Math.cos(angle)).toFixed(3)})`,
+                          animationDelay: `${slot * 45}ms`,
+                        }}
+                        onPointerDown={(event) => {
+                          event.stopPropagation();
+                          playUi("select");
+                          setPinnedId(slot === 0 ? null : dot.id);
+                        }}
+                      />
+                    );
+                  })}
+                </div>
+              ) : null}
+              <button
+                type="button"
+                className={`eye-note${noticeOpen ? " is-open" : ""}${noticeOpen && noticeSquint ? " is-squint" : ""}`}
+                aria-label={tr("Xem lại thông báo")}
+                style={pinMedal(board.drawSpell)}
+                onClick={() => {
+                  playUi("select");
+                  setPinnedId(null);
+                  setNoticeOpen((now) => !now);
+                }}
+                onContextMenu={(e) => e.preventDefault()}
+              >
+                <img className="act-new is-eye" src="/ui/act2/eye-gold.webp?v=1" alt="" draggable={false} style={{ "--w": 8.25 } as CSSProperties} />
+              </button>
+            </>
           )}
           {replay || !SHOW_PEEK_EYE || board.drawSpell.hidden ? null : (
             <button
