@@ -155,9 +155,12 @@ function paintRoles<T extends string>(parts: Array<{ text: string; ink?: T }>): 
   for (const m of whole.matchAll(/[^.!?;\n]+[.!?;\n]*/g)) spans.push({ from: m.index ?? 0, to: (m.index ?? 0) + m[0].length, side: sideOf(m[0]) });
   const sideAt = (at: number) => spans.find((span) => at >= span.from && at < span.to)?.side ?? null;
   let offset = 0;
+  let skip = 0;
   for (const part of parts) {
     const base = offset;
     offset += part.text.length;
+    const lead = part.ink ? 0 : skip;
+    skip = 0;
     if (part.ink) {
       // Cụm đối tượng có phe (SIDED_PHRASE) tô theo phe: địch đỏ, đồng minh xanh lá; "quái thú đồng minh" đứng một mình cũng xanh lá.
       if (part.ink === "mon" && /(?:địch|đối\s+phương|đối\s+thủ)(?:\s|$)/u.test(part.text) && /^(?:\d+\s+)?(?:quái|kẻ)/u.test(part.text)) {
@@ -169,6 +172,25 @@ function paintRoles<T extends string>(parts: Array<{ text: string; ink?: T }>): 
         continue;
       }
       // "tấn công" làm động từ là hành động, vàng (chủ game 22/12); "kẻ tấn công" là đối tượng phe địch; "đòn tấn công" (danh từ) vẫn đỏ ở cụm riêng.
+      // "quái thú tấn công" (kẻ đang tấn công) là đối tượng phe địch, tô trọn cụm đỏ `foe` (chủ game 22/12).
+      if (part.ink === "atk" && /^quái\s+thú\s+tấn\s+công$/iu.test(part.text)) {
+        out.push({ text: part.text, ink: "foe" });
+        continue;
+      }
+      // "không (thể/được) tấn công (được)" là khống chế, tím nhạt trọn cụm (chủ game 22/12).
+      if (part.ink === "atk" && /^tấn công$/iu.test(part.text)) {
+        const before = /không\s+(?:thể\s+|được\s+)?$/iu.exec(whole.slice(0, base));
+        const after = /^\s+được(?![\p{L}])/iu.exec(whole.slice(base + part.text.length));
+        const last = out.at(-1);
+        if (before && last && !last.ink && last.text.endsWith(before[0]) && (before || after)) {
+          const rest = last.text.slice(0, last.text.length - before[0].length);
+          if (rest) out[out.length - 1] = { text: rest };
+          else out.pop();
+          out.push({ text: `${before[0]}${part.text}${after?.[0] ?? ""}`, ink: "mute" });
+          skip = after?.[0].length ?? 0;
+          continue;
+        }
+      }
       if (part.ink === "atk" && /^tấn công(?:\s+siêu\s+tốc)?$/iu.test(part.text)) {
         const last = out.at(-1);
         const kin = last && !last.ink ? /^([\s\S]*?)(kẻ\s+)$/iu.exec(last.text) : null;
@@ -192,8 +214,8 @@ function paintRoles<T extends string>(parts: Array<{ text: string; ink?: T }>): 
       else out.push(part);
       continue;
     }
-    let at = base;
-    let rest = part.text;
+    let at = base + lead;
+    let rest = part.text.slice(lead);
     let plain = "";
     while (rest) {
       let best: { at: number; len: number; ink: RoleInk } | null = null;

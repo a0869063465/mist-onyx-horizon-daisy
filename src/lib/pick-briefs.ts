@@ -32,7 +32,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "suoi-nguon-sinh-menh": ["{act|Hồi} {sheet-hp|1 máu} và {act|tăng} {sheet-hp|2 máu tối đa} cho {ally|1 đồng minh}"],
   "guong-phong-ho": ["{act|Chặn} đòn giáp lá cà và {act|cướp} 1/2 chỉ số của {foe|quái thú đang tấn công}"],
   "ma-thuat-da-chieu": ["{act|Rút} 1 lá phù thủy yếu nhất trong bộ bài lên tay"], // Claude đề xuất 14/12, chờ duyệt
-  "ma-thuat-da-chieu-2": ["{act|Hiến tế} 1 quái thú để {act|huỷ} đòn và {act|tiêu diệt} quái thú tấn công", "{act|Rút} phù thủy mạnh nhất trong bộ bài lên tay, giảm 1 sao"], // Claude đề xuất 14/12, chờ duyệt
+  "ma-thuat-da-chieu-2": ["{act|Hiến tế} 1 quái thú để {act|huỷ} đòn và {act|tiêu diệt} {foe|quái thú tấn công}", "{act|Rút} phù thủy mạnh nhất trong bộ bài lên tay, giảm 1 sao"], // Claude đề xuất 14/12, chờ duyệt
   "nha-ao-thuat-bong-toi": ["Khi triệu hồi chọn 2 lá phép hắc thuật lên tay, và mỗi lần bạn dùng phép thì khắc ấn chú lên kẻ địch mạnh nhất", "Quả cầu bóng tối gây 5 sát thương phép, người chơi chịu tương tự khi nó đánh quái", "Nghi thức hiến tế 2 quái nhỏ để đổi lấy Vùng hỗn mang"], // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
   "thay-doi-trai-tim": ["{act|Chọn} 1 quái thú đồng minh và 1 kẻ địch từ 2 sao trở xuống", "Cấp lại đầy đủ hành động cho cả hai đến hết lượt"], // Claude viết 19/12, tự duyệt
   "danh-cap-linh-hon": ["{act|Đánh cắp} linh hồn 1 {foe|kẻ địch}, {foe|quái gốc} bị giải giới và trói chân đến khi linh hồn chết"], // Claude viết 19/12, tự duyệt
@@ -148,7 +148,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "chien-binh-lan-khuat": ["{act|Ẩn mình} để {act|ám sát} {foe|kẻ địch}"],
   "ke-san-moi-tu-than": ["{act|Truy sát} 1 mục tiêu liên tục cho đến khi gục"],
   "sat-nhan-bat-giu": ["{mute|Khoá cứng} {foe|1 quái thú địch}"],
-  "kraken": ["{act|Tiêu diệt} {foe|quái thú} tấn công vật lý vào nó"],
+  "kraken": ["{act|Tiêu diệt} {foe|quái thú tấn công vật lý} vào nó"],
   "nang-va-gio": ["{act|Chặn} đòn khi bị nhắm và {act|thổi bay} mana của {foe|đối thủ}", "{act|Gây} sát thương chuẩn lên quái thú và người chơi 2 bên"],
   "vua-suong-mu": ["{act|Đổi} {ally|1 quái thú đồng minh} với 1 trong 2 lá cùng mức máu trong bộ bài, lá mới vào sân ở trạng thái úp"],
   "than-gio": ["{act|Thổi} {foe|1 quái thú hoặc 1 lá tường thành} về bộ bài đối thủ, đối thủ rút 1 lá"],

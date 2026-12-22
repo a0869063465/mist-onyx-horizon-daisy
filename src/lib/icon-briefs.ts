@@ -430,7 +430,7 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "soi-xich-dia-nguc":
         return [`Khống chế ${num(e, /trong\s*(\d+)\s*lượt/, 2)} lượt`, "Phòng ngự về 0"];
       case "thanh-guom-anh-sang":
-        return [`Quái đối phương không tấn công được ${num(e, /trong\s*(\d+)\s*lượt/, 5)} lượt`, "Quái ẩn mình hiện hình"];
+        return [`Quái đối phương {mute|không tấn công được} ${num(e, /trong\s*(\d+)\s*lượt/, 5)} lượt`, "Quái ẩn mình hiện hình"];
       case "sam-set-tan-the":
         return [`Gây ${duel.players[owner].stars} sát thương chuẩn lên tất cả quái địch`];
       case "mu-ma-phap":
