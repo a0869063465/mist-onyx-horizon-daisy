@@ -9,11 +9,12 @@
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
+import { bamOk } from "./bam-ok.mjs";
 
 const require = createRequire(`${process.cwd()}/package.json`);
 const { createServer } = await import(pathToFileURL(require.resolve("vite")).href);
 const server = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "error" });
-const D = await server.ssrLoadModule("/src/lib/duel.ts");
+const D = bamOk(await server.ssrLoadModule("/src/lib/duel.ts"));
 const C = await server.ssrLoadModule("/src/lib/catalog.ts");
 
 const PLAIN = "may-chem";
@@ -334,17 +335,22 @@ test("Kén ngài ra sân lại: tốn 1 mana, giữ số đếm, đếm +1 như 
   assert.equal(rounds(out, 4).players[0].field[0].level > 2, true);
 });
 
-test("Mana quái ngoài bộ: mọi lá có mana 1, trừ quái token", () => {
-  for (const c of C.FORMS) assert.equal(c.gems, C.isToken(c) ? 0 : 1, c.name);
+/** Quái ngoài bộ bậc 2 (chủ game 22/12): 2 mana; mọi lá ngoài bộ khác là bậc 1, 1 mana. */
+const TIER2 = ["khong-lo-thu-linh", "phu-thuy-bac-thay", "hoa-mang-xa-tu-than", "te-giac-chien-binh", "ngai-khong-lo", "ngai-nu-hoang", "ngai-hoan-my"];
+test("Mana quái ngoài bộ: bậc 1 là 1 mana, bậc 2 là 2 mana, quái token 0", () => {
+  for (const c of C.FORMS) assert.equal(c.gems, C.isToken(c) ? 0 : TIER2.includes(c.id) ? 2 : 1, c.name);
+  for (const id of TIER2) assert.equal(D.pileGems({ id }), 2, id);
+  // Tê giác nằm tay giữ id Tê giác bé con: tính theo dạng đang có.
+  assert.deepEqual([1, 2, 3].map((level) => D.pileGems(worn("te-giac-be-con", { level }))), [0, 1, 2]);
 });
 
-test("Quái ngoài bộ triệu hồi từ tay trả 1 mana, hết mana thì không ra được (cả Chị em Harpie, Tê giác đã tiến hoá)", () => {
-  for (const [id, extra] of [["ngai-khong-lo", {}], ["hoa-ac-ma", {}], ["soi-con", {}], [SIS, {}], ["te-giac-be-con", { level: 2 }], ["te-giac-be-con", { level: 3 }]]) {
-    const s = board([], [], { reserve: [worn(id, extra)] });
+test("Quái ngoài bộ triệu hồi từ tay trả đúng mana theo bậc, thiếu mana thì không ra được (cả Chị em Harpie, Tê giác đã tiến hoá)", () => {
+  for (const [id, extra, cost] of [["ngai-khong-lo", {}, 2], ["ngai-nu-hoang", {}, 2], ["ngai-hoan-my", {}, 2], ["hoa-mang-xa-tu-than", {}, 2], ["hoa-ac-ma", {}, 1], ["soi-con", {}, 1], ["ken-ngai", {}, 1], [SIS, {}, 1], ["te-giac-be-con", { level: 2 }, 1], ["te-giac-be-con", { level: 3 }, 2]]) {
+    const s = board([], [], { reserve: [worn(id, extra)], stars: 8 });
     const ok = D.summon(s, 0, 0);
     assert.ok(live(ok)[0].length > 0, id + said(ok));
-    assert.equal(ok.players[0].orb, 2, id);
-    const poor = D.summon({ ...s, players: s.players.map((p) => ({ ...p, orb: 0 })) }, 0, 0);
+    assert.equal(ok.players[0].orb, 3 - cost, id);
+    const poor = D.summon({ ...s, players: s.players.map((p) => ({ ...p, orb: cost - 1 })) }, 0, 0);
     assert.equal(live(poor)[0].length, 0, id);
     assert.equal(poor.players[0].reserve.length, 1);
   }

@@ -3,11 +3,12 @@
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
+import { bamOk } from "./bam-ok.mjs";
 
 const require = createRequire(`${process.cwd()}/package.json`);
 const { createServer } = await import(pathToFileURL(require.resolve("vite")).href);
 const server = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "error" });
-const D = await server.ssrLoadModule("/src/lib/duel.ts");
+const D = bamOk(await server.ssrLoadModule("/src/lib/duel.ts"));
 
 const DECK = { monsters: ["khong-lo-mot-mat", "may-chem", "rong-con", "khong-lo-mot-mat", "may-chem"], spells: ["hap-thu-ma-phap", "vong-xoay-bao-ho"] };
 const DUMMY = "khong-lo-mot-mat";

@@ -44,7 +44,7 @@ Kiểm tra việc chạy có nguy cơ phức tạp và tốn thời gian không.
 
 Người chơi chỉ dùng bản xuất bản. Đổi lá bài thì tắt game vào lại là có hiệu lực. Không nhắc Reset, triệu hồi lại, hay quái đang trên bàn giữ chỉ số cũ.
 
-Trong bản cập nhật, tên quái và tên skill phải ghi đủ đúng như trong game, dù người chơi có viết tắt. Tên đó phải khớp từng chữ để in màu: quái màu cam, phép và skill đúng màu của bảng thông báo.
+Trong bản cập nhật, tên quái và tên skill phải ghi đủ đúng như trong game, dù người chơi có viết tắt. Tên đó phải khớp từng chữ để in màu: quái màu xanh lam, phép và skill màu hồng, sát thương phép hồng tím, sát thương vật lý và công màu cam (bảng màu đồng bộ, chủ game chốt 22/12; chi tiết ở skill `chu-mo-ta`).
 
 Khách là người quyết định. Chưa rõ 100% thì hỏi trước khi làm. Không tự tách một câu trả lời thành hai luật. Không tự thêm cơ chế.
 

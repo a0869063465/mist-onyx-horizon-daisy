@@ -80,6 +80,7 @@ const sig = (s) =>
     s.round,
     s.pending,
     s.hold,
+    s.fast?.id ?? null,
     asks(s),
     ...asks(s).split(",").map((key) => (key ? s[key] : null)),
     ...s.players.flatMap((p) => [p.hp, p.orb, p.flask, p.stars, p.draws, p.summons, p.acted, p.hand, p.reserve.length, p.spent?.length ?? 0, p.monsterDeck.length, p.spellDeck.length, p.field]),
@@ -89,7 +90,7 @@ const moved = (a, b) => a !== b && sig(a) !== sig(b);
 /** Câu hỏi đang treo (tên trường) để ghi lý do KẸT. */
 function asks(s) {
   return Object.keys(s)
-    .filter((key) => /ask|Ask|upkeep|legs|gemCap|gemWarn|recall|swap|parley|reel|wheel/.test(key) && s[key] != null && !(Array.isArray(s[key]) && s[key].length === 0))
+    .filter((key) => /ask|Ask|upkeep|legs|gemCap|gemWarn|recall|swap|parley|reel|wheel|^fast$/.test(key) && s[key] != null && !(Array.isArray(s[key]) && s[key].length === 0))
     .join(",");
 }
 
@@ -98,7 +99,8 @@ function playerStep(s) {
   const tries = [];
   if (s.trimAsk?.[0]?.side === 0) tries.push(() => D.answerTrim(s, null));
   if (s.tradeAsk && s.tradeAsk.picks[0] == null) tries.push(() => D.answerTrade(s, 0, null));
-  if (s.counterAsk) tries.push(() => D.skipCounter(s), () => D.pickCounter(s, "phys"));
+  // FUZZ_COUNTER=1: người giả luôn Trả đòn (thử nhịp chờ OK), bình thường thì bỏ trước.
+  if (s.counterAsk) tries.push(...(process.env.FUZZ_COUNTER ? [() => D.pickCounter(s, "phys"), () => D.skipCounter(s)] : [() => D.skipCounter(s), () => D.pickCounter(s, "phys")]));
   if (s.gemCap === 0) tries.push(() => D.answerGemCap(s, false));
   if (s.gemWarn === 0) tries.push(() => D.answerGemWarn(s));
   if (s.lurkAsk?.side === 0) tries.push(() => D.answerLurk(s, null));
@@ -153,6 +155,26 @@ function roll(s) {
   return null;
 }
 
+/**
+ * Nhịp chờ OK của hiệu ứng siêu tốc (chủ game 22/12): đang chờ thì máy đợi, không hành động nào làm trận đổi, bên bấm OK là
+ * người chơi (lượt máy thì máy tự bấm nên không có nhịp chờ); bấm OK thì nhịp đó phải hết.
+ */
+const fasts = new Map();
+function pressOk(s) {
+  const { kind, by, id } = s.fast;
+  const wrong = [];
+  if (by !== 0) wrong.push("bên bấm OK là máy");
+  if (JSON.stringify(JSON.parse(JSON.stringify(s.fast))) !== JSON.stringify(s.fast)) wrong.push("không chép JSON được");
+  if (B.brainChoose(s, THINK)) wrong.push("máy không đợi");
+  const others = { passResponse: () => D.passResponse(s), endTurn: () => D.endTurn(s), skipCounter: () => D.skipCounter(s), pickCounter: () => D.pickCounter(s, "phys"), draw: () => D.draw(s) };
+  for (const [name, go] of Object.entries(others)) if (moved(s, go())) wrong.push(`${name} chen vào được`);
+  const next = D.releaseFast(s);
+  if (next.fast?.id === id) wrong.push("bấm OK không chạy");
+  if (wrong.length) throw new Error(`nhịp chờ ${kind}: ${[...new Set(wrong)].join(", ")}`);
+  fasts.set(kind, (fasts.get(kind) ?? 0) + 1);
+  return next;
+}
+
 /** Thẻ đang được dùng trong nước đi của máy (để đếm lá mới). */
 function actCard(s, act) {
   const me = s.players[1];
@@ -187,6 +209,10 @@ for (let game = 0; game < GAMES; game += 1) {
       const rolled = roll(s);
       if (rolled) {
         s = rolled;
+        continue;
+      }
+      if (s.fast) {
+        s = pressOk(s);
         continue;
       }
       const act = B.brainChoose(s, THINK);
@@ -256,6 +282,7 @@ console.log(`Trận: ${GAMES}, hạt giống ${SEED}, máy nghĩ ${THINK} ms, ${
 console.log(`Máy thắng ${tally.win}, thua ${tally.lose}, hoà ${tally.draw}, hết giờ/đứng ${tally.timeout}, lỗi ${tally.crash}`);
 console.log(`KẸT: trận có kẹt ${tally.stuckGames}, lần kẹt của máy ${tally.stuckMachine}, lần kẹt bên người ${tally.stuckPlayer}`);
 if (trioAt.size || fixedDeck?.monsters.includes(TRIO[0])) console.log(`Combo nam châm (đủ 3 lá trên sân hoặc Valkyrion): ${trioAt.size}/${GAMES} trận, vòng ${[...trioAt.values()].join(",") || "-"}`);
+console.log("Nhịp chờ OK đã bấm:", [...fasts].map(([kind, n]) => `${kind} ${n}`).join(", ") || "-");
 console.log("Nút riêng máy đã bấm:", Object.entries(BUTTONS).map(([key, name]) => `${name} ${buttons.get(key) ?? 0}`).join(", "));
 console.log("Lá máy đã dùng:", (fixedDeck ? [...fixedDeck.monsters, ...fixedDeck.spells] : [...WATCH]).map((id) => `${C.monsterCard(id)?.name ?? C.spellCard(id)?.name ?? NAMES[id] ?? id} ${used.get(id) ?? 0}`).join(", "));
 const top = [...reasons.entries()].sort((a, b) => b[1] - a[1]).slice(0, 15);

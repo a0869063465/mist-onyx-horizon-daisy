@@ -5,6 +5,8 @@ import {
   aiStep,
   setRescueTaste,
   setMachineLook,
+  setFastOff,
+  releaseFast,
   assignBlock,
   assignCover,
   attackFace,
@@ -29,8 +31,10 @@ import {
   chaosSummon,
   CHAOS_MAGE,
   DARK_MAGE,
+  FLOW_MISS_HP,
   GAIA,
   offerVow,
+  vowBar,
   vowFeed,
   vowFeedPicks,
   vowFeedReady,
@@ -390,6 +394,7 @@ function moved(prev: Duel, next: Duel): boolean {
     next.gemCap !== prev.gemCap ||
     next.gemWarn !== prev.gemWarn ||
     next.preyAsk !== prev.preyAsk ||
+    next.fast !== prev.fast ||
     next.birdAsk !== prev.birdAsk ||
     next.rhinoAsk !== prev.rhinoAsk ||
     next.wileAsk !== prev.wileAsk ||
@@ -563,6 +568,10 @@ export function quiet(state: Duel, budget = 2): Duel {
   let s = state;
   for (let i = 0; i < 60; i += 1) {
     if (s.winner !== null) return s;
+    if (s.fast) {
+      s = releaseFast(s);
+      continue;
+    }
     if (s.reel) {
       const next = s.reel.phase === "wait" ? pullReel(s) : settleReel(s);
       if (!moved(s, next) && next.reel === s.reel) return s;
@@ -722,7 +731,7 @@ function skillMoves(state: Duel, mon: FieldMon, list: Move[]) {
       tryMove(list, state, ["skill", mon.uid, null, index, false, offers.slice(0, need).map((unit) => unit.uid).join(",")]);
     }
   }
-  if (id === "phu-thuy-thoi-gian" && me.orb >= 2) tryMove(list, state, ["skill", mon.uid, null, 2, true, null]);
+  if (id === "phu-thuy-thoi-gian" && me.orb >= 2 && me.hp > FLOW_MISS_HP) tryMove(list, state, ["skill", mon.uid, null, 2, true, null]);
   if (id === "rong-boc-trung") tryMove(list, state, ["stance", mon.uid]);
   if (id === "ken-ngai" && (mon.level ?? 0) >= 4 && (mon.level ?? 0) <= 5) selfs.push(1);
   if (id === "may-quay-thuong" && me.orb >= 1) aims.push(1);
@@ -899,7 +908,7 @@ function riteMoves(state: Duel, list: Move[]) {
         for (let j = i + 1; j < offers.length; j += 1) tryMove(list, state, ["rite", mon.uid, `${offers[i]},${offers[j]}`]);
       }
     }
-    if (mon.cardId === GAIA && !mon.dim && !(mon.path ?? 0)) tryMove(list, state, ["gaia", mon.uid]);
+    if (mon.cardId === GAIA && !mon.dim && !(mon.path ?? 0) && !vowBar(state, ME)) tryMove(list, state, ["gaia", mon.uid]);
   }
   // Hiến tế thêm (Vùng hỗn mang ở số 1 vừa chớp hồng): Nhà ảo thuật hỗn mang xuống sớm + Liên hoàn hắc thuật 0 mana.
   if (chaosEarlyReady(state, ME)) {
@@ -1219,15 +1228,19 @@ function pickAsk(state: Duel): Act | null {
 export function brainChoose(state: Duel, budgetMs = BUDGET_MS): Act | null {
   // Máy thử nước thì không chụp nước của máy (chỉ nước thật, chạy ở `runAct` sau đó, mới chụp).
   const was = setMachineLook(false);
+  // Thử nước thì hiệu ứng siêu tốc nổ ngay, để máy thấy kết quả; nước thật chạy ở `runAct` mới nằm chờ OK.
+  const wasFast = setFastOff(true);
   try {
     return chooseCore(state, budgetMs);
   } finally {
     setMachineLook(was);
+    setFastOff(wasFast);
   }
 }
 
 function chooseCore(state: Duel, budgetMs: number): Act | null {
-  if (state.mode !== "ai" || state.winner !== null || state.reel || state.wheel) return null;
+  // Hiệu ứng siêu tốc đang chờ người chơi bấm OK (`fast`): máy đợi.
+  if (state.mode !== "ai" || state.winner !== null || state.reel || state.wheel || state.fast) return null;
   const picked = pickAsk(state);
   if (picked) return picked;
   if (aiAnswerAsk(state)) return ["ask"];

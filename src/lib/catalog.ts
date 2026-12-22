@@ -39,7 +39,7 @@ export const MONSTERS: MonsterCard[] = [
     "name": "Phù thuỷ thời gian",
     "stars": 4,
     "gems": 1,
-    "skill": "__**Lão hoá**__. \nChọn 1 quái thú là đối thủ hoặc đồng minh.\nĐồng minh (1-3 sao) tăng 35% chỉ số. \nĐối thủ giảm 35% chỉ số,\n\n__**Cường hoá Lão Hoá.**__\nVòng quay thời gian sẽ mở ra\nNếu thành công. Cường hoá Láo hoá tiêu diệt ngay kẻ địch. \nĐồng minh đặc biệt thì tiến hoá.\n\n**__Dòng chảy thời gian__**. \nTốn 2 mana. Ảnh hưởng của ma pháp cường hoá của lão hoá lên tất cả các bài quân trên sân.",
+    "skill": "__**Lão hoá**__. \nChọn 1 quái thú là đối thủ hoặc đồng minh.\nĐồng minh (1-3 sao) tăng 35% chỉ số. \nĐối thủ giảm 35% chỉ số,\n\n__**Cường hoá Lão Hoá.**__\nVòng quay thời gian sẽ mở ra\nNếu thành công. Cường hoá Láo hoá tiêu diệt ngay kẻ địch. \nĐồng minh đặc biệt thì tiến hoá.\nLưu ý: Vòng xoay thất bại, ta sẽ tự hủy.\n\n**__Dòng chảy thời gian__**. \nTốn 2 mana. Ảnh hưởng của ma pháp cường hoá của lão hoá lên tất cả các bài quân trên sân.\nLưu ý: Vòng xoay thất bại, ta sẽ tự hủy, và người chơi mất 12 máu.",
     "atk": 1,
     "def": 1,
     "mdef": 2,
@@ -1250,7 +1250,7 @@ export const FORMS: MonsterCard[] = [
     "id": "khong-lo-thu-linh",
     "name": "Khổng lồ thủ lĩnh",
     "stars": 5,
-    "gems": 1,
+    "gems": 2,
     "skill": "**__Đập phá__**: \nTăng cho hắn 1 công vĩnh viễn sau mỗi đòn đánh thường. Đập phá hồi thêm 3 máu.",
     "atk": 4,
     "def": 1,
@@ -1277,7 +1277,7 @@ export const FORMS: MonsterCard[] = [
     "id": "hoa-mang-xa-tu-than",
     "name": "Hoa mãng xà tử thần",
     "stars": 5,
-    "gems": 1,
+    "gems": 2,
     "skill": "__**Hấp thụ**__\nHấp thụ 4 máu tối đa của 1 kẻ địch, hồi 2 máu và tăng 2 máu tối đa cho mình.\nLưu ý:\nTa không thể đánh thường.\nTa chuyển hóa toàn bộ công và sát thương thêm kỹ năng vào hấp thụ, lượng sát thương thêm này sẽ hồi máu cho ta.",
     "atk": 0,
     "def": 1,
@@ -1376,7 +1376,7 @@ export const FORMS: MonsterCard[] = [
     "id": "phu-thuy-bac-thay",
     "name": "Phù thuỷ bậc thầy",
     "stars": 5,
-    "gems": 1,
+    "gems": 2,
     "skill": "**__Cầu sấm__**: \nDùng 1 mana gây sát thương phép bằng 3 cộng với số sao hiện có, lên đối thủ hoặc lên 1 quái địch.\nSau mỗi lần Cầu sấm giết được mục tiêu, Cầu sấm tăng thêm 1 sát thương vĩnh viễn.",
     "atk": 1,
     "def": 1,
@@ -1509,7 +1509,7 @@ export const FORMS: MonsterCard[] = [
     "id": "ngai-khong-lo",
     "name": "Ngài Khổng lồ",
     "stars": 5,
-    "gems": 1,
+    "gems": 2,
     "skill": "__**Thổi độc:\n**__Tiêu hao 1 mana gây 4 sát thương phép lên tất cả quái thú kẻ địch. Quái sống sót dính độc chịu 1 sát thương chuẩn đầu mỗi lượt, kéo dài 3 lượt. ",
     "atk": 3,
     "def": 1,
@@ -1521,7 +1521,7 @@ export const FORMS: MonsterCard[] = [
     "id": "ngai-nu-hoang",
     "name": "Ngài Nữ hoàng",
     "stars": 7,
-    "gems": 1,
+    "gems": 2,
     "skill": "__**Thổi độc**__:\nTiêu hao 1 mana gây 5 sát thương phép lên tất cả quái thú kẻ địch. \n\nGây cho chúng độc trong 5 lượt, gây thêm 1 sát thương mỗi lượt, gấp đôi vào đầu lượt đối thủ.\n\nĐộc sẽ cộng dồn nếu thi triển kỹ năng nhiều lần",
     "atk": 4,
     "def": 2,
@@ -1533,7 +1533,7 @@ export const FORMS: MonsterCard[] = [
     "id": "ngai-hoan-my",
     "name": "Ngài tối thượng",
     "stars": 8,
-    "gems": 1,
+    "gems": 2,
     "skill": "__**Thổi độc**__: \nTiêu hao 1 mana gây 6 sát thương phép lên tất cả quái thú kẻ địch. \n\nGây cho chúng độc vĩnh viễn, gây thêm 1 sát thương mỗi lượt, gấp đôi vào đầu lượt đối thủ.\n\nĐộc sẽ cộng dồn nếu thi triển kỹ năng nhiều lần",
     "atk": 6,
     "def": 4,
@@ -1557,7 +1557,7 @@ export const FORMS: MonsterCard[] = [
     "id": "te-giac-chien-binh",
     "name": "Tê giác chiến binh",
     "stars": 4,
-    "gems": 1,
+    "gems": 2,
     "skill": "__**Xông trận**__\nRa đòn: hồi 1 máu và tăng 1 công trong 3 lượt.\nTiêu diệt 1 quái hoặc trước khi chịu đòn, tăng vĩnh viễn 1 máu",
     "atk": 4,
     "def": 2,
@@ -1807,7 +1807,7 @@ export const SPELLS: SpellCard[] = [
     "id": "huy-diet",
     "name": "Huỷ diệt",
     "gems": 2,
-    "effect": "Tiêu diệt 1 quái thú địch bất kỳ.",
+    "effect": "Tiêu diệt 1 quái thú địch bất kỳ và hoàn lại cho chủ nhân của nó 1 mana",
     "picture": "spell:huy-diet"
   },
   {
@@ -2147,7 +2147,19 @@ const GATE_SPELLS: SpellCard[] = [
     env: true,
     picture: "spell:cong-khong-gian-gx-01",
   },
+  // Cổng dung hợp (chủ game 21/12): lá môi trường ngoài bộ như GX-01, tự lên sân khi bộ bài là "Bộ bài dung hợp" (duel.ts
+  // `fusionDeck`), song song với GX-01 / lá môi trường khác (`Player.fuseGate`). Chữ = chữ chủ game.
+  {
+    id: "cong-dung-hop",
+    name: "Cổng dung hợp",
+    gems: 0,
+    effect: "Tự đưa lên sân, khi bộ bài của bạn là \"Bộ bài dung hợp\",\nMở cổng: mỗi khi bạn triệu hồi 1 quái thú dung hợp hoặc khi nó xuống mồ, bạn được rút 1 lá bài (nếu đó là quái dung hợp bậc 2 thì được rút 2 lá)\nLưu ý:\nBộ bài dung hợp, là bộ bài có ít nhất 5 quái thú hợp nhất trở lên.\nNếu bạn đã nhận 1 lá từ quái dung hợp bậc 1, thì chỉ nhận thêm 1 lá khi nâng lên bậc 2.\nMỗi loại quái thú hợp nhất chỉ tính 1 lần.",
+    env: true,
+    picture: "spell:cong-dung-hop",
+  },
 ];
+/** Cổng dung hợp (chủ game 21/12). */
+export const FUSE_GATE_CARD = "cong-dung-hop";
 
 /**
  * Chữ lá phép không in dòng tốc độ + số mana ("Phép chậm 0 mana", "Siêu tốc 1 mana"…): lá đã có màu viền và ô mana
@@ -2282,7 +2294,7 @@ export const MIN_MONSTERS = 0;
 export const MIN_SPELLS = 0;
 
 /**
- * Bản tối đa của một lá trong một bộ (chủ game 08/11): quái 1 sao 3 bản, quái 2 sao 2 bản, phép 0 mana 2 bản,
+ * Bản tối đa của một lá trong một bộ (chủ game 08/11): quái 1 sao 3 bản, quái 2 sao 2 bản, phép 0 mana 3 bản (đổi 21/12: 1 mana 2 bản, 2 mana trở lên 1 bản),
  * mọi lá khác 1 bản. Dạng ngoài bộ (tiến hoá, dung hợp) không bỏ vào bộ: 0. Lá môi trường vẫn chỉ 1 lá mỗi bộ.
  */
 export function copyCap(id: string): number {
@@ -2292,7 +2304,8 @@ export function copyCap(id: string): number {
   const spell = spellCard(id);
   if (!spell) return 0;
   if (spell.env) return 1;
-  return spell.gems === 0 ? 2 : 1;
+  // Chủ game 21/12: phép 0 mana tối đa 3 bản, 1 mana 2 bản, từ 2 mana trở lên 1 bản.
+  return spell.gems === 0 ? 3 : spell.gems === 1 ? 2 : 1;
 }
 
 export function deckLegal(monsterCount: number, spellCount: number): boolean {

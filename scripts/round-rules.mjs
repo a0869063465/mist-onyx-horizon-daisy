@@ -2,11 +2,12 @@
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
+import { bamOk } from "./bam-ok.mjs";
 
 const require = createRequire(`${process.cwd()}/package.json`);
 const { createServer } = await import(pathToFileURL(require.resolve("vite")).href);
 const server = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "error" });
-const D0 = await server.ssrLoadModule("/src/lib/duel.ts");
+const D0 = bamOk(await server.ssrLoadModule("/src/lib/duel.ts"));
 // Giải phóng ma lực lúc bấm chuyển lượt (chủ game 10/12) không phải đề tài của bài này: tự trả lời Không rồi chuyển lượt.
 const D = { ...D0, endTurn: (s) => { let n = D0.endTurn(s); for (let i = 0; i < 4 && n.gemEnd && n.gemCap === n.turn; i += 1) n = D0.endTurn(D0.answerGemCap(n, false)); return n; } };
 const C = await server.ssrLoadModule("/src/lib/catalog.ts");
@@ -1381,6 +1382,20 @@ test("Phản phép: quái có Đòn đánh phép đánh vào Sứa bị tiêu di
   const hit = D.passResponse(D.attackMonster(k, uid(k, 0, 0), uid(k, 1, 0)));
   assert.equal(at(hit, 0, 0), null, hit.live);
   assert.equal(at(hit, 1, 0)?.lurk, undefined, "lật thành quái thường");
+});
+
+test("Đập phá (21/12): 3 Khổng lồ đánh thường chủ động không tốn mana (vào quái và vào người)", () => {
+  for (const id of ["khong-lo-mot-mat", "khong-lo-mac-giap", "khong-lo-thu-linh"]) {
+    let s = board({ 0: [id, { hp: 9, maxHp: 9 }] }, { 0: ["may-chem", { hp: 20, maxHp: 20, atk: 0 }] });
+    s = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, orb: 2 } : p)) };
+    const hit = D.passResponse(D.attackMonster(s, uid(s, 0, 0), uid(s, 1, 0)));
+    assert.equal(hit.players[0].orb, 2, `${id} đánh quái: mana giữ nguyên`);
+    let f = board({ 0: [id, { hp: 9, maxHp: 9 }] }, {});
+    f = { ...f, players: f.players.map((p, i) => (i === 0 ? { ...p, orb: 0 } : p)) };
+    const face = D.passResponse(D.attackFace(f, uid(f, 0, 0)));
+    assert.ok(face.players[1].hp < f.players[1].hp, `${id} hết mana vẫn đánh được người: ${face.live}`);
+    assert.equal(face.players[0].orb, 0);
+  }
 });
 
 test("Khổng lồ thủ lĩnh: Đập phá +1 công và hồi 3 máu (không vượt máu tối đa); mặc giáp chỉ +1 công", () => {

@@ -4,7 +4,7 @@ Cách dùng: gặp cụm mới thì KHÔNG tra bảng; tìm vài vụ gần nh�
 
 | # | Cụm (ngữ cảnh) | Màu | Lý do |
 |---|---|---|---|
-| 1 | tên quái, hệ quái | cam | tên/loại quái (quái thú địch KHÔNG còn cam, xem vụ 31) |
+| 1 | tên quái, hệ quái | xanh lam `#3ec6ff` (đổi từ cam 22/12) | tên/loại quái (quái thú địch KHÔNG còn xanh lam, xem vụ 31) |
 | 2 | đồng minh, quái thú đồng minh, dấu ấn, 1 lá bài (của mình) | xanh lá | đối tượng của mình, theo chủ sở hữu |
 | 3 | đối thủ, kẻ địch, người chơi đối thủ | đỏ | phía địch |
 | 4 | triệu hồi, rút, tiêu hao, duy trì, thi triển (người chơi/quái chủ động) | vàng, động từ ngắn | hành động |

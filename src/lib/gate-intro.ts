@@ -3,11 +3,12 @@
  * lá); bộ nào khác bộ đã xem dưới 15% số lá thì không tính là bộ mới.
  */
 const KEY = "clash-gate-seen";
+const FUSE_KEY = "clash-fuse-gate-seen";
 const SAME_BELOW = 0.15;
 
-function load(): string[][] {
+function load(key = KEY): string[][] {
   try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? "[]");
+    const raw = JSON.parse(localStorage.getItem(key) ?? "[]");
     return Array.isArray(raw) ? raw.filter((row): row is string[] => Array.isArray(row)) : [];
   } catch {
     return [];
@@ -30,14 +31,16 @@ function differ(a: string[], b: string[]): number {
   return (size - shared) / size;
 }
 
-export function gateIntroNeeded(deck: string[]): boolean {
-  return !load().some((seen) => differ(seen, deck) < SAME_BELOW);
+/** `fuse` = màn giới thiệu Cổng dung hợp (nhớ riêng, không lẫn với GX-01). */
+export function gateIntroNeeded(deck: string[], fuse = false): boolean {
+  return !load(fuse ? FUSE_KEY : KEY).some((seen) => differ(seen, deck) < SAME_BELOW);
 }
 
-export function markGateIntro(deck: string[]): void {
+export function markGateIntro(deck: string[], fuse = false): void {
   try {
-    const rest = load().filter((seen) => differ(seen, deck) >= SAME_BELOW);
-    localStorage.setItem(KEY, JSON.stringify([...rest, deck].slice(-30)));
+    const key = fuse ? FUSE_KEY : KEY;
+    const rest = load(key).filter((seen) => differ(seen, deck) >= SAME_BELOW);
+    localStorage.setItem(key, JSON.stringify([...rest, deck].slice(-30)));
   } catch {
     // Không lưu được thì lần sau hiện lại.
   }

@@ -1527,8 +1527,19 @@ export const PENDING_NOTES: string[] = [
   "Slime hồi sinh hết máu trên tay thì hồi sinh ngay tại chỗ, không vào mộ.",
   "Kén ngài về tay giữ số đếm nhưng đếm ngược: giảm 1 khi về tay, giảm 1 mỗi đầu lượt của bạn, xuống dưới 0 thì bị phá huỷ. Trên tay nó không tự nở và Chân kén mất theo. Gã hề đáng sợ cũng đếm ngược trên tay cho đến 0.",
   "Quái thú về bộ bài mất hết buff, bất lợi và số đếm, chỉ giữ lượng máu đã mất.",
-  "Các quái ngoài bộ như Kén ngài, các Ngài, Hoa ác ma, Chị em Harpie tốn 1 mana khi triệu hồi từ tay. Quái token về tay thì biến mất.",
   "Hoa ăn thịt người và Hoa ác ma không đánh trả bằng tay nữa, dù được buff công.",
+  "Luật bộ bài: một bộ mang tối đa 3 bản phép 0 mana, 2 bản phép 1 mana và 1 bản phép từ 2 mana trở lên.",
+  "Huỷ diệt: sau khi tiêu diệt 1 quái thú địch, hoàn lại cho chủ nhân của quái đó 1 mana.",
+  "Quái thú ngoài bộ bài (quái dung hợp và quái tiến hoá) tốn mana khi triệu hồi từ tay: 1 mana cho quái bậc 1, 2 mana cho quái bậc 2 gồm Khổng lồ thủ lĩnh, Phù thuỷ bậc thầy, Hoa mãng xà tử thần, Tê giác chiến binh, Ngài Khổng lồ, Ngài Nữ hoàng và Ngài tối thượng. Quái token về tay thì biến mất.",
+  "Đồng bộ màu chữ mô tả ở mọi bảng: tên quái và số lượt màu xanh lam, công và sát thương vật lý màu cam, sát thương phép màu hồng tím, tên skill và tên phép màu hồng.",
+  "Lá môi trường mới Cổng dung hợp: tự lên sân khi bộ bài làm được ít nhất 5 loại quái dung hợp. Mỗi khi bạn triệu hồi 1 quái dung hợp hoặc nó xuống mộ, bạn rút 1 lá; quái dung hợp bậc 2 rút 2 lá, nếu làm từ quái bậc 1 thì rút 1 lá.",
+  "Môi trường và tường thành dùng chung 6 ô thành: mỗi môi trường (lá môi trường của bộ, Cổng không gian GX-01, Cổng dung hợp, Từ trường, Vùng hỗn mang) chiếm 1 ô. Hết ô thì không đặt thêm tường thành hay dấu ấn, không dùng được Nghi thức của Phù Thuỷ Áo Đen và Hiến tế của Hắc ám kỵ sĩ Gaia. Riêng Gương phòng hộ vẫn dùng được khi nó đang đứng sẵn trên sân hoặc khi phe bạn đang bị đánh.",
+  "Mỗi bên chỉ có 1 Vùng hỗn mang của Hắc ám kỵ sĩ Gaia, nên Hắc ám kỵ sĩ Gaia thứ hai không dùng được Hiến tế. Khi Hắc ám kỵ sĩ Gaia bị Tẩy não, Vùng hỗn mang vẫn ở ô thành cũ và vẫn buff cho nó.",
+  "Khi đòn đang chờ có may rủi (Thỏ đen tinh nghịch, Chiến binh kỳ nhông, Chiến binh cưỡi rồng né đòn, hoặc vòng quay của Phù thuỷ thời gian), kết quả báo trước hiện dấu ?. Bấm ra ngoài để xem lần lượt kết quả thuận lợi, bất lợi, rồi về dấu ?.",
+  "Dòng chảy thời gian của Phù thuỷ thời gian: vòng quay trượt thì Phù thuỷ thời gian tự huỷ và người chơi dùng nó mất 12 máu.",
+  "Thỏ đen tinh nghịch, Chiến binh kỳ nhông và Chiến binh cưỡi rồng giờ né được cả Trả đòn, xác suất như khi bị đánh thường.",
+  "Cổng dung hợp: mỗi loại quái dung hợp chỉ cho rút bài 1 lần khi triệu hồi và 1 lần khi xuống mộ trong cả trận.",
+  "Trả đòn, Đòn cuối cùng, Vó ngựa huỷ diệt siêu tốc và Rình rập của Tiểu quỷ tinh nghịch giờ hiện ở hàng chờ. Người đang đến lượt bấm OK thì hiệu ứng mới chạy, không ai phản ứng thêm được.",
 ];
 
 function remarkOf(notes: string[]) {
