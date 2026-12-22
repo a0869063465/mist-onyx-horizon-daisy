@@ -90,7 +90,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
  "Máy chém": {
   "": {
    "lines": [
-    "{mon|Máy chém} không có skill, chỉ {atk|tấn công} bằng {atk|đòn đánh thường}."
+    "{mon|Máy chém} không có skill, chỉ {act|tấn công} bằng {atk|đòn đánh thường}."
    ]
   }
  },
@@ -274,7 +274,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
    "lines": [
     "{act|Khi bạn đạt} {star4|5 sao}, {mon|Long thần hoàn} có thêm {turn|1 lần} {act|hành động} trong lượt, và buff nhận từ {skname|Linh hoạt} {act|tăng gấp ba}.",
     "{act|Khi bạn đạt} {star4|6 sao}, {act|hiệu ứng} dạng biến hình được lưu lại vĩnh viễn.",
-    "{turn|Mỗi lần} {atk|tấn công}, {mon|Long thần hoàn} có thể {act|hiến tế} {ally|1 quái 1 sao} để {turn|tăng 4 công} và nhận {atk|xuyên chặn}."
+    "{turn|Mỗi lần} {act|tấn công}, {mon|Long thần hoàn} có thể {act|hiến tế} {ally|1 quái 1 sao} để {turn|tăng 4 công} và nhận {atk|xuyên chặn}."
    ],
    "notes": [
     "Ở {star4|6 sao}, {mon|Long thần hoàn} mang cùng lúc tối đa 1 + x dạng, x là số {mon|Robot mini} đang {act|lắp ghép}. Mang đủ mà {evo|biến} thêm thì bỏ dạng cũ nhất."
@@ -1050,7 +1050,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
     "Cần {act|hiến tế} {ally|4 quái thú} để {act|triệu hồi}.",
     "Các {spell|lá phép} {skill|sát thương} và các đòn {act|tiêu diệt} {mute|vô hiệu} trước ta.",
     "Các {skill|skill} và hiệu ứng {foe|bất lợi} sẽ {clean|biến mất} vào {turn|cuối lượt} đấu.",
-    "Khi {atk|tấn công}, {mute|vô hiệu hoá} {skill|skill bị động} của {mon|quái mục tiêu}."
+    "Khi {act|tấn công}, {mute|vô hiệu hoá} {skill|skill bị động} của {mon|quái mục tiêu}."
    ]
   },
   "Cú đấm hủy diệt của thần": {
@@ -1119,7 +1119,7 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
  "Kiếm vương long thần hiệu": {
   "lines": [
    "{act|Ban} {spell|nội tại}: {mute|xoá bỏ} {def|toàn bộ thủ} và {mdef|thủ phép} của {foe|quái thú bị long thần tấn công}.",
-   "Và nếu {atk|đòn đánh tay} {blood|hạ gục} {foe|nó}, sát thương dư gây thẳng lên {foe|người chơi đối thủ}.",
+   "Và nếu {atk|đòn đánh tay} {act|hạ gục} {foe|nó}, sát thương dư gây thẳng lên {foe|người chơi đối thủ}.",
    "Tăng {turn|1 công} {turn|đến hết} {atk|đòn đánh tiếp theo}."
   ]
  },

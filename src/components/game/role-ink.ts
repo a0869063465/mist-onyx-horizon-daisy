@@ -61,14 +61,14 @@ const ROLE_RULES: Array<{ ink: RoleInk; re: RegExp }> = [
   // Số sao: xanh lá cả bốn mức (chủ game 21/12).
   rule("star1", String.raw`(?:quái(?:\s+thú)?\s+)?(?:(?:dưới|từ|trên|tối\s+đa|đủ)\s+)?\d+\s+sao(?:\s+trở\s+(?:lên|xuống))?`),
   // Mất mát (đỏ). "huỷ" KHÔNG đỏ nữa mà vàng (chủ game 21/12).
-  rule("blood", String.raw`bị\s+tiêu diệt|(?:bị\s+)?(?:hạ gục|hạ)|xuống(?=\s+mộ)|hy sinh|bỏ(?!\s+qua)|xoá|xé|loại bỏ|biến mất|mất(?:\s+\d+\s+máu)?|chết`),
+  rule("blood", String.raw`bị\s+tiêu diệt|bị\s+hạ(?:\s+gục)?|hạ(?!\s+gục)|xuống(?=\s+mộ)|hy sinh|bỏ(?!\s+qua)|xoá|xé|loại bỏ|biến mất|mất(?:\s+\d+\s+máu)?|chết`),
   // "Tiêu diệt" là hành động của kẻ chủ động (vàng, chủ game 22/12). "bị tiêu diệt" là sự kiện mất quái nên ở rule `blood` ở trên (đỏ, chủ game 22/12).
-  rule("act", String.raw`tiêu diệt`),
+  rule("act", String.raw`tiêu diệt|hạ\s+gục`),
   // Kháng phép / thủ phép (tím), số đi liền đã được sheet-ink tô.
   rule("mdef", String.raw`kháng phép`),
   // "Đòn đánh phép" hồng tím (`mag`, chủ game 22/12, cả ba mức); các đòn còn lại đỏ. Dài trước, vì cụm dài thắng cụm ngắn ở cùng chỗ.
   rule("mag", String.raw`(?:keyword\s+)?đòn\s+đánh\s+phép|đánh\s+phép`),
-  rule("atk", String.raw`đòn\s+(?:đánh(?:\s+(?:thường|tay|tiếp\s+theo|kế\s+tiếp|kế|sau))?|tấn\s+công(?:\s+giáp\s+lá\s+cà)?|trả\s+đòn|đó|này|sau|lan)|ra\s+đòn|trả\s+đòn|phản\s+đòn|đánh\s+(?:thường|tay)|giáp\s+lá\s+cà|đòn`),
+  rule("atk", String.raw`đòn\s+(?:đánh(?:\s+(?:thường|tay|tiếp\s+theo|kế\s+tiếp|kế|sau))?|tấn\s+công(?:\s+giáp\s+lá\s+cà)?|trả\s+đòn|đó|này|sau|lan)|ra\s+đòn|trả\s+đòn|phản\s+đòn\s+trở\s+về|phản\s+đòn|đánh\s+(?:thường|tay)|giáp\s+lá\s+cà|đòn`),
   // Phép (hồng): "lá phép", "phép hắc thuật", "ấn chú hắc thuật". Không bắt "thủ phép", "sát thương phép", "khiên phép", "kháng phép", "đánh phép".
   rule("spell", String.raw`(?<!(?:thủ|sát thương|khiên|kháng|đánh|vật lý)\s)(?:(?:\d+\s+)?lá\s+phép|phép)(?:\s+(?:hắc\s+thuật|siêu\s+tốc|chậm|thuật))?|ấn\s+chú(?:\s+hắc\s+thuật)?`),
   // Mana (xanh ngọc): "1 mana" đã do `noticeParts` tô, còn "mana" đứng lẻ ("nhận lại mana", "tăng mana mộ").
@@ -166,6 +166,23 @@ function paintRoles<T extends string>(parts: Array<{ text: string; ink?: T }>): 
       }
       if (part.ink === "mon" && /đồng\s+minh/u.test(part.text)) {
         out.push({ text: part.text, ink: "ally" });
+        continue;
+      }
+      // "tấn công" làm động từ là hành động, vàng (chủ game 22/12); "kẻ tấn công" là đối tượng phe địch; "đòn tấn công" (danh từ) vẫn đỏ ở cụm riêng.
+      if (part.ink === "atk" && /^tấn công(?:\s+siêu\s+tốc)?$/iu.test(part.text)) {
+        const last = out.at(-1);
+        const kin = last && !last.ink ? /^([\s\S]*?)(kẻ\s+)$/iu.exec(last.text) : null;
+        const lao = last && !last.ink ? /^([\s\S]*?)((?:khi|lúc)\s+lao\s+lên\s+)$/iu.exec(last.text) : null;
+        if (lao) {
+          // Thời điểm "Khi lao lên tấn công" cam trọn cụm (luật cũ 04/12).
+          if (lao[1]) out[out.length - 1] = { text: lao[1] };
+          else out.pop();
+          out.push({ text: `${lao[2] ?? ""}${part.text}`, ink: "turn" });
+        } else if (kin) {
+          if (kin[1]) out[out.length - 1] = { text: kin[1] };
+          else out.pop();
+          out.push({ text: kin[2] ?? "", ink: "foe" }, { text: part.text, ink: "foe" });
+        } else out.push({ text: part.text, ink: "act" });
         continue;
       }
       if (part.ink === "spell" && ENV_NAMES.has(part.text)) out.push({ text: part.text, ink: "env" });

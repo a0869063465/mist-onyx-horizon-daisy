@@ -597,7 +597,7 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "co-may-thoi-gian":
         return [`Quái về trạng thái ${num(e, /đầu\s*(\d+)\s*lượt/, 3)} lượt trước`];
       case "giap-co-khi":
-        return [`+${num(e, /Tăng\s*(\d+)\s*công/, 2)} công, +${num(e, /và\s*(\d+)\s*thủ phép/, 2)} thủ phép vĩnh viễn`, ...(rebound ? ["Phản đòn trở về"] : [])];
+        return [`+${num(e, /Tăng\s*(\d+)\s*công/, 2)} công, +${num(e, /và\s*(\d+)\s*thủ phép/, 2)} thủ phép vĩnh viễn`, ...(rebound ? ["{atk|Phản đòn trở về}"] : [])];
     }
     return [e.split("\n")[0]];
   })();

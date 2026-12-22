@@ -15,11 +15,11 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "long-than-cuong-quyen": ["{act|Hồi} {sheet-hp|2 máu} cho Long thần, {act|tăng} {sheet-guard|1 phòng ngự} nếu đang bị thương và {act|chặn} được 2 lần"],
   "long-than-huy-su": ["Long thần ra {mag|đòn đánh phép} và {act|tăng} {sheet-def|4 thủ}"],
   "huy-diet": ["{act|Tiêu diệt} {foe|1 quái thú địch}", "Và {act|hoàn lại} cho chủ nhân của nó {mana|1 mana}"],
-  "song-sat": ["{ally|2 quái thú đồng minh} cùng {atk|tấn công} {foe|1 quái thú địch}"],
+  "song-sat": ["{ally|2 quái thú đồng minh} cùng {act|tấn công} {foe|1 quái thú địch}"],
   "thoi-bay": ["{act|Huỷ} 2 lá phép ngẫu nhiên trên tay {foe|đối thủ}"],
   "soi-xich-dia-nguc": ["{mute|Khống chế} và {blood|xoá} {sheet-guard|phòng ngự} của {foe|1 quái thú địch}"],
   "phan-nguyen": ["{act|Chuyển} {mute|trạng thái xấu} đang chịu sang {foe|1 quái thú địch}"],
-  "tan-cong-than-toc": ["{ally|1 quái thú đồng minh} {atk|tấn công} {foe|1 quái thú địch}"],
+  "tan-cong-than-toc": ["{ally|1 quái thú đồng minh} {act|tấn công} {foe|1 quái thú địch}"],
   "hoi-sinh-quai-thu": ["{act|Hồi sinh} {ally|1 quái thú đã chết của cả 2 phe} và {act|lao ra chặn} {atk|đòn}"],
   "mua-ma-thuat": ["{act|Giải trừ} mọi trạng thái bất lợi và {act|hồi} {sheet-hp|3 máu} cho tất cả đồng minh", "{act|Gây} {mute|ẩm} cho tất cả {foe|kẻ địch}"],
   "hac-thuat-cong-kich": ["{act|Khắc} {spell|ấn chú} lên {foe|1 quái thú địch}", "Và {ally|1 phù thuỷ áo đen đồng minh} {atk|ra đòn} lên quái thú đó"], // chủ game đã duyệt 17/12
@@ -27,7 +27,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "muon-xac-hoan-hon": ["Khi 1 {ally|quái thú đồng minh} hy sinh, {act|đưa} 1 {mon|quái thú} khác từ mộ trở về với máu cơ bản của đồng minh đó, không có phòng ngự"], // Claude đề xuất 14/12, chờ duyệt
   "giao-keo-voi-ac-quy": ["{blood|Hy sinh} 1 {ally|quái thú đồng minh} để {act|rút} 2 lá bài"], // Claude đề xuất 08/12, chủ game đã duyệt 08/12.
   "bao-mon-sinh-menh": ["{blood|Bỏ} 1 lá bài trên tay để đưa lá này lên {place|sân như tường thành}", "Mỗi lượt của {foe|đối thủ} lá đếm thêm 1, khi số đếm bằng hoặc lớn hơn số lá trên tay {foe|đối thủ}, {foe|đối thủ} {blood|bỏ} toàn bộ bài trên tay"], // Claude đề xuất 14/12, CHỜ duyệt.
-  "bay-thu": ["{act|Tiêu diệt} quái thú địch máu dưới 4 khi nó {act|được triệu hồi} hoặc {atk|tấn công}"],
+  "bay-thu": ["{act|Tiêu diệt} quái thú địch máu dưới 4 khi nó {act|được triệu hồi} hoặc {act|tấn công}"],
   "hop-ma-thuat": ["{act|Hoán đổi} vị trí quái thú đồng minh bị nhắm với {foe|1 quái thú địch} đến hết lượt"],
   "suoi-nguon-sinh-menh": ["{act|Hồi} {sheet-hp|1 máu} và {act|tăng} {sheet-hp|2 máu tối đa} cho {ally|1 đồng minh}"],
   "guong-phong-ho": ["{act|Chặn} đòn giáp lá cà và {act|cướp} 1/2 chỉ số của {foe|quái thú đang tấn công}"],
@@ -36,7 +36,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "nha-ao-thuat-bong-toi": ["Khi triệu hồi chọn 2 lá phép hắc thuật lên tay, và mỗi lần bạn dùng phép thì khắc ấn chú lên kẻ địch mạnh nhất", "Quả cầu bóng tối gây 5 sát thương phép, người chơi chịu tương tự khi nó đánh quái", "Nghi thức hiến tế 2 quái nhỏ để đổi lấy Vùng hỗn mang"], // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
   "thay-doi-trai-tim": ["{act|Chọn} 1 quái thú đồng minh và 1 kẻ địch từ 2 sao trở xuống", "Cấp lại đầy đủ hành động cho cả hai đến hết lượt"], // Claude viết 19/12, tự duyệt
   "danh-cap-linh-hon": ["{act|Đánh cắp} linh hồn 1 {foe|kẻ địch}, {foe|quái gốc} bị giải giới và trói chân đến khi linh hồn chết"], // Claude viết 19/12, tự duyệt
-  "may-chem": ["Không có skill, chỉ {atk|tấn công} bằng {atk|đòn đánh thường}"], // Claude viết 22/12, tự duyệt
+  "may-chem": ["Không có skill, chỉ {act|tấn công} bằng {atk|đòn đánh thường}"], // Claude viết 22/12, tự duyệt
   "tay-nao": ["{act|Chiếm} 1 quái thú địch dưới 4 sao về sân bạn trong 1 lượt"], // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
   "my-dieu-nhan": ["Tạo lá phép riêng của Harpie Lady lên tay khi triệu hồi và mỗi 3 lượt", "Các lá phép này chỉ dùng được khi còn Harpie Lady trên sân"], // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
   "the-than-cua-shien": ["Trên sân: nhận mọi đòn nhắm vào đồng minh khác", "Trên tay: tốn 1 mana đổi chỗ với đồng minh bị nhắm, lần triệu hồi sau miễn mana"], // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
@@ -74,7 +74,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "xieng-xich-pha-hoai": ["{blood|Xoá} mọi quái thú trong mộ của cả 2 bên và {act|huỷ} bản sao cùng tên", "Án ngữ như tường thành: quái hy sinh về sau kéo bản sao cùng tên xuống mộ"],
   "kinh-van-hoa": ["{act|Tạo bản sao} {ally|1 quái thú đồng minh} với {sheet-hp|1 máu}, hoặc {act|rút} 1 lá Harpie Lady"],
   "giap-va-vuot": ["{act|Huỷ} đòn đánh thường nhắm vào 1 quái thú, {act|tăng} {sheet-def|1 thủ} và {act|cho} nó {atk|trả đòn} phép ngay"],
-  "me-hoac": ["{act|Kích động} {foe|1 quái thú địch} {atk|tấn công} 1 {ally|quái thú đồng minh}"],
+  "me-hoac": ["{act|Kích động} {foe|1 quái thú địch} {act|tấn công} 1 {ally|quái thú đồng minh}"],
   "sam-set-tan-the": ["{act|Gây} sát thương chuẩn lên {foe|mọi quái thú địch}"],
   "virus-an-mon": ["{act|Ăn mòn} dần quái thú cấp cao trong bộ bài {foe|đối thủ}"],
   "mu-ma-phap": ["{act|Úp mũ} lên quái thú bị nhắm và tối đa 3 quái khác để {act|giấu} chúng đi"],
@@ -98,12 +98,12 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "kiem-si-lua-thieng": ["{act|Đổi} {sheet-hp|máu} và {act|gây} lượng sát thương khổng lồ"],
   "dau-si-bo-tot": ["{act|Hạ gục} {foe|đối thủ} để {act|cường hoá}"],
   "trieu-hoi-ac-ma": ["{act|Hiến tế} {sheet-blood|4 máu} và 1 mana để lấy {spell|1 phép} {mana|1 mana} từ bộ bài, {act|giảm} 1 sao triệu hồi", "{act|Gây} sát thương phép lên {foe|1 kẻ địch}; {act|lan} ra toàn thể quái địch {mute|ẩm ướt} gây thêm 2 sát thương chuẩn"],
-  "ky-si-bong-toi": ["{act|Xuyên} {sheet-def|thủ} {foe|kẻ địch} và {act|hồi} {sheet-hp|máu}, chỉ {atk|tấn công} bằng lá Vó ngựa huỷ diệt", "{act|Hiến tế} để {act|tiến hoá} thành Chiến binh huyền thoại"],
+  "ky-si-bong-toi": ["{act|Xuyên} {sheet-def|thủ} {foe|kẻ địch} và {act|hồi} {sheet-hp|máu}, chỉ {act|tấn công} bằng lá Vó ngựa huỷ diệt", "{act|Hiến tế} để {act|tiến hoá} thành Chiến binh huyền thoại"],
   "chien-binh-huyen-thoai": ["Khi giáp lá cà, tự {act|cường hoá}"],
   "yeu-tinh-chuc-phuc": ["{act|Tăng} {sheet-guard|phòng ngự} cho quái khác của bạn", "{act|Ban phước} cho {ally|quái thú đồng minh} tấn công hoặc chặn đòn"],
   "mo-voi-ma-mut": ["Tự {act|nguyền} mình và {act|ám lời nguyền} lên {foe|kẻ địch từng giáp lá cà}"],
   "ong-khong-lo": ["{act|Gây tê liệt} {foe|1 quái thú}"],
-  "linh-chien-da-khong-lo": ["{foe|Quái địch} chỉ được {atk|tấn công} nó"],
+  "linh-chien-da-khong-lo": ["{foe|Quái địch} chỉ được {act|tấn công} nó"],
   "khung-long-vay-kiem": ["{act|Giảm} {sheet-def|thủ} của {foe|quái địch} khi giáp lá cà"],
   "rong-boc-trung": ["{act|Chuyển} thế công để {act|tăng} {sheet-atk|công}", "{act|Chuyển} thế thủ để {act|tăng} {sheet-guard|phòng ngự} và {act|hồi} {sheet-hp|máu}"],
   "ga-he-dang-so": ["{act|Tích} năng lượng bóng tối để {act|gây} sát thương lớn lên {foe|1 kẻ địch}"],
@@ -167,13 +167,13 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "rong-con": ["{act|Gây} sát thương chuẩn và phép lên mục tiêu"],
   "dieu-long-nho": ["{act|Để lại dấu ấn} {act|cường hoá} {ally|chim/ rồng} triệu hồi sau đó"],
   "mam-non-thanh-tinh": ["{act|Triệu hồi} không tính vào lượt chung. Mỗi {ally|quái thú đồng minh} triệu hồi sau {atk|đánh} nó thì bạn hồi 1 {mana|mana} và {act|rút} 1 lá bài"],
-  "tieu-quy-tinh-nghich": ["Mỗi hành động của {foe|đối thủ} có nguy cơ bị {atk|tấn công siêu tốc} vào {foe|quái thú} ít máu nhất"],
+  "tieu-quy-tinh-nghich": ["Mỗi hành động của {foe|đối thủ} có nguy cơ bị {act|tấn công siêu tốc} vào {foe|quái thú} ít máu nhất"],
   "giap-thu-dia-loi": ["{act|Bọc} giáp tăng phòng ngự, giáp tan thì {act|tăng} mana mộ và {act|tích điện}", "{act|Tích điện} mỗi lượt, {act|giật} quái đánh tay, đủ 5 thì {act|phóng điện}"],
   "lang-nha-bac": ["Khi tấn công, {act|tăng} {sheet-atk|công} cho nó và {ally|đồng minh}", "{act|Gọi} Sói con ra sân"],
   "rong-doi-quy": ["{act|Phóng} {spell|Hắc hoả} {act|gây} sát thương phép lên {foe|1 kẻ địch}, mỗi lượt tiếp tục {act|gây} sát thương"],
   "tieu-quy-co-sung": ["{act|Cường hoá} khi ra đòn, ra đòn lần nữa thì {act|giữ} vĩnh viễn và {act|hồi} {mana|mana}"],
   "qua-trung-sinh-menh": ["{blood|Bỏ} lá bài của mình và của {foe|đối phương}, rồi {act|rút} lại"],
-  "tu-than-cua-nhung-la-bai": ["{atk|Tấn công} người chơi để {act|bắt huỷ} lá trên tay {foe|đối thủ}"],
+  "tu-than-cua-nhung-la-bai": ["{act|Tấn công} người chơi để {act|bắt huỷ} lá trên tay {foe|đối thủ}"],
   "dong-ho-kho-doan": ["{act|Đổi} trạng thái hung bạo hoặc mỏng manh"],
   "doi-mat-tran-giu": ["{act|Giải giới} {foe|1 quái thú địch}"],
   "chien-binh-ky-nhong": ["{act|Tăng khả năng né} đòn tấn công mạnh khi bị nhắm"],
