@@ -160,8 +160,9 @@ test("Đánh chớp nhoáng (hàng sau) vào quái: số đỏ có ngay lúc đ�
   assert.ok(foe.hpAfter < 30);
 });
 
-// May rủi (chủ game 22/12): mặc định "?", `variants` đủ đáp số; chỉ tính cho đúng hành động giải quyết trước tiên.
-const answers = (item) => item.variants?.map((row) => (row.gone ? row.gone : row.dies ? "chết" : row.hpAfter));
+// May rủi (chủ game 22/12): tính hết chuỗi một lần OK chạy; chỉ tách theo lần may rủi đầu, lần thứ hai thì dừng, để "?".
+// Đáp số thứ n của mọi mục tiêu thuộc cùng một kết cục.
+const answers = (item) => item.variants?.map((row) => (!row.sure ? "?" : row.gone ? row.gone : row.dies ? "chết" : row.hpAfter));
 const RABBIT = "tho-den-tinh-nghich";
 const LIZARD = "chien-binh-ky-nhong";
 const hit = (s, a, d) => D.stageHold(D.attackMonster(s, uid(s, 0, a), uid(s, 1, d)));
@@ -205,16 +206,16 @@ test("Chiến binh cưỡi rồng né skill từ 5 sát thương (Cầu sấm)",
 test("Cường hoá Lão hoá: vòng quay là một phần của skill, cả kẻ địch lẫn Phù thuỷ thời gian đều có 2 đáp số", () => {
   const s = board({ 0: ["phu-thuy-thoi-gian"] }, { 0: ["khong-lo-mot-mat", tough()] });
   const f = P.queueForecast(D.stageHold(D.declareSkill(s, uid(s, 0, 0), uid(s, 1, 0), 1)), 0);
-  assert.deepEqual(answers(f.get(uid(s, 1, 0))), [30, "chết"]);
   const witch = answers(f.get(uid(s, 0, 0)));
   assert.equal(witch.length, 2);
   assert.equal(witch[1], "chết");
+  assert.deepEqual(answers(f.get(uid(s, 1, 0))), ["chết", 30], "cùng kết cục: Phù thuỷ sống thì địch chết");
 });
 
 test("Dòng chảy thời gian: cả sân địch chết, hoặc Phù thuỷ tự huỷ và chủ nó mất 12 máu", () => {
   const s = board({ 0: ["phu-thuy-thoi-gian"], 1: ["may-chem", { atk: 10, hp: 10, maxHp: 10 }] }, { 0: ["may-chem", tough()], 1: ["may-chem", tough()] });
   const f = P.queueForecast(D.stageHold(D.declareSkill(s, uid(s, 0, 0), null, 2)), 0);
-  for (const slot of [0, 1]) assert.deepEqual(answers(f.get(uid(s, 1, slot))), [30, "chết"]);
+  for (const slot of [0, 1]) assert.deepEqual(answers(f.get(uid(s, 1, slot))), ["chết", 30]);
   assert.equal(answers(f.get(uid(s, 0, 0))).at(-1), "chết");
   assert.deepEqual(answers(f.get("face:0")), [20, 8]);
   assert.ok(!f.has("face:1"));
@@ -372,29 +373,63 @@ test("Được hỏi Trả đòn từ nhiều quái: chỉ báo trước con đa
   assert.equal(P.queueForecast(s, 1).get(me).hpAfter, 26);
 });
 
-test("Phản ứng chồng lên đòn (Song sát): chỉ tính Song sát nổ trước, đòn bên dưới chưa tính; trận thật vẫn chạy hết chuỗi", () => {
-  let s = board({ 0: ["may-chem", tough({ atk: 4 })], 1: ["may-chem", tough({ atk: 4 })] }, { 0: ["khong-lo-mot-mat", tough({ hp: 20, maxHp: 20, atk: 3 })] }, { turn: 1, round: 1 });
+/** Bên 1 đánh ô 0 bên 0, bên 0 đáp bằng Song sát (2 quái cùng đánh kẻ tấn công). */
+function duo(foe, stats, ally = "may-chem", mine = {}) {
+  let s = board({ 0: [ally, tough({ atk: 4, ...mine })], 1: ["may-chem", tough({ atk: 4 })] }, { 0: [foe, tough({ atk: 3, ...stats })] }, { turn: 1, round: 1 });
   s = { ...s, players: s.players.map((p, i) => ({ ...p, orb: 4, flask: 0, hand: i === 0 ? ["song-sat"] : [], tolls: [] })) };
-  const blow = D.attackMonster(s, uid(s, 1, 0), uid(s, 0, 0));
-  assert.equal(P.queueForecast(blow, 0).get(uid(s, 0, 0)).hpAfter, 27);
-  const cast = D.castSpell(blow, 0, uid(s, 1, 0), false, D.duoCode([{ uid: uid(s, 0, 0), act: "atk" }, { uid: uid(s, 0, 1), act: "atk" }]));
+  const cast = D.castSpell(D.attackMonster(s, uid(s, 1, 0), uid(s, 0, 0)), 0, uid(s, 1, 0), false, D.duoCode([{ uid: uid(s, 0, 0), act: "atk" }, { uid: uid(s, 0, 1), act: "atk" }]));
   assert.ok(cast.hold?.duo, cast.live);
-  const f = P.queueForecast(cast, 0);
-  assert.equal(f.get(uid(s, 1, 0)).hpAfter, 12);
-  assert.equal(f.get(uid(s, 0, 0))?.hpAfter ?? 30, 30, "đòn bên dưới chưa tính");
-  const done = D.passResponse(cast);
-  assert.equal(done.players[1].field[0].hp, 12);
-  assert.equal(done.players[0].field[0].hp, 27);
+  return { cast, mine: uid(s, 0, 0), foe: uid(s, 1, 0) };
+}
+
+test("Chuỗi Song sát chồng lên đòn: tính hết chuỗi, đúng như trận thật; kẻ đánh chết thì đòn của nó mất", () => {
+  for (const [hp, foeAfter, mineAfter] of [[20, 12, 27], [8, 0, 30]]) {
+    const { cast, mine, foe } = duo("khong-lo-mot-mat", { hp, maxHp: hp });
+    const f = P.queueForecast(cast, 0);
+    assert.equal(f.get(foe).hpAfter, foeAfter);
+    assert.equal(f.get(foe).dies, foeAfter === 0);
+    assert.equal(f.get(mine)?.hpAfter ?? 30, mineAfter);
+    const done = D.passResponse(cast);
+    assert.equal(done.players[1].field[0]?.hp ?? 0, foeAfter);
+    assert.equal(done.players[0].field[0].hp, mineAfter);
+  }
 });
 
-test("Kiếm sĩ diệt rồng cướp lượt: Trả đòn trước chỉ hiện đòn trả, không kèm đòn của rồng", () => {
+/** Chiến binh thỏ đen (bên 1) đánh `ally` (bên 0), bên 0 đáp bằng Tấn công thần tốc: thỏ né được thì ở lại, trượt thì về tay. */
+function rush(ally) {
+  let s = board({ 0: [ally, { atk: 4, def: 0, mdef: 0, hp: 20, maxHp: 20 }], 1: ["may-chem", tough({ atk: 4 })] }, { 0: ["chien-binh-tho-den", { atk: 6, def: 0, mdef: 0, hp: 9, maxHp: 9 }] }, { turn: 1, round: 1 });
+  s = { ...s, players: s.players.map((p, i) => ({ ...p, orb: 4, flask: 0, hand: i === 0 ? ["tan-cong-than-toc"] : [], tolls: [] })) };
+  const cast = D.castSpell(D.attackMonster(s, uid(s, 1, 0), uid(s, 0, 0)), 0, uid(s, 1, 0), false, D.duoCode([{ uid: uid(s, 0, 1), act: "atk" }]));
+  assert.ok(cast.hold?.rush, cast.live);
+  return { cast, mine: uid(s, 0, 0), foe: uid(s, 1, 0) };
+}
+
+test("Né lần đầu trong chuỗi: kẻ đánh né được thì đòn của nó vẫn trúng, né trượt thì về tay và đòn mất (2 kết cục đi đôi)", () => {
+  const { cast, mine, foe } = rush("may-chem");
+  const f = P.queueForecast(cast, 0);
+  assert.deepEqual(answers(f.get(mine)), [20, 14]);
+  assert.deepEqual(answers(f.get(foe)), ["hand", 9]);
+  const ends = new Set(Array.from({ length: 60 }, (_, i) => D.passResponse({ ...cast, hold: { ...cast.hold, seed: i * 991 + 1 } })).map((d) => `${d.players[0].field[0].hp}/${d.players[1].field[0]?.hp ?? "hand"}`));
+  assert.deepEqual(ends, new Set(["20/hand", "14/9"]));
+});
+
+test("Né lần hai thì dừng: A né hay không vẫn rõ, B cũng né được thì chỉ còn dấu hỏi (không tách tiếp)", () => {
+  const { cast, mine, foe } = rush(LIZARD);
+  const f = P.queueForecast(cast, 0);
+  assert.deepEqual(answers(f.get(mine)), [20, "?"], "A về tay thì đòn mất, B chắc chắn nguyên vẹn");
+  assert.deepEqual(answers(f.get(foe)), ["hand", 9]);
+});
+
+test("Kiếm sĩ diệt rồng cướp lượt: một lần OK chạy Trả đòn trước rồi tới đòn của rồng, báo trước cả hai", () => {
   const s = board({ 0: ["rong-con", tough({ atk: 5 })] }, { 0: ["kiem-si-diet-rong", tough({ atk: 2 })] });
   const asked = D.passResponse(D.confirmStage(hit(s, 0, 0), 3));
   assert.equal(asked.counterAsk?.rob, true, asked.live);
   for (const at of [asked, D.pickCounter(asked, "phys")]) {
     const f = P.queueForecast(at, 1);
+    const done = ok(at === asked ? D.pickCounter(asked, "phys") : at);
     assert.ok(f.get(uid(s, 0, 0)).hpAfter < 30);
-    assert.ok((f.get(uid(s, 1, 0))?.hpAfter ?? 30) >= 30, "đòn của rồng chưa tính");
+    assert.equal(f.get(uid(s, 0, 0)).hpAfter, done.players[0].field[0].hp);
+    assert.equal(f.get(uid(s, 1, 0))?.hpAfter ?? 30, done.players[1].field[0].hp);
   }
 });
 
@@ -442,17 +477,18 @@ test("Rình rập, Vó ngựa siêu tốc, Đòn cuối cùng chờ OK: báo tr�
   assert.equal(P.queueForecast(last, 0).get(uid(rite, 0, 0)).hpAfter, 7);
 });
 
-test("Phép trúng nhiều quái né được: mỗi con 2 đáp số riêng, quái thường vẫn có số chắc", () => {
+test("Phép trúng nhiều quái né được: con đầu 2 đáp số, con thứ hai chưa rõ, quái thường vẫn có số chắc", () => {
   let s = board({}, { 0: [LIZARD, { hp: 30, maxHp: 30 }], 1: ["chien-binh-cuoi-rong", { hp: 30, maxHp: 30 }], 2: ["may-chem", tough()] });
   s = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, hand: ["sam-set-tan-the"] } : p)) };
   const q = D.stageHold(D.castSpell(s, 0, null));
   assert.equal(q.step, "respond", q.log.at(-1));
   const f = P.queueForecast(q, 0);
-  for (const slot of [0, 1]) {
-    const got = answers(f.get(uid(s, 1, slot)));
-    assert.equal(got.length, 2);
-    assert.equal(got[0], 30);
-  }
+  const got = answers(f.get(uid(s, 1, 0)));
+  assert.equal(got.length, 2);
+  assert.equal(got[0], 30);
+  const second = f.get(uid(s, 1, 1));
+  assert.equal(second.sure, false);
+  assert.equal(second.variants, undefined);
   assert.equal(f.get(uid(s, 1, 2)).sure, true);
 });
 
@@ -541,18 +577,17 @@ test("Thỏ đen tinh nghịch: đủ 2 đáp số (né / trúng)", () => {
   for (let i = 1; i <= 40; i += 1) assert.deepEqual(answers(P.queueForecast(D.confirmStage(staged, i * 104729), 0).get(uid(s, 1, 0))), [9, 4]);
 });
 
-test("Thương quản long bắn 5 quái: mỗi quái đủ 4 đáp số, đúng tập kết quả thật", () => {
-  const foes = Object.fromEntries([0, 1, 2, 3, 4].map((slot) => [slot, ["khong-lo-mot-mat", tough()]]));
-  const s = board({ 0: ["thuong-quan-long"] }, foes);
-  const q = D.stageHold(D.declareSkill(s, uid(s, 0, 0), uid(s, 1, 0), 0));
-  const f = P.queueForecast(q, 0);
-  const ends = Array.from({ length: 400 }, () => play(q));
-  for (let slot = 0; slot < 5; slot += 1) {
-    const id = uid(s, 1, slot);
-    const got = answers(f.get(id));
-    assert.equal(got.length, 4);
-    assert.deepEqual([...new Set(ends.map((end) => hpOf(end, id)))].sort((a, b) => b - a), got);
-  }
+test("Thương quản long: kéo cần là lần may rủi đầu, bắn trúng con nào là lần hai", () => {
+  const five = board({ 0: ["thuong-quan-long"] }, Object.fromEntries([0, 1, 2, 3, 4].map((slot) => [slot, ["khong-lo-mot-mat", tough()]])));
+  const f = P.queueForecast(D.stageHold(D.declareSkill(five, uid(five, 0, 0), uid(five, 1, 0), 0)), 0);
+  for (let slot = 0; slot < 5; slot += 1) assert.deepEqual(answers(f.get(uid(five, 1, slot))), [30, "?"]);
+  // Chỉ có 1 quái: không còn lần may rủi thứ hai, đủ mọi kết quả thật.
+  const one = board({ 0: ["thuong-quan-long"] }, { 0: ["khong-lo-mot-mat", tough()] });
+  const q = D.stageHold(D.declareSkill(one, uid(one, 0, 0), uid(one, 1, 0), 0));
+  const item = P.queueForecast(q, 0).get(uid(one, 1, 0));
+  const real = [...new Set(Array.from({ length: 400 }, () => hpOf(play(q), uid(one, 1, 0))))].sort((a, b) => b - a);
+  if (item.variants) assert.deepEqual([...new Set(answers(item))].sort((a, b) => b - a), real);
+  else assert.deepEqual(item.span.hp, [real.at(-1), real[0]]);
 });
 
 test("Phù thuỷ thời gian (vòng quay): 2 đến 4 đáp số, đúng tập kết quả thật, có đáp số không đổi gì", () => {
@@ -580,12 +615,15 @@ test("Máy quay thưởng: hơn 4 đáp số thì không liệt kê, chỉ có p
   assert.equal(item.span.atk, null, "có kết quả tự hủy nên chỉ số không chắc");
 });
 
-test("Máy ném bom vào quái dày máu: span ghi đúng khoảng máu, chắc chắn không chết", () => {
+test("Máy ném bom: quả thứ hai đã là lần may rủi thứ hai nên mọi mục tiêu đều \"?\", kẻ ném vẫn chắc", () => {
   const s = board({ 0: ["may-nem-bom-hinh-nhen"] }, { 0: ["khong-lo-mot-mat", tough()], 1: ["khong-lo-mot-mat", tough()] });
-  const item = P.queueForecast(D.stageHold(D.declareSkill(s, uid(s, 0, 0), uid(s, 1, 0), 0)), 0).get(uid(s, 1, 1));
-  assert.deepEqual(item.span.hp, [25, 30]);
-  assert.equal(item.span.count, 6);
-  assert.equal(item.span.dies, false);
+  const f = P.queueForecast(D.stageHold(D.declareSkill(s, uid(s, 0, 0), uid(s, 1, 0), 0)), 0);
+  for (const key of [uid(s, 1, 0), uid(s, 1, 1), "face:1"]) {
+    assert.equal(f.get(key).sure, false);
+    assert.equal(f.get(key).variants, undefined);
+    assert.equal(f.get(key).span, undefined);
+  }
+  assert.notEqual(f.get(uid(s, 0, 0))?.sure, false);
 });
 
 test("Quá nhiều nhánh: chỉ hiện \"?\", không đoán, không đứng máy", () => {

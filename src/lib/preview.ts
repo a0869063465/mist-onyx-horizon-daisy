@@ -1,6 +1,6 @@
-import { apart, castName, confirmStage, lurking, oneStep, passResponse, pickCounter, pileKey, pullReel, pullWheel, releaseFast, settleReel, settleWheel, visibleStats, watchSwords, withLuck, withSeed, type Duel, type FieldMon, type Residue, type Side } from "@/lib/duel";
+import { apart, castName, confirmStage, lurking, oneOk, passResponse, pickCounter, pileKey, pullReel, pullWheel, releaseFast, settleReel, settleWheel, visibleStats, watchSwords, withLuck, withSeed, type Duel, type FieldMon, type Residue, type Side } from "@/lib/duel";
 import { isStill, monsterCard, spellCard } from "@/lib/catalog";
-import { explore, freshTrail, wander, wanderer, type DiceSeeds, type DiceTrail } from "@/lib/dice";
+import { explore, freshTrail, type DiceSeeds, type DiceTrail, type Late } from "@/lib/dice";
 import { SEA_KINDS } from "@/lib/env-kinds";
 
 /**
@@ -329,11 +329,12 @@ export function foreRun(state: Duel, kind: "act" | "answer" | "pass", viewer: Si
 /**
  * Báo trước kết quả hàng chờ (Gc6, chủ game 19/12; thay con mắt xem trước): lúc một đòn đánh tay, skill hay phép đã vào
  * hàng chờ, giao diện hiện sẵn kết quả trên từng mục tiêu ngay khi flow chạy, không đợi OK. Chạy trên BẢN SAO như không
- * ai phản ứng thêm, CHỈ đúng hành động giải quyết trước tiên (`restful`), qua MỌI nhánh may rủi của nó (`explore`, dice.ts); mục tiêu nào
- * có hơn 1 kết quả là ngẫu nhiên (`sure` false), không hiện số. Quái ẩn của đối thủ (úp, trong mũ, Biển sâu) không lộ gì
+ * ai phản ứng thêm, HẾT CHUỖI mà một lần OK sẽ chạy (`restful`). Quái ẩn của đối thủ (úp, trong mũ, Biển sâu) không lộ gì
  * (`hidden`). Không đổi `state`.
- * Chủ game 22/12: 2 đến 4 kết quả thì `variants` liệt kê đủ (bấm ra ngoài bàn thì "?" chạy lần lượt từng đáp số); nhiều
- * hơn 4 thì `span` giữ các phần chắc chắn.
+ * May rủi (chủ game 22/12): chỉ tách kết quả theo lần may rủi ĐẦU TIÊN, mỗi khả năng chạy luật đúng một lần (`explore`,
+ * dice.ts); trong mỗi khả năng, gặp lần may rủi THỨ HAI thì dừng, ai tuỳ nó thì là "?". Mục tiêu có hơn 1 kết quả thì
+ * `sure` false: 2 đến 4 kết cục thì `variants` liệt kê (bấm ra ngoài bàn thì "?" chạy lần lượt từng đáp số); nhiều hơn 4 thì
+ * `span` giữ các phần chắc chắn.
  */
 export type ForecastStatus =
   | "stun" | "chain" | "gag" | "bleed" | "vulnerable" | "curse" | "poison" | "erode" | "blaze" | "scent" | "haunt" | "dusk"
@@ -400,8 +401,10 @@ export type Forecast = {
   statuses: ForecastStatus[];
   cleared: ForecastStatus[];
   /**
-   * Chỉ khi `sure` false và đã duyệt hết: đủ 2 đến `VARIANTS_MAX` đáp số khác nhau, mỗi đáp số là một `Forecast` đầy đủ
-   * (`sure` true), kể cả đáp số "không đổi gì" (máu sau = máu trước). Thứ tự cố định: còn nhiều máu trước, rời sân, rồi chết.
+   * Chỉ khi `sure` false: 2 đến `VARIANTS_MAX` đáp số, mỗi đáp số là một `Forecast` đầy đủ (`sure` true), kể cả đáp số
+   * "không đổi gì" (máu sau = máu trước); trong kết cục mà nó còn tuỳ lần may rủi thứ hai thì đáp số đó là "?" (`sure`
+   * false). Cả bàn có tối đa `VARIANTS_MAX` kết cục thì đáp số thứ n của mọi mục tiêu thuộc CÙNG kết cục thứ n (có thể có
+   * đáp số trùng nhau).
    */
   variants?: Forecast[];
   /** Chỉ khi `sure` false và không có `variants`: phần chắc chắn của hơn `VARIANTS_MAX` kết quả. Thiếu cả hai: không biết gì thêm. */
@@ -428,22 +431,14 @@ export type ForecastSpan = {
 
 /** Tối đa chừng này kết quả thì liệt kê từng đáp số (chủ game 22/12). */
 export const VARIANTS_MAX = 4;
-/** Hạn mức một lần báo trước: số lần chạy và thời gian. Hết hạn mức thì chỉ còn "?", không bao giờ đoán. */
-const FORECAST_RUNS = 700;
-const FORECAST_MS = 100;
-/** Máy chậm tới đâu cũng duyệt ít nhất chừng này nhánh. */
-const FORECAST_LEAST = 64;
-/** Số lần chạy bổ sung: chưa duyệt hết (tìm nốt mục tiêu bị ảnh hưởng) / có gieo ở chỗ không thấy trên bàn. */
-const WANDER_LOST = 12;
-const WANDER_MUTED = 4;
 
-/** `strikes`: công lúc ra đòn cao nhất của từng quái; `stop`: một phản ứng trong chuỗi đã nổ xong (`oneStep`). */
-type RunEnd = { end: Duel; swords: Map<string, number>; strikes: Map<string, number>; stop: boolean; carry: Residue | null };
+/** `strikes`: công lúc ra đòn cao nhất của từng quái; `stop`: đã dừng ở lần may rủi thứ hai; `doubt`: những ai tuỳ lần đó. */
+type RunEnd = { end: Duel; swords: Map<string, number>; strikes: Map<string, number>; stop: boolean; mark: Duel | null; doubt: Set<string>; carry: Residue | null };
 
 /**
- * Hành động đang chờ ở hàng chờ `start` đã giải quyết xong (chủ game 22/12: chỉ tính rủi ro cho đòn đánh kế; Trả đòn, Đòn
- * cuối cùng, câu hỏi, hành động nằm dưới trong chuỗi có hàng chờ và dự báo riêng khi tới lượt). Vòng quay thời gian, Cò quay
- * do chính nó mở ra vẫn thuộc về nó. Đang được hỏi Trả đòn thì tính Trả đòn đánh tay của quái đó.
+ * Một lần OK cho hàng chờ `start` đã chạy xong (chủ game 22/12: tính hết chuỗi, chỉ dừng ở chỗ có lần bấm hoặc câu hỏi
+ * mới: Trả đòn, Đòn cuối cùng, Vó ngựa siêu tốc, Rình rập… có hàng chờ và dự báo riêng khi tới lượt). Vòng quay thời gian,
+ * Cò quay do chính nó mở ra vẫn thuộc về nó. Đang được hỏi Trả đòn thì tính Trả đòn đánh tay của quái đó.
  */
 function restful({ end, stop }: RunEnd, start: Duel, depth: number): boolean {
   if (end.winner !== null || stop) return true;
@@ -465,61 +460,56 @@ const peak = (was: Map<string, number>, rows: Array<{ uid: string; atk: number }
 /** Một bước của hàng chờ kèm các lần Rút kiếm, công lúc ra đòn trong bước đó (`stage`: xác nhận hành động trước đã). */
 function foreGo(at: RunEnd): RunEnd {
   const state = at.end;
-  const go = () => oneStep(() => watchSwords(() => foreMove(state.hold?.stage ? confirmStage(state) : state)));
+  const go = () => oneOk(() => watchSwords(() => foreMove(state.hold?.stage ? confirmStage(state) : state)));
   const { value, carry } = apart(at.carry, () => withLuck(null, go).value);
   const { value: end, swords, strikes } = value.value;
-  return { end, swords: peak(at.swords, swords), strikes: peak(at.strikes, strikes), stop: value.stop, carry };
+  return { end, swords: peak(at.swords, swords), strikes: peak(at.strikes, strikes), stop: value.stop, mark: value.mark, doubt: at.doubt, carry };
 }
 
-const startRun = (state: Duel): RunEnd => ({ end: state, swords: new Map(), strikes: new Map(), stop: false, carry: null });
+const startRun = (state: Duel): RunEnd => ({ end: state, swords: new Map(), strikes: new Map(), stop: false, mark: null, doubt: new Set(), carry: null });
+
+/** Bước vừa rồi gặp lần may rủi thứ hai: dừng ở đây, ghi lại ai còn tuỳ nó. */
+function halted(from: Duel, run: RunEnd, late: Late): RunEnd {
+  const doubt = new Set(late.who);
+  // Không biết lần gieo đó đổi ai: mọi thứ đổi kể từ mốc chắc chắn cuối cùng đều chưa chắc.
+  if (late.blind) {
+    const mark = run.mark ?? from;
+    for (const key of foreKeys(mark)) if (judge(mark, run.end, new Map(), new Map(), key)) doubt.add(key);
+  }
+  return { ...run, stop: true, doubt };
+}
 
 /**
- * Chạy hành động đang chờ trên bản sao theo mọi nhánh may rủi. `ends`: trận cuối của từng nhánh; `full`: đã duyệt hết; `extra`:
- * các lần chạy bổ sung (bù khi chưa duyệt hết, hoặc thử xem thứ tự bộ bài / lá trên tay có đổi được bàn không).
+ * Chạy hàng chờ trên bản sao, mỗi khả năng của lần may rủi đầu tiên một lần. `ends`: kết cục theo từng khả năng; `full`: đủ
+ * hết. `last`: như `ends` nhưng chỗ gieo không thấy trên bàn (thứ tự bộ bài, lá trên tay) lấy lá cuối thay vì lá đầu, để
+ * biết kết quả nào tuỳ vào điều đang ẩn; null khi không gặp chỗ nào như vậy.
  */
-function runAll(state: Duel): { ends: RunEnd[]; full: boolean; extra: RunEnd[] } {
-  const seeds: DiceSeeds = new Map();
-  const ends: RunEnd[] = [];
-  const until = Date.now() + FORECAST_MS;
-  let runs = 0;
-  let full = true;
-  let muted = false;
-  const more = () => {
-    runs += 1;
-    return runs <= FORECAST_LEAST || (runs <= FORECAST_RUNS && Date.now() < until);
+function runAll(state: Duel): { ends: RunEnd[]; full: boolean; last: Map<string, RunEnd> | null; paths: string[] } {
+  const pass = (hiddenLast: boolean) => {
+    const seeds: DiceSeeds = new Map();
+    const ends = new Map<string, RunEnd>();
+    let full = true;
+    let muted = false;
+    const walk = (at: RunEnd, trail: DiceTrail, path: string) => {
+      if (restful(at, state, trail.depth) || trail.depth >= FORE_STEPS) {
+        ends.set(path, at);
+        return;
+      }
+      const step = explore(() => foreGo(at), trail, seeds, hiddenLast);
+      full &&= step.full;
+      muted ||= step.muted;
+      for (const row of step.rows) {
+        const to = `${path}/${row.path}`;
+        if (stuck(at.end, row.value.end)) ends.set(to, at);
+        else walk(row.late ? halted(at.end, row.value, row.late) : row.value, row.trail, to);
+      }
+    };
+    walk(startRun(state), freshTrail(), "");
+    return { ends, full, muted };
   };
-  const walk = (at: RunEnd, trail: DiceTrail) => {
-    if (restful(at, state, trail.depth) || trail.depth >= FORE_STEPS) {
-      ends.push(at);
-      return;
-    }
-    const step = explore(() => foreGo(at), trail, seeds, more);
-    full &&= step.full;
-    muted ||= step.muted;
-    for (const row of step.rows) {
-      if (stuck(at.end, row.value.end)) ends.push(at);
-      else walk(row.value, row.trail);
-    }
-  };
-  walk(startRun(state), freshTrail());
-  const extra: RunEnd[] = [];
-  const tries = full ? (muted ? WANDER_MUTED : 0) : WANDER_LOST;
-  const choose = wanderer();
-  for (let i = 0; i < tries; i += 1) {
-    let at = startRun(state);
-    let trail = freshTrail();
-    let broken = false;
-    while (!restful(at, state, trail.depth) && trail.depth < FORE_STEPS) {
-      const depth = trail.depth;
-      const row = wander(() => foreGo(at), trail, seeds, (spot, of) => choose(depth * 10000 + spot, of));
-      broken = !row;
-      if (!row || stuck(at.end, row.value.end)) break;
-      at = row.value;
-      trail = row.trail;
-    }
-    if (!broken) extra.push(at);
-  }
-  return { ends, full, extra };
+  const first = pass(false);
+  const last = first.muted ? pass(true) : null;
+  return { ends: [...first.ends.values()], paths: [...first.ends.keys()], full: first.full && (last?.full ?? true), last: last?.ends ?? null };
 }
 
 /**
@@ -597,10 +587,10 @@ function blank(item: Forecast, why: "sure" | "hidden"): Forecast {
   };
 }
 
-/** Thứ tự cố định của các đáp số: còn nhiều máu trước, rời sân, rồi chết; bằng nhau thì theo chữ. */
-function sortOutcomes(rows: Array<[string, Forecast]>): Forecast[] {
-  const rank = (item: Forecast) => (item.dies ? 2 : item.gone ? 1 : 0);
-  return [...rows].sort(([ka, a], [kb, b]) => rank(a) - rank(b) || (b.hpAfter ?? 0) - (a.hpAfter ?? 0) || (ka < kb ? -1 : 1)).map(([, item]) => item);
+/** Thứ tự cố định của các đáp số: còn nhiều máu trước, rời sân, chết, rồi tới "?". */
+function byOutcome(a: Forecast, b: Forecast): number {
+  const rank = (item: Forecast) => (!item.sure ? 3 : item.dies ? 2 : item.gone ? 1 : 0);
+  return rank(a) - rank(b) || (b.hpAfter ?? 0) - (a.hpAfter ?? 0);
 }
 
 function spanOf(items: Forecast[]): ForecastSpan {
@@ -673,47 +663,54 @@ function foreKeys(state: Duel): string[] {
 }
 
 /**
- * Gộp các lần chạy: mọi nhánh giống nhau thì chắc, khác nhau thì "?" kèm `variants` / `span`; quái ẩn của đối thủ không lộ.
+ * Gộp các kết cục: mọi kết cục giống nhau thì chắc, khác nhau thì "?" kèm `variants` / `span`; quái ẩn của đối thủ không lộ.
  */
-function gather(state: Duel, viewer: Side, { ends, full, extra }: ReturnType<typeof runAll>): Map<string, Forecast> {
+function gather(state: Duel, viewer: Side, { ends, full, last, paths }: ReturnType<typeof runAll>): Map<string, Forecast> {
   const out = new Map<string, Forecast>();
-  const runs = [...ends, ...extra];
-  if (!runs.length) return out;
+  if (!ends.length) return out;
   const foe = (1 - viewer) as Side;
-  let leaky: boolean | null = null;
+  const runs = [...ends, ...(last?.values() ?? [])];
+  const open: Array<{ key: string; item: Forecast; rows: Forecast[] }> = [];
   for (const key of foreKeys(state)) {
-    const results = runs.map((run) => judge(state, run.end, run.swords, run.strikes, key));
-    const first = results.find((item): item is Forecast => item !== null);
-    if (!first) continue;
-    const found = new Map<string, Forecast>();
-    let known = 0;
-    runs.forEach((run, at) => {
-      const item = results[at] ?? judge(state, run.end, run.swords, run.strikes, key, true)!;
-      found.set(JSON.stringify(item), item);
-      if (at < ends.length) known = found.size;
+    const read = (run: RunEnd, always: boolean) => judge(state, run.end, run.swords, run.strikes, key, always);
+    if (!runs.some((run) => run.doubt.has(key) || read(run, false))) continue;
+    const rows = ends.map((run, at) => {
+      const item = read(run, true)!;
+      const other = last ? last.get(paths[at]!) : run;
+      // Tuỳ lần may rủi thứ hai, hoặc tuỳ điều đang ẩn (thứ tự bộ bài, lá trên tay): "?".
+      const known = other && !run.doubt.has(key) && !other.doubt.has(key) && (other === run || JSON.stringify(read(other, true)) === JSON.stringify(item));
+      return known ? item : blank(item, "sure");
     });
-    // Chưa duyệt hết thì mấy lần thử giống nhau cũng chưa phải chắc chắn (kết quả hiếm có thể chưa gặp).
-    const same = full && found.size === 1;
-    const mon = first.kind === "mon" ? findMon(state, key) : null;
-    // Quái của đối thủ đang ẩn, hoặc thành ẩn sau hàng chờ (ở lần chạy nào cũng vậy): không lộ.
+    const mon = findMon(state, key);
+    // Quái của đối thủ đang ẩn, hoặc thành ẩn sau hàng chờ (ở kết cục nào cũng vậy): không lộ.
     const veiledAfter = runs.some((run) => {
       const now = findMon(run.end, key);
       return Boolean(now && sideOfUid(run.end, key) === foe && veiled(run.end, foe, now));
     });
-    const hidden = Boolean(mon && first.side === foe && (veiled(state, foe, mon) || veiledAfter));
-    if (hidden || same) {
-      out.set(key, hidden ? blank(first, "hidden") : first);
+    const first = ends.map((run) => read(run, false)).find((item): item is Forecast => item !== null) ?? rows[0]!;
+    if (mon && first.side === foe && (veiled(state, foe, mon) || veiledAfter)) out.set(key, blank(first, "hidden"));
+    else if (full && rows.every((row) => row.sure && JSON.stringify(row) === JSON.stringify(rows[0]))) out.set(key, first);
+    else {
+      const item = blank(first, "sure");
+      out.set(key, item);
+      open.push({ key, item, rows });
+    }
+  }
+  // Có nhánh lỗi, hoặc đáp số làm lộ điều đang ẩn: chỉ hiện "?".
+  if (!full || !open.length || leaks(state, ends, viewer)) return out;
+  // Các kết cục khác nhau của cả bàn (ô vòng quay khác nhau mà kết quả như nhau thì là một).
+  const worlds = [...new Map(ends.map((_, at) => [JSON.stringify(open.map((row) => row.rows[at])), at] as const)).values()].sort(
+    (a, b) => open.reduce((sum, row) => sum || byOutcome(row.rows[a]!, row.rows[b]!), 0) || a - b,
+  );
+  for (const { item, rows } of open) {
+    if (rows.every((row) => !row.sure)) continue;
+    if (worlds.length <= VARIANTS_MAX) {
+      if (worlds.length > 1) item.variants = worlds.map((at) => rows[at]!);
       continue;
     }
-    const item = blank(first, "sure");
-    out.set(key, item);
-    // Chưa duyệt hết, hoặc bộ bài / lá trên tay đổi được kết quả: không chắc đã đủ đáp số, chỉ hiện "?".
-    if (!full || known < found.size) continue;
-    leaky ??= leaks(state, ends, viewer);
-    if (leaky) continue;
-    const answers = sortOutcomes([...found]);
+    const answers = [...new Map(rows.map((row) => [JSON.stringify(row), row] as const)).values()].sort(byOutcome);
     if (answers.length <= VARIANTS_MAX) item.variants = answers;
-    else item.span = spanOf(answers);
+    else if (answers.every((row) => row.sure)) item.span = spanOf(answers);
   }
   return out;
 }
@@ -722,9 +719,9 @@ function gather(state: Duel, viewer: Side, { ends, full, extra }: ReturnType<typ
 export type QueueFates = { now: Map<string, Forecast> };
 
 /**
- * Gc6: kết quả của đúng hành động đang chờ trên mọi mục tiêu bị ảnh hưởng (quái theo uid, người chơi theo "face:N"), như
- * người xem `viewer` được biết. Rỗng khi không có hàng chờ. Gọi lại mỗi khi trận đổi (nên nhớ theo `state`): bước sau vào
- * hàng chờ thì có dự báo của riêng nó.
+ * Gc6: kết quả sau hết chuỗi mà một lần OK chạy, trên mọi mục tiêu bị ảnh hưởng (quái theo uid, người chơi theo "face:N"),
+ * như người xem `viewer` được biết. Rỗng khi không có hàng chờ. Gọi lại mỗi khi trận đổi (nên nhớ theo `state`): Trả đòn và
+ * các câu hỏi, lần bấm sau đó có dự báo của riêng nó.
  */
 export function queueForecast(state: Duel, viewer: Side): Map<string, Forecast> {
   return queueShown(state, viewer) ? gather(state, viewer, runAll(state)) : new Map();
