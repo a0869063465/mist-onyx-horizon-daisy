@@ -5131,8 +5131,8 @@ export const stillFlower = (id: string | null | undefined): boolean => Boolean(i
 /** Hoa không đánh tay được (không nút Tấn công, không vào Phục kích): cả họ. Hoa mãng xà tử thần (chủ game 21/12) không đánh
  *  tay nhưng KHÔNG phải quái đứng yên: vẫn chặn được. */
 export const noStrike = (id: string | null | undefined): boolean => isFlower(id);
-/** Hoa mãng xà tử thần (chủ game 21/12): công chỉ dùng cho Hấp thụ, nên cũng không đánh trả hay Trả đòn bằng tay. */
-export const noStrikeBack = (id: string | null | undefined): boolean => id === "hoa-mang-xa-tu-than";
+/** Cả họ Hoa cũng không đánh trả hay Trả đòn bằng tay, dù được buff công (mãng xà chủ game 21/12, hai lá còn lại 22/12). */
+export const noStrikeBack = (id: string | null | undefined): boolean => isFlower(id);
 
 /**
  * Số của Hấp thụ theo lá (đọc từ chữ lá, chủ game 21/12).

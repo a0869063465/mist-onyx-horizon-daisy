@@ -1528,6 +1528,7 @@ export const PENDING_NOTES: string[] = [
   "Kén ngài về tay giữ số đếm nhưng đếm ngược: giảm 1 khi về tay, giảm 1 mỗi đầu lượt của bạn, xuống dưới 0 thì bị phá huỷ. Trên tay nó không tự nở và Chân kén mất theo. Gã hề đáng sợ cũng đếm ngược trên tay cho đến 0.",
   "Quái thú về bộ bài mất hết buff, bất lợi và số đếm, chỉ giữ lượng máu đã mất.",
   "Các quái ngoài bộ như Kén ngài, các Ngài, Hoa ác ma, Chị em Harpie tốn 1 mana khi triệu hồi từ tay. Quái token về tay thì biến mất.",
+  "Hoa ăn thịt người và Hoa ác ma không đánh trả bằng tay nữa, dù được buff công.",
 ];
 
 function remarkOf(notes: string[]) {

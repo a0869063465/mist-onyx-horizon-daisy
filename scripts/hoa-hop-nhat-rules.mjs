@@ -121,7 +121,7 @@ test("Hoa mãng xà tử thần không đứng yên: chặn được; không đ�
   const hit = D.attackFace(board([[0, mon("x", PLAIN, { atk: 3 })]], [[0, mon("h", XA)]]), "x");
   const block = D.assignBlock(hit, "h");
   assert.equal(block.hold?.blocker, "h", block.live);
-  assert.ok(D.noStrike(XA) && D.noStrikeBack(XA) && !D.noStrikeBack(MA));
+  assert.ok(D.noStrike(XA) && D.noStrikeBack(XA) && D.noStrikeBack(MA));
   const s = board([[0, mon("h", XA, { atk: 5 })]], [prey(10)]);
   for (const n of [D.attackMonster(s, "h", "x"), D.attackFace(s, "h")]) {
     assert.equal(n.pending, null, n.live);
