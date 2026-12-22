@@ -277,11 +277,107 @@ test("Đòn cuối cùng: không né được", () => {
   assert.equal(landed, 20);
 });
 
-test("Bị tẩy não rồi về tay: lá vào mộ chủ gốc (luật Tẩy não 06/12)", () => {
-  both(() => hit(PLAIN, { atk: 9 }, { mind: { from: 0, slot: 0 } }), () => {}, (s) => {
-    assert.equal(inHand(s, 1).length + inHand(s, 0).length, 0);
-    assert.equal(s.players[0].spent.filter((id) => id === HOP).length, 1, said(s));
+/** Cả hai bỏ lượt: hết `n` lượt chung. */
+const rounds = (s, n = 1) => {
+  for (let i = 0; i < n; i += 1) {
+    const clock = s.clock;
+    for (let k = 0; k < 4 && s.clock === clock; k += 1) s = D.endTurn({ ...s, gemCap: null, gemWarn: null, upkeep: null, players: s.players.map((p) => ({ ...p, orb: 1, flask: 0 })) });
+    assert.equal(s.clock, clock + 1, "hết lượt chung: " + said(s));
+  }
+  return s;
+};
+
+test("Về tay: bất lợi không bị xoá và tiếp tục đếm khi lá nằm trên tay (chủ game 22/12), máu trên tay không đổi", () => {
+  const harm = { stun: 3, vulnerable: 2, gag: 4, curse: true, blaze: { from: 0 }, rune: true, dusk: { by: "z", left: 2 }, nullMdef: 2, hex: { left: 3 }, wet: 2, poison: { stacks: 2, left: 2, perfect: false, from: 0, kind: "giant" }, erode: { from: 0, left: 3, layers: [1, 3] } };
+  both(() => hit(PLAIN, { atk: 9 }, { hp: 2, maxHp: 3, def: 9, mdef: 9, ...harm }), () => {}, (s) => {
+    homeWith(2)(s);
+    const at0 = inHand(s)[0].saved;
+    assert.deepEqual([at0.stun, at0.gag, at0.poison.left, at0.erode.layers.length], [3, 4, 2, 2], "vừa về tay: còn nguyên");
+    const one = inHand(rounds(s))[0];
+    assert.deepEqual([one.saved.stun, one.saved.vulnerable, one.saved.gag, one.saved.dusk.left, one.saved.nullMdef, one.saved.hex.left, one.saved.wet, one.saved.poison.left], [2, 1, 3, 1, 1, 2, 1, 1]);
+    assert.deepEqual(one.saved.erode.layers, [2]);
+    assert.equal(one.hp, 2, "trên tay không mất máu");
+    const three = inHand(rounds(s, 3))[0].saved;
+    assert.deepEqual([three.stun, three.vulnerable, three.gag, three.dusk, three.nullMdef, three.hex, three.wet, three.poison, three.erode], [0, 0, 1, undefined, undefined, undefined, 0, undefined, undefined], "hết hạn thì mất");
+    assert.ok(three.curse && three.blaze && three.rune, "loại vĩnh viễn còn");
   });
+});
+
+test("Về tay: thời hạn trên tay chạy đúng bằng lúc đứng trên sân", () => {
+  const harm = { stun: 4, vulnerable: 3, chain: 3, gag: 5, hex: { left: 5 }, wet: 3, dusk: { by: "z", left: 3 }, nullMdef: 3, poison: { stacks: 1, left: 4, perfect: false, from: 0, kind: "queen" }, erode: { from: 0, left: 4, layers: [4, 2] } };
+  const keys = Object.keys(harm);
+  const field = rounds(board([], [mon("f", PLAIN, { ...BIG, ...harm })]), 2);
+  const seen = find(field, "f");
+  for (const who of [0, 1]) {
+    const held = { ...pile(HOP), saved: { ...mon("x", HOP), ...harm } };
+    const s = rounds(board([], [], who === 0 ? { reserve: [held] } : {}, who === 1 ? { reserve: [held] } : {}), 2);
+    const got = inHand(s, who)[0].saved;
+    for (const key of keys) assert.deepEqual(got[key], seen[key], key);
+  }
+});
+
+test("Về tay: Hoá đá, cấm chặn hết lượt thì mất, thủ trả lại không quá lá gốc", () => {
+  both(() => hit(PLAIN, { atk: 9 }, { def: 0, mdef: 0, stone: { def: 4, mdef: 1 }, noBlock: true, noCover: true }), () => {}, (s) => {
+    const got = inHand(rounds(s, 2))[0].saved;
+    assert.deepEqual([got.stone, got.def, got.mdef, got.noBlock, got.noCover], [undefined, 1, 1, false, undefined]);
+  });
+});
+
+test("Lá khác về tay (cơ chế chung) cũng đếm bất lợi; lá không dính bất lợi giữ nguyên", () => {
+  const sick = { ...pile(PLAIN), saved: mon("x", PLAIN, { stun: 2 }) };
+  const well = { ...pile(LIZ), saved: mon("y", LIZ) };
+  const s = rounds(board([], [], { reserve: [sick, well, pile(THO)] }));
+  const got = s.players[0].reserve;
+  assert.equal(got.find((c) => c.id === PLAIN).saved.stun, 1);
+  assert.deepEqual(got.find((c) => c.id === LIZ).saved, well.saved);
+});
+
+test("Triệu hồi lại khi bất lợi còn hạn: ra sân vẫn dính phần còn lại", () => {
+  both(() => hit(PLAIN, { atk: 9 }, { stun: 4, hp: 2, maxHp: 3 }), () => {}, (s) => {
+    let n = rounds(s);
+    n = { ...n, turn: 1, players: n.players.map((p) => ({ ...p, orb: 3, summons: 0 })) };
+    const back = D.summon(n, n.players[1].reserve.findIndex((c) => c.id === HOP), 1);
+    const m = back.players[1].field[1];
+    assert.equal(m?.cardId, HOP, said(back));
+    assert.deepEqual([m.stun, m.hp], [3, 2]);
+  });
+});
+
+test("Tẩy não / Thay đổi trái tim: né trượt vẫn về tay, là tay chủ gốc (chủ game 22/12)", () => {
+  for (const mind of [{ from: 0, slot: 0 }, { from: 0, slot: 0, heart: true }]) {
+    both(() => hit(PLAIN, { atk: 9 }, { mind, stun: 2 }), (s, t) => assert.ok(t.mind), (s) => {
+      homeWith(3, 0)(s);
+      assert.equal(inHand(s, 1).length, 0, "không lên tay bên đang giữ");
+      assert.ok(!s.players.some((p) => (p.spent ?? []).includes(HOP)), "không vào mộ bên nào");
+      assert.equal(inHand(s, 0)[0].saved.mind, undefined);
+      assert.equal(inHand(rounds(s), 0).length, 1, "hết lượt không sinh thêm lá");
+      assert.ok(!rounds(s).players.some((p) => p.field.some((m) => m?.cardId === HOP)));
+    });
+  }
+});
+
+test("Tẩy não: có Gương của các linh hồn và Giải thoát linh hồn án ngữ thì về tay không tính là chết", () => {
+  both(() => {
+    let s = board([mon("a", PLAIN, { ...BIG, atk: 9 })], [hop("t", { mind: { from: 0, slot: 0 } })], { soulMirror: true, soulWall: true }, { soulMirror: true, soulWall: true });
+    s = { ...s, mirrorSeen: [[], []] };
+    return passAll(D.attackMonster(s, "a", "t"));
+  }, () => {}, (s) => {
+    homeWith(3, 0)(s);
+    assert.ok(!/Gương của các linh hồn/.test(said(s)), said(s));
+  });
+});
+
+test("Đang bị tẩy não mà phần còn lại hạ được nó: vẫn vào mộ chủ gốc", () => {
+  for (let i = 0; i < 20; i += 1) {
+    const s = hit("hiep-si-huyen-bi", { atk: 8 }, { hp: 2, maxHp: 3, mind: { from: 0, slot: 0 } });
+    assert.equal(find(s, "t"), null);
+    assert.equal(s.players[0].spent.filter((id) => id === HOP).length, 1, said(s));
+    assert.equal(inHand(s, 0).length + inHand(s, 1).length, 0);
+  }
+});
+
+test("Đứng nhờ sân kia (Tủ ma thuật tử thần): về tay chủ thật", () => {
+  both(() => hit(PLAIN, { atk: 9 }, { abroad: 0 }), () => {}, homeWith(3, 0));
 });
 
 test("Bản sao / linh hồn: né trượt thì biến mất, không lên tay", () => {

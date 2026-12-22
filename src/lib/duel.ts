@@ -7802,11 +7802,17 @@ function hopPile(mon: FieldMon): PileMon {
   const base = mon.fake ? fakeMonsterCard(printed) : printed;
   const cap = Math.min(pile.maxHp, base.hp);
   const hp = Math.min(pile.hp, cap);
-  const saved = { ...pile.saved, atk: Math.min(pile.saved.atk, base.atk), def: Math.min(pile.saved.def, base.def), mdef: Math.min(pile.saved.mdef, base.mdef), maxHp: cap, hp, raised: undefined };
+  // Hoá đá đang giữ phần thủ đã trừ: phần đó cũng không vượt mức lá gốc.
+  const stone = pile.saved.stone ? { def: Math.min(pile.saved.stone.def, Math.max(0, base.def - pile.saved.def)), mdef: Math.min(pile.saved.stone.mdef, Math.max(0, base.mdef - pile.saved.mdef)) } : undefined;
+  const saved = { ...pile.saved, stone, atk: Math.min(pile.saved.atk, base.atk), def: Math.min(pile.saved.def, base.def), mdef: Math.min(pile.saved.mdef, base.mdef), maxHp: cap, hp, raised: undefined };
   return { ...pile, maxHp: cap, hp, saved };
 }
 
-/** Né trượt: thỏ rời sân về tay như Robot mini, Thế thân, Hoán vị từ trường (lá ngửa thì về tay ngửa); bản sao, linh hồn thì biến mất. */
+/**
+ * Né trượt: thỏ rời sân về tay như Robot mini, Thế thân, Hoán vị từ trường (lá ngửa thì về tay ngửa); bản sao, linh hồn thì
+ * biến mất. Đang bị Tẩy não / Thay đổi trái tim hay đứng nhờ sân kia (Tủ ma thuật tử thần) thì vẫn về tay, là tay CHỦ GỐC (chủ
+ * game 22/12), không vào mộ như luật chung của Tẩy não (`mindGrave`).
+ */
 function hopHome(state: Duel, uid: string): Duel {
   const side = ownerSide(state, uid);
   const mon = side === null ? null : state.players[side].field.find((unit) => unit?.uid === uid) ?? null;
@@ -7815,16 +7821,15 @@ function hopHome(state: Duel, uid: string): Duel {
   const owner = state.players[side];
   const field = owner.field.map((unit) => (unit?.uid === uid ? null : unit)) as Player["field"];
   const kept = keptField(mon) ? [hopPile(mon)] : [];
-  // Đang bị tẩy não hay đổi chủ: `mindGrave` (luật chủ game 06/12) đưa lá vào mộ chủ gốc.
-  const open = faceUpOnField(mon) && !mon.mind ? kept.map((pile) => pile.id) : [];
-  const home = mon.abroad ?? side;
+  const open = faceUpOnField(mon) ? kept.map((pile) => pile.id) : [];
+  const home = mon.mind?.from ?? mon.abroad ?? side;
   if (home === side) return patch({ ...state, seq: state.seq + 1 }, side, showHome({ ...owner, field, reserve: [...owner.reserve, ...kept] }, open));
-  const master = state.players[home];
-  const held = patch({ ...state, seq: state.seq + 1 }, home, showHome({ ...master, reserve: [...master.reserve, ...kept] }, open));
-  const left = patch(held, side, { ...held.players[side], field });
-  const players = [...left.players] as [Player, Player];
-  players[side] = { ...players[side], spent: owner.spent };
-  return { ...left, players };
+  // Rời sân bên đang giữ trước, không qua `patch` của ô đó: lá không chết nên không vào mộ, không kích gì lúc chết.
+  const players = [...state.players] as [Player, Player];
+  players[side] = gearHome(owner, { ...owner, field });
+  const left = patch({ ...state, seq: state.seq + 1, players }, side, players[side]);
+  const master = left.players[home];
+  return patch(left, home, showHome({ ...master, reserve: [...master.reserve, ...kept] }, open));
 }
 
 /**
@@ -17654,6 +17659,39 @@ function finishRound(state: Duel): Duel {
   return askTrim(flushVirus(withResults(state, marked, { blocked: false, reflect: false, turn: true })));
 }
 
+/**
+ * Bất lợi của lá trên tay (chủ game 22/12: "các bất lợi tiếp tục chạy khi về tay"), chung cho mọi quái về tay: hết lượt chung thì
+ * bộ đếm và thời hạn chạy như lúc đứng trên sân (cùng cách trừ với `endTurnCore`, `duskTick`, `erosionTick`, `hauntTick`,
+ * `dropSisterTemps`), hết hạn thì mất; loại vĩnh viễn (Hắc hoả, Mùi máu, ấn chú…) còn nguyên. Chỉ bộ đếm: lá trên tay
+ * không mất máu và không bị tiêu diệt (chủ game chưa nói). `own`: bên vừa cầm lượt chung (cấm chặn hết ở lượt của chính nó).
+ */
+function handHarm(reserve: PileMon[], side: Side, own: boolean): PileMon[] {
+  return reserve.map((pile) => {
+    const mon = pile.saved as FieldMon | undefined;
+    if (!mon || (!harmShift(mon) && mon.thunder === undefined && !mon.noCover)) return pile;
+    const layers = (mon.erode?.layers ?? (mon.erode?.left ? [mon.erode.left] : [])).map((n) => n - 1).filter((n) => n > 0);
+    const poison = mon.poison && mon.poison.left !== null ? { ...mon.poison, left: mon.poison.left - 1 } : mon.poison;
+    const saved: FieldMon = {
+      ...unstone(mon),
+      stun: Math.max(0, mon.stun - 1),
+      vulnerable: Math.max(0, mon.vulnerable - 1),
+      chain: Math.max(0, (mon.chain ?? 0) - 1),
+      gag: Math.max(0, (mon.gag ?? 0) - 1),
+      hex: mon.hex && mon.hex.left > 1 ? { left: mon.hex.left - 1 } : undefined,
+      wet: mon.wet && mon.wet < 90 ? Math.max(0, mon.wet - 1) : mon.wet,
+      noBlock: isStill(mon.cardId) ? true : own ? false : mon.noBlock,
+      noCover: undefined,
+      dusk: mon.dusk && mon.dusk.left > 1 ? { ...mon.dusk, left: mon.dusk.left - 1 } : undefined,
+      nullMdef: (mon.nullMdef ?? 0) > 1 ? (mon.nullMdef ?? 0) - 1 : undefined,
+      poison: poison?.left === 0 ? undefined : poison,
+      erode: mon.erode && layers.length ? { from: mon.erode.from, left: Math.max(...layers), layers } : undefined,
+      haunt: mon.haunt && mon.haunt.at === side ? { ...mon.haunt, cut: mon.haunt.cut + 1, hit: false, fresh: false } : undefined,
+      thunder: undefined,
+    };
+    return { ...pile, saved };
+  });
+}
+
 function endTurnCore(state: Duel): Duel {
   const locked = talkLock(state);
   if (locked) return locked;
@@ -17719,7 +17757,7 @@ function endTurnCore(state: Duel): Duel {
     magnetCall: undefined,
     aside: 0,
     turns: (current.turns ?? 0) + 1,
-    reserve: current.reserve.map((pile) => (pile.freeAt == null ? pile : { ...pile, freeAt: undefined })),
+    reserve: handHarm(current.reserve, side, true).map((pile) => (pile.freeAt == null ? pile : { ...pile, freeAt: undefined })),
   };
   let next = patch(state, side, current);
   const incoming = next.players[foe];
@@ -17744,6 +17782,7 @@ function endTurnCore(state: Duel): Duel {
     acted: false,
     attackLock: Math.max(0, incoming.attackLock - 1),
     mirror: Math.max(0, incoming.mirror - 1),
+    reserve: handHarm(incoming.reserve, foe, false),
     field: incoming.field.map((mon) => {
       if (!mon) return mon;
       const cocoon = mon.cardId === "ken-ngai" || mon.cardId === "chan-ken";
