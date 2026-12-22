@@ -28,8 +28,8 @@ class Dice {
   late: Late | null = null;
   /** Gặp chỗ gieo chỉ đổi thứ không thấy trên bàn (thứ tự bộ bài, lá trên tay). */
   muted = false;
-  /** Đang trong một cú kéo cần gồm nhiều số (`rollTogether`): `open` = cú kéo này là lần may rủi đầu tiên. */
-  pull: { open: boolean } | null = null;
+  /** Đang trong một cú kéo cần (`rollTogether`): quá nhiều kết cục nên dự báo không rẽ, chỉ ghi "?" (chủ game 22/12). */
+  pull = false;
 
   constructor(
     trail: DiceTrail,
@@ -45,14 +45,13 @@ class Dice {
   /** Chọn 1 trong `of` khả năng còn lại của ô `key`. */
   private take(key: string, of: number, calm: number, who?: string[]): number {
     if (of <= 1) return 0;
-    if (this.first.size && !this.first.has(key) && !this.pull?.open) {
+    if (this.pull || (this.first.size && !this.first.has(key))) {
       this.late ??= { who: new Set(), blind: false };
       if (who) for (const uid of who) this.late.who.add(uid);
       else this.late.blind = true;
       return Math.min(of - 1, calm);
     }
     this.first.add(key);
-    if (this.pull) this.pull.open = true;
     const take = Math.min(of - 1, this.script[this.path.length] ?? 0);
     this.path.push({ take, of });
     return take;
@@ -160,15 +159,15 @@ export function rollAmong(weights: number[], mute = false, who?: string[]): numb
   return ends[at]! - weights[at]! / 2;
 }
 
-/** Nhiều số của cùng một cú kéo cần (3 ô của Máy quay thưởng, 3 nòng của Cò quay): dự báo tính là MỘT lần may rủi. */
+/** Một cú kéo cần (3 ô của Máy quay thưởng, 3 nòng của Cò quay): quá nhiều kết cục, dự báo không liệt kê mà ghi "?". */
 export function rollTogether<T>(run: () => T): T {
   if (!dice || dice.pull) return run();
   const own = dice;
-  own.pull = { open: false };
+  own.pull = true;
   try {
     return run();
   } finally {
-    own.pull = null;
+    own.pull = false;
   }
 }
 
