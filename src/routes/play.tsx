@@ -436,7 +436,7 @@ import {
   stealPicks,
   PLATE_BEAST,
 } from "@/lib/duel";
-import { foreRun, queueForecast, reachOf, type Forecast as QueueFore, type ForecastStatus, type ForeRun, type Reach } from "@/lib/preview";
+import { foreRun, queueFates, reachOf, type Forecast as QueueFore, type ForecastStatus, type ForeRun, type QueueFates, type Reach } from "@/lib/preview";
 import { advisedAt, advisedMark, advisedRow } from "@/lib/row-advice";
 import { findFusion, findKnightFusion, FUSIONS, hexBonus, isHexer, SET_FUSIONS, thirdKnight, type FuseMat } from "@/lib/fusion";
 import { COUNT_MARKS, fieldSpots, SHEET_SPOTS, loadAlertLook, loadField, markScale, matchBoard, type FieldKey } from "@/lib/layouts";
@@ -6411,29 +6411,49 @@ function PlayPage() {
   }, [duel, spellStage, net?.seat]);
   // Gc6 (chủ game 19/12): đòn đang ở hàng chờ thì hiện SẴN kết quả trên máu/chỉ số/bất lợi, không cần bấm OK (OK chỉ chốt
   // hàng chờ). Chỉ để vẽ, không đổi luật, không chặn bấm; hàng chờ xong thì duel đổi và bản này tự tắt.
-  const foreMap = useMemo(() => {
-    if (!duel || ghost) return NO_FORE;
+  const foreFates = useMemo((): QueueFates | null => {
+    if (!duel || ghost) return null;
     try {
       const side = viewerSide(duel, boardActor(duel), net?.seat ?? null);
-      if (duel.step === "respond" && duel.hold) return queueForecast(duel, side);
+      if (duel.step === "respond" && duel.hold) return queueFates(duel, side);
       // Dòng chảy đã lên mà chưa bấm OK (đòn đánh tay đang ngắm đủ mục tiêu): báo trước như đã tuyên bố đòn đó (chủ game 20/12).
-      if (queue || duel.step !== "main" || duel.turn !== side || duel.hold || aim?.kind !== "attack" || !aimLit) return NO_FORE;
+      if (queue || duel.step !== "main" || duel.turn !== side || duel.hold || aim?.kind !== "attack" || !aimLit) return null;
       const attacker = duel.players[side].field.find((unit) => unit?.uid === aim.uid);
-      if (!attacker || attacker.hornNew) return NO_FORE;
+      if (!attacker || attacker.hornNew) return null;
       let declared: Duel;
       if (aimLit === "face") declared = attackFace(duel, aim.uid);
       else {
         const [foeSide, slot] = aimLit.split("-").map(Number);
         const target = duel.players[foeSide as Side]?.field[slot];
-        if (!target || foeSide === side) return NO_FORE;
+        if (!target || foeSide === side) return null;
         declared = attackMonster(duel, aim.uid, target.uid);
       }
-      if (declared === duel || declared.step !== "respond" || !declared.hold || declared.hold.stage) return NO_FORE;
-      return queueForecast(stageHold(declared), side);
+      if (declared === duel || declared.step !== "respond" || !declared.hold || declared.hold.stage) return null;
+      return queueFates(stageHold(declared), side);
     } catch {
-      return NO_FORE;
+      return null;
     }
   }, [duel, ghost, net?.seat, queue, aim, aimLit]);
+
+  // Xoay kết cục may rủi (chủ game 22/12): 0 = "?" mặc định, 1 = thuận lợi cho bên ra đòn, 2 = bất lợi; bấm nền sân trống xoay.
+  const [fateStep, setFateStep] = useState<0 | 1 | 2>(0);
+  useEffect(() => setFateStep(0), [duel, aim, aimLit]);
+  const fateLuck = foreFates?.luck ?? null;
+  const foreMap = !foreFates ? NO_FORE : !fateLuck || fateStep === 0 ? foreFates.now : fateStep === 1 ? fateLuck.good.map : fateLuck.bad.map;
+  // Sang kết cục có quái né thì quái đó lóe sáng như lúc né thật (quái né có thể không có trong `map`, vẽ lá như thường).
+  useEffect(() => {
+    if (!duel || !fateLuck || fateStep === 0) return;
+    const fate = fateStep === 1 ? fateLuck.good : fateLuck.bad;
+    const look = viewerSide(duel, boardActor(duel), net?.seat ?? null);
+    for (const uid of fate.dodged) {
+      const seat = seatOf(duel, uid);
+      if (!seat) continue;
+      const box = SLOT_BOX[screenSide(seat.side, look)][seat.index];
+      emitFx({ t: "flare", x: box.x + box.w / 2, y: box.y + box.h / 2, w: box.w });
+      setLift(uid);
+      window.setTimeout(() => setLift((now) => (now === uid ? null : now)), FLARE_MS);
+    }
+  }, [fateStep, fateLuck]);
 
   if (!duel) {
     return (
@@ -11676,6 +11696,13 @@ function PlayPage() {
           startPress(event);
           // A touch anywhere but the hand puts the picked card back.
           if (!(event.target as HTMLElement).closest(".hand, .hand-acts, .row-arrows, .hand-peek, .hand-arrow, .stage-back, .msheet-back")) setHandPick(null);
+        }}
+        onClick={(event) => {
+          // Bấm nền sân trống khi hàng chờ có may rủi: xoay "?" -> thuận lợi -> bất lợi (chủ game 22/12). Ngoài ra không làm gì.
+          if (!fateLuck) return;
+          const target = event.target as HTMLElement;
+          if (target !== event.currentTarget && !target.closest(".diorama > .board-art")) return;
+          setFateStep((step) => ((step + 1) % 3) as 0 | 1 | 2);
         }}
         onPointerDown={graspAsk}
         onPointerMove={dragAsk}
