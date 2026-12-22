@@ -123,6 +123,7 @@ import {
   pileLeft,
   FIELD_SLOTS,
   pickCounter,
+  releaseFast,
   skipCounter,
   endTurn,
   fieldName,
@@ -930,7 +931,52 @@ const FORE_CHIPS: Array<[ForecastStatus, { key: string; art: string; id: string;
   ["wet", { key: "wet", art: "wet", id: "am-uot", span: "", has: (mon) => (mon.wet ?? 0) > 0 }],
 ];
 
+/**
+ * Siêu tốc hiện ở hàng chờ (chủ game 22/12): Trả đòn, Đòn cuối cùng, Vó ngựa huỷ diệt, Rình rập đang chờ người đang đến lượt
+ * bấm OK (`duel.fast`). Icon đứng cạnh quái ra đòn, dòng chảy tới mục tiêu như hàng chờ thường; chỉ giao diện.
+ */
+const FAST_ORB = "fast:";
+
+function fastName(duel: Duel): string {
+  const fast = duel.fast;
+  if (!fast) return "";
+  if (fast.kind === "rite") return "Đòn cuối cùng";
+  if (fast.kind === "hoof") return "Vó ngựa huỷ diệt";
+  if (fast.kind === "imp") return "Rình rập";
+  const mon = fieldMon(duel, fast.uid);
+  return fast.skill !== null && mon ? castName(mon.cardId, fast.skill) : "Trả đòn";
+}
+
+function fastOrb(duel: Duel): ChainOrb {
+  const fast = duel.fast!;
+  const skill = fast.kind === "counter" ? fast.skill : null;
+  const tone = skill === null ? "red" : "blue";
+  const goal: FlowEnd = fast.target === "face" ? { face: (1 - fast.side) as Side } : { uid: fast.target };
+  return {
+    id: `${FAST_ORB}${fast.id}`,
+    kind: skill === null ? "attack" : "skill",
+    side: fast.side,
+    source: fast.uid,
+    cardId: fieldMon(duel, fast.uid)?.cardId ?? null,
+    spell: fast.cardId,
+    near: fast.uid,
+    by: null,
+    to: [{ end: goal, tone }],
+    tone,
+    skill,
+    strike: null,
+    base: `${FAST_ORB}${fast.id}`,
+    aim: fast.target,
+    notice: fastName(duel),
+    done: false,
+    end: null,
+    goal,
+  };
+}
+
 function boardActor(duel: Duel): Side {
+  // Hiệu ứng siêu tốc đang chờ OK: bên được bấm là bên đang làm việc.
+  if (duel.fast) return duel.fast.by;
   const sangan = sanganPicking(duel);
   if (sangan) return sangan.side;
   // Câu hỏi nam châm của người chơi lúc máy đang đánh (Gramma chết giữa lượt máy): bên bị hỏi là bên làm việc, nếu không bảng
@@ -3814,7 +3860,7 @@ function PlayPage() {
   }, [busy, queue, ghost, loaded]);
 
   useEffect(() => {
-    if (!duel || ghost || busy || duel.winner !== null || duel.mode !== "ai" || duel.reel || duel.wheel || !loaded || tutorial || trial || queue) return;
+    if (!duel || ghost || busy || duel.winner !== null || duel.mode !== "ai" || duel.reel || duel.wheel || duel.fast || !loaded || tutorial || trial || queue) return;
     const aiResponds = duel.step === "respond" && duel.hold?.priority === 1 && !duel.hold.stage;
     const aiMain = duel.turn === 1 && duel.step === "main";
     const aiParley = Boolean(duel.parley && duel.step === "main" && parleyPicker(duel) === 1);
@@ -4412,7 +4458,8 @@ function PlayPage() {
     if (!prev) {
       // A match opened while something waits (a reload in an online match): the line shows what waits.
       const reach = reachFor(duel);
-      setChain((list) => stepChain(null, duel, list, reach));
+      const waiting = duel.fast && duel.fast.by === viewerSide(duel, boardActor(duel), netRef.current?.seat ?? null) ? [fastOrb(duel)] : [];
+      setChain((list) => [...stepChain(null, duel, list.filter((orb) => !orb.id.startsWith(FAST_ORB)), reach), ...waiting]);
       return;
     }
     // A new match (Đấu lại, Chơi lại) starts clean: nothing of the last one plays out on it.
@@ -4478,7 +4525,17 @@ function PlayPage() {
     }
     // Dòng chảy đợt 2: whom it lands on; a random one shows whom its roll hits once confirmed (chủ game 28/10, 29/10).
     const reach = reachFor(duel);
-    setChain((list) => stepChain(prev, duel, list, reach));
+    const waiting = duel.fast && duel.fast.by === viewerNow ? fastOrb(duel) : null;
+    setChain((list) => {
+      const held = list.filter((orb) => orb.id.startsWith(FAST_ORB));
+      let rest = list.filter((orb) => !orb.id.startsWith(FAST_ORB));
+      // Nhịp chờ mới thì bỏ icon của việc đã xong, chỉ còn hiệu ứng đang chờ.
+      if (waiting && !held.some((orb) => orb.id === waiting.id)) rest = rest.filter((orb) => !orb.done);
+      const stepped = stepChain(prev, duel, rest, reach);
+      // Bấm OK rồi thì icon đang chờ phát (fire) như hàng chờ thường; `fast.id` mới là nhịp kế.
+      const past = held.filter((orb) => orb.id !== waiting?.id).map((orb) => (orb.done ? orb : { ...orb, done: true, end: "fire" as const }));
+      return waiting ? [...stepped, ...past, held.find((orb) => orb.id === waiting.id) ?? waiting] : [...stepped, ...past];
+    });
     if (prev.mode === "ai" && duel.mode === "ai") {
       try {
         const learned = absorb(loadHabits(), watchSnap(prev), watchSnap(duel), scratch.current);
@@ -6160,7 +6217,7 @@ function PlayPage() {
 
   const drawShowing = drawShows.length > 0;
   const fuseKey = (() => {
-    if (!duel || duel.step !== "main" || duel.winner || duel.turn !== viewerSide(duel, boardActor(duel), net?.seat ?? null)) return "";
+    if (!duel || duel.step !== "main" || duel.winner || duel.fast || duel.turn !== viewerSide(duel, boardActor(duel), net?.seat ?? null)) return "";
     const player = duel.players[duel.turn];
     const bits: string[] = [];
     // Như `fuseCore`: quái ở sân bên kia (Hộp ma thuật) hay bị tẩy não nặng không làm nguyên liệu.
@@ -6296,7 +6353,8 @@ function PlayPage() {
   const lightSeen = useRef<{ actor: Side; clock: number } | null>(null);
   const cueTimer = useRef(0);
   useEffect(() => {
-    if (!duel) return;
+    // Nhịp chờ OK của siêu tốc chỉ mượn quyền bấm một lúc: không tính là đổi lượt.
+    if (!duel || duel.fast) return;
     const actorNow = boardActor(duel);
     const viewerNow = viewerSide(duel, actorNow, net?.seat ?? null);
     const clock = duel.clock ?? 1;
@@ -6400,10 +6458,10 @@ function PlayPage() {
 
   useEffect(() => {
     setOkFlare(false);
-    if (!queue) return;
+    if (!queue && !duel?.fast) return;
     const t = window.setTimeout(() => setOkFlare(true), 2000);
     return () => window.clearTimeout(t);
-  }, [queue, aim, vowAsk, hornAsk, chronoAsk, digPick, ghost]);
+  }, [queue, aim, vowAsk, hornAsk, chronoAsk, digPick, ghost, duel?.fast?.id]);
   // Lá chọn từ bảng (`auto`): đứng một nhịp rồi tự bay về tay. Hook phải nằm TRƯỚC `if (!duel) return`.
   const autoShow = drawShows[0] && !drawShows[0].wait ? drawShows[0] : null;
   useEffect(() => {
@@ -6432,6 +6490,8 @@ function PlayPage() {
     if (!duel || ghost) return null;
     try {
       const side = viewerSide(duel, boardActor(duel), net?.seat ?? null);
+      // Siêu tốc đang chờ OK: chỉ báo trước kết quả của hiệu ứng đó, chỉ cho người được bấm.
+      if (duel.fast) return duel.fast.by === side ? queueFates(duel, side) : null;
       if (duel.step === "respond" && duel.hold) return queueFates(duel, side);
       // Đang được hỏi Trả đòn (chủ game 22/12): cũng báo trước kết quả Trả đòn đánh tay, xoay "?"/thuận lợi/bất lợi như hàng chờ.
       if (duel.counterAsk) return queueFates(duel, side);
@@ -6496,9 +6556,10 @@ function PlayPage() {
   const mine = !ghost && !busy && duel.winner === null && (duel.mode === "hotseat" || duel.mode === "test" || actor === (duel.mode === "ai" ? 0 : viewer));
   const gemHold = duel.gemCap === viewer || duel.gemWarn === viewer;
   const wheelOwner: Side | null = duel.wheel ? (duel.players[0].field.some((mon) => mon?.uid === duel.wheel?.uid) ? 0 : 1) : null;
-  const canPlay = mine && duel.step === "main" && duel.turn === viewer && !duel.upkeep && !gemHold && !duel.counterAsk && !queue && !sanganPicking(duel);
+  const canPlay = mine && duel.step === "main" && duel.turn === viewer && !duel.upkeep && !gemHold && !duel.counterAsk && !duel.fast && !queue && !sanganPicking(duel);
   // The OK button is a tick while something waits for an answer or for this side's confirmation.
-  const ticking = Boolean(ghost) || responding || Boolean(queue);
+  const fastMine = mine && duel.fast?.by === viewer;
+  const ticking = Boolean(ghost) || responding || Boolean(queue) || fastMine;
   // Con mắt (chủ game 28/10): the match after the tick, as if the opponent does not answer; only what is certain.
   // The eye is open whenever a reaction row stands, whether this side has acted or not (chủ game 30/10); only X opens
   // when this side has an action to cancel. With nothing of this side queued the preview is the match as it goes on if
@@ -7214,7 +7275,8 @@ function PlayPage() {
    * can add more answers before the tick. Nothing that waits leaves this screen.
    */
   function queueStep(prev: Duel, next: Duel): { next: Duel; kind: "act" | "answer" } | null {
-    if (!mine || tutorial || next.winner !== null || next.mid !== prev.mid) return null;
+    // Siêu tốc đang chờ OK đã hiện ở hàng chờ riêng của nó (`duel.fast`): không xếp thêm hàng chờ nào.
+    if (!mine || tutorial || next.winner !== null || next.mid !== prev.mid || prev.fast || next.fast) return null;
     // A choice the rules ask for while an action resolves (Hắc ám kỵ sĩ Gaia's stance, a pick of cards…) is made at once.
     if (prev.parley || next.parley || prev.swordAsk || prev.plumeAsk || prev.birdAsk || prev.clockAsk || prev.preyAsk || prev.reel || prev.recall) return null;
     const declared =
@@ -9694,7 +9756,7 @@ function PlayPage() {
   }
 
   const foeSide = (viewer === 0 ? 1 : 0) as Side;
-  const canDrawNow = Boolean(mine && duel.step === "main" && duel.turn === viewer && !gemHold && !duel.counterAsk && !you.drawLock && you.draws < 1 && pileLeft(you) > 0);
+  const canDrawNow = Boolean(mine && duel.step === "main" && duel.turn === viewer && !gemHold && !duel.counterAsk && !duel.fast && !you.drawLock && you.draws < 1 && pileLeft(you) > 0);
   drawNow.current = () => {
     if (queueBlocked()) return;
     if (canDrawNow) apply(draw(duel));
@@ -9725,7 +9787,7 @@ function PlayPage() {
   const shownMonster = reserveHeld ? monsterCard(reserveHeld.id) : undefined;
   const shownSpell = inspect?.pile === "spell" ? spellCard(you.hand[inspect.index] ?? "") : inspect?.pile === "env" ? spellCard(inspect.id) : undefined;
   // Trả đòn (luật mới): quái của mình vừa chịu đòn mà còn sống phải trả đòn trước khi làm gì khác.
-  const counterSeat = mine && duel.counterAsk ? you.field.findIndex((mon) => mon?.uid === duel.counterAsk?.uid) : -1;
+  const counterSeat = mine && duel.counterAsk && !duel.fast ? you.field.findIndex((mon) => mon?.uid === duel.counterAsk?.uid) : -1;
   const graspAsk = (event: ReactPointerEvent<HTMLElement>) => {
     const target = event.target as HTMLElement;
     if (target.closest("button, a, input")) return;
@@ -10683,6 +10745,8 @@ function PlayPage() {
     return { name, icon: hit?.icon ?? "sparkles", kind: glowKind(facts) === "slow" ? "slow" : glowKind(facts) === "buff" ? "green" : glowKind(facts), brief };
   };
   const iconLook = (orb: ChainOrb): IconLook => {
+    // Đòn cuối cùng, Vó ngựa huỷ diệt đang chờ OK: icon là tranh lá phép đó.
+    if (orb.id.startsWith(FAST_ORB) && orb.spell) return { type: "art", src: spellSrc(orb.spell), ring: orb.tone };
     if (orb.kind === "block") return { type: "medal", tone: "gold", icon: "crossed-swords" };
     if (orb.kind === "blockLock") return { type: "art", src: "/ui/kw/luon-lach-1.webp", ring: orb.tone };
     if (orb.kind === "spell") return { type: "art", src: orb.spell ? spellSrc(orb.spell) : null, ring: orb.tone };
@@ -10708,6 +10772,10 @@ function PlayPage() {
   // Two quick taps on an icon: its card. A skill's sheet opens on that skill (chủ game 23/10).
   const openIcon = (orb: ChainOrb) => {
     if (orb.kind === "spell" && orb.spell) {
+      setInspect({ pile: "env", id: orb.spell, from: "chain" });
+      return;
+    }
+    if (orb.id.startsWith(FAST_ORB) && orb.spell) {
       setInspect({ pile: "env", id: orb.spell, from: "chain" });
       return;
     }
@@ -10842,7 +10910,8 @@ function PlayPage() {
   const pinnedLine = pinnedId === null ? null : trailDots.find((dot) => dot.id === pinnedId)?.text ?? null;
   // While the icons show, a notice of one of them shows only when it is tapped; anything else is a prompt to the
   // player (a wrong move, a pick to make) and shows by itself for a few seconds (chủ game 23/10).
-  const lineText = pinnedLine ?? (toast && !chain.some((orb) => orb.notice === toast) ? toast : "");
+  // Đang chờ OK siêu tốc: dòng chữ ghi tên hiệu ứng.
+  const lineText = pinnedLine ?? (fastMine ? fastName(duel) : toast && !chain.some((orb) => orb.notice === toast) ? toast : "");
   const fuseHeld = fuseShow ? you.reserve[fuseShow.index] : undefined;
   const fusePartner = fuseShow ? you.field.find((mon) => mon?.uid === fuseShow.uid) ?? null : null;
   const fuseThird = fuseShow?.third ? you.field.find((mon) => mon?.uid === fuseShow.third) ?? null : null;
@@ -12313,15 +12382,15 @@ function PlayPage() {
           <ReactionLine
             orbs={chain}
             centresRef={flowCentres}
-            closing={!responding}
+            closing={!responding && !fastMine}
             spots={iconSpots}
             mid={ry(51)}
             endOf={flowEnd}
             lookOf={iconLook}
             noteOf={iconNote}
-            hint={responding && lineText ? <NoticeText text={veilNotice(spoken(lineText, viewer), duel, viewer)} /> : null}
+            hint={(responding || fastMine) && lineText ? <NoticeText text={veilNotice(spoken(lineText, viewer), duel, viewer)} /> : null}
             hintKey={`${pinnedId ?? ""}:${lineText}`}
-            hintPinned={pinnedLine !== null}
+            hintPinned={pinnedLine !== null || fastMine}
             cardOf={orbCard}
             onSheet={openIcon}
             onClosed={() => setChain((list) => (list.every((orb) => orb.done) ? [] : list))}
@@ -13974,7 +14043,7 @@ function PlayPage() {
               {eyeOn ? <OracleOrb kind="eye" state={ghost ? "look" : "open"} /> : <img className="act-new is-eye" src="/ui/act2/eye-gold.webp?v=1" alt="" draggable={false} style={{ "--w": 8.25 } as CSSProperties} />}
             </button>
           )}
-          {!replay && (ghost || (mine && okReady && !board.endTurn.hidden && !askUpkeep && !gemHold && !duel.recall && !duel.counterAsk && ((duel.step === "main" && duel.turn === viewer) || (responding && duel.hold) || queue))) ? (
+          {!replay && (ghost || (mine && !board.endTurn.hidden && !askUpkeep && !gemHold && !duel.recall && (duel.fast ? fastMine : okReady && !duel.counterAsk && ((duel.step === "main" && duel.turn === viewer) || (responding && duel.hold) || queue)))) ? (
             <button
               ref={okBtn}
               type="button"
@@ -13986,6 +14055,10 @@ function PlayPage() {
                   // Xem trước đang chạy: bỏ bản sao rồi chạy thật.
                   okAfterGhost.current = true;
                   stopGhost();
+                  return;
+                }
+                if (duel.fast) {
+                  apply(releaseFast(duel));
                   return;
                 }
                 if (markId) return;
@@ -14048,7 +14121,7 @@ function PlayPage() {
             onAsk={askRow}
           />
         ) : null}
-        {dropMenu && !duel.counterAsk
+        {dropMenu && !duel.counterAsk && !duel.fast
           ? (() => {
               const built = dropRows(dropMenu);
               return built ? <UnitActs rows={built.rows} box={built.box} soloRed={false} onAsk={(row) => askRow(dropMenu.uid, row)} /> : null;
@@ -14087,7 +14160,7 @@ function PlayPage() {
             })()
           : null}
         {swapActs ? <UnitActs rows={swapActs.rows} box={swapActs.box} soloRed={false} down /> : null}
-        {aim?.kind === "menu" && !duel.counterAsk ? (
+        {aim?.kind === "menu" && !duel.counterAsk && !duel.fast ? (
           <UnitChips
             duel={duel}
             uid={aim.uid}
