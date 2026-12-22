@@ -552,7 +552,9 @@ function strikerSide(state: Duel): Side {
   const pending = state.pending;
   if (state.wheel) return owner(state.wheel.uid);
   if (state.reel) return owner(state.reel.uid);
-  if (!pending) return owner(state.counterAsk?.uid);
+  // Trả đòn đang chờ (kể cả cướp lượt trước khi đòn kia nổ): bên trả đòn là bên ra đòn.
+  if (state.counterAsk) return owner(state.counterAsk.uid);
+  if (!pending) return state.turn;
   if (pending.kind === "spell" || pending.kind === "lash") return pending.owner;
   // Lá chắn phản đòn: skill đã đảo chiều, bên phản là bên ra đòn.
   if (pending.kind === "beam") return pending.back ? ((1 - owner(pending.caster)) as Side) : owner(pending.caster);

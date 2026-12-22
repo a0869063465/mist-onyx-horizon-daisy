@@ -479,10 +479,11 @@ export type Player = {
   /**
    * Cổng dung hợp (chủ game 21/12): lá môi trường tự lên sân khi bộ bài là "Bộ bài dung hợp" (`fusionDeck`), song song với
    * `env` (GX-01 hay lá môi trường khác). Có trường này là lá đang trên sân. Sổ ghi để rút đúng 1 lần mỗi việc (`fuseGateTick`):
-   * `seen` khoá các quái dung hợp đã tính lần triệu hồi (uid; Chị em Harpie theo `kin.id`), `watch` quái dung hợp của bên này
-   * đang ở sân và số lá rút khi nó xuống mộ, `grave` các lá dung hợp đang trong mộ ở lần tính trước.
+   * Theo LOẠI lá (chủ game 22/12): `seen` các loại đã tính lần triệu hồi, `dead` các loại đã tính lần xuống mộ (mỗi loại mỗi việc
+   * 1 lần cả trận; Chị em Harpie là 1 loại). `watch` quái dung hợp của bên này đang ở sân và số lá rút khi nó xuống mộ, `grave` các
+   * lá dung hợp đang trong mộ ở lần tính trước, `rate` số lá đã tính lúc triệu hồi của từng loại.
    */
-  fuseGate?: { seen: string[]; watch: Array<{ key: string; id: string; n: number }>; grave: string[] };
+  fuseGate?: { seen: string[]; dead?: string[]; rate?: Record<string, number>; watch: Array<{ key: string; id: string; n: number }>; grave: string[] };
   /** Lá phép Hắc pháp sư tạo trên tay (chủ game 07/12): id các lá còn giữ, `left` = lượt chung còn lại trước khi đổi. */
   mageHand?: { ids: string[]; left: number };
   /** Đếm cộng dồn số lá tạo thẳng lên tay mà số lá trên tay không đổi (Phù Thuỷ Áo Đen đổi lá sau 2 lượt): giao diện đọc chênh lệch để cho lá mới ra giữa sân. */
@@ -2644,10 +2645,17 @@ function wheelLanded(extra: string | null, uid: string): boolean {
   return landSector(uid) % 3 === 0;
 }
 
-function breakWitch(state: Duel, side: Side, owner: Player, uid: string, beforeStars: number): Duel {
+/** Dòng chảy thời gian trượt (chủ game 22/12): chủ Phù thuỷ thời gian mất thẳng số máu này (không chặn được, không phải đòn tấn công). */
+export const FLOW_MISS_HP = 12;
+
+/** Vòng quay trượt: Phù thuỷ thời gian tự huỷ; `toll` = máu người chơi chủ nó mất thêm (Dòng chảy thời gian). */
+function breakWitch(state: Duel, side: Side, owner: Player, uid: string, beforeStars: number, toll = 0): Duel {
   const field = owner.field.map((unit) => (unit?.uid === uid ? { ...unit, hp: 0 } : unit));
-  const next = pingStars(patch(state, side, dropDead({ ...owner, field })), side, beforeStars, owner.stars);
-  return note(next, `Vòng quay trượt. ${monsterCard("phu-thuy-thoi-gian")?.name ?? "Phù thuỷ thời gian"} tự huỷ.`, "spell");
+  const broken = pingStars(patch(state, side, dropDead({ ...owner, field })), side, beforeStars, owner.stars);
+  const line = `Vòng quay trượt. ${monsterCard("phu-thuy-thoi-gian")?.name ?? "Phù thuỷ thời gian"} tự huỷ`;
+  if (toll <= 0) return note(broken, `${line}.`, "spell");
+  const player = broken.players[side];
+  return checkWinner(note(patch(broken, side, { ...player, hp: player.hp - toll }), `${line}, ${sideName(side)} mất ${toll} máu.`, "spell"));
 }
 
 /** The owner pulls the time wheel: where it stops is drawn now, not before (chủ game 30/10). */
@@ -8535,11 +8543,23 @@ function aiCounter(state: Duel, side: Side): Duel {
   if (state.mode !== "ai" || side !== 1 || !state.counterAsk) return state;
   const ask = state.counterAsk;
   // Thử trên bản sao: đòn Kiếm tiên đang chờ hồi của việc thật không bị bản thử dùng mất.
+  // Kẻ đánh né được (chủ game 22/12: Trả đòn vẫn né bình thường): máy cân nhắc như đòn trúng, chọn Trả đòn rồi mới gieo né thật,
+  // không được biết trước kết quả.
+  const from = [...state.players[0].field, ...state.players[1].field].find((mon) => mon?.uid === ask.from) ?? null;
+  const chancy = Boolean(from && (DODGERS.has(from.cardId) || from.cardId === "tho-den-tinh-nghich") && !passiveOff(from)) && state.rites?.strike !== ask.uid;
   const swords = swordDue.splice(0);
-  const tried = quietBooks(() => pickCounter(state, "phys"));
+  const wasOff = dodgeOff;
+  if (chancy) dodgeOff = true;
+  let tried: Duel;
+  try {
+    tried = quietBooks(() => pickCounter(state, "phys"));
+  } finally {
+    dodgeOff = wasOff;
+  }
   const triedSwords = swordDue.splice(0);
   swordDue = swords;
   const take = () => {
+    if (chancy) return quietBooks(() => pickCounter(state, "phys"));
     swordDue.push(...triedSwords);
     return tried;
   };
@@ -8599,6 +8619,10 @@ function pickCounterCore(state: Duel, mode: "phys"): Duel {
   // Rút kiếm (Kiếm sĩ diệt rồng, chủ game 15/12): Trả đòn cũng là ra đòn, hồi 3 máu và +4 công cho đòn này (rồng thì nhân đôi).
   const drawn = slayerOn(mon) ? drawSword(mon, attacker) : null;
   const power = liveAtk(mon) + (drawn?.atk ?? 0);
+  // Trả đòn vẫn né được như đòn thường (chủ game 22/12). Mỗi Trả đòn là một đòn riêng nên gieo mới; Bạch hổ tắt né như lúc nó tấn công.
+  dodgeRolls.delete(attacker.uid);
+  const blowing = drawn?.mon ?? mon;
+  const dodged = furyRun(state, mon.uid, attacker.uid, () => rabbitDodge(attacker, blowing));
   if (drawn) mon = sheathe(drawn.mon, drawn.atk);
   // Siêu ma đạo kiếm sĩ (chủ game 16/12): Trả đòn của nó (cả lúc cướp lượt) là sát thương phép bóng tối, kích ấn chú.
   const darkCounter = mon.cardId === MAGIC_SWORD && magicStrike(mon);
@@ -8607,10 +8631,10 @@ function pickCounterCore(state: Duel, mode: "phys"): Duel {
     return strikeSpell(dark.mon, dark.raw, foe.field);
   };
   // Kiếm (Hiệp sĩ át chủ bài): Trả đòn cũng là ra đòn, đòn ba phần.
-  const acePart = aceOn(mon) ? aceParts(mon, power) : null;
-  const blow = blade ? furyRun(state, mon.uid, attacker.uid, () => takePhysical(attacker, power, foe.field)) : acePart ? beastStrike(attacker, acePart, foe.field) : darkCounter ? darkHit() : takePhysical(attacker, power, foe.field);
+  const acePart = !dodged && aceOn(mon) ? aceParts(mon, power) : null;
+  const blow = dodged ? { mon: { ...attacker, charge: attacker.charge + 1 }, bite: 0, surplus: 0 } : blade ? furyRun(state, mon.uid, attacker.uid, () => takePhysical(attacker, power, foe.field)) : acePart ? beastStrike(attacker, acePart, foe.field) : darkCounter ? darkHit() : takePhysical(attacker, power, foe.field);
   // Long thần hoàn trả đòn cũng là ra đòn (chủ game 28/11): Bạch hổ đóng băng kẻ bị đánh, xong thì về dạng gốc.
-  const frozen = mon.cardId === DRAGON && wears(mon, DRAGON_CARDS.tiger) && !numb(mon) ? frostOf(blow.mon) : blow.mon;
+  const frozen = !dodged && mon.cardId === DRAGON && wears(mon, DRAGON_CARDS.tiger) && !numb(mon) ? frostOf(blow.mon) : blow.mon;
   const field = foe.field.map((unit) => (unit?.uid === attacker.uid ? frozen : unit));
   // Sát thương gây ra tính đủ, không kẹp theo máu còn lại (chủ game 07/12).
   const lost = blow.bite + blow.surplus;
@@ -8620,7 +8644,7 @@ function pickCounterCore(state: Duel, mode: "phys"): Duel {
   // Kiếm vương (chủ game 13/12): Trả đòn là đánh tay nên cũng xuyên chặn, hạ kẻ bị trả thì sát thương dư vào người chơi.
   const pierce = bladePierce(mon) && frozen.hp <= 0 && blow.surplus > 0 ? blow.surplus : 0;
   const pierceLine = pierce ? ` Xuyên chặn gây ${pierce} sát thương lên người chơi.` : "";
-  const hit = (fistGuard(mon) ? dimFist : shedStriker)(note(patch(mine, fromSide, dropDead({ ...foe, hp: foe.hp - pierce, field: field as Player["field"] })), `${cardOf(mon).name} trả đòn, gây ${lost} ${darkCounter ? "sát thương phép" : "sát thương"} lên ${cardOf(attacker).name}.${acePart ? ` ${aceLine(mon, acePart)}.` : ""}${frostLine}${pierceLine}`, darkCounter ? "spell" : "hit"), mon.uid);
+  const hit = (fistGuard(mon) ? dimFist : shedStriker)(note(patch(mine, fromSide, dropDead({ ...foe, hp: foe.hp - pierce, field: field as Player["field"] })), dodged ? `${cardOf(mon).name} trả đòn, ${cardOf(attacker).name} né đòn.` : `${cardOf(mon).name} trả đòn, gây ${lost} ${darkCounter ? "sát thương phép" : "sát thương"} lên ${cardOf(attacker).name}.${acePart ? ` ${aceLine(mon, acePart)}.` : ""}${frostLine}${pierceLine}`, darkCounter && !dodged ? "spell" : "hit"), mon.uid);
   const next = checkWinner(hornAt(hit, mon.uid));
   const marked = traced(state, done(next), { kind: "attack-monster", actor: side, ok: true, cardId: mon.cardId, target: monsterTarget(state, attacker.uid), end: null });
   return marked.winner !== null ? { ...marked, step: "over" } : marked;
@@ -15513,7 +15537,7 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
       const before = you.stars;
       const paid = pay(you, 2);
       if (!paid) return note(state, "Cần 2 mana.");
-      if (!wheelLanded(extra, uid)) return breakWitch(state, side, paid, uid, before);
+      if (!wheelLanded(extra, uid)) return breakWitch(state, side, paid, uid, before, FLOW_MISS_HP);
       const yourField = paid.field.map((unit) => {
         if (!unit) return unit;
         if (unit.uid === uid) return { ...unit, dim: true };
@@ -17981,7 +18005,8 @@ export function aiStep(state: Duel): Duel {
   const chrono = ready.find((mon) => mon.cardId === "phu-thuy-thoi-gian");
   if (chrono && canTargetFoe(state)) {
     const lowAlly = me.field.some((mon) => mon && mon.uid !== chrono.uid && monStars(mon) < 3);
-    if (me.orb >= 2 && (foes.length > 0 || lowAlly)) {
+    // Trượt là mất 12 máu: máy không liều khi trượt là thua (chủ game 22/12).
+    if (me.orb >= 2 && me.hp > FLOW_MISS_HP && (foes.length > 0 || lowAlly)) {
       const wave = progress(state, useSkill(state, chrono.uid, null, 2, true));
       if (wave) return wave;
     }
@@ -25786,6 +25811,11 @@ function fuseKey(mon: FieldMon): string {
   return isSister(mon.cardId) && mon.kin ? mon.kin.id : mon.uid;
 }
 
+/** Loại của lá dung hợp trong sổ Cổng dung hợp: id lá; 3 lá Chị em Harpie chung loại lá gốc. */
+function fuseKind(id: string): string {
+  return isSister(id) ? SISTERS_CARD : id;
+}
+
 /** Lá dung hợp (kể cả 3 lá Chị em Harpie) trong mộ của bên này. */
 function fuseGraveIds(player: Player): string[] {
   return (player.spent ?? []).filter((id) => fuseTier(id) > 0);
@@ -25794,12 +25824,14 @@ function fuseGraveIds(player: Player): string[] {
 /**
  * Cổng dung hợp (chủ game 21/12, ĐÃ CHỐT), chạy sau mỗi việc (`traced`), mỗi bên chỉ tính quái dung hợp của MÌNH:
  * - Triệu hồi (mọi đường: kéo từ tay, dung hợp trên sân, Chị em Harpie, Valkyrion, hồi sinh…): quái dung hợp mới lên sân mình
- *   (uid chưa tính; không tính linh hồn Đánh cắp linh hồn, quái mượn/tẩy não, quái ở nhờ Hộp ma thuật) thì rút 1 lá; bậc 2 rút 2,
+ *   (loại chưa tính; không tính linh hồn Đánh cắp linh hồn, quái mượn/tẩy não, quái ở nhờ Hộp ma thuật) thì rút 1 lá; bậc 2 rút 2,
  *   trừ khi nó làm từ nguyên liệu bậc 1 (phần bậc 1 đã rút lúc nguyên liệu vào mộ) thì rút 1.
  * - Xuống mộ (vào mộ thật, kể cả làm nguyên liệu dung hợp ra quái khác, bị kéo từ tay/bộ xuống mộ): rút đúng số đã rút lúc
  *   triệu hồi nó (bậc 1: 1; bậc 2: 2, làm từ bậc 1: 1); lá dung hợp vào mộ không từ sân thì theo bậc. Token, về tay, về bộ, tách
  *   ra (Safe mode Valkyrion) không tính. Chị em Harpie tính 1 lần khi lá cuối cùng của nhóm xuống mộ (Claude tự hiểu, CHỜ).
- * - Ghi nhớ theo từng quái: chết rồi triệu hồi lại là quái mới. Hết bộ bài thì rút được bao nhiêu hay bấy nhiêu.
+ * - Ghi nhớ theo LOẠI lá (chủ game 22/12, thay "theo từng quái"): mỗi loại chỉ rút 1 lần khi triệu hồi và 1 lần khi xuống mộ cả
+ *   trận. Đẩy về tay triệu hồi lại, hồi sinh, bản thứ hai cùng loại (Kính vạn hoa): không rút lại. Hết bộ bài thì rút được bao nhiêu
+ *   hay bấy nhiêu.
  * - Cổng bị tạm dừng / vô hiệu: vẫn ghi sổ nhưng không rút.
  */
 function fuseGateTick(state: Duel): Duel {
@@ -25834,6 +25866,13 @@ function fuseGateTick(state: Duel): Duel {
       return false;
     };
     const events: Array<{ n: number; text: string }> = [];
+    const dead = [...(book.dead ?? [])];
+    const rate = { ...(book.rate ?? {}) };
+    const bury = (id: string, n: number) => {
+      if (dead.includes(id)) return;
+      dead.push(id);
+      events.push({ n, text: `${monsterCard(id)?.name ?? id} xuống mộ` });
+    };
     // Xuống mộ: quái đang theo dõi đã rời mọi sân và lá của nó vừa vào mộ.
     const watch: Array<{ key: string; id: string; n: number }> = [];
     for (const row of book.watch) {
@@ -25842,35 +25881,37 @@ function fuseGateTick(state: Duel): Duel {
         continue;
       }
       const sister = row.id === SISTERS_CARD;
-      if (take((id) => (sister ? isSister(id) || id === SISTERS_CARD : id === row.id))) events.push({ n: row.n, text: `${monsterCard(row.id)?.name ?? row.id} xuống mộ` });
+      if (take((id) => (sister ? isSister(id) || id === SISTERS_CARD : id === row.id))) bury(row.id, row.n);
     }
     // Lá dung hợp vào mộ không từ sân (nguyên liệu trên tay, bị kéo từ tay/bộ): rút theo bậc.
     for (const [id, n] of gain) {
       if (isSister(id) || n <= 0) continue;
-      for (let k = 0; k < n; k += 1) events.push({ n: fuseTier(id), text: `${monsterCard(id)?.name ?? id} xuống mộ` });
+      bury(id, rate[id] ?? fuseTier(id));
     }
     // Triệu hồi: quái dung hợp mới trên sân mình.
     const seen = [...book.seen];
-    const known = new Set(seen);
+    const watched = new Set(watch.map((row) => row.key));
     const rows = fuseRecipes();
     for (const mon of player.field) {
       if (!mon || mon.wraith || mon.mind || mon.abroad !== undefined) continue;
       const tier = fuseTier(mon.cardId);
       if (!tier) continue;
       const key = fuseKey(mon);
-      if (known.has(key)) continue;
-      known.add(key);
-      seen.push(key);
-      const id = isSister(mon.cardId) ? SISTERS_CARD : mon.cardId;
+      if (watched.has(key)) continue;
+      watched.add(key);
+      const id = fuseKind(mon.cardId);
       // Bậc 2 làm từ nguyên liệu bậc 1 (nguyên liệu đó vừa vào mộ trong cùng việc): phần bậc 1 đã rút, chỉ rút thêm 1.
       const fed = tier >= 2 && rows.some((row) => row.result === id && row.materials.some((mat) => fuseTier(mat) === tier - 1 && (fresh.get(mat) ?? 0) > 0));
-      const n = fed ? 1 : tier;
+      const n = Math.min(fed ? 1 : tier, rate[id] ?? tier);
       watch.push({ key, id, n });
+      if (seen.includes(id)) continue;
+      seen.push(id);
+      rate[id] = n;
       events.push({ n, text: `${mon.lurk ? "quái thú ẩn mình" : (monsterCard(id)?.name ?? id)} được triệu hồi` });
     }
-    const same = !events.length && watch.length === book.watch.length && seen.length === book.seen.length && graveNow.length === book.grave.length && graveNow.every((id, at) => id === book.grave[at]);
+    const same = !events.length && watch.length === book.watch.length && watch.every((row, at) => row.key === book.watch[at]!.key) && seen.length === book.seen.length && graveNow.length === book.grave.length && graveNow.every((id, at) => id === book.grave[at]);
     if (same) continue;
-    let you: Player = { ...player, fuseGate: { seen, watch, grave: graveNow } };
+    let you: Player = { ...player, fuseGate: { seen, dead, rate, watch, grave: graveNow } };
     let got = 0;
     if (events.length && fuseGateLive(player) && next.winner === null) {
       for (const event of events) {

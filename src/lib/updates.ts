@@ -1522,6 +1522,9 @@ export const PENDING_NOTES: string[] = [
   "Môi trường và tường thành dùng chung 6 ô thành: mỗi môi trường (lá môi trường của bộ, Cổng không gian GX-01, Cổng dung hợp, Từ trường, Vùng hỗn mang) chiếm 1 ô. Hết ô thì không đặt thêm tường thành hay dấu ấn, không dùng được Nghi thức của Phù Thuỷ Áo Đen và Hiến tế của Hắc ám kỵ sĩ Gaia. Riêng Gương phòng hộ vẫn dùng được khi nó đang đứng sẵn trên sân hoặc khi phe bạn đang bị đánh.",
   "Mỗi bên chỉ có 1 Vùng hỗn mang của Hắc ám kỵ sĩ Gaia, nên Hắc ám kỵ sĩ Gaia thứ hai không dùng được Hiến tế. Khi Hắc ám kỵ sĩ Gaia bị Tẩy não, Vùng hỗn mang vẫn ở ô thành cũ và vẫn buff cho nó.",
   "Khi đòn đang chờ có may rủi (Thỏ đen tinh nghịch, Chiến binh kỳ nhông, Chiến binh cưỡi rồng né đòn, hoặc vòng quay của Phù thuỷ thời gian), kết quả báo trước hiện dấu ?. Bấm ra ngoài để xem lần lượt kết quả thuận lợi, bất lợi, rồi về dấu ?.",
+  "Dòng chảy thời gian của Phù thuỷ thời gian: vòng quay trượt thì Phù thuỷ thời gian tự huỷ và người chơi dùng nó mất 12 máu.",
+  "Thỏ đen tinh nghịch, Chiến binh kỳ nhông và Chiến binh cưỡi rồng giờ né được cả Trả đòn, xác suất như khi bị đánh thường.",
+  "Cổng dung hợp: mỗi loại quái dung hợp chỉ cho rút bài 1 lần khi triệu hồi và 1 lần khi xuống mộ trong cả trận.",
 ];
 
 function remarkOf(notes: string[]) {

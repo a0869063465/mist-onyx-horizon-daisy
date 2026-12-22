@@ -29,6 +29,7 @@ import {
   chaosSummon,
   CHAOS_MAGE,
   DARK_MAGE,
+  FLOW_MISS_HP,
   GAIA,
   offerVow,
   vowBar,
@@ -720,7 +721,7 @@ function skillMoves(state: Duel, mon: FieldMon, list: Move[]) {
       tryMove(list, state, ["skill", mon.uid, null, index, false, offers.slice(0, need).map((unit) => unit.uid).join(",")]);
     }
   }
-  if (id === "phu-thuy-thoi-gian" && me.orb >= 2) tryMove(list, state, ["skill", mon.uid, null, 2, true, null]);
+  if (id === "phu-thuy-thoi-gian" && me.orb >= 2 && me.hp > FLOW_MISS_HP) tryMove(list, state, ["skill", mon.uid, null, 2, true, null]);
   if (id === "rong-boc-trung") tryMove(list, state, ["stance", mon.uid]);
   if (id === "ken-ngai" && (mon.level ?? 0) >= 4 && (mon.level ?? 0) <= 5) selfs.push(1);
   if (id === "may-quay-thuong" && me.orb >= 1) aims.push(1);

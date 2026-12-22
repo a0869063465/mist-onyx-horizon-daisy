@@ -243,6 +243,108 @@ test("Dòng chảy thời gian: một lần xoay cho cả sân", () => {
   for (const slot of [0, 1]) assert.equal(f.luck.good.map.get(uid(s, 1, slot)).dies, true);
   assert.equal(f.luck.bad.map.get(witch).dies, true);
   for (const slot of [0, 1]) assert.ok(!f.luck.bad.map.has(uid(s, 1, slot)));
+  // Trượt thì người chơi mất 12 máu (chủ game 22/12): có trong kết cục bất lợi, mặc định "?".
+  const face = f.luck.bad.map.get("face:0");
+  assert.equal(face.hpBefore, 20);
+  assert.equal(face.hpAfter, 8);
+  assert.equal(face.dies, false);
+  assert.ok(!f.luck.good.map.has("face:0"));
+  assert.equal(f.now.get("face:0").sure, false);
+  assert.ok(!f.luck.bad.map.has("face:1"));
+});
+
+test("Dòng chảy thời gian trượt: Phù thuỷ tự huỷ, chủ nó mất 12 máu; máu từ 12 trở xuống thì thua", () => {
+  const spin = (hp, index, sector, side = 0) => {
+    let s = board({ [side === 0 ? 0 : 5]: ["phu-thuy-thoi-gian"] }, { 0: ["khong-lo-mot-mat", tough()] });
+    if (side === 1) s = board({}, { 0: ["phu-thuy-thoi-gian"] }, { turn: 1, round: 1 });
+    s = { ...s, players: s.players.map((p, i) => (i === side ? { ...p, hp } : p)) };
+    const target = index === 1 ? uid(s, 1, 0) : null;
+    return { s, next: D.settleWheel({ ...s, wheel: { id: 9, uid: uid(s, side, 0), target, index, sector } }) };
+  };
+  const a = spin(20, 2, 1).next;
+  assert.equal(a.players[0].hp, 8, a.live);
+  assert.equal(a.players[1].hp, 20);
+  assert.equal(a.winner, null);
+  assert.ok(!a.players[0].field[0]);
+  assert.ok(a.log.some((line) => /mất 12 máu/.test(line)));
+  assert.equal(spin(13, 2, 1).next.winner, null);
+  for (const hp of [12, 5]) {
+    const lost = spin(hp, 2, 1).next;
+    assert.equal(lost.winner, 1, `${hp} máu`);
+    assert.equal(lost.step, "over");
+  }
+  assert.equal(spin(5, 2, 0).next.players[0].hp, 5, "trúng thì không mất máu");
+  const aged = spin(5, 1, 1).next;
+  assert.equal(aged.players[0].hp, 5, "Cường hoá Lão hoá trượt chỉ tự huỷ");
+  assert.ok(!aged.players[0].field[0]);
+  const foe = spin(20, 2, 1, 1).next;
+  assert.equal(foe.players[1].hp, 8, foe.live);
+  assert.equal(foe.players[0].hp, 20);
+  const low = spin(12, 2, 0).s;
+  const f = P.queueFates(D.stageHold(D.declareSkill(low, uid(low, 0, 0), null, 2)), 0);
+  assert.equal(f.luck.bad.map.get("face:0").dies, true, "báo trước: trượt là thua");
+});
+
+/** Kẻ đánh `id` (bên 0) vừa đánh Khổng lồ (bên 1): bên 1 được hỏi Trả đòn. */
+const riposte = (id, atk, stats = {}, back = "khong-lo-mot-mat") => {
+  const s = board({ 0: [id, { atk: 1, def: 0, mdef: 0, hp: 20, maxHp: 20, ...stats }] }, { 0: [back, tough({ atk })] });
+  return { ...s, turn: 1, counterAsk: { uid: uid(s, 1, 0), from: uid(s, 0, 0) } };
+};
+
+test("Trả đòn vẫn né được: Thỏ đen tinh nghịch, Chiến binh kỳ nhông, Chiến binh cưỡi rồng (đòn từ 5)", () => {
+  for (const [id, atk, low, high] of [[RABBIT, 2, 0.28, 0.85], [LIZARD, 5, 0.5, 0.8], ["chien-binh-cuoi-rong", 5, 0.5, 0.8]]) {
+    const s = riposte(id, atk);
+    let dodged = 0;
+    for (let i = 1; i <= 300; i += 1) {
+      const next = D.withSeed(i, () => D.pickCounter(s, "phys"));
+      const mon = next.players[0].field[0];
+      if (mon.hp === 20) {
+        dodged += 1;
+        assert.ok(next.dodge?.uids.includes(mon.uid), "lóe sáng né");
+        assert.match(next.log.join(" "), /né đòn/);
+      } else assert.equal(mon.hp, 20 - atk);
+      assert.equal(next.players[1].orb, 4, "vẫn trả 1 mana");
+      assert.equal(next.counterAsk, null);
+    }
+    assert.ok(dodged > 300 * low && dodged < 300 * high, `${id} né ${dodged}/300`);
+  }
+  // Đòn dưới 5 thì hai con Linh hoạt không né; bị Giải giới thì không né.
+  for (const s of [riposte(LIZARD, 4), riposte("chien-binh-cuoi-rong", 4), riposte(LIZARD, 6, { disarm: 2 }), riposte(RABBIT, 6, { disarm: 2 })]) {
+    for (let i = 1; i <= 60; i += 1) assert.ok(D.withSeed(i, () => D.pickCounter(s, "phys")).players[0].field[0].hp < 20);
+  }
+});
+
+test("Trả đòn bằng skill: Chiến binh kỳ nhông né skill từ 5 sát thương", () => {
+  const s = riposte(LIZARD, 1, {}, "phu-thuy-ti-hon");
+  let dodged = 0;
+  for (let i = 1; i <= 100; i += 1) if (D.withSeed(i, () => D.useSkill(s, uid(s, 1, 0), uid(s, 0, 0), 0)).players[0].field[0].hp === 20) dodged += 1;
+  assert.ok(dodged > 45 && dodged < 85, `${dodged}/100`);
+});
+
+test("Trả đòn xoay được kết cục: bên trả đòn là bên ra đòn", () => {
+  const s = riposte(LIZARD, 6);
+  const liz = uid(s, 0, 0);
+  const f = P.queueFates(s, 1);
+  assert.ok(f.luck, "xoay được");
+  assert.equal(f.luck.side, 1);
+  assert.equal(f.now.get(liz).sure, false);
+  assert.equal(f.luck.good.map.get(liz).hpAfter, 14);
+  assert.deepEqual(f.luck.bad.dodged, [liz]);
+  assert.ok(!f.luck.bad.map.has(liz));
+  assert.equal(P.queueFates(riposte(LIZARD, 4), 1).luck, null);
+});
+
+test("Máy chọn Trả đòn không biết trước kết quả né: vẫn có lúc bị né và vẫn mất 1 mana", () => {
+  const base = board({ 0: [RABBIT, { atk: 1, def: 0, mdef: 0, hp: 20, maxHp: 20 }] }, { 0: ["khong-lo-mot-mat", tough({ atk: 6 })] }, { mode: "ai" });
+  let dodged = 0;
+  let hurt = 0;
+  for (let i = 1; i <= 80; i += 1) {
+    const next = D.withSeed(i, () => D.passResponse(D.confirmStage(hit(base, 0, 0), i)));
+    if (next.step === "respond" || next.players[1].orb === 5) continue;
+    if (next.players[0].field[0].hp === 20) dodged += 1;
+    else hurt += 1;
+  }
+  assert.ok(dodged > 0 && hurt > 0, `né ${dodged}, trúng ${hurt}`);
 });
 
 test("Vòng quay đã dừng: kết quả đã biết, không ép ngược", () => {
@@ -255,8 +357,21 @@ test("Vòng quay đã dừng: kết quả đã biết, không ép ngược", () 
   }
 });
 
-test("Nhiều nguồn (Thỏ đánh Kỳ nhông): Thỏ cũng gieo né nhưng không có gì để né, chỉ kể Kỳ nhông", () => {
+test("Nhiều nguồn (Thỏ đánh Kỳ nhông rồi bị Trả đòn): thuận lợi = Kỳ nhông trúng, Thỏ né Trả đòn; bất lợi ngược lại", () => {
   const s = board({ 0: [RABBIT, { atk: 6, hp: 2, maxHp: 2 }] }, { 0: [LIZARD, { atk: 5, def: 0, mdef: 0, hp: 20, maxHp: 20 }] });
+  const rab = uid(s, 0, 0);
+  const liz = uid(s, 1, 0);
+  const f = P.queueFates(hit(s, 0, 0), 0);
+  assert.deepEqual(f.luck.sources.map((item) => item.uid).sort(), [rab, liz].sort());
+  assert.equal(f.luck.good.map.get(liz).hpAfter, 14);
+  assert.deepEqual(f.luck.good.dodged, [rab]);
+  assert.ok(!f.luck.good.map.get(rab)?.dies);
+  assert.deepEqual(f.luck.bad.dodged, [liz]);
+  assert.equal(f.luck.bad.map.get(rab).dies, true);
+});
+
+test("Nhiều nguồn (Thỏ đánh Kỳ nhông 0 công): Thỏ cũng gieo né nhưng không có gì để né, chỉ kể Kỳ nhông", () => {
+  const s = board({ 0: [RABBIT, { atk: 6, hp: 2, maxHp: 2 }] }, { 0: [LIZARD, { atk: 0, def: 0, mdef: 0, hp: 20, maxHp: 20 }] });
   const liz = uid(s, 1, 0);
   const f = P.queueFates(hit(s, 0, 0), 0);
   assert.deepEqual(f.luck.sources.map((item) => item.uid), [liz]);
