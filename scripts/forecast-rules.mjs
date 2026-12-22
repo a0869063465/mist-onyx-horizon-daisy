@@ -395,7 +395,7 @@ test("Chuỗi Song sát chồng lên đòn: tính hết chuỗi, đúng như tr�
   }
 });
 
-/** Chiến binh thỏ đen (bên 1) đánh `ally` (bên 0), bên 0 đáp bằng Tấn công thần tốc: thỏ né được thì ở lại, trượt thì về tay. */
+/** Chiến binh thỏ đen (bên 1) đánh `ally` (bên 0), bên 0 đáp bằng Tấn công thần tốc: đòn do phép phát động nên thỏ không né được (chủ game 22/12). */
 function rush(ally) {
   let s = board({ 0: [ally, { atk: 4, def: 0, mdef: 0, hp: 20, maxHp: 20 }], 1: ["may-chem", tough({ atk: 4 })] }, { 0: ["chien-binh-tho-den", { atk: 6, def: 0, mdef: 0, hp: 9, maxHp: 9 }] }, { turn: 1, round: 1 });
   s = { ...s, players: s.players.map((p, i) => ({ ...p, orb: 4, flask: 0, hand: i === 0 ? ["tan-cong-than-toc"] : [], tolls: [] })) };
@@ -404,20 +404,24 @@ function rush(ally) {
   return { cast, mine: uid(s, 0, 0), foe: uid(s, 1, 0) };
 }
 
-test("Né lần đầu trong chuỗi: kẻ đánh né được thì đòn của nó vẫn trúng, né trượt thì về tay và đòn mất (2 kết cục đi đôi)", () => {
+test("Đòn do phép phát động lên Chiến binh thỏ đen: không có may rủi, đáp số chắc, đòn của nó vẫn trúng", () => {
   const { cast, mine, foe } = rush("may-chem");
   const f = P.queueForecast(cast, 0);
-  assert.deepEqual(answers(f.get(mine)), [20, 14]);
-  assert.deepEqual(answers(f.get(foe)), ["hand", 9]);
+  for (const [key, hp] of [[mine, 14], [foe, 5]]) {
+    assert.equal(f.get(key).sure, true, JSON.stringify(f.get(key)));
+    assert.equal(f.get(key).hpAfter, hp);
+    assert.equal(f.get(key).variants, undefined);
+  }
   const ends = new Set(Array.from({ length: 60 }, (_, i) => D.passResponse({ ...cast, hold: { ...cast.hold, seed: i * 991 + 1 } })).map((d) => `${d.players[0].field[0].hp}/${d.players[1].field[0]?.hp ?? "hand"}`));
-  assert.deepEqual(ends, new Set(["20/hand", "14/9"]));
+  assert.deepEqual(ends, new Set(["14/5"]));
 });
 
-test("Né lần hai thì dừng: A né hay không vẫn rõ, B cũng né được thì chỉ còn dấu hỏi (không tách tiếp)", () => {
+test("Sau đòn do phép không né được, B né là lần may rủi đầu tiên: đủ 2 đáp số", () => {
   const { cast, mine, foe } = rush(LIZARD);
   const f = P.queueForecast(cast, 0);
-  assert.deepEqual(answers(f.get(mine)), [20, "?"], "A về tay thì đòn mất, B chắc chắn nguyên vẹn");
-  assert.deepEqual(answers(f.get(foe)), ["hand", 9]);
+  assert.deepEqual(answers(f.get(mine)), [20, 14]);
+  assert.equal(f.get(foe).sure, true);
+  assert.equal(f.get(foe).hpAfter, 5);
 });
 
 test("Kiếm sĩ diệt rồng cướp lượt: một lần OK chạy Trả đòn trước rồi tới đòn của rồng, báo trước cả hai", () => {

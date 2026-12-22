@@ -237,7 +237,8 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
     "Nếu né trượt, nó sẽ {act|nhảy về tay} ngay lập tức."
    ],
    "notes": [
-    "Với {act|sát thương hỗn hợp}, nó phải {act|nhận} đủ lượng sát thương không né được trước khi về tay."
+    "Với {act|sát thương hỗn hợp}, nó phải {act|nhận} đủ lượng sát thương không né được trước khi về tay.",
+    "Ta không thể {act|né} những đòn {act|sát thương} do {spell|phép} {act|phát động}"
    ]
   }
  },

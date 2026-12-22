@@ -1,6 +1,7 @@
 // Chiến binh thỏ đen, Nhảy qua lại (chủ game 21/12, ĐÃ CHỐT): dung hợp Chiến binh kỳ nhông + Thỏ đen tinh nghịch. Bị nhắm bởi 1
 // đòn sát thương thì tập trung vào loại nhiều nhất (bằng nhau: vật lý, phép, chuẩn) và LUÔN không nhận loại đó; loại còn lại
 // nhận như thường. 65% ở yên trên sân, 35% nhận xong phần còn lại rồi nhảy về tay ngửa, mất buff, không hồi máu, không đánh trả.
+// Chủ game 22/12: không né được sát thương do phép phát động (lá phép tự gây, và đòn quái ra do phép): nhận đủ, không về tay.
 // Chạy từ thư mục repo: node scripts/chien-binh-tho-den-rules.mjs
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
@@ -210,38 +211,127 @@ test("Skill phép, skill lan, phép: né trọn thì không dính hiệu ứng; 
   both(beam("ong-khong-lo", 0), (s, t) => assert.deepEqual([t.hp, t.stun], [HP, 0], said(s)), homeWith(3));
 });
 
-test("Tấn công thần tốc / Song sát: xem trước không làm thỏ về tay, đòn thật né theo loại", () => {
-  const s = board([mon("a", PLAIN, { ...BIG, atk: 9 }), mon("c", PLAIN, { ...BIG, atk: 4 })], [hop("t")], { hand: [D.DUO_CARD ?? "song-sat"], tolls: [false] });
-  for (let i = 0; i < 40; i += 1) {
-    const look = D.duoPreview(s, 0, 0, [{ uid: "a", act: "atk" }], "t");
-    assert.ok(look && look.dealt === 0, JSON.stringify(look));
+/** Phép phát động: lần nào cũng nhận đủ `lost` máu, ở yên trên sân, skill không kích. `run` trả trận sau đòn. */
+const full = (run, lost, name = "") => {
+  for (let i = 0; i < 30; i += 1) {
+    const s = run();
+    assert.equal(find(s, "t")?.hp, HP - lost, `${name} ${said(s)}`);
+    assert.equal(inHand(s).length, 0, name);
+    assert.ok(!/Nhảy qua lại/.test(said(s)), said(s));
   }
+};
+/** Lá phép `id` trên tay mình, thỏ địch một mình trên sân. */
+const spellBoard = (id, mine = [], rabbit = {}, more = {}) => board(mine, [hop("t", rabbit)], { hand: [id], tolls: [false], orb: 9, flask: 2, ...more });
+
+test("Chữ lá: Lưu ý không né được sát thương do phép phát động", () => {
+  assert.ok(card(HOP).skill.endsWith("Ta không thể né những đòn sát thương do phép phát động"));
 });
 
-test("Tấn công thần tốc nổ trong chuỗi: đòn lên thỏ vẫn đang ở hàng chờ mất hiệu lực khi thỏ đã về tay", () => {
-  const start = () => board([mon("a", PLAIN, { ...BIG, atk: 9 }), mon("c", PLAIN, { ...BIG, atk: 9 })], [hop("t")], { hand: [D.RUSH_CARD], tolls: [false] });
-  both(() => passAll(D.castSpell(start(), 0, "t", false, D.duoCode([{ uid: "a", act: "atk" }]))), (s, t) => { assert.equal(t.hp, HP); assert.equal(s.step, "main"); }, homeWith(3));
-  // Đòn đánh tay đang chờ, thần tốc đáp trong chuỗi rồi mới tới đòn: thỏ về tay thì đòn sau không gây gì, trận đi tiếp.
-  let fled = 0;
-  for (let i = 0; i < 60; i += 1) {
-    let s = D.attackMonster(start(), "a", "t");
-    s = D.passResponse(s);
-    if (s.step === "respond") s = D.castSpell({ ...s, hold: { ...s.hold, priority: 0 } }, 0, "t", false, D.duoCode([{ uid: "c", act: "atk" }]));
+test("Tấn công thần tốc / Song sát: xem trước và đòn thật đều nhận đủ", () => {
+  const s = board([mon("a", PLAIN, { ...BIG, atk: 9 }), mon("c", PLAIN, { ...BIG, atk: 4 })], [hop("t")], { hand: ["song-sat"], tolls: [false], orb: 9 });
+  const picks = [{ uid: "a", act: "atk" }, { uid: "c", act: "atk" }];
+  assert.equal(D.duoPreview(s, 0, 0, [picks[0]], "t").dealt, 8);
+  // Đòn 1: 9 - 1 thủ; đòn 2: thủ đã bị phá.
+  const both2 = D.duoPreview(s, 0, 0, picks, "t").dealt;
+  assert.ok(both2 >= 11, String(both2));
+  full(() => passAll(D.castSpell(s, 0, "t", false, D.duoCode(picks))), both2, "Song sát");
+  full(() => passAll(D.castSpell(spellBoard(D.RUSH_CARD, [mon("a", PLAIN, { ...BIG, atk: 9 })]), 0, "t", false, D.duoCode([{ uid: "a", act: "atk" }]))), 8, "Tấn công thần tốc");
+});
+
+test("Tấn công thần tốc bằng skill: nhận đủ và dính hiệu ứng; cùng skill đó bấm thường thì vẫn né", () => {
+  const start = () => spellBoard(D.RUSH_CARD, [mon("a", "ong-khong-lo", BIG)], {}, { stars: 9 });
+  const plain = passAll(D.declareSkill(board([mon("a", "ong-khong-lo", BIG)], [mon("t", PLAIN, { ...BIG, def: 1, mdef: 1 })], { orb: 9, stars: 9 }), "a", "t", 0));
+  const lost = HP - find(plain, "t").hp;
+  assert.ok(lost > 0 && find(plain, "t").stun > 0);
+  full(() => {
+    const s = passAll(D.castSpell(start(), 0, "t", false, D.duoCode([{ uid: "a", act: 0 }])));
+    assert.ok(find(s, "t").stun > 0, said(s));
+    return s;
+  }, lost, "skill do phép");
+  both(() => passAll(D.declareSkill(start(), "a", "t", 0)), (s, t) => assert.deepEqual([t.hp, t.stun], [HP, 0]), homeWith(3));
+});
+
+test("Tấn công thần tốc đáp trong chuỗi: nhận đủ, rồi đòn đánh tay đang chờ vẫn né như thường", () => {
+  both(() => {
+    let s = D.attackMonster(board([mon("a", PLAIN, { ...BIG, atk: 9 }), mon("c", PLAIN, { ...BIG, atk: 9 })], [hop("t")], { hand: [D.RUSH_CARD], tolls: [false] }), "a", "t");
+    s = D.castSpell({ ...s, hold: { ...s.hold, priority: 0 } }, 0, "t", false, D.duoCode([{ uid: "c", act: "atk" }]));
     s = passAll(s);
     assert.equal(s.step, "main", said(s));
-    if (!find(s, "t")) { fled += 1; homeWith(3)(s); }
-    assert.equal(find(s, "a").hp, HP);
-  }
-  assert.ok(fled > 10, `về tay ${fled}`);
+    return s;
+  }, (s, t) => assert.equal(t.hp, HP - 8), homeWith(3));
 });
 
-test("Vó ngựa huỷ diệt: thỏ về tay không tính là bị Gaia hạ", () => {
-  const run = () => passAll(D.castSpell(board([mon("g", D.GAIA, BIG)], [hop("t")], { hand: [C.HOOF_CARD], tolls: [false], hoofClock: 3 }), 0, "t", false, "g"));
-  both(run, (_, t) => assert.equal(t.hp, HP), (s) => {
-    homeWith(3)(s);
-    assert.ok(!/hạ được mục tiêu/.test(said(s)), said(s));
-    assert.equal(s.players[0].hoofNext, undefined);
-  });
+test("Vó ngựa huỷ diệt: nhận đủ (kèm phần thủ bị bỏ), hạ được thì Gaia tính là hạ địch", () => {
+  const cast = (rabbit) => passAll(D.castSpell(spellBoard(C.HOOF_CARD, [mon("g", D.GAIA, BIG)], rabbit, { hoofClock: 3 }), 0, "t", false, "g"));
+  full(() => cast({}), card(D.GAIA).atk + 1, "Vó ngựa");
+  for (let i = 0; i < 10; i += 1) {
+    const s = cast({ hp: 3, maxHp: 3 });
+    assert.equal(find(s, "t"), null);
+    assert.ok(s.players[1].spent.includes(HOP) && /hạ được mục tiêu/.test(said(s)), said(s));
+  }
+});
+
+test("Hắc thuật công kích: ở lượt chính và trong chuỗi đều nhận đủ, cả 3 quái dùng được lá; skill bấm thường vẫn né", () => {
+  for (const [mage, skill] of [["nha-ao-thuat-bong-toi", 0], ["nu-phu-thuy-bong-dem", 0], ["sieu-ma-dao-kiem-si", null]]) {
+    assert.ok(card(mage), mage);
+    const start = (target) => board([mon("m", mage, BIG), mon("a", PLAIN, { ...BIG, atk: 0 })], [target, mon("o", PLAIN, BIG)], { hand: [D.HEX_ATK_CARD], tolls: [false], orb: 9, stars: 9 });
+    const twin = mon("t", PLAIN, { ...BIG, def: 1, mdef: 1 });
+    const main = (target) => passAll(D.castSpell(start(target), 0, "t", false, "m"));
+    const chain = (target) => {
+      const s = D.attackMonster(start(target), "a", "o");
+      return passAll(D.castSpell({ ...s, hold: { ...s.hold, priority: 0 } }, 0, "t", false, "m"));
+    };
+    for (const [name, run] of [["lượt chính", main], ["trong chuỗi", chain]]) {
+      const lost = HP - find(run(twin), "t").hp;
+      assert.ok(lost > 0, `${mage} ${name}: ${said(run(twin))}`);
+      full(() => run(hop("t")), lost, `${mage} ${name}`);
+    }
+    if (skill !== null) both(() => passAll(D.declareSkill(start(hop("t")), "m", "t", skill)), (s, t) => assert.equal(t.hp, HP, said(s)), homeWith(3));
+  }
+});
+
+test("Phục kích: đòn của đồng minh lên thỏ do phép, nhận đủ", () => {
+  // Thỏ mang Sừng lôi phá: đòn của nó là skill nên Phục kích chặn được.
+  full(() => {
+    let s = board([hop("t", { horn: "plain" })], [mon("b", PLAIN, { ...BIG, atk: 6 })], {}, { hand: ["phuc-kich"], tolls: [false] });
+    s = D.attackMonster(s, "t", "b");
+    s = D.castSpell({ ...s, hold: { ...s.hold, priority: 1 } }, 0, "b");
+    assert.ok(s.hold?.ambush, s.live);
+    return passAll(s);
+  }, 7, "Phục kích");
+});
+
+test("Lá phép tự gây sát thương và đòn do phép ép: thỏ mất đúng bằng quái thường cùng thủ, không về tay", () => {
+  const twin = mon("t", PLAIN, { ...BIG, def: 1, mdef: 1, atk: 5 });
+  // [id lá, id quái mình, mục tiêu, nguồn, sửa trận trước khi dùng]
+  for (const [id, ally, target, source] of [
+    ["sam-set-tan-the", PLAIN, null, null],
+    ["linh-the", PLAIN, "t", "a"],
+    ["ngan-dao", "nha-ao-thuat-bong-toi", "t", "a"],
+    ["song-ma-phap-lan-toa", "nha-ao-thuat-bong-toi", "a", "a"],
+  ]) {
+    const cast = (body) => passAll(D.castSpell(board([mon("a", ally, BIG), mon("b", PLAIN, BIG)], [body], { hand: [id], tolls: [false], orb: 9, flask: 2, stars: 9 }), 0, target, false, source));
+    const lost = HP - (find(cast(twin), "t")?.hp ?? HP);
+    assert.ok(lost > 0, `${id}: ${said(cast(twin))}`);
+    full(() => cast(hop("t")), lost, id);
+  }
+  // Mê hoặc: phép ép quái địch đánh vào đồng minh của người dùng, ở đây đồng minh đó là thỏ của mình.
+  full(() => {
+    const s = passAll(D.castSpell(board([mon("a", PLAIN, BIG), hop("t")], [mon("x", PLAIN, { ...BIG, atk: 9 })], { hand: ["me-hoac"], tolls: [false], orb: 9 }), 0, "x", false, "a|t"));
+    assert.ok(/đánh thường vào/.test(said(s)), said(s));
+    return s;
+  }, 8, "Mê hoặc");
+  // Màn che phù thuỷ: thỏ đánh vào người chơi, phép gọi Phù Thuỷ Áo Đen ra bắn thỏ.
+  const veil = (body) => {
+    let s = board([body], [], {}, { hand: ["man-che-phu-thuy"], tolls: [false], orb: 9, stars: 9, reserve: [pile("nha-ao-thuat-bong-toi")] });
+    s = D.attackFace(s, "t");
+    s = D.castSpell({ ...s, hold: { ...s.hold, priority: 1 } }, 0, null);
+    assert.ok(s.hold?.veil, s.live);
+    return passAll(s);
+  };
+  const lost = HP - find(veil(twin), "t").hp;
+  assert.ok(lost > 0);
+  full(() => veil(hop("t")), lost, "Màn che phù thuỷ");
 });
 
 test("Cuồng nộ (đòn cuối của Berfomet) nhắm quái khác mạnh hơn: thỏ không bị nhắm thì không né, không về tay", () => {
@@ -568,6 +658,19 @@ test("Dự báo hàng chờ: không chắc thì không hiện số, không báo 
   if (s.hold?.stage) s = D.confirmStage(s);
   const row = P.queueForecast(s, 0).get("t");
   assert.ok(!row || (!row.sure && !row.dies), JSON.stringify(row));
+});
+
+test("Dự báo hàng chờ: đòn do phép phát động thì chắc, không hiện dấu ?", () => {
+  const sure = (s, name) => {
+    if (s.hold?.stage) s = D.confirmStage(s);
+    const row = P.queueForecast(s, 0).get("t");
+    assert.ok(row?.sure && row.hpAfter < HP && !row.variants, `${name} ${JSON.stringify(row)}`);
+    assert.equal(find(passAll(s), "t").hp, row.hpAfter, name);
+  };
+  const ally = mon("a", PLAIN, { ...BIG, atk: 9 });
+  sure(D.castSpell(spellBoard(D.RUSH_CARD, [ally]), 0, "t", false, D.duoCode([{ uid: "a", act: "atk" }])), "Tấn công thần tốc");
+  sure(D.castSpell(spellBoard("song-sat", [ally, mon("c", PLAIN, BIG)]), 0, "t", false, D.duoCode([{ uid: "a", act: "atk" }, { uid: "c", act: "atk" }])), "Song sát");
+  sure(D.castSpell(spellBoard(D.HEX_ATK_CARD, [mon("m", "nha-ao-thuat-bong-toi", BIG)], {}, { stars: 9 }), 0, "t", false, "m"), "Hắc thuật công kích");
 });
 
 test("Máy: chạy thử mọi nước với thỏ trên sân không lỗi, thỏ không bị đưa về tay khi chỉ xem", () => {

@@ -535,7 +535,7 @@ export type Pending =
   | { kind: "gnaw"; attacker: string; defender: string }
   | { kind: "gnaw-skill"; caster: string; target: string; index: number }
   | { kind: "melee"; attacker: string; defender: string }
-  | { kind: "beam"; caster: string; target: string | null; index: number; back?: boolean; extra?: string | null; paid?: number; /** Lá chắn phản đòn: skill đa mục tiêu đảo chiều. */ wide?: boolean; /** Lá chắn phản đòn: sát thương skill đơn đo được (dự phòng). */ felt?: number; /** Lá chắn phản đòn: mana skill chủ quái phải trả như dùng thường. */ toll?: number }
+  | { kind: "beam"; caster: string; target: string | null; index: number; back?: boolean; extra?: string | null; paid?: number; /** Lá chắn phản đòn: skill đa mục tiêu đảo chiều. */ wide?: boolean; /** Lá chắn phản đòn: sát thương skill đơn đo được (dự phòng). */ felt?: number; /** Lá chắn phản đòn: mana skill chủ quái phải trả như dùng thường. */ toll?: number; /** Skill do lá phép phát động (Hắc thuật công kích): Chiến binh thỏ đen không né được. */ spelled?: true }
   | { kind: "spell"; owner: Side; cardId: string; target: string | null; source?: string | null; corrode?: CorrodePick; /** Mũi tên phá phép đã đổi điểm cuối. */ turned?: boolean }
   | { kind: "lash"; owner: Side; bird: string; foe: string; stun: boolean; key?: "armor" | "lash" }
   | null;
@@ -7998,12 +7998,15 @@ function rabbitDodge(self: FieldMon, other: FieldMon, aimed = true, roster?: str
 }
 
 /**
- * Chiến binh thỏ đen (chủ game 21/12), Nhảy qua lại: bị nhắm bởi 1 đòn sát thương (đánh tay, skill, phép, trả đòn) thì tách sát
+ * Chiến binh thỏ đen (chủ game 21/12), Nhảy qua lại: bị nhắm bởi 1 đòn sát thương (đánh tay, skill, trả đòn) thì tách sát
  * thương gốc (trước thủ) của đòn lên nó thành vật lý, phép, chuẩn và tập trung vào loại nhiều nhất (bằng nhau: vật lý, rồi
  * phép, rồi chuẩn). Nó LUÔN không nhận loại đó, các loại còn lại nhận như thường (thủ, thủ phép vẫn chặn). 65% (đọc chữ lá)
  * chỉ quyết định ở yên hay về tay: né trúng thì ở yên trên sân, né trượt thì nhận xong phần còn lại rồi nhảy về tay ngay,
  * không đánh trả. Phần còn lại hạ được nó thì nó vào mộ như thường. Mỗi đòn gieo 1 lần theo tổng sát thương lên nó.
  * Đòn cuối cùng và lửa Kuriboh (không ai né được) thì nhận đủ; bị Giải giới hay tắt nội tại thì mất skill.
+ * Chủ game 22/12: KHÔNG né được sát thương do phép phát động, gồm sát thương của chính lá phép (`castSpellCore` không qua
+ * `hopGuard`) và đòn quái ra do phép (Song sát, Tấn công thần tốc, Vó ngựa huỷ diệt, Hắc thuật công kích, Màn che phù thuỷ, Mê hoặc,
+ * Phục kích): nhận đủ như quái thường, không về tay.
  */
 export const HOPPER = "chien-binh-tho-den";
 /** Thủ / thủ phép ghi đè và cờ không nhận sát thương chuẩn của thỏ trong lúc đòn chạy (đo thử hoặc chạy thật). */
@@ -8022,6 +8025,8 @@ const hopCaught = new Set<string>();
 let hopDepth = 0;
 /** Bản chạy thử để xem trước (Song sát, Tấn công thần tốc): không gieo, coi như né trúng. */
 let hopCalm = 0;
+/** Đang chạy skill / Quả cầu do lá phép phát động (`hopSpelled`): thỏ không né được chính đòn đó. */
+let hopSpell = 0;
 /** Thỏ vừa về tay trong đòn đang chạy (rời sân mà không phải bị hạ). */
 const hopGone = new Set<string>();
 type HopKind = "phys" | "spell" | "tru";
@@ -8040,14 +8045,13 @@ function hopCalmly<T>(run: () => T): T {
   }
 }
 
-/** Đọc số thật của thỏ (thủ, thủ phép) giữa lúc đòn đang ghi đè. */
-function hopPlain<T>(run: () => T): T {
-  const kept = [...hopWards];
-  hopWards.clear();
+/** Skill trong `run` do lá phép phát động: `hopGuard` của skill đó (`cast`) bỏ qua; nội tại kích theo sau vẫn né như thường. */
+function hopSpelled<T>(run: () => T): T {
+  hopSpell += 1;
   try {
     return run();
   } finally {
-    for (const [uid, ward] of kept) hopWards.set(uid, ward);
+    hopSpell -= 1;
   }
 }
 
@@ -8132,9 +8136,10 @@ function hopHome(state: Duel, uid: string): Duel {
  * Nhảy qua lại quanh một đòn: chạy thử đòn 3 lần cùng mầm (thỏ không thủ, thủ chặn hết vật lý, thủ phép chặn hết phép) để
  * tách ba loại, gieo 65%, rồi chạy thật với loại tập trung bị bỏ. `restore`: đòn không đi qua `strikePair` (skill, phép,
  * trả đòn), né trọn thì thỏ y như trước đòn, không dính cả hiệu ứng đi kèm. `actor`: thỏ là kẻ ra đòn (bị đánh trả).
+ * `cast`: đòn là skill bấm được, có thể do lá phép phát động (`hopSpelled`) nên không né được.
  */
-function hopGuard(state: Duel, outer: (state: Duel) => Duel, opts: { restore?: boolean; actor?: string | null } = {}): Duel {
-  if (dodgeOff || listingChoices || riteRunning || hopDepth > 0) return outer(state);
+function hopGuard(state: Duel, outer: (state: Duel) => Duel, opts: { restore?: boolean; actor?: string | null; cast?: true } = {}): Duel {
+  if (dodgeOff || listingChoices || riteRunning || hopDepth > 0 || (opts.cast && hopSpell > 0)) return outer(state);
   const hoppers = state.players.flatMap((player) => player.field.filter((mon): mon is FieldMon => Boolean(mon && mon.cardId === HOPPER && mon.hp > 0 && !passiveOff(mon))));
   if (hoppers.length === 0) return outer(state);
   const run = (next: Duel) => {
@@ -8156,7 +8161,7 @@ function hopGuard(state: Duel, outer: (state: Duel) => Duel, opts: { restore?: b
     try {
       const dry = hopDry(seed, () => run(state));
       const after = new Map(dry.players.flatMap((player) => player.field.flatMap((mon) => (mon ? [[mon.uid, mon] as const] : []))));
-      // Đường trừ máu thẳng (Phục kích) không qua sổ thì lấy hiệu máu.
+      // Đường trừ máu thẳng không qua sổ thì lấy hiệu máu.
       return new Map(hoppers.map((mon) => [mon.uid, (hopTally.get(mon.uid) ?? 0) + Math.max(0, mon.hp - (after.get(mon.uid)?.hp ?? mon.hp))] as const));
     } finally {
       hopWards.clear();
@@ -9460,10 +9465,6 @@ function beginHold(state: Duel, pending: Exclude<Pending, null>, line: string): 
 
 /** Phục kích lands: the skill is stopped and the ally strikes the one who used it, +2 attack, without being struck back. */
 function ambushStrike(state: Duel, allyUid: string, foeUid: string): Duel {
-  return hopGuard(state, (armed) => ambushStrikeCore(armed, allyUid, foeUid), { restore: true });
-}
-
-function ambushStrikeCore(state: Duel, allyUid: string, foeUid: string): Duel {
   const side = ownerSide(state, allyUid);
   const open = { ...state, step: "main" as const, pending: null, hold: null };
   if (side === null) return releaseLegend(note(open, "Phục kích chặn kỹ năng.", "spell"));
@@ -9475,7 +9476,7 @@ function ambushStrikeCore(state: Duel, allyUid: string, foeUid: string): Duel {
   const raw = fighter.atk + bonus;
   const body = openShade(attacker);
   const ambush = scaly(body) ? takePhysical(body, raw, open.players[foe].field) : null;
-  const dealt = ambush ? ambush.bite + ambush.surplus : physical(raw, hopWards.get(body.uid)?.def ?? body.def);
+  const dealt = ambush ? ambush.bite + ambush.surplus : physical(raw, body.def);
   const foeField = open.players[foe].field.map((mon) =>
     mon?.uid === attacker.uid ? (ambush ? { ...ambush.mon, dim: true } : { ...body, hp: body.hp - dealt, dim: true }) : mon,
   );
@@ -9814,7 +9815,8 @@ function passResponseCore(state: Duel): Duel {
     }
     if (pending.index === 8 && open.echo === pending.caster) return swordFollow(open, target, true);
     if (pending.index === 9 && open.last === pending.caster) return swordLast(open, target, true);
-    const resolved = releaseGuardMark(withPrepaid(open, state.turn, pending.paid, (from) => withCovers(hold.covers, () => useSkill(from, pending.caster, target, pending.index, true, pending.extra ?? null, true))), target);
+    const land = (from: Duel) => useSkill(from, pending.caster, target, pending.index, true, pending.extra ?? null, true);
+    const resolved = releaseGuardMark(withPrepaid(open, state.turn, pending.paid, (from) => withCovers(hold.covers, () => (pending.spelled ? hopSpelled(() => land(from)) : land(from)))), target);
     if (!harmSkill(ownerCard(state, pending.caster), pending.index)) return resolved;
     // Pháo kích bị huỷ (đạn đã mất): không có đòn nào trúng, không ai Trả đòn.
     if (witch?.cardId === CATAPULT && resolved.boom === state.boom) return resolved;
@@ -12861,7 +12863,7 @@ function castSpellCore(state: Duel, handIndex: number, targetUid: string | null 
   const caster = (replay || state.step === "main" ? state.turn : (state.hold?.priority ?? ((1 - state.turn) as Side))) as Side;
   // Ảo thần (chủ game 15/12): phép sát thương, phép tiêu diệt, phép đối thủ đưa rời sân không tác động lên quái có Ảo thần.
   const spellId = state.players[caster]?.hand[handIndex] ?? null;
-  return godSpellGuard(state, caster, state.players[caster].hand[handIndex], (guarded) => godWard(guarded, caster, spellId, (god) => aceGuard(god, caster, true, (aced) => knightShield(aced, (shielded) => oneBlow(() => spellShield(shielded, caster, (warded) => lizardGuard(warded, (next) => gazelleGuard(next, "cast", caster, (dodged) => hopGuard(dodged, (aimed) => castSpellBody(aimed, handIndex, targetUid, replay, sourceUid), { restore: true })))))))));
+  return godSpellGuard(state, caster, state.players[caster].hand[handIndex], (guarded) => godWard(guarded, caster, spellId, (god) => aceGuard(god, caster, true, (aced) => knightShield(aced, (shielded) => oneBlow(() => spellShield(shielded, caster, (warded) => lizardGuard(warded, (next) => gazelleGuard(next, "cast", caster, (dodged) => castSpellBody(dodged, handIndex, targetUid, replay, sourceUid)))))))));
 }
 
 function castSpellBody(state: Duel, handIndex: number, targetUid: string | null = null, replay = false, sourceUid: string | null = null): Duel {
@@ -15853,7 +15855,7 @@ function castSkill(state: Duel, uid: string, targetUid: string | null, skillInde
 }
 
 function castSkillCore(state: Duel, uid: string, targetUid: string | null, skillIndex = 0, skipGnaw = false, extra: string | null = null): Duel {
-  return aceGuard(state, ownerSide(state, uid), true, (aced) => knightShield(aced, (shielded) => oneBlow(() => spellShield(shielded, ownerSide(shielded, uid), (warded) => lizardGuard(warded, (next) => gazelleGuard(next, "cast", ownerSide(next, uid), (dodged) => rebukeGuard(dodged, uid, (armed) => hopGuard(armed, (aimed) => castSkillBody(aimed, uid, targetUid, skillIndex, skipGnaw, extra), { restore: true, actor: uid }))))))));
+  return aceGuard(state, ownerSide(state, uid), true, (aced) => knightShield(aced, (shielded) => oneBlow(() => spellShield(shielded, ownerSide(shielded, uid), (warded) => lizardGuard(warded, (next) => gazelleGuard(next, "cast", ownerSide(next, uid), (dodged) => rebukeGuard(dodged, uid, (armed) => hopGuard(armed, (aimed) => castSkillBody(aimed, uid, targetUid, skillIndex, skipGnaw, extra), { restore: true, actor: uid, cast: true }))))))));
 }
 
 /**
@@ -17540,7 +17542,7 @@ function castOrb(state: Duel, side: Side, mon: FieldMon, targetUid: string | nul
   const them = state.players[(1 - side) as Side];
   const aim = targetUid ? shuntUid(them.field, targetUid) ?? targetUid : null;
   const runed = Boolean(aim && them.field.find((unit) => unit?.uid === aim)?.rune);
-  const shot = hopGuard(state, (armed) => castOrbCore(armed, side, mon, targetUid, skillIndex, free), { restore: true });
+  const shot = hopGuard(state, (armed) => castOrbCore(armed, side, mon, targetUid, skillIndex, free), { restore: true, cast: true });
   if (shot.players === state.players || shot.winner !== null) return shot;
   return nightEcho(shot, side, aim, runed);
 }
@@ -20154,7 +20156,7 @@ function castHexAtk(state: Duel, side: Side, handIndex: number, targetUid: strin
   const aimed = declared.pending?.kind === "beam" && declared.pending.caster === mageUid;
   if (!aimed) return note(state, declared.live && declared.live !== stamped.live ? declared.live : "Phù Thuỷ Áo Đen không dùng được Quả cầu bóng tối.");
   // Không gọi `traceSkill` ở đây: vòng `traced` lồng sẽ cho Hắc pháp sư tạo lá trước khi phép được ghi là đã dùng.
-  return markUsed(declared, side, mageUid);
+  return markUsed(declared.pending?.kind === "beam" ? { ...declared, pending: { ...declared.pending, spelled: true } } : declared, side, mageUid);
 }
 
 /**
@@ -20194,15 +20196,14 @@ function hexAtkLand(state: Duel): Duel {
   const mage = base.players[job.side].field.find((mon) => mon?.uid === job.uid && mon.hp > 0) ?? null;
   const face = job.target === "face";
   const victim = face ? null : base.players[foe].field.find((mon) => mon?.uid === job.target && mon.hp > 0) ?? null;
+  const stamped = face || !victim ? base : hexRune(base, foe, job.target);
   const struck = !mage || (!face && !victim)
     ? note(base, "Hắc thuật công kích không còn mục tiêu.", "spell")
     : mage.cardId === MAGIC_SWORD
-      ? hexSwordStrike(face ? base : hexRune(base, foe, job.target), job.side, mage.uid, job.target)
+      ? hexSwordStrike(stamped, job.side, mage.uid, job.target)
     : mage.cardId === NIGHT_WITCH
-      ? hopGuard(face ? base : hexRune(base, foe, job.target), (armed) => nightShot(armed, job.side, mage, face ? null : job.target)?.state ?? note(armed, "Hắc thuật công kích không còn mục tiêu.", "spell"), { restore: true })
-      : face
-        ? castOrb(base, job.side, mage, null, 0, true)
-        : castOrb(hexRune(base, foe, job.target), job.side, mage, job.target, 0, true);
+      ? nightShot(stamped, job.side, mage, face ? null : job.target)?.state ?? note(stamped, "Hắc thuật công kích không còn mục tiêu.", "spell")
+      : hopSpelled(() => castOrb(stamped, job.side, mage, face ? null : job.target, 0, true));
   if (struck.winner !== null) return { ...struck, step: "over", hold: null };
   return { ...struck, step: state.step, pending: state.pending, turn: state.turn, hold: { ...hold, hexAtk: undefined } };
 }
@@ -22596,7 +22597,7 @@ function duoPlainBlow(state: Duel, side: Side, uid: string, victimSide: Side, vi
   const striker = drawn?.mon ?? mon;
   // Thương xuyên phá (Gaia, chủ game 08/12): bỏ hết THỦ (không thủ phép) của mục tiêu trong đòn này, cộng vào công.
   const lance = mon.cardId === GAIA && !numb(mon);
-  const pierce = lance ? Math.max(0, hopPlain(() => liveDef(victim, field))) : 0;
+  const pierce = lance ? Math.max(0, liveDef(victim, field)) : 0;
   const raw = liveAtk(striker) + pierce;
   const magic = spellAtk(striker);
   if (lance) piercedUids.add(victim.uid);
@@ -22642,7 +22643,7 @@ function duoStrikeBody(state: Duel, side: Side, pick: DuoPick, target: string, l
   if (!mon || mon.hp <= 0 || mon.abroad !== undefined) return note(state, `${label}: quái đồng minh không còn trên sân.`, "info");
   if (pick.act === "atk") {
     if (!duoCanAttack(mon)) return note(state, `${label}: ${cardOf(mon).name} không đánh thường được.`, "info");
-    const landed = hopGuard(state, (armed) => duoPlainBlow(armed, side, mon.uid, victimSide, victim.uid, label), { restore: true });
+    const landed = duoPlainBlow(state, side, mon.uid, victimSide, victim.uid, label);
     // Học trò bắt chước đòn đánh thường của Siêu ma đạo kiếm sĩ (chủ game 16/12).
     const echoed = victimSide === foe ? swordEcho(state, landed, mon.uid, victim.uid) : landed;
     return traced(state, echoed, { kind: "attack-monster", actor: side, ok: true, cardId: mon.cardId, target: monsterTarget(state, victim.uid), end: null });
@@ -22656,7 +22657,7 @@ function duoStrikeBody(state: Duel, side: Side, pick: DuoPick, target: string, l
   const freedField = you.field.map((unit) => (unit?.uid === mon.uid ? { ...unit, stun: 0, chain: 0, blockLock: undefined, dim: false, path: 0 } : unit)) as Player["field"];
   const open = patch(state, side, { ...you, field: freedField });
   const uid = mon.uid;
-  const ran = lavaSkill(open, uid, (armed) => envGuard(armed, [uid], [], () => useSkillCore(armed, uid, target, index, true, null, false)));
+  const ran = hopSpelled(() => lavaSkill(open, uid, (armed) => envGuard(armed, [uid], [], () => useSkillCore(armed, uid, target, index, true, null, false))));
   if (ran === open || onlyNoted(open, ran) || ran.step !== "main") {
     return note(state, `${label}: ${cardOf(mon).name} không dùng được ${castName(mon.cardId, index)}.`, "info");
   }
@@ -23387,7 +23388,7 @@ function veilLand(state: Duel): Duel {
   const target = next.players[(1 - side) as Side].field.find((unit) => unit?.uid === foe && unit.hp > 0);
   if (!target) return note(next, "Quái địch đã rời sân, Quả cầu bóng tối không có mục tiêu.", "spell");
   const caster = next.players[side].field.find((unit) => unit?.uid === mon.uid) ?? mon;
-  return castOrb(next, side, caster, foe, 0, true);
+  return hopSpelled(() => castOrb(next, side, caster, foe, 0, true));
 }
 
 /** Dùng Màn che phù thuỷ. */

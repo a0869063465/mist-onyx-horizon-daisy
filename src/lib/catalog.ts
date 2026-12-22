@@ -1303,7 +1303,7 @@ export const FORMS: MonsterCard[] = [
     "name": "Chiến binh thỏ đen",
     "stars": 4,
     "gems": 1,
-    "skill": "__**Nhảy qua lại**__:\nKhi bị nhắm đến bởi 1 đòn sát thương, tập trung vào loại sát thương nhiều nhất gây ra, và có 65% khả năng để né loại sát thương đó.\nNếu né trượt, nó sẽ nhảy về tay ngay lập tức.\nLưu ý:\nVới sát thương hỗn hợp, nó phải nhận đủ lượng sát thương không né được trước khi về tay.",
+    "skill": "__**Nhảy qua lại**__:\nKhi bị nhắm đến bởi 1 đòn sát thương, tập trung vào loại sát thương nhiều nhất gây ra, và có 65% khả năng để né loại sát thương đó.\nNếu né trượt, nó sẽ nhảy về tay ngay lập tức.\nLưu ý:\nVới sát thương hỗn hợp, nó phải nhận đủ lượng sát thương không né được trước khi về tay.\nTa không thể né những đòn sát thương do phép phát động",
     "atk": 5,
     "def": 1,
     "mdef": 1,

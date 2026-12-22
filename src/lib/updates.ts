@@ -1540,6 +1540,7 @@ export const PENDING_NOTES: string[] = [
   "Thỏ đen tinh nghịch, Chiến binh kỳ nhông và Chiến binh cưỡi rồng giờ né được cả Trả đòn, xác suất như khi bị đánh thường.",
   "Cổng dung hợp: mỗi loại quái dung hợp chỉ cho rút bài 1 lần khi triệu hồi và 1 lần khi xuống mộ trong cả trận.",
   "Trả đòn, Đòn cuối cùng, Vó ngựa huỷ diệt siêu tốc và Rình rập của Tiểu quỷ tinh nghịch giờ hiện ở hàng chờ. Người đang đến lượt bấm OK thì hiệu ứng mới chạy, không ai phản ứng thêm được.",
+  "Chiến binh thỏ đen không né được sát thương do phép phát động, gồm sát thương của chính lá phép và đòn quái ra do phép.",
 ];
 
 function remarkOf(notes: string[]) {

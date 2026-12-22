@@ -363,6 +363,8 @@ const STALE_SKILLS: Array<[string, string]> = [
 ];
 
 const FRESH_SKILL: Array<[string, string]> = [
+  // Chiến binh thỏ đen (22/12): thêm dòng Lưu ý; chữ cũ là phần đầu của chữ mới nên để ở đây (STALE_SKILLS sẽ xoá nhầm cả chữ mới).
+  ["chien-binh-tho-den", "Ta không thể né những đòn sát thương do phép phát động"],
   ["hiep-si-cua-hau", "Kiếm phép"],
   ["hiep-si-ho-ve", "Học tập và trưởng thành"],
   ["hiep-si-ho-ve", "loại sát thương ta gây ra phụ thuộc"],
