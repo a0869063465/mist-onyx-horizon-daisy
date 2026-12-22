@@ -1,4 +1,4 @@
-import { answerGemCap, answerGemWarn, assignBlock, attackFace, createDuel, endTurn, passResponse, testGrant, type Duel, type FieldMon, type Side } from "./duel.ts";
+import { answerGemCap, answerGemWarn, assignBlock, attackFace, createDuel, endTurn, passResponse, releaseFast, testGrant, type Duel, type FieldMon, type Side } from "./duel.ts";
 
 /**
  * Thực chiến của Giám định (chủ game 22/10): fixed matches against a scripted opponent, built with the real rules and
@@ -77,6 +77,8 @@ export function createTrialDuel(cardId: string, level: number): Duel {
  */
 export function trialFoe(state: Duel, level: number): Duel | null {
   if (state.winner !== null || state.step === "over") return null;
+  // Hiệu ứng siêu tốc chờ OK (Trả đòn): lượt của đối thủ theo kịch bản thì nó tự bấm, lượt người chơi thì chờ người chơi.
+  if (state.fast) return state.fast.by === 1 ? releaseFast(state) : null;
   if (state.step === "respond") return state.hold?.priority === 1 && !state.hold.stage ? passResponse(state) : null;
   if (state.step !== "main" || state.turn !== 1 || state.upkeep) return null;
   if (state.gemWarn === 1) return answerGemWarn(state);

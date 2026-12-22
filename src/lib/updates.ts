@@ -1518,6 +1518,10 @@ export const PENDING_NOTES: string[] = [
   "Hiệp sĩ của vua, Hiệp sĩ của hậu: Kiếm giảm từ +3 xuống +2 công cho đòn tấn công.",
   "Lá đang ngửa trên sân bị đưa về tay (như Hoán vị từ trường của Chiến binh nam châm Beta) thì nằm ngửa trên tay, đối thủ thấy mặt lá và bấm xem được tới khi lá rời tay. Lá đang úp thì về tay vẫn úp.",
   "Khi dung hợp, quái nguyên liệu truyền chỉ số cộng thêm vĩnh viễn, Sừng lôi phá và số quái Cầu sấm đã hạ sang quái dung hợp, cộng dồn. Điện lưu của 3 Chiến binh nam châm cộng vào Chiến binh nam châm Valkyrion. Buff tạm cũng truyền và vẫn hết hạn như trên quái cũ. Bất lợi và hào quang của quái khác không truyền.",
+  "Luật bộ bài: một bộ mang tối đa 3 bản phép 0 mana, 2 bản phép 1 mana và 1 bản phép từ 2 mana trở lên.",
+  "Huỷ diệt: sau khi tiêu diệt 1 quái thú địch, hoàn lại cho chủ nhân của quái đó 1 mana.",
+  "Quái dung hợp có giá triệu hồi khi được đưa về tay: 1 mana cho quái dung hợp thường, 2 mana cho Khổng lồ thủ lĩnh và Phù thuỷ bậc thầy.",
+  "Đồng bộ màu chữ mô tả ở mọi bảng: tên quái và số lượt màu xanh lam, công và sát thương vật lý màu cam, sát thương phép màu hồng tím, tên skill và tên phép màu hồng.",
   "Lá môi trường mới Cổng dung hợp: tự lên sân khi bộ bài làm được ít nhất 5 loại quái dung hợp. Mỗi khi bạn triệu hồi 1 quái dung hợp hoặc nó xuống mộ, bạn rút 1 lá; quái dung hợp bậc 2 rút 2 lá, nếu làm từ quái bậc 1 thì rút 1 lá.",
   "Môi trường và tường thành dùng chung 6 ô thành: mỗi môi trường (lá môi trường của bộ, Cổng không gian GX-01, Cổng dung hợp, Từ trường, Vùng hỗn mang) chiếm 1 ô. Hết ô thì không đặt thêm tường thành hay dấu ấn, không dùng được Nghi thức của Phù Thuỷ Áo Đen và Hiến tế của Hắc ám kỵ sĩ Gaia. Riêng Gương phòng hộ vẫn dùng được khi nó đang đứng sẵn trên sân hoặc khi phe bạn đang bị đánh.",
   "Mỗi bên chỉ có 1 Vùng hỗn mang của Hắc ám kỵ sĩ Gaia, nên Hắc ám kỵ sĩ Gaia thứ hai không dùng được Hiến tế. Khi Hắc ám kỵ sĩ Gaia bị Tẩy não, Vùng hỗn mang vẫn ở ô thành cũ và vẫn buff cho nó.",
@@ -1525,6 +1529,7 @@ export const PENDING_NOTES: string[] = [
   "Dòng chảy thời gian của Phù thuỷ thời gian: vòng quay trượt thì Phù thuỷ thời gian tự huỷ và người chơi dùng nó mất 12 máu.",
   "Thỏ đen tinh nghịch, Chiến binh kỳ nhông và Chiến binh cưỡi rồng giờ né được cả Trả đòn, xác suất như khi bị đánh thường.",
   "Cổng dung hợp: mỗi loại quái dung hợp chỉ cho rút bài 1 lần khi triệu hồi và 1 lần khi xuống mộ trong cả trận.",
+  "Trả đòn, Đòn cuối cùng, Vó ngựa huỷ diệt siêu tốc và Rình rập của Tiểu quỷ tinh nghịch giờ hiện ở hàng chờ. Người đang đến lượt bấm OK thì hiệu ứng mới chạy, không ai phản ứng thêm được.",
 ];
 
 function remarkOf(notes: string[]) {

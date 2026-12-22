@@ -39,7 +39,7 @@ export function setReportUi(next: Record<string, boolean>) {
   ui = next;
 }
 
-const ASK_KEYS = ["wileAsk", "dragonAsk", "rescueAsk", "hauntAsk", "hexAsk", "tutorAsk", "linkAsk", "mageAsk", "tradeAsk", "fogAsk", "birdAsk", "rhinoAsk", "trimAsk", "magnetAsk", "borrowAsk", "counterAsk", "parley", "pending", "hold", "reel", "wheel", "upkeep"] as const;
+const ASK_KEYS = ["wileAsk", "dragonAsk", "rescueAsk", "hauntAsk", "hexAsk", "tutorAsk", "linkAsk", "mageAsk", "tradeAsk", "fogAsk", "birdAsk", "rhinoAsk", "trimAsk", "magnetAsk", "borrowAsk", "counterAsk", "fast", "parley", "pending", "hold", "reel", "wheel", "upkeep"] as const;
 
 /** Tên các câu hỏi/trạng thái đang treo trong trận (để biết máy đứng chờ gì). */
 function waiting(duel: Duel): string[] {

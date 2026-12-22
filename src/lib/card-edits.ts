@@ -213,6 +213,8 @@ function write(store: Store) {
 }
 
 const STALE_SKILLS: Array<[string, string]> = [
+  // Huỷ diệt (21/12): thêm hoàn lại cho chủ nhân quái bị diệt 1 mana.
+  ["huy-diet", "Tiêu diệt 1 quái thú địch bất kỳ."],
   // Phù thuỷ thời gian (22/12): thêm Lưu ý thất bại cho Cường hoá Lão Hoá và Dòng chảy thời gian.
   ["phu-thuy-thoi-gian", "__**Lão hoá**__. \nChọn 1 quái thú là đối thủ hoặc đồng minh.\nĐồng minh (1-3 sao) tăng 35% chỉ số. \nĐối thủ giảm 35% chỉ số,\n\n__**Cường hoá Lão Hoá.**__\nVòng quay thời gian sẽ mở ra\nNếu thành công. Cường hoá Láo hoá tiêu diệt ngay kẻ địch. \nĐồng minh đặc biệt thì tiến hoá.\n\n**__Dòng chảy thời gian__**. \nTốn 2 mana. Ảnh hưởng của ma pháp cường hoá của lão hoá lên tất cả các bài quân trên sân."],
   // Long thần hoàn (18/12): Biến hoá theo mốc 3/4 sao, thêm Tiến hóa 5/6 sao, mỗi skill một Lưu ý.

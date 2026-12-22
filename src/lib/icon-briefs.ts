@@ -155,7 +155,7 @@ function lines(at: SkillAt): string[] {
     // Lang Nha Bạc đổi luật 07/12: Claude sửa theo luật mới, CHỜ chủ game duyệt.
     case "lang-nha-bac":
       return name === "Trăng tròn"
-        ? ["{sheet-turn|Khi lao lên tấn công}, tăng cho {sheet-hp|chính nó} thêm 2 công trong lượt đó", "{sheet-hp|Quái đồng minh} có công thấp hơn nó được thêm 1 công trong lượt đó"]
+        ? ["{sheet-turn|Khi lao lên tấn công}, tăng cho {ally|chính nó} thêm 2 công trong lượt đó", "{ally|Quái đồng minh} có công thấp hơn nó được thêm 1 công trong lượt đó"]
         : name === "Thủ lĩnh"
           ? ["Gọi ra 2 Sói con (ưu tiên hàng trước)"]
           : [];
@@ -317,7 +317,7 @@ function lines(at: SkillAt): string[] {
       return name === "Điểu long ấn" ? ["Chim hoặc rồng đồng minh triệu hồi sau đó kích ấn", "Và ban cho quái đó 1 công và 1 sát thương kỹ năng vĩnh viễn", "Thu lại 1 mana"] : [];
     // Dòng tóm tắt Kiếm tiên: Claude viết, chủ game đã duyệt (07/12).
     case "ke-giam-ho-linh-hon":
-      return name === "Kiếm tiên" ? ["{sheet-turn|Sau khi ra đòn}, {sheet-hp|hồi máu} bằng sát thương gây ra cho {sheet-hp|đồng minh} mất máu nhiều nhất hoặc {sheet-hp|người chơi}", "Máu hồi dư giúp {sheet-atk|tăng công} cho đòn kế tiếp"] : [];
+      return name === "Kiếm tiên" ? ["{sheet-turn|Sau khi ra đòn}, {sheet-hp|hồi máu} bằng sát thương gây ra cho {ally|đồng minh} mất máu nhiều nhất hoặc {ally|người chơi}", "Máu hồi dư giúp {sheet-atk|tăng công} cho đòn kế tiếp"] : [];
     // Dòng tóm tắt Hung hăng: Claude viết, chủ game đã duyệt (04/12).
     case "tieu-quy-co-sung":
       return name === "Hung hăng" ? ["Mỗi lần ra đòn, nhận 1 công và 1 máu tối đa trong 3 lượt", "Ra đòn lần nữa trong 3 lượt đó thì chỉ số trở thành vĩnh viễn", "Và bạn nhận 1 mana"] : [];
@@ -431,7 +431,7 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "soi-xich-dia-nguc":
         return [`Khống chế ${num(e, /trong\s*(\d+)\s*lượt/, 2)} lượt`, "Phòng ngự về 0"];
       case "thanh-guom-anh-sang":
-        return [`Quái đối phương không tấn công được ${num(e, /trong\s*(\d+)\s*lượt/, 5)} lượt`, "Quái ẩn mình hiện hình"];
+        return [`Quái đối phương {mute|không tấn công được} ${num(e, /trong\s*(\d+)\s*lượt/, 5)} lượt`, "Quái ẩn mình hiện hình"];
       case "sam-set-tan-the":
         return [`Gây ${duel.players[owner].stars} sát thương chuẩn lên tất cả quái địch`];
       case "mu-ma-phap":
@@ -498,7 +498,7 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "don-cuoi-cung":
         return ["Quái vừa bị hạ ra đòn cuối lên kẻ hạ nó", "Sát thương chuẩn, không né được"];
       case "huy-diet":
-        return ["Tiêu diệt 1 quái địch bất kỳ"];
+        return ["Tiêu diệt 1 quái địch bất kỳ", "Và hoàn lại cho chủ nhân của nó 1 mana"];
       case "harpie-giap-va-vuot":
         return ["Huỷ đòn đánh thường nhắm vào Harpie Lady", "+1 thủ vĩnh viễn", "Cô trả đòn ngay bằng sát thương phép"];
       case "harpie-roi-dien":
@@ -537,7 +537,7 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "man-che-phu-thuy":
         return ["Khi người chơi bị tấn công, triệu hồi Phù Thuỷ Áo Đen và dùng Quả cầu bóng tối lên kẻ tấn công", "Phù Thuỷ Áo Đen ở mộ: lấy nó lại lên tay"];
       case "hoi-sinh-quai-thu":
-        return ["Hồi sinh quái thú đã chết của cả 2 phe", "Lao ra chặn đòn đánh, ở lại 2 lượt (phép chậm: 3 lượt)"];
+        return ["Hồi sinh {ally|quái thú đã chết của cả 2 phe}", "Lao ra chặn đòn đánh, ở lại 2 lượt (phép chậm: 3 lượt)"];
       case "hac-thuat-cong-kich": {
         // Chữ theo người tạo lá (chủ game 17/12): kiếm sĩ ra đòn, hai phù thuỷ bắn quả cầu của mình.
         const mine = duel.players[owner].field.map((mon) => mon?.cardId);
@@ -598,7 +598,7 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "co-may-thoi-gian":
         return [`Quái về trạng thái ${num(e, /đầu\s*(\d+)\s*lượt/, 3)} lượt trước`];
       case "giap-co-khi":
-        return [`+${num(e, /Tăng\s*(\d+)\s*công/, 2)} công, +${num(e, /và\s*(\d+)\s*thủ phép/, 2)} thủ phép vĩnh viễn`, ...(rebound ? ["Phản đòn trở về"] : [])];
+        return [`+${num(e, /Tăng\s*(\d+)\s*công/, 2)} công, +${num(e, /và\s*(\d+)\s*thủ phép/, 2)} thủ phép vĩnh viễn`, ...(rebound ? ["{atk|Phản đòn trở về}"] : [])];
     }
     return [e.split("\n")[0]];
   })();

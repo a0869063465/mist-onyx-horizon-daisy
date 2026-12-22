@@ -4,11 +4,12 @@
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
+import { bamOk } from "./bam-ok.mjs";
 
 const require = createRequire(`${process.cwd()}/package.json`);
 const { createServer } = await import(pathToFileURL(require.resolve("vite")).href);
 const server = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "error" });
-const D = await server.ssrLoadModule("/src/lib/duel.ts");
+const D = bamOk(await server.ssrLoadModule("/src/lib/duel.ts"));
 const C = await server.ssrLoadModule("/src/lib/catalog.ts");
 const K = await server.ssrLoadModule("/src/lib/spell-kinds.ts");
 
