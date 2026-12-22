@@ -4451,7 +4451,8 @@ function PlayPage() {
       const spot = mine ? "self" : "target";
       const centre = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
       // Hắc hoả: cùng hiệu ứng cháy như trên sân (`blazeHits`, trễ 1500 ms), đặt tại chỗ lá trên tay; nhận ra qua `saved.blaze` của lá ở ván trước.
-      if (prev.players[hit.side].reserve[hit.index]?.saved?.blaze) window.setTimeout(() => emitFx({ t: "blaze", phase: "burn", x: centre.x, y: centre.y, w: box.w }), 1500);
+      const blazing = Boolean(prev.players[hit.side].reserve[hit.index]?.saved?.blaze);
+      if (blazing) window.setTimeout(() => emitFx({ t: "blaze", phase: "burn", x: centre.x, y: centre.y, w: box.w }), 1500);
       if (hit.n > 0) {
         const id = floaterSeq++;
         const delay = hit.dead && !calm ? SHATTER_BURST : undefined;
@@ -4466,7 +4467,7 @@ function PlayPage() {
         const id = (flightId.current += 1);
         setHandBreaks((list) => [...list, { id, box, face }]);
         playCue("shatter");
-      } else if (mine && !calm) {
+      } else if (mine && !calm && !blazing) {
         const dead = hits.filter((row) => row.side === hit.side && row.dead && row.index < hit.index).length;
         const key = `r:${hit.index - dead}`;
         setHandHurt((list) => [...list, key]);
