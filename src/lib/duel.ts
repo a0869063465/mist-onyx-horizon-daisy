@@ -934,6 +934,16 @@ function pileFromField(field: FieldMon): PileMon {
   return { id: saved.cardId, maxHp: cap, hp: Math.max(0, Math.min(cap, saved.hp)), saved, ...terms, ...(saved.fake ? { fake: true } : {}), ...pactBits };
 }
 
+/** Kén ngài (chủ game 22/12): số đếm của nó tiến tới mốc nở khi đứng trên sân, nằm trên tay thì chạy ngược. */
+const COCOON = "ken-ngai";
+
+/** Quái từ sân VỀ TAY. Kén ngài giữ số đếm nhưng giảm 1 ngay mỗi lần về tay (chủ game 22/12, chống trữ trên tay); dưới 0 thì
+ *  `nestFall` phá huỷ. Về bộ bài dùng `pileFromField`. */
+function handPile(field: FieldMon): PileMon {
+  const pile = pileFromField(field);
+  return pile.id === COCOON && pile.saved ? { ...pile, saved: { ...pile.saved, level: (pile.saved.level ?? 0) - 1 } } : pile;
+}
+
 /** Quái đang ngửa trên sân: không úp Ẩn mình (`lurk`), không nằm trong Mũ ảo thuật (`capped`). */
 function faceUpOnField(mon: FieldMon): boolean {
   return !mon.lurk && !mon.capped;
@@ -1636,7 +1646,7 @@ function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
   after = settleValk(before, after);
   after = settleOsiris(settleThunder(before, after, event));
   after = settleGemNag(after);
-  after = settleFuseWake(after);
+  after = nestFall(settleFuseWake(after));
   // Gương của các linh hồn: tính sau mọi bước trên để quái vào mộ trong các bước đó cũng tính ngay trong việc này.
   after = settleSoulMirror(before, after);
   // Nội tại kích hoạt trong các bước settle* ở trên (Long thần hoàn đủ 3 sao…) cũng loé ngay trong việc này.
@@ -3086,6 +3096,8 @@ function placeBody(state: Duel, side: Side, cardId: string, held?: PileMon): Fie
   if (held?.saved) {
     const cap = held.saved.maxHp || held.maxHp;
     const back: FieldMon = { ...held.saved, uid, hp: Math.min(held.hp, held.saved.hp, cap), maxHp: cap, ...pactBits };
+    // Kén ngài là lá đứng yên: ra sân lại cũng xám như lúc hoá kén, giữ số đếm còn lại.
+    if (back.cardId === COCOON) Object.assign(back, { dim: true, noBlock: true });
     // Về tay rồi ra sân lại trong lượt chung đó không thoát được bất lợi (chủ game 22/12): Ấn lôi điện vẫn phong ấn hành động.
     return back.thunder === undefined ? back : { ...back, used: true, dim: true };
   }
@@ -5648,6 +5660,12 @@ export function openingDraw(state: Duel): Duel {
   return next;
 }
 
+/** Mana để triệu hồi lá quái trên tay. Tê giác đã tiến hoá là quái ngoài bộ nên tính theo lá của dạng đó (chủ game 22/12). */
+export function pileGems(held: Pick<PileMon, "id" | "saved">): number {
+  const level = rhinoLevel({ cardId: held.id, level: held.saved?.level });
+  return monsterCard(level > 1 ? RHINO_IDS[level - 1] : held.id)?.gems ?? 0;
+}
+
 export function summon(state: Duel, reserveIndex: number, slot: Slot, hide = false): Duel {
   const next = summonCore(state, reserveIndex, slot, hide);
   if (next === state) return next;
@@ -5745,10 +5763,10 @@ function summonCore(state: Duel, reserveIndex: number, slot: Slot, hide = false,
   const before = player.stars;
   const gratis = fromSangan || (held.freeAt != null && held.freeAt === player.turns);
   const tolled = gratis ? false : Boolean(held.toll);
-  const fee = (gratis ? 0 : card.gems) + (hide ? HIDE_FEE : 0);
+  const fee = (gratis ? 0 : pileGems(held)) + (hide ? HIDE_FEE : 0);
   const bill = playBill(fee, tolled, player.orb, player.flask);
   if (bill) return note(state, bill);
-  const paid = fromSangan ? grantUsed(player, card.gems) : payPlayed(player, fee, tolled);
+  const paid = fromSangan ? grantUsed(player, pileGems(held)) : payPlayed(player, fee, tolled);
   if (!paid) return note(state, bill ?? `Cần ${fee} gem đang có.`);
   let next = hideOnSummon(state, side, place(state, side, cardId, held), hide);
   const rise = phoenixRise(state, side, held, next);
@@ -6238,10 +6256,10 @@ function summonVowCore(state: Duel, reserveIndex: number, slot: Slot, picks: str
   const before = player.stars;
   const gratis = held.freeAt != null && held.freeAt === player.turns;
   const tolled = gratis ? false : Boolean(held.toll);
-  const bill = playBill(gratis ? 0 : card.gems, tolled, player.orb, player.flask);
+  const bill = playBill(gratis ? 0 : pileGems(held), tolled, player.orb, player.flask);
   if (bill) return note(state, bill);
-  const paid = payPlayed(player, gratis ? 0 : card.gems, tolled);
-  if (!paid) return note(state, bill ?? `Cần ${card.gems} gem đang có.`);
+  const paid = payPlayed(player, gratis ? 0 : pileGems(held), tolled);
+  if (!paid) return note(state, bill ?? `Cần ${pileGems(held)} gem đang có.`);
   const names = unique
     .map((uid) => {
       const mon = player.field.find((unit) => unit?.uid === uid);
@@ -6794,6 +6812,14 @@ function summonSisters(state: Duel, side: Side, reserveIndex: number): Duel {
   if (!held || !card) return state;
   const spots = sisterSlots(state, side, []);
   if (!spots) return note(state, "Cần 1 ô hàng trước và 2 ô hàng sau còn trống.");
+  // Quái ngoài bộ triệu hồi từ tay cũng trả mana (chủ game 22/12).
+  const gratis = held.freeAt != null && held.freeAt === player.turns;
+  const fee = gratis ? 0 : pileGems(held);
+  const tolled = gratis ? false : Boolean(held.toll);
+  const bill = playBill(fee, tolled, player.orb, player.flask);
+  if (bill) return note(state, bill);
+  const paid = payPlayed(player, fee, tolled);
+  if (!paid) return note(state, `Cần ${fee} gem đang có.`);
   const saved = held.saved;
   const stats: KinStats = saved
     ? { atk: saved.atk, def: saved.def, mdef: saved.mdef, maxHp: held.maxHp, hp: Math.min(held.hp, saved.hp, held.maxHp) }
@@ -6809,9 +6835,9 @@ function summonSisters(state: Duel, side: Side, reserveIndex: number): Duel {
     // Ra sân theo đường riêng vẫn không thoát Giải giới (chủ game 22/12).
     field[slot] = kinStamp(held.numbed ? disarmBody(state, body, held.numbed) ?? body : body);
   });
-  const reserve = player.reserve.filter((_, index) => index !== reserveIndex);
-  const placed = withRows({ ...player, field, reserve, summons: player.summons + 1, fresh: [...(player.fresh ?? []), ...order.map(([, slot]) => field[slot]!.uid)] });
-  return note(patch({ ...state, seq: state.seq + 30 }, side, placed), `Triệu hồi ${card.name}.`);
+  const reserve = paid.reserve.filter((_, index) => index !== reserveIndex).map((pile) => (pile.freeAt == null ? pile : { ...pile, freeAt: undefined }));
+  const placed = withRows({ ...paid, field, reserve, summons: paid.summons + 1, fresh: [...(paid.fresh ?? []), ...order.map(([, slot]) => field[slot]!.uid)] });
+  return note(pingStars(patch({ ...state, seq: state.seq + 30 }, side, placed), side, player.stars, placed.stars), `Triệu hồi ${card.name}.`);
 }
 
 function fuseSisters(state: Duel, side: Side, mats: FuseMat[], have = state.players[side].stars): Duel {
@@ -6941,7 +6967,7 @@ function vowPull(player: Player, gaiaUid: string): { player: Player; ids: string
   if (!picked.length) return { player, ids: [] };
   const fromField = new Set(picked.flatMap((spot) => (spot.from === "field" ? [spot.uid] : [])));
   const fromDeck = new Set(picked.flatMap((spot) => (spot.from === "deck" ? [spot.index] : [])));
-  const fieldBack = player.field.flatMap((mon) => (mon && fromField.has(mon.uid) ? [pileFromField(mon)] : []));
+  const fieldBack = player.field.flatMap((mon) => (mon && fromField.has(mon.uid) ? [handPile(mon)] : []));
   // Lá về tay ngửa (chủ game 19/12): chỉ quái từ sân (đang ngửa); lá lấy từ bộ bài lên tay vẫn úp.
   const openBack = player.field.flatMap((mon) => (mon && fromField.has(mon.uid) && faceUpOnField(mon) ? [pileFromField(mon).id] : []));
   const deckBack = player.monsterDeck.filter((_, index) => fromDeck.has(index));
@@ -7280,7 +7306,7 @@ export function aiTrimPick(state: Duel, side: Side, need = handCount(state.playe
       const gap = starsOf(card) - player.stars;
       score += gap <= 0 ? 5 : gap === 1 ? 3 : -2 * gap;
       score += (card.atk + card.hp + card.def + card.mdef) / 4;
-      if (card.gems > player.flask + 3) score -= 2;
+      if (held && pileGems(held) > player.flask + 3) score -= 2;
       if (held?.fake) score -= 1;
       return score;
     }
@@ -7831,7 +7857,7 @@ function hopPile(mon: FieldMon): PileMon {
   const calm = dropClash({ ...mon, dim: false, used: undefined, knack: undefined, waitCounter: undefined, guarding: undefined, riposte: undefined, oathShot: undefined, abroad: undefined, row: undefined, mind: undefined, shred: undefined });
   const bare = shedOuter(shedEnv(calm)).mon;
   const plain: FieldMon = { ...bare, aegis: undefined, spellWard: undefined, holy: undefined, cheer: undefined, blessAtk: 0, blessDmg: 0, nextDef: 0, tempGuard: 0, blessDef: undefined, blessMdef: undefined, kGuard: undefined, lava: undefined, skillUp: undefined, fury: undefined, hoofCarry: undefined };
-  const pile = pileFromField(plain);
+  const pile = handPile(plain);
   const printed = monsterCard(mon.cardId);
   if (!pile.saved || !printed) return pile;
   const base = mon.fake ? fakeMonsterCard(printed) : printed;
@@ -8898,7 +8924,7 @@ function aiCounter(state: Duel, side: Side): Duel {
     const me = state.players[side];
     const costs = [
       ...me.hand.map((id) => spellCard(id)?.gems ?? 99),
-      ...me.reserve.map((pile) => monsterCard(pile.id)?.gems ?? 99),
+      ...me.reserve.map((pile) => monsterCard(pile.id) ? pileGems(pile) : 99),
     ].filter((cost) => cost > 0);
     const cheapest = costs.length ? Math.min(...costs) : 99;
     if (me.orb >= cheapest && me.orb - fee < cheapest && dealt < 2) return skipCounter(state);
@@ -9497,11 +9523,13 @@ function standInCore(state: Duel, reserveIndex: number): Duel {
   const field = [...paid.field] as Player["field"];
   field[slot] = body;
   const reserve = paid.reserve.filter((_, index) => index !== reserveIndex);
-  const allyPile = pileFromField(ally);
-  reserve.push({ ...allyPile, freeAt: owner.turns });
-  const swapped = showHome({ ...paid, field, reserve }, faceUpOnField(ally) ? [allyPile.id] : []);
-  const line = actNotice("Thế thân", [`đưa ${cardOf(ally).name} về tay`, "đòn rơi vào Thế thân của shien"]);
-  return finishStand({ ...state, seq: seq + 1 }, ownerSide, swapped, body.uid, line);
+  // Quái token, bản sao về tay thì bị huỷ (chủ game 22/12): không có lá nào lên tay.
+  const allyPile = keptField(ally) ? handPile(ally) : null;
+  if (allyPile) reserve.push({ ...allyPile, freeAt: owner.turns });
+  const swapped = showHome({ ...paid, field, reserve }, allyPile && faceUpOnField(ally) ? [allyPile.id] : []);
+  const line = actNotice("Thế thân", [allyPile ? `đưa ${cardOf(ally).name} về tay` : `${ally.lurk ? "quái thú ẩn mình" : fieldName(ally)} là token nên bị huỷ`, "đòn rơi vào Thế thân của shien"]);
+  const stood = finishStand({ ...state, seq: seq + 1 }, ownerSide, swapped, body.uid, line);
+  return nestFall(allyPile ? stood : keepGrave(stood, ownerSide, owner.spent));
 }
 
 function wallAim(state: Duel): { kind: "melee" | "beam"; uid: string } | null {
@@ -13534,7 +13562,7 @@ function lurkBill(player: Player, held: PileMon): string | null {
   if (!card) return "Không có lá này.";
   const stars = cardStars(held.id, held.saved?.level ?? 1);
   if (player.stars < stars) return `Cần ${stars} sao.`;
-  return playBill(card.gems + HIDE_FEE, Boolean(held.toll), player.orb, player.flask);
+  return playBill(pileGems(held) + HIDE_FEE, Boolean(held.toll), player.orb, player.flask);
 }
 
 /**
@@ -13561,8 +13589,8 @@ export function answerLurk(state: Duel, pick: number | null): Duel {
   const rowOk = (at: number) => !player.field[at] && (player.locked?.[at] ?? 0) === 0 && !guardBarred(held.id, at) && !boxShut(state, side, at);
   const slot = rowOk(ask.slot) ? ask.slot : ([0, 1, 2, 3, 4, 5] as const).find((at) => rowOk(at));
   if (slot === undefined) return note(state, "Không còn ô trống.");
-  const paid = payPlayed(player, card.gems + HIDE_FEE, Boolean(held.toll));
-  if (!paid) return note(state, `Cần ${card.gems + HIDE_FEE} gem đang có.`);
+  const paid = payPlayed(player, pileGems(held) + HIDE_FEE, Boolean(held.toll));
+  if (!paid) return note(state, `Cần ${pileGems(held) + HIDE_FEE} gem đang có.`);
   const born = hideOnSummon(state, side, place({ ...state, seq: state.seq + 1 }, side, held.id, held), true);
   const field = [...paid.field] as Player["field"];
   field[slot] = born;
@@ -14040,11 +14068,15 @@ export function pickSwap(state: Duel, token: string): Duel {
     const seq = state.seq + 1;
     const born = hideOnSummon(state, side, place({ ...state, seq }, side, card.id, card));
     field[slot] = card.id === DEMON ? pactBorn(born, you) : born;
-    reserve[bench.index] = pileFromField(mon);
+    // Quái token về tay thì bị huỷ (chủ game 22/12).
+    const back = keptField(mon) ? handPile(mon) : null;
+    if (back) reserve[bench.index] = back;
+    else reserve.splice(bench.index, 1);
     const aimed = aimedId(state);
-    const swapped = showHome({ ...you, field, reserve }, faceUpOnField(mon) ? [reserve[bench.index]!.id] : []);
+    const swapped = showHome({ ...you, field, reserve }, back && faceUpOnField(mon) ? [back.id] : []);
+    const moved = patch({ ...state, seq: seq + 1, swap: null }, side, swapped);
     return redirectAim(
-      note(patch({ ...state, seq: seq + 1, swap: null }, side, swapped), "Hoán đổi quái trên sân với quái dự bị.", "spell"),
+      note(back ? moved : keepGrave(moved, side, you.spent), "Hoán đổi quái trên sân với quái dự bị.", "spell"),
       aimed === mon.uid ? aimed : null,
       aimed === mon.uid ? born.uid : null,
     );
@@ -16672,11 +16704,52 @@ function pileFall(state: Duel, rows: Array<{ side: Side; id: string }>): Duel {
   return rows.length && soulWallOn(next.players) ? soulDrag(next, rows.map((row) => ({ side: row.side, id: clockBase(row.id) }))) : next;
 }
 
+/** Quái token về tay thì bị huỷ, không vào mộ (chủ game 22/12): trả mộ của `side` về như trước. */
+function keepGrave(state: Duel, side: Side, spent: string[] | undefined): Duel {
+  const players = [...state.players] as [Player, Player];
+  players[side] = { ...players[side], spent };
+  return { ...state, players };
+}
+
+/** Kén ngài trên tay có số đếm dưới 0 (vừa về tay từ số 0): bị phá huỷ, vào mộ (chủ game 22/12). Hết lượt chung thì `handBite` lo. */
+function nestFall(state: Duel): Duel {
+  let next = state;
+  const dead: Parameters<typeof handFall>[1] = [];
+  for (const side of [0, 1] as const) {
+    const player = next.players[side];
+    if (!player.reserve.some(nestGone)) continue;
+    dead.push(...player.reserve.filter(nestGone).map((pile) => ({ side, id: pile.id, saved: pile.saved, numbed: Boolean(pile.numbed) })));
+    next = patch(next, side, { ...player, reserve: player.reserve.filter((pile) => !nestGone(pile)) });
+  }
+  if (!dead.length) return state;
+  const fell = handFall(next, dead);
+  const name = monsterCard(COCOON)?.name ?? "Kén ngài";
+  return note(fell.state, [`${name} về tay, số đếm xuống dưới 0: bị phá huỷ, vào mộ.`, fell.line].filter(Boolean).join(" "), "hit");
+}
+
+function nestGone(pile: PileMon): boolean {
+  return pile.id === COCOON && (pile.saved?.level ?? 0) < 0;
+}
+
+/** Đầu lượt của chủ, đúng nhịp Kén ngài trên sân đếm thêm 1: Kén ngài trên tay đếm lùi 1 (đang bị Giải giới thì đứng yên như trên sân). */
+function nestBack(pile: PileMon): PileMon {
+  if (pile.id !== COCOON || !pile.saved || pile.numbed) return pile;
+  return { ...pile, saved: { ...pile.saved, level: (pile.saved.level ?? 0) - 1 } };
+}
+
+/** Slime hồi sinh (Thế mạng) hết máu trên tay: hồi sinh ngay tại chỗ như trên sân, không chết, không vào mộ (chủ game 22/12); lá nằm lại
+ *  trên tay với chỉ số gốc, sạch trạng thái, thêm 1 lần hồi sinh. Đang sống nhờ Hồi sinh quái thú thì chết thật như trên sân. */
+function slimeStays(pile: PileMon, mon: FieldMon): PileMon | null {
+  if (pile.revive || !slimeRises(mon)) return null;
+  const { uid: _uid, ...saved } = slimeRise(mon);
+  return { ...pile, hp: saved.hp, maxHp: saved.maxHp, saved, numbed: undefined };
+}
+
 /**
  * Lá chết trên tay (chủ game 22/12): vào mộ (`pileFall`) rồi kích hiệu ứng "khi bị tiêu diệt" của chính nó như chết ở sân: Quỷ ám
  * (Ác quỷ Gilfer) mở bảng chọn, Cuồng nộ còn công tích ra đòn cuối, Cấp số nhân sinh 2 Kuriboh vào ô trống. Đang bị Giải giới thì
- * như trên sân: Quỷ ám và Cuồng nộ tắt. Thế mạng (Slime hồi sinh) và Nở (Kén ngài) đứng dậy tại ô đang đứng nên lá trên tay
- * không có ô để áp (CHỜ chủ game). `line` = chữ của các hiệu ứng để người gọi ghép vào thông báo.
+ * như trên sân: Quỷ ám và Cuồng nộ tắt. Kén ngài trên tay không bao giờ tự nở, dù đã đủ mốc. Slime hồi sinh không tới đây
+ * (`slimeStays`). `line` = chữ của các hiệu ứng để người gọi ghép vào thông báo.
  */
 function handFall(state: Duel, rows: Array<{ side: Side; id: string; saved?: Omit<FieldMon, "uid">; numbed?: boolean }>): { state: Duel; line: string } {
   let next = pileFall(state, rows);
@@ -17802,12 +17875,12 @@ function handBite(state: Duel, roundOwner: Side): { state: Duel; line: string } 
   const smell = grabNums(spellText(SCENT_CARD), /(\d+)\s*sát thương chuẩn/gi)[0] ?? 1;
   for (const side of [0, 1] as const) {
     const player = next.players[side];
-    if (!player.reserve.some((pile) => pile.saved && handOwes(pile.saved))) continue;
+    if (!player.reserve.some((pile) => pile.saved && (handOwes(pile.saved) || nestGone(pile)))) continue;
     const seen = [...(player.shown ?? [])];
     const reserve = player.reserve.flatMap((pile, index) => {
       const spot = seen.indexOf(pile.id);
       if (spot >= 0) seen.splice(spot, 1);
-      if (!pile.saved || !handOwes(pile.saved)) return [pile];
+      if (!pile.saved || !(handOwes(pile.saved) || nestGone(pile))) return [pile];
       let mon: FieldMon = { ...pile.saved, uid: `hand-${side}-${index}`, hp: pileNow(pile) };
       const was = mon.hp;
       let melted = false;
@@ -17857,11 +17930,17 @@ function handBite(state: Duel, roundOwner: Side): { state: Duel; line: string } 
         if (total > 0) bite("Phần còn nợ", "", () => applyIncoming(shifted, total, []).mon);
         else mon = shifted;
       }
-      const died = mon.hp <= 0;
+      if (mon.hp > 0 && nestGone(pile)) {
+        mon = { ...mon, hp: 0 };
+        said.push("số đếm xuống dưới 0, bị phá huỷ");
+      }
+      const risen = mon.hp <= 0 ? slimeStays(pile, mon) : null;
+      const died = mon.hp <= 0 && !risen;
       const n = Math.max(0, was - Math.max(0, mon.hp));
       if (n > 0 || melted || died) hits.push({ side, index, cardId: pile.id, n, mdef: melted, dead: died });
       const name = spot >= 0 || died ? monsterCard(pile.id)?.name ?? "quái thú" : "1 quái thú úp";
-      if (said.length) bits.push(`${name} trên tay ${sideName(side)}: ${said.join(", ")}${died ? ", bị hạ" : ""}.`);
+      if (said.length) bits.push(`${name} trên tay ${sideName(side)}: ${said.join(", ")}${died ? ", bị hạ" : risen ? ", hồi sinh ngay trên tay" : ""}.`);
+      if (risen) return [risen];
       if (died) {
         dead.push({ side, id: pile.id, saved: mon, numbed: Boolean(pile.numbed) });
         return [];
@@ -17967,7 +18046,7 @@ function endTurnCore(state: Duel): Duel {
     acted: false,
     attackLock: Math.max(0, incoming.attackLock - 1),
     mirror: Math.max(0, incoming.mirror - 1),
-    reserve: handHarm(incoming.reserve, false),
+    reserve: handHarm(incoming.reserve.map(nestBack), false),
     monsterDeck: incoming.monsterDeck.some((pile) => pile.numbed) ? incoming.monsterDeck.map(numbTick) : incoming.monsterDeck,
     field: incoming.field.map((mon) => {
       if (!mon) return mon;
@@ -18112,7 +18191,7 @@ function summonPick(state: Duel, bias: "low" | "high" | "atk"): Duel | null {
       if (!row.card) return false;
       const held = player.reserve[row.index];
       const ready = held && (row.id === DEMON || row.id === GUARD_KNIGHT || held.pactCut) ? player.stars >= pileStars(held) : player.stars >= starsOf(row.card);
-      return ready && playBill(row.card.gems, row.toll, player.orb, player.flask) === null;
+      return ready && playBill(pileGems(held), row.toll, player.orb, player.flask) === null;
     })
     .sort((a, b) => {
       if (bias !== "atk" && a.card && b.card && starsOf(a.card) !== starsOf(b.card)) return bias === "low" ? starsOf(a.card) - starsOf(b.card) : starsOf(b.card) - starsOf(a.card);
@@ -18558,7 +18637,7 @@ export function aiStep(state: Duel): Duel {
   const room = me.field.some((slot) => !slot);
   const canSummon = me.reserve.some((held) => {
     const card = monsterCard(held.id);
-    return Boolean(card && me.stars >= starsOf(card) && playBill(card.gems, Boolean(held.toll), me.orb, me.flask) === null);
+    return Boolean(card && me.stars >= starsOf(card) && playBill(pileGems(held), Boolean(held.toll), me.orb, me.flask) === null);
   });
 
   const chrono = ready.find((mon) => mon.cardId === "phu-thuy-thoi-gian");
@@ -21071,14 +21150,14 @@ function magnetSwapMove(state: Duel, side: Side, targetUid: string, mode: string
   if (mode === "hand") {
     if (godOn(target)) return "Ảo thần: không đẩy được quái này về tay.";
     const field = them.field.map((unit) => (unit?.uid === target.uid ? null : unit)) as Player["field"];
-    const kept = keptField(target) ? [pileFromField({ ...target, dim: false, used: undefined, knack: undefined, waitCounter: undefined, clash: undefined, guarding: undefined, abroad: undefined, row: undefined })] : [];
+    const kept = keptField(target) ? [handPile({ ...target, dim: false, used: undefined, knack: undefined, waitCounter: undefined, clash: undefined, guarding: undefined, abroad: undefined, row: undefined })] : [];
     // Lá về tay ngửa (chủ game 19/12): quái đang ngửa trên sân về tay ngửa; quái đang úp (Ẩn mình) về tay úp.
     const open = faceUpOnField(target) ? kept.map((pile) => pile.id) : [];
     const next = patch({ ...state, seq: state.seq + 1 }, foe, showHome({ ...them, field, reserve: [...them.reserve, ...kept] }, open));
     // Về tay không phải bị hạ: không vào mộ.
     const players = [...next.players] as [Player, Player];
     players[foe] = { ...players[foe], spent: them.spent };
-    return { state: note({ ...next, players }, `${skill}: ${name} bị đẩy về tay ${sideName(foe)}.`, "spell"), uid: target.uid };
+    return { state: nestFall(note({ ...next, players }, kept.length ? `${skill}: ${name} bị đẩy về tay ${sideName(foe)}.` : `${skill}: ${name} là token nên bị huỷ khi về tay.`, "spell")), uid: target.uid };
   }
   return "Chọn Hút (đổi hàng) hoặc Đẩy (về tay).";
 }

@@ -1,6 +1,8 @@
 // Lá trên tay chịu luật như trên sân (chủ game 22/12, ĐÃ CHỐT): (1) chết trên tay vẫn kích hiệu ứng khi bị tiêu diệt của chính nó;
 // (2) hạn Hồi sinh quái thú vẫn đếm trên tay, hết hạn thì vào mộ; (3) Virus ăn mòn hạ lá trên tay hoặc trong bộ bài thì lá vào mộ,
-// Gương của các linh hồn kích; (4) Giải giới vẫn đếm lượt trên tay, vĩnh viễn thì về tay bao nhiêu lần vẫn còn, kể cả Chị em Harpie.
+// Gương của các linh hồn kích; (4) Giải giới vẫn đếm lượt trên tay, vĩnh viễn thì về tay bao nhiêu lần vẫn còn, kể cả Chị em Harpie;
+// (5) Slime hồi sinh hết máu trên tay thì hồi sinh ngay tại chỗ; (6) Kén ngài trên tay đếm ngược, dưới 0 thì bị phá huỷ, không tự nở;
+// (7) quái ngoài bộ triệu hồi từ tay tốn 1 mana; quái token về tay thì bị huỷ.
 // Chạy từ thư mục repo: node scripts/la-tren-tay-rules.mjs
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
@@ -253,6 +255,135 @@ test("Đồng hồ: về tay về Đồng hồ khó đoán vẫn giữ Giải gi
   const m = D.summon(main(s, 1), s.players[1].reserve.length - 1, 0).players[1].field[0];
   assert.ok(m?.disarm, said(s));
   assert.equal(m.revive, 2);
+});
+
+test("Slime hồi sinh: hết máu trên tay thì hồi sinh ngay, vẫn trên tay, không vào mộ, Gương không kích", () => {
+  const SL = D.SLIME;
+  const s0 = mirror(board([], [], { reserve: [pile(PLAIN), worn(SL, { ...DEADLY, slimeLives: 1, stun: 9 })], soulMirror: true }));
+  const s = rounds(s0);
+  const [held] = inHand(s, 0, SL);
+  assert.ok(held, said(s));
+  assert.equal(s.players[0].reserve.indexOf(held), 1, "giữ chỗ trên tay");
+  assert.deepEqual([held.hp, held.maxHp, held.saved.slimeLives, held.saved.poison, held.saved.stun], [card(SL).hp, card(SL).hp, 2, undefined, 0]);
+  assert.equal(buried(s, 0, SL), 0);
+  assert.equal(s.players[1].hp, s0.players[1].hp);
+  assert.equal(s.handHits.hits[0].dead, false);
+  assert.match(said(s), /hồi sinh ngay trên tay/);
+  const out = D.summon(main(s, 0), 1, 0).players[0].field[0];
+  assert.deepEqual([out.cardId, out.slimeLives, out.hp], [SL, 2, card(SL).hp]);
+  // Đang sống nhờ Hồi sinh quái thú thì chết thật, như trên sân.
+  assert.equal(buried(rounds(board([], [], { reserve: [worn(SL, DEADLY, { revive: 3 })] })), 0, SL), 1);
+});
+
+const KEN = "ken-ngai";
+const ken = (uid, level, extra = {}) => mon(uid, KEN, { level, dim: true, noBlock: true, ...extra });
+
+test("Kén ngài về tay: số đếm giảm 1 ngay; từ 0 thì dưới 0, bị phá huỷ vào mộ và Gương kích", () => {
+  const s = push(board([], [ken("k", 3)]), "k");
+  assert.equal(inHand(s, 1, KEN)[0].saved.level, 2, said(s));
+  const one = push(board([], [ken("k", 1)]), "k");
+  assert.equal(inHand(one, 1, KEN)[0].saved.level, 0, "ở 0 vẫn còn");
+  const s0 = board([], [ken("k", 0)], { soulMirror: true }, {});
+  const gone = push(mirror(s0), "k");
+  assert.equal(inHand(gone, 1, KEN).length, 0);
+  assert.equal(buried(gone, 1, KEN), 1);
+  assert.match(gone.live, /bị phá huỷ/);
+  assert.equal(rounds(gone).players[1].hp, gone.players[1].hp);
+});
+
+test("Kén ngài trên tay: đúng nhịp +1 ở sân thì trừ 1, dưới 0 thì vào mộ và Gương kích, không bao giờ nở", () => {
+  for (const who of [0, 1]) {
+    const field = who === 0 ? board([ken("k", 2)], []) : board([], [ken("k", 2)]);
+    const hand = { reserve: [worn(KEN, { level: 2 })] };
+    let f = field;
+    let h = mirror(who === 0 ? board([], [], { ...hand, soulMirror: true }) : board([], [], { soulMirror: true }, hand));
+    const hp = h.players[1 - who].hp;
+    for (let i = 0; i < 12; i += 1) {
+      const up = find(f, "k")?.cardId === KEN ? find(f, "k").level - 2 : null;
+      const held = inHand(h, who, KEN)[0];
+      if (up !== null && up <= 2) assert.equal(held?.saved.level, 2 - up, `lượt ${i}`);
+      f = rounds(f);
+      h = rounds(h);
+    }
+    assert.equal(inHand(h, who, KEN).length, 0);
+    assert.equal(buried(h, who, KEN), 1);
+    assert.equal(hp - h.players[1 - who].hp, 1);
+  }
+});
+
+test("Kén ngài đủ mốc trên tay: không tự nở, bị hạ cách khác cũng vào mộ", () => {
+  const ripe = rounds(board([], [], { reserve: [worn(KEN, { level: 9 })] }), 2);
+  assert.equal(inHand(ripe, 0, KEN).length, 1);
+  assert.equal(live(ripe)[0].length, 0);
+  const sick = rounds(board([], [], { reserve: [worn(KEN, { ...DEADLY, level: 5 })] }));
+  assert.equal(buried(sick, 0, KEN), 1, said(sick));
+  assert.equal(live(sick)[0].length, 0);
+  const virus = rounds({ ...board([], [], {}, { reserve: [worn(KEN, { hp: 1, level: 5 })] }), virus: { owner: 0 } });
+  assert.equal(buried(virus, 1, KEN), 1, said(virus));
+  assert.equal(live(virus)[1].length, 0);
+});
+
+test("Kén ngài ra sân lại: tốn 1 mana, giữ số đếm, đếm +1 như thường, không đánh không chặn", () => {
+  const s = board([], [], { reserve: [worn(KEN, { level: 2 })] });
+  const out = D.summon(s, 0, 0);
+  const m = out.players[0].field[0];
+  assert.deepEqual([m?.cardId, m?.level, m?.dim, m?.noBlock], [KEN, 2, true, true], said(out));
+  assert.equal(out.players[0].orb, 2);
+  assert.equal(rounds(out, 4).players[0].field[0].level > 2, true);
+});
+
+test("Mana quái ngoài bộ: mọi lá có mana 1, trừ quái token", () => {
+  for (const c of C.FORMS) assert.equal(c.gems, C.isToken(c) ? 0 : 1, c.name);
+});
+
+test("Quái ngoài bộ triệu hồi từ tay trả 1 mana, hết mana thì không ra được (cả Chị em Harpie, Tê giác đã tiến hoá)", () => {
+  for (const [id, extra] of [["ngai-khong-lo", {}], ["hoa-ac-ma", {}], ["soi-con", {}], [SIS, {}], ["te-giac-be-con", { level: 2 }], ["te-giac-be-con", { level: 3 }]]) {
+    const s = board([], [], { reserve: [worn(id, extra)] });
+    const ok = D.summon(s, 0, 0);
+    assert.ok(live(ok)[0].length > 0, id + said(ok));
+    assert.equal(ok.players[0].orb, 2, id);
+    const poor = D.summon({ ...s, players: s.players.map((p) => ({ ...p, orb: 0 })) }, 0, 0);
+    assert.equal(live(poor)[0].length, 0, id);
+    assert.equal(poor.players[0].reserve.length, 1);
+  }
+  const baby = D.summon(board([], [], { reserve: [pile("te-giac-be-con")] }), 0, 0);
+  assert.equal(baby.players[0].orb, 3, "Tê giác bé con vẫn 0 mana");
+});
+
+test("Quái token về tay thì bị huỷ: không lên tay, không vào mộ (Hoán vị từ trường, Thế thân, Hoán đổi)", () => {
+  const tokens = [mon("t", "chan-ken", { host: "k" }), mon("t", "te-le-cua-ac-quy", { hp: 5, maxHp: 5 }), mon("t", PLAIN, { wraith: { of: "g" }, hp: 5, maxHp: 5 }), mon("t", KURI, { copy: true })];
+  for (const token of tokens) {
+    const mine = token.wraith ? [mon("g", PLAIN, { reft: "t", hp: 30, maxHp: 30 })] : [];
+    const s = push(board(mine, [token]), "t");
+    const name = token.cardId + (token.copy ? " (bản sao)" : token.wraith ? " (linh hồn)" : "");
+    assert.equal(find(s, "t"), null, name);
+    assert.deepEqual([s.players[1].reserve.length, s.players[1].monsterDeck.length, s.players[1].spent.length], [0, 0, 0], name + said(s));
+    // Thế thân: token bị đánh, Thế thân ra thay, token không lên tay.
+    const b = board([mon("a", BIG4, { hp: 30, maxHp: 30 }), ...mine], [token], {}, { reserve: [pile("the-than-cua-shien")] });
+    const swung = D.attackMonster(b, "a", "t");
+    if (!D.canStandHand({ ...swung }, 1)) continue;
+    const stood = D.standIn(swung, 0);
+    assert.equal(stood.players[1].reserve.length, 0, name + said(stood));
+    assert.deepEqual(stood.players[1].spent, [], name);
+  }
+  // Hoán đổi với quái dự bị.
+  const b = board([mon("a", BIG4, { hp: 30, maxHp: 30 })], [mon("t", "te-le-cua-ac-quy", { hp: 5, maxHp: 5 })], {}, { reserve: [pile(PLAIN)], hand: ["hoan-doi"], tolls: [false] });
+  const cast = D.castSpell(D.attackMonster(b, "a", "t"), 0, "t");
+  assert.ok(cast.swap, said(cast));
+  const done = D.answerSwap ? D.answerSwap(cast, "r:0") : D.pickSwap(cast, "r:0");
+  assert.equal(done.players[1].reserve.length, 0, said(done));
+  assert.ok(done.players[1].field.some((m) => m?.cardId === PLAIN));
+  assert.ok(!done.players[1].spent.includes("te-le-cua-ac-quy"));
+});
+
+test("Đánh cắp linh hồn: quái gốc bị đẩy về tay thì linh hồn tan, không vào mộ, quái gốc hết giải giới và trói chân", () => {
+  const soul = mon("w", BIG4, { wraith: { of: "g" }, hp: 1, maxHp: 1 });
+  const s = rounds(push(board([soul], [mon("g", BIG4, { reft: "w", hp: 20, maxHp: 20 })]), "g"));
+  const [held] = inHand(s, 1, BIG4);
+  assert.ok(held, said(s));
+  assert.deepEqual([held.saved.reft, held.numbed], [undefined, undefined]);
+  assert.equal(find(s, "w"), null);
+  assert.deepEqual([s.players[0].spent, s.players[1].spent], [[], []]);
 });
 
 await server.close();
