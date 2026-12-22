@@ -10215,7 +10215,8 @@ function PlayPage() {
       // Lá Ảo thần: đủ điểm hiến tế (chủ game 22/12) nên thử từng tập vật tế hợp lệ; lá khác thử 1 quái.
       const need = vowNeed(held.id, held.saved?.level ?? 1);
       const offers = vowOffers(duel, viewer, held.id);
-      const sets = need > 0 ? offerSets(duel, viewer, offers, need) : offers.slice(0, 1).map((uid) => [uid]);
+      const pool = need > 0 ? offers : offers.filter((uid) => offerCanAdd(duel, viewer, [], uid, vowCap(held.id, held.saved?.level ?? 1)));
+      const sets = need > 0 ? offerSets(duel, viewer, offers, need) : pool.map((uid) => [uid]);
       let trial: Duel | null = null;
       for (const set of sets) {
         const offer = vowAt(index, set);
@@ -12631,7 +12632,7 @@ function PlayPage() {
                 <p className="vow3d-title">
                   <CopyText text={need > 0 ? `Hãy chọn quái thú để **Hiến tế** và **Triệu hồi**.\nCần đủ **${need}** quái thú` : `Hãy chọn các quái thú mà bạn muốn **Hiến tế** để **Triệu hồi**.\nTối đa là **${cap}**`} />
                 </p>
-                {need > 0 ? <p className="vow3d-sum">{`${offerText(offerTotal(duel, viewer, picks))} / ${need}`}</p> : null}
+                <p className="vow3d-sum">{`${offerText(offerTotal(duel, viewer, picks))} / ${need > 0 ? need : cap}`}</p>
                 <div className="vow3d-list">
                   {you.field.map((mon) => {
                     if (!mon || mon.hp <= 0 || !offers.includes(mon.uid)) return null;
@@ -12640,20 +12641,18 @@ function PlayPage() {
                       <button
                         key={mon.uid}
                         type="button"
-                        className={`vow3d-pick${on ? " on" : need > 0 && !offerCanAdd(duel, viewer, vowAsk.picks, mon.uid, need) ? " off" : ""}`}
+                        className={`vow3d-pick${on ? " on" : !offerCanAdd(duel, viewer, vowAsk.picks, mon.uid, need > 0 ? need : cap) ? " off" : ""}`}
                         onClick={() =>
                           setVowAsk((current) => {
                             if (!current) return current;
                             if (current.picks.includes(mon.uid)) return { ...current, picks: current.picks.filter((uid) => uid !== mon.uid) };
-                            if (need > 0) return offerCanAdd(duel, viewer, current.picks, mon.uid, need) ? { ...current, picks: [...current.picks, mon.uid] } : current;
-                            const picks = current.picks.length >= cap ? [...current.picks.slice(1), mon.uid] : [...current.picks, mon.uid];
-                            return { ...current, picks };
+                            return offerCanAdd(duel, viewer, current.picks, mon.uid, need > 0 ? need : cap) ? { ...current, picks: [...current.picks, mon.uid] } : current;
                           })
                         }
                       >
                         <SheetCard mon={mon} allies={you.field} layout={fieldLayout} />
                         <span className="vow3d-name">{tr(fieldName(mon))}</span>
-                        {need > 0 ? <span className="vow3d-pts">{`${offerText(offerValue(duel, viewer, mon.uid))} ${tr("điểm")}`}</span> : null}
+                        <span className="vow3d-pts">{`${offerText(offerValue(duel, viewer, mon.uid))} ${tr("điểm")}`}</span>
                       </button>
                     );
                   })}
