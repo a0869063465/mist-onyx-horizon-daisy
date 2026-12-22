@@ -16919,6 +16919,8 @@ b.ink-god-osiris { color: #ff3b3b; }
 .field-unit .fstat.is-fore { animation: peek-number 1.4s ease-in-out infinite; }
 /* Máu người chơi: "?" khi kết quả hàng chờ tuỳ lần quay. */
 .mark.is-fore-unsure, .mark.is-fore-unsure b { color: #fff1c2; }
+/* Khoảng thấp-cao (hơn 4 đáp số): chữ nhỏ lại cho vừa ô số. */
+.fore-range { font-style: normal; font-size: 0.66em; white-space: nowrap; }
 /* Icon khống chế/bất lợi: sắp gắn thì mờ và nhấp nháy, sắp bị gỡ thì mờ và gạch chéo. */
 .badges i.is-fore-new { opacity: 0.72; pointer-events: none; animation: peek-number 1.2s ease-in-out infinite; filter: drop-shadow(0 0 0.25em rgba(255, 70, 70, 0.9)); }
 .badges i.is-debuff.is-fore-new { pointer-events: none; }

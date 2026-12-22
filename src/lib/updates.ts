@@ -1535,7 +1535,7 @@ export const PENDING_NOTES: string[] = [
   "Lá môi trường mới Cổng dung hợp: tự lên sân khi bộ bài làm được ít nhất 5 loại quái dung hợp. Mỗi khi bạn triệu hồi 1 quái dung hợp hoặc nó xuống mộ, bạn rút 1 lá; quái dung hợp bậc 2 rút 2 lá, nếu làm từ quái bậc 1 thì rút 1 lá.",
   "Môi trường và tường thành dùng chung 6 ô thành: mỗi môi trường (lá môi trường của bộ, Cổng không gian GX-01, Cổng dung hợp, Từ trường, Vùng hỗn mang) chiếm 1 ô. Hết ô thì không đặt thêm tường thành hay dấu ấn, không dùng được Nghi thức của Phù Thuỷ Áo Đen và Hiến tế của Hắc ám kỵ sĩ Gaia. Riêng Gương phòng hộ vẫn dùng được khi nó đang đứng sẵn trên sân hoặc khi phe bạn đang bị đánh.",
   "Mỗi bên chỉ có 1 Vùng hỗn mang của Hắc ám kỵ sĩ Gaia, nên Hắc ám kỵ sĩ Gaia thứ hai không dùng được Hiến tế. Khi Hắc ám kỵ sĩ Gaia bị Tẩy não, Vùng hỗn mang vẫn ở ô thành cũ và vẫn buff cho nó.",
-  "Khi đòn đang chờ có may rủi (Thỏ đen tinh nghịch, Chiến binh kỳ nhông, Chiến binh cưỡi rồng né đòn, hoặc vòng quay của Phù thuỷ thời gian), kết quả báo trước hiện dấu ?. Bấm ra ngoài để xem lần lượt kết quả thuận lợi, bất lợi, rồi về dấu ?.",
+  "Khi kết quả hàng chờ có nhiều khả năng, mục tiêu hiện dấu ?. Bấm vào chỗ trống ngoài bàn để xem lần lượt từng kết quả (tối đa 4) rồi về dấu ?. Nhiều hơn 4 khả năng thì hiện những phần chắc chắn xảy ra.",
   "Dòng chảy thời gian của Phù thuỷ thời gian: vòng quay trượt thì Phù thuỷ thời gian tự huỷ và người chơi dùng nó mất 12 máu.",
   "Thỏ đen tinh nghịch, Chiến binh kỳ nhông và Chiến binh cưỡi rồng giờ né được cả Trả đòn, xác suất như khi bị đánh thường.",
   "Cổng dung hợp: mỗi loại quái dung hợp chỉ cho rút bài 1 lần khi triệu hồi và 1 lần khi xuống mộ trong cả trận.",

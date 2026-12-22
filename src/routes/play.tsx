@@ -917,6 +917,10 @@ function loadTestDuel(): Duel | null {
 
 /** Gc6 (chủ game 19/12): báo trước kết quả hàng chờ, nhớ theo trận (không đổi luật, chỉ để vẽ). */
 const NO_FORE = new Map<string, QueueFore>();
+/** Mỗi đáp số của "?" hiện chừng này (con số của Claude). */
+const FORE_SHOW_MS = 1200;
+/** Chỗ trống ngoài bàn: ngoài khung bàn, nền bàn, nền tối đóng bảng. Quái, nút, lá không nằm trong đây. */
+const FORE_TAP = "html, body, main.stage.is-play, section.board, .diorama, .diorama > .board-art, .lane, .watch-shield, .inspect-dismiss, .stage-back, .msheet-back";
 /** Khoá icon bất lợi trên lá (`debuffChip`) ↔ tên bất lợi của `queueForecast`, để gạch mờ icon sắp bị gỡ. */
 const CHIP_STATUS: Record<string, ForecastStatus> = { frost: "stun", bee: "stun", chain: "chain", gag: "gag", rune: "rune", curse: "curse", glass: "glass", nocover: "noBlock", poison: "poison", hex: "hex", erode: "erode", scent: "scent", thunder: "thunder", haunt: "haunt", blaze: "blaze", aged: "aged", disarm: "disarm", reft: "reft", seized: "seized", wet: "wet" };
 /** Icon bất lợi báo trước cho khống chế/bất lợi sắp gắn (cùng khoá, hình, lá với icon thật ở `BoardSlot`). */
@@ -6616,7 +6620,9 @@ function PlayPage() {
       // Siêu tốc đang chờ OK: chỉ báo trước kết quả của hiệu ứng đó, chỉ cho người được bấm.
       if (duel.fast) return duel.fast.by === side ? queueFates(duel, side) : null;
       if (duel.step === "respond" && duel.hold) return queueFates(duel, side);
-      // Đang được hỏi Trả đòn (chủ game 22/12): cũng báo trước kết quả Trả đòn đánh tay, xoay "?"/thuận lợi/bất lợi như hàng chờ.
+      // Máy quay thưởng, Cò quay, Vòng quay thời gian chưa gạt: cũng báo trước. Đã gạt thì thôi, khỏi lộ kết quả lúc còn quay.
+      if ((duel.reel && duel.reel.phase === "wait") || (duel.wheel && duel.wheel.sector === null)) return queueFates(duel, side);
+      // Đang được hỏi Trả đòn (chủ game 22/12): cũng báo trước kết quả Trả đòn đánh tay như hàng chờ.
       if (duel.counterAsk) return queueFates(duel, side);
       // Dòng chảy đã lên mà chưa bấm OK (đòn đánh tay đang ngắm đủ mục tiêu): báo trước như đã tuyên bố đòn đó (chủ game 20/12).
       if (queue || duel.step !== "main" || duel.turn !== side || duel.hold || aim?.kind !== "attack" || !aimLit) return null;
@@ -6637,25 +6643,30 @@ function PlayPage() {
     }
   }, [duel, ghost, net?.seat, queue, aim, aimLit]);
 
-  // Xoay kết cục may rủi (chủ game 22/12): 0 = "?" mặc định, 1 = thuận lợi cho bên ra đòn, 2 = bất lợi; bấm nền sân trống xoay.
-  const [fateStep, setFateStep] = useState<0 | 1 | 2>(0);
-  useEffect(() => setFateStep(0), [duel, aim, aimLit]);
-  const fateLuck = foreFates?.luck ?? null;
-  const foreMap = !foreFates ? NO_FORE : !fateLuck || fateStep === 0 ? foreFates.now : fateStep === 1 ? fateLuck.good.map : fateLuck.bad.map;
-  // Sang kết cục có quái né thì quái đó lóe sáng như lúc né thật (quái né có thể không có trong `map`, vẽ lá như thường).
+  // Chủ game 22/12: mục tiêu có hơn 1 kết quả chỉ hiện "?"; bấm chỗ trống ngoài bàn thì mọi "?" chạy lần lượt các đáp số
+  // (2 đến 4) một vòng rồi về "?". `foreTurn`: đáp số thứ mấy đang hiện, null = "?". Hơn 4 đáp số thì không xoay (`span`).
+  const [foreTurn, setForeTurn] = useState<number | null>(null);
+  useEffect(() => setForeTurn(null), [duel, aim, aimLit]);
+  const foreRounds = foreFates ? Math.max(0, ...[...foreFates.now.values()].map((item) => item.variants?.length ?? 0)) : 0;
+  const foreMap = !foreFates
+    ? NO_FORE
+    : foreTurn === null
+      ? foreFates.now
+      : new Map([...foreFates.now].map(([key, item]) => [key, item.variants?.[foreTurn] ?? item] as const));
   useEffect(() => {
-    if (!duel || !fateLuck || fateStep === 0) return;
-    const fate = fateStep === 1 ? fateLuck.good : fateLuck.bad;
-    const look = viewerSide(duel, boardActor(duel), net?.seat ?? null);
-    for (const uid of fate.dodged) {
-      const seat = seatOf(duel, uid);
-      if (!seat) continue;
-      const box = SLOT_BOX[screenSide(seat.side, look)][seat.index];
-      emitFx({ t: "flare", x: box.x + box.w / 2, y: box.y + box.h / 2, w: box.w });
-      setLift(uid);
-      window.setTimeout(() => setLift((now) => (now === uid ? null : now)), FLARE_MS);
-    }
-  }, [fateStep, fateLuck]);
+    if (foreTurn === null) return;
+    const timer = window.setTimeout(() => setForeTurn(foreTurn + 1 < foreRounds ? foreTurn + 1 : null), FORE_SHOW_MS);
+    return () => window.clearTimeout(timer);
+  }, [foreTurn, foreRounds]);
+  // Nghe ở cửa sổ để bấm ngoài bàn hay bấm nền đóng bảng đều tính; việc sẵn có của cú bấm vẫn chạy như cũ.
+  useEffect(() => {
+    if (!foreRounds) return;
+    const tap = (event: MouseEvent) => {
+      if ((event.target as Element | null)?.matches?.(FORE_TAP)) setForeTurn((turn) => turn ?? 0);
+    };
+    window.addEventListener("click", tap, true);
+    return () => window.removeEventListener("click", tap, true);
+  }, [foreRounds]);
 
   if (!duel) {
     return (
@@ -11968,13 +11979,6 @@ function PlayPage() {
           // A touch anywhere but the hand puts the picked card back.
           if (!(event.target as HTMLElement).closest(".hand, .hand-acts, .row-arrows, .hand-peek, .hand-arrow, .stage-back, .msheet-back")) setHandPick(null);
         }}
-        onClick={(event) => {
-          // Bấm nền sân trống khi hàng chờ có may rủi: xoay "?" -> thuận lợi -> bất lợi (chủ game 22/12). Ngoài ra không làm gì.
-          if (!fateLuck) return;
-          const target = event.target as HTMLElement;
-          if (target !== event.currentTarget && !target.closest(".diorama > .board-art")) return;
-          setFateStep((step) => ((step + 1) % 3) as 0 | 1 | 2);
-        }}
         onPointerDown={graspAsk}
         onPointerMove={dragAsk}
         onPointerUp={dropAsk}
@@ -12409,8 +12413,12 @@ function PlayPage() {
           const shift = ghost && hpSide !== null ? duel.players[hpSide].hp - ghost.base.players[hpSide].hp : 0;
           // Gc6: máu người chơi sau hàng chờ hiện sẵn (đỏ khi giảm, xanh lục khi hồi), "?" khi kết quả ngẫu nhiên.
           const faceFore = hpSide !== null && !shift ? foreMap.get(`face:${hpSide}`) : undefined;
-          const faceTone = !faceFore || faceFore.hidden ? "" : !faceFore.sure ? "unsure" : faceFore.hpAfter !== null && faceFore.hpAfter !== value ? (faceFore.hpAfter < value ? "down" : "heal") : "";
-          const faceShown = faceTone === "unsure" ? "?" : faceTone && faceFore?.hpAfter != null ? faceFore.hpAfter : value;
+          // Hơn 4 đáp số (`span`): máu chắc thì hiện số, chưa chắc thì hiện khoảng thấp-cao.
+          const faceSpan = faceFore && !faceFore.hidden && !faceFore.sure ? (faceFore.span?.hp ?? null) : null;
+          const faceAfter = !faceFore || faceFore.hidden ? null : faceFore.sure ? faceFore.hpAfter : faceSpan && faceSpan[0] === faceSpan[1] ? faceSpan[0] : null;
+          const faceRange = faceSpan && faceSpan[0] !== faceSpan[1] ? `${faceSpan[0]}-${faceSpan[1]}` : null;
+          const faceTone = !faceFore || faceFore.hidden ? "" : !faceFore.sure && faceAfter === null ? "unsure" : faceAfter !== null && faceAfter !== value ? (faceAfter < value ? "down" : "heal") : "";
+          const faceShown = faceTone === "unsure" ? (faceRange ? <i className="fore-range">{faceRange}</i> : "?") : faceTone && faceAfter != null ? faceAfter : value;
           return (
             <div key={key} data-tut={key} onClick={(key === "youGems" || key === "youStars") && !tutorial && !replay ? starGapHint : undefined} className={`mark${(key === "youGems" || key === "youStars") && !tutorial && !replay ? " is-tap" : ""}${orbKey ? " is-orb" : ""}${starLit ? " is-star" : ""}${gemUp && key === "youGems" ? " is-gemup" : ""}${key === "youGems" && !tutorial && !replay ? " has-gemarrow" : ""}${orbKey && sigilGlow !== null && ((sigilGlow === viewer && key === "youOrb") || (sigilGlow !== viewer && key === "foeOrb")) ? " is-sigil" : ""}${drainBlink && (key === (drainBlink.side === viewer ? "youOrb" : "foeOrb") ? drainBlink.orb : key === (drainBlink.side === viewer ? "youGems" : "foeGems") ? drainBlink.gems : false) ? " is-drain" : ""}${(key === "youOrb" || key === "youFlask") && !tutorial && !replay && gemBlink(duel, viewer) ? " is-gemnag" : ""}${COUNT_MARKS.includes(key) ? " is-count" : ""}${shift < 0 || faceTone === "down" ? " is-loss" : shift > 0 || faceTone === "heal" ? " is-gain" : ""}${faceTone === "unsure" ? " is-fore-unsure" : ""}`} style={{ left: `${marks[key].x}%`, top: `${marks[key].y}%`, fontSize: `calc(${marks[key].size * markScale(key)} * var(--cqmin))`, color: shift || faceTone ? undefined : color }}>
               {key === "youGems" && !tutorial && !replay && !maxed && value >= 1 ? (
@@ -13439,7 +13447,7 @@ function PlayPage() {
           duel.players[owner].field.map((mon, index) => {
             if (!mon || owner !== viewer && (mon.capped || lurking(mon) || (mon.cardId === "chien-binh-lan-khuat" && !mon.cage && (mon.shown ?? 0) > 0))) return null;
             const item = foreMap.get(mon.uid);
-            if (!item || item.hidden || !item.sure || !(item.dies === true || item.sacrifice)) return null;
+            if (!item || item.hidden || !(item.sure ? item.dies === true || item.sacrifice : item.span?.dies === true)) return null;
             const seat = SLOT_BOX[owner === viewer ? 0 : 1][index];
             if (!seat) return null;
             const nudge = attackShift(duel, mon.uid, viewer) ?? blockShift(duel, mon.uid, viewer) ?? coverShifts.get(mon.uid) ?? (thrust?.uid === mon.uid ? thrust : null);
@@ -15933,7 +15941,9 @@ function BoardSlot({
   const tipOf = (id: string): { name: string; text: string } => DEBUFF_TIPS[id] ?? { name: "", text: "" };
   const fv = fore && mon && !fore.hidden && !veil && !mask && !decoy ? fore : null;
   const foreUnsure = Boolean(fv && !fv.sure);
-  const doomed = Boolean(fv && fv.sure && (fv.dies === true || fv.sacrifice));
+  // Hơn 4 đáp số: chỉ vẽ phần đúng ở mọi đáp số (`span`), phần còn lại giữ "?".
+  const span = fv && !fv.sure ? (fv.span ?? null) : null;
+  const doomed = Boolean(fv && (fv.sure ? fv.dies === true || fv.sacrifice : span?.dies === true));
   const cls = `slot slot-${near ? "y" : "f"}${index}${hot ? ` is-hot is-${tone}` : ""}${fuse ? " is-fuse" : ""}${picked ? " is-picked" : ""}${snapped ? " is-snap" : ""}${blocked && !snapped ? " is-blocked" : ""}${dim ? " is-dim" : ""}${attack ? " is-attack" : ""}${alert ? " is-alert" : ""}${ready && !alert && !lurk ? " is-ready" : ""}${block && !alert && !lurk ? " is-block" : ""}${lurk && !alert ? " is-lurk" : ""}${fading ? " is-falling" : ""}${motion.pops.includes(`${side}-${index}`) ? " summon-pop" : ""}${motion.glides?.[`${side}-${index}`] ? " is-glide" : ""}${mon && motion.hits.includes(mon.uid) ? " is-hit" : ""}${lifted ? " is-lift" : ""}${thrust === "rouse" ? " is-rouse" : thrust ? ` is-thrust${thrust === "back" ? " is-windup" : thrust === "cast" ? " is-cast" : thrust === "mount" ? " is-mount" : thrust === "pull" ? " is-pull" : thrust === "stab" ? " is-stab" : thrust === "ease" ? " is-ease" : ""}` : ""}${doomed && !bare ? " is-doomed" : ""}${near && mon && (mon.capped || mon.cardId === "mu") ? " is-hatglow" : ""}${runeGlow ? " is-runeglow" : ""}${comboGlow ? " is-combo" : ""}${orbCast ? " is-orbcast" : ""}`;
   // Where the slot stands on the (possibly cut) board; the slot-f / slot-y classes hold the uncut numbers.
   const seat = SLOT_BOX[near ? 0 : 1][index];
@@ -15954,12 +15964,25 @@ function BoardSlot({
   const spot = (key: FieldKey, value: string | number, blue = false, hold = false, cut = false) => {
     // Gc6: số mà hàng chờ sẽ đổi hiện sẵn: máu còn lại đỏ (xanh lục nếu hồi), chỉ số tăng xanh da trời, giảm đỏ, mũi tên theo độ chênh; "?" khi ngẫu nhiên.
     let tone: "" | "up" | "down" | "heal" | "unsure" = "";
+    let ranged = false;
     if (fv && typeof value === "number" && (key === "atk" || key === "def" || key === "mdef" || key === "hp")) {
-      if (key === "hp") {
-        if (foreUnsure) {
+      const sure = key === "hp" ? (span?.hp ?? null) : (span?.[key] ?? null);
+      if (foreUnsure && !(key === "hp" && doomed)) {
+        if (sure && sure[0] !== sure[1]) {
+          tone = "unsure";
+          value = `${sure[0]}-${sure[1]}`;
+          ranged = true;
+        } else if (sure) {
+          if (sure[0] !== value) {
+            tone = sure[0] > value ? (key === "hp" ? "heal" : "up") : "down";
+            value = sure[0];
+          }
+        } else if (key === "hp") {
           tone = "unsure";
           value = "?";
-        } else if (doomed) {
+        }
+      } else if (key === "hp") {
+        if (doomed) {
           tone = "down";
           value = 0;
         } else if (fv.hpAfter !== null && fv.hpAfter !== value) {
@@ -15991,7 +16014,7 @@ function BoardSlot({
         height: `${layout[key].height}%`,
       }}
     >
-      {key === "name" && typeof value === "string" ? tr(value) : value}
+      {key === "name" && typeof value === "string" ? tr(value) : ranged ? <i className="fore-range">{value}</i> : value}
     </span>
     );
   };
@@ -16000,7 +16023,8 @@ function BoardSlot({
   // Chủ game 10/12: dính 2 khống chế trở lên thì icon bỏ số lượt (bấm icon vẫn thấy số lượt còn lại trong thông báo).
   const manyCtl = (holdTurns > 0 ? 1 : 0) + ((mon.chain ?? 0) > 0 ? 1 : 0) + ((mon.gag ?? 0) > 0 ? 1 : 0) >= 2;
   // Gc6: icon bất lợi sắp bị gỡ thì mờ + gạch; `preview` là icon báo trước cho bất lợi sắp gắn (không bấm được).
-  const goneStatus = fv && fv.sure ? fv.cleared : [];
+  const goneStatus = fv ? (fv.sure ? fv.cleared : (span?.cleared ?? [])) : [];
+  const newStatus = fv ? (fv.sure ? fv.statuses : (span?.statuses ?? [])) : [];
   const debuffChip = (key: string, art: string, spellId: string, turns?: number, span: string = spanOf(turns), preview = false) => (
     <i
       key={preview ? `fore-${key}` : key}
@@ -16084,9 +16108,9 @@ function BoardSlot({
           {mon.seized ? debuffChip("seized", "/ui/skill/manacles.webp", "sat-nhan-bat-giu:", undefined, "Trong 1 lượt") : null}
           {(mon.wet ?? 0) > 0 ? debuffChip("wet", "wet", "am-uot", mon.wet) : null}
           {/* Gc6: khống chế/bất lợi hàng chờ sắp gắn, hiện sẵn bằng đúng icon thật (mờ, nhấp nháy). */}
-          {fv && fv.sure && fv.statuses.includes("stun") && holdTurns <= 0 ? <i key="fore-stun" className="is-hold is-fore-new">…</i> : null}
-          {fv && fv.sure && fv.statuses.includes("vulnerable") && !(mon.vulnerable > 0) ? <i key="fore-vul" className="is-fore-new">X2</i> : null}
-          {fv && fv.sure ? FORE_CHIPS.filter(([status, chip]) => fv.statuses.includes(status) && !chip.has(mon)).map(([, chip]) => debuffChip(chip.key, chip.art, chip.id, undefined, chip.span, true)) : null}
+          {newStatus.includes("stun") && holdTurns <= 0 ? <i key="fore-stun" className="is-hold is-fore-new">…</i> : null}
+          {newStatus.includes("vulnerable") && !(mon.vulnerable > 0) ? <i key="fore-vul" className="is-fore-new">X2</i> : null}
+          {FORE_CHIPS.filter(([status, chip]) => newStatus.includes(status) && !chip.has(mon)).map(([, chip]) => debuffChip(chip.key, chip.art, chip.id, undefined, chip.span, true))}
           {mon.cover ? <i>{tr("Đỡ")}</i> : null}
           {mon.oath?.phys ? <i className="is-ward-phys">{tr("Khiên")}</i> : null}
           {mon.oath?.spell ? <i className="is-ward-spell">{tr("Phép")}</i> : null}
