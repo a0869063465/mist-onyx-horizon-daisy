@@ -1520,8 +1520,14 @@ export const PENDING_NOTES: string[] = [
   "Lá đang ngửa trên sân bị đưa về tay (như Hoán vị từ trường của Chiến binh nam châm Beta) thì nằm ngửa trên tay, đối thủ thấy mặt lá và bấm xem được tới khi lá rời tay. Lá đang úp thì về tay vẫn úp.",
   "Khi dung hợp, quái nguyên liệu truyền chỉ số cộng thêm vĩnh viễn, Sừng lôi phá và số quái Cầu sấm đã hạ sang quái dung hợp, cộng dồn. Điện lưu của 3 Chiến binh nam châm cộng vào Chiến binh nam châm Valkyrion. Buff tạm cũng truyền và vẫn hết hạn như trên quái cũ. Bất lợi và hào quang của quái khác không truyền.",
   "Hoa ăn thịt người có 2 quái dung hợp mới: Hoa ác ma (3 sao, dung hợp 2 Hoa ăn thịt người) và Hoa mãng xà tử thần (5 sao, dung hợp 3 Hoa ăn thịt người, hoặc Hoa ác ma và Hoa ăn thịt người).",
-  "Thỏ đen tinh nghịch né 60% đòn đánh vật lý với mọi đối thủ, không né được đòn đánh phép và sát thương hỗn hợp.",  "Quái dung hợp mới Chiến binh thỏ đen (4 sao, dung hợp Chiến binh kỳ nhông và Thỏ đen tinh nghịch): né 65% loại sát thương nhiều nhất của đòn nhắm vào nó, né trượt thì nhảy về tay.",
+  "Thỏ đen tinh nghịch né 60% đòn đánh vật lý với mọi đối thủ, không né được đòn đánh phép và sát thương hỗn hợp.",
+  "Quái dung hợp mới Chiến binh thỏ đen (4 sao, dung hợp Chiến binh kỳ nhông và Thỏ đen tinh nghịch): né 65% loại sát thương nhiều nhất của đòn nhắm vào nó, né trượt thì nhảy về tay.",
   "Nút con mắt vàng cạnh nút X luôn bấm được: bấm thì hiện 3 chấm thông báo mới nhất quanh mắt và bảng thông báo trên cao. Không chạm gì 2 giây thì mắt nheo, thêm 6 giây nữa thì bảng và chấm tự tắt.",
+  "Quái thú nằm trên tay vẫn trả giá như trên sân: độc, Nguyền rủa, Hắc hoả, Mùi máu trừ máu mỗi lượt, Quỷ ám và Ấn lôi điện vẫn phạt đủ, Giải giới và hạn Hồi sinh quái thú vẫn đếm lượt. Hết máu trên tay thì lá vỡ, kích hiệu ứng khi bị tiêu diệt rồi vào mộ.",
+  "Slime hồi sinh hết máu trên tay thì hồi sinh ngay tại chỗ, không vào mộ.",
+  "Kén ngài về tay giữ số đếm nhưng đếm ngược: giảm 1 khi về tay, giảm 1 mỗi đầu lượt của bạn, xuống dưới 0 thì bị phá huỷ. Trên tay nó không tự nở và Chân kén mất theo. Gã hề đáng sợ cũng đếm ngược trên tay cho đến 0.",
+  "Quái thú về bộ bài mất hết buff, bất lợi và số đếm, chỉ giữ lượng máu đã mất.",
+  "Các quái ngoài bộ như Kén ngài, các Ngài, Hoa ác ma, Chị em Harpie tốn 1 mana khi triệu hồi từ tay. Quái token về tay thì biến mất.",
 ];
 
 function remarkOf(notes: string[]) {

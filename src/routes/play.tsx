@@ -4454,7 +4454,6 @@ function PlayPage() {
       if (prev.players[hit.side].reserve[hit.index]?.saved?.blaze) window.setTimeout(() => emitFx({ t: "blaze", phase: "burn", x: centre.x, y: centre.y, w: box.w }), 1500);
       if (hit.n > 0) {
         const id = floaterSeq++;
-        ids.push(id);
         const delay = hit.dead && !calm ? SHATTER_BURST : undefined;
         setFloaters((list) => [...list, { id, x: centre.x, y: centre.y, text: `-${hit.n}`, heal: false, spot, delay }]);
         window.setTimeout(() => setFloaters((list) => list.filter((item) => item.id !== id)), 1500 + Math.round((delay ?? 0) * 1000));
