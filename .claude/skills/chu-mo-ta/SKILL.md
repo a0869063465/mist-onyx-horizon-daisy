@@ -174,3 +174,8 @@ Khung lá cho biết đó là phép gì (theo màu viền tốc độ), ô mana 
 
 ## Tự duyệt chữ, không thêm giải thích thừa (chủ game 19/12)
 Bước duyệt chữ (dòng tóm tắt, `card-tags`, `PENDING_NOTES`) Claude TỰ DUYỆT rồi đi tiếp, không dừng chờ chủ game. Chủ game vẫn xem sau và thường chỉ nhắc một điều: ĐỪNG TỰ Ý THÊM NHỮNG GIẢI THÍCH KHÔNG CẦN THIẾT. Viết đúng ý chữ lá chủ game đã gửi, không thêm câu giải nghĩa, ví dụ hay ngoặc đơn.
+
+## Nguyên tắc rút ra: sát thương hỗn hợp, xác suất, đòn đánh phép (chủ game 22/12, Thỏ đen tinh nghịch + Chiến binh thỏ đen)
+- "Sát thương hỗn hợp" = chữ GRADIENT 2 màu: hồng tím của đòn đánh phép (`mag`, `#ee5bff`) chuyển sang xám trắng của sát thương chuẩn (`tru`, `#d6d6d6`). Ink `mix` (`.ink-mix` mức 1/2, `.ink-t-mix` mức 3, khối cuối `styles.css`, có trong `LABEL_INKS` và `ROLE_RULES`). Không tô `tru` hay `skill` cho cụm này.
+- "Đòn đánh phép" luôn `mag` hồng tím (không `atk` đỏ). `ink-t-mag` thêm cho mức 3.
+- Số xác suất ("60%", "65%") xanh lam: dùng `{skill|60%}` (`#3ec6ff`). Hành động ("né", "tập trung", "nhảy về tay", "nhận") vàng `act`.

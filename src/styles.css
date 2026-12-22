@@ -16942,3 +16942,15 @@ b.ink-god-osiris { color: #ff3b3b; }
   object-fit: cover;
   border-radius: calc(1 * var(--cqw));
 }
+
+/* Sát thương hỗn hợp (chủ game 22/12): chữ chuyển màu từ hồng tím của đòn đánh phép (`mag`) sang xám trắng của sát thương chuẩn (`tru`). Phủ mọi chỗ `.ink-tru` đã định nghĩa. */
+:is(.banner, .update-list, .update-remark, .msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub, .mm-say) b:is(.ink-mix, .ink-t-mix) {
+  background: linear-gradient(90deg, #ee5bff 0%, #d6d6d6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+/* Đòn đánh phép hồng tím cho cả mức 1, 2 (`.act-note`) và nhãn mức 3 (`ink-t-mag`). */
+:is(.act-note, .msheet-brief, .hp-desc, .op-sub) b:is(.ink-mag, .ink-t-mag) { color: #ee5bff; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-mag { color: #ee5bff; }

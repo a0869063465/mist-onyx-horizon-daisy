@@ -11,7 +11,7 @@
 import { SPELLS } from "@/lib/catalog";
 import { MONSTER_CHIPS } from "@/lib/card-edits";
 
-type RoleInk = "act" | "place" | "foe" | "ally" | "blood" | "spell" | "mdef" | "env" | "skname";
+type RoleInk = "act" | "place" | "foe" | "ally" | "blood" | "spell" | "mdef" | "env" | "skname" | "mix" | "mag";
 
 /** Tên lá môi trường: nâu cát khác tông tường thành (chủ game 11/12). */
 const ENV_NAMES = new Set(SPELLS.filter((card) => card.env).map((card) => card.name));
@@ -54,6 +54,9 @@ const ROLE_RULES: Array<{ ink: RoleInk; re: RegExp }> = [
   rule("mdef", String.raw`kháng phép`),
   // "Sát thương" đứng trơn (không kèm số, không phải phép/vật lý/chuẩn/kỹ năng) là hành động (vàng).
   { ink: "act", re: /(?<![\p{L}\d])sát thương(?!\s+(?:phép|vật lý|chuẩn|kỹ năng))(?![\p{L}])/iu },
+  // Sát thương hỗn hợp: gradient hồng tím sang xám trắng; đòn đánh phép hồng tím (chủ game 22/12).
+  rule("mix", String.raw`sát thương hỗn hợp`),
+  rule("mag", String.raw`đòn đánh phép`),
   // Hành động của người chơi và quái (vàng).
   rule("act", String.raw`triệu hồi|rút ngẫu nhiên|rút|tạo ra|tạo|tiêu hao|hiến tế|hoán đổi|đổi chỗ|hồi sinh|lật ngửa|lật|kích hoạt|chọn|trao lại|đổi lại|chịu tương tự|chịu|gánh thêm|khắc`),
 ];
