@@ -4,6 +4,7 @@
 // Chạy từ thư mục repo: node scripts/forecast-rules.mjs
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 
 const require = createRequire(`${process.cwd()}/package.json`);
@@ -11,6 +12,8 @@ const { createServer } = await import(pathToFileURL(require.resolve("vite")).hre
 const server = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "error" });
 const D = await server.ssrLoadModule("/src/lib/duel.ts");
 const P = await server.ssrLoadModule("/src/lib/preview.ts");
+
+const R = await server.ssrLoadModule("/src/lib/dice.ts");
 
 const DECK = { monsters: ["khong-lo-mot-mat", "may-chem", "rong-con", "khong-lo-mot-mat", "may-chem"], spells: ["hap-thu-ma-phap", "vong-xoay-bao-ho"] };
 
@@ -163,6 +166,158 @@ test("Nhanh: một lần báo trước dưới 1 giây", () => {
   const t0 = Date.now();
   P.queueForecast(q, 0);
   assert.ok(Date.now() - t0 < 1000, `${Date.now() - t0} ms`);
+});
+
+/** Đi hết hàng chờ thật (không ai phản ứng), gieo bằng Math.random như trong trận. */
+function play(q) {
+  let s = D.confirmStage(q);
+  for (let i = 0; i < 24 && s.winner === null; i += 1) {
+    let next = s;
+    if (s.wheel) next = D.settleWheel(D.pullWheel(s));
+    else if (s.reel) next = D.settleReel(s.reel.phase === "wait" ? D.pullReel(s) : s);
+    else if (s.counterAsk) next = D.pickCounter(s, "phys");
+    else if (s.step === "respond" && s.hold) next = D.passResponse(s);
+    if (next === s) break;
+    s = next;
+  }
+  return s;
+}
+const hpOf = (s, id) => s.players.flatMap((p) => p.field).find((mon) => mon?.uid === id)?.hp ?? null;
+const answers = (item) => item.variants?.map((row) => (row.gone ? row.gone : row.dies ? "chết" : row.hpAfter));
+
+test("1 đáp số: hiện thẳng, không có variants / span", () => {
+  const s = board({ 0: ["khong-lo-mot-mat", { atk: 3 }] }, { 0: ["khong-lo-mot-mat", tough()] });
+  for (const item of P.queueForecast(D.stageHold(D.attackMonster(s, uid(s, 0, 0), uid(s, 1, 0))), 0).values()) {
+    assert.equal(item.sure, true);
+    assert.equal(item.variants, undefined);
+    assert.equal(item.span, undefined);
+  }
+});
+
+test("Chiến binh thỏ đen: luôn đủ 2 đáp số (ở yên / về tay), mầm nào cũng vậy", () => {
+  const s = board({ 0: ["khong-lo-mot-mat", { atk: 5 }] }, { 0: ["chien-binh-tho-den", { hp: 6, maxHp: 6 }] });
+  const staged = D.stageHold(D.attackMonster(s, uid(s, 0, 0), uid(s, 1, 0)));
+  for (const q of [staged, ...Array.from({ length: 60 }, (_, i) => D.confirmStage(staged, i * 7919 + 1))]) {
+    const item = P.queueForecast(q, 0).get(uid(s, 1, 0));
+    assert.equal(item.sure, false);
+    assert.equal(item.hpAfter, null);
+    assert.deepEqual(answers(item), [6, "hand"]);
+    for (const row of item.variants) assert.equal(row.sure, true);
+  }
+});
+
+test("Thỏ đen tinh nghịch: đủ 2 đáp số (né / trúng)", () => {
+  const s = board({ 0: ["khong-lo-mot-mat", { atk: 5 }] }, { 0: ["tho-den-tinh-nghich", { def: 0, hp: 9, maxHp: 9 }] });
+  const staged = D.stageHold(D.attackMonster(s, uid(s, 0, 0), uid(s, 1, 0)));
+  for (let i = 1; i <= 40; i += 1) assert.deepEqual(answers(P.queueForecast(D.confirmStage(staged, i * 104729), 0).get(uid(s, 1, 0))), [9, 4]);
+});
+
+test("Thương quản long bắn 5 quái: mỗi quái đủ 4 đáp số, đúng tập kết quả thật", () => {
+  const foes = Object.fromEntries([0, 1, 2, 3, 4].map((slot) => [slot, ["khong-lo-mot-mat", tough()]]));
+  const s = board({ 0: ["thuong-quan-long"] }, foes);
+  const q = D.stageHold(D.declareSkill(s, uid(s, 0, 0), uid(s, 1, 0), 0));
+  const f = P.queueForecast(q, 0);
+  const ends = Array.from({ length: 400 }, () => play(q));
+  for (let slot = 0; slot < 5; slot += 1) {
+    const id = uid(s, 1, slot);
+    const got = answers(f.get(id));
+    assert.equal(got.length, 4);
+    assert.deepEqual([...new Set(ends.map((end) => hpOf(end, id)))].sort((a, b) => b - a), got);
+  }
+});
+
+test("Phù thuỷ thời gian (vòng quay): 2 đến 4 đáp số, đúng tập kết quả thật, có đáp số không đổi gì", () => {
+  const s = board({ 0: ["phu-thuy-thoi-gian"] }, { 0: ["khong-lo-mot-mat", tough()] });
+  const q = D.stageHold(D.declareSkill(s, uid(s, 0, 0), uid(s, 1, 0), 1));
+  const item = P.queueForecast(q, 0).get(uid(s, 1, 0));
+  assert.ok(item.variants.length >= 2 && item.variants.length <= 4);
+  assert.ok(item.variants.some((row) => row.hpAfter === 30 && row.atkDelta === 0 && !row.statuses.length), "có đáp số không đổi gì");
+  const real = new Set(Array.from({ length: 200 }, () => hpOf(play(q), uid(s, 1, 0))));
+  assert.deepEqual(real, new Set(item.variants.map((row) => (row.dies ? null : row.hpAfter))));
+});
+
+test("Máy quay thưởng: hơn 4 đáp số thì không liệt kê, chỉ có phần chắc chắn", () => {
+  const s = board({ 0: ["may-quay-thuong", { atk: 2, def: 1, mdef: 1, hp: 5, maxHp: 8 }] }, {});
+  const spin = D.startReel(s, uid(s, 0, 0));
+  const item = P.queueForecast(spin, 0).get(uid(s, 0, 0));
+  assert.equal(item.sure, false);
+  assert.equal(item.hpAfter, null);
+  assert.equal(item.variants, undefined);
+  assert.ok(item.span.count > 4, String(item.span.count));
+  assert.equal(item.span.hp[0], 0, "3 số 6 tự hủy");
+  const most = Math.max(...Array.from({ length: 1500 }, () => hpOf(D.settleReel(D.pullReel(spin)), uid(s, 0, 0)) ?? 0));
+  assert.equal(item.span.hp[1], most, "máu cao nhất đúng như quay thật");
+  assert.equal(item.span.dies, null);
+  assert.equal(item.span.atk, null, "có kết quả tự hủy nên chỉ số không chắc");
+});
+
+test("Máy ném bom vào quái dày máu: span ghi đúng khoảng máu, chắc chắn không chết", () => {
+  const s = board({ 0: ["may-nem-bom-hinh-nhen"] }, { 0: ["khong-lo-mot-mat", tough()], 1: ["khong-lo-mot-mat", tough()] });
+  const item = P.queueForecast(D.stageHold(D.declareSkill(s, uid(s, 0, 0), uid(s, 1, 0), 0)), 0).get(uid(s, 1, 1));
+  assert.deepEqual(item.span.hp, [25, 30]);
+  assert.equal(item.span.count, 6);
+  assert.equal(item.span.dies, false);
+});
+
+test("Quá nhiều nhánh: chỉ hiện \"?\", không đoán, không đứng máy", () => {
+  const s = board({ 0: ["may-nem-bom-hinh-nhen"], 1: ["hiep-si-cua-vua"] }, Object.fromEntries([0, 1, 2, 3, 4, 5].map((slot) => [slot, ["khong-lo-mot-mat", tough({ hp: 2 })]])));
+  const q = D.stageHold(D.declareSkill(s, uid(s, 0, 0), uid(s, 1, 0), 0));
+  const t0 = Date.now();
+  const f = P.queueForecast(q, 0);
+  assert.ok(Date.now() - t0 < 1000, `${Date.now() - t0} ms`);
+  assert.ok(f.size > 0);
+  for (const item of f.values()) {
+    assert.equal(item.sure, false);
+    assert.equal(item.variants, undefined);
+    assert.equal(item.span, undefined);
+  }
+});
+
+test("Quái úp của đối thủ (thỏ đen): không lộ, đáp số của quái mình cũng không liệt kê", () => {
+  const s = board({ 0: ["khong-lo-mot-mat", { atk: 5, hp: 20, maxHp: 20 }] }, { 0: ["chien-binh-tho-den", { atk: 3, hp: 6, maxHp: 6, lurk: { left: 3 } }] });
+  const f = P.queueForecast(D.stageHold(D.attackMonster(s, uid(s, 0, 0), uid(s, 1, 0))), 0);
+  const foe = f.get(uid(s, 1, 0));
+  assert.equal(foe.hidden, true);
+  for (const item of f.values()) {
+    assert.equal(item.variants, undefined);
+    assert.equal(item.span, undefined);
+  }
+});
+
+test("Nổi gió (Thần gió): đối thủ rút lại trúng lá vừa bị thổi vẫn chỉ báo về bộ bài", () => {
+  const s = board({ 0: ["than-gio"] }, { 0: ["khong-lo-mot-mat", tough()] });
+  const item = P.queueForecast(D.stageHold(D.declareSkill(s, uid(s, 0, 0), uid(s, 1, 0), 0)), 0).get(uid(s, 1, 0));
+  assert.equal(item.sure, true);
+  assert.equal(item.gone, "deck");
+  assert.equal(item.dies, false);
+});
+
+test("Báo trước không đụng tới số ngẫu nhiên và sổ tạm của trận thật", () => {
+  const s = board({ 0: ["thuong-quan-long"] }, { 0: ["chien-binh-ky-nhong", { hp: 9, maxHp: 9 }], 1: ["chien-binh-tho-den", { hp: 9, maxHp: 9 }] });
+  const q = D.confirmStage(D.stageHold(D.declareSkill(s, uid(s, 0, 0), uid(s, 1, 0), 0)), 77);
+  const real = () => JSON.stringify(D.withSeed(5, () => play(q)).players);
+  const before = real();
+  const random = Math.random;
+  let calls = 0;
+  Math.random = () => {
+    calls += 1;
+    return random();
+  };
+  try {
+    P.queueForecast(q, 0);
+  } finally {
+    Math.random = random;
+  }
+  assert.equal(calls, 0);
+  assert.equal(real(), before);
+});
+
+test("Mọi chỗ gieo trong duel.ts đi qua dice.ts, và ngoài dự báo thì đúng Math.random như cũ", () => {
+  const code = readFileSync("src/lib/duel.ts", "utf8").split("\n").filter((line) => /Math\.random\(\)/.test(line));
+  assert.ok(code.every((line) => line.includes("mid:")), code.join("\n"));
+  const rolls = () => [R.rollInt(7), R.rollUnder(0.65), R.rollSeed(2147483646), R.rollAmong([2, 1, 1]), R.rollInt(3, true)];
+  const raw = () => [Math.floor(Math.random() * 7), Math.random() < 0.65, Math.floor(Math.random() * 2147483646) + 1, Math.random() * 4, Math.floor(Math.random() * 3)];
+  for (let seed = 1; seed < 50; seed += 1) assert.deepEqual(D.withSeed(seed, rolls), D.withSeed(seed, raw));
 });
 
 console.log(failed ? `${failed} FAIL` : "ALL PASS");

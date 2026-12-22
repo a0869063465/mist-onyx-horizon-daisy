@@ -30,6 +30,7 @@ import { chipLabel } from "./card-edits.ts";
 import { skillVisual } from "./card-fx.ts";
 import { findFusion, findKnightFusion, FUSIONS, hexBonus, isHexer, setFusions, SET_FUSIONS, type FuseMat } from "./fusion.ts";
 import { envFavors, SANCTUARY_GUARDED, SEA_KINDS } from "./env-kinds.ts";
+import { rollAmong, rollInt, rollMerger, rollOrder, rollSeed, rollUnder, rollWithin } from "./dice.ts";
 import { plainCopy } from "./copy-mark.ts";
 import { relatedCards } from "./related.ts";
 import { keywordsOf, type KeywordId } from "./keywords.ts";
@@ -887,15 +888,9 @@ function markShuffle(state: Duel, side: Side): Duel {
   return { ...state, shuffles: next };
 }
 
-function shuffle<T>(list: T[]): T[] {
-  const next = [...list];
-  for (let i = next.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    const swap = next[i];
-    next[i] = next[j];
-    next[j] = swap;
-  }
-  return next;
+/** Xáo. `seen`: thứ tự đổi được bàn (mục tiêu ngẫu nhiên…), không thì chỉ là bộ bài / lá trên tay. `take`: số lá đầu được dùng. */
+function shuffle<T>(list: T[], seen = false, take?: number): T[] {
+  return rollOrder(list, !seen, take);
 }
 
 function asPile(id: string, hp?: number, maxHp?: number, fake = false): PileMon {
@@ -1044,9 +1039,9 @@ function syncOrder(player: Player): Player {
   const fit = (kind: PileKind, have: number, want: number) => {
     for (let n = have; n > want; n -= 1) {
       const spots = order.flatMap((item, index) => (item === kind ? [index] : []));
-      order.splice(spots[Math.floor(Math.random() * spots.length)]!, 1);
+      order.splice(spots[rollInt(spots.length, true)]!, 1);
     }
-    for (let n = have; n < want; n += 1) order.splice(Math.floor(Math.random() * (order.length + 1)), 0, kind);
+    for (let n = have; n < want; n += 1) order.splice(rollInt(order.length + 1, true), 0, kind);
   };
   fit("monster", haveMonsters, monsters);
   fit("spell", haveSpells, spells);
@@ -1710,7 +1705,7 @@ function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
   const current = after.events ?? [];
   if (dup) return after;
   let look: DecisionLook | undefined;
-  if (!listingChoices && event.actor === 0 && event.ok && event.auto !== true && LOOK_KINDS.has(event.kind)) {
+  if (!listingChoices && !apartNow && event.actor === 0 && event.ok && event.auto !== true && LOOK_KINDS.has(event.kind)) {
     listingChoices = true;
     try {
       look = buildLook(before, after, event);
@@ -1922,7 +1917,7 @@ function pingStars(state: Duel, side: Side, before: number, after: number): Duel
 }
 
 /** Lá trên tay/bộ bài ứng với một quái trên sân (Đồng hồ về dạng gốc, 3 chị em Harpie về lá Chị em Harpie). */
-function pileKey(id: string): string {
+export function pileKey(id: string): string {
   return isSister(id) ? SISTERS_CARD : clockBase(id);
 }
 
@@ -2648,7 +2643,7 @@ export function ageMon(mon: FieldMon): FieldMon {
 const TIME_WEDGE = [2, 1, 1, 2, 1, 1];
 
 export function rollTimeSector(): number {
-  let roll = Math.floor(Math.random() * 8);
+  let roll = Math.floor(rollAmong(TIME_WEDGE));
   for (let index = 0; index < TIME_WEDGE.length; index += 1) {
     if (roll < TIME_WEDGE[index]) return index;
     roll -= TIME_WEDGE[index];
@@ -3089,7 +3084,7 @@ function mixHats(field: Array<FieldMon | null>): Array<FieldMon | null> {
   const slots = next.flatMap((mon, slot) => (mon && (mon.capped || mon.cardId === "mu") ? [slot] : []));
   const units = slots.map((slot) => next[slot]);
   for (let i = units.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = rollInt(i + 1, true);
     [units[i], units[j]] = [units[j]!, units[i]!];
   }
   slots.forEach((slot, i) => {
@@ -3482,7 +3477,7 @@ function knightShield(state: Duel, outer: (state: Duel) => Duel): Duel {
       shieldDepth -= 1;
     }
   };
-  const seed = Math.floor(Math.random() * 2147483646) + 1;
+  const seed = rollSeed(2147483646);
   const ids = new Set(knights.map((mon) => mon.uid));
   const BULK = 1000;
   const taken = (def: number, mdef: number): Map<string, number> => {
@@ -3564,7 +3559,7 @@ function aceGuard(state: Duel, actor: Side | null, cast: boolean, outer: (state:
       aceDepth -= 1;
     }
   };
-  const seed = Math.floor(Math.random() * 2147483646) + 1;
+  const seed = rollSeed(2147483646);
   const ids = new Set(aces.map((mon) => mon.uid));
   const BULK = 1000;
   const probe = (def: number, mdef: number): Map<string, { lost: number; harm: boolean }> => {
@@ -4223,7 +4218,7 @@ function shuntUid(field: Array<FieldMon | null>, uid: string | null): string | n
   if (!mon || mon.cardId !== "ken-ngai") return uid;
   const legs = livingLegs(field, mon.uid);
   if (legs.length === 0) return uid;
-  return legs[Math.floor(Math.random() * legs.length)].uid;
+  return legs[rollInt(legs.length)].uid;
 }
 
 function spray(
@@ -4240,7 +4235,7 @@ function spray(
     const legs = livingLegs(field, unit.uid);
     if (legs.length === 0) continue;
     spared.add(unit.uid);
-    hops.push(legs[Math.floor(Math.random() * legs.length)].uid);
+    hops.push(legs[rollInt(legs.length)].uid);
   }
   let next = field.map((unit) => (!unit || spared.has(unit.uid) ? unit : hit(unit, field)));
   for (const uid of hops) {
@@ -4474,7 +4469,7 @@ function shuffleSea(player: Player): Player {
   if (seats.length < 2) return player;
   const order = [...seats];
   for (let i = order.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = rollInt(i + 1, true);
     const swap = order[i];
     order[i] = order[j];
     order[j] = swap;
@@ -6309,7 +6304,7 @@ function summonVowCore(state: Duel, reserveIndex: number, slot: Slot, picks: str
     const room = freed.filter((index) => !guardBarred(cardId, index));
     if (freed.length === 0) return note(state, "Ô này đã có quái.");
     if (room.length === 0) return note(state, guardBarred(cardId, freed[0]) ?? "Ô này đã có quái.");
-    land = room[Math.floor(Math.random() * room.length)] as Slot;
+    land = room[rollInt(room.length)] as Slot;
   }
   const guardRow = guardBarred(cardId, land);
   if (guardRow) return note(state, guardRow);
@@ -7030,7 +7025,7 @@ function vowPull(player: Player, gaiaUid: string): { player: Player; ids: string
     ...player.field.flatMap((mon): Spot[] => (mon && mon.uid !== gaiaUid && mon.hp > 0 && !mon.copy && !isToken(mon) && mon.abroad === undefined && !mon.mind && oneStar(mon.cardId) ? [{ from: "field", uid: mon.uid }] : [])),
     ...player.monsterDeck.flatMap((pile, index): Spot[] => (oneStar(pile.id) ? [{ from: "deck", index }] : [])),
   ];
-  const picked = shuffle(spots).slice(0, VOW_PULL);
+  const picked = shuffle(spots, true, VOW_PULL).slice(0, VOW_PULL);
   if (!picked.length) return { player, ids: [] };
   const fromField = new Set(picked.flatMap((spot) => (spot.from === "field" ? [spot.uid] : [])));
   const fromDeck = new Set(picked.flatMap((spot) => (spot.from === "deck" ? [spot.index] : [])));
@@ -7167,7 +7162,7 @@ function lizardRoll(self: FieldMon, amount: number): boolean {
   if (dodgeOff || listingChoices || amount < dodgeFloor(self.cardId)) return false;
   const known = dodgeRolls.get(self.uid);
   if (known !== undefined) return known;
-  const dodged = Math.random() < dodgeChance(self.cardId) / 100;
+  const dodged = rollUnder(dodgeChance(self.cardId) / 100);
   dodgeRolls.set(self.uid, dodged);
   if (dodged) dodgeSeen.push(self.uid);
   return dodged;
@@ -7214,7 +7209,7 @@ function reapHand(state: Duel, side: Side, attacker: FieldMon): { state: Duel; l
   if (attacker.cardId !== REAPER || numb(attacker) || foe.hp <= 0) return { state, line: "" };
   const picks = handPicks(foe);
   if (!picks.length) return { state, line: ` Gặt hồn: ${sideName(foeSide)} không có lá trên tay để huỷ.` };
-  const pick = picks[Math.floor(Math.random() * picks.length)];
+  const pick = picks[rollInt(picks.length, true)];
   const dropped = dropPick(foe, pick);
   if (!dropped) return { state, line: "" };
   const lost = pickCard(foe, pick);
@@ -7241,7 +7236,7 @@ export function answerSangan(state: Duel, pick: string | null): Duel {
   const player = state.players[ask.side];
   const choices = handPicks(player);
   if (!choices.length) return payYield({ ...state, sanganAsk: null });
-  const at = pick ?? choices[Math.floor(Math.random() * choices.length)]!;
+  const at = pick ?? choices[rollInt(choices.length)]!;
   const dropped = dropPick(player, at);
   if (!dropped) return state;
 
@@ -7254,7 +7249,7 @@ export function answerSangan(state: Duel, pick: string | null): Duel {
       return card && !names.has(card.name) ? [{ index, name: card.name }] : [];
     });
     if (!eligible.length) break;
-    const chosen = eligible[Math.floor(Math.random() * eligible.length)]!;
+    const chosen = eligible[rollInt(eligible.length, true)]!;
     const [held] = monsterDeck.splice(chosen.index, 1);
     drawn.push(held!);
     names.add(chosen.name);
@@ -7296,7 +7291,7 @@ function castRebirth(state: Duel, side: Side, mon: FieldMon, extra: string | nul
   if (!dropped) return note(state, "Chọn 1 lá trên tay để bỏ.");
   const foe = state.players[foeSide];
   const foePicks = handPicks(foe);
-  const foePick = foePicks.length ? foePicks[Math.floor(Math.random() * foePicks.length)] : null;
+  const foePick = foePicks.length ? foePicks[rollInt(foePicks.length, true)] : null;
   const foeDropped = foePick ? dropPick(foe, foePick) ?? foe : foe;
   const drops = [{ side, at: extra as string, card: pickCard(you, extra as string) }, ...(foePick ? [{ side: foeSide, at: foePick, card: pickCard(foe, foePick) }] : [])];
   const foeDrawn = freeDraws(foeDropped, 1);
@@ -7340,7 +7335,7 @@ export function answerTrim(state: Duel, picks: string[] | null): Duel {
   if (!chosen) {
     const pool = [...all];
     chosen = [];
-    while (chosen.length < need && pool.length) chosen.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]!);
+    while (chosen.length < need && pool.length) chosen.push(pool.splice(rollInt(pool.length, true), 1)[0]!);
   }
   const drops = chosen.map((at) => ({ side: ask.side, at, card: pickCard(player, at) }));
   // Bỏ từ chỉ số lớn xuống để các chỉ số còn lại không lệch.
@@ -7452,7 +7447,7 @@ export function phoenixPick(player: Player): number {
       best = [index];
     } else if (cmp === 0) best.push(index);
   });
-  return best.length ? best[Math.floor(Math.random() * best.length)]! : -1;
+  return best.length ? best[rollInt(best.length, true)]! : -1;
 }
 function castPhoenix(state: Duel, side: Side): Duel {
   const you = state.players[side];
@@ -7530,7 +7525,7 @@ function lizardGuard(state: Duel, outer: (state: Duel) => Duel): Duel {
   };
   const lizards = state.players.flatMap((player) => player.field.filter((mon): mon is FieldMon => Boolean(mon && DODGERS.has(mon.cardId) && mon.hp > 0 && !passiveOff(mon))));
   if (lizards.length === 0) return outer(state);
-  const seed = Math.floor(Math.random() * 2147483646) + 1;
+  const seed = rollSeed(2147483646);
   const ids = new Set(lizards.map((mon) => mon.uid));
   const BULK = 1000;
   const bare = reshapeMons(state, ids, (mon) => ({ ...mon, def: 0, mdef: 0, armor: 0, buff: mon.buff ? { ...mon.buff, def: 0, mdef: 0 } : mon.buff, hp: mon.hp + BULK, maxHp: mon.maxHp + BULK }));
@@ -7587,7 +7582,7 @@ function rebukeGuard(state: Duel, attackerUid: string | null, outer: (state: Due
       rebukeDepth -= 1;
     }
   };
-  const seed = Math.floor(Math.random() * 2147483646) + 1;
+  const seed = rollSeed(2147483646);
   const ids = new Set(guards.map((mon) => mon.uid));
   const BULK = 1000;
   const taken = (def: number, mdef: number): Map<string, number> => {
@@ -7673,7 +7668,7 @@ function strongestOf(mons: FieldMon[]): FieldMon | null {
       best = [mon];
     } else if (cmp < 0) best.push(mon);
   }
-  return best[Math.floor(Math.random() * best.length)] ?? null;
+  return best[rollInt(best.length)] ?? null;
 }
 function gazelleReady(mon: FieldMon | null, owner: Player): mon is FieldMon {
   return Boolean(
@@ -7705,7 +7700,7 @@ function gazelleGuard(state: Duel, kind: "melee" | "cast", foeSide: Side | null,
       gazelleDepth -= 1;
     }
   };
-  const seed = Math.floor(Math.random() * 2147483646) + 1;
+  const seed = rollSeed(2147483646);
   const ids = new Set(ready.map((mon) => mon.uid));
   const BULK = 1000;
   const bare = reshapeMons(state, ids, (mon) => ({ ...mon, def: 0, mdef: 0, armor: 0, buff: mon.buff ? { ...mon.buff, def: 0, mdef: 0 } : mon.buff, hp: mon.hp + BULK, maxHp: mon.maxHp + BULK }));
@@ -7823,7 +7818,7 @@ function rabbitDodge(self: FieldMon, other: FieldMon, aimed = true, roster?: str
   if (DODGERS.has(self.cardId)) return aimed && lizardRoll(self, liveAtk(other));
   if (self.cardId !== RABBIT || rabbitCaught(self, other, aimed, roster, allies)) return false;
   const pct = grabNums(skillText(self.cardId), /(\d+)\s*%/gi)[0] ?? 60;
-  const dodged = Math.random() < pct / 100;
+  const dodged = rollUnder(pct / 100);
   // Thỏ đen tinh nghịch né cũng chớp sáng như Linh hoạt (chủ game 18/11).
   if (dodged && !dodgeOff && !listingChoices && !dodgeSeen.includes(self.uid)) dodgeSeen.push(self.uid);
   return dodged;
@@ -7977,7 +7972,7 @@ function hopGuard(state: Duel, outer: (state: Duel) => Duel, opts: { restore?: b
       hopDepth -= 1;
     }
   };
-  const seed = Math.floor(Math.random() * 2147483646) + 1;
+  const seed = rollSeed(2147483646);
   const ids = new Set(hoppers.map((mon) => mon.uid));
   const BULK = 1000;
   const taken = (ward: HopWard): Map<string, number> => {
@@ -8014,7 +8009,7 @@ function hopGuard(state: Duel, outer: (state: Duel) => Duel, opts: { restore?: b
       const whole = total - { phys, spell, tru }[kind] <= 0;
       // Sát thương chuẩn có đường không qua `landTrue` (skill địa ngục…): đo phần còn lọt để bù lại sau đòn.
       const leak = kind === "tru" ? taken({ def: BULK, mdef: BULK, tru: true }).get(mon.uid) ?? 0 : 0;
-      const stay = hopCalm > 0 || Math.random() < chance / 100;
+      const stay = hopCalm > 0 || rollUnder(chance / 100);
       rows.push({ mon, kind, whole, stay, leak });
       if (!stay) hopFled.add(mon.uid);
     }
@@ -8238,6 +8233,50 @@ export function watchSwords<T>(run: () => T): { value: T; swords: Array<{ uid: s
     return { value: run(), swords };
   } finally {
     swordWatch = outer;
+  }
+}
+/** Đang chạy dự báo hàng chờ (`apart`): khỏi ghi bảng lựa chọn lúc đó vào nhật ký, rất tốn. */
+let apartNow = false;
+/** Các sổ tạm của luật còn đọng giữa hai bước (né đã gieo, chớp sáng, dòng khiên…). */
+export type Residue = { maps: Array<Array<[string, unknown]>>; sets: string[][]; lists: unknown[][] };
+/**
+ * Dự báo hàng chờ: chạy `run` tách hẳn khỏi các sổ tạm của trận thật (chạy xong trả về nguyên như cũ). `carry`: sổ tạm để
+ * lại từ bước trước của cùng một nhánh; null thì bắt đầu từ sổ tạm thật đang có.
+ */
+export function apart<T>(carry: Residue | null, run: () => T): { value: T; carry: Residue } {
+  const maps = [dodgeRolls, fallenWrath, mysticSoak] as Array<Map<string, unknown>>;
+  const sets = [aegisHit, hopGone, hauntOut];
+  const lists = [dodgeSeen, boomSeen, holySeen, wardLines, swordDue] as unknown[][];
+  const keep = (): Residue => ({ maps: maps.map((map) => [...map]), sets: sets.map((set) => [...set]), lists: lists.map((list) => [...list]) });
+  const load = (bag: Residue) => {
+    maps.forEach((map, at) => {
+      map.clear();
+      for (const [key, value] of bag.maps[at]!) map.set(key, value);
+    });
+    sets.forEach((set, at) => {
+      set.clear();
+      for (const key of bag.sets[at]!) set.add(key);
+    });
+    lists.forEach((list, at) => list.splice(0, list.length, ...bag.lists[at]!));
+  };
+  const own = keep();
+  const dues = swordDue;
+  const hex = skillHex;
+  const blow = gaiaBlow;
+  if (carry) load(carry);
+  const outer = apartNow;
+  apartNow = true;
+  try {
+    const value = run();
+    lists[4] = swordDue;
+    return { value, carry: keep() };
+  } finally {
+    apartNow = outer;
+    swordDue = dues;
+    skillHex = hex;
+    gaiaBlow = blow;
+    lists[4] = swordDue;
+    load(own);
   }
 }
 function sheathe(mon: FieldMon, atk: number): FieldMon {
@@ -8838,6 +8877,8 @@ let robDry = 0;
  */
 function slayerHitBy(state: Duel, foe: Side, target: string | null, caster: FieldMon | null): FieldMon | null {
   const field = state.players[foe].field;
+  // Dự báo hàng chờ: không có Kiếm sĩ nào cướp lượt được thì khỏi chạy thử cả skill thêm một lần.
+  if (apartNow && !field.some((mon) => mon && robsFrom(mon, caster))) return null;
   const hits = new Set<string>(target ? [target] : []);
   for (const uid of spreadHits(state) ?? []) hits.add(uid);
   return field.find((mon): mon is FieldMon => Boolean(mon && hits.has(mon.uid) && robsFrom(mon, caster))) ?? null;
@@ -9264,7 +9305,7 @@ function keep(state: Duel): Duel {
 
 /** A fresh seed for the random rolls of an action (`Hold.seed`). */
 function freshSeed(): number {
-  return Math.floor(Math.random() * 2147483647) + 1;
+  return rollSeed(2147483647);
 }
 
 /** mulberry32: a small seeded random, so an action's rolls come out the same wherever it is resolved. */
@@ -9282,6 +9323,8 @@ function seededRandom(seed: number): () => number {
 /** Runs `run` with Math.random drawn from `seed` (nothing changes without a seed). */
 export function withSeed<T>(seed: number | undefined, run: () => T): T {
   if (!seed) return run();
+  const forked = rollWithin(seed, run);
+  if (forked) return forked.value;
   const real = Math.random;
   Math.random = seededRandom(seed);
   try {
@@ -11207,7 +11250,7 @@ function settleSword(before: Duel, state: Duel): Duel {
     const hurtAllies = player.field.filter((mon): mon is FieldMon => Boolean(mon && mon.uid !== row.uid && mon.hp > 0 && lacks(mon) > 0));
     const most = hurtAllies.reduce((top, mon) => Math.max(top, lacks(mon)), 0);
     const pool = hurtAllies.filter((mon) => lacks(mon) === most);
-    const pick = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+    const pick = pool.length ? pool[rollInt(pool.length)] : null;
     let gain = 0;
     let you = player;
     let whom = "người chơi";
@@ -13825,7 +13868,7 @@ export function signPact(state: Duel, index: number, spell?: string | null): Due
   const paid = pay(player, PACT_MANA);
   if (!paid) return note(state, `Cần ${PACT_MANA} mana để ký khế ước.`);
   const options = pactSpells(paid);
-  const pick = spell && options.includes(spell) ? spell : options.length ? options[Math.floor(Math.random() * options.length)]! : null;
+  const pick = spell && options.includes(spell) ? spell : options.length ? options[rollInt(options.length)]! : null;
   let you: Player = {
     ...paid,
     hp: paid.hp - PACT_HP,
@@ -14003,7 +14046,7 @@ export function confirmHats(state: Duel, picks: string[]): Duel {
     if (mon && caps.has(mon.uid)) field[slot] = { ...mon, capped: true };
   }
   for (let i = free.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = rollInt(i + 1);
     [free[i], free[j]] = [free[j]!, free[i]!];
   }
   const hats: string[] = [];
@@ -14013,7 +14056,7 @@ export function confirmHats(state: Duel, picks: string[]): Duel {
     hats.push(hat.uid);
   }
   const group = [...chosen, ...hats];
-  const swapUid = group[Math.floor(Math.random() * group.length)]!;
+  const swapUid = group[rollInt(group.length)]!;
   const from = field.findIndex((mon) => mon?.uid === ask.locked);
   const to = field.findIndex((mon) => mon?.uid === swapUid);
   if (from >= 0 && to >= 0) [field[from], field[to]] = [field[to]!, field[from]!];
@@ -14067,7 +14110,7 @@ export function summonIntoHat(state: Duel, reserveIndex: number): Duel {
   const side = state.turn;
   const slots = hatSlots(state, side);
   if (!slots.length) return note(state, "Không còn mũ trống.");
-  const slot = slots[Math.floor(Math.random() * slots.length)]! as Slot;
+  const slot = slots[rollInt(slots.length)]! as Slot;
   const you = state.players[side];
   const hat = you.field[slot]!;
   const opened = { ...state, players: [...state.players] as [Player, Player] };
@@ -14191,8 +14234,11 @@ function rainBombs(state: Duel, side: Side, mon: FieldMon, primaryUid: string | 
     addHit(uid, cardOf(target).name, dealt);
     return field.map((unit) => (unit?.uid === uid ? struck : unit));
   };
+  const merge = rollMerger();
   for (let shot = 0; shot < count; shot += 1) {
-    if (Math.random() < chance) {
+    // Dự báo hàng chờ: các nhánh tới cùng một thế trước quả bom này thì phần sau như nhau, khỏi duyệt lại.
+    merge?.(() => JSON.stringify([shot, foeHp, total, foeField, yourField, [...tally].sort((a, b) => (a[0] < b[0] ? -1 : 1))]));
+    if (rollUnder(chance)) {
       const guard = !primaryUid ? coverOf(foeField, `face:${foe}`) : null;
       if (guard) foeField = strikeMon(foeField, guard, shot);
       else if (!primaryUid) {
@@ -14212,7 +14258,7 @@ function rainBombs(state: Duel, side: Side, mon: FieldMon, primaryUid: string | 
     }
     if (primaryUid) options.push({ face: true });
     if (options.length === 0) continue;
-    const pick = options[Math.floor(Math.random() * options.length)];
+    const pick = options[rollInt(options.length)];
     const guard = "face" in pick ? coverOf(foeField, `face:${foe}`) : null;
     if (guard) foeField = strikeMon(foeField, guard, shot);
     else if ("face" in pick) {
@@ -14388,7 +14434,7 @@ function pullReelCore(state: Duel): Duel {
   const you = state.players[side];
   const mon = you.field.find((unit) => unit?.uid === reel.uid && unit.cardId === "may-quay-thuong") ?? null;
   if (!mon || mon.spun) return { ...state, reel: null };
-  const faces = [0, 1, 2].map(() => REEL_FACES[Math.floor(Math.random() * REEL_FACES.length)]!) as ReelFace[];
+  const faces = [0, 1, 2].map(() => REEL_FACES[rollInt(REEL_FACES.length)]!) as ReelFace[];
   const field = you.field.map((unit) => (unit?.uid === mon.uid ? { ...unit, spun: true } : unit));
   return { ...patch(state, side, { ...you, field }), reel: { ...reel, faces, phase: "spin" } };
 }
@@ -14423,7 +14469,7 @@ function pullGun(state: Duel): Duel {
   const mon = state.players[state.turn].field.find((unit) => unit?.uid === reel.uid && unit.cardId === "thuong-quan-long") ?? null;
   if (!mon) return { ...state, reel: null };
   const chance = (grabNums(skillText(mon.cardId), /(\d+)\s*%/gi)[0] ?? 45) / 100;
-  const faces = reel.order.map((gun) => (Math.random() < chance ? gun : "blank"));
+  const faces = reel.order.map((gun) => (rollUnder(chance) ? gun : "blank"));
   return { ...state, reel: { ...reel, faces, phase: "spin" } };
 }
 
@@ -14922,7 +14968,7 @@ const WILE_EVERY = 3;
 function shuffled<T>(rows: T[]): T[] {
   const out = [...rows];
   for (let i = out.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = rollInt(i + 1, true);
     [out[i], out[j]] = [out[j]!, out[i]!];
   }
   return out;
@@ -15090,7 +15136,7 @@ export function answerWile(state: Duel, key: string | null): Duel {
   const ask = state.wileAsk?.[0];
   if (!ask) return state;
   const rest = (state.wileAsk ?? []).slice(1);
-  const pick = key && ask.picks.includes(key) ? key : ask.picks[Math.floor(Math.random() * ask.picks.length)]!;
+  const pick = key && ask.picks.includes(key) ? key : ask.picks[rollInt(ask.picks.length)]!;
   const side = ownerSide(state, ask.uid);
   const board = side === null ? null : state.players[side];
   const mon = board?.field.find((unit) => unit?.uid === ask.uid && isGirl(unit.cardId) && unit.hp > 0) ?? null;
@@ -15171,7 +15217,7 @@ function castHarpy(state: Duel, side: Side, mon: FieldMon, skillIndex: number, t
     const hand = [...state.players[foe].hand];
     const spells = hand.map((id, index) => ({ id, index })).filter((row) => spellCard(row.id) && !spellCard(row.id)?.env);
     if (spells.length === 0) return note(state, "Đối thủ không có phép trên tay.");
-    const pick = spells[Math.floor(Math.random() * spells.length)]!;
+    const pick = spells[rollInt(spells.length, true)]!;
     hand.splice(pick.index, 1);
     const tolls = handTolls(state.players[foe]).filter((_, index) => index !== pick.index);
     const grown = markDeed({ ...mon, dim: true, shed: [...spent, "gust"] }, "gust");
@@ -15279,7 +15325,7 @@ function castPerfect(state: Duel, side: Side, mon: FieldMon, skillIndex: number,
   const spells = hand.map((id, index) => ({ id, index })).filter((row) => spellCard(row.id) && !spellCard(row.id)?.env);
   let next = patch(state, side, banDraw(you));
   if (spells.length === 0) return note(next, actNotice("Gió xoáy", ["đối thủ không có phép trên tay", "lượt sau không được rút bài"]), "spell");
-  const pick = spells[Math.floor(Math.random() * spells.length)]!;
+  const pick = spells[rollInt(spells.length, true)]!;
   hand.splice(pick.index, 1);
   const tolls = handTolls(state.players[foe]).filter((_, index) => index !== pick.index);
   next = patch(next, foe, { ...state.players[foe], hand, tolls });
@@ -15613,10 +15659,10 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
     const yourField = paid.field.map((unit) => (unit?.uid === uid ? { ...unit, dim: true } : unit));
     let next = pingStars(patch(state, side, { ...paid, field: yourField }), side, before, paid.stars);
     if (barrels.length === 0) return next;
-    const pool = shuffle(foes);
+    const pool = shuffle(foes, true, barrels.length);
     const shots = barrels.map((barrel, index) => ({
       barrel,
-      uid: (index < pool.length ? pool[index] : pool[Math.floor(Math.random() * pool.length)]).uid,
+      uid: (index < pool.length ? pool[index] : pool[rollInt(pool.length)]).uid,
     }));
     let field = next.players[foe].field;
     const hits: string[] = [];
@@ -16284,7 +16330,7 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
       if (base) victims = [target.uid];
       else {
         const pool = living.filter((unit) => unit!.uid !== target.uid);
-        const extra = pool.length > 0 ? pool[Math.floor(Math.random() * pool.length)]!.uid : null;
+        const extra = pool.length > 0 ? pool[rollInt(pool.length)]!.uid : null;
         victims = extra ? [target.uid, extra] : [target.uid];
       }
     }
@@ -16585,7 +16631,7 @@ function recallDraw(pool: PileMon[], count: number, top: number) {
     const open = rest.map((held, index) => ({ index, star: recallStars(held) })).filter((row) => row.star <= top);
     if (!open.length) break;
     const weights = open.map((row) => RECALL_STEP ** row.star);
-    let roll = Math.random() * weights.reduce((sum, w) => sum + w, 0);
+    let roll = rollAmong(weights, true);
     let at = open.length - 1;
     for (let i = 0; i < open.length; i++) {
       roll -= weights[i];
@@ -16753,7 +16799,7 @@ function corrodePick(state: Duel, foe: Side): CorrodePick | null {
   player.field.forEach((mon, index) => {
     if (mon && mon.hp > 0 && monStars(mon) >= 3) pool.push({ zone: "field", index, id: mon.cardId, uid: mon.uid });
   });
-  return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+  return pool.length ? pool[rollInt(pool.length)] : null;
 }
 
 /** Where a picked monster is now (cards may have moved while the bite waited); null when it is gone. */
@@ -17013,7 +17059,7 @@ function lavaTick(state: Duel): { state: Duel; line: string } {
     }
     const count = new Map<string, { side: Side; uid: string | null; n: number }>();
     for (let i = 0; i < shots; i += 1) {
-      const pick = pool[Math.floor(Math.random() * pool.length)];
+      const pick = pool[rollInt(pool.length)];
       const key = `${pick.side}:${pick.uid ?? "face"}`;
       const row = count.get(key) ?? { ...pick, n: 0 };
       row.n += 1;
@@ -17453,7 +17499,7 @@ function erosionTick(state: Duel): { state: Duel; line: string } {
       let nextMon = mon;
       let moved = 0;
       const legs = mon.cardId === "ken-ngai" ? livingLegs(player.field, mon.uid) : [];
-      const relay = legs.length > 0 ? legs[Math.floor(Math.random() * legs.length)].uid : "";
+      const relay = legs.length > 0 ? legs[rollInt(legs.length)].uid : "";
       if (mon.erode && !graveIdle(mon)) {
         const layers = mon.erode.layers ?? (mon.erode.left === null ? [] : [mon.erode.left]);
         const amount = Math.max(1, layers.length);
@@ -19940,7 +19986,7 @@ export function multiWeakest(player: Player): number {
       best = [index];
     } else if (cmp === 0) best.push(index);
   });
-  return best.length ? best[Math.floor(Math.random() * best.length)]! : -1;
+  return best.length ? best[rollInt(best.length, true)]! : -1;
 }
 
 /** Phù thủy mạnh nhất của `player` (bộ bài, tay, sân): `deck` = chỉ số trong bộ bài để rút, hoặc `had` = đã ở trên tay/sân. */
@@ -19967,7 +20013,7 @@ export function multiStrongest(player: Player): { deck: number } | { had: string
   // Đã có trên tay hoặc sân thì tính là đã có (chủ game 14/12), kể cả khi bộ bài còn bản cùng điểm.
   const had = tied.find((row) => row.deck === null);
   if (had) return { had: had.id };
-  const pick = tied[Math.floor(Math.random() * tied.length)]!;
+  const pick = tied[rollInt(tied.length, true)]!;
   return { deck: pick.deck! };
 }
 
@@ -20381,7 +20427,7 @@ export function answerHaunt(state: Duel, uid: string | null): Duel {
   const foe = (1 - ask.side) as Side;
   const live = hauntPicks(next, foe);
   if (!live.length) return payYield(settleBird(note(next, "Quỷ ám không còn kẻ địch nào để ám.", "info")));
-  const pick = uid && live.includes(uid) ? uid : live[Math.floor(Math.random() * live.length)]!;
+  const pick = uid && live.includes(uid) ? uid : live[rollInt(live.length)]!;
   const player = next.players[foe];
   const target = player.field.find((mon) => mon?.uid === pick)!;
   const field = player.field.map((mon) => (mon?.uid === pick ? { ...mon, haunt: { from: ask.side, at: foe, cut: 0, hit: false, fresh: true } } : mon)) as Player["field"];
@@ -20547,7 +20593,7 @@ function impStrike(state: Duel, uid: string): Duel {
   const rows = seen.filter((mon) => mon.hp === low).map((mon) => ({ mon, blow: impBlow(state, foe, imp, mon) }));
   const most = Math.max(...rows.map((row) => row.blow.lost));
   const top = rows.filter((row) => row.blow.lost === most);
-  const pick = top[Math.floor(Math.random() * top.length)]!;
+  const pick = top[rollInt(top.length)]!;
   const land = (armed: Duel, blow: { mon: FieldMon; lost: number }): Duel => {
     const field = armed.players[foe].field.map((unit) => (unit?.uid === pick.mon.uid ? blow.mon : unit)) as Player["field"];
     const struck = note(
@@ -20577,7 +20623,7 @@ function settleImp(before: Duel, after: Duel, event: TraceEvent): Duel {
     // Tung theo các con đang rình lúc hành động bắt đầu (con vừa ra sân nhờ chính hành động này chưa rình).
     for (const mon of before.players[side].field) {
       if (!impAwake(before, side, mon)) continue;
-      if (Math.random() < IMP_CHANCE) due = [...due.filter((row) => row.uid !== mon.uid), { uid: mon.uid, at: start }];
+      if (rollUnder(IMP_CHANCE)) due = [...due.filter((row) => row.uid !== mon.uid), { uid: mon.uid, at: start }];
     }
   }
   let next = after;
@@ -20668,7 +20714,7 @@ export function answerFog(state: Duel, pick: number | null): Duel {
   const ally = slot >= 0 ? player.field[slot] ?? null : null;
   const live = ask.picks.filter((index) => Boolean(player.monsterDeck[index]));
   if (!ally || !live.length) return payYield(note(next, "Phủ sương mù không còn tác dụng.", "info"));
-  const at = pick !== null && live.includes(pick) ? pick : live[Math.floor(Math.random() * live.length)]!;
+  const at = pick !== null && live.includes(pick) ? pick : live[rollInt(live.length)]!;
   const held = player.monsterDeck[at]!;
   const back = deckFromField({ ...ally, dim: false, used: undefined, knack: undefined, waitCounter: undefined, clash: undefined, guarding: undefined, abroad: undefined, row: undefined });
   const fresh = hideOnSummon(next, ask.side, place(next, ask.side, held.id, held), true);
@@ -21406,7 +21452,7 @@ export function answerMagnet(state: Duel, pick: string | null, row: "front" | "b
   if (!picks.length) return payYield(ask.kind === "call" ? magnetCallRefund(before, ask.side) : before);
   const parts = (pick ?? "").split("|");
   const base = parts.slice(0, 3).join("|");
-  const code = pick && picks.includes(base) ? base : picks[Math.floor(Math.random() * picks.length)]!;
+  const code = pick && picks.includes(base) ? base : picks[rollInt(picks.length)]!;
   const [verb, zone, ref] = code.split("|") as [MagnetVerb, MagnetZone, string];
   const side = ask.side;
   const player = before.players[side];
@@ -23469,7 +23515,7 @@ function castWile(state: Duel, side: Side, handIndex: number, targetUid: string 
       const bits: string[] = [];
       const pool = foeSpells(next, side);
       const picks: number[] = [];
-      for (let n = 0; n < GUST_CARDS && pool.length; n += 1) picks.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]!);
+      for (let n = 0; n < GUST_CARDS && pool.length; n += 1) picks.push(pool.splice(rollInt(pool.length, true), 1)[0]!);
       const hand0 = next.players[foe].hand;
       const drops = picks.map((at) => ({ side: foe, at: `s:${at}`, card: hand0[at]! }));
       for (const at of picks) bits.push(`huỷ ${spellCard(hand0[at]!)?.name ?? "1 phép"} trên tay đối thủ`);
@@ -23741,7 +23787,7 @@ function dragonPicks(state: Duel, side: Side): string[] {
   const out: string[] = [];
   while (out.length < count && left.length) {
     const weights = left.map((id) => (DRAGON_HIGH_FORMS.includes(id) ? DRAGON_HIGH_WEIGHT : 1));
-    let roll = Math.random() * weights.reduce((sum, w) => sum + w, 0);
+    let roll = rollAmong(weights, true);
     let at = 0;
     while (at < left.length - 1 && roll >= weights[at]!) roll -= weights[at++]!;
     out.push(left.splice(at, 1)[0]!);
@@ -23846,7 +23892,7 @@ export function answerDragon(state: Duel, cardId: string | null): Duel {
   const ask = state.dragonAsk?.[0];
   if (!ask) return state;
   const rest = (state.dragonAsk ?? []).slice(1);
-  const pick = cardId && ask.picks.includes(cardId) ? cardId : ask.picks[Math.floor(Math.random() * ask.picks.length)]!;
+  const pick = cardId && ask.picks.includes(cardId) ? cardId : ask.picks[rollInt(ask.picks.length)]!;
   let next: Duel = { ...state, dragonAsk: rest.length ? rest : null };
   if (sideDragons(next, ask.side).some((mon) => mon.uid === ask.uid)) {
     const hands = dropDragonCards(next.players[ask.side]);
@@ -24102,7 +24148,7 @@ function castDragon(state: Duel, side: Side, handIndex: number, targetUid: strin
   if (id === DRAGON_TRANSFORM) {
     // Chủ game 01/12: chọn 1 trong cả 6 dạng (kể cả chưa đủ 3 sao), lá tạo ra tốn 0 mana. Không chọn thì ngẫu nhiên.
     const forms = dragonAllForms();
-    const pick = formPick && forms.includes(formPick) ? formPick : forms[Math.floor(Math.random() * forms.length)]!;
+    const pick = formPick && forms.includes(formPick) ? formPick : forms[rollInt(forms.length)]!;
     const hands = next.players[side];
     // Chủ game 08/12: mỗi lần dùng Transform, lá Long thần hoàn gốc (lá đã thành Transform) xáo vào bộ bài.
     const [origin, ...heldLeft] = hands.dragonHeld ?? [];
@@ -24527,7 +24573,7 @@ export function answerRescue(state: Duel, cardId: string | null): Duel {
   const player = syncOrder(next.players[ask.side]);
   const live = ask.picks.filter((id) => player.monsterDeck.some((card) => card.id === id));
   if (!live.length) return payYield(settleBird(note(next, "Cứu bồ: quái đó không còn trong bộ bài.", "info")));
-  const pick = cardId && live.includes(cardId) ? cardId : live[Math.floor(Math.random() * live.length)]!;
+  const pick = cardId && live.includes(cardId) ? cardId : live[rollInt(live.length)]!;
   const at = player.monsterDeck.findIndex((card) => card.id === pick);
   const taken = player.monsterDeck[at]!;
   const monsterDeck = shuffle(player.monsterDeck.filter((_, index) => index !== at));
@@ -24931,7 +24977,7 @@ export function answerTrade(state: Duel, chooser: Side, pick: string | null): Du
   if (!ask || ask.picks[chooser] != null) return state;
   const other = (1 - chooser) as Side;
   const options = handPicks(state.players[other]);
-  const chosen = pick && options.includes(pick) ? pick : options.length ? options[Math.floor(Math.random() * options.length)]! : null;
+  const chosen = pick && options.includes(pick) ? pick : options.length ? options[rollInt(options.length)]! : null;
   const picks: [string | null, string | null] = [...ask.picks];
   picks[chooser] = chosen ?? "";
   if (picks[0] == null || picks[1] == null) return { ...state, tradeAsk: { ...ask, picks } };
@@ -24997,7 +25043,7 @@ export function hexVictim(player: Player): string | null {
   const top = picks.filter((pick) => hexTier(pick, player) === best);
   const monsters = top.filter((pick) => pick.startsWith("r:"));
   const pool = monsters.length ? monsters : top;
-  return pool[Math.floor(Math.random() * pool.length)]!;
+  return pool[rollInt(pool.length)]!;
 }
 
 /** Tối đa 6 loại phép ngẫu nhiên còn trong bộ bài. */
@@ -25050,7 +25096,7 @@ export function answerHex(state: Duel, cardId: string | null): Duel {
   const player = next.players[ask.side];
   const live = ask.picks.filter((id) => player.spellDeck.includes(id));
   if (!live.length) return payYield(note(next, "Hắc thuật ma trận: phép đó không còn trong bộ bài.", "info"));
-  const pick = cardId && live.includes(cardId) ? cardId : live[Math.floor(Math.random() * live.length)]!;
+  const pick = cardId && live.includes(cardId) ? cardId : live[rollInt(live.length)]!;
   const at = player.spellDeck.indexOf(pick);
   const tax = player.spellTax ?? [];
   const spellTax = player.spellTax ? tax.filter((_, index) => index !== at) : undefined;
@@ -25091,7 +25137,7 @@ function castSeal(state: Duel, side: Side, handIndex: number, replay: boolean): 
   let next = pingStars(patch({ ...state, seq: state.seq + 1 }, side, you), side, before, you.stars);
   const enemy = next.players[foe];
   const picks = handPicks(enemy);
-  const pick = picks[Math.floor(Math.random() * picks.length)]!;
+  const pick = picks[rollInt(picks.length, true)]!;
   const id = pickCard(enemy, pick);
   const left = dropPick(enemy, pick);
   if (left) {
@@ -25714,7 +25760,7 @@ export function answerLink(state: Duel, cardId: string | null): Duel {
   const player = next.players[ask.side];
   const live = ask.picks.filter((id) => player.monsterDeck.some((pile) => pile.id === id) || player.spellDeck.includes(id));
   if (!live.length) return note(next, "Liên kết sức mạnh: lá đó không còn trong bộ bài.", "info");
-  const pick = cardId && live.includes(cardId) ? cardId : live[Math.floor(Math.random() * live.length)]!;
+  const pick = cardId && live.includes(cardId) ? cardId : live[rollInt(live.length)]!;
   const monAt = player.monsterDeck.findIndex((pile) => pile.id === pick);
   let you: Player;
   if (monAt >= 0) {
@@ -26744,7 +26790,7 @@ function mageFill(state: Duel, side: Side, forge = false): Duel {
 export function answerMage(state: Duel, cardId: string | null): Duel {
   const ask = state.mageAsk;
   if (!ask) return state;
-  const pick = cardId && ask.picks.includes(cardId) ? cardId : ask.picks[Math.floor(Math.random() * ask.picks.length)];
+  const pick = cardId && ask.picks.includes(cardId) ? cardId : ask.picks[rollInt(ask.picks.length)];
   const player = state.players[ask.side];
   // Việc trước bảng lẽ ra nhường lượt (dùng phép ở lượt chính…) thì chọn xong mới nhường (`payYield`).
   if (!pick || !mageLive(player).length) return payYield({ ...state, mageAsk: null });
@@ -27056,7 +27102,7 @@ export function answerNightTutor(state: Duel, cardId: string | null): Duel {
   const ask = state.tutorAsk;
   if (!ask) return state;
   const cleared: Duel = { ...state, tutorAsk: null };
-  const pick = cardId && ask.picks.includes(cardId) ? cardId : ask.picks[Math.floor(Math.random() * ask.picks.length)];
+  const pick = cardId && ask.picks.includes(cardId) ? cardId : ask.picks[rollInt(ask.picks.length)];
   if (!pick) return cleared;
   const player = cleared.players[ask.side];
   const you = syncOrder({ ...player, hand: [...player.hand, pick], tolls: [...handTolls(player), false], forged: (player.forged ?? 0) + 1 });
