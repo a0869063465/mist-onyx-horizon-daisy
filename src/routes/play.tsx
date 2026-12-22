@@ -35,7 +35,7 @@ import { Medal } from "@/components/game/medal";
 import { OracleOrb } from "@/components/game/oracle-orb";
 import { HintCard } from "@/components/game/hint-card";
 import { countHint } from "@/lib/hints";
-import { fusionDeck, fuseSummonBar, vowBar, HORN_SKILL, WALL_COVERS, wallGuard, pileStars, pactReady, pactSpells, signPact, truLanded, catapultDamage, WIND, answerFog, MAG_ALPHA, MAGNET_FIELD_NAME, magnetShown, magnetFieldReady, magnetFieldPicks, useMagnetField, fluxStacks, isMagnet, magnetPushReady, magnetPullReady, magnetKickTargets, magnetPicking, magnetChoices, answerMagnet, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks, setMachineLook, freshWallBreaks, WALLS, wallByShot, type WallKey } from "@/lib/duel";
+import { fusionDeck, fuseSummonBar, vowBar, HORN_SKILL, WALL_COVERS, wallGuard, pileStars, pactReady, pactSpells, signPact, truLanded, catapultDamage, WIND, answerFog, MAG_ALPHA, MAGNET_FIELD_NAME, magnetShown, magnetFieldReady, magnetFieldPicks, useMagnetField, fluxStacks, isMagnet, magnetPushReady, magnetPullReady, magnetKickTargets, magnetPicking, magnetChoices, answerMagnet, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks, setMachineLook, freshWallBreaks, vowGaias, mirrorBar, WALLS, wallByShot, type WallKey } from "@/lib/duel";
 
 /** Mana trong mộ cần cộng dồn để có đủ n sao (mốc 1, 3, 5, 7). */
 const starPrice = (n: number) => STAR_COST.slice(0, n).reduce((a, b) => a + b, 0);
@@ -1014,7 +1014,7 @@ function wallRow(state: Duel, side: Side, kind: WallKind): number {
   const player = state.players[side];
   // Thứ tự cột ô thành = thứ tự `WALLS` (Gương phòng hộ đầu), Vùng hỗn mang + Gaia băng hỗn mang chen ngay sau Gương phòng hộ.
   const at = WALLS.findIndex((def) => def.key === kind);
-  const gaia = player.field.some((mon) => mon && mon.cardId === GAIA && mon.hp > 0 && (mon.path ?? 0) > 0);
+  const gaia = vowGaias(state, side).length > 0;
   const before = WALLS.slice(0, at).filter((def) => def.standing(player)).length;
   return before + (at > 0 ? (player.chaos ? 1 : 0) + (gaia ? 1 : 0) : 0);
 }
@@ -1790,7 +1790,8 @@ function spellCanAnswer(id: string, duel: Duel): boolean {
   const horn = hornPending(duel);
   const attacked = (pending?.kind === "face" || pending?.kind === "melee") && !horn;
   const skilled = pending?.kind === "beam" || pending?.kind === "gnaw-skill" || horn;
-  if (id === "vong-xoay-bao-ho" || id === "guong-phong-ho") return attacked;
+  if (id === "vong-xoay-bao-ho") return attacked;
+  if (id === "guong-phong-ho") return attacked && duel.hold?.priority !== undefined && !mirrorBar(duel, duel.hold.priority);
   // Lá chắn phản đòn (chủ game 08/12): không chọn mục tiêu; skill gây sát thương nào cũng phản được (Ong khổng lồ cũng vậy).
   if (id === "la-chan-phan-don") return reboundReady(duel);
   if (id === "hap-thu-ma-phap") {
@@ -5280,8 +5281,10 @@ function PlayPage() {
     if (fireBlastOn()) {
       for (const side of [0, 1] as const) {
         duel.players[side].field.forEach((mon, index) => {
-          const was = prev.players[side].field[index];
-          if (mon?.cardId !== "ky-si-bong-toi" || (mon.path ?? 0) <= 0 || (was?.path ?? 0) > 0) return;
+          if (mon?.cardId !== "ky-si-bong-toi" || (mon.path ?? 0) <= 0) return;
+          // So theo uid trên cả 2 sân: Gaia đổi sân vì Tẩy não không bị coi là vừa hiến tế.
+          const was = prev.players.flatMap((pl) => pl.field).find((old) => old?.uid === mon.uid);
+          if ((was?.path ?? 0) > 0) return;
           const spot = SLOT_POS[screenSide(side, viewerNow)][index];
           if (spot) fxAt({ t: "fire", x: spot.x, y: spot.y });
         });
@@ -7051,7 +7054,7 @@ function PlayPage() {
    *  `left` = số lượt còn của Gaia; chớp hồng khi hiến tế được (`vowFeedReady`). Nằm sau Gương phòng hộ và Vùng hỗn mang của Nghi thức. */
   const gaiaChaosWall = (side: Side) => {
     const spot = side === viewer ? board.wall : board.wallFoe;
-    const gaia = duel.players[side].field.find((mon) => mon && mon.cardId === GAIA && mon.hp > 0 && (mon.path ?? 0) > 0);
+    const gaia = vowGaias(duel, side)[0];
     if (spot.hidden || !gaia) return null;
     const first = (duel.players[side].mirror > 0 ? 1 : 0) + (duel.players[side].chaos ? 1 : 0);
     return { left: gaia.path ?? 0, cue: vowFeedReady(duel, side), x: spot.x - first * (spot.width + WALL_GAP), y: spot.y, w: spot.width, h: spot.height };
