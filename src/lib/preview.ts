@@ -1,4 +1,4 @@
-import { castName, confirmStage, lurking, passResponse, pickCounter, pullReel, pullWheel, settleReel, settleWheel, visibleStats, watchSwords, withSeed, type Duel, type FieldMon, type Side } from "@/lib/duel";
+import { castName, confirmStage, lurking, passResponse, pickCounter, pullReel, pullWheel, settleReel, settleWheel, visibleStats, watchSwords, withLuck, withSeed, type Duel, type FieldMon, type LuckKind, type LuckRoll, type Side } from "@/lib/duel";
 import { isStill, monsterCard, spellCard } from "@/lib/catalog";
 import { SEA_KINDS } from "@/lib/env-kinds";
 
@@ -394,9 +394,15 @@ export type Forecast = {
 
 const FORECAST_SEEDS = [11, 23, 37, 53, 71, 97];
 
-/** Chạy hết hàng chờ trên bản sao với một mầm, như không ai phản ứng thêm; trả trận cuối và các lần Rút kiếm. */
-function runOut(state: Duel, seed: number): { end: Duel; swords: Map<string, number> } {
-  const { value, swords } = watchSwords(() => {
+type ForeEnd = { end: Duel; swords: Map<string, number>; rolls: LuckRoll[] };
+type LuckForce = (kind: LuckKind, uid: string) => boolean | undefined;
+
+/**
+ * Chạy hết hàng chờ trên bản sao với một mầm, như không ai phản ứng thêm; trả trận cuối, các lần Rút kiếm và các lần né /
+ * vòng quay. `force`: ép kết quả né / vòng quay (kết cục thuận lợi, bất lợi).
+ */
+function runOut(state: Duel, seed: number, force: LuckForce | null = null): ForeEnd {
+  const { value: { value, swords }, rolls } = withLuck(force, () => watchSwords(() => {
     let s = state.hold?.stage ? confirmStage(state, seed) : state;
     for (let i = 0; i < FORE_STEPS && s.winner === null; i += 1) {
       const next = foreStep(s, ((seed * 7919 + i * 104729) % 2147483646) + 1);
@@ -404,10 +410,10 @@ function runOut(state: Duel, seed: number): { end: Duel; swords: Map<string, num
       s = next;
     }
     return s;
-  });
+  }));
   const most = new Map<string, number>();
   for (const sword of swords) most.set(sword.uid, Math.max(most.get(sword.uid) ?? 0, sword.atk));
-  return { end: value, swords: most };
+  return { end: value, swords: most, rolls };
 }
 
 function reserveCount(state: Duel, side: Side, cardId: string): number {
@@ -482,26 +488,30 @@ function queueShown(state: Duel, viewer: Side): boolean {
   return Boolean(state.counterAsk || state.wheel || state.reel);
 }
 
-/**
- * Gc6: kết quả hàng chờ hiện tại trên mọi mục tiêu bị ảnh hưởng (quái theo uid, người chơi theo "face:N"), như người
- * xem `viewer` được biết. Rỗng khi không có hàng chờ. Gọi lại mỗi khi trận đổi (nên nhớ theo `state`).
- */
-export function queueForecast(state: Duel, viewer: Side): Map<string, Forecast> {
-  const out = new Map<string, Forecast>();
-  if (!queueShown(state, viewer)) return out;
-  const runs: Array<{ end: Duel; swords: Map<string, number> }> = [];
+/** Quái trên sân và hai người chơi, theo khoá của `Forecast`. */
+function foreKeys(state: Duel): string[] {
+  const keys: string[] = ["face:0", "face:1"];
+  for (const player of state.players) for (const mon of player.field) if (mon && mon.hp > 0) keys.push(mon.uid);
+  return keys;
+}
+
+function runAll(state: Duel, force: LuckForce | null = null): ForeEnd[] {
+  const runs: ForeEnd[] = [];
   for (const seed of FORECAST_SEEDS) {
     try {
-      runs.push(runOut(state, seed));
+      runs.push(runOut(state, seed, force));
     } catch {
       // Một lần chạy lỗi: bỏ qua lần đó.
     }
   }
-  if (!runs.length) return out;
-  const keys: string[] = ["face:0", "face:1"];
-  for (const player of state.players) for (const mon of player.field) if (mon && mon.hp > 0) keys.push(mon.uid);
+  return runs;
+}
+
+/** Gộp các lần chạy: chỗ nào mọi lần giống nhau thì chắc, khác nhau thì che số; quái ẩn của đối thủ không lộ. */
+function gather(state: Duel, viewer: Side, runs: ForeEnd[]): Map<string, Forecast> {
+  const out = new Map<string, Forecast>();
   const foe = (1 - viewer) as Side;
-  for (const key of keys) {
+  for (const key of foreKeys(state)) {
     const results = runs.map((run) => judge(state, run.end, run.swords, key));
     const first = results.find((item): item is Forecast => item !== null);
     if (!first) continue;
@@ -516,4 +526,109 @@ export function queueForecast(state: Duel, viewer: Side): Map<string, Forecast> 
     out.set(key, hidden ? blank(first, "hidden") : same ? first : blank(first, "sure"));
   }
   return out;
+}
+
+/** Một nguồn may rủi thật sự làm đổi kết quả hàng chờ. `goodHit`: trong kết cục thuận lợi nó né / vòng quay trúng. */
+export type QueueLuck = { kind: LuckKind; uid: string; side: Side; goodHit: boolean };
+/** Một kết cục của hàng chờ khi mọi nguồn may rủi cùng thuận lợi, hoặc cùng bất lợi. */
+export type QueueFate = {
+  /** Kết quả trên từng mục tiêu, cấu trúc như mặc định; mục tiêu không bị gì thì không có trong đây. */
+  map: Map<string, Forecast>;
+  /** uid các quái né được trong kết cục này (chạy lóe sáng né). */
+  dodged: string[];
+  /** Vòng quay thời gian trong kết cục này; trượt thì Phù thuỷ thời gian tự huỷ (cũng có trong `map`, `dies`). */
+  wheel: { uid: string; hit: boolean } | null;
+};
+export type QueueFates = {
+  /** Mặc định (như `queueForecast`): chỗ tuỳ may rủi thì `sure` false, hiện "?". */
+  now: Map<string, Forecast>;
+  /** null: không có may rủi để xoay. `side`: bên ra đòn (thuận lợi, bất lợi tính theo bên này). */
+  luck: { side: Side; sources: QueueLuck[]; good: QueueFate; bad: QueueFate } | null;
+};
+
+/** Bên ra đòn của hàng chờ: chủ quái hoặc phép đang chờ nổ. */
+function strikerSide(state: Duel): Side {
+  const owner = (uid: string | undefined) => (uid ? sideOfUid(state, uid) : null) ?? state.turn;
+  const pending = state.pending;
+  if (state.wheel) return owner(state.wheel.uid);
+  if (state.reel) return owner(state.reel.uid);
+  if (!pending) return owner(state.counterAsk?.uid);
+  if (pending.kind === "spell" || pending.kind === "lash") return pending.owner;
+  // Lá chắn phản đòn: skill đã đảo chiều, bên phản là bên ra đòn.
+  if (pending.kind === "beam") return pending.back ? ((1 - owner(pending.caster)) as Side) : owner(pending.caster);
+  return owner(pending.kind === "gnaw-skill" ? pending.caster : pending.attacker);
+}
+
+/**
+ * Báo trước hàng chờ kèm các kết cục may rủi (chủ game 22/12): mặc định "?", rồi mọi nguồn cùng thuận lợi cho bên ra đòn,
+ * rồi cùng bất lợi. Chỉ tính né theo phần trăm và Vòng quay thời gian; ngẫu nhiên khác vẫn là "?" ở cả ba. Quái ẩn của đối
+ * thủ mà né được thì không kể ra và không ép (không lộ nó là ai). Trận thật không đổi.
+ */
+export function queueFates(state: Duel, viewer: Side): QueueFates {
+  const none: QueueFates = { now: new Map(), luck: null };
+  if (!queueShown(state, viewer)) return none;
+  const runs = runAll(state);
+  if (!runs.length) return none;
+  const now = gather(state, viewer, runs);
+  const foe = (1 - viewer) as Side;
+  const secret = new Set(state.players[foe].field.flatMap((mon) => (mon && veiled(state, foe, mon) ? [mon.uid] : [])));
+  const open = (roll: LuckRoll) => !secret.has(roll.uid) && sideOfUid(state, roll.uid) !== null;
+  if (!runs.some((run) => run.rolls.some(open))) return { now, luck: null };
+
+  const striker = strikerSide(state);
+  // Quái của bên ra đòn né được, vòng quay của bên ra đòn trúng: thuận lợi. Bên kia thì ngược lại.
+  const goodHit = (uid: string) => sideOfUid(state, uid) === striker;
+  const force = (good: boolean, flip?: string): LuckForce => (kind, uid) => {
+    if (secret.has(uid) || sideOfUid(state, uid) === null) return undefined;
+    return (goodHit(uid) === good) !== (flip === `${kind}:${uid}`);
+  };
+  const goodRuns = runAll(state, force(true));
+  const badRuns = runAll(state, force(false));
+  if (!goodRuns.length || !badRuns.length) return { now, luck: null };
+  const good = gather(state, viewer, goodRuns);
+  const bad = gather(state, viewer, badRuns);
+  const keys = foreKeys(state).filter((key) => JSON.stringify(good.get(key)) !== JSON.stringify(bad.get(key)));
+  if (!keys.length) return { now, luck: null };
+  // Tuỳ may rủi thì mặc định luôn là "?", kể cả khi mọi mầm thử tình cờ ra giống nhau.
+  for (const key of keys) {
+    const item = now.get(key) ?? good.get(key) ?? bad.get(key);
+    if (item && !item.hidden && item.sure) now.set(key, blank(item, "sure"));
+  }
+
+  const rolled = new Map<string, { kind: LuckKind; uid: string }>();
+  for (const run of [...runs, ...goodRuns, ...badRuns]) for (const roll of run.rolls) if (open(roll)) rolled.set(`${roll.kind}:${roll.uid}`, { kind: roll.kind, uid: roll.uid });
+  // Nhiều nguồn: chỉ giữ nguồn mà đổi riêng nó thì kết quả đổi (Thỏ đánh quái không đánh trả cũng gieo né, nhưng vô nghĩa).
+  const print = (run: ForeEnd) => JSON.stringify(foreKeys(state).map((key) => judge(state, run.end, run.swords, key)));
+  const matters = (id: string) =>
+    [true, false].some((side) => {
+      try {
+        const seed = FORECAST_SEEDS[0]!;
+        return print(runOut(state, seed, force(side, id))) !== print(runOut(state, seed, force(side)));
+      } catch {
+        return false;
+      }
+    });
+  const all = [...rolled];
+  const telling = all.length > 1 ? all.filter(([id]) => matters(id)) : all;
+  const sources = (telling.length ? telling : all).map(([, roll]) => ({ ...roll, side: sideOfUid(state, roll.uid)!, goodHit: goodHit(roll.uid) }));
+  const fate = (map: Map<string, Forecast>, done: ForeEnd[], isGood: boolean): QueueFate => {
+    // Nguồn không gieo tới trong kết cục này (hàng chờ đi đường khác) thì không kể.
+    const met = sources.filter((item) => done.some((run) => run.rolls.some((roll) => roll.kind === item.kind && roll.uid === item.uid)));
+    const wheel = met.find((item) => item.kind === "wheel");
+    return {
+      map,
+      dodged: met.filter((item) => item.kind === "dodge" && item.goodHit === isGood).map((item) => item.uid),
+      wheel: wheel ? { uid: wheel.uid, hit: wheel.goodHit === isGood } : null,
+    };
+  };
+  return { now, luck: { side: striker, sources, good: fate(good, goodRuns, true), bad: fate(bad, badRuns, false) } };
+}
+
+/**
+ * Gc6: kết quả hàng chờ hiện tại trên mọi mục tiêu bị ảnh hưởng (quái theo uid, người chơi theo "face:N"), như người
+ * xem `viewer` được biết. Rỗng khi không có hàng chờ. Gọi lại mỗi khi trận đổi (nên nhớ theo `state`). Cần xoay kết cục
+ * may rủi thì dùng `queueFates` (`now` là bản này).
+ */
+export function queueForecast(state: Duel, viewer: Side): Map<string, Forecast> {
+  return queueFates(state, viewer).now;
 }

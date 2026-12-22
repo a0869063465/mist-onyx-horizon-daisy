@@ -1521,6 +1521,7 @@ export const PENDING_NOTES: string[] = [
   "Lá môi trường mới Cổng dung hợp: tự lên sân khi bộ bài làm được ít nhất 5 loại quái dung hợp. Mỗi khi bạn triệu hồi 1 quái dung hợp hoặc nó xuống mộ, bạn rút 1 lá; quái dung hợp bậc 2 rút 2 lá, nếu làm từ quái bậc 1 thì rút 1 lá.",
   "Môi trường và tường thành dùng chung 6 ô thành: mỗi môi trường (lá môi trường của bộ, Cổng không gian GX-01, Cổng dung hợp, Từ trường, Vùng hỗn mang) chiếm 1 ô. Hết ô thì không đặt thêm tường thành hay dấu ấn, không dùng được Nghi thức của Phù Thuỷ Áo Đen và Hiến tế của Hắc ám kỵ sĩ Gaia. Riêng Gương phòng hộ vẫn dùng được khi nó đang đứng sẵn trên sân hoặc khi phe bạn đang bị đánh.",
   "Mỗi bên chỉ có 1 Vùng hỗn mang của Hắc ám kỵ sĩ Gaia, nên Hắc ám kỵ sĩ Gaia thứ hai không dùng được Hiến tế. Khi Hắc ám kỵ sĩ Gaia bị Tẩy não, Vùng hỗn mang vẫn ở ô thành cũ và vẫn buff cho nó.",
+  "Khi đòn đang chờ có may rủi (Thỏ đen tinh nghịch, Chiến binh kỳ nhông, Chiến binh cưỡi rồng né đòn, hoặc vòng quay của Phù thuỷ thời gian), kết quả báo trước hiện dấu ?. Bấm ra ngoài để xem lần lượt kết quả thuận lợi, bất lợi, rồi về dấu ?.",
 ];
 
 function remarkOf(notes: string[]) {

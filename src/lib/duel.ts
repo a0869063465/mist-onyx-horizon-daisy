@@ -2595,10 +2595,53 @@ export function rollTimeSector(): number {
   return 0;
 }
 
-function wheelLanded(extra: string | null): boolean {
+/** Nguồn may rủi mà báo trước hàng chờ xoay được (chủ game 22/12): né theo phần trăm và Vòng quay thời gian. */
+export type LuckKind = "dodge" | "wheel";
+/** Một lần gieo: `hit` = né được, hoặc vòng quay trúng. */
+export type LuckRoll = { kind: LuckKind; uid: string; hit: boolean };
+/** Chỉ khác null trong `withLuck` (báo trước hàng chờ trên bản sao); trận thật luôn null nên kết quả gieo giữ nguyên. */
+let luckWatch: { force: ((kind: LuckKind, uid: string) => boolean | undefined) | null; rolls: LuckRoll[] } | null = null;
+/** Kết quả một lần gieo: đúng số đã gieo, trừ khi đang báo trước với kết cục ép sẵn. */
+function luckOf(kind: LuckKind, uid: string, rolled: boolean): boolean {
+  if (!luckWatch) return rolled;
+  const hit = luckWatch.force?.(kind, uid) ?? rolled;
+  if (!dodgeOff && !listingChoices) luckWatch.rolls.push({ kind, uid, hit });
+  return hit;
+}
+/**
+ * CHỈ cho báo trước hàng chờ (`queueFates`, preview.ts), chạy trên bản sao: ghi lại các lần né / vòng quay trong `run` và
+ * ép kết quả theo `force` (undefined = để gieo như thường). Vẫn gieo số thật rồi mới đè, nên các chỗ ngẫu nhiên khác của
+ * cùng mầm không lệch. Sổ né của trận thật được cất đi và trả lại.
+ */
+export function withLuck<T>(force: ((kind: LuckKind, uid: string) => boolean | undefined) | null, run: () => T): { value: T; rolls: LuckRoll[] } {
+  const outer = luckWatch;
+  const known = [...dodgeRolls];
+  const seen = dodgeSeen.splice(0);
+  dodgeRolls.clear();
+  const rolls: LuckRoll[] = [];
+  luckWatch = { force, rolls };
+  try {
+    return { value: run(), rolls };
+  } finally {
+    luckWatch = outer;
+    dodgeRolls.clear();
+    for (const [uid, dodged] of known) dodgeRolls.set(uid, dodged);
+    dodgeSeen.splice(0, dodgeSeen.length, ...seen);
+  }
+}
+
+/** Ô vòng quay thời gian dừng lại: 0 và 3 là trúng. */
+function landSector(uid: string): number {
+  const sector = rollTimeSector();
+  const rolled = sector % 3 === 0;
+  const hit = luckOf("wheel", uid, rolled);
+  return hit === rolled ? sector : hit ? 0 : 1;
+}
+
+function wheelLanded(extra: string | null, uid: string): boolean {
   if (extra === "hit") return true;
   if (extra === "miss") return false;
-  return rollTimeSector() % 3 === 0;
+  return landSector(uid) % 3 === 0;
 }
 
 function breakWitch(state: Duel, side: Side, owner: Player, uid: string, beforeStars: number): Duel {
@@ -2610,7 +2653,7 @@ function breakWitch(state: Duel, side: Side, owner: Player, uid: string, beforeS
 /** The owner pulls the time wheel: where it stops is drawn now, not before (chủ game 30/10). */
 export function pullWheel(state: Duel): Duel {
   if (!state.wheel || state.wheel.sector !== null) return state;
-  return { ...state, wheel: { ...state.wheel, sector: rollTimeSector() } };
+  return { ...state, wheel: { ...state.wheel, sector: landSector(state.wheel.uid) } };
 }
 
 /** The wheel has stopped: the skill lands, hit or miss, and the turn passes as for any skill. */
@@ -6967,7 +7010,7 @@ function lizardRoll(self: FieldMon, amount: number): boolean {
   if (dodgeOff || listingChoices || amount < dodgeFloor(self.cardId)) return false;
   const known = dodgeRolls.get(self.uid);
   if (known !== undefined) return known;
-  const dodged = Math.random() < dodgeChance(self.cardId) / 100;
+  const dodged = luckOf("dodge", self.uid, Math.random() < dodgeChance(self.cardId) / 100);
   dodgeRolls.set(self.uid, dodged);
   if (dodged) dodgeSeen.push(self.uid);
   return dodged;
@@ -7593,7 +7636,7 @@ function rabbitDodge(self: FieldMon, other: FieldMon, aimed = true): boolean {
   const rates = grabNums(skillText(self.cardId), /(\d+)\s*%/gi);
   const stars = liveStars(other);
   const pct = stars >= 4 ? (rates[1] ?? rates[0] ?? 70) : (rates[0] ?? 35);
-  const dodged = Math.random() < pct / 100;
+  const dodged = luckOf("dodge", self.uid, Math.random() < pct / 100);
   // Thỏ đen tinh nghịch né cũng chớp sáng như Linh hoạt (chủ game 18/11).
   if (dodged && !dodgeOff && !listingChoices && !dodgeSeen.includes(self.uid)) dodgeSeen.push(self.uid);
   return dodged;
@@ -15470,7 +15513,7 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
       const before = you.stars;
       const paid = pay(you, 2);
       if (!paid) return note(state, "Cần 2 mana.");
-      if (!wheelLanded(extra)) return breakWitch(state, side, paid, uid, before);
+      if (!wheelLanded(extra, uid)) return breakWitch(state, side, paid, uid, before);
       const yourField = paid.field.map((unit) => {
         if (!unit) return unit;
         if (unit.uid === uid) return { ...unit, dim: true };
@@ -15518,7 +15561,7 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
     if (enemy && !canTargetFoe(state)) return note(state, "Lượt đầu không được nhắm đối thủ.");
     if (enemy && godOn(enemy)) return note(state, `Ảo thần: ${cardOf(enemy).name} miễn nhiễm đòn tiêu diệt.`);
     if (skillIndex === 1) {
-      if (!wheelLanded(extra)) return breakWitch(state, side, you, uid, you.stars);
+      if (!wheelLanded(extra, uid)) return breakWitch(state, side, you, uid, you.stars);
       const yourBase = dimSelf(you.field);
       const put = (nextMon: FieldMon | null, line: string, tone: Duel["tone"]) => {
         if (enemy) {
