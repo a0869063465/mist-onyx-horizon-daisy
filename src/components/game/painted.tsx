@@ -7,7 +7,7 @@ import { addRoleInk } from "@/components/game/role-ink";
 import { GOD_NAMES } from "@/lib/god-names";
 import { addSheetInk } from "@/components/game/sheet-ink";
 
-type Ink = "mon" | "spell" | "skill" | "atk" | "star1" | "star2" | "star3" | "star4" | "hide" | "sys" | "tru" | "phys" | "ward" | "fuse" | "mana" | "mag" | "god-ra" | "god-obelisk" | "god-osiris";
+type Ink = "mon" | "spell" | "skill" | "atk" | "star1" | "star2" | "star3" | "star4" | "hide" | "sys" | "tru" | "phys" | "ward" | "fuse" | "mana" | "mag" | "def" | "god-ra" | "god-obelisk" | "god-osiris";
 
 const FUSED = new Set(FUSIONS.map((recipe) => recipe.result));
 
@@ -39,12 +39,13 @@ for (const chips of Object.values(MONSTER_CHIPS)) {
   }
 }
 NOTICE_RULES.push(
-  { text: "sát thương phép", ink: "skill" },
-  { text: "sát thương kỹ năng", ink: "skill" },
-  { text: "Khiên vật lý", ink: "phys" },
-  { text: "khiên vật lý", ink: "phys" },
+  // Bảng màu đồng bộ 22/12: sát thương phép hồng tím (`mag`), sát thương vật lý cam (`phys`), tên skill hồng (`skill`), thủ/khiên vật lý vàng đậm (`def`).
+  { text: "sát thương phép", ink: "mag" },
+  { text: "sát thương kỹ năng", ink: "mag" },
+  { text: "Khiên vật lý", ink: "def" },
+  { text: "khiên vật lý", ink: "def" },
   { text: "khiên phép vĩnh viễn", ink: "ward" },
-  { text: "lá chắn", ink: "phys" },
+  { text: "lá chắn", ink: "def" },
   { text: "đang bị nhắm đến", ink: "atk" },
   { text: "Khiên phép", ink: "ward" },
   { text: "khiên phép", ink: "ward" },
@@ -52,9 +53,16 @@ NOTICE_RULES.push(
   { text: "sát thương chuẩn", ink: "tru" },
   // Viết hoa chữ đầu dòng (dòng tóm tắt icon tự viết hoa chữ đầu mỗi dòng, chủ game 21/12: "Sát thương chuẩn" phải xám sáng).
   { text: "Sát thương chuẩn", ink: "tru" },
-  { text: "Sát thương phép", ink: "skill" },
-  { text: "Sát thương kỹ năng", ink: "skill" },
+  { text: "Sát thương phép", ink: "mag" },
+  { text: "Sát thương kỹ năng", ink: "mag" },
   { text: "Sát thương vật lý", ink: "phys" },
+  { text: "đòn tấn công vật lý", ink: "phys" },
+  { text: "Đòn tấn công vật lý", ink: "phys" },
+  { text: "tấn công vật lý", ink: "phys" },
+  { text: "Tấn công vật lý", ink: "phys" },
+  { text: "công vật lý", ink: "phys" },
+  { text: "tấn công phép thuật", ink: "mag" },
+  { text: "Tấn công phép thuật", ink: "mag" },
   { text: "Giáp lá cà", ink: "atk" },
   { text: "Tấn công", ink: "atk" },
   { text: "quái thú tấn công", ink: "atk" },
@@ -69,8 +77,8 @@ NOTICE_RULES.push(
   { text: "quái thú 4 sao", ink: "star4" },
   { text: "quái thú ẩn mình", ink: "hide" },
   { text: "quái thú đồng minh", ink: "mon" },
-  { text: "bất khả xâm phạm", ink: "phys" },
-  { text: "Bất khả xâm phạm", ink: "phys" },
+  { text: "bất khả xâm phạm", ink: "def" },
+  { text: "Bất khả xâm phạm", ink: "def" },
   { text: "1 quái thú", ink: "mon" },
   { text: "1 quái", ink: "mon" },
   { text: "1 phép", ink: "spell" },
@@ -213,7 +221,7 @@ export function noticeParts(raw: string, system = false, keepLead = false): Arra
     }
     const spell = /^(?:[Gg]ây(?: thêm)? )?\d+ sát thương phép/.exec(text.slice(index));
     if (spell) {
-      out.push({ text: spell[0], ink: "skill" });
+      out.push({ text: spell[0], ink: "mag" });
       index += spell[0].length;
       continue;
     }

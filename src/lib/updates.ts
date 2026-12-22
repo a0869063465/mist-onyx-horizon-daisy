@@ -1521,6 +1521,7 @@ export const PENDING_NOTES: string[] = [
   "Luật bộ bài: một bộ mang tối đa 3 bản phép 0 mana, 2 bản phép 1 mana và 1 bản phép từ 2 mana trở lên.",
   "Huỷ diệt: sau khi tiêu diệt 1 quái thú địch, hoàn lại cho chủ nhân của quái đó 1 mana.",
   "Quái dung hợp có giá triệu hồi khi được đưa về tay: 1 mana cho quái dung hợp thường, 2 mana cho Khổng lồ thủ lĩnh và Phù thuỷ bậc thầy.",
+  "Đồng bộ màu chữ mô tả ở mọi bảng: tên quái và số lượt màu xanh lam, công và sát thương vật lý màu cam, sát thương phép màu hồng tím, tên skill và tên phép màu hồng.",
 ];
 
 function remarkOf(notes: string[]) {

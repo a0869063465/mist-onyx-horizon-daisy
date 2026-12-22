@@ -12524,10 +12524,10 @@ function PlayPage() {
             seconds={60}
             subOf={(keys) => {
               const left = recallLeft(duel.recall!.caps, keys.map((key) => recallStars(you.reserve[Number(key)])));
-              // Màu chữ theo skill chu-mo-ta: số sao còn lại xanh lam (chỉ số), quái cam, mana xanh ngọc.
+              // Màu chữ theo skill chu-mo-ta (đồng bộ 22/12): số sao và cụm quái kèm điều kiện sao xanh lá, mana xanh ngọc.
               return (
                 <>
-                  {tr("Sao còn lại")}: <b style={{ color: "#3ec6ff" }}>{left.length ? tr(`${left[0]} sao`) : tr("hết")}</b>. <b style={{ color: "#ff8a00" }}>{tr("Quái từ 5 sao")}</b> {tr("tốn thêm")} <b style={{ color: "#9ef4ff" }}>{tr("1 mana")}</b> {tr("từ quái thứ 2.")}
+                  {tr("Sao còn lại")}: <b style={{ color: "#3ddc6a" }}>{left.length ? tr(`${left[0]} sao`) : tr("hết")}</b>. <b style={{ color: "#3ddc6a" }}>{tr("Quái từ 5 sao")}</b> {tr("tốn thêm")} <b style={{ color: "#9ef4ff" }}>{tr("1 mana")}</b> {tr("từ quái thứ 2.")}
                 </>
               );
             }}

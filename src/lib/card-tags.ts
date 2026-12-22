@@ -24,7 +24,7 @@ export const TAGGED_SKILLS: Record<string, Record<string, TaggedSkill>> = {
   // Bảng có skill "Chiến ý" riêng, dữ liệu sinh ra gộp nó vào Kỵ pháp: dùng lại đúng dòng đã duyệt đó (chủ game 04/12).
   "Hắc ám kỵ sĩ Gaia": {
     "Chiến ý": {
-      lines: ["Nếu {foe|đối thủ} có {turn|công cao hơn} hoặc là {star4|quái 5 sao trở lên}, chiến ý cho phép nó thêm 1 lựa chọn."],
+      lines: ["Nếu {foe|đối thủ} có {sheet-atk|công cao hơn} hoặc là {star4|quái 5 sao trở lên}, chiến ý cho phép nó thêm 1 lựa chọn."],
     },
   },
   "Điểu long nhỏ": {
@@ -32,7 +32,7 @@ export const TAGGED_SKILLS: Record<string, Record<string, TaggedSkill>> = {
       lines: [
         "Khi {act|được triệu hồi}, {mon|Điểu long nhỏ} để lại {ally|1 dấu ấn vĩnh viễn} {place|trên sân} của bạn.",
         "{turn|Mỗi khi} {ally|1 đồng minh} là {mon|chim} hoặc {mon|rồng} {act|được triệu hồi} sau đó, nó {act|kích ấn} và bạn thu lại {mana|1 mana}.",
-        "Và {ally|quái thú} {act|kích ấn} nhận thêm {turn|1 công vĩnh viễn} và {skill|1 sát thương kỹ năng vĩnh viễn}.",
+        "Và {ally|quái thú} {act|kích ấn} nhận thêm {sheet-atk|1 công vĩnh viễn} và {mag|1 sát thương kỹ năng vĩnh viễn}.",
       ],
       notes: [
         "{ally|Mỗi ấn} chỉ kích được {turn|1 lần}.",
@@ -72,7 +72,7 @@ TAGGED_SKILLS["Harpie Lady"] = {
 TAGGED_SKILLS["Tiểu quỷ tinh nghịch"] = {
   "Rình rập": {
     lines: [
-      "{turn|Khi đến lượt đối thủ}, mỗi {act|hành động} của {foe|đối thủ} ({act|triệu hồi}, {act|rút bài}, {act|tấn công}, {spell|dùng phép}, {skill|dùng skill}) có xác suất 25% dính bẫy.",
+      "{turn|Khi đến lượt đối thủ}, mỗi {act|hành động} của {foe|đối thủ} ({act|triệu hồi}, {act|rút bài}, {act|tấn công}, {spell|dùng phép}, {skname|dùng skill}) có xác suất 25% dính bẫy.",
       "{turn|Khi dính bẫy}, {mon|Tiểu quỷ tinh nghịch} tự {act|tấn công siêu tốc} vào {foe|quái thú có máu nhỏ nhất của đối thủ}, nếu không có quái thì vào {foe|người chơi}.",
     ],
   },
@@ -87,18 +87,18 @@ TAGGED_SKILLS["Giáp thú địa lôi"] = {
   },
   "Tích điện": {
     lines: [
-      "Khi {turn|hết lượt}, {mon|quái thú} {act|tích điện} tăng {turn|1 công}.",
-      "Bản thân {mon|quái thú} {mute|không thể tấn công}, nhưng {foe|quái thú} {atk|đánh tay} vào nó bị {skill|giật điện} với {skill|sát thương phép} bằng {turn|công của nó}.",
-      "Khi tích đủ {turn|5 công}, nó tự động {act|phóng điện}, gây {skill|5 sát thương phép} rải khắp {foe|quái thú địch}.",
-      "Lưu ý: Sau khi {act|phóng điện}, toàn bộ {turn|công tích điện} biến mất.",
+      "Khi {turn|hết lượt}, {mon|quái thú} {act|tích điện} tăng {sheet-atk|1 công}.",
+      "Bản thân {mon|quái thú} {mute|không thể tấn công}, nhưng {foe|quái thú} {atk|đánh tay} vào nó bị {skname|giật điện} với {mag|sát thương phép} bằng {sheet-atk|công của nó}.",
+      "Khi tích đủ {sheet-atk|5 công}, nó tự động {act|phóng điện}, gây {mag|5 sát thương phép} rải khắp {foe|quái thú địch}.",
+      "Lưu ý: Sau khi {act|phóng điện}, toàn bộ {sheet-atk|công tích điện} biến mất.",
     ],
   },
 };
 TAGGED_SKILLS["Lang Nha Bạc"] = {
   "Trăng tròn": {
     lines: [
-      "{skname|Nội tại}: {turn|khi lao lên tấn công}, {mon|Lang Nha Bạc} tăng {turn|2 công} {turn|trong lượt đó}.",
-      "{ally|Quái đồng minh} có {turn|công thấp hơn} nó được {turn|+1 công}.",
+      "{skname|Nội tại}: {turn|khi lao lên tấn công}, {mon|Lang Nha Bạc} tăng {sheet-atk|2 công} {turn|trong lượt đó}.",
+      "{ally|Quái đồng minh} có {sheet-atk|công thấp hơn} nó được {sheet-atk|+1 công}.",
     ],
   },
   "Thủ lĩnh": {
@@ -109,7 +109,7 @@ TAGGED_SKILLS["Lang Nha Bạc"] = {
 TAGGED_SKILLS["Rồng dơi quỷ"] = {
   "Hắc hoả": {
     lines: [
-      "{act|Tiêu hao} {mana|1 mana}, {act|phóng} {skill|Hắc hoả} lên {foe|1 kẻ địch}: {skill|gây 2 sát thương phép} lập tức và {skill|gây vĩnh viễn 1 sát thương phép} mỗi lượt.",
+      "{act|Tiêu hao} {mana|1 mana}, {act|phóng} {skname|Hắc hoả} lên {foe|1 kẻ địch}: {mag|gây 2 sát thương phép} lập tức và {mag|gây vĩnh viễn 1 sát thương phép} mỗi lượt.",
       "Nếu không gây được, nó sẽ {blood|xoá} {mdef|1 thủ phép} thay vào.",
     ],
   },
@@ -118,9 +118,9 @@ TAGGED_SKILLS["Dực Thần Long Ra"] = {
   "Ảo thần": {
     lines: [
       "Cần {ally|4 quái thú} {act|hiến tế} để {act|triệu hồi}.",
-      "{spell|Lá phép} {skill|sát thương} và các đòn {act|tiêu diệt} {mute|vô hiệu} trước ta.",
-      "{skill|Skill} và hiệu ứng {blood|bất lợi} sẽ biến mất vào {turn|cuối lượt đấu}.",
-      "Khi {act|tấn công}, {mute|vô hiệu hoá} {skill|skill bị động} của {foe|quái mục tiêu}.",
+      "{spell|Lá phép} {mag|sát thương} và các đòn {act|tiêu diệt} {mute|vô hiệu} trước ta.",
+      "{skname|Skill} và hiệu ứng {blood|bất lợi} sẽ biến mất vào {turn|cuối lượt đấu}.",
+      "Khi {act|tấn công}, {mute|vô hiệu hoá} {skname|skill bị động} của {foe|quái mục tiêu}.",
       "Mọi {spell|phép hồi sinh} chỉ giữ ta sống lại trong {turn|1 lượt}.",
     ],
   },
@@ -128,7 +128,7 @@ TAGGED_SKILLS["Dực Thần Long Ra"] = {
     lines: ["Ta {act|hiến tế} thêm {mon|quái thú} để tăng cường chỉ số khi ở {place|trên sân}."],
   },
   "Hợp nhất sinh mệnh": {
-    lines: ["Xem {ally|người chơi} như 1 {act|vật tế}, một nửa {hp|máu} người chơi thành {turn|công}, và 1 nửa thành {hp|máu}."],
+    lines: ["Xem {ally|người chơi} như 1 {act|vật tế}, một nửa {hp|máu} người chơi thành {sheet-atk|công}, và 1 nửa thành {hp|máu}."],
     notes: ["Lưu ý: chỉ chừa lại {hp|1 điểm gốc}."],
   },
   "Phượng hoàng bất tử": {
@@ -143,13 +143,13 @@ TAGGED_SKILLS["Nữ Phù Thuỷ Bóng Đêm"] = {
   },
   "Ấn chú hắc thuật": {
     lines: [
-      "{turn|Mỗi khi} {ally|đồng minh} {act|kích hoạt} {skill|skill} {turn|3 lần}, {act|tạo} {spell|ấn chú hắc thuật} lên {foe|kẻ địch mạnh nhất}.",
-      "{act|Tấn công} {spell|ấn chú} bằng {spell|phép hắc thuật} sẽ gây {skill|160% sát thương}.",
+      "{turn|Mỗi khi} {ally|đồng minh} {act|kích hoạt} {skname|skill} {turn|3 lần}, {act|tạo} {spell|ấn chú hắc thuật} lên {foe|kẻ địch mạnh nhất}.",
+      "{act|Tấn công} {spell|ấn chú} bằng {spell|phép hắc thuật} sẽ gây {mag|160% sát thương}.",
     ],
   },
   "Quả cầu bóng đêm": {
     lines: [
-      "{act|Tiêu hao} {mana|0 mana} để {skill|gây 3 sát thương phép} lên {foe|1 kẻ địch}, {act|50% sát thương} {mon|quái thú} {act|gánh chịu} sẽ ảnh hưởng lên {ally|người chơi}.",
+      "{act|Tiêu hao} {mana|0 mana} để {mag|gây 3 sát thương phép} lên {foe|1 kẻ địch}, {act|50% sát thương} {mon|quái thú} {act|gánh chịu} sẽ ảnh hưởng lên {ally|người chơi}.",
     ],
   },
   "Học trò": {
@@ -164,13 +164,13 @@ TAGGED_SKILLS["Phù Thuỷ Áo Đen"] = {
     lines: [
       "Khi {act|được triệu hồi}, {act|chọn} {spell|2 lá phép} của {mon|hắc pháp sư} {place|lên tay}, sẽ {act|đổi lại} hoặc {act|trao lại} {spell|2 lá khác} sau {turn|2 lượt}.",
       "{turn|Mỗi khi} {ally|người chơi} {act|dùng} {spell|phép} sẽ {act|tạo} {spell|ấn chú hắc thuật} lên {foe|quái mạnh nhất phe địch}.",
-      "{foe|Quái} có {spell|ấn} dính {spell|sát thương phép bóng tối} thì {act|gánh thêm} {skill|60% sát thương}, và {blood|huỷ ấn}.",
+      "{foe|Quái} có {spell|ấn} dính {spell|sát thương phép bóng tối} thì {act|gánh thêm} {mag|60% sát thương}, và {blood|huỷ ấn}.",
     ],
     notes: ["Những {spell|ấn chú} tiếp theo sẽ khắc lên {foe|những quái còn lại}.", "Mỗi {spell|lá} được {act|chọn} 1 trong 3."],
   },
   "Quả cầu bóng tối": {
     lines: [
-      "{act|Tiêu hao} {mana|0 mana}, {skill|gây 5 sát thương phép} lên {foe|1 mục tiêu}. Nếu bị {mdef|kháng phép} chặn hết thì {mdef|thủ phép} của {foe|quái đó} {mdef|về 0} {turn|trong 5 lượt}. {act|Sát thương} vào {foe|quái} thì {foe|chủ của nó} {act|chịu tương tự}.",
+      "{act|Tiêu hao} {mana|0 mana}, {mag|gây 5 sát thương phép} lên {foe|1 mục tiêu}. Nếu bị {mdef|kháng phép} chặn hết thì {mdef|thủ phép} của {foe|quái đó} {mdef|về 0} {turn|trong 5 lượt}. {act|Sát thương} vào {foe|quái} thì {foe|chủ của nó} {act|chịu tương tự}.",
     ],
   },
   "Nghi thức": {
@@ -184,18 +184,18 @@ TAGGED_SKILLS["Phù Thuỷ Áo Đen"] = {
 };
 TAGGED_SKILLS["Nhà ảo thuật hỗn mang"] = {
   "Phép thuật bóng tối tối thượng": {
-    lines: ["Mỗi {skill|đợt sát thương} {act|đánh dấu} {foe|mục tiêu}. Đợt sau nổ dấu trước {skill|gây 160%} rồi đánh dấu lại."],
+    lines: ["Mỗi {mag|đợt sát thương} {act|đánh dấu} {foe|mục tiêu}. Đợt sau nổ dấu trước {mag|gây 160%} rồi đánh dấu lại."],
   },
   "Liên hoàn hắc thuật": {
     lines: [
-      "{act|Tiêu hao} {mana|1 mana}, {turn|3 đợt} {skill|quả cầu bóng tối}, mỗi đợt {skill|3 sát thương phép} lên {foe|1 mục tiêu}. Nếu quái chết trước khi hết {turn|3 đợt} thì quả còn lại bay vào {foe|người chơi} với {skill|160%}.",
+      "{act|Tiêu hao} {mana|1 mana}, {turn|3 đợt} {skname|quả cầu bóng tối}, mỗi đợt {mag|3 sát thương phép} lên {foe|1 mục tiêu}. Nếu quái chết trước khi hết {turn|3 đợt} thì quả còn lại bay vào {foe|người chơi} với {mag|160%}.",
     ],
   },
 };
 TAGGED_SKILLS["Tiểu quỷ có sừng"] = {
   "Hung hăng": {
     lines: [
-      "Khi {atk|ra đòn}, nhận {turn|+1 công} và {hp|+1 máu tối đa} {turn|trong 3 lượt}.",
+      "Khi {atk|ra đòn}, nhận {sheet-atk|+1 công} và {hp|+1 máu tối đa} {turn|trong 3 lượt}.",
       "Nếu {atk|ra đòn} lần nữa trong {turn|3 lượt} đó, chỉ số tăng trở thành {turn|vĩnh viễn} và {ally|bạn} nhận {mana|1 mana}.",
     ],
   },
@@ -226,7 +226,7 @@ Object.assign(TAGGED_SPELLS, {
   "Bí kíp ma thuật": {
     lines: [
       "{turn|Độ bền 2 lần dùng}.",
-      "{skill|Tăng 3 sát thương phép} vào kỹ năng gây sát thương của {ally|1 quái đồng minh} ở {atk|lần tấn công} kế tiếp.",
+      "{mag|Tăng 3 sát thương phép} vào kỹ năng gây sát thương của {ally|1 quái đồng minh} ở {atk|lần tấn công} kế tiếp.",
       "Nếu kỹ năng đó {blood|hạ} được mục tiêu, {act|rút} 1 lá bài.",
     ],
   },
@@ -244,8 +244,8 @@ export function taggedOn(): boolean {
 Object.assign((TAGGED_SKILLS["Hắc ám kỵ sĩ Gaia"] ??= {}), {
   "Thương xuyên phá": {
     lines: [
-      "Ta {atk|đâm mũi thương} xuyên thủng {foe|phòng ngự của kẻ địch}, {blood|loại bỏ} {def|thủ} của chúng, {act|tăng} cho {turn|công} của ta.",
-      "Đồng thời {act|hồi lại} {hp|máu} bằng {turn|50%} {skill|sát thương} gây ra.",
+      "Ta {atk|đâm mũi thương} xuyên thủng {foe|phòng ngự của kẻ địch}, {blood|loại bỏ} {def|thủ} của chúng, {act|tăng} cho {sheet-atk|công} của ta.",
+      "Đồng thời {act|hồi lại} {hp|máu} bằng {turn|50%} {mag|sát thương} gây ra.",
     ],
   },
   "Vó ngựa huỷ diệt": {
@@ -254,7 +254,7 @@ Object.assign((TAGGED_SKILLS["Hắc ám kỵ sĩ Gaia"] ??= {}), {
   },
   "Hiến tế": {
     lines: [
-      "{act|Tiêu hao} {mana|0 mana}. {mon|Gaia} đi qua con đường {act|hỗn mang} {turn|trong 5 lượt}. Nó {act|hiến tế} linh hồn: {turn|công} và {def|phòng ngự} về 0, và {mute|không thể hành động}.",
+      "{act|Tiêu hao} {mana|0 mana}. {mon|Gaia} đi qua con đường {act|hỗn mang} {turn|trong 5 lượt}. Nó {act|hiến tế} linh hồn: {sheet-atk|công} và {def|phòng ngự} về 0, và {mute|không thể hành động}.",
       "{act|Đưa} tất cả {star1|quái 1 sao} từ {place|sân} và trong {place|bộ bài} về {place|tay} ({turn|tối đa 4 lá}), mỗi {star1|1 quái 1 sao} {act|triệu hồi} trong thời gian này làm mồi cho {act|hiến tế}: {mon|Gaia} {act|tăng} {def|1 phòng ngự} và {hp|hồi 1 máu} cuối lượt đấu.",
       "{turn|Sau khi} băng qua {act|hỗn mang}, linh hồn quay về, {evo|tiến hoá} thể xác, {act|giải} mọi trạng thái {blood|bất lợi} và {hp|hồi đầy máu}. Nó hoá thành {mon|Chiến binh huyền thoại}.",
     ],
@@ -272,7 +272,7 @@ const TO_NOTES: Array<[string[], string, string, string]> = [
   // Đợt 2 (chủ game 21/12): ngoặc đơn còn sót trong chữ chính mức 3 chuyển xuống Lưu ý, viết thành câu đủ.
   [["Hắc ám kỵ sĩ Gaia"], "Hiến tế", " ({turn|tối đa 4 lá})", "Số lá đưa về {place|tay} {turn|tối đa 4 lá}."],
   [["Máy quay thưởng"], "Số 7", " ({evo|Cường hoá}: nhận mọi {act|hiệu ứng} {evo|cường hoá}.)", "{evo|Cường hoá}: nhận mọi {act|hiệu ứng} {evo|cường hoá}."],
-  [["Máy quay thưởng"], "Kiếm", " ({evo|Cường hoá}: thêm {turn|2 công}.)", "{evo|Cường hoá}: thêm {turn|2 công}."],
+  [["Máy quay thưởng"], "Kiếm", " ({evo|Cường hoá}: thêm {sheet-atk|2 công}.)", "{evo|Cường hoá}: thêm {sheet-atk|2 công}."],
   [["Máy quay thưởng"], "Khiên", " ({evo|Cường hoá}: thêm {def|1 thủ} và {mdef|1 thủ phép}.)", "{evo|Cường hoá}: thêm {def|1 thủ} và {mdef|1 thủ phép}."],
   [["Máy quay thưởng"], "Thập tự", " ({evo|Cường hoá}: thêm {hp|3 máu tối đa}.)", "{evo|Cường hoá}: thêm {hp|3 máu tối đa}."],
   [["Máy quay thưởng"], "Số 6", " ({evo|Cường hoá}: {blood|tự huỷ}.)", "{evo|Cường hoá}: {blood|tự huỷ}."],
@@ -285,9 +285,9 @@ const TO_NOTES: Array<[string[], string, string, string]> = [
   [["Harpie Lady"], "Giáp và Vuốt", "(Nếu có {atk|đòn trả đòn} nữa ở phía sau thì sẽ {act|huỷ} {atk|đòn đó}.)", "Nếu có {atk|đòn trả đòn} nữa ở phía sau thì sẽ {act|huỷ} {atk|đòn đó}."],
   [["Harpie Lady"], "Mê hoặc", " (được {act|dùng} lên chính cô ấy)", "Được {act|dùng} lên chính cô ấy."],
   [["Harpie Lady"], "Roi điện", "({act|Huỷ} {atk|đòn trả đòn} của cô ấy sau đó nữa, nếu có.)", "{act|Huỷ} {atk|đòn trả đòn} của cô ấy sau đó nữa, nếu có."],
-  [["Mắt đỏ tàn phá"], "Cầu lửa địa ngục", " ({skill|4 vật lý}, {skill|5 phép} và {tru|2 chuẩn})", "Sát thương hỗn hợp gồm {skill|4 vật lý}, {skill|5 phép} và {tru|2 chuẩn}."],
-  [["Rồng ác ma"], "Hoả cầu địa ngục", " ({skill|5 vật lý}, {skill|6 phép} và {tru|3 chuẩn})", "Sát thương hỗn hợp gồm {skill|5 vật lý}, {skill|6 phép} và {tru|3 chuẩn}."],
-  [["Tiểu quỷ tinh nghịch"], "Rình rập", " ({act|triệu hồi}, {act|rút bài}, {act|tấn công}, {spell|dùng phép}, {skill|dùng skill})", "{act|Hành động} gồm {act|triệu hồi}, {act|rút bài}, {act|tấn công}, {spell|dùng phép}, {skill|dùng skill}."],
+  [["Mắt đỏ tàn phá"], "Cầu lửa địa ngục", " ({phys|4 vật lý}, {mag|5 phép} và {tru|2 chuẩn})", "Sát thương hỗn hợp gồm {phys|4 vật lý}, {mag|5 phép} và {tru|2 chuẩn}."],
+  [["Rồng ác ma"], "Hoả cầu địa ngục", " ({phys|5 vật lý}, {mag|6 phép} và {tru|3 chuẩn})", "Sát thương hỗn hợp gồm {phys|5 vật lý}, {mag|6 phép} và {tru|3 chuẩn}."],
+  [["Tiểu quỷ tinh nghịch"], "Rình rập", " ({act|triệu hồi}, {act|rút bài}, {act|tấn công}, {spell|dùng phép}, {skname|dùng skill})", "{act|Hành động} gồm {act|triệu hồi}, {act|rút bài}, {act|tấn công}, {spell|dùng phép}, {skname|dùng skill}."],
 ];
 for (const [cards, skill, cut, note] of TO_NOTES) {
   for (const card of cards) {
@@ -313,7 +313,7 @@ const SPELL_TO_NOTES: Array<[string, string, string]> = [
   ["Giáp và Vuốt của Harpie", "(Nếu có {atk|đòn trả đòn} nữa ở phía sau thì sẽ {act|huỷ} {atk|đòn đó}.)", "Nếu có {atk|đòn trả đòn} nữa ở phía sau thì sẽ {act|huỷ} {atk|đòn đó}."],
   ["Đòn cuối cùng", " (tức là không phản ứng được)", "Dạng {atk|trả đòn} tức là không phản ứng được."],
   ["Quả trứng thiên sứ", " (dưới dạng hàng chờ)", "Được {act|trả đòn} dưới dạng hàng chờ."],
-  ["Giáp cơ khí", " ({skill|Sát thương} của phép chỉ tính loại sát thương cao nhất.)", "{skill|Sát thương} của phép chỉ tính loại sát thương cao nhất."],
+  ["Giáp cơ khí", " ({mag|Sát thương} của phép chỉ tính loại sát thương cao nhất.)", "{mag|Sát thương} của phép chỉ tính loại sát thương cao nhất."],
   ["Cỗ máy thời gian", "(Nếu nó được {act|triệu hồi} {turn|sau mốc đó} thì về đúng trạng thái lúc vừa {act|triệu hồi}.)", "Nếu nó được {act|triệu hồi} {turn|sau mốc đó} thì về đúng trạng thái lúc vừa {act|triệu hồi}."],
   ["Virus ăn mòn", " ({star3|từ 3 sao trở lên})", "{foe|Quái thú cấp cao} là quái thú {star3|từ 3 sao trở lên}."],
   ["Thu hồi quái thú", " (Không tính token và bản sao)", "Không tính token và bản sao."],
@@ -385,10 +385,10 @@ Object.assign((TAGGED_SKILLS["Tê giáp phi thú"] ??= {}), {
 Object.assign((TAGGED_SKILLS["Berfomet"] ??= {}), {
   "Cuồng nộ": {
     lines: [
-      "Khi {ally|ta} bị dính {foe|1 đòn} {act|sát thương}, {def|lớp phòng ngự} chặn được {act|sát thương} đó sẽ {act|chuyển thành} {turn|công} cho {atk|đòn đánh kế tiếp}.",
+      "Khi {ally|ta} bị dính {foe|1 đòn} {act|sát thương}, {def|lớp phòng ngự} chặn được {act|sát thương} đó sẽ {act|chuyển thành} {sheet-atk|công} cho {atk|đòn đánh kế tiếp}.",
       "Nếu chưa kịp đánh đã {blood|hy sinh}, {ally|ta} sẽ {atk|ra đòn cuối cùng} lên {foe|kẻ địch mạnh nhất}.",
     ],
-    notes: ["Lưu ý: {ally|Ta} không thể {atk|trả đòn} như các {mon|quái thú} khác mà chỉ có thể {atk|ra đòn} khi {act|tấn công}.", "Sau {atk|đòn đánh}, {turn|công} về cơ bản, {def|phòng ngự} cũng quay trở về."],
+    notes: ["Lưu ý: {ally|Ta} không thể {atk|trả đòn} như các {mon|quái thú} khác mà chỉ có thể {atk|ra đòn} khi {act|tấn công}.", "Sau {atk|đòn đánh}, {sheet-atk|công} về cơ bản, {def|phòng ngự} cũng quay trở về."],
   },
 });
 // Chimera (chủ game 15/12): Claude viết từ chữ lá chủ game, ĐÃ DUYỆT 16/12; Cuồng nộ chép của Berfomet.
@@ -396,24 +396,24 @@ Object.assign((TAGGED_SKILLS["Chimera"] ??= {}), {
   "Hỗn thú": {
     lines: [
       "{ally|Ta} {act|dùng} tất cả điểm {def|phòng ngự} còn lại của mình khi {act|phát động} {act|tấn công}, hoặc ngay trước lúc {atk|ra đòn}.",
-      "Khi ấy 1/2 {def|thủ} là {phys|sát thương vật lý}, 1/2 {mdef|thủ phép} là {skill|sát thương phép}, {turn|công} hiện có là {tru|sát thương chuẩn}.",
+      "Khi ấy 1/2 {def|thủ} là {phys|sát thương vật lý}, 1/2 {mdef|thủ phép} là {mag|sát thương phép}, {sheet-atk|công} hiện có là {tru|sát thương chuẩn}.",
     ],
     notes: ["Lưu ý: {def|Phòng ngự} lúc {act|phát động} {act|tấn công} sẽ về 0 và chỉ hoàn lại sau khi {atk|ra đòn} thành công, hoặc sau khi đến {turn|lượt kế tiếp} của bạn."],
   },
   "Cuồng nộ": {
     lines: [
-      "Khi {ally|ta} bị dính {foe|1 đòn} {act|sát thương}, {def|lớp phòng ngự} chặn được {act|sát thương} đó sẽ {act|chuyển thành} {turn|công} cho {atk|đòn đánh kế tiếp}.",
+      "Khi {ally|ta} bị dính {foe|1 đòn} {act|sát thương}, {def|lớp phòng ngự} chặn được {act|sát thương} đó sẽ {act|chuyển thành} {sheet-atk|công} cho {atk|đòn đánh kế tiếp}.",
       "Nếu chưa kịp đánh đã {blood|hy sinh}, {ally|ta} sẽ {atk|ra đòn cuối cùng} lên {foe|kẻ địch mạnh nhất}.",
     ],
-    notes: ["Lưu ý: {ally|Ta} không thể {atk|trả đòn} như các {mon|quái thú} khác mà chỉ có thể {atk|ra đòn} khi {act|tấn công}.", "Sau {atk|đòn đánh}, {turn|công} về cơ bản, {def|phòng ngự} cũng quay trở về."],
+    notes: ["Lưu ý: {ally|Ta} không thể {atk|trả đòn} như các {mon|quái thú} khác mà chỉ có thể {atk|ra đòn} khi {act|tấn công}.", "Sau {atk|đòn đánh}, {sheet-atk|công} về cơ bản, {def|phòng ngự} cũng quay trở về."],
   },
 });
 // Chiến binh nam châm Valkyrion (chủ game 16/12): gắn màu lên chữ lá chủ game, CHỜ duyệt.
 Object.assign((TAGGED_SKILLS["Chiến binh nam châm Valkyrion"] ??= {}), {
   "Điện lưu": {
     lines: [
-      "Với mỗi {mon|quái} {act|thay đổi vị trí}, {ally|ta} {turn|tăng 1 công}, {def|0,5 phòng ngự} và {hp|hồi 1 máu}.",
-      "{atk|Đòn đánh tay} sẽ {act|reset} {turn|công}, khi {act|chặn đòn} sẽ {act|reset} {def|thủ} đồng thời {act|phản lại} toàn bộ sức {def|phòng ngự} thành {skill|sát thương phép} lên {foe|kẻ ra đòn}.",
+      "Với mỗi {mon|quái} {act|thay đổi vị trí}, {ally|ta} {sheet-atk|tăng 1 công}, {def|0,5 phòng ngự} và {hp|hồi 1 máu}.",
+      "{atk|Đòn đánh tay} sẽ {act|reset} {sheet-atk|công}, khi {act|chặn đòn} sẽ {act|reset} {def|thủ} đồng thời {act|phản lại} toàn bộ sức {def|phòng ngự} thành {mag|sát thương phép} lên {foe|kẻ ra đòn}.",
     ],
     notes: ["Lưu ý: Đổi lại {ally|ta} không thể {atk|trả đòn} như {mon|quái thông thường}."],
   },
@@ -441,20 +441,20 @@ Object.assign((TAGGED_SKILLS["Thân rồng bầu trời Osiris"] ??= {}), {
     lines: [
       "Cần {act|hiến tế} đủ {ally|4 quái thú} để {act|triệu hồi}.",
       "{spell|Phép sát thương} và đòn {act|tiêu diệt} của {foe|đối thủ} {mute|vô hiệu} trước ta.",
-      "Mọi {skill|skill} và hiệu ứng {mute|bất lợi} trên ta {act|biến mất} {turn|vào cuối lượt}.",
+      "Mọi {skname|skill} và hiệu ứng {mute|bất lợi} trên ta {act|biến mất} {turn|vào cuối lượt}.",
       "Khi {act|tấn công}, {mute|vô hiệu hoá} skill {skname|bị động} của {foe|mục tiêu}.",
     ],
   },
   "Lôi điện": {
     lines: [
-      "Khi {foe|đối thủ} {act|triệu hồi}, {act|khắc ấn} {skill|lôi điện} {act|phong ấn} hành động của quái đó {turn|trong lượt}.",
+      "Khi {foe|đối thủ} {act|triệu hồi}, {act|khắc ấn} {skname|lôi điện} {act|phong ấn} hành động của quái đó {turn|trong lượt}.",
       "{turn|Cuối lượt}, ấn {act|nổ}, {act|gây} {tru|5 sát thương chuẩn}.",
     ],
   },
   "Sấm từ siêu dẫn": {
     lines: [
-      "{act|Tiêu hao} {mana|0 mana}, là skill {skill|nhanh}.",
-      "{act|Gây} {tru|sát thương chuẩn} bằng {atk|công hiện tại} lên {foe|1 quái địch} hoặc {foe|người chơi đối thủ}.",
+      "{act|Tiêu hao} {mana|0 mana}, là skill {skname|nhanh}.",
+      "{act|Gây} {tru|sát thương chuẩn} bằng {sheet-atk|công hiện tại} lên {foe|1 quái địch} hoặc {foe|người chơi đối thủ}.",
     ],
     notes: ["Công của Thân rồng bằng 2 × (số lá bài trên tay + 1), đổi liên tục theo số lá trên tay."],
   },
@@ -466,17 +466,17 @@ Object.assign((TAGGED_SKILLS["Vua huyễn thú Gazelle"] ??= {}), {
       "{skname|Nội tại}: Mỗi khi ta {act|bị nhắm} làm mục tiêu gây {act|sát thương}, tự {act|tiêu hao} {mana|1 mana} để {act|dịch chuyển} né đòn.",
       "Sau khi dịch chuyển, ta {atk|ra đòn} lên {foe|quái thú địch} mạnh nhất.",
     ],
-    notes: ["Nếu là {atk|đòn đánh tay}, ưu tiên dịch chuyển ra {place|hàng trước}. Nếu là {skill|skill} và {spell|phép}, ưu tiên về {place|hàng sau}. Không còn {place|ô trống} để {act|dịch chuyển} thì ta {mute|không né được}."],
+    notes: ["Nếu là {atk|đòn đánh tay}, ưu tiên dịch chuyển ra {place|hàng trước}. Nếu là {skname|skill} và {spell|phép}, ưu tiên về {place|hàng sau}. Không còn {place|ô trống} để {act|dịch chuyển} thì ta {mute|không né được}."],
   },
 });
 // Hiệp sĩ át chủ bài (chủ game 17/12): gắn màu lên chữ chủ game, giữ nguyên chữ (Claude tô, CHỜ duyệt).
 Object.assign((TAGGED_SKILLS["Hiệp sĩ át chủ bài"] ??= {}), {
   "Kiếm": {
-    lines: ["{turn|Công hiện tại} là {tru|sát thương chuẩn}, ngay trước khi {atk|ra đòn} {phys|+3 dame vật lý}, {skill|+3 dame phép} vào {atk|đòn đánh}."],
+    lines: ["{sheet-atk|Công hiện tại} là {tru|sát thương chuẩn}, ngay trước khi {atk|ra đòn} {phys|+3 dame vật lý}, {mag|+3 dame phép} vào {atk|đòn đánh}."],
   },
   "Khiên": {
     lines: [
-      "Ta sẽ {act|tạo} {phys|lá chắn} ngay trước khi {atk|đòn đánh} đầu tiên {turn|trong lượt} có hơn {tru|2 sát thương chuẩn} hoặc hơn {skill|5 sát thương phép} hoặc {phys|vật lý} {act|nhắm vào ta}.",
+      "Ta sẽ {act|tạo} {def|lá chắn} ngay trước khi {atk|đòn đánh} đầu tiên {turn|trong lượt} có hơn {tru|2 sát thương chuẩn} hoặc hơn {mag|5 sát thương phép} hoặc {phys|vật lý} {act|nhắm vào ta}.",
       "Ta sẽ {act|tạo} {ward|khiên phép} ngay trước khi {mute|hiệu ứng bất lợi} đầu tiên {turn|trong lượt} {act|nhắm vào ta}.",
     ],
     notes: ["2 khiên này là riêng biệt, và chỉ được phép kích hoạt 1 loại {turn|mỗi lượt}."],
@@ -488,15 +488,15 @@ Object.assign((TAGGED_SKILLS["Hiệp sĩ át chủ bài"] ??= {}), {
 Object.assign(TAGGED_EXTRA_SPELLS, {
   // Chữ chủ game viết 11/12 (mẫu "Khi ..., ..."): gắn màu, giữ nguyên chữ. Catalog vẫn để trống chờ chủ game nói ghi vào lá.
   "Ống ma pháp": {
-    lines: ["Khi có {skill|1 skill sát thương đơn mục tiêu} nhắm về {place|phía sân của bạn}, {act|đổi hướng} nó sang {foe|1 mục tiêu} ở {foe|phía đối phương}."],
+    lines: ["Khi có {skname|1 skill sát thương đơn mục tiêu} nhắm về {place|phía sân của bạn}, {act|đổi hướng} nó sang {foe|1 mục tiêu} ở {foe|phía đối phương}."],
   },
   "Biển sâu": { lines: ["{place|Lá môi trường}. {act|Tự nằm} {place|trên sân} khi vào game, mỗi bộ một lá.", "{mon|Quái biển} của bạn {hide|ẩn chỉ số} với {foe|đối thủ}. Bạn vẫn thấy.", "Khi bạn {act|triệu hồi} và {turn|khi bắt đầu lượt} của bạn, các quái đang ẩn bị {act|xáo ô}."] },
   "Thảo nguyên": { lines: ["Nếu một {mon|chiến binh} {ally|đồng minh} tham gia giao tranh, {hp|hồi cho hắn 1 máu} {turn|vào cuối lượt đó}."] },
-  "Đất đá": { lines: ["Nếu {ally|1 đồng minh} {mon|hệ đất đá} tham gia giao tranh, {turn|tăng công} bằng với {def|40% điểm tổng phòng ngự} hiện có."] },
-  "Núi": { lines: ["{mon|Chim chóc} và {mon|rồng} {turn|tăng thêm 1 sát thương kỹ năng}."] },
+  "Đất đá": { lines: ["Nếu {ally|1 đồng minh} {mon|hệ đất đá} tham gia giao tranh, {sheet-atk|tăng công} bằng với {def|40% điểm tổng phòng ngự} hiện có."] },
+  "Núi": { lines: ["{mon|Chim chóc} và {mon|rồng} {mag|tăng thêm 1 sát thương kỹ năng}."] },
   "Rừng rậm": { lines: ["{mon|Thú rừng} và {mon|côn trùng} {hp|tăng 2 máu tối đa}."] },
   "Bóng tối": {
-    lines: ["Khi {mon|quái thú bóng tối} {act|gây sát thương} lên {foe|quái thú đối phương}, với mỗi quái thú chịu đòn, {foe|người chơi đối phương} sẽ nhận thêm {skill|1 sát thương}.", "{act|Nhân đôi} với {skill|sát thương trên 5}."],
+    lines: ["Khi {mon|quái thú bóng tối} {act|gây sát thương} lên {foe|quái thú đối phương}, với mỗi quái thú chịu đòn, {foe|người chơi đối phương} sẽ nhận thêm {mag|1 sát thương}.", "{act|Nhân đôi} với {mag|sát thương trên 5}."],
   },
   "Cứ địa máy móc": {
     lines: ["Trang bị cho {mon|quái thú máy móc} {ally|đồng minh} {def|Áo giáp 2 Thủ} trước các đòn {phys|tấn công vật lý}."],
@@ -510,8 +510,8 @@ Object.assign(TAGGED_EXTRA_SPELLS, {
   },
   "Núi dung nham": {
     lines: [
-      "Bắt đầu từ {turn|lượt thứ 2}, {turn|mỗi khi bắt đầu lượt đấu}, dựa {star4|số sao} của ngươi, {act|gây ngẫu nhiên} bấy nhiêu {skill|sát thương phép} lên các mục tiêu ngẫu nhiên {place|trên sân đấu}.",
-      "{mon|Quái thú hệ lửa} {act|nhận sát thương} sẽ nhận được {turn|1 cộng dồn}: {turn|+1 công} và {skill|+1 sát thương phép} cho đòn tấn công kế tiếp.",
+      "Bắt đầu từ {turn|lượt thứ 2}, {turn|mỗi khi bắt đầu lượt đấu}, dựa {star4|số sao} của ngươi, {act|gây ngẫu nhiên} bấy nhiêu {mag|sát thương phép} lên các mục tiêu ngẫu nhiên {place|trên sân đấu}.",
+      "{mon|Quái thú hệ lửa} {act|nhận sát thương} sẽ nhận được {turn|1 cộng dồn}: {sheet-atk|+1 công} và {mag|+1 sát thương phép} cho đòn tấn công kế tiếp.",
       "Nếu trúng vào ngươi, thì tất cả {mon|quái lửa} {place|trên sân} đều nhận được {turn|1 cộng dồn}.",
     ],
     notes: ["Kể cả người chơi.", "Có thể trùng mục tiêu.", "Cộng dồn có thể để qua nhiều lượt."],
@@ -565,17 +565,17 @@ const ASK_TAGS: Array<[RegExp, string]> = [
   [/^Tạo chân kén\? Tốn 1 mana\.$/, "{act|Tạo} chân kén? {act|Tốn} {mana|1 mana}."],
   [/^Trả 1 mana để (.*) ở lại\?$/, "{act|Trả} {mana|1 mana} để $1 ở lại?"],
   [/^Tiêu 1 mana để (.*) cầu nguyện\?$/, "{act|Tiêu} {mana|1 mana} để $1 {act|cầu nguyện}?"],
-  [/^Tiêu hao thêm 3 máu và 1 mana để gây 4 sát thương phép và 2 sát thương chuẩn$/, "{act|Tiêu hao} thêm {hp|3 máu} và {mana|1 mana} để {skill|gây 4 sát thương phép} và {tru|gây 2 sát thương chuẩn}"],
+  [/^Tiêu hao thêm 3 máu và 1 mana để gây 4 sát thương phép và 2 sát thương chuẩn$/, "{act|Tiêu hao} thêm {hp|3 máu} và {mana|1 mana} để {mag|gây 4 sát thương phép} và {tru|gây 2 sát thương chuẩn}"],
   [/^Tiêu hao (\d+) mana để (\+\d+ công) cho đòn này\?$/, "{act|Tiêu hao} {mana|$1 mana} để {turn|$2} cho đòn này?"],
   [/^Hiến tế (\d+ máu) để (.*)$/, "{act|Hiến tế} {hp|$1} để $2"],
   [/^Chọn 1 mục cho lần giáp lá cà này\.$/, "Chọn 1 mục cho lần {atk|giáp lá cà} này."],
   [/^Chúc phúc quái nào\?$/, "{act|Chúc phúc} quái nào?"],
-  [/^Chặn thường hay dùng kỹ năng\?$/, "{act|Chặn} thường hay dùng {skill|kỹ năng}?"],
+  [/^Chặn thường hay dùng kỹ năng\?$/, "{act|Chặn} thường hay dùng {skname|kỹ năng}?"],
   [/^Cầu ma lực của bạn đã đầy\. Bạn có đồng ý giải phóng ma lực không\? Cầu giữ lại 2 mana, toàn bộ mana dư sẽ xuống mộ mana\.$/, "Cầu ma lực của bạn đã đầy. Bạn có đồng ý {act|giải phóng} ma lực không? Cầu giữ lại {mana|2 mana}, toàn bộ mana dư sẽ xuống {mana|mộ mana}."],
-  [/^Bạn chỉ được dùng "Giải phóng ma lực" 1 lần trong mỗi trận đấu\./, 'Bạn chỉ được dùng "{skill|Giải phóng ma lực}" {turn|1 lần} trong mỗi trận đấu.'],
+  [/^Bạn chỉ được dùng "Giải phóng ma lực" 1 lần trong mỗi trận đấu\./, 'Bạn chỉ được dùng "{skname|Giải phóng ma lực}" {turn|1 lần} trong mỗi trận đấu.'],
   [/^Tiến hoá (.*) thành (.*)\? Tốn 2 mana, rồi chọn quái địch và quái của ta\.$/, "{evo|Tiến hoá} $1 thành $2? {act|Tốn} {mana|2 mana}, rồi chọn {foe|quái địch} và {ally|quái của ta}."],
   [/^Tiến hoá (.*) thành\?$/, "{evo|Tiến hoá} $1 thành?"],
-  [/^Roi điện\? Né đòn và trả 5 sát thương phép\.$/, "Roi điện? {act|Né} đòn và {act|trả} {skill|5 sát thương phép}."],
+  [/^Roi điện\? Né đòn và trả 5 sát thương phép\.$/, "Roi điện? {act|Né} đòn và {act|trả} {mag|5 sát thương phép}."],
   [/^Ta là (.*), tiêu hao 1 mana, cùng ta tiêu diệt hắn\?$/, "Ta là $1, {act|tiêu hao} {mana|1 mana}, cùng ta {act|tiêu diệt} hắn?"],
   [/^Hợp nhất (.*)$/, "{act|Hợp nhất} $1"],
   [/^Hiệu ứng cường hoá không có tác dụng lên đồng minh thông thường cấp cao, bạn vẫn thi triển chứ\.$/, "Hiệu ứng cường hoá không có tác dụng lên {ally|đồng minh thông thường cấp cao}, bạn vẫn {act|thi triển} chứ."],
@@ -596,7 +596,7 @@ const MAG_PUSH = [
   "{blood|Đẩy} từ {place|sân} thì {ally|ta} nhận thêm {mana|2 mana} và được thêm {turn|1 lần} {act|triệu hồi} {mon|chiến binh nam châm} trong {turn|lượt}.",
 ];
 const FLUX_ATK = {
-  lines: ["Mỗi loại {mon|chiến binh nam châm} được {act|triệu hồi} cho {turn|1 stack}. {turn|Lúc lao lên tấn công}, mỗi {turn|stack} cho {turn|+1 công}, {blood|mất hết} {turn|stack} sau khi {atk|ra đòn}."],
+  lines: ["Mỗi loại {mon|chiến binh nam châm} được {act|triệu hồi} cho {turn|1 stack}. {turn|Lúc lao lên tấn công}, mỗi {turn|stack} cho {sheet-atk|+1 công}, {blood|mất hết} {turn|stack} sau khi {atk|ra đòn}."],
   notes: [MAG_NOTE],
 };
 Object.assign((TAGGED_SKILLS["Chiến binh nam châm Alpha"] ??= {}), {
@@ -604,7 +604,7 @@ Object.assign((TAGGED_SKILLS["Chiến binh nam châm Alpha"] ??= {}), {
   "Đẩy": { lines: MAG_PUSH },
   "Hoán vị từ trường": { "lines": ["Khi {ally|ta} {act|rời sân}, {act|chọn} {foe|1 kẻ địch} trên {place|sân}, {act|đẩy} nó về {place|tay} hoặc {act|thay đổi hàng} của nó."] },
   "Điện lưu": {
-    lines: ["Mỗi loại {mon|chiến binh nam châm} được {act|triệu hồi} cho {turn|1 stack}. Lúc {atk|lao ra chặn}, mỗi {turn|stack} cho {def|+1 thủ} và {mdef|+1 thủ phép}, phần {def|phòng ngự} dư so với {skill|sát thương} của đòn đó {act|nhân đôi} thành {skill|sát thương} lên {foe|kẻ tấn công}, rồi {blood|mất hết} {turn|stack}."],
+    lines: ["Mỗi loại {mon|chiến binh nam châm} được {act|triệu hồi} cho {turn|1 stack}. Lúc {atk|lao ra chặn}, mỗi {turn|stack} cho {def|+1 thủ} và {mdef|+1 thủ phép}, phần {def|phòng ngự} dư so với {mag|sát thương} của đòn đó {act|nhân đôi} thành {mag|sát thương} lên {foe|kẻ tấn công}, rồi {blood|mất hết} {turn|stack}."],
     notes: [MAG_NOTE],
   },
 });
@@ -645,7 +645,7 @@ Object.assign(TAGGED_EXTRA_SPELLS, {
   "Gương của các linh hồn": {
     lines: [
       "{act|Án ngữ} {place|trên sân} như {place|tường thành}.",
-      "Mỗi khi 1 {mon|quái thú} {blood|xuống} {place|mộ}, {act|gây} {skill|1 sát thương} vào {foe|người chơi} phía còn lại.",
+      "Mỗi khi 1 {mon|quái thú} {blood|xuống} {place|mộ}, {act|gây} {mag|1 sát thương} vào {foe|người chơi} phía còn lại.",
     ],
   },
   "Bào mòn sinh mệnh": {
@@ -676,7 +676,7 @@ Object.assign(TAGGED_EXTRA_SPELLS, {
   "Hủy diệt tay bài": { lines: ["{ally|2 bên} {blood|bỏ} hết những {place|lá bài trên tay}, {act|xáo} {place|bài} và {act|rút} ra đúng số lá đó."] },
   "Ma pháp nhân đôi": {
     lines: [
-      "Sau khi {act|thi triển} {skill|skill} hoặc {spell|phép} kế tiếp {act|thành công} sẽ cho phép {act|thi triển} nó thêm {turn|1 lần} nữa, nếu được phép.",
+      "Sau khi {act|thi triển} {skname|skill} hoặc {spell|phép} kế tiếp {act|thành công} sẽ cho phép {act|thi triển} nó thêm {turn|1 lần} nữa, nếu được phép.",
       "Không thì {act|rút} {place|1 lá bài}.",
     ],
   },
@@ -713,7 +713,7 @@ Object.assign(TAGGED_EXTRA_SPELLS, {
   "Sóng ma pháp lan tỏa": {
     lines: [
       "{act|Thả thêm} {turn|2} {spell|dấu ấn hắc thuật}.",
-      "{act|Chọn} {mon|1 Phù Thuỷ Áo Đen} {place|trên sân} và {act|kích hoạt}. {act|Gây} {skill|sát thương phép} toàn {place|sân} {foe|địch} bằng {turn|50%} sát thương của {spell|Quả cầu bóng tối}.",
+      "{act|Chọn} {mon|1 Phù Thuỷ Áo Đen} {place|trên sân} và {act|kích hoạt}. {act|Gây} {mag|sát thương phép} toàn {place|sân} {foe|địch} bằng {turn|50%} sát thương của {spell|Quả cầu bóng tối}.",
     ],
     notes: ["Lưu ý: {mon|Phù Thuỷ Áo Đen} xem đây như {turn|1 hành động}, và không thể {act|tấn công} trong lượt này."],
   },
@@ -721,7 +721,7 @@ Object.assign(TAGGED_EXTRA_SPELLS, {
 Object.assign((TAGGED_SKILLS["Siêu ma đạo kiếm sĩ"] ??= {}), {
   "Kiếm sĩ": {
     lines: [
-      "Ngay trước khi {atk|ra đòn}, {ally|ta} {hp|hồi 4 máu} và {turn|tăng 6 công}.",
+      "Ngay trước khi {atk|ra đòn}, {ally|ta} {hp|hồi 4 máu} và {sheet-atk|tăng 6 công}.",
       "Với mọi {foe|mục tiêu}, {ally|ta} có quyền {act|cướp lượt} để {atk|trả đòn} trước.",
     ],
   },
@@ -730,7 +730,7 @@ Object.assign((TAGGED_SKILLS["Siêu ma đạo kiếm sĩ"] ??= {}), {
       "Mỗi {turn|2 lượt}, {act|chọn} {turn|1 trong 3} lá {spell|phép} của {mon|hắc pháp sư} {place|lên tay}.",
       "Khi {ally|bạn} dùng {spell|phép}, {act|đặt} {turn|1} {spell|ấn chú hắc thuật} lên {foe|kẻ địch mạnh nhất}.",
     ],
-    notes: ["Lưu ý: Khi {spell|ấn chú hắc thuật} nhận {skill|sát thương phép bóng tối}, ấn {act|nổ} và gây {turn|160%} {act|sát thương}."],
+    notes: ["Lưu ý: Khi {spell|ấn chú hắc thuật} nhận {mag|sát thương phép bóng tối}, ấn {act|nổ} và gây {turn|160%} {act|sát thương}."],
   },
 });
 // Thay đổi trái tim (C1a, 19/12): Claude viết theo chữ chủ game, tự duyệt.
@@ -745,7 +745,7 @@ Object.assign(TAGGED_EXTRA_SPELLS, {
   "Đánh cắp linh hồn": {
     lines: [
       "{act|Đánh cắp} linh hồn của {foe|1 kẻ địch}.",
-      "Linh hồn đánh cắp có đầy đủ {skill|kỹ năng} và {turn|công} như {foe|quái gốc}, nhưng lại không có {def|phòng ngự} và {hp|máu bằng 1}.",
+      "Linh hồn đánh cắp có đầy đủ {skname|kỹ năng} và {sheet-atk|công} như {foe|quái gốc}, nhưng lại không có {def|phòng ngự} và {hp|máu bằng 1}.",
       "{foe|Kẻ địch} bị {act|đánh cắp} linh hồn sẽ bị {mute|giải giới} và {mute|trói chân} cho đến khi linh hồn {blood|bị tiêu diệt} và {act|trở về}.",
     ],
   },

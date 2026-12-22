@@ -4,9 +4,10 @@
  * dò theo cụm từ vì dòng tóm tắt không gắn nhãn `{màu|chữ}`. Chỉ tô phần chữ còn trơn: không bao giờ đè màu đã có
  * (nhãn tay, tên quái/phép/skill, chỉ số của `sheet-ink.ts`). Nhãn tay `{màu|chữ}` vẫn thắng.
  *
- * Bảng màu chuẩn (chủ game): quái cam (`mon`), lá phép hồng (`spell`), tường thành/vị trí lá nâu cát (`place`),
- * đối thủ đỏ (`foe`), đồng minh xanh lá (`ally`), hành động vàng (`act`, gồm "huỷ", chủ game 21/12), mất mát đỏ (`blood`),
- * lượt/số lần cam (`turn`), mana (`mana`), phép hồng (`spell`), khống chế/bất lợi (`mute`), tấn công/ra đòn/đòn đỏ (`atk`),
+ * Bảng màu chuẩn (chủ game; ĐỒNG BỘ 22/12): tên quái và số lượt/số lần xanh lam (`mon`, `turn`, #3ec6ff), công và sát thương vật lý cam
+ * (`sheet-atk`, `phys`, #ff8a1a), sát thương phép/đòn đánh phép hồng tím (`mag`), tên skill và tên phép hồng (`skname`, `spell`),
+ * tường thành/vị trí lá nâu cát (`place`), đối thủ đỏ (`foe`), đồng minh xanh lá (`ally`), hành động vàng (`act`, gồm "huỷ", chủ game 21/12),
+ * thủ vàng đậm (`def`), mất mát đỏ (`blood`), mana (`mana`), khống chế/bất lợi (`mute`), tấn công/ra đòn/đòn đỏ (`atk`),
  * số sao xanh lá (`star1`, cả bốn mức cùng xanh lá, chủ game 21/12).
  * Chốt 22/12 (cả ba mức): "đòn đánh phép" hồng tím (`mag`); "tiêu diệt" (kẻ chủ động) hành động vàng (`act`), còn "bị tiêu diệt"/"bị hạ"/"chết"/"xuống mộ"
  * là sự kiện mất quái nên đỏ (`blood`); "hiến tế" vàng (`act`) mọi chỗ; "ngăn"/"vô hiệu" tím nhạt (`mute`); "hai bên"/"cả 2 bên"/"người chơi hai bên"
@@ -16,7 +17,7 @@
 import { SPELLS } from "@/lib/catalog";
 import { MONSTER_CHIPS } from "@/lib/card-edits";
 
-type RoleInk = "act" | "place" | "foe" | "ally" | "blood" | "spell" | "mdef" | "env" | "skname" | "turn" | "mana" | "mute" | "atk" | "star1" | "mon" | "hide" | "mag";
+type RoleInk = "act" | "place" | "foe" | "ally" | "blood" | "spell" | "mdef" | "env" | "skname" | "turn" | "mana" | "mute" | "atk" | "star1" | "mon" | "hide" | "mag" | "sheet-atk";
 
 /** Tên lá môi trường: nâu cát khác tông tường thành (chủ game 11/12). */
 const ENV_NAMES = new Set(SPELLS.filter((card) => card.env).map((card) => card.name));
@@ -55,7 +56,7 @@ const ROLE_RULES: Array<{ ink: RoleInk; re: RegExp }> = [
   rule("foe", String.raw`người chơi đối thủ|(?:\d+\s+)?(?:quái\s+thú\s+địch|quái\s+địch|kẻ\s+địch)(?:\s+(?:bất\s+kỳ|đầu\s+tiên|khác|mạnh\s+nhất|yếu\s+nhất|ngẫu\s+nhiên))?|phe địch|đối thủ|đối phương|địch`),
   // Phe mình (xanh lá). "ta" và "bạn" là phe mình (mức 3 tô xanh lá).
   rule("ally", String.raw`(?:\d+\s+)?(?:quái\s+thú\s+đồng\s+minh|đồng\s+minh)(?:\s+(?:bất\s+kỳ|đầu\s+tiên|khác))?|(?:người\s+chơi\s+)?(?:cả\s+)?(?:hai|2)\s+(?:bên|phe)|phe ta|bộ bài của bạn|bạn|ta`),
-  // Quái: loại quái chung cam, quái ẩn mình xám (như mức 3).
+  // Quái: loại quái chung xanh lam (đồng bộ 22/12), quái ẩn mình xám (như mức 3).
   rule("hide", String.raw`(?:quái\s+thú\s+|quái\s+)?ẩn\s+mình`),
   rule("mon", String.raw`(?:\d+\s+)?(?:chiến\s+binh\s+nam\s+châm|chiến\s+binh|nam\s+châm|hiệp\s+sĩ|phù\s+th(?:uỷ|ủy)|long\s+thần|quái\s+thú|quái|chim|rồng)`),
   // Số sao: xanh lá cả bốn mức (chủ game 21/12).
@@ -75,8 +76,10 @@ const ROLE_RULES: Array<{ ink: RoleInk; re: RegExp }> = [
   rule("mana", String.raw`mana`),
   // Khống chế, bất lợi (tím nhạt, như mức 3): "ngăn", "vô hiệu" cũng nằm nhóm này.
   rule("mute", String.raw`tê\s+liệt|ẩm\s+ướt|choáng|lời\s+nguyền|không\s+(?:thể\s+|được\s+)?(?:hành\s+động|tấn\s+công|chặn|che|đánh\s+thường|rút\s+bài)(?:\s+được)?|khống chế|(?:mọi\s+)?(?:trạng thái|hiệu ứng)\s+(?:xấu|bất lợi)|bất lợi|đóng băng|trói chân|giải giới|bịt miệng|khoá hành động|khoá cứng|bị khoá|ngăn(?:\s+chặn)?|vô\s+hiệu(?:\s+hoá)?`),
-  // Số lượt, số lần, thời hạn (cam, như mức 3): "mỗi lượt", "đến hết lượt", "lượt của đối thủ", "mỗi lần", "N lần", "N% chỉ số".
-  rule("turn", String.raw`(?:ở\s+)?lượt\s+(?:của\s+(?:bạn|đối\s+thủ|đối\s+phương|nó|ta)|đối\s+thủ|sau|kế\s+tiếp|kế|này|đó|chung)|(?:đầu|cuối)\s+(?:mỗi\s+)?lượt(?:\s+(?:đấu|của\s+(?:bạn|đối\s+thủ|chủ)))?|(?:đến\s+)?hết\s+lượt(?:\s+(?:này|kế\s+tiếp|kế|của\s+(?:bạn|đối\s+thủ|họ)))?|mỗi\s+(?:\d+\s+)?lượt(?:\s+đấu)?(?:\s+của\s+(?:bạn|đối\s+thủ))?|(?:trong|qua)\s+lượt(?:\s+(?:này|đó|sau))?|mỗi\s+(?:lần|khi)|(?:\d+|một|hai|ba)\s+lần(?:\s+mỗi\s+lượt)?|(?:\d+\s+)?stack|gấp\s+(?:đôi|ba)|(?:\d+%|\d+/\d+|một\s+nửa)\s+(?:mọi\s+)?chỉ\s+số|lượt`),
+  // "N% chỉ số", "1/3 chỉ số", "một nửa chỉ số" (chỉ số chung, gồm công): cam như công (đồng bộ 22/12).
+  rule("sheet-atk", String.raw`(?:\d+%|\d+/\d+|một\s+nửa)\s+(?:mọi\s+)?chỉ\s+số`),
+  // Số lượt, số lần, thời hạn (xanh lam, như mức 3, đồng bộ 22/12): "mỗi lượt", "đến hết lượt", "lượt của đối thủ", "mỗi lần", "N lần".
+  rule("turn", String.raw`(?:ở\s+)?lượt\s+(?:của\s+(?:bạn|đối\s+thủ|đối\s+phương|nó|ta)|đối\s+thủ|sau|kế\s+tiếp|kế|này|đó|chung)|(?:đầu|cuối)\s+(?:mỗi\s+)?lượt(?:\s+(?:đấu|của\s+(?:bạn|đối\s+thủ|chủ)))?|(?:đến\s+)?hết\s+lượt(?:\s+(?:này|kế\s+tiếp|kế|của\s+(?:bạn|đối\s+thủ|họ)))?|mỗi\s+(?:\d+\s+)?lượt(?:\s+đấu)?(?:\s+của\s+(?:bạn|đối\s+thủ))?|(?:trong|qua)\s+lượt(?:\s+(?:này|đó|sau))?|mỗi\s+(?:lần|khi)|(?:\d+|một|hai|ba)\s+lần(?:\s+mỗi\s+lượt)?|(?:\d+\s+)?stack|gấp\s+(?:đôi|ba)|lượt`),
   // "Sát thương" đứng trơn (không kèm số, không phải phép/vật lý/chuẩn/kỹ năng) là hành động (vàng).
   { ink: "act", re: /(?<![\p{L}\d])sát thương(?!\s+(?:phép|vật lý|chuẩn|kỹ năng))(?![\p{L}])/iu },
   // Hành động của người chơi và quái (vàng). "huỷ" vàng (chủ game 21/12).

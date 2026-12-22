@@ -234,7 +234,7 @@ function headOf(line: LogLine, viewer: Side): string {
   return head;
 }
 
-/** Chữ chi tiết khi bấm một dòng: in màu như bảng thông báo (tên quái cam, phép hồng, kỹ năng xanh), dòng đầu là
+/** Chữ chi tiết khi bấm một dòng: in màu như bảng thông báo (tên quái xanh lam, phép và kỹ năng hồng, sát thương phép hồng tím, sát thương vật lý cam), dòng đầu là
  *  việc, mỗi kết quả một dòng ngắn. */
 function Say({ line, viewer }: { line: LogLine; viewer: Side }) {
   return (
