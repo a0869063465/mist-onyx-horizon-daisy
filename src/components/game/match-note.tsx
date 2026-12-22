@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Duel } from "@/lib/duel";
-import { addMatchNote, copyMatchReport } from "@/lib/match-report";
+import { addMatchNote, copyMatchReport, type MatchNoteKind } from "@/lib/match-report";
 
 const HOLD_MS = 700;
 const NEAR_PX = 56;
@@ -51,6 +51,7 @@ function whereOf(el: Element, x: number, y: number): string {
 export function MatchNoteLayer({ duel }: { duel: Duel }) {
   const [ask, setAsk] = useState<{ where: string } | null>(null);
   const [text, setText] = useState("");
+  const [kind, setKind] = useState<MatchNoteKind>("bug");
   const duelRef = useRef(duel);
   duelRef.current = duel;
   useEffect(() => {
@@ -65,6 +66,7 @@ export function MatchNoteLayer({ duel }: { duel: Duel }) {
       const where = whereOf(el, event.clientX, event.clientY);
       timer = window.setTimeout(() => {
         setText("");
+        setKind("bug");
         setAsk({ where });
       }, HOLD_MS);
     };
@@ -87,13 +89,23 @@ export function MatchNoteLayer({ duel }: { duel: Duel }) {
   return (
     <div className="overlay" data-match-note style={{ zIndex: 9999 }} onPointerDown={(event) => event.stopPropagation()}>
       <div className="sheet">
-        <h2>Ghi chú lỗi ({ask.where})</h2>
+        <h2>
+          {kind === "teach" ? "Ghi chú dạy" : "Ghi chú lỗi"} ({ask.where})
+        </h2>
+        <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
+          <button type="button" className={`act press${kind === "bug" ? "" : " alt"}`} aria-pressed={kind === "bug"} onClick={() => setKind("bug")}>
+            Lỗi
+          </button>
+          <button type="button" className={`act press${kind === "teach" ? "" : " alt"}`} aria-pressed={kind === "teach"} onClick={() => setKind("teach")}>
+            Dạy
+          </button>
+        </div>
         <textarea autoFocus value={text} onChange={(event) => setText(event.target.value)} rows={4} style={{ width: "100%" }} />
         <button
           type="button"
           className="act press"
           onClick={() => {
-            if (text.trim()) addMatchNote(duelRef.current, ask.where, text.trim());
+            if (text.trim()) addMatchNote(duelRef.current, ask.where, text.trim(), kind);
             setAsk(null);
           }}
         >
@@ -107,25 +119,22 @@ export function MatchNoteLayer({ duel }: { duel: Duel }) {
   );
 }
 
-/** Hết trận: tự chép báo cáo; bị chặn thì hiện icon, bấm để chép (chủ game 19/12). */
+/** Hết trận (chủ game 22/12): nút "Sao chép JSON" chép bản ghi ván + ghi chú Lỗi/Dạy để dán cho Claude. */
 export function EndCopyIcon({ duel }: { duel: Duel }) {
   const [state, setState] = useState<boolean | null>(null);
-  const tried = useRef<string | null>(null);
-  useEffect(() => {
-    if (tried.current === (duel.mid ?? "")) return;
-    tried.current = duel.mid ?? "";
-    setState(null);
-    void copyMatchReport(duel).then(setState);
-  }, [duel]);
+  useEffect(() => setState(null), [duel.mid]);
   return (
     <button
       type="button"
-      className="press"
-      aria-label="Sao chép lịch sử trận"
-      onClick={() => void copyMatchReport(duel).then(setState)}
-      style={{ position: "fixed", top: 8, right: 8, zIndex: 9998, width: 40, height: 40, borderRadius: 20, fontSize: 20 }}
+      className="act press"
+      aria-label="Sao chép JSON"
+      onClick={() => void copyMatchReport(duel).then((ok) => {
+        setState(ok);
+        window.setTimeout(() => setState(null), 2400);
+      })}
+      style={{ position: "fixed", top: 8, right: 8, zIndex: 9998, padding: "6px 12px" }}
     >
-      {state === true ? "✓" : state === false ? "!" : "⧉"}
+      {state === true ? "Đã sao chép" : state === false ? "Không sao chép được" : "Sao chép JSON"}
     </button>
   );
 }

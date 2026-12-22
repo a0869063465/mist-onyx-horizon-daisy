@@ -5,15 +5,29 @@ import type { Duel } from "./duel";
  * chạy, không gửi đi đâu. Bỏ phần "mắt nhìn" (`look`) của từng sự kiện cho nhẹ: tra lỗi không cần các nước khác.
  */
 /** Ghi chú giữ-lá (chủ game 19/12): chủ game giữ vào lá/ô, điền lỗi, bấm OK thì nằm đây, nhập vào báo cáo, xoá khi sang trận mới. */
-export type MatchNote = { at: string; where: string; text: string; turn: number; step: string; clock: number | null };
+export type MatchNoteKind = "bug" | "teach";
+export type MatchNote = { kind: MatchNoteKind; at: string; where: string; text: string; turn: number; step: string; clock: number | null; events: number; board: unknown };
 let notes: MatchNote[] = [];
 let notesMid: string | null = null;
-export function addMatchNote(duel: Duel, where: string, text: string) {
+/** Thế cờ tối thiểu lúc ghi (chủ game 22/12): máu, mana, sao, tay, kho, sân từng bên. */
+function boardOf(duel: Duel) {
+  return duel.players.map((player, side) => ({
+    side,
+    hp: player.hp,
+    orb: player.orb,
+    flask: player.flask,
+    stars: player.stars,
+    hand: player.hand,
+    reserve: player.reserve.map((held) => held.id),
+    field: player.field.map((mon) => (mon ? { id: mon.cardId, atk: mon.atk, def: mon.def, mdef: mon.mdef, hp: mon.hp } : null)),
+  }));
+}
+export function addMatchNote(duel: Duel, where: string, text: string, kind: MatchNoteKind = "bug") {
   if (notesMid !== (duel.mid ?? "")) {
     notes = [];
     notesMid = duel.mid ?? "";
   }
-  notes.push({ at: new Date().toISOString(), where, text, turn: duel.turn, step: duel.step, clock: duel.clock ?? null });
+  notes.push({ kind, at: new Date().toISOString(), where, text, turn: duel.turn, step: duel.step, clock: duel.clock ?? null, events: duel.events?.length ?? 0, board: boardOf(duel) });
 }
 export function matchNoteCount(duel: Duel): number {
   return notesMid === (duel.mid ?? "") ? notes.length : 0;
@@ -37,16 +51,7 @@ function waiting(duel: Duel): string[] {
 }
 
 export function matchReport(duel: Duel): string {
-  const sides = duel.players.map((player, side) => ({
-    side,
-    hp: player.hp,
-    orb: player.orb,
-    flask: player.flask,
-    stars: player.stars,
-    hand: player.hand,
-    reserve: player.reserve.map((held) => held.id),
-    field: player.field.map((mon) => (mon ? { id: mon.cardId, atk: mon.atk, def: mon.def, mdef: mon.mdef, hp: mon.hp } : null)),
-  }));
+  const sides = boardOf(duel);
   const events = (duel.events ?? []).map((row) => {
     const { look: _look, ...rest } = row;
     return rest;
@@ -62,7 +67,19 @@ export function matchReport(duel: Duel): string {
     ua: typeof navigator === "undefined" ? "" : navigator.userAgent,
     at: new Date().toISOString(),
   };
-  return JSON.stringify({ head, notes: notesMid === (duel.mid ?? "") ? notes : [], now: sides, log: duel.log, events });
+  const mine = notesMid === (duel.mid ?? "") ? notes : [];
+  const huongDan =
+    "Đây là bản ghi một ván Clash of the Beasts do chủ game gửi. ghiChuDay: chủ game DẠY cách chơi, mỗi ghi chú giải thích vì sao đánh như vậy ở lượt (turn) / bước (step) đó, kèm thế cờ (board); hãy học theo cách nghĩ đó, chỗ nào không rõ thì hỏi lại chủ game. ghiChuLoi: lỗi game chủ game gặp, tách riêng để sửa, không dùng để học cách chơi. events và log là diễn biến từng nước, now là thế cờ cuối ván.";
+  return JSON.stringify({
+    huongDan,
+    head,
+    ghiChuDay: mine.filter((note) => note.kind === "teach"),
+    ghiChuLoi: mine.filter((note) => note.kind !== "teach"),
+    ghiChu: mine,
+    now: sides,
+    log: duel.log,
+    events,
+  });
 }
 
 export async function copyMatchReport(duel: Duel): Promise<boolean> {
