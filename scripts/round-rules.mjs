@@ -2,11 +2,12 @@
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
+import { bamOk } from "./bam-ok.mjs";
 
 const require = createRequire(`${process.cwd()}/package.json`);
 const { createServer } = await import(pathToFileURL(require.resolve("vite")).href);
 const server = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "error" });
-const D0 = await server.ssrLoadModule("/src/lib/duel.ts");
+const D0 = bamOk(await server.ssrLoadModule("/src/lib/duel.ts"));
 // Giải phóng ma lực lúc bấm chuyển lượt (chủ game 10/12) không phải đề tài của bài này: tự trả lời Không rồi chuyển lượt.
 const D = { ...D0, endTurn: (s) => { let n = D0.endTurn(s); for (let i = 0; i < 4 && n.gemEnd && n.gemCap === n.turn; i += 1) n = D0.endTurn(D0.answerGemCap(n, false)); return n; } };
 const C = await server.ssrLoadModule("/src/lib/catalog.ts");

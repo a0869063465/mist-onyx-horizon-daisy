@@ -1,4 +1,4 @@
-import { castName, confirmStage, lurking, passResponse, pickCounter, pullReel, pullWheel, settleReel, settleWheel, visibleStats, watchSwords, withLuck, withSeed, type Duel, type FieldMon, type LuckKind, type LuckRoll, type Side } from "@/lib/duel";
+import { castName, confirmStage, lurking, passResponse, pickCounter, pullReel, pullWheel, releaseFast, settleReel, settleWheel, visibleStats, watchSwords, withLuck, withSeed, type Duel, type FieldMon, type LuckKind, type LuckRoll, type Side } from "@/lib/duel";
 import { isStill, monsterCard, spellCard } from "@/lib/catalog";
 import { SEA_KINDS } from "@/lib/env-kinds";
 
@@ -15,9 +15,10 @@ export function settle(state: Duel): Duel {
   for (let i = 0; i < 24; i += 1) {
     if (s.winner !== null) return s;
     let next = s;
-    if (s.counterAsk) next = pickCounter(s, "phys");
+    if (s.fast) next = releaseFast(s);
+    else if (s.counterAsk) next = pickCounter(s, "phys");
     else if (s.step === "respond" && s.hold && !s.hold.stage) next = passResponse(s);
-    if (next === s || (next.step === s.step && next.pending === s.pending && next.hold?.priority === s.hold?.priority && next.counterAsk === s.counterAsk)) return next;
+    if (next === s || (next.step === s.step && next.pending === s.pending && next.hold?.priority === s.hold?.priority && next.counterAsk === s.counterAsk && next.fast === s.fast)) return next;
     s = next;
   }
   return s;
@@ -257,6 +258,8 @@ function foreStep(state: Duel, seed: number): Duel {
     // Vòng quay thời gian (Phù thuỷ thời gian) và Cò quay chờ trang trận quay: xem trước quay luôn trong bước này.
     if (state.wheel) return settleWheel(pullWheel(state));
     if (state.reel) return settleReel(state.reel.phase === "wait" ? pullReel(state) : state);
+    // Hiệu ứng siêu tốc đang chờ OK (chủ game 22/12): chạy nó.
+    if (state.fast) return releaseFast(state);
     if (state.counterAsk) return pickCounter(state, "phys");
     if (state.step === "respond" && state.hold && !state.hold.stage) return passResponse({ ...state, hold: { ...state.hold, seed } });
     return state;
@@ -266,7 +269,7 @@ function foreStep(state: Duel, seed: number): Duel {
 function stuck(s: Duel, next: Duel): boolean {
   if (next === s) return true;
   if (next.wheel !== s.wheel || next.reel !== s.reel || next.log.length !== s.log.length) return false;
-  return next.step === s.step && next.pending === s.pending && next.hold?.priority === s.hold?.priority && next.counterAsk === s.counterAsk;
+  return next.step === s.step && next.pending === s.pending && next.hold?.priority === s.hold?.priority && next.counterAsk === s.counterAsk && next.fast === s.fast;
 }
 
 const freshSeed = () => Math.floor(Math.random() * 2147483646) + 1;
@@ -404,9 +407,12 @@ type LuckForce = (kind: LuckKind, uid: string) => boolean | undefined;
 function runOut(state: Duel, seed: number, force: LuckForce | null = null): ForeEnd {
   const { value: { value, swords, strikes }, rolls } = withLuck(force, () => watchSwords(() => {
     let s = state.hold?.stage ? confirmStage(state, seed) : state;
+    const fast = Boolean(state.fast);
     for (let i = 0; i < FORE_STEPS && s.winner === null; i += 1) {
-      // Chủ game 21/12: dừng trước Trả đòn, kết quả của quái Trả đòn quá xa, chỉ hiện sau khi đòn đánh kết thúc.
-      if (s.counterAsk) break;
+      // Hiệu ứng siêu tốc đang chờ OK (chủ game 22/12): chỉ báo trước kết quả của chính nó (kể cả vòng quay do nó mở ra).
+      if (fast) {
+        if (i > 0 && !s.wheel && !s.reel) break;
+      } else if (s.counterAsk || s.fast) break; // Chủ game 21/12: dừng trước Trả đòn, kết quả của quái Trả đòn quá xa, chỉ hiện sau khi đòn đánh kết thúc.
       const next = foreStep(s, ((seed * 7919 + i * 104729) % 2147483646) + 1);
       if (stuck(s, next)) break;
       s = next;
@@ -491,6 +497,7 @@ function blank(item: Forecast, why: "sure" | "hidden"): Forecast {
 /** Hàng chờ đang có hành động chờ giải quyết mà `viewer` được thấy (hành động còn chờ xác nhận của đối thủ thì chưa thấy). */
 function queueShown(state: Duel, viewer: Side): boolean {
   if (state.winner !== null) return false;
+  if (state.fast) return true;
   if (state.step === "respond" && state.hold && state.pending) return !state.hold.stage || state.turn === viewer;
   return Boolean(state.counterAsk || state.wheel || state.reel);
 }
@@ -557,6 +564,7 @@ export type QueueFates = {
 function strikerSide(state: Duel): Side {
   const owner = (uid: string | undefined) => (uid ? sideOfUid(state, uid) : null) ?? state.turn;
   const pending = state.pending;
+  if (state.fast) return state.fast.side;
   if (state.wheel) return owner(state.wheel.uid);
   if (state.reel) return owner(state.reel.uid);
   // Trả đòn đang chờ (kể cả cướp lượt trước khi đòn kia nổ): bên trả đòn là bên ra đòn.

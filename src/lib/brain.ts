@@ -5,6 +5,8 @@ import {
   aiStep,
   setRescueTaste,
   setMachineLook,
+  setFastOff,
+  releaseFast,
   assignBlock,
   assignCover,
   attackFace,
@@ -389,6 +391,7 @@ function moved(prev: Duel, next: Duel): boolean {
     next.gemCap !== prev.gemCap ||
     next.gemWarn !== prev.gemWarn ||
     next.preyAsk !== prev.preyAsk ||
+    next.fast !== prev.fast ||
     next.birdAsk !== prev.birdAsk ||
     next.rhinoAsk !== prev.rhinoAsk ||
     next.wileAsk !== prev.wileAsk ||
@@ -562,6 +565,10 @@ export function quiet(state: Duel, budget = 2): Duel {
   let s = state;
   for (let i = 0; i < 60; i += 1) {
     if (s.winner !== null) return s;
+    if (s.fast) {
+      s = releaseFast(s);
+      continue;
+    }
     if (s.reel) {
       const next = s.reel.phase === "wait" ? pullReel(s) : settleReel(s);
       if (!moved(s, next) && next.reel === s.reel) return s;
@@ -1215,15 +1222,19 @@ function pickAsk(state: Duel): Act | null {
 export function brainChoose(state: Duel, budgetMs = BUDGET_MS): Act | null {
   // Máy thử nước thì không chụp nước của máy (chỉ nước thật, chạy ở `runAct` sau đó, mới chụp).
   const was = setMachineLook(false);
+  // Thử nước thì hiệu ứng siêu tốc nổ ngay, để máy thấy kết quả; nước thật chạy ở `runAct` mới nằm chờ OK.
+  const wasFast = setFastOff(true);
   try {
     return chooseCore(state, budgetMs);
   } finally {
     setMachineLook(was);
+    setFastOff(wasFast);
   }
 }
 
 function chooseCore(state: Duel, budgetMs: number): Act | null {
-  if (state.mode !== "ai" || state.winner !== null || state.reel || state.wheel) return null;
+  // Hiệu ứng siêu tốc đang chờ người chơi bấm OK (`fast`): máy đợi.
+  if (state.mode !== "ai" || state.winner !== null || state.reel || state.wheel || state.fast) return null;
   const picked = pickAsk(state);
   if (picked) return picked;
   if (aiAnswerAsk(state)) return ["ask"];

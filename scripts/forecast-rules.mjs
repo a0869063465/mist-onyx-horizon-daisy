@@ -85,8 +85,8 @@ test("Rút kiếm (Kiếm sĩ diệt rồng): công trong đòn +4, hồi 3 máu
   assert.ok(me, [...f.keys()].join());
   assert.equal(me.atkBlowDelta, 4);
   assert.equal(me.atkBlow, 6);
-  // 5 + 3 hồi - 1 (Khổng lồ 1 mắt Đập phá +1 công rồi trả đòn).
-  assert.equal(me.hpAfter, 7);
+  // 5 + 3 hồi; lúc đòn đang chờ thì không tính đánh trả (chủ game 21/12), Trả đòn báo trước ở nhịp chờ riêng của nó.
+  assert.equal(me.hpAfter, 8);
   assert.equal(me.atkAfter, 2);
   const foe = f.get(uid(s, 1, 0));
   assert.equal(foe.hpAfter, 24, "đòn 6 công");
@@ -291,12 +291,15 @@ const riposte = (id, atk, stats = {}, back = "khong-lo-mot-mat") => {
   return { ...s, turn: 1, counterAsk: { uid: uid(s, 1, 0), from: uid(s, 0, 0) } };
 };
 
+/** Siêu tốc hiện ở hàng chờ (chủ game 22/12): Trả đòn chờ OK rồi mới chạy. */
+const ok = (s) => (s.fast ? D.releaseFast(s) : s);
+
 test("Trả đòn vẫn né được: Thỏ đen tinh nghịch, Chiến binh kỳ nhông, Chiến binh cưỡi rồng (đòn từ 5)", () => {
   for (const [id, atk, low, high] of [[RABBIT, 2, 0.28, 0.85], [LIZARD, 5, 0.5, 0.8], ["chien-binh-cuoi-rong", 5, 0.5, 0.8]]) {
     const s = riposte(id, atk);
     let dodged = 0;
     for (let i = 1; i <= 300; i += 1) {
-      const next = D.withSeed(i, () => D.pickCounter(s, "phys"));
+      const next = D.withSeed(i, () => ok(D.pickCounter(s, "phys")));
       const mon = next.players[0].field[0];
       if (mon.hp === 20) {
         dodged += 1;
@@ -310,19 +313,20 @@ test("Trả đòn vẫn né được: Thỏ đen tinh nghịch, Chiến binh k�
   }
   // Đòn dưới 5 thì hai con Linh hoạt không né; bị Giải giới thì không né.
   for (const s of [riposte(LIZARD, 4), riposte("chien-binh-cuoi-rong", 4), riposte(LIZARD, 6, { disarm: 2 }), riposte(RABBIT, 6, { disarm: 2 })]) {
-    for (let i = 1; i <= 60; i += 1) assert.ok(D.withSeed(i, () => D.pickCounter(s, "phys")).players[0].field[0].hp < 20);
+    for (let i = 1; i <= 60; i += 1) assert.ok(D.withSeed(i, () => ok(D.pickCounter(s, "phys"))).players[0].field[0].hp < 20);
   }
 });
 
 test("Trả đòn bằng skill: Chiến binh kỳ nhông né skill từ 5 sát thương", () => {
   const s = riposte(LIZARD, 1, {}, "phu-thuy-ti-hon");
   let dodged = 0;
-  for (let i = 1; i <= 100; i += 1) if (D.withSeed(i, () => D.useSkill(s, uid(s, 1, 0), uid(s, 0, 0), 0)).players[0].field[0].hp === 20) dodged += 1;
+  for (let i = 1; i <= 100; i += 1) if (D.withSeed(i, () => ok(D.useSkill(s, uid(s, 1, 0), uid(s, 0, 0), 0))).players[0].field[0].hp === 20) dodged += 1;
   assert.ok(dodged > 45 && dodged < 85, `${dodged}/100`);
 });
 
 test("Trả đòn xoay được kết cục: bên trả đòn là bên ra đòn", () => {
-  const s = riposte(LIZARD, 6);
+  const s = D.pickCounter(riposte(LIZARD, 6), "phys");
+  assert.equal(s.fast?.kind, "counter");
   const liz = uid(s, 0, 0);
   const f = P.queueFates(s, 1);
   assert.ok(f.luck, "xoay được");
@@ -331,15 +335,17 @@ test("Trả đòn xoay được kết cục: bên trả đòn là bên ra đòn"
   assert.equal(f.luck.good.map.get(liz).hpAfter, 14);
   assert.deepEqual(f.luck.bad.dodged, [liz]);
   assert.ok(!f.luck.bad.map.has(liz));
-  assert.equal(P.queueFates(riposte(LIZARD, 4), 1).luck, null);
+  assert.equal(P.queueFates(D.pickCounter(riposte(LIZARD, 4), "phys"), 1).luck, null);
 });
 
-test("Máy chọn Trả đòn không biết trước kết quả né: vẫn có lúc bị né và vẫn mất 1 mana", () => {
+test("Máy chọn Trả đòn không biết trước kết quả né: vẫn có lúc bị né và vẫn mất 1 mana; lượt người chơi thì người bấm OK", () => {
   const base = board({ 0: [RABBIT, { atk: 1, def: 0, mdef: 0, hp: 20, maxHp: 20 }] }, { 0: ["khong-lo-mot-mat", tough({ atk: 6 })] }, { mode: "ai" });
   let dodged = 0;
   let hurt = 0;
   for (let i = 1; i <= 80; i += 1) {
-    const next = D.withSeed(i, () => D.passResponse(D.confirmStage(hit(base, 0, 0), i)));
+    const wait = D.withSeed(i, () => D.passResponse(D.confirmStage(hit(base, 0, 0), i)));
+    if (wait.fast) assert.equal(wait.fast.by, 0);
+    const next = D.withSeed(i, () => ok(wait));
     if (next.step === "respond" || next.players[1].orb === 5) continue;
     if (next.players[0].field[0].hp === 20) dodged += 1;
     else hurt += 1;
@@ -357,17 +363,72 @@ test("Vòng quay đã dừng: kết quả đã biết, không ép ngược", () 
   }
 });
 
-test("Nhiều nguồn (Thỏ đánh Kỳ nhông rồi bị Trả đòn): thuận lợi = Kỳ nhông trúng, Thỏ né Trả đòn; bất lợi ngược lại", () => {
+test("Thỏ đánh Kỳ nhông rồi bị Trả đòn: hàng chờ đòn chỉ kể Kỳ nhông né; Trả đòn vào hàng chờ mới kể Thỏ né", () => {
   const s = board({ 0: [RABBIT, { atk: 6, hp: 2, maxHp: 2 }] }, { 0: [LIZARD, { atk: 5, def: 0, mdef: 0, hp: 20, maxHp: 20 }] });
   const rab = uid(s, 0, 0);
   const liz = uid(s, 1, 0);
-  const f = P.queueFates(hit(s, 0, 0), 0);
-  assert.deepEqual(f.luck.sources.map((item) => item.uid).sort(), [rab, liz].sort());
+  const q = hit(s, 0, 0);
+  const f = P.queueFates(q, 0);
+  assert.deepEqual(f.luck.sources.map((item) => item.uid), [liz]);
   assert.equal(f.luck.good.map.get(liz).hpAfter, 14);
-  assert.deepEqual(f.luck.good.dodged, [rab]);
-  assert.ok(!f.luck.good.map.get(rab)?.dies);
   assert.deepEqual(f.luck.bad.dodged, [liz]);
-  assert.equal(f.luck.bad.map.get(rab).dies, true);
+  for (const map of [f.now, f.luck.good.map, f.luck.bad.map]) assert.ok(!map.get(rab)?.dies && (map.get(rab)?.hpAfter ?? 2) === 2, "chưa hiện kết quả Trả đòn");
+  const asked = D.passResponse(D.confirmStage(q, 3));
+  assert.equal(asked.counterAsk?.uid, liz, asked.live);
+  const wait = D.pickCounter(asked, "phys");
+  // Xem từ phía nào cũng thấy; "thuận lợi" là của bên trả đòn.
+  for (const viewer of [0, 1]) {
+    const g = P.queueFates(wait, viewer);
+    assert.equal(g.luck.side, 1);
+    assert.deepEqual(g.luck.sources.map((item) => item.uid), [rab]);
+    assert.equal(g.luck.good.map.get(rab).dies, true);
+    assert.deepEqual(g.luck.bad.dodged, [rab]);
+    assert.ok(!g.luck.bad.map.has(rab));
+  }
+});
+
+test("Trả đòn chờ OK: báo trước đúng kết quả sau khi bấm OK, chỉ của Trả đòn đó", () => {
+  let s = board({ 0: ["khong-lo-mot-mat", tough({ atk: 0 })] }, { 0: ["khong-lo-mot-mat", tough({ atk: 4 })], 1: ["khong-lo-mot-mat", tough({ atk: 7 })] });
+  const [me, one, two] = [uid(s, 0, 0), uid(s, 1, 0), uid(s, 1, 1)];
+  s = { ...s, turn: 1, counterAsk: { uid: one, from: me }, counterQueue: { from: me, uids: [two] } };
+  const wait = D.pickCounter(s, "phys");
+  const f = P.queueForecast(wait, 0);
+  assert.equal(f.get(me).hpAfter, 26, "chưa cộng con thứ hai");
+  assert.equal(D.releaseFast(wait).players[0].field[0].hp, 26);
+  const foe = P.queueForecast(wait, 1);
+  assert.equal(foe.get(me).hpAfter, 26);
+});
+
+test("Rình rập, Vó ngựa siêu tốc, Đòn cuối cùng chờ OK: báo trước kết quả của chính nó", () => {
+  // Rình rập: 4 sát thương vào quái ít máu nhất.
+  const imp = board({ 0: ["tieu-quy-tinh-nghich"] }, { 0: ["khong-lo-mot-mat", tough({ hp: 9, maxHp: 9 })] }, { turn: 1, round: 1 });
+  const real = Math.random;
+  Math.random = () => 0;
+  let lurk;
+  try {
+    lurk = D.draw({ ...imp, players: imp.players.map((p) => ({ ...p, draws: 0 })) });
+  } finally {
+    Math.random = real;
+  }
+  assert.equal(lurk.fast?.kind, "imp", lurk.live);
+  assert.equal(P.queueForecast(lurk, 1).get(uid(imp, 1, 0)).hpAfter, 5);
+  assert.equal(D.releaseFast(lurk).players[1].field[0].hp, 5);
+  // Vó ngựa huỷ diệt bản siêu tốc.
+  let hoof = board({ 0: ["ky-si-bong-toi", { atk: 3, hp: 7, maxHp: 7 }] }, { 0: ["khong-lo-mot-mat", tough({ hp: 9, maxHp: 9 })] });
+  hoof = { ...hoof, players: hoof.players.map((p, i) => ({ ...p, hoofClock: hoof.clock ?? 1, ...(i === 0 ? { hand: ["vo-ngua-huy-diet"], tolls: [false] } : {}) })) };
+  const ride = D.castSpell(hoof, 0, uid(hoof, 1, 0));
+  assert.equal(ride.fast?.kind, "hoof", ride.live);
+  const f = P.queueForecast(ride, 0);
+  const after = D.releaseFast(ride);
+  assert.equal(f.get(uid(hoof, 1, 0)).hpAfter, after.players[1].field[0].hp);
+  assert.ok(after.players[1].field[0].hp < 9);
+  // Đòn cuối cùng: 3 sát thương chuẩn.
+  let rite = board({ 0: ["khong-lo-mot-mat", { atk: 5, def: 4, mdef: 4, hp: 10, maxHp: 10 }] }, { 0: ["may-chem", { atk: 3, def: 0, hp: 2, maxHp: 2 }] });
+  rite = { ...rite, players: rite.players.map((p, i) => (i === 1 ? { ...p, hand: [D.RITE_CARD], tolls: [] } : p)) };
+  const cast = D.castSpell(D.passResponse(D.attackMonster(rite, uid(rite, 0, 0), uid(rite, 1, 0))), 0, null);
+  const last = D.pickCounter(cast, "phys");
+  assert.equal(last.fast?.kind, "rite", last.live);
+  assert.equal(P.queueForecast(last, 0).get(uid(rite, 0, 0)).hpAfter, 7);
 });
 
 test("Nhiều nguồn (Thỏ đánh Kỳ nhông 0 công): Thỏ cũng gieo né nhưng không có gì để né, chỉ kể Kỳ nhông", () => {

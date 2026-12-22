@@ -1529,6 +1529,7 @@ export const PENDING_NOTES: string[] = [
   "Dòng chảy thời gian của Phù thuỷ thời gian: vòng quay trượt thì Phù thuỷ thời gian tự huỷ và người chơi dùng nó mất 12 máu.",
   "Thỏ đen tinh nghịch, Chiến binh kỳ nhông và Chiến binh cưỡi rồng giờ né được cả Trả đòn, xác suất như khi bị đánh thường.",
   "Cổng dung hợp: mỗi loại quái dung hợp chỉ cho rút bài 1 lần khi triệu hồi và 1 lần khi xuống mộ trong cả trận.",
+  "Trả đòn, Đòn cuối cùng, Vó ngựa huỷ diệt siêu tốc và Rình rập của Tiểu quỷ tinh nghịch giờ hiện ở hàng chờ. Người đang đến lượt bấm OK thì hiệu ứng mới chạy, không ai phản ứng thêm được.",
 ];
 
 function remarkOf(notes: string[]) {
