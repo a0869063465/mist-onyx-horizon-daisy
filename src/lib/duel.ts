@@ -375,7 +375,7 @@ export type FieldMon = {
    *  không buff, không skill, không keyword. `keep` = phần bị cất (trả lại khi hết), `cut` = máu bị cắt khi về máu gốc. */
   /** Giải giới (vô hiệu hoá) tới hết vòng. `launch`: đòn/skill quái đã phóng trước lúc bị giải giới vẫn nổ đủ loại
    *  (sừng, keyword, skill) nhưng bằng chỉ số hiện tại; hết hành động đó thì `launch` mất (chủ game 22/11). */
-  disarm?: { keep: Partial<FieldMon>; cut: number; launch?: { keys: KeywordId[] } };
+  disarm?: { keep: Partial<FieldMon>; cut: number; launch?: { keys: KeywordId[] }; /** Số lượt chung còn lại; không ghi là 1 (hết lượt này). */ left?: number; /** Vĩnh viễn: hết lượt không trả lại. */ ever?: true };
   /** Bất khả xâm phạm (Trái tim của thiên sứ, chủ game 29/11): tới hết chuỗi đang mở, mọi đòn vẫn xảy ra nhưng quái
    *  không chịu gì; `snap` = chỉ số và trạng thái lúc nhận, trả lại sau mỗi việc. Giải giới vẫn vào (`disarm` = đã bị
    *  giải giới lúc nhận). */
@@ -397,7 +397,7 @@ export type PileKind = "monster" | "spell";
 export type RiteDead = { uid: string; slot: Slot; mon: FieldMon; killer: string };
 
 /** `fade`: Tan rã (chủ game 29/11), hết lượt chung chưa triệu hồi thì bị bỏ như bỏ bài. `phoenix`: rút từ Dấu ấn phượng hoàng. */
-export type PileMon = { id: string; hp: number; maxHp: number; saved?: Omit<FieldMon, "uid">; /** Lượt chung (clock) lá nam châm vừa chịu từ lực lên tay (chủ game 16/12): làm mới bài trên tay bỏ qua nó trong lượt đó. */ jolt?: number; toll?: boolean; freeAt?: number; fake?: boolean; fade?: boolean; phoenix?: boolean; pactCut?: number; pactSigned?: boolean; /** Về tay lúc đang bị Giải giới (chủ game 22/12: về tay không thoát bất lợi): ra sân lại trong cùng lượt chung thì vẫn bị giải giới. */ numbed?: boolean };
+export type PileMon = { id: string; hp: number; maxHp: number; saved?: Omit<FieldMon, "uid">; /** Lượt chung (clock) lá nam châm vừa chịu từ lực lên tay (chủ game 16/12): làm mới bài trên tay bỏ qua nó trong lượt đó. */ jolt?: number; toll?: boolean; freeAt?: number; fake?: boolean; fade?: boolean; phoenix?: boolean; pactCut?: number; pactSigned?: boolean; /** Đang bị Giải giới lúc về tay (chủ game 22/12): số lượt chung còn lại, trên tay vẫn đếm như trên sân; "ever" = vĩnh viễn, về tay bao nhiêu lần vẫn còn. */ numbed?: number | "ever"; /** Quái được Hồi sinh quái thú gọi lên rồi về tay (chủ game 22/12): số lượt chung còn lại, trên tay vẫn đếm; hết thì vào mộ (`reviveTick`). */ revive?: number };
 
 export type GearWorn = { id: string; again?: boolean; atk: number; def: number; mdef: number; hp: number };
 
@@ -907,9 +907,11 @@ function asPile(id: string, hp?: number, maxHp?: number, fake = false): PileMon 
 
 function pileFromField(field: FieldMon): PileMon {
   const mon = rearmMon(field);
-  if (clockForm(mon.cardId)) return asPile(CLOCK, undefined, undefined, Boolean(mon.fake));
+  // Giải giới và hạn Hồi sinh theo lá về tay (chủ game 22/12), đồng hồ và Chị em Harpie cũng vậy.
+  const terms: Pick<PileMon, "numbed" | "revive"> = { ...(field.disarm && !field.reft ? { numbed: disarmTerm(field) } : {}), ...(field.revive ? { revive: field.revive } : {}) };
+  if (clockForm(mon.cardId)) return { ...asPile(CLOCK, undefined, undefined, Boolean(mon.fake)), ...terms };
   // Chị em Harpie (chủ game 27/11): thu 1 lá về là thu về dạng lá Chị em Harpie, giữ chỉ số và trạng thái chung.
-  if (isSister(mon.cardId)) return pileFromField({ ...mon, cardId: SISTERS_CARD, dim: false, used: false });
+  if (isSister(mon.cardId)) return { ...pileFromField({ ...mon, cardId: SISTERS_CARD, dim: false, used: false }), ...terms };
   // Chiến binh nam châm (chủ game 14/12): rời sân thì mất stack Điện lưu.
   const { uid: _uid, lurk: _lurk, dock: _dock, dockBuff: _dockBuff, fuseRest: _fuseRest, capped: _capped, flux: _flux, surge: _surge, brace: _brace, braceSkill: _braceSkill, valk: _valk, valkBrace: _valkBrace, parted: _parted, reft: _reft, ...kept0 } = mon;
   // Lắp ghép (chủ game 01/12): Long thần hoàn rời sân thì phần Robot mini cộng mất.
@@ -929,7 +931,7 @@ function pileFromField(field: FieldMon): PileMon {
   const saved = saved0.revive ? { ...saved0, revive: undefined } : saved0;
   const cap = saved.maxHp || saved.hp;
   const pactBits = saved.cardId === DEMON ? { ...(saved.pactCut ? { pactCut: saved.pactCut } : {}), ...(saved.pactSigned ? { pactSigned: true } : {}) } : {};
-  return { id: saved.cardId, maxHp: cap, hp: Math.max(0, Math.min(cap, saved.hp)), saved, ...(field.disarm && !field.reft ? { numbed: true } : {}), ...(saved.fake ? { fake: true } : {}), ...pactBits };
+  return { id: saved.cardId, maxHp: cap, hp: Math.max(0, Math.min(cap, saved.hp)), saved, ...terms, ...(saved.fake ? { fake: true } : {}), ...pactBits };
 }
 
 /** Quái đang ngửa trên sân: không úp Ẩn mình (`lurk`), không nằm trong Mũ ảo thuật (`capped`). */
@@ -3060,7 +3062,14 @@ function makeHat(seq: number, side: Side, n: number): FieldMon {
   };
 }
 
+/** Quái ra sân từ lá `held`: hạn Hồi sinh và Giải giới còn lại của lá đi theo (chủ game 22/12). */
 function place(state: Duel, side: Side, cardId: string, held?: PileMon): FieldMon {
+  const mon = placeBody(state, side, cardId, held);
+  const back = held?.revive ? { ...mon, revive: held.revive } : mon;
+  return held?.numbed ? disarmBody(state, back, held.numbed) ?? back : back;
+}
+
+function placeBody(state: Duel, side: Side, cardId: string, held?: PileMon): FieldMon {
   const real = monsterCard(cardId);
   if (!real) throw new Error(cardId);
   const fake = Boolean(held?.fake);
@@ -3077,9 +3086,8 @@ function place(state: Duel, side: Side, cardId: string, held?: PileMon): FieldMo
   if (held?.saved) {
     const cap = held.saved.maxHp || held.maxHp;
     const back: FieldMon = { ...held.saved, uid, hp: Math.min(held.hp, held.saved.hp, cap), maxHp: cap, ...pactBits };
-    // Về tay rồi ra sân lại trong lượt chung đó không thoát được bất lợi (chủ game 22/12): Ấn lôi điện vẫn phong ấn hành động, Giải giới vẫn còn.
-    const sealed: FieldMon = back.thunder === undefined ? back : { ...back, used: true, dim: true };
-    return held.numbed ? disarmBody(state, sealed) ?? sealed : sealed;
+    // Về tay rồi ra sân lại trong lượt chung đó không thoát được bất lợi (chủ game 22/12): Ấn lôi điện vẫn phong ấn hành động.
+    return back.thunder === undefined ? back : { ...back, used: true, dim: true };
   }
   const maxHp = held?.maxHp ?? card.hp;
   return {
@@ -3778,7 +3786,7 @@ function settleDisarm(state: Duel): Duel {
     const player = next.players[side];
     if (!player.field.some((mon) => mon?.disarm?.launch && !live.has(mon.uid))) continue;
     const field = player.field.map((mon) =>
-      mon?.disarm?.launch && !live.has(mon.uid) ? { ...stripKit(mon), disarm: { keep: mon.disarm.keep, cut: mon.disarm.cut } } : mon,
+      mon?.disarm?.launch && !live.has(mon.uid) ? { ...stripKit(mon), disarm: { ...mon.disarm, launch: undefined } } : mon,
     ) as Player["field"];
     next = patch(next, side, { ...player, field });
   }
@@ -3808,10 +3816,29 @@ function stripKit(mon: FieldMon): FieldMon {
 function rearmMon(mon: FieldMon): FieldMon {
   if (!mon.disarm) return mon;
   const { keep, cut } = mon.disarm;
-  const back = { ...mon, ...keep, disarm: undefined } as FieldMon;
+  // Chị em Harpie chung trạng thái: mỗi lá vẫn về đúng lá của mình.
+  const back = { ...mon, ...keep, ...(mon.kin ? { cardId: mon.cardId } : {}), disarm: undefined } as FieldMon;
   if (mon.hp <= 0) return back;
   const cap = back.maxHp || mon.hp;
   return { ...back, hp: Math.max(1, Math.min(cap, mon.hp + cut)) };
+}
+
+/** Giải giới còn bao nhiêu lượt chung ("ever" = vĩnh viễn). */
+function disarmTerm(mon: FieldMon): number | "ever" {
+  return mon.disarm?.ever ? "ever" : mon.disarm?.left ?? 1;
+}
+
+/** Hết lượt chung: Giải giới bớt 1 lượt, hết thì trả lại; vĩnh viễn thì giữ. */
+function rearmTick(mon: FieldMon): FieldMon {
+  const term = disarmTerm(mon);
+  if (term === "ever") return mon;
+  return term > 1 ? { ...mon, disarm: { ...mon.disarm!, left: term - 1 } } : rearmMon(mon);
+}
+
+/** Cùng nhịp đó cho lá ngoài sân (tay, bộ bài). */
+function numbTick(pile: PileMon): PileMon {
+  if (!pile.numbed || pile.numbed === "ever") return pile;
+  return { ...pile, numbed: pile.numbed > 1 ? pile.numbed - 1 : undefined };
 }
 
 function rearmAll(state: Duel): Duel {
@@ -3820,7 +3847,7 @@ function rearmAll(state: Duel): Duel {
     const player = next.players[side];
     // Quái bị Đánh cắp linh hồn giữ giải giới qua hết vòng, tới khi linh hồn trở về (`settleSteal`).
     if (!player.field.some((mon) => mon?.disarm && !mon.reft)) continue;
-    next = patch(next, side, { ...player, field: player.field.map((mon) => (mon?.disarm && !mon.reft ? rearmMon(mon) : mon)) as Player["field"] });
+    next = patch(next, side, { ...player, field: player.field.map((mon) => (mon?.disarm && !mon.reft ? rearmTick(mon) : mon)) as Player["field"] });
   }
   return next;
 }
@@ -6778,7 +6805,9 @@ function summonSisters(state: Duel, side: Side, reserveIndex: number): Duel {
   order.forEach(([id, slot], k) => {
     const fresh = place({ ...state, seq: state.seq + 1 + k * 7 }, side, id);
     if (!kinId) kinId = `kin-${fresh.uid}`;
-    field[slot] = kinStamp({ ...fresh, ...kept, ...stats, kin: { id: kinId, n: 3, base: stats, snap: "" } });
+    const body: FieldMon = { ...fresh, ...kept, ...stats, ...(held.revive ? { revive: held.revive } : {}), kin: { id: kinId, n: 3, base: stats, snap: "" } };
+    // Ra sân theo đường riêng vẫn không thoát Giải giới (chủ game 22/12).
+    field[slot] = kinStamp(held.numbed ? disarmBody(state, body, held.numbed) ?? body : body);
   });
   const reserve = player.reserve.filter((_, index) => index !== reserveIndex);
   const placed = withRows({ ...player, field, reserve, summons: player.summons + 1, fresh: [...(player.fresh ?? []), ...order.map(([, slot]) => field[slot]!.uid)] });
@@ -13401,8 +13430,11 @@ export function disarmMon(state: Duel, side: Side, uid: string, skill: string): 
   return note(patch(state, side, { ...player, field }), `${skill} vô hiệu hoá ${shown} tới hết vòng này.`, "spell");
 }
 
-/** Bản giải giới của 1 quái (dùng chung cho Giải giới và Đánh cắp linh hồn); null nếu không tìm được lá gốc. */
-function disarmBody(state: Duel, mon: FieldMon): FieldMon | null {
+/** Bản giải giới của 1 quái (dùng chung cho Giải giới và Đánh cắp linh hồn); null nếu không tìm được lá gốc. `term`: số lượt
+ *  chung ("ever" = vĩnh viễn); đang bị giải giới sẵn thì lấy hạn dài hơn. */
+function disarmBody(state: Duel, mon: FieldMon, term: number | "ever" = 1): FieldMon | null {
+  const was = mon.disarm ? disarmTerm(mon) : 1;
+  const left = term === "ever" || was === "ever" ? "ever" : Math.max(term, was);
   const now = mon.disarm ? rearmMon(mon) : mon;
   // Đòn/skill đã phóng thì vẫn nổ đủ loại, bằng chỉ số hiện tại (chủ game 22/11).
   const launched = launchedUids(state).has(mon.uid);
@@ -13449,7 +13481,7 @@ function disarmBody(state: Duel, mon: FieldMon): FieldMon | null {
     vowMend: undefined,
     vowPierce: undefined,
     osiX: undefined,
-    disarm: { keep, cut: now.hp - hp, ...(launched ? { launch: { keys: keywordsOf(now.cardId) } } : {}) },
+    disarm: { keep, cut: now.hp - hp, ...(left === "ever" ? { ever: true as const } : left > 1 ? { left } : {}), ...(launched ? { launch: { keys: keywordsOf(now.cardId) } } : {}) },
   };
   return unit;
 }
@@ -13729,6 +13761,8 @@ export function signPact(state: Duel, index: number, spell?: string | null): Due
 
 /** Lá về bộ bài thì được ký lại ở lần rút sau. */
 function unsignDeck(player: Player): Player {
+  // Quái được hồi sinh mà về bộ bài thì hết hạn hồi sinh (luật cũ); chỉ lá trên tay mới đếm tiếp (chủ game 22/12).
+  if (player.monsterDeck.some((card) => card.revive)) player = { ...player, monsterDeck: player.monsterDeck.map((card) => (card.revive ? { ...card, revive: undefined } : card)) };
   if (!player.monsterDeck.some((card) => card.pactSigned || card.saved?.pactSigned)) return player;
   return {
     ...player,
@@ -16628,6 +16662,50 @@ function corrodeFind(state: Duel, foe: Side, pick: CorrodePick): CorrodePick | n
   return index >= 0 ? { ...pick, index } : null;
 }
 
+/** Lá bị hạ ngoài sân (tay, bộ bài): vào mộ chủ lá, Giải thoát linh hồn kéo lá cùng tên. Gương của các linh hồn đọc từ mộ. */
+function pileFall(state: Duel, rows: Array<{ side: Side; id: string }>): Duel {
+  let next = state;
+  for (const side of [0, 1] as const) {
+    const ids = rows.filter((row) => row.side === side).map((row) => clockBase(row.id));
+    if (ids.length) next = patch(next, side, { ...next.players[side], spent: [...(next.players[side].spent ?? []), ...ids] });
+  }
+  return rows.length && soulWallOn(next.players) ? soulDrag(next, rows.map((row) => ({ side: row.side, id: clockBase(row.id) }))) : next;
+}
+
+/**
+ * Lá chết trên tay (chủ game 22/12): vào mộ (`pileFall`) rồi kích hiệu ứng "khi bị tiêu diệt" của chính nó như chết ở sân: Quỷ ám
+ * (Ác quỷ Gilfer) mở bảng chọn, Cuồng nộ còn công tích ra đòn cuối, Cấp số nhân sinh 2 Kuriboh vào ô trống. Đang bị Giải giới thì
+ * như trên sân: Quỷ ám và Cuồng nộ tắt. Thế mạng (Slime hồi sinh) và Nở (Kén ngài) đứng dậy tại ô đang đứng nên lá trên tay
+ * không có ô để áp (CHỜ chủ game). `line` = chữ của các hiệu ứng để người gọi ghép vào thông báo.
+ */
+function handFall(state: Duel, rows: Array<{ side: Side; id: string; saved?: Omit<FieldMon, "uid">; numbed?: boolean }>): { state: Duel; line: string } {
+  let next = pileFall(state, rows);
+  const lines: string[] = [];
+  for (const [at, row] of rows.entries()) {
+    if (next.winner !== null) break;
+    const { side, saved } = row;
+    const uid = `hand-${side}-${next.players[side].spent?.length ?? 0}-${at}`;
+    if (row.id === GILFER && !row.numbed) {
+      const opened = openHaunt(next, side, uid);
+      next = opened.state;
+      lines.push(opened.line);
+    }
+    if (saved && hasWrath(row.id) && !row.numbed && saved.wrath && saved.wrath.p + saved.wrath.s > 0) {
+      const blow = wrathBlow(next, side, { ...saved, uid, beast: undefined });
+      if (blow !== next) {
+        lines.push(blow.live.replace(/^\d+\.\s*/, ""));
+        next = { ...blow, log: next.log, live: next.live, stepNo: next.stepNo };
+      }
+    }
+    if (saved?.mult && row.id === KURIBOH) {
+      const split = splitKuriboh(next, side);
+      next = split.state;
+      if (split.line) lines.push(split.line);
+    }
+  }
+  return { state: next, line: lines.join(" ") };
+}
+
 /** One bite: 1 true damage, twice from 4 stars; its notice names the monster, wherever it is (chủ game 30/10). */
 function corrodeAt(state: Duel, foe: Side, found: CorrodePick): { state: Duel; line: string } {
   const player = state.players[foe];
@@ -16654,11 +16732,17 @@ function corrodeAt(state: Duel, foe: Side, found: CorrodePick): { state: Duel; l
     if (found.zone === "deck") {
       const held = woundPile(player.monsterDeck[found.index], dmg);
       const monsterDeck = held ? player.monsterDeck.map((card, index) => (index === found.index ? held : card)) : player.monsterDeck.filter((_, index) => index !== found.index);
-      return hit(held ? `Virus ăn mòn ${name}` : `Virus ăn mòn ${name} bị hạ`, patch(state, foe, { ...player, monsterDeck }));
+      // Bị hạ ở đâu cũng là quái xuống mộ (chủ game 22/12): vào mộ, Gương của các linh hồn và Giải thoát linh hồn tính như thường.
+      const gone = patch(state, foe, { ...player, monsterDeck });
+      return hit(held ? `Virus ăn mòn ${name}` : `Virus ăn mòn ${name} bị hạ`, held ? gone : pileFall(gone, [{ side: foe, id: found.id }]));
     }
-    const held = woundPile(player.reserve[found.index], dmg);
+    const eaten = player.reserve[found.index];
+    const held = woundPile(eaten, dmg);
     const reserve = held ? player.reserve.map((card, index) => (index === found.index ? held : card)) : player.reserve.filter((_, index) => index !== found.index);
-    return hit(held ? `Virus ăn mòn ${name}` : `Virus ăn mòn ${name} bị hạ`, patch(state, foe, { ...player, reserve }));
+    const gone = patch(state, foe, { ...player, reserve });
+    if (held) return hit(`Virus ăn mòn ${name}`, gone);
+    const fell = handFall(gone, [{ side: foe, id: found.id, saved: eaten.saved, numbed: Boolean(eaten.numbed) }]);
+    return hit([`Virus ăn mòn ${name} bị hạ`, fell.line].filter(Boolean).join(". "), fell.state);
   } finally {
     charmDamage = previous;
   }
@@ -16694,7 +16778,10 @@ function flushVirus(state: Duel): Duel {
       next = bit.state;
       lines.push(bit.line);
     }
-    return lines.length ? checkWinner(note(next, lines.join(". "), "hit")) : next;
+    if (!lines.length) return next;
+    // Chạy sau `traced` nên tự tính Gương của các linh hồn cho quái vừa bị hạ.
+    const bitten = checkWinner(note(next, lines.join(". "), "hit"));
+    return settleSoulMirror(bitten, bitten);
   }
   const pick = corrodePick(state, foe);
   if (!pick) return { ...state, virusDue: 0 };
@@ -17673,7 +17760,7 @@ function finishRound(state: Duel): Duel {
  */
 function handHarm(reserve: PileMon[], own: boolean): PileMon[] {
   return reserve.map((held) => {
-    const pile = held.numbed ? { ...held, numbed: undefined } : held;
+    const pile = numbTick(held);
     const mon = pile.saved as FieldMon | undefined;
     if (!mon || (!harmShift(mon) && !mon.noCover)) return pile;
     const saved: FieldMon = {
@@ -17703,22 +17790,20 @@ function handOwes(mon: Omit<FieldMon, "uid">): boolean {
  * cùng số và cùng điều kiện với lúc đứng trên sân, theo thứ tự Hắc hoả (`blazeTick`), Mùi máu (`scentTick`), Quỷ ám
  * (`hauntTick`: lá trên tay không gây được sát thương nên hết lượt chung của phe nó thì bị tiêu diệt), Ấn lôi điện
  * (`thunderTick`), Nguyền rủa rồi độc (`erosionTick`), sát thương Chiến binh rồng còn nợ (`settleDragonDebt`). Máu về 0 thì lá
- * bị hạ ngay trên tay: vào mộ chủ lá, tính là quái xuống mộ (Gương của các linh hồn qua `settleSoulMirror`, Giải thoát linh hồn
- * qua `soulDrag`); không kích hiệu ứng lúc chết của quái trên sân. `roundOwner` = bên vừa cầm lượt chung. Đối thủ chưa thấy
+ * bị hạ ngay trên tay (`handFall`: vào mộ chủ lá, kích hiệu ứng khi bị tiêu diệt của chính nó). `roundOwner` = bên vừa cầm lượt chung. Đối thủ chưa thấy
  * mặt lá (`Player.shown`) thì thông báo không ghi tên, trừ khi nó chết.
  */
 function handBite(state: Duel, roundOwner: Side): { state: Duel; line: string } {
   let next = state;
   const bits: string[] = [];
   const hits: NonNullable<Duel["handHits"]>["hits"] = [];
-  const dead: Array<{ side: Side; id: string }> = [];
+  const dead: Parameters<typeof handFall>[1] = [];
   const burn = grabNums(skillText(BAT_DRAGON), /vĩnh viễn\s*(\d+)\s*sát thương phép/gi)[0] ?? 1;
   const smell = grabNums(spellText(SCENT_CARD), /(\d+)\s*sát thương chuẩn/gi)[0] ?? 1;
   for (const side of [0, 1] as const) {
     const player = next.players[side];
     if (!player.reserve.some((pile) => pile.saved && handOwes(pile.saved))) continue;
     const seen = [...(player.shown ?? [])];
-    const lost: string[] = [];
     const reserve = player.reserve.flatMap((pile, index) => {
       const spot = seen.indexOf(pile.id);
       if (spot >= 0) seen.splice(spot, 1);
@@ -17778,18 +17863,17 @@ function handBite(state: Duel, roundOwner: Side): { state: Duel; line: string } 
       const name = spot >= 0 || died ? monsterCard(pile.id)?.name ?? "quái thú" : "1 quái thú úp";
       if (said.length) bits.push(`${name} trên tay ${sideName(side)}: ${said.join(", ")}${died ? ", bị hạ" : ""}.`);
       if (died) {
-        lost.push(clockBase(pile.id));
+        dead.push({ side, id: pile.id, saved: mon, numbed: Boolean(pile.numbed) });
         return [];
       }
       const { uid: _uid, stoneHit: _stoneHit, ...saved } = mon;
       return [{ ...pile, hp: mon.hp, saved }];
     });
-    dead.push(...lost.map((id) => ({ side, id })));
-    next = patch(next, side, { ...player, reserve, ...(lost.length ? { spent: [...(player.spent ?? []), ...lost] } : {}) });
+    next = patch(next, side, { ...player, reserve });
   }
   if (!hits.length) return { state: next, line: bits.join(" ") };
-  if (dead.length && soulWallOn(next.players)) next = soulDrag(next, dead);
-  return { state: { ...next, handHits: { seq: (state.handHits?.seq ?? 0) + 1, hits } }, line: bits.join(" ") };
+  const fell = handFall(next, dead);
+  return { state: { ...fell.state, handHits: { seq: (state.handHits?.seq ?? 0) + 1, hits } }, line: [...bits, fell.line].filter(Boolean).join(" ") };
 }
 
 function endTurnCore(state: Duel): Duel {
@@ -17858,7 +17942,7 @@ function endTurnCore(state: Duel): Duel {
     aside: 0,
     turns: (current.turns ?? 0) + 1,
     reserve: handHarm(current.reserve, true).map((pile) => (pile.freeAt == null ? pile : { ...pile, freeAt: undefined })),
-    monsterDeck: current.monsterDeck.some((pile) => pile.numbed) ? current.monsterDeck.map((pile) => ({ ...pile, numbed: undefined })) : current.monsterDeck,
+    monsterDeck: current.monsterDeck.some((pile) => pile.numbed) ? current.monsterDeck.map(numbTick) : current.monsterDeck,
   };
   let next = patch(state, side, current);
   const incoming = next.players[foe];
@@ -17884,7 +17968,7 @@ function endTurnCore(state: Duel): Duel {
     attackLock: Math.max(0, incoming.attackLock - 1),
     mirror: Math.max(0, incoming.mirror - 1),
     reserve: handHarm(incoming.reserve, false),
-    monsterDeck: incoming.monsterDeck.some((pile) => pile.numbed) ? incoming.monsterDeck.map((pile) => ({ ...pile, numbed: undefined })) : incoming.monsterDeck,
+    monsterDeck: incoming.monsterDeck.some((pile) => pile.numbed) ? incoming.monsterDeck.map(numbTick) : incoming.monsterDeck,
     field: incoming.field.map((mon) => {
       if (!mon) return mon;
       const cocoon = mon.cardId === "ken-ngai" || mon.cardId === "chan-ken";
@@ -20106,26 +20190,28 @@ function settleHaunt(before: Duel, after: Duel): Duel {
     next = { ...next, players: (next.players.map((row, at) => (at === side ? { ...player, field } : row)) as [Player, Player]) };
   }
   if (next.winner !== null) return next;
-  const asks = [...(next.hauntAsk ?? [])];
   const lines: string[] = [];
   for (const at of [0, 1] as const) {
     const elsewhere = new Set(next.players[(1 - at) as Side].field.flatMap((mon) => (mon ? [mon.uid] : [])));
     for (const row of diedOffRows(before.players[at], next.players[at])) {
       const mon = row.mon;
       if (mon.cardId !== GILFER || mon.copy || numb(mon) || elsewhere.has(mon.uid)) continue;
-      if (asks.some((ask) => ask.uid === mon.uid)) continue;
-      const side = (mon.abroad ?? at) as Side;
-      const picks = hauntPicks(next, (1 - side) as Side);
-      if (!picks.length) {
-        lines.push(`${cardOf(mon).name} chết. Quỷ ám không có kẻ địch nào để ám.`);
-        continue;
-      }
-      asks.push({ side, uid: mon.uid, picks });
-      lines.push(`${cardOf(mon).name} chết. Quỷ ám: ${sideName(side)} chọn 1 kẻ địch để ám.`);
+      if (next.hauntAsk?.some((ask) => ask.uid === mon.uid)) continue;
+      const opened = openHaunt(next, (mon.abroad ?? at) as Side, mon.uid);
+      next = opened.state;
+      lines.push(opened.line);
     }
   }
   if (!lines.length) return next;
-  return note(asks.length ? { ...next, hauntAsk: asks } : next, lines.join(" "), "info");
+  return note(next, lines.join(" "), "info");
+}
+
+/** Ác quỷ Gilfer của `side` vừa bị tiêu diệt (ở sân hay trên tay): mở Quỷ ám cho chủ nó chọn 1 quái địch. */
+function openHaunt(state: Duel, side: Side, uid: string): { state: Duel; line: string } {
+  const name = monsterCard(GILFER)?.name ?? "Ác quỷ Gilfer";
+  const picks = hauntPicks(state, (1 - side) as Side);
+  if (!picks.length) return { state, line: `${name} chết. Quỷ ám không có kẻ địch nào để ám.` };
+  return { state: { ...state, hauntAsk: [...(state.hauntAsk ?? []), { side, uid, picks }] }, line: `${name} chết. Quỷ ám: ${sideName(side)} chọn 1 kẻ địch để ám.` };
 }
 
 /** Trả lời Quỷ ám: `uid` là quái địch chọn; null hoặc không hợp lệ (hết giờ) thì chọn ngẫu nhiên trong số còn hợp lệ. */
@@ -21761,23 +21847,30 @@ function settleMult(before: Duel, after: Duel): Duel {
   for (const side of [0, 1] as const) {
     const dead = riteFallen(before, after, side).filter((row) => row.mon.cardId === KURIBOH && row.mon.mult && !(next.bred ?? []).includes(row.uid));
     for (const row of dead) {
-      let made = 0;
-      for (let n = 0; n < 2; n += 1) {
-        const player = next.players[side];
-        const slot = ALL_SLOTS.find((at) => !player.field[at] && (player.locked?.[at] ?? 0) === 0);
-        if (slot === undefined) break;
-        const seq = next.seq + 1;
-        const mon = place({ ...next, seq }, side, KURIBOH);
-        const field = [...player.field] as Player["field"];
-        field[slot] = mon;
-        next = patch({ ...next, seq: seq + 1 }, side, { ...player, field });
-        made += 1;
-      }
-      next = { ...next, bred: [...(next.bred ?? []), row.uid].slice(-24) };
-      if (made > 0) next = note(next, `Cấp số nhân: ${made} ${monsterCard(KURIBOH)?.name ?? "Kuriboh"} xuất hiện.`, "spell");
+      const split = splitKuriboh(next, side);
+      next = { ...split.state, bred: [...(split.state.bred ?? []), row.uid].slice(-24) };
+      if (split.line) next = note(next, split.line, "spell");
     }
   }
   return next;
+}
+
+/** Cấp số nhân phát huy: tối đa 2 Kuriboh mới vào ô trống bên `side`, hàng trước trước. */
+function splitKuriboh(state: Duel, side: Side): { state: Duel; line: string } {
+  let next = state;
+  let made = 0;
+  for (let n = 0; n < 2; n += 1) {
+    const player = next.players[side];
+    const slot = ALL_SLOTS.find((at) => !player.field[at] && (player.locked?.[at] ?? 0) === 0);
+    if (slot === undefined) break;
+    const seq = next.seq + 1;
+    const mon = place({ ...next, seq }, side, KURIBOH);
+    const field = [...player.field] as Player["field"];
+    field[slot] = mon;
+    next = patch({ ...next, seq: seq + 1 }, side, { ...player, field });
+    made += 1;
+  }
+  return { state: next, line: made > 0 ? `Cấp số nhân: ${made} ${monsterCard(KURIBOH)?.name ?? "Kuriboh"} xuất hiện.` : "" };
 }
 
 /** Song sát (chủ game 25/11): phép nhanh 2 mana. Chọn 2 quái đồng minh cùng nhắm 1 quái địch; chờ trong chuỗi (dùng ở
@@ -22495,13 +22588,22 @@ function reviveLand(state: Duel): Duel {
   return note(after, rose.line, "spell");
 }
 
-/** Hết lượt chung: quái hồi sinh bớt 1 lượt; hết lượt thì về mộ của phe đang giữ nó (rời sân, không bị tiêu diệt). */
+/** Hết lượt chung: quái hồi sinh bớt 1 lượt; hết lượt thì về mộ của phe đang giữ nó (rời sân, không bị tiêu diệt). Lá đã về tay
+ *  vẫn đếm và hết hạn y như vậy (chủ game 22/12). */
 function reviveTick(state: Duel): Duel {
   let next = state;
   const gone: string[] = [];
+  const dropped: Parameters<typeof handFall>[1] = [];
   for (const side of [0, 1] as const) {
     const player = next.players[side];
-    if (!player.field.some((mon) => mon?.revive)) continue;
+    if (!player.field.some((mon) => mon?.revive) && !player.reserve.some((pile) => pile.revive)) continue;
+    const reserve = player.reserve.flatMap((pile) => {
+      if (!pile.revive) return [pile];
+      if (pile.revive > 1) return [{ ...pile, revive: pile.revive - 1 }];
+      gone.push(monsterCard(pile.id)?.name ?? "quái thú");
+      dropped.push({ side, id: pile.id, saved: pile.saved, numbed: Boolean(pile.numbed) });
+      return [];
+    });
     const field = player.field.map((mon) => {
       if (!mon?.revive) return mon;
       if (mon.revive <= 1) {
@@ -22510,9 +22612,11 @@ function reviveTick(state: Duel): Duel {
       }
       return { ...mon, revive: mon.revive - 1 };
     }) as Player["field"];
-    next = patch(next, side, { ...player, field });
+    next = patch(next, side, { ...player, field, reserve });
   }
-  return gone.length ? note(next, `Hết thời gian hồi sinh: ${gone.join(", ")} về mộ.`, "info") : next;
+  if (!gone.length) return next;
+  const fell = handFall(next, dropped);
+  return note(fell.state, [`Hết thời gian hồi sinh: ${gone.join(", ")} về mộ.`, fell.line].filter(Boolean).join(" "), "info");
 }
 
 /** Dùng Hồi sinh quái thú (cả lúc chuỗi nổ với bản phép chậm: `replay`). */

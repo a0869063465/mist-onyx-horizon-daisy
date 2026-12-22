@@ -428,7 +428,7 @@ test("Hoán vị từ trường đẩy quái khác về tay (cơ chế chung): g
   const code = D.magnetChoices(s).find((c) => c.verb === "hand" && c.uid === "f").code;
   s = D.answerMagnet(s, code);
   const held = inHand(s, 1)[0];
-  assert.equal(held.numbed, true);
+  assert.equal(held.numbed, 1);
   assert.equal(held.saved.thunder, 0);
   // Ra sân lại trong cùng lượt chung: vẫn bị giải giới và phong ấn.
   const again = D.summon({ ...s, turn: 1, step: "main", hold: null, pending: null, players: s.players.map((p) => ({ ...p, orb: 3, summons: 0 })) }, s.players[1].reserve.indexOf(held), 0);
