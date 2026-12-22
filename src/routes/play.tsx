@@ -230,6 +230,13 @@ import {
   RA,
   FACE_FEED,
   raFeeds,
+  RA_FEED,
+  vowOffers,
+  offerValue,
+  offerTotal,
+  offerFits,
+  offerCanAdd,
+  offerSets,
   raPreviewHp,
   borrowPreviewHp,
   summonRa,
@@ -1206,6 +1213,9 @@ function foeFuseHand(resultId: string, heldId: string | null, goneIds: string[])
 
 /** Nút mắt xem trước (L4, `preview.ts`) tạm ẩn (chủ game 19/12: khá vô dụng). Giữ nguyên code; đổi thành true để hiện lại. */
 const SHOW_PEEK_EYE = false;
+
+/** Điểm hiến tế hiện cho người chơi: số thập phân dùng dấu phẩy (1,5). */
+const offerText = (points: number) => String(points).replace(".", ",");
 
 function fieldArt(mon: FieldMon, cardId: string = mon.cardId, level: number | undefined = mon.level) {
   if (mon.wraith && cardId === mon.cardId) return "/art/linh-hon.webp";
@@ -10195,17 +10205,26 @@ function PlayPage() {
         },
       });
     }
-    if (held.id === RA && ownLive.length > 0) {
+    if (held.id === RA && offerSets(duel, viewer, vowOffers(duel, viewer, RA), RA_FEED).length > 0) {
       list.push({ key: "ra", label: "Hiến tế triệu hồi", tone: "red", cost: 0, onPress: () => {
         setInspect(null);
         setRaAsk({ mode: "summon", index });
       } });
     }
     if (vowCap(held.id, held.saved?.level ?? 1) > 0 && ownLive.length > 0) {
-      const offer = vowAt(index, ownLive.slice(0, Math.max(1, vowNeed(held.id, held.saved?.level ?? 1))).map((mon) => mon.uid));
-      const slot = rowSlot("front", offer) ?? rowSlot("back", offer);
-      if (slot !== null) {
-        list.push({ key: "vow", label: "Hiến tế", tone: "red", cost: cost(offer(slot)), onPress: () => {
+      // Lá Ảo thần: đủ điểm hiến tế (chủ game 22/12) nên thử từng tập vật tế hợp lệ; lá khác thử 1 quái.
+      const need = vowNeed(held.id, held.saved?.level ?? 1);
+      const sets = need > 0 ? offerSets(duel, viewer, vowOffers(duel, viewer, held.id), need) : [ownLive.slice(0, 1).map((mon) => mon.uid)];
+      let trial: Duel | null = null;
+      for (const set of sets) {
+        const offer = vowAt(index, set);
+        const slot = rowSlot("front", offer) ?? rowSlot("back", offer);
+        if (slot === null) continue;
+        trial = offer(slot);
+        break;
+      }
+      if (trial) {
+        list.push({ key: "vow", label: "Hiến tế", tone: "red", cost: cost(trial), onPress: () => {
           setInspect(null);
           setVowAsk({ index, slot: null, picks: [] });
         } });
@@ -11243,20 +11262,23 @@ function PlayPage() {
         const mine = duel.players[viewer];
         const borrowed = raAsk.mode === "borrow" ? duel.borrowAsk?.hp ?? 0 : 0;
         const hpOf = (keys: string[]) => (raAsk.mode === "borrow" ? borrowPreviewHp(duel, viewer, borrowed, keys) : raPreviewHp(duel, viewer, keys));
-        const exact = raAsk.mode === "summon" ? 4 : 1;
+        const summoning = raAsk.mode === "summon";
         const close = () => {
           setRaAsk(null);
           setHandPick(null);
         };
-        const feeds = raFeeds(duel, viewer);
+        const feeds = summoning ? vowOffers(duel, viewer, RA) : raFeeds(duel, viewer);
+        const points = (token: string) => `${offerText(offerValue(duel, viewer, token))} ${tr("điểm")}`;
         const title = raAsk.mode === "summon" ? "Triệu hồi Dực Thần Long Ra" : raAsk.mode === "revive" ? "Hồi sinh Dực Thần Long Ra" : "Mượn xác Dực Thần Long Ra";
         return (
           <PickPanel
             key={`ra:${raAsk.mode}`}
             title={title}
-            sub={raAsk.mode === "summon" ? "Chọn đúng 4 quái thú đồng minh để hiến tế. Có thể thêm người chơi (còn 1 máu)" : "Chọn vật tế để máu của Ra lớn hơn 0. Có thể thêm người chơi (còn 1 máu)"}
-            need={exact}
-            max={raAsk.mode === "summon" ? 5 : 5}
+            sub={summoning ? `Chọn quái thú đồng minh để hiến tế, đủ ${RA_FEED} quái thú. Có thể thêm người chơi (còn 1 máu)` : "Chọn vật tế để máu của Ra lớn hơn 0. Có thể thêm người chơi (còn 1 máu)"}
+            need={summoning ? 2 : 1}
+            max={5}
+            keep={summoning}
+            blocked={summoning ? (chosen, key) => !offerCanAdd(duel, viewer, chosen, key, RA_FEED) : undefined}
             cards={feeds.map((token): PickCard => {
               if (token === FACE_FEED) {
                 return {
@@ -11265,6 +11287,7 @@ function PlayPage() {
                     <div className="pk-face-feed">
                       <b>{tr("Người chơi")}</b>
                       <span>{`${mine.hp} → 1 ${tr("máu")}`}</span>
+                      {summoning ? <span>{points(token)}</span> : null}
                     </div>
                   ),
                 };
@@ -11279,15 +11302,14 @@ function PlayPage() {
                       const now = visibleStats(mon, mine.field);
                       return <CardFace monster={card} hand level={mon.level ?? 1} live={{ name: fieldName(mon), atk: now.atk, def: now.def, mdef: now.mdef, hp: mon.hp }} />;
                     })() : card ? <CardFace monster={card} hand /> : null}
-                    <span className="pk-tag">{tr("Trên sân")}</span>
+                    <span className="pk-tag">{summoning ? points(token) : tr("Trên sân")}</span>
                   </>
                 ),
               };
             })}
-            subOf={(keys) => `${tr("Máu của Ra sau khi hiến")}: ${hpOf(keys)}`}
+            subOf={(keys) => `${summoning ? `${tr("Hiến tế")} ${offerText(offerTotal(duel, viewer, keys))} / ${RA_FEED}. ` : ""}${tr("Máu của Ra sau khi hiến")}: ${hpOf(keys)}`}
             valid={(keys) => {
-              const mons = keys.filter((key) => key !== FACE_FEED).length;
-              if (raAsk.mode === "summon" && mons !== 4) return false;
+              if (summoning && !offerFits(duel, viewer, keys, RA_FEED)) return false;
               return hpOf(keys) > 0;
             }}
             onCancel={close}
@@ -12520,15 +12542,16 @@ function PlayPage() {
           const need = godOfferNeed(godAsk.index);
           const legal = godOffers(duel, viewer, godAsk.uid);
           const close = () => setGodAsk(null);
-          const ready = godAsk.picks.length === need && !godSkillBlock(duel, godAsk.uid, godAsk.index);
+          const ready = offerFits(duel, viewer, godAsk.picks, need) && !godSkillBlock(duel, godAsk.uid, godAsk.index);
           const name = chipLabel(OBELISK, godAsk.index === GOD_WAVE_SKILL ? "wave" : "punch");
           return (
             <div className="msheet-back is-vow" onClick={(event) => event.target === event.currentTarget && close()}>
               <GlyphDefs />
               <div className="vow3d" role="dialog">
                 <p className="vow3d-title">
-                  <CopyText text={`Hãy chọn quái thú mà bạn muốn **Hiến tế** cho **${name}**.\nCần chọn **${need}**`} />
+                  <CopyText text={`Hãy chọn quái thú mà bạn muốn **Hiến tế** cho **${name}**.\nCần đủ **${need}** quái thú`} />
                 </p>
+                <p className="vow3d-sum">{`${offerText(offerTotal(duel, viewer, godAsk.picks))} / ${need}`}</p>
                 <div className="vow3d-list">
                   {you.field.map((mon) => {
                     if (!mon || !legal.includes(mon.uid)) return null;
@@ -12537,18 +12560,18 @@ function PlayPage() {
                       <button
                         key={mon.uid}
                         type="button"
-                        className={`vow3d-pick${on ? " on" : ""}`}
+                        className={`vow3d-pick${on ? " on" : offerCanAdd(duel, viewer, godAsk.picks, mon.uid, need) ? "" : " off"}`}
                         onClick={() =>
                           setGodAsk((current) => {
                             if (!current) return current;
                             if (current.picks.includes(mon.uid)) return { ...current, picks: current.picks.filter((uid) => uid !== mon.uid) };
-                            const picks = current.picks.length >= need ? [...current.picks.slice(1), mon.uid] : [...current.picks, mon.uid];
-                            return { ...current, picks };
+                            return offerCanAdd(duel, viewer, current.picks, mon.uid, need) ? { ...current, picks: [...current.picks, mon.uid] } : current;
                           })
                         }
                       >
                         <SheetCard mon={mon} allies={you.field} layout={fieldLayout} />
                         <span className="vow3d-name">{tr(fieldName(mon))}</span>
+                        <span className="vow3d-pts">{`${offerText(offerValue(duel, viewer, mon.uid))} ${tr("điểm")}`}</span>
                       </button>
                     );
                   })}
@@ -12589,6 +12612,7 @@ function PlayPage() {
           const staged = Boolean(vowAsk.stage);
           // Dropped on a slot: it lands there. From the Hiến tế button: chọn quân tế trước, rồi mũi tên chọn hàng (chủ game 28/10).
           const picks = vowAsk.picks;
+          const offers = need > 0 ? vowOffers(duel, viewer, held?.id ?? "") : null;
           const fixed = vowAsk.slot;
           const offer = vowAt(vowAsk.index, picks);
           const front = fixed === null && picks.length ? rowSlot("front", offer) : null;
@@ -12605,21 +12629,23 @@ function PlayPage() {
               <GlyphDefs />
               <div className="vow3d" role="dialog">
                 <p className="vow3d-title">
-                  <CopyText text={need > 0 ? `Hãy chọn đúng **${cap}** quái thú để **Hiến tế** và **Triệu hồi**.` : `Hãy chọn các quái thú mà bạn muốn **Hiến tế** để **Triệu hồi**.\nTối đa là **${cap}**`} />
+                  <CopyText text={need > 0 ? `Hãy chọn quái thú để **Hiến tế** và **Triệu hồi**.\nCần đủ **${need}** quái thú` : `Hãy chọn các quái thú mà bạn muốn **Hiến tế** để **Triệu hồi**.\nTối đa là **${cap}**`} />
                 </p>
+                {need > 0 ? <p className="vow3d-sum">{`${offerText(offerTotal(duel, viewer, picks))} / ${need}`}</p> : null}
                 <div className="vow3d-list">
                   {you.field.map((mon) => {
-                    if (!mon || mon.hp <= 0) return null;
+                    if (!mon || mon.hp <= 0 || (offers && !offers.includes(mon.uid))) return null;
                     const on = vowAsk.picks.includes(mon.uid);
                     return (
                       <button
                         key={mon.uid}
                         type="button"
-                        className={`vow3d-pick${on ? " on" : ""}`}
+                        className={`vow3d-pick${on ? " on" : need > 0 && !offerCanAdd(duel, viewer, vowAsk.picks, mon.uid, need) ? " off" : ""}`}
                         onClick={() =>
                           setVowAsk((current) => {
                             if (!current) return current;
                             if (current.picks.includes(mon.uid)) return { ...current, picks: current.picks.filter((uid) => uid !== mon.uid) };
+                            if (need > 0) return offerCanAdd(duel, viewer, current.picks, mon.uid, need) ? { ...current, picks: [...current.picks, mon.uid] } : current;
                             const picks = current.picks.length >= cap ? [...current.picks.slice(1), mon.uid] : [...current.picks, mon.uid];
                             return { ...current, picks };
                           })
@@ -12627,6 +12653,7 @@ function PlayPage() {
                       >
                         <SheetCard mon={mon} allies={you.field} layout={fieldLayout} />
                         <span className="vow3d-name">{tr(fieldName(mon))}</span>
+                        {need > 0 ? <span className="vow3d-pts">{`${offerText(offerValue(duel, viewer, mon.uid))} ${tr("điểm")}`}</span> : null}
                       </button>
                     );
                   })}

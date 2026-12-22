@@ -56,6 +56,7 @@ export function PickPanel({
   max,
   valid,
   blocked,
+  keep = false,
   onPicks,
   preset,
   foeSees = false,
@@ -88,6 +89,8 @@ export function PickPanel({
   valid?: (keys: string[]) => boolean;
   /** Lá chưa chọn mà thêm vào thì vượt giới hạn (Thu hồi: quá số sao đã thu): tối đi, không bấm được. Đủ `max` lá thì mọi lá chưa chọn tự tối. */
   blocked?: (chosen: string[], key: string) => boolean;
+  /** Lá bị `blocked` thì tối và bấm không ăn, KHÔNG đẩy lá chọn cũ ra (Hiến tế triệu hồi Ra, chủ game 22/12); bỏ chọn vẫn được. */
+  keep?: boolean;
   onPicks?: (keys: string[], acts: Record<string, string>) => void;
   /** Lá đã chọn sẵn (Tiến hoá của Tê giác: chỉ 1 lá, chỉ cần bấm xác nhận). */
   preset?: string;
@@ -240,6 +243,7 @@ export function PickPanel({
     }
     // Bật mô tả, bảng nhiều lá đã đủ lá: lá tối không bấm được, muốn đổi phải bỏ chọn một lá sáng.
     if (desc && multi && !on && now.length >= cap) return;
+    if (keep && !on && blocked?.(now, key)) return;
     // Chọn thêm lá không vừa (đủ số lá hoặc vượt giới hạn): bỏ lá chọn cũ nhất cho tới khi vừa; một mình nó cũng không vừa thì thôi.
     let next: string[];
     if (on) next = now.filter((one) => one !== key);
@@ -285,7 +289,7 @@ export function PickPanel({
         const slot = (card: PickCard) => {
           const marked = mine && chosen.includes(card.key);
           const single = !multi && chosen.length > 0 && !marked;
-          const dim = mine && desc && (single || (multi && !marked && chosen.length > 0));
+          const dim = keep ? mine && !marked && Boolean(blocked?.(chosen, card.key)) : mine && desc && (single || (multi && !marked && chosen.length > 0));
           const list = mine && acts && menu === card.key ? acts(card.key, chosen, actOf) : [];
           return (
             <div key={card.key} className={`pk-slot${marked ? " is-marked" : ""}${marked && rows && placed[card.key] ? ` is-row-${placed[card.key]}` : ""}${dim ? " is-dim" : ""}${list.length ? " has-acts" : ""}`}>
