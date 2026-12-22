@@ -21,7 +21,7 @@ const big = (uid, slot, extra) => mon(uid, A, slot, { hp: 10, maxHp: 10, def: 0,
 function board({ hand0 = [], orb = 5, foe = {} } = {}) {
   const s = D.createDuel({ monsters: [A, A, A, A], spells: ["hap-thu-ma-phap", "vong-xoay-bao-ho", "suoi-nguon-sinh-menh"] }, "test");
   const field = (list) => Array.from({ length: 6 }, (_, i) => list[i] ?? null);
-  const players = s.players.map((p, i) => ({ ...p, hand: i === 0 ? hand0 : [], tolls: [], reserve: [], field: field(i === 0 ? [big("m0", 0, { hp: 6 }), big("m1", 1)] : [mon("gio", "than-gio", 0)]), orb: i === 1 ? orb : 5, flask: 0, stars: 3, hp: 20, env: undefined, sea: false, ...(i === 0 ? foe : {}) }));
+  const players = s.players.map((p, i) => ({ ...p, hand: i === 0 ? hand0 : [], tolls: [], reserve: [], field: field(i === 0 ? [big("m0", 0, { hp: 2 }), big("m1", 1)] : [mon("gio", "than-gio", 0)]), orb: i === 1 ? orb : 5, flask: 0, stars: 3, hp: 20, env: undefined, sea: false, ...(i === 0 ? foe : {}) }));
   return { ...s, players, turn: 1, round: 1, clock: 3, opening: false, skipped: [false, false], step: "main", pending: null, hold: null, counterAsk: null, upkeep: null };
 }
 const find = (s, uid) => s.players[0].field.find((m) => m?.uid === uid) ?? s.players[1].field.find((m) => m?.uid === uid) ?? null;
@@ -47,8 +47,8 @@ test("Thổi quái: rời sân về bộ bài đối thủ (giữ máu), đối 
   assert.ok(find(s, "m1"), "quái khác còn");
   assert.equal(pile(s.players[0]), pile(start.players[0]), "bộ +1 rồi rút 1");
   assert.equal(held(s.players[0]), held(start.players[0]) + 1, "đối thủ rút 1 lá");
-  const kept = [...s.players[0].monsterDeck, ...s.players[0].reserve].filter((p) => p.hp === 6);
-  assert.equal(kept.length, 1, "quái về bộ giữ máu 6");
+  const kept = [...s.players[0].monsterDeck, ...s.players[0].reserve].filter((p) => p.id === A && p.hp === 2 && !p.saved);
+  assert.equal(kept.length, 1, "quái về bộ giữ máu 2, không trạng thái");
   assert.deepEqual(s.players[0].spent ?? [], start.players[0].spent ?? [], "không vào mộ");
   assert.equal(s.players[1].orb, 4, "tổng chỉ 1 mana");
   assert.equal(find(s, "gio").used, true, "Nổi gió là 1 hành động");

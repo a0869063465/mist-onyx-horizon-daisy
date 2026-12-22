@@ -1,6 +1,6 @@
 // Vua sương mù, Phủ sương mù (chủ game 08/12): skill nổ ngay, 1 mana. Đổi 1 quái đồng minh khác trên sân với 1 trong tối đa
 // 2 lá quái trong bộ bài có máu chênh lệch với MÁU HIỆN TẠI của nó không quá 2; lá mới vào đúng ô, trạng thái úp (ẩn mình,
-// 5 sao không ẩn); quái cũ về bộ giữ trạng thái, bộ xáo; không vào mộ, không tính lượt triệu hồi.
+// 5 sao không ẩn); quái cũ về bộ thành lá không trạng thái, chỉ giữ máu đã mất (chủ game 22/12), bộ xáo; không vào mộ, không tính lượt triệu hồi.
 // Chạy từ thư mục repo: node scripts/fog-rules.mjs
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
@@ -41,7 +41,7 @@ test("Dùng: trả 1 mana, hỏi chọn trong tối đa 2 lá hợp (máu chênh
   assert.deepEqual(hps, [3, 5], "lá máu 9 không hợp");
 });
 
-test("Chọn: quái cũ về bộ (giữ máu 4), lá mới vào đúng ô trong trạng thái úp, không vào mộ", () => {
+test("Chọn: quái cũ về bộ (máu 4 đang vượt máu trên lá thì về bằng máu trên lá), lá mới vào đúng ô trong trạng thái úp, không vào mộ", () => {
   let s = D.useSkill(board(), "fog", "m0", 0);
   const pick = s.fogAsk.picks.find((i) => s.players[0].monsterDeck[i].hp === 5);
   s = D.answerFog(s, pick);
@@ -51,7 +51,7 @@ test("Chọn: quái cũ về bộ (giữ máu 4), lá mới vào đúng ô trong
   assert.equal(now.cardId, "rong-con");
   assert.equal(now.hp, 5);
   assert.ok(now.lurk, "úp");
-  assert.equal(s.players[0].monsterDeck.filter((p) => p.id === A && p.hp === 4).length >= 1, true, "Khổng lồ về bộ giữ máu 4");
+  assert.equal(s.players[0].monsterDeck.filter((p) => p.id === A && p.hp === C.monsterCard(A).hp && !p.saved).length >= 1, true, "Khổng lồ về bộ");
   assert.deepEqual(s.players[0].spent ?? [], [], "không vào mộ");
   assert.equal(s.players[0].summons, 0, "không tính lượt triệu hồi");
 });
