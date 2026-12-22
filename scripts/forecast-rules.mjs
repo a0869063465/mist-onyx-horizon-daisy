@@ -581,17 +581,17 @@ test("Thỏ đen tinh nghịch: đủ 2 đáp số (né / trúng)", () => {
   for (let i = 1; i <= 40; i += 1) assert.deepEqual(answers(P.queueForecast(D.confirmStage(staged, i * 104729), 0).get(uid(s, 1, 0))), [9, 4]);
 });
 
-test("Thương quản long: kéo cần là lần may rủi đầu, bắn trúng con nào là lần hai", () => {
-  const five = board({ 0: ["thuong-quan-long"] }, Object.fromEntries([0, 1, 2, 3, 4].map((slot) => [slot, ["khong-lo-mot-mat", tough()]])));
-  const f = P.queueForecast(D.stageHold(D.declareSkill(five, uid(five, 0, 0), uid(five, 1, 0), 0)), 0);
-  for (let slot = 0; slot < 5; slot += 1) assert.deepEqual(answers(f.get(uid(five, 1, slot))), [30, "?"]);
-  // Chỉ có 1 quái: không còn lần may rủi thứ hai, đủ mọi kết quả thật.
-  const one = board({ 0: ["thuong-quan-long"] }, { 0: ["khong-lo-mot-mat", tough()] });
-  const q = D.stageHold(D.declareSkill(one, uid(one, 0, 0), uid(one, 1, 0), 0));
-  const item = P.queueForecast(q, 0).get(uid(one, 1, 0));
-  const real = [...new Set(Array.from({ length: 400 }, () => hpOf(play(q), uid(one, 1, 0))))].sort((a, b) => b - a);
-  if (item.variants) assert.deepEqual([...new Set(answers(item))].sort((a, b) => b - a), real);
-  else assert.deepEqual(item.span.hp, [real.at(-1), real[0]]);
+test("Thương quản long: cú kéo cần quá nhiều kết cục nên mục tiêu chỉ \"?\"", () => {
+  for (const foes of [1, 5]) {
+    const s = board({ 0: ["thuong-quan-long"] }, Object.fromEntries(Array.from({ length: foes }, (_, slot) => [slot, ["khong-lo-mot-mat", tough()]])));
+    const f = P.queueForecast(D.stageHold(D.declareSkill(s, uid(s, 0, 0), uid(s, 1, 0), 0)), 0);
+    for (let slot = 0; slot < foes; slot += 1) {
+      const item = f.get(uid(s, 1, slot));
+      assert.equal(item.sure, false);
+      assert.equal(item.variants, undefined);
+      assert.equal(item.span, undefined);
+    }
+  }
 });
 
 test("Phù thuỷ thời gian (vòng quay): 2 đến 4 đáp số, đúng tập kết quả thật, có đáp số không đổi gì", () => {
@@ -604,19 +604,12 @@ test("Phù thuỷ thời gian (vòng quay): 2 đến 4 đáp số, đúng tập 
   assert.deepEqual(real, new Set(item.variants.map((row) => (row.dies ? null : row.hpAfter))));
 });
 
-test("Máy quay thưởng: hơn 4 đáp số thì không liệt kê, chỉ có phần chắc chắn", () => {
+test("Máy quay thưởng: cú kéo cần quá nhiều kết cục nên chỉ \"?\"", () => {
   const s = board({ 0: ["may-quay-thuong", { atk: 2, def: 1, mdef: 1, hp: 5, maxHp: 8 }] }, {});
-  const spin = D.startReel(s, uid(s, 0, 0));
-  const item = P.queueForecast(spin, 0).get(uid(s, 0, 0));
+  const item = P.queueForecast(D.startReel(s, uid(s, 0, 0)), 0).get(uid(s, 0, 0));
   assert.equal(item.sure, false);
-  assert.equal(item.hpAfter, null);
   assert.equal(item.variants, undefined);
-  assert.ok(item.span.count > 4, String(item.span.count));
-  assert.equal(item.span.hp[0], 0, "3 số 6 tự hủy");
-  const most = Math.max(...Array.from({ length: 1500 }, () => hpOf(D.settleReel(D.pullReel(spin)), uid(s, 0, 0)) ?? 0));
-  assert.equal(item.span.hp[1], most, "máu cao nhất đúng như quay thật");
-  assert.equal(item.span.dies, null);
-  assert.equal(item.span.atk, null, "có kết quả tự hủy nên chỉ số không chắc");
+  assert.equal(item.span, undefined);
 });
 
 test("Máy ném bom: quả thứ hai đã là lần may rủi thứ hai nên mọi mục tiêu đều \"?\", kẻ ném vẫn chắc", () => {
