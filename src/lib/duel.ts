@@ -397,7 +397,7 @@ export type PileKind = "monster" | "spell";
 export type RiteDead = { uid: string; slot: Slot; mon: FieldMon; killer: string };
 
 /** `fade`: Tan rã (chủ game 29/11), hết lượt chung chưa triệu hồi thì bị bỏ như bỏ bài. `phoenix`: rút từ Dấu ấn phượng hoàng. */
-export type PileMon = { id: string; hp: number; maxHp: number; saved?: Omit<FieldMon, "uid">; /** Lượt chung (clock) lá nam châm vừa chịu từ lực lên tay (chủ game 16/12): làm mới bài trên tay bỏ qua nó trong lượt đó. */ jolt?: number; toll?: boolean; freeAt?: number; fake?: boolean; fade?: boolean; phoenix?: boolean; pactCut?: number; pactSigned?: boolean };
+export type PileMon = { id: string; hp: number; maxHp: number; saved?: Omit<FieldMon, "uid">; /** Lượt chung (clock) lá nam châm vừa chịu từ lực lên tay (chủ game 16/12): làm mới bài trên tay bỏ qua nó trong lượt đó. */ jolt?: number; toll?: boolean; freeAt?: number; fake?: boolean; fade?: boolean; phoenix?: boolean; pactCut?: number; pactSigned?: boolean; /** Về tay lúc đang bị Giải giới (chủ game 22/12: về tay không thoát bất lợi): ra sân lại trong cùng lượt chung thì vẫn bị giải giới. */ numbed?: boolean };
 
 export type GearWorn = { id: string; again?: boolean; atk: number; def: number; mdef: number; hp: number };
 
@@ -848,6 +848,9 @@ export type Duel = {
   lava?: { seq: number; hits: Array<{ side: Side; uid: string | null; n: number }> } | null;
   /** Hắc hoả đốt lúc hết lượt chung: quái nào, mất bao nhiêu máu (`n`) hoặc bị xoá 1 thủ phép (`mdef`), cho hiệu ứng. */
   blazeHits?: { seq: number; hits: Array<{ side: Side; uid: string; n: number; mdef: boolean }> } | null;
+  /** Bất lợi trả giá trên tay lúc hết lượt chung (`handBite`), cho hiệu ứng: `index` = vị trí trong `reserve` TRƯỚC khi trừ, `n` =
+   *  máu mất, `mdef` = Hắc hoả xoá 1 thủ phép, `dead` = bị hạ ngay trên tay (lá đã vào mộ). */
+  handHits?: { seq: number; hits: Array<{ side: Side; index: number; cardId: string; n: number; mdef: boolean; dead: boolean }> } | null;
   /** Phóng điện của Giáp thú địa lôi lúc hết lượt chung: con phóng (`uid`, ở sân `side`), trúng ai (uid null = người chơi) bao nhiêu. */
   voltBurst?: { seq: number; side: Side; uid: string; hits: Array<{ uid: string | null; n: number }> } | null;
   clock?: number;
@@ -926,7 +929,7 @@ function pileFromField(field: FieldMon): PileMon {
   const saved = saved0.revive ? { ...saved0, revive: undefined } : saved0;
   const cap = saved.maxHp || saved.hp;
   const pactBits = saved.cardId === DEMON ? { ...(saved.pactCut ? { pactCut: saved.pactCut } : {}), ...(saved.pactSigned ? { pactSigned: true } : {}) } : {};
-  return { id: saved.cardId, maxHp: cap, hp: Math.max(0, Math.min(cap, saved.hp)), saved, ...(saved.fake ? { fake: true } : {}), ...pactBits };
+  return { id: saved.cardId, maxHp: cap, hp: Math.max(0, Math.min(cap, saved.hp)), saved, ...(field.disarm && !field.reft ? { numbed: true } : {}), ...(saved.fake ? { fake: true } : {}), ...pactBits };
 }
 
 /** Quái đang ngửa trên sân: không úp Ẩn mình (`lurk`), không nằm trong Mũ ảo thuật (`capped`). */
@@ -3073,7 +3076,10 @@ function place(state: Duel, side: Side, cardId: string, held?: PileMon): FieldMo
   const pactBits = cardId === DEMON ? { pactCut: held?.pactCut, pactSigned: held?.pactSigned } : {};
   if (held?.saved) {
     const cap = held.saved.maxHp || held.maxHp;
-    return { ...held.saved, uid, hp: Math.min(held.hp, held.saved.hp, cap), maxHp: cap, ...pactBits };
+    const back: FieldMon = { ...held.saved, uid, hp: Math.min(held.hp, held.saved.hp, cap), maxHp: cap, ...pactBits };
+    // Về tay rồi ra sân lại trong lượt chung đó không thoát được bất lợi (chủ game 22/12): Ấn lôi điện vẫn phong ấn hành động, Giải giới vẫn còn.
+    const sealed: FieldMon = back.thunder === undefined ? back : { ...back, used: true, dim: true };
+    return held.numbed ? disarmBody(state, sealed) ?? sealed : sealed;
   }
   const maxHp = held?.maxHp ?? card.hp;
   return {
@@ -17661,16 +17667,15 @@ function finishRound(state: Duel): Duel {
 
 /**
  * Bất lợi của lá trên tay (chủ game 22/12: "các bất lợi tiếp tục chạy khi về tay"), chung cho mọi quái về tay: hết lượt chung thì
- * bộ đếm và thời hạn chạy như lúc đứng trên sân (cùng cách trừ với `endTurnCore`, `duskTick`, `erosionTick`, `hauntTick`,
- * `dropSisterTemps`), hết hạn thì mất; loại vĩnh viễn (Hắc hoả, Mùi máu, ấn chú…) còn nguyên. Chỉ bộ đếm: lá trên tay
- * không mất máu và không bị tiêu diệt (chủ game chưa nói). `own`: bên vừa cầm lượt chung (cấm chặn hết ở lượt của chính nó).
+ * bộ đếm và thời hạn chạy như lúc đứng trên sân (cùng cách trừ với `endTurnCore`, `duskTick`, `dropSisterTemps`,
+ * `rearmAll`), hết hạn thì mất; loại vĩnh viễn còn nguyên. Loại trừ máu, nổ, tiêu diệt chạy ở `handBite`.
+ * `own`: bên vừa cầm lượt chung (cấm chặn hết ở lượt của chính nó).
  */
-function handHarm(reserve: PileMon[], side: Side, own: boolean): PileMon[] {
-  return reserve.map((pile) => {
+function handHarm(reserve: PileMon[], own: boolean): PileMon[] {
+  return reserve.map((held) => {
+    const pile = held.numbed ? { ...held, numbed: undefined } : held;
     const mon = pile.saved as FieldMon | undefined;
-    if (!mon || (!harmShift(mon) && mon.thunder === undefined && !mon.noCover)) return pile;
-    const layers = (mon.erode?.layers ?? (mon.erode?.left ? [mon.erode.left] : [])).map((n) => n - 1).filter((n) => n > 0);
-    const poison = mon.poison && mon.poison.left !== null ? { ...mon.poison, left: mon.poison.left - 1 } : mon.poison;
+    if (!mon || (!harmShift(mon) && !mon.noCover)) return pile;
     const saved: FieldMon = {
       ...unstone(mon),
       stun: Math.max(0, mon.stun - 1),
@@ -17683,13 +17688,108 @@ function handHarm(reserve: PileMon[], side: Side, own: boolean): PileMon[] {
       noCover: undefined,
       dusk: mon.dusk && mon.dusk.left > 1 ? { ...mon.dusk, left: mon.dusk.left - 1 } : undefined,
       nullMdef: (mon.nullMdef ?? 0) > 1 ? (mon.nullMdef ?? 0) - 1 : undefined,
-      poison: poison?.left === 0 ? undefined : poison,
-      erode: mon.erode && layers.length ? { from: mon.erode.from, left: Math.max(...layers), layers } : undefined,
-      haunt: mon.haunt && mon.haunt.at === side ? { ...mon.haunt, cut: mon.haunt.cut + 1, hit: false, fresh: false } : undefined,
-      thunder: undefined,
     };
     return { ...pile, saved };
   });
+}
+
+/** Lá trên tay đang mang thứ phải trả giá lúc hết lượt chung: trừ máu, nổ, Quỷ ám, sát thương Chiến binh rồng còn nợ. */
+function handOwes(mon: Omit<FieldMon, "uid">): boolean {
+  return Boolean(mon.blaze || mon.scent || mon.haunt || mon.thunder !== undefined || mon.erode || mon.poison || mon.debt?.some((row) => row.p + row.s + row.t > 0));
+}
+
+/**
+ * Bất lợi trả giá của lá trên tay (chủ game 22/12: về tay không thoát được bất lợi nào, trừ máu ngay như Virus ăn mòn), cùng nhịp,
+ * cùng số và cùng điều kiện với lúc đứng trên sân, theo thứ tự Hắc hoả (`blazeTick`), Mùi máu (`scentTick`), Quỷ ám
+ * (`hauntTick`: lá trên tay không gây được sát thương nên hết lượt chung của phe nó thì bị tiêu diệt), Ấn lôi điện
+ * (`thunderTick`), Nguyền rủa rồi độc (`erosionTick`), sát thương Chiến binh rồng còn nợ (`settleDragonDebt`). Máu về 0 thì lá
+ * bị hạ ngay trên tay: vào mộ chủ lá, tính là quái xuống mộ (Gương của các linh hồn qua `settleSoulMirror`, Giải thoát linh hồn
+ * qua `soulDrag`); không kích hiệu ứng lúc chết của quái trên sân. `roundOwner` = bên vừa cầm lượt chung. Đối thủ chưa thấy
+ * mặt lá (`Player.shown`) thì thông báo không ghi tên, trừ khi nó chết.
+ */
+function handBite(state: Duel, roundOwner: Side): { state: Duel; line: string } {
+  let next = state;
+  const bits: string[] = [];
+  const hits: NonNullable<Duel["handHits"]>["hits"] = [];
+  const dead: Array<{ side: Side; id: string }> = [];
+  const burn = grabNums(skillText(BAT_DRAGON), /vĩnh viễn\s*(\d+)\s*sát thương phép/gi)[0] ?? 1;
+  const smell = grabNums(spellText(SCENT_CARD), /(\d+)\s*sát thương chuẩn/gi)[0] ?? 1;
+  for (const side of [0, 1] as const) {
+    const player = next.players[side];
+    if (!player.reserve.some((pile) => pile.saved && handOwes(pile.saved))) continue;
+    const seen = [...(player.shown ?? [])];
+    const lost: string[] = [];
+    const reserve = player.reserve.flatMap((pile, index) => {
+      const spot = seen.indexOf(pile.id);
+      if (spot >= 0) seen.splice(spot, 1);
+      if (!pile.saved || !handOwes(pile.saved)) return [pile];
+      let mon: FieldMon = { ...pile.saved, uid: `hand-${side}-${index}`, hp: pileNow(pile) };
+      const was = mon.hp;
+      let melted = false;
+      const said: string[] = [];
+      const bite = (what: string, kind: string, run: (unit: FieldMon) => FieldMon) => {
+        const before = mon.hp;
+        mon = run(mon);
+        said.push(`${what} gây ${Math.max(0, before - mon.hp)} sát thương${kind}`);
+      };
+      if (mon.blaze) {
+        if (spellLanded(mon, burn, [], null, true) > 0 || mon.mdef <= 0) bite("Hắc hoả", " phép", (unit) => damageSpell(unit, burn, [], null, true));
+        else {
+          mon = { ...mon, mdef: mon.mdef - 1 };
+          melted = true;
+          said.push("Hắc hoả xoá vĩnh viễn 1 thủ phép");
+        }
+      }
+      if (mon.hp > 0 && mon.scent) {
+        const amount = roundOwner === ((1 - mon.scent.from) as Side) ? smell * 2 : smell;
+        bite("Mùi máu", " chuẩn", (unit) => trueDamage(unit, amount, []));
+      }
+      if (mon.hp > 0 && mon.haunt) {
+        const haunt = mon.haunt;
+        if (haunt.at !== side) mon = { ...mon, haunt: undefined };
+        else if (roundOwner === side && !haunt.fresh && !haunt.hit && !godOn(mon)) {
+          mon = { ...mon, hp: 0 };
+          said.push("không gây được sát thương nào, bị Quỷ ám tiêu diệt");
+        } else mon = { ...mon, haunt: { ...haunt, cut: haunt.cut + 1, hit: false, fresh: false } };
+      }
+      if (mon.hp > 0 && mon.thunder !== undefined) bite("Ấn lôi điện nổ,", " chuẩn", (unit) => trueDamage({ ...unit, thunder: undefined }, THUNDER_DMG, []));
+      if (mon.hp > 0 && mon.erode) {
+        const layers = mon.erode.layers ?? (mon.erode.left === null ? [] : [mon.erode.left]);
+        const kept = layers.map((n) => n - 1).filter((n) => n > 0);
+        const from = mon.erode.from;
+        bite("Nguyền rủa", " chuẩn", (unit) => trueDamage({ ...unit, erode: kept.length ? { from, left: Math.max(...kept), layers: kept } : undefined }, Math.max(1, layers.length), []));
+      }
+      if (mon.hp > 0 && mon.poison) {
+        const poison = mon.poison;
+        const amount = poison.stacks * (poison.perfect && state.turn !== poison.from ? 2 : 1);
+        const left = poison.left === null ? null : poison.left - 1;
+        bite("Độc", " chuẩn", (unit) => trueDamage({ ...unit, poison: left === 0 ? undefined : { ...poison, left } }, amount, []));
+      }
+      if (mon.hp > 0 && mon.debt) {
+        const [due, rest] = mon.debt;
+        const total = hurt(mon, Math.max(0, due.p - liveDef(mon, []))) + hurt(mon, Math.max(0, due.s - liveMdef(mon, []))) + hurt(mon, due.t);
+        const shifted: FieldMon = { ...mon, debt: rest.p + rest.s + rest.t > 0 ? [rest, { p: 0, s: 0, t: 0 }] : undefined };
+        if (total > 0) bite("Phần còn nợ", "", () => applyIncoming(shifted, total, []).mon);
+        else mon = shifted;
+      }
+      const died = mon.hp <= 0;
+      const n = Math.max(0, was - Math.max(0, mon.hp));
+      if (n > 0 || melted || died) hits.push({ side, index, cardId: pile.id, n, mdef: melted, dead: died });
+      const name = spot >= 0 || died ? monsterCard(pile.id)?.name ?? "quái thú" : "1 quái thú úp";
+      if (said.length) bits.push(`${name} trên tay ${sideName(side)}: ${said.join(", ")}${died ? ", bị hạ" : ""}.`);
+      if (died) {
+        lost.push(clockBase(pile.id));
+        return [];
+      }
+      const { uid: _uid, stoneHit: _stoneHit, ...saved } = mon;
+      return [{ ...pile, hp: mon.hp, saved }];
+    });
+    dead.push(...lost.map((id) => ({ side, id })));
+    next = patch(next, side, { ...player, reserve, ...(lost.length ? { spent: [...(player.spent ?? []), ...lost] } : {}) });
+  }
+  if (!hits.length) return { state: next, line: bits.join(" ") };
+  if (dead.length && soulWallOn(next.players)) next = soulDrag(next, dead);
+  return { state: { ...next, handHits: { seq: (state.handHits?.seq ?? 0) + 1, hits } }, line: bits.join(" ") };
 }
 
 function endTurnCore(state: Duel): Duel {
@@ -17757,7 +17857,8 @@ function endTurnCore(state: Duel): Duel {
     magnetCall: undefined,
     aside: 0,
     turns: (current.turns ?? 0) + 1,
-    reserve: handHarm(current.reserve, side, true).map((pile) => (pile.freeAt == null ? pile : { ...pile, freeAt: undefined })),
+    reserve: handHarm(current.reserve, true).map((pile) => (pile.freeAt == null ? pile : { ...pile, freeAt: undefined })),
+    monsterDeck: current.monsterDeck.some((pile) => pile.numbed) ? current.monsterDeck.map((pile) => ({ ...pile, numbed: undefined })) : current.monsterDeck,
   };
   let next = patch(state, side, current);
   const incoming = next.players[foe];
@@ -17782,7 +17883,8 @@ function endTurnCore(state: Duel): Duel {
     acted: false,
     attackLock: Math.max(0, incoming.attackLock - 1),
     mirror: Math.max(0, incoming.mirror - 1),
-    reserve: handHarm(incoming.reserve, foe, false),
+    reserve: handHarm(incoming.reserve, false),
+    monsterDeck: incoming.monsterDeck.some((pile) => pile.numbed) ? incoming.monsterDeck.map((pile) => ({ ...pile, numbed: undefined })) : incoming.monsterDeck,
     field: incoming.field.map((mon) => {
       if (!mon) return mon;
       const cocoon = mon.cardId === "ken-ngai" || mon.cardId === "chan-ken";
@@ -17844,7 +17946,8 @@ function endTurnCore(state: Duel): Duel {
   const smelt = { state: haunted.state, line: [smelt0.line, haunted.line].filter(Boolean).join(" ") };
   const zapped = thunderTick(smelt.state);
   const eroded = erosionTick(zapped.state);
-  const virused = virusTick(eroded.state);
+  const bitten = handBite(eroded.state, attackRound(state));
+  const virused = virusTick(bitten.state);
   const lava = lavaTick(virused.state);
   const ticked = clockTick(lava.state);
   const worn = witherTick(ticked.state, foe);
@@ -17875,7 +17978,7 @@ function endTurnCore(state: Duel): Duel {
     .join(". ");
   const offered = offerPrey(startedTurn);
   startedTurn = offered.state;
-  const extra = [vowLine, healLine, bloomed.line, burnt.line, smelt.line, zapped.line, eroded.line, virused.line, lava.line, ticked.line, worn.line, cleansed.line, owed.line, offered.line].filter(Boolean).join(" ");
+  const extra = [vowLine, healLine, bloomed.line, burnt.line, smelt.line, zapped.line, eroded.line, bitten.line, virused.line, lava.line, ticked.line, worn.line, cleansed.line, owed.line, offered.line].filter(Boolean).join(" ");
   const mute = startedTurn.players[foe].drawLock ? " Lượt này không được rút bài." : "";
   const noted = gateTick(note(stampTurn(startedTurn), extra ? `${due}${mute} ${extra}` : `${due}${mute}`));
   const mends = [...(noted.mends ?? []), ...vowHeals];
@@ -19988,6 +20091,15 @@ function settleHaunt(before: Duel, after: Duel): Duel {
     const side = ownerSide(next, uid) ?? ownerSide(before, uid);
     if (side === null) continue;
     if (!sideHurt(before, next, (1 - side) as Side)) continue;
+    if (ownerSide(next, uid) === null) {
+      // Vừa gây sát thương vừa về tay trong cùng việc: ghi trên lá ở tay, để Quỷ ám không tiêu diệt oan (`handBite`).
+      const mon = before.players[side].field.find((unit) => unit?.uid === uid);
+      next = { ...next, players: next.players.map((row, at) => {
+        const spot = row.reserve.findIndex((pile) => pile.id === mon?.cardId && pile.saved?.haunt && !pile.saved.haunt.hit && !before.players[at].reserve.includes(pile));
+        return spot < 0 ? row : { ...row, reserve: row.reserve.map((pile, index) => (index === spot ? { ...pile, saved: { ...pile.saved!, haunt: { ...pile.saved!.haunt!, hit: true } } } : pile)) };
+      }) as [Player, Player] };
+      continue;
+    }
     const player = next.players[side];
     if (!player.field.some((mon) => mon?.uid === uid && mon.haunt && !mon.haunt.hit)) continue;
     const field = player.field.map((mon) => (mon?.uid === uid && mon.haunt ? { ...mon, haunt: { ...mon.haunt, hit: true } } : mon)) as Player["field"];

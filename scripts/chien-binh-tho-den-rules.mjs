@@ -287,24 +287,168 @@ const rounds = (s, n = 1) => {
   return s;
 };
 
-test("Về tay: bất lợi không bị xoá và tiếp tục đếm khi lá nằm trên tay (chủ game 22/12), máu trên tay không đổi", () => {
-  const harm = { stun: 3, vulnerable: 2, gag: 4, curse: true, blaze: { from: 0 }, rune: true, dusk: { by: "z", left: 2 }, nullMdef: 2, hex: { left: 3 }, wet: 2, poison: { stacks: 2, left: 2, perfect: false, from: 0, kind: "giant" }, erode: { from: 0, left: 3, layers: [1, 3] } };
+test("Về tay: bất lợi không bị xoá và tiếp tục đếm khi lá nằm trên tay (chủ game 22/12)", () => {
+  const harm = { stun: 3, vulnerable: 2, gag: 4, curse: true, rune: true, dusk: { by: "z", left: 2 }, nullMdef: 2, hex: { left: 3 }, wet: 2 };
   both(() => hit(PLAIN, { atk: 9 }, { hp: 2, maxHp: 3, def: 9, mdef: 9, ...harm }), () => {}, (s) => {
     homeWith(2)(s);
     const at0 = inHand(s)[0].saved;
-    assert.deepEqual([at0.stun, at0.gag, at0.poison.left, at0.erode.layers.length], [3, 4, 2, 2], "vừa về tay: còn nguyên");
+    assert.deepEqual([at0.stun, at0.gag, at0.hex.left], [3, 4, 3], "vừa về tay: còn nguyên");
     const one = inHand(rounds(s))[0];
-    assert.deepEqual([one.saved.stun, one.saved.vulnerable, one.saved.gag, one.saved.dusk.left, one.saved.nullMdef, one.saved.hex.left, one.saved.wet, one.saved.poison.left], [2, 1, 3, 1, 1, 2, 1, 1]);
-    assert.deepEqual(one.saved.erode.layers, [2]);
-    assert.equal(one.hp, 2, "trên tay không mất máu");
+    assert.deepEqual([one.saved.stun, one.saved.vulnerable, one.saved.gag, one.saved.dusk.left, one.saved.nullMdef, one.saved.hex.left, one.saved.wet], [2, 1, 3, 1, 1, 2, 1]);
+    assert.equal(one.hp, 2, "bất lợi không gây sát thương thì không mất máu");
     const three = inHand(rounds(s, 3))[0].saved;
-    assert.deepEqual([three.stun, three.vulnerable, three.gag, three.dusk, three.nullMdef, three.hex, three.wet, three.poison, three.erode], [0, 0, 1, undefined, undefined, undefined, 0, undefined, undefined], "hết hạn thì mất");
-    assert.ok(three.curse && three.blaze && three.rune, "loại vĩnh viễn còn");
+    assert.deepEqual([three.stun, three.vulnerable, three.gag, three.dusk, three.nullMdef, three.hex, three.wet], [0, 0, 1, undefined, undefined, undefined, 0], "hết hạn thì mất");
+    assert.ok(three.curse && three.rune, "loại vĩnh viễn còn");
   });
 });
 
+/** Bàn cờ có lá `extra` trên tay bên `who`. `more`: thêm cho cả hai bên. */
+const holding = (extra, who = 1, more = {}) => {
+  const c = { id: HOP, hp: extra.hp ?? HP, maxHp: extra.maxHp ?? HP, saved: mon("x", HOP, { ...BIG, ...extra }) };
+  return board([], [], who === 0 ? { reserve: [c], ...more } : more, who === 1 ? { reserve: [c], ...more } : more);
+};
+
+test("Trên tay: độc, Nguyền rủa, Hắc hoả, Mùi máu, Ấn lôi điện, Quỷ ám trừ đúng bằng và đúng nhịp như trên sân", () => {
+  const P1 = { stacks: 2, left: 3, perfect: false, from: 0, kind: "giant" };
+  const cases = {
+    "độc": { poison: P1 },
+    "độc hoàn hảo": { poison: { stacks: 2, left: null, perfect: true, from: 0, kind: "perfect" } },
+    "độc hoàn hảo từ bên kia": { poison: { stacks: 2, left: null, perfect: true, from: 1, kind: "perfect" } },
+    "nguyền rủa": { erode: { from: 0, left: 3, layers: [1, 3, 3] } },
+    "hắc hoả, thủ phép chặn": { blaze: { from: 0 }, mdef: 2 },
+    "hắc hoả": { blaze: { from: 0 }, mdef: 0 },
+    "hắc hoả + dấu bóng đêm": { blaze: { from: 0 }, mdef: 0, dusk: { by: "z", left: 3 } },
+    "hắc hoả + mất thủ phép": { blaze: { from: 0 }, mdef: 3, nullMdef: 2 },
+    "mùi máu": { scent: { from: 0 } },
+    "mùi máu từ bên kia": { scent: { from: 1 } },
+    "ấn lôi điện": { thunder: 0 },
+    "dễ tổn thương": { poison: P1, vulnerable: 3 },
+    "tất cả": { poison: P1, erode: { from: 0, left: 2, layers: [2] }, blaze: { from: 0 }, scent: { from: 0 }, thunder: 0 },
+  };
+  for (const [name, harm] of Object.entries(cases)) for (const who of [0, 1]) for (const n of [1, 2, 3, 4]) {
+    const onField = board(who === 0 ? [mon("f", HOP, { ...BIG, ...harm })] : [], who === 1 ? [mon("f", HOP, { ...BIG, ...harm })] : []);
+    const f = find(rounds(onField, n), "f");
+    const h = inHand(rounds(holding(harm, who), n), who)[0];
+    assert.equal(h.hp, f.hp, `${name}, bên ${who}, ${n} lượt`);
+    assert.equal(h.saved.hp, h.hp, name);
+    for (const key of ["poison", "erode", "blaze", "scent", "thunder", "mdef"]) assert.deepEqual(h.saved[key], f[key], `${name}: ${key}`);
+    if (n === 1) assert.ok(h.hp < HP || h.saved.mdef < (harm.mdef ?? 1), name);
+  }
+});
+
+test("Chiến binh rồng về tay: phần sát thương còn nợ vẫn trả như trên sân", () => {
+  const owe = { ...BIG, debt: [{ p: 4, s: 3, t: 2 }, { p: 3, s: 0, t: 2 }], poison: { stacks: 3, left: 2, perfect: false, from: 0, kind: "giant" } };
+  for (const n of [1, 2, 3]) {
+    const f = find(rounds(board([], [mon("f", "chien-binh-rong", owe)]), n), "f");
+    const s = rounds(board([], [], {}, { reserve: [{ id: "chien-binh-rong", hp: HP, maxHp: HP, saved: mon("x", "chien-binh-rong", owe) }] }), n);
+    const h = s.players[1].reserve.find((c) => c.id === "chien-binh-rong");
+    assert.equal(h.hp, f.hp, `${n} lượt`);
+    assert.deepEqual(h.saved.debt, f.debt);
+  }
+});
+
+const mirror = (s) => ({ ...s, mirrorSeen: [[...s.players[0].spent], [...s.players[1].spent]] });
+
+test("Độc hạ lá ngay trên tay: rời tay, vào mộ chủ lá, Gương của các linh hồn kích, có dữ liệu cho hiệu ứng", () => {
+  for (const who of [0, 1]) {
+    const s0 = mirror(holding({ hp: 2, maxHp: 3, poison: { stacks: 2, left: 3, perfect: false, from: 0, kind: "giant" } }, who, { soulMirror: true }));
+    const s = rounds(s0);
+    assert.equal(inHand(s, who).length, 0, "rời tay");
+    assert.deepEqual(s.players[who].spent, [HOP], "vào mộ chủ lá, đúng 1 bản");
+    assert.deepEqual(s.players[1 - who].spent, []);
+    assert.equal(s0.players[1 - who].hp - s.players[1 - who].hp, 2, "2 lá Gương, mỗi lá 1 máu của phía đối diện: " + said(s));
+    assert.equal(s0.players[who].hp, s.players[who].hp);
+    assert.deepEqual(s.handHits.hits, [{ side: who, index: 0, cardId: HOP, n: 2, mdef: false, dead: true }]);
+    assert.match(said(s), /Chiến binh thỏ đen trên tay .*bị hạ/);
+  }
+});
+
+test("Né trượt về tay khi đang dính độc: hết lượt bị trừ tiếp, hết máu thì bị hạ trên tay", () => {
+  both(() => hit(PLAIN, { atk: 9 }, { hp: 3, maxHp: 3, poison: { stacks: 2, left: 4, perfect: false, from: 0, kind: "giant" } }), () => {}, (s) => {
+    homeWith(3)(s);
+    const one = rounds(s);
+    assert.equal(inHand(one)[0].hp, 1);
+    const two = rounds(one);
+    assert.equal(inHand(two).length, 0);
+    assert.ok(two.players[1].spent.includes(HOP));
+  });
+});
+
+test("Chết trên tay khi Giải thoát linh hồn án ngữ: kéo lá cùng tên của chủ xuống mộ", () => {
+  let s = holding({ hp: 1, scent: { from: 0 } }, 1, { soulWall: true });
+  s = { ...s, players: s.players.map((p) => ({ ...p, monsterDeck: [pile(HOP), pile(LIZ)] })) };
+  s = rounds(s);
+  assert.equal(s.players[1].spent.filter((id) => id === HOP).length, 2, said(s));
+  assert.equal(s.players[1].monsterDeck.some((c) => c.id === HOP), false);
+  assert.ok(!s.players[0].spent.includes(HOP), "không kéo của bên kia");
+});
+
+test("Quỷ ám trên tay: hết lượt chung của phe nó mà không gây sát thương thì bị tiêu diệt; lượt đối thủ và lượt vừa bị ám thì chưa xét", () => {
+  const haunt = (extra = {}) => ({ haunt: { from: 1, at: 0, cut: 1, hit: false, fresh: false, ...extra } });
+  // Vòng này bên 0 cầm token (round 0): lá của bên 0 bị xét.
+  const s0 = mirror(holding(haunt(), 0, { soulMirror: true }));
+  const s = rounds(s0);
+  assert.equal(inHand(s, 0).length, 0, said(s));
+  assert.deepEqual(s.players[0].spent, [HOP]);
+  assert.equal(s0.players[1].hp - s.players[1].hp, 2, "Gương kích");
+  assert.match(said(s), /Quỷ ám tiêu diệt/);
+  for (const extra of [{ fresh: true }, { hit: true }]) {
+    const kept = rounds(holding(haunt(extra), 0));
+    assert.deepEqual(inHand(kept, 0)[0].saved.haunt, { from: 1, at: 0, cut: 2, hit: false, fresh: false });
+    const later = rounds(kept);
+    assert.equal(inHand(later, 0)[0].saved.haunt.cut, 3, "lượt đối thủ: chỉ giảm thêm");
+    assert.equal(inHand(rounds(later), 0).length, 0, "tới lượt phe nó lại xét");
+  }
+});
+
+test("Quỷ ám: thỏ gây được sát thương rồi về tay ngay trong đòn đó thì lượt này không bị tiêu diệt", () => {
+  const h = { haunt: { from: 1, at: 0, cut: 0, hit: false, fresh: false } };
+  both(() => passAll(D.attackMonster(board([hop("t", { atk: 9, ...h })], [mon("b", "giap-thu-dia-loi", { hp: 40, maxHp: 40, atk: 5 })]), "t", "b")), () => {}, (s) => {
+    homeWith(3, 0)(s);
+    assert.equal(inHand(s, 0)[0].saved.haunt.hit, true);
+    assert.equal(inHand(rounds(s), 0).length, 1);
+  });
+});
+
+test("Ấn lôi điện: nổ 5 sát thương chuẩn trên tay rồi mất ấn; đủ thì hạ; ra sân lại trong lượt vẫn bị phong ấn", () => {
+  const live = rounds(holding({ hp: 9, thunder: 0 }));
+  assert.equal(inHand(live)[0].hp, 4);
+  assert.equal(inHand(live)[0].saved.thunder, undefined);
+  assert.equal(inHand(rounds(live))[0].hp, 4, "chỉ nổ 1 lần");
+  assert.ok(rounds(holding({ hp: 5, thunder: 0 })).players[1].spent.includes(HOP));
+  const back = D.summon({ ...holding({ hp: 9, thunder: 1 }, 0) }, 0, 0).players[0].field[0];
+  assert.ok(back && back.used && back.dim && back.thunder === 1);
+});
+
+test("Hoán vị từ trường đẩy quái khác về tay (cơ chế chung): giữ Giải giới, độc, Ấn lôi điện, hết lượt trả giá trên tay", () => {
+  const B1 = "chien-binh-nam-cham-beta";
+  let s = board([], [mon("f", HOP, { hp: 9, maxHp: 9, atk: 7, thunder: 0, poison: { stacks: 1, left: 3, perfect: false, from: 0, kind: "giant" } })], { reserve: [pile(B1)] });
+  s = D.disarmMon(s, 1, "f", "Giải giới");
+  s = D.summon(s, 0, 1);
+  const code = D.magnetChoices(s).find((c) => c.verb === "hand" && c.uid === "f").code;
+  s = D.answerMagnet(s, code);
+  const held = inHand(s, 1)[0];
+  assert.equal(held.numbed, true);
+  assert.equal(held.saved.thunder, 0);
+  // Ra sân lại trong cùng lượt chung: vẫn bị giải giới và phong ấn.
+  const again = D.summon({ ...s, turn: 1, step: "main", hold: null, pending: null, players: s.players.map((p) => ({ ...p, orb: 3, summons: 0 })) }, s.players[1].reserve.indexOf(held), 0);
+  const m = again.players[1].field.find((unit) => unit?.cardId === HOP);
+  assert.ok(m?.disarm, "còn giải giới: " + said(again));
+  assert.deepEqual([m.atk, m.used, m.dim, m.thunder], [5, true, true, 0]);
+  // Ở lại trên tay: hết lượt thì hết giải giới, lôi điện nổ 5 và độc trừ 1.
+  const after = inHand(rounds(s), 1)[0];
+  assert.equal(after.numbed, undefined);
+  assert.equal(after.hp, held.hp - 6);
+});
+
+test("Lá úp trên tay dính độc: thông báo không lộ tên; lá đã lộ mặt thì ghi tên", () => {
+  const sick = { poison: { stacks: 1, left: 3, perfect: false, from: 0, kind: "giant" } };
+  assert.ok(!said(rounds(holding(sick))).includes("Chiến binh thỏ đen"));
+  assert.match(said(rounds(holding(sick, 1, { shown: [HOP] }))), /Chiến binh thỏ đen trên tay/);
+});
+
 test("Về tay: thời hạn trên tay chạy đúng bằng lúc đứng trên sân", () => {
-  const harm = { stun: 4, vulnerable: 3, chain: 3, gag: 5, hex: { left: 5 }, wet: 3, dusk: { by: "z", left: 3 }, nullMdef: 3, poison: { stacks: 1, left: 4, perfect: false, from: 0, kind: "queen" }, erode: { from: 0, left: 4, layers: [4, 2] } };
+  const harm = { stun: 4, vulnerable: 3, chain: 3, gag: 5, hex: { left: 5 }, wet: 3, dusk: { by: "z", left: 3 }, nullMdef: 3 };
   const keys = Object.keys(harm);
   const field = rounds(board([], [mon("f", PLAIN, { ...BIG, ...harm })]), 2);
   const seen = find(field, "f");
