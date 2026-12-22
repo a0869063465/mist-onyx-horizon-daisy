@@ -35,7 +35,7 @@ import { Medal } from "@/components/game/medal";
 import { OracleOrb } from "@/components/game/oracle-orb";
 import { HintCard } from "@/components/game/hint-card";
 import { countHint } from "@/lib/hints";
-import { fuseSummonBar, HORN_SKILL, WALL_COVERS, wallGuard, pileStars, pactReady, pactSpells, signPact, truLanded, noStrike, catapultDamage, WIND, answerFog, MAG_ALPHA, MAGNET_FIELD_NAME, magnetShown, magnetFieldReady, magnetFieldPicks, useMagnetField, fluxStacks, isMagnet, magnetPushReady, magnetPullReady, magnetKickTargets, magnetPicking, magnetChoices, answerMagnet, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks, setMachineLook, freshWallBreaks, WALLS, wallByShot, type WallKey } from "@/lib/duel";
+import { fuseSummonBar, HORN_SKILL, WALL_COVERS, wallGuard, pileStars, pactReady, pactSpells, signPact, truLanded, noStrike, catapultDamage, WIND, answerFog, MAG_ALPHA, MAGNET_FIELD_NAME, magnetShown, magnetFieldReady, magnetFieldPicks, useMagnetField, fluxStacks, isMagnet, magnetPushReady, magnetPullReady, magnetKickTargets, magnetPicking, magnetChoices, answerMagnet, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks, setMachineLook, freshWallBreaks, WALLS, wallByShot, pileGems, type WallKey } from "@/lib/duel";
 
 /** Mana trong mộ cần cộng dồn để có đủ n sao (mốc 1, 3, 5, 7). */
 const starPrice = (n: number) => STAR_COST.slice(0, n).reduce((a, b) => a + b, 0);
@@ -2045,6 +2045,12 @@ function monsterAlert(duel: Duel, mon: FieldMon, viewer: Side): boolean {
   return false;
 }
 
+/** Mana ghi trên lá quái đang nằm tay: theo `pileGems` (Tê giác đã tiến hoá tính theo dạng của nó), cộng "+1" nếu có phí. */
+function heldGems(held: { id: string; saved?: { level?: number }; toll?: boolean }, card: MonsterCard): string | number | undefined {
+  const own = pileGems(held as Parameters<typeof pileGems>[0]);
+  if (held.toll) return `${own}+1`;
+  return own === card.gems ? undefined : own;
+}
 function reserveLive(held: { id: string; hp: number; fake?: boolean; pactCut?: number; saved?: { level?: number; atk: number; def: number; mdef: number } }, card: MonsterCard) {
   const shown = held.fake ? fakeMonsterCard(card) : card;
   return {
@@ -2928,6 +2934,10 @@ function PlayPage() {
   const [shatters, setShatters] = useState<Array<{ id: number; side: Side; index: number; mon: FieldMon }>>([]);
   /** Tường thành bị phá (chủ game 20/12): vỡ như quái bị hạ; `go` false = lá còn đứng chờ tới lúc đòn chạm (Pháo kích). */
   const [wallBreaks, setWallBreaks] = useState<WallBreak[]>([]);
+  // Lá trên tay bị hạ/trúng bất lợi ngay trên tay (`duel.handHits`): lá vỡ tại chỗ, lá còn sống chớp đỏ nhẹ.
+  const [handBreaks, setHandBreaks] = useState<Array<{ id: number; box: { x: number; y: number; w: number; h: number }; face: ReactNode }>>([]);
+  const [handHurt, setHandHurt] = useState<string[]>([]);
+  const handHitSeen = useRef<{ mid: string | null; seq: number }>({ mid: null, seq: 0 });
   const [laserHp, setLaserHp] = useState<Record<string, number>>({});
   const [burst, setBurst] = useState<Burst | null>(null);
   const [chain, setChain] = useState<ChainOrb[]>([]);
@@ -4380,7 +4390,7 @@ function PlayPage() {
           if (hit[1] === "r") {
             const held = was.reserve[index];
             const card = held ? monsterCard(held.id) : null;
-            if (held && card) face = <CardFace monster={card} hand level={held.saved?.level ?? 1} live={reserveLive(held, card)} fake={held.fake} gems={held.toll ? `${card.gems}+1` : undefined} />;
+            if (held && card) face = <CardFace monster={card} hand level={held.saved?.level ?? 1} live={reserveLive(held, card)} fake={held.fake} gems={heldGems(held, card)} />;
           } else {
             const spell = was.hand[index];
             if (spell) face = <CardFace spellId={spell} hand gems={was.tolls?.[index] ? `${spellCard(spell)?.gems ?? 0}+1` : undefined} />;
@@ -4413,6 +4423,58 @@ function PlayPage() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [duel?.discard?.id, duel?.mid]);
+  // Bất lợi trả giá của lá trên tay (chủ game 22/12): lá bị hạ vỡ ngay tại chỗ nó nằm trên tay (đo ở lần vẽ trước), số máu mất bay
+  // lên như sát thương; lá còn sống (Slime hồi sinh tại chỗ) chỉ chớp đỏ, không vỡ. Lá úp của đối thủ chỉ lộ mặt khi nó chết.
+  // Đặt TRƯỚC lần đo chỗ lá trên tay (`handRects` còn là của lần vẽ trước, `burnPrev` còn là ván trước).
+  useLayoutEffect(() => {
+    if (!duel) return;
+    const seq = duel.handHits?.seq ?? 0;
+    const seen = handHitSeen.current;
+    if (seen.mid !== (duel.mid ?? null)) {
+      handHitSeen.current = { mid: duel.mid ?? null, seq };
+      return;
+    }
+    if (seq === seen.seq) return;
+    handHitSeen.current = { mid: duel.mid ?? null, seq };
+    const prev = burnPrev.current;
+    if (!duel.handHits || !prev || prev.mid !== duel.mid || !loaded || tutorial || ghost || document.hidden) return;
+    const board = document.querySelector(".board")?.getBoundingClientRect();
+    if (!board || board.width <= 0) return;
+    const calm = Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+    const percent = (rect: BurnRect) => ({ x: ((rect.left - board.left) / board.width) * 100, y: ((rect.top - board.top) / board.height) * 100, w: (rect.width / board.width) * 100, h: (rect.height / board.height) * 100 });
+    const hits = duel.handHits.hits;
+    for (const hit of hits) {
+      const mine = hit.side === viewer;
+      const rect = mine ? handRects.current[`r:${hit.index}`] : foeBackRect.current;
+      if (!rect || rect.width <= 0) continue;
+      const box = percent(rect);
+      const spot = mine ? "self" : "target";
+      const centre = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
+      const ids: number[] = [];
+      if (hit.n > 0) {
+        const id = floaterSeq++;
+        ids.push(id);
+        const delay = hit.dead && !calm ? SHATTER_BURST : undefined;
+        setFloaters((list) => [...list, { id, x: centre.x, y: centre.y, text: `-${hit.n}`, heal: false, spot, delay }]);
+        window.setTimeout(() => setFloaters((list) => list.filter((item) => item.id !== id)), 1500 + Math.round((delay ?? 0) * 1000));
+      }
+      if (hit.dead) {
+        const held = prev.players[hit.side].reserve[hit.index];
+        const card = monsterCard(held?.id ?? hit.cardId);
+        if (!card || calm) continue;
+        const face = <CardFace monster={card} hand level={mine ? held?.saved?.level ?? 1 : 1} {...(mine && held ? { live: reserveLive(held, card), fake: held.fake } : {})} />;
+        const id = (flightId.current += 1);
+        setHandBreaks((list) => [...list, { id, box, face }]);
+        playCue("shatter");
+      } else if (mine && !calm) {
+        const dead = hits.filter((row) => row.side === hit.side && row.dead && row.index < hit.index).length;
+        const key = `r:${hit.index - dead}`;
+        setHandHurt((list) => [...list, key]);
+        window.setTimeout(() => setHandHurt((list) => list.filter((row) => row !== key)), 700);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [duel?.handHits?.seq, duel?.mid]);
   // Sau mỗi lần vẽ: nhớ chỗ từng lá trên tay và ván hiện tại, để lần bỏ lá kế còn biết lá nằm đâu và là lá gì.
   useLayoutEffect(() => {
     const rects: Record<string, BurnRect> = {};
@@ -10179,7 +10241,7 @@ function PlayPage() {
     const live = reserveLive(held, card);
     const shownAs = previewMon(duel, viewer, held);
     const form = shownAs ? formOf(shownAs) : held.id;
-    return { name: live.name, cardId: form, stars: live.stars ?? card.stars, gems: held.toll ? `${card.gems}+1` : card.gems, stats: live, skills: skillsOf(form, monsterCard(form)?.skill ?? card.skill ?? "") };
+    return { name: live.name, cardId: form, stars: live.stars ?? card.stars, gems: heldGems(held, card) ?? card.gems, stats: live, skills: skillsOf(form, monsterCard(form)?.skill ?? card.skill ?? "") };
   };
   /** Tay xoè (chủ game 13/11): lá thứ `at` nghiêng và hạ theo vòm, lá giữa đứng thẳng. */
   const fanStyle = (at: number): CSSProperties => {
@@ -10841,7 +10903,7 @@ function PlayPage() {
     ? [
         ...trimHand.reserve.map((held, index): PickCard => {
           const card = monsterCard(held.id);
-          return { key: `r:${index}`, face: card ? <CardFace monster={card} hand level={held.saved?.level ?? 1} live={reserveLive(held, card)} fake={held.fake} gems={held.toll ? `${card.gems}+1` : undefined} /> : null };
+          return { key: `r:${index}`, face: card ? <CardFace monster={card} hand level={held.saved?.level ?? 1} live={reserveLive(held, card)} fake={held.fake} gems={heldGems(held, card)} /> : null };
         }),
         ...trimHand.hand.map((id, index): PickCard => ({ key: `s:${index}`, face: <CardFace spellId={id} hand gems={trimHand.tolls?.[index] ? `${spellCard(id)?.gems ?? 0}+1` : undefined} /> })),
       ]
@@ -10852,7 +10914,7 @@ function PlayPage() {
       const card = monsterCard(held.id);
       return {
         key: `m${index}:${held.id}`,
-        face: card ? <CardFace monster={card} hand level={held.saved?.level ?? 1} live={reserveLive(held, card)} fake={held.fake} gems={held.toll ? `${card.gems}+1` : undefined} /> : null,
+        face: card ? <CardFace monster={card} hand level={held.saved?.level ?? 1} live={reserveLive(held, card)} fake={held.fake} gems={heldGems(held, card)} /> : null,
         can: pileLeft(you) > 0,
       };
     }),
@@ -10862,7 +10924,7 @@ function PlayPage() {
     ? [
         ...you.reserve.map((held, index): RebirthCard => {
           const card = monsterCard(held.id);
-          return { pick: `r:${index}`, face: card ? <CardFace monster={card} hand level={held.saved?.level ?? 1} live={reserveLive(held, card)} fake={held.fake} gems={held.toll ? `${card.gems}+1` : undefined} /> : null };
+          return { pick: `r:${index}`, face: card ? <CardFace monster={card} hand level={held.saved?.level ?? 1} live={reserveLive(held, card)} fake={held.fake} gems={heldGems(held, card)} /> : null };
         }),
         ...you.hand.map((id, index): RebirthCard => ({ pick: `s:${index}`, face: <CardFace spellId={id} hand gems={you.tolls?.[index] ? `${spellCard(id)?.gems ?? 0}+1` : undefined} /> })),
       ]
@@ -11190,7 +11252,7 @@ function PlayPage() {
               if (pick.startsWith("r:")) {
                 const held = mine.reserve[Number(pick.slice(2))];
                 const card = held ? monsterCard(held.id) : null;
-                return { key: pick, face: card && held ? <CardFace monster={card} hand level={held.saved?.level ?? 1} live={reserveLive(held, card)} fake={held.fake} gems={held.toll ? `${card.gems}+1` : undefined} /> : null };
+                return { key: pick, face: card && held ? <CardFace monster={card} hand level={held.saved?.level ?? 1} live={reserveLive(held, card)} fake={held.fake} gems={heldGems(held, card)} /> : null };
               }
               const id = mine.hand[Number(pick.slice(2))] ?? "";
               return { key: pick, face: <CardFace spellId={id} hand gems={mine.tolls?.[Number(pick.slice(2))] ? `${spellCard(id)?.gems ?? 0}+1` : undefined} /> };
@@ -13191,6 +13253,11 @@ function PlayPage() {
             </CardShatter>
           );
         })}
+        {handBreaks.map((item) => (
+          <CardShatter key={`hb-${item.id}`} box={item.box} onDone={() => setHandBreaks((list) => list.filter((row) => row.id !== item.id))}>
+            {item.face}
+          </CardShatter>
+        ))}
         {/* Gc6: quái sắp bị hạ hoặc làm đạn hiến tế trong hàng chờ hiện hình tĩnh "lá chớm vỡ" (khung ~12 của hiệu ứng vỡ) kèm máu 0 đỏ. */}
         {([0, 1] as const).flatMap((owner) =>
           duel.players[owner].field.map((mon, index) => {
@@ -13329,7 +13396,7 @@ function PlayPage() {
                 const react = standCard ? { label: "Thế thân trên tay", go: () => apply(standIn(duel, index)) } : null;
                 const reactLook = react ? bookSkill(id, react.label, card.skill ?? "") : undefined;
                 return (
-                  <div key={`${id}-${index}`} className={`hand-pick${picked && !tutorial ? " is-up" : ""}${stage?.index === index && stageOk ? " is-out" : ""}${drawShows.some((show) => show.target === `r:${index}`) ? " is-away" : ""}`} data-hand={`r:${index}`} style={fanStyle(index)}>
+                  <div key={`${id}-${index}`} className={`hand-pick${picked && !tutorial ? " is-up" : ""}${stage?.index === index && stageOk ? " is-out" : ""}${drawShows.some((show) => show.target === `r:${index}`) ? " is-away" : ""}${handHurt.includes(`r:${index}`) ? " is-hurt" : ""}`} data-hand={`r:${index}`} style={fanStyle(index)}>
                     <button
                       type="button"
                       className={`hand-card press is-monster${lit ? " is-open" : ""}${standCard || swapCard ? " is-alert" : ""}${summonable ? " is-summonable" : ""}${summonable && combo.hand.includes(index) ? " is-combo" : ""}${pactFlash && id === "trieu-hoi-ac-ma" && held.pactSigned ? " is-pactflash" : ""}${held.fade ? " is-fade" : ""}${fuseHands.has(index) ? " is-fuse" : ""}${drag?.kind === "summon" && drag.index === index ? " is-ghosting" : ""}${(fuseAsk && fuseAsk.phase !== "ask" && fuseAsk.reserveIndex === index) || (fuseShow?.set && (fuseShow.index === index || fuseShow.set.mats.some((mat) => mat.index === index))) ? " is-fuse-hide" : ""}`}
@@ -13341,7 +13408,8 @@ function PlayPage() {
                       onPointerMove={move}
                       onPointerUp={end}
                     >
-                      <CardFace monster={card} hand level={held.saved?.level ?? 1} live={live} gems={held.toll ? `${card.gems}+1` : undefined} fake={held.fake} selected={lit} />
+                      <CardFace monster={card} hand level={held.saved?.level ?? 1} live={live} gems={heldGems(held, card)} fake={held.fake} selected={lit} />
+                      {id === "ken-ngai" && held.saved ? <b className="hand-count" aria-label={tr("Số đếm")}>{Math.max(0, held.saved.level ?? 0)}</b> : null}
                       {gateLocked(you, id) ? <span className="gate-pin" aria-label={tr("Đang khoá")}><Glyph name="padlock" fill="#ff6ad8" /></span> : null}
                       {riteHand === index && !(drag?.kind === "summon" && drag.index === index) ? <RiteRing /> : null}
                     </button>
@@ -13634,7 +13702,7 @@ function PlayPage() {
                         // Chủ game 02/12: nói rõ vì sao chưa triệu hồi được: thiếu mana, thiếu sao hoặc hết lượt triệu hồi.
                         const sc = monsterCard(stage.id);
                         if (!sc) return tr("Chưa triệu hồi được.");
-                        if (you.orb < sc.gems) return <>{tr("Cần")} {sc.gems} <i className="mana-gem stage-need" /> {tr("để triệu hồi")}</>;
+                        if (you.orb < pileGems(stageHeld ?? stage)) return <>{tr("Cần")} {pileGems(stageHeld ?? stage)} <i className="mana-gem stage-need" /> {tr("để triệu hồi")}</>;
                         if (you.stars < starsOf(sc)) return <>{tr("Cần")} {starsOf(sc)} <i className="stage-need-star">★</i> {tr("để triệu hồi")}</>;
                         if (you.summons >= 1) return tr("Đã hết lượt triệu hồi.");
                         return tr("Chưa triệu hồi được.");
@@ -13667,7 +13735,7 @@ function PlayPage() {
                 {stage.clock?.form && monsterCard(stage.clock.form) ? (
                   <CardFace monster={monsterCard(stage.clock.form)!} hand />
                 ) : (
-                  <CardFace monster={monsterCard(stageHeld.id)!} hand level={stageHeld.saved?.level ?? 1} live={reserveLive(stageHeld, monsterCard(stageHeld.id)!)} gems={stageHeld.toll ? `${monsterCard(stageHeld.id)!.gems}+1` : undefined} fake={stageHeld.fake} />
+                  <CardFace monster={monsterCard(stageHeld.id)!} hand level={stageHeld.saved?.level ?? 1} live={reserveLive(stageHeld, monsterCard(stageHeld.id)!)} gems={heldGems(stageHeld, monsterCard(stageHeld.id)!)} fake={stageHeld.fake} />
                 )}
               </button>
             </CardShow>
@@ -13728,7 +13796,7 @@ function PlayPage() {
               {drawShow.target.startsWith("r:") && you.reserve[Number(drawShow.target.slice(2))] && monsterCard(you.reserve[Number(drawShow.target.slice(2))].id) ? (
                 ((held) => (
                   <span className="hand-card is-monster stage-face">
-                    <CardFace monster={monsterCard(held.id)!} hand level={held.saved?.level ?? 1} live={reserveLive(held, monsterCard(held.id)!)} gems={held.toll ? `${monsterCard(held.id)!.gems}+1` : undefined} fake={held.fake} />
+                    <CardFace monster={monsterCard(held.id)!} hand level={held.saved?.level ?? 1} live={reserveLive(held, monsterCard(held.id)!)} gems={heldGems(held, monsterCard(held.id)!)} fake={held.fake} />
                   </span>
                 ))(you.reserve[Number(drawShow.target.slice(2))])
               ) : you.hand[Number(drawShow.target.slice(2))] ? (
@@ -14396,10 +14464,10 @@ function PlayPage() {
             <>
               <button type="button" className="inspect-dismiss" aria-label="Đóng kỹ năng" onClick={() => setInspect(null)} />
               <div className="inspect-card">
-                <CardFace monster={shownMonster} gems={reserveToll ? `${shownMonster.gems}+1` : undefined} live={reserveHeld && shownMonster ? reserveLive(reserveHeld, shownMonster) : undefined} />
+                <CardFace monster={shownMonster} gems={reserveHeld ? heldGems(reserveHeld, shownMonster) : undefined} live={reserveHeld && shownMonster ? reserveLive(reserveHeld, shownMonster) : undefined} />
                 <div className="inspect-copy is-skill">
                   <strong>{shownMonster.name}</strong>
-                  <p>{`${reserveHeld && (reserveHeld.id === "trieu-hoi-ac-ma" || reserveHeld.pactCut) ? pileStars(reserveHeld) : shownMonster.stars} sao · ${reserveToll ? `${shownMonster.gems}+1` : shownMonster.gems} gem`}</p>
+                  <p>{`${reserveHeld && (reserveHeld.id === "trieu-hoi-ac-ma" || reserveHeld.pactCut) ? pileStars(reserveHeld) : shownMonster.stars} sao · ${(reserveHeld ? heldGems(reserveHeld, shownMonster) : undefined) ?? shownMonster.gems} gem`}</p>
                   <p className="ink-skill">
                     <CopyText text={shownMonster.skill ?? ""} />
                   </p>

@@ -17057,3 +17057,33 @@ b.ink-god-osiris { color: #ff3b3b; }
   .act-note.is-notice, .eye-dot { animation: none; }
   .stage .actions.is-spread > .eye-note.is-squint .act-new { animation-duration: 6s; }
 }
+
+/* Lá quái trên tay (chủ game 22/12): số đếm của Kén ngài (chạy ngược trên tay), cùng màu cam với ô đếm skill đặc trưng trên sân. */
+.hand-count {
+  position: absolute;
+  right: -0.2rem;
+  top: 0.25rem;
+  z-index: 6;
+  min-width: 1.45rem;
+  height: 1.45rem;
+  padding: 0 0.25rem;
+  display: grid;
+  place-items: center;
+  border-radius: 0.75rem;
+  font: 800 0.95rem/1 inherit;
+  font-variant-numeric: tabular-nums;
+  color: #ff8a00;
+  background: rgba(18, 10, 6, 0.78);
+  box-shadow: 0 0 0 1.5px #ffb24a, 0 0 0 2.5px #000;
+  text-shadow: 0 1px 0 #3a1a00, 0 0 3px #000;
+  pointer-events: none;
+}
+/* Lá trên tay chịu sát thương bất lợi mà chưa chết (Slime hồi sinh tại chỗ...): chớp đỏ nhẹ một nhịp. */
+.hand-pick.is-hurt .hand-card { animation: hand-hurt 0.6s ease-out 1; }
+@keyframes hand-hurt {
+  0% { filter: brightness(1.7) saturate(1.8) drop-shadow(0 0 0.5rem #ff2a2a); }
+  100% { filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hand-pick.is-hurt .hand-card { animation: none; }
+}
