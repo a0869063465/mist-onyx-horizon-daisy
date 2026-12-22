@@ -213,6 +213,8 @@ function write(store: Store) {
 }
 
 const STALE_SKILLS: Array<[string, string]> = [
+  // Phù thuỷ thời gian (22/12): thêm Lưu ý thất bại cho Cường hoá Lão Hoá và Dòng chảy thời gian.
+  ["phu-thuy-thoi-gian", "__**Lão hoá**__. \nChọn 1 quái thú là đối thủ hoặc đồng minh.\nĐồng minh (1-3 sao) tăng 35% chỉ số. \nĐối thủ giảm 35% chỉ số,\n\n__**Cường hoá Lão Hoá.**__\nVòng quay thời gian sẽ mở ra\nNếu thành công. Cường hoá Láo hoá tiêu diệt ngay kẻ địch. \nĐồng minh đặc biệt thì tiến hoá.\n\n**__Dòng chảy thời gian__**. \nTốn 2 mana. Ảnh hưởng của ma pháp cường hoá của lão hoá lên tất cả các bài quân trên sân."],
   // Long thần hoàn (18/12): Biến hoá theo mốc 3/4 sao, thêm Tiến hóa 5/6 sao, mỗi skill một Lưu ý.
   ["long-than-hoan", "**__Biến hoá__**:\nKhi ra sân, chọn 1 trong 3 lá phép tạo trên tay để biến hình.\n(Khi ngươi đạt đủ 4 sao sẽ có thêm 3 dạng biến hình nữa, và được nâng cấp thêm 1 công 2 máu)\n\n**__Linh hoạt__**:\nMỗi lần đổi dạng, long thần hồi 1 máu, nhận 1 công dùng cho lần tấn công tiếp theo.\n\nLưu ý: Các lá phép biến hình sẽ biến đổi hình dáng của long thần, và ban hiệu ứng ngay lập tức.\nLong thần sẽ trở về các chỉ số gốc sau khi nó tấn công xong."],
   // Beta (17/12): Hút thẳng từ bộ bài xuống sân, hoàn 1 mana nếu không làm được.

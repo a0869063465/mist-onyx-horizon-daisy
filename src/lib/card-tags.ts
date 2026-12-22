@@ -307,6 +307,19 @@ export function taggedFor(cardName: string, skillName: string): TaggedSkill | nu
 
 /** Lá phép ngoài bộ viết tay (không nằm trong dữ liệu sinh `card-tags-data.ts`, để `gen_tags.py` không ghi đè). Chữ chủ game, chỉ thêm nhãn màu; `spellu` = tên skill hồng gạch chân. */
 const TAGGED_EXTRA_SPELLS: Record<string, TaggedSkill> = {
+  // Cổng dung hợp (chủ game 21/12, thêm dòng cuối 22/12): chữ chủ game; ngoặc đơn xuống Lưu ý.
+  "Cổng dung hợp": {
+    lines: [
+      '{act|Tự đưa lên sân, khi} {ally|bộ bài của bạn} là {spell|"Bộ bài dung hợp"},',
+      "{spellu|Mở cổng}: mỗi khi bạn {act|triệu hồi} 1 {fuse|quái thú dung hợp} hoặc khi nó {blood|xuống mồ}, bạn được {act|rút} 1 lá bài.",
+    ],
+    notes: [
+      "Nếu đó là {fuse|quái dung hợp} bậc 2 thì được {act|rút} 2 lá.",
+      "{spell|Bộ bài dung hợp}, là bộ bài có ít nhất 5 {fuse|quái thú hợp nhất} trở lên.",
+      "Nếu bạn đã nhận 1 lá từ {fuse|quái dung hợp} bậc 1, thì chỉ nhận thêm 1 lá khi nâng lên bậc 2.",
+      "Mỗi loại {fuse|quái thú hợp nhất} chỉ tính {turn|1 lần}.",
+    ],
+  },
   "Cổng không gian GX-01": {
     lines: [
       '{act|Tự đưa lên sân, khi} {ally|bộ bài của bạn} là {spell|"Bộ bài độc nhất"},',
@@ -315,6 +328,18 @@ const TAGGED_EXTRA_SPELLS: Record<string, TaggedSkill> = {
     ],
   },
 };
+
+// Phù thuỷ thời gian (chủ game 22/12): Lưu ý thất bại, thêm vào cuối mục skill của bản sinh `card-tags-data.ts` (không ghi đè được).
+{
+  const time = TAGGED_MONSTERS["Phù thuỷ thời gian"];
+  for (const [key, text] of [
+    ["Cường hoá Lão hoá", "Vòng xoay thất bại, ta sẽ {act|tự hủy}."],
+    ["Dòng chảy thời gian", "Vòng xoay thất bại, ta sẽ {act|tự hủy}, và {ally|người chơi} {blood|mất 12 máu}."],
+  ] as const) {
+    const own = time?.[key];
+    if (own) own.notes = [...(own.notes ?? []), "Lưu ý: " + text];
+  }
+}
 
 /** Lá còn thiếu chữ chi tiết mức 3 (11/12): gắn nhãn màu lên ĐÚNG chữ trong catalog, không viết thêm; ngoặc đơn đã xuống `notes`. */
 Object.assign((TAGGED_SKILLS["Thần gió"] ??= {}), {
