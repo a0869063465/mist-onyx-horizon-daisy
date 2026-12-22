@@ -60,7 +60,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
     "{ally|Những nguyền rủa này} kéo dài {turn|6 lượt}."
    ],
    "notes": [
-    "Nếu skill của {foe|kẻ địch} là sát thương hỗn hợp, thì giảm {mag|sát thương phép} và {phys|sát thương vật lý} trước."
+    "Nếu skill của {foe|kẻ địch} là {act|sát thương hỗn hợp}, thì giảm {mag|sát thương phép} và {phys|sát thương vật lý} trước."
    ]
   }
  },
@@ -112,7 +112,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
   "Bắt Giữ": {
    "lines": [
     "{act|Tiêu hao} {mana|0 mana}, và không tính là hành động: {act|chọn} {foe|1 quái thú địch} rồi {mute|khoá cứng} nó {turn|đến hết lượt này}.",
-    "{foe|Quái đó} hiện nguyên hình, {mute|bị khoá hành động}, và {mute|bị khoá} cả các buff phòng ngự có lợi."
+    "{foe|Quái đó} hiện nguyên hình, {mute|bị khoá hành động}, và {mute|bị khoá} cả các buff phòng ngự {turn|có lợi}."
    ],
    "notes": [
     "{spell|Bắt Giữ} chỉ dùng được {turn|một lần mỗi lượt}."
@@ -430,7 +430,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
  "Người tiền sử dung nham": {
   "Săn bắt vì bạn": {
    "lines": [
-    "Khi {act|tấn công}, {mag|sát thương} ăn vào {hp|máu} của {foe|mục tiêu} sẽ được hồi cho {mon|Người tiền sử đất}. Phần {mag|sát thương dư} thì hồi cho {mon|Người tiền sử dung nham}."
+    "Khi {act|tấn công}, {mag|sát thương} ăn vào {hp|máu} của {foe|mục tiêu} sẽ được hồi cho {mon|Người tiền sử đất}. Phần {ally|sát thương dư} thì hồi cho {mon|Người tiền sử dung nham}."
    ]
   },
   "Ngủ đông": {
@@ -683,7 +683,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
   "Súng phóng lựu": {
    "lines": [
     "{act|Tiêu hao} {mana|1 mana}. {act|Chọn} {foe|1 mục tiêu}.",
-    "{act|Tạo} cơn mưa bom {turn|5 quả}, mỗi quả {tru|1 sát thương chuẩn}, nhằm đa phần vào {foe|mục tiêu chính} và lạc đạn bay đến {foe|quái địch khác} hoặc {foe|người chơi địch}."
+    "{act|Tạo} cơn mưa bom {skname|5 quả}, mỗi quả {tru|1 sát thương chuẩn}, nhằm đa phần vào {foe|mục tiêu chính} và lạc đạn bay đến {foe|quái địch khác} hoặc {foe|người chơi địch}."
    ]
   }
  },
@@ -727,7 +727,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
   "Cầu lửa địa ngục": {
    "lines": [
     "{act|Tiêu hao} {mana|1 mana}. Nó {act|khạc} {spell|quả cầu lửa địa ngục}, {act|gây sát thương hỗn hợp} ({phys|4 vật lý}, {mag|5 phép} và {tru|2 chuẩn}) lên {foe|quái thú trúng đòn}.",
-    "Nếu {act|tiêu diệt} {foe|quái thú đó} mà {mag|sát thương còn dư từ 6 trở lên}, nó {mag|gây sát thương còn dư} lên {foe|tất cả quái thú còn lại của kẻ địch}."
+    "Nếu {act|tiêu diệt} {foe|quái thú đó} mà {ally|sát thương còn dư} từ 6 trở lên, nó {act|gây} {ally|sát thương còn dư} lên {foe|tất cả quái thú còn lại của kẻ địch}."
    ]
   }
  },
@@ -747,7 +747,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
    "lines": [
     "{turn|Mỗi lượt} {act|quay thưởng} {turn|1 lần}; {turn|lượt quay} không ảnh hưởng đến hành động.",
     "Nếu vòng quay {act|trúng} 2 ô giống nhau thì nhận được {act|hiệu ứng}. {act|Quay trượt} thì {mag|tăng sát thương} cho {spell|Con bạc nổi giận}.",
-    "{spell|Số 7}: nhận mọi {ally|hiệu ứng có lợi}. ({evo|Cường hoá}: nhận mọi {act|hiệu ứng} {evo|cường hoá}.)",
+    "{spell|Số 7}: nhận mọi {turn|hiệu ứng có lợi}. ({evo|Cường hoá}: nhận mọi {act|hiệu ứng} {evo|cường hoá}.)",
     "{spell|Kiếm}: tăng {sheet-atk|vĩnh viễn 2 công}. ({evo|Cường hoá}: thêm {sheet-atk|2 công}.)",
     "{spell|Khiên}: tăng {def|vĩnh viễn 1 thủ} và {mdef|1 thủ phép}. ({evo|Cường hoá}: thêm {def|1 thủ} và {mdef|1 thủ phép}.)",
     "{spell|Thập tự}: {hp|hồi 3 máu}; {hp|máu dư} thành {hp|máu tối đa}. ({evo|Cường hoá}: thêm {hp|3 máu tối đa}.)",
@@ -807,7 +807,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
   "Hoả cầu địa ngục": {
    "lines": [
     "{act|Tiêu hao} {mana|1 mana}. Hắn {act|khạc} {spell|quả cầu lửa địa ngục}, {act|gây sát thương hỗn hợp} ({phys|5 vật lý}, {mag|6 phép} và {tru|3 chuẩn}) lên {foe|quái thú trúng đòn}.",
-    "Nếu {act|tiêu diệt} {foe|quái thú đó} mà {mag|sát thương còn dư từ 7 trở lên}, nó {mag|gây sát thương còn dư} lên {foe|tất cả quái thú còn lại của kẻ địch}."
+    "Nếu {act|tiêu diệt} {foe|quái thú đó} mà {ally|sát thương còn dư} từ 7 trở lên, nó {act|gây} {ally|sát thương còn dư} lên {foe|tất cả quái thú còn lại của kẻ địch}."
    ]
   }
  },
@@ -914,7 +914,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
  "Chị em Harpie": {
   "Chị em": {
    "lines": [
-    "{turn|Khi lá bài này ra sân}, nó {act|tách} làm {mon|3 lá chị em Harpie} khác nhau. Họ dùng chung các chỉ số; {mute|hiệu ứng bất lợi} và {ally|có lợi} cũng gánh chung, coi như tuy là 3 lá bài mà chỉ là 1, và chung {turn|1 lần} {act|tấn công}.",
+    "{turn|Khi lá bài này ra sân}, nó {act|tách} làm {mon|3 lá chị em Harpie} khác nhau. Họ dùng chung các chỉ số; {mute|hiệu ứng bất lợi} và {turn|có lợi} cũng gánh chung, coi như tuy là 3 lá bài mà chỉ là 1, và chung {turn|1 lần} {act|tấn công}.",
     "Nếu có {mon|Harpie} {place|trên sân}, nó giữ hoàn toàn các chỉ số và keyword của cô ấy, sau đó cộng thêm với các chỉ số này; nếu không có thì lấy chỉ số gốc trên lá bài."
    ]
   }
@@ -937,7 +937,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
   },
   "Chị em": {
    "lines": [
-    "{turn|Khi lá bài này ra sân}, nó {act|tách} làm {mon|3 lá chị em Harpie} khác nhau. Họ dùng chung các chỉ số; {mute|hiệu ứng bất lợi} và {ally|có lợi} cũng gánh chung, coi như tuy là 3 lá bài mà chỉ là 1, và chung {turn|1 lần} {act|tấn công}.",
+    "{turn|Khi lá bài này ra sân}, nó {act|tách} làm {mon|3 lá chị em Harpie} khác nhau. Họ dùng chung các chỉ số; {mute|hiệu ứng bất lợi} và {turn|có lợi} cũng gánh chung, coi như tuy là 3 lá bài mà chỉ là 1, và chung {turn|1 lần} {act|tấn công}.",
     "Nếu có {mon|Harpie} {place|trên sân}, nó giữ hoàn toàn các chỉ số và keyword của cô ấy, sau đó cộng thêm với các chỉ số này; nếu không có thì lấy chỉ số gốc trên lá bài."
    ]
   }
@@ -960,7 +960,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
   },
   "Chị em": {
    "lines": [
-    "{turn|Khi lá bài này ra sân}, nó {act|tách} làm {mon|3 lá chị em Harpie} khác nhau. Họ dùng chung các chỉ số; {mute|hiệu ứng bất lợi} và {ally|có lợi} cũng gánh chung, coi như tuy là 3 lá bài mà chỉ là 1, và chung {turn|1 lần} {act|tấn công}.",
+    "{turn|Khi lá bài này ra sân}, nó {act|tách} làm {mon|3 lá chị em Harpie} khác nhau. Họ dùng chung các chỉ số; {mute|hiệu ứng bất lợi} và {turn|có lợi} cũng gánh chung, coi như tuy là 3 lá bài mà chỉ là 1, và chung {turn|1 lần} {act|tấn công}.",
     "Nếu có {mon|Harpie} {place|trên sân}, nó giữ hoàn toàn các chỉ số và keyword của cô ấy, sau đó cộng thêm với các chỉ số này; nếu không có thì lấy chỉ số gốc trên lá bài."
    ]
   }
@@ -983,7 +983,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
   },
   "Chị em": {
    "lines": [
-    "{turn|Khi lá bài này ra sân}, nó {act|tách} làm {mon|3 lá chị em Harpie} khác nhau. Họ dùng chung các chỉ số; {mute|hiệu ứng bất lợi} và {ally|có lợi} cũng gánh chung, coi như tuy là 3 lá bài mà chỉ là 1, và chung {turn|1 lần} {act|tấn công}.",
+    "{turn|Khi lá bài này ra sân}, nó {act|tách} làm {mon|3 lá chị em Harpie} khác nhau. Họ dùng chung các chỉ số; {mute|hiệu ứng bất lợi} và {turn|có lợi} cũng gánh chung, coi như tuy là 3 lá bài mà chỉ là 1, và chung {turn|1 lần} {act|tấn công}.",
     "Nếu có {mon|Harpie} {place|trên sân}, nó giữ hoàn toàn các chỉ số và keyword của cô ấy, sau đó cộng thêm với các chỉ số này; nếu không có thì lấy chỉ số gốc trên lá bài."
    ]
   }
@@ -1119,7 +1119,7 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
  "Kiếm vương long thần hiệu": {
   "lines": [
    "{act|Ban} {spell|nội tại}: {mute|xoá bỏ} {def|toàn bộ thủ} và {mdef|thủ phép} của {foe|quái thú bị long thần tấn công}.",
-   "Và nếu {atk|đòn đánh tay} {act|hạ gục} {foe|nó}, sát thương dư gây thẳng lên {foe|người chơi đối thủ}.",
+   "Và nếu {atk|đòn đánh tay} {act|hạ gục} {foe|nó}, {ally|sát thương dư} gây thẳng lên {foe|người chơi đối thủ}.",
    "Tăng {sheet-atk|1 công} {turn|đến hết} {atk|đòn đánh tiếp theo}."
   ]
  },
@@ -1202,7 +1202,7 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
  "Song sát": {
   "lines": [
    "{act|Chọn} {ally|2 quái thú đồng minh} để cùng {act|nhắm} vào {foe|1 kẻ địch}.",
-   "{mag|Mỗi đợt sát thương} bị chặn bởi {def|thủ} hay {mdef|thủ phép} của {foe|kẻ địch đó} sẽ làm nó {blood|mất lớp phòng ngự đó} {turn|cho đến hết giao tranh}."
+   "{ally|Mỗi đợt sát thương} bị chặn bởi {def|thủ} hay {mdef|thủ phép} của {foe|kẻ địch đó} sẽ làm nó {blood|mất lớp phòng ngự đó} {turn|cho đến hết giao tranh}."
   ]
  },
  "Suối nguồn sinh mệnh": {

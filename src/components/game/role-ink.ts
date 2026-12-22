@@ -57,6 +57,14 @@ const ROLE_RULES: Array<{ ink: RoleInk; re: RegExp }> = [
   // Phe mình (xanh lá). "ta" và "bạn" là phe mình (mức 3 tô xanh lá).
   rule("ally", String.raw`(?:\d+\s+)?(?:quái\s+thú\s+đồng\s+minh|đồng\s+minh)(?:\s+(?:bất\s+kỳ|đầu\s+tiên|khác))?|(?:người\s+chơi\s+)?(?:cả\s+)?(?:hai|2)\s+(?:bên|phe)|phe ta|bộ bài của bạn|bạn|ta`),
   // Quái: loại quái chung xanh lam (đồng bộ 22/12), quái ẩn mình xám (như mức 3).
+  // Chủ game 22/12 (đợt 5 chốt thêm): "sát thương đợt/dư" là ĐỐI TƯỢNG, xanh lá trọn cụm; "5 quả" (vật thể do skill tạo, mưa bom) hồng như tên skill; "có lợi" xanh lam như chỉ số được tăng;
+  // "sát thương hỗn hợp" vàng trọn cụm; mốc "Khi triệu hồi" xanh lam trọn cụm.
+  rule("ally", String.raw`(?:mỗi\s+)?đợt\s+(?:đầu\s+)?sát thương|sát thương\s+(?:còn\s+)?(?:đợt(?:\s+(?:đầu|sau|kế))?|dư(?:\s+thừa)?)`),
+  rule("skname", String.raw`\d+\s+quả(?![\p{L}])`),
+  rule("turn", String.raw`(?:khi|lúc)\s+(?:được\s+)?triệu hồi|(?:hiệu ứng\s+)?có lợi`),
+  rule("act", String.raw`(?:gây\s+)?sát thương hỗn hợp`),
+  // "Gây N sát thương" không nêu loại: sát thương kỹ năng, hồng tím trọn cụm (chủ game 22/12).
+  rule("mag", String.raw`(?:gây\s+(?:thêm\s+)?)?\d+\s+sát thương(?!\s+(?:vật lý|chuẩn|phép|kỹ năng|hỗn hợp|dư|đợt))(?![\p{L}])`),
   rule("hide", String.raw`(?:quái\s+thú\s+|quái\s+)?ẩn\s+mình`),
   rule("mon", String.raw`(?:\d+\s+)?(?:chiến\s+binh\s+nam\s+châm|chiến\s+binh|nam\s+châm|hiệp\s+sĩ|phù\s+th(?:uỷ|ủy)|long\s+thần|quái\s+thú|quái|chim|rồng)`),
   // Số sao: xanh lá cả bốn mức (chủ game 21/12).

@@ -10,7 +10,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "long-than-transform": ["{act|Chọn} 1/6 dạng của Long thần để ứng biến"],
   "long-than-phuong-hoang": ["Long thần {act|tăng} {sheet-atk|1 công} và {act|lan} đòn đánh kế ra {foe|toàn sân địch} với sát thương chuẩn bằng 35% công"],
   "long-than-nguyet-quang": ["{act|Ban} {ward|khiên phép} cho Long thần và {act|hồi} {sheet-hp|1 máu} cho toàn thể đồng minh"],
-  "long-than-kiem-vuong": ["Long thần {atk|ra đòn} {act|bỏ qua} {sheet-guard|phòng ngự}, hạ mục tiêu thì sát thương dư {act|đánh thẳng vào người chơi}"], // Claude đề xuất 13/12, CHỜ duyệt
+  "long-than-kiem-vuong": ["Long thần {atk|ra đòn} {act|bỏ qua} {sheet-guard|phòng ngự}, hạ mục tiêu thì {ally|sát thương dư} {act|đánh thẳng vào người chơi}"], // Claude đề xuất 13/12, CHỜ duyệt
   "long-than-bach-ho": ["Long thần {atk|ra đòn} {act|gây} {mute|đóng băng} và {mute|vô hiệu} skill bị động của mục tiêu"], // Claude đề xuất 13/12, CHỜ duyệt
   "long-than-cuong-quyen": ["{act|Hồi} {sheet-hp|2 máu} cho Long thần, {act|tăng} {sheet-guard|1 phòng ngự} nếu đang bị thương và {act|chặn} được 2 lần"],
   "long-than-huy-su": ["Long thần ra {mag|đòn đánh phép} và {act|tăng} {sheet-def|4 thủ}"],
@@ -64,7 +64,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "qua-trung-thien-su": ["{mute|Ngăn chặn} đòn của quái thú địch và {act|cho} quái thú bị nhắm {atk|trả đòn}"],
   "trai-tim-thien-su": ["{act|Giải trừ} mọi bất lợi và {act|hồi đầy} {sheet-hp|máu} cho {ally|1 quái thú đồng minh}"],
   // Claude đề xuất 12/12, chủ game đã duyệt 12/12.
-  "song-ma-phap-lan-toa": ["{act|Khắc} thêm {spell|2 ấn chú hắc thuật}, rồi Phù Thuỷ Áo Đen {act|gây} {spell|sát thương phép bóng tối} lên {foe|toàn bộ quái thú địch}"],
+  "song-ma-phap-lan-toa": ["{act|Khắc} thêm {spell|2 ấn chú hắc thuật}, rồi Phù Thuỷ Áo Đen {act|gây} {mag|sát thương phép bóng tối} lên {foe|toàn bộ quái thú địch}"],
   // Claude đề xuất 08/12, CHỜ chủ game duyệt.
   "linh-hon-bat-diet": ["{act|Giải trừ} mọi bất lợi và {act|hồi đầy} {sheet-hp|máu} cho {ally|1 quái thú đồng minh}"],
   "guong-ky-uc": ["{act|Tạo bản sao} {ally|1 đồng minh đã hy sinh}"],
@@ -158,7 +158,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "kizuran": ["{act|Biến} sát thương nhận thành điểm để {act|tạo giáp ảo} cho Người tiền sử dung nham"],
   "ke-giam-ho-linh-hon": ["{act|Hồi} {sheet-hp|máu} cho đồng minh bằng sát thương vừa gây ra"],
   "mat-xanh-huy-diet": ["Đòn đánh thành {spell|tia sáng} {act|gây} sát thương chuẩn"],
-  "mat-do-tan-pha": ["{act|Khạc} {spell|cầu lửa} {act|gây} sát thương hỗn hợp và lan sang {foe|kẻ địch}"],
+  "mat-do-tan-pha": ["{act|Khạc} {spell|cầu lửa} {act|gây sát thương hỗn hợp} và lan sang {foe|kẻ địch}"],
   "hoa-an-thit-nguoi": ["{act|Cướp} 2 {sheet-hp|máu tối đa} của 1 kẻ địch"],
   "thuong-quan-long": ["{act|Bắn} 3 nòng, mỗi nòng {act|gây} sát thương khác loại lên {foe|kẻ địch} ngẫu nhiên"],
   "may-nem-bom-hinh-nhen": ["{act|Ném} {spell|bom} {act|gây} sát thương chuẩn vào mục tiêu chính và lan sang {foe|kẻ địch khác}"],

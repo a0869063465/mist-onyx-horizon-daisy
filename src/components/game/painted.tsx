@@ -40,6 +40,8 @@ for (const chips of Object.values(MONSTER_CHIPS)) {
 }
 NOTICE_RULES.push(
   // Bảng màu đồng bộ 22/12: sát thương phép hồng tím (`mag`), sát thương vật lý cam (`phys`), tên skill hồng (`skill`), thủ/khiên vật lý vàng đậm (`def`).
+  { text: "sát thương phép bóng tối", ink: "mag" },
+  { text: "Sát thương phép bóng tối", ink: "mag" },
   { text: "sát thương phép", ink: "mag" },
   { text: "sát thương kỹ năng", ink: "mag" },
   { text: "Khiên vật lý", ink: "def" },

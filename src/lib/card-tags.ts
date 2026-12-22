@@ -164,7 +164,7 @@ TAGGED_SKILLS["Phù Thuỷ Áo Đen"] = {
     lines: [
       "Khi {act|được triệu hồi}, {act|chọn} {spell|2 lá phép} của {mon|hắc pháp sư} {place|lên tay}, sẽ {act|đổi lại} hoặc {act|trao lại} {spell|2 lá khác} sau {turn|2 lượt}.",
       "{turn|Mỗi khi} {ally|người chơi} {act|dùng} {spell|phép} sẽ {act|tạo} {spell|ấn chú hắc thuật} lên {foe|quái mạnh nhất phe địch}.",
-      "{foe|Quái} có {spell|ấn} dính {spell|sát thương phép bóng tối} thì {act|gánh thêm} {mag|60% sát thương}, và {blood|huỷ ấn}.",
+      "{foe|Quái} có {spell|ấn} dính {mag|sát thương phép bóng tối} thì {act|gánh thêm} {mag|60% sát thương}, và {blood|huỷ ấn}.",
     ],
     notes: ["Những {spell|ấn chú} tiếp theo sẽ khắc lên {foe|những quái còn lại}.", "Mỗi {spell|lá} được {act|chọn} 1 trong 3."],
   },
@@ -184,7 +184,7 @@ TAGGED_SKILLS["Phù Thuỷ Áo Đen"] = {
 };
 TAGGED_SKILLS["Nhà ảo thuật hỗn mang"] = {
   "Phép thuật bóng tối tối thượng": {
-    lines: ["Mỗi {mag|đợt sát thương} {act|đánh dấu} {foe|mục tiêu}. Đợt sau nổ dấu trước {mag|gây 160%} rồi đánh dấu lại."],
+    lines: ["Mỗi {ally|đợt sát thương} {act|đánh dấu} {foe|mục tiêu}. Đợt sau nổ dấu trước {mag|gây 160%} rồi đánh dấu lại."],
   },
   "Liên hoàn hắc thuật": {
     lines: [
@@ -285,8 +285,8 @@ const TO_NOTES: Array<[string[], string, string, string]> = [
   [["Harpie Lady"], "Giáp và Vuốt", "(Nếu có {atk|đòn trả đòn} nữa ở phía sau thì sẽ {act|huỷ} {atk|đòn đó}.)", "Nếu có {atk|đòn trả đòn} nữa ở phía sau thì sẽ {act|huỷ} {atk|đòn đó}."],
   [["Harpie Lady"], "Mê hoặc", " (được {act|dùng} lên chính cô ấy)", "Được {act|dùng} lên chính cô ấy."],
   [["Harpie Lady"], "Roi điện", "({act|Huỷ} {atk|đòn trả đòn} của cô ấy sau đó nữa, nếu có.)", "{act|Huỷ} {atk|đòn trả đòn} của cô ấy sau đó nữa, nếu có."],
-  [["Mắt đỏ tàn phá"], "Cầu lửa địa ngục", " ({phys|4 vật lý}, {mag|5 phép} và {tru|2 chuẩn})", "Sát thương hỗn hợp gồm {phys|4 vật lý}, {mag|5 phép} và {tru|2 chuẩn}."],
-  [["Rồng ác ma"], "Hoả cầu địa ngục", " ({phys|5 vật lý}, {mag|6 phép} và {tru|3 chuẩn})", "Sát thương hỗn hợp gồm {phys|5 vật lý}, {mag|6 phép} và {tru|3 chuẩn}."],
+  [["Mắt đỏ tàn phá"], "Cầu lửa địa ngục", " ({phys|4 vật lý}, {mag|5 phép} và {tru|2 chuẩn})", "{act|Sát thương hỗn hợp} gồm {phys|4 vật lý}, {mag|5 phép} và {tru|2 chuẩn}."],
+  [["Rồng ác ma"], "Hoả cầu địa ngục", " ({phys|5 vật lý}, {mag|6 phép} và {tru|3 chuẩn})", "{act|Sát thương hỗn hợp} gồm {phys|5 vật lý}, {mag|6 phép} và {tru|3 chuẩn}."],
   [["Tiểu quỷ tinh nghịch"], "Rình rập", " ({act|triệu hồi}, {act|rút bài}, {act|tấn công}, {spell|dùng phép}, {skname|dùng skill})", "{act|Hành động} gồm {act|triệu hồi}, {act|rút bài}, {act|tấn công}, {spell|dùng phép}, {skname|dùng skill}."],
 ];
 for (const [cards, skill, cut, note] of TO_NOTES) {
