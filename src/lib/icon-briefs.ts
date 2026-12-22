@@ -337,9 +337,10 @@ function lines(at: SkillAt): string[] {
     case "con-thinh-no-cua-hai-vuong":
       return [deal(blow(mon, spellOnly(2 + 3 * (mon?.stored ?? 0))))];
     case "phu-thuy-thoi-gian": {
-      if (name === "Dòng chảy thời gian") return ["Lão hoá lên tất cả quái trên sân"];
+      // Lưu ý thất bại: chủ game 22/12, chờ duyệt.
+      if (name === "Dòng chảy thời gian") return ["Lão hoá lên tất cả quái trên sân", "Lưu ý: Vòng xoay thất bại, ta sẽ {act|tự hủy}, và {ally|người chơi} {blood|mất 12 máu}."];
       // Chủ game 30/10: line 1 on a foe, line 2 on an ally, whoever it is aimed at.
-      if (/cường hoá/i.test(name)) return ["Kẻ địch: bị tiêu diệt nếu vòng quay trúng", "Đồng minh đặc biệt: tiến hoá nếu vòng quay trúng"];
+      if (/cường hoá/i.test(name)) return ["Kẻ địch: bị tiêu diệt nếu vòng quay trúng", "Đồng minh đặc biệt: tiến hoá nếu vòng quay trúng", "Lưu ý: Vòng xoay thất bại, ta sẽ {act|tự hủy}."]; // Lưu ý chủ game 22/12, chờ duyệt
       const pct = num(t, /(\d+)%/, 35);
       return [`Kẻ địch: giảm ${pct}% chỉ số`, `Đồng minh: tăng ${pct}% chỉ số`];
     }

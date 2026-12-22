@@ -29,8 +29,10 @@ import {
   chaosSummon,
   CHAOS_MAGE,
   DARK_MAGE,
+  FLOW_MISS_HP,
   GAIA,
   offerVow,
+  vowBar,
   vowFeed,
   vowFeedPicks,
   vowFeedReady,
@@ -719,7 +721,7 @@ function skillMoves(state: Duel, mon: FieldMon, list: Move[]) {
       tryMove(list, state, ["skill", mon.uid, null, index, false, offers.slice(0, need).map((unit) => unit.uid).join(",")]);
     }
   }
-  if (id === "phu-thuy-thoi-gian" && me.orb >= 2) tryMove(list, state, ["skill", mon.uid, null, 2, true, null]);
+  if (id === "phu-thuy-thoi-gian" && me.orb >= 2 && me.hp > FLOW_MISS_HP) tryMove(list, state, ["skill", mon.uid, null, 2, true, null]);
   if (id === "rong-boc-trung") tryMove(list, state, ["stance", mon.uid]);
   if (id === "ken-ngai" && (mon.level ?? 0) >= 4 && (mon.level ?? 0) <= 5) selfs.push(1);
   if (id === "may-quay-thuong" && me.orb >= 1) aims.push(1);
@@ -893,7 +895,7 @@ function riteMoves(state: Duel, list: Move[]) {
         for (let j = i + 1; j < offers.length; j += 1) tryMove(list, state, ["rite", mon.uid, `${offers[i]},${offers[j]}`]);
       }
     }
-    if (mon.cardId === GAIA && !mon.dim && !(mon.path ?? 0)) tryMove(list, state, ["gaia", mon.uid]);
+    if (mon.cardId === GAIA && !mon.dim && !(mon.path ?? 0) && !vowBar(state, ME)) tryMove(list, state, ["gaia", mon.uid]);
   }
   // Hiến tế thêm (Vùng hỗn mang ở số 1 vừa chớp hồng): Nhà ảo thuật hỗn mang xuống sớm + Liên hoàn hắc thuật 0 mana.
   if (chaosEarlyReady(state, ME)) {
