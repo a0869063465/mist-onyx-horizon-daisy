@@ -2723,7 +2723,7 @@ function luckOf(kind: LuckKind, uid: string, p: number): boolean {
   return hit;
 }
 /**
- * CHỈ cho báo trước hàng chờ (`queueFates`, preview.ts), chạy trên bản sao: ghi lại các lần né / vòng quay trong `run` và
+ * Cho báo trước hàng chờ (`queueForecast`, preview.ts) và máy cân nhắc Trả đòn, chạy trên bản sao: ghi lại các lần né / vòng quay trong `run` và
  * ép kết quả theo `force` (undefined = để gieo như thường, `explore` rẽ nhánh). Sổ né của trận thật được cất đi và trả lại.
  */
 export function withLuck<T>(force: ((kind: LuckKind, uid: string) => boolean | undefined) | null, run: () => T): { value: T; rolls: LuckRoll[] } {
@@ -2741,6 +2741,30 @@ export function withLuck<T>(force: ((kind: LuckKind, uid: string) => boolean | u
     for (const [uid, dodged] of known) dodgeRolls.set(uid, dodged);
     dodgeSeen.splice(0, dodgeSeen.length, ...seen);
   }
+}
+
+/** Chỉ khác null trong `oneStep` (báo trước hàng chờ trên bản sao); trận thật luôn null. */
+let stepWatch: { stop: boolean } | null = null;
+/**
+ * CHỈ cho báo trước hàng chờ (chủ game 22/12: chỉ tính cho đòn đánh kế): chạy `run` mà dừng ngay khi hành động giải quyết
+ * trước tiên xong, không chạy tiếp hành động nằm dưới nó trong chuỗi, máy không trả lời Trả đòn, Virus ăn mòn không cắn
+ * tiếp. `stop`: đã dừng ở giữa chuỗi.
+ */
+export function oneStep<T>(run: () => T): { value: T; stop: boolean } {
+  const outer = stepWatch;
+  const own = { stop: false };
+  stepWatch = own;
+  try {
+    return { value: run(), stop: own.stop };
+  } finally {
+    stepWatch = outer;
+  }
+}
+/** Một phản ứng trong chuỗi vừa nổ xong: chuỗi đi tiếp; báo trước hàng chờ thì dừng ở đây. */
+function chainOn(state: Duel): Duel {
+  if (!stepWatch) return passResponseCore(state);
+  stepWatch.stop = true;
+  return state;
 }
 
 /** Ô vòng quay thời gian dừng lại: 0 và 3 là trúng. */
@@ -9037,6 +9061,10 @@ function robResume(state: Duel, ask: { uid: string; from: string }): Duel {
   const atkSide = ownerSide(state, ask.from) ?? ((1 - (ownerSide(state, ask.uid) ?? 0)) as Side);
   const back: Duel = { ...state, turn: atkSide, slayerRob: { attacker: ask.from, defender: ask.uid } };
   if (back.step !== "respond" || !back.pending) return { ...back, slayerRob: null };
+  if (stepWatch) {
+    stepWatch.stop = true;
+    return back;
+  }
   return passResponse(back);
 }
 
@@ -9153,7 +9181,7 @@ export function skipCounter(state: Duel): Duel {
  * được sát thương, hoặc trả phí xong thì hết tiền cho lá đang dùng được trên tay mà không hạ được kẻ đánh (tiếc mana).
  */
 function aiCounter(state: Duel, side: Side): Duel {
-  if (state.mode !== "ai" || side !== 1 || !state.counterAsk) return state;
+  if (state.mode !== "ai" || side !== 1 || !state.counterAsk || stepWatch) return state;
   const ask = state.counterAsk;
   // Thử trên bản sao: đòn Kiếm tiên đang chờ hồi của việc thật không bị bản thử dùng mất.
   // Kẻ đánh né được (chủ game 22/12: Trả đòn vẫn né bình thường): máy cân nhắc như đòn trúng, chọn Trả đòn rồi mới gieo né thật,
@@ -9641,6 +9669,7 @@ export function passResponse(state: Duel): Duel {
   const godSpell = state.pending?.kind === "spell" ? state.pending : null;
   const next = rhinoGuard(state, (from) => withSeed(state.hold?.seed, () => oneBlow(() => godWard(from, godSpell?.owner ?? null, godSpell?.cardId, (god) => spellShield(god, wardActor(god), passResponseCore)))));
   if (next === state || !state.hold) return next;
+  if (stepWatch?.stop) return settleSoulMirror(state, next);
   const resolved = next.pending !== state.pending || next.step !== state.step || next.winner !== state.winner || next.hold === null;
   if (!resolved) return next;
   const marked = traced(state, next, { kind: "pass", actor: state.hold.priority, ok: true, cardId: null, target: null, end: null });
@@ -9683,14 +9712,16 @@ function passResponseCore(state: Duel): Duel {
     const stamp = side === null ? null : turnStamp(state, ally);
     const rewound = side === null ? null : rewindAlly(state, side, ally);
     const cleared = { ...(rewound ?? state), hold: { ...hold, rewind: undefined } };
-    return passResponseCore(rewound && stamp ? note(cleared, `Cỗ máy thời gian đưa ${cardOf(stamp.mon).name} về ${stamp.born ? "trạng thái lúc vừa triệu hồi" : "trạng thái đầu 3 lượt chung trước"}.`, "spell") : cleared);
+    return rewound && stamp
+      ? chainOn(note(cleared, `Cỗ máy thời gian đưa ${cardOf(stamp.mon).name} về ${stamp.born ? "trạng thái lúc vừa triệu hồi" : "trạng thái đầu 3 lượt chung trước"}.`, "spell"))
+      : passResponseCore(cleared);
   }
-  if (hold.duo) return passResponseCore(duoLand(state));
-  if (hold.rush) return passResponseCore(rushLand(state));
-  if (hold.hoof) return passResponseCore(hoofLand(state));
-  if (hold.hexAtk) return passResponseCore(hexAtkLand(state));
-  if (hold.revive) return passResponseCore(reviveLand(state));
-  if (hold.veil) return passResponseCore(veilLand(state));
+  if (hold.duo) return chainOn(duoLand(state));
+  if (hold.rush) return chainOn(rushLand(state));
+  if (hold.hoof) return chainOn(hoofLand(state));
+  if (hold.hexAtk) return chainOn(hexAtkLand(state));
+  if (hold.revive) return chainOn(reviveLand(state));
+  if (hold.veil) return chainOn(veilLand(state));
   if (hold.wile) return wileLand(state);
   if (pending.kind === "spell" && (pending.cardId === DUO_CARD || pending.cardId === RUSH_CARD || isHoof(pending.cardId))) return { ...state, step: "main", pending: null, hold: null };
   if (hold.ambush) return ambushStrike(state, hold.ambush.ally, hold.ambush.foe);
@@ -17288,7 +17319,7 @@ function corrodeSide(state: Duel, foe: Side): { state: Duel; line: string } {
  * eats may answer (Hấp thụ ma pháp takes the virus for good) or let it land.
  */
 function flushVirus(state: Duel): Duel {
-  if (!state.virusDue || !state.virus || !settled(state)) return state;
+  if (!state.virusDue || !state.virus || !settled(state) || stepWatch) return state;
   const owner = state.virus.owner;
   const foe = (1 - owner) as Side;
   if (!virusStops(state, foe)) {
@@ -21041,7 +21072,7 @@ function trapSpring(state: Duel, uid: string): Duel {
     // Mũi tên phá phép: bẫy sập lên quái phe người đặt bẫy, đòn đang chờ không bị huỷ, chuỗi đi tiếp.
     const slainTurned = slay(state, uid, `Bẫy thú tiêu diệt ${cardOf(victim).name}.`);
     if (slainTurned.winner !== null) return { ...slainTurned, step: "over", hold: null };
-    return passResponseCore({ ...slainTurned, step: state.step, pending: state.pending, turn: state.turn, hold: { ...hold, trap: undefined } });
+    return chainOn({ ...slainTurned, step: state.step, pending: state.pending, turn: state.turn, hold: { ...hold, trap: undefined } });
   }
   const slain = slay(state, uid, `Bẫy thú tiêu diệt ${cardOf(victim).name}, đòn bị huỷ.`);
   return releaseLegend({ ...slain, step: "main", pending: null, hold: null });
