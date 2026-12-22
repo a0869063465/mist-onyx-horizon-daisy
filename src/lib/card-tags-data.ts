@@ -216,7 +216,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
   },
   "Cấp số nhân": {
    "lines": [
-    "{act|Tiêu hao} {mana|1 mana} để {mon|Kuriboh} {act|tự nhân đôi} {turn|sau khi} {blood|bị tiêu diệt}."
+    "{act|Tiêu hao} {mana|1 mana} để {mon|Kuriboh} {act|tự nhân đôi} {turn|sau khi} {act|bị tiêu diệt}."
    ]
   }
  },
@@ -352,7 +352,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
  "Mộ voi ma mút": {
   "Nguyền rủa": {
    "lines": [
-    "{turn|Khi} {mon|ta} được {act|triệu hồi}, {act|nguyền rủa} lên {mon|chính ta}, {turn|đầu mỗi lượt} sẽ chịu {tru|1 sát thương chuẩn} {turn|trong 4 lượt}, và {act|ngăn chặn} mọi hiệu ứng {hp|hồi máu}.",
+    "{turn|Khi} {mon|ta} được {act|triệu hồi}, {act|nguyền rủa} lên {mon|chính ta}, {turn|đầu mỗi lượt} sẽ chịu {tru|1 sát thương chuẩn} {turn|trong 4 lượt}, và {mute|ngăn chặn} mọi hiệu ứng {hp|hồi máu}.",
     "{act|Ám lời nguyền} lên mọi {foe|kẻ địch} từng {atk|giáp lá cà} với {mon|ta}."
    ]
   }
@@ -415,7 +415,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
   },
   "Nắng ấm lên": {
    "lines": [
-    "{act|Tiêu hao} {mana|2 mana} để {tru|gây 1 sát thương chuẩn} lên toàn bộ quái thú {place|trên sân} và người chơi hai bên. Đồng thời {act|trả lại} {mana|1 mana} {turn|sau khi} {act|thi triển} thành công."
+    "{act|Tiêu hao} {mana|2 mana} để {tru|gây 1 sát thương chuẩn} lên toàn bộ quái thú {place|trên sân} và {ally|người chơi hai bên}. Đồng thời {act|trả lại} {mana|1 mana} {turn|sau khi} {act|thi triển} thành công."
    ]
   }
  },
@@ -466,7 +466,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
  "Quả trứng sinh mệnh": {
   "Sinh mệnh mới": {
    "lines": [
-    "{act|Tiêu hao} {mana|1 mana} ({turn|lần đầu}; {turn|các lần sau} {mana|0 mana}), bạn {blood|bỏ} {ally|1 lá bài} bạn {act|chọn} {place|trên tay}, {foe|đối phương} {blood|bỏ} {foe|1 lá ngẫu nhiên}, sau đó cả hai bên đều {act|rút} 1 lá bài.",
+    "{act|Tiêu hao} {mana|1 mana} ({turn|lần đầu}; {turn|các lần sau} {mana|0 mana}), bạn {blood|bỏ} {ally|1 lá bài} bạn {act|chọn} {place|trên tay}, {foe|đối phương} {blood|bỏ} {foe|1 lá ngẫu nhiên}, sau đó {ally|cả hai bên} đều {act|rút} 1 lá bài.",
     "Nếu đây là {turn|lần đầu} kích hoạt {spell|Sinh mệnh mới} thì bạn {act|rút} thêm {ally|1 lá}."
    ]
   }
@@ -483,7 +483,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
    "lines": [
     "Khi {act|ra sân}, bạn {act|chọn} 1 trong 2 trạng thái: {mon|Đồng hồ hung bạo} hoặc {mon|Đồng hồ mỏng manh}.",
     "Đồng hồ {act|tự chuyển đổi} trạng thái {turn|mỗi 2 lượt}.",
-    "{mon|Đồng hồ hung bạo}: {turn|5 công}, {def|0 thủ}, {mdef|0 thủ phép}, {hp|6 máu}, {atk|ra đòn} bằng {atk|đòn đánh phép}.",
+    "{mon|Đồng hồ hung bạo}: {turn|5 công}, {def|0 thủ}, {mdef|0 thủ phép}, {hp|6 máu}, {atk|ra đòn} bằng {mag|đòn đánh phép}.",
     "{mon|Đồng hồ mỏng manh}: {turn|0 công}, {def|0 thủ}, {mdef|0 thủ phép}, {hp|1 máu}."
    ],
    "notes": [
@@ -496,7 +496,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
    "lines": [
     "Khi {act|ra sân}, bạn {act|chọn} 1 trong 2 trạng thái: {mon|Đồng hồ hung bạo} hoặc {mon|Đồng hồ mỏng manh}.",
     "Đồng hồ {act|tự chuyển đổi} trạng thái {turn|mỗi 2 lượt}.",
-    "{mon|Đồng hồ hung bạo}: {turn|5 công}, {def|0 thủ}, {mdef|0 thủ phép}, {hp|6 máu}, {atk|ra đòn} bằng {atk|đòn đánh phép}.",
+    "{mon|Đồng hồ hung bạo}: {turn|5 công}, {def|0 thủ}, {mdef|0 thủ phép}, {hp|6 máu}, {atk|ra đòn} bằng {mag|đòn đánh phép}.",
     "{mon|Đồng hồ mỏng manh}: {turn|0 công}, {def|0 thủ}, {mdef|0 thủ phép}, {hp|1 máu}."
    ],
    "notes": [
@@ -509,7 +509,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
    "lines": [
     "Khi {act|ra sân}, bạn {act|chọn} 1 trong 2 trạng thái: {mon|Đồng hồ hung bạo} hoặc {mon|Đồng hồ mỏng manh}.",
     "Đồng hồ {act|tự chuyển đổi} trạng thái {turn|mỗi 2 lượt}.",
-    "{mon|Đồng hồ hung bạo}: {turn|5 công}, {def|0 thủ}, {mdef|0 thủ phép}, {hp|6 máu}, {atk|ra đòn} bằng {atk|đòn đánh phép}.",
+    "{mon|Đồng hồ hung bạo}: {turn|5 công}, {def|0 thủ}, {mdef|0 thủ phép}, {hp|6 máu}, {atk|ra đòn} bằng {mag|đòn đánh phép}.",
     "{mon|Đồng hồ mỏng manh}: {turn|0 công}, {def|0 thủ}, {mdef|0 thủ phép}, {hp|1 máu}."
    ],
    "notes": [
@@ -523,7 +523,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
     "{act|Tiêu hao} {mana|1 mana}, {act|chọn} {foe|1 quái thú địch} và {mute|vô hiệu hoá} nó {turn|trong lượt này}."
    ],
    "notes": [
-    "{foe|Quái thú bị vô hiệu hoá} không kích hoạt được bất kỳ skill nào, bị loại bỏ hết tất cả buff và quay về hình dạng ban đầu."
+    "{foe|Quái thú} {mute|bị vô hiệu hoá} không kích hoạt được bất kỳ skill nào, bị loại bỏ hết tất cả buff và quay về hình dạng ban đầu."
    ]
   }
  },
@@ -886,7 +886,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
   "Địa ngục lửa": {
    "lines": [
     "{act|Tiêu hao} {mana|1 mana}. {tru|Gây 2 sát thương chuẩn} lên {foe|mọi quái địch} {place|trên cùng 1 hàng}.",
-    "Đồng thời {act|vô hiệu hoá} tác dụng {place|môi trường} của {foe|đối thủ} trong {turn|4 lượt}."
+    "Đồng thời {mute|vô hiệu hoá} tác dụng {place|môi trường} của {foe|đối thủ} trong {turn|4 lượt}."
    ]
   }
  },
@@ -945,7 +945,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
  "Harpie chị thứ": {
   "Máu chiến": {
    "lines": [
-    "{mana|0 mana}: ban cho {ally|1 đồng minh} keyword {spell|xuyên thủng} và khả năng vô hiệu hoá skill bị động của {foe|mục tiêu} khi phát động đánh thường."
+    "{mana|0 mana}: ban cho {ally|1 đồng minh} keyword {spell|xuyên thủng} và khả năng {mute|vô hiệu hoá} skill bị động của {foe|mục tiêu} khi phát động đánh thường."
    ]
   },
   "Giảo hoạt": {
@@ -1048,7 +1048,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
   "Ảo thần": {
    "lines": [
     "Cần {act|hiến tế} {ally|4 quái thú} để {act|triệu hồi}.",
-    "Các {spell|lá phép} {skill|sát thương} và các đòn {blood|tiêu diệt} {mute|vô hiệu} trước ta.",
+    "Các {spell|lá phép} {skill|sát thương} và các đòn {act|tiêu diệt} {mute|vô hiệu} trước ta.",
     "Các {skill|skill} và hiệu ứng {foe|bất lợi} sẽ {clean|biến mất} vào {turn|cuối lượt} đấu.",
     "Khi {atk|tấn công}, {mute|vô hiệu hoá} {skill|skill bị động} của {mon|quái mục tiêu}."
    ]
@@ -1112,7 +1112,7 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
  "Giáp và Vuốt": {
   "lines": [
    "Khi {ally|1 quái thú} {foe|bị đòn đánh thường nhắm vào}, {act|chọn} {ally|quái thú đó} để {act|phát động} phép.",
-   "{act|Huỷ} {atk|đòn} {act|nhắm đến} {ally|quái thú đó}. Đồng thời tăng {def|vĩnh viễn 1 thủ}, {act|ban} cho nó {atk|đòn đánh phép} tạm thời, và {act|trả đòn} ngay lập tức.",
+   "{act|Huỷ} {atk|đòn} {act|nhắm đến} {ally|quái thú đó}. Đồng thời tăng {def|vĩnh viễn 1 thủ}, {act|ban} cho nó {mag|đòn đánh phép} tạm thời, và {act|trả đòn} ngay lập tức.",
    "(Nếu có {atk|đòn trả đòn} nữa ở phía sau thì sẽ {act|huỷ} {atk|đòn đó}.)"
   ]
  },
@@ -1130,7 +1130,7 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
  },
  "Phượng hoàng long thần hiệu": {
   "lines": [
-   "{act|Ban} keyword {atk|đòn đánh phép} cho {mon|long thần}, và tăng {def|4 thủ} {turn|đến hết} {atk|đòn đánh tiếp theo}."
+   "{act|Ban} keyword {mag|đòn đánh phép} cho {mon|long thần}, và tăng {def|4 thủ} {turn|đến hết} {atk|đòn đánh tiếp theo}."
   ]
  },
  "Transform": {
@@ -1189,13 +1189,13 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
  "Giáp và Vuốt của Harpie": {
   "lines": [
    "Khi {foe|bị đòn đánh thường nhắm vào}, {act|chọn} {mon|1 Harpie Lady} để {act|phát động} phép.",
-   "{act|Huỷ} {atk|đòn} {act|nhắm đến} {mon|Harpie Lady} đó. Đồng thời tăng {def|vĩnh viễn 1 thủ}, {act|ban} cho cô ấy {atk|đòn đánh phép} tạm thời, và {act|trả đòn} ngay lập tức.",
+   "{act|Huỷ} {atk|đòn} {act|nhắm đến} {mon|Harpie Lady} đó. Đồng thời tăng {def|vĩnh viễn 1 thủ}, {act|ban} cho cô ấy {mag|đòn đánh phép} tạm thời, và {act|trả đòn} ngay lập tức.",
    "(Nếu có {atk|đòn trả đòn} nữa ở phía sau thì sẽ {act|huỷ} {atk|đòn đó}.)"
   ]
  },
  "Hồi sinh quái thú": {
   "lines": [
-   "{act|Phát động} khi {foe|bị 1 quái thú địch tấn công}: {act|hồi sinh} 1 quái thú đã chết của cả 2 phe, quái thú đó lập tức {act|lao ra chặn} ngay {atk|đòn tấn công}. {turn|Tồn tại tối đa 2 lượt}.",
+   "{act|Phát động} khi {foe|bị 1 quái thú địch tấn công}: {act|hồi sinh} 1 quái thú đã chết của {ally|cả 2 phe}, quái thú đó lập tức {act|lao ra chặn} ngay {atk|đòn tấn công}. {turn|Tồn tại tối đa 2 lượt}.",
    "Hoặc {act|dùng} như phép chậm: {act|hồi sinh} quái thú, nó {turn|tồn tại đến 3 lượt}."
   ]
  },
@@ -1224,7 +1224,7 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
  },
  "Đòn cuối cùng": {
   "lines": [
-   "Khi {ally|1 quái của bạn} bị {blood|tiêu diệt} bởi {foe|quái thú đối phương}, {act|kích hoạt} lá bài này để {act|chọn ra} {atk|đòn} hoặc {atk|skill đơn mục tiêu} dạng {atk|trả đòn} (tức là không phản ứng được) lên {foe|quái thú đó}.",
+   "Khi {ally|1 quái của bạn} bị {act|tiêu diệt} bởi {foe|quái thú đối phương}, {act|kích hoạt} lá bài này để {act|chọn ra} {atk|đòn} hoặc {atk|skill đơn mục tiêu} dạng {atk|trả đòn} (tức là không phản ứng được) lên {foe|quái thú đó}.",
    "Tất cả {skill|sát thương} biến thành {tru|sát thương chuẩn}."
   ]
  },
@@ -1363,7 +1363,7 @@ export const TAGGED_SPELLS: Record<string, TaggedSkill> = {
  // Claude viết 15/12, chủ game ĐÃ DUYỆT (bỏ Lưu ý).
  "Trao đổi": {
   "lines": [
-   "Cả 2 bên {act|lộ diện} {place|tất cả lá trên tay}.",
+   "{ally|Cả 2 bên} {act|lộ diện} {place|tất cả lá trên tay}.",
    "Mỗi bên {act|chọn lấy} 1 lá bài {place|trên tay} đối phương.",
    "Sau đó {ally|bạn} {act|rút} 1 lá bài."
  ]

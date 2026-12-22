@@ -118,7 +118,7 @@ TAGGED_SKILLS["Dực Thần Long Ra"] = {
   "Ảo thần": {
     lines: [
       "Cần {act|4 quái thú hiến tế} để {act|triệu hồi}.",
-      "{spell|Lá phép} {skill|sát thương} và các đòn {blood|tiêu diệt} {mute|vô hiệu} trước ta.",
+      "{spell|Lá phép} {skill|sát thương} và các đòn {act|tiêu diệt} {mute|vô hiệu} trước ta.",
       "{skill|Skill} và hiệu ứng {blood|bất lợi} sẽ biến mất vào {turn|cuối lượt đấu}.",
       "Khi {atk|tấn công}, {mute|vô hiệu hoá} {skill|skill bị động} của {foe|quái mục tiêu}.",
       "Mọi {spell|phép hồi sinh} chỉ giữ ta sống lại trong {turn|1 lượt}.",
@@ -203,12 +203,12 @@ TAGGED_SKILLS["Tiểu quỷ có sừng"] = {
 Object.assign(TAGGED_SPELLS, {
   "Xiềng xích phá hoại": {
     lines: [
-      "{act|Giải thoát} cho tất cả {mon|quái thú} đang có trong {place|mộ} của {turn|cả 2 bên}, {blood|huỷ} tất cả bản sao cùng tên ra khỏi {place|tay} và {place|bộ bài}, đồng thời {blood|xoá} chúng khỏi danh sách quái có thể tương tác từ {place|mộ}.",
+      "{act|Giải thoát} cho tất cả {mon|quái thú} đang có trong {place|mộ} của {ally|cả 2 bên}, {blood|huỷ} tất cả bản sao cùng tên ra khỏi {place|tay} và {place|bộ bài}, đồng thời {blood|xoá} chúng khỏi danh sách quái có thể tương tác từ {place|mộ}.",
     ],
   },
   "Giải thoát linh hồn": {
     lines: [
-      "{act|Giải thoát} cho tất cả {mon|quái thú} đang có trong {place|mộ} của {turn|cả 2 bên}, {blood|huỷ} tất cả bản sao cùng tên ra khỏi {place|tay} và {place|bộ bài}, đồng thời {blood|xoá} chúng khỏi danh sách quái có thể tương tác từ {place|mộ}.",
+      "{act|Giải thoát} cho tất cả {mon|quái thú} đang có trong {place|mộ} của {ally|cả 2 bên}, {blood|huỷ} tất cả bản sao cùng tên ra khỏi {place|tay} và {place|bộ bài}, đồng thời {blood|xoá} chúng khỏi danh sách quái có thể tương tác từ {place|mộ}.",
     ],
   },
   "Con mắt thấu sự thật": {
@@ -440,9 +440,9 @@ Object.assign((TAGGED_SKILLS["Thân rồng bầu trời Osiris"] ??= {}), {
   "Ảo thần": {
     lines: [
       "Cần {act|hiến tế} đủ {ally|4 quái thú} để {act|triệu hồi}.",
-      "{spell|Phép sát thương} và đòn {act|tiêu diệt} của {foe|đối thủ} {act|vô hiệu} trước ta.",
+      "{spell|Phép sát thương} và đòn {act|tiêu diệt} của {foe|đối thủ} {mute|vô hiệu} trước ta.",
       "Mọi {skill|skill} và hiệu ứng {mute|bất lợi} trên ta {act|biến mất} {turn|vào cuối lượt}.",
-      "Khi {act|tấn công}, {act|vô hiệu hoá} skill {skname|bị động} của {foe|mục tiêu}.",
+      "Khi {act|tấn công}, {mute|vô hiệu hoá} skill {skname|bị động} của {foe|mục tiêu}.",
     ],
   },
   "Lôi điện": {
@@ -533,7 +533,7 @@ Object.assign(TAGGED_EXTRA_SPELLS, {
     notes: ["Nếu đã hết chỗ hàng trên hoặc dưới vị trí quái đó đang đứng thì không dùng được."],
   },
   "Mùi máu": {
-    lines: ["{blood|Tiêu diệt ngay} {foe|1 quái thú đang bị thương} hoặc {act|gây vĩnh viễn} {tru|1 sát thương chuẩn} {turn|mỗi lượt} lên {foe|quái thú đó}."],
+    lines: ["{act|Tiêu diệt ngay} {foe|1 quái thú đang bị thương} hoặc {act|gây vĩnh viễn} {tru|1 sát thương chuẩn} {turn|mỗi lượt} lên {foe|quái thú đó}."],
     notes: ["Gấp đôi khi ở lượt đối thủ."],
   },
 });
@@ -624,9 +624,9 @@ Object.assign((TAGGED_SKILLS["Chiến binh nam châm Gramma"] ??= {}), {
 Object.assign((TAGGED_SKILLS["Ác quỷ Gilfer"] ??= {}), {
   "Quỷ ám": {
     lines: [
-      "Khi {ally|ta} bị {blood|tiêu diệt}, {act|chọn} {foe|1 kẻ địch}, {ally|ta} sẽ {act|ám} {turn|vĩnh viễn} {foe|kẻ đó}.",
+      "Khi {ally|ta} bị {act|tiêu diệt}, {act|chọn} {foe|1 kẻ địch}, {ally|ta} sẽ {act|ám} {turn|vĩnh viễn} {foe|kẻ đó}.",
       "Cuối {turn|mỗi lượt}, {act|giảm} {turn|1} {act|sát thương} do {foe|nó} gây ra.",
-      "Nếu ở {turn|lượt} của {foe|đối thủ}, mà {mon|quái thú} đó không gây được bất kỳ {act|sát thương} nào, {foe|nó} sẽ bị {blood|tiêu diệt}.",
+      "Nếu ở {turn|lượt} của {foe|đối thủ}, mà {mon|quái thú} đó không gây được bất kỳ {act|sát thương} nào, {foe|nó} sẽ bị {act|tiêu diệt}.",
     ],
   },
 });
@@ -673,7 +673,7 @@ Object.assign(TAGGED_EXTRA_SPELLS, {
 Object.assign(TAGGED_EXTRA_SPELLS, {
   "Kiếm phong ấn thẻ bài": { lines: ["{act|Xé} {place|1 lá bài} {act|ngẫu nhiên} {place|trên tay} {foe|đối thủ}."] },
   "Phá giải phép thuật": { lines: ["{clean|Giải trừ} các {mute|khống chế} và {mute|bất lợi} trên 1 {ally|đồng minh}, {act|phá bỏ} 1 {place|tường thành} của {foe|đối thủ}, hay tạm dừng tác dụng của 1 {place|môi trường} của {foe|đối thủ} trong {turn|7 lượt}."], notes: ["Lưu ý: Mỗi lần chỉ chọn 1 mục tiêu.", "Lưu ý: Lá đứng yên không giải trừ được."] }, // Claude viết 19/12, tự duyệt
-  "Hủy diệt tay bài": { lines: ["{foe|2 bên} {blood|bỏ} hết những {place|lá bài trên tay}, {act|xáo} {place|bài} và {act|rút} ra đúng số lá đó."] },
+  "Hủy diệt tay bài": { lines: ["{ally|2 bên} {blood|bỏ} hết những {place|lá bài trên tay}, {act|xáo} {place|bài} và {act|rút} ra đúng số lá đó."] },
   "Ma pháp nhân đôi": {
     lines: [
       "Sau khi {act|thi triển} {skill|skill} hoặc {spell|phép} kế tiếp {act|thành công} sẽ cho phép {act|thi triển} nó thêm {turn|1 lần} nữa, nếu được phép.",
@@ -684,7 +684,7 @@ Object.assign(TAGGED_EXTRA_SPELLS, {
     lines: [
       "{turn|Lần 1}: {act|tự lộ diện} bản thân, {act|rút} {mon|1 lá phù thủy yếu nhất} {place|trong bộ bài}.",
       "{turn|Lần 2}: khi {mon|phù thủy} đó bị {act|nhắm đến} {place|trên sân}.",
-      "{act|Kích hoạt} để {act|hủy} đòn, {blood|hiến tế} {ally|1 quái thú} {place|trên tay hoặc sân}, để {blood|tiêu diệt} {foe|quái thú tấn công}, {act|giảm} {star2|1 sao} của {mon|phù thủy mạnh nhất} {place|trong bộ bài}, và {act|rút} nó {place|lên tay}.",
+      "{act|Kích hoạt} để {act|hủy} đòn, {blood|hiến tế} {ally|1 quái thú} {place|trên tay hoặc sân}, để {act|tiêu diệt} {foe|quái thú tấn công}, {act|giảm} {star2|1 sao} của {mon|phù thủy mạnh nhất} {place|trong bộ bài}, và {act|rút} nó {place|lên tay}.",
     ],
     notes: ["Lưu ý: Nếu đã có, {act|tăng} {mana|mana mộ} thêm {mana|3}."],
   },

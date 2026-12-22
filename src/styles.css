@@ -16552,6 +16552,7 @@ html[data-flatfx] .card-dust-fx { mix-blend-mode: screen; }
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-mana { color: #9ef4ff; }
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-atk, :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-foe { color: #ff4d4d; }
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-phys { color: #ffe14a; }
+:is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-mag { color: #ee5bff; }
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-ward { color: #c084fc; }
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-tru { color: #d6d6d6; }
 :is(.msheet-desc, .msheet-brief, .hp-desc, .act-note, .op-sub) b.ink-t-star1 { color: #22b04f; }

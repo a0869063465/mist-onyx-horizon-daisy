@@ -8,12 +8,14 @@
  * đối thủ đỏ (`foe`), đồng minh xanh lá (`ally`), hành động vàng (`act`, gồm "huỷ", chủ game 21/12), mất mát đỏ (`blood`),
  * lượt/số lần cam (`turn`), mana (`mana`), phép hồng (`spell`), khống chế/bất lợi (`mute`), tấn công/ra đòn/đòn đỏ (`atk`),
  * số sao xanh lá (`star1`, cả bốn mức cùng xanh lá, chủ game 21/12).
+ * Chốt 22/12 (cả ba mức): "đòn đánh phép" hồng tím (`mag`); "tiêu diệt" hành động vàng (`act`, cả "bị tiêu diệt"; "hạ/hạ gục/chết" giữ đỏ);
+ * "ngăn"/"vô hiệu" tím nhạt (`mute`); "hai bên"/"cả 2 bên"/"người chơi hai bên" là đối tượng xanh lá (`ally`).
  * Thêm cụm mới thì thêm vào ROLE_RULES; skill `chu-mo-ta` ghi bảng màu đầy đủ.
  */
 import { SPELLS } from "@/lib/catalog";
 import { MONSTER_CHIPS } from "@/lib/card-edits";
 
-type RoleInk = "act" | "place" | "foe" | "ally" | "blood" | "spell" | "mdef" | "env" | "skname" | "turn" | "mana" | "mute" | "atk" | "star1" | "mon" | "hide";
+type RoleInk = "act" | "place" | "foe" | "ally" | "blood" | "spell" | "mdef" | "env" | "skname" | "turn" | "mana" | "mute" | "atk" | "star1" | "mon" | "hide" | "mag";
 
 /** Tên lá môi trường: nâu cát khác tông tường thành (chủ game 11/12). */
 const ENV_NAMES = new Set(SPELLS.filter((card) => card.env).map((card) => card.name));
@@ -51,18 +53,21 @@ const ROLE_RULES: Array<{ ink: RoleInk; re: RegExp }> = [
   // Phe địch (đỏ).
   rule("foe", String.raw`người chơi đối thủ|(?:\d+\s+)?(?:quái\s+thú\s+địch|quái\s+địch|kẻ\s+địch)(?:\s+(?:bất\s+kỳ|đầu\s+tiên|khác|mạnh\s+nhất|yếu\s+nhất|ngẫu\s+nhiên))?|phe địch|đối thủ|đối phương|địch`),
   // Phe mình (xanh lá). "ta" và "bạn" là phe mình (mức 3 tô xanh lá).
-  rule("ally", String.raw`(?:\d+\s+)?(?:quái\s+thú\s+đồng\s+minh|đồng\s+minh)(?:\s+(?:bất\s+kỳ|đầu\s+tiên|khác))?|phe ta|bộ bài của bạn|bạn|ta`),
+  rule("ally", String.raw`(?:\d+\s+)?(?:quái\s+thú\s+đồng\s+minh|đồng\s+minh)(?:\s+(?:bất\s+kỳ|đầu\s+tiên|khác))?|(?:người\s+chơi\s+)?(?:cả\s+)?(?:hai|2)\s+(?:bên|phe)|phe ta|bộ bài của bạn|bạn|ta`),
   // Quái: loại quái chung cam, quái ẩn mình xám (như mức 3).
   rule("hide", String.raw`(?:quái\s+thú\s+|quái\s+)?ẩn\s+mình`),
   rule("mon", String.raw`(?:\d+\s+)?(?:chiến\s+binh\s+nam\s+châm|chiến\s+binh|nam\s+châm|hiệp\s+sĩ|phù\s+th(?:uỷ|ủy)|long\s+thần|quái\s+thú|quái|chim|rồng)`),
   // Số sao: xanh lá cả bốn mức (chủ game 21/12).
   rule("star1", String.raw`(?:quái(?:\s+thú)?\s+)?(?:(?:dưới|từ|trên|tối\s+đa|đủ)\s+)?\d+\s+sao(?:\s+trở\s+(?:lên|xuống))?`),
   // Mất mát (đỏ). "huỷ" KHÔNG đỏ nữa mà vàng (chủ game 21/12).
-  rule("blood", String.raw`(?:bị\s+)?(?:tiêu diệt|hạ gục|hạ)|hy sinh|bỏ(?!\s+qua)|xoá|xé|loại bỏ|biến mất|mất(?:\s+\d+\s+máu)?|chết`),
+  rule("blood", String.raw`(?:bị\s+)?(?:hạ gục|hạ)|hy sinh|bỏ(?!\s+qua)|xoá|xé|loại bỏ|biến mất|mất(?:\s+\d+\s+máu)?|chết`),
+  // "Tiêu diệt" là hành động (vàng, chủ game 22/12), kể cả "bị tiêu diệt".
+  rule("act", String.raw`(?:bị\s+)?tiêu diệt`),
   // Kháng phép / thủ phép (tím), số đi liền đã được sheet-ink tô.
   rule("mdef", String.raw`kháng phép`),
-  // "Đòn đánh phép" đỏ như mức 3 (đòn). Dài trước, vì cụm dài thắng cụm ngắn ở cùng chỗ.
-  rule("atk", String.raw`đòn\s+(?:đánh(?:\s+(?:thường|phép|tay|tiếp\s+theo|kế\s+tiếp|kế|sau))?|tấn\s+công(?:\s+giáp\s+lá\s+cà)?|trả\s+đòn|đó|này|sau|lan)|ra\s+đòn|trả\s+đòn|phản\s+đòn|đánh\s+(?:thường|tay|phép)|giáp\s+lá\s+cà|đòn`),
+  // "Đòn đánh phép" hồng tím (`mag`, chủ game 22/12, cả ba mức); các đòn còn lại đỏ. Dài trước, vì cụm dài thắng cụm ngắn ở cùng chỗ.
+  rule("mag", String.raw`(?:keyword\s+)?đòn\s+đánh\s+phép|đánh\s+phép`),
+  rule("atk", String.raw`đòn\s+(?:đánh(?:\s+(?:thường|tay|tiếp\s+theo|kế\s+tiếp|kế|sau))?|tấn\s+công(?:\s+giáp\s+lá\s+cà)?|trả\s+đòn|đó|này|sau|lan)|ra\s+đòn|trả\s+đòn|phản\s+đòn|đánh\s+(?:thường|tay)|giáp\s+lá\s+cà|đòn`),
   // Phép (hồng): "lá phép", "phép hắc thuật", "ấn chú hắc thuật". Không bắt "thủ phép", "sát thương phép", "khiên phép", "kháng phép", "đánh phép".
   rule("spell", String.raw`(?<!(?:thủ|sát thương|khiên|kháng|đánh|vật lý)\s)(?:(?:\d+\s+)?lá\s+phép|phép)(?:\s+(?:hắc\s+thuật|siêu\s+tốc|chậm|thuật))?|ấn\s+chú(?:\s+hắc\s+thuật)?`),
   // Mana (xanh ngọc): "1 mana" đã do `noticeParts` tô, còn "mana" đứng lẻ ("nhận lại mana", "tăng mana mộ").

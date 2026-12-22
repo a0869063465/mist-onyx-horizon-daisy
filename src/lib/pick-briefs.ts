@@ -11,9 +11,9 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "long-than-phuong-hoang": ["Long thần {act|tăng} {sheet-atk|1 công} và {act|lan} đòn đánh kế ra {foe|toàn sân địch} với sát thương chuẩn bằng 35% công"],
   "long-than-nguyet-quang": ["{act|Ban} {ward|khiên phép} cho Long thần và {act|hồi} {sheet-hp|1 máu} cho toàn thể đồng minh"],
   "long-than-kiem-vuong": ["Long thần {atk|ra đòn} {act|bỏ qua} {sheet-guard|phòng ngự}, hạ mục tiêu thì sát thương dư {act|đánh thẳng vào người chơi}"], // Claude đề xuất 13/12, CHỜ duyệt
-  "long-than-bach-ho": ["Long thần {atk|ra đòn} {act|gây} {mute|đóng băng} và {act|vô hiệu} skill bị động của mục tiêu"], // Claude đề xuất 13/12, CHỜ duyệt
+  "long-than-bach-ho": ["Long thần {atk|ra đòn} {act|gây} {mute|đóng băng} và {mute|vô hiệu} skill bị động của mục tiêu"], // Claude đề xuất 13/12, CHỜ duyệt
   "long-than-cuong-quyen": ["{act|Hồi} {sheet-hp|2 máu} cho Long thần, {act|tăng} {sheet-guard|1 phòng ngự} nếu đang bị thương và {act|chặn} được 2 lần"],
-  "long-than-huy-su": ["Long thần {atk|ra đòn đánh phép} và {act|tăng} {sheet-def|4 thủ}"],
+  "long-than-huy-su": ["Long thần ra {mag|đòn đánh phép} và {act|tăng} {sheet-def|4 thủ}"],
   "huy-diet": ["{act|Tiêu diệt} {foe|1 quái thú địch}", "Và {act|hoàn lại} cho chủ nhân của nó {mana|1 mana}"],
   "song-sat": ["{ally|2 quái thú đồng minh} cùng {atk|tấn công} {foe|1 quái thú địch}"],
   "thoi-bay": ["{act|Huỷ} 2 lá phép ngẫu nhiên trên tay {foe|đối thủ}"],
@@ -53,14 +53,14 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "hap-thu-ma-phap": ["{act|Hấp thụ} {ally|lá phép đang thi triển}"],
   "phuc-kich": ["{act|Chặn} {atk|đòn} và {act|tăng} {sheet-atk|2 công} cho 1 quái thú để {act|đánh} quái đang tấn công"],
   "hoan-doi": ["{act|Hoán đổi} quái thú đồng minh bị nhắm với 1 quái thú khác"],
-  "vong-xoay-bao-ho": ["{act|Ngăn chặn} đòn tấn công và {act|buộc} {foe|đối thủ} kết thúc lượt"],
-  "ngan-chan-phong-ngu": ["{act|Ngăn} {foe|1 quái thú địch} tham gia phòng ngự hoặc được che chắn"],
-  "thanh-guom-anh-sang": ["{act|Ngăn} mọi quái thú đối phương tấn công và {act|làm hiện hình} quái thú ẩn mình"],
+  "vong-xoay-bao-ho": ["{mute|Ngăn chặn} đòn tấn công và {act|buộc} {foe|đối thủ} kết thúc lượt"],
+  "ngan-chan-phong-ngu": ["{mute|Ngăn} {foe|1 quái thú địch} tham gia phòng ngự hoặc được che chắn"],
+  "thanh-guom-anh-sang": ["{mute|Ngăn} mọi quái thú đối phương tấn công và {act|làm hiện hình} quái thú ẩn mình"],
   "thu-hoi-quai-thu": ["{act|Thu} quái và phép về bộ rồi {act|rút} lại đúng số lá, {act|triệu hồi} lại quái ra sân"],
   "ke-dao-mo": ["{act|Đào lại} 1 quái thú hoặc phép của {foe|đối thủ} đã rời sân"],
   "co-may-thoi-gian": ["{act|Đưa} quái thú đồng minh bị nhắm về trạng thái trước đó"],
   "giap-co-khi": ["{act|Tăng} {sheet-atk|2 công} và {sheet-mdef|2 thủ phép} cho quái thú đồng minh bị skill nhắm và {atk|phản đòn}"],
-  "qua-trung-thien-su": ["{act|Ngăn chặn} đòn của quái thú địch và {act|cho} quái thú bị nhắm {atk|trả đòn}"],
+  "qua-trung-thien-su": ["{mute|Ngăn chặn} đòn của quái thú địch và {act|cho} quái thú bị nhắm {atk|trả đòn}"],
   "trai-tim-thien-su": ["{act|Giải trừ} mọi bất lợi và {act|hồi đầy} {sheet-hp|máu} cho {ally|1 quái thú đồng minh}"],
   // Claude đề xuất 12/12, chủ game đã duyệt 12/12.
   "song-ma-phap-lan-toa": ["{act|Khắc} thêm {spell|2 ấn chú hắc thuật}, rồi Phù Thuỷ Áo Đen {act|gây} {spell|sát thương phép bóng tối} lên {foe|toàn bộ quái thú địch}"],
@@ -121,7 +121,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "berfomet": ["Bị đánh thì phần phòng ngự chặn được {act|chuyển} thành công cho đòn đánh kế", "{blood|Chết} chưa kịp đánh thì ra đòn cuối lên quái địch mạnh nhất", "Không trả đòn, chỉ ra đòn khi tự tấn công"],
   // Nữ Phù Thuỷ Bóng Đêm: chủ game ĐÃ DUYỆT 15/12.
   "nu-phu-thuy-bong-dem": ["Mỗi lượt của bạn, trả 1 mana để chọn 1 trong 3 lá phép hắc thuật lấy lên tay", "Cứ 3 lần đồng minh kích hoạt skill, khắc ấn chú hắc thuật lên kẻ địch mạnh nhất", "Quả cầu bóng đêm gây 3 sát thương phép lên 1 kẻ địch, người chơi chịu 50% sát thương quái thú gánh", "Khi có Phù Thuỷ Áo Đen trên sân, bắt chước hành động của ông ấy"],
-  "ac-quy-gilfer": ["Khi bị tiêu diệt, chọn 1 kẻ địch và {act|ám} vĩnh viễn kẻ đó", "Cuối mỗi lượt, giảm thêm 1 sát thương do kẻ bị ám gây ra", "Nếu ở lượt của đối thủ mà kẻ bị ám không gây được bất kỳ sát thương nào, nó bị {blood|tiêu diệt}"],
+  "ac-quy-gilfer": ["Khi bị tiêu diệt, chọn 1 kẻ địch và {act|ám} vĩnh viễn kẻ đó", "Cuối mỗi lượt, giảm thêm 1 sát thương do kẻ bị ám gây ra", "Nếu ở lượt của đối thủ mà kẻ bị ám không gây được bất kỳ sát thương nào, nó bị {act|tiêu diệt}"],
   // Cự thần binh Obelisk: Claude viết, CHỜ chủ game duyệt (15/12).
   "cu-than-binh-obelisk": ["Cần hiến tế 4 quái thú để triệu hồi", "Sát thương trực tiếp từ phép, hiệu ứng trục xuất và vô hiệu của đối thủ không có tác dụng với ta", "Phép hồi sinh chỉ giữ ta sống lại trong 1 lượt", "Hiến tế quái thú để nạp Cú đấm hủy diệt hoặc Nguồn năng lượng cho đòn đánh tay kế"],
   // Claude viết, CHỜ chủ game duyệt (15/12).
@@ -178,7 +178,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "chien-binh-ky-nhong": ["{act|Tăng khả năng né} đòn tấn công mạnh khi bị nhắm"],
   "chien-binh-rong": ["{act|Chia} sát thương nhận vào ra nhiều lượt"],
   "ma-dao-si": ["{act|Bắn} 3 phát {spell|ma đạn} {act|gây} sát thương tăng dần"],
-  "loi-nguyen-cua-rong": ["{act|Gây} sát thương chuẩn lên {foe|quái địch} cùng hàng", "{act|Vô hiệu hoá} môi trường của {foe|đối thủ}"],
+  "loi-nguyen-cua-rong": ["{act|Gây} sát thương chuẩn lên {foe|quái địch} cùng hàng", "{mute|Vô hiệu hoá} môi trường của {foe|đối thủ}"],
   "thien-than-be-nho": ["{act|Tạo lá chắn} cho {ally|đồng minh} bị nhắm", "{act|Tạo lá chắn} cho đồng minh {act|chặn} {atk|đòn} cho cô"],
   "hiep-si-cua-vua": ["{act|Tăng} {sheet-guard|phòng ngự} trước khi nhận sát thương", "Lần đầu dùng skill thì gọi Hiệp sĩ của hậu lên tay, đã có thì rút 1 lá", "{act|Tăng} {sheet-atk|công} khi tấn công"],
   "hiep-si-ho-ve": ["Có Hiệp sĩ của vua và Hiệp sĩ của hậu trên sân thì tự xuất trận", "Chưa đủ 4 sao thì xuất trận như quái 3 sao, đủ 4 sao thì mạnh hơn", "{act|Tăng} {sheet-guard|phòng ngự} trước khi nhận sát thương", "{act|Hoán đổi} vị trí hiệp sĩ với quái thú bị nhắm"],
