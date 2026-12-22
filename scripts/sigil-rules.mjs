@@ -105,14 +105,14 @@ test("Ấn chỉ cho đồng minh: chim/rồng của đối thủ không kích �
 test("Ô thành đầy (6 ô, 2 ấn mỗi ô, Gương chiếm 1 ô = tối đa 10 ấn) thì không đặt thêm ấn", () => {
   const s = board({}, {});
   const full = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, sigils: 10, mirror: 2 } : p)) };
-  assert.equal(D.sigilRoom(full.players[0]), 0);
+  assert.equal(D.sigilRoom(full, 0), 0);
   const quiet = call(full, 0, "may-chem", 0);
   assert.equal(sig(quiet, 0), 10);
   const t = call({ ...full, players: full.players.map((p, i) => (i === 0 ? { ...p, sigils: 10 } : p)) }, 0, D.DRAGON_BIRD, 1);
   assert.ok(t.players[0].field[1], t.live);
   assert.equal(sig(t, 0), 10, "kích 1 ấn cũ (còn 9) rồi đặt lại 1 ấn (10)");
   const noWall = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, sigils: 12, mirror: 0 } : p)) };
-  assert.equal(D.sigilRoom(noWall.players[0]), 0, "không có Gương: 6 ô x 2 = 12 ấn");
+  assert.equal(D.sigilRoom(noWall, 0), 0, "không có Gương: 6 ô x 2 = 12 ấn");
 });
 
 test("Quái Ẩn úp xuống chưa kích ấn (chưa có thông tin), lật lên mới kích; Điểu long nhỏ úp chưa đặt ấn", () => {

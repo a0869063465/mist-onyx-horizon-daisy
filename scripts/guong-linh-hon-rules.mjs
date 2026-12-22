@@ -105,7 +105,7 @@ test("Hết ô thành: không dùng được", () => {
 
 test("Lá án ngữ chiếm 1 ô thành", () => {
   const s = board({ me: { mirror: true } });
-  assert.equal(D.sigilRoom(s.players[0]), 10);
+  assert.equal(D.sigilRoom(s, 0), 10);
 });
 
 test("Quái mình vào mộ: người chơi đối thủ mất 1 máu, mình không mất", () => {

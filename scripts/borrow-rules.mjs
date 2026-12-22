@@ -75,6 +75,13 @@ test("Đồng minh hy sinh: hỏi, chỉ mời quái đã nằm mộ từ trư�
   assert.equal(s.borrowAsk.slot, 0);
 });
 
+test("Hết ô thành: đồng minh hy sinh không được mời dùng lá (chủ game 22/12)", () => {
+  const s = board({ myField: [mon("m0", A, 0)], foeField: [mon("f0", A, 0)] });
+  const put = (sigils) => ({ ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, sigils } : p)) });
+  assert.ok(!kill(put(12), "m0").borrowAsk);
+  assert.ok(kill(put(10), "m0").borrowAsk);
+});
+
 test("Chọn quái: về đúng ô, máu = máu gốc đồng minh chết, thủ + thủ phép 0, lá án ngữ", () => {
   let s = kill(board({ myField: [mon("m0", A, 0)], foeField: [mon("f0", A, 0)] }), "m0");
   s = D.answerBorrow(s, B);
