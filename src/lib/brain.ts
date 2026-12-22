@@ -81,7 +81,6 @@ import {
   summonRa,
   raFeeds,
   godOffers,
-  godOfferNeed,
   offerSets,
   vowOffers,
   godSkillReady,
@@ -722,16 +721,16 @@ function skillMoves(state: Duel, mon: FieldMon, list: Move[]) {
     if (at >= 0) aims.splice(at, 1);
     for (const ally of raFeeds(state, ME, mon.uid, false)) tryMove(list, state, ["skill", mon.uid, ally, 0, true, null]);
   }
-  // Obelisk: hiến nhóm quái yếu nhất đủ điểm cho Cú đấm (1) hoặc Nguồn năng lượng (2).
+  // Obelisk: hiến quái yếu nhất cho Cú đấm (1) hoặc Nguồn năng lượng (2).
   if (id === OBELISK) {
-    const offers = godOffers(state, ME, mon.uid);
-    const weight = (uid: string) => {
-      const unit = allies.find((ally) => ally.uid === uid);
-      return unit ? unit.atk + unit.hp : 0;
-    };
+    const offers = godOffers(state, ME, mon.uid)
+      .map((uid) => allies.find((unit) => unit.uid === uid))
+      .filter((unit): unit is FieldMon => Boolean(unit))
+      .sort((a, b) => a.atk + a.hp - (b.atk + b.hp));
     for (const index of [0, 1]) {
-      if (!godSkillReady(state, mon.uid, index)) continue;
-      for (const set of cheapSets(state, offers, godOfferNeed(index), weight).slice(0, 2)) tryMove(list, state, ["skill", mon.uid, null, index, false, set.join(",")]);
+      const need = index === 1 ? 2 : 1;
+      if (!godSkillReady(state, mon.uid, index) || offers.length < need) continue;
+      tryMove(list, state, ["skill", mon.uid, null, index, false, offers.slice(0, need).map((unit) => unit.uid).join(",")]);
     }
   }
   if (id === "phu-thuy-thoi-gian" && me.orb >= 2 && me.hp > FLOW_MISS_HP) tryMove(list, state, ["skill", mon.uid, null, 2, true, null]);
@@ -988,7 +987,7 @@ function valkMoves(state: Duel, list: Move[]) {
   }
 }
 
-/** Mọi nhóm vật tế hợp lệ của máy cho chỗ cần `need` quái thú (điểm theo sao), nhóm yếu nhất trước. */
+/** Mọi nhóm vật tế hợp lệ của máy để triệu hồi lá cần `need` quái thú (điểm theo sao), nhóm yếu nhất trước. */
 function cheapSets(state: Duel, tokens: string[], need: number, weight: (uid: string) => number): string[][] {
   const total = (set: string[]) => set.reduce((sum, uid) => sum + weight(uid), 0);
   return offerSets(state, ME, tokens, need).sort((a, b) => total(a) - total(b) || a.length - b.length);
@@ -1029,9 +1028,9 @@ export function mainMoves(state: Duel): Move[] {
       return;
     }
     if (vowCap(held.id, held.saved?.level ?? 1) > 0) {
-      for (const mon of own) {
-        const slot = (free >= 0 ? free : me.field.findIndex((unit) => unit?.uid === mon.uid)) as 0 | 1 | 2;
-        tryMove(list, state, ["vow", index, slot, mon.uid]);
+      for (const uid of vowOffers(state, ME, held.id)) {
+        const slot = (free >= 0 ? free : me.field.findIndex((unit) => unit?.uid === uid)) as 0 | 1 | 2;
+        tryMove(list, state, ["vow", index, slot, uid]);
       }
     }
     for (const mon of own) {

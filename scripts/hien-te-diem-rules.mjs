@@ -1,5 +1,5 @@
-// Điểm hiến tế (chủ game 22/12): 1–2 sao 1, 3 sao 1,5, 4–5 sao 2, 6 sao 2,5, 7–8 sao 3; không làm tròn; cần N quái thú là
-// tổng điểm >= N; quái token không chọn được; người chơi tính 2 điểm lúc triệu hồi Ra; không hiến thừa; thưởng đếm theo con.
+// Điểm hiến tế để TRIỆU HỒI Ảo thần (chủ game 22/12): 1–2 sao 1, 3 sao 1,5, 4–5 sao 2, 6 sao 2,5, 7–8 sao 3; không làm tròn;
+// cần tổng điểm >= 4. Hiến tế khác (skill Obelisk, Nghi thức...) đếm theo con. Quái token cấm hiến ở mọi chỗ; người chơi tính 2 điểm lúc triệu hồi Ra; không hiến thừa; thưởng đếm theo con.
 // Chạy từ thư mục repo: node scripts/hien-te-diem-rules.mjs
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
@@ -95,20 +95,20 @@ test("Thưởng vẫn đếm theo con: Osiris hiến 2 quái 4 sao chỉ nhận 
   assert.ok(!o.vowMend);
 });
 
-test("Skill Obelisk: Nguồn năng lượng nhận 1 quái 4 sao hoặc 2 quái 1 sao, 1 quái 3 sao chưa đủ, không thừa, không token", () => {
+test("Skill Obelisk: Nguồn năng lượng đếm theo con, đúng 2 quái bất kể sao, không token", () => {
   const wave = (stars, picks) => {
     const mine = [...fed(stars), mon("ob", OB, stars.length)];
     return D.useSkill(board({ mine }), "ob", null, D.GOD_WAVE_SKILL, false, picks.join(","));
   };
   const on = (s) => Boolean(god(s, OB)?.godWave);
-  assert.ok(on(wave([4], ["s0"])));
   assert.ok(on(wave([1, 1], uids(2))));
-  assert.ok(on(wave([3, 1], uids(2))));
-  assert.ok(!on(wave([3, 1], ["s0"])));
-  assert.ok(!on(wave([4, 1], uids(2))));
+  assert.ok(on(wave([4, 1], uids(2))));
+  assert.ok(on(wave([7, 7], uids(2))));
+  assert.ok(!on(wave([4, 1], ["s0"])));
+  assert.ok(!on(wave([1, 1, 1], uids(3))));
   assert.ok(!on(wave([1, 0], uids(2))));
   assert.ok(!D.godSkillReady(board({ mine: [...fed([3, 0]), mon("ob", OB, 2)] }), "ob", D.GOD_WAVE_SKILL));
-  assert.ok(D.godSkillReady(board({ mine: [...fed([4]), mon("ob", OB, 1)] }), "ob", D.GOD_WAVE_SKILL));
+  assert.ok(!D.godSkillReady(board({ mine: [...fed([4]), mon("ob", OB, 1)] }), "ob", D.GOD_WAVE_SKILL));
 });
 
 test("Skill Obelisk: Cú đấm nhận đúng 1 quái, không nhận token", () => {
@@ -129,14 +129,42 @@ test("Nghi thức: không nhận token, vẫn đúng 2 con", () => {
   assert.ok(D.chaosRite(s, "dm", ["f:s1", "f:s2"]).players[0].chaos);
 });
 
-test("Hồi sinh Ra giữ nguyên: vật tế gồm cả token, bao nhiêu cũng được", () => {
-  const s = board({ mine: fed([1, 0]) });
+test("Hồi sinh Ra: bao nhiêu vật tế cũng được, nhưng không nhận token", () => {
+  const s = board({ mine: fed([1, 1, 0]) });
   assert.deepEqual(D.raFeeds(s, 0), ["s0", "s1", "face"]);
   s.players[0].spent = [RA];
   const cast = { ...s, players: s.players.map((p, i) => (i ? p : { ...p, hand: ["hoi-sinh-quai-thu"], tolls: [false] })) };
   let n = D.castSpell(cast, 0, null, false, D.reviveCode({ from: 0, cardId: RA, slot: null, feed: ["s0", "s1"] }));
   for (let i = 0; i < 10 && n.step === "respond"; i += 1) n = D.passResponse(n);
   assert.ok(god(n, RA), n.live);
+  const bad = D.castSpell(cast, 0, null, false, D.reviveCode({ from: 0, cardId: RA, slot: null, feed: ["s0", "s1", "s2"] }));
+  assert.match(bad.live, /Vật tế không hợp lệ/);
+});
+
+test("Mượn xác hoàn hồn với Ra: token bị bỏ khỏi vật tế", () => {
+  const s = board({ mine: fed([0, 1]) });
+  s.players[0].spent = [RA, A];
+  s.players[0].hand = ["muon-xac-hoan-hon"];
+  s.players[0].tolls = [false];
+  const ask = { ...s, borrowAsk: { side: 0, hp: 4, dead: A, slot: 3, picks: [RA] } };
+  const n = D.answerBorrow(ask, RA, ["s0", "s1"]);
+  assert.ok(god(n, RA), n.live);
+  assert.ok(n.players[0].field.some((m) => m?.uid === "s0"), "token còn trên sân");
+  assert.ok(!n.players[0].field.some((m) => m?.uid === "s1"));
+});
+
+test("Token cấm ở mọi chỗ hiến tế: Hiến tế tăng cường, hiến tế tuỳ chọn, Giao kèo với ác quỷ", () => {
+  const s = board({ mine: [...fed([0, 1]), mon("ra", RA, 2, { hp: 6, maxHp: 6 })], reserve: [byStars(5)] });
+  const boost = D.useSkill(s, "ra", "s0", D.RA_FEED_SKILL);
+  assert.ok(boost.players[0].field.some((m) => m?.uid === "s0"), boost.live);
+  assert.ok(!D.useSkill(s, "ra", "s1", D.RA_FEED_SKILL).players[0].field.some((m) => m?.uid === "s1"));
+  const vow = D.summonVow(s, 0, 3, ["s0"]);
+  assert.equal(vow.players[0].summons, 0);
+  assert.match(vow.live, /Quái token/);
+  assert.equal(D.summonVow(s, 0, 3, ["s1"]).players[0].summons, 1);
+  assert.deepEqual(D.dealPicks(s, 0), ["s1", "ra"]);
+  const soul = { ...s, players: s.players.map((p, i) => (i ? p : { ...p, field: p.field.map((m) => (m?.uid === "s1" ? { ...m, wraith: { of: "x" } } : m)) })) };
+  assert.deepEqual([D.raFeeds(soul, 0, "ra", false), D.dealPicks(soul, 0)], [[], ["ra"]], "linh hồn bị đánh cắp cũng là token");
 });
 
 test("Triệu hồi hiến tế quái thường không đổi: tối đa theo số con", () => {

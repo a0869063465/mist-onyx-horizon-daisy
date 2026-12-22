@@ -6072,7 +6072,8 @@ export function vowNeed(id: string, level = 1): number {
 }
 
 /**
- * Điểm hiến tế (chủ game 22/12): chỗ nào cần N quái thú hiến tế thì cộng điểm theo sao của từng vật tế, đủ khi tổng >= N,
+ * Điểm hiến tế (chủ game 22/12): CHỈ dùng khi hiến tế để TRIỆU HỒI lá Ảo thần (cần 4; các hiến tế khác như skill Obelisk,
+ * Nghi thức... đếm theo con). Cộng điểm theo sao của từng vật tế, đủ khi tổng >= N,
  * KHÔNG làm tròn (cần 4 mà được 3,5 là chưa đủ). 1–2 sao 1 điểm, 3 sao 1,5, 4–5 sao 2, 6 sao 2,5, 7–8 sao 3; quái token
  * (không sao) 0 điểm và không chọn được. Phần thưởng tính theo số quái đã hiến (`vowReward`, `raGain`) vẫn đếm theo con.
  */
@@ -6110,7 +6111,7 @@ export function offerSpare(state: Duel, side: Side, tokens: readonly string[], n
   return mons.filter((token) => sum - offerValue(state, side, token) >= need);
 }
 
-/** Tập vật tế hợp lệ cho chỗ cần `need` quái thú: đủ điểm và không có quái thừa. */
+/** Tập vật tế hợp lệ để triệu hồi lá cần `need` quái thú: đủ điểm và không có quái thừa. */
 export function offerFits(state: Duel, side: Side, tokens: readonly string[], need: number): boolean {
   return offerTotal(state, side, tokens) >= need && offerSpare(state, side, tokens, need).length === 0;
 }
@@ -6132,15 +6133,14 @@ export function offerSets(state: Duel, side: Side, tokens: readonly string[], ne
   return out;
 }
 
-/** Vật tế chọn được khi triệu hồi lá `cardId` bằng Hiến tế: lá Ảo thần không nhận quái token; Ra nhận thêm người chơi. */
+/** Vật tế chọn được khi triệu hồi lá `cardId` bằng Hiến tế: quái token không hiến tế được ở bất kỳ đâu (chủ game 22/12); Ra nhận thêm người chơi. */
 export function vowOffers(state: Duel, side: Side, cardId: string): string[] {
   const player = state.players[side];
-  if (cardId === RA) return raFeeds(state, side).filter((token) => token === FACE_FEED || offerValue(state, side, token) > 0);
-  const strict = godCard(cardId);
-  return player.field.flatMap((mon) => (mon && mon.hp > 0 && mon.abroad === undefined && !mindBarred(mon) && !(strict && isToken(mon)) ? [mon.uid] : []));
+  if (cardId === RA) return raFeeds(state, side);
+  return player.field.flatMap((mon) => (mon && mon.hp > 0 && mon.abroad === undefined && !mindBarred(mon) && !isToken(mon) ? [mon.uid] : []));
 }
 
-/** Lý do tập vật tế chưa hợp lệ cho lá/chiêu `name` cần `need` quái thú (null = hợp lệ). */
+/** Lý do tập vật tế chưa hợp lệ để triệu hồi lá `name` cần `need` quái thú (null = hợp lệ). */
 function offerFault(state: Duel, side: Side, tokens: readonly string[], need: number, name: string): string | null {
   const have = offerTotal(state, side, tokens);
   if (have < need) return `${name} cần hiến tế đủ ${need} quái thú${tokens.length ? `, mới được ${String(have).replace(".", ",")}` : ""}.`;
@@ -6251,10 +6251,10 @@ function topStar(id: string): boolean {
   return cardStars(id) >= 7;
 }
 
-/** Vật tế `side` hiến được cho Ra: quái đồng minh trên sân (trừ `skip`) và người chơi khi còn hơn 1 máu. */
+/** Vật tế `side` hiến được cho Ra (triệu hồi, Hiến tế tăng cường, hồi sinh): quái đồng minh trên sân (trừ `skip`, trừ quái token) và người chơi khi còn hơn 1 máu. */
 export function raFeeds(state: Duel, side: Side, skip: string | null = null, face = true): string[] {
   const player = state.players[side];
-  const mons = player.field.flatMap((mon) => (mon && mon.uid !== skip && mon.hp > 0 && mon.abroad === undefined && !mindBarred(mon) && !isGodId(mon.cardId) ? [mon.uid] : []));
+  const mons = player.field.flatMap((mon) => (mon && mon.uid !== skip && mon.hp > 0 && mon.abroad === undefined && !mindBarred(mon) && !isToken(mon) && !isGodId(mon.cardId) ? [mon.uid] : []));
   return face && player.hp > 1 ? [...mons, FACE_FEED] : mons;
 }
 
@@ -6511,11 +6511,11 @@ function summonVowCore(state: Duel, reserveIndex: number, slot: Slot, picks: str
   if (cardId === RA) return note(state, `${card.name} cần đủ ${RA_FEED} quái thú hiến tế để triệu hồi.`);
   const cap = vowCap(cardId, held.saved?.level ?? 1);
   if (cap <= 0) return note(state, `${card.name} không triệu hồi hiến tế được.`);
+  const legal = new Set(vowOffers(state, side, cardId));
+  if (!unique.every((uid) => legal.has(uid))) return note(state, "Quái token không hiến tế được.");
   const must = vowNeed(cardId, held.saved?.level ?? 1);
   if (must > 0) {
-    // Lá Ảo thần (chủ game 22/12): đủ điểm theo sao, không nhận quái token, không hiến thừa.
-    const legal = new Set(vowOffers(state, side, cardId));
-    if (!unique.every((uid) => legal.has(uid))) return note(state, "Quái token không hiến tế được.");
+    // Lá Ảo thần (chủ game 22/12): đủ điểm theo sao, không hiến thừa.
     const fault = offerFault(state, side, unique, must, card.name);
     if (fault) return note(state, fault);
   } else if (unique.length > cap) return note(state, `Tối đa ${cap} quái.`);
@@ -11452,7 +11452,7 @@ const GOD_PUNCH_RATE = 2;
 /** Phép sát thương và phép tiêu diệt mà Ảo thần vô hiệu (chủ game 15/12: chỉ phép, skill sát thương của quái vẫn trúng). */
 const GOD_SPELLS = new Set(["huy-diet", "bay-thu", "linh-the", "mui-mau-phep", "ngan-dao", "song-ma-phap-lan-toa", "sam-set-tan-the", "ma-thuat-da-chieu", "ma-thuat-da-chieu-2"]);
 
-/** Số quái (tính theo điểm, `offerFits`) phải hiến cho mỗi skill của Obelisk. */
+/** Số quái phải hiến cho mỗi skill của Obelisk (đếm theo con, không theo điểm sao, chủ game 22/12). */
 export function godOfferNeed(skillIndex: number): number {
   return skillIndex === GOD_WAVE_SKILL ? 2 : 1;
 }
@@ -11496,7 +11496,7 @@ export function godSkillBlock(state: Duel, uid: string, skillIndex: number): str
   if (mon.cage || stuck(mon) || hexLocked(mon) || (mon.path ?? 0) > 0) return `${cardOf(mon).name} không thể hành động.`;
   if (mon.used || mon.dim) return "Quái này đã hành động trong vòng này.";
   if (mon.godPunch || mon.godWave) return "Đã nạp một chiêu cho đòn đánh tay kế.";
-  if (offerTotal(state, side, godOffers(state, side, uid)) < godOfferNeed(skillIndex)) return `Cần hiến tế ${godOfferNeed(skillIndex)} quái thú đồng minh.`;
+  if (godOffers(state, side, uid).length < godOfferNeed(skillIndex)) return `Cần hiến tế ${godOfferNeed(skillIndex)} quái thú đồng minh.`;
   if (skillIndex === GOD_PUNCH_SKILL && state.players[side].orb < GOD_PUNCH_MANA) return `Cần ${GOD_PUNCH_MANA} mana.`;
   return null;
 }
@@ -11513,8 +11513,7 @@ function castGod(state: Duel, side: Side, mon: FieldMon, skillIndex: number, ext
   const need = godOfferNeed(skillIndex);
   const legal = new Set(godOffers(state, side, mon.uid));
   const picks = [...new Set((extra ?? "").split(",").map((uid) => uid.trim()).filter((uid) => legal.has(uid)))];
-  const fault = offerFault(state, side, picks, need, godName(skillIndex));
-  if (fault) return note(state, fault);
+  if (picks.length !== need) return note(state, `Chọn ${need} quái thú đồng minh để hiến tế.`);
   const you = state.players[side];
   const before = you.stars;
   const paid = skillIndex === GOD_PUNCH_SKILL ? pay(you, GOD_PUNCH_MANA) : you;
@@ -17778,7 +17777,6 @@ export function chaosRiteReady(state: Duel, uid: string): boolean {
 
 /**
  * Nghi thức (chủ game 04/12): không tốn mana. Hiến tế đúng 2 quái 1–3 sao ở sân hoặc tay (ít nhất 1 quái 1 sao, vào mộ).
- * Theo điểm hiến tế (chủ game 22/12) vẫn luôn là đúng 2 con: 1 con tối đa 1,5 điểm, 2 con bất kỳ đã đủ 2, con thứ 3 là thừa.
  * Phù Thuỷ Áo Đen rời sân (vào mộ), Vùng hỗn mang hiện ở ô thành, đếm 6 lượt chung.
  */
 export function chaosRite(state: Duel, uid: string, picks: string[]): Duel {
@@ -20400,7 +20398,7 @@ const DEAL_DRAWS = 2;
 
 /** The allies `side` may sacrifice to Giao kèo với ác quỷ: any of its own living monsters on the field. */
 export function dealPicks(state: Duel, side: Side): string[] {
-  return state.players[side].field.flatMap((mon) => (mon && mon.hp > 0 && mon.abroad === undefined && mon.cardId !== "mu" ? [mon.uid] : []));
+  return state.players[side].field.flatMap((mon) => (mon && mon.hp > 0 && mon.abroad === undefined && !isToken(mon) ? [mon.uid] : []));
 }
 
 function castDeal(state: Duel, side: Side, uid: string | null): Duel {

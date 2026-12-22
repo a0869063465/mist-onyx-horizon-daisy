@@ -10214,7 +10214,8 @@ function PlayPage() {
     if (vowCap(held.id, held.saved?.level ?? 1) > 0 && ownLive.length > 0) {
       // Lá Ảo thần: đủ điểm hiến tế (chủ game 22/12) nên thử từng tập vật tế hợp lệ; lá khác thử 1 quái.
       const need = vowNeed(held.id, held.saved?.level ?? 1);
-      const sets = need > 0 ? offerSets(duel, viewer, vowOffers(duel, viewer, held.id), need) : [ownLive.slice(0, 1).map((mon) => mon.uid)];
+      const offers = vowOffers(duel, viewer, held.id);
+      const sets = need > 0 ? offerSets(duel, viewer, offers, need) : offers.slice(0, 1).map((uid) => [uid]);
       let trial: Duel | null = null;
       for (const set of sets) {
         const offer = vowAt(index, set);
@@ -12542,16 +12543,15 @@ function PlayPage() {
           const need = godOfferNeed(godAsk.index);
           const legal = godOffers(duel, viewer, godAsk.uid);
           const close = () => setGodAsk(null);
-          const ready = offerFits(duel, viewer, godAsk.picks, need) && !godSkillBlock(duel, godAsk.uid, godAsk.index);
+          const ready = godAsk.picks.length === need && !godSkillBlock(duel, godAsk.uid, godAsk.index);
           const name = chipLabel(OBELISK, godAsk.index === GOD_WAVE_SKILL ? "wave" : "punch");
           return (
             <div className="msheet-back is-vow" onClick={(event) => event.target === event.currentTarget && close()}>
               <GlyphDefs />
               <div className="vow3d" role="dialog">
                 <p className="vow3d-title">
-                  <CopyText text={`Hãy chọn quái thú mà bạn muốn **Hiến tế** cho **${name}**.\nCần đủ **${need}** quái thú`} />
+                  <CopyText text={`Hãy chọn quái thú mà bạn muốn **Hiến tế** cho **${name}**.\nCần chọn **${need}**`} />
                 </p>
-                <p className="vow3d-sum">{`${offerText(offerTotal(duel, viewer, godAsk.picks))} / ${need}`}</p>
                 <div className="vow3d-list">
                   {you.field.map((mon) => {
                     if (!mon || !legal.includes(mon.uid)) return null;
@@ -12560,18 +12560,18 @@ function PlayPage() {
                       <button
                         key={mon.uid}
                         type="button"
-                        className={`vow3d-pick${on ? " on" : offerCanAdd(duel, viewer, godAsk.picks, mon.uid, need) ? "" : " off"}`}
+                        className={`vow3d-pick${on ? " on" : ""}`}
                         onClick={() =>
                           setGodAsk((current) => {
                             if (!current) return current;
                             if (current.picks.includes(mon.uid)) return { ...current, picks: current.picks.filter((uid) => uid !== mon.uid) };
-                            return offerCanAdd(duel, viewer, current.picks, mon.uid, need) ? { ...current, picks: [...current.picks, mon.uid] } : current;
+                            const picks = current.picks.length >= need ? [...current.picks.slice(1), mon.uid] : [...current.picks, mon.uid];
+                            return { ...current, picks };
                           })
                         }
                       >
                         <SheetCard mon={mon} allies={you.field} layout={fieldLayout} />
                         <span className="vow3d-name">{tr(fieldName(mon))}</span>
-                        <span className="vow3d-pts">{`${offerText(offerValue(duel, viewer, mon.uid))} ${tr("điểm")}`}</span>
                       </button>
                     );
                   })}
@@ -12612,7 +12612,7 @@ function PlayPage() {
           const staged = Boolean(vowAsk.stage);
           // Dropped on a slot: it lands there. From the Hiến tế button: chọn quân tế trước, rồi mũi tên chọn hàng (chủ game 28/10).
           const picks = vowAsk.picks;
-          const offers = need > 0 ? vowOffers(duel, viewer, held?.id ?? "") : null;
+          const offers = vowOffers(duel, viewer, held?.id ?? "");
           const fixed = vowAsk.slot;
           const offer = vowAt(vowAsk.index, picks);
           const front = fixed === null && picks.length ? rowSlot("front", offer) : null;
@@ -12634,7 +12634,7 @@ function PlayPage() {
                 {need > 0 ? <p className="vow3d-sum">{`${offerText(offerTotal(duel, viewer, picks))} / ${need}`}</p> : null}
                 <div className="vow3d-list">
                   {you.field.map((mon) => {
-                    if (!mon || mon.hp <= 0 || (offers && !offers.includes(mon.uid))) return null;
+                    if (!mon || mon.hp <= 0 || !offers.includes(mon.uid)) return null;
                     const on = vowAsk.picks.includes(mon.uid);
                     return (
                       <button
