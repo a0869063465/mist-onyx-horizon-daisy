@@ -536,7 +536,7 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "man-che-phu-thuy":
         return ["Khi người chơi bị tấn công, triệu hồi Phù Thuỷ Áo Đen và dùng Quả cầu bóng tối lên kẻ tấn công", "Phù Thuỷ Áo Đen ở mộ: lấy nó lại lên tay"];
       case "hoi-sinh-quai-thu":
-        return ["Hồi sinh quái thú đã chết của cả 2 phe", "Lao ra chặn đòn đánh, ở lại 2 lượt (phép chậm: 3 lượt)"];
+        return ["Hồi sinh {ally|quái thú đã chết của cả 2 phe}", "Lao ra chặn đòn đánh, ở lại 2 lượt (phép chậm: 3 lượt)"];
       case "hac-thuat-cong-kich": {
         // Chữ theo người tạo lá (chủ game 17/12): kiếm sĩ ra đòn, hai phù thuỷ bắn quả cầu của mình.
         const mine = duel.players[owner].field.map((mon) => mon?.cardId);

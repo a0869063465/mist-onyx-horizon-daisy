@@ -8,8 +8,9 @@
  * đối thủ đỏ (`foe`), đồng minh xanh lá (`ally`), hành động vàng (`act`, gồm "huỷ", chủ game 21/12), mất mát đỏ (`blood`),
  * lượt/số lần cam (`turn`), mana (`mana`), phép hồng (`spell`), khống chế/bất lợi (`mute`), tấn công/ra đòn/đòn đỏ (`atk`),
  * số sao xanh lá (`star1`, cả bốn mức cùng xanh lá, chủ game 21/12).
- * Chốt 22/12 (cả ba mức): "đòn đánh phép" hồng tím (`mag`); "tiêu diệt" hành động vàng (`act`, cả "bị tiêu diệt"; "hạ/hạ gục/chết" giữ đỏ);
- * "ngăn"/"vô hiệu" tím nhạt (`mute`); "hai bên"/"cả 2 bên"/"người chơi hai bên" là đối tượng xanh lá (`ally`).
+ * Chốt 22/12 (cả ba mức): "đòn đánh phép" hồng tím (`mag`); "tiêu diệt" (kẻ chủ động) hành động vàng (`act`), còn "bị tiêu diệt"/"bị hạ"/"chết"/"xuống mộ"
+ * là sự kiện mất quái nên đỏ (`blood`); "hiến tế" vàng (`act`) mọi chỗ; "ngăn"/"vô hiệu" tím nhạt (`mute`); "hai bên"/"cả 2 bên"/"người chơi hai bên"
+ * là đối tượng xanh lá (`ally`); "mỗi bên"/"mỗi phe" là nơi chốn như "trên tay", "bộ bài" nên nâu cát (`place`).
  * Thêm cụm mới thì thêm vào ROLE_RULES; skill `chu-mo-ta` ghi bảng màu đầy đủ.
  */
 import { SPELLS } from "@/lib/catalog";
@@ -49,7 +50,7 @@ const ROLE_RULES: Array<{ ink: RoleInk; re: RegExp }> = [
   rule("skname", String.raw`nội tại`),
   // "ra sân", "rời sân" là mốc hành động (vàng, như mức 3); "trên sân", "về tay", "bộ bài", "mộ" là vị trí (nâu cát).
   rule("act", String.raw`ra sân|rời sân`),
-  rule("place", String.raw`(?:trên|ở|về|từ|lên|vào)\s+(?:sân|tay|xấp bài|bộ bài|mộ)|trên cùng xấp bài|hàng trước|hàng sau|ô thành|tường thành|Vùng hỗn mang|Gương phòng hộ|Giải thoát linh hồn|bộ bài|xấp bài|mộ`),
+  rule("place", String.raw`mỗi\s+(?:bên|phe|phía)|(?:trên|ở|về|từ|lên|vào)\s+(?:sân|tay|xấp bài|bộ bài|mộ)|trên cùng xấp bài|hàng trước|hàng sau|ô thành|tường thành|Vùng hỗn mang|Gương phòng hộ|Giải thoát linh hồn|bộ bài|xấp bài|mộ`),
   // Phe địch (đỏ).
   rule("foe", String.raw`người chơi đối thủ|(?:\d+\s+)?(?:quái\s+thú\s+địch|quái\s+địch|kẻ\s+địch)(?:\s+(?:bất\s+kỳ|đầu\s+tiên|khác|mạnh\s+nhất|yếu\s+nhất|ngẫu\s+nhiên))?|phe địch|đối thủ|đối phương|địch`),
   // Phe mình (xanh lá). "ta" và "bạn" là phe mình (mức 3 tô xanh lá).
@@ -60,9 +61,9 @@ const ROLE_RULES: Array<{ ink: RoleInk; re: RegExp }> = [
   // Số sao: xanh lá cả bốn mức (chủ game 21/12).
   rule("star1", String.raw`(?:quái(?:\s+thú)?\s+)?(?:(?:dưới|từ|trên|tối\s+đa|đủ)\s+)?\d+\s+sao(?:\s+trở\s+(?:lên|xuống))?`),
   // Mất mát (đỏ). "huỷ" KHÔNG đỏ nữa mà vàng (chủ game 21/12).
-  rule("blood", String.raw`(?:bị\s+)?(?:hạ gục|hạ)|hy sinh|bỏ(?!\s+qua)|xoá|xé|loại bỏ|biến mất|mất(?:\s+\d+\s+máu)?|chết`),
-  // "Tiêu diệt" là hành động (vàng, chủ game 22/12), kể cả "bị tiêu diệt".
-  rule("act", String.raw`(?:bị\s+)?tiêu diệt`),
+  rule("blood", String.raw`bị\s+tiêu diệt|(?:bị\s+)?(?:hạ gục|hạ)|xuống(?=\s+mộ)|hy sinh|bỏ(?!\s+qua)|xoá|xé|loại bỏ|biến mất|mất(?:\s+\d+\s+máu)?|chết`),
+  // "Tiêu diệt" là hành động của kẻ chủ động (vàng, chủ game 22/12). "bị tiêu diệt" là sự kiện mất quái nên ở rule `blood` ở trên (đỏ, chủ game 22/12).
+  rule("act", String.raw`tiêu diệt`),
   // Kháng phép / thủ phép (tím), số đi liền đã được sheet-ink tô.
   rule("mdef", String.raw`kháng phép`),
   // "Đòn đánh phép" hồng tím (`mag`, chủ game 22/12, cả ba mức); các đòn còn lại đỏ. Dài trước, vì cụm dài thắng cụm ngắn ở cùng chỗ.
@@ -79,7 +80,7 @@ const ROLE_RULES: Array<{ ink: RoleInk; re: RegExp }> = [
   // "Sát thương" đứng trơn (không kèm số, không phải phép/vật lý/chuẩn/kỹ năng) là hành động (vàng).
   { ink: "act", re: /(?<![\p{L}\d])sát thương(?!\s+(?:phép|vật lý|chuẩn|kỹ năng))(?![\p{L}])/iu },
   // Hành động của người chơi và quái (vàng). "huỷ" vàng (chủ game 21/12).
-  rule("act", String.raw`gây|hiến|gắn|triệu hồi|rút ngẫu nhiên|rút|tạo bản sao|tạo thêm|tạo ra|tạo|tiêu hao|hiến tế|hoán đổi|đổi chỗ|đổi hướng|đổi|hồi sinh|lật ngửa|lật|kích hoạt|chọn|trao lại|đổi lại|chịu tương tự|chịu|gánh thêm|khắc|huỷ bỏ|huỷ|giải trừ|giải thoát|thi triển|phát động|phát nổ|nhắm\s+(?:đến|vào)|nhắm|phản(?:\s+lại)?|dùng|ban|tăng|giảm|hoàn lại|chuyển thành|chuyển|đưa|đẩy|tách|nhân đôi|dịch chuyển|che chắn|chặn|cướp\s+lượt|cướp|buộc|nguyền|tích luỹ|tích điện|kích ấn|dung hợp|duy trì|tốn|bắn|phóng|hút|thổi\s+bay|thổi|xáo|giữ|gọi|thu\s+hồi|thu|lấy|trả|nhận|hồi|úp|giấu|làm hiện hình|né|truy sát|chiếm|đánh cắp|phá|thế chỗ|kích động|ăn mòn|ném|xuyên`),
+  rule("act", String.raw`gây|hiến|trở về(?!\s+(?:tay|bộ|sân|mộ|xấp))|gắn|triệu hồi|rút ngẫu nhiên|rút|tạo bản sao|tạo thêm|tạo ra|tạo|tiêu hao|hiến tế|hoán đổi|đổi chỗ|đổi hướng|đổi|hồi sinh|lật ngửa|lật|kích hoạt|chọn|trao lại|đổi lại|chịu tương tự|chịu|gánh thêm|khắc|huỷ bỏ|huỷ|giải trừ|giải thoát|thi triển|phát động|phát nổ|nhắm\s+(?:đến|vào)|nhắm|phản(?:\s+lại)?|dùng|ban|tăng|giảm|hoàn lại|chuyển thành|chuyển|đưa|đẩy|tách|nhân đôi|dịch chuyển|che chắn|chặn|cướp\s+lượt|cướp|buộc|nguyền|tích luỹ|tích điện|kích ấn|dung hợp|duy trì|tốn|bắn|phóng|hút|thổi\s+bay|thổi|xáo|giữ|gọi|thu\s+hồi|thu|lấy|trả|nhận|hồi|úp|giấu|làm hiện hình|né|truy sát|chiếm|đánh cắp|phá|thế chỗ|kích động|ăn mòn|ném|xuyên`),
 ];
 
 type Part<T extends string> = { text: string; ink?: T | RoleInk };
@@ -168,6 +169,8 @@ function paintRoles<T extends string>(parts: Array<{ text: string; ink?: T }>): 
         continue;
       }
       if (part.ink === "spell" && ENV_NAMES.has(part.text)) out.push({ text: part.text, ink: "env" });
+      // "Hiến Tế" (chữ T hoa) là tên skill của Hắc ám kỵ sĩ; "hiến tế" thường trong dòng tóm tắt là hành động (vàng, chủ game 22/12).
+      else if (part.ink === "skill" && part.text !== "Hiến Tế" && /^hiến tế$/iu.test(part.text)) out.push({ text: part.text, ink: "act" });
       else if (part.ink === "skill" && SKILL_NAMES.has(part.text)) out.push({ text: part.text, ink: "skname" });
       else out.push(part);
       continue;

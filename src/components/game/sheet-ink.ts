@@ -15,7 +15,7 @@ type Ink =
 /**
  * The monster sheet's own colours for its description (the owner's scheme, 18/10), only added where the notice board's colours leave the text plain: they never replace a colour.
  * Only the sheet uses them; the notice board keeps its colours. A number in front is coloured with its word.
- * - turns "5 lượt": orange; attack "công": orange; sacrifice "hiến tế": red;
+ * - turns "5 lượt": orange; attack "công": orange; sacrifice "hiến tế": yellow (only the verb, the object after it stays plain);
  * - "thủ": yellow; "thủ phép": purple; "phòng ngự" (both): yellow to purple, top to bottom;
  * - "máu", "máu tối đa", "hồi 1 máu", "hồi đầy máu": green; "tiến hoá": pink;
  * - "không thể hành động / tấn công…": a readable grey; lifting bad states ("giải mọi trạng thái bất lợi"): blue.
@@ -29,7 +29,7 @@ const END = String.raw`(?![\p{L}])`;
 const RULES: Array<{ ink: Ink; re: RegExp }> = (
   [
     { ink: "sheet-turn", re: String.raw`\d+\s*lượt` },
-    { ink: "sheet-act", re: String.raw`hiến tế(?:\s+linh hồn)?` },
+    { ink: "sheet-act", re: String.raw`hiến tế` },
     { ink: "sheet-guard", re: String.raw`${NUM}phòng ngự` },
     { ink: "sheet-mdef", re: String.raw`${NUM}thủ phép${AFTER}` },
     { ink: "sheet-def", re: String.raw`(?<!(?:đối|phòng)\s)${NUM}thủ(?!\s*phép)${AFTER}` },

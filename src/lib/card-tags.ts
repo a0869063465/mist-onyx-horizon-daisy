@@ -117,7 +117,7 @@ TAGGED_SKILLS["Rồng dơi quỷ"] = {
 TAGGED_SKILLS["Dực Thần Long Ra"] = {
   "Ảo thần": {
     lines: [
-      "Cần {act|4 quái thú hiến tế} để {act|triệu hồi}.",
+      "Cần {ally|4 quái thú} {act|hiến tế} để {act|triệu hồi}.",
       "{spell|Lá phép} {skill|sát thương} và các đòn {act|tiêu diệt} {mute|vô hiệu} trước ta.",
       "{skill|Skill} và hiệu ứng {blood|bất lợi} sẽ biến mất vào {turn|cuối lượt đấu}.",
       "Khi {atk|tấn công}, {mute|vô hiệu hoá} {skill|skill bị động} của {foe|quái mục tiêu}.",
@@ -528,7 +528,7 @@ Object.assign(TAGGED_EXTRA_SPELLS, {
   "Tẩy não": {
     lines: [
       "{act|Tẩy não} {foe|1 quái thú} {star3|dưới 4 sao} {place|trên sân} của {foe|đối thủ} về {place|phe sân phe mình} {turn|trong 1 lượt}.",
-      "{star4|Quái thú 4 sao trở lên} phải trả thêm {mana|1 mana} cho mỗi sao, những quái thú cấp cao đó không thể dùng làm {act|nguyên liệu hiến tế} hay {act|dung hợp} để triệu hồi 1 quái khác.",
+      "{star4|Quái thú 4 sao trở lên} phải trả thêm {mana|1 mana} cho mỗi sao, những quái thú cấp cao đó không thể dùng làm nguyên liệu {act|hiến tế} hay {act|dung hợp} để triệu hồi 1 quái khác.",
     ],
     notes: ["Nếu đã hết chỗ hàng trên hoặc dưới vị trí quái đó đang đứng thì không dùng được."],
   },
@@ -624,9 +624,9 @@ Object.assign((TAGGED_SKILLS["Chiến binh nam châm Gramma"] ??= {}), {
 Object.assign((TAGGED_SKILLS["Ác quỷ Gilfer"] ??= {}), {
   "Quỷ ám": {
     lines: [
-      "Khi {ally|ta} bị {act|tiêu diệt}, {act|chọn} {foe|1 kẻ địch}, {ally|ta} sẽ {act|ám} {turn|vĩnh viễn} {foe|kẻ đó}.",
+      "Khi {ally|ta} {blood|bị tiêu diệt}, {act|chọn} {foe|1 kẻ địch}, {ally|ta} sẽ {act|ám} {turn|vĩnh viễn} {foe|kẻ đó}.",
       "Cuối {turn|mỗi lượt}, {act|giảm} {turn|1} {act|sát thương} do {foe|nó} gây ra.",
-      "Nếu ở {turn|lượt} của {foe|đối thủ}, mà {mon|quái thú} đó không gây được bất kỳ {act|sát thương} nào, {foe|nó} sẽ bị {act|tiêu diệt}.",
+      "Nếu ở {turn|lượt} của {foe|đối thủ}, mà {mon|quái thú} đó không gây được bất kỳ {act|sát thương} nào, {foe|nó} sẽ {blood|bị tiêu diệt}.",
     ],
   },
 });
@@ -684,7 +684,7 @@ Object.assign(TAGGED_EXTRA_SPELLS, {
     lines: [
       "{turn|Lần 1}: {act|tự lộ diện} bản thân, {act|rút} {mon|1 lá phù thủy yếu nhất} {place|trong bộ bài}.",
       "{turn|Lần 2}: khi {mon|phù thủy} đó bị {act|nhắm đến} {place|trên sân}.",
-      "{act|Kích hoạt} để {act|hủy} đòn, {blood|hiến tế} {ally|1 quái thú} {place|trên tay hoặc sân}, để {act|tiêu diệt} {foe|quái thú tấn công}, {act|giảm} {star2|1 sao} của {mon|phù thủy mạnh nhất} {place|trong bộ bài}, và {act|rút} nó {place|lên tay}.",
+      "{act|Kích hoạt} để {act|hủy} đòn, {act|hiến tế} {ally|1 quái thú} {place|trên tay hoặc sân}, để {act|tiêu diệt} {foe|quái thú tấn công}, {act|giảm} {star2|1 sao} của {mon|phù thủy mạnh nhất} {place|trong bộ bài}, và {act|rút} nó {place|lên tay}.",
     ],
     notes: ["Lưu ý: Nếu đã có, {act|tăng} {mana|mana mộ} thêm {mana|3}."],
   },
@@ -740,5 +740,13 @@ Object.assign(TAGGED_EXTRA_SPELLS, {
       "{act|Chọn} {ally|1 quái thú đồng minh}, và {foe|1 kẻ địch} {star2|từ 2 sao trở xuống}, {act|cấp lại} đầy đủ {turn|hành động}, {ally|2 bên} có quyền tùy ý {act|sử dụng} chúng {turn|đến hết lượt}.",
     ],
     notes: ["Lưu ý: không tính các {mon|quái token}."],
+  },
+  // Đánh cắp linh hồn (C1c, 22/12): Claude gắn màu lên chữ lá chủ game, không thêm chữ; tự duyệt.
+  "Đánh cắp linh hồn": {
+    lines: [
+      "{act|Đánh cắp} linh hồn của {foe|1 kẻ địch}.",
+      "Linh hồn đánh cắp có đầy đủ {skill|kỹ năng} và {turn|công} như {foe|quái gốc}, nhưng lại không có {def|phòng ngự} và {hp|máu bằng 1}.",
+      "{foe|Kẻ địch} bị {act|đánh cắp} linh hồn sẽ bị {mute|giải giới} và {mute|trói chân} cho đến khi linh hồn {blood|bị tiêu diệt} và {act|trở về}.",
+    ],
   },
 });

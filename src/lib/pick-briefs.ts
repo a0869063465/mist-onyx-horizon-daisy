@@ -1,7 +1,7 @@
 /**
  * Mô tả tinh gọn MỨC 1 (chủ game 06/12): MỖI LÁ 1 DÒNG PER SKILL, cho người chơi biết chọn lá đó thì có chuyện gì, đủ hiểu mà không
  * mô tả đủ. Chữ do chủ game dạy/duyệt qua skill `mo-ta-tinh-gon` (nguồn: `.claude/skills/mo-ta-tinh-gon/an-le.md`). Tra theo mã lá.
- * Lá chưa có ở đây (Nhà ảo thuật, Máy chém, lá môi trường, Harpie Lady…) thì KHÔNG hiện mức 1 (bảng chọn dùng mức 2, bảng lá để trống).
+ * Lá chưa có ở đây (Nhà ảo thuật, lá môi trường, Harpie Lady…) thì KHÔNG hiện mức 1 (bảng chọn dùng mức 2, bảng lá để trống).
  * Nhãn màu `{màu|chữ}` đọc trong `noticeParts` (painted.tsx).
  */
 export const PICK_BRIEFS_ON = true;
@@ -36,6 +36,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "nha-ao-thuat-bong-toi": ["Khi triệu hồi chọn 2 lá phép hắc thuật lên tay, và mỗi lần bạn dùng phép thì khắc ấn chú lên kẻ địch mạnh nhất", "Quả cầu bóng tối gây 5 sát thương phép, người chơi chịu tương tự khi nó đánh quái", "Nghi thức hiến tế 2 quái nhỏ để đổi lấy Vùng hỗn mang"], // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
   "thay-doi-trai-tim": ["{act|Chọn} 1 quái thú đồng minh và 1 kẻ địch từ 2 sao trở xuống", "Cấp lại đầy đủ hành động cho cả hai đến hết lượt"], // Claude viết 19/12, tự duyệt
   "danh-cap-linh-hon": ["{act|Đánh cắp} linh hồn 1 {foe|kẻ địch}, {foe|quái gốc} bị giải giới và trói chân đến khi linh hồn chết"], // Claude viết 19/12, tự duyệt
+  "may-chem": ["Không có skill, chỉ {atk|tấn công} bằng {atk|đòn đánh thường}"], // Claude viết 22/12, tự duyệt
   "tay-nao": ["{act|Chiếm} 1 quái thú địch dưới 4 sao về sân bạn trong 1 lượt"], // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
   "my-dieu-nhan": ["Tạo lá phép riêng của Harpie Lady lên tay khi triệu hồi và mỗi 3 lượt", "Các lá phép này chỉ dùng được khi còn Harpie Lady trên sân"], // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
   "the-than-cua-shien": ["Trên sân: nhận mọi đòn nhắm vào đồng minh khác", "Trên tay: tốn 1 mana đổi chỗ với đồng minh bị nhắm, lần triệu hồi sau miễn mana"], // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
@@ -121,7 +122,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "berfomet": ["Bị đánh thì phần phòng ngự chặn được {act|chuyển} thành công cho đòn đánh kế", "{blood|Chết} chưa kịp đánh thì ra đòn cuối lên quái địch mạnh nhất", "Không trả đòn, chỉ ra đòn khi tự tấn công"],
   // Nữ Phù Thuỷ Bóng Đêm: chủ game ĐÃ DUYỆT 15/12.
   "nu-phu-thuy-bong-dem": ["Mỗi lượt của bạn, trả 1 mana để chọn 1 trong 3 lá phép hắc thuật lấy lên tay", "Cứ 3 lần đồng minh kích hoạt skill, khắc ấn chú hắc thuật lên kẻ địch mạnh nhất", "Quả cầu bóng đêm gây 3 sát thương phép lên 1 kẻ địch, người chơi chịu 50% sát thương quái thú gánh", "Khi có Phù Thuỷ Áo Đen trên sân, bắt chước hành động của ông ấy"],
-  "ac-quy-gilfer": ["Khi bị tiêu diệt, chọn 1 kẻ địch và {act|ám} vĩnh viễn kẻ đó", "Cuối mỗi lượt, giảm thêm 1 sát thương do kẻ bị ám gây ra", "Nếu ở lượt của đối thủ mà kẻ bị ám không gây được bất kỳ sát thương nào, nó bị {act|tiêu diệt}"],
+  "ac-quy-gilfer": ["Khi bị tiêu diệt, chọn 1 kẻ địch và {act|ám} vĩnh viễn kẻ đó", "Cuối mỗi lượt, giảm thêm 1 sát thương do kẻ bị ám gây ra", "Nếu ở lượt của đối thủ mà kẻ bị ám không gây được bất kỳ sát thương nào, nó {blood|bị tiêu diệt}"],
   // Cự thần binh Obelisk: Claude viết, CHỜ chủ game duyệt (15/12).
   "cu-than-binh-obelisk": ["Cần hiến tế 4 quái thú để triệu hồi", "Sát thương trực tiếp từ phép, hiệu ứng trục xuất và vô hiệu của đối thủ không có tác dụng với ta", "Phép hồi sinh chỉ giữ ta sống lại trong 1 lượt", "Hiến tế quái thú để nạp Cú đấm hủy diệt hoặc Nguồn năng lượng cho đòn đánh tay kế"],
   // Claude viết, CHỜ chủ game duyệt (15/12).
