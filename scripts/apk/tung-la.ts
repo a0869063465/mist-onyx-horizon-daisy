@@ -181,7 +181,7 @@ const keyOf = (s: Duel) => JSON.stringify(s, (key, value) => {
   return value && typeof value === "object" && !Array.isArray(value) ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1))) : value;
 });
 
-export type Report = { loi: Record<string, string>; dung: Record<string, number>; het?: string[]; giay: Record<string, number>; canh: number; bang: number; lua: number };
+export type Report = { loi: Record<string, string>; dung: Record<string, number>; canh: number; bang: number; lua: number };
 const COMBOS = 8;
 /** Nút mà chính bản web cũng hiện dù luật sẽ từ chối (ghi ở docs/godot-may-chu.md). */
 const WEB_TOO = [
@@ -224,16 +224,12 @@ function choices(bang: Bang): Array<{ chon: string[]; huy?: boolean }> {
 
 const nameOf = (bang: Bang) => `${bang.view.kieu} "${String(bang.view.title ?? bang.view.dau?.ten ?? bang.view.chu ?? "").split("\n")[0]}"`;
 
-export const run = (...args: Parameters<typeof runAll>): Report => D.apart(null, () => runAll(...args)).value;
-function runAll(part: number, parts: number, only?: string, stopAt = Infinity): Report {
-  const report: Report = { loi: {}, dung: {}, giay: {}, canh: 0, bang: 0, lua: 0 };
-  const cards = [...C.MONSTERS, ...C.FORMS, ...C.SPELLS, ...C.SPELL_FORMS].map((card) => card.id).filter((id, at, all) => all.indexOf(id) === at && !C.WAITING_CARDS.has(id));
-  for (const id of cards.filter((_, at) => (only ? cards[at] === only : at % parts === part))) {
-    if (Date.now() > stopAt) {
-      (report.het ??= []).push(id);
-      continue;
-    }
-    const from = Date.now();
+export const cards = [...C.MONSTERS, ...C.FORMS, ...C.SPELLS, ...C.SPELL_FORMS].map((card) => card.id).filter((id, at, all) => all.indexOf(id) === at && !C.WAITING_CARDS.has(id));
+
+export const run = (ids: string[]): Report => D.apart(null, () => runAll(ids)).value;
+function runAll(ids: string[]): Report {
+  const report: Report = { loi: {}, dung: {}, canh: 0, bang: 0, lua: 0 };
+  for (const id of ids) {
     report.dung[id] = 0;
     let where = "";
     const bad = (kind: string, more = "") => {
@@ -346,7 +342,6 @@ function runAll(part: number, parts: number, only?: string, stopAt = Infinity): 
         bad("NÉM LỖI", String((error as Error).stack).split("\n").slice(0, 3).join(" "));
       }
     }
-    report.giay[id] = Date.now() - from;
   }
   return report;
 }
