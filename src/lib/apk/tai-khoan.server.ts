@@ -6,7 +6,7 @@ import { accountOf, loginCore } from "@/lib/account-core";
 import { change, onData, readState } from "@/lib/account-state";
 import { MONSTERS, SPELLS } from "@/lib/catalog";
 import { saveDeck } from "@/lib/deck";
-import { freshDeck, loadBook, saveBook } from "@/lib/deck-book";
+import { freshDeck, loadBook, saveBook, type DeckEntry } from "@/lib/deck-book";
 import { getSql } from "@/lib/db";
 import { claimAll, claimMail, deleteMail, deleteRead, kindOf, mailRows, markRead, syncMail } from "@/lib/mail-box";
 import { MAILS, MAIL_DAYS, type MailKind } from "@/lib/mails";
@@ -80,18 +80,30 @@ export async function ghiTran(name: string, match: FinishedApk) {
   });
 }
 
+/**
+ * Lưu bộ bài của APK. `bo.n` là số bộ APK đang sửa: ghi đúng bộ đó, không đổi bộ đang chọn trên web. Bộ đã bị xoá thì
+ * thêm lại đúng số đó, không đè bộ khác (gửi lại vì mất câu trả lời cũng không sinh thêm bộ).
+ * Không có `n` (bản APK cũ): chỉ ghi vào bộ cùng tên, không có thì thêm bộ mới.
+ */
 function luuBo(raw: unknown): boolean {
-  const bo = raw as { ten?: unknown; monsters?: unknown; spells?: unknown } | null;
+  const bo = raw as { n?: unknown; ten?: unknown; monsters?: unknown; spells?: unknown } | null;
   const ids = (list: unknown) => (Array.isArray(list) && list.length <= 60 && list.every((id) => typeof id === "string") ? (list as string[]) : null);
   const monsters = ids(bo?.monsters);
   const spells = ids(bo?.spells);
   if (!monsters || !spells) return false;
   const book = loadBook();
-  const active = book.decks.find((row) => row.n === book.active) ?? { ...freshDeck(book.decks) };
-  const name = typeof bo?.ten === "string" && bo.ten.trim() ? bo.ten.trim().slice(0, 40) : active.name;
-  const entry = { ...active, name, monsters, spells, at: Date.now() };
-  saveBook({ decks: [...book.decks.filter((row) => row.n !== entry.n), entry].sort((a, b) => a.n - b.n), active: entry.n });
-  saveDeck({ monsters, spells });
+  const n = typeof bo?.n === "number" && Number.isInteger(bo.n) && bo.n > 0 && bo.n < 1_000_000 ? bo.n : null;
+  const ten = typeof bo?.ten === "string" ? bo.ten.trim().slice(0, 40) : "";
+  const chosen = book.decks.find((row) => row.n === book.active);
+  let old: DeckEntry | undefined;
+  if (n !== null) old = book.decks.find((row) => row.n === n);
+  else old = !ten || chosen?.name === ten ? chosen : book.decks.find((row) => row.name === ten);
+  const made = old ?? { ...freshDeck(book.decks), ...(n === null ? {} : { n, name: `Bộ ${n}` }) };
+  const entry = { ...made, name: ten || made.name, monsters, spells, at: Date.now() };
+  const active = n !== null && chosen ? chosen.n : entry.n;
+  saveBook({ decks: [...book.decks.filter((row) => row.n !== entry.n), entry].sort((x, y) => x.n - y.n), active });
+  // Trận chỉ đọc bộ đang chọn: sửa bộ khác thì không đụng.
+  if (active === entry.n) saveDeck({ monsters, spells });
   return true;
 }
 

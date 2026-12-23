@@ -58,6 +58,46 @@ assert.equal(saved.body.ho_so.bo_bai.decks.find((d) => d.n === saved.body.ho_so.
 assert.equal((await call("tk/bo-bai", { phien, bo: { monsters: 1 } })).status, 400);
 ok("lưu bộ bài");
 
+// Web đang chọn bộ khác, APK gửi bộ của mình: ghi đúng bộ theo số `n`, không đè bộ web, không đổi bộ đang chọn.
+{
+  const { name_key } = (await sql`select name_key from clash_accounts where username = 'thunghiem'`)[0];
+  const { monsters, spells } = before.bo_bai.decks[0];
+  const row = (n, name) => ({ n, name, monsters, spells, at: 1 });
+  const reset = async () => {
+    const { rev } = await readState(sql, name_key);
+    const set = { "clash-deck-book": JSON.stringify({ active: 9, decks: [{ ...row(1, "Goc"), fav: true }, row(9, "Bo web moi")] }), "clash-beasts-deck": JSON.stringify({ monsters, spells }) };
+    assert.ok((await pushState(sql, name_key, { rev, set, del: [] })).ok);
+  };
+  const send = async (bo) => {
+    const r = await call("tk/bo-bai", { phien, bo });
+    assert.equal(r.status, 200);
+    return r.body.ho_so.bo_bai;
+  };
+  const brief = (book) => [book.active, ...book.decks.map((d) => `${d.n}:${d.name}:${d.monsters.length}`)];
+  const full = monsters.length;
+  const less = monsters.slice(1);
+
+  await reset();
+  const one = await send({ n: 1, ten: "Goc", monsters: less, spells });
+  assert.deepEqual(brief(one), [9, `1:Goc:${full - 1}`, `9:Bo web moi:${full}`]);
+  assert.equal(one.decks[0].fav, true, "giữ dấu yêu thích");
+  assert.equal(JSON.parse((await readState(sql, name_key)).data["clash-beasts-deck"]).monsters.length, full, "bộ vào trận là bộ đang chọn, không đổi");
+  assert.deepEqual(brief(await send({ n: 9, ten: "Doi ten", monsters: less, spells })), [9, `1:Goc:${full - 1}`, `9:Doi ten:${full - 1}`]);
+  assert.equal(JSON.parse((await readState(sql, name_key)).data["clash-beasts-deck"]).monsters.length, full - 1);
+
+  // Bộ APK sửa đã bị web xoá: thêm lại, không đè; gửi lại lần nữa cũng không sinh thêm.
+  await reset();
+  for (let i = 0; i < 2; i += 1) assert.deepEqual(brief(await send({ n: 4, ten: "Da xoa", monsters: less, spells })), [9, `1:Goc:${full}`, `4:Da xoa:${full - 1}`, `9:Bo web moi:${full}`]);
+
+  // Không có số bộ (hoặc số hỏng): theo tên; tên lạ thì thành bộ mới. Không bao giờ đè bộ khác tên.
+  for (const n of [undefined, null, 0, -1, 1.5, "9", 1e15]) {
+    await reset();
+    assert.deepEqual(brief(await send({ n, ten: "Goc", monsters: less, spells })), [1, `1:Goc:${full - 1}`, `9:Bo web moi:${full}`]);
+  }
+  for (let i = 0; i < 2; i += 1) assert.deepEqual(brief(await send({ ten: "Ten la", monsters: less, spells })), [10, `1:Goc:${full - 1}`, `9:Bo web moi:${full}`, `10:Ten la:${full - 1}`]);
+}
+ok("bộ bài APK ghi đúng số bộ, không đè bộ web");
+
 // Web dùng rev cũ thì bị từ chối và nhận lại cả kho; web đăng nhập thấy quà APK đã nhận.
 const stale = await pushState(sql, "thunghiem", { rev: 1, set: { "clash-stars": "0" }, del: [] });
 assert.equal(stale.ok, false);

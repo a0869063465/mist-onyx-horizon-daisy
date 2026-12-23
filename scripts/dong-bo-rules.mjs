@@ -319,5 +319,23 @@ await test("máy đầy phải trả lại như cũ, rồi người chơi đổi
   assert.deepEqual([a.data["clash-stars"], (await server_(n))["clash-stars"]], ["6", "6"]);
 });
 
+await test("màn đang mở được báo ngay khi máy nhận bản của kho, trước lượt gửi kế", async () => {
+  const [n, a, b] = await pair({ "clash-hints": "1" });
+  b.data["clash-hints"] = "2";
+  await b.sync();
+  a.data["clash-lang"] = "vi"; // còn thứ phải gửi nên có lượt thứ hai
+  const seen = [];
+  const io = {
+    read: () => ({ ...a.data }),
+    write: (k, v) => void (a.data[k] = v),
+    loadMeta: () => structuredClone(a.meta),
+    saveMeta: (m) => void (a.meta = structuredClone(m)),
+    send: (push) => (seen.push("gửi"), pushState(sql, n, structuredClone(push))),
+    adopted: () => seen.push(`báo ${a.data["clash-hints"]}`),
+  };
+  assert.ok(await syncRun(io));
+  assert.deepEqual(seen, ["gửi", "báo 2", "gửi"]);
+});
+
 await server.close();
 process.exit(0);

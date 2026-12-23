@@ -71,6 +71,26 @@ const URL0 = "http://127.0.0.1:" + (process.argv[2] ?? 8099);
   await step("đọc phiên của người khác qua server function: phiên sai thì từ chối", async () => {
     assert.deepEqual(await mod(a, `(m)=>m.syncAccount({data:{token:"0".repeat(64),rev:0,set:{},del:[],id:"a.b"}})`).then((r) => r.error), "phien");
   });
+  // Máy A nhận bản của B rồi còn phải gửi thêm một lượt; giữ lượt đó 5 giây và bấm trong lúc chờ: tên B đặt phải còn.
+  await Promise.all(["/deck", "/modes"].map((path) => step(`sửa trên ${path} lúc đồng bộ chưa xong: không đè bản vừa kéo về`, async () => {
+    const [C, D] = [await mk("C"), await mk("D")];
+    const [c, d] = await Promise.all([open(C, "/start"), open(D, "/start")]);
+    const u = "wt" + path.slice(1, 3) + Date.now().toString(36);
+    await reg(c, u);
+    await c.goto(URL0 + path); await c.waitForTimeout(3000); await mod(c, `(m)=>m.syncFresh()`);
+    await mod(d, `async(m,u)=>{const r=await m.loginAccount({data:{username:u,password:"matkhau1"}});m.afterLogin(r.account);const k=m.loadBook();k.decks[0].name="Ten cua B";k.decks[0].at=Date.now();m.saveBook(k);return m.syncFresh()}`, u);
+    let posts = 0;
+    await c.route("**/_serverFn/**", async (route) => { if (!(route.request().postData() ?? "").includes("clash-hints")) return route.continue(); posts += 1; if (posts === 2) await new Promise((r) => setTimeout(r, 5000)); await route.continue(); });
+    await c.evaluate(() => localStorage.setItem("clash-hints", '{"x":1}'));
+    const done = mod(c, `(m)=>m.syncNow()`);
+    await c.waitForTimeout(1500);
+    assert.equal(posts, 2, "phải đang chờ lượt gửi thứ hai");
+    if (path === "/modes") await c.getByLabel("Bộ bài mới").first().click();
+    else { await c.getByText("Phù thuỷ tí hơn").first().click(); await c.waitForTimeout(500); await c.getByLabel("Bỏ 1 bản khỏi bộ").first().click(); }
+    await done; await c.unroute("**/_serverFn/**");
+    await c.goto(URL0 + "/tune"); await c.waitForTimeout(1500); await mod(c, `(m)=>m.syncFresh()`);
+    assert.equal(await mod(d, `async(m)=>{await m.syncNow();return m.loadBook().decks[0].name}`), "Ten cua B");
+  })));
   console.log("lỗi trang:", [...new Set(errors)].slice(0, 6));
   await browser.close();
 })();

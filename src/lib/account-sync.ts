@@ -43,6 +43,7 @@ function deviceIo(token: string, wrote: string[]): Io {
       else localStorage.setItem(key, value);
       wrote.push(key);
     },
+    adopted: () => announce(wrote.splice(0)),
     loadMeta: () => loadMeta(syncOwner(token)),
     saveMeta: (meta) => same() && localStorage.setItem(SYNC_KEY, JSON.stringify(meta)),
     send: async (push) => {

@@ -31,6 +31,8 @@ export type Io = {
   saveMeta(meta: Meta): void;
   /** null = không gửi được (mất mạng, hết phiên, đổi tài khoản giữa chừng). */
   send(push: Push): Promise<Pushed | null>;
+  /** Vừa ghi xong bản của kho vào máy: màn đang mở phải đọc lại NGAY, trước khi chờ lượt gửi kế. */
+  adopted?(): void;
 };
 
 /** Quá chừng này lần gửi chưa rõ kết quả thì hỏi kho trước, không gửi thêm. */
@@ -143,6 +145,7 @@ export async function syncRun(io: Io, newId: () => string = short): Promise<bool
     // `rev` đã qua nên không lần gửi cũ nào còn vào được nữa; giữ lại thì lượt sau sẽ tính phần đó hai lần.
     meta.sent = [];
     if (!adopt(io, meta, res)) return false;
+    io.adopted?.();
   }
   return false;
 }

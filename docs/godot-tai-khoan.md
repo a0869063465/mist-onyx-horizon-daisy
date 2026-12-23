@@ -7,6 +7,11 @@
   Ghi với `rev` cũ bị từ chối. Lần đầu lấy từ gói đăng xuất.
 - Máy chủ: `src/lib/account-state.ts`; cửa APK `/api/apk/tk/{dang-nhap,ho-so,doc,nhan,nhan-het,xoa,xoa-het,bo-bai,dang-xuat}`
   (`src/lib/apk/tai-khoan.server.ts`), thân JSON có `phien`. Quà / thư / bộ bài chạy bằng chính hàm của web.
+- `tk/bo-bai`, thân `{phien, bo: {n, ten, monsters, spells}}`. `n` là số bộ APK đang sửa (lấy từ `ho_so.bo_bai.decks[].n`):
+  - Có `n`: ghi đúng bộ đó. **Không đổi bộ đang chọn** của tài khoản (trả về ở `ho_so.bo_bai.active`), nên bộ vừa sửa có thể không phải bộ đang chọn.
+  - `n` không còn (web đã xoá bộ): thêm lại bộ đúng số đó, không đè bộ khác. Gửi lại nhiều lần không sinh thêm bộ.
+  - Không có `n`, hoặc `n` không phải số nguyên dương: ghi vào bộ cùng tên; không có bộ cùng tên thì thêm bộ mới. Bộ đó thành bộ đang chọn.
+  - Sai kiểu lá hoặc quá 60 lá mỗi loại: 400 `bo-bai`.
 - Trận APK: `POST /tran` nhận thêm `phien`, `boBai`; hết trận thì ghi lịch sử vào tài khoản (không nhật ký, không thưởng sao / nhiệm vụ).
 - Web: `src/lib/account-sync.ts` + `account-sync-tick.tsx`: lấy dữ liệu khi mở / quay lại tab, gửi phần đổi mỗi 20 giây; đăng xuất phải đồng bộ được.
 - Kiểm: tsc 0, round-rules 195/195, account-rules 9/9, apk-tran-rules 5/5, `scripts/apk-tai-khoan-rules.mjs` đạt, hai trình duyệt chung tài khoản đồng bộ đúng.

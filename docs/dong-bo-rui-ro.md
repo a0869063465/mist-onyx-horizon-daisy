@@ -45,6 +45,8 @@ lúc đó còn vài chỗ sai nên con số chỉ để tham khảo). Bản cu�
 | Đăng xuất: gói của máy kéo kho về bản cũ; mất trả lời thì kẹt mãi | đã đồng bộ thì không gộp gói; lần sau tự nhận ra đã xong |
 | Ván của người trước lọt sang tài khoản sau (bộ nhớ, IndexedDB) | đăng xuất xoá cả hai chỗ |
 | Màn Bộ bài đang mở đè bộ vừa sửa ở nơi khác | đọc lại sau mỗi lần đồng bộ (thử trên trình duyệt: bản cũ mất, bản mới còn đủ) |
+| Màn Bộ bài, Chọn bộ bài: sửa đúng lúc đồng bộ còn chờ lượt gửi thứ hai thì đè bản vừa kéo về (phiên D2 tìm ra; tái hiện được ở cả hai màn) | báo cho màn đang mở ngay khi ghi xong bản kéo về |
+| APK lưu bộ bài vào bộ web đang chọn, đè nhầm bộ (phiên D2 tìm ra) | `tk/bo-bai` nhận số bộ `n`, xem `docs/godot-tai-khoan.md` |
 | Tab khác vẫn dùng dữ liệu người cũ sau khi đăng xuất | tự tải lại |
 
 Bảo mật:
@@ -57,8 +59,10 @@ Bảo mật:
 | Lệnh `constructor`, `__proto__` ở `/api/apk/tk` | chỉ nhận lệnh có tên |
 | Thư / lịch sử hỏng làm gộp ném lỗi, kẹt đồng bộ | mọi hàm gộp chịu được dữ liệu hỏng |
 
-Bài thử: `dong-bo-rules.mjs` (19 ca), `bao-mat-rules.mjs` (12 ca), `dong-bo-ngau-nhien.mjs [số ván] [hạt]`,
+Bài thử: `dong-bo-rules.mjs` (20 ca), `bao-mat-rules.mjs` (12 ca), `dong-bo-ngau-nhien.mjs [số ván] [hạt]`,
 `dong-bo-trinh-duyet.cjs` (hai trình duyệt, cần server thử).
+
+Soát chéo phần tài khoản của APK: `docs/soat-apk-tai-khoan.md`.
 
 ### Chỉ ghi lại, CHỜ chủ game quyết (chưa sửa)
 - Bạn bè, xem trận, xem lại trận chỉ tin mã người chơi 8 ký tự, mà mã này công khai: ai biết mã là giả làm người đó được.
@@ -67,6 +71,7 @@ Bài thử: `dong-bo-rules.mjs` (19 ca), `bao-mat-rules.mjs` (12 ca), `dong-bo-n
 - Phiên đăng nhập không có hạn.
 - Ai cũng có thể cố tình nhập sai để khoá một tên trong 5 phút.
 - Hai máy cùng nhận một quà lúc đang mất mạng thì được hai lần.
+- Web và APK cùng sửa MỘT bộ bài khi chưa đồng bộ: bản APK gửi sau thay bản web (chưa có mốc để biết ai sửa trước). Cách chặn: APK gửi kèm `at` của bộ lúc lấy về.
 - Mê cung chơi ở hai nơi cùng lúc: lấy bản của kho.
 - Chữ mới "Bạn thao tác quá nhiều lần. Thử lại sau ít phút." do Claude viết, chờ duyệt.
 - Giới hạn đăng nhập của APK nới từ 10 lên 20 lần / 10 phút vì nay dùng chung với web.
