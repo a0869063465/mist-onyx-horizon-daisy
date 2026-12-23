@@ -441,6 +441,81 @@ test("Cổng tạm dừng: không rút, nguyên liệu và quái dung hợp vào
   assert.deepEqual(grave(after, 0), [TINY, TINY, ADEPT]);
 });
 
+/** Dung hợp lúc cổng chạy rồi cổng bị tạm dừng: Tập sự (2 tí hơn bên trong) trên sân bên 0. */
+const HOLD = { envHold: { fuse: 7 } };
+const madeThenPaused = (o = {}, foe) => again(D.fuseSet(board({ me: { gate: true, hand: [TINY, TINY], deck: [WOLF], spellDeck: [], ...o }, foe }), 0, ADEPT, 0), HOLD);
+const sorted = (list) => [...list].sort();
+
+test("Dung hợp lúc cổng chạy, chết lúc cổng tạm dừng: quái dung hợp và mọi nguyên liệu bên trong vào mộ", () => {
+  const s = madeThenPaused();
+  const dead = doom(s, 1, find(s, 0, ADEPT).uid);
+  assert.deepEqual(sorted(grave(dead, 0)), sorted([ADEPT, TINY, TINY]), dead.live);
+  assert.equal(deck(dead, 0, TINY), 0);
+  // Cổng chạy lại: chúng ở lại mộ.
+  const after = D.summon(again(dead, { envHold: undefined, reserve: [pile(WOLF)] }), 0, 1);
+  assert.deepEqual(sorted(grave(after, 0)), sorted([ADEPT, TINY, TINY]), after.live);
+});
+
+test("Chết lúc cổng tạm dừng: Gương của các linh hồn tính cả nguyên liệu bên trong", () => {
+  const s = madeThenPaused({}, { more: { soulMirror: true } });
+  const dead = doom(s, 1, find(s, 0, ADEPT).uid);
+  assert.equal(s.players[1].hp - dead.players[1].hp, 3, dead.live);
+});
+
+test("Chết lúc cổng tạm dừng: Giải thoát linh hồn / Xiềng xích phá hoại kéo lá cùng tên với nguyên liệu, Gương tính tiếp", () => {
+  for (const card of [D.RELEASE_CARD, D.RELEASE_TWIN]) {
+    const s = again(madeThenPaused({}, { more: { soulWall: true, soulCard: card, soulMirror: true } }), { ...HOLD, reserve: [pile(TINY), pile(WOLF)], monsterDeck: [pile(TINY)] });
+    const dead = doom(s, 1, find(s, 0, ADEPT).uid);
+    assert.deepEqual(sorted(grave(dead, 0)), sorted([ADEPT, TINY, TINY, TINY, TINY]), dead.live);
+    assert.deepEqual(dead.players[0].reserve.map((held) => held.id), [WOLF]);
+    assert.equal(s.players[1].hp - dead.players[1].hp, 5, dead.live);
+  }
+});
+
+test("Chết lúc cổng tạm dừng: Chị em Harpie, hiến tế, Giải trừ hợp nhất", () => {
+  const kin = again(D.fuseSet(board({ me: { gate: true, hand: [HARPY, HARPY], deck: [WOLF] } }), 0, SISTERS, 0), HOLD);
+  const dead = doom(kin, 1, kin.players[0].field.find((m) => m?.kin).uid);
+  assert.equal(count(grave(dead, 0), HARPY), 2, dead.live);
+  const s = madeThenPaused();
+  const offer = again(s, { ...HOLD, reserve: [pile("rong-ngan-tuoi")] });
+  const vow = D.summonVow(offer, 0, 1, [find(offer, 0, ADEPT).uid]);
+  assert.ok(find(vow, 0, "rong-ngan-tuoi"), vow.live);
+  assert.equal(count(grave(vow, 0), TINY), 2, vow.live);
+  const free = again(s, { ...HOLD, hand: [D.UNFUSE_CARD] });
+  const split = flush(D.castSpell(free, 0, `kill:${find(free, 0, ADEPT).uid}`));
+  assert.equal(split.players[0].field.filter((m) => m?.cardId === TINY).length, 2, split.live);
+  assert.equal(count(grave(split, 0), TINY), 0);
+});
+
+test("Lúc cổng tạm dừng, Tập sự làm nguyên liệu lên Bậc thầy (từ sân hay từ tay): mọi lá vào mộ đúng 1 lần", () => {
+  const s = madeThenPaused();
+  const hand = again(s, { ...HOLD, reserve: [pile(TINY)] });
+  const { uid: _uid, ...saved } = find(s, 0, ADEPT);
+  const held = again({ ...s, players: s.players.map((p, i) => (i ? p : { ...p, field: p.field.map(() => null) })) }, { ...HOLD, reserve: [{ id: ADEPT, hp: saved.hp, maxHp: saved.maxHp, saved }] });
+  held.players[0].field = held.players[0].field.map((_, i) => (i === 1 ? mon("t1", TINY, 1) : null));
+  for (const from of [hand, held]) {
+    const up = D.fuseSet(from, 0, MASTER, 0);
+    const master = find(up, 0, MASTER);
+    assert.ok(master, up.live);
+    assert.deepEqual(sorted(grave(up, 0)), sorted([ADEPT, TINY, TINY, TINY]), up.live);
+    const dead = doom(again(up, HOLD), 1, master.uid);
+    assert.deepEqual(sorted(grave(dead, 0)), sorted([ADEPT, MASTER, TINY, TINY, TINY]), dead.live);
+    const live = doom(again(up, { envHold: undefined }), 1, master.uid);
+    assert.equal(deck(live, 0, TINY), 3, live.live);
+    assert.equal(count(grave(live, 0), TINY), 0);
+  }
+});
+
+test("Quái dung hợp bị thổi về bộ rồi rút, triệu hồi lại vẫn mang nguyên liệu: chết lúc cổng tạm dừng thì cùng vào mộ", () => {
+  const made = again(D.fuseSet(board({ me: { gate: true, hand: [TINY, TINY], deck: [WOLF] }, foe: { field: [{ slot: 0, mon: mon("gio", "than-gio", 0) }] } }), 0, ADEPT, 0));
+  const blown = flush(D.useSkill({ ...made, turn: 1, round: 1 }, "gio", find(made, 0, ADEPT).uid, 0));
+  const card = [...blown.players[0].monsterDeck, ...blown.players[0].reserve].find((held) => held.id === ADEPT);
+  assert.ok(card, blown.live);
+  const back = D.summon(again(blown, { ...HOLD, reserve: [card], monsterDeck: [] }), 0, 0);
+  const dead = doom(back, 1, find(back, 0, ADEPT).uid);
+  assert.deepEqual(sorted(grave(dead, 0)), sorted([ADEPT, TINY, TINY]), dead.live);
+});
+
 test("Dung hợp lúc cổng tạm dừng, chết lúc cổng chạy lại: nguyên liệu rời mộ về bộ, không sinh thêm bản", () => {
   const paused = board({ me: { gate: true, hand: [TINY, TINY], envHold: { fuse: 7 } } });
   const next = again(D.fuseSet(paused, 0, ADEPT, 0), { envHold: undefined });

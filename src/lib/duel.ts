@@ -410,7 +410,7 @@ type GateFell = { at: Side; side: Side; id: string; uid?: string; kin?: string; 
 export type RiteDead = { uid: string; slot: Slot; mon: FieldMon; killer: string };
 
 /** `fade`: Tan rã (chủ game 29/11), hết lượt chung chưa triệu hồi thì bị bỏ như bỏ bài. `phoenix`: rút từ Dấu ấn phượng hoàng. */
-export type PileMon = { id: string; hp: number; maxHp: number; saved?: Omit<FieldMon, "uid">; /** Bản sao của Kính vạn hoa (`FieldMon.copied`). */ copied?: true; /** Lượt chung (clock) lá nam châm vừa chịu từ lực lên tay (chủ game 16/12): làm mới bài trên tay bỏ qua nó trong lượt đó. */ jolt?: number; toll?: boolean; freeAt?: number; fake?: boolean; fade?: boolean; phoenix?: boolean; pactCut?: number; pactSigned?: boolean; /** Đang bị Giải giới lúc về tay (chủ game 22/12): số lượt chung còn lại, trên tay vẫn đếm như trên sân; "ever" = vĩnh viễn, về tay bao nhiêu lần vẫn còn. */ numbed?: number | "ever"; /** Quái được Hồi sinh quái thú gọi lên rồi về tay (chủ game 22/12): số lượt chung còn lại, trên tay vẫn đếm; hết thì vào mộ (`reviveTick`). */ revive?: number; /** Lá Chị em Harpie vừa về bộ bài: nhóm `FieldMon.kin.id` nó thu về, để các chị em còn lại rời sân theo mà không tính là bị hạ. */ kin?: string };
+export type PileMon = { id: string; hp: number; maxHp: number; saved?: Omit<FieldMon, "uid">; /** Bản sao của Kính vạn hoa (`FieldMon.copied`). */ copied?: true; /** Quái dung hợp về bộ bài (không giữ `saved`) vẫn mang các lá nguyên liệu bên trong (Cổng dung hợp). */ fused?: Pick<FieldMon, "fusedFrom" | "fusedIn" | "fusedAway">; /** Lượt chung (clock) lá nam châm vừa chịu từ lực lên tay (chủ game 16/12): làm mới bài trên tay bỏ qua nó trong lượt đó. */ jolt?: number; toll?: boolean; freeAt?: number; fake?: boolean; fade?: boolean; phoenix?: boolean; pactCut?: number; pactSigned?: boolean; /** Đang bị Giải giới lúc về tay (chủ game 22/12): số lượt chung còn lại, trên tay vẫn đếm như trên sân; "ever" = vĩnh viễn, về tay bao nhiêu lần vẫn còn. */ numbed?: number | "ever"; /** Quái được Hồi sinh quái thú gọi lên rồi về tay (chủ game 22/12): số lượt chung còn lại, trên tay vẫn đếm; hết thì vào mộ (`reviveTick`). */ revive?: number; /** Lá Chị em Harpie vừa về bộ bài: nhóm `FieldMon.kin.id` nó thu về, để các chị em còn lại rời sân theo mà không tính là bị hạ. */ kin?: string };
 
 export type GearWorn = { id: string; again?: boolean; atk: number; def: number; mdef: number; hp: number };
 
@@ -1019,6 +1019,8 @@ function deckPile(pile: PileMon): PileMon {
   const card = pile.fake ? fakeMonsterCard(printed) : printed;
   const hp = Math.max(0, Math.min(card.hp, pile.hp, pile.saved?.hp ?? pile.hp));
   const kin = pile.saved?.kin?.id ?? pile.kin;
+  const { fusedFrom, fusedIn, fusedAway } = pile.saved ?? {};
+  const fused = fusedIn?.length || fusedAway?.length ? { fusedFrom, fusedIn, fusedAway } : pile.fused;
   return {
     id: pile.id,
     maxHp: card.hp,
@@ -1026,6 +1028,7 @@ function deckPile(pile: PileMon): PileMon {
     ...(level > 1 ? { saved: { ...bareMon(pile.id, card, hp, card.hp), level } } : {}),
     ...(pile.fake ? { fake: true } : {}),
     ...(pile.copied ? { copied: true } : {}),
+    ...(fused ? { fused } : {}),
     ...(pile.toll ? { toll: true } : {}),
     ...(pile.pactCut ? { pactCut: pile.pactCut } : {}),
     ...(kin ? { kin } : {}),
@@ -2185,7 +2188,7 @@ function patch(state: Duel, side: Side, rawPlayer: Player): Duel {
   const players = [...state.players] as [Player, Player];
   players[side] = fuseWake(trimGate(trimShown(tidyHats({ ...player, spent }, prev))));
   for (const row of mind.away) players[row.from] = { ...players[row.from], spent: [...(players[row.from].spent ?? []), row.id] };
-  const fell = died.length ? gateFellRows(players, side, died) : [];
+  const fell = [...(died.length ? gateFellRows(players, side, died) : []), ...gatePileRows(prev, player, side)];
   const drops = soulWallOn(players) ? [...mind.keep.filter((id) => Boolean(monsterCard(id))).map((id) => ({ side, id })), ...mind.away.map((row) => ({ side: row.from, id: row.id }))] : [];
   let born = state.born;
   player.field.forEach((mon, slot) => {
@@ -3287,7 +3290,7 @@ function makeHat(seq: number, side: Side, n: number): FieldMon {
 /** Quái ra sân từ lá `held`: hạn Hồi sinh và Giải giới còn lại của lá đi theo (chủ game 22/12). */
 function place(state: Duel, side: Side, cardId: string, held?: PileMon): FieldMon {
   const mon = placeBody(state, side, cardId, held);
-  const real = held?.copied && !mon.copied ? { ...mon, copied: true as const } : mon;
+  const real = held?.copied || held?.fused ? { ...mon, ...(held.copied ? { copied: true as const } : {}), ...(mon.fusedIn ? {} : held.fused) } : mon;
   const back = held?.revive ? { ...real, revive: held.revive } : real;
   return held?.numbed ? disarmBody(state, back, held.numbed) ?? back : back;
 }
@@ -17417,7 +17420,7 @@ function corrodeAt(state: Duel, foe: Side, found: CorrodePick): { state: Duel; l
       const monsterDeck = held ? player.monsterDeck.map((card, index) => (index === found.index ? held : card)) : player.monsterDeck.filter((_, index) => index !== found.index);
       // Bị hạ ở đâu cũng là quái xuống mộ (chủ game 22/12): vào mộ, Gương của các linh hồn và Giải thoát linh hồn tính như thường.
       const gone = patch(state, foe, { ...player, monsterDeck });
-      return hit(held ? `Virus ăn mòn ${name}` : `Virus ăn mòn ${name} bị hạ`, held ? gone : pileFall(gone, [{ side: foe, id: found.id, copied: player.monsterDeck[found.index]?.copied }]));
+      return hit(held ? `Virus ăn mòn ${name}` : `Virus ăn mòn ${name} bị hạ`, held ? gone : pileFall(gone, [{ side: foe, id: found.id, saved: gateSaved(player.monsterDeck[found.index]), copied: player.monsterDeck[found.index]?.copied }]));
     }
     const eaten = player.reserve[found.index];
     const held = woundPile(eaten, dmg);
@@ -19828,6 +19831,7 @@ function mindHome(state: Duel): Duel {
     if (home === null && mon.wraith) continue;
     if (home === null) {
       const owner = next.players[from];
+      if (owner.fuseGate && gateCard(clockBase(mon.cardId))) next = { ...next, gateFell: [...(next.gateFell ?? []), gateFellOf(from, from, clockBase(mon.cardId), mon)] };
       next = { ...next, players: next.players.map((player, who) => (who === from ? { ...owner, spent: [...(owner.spent ?? []), clockBase(mon.cardId)] } : player)) as [Player, Player] };
       next = note(next, heart ? `${cardOf(mon).name} hết Thay đổi trái tim nhưng sân chủ đã đầy, vào mộ.` : `${cardOf(mon).name} hết tẩy não nhưng sân chủ đã đầy, vào mộ.`, "spell");
       continue;
@@ -27418,13 +27422,18 @@ function gateHolds(player: Player, id: string): boolean {
  *   Xiềng xích phá hoại; hiệu ứng khi bị tiêu diệt vẫn chạy.
  * - Dung hợp thành công (`gateFused`, `fuseGateTick`): rút 1 lá mỗi bậc; bậc 2 làm từ quái bậc 1 chỉ rút 1. Nguyên liệu nằm trong
  *   quái dung hợp (`FieldMon.fusedIn`), không vào mộ.
- * - Cổng bị tạm dừng / vô hiệu: dừng cả ba, lá vào mộ như thường.
+ * - Cổng bị tạm dừng / vô hiệu: dừng cả ba, lá vào mộ như thường; quái dung hợp vào mộ thì nguyên liệu bên trong cũng vào mộ cùng.
  */
 
 type FuseUnit = { id: string; from?: Partial<FieldMon> | null; copied?: boolean };
 
+/** Phần nguyên liệu bên trong của một lá trên tay / trong bộ (quái dung hợp từng ở sân). */
+function gateSaved(pile: PileMon | undefined): Omit<FieldMon, "uid"> | undefined {
+  return pile?.fused ? ({ ...pile.saved, ...pile.fused } as Omit<FieldMon, "uid">) : pile?.saved;
+}
+
 function handMat(pile: PileMon): FuseUnit {
-  return { id: pile.id, from: pile.saved, copied: Boolean(pile.copied || pile.saved?.copied) };
+  return { id: pile.id, from: gateSaved(pile), copied: Boolean(pile.copied || pile.saved?.copied) };
 }
 
 function fieldMat(mon: FieldMon): FuseUnit {
@@ -27449,8 +27458,9 @@ function gateFused(before: Duel, after: Duel, side: Side, resultId: string, mats
     // Quái đang mượn của đối thủ vào mộ chủ gốc như cũ; bản sao thì biến mất.
     if (mat.copied || (mat.from?.mind && mat.from.mind.from !== side)) away.push(...base);
     else {
+      // Cổng đang tạm dừng: nguyên liệu vào mộ cùng mọi lá bên trong nó (`gateReturn`), không nằm trong quái mới.
       if (live && fuseTier(mat.id) === 0) within.push(...base);
-      within.push(...(mat.from?.fusedIn ?? []));
+      if (live) within.push(...(mat.from?.fusedIn ?? []));
       away.push(...(mat.from?.fusedAway ?? []));
     }
     if (live && !(mat.from?.mind && mat.from.mind.from !== side)) kept.push(clockBase(mat.id));
@@ -27465,7 +27475,7 @@ function gateFused(before: Duel, after: Duel, side: Side, resultId: string, mats
   const players = [...after.players] as [Player, Player];
   players[side] = { ...owner, spent, field };
   const used = new Set(mats.flatMap((mat) => (mat.from?.uid ? [mat.from.uid] : [])));
-  const gateFell = after.gateFell?.filter((row) => !live || !row.uid || !used.has(row.uid));
+  const gateFell = after.gateFell?.filter((row) => !live || before.gateFell?.includes(row) || (row.uid && !used.has(row.uid)));
   // Bậc 2 làm từ quái bậc 1: phần bậc 1 đã rút lúc ra quái bậc 1.
   const n = Math.max(1, fuseTier(resultId) - Math.max(0, ...mats.map((mat) => fuseTier(mat.id))));
   return { ...after, players, gateFell, ...(live ? { gateMade: [...(after.gateMade ?? []), { side, id: resultId, n }] } : {}) };
@@ -27496,6 +27506,28 @@ function gateFellRows(players: readonly Player[], at: Side, died: Array<{ id: st
   });
 }
 
+/** Lá trên tay hay trong bộ vừa bị đưa thẳng xuống mộ (hiến tế từ tay, Đẩy, Giải thoát linh hồn kéo, làm nguyên liệu): ghi như
+ *  `gateFellRows`. Chỉ cần cho bản sao và quái dung hợp còn mang nguyên liệu; lá thường không cần dòng riêng. */
+function gatePileRows(prev: Player, player: Player, side: Side): GateFell[] {
+  if (!player.fuseGate || player.spent === prev.spent) return [];
+  const gained = [...(player.spent ?? [])];
+  for (const id of prev.spent ?? []) {
+    const at = gained.indexOf(id);
+    if (at >= 0) gained.splice(at, 1);
+  }
+  if (!gained.length) return [];
+  const stay = new Set([...player.reserve, ...player.monsterDeck]);
+  return [...prev.reserve, ...prev.monsterDeck].flatMap((pile): GateFell[] => {
+    const mon = gateSaved(pile);
+    const id = clockBase(pile.id);
+    if (stay.has(pile) || !gateCard(id) || !(pile.copied || mon?.fusedFrom || mon?.fusedIn)) return [];
+    const at = gained.findIndex((got) => clockBase(got) === id);
+    if (at < 0) return [];
+    gained.splice(at, 1);
+    return [gateFellOf(side, side, id, mon ?? null, pile.copied)];
+  });
+}
+
 /** Lá Cổng dung hợp quản đang trong mộ từng bên. */
 function gateGraves(state: Duel): [string[], string[]] {
   return state.players.map((player) => (player.spent ?? []).filter(gateCard)) as [string[], string[]];
@@ -27505,6 +27537,8 @@ function gateGraves(state: Duel): [string[], string[]] {
  * Trở về: so mộ từng bên với lần tính trước (`gateSeen`, chưa có thì so với `before`); lá mới vào mộ mà chủ lá có Cổng dung hợp đang
  * chạy thì rời mộ, các lá nguyên liệu gốc của nó về bộ bài chủ lá. Quái dung hợp: lá đang nằm trong nó (`fusedIn`) về bộ; lá đã vào
  * mộ lúc dung hợp (cổng khi đó tạm dừng) thì rút từ mộ ra. Chị em Harpie: chỉ trả khi thân cuối cùng của nhóm chết.
+ * Cổng đang tạm dừng (chủ game 23/12): quái ở lại mộ, các lá đang nằm trong nó cũng vào mộ như thường, nên Gương của các linh hồn
+ * tính cả chúng và Giải thoát linh hồn / Xiềng xích phá hoại án ngữ kéo lá cùng tên.
  */
 function gateReturn(before: Duel, after: Duel): Duel {
   if (!after.players.some((player) => player.fuseGate)) return after;
@@ -27516,6 +27550,7 @@ function gateReturn(before: Duel, after: Duel): Duel {
   const home: [string[], string[]] = [[], []];
   const gone: [string[], string[]] = [[], []];
   const fakes: [string[], string[]] = [[], []];
+  const bury: [string[], string[]] = [[], []];
   const kinDone = new Set<string>();
   const alive = new Set(after.players.flatMap((player) => player.field.flatMap((mon) => (mon?.kin && mon.hp > 0 ? [mon.kin.id] : []))));
   const lines: string[] = [];
@@ -27531,7 +27566,16 @@ function gateReturn(before: Duel, after: Duel): Duel {
       const spot = fell.findIndex((row) => row.at === at && row.id === id);
       const row: GateFell = spot >= 0 ? fell.splice(spot, 1)[0]! : { at, side: at, id };
       const side = row.side;
-      if (!fuseGateLive(after.players[side])) continue;
+      if (!fuseGateLive(after.players[side])) {
+        if (row.split || !row.within?.length) continue;
+        if (isSister(id)) {
+          const kin = row.kin ?? `${side}`;
+          if (alive.has(kin) || kinDone.has(kin)) continue;
+          kinDone.add(kin);
+        }
+        bury[side].push(...row.within);
+        continue;
+      }
       const lies = spent[at].lastIndexOf(id);
       if (lies < 0) continue;
       spent[at].splice(lies, 1);
@@ -27564,18 +27608,24 @@ function gateReturn(before: Duel, after: Duel): Duel {
   let next: Duel = after;
   for (const side of [0, 1] as const) {
     const player = next.players[side];
-    if (spent[side].length === (player.spent ?? []).length && !home[side].length) continue;
+    if (spent[side].length === (player.spent ?? []).length && !home[side].length && !bury[side].length) continue;
     const piles = home[side].map((id) => {
       const fake = fakes[side].indexOf(id);
       if (fake >= 0) fakes[side].splice(fake, 1);
       return asPile(id, undefined, undefined, fake >= 0);
     });
-    next = patch(next, side, { ...player, spent: spent[side], ...(piles.length ? { monsterDeck: shuffle([...player.monsterDeck, ...piles]) } : {}) });
+    next = patch(next, side, { ...player, spent: [...spent[side], ...bury[side]], ...(piles.length ? { monsterDeck: shuffle([...player.monsterDeck, ...piles]) } : {}) });
   }
   next = { ...next, gateSeen: gateGraves(next), gateFell: undefined };
   const sides = ([0, 1] as const).flatMap((side) => (gone[side].length ? [{ side, gone: gone[side], ids: home[side] }] : []));
   if (sides.length) next = { ...next, fuseGateBack: { seq: (next.fuseGateBack?.seq ?? 0) + 1, sides } };
-  return lines.length ? tackLine(next, `Cổng dung hợp: ${lines.join("; ")}.`) : next;
+  if (lines.length) next = tackLine(next, `Cổng dung hợp: ${lines.join("; ")}.`);
+  const buried = ([0, 1] as const).flatMap((side) => bury[side].map((id) => ({ side, id })));
+  if (!buried.length) return next;
+  next = tackLine(next, `Nguyên liệu bên trong cũng vào mộ: ${buried.map((row) => monsterCard(row.id)?.name ?? row.id).join(", ")}.`);
+  if (!soulWallOn(next.players)) return next;
+  // Lá bị kéo theo cũng vào mộ như thường; trong đó có quái dung hợp thì tính tiếp nguyên liệu của nó.
+  return gateReturn(before, soulDrag(next, buried));
 }
 
 /** Cuối mỗi việc (`settleTail`): lá chết về bộ (`gateReturn`), rồi mỗi lần dung hợp thành công rút bài theo bậc (`gateFused`). */
