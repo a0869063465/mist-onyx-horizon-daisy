@@ -11,7 +11,7 @@ import { getSql } from "@/lib/db";
 import { claimAll, claimMail, deleteMail, deleteRead, kindOf, mailRows, markRead, syncMail } from "@/lib/mail-box";
 import { MAILS, MAIL_DAYS, type MailKind } from "@/lib/mails";
 import { loadMatchHistory, rememberMatch } from "@/lib/match-history";
-import { copiesOf } from "@/lib/owned-cards";
+import { copiesOf, usableCopies } from "@/lib/owned-cards";
 import { loadProfile, recordGame } from "@/lib/profile";
 import { starCount } from "@/lib/shop";
 
@@ -56,6 +56,8 @@ async function hoSo(name: string) {
     sao: starCount(),
     so_huu: Object.fromEntries(copiesOf([...MONSTERS, ...SPELLS].map((card) => card.id))),
     bo_bai: loadBook(),
+    // Số bản xếp được vào bộ (đang có, thuê, bộ thử của tuần), như màn Bộ bài của web.
+    dung_duoc: Object.fromEntries([...MONSTERS, ...SPELLS].map((card) => [card.id, usableCopies(card.id)]).filter(([, n]) => n)),
     ho_so_choi: loadProfile(),
     thu: thuCua(),
     lich_su: loadMatchHistory()
