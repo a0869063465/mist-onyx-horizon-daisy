@@ -7085,6 +7085,63 @@ function fuseFieldCore(state: Duel, uids: string[], slot: Slot): Duel {
 }
 
 /**
+ * Lá quái / dung hợp vừa thử có ĐƯỢC luật nhận không. Giao diện dùng hàm này thay cho đếm lá trên tay: Cổng dung hợp rút ngay 1 lá
+ * quái lên tay trong cùng việc thì số lá trên tay không giảm, và Chị em Harpie ra sân mang id 3 lá con nên không so theo id lá ra.
+ */
+export function playTook(before: Duel, next: Duel, side: Side): boolean {
+  const was = before.players[side];
+  const now = next.players[side];
+  if (now.reserve.length < was.reserve.length || now.summons > was.summons || (now.aside ?? 0) > (was.aside ?? 0)) return true;
+  return now.field.some((mon) => mon && !was.field.some((unit) => unit?.uid === mon.uid));
+}
+
+/** Một cách dung hợp từ tay mà luật nhận lúc này. `uid`: quái đứng sân làm cặp (rỗng nếu mọi nguyên liệu trên tay); `mats`: có với dung hợp lá giống nhau. */
+export type HandFusion = { result: string; uid: string; slot: Slot; cost: number; mats?: FuseMat[] };
+
+/**
+ * Mọi cách dung hợp mà lá trên tay ở `reserveIndex` làm được NGAY lúc này (chạy thử trên bản sao bằng chính `fuse`/`fuseSet`): đủ
+ * sao, còn lượt triệu hồi, còn ô, không có câu hỏi đang chờ. Glow, nút Dung hợp và bảng chọn cùng đọc hàm này nên không lệch nhau.
+ */
+export function handFusionsFor(state: Duel, side: Side, reserveIndex: number): HandFusion[] {
+  const player = state.players[side];
+  const held = player.reserve[reserveIndex];
+  if (!held || state.step !== "main" || state.winner !== null || state.turn !== side) return [];
+  const out: HandFusion[] = [];
+  const attempt = (result: string, own: number[], run: (copy: Duel, slot: Slot) => Duel): { slot: Slot; cost: number } | null => {
+    // Ô của nguyên liệu trên sân trước, bị khoá thì ô khác.
+    for (const slot of new Set([...own.filter((at) => at >= 0), ...ALL_SLOTS]) as Set<Slot>) {
+      const mon = player.field[slot];
+      if (mon && !own.includes(slot)) continue;
+      const tried = lookProbe(state, (copy) => run(copy, slot));
+      if (tried && playTook(tried.copy, tried.next, side)) return { slot, cost: Math.max(0, tried.copy.players[side].orb - tried.next.players[side].orb) };
+      if (result === SISTERS_CARD) break;
+    }
+    return null;
+  };
+  const was = listingChoices;
+  listingChoices = true;
+  try {
+    const hosts = fieldFuseMats(player);
+    const ids = hosts.map((mon) => mon.cardId);
+    for (const mon of hosts) {
+      const recipe = findKnightFusion(held.id, mon.cardId, ids) ?? findFusion(held.id, mon.cardId);
+      if (!recipe) continue;
+      const won = attempt(recipe.result, [player.field.findIndex((unit) => unit?.uid === mon.uid)], (copy, slot) => fuse(copy, reserveIndex, mon.uid, slot));
+      if (won) out.push({ result: recipe.result, uid: mon.uid, ...won });
+    }
+    for (const way of setFusionsFor(state, side, reserveIndex)) {
+      const uids = way.mats.flatMap((mat) => (mat.from === "field" ? [mat.uid] : []));
+      const own = uids.map((uid) => player.field.findIndex((unit) => unit?.uid === uid));
+      const won = attempt(way.result, own, (copy, slot) => fuseSet(copy, reserveIndex, way.result, slot));
+      if (won) out.push({ result: way.result, uid: uids[0] ?? "", mats: way.mats, ...won });
+    }
+  } finally {
+    listingChoices = was;
+  }
+  return out;
+}
+
+/**
  * Ô hệ thống chọn cho Chị em Harpie (chủ game 26/11): 1 ô hàng trước cho chị thứ, 2 ô hàng sau cho chị cả và em út.
  * Ô của nguyên liệu trên sân tính là trống. Thiếu ô thì null (không dung hợp được).
  */
