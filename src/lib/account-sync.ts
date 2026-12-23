@@ -1,12 +1,7 @@
-/**
- * Máy web đồng bộ với kho trên tài khoản (23/12). Sổ đồng bộ nhớ mã băm của từng khoá ở lần khớp gần nhất:
- * khoá nào kho đã đổi thì lấy bản của kho, còn lại gửi phần máy đã đổi lên. Lịch sử trận thì gộp hai bên.
- */
+/** Đồng bộ dữ liệu máy web với kho trên tài khoản (`sync-engine.ts` làm phần việc). */
 import { syncAccount } from "./account";
-import { packDevice, savedAccount, SYNC_KEY } from "./account-store";
-import { hashOf, HISTORY_KEY, mergeHistory } from "./sync-merge";
-
-type Meta = { user: string; rev: number; base: Record<string, string> };
+import { packDevice, savedAccount, SYNC_KEY, syncOwner } from "./account-store";
+import { changes, syncRun, type Data, type Meta } from "./sync-engine";
 
 /** Của riêng máy này (nhật ký gỡ lỗi, trạng thái tạm): không đưa lên. */
 const LOCAL = new Set(["clash-sync-log", "clash-framelog", "clash-watch", "clash-net", "clash-go", "clash-requeue"]);
@@ -21,69 +16,57 @@ function loadMeta(user: string): Meta {
   return { user, rev: 0, base: {} };
 }
 
-function local(): Record<string, string> {
-  const pack = JSON.parse(packDevice()) as Record<string, string>;
+function local(): Data {
+  const pack = JSON.parse(packDevice()) as Data;
   for (const key of LOCAL) delete pack[key];
   return pack;
-}
-
-function changes(meta: Meta) {
-  const now = local();
-  const set: Record<string, string> = {};
-  for (const [k, v] of Object.entries(now)) if (meta.base[k] !== hashOf(v)) set[k] = v;
-  const del = Object.keys(meta.base).filter((k) => !(k in now));
-  return { now, set, del };
 }
 
 export function dirty(): boolean {
   const account = savedAccount();
   if (!account) return false;
-  const { set, del } = changes(loadMeta(account.username));
+  const { set, del } = changes(loadMeta(syncOwner(account.token)), local());
   return Object.keys(set).length > 0 || del.length > 0;
 }
-
-let running: Promise<boolean> | null = null;
 
 async function run(): Promise<boolean> {
   const account = savedAccount();
   if (!account) return true;
-  const meta = loadMeta(account.username);
-  // Máy đăng nhập sẵn từ trước khi có đồng bộ (chưa có sổ): dữ liệu đang chơi trên máy là bản đúng, gói cũ trên tài khoản không được đè.
-  const first = meta.rev === 0 && Object.keys(meta.base).length === 0;
-  for (let turn = 0; turn < 3; turn += 1) {
-    const { now, set, del } = changes(meta);
-    const res = await syncAccount({ data: { token: account.token, rev: meta.rev, set, del } });
-    if ("error" in res) return false;
-    // Trong lúc chờ, người chơi đăng xuất hay đổi tài khoản thì thôi.
-    if (savedAccount()?.token !== account.token) return false;
-    if (res.ok) {
-      for (const [k, v] of Object.entries(set)) meta.base[k] = hashOf(v);
-      for (const k of del) delete meta.base[k];
-      meta.rev = res.rev;
-      localStorage.setItem(SYNC_KEY, JSON.stringify(meta));
-      return true;
-    }
-    for (const key of new Set([...Object.keys(res.data), ...Object.keys(meta.base)])) {
-      const theirs = res.data[key];
-      if (LOCAL.has(key) || (theirs === undefined ? undefined : hashOf(theirs)) === meta.base[key]) continue;
-      if (first && now[key] !== undefined && key !== HISTORY_KEY) continue;
-      const next = key === HISTORY_KEY ? mergeHistory(now[key], theirs) : theirs;
-      if (next === undefined) localStorage.removeItem(key);
-      else localStorage.setItem(key, next);
-    }
-    meta.base = Object.fromEntries(Object.entries(res.data).map(([k, v]) => [k, hashOf(v)]));
-    meta.rev = res.rev;
-    localStorage.setItem(SYNC_KEY, JSON.stringify(meta));
-  }
-  return false;
+  // Trong lúc chờ, người chơi đăng xuất hay đổi tài khoản thì không đụng vào máy nữa.
+  const same = () => savedAccount()?.token === account.token;
+  return syncRun({
+    read: local,
+    write: (key, value) => {
+      if (LOCAL.has(key)) return;
+      if (value === undefined) localStorage.removeItem(key);
+      else localStorage.setItem(key, value);
+    },
+    loadMeta: () => loadMeta(syncOwner(account.token)),
+    saveMeta: (meta) => same() && localStorage.setItem(SYNC_KEY, JSON.stringify(meta)),
+    send: async (push) => {
+      const res = await syncAccount({ data: { token: account.token, ...push } });
+      return "error" in res || !same() ? null : res;
+    },
+  });
 }
+
+let running: Promise<boolean> | null = null;
 
 /** Đồng bộ ngay; false khi không nối được. Gọi chồng thì dùng chung một lượt. */
 export function syncNow(): Promise<boolean> {
-  running ??= run()
+  // Nhiều tab cùng mở: chỉ một tab đồng bộ một lúc (hai lượt chồng nhau sẽ cộng trừ hai lần).
+  const locks = typeof navigator !== "undefined" ? navigator.locks : undefined;
+  running ??= (locks ? (locks.request("clash-sync", run) as unknown as Promise<boolean>) : run())
     .catch(() => false)
     .finally(() => {
       running = null;
     });
-  return running;
+  return running!;
+}
+
+/** Một lượt bắt đầu SAU lời gọi này (đăng xuất cần chắc thay đổi cuối đã lên). */
+export async function syncFresh(): Promise<boolean> {
+  if (running) await running;
+  for (let i = 0; i < 3; i += 1) if ((await syncNow()) && !dirty()) return true;
+  return false;
 }

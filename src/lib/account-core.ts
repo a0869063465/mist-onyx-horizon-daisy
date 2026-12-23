@@ -10,7 +10,7 @@
  * - Sai mật khẩu 5 lần liên tiếp thì khoá tên đăng nhập đó 5 phút.
  */
 import { createHash, randomBytes, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
-import { peekState } from "./account-state.ts";
+import { foldBundle, peekState } from "./account-state.ts";
 import type { Sql } from "./db";
 
 export const NAME_MIN = 6;
@@ -131,6 +131,7 @@ type Row = {
   display_name: string | null;
   avatar: string | null;
   data: string | null;
+  data_at?: number | string | null;
 };
 
 export async function accountOf(sql: Sql, token: unknown): Promise<Row | null> {
@@ -192,7 +193,7 @@ export async function loginCore(sql: Sql, input: LoginIn, now = Date.now()): Pro
   const locked = lock[0] && lock[0].fails >= FAIL_LIMIT && lock[0].until > now ? lock[0].until : 0;
   if (locked) return fail(`Sai mật khẩu quá nhiều lần. Thử lại sau ${Math.ceil((locked - now) / 60_000)} phút.`, "password");
   const rows = await sql<Row>`
-    select name_key, username, pass_hash, player_id, display_name, avatar, data from clash_accounts where name_key = ${key}
+    select name_key, username, pass_hash, player_id, display_name, avatar, data, data_at from clash_accounts where name_key = ${key}
   `;
   const row = rows[0];
   // Băm cả khi không có tài khoản để thời gian trả lời không lộ tên nào tồn tại.
@@ -211,6 +212,9 @@ export async function loginCore(sql: Sql, input: LoginIn, now = Date.now()): Pro
   await sql`delete from clash_login_fails where name_key = ${key}`;
   const token = await openSession(sql, key, now);
   // Đã có kho dùng chung thì kho là bản đúng; gói đăng xuất cũ chỉ còn dùng để khởi tạo kho.
+  // Gói cất sau lần ghi kho cuối (vừa gỡ bản rồi đưa lại) thì gộp vào kho trước.
+  const [stamp] = await sql<{ updated_at: number }>`select updated_at from clash_account_state where name_key = ${key}`;
+  if (stamp && Number(row.data_at ?? 0) > Number(stamp.updated_at)) await foldBundle(sql, key, row.data);
   const state = await peekState(sql, key);
   const data = state ? JSON.stringify(state.data) : row.data;
   return {
@@ -260,6 +264,7 @@ export async function logoutCore(sql: Sql, input: LogoutIn, now = Date.now()): P
     return fail("Dữ liệu trên máy bị lỗi, chưa cất được.");
   }
   await sql`update clash_accounts set data = ${input.data}, data_at = ${now} where name_key = ${row.name_key}`;
+  await foldBundle(sql, row.name_key, input.data);
   await sql`delete from clash_sessions where token_hash = ${tokenHash(input.token)}`;
   return { ok: true };
 }

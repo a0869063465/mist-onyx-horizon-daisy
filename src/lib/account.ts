@@ -71,7 +71,7 @@ export const logoutAccount = createServerFn({ method: "POST" })
 
 /** Đồng bộ dữ liệu máy với kho trên tài khoản (web và APK dùng chung). */
 export const syncAccount = createServerFn({ method: "POST" })
-  .validator((data: { token: string; rev: number; set: Record<string, string>; del: string[] }) => data)
+  .validator((data: { token: string; rev: number; set: Record<string, string>; del: string[]; id: string }) => data)
   .handler(async ({ data }) => {
     try {
       const { sql, mod } = await core();

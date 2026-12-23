@@ -14,6 +14,8 @@ const ID_KEY = "clash-player-id";
 const PREFIX = "clash-";
 /** Sổ đồng bộ (`account-sync.ts`): không mang tiền tố `clash-` để không lọt vào dữ liệu. */
 export const SYNC_KEY = "cbsync";
+/** Sổ thuộc về đúng phiên đăng nhập này: phiên khác (đăng nhập lại) thì coi như chưa có sổ. */
+export const syncOwner = (token: string) => token.slice(0, 16);
 /** Thiết lập chung của máy (không theo tài khoản). */
 const DEVICE_KEYS = new Set([ACCOUNT_KEY, "clash-sound", "clash-vol-fx", "clash-vol-tap", "clash-vol-music"]);
 /** Lịch sử trận còn một bản trong IndexedDB (match-history.ts). */
@@ -122,7 +124,7 @@ export function afterLogin(account: AccountView) {
   restoreDevice(data);
   // Máy vừa lấy dữ liệu của tài khoản: ghi sổ đồng bộ để lần sau biết khoá nào đổi ở đâu (`account-sync.ts`).
   const base = Object.fromEntries(Object.entries(JSON.parse(packDevice()) as Record<string, string>).map(([k, v]) => [k, hashOf(v)]));
-  localStorage.setItem(SYNC_KEY, JSON.stringify({ user: account.username, rev: 0, base }));
+  localStorage.setItem(SYNC_KEY, JSON.stringify({ user: syncOwner(account.token), rev: 0, base }));
   localStorage.setItem(ID_KEY, account.playerId);
   writeAccount(saved);
 }
@@ -153,8 +155,8 @@ export async function logoutDevice(): Promise<{ ok: true } | { ok: false; error:
     return { ok: true };
   }
   // Đưa thay đổi cuối lên kho trước; không được thì giữ nguyên máy.
-  const { syncNow } = await import("./account-sync");
-  if (!(await syncNow())) return { ok: false, error: "Không kết nối được máy chủ, thử lại sau." };
+  const { syncFresh } = await import("./account-sync");
+  if (!(await syncFresh())) return { ok: false, error: "Không kết nối được máy chủ, thử lại sau." };
   const { logoutAccount } = await import("./account");
   let res: { ok: boolean; error?: string };
   try {

@@ -4,5 +4,9 @@ CREATE TABLE IF NOT EXISTS clash_account_state (
   name_key text PRIMARY KEY,
   rev bigint NOT NULL,
   data text NOT NULL,
-  updated_at bigint NOT NULL
+  updated_at bigint NOT NULL,
+  -- Bản ngay trước lần ghi cuối, để cứu dữ liệu khi có sự cố.
+  backup text,
+  -- Mã lần gửi cuối của máy web (biết được lần gửi bị mất câu trả lời đã tới nơi chưa).
+  push_id text
 );

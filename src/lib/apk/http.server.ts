@@ -142,6 +142,7 @@ export async function apkRequest(request: Request, path: string): Promise<Respon
 async function answer(request: Request, path: string): Promise<Response> {
   try {
     const [root, id, verb, extra] = path.split("/");
+    const caller = callerOf(request);
     if (root === "tk" && id && !verb && request.method === "POST") {
       if (!(await allow(caller, id === "dang-nhap" ? "login" : "account"))) return send(429, { loi: "qua-nhieu" });
       const body = await readBody(request);
@@ -150,7 +151,6 @@ async function answer(request: Request, path: string): Promise<Response> {
       return send(out.status, out.body);
     }
     if (root !== "tran" || extra !== undefined) return send(404, { loi: "khong-co" });
-    const caller = callerOf(request);
     const opening = request.method === "POST" && !id;
     if (!(await allow(caller, opening ? "open" : "play"))) return send(429, { loi: "qua-nhieu" });
     if (opening) {
