@@ -5,14 +5,19 @@ APK chơi Vs Máy qua ba cửa mới trên máy chủ của bản web. Mới ở
 ## Đã làm (chỉ thêm, không sửa phần web, không đổi luật)
 
 - Cửa: `POST /api/apk/tran`, `POST /api/apk/tran/<id>/nuoc`, `GET /api/apk/tran/<id>` (`src/routes/api/apk/$.ts`, `src/lib/apk/`). Thân và dữ liệu trả về giữ như `maychu/` (`ban-giao/nen-mong.md` của repo Godot).
-- Lưu trận: bảng mới `clash_apk_matches` trong kho sẵn có (`migrations/0009_apk_matches.sql`), nén; bỏ quá 1 ngày thì xoá, tối đa 200 trận.
+- Lưu trận: bảng mới `clash_apk_matches` trong kho sẵn có (`migrations/0009_apk_matches.sql`), nén; bỏ quá 1 ngày thì xoá.
+- Chặn gọi dồn, tính theo địa chỉ mạng (IPv6 gộp /64, kho chỉ cất mã băm), đếm ở bảng `clash_apk_hits`:
+  - mở trận 10 lần / 10 phút; đi nước và đọc trận 150 lần / phút; vượt thì 429 `qua-nhieu`.
+  - mỗi địa chỉ giữ tối đa 5 trận. Đủ 5 thì chỉ thay trận của chính địa chỉ đó đã xong hoặc bỏ quá 10 phút, không có thì 429 `nhieu-tran`.
+  - cả kho tối đa 300 trận. Đầy thì chỉ xoá trận đã xong, bỏ quá 2 giờ, hoặc mới mở mà bỏ quá 10 phút; không có thì trận mới bị 503 `het-cho`. Trận đang chơi không bị đẩy.
 - File sinh tự động `src/routeTree.gen.ts` có thêm đường mới.
 
 ## Đã kiểm (trên máy cloud)
 
 - tsc 0 lỗi, `round-rules` 195/195.
 - Bài thử của `maychu/` (mã gốc, commit luật `28bf930`): 5 trận xong.
-- `node scripts/apk-tran-rules.mjs`: 15 trận, 967 nước, mỗi nước đọc và ghi qua kho (PGLite); chậm nhất 0,64 s, trả về lớn nhất 105 KB, một trận trong kho 24 KB.
+- `node scripts/apk-tran-rules.mjs`: mỗi nước đọc và ghi qua kho (PGLite), thử cả 429, 503 và không đẩy trận đang chơi. Lần cuối 8 trận; các lần chạy chậm nhất dưới 0,7 s, trả về lớn nhất 105 KB (nén), một trận trong kho tối đa 24 KB.
+- Có lần một câu trả lời lên 3,2 MB trước khi nén; chưa tìm hiểu vì sao (có thể máy đi lặp tới trần 200 bước). Nén rồi nên vẫn dưới trần Vercel.
 - Build bản thật rồi gọi ba cửa trên gói đã build: chạy.
 - CHƯA thử: kho Neon thật, Vercel thật, APK trên điện thoại.
 
@@ -26,7 +31,9 @@ Không cần khoá mới, không cần dịch vụ mới.
 
 ## Rủi ro
 
-- Cửa không đòi đăng nhập: ai biết địa chỉ cũng mở trận được. Bị gọi dồn thì tốn hạn mức Vercel và Neon **dùng chung với web**, và trận cũ của người chơi thật bị đẩy ra khỏi 200 chỗ. Chưa có chặn theo số lần gọi.
+- Cửa vẫn không đòi đăng nhập. Người dùng nhiều địa chỉ mạng vẫn gọi dồn được: chiếm hết 300 chỗ (người mới bị 503) và tốn hạn mức Vercel, Neon **dùng chung với web**. Lệnh bị 429 vẫn tốn một lần gọi máy chủ và một lần ghi kho.
+- Nhiều điện thoại dùng chung một địa chỉ (cùng wifi, hoặc mạng di động gộp địa chỉ) thì chung mức: quá 5 người cùng chơi là người thứ 6 bị 429.
+- APK hiện chỉ báo `loi-429` / `loi-503`, chưa có câu cho người chơi.
 - Mỗi nước tốn một lần chạy máy chủ và đọc ghi kho. Đông người chơi APK thì hạn mức tăng theo.
 - Web đổi luật thì APK theo ngay (cùng mã). Trận đang dở lúc deploy có thể lỗi, mở trận mới là được.
 - `duel.ts` có vài biến tạm ngoài trạng thái trận. Theo mã đã xem thì chỉ sống trong một nước, nhưng bài thử chạy trong một tiến trình nên chưa chứng minh được khi hai nước rơi vào hai máy chủ khác nhau.
