@@ -74,6 +74,15 @@ const CASES: Record<string, () => void> = {
     assert.equal(send(match, "lam", { act: ["end"] }).status, 400);
     assert.ok(match.moves.every((one) => !["end", "hit", "face", "spell"].includes(one[0])));
   },
+  "đòn của chính mình thì không có nút Chặn"() {
+    const s = D.attackFace(board({ mine: TEAMS.thuong, foe: FOES }), "a0");
+    assert.equal(s.step, "respond");
+    s.hold = { ...s.hold!, stage: undefined, priority: 0 };
+    const body = reply(at(s)) as any;
+    const keys = Object.values<any>(body.hienTai.chuoi.units).flatMap((unit) => unit.rows.map((row: any) => row.key));
+    assert.ok(!keys.includes("block"), "còn nút Chặn trên hàng chờ");
+    assert.ok(!body.nuocDi.some((one: any) => ["block", "cover"].includes(one.act[0])), "còn nước chặn");
+  },
   "sổ tạm của trận này không lẫn sang trận khác"() {
     const s = board({ mine: TEAMS.thuong, foe: FOES });
     const other = at(board({ mine: TEAMS.harpie, foe: FOES }));

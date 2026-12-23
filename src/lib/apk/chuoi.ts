@@ -950,7 +950,7 @@ function answerState(duel: Duel) {
   const pending = duel.pending;
   const aimed = pending?.kind === "melee" ? pending.defender : pending?.kind === "beam" || pending?.kind === "gnaw-skill" ? pending.target : null;
   const coverBack = Boolean(aimed && you.field.some((unit) => unit?.uid === aimed && unit.row === "back" && !unit.noCover));
-  const blockOpen = responding && !D.slowWaiting(duel) && !D.sureWaiting(duel) && !duel.hold?.breeze;
+  const blockOpen = responding && duel.turn !== viewer && !D.slowWaiting(duel) && !D.sureWaiting(duel) && !duel.hold?.breeze;
   const faceShot = responding && faceShotAt(duel, viewer);
   const canIntercept = responding && blockOpen && (pending?.kind === "face" || coverBack || faceShot);
   const flyAim = responding && blockOpen && aimed && you.field.some((unit) => unit?.uid === aimed) ? aimed : null;

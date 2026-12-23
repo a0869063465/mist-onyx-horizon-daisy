@@ -1145,10 +1145,10 @@ export function skillMoves(s: Duel, uid: string): Move[] {
 
 // Chặn ------------------------------------------------------------
 
-/** `blockFit` của play.tsx. */
+/** `blockFit` của play.tsx. Web còn sáng cả khi chính mình ra đòn rồi được phản ứng lại; luật luôn từ chối nên bỏ. */
 function blockFit(s: Duel, uid: string): boolean {
   const mon = you(s).field.find((unit) => unit?.uid === uid);
-  if (!mon || !isMine(s) || s.step !== "respond" || s.hold?.priority !== ME) return false;
+  if (!mon || !isMine(s) || s.step !== "respond" || s.turn === ME || s.hold?.priority !== ME) return false;
   const pending = s.pending;
   const open = !D.slowWaiting(s) && !D.sureWaiting(s) && !s.hold?.breeze;
   const aimed = pending?.kind === "melee" ? pending.defender : pending?.kind === "beam" || pending?.kind === "gnaw-skill" ? pending.target : null;
