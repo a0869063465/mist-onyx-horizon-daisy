@@ -192,7 +192,15 @@ function adopt(io: Io, meta: Meta, res: Extract<Pushed, { ok: false }>): boolean
   }
   const done: string[] = [];
   const undo = () => {
-    for (const key of done.reverse()) put(io, key, now[key]);
+    if (!done.reverse().every((key) => put(io, key, now[key]))) return false;
+    // Đã trả lại đủ thì bỏ ghi chú "đang ghi dở": để lại thì người chơi đổi ra đúng giá trị đó sẽ bị coi là bản của kho.
+    try {
+      const kept = io.loadMeta();
+      delete kept.plan;
+      io.saveMeta(kept);
+    } catch {
+      // Còn ghi chú: `recover` sẽ xem lại.
+    }
     return false;
   };
   for (const [key, value] of plan) {

@@ -305,5 +305,19 @@ await test("trang bị tắt giữa lúc ghi bản của kho: mở lại không 
   }
 });
 
+await test("máy đầy phải trả lại như cũ, rồi người chơi đổi ra đúng giá trị của kho: vẫn tính phần của người chơi", async () => {
+  const [n, a, b] = await pair({ "clash-hints": "1" });
+  b.data["clash-stars"] = "3";
+  b.data["clash-hints"] = "2";
+  await b.sync();
+  a.full = "clash-hints";
+  assert.equal(await a.sync(), false);
+  assert.equal(a.data["clash-stars"], undefined);
+  a.full = null;
+  a.data["clash-stars"] = "3"; // tự kiếm 3 sao, trùng số với kho
+  assert.ok(await a.sync());
+  assert.deepEqual([a.data["clash-stars"], (await server_(n))["clash-stars"]], ["6", "6"]);
+});
+
 await server.close();
 process.exit(0);
