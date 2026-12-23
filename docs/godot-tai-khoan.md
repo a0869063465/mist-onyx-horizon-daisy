@@ -11,6 +11,8 @@
 - Web: `src/lib/account-sync.ts` + `account-sync-tick.tsx`: lấy dữ liệu khi mở / quay lại tab, gửi phần đổi mỗi 20 giây; đăng xuất phải đồng bộ được.
 - Kiểm: tsc 0, round-rules 195/195, account-rules 9/9, apk-tran-rules 5/5, `scripts/apk-tai-khoan-rules.mjs` đạt, hai trình duyệt chung tài khoản đồng bộ đúng.
 - Chưa thử: Neon thật, điện thoại. Lên `main` thì Vercel tự chạy migration.
+- Máy đăng nhập web sẵn từ trước: lần đồng bộ đầu giữ dữ liệu trên máy, không lấy gói đăng xuất cũ đè lên.
+- Phía APK (repo Godot, nhánh `claude/godot-d`, `ngoai/`): đăng nhập, hồ sơ + lịch sử, thư + nhận quà, bộ bài, đăng xuất; đã chạy đầu cuối với máy chủ chạy thử.
 - Chưa làm: APK tải lá mới từ máy chủ; thưởng sau trận APK; thư tin tức MỚI trên APK chưa có chữ tô màu.
 
 ## Hướng mới (chủ game 23/12): máy chủ giữ dữ liệu, APK và web dùng chung

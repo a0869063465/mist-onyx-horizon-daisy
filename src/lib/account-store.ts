@@ -1,3 +1,4 @@
+import { hashOf } from "./sync-merge";
 import type { AccountView } from "./account-core";
 
 /**
@@ -119,6 +120,9 @@ export function afterLogin(account: AccountView) {
   const { data, ...saved } = account;
   wipeDevice();
   restoreDevice(data);
+  // Máy vừa lấy dữ liệu của tài khoản: ghi sổ đồng bộ để lần sau biết khoá nào đổi ở đâu (`account-sync.ts`).
+  const base = Object.fromEntries(Object.entries(JSON.parse(packDevice()) as Record<string, string>).map(([k, v]) => [k, hashOf(v)]));
+  localStorage.setItem(SYNC_KEY, JSON.stringify({ user: account.username, rev: 0, base }));
   localStorage.setItem(ID_KEY, account.playerId);
   writeAccount(saved);
 }
