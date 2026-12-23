@@ -2489,7 +2489,9 @@ function chronoSpecial(mon: FieldMon) {
   return mon.cardId === "te-giac-hieu-thang" || (mon.cardId === "te-giac-be-con" && (mon.level ?? 1) < 3);
 }
 
-const SHOW_AIM_PAD = false;
+const SHOW_AIM_PAD = true;
+/** Mục tiêu đang sáng tự được chọn sau chừng này (chủ game 23/12). */
+const AIM_PICK_MS = 3000;
 
 function shotSkill(id: string) {
   return id !== "mo-voi-ma-mut" && id !== "yeu-tinh-chuc-phuc";
@@ -2969,8 +2971,7 @@ function PlayPage() {
   const aimSeen = useRef<Aim | null>(null);
   // The tap a slide ends in, kept fresh each render so it sees the button's aim (ấn giữ rồi trượt).
   const slideFire = useRef<(key: string) => void>(() => undefined);
-  /** Luật 0.3: chuyển lượt lúc neon còn sáng đã bắn mục tiêu đó; lần dựng kế tiếp xác nhận hàng chờ (hoặc huỷ nếu còn thiếu bước). */
-  const autoOk = useRef(false);
+  const autoPick = useRef<(key: string) => void>(() => undefined);
   const snapPool = useRef<{ grab: Grab; keys: Set<string> } | null>(null);
   /** Chọn mục tiêu bằng đèn pin (chủ game 01/11): the lamp at the touch-down point of an attack drag or a target press. */
   const torch = useRef<TorchState | null>(null);
@@ -6714,9 +6715,8 @@ function PlayPage() {
   }, [aim]);
   // 4 mũi tên (chủ game 10/11): a new aim lights the target nearest the caster; the lit one stays while it can still be taken.
   useLayoutEffect(() => {
-    // Chủ game 21/12: skill chưa có xem trước kết quả khi di mũi tên, nên skill bỏ mũi tên (bấm thẳng mục tiêu); đánh tay giữ.
-    // Tạm ẩn mũi tên cho cả đánh tay lẫn skill (chủ game 21/12); bật lại bằng SHOW_AIM_PAD.
-    const on = SHOW_AIM_PAD && aim?.kind === "attack";
+    // Mũi tên + flow cho cả đánh tay lẫn skill (chủ game 23/12).
+    const on = SHOW_AIM_PAD && (aim?.kind === "attack" || aim?.kind === "skill");
     const keys = on ? padKeys() : new Set<string>();
     const slot = on && aim ? you.field.findIndex((unit) => unit?.uid === aim.uid) : -1;
     const caster = slot >= 0 ? document.querySelector<HTMLElement>(`[data-slot="${viewer}-${slot}"]`)?.getBoundingClientRect() : undefined;
@@ -6730,9 +6730,8 @@ function PlayPage() {
     const fresh = aimSeen.current !== aim;
     aimSeen.current = aim;
     setAimLit((lit) => {
-      // Chủ game 21/12: chọn skill/đánh tay xong KHÔNG tự sáng mục tiêu (flow chỉ hiện khi bấm mục tiêu hoặc bấm mũi tên).
-      if (fresh) return null;
-      if (lit && keys.has(lit)) return lit;
+      // Chủ game 23/12: chọn skill/đánh tay là sáng ngay mục tiêu gần nhất.
+      if (!fresh && lit && keys.has(lit)) return lit;
       const cx = caster.left + caster.width / 2;
       const cy = caster.top + caster.height / 2;
       let best: string | null = null;
@@ -6754,20 +6753,19 @@ function PlayPage() {
       return null;
     });
   }, [duel]);
-  // Luật 0.3 (chủ game 11/11): bấm chuyển lượt khi neon còn sáng mục tiêu = mục tiêu đó được chọn, hành động vào hàng chờ
-  // và được xác nhận luôn (sang đối thủ như thường). Còn thiếu bước (skill 2 bước, bảng hỏi thêm) thì huỷ rồi chuyển lượt.
+  // Chủ game 23/12: mục tiêu sáng quá 3 giây thì tự chọn (đưa vào hàng chờ, chưa chuyển lượt). Đổi mục tiêu thì đếm lại;
+  // mỗi bước của skill 2 mục tiêu đếm riêng.
   useEffect(() => {
-    if (!autoOk.current || !duel) return;
-    autoOk.current = false;
-    if (queue) {
-      confirmQueue();
-      return;
-    }
-    if (aim || vowAsk || hornAsk || chronoAsk || digPick) {
-      cancelPick();
-      if (duel.step === "main" && duel.turn === viewer && !duel.hold) apply(endTurn(duel));
-    }
-  }, [queue, aim, duel, aimLit]);
+    if (!aimLit || (aim?.kind !== "attack" && aim?.kind !== "skill")) return;
+    let timer = 0;
+    const tick = () => {
+      // Đang giữ tay trên màn: đợi thả ra.
+      if (pressing.current) timer = window.setTimeout(tick, 500);
+      else autoPick.current(aimLit);
+    };
+    timer = window.setTimeout(tick, AIM_PICK_MS);
+    return () => window.clearTimeout(timer);
+  }, [aim, aimLit, duel, queue, drag, ghost, look, inspect, dropMenu, hornAsk, chronoAsk]);
 
   if (duel) turnClock.current = duel.clock ?? 1;
 
@@ -9328,6 +9326,31 @@ function PlayPage() {
     const [side, slot] = key.split("-").map(Number);
     const mon = duel.players[side as Side]?.field[slot];
     if (mon) onUnit(side as Side, mon);
+  };
+
+  autoPick.current = (key: string) => {
+    if (!duel || tutorial || !canPlay || drag || ghost || look || inspect || dropMenu || hornAsk || chronoAsk) return;
+    // Chạy thử: hành động chạy thẳng (không qua hàng chờ, không huỷ được) thì không tự chọn, người chơi phải bấm.
+    // Không bắt được kết quả nghĩa là mới sang bước kế (skill 2 mục tiêu) hoặc mở bảng hỏi.
+    let got: Duel | null = null;
+    suppressClick.current = false;
+    peekCatch.current = (next) => {
+      got = next;
+    };
+    try {
+      slideFire.current(key);
+    } finally {
+      peekCatch.current = null;
+    }
+    if (!got) return;
+    if (!queueStep(duel, got)) {
+      setAim(aim);
+      return;
+    }
+    setAimLit(null);
+    setPadBox(null);
+    holdNotice("");
+    slideFire.current(key);
   };
 
   /** The buttons of a monster on the field, with the given hands for what they do (real ones, or a dry run). */
@@ -14586,13 +14609,13 @@ function PlayPage() {
                   return;
                 }
                 if (markId) return;
-                // Luật 0.3: neon còn sáng mục tiêu mà quên OK thì chọn luôn mục tiêu đó rồi xác nhận, không huỷ.
+                // Chủ game 23/12: OK lần đầu chỉ khoá mục tiêu đang sáng vào hàng chờ; bấm lần nữa mới chuyển lượt.
                 if (aimLit && (aim?.kind === "attack" || aim?.kind === "skill")) {
                   const key = aimLit;
                   setAimLit(null);
                   setPadBox(null);
                   holdNotice("");
-                  autoOk.current = true;
+                  suppressClick.current = false;
                   slideFire.current(key);
                   return;
                 }
@@ -14991,6 +15014,15 @@ function PlayPage() {
             onStep={(dir) => {
               const next = stepLit(dir);
               if (next) setAimLit(next);
+            }}
+            onOk={() => {
+              if (!aimLit) return;
+              const key = aimLit;
+              setAimLit(null);
+              setPadBox(null);
+              holdNotice("");
+              suppressClick.current = false;
+              slideFire.current(key);
             }}
           />
         ) : null}
