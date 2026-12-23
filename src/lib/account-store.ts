@@ -11,6 +11,8 @@ import type { AccountView } from "./account-core";
 const ACCOUNT_KEY = "clash-account";
 const ID_KEY = "clash-player-id";
 const PREFIX = "clash-";
+/** Sổ đồng bộ (`account-sync.ts`): không mang tiền tố `clash-` để không lọt vào dữ liệu. */
+export const SYNC_KEY = "cbsync";
 /** Thiết lập chung của máy (không theo tài khoản). */
 const DEVICE_KEYS = new Set([ACCOUNT_KEY, "clash-sound", "clash-vol-fx", "clash-vol-tap", "clash-vol-music"]);
 /** Lịch sử trận còn một bản trong IndexedDB (match-history.ts). */
@@ -73,6 +75,7 @@ export function packDevice(): string {
 /** Dọn dữ liệu theo tài khoản trên máy (giữ âm lượng / nhạc). */
 export function wipeDevice(keepAccount = false) {
   for (const key of deviceKeys()) localStorage.removeItem(key);
+  localStorage.removeItem(SYNC_KEY);
   if (!keepAccount) localStorage.removeItem(ACCOUNT_KEY);
   try {
     const gone: string[] = [];
@@ -145,6 +148,9 @@ export async function logoutDevice(): Promise<{ ok: true } | { ok: false; error:
     wipeDevice();
     return { ok: true };
   }
+  // Đưa thay đổi cuối lên kho trước; không được thì giữ nguyên máy.
+  const { syncNow } = await import("./account-sync");
+  if (!(await syncNow())) return { ok: false, error: "Không kết nối được máy chủ, thử lại sau." };
   const { logoutAccount } = await import("./account");
   let res: { ok: boolean; error?: string };
   try {

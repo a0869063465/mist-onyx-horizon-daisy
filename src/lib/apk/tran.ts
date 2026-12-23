@@ -6,11 +6,22 @@ import * as D from "@/lib/duel";
 import { brainStep } from "@/lib/brain";
 import { copyCap, deckLegal, DEFAULT_DECK, monsterCard, spellCard } from "@/lib/catalog";
 import { pickMachine } from "@/lib/machines";
+import { type OpeningDecks } from "@/lib/match-history";
 import { apply, legalMoves, ownerOf, type Duel, type Move } from "./nuoc-di.ts";
 import { viewOf } from "./xem.ts";
 
 export type Deck = { monsters: string[]; spells: string[] };
-export type Match = { id: string; buoc: number; state: Duel; moves: Move[] };
+export type Match = {
+  id: string;
+  buoc: number;
+  state: Duel;
+  moves: Move[];
+  /** Tài khoản đang chơi (nếu APK đã đăng nhập) và thông tin để ghi lịch sử khi hết trận. */
+  acc?: string;
+  start?: number;
+  machine?: string;
+  decks?: OpeningDecks | null;
+};
 
 const FOE = 1;
 
@@ -87,8 +98,19 @@ export function reply(match: Match, path: Duel[] = []) {
   };
 }
 
+/** Bộ bài hai bên lúc mở trận, cho lịch sử. */
+function decksOf(state: Duel): OpeningDecks {
+  const of = (p: Duel["players"][number]) => ({
+    monsters: [...p.reserve, ...p.monsterDeck].map((card) => card.id),
+    spells: [...(p.env ? [p.env] : []), ...p.hand, ...p.spellDeck],
+  });
+  return { you: of(state.players[0]), foe: of(state.players[1]) };
+}
+
 export function newMatch(id: string, deck: Deck = DEFAULT_DECK) {
-  const match: Match = { id, buoc: 0, state: D.createDuel(deck, "ai", pickMachine()), moves: [] };
+  const machine = pickMachine();
+  const state = D.createDuel(deck, "ai", machine);
+  const match: Match = { id, buoc: 0, state, moves: [], start: Date.now(), machine: typeof machine === "string" ? machine : machine.id, decks: decksOf(state) };
   const path = run(match, null);
   return { match, body: reply(match, path) };
 }

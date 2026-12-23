@@ -68,3 +68,18 @@ export const logoutAccount = createServerFn({ method: "POST" })
       return SERVER_DOWN;
     }
   });
+
+/** Đồng bộ dữ liệu máy với kho trên tài khoản (web và APK dùng chung). */
+export const syncAccount = createServerFn({ method: "POST" })
+  .validator((data: { token: string; rev: number; set: Record<string, string>; del: string[] }) => data)
+  .handler(async ({ data }) => {
+    try {
+      const { sql, mod } = await core();
+      const row = await mod.accountOf(sql, data.token);
+      if (!row) return { error: "phien" as const };
+      const { pushState } = await import("@/lib/account-state");
+      return await pushState(sql, row.name_key, data);
+    } catch {
+      return { error: "may-chu" as const };
+    }
+  });
