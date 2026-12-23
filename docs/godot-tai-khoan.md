@@ -1,0 +1,53 @@
+# APK: đăng nhập, bài đang có, thư đã đọc, lịch sử trận (việc 5b, 5c)
+
+CHỜ CHỦ GAME DUYỆT. Chưa viết mã nào cho hai việc này.
+
+## Web đang lưu thế nào (theo mã, 23/12)
+
+- Tài khoản ở máy chủ: `clash_accounts`, `clash_sessions` (`src/lib/account-core.ts`).
+- Bài đang có, bộ bài, sao, thư đã đọc, lịch sử trận nằm **trên máy người chơi** (các khoá `clash-*` của trình duyệt).
+- Máy chủ chỉ nhận một gói gồm các khoá đó **lúc đăng xuất** (`clash_accounts.data`, giờ cất ở `data_at`). Đăng nhập máy nào thì dọn máy rồi đổ gói đó về (`src/lib/account-store.ts`).
+- Lịch sử trận: tối đa 40 ván trên máy (`clash-match-history`). Bản xem lại 10 ván gần nhất ở bảng `clash_replays`.
+
+Hệ quả: người chơi đang đăng nhập trên web và chưa đăng xuất thì máy chủ **không có** bài mới nhất của họ; người chưa đăng xuất lần nào thì máy chủ không có gì.
+
+## 5b. Đăng nhập cho APK
+
+### Cách đề xuất: APK chỉ đọc
+- Ba cửa mới trong `/api/apk`: `dang-nhap` (gọi đúng `loginCore`, giữ luật khoá 5 lần sai), `ho-so` (trả tên, ảnh, sao, lá đang có, lá thuê còn hạn, bộ bài, thư đã đọc, giờ cất), `dang-xuat` (chỉ xoá phiên của APK, **không** ghi gói).
+- Máy chủ đọc gói và chỉ trả phần cần dùng, bằng chính các hàm đọc của web.
+- Không bảng mới. Không ghi vào dữ liệu người chơi (chỉ thêm một dòng phiên đăng nhập).
+- Thư đọc trên APK lưu ở điện thoại, không ghi ngược.
+
+Được: an toàn, không thể làm mất dữ liệu. Mất: bài trên APK là bản lúc đăng xuất web gần nhất.
+
+### Cách khác
+- **APK như một máy web** (đăng xuất thì ghi cả gói lên): mua, nhận quà trên APK được giữ. Rủi ro: web và APK cùng đăng nhập thì bên đăng xuất sau đè cả gói, **mất dữ liệu bên kia**.
+- **Đồng bộ liên tục**: đúng nhất, nhưng phải sửa phần web đang chạy (ngoài phạm vi được giao).
+
+### Rủi ro của cách đề xuất
+- Người chơi tưởng mất bài vì APK hiện bản cũ.
+- Mật khẩu đi qua cửa mới: chỉ qua HTTPS, không ghi nhật ký, APK chỉ giữ mã phiên trong `user://` (máy đã root thì đọc được).
+- Cửa đăng nhập bị dò mật khẩu: dùng lại khoá tạm theo tên và chặn gọi dồn theo địa chỉ. Người khác có thể cố tình gõ sai để khoá một tên 5 phút (web hiện cũng vậy).
+
+## 5c. Danh sách ván đã đánh
+
+Không làm nhật ký từng việc trong trận.
+
+### Cách đề xuất: máy chủ lưu theo tài khoản
+- Bảng mới `clash_apk_history` (file trong `migrations/`): tài khoản, mã trận, giờ bắt đầu, giờ kết thúc, thắng/thua/hoà, máy đã đánh, bộ bài hai bên lúc mở trận. Cùng tên trường với `MatchRecord` của web, bỏ `log` và `events`.
+- Máy chủ tự ghi khi trận kết thúc (máy chủ đang chạy luật nên điện thoại không khai được kết quả giả). Giữ 40 ván mỗi người, như web.
+- Cửa `lich-su` trả danh sách. Khách chưa đăng nhập thì không lưu.
+- APK cần gửi mã phiên khi mở trận (thêm một trường, không đổi cách đi nước).
+
+### Cách khác
+- Lưu trên điện thoại (`user://`), giống hệt cách web giữ: không cần bảng, không cần đăng nhập, nhưng đổi máy hoặc xoá app là mất.
+
+### Rủi ro
+- Ván trên APK **không hiện ở lịch sử của web** và ngược lại (web đọc trên máy). Muốn chung phải sửa web.
+- Ván bỏ dở không có kết quả nên không ghi.
+- Tốn thêm dung lượng Neon, dùng chung với web (ước chừng vài trăm byte mỗi ván, chưa đo).
+
+## Cần chủ game chọn
+1. 5b: APK chỉ đọc (đề xuất), hay APK ghi được (chấp nhận rủi ro đè dữ liệu)?
+2. 5c: lưu máy chủ theo tài khoản (đề xuất), hay lưu trên điện thoại?

@@ -64,3 +64,10 @@ Không cần khoá mới, không cần dịch vụ mới.
 - Như `maychu/`: chỉ Vs Máy; danh sách nước đi có thể dư so với web; chưa có tài khoản, lịch sử, đấu người.
 - APK bản cũ (chưa có bảng) vẫn đi nước bằng `nuoc` được.
 - `maychu/` của repo Godot giờ là bản thứ hai của cùng phần nối (chép vào `src/lib/apk/`). Sửa một bên thì sửa cả bên kia.
+
+## Bổ sung (nhánh `claude/godot-may-chu-2`, chưa lên `main`)
+
+- Thêm nước `["hide", lá dự bị, ô]` (Triệu hồi Ẩn), `["swapOpen", [lá quái], [lá phép]]` (đổi bài khởi đầu; `["keep"]` vẫn đứng đầu), bảng bỏ lá dư / Úp mũ / gọi lại có đủ mọi tổ hợp (trần 1000).
+- Sửa lỗi của cửa APK: lời từ chối của luật không còn bị tính là nước hợp lệ.
+- Đã kiểm: tsc 0, round-rules 195/195, `apk-tran-rules` 5/5 trận, thêm 30 trận đi ngẫu nhiên. Chưa thử trên Vercel thật.
+- Repo Godot phải sửa màn trận (`tran/`) thì người chơi mới bấm được hai nước mới.
