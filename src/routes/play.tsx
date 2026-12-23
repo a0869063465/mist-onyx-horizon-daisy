@@ -35,7 +35,7 @@ import { Medal } from "@/components/game/medal";
 import { OracleOrb } from "@/components/game/oracle-orb";
 import { HintCard } from "@/components/game/hint-card";
 import { countHint } from "@/lib/hints";
-import { fusionDeck, fuseSummonBar, mindBarred, vowBar, HORN_SKILL, WALL_COVERS, wallGuard, pileStars, pactReady, pactSpells, signPact, truLanded, noStrike, catapultDamage, WIND, answerFog, MAG_ALPHA, MAGNET_FIELD_NAME, magnetShown, magnetFieldReady, magnetFieldPicks, useMagnetField, fluxStacks, isMagnet, magnetPushReady, magnetPullReady, magnetKickTargets, magnetPicking, magnetChoices, answerMagnet, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks, setMachineLook, freshWallBreaks, vowGaias, mirrorBar, WALLS, wallByShot, pileGems, type WallKey } from "@/lib/duel";
+import { fusionDeck, fuseSummonBar, mindBarred, vowBar, HORN_SKILL, WALL_COVERS, wallGuard, pileStars, pactReady, pactSpells, signPact, truLanded, noStrike, catapultDamage, WIND, answerFog, MAG_ALPHA, MAGNET_FIELD_NAME, magnetShown, magnetFieldReady, magnetFieldPicks, useMagnetField, fluxStacks, isMagnet, magnetPushReady, magnetPullReady, magnetKickTargets, magnetPicking, magnetChoices, answerMagnet, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks, setMachineLook, freshWallBreaks, vowGaias, mirrorBar, fuseGateReady, fuseGatePicks, openFuseGate, fuseGateCost, WALLS, wallByShot, pileGems, type WallKey } from "@/lib/duel";
 
 /** Mana trong mộ cần cộng dồn để có đủ n sao (mốc 1, 3, 5, 7). */
 const starPrice = (n: number) => STAR_COST.slice(0, n).reduce((a, b) => a + b, 0);
@@ -2838,6 +2838,8 @@ function PlayPage() {
   /** Bấm 1 lần lá quái trên tay: hàng nút (menu) rồi 2 mũi tên chọn hàng (rows). */
   const [pickStage, setPickStage] = useState<"menu" | "rows">("menu");
   const [magnetPick, setMagnetPick] = useState(false);
+  /** Mở cổng (Cổng dung hợp, chủ game 23/12): đang chọn lá nguyên liệu (`pick` null) rồi chọn lá rút (từ 2 loại). */
+  const [gateAsk, setGateAsk] = useState<{ seq: number; pick: string | null } | null>(null);
   useEffect(() => setPickStage("menu"), [handPick]);
   const lastTap = useRef<{ pile: "reserve" | "spell"; index: number; at: number } | null>(null);
   // `slot` null: chosen from the Hiến tế button, the row arrows choose where it lands; a drop on a slot keeps that slot.
@@ -6856,7 +6858,39 @@ function PlayPage() {
     });
     return rows.length ? rows : null;
   }
-  const picking = Boolean(directPick || (aim && aim.kind !== "unit" && aim.kind !== "menu" && aim.kind !== "skill-info" && aim.kind !== "cast" && aim.kind !== "innate") || blockLockPick || vowAsk || hornAsk || chronoAsk || digPick);
+  // Mở cổng đang chọn dở: bàn đổi hay hết điều kiện thì tự thôi.
+  const gate = gateAsk && mine && !queue && gateAsk.seq === duel.seq && fuseGateReady(duel, viewer) ? gateAsk : null;
+  const gateList = gate ? fuseGatePicks(duel, viewer) : [];
+  /** `key` ("r:<chỉ số tay>" / "f:<uid>") chọn được ở bước chọn nguyên liệu. */
+  const gateFit = (key: string) => Boolean(gate && !gate.pick && gateList.some((row) => row.pick === key));
+  const gatePicking = Boolean(gate && !gate.pick);
+  const gateDraws = gate?.pick ? gateList.find((row) => row.pick === gate.pick)?.draws ?? null : null;
+  function startGate() {
+    if (!duel) return;
+    setAim(null);
+    setInspect(null);
+    setHandPick(null);
+    setStage(null);
+    setGateAsk({ seq: duel.seq, pick: null });
+    // Bảng nhắc chỉ có OK như các bước chọn mục tiêu khác (`askPick`).
+    holdNotice("");
+    playUi("select");
+    setPickGuide({ head: { name: "Mở cổng", tone: "#c58bff", art: spellSrc(FUSE_GATE_CARD), who: tr("Cổng dung hợp") }, lines: ["Chọn 1 lá nguyên liệu dung hợp trên tay hoặc trên sân."], go: () => undefined });
+  }
+  /** Chỉ còn 1 loại cùng nhóm thì tự rút, từ 2 loại thì mở bảng chọn lá rút (chủ game chốt). */
+  function pickGate(key: string) {
+    const row = gateList.find((item) => item.pick === key);
+    if (!duel || !row) return;
+    holdNotice("");
+    setPickGuide(null);
+    if (row.draws.length > 1) {
+      setGateAsk({ seq: duel.seq, pick: key });
+      return;
+    }
+    setGateAsk(null);
+    apply(openFuseGate(duel, viewer, key, null));
+  }
+  const picking = Boolean(gate || directPick || (aim && aim.kind !== "unit" && aim.kind !== "menu" && aim.kind !== "skill-info" && aim.kind !== "cast" && aim.kind !== "innate") || blockLockPick || vowAsk || hornAsk || chronoAsk || digPick);
   /**
    * Nút OK chỉ hiện khi chuỗi lựa chọn đã đủ (chủ game 11/12): đang chọn dở (chọn mục tiêu, bảng chọn, lá chờ mục tiêu) thì ẩn, vì bấm OK lúc đó
    * sẽ huỷ cả chuỗi. Đủ rồi thì hiện ngay: đã xếp hàng chờ, hoặc neon đã sáng mục tiêu của đòn đánh / skill (chỉ còn chờ OK để xác nhận).
@@ -7293,6 +7327,8 @@ function PlayPage() {
     setDigPick(null);
     setRiteHand(null);
     setReviveAsk(null);
+    setGateAsk(null);
+    setPickGuide(null);
     holdNotice("");
   }
   /**
@@ -9571,6 +9607,11 @@ function PlayPage() {
     // Hoán đổi: tap a glowing ally to trade places with the monster aimed at.
     if (swapAsk) {
       if (side === viewer && swapFit(mon)) apply(confirmSwap(duel, swapAsk.locked!, `f:${mon.uid}`));
+      return;
+    }
+    // Mở cổng: bấm quái nguyên liệu đang sáng.
+    if (gate) {
+      if (side === viewer && gateFit(`f:${mon.uid}`)) pickGate(`f:${mon.uid}`);
       return;
     }
     // Tinh linh hộ mệnh nhiều quái bị nhắm (chủ game 28/11): bấm thẳng quái đang sáng trên bàn để tạo khiên; bấm Nàng tiên để thôi.
@@ -12107,14 +12148,21 @@ function PlayPage() {
           const card = spellCard(FUSE_GATE_CARD);
           if (!card) return null;
           const slot = magnetShown(owner) ? 2.12 : 1.06;
+          // Nút Mở cổng: chỉ sáng khi đủ điều kiện; bấm lần nữa lúc đang chọn thì thôi và xem mô tả.
+          const ready = mine && !queue && !swapAsk && (Boolean(gate) || !picking) && fuseGateReady(duel, side);
           return (
             <button
               key={`fuse-${side}`}
               type="button"
-              className={`env-card is-fuse${flare[`fuse-${side}`] ? " is-flare" : ""}${envPause(owner, "fuse") ? " is-paused" : ""}${!mine && despellLit("env:fuse") ? " is-shell" : ""}`}
+              className={`env-card is-fuse${flare[`fuse-${side}`] ? " is-flare" : ""}${envPause(owner, "fuse") ? " is-paused" : ""}${ready ? " is-ready" : ""}${!mine && despellLit("env:fuse") ? " is-shell" : ""}`}
               style={{ left: `${spot.x - spot.width * slot}%`, top: `${spot.y}%`, width: `${spot.width}%`, height: `${spot.height}%` }}
               onClick={() => {
                 if (!mine && despellTap("env:fuse")) return;
+                if (ready && !gate) {
+                  startGate();
+                  return;
+                }
+                if (mine && gate) cancelPick();
                 setInspect({ pile: "env", id: FUSE_GATE_CARD });
               }}
             >
@@ -12124,6 +12172,22 @@ function PlayPage() {
             </button>
           );
         })}
+        {gate?.pick && gateDraws ? (
+          <PickPanel
+            key={`fusegate:${duel.seq}:${gate.pick}`}
+            mine
+            title="Cổng dung hợp"
+            sub={`Mở cổng: chọn 1 lá nguyên liệu cùng nhóm để rút (${fuseGateCost()} mana)`}
+            cards={gateDraws.flatMap(({ id }): PickCard[] => {
+              const card = monsterCard(id);
+              return card ? [{ key: id, face: <CardFace monster={card} hand /> }] : [];
+            })}
+            note={pickNote}
+            onConfirm={(id) => { setGateAsk(null); apply(openFuseGate(duel, viewer, gate.pick!, id)); }}
+            onTimeout={() => setGateAsk(null)}
+            onCancel={() => setGateAsk(null)}
+          />
+        ) : null}
         {magnetPick && magnetFieldReady(duel, viewer) ? (
           <PickPanel
             key={`magfield:${duel.seq}`}
@@ -13362,16 +13426,16 @@ function PlayPage() {
               const aimed = pending?.kind === "melee" || pending?.kind === "gnaw" ? pending.defender : pending?.kind === "beam" || pending?.kind === "gnaw-skill" || pending?.kind === "spell" ? pending.target : null;
               return unit.uid === aimed;
             });
-          const youHot = ((drag?.kind === "summon" || aim?.kind === "summon") && !mon) || (drag?.kind === "spell" && drag.spellId !== "hoan-doi" && drag.spellId !== "phan-nguyen" && drag.spellId !== HEX_ATK_CARD && drag.spellId !== "soi-xich-dia-nguc" && drag.spellId !== "huy-diet" && drag.spellId !== KNIFE_CARD && drag.spellId !== MIND_CARD && drag.spellId !== CHANGE_CARD && drag.spellId !== STEAL_CARD && drag.spellId !== "ke-dao-mo" && spellDragLive(drag.spellId, duel, viewer, drag.index) && !!mon && (drag.spellId !== "sung-loi-pha" || hornFit(mon.cardId))) || (aim?.kind === "spell" && aim.spellId === "sung-loi-pha" && !!mon && hornFit(mon.cardId)) || (aim?.kind === "spell" && aim.spellId === "phuc-kich" && !!mon && ambushReady(mon)) || (aim?.kind === "spell" && aim.spellId === "qua-trung-thien-su" && !!mon && eggAllies(duel, viewer).includes(mon.uid)) || (!!mon && swapFit(mon)) || (!!mon && aim?.kind === "spirit" && spiritTargets(duel, aim.uid).includes(mon.uid)) || (aim?.kind === "spell" && aim.spellId === "phan-nguyen" && !aim.from && !!mon && harmShift(mon)) || (aim?.kind === "spell" && aim.spellId === CHANGE_CARD && !aim.from && !!mon && changeAllies(duel, viewer).includes(mon.uid)) || (aim?.kind === "spell" && aim.spellId === SPIRIT_CARD && !aim.from && !!mon && mon.hp > 0) || (aim?.kind === "spell" && aim.spellId === HEX_ATK_CARD && !aim.from && !!mon && hexAtkMages(duel, viewer).includes(mon.uid)) || (aim?.kind === "spell" && aim.spellId === "hop-ma-thuat" && !aim.from && !!mon && boxAllies(duel, viewer).includes(mon.uid)) || (!!mon && aim?.kind === "skill" && !!selectedCard && allySkill(selectedCard.id) && (mon.uid !== aim.uid || selectedCard.id === "thien-than-be-nho") && !dockMiss(mon.uid)) || (!!mon && aim?.kind === "skill" && selectedCard?.id === "phu-thuy-thoi-gian" && witchAllyMark(duel, aim.uid, mon));
+          const youHot = ((drag?.kind === "summon" || aim?.kind === "summon") && !mon) || (drag?.kind === "spell" && drag.spellId !== "hoan-doi" && drag.spellId !== "phan-nguyen" && drag.spellId !== HEX_ATK_CARD && drag.spellId !== "soi-xich-dia-nguc" && drag.spellId !== "huy-diet" && drag.spellId !== KNIFE_CARD && drag.spellId !== MIND_CARD && drag.spellId !== CHANGE_CARD && drag.spellId !== STEAL_CARD && drag.spellId !== "ke-dao-mo" && spellDragLive(drag.spellId, duel, viewer, drag.index) && !!mon && (drag.spellId !== "sung-loi-pha" || hornFit(mon.cardId))) || (aim?.kind === "spell" && aim.spellId === "sung-loi-pha" && !!mon && hornFit(mon.cardId)) || (aim?.kind === "spell" && aim.spellId === "phuc-kich" && !!mon && ambushReady(mon)) || (aim?.kind === "spell" && aim.spellId === "qua-trung-thien-su" && !!mon && eggAllies(duel, viewer).includes(mon.uid)) || (!!mon && swapFit(mon)) || (!!mon && gateFit(`f:${mon.uid}`)) || (!!mon && aim?.kind === "spirit" && spiritTargets(duel, aim.uid).includes(mon.uid)) || (aim?.kind === "spell" && aim.spellId === "phan-nguyen" && !aim.from && !!mon && harmShift(mon)) || (aim?.kind === "spell" && aim.spellId === CHANGE_CARD && !aim.from && !!mon && changeAllies(duel, viewer).includes(mon.uid)) || (aim?.kind === "spell" && aim.spellId === SPIRIT_CARD && !aim.from && !!mon && mon.hp > 0) || (aim?.kind === "spell" && aim.spellId === HEX_ATK_CARD && !aim.from && !!mon && hexAtkMages(duel, viewer).includes(mon.uid)) || (aim?.kind === "spell" && aim.spellId === "hop-ma-thuat" && !aim.from && !!mon && boxAllies(duel, viewer).includes(mon.uid)) || (!!mon && aim?.kind === "skill" && !!selectedCard && allySkill(selectedCard.id) && (mon.uid !== aim.uid || selectedCard.id === "thien-than-be-nho") && !dockMiss(mon.uid)) || (!!mon && aim?.kind === "skill" && selectedCard?.id === "phu-thuy-thoi-gian" && witchAllyMark(duel, aim.uid, mon));
           const plan = targetPlan();
           const youLit = spellAim() && plan ? plan.keys.has(`${viewer}-${index}`) : youHot;
           const youSpell =
             (drag?.kind === "spell" && drag.spellId === "sung-loi-pha" && spellDragLive(drag.spellId, duel, viewer, drag.index)) ||
             (aim?.kind === "spell" && (aim.spellId === "sung-loi-pha" || aim.spellId === "phuc-kich" || aim.spellId === "qua-trung-thien-su" || ((aim.spellId === "phan-nguyen" || aim.spellId === CHANGE_CARD || aim.spellId === SPIRIT_CARD || aim.spellId === HEX_ATK_CARD || aim.spellId === "hop-ma-thuat") && !aim.from))) ||
-            Boolean(swapAsk);
+            Boolean(swapAsk) || gatePicking;
           const youBlocked =
             !!mon && !frozen && mon.uid !== plan?.caster && !(plan ? plan.keys.has(`${viewer}-${index}`) : youHot) && (plan ? plan.you : youSpell);
-          const grabbable = !!mon && !!card && mon.cardId !== "chan-ken" && mon.stun <= 0 && !(mon.path ?? 0) && (coverDrag || (!tired(mon) && (canPlay || (canIntercept && mon.row !== "back") || flyFit(mon))));
+          const grabbable = !gate && !!mon && !!card && mon.cardId !== "chan-ken" && mon.stun <= 0 && !(mon.path ?? 0) && (coverDrag || (!tired(mon) && (canPlay || (canIntercept && mon.row !== "back") || flyFit(mon))));
           return (
             <BoardSlot
               key={`y${index}`}
@@ -13391,7 +13455,7 @@ function PlayPage() {
               dim={Boolean(mon) && spotOn && !youLit && !(aim?.kind === "spell" && Boolean(aim.duo) && aim.duo!.picks.some((pick) => pick.uid === mon?.uid))}
               fuse={Boolean(mon && ((fuseOn && fuseUids.has(mon.uid)) || (drag?.kind === "summon" && !fuseSummonBar(you, [mon!.uid]) && fuseStarsOk((findFusion(drag.card.id, mon.cardId) ?? findKnightFusion(drag.card.id, mon.cardId, you.field.filter((unit): unit is NonNullable<typeof unit> => Boolean(unit)).map((unit) => unit.cardId)))?.result))))}
               fuseHide={Boolean(mon && ((fuseAsk && fuseAsk.phase !== "ask" && fuseAsk.fieldUid === mon.uid) || fuseShow?.field?.uids.includes(mon.uid)))}
-              tone={drag?.kind === "summon" || aim?.kind === "summon" ? "summon" : drag?.kind === "spell" || aim?.kind === "spell" ? "spell" : aim?.kind === "skill" ? "skill" : "monster"}
+              tone={drag?.kind === "summon" || aim?.kind === "summon" ? "summon" : drag?.kind === "spell" || aim?.kind === "spell" || gate ? "spell" : aim?.kind === "skill" ? "skill" : "monster"}
               picked={!!mon && ((!!aim && "uid" in aim && aim.uid === mon.uid) || duel.hold?.armed === mon.uid || (blessArm && mon.cardId === "yeu-tinh-chuc-phuc") || (aim?.kind === "spell" && Boolean(aim.duo) && (aim.duo!.foe === mon.uid || aim.duo!.picks.some((pick) => pick.uid === mon.uid))))}
               snapped={snap === `${viewer}-${index}` || (!snap && !drag && aimLit === `${viewer}-${index}`)}
               attack={false}
@@ -13409,8 +13473,8 @@ function PlayPage() {
               alert={!!mon && (monsterAlert(duel, mon, viewer) || mysticAlert(duel, mon, viewer) || (lurkReady(mon) && duel.turn === viewer && duel.step === "main"))}
               lurk={!!mon && lurking(mon)}
               unveil={mon ? unveil[mon.uid] : undefined}
-              ready={!!mon && !frozen && canPlay && !drag && !aim && !pickGuide && !swapAsk && !blockLockPick && !directPick && !duel.pending && (((attackRound(duel) === viewer || heartFree(mon)) && !tired(mon) && !cannotAct(mon) && !(mon.path ?? 0) && mon.cardId !== "chan-ken" && mon.cardId !== "giap-thu-dia-loi" && !noStrike(mon.cardId) && mon.abroad === undefined && !mon.cage && !(mon.gag ?? 0) && !mon.blockLock && !hexLocked(mon) && (visibleStats(mon, duel.players[viewer].field).atk > 0 || boulder(mon))) || hasButton(mon.uid))}
-              block={!!mon && !frozen && ((canIntercept && mon.row !== "back") || flyFit(mon)) && !isStill(mon.cardId) && !mon.noBlock && !wallSpent(mon) && !tired(mon) && mon.stun <= 0 && !(mon.path ?? 0) && !(mon.chain ?? 0) && mon.cardId !== "chan-ken" && mon.abroad === undefined && !cannotAct(mon) && !mon.blockLock && !hexLocked(mon)}
+              ready={!!mon && !frozen && canPlay && !gate && !drag && !aim && !pickGuide && !swapAsk && !blockLockPick && !directPick && !duel.pending && (((attackRound(duel) === viewer || heartFree(mon)) && !tired(mon) && !cannotAct(mon) && !(mon.path ?? 0) && mon.cardId !== "chan-ken" && mon.cardId !== "giap-thu-dia-loi" && !noStrike(mon.cardId) && mon.abroad === undefined && !mon.cage && !(mon.gag ?? 0) && !mon.blockLock && !hexLocked(mon) && (visibleStats(mon, duel.players[viewer].field).atk > 0 || boulder(mon))) || hasButton(mon.uid))}
+              block={!!mon && !frozen && !gate && ((canIntercept && mon.row !== "back") || flyFit(mon)) && !isStill(mon.cardId) && !mon.noBlock && !wallSpent(mon) && !tired(mon) && mon.stun <= 0 && !(mon.path ?? 0) && !(mon.chain ?? 0) && mon.cardId !== "chan-ken" && mon.abroad === undefined && !cannotAct(mon) && !mon.blockLock && !hexLocked(mon)}
               alertColor={mon ? reactTone(mon.cardId) : undefined}
               onSlot={onSlot}
               onUnit={onUnit}
@@ -13609,12 +13673,12 @@ function PlayPage() {
                   <div key={`${id}-${index}`} className={`hand-pick${picked && !tutorial ? " is-up" : ""}${stage?.index === index && stageOk ? " is-out" : ""}${drawShows.some((show) => show.target === `r:${index}`) ? " is-away" : ""}${handHurt.includes(`r:${index}`) ? " is-hurt" : ""}`} data-hand={`r:${index}`} style={fanStyle(index)}>
                     <button
                       type="button"
-                      className={`hand-card press is-monster${lit ? " is-open" : ""}${standCard || swapCard ? " is-alert" : ""}${summonable ? " is-summonable" : ""}${summonable && combo.hand.includes(index) ? " is-combo" : ""}${pactFlash && id === "trieu-hoi-ac-ma" && held.pactSigned ? " is-pactflash" : ""}${held.fade ? " is-fade" : ""}${fuseHands.has(index) ? " is-fuse" : ""}${drag?.kind === "summon" && drag.index === index ? " is-ghosting" : ""}${(fuseAsk && fuseAsk.phase !== "ask" && fuseAsk.reserveIndex === index) || (fuseShow?.set && (fuseShow.index === index || fuseShow.set.mats.some((mat) => mat.index === index))) ? " is-fuse-hide" : ""}`}
+                      className={`hand-card press is-monster${lit ? " is-open" : ""}${standCard || swapCard || gateFit(`r:${index}`) ? " is-alert" : ""}${summonable && !gate ? " is-summonable" : ""}${summonable && !gate && combo.hand.includes(index) ? " is-combo" : ""}${pactFlash && id === "trieu-hoi-ac-ma" && held.pactSigned ? " is-pactflash" : ""}${held.fade ? " is-fade" : ""}${fuseHands.has(index) && !gate ? " is-fuse" : ""}${drag?.kind === "summon" && drag.index === index ? " is-ghosting" : ""}${(fuseAsk && fuseAsk.phase !== "ask" && fuseAsk.reserveIndex === index) || (fuseShow?.set && (fuseShow.index === index || fuseShow.set.mats.some((mat) => mat.index === index))) ? " is-fuse-hide" : ""}`}
                       data-reserve={index}
                       data-stars={card.stars}
-                      style={standCard || swapCard ? ({ "--alert-color": SKILL_TONES.spell } as CSSProperties) : undefined}
-                      onClick={() => (swapAsk ? (swapCard ? apply(confirmSwap(duel, swapAsk.locked!, `r:${index}`)) : undefined) : openHand("reserve", index, id))}
-                      onPointerDown={(event) => begin(event, { kind: "summon", index, card })}
+                      style={standCard || swapCard || gateFit(`r:${index}`) ? ({ "--alert-color": SKILL_TONES.spell } as CSSProperties) : undefined}
+                      onClick={() => (swapAsk ? (swapCard ? apply(confirmSwap(duel, swapAsk.locked!, `r:${index}`)) : undefined) : gate ? (gateFit(`r:${index}`) ? pickGate(`r:${index}`) : undefined) : openHand("reserve", index, id))}
+                      onPointerDown={(event) => (gate ? undefined : begin(event, { kind: "summon", index, card }))}
                       onPointerMove={move}
                       onPointerUp={end}
                     >
@@ -13679,10 +13743,10 @@ function PlayPage() {
                 const card = (
                   <button
                     type="button"
-                    className={`hand-card press is-spell${open || picked ? " is-open" : ""}${ready ? " is-alert" : ""}${castable ? " is-castable" : ""}${drag?.kind === "spell" && drag.index === index ? " is-ghosting" : ""}`}
+                    className={`hand-card press is-spell${open || picked ? " is-open" : ""}${ready && !gate ? " is-alert" : ""}${castable && !gate ? " is-castable" : ""}${drag?.kind === "spell" && drag.index === index ? " is-ghosting" : ""}`}
                     style={ready ? ({ "--alert-color": riteNow ? "#ff4fa6" : SKILL_TONES.spell } as CSSProperties) : undefined}
-                    onClick={() => openHand("spell", index, id)}
-                    onPointerDown={(event) => begin(event, { kind: "spell", index, spellId: id })}
+                    onClick={() => (gate ? undefined : openHand("spell", index, id))}
+                    onPointerDown={(event) => (gate ? undefined : begin(event, { kind: "spell", index, spellId: id }))}
                     onPointerMove={move}
                     onPointerUp={end}
                   >

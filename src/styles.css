@@ -16780,6 +16780,7 @@ html[data-flatfx] .star-blast { mix-blend-mode: screen; }
 .mag-pick small b.ink-act { color: #ffd43b; }
 .mag-pick small b.ink-ally { color: #3ddc6a; }
 .env-card.is-magnet, .env-card.is-fuse { opacity: 0.75; }
+.env-card.is-fuse.is-ready { opacity: 1; box-shadow: 0 0 0 2px #c58bff, 0 0 0.9rem #c58bff; animation: react-breathe 1.2s ease-in-out infinite; }
 .env-card.is-magnet.is-ready { opacity: 1; box-shadow: 0 0 0 2px #7fd1ff, 0 0 0.9rem #7fd1ff; animation: react-breathe 1.2s ease-in-out infinite; }
 
 /* Tên ba Ảo thần (chủ game 16/12): mỗi vị một màu chủ đề, dùng chung mọi bảng chữ. */
