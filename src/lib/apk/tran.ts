@@ -8,11 +8,11 @@ import { brainStep } from "@/lib/brain";
 import { copyCap, deckLegal, DEFAULT_DECK, monsterCard, spellCard } from "@/lib/catalog";
 import { pickMachine } from "@/lib/machines";
 import type { OpeningDecks } from "@/lib/match-history";
-import { apply, changed, legalMoves, ownerOf, type Duel, type Move } from "./nuoc-di.ts";
+import { apply, changed, legalMoves, opensBoard, ownerOf, type Duel, type Move } from "./nuoc-di.ts";
 import { forced, isMine, peekBoard } from "./bang.ts";
 import { chuoi, newKeep, remember, type Keep } from "./chuoi.ts";
 import type { Bang, Builder, Rows, Tra } from "./khung.ts";
-import { moList, openMo, type Mo } from "./tuy.ts";
+import { moList, openMo, useSpell, type Mo } from "./tuy.ts";
 import { viewOf } from "./xem.ts";
 
 export type Deck = { monsters: string[]; spells: string[] };
@@ -38,6 +38,8 @@ export type Match = {
   start?: number;
   machine?: string;
   decks?: OpeningDecks | null;
+  /** Sổ tạm của luật còn đọng sau bước trước (`duel.ts` giữ ở biến chung cả tiến trình, nhiều trận sẽ lẫn vào nhau). */
+  soTam?: D.Residue;
 };
 /** Số lựa chọn nối tiếp tối đa của một bảng mở dở; quá thì đóng bảng (bấm qua lại mãi không phình kho). */
 const MAX_STEPS = 40;
@@ -57,6 +59,19 @@ export function readDeck(raw: unknown): Deck | null {
   const all = [...monsters, ...spells];
   return all.every((id) => all.filter((other) => other === id).length <= copyCap(id)) ? { monsters, spells } : null;
 }
+
+const CLEAN: D.Residue = { maps: [[], [], []], sets: [[], [], []], lists: [[], [], [], [], []] };
+/**
+ * Chạy một lệnh của trận tách khỏi mọi trận khác. `D.apart` còn tắt bảng "mọi lựa chọn lúc đó" mà luật ghi vào nhật ký cho
+ * web ở mỗi nước của người chơi: cửa APK không gửi nhật ký, mà bảng này chiếm khoảng 9/10 thời gian của mỗi lần thử nước.
+ */
+function within<T>(match: Match, run: () => T): T {
+  const { value, carry } = D.apart(match.soTam ?? CLEAN, run);
+  match.soTam = carry;
+  return value;
+}
+/** Thử (tìm nước, dựng bảng): sổ tạm của trận phải còn nguyên. */
+const trial = <T>(run: () => T): T => D.apart(null, run).value;
 
 /** Bên đang bị hỏi một câu giữa trận (đúng thứ tự của trang trận web). */
 function askSide(s: Duel): number | null {
@@ -98,6 +113,13 @@ function auto(match: Match, s: Duel): Duel {
     else if (answers) next = D.passResponse(s);
   }
   if (next === s) return s;
+  // Chỉ thêm được một dòng nhắc (vd "Hãy chọn 1 quái để hoán đổi", mỗi lần một số thứ tự nên phép so `live` của web không
+  // nhận ra): lặp nữa cũng vậy. Gỡ câu hỏi mắc kẹt rồi bỏ qua / hết lượt; vẫn không nhúc nhích thì dừng, không chạy tới trần.
+  if (!changed(s, next)) {
+    const free = s.swap ? { ...s, swap: null } : s;
+    const out = free.step === "respond" ? D.passResponse(free) : D.endTurn(free.step === "main" ? free : { ...free, step: "main" });
+    return changed(s, out) ? out : s;
+  }
   if (next.live === s.live && next.step === s.step && next.turn === s.turn && next.pending === s.pending) {
     match.stall = { live: next.live, n: match.stall.live === next.live ? match.stall.n + 1 : 1 };
     if (match.stall.n >= 2) {
@@ -106,6 +128,21 @@ function auto(match: Match, s: Duel): Duel {
     }
   } else match.stall = { live: "", n: 0 };
   return next;
+}
+
+/**
+ * Người chơi đang bị hỏi thì chưa được làm việc khác (chặn, bỏ lượt lúc đang chọn quái Hoán đổi làm trận kẹt hẳn). Trả đòn và
+ * quay thưởng thì vẫn dùng được phép.
+ */
+function lockedBy(state: Duel): Bang | null {
+  const must = state.winner === null ? forced(state) : null;
+  return must?.view.cuaMinh && must.view.kieu !== "quay" && !state.counterAsk ? must : null;
+}
+/** Việc trả lời câu hỏi; mọi việc khác phải đợi. */
+const REPLIES = new Set(["answer", "ok", "pull", "keep", "swapOpen", "chaos"]);
+export function movesOf(state: Duel): Move[] {
+  const moves = legalMoves(state);
+  return lockedBy(state) ? moves.filter((move) => REPLIES.has(move[0])) : moves;
 }
 
 /** Cho máy chạy đến khi lại tới người chơi; trả gói kèm mọi trạng thái đi qua để điện thoại diễn lần lượt. */
@@ -119,11 +156,11 @@ function run(match: Match, first: Duel | null) {
     s = next;
   }
   match.state = s;
-  match.moves = legalMoves(s);
+  match.moves = trial(() => movesOf(s));
   match.buoc += 1;
   match.open = null;
   match.ver = 0;
-  return reply(match, path);
+  return packet(match, path);
 }
 
 /** Một lựa chọn trên một bảng ra gì. */
@@ -167,14 +204,11 @@ function close(match: Match) {
 
 const boardId = (match: Match) => `${match.buoc}.${match.ver}`;
 
-export function reply(match: Match, path: Duel[] = [], more: Record<string, unknown> = {}) {
+function packet(match: Match, path: Duel[] = [], more: Record<string, unknown> = {}) {
   // Hàng chờ phải dựng đúng thứ tự đi qua.
   const views = path.slice(0, -1).map((state) => ({ ...viewOf(state), chuoi: chuoi(state, match.keep) }));
   const current = { ...viewOf(match.state), chuoi: chuoi(match.state, match.keep) };
-  const now = board(match);
-  const must = match.state.winner === null ? forced(match.state) : null;
-  // Đang bị hỏi thì không tự mở gì khác (trả đòn và quay thưởng thì vẫn dùng được phép).
-  const locked = Boolean(must?.view.cuaMinh && must.view.kieu !== "quay" && !match.state.counterAsk);
+  const [now, mo] = trial(() => [board(match), lockedBy(match.state) ? [] : moList(match.state)] as const);
   return {
     phienBan: 1,
     luat: process.env.VERCEL_GIT_COMMIT_SHA ?? "",
@@ -185,7 +219,7 @@ export function reply(match: Match, path: Duel[] = [], more: Record<string, unkn
     hienTai: current,
     nuocDi: match.moves.map((act, ma) => ({ ma, act })),
     hoi: now ? { id: boardId(match), ...now.view } : null,
-    mo: locked ? [] : moList(match.state),
+    mo,
     ...more,
   };
 }
@@ -198,13 +232,13 @@ function settle(match: Match, tra: Tra, opening: { mo?: Mo; step?: Step } = {}):
     if (!changed(match.state, tra.moi)) {
       // Như web: bảng tự mở thì đóng lại kèm dòng nhắc; bảng trận hỏi thì còn nguyên.
       if (match.open) close(match);
-      return { status: 400, body: reply(match, [], { nhac: tra.moi.live }) };
+      return { status: 400, body: packet(match, [], { nhac: tra.moi.live }) };
     }
     return { status: 200, body: run(match, tra.moi) };
   }
   if ("nhac" in tra) {
     close(match);
-    return { status: 200, body: reply(match, [], { nhac: tra.nhac }) };
+    return { status: 200, body: packet(match, [], { nhac: tra.nhac }) };
   }
   if ("tiep" in tra) {
     if (opening.mo) match.open = { mo: opening.mo, steps: [] };
@@ -214,7 +248,7 @@ function settle(match: Match, tra: Tra, opening: { mo?: Mo; step?: Step } = {}):
     }
   } else match.open = null;
   match.ver += 1;
-  return { status: 200, body: reply(match) };
+  return { status: 200, body: packet(match) };
 }
 
 const strings = (raw: unknown) => (Array.isArray(raw) ? raw.filter((one): one is string => typeof one === "string") : []);
@@ -234,26 +268,39 @@ function decksOf(state: Duel): OpeningDecks {
 
 export function newMatch(id: string, deck: Deck = DEFAULT_DECK) {
   const machine = pickMachine();
-  const state = D.createDuel(deck, "ai", machine);
+  const state = D.apart(CLEAN, () => D.createDuel(deck, "ai", machine)).value;
   const match: Match = { id, buoc: 0, state, moves: [], open: null, ver: 0, peek: 0, stall: { live: "", n: 0 }, keep: newKeep(), start: Date.now(), machine: machine.id, decks: decksOf(state) };
-  return { match, body: run(match, null) };
+  return { match, body: within(match, () => run(match, null)) };
+}
+
+/** Nước "dùng lá phép i" không kèm mục tiêu: chạy như bấm lá đó trên web, thiếu gì thì mở bảng hỏi. null: nước khác. */
+function play(match: Match, act: Move): Done | null {
+  if (!opensBoard(act)) return null;
+  const index = Number(act[1]);
+  const tra = useSpell(match.state, index);
+  if (!tra) return null;
+  match.open = null;
+  // Bước OK là bấm OK ở bảng "Dùng phép", để dựng lại được đường đi của bảng đang mở.
+  if ("tiep" in tra) match.open = { mo: { loai: "phep", i: index }, steps: [] };
+  return settle(match, tra, "tiep" in tra ? { step: { chon: ["ok"], hang: {} } } : {});
 }
 
 export const VERBS = new Set(["nuoc", "tra-loi", "thu", "mo", "lam"]);
 
 /** Một lệnh POST lên trận đang có. Bước cũ (bấm hai lần, màn hình cũ) thì không chạy, gửi lại trận đang có. */
-export function handle(match: Match, verb: string, body: Record<string, unknown>): Done {
-  const stale = (status: number): Done => ({ status, body: reply(match) });
+function command(match: Match, verb: string, body: Record<string, unknown>): Done {
+  const stale = (status: number): Done => ({ status, body: packet(match) });
   if (body.buoc !== match.buoc) return stale(409);
   if (verb === "nuoc") {
     const move = match.moves[Number(body.ma)];
-    return move ? { status: 200, body: run(match, apply(match.state, move)) } : stale(400);
+    if (!move) return stale(400);
+    return play(match, move) ?? { status: 200, body: run(match, apply(match.state, move)) };
   }
   if (verb === "lam") {
     const act = body.act as Move;
     const mine = !match.state.opener && isMine(match.state);
-    if (!mine || !Array.isArray(act) || NOT_ACTS.has(String(act[0]))) return stale(400);
-    return settle(match, { moi: apply(match.state, act) });
+    if (!mine || !Array.isArray(act) || NOT_ACTS.has(String(act[0])) || lockedBy(match.state)) return stale(400);
+    return play(match, act) ?? settle(match, { moi: apply(match.state, act) });
   }
   if (verb === "mo") {
     const ask: Mo = {
@@ -285,6 +332,10 @@ export function handle(match: Match, verb: string, body: Record<string, unknown>
   }
   return { status: 404, body: { loi: "khong-co" } };
 }
+
+export const handle = (match: Match, verb: string, body: Record<string, unknown>): Done => within(match, () => command(match, verb, body));
+/** Gói của trận đang có, không chạy gì. */
+export const reply = (match: Match) => within(match, () => packet(match));
 
 // ---------------------------------------------------------------- Cất trận
 
