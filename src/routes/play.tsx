@@ -66,7 +66,7 @@ import { pickMachine, withMachine } from "@/lib/machines";
 import { AttackEmblem } from "@/components/game/attack-emblem";
 import { BoxFx, type BoxSpot } from "@/components/game/box-fx";
 import { DeckPile, SHUFFLE_MS } from "@/components/game/deck-pile";
-import { DrawFlights, type DrawFlight } from "@/components/game/draw-flights";
+import { DrawFlights, FLIGHT_MS, type DrawFlight } from "@/components/game/draw-flights";
 import { CardBurn, type BurnRect } from "@/components/game/card-burn";
 import { GraveFlightCard, graveBound, type GraveFly, type GraveRect } from "@/components/game/grave-flight";
 import { CardDust } from "@/components/game/card-dust";
@@ -652,7 +652,7 @@ const FUSE_ART_TOP = 0.292;
 type FuseOpt = { uid: string; slot: 0 | 1 | 2 | 3 | 4 | 5; resultId: string; cost: number; set?: { mats: FuseMat[] } };
 /** Dung hợp từ lá giống nhau: hình và chỗ của từng nguyên liệu ngoài lá đang kéo, để cảnh dung hợp bay đúng. */
 type FuseMatShow = { src: string; spot: BoardSpot; uid?: string; index?: number };
-type FuseShow = { foe?: { srcs: string[]; ev: number }; kin?: BoardSpot[]; index: number; uid: string; slot: 0 | 1 | 2 | 3 | 4 | 5; resultId: string; phase: FusePhase; n: number; a: BoardSpot; b: BoardSpot; at: BoardSpot; third?: string; c?: BoardSpot; set?: { mats: FuseMatShow[] }; /** Dung hợp TRÊN SÂN (L9): mọi nguyên liệu là quái đang đứng trên sân, `set.mats` giữ hình + ô của từng quái. */ field?: { uids: string[] } };
+type FuseShow = { foe?: { srcs: string[]; ev: number }; kin?: BoardSpot[]; index: number; uid: string; slot: 0 | 1 | 2 | 3 | 4 | 5; resultId: string; phase: FusePhase; n: number; a: BoardSpot; b: BoardSpot; at: BoardSpot; /** Cổng dung hợp: nguyên liệu đang bay vào bộ, xong `wait` ms mới đáp quái xuống (`kin`: Chị em Harpie). */ feeding?: { wait: number; kin: boolean }; third?: string; c?: BoardSpot; set?: { mats: FuseMatShow[] }; /** Dung hợp TRÊN SÂN (L9): mọi nguyên liệu là quái đang đứng trên sân, `set.mats` giữ hình + ô của từng quái. */ field?: { uids: string[] } };
 
 /** The rays of the fusion flash: angle (deg), length and thickness (vmin), delay (ms). */
 const FUSE_RAYS = [
@@ -2216,6 +2216,20 @@ function pushedHome(prev: Duel | null, next: Duel): Array<{ side: Side; index: n
   return out;
 }
 
+/** Cổng dung hợp: nhịp giữa 2 lá bay vào bộ (giây); chờ sau hiệu ứng triệu hồi rồi mới rút; lá chết bay về bộ sau khi vỡ xong (ms). */
+const FEED_STEP = 0.14;
+const FEED_DRAW_MS = 900;
+const BACK_AFTER_MS = SHATTER_MS + 600;
+/** Độ dài cảnh dung hợp của đối thủ tới lúc lật lá mới (nhanh hơn cảnh của mình, chủ game 30/11). */
+const FOE_DANCE_MS = (["lift", "clash", "apart", "swirl", "flash", "turn"] as const).reduce((sum, phase) => sum + Math.round(FUSE_BEATS[phase][0] * 0.7), 0);
+
+/** Cổng dung hợp: nguyên liệu trên sân vừa bay vào bộ (hoặc tan) lúc ghép, không phải bị hạ nên không chạy hiệu ứng xuống mộ. */
+function fedUids(prev: Duel | null, next: Duel): Set<string> {
+  const feed = next.fuseGateFeed;
+  if (!prev || !feed || feed.seq <= (prev.fuseGateFeed?.seq ?? 0)) return new Set();
+  return new Set(feed.cards.flatMap((card) => (card.to !== "away" && card.uid ? [card.uid] : [])));
+}
+
 function fallenMon(prev: Duel | null, next: Duel, side: Side, index: number): FieldMon | null {
   if (!prev || prev === next) return null;
   if (pushedHome(prev, next).some((row) => row.side === side && row.index === index)) return null;
@@ -2223,6 +2237,7 @@ function fallenMon(prev: Duel | null, next: Duel, side: Side, index: number): Fi
   if (next.fx !== prev.fx && /Thu hồi quái/.test(next.live)) return null;
   const was = prev.players[side].field[index];
   const now = next.players[side].field[index];
+  if (was && fedUids(prev, next).has(was.uid)) return null;
   return was && !now ? was : null;
 }
 
@@ -3829,6 +3844,128 @@ function PlayPage() {
     setFlights((list) => [...list, ...born]);
   }, [duel]);
 
+  // Cổng dung hợp (chủ game 23/12): lúc ghép, nguyên liệu bay vào bộ bài, xáo, XONG mới tới hiệu ứng triệu hồi rồi rút bài. Lá nguyên
+  // liệu chết thì bay về bộ sau hiệu ứng bị hạ. Đặt TRƯỚC cảnh rút bài và lần đo chỗ lá trên tay (`handRects` còn của lần vẽ trước).
+  function cardRect(el: Element | null | undefined): DOMRect | null {
+    const box = el?.getBoundingClientRect();
+    return box && box.width > 0 ? box : null;
+  }
+  function shuffleNow(side: Side) {
+    setShuf((was) => ({ you: was.you + (side === viewer ? 1 : 0), foe: was.foe + (side === viewer ? 0 : 1) }));
+    playCue(side === viewer ? "shuffleYou" : "shuffleFoe");
+  }
+  /**
+   * Nguyên liệu bay vào bộ (`to: "deck"`) hoặc tan (`"gone"`), rồi xáo. `live`: ván CHƯA áp (mình đang ở cảnh dung hợp) nên đo lá trên
+   * tay ngay trên trang; đã áp rồi thì đo theo lần vẽ trước. Trả về số ms tới lúc xáo xong.
+   */
+  function playFeed(state: Duel, feed: NonNullable<Duel["fuseGateFeed"]>, live: boolean): number {
+    const side = feed.side;
+    const mine = side === viewer;
+    const born: DrawFlight[] = [];
+    let toDeck = false;
+    for (const card of feed.cards) {
+      if (card.to === "away") continue;
+      const from =
+        card.from === "field"
+          ? cardRect(document.querySelector(`[data-slot="${side}-${card.slot}"]`))
+          : mine
+            ? (live ? cardRect(document.querySelector(`[data-hand="r:${card.index}"] .hand-card`)) : (handRects.current[`r:${card.index}`] as DOMRect | undefined)) ?? cardRect(document.querySelector(".hand"))
+            : cardRect(document.querySelector(".foe-fan img")) ?? (foeBackRect.current as DOMRect | null);
+      if (!from) continue;
+      // Lá trên tay đối thủ đang úp thì bay úp; đã lộ (Con mắt thấu sự thật, xem lại) thì ngửa.
+      const open = card.from === "field" || mine || Boolean(replay) || (shownCounts(state.players[side]).get(card.id) ?? 0) > 0;
+      born.push({ id: (flightId.current += 1), side: mine ? "you" : "foe", deck: true, delay: born.length * FEED_STEP, from, ...(open ? { faceSrc: artSrc(card.id) } : {}), ...(card.to === "gone" ? { vanish: true } : {}) });
+      if (card.to === "deck") toDeck = true;
+    }
+    if (!born.length) return 0;
+    setFlights((list) => [...list, ...born]);
+    born.forEach((flight) => playCue("draw", flight.delay));
+    const landed = FLIGHT_MS + (born.length - 1) * FEED_STEP * 1000;
+    if (!toDeck) return landed;
+    window.setTimeout(() => shuffleNow(side), landed);
+    return landed + SHUFFLE_MS;
+  }
+  /** Sấm sét ở ô quái dung hợp vừa hiện (cùng hiệu ứng đáp ô của cảnh dung hợp). */
+  function feedSummon(state: Duel, side: Side, uids: string[]) {
+    uids.forEach((uid, i) => {
+      const index = state.players[side].field.findIndex((mon) => mon?.uid === uid);
+      const el = document.querySelector(`[data-slot="${side}-${index}"]`);
+      if (!el) return;
+      const spot = boardSpot(el, { x: 50, y: 62, w: 18 });
+      window.setTimeout(() => {
+        emitFx({ t: "rite", x: spot.x, y: spot.y, kind: "fuse" });
+        emitFx({ t: "bolt", rank: "big", x: spot.x, y: spot.y });
+        playCue(i === 0 ? "boltBoom" : "boltSmall");
+      }, i * 140);
+    });
+  }
+  const feedSeen = useRef<Duel | null>(null);
+  /** Số `fuseGateFeed.seq` đã diễn TRƯỚC khi áp (mình dung hợp qua cảnh dung hợp). */
+  const feedPlayed = useRef(0);
+  /** Lần ghép vừa áp: cảnh rút bài và cảnh dung hợp của đối thủ đọc để chờ. `after` = ms tới lúc được rút. */
+  const feedPlan = useRef<{ for: Duel; side: Side; after: number; wait: number; uids: string[]; release: number } | null>(null);
+  useLayoutEffect(() => {
+    const before = feedSeen.current;
+    feedSeen.current = duel;
+    if (before === duel) return;
+    feedPlan.current = null;
+    if (!duel || !before || before.mid !== duel.mid) return;
+    if (!loaded || tutorial || ghost || document.hidden) return;
+    const feed = duel.fuseGateFeed;
+    if (feed && feed.seq > (before.fuseGateFeed?.seq ?? 0)) {
+      const played = feedPlayed.current === feed.seq;
+      feedPlayed.current = 0;
+      const wait = played ? 0 : playFeed(duel, feed, false);
+      const uids = feed.result.uids;
+      let release = 0;
+      if (wait > 0) {
+        setSpawnHold((now) => [...now, ...uids]);
+        holdBusy(wait, wait);
+        const state = duel;
+        release = window.setTimeout(() => {
+          setSpawnHold((now) => now.filter((uid) => !uids.includes(uid)));
+          feedSummon(state, feed.side, uids);
+        }, wait);
+      }
+      // Đối thủ còn diễn cảnh dung hợp sau khi xáo (xem `foeFuse`), lá rút của họ chờ hết cảnh đó.
+      const scene = wait > 0 && feed.side !== viewer && duel.mode !== "test" && duel.mode !== "hotseat" ? FOE_DANCE_MS : 0;
+      feedPlan.current = { for: duel, side: feed.side, wait, after: wait + scene + FEED_DRAW_MS, uids, release };
+    }
+    const back = duel.fuseGateBack;
+    if (back && back.seq > (before.fuseGateBack?.seq ?? 0)) {
+      for (const row of back.sides) {
+        const mine = row.side === viewer;
+        const was = before.players[row.side];
+        const now = duel.players[row.side];
+        const alive = new Set(duel.players.flatMap((player) => player.field.flatMap((mon) => (mon ? [mon.uid] : []))));
+        const usedSlots = new Set<number>();
+        const usedHand = new Set<number>();
+        const born: DrawFlight[] = [];
+        for (const id of row.ids) {
+          // Chỉ lá thấy được mới có cảnh bay: đang trên sân hoặc trên tay (đẩy từ bộ bài thì đã ở bộ).
+          const slot = was.field.findIndex((mon, i) => mon && mon.cardId === id && !alive.has(mon.uid) && !usedSlots.has(i));
+          let from: DOMRect | null = null;
+          if (slot >= 0) {
+            usedSlots.add(slot);
+            from = cardRect(document.querySelector(`[data-slot="${row.side}-${slot}"]`));
+          } else if (was.reserve.filter((held) => held.id === id).length > now.reserve.filter((held) => held.id === id).length) {
+            const at = was.reserve.findIndex((held, i) => held.id === id && !usedHand.has(i));
+            usedHand.add(at);
+            from = mine ? (handRects.current[`r:${at}`] as DOMRect | undefined) ?? null : cardRect(document.querySelector(".foe-fan img")) ?? (foeBackRect.current as DOMRect | null);
+          }
+          if (!from) continue;
+          born.push({ id: (flightId.current += 1), side: mine ? "you" : "foe", deck: true, delay: (slot >= 0 ? BACK_AFTER_MS / 1000 : 0) + born.length * FEED_STEP, late: slot >= 0, from, ...(slot >= 0 || mine ? { faceSrc: artSrc(id) } : {}) });
+        }
+        if (!born.length) continue;
+        setFlights((list) => [...list, ...born]);
+        const last = born[born.length - 1]!.delay;
+        born.forEach((flight) => playCue("draw", flight.delay));
+        window.setTimeout(() => shuffleNow(row.side), last * 1000 + FLIGHT_MS);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [duel]);
+
   // Lá từ tay hoặc bộ bài xuống mộ (chủ game 20/12, mọi lá, cả hai bên): lá thật bay từ chỗ nó nằm tới ô môi trường (nơi hiện mộ).
   // Lá nam châm vào mộ thì bay tới ô Từ trường, tới nơi Từ trường loé một nhịp (hiệu ứng `flare` có sẵn, TẠM: chưa có hiệu ứng riêng
   // cho Từ trường nhận lá). Phép vừa đánh ra, lá bị huỷ khỏi tay, nguyên liệu dung hợp đã có cảnh riêng nên `graveBound` bỏ ra.
@@ -4285,7 +4422,9 @@ function PlayPage() {
     }
     if (openerWas.current) return;
     if (!prev || !loaded || duel.opener || prev.mid !== duel.mid) return;
-    startShuffle(shufSides);
+    // Cổng dung hợp: bên vừa ghép đã tự xáo sau khi nguyên liệu bay về (cảnh ở trên).
+    const fed = feedPlan.current?.for === duel ? feedPlan.current : null;
+    startShuffle(fed ? shufSides.filter((side) => side !== fed.side) : shufSides);
     const born: DrawFlight[] = [];
     // Chủ game 16/11: lá đối thủ đánh ra rời khay bài thấy rõ: quái bay úp xuống ô rồi lật, phép loé sáng rồi tan.
     {
@@ -4409,13 +4548,25 @@ function PlayPage() {
       // Phù Thuỷ Áo Đen đổi lá sau 2 lượt (chủ game 13/12): số lá trên tay không đổi, luật ghi `forged` để lá mới vẫn ra giữa sân.
       const swapped = Math.max(0, (now.forged ?? 0) - (was.forged ?? 0));
       const made = Math.max(0, Math.min(3, Math.max(0, grown - accounted) + swapped));
-      const n = Math.min(3, accounted + made);
+      // Cổng dung hợp: lá bài vừa ghép rời tay và vào bộ nên số đếm ở trên lệch; lá mới = lá tay tăng thêm ngoài phần nguyên liệu.
+      const fedHere = fed?.side === side && duel.fuseGateDraw && duel.fuseGateDraw.seq !== (prev.fuseGateDraw?.seq ?? 0) ? duel.fuseGateDraw.sides.find((row) => row.side === side) : undefined;
+      const used = fedHere ? (duel.fuseGateFeed?.cards.filter((card) => card.from === "hand").length ?? 0) : 0;
+      const fedSpells = fedHere ? Math.max(0, now.hand.length - was.hand.length) : 0;
+      const fedMons = fedHere ? Math.max(0, now.reserve.length - was.reserve.length + used) : 0;
+      const n = fedHere ? fedMons + fedSpells : Math.min(3, accounted + made);
       if (n <= 0) return;
+      // Lần ghép (kể cả Cổng tạm hết bài): mọi lá mới chờ xong hiệu ứng triệu hồi.
+      const lag = fed?.side === side ? fed.after / 1000 : 0;
       if (side !== me) {
-        for (let i = 0; i < n; i += 1) born.push({ id: (flightId.current += 1), side: "foe", delay: i * 0.14 });
+        for (let i = 0; i < n; i += 1) born.push({ id: (flightId.current += 1), side: "foe", delay: lag + i * 0.14 });
         return;
       }
-      const fresh = called
+      const fresh = fedHere
+        ? [
+            ...Array.from({ length: fedMons }, (_, i) => `r:${now.reserve.length - fedMons + i}`),
+            ...Array.from({ length: fedSpells }, (_, i) => `s:${now.hand.length - fedSpells + i}`),
+          ]
+        : called
         ? now.reserve.slice(-called).map((_, i) => `r:${now.reserve.length - called + i}`)
         : pulled > 0 && now.draws <= was.draws
           ? [
@@ -4432,14 +4583,18 @@ function PlayPage() {
           })();
       // Lá mình rút hiện ra giữa màn trước rồi mới về tay (chủ game 13/11); Hướng dẫn, xem trận, xem lại giữ lá bay thẳng.
       if (!tutorial && !replay && !watch) {
-        const shows = fresh.map((target) => ({ key: (flightId.current += 1), target }));
+        const shows = fresh.map((target) => ({ key: (flightId.current += 1), target, ...(lag ? { wait: true } : {}) }));
         drawGate.current = true;
         setDrawShows((list) => [...list, ...shows]);
-        playPack("flip", 0.26);
-        playPack("flash", 0.3);
+        if (lag) {
+          const keys = new Set(shows.map((show) => show.key));
+          window.setTimeout(() => setDrawShows((list) => list.map((show) => (keys.has(show.key) ? { ...show, wait: false } : show))), lag * 1000);
+        }
+        playPack("flip", lag + 0.26);
+        playPack("flash", lag + 0.3);
         return;
       }
-      fresh.forEach((target, i) => born.push({ id: (flightId.current += 1), side: "you", target, delay: i * 0.14 }));
+      fresh.forEach((target, i) => born.push({ id: (flightId.current += 1), side: "you", target, delay: lag + i * 0.14 }));
     });
     if (born.length) setFlights((list) => [...list, ...born]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -5031,7 +5186,18 @@ function PlayPage() {
     if (foeFuse && srcsOk(foeFuse)) {
       setKinAt(0);
       setPeekAt(0);
-      setFuseShow(foeFuse);
+      // Cổng dung hợp: nguyên liệu bay về bộ và xáo xong mới diễn cảnh dung hợp; quái hiện khi cảnh lật lá mới.
+      const plan = feedPlan.current?.for === duel && feedPlan.current.wait > 0 ? feedPlan.current : null;
+      if (plan) {
+        window.clearTimeout(plan.release);
+        const state = duel;
+        holdBusy(plan.wait + FOE_DANCE_MS, plan.wait + FOE_DANCE_MS);
+        window.setTimeout(() => setFuseShow({ ...foeFuse, n: Date.now() }), plan.wait);
+        window.setTimeout(() => {
+          setSpawnHold((list) => list.filter((uid) => !plan.uids.includes(uid)));
+          feedSummon(state, plan.side, plan.uids);
+        }, plan.wait + FOE_DANCE_MS);
+      } else setFuseShow(foeFuse);
     }
     // K4 (chủ game 14/11): đối thủ vừa dùng một phép hay một kỹ năng (vào chuỗi hay không): bảng ghi tên và việc nó làm.
     const foeAct = (() => {
@@ -6247,6 +6413,14 @@ function PlayPage() {
       if (!landing) for (const fall of boomFalls) fxAt({ t: "boom", x: fall.floater.x, y: fall.floater.y, w: 15 * BOOM_SPAN });
       window.setTimeout(() => setLinger((current) => current.filter((item) => !gone.has(item.id))), (landing ? LAND_MS : 0) + BOOM_PEAK_MS + pre);
     }
+    // Cổng dung hợp: nguyên liệu bay vào bộ, không vỡ, không hiện "Hạ".
+    const fedGone = fedUids(prev, duel);
+    if (fedGone.size > 0) {
+      const skipped = shown.falls.filter((fall) => fedGone.has(fall.mon.uid));
+      shown.falls = shown.falls.filter((fall) => !fedGone.has(fall.mon.uid));
+      // Cả số "-máu" ở ô đó (lá rời sân chứ không mất máu).
+      shown.floaters = shown.floaters.filter((item) => !skipped.some((fall) => fall.floater.id === item.id || (Math.abs(fall.floater.x - item.x) < 0.5 && Math.abs(fall.floater.y - item.y) < 0.5)));
+    }
     shown.falls = shown.falls.filter((fall) => !boomIds.has(fall.mon.uid));
     // Số mất máu / "Hạ" ở ô Kuriboh nổ không hiện: nó biến mất trong vụ nổ, số sát thương hiện trên kẻ bị trúng.
     if (boomIds.size > 0) shown.floaters = shown.floaters.filter((item) => !boomFalls.some((fall) => fall.floater.id === item.id || (Math.abs(fall.floater.x - item.x) < 0.5 && Math.abs(fall.floater.y - item.y) < 0.5)));
@@ -6399,6 +6573,15 @@ function PlayPage() {
     }, wait);
     return () => window.clearTimeout(timer);
   }, [fuseAsk?.id, fuseAsk?.phase]);
+
+  /** Cổng dung hợp: đáp quái xuống sau khi nguyên liệu đã bay về bộ. */
+  const fuseFinish = useRef<(show: FuseShow) => void>(() => undefined);
+  useEffect(() => {
+    if (!fuseShow?.feeding) return;
+    const show = fuseShow;
+    const timer = window.setTimeout(() => fuseFinish.current(show), fuseShow.feeding.wait);
+    return () => window.clearTimeout(timer);
+  }, [fuseShow?.n, Boolean(fuseShow?.feeding)]);
 
   useEffect(() => {
     if (!fuseShow || fuseShow.phase === "reveal" || fuseShow.phase === "rows" || fuseShow.phase === "land") return;
@@ -11155,12 +11338,32 @@ function PlayPage() {
   // Dung hợp xong thì phải triệu hồi quái mới (chủ game 28/10): bảng không đóng được, nút Triệu hồi hiện mũi tên chọn hàng.
   const fuseRows = !fuseShow?.foe && (fuseShow?.phase === "reveal" || fuseShow?.phase === "rows") ? { front: fuseRowSlot(fuseShow, "front"), back: fuseRowSlot(fuseShow, "back") } : null;
   /** Dung hợp xong (chủ game 13/11): xem bảng của quái mới (reveal), bấm ra ngoài thì chọn hàng trên / dưới (rows), rồi đáp xuống ô. */
+  /** Cổng dung hợp: nếu lần ghép này đưa nguyên liệu về bộ thì cho bay + xáo trước, xong mới đáp quái xuống. Trả true nếu đang chờ. */
+  const feedFirst = (show: FuseShow, kin: boolean): boolean => {
+    if (tutorial || document.hidden) return false;
+    const next = fuseAt(show)(show.slot);
+    const feed = next.fuseGateFeed;
+    if (!feed || feed.seq <= (duel.fuseGateFeed?.seq ?? 0)) return false;
+    const wait = playFeed(next, feed, true);
+    feedPlayed.current = feed.seq;
+    if (!wait) return false;
+    holdBusy(wait, wait);
+    // Quái nguyên liệu đang bay thì ô của nó trống (lá trên tay đã ẩn sẵn theo cảnh dung hợp).
+    const flying = feed.cards.flatMap((card) => (card.to !== "away" && card.uid ? [card.uid] : []));
+    setSpawnHold((list) => [...list, ...flying]);
+    window.setTimeout(() => setSpawnHold((list) => list.filter((uid) => !flying.includes(uid))), wait + 2000);
+    setFuseShow({ ...show, phase: "rows", feeding: { wait, kin } });
+    return true;
+  };
   const fuseLand = (row: SummonRow) => {
-    if (!fuseShow || !fuseRows) return;
+    if (!fuseShow || !fuseRows || fuseShow.feeding) return;
     const slot = row === "front" ? fuseRows.front : fuseRows.back;
     if (slot === null) return;
     const at = boardSpot(document.querySelector(`[data-slot="${viewer}-${slot}"]`), fuseShow.at);
     const show = { ...fuseShow, slot, at };
+    if (!feedFirst(show, false)) landOne(show);
+  };
+  const landOne = (show: FuseShow) => {
     setFuseShow({ ...show, phase: "land" });
     // Lightning strikes the slot as the fused monster lands, with its thunder.
     playCue("boltPrep", 0.35);
@@ -11181,13 +11384,17 @@ function PlayPage() {
   const kinOn = fuseShow?.resultId === SISTERS_CARD;
   const KIN_FACES = [SISTER_BACK[0], SISTER_FRONT, SISTER_BACK[1]] as const;
   const kinLand = () => {
-    if (!fuseShow || !kinOn) return;
+    if (!fuseShow || !kinOn || fuseShow.feeding) return;
     const fieldUids = (fuseShow.set?.mats ?? []).flatMap((mat) => (mat.uid ? [mat.uid] : []));
     const spots = sisterSlots(duel, viewer, fieldUids);
     if (!spots) return;
     const slots = [spots.back[0], spots.front, spots.back[1]];
     const at = slots.map((slot) => boardSpot(document.querySelector(`[data-slot="${viewer}-${slot}"]`), fuseShow.at));
     const show = { ...fuseShow, kin: at, at: at[1], slot: spots.front, phase: "land" as const };
+    if (!feedFirst(show, true)) landKin(show);
+  };
+  const landKin = (show: FuseShow) => {
+    const at = show.kin ?? [];
     setFuseShow(show);
     playCue("boltPrep", 0.35);
     window.setTimeout(() => {
@@ -11202,6 +11409,8 @@ function PlayPage() {
       });
     }, 750);
   };
+  // Gán mỗi lần vẽ để lúc bay xong đáp xuống theo ván mới nhất.
+  fuseFinish.current = (show) => (show.feeding?.kin ? landKin({ ...show, phase: "land", feeding: undefined }) : landOne({ ...show, feeding: undefined }));
   const fuseCard = fuseShow ? monsterCard(kinOn ? KIN_FACES[kinAt % 3] : fuseShow.resultId) : undefined;
   const fusePeek: PeekInfo | null =
     fuseShow?.phase === "reveal" && fuseBorn && fuseCard
@@ -15084,7 +15293,7 @@ function PlayPage() {
                 onTap={peekTap}
               />
             ) : null}
-            {fuseShow.phase === "rows" && fuseRows ? (
+            {fuseShow.phase === "rows" && fuseRows && !fuseShow.feeding ? (
               <div className="stage-opts is-rows is-fuse">
                 <RowArrow row="front" off={fuseRows.front === null} advised={advisedAt(fuseShow.resultId, "front")} onPick={() => fuseLand("front")} />
                 <RowArrow row="back" off={fuseRows.back === null} advised={advisedAt(fuseShow.resultId, "back")} onPick={() => fuseLand("back")} />

@@ -13336,6 +13336,9 @@ html[data-flatfx] .es-vid { mix-blend-mode: screen; }
   margin: 0;
 }
 .draw-flight > .draw-copy { pointer-events: none; }
+/* Cổng dung hợp: lá bay vào bộ bài, phải nổi trên cảnh dung hợp (.fuse3d, z 70). */
+.draw-flight.is-todeck { z-index: 75; }
+.draw-flight > .draw-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0.55rem; box-shadow: 0 0 0 2px #c58bff, 0 0 0.7rem rgba(197, 139, 255, 0.8); }
 /* Bản sao của lá trên sân nằm ngoài ô `.slot` (khung đo cqw), nên khung bay tự làm khung đo, không thì số chỉ số tính theo cả màn hình. */
 .draw-flight.is-unit { container-type: size; --cq-type: size; }
 .draw-flight > .draw-back {
