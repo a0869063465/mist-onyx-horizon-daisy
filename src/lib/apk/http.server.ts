@@ -6,6 +6,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { getSql } from "@/lib/db";
+import { ghiTran, taiKhoan, tenCuaPhien } from "./tai-khoan.server.ts";
 import { freeze, handle, newMatch, readDeck, reply, thaw, VERBS, type Match } from "./tran.ts";
 
 /** Trận bỏ quá một ngày thì xoá. */
@@ -17,7 +18,10 @@ const FULL_IDLE = 2 * 60 * 60 * 1000;
 export const PER_CALLER = 5;
 export const MAX_MATCHES = 300;
 /** Số lần gọi tối đa của một người gọi trong một khung giờ: mở trận, và đi nước + đọc trận. */
-export const LIMITS = { open: { max: 10, ms: 10 * 60 * 1000 }, play: { max: 150, ms: 60 * 1000 } };
+export const LIMITS = { open: { max: 10, ms: 10 * 60 * 1000 }, play: { max: 150, ms: 60 * 1000 },
+  login: { max: 10, ms: 10 * 60 * 1000 },
+  account: { max: 120, ms: 60 * 1000 },
+};
 const MAX_BODY = 20_000;
 
 const HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
@@ -138,6 +142,13 @@ export async function apkRequest(request: Request, path: string): Promise<Respon
 async function answer(request: Request, path: string): Promise<Response> {
   try {
     const [root, id, verb, extra] = path.split("/");
+    if (root === "tk" && id && !verb && request.method === "POST") {
+      if (!(await allow(caller, id === "dang-nhap" ? "login" : "account"))) return send(429, { loi: "qua-nhieu" });
+      const body = await readBody(request);
+      if (!body) return send(400, { loi: "than" });
+      const out = await taiKhoan(id, body);
+      return send(out.status, out.body);
+    }
     if (root !== "tran" || extra !== undefined) return send(404, { loi: "khong-co" });
     const caller = callerOf(request);
     const opening = request.method === "POST" && !id;
@@ -151,6 +162,8 @@ async function answer(request: Request, path: string): Promise<Response> {
       const seat = await reserve(fresh, caller);
       if (seat !== "ok") return send(seat === "het-cho" ? 503 : 429, { loi: seat });
       const made = newMatch(fresh, deck);
+      const name = body.phien === undefined ? null : await tenCuaPhien(body.phien);
+      if (name) made.match.acc = name;
       await save(made.match, "");
       return send(200, made.body);
     }
@@ -162,8 +175,16 @@ async function answer(request: Request, path: string): Promise<Response> {
       const body = await readBody(request);
       if (!body) return send(400, { loi: "than" });
       const before = mark(match);
+      const running = match.state.winner === null;
       const done = handle(match, verb, body);
-      if (mark(match) === before || (await save(match, data))) return send(done.status, done.body);
+      if (mark(match) === before) return send(done.status, done.body);
+      if (await save(match, data)) {
+        const { winner } = match.state;
+        // Ghi lịch sử đúng một lần lúc trận vừa xong; ghi hỏng thì trận vẫn trả về bình thường.
+        if (running && match.acc && match.start && (winner === 0 || winner === 1))
+          await ghiTran(match.acc, { id: match.id, startedAt: match.start, winner, machine: match.machine ?? null, decks: match.decks ?? null }).catch((error) => console.error(error));
+        return send(done.status, done.body);
+      }
       const now = await load(match.id);
       return now ? send(409, reply(now.match)) : send(404, { loi: "mat-tran" });
     }

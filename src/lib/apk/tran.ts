@@ -7,6 +7,7 @@ import * as D from "@/lib/duel";
 import { brainStep } from "@/lib/brain";
 import { copyCap, deckLegal, DEFAULT_DECK, monsterCard, spellCard } from "@/lib/catalog";
 import { pickMachine } from "@/lib/machines";
+import type { OpeningDecks } from "@/lib/match-history";
 import { apply, changed, legalMoves, ownerOf, type Duel, type Move } from "./nuoc-di.ts";
 import { forced, isMine, peekBoard } from "./bang.ts";
 import { chuoi, newKeep, remember, type Keep } from "./chuoi.ts";
@@ -32,6 +33,11 @@ export type Match = {
   peek: number;
   stall: { live: string; n: number };
   keep: Keep;
+  /** Tài khoản đang chơi (nếu APK đã đăng nhập) và thông tin để ghi lịch sử khi hết trận. */
+  acc?: string;
+  start?: number;
+  machine?: string;
+  decks?: OpeningDecks | null;
 };
 /** Số lựa chọn nối tiếp tối đa của một bảng mở dở; quá thì đóng bảng (bấm qua lại mãi không phình kho). */
 const MAX_STEPS = 40;
@@ -217,9 +223,19 @@ const rows = (raw: unknown) => Object.fromEntries(Object.entries((raw ?? {}) as 
 const NOT_ACTS = new Set(["answer", "keep", "old", "ask"]);
 const optional = <T>(raw: unknown, to: (value: unknown) => T) => (raw === undefined || raw === null ? undefined : to(raw));
 
+/** Bộ bài hai bên lúc mở trận, cho lịch sử. */
+function decksOf(state: Duel): OpeningDecks {
+  const of = (p: Duel["players"][number]) => ({
+    monsters: [...p.reserve, ...p.monsterDeck].map((card) => card.id),
+    spells: [...(p.env ? [p.env] : []), ...p.hand, ...p.spellDeck],
+  });
+  return { you: of(state.players[0]), foe: of(state.players[1]) };
+}
+
 export function newMatch(id: string, deck: Deck = DEFAULT_DECK) {
-  const state = D.createDuel(deck, "ai", pickMachine());
-  const match: Match = { id, buoc: 0, state, moves: [], open: null, ver: 0, peek: 0, stall: { live: "", n: 0 }, keep: newKeep() };
+  const machine = pickMachine();
+  const state = D.createDuel(deck, "ai", machine);
+  const match: Match = { id, buoc: 0, state, moves: [], open: null, ver: 0, peek: 0, stall: { live: "", n: 0 }, keep: newKeep(), start: Date.now(), machine: machine.id, decks: decksOf(state) };
   return { match, body: run(match, null) };
 }
 

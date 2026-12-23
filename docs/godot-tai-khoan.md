@@ -1,6 +1,17 @@
 # APK: đăng nhập, bài đang có, thư đã đọc, lịch sử trận (việc 5b, 5c)
 
-CHỜ CHỦ GAME DUYỆT. Chưa viết mã nào.
+ĐÃ LÀM (nhánh `claude/godot-may-chu-2`, chưa lên `main`). Chủ game đồng ý sửa web trên nhánh riêng.
+
+## Đã làm thế nào
+- `migrations/0010_account_state.sql`: mỗi tài khoản một dòng dữ liệu có `rev` (gọn hơn bản "mỗi khoá một hàng" ghi bên dưới).
+  Ghi với `rev` cũ bị từ chối. Lần đầu lấy từ gói đăng xuất.
+- Máy chủ: `src/lib/account-state.ts`; cửa APK `/api/apk/tk/{dang-nhap,ho-so,doc,nhan,nhan-het,xoa,xoa-het,bo-bai,dang-xuat}`
+  (`src/lib/apk/tai-khoan.server.ts`), thân JSON có `phien`. Quà / thư / bộ bài chạy bằng chính hàm của web.
+- Trận APK: `POST /tran` nhận thêm `phien`, `boBai`; hết trận thì ghi lịch sử vào tài khoản (không nhật ký, không thưởng sao / nhiệm vụ).
+- Web: `src/lib/account-sync.ts` + `account-sync-tick.tsx`: lấy dữ liệu khi mở / quay lại tab, gửi phần đổi mỗi 20 giây; đăng xuất phải đồng bộ được.
+- Kiểm: tsc 0, round-rules 195/195, account-rules 9/9, apk-tran-rules 5/5, `scripts/apk-tai-khoan-rules.mjs` đạt, hai trình duyệt chung tài khoản đồng bộ đúng.
+- Chưa thử: Neon thật, điện thoại. Lên `main` thì Vercel tự chạy migration.
+- Chưa làm: APK tải lá mới từ máy chủ; thưởng sau trận APK; thư tin tức MỚI trên APK chưa có chữ tô màu.
 
 ## Hướng mới (chủ game 23/12): máy chủ giữ dữ liệu, APK và web dùng chung
 

@@ -10,6 +10,7 @@
  * - Sai mật khẩu 5 lần liên tiếp thì khoá tên đăng nhập đó 5 phút.
  */
 import { createHash, randomBytes, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
+import { peekState } from "./account-state.ts";
 import type { Sql } from "./db";
 
 export const NAME_MIN = 6;
@@ -132,7 +133,7 @@ type Row = {
   data: string | null;
 };
 
-async function accountOf(sql: Sql, token: unknown): Promise<Row | null> {
+export async function accountOf(sql: Sql, token: unknown): Promise<Row | null> {
   if (typeof token !== "string" || token.length !== 64) return null;
   const rows = await sql<Row>`
     select a.name_key, a.username, a.pass_hash, a.player_id, a.display_name, a.avatar, a.data
@@ -209,9 +210,12 @@ export async function loginCore(sql: Sql, input: LoginIn, now = Date.now()): Pro
   }
   await sql`delete from clash_login_fails where name_key = ${key}`;
   const token = await openSession(sql, key, now);
+  // Đã có kho dùng chung thì kho là bản đúng; gói đăng xuất cũ chỉ còn dùng để khởi tạo kho.
+  const state = await peekState(sql, key);
+  const data = state ? JSON.stringify(state.data) : row.data;
   return {
     ok: true,
-    account: { token, username: row.username, playerId: row.player_id, displayName: row.display_name, avatar: row.avatar, data: row.data },
+    account: { token, username: row.username, playerId: row.player_id, displayName: row.display_name, avatar: row.avatar, data },
   };
 }
 
