@@ -25910,7 +25910,8 @@ function castDespell(state: Duel, side: Side, handIndex: number, pick: string | 
  *   gian) trở lại sân CHỦ quái dung hợp, mỗi con vào hàng đề xuất của nó (`advisedRow`, hàng đó đầy thì sang hàng kia, như
  *   Safe mode của Valkyrion); hết ô thì lên tay. Lên sân: 1 máu, chỉ số lá gốc, sạch buff, không tính là triệu hồi (không
  *   chạy Khi triệu hồi, không cho stack nam châm); quái của bên dùng lá hồi đủ hành động, quái của bên kia coi như đã
- *   hành động. Chị em Harpie: tiêu diệt cả 3 lá, trả 2 Harpie Lady.
+ *   hành động. Chị em Harpie: tiêu diệt cả 3 lá, trả 2 Harpie Lady. Lá nguyên liệu đang nằm trong mộ thì chính lá đó rời mộ
+ *   trở về, không nhân đôi; mộ không còn lá đó mới tạo bản mới (chủ game 23/12).
  * - Gỡ mọi buff có lợi từ BÊN NGOÀI tác động thẳng lên 1 quái (bên nào cũng được; `shedOuter`), rồi bên dùng lá rút 1 lá
  *   (hết bộ thì thôi). Không gỡ nội tại / skill / keyword / chỉ số gốc / dạng biến hình của chính nó, không gỡ môi trường
  *   hay tường thành. Máu tối đa mất phần cộng thêm theo luật 07/12. Quái không có buff ngoài thì không chọn được.
@@ -26107,9 +26108,19 @@ function unfuseKill(state: Duel, caster: Side, where: Side, target: FieldMon, ti
   const fresh = home === caster;
   const onField: string[] = [];
   const toHand: string[] = [];
+  // Nguyên liệu đang nằm trong quái (Cổng dung hợp, `fusedIn`) thì không ở mộ: lá cùng tên trong mộ là lá khác, không đụng tới.
+  const inside = [...(target.fusedIn ?? [])];
   for (const id of mats) {
     const card = monsterCard(id);
     if (!card) continue;
+    const held = inside.indexOf(id);
+    if (held >= 0) inside.splice(held, 1);
+    else {
+      // Chủ game 23/12: lá nguyên liệu đang nằm trong mộ thì chính lá đó trở về, không nhân đôi; mộ không còn mới tạo bản mới.
+      const spent = [...(next.players[home].spent ?? [])];
+      const lies = spent.lastIndexOf(id);
+      if (lies >= 0) next = patch(next, home, { ...next.players[home], spent: spent.filter((_, index) => index !== lies) });
+    }
     const row = advisedRow(id);
     const slot = magnetSlot(next, home, id, row === "front" || row === "back" ? row : null);
     const player = next.players[home];

@@ -135,6 +135,55 @@ test("Nhiều tầng: Thủ lĩnh dung hợp từ Mặc giáp (từ 2 lá 1 mắ
   assert.ok(!n.players[0].field.some((m) => m?.cardId === ARMOR || m?.cardId === LEADER));
 });
 
+const graveOf = (s, side, id) => (s.players[side].spent ?? []).filter((row) => row === id).length;
+
+test("Nguyên liệu đang nằm trong mộ (không có Cổng): chính lá đó trở về, không nhân đôi; mộ hết mới tạo bản mới", () => {
+  let s = board({ field: [put(0, mon("a", ONE, 0)), put(1, mon("b", ONE, 1))], foeField: [put(0, mon("f", PLAIN, 0))] });
+  s = D.fuseField(s, ["a", "b"], 0);
+  assert.equal(graveOf(s, 0, ONE), 2, "dung hợp xong 2 nguyên liệu nằm trong mộ");
+  const uid = s.players[0].field[0].uid;
+  s = { ...s, turn: 0, step: "main", hold: null, pending: null };
+  // Số lá Khổng lồ 1 mắt còn trong mộ lúc giải trừ: [có sẵn, còn lại sau đó].
+  for (const [had, left] of [[2, 0], [1, 0], [0, 0], [3, 1]]) {
+    const at = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, spent: [PLAIN, ...Array(had).fill(ONE)] } : p)) };
+    const n = D.castSpell(at, at.players[0].hand.indexOf(CARD), `kill:${uid}`);
+    assert.ok(used(at, n), n.live);
+    assert.equal(n.players[0].field.filter((m) => m?.cardId === ONE).length, 2, `mộ có ${had}: ${n.live}`);
+    assert.equal(graveOf(n, 0, ONE), left, `mộ có ${had}`);
+    assert.ok(graveOf(n, 0, PLAIN) === 1 && graveOf(n, 0, ARMOR) === 1, "lá khác trong mộ giữ nguyên");
+  }
+});
+
+test("Quái dung hợp của địch: lấy nguyên liệu từ mộ địch, không đụng mộ mình; hết ô lên tay cũng lấy từ mộ", () => {
+  const foe = [put(0, mon("x", ARMOR, 0)), ...[1, 2, 3, 4, 5].map((i) => put(i, mon(`y${i}`, PLAIN, i)))];
+  const s = board({ field: [put(0, mon("p", PLAIN, 0))], foeField: foe, me: { spent: [ONE] }, them: { spent: [ONE, ONE] } });
+  const n = D.castSpell(s, 0, "kill:x");
+  assert.equal(n.players[1].reserve.filter((p) => p.id === ONE).length, 1, n.live);
+  assert.equal(n.players[1].field.filter((u) => u?.cardId === ONE).length, 1, n.live);
+  assert.equal(graveOf(n, 1, ONE), 0);
+  assert.equal(graveOf(n, 0, ONE), 1);
+});
+
+test("Nhiều tầng: Thủ lĩnh từ Mặc giáp + 1 mắt, giải trừ thì cả 3 lá 1 mắt rời mộ về sân", () => {
+  let s = board({ field: [put(0, mon("a", ONE, 0)), put(1, mon("b", ONE, 1)), put(3, mon("c", ONE, 3))], me: { orb: 5 } });
+  s = D.fuseField(s, ["a", "b"], 0);
+  s = { ...s, turn: 0, step: "main", hold: null, pending: null, players: s.players.map((p, i) => (i === 0 ? { ...p, summons: 0, fresh: [] } : p)) };
+  s = D.fuseField(s, [s.players[0].field[0].uid, "c"], 0);
+  assert.equal(graveOf(s, 0, ONE), 3, s.live);
+  s = { ...s, turn: 0, step: "main", hold: null, pending: null };
+  const n = D.castSpell(s, s.players[0].hand.indexOf(CARD), `kill:${s.players[0].field[0].uid}`);
+  assert.equal(n.players[0].field.filter((m) => m?.cardId === ONE).length, 3, n.live);
+  assert.equal(graveOf(n, 0, ONE), 0);
+});
+
+test("Gương của các linh hồn: lá rời mộ không làm mất lượt đếm, chỉ quái dung hợp vào mộ gây 1", () => {
+  let s = board({ field: [put(0, mon("a", ONE, 0)), put(1, mon("b", ONE, 1))], them: { soulMirror: true } });
+  s = D.fuseField(s, ["a", "b"], 0);
+  s = { ...s, turn: 0, step: "main", hold: null, pending: null };
+  const n = D.castSpell(s, s.players[0].hand.indexOf(CARD), `kill:${s.players[0].field[0].uid}`);
+  assert.equal(s.players[1].hp - n.players[1].hp, 1, n.log.slice(-4).join(" | "));
+});
+
 test("Hết ô: hàng đề xuất đầy thì sang hàng kia, sân hết ô thì nguyên liệu lên tay (ngửa như quái dung hợp đang ngửa)", () => {
   const foe = [put(0, mon("x", ARMOR, 0)), put(1, mon("y1", PLAIN, 1)), put(2, mon("y2", PLAIN, 2)), put(3, mon("y3", PLAIN, 3)), put(4, mon("y4", PLAIN, 4))];
   const s = board({ field: [put(0, mon("p", PLAIN, 0))], foeField: foe });

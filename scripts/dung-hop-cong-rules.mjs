@@ -378,6 +378,23 @@ test("Giải trừ hợp nhất: nguyên liệu ra sân, không trả thêm về
   assert.deepEqual(grave(next, 0), [D.UNFUSE_CARD]);
 });
 
+test("Giải trừ hợp nhất có Cổng: nguyên liệu trong quái thì lá cùng tên ở mộ giữ nguyên; dung hợp lúc cổng tạm dừng thì lấy lá từ mộ", () => {
+  const base = { gate: true, hand: [TINY, TINY], deck: [WOLF] };
+  const cast = (s) => flush(D.castSpell(again(s, { hand: [D.UNFUSE_CARD] }), 0, `kill:${find(s, 0, ADEPT).uid}`));
+  const live = D.fuseSet(board({ me: { ...base, more: { spent: [TINY] } } }), 0, ADEPT, 0);
+  const one = cast(live);
+  assert.equal(count(one.players[0].field.filter(Boolean).map((m) => m.cardId), TINY), 2, one.live);
+  assert.equal(count(grave(one, 0), TINY), 1);
+  const paused = D.fuseSet(board({ me: { ...base, envHold: { fuse: 7 } } }), 0, ADEPT, 0);
+  assert.equal(count(grave(paused, 0), TINY), 2);
+  for (const envHold of [{ fuse: 7 }, undefined]) {
+    const two = cast(again(paused, { envHold }));
+    assert.equal(count(two.players[0].field.filter(Boolean).map((m) => m.cardId), TINY), 2, two.live);
+    assert.equal(count(grave(two, 0), TINY), 0, two.live);
+    assert.equal(deck(two, 0, TINY), 0);
+  }
+});
+
 test("Quái của đối thủ không có cổng chết: vào mộ đối thủ; hai bên có cổng thì mỗi bên về bộ của mình", () => {
   const one = doom(board({ me: { gate: true }, foe: { field: [{ slot: 0, mon: mon("f1", CHIM, 0) }] } }), 0, "f1");
   assert.deepEqual(grave(one, 1), [CHIM]);
