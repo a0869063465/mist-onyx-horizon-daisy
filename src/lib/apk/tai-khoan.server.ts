@@ -12,6 +12,7 @@ import { claimAll, claimMail, deleteMail, deleteRead, kindOf, mailRows, markRead
 import { MAILS, MAIL_DAYS, type MailKind } from "@/lib/mails";
 import { loadMatchHistory, rememberMatch } from "@/lib/match-history";
 import { copiesOf } from "@/lib/owned-cards";
+import { loadProfile, recordGame } from "@/lib/profile";
 import { starCount } from "@/lib/shop";
 
 type Body = Record<string, unknown>;
@@ -55,6 +56,7 @@ async function hoSo(name: string) {
     sao: starCount(),
     so_huu: Object.fromEntries(copiesOf([...MONSTERS, ...SPELLS].map((card) => card.id))),
     bo_bai: loadBook(),
+    ho_so_choi: loadProfile(),
     thu: thuCua(),
     lich_su: loadMatchHistory()
       .map(({ log: _log, events: _events, ...match }) => match)
@@ -68,6 +70,8 @@ export type FinishedApk = { id: string; startedAt: number; winner: 0 | 1; machin
 export async function ghiTran(name: string, match: FinishedApk) {
   await change(await getSql(), name, () => {
     rememberMatch({ ...match, endedAt: Date.now(), mode: "ai", log: [], events: [] }, localStorage);
+    // Lịch sử đấu ở trang Hồ sơ (web và APK) đọc từ hồ sơ.
+    recordGame({ mid: match.id, win: match.winner === 0, mode: "ai", cover: null, at: Date.now() });
   });
 }
 

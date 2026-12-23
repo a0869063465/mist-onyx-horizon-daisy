@@ -81,6 +81,7 @@ assert.equal(r.body.nuocDi.length, 0, "trận chưa xong");
 const after = await call("tk/ho-so", { phien });
 assert.equal(after.body.ho_so.lich_su.length, 1);
 assert.ok(after.body.ho_so.lich_su[0].decks);
+assert.equal(after.body.ho_so.ho_so_choi.recent.length, 1);
 ok(`trận xong vào lịch sử (${after.body.ho_so.lich_su[0].result})`);
 
 await call("tk/dang-xuat", { phien });
