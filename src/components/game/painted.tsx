@@ -7,7 +7,7 @@ import { addRoleInk } from "@/components/game/role-ink";
 import { GOD_NAMES } from "@/lib/god-names";
 import { addSheetInk } from "@/components/game/sheet-ink";
 
-type Ink = "mon" | "spell" | "skill" | "atk" | "star1" | "star2" | "star3" | "star4" | "hide" | "sys" | "tru" | "phys" | "ward" | "fuse" | "mana" | "mag" | "def" | "god-ra" | "god-obelisk" | "god-osiris";
+type Ink = "mon" | "spell" | "skill" | "atk" | "star1" | "star2" | "star3" | "star4" | "hide" | "sys" | "tru" | "phys" | "ward" | "fuse" | "mana" | "mag" | "mix" | "def" | "god-ra" | "god-obelisk" | "god-osiris";
 
 const FUSED = new Set(FUSIONS.map((recipe) => recipe.result));
 
@@ -19,7 +19,7 @@ function monsterInk(card: { id: string; stars?: number }): Ink {
 
 /** Tên màu dùng được trong nhãn `{màu|cụm chữ}`: cùng tên lớp `ink-…` của bảng thông báo và bảng lá. */
 const LABEL_INKS = new Set([
-  "mon", "spell", "skill", "atk", "phys", "ward", "tru", "mana", "mag", "hide", "fuse", "star1", "star2", "star3", "star4",
+  "mon", "spell", "skill", "atk", "phys", "ward", "tru", "mana", "mag", "mix", "hide", "fuse", "star1", "star2", "star3", "star4",
   "sheet-turn", "sheet-blood", "sheet-atk", "sheet-def", "sheet-mdef", "sheet-guard", "sheet-mute", "sheet-hp", "sheet-evo", "sheet-boost", "sheet-clean",
   // Màu vai trò của chữ lá mức 3 (src/lib/card-tags.ts), để dòng tóm tắt mức 1 và 2 tô cùng màu.
   "god-ra", "god-obelisk", "god-osiris", "turn", "def", "mdef", "hp", "evo", "blood", "clean", "mute", "act", "ally", "place", "foe", "env", "skname",

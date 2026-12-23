@@ -314,7 +314,7 @@ export function Tutorial({
   // One frame at a time (chủ game 22/10): while the guide speaks, the notice board stays hidden, so two frames never
   // sit on each other. A step that points at the board keeps it.
   useLayoutEffect(() => {
-    const board = document.querySelector<HTMLElement>(".stage .banner");
+    const board = document.querySelector<HTMLElement>(".stage .notice-board");
     if (!board || !step?.text || aside) return;
     if (step.focus?.some((spot) => [...document.querySelectorAll(spot.sel)].some((el) => el === board || board.contains(el) || el.contains(board)))) return;
     board.style.visibility = "hidden";

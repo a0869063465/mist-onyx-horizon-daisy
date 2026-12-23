@@ -50,6 +50,7 @@ import {
   fuse,
   fuseSet,
   setFusionsFor,
+  noStrike,
   fuseField,
   fieldFusionsFor,
   guardCover,
@@ -80,6 +81,8 @@ import {
   summonRa,
   raFeeds,
   godOffers,
+  offerSets,
+  vowOffers,
   godSkillReady,
   RA,
   OBELISK,
@@ -132,6 +135,8 @@ import {
   witherPicks,
   DESPELL_CARD,
   despellPicks,
+  UNFUSE_CARD,
+  unfusePicks,
   despellWalls,
   WALLS,
   envLive,
@@ -472,7 +477,7 @@ function monValue(mon: FieldMon, allies: Array<FieldMon | null>): number {
 
 /** The damage the side can bring on the other player next turn, after the other side's untapped blockers. */
 function threat(state: Duel, side: Side): number {
-  const hitters = live(state.players[side].field).filter((mon) => mon.stun === 0 && (mon.chain ?? 0) === 0 && !mon.reft && mon.cardId !== "hoa-an-thit-nguoi");
+  const hitters = live(state.players[side].field).filter((mon) => mon.stun === 0 && (mon.chain ?? 0) === 0 && !mon.reft && !noStrike(mon.cardId));
   const atk = hitters.map((mon) => Math.max(0, visibleStats(mon, state.players[side].field).atk)).sort((a, b) => b - a);
   const walls = live(state.players[(1 - side) as Side].field).filter((mon) => !mon.noBlock && mon.stun === 0 && !mon.reft).length;
   return atk.slice(walls).reduce((sum, n) => sum + n, 0);
@@ -849,6 +854,9 @@ function spellMoves(state: Duel, list: Move[]) {
               ? cheapDrops(state, witherPicks(state, ME, index)).map((drop): [string | null, string | null] => [drop, null])
               : id === DESPELL_CARD
                 ? despellPicks(state, ME).map((pick): [string | null, string | null] => [pick, null])
+              : id === UNFUSE_CARD
+                ? // Giải trừ hợp nhất: thử từng lựa chọn (tiêu diệt quái dung hợp / gỡ buff ngoài), điểm thế trận quyết định.
+                  unfusePicks(state, ME).map((pick): [string | null, string | null] => [pick, null])
                 : // Hoán đổi only swaps the machine's own monster, so a monster of the other side is never its target.
                 // Gương ký ức: mục tiêu là id lá quái trong mộ; máy chấm điểm như mọi nước, không có lợi thì giữ lá trên tay.
                 (id === MEMORY_CARD ? memoryPicks(state, ME) : id === "hoan-doi" ? targets.filter((uid) => uid === null || live(state.players[ME].field).some((mon) => mon.uid === uid)) : targets).map((target): [string | null, string | null] => [target, null]);
@@ -979,6 +987,12 @@ function valkMoves(state: Duel, list: Move[]) {
   }
 }
 
+/** Mọi nhóm vật tế hợp lệ của máy để triệu hồi lá cần `need` quái thú (điểm theo sao), nhóm yếu nhất trước. */
+function cheapSets(state: Duel, tokens: string[], need: number, weight: (uid: string) => number): string[][] {
+  const total = (set: string[]) => set.reduce((sum, uid) => sum + weight(uid), 0);
+  return offerSets(state, ME, tokens, need).sort((a, b) => total(a) - total(b) || a.length - b.length);
+}
+
 /** Mọi nước đi của máy ở bước chính của lượt mình. */
 export function mainMoves(state: Duel): Move[] {
   const list: Move[] = [];
@@ -993,32 +1007,30 @@ export function mainMoves(state: Duel): Move[] {
     if (ids.has(held.id)) return;
     ids.add(held.id);
     if (free >= 0) tryMove(list, state, ["summon", index, free as 0 | 1 | 2]);
-    // Ảo thần (Ra, Obelisk, Osiris): bắt buộc hiến đúng 4 quái. Máy thử 4 quái yếu nhất (và với Ra: 4 quái mạnh nhất,
-    // có/không hiến thêm người chơi); điểm quyết định nước nào đáng đi.
+    // Ảo thần (Ra, Obelisk, Osiris): bắt buộc hiến đủ 4 điểm theo sao (chủ game 22/12). Máy thử vài nhóm yếu nhất và ít con
+    // nhất (với Ra: thêm nhóm mạnh nhất, có/không hiến người chơi); điểm quyết định nước nào đáng đi.
     const must = vowNeed(held.id, held.saved?.level ?? 1);
-    if (held.id === RA || must >= 4) {
-      const feeds = held.id === RA ? raFeeds(state, ME, null, false) : own.map((mon) => mon.uid);
+    if (must > 0) {
       const weight = (uid: string) => {
         const mon = own.find((unit) => unit.uid === uid);
         return mon ? mon.atk + mon.hp + mon.def + mon.mdef : 0;
       };
-      const sorted = [...feeds].sort((a, b) => weight(a) - weight(b));
-      if (sorted.length >= 4) {
-        const sets = held.id === RA && sorted.length > 4 ? [sorted.slice(0, 4), sorted.slice(-4)] : [sorted.slice(0, 4)];
-        for (const set of sets) {
-          const slot = (free >= 0 ? free : me.field.findIndex((unit) => unit?.uid === set[0])) as Slot;
-          if (held.id === RA) {
-            tryMove(list, state, ["ra", index, slot, set.join(",")]);
-            if (me.hp > 1) tryMove(list, state, ["ra", index, slot, [...set, FACE_FEED].join(",")]);
-          } else tryMove(list, state, ["vow", index, slot as 0 | 1 | 2, set.join(",")]);
-        }
+      const all = cheapSets(state, vowOffers(state, ME, held.id), must, weight);
+      const pick = (sets: string[][]) => {
+        const few = [...sets].sort((a, b) => a.length - b.length)[0];
+        return [...new Set([sets[0], sets[1], few, held.id === RA ? sets.at(-1) : undefined])].filter((set): set is string[] => Boolean(set));
+      };
+      const groups = [pick(all.filter((set) => !set.includes(FACE_FEED))), pick(all.filter((set) => set.includes(FACE_FEED)))];
+      for (const set of groups.flat()) {
+        const slot = (free >= 0 ? free : me.field.findIndex((unit) => unit && set.includes(unit.uid))) as Slot;
+        tryMove(list, state, held.id === RA ? ["ra", index, slot, set.join(",")] : ["vow", index, slot as 0 | 1 | 2, set.join(",")]);
       }
       return;
     }
     if (vowCap(held.id, held.saved?.level ?? 1) > 0) {
-      for (const mon of own) {
-        const slot = (free >= 0 ? free : me.field.findIndex((unit) => unit?.uid === mon.uid)) as 0 | 1 | 2;
-        tryMove(list, state, ["vow", index, slot, mon.uid]);
+      for (const uid of vowOffers(state, ME, held.id)) {
+        const slot = (free >= 0 ? free : me.field.findIndex((unit) => unit?.uid === uid)) as 0 | 1 | 2;
+        tryMove(list, state, ["vow", index, slot, uid]);
       }
     }
     for (const mon of own) {
@@ -1064,7 +1076,7 @@ export function mainMoves(state: Duel): Move[] {
   }
   if (canTargetFoe(state) && me.attackLock === 0) {
     for (const mon of ready) {
-      if ((mon.gag ?? 0) > 0 || mon.cardId === "hoa-an-thit-nguoi") continue;
+      if ((mon.gag ?? 0) > 0 || noStrike(mon.cardId)) continue;
       tryMove(list, state, ["face", mon.uid]);
       for (const foe of live(state.players[FOE].field)) tryMove(list, state, ["hit", mon.uid, foe.uid]);
     }

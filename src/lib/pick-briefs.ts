@@ -45,6 +45,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "man-che-phu-thuy": ["Khi bạn bị tấn công, triệu hồi Phù Thuỷ Áo Đen ra sân và dùng quả cầu hắc thuật đánh kẻ tấn công", "Phù Thuỷ Áo Đen dưới mộ thì lấy nó lại lên tay"], // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
   "pha-giai-phep-thuat": ["{act|Giải trừ} khống chế và bất lợi trên 1 {ally|đồng minh}, hoặc {act|phá} 1 tường thành, hoặc tạm dừng 1 môi trường của {foe|đối thủ} trong {turn|7 lượt}"], // Claude viết 19/12, tự duyệt, chờ chủ game xem
   "huy-diet-tay-bai": ["Hai bên {blood|xé} hết lá trên tay, {act|xáo} bộ bài và {act|rút} lại đúng số lá đó"], // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
+  "giai-tru-hop-nhat": ["{act|Tiêu diệt} 1 quái thú dung hợp, trả lại các quái nguyên liệu của nó lên sân với 1 máu, hoặc loại bỏ buff có lợi bên ngoài trên 1 quái thú rồi {act|rút} 1 lá bài"], // Claude viết 21/12, tự duyệt
   "lien-ket-suc-manh": ["Chọn 1 đồng minh có nhóm liên kết trên sân", "Lấy 1 lá khác trong nhóm đó từ bộ bài lên tay"], // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
   "kiem-phong-an-the-bai": ["{blood|Xé} 1 lá bài {act|ngẫu nhiên} trên tay {foe|đối thủ}"], // Claude viết 14/12, chủ game ĐÃ DUYỆT 14/12
   "hac-thuat-ma-tran": ["{act|Lấy} 1 phép trong bộ bài lên tay", "{blood|Xoá} lá mạnh nhất trên tay {foe|đối thủ}"], // chờ duyệt
@@ -107,7 +108,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "khung-long-vay-kiem": ["{act|Giảm} {sheet-def|thủ} của {foe|quái địch} khi giáp lá cà"],
   "rong-boc-trung": ["{act|Chuyển} thế công để {act|tăng} {sheet-atk|công}", "{act|Chuyển} thế thủ để {act|tăng} {sheet-guard|phòng ngự} và {act|hồi} {sheet-hp|máu}"],
   "ga-he-dang-so": ["{act|Tích} năng lượng bóng tối để {act|gây} sát thương lớn lên {foe|1 kẻ địch}"],
-  "tho-den-tinh-nghich": ["{act|Né} đòn đánh vật lý"],
+  "tho-den-tinh-nghich": ["{act|Né} {turn|60%} đòn đánh vật lý"],
   "sangan": ["{blood|Bỏ} 1 lá để {act|rút} 2 lá 1 sao", "{act|Hiến tế} mình để {act|triệu hồi} thêm 1 quái 1 sao"],
   "cuc-bong-ma-quai": ["Tự {act|phát nổ} khi giáp lá cà", "{act|Tự nhân đôi} sau khi bị tiêu diệt"],
   "quai-thu-thien-su": ["{act|Làm tăng} mana mộ nhanh hơn"],
@@ -160,6 +161,8 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "mat-xanh-huy-diet": ["Đòn đánh thành {spell|tia sáng} {act|gây} sát thương chuẩn"],
   "mat-do-tan-pha": ["{act|Khạc} {spell|cầu lửa} {act|gây sát thương hỗn hợp} và lan sang {foe|kẻ địch}"],
   "hoa-an-thit-nguoi": ["{act|Cướp} 2 {sheet-hp|máu tối đa} của 1 kẻ địch"],
+  "hoa-ac-ma": ["{act|Hấp thụ} 3 {sheet-hp|máu tối đa} của 1 kẻ địch, hồi 1 máu và tăng 2 máu tối đa cho mình"],
+  "hoa-mang-xa-tu-than": ["{act|Hấp thụ} 4 {sheet-hp|máu tối đa} của 1 kẻ địch, hồi 2 máu và tăng 2 máu tối đa cho mình"],
   "thuong-quan-long": ["{act|Bắn} 3 nòng, mỗi nòng {act|gây} sát thương khác loại lên {foe|kẻ địch} ngẫu nhiên"],
   "may-nem-bom-hinh-nhen": ["{act|Ném} {spell|bom} {act|gây} sát thương chuẩn vào mục tiêu chính và lan sang {foe|kẻ địch khác}"],
   "khong-lo-mot-mat": ["{act|Tăng} {sheet-atk|công} sau mỗi đòn đánh"],
@@ -177,6 +180,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "dong-ho-kho-doan": ["{act|Đổi} trạng thái hung bạo hoặc mỏng manh"],
   "doi-mat-tran-giu": ["{act|Giải giới} {foe|1 quái thú địch}"],
   "chien-binh-ky-nhong": ["{act|Tăng khả năng né} đòn tấn công mạnh khi bị nhắm"],
+  "chien-binh-tho-den": ["{act|Né} {turn|65%} loại sát thương nhiều nhất của đòn nhắm vào nó", "Né trượt thì {act|nhảy về tay}"],
   "chien-binh-rong": ["{act|Chia} sát thương nhận vào ra nhiều lượt"],
   "ma-dao-si": ["{act|Bắn} 3 phát {spell|ma đạn} {act|gây} sát thương tăng dần"],
   "loi-nguyen-cua-rong": ["{act|Gây} sát thương chuẩn lên {foe|quái địch} cùng hàng", "{mute|Vô hiệu hoá} môi trường của {foe|đối thủ}"],

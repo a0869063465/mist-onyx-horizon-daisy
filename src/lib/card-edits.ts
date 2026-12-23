@@ -56,6 +56,8 @@ export const MONSTER_CHIPS: Record<string, ChipDef[]> = {
   "mat-do-tan-pha": [{ key: "ball", label: "Cầu lửa địa ngục", tone: "y" }],
   "ky-si-bong-toi": [{ key: "vow", label: "Hiến Tế", tone: "y" }],
   "hoa-an-thit-nguoi": [{ key: "bite", label: "Hấp thụ", tone: "y" }],
+  "hoa-ac-ma": [{ key: "bite", label: "Hấp thụ", tone: "y" }],
+  "hoa-mang-xa-tu-than": [{ key: "bite", label: "Hấp thụ", tone: "y" }],
   "thuong-quan-long": [{ key: "spin", label: "Cò quay", tone: "y" }],
   "nang-va-gio": [{ key: "sun", label: "Nắng ấm lên", tone: "y" }],
   "than-gio": [{ key: "wind", label: "Nổi gió", tone: "y" }],
@@ -213,6 +215,10 @@ function write(store: Store) {
 }
 
 const STALE_SKILLS: Array<[string, string]> = [
+  // Chữ "bới" sửa thành "bởi" (chủ game 22/12).
+  ["chien-binh-ky-nhong", "__**Linh hoạt**__:\nThời điểm kích hoạt: khi bị nhắm vào bới sát thương"],
+  // Chữ "bới" sửa thành "bởi" (chủ game 22/12).
+  ["chien-binh-cuoi-rong", "__**Linh hoạt**__:\nThời điểm kích hoạt: khi bị nhắm vào bới sát thương"],
   // Huỷ diệt (21/12): thêm hoàn lại cho chủ nhân quái bị diệt 1 mana.
   ["huy-diet", "Tiêu diệt 1 quái thú địch bất kỳ."],
   // Phù thuỷ thời gian (22/12): thêm Lưu ý thất bại cho Cường hoá Lão Hoá và Dòng chảy thời gian.
@@ -273,6 +279,8 @@ const STALE_SKILLS: Array<[string, string]> = [
   ["trieu-hoi-ac-ma", "Khế ước cần 1 mana khi triệu hồi, và mỗi mana duy trì thời gian của ác ma thêm 2 lượt"],
   ["trieu-hoi-ac-ma", "Nếu có ít nhất 4 sao, hãy hiến dâng linh hồn cho ác ma để triệu hồi ta"],
   ["tho-den-tinh-nghich", "lên đến 75% khi đối thủ là quái thú từ 3 sao trở lên"],
+  // Thỏ đen tinh nghịch (21/12): né 60% chung, bỏ mức riêng cho quái từ 4 sao.
+  ["tho-den-tinh-nghich", "né 40% đối với các đòn đánh vật lý, lên đến 75% khi đối thủ là quái thú từ 4 sao trở lên"],
   ["long-than-hoan", "Khi ngươi đạt đủ 3 sao sẽ có thêm 3 dạng"],
   ["hiep-si-ho-ve", "xuất trận như 1 quái thú 2 sao"],
   // Ba hiệp sĩ (14/12): Lời thề mới.
@@ -355,6 +363,8 @@ const STALE_SKILLS: Array<[string, string]> = [
 ];
 
 const FRESH_SKILL: Array<[string, string]> = [
+  // Chiến binh thỏ đen (22/12): thêm dòng Lưu ý; chữ cũ là phần đầu của chữ mới nên để ở đây (STALE_SKILLS sẽ xoá nhầm cả chữ mới).
+  ["chien-binh-tho-den", "Ta không thể né những đòn sát thương do phép phát động"],
   ["hiep-si-cua-hau", "Kiếm phép"],
   ["hiep-si-ho-ve", "Học tập và trưởng thành"],
   ["hiep-si-ho-ve", "loại sát thương ta gây ra phụ thuộc"],

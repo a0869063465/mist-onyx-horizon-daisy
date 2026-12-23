@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode, type Ref } from "react";
 import { Rim, SkillGlyph } from "@/components/game/monster-sheet";
 import { tr } from "@/lib/i18n";
 
@@ -136,6 +136,22 @@ export function ConfirmNote({ head, body, onOk, onCancel, okLabel = "OK", cancel
             {okLabel}
           </button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Bảng thông báo trên cao (chủ game 22/12): thay bảng giữa sân cũ, cùng khung với bảng hỏi và bảng báo việc đối thủ,
+ * nằm ở đầu màn, nằm TRÊN các bảng hỏi / chọn mục tiêu. Bấm được (cuộn chữ dài), không tự tắt: nơi gọi tắt theo mắt.
+ * `top` = chỗ chừa (px) khi bảng báo việc đối thủ đang ở đầu màn. `noteKey` đổi thì mép sáng chạy lại.
+ */
+export function NoticeBoard({ tone, noteKey, top = 0, boardRef, children }: { tone: string; noteKey: string; top?: number; boardRef?: Ref<HTMLDivElement>; children: ReactNode }) {
+  return (
+    <div ref={boardRef} className="act-note is-notice notice-board" style={{ "--note": tone, "--stack": `${top}px` } as CSSProperties} role="status">
+      <i key={noteKey} className="an-shine" aria-hidden="true" />
+      <div className="an-lines">
+        <p>{children}</p>
       </div>
     </div>
   );

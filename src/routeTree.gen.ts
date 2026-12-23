@@ -25,6 +25,7 @@ import { Route as ShopRouteImport } from './routes/shop'
 import { Route as StartRouteImport } from './routes/start'
 import { Route as TuneRouteImport } from './routes/tune'
 import { Route as WatchRouteImport } from './routes/watch'
+import { Route as ApiApkSplatRouteImport } from './routes/api/apk/$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -106,6 +107,11 @@ const WatchRoute = WatchRouteImport.update({
   path: '/watch',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiApkSplatRoute = ApiApkSplatRouteImport.update({
+  id: '/api/apk/$',
+  path: '/api/apk/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -124,6 +130,7 @@ export interface FileRoutesByFullPath {
   '/start': typeof StartRoute
   '/tune': typeof TuneRoute
   '/watch': typeof WatchRoute
+  '/api/apk/$': typeof ApiApkSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -142,6 +149,7 @@ export interface FileRoutesByTo {
   '/start': typeof StartRoute
   '/tune': typeof TuneRoute
   '/watch': typeof WatchRoute
+  '/api/apk/$': typeof ApiApkSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -161,6 +169,7 @@ export interface FileRoutesById {
   '/start': typeof StartRoute
   '/tune': typeof TuneRoute
   '/watch': typeof WatchRoute
+  '/api/apk/$': typeof ApiApkSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -181,6 +190,7 @@ export interface FileRouteTypes {
     | '/start'
     | '/tune'
     | '/watch'
+    | '/api/apk/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -199,6 +209,7 @@ export interface FileRouteTypes {
     | '/start'
     | '/tune'
     | '/watch'
+    | '/api/apk/$'
   id:
     | '__root__'
     | '/'
@@ -217,6 +228,7 @@ export interface FileRouteTypes {
     | '/start'
     | '/tune'
     | '/watch'
+    | '/api/apk/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -236,6 +248,7 @@ export interface RootRouteChildren {
   StartRoute: typeof StartRoute
   TuneRoute: typeof TuneRoute
   WatchRoute: typeof WatchRoute
+  ApiApkSplatRoute: typeof ApiApkSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -352,6 +365,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WatchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/apk/$': {
+      id: '/api/apk/$'
+      path: '/api/apk/$'
+      fullPath: '/api/apk/$'
+      preLoaderRoute: typeof ApiApkSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -372,6 +392,7 @@ const rootRouteChildren: RootRouteChildren = {
   StartRoute: StartRoute,
   TuneRoute: TuneRoute,
   WatchRoute: WatchRoute,
+  ApiApkSplatRoute: ApiApkSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

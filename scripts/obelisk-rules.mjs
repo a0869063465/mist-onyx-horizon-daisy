@@ -47,8 +47,8 @@ test("Lá trong catalog: 8 sao 0 mana 6/2/2/6", () => {
 
 test("Không triệu hồi thường được, hiến 3 quái cũng không, hiến đúng 4 thì ra và không có thưởng", () => {
   let s = board({ myField: four(), reserve: [{ id: OB, hp: 6, maxHp: 6 }] });
-  assert.match(D.summon(s, 0, 4).live, /hiến tế đúng 4/);
-  assert.match(D.summonVow(s, 0, 0, ["a0", "a1", "a2"]).live, /hiến tế đúng 4/);
+  assert.match(D.summon(s, 0, 4).live, /hiến tế đủ 4/);
+  assert.match(D.summonVow(s, 0, 0, ["a0", "a1", "a2"]).live, /hiến tế đủ 4/);
   s = D.summonVow(s, 0, 0, ["a0", "a1", "a2", "a3"]);
   const god = s.players[0].field.find((m) => m?.cardId === OB);
   assert.ok(god, "Obelisk lên sân");

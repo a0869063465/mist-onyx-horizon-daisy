@@ -358,6 +358,12 @@ function lines(at: SkillAt): string[] {
       const bite = num(t, /cướp\s*(\d+)\s*máu tối đa/, 2);
       return [`Cướp ${target ? Math.min(bite, target.hp) : bite} máu tối đa`];
     }
+    // Hoa ác ma, Hoa mãng xà tử thần: Claude viết 21/12, tự duyệt, bám chữ lá.
+    case "hoa-ac-ma":
+    case "hoa-mang-xa-tu-than": {
+      const bite = num(t, /Hấp thụ\s*(\d+)\s*máu tối đa/, cardId === "hoa-ac-ma" ? 3 : 4);
+      return [`Hấp thụ ${target ? Math.min(bite, target.hp) : bite} máu tối đa`, `Hồi ${num(t, /hồi\s*(\d+)\s*máu/, cardId === "hoa-ac-ma" ? 1 : 2)} máu và tăng ${num(t, /tăng\s*(\d+)\s*máu tối đa/, 2)} máu tối đa cho mình`];
+    }
     case "thuong-quan-long":
       return at.result ? came(at.result) : [`3 nòng, mỗi nòng ${num(t, /(\d+)%/, 45)}% nổ`];
     case "may-nem-bom-hinh-nhen":
@@ -456,6 +462,8 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
         return ["Xé 1 lá bài ngẫu nhiên trên tay đối thủ"]; // Claude viết 14/12, chủ game ĐÃ DUYỆT 14/12
       case "pha-giai-phep-thuat":
         return ["Chọn 1 mục tiêu", "Giải trừ khống chế và bất lợi trên 1 đồng minh, hoặc phá 1 tường thành của đối thủ, hoặc tạm dừng 1 môi trường của đối thủ trong 7 lượt"]; // Claude viết 19/12, tự duyệt, chờ chủ game xem
+      case "giai-tru-hop-nhat":
+        return ["Tiêu diệt 1 quái thú dung hợp và trả lại các quái nguyên liệu của nó lên sân với 1 máu", "Hoặc loại bỏ tất cả buff có lợi bên ngoài trực tiếp vào 1 quái thú, sau đó rút 1 lá bài"]; // Claude viết 21/12, tự duyệt
       case "huy-diet-tay-bai":
         return ["Hai bên xé hết lá trên tay", "Xáo bộ bài và rút lại đúng số lá vừa mất"]; // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
       case "hac-thuat-ma-tran":

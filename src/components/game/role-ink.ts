@@ -17,7 +17,7 @@
 import { SPELLS } from "@/lib/catalog";
 import { MONSTER_CHIPS } from "@/lib/card-edits";
 
-type RoleInk = "act" | "place" | "foe" | "ally" | "blood" | "spell" | "mdef" | "env" | "skname" | "turn" | "mana" | "mute" | "atk" | "star1" | "mon" | "hide" | "mag" | "sheet-atk";
+type RoleInk = "act" | "place" | "foe" | "ally" | "blood" | "spell" | "mdef" | "env" | "skname" | "turn" | "mana" | "mute" | "atk" | "star1" | "mon" | "hide" | "mag" | "mix" | "sheet-atk";
 
 /** Tên lá môi trường: nâu cát khác tông tường thành (chủ game 11/12). */
 const ENV_NAMES = new Set(SPELLS.filter((card) => card.env).map((card) => card.name));

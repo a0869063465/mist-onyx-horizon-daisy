@@ -47,14 +47,14 @@ function test(name, fn) {
   }
 }
 
-test("Dùng Transform: lá Long thần hoàn gốc (giữ cấp) xáo vào bộ bài, rời dragonHeld", () => {
+test("Dùng Transform: lá Long thần hoàn gốc xáo vào bộ bài, rời dragonHeld; về bộ thì thành lá không trạng thái (chủ game 22/12)", () => {
   const s = board();
   const before = count(s.players[0].monsterDeck);
   const next = resolve(D.castSpell(s, 0, "d1"));
   const me = next.players[0];
   assert.ok(!me.hand.includes(T), "Transform rời tay");
   assert.equal(count(me.monsterDeck), before + 1);
-  assert.equal(me.monsterDeck.find((c) => c.id === DRAGON).saved?.level, 2);
+  assert.equal(me.monsterDeck.find((c) => c.id === DRAGON && c.saved), undefined);
   assert.ok(!me.dragonHeld?.length);
   assert.equal(me.order.length, me.monsterDeck.length + me.spellDeck.length);
 });

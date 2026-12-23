@@ -43,6 +43,8 @@ export const SET_FUSIONS: Array<{ result: string; materials: string[] }> = [
   { result: "khong-lo-thu-linh", materials: ["khong-lo-mot-mat", "khong-lo-mot-mat", "khong-lo-mot-mat"] },
   // Chiến binh cưỡi rồng = Rồng con + Chiến binh kỳ nhông (chủ game 18/11), nguyên liệu trên tay hoặc trên sân.
   { result: "chien-binh-cuoi-rong", materials: ["chien-binh-ky-nhong", "rong-con"] },
+  // Chiến binh thỏ đen = Chiến binh kỳ nhông + Thỏ đen tinh nghịch (chủ game 21/12), nguyên liệu trên tay hoặc trên sân.
+  { result: "chien-binh-tho-den", materials: ["chien-binh-ky-nhong", "tho-den-tinh-nghich"] },
   // Phù thuỷ tí hơn cùng khuôn (chủ game 18/11): Tập sự = 2 tí hơn; Bậc thầy = Tập sự + 1 tí hơn, hoặc 3 tí hơn.
   { result: "phu-thuy-tap-su", materials: ["phu-thuy-ti-hon", "phu-thuy-ti-hon"] },
   { result: "phu-thuy-bac-thay", materials: ["phu-thuy-tap-su", "phu-thuy-ti-hon"] },
@@ -55,6 +57,10 @@ export const SET_FUSIONS: Array<{ result: string; materials: string[] }> = [
   { result: "sieu-ma-dao-kiem-si", materials: ["nha-ao-thuat-bong-toi", "kiem-si-diet-rong"] },
   // Chiến binh nam châm Valkyrion = Alpha + Beta + Gramma (chủ game 16/12), nguyên liệu trên tay hoặc trên sân.
   { result: "chien-binh-nam-cham-valkyrion", materials: ["chien-binh-nam-cham-alpha", "chien-binh-nam-cham-beta", "chien-binh-nam-cham-gramma"] },
+  // Họ Hoa (chủ game 21/12): Hoa ác ma = 2 Hoa ăn thịt người; Hoa mãng xà tử thần = Hoa ác ma + 1 Hoa ăn thịt người, hoặc 3 Hoa ăn thịt người.
+  { result: "hoa-ac-ma", materials: ["hoa-an-thit-nguoi", "hoa-an-thit-nguoi"] },
+  { result: "hoa-mang-xa-tu-than", materials: ["hoa-ac-ma", "hoa-an-thit-nguoi"] },
+  { result: "hoa-mang-xa-tu-than", materials: ["hoa-an-thit-nguoi", "hoa-an-thit-nguoi", "hoa-an-thit-nguoi"] },
 ];
 
 /** One material of a set fusion: a card in the hand (by index) or a monster on the field (by uid). */

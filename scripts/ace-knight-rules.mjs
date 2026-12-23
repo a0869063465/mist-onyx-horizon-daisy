@@ -43,10 +43,10 @@ function test(name, fn) {
   try { fn(); console.log("PASS", name); } catch (e) { failed += 1; console.log("FAIL", name, "\n ", e.message); }
 }
 
-test("Lá mới: tên Hiệp sĩ át chủ bài, 7 sao, 0 mana, 4/3/3/7", () => {
+test("Lá mới: tên Hiệp sĩ át chủ bài, 7 sao, 1 mana, 4/3/3/7", () => {
   const c = C.monsterCard(ACE);
   assert.equal(c.name, "Hiệp sĩ át chủ bài");
-  assert.deepEqual([c.stars, c.gems, c.atk, c.def, c.mdef, c.hp], [7, 0, 4, 3, 3, 7]);
+  assert.deepEqual([c.stars, c.gems, c.atk, c.def, c.mdef, c.hp], [7, 1, 4, 3, 3, 7]);
 });
 
 test("Kiếm: tấn công quái 0 phòng ngự = 4 chuẩn + 3 vật lý + 3 phép = 10", () => {

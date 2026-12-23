@@ -42,6 +42,9 @@ Trang https://claude.ai/artifact/8D8NPj6fERkPVyTh7dBmDj (slug `3a616fe3-201d-401
 - Bậc: 1 đã chốt, 2 đã xử lý xong (đổi NGAY khi xử lý xong, không đợi gộp), 3 đã áp main (đổi khi áp `main`, bỏ qua bước gộp), 4 đã check (chủ game đã thử trong game và xác nhận đúng; CHỈ đổi khi chủ game nói đã check).
 - Chủ game bảo một vấn đề là nhầm lẫn hoặc đã xử lý rồi thì XOÁ doc đó khỏi danh sách ngay, không hỏi lại.
 
+## Màu chữ hỗn hợp (chủ game 22/12)
+"Sát thương hỗn hợp" là chữ gradient hồng tím (đòn đánh phép `mag`) sang xám trắng (sát thương chuẩn `tru`), ink `mix`; "đòn đánh phép" luôn `mag`; số xác suất xanh lam `skill`; hành động vàng `act`. Chi tiết ở skill `chu-mo-ta`.
+
 ## Quy trình làm lá mới (chủ game 19/12)
 1 chủ game đưa chữ + hình lá; 2 chạy agent `hieu-luat` (chỉ đọc) lọc câu hỏi; 3 Claude hỏi chủ game các câu thật sự chưa rõ đến khi chốt, ghi điều đã chốt vào TIEP-TUC.md; 4 agent `luat-opus` làm luật + máy + bài thử; 5 nhập lá (catalog, gói/kho/album, hình); 6 chữ mô tả (tóm tắt, mức 3, PENDING_NOTES): Claude TỰ DUYỆT, không thêm giải thích thừa; 7 agent `giao-dien-sonnet` làm giao diện; 8 kiểm thử (tsc, round-rules, bài của lá, fuzz-duel); 9 chủ game thử bằng mắt, rồi gộp/áp main và cập nhật Nhật ký vấn đề.
 

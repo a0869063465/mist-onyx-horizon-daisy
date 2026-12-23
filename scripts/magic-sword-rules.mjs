@@ -37,9 +37,9 @@ function test(name, fn) {
   try { fn(); console.log("PASS", name); } catch (e) { failed += 1; console.log("FAIL", name, "\n ", e.message); }
 }
 
-test("Catalog: 7 sao 0 mana 2/2/2/7, Đâm xuyên + Đòn đánh phép, dung hợp Phù Thuỷ Áo Đen + Kiếm sĩ diệt rồng", () => {
+test("Catalog: 7 sao 1 mana 2/2/2/7, Đâm xuyên + Đòn đánh phép, dung hợp Phù Thuỷ Áo Đen + Kiếm sĩ diệt rồng", () => {
   const c = C.monsterCard(SWORD);
-  assert.deepEqual([c.stars, c.gems, c.atk, c.def, c.mdef, c.hp], [7, 0, 2, 2, 2, 7]);
+  assert.deepEqual([c.stars, c.gems, c.atk, c.def, c.mdef, c.hp], [7, 1, 2, 2, 2, 7]);
   assert.deepEqual([...(K.CARD_KEYWORDS[SWORD] ?? [])].sort(), ["dam-xuyen", "phep"]);
   const recipe = F.SET_FUSIONS.find((r) => r.result === SWORD);
   assert.deepEqual([...recipe.materials].sort(), ["kiem-si-diet-rong", "nha-ao-thuat-bong-toi"]);

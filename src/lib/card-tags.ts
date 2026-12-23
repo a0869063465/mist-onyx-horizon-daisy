@@ -699,6 +699,7 @@ Object.assign(TAGGED_EXTRA_SPELLS, {
   "Kiếm phong ấn thẻ bài": { lines: ["{act|Xé} {place|1 lá bài} {act|ngẫu nhiên} {place|trên tay} {foe|đối thủ}."] },
   "Phá giải phép thuật": { lines: ["{clean|Giải trừ} các {mute|khống chế} và {mute|bất lợi} trên 1 {ally|đồng minh}, {act|phá bỏ} 1 {place|tường thành} của {foe|đối thủ}, hay tạm dừng tác dụng của 1 {place|môi trường} của {foe|đối thủ} trong {turn|7 lượt}."], notes: ["Lưu ý: Mỗi lần chỉ chọn 1 mục tiêu.", "Lưu ý: Lá đứng yên không giải trừ được."] }, // Claude viết 19/12, tự duyệt
   "Hủy diệt tay bài": { lines: ["{ally|2 bên} {blood|bỏ} hết những {place|lá bài trên tay}, {act|xáo} {place|bài} và {act|rút} ra đúng số lá đó."] },
+  "Giải trừ hợp nhất": { lines: ["{act|Tiêu diệt} 1 {fuse|quái thú dung hợp}, {act|trả lại} các {mon|quái nguyên liệu} của nó {place|lên sân} với {hp|1 máu}.", "Hoặc {act|loại bỏ} tất cả {turn|buff có lợi} bên ngoài trực tiếp vào 1 {mon|quái thú}, sau đó {act|rút} 1 lá bài."], notes: ["Lưu ý: Nếu sân địch không đủ ô, quái sẽ lên tay."] }, // Claude viết 21/12, tự duyệt
   "Ma pháp nhân đôi": {
     lines: [
       "Sau khi {act|thi triển} {skname|skill} hoặc {spell|phép} kế tiếp {act|thành công} sẽ cho phép {act|thi triển} nó thêm {turn|1 lần} nữa, nếu được phép.",
@@ -775,3 +776,19 @@ Object.assign(TAGGED_EXTRA_SPELLS, {
     ],
   },
 });
+
+// Hoa ác ma, Hoa mãng xà tử thần (21/12): Claude viết, tự duyệt, bám chữ lá chủ game.
+TAGGED_SKILLS["Hoa ác ma"] = {
+  "": {
+    lines: ["{mon|Hoa ác ma} {mute|không đánh thường được}, và cũng {mute|không thể chặn} đòn."],
+  },
+  "Hấp thụ": {
+    lines: ["{act|Hấp thụ} {hp|3 máu tối đa} của {foe|1 kẻ địch}, {hp|hồi 1 máu} và {hp|tăng 2 máu tối đa} cho {ally|mình}."],
+  },
+};
+TAGGED_SKILLS["Hoa mãng xà tử thần"] = {
+  "Hấp thụ": {
+    lines: ["{act|Hấp thụ} {hp|4 máu tối đa} của {foe|1 kẻ địch}, {hp|hồi 2 máu} và {hp|tăng 2 máu tối đa} cho {ally|mình}."],
+    notes: ["{ally|Ta} {mute|không thể đánh thường}.", "{ally|Ta} {act|chuyển hóa} toàn bộ {sheet-atk|công} và {mag|sát thương thêm kỹ năng} vào {act|hấp thụ}, lượng sát thương thêm này sẽ {hp|hồi máu} cho {ally|ta}."],
+  },
+};

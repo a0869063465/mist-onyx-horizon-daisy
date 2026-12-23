@@ -57,6 +57,7 @@ export const DISARM_PASSIVES: Record<string, { status: DisarmStatus; note?: stri
   "long-than-hoan": { status: "chan", note: "Biến hoá (settleDragon không mời khi disarmed), Linh hoạt (castDragon), nội tại Bạch hổ/Kiếm vương (numb, furyRun); dạng + chỉ số tạm gỡ trong DISARM_KEEP" },
   "chien-binh-ky-nhong": { status: "chan", note: "Linh hoạt (né đòn)" },
   "chien-binh-cuoi-rong": { status: "chan", note: "Linh hoạt, Cưỡi rồng" },
+  "chien-binh-tho-den": { status: "chan", note: "Nhảy qua lại (né theo loại sát thương, về tay)" },
   "dong-ho-kho-doan": { status: "chan", note: "Tiktok" },
   "dong-ho-hung-bao": { status: "chan", note: "Tiktok" },
   "dong-ho-mong-manh": { status: "chan", note: "Tiktok" },

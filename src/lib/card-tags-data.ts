@@ -223,7 +223,22 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
  "Thỏ đen tinh nghịch": {
   "Nhảy qua lại": {
    "lines": [
-    "{mon|Thỏ đen tinh nghịch} có {act|khả năng né} 40% các {atk|đòn đánh} vật lý, lên đến 75% khi {foe|đối thủ} là {star3|quái thú từ 4 sao trở lên}."
+    "{mon|Thỏ đen tinh nghịch} có {act|khả năng né} {turn|60%} đối với các {atk|đòn đánh} vật lý."
+   ],
+   "notes": [
+    "Các {mag|đòn đánh phép} và {act|sát thương hỗn hợp} sẽ không né được."
+   ]
+  }
+ },
+ "Chiến binh thỏ đen": {
+  "Nhảy qua lại": {
+   "lines": [
+    "Khi {act|bị nhắm đến} bởi 1 đòn sát thương, {mon|Chiến binh thỏ đen} {act|tập trung} vào loại sát thương nhiều nhất gây ra, và có {turn|65%} {act|khả năng né} loại sát thương đó.",
+    "Nếu né trượt, nó sẽ {act|nhảy về tay} ngay lập tức."
+   ],
+   "notes": [
+    "Với {act|sát thương hỗn hợp}, nó phải {act|nhận} đủ lượng sát thương không né được trước khi về tay.",
+    "Ta không thể {act|né} những đòn {act|sát thương} do {spell|phép} {act|phát động}"
    ]
   }
  },

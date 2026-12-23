@@ -77,6 +77,8 @@ export const CARD_FX_KIND: Record<string, [FxKind, FxStrike]> = {
   "mat-xanh-huy-diet": ["holy", "claw"],
   "mat-do-tan-pha": ["fire", "claw"],
   "hoa-an-thit-nguoi": ["nature", "claw"],
+  "hoa-ac-ma": ["nature", "claw"],
+  "hoa-mang-xa-tu-than": ["nature", "claw"],
   "thuong-quan-long": ["steel", "shot"],
   "may-nem-bom-hinh-nhen": ["steel", "shot"],
   "khong-lo-mot-mat": ["earth", "smash"],
@@ -86,6 +88,8 @@ export const CARD_FX_KIND: Record<string, [FxKind, FxStrike]> = {
   "rong-con": ["fire", "claw"],
   "chien-binh-rong": ["fire", "blade"],
   "chien-binh-ky-nhong": ["nature", "blade"],
+  // Chiến binh thỏ đen (21/12): giống Chiến binh kỳ nhông (nguyên liệu, lưỡi liềm).
+  "chien-binh-tho-den": ["nature", "blade"],
   "qua-trung-sinh-menh": ["holy", "magic"],
   "tu-than-cua-nhung-la-bai": ["shadow", "blade"],
   // TẠM (03/12): chờ hiệu ứng riêng của Tiểu quỷ tinh nghịch.
@@ -150,6 +154,7 @@ export const CARD_FX_KIND: Record<string, [FxKind, FxStrike]> = {
   "lien-ket-suc-manh": ["arcane", "magic"], // TẠM
   "linh-hon-bat-diet": ["holy", "magic"], // TẠM (như Trái tim của thiên sứ)
   "pha-giai-phep-thuat": ["holy", "magic"], // TẠM (như Linh hồn bất diệt)
+  "giai-tru-hop-nhat": ["holy", "magic"], // TẠM (như Phá giải phép thuật, 21/12)
   "guong-ky-uc": ["arcane", "magic"],
   "cong-khong-gian-gx-01": ["arcane", "magic"],
   "cong-dung-hop": ["arcane", "magic"], // TẠM (như Cổng không gian GX-01)
