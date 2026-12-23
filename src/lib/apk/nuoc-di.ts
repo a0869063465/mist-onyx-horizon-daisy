@@ -304,3 +304,28 @@ export function legalMoves(state: Duel): Move[] {
     }
   });
 }
+
+/**
+ * Khuôn của một nước điện thoại gửi thẳng lên (`lam`). Luật nhận mọi thứ TypeScript cho qua nhưng không tự kiểm kiểu: ô số
+ * 100 triệu làm luật dựng danh sách dài chừng đó (máy chủ cạn bộ nhớ), chữ thiếu thì ném lỗi. `?`: được để trống hoặc null.
+ */
+const SHAPES: Record<string, string> = {
+  end: "", pass: "", draw: "", ward: "", lash: "", ok: "", pull: "",
+  summon: "so o", hide: "so o", vow: "so o chu", ra: "so o chu", fuse: "so chu o", fuseSet: "so chu o", fuseField: "chu o", sangan: "chu so o",
+  spell: "so chu? chu?", swap: "so chu? chu", dig: "so chu", dispatch: "chu chu?", rite: "chu chu", chaos: "o", gaia: "chu", feed: "so",
+  early: "chu o chu?", skill: "chu chu? so co? chu?", declare: "chu chu? so", stance: "chu", face: "chu", hit: "chu chu", block: "chu co",
+  cover: "chu chu", wall: "chu", guard: "chu", stand: "chu", spirit: "chu chu", uncap: "chu hang", field: "so", fog: "so?", magnet: "chu? hang?",
+  upkeep: "co", setCover: "chu co", boost: "chu",
+};
+const FITS: Record<string, (value: unknown) => boolean> = {
+  so: (value) => Number.isInteger(value) && (value as number) >= 0 && (value as number) < 100,
+  o: (value) => Number.isInteger(value) && (value as number) >= 0 && (value as number) < 6,
+  chu: (value) => typeof value === "string" && value.length <= 400,
+  co: (value) => typeof value === "boolean",
+  hang: (value) => value === "front" || value === "back",
+};
+export function wellFormed(raw: unknown): raw is Move {
+  if (!Array.isArray(raw) || typeof raw[0] !== "string" || !Object.hasOwn(SHAPES, raw[0])) return false;
+  const shape = SHAPES[raw[0]]!.split(" ").filter(Boolean);
+  return raw.length <= shape.length + 1 && shape.every((kind, at) => (kind.endsWith("?") && raw[at + 1] == null) || FITS[kind.replace("?", "")]!(raw[at + 1]));
+}

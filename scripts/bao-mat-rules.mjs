@@ -110,6 +110,7 @@ await test("gói web lạ: khoá không phải clash-*, giá trị không phải
   const { data } = await readState(sql, u.name);
   assert.deepEqual(Object.keys(data).sort(), ["clash-mail", "clash-match-history", "clash-stars", "clash-starter-v1"]);
   for (const push of [{}, { rev: "1" }, { rev: NaN, set: null }, { rev: rev + 1, set: [], del: {} }]) await pushState(sql, u.name, push);
+  for (const id of ["constructor.a", "__proto__.a", "toString.a"]) assert.equal((await pushState(sql, u.name, { rev: -1, set: {}, del: [], id })).last, null, id);
   assert.equal((await call("tk/ho-so", { phien: u.token })).body.ho_so.sao, 5);
 });
 

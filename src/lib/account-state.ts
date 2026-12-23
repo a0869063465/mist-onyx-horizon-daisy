@@ -69,7 +69,7 @@ export type { Push, Pushed };
 /** Máy web gửi phần đã đổi. Máy đang cũ hơn kho thì không ghi, gửi lại cả kho để máy gộp. */
 export async function pushState(sql: Sql, name: string, push: Push): Promise<Pushed> {
   const [, device] = PUSH_ID.exec(typeof push.id === "string" ? push.id : "") ?? [];
-  const behind = (state: State): Pushed => ({ ok: false, rev: state.rev, data: state.data, last: (device && state.sent[device]) || null });
+  const behind = (state: State): Pushed => ({ ok: false, rev: state.rev, data: state.data, last: (device && Object.hasOwn(state.sent, device) && state.sent[device]) || null });
   const now = await readState(sql, name);
   if (push.rev !== now.rev) return behind(now);
   const set = parse(JSON.stringify(push.set ?? {}));

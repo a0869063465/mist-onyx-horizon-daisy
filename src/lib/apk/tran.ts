@@ -8,7 +8,7 @@ import { brainStep } from "@/lib/brain";
 import { copyCap, deckLegal, DEFAULT_DECK, monsterCard, spellCard } from "@/lib/catalog";
 import { pickMachine } from "@/lib/machines";
 import type { OpeningDecks } from "@/lib/match-history";
-import { apply, changed, legalMoves, opensBoard, ownerOf, type Duel, type Move } from "./nuoc-di.ts";
+import { apply, changed, legalMoves, opensBoard, ownerOf, wellFormed, type Duel, type Move } from "./nuoc-di.ts";
 import { forced, isMine, peekBoard } from "./bang.ts";
 import { chuoi, newKeep, remember, type Keep } from "./chuoi.ts";
 import type { Bang, Builder, Rows, Tra } from "./khung.ts";
@@ -253,8 +253,6 @@ function settle(match: Match, tra: Tra, opening: { mo?: Mo; step?: Step } = {}):
 
 const strings = (raw: unknown) => (Array.isArray(raw) ? raw.filter((one): one is string => typeof one === "string") : []);
 const rows = (raw: unknown) => Object.fromEntries(Object.entries((raw ?? {}) as Record<string, unknown>).filter(([, row]) => row === "front" || row === "back")) as Rows;
-/** Nước `lam` không nhận: trả lời thay, máy nghĩ hộ. */
-const NOT_ACTS = new Set(["answer", "keep", "old", "ask"]);
 const optional = <T>(raw: unknown, to: (value: unknown) => T) => (raw === undefined || raw === null ? undefined : to(raw));
 
 /** Bộ bài hai bên lúc mở trận, cho lịch sử. */
@@ -297,12 +295,14 @@ function command(match: Match, verb: string, body: Record<string, unknown>): Don
     return play(match, move) ?? { status: 200, body: run(match, apply(match.state, move)) };
   }
   if (verb === "lam") {
-    const act = body.act as Move;
+    const act = body.act;
     const mine = !match.state.opener && isMine(match.state);
-    if (!mine || !Array.isArray(act) || NOT_ACTS.has(String(act[0])) || lockedBy(match.state)) return stale(400);
+    if (!mine || !wellFormed(act) || lockedBy(match.state)) return stale(400);
     return play(match, act) ?? settle(match, { moi: apply(match.state, act) });
   }
   if (verb === "mo") {
+    // Ô ngoài sân làm luật dựng danh sách dài tới số ô đó.
+    if (body.o != null && !(Number.isInteger(body.o) && Number(body.o) >= 0 && Number(body.o) < 6)) return stale(400);
     const ask: Mo = {
       loai: String(body.loai),
       i: optional(body.i, Number),
