@@ -9,7 +9,7 @@
  */
 import * as D from "@/lib/duel";
 import type { Duel, FieldMon, Side } from "@/lib/duel";
-import { runAct, type Act } from "@/lib/brain";
+import { apply, type Move as Act } from "./nuoc-di.ts";
 import { monsterCard, spellCard, spellSrc, isStill, MONSTERS, SPELLS, type MonsterCard } from "@/lib/catalog";
 import { stepChain, type ChainOrb, type FlowEnd, type FlowLink, type FlowTone } from "@/lib/reaction-chain";
 import { reachOf } from "@/lib/preview";
@@ -934,7 +934,7 @@ function harpyAlert(duel: Duel, mon: FieldMon): boolean {
 
 function ok(duel: Duel, act: Act): boolean {
   try {
-    return changed(duel, runAct(duel, act));
+    return changed(duel, apply(duel, act));
   } catch {
     return false;
   }
@@ -1024,6 +1024,10 @@ function answerState(duel: Duel) {
         else add("z", "lash", chipLabel(card.id, "lash"), ["lash"]);
       }
       if (blockFit(mon)) rows.push({ key: "block", label: "Chặn", icon: "round-shield", kind: "risk" });
+      if ((mon.cardId === "hiep-si-ho-ve" && D.canDispatch(duel, uid)) || (mon.cardId === D.ACE_KNIGHT && D.canAceDispatch(duel, uid))) {
+        alert = true;
+        add("z", "dispatch", "Điều động", ["dispatch", uid, null]);
+      }
       if (D.canWall(duel, uid) && !mon.dim) {
         alert = alert || mon.cardId === "linh-chien-da-khong-lo";
         add("z", "wall", chipLabel(mon.cardId, "wall"), ["wall", uid]);
@@ -1033,6 +1037,8 @@ function answerState(duel: Duel) {
         add("z", "stand", chipLabel(mon.cardId, "stand"), ["stand", uid]);
       }
       if (D.canGuardCover(duel, uid)) add("z", "cover", card.id === "hiep-si-huyen-bi" ? "Phòng ngự" : "Kiếm phòng ngự", ["guard", uid]);
+      if (!mon.dim && card.id === "kizuran" && mon.stun === 0 && (mon.chain ?? 0) === 0 && (mon.cover || you.field.some((unit) => unit && unit.cardId === "kazura" && unit.hp > 0)))
+        add("z", "cover", mon.cover ? "Ngừng đỡ" : chipLabel(card.id, "cover"), ["setCover", uid, !mon.cover]);
       if (!mon.dim && card.id === "thien-than-be-nho") {
         const aims = D.spiritTargets(duel, uid).map((aim) => ({ uid: aim, act: ["spirit", uid, aim] as Act })).filter((row) => ok(duel, row.act));
         if (aims.length) {
@@ -1042,8 +1048,8 @@ function answerState(duel: Duel) {
         }
       }
       if (gnawReady(duel, mon, viewer) && !(pending?.kind === "beam" && pending.target && pending.target !== uid)) {
-        // Khi đòn là đòn đánh vào người, nút này là chặn kèm kỹ năng; trường hợp khác (boostGnawOnChain) máy chủ chưa nhận.
-        if (pending?.kind === "face") add("z", "guard", chipLabel(card.id, "guard"), ["block", uid, true]);
+        // Khi đòn là đòn đánh vào người, nút này là chặn kèm kỹ năng; trường hợp khác là cường hoá ngay trong hàng chờ.
+        add("z", "guard", chipLabel(card.id, "guard"), pending?.kind === "face" ? ["block", uid, true] : ["boost", uid]);
       }
     }
     units[uid] = { rows, riposte, free: Boolean(riposte && duel.counterAsk?.free), alert };

@@ -4,16 +4,23 @@
  */
 import * as D from "@/lib/duel";
 import { runAct, type Act } from "@/lib/brain";
-import { monsterCard, spellCard } from "@/lib/catalog";
-import { fieldBindsFor } from "@/lib/field-chips";
+import { findFusion, findKnightFusion } from "@/lib/fusion";
+import * as P from "web:play";
+import { blockMoves, skillMoves, spellMoves, took } from "./tuy.ts";
 
 export type Duel = D.Duel;
 /** Việc riêng của người chơi mà `Act` của máy không có. */
-export type Move = Act | ["ok"] | ["keep"] | ["swapOpen", number[], number[]] | ["hide", number, number] | ["pull"] | ["answer", string, ...unknown[]];
+export type Move = Act | ["ok"] | ["keep"] | ["swapOpen", number[], number[]] | ["hide", number, number] | ["pull"] | ["answer", string, ...unknown[]]
+  /** Kizuran đỡ hộ / ngừng đỡ hộ Kazura. */
+  | ["setCover", string, boolean]
+  /** Chiến sĩ gặm nhắm cường hoá khi đòn không vào người chơi. */
+  | ["boost", string]
+  /** Điều động: `null` thì máy chủ hỏi đổi với quái nào. */
+  | ["dispatch", string, null];
 
 export const ME = 0;
 
-const QUIET = new Set(["log", "live", "events", "stepNo", "fx", "tone", "glimpse", "seq"]);
+const QUIET = new Set(["dodge", "nightSeen", "log", "live", "events", "stepNo", "fx", "tone", "glimpse", "seq"]);
 /** Trường chỉ còn đến việc kế tiếp: một lời từ chối (`note`) cũng xoá chúng, nên việc bị xoá không tính là trận đổi. */
 const FADES = ["skill", "starPing", "mends", "rites", "trap"] as const;
 type Bag = Record<string, unknown>;
@@ -189,6 +196,16 @@ export function apply(state: Duel, move: Move): Duel {
       return D.chaosSummon(state, ME, move[1]);
     case "early":
       return D.chaosEarly(state, ME, move[1], move[2], move[3]);
+    // `runAct` của máy tự chọn quái cho Úp mũ; người chơi thì phải được hỏi.
+    case "spell":
+      return D.castSpell(state, move[1], move[2], false, move[3] ?? null);
+    case "dispatch":
+      if (move[2] !== null) return runAct(state, move as Act);
+      return D.canAceDispatch(state, move[1]) ? D.aceDispatch(state, move[1]) : D.dispatchKnight(state, move[1]);
+    case "setCover":
+      return D.setCover(state, move[1], move[2]);
+    case "boost":
+      return D.boostGnawOnChain(state, move[1]);
     default:
       return runAct(state, move);
   }
@@ -203,14 +220,10 @@ function candidates(state: Duel): Move[] {
   const me = state.players[ME];
   const list = answers(state);
   const own = me.field.filter((mon) => mon && mon.hp > 0) as D.FieldMon[];
-  const foes = state.players[1].field.filter((mon) => mon && mon.hp > 0) as D.FieldMon[];
-  const uids = [...own, ...foes].map((mon) => mon.uid);
-  const spells = () => {
-    me.hand.forEach((id, index) => {
-      if (!spellCard(id)) return;
-      for (const target of [null, ...uids]) list.push(["spell", index, target]);
-    });
-  };
+  const spells = () => me.hand.forEach((_, index) => list.push(...spellMoves(state, index)));
+  const kizuran = own
+    .filter((mon) => mon.cardId === "kizuran" && !mon.dim && mon.stun === 0 && !mon.chain && (mon.cover || own.some((unit) => unit.cardId === "kazura")))
+    .map((mon): Move => ["setCover", mon.uid, !mon.cover]);
 
   if (state.hold?.stage) {
     if (state.turn === ME) list.push(["ok"]);
@@ -220,8 +233,13 @@ function candidates(state: Duel): Move[] {
     if (state.hold?.priority !== ME) return list;
     list.push(["pass"], ["ward"], ["lash"]);
     for (const mon of own) {
-      list.push(["block", mon.uid, false], ["block", mon.uid, true], ["guard", mon.uid], ["stand", mon.uid], ["wall", mon.uid]);
+      list.push(...blockMoves(state, mon.uid), ["guard", mon.uid], ["stand", mon.uid], ["wall", mon.uid]);
+      if (mon.cardId === "thien-than-be-nho" && !mon.dim) for (const uid of D.spiritTargets(state, mon.uid)) list.push(["spirit", mon.uid, uid]);
+      const shot = state.pending;
+      if (P.gnawReady(state, mon, ME) && shot?.kind !== "face" && !(shot?.kind === "beam" && shot.target && shot.target !== mon.uid)) list.push(["boost", mon.uid]);
+      if (D.canDispatch(state, mon.uid) || D.canAceDispatch(state, mon.uid)) list.push(["dispatch", mon.uid, null]);
     }
+    list.push(...kizuran);
     spells();
     return list;
   }
@@ -243,7 +261,7 @@ function candidates(state: Duel): Move[] {
     } else if (D.vowCap(held.id, held.saved?.level ?? 1) > 0) {
       for (const uid of offers) list.push(["vow", index, slotFor([uid]) as 0 | 1 | 2, uid]);
     }
-    for (const mon of own) list.push(["fuse", index, mon.uid, me.field.findIndex((unit) => unit?.uid === mon.uid) as 0 | 1 | 2]);
+    for (const mon of own) if (findFusion(held.id, mon.cardId) ?? findKnightFusion(held.id, mon.cardId, own.map((unit) => unit.cardId))) list.push(["fuse", index, mon.uid, me.field.findIndex((unit) => unit?.uid === mon.uid) as 0 | 1 | 2]);
     for (const way of D.setFusionsFor(state, ME, index)) {
       const at = way.mats.flatMap((mat) => (mat.from === "field" ? [me.field.findIndex((unit) => unit?.uid === mat.uid)] : []));
       list.push(["fuseSet", index, way.result, (at.find((n) => n >= 0) ?? free) as D.Slot]);
@@ -253,34 +271,20 @@ function candidates(state: Duel): Move[] {
     for (const way of D.fieldFusionsFor(state, ME, mon.uid)) {
       list.push(["fuseField", way.uids.join(","), me.field.findIndex((unit) => unit?.uid === mon.uid) as D.Slot]);
     }
-    list.push(["face", mon.uid], ["stance", mon.uid]);
-    for (const foe of foes) list.push(["hit", mon.uid, foe.uid]);
     for (const { index, slots } of D.sanganSummons(state, mon.uid)) for (const slot of slots) list.push(["sangan", mon.uid, index, slot]);
-    // Nút kỹ năng đúng như trên sân của bản web (field-chips).
-    const card = monsterCard(mon.cardId);
-    if (!card) continue;
-    fieldBindsFor(card.id, {
-      cardId: card.id,
-      orb: me.orb,
-      level: mon.level ?? 1,
-      hp: mon.hp,
-      stored: mon.stored ?? 0,
-      skillText: card.skill ?? "",
-      afford: (cost) => me.orb >= cost,
-      aim: (index) => {
-        for (const uid of uids) list.push(["skill", mon.uid, uid, index, false, null]);
-      },
-      cast: (index) => list.push(["skill", mon.uid, null, index, false, null]),
-      declare: (index) => {
-        for (const uid of [null, ...uids]) list.push(["declare", mon.uid, uid, index]);
-      },
-      spent: [...(mon.shed ?? []), ...(mon.mult ? ["mult"] : []), ...(mon.coatOn ? ["coat"] : [])],
-      room: me.field.filter((unit) => !unit).length,
-    }).forEach((chip) => chip.go());
+    list.push(...skillMoves(state, mon.uid));
   }
   spells();
   return list;
 }
+
+const FROM_HAND = new Set<string>(["summon", "hide", "vow", "ra", "fuse", "fuseSet"]);
+
+/**
+ * ["spell", i, null] = "dùng lá phép i": chạy đúng như bấm lá đó trên web, tức có thể mở bảng hỏi tiếp thay vì dùng ngay
+ * (`tran.ts` lo phần đó). `spellMoves` chỉ sinh nó khi lá dùng được, nên không thử lại.
+ */
+export const opensBoard = (move: Move) => move[0] === "spell" && move[2] === null && move[3] == null;
 
 export function legalMoves(state: Duel): Move[] {
   if (state.winner !== null) return [];
@@ -290,7 +294,11 @@ export function legalMoves(state: Duel): Move[] {
     if (seen.has(key)) return false;
     seen.add(key);
     try {
-      return changed(state, apply(state, move));
+      if (opensBoard(move)) return true;
+      const next = apply(state, move);
+      // Lá quái phải rời tay: một lời từ chối cũng có thể làm trận đổi (hiệu ứng tự chạy kèm theo).
+      if (FROM_HAND.has(move[0]) && !took(state, next)) return false;
+      return changed(state, next);
     } catch {
       return false;
     }

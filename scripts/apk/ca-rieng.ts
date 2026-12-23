@@ -1,0 +1,97 @@
+// Ca riêng của cửa APK, qua đúng lệnh máy chủ (`handle`, trận cất rồi đọc lại). Do `scripts/apk-tung-la-rules.mjs` gọi.
+import assert from "node:assert/strict";
+import * as D from "../../src/lib/duel";
+import { freeze, handle, movesOf, newMatch, reply, thaw, type Match } from "../../src/lib/apk/tran";
+import { board, FOES, scenes, TEAMS } from "./tung-la";
+
+function at(s: D.Duel): Match {
+  const { match } = newMatch("ca-rieng");
+  match.state = s;
+  match.moves = movesOf(s);
+  return thaw(freeze(match));
+}
+const send = (match: Match, verb: string, more: object) => handle(match, verb, { buoc: match.buoc, ...more }) as { status: number; body: any };
+const move = (match: Match, act: unknown[]) => {
+  const ma = match.moves.findIndex((one) => JSON.stringify(one) === JSON.stringify(act));
+  assert.ok(ma >= 0, `không có nước ${JSON.stringify(act)}`);
+  return send(match, "nuoc", { ma });
+};
+const own = (match: Match, uid: string) => match.state.players[0].field.find((unit) => unit?.uid === uid);
+
+const CASES: Record<string, () => void> = {
+  "máy kẹt ở bảng Hoán đổi: không lặp, gói nhỏ"() {
+    // `swap` của đối thủ còn treo: trước đây máy bỏ lượt mãi, 200 trạng thái mỗi lệnh.
+    for (const locked of ["f0", "f3"]) {
+      const s = board({ mine: TEAMS.thuong, foe: FOES, extra: { swap: { first: null, side: 1, locked } } });
+      const { status, body } = move(at(s), ["face", "a0"]);
+      assert.equal(status, 200);
+      assert.ok(body.dienBien.length < 60, `${body.dienBien.length} trạng thái`);
+      const size = JSON.stringify(body).length;
+      assert.ok(size < 1_500_000, `${size} chữ`);
+    }
+  },
+  "phép thiếu mục tiêu qua nuoc và lam: mở bảng, bước không tăng, đọc lại còn nguyên"() {
+    const s = board({ mine: TEAMS.thuong, foe: FOES, hand: ["khong-lo-mot-mat"], spells: ["thay-doi-trai-tim"] });
+    for (const verb of ["nuoc", "lam"]) {
+      const match = at(s);
+      const from = match.buoc;
+      const { status, body } = verb === "nuoc" ? move(match, ["spell", 0, null]) : send(match, "lam", { act: ["spell", 0, null] });
+      assert.equal(status, 200);
+      assert.equal(body.buoc, from);
+      assert.equal(body.hoi?.kieu, "chi-san");
+      const again = reply(thaw(freeze(match))) as any;
+      assert.deepEqual(again.hoi, body.hoi);
+      const first = send(match, "tra-loi", { hoi: body.hoi.id, chon: [body.hoi.uids[0]] });
+      const last = send(match, "tra-loi", { hoi: first.body.hoi.id, chon: [first.body.hoi.uids[0]] });
+      assert.equal(last.status, 200);
+      assert.equal(last.body.buoc, from + 1);
+    }
+  },
+  "nút hàng chờ gửi lam: Điều động, Kizuran đỡ, Gặm nhắm cường hoá"() {
+    const seen = new Set<string>();
+    for (const id of ["hiep-si-cua-vua", "hiep-si-ho-ve", "hiep-si-at-chu-bai", "kizuran", "kazura", "chien-si-gam-nham"]) {
+      for (const { s } of scenes(id)) {
+        if (s.step !== "respond") continue;
+        for (const act of movesOf(s)) {
+          if (!["dispatch", "setCover", "boost"].includes(act[0]) || seen.has(act[0])) continue;
+          const match = at(s);
+          const from = match.buoc;
+          const rows = (reply(match) as any).hienTai.chuoi.units[String(act[1])].rows;
+          assert.ok(rows.some((row: any) => JSON.stringify(row.act) === JSON.stringify(act)), `nút không có ${JSON.stringify(act)}`);
+          const { status, body } = send(match, "lam", { act });
+          assert.equal(status, 200, body.nhac);
+          assert.equal(body.buoc, from + 1);
+          seen.add(act[0]);
+        }
+      }
+    }
+    assert.deepEqual([...seen].sort(), ["boost", "dispatch", "setCover"]);
+  },
+  "đang bị hỏi thì không làm việc khác được"() {
+    const s = D.summon(board({ mine: [], foe: FOES, hand: ["my-dieu-nhan"] }), 0, 0);
+    const match = at(s);
+    assert.ok((reply(match) as any).hoi?.cuaMinh, "không có bảng");
+    assert.equal(send(match, "lam", { act: ["end"] }).status, 400);
+    assert.ok(match.moves.every((one) => !["end", "hit", "face", "spell"].includes(one[0])));
+  },
+  "sổ tạm của trận này không lẫn sang trận khác"() {
+    const s = board({ mine: TEAMS.thuong, foe: FOES });
+    const other = at(board({ mine: TEAMS.harpie, foe: FOES }));
+    const match = at(s);
+    const before = JSON.stringify(reply(match));
+    move(other, ["face", "a0"]);
+    assert.equal(JSON.stringify(reply(match)), before);
+    assert.ok(own(match, "a0"));
+  },
+};
+
+export function runCases(): string[] {
+  return Object.entries(CASES).flatMap(([name, run]) => {
+    try {
+      run();
+      return [];
+    } catch (error) {
+      return [`${name}: ${(error as Error).message}`];
+    }
+  });
+}
