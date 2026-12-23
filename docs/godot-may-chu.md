@@ -41,7 +41,7 @@ Rủi ro thêm:
 
 - Web đổi tên hàm trong `play.tsx` mà cửa APK mượn: web vẫn build, cửa APK lỗi 500; build in dòng "CỬA APK HỎNG". Đổi chữ ký hay cách dùng thì tsc không bắt được: đổi `play.tsx` xong chạy bài thử trên.
 - Chỗ đứng và đường chảy của hàng chờ (`chuoi.ts`) và các bảng (`bang.ts`, `tuy.ts`) là bản chép tay từ `play.tsx`: web đổi màn trận thì APK không tự theo.
-- `lam` chạy bất kỳ việc nào `duel.ts` nhận (theo hợp đồng); gửi bậy chỉ hỏng trận của chính người gửi.
+- `lam` chạy mọi việc đúng khuôn mà `duel.ts` nhận (theo hợp đồng); gửi bậy chỉ hỏng trận của chính người gửi.
 - Gói trận to hơn trước (thêm hàng chờ); chọn lá gọi `thu` mỗi lần bấm, tốn thêm lượt gọi Vercel và đọc kho.
 - Những chỗ phiên C ghi còn thiếu hoặc khác web vẫn còn (xem `ban-giao/C.md`).
 
@@ -86,9 +86,40 @@ Phát hiện ở luật và web, KHÔNG sửa (chờ chủ game hoặc phiên kh
 - `duel.ts` `traced` gọi `buildLook` sau mỗi nước của người chơi: web tốn phần lớn thời gian mỗi nước ở đây.
 - `card-edits.ts` `withoutSpeedWords` dựng lại biểu thức tìm chữ mỗi lần đọc một lá quái: khoảng 1/5 thời gian chạy luật. Nhớ sẵn là web và cửa APK đều nhanh hơn.
 
+## Gộp với tài khoản chung và soát lại (nhánh `claude/godot-may-chu-7`, CHƯA lên bản người chơi)
+
+`may-chu-7` = `may-chu-4` (tài khoản, đồng bộ) + `may-chu-5` (thử từng lá). Xung đột duy nhất ở `src/lib/apk/tran.ts`: giữ cả hai, tức trận có
+sổ tạm riêng (`soTam`) và có tài khoản, giờ mở, máy đấu, bộ bài để ghi lịch sử. `migrations/` không trùng số (0009 trận, 0010 tài khoản).
+
+Lỗi tìm được và đã sửa:
+
+- **`lam` với số ô rất lớn (ví dụ `["summon", 0, 100000000]`) làm luật dựng danh sách dài chừng đó, máy chủ cạn bộ nhớ, ảnh hưởng mọi người đang gọi.**
+  Nay `lam` chỉ nhận nước đúng khuôn (`wellFormed`, `nuoc-di.ts`), `mo` chỉ nhận `o` từ 0 đến 5; sai thì 400. Nước máy chủ đã gửi ra đều lọt.
+- `lam` sai kiểu (thiếu chữ, lệnh lạ) trước đây 500, nay 400.
+- Mã máy đồng bộ `constructor` tra trúng hàm chung của JavaScript (chỉ hỏng câu trả lời của chính người gửi).
+
+Bài mới: `scripts/apk-gui-bay-rules.mjs` (lệnh hỏng trên nhiều thế trận), `scripts/apk-chung-rules.mjs` (hai người chơi xen kẽ, mỗi lệnh gửi hai lần
+cùng lúc; phiên sai; dữ liệu tài khoản hỏng).
+
+@@KET@@
+
+**`gop-cho-main` đang hỏng cửa APK (đã chạy thử `apk-tran-rules` trên nhánh đó: lỗi 500), có từ trước, web không bị.** Nhánh đó thay các hàm glow của `play.tsx`
+bằng `src/lib/glow.ts` với tên khác, mà cửa APK còn mượn 6 hàm cũ: `answerUsable`, `slowUsable`, `harpyAlert`, `monsterAlert`, `gnawReady`, `fieldFuseDone`.
+Build vẫn chạy, chỉ in dòng "CỬA APK HỎNG". `main` chưa bị. Gộp `may-chu-7` vào đó thì phải cho cửa APK dùng hàm mới rồi chạy lại các bài `apk-*` trước khi áp `main`.
+Ngoài ra chỉ vướng `TIEP-TUC.md` và `updates.ts` (thử gộp trên giấy, chưa gộp).
+
+Ghi lại, CHỜ chủ game quyết (chưa sửa):
+
+- Gói trận gửi cả `roster` (danh sách quái trong bộ bài của máy) và chỉ số của quái ẩn mình: màn hình không hiện, nhưng ai sửa APK thì đọc được. Che đi có thể
+  đụng mã Godot đang đọc các trường đó, nên cần phiên APK kiểm trước.
+- Trận APK không kiểm người chơi có sở hữu lá trong `boBai`. Hiện trận không thưởng gì nên chưa hại.
+- Web gửi bao nhiêu sao, lá thì kho tin bấy nhiêu (luật thưởng, mua chạy trên máy người chơi). Muốn chống gian lận phải chuyển việc mua và thưởng lên máy chủ.
+- Mỗi tài khoản chiếm tối đa khoảng 5 MB trong kho (bản đang dùng + `backup`), đăng ký chỉ giới hạn 10 lần / 10 phút mỗi địa chỉ: người phá có thể làm đầy kho.
+- `vite.config.ts` gọi `/tmp/alias-register.mjs`, tệp này không có trong repo: mỗi lần build in "stamp-cards failed" và đồng hồ lá không được đóng dấu (có từ trước, web cũng vậy).
+
 ## Việc cần làm để lên mạng (chủ game duyệt)
 
-1. Gộp `claude/godot-may-chu-5` (đã gồm `claude/godot-may-chu-3`) vào `gop-cho-main`, rồi áp `main` như thường. Lúc deploy, bảng mới tự được tạo (`db:migrate`); không đụng bảng nào đang có.
+1. Gộp `claude/godot-may-chu-7` (đã gồm `may-chu-3`, `4`, `5`; xem lưu ý 6 hàm glow ở mục trên) vào `gop-cho-main`, rồi áp `main` như thường. Lúc deploy, bảng mới tự được tạo (`db:migrate`); không đụng bảng nào đang có.
 2. Ở repo Godot, `project.godot` mục `[clash] may_chu` đổi thành `https://<địa chỉ web>/api/apk`, rồi xuất APK lại (cần quyền Internet trong bản xuất Android). Mã `tran/` không phải sửa.
 3. Mở một trận trên điện thoại, đi vài nước.
 

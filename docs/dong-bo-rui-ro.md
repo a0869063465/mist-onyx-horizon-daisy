@@ -85,3 +85,7 @@ Soát chéo phần tài khoản của APK: `docs/soat-apk-tai-khoan.md`.
 
 ## Khi đưa lên `main`
 Vercel tự chạy `migrations/0010_account_state.sql` (thêm bảng mới, không sửa bảng cũ). Nên sao lưu kho trước.
+
+## Soát lần ba (nhánh `claude/godot-may-chu-7`, đã gộp phần trận APK)
+Không thấy thêm đường mất dữ liệu. Lỗi bảo mật tìm được ở cửa trận APK (đã sửa), bài thử mới và các điểm chờ quyết: `docs/godot-may-chu.md`, mục "Gộp với tài khoản chung và soát lại".
+Khi lên `main` dùng nhánh `may-chu-7`, không dùng `may-chu-4`.
