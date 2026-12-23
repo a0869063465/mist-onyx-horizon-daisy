@@ -48,6 +48,8 @@ async function run(): Promise<boolean> {
   const account = savedAccount();
   if (!account) return true;
   const meta = loadMeta(account.username);
+  // Máy đăng nhập sẵn từ trước khi có đồng bộ (chưa có sổ): dữ liệu đang chơi trên máy là bản đúng, gói cũ trên tài khoản không được đè.
+  const first = meta.rev === 0 && Object.keys(meta.base).length === 0;
   for (let turn = 0; turn < 3; turn += 1) {
     const { now, set, del } = changes(meta);
     const res = await syncAccount({ data: { token: account.token, rev: meta.rev, set, del } });
@@ -64,6 +66,7 @@ async function run(): Promise<boolean> {
     for (const key of new Set([...Object.keys(res.data), ...Object.keys(meta.base)])) {
       const theirs = res.data[key];
       if (LOCAL.has(key) || (theirs === undefined ? undefined : hashOf(theirs)) === meta.base[key]) continue;
+      if (first && now[key] !== undefined && key !== HISTORY_KEY) continue;
       const next = key === HISTORY_KEY ? mergeHistory(now[key], theirs) : theirs;
       if (next === undefined) localStorage.removeItem(key);
       else localStorage.setItem(key, next);
