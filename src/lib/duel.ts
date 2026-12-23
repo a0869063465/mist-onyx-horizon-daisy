@@ -1455,6 +1455,43 @@ function lookProbe(state: Duel, run: (copy: Duel) => Duel): { copy: Duel; next: 
   }
 }
 
+/** Bản nhẹ cho glow (không nhật ký), dùng lại cho mọi lần thử trên cùng một trận. */
+const ruleBases = new WeakMap<Duel, Duel>();
+
+/**
+ * Chạy thử MỘT hành động thật để hỏi luật có nhận không (glow và nút báo, `glow.ts`, chủ game 23/12). Trả trận gốc đã bỏ nhật ký và
+ * trận sau khi thử; null nếu lỗi. Luật không sửa trận cũ nên không chép sâu như `lookProbe` (glow hỏi vài trăm lần mỗi lần trận đổi);
+ * may rủi dùng mầm cố định, sổ né và sổ chờ của trận thật được cất rồi trả lại.
+ */
+export function ruleProbe(state: Duel, run: (from: Duel) => Duel): { from: Duel; next: Duel } | null {
+  const from = ruleBases.get(state) ?? { ...state, events: [], log: [] };
+  ruleBases.set(state, from);
+  const saved = wardLines.splice(0, wardLines.length);
+  const swords = swordDue.splice(0);
+  const charm = charmDamage;
+  const hex = skillHex;
+  const was = listingChoices;
+  // Góp thủ dự trữ (`spendPartners`) trừ thẳng trên quái đang đứng: thử xong thì trả lại số cũ.
+  const stores = state.players.flatMap((player) => player.field.flatMap((mon) => (mon ? [[mon, mon.stored] as const] : [])));
+  listingChoices = true;
+  try {
+    return { from, next: withLuck(null, () => withSeed(1, () => quietBooks(() => run(from)))).value };
+  } catch {
+    return null;
+  } finally {
+    listingChoices = was;
+    for (const [mon, stored] of stores) {
+      if (mon.stored === stored) continue;
+      if (stored === undefined) delete mon.stored;
+      else mon.stored = stored;
+    }
+    wardLines.splice(0, wardLines.length, ...saved);
+    swordDue = swords;
+    charmDamage = charm;
+    skillHex = hex;
+  }
+}
+
 function lookMon(mon: FieldMon | null): { cardId: string; uid: string; atk: number; def: number; mdef: number; hp: number; dim: boolean; stun: number; stars: number } | null {
   if (!mon) return null;
   return {
@@ -6956,7 +6993,7 @@ function fieldFuseMats(player: Player): FieldMon[] {
 }
 
 /** Quái ra từ đúng bộ nguyên liệu `ids` (thứ tự bất kỳ), hoặc null. Gồm công thức 2 lá, ba hiệp sĩ và dung hợp lá giống nhau. */
-function fieldRecipe(ids: string[]): string | null {
+export function fieldRecipe(ids: string[]): string | null {
   if (ids.length === 2) {
     const pair = findFusion(ids[0], ids[1]);
     if (pair) return pair.result;
@@ -7087,11 +7124,13 @@ function fuseFieldCore(state: Duel, uids: string[], slot: Slot): Duel {
 /**
  * Lá quái / dung hợp vừa thử có ĐƯỢC luật nhận không. Giao diện dùng hàm này thay cho đếm lá trên tay: Cổng dung hợp rút ngay 1 lá
  * quái lên tay trong cùng việc thì số lá trên tay không giảm, và Chị em Harpie ra sân mang id 3 lá con nên không so theo id lá ra.
+ * Long thần hoàn trên tay tự đổi thành Transform (`dragonHeld`) không phải là đánh ra.
  */
 export function playTook(before: Duel, next: Duel, side: Side): boolean {
   const was = before.players[side];
   const now = next.players[side];
-  if (now.reserve.length < was.reserve.length || now.summons > was.summons || (now.aside ?? 0) > (was.aside ?? 0)) return true;
+  const held = (player: Player) => player.reserve.length + (player.dragonHeld?.length ?? 0);
+  if (held(now) < held(was) || now.summons > was.summons || (now.aside ?? 0) > (was.aside ?? 0)) return true;
   return now.field.some((mon) => mon && !was.field.some((unit) => unit?.uid === mon.uid));
 }
 
@@ -12898,7 +12937,8 @@ function castSpellRun(state: Duel, handIndex: number, targetUid: string | null =
   const snap = !replay && state.step === "respond" && cardId && EATABLE.has(cardId) ? payHand(state, side, handIndex) : null;
   const next = castSpellCore(state, handIndex, targetUid, replay, sourceUid);
   if (replay || next === state) return next;
-  const held = next.pending?.kind === "spell" && next.pending.cardId === cardId;
+  // Phải là hàng chờ MỚI: đối thủ đang chờ đúng lá cùng tên (Song sát) mà lá này bị từ chối thì không tính là đã dùng.
+  const held = next.pending !== state.pending && next.pending?.kind === "spell" && next.pending.cardId === cardId;
   const removed = cardId !== null && handCopies(state.players[side].hand, cardId) > handCopies(next.players[side].hand, cardId);
   // Suối nguồn sinh mệnh có thể rút lại đúng bản cùng id: thấy tay/bộ bài đổi là đã dùng.
   const sprung = (cardId === SPRING || cardId === SPRING_WORN) && next.players[side] !== state.players[side];
@@ -23615,7 +23655,7 @@ export function isWileCard(id: string | null | undefined): boolean {
   return Boolean(id && (WILE_IDS.has(id) || FREE_WILE_IDS.has(id)));
 }
 /** Loại lá: armor (Giáp và Vuốt), gust (Thổi bay), charm (Mê hoặc), lash (Roi điện). */
-function wileKind(id: string | null | undefined): (typeof WILE_KEYS)[number] | null {
+export function wileKind(id: string | null | undefined): (typeof WILE_KEYS)[number] | null {
   if (!id) return null;
   return WILE_KEYS.find((key) => WILE_CARDS[key] === id || FREE_WILE_CARDS[key] === id) ?? null;
 }
