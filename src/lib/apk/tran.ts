@@ -92,6 +92,13 @@ function auto(match: Match, s: Duel): Duel {
     else if (answers) next = D.passResponse(s);
   }
   if (next === s) return s;
+  // Chỉ thêm được một dòng nhắc (vd "Hãy chọn 1 quái để hoán đổi", mỗi lần một số thứ tự nên phép so `live` của web không
+  // nhận ra): lặp nữa cũng vậy. Gỡ câu hỏi mắc kẹt rồi bỏ qua / hết lượt; vẫn không nhúc nhích thì dừng, không chạy tới trần.
+  if (!changed(s, next)) {
+    const free = s.swap ? { ...s, swap: null } : s;
+    const out = free.step === "respond" ? D.passResponse(free) : D.endTurn(free.step === "main" ? free : { ...free, step: "main" });
+    return changed(s, out) ? out : s;
+  }
   if (next.live === s.live && next.step === s.step && next.turn === s.turn && next.pending === s.pending) {
     match.stall = { live: next.live, n: match.stall.live === next.live ? match.stall.n + 1 : 1 };
     if (match.stall.n >= 2) {
@@ -100,6 +107,21 @@ function auto(match: Match, s: Duel): Duel {
     }
   } else match.stall = { live: "", n: 0 };
   return next;
+}
+
+/**
+ * Người chơi đang bị hỏi thì chưa được làm việc khác (chặn, bỏ lượt lúc đang chọn quái Hoán đổi làm trận kẹt hẳn). Trả đòn và
+ * quay thưởng thì vẫn dùng được phép.
+ */
+function lockedBy(state: Duel): Bang | null {
+  const must = state.winner === null ? forced(state) : null;
+  return must?.view.cuaMinh && must.view.kieu !== "quay" && !state.counterAsk ? must : null;
+}
+/** Việc trả lời câu hỏi; mọi việc khác phải đợi. */
+const REPLIES = new Set(["answer", "ok", "pull", "keep", "swapOpen", "chaos"]);
+function movesOf(state: Duel): Move[] {
+  const moves = legalMoves(state);
+  return lockedBy(state) ? moves.filter((move) => REPLIES.has(move[0])) : moves;
 }
 
 /** Cho máy chạy đến khi lại tới người chơi; trả gói kèm mọi trạng thái đi qua để điện thoại diễn lần lượt. */
@@ -113,7 +135,7 @@ function run(match: Match, first: Duel | null) {
     s = next;
   }
   match.state = s;
-  match.moves = legalMoves(s);
+  match.moves = movesOf(s);
   match.buoc += 1;
   match.open = null;
   match.ver = 0;
@@ -166,9 +188,6 @@ export function reply(match: Match, path: Duel[] = [], more: Record<string, unkn
   const views = path.slice(0, -1).map((state) => ({ ...viewOf(state), chuoi: chuoi(state, match.keep) }));
   const current = { ...viewOf(match.state), chuoi: chuoi(match.state, match.keep) };
   const now = board(match);
-  const must = match.state.winner === null ? forced(match.state) : null;
-  // Đang bị hỏi thì không tự mở gì khác (trả đòn và quay thưởng thì vẫn dùng được phép).
-  const locked = Boolean(must?.view.cuaMinh && must.view.kieu !== "quay" && !match.state.counterAsk);
   return {
     phienBan: 1,
     luat: process.env.VERCEL_GIT_COMMIT_SHA ?? "",
@@ -179,7 +198,7 @@ export function reply(match: Match, path: Duel[] = [], more: Record<string, unkn
     hienTai: current,
     nuocDi: match.moves.map((act, ma) => ({ ma, act })),
     hoi: now ? { id: boardId(match), ...now.view } : null,
-    mo: locked ? [] : moList(match.state),
+    mo: lockedBy(match.state) ? [] : moList(match.state),
     ...more,
   };
 }
@@ -236,7 +255,7 @@ export function handle(match: Match, verb: string, body: Record<string, unknown>
   if (verb === "lam") {
     const act = body.act as Move;
     const mine = !match.state.opener && isMine(match.state);
-    if (!mine || !Array.isArray(act) || NOT_ACTS.has(String(act[0]))) return stale(400);
+    if (!mine || !Array.isArray(act) || NOT_ACTS.has(String(act[0])) || lockedBy(match.state)) return stale(400);
     return settle(match, { moi: apply(match.state, act) });
   }
   if (verb === "mo") {

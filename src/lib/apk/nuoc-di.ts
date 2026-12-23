@@ -16,14 +16,25 @@ export const ME = 0;
 const QUIET = new Set(["log", "live", "events", "stepNo", "fx", "tone", "glimpse", "seq"]);
 /** Trường chỉ còn đến việc kế tiếp: một lời từ chối (`note`) cũng xoá chúng, nên việc bị xoá không tính là trận đổi. */
 const FADES = ["skill", "starPing", "mends", "rites", "trap"] as const;
+type Bag = Record<string, unknown>;
+/** Hai giá trị giống nhau theo nghĩa JSON, bỏ các khoá trong QUIET. Phần `duel.ts` không đụng vẫn là đúng đối tượng cũ nên so rất nhanh. */
+function same(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true;
+  if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  if (Array.isArray(a)) return a.length === (b as unknown[]).length && a.every((one, at) => same(one ?? null, (b as unknown[])[at] ?? null));
+  return sameKeys(a as Bag, b as Bag, QUIET);
+}
+function sameKeys(a: Bag, b: Bag, skip: ReadonlySet<string>): boolean {
+  for (const key in a) if (!skip.has(key) && !same(a[key], b[key])) return false;
+  for (const key in b) if (!skip.has(key) && b[key] !== undefined && a[key] === undefined) return false;
+  return true;
+}
 /** Trận có đổi thật không (một dòng "không được" trong nhật ký không tính). */
 export function changed(before: Duel, after: Duel): boolean {
   if (before === after) return false;
-  const gone = new Set<string>(FADES.filter((key) => after[key] == null));
-  const bare = (s: Duel) => JSON.stringify(s, function (this: unknown, key, value) {
-    return QUIET.has(key) || (gone.has(key) && this === s) ? undefined : value;
-  });
-  return bare(before) !== bare(after);
+  const gone = FADES.filter((key) => after[key] == null);
+  return !sameKeys(before as unknown as Bag, after as unknown as Bag, gone.length ? new Set<string>([...QUIET, ...gone]) : QUIET);
 }
 
 /**
