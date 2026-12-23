@@ -93,7 +93,8 @@ sổ tạm riêng (`soTam`) và có tài khoản, giờ mở, máy đấu, bộ 
 
 Lỗi tìm được và đã sửa:
 
-- **`lam` với số ô rất lớn (ví dụ `["summon", 0, 100000000]`) làm luật dựng danh sách dài chừng đó, máy chủ cạn bộ nhớ, ảnh hưởng mọi người đang gọi.**
+- **`lam` với số ô rất lớn (ví dụ `["summon", 0, 100000000]`) làm luật dựng danh sách dài chừng đó, có thể làm máy chủ cạn bộ nhớ, ảnh hưởng mọi người đang gọi.**
+  Đo với 2 triệu ô: lệnh lên 81 ms (bình thường vài ms tới 25 ms); mức làm sập là suy ra, chưa thử tới.
   Nay `lam` chỉ nhận nước đúng khuôn (`wellFormed`, `nuoc-di.ts`), `mo` chỉ nhận `o` từ 0 đến 5; sai thì 400. Nước máy chủ đã gửi ra đều lọt.
 - `lam` sai kiểu (thiếu chữ, lệnh lạ) trước đây 500, nay 400.
 - Mã máy đồng bộ `constructor` tra trúng hàm chung của JavaScript (chỉ hỏng câu trả lời của chính người gửi).
@@ -101,7 +102,11 @@ Lỗi tìm được và đã sửa:
 Bài mới: `scripts/apk-gui-bay-rules.mjs` (lệnh hỏng trên nhiều thế trận), `scripts/apk-chung-rules.mjs` (hai người chơi xen kẽ, mỗi lệnh gửi hai lần
 cùng lúc; phiên sai; dữ liệu tài khoản hỏng).
 
-@@KET@@
+Đã kiểm trên bản cuối (máy cloud, kho PGLite, 23/12): tsc 0 lỗi; build chạy; `round-rules`, `account-rules`, `apk-tran-rules`, `apk-tai-khoan-rules`, `bao-mat-rules`,
+`dong-bo-rules` đạt; `dong-bo-ngau-nhien` 1000/1000 ván; `apk-tung-la-rules` 204 lá, 0 lỗi; `apk-hoi-rules` trên gói đã build 100 trận xong, 0 lỗi máy chủ (giữa 17 ms, 95% 52 ms,
+gói lớn nhất 46 KB nén); `apk-gui-bay-rules` 24.271 lệnh hỏng, 0 lỗi; `apk-chung-rules` đạt.
+Hai trình duyệt (`dong-bo-trinh-duyet.cjs`): lần đầu hỏng 6/8 ca vì server thử vừa mở nên tự tải lại trang giữa lúc đăng ký, các ca sau kéo theo; hai lần sau (một lần mở server mới) đạt 8/8.
+`npm test`: 9 bài hỏng, `main` hỏng đúng 9 bài đó. CHƯA thử: Neon thật, Vercel thật, Godot nối vào bản này, điện thoại.
 
 **`gop-cho-main` đang hỏng cửa APK (đã chạy thử `apk-tran-rules` trên nhánh đó: lỗi 500), có từ trước, web không bị.** Nhánh đó thay các hàm glow của `play.tsx`
 bằng `src/lib/glow.ts` với tên khác, mà cửa APK còn mượn 6 hàm cũ: `answerUsable`, `slowUsable`, `harpyAlert`, `monsterAlert`, `gnawReady`, `fieldFuseDone`.
