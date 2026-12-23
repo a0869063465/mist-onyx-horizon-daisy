@@ -1,6 +1,28 @@
 # APK: đăng nhập, bài đang có, thư đã đọc, lịch sử trận (việc 5b, 5c)
 
-CHỜ CHỦ GAME DUYỆT. Chưa viết mã nào cho hai việc này.
+CHỜ CHỦ GAME DUYỆT. Chưa viết mã nào.
+
+## Hướng mới (chủ game 23/12): máy chủ giữ dữ liệu, APK và web dùng chung
+
+Chủ game muốn APK tự nhận thư, nhận quà, lưu lịch sử, không phải qua web. Hiện chưa có người chơi nào, mất bài thì nhập mã lấy lại đủ bài,
+nên không cần giữ dữ liệu cũ. Phần "Cách đề xuất" của 5b, 5c bên dưới (APK chỉ đọc) được thay bằng phần này.
+
+### Kho trên máy chủ
+Giữ đúng dạng web đang dùng (các khoá `clash-*`) nhưng mỗi khoá một hàng, để hai máy không đè cả gói của nhau:
+- Bảng mới `clash_account_keys` (tài khoản, khoá, giá trị, số phiên bản, giờ sửa).
+- Ghi phải kèm số phiên bản đang có; cũ thì máy chủ từ chối và trả bản mới.
+- Nhận quà là một lệnh riêng của máy chủ (bảng `clash_claims`: tài khoản + mã thư, mỗi quà đúng một lần), không để máy tự cộng.
+- Lịch sử trận: web và APK cùng ghi khoá lịch sử; ván APK do máy chủ tự ghi khi hết trận (không có nhật ký từng việc).
+
+### Thứ tự làm
+1. Bảng + cửa `/api/apk`: đăng nhập, đọc / ghi kho, thư, nhận quà. Chỉ thêm file trong `src/lib/apk`, `src/routes/api/apk`, `migrations/`.
+2. **Sửa web** (cần chủ game cho phép): đăng nhập xong thì đọc kho, mỗi lần đổi thì ghi; bỏ việc đè gói lúc đăng xuất.
+3. Nối APK (`ngoai/`); màn trận gửi mã phiên, bộ bài.
+4. APK tải lá mới (chữ, hình) từ máy chủ.
+
+### Đánh đổi
+- Cần mạng để nhận quà và lưu bài.
+- Luật nhận quà, mua bài chuyển lên máy chủ phải giống web: dùng chung hàm của web, không chép lại.
 
 ## Web đang lưu thế nào (theo mã, 23/12)
 
