@@ -1,5 +1,6 @@
-// Cổng dung hợp (chủ game 21/12): lá môi trường ngoài bộ, tự lên sân khi bộ bài là "Bộ bài dung hợp" (làm được ít nhất 5 loại
-// quái dung hợp). Mỗi khi bên đó triệu hồi 1 quái dung hợp hoặc nó xuống mộ: rút 1 lá (bậc 2: 2 lá; bậc 2 làm từ bậc 1: 1 lá).
+// Cổng dung hợp (chủ game 21/12, luật mới 23/12): lá môi trường ngoài bộ, tự lên sân khi bộ bài là "Bộ bài dung hợp" (làm được ít
+// nhất 5 loại quái dung hợp). Mở cổng: 1 mana mỗi lượt chung, chọn 1 nguyên liệu, rút 1 lá cùng nhóm. Trở về: nguyên liệu và quái
+// dung hợp chết thì về bộ thành lá nguyên liệu, không vào mộ. Dung hợp thành công: rút 1 lá mỗi bậc.
 // Chạy từ thư mục repo: node scripts/dung-hop-cong-rules.mjs
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
@@ -10,6 +11,7 @@ const { createServer } = await import(pathToFileURL(require.resolve("vite")).hre
 const server = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "error" });
 const D = await server.ssrLoadModule("/src/lib/duel.ts");
 const C = await server.ssrLoadModule("/src/lib/catalog.ts");
+const B = await server.ssrLoadModule("/src/lib/brain.ts");
 
 const TINY = "phu-thuy-ti-hon";
 const ADEPT = "phu-thuy-tap-su";
@@ -24,15 +26,17 @@ const HARPY = "my-dieu-nhan";
 const SISTERS = "chi-em-harpie";
 const KNIGHTS = ["hiep-si-cua-vua", "hiep-si-ho-ve", "hiep-si-cua-hau"];
 const WOLF = "soi-con";
+const CAVALIER = "chien-binh-ky-nhong";
+const PUP = "rong-con";
+const HARE = "tho-den-tinh-nghich";
 
 const mon = (uid, cardId, slot, extra = {}) => {
   const c = C.monsterCard(cardId);
   return { uid, cardId, atk: c.atk, def: c.def, mdef: c.mdef, hp: c.hp, maxHp: c.hp, stun: 0, blocksLeft: 1, row: slot < 3 ? undefined : "back", dim: false, used: false, level: 1, ...extra };
 };
 const pile = (id) => ({ id, hp: C.monsterCard(id).hp, maxHp: C.monsterCard(id).hp });
-const book = (watch = []) => ({ seen: watch.map((row) => row.id), dead: [], rate: Object.fromEntries(watch.map((row) => [row.id, row.n])), watch, grave: [] });
 
-/** `gate`: true = có Cổng dung hợp (sổ trống) hoặc sổ cho các quái dung hợp đặt sẵn trên sân. */
+/** `gate`: true = có Cổng dung hợp. `more`: thêm trường cho người chơi (tường thành, lượt...). */
 function board({ me = {}, foe = {} } = {}) {
   const s = D.createDuel({ monsters: [WOLF, WOLF, WOLF], spells: ["hap-thu-ma-phap", "vong-xoay-bao-ho"] }, "test");
   const field = (list = []) => Array.from({ length: 6 }, (_, i) => list.find((m) => m.slot === i)?.mon ?? null);
@@ -40,14 +44,14 @@ function board({ me = {}, foe = {} } = {}) {
     ...p,
     hand: o.spells ?? [],
     tolls: (o.spells ?? []).map(() => false),
-    reserve: (o.hand ?? []).map(pile),
+    reserve: (o.hand ?? []).map((card) => (typeof card === "string" ? pile(card) : card)),
     monsterDeck: (o.deck ?? [WOLF, WOLF, WOLF, WOLF, WOLF, WOLF]).map(pile),
     spellDeck: o.spellDeck ?? [],
     spellTax: (o.spellDeck ?? []).map(() => false),
     order: undefined,
     spent: o.spent ?? [],
     field: field(o.field),
-    fuseGate: o.gate === true ? book() : o.gate || undefined,
+    fuseGate: o.gate ? {} : undefined,
     envHold: o.envHold,
     hp: 16,
     orb: 5,
@@ -57,9 +61,10 @@ function board({ me = {}, foe = {} } = {}) {
     draws: 0,
     summons: 0,
     fresh: [],
+    ...(o.more ?? {}),
   });
   const players = s.players.map((p, i) => shape(p, i === 0 ? me : foe));
-  return { ...s, mode: "test", players, turn: 0, round: 0, skipped: [false, false], step: "main", pending: null, hold: null, counterAsk: null, upkeep: null, opener: null, turns: 3, clock: 3 };
+  return { ...s, mode: "test", gateSeen: undefined, players, turn: 0, round: 0, skipped: [false, false], step: "main", pending: null, hold: null, counterAsk: null, upkeep: null, opener: null, turns: 3, clock: 3 };
 }
 const flush = (s) => {
   let next = s;
@@ -92,7 +97,16 @@ test("Lá có trong catalog: lá môi trường 0 mana, chữ chủ game", () =>
   assert.ok(card?.env);
   assert.equal(card.name, "Cổng dung hợp");
   assert.equal(card.gems, 0);
-  assert.match(card.effect, /Bộ bài dung hợp/);
+  assert.equal(
+    card.effect,
+    `Tự đưa lên sân, khi bộ bài của bạn là "Bộ bài dung hợp",
+Mở cổng: Mỗi lượt, bạn được phép tiêu hao 1 mana, để chọn 1 lá bài nguyên liệu dung hợp ở trên tay hoặc trên sân, sau đó rút 1 lá bài nguyên liệu cùng nhóm lên tay.
+Trở về: Khi các lá bài nguyên liệu và bài dung hợp hy sinh, nó được trả về bộ bài dưới dạng các lá bài nguyên liệu mà không đi vào mộ.
+Mỗi khi bạn dung hợp và triệu hồi thành công, với mỗi bậc dung hợp bạn được rút 1 lá bài.
+Lưu ý:
+Bộ bài dung hợp, là bộ bài có ít nhất 5 quái thú hợp nhất trở lên.`,
+  );
+  assert.equal(D.fuseGateCost(), 1);
   assert.equal(D.fusionDeckNeed(), 5);
 });
 
@@ -146,30 +160,37 @@ test("Bộ vừa độc nhất vừa dung hợp: có cả GX-01 lẫn Cổng dun
   assert.ok(s.players[0].gate);
 });
 
-test("Dung hợp từ tay (2 tí hơn ra Tập sự, bậc 1): rút 1", () => {
+const count = (list, id) => list.filter((row) => (row.id ?? row) === id).length;
+const deck = (s, side, id) => count(s.players[side].monsterDeck, id);
+const grave = (s, side) => s.players[side].spent ?? [];
+/** Về lại lượt chính của bên 0, được triệu hồi tiếp. */
+const again = (s, more = {}) => ({ ...s, turn: 0, round: 0, step: "main", pending: null, hold: null, players: s.players.map((p, i) => (i === 0 ? { ...p, summons: 0, fresh: [], orb: 5, stars: 7, ...more } : p)) });
+
+/* ── Dung hợp thành công: rút theo bậc, nguyên liệu không vào mộ ── */
+
+test("Dung hợp từ tay (2 tí hơn ra Tập sự, bậc 1): rút 1, nguyên liệu nằm trong quái, không vào mộ", () => {
   const s = board({ me: { gate: true, hand: [TINY, TINY] } });
   const next = D.fuseSet(s, 0, ADEPT, 0);
   assert.ok(find(next, 0, ADEPT), next.live);
   assert.equal(drawn(s, next), 1, next.live);
   assert.match(next.live ?? "", /Cổng dung hợp/);
   assert.equal(next.fuseGateDraw?.sides?.[0]?.n, 1);
+  assert.deepEqual(grave(next, 0), []);
+  assert.deepEqual(find(next, 0, ADEPT).fusedIn, [TINY, TINY]);
+  assert.equal(deck(next, 0, TINY), 0);
 });
 
-test("Dung hợp từ tay 2 lá khác nhau (Gazelle + Berfomet ra Chimera): rút 1", () => {
-  const s = board({ me: { gate: true, hand: [GAZ, BER] } });
-  const next = D.fuseSet(s, 0, CHIM, 0);
-  assert.ok(find(next, 0, CHIM), next.live);
-  assert.equal(drawn(s, next), 1);
-});
-
-test("Không có Cổng dung hợp: dung hợp không rút", () => {
+test("Không có Cổng dung hợp: không rút, nguyên liệu vào mộ như thường, chết vào mộ như thường", () => {
   const s = board({ me: { hand: [TINY, TINY] } });
   const next = D.fuseSet(s, 0, ADEPT, 0);
-  assert.ok(find(next, 0, ADEPT), next.live);
   assert.equal(drawn(s, next), 0);
+  assert.deepEqual(grave(next, 0), [TINY, TINY]);
+  const dead = doom(next, 1, find(next, 0, ADEPT).uid);
+  assert.ok(grave(dead, 0).includes(ADEPT));
+  assert.equal(deck(dead, 0, TINY), 0);
 });
 
-test("Bậc 2 KHÔNG qua bậc 1 (3 tí hơn ra Bậc thầy): rút 2; Bậc thầy chết: rút 2", () => {
+test("Bậc 2 làm thẳng (3 tí hơn ra Bậc thầy): rút 2; chết không rút, 3 tí hơn về bộ", () => {
   const s = board({ me: { gate: true, hand: [TINY, TINY, TINY] } });
   const next = D.fuseSet(s, 0, MASTER, 0);
   const master = find(next, 0, MASTER);
@@ -177,203 +198,65 @@ test("Bậc 2 KHÔNG qua bậc 1 (3 tí hơn ra Bậc thầy): rút 2; Bậc th�
   assert.equal(drawn(s, next), 2, next.live);
   const dead = doom(next, 1, master.uid);
   assert.ok(!find(dead, 0, MASTER), dead.live);
-  assert.equal(drawn(next, dead), 2, dead.live);
+  assert.equal(dead.players[0].reserve.length, next.players[0].reserve.length, "chết không rút");
+  assert.equal(deck(dead, 0, TINY), 3, dead.live);
+  assert.equal(deck(dead, 0, MASTER), 0);
+  assert.deepEqual(grave(dead, 0), []);
+  assert.match(dead.log.join(" "), /Phù [Tt]h\S+ bậc thầy về bộ bài dưới dạng/i);
 });
 
-test("Ví dụ chủ game: Tập sự (đã ra sân) làm nguyên liệu vào mộ rút 1, Bậc thầy ra rút 1, Bậc thầy chết rút 1", () => {
-  // Tập sự đã tính lúc triệu hồi (sổ ghi sẵn).
-  const s = board({ me: { gate: book([{ key: "a1", id: ADEPT, n: 1 }]), field: [{ slot: 0, mon: mon("a1", ADEPT, 0) }], hand: [TINY] } });
-  const next = D.fuseSet(s, 0, MASTER, 0);
-  const master = find(next, 0, MASTER);
-  assert.ok(master, next.live);
-  assert.ok(next.players[0].spent.includes(ADEPT), "Tập sự vào mộ");
-  assert.equal(drawn(s, next), 2, next.live);
-  const dead = doom(next, 1, master.uid);
-  assert.equal(drawn(next, dead), 1, dead.live);
-});
-
-test("Cả chuỗi: 2 tí hơn ra Tập sự (rút 1), rồi Tập sự + tí hơn ra Bậc thầy (rút 2), chết (rút 1): tổng 4", () => {
+test("Nâng bậc 1 lên bậc 2: Tập sự rút 1, lên Bậc thầy rút thêm 1; Bậc thầy chết trả 3 tí hơn", () => {
   const s = board({ me: { gate: true, hand: [TINY, TINY, TINY] } });
   let next = D.fuseSet(s, 0, ADEPT, 0);
   assert.equal(drawn(s, next), 1, next.live);
-  next = { ...next, turn: 0, round: 0, step: "main", players: next.players.map((p, i) => (i === 0 ? { ...p, summons: 0, fresh: [] } : p)) };
-  const tiny = next.players[0].reserve.findIndex((c) => c.id === TINY);
-  const mid = next;
-  next = D.fuseSet(next, tiny, MASTER, 0);
+  const mid = again(next);
+  next = D.fuseSet(mid, mid.players[0].reserve.findIndex((c) => c.id === TINY), MASTER, 0);
   const master = find(next, 0, MASTER);
   assert.ok(master, next.live);
-  assert.equal(drawn(mid, next), 2, next.live);
+  assert.equal(drawn(mid, next), 1, next.live);
+  assert.deepEqual(grave(next, 0), []);
   const dead = doom(next, 1, master.uid);
-  assert.equal(drawn(mid, dead), 3, dead.live);
-  assert.equal(drawn(s, dead), 4);
+  assert.equal(deck(dead, 0, TINY), 3, dead.live);
+  assert.deepEqual(grave(dead, 0), []);
 });
 
-test("Dung hợp trên sân (Tập sự + tí hơn trên sân ra Bậc thầy): rút 1 (Tập sự vào mộ) + 1 (Bậc thầy)", () => {
-  const s = board({ me: { gate: book([{ key: "a1", id: ADEPT, n: 1 }]), field: [{ slot: 0, mon: mon("a1", ADEPT, 0) }, { slot: 1, mon: mon("t1", TINY, 1) }] } });
-  const next = D.fuseField(s, ["a1", "t1"], 0);
-  assert.ok(find(next, 0, MASTER), next.live);
-  assert.equal(drawn(s, next), 2, next.live);
-});
-
-test("Dung hợp trên sân Khổng lồ (Mặc giáp + 1 mắt ra Thủ lĩnh): như phù thuỷ, rút 2", () => {
-  const s = board({ me: { gate: book([{ key: "m1", id: ARMOR, n: 1 }]), field: [{ slot: 0, mon: mon("m1", ARMOR, 0) }, { slot: 1, mon: mon("e1", EYE, 1) }] } });
+test("Dung hợp trên sân (Mặc giáp + 1 mắt ra Thủ lĩnh): rút 1, nguyên liệu trên sân không vào mộ", () => {
+  const s = board({ me: { gate: true, field: [{ slot: 0, mon: mon("m1", ARMOR, 0, { fusedFrom: [EYE, EYE], fusedIn: [EYE, EYE] }) }, { slot: 1, mon: mon("e1", EYE, 1) }] } });
   const next = D.fuseField(s, ["m1", "e1"], 0);
-  assert.ok(find(next, 0, CHIEF), next.live);
-  assert.equal(drawn(s, next), 2, next.live);
-});
-
-test("Dung hợp trên sân bậc 1 (Gazelle + Berfomet): rút 1; Chimera chết: rút 1", () => {
-  const s = board({ me: { gate: true, field: [{ slot: 0, mon: mon("g", GAZ, 0) }, { slot: 1, mon: mon("b", BER, 1) }] } });
-  const next = D.fuseField(s, ["g", "b"], 0);
-  const chim = find(next, 0, CHIM);
-  assert.ok(chim, next.live);
+  const chief = find(next, 0, CHIEF);
+  assert.ok(chief, next.live);
   assert.equal(drawn(s, next), 1, next.live);
-  const dead = doom(next, 1, chim.uid);
-  assert.ok(!find(dead, 0, CHIM), dead.live);
-  assert.equal(drawn(next, dead), 1, dead.live);
+  assert.deepEqual(grave(next, 0), []);
+  assert.deepEqual([...chief.fusedIn].sort(), [EYE, EYE, EYE]);
 });
 
-test("Chị em Harpie (3 lá trên sân) chỉ rút 1 lúc ra; cả nhóm xuống mộ chỉ rút 1", () => {
-  const s = board({ me: { gate: true, hand: [HARPY, HARPY] } });
-  const next = D.fuseSet(s, 0, SISTERS, 0);
-  const kin = next.players[0].field.filter((m) => m && ["harpie-chi-thu", "harpie-chi-ca", "harpie-em-ut"].includes(m.cardId));
-  assert.equal(kin.length, 3, next.live);
+test("Ba hiệp sĩ (1 trên tay, 2 trên sân): rút 1, không lá nào vào mộ; Hiệp sĩ huyền bí chết trả đủ ba hiệp sĩ", () => {
+  const s = board({ me: { gate: true, hand: [KNIGHTS[0]], field: [{ slot: 0, mon: mon("k2", KNIGHTS[1], 0) }, { slot: 1, mon: mon("k3", KNIGHTS[2], 1) }] } });
+  const next = D.fuse(s, 0, "k2", 0);
+  const mystic = find(next, 0, "hiep-si-huyen-bi");
+  assert.ok(mystic, next.live);
   assert.equal(drawn(s, next), 1, next.live);
-  // Huỷ diệt 1 chị em: cả nhóm chung máu nên cùng xuống mộ.
-  const dead = doom(next, 1, kin[0].uid);
-  assert.equal(dead.players[0].field.filter(Boolean).length, 0, dead.live);
-  assert.equal(drawn(next, dead), 1, dead.live);
+  assert.deepEqual(grave(next, 0), []);
+  const dead = doom(next, 1, mystic.uid);
+  for (const id of KNIGHTS) assert.equal(deck(dead, 0, id), 1, `${id}: ${dead.live}`);
+  assert.deepEqual(grave(dead, 0), []);
 });
 
-test("Quái dung hợp đặt sẵn mà chưa ghi sổ (vd hồi sinh, đường khác) cũng tính là triệu hồi ở việc kế tiếp, chỉ 1 lần", () => {
-  const s = board({ me: { gate: true, field: [{ slot: 0, mon: mon("c1", CHIM, 0) }] } });
-  // Một việc bất kỳ đi qua `traced`: triệu hồi Sói con.
-  const set = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, reserve: [pile(WOLF), pile(WOLF)] } : p)) };
-  const next = D.summon(set, 0, 1);
-  assert.ok(next.players[0].field[1], next.live);
-  assert.equal(drawn(set, next), 1, next.live);
-  const again = D.summon({ ...next, turn: 0, round: 0, step: "main", players: next.players.map((p, i) => (i === 0 ? { ...p, summons: 0 } : p)) }, 0, 2);
-  assert.ok(again.players[0].field[2], again.live);
-  assert.equal(drawn(next, again), 0, again.live);
-});
-
-// Sổ theo LOẠI lá (chủ game 22/12): mỗi loại chỉ rút 1 lần khi triệu hồi, 1 lần khi xuống mộ trong cả trận.
-const again = (s, more = {}) => ({ ...s, turn: 0, round: 0, step: "main", pending: null, hold: null, players: s.players.map((p, i) => (i === 0 ? { ...p, summons: 0, fresh: [], orb: 5, stars: 7, ...more } : p)) });
-
-test("Theo loại: Tập sự chết rồi dung hợp Tập sự thứ hai: không rút lại lúc triệu hồi lẫn lúc xuống mộ", () => {
+test("Không giới hạn mỗi loại 1 lần: Tập sự chết rồi dung hợp Tập sự lần hai vẫn rút 1", () => {
   const s = board({ me: { gate: true, hand: [TINY, TINY] } });
   const first = D.fuseSet(s, 0, ADEPT, 0);
-  assert.equal(drawn(s, first), 1, first.live);
   const dead = doom(first, 1, find(first, 0, ADEPT).uid);
-  assert.equal(drawn(first, dead), 1, dead.live);
   const set = again(dead, { reserve: [TINY, TINY].map(pile) });
   const second = D.fuseSet(set, 0, ADEPT, 0);
   assert.ok(find(second, 0, ADEPT), second.live);
-  assert.equal(drawn(set, second), 0, second.live);
-  assert.doesNotMatch(second.live ?? "", /Cổng dung hợp/);
-  const gone = doom(second, 1, find(second, 0, ADEPT).uid);
-  assert.ok(!find(gone, 0, ADEPT), gone.live);
-  assert.equal(drawn(second, gone), 0, gone.live);
+  assert.equal(drawn(set, second), 1, second.live);
 });
 
-test("Theo loại: đẩy về tay rồi triệu hồi lại không rút, lần đầu xuống mộ vẫn rút 1", () => {
-  const s = board({ me: { gate: true, hand: [TINY, TINY] } });
-  const first = D.fuseSet(s, 0, ADEPT, 0);
-  // Về tay: rời sân, không vào mộ; lá Tập sự nằm trên tay.
-  const home = again(first, { field: [null, null, null, null, null, null], reserve: [pile(ADEPT)] });
+test("Quái dung hợp triệu hồi lại từ tay không phải dung hợp: không rút", () => {
+  const home = again(board({ me: { gate: true, hand: [ADEPT] } }));
   const back = D.summon(home, 0, 0);
-  const adept = find(back, 0, ADEPT);
-  assert.ok(adept, back.live);
-  assert.notEqual(adept.uid, find(first, 0, ADEPT).uid);
+  assert.ok(find(back, 0, ADEPT), back.live);
   assert.equal(drawn(home, back), 0, back.live);
-  const dead = doom(back, 1, adept.uid);
-  assert.equal(drawn(back, dead), 1, dead.live);
-});
-
-test("Theo loại: Bậc thầy làm từ Tập sự (tính 1) về tay rồi ra lại: không rút, chết rút 1 chứ không phải 2", () => {
-  const s = board({ me: { gate: book([{ key: "a1", id: ADEPT, n: 1 }]), field: [{ slot: 0, mon: mon("a1", ADEPT, 0) }], hand: [TINY] } });
-  const first = D.fuseSet(s, 0, MASTER, 0);
-  assert.equal(drawn(s, first), 2, first.live);
-  const home = again(first, { field: [{ ...mon("m2", MASTER, 0) }, null, null, null, null, null], reserve: [pile(WOLF)] });
-  const next = D.summon(home, 0, 1);
-  assert.equal(drawn(home, next), 0, next.live);
-  const dead = doom(next, 1, "m2");
-  assert.ok(!find(dead, 0, MASTER), dead.live);
-  assert.equal(drawn(next, dead), 1, dead.live);
-});
-
-test("Theo loại: Tập sự thứ hai làm nguyên liệu khi loại Tập sự đã rút lúc xuống mộ: chỉ Bậc thầy rút 1", () => {
-  const gate = { ...book([{ key: "a2", id: ADEPT, n: 1 }]), dead: [ADEPT], grave: [ADEPT] };
-  const s = board({ me: { gate, spent: [ADEPT], field: [{ slot: 0, mon: mon("a2", ADEPT, 0) }], hand: [TINY] } });
-  const next = D.fuseSet(s, 0, MASTER, 0);
-  assert.ok(find(next, 0, MASTER), next.live);
-  assert.equal(drawn(s, next), 1, next.live);
-});
-
-test("Theo loại: hai Chimera chết cùng trận chỉ rút 1; loại khác vẫn rút riêng", () => {
-  const s = board({
-    me: {
-      gate: book([{ key: "c1", id: CHIM, n: 1 }, { key: "c2", id: CHIM, n: 1 }, { key: "a1", id: ADEPT, n: 1 }]),
-      field: [{ slot: 0, mon: mon("c1", CHIM, 0) }, { slot: 1, mon: mon("c2", CHIM, 1) }, { slot: 2, mon: mon("a1", ADEPT, 2) }],
-    },
-  });
-  const one = doom(s, 1, "c1");
-  assert.equal(drawn(s, one), 1, one.live);
-  const two = doom(one, 1, "c2");
-  assert.equal(two.players[0].field.filter((m) => m?.cardId === CHIM).length, 0, two.live);
-  assert.equal(drawn(one, two), 0, two.live);
-  const three = doom(two, 1, "a1");
-  assert.equal(drawn(two, three), 1, three.live);
-});
-
-test("Theo loại: Chị em Harpie là 1 loại, nhóm thứ hai không rút", () => {
-  const s = board({ me: { gate: { ...book(), seen: [SISTERS], dead: [SISTERS], rate: { [SISTERS]: 1 } }, hand: [HARPY, HARPY] } });
-  const next = D.fuseSet(s, 0, SISTERS, 0);
-  const kin = next.players[0].field.filter((m) => m?.kin);
-  assert.equal(kin.length, 3, next.live);
-  assert.equal(drawn(s, next), 0, next.live);
-  const dead = doom(next, 1, kin[0].uid);
-  assert.equal(drawn(next, dead), 0, dead.live);
-});
-
-test("Quái dung hợp của đối thủ chết: mình không rút; đối thủ có cổng thì đối thủ rút", () => {
-  const s = board({
-    me: { gate: true },
-    foe: { gate: book([{ key: "f1", id: CHIM, n: 1 }]), field: [{ slot: 0, mon: mon("f1", CHIM, 0) }] },
-  });
-  const next = doom(s, 0, "f1");
-  assert.ok(!find(next, 1, CHIM), next.live);
-  assert.equal(drawn(s, next, 0), 0, next.live);
-  assert.equal(drawn(s, next, 1), 1, next.live);
-});
-
-test("Hai bên cùng có cổng: mỗi bên rút theo quái của mình", () => {
-  const s = board({
-    me: { gate: book([{ key: "c1", id: CHIM, n: 1 }]), field: [{ slot: 0, mon: mon("c1", CHIM, 0) }] },
-    foe: { gate: true, hand: [TINY, TINY] },
-  });
-  const dead = doom(s, 1, "c1");
-  assert.equal(drawn(s, dead, 0), 1, dead.live);
-  const foeTurn = { ...dead, turn: 1, round: 1, step: "main", pending: null, players: dead.players.map((p, i) => (i === 1 ? { ...p, summons: 0, fresh: [] } : p)) };
-  const idx = foeTurn.players[1].reserve.findIndex((c) => c.id === TINY);
-  const fused = D.fuseSet(foeTurn, idx, ADEPT, 0);
-  assert.ok(find(fused, 1, ADEPT), fused.live);
-  assert.equal(drawn(foeTurn, fused, 1), 1, fused.live);
-  assert.equal(drawn(foeTurn, fused, 0), 0);
-});
-
-test("Thổi về bộ (Nổi gió): không phải xuống mộ, không rút", () => {
-  const s = board({
-    me: { gate: book([{ key: "c1", id: CHIM, n: 1 }]), field: [{ slot: 0, mon: mon("c1", CHIM, 0) }] },
-    foe: { field: [{ slot: 0, mon: mon("gio", "than-gio", 0) }] },
-  });
-  const next = flush(D.useSkill({ ...s, turn: 1, round: 1 }, "gio", "c1", 0));
-  assert.ok(!find(next, 0, CHIM), next.live);
-  assert.equal(next.players[0].spent.includes(CHIM), false);
-  // Nổi gió: Chimera về bộ, chủ rút 1 quái (luật Nổi gió); Cổng dung hợp không rút thêm.
-  assert.equal(drawn(s, next), 0, next.live);
-  assert.doesNotMatch(next.live ?? "", /Cổng dung hợp/);
-  assert.equal(next.players[0].fuseGate.watch.length, 0);
 });
 
 test("Hết bộ bài: không rút được thì bỏ qua, không lỗi", () => {
@@ -384,24 +267,269 @@ test("Hết bộ bài: không rút được thì bỏ qua, không lỗi", () => 
   assert.match(next.live ?? "", /hết bài để rút/);
 });
 
-test("Phá giải phép thuật tạm dừng được Cổng dung hợp (env:fuse): đang dừng thì không rút, vẫn ghi sổ", () => {
-  const s = board({ me: { gate: true, hand: [TINY, TINY] } });
-  assert.ok(D.despellEnvs(s.players[0]).includes("fuse"));
-  assert.ok(D.despellPicks({ ...s, turn: 1 }, 1).includes("env:fuse"));
-  const paused = board({ me: { gate: true, hand: [TINY, TINY], envHold: { fuse: 7 } } });
+/* ── Trở về ── */
+
+test("Trở về: nguyên liệu chết vì phép về bộ đầy máu, sạch trạng thái, không vào mộ", () => {
+  const card = C.monsterCard(GAZ);
+  const s = board({ me: { gate: true, field: [{ slot: 0, mon: mon("g", GAZ, 0, { hp: 1, maxHp: card.hp + 4, atk: 9, stun: 2, raised: { atk: 5, def: 0, mdef: 0, hp: 4 } }) }] } });
+  const dead = doom(s, 1, "g");
+  assert.ok(!find(dead, 0, GAZ), dead.live);
+  assert.deepEqual(grave(dead, 0), []);
+  const back = dead.players[0].monsterDeck.filter((held) => held.id === GAZ);
+  assert.equal(back.length, 1);
+  assert.equal(back[0].hp, card.hp);
+  assert.equal(back[0].maxHp, card.hp);
+  assert.equal(back[0].saved, undefined);
+  assert.deepEqual(dead.fuseGateBack?.sides, [{ side: 0, gone: [GAZ], ids: [GAZ] }]);
+  assert.equal(dead.players[0].order.filter((kind) => kind === "monster").length, dead.players[0].monsterDeck.length);
+});
+
+test("Trở về: quái không phải nguyên liệu vẫn vào mộ như thường", () => {
+  const s = board({ me: { gate: true, field: [{ slot: 0, mon: mon("w", WOLF, 0) }] } });
+  const dead = doom(s, 1, "w");
+  assert.deepEqual(grave(dead, 0), [WOLF]);
+  assert.equal(deck(dead, 0, WOLF), deck(s, 0, WOLF));
+});
+
+test("Trở về: nguyên liệu chết vì bị đánh", () => {
+  const s = board({ me: { gate: true, field: [{ slot: 0, mon: mon("t", TINY, 0, { hp: 1, dim: true, noBlock: true }) }] }, foe: { field: [{ slot: 0, mon: mon("e", EYE, 0, { atk: 9 }) }] } });
+  const dead = flush(D.attackMonster({ ...s, turn: 1, round: 1 }, "e", "t"));
+  assert.ok(!find(dead, 0, TINY), dead.live);
+  assert.deepEqual(grave(dead, 0), []);
+  assert.equal(deck(dead, 0, TINY), 1, dead.live);
+});
+
+test("Trở về: nguyên liệu bị hiến tế lúc triệu hồi về bộ", () => {
+  const big = "rong-ngan-tuoi";
+  const s = board({ me: { gate: true, hand: [big], field: [{ slot: 0, mon: mon("t", TINY, 0) }] } });
+  const next = D.summonVow(s, 0, 1, ["t"]);
+  assert.ok(find(next, 0, big), next.live);
+  assert.ok(!find(next, 0, TINY));
+  assert.ok(!grave(next, 0).includes(TINY), "không vào mộ");
+  assert.equal(deck(next, 0, TINY), 1, next.live);
+});
+
+test("Trở về: nguyên liệu và quái dung hợp vỡ trên tay (hết máu lúc hết lượt) cũng về bộ", () => {
+  const hurt = (id, extra = {}) => {
+    const { uid: _uid, ...saved } = mon("x", id, 0, { hp: 1, mdef: 0, blaze: true, ...extra });
+    return { id, hp: 1, maxHp: saved.maxHp, saved };
+  };
+  const s = board({ me: { gate: true, hand: [hurt(GAZ), hurt(ADEPT, { fusedFrom: [TINY, TINY], fusedIn: [TINY, TINY] })], more: { orb: 0 } }, foe: { more: { orb: 0 } } });
+  let next = s;
+  for (let i = 0; i < 4 && next.players[0].reserve.length; i += 1) next = flush(D.endTurn(next));
+  assert.equal(next.players[0].reserve.filter((held) => held.saved).length, 0, next.live);
+  assert.deepEqual(grave(next, 0).filter((id) => id !== WOLF), []);
+  assert.equal(deck(next, 0, GAZ) + count(next.players[0].reserve, GAZ), 1);
+  assert.equal(deck(next, 0, TINY) + count(next.players[0].reserve, TINY), 2);
+});
+
+test("Chị em Harpie: rút 1 lúc ra; cả nhóm chết chỉ trả 2 Harpie Lady, một lần", () => {
+  const s = board({ me: { gate: true, hand: [HARPY, HARPY] } });
+  const next = D.fuseSet(s, 0, SISTERS, 0);
+  const kin = next.players[0].field.filter((m) => m?.kin);
+  assert.equal(kin.length, 3, next.live);
+  assert.equal(drawn(s, next), 1, next.live);
+  const dead = doom(next, 1, kin[0].uid);
+  assert.equal(dead.players[0].field.filter(Boolean).length, 0, dead.live);
+  assert.equal(deck(dead, 0, HARPY), 2, dead.live);
+  assert.deepEqual(grave(dead, 0), []);
+});
+
+test("Bản sao của Kính vạn hoa: chết thì biến mất; làm nguyên liệu thì quái dung hợp chết không trả bản sao", () => {
+  const s = board({ me: { gate: true, spells: [D.PRISM_CARD], field: [{ slot: 0, mon: mon("t", TINY, 0) }] } });
+  const got = again(flush(D.castSpell(s, 0, "t")));
+  const at = got.players[0].reserve.findIndex((held) => held.id === TINY);
+  assert.ok(at >= 0, got.live);
+  const out = D.summon(got, at, 1);
+  const twin = out.players[0].field[1];
+  assert.equal(twin?.cardId, TINY, out.live);
+  const dead = doom(out, 1, twin.uid);
+  assert.equal(deck(dead, 0, TINY), 0, dead.live);
+  assert.deepEqual(grave(dead, 0).filter((id) => id === TINY), []);
+  const fused = D.fuseSet(got, at, ADEPT, 0);
+  const adept = find(fused, 0, ADEPT);
+  assert.ok(adept, fused.live);
+  const gone = doom(fused, 1, adept.uid);
+  assert.equal(deck(gone, 0, TINY), 1, "chỉ lá thật về bộ");
+});
+
+test("Hiệu ứng khi bị tiêu diệt vẫn chạy: Berfomet còn công tích ra đòn cuối", () => {
+  const field = (gate) => board({ me: { gate, field: [{ slot: 0, mon: mon("b", BER, 0, { wrath: { p: 3, s: 0 } }) }] }, foe: { field: [{ slot: 0, mon: mon("e", EYE, 0, { hp: 20, maxHp: 20 }) }] } });
+  const plain = doom(field(false), 1, "b");
+  const gated = doom(field(true), 1, "b");
+  assert.ok(find(plain, 1, EYE).hp < 20, plain.live);
+  assert.equal(find(gated, 1, EYE).hp, find(plain, 1, EYE).hp);
+  assert.equal(deck(gated, 0, BER), 1);
+});
+
+test("Nổi gió thổi quái dung hợp về bộ: không phải chết, lá quái dung hợp về bộ như cũ", () => {
+  const s = board({ me: { gate: true, field: [{ slot: 0, mon: mon("c1", CHIM, 0) }] }, foe: { field: [{ slot: 0, mon: mon("gio", "than-gio", 0) }] } });
+  const next = flush(D.useSkill({ ...s, turn: 1, round: 1 }, "gio", "c1", 0));
+  assert.ok(!find(next, 0, CHIM), next.live);
+  assert.equal(deck(next, 0, GAZ), 0);
+  assert.deepEqual(grave(next, 0), []);
+});
+
+test("Giải trừ hợp nhất: nguyên liệu ra sân, không trả thêm về bộ, quái dung hợp không vào mộ", () => {
+  const s = board({ me: { gate: true, spells: [D.UNFUSE_CARD], field: [{ slot: 0, mon: mon("c", CHIM, 0, { fusedFrom: [GAZ, BER], fusedIn: [GAZ, BER] }) }] } });
+  const next = flush(D.castSpell(s, 0, "kill:c"));
+  assert.ok(find(next, 0, GAZ) && find(next, 0, BER), next.live);
+  assert.equal(deck(next, 0, GAZ) + deck(next, 0, BER), 0);
+  assert.deepEqual(grave(next, 0), [D.UNFUSE_CARD]);
+});
+
+test("Quái của đối thủ không có cổng chết: vào mộ đối thủ; hai bên có cổng thì mỗi bên về bộ của mình", () => {
+  const one = doom(board({ me: { gate: true }, foe: { field: [{ slot: 0, mon: mon("f1", CHIM, 0) }] } }), 0, "f1");
+  assert.deepEqual(grave(one, 1), [CHIM]);
+  const two = doom(board({ me: { gate: true }, foe: { gate: true, field: [{ slot: 0, mon: mon("f1", CHIM, 0) }] } }), 0, "f1");
+  assert.deepEqual(grave(two, 1), []);
+  assert.equal(deck(two, 1, GAZ) + deck(two, 1, BER), 2);
+  assert.equal(deck(two, 0, GAZ), 0);
+});
+
+test("Quái bị Tẩy não chết bên kia: về bộ của chủ gốc có cổng", () => {
+  const s = board({ me: { gate: true }, foe: { field: [{ slot: 0, mon: mon("g", GAZ, 0, { mind: { from: 0, slot: 0 } }) }] } });
+  const dead = doom(s, 0, "g");
+  assert.ok(!find(dead, 1, GAZ), dead.live);
+  assert.equal(deck(dead, 0, GAZ), 1, dead.live);
+  assert.deepEqual([...grave(dead, 0), ...grave(dead, 1)].filter((id) => id === GAZ), []);
+});
+
+/* ── Không vào mộ: không kích Gương, không kích Giải thoát linh hồn / Xiềng xích phá hoại ── */
+
+test("Gương của các linh hồn: nguyên liệu và quái dung hợp về bộ không kích; quái thường vẫn kích", () => {
+  const make = (gate, id) => board({ me: { gate, field: [{ slot: 0, mon: mon("x", id, 0) }] }, foe: { more: { soulMirror: true } } });
+  const lost = (gate, id) => {
+    const s = make(gate, id);
+    return s.players[1].hp - doom(s, 1, "x").players[1].hp;
+  };
+  assert.equal(lost(false, GAZ), 1);
+  assert.equal(lost(true, GAZ), 0);
+  assert.equal(lost(true, CHIM), 0);
+  assert.equal(lost(true, WOLF), 1);
+});
+
+for (const card of [D.RELEASE_CARD, D.RELEASE_TWIN]) {
+  test(`${card} đang án ngữ: nguyên liệu chết không kéo lá cùng tên; quái thường vẫn kéo`, () => {
+    const make = (gate) => board({ me: { gate, hand: [TINY], deck: [TINY, WOLF], field: [{ slot: 0, mon: mon("x", TINY, 0) }, { slot: 1, mon: mon("y", TINY, 1) }] }, foe: { more: { soulWall: true, soulCard: card } } });
+    const plain = doom(make(false), 1, "x");
+    assert.equal(count(grave(plain, 0), TINY), 4, plain.live);
+    const gated = doom(make(true), 1, "x");
+    assert.deepEqual(grave(gated, 0), [], gated.live);
+    assert.equal(deck(gated, 0, TINY), 2);
+    assert.equal(count(gated.players[0].reserve, TINY), 1);
+    assert.ok(gated.players[0].field.some((m) => m?.uid === "y"));
+  });
+}
+
+/* ── Cổng bị tạm dừng ── */
+
+test("Cổng tạm dừng: không rút, nguyên liệu và quái dung hợp vào mộ như thường, không Mở cổng được", () => {
+  const paused = board({ me: { gate: true, hand: [TINY, TINY], deck: [TINY, WOLF], envHold: { fuse: 7 } } });
   assert.equal(D.fuseGateLive(paused.players[0]), false);
+  assert.match(D.fuseGateBar(paused, 0) ?? "", /tạm dừng/);
   const next = D.fuseSet(paused, 0, ADEPT, 0);
   assert.ok(find(next, 0, ADEPT), next.live);
   assert.equal(drawn(paused, next), 0, next.live);
-  assert.equal(next.players[0].fuseGate.watch.length, 1);
+  assert.deepEqual(grave(next, 0), [TINY, TINY]);
+  const dead = doom(next, 1, find(next, 0, ADEPT).uid);
+  assert.deepEqual(grave(dead, 0), [TINY, TINY, ADEPT]);
+  // Cổng chạy lại: lá đã nằm mộ từ trước ở lại mộ.
+  const live = again(dead, { envHold: undefined, reserve: [pile(WOLF)] });
+  const after = D.summon(live, 0, 1);
+  assert.ok(after.players[0].field[1], after.live);
+  assert.deepEqual(grave(after, 0), [TINY, TINY, ADEPT]);
+});
+
+test("Dung hợp lúc cổng tạm dừng, chết lúc cổng chạy lại: nguyên liệu rời mộ về bộ, không sinh thêm bản", () => {
+  const paused = board({ me: { gate: true, hand: [TINY, TINY], envHold: { fuse: 7 } } });
+  const next = again(D.fuseSet(paused, 0, ADEPT, 0), { envHold: undefined });
+  const dead = doom(next, 1, find(next, 0, ADEPT).uid);
+  assert.deepEqual(grave(dead, 0), [], dead.live);
+  assert.equal(deck(dead, 0, TINY), 2);
 });
 
 test("Phá giải phép thuật của đối thủ chọn env:fuse: cổng tạm dừng 7 lượt", () => {
   const s = board({ me: { gate: true }, foe: { spells: ["pha-giai-phep-thuat"] } });
-  const set = { ...s, turn: 1, round: 1 };
-  const next = flush(D.castSpell(set, 0, "env:fuse"));
+  assert.ok(D.despellEnvs(s.players[0]).includes("fuse"));
+  const next = flush(D.castSpell({ ...s, turn: 1, round: 1 }, 0, "env:fuse"));
   assert.equal(next.players[0].envHold?.fuse, 7, next.live);
   assert.equal(D.fuseGateLive(next.players[0]), false);
+});
+
+/* ── Mở cổng ── */
+
+test("Nhóm = mọi nguyên liệu chung một công thức, gồm bản cùng tên", () => {
+  assert.deepEqual(D.fuseGroup(TINY).sort(), [ADEPT, TINY].sort());
+  assert.deepEqual(D.fuseGroup(CAVALIER).sort(), [CAVALIER, HARE, PUP].sort());
+  assert.deepEqual(D.fuseGroup(PUP).sort(), [CAVALIER, PUP].sort());
+  assert.deepEqual(D.fuseGroup(KNIGHTS[0]).sort(), [...KNIGHTS].sort());
+  assert.deepEqual(D.fuseGroup("ky-si-bong-toi").sort(), ["ky-si-bong-toi", "loi-nguyen-cua-rong"].sort());
+  assert.deepEqual(D.fuseGroup(WOLF), []);
+});
+
+test("Mở cổng, bộ còn 1 loại cùng nhóm (nhiều bản): tự rút, mất 1 mana, lá chọn không mất, nhường quyền", () => {
+  const s = board({ me: { gate: true, hand: [TINY, WOLF], deck: [WOLF, TINY, TINY] } });
+  assert.deepEqual(D.fuseGatePicks(s, 0), [{ pick: "r:0", id: TINY, draws: [{ id: TINY, n: 2 }] }]);
+  assert.ok(D.fuseGateReady(s, 0));
+  const next = D.openFuseGate(s, 0, "r:0");
+  assert.equal(next.players[0].orb, 4, next.live);
+  assert.deepEqual(next.players[0].reserve.map((held) => held.id), [TINY, WOLF, TINY]);
+  assert.equal(deck(next, 0, TINY), 1);
+  assert.equal(next.turn, D.OUT_COMBAT_YIELDS ? 1 : 0);
+  assert.match(next.live ?? "", /Cổng dung hợp: .*Mở cổng/);
+  assert.equal(next.fuseGateDraw?.sides?.[0]?.side, 0);
+});
+
+test("Mở cổng, từ 2 loại: phải chọn loại hợp lệ; chọn quái trên sân; thiếu hay sai thì không mất gì", () => {
+  const s = board({ me: { gate: true, field: [{ slot: 0, mon: mon("k", CAVALIER, 0) }], deck: [PUP, HARE, HARE, WOLF] } });
+  const row = D.fuseGatePicks(s, 0)[0];
+  assert.equal(row.pick, "f:k");
+  assert.deepEqual([...row.draws].sort((a, b) => a.n - b.n), [{ id: PUP, n: 1 }, { id: HARE, n: 2 }]);
+  for (const bad of [null, WOLF, TINY]) {
+    const no = D.openFuseGate(s, 0, "f:k", bad);
+    assert.equal(no.players, s.players);
+    assert.equal(no.turn, 0);
+  }
+  const next = D.openFuseGate(s, 0, "f:k", HARE);
+  assert.deepEqual(next.players[0].reserve.map((held) => held.id), [HARE], next.live);
+  assert.ok(find(next, 0, CAVALIER));
+  assert.equal(next.players[0].order.length, next.players[0].monsterDeck.length + next.players[0].spellDeck.length);
+});
+
+test("Mở cổng: mỗi lượt chung 1 lần, lượt sau dùng lại được; lượt chung của đối thủ vẫn dùng được khi tới quyền", () => {
+  const s = board({ me: { gate: true, hand: [TINY], deck: [TINY, TINY, TINY] } });
+  const foeRound = { ...s, round: 1 };
+  assert.ok(D.fuseGateReady(foeRound, 0));
+  assert.ok(!D.fuseGateReady(s, 1));
+  const next = { ...D.openFuseGate(foeRound, 0, "r:0"), turn: 0 };
+  assert.match(D.fuseGateBar(next, 0) ?? "", /đã Mở cổng/);
+  assert.equal(D.openFuseGate(next, 0, "r:0").players, next.players);
+  assert.ok(D.fuseGateReady({ ...next, clock: next.clock + 1 }, 0));
+});
+
+test("Mở cổng không dùng được: thiếu mana, chưa tới quyền, trong chuỗi, bộ hết lá cùng nhóm, không có cổng", () => {
+  const base = { gate: true, hand: [TINY], deck: [TINY] };
+  const ok = board({ me: base });
+  assert.ok(D.fuseGateReady(ok, 0));
+  assert.ok(!D.fuseGateReady({ ...ok, players: ok.players.map((p) => ({ ...p, orb: 0 })) }, 0));
+  assert.ok(!D.fuseGateReady({ ...ok, turn: 1 }, 0));
+  assert.ok(!D.fuseGateReady(board({ me: { ...base, deck: [WOLF] } }), 0));
+  assert.ok(!D.fuseGateReady(board({ me: { ...base, gate: false } }), 0));
+  const foe = board({ me: base, foe: { field: [{ slot: 0, mon: mon("e", EYE, 0) }] } });
+  const hit = D.attackFace({ ...foe, turn: 1, round: 1 }, "e");
+  assert.equal(hit.step, "respond");
+  assert.ok(!D.fuseGateReady(hit, 0));
+});
+
+test("Máy biết Mở cổng: nước đi rút lá ghép được ngay", () => {
+  const s = { ...board({ foe: { gate: true, hand: [CAVALIER, GAZ], deck: [HARE, WOLF, GAZ, BER] } }), turn: 1, round: 1, mode: "ai" };
+  const moves = B.mainMoves(s).filter((move) => move.act[0] === "gate");
+  assert.equal(moves.length, 1);
+  const next = B.runAct(s, moves[0].act);
+  const got = next.players[1].reserve.at(-1).id;
+  assert.ok([HARE, BER].includes(got), got);
+  assert.equal(next.players[1].orb, 4);
 });
 
 // Môi trường và tường thành DÙNG CHUNG 6 ô thành (chủ game 21/12): mỗi môi trường (lá môi trường/GX-01, Cổng dung hợp,

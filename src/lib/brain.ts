@@ -124,6 +124,10 @@ import {
   spiritAllies,
   spiritFoes,
   useMagnetField,
+  fuseGatePicks,
+  fuseGateReady,
+  fuseRecipes,
+  openFuseGate,
   VALK,
   VALK_SWAP_MAX,
   VALK_SWAP_SKILL,
@@ -205,6 +209,7 @@ export type Act =
   | ["spirit", string, string]
   | ["uncap", string, "front" | "back"]
   | ["field", number]
+  | ["gate", string, string]
   | ["fog", number]
   | ["magnet", string, "front" | "back" | null]
   | ["upkeep", boolean];
@@ -291,6 +296,8 @@ export function runAct(state: Duel, act: Act): Duel {
       return uncapHat(state, ME, act[1], act[2]);
     case "field":
       return useMagnetField(state, ME, act[1]);
+    case "gate":
+      return openFuseGate(state, ME, act[1], act[2]);
     case "fog":
       return answerFog(state, act[1]);
     case "magnet":
@@ -881,6 +888,51 @@ function fieldMoves(state: Duel, list: Move[]) {
 }
 
 /**
+ * Mở cổng của Cổng dung hợp: máy chọn loại lá đáng rút nhất trong mọi nhóm mở được (`gateWorth`), rồi để điểm thế trận quyết định có
+ * đáng 1 mana và lượt hành động không.
+ */
+function gateMoves(state: Duel, list: Move[]) {
+  if (!fuseGateReady(state, ME)) return;
+  let best: { pick: string; id: string; worth: number } | null = null;
+  const seen = new Set<string>();
+  for (const { pick, draws } of fuseGatePicks(state, ME)) {
+    for (const { id } of draws) {
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const worth = gateWorth(state, id);
+      if (!best || worth > best.worth) best = { pick, id, worth };
+    }
+  }
+  if (best) tryMove(list, state, ["gate", best.pick, best.id]);
+}
+
+/** Giá trị của lá nguyên liệu `id` nếu lên tay máy: ghép được ngay ra quái dung hợp nào (cộng thêm quái ra), đủ sao triệu hồi, chỉ số. */
+function gateWorth(state: Duel, id: string): number {
+  const body = (cardId: string) => {
+    const card = monsterCard(cardId);
+    return card ? starsOf(card) * 1.4 + card.atk * 1.3 + card.hp * 1.05 + card.def * 0.9 + card.mdef * 0.6 : 0;
+  };
+  const me = state.players[ME];
+  const have = [...me.reserve.map((held) => held.id), ...live(me.field).map((mon) => mon.cardId)];
+  const enough = (materials: readonly string[], pool: string[]) => {
+    const left = [...pool];
+    return materials.every((mat) => {
+      const at = left.indexOf(mat);
+      if (at >= 0) left.splice(at, 1);
+      return at >= 0;
+    });
+  };
+  let fused = 0;
+  for (const row of fuseRecipes()) {
+    if (!row.materials.includes(id) || !enough(row.materials, [id, ...have])) continue;
+    // Đã đủ nguyên liệu từ trước thì lá này không mở thêm đường mới, chỉ tính nửa; quái ra còn thiếu sao thì giảm dần.
+    const short = Math.max(0, starsOf(monsterCard(row.result)) - 1 - me.stars);
+    fused = Math.max(fused, (body(row.result) + 5) / (enough(row.materials, have) ? 2 : 1) / (1 + short));
+  }
+  return body(id) - 2 * Math.max(0, starsOf(monsterCard(id)) - me.stars) + 2 * fused;
+}
+
+/**
  * Các nút riêng ngoài thanh skill (play.tsx): Nghi thức của Phù Thuỷ Áo Đen (hiến 2 quái 1–3 sao, máy thử các cặp rẻ nhất),
  * gọi Nhà ảo thuật hỗn mang khi Vùng hỗn mang về 0 (hàng trước/sau), Hiến tế của Gaia và hiến quái 1 sao qua Vùng hỗn mang.
  */
@@ -1057,6 +1109,7 @@ export function mainMoves(state: Duel): Move[] {
   }
   spellMoves(state, list);
   fieldMoves(state, list);
+  gateMoves(state, list);
   riteMoves(state, list);
   // Nhảy ra / Huỷ mũ (Mũ ảo thuật): không tốn hành động, máy thử cả hai hàng rồi để điểm quyết định.
   for (const mon of me.field) {

@@ -2153,7 +2153,7 @@ const GATE_SPELLS: SpellCard[] = [
     id: "cong-dung-hop",
     name: "Cổng dung hợp",
     gems: 0,
-    effect: "Tự đưa lên sân, khi bộ bài của bạn là \"Bộ bài dung hợp\",\nMở cổng: mỗi khi bạn triệu hồi 1 quái thú dung hợp hoặc khi nó xuống mồ, bạn được rút 1 lá bài (nếu đó là quái dung hợp bậc 2 thì được rút 2 lá)\nLưu ý:\nBộ bài dung hợp, là bộ bài có ít nhất 5 quái thú hợp nhất trở lên.\nNếu bạn đã nhận 1 lá từ quái dung hợp bậc 1, thì chỉ nhận thêm 1 lá khi nâng lên bậc 2.\nMỗi loại quái thú hợp nhất chỉ tính 1 lần.",
+    effect: "Tự đưa lên sân, khi bộ bài của bạn là \"Bộ bài dung hợp\",\nMở cổng: Mỗi lượt, bạn được phép tiêu hao 1 mana, để chọn 1 lá bài nguyên liệu dung hợp ở trên tay hoặc trên sân, sau đó rút 1 lá bài nguyên liệu cùng nhóm lên tay.\nTrở về: Khi các lá bài nguyên liệu và bài dung hợp hy sinh, nó được trả về bộ bài dưới dạng các lá bài nguyên liệu mà không đi vào mộ.\nMỗi khi bạn dung hợp và triệu hồi thành công, với mỗi bậc dung hợp bạn được rút 1 lá bài.\nLưu ý:\nBộ bài dung hợp, là bộ bài có ít nhất 5 quái thú hợp nhất trở lên.",
     env: true,
     picture: "spell:cong-dung-hop",
   },
