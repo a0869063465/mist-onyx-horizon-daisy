@@ -21,9 +21,33 @@ APK chơi Vs Máy qua ba cửa mới trên máy chủ của bản web. Mới ở
 - Build bản thật rồi gọi ba cửa trên gói đã build: chạy.
 - CHƯA thử: kho Neon thật, Vercel thật, APK trên điện thoại.
 
+## Hàng chờ và bảng hỏi (nhánh `claude/godot-may-chu-3`, CHƯA lên bản người chơi)
+
+Chuyển từ `hangcho/maychu/` của repo Godot (nhánh `claude/laughing-allen-blill8`), hợp đồng ở `hangcho/HOP-DONG.md`.
+
+- Thêm lệnh `POST /api/apk/tran/<id>/tra-loi`, `thu`, `mo`, `lam`; gói trận thêm `hoi`, `mo`, `chuoi` (mỗi trạng thái). Mã ở `src/lib/apk/` (`tran.ts`, `khung.ts`, `bang.ts`, `tuy.ts`, `chuoi.ts`).
+- Lấy thêm commit `85a65c0` của `claude/godot-may-chu-2` (nước Ẩn, đổi bài khởi đầu). Không lấy phần tài khoản, đồng bộ.
+- Khác bản phiên C (vì Vercel không giữ gì trong bộ nhớ): bảng đang mở dở cất thành đường đi (mục đã bấm + các lựa chọn) rồi dựng lại; hàng chờ cất cùng trận; biểu tượng đánh số riêng theo trận (`o1`, `o2`...). Lệnh mở/trả lời bảng ghi kho dù không đổi bước; ghi chỉ khi kho đúng bản đã đọc.
+- Hàm của `play.tsx` lấy lúc build (`scripts/apk/web-play-plugin.mjs`, khai trong `vite.config.ts`). `play.tsx`, `duel.ts` không sửa, không thêm bảng kho.
+- Giới hạn gọi giữ nguyên; `thu`, `mo`, `tra-loi`, `lam` tính chung vào mức 150 lần / phút.
+
+Kiểm: `npm run build && node scripts/apk-hoi-rules.mjs` (bảng hiếm + nhiều trận qua HTTP trên gói đã build, kho PGLite).
+
+Đã kiểm (máy cloud): tsc 0 lỗi; `round-rules` 195/195; `apk-tran-rules` 40 trận đạt; `npm run build` chạy; `apk-hoi-rules` trên gói đã build: 13 loại bảng hiếm đạt, 200 trận (198 xong, 2 chạm trần 400 bước), 1439 lần đọc lại khớp, 0 trận lỗi, 0 lỗi máy chủ. CHƯA thử: Neon thật, Vercel thật, Godot nối vào bản này, điện thoại.
+
+Số đo: lệnh chậm nhất 5,8 s (bài 200 trận, 4 máy chủ cùng chạy, máy nghĩ 15 ms; trên mạng máy nghĩ tới 300 ms mỗi nước nên lượt máy dài có thể lâu hơn); trả về lớn nhất 687 KB nén (bài `apk-tran-rules`), trước đây 105 KB.
+
+Rủi ro thêm:
+
+- Web đổi tên hàm trong `play.tsx` mà cửa APK mượn: web vẫn build, cửa APK lỗi 500; build in dòng "CỬA APK HỎNG". Đổi chữ ký hay cách dùng thì tsc không bắt được: đổi `play.tsx` xong chạy bài thử trên.
+- Chỗ đứng và đường chảy của hàng chờ (`chuoi.ts`) và các bảng (`bang.ts`, `tuy.ts`) là bản chép tay từ `play.tsx`: web đổi màn trận thì APK không tự theo.
+- `lam` chạy bất kỳ việc nào `duel.ts` nhận (theo hợp đồng); gửi bậy chỉ hỏng trận của chính người gửi.
+- Gói trận to hơn trước (thêm hàng chờ); chọn lá gọi `thu` mỗi lần bấm, tốn thêm lượt gọi Vercel và đọc kho.
+- Những chỗ phiên C ghi còn thiếu hoặc khác web vẫn còn (xem `ban-giao/C.md`).
+
 ## Việc cần làm để lên mạng (chủ game duyệt)
 
-1. Gộp `claude/godot-may-chu` vào `gop-cho-main`, rồi áp `main` như thường. Lúc deploy, bảng mới tự được tạo (`db:migrate`); không đụng bảng nào đang có.
+1. Gộp `claude/godot-may-chu-3` vào `gop-cho-main`, rồi áp `main` như thường. Lúc deploy, bảng mới tự được tạo (`db:migrate`); không đụng bảng nào đang có.
 2. Ở repo Godot, `project.godot` mục `[clash] may_chu` đổi thành `https://<địa chỉ web>/api/apk`, rồi xuất APK lại (cần quyền Internet trong bản xuất Android). Mã `tran/` không phải sửa.
 3. Mở một trận trên điện thoại, đi vài nước.
 
@@ -38,4 +62,5 @@ Không cần khoá mới, không cần dịch vụ mới.
 - Web đổi luật thì APK theo ngay (cùng mã). Trận đang dở lúc deploy có thể lỗi, mở trận mới là được.
 - `duel.ts` có vài biến tạm ngoài trạng thái trận. Theo mã đã xem thì chỉ sống trong một nước, nhưng bài thử chạy trong một tiến trình nên chưa chứng minh được khi hai nước rơi vào hai máy chủ khác nhau.
 - Như `maychu/`: chỉ Vs Máy; danh sách nước đi có thể dư so với web; chưa có tài khoản, lịch sử, đấu người.
+- APK bản cũ (chưa có bảng) vẫn đi nước bằng `nuoc` được.
 - `maychu/` của repo Godot giờ là bản thứ hai của cùng phần nối (chép vào `src/lib/apk/`). Sửa một bên thì sửa cả bên kia.

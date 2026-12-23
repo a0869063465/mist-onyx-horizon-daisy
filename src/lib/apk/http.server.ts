@@ -1,11 +1,12 @@
 /**
- * Ba cửa của APK Godot dưới `/api/apk` (web không dùng): POST /tran, POST /tran/<id>/nuoc, GET /tran/<id>.
+ * Cửa của APK Godot dưới `/api/apk` (web không dùng): POST /tran, GET /tran/<id>, POST /tran/<id>/<lệnh>
+ * (`nuoc`, `tra-loi`, `thu`, `mo`, `lam`).
  * Trận cất trong bảng riêng `clash_apk_matches` của kho sẵn có (mỗi lệnh có thể rơi vào một máy chủ khác nhau).
  */
 import { createHash, randomUUID } from "node:crypto";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { getSql } from "@/lib/db";
-import { newMatch, play, readDeck, reply, type Match } from "./tran.ts";
+import { freeze, handle, newMatch, readDeck, reply, thaw, VERBS, type Match } from "./tran.ts";
 
 /** Trận bỏ quá một ngày thì xoá. */
 const TTL = 24 * 60 * 60 * 1000;
@@ -30,8 +31,8 @@ async function squeeze(request: Request, response: Response): Promise<Response> 
 }
 
 /** Trận cất trong kho ở dạng nén: nhỏ hơn hơn mười lần, đỡ tốn hạn mức của kho dùng chung với web. */
-const pack = (match: Match) => gzipSync(JSON.stringify(match), { level: 4 }).toString("base64");
-const unpack = (data: string) => JSON.parse(gunzipSync(Buffer.from(data, "base64")).toString()) as Match;
+const pack = (match: Match) => gzipSync(freeze(match), { level: 4 }).toString("base64");
+const unpack = (data: string) => thaw(gunzipSync(Buffer.from(data, "base64")).toString());
 
 async function readBody(request: Request): Promise<Record<string, unknown> | null> {
   if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY) return null;
@@ -45,10 +46,11 @@ async function readBody(request: Request): Promise<Record<string, unknown> | nul
   }
 }
 
-async function load(id: string): Promise<Match | null> {
+/** Trận kèm đúng bản đang cất (`data`), để lúc ghi biết kho có đổi chưa. */
+async function load(id: string): Promise<{ match: Match; data: string } | null> {
   const sql = await getSql();
   const [row] = await sql<{ data: string }>`select data from clash_apk_matches where id = ${id}`;
-  return row?.data ? unpack(row.data) : null;
+  return row?.data ? { match: unpack(row.data), data: row.data } : null;
 }
 
 /**
@@ -114,13 +116,19 @@ async function reserve(id: string, caller: string): Promise<"ok" | "nhieu-tran" 
   return "ok";
 }
 
-/** Chỉ ghi khi kho vẫn ở bước `from`: hai lệnh đến cùng lúc thì một lệnh thua. */
-async function save(match: Match, from: number): Promise<boolean> {
+/**
+ * Chỉ ghi khi kho vẫn đúng bản đã đọc: hai lệnh đến cùng lúc thì một lệnh thua. So cả bản cất, không chỉ số bước, vì
+ * mở hay trả lời một bảng nối tiếp đổi trận mà không đổi bước.
+ */
+async function save(match: Match, was: string): Promise<boolean> {
   const sql = await getSql();
   const rows = await sql`update clash_apk_matches set buoc = ${match.buoc}, data = ${pack(match)}, done = ${match.state.winner !== null}, updated_at = ${Date.now()}
-    where id = ${match.id} and buoc = ${from} returning id`;
+    where id = ${match.id} and data = ${was} returning id`;
   return rows.length > 0;
 }
+
+/** Phần của trận mà một lệnh có thể đổi; không đổi thì khỏi ghi kho (`thu`, lệnh bị từ chối). */
+const mark = (match: Match) => JSON.stringify([match.buoc, match.ver, match.peek, match.open]);
 
 /** `path`: phần sau `/api/apk/`, ví dụ "tran/<id>/nuoc". */
 export async function apkRequest(request: Request, path: string): Promise<Response> {
@@ -143,23 +151,21 @@ async function answer(request: Request, path: string): Promise<Response> {
       const seat = await reserve(fresh, caller);
       if (seat !== "ok") return send(seat === "het-cho" ? 503 : 429, { loi: seat });
       const made = newMatch(fresh, deck);
-      await save(made.match, 0);
+      await save(made.match, "");
       return send(200, made.body);
     }
-    const match = id && id.length < 80 ? await load(id) : null;
-    if (!match) return send(404, { loi: "mat-tran" });
+    const loaded = id && id.length < 80 ? await load(id) : null;
+    if (!loaded) return send(404, { loi: "mat-tran" });
+    const { match, data } = loaded;
     if (request.method === "GET" && !verb) return send(200, reply(match));
-    if (request.method === "POST" && verb === "nuoc") {
+    if (request.method === "POST" && verb && VERBS.has(verb)) {
       const body = await readBody(request);
       if (!body) return send(400, { loi: "than" });
-      const from = match.buoc;
-      // Bấm hai lần hay bấm vào màn hình cũ: không chạy, gửi lại trận đang có.
-      if (body.buoc !== from) return send(409, reply(match));
-      const done = play(match, Number(body.ma));
-      if (!done) return send(400, reply(match));
-      if (await save(match, from)) return send(200, done);
+      const before = mark(match);
+      const done = handle(match, verb, body);
+      if (mark(match) === before || (await save(match, data))) return send(done.status, done.body);
       const now = await load(match.id);
-      return now ? send(409, reply(now)) : send(404, { loi: "mat-tran" });
+      return now ? send(409, reply(now.match)) : send(404, { loi: "mat-tran" });
     }
     return send(404, { loi: "khong-co" });
   } catch (error) {
