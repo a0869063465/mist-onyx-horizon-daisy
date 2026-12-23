@@ -30,6 +30,7 @@ assert.equal(login.status, 200);
 const phien = login.body.phien;
 assert.ok(login.body.ho_so.thu.length > 0 && login.body.ho_so.bo_bai.decks.length > 0);
 assert.equal((await call("tk/ho-so", { phien: "0".repeat(64) })).status, 401);
+assert.ok(Object.keys(login.body.ho_so.dung_duoc).length > 10);
 ok("đăng nhập, sai mật khẩu, phiên lạ");
 
 const gift = login.body.ho_so.thu.find((m) => m.no && m.qua.length);
