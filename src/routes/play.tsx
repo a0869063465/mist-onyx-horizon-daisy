@@ -14742,6 +14742,15 @@ function PlayPage() {
               const next = stepLit(dir);
               if (next) setAimLit(next);
             }}
+            onOk={() => {
+              if (!aimLit) return;
+              const key = aimLit;
+              setAimLit(null);
+              setPadBox(null);
+              holdNotice("");
+              suppressClick.current = false;
+              slideFire.current(key);
+            }}
           />
         ) : null}
         {drag ? (
