@@ -214,5 +214,96 @@ await test("trang cũ đăng xuất (không đồng bộ) không mất gì của
   assert.equal(data["clash-hints"], "h");
 });
 
+// ---- Soát lần hai (23/12): mỗi ca là một lỗi có thật của bản trước. ----
+
+await test("mất câu trả lời hai lần liền: không trừ sao hai lần", async () => {
+  const [n, a] = await pair({ "clash-stars": "100" });
+  a.data["clash-stars"] = "90";
+  a.net = "lost";
+  await a.sync();
+  a.data["clash-stars"] = "80";
+  a.net = "lost";
+  await a.sync();
+  a.data["clash-stars"] = "70";
+  assert.ok(await a.sync());
+  assert.deepEqual([a.data["clash-stars"], (await server_(n))["clash-stars"]], ["70", "70"]);
+});
+
+await test("mất câu trả lời rồi máy khác và APK ghi xen: vẫn biết gói của mình đã tới", async () => {
+  const [n, a, b] = await pair({ "clash-stars": "100" });
+  a.data["clash-stars"] = "90";
+  a.net = "lost";
+  await a.sync();
+  b.data["clash-stars"] = "105";
+  await b.sync();
+  await change(sql, n, () => localStorage.setItem("clash-stars", String(Number(localStorage.getItem("clash-stars")) + 1)));
+  await a.sync();
+  await b.sync();
+  assert.deepEqual([a.data["clash-stars"], b.data["clash-stars"]], ["96", "96"]);
+});
+
+await test("hai máy cùng thắng số sao bằng nhau: cộng cả hai", async () => {
+  const [, a, b] = await pair({ "clash-stars": "10" });
+  a.data["clash-stars"] = "12";
+  b.data["clash-stars"] = "12";
+  await a.sync();
+  await b.sync();
+  await a.sync();
+  assert.deepEqual([a.data["clash-stars"], b.data["clash-stars"]], ["14", "14"]);
+});
+
+await test("hai máy cùng tạo bộ bài trùng số, hoặc cùng xếp lại một bộ: giữ cả hai", async () => {
+  const deck = (n, name, at, ...monsters) => ({ n, name, at, monsters, spells: [] });
+  const book = (...decks) => J({ decks, active: 1 });
+  const [n, a, b] = await pair({ "clash-deck-book": book(deck(1, "goc", 1, "x")) });
+  a.data["clash-deck-book"] = book(deck(1, "goc", 1, "x"), deck(2, "A", 5, "a"));
+  b.data["clash-deck-book"] = book(deck(1, "goc", 1, "x"), deck(2, "B", 6, "b"));
+  for (const d of [a, b, a]) await d.sync();
+  const lists = (text) => JSON.parse(text).decks.map((d) => d.monsters.join()).sort();
+  assert.deepEqual(lists(a.data["clash-deck-book"]), ["a", "b", "x"]);
+  const [ea, eb] = [JSON.parse(a.data["clash-deck-book"]), JSON.parse(b.data["clash-deck-book"])];
+  ea.decks.find((d) => d.n === 1).monsters = ["x", "a1"];
+  eb.decks.find((d) => d.n === 1).monsters = ["x", "b1"];
+  a.data["clash-deck-book"] = J(ea);
+  b.data["clash-deck-book"] = J(eb);
+  for (const d of [a, b, a]) await d.sync();
+  assert.deepEqual(lists((await server_(n))["clash-deck-book"]), ["a", "b", "x,a1", "x,b1"]);
+  const numbers = JSON.parse(a.data["clash-deck-book"]).decks.map((d) => d.n);
+  assert.equal(new Set(numbers).size, numbers.length);
+  assert.equal(a.data["clash-deck-book"], b.data["clash-deck-book"]);
+});
+
+await test("trang bị tắt giữa lúc ghi bản của kho: mở lại không cộng trừ hai lần", async () => {
+  for (const cut of [1, 2, 3]) {
+    const [n, a, b] = await pair({ "clash-stars": "10", "clash-owned": J(["x"]), "clash-hints": "1" });
+    b.data["clash-stars"] = "20";
+    b.data["clash-owned"] = J(["x", "b"]);
+    b.data["clash-hints"] = "2";
+    await b.sync();
+    a.data["clash-stars"] = "7";
+    a.data["clash-owned"] = J(["x", "a"]);
+    // Tắt trang sau `cut` lần ghi: mọi lần ghi sau đó (cả sổ) không tới máy, lượt đồng bộ không bao giờ xong.
+    let left = cut;
+    let dead = false;
+    const io = {
+      read: () => ({ ...a.data }),
+      write: (k, v) => {
+        if (dead || left === 0) return void (dead = true);
+        left -= 1;
+        if (v === undefined) delete a.data[k];
+        else a.data[k] = v;
+      },
+      loadMeta: () => structuredClone(a.meta),
+      saveMeta: (m) => void (dead || left === 0 ? (dead = true) : (a.meta = structuredClone(m))),
+      send: async (push) => (dead ? null : pushState(sql, n, structuredClone(push))),
+    };
+    await syncRun(io);
+    assert.ok(await a.sync());
+    assert.equal(a.data["clash-stars"], "17", `tắt sau ${cut} lần ghi`);
+    assert.deepEqual(JSON.parse(a.data["clash-owned"]).sort(), ["a", "b", "x"]);
+    assert.deepEqual(await server_(n), { ...a.data, "clash-starter-v1": "1" });
+  }
+});
+
 await server.close();
 process.exit(0);

@@ -24,7 +24,8 @@ const listeners = new Set<() => void>();
 function load(): Box {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? "{}") as unknown;
-    return raw && typeof raw === "object" ? (raw as Box) : {};
+    // Không có prototype: mã thư do máy khách gửi (`__proto__`, `constructor`) không được trỏ vào đối tượng chung của máy chủ.
+    return Object.assign(Object.create(null), raw && typeof raw === "object" ? raw : {}) as Box;
   } catch {
     return {};
   }
