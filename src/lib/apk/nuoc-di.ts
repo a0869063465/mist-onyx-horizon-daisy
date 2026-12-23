@@ -9,22 +9,27 @@ import { fieldBindsFor } from "@/lib/field-chips";
 
 export type Duel = D.Duel;
 /** Việc riêng của người chơi mà `Act` của máy không có. */
-export type Move = Act | ["ok"] | ["keep"] | ["pull"] | ["answer", string, ...unknown[]];
+export type Move = Act | ["ok"] | ["keep"] | ["swapOpen", number[], number[]] | ["hide", number, number] | ["pull"] | ["answer", string, ...unknown[]];
 
 export const ME = 0;
 
 const QUIET = new Set(["log", "live", "events", "stepNo", "fx", "tone", "glimpse", "seq"]);
+/** Trường chỉ còn đến việc kế tiếp: một lời từ chối (`note`) cũng xoá chúng, nên việc bị xoá không tính là trận đổi. */
+const FADES = ["skill", "starPing", "mends", "rites", "trap"] as const;
 /** Trận có đổi thật không (một dòng "không được" trong nhật ký không tính). */
 export function changed(before: Duel, after: Duel): boolean {
   if (before === after) return false;
-  const bare = (s: Duel) => JSON.stringify(s, (key, value) => (QUIET.has(key) ? undefined : value));
+  const gone = new Set<string>(FADES.filter((key) => after[key] == null));
+  const bare = (s: Duel) => JSON.stringify(s, function (this: unknown, key, value) {
+    return QUIET.has(key) || (gone.has(key) && this === s) ? undefined : value;
+  });
   return bare(before) !== bare(after);
 }
 
 /**
  * Câu trả lời cho câu hỏi giữa trận: ["answer", tên, ...đối số]. Sinh dư các lựa chọn có thể, hàm của duel.ts tự loại
- * cái không hợp lệ (bước thử trong `legalMoves`). Chọn NHIỀU lá một lần (bỏ lá dư, Úp mũ, gọi lại) mới có lựa chọn
- * đơn giản nhất; phiên C làm bảng chọn đầy đủ.
+ * cái không hợp lệ (bước thử trong `legalMoves`). Chọn NHIỀU lá một lần (bỏ lá dư, Úp mũ, gọi lại) thì sinh đủ mọi
+ * tổ hợp, điện thoại chỉ cần khớp tổ hợp người chơi đánh dấu.
  */
 const ANSWERS = {
   answerSword: D.answerSword, answerPrey: D.answerPrey, answerPlume: D.answerPlume, answerLegs: D.answerLegs, answerUpkeep: D.answerUpkeep,
@@ -35,6 +40,46 @@ const ANSWERS = {
   answerTrim: D.answerTrim, skipCounter: D.skipCounter, pickCounter: D.pickCounter, confirmSwap: D.confirmSwap, confirmHats: D.confirmHats,
   confirmRecall: D.confirmRecall,
 } as unknown as Record<string, (s: Duel, ...args: unknown[]) => Duel>;
+
+/** Trần số tổ hợp cho một bảng chọn nhiều lá, để câu trả lời không phình vô hạn. */
+const COMBO_CAP = 1000;
+
+/** Mọi tổ hợp của `items` có số phần tử trong [min, max], giữ thứ tự, tổ hợp ít lá trước. */
+export function combos<T>(items: readonly T[], min: number, max: number): T[][] {
+  const out: T[][] = [];
+  for (let size = Math.max(0, min); size <= Math.min(max, items.length); size += 1) {
+    const pick = (from: number, chosen: T[]) => {
+      if (out.length >= COMBO_CAP) return;
+      if (chosen.length === size) {
+        out.push(chosen);
+        return;
+      }
+      for (let i = from; i <= items.length - (size - chosen.length); i += 1) pick(i + 1, [...chosen, items[i]!]);
+    };
+    pick(0, []);
+  }
+  return out;
+}
+
+/**
+ * Đổi bài khởi đầu: mọi cách chọn lá để thay. Lá tự rút lượt đầu không nằm trong bảng đổi bài (lá quái cuối nếu còn hơn
+ * 2, không thì lá phép cuối), đúng như `opener-screen` của web.
+ */
+function openerMoves(state: Duel): Move[] {
+  const me = state.players[ME];
+  const drawn = (me.draws ?? 0) >= 1;
+  const skipMonster = drawn && me.reserve.length > 2;
+  const skipSpell = drawn && !skipMonster && me.hand.length > 1;
+  const cards = [
+    ...me.reserve.slice(0, me.reserve.length - (skipMonster ? 1 : 0)).map((_, i) => ({ monster: true, i })),
+    ...me.hand.slice(0, me.hand.length - (skipSpell ? 1 : 0)).map((_, i) => ({ monster: false, i })),
+  ];
+  return combos(cards, 1, cards.length).map((set): Move => [
+    "swapOpen",
+    set.filter((card) => card.monster).map((card) => card.i),
+    set.filter((card) => !card.monster).map((card) => card.i),
+  ]);
+}
 
 function answers(state: Duel): Move[] {
   const me = state.players[ME];
@@ -86,19 +131,19 @@ function answers(state: Duel): Move[] {
   if (state.rescueAsk?.[0]) each("answerRescue", state.rescueAsk[0].picks);
   if (state.wileAsk?.[0]) each("answerWile", state.wileAsk[0].picks);
   if (state.sanganAsk) each("answerSangan", D.handPicks(me));
-  if (state.trimAsk?.[0]) {
-    add("answerTrim", D.aiTrimPick(state, ME));
+  if (state.trimAsk?.[0]?.side === ME) {
+    // Chỉ sinh tổ hợp đúng số lá: hàm luật nhận tổ hợp sai sẽ bỏ ngẫu nhiên.
+    const need = D.handCount(me) - D.HAND_CAP;
+    if (need > 0) for (const set of combos(D.handPicks(me), need, need)) add("answerTrim", set);
     add("answerTrim", null);
   }
   if (state.swap?.locked) for (const token of D.swapRows(me)) add("confirmSwap", state.swap.locked, token);
   if (state.hatAsk) {
     const others = D.hatOthers(state, ME, state.hatAsk.locked);
-    for (let n = 0; n <= others.length; n += 1) add("confirmHats", others.slice(0, n));
+    for (const set of combos(others, 0, others.length)) add("confirmHats", set);
   }
   if (state.recall != null) {
-    const size = me.spent?.length ?? 0;
-    for (let i = 0; i < size; i += 1) add("confirmRecall", [i]);
-    add("confirmRecall", []);
+    for (const set of combos(me.reserve.map((_, i) => i), 0, me.reserve.length)) add("confirmRecall", set);
   }
   return list;
 }
@@ -117,6 +162,10 @@ export function apply(state: Duel, move: Move): Duel {
       return state.reel ? D.pullReel(state) : D.pullWheel(state);
     case "keep":
       return D.openerSwap(state, ME, { reserve: [], hand: [] });
+    case "swapOpen":
+      return D.openerSwap(state, ME, { reserve: move[1], hand: move[2] });
+    case "hide":
+      return D.summonHidden(state, move[1], move[2] as D.Slot);
     case "answer":
       return ANSWERS[move[1]]?.(state, ...move.slice(2)) ?? state;
     case "summon":
@@ -135,7 +184,7 @@ export function apply(state: Duel, move: Move): Duel {
 }
 
 function candidates(state: Duel): Move[] {
-  if (state.opener && !state.opener.done[ME]) return [["keep"]];
+  if (state.opener && !state.opener.done[ME]) return [["keep"], ...openerMoves(state)];
   if (state.fast) return state.fast.by === ME ? [["ok"]] : [];
   if (state.reel) return ownerOf(state, state.reel.uid) === ME ? [["pull"], ["ok"]] : [];
   if (state.wheel) return ownerOf(state, state.wheel.uid) === ME ? [["pull"], ["ok"]] : [];
@@ -171,7 +220,7 @@ function candidates(state: Duel): Move[] {
   me.reserve.forEach((held, index) => {
     const must = D.vowNeed(held.id, held.saved?.level ?? 1);
     me.field.forEach((unit, slot) => {
-      if (!unit) list.push(["summon", index, slot as 0 | 1 | 2]);
+      if (!unit) list.push(["summon", index, slot as 0 | 1 | 2], ["hide", index, slot]);
     });
     const offers = D.vowOffers(state, ME, held.id);
     const free = me.field.findIndex((unit) => !unit);
