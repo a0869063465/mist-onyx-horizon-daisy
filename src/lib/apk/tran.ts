@@ -37,7 +37,8 @@ export type Match = {
 const MAX_STEPS = 40;
 
 const FOE = 1;
-const BRAIN_MS = 300;
+/** Máy nghĩ mỗi nước tối đa chừng này (bài thử hạ xuống cho nhanh). */
+const BRAIN_MS = Number(process.env.BRAIN_MS ?? 300);
 
 /** Bộ bài điện thoại gửi lên: đúng lá, đúng số bản, đủ số lá theo `catalog.ts`. Không hợp lệ thì null. */
 export function readDeck(raw: unknown): Deck | null {
