@@ -387,10 +387,9 @@ export type FieldMon = {
   /** Quái dung hợp (Giải trừ hợp nhất, chủ game 21/12): id các quái nguyên liệu GỐC đã dùng (nhiều tầng thì trải phẳng tới lá
    *  không phải quái dung hợp). Không có thì suy từ công thức (`unfuseMats`). */
   fusedFrom?: string[];
-  /** Cổng dung hợp (chủ game 23/12), phần của `fusedFrom`: `fusedIn` = lá gốc đang nằm trong quái này (không vào mộ lúc dung hợp);
-   *  `fusedAway` = không phải lá của chủ nó hoặc là bản sao, quái chết không sinh lá đó về bộ. Lá còn lại đã vào mộ lúc dung hợp. */
-  fusedIn?: string[];
-  fusedAway?: string[];
+  /** Mã riêng của lá bài thật (`Duel.cardBook`), chỉ có ở lá đã từng làm nguyên liệu dung hợp và ở quái dung hợp: nhờ nó Giải trừ hợp
+   *  nhất tìm đúng lá nguyên liệu dù lá đang ở bộ bài, trên tay, trong mộ hay trên sân. */
+  cid?: string;
   /** Lá này là bản sao của Kính vạn hoa: Cổng dung hợp không trả nó về bộ bài, chết thì biến mất. */
   copied?: true;
   /** Buff có lợi từ BÊN NGOÀI tác động thẳng lên quái này mà chỉ nằm trong chỉ số/`raised` (Giải trừ hợp nhất gỡ được,
@@ -404,13 +403,17 @@ export type KinStats = { hp: number; maxHp: number; atk: number; def: number; md
 export type PileKind = "monster" | "spell";
 
 /** Cổng dung hợp: một quái vừa vào mộ bên `at`, chủ lá là `side` (`gateReturn`). */
-type GateFell = { at: Side; side: Side; id: string; uid?: string; kin?: string; from?: string[]; within?: string[]; away?: string[]; copied?: true; split?: true; fake?: true };
+type GateFell = { at: Side; side: Side; id: string; uid?: string; kin?: string; cid?: string; copied?: true; fake?: true };
+/** Một lá nguyên liệu gốc của quái dung hợp: `cid` = đúng lá đó (`cardBook`), `copied` = nó là bản sao của Kính vạn hoa. */
+type MatRef = { id: string; cid?: string; copied?: true };
+
+export type FuseGateFlight = { id: string; from: "hand" | "field"; to: "deck" | "gone" | "away"; index?: number; slot?: number; uid?: string };
 
 /** One monster just killed by an enemy monster, kept for Đòn cuối cùng: as it was before it fell, and who killed it. */
 export type RiteDead = { uid: string; slot: Slot; mon: FieldMon; killer: string };
 
 /** `fade`: Tan rã (chủ game 29/11), hết lượt chung chưa triệu hồi thì bị bỏ như bỏ bài. `phoenix`: rút từ Dấu ấn phượng hoàng. */
-export type PileMon = { id: string; hp: number; maxHp: number; saved?: Omit<FieldMon, "uid">; /** Bản sao của Kính vạn hoa (`FieldMon.copied`). */ copied?: true; /** Quái dung hợp về bộ bài (không giữ `saved`) vẫn mang các lá nguyên liệu bên trong (Cổng dung hợp). */ fused?: Pick<FieldMon, "fusedFrom" | "fusedIn" | "fusedAway">; /** Lượt chung (clock) lá nam châm vừa chịu từ lực lên tay (chủ game 16/12): làm mới bài trên tay bỏ qua nó trong lượt đó. */ jolt?: number; toll?: boolean; freeAt?: number; fake?: boolean; fade?: boolean; phoenix?: boolean; pactCut?: number; pactSigned?: boolean; /** Đang bị Giải giới lúc về tay (chủ game 22/12): số lượt chung còn lại, trên tay vẫn đếm như trên sân; "ever" = vĩnh viễn, về tay bao nhiêu lần vẫn còn. */ numbed?: number | "ever"; /** Quái được Hồi sinh quái thú gọi lên rồi về tay (chủ game 22/12): số lượt chung còn lại, trên tay vẫn đếm; hết thì vào mộ (`reviveTick`). */ revive?: number; /** Lá Chị em Harpie vừa về bộ bài: nhóm `FieldMon.kin.id` nó thu về, để các chị em còn lại rời sân theo mà không tính là bị hạ. */ kin?: string };
+export type PileMon = { id: string; hp: number; maxHp: number; saved?: Omit<FieldMon, "uid">; /** Bản sao của Kính vạn hoa (`FieldMon.copied`). */ copied?: true; /** Mã riêng của lá (`FieldMon.cid`). */ cid?: string; /** Lượt chung (clock) lá nam châm vừa chịu từ lực lên tay (chủ game 16/12): làm mới bài trên tay bỏ qua nó trong lượt đó. */ jolt?: number; toll?: boolean; freeAt?: number; fake?: boolean; fade?: boolean; phoenix?: boolean; pactCut?: number; pactSigned?: boolean; /** Đang bị Giải giới lúc về tay (chủ game 22/12): số lượt chung còn lại, trên tay vẫn đếm như trên sân; "ever" = vĩnh viễn, về tay bao nhiêu lần vẫn còn. */ numbed?: number | "ever"; /** Quái được Hồi sinh quái thú gọi lên rồi về tay (chủ game 22/12): số lượt chung còn lại, trên tay vẫn đếm; hết thì vào mộ (`reviveTick`). */ revive?: number; /** Lá Chị em Harpie vừa về bộ bài: nhóm `FieldMon.kin.id` nó thu về, để các chị em còn lại rời sân theo mà không tính là bị hạ. */ kin?: string };
 
 export type GearWorn = { id: string; again?: boolean; atk: number; def: number; mdef: number; hp: number };
 
@@ -733,9 +736,17 @@ export type Duel = {
   /** Cổng dung hợp (chủ game 21/12): lần rút gần nhất của cổng, cho trang trận loé lá ở tường thành. `seq` tăng mỗi lần
    *  có bên rút; `sides` = bên rút và số lá đã rút được (`fuseGateTick`). */
   fuseGateDraw?: { seq: number; sides: Array<{ side: Side; n: number }> };
-  /** Cổng dung hợp, Trở về (chủ game 23/12): lần gần nhất có lá về bộ bài thay vì vào mộ, cho giao diện. `gone` = quái vừa chết,
-   *  `ids` = các lá nguyên liệu về bộ. */
+  /** Cổng dung hợp, lúc ghép (chủ game 23/12): nguyên liệu bay vào bộ bài và xáo TRƯỚC, rồi mới tới hiệu ứng triệu hồi quái dung hợp và
+   *  rút bài. `cards` theo thứ tự bay: từ tay (`index` = vị trí trên tay trước khi ghép) rồi từ sân (`slot`, `uid`). `to`: "deck" vào bộ
+   *  bài; "gone" biến mất (quái dung hợp làm nguyên liệu, bản sao); "away" = quái mượn của đối thủ, về chỗ chủ nó. `result` = quái
+   *  dung hợp vừa ra (Chị em Harpie: 3 uid). */
+  fuseGateFeed?: { seq: number; side: Side; cards: FuseGateFlight[]; result: { id: string; uids: string[] } };
+  /** Cổng dung hợp, Trở về (chủ game 23/12): lần gần nhất có lá đáng lẽ vào mộ mà không vào. `gone` = các lá vừa rời, `ids` = các lá
+   *  nguyên liệu về bộ bài (quái dung hợp thì biến mất, không thêm lá nào). */
   fuseGateBack?: { seq: number; sides: Array<{ side: Side; gone: string[]; ids: string[] }> };
+  /** Sổ lá thật (`settleCards`): lá nào từng làm nguyên liệu dung hợp thì có mã `cid`; `grave` = đang nằm trong mộ của `side`. Không còn
+   *  trong sổ = lá đã bị huỷ. Quái dung hợp có thêm `mats` = các lá nguyên liệu gốc của nó. */
+  cardBook?: Record<string, { id: string; side: Side; grave?: true; mats?: MatRef[] }>;
   /** Cổng dung hợp, sổ trong lúc tính một việc (`gateReturn`, `fuseGateTick`): lá dung hợp / nguyên liệu trong mộ từng bên ở lần
    *  tính trước, quái vừa rời sân hay tay vào mộ, các lần dung hợp thành công chờ rút. */
   gateSeen?: [string[], string[]];
@@ -982,7 +993,7 @@ function pileFromField(field: FieldMon): PileMon {
   const saved = saved0.revive ? { ...saved0, revive: undefined } : saved0;
   const cap = saved.maxHp || saved.hp;
   const pactBits = saved.cardId === DEMON ? { ...(saved.pactCut ? { pactCut: saved.pactCut } : {}), ...(saved.pactSigned ? { pactSigned: true } : {}) } : {};
-  return { id: saved.cardId, maxHp: cap, hp: Math.max(0, Math.min(cap, saved.hp)), saved, ...terms, ...(saved.fake ? { fake: true } : {}), ...(saved.copied ? { copied: true } : {}), ...pactBits };
+  return { id: saved.cardId, maxHp: cap, hp: Math.max(0, Math.min(cap, saved.hp)), saved, ...terms, ...(saved.fake ? { fake: true } : {}), ...(saved.copied ? { copied: true } : {}), ...(saved.cid ? { cid: saved.cid } : {}), ...pactBits };
 }
 
 /** Kén ngài (chủ game 22/12): số đếm của nó tiến tới mốc nở khi đứng trên sân, nằm trên tay thì chạy ngược. */
@@ -1019,8 +1030,7 @@ function deckPile(pile: PileMon): PileMon {
   const card = pile.fake ? fakeMonsterCard(printed) : printed;
   const hp = Math.max(0, Math.min(card.hp, pile.hp, pile.saved?.hp ?? pile.hp));
   const kin = pile.saved?.kin?.id ?? pile.kin;
-  const { fusedFrom, fusedIn, fusedAway } = pile.saved ?? {};
-  const fused = fusedIn?.length || fusedAway?.length ? { fusedFrom, fusedIn, fusedAway } : pile.fused;
+  const cid = pile.cid ?? pile.saved?.cid;
   return {
     id: pile.id,
     maxHp: card.hp,
@@ -1028,7 +1038,7 @@ function deckPile(pile: PileMon): PileMon {
     ...(level > 1 ? { saved: { ...bareMon(pile.id, card, hp, card.hp), level } } : {}),
     ...(pile.fake ? { fake: true } : {}),
     ...(pile.copied ? { copied: true } : {}),
-    ...(fused ? { fused } : {}),
+    ...(cid ? { cid } : {}),
     ...(pile.toll ? { toll: true } : {}),
     ...(pile.pactCut ? { pactCut: pile.pactCut } : {}),
     ...(kin ? { kin } : {}),
@@ -1759,7 +1769,7 @@ function settleTail(before: Duel, event: TraceEvent, poised: Duel, dodgedNow: Se
   // Gương của các linh hồn: tính sau mọi bước trên để quái vào mộ trong các bước đó cũng tính ngay trong việc này.
   after = settleSoulMirror(before, after);
   // Cổng dung hợp: dung hợp thành công thì rút bài, sau khi mọi lá chết trong việc này đã về bộ (`gateReturn` ở trên).
-  after = fuseGateTick(before, after);
+  after = settleCards(before, fuseGateTick(before, after));
   // Nội tại kích hoạt trong các bước settle* ở trên (Long thần hoàn đủ 3 sao…) cũng loé ngay trong việc này.
   after = withFlash(before, after);
   return after;
@@ -3290,7 +3300,7 @@ function makeHat(seq: number, side: Side, n: number): FieldMon {
 /** Quái ra sân từ lá `held`: hạn Hồi sinh và Giải giới còn lại của lá đi theo (chủ game 22/12). */
 function place(state: Duel, side: Side, cardId: string, held?: PileMon): FieldMon {
   const mon = placeBody(state, side, cardId, held);
-  const real = held?.copied || held?.fused ? { ...mon, ...(held.copied ? { copied: true as const } : {}), ...(mon.fusedIn ? {} : held.fused) } : mon;
+  const real = held?.copied || held?.cid ? { ...mon, ...(held.copied ? { copied: true as const } : {}), ...(held.cid ? { cid: held.cid } : {}) } : mon;
   const back = held?.revive ? { ...real, revive: held.revive } : real;
   return held?.numbed ? disarmBody(state, back, held.numbed) ?? back : back;
 }
@@ -6703,7 +6713,7 @@ function fuseCore(state: Duel, reserveIndex: number, fieldUid: string, slot: Slo
   const placed = { ...player, field, reserve, summons: player.summons + 1, spent: [...(player.spent ?? []), held.id, ...(knight ? ids.filter((id) => knights.has(id) && id !== held.id) : [])] };
   const handName = fieldName({ cardId: held.id, level: held.saved?.level ?? 1 });
   const line = knight ? `Hợp nhất ba hiệp sĩ trở thành ${result.name}.` : `Hợp nhất ${handName} và ${fieldName(host)} trở thành ${result.name}.`;
-  return gateFused(state, note(patch({ ...state, seq: state.seq + 2 }, side, placed), line), side, result.id, [handMat(held), ...gone.map(fieldMat)]);
+  return gateFused(state, note(patch({ ...state, seq: state.seq + 2 }, side, placed), line), side, result.id, [handMat(held, reserveIndex), ...gone.map((mon) => fieldMat(mon, player.field.indexOf(mon)))]);
 }
 
 /**
@@ -17301,8 +17311,8 @@ function corrodeFind(state: Duel, foe: Side, pick: CorrodePick): CorrodePick | n
 }
 
 /** Lá bị hạ ngoài sân (tay, bộ bài): vào mộ chủ lá, Giải thoát linh hồn kéo lá cùng tên. Gương của các linh hồn đọc từ mộ. */
-function pileFall(state: Duel, rows: Array<{ side: Side; id: string; saved?: Omit<FieldMon, "uid">; copied?: boolean }>): Duel {
-  const fell = rows.flatMap(({ side, id, saved, copied }): GateFell[] => (state.players[side].fuseGate && gateCard(id) ? [gateFellOf(side, side, clockBase(id), saved ?? null, copied)] : []));
+function pileFall(state: Duel, rows: Array<{ side: Side; id: string; saved?: Omit<FieldMon, "uid">; copied?: boolean; cid?: string }>): Duel {
+  const fell = rows.flatMap(({ side, id, saved, copied, cid }): GateFell[] => (state.players[side].fuseGate && gateCard(id) ? [gateFellOf(side, side, clockBase(id), saved ?? null, { copied, cid })] : []));
   let next: Duel = fell.length ? { ...state, gateFell: [...(state.gateFell ?? []), ...fell] } : state;
   for (const side of [0, 1] as const) {
     const ids = rows.filter((row) => row.side === side).map((row) => clockBase(row.id));
@@ -17364,7 +17374,7 @@ function slimeStays(pile: PileMon, mon: FieldMon): PileMon | null {
  * như trên sân: Quỷ ám và Cuồng nộ tắt. Kén ngài trên tay không bao giờ tự nở, dù đã đủ mốc. Slime hồi sinh không tới đây
  * (`slimeStays`). `line` = chữ của các hiệu ứng để người gọi ghép vào thông báo.
  */
-function handFall(state: Duel, rows: Array<{ side: Side; id: string; saved?: Omit<FieldMon, "uid">; numbed?: boolean; copied?: boolean }>): { state: Duel; line: string } {
+function handFall(state: Duel, rows: Array<{ side: Side; id: string; saved?: Omit<FieldMon, "uid">; numbed?: boolean; copied?: boolean; cid?: string }>): { state: Duel; line: string } {
   let next = pileFall(state, rows);
   const lines: string[] = [];
   for (const [at, row] of rows.entries()) {
@@ -17420,14 +17430,14 @@ function corrodeAt(state: Duel, foe: Side, found: CorrodePick): { state: Duel; l
       const monsterDeck = held ? player.monsterDeck.map((card, index) => (index === found.index ? held : card)) : player.monsterDeck.filter((_, index) => index !== found.index);
       // Bị hạ ở đâu cũng là quái xuống mộ (chủ game 22/12): vào mộ, Gương của các linh hồn và Giải thoát linh hồn tính như thường.
       const gone = patch(state, foe, { ...player, monsterDeck });
-      return hit(held ? `Virus ăn mòn ${name}` : `Virus ăn mòn ${name} bị hạ`, held ? gone : pileFall(gone, [{ side: foe, id: found.id, saved: gateSaved(player.monsterDeck[found.index]), copied: player.monsterDeck[found.index]?.copied }]));
+      return hit(held ? `Virus ăn mòn ${name}` : `Virus ăn mòn ${name} bị hạ`, held ? gone : pileFall(gone, [{ side: foe, id: found.id, copied: player.monsterDeck[found.index]?.copied, cid: player.monsterDeck[found.index]?.cid }]));
     }
     const eaten = player.reserve[found.index];
     const held = woundPile(eaten, dmg);
     const reserve = held ? player.reserve.map((card, index) => (index === found.index ? held : card)) : player.reserve.filter((_, index) => index !== found.index);
     const gone = patch(state, foe, { ...player, reserve });
     if (held) return hit(`Virus ăn mòn ${name}`, gone);
-    const fell = handFall(gone, [{ side: foe, id: found.id, saved: eaten.saved, numbed: Boolean(eaten.numbed), copied: eaten.copied }]);
+    const fell = handFall(gone, [{ side: foe, id: found.id, saved: eaten.saved, numbed: Boolean(eaten.numbed), copied: eaten.copied, cid: eaten.cid }]);
     return hit([`Virus ăn mòn ${name} bị hạ`, fell.line].filter(Boolean).join(". "), fell.state);
   } finally {
     charmDamage = previous;
@@ -18558,7 +18568,7 @@ function handBite(state: Duel, roundOwner: Side): { state: Duel; line: string } 
       if (said.length) bits.push(`${name} trên tay ${sideName(side)}: ${said.join(", ")}${died ? ", bị hạ" : risen ? ", hồi sinh ngay trên tay" : ""}.`);
       if (risen) return [risen];
       if (died) {
-        dead.push({ side, id: pile.id, saved: mon, numbed: Boolean(pile.numbed) });
+        dead.push({ side, id: pile.id, saved: mon, numbed: Boolean(pile.numbed), copied: pile.copied, cid: pile.cid });
         return [];
       }
       const { uid: _uid, stoneHit: _stoneHit, ...saved } = mon;
@@ -21743,18 +21753,24 @@ function valkSafe(state: Duel): Duel {
       work = patch(work, side, { ...work.players[side], spent: player.spent });
       const onField: string[] = [];
       const toHand: string[] = [];
-      for (const id of MAG_IDS) {
+      const stood = fieldUids(work);
+      for (const ref of player.fuseGate ? fuseRefs(state, mon) : MAG_IDS.map((id): MatRef => ({ id }))) {
+        const id = ref.id;
+        // Có Cổng dung hợp thì ba nam châm thật đã về bộ bài lúc ghép: gọi đúng chúng ra, không nhân đôi (chủ game 23/12).
+        const real = player.fuseGate ? recallMat(work, side, ref, stood) : { state: work, held: asPile(id) };
+        if (!real) continue;
+        work = real.state;
         const row = advisedRow(id);
         const slot = magnetSlot(work, side, id, row === "front" || row === "back" ? row : null);
         const owner = work.players[side];
         const name = monsterCard(id)?.name ?? id;
         if (slot === null) {
           // Lá về tay ngửa (chủ game 19/12): Valkyrion đang ngửa trên sân thì lá tách ra về tay cũng ngửa.
-          work = patch(work, side, showHome({ ...owner, reserve: [...owner.reserve, asPile(id)] }, faceUpOnField(mon) ? [id] : []));
+          work = patch(work, side, showHome({ ...owner, reserve: [...owner.reserve, real.held] }, faceUpOnField(mon) ? [id] : []));
           toHand.push(name);
           continue;
         }
-        const born: FieldMon = { ...place({ ...work, seq: work.seq + 1 }, side, id), parted: true };
+        const born: FieldMon = { ...place({ ...work, seq: work.seq + 1 }, side, id, real.held), parted: true };
         const field = [...owner.field] as Player["field"];
         field[slot] = born;
         work = patch({ ...work, seq: work.seq + 2 }, side, { ...owner, field });
@@ -25910,8 +25926,8 @@ function castDespell(state: Duel, side: Side, handIndex: number, pick: string | 
  *   gian) trở lại sân CHỦ quái dung hợp, mỗi con vào hàng đề xuất của nó (`advisedRow`, hàng đó đầy thì sang hàng kia, như
  *   Safe mode của Valkyrion); hết ô thì lên tay. Lên sân: 1 máu, chỉ số lá gốc, sạch buff, không tính là triệu hồi (không
  *   chạy Khi triệu hồi, không cho stack nam châm); quái của bên dùng lá hồi đủ hành động, quái của bên kia coi như đã
- *   hành động. Chị em Harpie: tiêu diệt cả 3 lá, trả 2 Harpie Lady. Lá nguyên liệu đang nằm trong mộ thì chính lá đó rời mộ
- *   trở về, không nhân đôi; mộ không còn lá đó mới tạo bản mới (chủ game 23/12).
+ *   hành động. Chị em Harpie: tiêu diệt cả 3 lá, trả 2 Harpie Lady. Nguyên liệu là lá thật: đang ở bộ bài, trên tay
+ *   hay trong mộ thì chính lá đó trở về, đang ở trên sân thì để yên, chỉ lá đã bị huỷ mới tạo bản mới (chủ game 23/12).
  * - Gỡ mọi buff có lợi từ BÊN NGOÀI tác động thẳng lên 1 quái (bên nào cũng được; `shedOuter`), rồi bên dùng lá rút 1 lá
  *   (hết bộ thì thôi). Không gỡ nội tại / skill / keyword / chỉ số gốc / dạng biến hình của chính nó, không gỡ môi trường
  *   hay tường thành. Máu tối đa mất phần cộng thêm theo luật 07/12. Quái không có buff ngoài thì không chọn được.
@@ -26094,13 +26110,11 @@ function unfuseKill(state: Duel, caster: Side, where: Side, target: FieldMon, ti
   if (godOn(target)) return note(state, `Ảo thần: ${cardOf(target).name} miễn nhiễm đòn tiêu diệt.`, "spell");
   // Chủ thật của quái (đang bị Tẩy não / Thay đổi trái tim / ở sân bên kia vì Hộp ma thuật): nguyên liệu về sân chủ thật.
   const home: Side = target.mind ? target.mind.from : target.abroad ?? where;
-  const mats = unfuseMats(target);
+  const mats = fuseRefs(state, target);
   const kin = target.kin?.id;
   const owner = state.players[where];
   const field = owner.field.map((mon) => (mon && (mon.uid === target.uid || (kin && mon.kin?.id === kin)) ? { ...mon, hp: 0 } : mon)) as Player["field"];
   let next = note(patch(state, where, settleCocoon(dropDead({ ...owner, field }))), `${title} tiêu diệt ${fieldName(target)}.`, "spell");
-  // Nguyên liệu trở lại sân ngay dưới đây: Cổng dung hợp không trả thêm bản nào về bộ (chủ game 23/12).
-  if (next.gateFell) next = { ...next, gateFell: next.gateFell.map((row) => (row.uid === target.uid || (kin && row.kin === kin) ? { ...row, split: true as const } : row)) };
   next = checkWinner(next);
   if (next.winner !== null) return next;
   // Bất khả xâm phạm (hay nội tại hồi sinh) giữ nó lại: không trả nguyên liệu.
@@ -26108,29 +26122,30 @@ function unfuseKill(state: Duel, caster: Side, where: Side, target: FieldMon, ti
   const fresh = home === caster;
   const onField: string[] = [];
   const toHand: string[] = [];
-  // Nguyên liệu đang nằm trong quái (Cổng dung hợp, `fusedIn`) thì không ở mộ: lá cùng tên trong mộ là lá khác, không đụng tới.
-  const inside = [...(target.fusedIn ?? [])];
-  for (const id of mats) {
+  // Chủ game 23/12: nguyên liệu là lá thật. Đang ở bộ bài, trên tay hay trong mộ thì chính lá đó trở về; đang ở trên sân thì để yên; chỉ
+  // lá đã bị huỷ mới tạo bản mới (`recallMat`).
+  const stood = fieldUids(next);
+  const stay: string[] = [];
+  for (const ref of mats) {
+    const id = ref.id;
     const card = monsterCard(id);
     if (!card) continue;
-    const held = inside.indexOf(id);
-    if (held >= 0) inside.splice(held, 1);
-    else {
-      // Chủ game 23/12: lá nguyên liệu đang nằm trong mộ thì chính lá đó trở về, không nhân đôi; mộ không còn mới tạo bản mới.
-      const spent = [...(next.players[home].spent ?? [])];
-      const lies = spent.lastIndexOf(id);
-      if (lies >= 0) next = patch(next, home, { ...next.players[home], spent: spent.filter((_, index) => index !== lies) });
+    const real = recallMat(next, home, ref, stood);
+    if (!real) {
+      stay.push(card.name);
+      continue;
     }
+    next = real.state;
     const row = advisedRow(id);
     const slot = magnetSlot(next, home, id, row === "front" || row === "back" ? row : null);
     const player = next.players[home];
     if (slot === null) {
       // Lá về tay ngửa như Safe mode của Valkyrion: quái dung hợp đang ngửa thì nguyên liệu lên tay cũng ngửa.
-      next = patch(next, home, showHome({ ...player, reserve: [...player.reserve, asPile(id)] }, faceUpOnField(target) ? [id] : []));
+      next = patch(next, home, showHome({ ...player, reserve: [...player.reserve, real.held] }, faceUpOnField(target) ? [id] : []));
       toHand.push(card.name);
       continue;
     }
-    const base = place({ ...next, seq: next.seq + 1 }, home, id);
+    const base = place({ ...next, seq: next.seq + 1 }, home, id, real.held);
     // Không tính là triệu hồi (`parted`: nam châm không nhận/cho stack); 1 máu; bên dùng lá hồi đủ hành động, bên kia coi như đã hành động.
     const born: FieldMon = { ...base, hp: 1, parted: true, ...(fresh ? { dim: false, used: undefined } : { dim: true, used: true }) };
     const cells = [...player.field] as Player["field"];
@@ -26138,7 +26153,7 @@ function unfuseKill(state: Duel, caster: Side, where: Side, target: FieldMon, ti
     next = patch({ ...next, seq: next.seq + 2 }, home, { ...player, field: cells });
     onField.push(card.name);
   }
-  const bits = [onField.length ? `${onField.join(", ")} trở lại sân với 1 máu` : "", toHand.length ? `${toHand.join(", ")} lên tay vì hết ô` : ""].filter(Boolean).join("; ");
+  const bits = [onField.length ? `${onField.join(", ")} trở lại sân với 1 máu` : "", toHand.length ? `${toHand.join(", ")} lên tay vì hết ô` : "", stay.length ? `${stay.join(", ")} còn ở nơi khác nên để yên` : ""].filter(Boolean).join("; ");
   return bits ? note(next, `${title}: ${bits}.`, "spell") : next;
 }
 
@@ -27428,86 +27443,242 @@ function gateHolds(player: Player, id: string): boolean {
 /* Cổng dung hợp, luật mới (chủ game 23/12, thay sổ "mỗi loại 1 lần" và phần rút khi xuống mộ của 21-22/12):
  * - Mở cổng (`openFuseGate`): 1 mana, mỗi lượt chung 1 lần, dùng như phép ngoài giao tranh. Chỉ 1 nguyên liệu trên tay hoặc trên sân
  *   (lá đó không mất), lấy từ bộ bài 1 nguyên liệu chung công thức với nó, người chơi tự chọn; chỉ còn 1 loại thì tự lấy.
- * - Trở về (`gateReturn`): nguyên liệu và quái dung hợp của chủ cổng đáng lẽ vào mộ (chết, hiến tế, bị đẩy từ tay hay bộ) thì về bộ
- *   bài thành lá nguyên liệu, đầy máu, sạch trạng thái. Không vào mộ nên không kích Gương của các linh hồn, Giải thoát linh hồn,
+ * - Trở về (`gateReturn`): lá nguyên liệu của chủ cổng đáng lẽ vào mộ (chết, hiến tế, bị đẩy từ tay hay bộ) thì về bộ bài, đầy máu,
+ *   sạch trạng thái; quái dung hợp thì chỉ biến mất, bộ không thêm lá nào (nguyên liệu đã về bộ từ lúc ghép). Không vào mộ nên không kích Gương của các linh hồn, Giải thoát linh hồn,
  *   Xiềng xích phá hoại; hiệu ứng khi bị tiêu diệt vẫn chạy.
- * - Dung hợp thành công (`gateFused`, `fuseGateTick`): rút 1 lá mỗi bậc; bậc 2 làm từ quái bậc 1 chỉ rút 1. Nguyên liệu nằm trong
- *   quái dung hợp (`FieldMon.fusedIn`), không vào mộ.
- * - Cổng bị tạm dừng / vô hiệu: dừng cả ba, lá vào mộ như thường; quái dung hợp vào mộ thì nguyên liệu bên trong cũng vào mộ cùng.
+ * - Dung hợp thành công (`gateFused`, `fuseGateTick`): rút 1 lá mỗi bậc; bậc 2 làm từ quái bậc 1 chỉ rút 1. Ngay lúc
+ *   ghép, nguyên liệu bay vào bộ bài rồi xáo, xong mới tới hiệu ứng triệu hồi và rút bài (`Duel.fuseGateFeed` cho giao diện).
+ * - Cổng bị tạm dừng / vô hiệu: dừng cả ba, lá vào mộ như thường.
  */
 
-type FuseUnit = { id: string; from?: Partial<FieldMon> | null; copied?: boolean };
+type FuseUnit = { id: string; cid?: string; from?: Partial<FieldMon> | null; copied?: boolean; fake?: boolean; spot: Pick<FuseGateFlight, "from" | "index" | "slot" | "uid"> };
 
-/** Phần nguyên liệu bên trong của một lá trên tay / trong bộ (quái dung hợp từng ở sân). */
-function gateSaved(pile: PileMon | undefined): Omit<FieldMon, "uid"> | undefined {
-  return pile?.fused ? ({ ...pile.saved, ...pile.fused } as Omit<FieldMon, "uid">) : pile?.saved;
+function handMat(pile: PileMon, index: number): FuseUnit {
+  return { id: pile.id, cid: pile.cid ?? pile.saved?.cid, from: pile.saved, copied: Boolean(pile.copied || pile.saved?.copied), fake: Boolean(pile.fake), spot: { from: "hand", index } };
 }
 
-function handMat(pile: PileMon): FuseUnit {
-  return { id: pile.id, from: gateSaved(pile), copied: Boolean(pile.copied || pile.saved?.copied) };
-}
-
-function fieldMat(mon: FieldMon): FuseUnit {
-  return { id: mon.cardId, from: mon, copied: Boolean(mon.copied) };
+function fieldMat(mon: FieldMon, slot: number): FuseUnit {
+  return { id: mon.cardId, cid: mon.cid, from: mon, copied: Boolean(mon.copied), fake: Boolean(mon.fake), spot: { from: "field", slot, uid: mon.uid } };
 }
 
 function gateMatsOf(player: Player, handIdx: Set<number>, fieldUids: string[]): FuseUnit[] {
-  return [...[...handIdx].map((index) => handMat(player.reserve[index]!)), ...player.field.flatMap((mon) => (mon && fieldUids.includes(mon.uid) ? [fieldMat(mon)] : []))];
+  return [...[...handIdx].map((index) => handMat(player.reserve[index]!, index)), ...player.field.flatMap((mon, slot) => (mon && fieldUids.includes(mon.uid) ? [fieldMat(mon, slot)] : []))];
 }
 
-/** Dung hợp vừa xong ở `after` (`before`: trước lúc dung hợp): nguyên liệu ở lại trong quái dung hợp thay vì vào mộ, ghi số lá được rút. */
+/** Các lá nguyên liệu gốc của quái dung hợp `mon`: theo sổ lá thật, không có sổ (quái đặt sẵn, hồi sinh từ mộ…) thì theo công thức. */
+function fuseRefs(state: Duel, mon: { cardId: string; cid?: string; fusedFrom?: string[] }): MatRef[] {
+  const kept = mon.cid ? state.cardBook?.[mon.cid]?.mats : undefined;
+  return kept ?? unfuseMats(mon).map((id) => ({ id }));
+}
+
+/**
+ * Dung hợp vừa xong ở `after` (`before`: trước lúc dung hợp). Ghi sổ lá thật cho nguyên liệu và quái dung hợp (có Cổng hay không). Cổng
+ * dung hợp đang chạy thì nguyên liệu không vào mộ mà vào bộ bài ngay (đầy máu, sạch trạng thái) rồi xáo; quái dung hợp làm nguyên
+ * liệu và bản sao thì biến mất; ghi số lá được rút (`gateMade`, rút ở `fuseGateTick`, tức là sau khi xáo).
+ */
 function gateFused(before: Duel, after: Duel, side: Side, resultId: string, mats: FuseUnit[]): Duel {
   const was = before.players[side];
-  if (!was.fuseGate || after.players === before.players) return after;
+  if (after.players === before.players) return after;
   const live = fuseGateLive(was);
   const old = fieldUids(before);
-  const within: string[] = [];
-  const away: string[] = [];
+  const book = { ...(after.cardBook ?? {}) };
+  const refs: MatRef[] = [];
+  const piles: PileMon[] = [];
+  const cards: FuseGateFlight[] = [];
   const kept: string[] = [];
-  for (const mat of mats) {
-    const base = mat.from?.fusedFrom?.length ? mat.from.fusedFrom : baseMats(mat.id);
-    // Quái đang mượn của đối thủ vào mộ chủ gốc như cũ; bản sao thì biến mất.
-    if (mat.copied || (mat.from?.mind && mat.from.mind.from !== side)) away.push(...base);
-    else {
-      // Cổng đang tạm dừng: nguyên liệu vào mộ cùng mọi lá bên trong nó (`gateReturn`), không nằm trong quái mới.
-      if (live && fuseTier(mat.id) === 0) within.push(...base);
-      if (live) within.push(...(mat.from?.fusedIn ?? []));
-      away.push(...(mat.from?.fusedAway ?? []));
+  const cids = new Map<string, string>();
+  mats.forEach((mat, k) => {
+    const id = clockBase(mat.id);
+    const made = fuseTier(id) > 0;
+    const cid = mat.cid ?? `k${before.seq}-${side}-${k}`;
+    if (mat.spot.uid) cids.set(mat.spot.uid, cid);
+    const inner = made ? fuseRefs(before, { cardId: mat.id, cid: mat.cid, fusedFrom: mat.from?.fusedFrom }) : [];
+    if (made) refs.push(...inner);
+    else refs.push({ id, cid, ...(mat.copied ? { copied: true as const } : {}) });
+    // Quái đang mượn của đối thủ vào mộ chủ gốc như cũ (chủ gốc có Cổng đang chạy thì về bộ của họ).
+    const owner = mat.from?.mind && mat.from.mind.from !== side ? mat.from.mind.from : side;
+    if (!live || owner !== side) {
+      cards.push({ id, ...mat.spot, to: "away" });
+      if (owner !== side && gateHolds(before.players[owner], id) && (made || mat.copied)) delete book[cid];
+      else book[cid] = { id, side: owner, ...(gateHolds(before.players[owner], id) ? {} : { grave: true as const }), ...(made ? { mats: inner } : {}) };
+      return;
     }
-    if (live && !(mat.from?.mind && mat.from.mind.from !== side)) kept.push(clockBase(mat.id));
-  }
+    kept.push(id);
+    if (made || mat.copied) {
+      cards.push({ id, ...mat.spot, to: "gone" });
+      delete book[cid];
+      return;
+    }
+    cards.push({ id, ...mat.spot, to: "deck" });
+    piles.push({ ...asPile(id, undefined, undefined, Boolean(mat.fake)), cid });
+    book[cid] = { id, side };
+  });
+  const resultCid = `k${before.seq}-${side}-r`;
+  book[resultCid] = { id: resultId, side, mats: refs };
   const owner = after.players[side];
+  const field = owner.field.map((mon) => (mon && !old.has(mon.uid) && mon.fusedFrom ? { ...mon, cid: resultCid } : mon)) as Player["field"];
   const spent = [...(owner.spent ?? [])];
   for (const id of new Set(kept)) {
     const had = (was.spent ?? []).filter((row) => row === id).length;
     while (spent.filter((row) => row === id).length > had) spent.splice(spent.lastIndexOf(id), 1);
   }
-  const field = owner.field.map((mon) => (mon && !old.has(mon.uid) && mon.fusedFrom ? { ...mon, fusedIn: within, ...(away.length ? { fusedAway: away } : {}) } : mon)) as Player["field"];
   const players = [...after.players] as [Player, Player];
   players[side] = { ...owner, spent, field };
-  const used = new Set(mats.flatMap((mat) => (mat.from?.uid ? [mat.from.uid] : [])));
-  const gateFell = after.gateFell?.filter((row) => !live || before.gateFell?.includes(row) || (row.uid && !used.has(row.uid)));
+  const gateFell = after.gateFell?.flatMap((row) => {
+    if (before.gateFell?.includes(row)) return [row];
+    const cid = row.uid ? cids.get(row.uid) : undefined;
+    return live && row.side === side ? [] : [cid ? { ...row, cid } : row];
+  });
+  const next: Duel = { ...after, players, gateFell, cardBook: book };
+  if (!live) return next;
   // Bậc 2 làm từ quái bậc 1: phần bậc 1 đã rút lúc ra quái bậc 1.
   const n = Math.max(1, fuseTier(resultId) - Math.max(0, ...mats.map((mat) => fuseTier(mat.id))));
-  return { ...after, players, gateFell, ...(live ? { gateMade: [...(after.gateMade ?? []), { side, id: resultId, n }] } : {}) };
+  const uids = field.flatMap((mon) => (mon && !old.has(mon.uid) ? [mon.uid] : []));
+  const fed: Duel = {
+    ...next,
+    gateMade: [...(after.gateMade ?? []), { side, id: resultId, n }],
+    fuseGateFeed: { seq: (after.fuseGateFeed?.seq ?? 0) + 1, side, cards, result: { id: resultId, uids } },
+  };
+  if (!piles.length) return fed;
+  const you = fed.players[side];
+  const mixed = markShuffle(patch(fed, side, { ...you, monsterDeck: shuffle([...you.monsterDeck, ...piles]) }), side);
+  return tackLine(mixed, `Cổng dung hợp: ${piles.map((pile) => monsterCard(pile.id)?.name ?? pile.id).join(", ")} về bộ bài và xáo lại.`);
 }
 
-function gateFellOf(at: Side, side: Side, id: string, mon: Partial<FieldMon> | null, copied?: boolean): GateFell {
+/** Lá thật mang mã `cid` đang ở đâu (hai bên): trên sân, trên tay hay trong bộ bài. */
+function cardSpot(state: Duel, cid: string): { zone: "field" | "reserve" | "monsterDeck"; side: Side; index: number } | null {
+  for (const side of [0, 1] as const) {
+    const player = state.players[side];
+    const at = player.field.findIndex((mon) => mon?.cid === cid && !mon.wraith && !mon.copy);
+    if (at >= 0) return { zone: "field", side, index: at };
+    for (const zone of ["reserve", "monsterDeck"] as const) {
+      const index = player[zone].findIndex((pile) => (pile.cid ?? pile.saved?.cid) === cid);
+      if (index >= 0) return { zone, side, index };
+    }
+  }
+  return null;
+}
+
+/**
+ * Gọi lá nguyên liệu thật `ref` về cho bên `home` (chủ game 23/12, Giải trừ hợp nhất): lá ở bộ bài, trên tay hoặc trong mộ của bên đó
+ * thì rời chỗ đó; lá đã bị huỷ thì là bản mới. null = để yên: lá đang ở trên sân, hoặc đang ở chỗ đối thủ (tay, bộ bài, mộ).
+ * Không có mã (`cid`) thì tìm theo tên: mộ; có Cổng dung hợp thì thêm bộ bài, tay, sân. `stood` = quái đứng trên sân từ trước, mỗi
+ * con chỉ tính 1 lần.
+ */
+function recallMat(state: Duel, home: Side, ref: MatRef, stood: Set<string>): { state: Duel; held: PileMon } | null {
+  const player = state.players[home];
+  const fresh: PileMon = { ...asPile(ref.id), ...(ref.cid ? { cid: ref.cid } : {}), ...(ref.copied ? { copied: true } : {}) };
+  const lift = (zone: "reserve" | "monsterDeck", index: number) => {
+    const pile = player[zone][index]!;
+    const held: PileMon = { ...fresh, ...asPile(ref.id, undefined, undefined, Boolean(pile.fake)), ...(pile.copied ? { copied: true } : {}) };
+    return { state: patch(state, home, { ...player, [zone]: player[zone].filter((_, at) => at !== index) }), held };
+  };
+  const dig = () => {
+    const at = (player.spent ?? []).lastIndexOf(ref.id);
+    return at < 0 ? null : { state: patch(state, home, { ...player, spent: player.spent!.filter((_, index) => index !== at) }), held: fresh };
+  };
+  const spot = ref.cid ? cardSpot(state, ref.cid) : null;
+  if (spot) return spot.zone === "field" || spot.side !== home ? null : lift(spot.zone, spot.index);
+  if (ref.cid) {
+    const row = state.cardBook?.[ref.cid];
+    if (row?.grave && row.side !== home) return null;
+    return (row?.grave ? dig() : null) ?? { state, held: fresh };
+  }
+  const dug = dig();
+  if (dug || !player.fuseGate) return dug ?? { state, held: fresh };
+  for (const zone of ["monsterDeck", "reserve"] as const) {
+    const index = player[zone].findIndex((pile) => pile.id === ref.id && !pile.copied);
+    if (index >= 0) return lift(zone, index);
+  }
+  const here = player.field.find((mon) => mon && mon.cardId === ref.id && !mon.copied && !mon.cid && stood.has(mon.uid));
+  if (!here) return { state, held: fresh };
+  stood.delete(here.uid);
+  return null;
+}
+
+/**
+ * Cuối mỗi việc: cập nhật sổ lá thật (`cardBook`). Lá có mã không còn ở sân, tay, bộ bài: vào mộ, hoặc vừa sang chỗ khác bằng đường tạo lá
+ * mới (gắn lại mã), không thì đã bị huỷ (xoá khỏi sổ). Lá trong mộ vừa rời mộ (hồi sinh, Hút…) thì gắn lại mã cho lá vừa hiện ra.
+ */
+function settleCards(before: Duel, after: Duel): Duel {
+  if (!after.cardBook) return after;
+  const found = new Set<string>();
+  for (const player of after.players) {
+    for (const mon of player.field) if (mon?.cid && !mon.wraith && !mon.copy) found.add(mon.cid);
+    for (const pile of [...player.reserve, ...player.monsterDeck]) {
+      const cid = pile.cid ?? pile.saved?.cid;
+      if (cid) found.add(cid);
+    }
+  }
+  const buried = (state: Duel, side: Side, id: string) => (state.players[side].spent ?? []).filter((row) => row === id).length;
+  const book = { ...after.cardBook };
+  let next = after;
+  let changed = false;
+  /** Lá cùng tên chưa có mã vừa hiện ra trong việc này: gắn mã cho nó. */
+  const adopt = (cid: string, id: string): Side | null => {
+    const old = fieldUids(before);
+    const swap = (side: Side, part: Partial<Player>) => {
+      const players = [...next.players] as [Player, Player];
+      players[side] = { ...players[side], ...part };
+      next = { ...next, players };
+      return side;
+    };
+    for (const side of [0, 1] as const) {
+      const field = next.players[side].field;
+      const at = field.findIndex((mon) => mon && !mon.cid && mon.cardId === id && !old.has(mon.uid) && !mon.wraith && !mon.copy && !mon.copied);
+      if (at >= 0) return swap(side, { field: field.map((mon, slot) => (slot === at ? { ...mon!, cid } : mon)) as Player["field"] });
+    }
+    for (const side of [0, 1] as const) {
+      for (const zone of ["reserve", "monsterDeck"] as const) {
+        const bare = (state: Duel) => state.players[side][zone].filter((pile) => pile.id === id && !pile.cid && !pile.saved?.cid && !pile.copied).length;
+        if (bare(next) <= bare(before)) continue;
+        const list = next.players[side][zone];
+        const at = list.map((pile) => pile.id === id && !pile.cid && !pile.saved?.cid && !pile.copied).lastIndexOf(true);
+        return swap(side, { [zone]: list.map((pile, index) => (index === at ? { ...pile, cid } : pile)) });
+      }
+    }
+    return null;
+  };
+  const inGrave = (side: Side, id: string) => Object.values(book).filter((row) => row.grave && row.side === side && row.id === id).length;
+  for (const [cid, row] of Object.entries(after.cardBook)) {
+    if (found.has(cid)) {
+      if (row.grave) {
+        const { grave: _grave, ...rest } = row;
+        book[cid] = rest;
+        changed = true;
+      }
+      continue;
+    }
+    if (row.grave && inGrave(row.side, row.id) <= buried(next, row.side, row.id)) continue;
+    changed = true;
+    // Mộ của chủ lá, hoặc mộ bên kia (lá đã đổi chủ).
+    const sides = [row.side, (1 - row.side) as Side];
+    const room = (side: Side) => inGrave(side, row.id) < buried(next, side, row.id);
+    const fell = row.grave ? undefined : sides.find((side) => room(side) && buried(next, side, row.id) > buried(before, side, row.id));
+    const moved = fell === undefined ? adopt(cid, row.id) : null;
+    const lies = fell ?? (moved === null && !row.grave ? sides.find(room) : undefined);
+    if (moved !== null) book[cid] = { id: row.id, side: moved, ...(row.mats ? { mats: row.mats } : {}) };
+    else if (lies !== undefined) book[cid] = { ...row, side: lies, grave: true };
+    else delete book[cid];
+  }
+  return changed ? { ...next, cardBook: book } : next;
+}
+
+function gateFellOf(at: Side, side: Side, id: string, mon: Partial<FieldMon> | null, pile?: { copied?: boolean; cid?: string }): GateFell {
+  const cid = pile?.cid ?? mon?.cid;
   return {
     at,
     side,
     id,
     ...(mon?.uid ? { uid: mon.uid } : {}),
     ...(mon?.kin ? { kin: mon.kin.id } : {}),
-    ...(mon?.fusedFrom?.length ? { from: mon.fusedFrom } : {}),
-    ...(mon?.fusedIn?.length ? { within: mon.fusedIn } : {}),
-    ...(mon?.fusedAway?.length ? { away: mon.fusedAway } : {}),
-    ...(copied || mon?.copied ? { copied: true as const } : {}),
+    ...(cid ? { cid } : {}),
+    ...(pile?.copied || mon?.copied ? { copied: true as const } : {}),
     ...(mon?.fake ? { fake: true as const } : {}),
   };
 }
 
-/** Quái vừa rời sân `at` vào mộ mà chủ lá có Cổng dung hợp: ghi lại nó mang những lá gốc nào, để `gateReturn` trả về bộ. */
+/** Quái vừa rời sân `at` vào mộ mà chủ lá có Cổng dung hợp: ghi lại nó là lá nào, để `gateReturn` trả đúng lá về bộ. */
 function gateFellRows(players: readonly Player[], at: Side, died: Array<{ id: string; mon: FieldMon }>): GateFell[] {
   if (!players.some((player) => player.fuseGate)) return [];
   return died.flatMap(({ id, mon }): GateFell[] => {
@@ -27517,8 +27688,8 @@ function gateFellRows(players: readonly Player[], at: Side, died: Array<{ id: st
   });
 }
 
-/** Lá trên tay hay trong bộ vừa bị đưa thẳng xuống mộ (hiến tế từ tay, Đẩy, Giải thoát linh hồn kéo, làm nguyên liệu): ghi như
- *  `gateFellRows`. Chỉ cần cho bản sao và quái dung hợp còn mang nguyên liệu; lá thường không cần dòng riêng. */
+/** Lá trên tay hay trong bộ vừa bị đưa thẳng xuống mộ (hiến tế từ tay, Đẩy, Giải thoát linh hồn kéo): ghi như `gateFellRows`. Chỉ cần cho
+ *  bản sao, lá ảo và lá có mã; lá thường không cần dòng riêng. */
 function gatePileRows(prev: Player, player: Player, side: Side): GateFell[] {
   if (!player.fuseGate || player.spent === prev.spent) return [];
   const gained = [...(player.spent ?? [])];
@@ -27529,13 +27700,13 @@ function gatePileRows(prev: Player, player: Player, side: Side): GateFell[] {
   if (!gained.length) return [];
   const stay = new Set([...player.reserve, ...player.monsterDeck]);
   return [...prev.reserve, ...prev.monsterDeck].flatMap((pile): GateFell[] => {
-    const mon = gateSaved(pile);
     const id = clockBase(pile.id);
-    if (stay.has(pile) || !gateCard(id) || !(pile.copied || mon?.fusedFrom || mon?.fusedIn)) return [];
+    const cid = pile.cid ?? pile.saved?.cid;
+    if (stay.has(pile) || !gateCard(id) || !(pile.copied || pile.fake || cid)) return [];
     const at = gained.findIndex((got) => clockBase(got) === id);
     if (at < 0) return [];
     gained.splice(at, 1);
-    return [gateFellOf(side, side, id, mon ?? null, pile.copied)];
+    return [{ ...gateFellOf(side, side, id, pile.saved ?? null, { copied: pile.copied, cid }), ...(pile.fake ? { fake: true as const } : {}) }];
   });
 }
 
@@ -27546,10 +27717,8 @@ function gateGraves(state: Duel): [string[], string[]] {
 
 /**
  * Trở về: so mộ từng bên với lần tính trước (`gateSeen`, chưa có thì so với `before`); lá mới vào mộ mà chủ lá có Cổng dung hợp đang
- * chạy thì rời mộ, các lá nguyên liệu gốc của nó về bộ bài chủ lá. Quái dung hợp: lá đang nằm trong nó (`fusedIn`) về bộ; lá đã vào
- * mộ lúc dung hợp (cổng khi đó tạm dừng) thì rút từ mộ ra. Chị em Harpie: chỉ trả khi thân cuối cùng của nhóm chết.
- * Cổng đang tạm dừng (chủ game 23/12): quái ở lại mộ, các lá đang nằm trong nó cũng vào mộ như thường, nên Gương của các linh hồn
- * tính cả chúng và Giải thoát linh hồn / Xiềng xích phá hoại án ngữ kéo lá cùng tên.
+ * chạy thì rời mộ: lá nguyên liệu về bộ bài chủ lá, quái dung hợp và bản sao thì biến mất (nguyên liệu của quái dung hợp đã về bộ từ
+ * lúc ghép; ghép lúc Cổng tạm dừng thì nguyên liệu vẫn nằm trong mộ).
  */
 function gateReturn(before: Duel, after: Duel): Duel {
   if (!after.players.some((player) => player.fuseGate)) return after;
@@ -27558,12 +27727,9 @@ function gateReturn(before: Duel, after: Duel): Duel {
   const seen = after.gateSeen ?? gateGraves(before);
   const fell = [...(after.gateFell ?? [])];
   const spent = after.players.map((player) => [...(player.spent ?? [])]) as [string[], string[]];
-  const home: [string[], string[]] = [[], []];
+  const home: [PileMon[], PileMon[]] = [[], []];
   const gone: [string[], string[]] = [[], []];
-  const fakes: [string[], string[]] = [[], []];
-  const bury: [string[], string[]] = [[], []];
   const kinDone = new Set<string>();
-  const alive = new Set(after.players.flatMap((player) => player.field.flatMap((mon) => (mon?.kin && mon.hp > 0 ? [mon.kin.id] : []))));
   const lines: string[] = [];
   for (const at of [0, 1] as const) {
     const left = new Map<string, number>();
@@ -27577,66 +27743,34 @@ function gateReturn(before: Duel, after: Duel): Duel {
       const spot = fell.findIndex((row) => row.at === at && row.id === id);
       const row: GateFell = spot >= 0 ? fell.splice(spot, 1)[0]! : { at, side: at, id };
       const side = row.side;
-      if (!fuseGateLive(after.players[side])) {
-        if (row.split || !row.within?.length) continue;
-        if (isSister(id)) {
-          const kin = row.kin ?? `${side}`;
-          if (alive.has(kin) || kinDone.has(kin)) continue;
-          kinDone.add(kin);
-        }
-        bury[side].push(...row.within);
-        continue;
-      }
+      if (!fuseGateLive(after.players[side])) continue;
       const lies = spent[at].lastIndexOf(id);
       if (lies < 0) continue;
       spent[at].splice(lies, 1);
       if (row.copied) continue;
+      const made = fuseTier(id) > 0;
+      const shown = isSister(id) ? SISTERS_CARD : id;
       if (isSister(id)) {
         const kin = row.kin ?? `${side}`;
-        if (alive.has(kin) || kinDone.has(kin)) continue;
+        if (kinDone.has(kin)) continue;
         kinDone.add(kin);
       }
-      gone[side].push(isSister(id) ? SISTERS_CARD : id);
-      if (row.split) continue;
-      let back = [id];
-      if (fuseTier(id) > 0) {
-        back = row.from?.length ? [...row.from] : baseMats(id);
-        const drop = (list: string[], part: string) => {
-          const index = list.indexOf(part);
-          if (index >= 0) list.splice(index, 1);
-        };
-        for (const part of row.away ?? []) drop(back, part);
-        const loose = [...back];
-        for (const part of row.within ?? []) drop(loose, part);
-        for (const part of loose) if (spent[side].includes(part)) spent[side].splice(spent[side].lastIndexOf(part), 1);
-      } else if (row.fake) fakes[side].push(id);
-      home[side].push(...back);
-      const name = monsterCard(isSister(id) ? SISTERS_CARD : id)?.name ?? id;
-      const parts = back.map((part) => monsterCard(part)?.name ?? part).join(", ");
-      if (back.length) lines.push(fuseTier(id) > 0 ? `${name} về bộ bài dưới dạng ${parts}` : `${name} về bộ bài`);
+      gone[side].push(shown);
+      const name = monsterCard(shown)?.name ?? shown;
+      lines.push(made ? `${name} biến mất, không vào mộ` : `${name} về bộ bài`);
+      if (!made) home[side].push({ ...asPile(id, undefined, undefined, Boolean(row.fake)), ...(row.cid ? { cid: row.cid } : {}) });
     }
   }
   let next: Duel = after;
   for (const side of [0, 1] as const) {
     const player = next.players[side];
-    if (spent[side].length === (player.spent ?? []).length && !home[side].length && !bury[side].length) continue;
-    const piles = home[side].map((id) => {
-      const fake = fakes[side].indexOf(id);
-      if (fake >= 0) fakes[side].splice(fake, 1);
-      return asPile(id, undefined, undefined, fake >= 0);
-    });
-    next = patch(next, side, { ...player, spent: [...spent[side], ...bury[side]], ...(piles.length ? { monsterDeck: shuffle([...player.monsterDeck, ...piles]) } : {}) });
+    if (spent[side].length === (player.spent ?? []).length && !home[side].length) continue;
+    next = patch(next, side, { ...player, spent: spent[side], ...(home[side].length ? { monsterDeck: shuffle([...player.monsterDeck, ...home[side]]) } : {}) });
   }
   next = { ...next, gateSeen: gateGraves(next), gateFell: undefined };
-  const sides = ([0, 1] as const).flatMap((side) => (gone[side].length ? [{ side, gone: gone[side], ids: home[side] }] : []));
+  const sides = ([0, 1] as const).flatMap((side) => (gone[side].length ? [{ side, gone: gone[side], ids: home[side].map((pile) => pile.id) }] : []));
   if (sides.length) next = { ...next, fuseGateBack: { seq: (next.fuseGateBack?.seq ?? 0) + 1, sides } };
-  if (lines.length) next = tackLine(next, `Cổng dung hợp: ${lines.join("; ")}.`);
-  const buried = ([0, 1] as const).flatMap((side) => bury[side].map((id) => ({ side, id })));
-  if (!buried.length) return next;
-  next = tackLine(next, `Nguyên liệu bên trong cũng vào mộ: ${buried.map((row) => monsterCard(row.id)?.name ?? row.id).join(", ")}.`);
-  if (!soulWallOn(next.players)) return next;
-  // Lá bị kéo theo cũng vào mộ như thường; trong đó có quái dung hợp thì tính tiếp nguyên liệu của nó.
-  return gateReturn(before, soulDrag(next, buried));
+  return lines.length ? tackLine(next, `Cổng dung hợp: ${lines.join("; ")}.`) : next;
 }
 
 /** Cuối mỗi việc (`settleTail`): lá chết về bộ (`gateReturn`), rồi mỗi lần dung hợp thành công rút bài theo bậc (`gateFused`). */

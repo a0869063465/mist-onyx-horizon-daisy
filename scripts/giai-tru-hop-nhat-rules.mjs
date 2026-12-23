@@ -154,6 +154,22 @@ test("Nguyên liệu đang nằm trong mộ (không có Cổng): chính lá đó
   }
 });
 
+test("Nguyên liệu trong mộ đã được Hồi sinh quái thú gọi lên sân (không có Cổng): con đó để yên, không tạo thêm", () => {
+  let s = board({ field: [put(0, mon("a", ONE, 0)), put(1, mon("b", ONE, 1))], foeField: [put(0, mon("f", PLAIN, 0))] });
+  s = D.fuseField(s, ["a", "b"], 0);
+  const uid = s.players[0].field[0].uid;
+  const back = (t) => ({ ...t, turn: 0, step: "main", hold: null, pending: null, players: t.players.map((p, i) => (i === 0 ? { ...p, hand: [D.REVIVE_CARD, CARD], tolls: [false, false], orb: 3 } : p)) });
+  s = settle(D.castSpell(back(s), 0, D.reviveCode({ from: 0, cardId: ONE, slot: 2 })));
+  const risen = s.players[0].field[2];
+  assert.equal(risen?.cardId, ONE, s.live);
+  s = back(s);
+  const n = D.castSpell(s, 1, `kill:${uid}`);
+  const ones = n.players[0].field.filter((m) => m?.cardId === ONE);
+  assert.equal(ones.length, 2, n.live);
+  assert.equal(ones.filter((m) => m.uid === risen.uid && m.hp === risen.hp).length, 1);
+  assert.equal(graveOf(n, 0, ONE), 0);
+});
+
 test("Quái dung hợp của địch: lấy nguyên liệu từ mộ địch, không đụng mộ mình; hết ô lên tay cũng lấy từ mộ", () => {
   const foe = [put(0, mon("x", ARMOR, 0)), ...[1, 2, 3, 4, 5].map((i) => put(i, mon(`y${i}`, PLAIN, i)))];
   const s = board({ field: [put(0, mon("p", PLAIN, 0))], foeField: foe, me: { spent: [ONE] }, them: { spent: [ONE, ONE] } });
