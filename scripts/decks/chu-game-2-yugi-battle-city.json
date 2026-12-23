@@ -1,0 +1,41 @@
+{
+ "name": "Yugi Battle City",
+ "monsters": [
+  "kiem-si-diet-rong",
+  "nha-ao-thuat-bong-toi",
+  "than-rong-bau-troi-osiris",
+  "nu-phu-thuy-bong-dem",
+  "hiep-si-ho-ve",
+  "ac-quy-gilfer",
+  "vua-huyen-thu-gazelle",
+  "ve-binh-khien-lon",
+  "hiep-si-cua-hau",
+  "hiep-si-cua-vua",
+  "berfomet",
+  "cuc-bong-ma-quai",
+  "chien-binh-nam-cham-alpha",
+  "chien-binh-nam-cham-beta",
+  "chien-binh-nam-cham-gramma",
+  "tieu-quy-tinh-nghich",
+  "linh-chien-da-khong-lo",
+  "duc-than-long-ra"
+ ],
+ "spells": [
+  "hoi-sinh-quai-thu",
+  "den-tho-cua-quy",
+  "bao-mon-sinh-menh",
+  "giao-keo-voi-ac-quy",
+  "kiem-phong-an-the-bai",
+  "mu-ma-phap",
+  "trao-doi",
+  "ma-thuat-da-chieu",
+  "hop-ma-thuat",
+  "vong-nguyen-rua-ac-ma",
+  "lien-ket-suc-manh",
+  "guong-cua-cac-linh-hon",
+  "danh-cap-linh-hon",
+  "thay-doi-trai-tim",
+  "pha-giai-phep-thuat",
+  "xieng-xich-pha-hoai"
+ ]
+}

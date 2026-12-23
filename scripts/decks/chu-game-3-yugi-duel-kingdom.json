@@ -1,0 +1,43 @@
+{
+ "name": "Yugi Duel Kingdom",
+ "monsters": [
+  "nha-ao-thuat-bong-toi",
+  "trieu-hoi-ac-ma",
+  "ky-si-bong-toi",
+  "loi-nguyen-cua-rong",
+  "lang-nha-bac",
+  "chien-si-gam-nham",
+  "giap-thu-dia-loi",
+  "ke-giam-ho-linh-hon",
+  "linh-chien-da-khong-lo",
+  "mo-voi-ma-mut",
+  "rong-phun-hoa-cau",
+  "rua-may-ban-da",
+  "tieu-quy-tinh-nghich",
+  "yeu-tinh-chuc-phuc",
+  "cuc-bong-ma-quai",
+  "rong-doi-quy",
+  "te-giac-be-con",
+  "tieu-quy-co-sung",
+  "sangan",
+  "te-giap-phi-thu"
+ ],
+ "spells": [
+  "hoan-doi",
+  "la-chan-phan-don",
+  "hoi-sinh-quai-thu",
+  "mui-ten-pha-phep",
+  "hap-thu-ma-phap",
+  "mua-ma-thuat",
+  "thanh-guom-anh-sang",
+  "vong-nguyen-rua-ac-ma",
+  "bi-kip-ma-thuat",
+  "sung-loi-pha",
+  "thu-hoi-quai-thu",
+  "mu-ma-phap",
+  "con-mat-thau-su-that",
+  "hop-ma-thuat",
+  "giai-thoat-linh-hon",
+  "tay-nao"
+ ]
+}

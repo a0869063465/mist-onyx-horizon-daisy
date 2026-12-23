@@ -1,0 +1,31 @@
+{
+ "name": "Long thần",
+ "monsters": [
+  "long-than-hoan",
+  "long-than-hoan",
+  "dieu-long-nho",
+  "dieu-long-nho",
+  "dieu-long-nho",
+  "robot-mini",
+  "robot-mini",
+  "robot-mini",
+  "sangan",
+  "sangan",
+  "sangan"
+ ],
+ "spells": [
+  "suoi-nguon-sinh-menh",
+  "suoi-nguon-sinh-menh",
+  "bao-ho",
+  "tan-cong-than-toc",
+  "bay-thu",
+  "giap-co-khi",
+  "guong-ky-uc",
+  "guong-ky-uc",
+  "trai-tim-thien-su",
+  "hap-thu-ma-phap",
+  "phuc-kich",
+  "huy-diet",
+  "dau-an-phuong-hoang"
+ ]
+}

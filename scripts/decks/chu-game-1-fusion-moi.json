@@ -1,0 +1,43 @@
+{
+ "name": "Fusion mới",
+ "monsters": [
+  "khong-lo-mot-mat",
+  "khong-lo-mot-mat",
+  "khong-lo-mot-mat",
+  "phu-thuy-ti-hon",
+  "phu-thuy-ti-hon",
+  "phu-thuy-ti-hon",
+  "rong-con",
+  "rong-con",
+  "hoa-an-thit-nguoi",
+  "hoa-an-thit-nguoi",
+  "hoa-an-thit-nguoi",
+  "tho-den-tinh-nghich",
+  "tho-den-tinh-nghich",
+  "tho-den-tinh-nghich",
+  "chien-binh-ky-nhong",
+  "chien-binh-ky-nhong",
+  "berfomet",
+  "berfomet",
+  "vua-huyen-thu-gazelle",
+  "vua-huyen-thu-gazelle"
+ ],
+ "spells": [
+  "hop-ma-thuat",
+  "lien-ket-suc-manh",
+  "lien-ket-suc-manh",
+  "lien-ket-suc-manh",
+  "tan-cong-than-toc",
+  "tan-cong-than-toc",
+  "kinh-van-hoa",
+  "kinh-van-hoa",
+  "kinh-van-hoa",
+  "giao-keo-voi-ac-quy",
+  "giao-keo-voi-ac-quy",
+  "giao-keo-voi-ac-quy",
+  "guong-ky-uc",
+  "guong-ky-uc",
+  "guong-ky-uc",
+  "phuc-kich"
+ ]
+}

@@ -3,6 +3,7 @@
 // với `src/lib/glow.ts`: (1) sáng mà luật từ chối, (2) luật nhận mà không sáng. Bài thử tự liệt kê hành động, không dùng danh sách của glow.ts.
 // Chạy từ thư mục repo: node scripts/glow-rules.mjs [số ván=150] [hạt giống=1] [bước mỗi ván=24]
 import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 const GAMES = Number(process.argv[2] ?? 150);
@@ -60,7 +61,25 @@ function monsters(n) {
 }
 
 const MAGNETS = ["alpha", "beta", "gramma"].map((key) => `chien-binh-nam-cham-${key}`);
-function start() {
+/** GLOW_DECK=file bộ bài: chơi trận thật từ đầu, đối thủ xoay vòng trong các bộ GLOW_FOES (chủ game 23/12: chỉ thử đúng bộ được đưa). */
+const readDeck = (file) => JSON.parse(readFileSync(file, "utf8"));
+const DECK = process.env.GLOW_DECK ? readDeck(process.env.GLOW_DECK) : null;
+const FOES = DECK ? (process.env.GLOW_FOES ?? process.env.GLOW_DECK).split(",").map(readDeck) : [];
+const seen = new Set();
+function note(s) {
+  for (const p of s.players) {
+    for (const mon of p.field) if (mon) seen.add(mon.cardId);
+    for (const held of p.reserve) seen.add(held.id);
+    for (const id of p.hand) seen.add(id);
+  }
+}
+
+function start(game = 0) {
+  if (DECK) {
+    const foe = FOES[game % FOES.length];
+    const [a, b] = game % 2 ? [foe, DECK] : [DECK, foe];
+    return D.createDuel(a, "hotseat", b);
+  }
   const decks = [0, 1].map(() => ({ monsters: monsters(14), spells: Array.from({ length: 12 }, () => one(ALL_SPELL)) }));
   let s = D.createDuel(decks[0], "test", decks[1]);
   const full = rand() < 0.15;
@@ -578,8 +597,9 @@ if (main) {
   let cost = 0;
   for (let game = 0; game < GAMES; game += 1) {
     rand = mulberry(SEED * 100003 + game);
-    let s = start();
+    let s = start(game);
     for (let step = 0; step < STEPS && s.winner == null; step += 1) {
+      if (DECK) note(s);
       const side = actorOf(s);
       const shape = JSON.stringify(s);
       const before = performance.now();
@@ -601,6 +621,10 @@ if (main) {
       if (!next) break;
       s = next;
     }
+  }
+  if (DECK) {
+    const unseen = [...new Set([...DECK.monsters, ...DECK.spells])].filter((id) => !seen.has(id));
+    console.log(`Bộ ${DECK.name}: lá chưa xuất hiện: ${unseen.join(", ") || "không"}.`);
   }
   console.log(`${GAMES} ván, ${states} thế trận, glow.ts ${(cost / Math.max(1, states)).toFixed(1)} ms mỗi thế.`);
   for (const [kind, [lit, ok]] of Object.entries(tally)) console.log(`  ${kind}: sáng ${lit}, luật nhận ${ok}`);
