@@ -63,7 +63,7 @@ async function hoSo(name: string) {
     thue: activeRentals(),
     ho_so_choi: loadProfile(),
     thu: thuCua(),
-    lich_su: loadMatchHistory()
+    lich_su: loadMatchHistory(localStorage)
       .map(({ log: _log, events: _events, ...match }) => match)
       .reverse(),
   })).out;
@@ -115,7 +115,7 @@ export async function taiKhoan(viec: string, body: Body): Promise<Out> {
     xoa: () => void deleteMail(id),
     "xoa-het": () => void deleteRead(loai),
   };
-  if (work[viec]) {
+  if (Object.hasOwn(work, viec)) {
     await change(sql, name, () => {
       nhan = null;
       syncMail();

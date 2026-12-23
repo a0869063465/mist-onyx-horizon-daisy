@@ -1,4 +1,5 @@
 import { DAILY_LIST, WEEKLY_LIST, type ListedMission } from "./mission-list.ts";
+import { onSynced } from "./synced.ts";
 
 /**
  * Kho tiến độ nhiệm vụ (chủ game 05/11). Không đụng tới sao ở đây (nhận thưởng nằm ở daily-missions.ts),
@@ -40,7 +41,9 @@ const listeners = new Set<() => void>();
 /** Gọi lại khi kho nhiệm vụ đổi (trang Nhiệm vụ, chấm đỏ ở menu). */
 export function onMissions(hear: () => void): () => void {
   listeners.add(hear);
+  const off = onSynced([DAY_KEY, WEEK_KEY], hear);
   return () => {
+    off();
     listeners.delete(hear);
   };
 }

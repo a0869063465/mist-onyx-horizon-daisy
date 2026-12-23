@@ -15,6 +15,7 @@ import { byMana, byStars, deckBalance, deckIssues, loadDeck, saveDeck, type Beas
 import { cardsOf, coverChoices, coverOf, EDIT_KEY, freshDeck, loadBook, saveBook, type DeckEntry } from "@/lib/deck-book";
 import { ENV_FILTERS, filterOn, MONSTER_TYPES, NO_FILTER, passesFilter, plainName, STAR_FILTERS, type PoolFilter } from "@/lib/deck-filters";
 import { tr, useLang } from "@/lib/i18n";
+import { useSynced } from "@/lib/synced";
 import { infoBlocks, markFace } from "@/lib/power-balance";
 import { spellKind, spellKindRank } from "@/lib/spell-kinds";
 import { deckTactics, loadStrategies } from "@/lib/strategies";
@@ -123,6 +124,22 @@ function DeckPage() {
     setDeck(opened);
     setBooted(true);
   }, []);
+
+  // Đồng bộ (APK, máy khác) hoặc tab khác vừa đổi bộ bài: đọc lại, không thì lần lưu sau của trang này đè mất.
+  useSynced(["clash-deck-book"], () => {
+    if (!booted) return;
+    const stored = loadBook();
+    const row = stored.decks.find((item) => item.n === active) ?? stored.decks.find((item) => item.n === stored.active) ?? stored.decks[0];
+    setBook(stored.decks);
+    setPlaying(stored.active);
+    if (!row) return;
+    const opened = cardsOf(row);
+    if (row.n !== active) setActive(row.n);
+    if (row.n !== active || !sameIds(opened.monsters, deck.monsters) || !sameIds(opened.spells, deck.spells)) {
+      first.current = { n: row.n, monsters: [...opened.monsters], spells: [...opened.spells] };
+      setDeck(opened);
+    }
+  });
 
   useEffect(() => {
     if (!booted || active == null) return;
