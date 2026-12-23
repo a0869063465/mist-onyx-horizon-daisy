@@ -13,6 +13,7 @@ import { MAILS, MAIL_DAYS, type MailKind } from "@/lib/mails";
 import { loadMatchHistory, rememberMatch } from "@/lib/match-history";
 import { copiesOf, usableCopies } from "@/lib/owned-cards";
 import { loadProfile, recordGame } from "@/lib/profile";
+import { activeRentals } from "@/lib/rentals";
 import { starCount } from "@/lib/shop";
 
 type Body = Record<string, unknown>;
@@ -58,6 +59,8 @@ async function hoSo(name: string) {
     bo_bai: loadBook(),
     // Số bản xếp được vào bộ (đang có, thuê, bộ thử của tuần), như màn Bộ bài của web.
     dung_duoc: Object.fromEntries([...MONSTERS, ...SPELLS].map((card) => [card.id, usableCopies(card.id)]).filter(([, n]) => n)),
+    // Bản đang thuê và hạn của từng bản (nhãn thời gian ở Kho bài).
+    thue: activeRentals(),
     ho_so_choi: loadProfile(),
     thu: thuCua(),
     lich_su: loadMatchHistory()
