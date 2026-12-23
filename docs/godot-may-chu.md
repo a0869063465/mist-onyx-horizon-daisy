@@ -105,7 +105,7 @@ cùng lúc; phiên sai; dữ liệu tài khoản hỏng).
 Đã kiểm trên bản cuối (máy cloud, kho PGLite, 23/12): tsc 0 lỗi; build chạy; `round-rules`, `account-rules`, `apk-tran-rules`, `apk-tai-khoan-rules`, `bao-mat-rules`,
 `dong-bo-rules` đạt; `dong-bo-ngau-nhien` 1000/1000 ván; `apk-tung-la-rules` 204 lá, 0 lỗi; `apk-hoi-rules` trên gói đã build 100 trận xong, 0 lỗi máy chủ (giữa 17 ms, 95% 52 ms,
 gói lớn nhất 46 KB nén); `apk-gui-bay-rules` 24.271 lệnh hỏng, 0 lỗi; `apk-chung-rules` đạt.
-Hai trình duyệt (`dong-bo-trinh-duyet.cjs`): lần đầu hỏng 6/8 ca vì server thử vừa mở nên tự tải lại trang giữa lúc đăng ký, các ca sau kéo theo; hai lần sau (một lần mở server mới) đạt 8/8.
+Hai trình duyệt (`dong-bo-trinh-duyet.cjs`): lần đầu hỏng 6/8 ca, nghi do server thử vừa mở nên Vite tự tải lại trang giữa lúc đăng ký (CHƯA chứng minh); hai lần sau (một lần mở server mới) đạt 8/8.
 `npm test`: 9 bài hỏng, `main` hỏng đúng 9 bài đó. CHƯA thử: Neon thật, Vercel thật, Godot nối vào bản này, điện thoại.
 
 **`gop-cho-main` đang hỏng cửa APK (đã chạy thử `apk-tran-rules` trên nhánh đó: lỗi 500), có từ trước, web không bị.** Nhánh đó thay các hàm glow của `play.tsx`
