@@ -348,13 +348,12 @@ const TAGGED_EXTRA_SPELLS: Record<string, TaggedSkill> = {
   "Cổng dung hợp": {
     lines: [
       '{act|Tự đưa lên sân, khi} {ally|bộ bài của bạn} là {spell|"Bộ bài dung hợp"},',
-      "{spellu|Mở cổng}: mỗi khi bạn {act|triệu hồi} 1 {fuse|quái thú dung hợp} hoặc khi nó {blood|xuống mồ}, bạn được {act|rút} 1 lá bài.",
+      "{spellu|Mở cổng}: {turn|Mỗi lượt}, bạn được phép {act|tiêu hao} {mana|1 mana}, để {act|chọn} 1 {ally|lá bài nguyên liệu dung hợp} ở {place|trên tay} hoặc {place|trên sân}, sau đó {act|rút} 1 {ally|lá bài nguyên liệu cùng nhóm} {place|lên tay}.",
+      "{spellu|Trở về}: Khi các {ally|lá bài nguyên liệu} và {fuse|bài dung hợp} {blood|hy sinh}, nó được {act|trả về} {place|bộ bài} dưới dạng các {ally|lá bài nguyên liệu} mà không {blood|đi vào mộ}.",
+      "Mỗi khi bạn {act|dung hợp} và {act|triệu hồi} thành công, với mỗi bậc {fuse|dung hợp} bạn được {act|rút} 1 lá bài.",
     ],
     notes: [
-      "Nếu đó là {fuse|quái dung hợp} bậc 2 thì được {act|rút} 2 lá.",
       "{spell|Bộ bài dung hợp}, là bộ bài có ít nhất 5 {fuse|quái thú hợp nhất} trở lên.",
-      "Nếu bạn đã nhận 1 lá từ {fuse|quái dung hợp} bậc 1, thì chỉ nhận thêm 1 lá khi nâng lên bậc 2.",
-      "Mỗi loại {fuse|quái thú hợp nhất} chỉ tính {turn|1 lần}.",
     ],
   },
   "Cổng không gian GX-01": {

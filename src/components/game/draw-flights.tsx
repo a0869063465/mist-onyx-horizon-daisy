@@ -6,9 +6,9 @@ import { createPortal } from "react-dom";
  * "s:1" a spell), so the card that flies is that very card; the opponent's flies face down into their tray.
  * `deal` marks the opening hand, where every card is new and no older card needs to make room.
  */
-export type DrawFlight = { id: number; side: "you" | "foe"; target?: string; delay: number; deal?: boolean; play?: "mon" | "spell"; slot?: string; from?: DOMRect; faceUp?: boolean; faceSrc?: string };
+export type DrawFlight = { id: number; side: "you" | "foe"; target?: string; delay: number; deal?: boolean; play?: "mon" | "spell"; slot?: string; from?: DOMRect; faceUp?: boolean; faceSrc?: string; /** Bay NGƯỢC từ `from` (ô hay lá trên tay) vào xấp bài của bên đó (Cổng dung hợp). `faceSrc` trống = lá úp. */ deck?: boolean; /** Tan tại chỗ, không vào đâu (quái dung hợp làm nguyên liệu, bản sao). */ vanish?: boolean; /** Ẩn tới lúc bắt đầu bay (lá chết: chỗ cũ còn đang chạy hiệu ứng bị hạ). */ late?: boolean };
 
-const FLIGHT_MS = 620;
+export const FLIGHT_MS = 620;
 /** The point of the flight where the card is edge on and turns from its back to its face. */
 const TURN = 0.48;
 const PERSPECTIVE = "perspective(700px)";
@@ -310,12 +310,80 @@ function FoePlay({ flight, onDone }: { flight: DrawFlight; onDone: (id: number) 
  * hand, turning over the edge from its back to its face, so the card that lands is the card they play; the opponent's
  * flies face down into their tray. Only a show: the draw itself already happened.
  */
+/**
+ * Cổng dung hợp (chủ game 23/12): cảnh rút bài chạy ngược. Lá nằm ở chỗ cũ (ô trên sân, lá trên tay), nhấc lên, úp lại rồi đáp vào
+ * xấp bài. `vanish`: sáng lên rồi tan tại chỗ.
+ */
+function DeckFlight({ flight, onDone }: { flight: DrawFlight; onDone: (id: number) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const pile = flight.side === "you" ? ".face-pile" : ".foe-pile";
+    const to = (document.querySelector(`${pile} .deck-pile img:last-child`) ?? document.querySelector(pile))?.getBoundingClientRect();
+    const from = flight.from;
+    if (!el || !from || from.width === 0 || (!flight.vanish && (!to || to.width === 0))) {
+      onDone(flight.id);
+      return;
+    }
+    el.style.left = `${from.left}px`;
+    el.style.top = `${from.top}px`;
+    el.style.width = `${from.width}px`;
+    el.style.height = `${from.height}px`;
+    const timing = { duration: FLIGHT_MS, delay: flight.delay * 1000, fill: "both" as const };
+    if (flight.late) hideUntil(el, flight.delay * 1000);
+    let fly: Animation;
+    let turn: Animation | undefined;
+    if (flight.vanish || !to) {
+      fly = el.animate(
+        [
+          { transform: "scale(1)", opacity: 1, filter: "brightness(1) blur(0px)" },
+          { transform: "scale(1.12)", opacity: 1, offset: 0.4, filter: "brightness(1.8) blur(0px)" },
+          { transform: "scale(1.3)", opacity: 0, filter: "brightness(3) blur(7px)" },
+        ],
+        timing,
+      );
+    } else {
+      const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+      const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+      const s1 = to.width / from.width;
+      const lift = Math.min(70, Math.hypot(dx, dy) * 0.22);
+      fly = el.animate(
+        [
+          { transform: `${PERSPECTIVE} translate(0px, 0px) scale(1) rotateX(0deg) rotateZ(0deg) rotateY(0deg)`, offset: 0, easing: "ease-out" },
+          { transform: `${PERSPECTIVE} translate(0px, -8px) scale(1.1) rotateX(9deg) rotateZ(-3deg) rotateY(0deg)`, offset: 0.16, easing: "ease-in" },
+          { transform: `${PERSPECTIVE} translate(${dx * 0.45}px, ${dy * 0.45 - lift}px) scale(${(s1 + 1) / 2 + 0.08}) rotateX(11deg) rotateZ(3deg) rotateY(90deg)`, offset: TURN, easing: "cubic-bezier(0.3, 0.5, 0.5, 1)" },
+          { transform: `${PERSPECTIVE} translate(${dx}px, ${dy}px) scale(${s1}) rotateX(0deg) rotateZ(0deg) rotateY(0deg)`, offset: 1 },
+        ],
+        timing,
+      );
+      const back = el.querySelector<HTMLElement>(".draw-back");
+      if (flight.faceSrc) turn = back?.animate([{ opacity: 0 }, { opacity: 0, offset: TURN - 0.001 }, { opacity: 1, offset: TURN }, { opacity: 1 }], timing);
+    }
+    const land = () => onDone(flight.id);
+    fly.onfinish = land;
+    fly.oncancel = land;
+    return () => {
+      fly.onfinish = null;
+      fly.oncancel = null;
+      fly.cancel();
+      turn?.cancel();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <div ref={ref} className={`draw-flight is-todeck is-${flight.side === "you" ? "you" : "foe"}`}>
+      {flight.faceSrc ? <img className="draw-art" src={flight.faceSrc} alt="" draggable={false} /> : null}
+      <img className="draw-back" src={flight.side === "you" ? "/ui/card-back-you.webp" : "/ui/card-back-foe.webp"} alt="" draggable={false} />
+    </div>
+  );
+}
+
 export function DrawFlights({ flights, onDone }: { flights: DrawFlight[]; onDone: (id: number) => void }) {
   if (typeof document === "undefined" || flights.length === 0) return null;
   return createPortal(
     <>
       {flights.map((flight) =>
-        flight.play ? <FoePlay key={flight.id} flight={flight} onDone={onDone} /> : flight.side === "you" && flight.target ? <MyFlight key={flight.id} flight={flight} onDone={onDone} /> : <FoeFlight key={flight.id} flight={flight} onDone={onDone} />,
+        flight.deck ? <DeckFlight key={flight.id} flight={flight} onDone={onDone} /> : flight.play ? <FoePlay key={flight.id} flight={flight} onDone={onDone} /> : flight.side === "you" && flight.target ? <MyFlight key={flight.id} flight={flight} onDone={onDone} /> : <FoeFlight key={flight.id} flight={flight} onDone={onDone} />,
       )}
     </>,
     document.body,

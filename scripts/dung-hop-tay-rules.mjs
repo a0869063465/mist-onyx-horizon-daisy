@@ -96,10 +96,10 @@ test("Dung hợp / triệu hồi bị từ chối thì `playTook` = false; dung 
   assert.equal(D.playTook(dry, D.fuseField(dry, ["m0", "m1"], 0), 0), false);
 });
 
-test("Lá dung hợp đã về tay triệu hồi lại, cổng rút bù lá quái: vẫn tính là triệu hồi được", () => {
+test("Lá dung hợp đã về tay triệu hồi lại, có cổng (luật mới không rút khi triệu hồi): vẫn tính là triệu hồi được", () => {
   const s = board(["khong-lo-mac-giap"], [], { gate: "m" });
   const next = D.summon(s, 0, 0);
-  assert.equal(next.players[0].reserve.length, 1);
+  assert.equal(next.players[0].reserve.length, 0);
   assert.equal(D.playTook(s, next, 0), true);
 });
 

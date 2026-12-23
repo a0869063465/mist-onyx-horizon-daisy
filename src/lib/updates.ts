@@ -113,6 +113,7 @@ const SEALED: UpdateRelease[] = [
 
 /** Cũ ở trên, mới ở dưới. Đủ 10 dòng thì tự mở phiên bản mới. */
 export const PENDING_NOTES: string[] = [
+  "Chọn đánh tay hoặc skill là hiện ngay mũi tên vào mục tiêu gần nhất, để 3 giây thì tự chọn; bấm OK một lần để khoá mục tiêu, bấm lần nữa mới chuyển đi.",
   "Lá phép mới Gương của các linh hồn (phép chậm 1 mana): án ngữ trên sân như tường thành, mỗi khi 1 quái thú xuống mộ thì gây 1 sát thương vào người chơi phía còn lại.",
   "Lá phép chậm mới Đánh cắp linh hồn (2 mana): lấy linh hồn 1 kẻ địch về sân bạn, quái gốc bị giải giới và trói chân đến khi linh hồn chết.",
   "Cập nhật đủ 10 thay đổi thì tự mở bản mới, không cần nhắc.",
@@ -1532,13 +1533,12 @@ export const PENDING_NOTES: string[] = [
   "Huỷ diệt: sau khi tiêu diệt 1 quái thú địch, hoàn lại cho chủ nhân của quái đó 1 mana.",
   "Quái thú ngoài bộ bài (quái dung hợp và quái tiến hoá) tốn mana khi triệu hồi từ tay: 1 mana cho quái bậc 1, 2 mana cho quái bậc 2 gồm Khổng lồ thủ lĩnh, Phù thuỷ bậc thầy, Hoa mãng xà tử thần, Tê giác chiến binh, Ngài Khổng lồ, Ngài Nữ hoàng và Ngài tối thượng. Quái token về tay thì biến mất.",
   "Đồng bộ màu chữ mô tả ở mọi bảng: tên quái và số lượt màu xanh lam, công và sát thương vật lý màu cam, sát thương phép màu hồng tím, tên skill và tên phép màu hồng.",
-  "Lá môi trường mới Cổng dung hợp: tự lên sân khi bộ bài làm được ít nhất 5 loại quái dung hợp. Mỗi khi bạn triệu hồi 1 quái dung hợp hoặc nó xuống mộ, bạn rút 1 lá; quái dung hợp bậc 2 rút 2 lá, nếu làm từ quái bậc 1 thì rút 1 lá.",
+  "Lá môi trường mới Cổng dung hợp: tự lên sân khi bộ bài làm được ít nhất 5 loại quái dung hợp. Mỗi lượt bạn được tiêu 1 mana, chọn 1 nguyên liệu trên tay hoặc trên sân rồi lấy 1 nguyên liệu cùng nhóm từ bộ bài lên tay. Khi bạn dung hợp, lá nguyên liệu bay ngay vào bộ bài rồi xáo bài. Quái dung hợp bị hạ thì rời trận, không vào mộ, còn lá nguyên liệu bị hạ thì về bộ bài. Triệu hồi quái dung hợp bậc 1 bạn rút 1 lá, nâng lên bậc 2 rút thêm 1 lá.",
   "Môi trường và tường thành dùng chung 6 ô thành: mỗi môi trường (lá môi trường của bộ, Cổng không gian GX-01, Cổng dung hợp, Từ trường, Vùng hỗn mang) chiếm 1 ô. Hết ô thì không đặt thêm tường thành hay dấu ấn, không dùng được Nghi thức của Phù Thuỷ Áo Đen và Hiến tế của Hắc ám kỵ sĩ Gaia. Riêng Gương phòng hộ vẫn dùng được khi nó đang đứng sẵn trên sân hoặc khi phe bạn đang bị đánh.",
   "Mỗi bên chỉ có 1 Vùng hỗn mang của Hắc ám kỵ sĩ Gaia, nên Hắc ám kỵ sĩ Gaia thứ hai không dùng được Hiến tế. Khi Hắc ám kỵ sĩ Gaia bị Tẩy não, Vùng hỗn mang vẫn ở ô thành cũ và vẫn buff cho nó.",
   "Hàng chờ báo trước kết quả của đòn sắp nổ. Khi đòn đó có nhiều khả năng, mục tiêu hiện dấu ?. Bấm vào chỗ trống ngoài bàn để xem lần lượt từng kết quả (tối đa 4) rồi về dấu ?. Nhiều hơn 4 khả năng thì hiện những phần chắc chắn xảy ra.",
   "Dòng chảy thời gian của Phù thuỷ thời gian: vòng quay trượt thì Phù thuỷ thời gian tự huỷ và người chơi dùng nó mất 12 máu.",
   "Thỏ đen tinh nghịch, Chiến binh kỳ nhông và Chiến binh cưỡi rồng giờ né được cả Trả đòn, xác suất như khi bị đánh thường.",
-  "Cổng dung hợp: mỗi loại quái dung hợp chỉ cho rút bài 1 lần khi triệu hồi và 1 lần khi xuống mộ trong cả trận.",
   "Trả đòn, Đòn cuối cùng, Vó ngựa huỷ diệt siêu tốc và Rình rập của Tiểu quỷ tinh nghịch giờ hiện ở hàng chờ. Người đang đến lượt bấm OK thì hiệu ứng mới chạy, không ai phản ứng thêm được.",
   "Chiến binh thỏ đen không né được sát thương do phép phát động, gồm sát thương của chính lá phép và đòn quái ra do phép.",
   "Hiến tế khi triệu hồi quái thú: quái 1 và 2 sao tính là 1, 3 sao là 1,5, 4 và 5 sao là 2, 6 sao là 2,5, 7 và 8 sao là 3. Chỉ số nhận được tính theo tổng này. Quái 3 sao hiến tế tối đa 1, 4 và 5 sao là 2, 6 và 7 sao là 3, 8 sao là 4. Dực Thần Long Ra, Cự thần binh Obelisk và Thân rồng bầu trời Osiris cần đủ 4, không làm tròn. Với Dực Thần Long Ra, máu người chơi tính là 2.",
