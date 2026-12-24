@@ -93,7 +93,7 @@ test("Rút kiếm (Kiếm sĩ diệt rồng): công trong đòn +4, hồi 3 máu
   assert.equal(me.atkAfter, 2);
   const foe = f.get(uid(s, 1, 0));
   assert.equal(foe.hpAfter, 24, "đòn 6 công");
-  assert.equal(foe.atkDelta, 1, "Đập phá +1 công vĩnh viễn");
+  assert.equal(foe.atkDelta, 0, "Đập phá chỉ tăng công sau khi ra đòn, không báo trước (chủ game 24/12)");
   assert.equal(foe.atkBlow, null);
 });
 

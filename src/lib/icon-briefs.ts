@@ -502,7 +502,7 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "bao-ho":
         return ["Ban khiên phép vĩnh viễn cho 1 đồng minh"];
       case "kinh-van-hoa":
-        return ["Tạo bản sao 1 đồng minh trên sân hoặc trên tay lên tay (với 1 máu hiện tại)", "Hoặc rút 1 lá Harpie Lady từ bộ bài"];
+        return ["Tạo trên tay bản sao 1 đồng minh trên sân hoặc trên tay (với 1 máu hiện tại)", "Hoặc rút 1 lá Harpie Lady từ bộ bài"];
       case "don-cuoi-cung":
         return ["Quái vừa bị hạ ra đòn cuối lên kẻ hạ nó", "Sát thương chuẩn, không né được"];
       case "huy-diet":
