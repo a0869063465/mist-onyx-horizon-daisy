@@ -10,7 +10,7 @@ import { blockMoves, skillMoves, spellMoves, took } from "./tuy.ts";
 
 export type Duel = D.Duel;
 /** Việc riêng của người chơi mà `Act` của máy không có. */
-export type Move = Act | ["ok"] | ["keep"] | ["swapOpen", number[], number[]] | ["hide", number, number] | ["pull"] | ["answer", string, ...unknown[]]
+export type Move = Act | ["ok"] | ["keep"] | ["swapOpen", number[], number[]] | ["hide", number, number] | ["pull"] | ["lui"] | ["answer", string, ...unknown[]]
   /** Kizuran đỡ hộ / ngừng đỡ hộ Kazura. */
   | ["setCover", string, boolean]
   /** Chiến sĩ gặm nhắm cường hoá khi đòn không vào người chơi. */
@@ -178,6 +178,9 @@ export function apply(state: Duel, move: Move): Duel {
       return D.confirmStage(state);
     case "pull":
       return state.reel ? D.pullReel(state) : D.pullWheel(state);
+    // X trên hàng chờ: `tran.ts` tự trả trận về.
+    case "lui":
+      return state;
     case "keep":
       return D.openerSwap(state, ME, { reserve: [], hand: [] });
     case "swapOpen":

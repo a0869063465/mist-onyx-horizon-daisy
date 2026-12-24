@@ -197,6 +197,8 @@ export type Keep = {
   closing: boolean;
   /** Đếm biểu tượng của riêng trận này (xem `ownIds`). */
   ids: number;
+  /** Chỉ có lúc đang dựng: các biểu tượng còn chờ ở trạng thái trước. */
+  live?: Map<string, ChainOrb>;
 };
 export const newKeep = (): Keep => ({ prev: null, chain: [], spots: new Map(), seats: new Map(), briefs: new Map(), closing: false, ids: 0 });
 const seen = new WeakMap<Duel, unknown>();
@@ -579,6 +581,13 @@ function layout(duel: Duel, keep: Keep) {
     for (const orb of placing) {
       const kept = keep.spots.get(orb.id);
       if (kept && (orb.done || !responding)) {
+        // Web vẽ một nhịp với hàng chờ cũ trên trận mới trước khi đánh dấu xong: quái thôi đỡ đã về chỗ nên biểu tượng lùi theo.
+        const old = responding && orb.kind !== "blockLock" ? keep.live?.get(orb.id) : undefined;
+        const home = old && !old.cover ? cardSpot(old.near!) : null;
+        if (home && home.dy === 0 && home.dx === 0) {
+          kept.x = home.x;
+          kept.y = home.top ? home.y + home.h / 2 + tall / 2 + 0.6 : home.y - home.h / 2 - tall / 2 - 0.6;
+        }
         spots.set(orb.id, kept);
         continue;
       }
@@ -636,6 +645,42 @@ function layout(duel: Duel, keep: Keep) {
         if (land) runs.push([spot, land]);
       }
     }
+  }
+
+  // Song sát (reaction-line.tsx): biểu tượng phép đứng trên đường giữa sân, giữa hai chỗ dòng của A và B cắt qua.
+  const duoOrb = chain.find((orb) => (orb.spell === D.DUO_CARD || orb.spell === D.RUSH_CARD) && !orb.done);
+  const duoSpot = duoOrb ? spots.get(duoOrb.id) : undefined;
+  if (duoOrb && duoSpot) {
+    const want = ry(51) * 1.6;
+    const crossings = duoOrb.to.flatMap((link) => {
+      const ally = "orb" in link.end ? chain.find((orb) => orb.id === (link.end as { orb: string }).orb) : undefined;
+      const from = ally ? spots.get(ally.id) : undefined;
+      const target = ally?.to.find((one) => !one.from && !("orb" in one.end));
+      const land = from && target ? flowEnd(target.end, from) : null;
+      if (!ally || !from || !land || !ally.sent || land.moat?.kind !== "box") return [];
+      const box = land.moat;
+      const edge = from.x >= box.x ? 1 : -1;
+      const end = { x: box.x + (edge * box.w) / 2, y: box.y };
+      const bend = clearOf(from, end, undefined) * 1.1;
+      // `flowCentre`: cung Bézier có `arc`.
+      const a = toBox(from.x, from.y);
+      const b = toBox(end.x, end.y);
+      const out = from.face !== 0 ? { x: 0, y: from.face } : unitDir(b.x - a.x, b.y - a.y);
+      const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      const nx = (-(b.y - a.y) / len) * bend * len * 0.3;
+      const ny = ((b.x - a.x) / len) * bend * len * 0.3;
+      const reach = len * 0.42;
+      const p1 = { x: a.x + out.x * reach + nx, y: a.y + out.y * reach + ny };
+      const p2 = { x: b.x + edge * reach + nx, y: b.y + ny };
+      let p = a;
+      for (let i = 1; i <= 60; i += 1) {
+        const q = bezier(a, p1, p2, b, i / 60);
+        if ((p.y - want) * (q.y - want) <= 0 && p.y !== q.y) return [(p.x + ((want - p.y) / (q.y - p.y)) * (q.x - p.x)) / 0.9];
+        p = q;
+      }
+      return [];
+    });
+    if (crossings.length >= 2) spots.set(duoOrb.id, { ...duoSpot, x: (Math.min(...crossings) + Math.max(...crossings)) / 2, y: ry(51) });
   }
 
   // ----- Các dòng chảy (reaction-line.tsx) -----
@@ -864,6 +909,8 @@ function layout(duel: Duel, keep: Keep) {
         late: lateOf(orb),
         thrown: orb.stops ? throwFrom(orb) : null,
         note: iconNote(orb),
+        tu: orb.source && !hiddenMon(orb) ? orb.source : null, // quái ra chiêu: chạm hai lần vào biểu tượng mở lá của nó (`openIcon`)
+        an: Boolean(orb.source && hiddenMon(orb)),
       },
     ];
   });
@@ -961,7 +1008,7 @@ function answerState(duel: Duel) {
   const blockers: Record<string, { fit: boolean; fly: boolean; acts: Act[]; gnaw: boolean; refuse: string; guard: Act | null; back: boolean }> = {};
   const units: Record<string, { rows: Row[]; riposte: boolean; free: boolean; alert: boolean }> = {};
   for (const mon of you.field) {
-    if (!mon || mon.hp <= 0) continue;
+    if (!mon || (mon.hp <= 0 && mon.uid !== riposteUid)) continue; // Đòn cuối cùng: quái gượng dậy còn 0 máu vẫn phải có nút ra đòn
     const card: MonsterCard | undefined = monsterCard(mon.cardId);
     if (!card) continue;
     const uid = mon.uid;
@@ -1062,6 +1109,7 @@ function build(state: Duel, keep: Keep) {
   const hidden = Boolean(state.hold?.stage && state.turn !== ME);
   if (!hidden) {
     const prev = keep.prev;
+    keep.live = new Map(keep.chain.filter((orb) => !orb.done && orb.near).map((orb) => [orb.id, orb]));
     let rest = keep.chain.filter((orb) => !orb.id.startsWith(FAST_ORB));
     const held = keep.chain.filter((orb) => orb.id.startsWith(FAST_ORB));
     if (keep.closing) rest = rest.filter((orb) => !orb.done);
@@ -1077,6 +1125,7 @@ function build(state: Duel, keep: Keep) {
     }
   }
   const made = layout(state, keep);
+  delete keep.live;
   const fastMine = state.fast?.by === ME;
   const closing = !made.responding && !fastMine;
   keep.closing = closing && keep.chain.every((orb) => orb.done);

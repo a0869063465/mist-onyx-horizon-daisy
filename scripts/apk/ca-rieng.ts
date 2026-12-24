@@ -83,6 +83,71 @@ const CASES: Record<string, () => void> = {
     assert.ok(!keys.includes("block"), "còn nút Chặn trên hàng chờ");
     assert.ok(!body.nuocDi.some((one: any) => ["block", "cover"].includes(one.act[0])), "còn nước chặn");
   },
+  "hàng chờ: đánh xong nằm chờ OK, X trả đúng trận cũ (cả sổ tạm, hàng biểu tượng, kho)"() {
+    const start = at(board({ mine: TEAMS.thuong, foe: FOES }));
+    for (const way of ["nuoc", "lam"]) {
+      let match = thaw(freeze(start));
+      const before = reply(match) as any;
+      const state = JSON.stringify(match.state);
+      const notes = JSON.stringify(match.soTam ?? null);
+      const { status, body } = move(match, ["face", "a0"]);
+      assert.equal(status, 200);
+      assert.equal(body.cho, "act");
+      assert.deepEqual(body.nuocDi.map((one: any) => one.act), [["ok"], ["lui"]]);
+      assert.deepEqual(body.mo, []);
+      const stored = freeze(match);
+      assert.ok(stored.length < freeze(start).length * 3.5, `kho phình ${freeze(start).length} -> ${stored.length}`);
+      match = thaw(stored);
+      const again = reply(match) as any;
+      for (const key of ["buoc", "cho", "nuocDi", "hienTai", "duBao"]) assert.deepEqual(JSON.parse(JSON.stringify(again[key])), JSON.parse(JSON.stringify(body[key])), key);
+      // Đang xếp thì không làm, không mở việc khác.
+      for (const act of [["end"], ["hit", "a1", "b0"], ["pass"]]) assert.equal(send(match, "lam", { act }).status, 400, String(act));
+      assert.equal(send(match, "mo", { loai: "nut", uid: "a1" }).status, 400);
+      const back = way === "nuoc" ? move(match, ["lui"]) : send(match, "lam", { act: ["lui"] });
+      assert.equal(back.status, 200);
+      assert.equal(back.body.cho, null);
+      assert.equal(JSON.stringify(match.state), state, "trận không về như cũ");
+      if (notes !== "null") assert.equal(JSON.stringify(match.soTam), notes, "sổ tạm không về như cũ");
+      assert.deepEqual(back.body.nuocDi, before.nuocDi);
+      assert.equal(send(match, "lam", { act: ["lui"] }).status, 400, "không có gì để rút");
+    }
+  },
+  "hàng chờ: OK thì đòn sang đối thủ, không rút lại được nữa"() {
+    const match = at(board({ mine: TEAMS.thuong, foe: FOES }));
+    move(match, ["face", "a0"]);
+    const { status, body } = move(match, ["ok"]);
+    assert.equal(status, 200);
+    assert.notEqual(body.cho, "act");
+    if (body.cho === null) assert.ok(!body.nuocDi.some((one: any) => one.act[0] === "lui"));
+  },
+  "hàng chờ: câu đáp đòn chờ OK, rút lại được; bỏ qua thì đi thẳng, không rút lại được"() {
+    let tried = 0;
+    for (const { s } of scenes("khong-lo-mot-mat")) {
+      if (s.step !== "respond" || s.turn !== 1 || s.hold?.priority !== 0 || s.hold.stage) continue;
+      const act = movesOf(s).find((one) => one[0] === "block");
+      if (!act) continue;
+      tried += 1;
+      const match = at(s);
+      const state = JSON.stringify(match.state);
+      const { body } = move(match, act);
+      assert.equal(body.cho, "answer");
+      assert.deepEqual(body.nuocDi.slice(0, 2).map((one: any) => one.act), [["ok"], ["lui"]]);
+      assert.ok(!body.nuocDi.some((one: any) => one.act[0] === "pass"));
+      assert.equal(send(match, "lam", { act: ["pass"] }).status, 400);
+      const fresh = thaw(freeze(match));
+      assert.equal(move(fresh, ["lui"]).status, 200);
+      assert.equal(JSON.stringify(fresh.state), state);
+      assert.equal(move(match, ["ok"]).status, 200);
+      for (const verb of ["nuoc", "lam"]) {
+        const other = at(s);
+        const done = verb === "nuoc" ? move(other, ["pass"]) : send(other, "lam", { act: ["pass"] });
+        assert.equal(done.status, 200);
+        assert.equal(done.body.cho, null, `${verb}: bỏ qua mà còn rút lại được`);
+      }
+      if (tried >= 6) break;
+    }
+    assert.ok(tried > 0, "không có thế trận đáp đòn");
+  },
   "sổ tạm của trận này không lẫn sang trận khác"() {
     const s = board({ mine: TEAMS.thuong, foe: FOES });
     const other = at(board({ mine: TEAMS.harpie, foe: FOES }));

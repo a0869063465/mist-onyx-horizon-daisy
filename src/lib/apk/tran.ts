@@ -6,13 +6,15 @@
 import * as D from "@/lib/duel";
 import { brainStep } from "@/lib/brain";
 import { copyCap, deckLegal, DEFAULT_DECK, monsterCard, spellCard } from "@/lib/catalog";
-import { pickMachine } from "@/lib/machines";
+import { pickMachine, withMachine } from "@/lib/machines";
 import type { OpeningDecks } from "@/lib/match-history";
 import { apply, changed, legalMoves, opensBoard, ownerOf, wellFormed, type Duel, type Move } from "./nuoc-di.ts";
+import { ME } from "./khung.ts";
 import { forced, isMine, peekBoard } from "./bang.ts";
 import { chuoi, newKeep, remember, type Keep } from "./chuoi.ts";
+import { bao } from "./bao.ts";
 import type { Bang, Builder, Rows, Tra } from "./khung.ts";
-import { moList, openMo, useSpell, type Mo } from "./tuy.ts";
+import { ghepSang, moList, openMo, useSpell, type Mo } from "./tuy.ts";
 import { viewOf } from "./xem.ts";
 
 export type Deck = { monsters: string[]; spells: string[] };
@@ -40,6 +42,12 @@ export type Match = {
   decks?: OpeningDecks | null;
   /** Sổ tạm của luật còn đọng sau bước trước (`duel.ts` giữ ở biến chung cả tiến trình, nhiều trận sẽ lẫn vào nhau). */
   soTam?: D.Residue;
+  /**
+   * Hàng chờ của người chơi (`queue` của play.tsx): việc vừa xếp nằm đây, đối thủ chưa thấy, đến khi bấm OK. `base`, `icons` = trận
+   * và hàng biểu tượng lúc chưa xếp, để X trả về. `mirror` = đòn gặp Gương phòng hộ vừa dựng, còn rút lại được (`mirrorBack`).
+   * `soTam` = sổ tạm của luật lúc đó, trả về cùng.
+   */
+  queue: { kind: "act" | "answer" | "mirror"; base: Duel; icons: Keep; soTam?: D.Residue } | null;
 };
 /** Số lựa chọn nối tiếp tối đa của một bảng mở dở; quá thì đóng bảng (bấm qua lại mãi không phình kho). */
 const MAX_STEPS = 40;
@@ -87,6 +95,8 @@ function askSide(s: Duel): number | null {
 /** Một việc tự chạy; trả lại đúng `s` khi đang chờ người chơi. Theo các effect Vs Máy của play.tsx. */
 function auto(match: Match, s: Duel): Duel {
   if (s.winner !== null) return s;
+  // Đang xếp dở thì máy chưa thấy gì, chưa đi gì.
+  if (xep(match)) return s;
   if (s.opener && !s.opener.done[FOE]) return D.openerSwap(s, FOE, D.aiOpenerPick(s.players[FOE]));
   if (s.opener && !s.opener.done[0]) return s;
   if (s.fast) return s.fast.by === FOE ? D.releaseFast(s) : s;
@@ -145,6 +155,88 @@ export function movesOf(state: Duel): Move[] {
   return lockedBy(state) ? moves.filter((move) => REPLIES.has(move[0])) : moves;
 }
 
+/** Việc của người chơi đang nằm chờ OK; null: không có (đòn chờ ở Gương phòng hộ đã sang đối thủ nên không tính). */
+const xep = (match: Match) => (match.queue && match.queue.kind !== "mirror" ? match.queue.kind : null);
+/** Đang xếp hành động thì không mở được gì; đang xếp câu đáp thì chỉ mở thêm lúc còn đáp đòn. */
+const canOpen = (match: Match) => xep(match) === null || (xep(match) === "answer" && match.state.step === "respond");
+
+/** Đòn đánh gặp Gương phòng hộ vừa dựng và còn chờ bên đánh (`mirrorWaits` của play.tsx). */
+function mirrorWaits(s: Duel): boolean {
+  const { hold, pending } = s;
+  if (s.step !== "respond" || !hold || hold.stage || hold.mirror !== "up" || hold.priority !== ME || s.turn !== ME) return false;
+  return Boolean(pending && (pending.kind === "melee" || (pending.kind === "face" && !pending.skill)));
+}
+
+/** `queueStep` của play.tsx: việc người chơi vừa làm có phải nằm chờ OK không. */
+function queueStep(match: Match, prev: Duel, next: Duel): { next: Duel; kind: "act" | "answer" } | null {
+  const queued = xep(match);
+  if (next.winner !== null || prev.fast || next.fast) return null;
+  if (prev.parley || next.parley || prev.swordAsk || prev.plumeAsk || prev.birdAsk || prev.clockAsk || prev.preyAsk || prev.reel || prev.recall) return null;
+  const declared =
+    !queued && prev.step === "main" && prev.turn === ME && prev.countering == null && next.countering == null && next.step === "respond" &&
+    Boolean(next.hold && !next.hold.stage && (next.hold.priority !== ME || next.hold.mirror === "up")) &&
+    !(next.pending?.kind === "spell" && next.pending.cardId === "mu-ma-phap");
+  if (declared) return { next: D.stageHold(next), kind: "act" };
+  const replying = prev.step === "respond" && Boolean(prev.hold && !prev.hold.stage && prev.hold.priority === ME);
+  if ((replying && queued !== "act") || queued === "answer") {
+    const kept =
+      next.step === "respond" && next.hold && !next.hold.stage && next.hold.priority !== ME
+        ? { ...next, hold: { ...next.hold, priority: ME, passed: [false, false] as [boolean, boolean] } }
+        : next;
+    return { next: kept, kind: "answer" };
+  }
+  return null;
+}
+
+/** Chép hàng biểu tượng để X trả về; trận (`prev`) không ai sửa tại chỗ nên giữ nguyên, khỏi cất thêm một bản. */
+const copyKeep = (keep: Keep): Keep => ({ ...structuredClone({ ...keep, prev: null }), prev: keep.prev });
+
+/** Việc của người chơi vừa đổi trận từ `prev` sang `next` (`apply` của play.tsx): xếp hàng chờ, hoặc chạy luôn. */
+function act(match: Match, next: Duel) {
+  const prev = match.state;
+  const held = next === prev ? null : queueStep(match, prev, next);
+  if (held) match.queue = xep(match) ? match.queue : { kind: held.kind, base: prev, icons: copyKeep(match.keep), soTam: match.soTam };
+  else match.queue = null;
+  return run(match, held ? held.next : next);
+}
+
+/** Bỏ qua, hết lượt đi thẳng, không xếp hàng chờ (nút OK của web). */
+function pass(match: Match, next: Duel) {
+  match.queue = null;
+  return run(match, next);
+}
+
+/** OK trên hàng chờ (`confirmQueue`): việc đã xếp sang đối thủ. */
+function confirm(match: Match) {
+  const { kind, base, icons, soTam } = match.queue!;
+  const s = match.state;
+  match.queue = null;
+  if (kind === "act") {
+    const sent = D.confirmStage(s);
+    if (mirrorWaits(sent)) match.queue = { kind: "mirror", base, icons, soTam };
+    return run(match, sent);
+  }
+  const open = s.step === "respond" && s.hold && !s.hold.stage && s.hold.priority === ME;
+  return run(match, open && s.hold ? { ...s, hold: { ...s.hold, priority: FOE, passed: [false, false] } } : { ...s });
+}
+
+/** X trên hàng chờ (`cancelQueue`, `withdrawMirror`): về đúng trận lúc chưa xếp (sổ tạm: `handle` trả về trước khi vào đây). */
+function cancel(match: Match) {
+  const { base, icons } = match.queue!;
+  match.queue = null;
+  match.keep = icons;
+  return run(match, base);
+}
+
+/** Nước đi khi đang xếp: OK và X thay cho "bỏ qua"; đang xếp hành động thì chỉ còn hai nút đó. */
+function queueMoves(match: Match): Move[] {
+  const list = movesOf(match.state);
+  if (!match.queue) return list;
+  if (match.queue.kind === "mirror") return [...list, ["lui"]];
+  const more = match.queue.kind === "answer" ? list.filter((move) => match.state.step === "respond" ? move[0] !== "pass" && move[0] !== "ok" : move[0] === "answer") : [];
+  return [["ok"], ["lui"], ...more];
+}
+
 /** Cho máy chạy đến khi lại tới người chơi; trả gói kèm mọi trạng thái đi qua để điện thoại diễn lần lượt. */
 function run(match: Match, first: Duel | null) {
   const path: Duel[] = first ? [first] : [];
@@ -156,7 +248,8 @@ function run(match: Match, first: Duel | null) {
     s = next;
   }
   match.state = s;
-  match.moves = trial(() => movesOf(s));
+  if (match.queue && (s.winner !== null || (match.queue.kind === "mirror" && !mirrorWaits(s)))) match.queue = null;
+  match.moves = trial(() => queueMoves(match));
   match.buoc += 1;
   match.open = null;
   match.ver = 0;
@@ -208,7 +301,7 @@ function packet(match: Match, path: Duel[] = [], more: Record<string, unknown> =
   // Hàng chờ phải dựng đúng thứ tự đi qua.
   const views = path.slice(0, -1).map((state) => ({ ...viewOf(state), chuoi: chuoi(state, match.keep) }));
   const current = { ...viewOf(match.state), chuoi: chuoi(match.state, match.keep) };
-  const [now, mo] = trial(() => [board(match), lockedBy(match.state) ? [] : moList(match.state)] as const);
+  const [duBao, ghep, now, mo] = trial(() => [bao(match.state), ghepSang(match.state), board(match), lockedBy(match.state) || !canOpen(match) ? [] : moList(match.state)] as const);
   return {
     phienBan: 1,
     luat: process.env.VERCEL_GIT_COMMIT_SHA ?? "",
@@ -217,9 +310,13 @@ function packet(match: Match, path: Duel[] = [], more: Record<string, unknown> =
     ben: 0,
     dienBien: views,
     hienTai: current,
+    duBao,
+    ghep,
     nuocDi: match.moves.map((act, ma) => ({ ma, act })),
     hoi: now ? { id: boardId(match), ...now.view } : null,
     mo,
+    // Việc đang nằm chờ OK của người chơi; máy chủ cũ không có trường này thì điện thoại tự giữ.
+    cho: match.queue?.kind ?? null,
     ...more,
   };
 }
@@ -234,7 +331,7 @@ function settle(match: Match, tra: Tra, opening: { mo?: Mo; step?: Step } = {}):
       if (match.open) close(match);
       return { status: 400, body: packet(match, [], { nhac: tra.moi.live }) };
     }
-    return { status: 200, body: run(match, tra.moi) };
+    return { status: 200, body: act(match, tra.moi) };
   }
   if ("nhac" in tra) {
     close(match);
@@ -266,8 +363,9 @@ function decksOf(state: Duel): OpeningDecks {
 
 export function newMatch(id: string, deck: Deck = DEFAULT_DECK) {
   const machine = pickMachine();
-  const state = D.apart(CLEAN, () => D.createDuel(deck, "ai", machine)).value;
-  const match: Match = { id, buoc: 0, state, moves: [], open: null, ver: 0, peek: 0, stall: { live: "", n: 0 }, keep: newKeep(), start: Date.now(), machine: machine.id, decks: decksOf(state) };
+  // Màn VS: tên, tên bộ và quái chủ lực của máy. Bên người chơi do điện thoại tự biết.
+  const state = withMachine(D.apart(CLEAN, () => D.createDuel(deck, "ai", machine)).value, machine, { deck: null, cover: null });
+  const match: Match = { id, buoc: 0, state, moves: [], open: null, ver: 0, peek: 0, stall: { live: "", n: 0 }, keep: newKeep(), queue: null, start: Date.now(), machine: machine.id, decks: decksOf(state) };
   return { match, body: within(match, () => run(match, null)) };
 }
 
@@ -292,13 +390,20 @@ function command(match: Match, verb: string, body: Record<string, unknown>): Don
   if (verb === "nuoc") {
     const move = match.moves[Number(body.ma)];
     if (!move) return stale(400);
-    return play(match, move) ?? { status: 200, body: run(match, apply(match.state, move)) };
+    if (move[0] === "ok" && xep(match)) return { status: 200, body: confirm(match) };
+    return play(match, move) ?? { status: 200, body: move[0] === "pass" ? pass(match, apply(match.state, move)) : act(match, apply(match.state, move)) };
   }
   if (verb === "lam") {
-    const act = body.act;
+    const move = body.act;
     const mine = !match.state.opener && isMine(match.state);
-    if (!mine || !wellFormed(act) || lockedBy(match.state)) return stale(400);
-    return play(match, act) ?? settle(match, { moi: apply(match.state, act) });
+    if (!mine || !wellFormed(move) || lockedBy(match.state)) return stale(400);
+    if (move[0] === "ok" && xep(match)) return { status: 200, body: confirm(match) };
+    // Đang xếp hành động thì chỉ còn OK và X; đang xếp câu đáp thì OK thay cho "bỏ qua".
+    if (xep(match) === "act" || (xep(match) && move[0] === "pass")) return stale(400);
+    const done = play(match, move);
+    if (done) return done;
+    const next = apply(match.state, move);
+    return move[0] === "pass" && changed(match.state, next) ? { status: 200, body: pass(match, next) } : settle(match, { moi: next });
   }
   if (verb === "mo") {
     // Ô ngoài sân làm luật dựng danh sách dài tới số ô đó.
@@ -310,13 +415,19 @@ function command(match: Match, verb: string, body: Record<string, unknown>): Don
       o: optional(body.o, Number),
       dich: optional(body.dich, String),
     };
+    if (!canOpen(match)) return stale(400);
     const got = openMo(match.state, ask);
     if (got === null) {
       close(match);
       return stale(200);
     }
     match.open = null;
-    return settle(match, typeof got === "function" ? { tiep: got } : got, { mo: ask });
+    const done = settle(match, typeof got === "function" ? { tiep: got } : got, { mo: ask });
+    // Bấm thẳng một nút của bảng vừa mở (`mo` đã gửi sẵn danh sách nút): mở và trả lời trong một lệnh.
+    if (!Array.isArray(body.chon) || !match.open) return done;
+    const first = command(match, "tra-loi", { buoc: match.buoc, hoi: boardId(match), chon: body.chon });
+    // `ngay`: kéo thả thì web làm luôn, không hỏi lại bằng bảng Huỷ / OK.
+    return body.ngay && first.status === 200 && match.open ? command(match, "tra-loi", { buoc: match.buoc, hoi: boardId(match), chon: ["ok"] }) : first;
   }
   const now = board(match);
   if (!now || body.hoi !== boardId(match)) return stale(409);
@@ -333,7 +444,18 @@ function command(match: Match, verb: string, body: Record<string, unknown>): Don
   return { status: 404, body: { loi: "khong-co" } };
 }
 
-export const handle = (match: Match, verb: string, body: Record<string, unknown>): Done => within(match, () => command(match, verb, body));
+/** Lệnh này có phải X trên hàng chờ không. */
+function lui(match: Match, verb: string, body: Record<string, unknown>): boolean {
+  if (!match.queue || body.buoc !== match.buoc) return false;
+  const move = verb === "nuoc" ? match.moves[Number(body.ma)] : verb === "lam" ? body.act : null;
+  return Array.isArray(move) && move[0] === "lui";
+}
+
+export function handle(match: Match, verb: string, body: Record<string, unknown>): Done {
+  if (!lui(match, verb, body)) return within(match, () => command(match, verb, body));
+  match.soTam = match.queue!.soTam;
+  return within(match, () => ({ status: 200, body: cancel(match) }));
+}
 /** Gói của trận đang có, không chạy gì. */
 export const reply = (match: Match) => within(match, () => packet(match));
 
@@ -341,31 +463,27 @@ export const reply = (match: Match) => within(match, () => packet(match));
 
 /** Trận thành JSON để cất kho (Map không tự thành JSON; hàng chờ đã gửi cất kèm để gửi lại đúng y). */
 export function freeze(match: Match): string {
-  const { keep } = match;
+  const { keep, queue } = match;
+  const pack = (one: Keep) => ({ ...one, prev: one.prev === match.state ? "state" : one.prev && one.prev === queue?.base ? "base" : one.prev, spots: [...one.spots], seats: [...one.seats], briefs: [...one.briefs] });
   return JSON.stringify({
     ...match,
-    keep: {
-      ...keep,
-      prev: keep.prev === match.state ? "state" : keep.prev,
-      spots: [...keep.spots],
-      seats: [...keep.seats],
-      briefs: [...keep.briefs],
-    },
+    keep: pack(keep),
+    queue: queue && { ...queue, icons: pack(queue.icons) },
     last: chuoi(match.state, keep),
   });
 }
 
 export function thaw(text: string): Match {
-  const { last, keep, ...saved } = JSON.parse(text) as Match & { last?: unknown; keep?: any };
+  const { last, keep, queue, ...saved } = JSON.parse(text) as Match & { last?: unknown; keep?: any; queue?: any };
+  const open = (one: any): Keep => ({ ...one, prev: one.prev === "state" ? saved.state : one.prev === "base" ? queue.base : one.prev, spots: new Map(one.spots), seats: new Map(one.seats), briefs: new Map(one.briefs) });
   const match: Match = {
     ...saved,
     open: saved.open ?? null,
     ver: saved.ver ?? 0,
     peek: saved.peek ?? 0,
     stall: saved.stall ?? { live: "", n: 0 },
-    keep: keep
-      ? { ...keep, prev: keep.prev === "state" ? saved.state : keep.prev, spots: new Map(keep.spots), seats: new Map(keep.seats), briefs: new Map(keep.briefs) }
-      : newKeep(),
+    keep: keep ? open(keep) : newKeep(),
+    queue: queue ? { ...queue, icons: open(queue.icons) } : null,
   };
   if (last !== undefined) remember(match.state, last);
   return match;

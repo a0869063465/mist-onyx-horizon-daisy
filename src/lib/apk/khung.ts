@@ -15,7 +15,7 @@ export const FOE = 1 as const;
 export type Rows = Record<string, "front" | "back">;
 /** Kết quả một lựa chọn: trận mới, bảng kế tiếp, đóng bảng, hay dòng nhắc của web (không làm được). */
 export type Tra = { moi: Duel } | { tiep: Builder } | { dong: true } | { nhac: string };
-export type Thu = { ok: boolean; sub?: string; khoa: string[]; hang: Record<string, "front" | "back" | null>; tong?: string; viec?: Record<string, Viec[]> };
+export type Thu = { ok: boolean; sub?: string; khoa: string[]; hang: Record<string, "front" | "back" | null>; tong?: string; gia?: number; viec?: Record<string, Viec[]> };
 export type Bang = {
   view: Record<string, any> & { kieu: string; cuaMinh: boolean };
   tra?: (chon: string[], hang: Rows) => Tra | null;
@@ -43,6 +43,8 @@ export type The = {
   so?: { atk: number; def: number; mdef: number; hp: number };
   cap?: number;
   gem?: string;
+  /** Mana thật của lần dung hợp. */
+  gia?: number;
   chu?: string[];
   moTa?: MoTa[];
   mat?: "nguoi-choi";
@@ -146,12 +148,17 @@ export type PickSpec = {
   blocked?: (chosen: string[], key: string) => boolean;
   subOf?: (keys: string[], acts: Record<string, string>) => string;
   tong?: (keys: string[]) => string;
+  san?: San;
+  /** Mana ghi trên nút xác nhận. */
+  gia?: (keys: string[]) => number;
   rows?: PickRows;
   /** Song sát: hành động chọn dưới lá; khoá gửi về là "lá=hành động". */
   acts?: (key: string, chosen: string[], acts: Record<string, string>) => Viec[];
   preset?: string[];
   seconds?: number | null;
   kieuPhu?: string;
+  /** Khoá các lá nên chọn (hướng dẫn combo nam châm). */
+  glow?: string[];
   nutOk?: string;
   cancelLabel?: string;
   onConfirm: (key: string) => Tra | null;
@@ -194,7 +201,8 @@ export function pick(spec: PickSpec): Bang {
       kieu: "chon",
       cuaMinh: true,
       title: spec.title,
-      sub: spec.sub ?? (spec.subOf ? spec.subOf([], {}) : ""),
+      ...(spec.glow ? { glow: spec.glow } : {}),
+      sub: spec.subOf ? spec.subOf([], {}) : (spec.sub ?? ""),
       the: spec.cards.map((card) => {
         const dim = card.khoaBam || Boolean(spec.blocked?.([], card.khoa));
         return { ...card, ...(dim ? { khoaBam: true } : {}), ...(spec.acts ? { viec: spec.acts(card.khoa, [], {}) } : {}) };
@@ -207,6 +215,7 @@ export function pick(spec: PickSpec): Bang {
       hang: Boolean(spec.rows),
       ...(spec.rows ? { hangKhuyen: Object.fromEntries(keys.map((key) => [key, spec.rows!.advise(key) ?? null])) } : {}),
       thu,
+      ...(spec.san ? { san: spec.san } : {}),
       ...(spec.kieuPhu ? { kieuPhu: spec.kieuPhu } : {}),
       ...(spec.tong ? { tong: spec.tong([]) } : {}),
       ...(spec.nutOk ? { nutOk: spec.nutOk } : {}),
@@ -220,6 +229,7 @@ export function pick(spec: PickSpec): Bang {
         khoa: keys.filter((key) => !picks.includes(key) && (picks.length >= cap || spec.blocked?.(picks, key))),
         hang: realRows(picks, hang),
         ...(spec.tong ? { tong: spec.tong(picks) } : {}),
+        ...(spec.gia ? { gia: spec.gia(picks) } : {}),
         ...(viec ? { viec } : {}),
       };
     },
@@ -243,11 +253,16 @@ export function pick(spec: PickSpec): Bang {
 export type Head = { ten: string; mau: string; anh?: string | null; ai?: string; icon?: string; kind?: string };
 export type Nut = { khoa: string; chu: string; chinh?: boolean; tat?: boolean; dangChon?: boolean; icon?: string; kind?: string; go: () => Tra | null };
 
+/** Lá trên tay đang đưa ra sân (`stage`): chỗ `i` trên tay và ô sẽ đáp theo từng nút, để điện thoại dựng đúng sân khấu lá của web. */
+export type San = { i: number; o: Record<string, number | null> };
+
 /** `nut` theo đúng thứ tự HIỆN trên bảng (AskBoard xếp ngang thì web đảo thứ tự: nơi gọi đã đảo sẵn). */
-export function hoi(spec: { dau: Head; than?: string[]; nut: Nut[]; mana?: boolean; doc?: boolean; huy?: () => Tra; la?: The[]; giay?: number; het?: () => Tra | null }): Bang {
+export function hoi(spec: { dau: Head; than?: string[]; nut: Nut[]; mana?: boolean; kyNang?: boolean; san?: San; doc?: boolean; huy?: () => Tra; la?: The[]; /** Lá xếp nhỏ trong khung kèm tên (Giải trừ hợp nhất). */ laNho?: boolean; /** Bàn phía sau đã tối như đang ngắm (web đặt `aim` trước khi hỏi). */ toi?: boolean; /** Dung hợp: nguyên liệu (`r:<i>` lá quái trên tay, còn lại là uid), điện thoại diễn cảnh rồi mới cho chọn hàng. */ lieu?: string[]; giay?: number; het?: () => Tra | null }): Bang {
   return {
     view: {
       kieu: "hoi",
+      ...(spec.kyNang ? { kyNang: true } : {}),
+      ...(spec.san ? { san: spec.san } : {}),
       cuaMinh: true,
       dau: spec.dau,
       than: spec.than ?? [],
@@ -256,6 +271,9 @@ export function hoi(spec: { dau: Head; than?: string[]; nut: Nut[]; mana?: boole
       ...(spec.doc ? { doc: true } : {}),
       ...(spec.huy ? { huyDuoc: true } : {}),
       ...(spec.la ? { la: spec.la } : {}),
+      ...(spec.laNho ? { laNho: true } : {}),
+      ...(spec.toi ? { toi: true } : {}),
+      ...(spec.lieu ? { lieu: spec.lieu } : {}),
       ...(spec.giay ? { giay: spec.giay } : {}),
     },
     tra(chon) {
@@ -271,8 +289,9 @@ export const askHead = (name: string, cardId?: string | null): Head => ({ ten: n
 export const spellHead = (id: string): Head => ({ ten: spellCard(id)?.name ?? "", mau: speedTone(id), anh: id, ai: "Phép" });
 
 /** ConfirmNote: Huỷ / OK. */
-export function confirm(dau: Head, than: string[], ok: () => Tra | null, huy: () => Tra = () => DONG): Bang {
-  return hoi({ dau, than, huy, nut: [{ khoa: "huy", chu: "Huỷ", go: huy }, { khoa: "ok", chu: "OK", chinh: true, go: ok }] });
+/** `lien`: chữ kỹ năng nguyên đoạn (`p.ink-skill`), không có chấm đầu dòng. */
+export function confirm(dau: Head, than: string[], ok: () => Tra | null, huy: () => Tra = () => DONG, lien = false): Bang {
+  return hoi({ dau, than, ...(lien ? { kyNang: true } : {}), huy, nut: [{ khoa: "huy", chu: "Huỷ", go: huy }, { khoa: "ok", chu: "OK", chinh: true, go: ok }] });
 }
 
 // ---- Chọn ngay trên bàn ----
@@ -285,8 +304,15 @@ export function chiSan(spec: {
   tay?: Array<{ khoa: string; i: number }>;
   khong?: { khoa: string; chu: string; go: () => Tra | null };
   pick: (key: string) => Tra | null;
+  /** Nút mở ngay dưới quái vừa chạm (`swapActs` của web): khoá trả lời là "uid=khoá nút". Bản cũ gửi mỗi uid thì dùng `pick`. */
+  nut?: (uid: string) => Nut[];
   huy?: () => Tra;
+  /** Bảng hướng dẫn hiện trước khi ngắm: bàn phía sau còn sáng (`startSpring`). */
+  sang?: boolean;
+  /** Quái đã chọn ở bước trước: giữ viền cam (`is-picked`), không tối đi. */
+  daChon?: string[];
 }): Bang {
+  const nut = spec.nut ? Object.fromEntries(spec.uids.map((uid) => [uid, spec.nut!(uid)])) : null;
   return {
     view: {
       kieu: "chi-san",
@@ -294,13 +320,18 @@ export function chiSan(spec: {
       chu: spec.chu,
       ...(spec.dau ? { dau: spec.dau } : {}),
       uids: spec.uids,
+      ...(spec.sang ? { sang: true } : {}),
+      ...(spec.daChon ? { daChon: spec.daChon } : {}),
       ...(spec.tay ? { tay: spec.tay } : {}),
       khong: spec.khong ? { khoa: spec.khong.khoa, chu: spec.khong.chu } : null,
+      ...(nut ? { nutTheo: Object.fromEntries(Object.entries(nut).map(([uid, list]) => [uid, list.map(({ khoa, chu, icon, kind }) => ({ khoa, chu, icon, kind }))])) } : {}),
       huy: spec.huy ? "Huỷ" : null,
     },
     tra(chon) {
       const key = chon[0];
       if (key === undefined) return null;
+      const at = nut ? key.indexOf("=") : -1;
+      if (nut && at > 0) return nut[key.slice(0, at)]?.find((one) => one.khoa === key.slice(at + 1))?.go() ?? null;
       if (spec.khong && key === spec.khong.khoa) return spec.khong.go();
       return spec.uids.includes(key) || spec.tay?.some((one) => one.khoa === key) ? spec.pick(key) : null;
     },
@@ -309,10 +340,12 @@ export function chiSan(spec: {
 }
 
 /** Chọn hàng cho một lá sắp ra sân (hai mũi tên đỏ / xanh của web). Hàng không còn chỗ thì nút tắt. */
-export function rowsAsk(dau: Head, front: (() => Tra) | null, back: (() => Tra) | null, huy?: () => Tra, more: Nut[] = [], la?: The[]): Bang {
+export function rowsAsk(dau: Head, front: (() => Tra) | null, back: (() => Tra) | null, huy?: () => Tra, more: Nut[] = [], la?: The[], lieu?: string[], san?: San): Bang {
   return hoi({
+    san,
     dau,
     la,
+    lieu,
     huy,
     nut: [
       { khoa: "front", chu: "Hàng trước", tat: !front, go: () => front?.() ?? null },

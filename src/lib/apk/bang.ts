@@ -2,6 +2,7 @@
  * Bảng trận BẮT người chơi (bên 0) trả lời, dựng theo điều kiện, chữ của src/routes/play.tsx (Vs Máy).
  * Một lúc một bảng; thứ tự như thứ tự vẽ của web.
  */
+import { comboGuide } from "@/lib/combo-guide";
 import * as D from "@/lib/duel";
 import { isToken, monsterCard, spellCard, starsOf } from "@/lib/catalog";
 import { askLabel } from "@/lib/card-edits";
@@ -11,7 +12,7 @@ import { advisedRow } from "@/lib/row-advice";
 import * as P from "web:play";
 import {
   askHead, chiSan, DONG, fieldThe, FOE, handSpellThe, heldThe, hoi, ME, moi, monThe, pick, rowsAsk, spellThe, tiep,
-  type Bang, type Builder, type Duel, type PickRows, type PickSpec, type The, type Tra,
+  type Bang, type Builder, type Duel, type Nut, type PickRows, type PickSpec, type The, type Tra,
 } from "./khung.ts";
 import { buttonNuts, raBoard } from "./tuy.ts";
 
@@ -176,11 +177,13 @@ function magnetBoard(s: Duel, ask: NonNullable<ReturnType<typeof D.magnetPicking
     : one.verb === "call" ? `Hút từ ${spot("d")} xuống ${spot("f")}`
     : one.zone === "r" ? `Hút từ ${spot("r")} xuống ${spot("f")}`
     : `Hút từ ${spot(one.zone)} lên ${spot("r")}`;
+  const tip = comboGuide(s, ME).pick;
   const owner = s.players[ask.side];
   const have = (id: string) => (owner.spent ?? []).filter((x) => x === id).length + owner.field.filter((x) => x?.cardId === id).length + owner.reserve.filter((x) => x.id === id).length + owner.monsterDeck.filter((x) => x.id === id).length;
   const toRow = (value: string | undefined) => (value === "back" ? "back" : value === "front" ? "front" : null);
   return pick({
     title,
+    glow: tip ? [tip] : undefined,
     sub: ask.kind === "store" ? "Chọn 1 loại chiến binh nam châm khác loại, tạo 1 lá đó vào bộ bài" : "Chọn 1 chiến binh nam châm khác loại",
     cards: choices.flatMap((one) => (monsterCard(one.id) ? [monThe(s, one.code, one.id, { chu: [text(one), ...(one.zone === "n" ? [`Hiện có ${have(one.id)}`] : [])] })] : [])),
     rows: {
@@ -206,21 +209,19 @@ function magnetBoard(s: Duel, ask: NonNullable<ReturnType<typeof D.magnetPicking
 /** Hoán vị từ trường: chọn thẳng kẻ địch trên sân rồi chọn Về tay / Đổi hàng. */
 function magnetSwap(s: Duel, ask: NonNullable<ReturnType<typeof D.magnetPicking>>): Bang {
   const skip = (): Tra => moi(D.answerMagnet(s, null));
+  const nutOf = (uid: string): Nut[] =>
+    D.magnetChoices(s)
+      .filter((one) => one.uid === uid)
+      .map((one) => ({ khoa: one.verb, chu: one.verb === "hand" ? "Về tay" : "Đổi hàng", icon: one.verb === "hand" ? "day-ve-tay" : "doi-hang", kind: "attack", go: () => moi(D.answerMagnet(s, `${one.verb}|f|${uid}`)) }));
   return chiSan({
     chu: "",
     uids: [...new Set(D.magnetChoices(s).flatMap((one) => (one.uid ? [one.uid] : [])))],
     khong: { khoa: "khong", chu: "Không", go: skip },
-    pick: (uid) =>
-      tiep((now) => {
-        const rows = D.magnetChoices(now).filter((one) => one.uid === uid);
-        if (!rows.length) return null;
-        return hoi({
-          dau: askHead(D.fieldName(now.players[FOE].field.find((unit) => unit?.uid === uid)!), now.players[FOE].field.find((unit) => unit?.uid === uid)!.cardId),
-          doc: true,
-          huy: () => DONG,
-          nut: rows.map((one) => ({ khoa: one.verb, chu: one.verb === "hand" ? "Về tay" : "Đổi hàng", icon: one.verb === "hand" ? "day-ve-tay" : "doi-hang", kind: "attack", go: () => moi(D.answerMagnet(now, `${one.verb}|f|${uid}`)) })),
-        });
-      }),
+    nut: nutOf,
+    pick: (uid) => {
+      const mon = s.players[FOE].field.find((unit) => unit?.uid === uid);
+      return mon ? tiep(() => hoi({ dau: askHead(D.fieldName(mon), mon.cardId), doc: true, huy: () => DONG, nut: nutOf(uid) })) : null;
+    },
   });
 }
 
@@ -330,7 +331,7 @@ export const forced: Builder = (s) => {
       sub: `${name ? `${name} đã được úp mũ. ` : ""}Chọn${need > 0 ? ` ít nhất ${need},` : ""} tối đa 3 quái khác để úp mũ cùng. Phần còn lại là mũ trống, luôn đủ 4 mũ.`,
       need,
       max: 3,
-      cards: others.map((uid) => fieldThe(s, uid, ME, uid)),
+      cards: others.map((uid) => fieldThe(s, uid, ME, uid, { so: undefined })),
       onConfirm: (uid) => moi(D.confirmHats(s, [uid])),
       onPicks: (picks) => moi(D.confirmHats(s, picks)),
       onTimeout: () => moi(D.confirmHats(s, others.slice(0, need))),
@@ -537,9 +538,11 @@ export const forced: Builder = (s) => {
         return next !== s && next.players[ME].field[slot]?.cardId === D.CHAOS_MAGE;
       });
     const go = (slot: number | undefined) => (slot === undefined ? null : () => moi(D.chaosSummon(s, ME, slot as D.Slot)));
-    const front = go(free("front"));
-    const back = go(free("back"));
-    if (front || back) return rowsAsk(askHead(monsterCard(D.CHAOS_MAGE)!.name, D.CHAOS_MAGE), front, back, undefined, [], [monThe(s, "lá", D.CHAOS_MAGE)]);
+    const at = { front: free("front"), back: free("back") };
+    const front = go(at.front);
+    const back = go(at.back);
+    if (front || back)
+      return rowsAsk(askHead(monsterCard(D.CHAOS_MAGE)!.name, D.CHAOS_MAGE), front, back, undefined, [], [monThe(s, "lá", D.CHAOS_MAGE)], undefined, { i: -1, o: { front: at.front ?? null, back: at.back ?? null } });
   }
   if (mine && !s.fast && s.counterAsk) return counterBoard(s);
   return null;

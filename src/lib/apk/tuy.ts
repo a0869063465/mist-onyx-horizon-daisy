@@ -2,6 +2,7 @@
  * Việc người chơi TỰ mở (bấm lá trên tay, bấm quái, bấm môi trường): danh sách `mo` và các bảng nối tiếp nhau, theo
  * đúng các hàm tương ứng của src/routes/play.tsx (handActions, runHandSpell, onUnit, askRow, các PickPanel).
  */
+import { comboGuide } from "@/lib/combo-guide";
 import * as D from "@/lib/duel";
 import * as G from "@/lib/glow";
 import { monsterCard, spellCard } from "@/lib/catalog";
@@ -11,7 +12,7 @@ import { askTagged } from "@/lib/card-tags";
 import { bookSkill, skillCost } from "@/lib/skill-book";
 import { skillBrief, spellBrief } from "@/lib/icon-briefs";
 import { speedTone } from "@/lib/spell-kinds";
-import { findFusion, findKnightFusion } from "@/lib/fusion";
+import { findFusion, findKnightFusion, thirdKnight } from "@/lib/fusion";
 import { fieldBindsFor } from "@/lib/field-chips";
 import * as P from "web:play";
 import { changed, type Move } from "./nuoc-di.ts";
@@ -55,6 +56,11 @@ const vowAt = (s: Duel, index: number, picks: string[]) => (slot: Slot) => {
 /** Cách lá được đặt xuống sau khi đã chọn (`stageLeft`). */
 type Stage = { index: number; id: string; picks?: string[]; hide?: boolean; sangan?: string; form?: string | null };
 
+function stageSan(s: Duel, stage: Stage, place: (slot: Slot) => Duel) {
+  const hat = D.hatSlots(s, ME)[0];
+  return { i: stage.index, o: { front: rowSlot(s, "front", place), back: rowSlot(s, "back", place), ...(hat === undefined ? {} : { mu: hat }) } };
+}
+
 function stageRows(s: Duel, stage: Stage): Bang | null {
   if (you(s).reserve[stage.index]?.id !== stage.id) return null;
   const place = stage.sangan
@@ -75,7 +81,7 @@ function stageRows(s: Duel, stage: Stage): Bang | null {
   const hat = D.hatSlots(s, ME)[0];
   if (hat !== undefined) more.push({ khoa: "mu", chu: "Vào mũ", go: () => moi(D.summonIntoHat(s, stage.index)) });
   const held = you(s).reserve[stage.index]!;
-  return rowsAsk(askHead(monsterCard(stage.form ?? held.id)!.name, stage.form ?? held.id), front, back, () => DONG, more, [heldThe(s, "lá", held)]);
+  return rowsAsk(askHead(monsterCard(stage.form ?? held.id)!.name, stage.form ?? held.id), front, back, () => DONG, more, [stage.form ? monThe(s, "lá", stage.form) : heldThe(s, "lá", held)], undefined, stageSan(s, stage, place));
 }
 
 /** Đồng hồ khó đoán: chọn dạng trước khi chọn hàng. */
@@ -87,13 +93,14 @@ function stageStart(s: Duel, stage: Stage): Tra {
       title: monsterCard(stage.id)?.name ?? "",
       seconds: null,
       cards: [D.CLOCK_FIERCE, D.CLOCK_FRAIL].map((form) => monThe(now, form, form)),
+      san: stageSan(now, stage, summonAt(now, stage.index)),
       onCancel: () => DONG,
       onConfirm: (form) => tiep((next) => stageRows(next, { ...stage, form })),
     }),
   );
 }
 
-type FuseOpt = { uid: string; slot: Slot; resultId: string; set?: boolean };
+type FuseOpt = { uid: string; slot: Slot; resultId: string; set?: boolean; gia: number };
 function fuseOpts(s: Duel, index: number): FuseOpt[] {
   const held = you(s).reserve[index]!;
   const own = you(s).field.filter((mon): mon is D.FieldMon => Boolean(mon && mon.hp > 0));
@@ -103,8 +110,9 @@ function fuseOpts(s: Duel, index: number): FuseOpt[] {
     const recipe = findFusion(held.id, mon.cardId) ?? findKnightFusion(held.id, mon.cardId, ids);
     if (!recipe || opts.some((opt) => opt.resultId === recipe.result)) continue;
     const slot = fieldSlot(s, mon.uid) as Slot;
-    if (!took(s, D.fuse(s, index, mon.uid, slot as 0))) continue;
-    opts.push({ uid: mon.uid, slot, resultId: recipe.result });
+    const next = D.fuse(s, index, mon.uid, slot as 0);
+    if (!took(s, next)) continue;
+    opts.push({ uid: mon.uid, slot, resultId: recipe.result, gia: Math.max(0, you(s).orb - next.players[ME].orb) });
   }
   for (const way of D.setFusionsFor(s, ME, index)) {
     if (opts.some((opt) => opt.resultId === way.result)) continue;
@@ -112,26 +120,26 @@ function fuseOpts(s: Duel, index: number): FuseOpt[] {
     const slot = order.find((at) => at >= 0 && took(s, D.fuseSet(s, index, way.result, at as Slot))) as Slot | undefined;
     if (slot === undefined) continue;
     const mat = way.mats.find((one) => one.from === "field") as { uid: string } | undefined;
-    opts.push({ uid: mat?.uid ?? "", slot, resultId: way.result, set: true });
+    opts.push({ uid: mat?.uid ?? "", slot, resultId: way.result, set: true, gia: Math.max(0, you(s).orb - D.fuseSet(s, index, way.result, slot).players[ME].orb) });
   }
   return opts;
 }
 
 /** Sau cảnh dung hợp: chọn hàng cho lá mới (chị em Harpie thì một nút Triệu hồi). */
-function fuseRows(s: Duel, resultId: string, at: (slot: Slot) => Duel, done: (next: Duel) => boolean, matUids: string[]): Bang | null {
+function fuseRows(s: Duel, resultId: string, at: (slot: Slot) => Duel, done: (next: Duel) => boolean, matUids: string[], lieu: string[]): Bang | null {
   const card = monsterCard(resultId)!;
   const dau = askHead(card.name, resultId);
   const la = [monThe(s, "lá", resultId)];
   if (resultId === D.SISTERS_CARD) {
     const spots = D.sisterSlots(s, ME, matUids);
     if (!spots) return null;
-    return hoi({ dau, la, huy: () => DONG, nut: [{ khoa: "ok", chu: "Triệu hồi", chinh: true, go: () => moi(at(spots.front as Slot)) }] });
+    return hoi({ dau, la, lieu, huy: () => DONG, nut: [{ khoa: "ok", chu: "Triệu hồi", chinh: true, go: () => moi(at(spots.front as Slot)) }] });
   }
   const go = (row: Row) => {
     const slot = (P.ROW_SLOTS[row] as Slot[]).find((one) => done(at(one)));
     return slot === undefined ? null : () => moi(at(slot));
   };
-  return rowsAsk(dau, go("front"), go("back"), () => DONG, [], la);
+  return rowsAsk(dau, go("front"), go("back"), () => DONG, [], la, lieu);
 }
 
 function startFuse(index: number, opt: FuseOpt): Builder {
@@ -141,14 +149,17 @@ function startFuse(index: number, opt: FuseOpt): Builder {
     if (opt.set) {
       const way = D.setFusionsFor(s, ME, index).find((one) => one.result === opt.resultId);
       const mats = (way?.mats ?? []).flatMap((mat) => (mat.from === "field" ? [mat.uid] : []));
-      return fuseRows(s, opt.resultId, (slot) => D.fuseSet(s, index, opt.resultId, slot), (next) => took(s, next), mats);
+      const lieu = [`r:${index}`, ...(way?.mats ?? []).slice(1).map((mat) => (mat.from === "field" ? mat.uid : `r:${mat.index}`))];
+      return fuseRows(s, opt.resultId, (slot) => D.fuseSet(s, index, opt.resultId, slot), (next) => took(s, next), mats, lieu);
     }
-    return fuseRows(s, opt.resultId, (slot) => D.fuse(s, index, opt.uid, slot as 0), (next) => took(s, next), [opt.uid]);
+    const host = monOn(s, opt.uid);
+    const third = host ? thirdKnight(held.id, host, you(s).field) : null;
+    return fuseRows(s, opt.resultId, (slot) => D.fuse(s, index, opt.uid, slot as 0), (next) => took(s, next), [opt.uid], [`r:${index}`, opt.uid, ...(third ? [third.uid] : [])]);
   };
 }
 
 function fieldFuse(uids: string[], result: string): Builder {
-  return (s) => fuseRows(s, result, (slot) => D.fuseField(s, uids, slot), (next) => D.playTook(s, next, ME), uids);
+  return (s) => fuseRows(s, result, (slot) => D.fuseField(s, uids, slot), (next) => D.playTook(s, next, ME), uids, uids);
 }
 
 /** Vật tế của Ra (triệu hồi / hồi sinh / mượn xác). */
@@ -182,7 +193,7 @@ export function raBoard(ask: { mode: "summon"; index: number } | { mode: "revive
         }
         return fieldThe(s, token, ME, token, { nhan: summoning ? points(token) : "Trên sân" });
       }),
-      subOf: (keys) => (keys.length ? `${summoning ? `Hiến tế ${P.offerText(D.offerTotal(s, ME, keys))} / ${D.RA_FEED}. ` : ""}Máu của Ra sau khi hiến: ${hpOf(keys)}` : sub),
+      subOf: (keys) => `${summoning ? `Hiến tế ${P.offerText(D.offerTotal(s, ME, keys))} / ${D.RA_FEED}. ` : ""}Máu của Ra sau khi hiến: ${hpOf(keys)}`,
       valid: (keys) => (!summoning || D.offerFits(s, ME, keys, D.RA_FEED)) && hpOf(keys) > 0,
       onCancel: () => DONG,
       onConfirm: (key) => done([key]),
@@ -221,6 +232,10 @@ function vowBoard(index: number, slot: Slot | null, staged: boolean): Builder {
       tong: (picks) => `${P.offerText(D.offerTotal(s, ME, picks))} / ${total}`,
       blocked: (chosen, key) => !D.offerCanAdd(s, ME, chosen, key, total),
       valid: ready,
+      gia: (picks) => {
+        const at = first(picks);
+        return at === null ? 0 : Math.max(0, you(s).orb - D.summonVow(s, index, at as 0, picks).players[ME].orb);
+      },
       nutOk: staged ? "Hiến tế" : "Triệu hồi",
       cancelLabel: "Không",
       onCancel: () => DONG,
@@ -271,9 +286,10 @@ function handActions(s: Duel, index: number): HandAct[] {
       go: () =>
         tiep((now) =>
           pick({
+            kieuPhu: "dung-hop",
             title: "Dung hợp",
             seconds: null,
-            cards: fuseOpts(now, index).map((opt) => monThe(now, opt.resultId, opt.resultId)),
+            cards: fuseOpts(now, index).map((opt) => monThe(now, opt.resultId, opt.resultId, { gia: opt.gia })),
             onCancel: () => DONG,
             onConfirm: (result) => {
               const opt = fuseOpts(now, index).find((one) => one.resultId === result);
@@ -319,8 +335,8 @@ const cast = (s: Duel, index: number, target: string | null, extra: string | nul
 const holding = (index: number, id: string, build: (s: Duel) => Bang | null): Builder => (s) => (you(s).hand[index] === id ? build(s) : null);
 
 /** Chọn mục tiêu trên sân cho một lá phép. */
-function aim(s: Duel, id: string, chu: string, uids: string[], pickUid: (uid: string) => Tra | null, khong?: { khoa: string; chu: string; go: () => Tra }, huy: () => Tra = () => DONG): Bang {
-  return chiSan({ chu, dau: spellHead(id), uids, pick: pickUid, khong, huy });
+function aim(s: Duel, id: string, chu: string, uids: string[], pickUid: (uid: string) => Tra | null, khong?: { khoa: string; chu: string; go: () => Tra }, huy: () => Tra = () => DONG, sang = false, daChon?: string[]): Bang {
+  return chiSan({ chu, dau: spellHead(id), uids, pick: pickUid, khong, huy, sang, daChon });
 }
 
 /** `runHandSpell` + các hàm `startX` của play.tsx. */
@@ -439,7 +455,7 @@ function runSpell(s: Duel, index: number): Tra {
   if (id === "hop-ma-thuat") {
     const allies = D.boxAllies(s, ME);
     if (allies.length === 0) return nhac("Chưa có đồng minh nào bị đòn đánh thường nhắm.");
-    return open((now) => aim(now, id, "Chọn quái đối thủ để đổi chỗ.", D.boxFoes(now, ME), (uid) => cast(now, index, uid, allies[0]!)));
+    return open((now) => aim(now, id, "", D.boxFoes(now, ME), (uid) => cast(now, index, uid, allies[0]!)));
   }
   if (id === "qua-trung-thien-su") {
     const picks = D.eggAllies(s, ME);
@@ -483,7 +499,7 @@ function spring(s: Duel, index: number): Tra {
     : id === D.SOUL_CARD || id === D.HEART_CARD ? ["Chọn 1 quái thú đồng minh để hồi máu.", "Và chuyển sang trạng thái bất khả xâm phạm."]
     : P.isTome(id) ? ["Chọn 1 quái thú đồng minh để tăng sát thương phép cho kỹ năng gây sát thương kế tiếp."]
     : ["Chọn 1 quái thú đồng minh để hồi máu."];
-  return tiep(holding(index, id, (now) => aim(now, id, lines.join("\n"), P.springPicks(now, ME, id), (uid) => cast(now, index, uid))));
+  return tiep(holding(index, id, (now) => aim(now, id, lines.join("\n"), P.springPicks(now, ME, id), (uid) => cast(now, index, uid), undefined, undefined, true)));
 }
 
 /** `startWileSpell` của play.tsx. */
@@ -531,7 +547,7 @@ function wileSpell(s: Duel, index: number): Tra {
   if (id === D.PURGE_CARD) return need(D.purgeReady(s, ME), main ? "Cả hai bên không có lá nào trên tay để xé." : "Hủy diệt tay bài là phép ngoài giao tranh, chỉ dùng ở lượt chính của bạn.");
   if (id === D.DESPELL_CARD) {
     return need(D.despellReady(s, ME), main ? "Chưa có đồng minh dính bất lợi, tường thành hay môi trường của đối thủ để phá giải." : "Phá giải phép thuật là phép ngoài giao tranh, chỉ dùng ở lượt chính của bạn.", () =>
-      open((now) => aim(now, id, "Chọn 1 đồng minh, tường thành hoặc môi trường của đối thủ.", D.despellPicks(now, ME), (key) => cast(now, index, key))),
+      open((now) => aim(now, id, "", D.despellPicks(now, ME), (key) => cast(now, index, key))),
     );
   }
   if (id === D.UNFUSE_CARD) {
@@ -550,6 +566,7 @@ function wileSpell(s: Duel, index: number): Tra {
             return hoi({
               dau: spellHead(id),
               la: D.unfuseMats(mon).map((mat, at) => monThe(next, `${mat}-${at}`, mat)),
+              laNho: true,
               nut: [
                 { khoa: "huy", chu: "Huỷ", go: close },
                 { khoa: "ok", chu: "OK", chinh: true, go: () => cast(next, index, `kill:${uid}`) },
@@ -564,6 +581,7 @@ function wileSpell(s: Duel, index: number): Tra {
         hoi({
           dau: spellHead(id),
           doc: true,
+          toi: true,
           huy: close,
           nut: [
             { khoa: "kill", chu: "Tiêu diệt quái dung hợp", chinh: true, go: () => targets("kill") },
@@ -634,12 +652,12 @@ function wileSpell(s: Duel, index: number): Tra {
   const birds = D.wileUsers(s, ME, id);
   if (kind === "gust") {
     if (birds.length === 1) return cast(s, index, null, birds[0]!);
-    return open((now) => aim(now, id, `Chọn 1 ${who}.`, D.wileUsers(now, ME, id), (uid) => cast(now, index, null, uid)));
+    return open((now) => aim(now, id, "", D.wileUsers(now, ME, id), (uid) => cast(now, index, null, uid)));
   }
   return open((now) =>
-    aim(now, id, "Chọn 1 quái địch.", foe(now).field.flatMap((unit) => (unit ? [unit.uid] : [])), (foeUid) =>
+    aim(now, id, "", foe(now).field.flatMap((unit) => (unit ? [unit.uid] : [])), (foeUid) =>
       open((next) =>
-        aim(next, id, D.isHarpieWile(id) ? "Chọn 1 quái thú đồng minh bị đánh (được là chính Harpie Lady)." : "Chọn 1 quái thú đồng minh bị đánh (kể cả quái phát động).", you(next).field.flatMap((unit) => (unit ? [unit.uid] : [])), (ally) => {
+        aim(next, id, "", you(next).field.flatMap((unit) => (unit ? [unit.uid] : [])), (ally) => {
           const go = (state: Duel, bird: string) => cast(state, index, foeUid, D.charmCode(bird, ally));
           const users = D.wileUsers(next, ME, id);
           if (users.length === 1) return go(next, users[0]!);
@@ -674,29 +692,28 @@ const actOf = (key: string): D.DuoPick["act"] => (key === "atk" ? "atk" : Number
 
 function rushStart(index: number): Tra {
   const id = D.RUSH_CARD;
+  // Hành động của đồng minh `uid` (nút `UnitActs` trên đầu nó), rồi chọn quái địch.
+  const acts = (now: Duel, uid: string): Nut[] =>
+    duoActs(now, uid, [], null, index).map((act) => ({
+      khoa: act.khoa,
+      chu: act.chu,
+      icon: act.icon,
+      kind: act.kind,
+      go: () => {
+        const picks: D.DuoPick[] = [{ uid, act: actOf(act.khoa) }];
+        return tiep(holding(index, id, (last) => aim(last, id, "Chọn 1 quái địch để nhận đòn.", D.duoFoes(last, ME, index, picks), (foeUid) => cast(last, index, foeUid, D.duoCode(picks)), undefined, undefined, false, [uid])));
+      },
+    }));
   return tiep(
     holding(index, id, (now) =>
-      aim(now, id, "Chọn 1 quái đồng minh và hành động của nó.", D.duoAllies(now, ME).filter((uid) => duoActs(now, uid, [], null, index).length > 0), (uid) =>
-        tiep(
-          holding(index, id, (next) =>
-            hoi({
-              dau: spellHead(id),
-              doc: true,
-              huy: () => rushStart(index),
-              nut: duoActs(next, uid, [], null, index).map((act) => ({
-                khoa: act.khoa,
-                chu: act.chu,
-                icon: act.icon,
-                kind: act.kind,
-                go: () => {
-                  const picks: D.DuoPick[] = [{ uid, act: actOf(act.khoa) }];
-                  return tiep(holding(index, id, (last) => aim(last, id, "Chọn 1 quái địch để nhận đòn.", D.duoFoes(last, ME, index, picks), (foeUid) => cast(last, index, foeUid, D.duoCode(picks)))));
-                },
-              })),
-            }),
-          ),
-        ),
-      ),
+      chiSan({
+        chu: "Chọn 1 quái đồng minh và hành động của nó.",
+        dau: spellHead(id),
+        uids: D.duoAllies(now, ME).filter((uid) => duoActs(now, uid, [], null, index).length > 0),
+        nut: (uid) => acts(now, uid),
+        pick: (uid) => tiep(holding(index, id, (next) => hoi({ dau: spellHead(id), doc: true, huy: () => rushStart(index), nut: acts(next, uid) }))),
+        huy: () => DONG,
+      }),
     ),
   );
 }
@@ -718,7 +735,7 @@ function duoStart(index: number): Tra {
               title: spellCard(id)!.name,
               sub: guide,
               need: 2,
-              cards: D.duoAllies(next, ME).filter((uid) => D.duoSkills(next, ME, index, uid, [], foeUid).length > 0).map((uid) => fieldThe(next, uid, ME, uid)),
+              cards: D.duoAllies(next, ME).filter((uid) => D.duoSkills(next, ME, index, uid, [], foeUid).length > 0).map((uid) => fieldThe(next, uid, ME, uid, { so: undefined })),
               acts: (uid, keys, acts) => duoActs(next, uid, toPicks(keys.filter((key) => key !== uid), acts), foeUid, index),
               subOf: (keys, acts) => {
                 if (keys.length < 2) return guide;
@@ -747,7 +764,7 @@ function spellAsk(index: number): Builder {
     const free = D.dragonFreeCard(you(s), id);
     const cost = card.gems + (!free && you(s).tolls?.[index] ? 1 : 0);
     if (cost > 0) lines.unshift(`Tiêu hao ${cost} mana`);
-    return confirm({ ten: card.name, mau: speedTone(id), anh: id, ai: "Phép" }, lines.length ? lines : [card.effect], () => runSpell(s, index));
+    return confirm({ ten: card.name, mau: speedTone(id), anh: id, ai: "Phép" }, lines.length ? lines : [card.effect], () => runSpell(s, index), undefined, !lines.length);
   };
 }
 
@@ -869,7 +886,7 @@ function shellTarget(s: Duel, uid: string, index: number, dau: Head): Bang {
     return pick({
       title: "Pháo kích",
       sub: guide,
-      cards: ammos.map((unit) => fieldThe(now, unit.uid, ME, unit.uid)),
+      cards: ammos.map((unit) => fieldThe(now, unit.uid, ME, unit.uid, { so: undefined })),
       subOf: (keys) => {
         const ammo = ammos.find((unit) => unit.uid === keys[keys.length - 1]);
         if (!ammo) return guide;
@@ -1006,7 +1023,7 @@ function press(s: Duel, uid: string, key: string, riposte: boolean): Tra | null 
   const cost = skillCost(hit?.text ?? "");
   if (cost && !lines.some((line) => /tiêu hao/i.test(line))) lines.unshift(`Tiêu hao ${cost} mana`);
   const kind = P.glowKind(hit ?? { kind: row.kind });
-  return tiep(() => confirm({ ten: name, mau: (P.SKILL_GLOW as Record<string, string>)[kind] ?? P.SKILL_GLOW.active, icon: row.icon, kind, anh: P.formOf(mon), ai: card?.name ?? "" }, lines.length ? lines : [hit!.text], locked));
+  return tiep(() => confirm({ ten: name, mau: (P.SKILL_GLOW as Record<string, string>)[kind] ?? P.SKILL_GLOW.active, icon: row.icon, kind, anh: P.formOf(mon), ai: card?.name ?? "" }, lines.length ? lines : [hit!.text], locked, undefined, !lines.length));
 }
 
 /** Bấm quái mình có mở được danh sách nút không (điều kiện trong `onUnit`). */
@@ -1283,10 +1300,12 @@ function sanganPick(uid: string): Builder {
   };
 }
 
+/** Lá quái trên tay vẽ theo chữ lá, không theo số đã lưu (`CardFace` không có `live`). */
+const bareHeld = (s: Duel, key: string, held: D.Player["reserve"][number], more: Partial<The> = {}) => monThe(s, key, held.id, { cap: held.saved?.level ?? 1, ...more });
 const tokenThe = (s: Duel, key: string) =>
   key.startsWith("f:")
-    ? fieldThe(s, key, ME, key.slice(2), { nhan: "Trên sân" })
-    : heldThe(s, key, you(s).reserve[Number(key.slice(2))]!, { nhan: "Trên tay" });
+    ? fieldThe(s, key, ME, key.slice(2), { nhan: "Trên sân", so: undefined })
+    : bareHeld(s, key, you(s).reserve[Number(key.slice(2))]!, { nhan: "Trên tay" });
 
 function chaosRite(uid: string): Builder {
   return (s) => {
@@ -1319,6 +1338,7 @@ function god(uid: string, index: number): Builder {
       need,
       cards: you(s).field.flatMap((mon) => (mon && legal.includes(mon.uid) ? [fieldThe(s, mon.uid, ME, mon.uid)] : [])),
       valid: () => !D.godSkillBlock(s, uid, index),
+      gia: () => (index === D.GOD_PUNCH_SKILL ? 1 : 0),
       nutOk: "Hiến tế",
       cancelLabel: "Không",
       onCancel: () => DONG,
@@ -1331,30 +1351,34 @@ function god(uid: string, index: number): Builder {
 /** Hoán vị từ trường của Valkyrion: chọn tối đa 2 kẻ địch kèm Đổi hàng / Về tay. */
 function valk(uid: string, acts: Record<string, "row" | "hand">): Builder {
   return (s) => {
-    const run = (now: Duel, chosen: Record<string, "row" | "hand">) => {
+    const run = (chosen: Record<string, "row" | "hand">) => {
       const keys = Object.keys(chosen);
       const only = keys.length === 1 ? keys[0]! : null;
-      return moi(only ? D.useSkill(now, uid, only, D.VALK_SWAP_SKILL, false, chosen[only]!) : D.useSkill(now, uid, null, D.VALK_SWAP_SKILL, false, keys.map((key) => `${key}=${chosen[key]}`).join(",")));
+      return moi(only ? D.useSkill(s, uid, only, D.VALK_SWAP_SKILL, false, chosen[only]!) : D.useSkill(s, uid, null, D.VALK_SWAP_SKILL, false, keys.map((key) => `${key}=${chosen[key]}`).join(",")));
+    };
+    const uids = D.valkTargets(s, ME);
+    const nutOf = (target: string): Nut[] => {
+      const mon = foe(s).field.find((unit) => unit?.uid === target);
+      if (!mon) return [];
+      const act = (verb: "row" | "hand") => (): Tra => {
+        const next = { ...acts, [target]: verb };
+        return Object.keys(next).length >= 2 || uids.every((id) => next[id]) ? run(next) : tiep(valk(uid, next));
+      };
+      const nut: Nut[] = [];
+      if (D.valkRowSlots(s, FOE, target).length > 0) nut.push({ khoa: "row", chu: "Đổi hàng", icon: "doi-hang", kind: "attack", go: act("row") });
+      if (!D.GOD_ALL.has(mon.cardId)) nut.push({ khoa: "hand", chu: "Về tay", icon: "phi-thu", kind: "attack", go: act("hand") });
+      return nut;
     };
     const some = Object.keys(acts).length;
     return chiSan({
       chu: "",
-      uids: D.valkTargets(s, ME),
-      khong: some ? { khoa: "dung", chu: `Dùng (${some})`, go: () => run(s, acts) } : { khoa: "khong", chu: "Không", go: () => DONG },
-      pick: (target) =>
-        tiep((now) => {
-          const mon = foe(now).field.find((unit) => unit?.uid === target);
-          if (!mon) return null;
-          const act = (verb: "row" | "hand") => {
-            const next = { ...acts, [target]: verb };
-            if (Object.keys(next).length >= 2 || D.valkTargets(now, ME).every((id) => next[id])) return run(now, next);
-            return tiep(valk(uid, next));
-          };
-          const nut: Nut[] = [];
-          if (D.valkRowSlots(now, FOE, target).length > 0) nut.push({ khoa: "row", chu: "Đổi hàng", icon: "doi-hang", kind: "attack", go: () => act("row") });
-          if (!D.GOD_ALL.has(mon.cardId)) nut.push({ khoa: "hand", chu: "Về tay", icon: "phi-thu", kind: "attack", go: () => act("hand") });
-          return hoi({ dau: askHead(D.fieldName(mon), mon.cardId), doc: true, huy: () => tiep(valk(uid, acts)), nut });
-        }),
+      uids,
+      khong: some ? { khoa: "dung", chu: `Dùng (${some})`, go: () => run(acts) } : { khoa: "khong", chu: "Không", go: () => DONG },
+      nut: nutOf,
+      pick: (target) => {
+        const mon = foe(s).field.find((unit) => unit?.uid === target);
+        return mon ? tiep(() => hoi({ dau: askHead(D.fieldName(mon), mon.cardId), doc: true, huy: () => tiep(valk(uid, acts)), nut: nutOf(target) })) : null;
+      },
     });
   };
 }
@@ -1372,8 +1396,10 @@ function hatOut(uid: string): Builder {
 
 const magnetField: Builder = (s) => {
   if (!isMine(s) || !D.magnetFieldReady(s, ME)) return null;
+  const tip = comboGuide(s, ME).fieldPick;
   return pick({
     title: D.MAGNET_FIELD_NAME,
+    glow: tip === null ? undefined : [String(tip)],
     sub: "Chọn 1 chiến binh nam châm trong mộ để Hút lên tay (1 mana)",
     cards: D.magnetFieldPicks(s, ME).flatMap((at) => (monsterCard(you(s).spent?.[at] ?? "") ? [monThe(s, String(at), you(s).spent![at]!)] : [])),
     onConfirm: (key) => moi(D.useMagnetField(s, ME, Number(key))),
@@ -1386,7 +1412,7 @@ const vowFeed: Builder = (s) => {
   return pick({
     title: "Hiến tế",
     sub: "Chọn 1 quái thú 1 sao trên tay để hiến tế cho hỗn mang",
-    cards: D.vowFeedPicks(s, ME).map((at) => heldThe(s, String(at), you(s).reserve[at]!)),
+    cards: D.vowFeedPicks(s, ME).map((at) => bareHeld(s, String(at), you(s).reserve[at]!)),
     onConfirm: (key) => moi(D.vowFeed(s, Number(key))),
     onCancel: () => DONG,
   });
@@ -1397,14 +1423,14 @@ const chaosEarly: Builder = (s) => {
   if (!isMine(s) || !D.chaosEarlyReady(s, ME)) return null;
   const land = (offer: string, target: string | null): Builder => (now) => {
     const play = (slot: Slot) => D.chaosEarly(now, ME, offer, slot, target);
-    const go = (row: Row) => {
-      const slot = (P.ROW_SLOTS[row] as Slot[]).find((one) => {
+    const free = (row: Row) =>
+      (P.ROW_SLOTS[row] as Slot[]).find((one) => {
         const next = play(one);
         return next !== now && next.players[ME].field[one]?.cardId === D.CHAOS_MAGE;
-      });
-      return slot === undefined ? null : () => moi(play(slot));
-    };
-    return rowsAsk(askHead(monsterCard(D.CHAOS_MAGE)!.name, D.CHAOS_MAGE), go("front"), go("back"), () => DONG, [], [monThe(now, "lá", D.CHAOS_MAGE)]);
+      }) ?? null;
+    const o = { front: free("front"), back: free("back") };
+    const go = (slot: Slot | null) => (slot === null ? null : () => moi(play(slot)));
+    return rowsAsk(askHead(monsterCard(D.CHAOS_MAGE)!.name, D.CHAOS_MAGE), go(o.front), go(o.back), () => DONG, [], [monThe(now, "lá", D.CHAOS_MAGE)], undefined, { i: -1, o });
   };
   const foes = foe(s).field.filter((unit): unit is D.FieldMon => Boolean(unit && unit.hp > 0));
   return pick({
@@ -1418,7 +1444,7 @@ const chaosEarly: Builder = (s) => {
             pick({
               title: "Liên hoàn hắc thuật",
               sub: "Chọn 1 quái thú đối thủ để Nhà ảo thuật hỗn mang tấn công khi xuất hiện",
-              cards: foes.map((unit) => fieldThe(now, unit.uid, FOE, unit.uid)),
+              cards: foes.map((unit) => fieldThe(now, unit.uid, FOE, unit.uid, { so: undefined })),
               onConfirm: (target) => tiep(land(offer, target)),
               onCancel: () => DONG,
             }),
@@ -1429,7 +1455,7 @@ const chaosEarly: Builder = (s) => {
 
 // ---------------------------------------------------------------- Danh sách `mo`
 
-export type Mo = { loai: string; i?: number; uid?: string; o?: number; dich?: string; chu?: string };
+export type Mo = { loai: string; i?: number; uid?: string; o?: number; dich?: string; chu?: string; /** Các nút sẽ hiện khi mở (quái trên sân, lá quái trên tay): điện thoại vẽ ngay, khỏi hỏi thêm. */ nut?: unknown[] };
 
 /** Lá kéo thả vào ô mà web mở bảng thay vì triệu hồi thẳng. */
 function needsBoard(s: Duel, index: number): boolean {
@@ -1443,7 +1469,8 @@ export function moList(s: Duel): Mo[] {
   if (s.winner !== null || (s.opener && !s.opener.done[ME]) || !isMine(s)) return [];
   const list: Mo[] = [];
   you(s).reserve.forEach((held, i) => {
-    if (monsterMenu(i)(s)) list.push({ loai: "quai", i, chu: monsterCard(held.id)?.name });
+    const menu = monsterMenu(i)(s);
+    if (menu) list.push({ loai: "quai", i, chu: monsterCard(held.id)?.name, nut: menu.view.nut });
     if (needsBoard(s, i)) list.push({ loai: "tha", i });
   });
   you(s).hand.forEach((id, i) => {
@@ -1453,7 +1480,8 @@ export function moList(s: Duel): Mo[] {
   if (!s.counterAsk && !s.fast && !s.opener) {
     for (const mon of you(s).field) {
       if (!mon) continue;
-      if (buttonNuts(s, mon.uid).length) list.push({ loai: "nut", uid: mon.uid });
+      const menu = monsterButtons(mon.uid)(s);
+      if (menu) list.push({ loai: "nut", uid: mon.uid, nut: menu.view.nut });
       if (canPlay(s) && (mon.hornNew || D.blockLockChoices(s, mon.uid).length > 0) && buttonNuts(s, mon.uid).some((nut) => nut.khoa === "attack")) list.push({ loai: "danh", uid: mon.uid });
     }
   }
@@ -1517,4 +1545,13 @@ export function openMo(s: Duel, ask: Mo): Builder | Tra | null {
     default:
       return null;
   }
+}
+
+/** Glow dung hợp: cùng nguồn với web (`fuseKey` của play.tsx, `fuseWays` / `fuseGlow` của glow.ts). `khoa` đổi thì glow lại 3,5 giây. */
+export function ghepSang(s: Duel): { khoa: string; tay: number[]; san: string[] } | null {
+  if (s.step !== "main" || s.winner !== null || s.fast || s.turn !== ME) return null;
+  const khoa = you(s).reserve.flatMap((_, index) => G.fuseWays(s, ME, index).map((way) => `${index}:${way.uid}:${way.result}`));
+  if (!khoa.length) return null;
+  const { hands, uids } = G.fuseGlow(s, ME);
+  return { khoa: khoa.join("|"), tay: [...hands], san: [...uids] };
 }

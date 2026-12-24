@@ -1,4 +1,5 @@
 /** Những gì gửi về điện thoại: trận của duel.ts, che phần người chơi không được thấy, kèm số đã tính sẵn. */
+import { comboGuide } from "@/lib/combo-guide";
 import { lurking, visibleStats, type Duel, type FieldMon, type Player } from "@/lib/duel";
 import { monsterCard, spellCard } from "@/lib/catalog";
 
@@ -30,6 +31,8 @@ export function viewOf(state: Duel) {
     players: [hidePlayer(state.players[0], true), hidePlayer(state.players[1], false)] as Duel["players"],
     hold: state.hold ? { ...state.hold, seed: undefined } : null,
     events: undefined,
+    // Danh sách lá hai bên (`cards`) chỉ gửi khi trận đã xong, cho bảng tổng kết.
+    faces: state.faces?.map(({ deck, cover, name, cards }) => ({ deck, cover, name, ...(state.winner !== null ? { cards } : {}) })) as unknown as Duel["faces"],
     log: state.log.slice(-30),
     adapt: undefined,
     ...Object.fromEntries(
@@ -56,5 +59,7 @@ export function viewOf(state: Duel) {
     player.reserve.forEach((held) => name(held.id));
     player.spent?.forEach(name);
   }
-  return { duel, so, la };
+  // Hướng dẫn combo nam châm: chỉ lá, quái, ô Từ trường nên bấm sáng xanh ngọc.
+  const { hand, units, field } = comboGuide(state, 0);
+  return { duel, so, la, ...(hand.length || units.length || field ? { combo: { hand, units, field } } : {}) };
 }
