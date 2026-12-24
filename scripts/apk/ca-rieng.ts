@@ -148,6 +148,28 @@ const CASES: Record<string, () => void> = {
     }
     assert.ok(tried > 0, "không có thế trận đáp đòn");
   },
+  "mo kèm chon: bấm thẳng một nút ra đúng như mở bảng rồi bấm, danh sách nút gửi sẵn đúng với bảng"() {
+    const plain = (body: any) => JSON.parse(JSON.stringify({ hoi: body.hoi && { ...body.hoi, id: "" }, duel: body.hienTai.duel, cho: body.cho, nuocDi: body.nuocDi }));
+    let tried = 0;
+    const starts = [TEAMS.thuong, TEAMS.harpie, TEAMS.phapsu].map((mine) => at(board({ mine, foe: FOES, hand: ["khong-lo-mot-mat"], spells: ["mua-ma-thuat"] })));
+    for (const [start, row] of starts.flatMap((one) => (reply(one) as any).mo.map((row: any) => [one, row] as const))) {
+      if (!row.nut?.length) continue;
+      for (const nut of row.nut) {
+        const ask = { loai: row.loai, i: row.i, uid: row.uid };
+        const [two, one] = [thaw(freeze(start)), thaw(freeze(start))];
+        const opened = send(two, "mo", ask);
+        assert.deepEqual(opened.body.hoi.nut.map((x: any) => x.khoa), row.nut.map((x: any) => x.khoa));
+        const slow = send(two, "tra-loi", { hoi: opened.body.hoi.id, chon: [nut.khoa] });
+        const fast = send(one, "mo", { ...ask, chon: [nut.khoa] });
+        assert.equal(fast.status, slow.status, nut.khoa);
+        assert.deepEqual(plain(fast.body), plain(slow.body), nut.khoa);
+        assert.deepEqual(one.soTam, two.soTam, nut.khoa);
+        assert.deepEqual(plain(reply(thaw(freeze(one)))), plain(fast.body), "đọc lại khác");
+        tried += 1;
+      }
+    }
+    assert.ok(tried >= 10, `chỉ thử được ${tried} nút`);
+  },
   "sổ tạm của trận này không lẫn sang trận khác"() {
     const s = board({ mine: TEAMS.thuong, foe: FOES });
     const other = at(board({ mine: TEAMS.harpie, foe: FOES }));
