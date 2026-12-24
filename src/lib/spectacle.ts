@@ -1,3 +1,4 @@
+import { journal } from "@/lib/match-journal";
 export type FxAct = "summon" | "attack" | "hurt" | "kill" | "heal" | "spell" | "healSpell" | "shake" | "ailment";
 export type FxSpot = "self" | "target" | "center";
 export type FxPack = "now" | "m1";
@@ -52,6 +53,7 @@ const listeners = new Set<Listener>();
 export const LASER_MS = 2130;
 
 export function emitFx(event: FxEvent) {
+  journal("hieu-ung", JSON.stringify(event));
   for (const listener of listeners) listener(event);
 }
 

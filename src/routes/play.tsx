@@ -76,6 +76,7 @@ import { pickFly, PICK_FLY_MS } from "@/components/game/pick-panel";
 import { AskBoard, ConfirmNote, FoeNote, NoticeBoard, type NoteHead } from "@/components/game/act-notes";
 import { confirmOn, setConfirmOn } from "@/lib/confirm-ask";
 import { gateIntroNeeded, markGateIntro } from "@/lib/gate-intro";
+import { journal } from "@/lib/match-journal";
 import { CastShow } from "@/components/game/cast-show";
 import { CardShatter, SHATTER_BURST, SHATTER_MS, SHATTER_PICTURES } from "@/components/game/card-shatter";
 import { EquipShow, EQUIP_MS } from "@/components/game/equip-show";
@@ -3139,6 +3140,7 @@ function PlayPage() {
     const stamp = clock ?? turnClock.current;
     const ink = noticeInk(text);
     window.clearTimeout(noticeTimer.current);
+    if (text) journal("thong-bao", text);
     if (!text) {
       noticeQ.current = [];
       setToast("");
@@ -5714,6 +5716,7 @@ function PlayPage() {
         window.setTimeout(() => setSpawnHold((now) => now.filter((uid) => !born.includes(uid))), lead + LAND_MS + BOOM_PEAK_MS + 200);
       }
     }
+    if (landing) journal("lao", `${fieldMon(prev, landing.uid)?.cardId} ${landing.uid} -> ${landing.kind === "face" ? "người chơi" : `ô (${Math.round(landing.target.x)},${Math.round(landing.target.y)})`}`);
     // Đòn lao vào ô trống (L3): không có số bay, không có gì khác để chiếu nhưng cú lao vẫn chạy.
     if (landing && (shown || (landing.kind === "clash" && landing.void))) {
       for (const item of shown?.floaters ?? []) {

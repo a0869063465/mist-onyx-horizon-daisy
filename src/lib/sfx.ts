@@ -1,3 +1,4 @@
+import { journal } from "@/lib/match-journal";
 const KEY = "clash-sound";
 const FX_KEY = "clash-vol-fx";
 const TAP_KEY = "clash-vol-tap";
@@ -303,6 +304,7 @@ export function playTap() {
 export function playCue(kind: Cue, delay?: number, offset = 0, late = 0) {
   // `late` (seconds) pushes the whole cue back, whatever its own delay: the skill's sounds wait for its monster to rouse.
   if (kind === "tap") return playTap();
+  journal("am", `${kind} +${Math.round(((delay ?? 0) + late) * 1000)}ms`);
   if (kind === "riteSummon") return riteSummon((delay ?? 0) + late);
   if (kind === "fuseRite") return fuseRite((delay ?? 0) + late);
   const clip = CLIPS[kind];
@@ -852,6 +854,7 @@ export type HitCue = "zap" | "dash" | "ram" | "rouse";
 
 export function playHit(cue: HitCue, delay = 0) {
   if (cue === "ram") return playCue("ramHit", delay);
+  journal("am", `${cue} +${Math.round(delay * 1000)}ms`);
   whenReady(() => {
     const audio = ctx;
     if (!audio) return;
