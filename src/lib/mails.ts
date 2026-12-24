@@ -42,6 +42,10 @@ export type Mail = {
   gifts?: Gift[];
   /** Days the letter stays after the player got it; 30 if left out. News never goes. */
   days?: number;
+  /** Thư hướng dẫn luật chơi: trang đọc thư dựng nội dung màu + hình (`guide-mail.tsx`) thay cho `body`. */
+  guide?: "san" | "mana" | "giao-tranh";
+  /** Giữ vĩnh viễn: không hết hạn, không xoá được. */
+  keep?: boolean;
   /** News: the card whose picture heads the post (khong-lo-mot-mat if left out). */
   cover?: string;
   /** News: the day of the post, "2026-10-31"; shown instead of the day it was got. */
@@ -656,5 +660,32 @@ export const MAILS: Mail[] = [
       }
     ],
     outro: "Thay đổi hệ thống đi kèm: game chỉ còn hiện các keyword có luật riêng, bấm vào icon keyword trên bảng quái để xem tên và mô tả. Siêu tốc đổi tên thành Đột kích, và Hiệp sĩ hộ vệ không còn bị giới hạn chỉ đứng hàng trước. Khi chơi bộ Chiến binh nam châm, các lá nên bấm kế tiếp sẽ sáng viền xanh ngọc để bạn dễ nhìn ra combo.",
+  },
+  {
+    id: "huong-dan-giao-tranh",
+    from: MAIL_FROM,
+    keep: true,
+    guide: "giao-tranh",
+    cover: "kiem-si-diet-rong",
+    title: "Luật chơi 3: Giao tranh và hàng chờ",
+    body: "Đánh, chặn đòn, Trả đòn, hàng chờ, tốc độ phép và skill.",
+  },
+  {
+    id: "huong-dan-mana",
+    from: MAIL_FROM,
+    keep: true,
+    guide: "mana",
+    cover: "long-than-hoan",
+    title: "Luật chơi 2: Mana và triệu hồi",
+    body: "Mana, sao, một lượt, rút bài, triệu hồi, hiến tế, ẩn và dung hợp.",
+  },
+  {
+    id: "huong-dan-san-dau",
+    from: MAIL_FROM,
+    keep: true,
+    guide: "san",
+    cover: "khong-lo-mot-mat",
+    title: "Luật chơi 1: Sân đấu, lá bài và sát thương",
+    body: "Cách thắng, sân đấu, cách đọc lá và tính sát thương.",
   },
 ];
