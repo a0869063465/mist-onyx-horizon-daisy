@@ -53,7 +53,8 @@ async function main() {
     });
   })));
   // Mượn xác hoàn hồn tự hỏi khi có đồng minh hy sinh; Chân kén không có việc gì để làm.
-  const strange = idle.filter((id) => !["muon-xac-hoan-hon", "chan-ken"].includes(id));
+  // Hai Cổng là lá môi trường, tự nằm trên sân: luật luôn từ chối dùng từ tay.
+  const strange = idle.filter((id) => !["muon-xac-hoan-hon", "chan-ken", "cong-khong-gian-gx-01", "cong-dung-hop"].includes(id));
   if (strange.length) errors.push(`không thế trận nào dùng được: ${strange.join(" ")} (thêm vào rare() của apk/tung-la.ts)`);
   if (!count.la) errors.push("không thử được lá nào");
   for (const error of errors.slice(0, 60)) console.log(`LỖI ${error}`);

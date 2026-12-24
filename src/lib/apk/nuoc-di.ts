@@ -214,6 +214,17 @@ export function apply(state: Duel, move: Move): Duel {
   }
 }
 
+/**
+ * Nút kỹ năng phản ứng của Chiến sĩ gặm nhắm (`guard` trong `unitRows` của play.tsx): đòn vào người chơi thì chặn kèm kỹ năng
+ * trước, trường hợp khác thì cường hoá ngay trong hàng chờ trước; luật từ chối cách đầu thì lấy cách kia.
+ */
+export function gnawMove(state: Duel, uid: string): ["boost", string] | ["block", string, true] | null {
+  if (!G.unitLive(state, ME, uid).has("guard")) return null;
+  const ways: Array<["boost", string] | ["block", string, true]> = [["boost", uid], ["block", uid, true]];
+  if (state.pending?.kind === "face") ways.reverse();
+  return ways.find((way) => changed(state, apply(state, way))) ?? null;
+}
+
 function candidates(state: Duel): Move[] {
   if (state.opener && !state.opener.done[ME]) return [["keep"], ...openerMoves(state)];
   if (state.fast) return state.fast.by === ME ? [["ok"]] : [];
@@ -238,8 +249,8 @@ function candidates(state: Duel): Move[] {
     for (const mon of own) {
       list.push(...blockMoves(state, mon.uid), ["guard", mon.uid], ["stand", mon.uid], ["wall", mon.uid]);
       if (mon.cardId === "thien-than-be-nho" && !mon.dim) for (const uid of D.spiritTargets(state, mon.uid)) list.push(["spirit", mon.uid, uid]);
-      const shot = state.pending;
-      if (G.unitLive(state, ME, mon.uid).has("guard") && shot?.kind !== "face" && !(shot?.kind === "beam" && shot.target && shot.target !== mon.uid)) list.push(["boost", mon.uid]);
+      const gnaw = gnawMove(state, mon.uid);
+      if (gnaw) list.push(gnaw);
       if (D.canDispatch(state, mon.uid) || D.canAceDispatch(state, mon.uid)) list.push(["dispatch", mon.uid, null]);
     }
     list.push(...kizuran);

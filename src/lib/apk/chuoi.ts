@@ -9,7 +9,7 @@
  */
 import * as D from "@/lib/duel";
 import type { Duel, FieldMon, Side } from "@/lib/duel";
-import { apply, type Move as Act } from "./nuoc-di.ts";
+import { apply, changed, gnawMove, type Move as Act } from "./nuoc-di.ts";
 import { monsterCard, spellCard, spellSrc, isStill, MONSTERS, SPELLS, type MonsterCard } from "@/lib/catalog";
 import { stepChain, type ChainOrb, type FlowEnd, type FlowLink, type FlowTone } from "@/lib/reaction-chain";
 import { reachOf } from "@/lib/preview";
@@ -23,7 +23,6 @@ import { boardAspect, boardCut, ry } from "@/lib/board-cut";
 import { SEA_KINDS } from "@/lib/env-kinds";
 import { plainCopy } from "@/lib/copy-mark";
 import { noticeParts } from "@/components/game/painted";
-import { changed } from "./nuoc-di.ts";
 
 const ME: Side = 0;
 type Pt = { x: number; y: number };
@@ -961,16 +960,6 @@ function faceShotAt(duel: Duel, side: Side): boolean {
   const hits = D.spreadHits(duel);
   return Boolean(hits && hits.length === 1 && hits[0] === `face:${side}`);
 }
-function gnawReady(duel: Duel, mon: FieldMon, side: Side) {
-  if (mon.cardId !== "chien-si-gam-nham" || mon.dim || mon.stun > 0 || mon.noBlock || mon.row === "back" || D.cannotAct(mon) || D.hexLocked(mon)) return false;
-  if ((duel.players[side].orb < D.skillManaCost(mon.cardId) && !duel.parley) || duel.step !== "respond" || duel.hold?.priority !== side || !duel.pending) return false;
-  const pending = duel.pending;
-  if (pending.kind === "melee") return pending.attacker !== mon.uid && (pending.defender === mon.uid || duel.hold?.blocker === mon.uid);
-  if (pending.kind === "face") return pending.attacker !== mon.uid && side !== duel.turn;
-  if (pending.kind === "beam" && pending.back) return pending.target === mon.uid && pending.caster !== mon.uid;
-  if (pending.kind === "beam") return pending.caster !== mon.uid && side !== duel.turn;
-  return false;
-}
 function harpyAlert(duel: Duel, mon: FieldMon): boolean {
   const offer = D.harpyOffer(duel, ME);
   const pending = duel.pending;
@@ -1094,10 +1083,8 @@ function answerState(duel: Duel) {
           rows.push({ key: "ward", label, ...look(label, "z"), ...(aims.length === 1 ? { act: aims[0]!.act } : { aims }) });
         }
       }
-      if (gnawReady(duel, mon, viewer) && !(pending?.kind === "beam" && pending.target && pending.target !== uid)) {
-        // Khi đòn là đòn đánh vào người, nút này là chặn kèm kỹ năng; trường hợp khác là cường hoá ngay trong hàng chờ.
-        add("z", "guard", chipLabel(card.id, "guard"), pending?.kind === "face" ? ["block", uid, true] : ["boost", uid]);
-      }
+      const gnaw = gnawMove(duel, uid);
+      if (gnaw) add("z", "guard", chipLabel(card.id, "guard"), gnaw);
     }
     units[uid] = { rows, riposte, free: Boolean(riposte && duel.counterAsk?.free), alert };
   }
