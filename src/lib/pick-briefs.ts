@@ -46,7 +46,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "pha-giai-phep-thuat": ["{act|Giải trừ} khống chế và bất lợi trên 1 {ally|đồng minh}, hoặc {act|phá} 1 tường thành, hoặc tạm dừng 1 môi trường của {foe|đối thủ} trong {turn|7 lượt}"], // Claude viết 19/12, tự duyệt, chờ chủ game xem
   "huy-diet-tay-bai": ["Hai bên {blood|xé} hết lá trên tay, {act|xáo} bộ bài và {act|rút} lại đúng số lá đó"], // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
   "giai-tru-hop-nhat": ["{act|Tiêu diệt} 1 quái thú dung hợp, trả lại các quái nguyên liệu của nó lên sân với 1 máu, hoặc loại bỏ buff có lợi bên ngoài trên 1 quái thú rồi {act|rút} 1 lá bài"], // Claude viết 21/12, tự duyệt
-  "lien-ket-suc-manh": ["Chọn 1 đồng minh có nhóm liên kết trên sân", "Lấy 1 lá khác trong nhóm đó từ bộ bài lên tay"], // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
+  "lien-ket-suc-manh": ["Chọn 1 đồng minh có nhóm liên kết trên sân hoặc trên tay", "Lấy 1 lá khác trong nhóm đó từ bộ bài lên tay"], // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
   "kiem-phong-an-the-bai": ["{blood|Xé} 1 lá bài {act|ngẫu nhiên} trên tay {foe|đối thủ}"], // Claude viết 14/12, chủ game ĐÃ DUYỆT 14/12
   "hac-thuat-ma-tran": ["{act|Lấy} 1 phép trong bộ bài lên tay", "{blood|Xoá} lá mạnh nhất trên tay {foe|đối thủ}"], // chờ duyệt
   "la-chan-phan-don": ["{act|Phản} skill đang nhắm mình sang {foe|phía đối thủ}"],
@@ -73,7 +73,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "guong-cua-cac-linh-hon": ["{place|Án ngữ trên sân như tường thành}", "Mỗi khi 1 {mon|quái thú} xuống {place|mộ}, gây 1 sát thương vào {foe|người chơi} phía còn lại"], // Claude viết 19/12, chờ duyệt.
   "giai-thoat-linh-hon": ["{blood|Xoá} mọi quái thú trong mộ của cả 2 bên và {act|huỷ} bản sao cùng tên", "Án ngữ như tường thành: quái hy sinh về sau kéo bản sao cùng tên xuống mộ"],
   "xieng-xich-pha-hoai": ["{blood|Xoá} mọi quái thú trong mộ của cả 2 bên và {act|huỷ} bản sao cùng tên", "Án ngữ như tường thành: quái hy sinh về sau kéo bản sao cùng tên xuống mộ"],
-  "kinh-van-hoa": ["{act|Tạo bản sao} {ally|1 quái thú đồng minh} với {sheet-hp|1 máu}, hoặc {act|rút} 1 lá Harpie Lady"],
+  "kinh-van-hoa": ["{act|Tạo bản sao} {ally|1 quái thú đồng minh} trên sân hoặc trên tay với {sheet-hp|1 máu}, hoặc {act|rút} 1 lá Harpie Lady"],
   "giap-va-vuot": ["{act|Huỷ} đòn đánh thường nhắm vào 1 quái thú, {act|tăng} {sheet-def|1 thủ} và {act|cho} nó {atk|trả đòn} phép ngay"],
   "me-hoac": ["{act|Kích động} {foe|1 quái thú địch} {act|tấn công} 1 {ally|quái thú đồng minh}"],
   "sam-set-tan-the": ["{act|Gây} sát thương chuẩn lên {foe|mọi quái thú địch}"],
