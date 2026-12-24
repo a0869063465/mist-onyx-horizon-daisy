@@ -653,7 +653,7 @@ const FUSE_ART_TOP = 0.292;
 type FuseOpt = { uid: string; slot: 0 | 1 | 2 | 3 | 4 | 5; resultId: string; cost: number; set?: { mats: FuseMat[] } };
 /** Dung hợp từ lá giống nhau: hình và chỗ của từng nguyên liệu ngoài lá đang kéo, để cảnh dung hợp bay đúng. */
 type FuseMatShow = { src: string; spot: BoardSpot; uid?: string; index?: number };
-type FuseShow = { foe?: { srcs: string[]; ev: number }; kin?: BoardSpot[]; index: number; uid: string; slot: 0 | 1 | 2 | 3 | 4 | 5; resultId: string; phase: FusePhase; n: number; a: BoardSpot; b: BoardSpot; at: BoardSpot; /** Cổng dung hợp: nguyên liệu đang bay vào bộ, xong `wait` ms mới đáp quái xuống (`kin`: Chị em Harpie). */ feeding?: { wait: number; kin: boolean }; third?: string; c?: BoardSpot; set?: { mats: FuseMatShow[] }; /** Dung hợp TRÊN SÂN (L9): mọi nguyên liệu là quái đang đứng trên sân, `set.mats` giữ hình + ô của từng quái. */ field?: { uids: string[] } };
+type FuseShow = { foe?: { srcs: string[]; ev: number }; kin?: BoardSpot[]; index: number; uid: string; slot: 0 | 1 | 2 | 3 | 4 | 5; resultId: string; phase: FusePhase; n: number; a: BoardSpot; b: BoardSpot; at: BoardSpot; /** Cổng dung hợp: nguyên liệu đang bay vào bộ, xong `pre` ms mới diễn cảnh dung hợp. `gone`: lá trên tay đã bay đi. */ pre?: number; gone?: number[]; third?: string; c?: BoardSpot; set?: { mats: FuseMatShow[] }; /** Dung hợp TRÊN SÂN (L9): mọi nguyên liệu là quái đang đứng trên sân, `set.mats` giữ hình + ô của từng quái. */ field?: { uids: string[] } };
 
 /** The rays of the fusion flash: angle (deg), length and thickness (vmin), delay (ms). */
 const FUSE_RAYS = [
@@ -6331,17 +6331,19 @@ function PlayPage() {
     return () => window.clearTimeout(timer);
   }, [fuseAsk?.id, fuseAsk?.phase]);
 
-  /** Cổng dung hợp: đáp quái xuống sau khi nguyên liệu đã bay về bộ. */
-  const fuseFinish = useRef<(show: FuseShow) => void>(() => undefined);
+  const fuseFeed = useRef<(show: FuseShow) => void>(() => undefined);
+  useLayoutEffect(() => {
+    if (fuseShow && !fuseShow.pre) fuseFeed.current(fuseShow);
+  }, [fuseShow?.n]);
   useEffect(() => {
-    if (!fuseShow?.feeding) return;
+    if (!fuseShow?.pre) return;
     const show = fuseShow;
-    const timer = window.setTimeout(() => fuseFinish.current(show), fuseShow.feeding.wait);
+    const timer = window.setTimeout(() => setFuseShow({ ...show, pre: undefined, n: Date.now() }), fuseShow.pre);
     return () => window.clearTimeout(timer);
-  }, [fuseShow?.n, Boolean(fuseShow?.feeding)]);
+  }, [fuseShow?.n, Boolean(fuseShow?.pre)]);
 
   useEffect(() => {
-    if (!fuseShow || fuseShow.phase === "reveal" || fuseShow.phase === "rows" || fuseShow.phase === "land") return;
+    if (!fuseShow || fuseShow.pre || fuseShow.phase === "reveal" || fuseShow.phase === "rows" || fuseShow.phase === "land") return;
     if (fuseShow.phase === "lift") playCue("fuseRite");
     const phase = fuseShow.phase;
     const [wait0, after] = FUSE_BEATS[phase];
@@ -11036,30 +11038,28 @@ function PlayPage() {
   // Dung hợp xong thì phải triệu hồi quái mới (chủ game 28/10): bảng không đóng được, nút Triệu hồi hiện mũi tên chọn hàng.
   const fuseRows = !fuseShow?.foe && (fuseShow?.phase === "reveal" || fuseShow?.phase === "rows") ? { front: fuseRowSlot(fuseShow, "front"), back: fuseRowSlot(fuseShow, "back") } : null;
   /** Dung hợp xong (chủ game 13/11): xem bảng của quái mới (reveal), bấm ra ngoài thì chọn hàng trên / dưới (rows), rồi đáp xuống ô. */
-  /** Cổng dung hợp: nếu lần ghép này đưa nguyên liệu về bộ thì cho bay + xáo trước, xong mới đáp quái xuống. Trả true nếu đang chờ. */
-  const feedFirst = (show: FuseShow, kin: boolean): boolean => {
-    if (tutorial || document.hidden) return false;
+  // Cổng dung hợp (chủ game 24/12): bấm Dung hợp thì nguyên liệu bay vào bộ và xáo TRƯỚC, xong mới diễn cảnh dung hợp rồi ra sân.
+  fuseFeed.current = (show) => {
+    if (show.foe || show.phase !== "lift" || tutorial || document.hidden) return;
     const next = fuseAt(show)(show.slot);
     const feed = next.fuseGateFeed;
-    if (!feed || feed.seq <= (duel.fuseGateFeed?.seq ?? 0)) return false;
+    if (!feed || feed.seq <= (duel.fuseGateFeed?.seq ?? 0) || feedPlayed.current === feed.seq) return;
     const wait = playFeed(next, feed, true);
     feedPlayed.current = feed.seq;
-    if (!wait) return false;
+    if (!wait) return;
     holdBusy(wait, wait);
-    // Quái nguyên liệu đang bay thì ô của nó trống (lá trên tay đã ẩn sẵn theo cảnh dung hợp).
+    // Quái nguyên liệu đang bay thì ô của nó trống đến khi quái mới đáp xuống.
     const flying = feed.cards.flatMap((card) => (card.to !== "away" && card.uid ? [card.uid] : []));
     setSpawnHold((list) => [...list, ...flying]);
-    window.setTimeout(() => setSpawnHold((list) => list.filter((uid) => !flying.includes(uid))), wait + 2000);
-    setFuseShow({ ...show, phase: "rows", feeding: { wait, kin } });
-    return true;
+    const gone = feed.cards.flatMap((card) => (card.to !== "away" && card.from === "hand" && card.index !== undefined ? [card.index] : []));
+    setFuseShow({ ...show, pre: wait, gone });
   };
   const fuseLand = (row: SummonRow) => {
-    if (!fuseShow || !fuseRows || fuseShow.feeding) return;
+    if (!fuseShow || !fuseRows) return;
     const slot = row === "front" ? fuseRows.front : fuseRows.back;
     if (slot === null) return;
     const at = boardSpot(document.querySelector(`[data-slot="${viewer}-${slot}"]`), fuseShow.at);
-    const show = { ...fuseShow, slot, at };
-    if (!feedFirst(show, false)) landOne(show);
+    landOne({ ...fuseShow, slot, at });
   };
   const landOne = (show: FuseShow) => {
     setFuseShow({ ...show, phase: "land" });
@@ -11068,6 +11068,7 @@ function PlayPage() {
     window.setTimeout(() => {
       apply(fuseAt(show)(show.slot));
       setFuseShow(null);
+      if (show.gone) setSpawnHold([]);
       emitFx({ t: "rite", x: show.at.x, y: show.at.y, kind: "fuse" });
       emitFx({ t: "bolt", rank: "big", x: show.at.x, y: show.at.y });
       playCue("boltBoom");
@@ -11082,14 +11083,14 @@ function PlayPage() {
   const kinOn = fuseShow?.resultId === SISTERS_CARD;
   const KIN_FACES = [SISTER_BACK[0], SISTER_FRONT, SISTER_BACK[1]] as const;
   const kinLand = () => {
-    if (!fuseShow || !kinOn || fuseShow.feeding) return;
+    if (!fuseShow || !kinOn) return;
     const fieldUids = (fuseShow.set?.mats ?? []).flatMap((mat) => (mat.uid ? [mat.uid] : []));
     const spots = sisterSlots(duel, viewer, fieldUids);
     if (!spots) return;
     const slots = [spots.back[0], spots.front, spots.back[1]];
     const at = slots.map((slot) => boardSpot(document.querySelector(`[data-slot="${viewer}-${slot}"]`), fuseShow.at));
     const show = { ...fuseShow, kin: at, at: at[1], slot: spots.front, phase: "land" as const };
-    if (!feedFirst(show, true)) landKin(show);
+    landKin(show);
   };
   const landKin = (show: FuseShow) => {
     const at = show.kin ?? [];
@@ -11098,6 +11099,7 @@ function PlayPage() {
     window.setTimeout(() => {
       apply(fuseAt(show)(show.slot));
       setFuseShow(null);
+      if (show.gone) setSpawnHold([]);
       at.forEach((spot, i) => {
         window.setTimeout(() => {
           emitFx({ t: "rite", x: spot.x, y: spot.y, kind: "fuse" });
@@ -11108,7 +11110,6 @@ function PlayPage() {
     }, 750);
   };
   // Gán mỗi lần vẽ để lúc bay xong đáp xuống theo ván mới nhất.
-  fuseFinish.current = (show) => (show.feeding?.kin ? landKin({ ...show, phase: "land", feeding: undefined }) : landOne({ ...show, feeding: undefined }));
   const fuseCard = fuseShow ? monsterCard(kinOn ? KIN_FACES[kinAt % 3] : fuseShow.resultId) : undefined;
   const fusePeek: PeekInfo | null =
     fuseShow?.phase === "reveal" && fuseBorn && fuseCard
@@ -13590,7 +13591,7 @@ function PlayPage() {
                   <div key={`${id}-${index}`} className={`hand-pick${picked && !tutorial ? " is-up" : ""}${stage?.index === index && stageOk ? " is-out" : ""}${drawShows.some((show) => show.target === `r:${index}`) ? " is-away" : ""}${handHurt.includes(`r:${index}`) ? " is-hurt" : ""}`} data-hand={`r:${index}`} style={fanStyle(index)}>
                     <button
                       type="button"
-                      className={`hand-card press is-monster${lit ? " is-open" : ""}${standCard || swapCard || gateFit(`r:${index}`) ? " is-alert" : ""}${summonable && !gate ? " is-summonable" : ""}${summonable && !gate && combo.hand.includes(index) ? " is-combo" : ""}${pactFlash && id === "trieu-hoi-ac-ma" && held.pactSigned ? " is-pactflash" : ""}${held.fade ? " is-fade" : ""}${fuseHands.has(index) && !gate ? " is-fuse" : ""}${drag?.kind === "summon" && drag.index === index ? " is-ghosting" : ""}${(fuseAsk && fuseAsk.phase !== "ask" && fuseAsk.reserveIndex === index) || (fuseShow?.set && (fuseShow.index === index || fuseShow.set.mats.some((mat) => mat.index === index))) ? " is-fuse-hide" : ""}`}
+                      className={`hand-card press is-monster${lit ? " is-open" : ""}${standCard || swapCard || gateFit(`r:${index}`) ? " is-alert" : ""}${summonable && !gate ? " is-summonable" : ""}${summonable && !gate && combo.hand.includes(index) ? " is-combo" : ""}${pactFlash && id === "trieu-hoi-ac-ma" && held.pactSigned ? " is-pactflash" : ""}${held.fade ? " is-fade" : ""}${fuseHands.has(index) && !gate ? " is-fuse" : ""}${drag?.kind === "summon" && drag.index === index ? " is-ghosting" : ""}${(fuseAsk && fuseAsk.phase !== "ask" && fuseAsk.reserveIndex === index) || (fuseShow?.set && (fuseShow.index === index || fuseShow.set.mats.some((mat) => mat.index === index))) || fuseShow?.gone?.includes(index) ? " is-fuse-hide" : ""}`}
                       data-reserve={index}
                       data-stars={card.stars}
                       style={standCard || swapCard || gateFit(`r:${index}`) ? ({ "--alert-color": SKILL_TONES.spell } as CSSProperties) : undefined}
@@ -14894,7 +14895,7 @@ function PlayPage() {
         <LaserBeam />
         <WaterBurst />
         </div>
-        {fuseShow ? (
+        {fuseShow && !fuseShow.pre ? (
           <div className={`fuse3d is-${fuseShow.phase}`}>
             {fuseShow.foe && (fuseShow.phase === "lift" || fuseShow.phase === "clash" || fuseShow.phase === "apart" || fuseShow.phase === "swirl" || fuseShow.phase === "flash") ? (
               <FuseDance a={fuseShow.a} b={fuseShow.b} c={fuseShow.foe.srcs[2] ? fuseShow.c : undefined}>
@@ -15007,7 +15008,7 @@ function PlayPage() {
                 onTap={peekTap}
               />
             ) : null}
-            {fuseShow.phase === "rows" && fuseRows && !fuseShow.feeding ? (
+            {fuseShow.phase === "rows" && fuseRows ? (
               <div className="stage-opts is-rows is-fuse">
                 <RowArrow row="front" off={fuseRows.front === null} advised={advisedAt(fuseShow.resultId, "front")} onPick={() => fuseLand("front")} />
                 <RowArrow row="back" off={fuseRows.back === null} advised={advisedAt(fuseShow.resultId, "back")} onPick={() => fuseLand("back")} />
