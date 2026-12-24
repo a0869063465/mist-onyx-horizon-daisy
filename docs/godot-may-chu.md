@@ -122,6 +122,9 @@ Ghi lại, CHỜ chủ game quyết (chưa sửa):
 - Mỗi tài khoản chiếm tối đa khoảng 5 MB trong kho (bản đang dùng + `backup`), đăng ký chỉ giới hạn 10 lần / 10 phút mỗi địa chỉ: người phá có thể làm đầy kho.
 - `vite.config.ts` gọi `/tmp/alias-register.mjs`, tệp này không có trong repo: mỗi lần build in "stamp-cards failed" và đồng hồ lá không được đóng dấu (có từ trước, web cũng vậy).
 
+**Bản mới nhất: nhánh `claude/godot-may-chu-gop` (24/12)**, gồm `main` + bản vá phiên V. Kết quả, sao lưu, rủi ro: `docs/gop-may-chu-v.md`.
+Các câu "CHƯA lên bản người chơi" ở trên đã cũ: `may-chu-3`, `4`, `5`, `7` đã ở `main`.
+
 ## Việc cần làm để lên mạng (chủ game duyệt)
 
 1. Gộp `claude/godot-may-chu-7` (đã gồm `may-chu-3`, `4`, `5`; xem lưu ý 6 hàm glow ở mục trên) vào `gop-cho-main`, rồi áp `main` như thường. Lúc deploy, bảng mới tự được tạo (`db:migrate`); không đụng bảng nào đang có.
