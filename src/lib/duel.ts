@@ -27918,7 +27918,8 @@ export function fuseGatePicks(state: Duel, side: Side): FuseGatePick[] {
   const player = state.players[side];
   const out: FuseGatePick[] = [];
   const add = (pick: string, id: string) => {
-    if (!isFuseMat(id)) return;
+    // Chủ game 24/12: lá quái dung hợp không chọn được, chỉ lá nguyên liệu (quái dung hợp bậc 1 cũng không).
+    if (!isFuseMat(id) || fuseTier(clockBase(id)) > 0) return;
     const draws = fuseGroupLeft(player, id);
     if (draws.length) out.push({ pick, id, draws });
   };
