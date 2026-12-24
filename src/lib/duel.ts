@@ -10513,12 +10513,6 @@ function assignBlockCore(state: Duel, blockerUid: string, withSkill = false, bra
       field: next.players[defender].field.map((mon) => (mon?.uid === blocker.uid ? spentAct(mon) : mon)),
     });
   }
-  if (smashPlain(blocker)) {
-    const owner = next.players[defender];
-    const paid = pay(owner, 1);
-    if (!paid) return note(state, "Cần 1 mana.");
-    next = patch(next, defender, paid);
-  }
   const veiled = next.players[defender].field.find((mon) => mon?.uid === blocker.uid) ?? null;
   if (shadeHidden(veiled)) {
     next = patch(next, defender, {
