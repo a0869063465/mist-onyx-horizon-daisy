@@ -11,6 +11,7 @@ import { tr, useLang } from "@/lib/i18n";
 import { cardName } from "@/lib/shop";
 import { playReward, playUi } from "@/lib/sfx";
 import { NewsBoard } from "@/components/news-board";
+import { GuideBody } from "@/components/game/guide-mail";
 import { stepTab, useSwipe } from "@/lib/swipe";
 
 const TABS: Array<{ key: MailKind; label: string; empty: string }> = [
@@ -202,7 +203,7 @@ function Row({ row, open, onOpen }: { row: MailRow; open: boolean; onOpen: () =>
       <span className="ml-txt">
         <b>{tr(row.mail.title)}</b>
         <i>
-          {news ? tr(row.mail.tag === "update" ? "Thông tin bản cập nhật" : "Mới đây") : `${mailDay(row)} · ${tr("còn {n} ngày").replace("{n}", String(row.left))}`}
+          {news ? tr(row.mail.tag === "update" ? "Thông tin bản cập nhật" : "Mới đây") : row.mail.keep ? mailDay(row) : `${mailDay(row)} · ${tr("còn {n} ngày").replace("{n}", String(row.left))}`}
         </i>
       </span>
       {row.owing ? <span className="ml-clip" aria-label={tr("Quà")}><GiftGlyph /></span> : null}
@@ -226,7 +227,7 @@ function Detail({ row, onClose, onClaim, onDelete }: { row: MailRow; onClose: ()
         <span>{tr(TABS.find((one) => one.key === row.kind)?.label ?? "Thư")}</span>
       </header>
       <div className="ml-dbody">
-        {news ? <div className="ml-hero" style={{ backgroundImage: `url(${artSrc(row.mail.cover ?? "khong-lo-mot-mat")})` }} /> : null}
+        {news || row.mail.guide ? <div className="ml-hero" style={{ backgroundImage: `url(${artSrc(row.mail.cover ?? "khong-lo-mot-mat")})` }} /> : null}
         {row.kind === "warn" ? (
           <p className="ml-warn">
             <TabIcon kind="warn" />
@@ -239,9 +240,9 @@ function Detail({ row, onClose, onClaim, onDelete }: { row: MailRow; onClose: ()
         </p>
         <p className="ml-meta">
           {tr("Ngày")}: <b>{mailDay(row)}</b>
-          {news ? null : ` (${tr("tự động xoá sau {n} ngày").replace("{n}", String(row.left))})`}
+          {news || row.mail.keep ? null : ` (${tr("tự động xoá sau {n} ngày").replace("{n}", String(row.left))})`}
         </p>
-        <p className="ml-body">{tr(row.mail.body)}</p>
+        {row.mail.guide ? <GuideBody guide={row.mail.guide} /> : <p className="ml-body">{tr(row.mail.body)}</p>}
         {gifts.length > 0 ? (
           <>
             <h3>{tr("ĐÍNH KÈM")}:</h3>
@@ -266,7 +267,7 @@ function Detail({ row, onClose, onClaim, onDelete }: { row: MailRow; onClose: ()
           ) : (
             <span />
           )}
-          <button type="button" className="ml-del" disabled={row.owing} onClick={onDelete}>
+          <button type="button" className="ml-del" disabled={row.owing || row.mail.keep} onClick={onDelete}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M5 7h14M9.5 7V5h5v2M7 7l1 12h8l1-12" />
             </svg>

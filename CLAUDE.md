@@ -48,3 +48,6 @@ Trang https://claude.ai/artifact/8D8NPj6fERkPVyTh7dBmDj (slug `3a616fe3-201d-401
 ## Quy trình làm lá mới (chủ game 19/12)
 1 chủ game đưa chữ + hình lá; 2 chạy agent `hieu-luat` (chỉ đọc) lọc câu hỏi; 3 Claude hỏi chủ game các câu thật sự chưa rõ đến khi chốt, ghi điều đã chốt vào TIEP-TUC.md; 4 agent `luat-opus` làm luật + máy + bài thử; 5 nhập lá (catalog, gói/kho/album, hình); 6 chữ mô tả (tóm tắt, mức 3, PENDING_NOTES): Claude TỰ DUYỆT, không thêm giải thích thừa; 7 agent `giao-dien-sonnet` làm giao diện; 8 kiểm thử (tsc, round-rules, bài của lá, fuzz-duel); 9 chủ game thử bằng mắt, rồi gộp/áp main và cập nhật Nhật ký vấn đề.
 
+
+## Bản chép ván báo lỗi (chủ game 24/12)
+Chủ game dán JSON có `ghiChuLoi` thì TỰ làm luôn: lưu ra file trong scratchpad, chạy `node scripts/nap-van.mjs <file>` (thế cờ thật, nhật ký hiệu ứng/âm/cú lao/thông báo lúc ghi, lý do luật từ chối), tìm trong code rồi sửa. KHÔNG dựng tay thế cờ, KHÔNG hỏi điều bản ghi hay code đã trả lời được; ghi chú ngắn ("sai hiệu ứng", "không chặn được") là đủ. Chỉ hỏi khi phải biết chủ game MUỐN game chạy thế nào và luật đã ghi không nói. Hiệu ứng mới đi qua `emitFx`/`playCue` thì tự vào nhật ký (`src/lib/match-journal.ts`).

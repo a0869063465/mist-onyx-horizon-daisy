@@ -70,8 +70,8 @@ export function mailRows(now = Date.now(), kind?: MailKind): MailRow[] {
     if (kind && mine !== kind) return;
     const days = mail.days ?? MAIL_DAYS;
     const ends = entry.got + days * DAY;
-    if (mine !== "news" && now >= ends) return;
-    rows.push({ mail, index, kind: mine, got: entry.got, read: entry.read, claimed: entry.claimed, left: mine === "news" ? 0 : Math.ceil((ends - now) / DAY), owing: (mail.gifts?.length ?? 0) > 0 && !entry.claimed });
+    if (mine !== "news" && !mail.keep && now >= ends) return;
+    rows.push({ mail, index, kind: mine, got: entry.got, read: entry.read, claimed: entry.claimed, left: mine === "news" || mail.keep ? 0 : Math.ceil((ends - now) / DAY), owing: (mail.gifts?.length ?? 0) > 0 && !entry.claimed });
   });
   const when = (row: MailRow) => (row.kind === "news" && row.mail.date ? Date.parse(row.mail.date) || row.got : row.got);
   rows.sort((a, b) => when(b) - when(a) || b.index - a.index);
@@ -177,7 +177,7 @@ export function claimAll(kind?: MailKind): Claimed | null {
 /** A letter with a gift not claimed is not deleted (a slip of the finger would lose it). */
 export function deleteMail(id: string): boolean {
   const row = mailRows().find((one) => one.mail.id === id);
-  if (!row || row.owing || row.kind === "news") return false;
+  if (!row || row.owing || row.kind === "news" || row.mail.keep) return false;
   const box = load();
   box[id].gone = true;
   save(box);
@@ -185,11 +185,11 @@ export function deleteMail(id: string): boolean {
 }
 
 export function deletableCount(kind?: MailKind): number {
-  return mailRows(Date.now(), kind).filter((row) => row.kind !== "news" && row.read && !row.owing).length;
+  return mailRows(Date.now(), kind).filter((row) => row.kind !== "news" && !row.mail.keep && row.read && !row.owing).length;
 }
 
 export function deleteRead(kind?: MailKind): number {
-  const rows = mailRows(Date.now(), kind).filter((row) => row.kind !== "news" && row.read && !row.owing);
+  const rows = mailRows(Date.now(), kind).filter((row) => row.kind !== "news" && !row.mail.keep && row.read && !row.owing);
   if (rows.length === 0) return 0;
   const box = load();
   for (const row of rows) box[row.mail.id].gone = true;

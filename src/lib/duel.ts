@@ -10513,12 +10513,6 @@ function assignBlockCore(state: Duel, blockerUid: string, withSkill = false, bra
       field: next.players[defender].field.map((mon) => (mon?.uid === blocker.uid ? spentAct(mon) : mon)),
     });
   }
-  if (smashPlain(blocker)) {
-    const owner = next.players[defender];
-    const paid = pay(owner, 1);
-    if (!paid) return note(state, "Cần 1 mana.");
-    next = patch(next, defender, paid);
-  }
   const veiled = next.players[defender].field.find((mon) => mon?.uid === blocker.uid) ?? null;
   if (shadeHidden(veiled)) {
     next = patch(next, defender, {
@@ -27918,7 +27912,8 @@ export function fuseGatePicks(state: Duel, side: Side): FuseGatePick[] {
   const player = state.players[side];
   const out: FuseGatePick[] = [];
   const add = (pick: string, id: string) => {
-    if (!isFuseMat(id)) return;
+    // Chủ game 24/12: lá quái dung hợp không chọn được, chỉ lá nguyên liệu (quái dung hợp bậc 1 cũng không).
+    if (!isFuseMat(id) || fuseTier(clockBase(id)) > 0) return;
     const draws = fuseGroupLeft(player, id);
     if (draws.length) out.push({ pick, id, draws });
   };
