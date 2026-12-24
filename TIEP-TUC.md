@@ -5,6 +5,7 @@ Bản gọn, nạp tự động. Chi tiết từng tính năng đã làm nằm �
 Cách ghi: mỗi việc mới/đang làm chỉ ghi 3 dòng ngắn ở mục "Đang dở" dưới đây. Làm xong và chủ game đã duyệt/áp `main` thì chuyển chi tiết sang `docs/nhat-ky.md`, xoá khỏi đây.
 
 ## Đang dở (bản RẤT gọn, 18/12; nguyên văn từng việc ở `docs/viec-dang-do-luu.md`, KHÔNG nạp tự động: làm việc nào thì `grep -n "tên"` rồi đọc mục đó TRƯỚC khi làm). Mỗi việc tối đa 1 dòng ở đây; xong và duyệt thì chuyển sang `docs/nhat-ky.md`.
+- THƯ LUẬT CHƠI CƠ BẢN 24/12: chủ game nhờ soạn thư hướng dẫn luật cơ bản, giao diện màu + trực quan như thư cập nhật; ĐÃ đưa kế hoạch, CHỜ duyệt, CHƯA làm.
 - GLOW KHỚP LUẬT 23/12 (XONG, đẩy nhánh `claude/elegant-allen-36d49v`, CHƯA áp main, CHƯA thử điện thoại): `src/lib/glow.ts` + `play.tsx`; `scripts/glow-rules.mjs` (GLOW_DECK/GLOW_FOES), 4 bộ 16 ván mỗi bộ 0 lệch. CHỦ GAME CHỐT: chỉ thử đúng 4 bộ `scripts/decks/chu-game-*.json`, bộ khác khi được yêu cầu. CÒN: thử mắt hiến tế khi hết ô, Hoán đổi/Bào mòn lúc đáp; 7 điểm luật chờ hỏi (Bắt Giữ khi giải giới, Dụ dỗ, Gương phòng hộ lượt chính...).
 - LỖI DUNG HỢP 23/12 (Opus, tsc 0, round-rules 195/195, bài `dung-hop-tay-rules.mjs`, ĐÃ chạy Playwright trận Test bản cũ/mới, CHƯA thử điện thoại): Cổng dung hợp rút bù lá quái làm giao diện tưởng dung hợp hụt nên mất nút; nút trên sân của Chị em Harpie mất; glow, nút, bảng chọn giờ cùng đọc `handFusionsFor`/`playTook` (duel.ts).
 - MÁY CHỦ CHO APK GODOT 23/12: cửa `/api/apk/tran` đã làm ở nhánh `claude/godot-may-chu`, CHƯA gộp/lên mạng; việc cần làm + rủi ro ở `docs/godot-may-chu.md`.
