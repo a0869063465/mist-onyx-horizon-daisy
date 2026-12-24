@@ -8,6 +8,7 @@ import { freshDeck, loadBook, saveBook, type DeckEntry } from "@/lib/deck-book";
 import { GIFT_DECKS } from "@/lib/gift-decks";
 import { ownedCopiesOf } from "@/lib/owned-cards";
 import { addRental, rentedOf } from "@/lib/rentals";
+import { onSynced } from "@/lib/synced";
 
 /**
  * Thư (chủ game 31/10), the player's side: which letters this phone got, when, and what was read, claimed or deleted.
@@ -23,7 +24,8 @@ const listeners = new Set<() => void>();
 function load(): Box {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? "{}") as unknown;
-    return raw && typeof raw === "object" ? (raw as Box) : {};
+    // Không có prototype: mã thư do máy khách gửi (`__proto__`, `constructor`) không được trỏ vào đối tượng chung của máy chủ.
+    return Object.assign(Object.create(null), raw && typeof raw === "object" ? raw : {}) as Box;
   } catch {
     return {};
   }
@@ -215,7 +217,9 @@ export function useMail(): MailRow[] {
     };
     refresh();
     listeners.add(refresh);
+    const off = onSynced([KEY], refresh);
     return () => {
+      off();
       listeners.delete(refresh);
     };
   }, []);

@@ -114,6 +114,7 @@ const SEALED: UpdateRelease[] = [
 /** Cũ ở trên, mới ở dưới. Đủ 10 dòng thì tự mở phiên bản mới. */
 export const PENDING_NOTES: string[] = [
   "Chọn đánh tay hoặc skill là hiện ngay mũi tên vào mục tiêu gần nhất, để 3 giây thì tự chọn; bấm OK một lần để khoá mục tiêu, bấm lần nữa mới chuyển đi.",
+  "Bản web và app điện thoại dùng chung một tài khoản: bài, sao, thư, quà, bộ bài và lịch sử trận được đồng bộ.",
   "Lá phép mới Gương của các linh hồn (phép chậm 1 mana): án ngữ trên sân như tường thành, mỗi khi 1 quái thú xuống mộ thì gây 1 sát thương vào người chơi phía còn lại.",
   "Lá phép chậm mới Đánh cắp linh hồn (2 mana): lấy linh hồn 1 kẻ địch về sân bạn, quái gốc bị giải giới và trói chân đến khi linh hồn chết.",
   "Cập nhật đủ 10 thay đổi thì tự mở bản mới, không cần nhắc.",

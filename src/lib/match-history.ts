@@ -3,6 +3,8 @@
  * Khoá localStorage riêng: clash-match-history.
  */
 
+import { mergeHistory, slimHistory } from "./sync-merge.ts";
+
 export const MATCH_HISTORY_KEY = "clash-match-history";
 export const MATCH_HISTORY_VERSION = 1;
 
@@ -175,6 +177,8 @@ export type HistoryStore = {
 export type Remembered = { ok: true; added: boolean } | { ok: false; reason: "invalid" | "unread" | "full" };
 
 let memoryBook: string | null = null;
+/** Chữ nằm trong localStorage ngay sau lần ghi cuối của trang này. Khác đi nghĩa là đồng bộ hoặc tab khác vừa ghi. */
+let diskBook: string | null = null;
 let saveProblem: string | null = null;
 const historyLines: string[] = [];
 let lastSeal: { winner: 0 | 1 | null; step: string; saved: boolean; why: string } | null = null;
@@ -206,7 +210,37 @@ export function matchHistoryProblem(): string | null {
 
 export function resetHistoryFallback() {
   memoryBook = null;
+  diskBook = null;
   saveProblem = null;
+}
+
+/** Đăng xuất / đổi tài khoản: quên bản trong bộ nhớ và xoá bản IndexedDB, để ván của người trước không lọt sang người sau. */
+export function forgetHistory() {
+  resetHistoryFallback();
+  const idb = (globalThis as { indexedDB?: IDBFactory }).indexedDB;
+  const drop = () => {
+    try {
+      idb?.deleteDatabase(DB_NAME);
+    } catch {
+      // Không xoá được thì thôi.
+    }
+  };
+  // Còn kết nối đang mở thì lệnh xoá bị treo: đóng trước.
+  const open = opening;
+  opening = null;
+  if (!open) return drop();
+  void open.then((db) => {
+    db?.close();
+    drop();
+  });
+}
+
+function diskNow(): string | null {
+  try {
+    return hostStorage("localStorage")?.getItem(MATCH_HISTORY_KEY) ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export function setHistoryMirrorForTests(mirror: HistoryMirror | null) {
@@ -270,7 +304,14 @@ function historyDb(): Promise<IDBDatabase | null> {
       const db = request.result;
       if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE);
     };
-    request.onsuccess = () => resolve(request.result);
+    request.onsuccess = () => {
+      // Tab khác xoá kho (đăng xuất): nhả ra để lệnh xoá chạy được.
+      request.result.onversionchange = () => {
+        request.result.close();
+        opening = null;
+      };
+      resolve(request.result);
+    };
     request.onerror = () => resolve(null);
   });
   return opening;
@@ -321,10 +362,30 @@ async function readMirror(): Promise<string | null> {
   });
 }
 
+function keepSlim(store: HistoryStore, value: string): boolean {
+  for (const part of [0.5, 0.2, 0]) {
+    try {
+      store.setItem(MATCH_HISTORY_KEY, slimHistory(value, Math.floor(value.length * part)));
+      return true;
+    } catch {
+      // Gọt thêm.
+    }
+  }
+  return false;
+}
+
 function browserStore(): HistoryStore {
   return {
     getItem(key: string) {
-      if (key === MATCH_HISTORY_KEY && memoryBook) return memoryBook;
+      if (key === MATCH_HISTORY_KEY && memoryBook) {
+        const disk = diskNow();
+        // Đồng bộ vừa đưa ván của APK / máy khác vào máy: gộp, không thì lần ghi sau đè mất.
+        if (disk && disk !== diskBook) {
+          memoryBook = mergeHistory(memoryBook, disk) ?? memoryBook;
+          diskBook = disk;
+        }
+        return memoryBook;
+      }
       for (const store of [hostStorage("localStorage"), hostStorage("sessionStorage")]) {
         if (!store) continue;
         try {
@@ -361,8 +422,14 @@ function browserStore(): HistoryStore {
           } else if (key === MATCH_HISTORY_KEY) lastWrite = { ...lastWrite, [slot]: "không đọc lại được" };
         } catch {
           if (key === MATCH_HISTORY_KEY) lastWrite = { ...lastWrite, [slot]: "lỗi" };
+          // Máy đầy: bớt chi tiết ván cũ để ván mới vẫn nằm trên máy và lên được tài khoản.
+          if (key === MATCH_HISTORY_KEY && name === "localStorage" && keepSlim(store, value)) {
+            persisted = true;
+            lastWrite = { ...lastWrite, [slot]: "gọt" };
+          }
         }
       }
+      if (key === MATCH_HISTORY_KEY) diskBook = diskNow();
       if (key === MATCH_HISTORY_KEY) {
         saveProblem = persisted ? null : REFUSED;
         histLog(`ghi local=${lastWrite.local} session=${lastWrite.session}`);

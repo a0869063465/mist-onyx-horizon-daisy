@@ -35,19 +35,96 @@ Kiểm: `npm run build && node scripts/apk-hoi-rules.mjs` (bảng hiếm + nhi�
 
 Đã kiểm (máy cloud): tsc 0 lỗi; `round-rules` 195/195; `apk-tran-rules` 40 trận đạt; `npm run build` chạy; `apk-hoi-rules` trên gói đã build: 13 loại bảng hiếm đạt, 200 trận (198 xong, 2 chạm trần 400 bước), 1439 lần đọc lại khớp, 0 trận lỗi, 0 lỗi máy chủ. CHƯA thử: Neon thật, Vercel thật, Godot nối vào bản này, điện thoại.
 
-Số đo: lệnh chậm nhất 5,8 s (bài 200 trận, 4 máy chủ cùng chạy, máy nghĩ 15 ms; trên mạng máy nghĩ tới 300 ms mỗi nước nên lượt máy dài có thể lâu hơn); trả về lớn nhất 687 KB nén (bài `apk-tran-rules`), trước đây 105 KB.
+Số đo CŨ (đã giảm, xem mục sau): lệnh chậm nhất 5,8 s (bài 200 trận, 4 máy chủ cùng chạy, máy nghĩ 15 ms; trên mạng máy nghĩ tới 300 ms mỗi nước nên lượt máy dài có thể lâu hơn); trả về lớn nhất 687 KB nén (bài `apk-tran-rules`), trước đây 105 KB.
 
 Rủi ro thêm:
 
 - Web đổi tên hàm trong `play.tsx` mà cửa APK mượn: web vẫn build, cửa APK lỗi 500; build in dòng "CỬA APK HỎNG". Đổi chữ ký hay cách dùng thì tsc không bắt được: đổi `play.tsx` xong chạy bài thử trên.
 - Chỗ đứng và đường chảy của hàng chờ (`chuoi.ts`) và các bảng (`bang.ts`, `tuy.ts`) là bản chép tay từ `play.tsx`: web đổi màn trận thì APK không tự theo.
-- `lam` chạy bất kỳ việc nào `duel.ts` nhận (theo hợp đồng); gửi bậy chỉ hỏng trận của chính người gửi.
+- `lam` chạy mọi việc đúng khuôn mà `duel.ts` nhận (theo hợp đồng); gửi bậy chỉ hỏng trận của chính người gửi.
 - Gói trận to hơn trước (thêm hàng chờ); chọn lá gọi `thu` mỗi lần bấm, tốn thêm lượt gọi Vercel và đọc kho.
 - Những chỗ phiên C ghi còn thiếu hoặc khác web vẫn còn (xem `ban-giao/C.md`).
 
+## Thử từng lá, giảm gói và thời gian (nhánh `claude/godot-may-chu-5`, CHƯA lên bản người chơi)
+
+Đã sửa (chỉ `src/lib/apk`, hình dạng gói giữ nguyên):
+
+- `nuocDi` lấy phép, kỹ năng, đánh, chặn từ đúng các bảng của web (`tuy.ts`) thay vì thử tràn lan, nên hết nước dư, thiếu. Kỹ năng đi qua hàng chờ như web (trước đây chạy thẳng, đối thủ không kịp phản ứng).
+- Nước `["spell", i, null]` nghĩa là "dùng lá phép i": còn thiếu mục tiêu thì `nuoc` / `lam` trả về bảng `hoi`, `buoc` CHƯA tăng. Khách không hiện được bảng thì không dùng nước này.
+- Nước mới, cũng có ở nút trên hàng chờ: `["setCover", uid, true|false]` (Kizuran đỡ hộ), `["boost", uid]` (Chiến sĩ gặm nhắm cường hoá), `["dispatch", uid, null]` (Điều động, máy chủ hỏi đổi với ai).
+- Máy kẹt ở bảng Hoán đổi lặp tới trần 200 trạng thái: đã chặn. Đây là nguyên nhân gói rất to và lệnh rất lâu.
+- Đang bị hỏi thì các việc khác trả 400 (trước đây bỏ lượt lúc đó làm trận kẹt).
+- Mỗi trận giữ sổ tạm riêng của luật (`soTam`), nhiều trận trong một tiến trình không lẫn vào nhau.
+- Bỏ phần ghi "mọi lựa chọn lúc đó" của nhật ký web (chiếm khoảng 9/10 thời gian thử nước, cửa APK không gửi). Máy nghĩ cùng hạn giờ nên nghĩ được nhiều nước hơn trước.
+
+Số đo (chơi ngẫu nhiên, bộ bài ngẫu nhiên, máy nghĩ 15 ms, chưa tính mạng và kho):
+
+| | trước | sau |
+|---|---|---|
+| lệnh, giữa / 95% / chậm nhất | 33 / 170 / 616 ms | 5-7 / 24-38 / 87 ms |
+| gói nén, giữa / 95% / lớn nhất | 3 / 5 / 116 KB | 3 / 5,5 / 22 KB |
+
+Máy nghĩ 300 ms (như trên mạng): 95% dưới 45 ms, chậm nhất 387 ms.
+
+Kiểm: `node scripts/apk-tung-la-rules.mjs` (khoảng 1 phút, `LA=<id>` thử một lá). Mỗi lá được dựng khoảng 60 thế trận (tay, sân, bị đánh, bị kỹ năng hay phép nhắm, trả đòn), đi hết các nhánh bảng, rồi so với `nuocDi` và nút trên hàng chờ. "Như web" ở đây là so với phần chép từ `play.tsx`, không phải mở trang web lên so.
+
+Đã kiểm (máy cloud, 23/12): tsc 0 lỗi; `round-rules` 195/195; `apk-tung-la-rules` 204 lá, 12.387 thế trận, 30.045 lựa chọn, 0 lỗi; `apk-tran-rules` đạt; `npm run build` chạy; `apk-hoi-rules` trên gói đã build: 13 loại bảng hiếm đạt, 100 trận xong, 0 lỗi máy chủ, lệnh giữa 19 ms, 95% 55 ms, chậm nhất 184 ms (trước 5,8 s), trả về lớn nhất 21 KB nén (trước 687 KB). Có lần khác thấy gói tới 37 KB. CHƯA thử: Neon thật, Vercel thật, Godot nối vào bản này, điện thoại.
+
+Khác web, để nguyên:
+
+- Kéo quái từ tay: `nuocDi` cho mọi ô trống, bảng của web chọn hàng rồi lấy ô đầu.
+- Chọn lá từ bộ bài hay mộ, Khoá 1, quay thưởng, kỹ năng phải chọn lá: `nuocDi` không có đủ lựa chọn, dùng `mo`.
+- Chưa thử được bằng thế trận dựng sẵn: Mượn xác hoàn hồn (luật tự hỏi khi có đồng minh hy sinh). Bộ bài, mộ, tay trong bài thử là một mẫu cố định nên chưa phủ mọi cách phối hợp lá.
+
+Phát hiện ở luật và web, KHÔNG sửa (chờ chủ game hoặc phiên khác):
+
+- `play.tsx` hiện nút mà luật từ chối: Trả đòn của Phù thuỷ thời gian (Dòng chảy thời gian là kỹ năng chậm), Thế thủ của Rồng bọc trứng lúc trả đòn; Cổng không gian GX-01 và Cổng dung hợp khi lá đó đã nằm trên sân; phép siêu tốc đáp lại Huỷ diệt (Hắc thuật công kích, Liên kết sức mạnh, Linh thể). Cửa APK giữ y như web ở `mo`, `nuocDi` thì đã bỏ.
+- `play.tsx` hiện nút Chặn (và sáng vàng) cả khi chính mình ra đòn rồi được phản ứng lại; luật luôn từ chối. Cửa APK đã bỏ nút này.
+- `play.tsx` hiện nút đổi thế của Rồng bọc trứng dù lượt này đã đổi; bấm vào chỉ ra lời nhắc. Cửa APK còn như web.
+- `play.tsx` hàm `took` đếm số lá trên tay để biết có triệu hồi được không. Cổng dung hợp rút ngay một quái bù vào thì số lá không đổi, nút triệu hồi lúc có lúc không. Cửa APK đã đếm theo từng lá.
+- `duel.ts`: việc bị từ chối vẫn để lại dấu loé trong `dodgeSeen`, nước kế tiếp loé nhầm quái. Chỉ là hình.
+- `duel.ts` `traced` gọi `buildLook` sau mỗi nước của người chơi: web tốn phần lớn thời gian mỗi nước ở đây.
+- `card-edits.ts` `withoutSpeedWords` dựng lại biểu thức tìm chữ mỗi lần đọc một lá quái: khoảng 1/5 thời gian chạy luật. Nhớ sẵn là web và cửa APK đều nhanh hơn.
+
+## Gộp với tài khoản chung và soát lại (nhánh `claude/godot-may-chu-7`, CHƯA lên bản người chơi)
+
+`may-chu-7` = `may-chu-4` (tài khoản, đồng bộ) + `may-chu-5` (thử từng lá). Xung đột duy nhất ở `src/lib/apk/tran.ts`: giữ cả hai, tức trận có
+sổ tạm riêng (`soTam`) và có tài khoản, giờ mở, máy đấu, bộ bài để ghi lịch sử. `migrations/` không trùng số (0009 trận, 0010 tài khoản).
+
+Lỗi tìm được và đã sửa:
+
+- **`lam` với số ô rất lớn (ví dụ `["summon", 0, 100000000]`) làm luật dựng danh sách dài chừng đó, có thể làm máy chủ cạn bộ nhớ, ảnh hưởng mọi người đang gọi.**
+  Đo với 2 triệu ô: lệnh lên 81 ms (bình thường vài ms tới 25 ms); mức làm sập là suy ra, chưa thử tới.
+  Nay `lam` chỉ nhận nước đúng khuôn (`wellFormed`, `nuoc-di.ts`), `mo` chỉ nhận `o` từ 0 đến 5; sai thì 400. Nước máy chủ đã gửi ra đều lọt.
+- `lam` sai kiểu (thiếu chữ, lệnh lạ) trước đây 500, nay 400.
+- Mã máy đồng bộ `constructor` tra trúng hàm chung của JavaScript (chỉ hỏng câu trả lời của chính người gửi).
+
+Bài mới: `scripts/apk-gui-bay-rules.mjs` (lệnh hỏng trên nhiều thế trận), `scripts/apk-chung-rules.mjs` (hai người chơi xen kẽ, mỗi lệnh gửi hai lần
+cùng lúc; phiên sai; dữ liệu tài khoản hỏng).
+
+Đã kiểm trên bản cuối (máy cloud, kho PGLite, 23/12): tsc 0 lỗi; build chạy; `round-rules`, `account-rules`, `apk-tran-rules`, `apk-tai-khoan-rules`, `bao-mat-rules`,
+`dong-bo-rules` đạt; `dong-bo-ngau-nhien` 1000/1000 ván; `apk-tung-la-rules` 204 lá, 0 lỗi; `apk-hoi-rules` trên gói đã build 100 trận xong, 0 lỗi máy chủ (giữa 17 ms, 95% 52 ms,
+gói lớn nhất 46 KB nén); `apk-gui-bay-rules` 24.271 lệnh hỏng, 0 lỗi; `apk-chung-rules` đạt.
+Hai trình duyệt (`dong-bo-trinh-duyet.cjs`): lần đầu hỏng 6/8 ca, nghi do server thử vừa mở nên Vite tự tải lại trang giữa lúc đăng ký (CHƯA chứng minh); hai lần sau (một lần mở server mới) đạt 8/8.
+`npm test`: 9 bài hỏng, `main` hỏng đúng 9 bài đó. CHƯA thử: Neon thật, Vercel thật, Godot nối vào bản này, điện thoại.
+
+**`gop-cho-main` đang hỏng cửa APK (đã chạy thử `apk-tran-rules` trên nhánh đó: lỗi 500), có từ trước, web không bị.** Nhánh đó thay các hàm glow của `play.tsx`
+bằng `src/lib/glow.ts` với tên khác, mà cửa APK còn mượn 6 hàm cũ: `answerUsable`, `slowUsable`, `harpyAlert`, `monsterAlert`, `gnawReady`, `fieldFuseDone`.
+Build vẫn chạy, chỉ in dòng "CỬA APK HỎNG". `main` chưa bị. Gộp `may-chu-7` vào đó thì phải cho cửa APK dùng hàm mới rồi chạy lại các bài `apk-*` trước khi áp `main`.
+Ngoài ra chỉ vướng `TIEP-TUC.md` và `updates.ts` (thử gộp trên giấy, chưa gộp).
+
+Ghi lại, CHỜ chủ game quyết (chưa sửa):
+
+- Gói trận gửi cả `roster` (danh sách quái trong bộ bài của máy) và chỉ số của quái ẩn mình: màn hình không hiện, nhưng ai sửa APK thì đọc được. Che đi có thể
+  đụng mã Godot đang đọc các trường đó, nên cần phiên APK kiểm trước.
+- Trận APK không kiểm người chơi có sở hữu lá trong `boBai`. Hiện trận không thưởng gì nên chưa hại.
+- Web gửi bao nhiêu sao, lá thì kho tin bấy nhiêu (luật thưởng, mua chạy trên máy người chơi). Muốn chống gian lận phải chuyển việc mua và thưởng lên máy chủ.
+- Mỗi tài khoản chiếm tối đa khoảng 5 MB trong kho (bản đang dùng + `backup`), đăng ký chỉ giới hạn 10 lần / 10 phút mỗi địa chỉ: người phá có thể làm đầy kho.
+- `vite.config.ts` gọi `/tmp/alias-register.mjs`, tệp này không có trong repo: mỗi lần build in "stamp-cards failed" và đồng hồ lá không được đóng dấu (có từ trước, web cũng vậy).
+
 ## Việc cần làm để lên mạng (chủ game duyệt)
 
-1. Gộp `claude/godot-may-chu-3` vào `gop-cho-main`, rồi áp `main` như thường. Lúc deploy, bảng mới tự được tạo (`db:migrate`); không đụng bảng nào đang có.
+1. Gộp `claude/godot-may-chu-7` (đã gồm `may-chu-3`, `4`, `5`; xem lưu ý 6 hàm glow ở mục trên) vào `gop-cho-main`, rồi áp `main` như thường. Lúc deploy, bảng mới tự được tạo (`db:migrate`); không đụng bảng nào đang có.
 2. Ở repo Godot, `project.godot` mục `[clash] may_chu` đổi thành `https://<địa chỉ web>/api/apk`, rồi xuất APK lại (cần quyền Internet trong bản xuất Android). Mã `tran/` không phải sửa.
 3. Mở một trận trên điện thoại, đi vài nước.
 
@@ -61,6 +138,13 @@ Không cần khoá mới, không cần dịch vụ mới.
 - Mỗi nước tốn một lần chạy máy chủ và đọc ghi kho. Đông người chơi APK thì hạn mức tăng theo.
 - Web đổi luật thì APK theo ngay (cùng mã). Trận đang dở lúc deploy có thể lỗi, mở trận mới là được.
 - `duel.ts` có vài biến tạm ngoài trạng thái trận. Theo mã đã xem thì chỉ sống trong một nước, nhưng bài thử chạy trong một tiến trình nên chưa chứng minh được khi hai nước rơi vào hai máy chủ khác nhau.
-- Như `maychu/`: chỉ Vs Máy; danh sách nước đi có thể dư so với web; chưa có tài khoản, lịch sử, đấu người.
+- Như `maychu/`: chỉ Vs Máy; chưa có tài khoản, lịch sử, đấu người.
 - APK bản cũ (chưa có bảng) vẫn đi nước bằng `nuoc` được.
 - `maychu/` của repo Godot giờ là bản thứ hai của cùng phần nối (chép vào `src/lib/apk/`). Sửa một bên thì sửa cả bên kia.
+
+## Bổ sung (nhánh `claude/godot-may-chu-2`, chưa lên `main`)
+
+- Thêm nước `["hide", lá dự bị, ô]` (Triệu hồi Ẩn), `["swapOpen", [lá quái], [lá phép]]` (đổi bài khởi đầu; `["keep"]` vẫn đứng đầu), bảng bỏ lá dư / Úp mũ / gọi lại có đủ mọi tổ hợp (trần 1000).
+- Sửa lỗi của cửa APK: lời từ chối của luật không còn bị tính là nước hợp lệ.
+- Đã kiểm: tsc 0, round-rules 195/195, `apk-tran-rules` 5/5 trận, thêm 30 trận đi ngẫu nhiên. Chưa thử trên Vercel thật.
+- Repo Godot phải sửa màn trận (`tran/`) thì người chơi mới bấm được hai nước mới.

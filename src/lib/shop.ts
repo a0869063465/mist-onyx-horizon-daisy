@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { FORMS, MONSTERS, SPELLS, WAITING_CARDS, copyCap, monsterCard, spellCard, starsOf } from "@/lib/catalog";
 import { spellKindRank } from "@/lib/spell-kinds";
 import { noteCards } from "@/lib/mission-store";
+import { onSynced } from "@/lib/synced";
 
 /**
  * Cửa hàng (owner, 19/10): packs bought with stars. A pack holds 3 different cards (owner: 3, not 5).
@@ -176,7 +177,9 @@ export function useStars(): number {
   useEffect(() => {
     setStars(starCount());
     starListeners.add(setStars);
+    const off = onSynced([STAR_KEY], () => setStars(starCount()));
     return () => {
+      off();
       starListeners.delete(setStars);
     };
   }, []);
@@ -353,7 +356,9 @@ export function usePacksToUr(): number {
   useEffect(() => {
     setLeft(packsToUr());
     pityListeners.add(setLeft);
+    const off = onSynced([PITY_KEY], () => setLeft(packsToUr()));
     return () => {
+      off();
       pityListeners.delete(setLeft);
     };
   }, []);

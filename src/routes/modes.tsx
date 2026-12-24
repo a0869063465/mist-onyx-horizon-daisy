@@ -24,6 +24,7 @@ import {
   type DeckEntry,
 } from "@/lib/deck-book";
 import { tr, useLang } from "@/lib/i18n";
+import { useSynced } from "@/lib/synced";
 import { playIntro } from "@/lib/sfx";
 import { fakeIds } from "@/lib/owned-cards";
 import { joinRoom, leaveQueue, openRoom, seekMatch, type NetDeck } from "@/lib/net-room";
@@ -121,7 +122,7 @@ function DeckSelectPage() {
   const [friendNote, setFriendNote] = useState("");
   useLang();
 
-  useEffect(() => {
+  function readBook() {
     const stored = loadBook();
     // Every deck keeps the cover it was given; a deck whose cover left it gets a new one, and a chosen cover that
     // left the deck is no longer the player's choice.
@@ -132,6 +133,16 @@ function DeckSelectPage() {
       }),
     );
     setActive(stored.active);
+    return stored;
+  }
+
+  // Đồng bộ (APK, máy khác) hoặc tab khác vừa đổi bộ bài: đọc lại, không thì lần lưu sau của trang này đè mất.
+  useSynced(["clash-deck-book"], () => {
+    if (booted) readBook();
+  });
+
+  useEffect(() => {
+    const stored = readBook();
     setOpen(stored.active);
     setMode(loadMode());
     setFriend(loadFriendMatch());
