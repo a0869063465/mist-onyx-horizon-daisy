@@ -30,6 +30,8 @@ description: Quy trình cố định dựng video hướng dẫn chơi (cảnh q
 9. **Gửi bản nén 720p.** Sửa nhỏ (chữ, lá, thời gian) thì tự sửa bằng Sonnet, chỉ render lại đoạn đổi, không gọi tác nhân.
 
 ## Chủ game đã chốt
+- **Video mới: HỎI THẬT KỸ rồi mới làm**, để khỏi sửa tới lui (25/12).
+- Thay giọng thì thay đúng câu/cụm chủ game chỉ, không lấy luôn phần phía sau (25/12: bản 3 lấy cả cụm nên phần sau bị lỗi, chủ game chọn bản 2).
 - **Phần nào chủ game không đề cập thì KHÔNG tự ý sửa.** Thấy nên sửa thì đề xuất, chủ game duyệt rồi mới sửa (25/12).
 - Màu sao theo game: 1 #46e874, 2 #ffd23f, 3 #ff9a2e, 4 #ff4a3d, 5 #ff7ac8, 6 #c77dff, 7-8 #ffffff.
 - Kéo lá lên sân phải mượt, không giật. Tốc độ hiệu ứng của bản 1 ổn, không cần làm chậm.
