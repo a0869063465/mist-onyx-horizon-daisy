@@ -47,7 +47,7 @@ Dữ liệu còn nằm trên máy người chơi chưa từng đồng bộ thì 
 
 ## Rủi ro
 
-- **APK bản cũ gặp máy chủ mới (CHƯA thử)**: đánh, dùng kỹ năng, phép giờ phải bấm OK thêm một lệnh (`["ok"]`) thì đòn mới sang đối thủ. Bản APK không hiện nút cho nước này thì đứng ván. APK trỏ thẳng vào bản đang chạy, nên thử APK đang phát hành trước khi áp `main`, hoặc phát hành APK V cùng lúc.
+- **APK bản cũ gặp máy chủ mới (25/12, ĐÃ thử, không đứng, không phải sửa máy chủ)**: từ v0.14 APK đã hiện nút OK khi `nuocDi` có `["ok"]`. Chi tiết ở mục "Soát lần hai". Bản trước v0.145 không có nút X.
 - Trận APK đang dở lúc triển khai: chơi tiếp được (đã thử 144 bản cất của `main`). Quay về bản cũ cũng vậy (210 bản, 65 bản đang chờ OK), không phải sửa kho.
 - X rút lại cả câu đáp đòn sau khi đã thấy kết quả của nó, giống web. Trận này chưa có thưởng nên chưa thành gian lận.
 - Tên máy, bộ bài của máy chỉ gửi đủ khi trận xong. Trường `roster` vẫn lộ như ghi ở `docs/godot-may-chu.md`.
@@ -71,4 +71,31 @@ Dữ liệu còn nằm trên máy người chơi chưa từng đồng bộ thì 
 
 Ca thử mới ở `scripts/apk/ca-rieng.ts`: xếp hàng chờ, OK, X (kể cả sau khi cất rồi đọc lại), bỏ qua, bấm thẳng nút trong một lệnh.
 
-CHƯA thử: Neon thật, Vercel thật, Godot nối vào bản này, điện thoại.
+CHƯA thử: Neon thật, Vercel thật, điện thoại, cài file APK thật.
+
+## Soát lần hai (25/12, đã gộp `main` c554bcb)
+
+Các bước đưa lên và quay lại: `docs/dua-len-may-chu.md`.
+
+**APK cũ.** Lấy mã nguồn đúng commit của từng bản phát hành, chạy bằng Godot 4.4.1 trên máy ảo, nối vào hai máy chủ đã build (`main` cũ và nhánh này), chạm thật vào nút OK, Trả đòn, bảng hỏi.
+- v0.14, 43, 75, 126, 144, 153, 175, 192, 212: 0 ván đứng. Bộ bài mặc định và bộ ngẫu nhiên đủ 148 lá (v0.14 chạy ít hơn các bản kia).
+- Bài bấm hú hoạ có sẵn của APK: v0.212 7/7 ván, v0.144 và v0.126 mỗi bản 1/1, không kẹt.
+- Lỗi script thấy trong nhật ký, không làm đứng ván: v0.144 `tran/san.gd:280` (viền sáng) và v0.212 `fx/dien/dien.gd:1283` (lật lá) chỉ gặp với máy chủ mới; v0.43, 75, 126 `bang.gd:142` gặp với cả hai. Phiên APK nên sửa `dien.gd:1283`: `lung` đã mất mà vẫn gọi `queue_free`.
+- APK cũ giấu nút OK nếu vừa có việc chờ vừa bị hỏi Trả đòn. Tìm riêng thế này trên máy chủ: 214 ván, 153 lần có câu hỏi Trả đòn, 1.589 lần có việc chờ, không lần nào trùng nhau.
+
+**Đổi bản giữa ván.** Cất trận ở bản này, đọc và đánh tiếp ở bản kia, đổi qua lại 439 lần (43 lần đang chờ OK) trong 79 ván: 0 lỗi, 0 đứng.
+
+**Tài khoản.** Trình duyệt thật và APK thật (v0.126, v0.212) chung một tài khoản: 8/8 mỗi bản (sai mật khẩu, sao, bộ bài, quà, thư lúc mất mạng, lịch sử trận, đăng xuất, đăng nhập lại).
+
+| Bài | Kết quả |
+|---|---|
+| tsc, build, `round-rules` | 0 lỗi; đạt; 195/195 |
+| `apk-tung-la-rules` | 204 lá, 30.193 lựa chọn, 0 lỗi |
+| `apk-hoi-rules` trên gói đã build | 100/100 trận, 0 lỗi; giữa 49 ms, 95% 145 ms (máy đang chạy nhiều bài cùng lúc) |
+| `apk-gui-bay-rules` | 24.376 lệnh hỏng, 0 lỗi |
+| `apk-tran-rules`, `apk-chung-rules`, `apk-tai-khoan-rules`, `account-rules`, `bao-mat-rules`, `dong-bo-rules` | đạt |
+| `dong-bo-ngau-nhien` | 1000/1000 ván (500 ván hạt 1 tới 500, thêm 250 ván từ hạt 1001 và 250 từ 2001) |
+| Hai trình duyệt | 8/8 |
+| `npm test` | hỏng 9 bài, đúng 9 bài `main` (f456c3e) cũng hỏng |
+
+Chưa đo: người bấm thật nhanh có chạm giới hạn 150 lệnh/phút không (giờ mỗi hành động thêm một lệnh OK).
