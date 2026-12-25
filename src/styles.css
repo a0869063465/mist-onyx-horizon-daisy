@@ -15021,7 +15021,20 @@ img, video, canvas, svg { -webkit-user-drag: none; user-drag: none; }
 .mm-aim.is-stack .mm-lead .mm-face + .mm-loss { position: absolute; left: 50%; bottom: calc(-1.2 * var(--cqw)); transform: translateX(-50%); }
 .mm-loss.is-away { color: #9fd0ff; font-size: calc(4.4 * var(--cqw)); text-shadow: none; }
 .mm-aim .mm-loss.is-away { box-shadow: 0 0 0 1px rgb(159 208 255 / .6); }
-.mm-rest { animation: mm-in .18s both; }
+.mm-line.is-solo .mm-rest { margin-top: calc(1.4 * var(--cqw)); }
+/* Hàng lá đổi chỗ (chủ game 25/12): [nơi đi] hình lá → [nơi đến]; màu nơi theo phe. */
+.mm-line.is-solo.is-mine .mm-rest { justify-content: flex-start; }
+.mm-line.is-solo.is-foe .mm-rest { justify-content: flex-end; }
+.mm-rest .mm-pic.is-dead .mm-pic-art { filter: brightness(1) saturate(.8); }
+.mm-go { display: inline-flex; flex-wrap: wrap; align-items: center; gap: calc(1.2 * var(--cqw)); }
+.mm-go-card { position: relative; display: block; }
+.mm-go + .mm-go { margin-inline-start: calc(1.6 * var(--cqw)); }
+.mm-go-card .mm-count { top: calc(-.7 * var(--cqw)); right: calc(-1.4 * var(--cqw)); left: auto; }
+.mm-zone { flex: none; display: grid; place-items: center; font-size: calc(6.2 * var(--cqw)); }
+.mm-zone.is-mine { color: var(--mine); } .mm-zone.is-foe { color: var(--foe); }
+.mm-zone.is-new { color: #ffe08a; } .mm-zone.is-grave { color: #c9d3df; }
+.mm-to { position: relative; flex: none; width: calc(4 * var(--cqw)); height: 2px; margin-inline-end: calc(.8 * var(--cqw)); background: linear-gradient(90deg, rgb(248 226 166 / .25), var(--gold-hi)); }
+.mm-to::after { content: ""; position: absolute; right: 0; top: 50%; width: calc(1.7 * var(--cqw)); height: calc(1.7 * var(--cqw)); margin-top: calc(-.85 * var(--cqw)); border: solid var(--gold-hi); border-width: 2px 2px 0 0; transform: rotate(45deg); }
 /* Chữ chi tiết: dòng đầu = việc, mỗi kết quả một dòng; màu tên theo bảng thông báo. */
 .mm-say { display: grid; gap: calc(.8 * var(--cqw)); }
 .mm-say-head { font-weight: 700; color: #f3f6fa; }

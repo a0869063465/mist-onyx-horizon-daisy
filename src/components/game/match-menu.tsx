@@ -10,9 +10,10 @@ import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "reac
 import { createPortal } from "react-dom";
 import { Link } from "@tanstack/react-router";
 import { artSrc, monsterCard, spellCard, spellSrc } from "@/lib/catalog";
-import { castName, type Duel, type Side } from "@/lib/duel";
-import { buildLog, type LogAct, type LogCard, type LogHit, type LogLine, type LogRound, type LogTarget } from "@/lib/duel-log";
+import { castName, MAGNET_FIELD_NAME, type Duel, type Side } from "@/lib/duel";
+import { buildLog, type LogAct, type LogCard, type LogHit, type LogLine, type LogMove, type LogRound, type LogTarget } from "@/lib/duel-log";
 import { tr } from "@/lib/i18n";
+import type { CardZone } from "@/lib/match-history";
 import { bookSkill, skillsOf, type SkillShown } from "@/lib/skill-book";
 import { playUi } from "@/lib/sfx";
 import { Glyph } from "./monster-sheet";
@@ -91,6 +92,7 @@ function cardName(card: LogCard | null): string {
   if (card.veil === "hidden") return "quái thú ẩn mình";
   if (card.veil === "hat") return "Mũ";
   if (!card.id) return "";
+  if (card.id === "tu-truong") return MAGNET_FIELD_NAME;
   return monsterCard(card.id)?.name ?? spellCard(card.id)?.name ?? "";
 }
 
@@ -122,7 +124,7 @@ function Pic({ card, viewer, mini = false, dead = false }: { card: LogCard; view
       </span>
     );
   }
-  const art = card.veil === "hat" ? artSrc("mu", 1) : monsterCard(card.id) ? artSrc(card.id, 1) : spellSrc(card.id);
+  const art = card.veil === "hat" ? artSrc("mu", 1) : monsterCard(card.id) ? artSrc(card.id, 1) : card.id === "tu-truong" ? "/ui/skill/hut.webp" : spellSrc(card.id);
   return (
     <span className={`${base}${spellCard(card.id) && card.veil !== "hat" ? " is-spell" : ""}`}>
       <span className="mm-pic-art" style={{ backgroundImage: `url(${art})` }} />
@@ -229,7 +231,7 @@ function headOf(line: LogLine, viewer: Side): string {
       head = `${who} thắng`;
       break;
     default:
-      head = "Hiệu ứng";
+      head = name || "Hiệu ứng";
   }
   return head;
 }
@@ -246,7 +248,7 @@ function Say({ line, viewer }: { line: LogLine; viewer: Side }) {
         <span key={index} className="mm-say-row">
           {hit.card ? <Painted text={cardName(hit.card)} /> : <b className={hit.side === viewer ? "is-mine" : "is-foe"}>{hit.side === viewer ? "Bạn" : "Đối thủ"}</b>}
           {hit.away ? (
-            <i>về bộ bài</i>
+            <i>{hit.goes === "hand" ? "về tay" : hit.goes === "field" ? "đổi chủ" : "về bộ bài"}</i>
           ) : hit.blocked ? (
             <i className="is-ward">chặn hết</i>
           ) : (
@@ -273,6 +275,78 @@ function Say({ line, viewer }: { line: LogLine; viewer: Side }) {
   );
 }
 
+/** Nơi lá đi và đến: tay (xoè lá), bộ bài (xấp), sân, mộ, ô thành, lá mới tạo. Màu theo phe giữ chỗ đó. */
+function Zone({ zone, side, viewer }: { zone: CardZone; side: Side; viewer: Side }) {
+  if (zone === "gone") return null;
+  return (
+    <span className={`mm-zone is-${zone} ${side === viewer ? "is-mine" : "is-foe"}`}>
+      {zone === "wall" ? (
+        <Glyph name="stone-wall" fill="currentColor" />
+      ) : zone === "new" ? (
+        <Glyph name="sparkles" fill="currentColor" />
+      ) : (
+        <svg className="glyph3d" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="#07131f" strokeWidth="1.1" strokeLinejoin="round">
+          {zone === "hand" ? (
+            <>
+              <rect x="8" y="4.5" width="8" height="12.5" rx="1.2" transform="rotate(-24 12 21)" />
+              <rect x="8" y="4.5" width="8" height="12.5" rx="1.2" />
+              <rect x="8" y="4.5" width="8" height="12.5" rx="1.2" transform="rotate(24 12 21)" />
+            </>
+          ) : zone === "deck" ? (
+            <>
+              <rect x="9" y="7" width="10" height="14" rx="1.4" />
+              <rect x="7" y="5" width="10" height="14" rx="1.4" />
+              <rect x="5" y="3" width="10" height="14" rx="1.4" />
+            </>
+          ) : zone === "grave" ? (
+            <>
+              <path d="M5.500 20V10.500a6.500 6.500 0 0 1 13 0V20z" />
+              <path d="M3.500 19.500h17V22h-17z" />
+              <path d="M12 8.200v7.600M9.200 11h5.600" stroke="#07131f" strokeWidth="1.900" strokeLinecap="round" />
+            </>
+          ) : (
+            <path d="M6 5h12l4 14H2zM12 5v14M4 12h16" />
+          )}
+        </svg>
+      )}
+    </span>
+  );
+}
+
+/** Lá đổi chỗ, gom theo nơi đi → nơi đến: [nơi đi] các hình lá → [nơi đến]. Lá bị huỷ thì gạch chéo ngay trên hình nhỏ. */
+function Moves({ moves, viewer }: { moves: LogMove[]; viewer: Side }) {
+  const groups: LogMove[][] = [];
+  for (const move of moves) {
+    const same = groups.find(([one]) => one.from === move.from && one.to === move.to && one.card.side === move.card.side && one.toSide === move.toSide);
+    if (same) same.push(move);
+    else groups.push([move]);
+  }
+  return (
+    <>
+      {groups.map((group, index) => {
+        const { from, to, card, toSide } = group[0];
+        return (
+          <span key={index} className="mm-go">
+            <Zone zone={from} side={card.side} viewer={viewer} />
+            {group.map((move, at) => (
+              <span key={at} className="mm-go-card">
+                <Pic card={move.card} viewer={viewer} mini dead={move.lost} />
+                {move.n > 1 ? <i className="mm-count">{move.n}</i> : null}
+              </span>
+            ))}
+            {to === "gone" ? null : (
+              <>
+                <span className="mm-to" />
+                <Zone zone={to} side={toSide} viewer={viewer} />
+              </>
+            )}
+          </span>
+        );
+      })}
+    </>
+  );
+}
+
 type Aim = { target: LogTarget; hit?: LogHit };
 
 /** Mục tiêu của một dòng: mục tiêu chính đứng đầu, rồi mọi lá khác bị trúng. Sát thương dội lại chính kẻ ra đòn
@@ -292,7 +366,8 @@ function aimsOf(line: LogLine): { aims: Aim[]; self?: LogHit } {
 
 function Tile({ aim, viewer, mini = false }: { aim: Aim; viewer: Side; mini?: boolean }) {
   if (aim.target.face) return <Face side={aim.target.side} viewer={viewer} hp={aim.hit ? aim.hit.after : undefined} />;
-  return <Pic card={aim.target.card} viewer={viewer} mini={mini} dead={Boolean(aim.hit?.dead)} />;
+  // Quái bị hạ chỉ gạch chéo ở hình nhỏ bên dưới, hình phía trên giữ nguyên (chủ game 25/12).
+  return <Pic card={aim.target.card} viewer={viewer} mini={mini} dead={mini && Boolean(aim.hit?.dead)} />;
 }
 
 /** Một mục tiêu thì một hình; nhiều mục tiêu thì một xấp lá, lá trên cùng là mục tiêu chính, có số lá ở góc. */
@@ -323,10 +398,13 @@ function Line({ line, viewer, open, onTap }: { line: LogLine; viewer: Side; open
   const skill = skillOf(line);
   const icon = skill?.icon ?? ACT_ICON[line.act];
   const tone = line.act === "skill" ? (skill?.slow ? "#ff5a4f" : skill?.buff ? "#2fd072" : skill?.quick ? "#e9f3ff" : skill && skill.kind !== "passive" && skill.kind !== "note" ? "#ff4fa6" : (SKILL_TONE[skill?.kind ?? "active"] ?? ACT_TONE.skill)) : ACT_TONE[line.act];
-  const label = line.act === "skill" ? (skill?.name ?? ACT_NAME.skill) : line.act === "spell" ? cardName(line.card) || ACT_NAME.spell : ACT_NAME[line.act];
+  const label = line.act === "effect" && line.card ? cardName(line.card) || ACT_NAME.effect : line.act === "skill" ? (skill?.name ?? ACT_NAME.skill) : line.act === "spell" ? cardName(line.card) || ACT_NAME.spell : ACT_NAME[line.act];
   const { aims, self } = aimsOf(line);
   const banner = line.act === "win" || line.act === "concede";
   const solo = aims.length === 0 && !banner;
+  // Hàng dưới: đủ mọi lá bị tác động. Nhiều mục tiêu thì kể hết; một mục tiêu thì chỉ kể khi nó bị hạ.
+  const struck = [...(self?.dead && line.card ? [{ target: { face: false as const, card: line.card }, hit: self }] : []), ...aims].filter((aim) => !aim.hit?.goes || aim.hit.dead);
+  const fell = struck.length > 1 && aims.length > 1 ? struck : struck.filter((aim) => aim.hit?.dead);
   return (
     <button
       type="button"
@@ -337,7 +415,7 @@ function Line({ line, viewer, open, onTap }: { line: LogLine; viewer: Side; open
       <span className="mm-row">
         {line.card ? (
           <span className="mm-actor">
-            <Pic card={line.card} viewer={viewer} mini={solo} dead={Boolean(self?.dead)} />
+            <Pic card={line.card} viewer={viewer} mini={solo} />
             {self ? <Loss hit={self} /> : null}
           </span>
         ) : line.act === "effect" ? null : (
@@ -354,14 +432,21 @@ function Line({ line, viewer, open, onTap }: { line: LogLine; viewer: Side; open
         </span>
         {aims.length > 0 ? <Stack aims={aims} viewer={viewer} /> : null}
       </span>
-      {open && aims.length > 1 ? (
+      {fell.length > 0 || line.moves.length > 0 ? (
         <span className="mm-rest">
-          {aims.map((aim, index) => (
+          {fell.map((aim, index) => (
             <span key={index} className="mm-chip">
               <Tile aim={aim} viewer={viewer} mini />
-              {aim.hit ? <Loss hit={aim.hit} /> : null}
+              {aim.hit && struck.length > 1 ? <Loss hit={aim.hit} /> : null}
+              {aim.hit?.dead ? (
+                <>
+                  <span className="mm-to" />
+                  <Zone zone={aim.hit.goes ?? "grave"} side={aim.hit.side} viewer={viewer} />
+                </>
+              ) : null}
             </span>
           ))}
+          <Moves moves={line.moves} viewer={viewer} />
         </span>
       ) : null}
       {open ? <Say line={line} viewer={viewer} /> : null}

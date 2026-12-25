@@ -37,7 +37,7 @@ import { relatedCards } from "./related.ts";
 import { keywordsOf, type KeywordId } from "./keywords.ts";
 import { spellKind, spellSpeed } from "./spell-kinds.ts";
 import { FOG_ENV, HIDE_FEE, LURK_ROUNDS, LURK_WAKE } from "./hidden-kinds.ts";
-import type { DecisionLook, EventTarget, HitNote, LookOption, MachineLook, MatchEvent } from "./match-history.ts";
+import type { CardMove, CardZone, DecisionLook, EventTarget, HitNote, LookOption, MachineLook, MatchEvent } from "./match-history.ts";
 
 export type Side = 0 | 1;
 
@@ -1812,6 +1812,192 @@ function settleTail(before: Duel, event: TraceEvent, poised: Duel, dodgedNow: Se
   return after;
 }
 
+type CardSpot = { side: Side; zone: CardZone; id: string; key: string; uid?: string; mon?: FieldMon };
+
+/** Các lá ở một chỗ của một bên, để so trước và sau một việc (`cardMoves`). Bản sao và mũ của Mũ ảo thuật không phải lá thật. */
+function zoneCards(player: Player, side: Side, zone: CardZone): CardSpot[] {
+  const spell = (id: string): CardSpot => ({ side, zone, id, key: clockBase(id) });
+  const pile = (card: PileMon): CardSpot => ({ side, zone, id: card.id, key: pileKey(card.id) });
+  switch (zone) {
+    case "hand":
+      return [...player.reserve.map(pile), ...player.hand.map(spell)];
+    case "deck":
+      return [...player.monsterDeck.map(pile), ...player.spellDeck.map(spell)];
+    case "grave":
+      return (player.spent ?? []).map((id) => ({ side, zone, id, key: pileKey(id) }));
+    case "field":
+      return player.field.flatMap((mon) => (mon && mon.cardId !== "mu" ? [{ side, zone, id: mon.cardId, key: pileKey(mon.cardId), uid: mon.uid, mon }] : []));
+    case "wall":
+      return wallsUp(player).map((def) => spell(def.card(player)));
+    default:
+      return [];
+  }
+}
+
+const MOVE_ZONES: readonly CardZone[] = ["field", "hand", "wall", "deck", "grave"];
+/** Chỗ đến ưu tiên khi cùng một loại lá vừa rời nhiều chỗ vừa tới nhiều chỗ. */
+const MOVE_ENDS: readonly CardZone[] = ["grave", "hand", "deck", "wall", "field"];
+
+function sameZone(zone: CardZone, was: Player, now: Player): boolean {
+  if (was === now) return true;
+  if (zone === "hand") return was.hand === now.hand && was.reserve === now.reserve;
+  if (zone === "deck") return was.monsterDeck === now.monsterDeck && was.spellDeck === now.spellDeck;
+  if (zone === "field") return was.field === now.field;
+  if (zone === "grave") return was.spent === now.spent;
+  return false;
+}
+
+/**
+ * Mọi lá đổi chỗ từ `before` tới `after` (chủ game 25/12: Lịch sử hiện đủ lá bị huỷ, bỏ, đưa về tay…). So hai trạng thái nên lá
+ * nào thêm sau này cũng tự có. Phần các việc lồng bên trong đã ghi (`moves`) thì trừ ra. Chỉ ghi nhật ký, không đổi trận.
+ */
+export function cardMoves(before: Duel, after: Duel): CardMove[] {
+  if (before.players === after.players) return [];
+  const told = (after.events ?? []).slice(before.events?.length ?? 0).flatMap((row) => row.moves ?? []);
+  let was: CardSpot[] = [];
+  let now: CardSpot[] = [];
+  for (const side of [0, 1] as const) {
+    for (const zone of MOVE_ZONES) {
+      if (!told.length && sameZone(zone, before.players[side], after.players[side])) continue;
+      was.push(...zoneCards(before.players[side], side, zone));
+      now.push(...zoneCards(after.players[side], side, zone));
+    }
+  }
+  for (const move of told) {
+    const key = pileKey(move.id);
+    if (move.from !== "new") {
+      const at = was.findIndex((card) => card.side === move.side && card.zone === move.from && card.key === key && (!move.uid || move.from !== "field" || card.uid === move.uid));
+      if (at >= 0) was.splice(at, 1);
+    }
+    if (move.to !== "gone") was.push({ side: move.toSide ?? move.side, zone: move.to, id: move.id, key, ...(move.uid ? { uid: move.uid } : {}) });
+  }
+  const moves: CardMove[] = [];
+  const add = (from: CardSpot, to: CardSpot | null) => {
+    const move: CardMove = { side: from.side, id: from.id, from: from.zone, to: to?.zone ?? "gone" };
+    const uid = from.uid ?? to?.uid;
+    if (uid) move.uid = uid;
+    if (to && to.side !== from.side) move.toSide = to.side;
+    if (moveVeiled(before, after, from, to)) move.veil = true;
+    if (move.from === "field" && move.to === "deck" && after.fuseGateBack !== before.fuseGateBack && after.fuseGateBack?.sides.some((row) => row.side === from.side && row.ids.some((id) => pileKey(id) === from.key))) move.dead = true;
+    moves.push(move);
+  };
+  // Quái còn trên sân: chỉ ghi khi đổi chủ.
+  const stand = new Map(now.flatMap((card) => (card.uid ? [[card.uid, card] as const] : [])));
+  const kept = new Set<CardSpot>();
+  was = was.filter((card) => {
+    const same = card.zone === "field" && card.uid ? stand.get(card.uid) : undefined;
+    if (!same) return true;
+    kept.add(same);
+    if (same.side !== card.side) add(card, same);
+    return false;
+  });
+  now = now.filter((card) => !kept.has(card));
+  // Lá không đổi chỗ thì bỏ khỏi cả hai danh sách (quái trên sân đã xét theo uid ở trên).
+  const count = new Map<string, number>();
+  const label = (card: CardSpot) => `${card.side}:${card.zone}:${card.key}`;
+  for (const card of now) if (card.zone !== "field") count.set(label(card), (count.get(label(card)) ?? 0) + 1);
+  const stay = new Map<string, number>();
+  was = was.filter((card) => {
+    const n = card.zone === "field" ? 0 : (count.get(label(card)) ?? 0);
+    if (!n) return true;
+    count.set(label(card), n - 1);
+    stay.set(label(card), (stay.get(label(card)) ?? 0) + 1);
+    return false;
+  });
+  now = now.filter((card) => {
+    const n = card.zone === "field" ? 0 : (stay.get(label(card)) ?? 0);
+    if (!n) return true;
+    stay.set(label(card), n - 1);
+    return false;
+  });
+  if (!was.length && !now.length) return moves;
+  const rank = (list: readonly CardZone[]) => (a: CardSpot, b: CardSpot) => list.indexOf(a.zone) - list.indexOf(b.zone);
+  was.sort(rank(MOVE_ZONES));
+  now.sort(rank(MOVE_ENDS));
+  const lost: CardSpot[] = [];
+  // Ghép trong cùng một bên trước, rồi mới xét lá sang bên kia (quái mượn về mộ chủ gốc, hai bên trao đổi lá trên tay).
+  const pair = (list: CardSpot[], fits: (card: CardSpot, to: CardSpot) => boolean): CardSpot[] =>
+    list.filter((card) => {
+      const at = now.findIndex((to) => to.key === card.key && fits(card, to));
+      if (at < 0) return true;
+      const [to] = now.splice(at, 1);
+      if (to!.zone !== card.zone || to!.side !== card.side) add(card, to!);
+      return false;
+    });
+  const apart = pair(was, (card, to) => to.side === card.side);
+  const traded = Boolean(before.tradeAsk && !after.tradeAsk);
+  lost.push(...pair(apart, (card, to) => card.zone === "field" || (card.zone === "grave" && to.zone === "field") || (traded && card.zone === "hand" && to.zone === "hand")));
+  // Trao đổi mà lá vừa rút trùng loại lá vừa đưa đi: tách lại thành đưa lá trên tay, rồi rút lá đó.
+  if (traded)
+    for (const card of lost.splice(0)) {
+      const at = card.zone === "deck" ? now.findIndex((to) => to.key === card.key && to.zone === "hand") : -1;
+      if (at < 0) {
+        lost.push(card);
+        continue;
+      }
+      const [to] = now.splice(at, 1);
+      add({ ...card, zone: "hand" }, to!);
+      add(card, { ...card, zone: "hand" });
+    }
+  for (const card of lost) {
+    // Lá đổi dạng tại chỗ (Biến hoá, lá Hắc pháp sư đổi, quái tiến hoá): không phải mất lá.
+    const turned = now.findIndex((to) => to.zone === card.zone && to.side === card.side);
+    if (turned >= 0 && (card.zone !== "field" || !card.uid || now[turned]!.key === card.key)) now.splice(turned, 1);
+    // Ô thành hết hạn không qua mộ, dấu trong mộ và bộ bài tự chỉnh: không phải lá bị huỷ.
+    else if (card.zone !== "grave") add(card, null);
+  }
+  for (const card of now) if (card.zone !== "grave") moves.push({ side: card.side, id: card.id, ...(card.uid ? { uid: card.uid } : {}), from: "new", to: card.zone, ...(moveVeiled(before, after, { ...card, zone: "new" }, card) ? { veil: true as const } : {}) });
+  return moves;
+}
+
+/** Lá này có úp với đối thủ của chủ nó không: lên tay từ bộ bài, về bộ từ tay, úp trên sân. Vào mộ, bị huỷ, từ mộ hay sân ngửa về tay thì ngửa. */
+function moveVeiled(before: Duel, after: Duel, from: CardSpot, to: CardSpot | null): boolean {
+  if (!to || to.zone === "grave" || to.zone === "wall" || from.zone === "wall") return false;
+  const known = (state: Duel, side: Side) => (state.players[side].shown ?? []).filter((id) => pileKey(id) === from.key).length;
+  if (to.zone === "field" && to.mon && !faceUpOnField(to.mon)) return true;
+  if (from.zone === "field") {
+    const mon = from.mon;
+    const sunk = mon && before.players[from.side].sea && SEA_IDS.has(mon.cardId) && !mon.shown && !mon.cage;
+    return Boolean(mon && (!faceUpOnField(mon) || sunk || shadeHidden(mon)));
+  }
+  if (to.zone === "field" || from.side !== to.side || from.zone === "grave") return false;
+  if (from.zone === "hand") return known(before, from.side) === 0;
+  return to.zone === "hand" ? known(after, to.side) <= known(before, to.side) : true;
+}
+
+/** Lá đang hỏi (`answer…`): quái `uid` còn trên sân, hoặc lá `cardId` biết sẵn. */
+function askSource(state: Duel, ask: { side: Side; uid?: string } | null | undefined, cardId?: string): { actor: Side; cardId: string } | null {
+  if (!ask) return null;
+  const id = cardId ?? state.players.flatMap((player) => player.field).find((mon) => mon && mon.uid === ask.uid)?.cardId;
+  return id ? { actor: ask.side, cardId: id } : null;
+}
+
+/** Ghi các lá đổi chỗ của một câu trả lời (chọn lá, trao đổi, Hút, Đẩy…) vào nhật ký; `cardId` = lá gây ra khi không phải việc vừa ghi. */
+function withMoves(before: Duel, after: Duel, source?: { actor: Side; cardId: string | null } | null): Duel {
+  if (after === before || listingChoices) return after;
+  const moves = cardMoves(before, after);
+  if (!moves.length) return after;
+  const last = causeOf(before);
+  const cause = !source || (source.actor === last.actor && source.cardId === last.cardId) ? last : { id: null, actor: source.actor, cardId: source.cardId };
+  const current = after.events ?? [];
+  const row: MatchEvent = {
+    n: current.length + 1,
+    id: freshId(current),
+    actor: cause.actor,
+    kind: "result",
+    ok: true,
+    auto: true,
+    cause: cause.id,
+    cardId: cause.cardId,
+    target: null,
+    hit: null,
+    end: null,
+    moves,
+    ...boardStats(after),
+  };
+  return { ...after, events: [...current, row] };
+}
+
 function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
   const dodgedNow = new Set([...dodgeRolls].flatMap(([uid, dodged]) => (dodged ? [uid] : [])));
   dodgeRolls.clear();
@@ -1828,7 +2014,12 @@ function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
   // Ấn chú hắc thuật (Nữ Phù Thuỷ Bóng Đêm): đếm skill đồng minh; việc lồng đã ghi thì chỉ đếm phần nội tại loé.
   after = settleNight(before, event, after, !dup);
   const current = after.events ?? [];
-  if (dup) return after;
+  const moves = listingChoices ? [] : cardMoves(before, after);
+  if (dup) {
+    if (!moves.length) return after;
+    const own = current.findIndex((row, index) => index >= start && row.kind === event.kind && row.actor === event.actor);
+    return { ...after, events: current.map((row, index) => (index === own ? { ...row, moves: [...(row.moves ?? []), ...moves] } : row)) };
+  }
   let look: DecisionLook | undefined;
   if (!listingChoices && !apartNow && event.actor === 0 && event.ok && event.auto !== true && LOOK_KINDS.has(event.kind)) {
     listingChoices = true;
@@ -1858,6 +2049,7 @@ function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
     n: start + 1,
     id: freshId(current),
     ...boardStats(after),
+    ...(moves.length ? { moves } : {}),
     ...(after.log.length > before.log.length ? { texts: after.log.slice(before.log.length, before.log.length + 6).map((line) => (line.length > 240 ? `${line.slice(0, 240)}…` : line)) } : {}),
   };
   const events = [...current.slice(0, start), row, ...current.slice(start)].map((item, index) => ({ ...item, n: index + 1 }));
@@ -1966,7 +2158,7 @@ function collectHits(before: Duel, after: Duel, flags: { blocked: boolean; refle
 function withResults(before: Duel, after: Duel, flags: { blocked: boolean; reflect: boolean; turn: boolean }): Duel {
   if (after === before) return after;
   const start = before.events?.length ?? 0;
-  if ((after.events ?? []).slice(start).some((row) => row.kind === "result")) return after;
+  if ((after.events ?? []).slice(start).some((row) => row.kind === "result" && row.hit)) return after;
   const hits = collectHits(before, after, flags);
   if (hits.length === 0) return after;
   const cause = causeOf(after);
@@ -2634,6 +2826,10 @@ function settleRhino(state: Duel): Duel {
 
 /** Xác nhận tiến hoá của Tê giác (nút duy nhất; hết 20 giây thì tự xác nhận): trả mana, đổi dạng, đứng vào ô đã định. */
 export function answerRhino(state: Duel): Duel {
+  return withMoves(state, answerRhinoNow(state), askSource(state, state.rhinoAsk));
+}
+
+function answerRhinoNow(state: Duel): Duel {
   const ask = state.rhinoAsk;
   if (!ask) return state;
   const open: Duel = { ...state, rhinoAsk: null };
@@ -3149,6 +3345,10 @@ export function digChoices(state: Duel, side: Side): Array<{ id: string; kind: "
 }
 
 export function digGrave(state: Duel, handIndex: number, cardId: string): Duel {
+  return withMoves(state, digGraveNow(state, handIndex, cardId), askSource(state, { side: state.turn }, state.players[state.turn].hand[handIndex]));
+}
+
+function digGraveNow(state: Duel, handIndex: number, cardId: string): Duel {
   if (state.fast) return state;
   if (state.step !== "main" || state.winner) return state;
   const waiting = needUpkeep(state);
@@ -7357,6 +7557,10 @@ export function vowBar(state: Duel, side: Side): string | null {
 }
 
 export function offerVow(state: Duel, uid: string): Duel {
+  return withMoves(state, offerVowNow(state, uid), askSource(state, { side: state.turn, uid }));
+}
+
+function offerVowNow(state: Duel, uid: string): Duel {
   if (state.fast) return state;
   if (state.step !== "main" || state.winner) return state;
   const waiting = needUpkeep(state);
@@ -7464,6 +7668,10 @@ export function vowFeedReady(state: Duel, side: Side): boolean {
  * qua hỗn mang +1 thủ, +1 thủ phép và thêm 1 máu hồi mỗi cuối lượt (`fed`, `settleVow`). Mỗi lượt chung 1 lần.
  */
 export function vowFeed(state: Duel, reserveIndex: number): Duel {
+  return withMoves(state, vowFeedNow(state, reserveIndex));
+}
+
+function vowFeedNow(state: Duel, reserveIndex: number): Duel {
   if (state.fast) return state;
   const side = state.turn;
   if (!vowFeedReady(state, side)) return state;
@@ -7633,6 +7841,10 @@ export function sanganPicking(state: Duel): NonNullable<Duel["sanganAsk"]> | nul
 }
 
 export function answerSangan(state: Duel, pick: string | null): Duel {
+  return withMoves(state, answerSanganNow(state, pick), askSource(state, state.sanganAsk, SANGAN));
+}
+
+function answerSanganNow(state: Duel, pick: string | null): Duel {
   const ask = sanganPicking(state);
   if (!ask || state.winner !== null) return state;
   const player = state.players[ask.side];
@@ -7726,6 +7938,10 @@ function askTrim(state: Duel): Duel {
  * Lá bỏ biến mất (không vào mộ, không tính mana), chạy hiệu ứng bỏ lá như Sinh mệnh mới.
  */
 export function answerTrim(state: Duel, picks: string[] | null): Duel {
+  return withMoves(state, answerTrimNow(state, picks), state.trimAsk?.[0] ? { actor: state.trimAsk[0].side, cardId: null } : null);
+}
+
+function answerTrimNow(state: Duel, picks: string[] | null): Duel {
   const ask = state.trimAsk?.[0];
   if (!ask) return state;
   const rest = (state.trimAsk ?? []).slice(1);
@@ -9573,7 +9789,7 @@ export function releaseFast(state: Duel): Duel {
   if (!fast) return state;
   const open: Duel = { ...state, fast: null };
   if (state.winner !== null) return open;
-  if (fast.kind === "imp") return releaseImp(open, fast);
+  if (fast.kind === "imp") return withMoves(open, releaseImp(open, fast));
   const call = fast.call ?? {};
   const was = fastGo;
   fastGo = true;
@@ -11256,6 +11472,10 @@ function offerPrey(state: Duel): { state: Duel; line: string } {
 }
 
 export function answerPrey(state: Duel, yes: boolean): Duel {
+  return withMoves(state, answerPreyNow(state, yes));
+}
+
+function answerPreyNow(state: Duel, yes: boolean): Duel {
   const prey = state.prey;
   if (!state.preyAsk || !prey || prey.side !== state.turn) return state;
   const closed = { ...state, prey: null, preyAsk: false };
@@ -14707,6 +14927,10 @@ export function summonIntoHat(state: Duel, reserveIndex: number): Duel {
 }
 
 export function confirmSwap(state: Duel, firstToken: string, secondToken: string): Duel {
+  return withMoves(state, confirmSwapNow(state, firstToken, secondToken));
+}
+
+function confirmSwapNow(state: Duel, firstToken: string, secondToken: string): Duel {
   if (!state.swap) return state;
   if (firstToken === secondToken) return note(state, "Chọn hai quái khác nhau.");
   if (!state.swap.locked || firstToken !== state.swap.locked) return note(state, "Hoán đổi chỉ đổi quái đang bị nhắm.");
@@ -15473,6 +15697,10 @@ function askClock(state: Duel, side: Side): Duel {
 
 /** Chủ đồng hồ chọn dạng: hung bạo hoặc mỏng manh. Xong thì việc vừa làm (triệu hồi…) nhường quyền như thường. */
 export function chooseClock(state: Duel, form: string): Duel {
+  return withMoves(state, chooseClockNow(state, form));
+}
+
+function chooseClockNow(state: Duel, form: string): Duel {
   const ask = state.clockAsk;
   if (!ask || !clockForm(form)) return state;
   const you = state.players[ask.side];
@@ -15519,6 +15747,10 @@ function clockTick(state: Duel): { state: Duel; line: string } {
 }
 
 export function evolveBird(state: Duel, formId: string): Duel {
+  return withMoves(state, evolveBirdNow(state, formId));
+}
+
+function evolveBirdNow(state: Duel, formId: string): Duel {
   const ask = state.birdAsk;
   if (!ask) return state;
   if (formId !== QUEEN && formId !== PRINCESS) return state;
@@ -15721,6 +15953,10 @@ function settleBird(state: Duel): Duel {
 
 /** Trả lời Giảo hoạt: `key` là kỹ năng chọn; null hoặc không hợp lệ (hết 20 giây) thì lấy ngẫu nhiên trong 2 kỹ năng mời. */
 export function answerWile(state: Duel, key: string | null): Duel {
+  return withMoves(state, answerWileNow(state, key), askSource(state, state.wileAsk?.[0]));
+}
+
+function answerWileNow(state: Duel, key: string | null): Duel {
   const ask = state.wileAsk?.[0];
   if (!ask) return state;
   const rest = (state.wileAsk ?? []).slice(1);
@@ -16971,6 +17207,10 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
 }
 
 export function answerLegs(state: Duel, count: number): Duel {
+  return withMoves(state, answerLegsNow(state, count));
+}
+
+function answerLegsNow(state: Duel, count: number): Duel {
   return payYield(growLegs(state, count));
 }
 
@@ -17055,6 +17295,10 @@ function swordSide(state: Duel, uid: string): Side {
 }
 
 export function swordFollow(state: Duel, targetUid: string | null, committed = false): Duel {
+  return withMoves(state, swordFollowNow(state, targetUid, committed));
+}
+
+function swordFollowNow(state: Duel, targetUid: string | null, committed = false): Duel {
   if (state.fast) return state;
   if (!(committed)) return swordFollowCore(state, targetUid, committed);
   return hopGuard(state, (armed) => swordFollowCore(armed, targetUid, committed), { restore: true });
@@ -17089,6 +17333,10 @@ function swordFollowCore(state: Duel, targetUid: string | null, committed = fals
 }
 
 export function swordLast(state: Duel, targetUid: string | null, committed = false): Duel {
+  return withMoves(state, swordLastNow(state, targetUid, committed));
+}
+
+function swordLastNow(state: Duel, targetUid: string | null, committed = false): Duel {
   if (state.fast) return state;
   if (!(committed)) return swordLastCore(state, targetUid, committed);
   return hopGuard(state, (armed) => swordLastCore(armed, targetUid, committed), { restore: true });
@@ -17316,6 +17564,10 @@ function chooseRecall(reserve: PileMon[], caps: number[], mana: number) {
 }
 
 export function confirmRecall(state: Duel, indexes: number[], rows: Array<"front" | "back" | null | undefined> = []): Duel {
+  return withMoves(state, confirmRecallNow(state, indexes, rows));
+}
+
+function confirmRecallNow(state: Duel, indexes: number[], rows: Array<"front" | "back" | null | undefined> = []): Duel {
   const ask = state.recall;
   if (!ask) return state;
   const side = ask.side;
@@ -21042,6 +21294,10 @@ function openHaunt(state: Duel, side: Side, uid: string): { state: Duel; line: s
 
 /** Trả lời Quỷ ám: `uid` là quái địch chọn; null hoặc không hợp lệ (hết giờ) thì chọn ngẫu nhiên trong số còn hợp lệ. */
 export function answerHaunt(state: Duel, uid: string | null): Duel {
+  return withMoves(state, answerHauntNow(state, uid));
+}
+
+function answerHauntNow(state: Duel, uid: string | null): Duel {
   const ask = state.hauntAsk?.[0];
   if (!ask) return state;
   const rest = (state.hauntAsk ?? []).slice(1);
@@ -21370,6 +21626,10 @@ function castFog(state: Duel, side: Side, mon: FieldMon, targetUid: string | nul
  * xáo bộ. Không phải triệu hồi: không chạy "Khi triệu hồi", không tính lượt triệu hồi. Xong thì nhường lượt như skill thường.
  */
 export function answerFog(state: Duel, pick: number | null): Duel {
+  return withMoves(state, answerFogNow(state, pick), askSource(state, state.fogAsk, FOG_KING));
+}
+
+function answerFogNow(state: Duel, pick: number | null): Duel {
   const ask = state.fogAsk;
   if (!ask) return state;
   let next: Duel = { ...state, fogAsk: null };
@@ -22118,6 +22378,10 @@ function magnetPushPay(state: Duel, side: Side, fromField: boolean, from: string
  * ô trống đầu tiên hàng kia).
  */
 export function answerMagnet(state: Duel, pick: string | null, row: "front" | "back" | null = null): Duel {
+  return withMoves(state, answerMagnetNow(state, pick, row), askSource(state, state.magnetAsk?.[0], state.magnetAsk?.[0]?.from));
+}
+
+function answerMagnetNow(state: Duel, pick: string | null, row: "front" | "back" | null = null): Duel {
   const ask = magnetPicking(state);
   if (!ask) return state;
   const rest = (state.magnetAsk ?? []).slice(1);
@@ -22280,6 +22544,10 @@ export function magnetFieldReady(state: Duel, side: Side): boolean {
 
 /** Hút của Từ trường (chủ game 14/12): 1 mana, mỗi lượt chung 1 lần, 1 chiến binh nam châm trong mộ lên tay. Không nhường lượt. */
 export function useMagnetField(state: Duel, side: Side, graveIndex: number | null = null): Duel {
+  return withMoves(state, useMagnetFieldNow(state, side, graveIndex), { actor: side, cardId: "tu-truong" });
+}
+
+function useMagnetFieldNow(state: Duel, side: Side, graveIndex: number | null = null): Duel {
   if (state.fast) return state;
   if (!magnetFieldReady(state, side)) return note(state, `${MAGNET_FIELD_NAME} chưa dùng được.`);
   const picks = magnetFieldPicks(state, side);
@@ -24568,6 +24836,10 @@ function dropDragonCards(player: Player, all = false): Player {
 
 /** Trả lời Biến hoá: `cardId` là lá chọn; null hoặc không hợp lệ (hết giờ) thì lấy ngẫu nhiên. Lá mới thay lá cũ. */
 export function answerDragon(state: Duel, cardId: string | null): Duel {
+  return withMoves(state, answerDragonNow(state, cardId), askSource(state, state.dragonAsk?.[0], DRAGON));
+}
+
+function answerDragonNow(state: Duel, cardId: string | null): Duel {
   const ask = state.dragonAsk?.[0];
   if (!ask) return state;
   const rest = (state.dragonAsk ?? []).slice(1);
@@ -24953,6 +25225,10 @@ function dispatchCost(): number {
 }
 
 export function dispatchKnight(state: Duel, uid: string): Duel {
+  return withMoves(state, dispatchKnightNow(state, uid), askSource(state, { side: state.turn, uid }));
+}
+
+function dispatchKnightNow(state: Duel, uid: string): Duel {
   if (state.fast) return state;
   if (!canDispatch(state, uid) || !state.hold) return state;
   const side = state.hold.priority;
@@ -24996,6 +25272,10 @@ export function canAceDispatch(state: Duel, uid: string): boolean {
 
 /** Trả mana rồi mở bảng đổi chỗ: chính hiệp sĩ đã khoá sẵn, chọn 1 đồng minh trên sân (`confirmSwap(state, "f:<hiệp sĩ>", "f:<đồng minh>")`). */
 export function aceDispatch(state: Duel, uid: string): Duel {
+  return withMoves(state, aceDispatchNow(state, uid), askSource(state, { side: state.turn, uid }));
+}
+
+function aceDispatchNow(state: Duel, uid: string): Duel {
   if (state.fast) return state;
   if (!canAceDispatch(state, uid) || !state.hold) return state;
   const side = state.hold.priority;
@@ -25260,6 +25540,10 @@ const RESCUE_DRAGON_MANA = 1;
 
 /** Trả lời Cứu bồ: `cardId` là quái chọn; null hoặc không hợp lệ (hết giờ) thì lấy ngẫu nhiên. Lấy lên tay rồi xáo bài. */
 export function answerRescue(state: Duel, cardId: string | null): Duel {
+  return withMoves(state, answerRescueNow(state, cardId), askSource(state, state.rescueAsk?.[0], ROBOT));
+}
+
+function answerRescueNow(state: Duel, cardId: string | null): Duel {
   const ask = state.rescueAsk?.[0];
   if (!ask) return state;
   const rest = (state.rescueAsk ?? []).slice(1);
@@ -25382,6 +25666,10 @@ export function borrowPreviewHp(state: Duel, side: Side, borrowed: number, token
 }
 
 export function answerBorrow(state: Duel, cardId: string | null, feedTokens: readonly string[] = []): Duel {
+  return withMoves(state, answerBorrowNow(state, cardId, feedTokens), askSource(state, state.borrowAsk, BORROW_CARD));
+}
+
+function answerBorrowNow(state: Duel, cardId: string | null, feedTokens: readonly string[] = []): Duel {
   const ask = state.borrowAsk;
   if (!ask) return state;
   const cleared: Duel = { ...state, borrowAsk: null };
@@ -25663,6 +25951,10 @@ function castTrade(state: Duel, side: Side, handIndex: number, replay: boolean):
 
 /** Một bên chọn lá trên tay bên kia; `pick` null hoặc không hợp lệ (hết giờ) thì chọn ngẫu nhiên. Đủ hai bên thì đổi. */
 export function answerTrade(state: Duel, chooser: Side, pick: string | null): Duel {
+  return withMoves(state, answerTradeNow(state, chooser, pick));
+}
+
+function answerTradeNow(state: Duel, chooser: Side, pick: string | null): Duel {
   const ask = state.tradeAsk;
   if (!ask || ask.picks[chooser] != null) return state;
   const other = (1 - chooser) as Side;
@@ -25780,6 +26072,10 @@ function castHex(state: Duel, side: Side, handIndex: number, replay: boolean): D
 
 /** Trả lời Hắc thuật ma trận: `cardId` là phép chọn; null hoặc không hợp lệ (hết giờ) thì lấy ngẫu nhiên. */
 export function answerHex(state: Duel, cardId: string | null): Duel {
+  return withMoves(state, answerHexNow(state, cardId));
+}
+
+function answerHexNow(state: Duel, cardId: string | null): Duel {
   const ask = state.hexAsk;
   if (!ask) return state;
   let next: Duel = { ...state, hexAsk: null };
@@ -26461,6 +26757,10 @@ function aiLinkPick(picks: string[]): string | null {
 
 /** Trả lời Liên kết sức mạnh: `cardId` là loại lá chọn; null hoặc không hợp lệ (hết giờ) thì lấy ngẫu nhiên. Không nhường lượt. */
 export function answerLink(state: Duel, cardId: string | null): Duel {
+  return withMoves(state, answerLinkNow(state, cardId));
+}
+
+function answerLinkNow(state: Duel, cardId: string | null): Duel {
   const ask = state.linkAsk;
   if (!ask) return state;
   let next: Duel = { ...state, linkAsk: null };
@@ -27959,6 +28259,10 @@ export function fuseGateReady(state: Duel, side: Side): boolean {
  * `OUT_COMBAT_YIELDS` như phép ngoài giao tranh.
  */
 export function openFuseGate(state: Duel, side: Side, pick: string, cardId: string | null = null): Duel {
+  return withMoves(state, openFuseGateNow(state, side, pick, cardId), { actor: side, cardId: FUSE_GATE_CARD });
+}
+
+function openFuseGateNow(state: Duel, side: Side, pick: string, cardId: string | null = null): Duel {
   const locked = talkLock(state);
   if (locked) return locked;
   const bar = fuseGateBar(state, side);
@@ -28049,6 +28353,10 @@ function mageFill(state: Duel, side: Side, forge = false): Duel {
 
 /** Trả lời bảng Hắc pháp sư: `cardId` là lá chọn; null hoặc không hợp lệ (hết giờ) thì lấy ngẫu nhiên trong 3 lá. */
 export function answerMage(state: Duel, cardId: string | null): Duel {
+  return withMoves(state, answerMageNow(state, cardId), askSource(state, state.mageAsk, DARK_MAGE));
+}
+
+function answerMageNow(state: Duel, cardId: string | null): Duel {
   const ask = state.mageAsk;
   if (!ask) return state;
   const pick = cardId && ask.picks.includes(cardId) ? cardId : ask.picks[rollInt(ask.picks.length)];
@@ -28360,6 +28668,10 @@ export function startNightTutor(state: Duel, uid: string): Duel {
 
 /** Trả lời Hắc thuật sư tập sự: `cardId` là lá chọn; null hoặc không hợp lệ (hết giờ) thì lấy ngẫu nhiên. Không nhường lượt. */
 export function answerNightTutor(state: Duel, cardId: string | null): Duel {
+  return withMoves(state, answerNightTutorNow(state, cardId), askSource(state, state.tutorAsk, NIGHT_WITCH));
+}
+
+function answerNightTutorNow(state: Duel, cardId: string | null): Duel {
   const ask = state.tutorAsk;
   if (!ask) return state;
   const cleared: Duel = { ...state, tutorAsk: null };

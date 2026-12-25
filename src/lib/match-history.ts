@@ -49,6 +49,25 @@ export type HitNote = {
   delayed: boolean;
 };
 
+/** Chỗ của một lá: `wall` = án ngữ ở ô thành, `gone` = biến mất hẳn (token, bản sao…), `new` = vừa được tạo ra. */
+export type CardZone = "hand" | "deck" | "field" | "grave" | "wall" | "gone" | "new";
+
+/** Một lá đổi chỗ trong một việc (25/12), cho Lịch sử vẽ bằng hình lá. Chỉ để hiển thị, luật không đọc. */
+export type CardMove = {
+  /** Bên giữ lá lúc rời chỗ (lá mới tạo: bên nhận). */
+  side: 0 | 1;
+  id: string;
+  uid?: string;
+  from: CardZone;
+  to: CardZone;
+  /** Lá sang bên kia (đổi chủ, trao đổi). */
+  toSide?: 0 | 1;
+  /** Lá úp với đối thủ của `side`: Lịch sử của họ chỉ thấy lưng lá. */
+  veil?: true;
+  /** Bị hạ rồi mới về bộ bài (Cổng dung hợp). */
+  dead?: true;
+};
+
 export type MatchEvent = {
   n: number;
   id: string;
@@ -75,6 +94,8 @@ export type MatchEvent = {
   offer?: string[];
   /** Nước của máy (18/12): tay bài, kho và sân của máy ngay trước nước đó. Chỉ lưu trong lịch sử, không hiện khi chơi. */
   seen?: MachineLook;
+  /** Mọi lá đổi chỗ trong việc này (25/12). Dòng `result` có `moves` mà `hit` null = kết quả của một câu trả lời (chọn lá, trao đổi…). */
+  moves?: CardMove[];
   /** Dòng thông báo trận sinh ra trong việc này (20/12): lịch sử trong cài đặt hiện cả hiệu ứng không có hình (xé lá, hút, đẩy...). Tối đa 6 dòng, đã có số thứ tự đầu dòng. */
   texts?: string[];
 };

@@ -99,11 +99,11 @@ test("Sổ đọc lựa chọn Cứu bồ qua lưu/đọc lại; hết giờ kh�
   assert.equal(book.bi[`summon:${R}`]?.[`skill:${R}:1`], 1);
 });
 
-test("Nhật ký trận không hiện dòng Cứu bồ mới", () => {
+test("Nhật ký trận: Cứu bồ chỉ hiện lá lấy lên tay (chủ game 25/12), đối thủ chỉ thấy lưng lá", () => {
   const s = D.answerRescue(rescueBoard(0, [R, A]), R);
-  const rounds = LOG.buildLog(s, 0);
-  const lines = rounds.flatMap((r) => r.blocks.flatMap((b) => b.lines));
-  assert.equal(lines.length, 0);
+  const seenBy = (viewer) => LOG.buildLog(s, viewer).flatMap((r) => r.blocks.flatMap((b) => b.lines)).flatMap((line) => line.moves.map((move) => [line.act, move.from, move.to, move.card.id]));
+  assert.deepEqual(seenBy(0), [["effect", "deck", "hand", R]]);
+  assert.deepEqual(seenBy(1), [["effect", "deck", "hand", null]]);
 });
 
 test("Máy Cứu bồ: không sổ thì lấy lá mạnh nhất; người chơi hay chọn Robot mini thì máy bắt chước", () => {
