@@ -8735,7 +8735,7 @@ function strikeSlayer(attacker: FieldMon, defender: FieldMon, alliesA?: Array<Fi
   return { ...hit, attacker: sheathe(hit.attacker, atkA), defender: sheathe(hit.defender, atkD) };
 }
 
-function strikePair(attacker0: FieldMon, defender: FieldMon, alliesA?: Array<FieldMon | null>, alliesB?: Array<FieldMon | null>, rosterA?: string[], rosterB?: string[], rockA = 0, rockB = 0): { attacker: FieldMon; defender: FieldMon; dodged: boolean; dodgedA: boolean; dodgedD: boolean; bite: number; surplus: number } {
+function strikePair(attacker0: FieldMon, defender: FieldMon, alliesA?: Array<FieldMon | null>, alliesB?: Array<FieldMon | null>, rosterA?: string[], rosterB?: string[], rockA = 0, rockB = 0): { attacker: FieldMon; defender: FieldMon; dodged: boolean; dodgedA: boolean; dodgedD: boolean; bite: number; surplus: number; answered: boolean } {
   // Hỗn thú: Chimera tấn công thì dồn phòng ngự thành công cho đòn này.
   const attacker = armBeast(attacker0, alliesA);
   const hit = strikeSlayer(attacker, defender, alliesA, alliesB, rosterA, rosterB, rockA, rockB) ?? strikePairCore(attacker, defender, alliesA, alliesB, rosterA, rosterB, rockA, rockB);
@@ -8759,7 +8759,7 @@ function strikePair(attacker0: FieldMon, defender: FieldMon, alliesA?: Array<Fie
   // Kiếm tiên: kẻ ra đòn hồi theo sát thương gây ra; quái bị đánh mà đánh trả cũng là ra đòn.
   a = swordStrike(a, hit.bite + hit.surplus);
   if (hit.answered) d = swordStrike(d, hit.back);
-  return { attacker: a, defender: d, dodged: hit.dodged, dodgedA: hit.dodgedA, dodgedD: hit.dodgedD, bite: hit.bite, surplus: hit.surplus };
+  return { attacker: a, defender: d, dodged: hit.dodged, dodgedA: hit.dodgedA, dodgedD: hit.dodgedD, bite: hit.bite, surplus: hit.surplus, answered: hit.answered };
 }
 
 function frostOf(mon: FieldMon): FieldMon {
@@ -9664,7 +9664,8 @@ function counterBlow(state: Duel, side: Side, fromSide: Side, uid: string, fromU
   const pierce = bladePierce(mon) && frozen.hp <= 0 && blow.surplus > 0 ? blow.surplus : 0;
   const pierceLine = pierce ? ` Xuyên chặn gây ${pierce} sát thương lên người chơi.` : "";
   const hit = (fistGuard(mon) ? dimFist : shedStriker)(note(patch(mine, fromSide, dropDead({ ...foe, hp: foe.hp - pierce, field: field as Player["field"] })), dodged ? `${cardOf(mon).name} trả đòn, ${cardOf(attacker).name} né đòn.` : `${cardOf(mon).name} trả đòn, gây ${lost} ${darkCounter ? "sát thương phép" : "sát thương"} lên ${cardOf(attacker).name}.${acePart ? ` ${aceLine(mon, acePart)}.` : ""}${frostLine}${pierceLine}`, darkCounter && !dodged ? "spell" : "hit"), mon.uid);
-  return checkWinner(hornAt(hit, mon.uid));
+  // Đập phá: Trả đòn là ra đòn (chủ game 25/12).
+  return checkWinner(hornAt(growSmash(hit, mon.uid, smashPlain(mon)), mon.uid));
 }
 
 function beginHold(state: Duel, pending: Exclude<Pending, null>, line: string): Duel {
@@ -11550,7 +11551,7 @@ function resolveMeleeCore(state: Duel, attackerUid: string, defenderUid: string)
   const swung = tideSwing(finishParley(mysticSecond(growSmash(
     growSmash(becomePerfect(released, side, attacker.uid), attacker.uid, smashPlain(attacker)),
     defender.uid,
-    smashPlain(defender) && !attacker.horn && !attacker.gaze && !attacker.bolt,
+    smashPlain(defender) && hit.answered, // Đập phá chỉ tính khi nó ra đòn (chủ game 25/12): bị đánh mà không đánh trả thì không cộng.
   ), attacker.uid, defender.uid)), foe, attacker.uid);
   const origin = state.pending?.kind === "melee" ? state.pending.defender : defender.uid;
   const hunted = markPrey(swung, side, attacker, origin, origin === defender.uid && !hit.dodged, riderAttacker.hp <= 0);
@@ -12146,7 +12147,7 @@ function resolveFaceRaw(state: Duel, blockerUid: string | null, withSkill = fals
     const swung = tideSwing(finishParley(mysticSecond(growSmash(
       growSmash(becomePerfect(blocked, side, attacker.uid), attacker.uid, smashPlain(attacker)),
       blocker.uid,
-      smashPlain(blocker) && !attacker.horn && !attacker.gaze && !attacker.bolt,
+      smashPlain(blocker) && hit.answered, // Đập phá chỉ tính khi nó ra đòn (chủ game 25/12): bị đánh mà không đánh trả thì không cộng.
     ), attacker.uid, blocker.uid)), foe, attacker.uid);
     const hunted = markPrey(swung, side, attacker, "face", false, worn.attacker.hp <= 0);
     const done = blocker.cardId === MYSTIC ? mysticRiposte(hunted, blocker.uid, attacker.uid) : hunted;

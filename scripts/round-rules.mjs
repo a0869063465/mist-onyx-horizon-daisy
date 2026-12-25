@@ -193,6 +193,18 @@ test("hàng trước đánh hàng trước: bên bị đánh còn sống đượ
   assert.equal(hit.turn, 1, "trả đòn xong quyền ở bên vừa trả");
 });
 
+test("Đập phá (25/12): chỉ cộng công khi chính nó ra đòn, bị đánh mà không đánh trả thì không", () => {
+  const big = { atk: 3, def: 0, hp: 30, maxHp: 30 };
+  let s = board({ 0: ["khong-lo-mot-mat", { ...big }] }, { 0: ["khong-lo-mot-mat", { ...big }], 3: ["khong-lo-mot-mat", { ...big }] });
+  s = { ...s, players: s.players.map((p) => ({ ...p, orb: 3 })) };
+  const open = D.passResponse(D.attackMonster(s, uid(s, 0, 0), uid(s, 1, 0)));
+  assert.equal(at(open, 0, 0).atk, 4, "kẻ ra đòn được cộng");
+  assert.equal(at(open, 1, 0).atk, 3, "chưa đánh trả thì chưa cộng");
+  assert.equal(at(D.pickCounter(open, "phys"), 1, 0).atk, 4, "Trả đòn là ra đòn");
+  const back = D.passResponse(D.attackMonster(s, uid(s, 0, 0), uid(s, 1, 3)));
+  assert.equal(at(back, 1, 3).atk, 3, "hàng sau không đánh trả");
+});
+
 test("hàng trước giết chết thì không có Trả đòn", () => {
   let s = board({ 0: ["khong-lo-mot-mat", { atk: 9, def: 0, hp: 10 }] }, { 0: ["khong-lo-mot-mat", { atk: 4, def: 0, hp: 2 }] });
   const done = D.passResponse(D.attackMonster(s, uid(s, 0, 0), uid(s, 1, 0)));
