@@ -10,8 +10,9 @@
 import * as D from "@/lib/duel";
 import type { Duel, FieldMon, Side } from "@/lib/duel";
 import { apply, changed, gnawMove, type Move as Act } from "./nuoc-di.ts";
-import { monsterCard, spellCard, spellSrc, isStill, MONSTERS, SPELLS, type MonsterCard } from "@/lib/catalog";
+import { monsterCard, spellCard, spellSrc, MONSTERS, SPELLS, type MonsterCard } from "@/lib/catalog";
 import { stepChain, type ChainOrb, type FlowEnd, type FlowLink, type FlowTone } from "@/lib/reaction-chain";
+import { blockGlow } from "@/lib/glow";
 import { reachOf } from "@/lib/preview";
 import { skillBrief, spellBrief } from "@/lib/icon-briefs";
 import { bookSkill, skillsOf } from "@/lib/skill-book";
@@ -952,7 +953,6 @@ function layout(duel: Duel, keep: Keep) {
 }
 
 // ----- Nút trên quái và chỗ thả để chặn -----
-const wallSpent = (mon: FieldMon) => D.wallGuard(mon) && (mon.wallCovers ?? 0) >= D.WALL_COVERS;
 const tired = (mon: FieldMon) => (mon.dim || Boolean(mon.used)) && !D.knackOpen(mon);
 function faceShotAt(duel: Duel, side: Side): boolean {
   const pending = duel.pending;
@@ -988,11 +988,9 @@ function answerState(duel: Duel) {
   const coverBack = Boolean(aimed && you.field.some((unit) => unit?.uid === aimed && unit.row === "back" && !unit.noCover));
   const blockOpen = responding && duel.turn !== viewer && !D.slowWaiting(duel) && !D.sureWaiting(duel) && !duel.hold?.breeze;
   const faceShot = responding && faceShotAt(duel, viewer);
-  const canIntercept = responding && blockOpen && (pending?.kind === "face" || coverBack || faceShot);
   const flyAim = responding && blockOpen && aimed && you.field.some((unit) => unit?.uid === aimed) ? aimed : null;
   const flyFit = (mon: FieldMon) => Boolean(flyAim && mon.cardId === D.PLATE_BEAST && !D.disarmed(mon) && mon.uid !== flyAim);
-  const blockFit = (mon: FieldMon) =>
-    ((canIntercept && mon.row !== "back") || flyFit(mon)) && !isStill(mon.cardId) && !mon.noBlock && !tired(mon) && !wallSpent(mon) && mon.stun <= 0 && !(mon.path ?? 0) && !(mon.chain ?? 0) && mon.cardId !== "chan-ken" && mon.abroad === undefined && !D.cannotAct(mon) && !mon.blockLock && !D.hexLocked(mon);
+  const blockFit = (mon: FieldMon) => responding && blockGlow(duel, viewer as Side, mon.uid);
 
   const blockers: Record<string, { fit: boolean; fly: boolean; acts: Act[]; gnaw: boolean; refuse: string; guard: Act | null; back: boolean }> = {};
   const units: Record<string, { rows: Row[]; riposte: boolean; free: boolean; alert: boolean }> = {};

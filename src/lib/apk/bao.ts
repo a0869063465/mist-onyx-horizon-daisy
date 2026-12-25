@@ -4,6 +4,7 @@
  */
 import type { Duel } from "@/lib/duel";
 import { queueFates, type Forecast } from "@/lib/preview";
+import { tach } from "./nuoc-di.ts";
 
 const bare = (f: Forecast) => (f.hidden ? { key: f.key, kind: f.kind, side: f.side, sure: false, hidden: true, statuses: [], cleared: [] } : f);
 
@@ -12,7 +13,7 @@ export function bao(s: Duel): Record<string, unknown> | null {
   const open = s.fast ? s.fast.by === 0 : (s.step === "respond" && s.hold) || (s.reel && s.reel.phase === "wait") || (s.wheel && s.wheel.sector === null) || s.counterAsk;
   if (!open) return null;
   try {
-    const now = [...queueFates(s, 0).now].map(([key, item]) => [key, bare(item)] as const);
+    const now = [...queueFates(tach(s), 0).now].map(([key, item]) => [key, bare(item)] as const);
     return now.length ? Object.fromEntries(now) : null;
   } catch {
     return null;

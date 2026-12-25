@@ -173,7 +173,23 @@ function answers(state: Duel): Move[] {
 /** Ai là bên chủ con quái `uid`. */
 export const ownerOf = (s: Duel, uid: string) => (s.players[0].field.some((mon) => mon?.uid === uid) ? 0 : 1);
 
-export function apply(state: Duel, move: Move): Duel {
+/**
+ * Chạy luật trên bản tách riêng khi có Kỵ sĩ cưỡi rồng trên sân: lửa địa ngục của `resolveMeleeCore` (duel.ts) gán thẳng máu mới
+ * lên mảng `field` của trận đưa vào, nên chỉ xem thử cũng làm mất máu thật. duel.ts sửa rồi thì bỏ hàm này. Luật từ chối
+ * (trả lại đúng trận đưa vào) thì trả lại `s`.
+ */
+export function rieng(s: Duel, run: (s: Duel) => Duel): Duel {
+  const copy = tach(s);
+  const next = run(copy);
+  return next === copy ? s : next;
+}
+export function tach(s: Duel): Duel {
+  if (!s.players.some((player) => player.field.some((mon) => mon?.cardId === "ky-si-cuoi-rong"))) return s;
+  return { ...s, players: s.players.map((player) => ({ ...player, field: [...player.field] })) as Duel["players"] };
+}
+
+export const apply = (state: Duel, move: Move): Duel => rieng(state, (copy) => lam(copy, move));
+function lam(state: Duel, move: Move): Duel {
   switch (move[0]) {
     case "ok":
       if (state.fast) return D.releaseFast(state);

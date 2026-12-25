@@ -4,11 +4,11 @@
  * Bảng hỏi, hàng chờ và các lệnh tra-loi / thu / mo / lam theo `hangcho/HOP-DONG.md` của repo đó.
  */
 import * as D from "@/lib/duel";
-import { brainStep } from "@/lib/brain";
+import { brainChoose, runAct } from "@/lib/brain";
 import { copyCap, deckLegal, DEFAULT_DECK, monsterCard, spellCard } from "@/lib/catalog";
 import { pickMachine, withMachine } from "@/lib/machines";
 import type { OpeningDecks } from "@/lib/match-history";
-import { apply, changed, legalMoves, opensBoard, ownerOf, wellFormed, type Duel, type Move } from "./nuoc-di.ts";
+import { apply, changed, legalMoves, opensBoard, ownerOf, rieng, tach, wellFormed, type Duel, type Move } from "./nuoc-di.ts";
 import { ME } from "./khung.ts";
 import { forced, isMine, peekBoard } from "./bang.ts";
 import { chuoi, newKeep, remember, type Keep } from "./chuoi.ts";
@@ -93,8 +93,15 @@ function askSide(s: Duel): number | null {
   );
 }
 
+/** `brainStep` của web, tách bản để nghĩ khỏi bản để đi: máy thử nhiều nước trên cùng một trận (xem `rieng`). */
+function brainStep(s: Duel, budgetMs: number): Duel {
+  const act = brainChoose(tach(s), budgetMs);
+  return act ? rieng(s, (copy) => runAct(copy, act)) : s;
+}
+
 /** Một việc tự chạy; trả lại đúng `s` khi đang chờ người chơi. Theo các effect Vs Máy của play.tsx. */
-function auto(match: Match, s: Duel): Duel {
+const auto = (match: Match, s: Duel): Duel => rieng(s, (copy) => tuChay(match, copy));
+function tuChay(match: Match, s: Duel): Duel {
   if (s.winner !== null) return s;
   // Đang xếp dở thì máy chưa thấy gì, chưa đi gì.
   if (xep(match)) return s;
@@ -218,7 +225,7 @@ function confirm(match: Match) {
   const s = match.state;
   match.queue = null;
   if (kind === "act") {
-    const sent = D.confirmStage(s);
+    const sent = rieng(s, D.confirmStage);
     if (mirrorWaits(sent)) match.queue = { kind: "mirror", base, icons, soTam };
     return run(match, sent);
   }
@@ -391,12 +398,24 @@ function play(match: Match, act: Move): Done | null {
   return settle(match, tra, "tiep" in tra ? { step: { chon: ["ok"], hang: {} } } : {});
 }
 
-export const VERBS = new Set(["nuoc", "tra-loi", "thu", "mo", "lam", "lich-su"]);
+export const VERBS = new Set(["nuoc", "tra-loi", "thu", "mo", "lam", "lich-su", "du-bao"]);
+
+/** Đòn đánh tay còn đang ngắm (dòng chảy đã lên, chưa OK): số dự báo như đã tuyên bố đòn đó (`foreFates` của play.tsx). Không đổi trận. */
+function ngam(match: Match, move: Move | undefined) {
+  const s = match.state;
+  if (!move || (move[0] !== "hit" && move[0] !== "face") || match.queue || s.step !== "main" || s.turn !== ME || s.hold) return null;
+  if (s.players[ME].field.find((mon) => mon?.uid === move[1])?.hornNew) return null;
+  return trial(() => {
+    const declared = apply(s, move);
+    return declared === s || declared.step !== "respond" || !declared.hold || declared.hold.stage ? null : bao(D.stageHold(declared));
+  });
+}
 
 /** Một lệnh POST lên trận đang có. Bước cũ (bấm hai lần, màn hình cũ) thì không chạy, gửi lại trận đang có. */
 function command(match: Match, verb: string, body: Record<string, unknown>): Done {
   // Chỉ đọc nên bước cũ cũng trả lời.
   if (verb === "lich-su") return { status: 200, body: { tran: match.id, buoc: match.buoc, ...lichSu(match.state) } };
+  if (verb === "du-bao") return body.buoc === match.buoc ? { status: 200, body: { tran: match.id, buoc: match.buoc, duBao: ngam(match, match.moves[Number(body.ma)]) } } : { status: 409, body: packet(match) };
   const stale = (status: number): Done => ({ status, body: packet(match) });
   if (body.buoc !== match.buoc) return stale(409);
   if (verb === "nuoc") {

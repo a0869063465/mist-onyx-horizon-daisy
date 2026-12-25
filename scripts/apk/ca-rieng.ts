@@ -2,6 +2,9 @@
 import assert from "node:assert/strict";
 import * as D from "../../src/lib/duel";
 import { freeze, handle, movesOf, newMatch, queueMoves, reply, thaw, type Match } from "../../src/lib/apk/tran";
+import * as G from "../../src/lib/glow";
+import * as C from "../../src/lib/catalog";
+import { blockMoves, handActions } from "../../src/lib/apk/tuy";
 import { board, FOES, scenes, TEAMS } from "./tung-la";
 
 function at(s: D.Duel): Match {
@@ -248,6 +251,55 @@ const CASES: Record<string, () => void> = {
     const held = copy.body.hoi?.the?.find((the: any) => the.khoa === "hand:0");
     assert.deepEqual([held?.la, held?.nhan], ["khong-lo-mot-mat", "Bản sao 1 máu (trên tay)"], JSON.stringify(copy.body).slice(0, 300));
     assert.equal(send(prism, "tra-loi", { hoi: copy.body.hoi.id, chon: ["hand:0"] }).status, 200);
+  },
+  "Kỵ sĩ cưỡi rồng: ngắm, dự báo, rút lại không làm mất máu; OK chỉ trừ lửa một lần"() {
+    const X = "khong-lo-mot-mat";
+    const match = at(board({ mine: [[0, "ky-si-cuoi-rong"]], foe: [[0, X, { hp: 5, maxHp: 5 }], [1, X, { hp: 5, maxHp: 5 }], [2, X, { hp: 5, maxHp: 5 }]], you: { hand: [], orb: 0 } }));
+    const hp = () => match.state.players[1].field.slice(0, 3).map((mon) => mon?.hp ?? 0);
+    const ma = match.moves.findIndex((one) => JSON.stringify(one) === '["hit","a0","f0"]');
+    const before = freeze(match);
+    for (let i = 0; i < 3; i += 1) assert.ok((send(match, "du-bao", { ma }) as any).body.duBao.f0, "ngắm chưa có dự báo");
+    assert.equal(freeze(match), before, "ngắm làm đổi trận");
+    move(match, ["hit", "a0", "f0"]);
+    reply(match);
+    assert.deepEqual(hp(), [5, 5, 5], "vừa hiện dự báo đã mất máu");
+    move(match, ["lui"]);
+    assert.deepEqual(hp(), [5, 5, 5], "rút lại không trả máu");
+    const done = move(match, ["hit", "a0", "f0"]);
+    const seen = (move(match, ["ok"]).body.dienBien as any[]).map((one) => one.duel.players[1].field.slice(1, 3).map((mon: any) => mon?.hp ?? 0).join());
+    assert.equal(done.status, 200);
+    assert.deepEqual(hp().slice(1), [3, 3], seen.join(" | "));
+    assert.ok(seen.every((row) => row === "5,5" || row === "3,3"), seen.join(" | "));
+  },
+  "Nút Chặn đúng như ô chớp vàng của web, mọi quái"() {
+    for (const { id } of [...C.MONSTERS, ...C.FORMS])
+      for (const [slot, target] of [[0, "face"], [0, "a4"], [3, "face"], [3, "a1"]] as const) {
+        let s = { ...board({ mine: [[slot, id], [slot ? 1 : 4, "khong-lo-mot-mat"]], foe: [[0, "khong-lo-mot-mat"]] }), turn: 1, round: 1 } as D.Duel;
+        const uid = `a${slot}`;
+        if (!s.players[0].field[slot]) continue;
+        s = target === "face" ? D.attackFace(s, "f0") : D.attackMonster(s, "f0", target);
+        for (let i = 0; i < 6 && (s.fast || s.hold?.stage); i += 1) s = s.fast ? D.releaseFast(s) : D.confirmStage(s);
+        if (s.step !== "respond") continue;
+        s = { ...s, hold: { ...s.hold!, priority: 0 } };
+        assert.equal(blockMoves(s, uid).length > 0, G.blockGlow(s, 0, uid), `${id} ${slot} ${target}`);
+        const fit = (reply(at(s)).hienTai as any).chuoi?.nut?.blockers?.[uid]?.fit;
+        if (fit !== undefined) assert.equal(fit, G.blockGlow(s, 0, uid), `${id} ${slot} ${target}: ô sáng`);
+      }
+  },
+  "Dung hợp: Cổng dung hợp rút lại đúng lá vừa dùng thì bảng vẫn đủ"() {
+    const X = "chien-binh-nam-cham-gramma";
+    const s = board({ mine: [[0, "ky-si-bong-toi"]], foe: FOES, hand: ["loi-nguyen-cua-rong"], me: { fuseGate: {}, monsterDeck: [{ id: "loi-nguyen-cua-rong", hp: 5, maxHp: 5 }, { id: X, hp: 5, maxHp: 5 }] } });
+    const ways = G.fuseWays(s, 0, 0).map((way) => way.result);
+    assert.ok(ways.length > 0, "thế thử không dung hợp được");
+    const real = Math.random;
+    try {
+      for (let i = 0; i < 40; i += 1) {
+        Math.random = () => ((i * 0.6180339887 + 0.137) % 1);
+        assert.ok(handActions(s, 0).some((act) => act.khoa === "fuse"), `lần ${i}: mất nút Dung hợp`);
+      }
+    } finally {
+      Math.random = real;
+    }
   },
   "Lịch sử: đọc được mọi lúc, không đổi trận, không lộ lá đối thủ rút"() {
     const match = at(board({ mine: TEAMS.thuong, foe: FOES }));

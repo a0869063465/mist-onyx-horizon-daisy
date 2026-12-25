@@ -336,7 +336,9 @@ function runAll(ids: string[]): Report {
             continue;
           }
           for (const [key, move] of have) if (!web.has(key) && !move.startsWith('["sangan"') && !(D.blockLockChoices(s, group.slice(4)).length && /^nut/.test(group))) bad("THỪA: nuocDi có, web không", move.replace(/[af]\d/g, (uid) => s.players.flatMap((p) => p.field).find((unit) => unit?.uid === uid)?.cardId ?? uid));
-          for (const [key, step] of web) if (!have.has(key) && !(group.startsWith("nut") && /> chon |\[fuse-field|\[(swap|tutor|reel)\]|"Khoá 1"/.test(step))) bad("THIẾU: web có, nuocDi không", step);
+          // Nút Chặn trong bảng của quái, gặp đòn lan thì ra cùng nước `cover` với mục `chan`.
+          const cover = group.startsWith("nut") ? results.get(`chan:${group.slice(4)}`) : undefined;
+          for (const [key, step] of web) if (!have.has(key) && !cover?.has(key) && !(group.startsWith("nut") && /> chon |\[fuse-field|\[(swap|tutor|reel)\]|"Khoá 1"/.test(step))) bad("THIẾU: web có, nuocDi không", step);
         }
       } catch (error) {
         bad("NÉM LỖI", String((error as Error).stack).split("\n").slice(0, 3).join(" "));

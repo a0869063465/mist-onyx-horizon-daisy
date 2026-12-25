@@ -41,7 +41,9 @@ const FIELD = () => Array.from({ length: D.FIELD_SLOTS }, (_, at) => at);
 // ---------------------------------------------------------------- Lá quái trên tay
 
 /** Có lá nào rời tay không. Không đếm số lá: Cổng dung hợp có thể rút ngay một lá quái bù vào. */
+/** Thêm `playTook` của web: Cổng dung hợp rút lại đúng lá vừa dùng thì tay trông như cũ, chỉ sân mới cho biết. */
 export const took = (s: Duel, next: Duel) => {
+  if (D.playTook(s, next, ME)) return true;
   const count = (duel: Duel, id: string) => you(duel).reserve.filter((held) => held.id === id).length;
   return you(s).reserve.some((held) => count(next, held.id) < count(s, held.id));
 };
@@ -262,7 +264,7 @@ function pactStart(s: Duel, index: number): Tra {
 
 type HandAct = { khoa: string; chu: string; go: () => Tra };
 /** `handActions` của play.tsx: nút nào luật cho mới có. */
-function handActions(s: Duel, index: number): HandAct[] {
+export function handActions(s: Duel, index: number): HandAct[] {
   const held = you(s).reserve[index];
   if (!held || !monsterCard(held.id) || !canPlay(s)) return [];
   const list: HandAct[] = [];
@@ -1168,24 +1170,8 @@ export function skillMoves(s: Duel, uid: string): Move[] {
 
 // Chặn ------------------------------------------------------------
 
-/** `blockFit` của play.tsx. Web còn sáng cả khi chính mình ra đòn rồi được phản ứng lại; luật luôn từ chối nên bỏ. */
-function blockFit(s: Duel, uid: string): boolean {
-  const mon = you(s).field.find((unit) => unit?.uid === uid);
-  if (!mon || !isMine(s) || s.step !== "respond" || s.turn === ME || s.hold?.priority !== ME) return false;
-  const pending = s.pending;
-  const open = !D.slowWaiting(s) && !D.sureWaiting(s) && !s.hold?.breeze;
-  const aimed = pending?.kind === "melee" ? pending.defender : pending?.kind === "beam" || pending?.kind === "gnaw-skill" ? pending.target : null;
-  const coverBack = Boolean(aimed && you(s).field.some((unit) => unit?.uid === aimed && unit.row === "back" && !unit.noCover));
-  const hits = pending?.kind === "beam" && !pending.target && !pending.back && !D.slowWaiting(s) ? D.spreadHits(s) : null;
-  const faceShot = Boolean(hits && hits.length === 1 && hits[0] === `face:${ME}`);
-  const canIntercept = open && (pending?.kind === "face" || coverBack || faceShot);
-  const flyFit = open && Boolean(aimed && you(s).field.some((unit) => unit?.uid === aimed)) && mon.cardId === D.PLATE_BEAST && !D.disarmed(mon) && mon.uid !== aimed;
-  return (
-    ((canIntercept && mon.row !== "back") || flyFit) &&
-    !K.isStill(mon.cardId) && !mon.noBlock && !P.tired(mon) && mon.stun <= 0 && !(mon.path ?? 0) && !(mon.chain ?? 0) &&
-    mon.cardId !== "chan-ken" && mon.abroad === undefined && !D.cannotAct(mon) && !mon.blockLock && !D.hexLocked(mon)
-  );
-}
+/** `blockFit` của play.tsx: hỏi thẳng luật (`blockGlow`), cùng điều kiện với ô chớp vàng. */
+const blockFit = (s: Duel, uid: string) => isMine(s) && G.blockGlow(s, ME, uid);
 
 function offerBlock(s: Duel, uid: string): Tra {
   const mon = you(s).field.find((unit) => unit?.uid === uid)!;
@@ -1213,7 +1199,7 @@ function offerBlock(s: Duel, uid: string): Tra {
 /** Nước chặn của quái mình: thường, kèm kỹ năng (chỉ Chiến sĩ gặm nhắm), hay từng nhánh của đòn lan. */
 export function blockMoves(s: Duel, uid: string): Move[] {
   const lanes = blockLanes(s, uid).map((hit): Move => ["cover", uid, hit]);
-  if (lanes.length || !blockFit(s, uid)) return lanes;
+  if (lanes.length || !isMine(s) || !G.blockWays(s, ME, uid).includes(null)) return lanes;
   const gnaw = monOn(s, uid)!.cardId === "chien-si-gam-nham" && you(s).orb >= D.skillManaCost("chien-si-gam-nham");
   return s.hold?.armed === uid ? [["block", uid, true]] : gnaw ? [["block", uid, false], ["block", uid, true]] : [["block", uid, false]];
 }
