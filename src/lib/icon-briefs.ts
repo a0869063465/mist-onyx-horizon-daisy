@@ -457,7 +457,7 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "trao-doi":
         return ["Cả hai bên lộ diện mọi lá trên tay", "Mỗi bên chọn lấy 1 lá trên tay đối phương", "Sau đó bạn rút 1 lá"]; // Claude đề xuất 14/12, chờ duyệt
       case "lien-ket-suc-manh":
-        return ["Chọn 1 đồng minh có nhóm liên kết trên sân", "Lấy 1 lá khác trong nhóm đó từ bộ bài lên tay"]; // Claude viết 17/12, chờ duyệt
+        return ["Chọn 1 đồng minh có nhóm liên kết trên sân hoặc trên tay", "Lấy 1 lá khác trong nhóm đó từ bộ bài lên tay"]; // Claude viết 17/12, sửa 24/12, chủ game duyệt 25/12
       case "kiem-phong-an-the-bai":
         return ["Xé 1 lá bài ngẫu nhiên trên tay đối thủ"]; // Claude viết 14/12, chủ game ĐÃ DUYỆT 14/12
       case "pha-giai-phep-thuat":
@@ -502,7 +502,7 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "bao-ho":
         return ["Ban khiên phép vĩnh viễn cho 1 đồng minh"];
       case "kinh-van-hoa":
-        return ["Tạo bản sao 1 đồng minh trên sân lên tay (với 1 máu hiện tại)", "Hoặc rút 1 lá Harpie Lady từ bộ bài"];
+        return ["Tạo trên tay bản sao 1 đồng minh trên sân hoặc trên tay (với 1 máu hiện tại)", "Hoặc rút 1 lá Harpie Lady từ bộ bài"];
       case "don-cuoi-cung":
         return ["Quái vừa bị hạ ra đòn cuối lên kẻ hạ nó", "Sát thương chuẩn, không né được"];
       case "huy-diet":

@@ -223,6 +223,8 @@ import {
   envPause,
   shownCounts,
   PRISM_DRAW,
+  HAND_PICK,
+  handPick as heldPick,
   prismPicks,
   prismBase,
   answerTrim,
@@ -2676,6 +2678,7 @@ function PlayPage() {
   /** Dực Thần Long Ra (chủ game 15/12): bảng chọn vật tế trước khi triệu hồi / hồi sinh / mượn xác. */
   const [raAsk, setRaAsk] = useState<{ mode: "summon"; index: number } | { mode: "revive"; index: number; from: Side } | { mode: "borrow" } | null>(null);
   const [prismAsk, setPrismAsk] = useState<{ index: number } | null>(null);
+  const [linkPick, setLinkPick] = useState<{ index: number } | null>(null);
   const [witherAsk, setWitherAsk] = useState<{ index: number } | null>(null);
   /** Ký khế ước ác ma (chủ game 08/12): bảng chọn 1 phép 1 mana từ bộ bài. */
   const [pactAsk, setPactAsk] = useState<{ index: number } | null>(null);
@@ -7248,6 +7251,11 @@ function PlayPage() {
       apply(castSpell(duel, index, picks[0]));
       return;
     }
+    // Có đồng minh trên tay chọn được: hiện bảng gồm cả sân lẫn tay (chủ game 24/12).
+    if (id === LINK_CARD && picks.some((pick) => pick.startsWith(HAND_PICK))) {
+      setLinkPick({ index });
+      return;
+    }
     const card = spellCard(id);
     // Chữ chủ game đọc cho từng lá; "và chuyển sang…" tách thành dòng riêng như bảng tóm tắt.
     const lines = id === DEAL_CARD ? ["Chọn 1 quái thú đồng minh để hy sinh.", "Và rút 2 lá bài."] : id === WAVE_CARD ? ["Chọn 1 Phù Thuỷ Áo Đen để kích hoạt.", "Và gây sát thương phép lên toàn bộ quái thú địch."] : id === LINK_CARD ? ["Chọn 1 quái thú đồng minh có nhóm liên kết.", "Và lấy 1 lá khác trong nhóm đó từ bộ bài lên tay."] : id === SOUL_CARD || id === HEART_CARD ? ["Chọn 1 quái thú đồng minh để hồi máu.", "Và chuyển sang trạng thái bất khả xâm phạm."] : isTome(id) ? ["Chọn 1 quái thú đồng minh để tăng sát thương phép cho kỹ năng gây sát thương kế tiếp."] : ["Chọn 1 quái thú đồng minh để hồi máu."];
@@ -10246,7 +10254,8 @@ function PlayPage() {
   function openSpellStage(index: number) {
     const id = you.hand[index];
     if (!duel || !id || !spellCard(id) || stage || spellStage || fuseShow || vowAsk) return;
-    if (queue && queueBlocked()) return;
+    // Đang giữ quyền đáp thì vẫn dùng thêm được phép khác sau phép siêu tốc đang chờ (chủ game 24/12).
+    if (queue && (queue.kind === "act" || duel.step !== "respond") && queueBlocked()) return;
     playPack("deal");
     playUi("confirm");
     setInspect(null);
@@ -11340,19 +11349,21 @@ function PlayPage() {
           title="Kính vạn hoa"
           sub="Chọn quái để sao chép, hoặc rút Harpie Lady"
           note={(pick) => {
+            const held = heldPick(duel.players[viewer], pick);
             const mon = pick === PRISM_DRAW ? null : duel.players[viewer].field.find((unit) => unit?.uid === pick) ?? null;
-            return pickNote((mon ? prismBase(mon) : "my-dieu-nhan") ?? "");
+            return pickNote((mon ? prismBase(mon) : held?.id ?? "my-dieu-nhan") ?? "");
           }}
           cards={prismPicks(duel, viewer).map((pick): PickCard => {
             const mon = pick === PRISM_DRAW ? null : duel.players[viewer].field.find((unit) => unit?.uid === pick) ?? null;
-            const base = mon ? prismBase(mon) : "my-dieu-nhan";
+            const held = heldPick(duel.players[viewer], pick);
+            const base = mon ? prismBase(mon) : held?.id ?? "my-dieu-nhan";
             const card = base ? monsterCard(base) : null;
             return {
               key: pick,
               face: (
                 <>
-                  {card ? <CardFace monster={card} hand live={pick === PRISM_DRAW || !base ? undefined : reserveLive({ id: base, hp: 1, fake: mon?.fake }, card)} /> : null}
-                  <span className="pk-tag">{tr(pick === PRISM_DRAW ? "Rút từ bộ bài" : "Bản sao 1 máu")}</span>
+                  {card ? <CardFace monster={card} hand live={pick === PRISM_DRAW || !base ? undefined : reserveLive({ id: base, hp: 1, fake: (mon ?? held)?.fake }, card)} /> : null}
+                  <span className="pk-tag">{tr(pick === PRISM_DRAW ? "Rút từ bộ bài" : held ? "Bản sao 1 máu (trên tay)" : "Bản sao 1 máu")}</span>
                 </>
               ),
             };
@@ -11362,6 +11373,36 @@ function PlayPage() {
           onConfirm={(key) => {
             const index = prismAsk.index;
             setPrismAsk(null);
+            apply(castSpell(duel, index, key));
+          }}
+        />
+      ) : null}
+      {linkPick && duel.players[viewer].hand[linkPick.index] === LINK_CARD && linkReady(duel, viewer) ? (
+        <PickPanel
+          key={`linkpick:${linkPick.index}`}
+          title="Liên kết sức mạnh"
+          sub="Chọn 1 đồng minh trên sân hoặc trên tay"
+          note={(pick) => pickNote(heldPick(duel.players[viewer], pick)?.id ?? duel.players[viewer].field.find((unit) => unit?.uid === pick)?.cardId ?? "")}
+          cards={linkAllies(duel, viewer).flatMap((pick): PickCard[] => {
+            const held = heldPick(duel.players[viewer], pick);
+            const mon = held ? null : duel.players[viewer].field.find((unit) => unit?.uid === pick) ?? null;
+            const card = monsterCard(held?.id ?? mon?.cardId ?? "");
+            if (!card) return [];
+            return [{
+              key: pick,
+              face: (
+                <>
+                  <CardFace monster={card} hand level={held?.saved?.level ?? mon?.level ?? 1} live={held ? reserveLive(held, card) : undefined} />
+                  <span className="pk-tag">{tr(held ? "Trên tay" : "Trên sân")}</span>
+                </>
+              ),
+            }];
+          })}
+          onCancel={() => setLinkPick(null)}
+          onTimeout={() => setLinkPick(null)}
+          onConfirm={(key) => {
+            const index = linkPick.index;
+            setLinkPick(null);
             apply(castSpell(duel, index, key));
           }}
         />
@@ -11665,12 +11706,13 @@ function PlayPage() {
         const ask = duel.linkAsk!;
         const me = duel.players[ask.side];
         const ally = me.field.find((unit) => unit?.uid === ask.uid) ?? null;
+        const held = heldPick(me, ask.uid);
         return (
           <PickPanel
             key={`link:${duel.seq}`}
             mine={ask.side === viewer}
             title="Liên kết sức mạnh"
-            sub={`Chọn 1 lá trong nhóm liên kết của ${ally ? fieldName(ally) : "quái đồng minh"} lấy lên tay`}
+            sub={`Chọn 1 lá trong nhóm liên kết của ${ally ? fieldName(ally) : held ? monsterCard(held.id)?.name ?? "quái đồng minh" : "quái đồng minh"} lấy lên tay`}
             cards={ask.picks.flatMap((pick): PickCard[] => {
               const mon = monsterCard(pick);
               if (mon) {

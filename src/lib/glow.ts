@@ -15,6 +15,7 @@ import {
   OBELISK,
   PURGE_CARD,
   PRISM_CARD,
+  LINK_CARD,
   RA,
   RA_FEED,
   REVIVE_CARD,
@@ -86,6 +87,7 @@ import {
   pickCounter,
   playTook,
   prismPicks,
+  linkAllies,
   raFeeds,
   reactSkillOk,
   reviveChoices,
@@ -343,6 +345,9 @@ function* spellAims(state: Duel, side: Side, id: string, index: number): Generat
       return;
     case PRISM_CARD:
       yield* picks(prismPicks(state, side));
+      return;
+    case LINK_CARD:
+      yield* picks(linkAllies(state, side));
       return;
     case CHANGE_CARD:
       yield* pairs(changeAllies(state, side), changeFoes(state, side));
