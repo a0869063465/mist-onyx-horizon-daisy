@@ -583,6 +583,8 @@ export const BALANCE_LOG: BalanceEntry[] = [
   { id: "hiep-si-cua-hau", at: "2026-12-18", wave: 47, tone: "down", stats: { stars: { from: 2, to: 3 } } },
   { id: "chien-binh-nam-cham-beta", at: "2026-12-18", wave: 47, tone: "shift", stats: { stars: { from: 2, to: 3 }, mana: { from: 2, to: 1 } } },
   { id: "long-than-hoan", at: "2026-12-18", wave: 48, tone: "shift", stats: { hp: { from: 3, to: 2 } }, notes: ["Biến hoá mời 3 dạng; 4 sao: Robot mini gấp đôi thay cho +1 công 2 máu", "Thêm Tiến hóa: 5 sao thêm 1 lần hành động, Linh hoạt gấp ba; 6 sao giữ hiệu ứng dạng, hiến tế quái 1 sao"] },
+  { id: "hoa-ac-ma", at: "2026-12-25", wave: 49, tone: "up", stats: { hp: { from: 3, to: 4 } } },
+  { id: "hoa-mang-xa-tu-than", at: "2026-12-25", wave: 49, tone: "up", stats: { hp: { from: 4, to: 6 } } },
 ];
 
 const STATS: StatKey[] = ["hp", "atk", "def", "mdef", "stars", "mana"];

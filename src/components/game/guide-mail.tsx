@@ -317,6 +317,11 @@ function ManaGuide() {
         <p>
           Gom đủ các quái theo công thức thì game cho bạn <C k="act">dung hợp</C> thành một <C k="mon">quái thú</C> mới mạnh hơn. Công thức ghi trong mô tả của quái dung hợp.
         </p>
+        <ul className="gd-list">
+          <li>Quái dung hợp nhiều <C k="star">sao</C> hơn bạn thì bị khoá <C k="turn">2 lượt</C>, tính cả lượt vừa dung hợp.</li>
+          <li>Trong lúc khoá, nó có 1 lá chắn. Lá chắn mất khi nó hành động được.</li>
+          <li>Bạn lên đủ <C k="star">sao</C> thì nó mở khoá ngay.</li>
+        </ul>
       </Sec>
     </>
   );

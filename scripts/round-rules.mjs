@@ -2410,13 +2410,15 @@ test("Chị em Harpie: thiếu ô (1 trước + 2 sau) thì không dung hợp đ
 });
 
 test("Chị em Harpie: chung bể máu; đòn vào 1 lá trừ 1 lần, đòn lan vào cả 3 cộng dồn (5×3 hạ cả nhóm)", () => {
-  let s = sisters();
+  // Nhóm dung hợp ở 3 sao nên đang khoá và có lá chắn (chủ game 25/12): bỏ lá chắn để đo bể máu.
+  const bare = (d) => ({ ...d, players: d.players.map((p) => ({ ...p, field: p.field.map((m) => m && { ...m, aegis: undefined }) })) });
+  let s = bare(sisters());
   const foe = s.players[1].field.find(Boolean).uid;
   s = { ...s, turn: 1, round: 1, players: s.players.map((p, i) => (i === 1 ? { ...p, field: p.field.map((m) => m && { ...m, dim: false, used: false }) } : p)) };
   s = settle(D.attackMonster(s, foe, sis(s, "harpie-chi-thu").uid));
   const hp = [0, 3, 4].map((slot) => at(s, 0, slot).hp);
   assert.ok(hp[0] < 6 && hp.every((n) => n === hp[0]), `cả 3 cùng máu: ${hp}`);
-  let aoe = sisters();
+  let aoe = bare(sisters());
   aoe = { ...aoe, turn: 1, round: 1, players: aoe.players.map((p, i) => (i === 1 ? { ...p, orb: 5, stars: 3, hand: ["sam-set-tan-the"], tolls: [false] } : p)) };
   aoe = settle(D.castSpell(aoe, 0, null));
   assert.ok(aoe.players[0].field.every((m) => !m), aoe.live);
@@ -3456,7 +3458,7 @@ test("Cầu sấm vào người (30/11, kiểm lại): mọi Phù thuỷ bắn v
   }
 });
 
-test("Dung hợp thiếu sao (02/12): khoá ít nhất 2 vòng rồi chờ vòng chủ giữ token; không chặn, không Trả đòn", () => {
+test("Dung hợp thiếu sao (25/12): khoá đúng 2 lượt dù ai giữ token, có lá chắn trong lúc khoá; không phải khống chế", () => {
   const withHand = (s) => ({ ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, reserve: [1, 2, 3].map(() => ({ id: "khong-lo-mot-mat", hp: 3, maxHp: 3 })), stars: 4, orb: 3, summons: 0, fresh: [] } : p)) });
   // Hết vòng: cả hai bỏ lượt liên tiếp.
   const nextRound = (s) => {
@@ -3470,28 +3472,32 @@ test("Dung hợp thiếu sao (02/12): khoá ít nhất 2 vòng rồi chờ vòng
   let s = D.fuseSet(withHand(board({}, {}, { turn: 0, round: 0 })), 0, "khong-lo-thu-linh", 0);
   assert.equal(boss(s).fuseRest, 2, s.live);
   assert.equal(boss(s).dim, true);
+  assert.ok(boss(s).aegis, "khoá thì có lá chắn");
   s = nextRound(s);
   assert.equal(s.round, 1);
+  assert.ok(boss(s).aegis, "vòng 2 lá chắn còn");
   assert.equal(boss(s).dim, true, "vòng 2 (token đối thủ) vẫn khoá");
   assert.equal(D.cannotAct(boss(s)), false, "không phải khống chế");
   s = nextRound(s);
   assert.equal(s.round, 0);
   assert.equal(boss(s).fuseRest, undefined, "vòng 3 token của mình: mở");
   assert.equal(boss(s).dim, false);
-  // Dung hợp ở vòng đối thủ giữ token: vòng 3 vẫn token đối thủ nên khoá tiếp, mở vòng 4.
+  assert.equal(boss(s).aegis, undefined, "hành động được thì mất lá chắn");
+  // Dung hợp ở vòng đối thủ giữ token: vòng 3 vẫn token đối thủ, cũng mở (không đợi token của mình).
   let t = D.fuseSet(withHand(board({}, {}, { turn: 0, round: 1 })), 0, "khong-lo-thu-linh", 0);
   assert.equal(boss(t).fuseRest, 2, t.live);
   t = nextRound(t);
   assert.equal(boss(t).dim, true, "vòng 2 khoá");
   t = nextRound(t);
-  assert.equal(boss(t).fuseRest, 0, "vòng 3 token đối thủ: còn khoá");
-  assert.equal(boss(t).dim, true);
-  t = nextRound(t);
-  assert.equal(boss(t).fuseRest, undefined, "vòng 4 token mình: mở");
+  assert.equal(t.round, 1);
+  assert.equal(boss(t).fuseRest, undefined, "vòng 3 token đối thủ: mở");
+  assert.equal(boss(t).dim, false);
+  assert.equal(boss(t).aegis, undefined);
   // Đủ sao: không khoá.
   const full = D.fuseSet({ ...withHand(board({}, {})), players: withHand(board({}, {})).players.map((p, i) => (i === 0 ? { ...p, stars: 5 } : p)) }, 0, "khong-lo-thu-linh", 0);
   assert.equal(boss(full).fuseRest, undefined);
   assert.equal(boss(full).dim, false);
+  assert.equal(boss(full).aegis, undefined, "không khoá thì không có lá chắn");
 });
 
 test("Dung hợp thiếu sao (20/12): sao người chơi lên bằng sao quái thì mở khoá ngay, mọi quái dung hợp", () => {
@@ -3503,6 +3509,7 @@ test("Dung hợp thiếu sao (20/12): sao người chơi lên bằng sao quái t
   s = D.draw(s);
   assert.equal(boss(s).fuseRest, undefined, "đủ sao: mở khoá ngay");
   assert.equal(boss(s).dim, false);
+  assert.equal(boss(s).aegis, undefined, "mở sớm cũng mất lá chắn");
 });
 
 test("Bỏ Trả đòn (02/12): chỉ đóng lượt hỏi, không thu phí, lượt như sau khi Trả đòn; máy bỏ khi tiếc mana", () => {

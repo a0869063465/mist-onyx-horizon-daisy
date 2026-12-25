@@ -1268,7 +1268,7 @@ export const FORMS: MonsterCard[] = [
     "atk": 0,
     "def": 1,
     "mdef": 1,
-    "hp": 3,
+    "hp": 4,
     "art": "hoa-ac-ma",
     "since": "2026-12-21",
     "still": true
@@ -1282,7 +1282,7 @@ export const FORMS: MonsterCard[] = [
     "atk": 0,
     "def": 1,
     "mdef": 1,
-    "hp": 4,
+    "hp": 6,
     "art": "hoa-mang-xa-tu-than",
     "since": "2026-12-21"
   },

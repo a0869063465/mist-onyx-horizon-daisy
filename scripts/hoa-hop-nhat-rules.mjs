@@ -54,8 +54,9 @@ function test(name, fn) {
 
 test("Chỉ số và số của Hấp thụ đọc đúng từ chữ lá", () => {
   const stats = (id) => [card(id).stars, card(id).atk, card(id).def, card(id).mdef, card(id).hp];
-  assert.deepEqual(stats(MA), [3, 0, 1, 1, 3]);
-  assert.deepEqual(stats(XA), [5, 0, 1, 1, 4]);
+  // Máu 4 và 6: chủ game 25/12.
+  assert.deepEqual(stats(MA), [3, 0, 1, 1, 4]);
+  assert.deepEqual(stats(XA), [5, 0, 1, 1, 6]);
   assert.ok([MA, XA].every((id) => C.FORMS.some((c) => c.id === id) && !C.MONSTERS.some((c) => c.id === id)), "quái ngoài bộ như mọi quái dung hợp");
   assert.deepEqual(D.flowerBite(MA), { bite: 3, grow: 2, heal: 1, fixed: false });
   assert.deepEqual(D.flowerBite(XA), { bite: 4, grow: 2, heal: 2, fixed: true });
@@ -188,19 +189,19 @@ test("Phục kích không chọn được mãng xà (đánh tay)", () => {
 test("Hoa ác ma cướp đủ 3: tăng 2 máu tối đa, hồi 1; hồi không vượt máu tối đa mới", () => {
   const n = bite(board([[0, mon("h", MA, { hp: 1 })]], [prey(8)]));
   assert.deepEqual([find(n, "x").hp, find(n, "x").maxHp], [5, 5], n.live);
-  assert.deepEqual([find(n, "h").hp, find(n, "h").maxHp], [4, 5]);
+  assert.deepEqual([find(n, "h").hp, find(n, "h").maxHp], [4, 6]);
   assert.equal(find(n, "h").raised.hp, 2);
   assert.ok(find(n, "h").dim, "đã hành động");
   const full = bite(board([[0, mon("h", MA)]], [prey(8)]));
-  assert.deepEqual([find(full, "h").hp, find(full, "h").maxHp], [5, 5]);
+  assert.deepEqual([find(full, "h").hp, find(full, "h").maxHp], [6, 6]);
 });
 
 test("Hoa ác ma gặp mục tiêu ít máu: chỉ cướp số máu còn lại, nhận theo số cướp thật", () => {
   const two = bite(board([[0, mon("h", MA, { hp: 1 })]], [prey(2, 8)]));
   assert.equal(find(two, "x"), null, "mục tiêu chết");
-  assert.deepEqual([find(two, "h").hp, find(two, "h").maxHp], [3, 5], "tăng 2, hồi 0");
+  assert.deepEqual([find(two, "h").hp, find(two, "h").maxHp], [3, 6], "tăng 2, hồi 0");
   const one = bite(board([[0, mon("h", MA, { hp: 1 })]], [prey(1, 8)]));
-  assert.deepEqual([find(one, "h").hp, find(one, "h").maxHp], [2, 4], "tăng 1, hồi 0");
+  assert.deepEqual([find(one, "h").hp, find(one, "h").maxHp], [2, 5], "tăng 1, hồi 0");
 });
 
 test("Hoa ác ma và Hoa ăn thịt người không nhận Lưu ý của mãng xà: công và sát thương thêm không đổi số cướp", () => {
@@ -213,7 +214,7 @@ test("Hoa ác ma và Hoa ăn thịt người không nhận Lưu ý của mãng x
 test("Hoa mãng xà tử thần: mục tiêu 8 máu còn 4; mình tăng 2 máu tối đa, hồi 2", () => {
   const n = bite(board([[0, mon("h", XA, { hp: 1 })]], [prey(8)]));
   assert.deepEqual([find(n, "x").hp, find(n, "x").maxHp], [4, 4], n.live);
-  assert.deepEqual([find(n, "h").hp, find(n, "h").maxHp], [5, 6]);
+  assert.deepEqual([find(n, "h").hp, find(n, "h").maxHp], [5, 8]);
   assert.equal(find(n, "h").raised.hp, 2);
 });
 
@@ -221,7 +222,7 @@ test("Hoa mãng xà tử thần cướp cố định: mục tiêu còn 1 máu v�
   const n = bite(board([[0, mon("h", XA, { hp: 1 })]], [prey(1, 9)]));
   assert.equal(find(n, "x"), null, n.live);
   assert.match(n.log.join("\n") + n.live, /hấp thụ 4 máu tối đa và hạ/);
-  assert.deepEqual([find(n, "h").hp, find(n, "h").maxHp], [5, 6]);
+  assert.deepEqual([find(n, "h").hp, find(n, "h").maxHp], [5, 8]);
 });
 
 test("Lưu ý mãng xà: công (gốc + buff) và sát thương kỹ năng thêm cộng vào số cướp, phần thêm hồi máu trọn, máu tối đa vẫn +2, buff còn nguyên", () => {
@@ -244,7 +245,7 @@ test("Lưu ý mãng xà: công (gốc + buff) và sát thương kỹ năng thêm
 test("Lưu ý mãng xà: phần thêm hồi máu không vượt máu tối đa mới; Bí kíp ma thuật cộng 1 lần rồi mất theo luật của lá đó", () => {
   const n = bite(board([[0, mon("h", XA, { skillUp: 5, tome: 3 })]], [prey(20)]));
   assert.equal(find(n, "x").maxHp, 11, n.live);
-  assert.deepEqual([find(n, "h").hp, find(n, "h").maxHp], [6, 6]);
+  assert.deepEqual([find(n, "h").hp, find(n, "h").maxHp], [8, 8]);
   assert.equal(find(n, "h").skillUp, 2);
   assert.ok(!find(n, "h").tome);
 });

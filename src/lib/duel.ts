@@ -153,7 +153,8 @@ export type FieldMon = {
   seen?: boolean;
   /** Lá chắn (Z4, chủ game 23/11 + 27/11): số lượt chung còn lại (nhận = 2, lượt đang diễn ra tính là lượt 1). Chặn
    *  trọn một lần ra đòn (đòn đánh, skill, phép gây sát thương; mọi loại sát thương gồm chuẩn, mọi đợt trong cùng lần ra
-   *  đòn) rồi vỡ. Hiệu ứng đi kèm không chặn. Độc, bỏng, nợ chia đợt, phản đòn, sát thương hết vòng không chặn, không vỡ. */
+   *  đòn) rồi vỡ. Hiệu ứng đi kèm không chặn. Độc, bỏng, nợ chia đợt, phản đòn, sát thương hết vòng không chặn, không vỡ.
+   *  Từ `FUSE_AEGIS` trở lên: có lá chắn do khoá dung hợp thiếu sao, phần lẻ là số lượt của lá chắn nguồn khác (`outAegis`). */
   aegis?: number;
   /** Tinh linh bé nhỏ của Nàng tiên giữ khoá (chủ game 28/11): đã tạo khiên cho đồng minh chặn đòn hộ trong lượt chung này. */
   fairyShot?: boolean;
@@ -291,8 +292,9 @@ export type FieldMon = {
   braceSkill?: number;
   /** Slime hồi sinh: đã trả duy trì trong lượt chung này (xoá khi hết lượt chung). */
   slimeKept?: boolean;
-  /** Quái dung hợp thiếu sao (chủ game 02/12): còn bao nhiêu vòng bị khoá (không tấn công, skill, chặn, Trả đòn). Về 0 thì
-   *  vẫn khoá tới vòng chủ nó giữ token mới mở (`fuseRestTick`). Không phải khống chế: không chữ Cấm, không giải trừ. */
+  /** Quái dung hợp thiếu sao: còn bao nhiêu lượt chung bị khoá (không tấn công, skill, chặn, Trả đòn), tính cả lượt đang chạy.
+   *  Hết thì mở ngay dù ai giữ token (chủ game 25/12, `fuseRestTick`). Không phải khống chế: không chữ Cấm, không giải trừ.
+   *  Lúc bị khoá có lá chắn riêng nằm trong `aegis` (`FUSE_AEGIS`). */
   fuseRest?: number;
   /** Mũ ảo thuật (chủ game 05/12): quái đang nằm trong mũ. Không hành động, không phản đòn, không chặn; đối thủ chỉ thấy mũ. */
   capped?: boolean;
@@ -968,7 +970,8 @@ function asPile(id: string, hp?: number, maxHp?: number, fake = false): PileMon 
 }
 
 function pileFromField(field: FieldMon): PileMon {
-  const mon = rearmMon(field);
+  // Rời sân thì hết khoá dung hợp, lá chắn của khoá cũng mất.
+  const mon = dropLockAegis({ ...rearmMon(field), fuseRest: undefined });
   // Giải giới và hạn Hồi sinh theo lá về tay (chủ game 22/12), đồng hồ và Chị em Harpie cũng vậy.
   const terms: Pick<PileMon, "numbed" | "revive"> = { ...(field.disarm && !field.reft ? { numbed: disarmTerm(field) } : {}), ...(field.revive ? { revive: field.revive } : {}) };
   if (clockForm(mon.cardId)) return { ...asPile(CLOCK, undefined, undefined, Boolean(mon.fake)), ...terms };
@@ -3819,7 +3822,7 @@ function aceGuard(state: Duel, actor: Side | null, cast: boolean, outer: (state:
     if (tru > ACE_TRUE_CAP || phys > ACE_HIT_CAP || magic > ACE_HIT_CAP) picks.set(mon.uid, "aegis");
   }
   if (picks.size === 0) return withSeed(seed, () => run(state));
-  const raised = reshapeMons(state, new Set(picks.keys()), (mon) => (picks.get(mon.uid) === "ward" ? { ...mon, spellWard: 1, aceShield: clock } : { ...mon, aegis: 1, aceShield: clock }));
+  const raised = reshapeMons(state, new Set(picks.keys()), (mon) => (picks.get(mon.uid) === "ward" ? { ...mon, spellWard: 1, aceShield: clock } : { ...mon, aegis: lockAegis(mon) + 1, aceShield: clock }));
   const ran = withSeed(seed, () => run(raised));
   if (ran === raised) return state;
   return aces
@@ -4888,6 +4891,24 @@ function wardTag(kind: "phys" | "spell") {
 const AEGIS_TAG = "(Lá chắn đã vỡ)";
 /** Số lượt chung một lá chắn đứng được (chủ game 23/11). */
 const AEGIS_TURNS = 2;
+/**
+ * Lá chắn của quái dung hợp đang bị khoá vì thiếu sao (chủ game 25/12): cộng mốc này vào `aegis`. Đỡ một lần ra đòn rồi vỡ như
+ * lá chắn thường, không đếm lượt, quái hành động được (`fuseRest` hết) thì mất. Lá chắn nguồn khác nhận cùng lúc vẫn đếm lượt
+ * ở phần lẻ và còn lại sau khi mở khoá; hai nguồn vẫn là một lá chắn, trúng một lần ra đòn là vỡ hết.
+ */
+const FUSE_AEGIS = 1000;
+/** Phần `aegis` do khoá dung hợp ban (`FUSE_AEGIS` hoặc 0). */
+function lockAegis(mon: Pick<FieldMon, "aegis">): number {
+  return (mon.aegis ?? 0) >= FUSE_AEGIS ? FUSE_AEGIS : 0;
+}
+/** Số lượt chung còn lại của lá chắn từ nguồn khác (0 = không có). */
+function outAegis(mon: Pick<FieldMon, "aegis">): number {
+  return (mon.aegis ?? 0) - lockAegis(mon);
+}
+/** Quái không còn bị khoá thì bỏ đúng phần lá chắn do khoá ban, giữ lá chắn nguồn khác. */
+function dropLockAegis<T extends Pick<FieldMon, "aegis" | "fuseRest">>(mon: T): T {
+  return mon.fuseRest == null && lockAegis(mon) ? { ...mon, aegis: outAegis(mon) || undefined } : mon;
+}
 /** Đang trong một lần ra đòn (`oneBlow`): quái đã vỡ lá chắn trong lần này thì phần sát thương còn lại của cùng lần cũng về 0. */
 let aegisDepth = 0;
 const aegisHit = new Set<string>();
@@ -4937,9 +4958,11 @@ function aegisGate(mon: FieldMon, raw: number): FieldMon | null {
 /** Lá chắn vỡ trong bước before -> after (cùng lượt chung; hết lượt mà mất là hết hạn, không phải vỡ). Cho hiệu ứng. */
 export function shieldBreaks(before: Duel, after: Duel): string[] {
   if ((before.clock ?? 1) !== (after.clock ?? 1)) return [];
-  const had = new Set(before.players.flatMap((player) => player.field.filter((mon): mon is FieldMon => Boolean(mon?.aegis)).map((mon) => mon.uid)));
+  const had = new Map(before.players.flatMap((player) => player.field.flatMap((mon) => (mon?.aegis ? [[mon.uid, mon] as const] : []))));
   if (had.size === 0) return [];
-  return after.players.flatMap((player) => player.field.filter((mon): mon is FieldMon => Boolean(mon && had.has(mon.uid) && !mon.aegis)).map((mon) => mon.uid));
+  // Đủ sao mở khoá sớm thì lá chắn của khoá mất đi, không phải bị đánh vỡ.
+  const woke = (mon: FieldMon) => had.get(mon.uid)?.fuseRest != null && mon.fuseRest == null && outAegis(had.get(mon.uid)!) === 0;
+  return after.players.flatMap((player) => player.field.filter((mon): mon is FieldMon => Boolean(mon && had.has(mon.uid) && !mon.aegis && !woke(mon))).map((mon) => mon.uid));
 }
 
 /** Khiên phép vĩnh viễn (lá ghi "vĩnh viễn"); khiên phép không ghi thì 2 lượt chung như khiên thường (chủ game 28/11). */
@@ -5050,7 +5073,7 @@ function castWard(state: Duel, side: Side, handIndex: number, targetUid: string 
   return note(patch(state, side, { ...you, field, spent }), `${card.name}: ${cardOf(ally).name} nhận khiên phép vĩnh viễn.`, "heal");
 }
 
-/** Hết lượt chung: lá chắn trừ 1 lượt, hết thì mất (không nháy). */
+/** Hết lượt chung: lá chắn trừ 1 lượt, hết thì mất (không nháy). Lá chắn của khoá dung hợp không đếm lượt (`FUSE_AEGIS`). */
 function aegisTick(state: Duel): Duel {
   let next = state;
   for (const side of [0, 1] as const) {
@@ -5059,7 +5082,7 @@ function aegisTick(state: Duel): Duel {
     const field = player.field.map((mon) => {
       if (!mon) return mon;
       let next = mon;
-      if (next.aegis) next = { ...next, aegis: next.aegis > 1 ? next.aegis - 1 : undefined };
+      if (outAegis(next)) next = { ...next, aegis: lockAegis(next) + outAegis(next) - 1 || undefined };
       if (next.spellWard && next.spellWard < WARD_FOREVER) next = { ...next, spellWard: next.spellWard > 1 ? next.spellWard - 1 : undefined };
       return next;
     }) as Player["field"];
@@ -6865,7 +6888,8 @@ function fuseInherit(born: FieldMon, mats: Array<FuseMatMon | null | undefined>)
       // Buff từ bên ngoài của nguyên liệu vẫn là buff từ bên ngoài trên quái dung hợp (Giải trừ hợp nhất).
       ...(mat.outer ? { outer: addOuter(next.outer, mat.outer) } : {}),
       ...(horn && mat.hornFirst ? { hornFirst: (next.hornFirst ?? 0) + mat.hornFirst } : {}),
-      ...(mat.aegis ? { aegis: Math.max(next.aegis ?? 0, mat.aegis) } : {}),
+      // Lá chắn do khoá dung hợp của nguyên liệu không truyền, chỉ lá chắn nguồn khác.
+      ...(outAegis(mat) ? { aegis: lockAegis(next) + Math.max(outAegis(next), outAegis(mat)) } : {}),
       ...(mat.spellWard ? { spellWard: Math.max(next.spellWard ?? 0, mat.spellWard) } : {}),
       ...(mat.kGuard ? { kGuard: { def: (next.kGuard?.def ?? 0) + mat.kGuard.def, mdef: (next.kGuard?.mdef ?? 0) + mat.kGuard.mdef } } : {}),
       ...(boost ? { dragonBoost: { atk: (next.dragonBoost?.atk ?? 0) + boost.atk, def: (next.dragonBoost?.def ?? 0) + boost.def, mdef: (next.dragonBoost?.mdef ?? 0) + boost.mdef, ...(boost.magic || next.dragonBoost?.magic ? { magic: true } : {}) } } : {}),
@@ -6898,17 +6922,18 @@ function fuseInherit(born: FieldMon, mats: Array<FuseMatMon | null | undefined>)
   return next;
 }
 
-/** Số vòng quái dung hợp thiếu sao bị khoá (chủ game 02/12). */
+/** Số lượt chung quái dung hợp thiếu sao bị khoá, tính cả lượt vừa dung hợp (chủ game 25/12: đúng 2 lượt). */
 const FUSE_REST = 2;
 
 /**
- * Quái dung hợp nhiều sao hơn sao người chơi (vd 3 sao mà mình 2 sao): bị khoá ít nhất 2 vòng (tính cả vòng vừa dung hợp),
- * rồi tới vòng chủ nó giữ token mới hành động được (chủ game 02/12, thay luật 18/11 chỉ khoá vòng vừa dung hợp).
+ * Quái dung hợp nhiều sao hơn sao người chơi (vd 3 sao mà mình 2 sao): bị khoá đúng 2 lượt chung (tính cả lượt vừa dung
+ * hợp), sang lượt thứ 3 hành động được dù ai giữ token; trong lúc khoá có một lá chắn (`FUSE_AEGIS`), hành động được thì mất
+ * (chủ game 25/12, thay luật 02/12 chờ tới vòng chủ quái giữ token).
  * Sao người chơi bằng hoặc lớn hơn sao quái thì hành động ngay. Sao Max (7) đủ cho cả quái 7 và 8 sao (chủ game 19/12, Gc9/Gc8,
  * cùng mốc `starNeed` của triệu hồi). `have` = sao người chơi lúc quái ra sân (dung hợp trên sân: sau khi trả mana dung hợp).
  */
 function fuseShort(born: FieldMon, have: number, stars: number): FieldMon {
-  return have < starNeed(stars) ? { ...born, dim: true, fuseRest: FUSE_REST } : born;
+  return have < starNeed(stars) ? { ...born, dim: true, fuseRest: FUSE_REST, aegis: FUSE_AEGIS + outAegis(born) } : born;
 }
 
 /** Đang chạy thử với sao mượn/tạm (skill nổ ngược mang sao chủ quái sang, phép miễn phí bơm mana rồi trả sao cũ): không mở khoá. */
@@ -6919,11 +6944,15 @@ let fuseWakeOff = 0;
  * sao tăng giữa lượt (trả mana, thu mana vào mộ mana, ...) hay đầu lượt đều mở, không đợi đủ vòng khoá. Gọi trong `patch`
  * nên mọi chỗ đổi sao đều qua đây. Mở thì bỏ luôn trạng thái xám do khoá (`dim`), quái hành động được ngay.
  */
-function fuseWake(player: Player): Player {
+function fuseWake(rawPlayer: Player): Player {
+  // Mọi quái không còn bị khoá (hết hạn, đủ sao, Giải giới vừa trả lại đồ cũ…) đều không giữ lá chắn của khoá.
+  const player = rawPlayer.field.some((mon) => mon && dropLockAegis(mon) !== mon)
+    ? { ...rawPlayer, field: rawPlayer.field.map((mon) => mon && dropLockAegis(mon)) as Player["field"] }
+    : rawPlayer;
   if (fuseWakeOff > 0 || riteRunning) return player;
   if (!player.field.some((mon) => mon?.fuseRest != null && player.stars >= starNeed(liveStars(mon)))) return player;
   const field = player.field.map((mon) =>
-    mon && mon.fuseRest != null && player.stars >= starNeed(liveStars(mon)) ? { ...mon, fuseRest: undefined, dim: false } : mon,
+    mon && mon.fuseRest != null && player.stars >= starNeed(liveStars(mon)) ? dropLockAegis({ ...mon, fuseRest: undefined, dim: false }) : mon,
   ) as Player["field"];
   return { ...player, field };
 }
@@ -6939,17 +6968,16 @@ function settleFuseWake(state: Duel): Duel {
   return next;
 }
 
-/** Hết một vòng (`finishRound`): trừ 1 vòng khoá; về 0 mà vòng mới thuộc chủ quái thì mở, không thì giữ khoá. */
-function fuseRestTick(state: Duel, owner: Side): Duel {
+/** Hết một lượt chung (`finishRound`): trừ 1 lượt khoá, về 0 thì mở và mất lá chắn của khoá, dù bên nào giữ token (chủ game 25/12). */
+function fuseRestTick(state: Duel): Duel {
   let next = state;
   for (const side of [0, 1] as const) {
     const player = next.players[side];
     if (!player.field.some((mon) => mon?.fuseRest != null)) continue;
     const field = player.field.map((mon) => {
       if (!mon || mon.fuseRest == null) return mon;
-      const left = Math.max(0, mon.fuseRest - 1);
-      if (left === 0 && owner === side) return { ...mon, fuseRest: undefined };
-      return { ...mon, fuseRest: left, dim: true };
+      const left = mon.fuseRest - 1;
+      return left > 0 ? { ...mon, fuseRest: left, dim: true } : dropLockAegis({ ...mon, fuseRest: undefined });
     }) as Player["field"];
     next = patch(next, side, { ...player, field });
   }
@@ -7301,7 +7329,7 @@ function fuseSisters(state: Duel, side: Side, mats: FuseMat[], have = state.play
     const grown = { ...fuseInherit({ ...fresh, ...kept, ...stats }, others), fusedFrom };
     const base = kinStats(grown);
     const mon: FieldMon = { ...grown, kin: { id: kinId, n: 3, base, snap: "" } };
-    field[slot] = fuseShort(kinStamp(mon), have, starsOf(card));
+    field[slot] = kinStamp(fuseShort(mon, have, starsOf(card)));
   });
   const usedIds = [...[...handIdx].map((i) => player.reserve[i].id), ...player.field.flatMap((mon) => (mon && fieldUids.includes(mon.uid) ? [mon.cardId] : []))];
   const reserve = player.reserve.filter((_, index) => !handIdx.has(index));
@@ -10342,7 +10370,7 @@ export function spiritWard(state: Duel, uid: string, targetUid: string): Duel {
     if (!mon) return mon;
     let next = mon;
     // Lá chắn cho đồng minh khác là buff từ bên ngoài (Giải trừ hợp nhất gỡ được); tự tạo cho chính mình thì không.
-    if (mon.uid === targetUid) next = { ...next, aegis: AEGIS_TURNS, ...(mon.uid !== uid ? { outer: addOuter(mon.outer, { aegis: true }) } : {}) };
+    if (mon.uid === targetUid) next = { ...next, aegis: lockAegis(mon) + AEGIS_TURNS, ...(mon.uid !== uid ? { outer: addOuter(mon.outer, { aegis: true }) } : {}) };
     if (mon.uid === uid) next = { ...next, dim: true };
     return next;
   });
@@ -10371,7 +10399,7 @@ function fairyGuard(before: Duel, after: Duel, blockerUid: string, branch?: stri
   if (!paid) return after;
   const field = paid.field.map((mon) => {
     if (!mon) return mon;
-    if (mon.uid === blockerUid) return { ...mon, aegis: AEGIS_TURNS, outer: addOuter(mon.outer, { aegis: true }) };
+    if (mon.uid === blockerUid) return { ...mon, aegis: lockAegis(mon) + AEGIS_TURNS, outer: addOuter(mon.outer, { aegis: true }) };
     if (mon.uid === angel.uid) return { ...mon, fairyShot: true };
     return mon;
   });
@@ -18146,7 +18174,9 @@ function rewindAlly(state: Duel, side: Side, uid: string): Duel | null {
   const from = player.field.findIndex((mon) => mon?.uid === uid);
   const stamp = turnStamp(state, uid);
   if (from < 0 || !stamp) return null;
-  const body = { ...structuredClone(stamp.mon), uid };
+  // Khoá dung hợp thiếu sao đếm từ lúc dung hợp (đúng 2 lượt chung): về trạng thái cũ không khoá lại quái đã mở.
+  const rest = player.field[from]!.fuseRest;
+  const body: FieldMon = { ...structuredClone(stamp.mon), uid, ...(stamp.mon.fuseRest != null || rest != null ? { fuseRest: rest, dim: rest != null } : {}) };
   const field = [...player.field] as Player["field"];
   const to = stamp.slot;
   if (from !== to) {
@@ -18545,7 +18575,7 @@ function finishRound(state: Duel): Duel {
   if (next === from || (next.turn === from.turn && next.winner === from.winner && next.step === from.step)) {
     return next === from ? state : { ...next, turn: state.turn };
   }
-  const opened: Duel = envMuteTick(fuseRestTick(lurkTick(rearmAll({ ...next, round: (1 - owner) as Side, skipped: [false, false], counterAsk: null, struck: undefined })), (1 - owner) as Side));
+  const opened: Duel = envMuteTick(fuseRestTick(lurkTick(rearmAll({ ...next, round: (1 - owner) as Side, skipped: [false, false], counterAsk: null, struck: undefined }))));
   const marked = traced(state, opened, { kind: "end-turn", actor: state.turn, ok: true, cardId: null, target: null, end: null });
   return askTrim(flushVirus(withResults(state, marked, { blocked: false, reflect: false, turn: true })));
 }
@@ -26097,7 +26127,7 @@ function outerCut(mon: FieldMon): { atk: number; def: number; mdef: number; hp: 
  *   của Lang Nha Bạc (trên quái khác); lá chắn / khiên phép do quái khác hoặc lá phép ban (`outer.aegis` / `outer.ward`);
  *   Bất khả xâm phạm (Trái tim của thiên sứ).
  * Giữ: nội tại, skill, keyword, chỉ số gốc, dạng biến hình và chỉ số của dạng, môi trường, tường thành, Robot mini lắp ghép,
- * thủ của Đấu sĩ bò tót (`blessDef`), khiên của hiệp sĩ, giáp lá cà, Siêu giáp, Càng xinh đẹp, Hung hăng...
+ * thủ của Đấu sĩ bò tót (`blessDef`), khiên của hiệp sĩ, lá chắn của khoá dung hợp thiếu sao, giáp lá cà, Siêu giáp, Càng xinh đẹp, Hung hăng...
  */
 function shedOuter(mon: FieldMon): { mon: FieldMon; gear: string[] } {
   let next: FieldMon = mon;
@@ -26124,7 +26154,7 @@ function shedOuter(mon: FieldMon): { mon: FieldMon; gear: string[] } {
   if (next.blessAtk || next.blessDmg || next.nextDef || next.tempGuard) next = { ...next, blessAtk: 0, blessDmg: 0, nextDef: 0, tempGuard: 0 };
   if (next.cheer && !next.kin) next = { ...next, cheer: undefined };
   if (next.moon?.length && next.cardId !== WOLF) next = dropMoon(next, next.moon.length);
-  if (next.outer?.aegis && next.aegis) next = { ...next, aegis: undefined };
+  if (next.outer?.aegis && outAegis(next)) next = { ...next, aegis: lockAegis(next) || undefined };
   if (next.outer?.ward && next.spellWard) next = { ...next, spellWard: undefined };
   if (next.holy) next = { ...next, holy: undefined };
   if (next.outer) next = { ...next, outer: undefined };
@@ -26137,7 +26167,7 @@ export function outerBuffed(mon: FieldMon): boolean {
   return Boolean(
     mon.gear?.length || cut.atk || cut.def || cut.mdef || cut.hp || mon.vowMend || mon.vowPierce || mon.horn || mon.spring || mon.phoenix || mon.tome ||
       mon.blessAtk || mon.blessDmg || mon.nextDef || mon.tempGuard || (mon.cheer && !mon.kin) || (mon.moon?.length && mon.cardId !== WOLF) ||
-      (mon.outer?.aegis && mon.aegis) || (mon.outer?.ward && mon.spellWard) || mon.holy,
+      (mon.outer?.aegis && outAegis(mon)) || (mon.outer?.ward && mon.spellWard) || mon.holy,
   );
 }
 
