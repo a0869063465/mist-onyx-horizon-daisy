@@ -370,7 +370,7 @@ export type FieldMon = {
   kin?: { id: string; n: number; swung?: boolean; base: KinStats; snap: string };
   /** Động viên (Harpie chị cả): công tạm cộng thêm tới hết lượt. */
   cheer?: number;
-  /** Máu chiến (Harpie chị thứ): mang Đâm xuyên tới hết lượt. */
+  /** Máu chiến (Harpie chị thứ): mang Xuyên chặn tới hết lượt. */
   fury?: boolean;
   /** Đang bị flow của đòn đánh Máu chiến / Bạch hổ / Kiếm vương áp lên (chủ game 30/11, đổi 13/12): `mute` tắt nội tại
    *  (Máu chiến, Bạch hổ); `blade` xoá phòng ngự (Kiếm vương, không còn tắt nội tại). */
@@ -8556,10 +8556,10 @@ function bladePierce(attacker: FieldMon): boolean {
 
 /** Tên hiện trong thông báo sát thương dư vào người chơi. */
 function pierceLabel(attacker: FieldMon): string {
-  return (bladePierce(attacker) || godPierce(attacker)) && !monKeywords(attacker).includes("dam-xuyen") && !attacker.fury ? "Xuyên chặn" : "Đâm xuyên";
+  return "Xuyên chặn";
 }
 
-/** Keyword Đâm xuyên (chủ game 09/11): đòn đánh thường hạ quái thì sát thương thừa đánh thẳng lên người chơi. */
+/** Keyword Xuyên chặn (chủ game 09/11): đòn đánh thường hạ quái thì sát thương thừa đánh thẳng lên người chơi. */
 function pierceLeft(attacker: FieldMon, fallen: FieldMon, surplus: number): number {
   if (attacker.horn || attacker.gaze || attacker.bolt) return 0;
   if (!monKeywords(attacker).includes("dam-xuyen") && !attacker.fury && !bladePierce(attacker) && !godPierce(attacker)) return 0;
@@ -15786,7 +15786,7 @@ function aiWilePick(state: Duel, ask: { side: Side; picks: string[] }): string {
 /**
  * Skill riêng của Chị em Harpie (chủ game 26/11), ngoài giao tranh, 0 mana, tới hết lượt:
  * - Động viên (chị cả): hồi 2 máu và +1 công cho 1 đồng minh.
- * - Máu chiến (chị thứ): ban Đâm xuyên cho 1 đồng minh.
+ * - Máu chiến (chị thứ): ban Xuyên chặn cho 1 đồng minh.
  * - Hoá đá (em út): 1 quái địch không hành động được, thủ và thủ phép về 0. Là trạng thái xấu, giải trừ được.
  */
 function castSister(state: Duel, side: Side, mon: FieldMon, targetUid: string | null): Duel {
@@ -15818,7 +15818,7 @@ function castSister(state: Duel, side: Side, mon: FieldMon, targetUid: string | 
     return { ...next, mends: [{ uid: ally.uid, n: mended - ally.hp }] };
   }
   const field = spend(you).field.map((unit) => (unit?.uid === ally.uid ? { ...unit, fury: true } : unit)) as Player["field"];
-  return note(patch(state, side, { ...you, field }), `${cardOf(mon).name} dùng ${skill}, ban Đâm xuyên cho ${cardOf(ally).name} đến hết lượt.`, "heal");
+  return note(patch(state, side, { ...you, field }), `${cardOf(mon).name} dùng ${skill}, ban Xuyên chặn cho ${cardOf(ally).name} đến hết lượt.`, "heal");
 }
 
 function castHarpy(state: Duel, side: Side, mon: FieldMon, skillIndex: number, targetUid: string | null, extra: string | null = null): Duel {

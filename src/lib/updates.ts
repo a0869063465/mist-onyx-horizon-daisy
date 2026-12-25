@@ -113,6 +113,8 @@ const SEALED: UpdateRelease[] = [
 
 /** Cũ ở trên, mới ở dưới. Đủ 10 dòng thì tự mở phiên bản mới. */
 export const PENDING_NOTES: string[] = [
+  "Keyword Đâm xuyên đổi tên thành Xuyên chặn, tác dụng giữ nguyên: hạ được quái thì sát thương dư đánh vào người chơi.",
+  "Keyword Tháo vát đổi tên thành Liên hoàn, tác dụng giữ nguyên: hành động 2 lần mỗi lượt.",
   "Mắt xanh huỷ diệt đổi tên thành Rồng trắng mắt xanh.",
   "Hộp thư có 4 thư hướng dẫn luật chơi và Bộ bài độc nhất, giữ lại vĩnh viễn để bạn tra lúc nào cũng được.",
   "Mở cổng: bấm Cổng dung hợp thì được hỏi Có hoặc Không, và chỉ chọn được lá nguyên liệu, không chọn được quái dung hợp.",

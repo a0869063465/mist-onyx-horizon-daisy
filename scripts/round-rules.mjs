@@ -1030,7 +1030,7 @@ test("keyword Đòn đánh phép: đòn đánh thường trừ thủ phép, khô
   });
 });
 
-test("keyword Đâm xuyên: hạ quái thì sát thương thừa vào người chơi", () => {
+test("keyword Xuyên chặn: hạ quái thì sát thương thừa vào người chơi", () => {
   const make = () => {
     let s = board({ 0: ["may-chem", { atk: 9, hp: 10 }] }, { 0: ["rong-con", { atk: 0, def: 0, mdef: 0, hp: 2, maxHp: 2 }] });
     s = D.endTurn(D.endTurn(s));
@@ -1044,7 +1044,7 @@ test("keyword Đâm xuyên: hạ quái thì sát thương thừa vào người c
     const s = make();
     const b = D.passResponse(D.attackMonster(s, uid(s, 0, 0), uid(s, 1, 0)));
     assert.equal(b.players[1].hp, hp - 7, b.live);
-    assert.match(b.live, /Đâm xuyên gây 7/);
+    assert.match(b.live, /Xuyên chặn gây 7/);
   });
 });
 
@@ -2436,7 +2436,7 @@ test("Chị em Harpie: 1 lá tấn công thì cả 3 mất lượt tấn công v
   assert.ok(sis(skill, "harpie-chi-thu").fury, skill.live);
 });
 
-test("Chị em Harpie: Động viên hồi 2 + 1 công, Máu chiến ban Đâm xuyên, Hoá đá khoá và bỏ thủ; hết lượt thì mất", () => {
+test("Chị em Harpie: Động viên hồi 2 + 1 công, Máu chiến ban Xuyên chặn, Hoá đá khoá và bỏ thủ; hết lượt thì mất", () => {
   let s = sisters();
   s = { ...s, turn: 0, players: s.players.map((p) => ({ ...p, field: p.field.map((m) => m && { ...m, dim: false, ...(m.kin ? { hp: 3, kin: { ...m.kin, base: { ...m.kin.base, hp: 3 } } } : {}) }) })) };
   const foe = s.players[1].field.find(Boolean).uid;

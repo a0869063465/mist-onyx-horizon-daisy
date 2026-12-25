@@ -9,7 +9,7 @@
  * Bộ cũ (15): CÓ LUẬT CHUNG (duel.ts `keywordBarred`, `magicStrike`, `pierceLeft`): Bọc thép (thủ + thủ phép ≥ 3 mới chặn
  * được), Khổng lồ (máu ≥ 5), Siêu tốc (không ai chặn), Nanh vuốt (công ≥ 4), Luồn lách 2, Khoá 1 (trước là Luồn lách 1, chủ game 22/11: trước khi đánh hoặc
  * dùng skill chọn 1 quái địch, nó bị khoá hành động suốt hàng chờ đòn đó, duel.ts `blockLockStrike`), Đòn đánh phép (đòn đánh thường
- * gây sát thương phép), Đâm xuyên (sát thương thừa vào người chơi). NHÃN NHÓM, không luật chung:
+ * gây sát thương phép), Xuyên chặn (sát thương thừa vào người chơi). NHÃN NHÓM, không luật chung:
  * - "khe-uoc" Khế ước (trước là Hiến tế): hy sinh máu của 1 hay nhiều quái để tạo hiệu ứng có lợi (sát thương người chơi
  *   địch, hồi máu người chơi, sát thương quái địch, tăng chỉ số...; chỉ là ví dụ).
  * - "vinh-quang": hạ gục quái thấp sao hơn thì được thưởng, hạ quái sao bằng hoặc cao hơn thì được thưởng cường hoá.
@@ -30,12 +30,12 @@
  * - "tan-cong": thưởng phát huy trước khi quái CHỦ ĐỘNG lao vào đánh hoặc dùng kỹ năng (quái tự đánh/bị động không tính).
  *
  * Bộ thứ 3 (10, chủ game 10/11), nhãn nhóm; tác dụng chủ game viết. CÓ LUẬT CHUNG (duel.ts): Hộ vệ (`keywordBarred` bỏ
- * qua, `guardBarred` chỉ hàng trước), Tháo vát (`markUsed`/`knackRun`: đánh hoặc skill 2 lần mỗi vòng), Đá tảng (`strikeAtk`
+ * qua, `guardBarred` chỉ hàng trước), Liên hoàn, trước là Tháo vát (`markUsed`/`knackRun`: đánh hoặc skill 2 lần mỗi vòng), Đá tảng (`strikeAtk`
  * 70% máu, `boulderBack` phản đòn, đối thủ đánh trả cùng lúc kể cả hàng sau, không Trả đòn riêng), Trang bị (lá phép có
  * `gear: true` trong catalog, `castGear`/`gearHome`; chỉ số đọc "+N công/thủ/thủ phép/phòng ngự/máu" trên chữ lá).
  * - "si-khi" Sĩ khí (xanh lá): triệu hồi, tặng thưởng cho đồng minh dưới sân hoặc trên tay. - "trieu-goi" Triệu gọi (vàng): gọi quái khác ra sân.
  * - "hao-quang" Hào quang (xanh lá): đứng trên sân, buff thưởng cho các đồng minh. - "sao-choi" Sao chổi (đỏ): các quái có kỹ năng gây sát thương.
- * - "ho-ve" Hộ vệ (xanh dương): có thể đỡ đòn bất chấp, nhưng chỉ được đặt ở hàng trước. - "thao-vat" Tháo vát (xanh dương): hành động 2 lần mỗi lượt.
+ * - "ho-ve" Hộ vệ (xanh dương): có thể đỡ đòn bất chấp, nhưng chỉ được đặt ở hàng trước. - "thao-vat" Liên hoàn (xanh dương, đổi tên từ Tháo vát 25/12): hành động 2 lần mỗi lượt.
  * - "trang-bi" Trang bị (vàng): item trang bị cho quái, khi quái rời sân trang bị về tay; lần 2 dùng tiêu hao thêm 1 mana và không về tay nữa.
  * - "da-tang" Đá tảng (nâu): quái thủ và máu cao nhưng không có công; gây sát thương chủ động bằng 70% máu nhưng bị trả đòn cùng lúc;
  *   khi bị đánh thì phản đòn bằng sát thương mà thủ, thủ phép đã chặn cộng 25% máu hiện tại.
@@ -126,14 +126,14 @@ export const KEYWORDS: Record<KeywordId, { src: string; label: string }> = {
   "bao-oan": { src: "/ui/kw/bao-oan.webp", label: "Báo oán" },
   "phan-no": { src: "/ui/kw/phan-no.webp", label: "Phẫn nộ" },
   "mui-mau": { src: "/ui/kw/mui-mau.webp", label: "Mùi máu" },
-  "dam-xuyen": { src: "/ui/kw/dam-xuyen.webp", label: "Đâm xuyên" },
+  "dam-xuyen": { src: "/ui/kw/dam-xuyen.webp", label: "Xuyên chặn" },
   "tan-pha": { src: "/ui/kw/tan-pha.webp", label: "Tàn phá" },
   "si-khi": { src: "/ui/kw/si-khi.webp", label: "Sĩ khí" },
   "trieu-goi": { src: "/ui/kw/trieu-goi.webp", label: "Triệu gọi" },
   "hao-quang": { src: "/ui/kw/hao-quang.webp", label: "Hào quang" },
   "sao-choi": { src: "/ui/kw/sao-choi.webp", label: "Sát thương" },
   "ho-ve": { src: "/ui/kw/ho-ve.webp", label: "Hộ vệ" },
-  "thao-vat": { src: "/ui/kw/thao-vat.webp", label: "Tháo vát" },
+  "thao-vat": { src: "/ui/kw/thao-vat.webp", label: "Liên hoàn" },
   "trang-bi": { src: "/ui/kw/trang-bi.webp", label: "Trang bị" },
   "da-tang": { src: "/ui/kw/da-tang.webp", label: "Đá tảng" },
   "debuff": { src: "/ui/kw/debuff.webp", label: "Debuff" },
@@ -151,7 +151,7 @@ export const CARD_KEYWORDS: Record<string, KeywordId[]> = {
   // Dực Thần Long Ra (chủ game 15/12): đòn đánh phép.
   "duc-than-long-ra": ["phep"],
   berfomet: ["phep"],
-  // Siêu ma đạo kiếm sĩ (chủ game 16/12): Xuyên chặn (keyword Đâm xuyên) + Đòn đánh phép.
+  // Siêu ma đạo kiếm sĩ (chủ game 16/12): Xuyên chặn (keyword Xuyên chặn) + Đòn đánh phép.
   "sieu-ma-dao-kiem-si": ["dam-xuyen", "phep"],
   "chien-si-gam-nham": ["ben-bi"],
   "chien-binh-rong": ["ben-bi"],
