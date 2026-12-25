@@ -1,0 +1,1 @@
+await h.begin("c8","r15"); await h.vw(1200); await h.go("attack","attackFace",await h.uid(1,0)); await h.vw(1900); await h.go("trap","castSpell",0,await h.uid(1,0)); await h.vw(1700); await h.go("kill","passResponse"); await h.vw(3200); return await h.end();

@@ -1,0 +1,22 @@
+(() => {
+  const RD = Date, rnow = Date.now.bind(Date), pnow = performance.now.bind(performance);
+  const ST = window.setTimeout.bind(window), SI = window.setInterval.bind(window), RAF = window.requestAnimationFrame.bind(window);
+  let rate = 1, p0 = pnow(), v0 = p0, off = rnow() - p0;
+  const v = () => v0 + (pnow() - p0) * rate;
+  window.__v = v;
+  performance.now = v;
+  Date.now = () => Math.floor(off + v());
+  window.Date = new Proxy(RD, { construct: (T, a) => (a.length ? new T(...a) : new T(Date.now())), apply: () => new RD(Date.now()).toString() });
+  window.setTimeout = (f, d = 0, ...a) => ST(f, d > 4 ? d / rate : d, ...a);
+  window.setInterval = (f, d = 0, ...a) => SI(f, d / rate, ...a);
+  window.requestAnimationFrame = (f) => RAF(() => f(v()));
+  const M = HTMLMediaElement.prototype, pd = Object.getOwnPropertyDescriptor(M, "playbackRate");
+  const want = new WeakMap(), all = new Set();
+  const fit = (el) => { try { pd.set.call(el, Math.max(0.0625, (want.get(el) ?? 1) * rate)); } catch {} };
+  Object.defineProperty(M, "playbackRate", { configurable: true, get() { return want.get(this) ?? 1; }, set(x) { want.set(this, x); fit(this); } });
+  const play = M.play;
+  M.play = function () { all.add(this); fit(this); return play.call(this); };
+  document.addEventListener("play", (e) => { all.add(e.target); fit(e.target); }, true);
+  document.addEventListener("loadeddata", (e) => { all.add(e.target); fit(e.target); }, true);
+  window.__setRate = (r) => { v0 = v(); p0 = pnow(); rate = r; for (const el of all) fit(el); };
+})();

@@ -1,0 +1,1 @@
+await h.begin("c7","r14"); await h.vw(600); await h.go("doom","castSpell",0,await h.uid(1,1)); await h.vw(1400); await h.go("boom","passResponse"); await h.vw(2400); await h.act("endTurn"); await h.vw(1500); const u=[await h.uid(0,0),await h.uid(0,1),await h.uid(0,2)]; await h.go("vow","summonVow",0,0,u); await h.vw(4200); return await h.end();

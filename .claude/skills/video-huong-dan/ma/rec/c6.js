@@ -1,0 +1,1 @@
+await h.begin("c6","r6"); await h.vw(600); await h.go("rain","castSpell",0,null); await h.vw(2400); await h.act("endTurn"); await h.vw(1300); h.log("drag"); await h.sdrag("r:0",MID); await h.vw(800); await h.tapBtn("^Triệu hồi"); await h.vw(450); h.log("land"); await h.tap(166,625); await h.vw(3200); const r = await h.end(); return ["late", S.late ?? 0, r];

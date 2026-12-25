@@ -555,7 +555,7 @@ export const MONSTERS: MonsterCard[] = [
   },
   {
     "id": "mat-xanh-huy-diet",
-    "name": "Mắt xanh huỷ diệt",
+    "name": "Rồng trắng mắt xanh",
     "stars": 7,
     "gems": 2,
     "skill": "__**Cầu sấm ánh sáng:\n**__Tiêu hao 1 mana. Đòn tấn công tiếp theo thành tia sáng huỷ diệt, sát thương chuẩn bằng đúng công. Sau đòn đó trở lại đánh thường.",
