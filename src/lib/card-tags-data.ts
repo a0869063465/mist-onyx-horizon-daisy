@@ -731,7 +731,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
    ]
   }
  },
- "Mắt xanh huỷ diệt": {
+ "Rồng trắng mắt xanh": {
   "Cầu sấm ánh sáng": {
    "lines": [
     "{act|Tiêu hao} {mana|1 mana}. {atk|Đòn tấn công tiếp theo} thành {spell|tia sáng huỷ diệt}, {tru|gây sát thương chuẩn} bằng đúng {sheet-atk|công} của nó. {turn|Sau đòn đó}, nó trở lại {atk|đánh thường}."

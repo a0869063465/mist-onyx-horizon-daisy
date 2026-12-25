@@ -61,7 +61,7 @@ const PAIRS: Array<[string, string]> = [
   ["Trái tim hải long", "Sea Dragon Heart"],
   ["Sứa hút ma pháp", "Magic-Drinking Jelly"],
   ["Kiếm sĩ tiên tộc", "Soul Guardian"],
-  ["Mắt xanh huỷ diệt", "Blue-Eyes Annihilator"],
+  ["Rồng trắng mắt xanh", "Blue-Eyes Annihilator"],
   ["Mắt đỏ tàn phá", "Red-Eye Devastation"],
   ["Cầu lửa địa ngục", "Hellfire Ball"],
   ["Kén ngài", "Moth Cocoon"],
