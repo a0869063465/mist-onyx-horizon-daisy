@@ -1,15 +1,15 @@
 /**
- * Thư hướng dẫn luật chơi cơ bản (chủ game 24/12): ba thư trong tab Thư, giữ vĩnh viễn. Chữ và hình dựng bằng code,
+ * Thư hướng dẫn luật chơi cơ bản (chủ game 24/12): các thư trong tab Thư, giữ vĩnh viễn. Chữ và hình dựng bằng code,
  * tranh là tranh lá có sẵn, màu theo bảng màu đồng bộ của game. Con số lấy theo luật đang chạy trong `duel.ts`;
  * đổi luật (máu người chơi, mana, sao, phí Trả đòn, quái ẩn...) thì sửa lại chữ ở đây.
  */
 import type { CSSProperties, ReactNode } from "react";
-import { artSrc, monsterCard } from "@/lib/catalog";
+import { GATE_CARD, artSrc, monsterCard, spellSrc } from "@/lib/catalog";
 
-export type GuideKey = "san" | "mana" | "giao-tranh";
+export type GuideKey = "san" | "mana" | "giao-tranh" | "doc-nhat";
 
 /** Một đoạn chữ tô màu theo vai. */
-function C({ k, children }: { k: "atk" | "def" | "mdef" | "hp" | "mana" | "star" | "mag" | "tru" | "mon" | "spell" | "act" | "foe" | "ally" | "place" | "turn" | "mute"; children: ReactNode }) {
+function C({ k, children }: { k: "atk" | "def" | "mdef" | "hp" | "mana" | "star" | "mag" | "tru" | "mon" | "spell" | "act" | "foe" | "ally" | "place" | "turn" | "mute" | "env"; children: ReactNode }) {
   return <b className={`gd-${k}`}>{children}</b>;
 }
 
@@ -403,6 +403,68 @@ function BattleGuide() {
   );
 }
 
+function Finishers({ deck, ids }: { deck: string; ids: string[] }) {
+  return (
+    <>
+      <h4 className="gd-h">{deck}</h4>
+      <div className="gd-finish">
+        {ids.map((id) => (
+          <figure key={id}>
+            <span style={pic(id)} />
+            <figcaption className="gd-mon">{name(id)}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function UniqueGuide() {
+  return (
+    <>
+      <Sec no={1} title="Bộ bài độc nhất" sub="Mỗi lá đúng 1 bản" hue="#b07a45">
+        <div className="gd-gate">
+          <span style={{ backgroundImage: `url(${spellSrc(GATE_CARD)})` }} />
+          <p>
+            Trong bộ bài không lá nào trùng lá nào thì đó là <C k="spell">Bộ bài độc nhất</C>. Môi trường <C k="env">Cổng không gian GX-01</C> tự lên sân, bạn không phải trả <C k="mana">mana</C>.
+          </p>
+        </div>
+      </Sec>
+      <Sec no={2} title="Mở cổng" sub="Đổi cả tay bài sau mỗi lượt" hue="#3ec6ff">
+        <Steps
+          items={[
+            { title: "Cuối lượt", text: <>Toàn bộ bài trên tay trở <C k="place">về xấp bài</C>.</> },
+            { title: "Xáo", text: <><C k="place">Xấp bài</C> được xáo lại.</> },
+            { title: "Rút lại", text: <>Bạn <C k="act">rút</C> ra đúng số lá vừa bỏ.</> },
+          ]}
+        />
+      </Sec>
+      <Sec no={3} title="Khoá không gian L-03" sub="Giữ lại lá bạn cần" hue="#ff4f93">
+        <p>
+          Kéo lá trên tay lên rồi bấm <C k="act">Khoá</C>, lá đó ở lại tay khi cổng mở.
+        </p>
+        <ul className="gd-list">
+          <li>Mỗi trận bạn được khoá tối đa <C k="turn">3 lần</C>.</li>
+          <li>Lá đã khoá nằm yên trên tay đến khi bạn mở khoá.</li>
+          <li>Mở khoá rồi khoá lại đúng lá đó trước lần mở cổng kế tiếp thì không tốn thêm lần.</li>
+        </ul>
+      </Sec>
+      <Sec no={4} title="Cách chơi" sub="Kéo ván về cuối" hue="#ffd43b">
+        <p>
+          Tay bài đổi liên tục, nên bạn dễ tìm được <C k="mon">quái thú</C> đang cần, ở đầu ván hay cuối ván.
+        </p>
+        <p>
+          Muốn đổi được nhiều lá thì phải giữ nhiều bài trên tay. Vì vậy đầu trận bạn không còn nhiều <C k="mana">mana</C> để tấn công. Hãy cầm cự đến cuối ván, lúc các <C k="mon">quái thú</C> mạnh ra sân.
+        </p>
+      </Sec>
+      <Sec no={5} title="Bộ bài tiêu biểu" sub="Quái thú kết thúc ván" hue="#ff4d4d">
+        <Finishers deck="Yugi Duel Kingdom" ids={["nha-ao-thuat-bong-toi", "trieu-hoi-ac-ma", "ky-si-bong-toi"]} />
+        <Finishers deck="Yugi Battle City" ids={["than-rong-bau-troi-osiris", "duc-than-long-ra", "kiem-si-diet-rong", "nha-ao-thuat-bong-toi"]} />
+      </Sec>
+    </>
+  );
+}
+
 export function GuideBody({ guide }: { guide: GuideKey }) {
-  return <div className="gd">{guide === "san" ? <FieldGuide /> : guide === "mana" ? <ManaGuide /> : <BattleGuide />}</div>;
+  return <div className="gd">{guide === "san" ? <FieldGuide /> : guide === "mana" ? <ManaGuide /> : guide === "doc-nhat" ? <UniqueGuide /> : <BattleGuide />}</div>;
 }

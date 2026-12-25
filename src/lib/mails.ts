@@ -43,7 +43,7 @@ export type Mail = {
   /** Days the letter stays after the player got it; 30 if left out. News never goes. */
   days?: number;
   /** Thư hướng dẫn luật chơi: trang đọc thư dựng nội dung màu + hình (`guide-mail.tsx`) thay cho `body`. */
-  guide?: "san" | "mana" | "giao-tranh";
+  guide?: "san" | "mana" | "giao-tranh" | "doc-nhat";
   /** Giữ vĩnh viễn: không hết hạn, không xoá được. */
   keep?: boolean;
   /** News: the card whose picture heads the post (khong-lo-mot-mat if left out). */
@@ -660,6 +660,15 @@ export const MAILS: Mail[] = [
       }
     ],
     outro: "Thay đổi hệ thống đi kèm: game chỉ còn hiện các keyword có luật riêng, bấm vào icon keyword trên bảng quái để xem tên và mô tả. Siêu tốc đổi tên thành Đột kích, và Hiệp sĩ hộ vệ không còn bị giới hạn chỉ đứng hàng trước. Khi chơi bộ Chiến binh nam châm, các lá nên bấm kế tiếp sẽ sáng viền xanh ngọc để bạn dễ nhìn ra combo.",
+  },
+  {
+    id: "huong-dan-doc-nhat",
+    from: MAIL_FROM,
+    keep: true,
+    guide: "doc-nhat",
+    cover: "nha-ao-thuat-bong-toi",
+    title: "Luật chơi 4: Bộ bài độc nhất",
+    body: "Cổng không gian GX-01, Khoá không gian L-03, cách chơi và bộ bài tiêu biểu.",
   },
   {
     id: "huong-dan-giao-tranh",
