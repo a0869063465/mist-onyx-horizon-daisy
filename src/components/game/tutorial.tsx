@@ -1,8 +1,8 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { castSpell, draw, endTurn, passResponse, summon, type Duel, type Side } from "@/lib/duel";
+import { castSpell, draw, passResponse, summon, type Duel, type Side } from "@/lib/duel";
 import { artSrc, monsterCard } from "@/lib/catalog";
 import { playCue } from "@/lib/sfx";
-import { chainOnTop } from "@/lib/tutorial";
+import { chainOnTop, giveTurn, nextRound } from "@/lib/tutorial";
 
 /** Numbers the tutorial shows on the board instead of the live ones, so each beat of the script reads right. */
 export type TutView = { youOrb?: number; foeOrb?: number; youGems?: number; youStars?: number; show?: string[] };
@@ -14,7 +14,7 @@ type Focus = { sel: string; min?: number; left?: number };
 type Wait =
   | "ok"
   | "auto"
-  /** Hand flipped once / twice more with the pile. */
+  /** Pile tapped once / twice more. The hand no longer flips (one shared hand), so the tap itself counts and draws nothing. */
   | "toggle"
   | "toggles"
   | "draw"
@@ -96,7 +96,7 @@ function steps(viewer: Side): Step[] {
       wait: "ok",
       view: { show: ["youGems"] },
     },
-    { text: "Hãy rút 1 lá bài.", focus: [{ sel: ".actions .act.is-draw-mon" }, { sel: ".actions .act.is-draw-spell" }], wait: "draw", view: { show: ["youGems"] } },
+    { text: "Hãy rút 1 lá bài.", focus: [PILE], wait: "draw", view: { show: ["youGems"] } },
     { text: "Bạn có thể thấy, Mana tiêu hao cho rút bài sẽ chuyển vào **Mộ mana**.", focus: [GEMS], wait: "ok", view: { youGems: 1, youStars: 0, show: ["youGems"] }, pop: ["youGems"], hand: "reserve" },
     {
       text: "Khi đủ lượng mana nhất định. **Mộ mana** sẽ hiến tế lượng mana đó. Để nâng cấp **Sao**.",
@@ -124,16 +124,19 @@ function steps(viewer: Side): Step[] {
       text: "Những phép có thể sử dụng để ứng phó nhấp nháy, có nút **Use** là có thể sử dụng được. Hãy thử bấm.",
       focus: [{ sel: ".hand .hand-pick:has(> .hand-card.is-spell.is-alert)" }],
       wait: "absorb",
+      // A double tap opens the card's sheet: it has to close again.
+      allow: [".inspect-card", ".inspect-dismiss", ".msheet-back"],
       hand: "spell",
     },
     { text: "**Hấp thụ ma pháp** đã hấp thu hoàn toàn phép của đối thủ.", focus: [], wait: "ok" },
     { focus: [], wait: "foe-end" },
-    { text: "Hãy rút 1 lá bài **Phép**.", focus: [{ sel: ".actions .act.is-draw-spell" }], wait: "draw", stack: true },
+    { text: "Hãy rút 1 lá bài **Phép**.", focus: [PILE], wait: "draw", stack: true },
     {
       text: "Bạn đã rút được **Sợi xích địa ngục**. Hãy thử dùng nó.",
       focus: [{ sel: ".hand .hand-card.is-spell" }, foeMon],
       wait: "chain",
-      allow: [".hand", ".inspect-card", ".inspect-dismiss", ".msheet-back", ".overlay", ".ask-card", "[data-slot]"],
+      // Only the spell of the hand: summoning here would hand the turn over with nobody to play it.
+      allow: [".hand .hand-pick:has(> .hand-card.is-spell)", ".inspect-card", ".inspect-dismiss", ".msheet-back", ".overlay", ".ask-card", "[data-slot]"],
       hand: "spell",
     },
     { text: "Tốt lắm. Chúc mừng bạn đã hoàn thành phần hướng dẫn cơ bản dành cho **Triệu hồi sư tập sự**.", focus: [], wait: "ok", big: true },
@@ -202,7 +205,6 @@ function guideSpot(boxes: Box[], big: boolean): CSSProperties {
 export function Tutorial({
   duel,
   viewer,
-  hand,
   setHand,
   onView,
   drive,
@@ -211,7 +213,6 @@ export function Tutorial({
 }: {
   duel: Duel;
   viewer: Side;
-  hand: "reserve" | "spell";
   setHand: (hand: "reserve" | "spell") => void;
   onView: (view: TutView | null) => void;
   /** Plays a scripted move for the opponent on the live match. */
@@ -227,8 +228,10 @@ export function Tutorial({
   const [anim, setAnim] = useState<TutView | null>(null);
   const [pops, setPops] = useState<{ keys: string[]; n: number } | null>(null);
   const [aside, setAside] = useState(false);
+  /** Taps on the pile during a toggle step. */
+  const [taps, setTaps] = useState(0);
   const [ghost, setGhost] = useState<{ from: Box; to: Box; src: string; n: number } | null>(null);
-  const entry = useRef({ hand, flips: 0, draws: 0, field: 0, foeField: 0 });
+  const entry = useRef({ draws: 0, field: 0, foeField: 0 });
   const step = list[at] as Step | undefined;
 
   const next = () => setAt((now) => now + 1);
@@ -242,8 +245,9 @@ export function Tutorial({
       return;
     }
     const you = duel.players[viewer];
-    entry.current = { hand: step.hand ?? hand, flips: 0, draws: you.draws, field: you.field.filter(Boolean).length, foeField: duel.players[foe].field.filter(Boolean).length };
+    entry.current = { draws: you.draws, field: you.field.filter(Boolean).length, foeField: duel.players[foe].field.filter(Boolean).length };
     if (step.hand) setHand(step.hand);
+    setTaps(0);
     setAnim(null);
     setGhost(null);
     const timers: number[] = [];
@@ -281,7 +285,8 @@ export function Tutorial({
       // Đối thủ rút bài, triệu hồi quái 1 sao, rồi dùng Sợi xích địa ngục lên quái của bạn.
       later(900, () => drive((d) => (d.turn === foe && d.step === "main" ? draw(d) : d)));
       later(2300, () =>
-        drive((d) => {
+        drive((now) => {
+          const d = giveTurn(now, foe);
           const them = d.players[foe];
           const last = them.reserve.length - 1;
           const index = (monsterCard(them.reserve[last]?.id ?? "")?.stars ?? 9) <= 1 ? last : them.reserve.findIndex((held) => (monsterCard(held.id)?.stars ?? 9) <= 1);
@@ -290,7 +295,8 @@ export function Tutorial({
         }),
       );
       later(3900, () =>
-        drive((d) => {
+        drive((now) => {
+          const d = giveTurn(now, foe);
           const index = d.players[foe].hand.indexOf("soi-xich-dia-nguc");
           const aim = d.players[viewer].field.find(Boolean)?.uid ?? null;
           return d.turn === foe && d.step === "main" && index >= 0 && aim ? castSpell(d, index, aim) : d;
@@ -298,7 +304,7 @@ export function Tutorial({
       );
     }
     if (step.stack) drive((d) => chainOnTop(d, viewer));
-    if (step.wait === "foe-end") later(1100, () => drive((d) => (d.turn === foe && d.step === "main" ? endTurn(d) : d)));
+    if (step.wait === "foe-end") later(1100, () => drive((d) => nextRound(d, viewer)));
     return () => timers.forEach((timer) => {
       window.clearTimeout(timer);
       window.clearInterval(timer);
@@ -329,22 +335,23 @@ export function Tutorial({
     if (!step) return;
     const you = duel.players[viewer];
     const seen = entry.current;
-    if (hand !== seen.hand) {
-      seen.hand = hand;
-      seen.flips += 1;
-    }
     let timer = 0;
     const soon = (run: () => void, ms = 450) => {
       timer = window.setTimeout(run, ms);
     };
-    if (step.wait === "toggle" && seen.flips >= 1) soon(next);
-    if (step.wait === "toggles" && seen.flips >= 2) soon(next, 600);
+    if (step.wait === "toggle" && taps >= 1) soon(next);
+    if (step.wait === "toggles" && taps >= 2) soon(next, 600);
     if (step.wait === "draw" && you.draws > seen.draws) soon(next, 300);
-    if (step.wait === "summon" && you.field.filter(Boolean).length > seen.field) soon(() => (step.summoned ? jump(step.summoned) : next()), 700);
+    if (step.wait === "summon" && you.field.filter(Boolean).length > seen.field) soon(() => {
+      // Summoning hands the turn over; the script still has the player press Kết thúc lượt.
+      drive((d) => giveTurn(d, viewer));
+      if (step.summoned) jump(step.summoned);
+      else next();
+    }, 700);
     if (step.wait === "end" && duel.turn !== viewer) next();
     if (step.wait === "foe-cast" && duel.step === "respond" && duel.hold?.priority === viewer) soon(next, 700);
     if (step.wait === "absorb" && duel.step === "main" && !duel.pending && !you.hand.includes("hap-thu-ma-phap")) soon(next, 900);
-    if (step.wait === "foe-end" && duel.turn === viewer && duel.step === "main") soon(next, 600);
+    if (step.wait === "foe-end" && duel.turn === viewer && duel.step === "main" && you.draws === 0) soon(next, 600);
     if (step.wait === "chain") {
       // The opponent lets the chain through.
       if (duel.step === "respond" && duel.hold?.priority === foe && !duel.hold.stage) soon(() => drive((d) => (d.step === "respond" && d.hold?.priority === foe ? passResponse(d) : d)), 900);
@@ -352,7 +359,7 @@ export function Tutorial({
     }
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [duel, hand, step, viewer]);
+  }, [duel, taps, step, viewer]);
 
   // Follow the rings as the board moves (hand scroll, resize, cards arriving).
   useLayoutEffect(() => {
@@ -387,13 +394,15 @@ export function Tutorial({
   // Only the tutorial's own buttons, and on action steps the focused parts, take touches.
   useEffect(() => {
     if (!step) return;
-    const acting = step.wait === "toggle" || step.wait === "toggles" || step.wait === "draw" || step.wait === "summon" || step.wait === "end" || step.wait === "absorb" || step.wait === "chain";
+    const flipping = step.wait === "toggle" || step.wait === "toggles";
+    const acting = step.wait === "draw" || step.wait === "summon" || step.wait === "end" || step.wait === "absorb" || step.wait === "chain";
     const open = [".tut-ui", ...(acting ? [...step.focus.map((item) => item.sel), ...(step.allow ?? [])] : [])].join(", ");
     // A click follows its press: after an allowed press (a drag that ends elsewhere) the click must reach the
     // game too, or the game waits for it and drops the next tap.
     let pressBlocked = false;
     const guard = (event: Event) => {
       const target = event.target instanceof Element ? event.target : null;
+      if (flipping && event.type === "click" && target?.closest(PILE.sel)) setTaps((n) => n + 1);
       const inside = Boolean(target?.closest(open));
       if (event.type === "pointerdown" || event.type === "touchstart") pressBlocked = !inside;
       if (inside || ((event.type === "click" || event.type === "pointerup") && !pressBlocked)) return;
