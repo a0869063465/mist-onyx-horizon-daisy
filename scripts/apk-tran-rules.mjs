@@ -96,7 +96,7 @@ assert.equal((await call("GET", "khac")).status, 404);
 }
 
 const GAMES = Number(process.env.GAMES ?? 5);
-let done = 0, moves = 0, slowest = 0, largest = 0, stored = 0;
+let done = 0, moves = 0, asked = 0, slowest = 0, largest = 0, stored = 0;
 for (let game = 0; game < GAMES; game += 1) {
   await clearAll();
   let { status, body } = await call("POST", "tran", {});
@@ -119,6 +119,15 @@ for (let game = 0; game < GAMES; game += 1) {
     slowest = Math.max(slowest, performance.now() - at);
     largest = Math.max(largest, res.size);
     assert.equal(res.status, 200, JSON.stringify(res.body).slice(0, 300));
+    if (res.body.buoc === body.buoc) {
+      // "Dùng lá phép i" còn thiếu mục tiêu: máy chủ hỏi tiếp, bước chưa tăng. Bài hỏi đáp ở `apk-hoi-rules.mjs`; ở đây huỷ.
+      assert.ok(res.body.hoi?.cuaMinh, "bước không tăng mà không có bảng");
+      const back = await call("POST", `tran/${id}/tra-loi`, { buoc: body.buoc, hoi: res.body.hoi.id, huy: true });
+      assert.equal(back.status, 200);
+      asked += 1;
+      body = back.body;
+      continue;
+    }
     assert.equal(res.body.buoc, body.buoc + 1);
     if (step === 0) {
       assert.equal((await call("POST", `tran/${id}/nuoc`, { buoc: body.buoc, ma: 0 })).status, 409);
@@ -135,6 +144,6 @@ for (let game = 0; game < GAMES; game += 1) {
   stored = Math.max(stored, row.data.length);
   assert.equal(notJson(JSON.parse(gunzipSync(Buffer.from(row.data, "base64")).toString()).state), null);
 }
-console.log(`ĐẠT: ${GAMES} trận, ${done} trận xong, ${moves} nước; chậm nhất ${Math.round(slowest)} ms, trả về lớn nhất ${Math.round(largest / 1024)} KB, một trận trong kho ${Math.round(stored / 1024)} KB`);
+console.log(`ĐẠT: ${GAMES} trận, ${done} trận xong, ${moves} nước, ${asked} lần phép hỏi tiếp; chậm nhất ${Math.round(slowest)} ms, trả về lớn nhất ${Math.round(largest / 1024)} KB, một trận trong kho ${Math.round(stored / 1024)} KB`);
 await server.close();
 process.exit(0);

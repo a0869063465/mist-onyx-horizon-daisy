@@ -75,8 +75,8 @@ for (let w = 0; w < WORKERS; w += 1) {
   const child = spawn(process.execPath, [at("apk/serve-build.mjs")], { env: { ...process.env, PORT: String(PORT + w) }, stdio: ["ignore", "pipe", "pipe"] });
   child.stderr.on("data", (data) => errors.push(String(data)));
   servers.push(child);
-  await new Promise((done) => child.stdout.on("data", (data) => String(data).includes("ready") && done()));
 }
+await Promise.all(servers.map((child) => new Promise((done) => child.stdout.on("data", (data) => String(data).includes("ready") && done()))));
 const stop = () => servers.forEach((child) => child.kill());
 process.on("exit", stop);
 
@@ -91,13 +91,23 @@ let caller = 0;
 let largest = 0;
 let raw = 0;
 let slowest = 0;
+let slowAt = "";
+const times = [];
+const awake = new Set();
 async function call(base, path, body) {
   caller += 1; // người thật bấm chậm hơn bài thử: mỗi lệnh một địa chỉ để không chạm mức 429
   const headers = { "x-real-ip": `10.${(caller >> 16) & 255}.${(caller >> 8) & 255}.${caller & 255}`, "accept-encoding": "gzip" };
   const from = performance.now();
   const res = await fetch(`${base}/api/apk${path}`, body ? { method: "POST", headers, body: JSON.stringify(body) } : { headers });
   const text = await res.text();
-  if (caller > WORKERS * 2) slowest = Math.max(slowest, performance.now() - from); // lệnh đầu của mỗi máy chủ còn dựng kho
+  const took = performance.now() - from;
+  times.push(took);
+  const warm = awake.has(base); // lệnh đầu của mỗi máy chủ còn dựng kho thử
+  awake.add(base);
+  if (warm && took > slowest) {
+    slowest = took;
+    slowAt = `lệnh thứ ${caller} ${path} ${JSON.stringify(body?.act ?? body?.loai ?? "")}`;
+  }
   raw = Math.max(raw, text.length);
   largest = Math.max(largest, Number(res.headers.get("content-length") ?? 0));
   return { status: res.status, body: JSON.parse(text) };
@@ -271,7 +281,8 @@ stop();
 
 for (const [key, n] of Object.entries(stats).sort((a, b) => a[0].localeCompare(b[0]))) console.log(String(n).padStart(6), key);
 console.log(`\n${GAMES} trận: ${finished} xong, ${tooLong} chạm trần ${STEPS} bước, ${steps} bước, ${fails.length} trận lỗi, ${errors.length} lỗi máy chủ`);
-console.log(`lệnh chậm nhất ${Math.round(slowest)} ms, trả về lớn nhất ${Math.round(largest / 1024)} KB nén / ${Math.round(raw / 1024)} KB chữ`);
+times.sort((a, b) => a - b);
+console.log(`lệnh giữa ${Math.round(times[times.length >> 1])} ms, 95% ${Math.round(times[Math.floor(times.length * 0.95)])} ms, chậm nhất ${Math.round(slowest)} ms (${slowAt}), trả về lớn nhất ${Math.round(largest / 1024)} KB nén / ${Math.round(raw / 1024)} KB chữ`);
 if (errors.length) console.log([...new Set(errors.map((text) => text.slice(0, 900)))].slice(0, 6).join("\n---\n"));
 if (fails.length) {
   writeFileSync(join(tmpdir(), "apk-loi.json"), JSON.stringify(fails.slice(0, 40)));

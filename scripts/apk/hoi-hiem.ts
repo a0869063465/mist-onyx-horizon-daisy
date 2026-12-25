@@ -83,7 +83,12 @@ const withMe = (match: Tran, more: object) => withState(match, (s) => ({ players
 
 /** Đòn lan của đối thủ còn từ 2 nhánh: tìm bằng cách thử mọi skill. */
 /** Thương quản long nhắm ngẫu nhiên: thử lại tới khi đòn trúng hai quái hàng sau. */
+let spreadText = "";
 function spread(): Tran | null {
+  spreadText ||= freeze(findSpread()!);
+  return thaw(spreadText);
+}
+function findSpread(): Tran | null {
   for (let attempt = 0; attempt < 60; attempt += 1) {
     const id = "thuong-quan-long";
     for (let index = 0; index < 4; index += 1) {
@@ -120,7 +125,9 @@ const CASES: Case[] = [
   { name: "chặn từng nhánh", title: /^Chặn$/, make: () => spread()!, open: (match) => { const pick = look(match).mo.find((row) => row.loai === "chan"); if (pick) handle(match, "mo", { buoc: match.buoc, loai: "chan", uid: pick.uid }); } },
 ];
 
-export function run() {
+/** Tách sổ tạm và bỏ phần ghi nhật ký của web, như cửa APK chạy thật. */
+export const run = () => D.apart(null, runAll).value;
+function runAll() {
   const fails: string[] = [];
   const seen: string[] = [];
   for (const test of CASES) {

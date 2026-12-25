@@ -7803,11 +7803,17 @@ export function prismBase(mon: FieldMon): string | null {
   if (!card || (starsOf(card) >= 7 && id !== "mat-xanh-huy-diet") || FORMS.some((form) => form.id === id)) return null;
   return id;
 }
-/** Mọi lựa chọn của Kính vạn hoa lúc này: uid quái đồng minh sao chép được, và PRISM_DRAW nếu bộ còn Harpie Lady. */
+/** Khoá chọn 1 quái đồng minh đang ở trên tay (chủ game 24/12: Kính vạn hoa, Liên kết sức mạnh nhận cả sân lẫn tay). */
+export const HAND_PICK = "hand:";
+export function handPick(player: Player, pick: string | null | undefined): PileMon | null {
+  return pick?.startsWith(HAND_PICK) ? player.reserve[Number(pick.slice(HAND_PICK.length))] ?? null : null;
+}
+/** Mọi lựa chọn của Kính vạn hoa lúc này: uid quái đồng minh sao chép được (trên sân hoặc "hand:N"), và PRISM_DRAW nếu bộ còn Harpie Lady. */
 export function prismPicks(state: Duel, side: Side): string[] {
   const player = state.players[side];
   const allies = player.field.filter((mon): mon is FieldMon => Boolean(mon && mon.hp > 0 && prismBase(mon))).map((mon) => mon.uid);
-  return [...allies, ...(player.monsterDeck.some((held) => held.id === GIRL) ? [PRISM_DRAW] : [])];
+  const held = player.reserve.flatMap((pile, index) => (prismBase({ cardId: pile.id } as FieldMon) ? [`${HAND_PICK}${index}`] : []));
+  return [...allies, ...held, ...(player.monsterDeck.some((held) => held.id === GIRL) ? [PRISM_DRAW] : [])];
 }
 function castPrism(state: Duel, side: Side, pick: string | null): Duel {
   const you = state.players[side];
@@ -7819,9 +7825,10 @@ function castPrism(state: Duel, side: Side, pick: string | null): Duel {
     return note(patch({ ...state, seq: state.seq + 1 }, side, drawn), `Kính vạn hoa: ${sideName(side)} lấy 1 Harpie Lady từ bộ bài lên tay.`, "spell");
   }
   const mon = pick ? you.field.find((unit) => unit?.uid === pick) ?? null : null;
-  const base = mon ? prismBase(mon) : null;
-  if (!mon || !base) return note(state, "Kính vạn hoa không còn quái để sao chép.", "spell");
-  const copy: PileMon = { ...asPile(base, 1, undefined, Boolean(mon.fake)), copied: true };
+  const held = handPick(you, pick);
+  const base = mon ? prismBase(mon) : held ? prismBase({ cardId: held.id } as FieldMon) : null;
+  if (!base) return note(state, "Kính vạn hoa không còn quái để sao chép.", "spell");
+  const copy: PileMon = { ...asPile(base, 1, undefined, Boolean((mon ?? held)?.fake)), copied: true };
   return note(patch({ ...state, seq: state.seq + 1 }, side, { ...you, reserve: [...you.reserve, copy] }), `Kính vạn hoa: ${sideName(side)} nhận bản sao ${monsterCard(base)?.name ?? ""} (1 máu hiện tại) lên tay.`, "spell");
 }
 
@@ -10513,12 +10520,6 @@ function assignBlockCore(state: Duel, blockerUid: string, withSkill = false, bra
       ...next.players[defender],
       field: next.players[defender].field.map((mon) => (mon?.uid === blocker.uid ? spentAct(mon) : mon)),
     });
-  }
-  if (smashPlain(blocker)) {
-    const owner = next.players[defender];
-    const paid = pay(owner, 1);
-    if (!paid) return note(state, "Cần 1 mana.");
-    next = patch(next, defender, paid);
   }
   const veiled = next.players[defender].field.find((mon) => mon?.uid === blocker.uid) ?? null;
   if (shadeHidden(veiled)) {
@@ -14884,7 +14885,7 @@ function grantAtk(mon: FieldMon, n: number): FieldMon {
 
 /** The one-eyed giants that carry Đập phá (Khổng lồ 1 mắt, mặc giáp, thủ lĩnh). */
 const SMASHERS = ["khong-lo-mot-mat", "khong-lo-mac-giap", "khong-lo-thu-linh"];
-const isSmasher = (id: string) => SMASHERS.includes(id);
+export const isSmasher = (id: string) => SMASHERS.includes(id);
 
 /** Đập phá không còn tiêu hao mana khi chủ động đánh thường, cả 3 Khổng lồ chung bộ skill (chủ game 21/12, Gc1). */
 function smashPays(_mon: FieldMon): boolean {
@@ -26408,10 +26409,12 @@ export function linkPicks(player: Player, cardId: string): string[] {
 /** Đồng minh trên sân chọn được cho Liên kết sức mạnh: còn lá trong nhóm để lấy. */
 export function linkAllies(state: Duel, side: Side): string[] {
   const player = state.players[side];
-  return heartTargets(state, side).filter((uid) => {
+  const field = heartTargets(state, side).filter((uid) => {
     const mon = player.field.find((unit) => unit?.uid === uid);
     return Boolean(mon && linkPicks(player, mon.cardId).length);
   });
+  const held = player.reserve.flatMap((pile, index) => (linkPicks(player, pile.id).length ? [`${HAND_PICK}${index}`] : []));
+  return [...field, ...held];
 }
 
 export function linkReady(state: Duel, side: Side): boolean {
@@ -26425,7 +26428,10 @@ function castLink(state: Duel, side: Side, handIndex: number, targetUid: string 
   const player = state.players[side];
   const card = spellCard(LINK_CARD)!;
   if (!replay && !linkReady(state, side)) return note(state, `${card.name} dùng ở lượt chính của bạn hoặc khi bạn giữ quyền đáp trong chuỗi, cần 1 đồng minh có nhóm liên kết còn lá trong bộ bài.`);
-  const ally = targetUid && linkAllies(state, side).includes(targetUid) ? player.field.find((mon) => mon?.uid === targetUid) ?? null : null;
+  const open = targetUid && linkAllies(state, side).includes(targetUid) ? targetUid : null;
+  const unit = open ? player.field.find((mon) => mon?.uid === open) ?? null : null;
+  const held = handPick(player, open);
+  const ally = unit ? { uid: unit.uid, cardId: unit.cardId, name: cardOf(unit).name } : held && open ? { uid: open, cardId: held.id, name: monsterCard(held.id)?.name ?? held.id } : null;
   if (!ally) return note(state, "Chọn 1 quái thú đồng minh có nhóm liên kết còn lá trong bộ bài.");
   const tolled = Boolean(player.tolls?.[handIndex]);
   if (!replay) {
@@ -26439,7 +26445,7 @@ function castLink(state: Duel, side: Side, handIndex: number, targetUid: string 
   const you: Player = { ...dropped, spent: [...(dropped.spent ?? []), card.id] };
   let next = pingStars(patch({ ...state, seq: state.seq + 1 }, side, you), side, before, you.stars);
   const picks = linkPicks(next.players[side], ally.cardId);
-  next = note(next, `${card.name}: ${sideName(side)} chọn 1 lá trong nhóm liên kết của ${cardOf(ally).name} từ bộ bài lên tay.`, "spell");
+  next = note(next, `${card.name}: ${sideName(side)} chọn 1 lá trong nhóm liên kết của ${ally.name} từ bộ bài lên tay.`, "spell");
   next = { ...next, linkAsk: { side, uid: ally.uid, picks } };
   return next.step === "respond" ? keep(next) : next;
 }
@@ -27919,7 +27925,8 @@ export function fuseGatePicks(state: Duel, side: Side): FuseGatePick[] {
   const player = state.players[side];
   const out: FuseGatePick[] = [];
   const add = (pick: string, id: string) => {
-    if (!isFuseMat(id)) return;
+    // Chủ game 24/12: lá quái dung hợp không chọn được, chỉ lá nguyên liệu (quái dung hợp bậc 1 cũng không).
+    if (!isFuseMat(id) || fuseTier(clockBase(id)) > 0) return;
     const draws = fuseGroupLeft(player, id);
     if (draws.length) out.push({ pick, id, draws });
   };

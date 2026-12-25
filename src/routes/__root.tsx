@@ -1,3 +1,4 @@
+import { AccountSyncTick } from "@/components/account-sync-tick";
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
@@ -60,6 +61,7 @@ export const Route = createRootRoute({
           <Outlet />
           <AccountGate />
           <FriendPulse />
+          <AccountSyncTick />
         </AuthProvider>
         <GameLoad jobs={gameJobs} />
         <PerfProbe />

@@ -1,4 +1,5 @@
 import type { Duel } from "./duel";
+import { journalTail, type JournalRow } from "./match-journal";
 
 /**
  * Sao chép lịch sử trận (chủ game 12/12): một bấm chép lại cả trận để dán cho Claude tra lỗi. Chỉ đọc từ trận đang
@@ -6,7 +7,7 @@ import type { Duel } from "./duel";
  */
 /** Ghi chú giữ-lá (chủ game 19/12): chủ game giữ vào lá/ô, điền lỗi, bấm OK thì nằm đây, nhập vào báo cáo, xoá khi sang trận mới. */
 export type MatchNoteKind = "bug" | "teach";
-export type MatchNote = { kind: MatchNoteKind; at: string; where: string; text: string; turn: number; step: string; clock: number | null; events: number; board: unknown };
+export type MatchNote = { kind: MatchNoteKind; at: string; where: string; text: string; turn: number; step: string; clock: number | null; events: number; board: unknown; state?: unknown; journal?: JournalRow[] };
 let notes: MatchNote[] = [];
 let notesMid: string | null = null;
 /** Thế cờ tối thiểu lúc ghi (chủ game 22/12): máu, mana, sao, tay, kho, sân từng bên. */
@@ -27,7 +28,10 @@ export function addMatchNote(duel: Duel, where: string, text: string, kind: Matc
     notes = [];
     notesMid = duel.mid ?? "";
   }
-  notes.push({ kind, at: new Date().toISOString(), where, text, turn: duel.turn, step: duel.step, clock: duel.clock ?? null, events: duel.events?.length ?? 0, board: boardOf(duel) });
+  // Ghi chú lỗi (chủ game 24/12): kèm nguyên trạng thái trận và nhật ký hiệu ứng, để `scripts/nap-van.mjs` nạp lại đúng thế cờ.
+  const { events: _events, log: _log, ...rest } = duel;
+  const full = kind === "bug" ? { state: structuredClone(rest), journal: journalTail(60) } : {};
+  notes.push({ ...full, kind, at: new Date().toISOString(), where, text, turn: duel.turn, step: duel.step, clock: duel.clock ?? null, events: duel.events?.length ?? 0, board: boardOf(duel) });
 }
 export function matchNoteCount(duel: Duel): number {
   return notesMid === (duel.mid ?? "") ? notes.length : 0;
@@ -69,13 +73,12 @@ export function matchReport(duel: Duel): string {
   };
   const mine = notesMid === (duel.mid ?? "") ? notes : [];
   const huongDan =
-    "Đây là bản ghi một ván Clash of the Beasts do chủ game gửi. ghiChuDay: chủ game DẠY cách chơi, mỗi ghi chú giải thích vì sao đánh như vậy ở lượt (turn) / bước (step) đó, kèm thế cờ (board); hãy học theo cách nghĩ đó, chỗ nào không rõ thì hỏi lại chủ game. ghiChuLoi: lỗi game chủ game gặp, tách riêng để sửa, không dùng để học cách chơi. events và log là diễn biến từng nước, now là thế cờ cuối ván.";
+    "Đây là bản ghi một ván Clash of the Beasts do chủ game gửi. ghiChuDay: chủ game DẠY cách chơi, mỗi ghi chú giải thích vì sao đánh như vậy ở lượt (turn) / bước (step) đó, kèm thế cờ (board); hãy học theo cách nghĩ đó, chỗ nào không rõ thì hỏi lại chủ game. ghiChuLoi: lỗi game chủ game gặp, tách riêng để sửa, không dùng để học cách chơi; lưu file rồi chạy `node scripts/nap-van.mjs <file>` (state = trạng thái trận đầy đủ, journal = hiệu ứng, âm, cú lao, thông báo vừa chạy). events và log là diễn biến từng nước, now là thế cờ cuối ván.";
   return JSON.stringify({
     huongDan,
     head,
     ghiChuDay: mine.filter((note) => note.kind === "teach"),
     ghiChuLoi: mine.filter((note) => note.kind !== "teach"),
-    ghiChu: mine,
     now: sides,
     log: duel.log,
     events,

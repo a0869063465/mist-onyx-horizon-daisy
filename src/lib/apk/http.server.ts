@@ -3,9 +3,11 @@
  * (`nuoc`, `tra-loi`, `thu`, `mo`, `lam`).
  * Trận cất trong bảng riêng `clash_apk_matches` của kho sẵn có (mỗi lệnh có thể rơi vào một máy chủ khác nhau).
  */
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { getSql } from "@/lib/db";
+import { allow, callerOf, LIMITS } from "@/lib/rate-limit";
+import { ghiTran, taiKhoan, tenCuaPhien } from "./tai-khoan.server.ts";
 import { freeze, handle, newMatch, readDeck, reply, thaw, VERBS, type Match } from "./tran.ts";
 
 /** Trận bỏ quá một ngày thì xoá. */
@@ -16,8 +18,7 @@ const FULL_IDLE = 2 * 60 * 60 * 1000;
 /** Cửa này không đòi đăng nhập: mỗi người gọi (địa chỉ mạng) giữ tối đa chừng này trận, cả kho tối đa chừng này. */
 export const PER_CALLER = 5;
 export const MAX_MATCHES = 300;
-/** Số lần gọi tối đa của một người gọi trong một khung giờ: mở trận, và đi nước + đọc trận. */
-export const LIMITS = { open: { max: 10, ms: 10 * 60 * 1000 }, play: { max: 150, ms: 60 * 1000 } };
+export { LIMITS };
 const MAX_BODY = 20_000;
 
 const HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
@@ -51,32 +52,6 @@ async function load(id: string): Promise<{ match: Match; data: string } | null> 
   const sql = await getSql();
   const [row] = await sql<{ data: string }>`select data from clash_apk_matches where id = ${id}`;
   return row?.data ? { match: unpack(row.data), data: row.data } : null;
-}
-
-/**
- * Người gọi: địa chỉ mạng do Vercel ghi (điện thoại không giả được), IPv6 gộp theo /64. Kho chỉ cất mã băm.
- */
-function callerOf(request: Request): string {
-  const ip = (request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0] ?? "").trim().toLowerCase();
-  let net = ip;
-  if (ip.includes(":") && !ip.includes(".")) {
-    const [head = "", tail] = ip.split("::");
-    const left = head ? head.split(":") : [];
-    const right = tail ? tail.split(":") : [];
-    const all = tail === undefined ? left : [...left, ...Array<string>(Math.max(0, 8 - left.length - right.length)).fill("0"), ...right];
-    net = all.slice(0, 4).join(":");
-  }
-  return createHash("sha256").update(`apk:${net || "?"}`).digest("hex").slice(0, 24);
-}
-
-/** Đếm một lần gọi; false khi đã vượt mức trong khung giờ này. */
-async function allow(caller: string, kind: keyof typeof LIMITS): Promise<boolean> {
-  const sql = await getSql();
-  const { max, ms } = LIMITS[kind];
-  const slot = Math.floor(Date.now() / ms) * ms;
-  const [row] = await sql<{ n: number }>`insert into clash_apk_hits (caller, kind, slot, n) values (${caller}, ${kind}, ${slot}, 1)
-    on conflict (caller, kind, slot) do update set n = clash_apk_hits.n + 1 returning n`;
-  return Number(row!.n) <= max;
 }
 
 /**
@@ -138,10 +113,17 @@ export async function apkRequest(request: Request, path: string): Promise<Respon
 async function answer(request: Request, path: string): Promise<Response> {
   try {
     const [root, id, verb, extra] = path.split("/");
-    if (root !== "tran" || extra !== undefined) return send(404, { loi: "khong-co" });
     const caller = callerOf(request);
+    if (root === "tk" && id && !verb && request.method === "POST") {
+      if (!(await allow(await getSql(), caller, id === "dang-nhap" ? "login" : "account"))) return send(429, { loi: "qua-nhieu" });
+      const body = await readBody(request);
+      if (!body) return send(400, { loi: "than" });
+      const out = await taiKhoan(id, body);
+      return send(out.status, out.body);
+    }
+    if (root !== "tran" || extra !== undefined) return send(404, { loi: "khong-co" });
     const opening = request.method === "POST" && !id;
-    if (!(await allow(caller, opening ? "open" : "play"))) return send(429, { loi: "qua-nhieu" });
+    if (!(await allow(await getSql(), caller, opening ? "open" : "play"))) return send(429, { loi: "qua-nhieu" });
     if (opening) {
       const body = await readBody(request);
       if (!body) return send(400, { loi: "than" });
@@ -151,6 +133,8 @@ async function answer(request: Request, path: string): Promise<Response> {
       const seat = await reserve(fresh, caller);
       if (seat !== "ok") return send(seat === "het-cho" ? 503 : 429, { loi: seat });
       const made = newMatch(fresh, deck);
+      const name = body.phien === undefined ? null : await tenCuaPhien(body.phien);
+      if (name) made.match.acc = name;
       await save(made.match, "");
       return send(200, made.body);
     }
@@ -162,8 +146,16 @@ async function answer(request: Request, path: string): Promise<Response> {
       const body = await readBody(request);
       if (!body) return send(400, { loi: "than" });
       const before = mark(match);
+      const running = match.state.winner === null;
       const done = handle(match, verb, body);
-      if (mark(match) === before || (await save(match, data))) return send(done.status, done.body);
+      if (mark(match) === before) return send(done.status, done.body);
+      if (await save(match, data)) {
+        const { winner } = match.state;
+        // Ghi lịch sử đúng một lần lúc trận vừa xong; ghi hỏng thì trận vẫn trả về bình thường.
+        if (running && match.acc && match.start && (winner === 0 || winner === 1))
+          await ghiTran(match.acc, { id: match.id, startedAt: match.start, winner, machine: match.machine ?? null, decks: match.decks ?? null }).catch((error) => console.error(error));
+        return send(done.status, done.body);
+      }
       const now = await load(match.id);
       return now ? send(409, reply(now.match)) : send(404, { loi: "mat-tran" });
     }

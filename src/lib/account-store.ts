@@ -1,3 +1,5 @@
+import { forgetHistory } from "./match-history";
+import { hashOf, HISTORY_KEY, slimHistory, TRACKED } from "./sync-merge";
 import type { AccountView } from "./account-core";
 
 /**
@@ -11,10 +13,16 @@ import type { AccountView } from "./account-core";
 const ACCOUNT_KEY = "clash-account";
 const ID_KEY = "clash-player-id";
 const PREFIX = "clash-";
+/** Sổ đồng bộ (`account-sync.ts`): không mang tiền tố `clash-` để không lọt vào dữ liệu. */
+export const SYNC_KEY = "cbsync";
+/** Sổ thuộc về đúng phiên đăng nhập này: phiên khác (đăng nhập lại) thì coi như chưa có sổ. */
+export const syncOwner = (token: string) => token.slice(0, 16);
 /** Thiết lập chung của máy (không theo tài khoản). */
-const DEVICE_KEYS = new Set([ACCOUNT_KEY, "clash-sound", "clash-vol-fx", "clash-vol-tap", "clash-vol-music"]);
-/** Lịch sử trận còn một bản trong IndexedDB (match-history.ts). */
-const HISTORY_DB = "clash-match-db";
+export const DEVICE_KEYS = new Set([ACCOUNT_KEY, "clash-sound", "clash-vol-fx", "clash-vol-tap", "clash-vol-music"]);
+/** Phiên đã đóng ở máy chủ mà máy còn dữ liệu: tên tài khoản của dữ liệu đó. Đăng nhập lại đúng tên thì chơi tiếp, không dọn. */
+const LEFT_KEY = "cbleft";
+/** Dữ liệu của tài khoản trước, chưa chắc đã lên kho hết, cất lại khi người khác đăng nhập trên máy này. */
+const KEEP_KEY = "cbkeep";
 
 export type SavedAccount = Omit<AccountView, "data">;
 
@@ -51,6 +59,50 @@ export function needsCharacter(): boolean {
   return Boolean(account && !account.displayName);
 }
 
+/** Máy chủ không nhận phiên này nữa: quay về màn Đăng nhập, dữ liệu trên máy để nguyên. */
+export function dropSession(token: string) {
+  const account = savedAccount();
+  if (account?.token !== token) return;
+  localStorage.setItem(LEFT_KEY, account.username.toLowerCase());
+  localStorage.removeItem(ACCOUNT_KEY);
+}
+
+type Kept = { username: string; data: string; meta: string | null };
+
+/** Dữ liệu còn trên máy là của tài khoản khác: cất một bản rồi mới dọn (đầy bộ nhớ thì chịu, vẫn dọn). */
+function keepLeft() {
+  const username = localStorage.getItem(LEFT_KEY);
+  if (!username) return;
+  const kept: Kept = { username, data: slimPack(), meta: localStorage.getItem(SYNC_KEY) };
+  wipeDevice();
+  try {
+    localStorage.setItem(KEEP_KEY, JSON.stringify(kept));
+  } catch {
+    // Không đủ chỗ.
+  }
+}
+
+function takeKept(username: string): Kept | null {
+  try {
+    const kept = JSON.parse(localStorage.getItem(KEEP_KEY) ?? "null") as Kept | null;
+    if (!kept || kept.username !== username) return null;
+    localStorage.removeItem(KEEP_KEY);
+    return kept;
+  } catch {
+    return null;
+  }
+}
+
+/** Sổ đồng bộ của phiên cũ dùng tiếp cho phiên mới của cùng tài khoản. */
+function reownMeta(raw: string | null, token: string) {
+  if (!raw) return;
+  try {
+    localStorage.setItem(SYNC_KEY, JSON.stringify({ ...(JSON.parse(raw) as object), user: syncOwner(token) }));
+  } catch {
+    localStorage.removeItem(SYNC_KEY);
+  }
+}
+
 function deviceKeys(): string[] {
   const keys: string[] = [];
   for (let i = 0; i < localStorage.length; i += 1) {
@@ -70,9 +122,18 @@ export function packDevice(): string {
   return JSON.stringify(pack);
 }
 
+/** Gói gửi đi: lịch sử quá lớn thì gọt chi tiết ván cũ. */
+function slimPack(): string {
+  const pack = JSON.parse(packDevice()) as Record<string, string>;
+  if (pack[HISTORY_KEY]) pack[HISTORY_KEY] = slimHistory(pack[HISTORY_KEY]);
+  return JSON.stringify(pack);
+}
+
 /** Dọn dữ liệu theo tài khoản trên máy (giữ âm lượng / nhạc). */
 export function wipeDevice(keepAccount = false) {
   for (const key of deviceKeys()) localStorage.removeItem(key);
+  localStorage.removeItem(SYNC_KEY);
+  localStorage.removeItem(LEFT_KEY);
   if (!keepAccount) localStorage.removeItem(ACCOUNT_KEY);
   try {
     const gone: string[] = [];
@@ -84,11 +145,7 @@ export function wipeDevice(keepAccount = false) {
   } catch {
     // sessionStorage có thể bị chặn: không sao.
   }
-  try {
-    (globalThis as { indexedDB?: IDBFactory }).indexedDB?.deleteDatabase(HISTORY_DB);
-  } catch {
-    // Không xoá được bản IndexedDB thì thôi.
-  }
+  forgetHistory();
 }
 
 /** Đổ gói dữ liệu về máy. Gói hỏng thì bỏ qua (máy trắng). */
@@ -107,15 +164,33 @@ function restoreDevice(data: string | null) {
 /** Sau khi đăng ký: dữ liệu máy giữ nguyên, ID người chơi theo tài khoản. */
 export function afterRegister(account: AccountView) {
   const { data: _data, ...saved } = account;
+  keepLeft();
   localStorage.setItem(ID_KEY, account.playerId);
   writeAccount(saved);
 }
 
-/** Sau khi đăng nhập: máy theo dữ liệu của tài khoản (gói đã cất), ID người chơi theo tài khoản. */
+/** Sau khi đăng nhập: máy theo dữ liệu của tài khoản (kho dùng chung), ID người chơi theo tài khoản. */
 export function afterLogin(account: AccountView) {
   const { data, ...saved } = account;
-  wipeDevice();
-  restoreDevice(data);
+  const name = account.username.toLowerCase();
+  if (localStorage.getItem(LEFT_KEY) === name) {
+    // Cùng tài khoản, phiên trước bị đóng giữa chừng: máy còn thay đổi chưa gửi, giữ nguyên rồi đồng bộ sẽ gộp.
+    localStorage.removeItem(LEFT_KEY);
+    reownMeta(localStorage.getItem(SYNC_KEY), account.token);
+  } else {
+    keepLeft();
+    const kept = takeKept(name);
+    wipeDevice();
+    restoreDevice(kept?.data ?? data);
+    if (kept) reownMeta(kept.meta, account.token);
+    else {
+      // Máy vừa lấy dữ liệu của tài khoản: ghi sổ đồng bộ để lần sau biết khoá nào đổi ở đâu (`account-sync.ts`).
+      const pack = Object.entries(JSON.parse(packDevice()) as Record<string, string>);
+      const base = Object.fromEntries(pack.map(([k, v]) => [k, hashOf(v)]));
+      const vals = Object.fromEntries(pack.filter(([k]) => TRACKED.has(k)));
+      localStorage.setItem(SYNC_KEY, JSON.stringify({ user: syncOwner(account.token), rev: 0, base, vals, fresh: false }));
+    }
+  }
   localStorage.setItem(ID_KEY, account.playerId);
   writeAccount(saved);
 }
@@ -145,14 +220,23 @@ export async function logoutDevice(): Promise<{ ok: true } | { ok: false; error:
     wipeDevice();
     return { ok: true };
   }
+  // Đưa thay đổi cuối lên kho trước; không được thì giữ nguyên máy.
+  const { dirty, syncFresh } = await import("./account-sync");
   const { logoutAccount } = await import("./account");
+  if (!(await syncFresh())) {
+    // Lần đăng xuất trước đã xong mà mất câu trả lời: phiên không còn, máy đã quay về chờ đăng nhập.
+    if (!savedAccount()) return { ok: true };
+    return { ok: false, error: "Không kết nối được máy chủ, thử lại sau." };
+  }
   let res: { ok: boolean; error?: string };
   try {
-    res = await logoutAccount({ data: { token: account.token, data: packDevice() } });
+    res = await logoutAccount({ data: { token: account.token, data: slimPack(), synced: true } });
   } catch {
     return { ok: false, error: "Không kết nối được máy chủ, thử lại sau." };
   }
   if (!res.ok) return { ok: false, error: res.error ?? "Chưa đăng xuất được." };
-  wipeDevice();
+  // Trong lúc chờ mà máy còn đổi thêm thì không dọn: để lần đăng nhập sau gộp lên.
+  if (dirty()) dropSession(account.token);
+  else wipeDevice();
   return { ok: true };
 }
