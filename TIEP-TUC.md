@@ -5,7 +5,7 @@ Bản gọn, nạp tự động. Chi tiết từng tính năng đã làm nằm �
 Cách ghi: mỗi việc mới/đang làm chỉ ghi 3 dòng ngắn ở mục "Đang dở" dưới đây. Làm xong và chủ game đã duyệt/áp `main` thì chuyển chi tiết sang `docs/nhat-ky.md`, xoá khỏi đây.
 
 ## Đang dở (bản RẤT gọn, 18/12; nguyên văn từng việc ở `docs/viec-dang-do-luu.md`, KHÔNG nạp tự động: làm việc nào thì `grep -n "tên"` rồi đọc mục đó TRƯỚC khi làm). Mỗi việc tối đa 1 dòng ở đây; xong và duyệt thì chuyển sang `docs/nhat-ky.md`.
-- VIDEO HƯỚNG DẪN PHẦN 1 (25/12, đang chờ giọng): chỉ hệ thống mana + lên sao, CHƯA quay (bị dừng); chờ chủ game gửi file giọng đọc lời mana (nam miền Bắc), rồi quay trận + phụ đề khớp giọng.
+- VIDEO HƯỚNG DẪN PHẦN 1 (25/12, ĐÃ dựng bản cuối 67 s, gửi chủ game, CHỜ xem): mana + lên sao; file và mã dựng ở scratchpad phiên (chưa lưu vào repo); phần 2-4 làm sau.
 - 6 LỖI VÁN 24/12 (đợt 2, XONG trên nhánh `claude/modest-hypatia-6hkbnu`, ĐÃ áp main 25/12 962d634, CHƯA thử mắt): Kính vạn hoa + Liên kết chọn cả quái trên tay (`hand:N`, bài `chon-tren-tay-rules.mjs`; tóm tắt Claude sửa, chủ game ĐÃ DUYỆT 25/12); phép thứ 2 sau siêu tốc; dự báo Đập phá + Cổng dung hợp; hàng đề xuất Khổng lồ mặc giáp. Hỏng sẵn từ trước: `horn-rules`, `apk-hoi-rules`, `apk-tran-rules`.
 - HƯỚNG DẪN CƠ BẢN HẾT KẸT 24/12 (nhánh `claude/sua-huong-dan`, ĐÃ áp main, CHƯA thử điện thoại; tsc 0, round-rules 195/195, Playwright đi hết bài): `tutorial.tsx`, `lib/tutorial.ts`; CHỜ chủ game quyết chữ bước 7-10, 20 (chi tiết ở `docs/viec-dang-do-luu.md`).
 - BẢN CHÉP VÁN ĐỦ TRẠNG THÁI 24/12 (XONG, ĐÃ áp main 24/12 7ca5402): ghi chú lỗi kèm state + nhật ký hiệu ứng/thông báo (`match-journal.ts`); nạp bằng `scripts/nap-van.mjs`; luật ở CLAUDE.md.
