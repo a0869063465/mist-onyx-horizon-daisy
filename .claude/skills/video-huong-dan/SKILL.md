@@ -11,7 +11,12 @@ description: Quy trình cố định dựng video hướng dẫn chơi (cảnh q
 - Playwright + Chromium (quay trận thật từ game), FFmpeg (ghép, trộn tiếng, xuất), sherpa-onnx Whisper small (nghe lại giọng để kiểm chữ; cài qua pip, mẫu tải từ GitHub release của sherpa-onnx).
 - Giọng đọc: chủ game tự tạo bằng Grok "nhân bản giọng nói", gửi mp3.
 - Skill `chu-mo-ta` cho mọi chữ hiện trên màn hình.
-- Tham khảo cách làm chuyển động: `charlie947/motion-graphics-skills` trên GitHub (chỉ đọc; không chép vào dự án, không chạy script của nó; muốn kéo về phải được chủ game cho phép).
+- Tham khảo (đọc ở bước 6-7), chép từ `charlie947/motion-graphics-skills` (MIT, giấy phép ở `tham-khao/LICENSE`):
+  - `tham-khao/hieu-ung-chuyen-dong.md` và `tham-khao/effects.md`: hiệu ứng chuyển động.
+  - `tham-khao/video-giai-thich.md`: cách dựng video giải thích.
+  - `tham-khao/xuat-video-doc.md`: xuất video dọc 1080x1920.
+  - Lệnh cài đặt ghi trong các file này (`npx skills add ...`) KHÔNG tự chạy; muốn cài gì thì hỏi chủ game.
+  - Chỗ nào lệch với mục "Chủ game đã chốt" thì theo chủ game.
 
 ## Quy trình (đúng thứ tự)
 1. **Chốt nội dung trước.** Hỏi chủ game các ý cần nói, rồi viết MỘT bản lời đọc đầy đủ. Mỗi đoạn đọc 20-60 giây, tối đa 2 đoạn. Chỉ nói ý chính; tên lá ví dụ chỉ hiện bằng hình, trừ nhóm chủ game bảo kể tên.
