@@ -8,10 +8,10 @@ import ts from "typescript";
 
 /** Những gì lấy từ play.tsx. */
 export const PLAY_NAMES = [
-  "unitRows", "attackTerms", "boardActor", "heldGems", "reserveLive", "answerUsable", "slowUsable", "spellDragLive", "tollOk", "springPicks",
+  "unitRows", "attackTerms", "boardActor", "heldGems", "reserveLive", "spellDragLive", "tollOk", "springPicks",
   "isSpring", "isTome", "wileOf", "SLOW_AIM", "ambushReady", "twoStep", "allySkill", "faceSkill", "shotSkill", "chronoImmortal",
-  "chronoSpecial", "tideCost", "harpyAlert", "monsterAlert", "gnawReady", "tired", "twinSkillOpen", "offerText", "ROW_SLOTS",
-  "SKILL_GLOW", "glowKind", "formOf", "fieldFuseDone",
+  "chronoSpecial", "tideCost", "tired", "twinSkillOpen", "offerText", "ROW_SLOTS",
+  "SKILL_GLOW", "glowKind", "formOf",
 ];
 
 const ROUTES = join(dirname(fileURLToPath(import.meta.url)), "../../src/routes");

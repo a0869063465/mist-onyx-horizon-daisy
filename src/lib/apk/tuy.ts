@@ -3,6 +3,7 @@
  * đúng các hàm tương ứng của src/routes/play.tsx (handActions, runHandSpell, onUnit, askRow, các PickPanel).
  */
 import * as D from "@/lib/duel";
+import * as G from "@/lib/glow";
 import { monsterCard, spellCard } from "@/lib/catalog";
 import * as K from "@/lib/catalog";
 import { askLabel, chipLabel } from "@/lib/card-edits";
@@ -11,8 +12,9 @@ import { bookSkill, skillCost } from "@/lib/skill-book";
 import { skillBrief, spellBrief } from "@/lib/icon-briefs";
 import { speedTone } from "@/lib/spell-kinds";
 import { findFusion, findKnightFusion } from "@/lib/fusion";
+import { fieldBindsFor } from "@/lib/field-chips";
 import * as P from "web:play";
-import { changed } from "./nuoc-di.ts";
+import { changed, type Move } from "./nuoc-di.ts";
 import {
   askHead, chiSan, confirm, DONG, fieldThe, FOE, handSpellThe, heldThe, hoi, ME, moi, monThe, pick, rowsAsk, spellHead, spellThe, tiep,
   type Bang, type Builder, type Duel, type Head, type Nut, type The, type Tra, type Viec,
@@ -22,6 +24,13 @@ import { canPlay, isMine } from "./bang.ts";
 type Slot = D.Slot;
 type Row = "front" | "back";
 const nhac = (text: string): Tra => ({ nhac: text });
+/** Trận mới do bảng làm ra là kết quả của nước nào: `nuocDi` lấy lại để khớp đúng bảng của web (`spellMoves`, `skillMoves`). */
+const madeBy = new WeakMap<Duel, Move>();
+const by = (next: Duel, act: Move): Tra => {
+  madeBy.set(next, act);
+  return moi(next);
+};
+const useSkill = (s: Duel, uid: string, target: string | null, index: number, extra: string | null = null): Tra => by(D.useSkill(s, uid, target, index, true, extra), ["skill", uid, target, index, true, extra]);
 const you = (s: Duel) => s.players[ME];
 const foe = (s: Duel) => s.players[FOE];
 const monOn = (s: Duel, uid: string) => [...you(s).field, ...foe(s).field].find((unit) => unit?.uid === uid) ?? null;
@@ -30,7 +39,11 @@ const FIELD = () => Array.from({ length: D.FIELD_SLOTS }, (_, at) => at);
 
 // ---------------------------------------------------------------- Lá quái trên tay
 
-const took = (s: Duel, next: Duel) => next.players[ME].reserve.length < you(s).reserve.length;
+/** Có lá nào rời tay không. Không đếm số lá: Cổng dung hợp có thể rút ngay một lá quái bù vào. */
+export const took = (s: Duel, next: Duel) => {
+  const count = (duel: Duel, id: string) => you(duel).reserve.filter((held) => held.id === id).length;
+  return you(s).reserve.some((held) => count(next, held.id) < count(s, held.id));
+};
 const rowSlot = (s: Duel, row: Row, play: (slot: Slot) => Duel): Slot | null => (P.ROW_SLOTS[row] as Slot[]).find((slot) => took(s, play(slot))) ?? null;
 const summonAt = (s: Duel, index: number) => (slot: Slot) => (you(s).field[slot] ? s : D.summon(s, index, slot as 0));
 const hideAt = (s: Duel, index: number) => (slot: Slot) => (you(s).field[slot] ? s : D.summonHidden(s, index, slot));
@@ -135,7 +148,7 @@ function startFuse(index: number, opt: FuseOpt): Builder {
 }
 
 function fieldFuse(uids: string[], result: string): Builder {
-  return (s) => fuseRows(s, result, (slot) => D.fuseField(s, uids, slot), (next) => P.fieldFuseDone(s, next, ME, result), uids);
+  return (s) => fuseRows(s, result, (slot) => D.fuseField(s, uids, slot), (next) => D.playTook(s, next, ME), uids);
 }
 
 /** Vật tế của Ra (triệu hồi / hồi sinh / mượn xác). */
@@ -294,13 +307,14 @@ const payable = (s: Duel, index: number) => {
   const free = D.dragonFreeCard(you(s), id);
   return P.tollOk(free ? 0 : spellCard(id)?.gems ?? 0, !free && Boolean(you(s).tolls?.[index]), you(s).orb, you(s).flask);
 };
-const slowUseOf = (s: Duel, index: number) => canPlay(s) && P.slowUsable(you(s).hand[index]!, s, ME) && payable(s, index);
+// Như web (`glow.ts` `spellUse`): một phép thử luật cho cả việc sáng lá lẫn bấm dùng.
+const slowUseOf = (s: Duel, index: number) => canPlay(s) && G.spellUse(s, ME, index);
 const spellLive = (s: Duel, index: number) => {
   const id = you(s).hand[index];
-  return Boolean(id && spellCard(id) && isMine(s) && (P.answerUsable(id, s, ME, index) || slowUseOf(s, index) || P.spellDragLive(id, s, ME, index)));
+  return Boolean(id && spellCard(id) && isMine(s) && G.spellUse(s, ME, index));
 };
 
-const cast = (s: Duel, index: number, target: string | null, extra: string | null = null): Tra => moi(D.castSpell(s, index, target, false, extra));
+const cast = (s: Duel, index: number, target: string | null, extra: string | null = null): Tra => by(D.castSpell(s, index, target, false, extra), extra === null ? ["spell", index, target] : ["spell", index, target, extra]);
 /** Bảng chỉ sống khi lá còn đúng chỗ. */
 const holding = (index: number, id: string, build: (s: Duel) => Bang | null): Builder => (s) => (you(s).hand[index] === id ? build(s) : null);
 
@@ -804,7 +818,7 @@ function skillAim(uid: string, index: number, text = ""): Builder {
               chu: "Chọn 1 quái đồng minh để quái địch vừa chọn tấn công vào.",
               dau,
               uids: you(now).field.flatMap((unit) => (unit && unit.uid !== uid && D.useSkill(now, uid, unit.uid, index, true, target) !== now ? [unit.uid] : [])),
-              pick: (ally) => moi(D.useSkill(now, uid, ally, index, true, target)),
+              pick: (ally) => useSkill(now, uid, ally, index, target),
               huy,
             }),
           ),
@@ -821,18 +835,19 @@ function skillAim(uid: string, index: number, text = ""): Builder {
         chu: card.id === "robot-mini" && index === 1 ? "Chọn Long thần, để lắp ghép" : "",
         dau,
         uids: allies.filter((one) => (selfOk || one !== uid) && dockOk(one) && D.useSkill(s, uid, one, index, true) !== s),
-        pick: (target) => moi(D.useSkill(s, uid, target, index, true)),
+        pick: (target) => useSkill(s, uid, target, index),
         huy,
       });
     }
     const run = (target: string | null) => (P.shotSkill(card.id) ? D.declareSkill(s, uid, target, index) : D.useSkill(s, uid, target, index, true));
+    const done = (target: string | null) => by(run(target), P.shotSkill(card.id) ? ["declare", uid, target, index] : ["skill", uid, target, index, true, null]);
     const wind = card.id === D.WIND && index === 0 && foe(s).mirror > 0;
     return chiSan({
       chu: text,
       dau,
       uids: [...foes.filter((one) => run(one) !== s), ...(wind ? ["wall"] : [])],
-      ...(P.faceSkill(card.id, index) && run(null) !== s ? { khong: { khoa: "face", chu: "Người chơi", go: () => moi(run(null)) } } : {}),
-      pick: (target) => (target === "wall" ? moi(D.useSkill(s, uid, null, index, true, "wall")) : moi(run(target))),
+      ...(P.faceSkill(card.id, index) && run(null) !== s ? { khong: { khoa: "face", chu: "Người chơi", go: () => done(null) } } : {}),
+      pick: (target) => (target === "wall" ? useSkill(s, uid, null, index, "wall") : done(target)),
       huy,
     });
   };
@@ -863,11 +878,11 @@ function shellTarget(s: Duel, uid: string, index: number, dau: Head): Bang {
         const n = target ? D.truLanded(target, D.catapultDamage(ammo), foeField, shooter!) : D.catapultDamage(ammo);
         return `{act|Gây ${n} sát thương} lên {foe|${name}} (${Math.min(n, hp)}/${hp})`;
       },
-      onConfirm: (key) => moi(D.useSkill(now, uid, also === "face" || wallHit ? null : also, index, true, wallHit ? `${key}|${also}` : key)),
+      onConfirm: (key) => useSkill(now, uid, also === "face" || wallHit ? null : also, index, wallHit ? `${key}|${also}` : key),
       onCancel: () => tiep(skillAim(uid, index)),
     });
   };
-  const walls = ["wall", ...D.WALLS.map((wall) => wall.shot ?? "")].filter((key, at, all) => key && all.indexOf(key) === at && D.wallByShot(key) && can(key));
+  const walls = D.wallsUp(foe(s)).flatMap((wall) => (wall.shot && can(wall.shot) ? [wall.shot] : []));
   return chiSan({
     chu: "",
     dau,
@@ -882,7 +897,7 @@ function shellTarget(s: Duel, uid: string, index: number, dau: Head): Bang {
 function chrono(s: Duel, caster: string, target: string): Tra {
   const ally = you(s).field.find((unit) => unit?.uid === target);
   const enemy = foe(s).field.find((unit) => unit?.uid === target);
-  const boost = (now: Duel) => moi(D.useSkill(now, caster, target, 1, true));
+  const boost = (now: Duel) => useSkill(now, caster, target, 1);
   const board = (age: boolean, pass: boolean): Builder => (now) => {
     const mon = you(now).field.find((unit) => unit?.uid === caster);
     const nut: Nut[] = [
@@ -897,13 +912,13 @@ function chrono(s: Duel, caster: string, target: string): Tra {
             : boost(now),
       },
     ];
-    if (age) nut.push({ khoa: "age", chu: "Lão hoá", icon: "hourglass", kind: "active", go: () => moi(D.useSkill(now, caster, target, 0, true)) });
+    if (age) nut.push({ khoa: "age", chu: "Lão hoá", icon: "hourglass", kind: "active", go: () => useSkill(now, caster, target, 0) });
     if (pass) nut.push({ khoa: "khong", chu: "Không", go: () => DONG });
     return hoi({ dau: askHead("Phù thuỷ thời gian", mon?.cardId), than: [askLabel("phu-thuy-thoi-gian", "boost")], doc: true, nut, huy: () => DONG });
   };
   if (ally) {
     if (P.chronoImmortal(ally) || P.chronoSpecial(ally)) return tiep(board(false, true));
-    return moi(D.useSkill(s, caster, target, 0, true));
+    return useSkill(s, caster, target, 0);
   }
   if (!enemy || P.chronoImmortal(enemy)) return nhac("Không chọn được mục tiêu này");
   return tiep(board(!P.chronoSpecial(enemy), P.chronoSpecial(enemy)));
@@ -928,7 +943,7 @@ function rowsOf(s: Duel, uid: string, riposte: boolean, sink: Sink) {
     riposte,
     blessOn: false,
     onBless: () => undefined,
-    onChronoFlow: (id: string) => set(D.canTargetFoe(s) ? moi(D.useSkill(s, id, null, 2)) : nhac("Lượt đầu không được nhắm đối thủ.")),
+    onChronoFlow: (id: string) => set(D.canTargetFoe(s) ? useSkill(s, id, null, 2) : nhac("Lượt đầu không được nhắm đối thủ.")),
     onLure: (id: string) => set(tiep(lure(id))),
     onBlock: blockFit(s, uid) ? () => set(offerBlock(s, uid)) : undefined,
     onRebirth: (id: string) => set(tiep(rebirth(id))),
@@ -997,20 +1012,10 @@ function press(s: Duel, uid: string, key: string, riposte: boolean): Tra | null 
 /** Bấm quái mình có mở được danh sách nút không (điều kiện trong `onUnit`). */
 function menuOpens(s: Duel, mon: D.FieldMon): boolean {
   const playing = canPlay(s);
-  const sealed = mon.stun > 0 || (mon.chain ?? 0) > 0;
-  const harpy = P.harpyAlert(s, mon, ME);
-  if (sealed && !harpy) return false;
-  const free = mon.stun === 0 && (mon.chain ?? 0) === 0;
-  const hatch = playing && mon.cardId === "ken-ngai" && free && (mon.level ?? 0) >= 4 && (mon.level ?? 0) <= 5;
-  const reel = playing && mon.cardId === "may-quay-thuong" && !mon.spun && free && (mon.path ?? 0) === 0;
-  const hat = playing && (Boolean(mon.capped) || mon.cardId === "mu") && D.hatFree(s, ME, mon.uid);
-  if (hat || hatch || reel || harpy) return true;
-  const reactive =
-    P.gnawReady(s, mon, ME) ||
-    (!mon.dim && mon.cardId === "kizuran" && free && (playing || (s.step === "respond" && s.hold?.priority === ME))) ||
-    D.canWall(s, mon.uid) || D.spiritTargets(s, mon.uid).length > 0 || P.monsterAlert(s, mon, ME) || blockFit(s, mon.uid);
-  if (!playing && !reactive) return false;
-  return !P.tired(mon) || P.twinSkillOpen(s, ME, mon.uid) || (playing && Boolean(rowsOf(s, mon.uid, false, { out: null })?.rows.length));
+  const live = G.unitLive(s, ME, mon.uid);
+  if (live.has("armor") || live.has("lash") || (playing && live.has("uncap"))) return true;
+  if (G.alertGlow(s, ME, mon.uid) || blockFit(s, mon.uid) || live.has("cover")) return true;
+  return playing && Boolean(rowsOf(s, mon.uid, false, { out: null })?.rows.length);
 }
 
 export function buttonNuts(s: Duel, uid: string, riposte = false): Nut[] {
@@ -1027,12 +1032,115 @@ function monsterButtons(uid: string): Builder {
   };
 }
 
+// Nước đi lấy từ bảng ------------------------------------------------
+
+/** Mọi lựa chọn bấm một cái của bảng (bảng chọn lá thì bỏ qua: phải mở bảng). */
+const taps = (bang: Bang): string[] =>
+  bang.view.kieu === "chi-san" ? [...bang.view.uids, ...(bang.view.khong ? [bang.view.khong.khoa] : [])]
+  : bang.view.kieu === "hoi" ? bang.view.nut.filter((nut: Nut) => !nut.tat).map((nut: Nut) => nut.khoa)
+  : [];
+/** Đi tiếp từ `tra` có tới được một trận đổi không. Bảng chọn nhiều lá thì chỉ cần đủ lá; quá `left` lần thử thì coi là có. */
+function leads(s: Duel, tra: Tra | null | undefined, budget: { left: number }): boolean {
+  if (!tra) return false;
+  if ("moi" in tra) return changed(s, tra.moi);
+  if (!("tiep" in tra)) return false;
+  const bang = tra.tiep(s);
+  if (!bang) return false;
+  const many = bang.view.kieu === "chon" && (bang.view.can ?? 1) > 1;
+  if (many) return bang.view.the.length >= bang.view.can;
+  const keys = bang.view.kieu === "chon" ? bang.view.the.filter((card: The) => !card.khoaBam).map((card: The) => card.khoa) : taps(bang);
+  return keys.some((key: string) => budget.left-- <= 0 || leads(s, bang.tra?.([key], {}), budget));
+}
+
+/**
+ * Dùng lá phép `index` như bấm trên web (đã qua bảng Huỷ / OK): chạy luôn, mở bảng chọn, hay lời nhắc. null: lá không
+ * dùng được lúc này.
+ */
+export const useSpell = (s: Duel, index: number): Tra | null => (spellLive(s, index) ? runSpell(s, index) : null);
+
+/**
+ * Nước của lá phép trong `nuocDi`: mỗi quái chọn được một nước; phép không hỏi mục tiêu, hay hỏi nhiều hơn một quái, thì một
+ * nước `null` (máy chủ chạy tiếp hoặc mở bảng).
+ */
+export function spellMoves(s: Duel, index: number): Move[] {
+  const first = useSpell(s, index);
+  if (!first) return [];
+  const use = (): Move[] => (leads(s, first, { left: 40 }) ? [["spell", index, null]] : []);
+  const bang = "tiep" in first ? first.tiep(s) : null;
+  if (bang?.view.kieu !== "chi-san") return use();
+  const list: Move[] = [];
+  for (const key of taps(bang)) {
+    const tra = bang.tra!([key], {});
+    if (!tra || !("moi" in tra)) return use();
+    if (!changed(s, tra.moi)) continue;
+    const act = madeBy.get(tra.moi);
+    if (!act || act.length > 3 || act[2] !== key || !monOn(s, key)) return use();
+    list.push(act);
+  }
+  return list;
+}
+
+/** Kỹ năng không nhắm ai mà `unitRows` viết riêng, ngoài bảng `field-chips`: tên nút -> số kỹ năng. */
+const STRAIGHT: Record<string, number> = { charge: 0, gaze: 0, gust: 0, bolt: 2, hatch: 1 };
+function straightAct(s: Duel, mon: D.FieldMon, key: string): Move | null {
+  if (key === "stance") return ["stance", mon.uid];
+  if (key === "vow") return ["gaia", mon.uid];
+  if (key === "cover" && mon.cardId === "kizuran") return ["setCover", mon.uid, !mon.cover];
+  if (key in STRAIGHT) return ["skill", mon.uid, null, STRAIGHT[key]!, true, null];
+  let act: Move | null = null;
+  const chip = fieldBindsFor(mon.cardId, {
+    cardId: mon.cardId, orb: you(s).orb, level: mon.level ?? 1, hp: mon.hp, stored: mon.stored ?? 0, skillText: "", spent: [], room: 6,
+    afford: () => true,
+    aim: () => undefined,
+    cast: (index) => void (act = ["skill", mon.uid, null, index, true, null]),
+    declare: (index) => void (act = ["declare", mon.uid, null, index]),
+  }).find((one) => one.key === key);
+  chip?.go();
+  return act;
+}
+
+/** Nước đánh và kỹ năng của quái mình ở lượt chính: đúng nút và đúng mục tiêu của web. Nút phải chọn lá thì chỉ có ở `mo`. */
+export function skillMoves(s: Duel, uid: string): Move[] {
+  const mon = monOn(s, uid);
+  if (!mon || !canPlay(s) || !menuOpens(s, mon)) return [];
+  const sink: Sink = { out: null };
+  const list: Move[] = [];
+  const walk = (tra: Tra | null | undefined, depth: number) => {
+    if (!tra) return;
+    if ("moi" in tra) {
+      const act = madeBy.get(tra.moi);
+      if (act && changed(s, tra.moi)) list.push(act);
+    } else if ("tiep" in tra && depth < 4) {
+      const bang = tra.tiep(s);
+      if (bang) for (const key of taps(bang)) walk(bang.tra?.([key], {}), depth + 1);
+    }
+  };
+  for (const row of rowsOf(s, uid, false, sink)?.rows ?? []) {
+    if (row.key === "attack") {
+      if (D.attackFace(s, uid) !== s) list.push(["face", uid]);
+      for (const unit of foe(s).field) if (unit && unit.hp > 0) list.push(["hit", uid, unit.uid]);
+      continue;
+    }
+    if (["sangan", "swap"].includes(row.key) || row.key.startsWith("fuse-field")) continue;
+    sink.out = null;
+    row.go();
+    const tra = sink.out as Tra | null;
+    if (tra && "moi" in tra) {
+      // Nút chạy thẳng: `unitRows` tự gọi hàm luật, nên nước lấy theo tên nút.
+      if (!changed(s, tra.moi)) continue;
+      const act = madeBy.get(tra.moi) ?? straightAct(s, mon, row.key);
+      if (act) list.push(act);
+    } else walk(tra, 0);
+  }
+  return list;
+}
+
 // Chặn ------------------------------------------------------------
 
-/** `blockFit` của play.tsx. */
+/** `blockFit` của play.tsx. Web còn sáng cả khi chính mình ra đòn rồi được phản ứng lại; luật luôn từ chối nên bỏ. */
 function blockFit(s: Duel, uid: string): boolean {
   const mon = you(s).field.find((unit) => unit?.uid === uid);
-  if (!mon || !isMine(s) || s.step !== "respond" || s.hold?.priority !== ME) return false;
+  if (!mon || !isMine(s) || s.step !== "respond" || s.turn === ME || s.hold?.priority !== ME) return false;
   const pending = s.pending;
   const open = !D.slowWaiting(s) && !D.sureWaiting(s) && !s.hold?.breeze;
   const aimed = pending?.kind === "melee" ? pending.defender : pending?.kind === "beam" || pending?.kind === "gnaw-skill" ? pending.target : null;
@@ -1069,6 +1177,14 @@ function offerBlock(s: Duel, uid: string): Tra {
       ],
     }),
   );
+}
+
+/** Nước chặn của quái mình: thường, kèm kỹ năng (chỉ Chiến sĩ gặm nhắm), hay từng nhánh của đòn lan. */
+export function blockMoves(s: Duel, uid: string): Move[] {
+  const lanes = blockLanes(s, uid).map((hit): Move => ["cover", uid, hit]);
+  if (lanes.length || !blockFit(s, uid)) return lanes;
+  const gnaw = monOn(s, uid)!.cardId === "chien-si-gam-nham" && you(s).orb >= D.skillManaCost("chien-si-gam-nham");
+  return s.hold?.armed === uid ? [["block", uid, true]] : gnaw ? [["block", uid, false], ["block", uid, true]] : [["block", uid, false]];
 }
 
 /** Các nhánh của đòn lan mà quái `uid` chặn hộ được (chặn từng nhánh: web kéo quái lên đường chảy). */
