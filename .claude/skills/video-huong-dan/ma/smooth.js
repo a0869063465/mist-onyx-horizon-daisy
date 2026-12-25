@@ -1,0 +1,12 @@
+(() => {
+  if (window.__sm) return; const box = (e) => e?.getBoundingClientRect(); const inner = (e) => e?.querySelector(".card") ?? e;
+  const S = (window.__sm = { hand: null,
+    arm(sel) { S.hand = box(inner(document.querySelector(sel))); },
+    keep() { const g = document.querySelector(".ghost"); if (!g) return "no ghost"; const c = inner(g), r = box(c); const k = document.createElement("div"); k.style.cssText = `position:fixed;left:${r.x}px;top:${r.y}px;width:${r.width}px;height:${r.height}px;z-index:99999;pointer-events:none;transform-origin:0 0;`;
+      const cs = getComputedStyle(g); for (const v of ["--cqw", "--card-text"]) if (cs.getPropertyValue(v)) k.style.setProperty(v, cs.getPropertyValue(v)); k.className = "ghost"; k.style.transform = "none"; k.style.margin = 0; k.dataset.keep = 1; const w = c.cloneNode(true); w.style.cssText += ";width:100%;height:100%"; k.append(w); (g.parentElement ?? document.body).append(k);
+      const q = box(w); k.style.left = r.x * 2 - q.x + "px"; k.style.top = r.y * 2 - q.y + "px"; S.k = k; S.w = w; S.r = r; return [r.x, r.y, r.width, r.height, q.x, q.y, q.width, q.height].map(Math.round); },
+    watch(ms) { const t = () => { const s = document.querySelector(".card-show"); if (!s) return requestAnimationFrame(t); s.style.visibility = "hidden"; for (const a of s.getAnimations()) a.finish(); const to = box(inner(s)), fr = box(S.w), z = to.width / fr.width, kb = box(S.k); const dx = to.x - fr.x + (fr.x - kb.x) * (1 - z), dy = to.y - fr.y + (fr.y - kb.y) * (1 - z);
+        const a = S.k.animate([{ transform: "translate(0px,0px) scale(1)" }, { transform: `translate(${dx}px,${dy}px) scale(${z}, ${to.height / fr.height})` }], { duration: ms, easing: "cubic-bezier(.35,0,.25,1)", fill: "forwards" }); a.onfinish = () => { s.style.visibility = ""; requestAnimationFrame(() => S.k.remove()); }; }; requestAnimationFrame(t); },
+  });
+  new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 && n.classList.contains("ghost") && !n.dataset.keep && S.hand) { const r = box(inner(n)), h = S.hand; const z = h.width / r.width, g = box(n); const dx = h.x + h.width / 2 - r.x - r.width / 2 - (1 - z) * 0.5 * g.width, dy = h.y + h.height / 2 - r.y - r.height / 2 - (1 - z) * 0.7 * g.height; n.animate([{ translate: `${dx}px ${dy}px`, scale: h.width / r.width }, { translate: "0px 0px", scale: 1 }], { duration: 260, easing: "cubic-bezier(.35,0,.4,1)" }); } }).observe(document.body, { childList: true, subtree: true });
+})();
