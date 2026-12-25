@@ -148,6 +148,8 @@ Tách từ `claude/godot-may-chu-gop`, chỉ thêm ở `src/lib/apk`, không đ�
 `apk-tran-rules`, `apk-chung-rules`, `apk-tai-khoan-rules` đạt; `apk-hoi-rules` trên gói đã build 100/100 trận, 0 lỗi (giữa 42 ms, 95% 124 ms, chậm nhất 1,6 s khi máy đang chạy nhiều bài cùng lúc).
 CHƯA thử: Vercel thật, điện thoại, và màn hình APK cho ba việc này (phiên giao diện làm).
 
+**Mặt hai bên ở màn VS** (25/12): mở trận gửi thêm trong `boBai` (không bắt buộc) `ten`, `cover`, `coverSet` của bộ bài. `duel.faces[0]` trả tên bộ và quái chủ lực theo `coverOf` của web; trận xong có thêm `cards`. `faces[1]` là máy.
+
 **Dự báo lúc đang ngắm** (25/12): `POST /api/apk/tran/<id>/du-bao`, thân `{buoc, ma}` với `ma` là nước `["hit", …]` hoặc `["face", …]` trong `nuocDi`. Trả `{tran, buoc, duBao}`, `duBao` cùng dạng với gói trận, `null` khi web cũng không báo. Chỉ đọc: không đổi trận, không tăng bước, không đóng bảng. Bước cũ: 409 kèm gói. Như web, chỉ có cho đòn đánh tay.
 
 **Kỵ sĩ cưỡi rồng**: `resolveMeleeCore` (duel.ts) gán thẳng `them.field[index]`, `you.field[index]` lên trận đưa vào, nên chỉ xem thử cũng trừ máu thật. Cửa APK chạy luật trên bản tách riêng (`rieng`, `tach` ở `nuoc-di.ts`). Số dự báo của các quái bị lửa lan vẫn sai cho tới khi duel.ts chép mảng trước khi gán, vì `queueFates` chạy thử nhiều lần trên cùng một trận.

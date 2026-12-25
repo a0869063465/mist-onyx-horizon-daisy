@@ -301,6 +301,17 @@ const CASES: Record<string, () => void> = {
       Math.random = real;
     }
   },
+  "Màn VS: có mặt cả hai bên"() {
+    const deck = { monsters: C.DEFAULT_DECK.monsters, spells: C.DEFAULT_DECK.spells };
+    const faces = (raw?: object) => JSON.parse(JSON.stringify(newMatch("vs", raw ? deck : undefined, raw).body)).hienTai.duel.faces;
+    const cover = deck.monsters.at(-1)!;
+    const [me, foe] = faces({ ...deck, ten: "  Bộ của tôi ", cover, coverSet: true });
+    assert.deepEqual(me, { deck: "Bộ của tôi", cover });
+    assert.ok(foe.deck && C.monsterCard(foe.cover), JSON.stringify(foe));
+    assert.ok(deck.monsters.includes(faces(deck)[0].cover), "máy cũ không gửi tên: vẫn có quái chủ lực");
+    assert.deepEqual(faces()[0], { deck: null, cover: null });
+    assert.ok(deck.monsters.includes(faces({ ...deck, ten: 5, cover: "khong-co", coverSet: true })[0].cover), "bìa lạ");
+  },
   "Lịch sử: đọc được mọi lúc, không đổi trận, không lộ lá đối thủ rút"() {
     const match = at(board({ mine: TEAMS.thuong, foe: FOES }));
     match.state = { ...match.state, events: [] };

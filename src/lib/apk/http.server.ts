@@ -132,7 +132,7 @@ async function answer(request: Request, path: string): Promise<Response> {
       const fresh = randomUUID();
       const seat = await reserve(fresh, caller);
       if (seat !== "ok") return send(seat === "het-cho" ? 503 : 429, { loi: seat });
-      const made = newMatch(fresh, deck);
+      const made = newMatch(fresh, deck, body.boBai);
       const name = body.phien === undefined ? null : await tenCuaPhien(body.phien);
       if (name) made.match.acc = name;
       await save(made.match, "");

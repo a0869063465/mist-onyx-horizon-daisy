@@ -6,6 +6,7 @@
 import * as D from "@/lib/duel";
 import { brainChoose, runAct } from "@/lib/brain";
 import { copyCap, deckLegal, DEFAULT_DECK, monsterCard, spellCard } from "@/lib/catalog";
+import { coverOf } from "@/lib/deck-book";
 import { pickMachine, withMachine } from "@/lib/machines";
 import type { OpeningDecks } from "@/lib/match-history";
 import { apply, changed, legalMoves, opensBoard, ownerOf, rieng, tach, wellFormed, type Duel, type Move } from "./nuoc-di.ts";
@@ -67,6 +68,15 @@ export function readDeck(raw: unknown): Deck | null {
   if (!monsters || !spells || !deckLegal(monsters.length, spells.length)) return null;
   const all = [...monsters, ...spells];
   return all.every((id) => all.filter((other) => other === id).length <= copyCap(id)) ? { monsters, spells } : null;
+}
+
+/** Mặt bên mình ở màn VS và bảng tổng kết (`ownFace` của match-faces.ts); tên, bìa bộ bài nằm trên điện thoại nên gửi kèm `boBai`. */
+function ownFace(raw: unknown, deck: Deck | undefined): D.DuelFace {
+  if (!deck || !raw) return { deck: null, cover: null };
+  const { ten, cover, coverSet } = raw as { ten?: unknown; cover?: unknown; coverSet?: unknown };
+  const name = typeof ten === "string" && ten.trim() ? ten.trim().slice(0, 40) : null;
+  const picked = typeof cover === "string" && monsterCard(cover) ? { cover, coverSet: coverSet === true } : {};
+  return { deck: name, cover: coverOf({ n: 1, name: name ?? "", ...deck, ...picked } as Parameters<typeof coverOf>[0]), cards: { monsters: [...deck.monsters], spells: [...deck.spells] } };
 }
 
 const CLEAN: D.Residue = { maps: [[], [], []], sets: [[], [], []], lists: [[], [], [], [], []] };
@@ -378,10 +388,11 @@ function decksOf(state: Duel): OpeningDecks {
   return { you: of(state.players[0]), foe: of(state.players[1]) };
 }
 
-export function newMatch(id: string, deck: Deck = DEFAULT_DECK) {
+/** `boBai`: đúng thứ điện thoại gửi, `deck` đọc ra từ đó. */
+export function newMatch(id: string, deck?: Deck, boBai?: unknown) {
   const machine = pickMachine();
-  // Màn VS: tên, tên bộ và quái chủ lực của máy. Bên người chơi do điện thoại tự biết.
-  const state = withMachine(D.apart(CLEAN, () => D.createDuel(deck, "ai", machine)).value, machine, { deck: null, cover: null });
+  // Màn VS: tên, tên bộ và quái chủ lực của hai bên.
+  const state = withMachine(D.apart(CLEAN, () => D.createDuel(deck ?? DEFAULT_DECK, "ai", machine)).value, machine, ownFace(boBai, deck));
   const match: Match = { id, buoc: 0, state, moves: [], open: null, ver: 0, peek: 0, stall: { live: "", n: 0 }, keep: newKeep(), queue: null, start: Date.now(), machine: machine.id, decks: decksOf(state) };
   return { match, body: within(match, () => run(match, null)) };
 }
