@@ -1546,6 +1546,8 @@ export const PENDING_NOTES: string[] = [
   "Chiến binh thỏ đen không né được sát thương do phép phát động, gồm sát thương của chính lá phép và đòn quái ra do phép.",
   "Hiến tế khi triệu hồi quái thú: quái 1 và 2 sao tính là 1, 3 sao là 1,5, 4 và 5 sao là 2, 6 sao là 2,5, 7 và 8 sao là 3. Chỉ số nhận được tính theo tổng này. Quái 3 sao hiến tế tối đa 1, 4 và 5 sao là 2, 6 và 7 sao là 3, 8 sao là 4. Dực Thần Long Ra, Cự thần binh Obelisk và Thân rồng bầu trời Osiris cần đủ 4, không làm tròn. Với Dực Thần Long Ra, máu người chơi tính là 2.",
   "Quái token không còn dùng làm vật hiến tế được ở bất kỳ đâu, gồm cả Giao kèo với ác quỷ.",
+  "Kính vạn hoa và Liên kết sức mạnh chọn được đồng minh ở trên sân lẫn trên tay.",
+  "Đang giữ quyền đáp thì dùng được tiếp phép thứ 2 sau phép siêu tốc đang chờ.",
 ];
 
 function remarkOf(notes: string[]) {

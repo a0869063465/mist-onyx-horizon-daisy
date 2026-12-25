@@ -200,7 +200,9 @@ function actorOf(s) {
 function spellPairs(s, side, id, index) {
   const own = live(s.players[side].field).map((mon) => mon.uid);
   const foes = live(s.players[1 - side].field).map((mon) => mon.uid);
-  const all = [null, "face", ...own, ...foes];
+  // Kính vạn hoa, Liên kết sức mạnh chọn được cả đồng minh trên tay (chủ game 24/12).
+  const held = id === D.PRISM_CARD || id === D.LINK_CARD ? s.players[side].reserve.map((_, at) => `${D.HAND_PICK}${at}`) : [];
+  const all = [null, "face", ...own, ...foes, ...held];
   const pairs = all.map((target) => [target, null]);
   const cross = new Set(["linh-the", D.HOOF_CARD, "vo-ngua-huy-diet", "vo-ngua-huy-diet-sieu-toc", "hac-thuat-cong-kich", "thay-doi-trai-tim", "phan-nguyen", "hop-ma-thuat"]);
   if (cross.has(id) || rand() < 0.03) for (const target of all) for (const source of [...own, ...foes]) pairs.push([target, source]);

@@ -1,4 +1,4 @@
-import { apart, castName, confirmStage, lurking, oneOk, passResponse, pickCounter, pileKey, pullReel, pullWheel, releaseFast, settleReel, settleWheel, visibleStats, watchSwords, withLuck, withSeed, type Duel, type FieldMon, type Residue, type Side } from "@/lib/duel";
+import { isSmasher, apart, castName, confirmStage, lurking, oneOk, passResponse, pickCounter, pileKey, pullReel, pullWheel, releaseFast, settleReel, settleWheel, visibleStats, watchSwords, withLuck, withSeed, type Duel, type FieldMon, type Residue, type Side } from "@/lib/duel";
 import { isStill, monsterCard, spellCard } from "@/lib/catalog";
 import { explore, freshTrail, type DiceSeeds, type DiceTrail, type Late } from "@/lib/dice";
 import { SEA_KINDS } from "@/lib/env-kinds";
@@ -546,10 +546,16 @@ function judge(before: Duel, after: Duel, swords: Map<string, number>, strikes: 
   const blowAtk = blow > 0 ? was.atk + blow : struckAt > was.atk ? struckAt : null;
   const base = { key, kind: "mon" as const, side, sure: true, hidden: false, hpBefore: mon.hp, sacrifice: Boolean(mon.shell), atkBlow: blowAtk, atkBlowDelta: blowAtk !== null ? blowAtk - was.atk : 0 };
   if (!now || nowSide === null || now.hp <= 0) {
-    const gone = now ? null : wentHome(before, after, mon.mind?.from ?? mon.abroad ?? side, mon.cardId);
+    const owner = mon.mind?.from ?? mon.abroad ?? side;
+    // Cổng dung hợp: lá chết về bộ bài vẫn là chết (chủ game 24/12).
+    const gated = after.fuseGateBack?.seq !== before.fuseGateBack?.seq && Boolean(after.fuseGateBack?.sides.some((row) => row.side === owner && row.gone.includes(mon.cardId)));
+    const gone = now || gated ? null : wentHome(before, after, owner, mon.cardId);
     return { ...base, hpAfter: gone ? null : 0, dies: !gone, gone, atkAfter: null, defAfter: null, mdefAfter: null, atkDelta: 0, defDelta: 0, mdefDelta: 0, statuses: [], cleared: [] };
   }
-  const is = visibleStats(now, after.players[nowSide].field);
+  const seen = visibleStats(now, after.players[nowSide].field);
+  // Đập phá tăng công SAU đòn đánh thường: báo trước chỉ hiện công lúc ra đòn (chủ game 24/12).
+  const smashed = isSmasher(mon.cardId) ? Math.max(0, (now.raised?.atk ?? 0) - (mon.raised?.atk ?? 0)) : 0;
+  const is = { ...seen, atk: seen.atk - smashed };
   const statuses: ForecastStatus[] = [];
   const cleared: ForecastStatus[] = [];
   for (const [name, read] of STATUS_READ) {
