@@ -389,3 +389,19 @@ Trạng thái "áp main" dưới đây theo ghi cũ, chưa kiểm lại từng n
 - Hắc thuật ma trận (08/12, nhánh `ccr-c330d002-syl5ip`, CHƯA áp main; ảnh chủ game ở `/root/.claude/uploads/4e581fd0-87ba-5a76-92cb-c60624865af9/0273ccc2-image.png`, mất khi hết phiên: xin lại nếu cần). LUẬT ĐÃ LÀM (Opus 08/12): … [xem docs/viec-dang-do-luu.md]
 - Nhóm lá Hắc pháp sư tạo (chủ game 08/12, 9 lá): Ngàn lưỡi dao (ĐÃ đổi tên từ Ngàn đao), Hắc thuật công kích (chưa có), Mũ ảo thuật (chủ game gọi 'Mũ ma thuật'), Ống ma pháp (chưa có), Tủ ma thuật tử thần, Bí kíp ma thuật, Khuếch … [xem docs/viec-dang-do-luu.md]
 - Lá chắn phản đòn đổi luật (08/12, nhánh `ccr-c330d002-syl5ip`, ĐÃ ÁP main): luật + giao diện + chữ lá + 2 dòng tóm tắt (chủ game đã gửi chữ) xong, reflect-rules 9/9. CÒN: code chết `reflectPick`/`directGuide`, thử bằng mắt hình … [xem docs/viec-dang-do-luu.md]
+
+## HƯỚNG DẪN CƠ BẢN HẾT KẸT (24/12, nhánh `claude/sua-huong-dan`)
+Kịch bản viết trước khi có xấp chung và luật triệu hồi nhường lượt. Đi bằng Playwright 424x928, tái hiện rồi sửa từng chỗ:
+1. "Bấm xấp để đổi loại bài": bấm là rút bài nên chờ mãi. Giờ đếm lần bấm xấp, không rút.
+2. "Hãy rút 1 lá bài" và "Rút 1 lá Phép": khoanh nút đã bỏ. Giờ khoanh và cho bấm xấp.
+3. Rút lần hai: vòng này đã rút rồi. Giờ sang vòng mới (`nextRound`) và Sợi xích địa ngục lên đầu xấp chung (`chainOnTop`).
+4. Lượt đối thủ: triệu hồi nhường lượt nên có lúc các nước không chạy. Giờ `giveTurn` trả lượt đúng kịch bản; người chơi bấm Kết thúc lượt thật.
+5. Bước cuối: kéo quái ra sân là mất lượt, kẹt. Giờ chỉ lá phép trên tay bấm được.
+6. Bước Hấp thụ ma pháp: bấm đôi mở bảng lá mà không đóng được. Giờ đóng được.
+Lá rút đầu của hai bên luôn là quái: tay không cuộn khuất lá 1 sao, tay chỉ có 1 lá phép để đáp trả.
+
+CHỮ CHỜ CHỦ GAME (Claude không sửa):
+- Bước 7-8 "bấm vào xấp bài để đổi loại bài trên tay", "bấm như thế vài lần nữa": không còn đổi tay; bấm bây giờ không có gì thay đổi trên màn.
+- Bước 9 "số Ma Pháp hoặc Quái Thú trên tay còn lại": số trên xấp nay là số lá còn trong xấp chung.
+- Bước 10 "số lượng Ma Pháp và Quái Thú của đối phương": số này không còn hiện; khung sáng vẫn nằm ở xấp của mình từ bước 9 (`foeHand`, `foeReserve` không còn).
+- Bước 20 "nhấp vào quái thú, và bấm Triệu Hồi": trận thật nay là kéo lá ra giữa sân rồi chọn hàng; chỉ trận Hướng dẫn còn cách thả thẳng vào ô.

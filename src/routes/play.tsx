@@ -11917,7 +11917,6 @@ function PlayPage() {
         <Tutorial
           duel={duel}
           viewer={viewer}
-          hand={hand}
           setHand={setHand}
           onView={setTutView}
           drive={(run) =>
