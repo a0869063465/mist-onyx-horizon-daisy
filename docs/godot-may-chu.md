@@ -148,6 +148,8 @@ Tách từ `claude/godot-may-chu-gop`, chỉ thêm ở `src/lib/apk`, không đ�
 `apk-tran-rules`, `apk-chung-rules`, `apk-tai-khoan-rules` đạt; `apk-hoi-rules` trên gói đã build 100/100 trận, 0 lỗi (giữa 42 ms, 95% 124 ms, chậm nhất 1,6 s khi máy đang chạy nhiều bài cùng lúc).
 CHƯA thử: Vercel thật, điện thoại, và màn hình APK cho ba việc này (phiên giao diện làm).
 
+**Liên kết sức mạnh, Kính vạn hoa** (24/12): bảng `chon` có thêm đồng minh trên tay, khoá `hand:<i>` (i là chỗ trong `reserve`), nhãn dưới lá "Trên tay" / "Trên sân", "Bản sao 1 máu (trên tay)". Trả lời y như các khoá khác.
+
 ## Việc cần làm để lên mạng (chủ game duyệt)
 
 1. Gộp `claude/godot-may-chu-7` (đã gồm `may-chu-3`, `4`, `5`; xem lưu ý 6 hàm glow ở mục trên) vào `gop-cho-main`, rồi áp `main` như thường. Lúc deploy, bảng mới tự được tạo (`db:migrate`); không đụng bảng nào đang có.

@@ -492,6 +492,19 @@ function spring(s: Duel, index: number): Tra {
   const picks = P.springPicks(s, ME, id);
   if (picks.length === 0) return nhac(P.isTome(id) ? "Chưa có quái thú đồng minh nào có kỹ năng gây sát thương." : "Chưa có quái thú đồng minh nào trên sân.");
   if (picks.length === 1) return cast(s, index, picks[0]!);
+  // Có đồng minh trên tay chọn được: bảng gồm cả sân lẫn tay (`linkPick` của web).
+  if (id === D.LINK_CARD && picks.some((pick) => pick.startsWith(D.HAND_PICK)))
+    return tiep(holding(index, id, (now) => pick({
+      onCancel: () => DONG,
+      title: "Liên kết sức mạnh",
+      sub: "Chọn 1 đồng minh trên sân hoặc trên tay",
+      cards: D.linkAllies(now, ME).flatMap((key) => {
+        const held = D.handPick(you(now), key);
+        const mon = held ? null : monOn(now, key);
+        return held ? [heldThe(now, key, held, { nhan: "Trên tay" })] : mon ? [monThe(now, key, mon.cardId, { nhan: "Trên sân", cap: mon.level ?? 1 })] : [];
+      }),
+      onConfirm: (key) => cast(now, index, key),
+    })));
   const lines =
     id === D.DEAL_CARD ? ["Chọn 1 quái thú đồng minh để hy sinh.", "Và rút 2 lá bài."]
     : id === D.WAVE_CARD ? ["Chọn 1 Phù Thuỷ Áo Đen để kích hoạt.", "Và gây sát thương phép lên toàn bộ quái thú địch."]
@@ -625,9 +638,10 @@ function wileSpell(s: Duel, index: number): Tra {
       sub: "Chọn quái để sao chép, hoặc rút Harpie Lady",
       cards: D.prismPicks(now, ME).map((key) => {
         const mon = key === D.PRISM_DRAW ? null : monOn(now, key);
-        const base = mon ? D.prismBase(mon) : "my-dieu-nhan";
-        const live = key === D.PRISM_DRAW || !base ? undefined : P.reserveLive({ id: base, hp: 1, fake: mon?.fake }, monsterCard(base)!);
-        return monThe(now, key, base ?? "my-dieu-nhan", { nhan: key === D.PRISM_DRAW ? "Rút từ bộ bài" : "Bản sao 1 máu", ...(live ? { so: { atk: live.atk, def: live.def, mdef: live.mdef, hp: 1 } } : {}) });
+        const held = D.handPick(you(now), key);
+        const base = mon ? D.prismBase(mon) : held?.id ?? "my-dieu-nhan";
+        const live = key === D.PRISM_DRAW || !base ? undefined : P.reserveLive({ id: base, hp: 1, fake: (mon ?? held)?.fake }, monsterCard(base)!);
+        return monThe(now, key, base ?? "my-dieu-nhan", { nhan: key === D.PRISM_DRAW ? "Rút từ bộ bài" : held ? "Bản sao 1 máu (trên tay)" : "Bản sao 1 máu", ...(live ? { so: { atk: live.atk, def: live.def, mdef: live.mdef, hp: 1 } } : {}) });
       }),
       onConfirm: (key) => cast(now, index, key),
     }));

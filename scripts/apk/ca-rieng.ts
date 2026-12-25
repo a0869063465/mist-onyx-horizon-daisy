@@ -16,6 +16,11 @@ const move = (match: Match, act: unknown[]) => {
   assert.ok(ma >= 0, `không có nước ${JSON.stringify(act)}`);
   return send(match, "nuoc", { ma });
 };
+/** Mở phép trên tay, bấm OK ở bảng xác nhận. */
+const useSpell = (match: Match, i: number) => {
+  const { body } = send(match, "mo", { loai: "phep", i });
+  return body.hoi?.kieu === "hoi" ? send(match, "tra-loi", { hoi: body.hoi.id, chon: ["ok"] }) : { status: 200, body };
+};
 const own = (match: Match, uid: string) => match.state.players[0].field.find((unit) => unit?.uid === uid);
 
 const CASES: Record<string, () => void> = {
@@ -227,6 +232,22 @@ const CASES: Record<string, () => void> = {
     assert.ok(lone.state.players[0].reserve.some((held) => held.id === "chien-binh-nam-cham-gramma"), "chưa rút");
     // Thiếu mana, đang bị hỏi, hết lượt mình: không có.
     assert.ok(!(reply(mats(["chien-binh-nam-cham-gramma"], { orb: 0 })) as any).mo.some((row: any) => row.loai === "mo-cong"));
+  },
+  "Liên kết sức mạnh, Kính vạn hoa: chọn được đồng minh trên tay (chủ game 24/12)"() {
+    const ally = "chien-binh-nam-cham-alpha";
+    const link = at(board({ mine: [[0, ally]], foe: FOES, hand: ["khong-lo-mot-mat", "chien-binh-nam-cham-beta"], spells: [D.LINK_CARD], me: { monsterDeck: [{ id: "chien-binh-nam-cham-gramma", hp: 2 }] } }));
+    const picks = D.linkAllies(link.state, 0);
+    assert.ok(picks.includes("hand:1") && picks.length > 1, JSON.stringify(picks));
+    const ask = useSpell(link, 0);
+    assert.equal(ask.body.hoi?.kieu, "chon", JSON.stringify(ask.body.hoi).slice(0, 700));
+    assert.deepEqual(ask.body.hoi.the.map((the: any) => [the.khoa, the.nhan]), picks.map((key) => [key, key.startsWith("hand:") ? "Trên tay" : "Trên sân"]));
+    assert.equal(send(link, "tra-loi", { hoi: ask.body.hoi.id, chon: ["hand:1"] }).status, 200);
+    assert.ok(!link.state.players[0].hand.includes(D.LINK_CARD), "chưa dùng phép");
+    const prism = at(board({ mine: [[0, ally]], foe: FOES, hand: ["khong-lo-mot-mat"], spells: [D.PRISM_CARD] }));
+    const copy = useSpell(prism, 0);
+    const held = copy.body.hoi?.the?.find((the: any) => the.khoa === "hand:0");
+    assert.deepEqual([held?.la, held?.nhan], ["khong-lo-mot-mat", "Bản sao 1 máu (trên tay)"], JSON.stringify(copy.body).slice(0, 300));
+    assert.equal(send(prism, "tra-loi", { hoi: copy.body.hoi.id, chon: ["hand:0"] }).status, 200);
   },
   "Lịch sử: đọc được mọi lúc, không đổi trận, không lộ lá đối thủ rút"() {
     const match = at(board({ mine: TEAMS.thuong, foe: FOES }));

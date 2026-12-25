@@ -344,10 +344,11 @@ export const forced: Builder = (s) => {
   if (s.linkAsk?.side === ME) {
     const ask = s.linkAsk;
     const ally = you.field.find((unit) => unit?.uid === ask.uid);
+    const held = D.handPick(you, ask.uid);
     return answerPick(
       {
         title: "Liên kết sức mạnh",
-        sub: `Chọn 1 lá trong nhóm liên kết của ${ally ? D.fieldName(ally) : "quái đồng minh"} lấy lên tay`,
+        sub: `Chọn 1 lá trong nhóm liên kết của ${ally ? D.fieldName(ally) : held ? monsterCard(held.id)?.name ?? "quái đồng minh" : "quái đồng minh"} lấy lên tay`,
         cards: ask.picks.flatMap((key): The[] => {
           if (monsterCard(key)) {
             const held = you.monsterDeck.find((pile) => pile.id === key);
