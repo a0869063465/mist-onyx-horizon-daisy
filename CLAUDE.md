@@ -32,6 +32,7 @@ Chủ game không nhớ nổi thao tác bật skill. Skill có sẵn trong `.cla
 
 ## Tự tìm skill đúng lúc (chủ game 25/12)
 Đầu mỗi việc lớn (VFX, video, giao diện, âm thanh, hình ảnh, loại việc mới) TỰ gọi skill `tim-skill`: tìm skill có sẵn hoặc trên GitHub, đề xuất, chủ game duyệt mới dùng. Việc nhỏ thì bỏ qua.
+Nhắc lại 25/12: áp cả khi GIAO việc cho phiên con; đề xuất skill TRƯỚC khi giao, không đợi chủ game nói.
 
 ## LUẬT LÀ BẤT BIẾN (chủ game 11/12)
 Luật đã ghi (tốc độ phép, cơ chế chung trong `docs/luat-la-bai.md`, `AGENTS.project.md`, chữ chủ game) là bất biến. KHÔNG BAO GIỜ tự ý đổi hay "mượn" cách chạy của lá khác cho tiện/cho khớp (ví dụ đã sai: Vó ngựa siêu tốc chép kiểu Tấn công thần tốc nên mở hàng chờ, trái luật siêu tốc nổ ngay). Thấy lệch luật thì làm đúng luật; chưa rõ thì hỏi.
