@@ -16,6 +16,7 @@ import { bao } from "./bao.ts";
 import type { Bang, Builder, Rows, Tra } from "./khung.ts";
 import { ghepSang, moList, openMo, useSpell, type Mo } from "./tuy.ts";
 import { viewOf } from "./xem.ts";
+import { lichSu } from "./lich-su.ts";
 
 export type Deck = { monsters: string[]; spells: string[] };
 /**
@@ -200,6 +201,11 @@ function act(match: Match, next: Duel) {
   return run(match, held ? held.next : next);
 }
 
+/** Đầu hàng: hàng chờ, bảng đang mở, câu đang hỏi đều bỏ. */
+function quit(match: Match): Done {
+  return match.state.winner === null ? { status: 200, body: pass(match, apply(match.state, ["concede"])) } : { status: 400, body: packet(match) };
+}
+
 /** Bỏ qua, hết lượt đi thẳng, không xếp hàng chờ (nút OK của web). */
 function pass(match: Match, next: Duel) {
   match.queue = null;
@@ -229,7 +235,11 @@ function cancel(match: Match) {
 }
 
 /** Nước đi khi đang xếp: OK và X thay cho "bỏ qua"; đang xếp hành động thì chỉ còn hai nút đó. */
-function queueMoves(match: Match): Move[] {
+export function queueMoves(match: Match): Move[] {
+  // Đầu hàng được bất cứ lúc nào trận chưa xong; đứng cuối để không đổi thứ tự các nước khác.
+  return match.state.winner === null ? [...stepMoves(match), ["concede"]] : [];
+}
+function stepMoves(match: Match): Move[] {
   const list = movesOf(match.state);
   if (!match.queue) return list;
   if (match.queue.kind === "mirror") return [...list, ["lui"]];
@@ -381,20 +391,24 @@ function play(match: Match, act: Move): Done | null {
   return settle(match, tra, "tiep" in tra ? { step: { chon: ["ok"], hang: {} } } : {});
 }
 
-export const VERBS = new Set(["nuoc", "tra-loi", "thu", "mo", "lam"]);
+export const VERBS = new Set(["nuoc", "tra-loi", "thu", "mo", "lam", "lich-su"]);
 
 /** Một lệnh POST lên trận đang có. Bước cũ (bấm hai lần, màn hình cũ) thì không chạy, gửi lại trận đang có. */
 function command(match: Match, verb: string, body: Record<string, unknown>): Done {
+  // Chỉ đọc nên bước cũ cũng trả lời.
+  if (verb === "lich-su") return { status: 200, body: { tran: match.id, buoc: match.buoc, ...lichSu(match.state) } };
   const stale = (status: number): Done => ({ status, body: packet(match) });
   if (body.buoc !== match.buoc) return stale(409);
   if (verb === "nuoc") {
     const move = match.moves[Number(body.ma)];
     if (!move) return stale(400);
+    if (move[0] === "concede") return quit(match);
     if (move[0] === "ok" && xep(match)) return { status: 200, body: confirm(match) };
     return play(match, move) ?? { status: 200, body: move[0] === "pass" ? pass(match, apply(match.state, move)) : act(match, apply(match.state, move)) };
   }
   if (verb === "lam") {
     const move = body.act;
+    if (Array.isArray(move) && move[0] === "concede" && wellFormed(move)) return quit(match);
     const mine = !match.state.opener && isMine(match.state);
     if (!mine || !wellFormed(move) || lockedBy(match.state)) return stale(400);
     if (move[0] === "ok" && xep(match)) return { status: 200, body: confirm(match) };

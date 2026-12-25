@@ -1,13 +1,13 @@
 // Ca riêng của cửa APK, qua đúng lệnh máy chủ (`handle`, trận cất rồi đọc lại). Do `scripts/apk-tung-la-rules.mjs` gọi.
 import assert from "node:assert/strict";
 import * as D from "../../src/lib/duel";
-import { freeze, handle, movesOf, newMatch, reply, thaw, type Match } from "../../src/lib/apk/tran";
+import { freeze, handle, movesOf, newMatch, queueMoves, reply, thaw, type Match } from "../../src/lib/apk/tran";
 import { board, FOES, scenes, TEAMS } from "./tung-la";
 
 function at(s: D.Duel): Match {
   const { match } = newMatch("ca-rieng");
   match.state = s;
-  match.moves = movesOf(s);
+  match.moves = queueMoves(match);
   return thaw(freeze(match));
 }
 const send = (match: Match, verb: string, more: object) => handle(match, verb, { buoc: match.buoc, ...more }) as { status: number; body: any };
@@ -93,7 +93,7 @@ const CASES: Record<string, () => void> = {
       const { status, body } = move(match, ["face", "a0"]);
       assert.equal(status, 200);
       assert.equal(body.cho, "act");
-      assert.deepEqual(body.nuocDi.map((one: any) => one.act), [["ok"], ["lui"]]);
+      assert.deepEqual(body.nuocDi.map((one: any) => one.act), [["ok"], ["lui"], ["concede"]]);
       assert.deepEqual(body.mo, []);
       const stored = freeze(match);
       assert.ok(stored.length < freeze(start).length * 3.5, `kho phình ${freeze(start).length} -> ${stored.length}`);
@@ -169,6 +169,77 @@ const CASES: Record<string, () => void> = {
       }
     }
     assert.ok(tried >= 10, `chỉ thử được ${tried} nút`);
+  },
+  "Đầu hàng: được ở mọi lúc trận chưa xong, qua nuoc và lam"() {
+    const quiet = board({ mine: TEAMS.thuong, foe: FOES });
+    const queued = at(quiet);
+    move(queued, ["face", "a0"]);
+    const asked = at(board({ mine: TEAMS.thuong, foe: FOES, extra: { gemCap: 0 } }));
+    const opened = at(quiet);
+    send(opened, "mo", { loai: "nut", uid: "a1" });
+    const starts: Array<[string, Match]> = [["lượt mình", at(quiet)], ["đang chờ OK", queued], ["đang bị hỏi", asked], ["bảng đang mở", opened], ["đổi bài khởi đầu", thaw(freeze(newMatch("ca-rieng").match))]];
+    for (const [name, start] of starts) {
+      const list = (reply(start) as any).nuocDi;
+      assert.deepEqual(list.at(-1).act, ["concede"], name);
+      for (const verb of ["nuoc", "lam"]) {
+        const match = thaw(freeze(start));
+        const { status, body } = verb === "nuoc" ? move(match, ["concede"]) : send(match, "lam", { act: ["concede"] });
+        assert.equal(status, 200, name);
+        assert.equal(body.hienTai.duel.winner, 1, name);
+        assert.deepEqual([body.nuocDi, body.mo, body.hoi, body.cho], [[], [], null, null], name);
+        assert.equal(send(match, "lam", { act: ["concede"] }).status, 400, "trận đã xong");
+      }
+    }
+  },
+  "Mở cổng: hỏi, chọn nguyên liệu, chọn lá rút; nước gate ra cùng trận"() {
+    const mats = (deck: string[], more: object = {}) => at(board({ mine: [[0, "chien-binh-nam-cham-alpha"], [1, "khong-lo-mot-mat"]], foe: FOES, hand: ["chien-binh-nam-cham-beta"], me: { fuseGate: {}, monsterDeck: deck.map((id) => ({ id, hp: 5, maxHp: 5 })), ...more } }));
+    const two = mats(["chien-binh-nam-cham-gramma", "chien-binh-nam-cham-beta", "chien-binh-nam-cham-alpha"]);
+    const picks = D.fuseGatePicks(two.state, 0);
+    const many = picks.filter((row) => row.draws.length > 1);
+    assert.ok(many.some((row) => row.pick.startsWith("f:")), `không có nguyên liệu trên sân ${JSON.stringify(picks)}`);
+    for (const row of many) {
+      const match = thaw(freeze(two));
+      const ask = send(match, "mo", { loai: "mo-cong" });
+      assert.deepEqual(ask.body.hoi.nut.map((nut: any) => nut.chu), ["Không", "Có"]);
+      const aim = send(match, "tra-loi", { hoi: ask.body.hoi.id, chon: ["ok"] });
+      assert.equal(aim.body.hoi.kieu, "chi-san");
+      const key = row.pick.startsWith("f:") ? row.pick.slice(2) : row.pick;
+      assert.ok([...aim.body.hoi.uids, ...aim.body.hoi.tay.map((one: any) => one.khoa)].includes(key));
+      const draw = send(match, "tra-loi", { hoi: aim.body.hoi.id, chon: [key] });
+      assert.deepEqual(draw.body.hoi.the.map((one: any) => one.la), row.draws.map((one) => one.id));
+      const id = row.draws.at(-1)!.id;
+      const done = send(match, "tra-loi", { hoi: draw.body.hoi.id, chon: [id] });
+      assert.equal(done.status, 200);
+      assert.equal(done.body.buoc, two.buoc + 1);
+      const other = thaw(freeze(two));
+      assert.equal(move(other, ["gate", row.pick, id]).status, 200);
+      for (const one of [match, other]) {
+        assert.ok(one.state.players[0].reserve.some((held) => held.id === id), "không rút được lá đã chọn");
+        assert.ok(one.state.players[0].fuseGate?.opened, "chưa ghi đã Mở cổng");
+        assert.ok(!(reply(one) as any).mo.some((row: any) => row.loai === "mo-cong"), "mở lại được trong cùng lượt");
+      }
+    }
+    // Chỉ còn 1 loại: chọn nguyên liệu xong là rút.
+    const lone = mats(["chien-binh-nam-cham-gramma", "rong-con"]);
+    const only = D.fuseGatePicks(lone.state, 0)[0]!;
+    const ask = send(lone, "mo", { loai: "mo-cong", chon: ["ok"] });
+    assert.equal(send(lone, "tra-loi", { hoi: ask.body.hoi.id, chon: [only.pick.replace(/^f:/, "")] }).status, 200);
+    assert.ok(lone.state.players[0].reserve.some((held) => held.id === "chien-binh-nam-cham-gramma"), "chưa rút");
+    // Thiếu mana, đang bị hỏi, hết lượt mình: không có.
+    assert.ok(!(reply(mats(["chien-binh-nam-cham-gramma"], { orb: 0 })) as any).mo.some((row: any) => row.loai === "mo-cong"));
+  },
+  "Lịch sử: đọc được mọi lúc, không đổi trận, không lộ lá đối thủ rút"() {
+    const match = at(board({ mine: TEAMS.thuong, foe: FOES }));
+    match.state = { ...match.state, events: [] };
+    move(match, ["face", "a0"]);
+    move(match, ["ok"]);
+    const before = freeze(match);
+    const { status, body } = handle(match, "lich-su", {}) as { status: number; body: any };
+    assert.equal(status, 200);
+    assert.equal(freeze(match), before);
+    const lines = body.lichSu.flatMap((round: any) => round.khoi.flatMap((block: any) => block.dong));
+    assert.ok(lines.some((line: any) => line.viec === "attack" && line.minh && line.chu && line.icon && line.dich[0].nguoi), JSON.stringify(lines).slice(0, 400));
+    for (const line of lines) if (line.viec === "draw" && !line.minh) assert.deepEqual([line.la.la, line.la.ten], [null, "1 lá bài"]);
   },
   "sổ tạm của trận này không lẫn sang trận khác"() {
     const s = board({ mine: TEAMS.thuong, foe: FOES });

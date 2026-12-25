@@ -114,7 +114,7 @@ let r = await call("tran", { phien, boBai: { monsters: before.bo_bai.decks[0].mo
 assert.equal(r.status, 200);
 for (let i = 0; i < 900 && r.body.nuocDi.length; i += 1) {
   if (i % 100 === 0) await sql`delete from clash_apk_hits`;
-  const moves = r.body.nuocDi;
+  const moves = r.body.nuocDi.filter((move) => move.act[0] !== "concede"); // chơi hết trận
   r = await call(`tran/${r.body.tran}/nuoc`, { buoc: r.body.buoc, ma: moves[Math.floor(Math.random() * moves.length)].ma });
   assert.equal(r.status, 200);
 }

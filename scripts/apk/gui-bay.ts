@@ -9,8 +9,8 @@ const one = <T,>(list: readonly T[]): T => list[Math.floor(rand() * list.length)
 
 /** Ô 3 triệu đủ để thấy sân bị phình mà máy thử không cạn bộ nhớ (kẻ xấu gửi 1 tỉ thì máy chủ chết). */
 const ODD: unknown[] = [3_000_000, -1, 1.5, 6, 99, NaN, Infinity, "0", "", "length", "__proto__", "constructor", "x".repeat(5000), null, undefined, true, [], [0], {}, { length: 3 }, { __proto__: null }];
-const VERB = ["end", "pass", "draw", "summon", "vow", "ra", "sangan", "fuse", "fuseSet", "fuseField", "spell", "swap", "dispatch", "rite", "chaos", "gaia", "feed", "early", "dig", "skill", "declare", "stance", "face", "hit", "block", "cover", "ward", "lash", "wall", "guard", "stand", "spirit", "uncap", "field", "fog", "magnet", "upkeep", "ok", "pull", "swapOpen", "hide", "setCover", "boost", "answer", "keep", "old", "ask", "constructor", "__proto__", "toString"];
-const MO = ["quai", "tha", "phep", "khoa", "nut", "chan", "danh", "tu-truong", "hien-te-gaia", "constructor", "__proto__"];
+const VERB = ["end", "pass", "draw", "summon", "vow", "ra", "sangan", "fuse", "fuseSet", "fuseField", "spell", "swap", "dispatch", "rite", "chaos", "gaia", "feed", "early", "dig", "skill", "declare", "stance", "face", "hit", "block", "cover", "ward", "lash", "wall", "guard", "stand", "spirit", "uncap", "field", "fog", "magnet", "upkeep", "ok", "pull", "swapOpen", "hide", "setCover", "boost", "answer", "keep", "gate", "concede", "old", "ask", "constructor", "__proto__", "toString"];
+const MO = ["quai", "tha", "phep", "khoa", "nut", "chan", "danh", "tu-truong", "hien-te-gaia", "mo-cong", "constructor", "__proto__"];
 
 export type Report = { lenh: number; cham: number; toNhat: number; loi: Record<string, string> };
 

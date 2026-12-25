@@ -110,6 +110,8 @@ for (let game = 0; game < GAMES; game += 1) {
     const foe = view.duel.players[1];
     assert.ok([...foe.hand, ...foe.reserve.map((c) => c.id), ...foe.spellDeck].every((c) => c === "?"), "lộ bài đối thủ");
     if (view.duel.winner !== null) { done += 1; break; }
+    assert.equal(body.nuocDi.at(-1)?.act[0], "concede", "thiếu Đầu hàng");
+    body.nuocDi.pop(); // chơi hết trận, không đầu hàng
     assert.ok(body.nuocDi.length > 0, `kẹt: trận ${game}, bước ${step}`);
     const busy = body.nuocDi.filter((m) => ["hit", "face", "summon", "draw", "ok", "keep"].includes(m.act[0]));
     const pool = busy.length && Math.random() < 0.8 ? busy : body.nuocDi;

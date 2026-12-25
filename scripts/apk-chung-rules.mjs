@@ -63,6 +63,7 @@ await test("hai người chơi xen kẽ, mỗi lệnh gửi hai lần cùng lúc
       const now = one.r.body;
       if (now.hienTai.duel.winner !== null) continue;
       let path = "nuoc", body;
+      now.nuocDi = now.nuocDi.filter((move) => move.act[0] !== "concede"); // chơi hết trận
       const hoi = now.hoi;
       const open = now.mo ?? [];
       if (hoi && (one.mine || !now.nuocDi.length)) {

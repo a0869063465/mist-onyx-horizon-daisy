@@ -228,7 +228,7 @@ async function game(base, number) {
         if (out.status === 200) got = out;
       }
     } else {
-      const acts = packet.nuocDi;
+      const acts = packet.nuocDi.filter((move) => move.act[0] !== "concede"); // chơi hết trận
       if (packet.mo.length && (rand() < 0.45 || !acts.length)) {
         const pick = one(packet.mo);
         tally(`mở: ${pick.loai}`);

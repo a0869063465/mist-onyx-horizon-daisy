@@ -1,8 +1,9 @@
 // Cửa APK: lấy NGUYÊN VĂN các hàm / hằng cấp ngoài cùng của src/routes/play.tsx (bản web không export) thành module
 // "web:play", để điều kiện, chữ, thứ tự của bảng hỏi đúng bằng web. Không chép tay, không sửa play.tsx.
+// Tương tự "web:menu" từ src/components/game/match-menu.tsx (Lịch sử trong trận).
 // Thiếu một tên (web đổi tên hàm) thì web VẪN build được: cửa APK lỗi ở chỗ dùng nó, `scripts/apk-hoi-rules.mjs` báo trước.
 import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
@@ -15,22 +16,26 @@ export const PLAY_NAMES = [
 ];
 
 const ROUTES = join(dirname(fileURLToPath(import.meta.url)), "../../src/routes");
-const PLAY = join(ROUTES, "play.tsx");
-/** File ảo cạnh play.tsx để đường import tương đối vẫn đúng; tên bắt đầu bằng "-" nên router bỏ qua. */
-const VIRTUAL = join(ROUTES, "-web-play.virtual.tsx");
+const GAME = join(ROUTES, "../components/game");
+/** Module ảo: lấy từ file nào, những tên nào. File ảo nằm cạnh file gốc để đường import tương đối vẫn đúng; tên bắt đầu bằng "-" nên router bỏ qua. */
+export const SOURCES = {
+  "web:play": { from: join(ROUTES, "play.tsx"), virtual: join(ROUTES, "-web-play.virtual.tsx"), names: PLAY_NAMES },
+  "web:menu": { from: join(GAME, "match-menu.tsx"), virtual: join(GAME, "-web-menu.virtual.tsx"), names: ["headOf", "skillOf", "aimsOf", "cardName", "ACT_ICON", "ACT_NAME", "ACT_TONE", "SKILL_TONE"] },
+};
 
 export function webPlayPlugin() {
   return {
     name: "apk:web-play",
     enforce: "pre",
     resolveId(id) {
-      return id === "web:play" ? VIRTUAL : null;
+      return SOURCES[id]?.virtual ?? null;
     },
     load(id) {
-      if (id !== VIRTUAL) return null;
-      this.addWatchFile(PLAY);
-      const { code, missing } = extractPlay(readFileSync(PLAY, "utf8"), PLAY_NAMES);
-      if (missing.length) this.warn(`CỬA APK HỎNG: play.tsx không còn ${missing.join(", ")} (xem docs/godot-may-chu.md)`);
+      const source = Object.values(SOURCES).find((one) => one.virtual === id);
+      if (!source) return null;
+      this.addWatchFile(source.from);
+      const { code, missing } = extractPlay(readFileSync(source.from, "utf8"), source.names);
+      if (missing.length) this.warn(`CỬA APK HỎNG: ${basename(source.from)} không còn ${missing.join(", ")} (xem docs/godot-may-chu.md)`);
       return code;
     },
   };

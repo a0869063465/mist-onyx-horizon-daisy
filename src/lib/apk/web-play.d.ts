@@ -14,3 +14,9 @@ declare module "web:play" {
   export const ROW_SLOTS: Record<"front" | "back", number[]>;
   export const SKILL_GLOW: Record<string, string> & { active: string };
 }
+/** Như trên, từ `components/game/match-menu.tsx` (bảng Lịch sử trong trận). */
+declare module "web:menu" {
+  type Fn = (...args: any[]) => any;
+  export const headOf: Fn, skillOf: Fn, aimsOf: Fn, cardName: Fn;
+  export const ACT_ICON: Record<string, string>, ACT_NAME: Record<string, string>, ACT_TONE: Record<string, string>, SKILL_TONE: Record<string, string>;
+}

@@ -16,7 +16,11 @@ export type Move = Act | ["ok"] | ["keep"] | ["swapOpen", number[], number[]] | 
   /** Chiến sĩ gặm nhắm cường hoá khi đòn không vào người chơi. */
   | ["boost", string]
   /** Điều động: `null` thì máy chủ hỏi đổi với quái nào. */
-  | ["dispatch", string, null];
+  | ["dispatch", string, null]
+  /** Mở cổng của Cổng dung hợp; `null`: bộ bài chỉ còn 1 loại cùng nhóm, luật tự rút. */
+  | ["gate", string, string | null]
+  /** Đầu hàng: lúc nào trận chưa xong cũng được (nút trong bảng giữa trận của web). */
+  | ["concede"];
 
 export const ME = 0;
 
@@ -181,6 +185,11 @@ export function apply(state: Duel, move: Move): Duel {
     // X trên hàng chờ: `tran.ts` tự trả trận về.
     case "lui":
       return state;
+    case "concede":
+      return D.concede(state, ME);
+    // Mở cổng của Cổng dung hợp: `runAct` là của máy (bên 1).
+    case "gate":
+      return D.openFuseGate(state, ME, move[1], move[2] ?? null);
     case "keep":
       return D.openerSwap(state, ME, { reserve: [], hand: [] });
     case "swapOpen":
@@ -260,6 +269,9 @@ function candidates(state: Duel): Move[] {
   if (state.step !== "main" || state.turn !== ME) return list;
 
   list.push(["end"], ["draw"]);
+  // Bộ chỉ còn 1 loại cùng nhóm thì luật tự rút; từ 2 loại thì phải chọn.
+  if (D.fuseGateReady(state, ME))
+    for (const { pick, draws } of D.fuseGatePicks(state, ME)) list.push(...(draws.length > 1 ? draws.map(({ id }): Move => ["gate", pick, id]) : [["gate", pick, null] as Move]));
   me.reserve.forEach((held, index) => {
     const must = D.vowNeed(held.id, held.saved?.level ?? 1);
     me.field.forEach((unit, slot) => {
@@ -329,7 +341,7 @@ const SHAPES: Record<string, string> = {
   spell: "so chu? chu?", swap: "so chu? chu", dig: "so chu", dispatch: "chu chu?", rite: "chu chu", chaos: "o", gaia: "chu", feed: "so",
   early: "chu o chu?", skill: "chu chu? so co? chu?", declare: "chu chu? so", stance: "chu", face: "chu", hit: "chu chu", block: "chu co",
   cover: "chu chu", wall: "chu", guard: "chu", stand: "chu", spirit: "chu chu", uncap: "chu hang", field: "so", fog: "so?", magnet: "chu? hang?",
-  upkeep: "co", setCover: "chu co", boost: "chu",
+  upkeep: "co", setCover: "chu co", boost: "chu", concede: "", gate: "chu chu?",
 };
 const FITS: Record<string, (value: unknown) => boolean> = {
   so: (value) => Number.isInteger(value) && (value as number) >= 0 && (value as number) < 100,

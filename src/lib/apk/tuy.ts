@@ -1407,6 +1407,49 @@ const magnetField: Builder = (s) => {
   });
 };
 
+/** Mở cổng của Cổng dung hợp (`startGate`, `confirmGate`, `pickGate` của play.tsx): hỏi trước, chọn nguyên liệu trên bàn, rồi chọn lá rút. */
+const GATE_HEAD: Head = { ten: "Mở cổng", mau: "#c58bff", anh: K.FUSE_GATE_CARD, ai: "Cổng dung hợp" };
+const gateReady = (s: Duel) => isMine(s) && !s.swap && D.fuseGateReady(s, ME);
+const fuseGate: Builder = (s) =>
+  gateReady(s)
+    ? hoi({
+        dau: GATE_HEAD,
+        than: [`Bạn có muốn Mở cổng không? (${D.fuseGateCost()} mana)`],
+        nut: [
+          { khoa: "khong", chu: "Không", go: () => DONG },
+          { khoa: "ok", chu: "Có", chinh: true, go: () => tiep(gateMat) },
+        ],
+      })
+    : null;
+const gateMat: Builder = (s) => {
+  if (!gateReady(s)) return null;
+  const rows = D.fuseGatePicks(s, ME);
+  const choose = (key: string): Tra | null => {
+    const row = rows.find((one) => one.pick === key);
+    if (!row) return null;
+    return row.draws.length > 1 ? tiep(gateDraw(key)) : by(D.openFuseGate(s, ME, key, null), ["gate", key, null]);
+  };
+  return chiSan({
+    chu: "Chọn 1 lá nguyên liệu dung hợp trên tay hoặc trên sân.",
+    dau: GATE_HEAD,
+    uids: rows.flatMap(({ pick: key }) => (key.startsWith("f:") ? [key.slice(2)] : [])),
+    tay: rows.flatMap(({ pick: key }) => (key.startsWith("r:") ? [{ khoa: key, i: Number(key.slice(2)) }] : [])),
+    pick: (key) => choose(key.startsWith("r:") ? key : `f:${key}`),
+    huy: () => DONG,
+  });
+};
+const gateDraw = (key: string): Builder => (s) => {
+  const draws = gateReady(s) ? D.fuseGatePicks(s, ME).find((one) => one.pick === key)?.draws : null;
+  if (!draws) return null;
+  return pick({
+    title: "Cổng dung hợp",
+    sub: `Mở cổng: chọn 1 lá nguyên liệu cùng nhóm để rút (${D.fuseGateCost()} mana)`,
+    cards: draws.flatMap(({ id }) => (monsterCard(id) ? [monThe(s, id, id)] : [])),
+    onConfirm: (id) => by(D.openFuseGate(s, ME, key, id), ["gate", key, id]),
+    onCancel: () => DONG,
+  });
+};
+
 const vowFeed: Builder = (s) => {
   if (!isMine(s) || !D.vowFeedReady(s, ME)) return null;
   return pick({
@@ -1487,6 +1530,7 @@ export function moList(s: Duel): Mo[] {
   }
   for (const mon of you(s).field) if (mon && blockLanes(s, mon.uid).length) list.push({ loai: "chan", uid: mon.uid, chu: "Chặn" });
   if (D.magnetFieldReady(s, ME)) list.push({ loai: "tu-truong", chu: D.MAGNET_FIELD_NAME });
+  if (gateReady(s)) list.push({ loai: "mo-cong", chu: "Mở cổng" });
   if (D.vowFeedReady(s, ME)) list.push({ loai: "hien-te-gaia", chu: "Hiến tế" });
   if (you(s).chaos && D.chaosEarlyReady(s, ME)) list.push({ loai: "hien-te-them", chu: "Hiến tế thêm" });
   return list;
@@ -1538,6 +1582,8 @@ export function openMo(s: Duel, ask: Mo): Builder | Tra | null {
       const picks = D.magnetFieldPicks(s, ME);
       return picks.length <= 1 ? moi(D.useMagnetField(s, ME, picks[0] ?? (null as never))) : magnetField;
     }
+    case "mo-cong":
+      return fuseGate;
     case "hien-te-gaia":
       return vowFeed;
     case "hien-te-them":

@@ -125,6 +125,29 @@ Ghi lại, CHỜ chủ game quyết (chưa sửa):
 **Bản mới nhất: nhánh `claude/godot-may-chu-gop` (24/12)**, gồm `main` + bản vá phiên V. Kết quả, sao lưu, rủi ro: `docs/gop-may-chu-v.md`.
 Các câu "CHƯA lên bản người chơi" ở trên đã cũ: `may-chu-3`, `4`, `5`, `7` đã ở `main`.
 
+## Mở cổng, Đầu hàng, Lịch sử trận (nhánh `claude/godot-may-chu-mo-cong`, 25/12, CHƯA áp `main`)
+
+Tách từ `claude/godot-may-chu-gop`, chỉ thêm ở `src/lib/apk`, không đổi luật. Gói trận giữ nguyên các trường cũ.
+
+- `["concede"]` (`D.concede`): đứng CUỐI `nuocDi` ở mọi gói khi trận chưa xong, kể cả đổi bài khởi đầu, đang bị hỏi, đang chờ OK, tới phiên máy. Gửi qua `nuoc` hoặc `lam`.
+  Vì vậy `nuocDi` chỉ rỗng khi trận đã xong. Máy khách cũ nhìn `nuocDi` rỗng để biết "phải trả lời bảng" thì bỏ nước này ra trước.
+- `["gate", chọn, lá | null]` (`D.openFuseGate`): `chọn` = `"r:<chỉ số quái trên tay>"` hoặc `"f:<uid>"`; `lá` = id lá muốn rút, `null` khi bộ bài chỉ còn 1 loại cùng nhóm.
+- Mục `mo` mới `{loai: "mo-cong", chu: "Mở cổng"}`: có đúng lúc ô Cổng dung hợp của web sáng nút. Ba bảng nối tiếp như web:
+  1. `hoi` (đầu "Mở cổng"): nút `khong` / `ok`.
+  2. `chi-san`: `uids` là quái trên sân, `tay: [{khoa: "r:<i>", i}]` là lá trên tay; trả lời bằng uid hoặc `r:<i>`; huỷ được.
+  3. `chon` (chỉ khi rút được từ 2 loại): khoá là id lá; một loại thì bước 2 rút luôn.
+- Lệnh mới `POST /api/apk/tran/<id>/lich-su` (thân `{}`), chỉ đọc, bước nào cũng trả lời, cả khi trận xong: `{tran, buoc, vong, lichSu: [vòng]}`.
+  - vòng: `{khoa, vong: số | null, cam: "minh" | "dich" | null (bên giữ token), mau: [máu mình, máu đối thủ], khoi: [{khoa, minh, chuoi, dong: [dòng]}]}`
+  - dòng: `{khoa, viec, minh, dap, la, icon, mau, nhan, chu, dich: [{nguoi, minh?, la?, trung?}], tuTrung, ketQua: [trúng], them: [chữ]}`
+  - lá: `{minh, che: "none" | "back" | "hidden" | "hat", la: id | null, ten, loai}`; trúng: `{minh, la, mat, truoc, sau, ha?, chan?, phan?, dan?, ve?}`
+  - Gom bằng `buildLog`, chữ và ký hiệu lấy nguyên từ `match-menu.tsx` (module `web:menu`, cùng cách `web:play`). Riêng công thức màu ở `lich-su.ts` chép từ hàm `Line`.
+
+Đã rà mọi lệnh đổi trận trong `play.tsx`: ngoài ba việc trên thì cửa đã có. KHÔNG làm: đấu hai người, trận Test, và nút "Sao chép lịch sử trận" (bản chép có cả bài trên tay đối thủ, cửa này đang che).
+
+Đã kiểm (máy cloud, 25/12): tsc 0 lỗi; build chạy; `round-rules` 195/195; `apk-tung-la-rules` 204 lá, 43.240 lựa chọn, 0 lỗi; `apk-gui-bay-rules` 24.948 lệnh hỏng, 0 lỗi;
+`apk-tran-rules`, `apk-chung-rules`, `apk-tai-khoan-rules` đạt; `apk-hoi-rules` trên gói đã build 100/100 trận, 0 lỗi (giữa 42 ms, 95% 124 ms, chậm nhất 1,6 s khi máy đang chạy nhiều bài cùng lúc).
+CHƯA thử: Vercel thật, điện thoại, và màn hình APK cho ba việc này (phiên giao diện làm).
+
 ## Việc cần làm để lên mạng (chủ game duyệt)
 
 1. Gộp `claude/godot-may-chu-7` (đã gồm `may-chu-3`, `4`, `5`; xem lưu ý 6 hàm glow ở mục trên) vào `gop-cho-main`, rồi áp `main` như thường. Lúc deploy, bảng mới tự được tạo (`db:migrate`); không đụng bảng nào đang có.
