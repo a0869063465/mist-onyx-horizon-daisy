@@ -405,3 +405,11 @@ CHỮ CHỜ CHỦ GAME (Claude không sửa):
 - Bước 9 "số Ma Pháp hoặc Quái Thú trên tay còn lại": số trên xấp nay là số lá còn trong xấp chung.
 - Bước 10 "số lượng Ma Pháp và Quái Thú của đối phương": số này không còn hiện; khung sáng vẫn nằm ở xấp của mình từ bước 9 (`foeHand`, `foeReserve` không còn).
 - Bước 20 "nhấp vào quái thú, và bấm Triệu Hồi": trận thật nay là kéo lá ra giữa sân rồi chọn hàng; chỉ trận Hướng dẫn còn cách thả thẳng vào ô.
+
+## VIDEO HƯỚNG DẪN PHẦN 2 (25/12, ĐANG CHỐT LỜI, chưa dựng)
+Chủ game chọn: giới thiệu một lá bài (sao, mana, chỉ số, từ khoá); Thánh tinh linh làm ví dụ nội tại, Rồng con làm ví dụ kích hoạt.
+Lời đọc NHÁP (Claude viết, CHỜ duyệt):
+
+Đoạn 1: "Đây là một lá quái. Sao cho biết bạn phải đạt mấy sao mới gọi được nó ra. Mana là số bạn trả khi triệu hồi. Công là sức đánh. Thủ chặn bớt đòn đánh, thủ phép chặn bớt sát thương phép, gọi chung là phòng ngự. Còn máu về 0 thì quái xuống mộ. Lá nào cũng có bộ kỹ năng riêng. Thánh tinh linh có nội tại: đứng trên sân, các quái khác của bạn được thêm 1 phòng ngự. Nó còn có Ban phước: khi đồng minh tấn công hoặc chặn đòn, nó chớp hồng, bạn bấm để tiếp sức."
+
+Đoạn 2: "Có kỹ năng bạn chủ động kích hoạt, như Hơi thở rồng của Rồng con: tốn 1 mana, gây 2 sát thương chuẩn và 1 sát thương phép lên 1 kẻ địch hoặc người chơi. Một số quái còn mang từ khoá. Đột kích thì không ai chặn được. Khổng lồ, Nanh vuốt, Bọc thép, Luồn lách 2 và Khoá 1 làm đối thủ khó chặn. Đòn đánh phép, Đâm xuyên và Đá tảng đổi cách đánh. Hộ vệ đỡ đòn giỏi, Tháo vát được hành động 2 lần. Muốn đọc kỹ lá nào, cứ mở lá đó ra xem."
