@@ -648,4 +648,4 @@ const spellTry = (s, side) => s.players[side].hand.flatMap((id, index) => {
   }
   return [...kinds].map((kind) => [id, kind]);
 });
-export const api = { compare, D, C, FU, CHIPS, G, server, live, same, changed, actorOf, start, truth, walk, one, int, reseed: (seed) => (rand = mulberry(seed)), GAMES, SEED, STEPS };
+export const api = { compare, D, C, FU, CHIPS, G, server, live, same, changed, actorOf, start, truth, walk, spellPairs, INDEXES, known, barred, HELPERS, chipsOf, HAND_KEYS, SELF_KEYS, skillsOf, one, int, reseed: (seed) => (rand = mulberry(seed)), GAMES, SEED, STEPS };

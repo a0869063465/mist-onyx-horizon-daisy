@@ -11851,12 +11851,17 @@ function settleSword(before: Duel, state: Duel): Duel {
   return next;
 }
 
+/** Đòn đánh của quái mang Sừng lôi phá nằm ở hàng chờ dạng `beam` nhưng vẫn là một lần ra đòn (ghi nhận như đòn đánh thường). */
+function hornDeclared(state: Duel, next: Duel, uid: string): boolean {
+  return next.pending !== state.pending && next.pending?.kind === "beam" && next.pending.index === HORN_SKILL && next.pending.caster === uid;
+}
+
 export function attackMonster(state: Duel, attackerUid: string, defenderUid: string, _skipGnaw = false, soulChosen = false): Duel {
   const second = knackRun(state, attackerUid, (from) => attackMonster(from, attackerUid, defenderUid, _skipGnaw, soulChosen));
   if (second) return second;
   const next = kuribohRush(attackMonsterCore(state, attackerUid, defenderUid, _skipGnaw, soulChosen), attackerUid);
   if (next === state || (next.swordAsk && !state.swordAsk)) return next;
-  const declared = next.pending?.kind === "melee" || (next !== state && kuribohInstant(state, attackerUid));
+  const declared = next.pending?.kind === "melee" || hornDeclared(state, next, attackerUid) || (next !== state && kuribohInstant(state, attackerUid));
   if (!declared && next.upkeep && !state.upkeep && next.players === state.players) return next;
   const mon = state.players[state.turn].field.find((unit) => unit?.uid === attackerUid) ?? null;
   const targetUid = declared && next.pending?.kind === "melee" ? next.pending.defender : defenderUid;
@@ -11957,7 +11962,7 @@ export function attackFace(state: Duel, attackerUid: string, soulChosen = false)
   if (second) return second;
   const next = kuribohRush(attackFaceCore(state, attackerUid, soulChosen), attackerUid);
   if (next === state || (next.swordAsk && !state.swordAsk)) return next;
-  const declared = (next.pending?.kind === "face" && !next.pending.skill) || (next !== state && kuribohInstant(state, attackerUid));
+  const declared = (next.pending?.kind === "face" && !next.pending.skill) || hornDeclared(state, next, attackerUid) || (next !== state && kuribohInstant(state, attackerUid));
   if (!declared && next.upkeep && !state.upkeep && next.players === state.players) return next;
   const mon = state.players[state.turn].field.find((unit) => unit?.uid === attackerUid) ?? null;
   return traced(state, next, { kind: "attack-face", actor: state.turn, ok: declared, cardId: mon?.cardId ?? null, target: { kind: "face" }, end: null });
