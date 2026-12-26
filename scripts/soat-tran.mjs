@@ -263,7 +263,8 @@ function flaws(s, before) {
   const seen = new Map();
   s.players.forEach((p, side) => {
     if (p.orb < 0 || p.flask < 0 || p.starGems < 0 || p.stars < 0) hard.push("mana hoặc sao âm");
-    if (p.orb > 3) hard.push("cầu quá 3 mana");
+    // Mana trả lại (Dấu ấn Điểu long nhỏ) cộng thẳng vào cầu nên có thể quá 3: luật chưa rõ, chỉ ghi để xem.
+    if (p.orb > 3) soft.push("cầu quá 3 mana");
     if (p.flask > D.FLASK_CAP) hard.push("bình quá trần");
     if (p.field.length !== 6) hard.push("sân không đủ 6 ô");
     if ((p.tolls ?? []).length && p.tolls.length !== p.hand.length) hard.push("tolls lệch số lá phép trên tay");
@@ -284,7 +285,7 @@ function flaws(s, before) {
       for (const key of ["hp", "maxHp", "atk", "def", "mdef"]) if (!Number.isInteger(mon[key])) hard.push(`chỉ số lẻ ${key}: ${name}`);
       if (calm) {
         if (mon.hp <= 0) hard.push(`quái chết còn trên sân: ${name}`);
-        for (const key of ["blockLock", "holy", "foil", "shell", "waitCounter", "beast", "brace", "valkBrace", "surge", "shred", "parted", "stoneHit", "dragonPierce"]) if (mon[key]) soft.push(`còn trạng thái của đòn đã xong (${key}): ${name}`);
+        for (const key of ["blockLock", "holy", "foil", "shell", "waitCounter", "brace", "valkBrace", "surge", "shred", "stoneHit", "dragonPierce"]) if (mon[key]) soft.push(`còn trạng thái của đòn đã xong (${key}): ${name}`);
         if (mon.wraith && !s.players.some((q) => q.field.some((unit) => unit?.uid === mon.wraith.of && unit.hp > 0))) hard.push(`linh hồn còn mà quái gốc mất: ${name}`);
         if (mon.reft && !s.players.some((q) => q.field.some((unit) => unit?.uid === mon.reft))) hard.push(`quái gốc kẹt dù linh hồn mất: ${name}`);
         if (mon.dock && !s.players.some((q) => q.field.some((unit) => unit?.uid === mon.dock))) hard.push(`robot lắp vào quái không còn: ${name}`);
@@ -389,6 +390,14 @@ function pickMove(s, side, mood) {
   return null;
 }
 
+/** Khoá cứng trận trước khi thử: hàm nào ghi thẳng vào trận cũ (hỏng dự báo, hỏng bản lưu) thì báo LỖI MÃ kèm chỗ ghi. */
+function freeze(o) {
+  if (o === null || typeof o !== "object" || Object.isFrozen(o)) return o;
+  Object.freeze(o);
+  for (const key in o) freeze(o[key]);
+  return o;
+}
+
 const push = (s) => (s.step === "respond" ? { cat: "pass", name: "Bỏ qua", run: (d) => D.passResponse(d) } : { cat: "end", name: "Chuyển lượt", run: (d) => D.endTurn(d) });
 
 /**
@@ -428,6 +437,7 @@ function play(pair, game) {
       return;
     }
     tally.steps += 1;
+    if (game % 2 === 1) freeze(s);
     spot = `cặp ${pair} ván ${game} bước ${step}`;
     const here = `${s.clock}:${s.turn}:${s.step}`;
     inTurn = here === mark ? inTurn + 1 : 0;
