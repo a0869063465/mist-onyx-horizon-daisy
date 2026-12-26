@@ -5,7 +5,7 @@ Bản gọn, nạp tự động. Chi tiết từng tính năng đã làm nằm �
 Cách ghi: mỗi việc mới/đang làm chỉ ghi 3 dòng ngắn ở mục "Đang dở" dưới đây. Làm xong và chủ game đã duyệt/áp `main` thì chuyển chi tiết sang `docs/nhat-ky.md`, xoá khỏi đây.
 
 ## Đang dở (bản RẤT gọn, 18/12; nguyên văn từng việc ở `docs/viec-dang-do-luu.md`, KHÔNG nạp tự động: làm việc nào thì `grep -n "tên"` rồi đọc mục đó TRƯỚC khi làm). Mỗi việc tối đa 1 dòng ở đây; xong và duyệt thì chuyển sang `docs/nhat-ky.md`.
-- KEYWORD ĐÀN ÁP (26/12): đã nhận icon (`docs/anh-cho/icon-dan-ap.png`), CHỜ chủ game trả lời tên/lá mang/chữ mô tả rồi mới làm.
+- KEYWORD ĐÀN ÁP (26/12, ĐÃ gắn 3 thần Ra/Obelisk/Osiris, tsc 0, round-rules 196/196, CHƯA thử mắt trong game): chữ mô tả Claude viết CHỜ duyệt; CHỜ hỏi: Máu chiến (Harpie), Bạch hổ long thần có mang icon không.
 - VIDEO HƯỚNG DẪN PHẦN 2 (25/12): chờ chủ game duyệt lời đọc nháp (Thánh tinh linh + Rồng con), chưa dựng; chi tiết ở `docs/viec-dang-do-luu.md`.
 - ĐẬP PHÁ + KHOÁ DUNG HỢP MỚI 25/12 (XONG, gộp gop-cho-main, CHƯA thử mắt): Khổng lồ chỉ +công khi tự ra đòn; quái dung hợp thiếu sao khoá ĐÚNG 2 lượt + lá chắn khi khoá (CHỦ GAME CHỐT, ĐỪNG HỎI LẠI); Hoa ác ma máu 4, mãng xà 6; bài `khoa-dung-hop-rules.mjs`; card-clock khi áp main. Claude tự hiểu CHỜ: lá chắn khoá + lá chắn khác vỡ cùng lúc; Giải trừ hợp nhất không gỡ; Chị em Harpie chung 1 lá chắn.
 - VIDEO HƯỚNG DẪN PHẦN 1 (25/12, XONG: chủ game lấy bản 2; quy trình + mã ở skill `video-huong-dan`; còn phần 2-4 khi được bảo). Đã đổi tên lá Mắt xanh huỷ diệt thành Rồng trắng mắt xanh (chủ game 25/12, chưa áp main).

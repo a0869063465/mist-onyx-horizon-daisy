@@ -113,6 +113,7 @@ const SEALED: UpdateRelease[] = [
 
 /** Cũ ở trên, mới ở dưới. Đủ 10 dòng thì tự mở phiên bản mới. */
 export const PENDING_NOTES: string[] = [
+  "Keyword mới Đàn áp: Dực Thần Long Ra, Cự thần binh Obelisk và Osiris mang keyword này, khi tấn công thì nội tại của quái bị đánh không kích hoạt trong đòn đó.",
   "Keyword Đâm xuyên đổi tên thành Xuyên chặn, tác dụng giữ nguyên: hạ được quái thì sát thương dư đánh vào người chơi.",
   "Keyword Tháo vát đổi tên thành Liên hoàn, tác dụng giữ nguyên: hành động 2 lần mỗi lượt.",
   "Mắt xanh huỷ diệt đổi tên thành Rồng trắng mắt xanh.",

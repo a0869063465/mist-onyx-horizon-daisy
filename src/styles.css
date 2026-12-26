@@ -14685,6 +14685,7 @@ img, video, canvas, svg { -webkit-user-drag: none; user-drag: none; }
 .kw-icon { --kw: #ffffff; display: grid; place-items: center; height: 100%; aspect-ratio: 1; box-sizing: border-box; /* hình vuông bo góc thay vòng tròn, glow nhẹ hơn một chút (chủ game 12/11) */ border-radius: 24%; background: linear-gradient(rgba(4, 4, 8, 0.72), rgba(4, 4, 8, 0.72)); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--kw) 65%, transparent), inset 0 0 7px color-mix(in srgb, var(--kw) 30%, transparent), 0 0 6px color-mix(in srgb, var(--kw) 35%, transparent); }
 .kw-icon > img { display: block; width: 66%; height: 66%; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.7)); }
 .kw-icon[data-kw="cuoi-luot"], .kw-name[data-kw="cuoi-luot"] { --kw: #ff5a48; }
+.kw-icon[data-kw="dan-ap"], .kw-name[data-kw="dan-ap"] { --kw: #ff5a48; }
 .kw-icon[data-kw="linh-hon"], .kw-name[data-kw="linh-hon"] { --kw: #3fb4ff; }
 .kw-icon[data-kw="nhiem-vu"], .kw-name[data-kw="nhiem-vu"] { --kw: #ffc94d; }
 .kw-icon[data-kw="ben-bi"], .kw-name[data-kw="ben-bi"] { --kw: #2f6bff; }

@@ -94,7 +94,8 @@ export type LegacyKeywordId =
   | "cau-mana"
   | "linh-hoat"
   | "cuong-hoa-1"
-  | "cuong-hoa-vinh-vien";
+  | "cuong-hoa-vinh-vien"
+  | "dan-ap";
 
 export type KeywordId = NewKeywordId | LegacyKeywordId;
 
@@ -142,6 +143,7 @@ export const KEYWORDS: Record<KeywordId, { src: string; label: string }> = {
   "linh-hoat": { src: "/ui/kw/linh-hoat.webp", label: "Linh hoạt" },
   "cuong-hoa-1": { src: "/ui/kw/cuong-hoa-1.webp", label: "Cường hoá 1" },
   "cuong-hoa-vinh-vien": { src: "/ui/kw/cuong-hoa-vinh-vien.webp", label: "Cường hoá vĩnh viễn" },
+  "dan-ap": { src: "/ui/kw/dan-ap.webp", label: "Đàn áp" },
 };
 
 /** Keyword từng quái, theo id quái (chủ game duyệt 10/11: đa phần 1, tối đa 2, chỉ cái đặc trưng chính). */
@@ -149,7 +151,10 @@ export const CARD_KEYWORDS: Record<string, KeywordId[]> = {
   // Đồng hồ khó đoán (chủ game 21/11): dạng hung bạo có Đòn đánh phép.
   "dong-ho-hung-bao": ["phep"],
   // Dực Thần Long Ra (chủ game 15/12): đòn đánh phép.
-  "duc-than-long-ra": ["phep"],
+  "duc-than-long-ra": ["phep", "dan-ap"],
+  // Đàn áp (chủ game 26/12): 3 thần có Ảo thần, tắt nội tại quái bị tấn công.
+  "cu-than-binh-obelisk": ["dan-ap"],
+  "than-rong-bau-troi-osiris": ["dan-ap"],
   berfomet: ["phep"],
   // Siêu ma đạo kiếm sĩ (chủ game 16/12): Xuyên chặn (keyword Xuyên chặn) + Đòn đánh phép.
   "sieu-ma-dao-kiem-si": ["dam-xuyen", "phep"],
@@ -251,6 +256,9 @@ export const KEYWORD_LINES: Record<string, Record<string, KeywordId>> = {
   "con-thinh-no-cua-hai-vuong": { "Đè nén": "cuong-hoa-1", "Cơn thịnh nộ của hải thần": "sao-choi" },
   "may-quay-thuong": { "Con bạc nổi giận": "sao-choi" },
   "khong-lo-mot-mat": { "Đập phá": "cuong-hoa-vinh-vien" },
+  "duc-than-long-ra": { "Ảo thần": "dan-ap" },
+  "cu-than-binh-obelisk": { "Ảo thần": "dan-ap" },
+  "than-rong-bau-troi-osiris": { "Ảo thần": "dan-ap" },
 };
 
 export function keywordsOf(cardId: string | undefined | null): KeywordId[] {
@@ -262,7 +270,7 @@ export function keywordsOf(cardId: string | undefined | null): KeywordId[] {
  * dữ liệu và luật trong engine giữ nguyên. Muốn hiện lại keyword nào thì thêm id vào đây (và viết mô tả ở `KEYWORD_INFO`).
  */
 export const SHOWN_KEYWORDS: ReadonlySet<KeywordId> = new Set<KeywordId>([
-  "boc-thep", "khong-lo", "sieu-toc", "nanh-vuot", "khoa-1", "luon-lach-2", "phep", "dam-xuyen", "ho-ve", "thao-vat", "da-tang",
+  "boc-thep", "khong-lo", "sieu-toc", "nanh-vuot", "khoa-1", "luon-lach-2", "phep", "dam-xuyen", "ho-ve", "thao-vat", "da-tang", "dan-ap",
 ]);
 
 export function shownKeywordsOf(cardId: string | undefined | null): KeywordId[] {
@@ -281,6 +289,7 @@ export const KEYWORD_INFO: Partial<Record<KeywordId, { text: string; ink: string
   "dam-xuyen": { ink: "#ff4d4d", text: "Khi đòn đánh thường của ta hạ được quái, sát thương còn dư đánh thẳng vào người chơi." },
   "ho-ve": { ink: "#e6bf86", text: "Ta có thể đỡ đòn bất chấp keyword cấm chặn của kẻ tấn công, nhưng chỉ được đặt ở hàng trước." },
   "thao-vat": { ink: "#3ec6ff", text: "Ta hành động 2 lần mỗi lượt." },
+  "dan-ap": { ink: "#ff4d4d", text: "Khi ta tấn công, nội tại của quái bị ta đánh không kích hoạt được trong đòn đó." },
   "da-tang": { ink: "#e6bf86", text: "Ta có thủ và máu cao nhưng không có công. Ta đánh chủ động bằng 70% máu và bị trả đòn cùng lúc.\nKhi bị đánh, ta phản đòn bằng phần sát thương mà thủ và thủ phép đã chặn, cộng 25% máu hiện tại." },
 };
 
