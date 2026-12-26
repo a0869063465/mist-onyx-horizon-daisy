@@ -320,6 +320,14 @@ test("Đo giá máu của Đền thờ của quỷ chỉ là thử: Kiếm tiên
   assert.equal(n.players[1].field[1].hp, 1, n.log.at(-1));
 });
 
+test("Đánh cắp linh hồn Chiến binh nam châm Valkyrion: linh hồn tách ra ngay (Safe mode) thì quái gốc lấy lại linh hồn trong cùng việc đó", () => {
+  let s = board([], [mon("v", D.VALK)]);
+  s = { ...s, players: s.players.map((player, side) => (side === 0 ? { ...player, hand: ["danh-cap-linh-hon"], tolls: [false], orb: 3 } : player)) };
+  s = settle(D.castSpell(s, 0, "v", false, "v"));
+  assert.ok(s.players[0].field.filter(Boolean).length === 3, s.log.slice(-2).join(" / "));
+  assert.ok(!s.players[1].field.find((unit) => unit?.uid === "v").reft, s.log.at(-1));
+});
+
 /* Bài mới thêm ở trên dòng này. */
 console.log(failed ? `HỎNG ${failed} bài` : "ĐẠT hết");
 await server.close();
