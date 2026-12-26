@@ -1,7 +1,8 @@
 /* Màn vào game (chủ game 30/11): Đăng nhập / Đăng ký / Tạo nhân vật / Chọn avatar. Dùng lại sân khấu và nền của màn chính,
    toạ độ theo ảnh mẫu 841 × 1870 (mọi phần tử đặt bằng % của sân khấu). */
-.auth { --stage-w: min(100vw, calc(calc(100 * var(--dvh1)) * 841 / 1870)); }
-.auth-stage { aspect-ratio: 841 / 1870; user-select: none; }
+/* Hai lớp: home-lobby.css (nạp sau) có .lobby/.lobby-stage cùng độ ưu tiên, đè cỡ 826 × 1905 làm hở 8px mỗi mép và méo khung. */
+.lobby.auth { --stage-w: min(100vw, calc(calc(100 * var(--dvh1)) * 841 / 1870)); }
+.lobby-stage.auth-stage { aspect-ratio: 841 / 1870; user-select: none; }
 .auth-art, .auth-face, .auth-dot { position: absolute; display: block; object-fit: fill; pointer-events: none; }
 .auth-hit { position: absolute; display: block; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .auth-hit > img { display: block; width: 100%; height: 100%; object-fit: fill; pointer-events: none; transition: filter .15s; }
