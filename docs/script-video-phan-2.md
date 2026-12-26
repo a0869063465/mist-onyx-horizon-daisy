@@ -6,11 +6,10 @@
 ## Đoạn 2
 Có kỹ năng bạn chủ động kích hoạt, như Hơi thở rồng của Rồng con, giáng thẳng lên kẻ địch hoặc người chơi. Với sát thương vật lý, thường là công của quái tấn công trừ đi thủ của quái chặn đòn. Với sát thương phép, thường là sát thương từ kỹ năng kích hoạt trừ đi thủ phép. Còn sát thương chuẩn thì xuyên qua mọi phòng ngự, đánh thẳng vào máu.
 
-Một số quái còn mang từ khoá riêng. Đòn đánh phép biến đòn đánh thường từ sát thương vật lý thành sát thương phép. Xuyên chặn thì khi hạ được quái, đòn đánh thường dồn luôn sát thương còn dư vào máu người chơi. Đàn áp vô hiệu hoá nội tại của quái bị đánh trong đòn tấn công đó. Hộ vệ đứng hàng nào cũng lao ra đỡ cho đồng minh và người chơi, bất chấp mọi cấm chặn. Vài lá còn biết bay tới cứu đồng minh. Ngoài ra còn những từ khoá khiến đối thủ khó chặn. Muốn đọc kỹ lá nào, cứ mở lá đó ra xem.
+Một số quái còn mang từ khoá riêng. Đòn đánh phép biến đòn đánh thường từ sát thương vật lý thành sát thương phép. Xuyên chặn thì khi hạ được quái, đòn đánh thường dồn luôn sát thương còn dư vào máu người chơi. Đàn áp vô hiệu hoá nội tại của quái bị đánh trong đòn tấn công đó. Còn quái mang Hộ vệ thì đứng đâu cũng che được cho mọi quái khác và cả bạn, chẳng cấm chặn nào cản nổi. Ngoài ra còn những từ khoá khiến đối thủ khó chặn. Muốn đọc kỹ lá nào, cứ mở lá đó ra xem.
 
 ## Hình minh hoạ (không đọc)
 - Đòn đánh phép: Berfomet, Hiệp sĩ của hậu, Long thần dạng Huy sư.
 - Xuyên chặn: Siêu ma đạo kiếm sĩ, Long thần dạng Kiếm vương.
 - Đàn áp: Ra, Obelisk, Osiris, Long thần dạng Bạch hổ.
 - Hộ vệ: Lính chiến đá khổng lồ.
-- Bay tới đỡ đòn: Tê giáp phi thú.
