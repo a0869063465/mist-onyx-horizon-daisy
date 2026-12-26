@@ -359,7 +359,7 @@ function BattleGuide() {
       </Sec>
       <Sec no={3} title="Trả đòn" sub="Sống sót thì được đánh lại" hue="#ff8a1a">
         <p>
-          Quái <C k="place">hàng trước</C> bị quái hàng trước đánh mà còn sống thì được <C k="atk">Trả đòn</C>. Trả đòn tốn thêm <C k="mana">1 mana</C>, bạn có thể bỏ qua.
+          Quái <C k="place">hàng trước</C> bị quái hàng trước đánh mà còn sống thì được <C k="atk">Trả đòn</C>. Trả đòn không tính là hành động, bạn có thể bỏ qua.
         </p>
         <p>
           Quái <C k="place">hàng sau</C> đánh thì không bị trả đòn, bị đánh thì cũng không trả đòn.

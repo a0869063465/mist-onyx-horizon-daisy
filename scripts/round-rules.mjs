@@ -116,7 +116,7 @@ test("người không giữ token không tấn công được; cả hai bỏ lư
   assert.equal(D.attackFace(closed, uid(closed, 1, 0)).pending?.kind, "face");
 });
 
-test("L1: Trả đòn bằng đánh thường tốn 1 mana; không đủ mana thì không được hỏi Trả đòn", () => {
+test("Trả đòn bằng đánh thường không tốn mana; 0 mana vẫn được hỏi Trả đòn", () => {
   const make = (orb) => {
     let s = board({ 0: ["khong-lo-mot-mat", { atk: 3, def: 0, hp: 10, maxHp: 10 }] }, { 0: ["khong-lo-mot-mat", { atk: 4, def: 0, hp: 20, maxHp: 20 }] });
     s = { ...s, players: s.players.map((p, i) => ({ ...p, orb: i === 0 ? 3 : orb })) };
@@ -125,13 +125,12 @@ test("L1: Trả đòn bằng đánh thường tốn 1 mana; không đủ mana th
   const open = make(2);
   assert.equal(open.counterAsk?.uid, uid(open, 1, 0));
   const hit = D.pickCounter(open, "phys");
-  assert.equal(hit.players[1].orb, 1, "trả 1 mana");
+  assert.equal(hit.players[1].orb, 2, "không tốn mana");
   const broke = make(0);
-  assert.equal(broke.counterAsk ?? null, null, "0 mana thì không Trả đòn");
-  assert.match(broke.live, /không đủ/);
+  assert.equal(broke.counterAsk?.uid, uid(broke, 1, 0), "0 mana vẫn Trả đòn");
 });
 
-test("L1: Trả đòn bằng kỹ năng tốn thêm 1 mana (Hơi thở rồng 1 → 2)", () => {
+test("Trả đòn bằng kỹ năng chỉ tốn mana kỹ năng, không tính là hành động", () => {
   const make = (orb) => {
     let s = board({ 0: ["khong-lo-mot-mat", { atk: 2, def: 0, mdef: 0, hp: 20, maxHp: 20 }] }, { 0: ["rong-con", { hp: 20, maxHp: 20, def: 0 }] });
     s = { ...s, players: s.players.map((p, i) => ({ ...p, orb: i === 0 ? 3 : orb })) };
@@ -142,10 +141,15 @@ test("L1: Trả đòn bằng kỹ năng tốn thêm 1 mana (Hơi thở rồng 1 
   const declared = D.declareSkill(open, uid(open, 1, 0), uid(open, 0, 0), 0);
   assert.equal(declared.step, "main", "Trả đòn đánh ngay, không qua hàng chờ: " + declared.live);
   assert.equal(declared.hold, null);
-  assert.equal(declared.players[1].orb, 1, "3 - (1 + 1)");
-  const poor = make(1);
+  assert.equal(declared.players[1].orb, 2, "chỉ tốn 1 mana của kỹ năng");
+  assert.equal(declared.players[1].field[0].dim, open.players[1].field[0].dim, "giữ trạng thái như trước khi Trả đòn");
+  const awake = { ...open, players: open.players.map((p, i) => (i === 1 ? { ...p, field: p.field.map((m, at) => (at === 0 ? { ...m, dim: false } : m)) } : p)) };
+  const after = D.declareSkill(awake, uid(awake, 1, 0), uid(awake, 0, 0), 0).players[1].field[0];
+  assert.equal(after.dim, false, "Trả đòn bằng kỹ năng không làm quái mệt");
+  assert.ok(!after.used);
+  const poor = make(0);
   const refused = D.declareSkill(poor, uid(poor, 1, 0), uid(poor, 0, 0), 0);
-  assert.equal(refused.players[1].orb, 1, "thiếu mana cho kỹ năng: trả lại phí");
+  assert.equal(refused.players[1].orb, 0, "thiếu mana cho kỹ năng: không đánh được");
   assert.equal(refused.counterAsk?.uid, uid(poor, 1, 0), "vẫn còn được Trả đòn bằng đánh thường");
 });
 

@@ -113,6 +113,7 @@ const SEALED: UpdateRelease[] = [
 
 /** Cũ ở trên, mới ở dưới. Đủ 10 dòng thì tự mở phiên bản mới. */
 export const PENDING_NOTES: string[] = [
+  "Trả đòn không còn tốn thêm 1 mana, và không tính là hành động của quái.",
   "Long thần hoàn đạt 5 sao giờ hiện icon Liên hoàn.",
   "Keyword Hộ vệ giờ đứng hàng nào cũng đỡ được đòn cho người chơi và quái đồng minh, và không còn bắt buộc đặt ở hàng trước.",
   "Quái đang có Máu chiến và Long thần hoàn ở dạng Bạch hổ hiện thêm icon Đàn áp trên lá, hết hiệu lực thì icon mất.",

@@ -676,6 +676,8 @@ export type Duel = {
   blockLockAim?: { by: string; uid: string } | null;
   /** Bên đang Trả đòn bằng kỹ năng: xong thì quyền ở lại bên đó, như sau đòn của đối thủ. */
   countering?: Side | null;
+  /** Trạng thái hành động của quái trước khi Trả đòn bằng kỹ năng: Trả đòn không tính là hành động (chủ game 26/12). */
+  counterKeep?: { uid: string; dim: boolean; used?: boolean; knack?: number } | null;
   /** Trả đòn after a skill that landed on several (chủ game 29/10): the front-row monsters still to strike back at
    *  `from`, left to right, one at a time once the one before is done. */
   counterQueue?: { from: string; uids: string[] } | null;
@@ -1176,7 +1178,8 @@ function emptyPlayer(monsters: string[], spells: string[], fake: string[] = []):
 export const TURN_MANA = 2;
 export const FLASK_CAP = 2;
 /** Luật L1 (chủ game 14/11): Trả đòn tốn thêm chừng này mana (đánh thường 0 → 1, kỹ năng n → n + 1). */
-export const COUNTER_FEE = 1;
+/** Chủ game 26/12: Trả đòn không tốn thêm mana (trước là 1). */
+export const COUNTER_FEE: number = 0;
 
 function pour(orb: number, flask: number, gain: number): { orb: number; flask: number } {
   const pool = orb + Math.min(FLASK_CAP, Math.max(0, flask)) + gain;
@@ -12399,12 +12402,14 @@ function counterStart(state: Duel, uid: string): { state: Duel; gratis?: { side:
   const charged = ask.free ? state : payCounter(state, side);
   if (!charged) return { refused: note(state, `Trả đòn cần thêm ${COUNTER_FEE} gem.`) };
   const player = charged.players[side];
+  const before = player.field.find((mon) => mon?.uid === uid) ?? null;
+  const counterKeep = before ? { uid, dim: before.dim, used: before.used, knack: before.knack } : null;
   const field = player.field.map((mon) => (mon?.uid === uid ? { ...mon, dim: false } : mon));
-  if (!ask.gratis) return { state: patch({ ...state, counterAsk: null, countering: side, turn: side }, side, { ...player, field }) };
+  if (!ask.gratis) return { state: patch({ ...state, counterAsk: null, countering: side, counterKeep, turn: side }, side, { ...player, field }) };
   // Mê hoặc (chủ game 02/12): kỹ năng Trả đòn 0 mana. Cầu mana được bơm tạm đủ giá kỹ năng, xong thì trả về như cũ.
   const mon = player.field.find((unit) => unit?.uid === uid) ?? null;
   const top = mon ? gratisTop(mon.cardId) : 0;
-  return { state: patch({ ...state, counterAsk: null, countering: side, turn: side }, side, { ...player, field, orb: player.orb + top }), gratis: { side, base: player.orb } };
+  return { state: patch({ ...state, counterAsk: null, countering: side, counterKeep, turn: side }, side, { ...player, field, orb: player.orb + top }), gratis: { side, base: player.orb } };
 }
 
 /** Giá mana lớn nhất ghi trong kỹ năng của lá (bơm tạm cho Trả đòn 0 mana của Mê hoặc). */
@@ -12436,7 +12441,9 @@ function counterEnd(state: Duel): Duel {
   if (!settled(state) || state.countering == null) return state;
   const side = state.countering;
   const player = state.players[side];
-  return nextCounter({ ...patch(state, side, player), countering: null, turn: side, skipped: [false, false] });
+  const keep = state.counterKeep;
+  const field = keep ? (player.field.map((mon) => (mon && mon.uid === keep.uid ? { ...mon, dim: keep.dim, used: keep.used, knack: keep.knack } : mon)) as Player["field"]) : player.field;
+  return nextCounter({ ...patch(state, side, { ...player, field }), countering: null, counterKeep: null, turn: side, skipped: [false, false] });
 }
 
 function declareSkillCore(state: Duel, uid: string, targetUid: string | null, skillIndex = 0, extra: string | null = null): Duel {
@@ -16020,6 +16027,16 @@ export function useSkill(state: Duel, uid: string, targetUid: string | null, ski
   return useSkillBody(state, uid, targetUid, skillIndex, skipGnaw, extra, silent);
 }
 
+/** Trả đòn không tính là hành động (chủ game 26/12): trả quái về trạng thái hành động trước khi Trả đòn. */
+function keepFresh(state: Duel, before: Duel, uid: string): Duel {
+  const side = ownerSide(state, uid);
+  const old = before.players.flatMap((player) => player.field).find((mon) => mon?.uid === uid);
+  if (side === null || !old) return state;
+  const player = state.players[side];
+  const field = player.field.map((mon) => (mon?.uid === uid ? { ...mon, dim: old.dim, used: old.used, knack: old.knack } : mon)) as Player["field"];
+  return patch(state, side, { ...player, field });
+}
+
 function useSkillBody(state: Duel, uid: string, targetUid: string | null, skillIndex = 0, skipGnaw = false, extra: string | null = null, silent = false): Duel {
   const second = silent ? null : knackRun(state, uid, (from) => useSkill(from, uid, targetUid, skillIndex, skipGnaw, extra, silent));
   if (second) return second;
@@ -16041,7 +16058,7 @@ function useSkillBody(state: Duel, uid: string, targetUid: string | null, skillI
     if (onlyNoted(counter.state, next)) {
       return { ...state, live: next.live, log: next.log, stepNo: next.stepNo, fx: next.fx, tone: next.tone };
     }
-    return counterEnd(gratisSettle(next, counter.gratis));
+    return keepFresh(counterEnd(gratisSettle(next, counter.gratis)), state, uid);
   }
   const gate = actGate(state, uid, skillIndex, targetUid);
   if (gate) return gate;
