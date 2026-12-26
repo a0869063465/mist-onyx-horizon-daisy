@@ -2700,7 +2700,8 @@ export function answerRhino(state: Duel): Duel {
   const before = player.stars;
   const moved = to !== from ? ` ${form.name} lên hàng trước.` : "";
   const next = note(patch(open, side, { ...paid, field }), `${cardOf(mon).name} tiến hoá thành ${form.name}.${moved}`, "heal");
-  return payYield(settleRhino(pingStars(next, side, before, paid.stars)));
+  // Đổi dạng, đổi ô xong thì dọn trận ngay (Valkyrion tính lại chỉ số…), không đợi việc kế.
+  return payYield(settleRhino(tidied(state, pingStars(next, side, before, paid.stars))));
 }
 
 function isSpecial(mon: FieldMon) {

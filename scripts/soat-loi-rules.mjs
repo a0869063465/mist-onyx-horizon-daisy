@@ -195,6 +195,16 @@ test("Skill phép tự do nổ xong mà việc trước còn nợ nhường lư�
   assert.ok(!done.owedYield && done.turn === 1, done.live);
 });
 
+test("Tê giác tiến hoá lên hàng trước: Valkyrion tính lại chỉ số ngay", () => {
+  const s = { ...board([null, null, null, mon("t", "te-giac-be-con", { row: "back", rush: 99 }), mon("v", D.VALK, { row: "back" })], []), rhinoAsk: { uid: "t", side: 0, level: 2, slot: 0 } };
+  const calm = { ...D.attackFace({ ...s, rhinoAsk: null }, "-"), rhinoAsk: s.rhinoAsk };
+  const n = D.answerRhino(calm);
+  assert.ok(n.players[0].field[0], n.live);
+  const strong = (duel) => duel.players[0].field.find((unit) => unit?.uid === "v").valk;
+  assert.ok(strong(n)?.atk > 0, "Điện lưu đếm cú đổi ô ngay");
+  assert.deepEqual(strong(n), strong(D.attackFace(n, "-")));
+});
+
 /* Bài mới thêm ở trên dòng này. */
 console.log(failed ? `HỎNG ${failed} bài` : "ĐẠT hết");
 await server.close();
