@@ -67,8 +67,8 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
  "Thế thân của shien": {
   "Thế thân": {
    "lines": [
-    "Khi {mon|Thế thân của shien} đang {place|trên sân} và {ally|1 quái thú đồng minh} khác {foe|bị đối thủ nhắm đến}, nó nhận thay tất cả {atk|các đòn nhắm vào} {ally|quái thú đó}.",
-    "{act|Khi đang} {place|trên tay} và {ally|1 quái thú đồng minh} khác {foe|bị đối thủ nhắm đến}, bạn {act|tiêu hao} {mana|1 mana} để {act|đổi chỗ} {mon|Thế thân của shien} với {ally|quái thú đó}."
+    "Khi {mon|Thế thân của shien} đang {place|trên sân} và {ally|1 quái thú đồng minh khác} {foe|bị đối thủ nhắm đến}, nó nhận thay tất cả {atk|các đòn nhắm vào} {ally|quái thú đó}.",
+    "{act|Khi đang} {place|trên tay} và {ally|1 quái thú đồng minh khác} {foe|bị đối thủ nhắm đến}, bạn {act|tiêu hao} {mana|1 mana} để {act|đổi chỗ} {mon|Thế thân của shien} với {ally|quái thú đó}."
    ],
    "notes": [
     "{ally|Quái thú đồng minh} về tay giữ nguyên trạng thái, và có thể {act|được triệu hồi} {turn|ở lượt sau} mà không {act|tiêu hao} {mana|mana}."
