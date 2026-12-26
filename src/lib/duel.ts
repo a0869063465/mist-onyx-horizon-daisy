@@ -1550,9 +1550,14 @@ function handCopies(hand: readonly string[], cardId: string) {
   return count;
 }
 
+/** Lá phép `cardId` của bên này đã dùng thật: tay bớt 1 lá, hoặc mộ thêm 1 lá (Giao kèo với ác quỷ… rút lại đúng bản thứ hai cùng tên). */
+function spellSpent(before: Player, after: Player, cardId: string): boolean {
+  return handCopies(before.hand, cardId) > handCopies(after.hand, cardId) || handCopies(after.spent ?? [], cardId) > handCopies(before.spent ?? [], cardId);
+}
+
 function spellLandedChoice(before: Duel, after: Duel, side: Side, cardId: string) {
   const held = after.pending?.kind === "spell" && after.pending.cardId === cardId;
-  const removed = handCopies(before.players[side].hand, cardId) > handCopies(after.players[side].hand, cardId);
+  const removed = spellSpent(before.players[side], after.players[side], cardId);
   return Boolean(held || removed);
 }
 
@@ -13016,7 +13021,7 @@ export function castSpell(state: Duel, handIndex: number, targetUid: string | nu
   const side = (state.step === "main" ? state.turn : (state.hold?.priority ?? ((1 - state.turn) as Side))) as Side;
   const cardId = state.players[side].hand[handIndex] ?? null;
   if (!cardId || isWileCard(cardId)) return next;
-  const used = handCopies(state.players[side].hand, cardId) > handCopies(next.players[side].hand, cardId) || ((cardId === SPRING || cardId === SPRING_WORN) && next.players[side] !== state.players[side]);
+  const used = spellSpent(state.players[side], next.players[side], cardId) || ((cardId === SPRING || cardId === SPRING_WORN) && next.players[side] !== state.players[side]);
   if (!used || !sideGirls(state, side).some((mon) => mon.uid === targetUid)) return next;
   const blessed = blessKeep(next, [targetUid], false);
   if (!blessed.line) return next;
@@ -13034,7 +13039,7 @@ function castSpellRun(state: Duel, handIndex: number, targetUid: string | null =
   if (replay || next === state) return next;
   // Phải là hàng chờ MỚI: đối thủ đang chờ đúng lá cùng tên (Song sát) mà lá này bị từ chối thì không tính là đã dùng.
   const held = next.pending !== state.pending && next.pending?.kind === "spell" && next.pending.cardId === cardId;
-  const removed = cardId !== null && handCopies(state.players[side].hand, cardId) > handCopies(next.players[side].hand, cardId);
+  const removed = cardId !== null && spellSpent(state.players[side], next.players[side], cardId);
   // Suối nguồn sinh mệnh có thể rút lại đúng bản cùng id: thấy tay/bộ bài đổi là đã dùng.
   const sprung = (cardId === SPRING || cardId === SPRING_WORN) && next.players[side] !== state.players[side];
   const ok = held || removed || sprung;

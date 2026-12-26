@@ -217,6 +217,14 @@ test("Thu hồi quái thú xong: dọn trận ngay (Valkyrion tính lại, quái
   assert.deepEqual(n.players[0].field[0].valk, next.players[0].field[0].valk);
 });
 
+test("Phép dùng trong hàng chờ rút lại đúng bản thứ hai của chính nó (Giao kèo với ác quỷ) vẫn được ghi là đã dùng", () => {
+  const s = D.attackFace(board([mon("a", "te-giac-be-con")], [mon("e", "soi-con")], [{}, { hand: ["giao-keo-voi-ac-quy"], tolls: [false], monsterDeck: [], spellDeck: ["giao-keo-voi-ac-quy", "huy-diet"], order: ["spell", "spell"] }]), "a");
+  assert.equal(s.step, "respond", s.live);
+  const n = D.castSpell(s, 0, "e");
+  assert.deepEqual([...n.players[1].hand].sort(), ["giao-keo-voi-ac-quy", "huy-diet"], n.live);
+  assert.equal(lastOf(n, "spell")?.ok, true, "tính là đã dùng");
+});
+
 /* Bài mới thêm ở trên dòng này. */
 console.log(failed ? `HỎNG ${failed} bài` : "ĐẠT hết");
 await server.close();
