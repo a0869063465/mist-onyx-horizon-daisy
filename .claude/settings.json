@@ -5,5 +5,29 @@
       "Bash(git push -u origin claude/*)",
       "Bash(git push origin HEAD:gop-cho-main)"
     ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/nhac-chu.mjs\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/chot-cuoi-luot.mjs\"",
+            "timeout": 600
+          }
+        ]
+      }
+    ]
   }
 }
