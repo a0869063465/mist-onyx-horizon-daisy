@@ -669,7 +669,8 @@ export function ReactionLine({
         <p
           key={tipOrb.id}
           className={`rx-tip${tipAt.y > 48 ? " is-above" : " is-below"}`}
-          style={{ left: `${Math.min(Math.max(tipAt.x, 22), 78)}%`, top: `${tipAt.y}%` }}
+          // Bảng rộng tối đa 66% và canh giữa: tâm phải nằm trong 34%-66% thì mép không ra ngoài màn.
+          style={{ left: `${Math.min(Math.max(tipAt.x, 34), 66)}%`, top: `${tipAt.y}%` }}
           onClick={() => setTip(null)}
         >
           {noteOf(tipOrb)}
