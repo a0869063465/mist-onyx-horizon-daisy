@@ -14785,7 +14785,8 @@ export function confirmSwap(state: Duel, firstToken: string, secondToken: string
   // A refused second pick leaves the ask as it was (with its locked monster), or the duel froze (chủ game 06/11).
   if (done.swap) return { ...done, swap: state.swap };
   // Hiệp sĩ hộ vệ đủ sao (mana trả cho Điều động vừa lên sao), Valkyrion đếm quái đổi chỗ: tính ngay trong việc này.
-  return settleValk(state, settleGuardGrow(done));
+  // Quái vừa đổi vào chỗ bị nhắm là Tê giáp phi thú: Giáp thép kích ngay, không đợi việc kế (đòn nổ trước khi có giáp).
+  return settleValk(state, settleGuardGrow(settlePlate(done)));
 }
 
 export function pickSwap(state: Duel, token: string): Duel {

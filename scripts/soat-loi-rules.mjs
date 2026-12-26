@@ -232,6 +232,16 @@ test("Bấm một phép bị từ chối lên quái ẩn địch không làm nó
   assert.ok(n.players[1].field[0].lurk, "vẫn ẩn");
 });
 
+test("Hoán đổi đưa Tê giáp phi thú vào chỗ bị nhắm: Giáp thép kích ngay, trước khi đòn nổ", () => {
+  let s = board([mon("a", "rong-con")], [mon("x", "soi-con"), mon("p", "te-giap-phi-thu")]);
+  s = D.attackMonster(s, "a", "x");
+  assert.equal(s.step, "respond", s.live);
+  const n = D.confirmSwap({ ...s, swap: { first: "f:x", side: 1, locked: "f:x" } }, "f:x", "f:p");
+  const plate = n.players[1].field.find((unit) => unit?.uid === "p");
+  assert.equal(plate.def, s.players[1].field[1].def + 2, n.live);
+  assert.equal(n.players[1].orb, 2, "tiêu hao 1 mana");
+});
+
 /* Bài mới thêm ở trên dòng này. */
 console.log(failed ? `HỎNG ${failed} bài` : "ĐẠT hết");
 await server.close();
