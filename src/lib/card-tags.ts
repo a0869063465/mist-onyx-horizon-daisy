@@ -488,7 +488,7 @@ Object.assign((TAGGED_SKILLS["Vua huyễn thú Gazelle"] ??= {}), {
   "Băng rừng": {
     lines: [
       "{skname|Nội tại}: Mỗi khi ta {act|bị nhắm} làm mục tiêu gây {act|sát thương}, tự {act|tiêu hao} {mana|1 mana} để {act|dịch chuyển} né đòn.",
-      "Sau khi dịch chuyển, ta {atk|ra đòn} lên {foe|quái thú địch} mạnh nhất.",
+      "Sau khi dịch chuyển, ta {atk|ra đòn} lên {foe|quái thú địch mạnh nhất}.",
     ],
     notes: ["Nếu là {atk|đòn đánh tay}, ưu tiên dịch chuyển ra {place|hàng trước}. Nếu là {skname|skill} và {spell|phép}, ưu tiên về {place|hàng sau}. Không còn {place|ô trống} để {act|dịch chuyển} thì ta {mute|không né được}."],
   },
@@ -540,7 +540,7 @@ Object.assign(TAGGED_EXTRA_SPELLS, {
     ],
     notes: ["Kể cả người chơi.", "Có thể trùng mục tiêu.", "Cộng dồn có thể để qua nhiều lượt."],
   },
-  "Linh thể": { lines: ["{act|Dùng} linh hồn của {ally|1 quái thú đồng minh}, {act|gây} {tru|5 sát thương chuẩn} lên {foe|1 quái địch} bất kỳ."] },
+  "Linh thể": { lines: ["{act|Dùng} linh hồn của {ally|1 quái thú đồng minh}, {act|gây} {tru|5 sát thương chuẩn} lên {foe|1 quái địch bất kỳ}."] },
   "Giao kèo với ác quỷ": { lines: ["{act|Hy sinh} {ally|1 quái thú đồng minh} để {act|rút} 2 lá bài."] },
   "Màn che phù thuỷ": {
     lines: [

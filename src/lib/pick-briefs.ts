@@ -24,8 +24,8 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "mua-ma-thuat": ["{act|Giải trừ} mọi trạng thái bất lợi và {act|hồi} {sheet-hp|3 máu} cho tất cả đồng minh", "{act|Gây} {mute|ẩm} cho tất cả {foe|kẻ địch}"],
   "hac-thuat-cong-kich": ["{act|Khắc} {spell|ấn chú} lên {foe|1 quái thú địch}", "Và {ally|1 phù thuỷ áo đen đồng minh} {atk|ra đòn} lên quái thú đó"], // chủ game đã duyệt 17/12
   "linh-the": ["{act|Dùng} linh hồn {ally|1 quái thú đồng minh}, {act|gây} 5 sát thương chuẩn lên {foe|1 quái thú địch}"], // chủ game đã duyệt 08/12
-  "muon-xac-hoan-hon": ["Khi 1 {ally|quái thú đồng minh} hy sinh, {act|đưa} 1 {mon|quái thú} khác từ mộ trở về với máu cơ bản của đồng minh đó, không có phòng ngự"], // Claude đề xuất 14/12, chờ duyệt
-  "giao-keo-voi-ac-quy": ["{blood|Hy sinh} 1 {ally|quái thú đồng minh} để {act|rút} 2 lá bài"], // Claude đề xuất 08/12, chủ game đã duyệt 08/12.
+  "muon-xac-hoan-hon": ["Khi {ally|1 quái thú đồng minh} hy sinh, {act|đưa} 1 {mon|quái thú} khác từ mộ trở về với máu cơ bản của đồng minh đó, không có phòng ngự"], // Claude đề xuất 14/12, chờ duyệt
+  "giao-keo-voi-ac-quy": ["{blood|Hy sinh} {ally|1 quái thú đồng minh} để {act|rút} 2 lá bài"], // Claude đề xuất 08/12, chủ game đã duyệt 08/12.
   "bao-mon-sinh-menh": ["{blood|Bỏ} 1 lá bài trên tay để đưa lá này lên {place|sân như tường thành}", "Mỗi lượt của {foe|đối thủ} lá đếm thêm 1, khi số đếm bằng hoặc lớn hơn số lá trên tay {foe|đối thủ}, {foe|đối thủ} {blood|bỏ} toàn bộ bài trên tay"], // Claude đề xuất 14/12, CHỜ duyệt.
   "bay-thu": ["{act|Tiêu diệt} quái thú địch máu dưới 4 khi nó {act|được triệu hồi} hoặc {act|tấn công}"],
   "hop-ma-thuat": ["{act|Hoán đổi} vị trí quái thú đồng minh bị nhắm với {foe|1 quái thú địch} đến hết lượt"],
@@ -35,7 +35,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "ma-thuat-da-chieu-2": ["{act|Hiến tế} 1 quái thú để {act|huỷ} đòn và {act|tiêu diệt} {foe|quái thú tấn công}", "{act|Rút} phù thủy mạnh nhất trong bộ bài lên tay, giảm 1 sao"], // Claude đề xuất 14/12, chờ duyệt
   "nha-ao-thuat-bong-toi": ["Khi triệu hồi chọn 2 lá phép hắc thuật lên tay, và mỗi lần bạn dùng phép thì khắc ấn chú lên kẻ địch mạnh nhất", "Quả cầu bóng tối gây 5 sát thương phép, người chơi chịu tương tự khi nó đánh quái", "Nghi thức hiến tế 2 quái nhỏ để đổi lấy Vùng hỗn mang"], // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
   "thay-doi-trai-tim": ["{act|Chọn} 1 quái thú đồng minh và 1 kẻ địch từ 2 sao trở xuống", "Cấp lại đầy đủ hành động cho cả hai đến hết lượt"], // Claude viết 19/12, tự duyệt
-  "danh-cap-linh-hon": ["{act|Đánh cắp} linh hồn 1 {foe|kẻ địch}, {foe|quái gốc} bị giải giới và trói chân đến khi linh hồn chết"], // Claude viết 19/12, tự duyệt
+  "danh-cap-linh-hon": ["{act|Đánh cắp} linh hồn {foe|1 kẻ địch}, {foe|quái gốc} bị giải giới và trói chân đến khi linh hồn chết"], // Claude viết 19/12, tự duyệt
   "may-chem": ["Không có skill, chỉ {act|tấn công} bằng {atk|đòn đánh thường}"], // Claude viết 22/12, tự duyệt
   "tay-nao": ["{act|Chiếm} 1 quái thú địch dưới 4 sao về sân bạn trong 1 lượt"], // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
   "my-dieu-nhan": ["Tạo lá phép riêng của Harpie Lady lên tay khi triệu hồi và mỗi 3 lượt", "Các lá phép này chỉ dùng được khi còn Harpie Lady trên sân"], // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
@@ -75,7 +75,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "xieng-xich-pha-hoai": ["{blood|Xoá} mọi quái thú trong mộ của cả 2 bên và {act|huỷ} bản sao cùng tên", "Án ngữ như tường thành: quái hy sinh về sau kéo bản sao cùng tên xuống mộ"],
   "kinh-van-hoa": ["{act|Tạo bản sao} {ally|1 quái thú đồng minh} trên sân hoặc trên tay với {sheet-hp|1 máu}, hoặc {act|rút} 1 lá Harpie Lady"],
   "giap-va-vuot": ["{act|Huỷ} đòn đánh thường nhắm vào 1 quái thú, {act|tăng} {sheet-def|1 thủ} và {act|cho} nó {atk|trả đòn} phép ngay"],
-  "me-hoac": ["{act|Kích động} {foe|1 quái thú địch} {act|tấn công} 1 {ally|quái thú đồng minh}"],
+  "me-hoac": ["{act|Kích động} {foe|1 quái thú địch} {act|tấn công} {ally|1 quái thú đồng minh}"],
   "sam-set-tan-the": ["{act|Gây} sát thương chuẩn lên {foe|mọi quái thú địch}"],
   "virus-an-mon": ["{act|Ăn mòn} dần quái thú cấp cao trong bộ bài {foe|đối thủ}"],
   "mu-ma-phap": ["{act|Úp mũ} lên quái thú bị nhắm và tối đa 3 quái khác để {act|giấu} chúng đi"],
