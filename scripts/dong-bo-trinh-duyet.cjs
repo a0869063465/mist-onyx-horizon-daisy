@@ -91,6 +91,16 @@ const URL0 = "http://127.0.0.1:" + (process.argv[2] ?? 8099);
     await c.goto(URL0 + "/tune"); await c.waitForTimeout(1500); await mod(c, `(m)=>m.syncFresh()`);
     assert.equal(await mod(d, `async(m)=>{await m.syncNow();return m.loadBook().decks[0].name}`), "Ten cua B");
   })));
+  await step("mất mạng lúc bấm Đăng nhập: có báo, nút bấm lại được", async () => {
+    const E = await mk("E"), e = await open(E, "/start");
+    const fill = async (label, text) => { await e.getByText(label, { exact: true }).first().click(); await e.locator("input").first().fill(text); await e.keyboard.press("Enter"); await e.waitForTimeout(200); };
+    await E.setOffline(true);
+    await fill("Tên đăng nhập", "matmang1"); await fill("Mật khẩu", "matkhau1");
+    if (!(await e.locator(".auth-msg").count())) await e.getByAltText("Đăng nhập", { exact: true }).click();
+    await e.getByText("Không kết nối được máy chủ, thử lại sau.").waitFor({ timeout: 5000 });
+    if (process.env.ANH) await e.screenshot({ path: process.env.ANH });
+    assert.equal(await e.locator("button.auth-btn").first().isEnabled(), true);
+  });
   console.log("lỗi trang:", [...new Set(errors)].slice(0, 6));
   await browser.close();
 })();

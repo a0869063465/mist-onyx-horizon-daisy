@@ -35,6 +35,9 @@ const shuffled = <T,>(list: T[]) => {
   return out;
 };
 
+/** Yêu cầu không tới được máy chủ (mất mạng): cùng câu với máy chủ báo. */
+const OFFLINE = "Không kết nối được máy chủ, thử lại sau.";
+
 type View = "login" | "register" | "character";
 type FieldKey = "user" | "pass" | "again" | "mail" | "display";
 
@@ -102,6 +105,8 @@ function Start() {
       afterLogin(res.account);
       if (res.account.displayName) void navigate({ to: "/", replace: true });
       else setView("character");
+    } catch {
+      say(OFFLINE);
     } finally {
       setBusy(false);
     }
@@ -117,6 +122,8 @@ function Start() {
       if (!res.ok) return say(res.error);
       afterRegister(res.account);
       setView("character");
+    } catch {
+      say(OFFLINE);
     } finally {
       setBusy(false);
     }
@@ -143,6 +150,8 @@ function Start() {
       if (!res.ok) return say(res.error);
       afterCharacter(res.displayName, res.avatar);
       void navigate({ to: guide ? "/guide" : "/", replace: true });
+    } catch {
+      say(OFFLINE);
     } finally {
       setBusy(false);
     }
