@@ -45,3 +45,8 @@ description: Quy trình cố định dựng video hướng dẫn chơi (cảnh q
 Là mã của đúng video phần 1: đường dẫn scratchpad, mốc thời gian, thế cờ đều viết cứng. Video mới thì chép `ma/` vào scratchpad, đổi đường dẫn `/tmp/claude-0/s/916570603297/scratchpad` sang scratchpad hiện tại, rồi viết lại `plan.js`, `decks.js`, `scenes.js`.
 Thứ tự chạy: `npm run dev` (8080) → `node drv.mjs` (trình điều khiển, cổng 9911) → `recall.sh` quay cảnh (kịch bản từng cảnh trong `rec/`) → `node srv.mjs` (9920) → `node audio.mjs` → `node render.mjs all 4` → `bash enc.sh <tên>.mp4`.
 Thư mục khung hình nặng vài GB, xong thì xoá.
+
+## Âm thanh và ví dụ (chủ game 26/12, phần 3)
+- Va chạm đánh tay dùng tiếng tông `tong.mp3`. Tiếng rút kiếm `user-attack.ogg` chỉ là tiếng chuẩn bị, cả video chỉ kêu một lần; hạn chế nhiều cú đánh tay liên tiếp.
+- Mỗi tiếng phải đúng tiếng game phát (đối chiếu code, không tự thêm). Quái keyword Đòn đánh phép dùng tiếng điện.
+- Quái làm ví dụ phải đứng đúng hàng và đúng kiểu đánh: pháp sư đứng hàng sau, quái dùng skill (Rồng con) không minh hoạ đánh tay.
