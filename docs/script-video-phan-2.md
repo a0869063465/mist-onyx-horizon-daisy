@@ -1,7 +1,7 @@
 # Lời đọc video phần 2: Đọc một lá bài
 
 ## Đoạn 1
-Đây là một lá quái. Bạn đạt đủ sao thì gọi được quái ra. Khi triệu hồi, bạn trả số mana ghi trên lá. Công là sức đánh. Thủ chặn bớt đòn đánh, thủ phép chặn bớt sát thương phép, hai chỉ số này gọi chung là phòng ngự. Quái hết máu thì xuống mộ. Mỗi lá còn có kỹ năng của riêng mình. Thánh tinh linh có nội tại: đứng trên sân, các quái khác của bạn được thêm 1 phòng ngự. Nó còn có Ban phước: khi đồng minh tấn công hoặc chặn đòn, nó chớp hồng, bạn bấm để tiếp sức.
+Đây là một lá quái. Bạn đạt đủ sao thì gọi được quái ra. Khi triệu hồi, bạn trả số mana ghi trên lá. Công là sức đánh. Thủ chặn bớt đòn đánh, thủ phép chặn bớt sát thương phép, hai chỉ số này gọi chung là phòng ngự. Quái hết máu thì xuống mộ. Mỗi lá có một bộ kỹ năng của riêng nó. Thánh tinh linh có nội tại: đứng trên sân, các quái khác của bạn được thêm 1 phòng ngự. Nó còn có Ban phước: khi đồng minh tấn công hoặc chặn đòn, nó chớp hồng, bạn bấm để tiếp sức.
 
 ## Đoạn 2
 Có kỹ năng bạn tự kích hoạt, như Hơi thở rồng của Rồng con: bạn tốn 1 mana để gây 2 sát thương chuẩn và 1 sát thương phép lên 1 kẻ địch hoặc người chơi. Muốn đọc kỹ lá nào, cứ mở lá đó ra xem.
