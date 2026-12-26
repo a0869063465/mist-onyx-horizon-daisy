@@ -10,7 +10,7 @@ Bạn tính sát thương thế này. Đòn đánh thường 4 công vào quái 
 Một số quái còn mang từ khoá. Đòn đánh phép biến đòn đánh thường thành sát thương phép. Xuyên chặn đánh luôn sát thương còn dư vào máu người chơi khi đòn đánh thường hạ được quái. Đàn áp vô hiệu hoá nội tại của quái bị đánh. Hộ vệ đỡ đòn bất chấp từ khoá cấm chặn, nhưng chỉ đứng ở hàng trước. Vài lá còn có kỹ năng bay tới đỡ đòn cho đồng minh. Những từ khoá khác, bạn mở lá rồi bấm vào icon để xem.
 
 ## Hình minh hoạ (không đọc)
-- Đòn đánh phép: Berfomet, Hiệp sĩ của hậu, Long thần dạng Phượng hoàng.
+- Đòn đánh phép: Berfomet, Hiệp sĩ của hậu, Long thần dạng Huy sư.
 - Xuyên chặn: Siêu ma đạo kiếm sĩ, Long thần dạng Kiếm vương.
 - Đàn áp: Ra, Obelisk, Osiris, Long thần dạng Bạch hổ.
 - Hộ vệ: Lính chiến đá khổng lồ.
