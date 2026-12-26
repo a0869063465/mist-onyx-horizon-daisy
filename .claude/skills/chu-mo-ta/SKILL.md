@@ -29,6 +29,9 @@ Dòng tóm tắt = chữ ngắn hiện khi bấm icon skill/phép trong chuỗi 
 - Chủ game nói chữ nào thì dùng đúng chữ đó, giữ cả "Và", "nó"... Không tự bóp gọn.
 - Viết xong ghi vào mục "Đang dở" của `TIEP-TUC.md`: dòng nào Claude viết, dòng nào chữ chủ game, CHỜ chủ game duyệt.
 
+## Viết thể chủ động, thuận tai (chủ game 26/12, áp mọi chữ mô tả và lời đọc video)
+Chủ thể làm việc gì đó: "Bạn đạt đủ sao thì gọi được quái ra", KHÔNG "cần phải đạt ... mới gọi được". Keyword: "Khi ta tấn công, ta chỉ để quái từ 5 máu trở lên chặn". Tránh "bị/được ... bởi" và câu lấy định nghĩa làm chủ ngữ khi nói được bằng hành động.
+
 ## Cách viết
 - Đầy đủ như câu nói thường: có chủ thể, động từ, nơi chốn. KHÔNG viết tắt kiểu bỏ chữ. Sai: "Bản sao 1 quái đồng minh". Đúng: "Tạo bản sao 1 đồng minh trên sân lên tay".
 - Mỗi dòng một ý/kết quả, thứ tự theo lúc xảy ra. Không nhắc mana, máu phải trả, điểm mạnh yếu, khắc chế (đang ẩn).
