@@ -940,7 +940,7 @@ const CHIP_STATUS: Record<string, ForecastStatus> = { frost: "stun", bee: "stun"
 const FORE_CHIPS: Array<[ForecastStatus, { key: string; art: string; id: string; span: string; has: (mon: FieldMon) => boolean }]> = [
   ["chain", { key: "chain", art: "chain", id: "soi-xich-dia-nguc", span: "", has: (mon) => (mon.chain ?? 0) > 0 }],
   ["gag", { key: "gag", art: "gag", id: "thanh-guom-anh-sang", span: "", has: (mon) => (mon.gag ?? 0) > 0 }],
-  ["rune", { key: "rune", art: "/ui/skill/witch-face.webp", id: "nha-ao-thuat-bong-toi::Hắc pháp sư", span: "", has: (mon) => Boolean(mon.rune) }],
+  ["rune", { key: "rune", art: "/ui/skill/dau-an-chu.webp", id: "nha-ao-thuat-bong-toi::Hắc pháp sư", span: "", has: (mon) => Boolean(mon.rune) }],
   ["curse", { key: "curse", art: "curse", id: "vong-nguyen-rua-ac-ma", span: "", has: (mon) => Boolean(mon.curse) }],
   ["glass", { key: "glass", art: "glass", id: "guong-phong-ho", span: "", has: (mon) => Boolean(mon.glass) }],
   ["noBlock", { key: "nocover", art: "nocover", id: "ngan-chan-phong-ngu", span: "", has: (mon) => Boolean(mon.noBlock) }],
@@ -948,12 +948,12 @@ const FORE_CHIPS: Array<[ForecastStatus, { key: string; art: string; id: string;
   ["hex", { key: "hex", art: "/ui/skill/witch-face.webp", id: "phu-thuy-rung-den::Nguyền rủa", span: "", has: (mon) => Boolean(mon.hex && mon.hex.left > 0) }],
   ["erode", { key: "erode", art: "/ui/skill/animal-skull.webp", id: "mo-voi-ma-mut::Nguyền rủa", span: "", has: (mon) => Boolean(mon.erode) }],
   ["scent", { key: "scent", art: "/ui/kw/mui-mau.webp", id: "mui-mau-phep::Mùi máu", span: "", has: (mon) => Boolean(mon.scent) }],
-  ["thunder", { key: "thunder", art: "/ui/skill/poison-cloud.webp", id: "than-rong-bau-troi-osiris::Lôi điện", span: "", has: (mon) => mon.thunder !== undefined }],
-  ["haunt", { key: "haunt", art: "curse", id: "ac-quy-gilfer::Quỷ ám", span: "", has: (mon) => Boolean(mon.haunt) }],
+  ["thunder", { key: "thunder", art: "/ui/skill/an-loi-dien.webp", id: "than-rong-bau-troi-osiris::Lôi điện", span: "", has: (mon) => mon.thunder !== undefined }],
+  ["haunt", { key: "haunt", art: "/ui/skill/dau-quy-am.webp", id: "ac-quy-gilfer::Quỷ ám", span: "", has: (mon) => Boolean(mon.haunt) }],
   ["blaze", { key: "blaze", art: "/ui/skill/hac-hoa.webp", id: "rong-doi-quy::Hắc hoả", span: "", has: (mon) => Boolean(mon.blaze) }],
   ["aged", { key: "aged", art: "/ui/skill/hourglass.webp", id: "phu-thuy-thoi-gian::Đối thủ", span: "", has: (mon) => Boolean(mon.aged) }],
   ["disarm", { key: "disarm", art: "disarm", id: "giai-gioi", span: "", has: (mon) => disarmed(mon) }],
-  ["reft", { key: "reft", art: "chain", id: "soi-xich-dia-nguc", span: "", has: (mon) => Boolean(mon.reft) }],
+  ["reft", { key: "reft", art: "/ui/skill/troi-chan.webp", id: "soi-xich-dia-nguc", span: "", has: (mon) => Boolean(mon.reft) }],
   ["seized", { key: "seized", art: "/ui/skill/manacles.webp", id: "sat-nhan-bat-giu:", span: "", has: (mon) => Boolean(mon.seized) }],
   ["wet", { key: "wet", art: "wet", id: "am-uot", span: "", has: (mon) => (mon.wet ?? 0) > 0 }],
 ];
@@ -15686,12 +15686,12 @@ const COUNT_ICON: Record<string, string> = {
   "chien-binh-rong": "scale-mail",
   "nu-chua-dieu-nhan-hoan-my": "spiked-shell",
   "hiep-si-huyen-bi": "magic-shield",
-  // Chiến binh nam châm (14/12): số stack Điện lưu, icon TẠM dùng lại.
-  // Nữ Phù Thuỷ Bóng Đêm (15/12): số skill đồng minh đã đếm cho Ấn chú hắc thuật (0-2), icon TẠM.
-  "nu-phu-thuy-bong-dem": "witch-face",
-  "chien-binh-nam-cham-alpha": "magic-shield",
-  "chien-binh-nam-cham-beta": "magic-shield",
-  "chien-binh-nam-cham-gramma": "magic-shield",
+  // Chiến binh nam châm: số stack Điện lưu, dùng icon Điện lưu (chủ game 26/12).
+  // Nữ Phù Thuỷ Bóng Đêm (15/12): số skill đồng minh đã đếm cho Ấn chú hắc thuật (0-2).
+  "nu-phu-thuy-bong-dem": "dem-an-chu",
+  "chien-binh-nam-cham-alpha": "dien-luu",
+  "chien-binh-nam-cham-beta": "dien-luu",
+  "chien-binh-nam-cham-gramma": "dien-luu",
 };
 
 /** Màu số đếm: trắng là lượt bình thường; Gã hề hồng khi đủ thi triển, đỏ khi đã mạnh hơn lần sau; Kén hồng khi đủ lượt
@@ -16111,7 +16111,7 @@ function BoardSlot({
           {(mon.lava ?? 0) > 0 ? <i className="is-lava">{mon.lava}</i> : null}
           {(mon.chain ?? 0) > 0 ? debuffChip("chain", "chain", "soi-xich-dia-nguc", mon.chain) : null}
           {(mon.gag ?? 0) > 0 ? debuffChip("gag", "gag", "thanh-guom-anh-sang", mon.gag) : null}
-          {mon.rune ? debuffChip("rune", "/ui/skill/witch-face.webp", "nha-ao-thuat-bong-toi::Hắc pháp sư", undefined, "Đến khi kích hoạt") : null}
+          {mon.rune ? debuffChip("rune", "/ui/skill/dau-an-chu.webp", "nha-ao-thuat-bong-toi::Hắc pháp sư", undefined, "Đến khi kích hoạt") : null}
           {mon.curse ? debuffChip("curse", "curse", "vong-nguyen-rua-ac-ma", undefined, "Vĩnh viễn") : null}
           {mon.glass ? debuffChip("glass", "glass", "guong-phong-ho", undefined, "Vĩnh viễn") : null}
           {/* C1a Thay đổi trái tim: dấu quái đang đổi chủ (icon tạm). Không phải bất lợi: không chữ Cấm, không âm/hiệu ứng, không giải trừ. */}
@@ -16122,12 +16122,12 @@ function BoardSlot({
           {mon.hex && mon.hex.left > 0 ? debuffChip("hex", "/ui/skill/witch-face.webp", "phu-thuy-rung-den::Nguyền rủa", mon.hex.left) : null}
           {mon.erode ? debuffChip("erode", "/ui/skill/animal-skull.webp", "mo-voi-ma-mut::Nguyền rủa", mon.erode.left == null ? 99 : mon.erode.left) : null}
           {mon.scent ? debuffChip("scent", "/ui/kw/mui-mau.webp", "mui-mau-phep::Mùi máu", undefined, "Vĩnh viễn") : null}
-          {mon.thunder !== undefined ? debuffChip("thunder", "/ui/skill/poison-cloud.webp", "than-rong-bau-troi-osiris::Lôi điện", undefined, "Trong 1 lượt") : null}
-          {mon.haunt ? debuffChip("haunt", "curse", "ac-quy-gilfer::Quỷ ám", mon.haunt.cut > 0 ? mon.haunt.cut : undefined, "Vĩnh viễn") : null}
+          {mon.thunder !== undefined ? debuffChip("thunder", "/ui/skill/an-loi-dien.webp", "than-rong-bau-troi-osiris::Lôi điện", undefined, "Trong 1 lượt") : null}
+          {mon.haunt ? debuffChip("haunt", "/ui/skill/dau-quy-am.webp", "ac-quy-gilfer::Quỷ ám", mon.haunt.cut > 0 ? mon.haunt.cut : undefined, "Vĩnh viễn") : null}
           {mon.blaze ? debuffChip("blaze", "/ui/skill/hac-hoa.webp", "rong-doi-quy::Hắc hoả", undefined, "Vĩnh viễn") : null}
           {mon.aged ? debuffChip("aged", "/ui/skill/hourglass.webp", "phu-thuy-thoi-gian::Đối thủ", undefined, "Vĩnh viễn") : null}
           {disarmed(mon) ? debuffChip("disarm", "disarm", "giai-gioi", undefined, mon.reft ? "Đến khi linh hồn trở về" : "Trong 1 lượt") : null}
-          {mon.reft ? debuffChip("reft", "chain", "soi-xich-dia-nguc", undefined, "Đến khi linh hồn trở về") : null}
+          {mon.reft ? debuffChip("reft", "/ui/skill/troi-chan.webp", "soi-xich-dia-nguc", undefined, "Đến khi linh hồn trở về") : null}
           {mon.seized ? debuffChip("seized", "/ui/skill/manacles.webp", "sat-nhan-bat-giu:", undefined, "Trong 1 lượt") : null}
           {(mon.wet ?? 0) > 0 ? debuffChip("wet", "wet", "am-uot", mon.wet) : null}
           {/* Gc6: khống chế/bất lợi hàng chờ sắp gắn, hiện sẵn bằng đúng icon thật (mờ, nhấp nháy). */}
