@@ -392,6 +392,20 @@ test("Huỷ mũ trống: Tủ ma thuật tử thần trả con kia về chỗ ng
   assert.ok(n.players[0].field.some((unit) => unit?.uid === "g"), n.log.at(-1));
 });
 
+test("Mũ ảo thuật đổi đòn sang Tê giáp phi thú: Giáp thép kích ngay khi úp mũ xong", () => {
+  const steels = [];
+  for (let n = 0; n < 24; n += 1) {
+    let s = board([mon("a", "soi-con")], [mon("t", "te-giap-phi-thu"), mon("b", "rong-con")], [{}, { hand: ["mu-ma-phap"], tolls: [false], orb: 3 }]);
+    s = D.castSpell(D.attackMonster(s, "a", "b"), 0, "b", false, "b");
+    assert.ok(s.hatAsk, s.live);
+    s = D.confirmHats(s, ["t"]);
+    if (s.pending?.defender !== "t") continue;
+    steels.push(s.players[1].field.find((unit) => unit?.uid === "t").def);
+    assert.equal(s.players[1].orb, D.assignBlock(s, "-", false).players[1].orb, s.log.at(-1));
+  }
+  assert.ok(steels.length > 0, "có lần đòn đổi sang Tê giáp phi thú");
+});
+
 /* Bài mới thêm ở trên dòng này. */
 console.log(failed ? `HỎNG ${failed} bài` : "ĐẠT hết");
 await server.close();

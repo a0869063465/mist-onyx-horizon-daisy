@@ -14730,7 +14730,8 @@ export function confirmHats(state: Duel, picks: string[]): Duel {
   const to = field.findIndex((mon) => mon?.uid === swapUid);
   if (from >= 0 && to >= 0) [field[from], field[to]] = [field[to]!, field[from]!];
   const covered = patch({ ...state, seq: state.seq + 2, hatAsk: null }, side, { ...you, field, hats: true });
-  return redirectAim(note(covered, `Mũ ảo thuật úp ${HAT_COUNT} mũ.`, "spell"), ask.locked, swapUid);
+  // Đòn đổi sang con khác: nội tại của con vừa bị nhắm (Giáp thép của Tê giáp phi thú…) chạy ngay, không đợi việc kế tiếp.
+  return tidied(state, redirectAim(note(covered, `Mũ ảo thuật úp ${HAT_COUNT} mũ.`, "spell"), ask.locked, swapUid));
 }
 
 /** Bấm mũ có quái để huỷ mũ: lượt chính của mình, không tính hành động, không chuyển lượt. */
