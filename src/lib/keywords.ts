@@ -289,7 +289,7 @@ export const KEYWORD_INFO: Partial<Record<KeywordId, { text: string; ink: string
   "dam-xuyen": { ink: "#ff4d4d", text: "Khi đòn đánh thường của ta hạ được quái, sát thương còn dư đánh thẳng vào người chơi." },
   "ho-ve": { ink: "#e6bf86", text: "Ta có thể đỡ đòn bất chấp keyword cấm chặn của kẻ tấn công, nhưng chỉ được đặt ở hàng trước." },
   "thao-vat": { ink: "#3ec6ff", text: "Ta hành động 2 lần mỗi lượt." },
-  "dan-ap": { ink: "#ff4d4d", text: "Khi ta tấn công, nội tại của quái bị ta đánh không kích hoạt được trong đòn đó." },
+  "dan-ap": { ink: "#ff4d4d", text: "Khi ta tấn công, ta vô hiệu hoá nội tại của quái bị ta đánh trong đòn đó." },
   "da-tang": { ink: "#e6bf86", text: "Ta có thủ và máu cao nhưng không có công. Ta đánh chủ động bằng 70% máu và bị trả đòn cùng lúc.\nKhi bị đánh, ta phản đòn bằng phần sát thương mà thủ và thủ phép đã chặn, cộng 25% máu hiện tại." },
 };
 
