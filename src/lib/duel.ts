@@ -21407,6 +21407,8 @@ function settleImp(before: Duel, after: Duel, event: TraceEvent): Duel {
         if (next.winner !== null) break;
         next = impStrike(next, row.uid);
       }
+      // Rình rập nổ sau các bước của `settleHead`: chạy lại các bước đó cho riêng đòn này (hạ Robot mini thì Long thần hoàn mất phần cộng…).
+      if (next !== after) next = afterWrath(after, next);
     } finally {
       impMute -= 1;
     }

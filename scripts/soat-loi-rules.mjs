@@ -406,6 +406,16 @@ test("Mũ ảo thuật đổi đòn sang Tê giáp phi thú: Giáp thép kích n
   assert.ok(steels.length > 0, "có lần đòn đổi sang Tê giáp phi thú");
 });
 
+test("Rình rập nổ ngay (Vs Máy) hạ Robot mini: Long thần hoàn mất phần cộng của Robot trong cùng việc", () => {
+  const plain = C.monsterCard("long-than-hoan");
+  let s = board([mon("i", "tieu-quy-tinh-nghich", { atk: 9 })], [mon("d", "long-than-hoan", { atk: plain.atk + 2, hp: plain.hp + 2, maxHp: plain.hp + 2, dockBuff: 1, dragon: { last: 9, tier: 1 } }), mon("r", "robot-mini", { dock: "d", hp: 1 })]);
+  s = { ...s, mode: "ai", turn: 1, round: 1, impDue: [{ uid: "i", at: -1 }] };
+  const n = D.draw(s);
+  assert.match(n.log.join(" / "), /Rình rập/);
+  assert.ok(!n.players[1].field.some((unit) => unit?.uid === "r"), n.log.join(" / "));
+  assert.equal(n.players[1].field.find((unit) => unit?.uid === "d").dockBuff, undefined);
+});
+
 /* Bài mới thêm ở trên dòng này. */
 console.log(failed ? `HỎNG ${failed} bài` : "ĐẠT hết");
 await server.close();
