@@ -21892,7 +21892,8 @@ function settleValk(before: Duel, after: Duel): Duel {
     }
     if (mends.length) next = { ...next, mends: [...(next.mends ?? []), ...mends] };
   }
-  next = valkRecoil(before, next);
+  // Kẻ ra đòn chết vì phản phòng ngự về bộ (Cổng dung hợp) trước khi ghi vị trí, không để việc kế đếm nhầm thành 1 lần đổi vị trí.
+  next = gateReturn(before, valkRecoil(before, next));
   next = valkSafe(next);
   return { ...next, valkSeen: valkOn(next) ? JSON.stringify(valkCensus(next)) : null };
 }

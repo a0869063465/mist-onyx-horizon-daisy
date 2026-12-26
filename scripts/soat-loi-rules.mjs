@@ -303,6 +303,14 @@ test("Alpha chặn Lính chiến đá khổng lồ: Điện lưu trúng nó thì
   assert.equal(stone(s).def, stone(D.attackFace(s, "-")).def);
 });
 
+test("Valkyrion phản phòng ngự hạ kẻ ra đòn, nó về bộ (Cổng dung hợp): không đếm thêm 1 lần đổi vị trí ở việc kế", () => {
+  let s = { ...board([mon("v", D.VALK, { valk: { atk: 9, guard: 9 } })], [mon("k", "berfomet")], [{}, { fuseGate: {} }]), turn: 1, round: 1 };
+  s = { ...s, valkSeen: D.attackFace(s, "-").valkSeen };
+  s = settle(D.assignBlock(D.attackFace(s, "k"), "v", false));
+  assert.ok(!s.players[1].field[0], s.log.at(-1));
+  assert.deepEqual(s.players[0].field[0].valk, D.attackFace(s, "-").players[0].field[0].valk);
+});
+
 /* Bài mới thêm ở trên dòng này. */
 console.log(failed ? `HỎNG ${failed} bài` : "ĐẠT hết");
 await server.close();
