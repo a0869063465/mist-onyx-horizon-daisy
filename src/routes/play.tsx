@@ -35,11 +35,12 @@ import { Medal } from "@/components/game/medal";
 import { OracleOrb } from "@/components/game/oracle-orb";
 import { HintCard } from "@/components/game/hint-card";
 import { countHint } from "@/lib/hints";
-import { fusionDeck, handFusionsFor, playTook, type HandFusion, vowBar, HORN_SKILL, WALL_COVERS, wallGuard, pileStars, pactReady, pactSpells, signPact, truLanded, noStrike, catapultDamage, WIND, answerFog, MAG_ALPHA, MAGNET_FIELD_NAME, magnetShown, magnetFieldReady, magnetFieldPicks, useMagnetField, fluxStacks, isMagnet, magnetPushReady, magnetPullReady, magnetKickTargets, magnetPicking, magnetChoices, answerMagnet, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks, setMachineLook, freshWallBreaks, vowGaias, mirrorBar, WALLS, wallByShot, pileGems, type WallKey, fuseGateReady, fuseGatePicks, openFuseGate, fuseGateCost } from "@/lib/duel";
+import { fusionDeck, handFusionsFor, playTook, type HandFusion, vowBar, HORN_SKILL, WALL_COVERS, wallGuard, pileStars, leastStars, canBring, offerWays, offerBar, mustOffer, pactReady, pactSpells, signPact, truLanded, noStrike, catapultDamage, WIND, answerFog, MAG_ALPHA, MAGNET_FIELD_NAME, magnetShown, magnetFieldReady, magnetFieldPicks, useMagnetField, fluxStacks, isMagnet, magnetPushReady, magnetPullReady, magnetKickTargets, magnetPicking, magnetChoices, answerMagnet, tauntWalls, answerSangan, gateLockable, gateLocked, toggleGateLock, GATE_LOCKS, sanganPicking, sanganSummons, summonWithSangan, CATAPULT, cannotAct, EGG, handPicks, STAR_COST, skillLoss, shieldBreaks, setMachineLook, freshWallBreaks, vowGaias, mirrorBar, WALLS, wallByShot, pileGems, type WallKey, fuseGateReady, fuseGatePicks, openFuseGate, fuseGateCost } from "@/lib/duel";
 
 /** Mana trong mộ cần cộng dồn để có đủ n sao (mốc 1, 3, 5, 7). */
 const starPrice = (n: number) => STAR_COST.slice(0, n).reduce((a, b) => a + b, 0);
 import { alertGlow, blockGlow, chaosGlow, chaosSummonGlow, drawGlow, fieldFuseWays, fieldGlow, fuseGlow, fuseWays, legal, pactGlow, primeGlow, readyGlow, spellGlow, spellUse, standGlow, summonGlow, unitLive, vowFeedGlow } from "@/lib/glow";
+import { offerMin } from "@/lib/keywords";
 import { AimMark } from "@/components/game/aim-mark";
 import { RowArrow, type SummonRow } from "@/components/game/row-arrow";
 import { AimPad, type PadBox, type PadDir } from "@/components/game/aim-pad";
@@ -6672,10 +6673,9 @@ function PlayPage() {
     mine && duel.upkeep && duel.turn === viewer
       ? you.field.find((unit) => unit !== null && unit.uid === duel.upkeep && unit.hp > 0) ?? null
       : null;
-  const demonUpkeep = upkeepUnit?.cardId === "trieu-hoi-ac-ma";
   const angelUpkeep = upkeepUnit?.cardId === "quai-thu-thien-su";
   const slimeUpkeepAsk = upkeepUnit?.cardId === "slime-hoi-sinh";
-  const askUpkeep = Boolean(demonUpkeep || angelUpkeep || slimeUpkeepAsk);
+  const askUpkeep = Boolean(angelUpkeep || slimeUpkeepAsk);
   const testCards = (testKind === "monster" ? [...MONSTERS, ...FORMS].sort((a, b) => starsOf(a) - starsOf(b) || a.name.localeCompare(b.name, "vi")) : [...SPELLS, spellCard(KNIFE_CARD)!, spellCard(WAVE_CARD)!, spellCard(HEX_CARD)!, spellCard(TWIN_CARD)!, spellCard(HOOF_CARD)!, spellCard(HOOF_FAST)!].sort((a, b) => a.gems - b.gems || a.name.localeCompare(b.name, "vi"))).filter((card) =>
     testFindMatch(card.name, testFind),
   );
@@ -6709,9 +6709,8 @@ function PlayPage() {
   const swapKnightOk = (cardId: string) => !swapAsk?.knight || isKnight(cardId) || isKnight(you.field.find((unit) => `f:${unit?.uid}` === swapAsk.locked)?.cardId);
   const swapFit = (unit: FieldMon | null | undefined) => Boolean(swapAsk && unit && swapKnightOk(unit.cardId) && !unit.copy && unit.cardId !== "chan-ken" && unit.cardId !== "ken-ngai" && unit.abroad === undefined && `f:${unit.uid}` !== swapAsk.locked);
   const swapBench = (held: (typeof you.reserve)[number]) => {
-    const card = monsterCard(held.id);
     // Điều động của Hiệp sĩ át chủ bài chỉ đổi với đồng minh trên sân.
-    return Boolean(swapAsk && !swapAsk.ace && card && swapKnightOk(held.id) && !isToken(card) && !(held.id === "trieu-hoi-ac-ma" || held.id === "hiep-si-ho-ve" || held.pactCut ? you.stars < pileStars(held) : you.stars < starsOf(card)));
+    return Boolean(swapAsk && !swapAsk.ace && swapKnightOk(held.id) && canBring(you, held));
   };
   const markId = aimMark?.spellId ?? (swapAsk ? "hoan-doi" : null);
   // X (chủ game 31/10): opens as soon as a skill, an attack or a target choice is under way, and cancels that choice, not
@@ -7854,7 +7853,7 @@ function PlayPage() {
     if (pile === "reserve" && duel && canPlay) {
       const wanted = monsterCard(id);
       const mine = duel.players[viewer];
-      const cutStars = mine.reserve[index] ? pileStars(mine.reserve[index]!) : wanted?.stars ?? 0;
+      const cutStars = mine.reserve[index] ? leastStars(duel, viewer, mine.reserve[index]!) : wanted?.stars ?? 0;
       if (wanted && !needsDraw(cutStars) && mine.stars < cutStars && wanted.id !== "trieu-hoi-ac-ma" && mine.draws >= 1) stuckHint(cutStars);
     }
     turnOneHint();
@@ -8515,7 +8514,12 @@ function PlayPage() {
       const cap = vowCap(payload.card.id, you.reserve[payload.index]?.saved?.level ?? 1);
       const full = you.field.every((mon) => mon);
       const armed = riteHand === payload.index;
-      if (canPlay && cap > 0 && slotEl && owner === viewer && index >= 0 && index < FIELD_SLOTS && (armed || full || vowNeed(payload.card.id, you.reserve[payload.index]?.saved?.level ?? 1) > 0)) {
+      // Lá bắt buộc hiến tế mà chưa đủ (chưa ký khế ước, thiếu quái hiến, thiếu sao): báo lý do, không mở bảng Hiến tế.
+      if (canPlay && offerMin(payload.card.id) && slotEl && owner === viewer && index >= 0 && index < FIELD_SLOTS && !summonGlow(duel, viewer, payload.index)) {
+        apply(summon(duel, payload.index, index as 0 | 1 | 2));
+        return;
+      }
+      if (canPlay && cap > 0 && slotEl && owner === viewer && index >= 0 && index < FIELD_SLOTS && (armed || full || mustOffer(payload.card.id, you.reserve[payload.index]?.saved?.level ?? 1))) {
         setVowAsk({ index: payload.index, slot: index as Slot, picks: [] });
         return;
       }
@@ -9064,7 +9068,12 @@ function PlayPage() {
       return;
     }
     const cap = vowCap(held.id, held.saved?.level ?? 1);
-    if (cap > 0 && (riteHand === aim.index || you.field.every((mon) => mon) || vowNeed(held.id, held.saved?.level ?? 1) > 0)) {
+    if (offerMin(held.id) && !summonGlow(duel, viewer, aim.index)) {
+      setAim(null);
+      apply(summon(duel, aim.index, index as 0 | 1 | 2));
+      return;
+    }
+    if (cap > 0 && (riteHand === aim.index || you.field.every((mon) => mon) || mustOffer(held.id, held.saved?.level ?? 1))) {
       setAim(null);
       setVowAsk({ index: aim.index, slot: index as Slot, picks: [] });
       return;
@@ -10159,13 +10168,9 @@ function PlayPage() {
       } });
     }
     if (vowCap(held.id, held.saved?.level ?? 1) > 0 && ownLive.length > 0) {
-      // Lá Ảo thần: đủ điểm hiến tế (chủ game 22/12) nên thử từng tập vật tế hợp lệ; lá khác thử 1 quái.
-      const need = vowNeed(held.id, held.saved?.level ?? 1);
-      const offers = vowOffers(duel, viewer, held.id);
-      const pool = need > 0 ? offers : offers.filter((uid) => offerCanAdd(duel, viewer, [], uid, vowCap(held.id, held.saved?.level ?? 1)));
-      const sets = need > 0 ? offerSets(duel, viewer, offers, need) : pool.map((uid) => [uid]);
+      // Luật liệt kê các tập vật tế đáng thử (`offerWays`): Ảo thần đủ điểm, lá bắt buộc hiến tế mọi tập, lá khác 1 quái.
       let trial: Duel | null = null;
-      for (const set of sets) {
+      for (const set of offerWays(duel, viewer, held)) {
         const offer = vowAt(index, set);
         const slot = rowSlot("front", offer) ?? rowSlot("back", offer);
         if (slot === null) continue;
@@ -10273,7 +10278,7 @@ function PlayPage() {
     const acts = handActions(index);
     if (acts.every((act) => act.key === "lock")) {
       turnOneHint();
-      const heldStars = pileStars(held);
+      const heldStars = leastStars(duel, viewer, held);
       if (!needsDraw(heldStars) && canPlay && you.stars < heldStars && card.id !== "trieu-hoi-ac-ma" && you.draws >= 1) stuckHint(heldStars);
     }
     playPack("deal");
@@ -12631,6 +12636,7 @@ function PlayPage() {
           const held = you.reserve[vowAsk.index];
           const cap = vowCap(held?.id ?? "", held?.saved?.level ?? 1);
           const need = vowNeed(held?.id ?? "", held?.saved?.level ?? 1);
+          const least = offerMin(held?.id);
           const close = () => {
             setVowAsk(null);
             setRiteHand(null);
@@ -12656,7 +12662,7 @@ function PlayPage() {
               <GlyphDefs />
               <div className="vow3d" role="dialog">
                 <p className="vow3d-title">
-                  <CopyText text={need > 0 ? `Hãy chọn quái thú để **Hiến tế** và **Triệu hồi**.\nCần đủ **${need}** quái thú` : `Hãy chọn các quái thú mà bạn muốn **Hiến tế** để **Triệu hồi**.\nTối đa là **${cap}**`} />
+                  <CopyText text={need > 0 ? `Hãy chọn quái thú để **Hiến tế** và **Triệu hồi**.\nCần đủ **${need}** quái thú` : least > 0 ? `Hãy chọn quái thú để **Hiến tế** và **Triệu hồi**.\nCần ít nhất **${least}**, tối đa **${cap}**` : `Hãy chọn các quái thú mà bạn muốn **Hiến tế** để **Triệu hồi**.\nTối đa là **${cap}**`} />
                 </p>
                 <p className="vow3d-sum">{`${offerText(offerTotal(duel, viewer, picks))} / ${need > 0 ? need : cap}`}</p>
                 <div className="vow3d-list">
@@ -13935,7 +13941,9 @@ function PlayPage() {
                         const sc = monsterCard(stage.id);
                         if (!sc) return tr("Chưa triệu hồi được.");
                         if (you.orb < pileGems(stageHeld ?? stage)) return <>{tr("Cần")} {pileGems(stageHeld ?? stage)} <i className="mana-gem stage-need" /> {tr("để triệu hồi")}</>;
-                        if (you.stars < starsOf(sc)) return <>{tr("Cần")} {starsOf(sc)} <i className="stage-need-star">★</i> {tr("để triệu hồi")}</>;
+                        const bar = stageHeld ? offerBar(duel, viewer, stageHeld) : null;
+                        if (bar) return tr(bar);
+                        if (!offerMin(stage.id) && you.stars < starsOf(sc)) return <>{tr("Cần")} {starsOf(sc)} <i className="stage-need-star">★</i> {tr("để triệu hồi")}</>;
                         if (you.summons >= 1) return tr("Đã hết lượt triệu hồi.");
                         return tr("Chưa triệu hồi được.");
                       })()}
@@ -13949,7 +13957,7 @@ function PlayPage() {
                         label: "Ký khế ước",
                         tone: "pink",
                         emblem: "wand",
-                        cost: 1,
+                        cost: 0,
                         onPress: () => {
                           const at = stage.index;
                           setStage(null);

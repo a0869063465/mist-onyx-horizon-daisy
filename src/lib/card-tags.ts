@@ -791,3 +791,24 @@ TAGGED_SKILLS["Hoa mãng xà tử thần"] = {
     notes: ["{ally|Ta} {mute|không thể đánh thường}.", "{ally|Ta} {act|chuyển hóa} toàn bộ {sheet-atk|công} và {mag|sát thương thêm kỹ năng} vào {act|hấp thụ}, lượng sát thương thêm này sẽ {hp|hồi máu} cho {ally|ta}."],
   },
 };
+// Hiến tế bắt buộc (chủ game 26/12): Khế ước ác ma và Tế lễ, bám chữ lá.
+TAGGED_SKILLS["Triệu hồi ác ma"] = {
+  "Khế ước ác ma": {
+    lines: [
+      "{ally|Ta} chỉ có thể {act|ra sân} bằng khế ước với ít nhất {ally|1 quái thú} {act|hiến tế}.",
+      "{act|Tiết lộ} {ally|ta} {place|trên tay}, đồng thời {act|tiêu hao} {hp|6 máu của người chơi} để {act|ký khế ước ác ma}. {ally|Ngươi} được {act|chọn} {spell|1 lá phép} {mana|1 mana} {place|lên tay}, đồng thời {act|giảm} sao của {ally|ta} xuống {star1|1 bậc}.",
+    ],
+  },
+  "Sấm địa ngục": {
+    lines: [
+      "{act|Tiêu hao} {mana|0 mana} để {mag|gây 5 sát thương phép} lên {foe|1 kẻ địch}.",
+      "{foe|Kẻ} {mute|đang ẩm ướt} sẽ {act|nhận} thêm {tru|2 sát thương chuẩn}, và {act|lan} ra {foe|mọi kẻ địch} {mute|ẩm ướt} khác {place|trên sân}.",
+    ],
+  },
+};
+TAGGED_SKILLS["Rồng trắng mắt xanh"] = {
+  ...TAGGED_SKILLS["Rồng trắng mắt xanh"],
+  "Tế lễ": {
+    lines: ["Với mỗi {ally|quái thú} {act|hiến tế} thêm vào, {ally|ta} được {act|giảm} thêm {star1|1 sao} khi {act|triệu hồi}."],
+  },
+};

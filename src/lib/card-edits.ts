@@ -130,7 +130,6 @@ export const MONSTER_CHIPS: Record<string, ChipDef[]> = {
 
 export const MONSTER_ASKS: Record<string, AskDef[]> = {
   "ken-ngai": [{ key: "legs", title: "Hỏi mọc chân", label: "Tạo chân kén? Tốn 1 mana." }],
-  "trieu-hoi-ac-ma": [{ key: "pact", title: "Hỏi khế ước", label: "Ký lại khế ước: trả 1 mana và 4 máu để {tên} ở lại?" }],
   "quai-thu-thien-su": [{ key: "pray", title: "Hỏi cầu nguyện", label: "Tiêu 1 mana để {tên} cầu nguyện?" }],
   "kiem-si-lua-thieng": [
     { key: "echo", title: "Hỏi đòn thêm", label: "Truy cùng diệt tận." },
@@ -275,6 +274,8 @@ const STALE_SKILLS: Array<[string, string]> = [
   // Thang sao mới (06/12): chữ cũ ghi số sao cũ.
   ["phu-thuy-thoi-gian", "Đồng minh (1-2 sao) tăng 35% chỉ số"],
   ["dau-si-bo-tot", "Quái 1-2 sao cho 2 điểm, 3 sao cho 3, 4 sao cho 4"],
+  // Khế ước ác ma (26/12): luôn hiến tế ít nhất 1 quái thú, ký mất 6 máu, bỏ ký lại mỗi 2 lượt.
+  ["trieu-hoi-ac-ma", "đồng thời tiêu hao 1 mana và 4 máu của người chơi"],
   ["trieu-hoi-ac-ma", "Nếu có ít nhất 3 sao, hãy hiến dâng linh hồn"],
   ["trieu-hoi-ac-ma", "Khế ước cần 1 mana khi triệu hồi, và mỗi mana duy trì thời gian của ác ma thêm 2 lượt"],
   ["trieu-hoi-ac-ma", "Nếu có ít nhất 4 sao, hãy hiến dâng linh hồn cho ác ma để triệu hồi ta"],
@@ -363,6 +364,8 @@ const STALE_SKILLS: Array<[string, string]> = [
 ];
 
 const FRESH_SKILL: Array<[string, string]> = [
+  // Rồng trắng mắt xanh (26/12): thêm Tế lễ; chữ cũ nằm trọn trong chữ mới nên nhận bằng dòng mới.
+  ["mat-xanh-huy-diet", "Với mỗi quái thú hiến tế thêm vào"],
   // Chiến binh thỏ đen (22/12): thêm dòng Lưu ý; chữ cũ là phần đầu của chữ mới nên để ở đây (STALE_SKILLS sẽ xoá nhầm cả chữ mới).
   ["chien-binh-tho-den", "Ta không thể né những đòn sát thương do phép phát động"],
   ["hiep-si-cua-hau", "Kiếm phép"],

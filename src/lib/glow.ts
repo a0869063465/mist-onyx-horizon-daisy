@@ -17,7 +17,6 @@ import {
   PRISM_CARD,
   LINK_CARD,
   RA,
-  RA_FEED,
   REVIVE_CARD,
   RITE_CARD,
   RUSH_CARD,
@@ -81,7 +80,8 @@ import {
   multiFirstReady,
   multiOfferings,
   memoryPicks,
-  offerFits,
+  mustOffer,
+  offerWays,
   offerVow,
   pactReady,
   pickCounter,
@@ -122,8 +122,6 @@ import {
   vowFeed,
   vowFeedPicks,
   vowFeedReady,
-  vowNeed,
-  vowOffers,
   wakeLurk,
   wallAlly,
   wileKind,
@@ -248,12 +246,10 @@ export function summonGlow(state: Duel, side: Side, index: number): boolean {
     const cap = vowCap(held.id, level);
     const ra = held.id === RA;
     if (!ra && cap <= 0) return false;
-    const need = vowNeed(held.id, level);
-    const tokens = ra ? raFeeds(state, side) : vowOffers(state, side, held.id);
     const enter = (set: string[], slot: Slot) => took((duel) => (ra ? summonRa(duel, index, slot, set) : summonVow(duel, index, slot, set)));
-    // Quái thường hiến 1 con là đủ để mở ô; Ảo thần phải đủ điểm.
-    if (!ra && need <= 0) return tokens.some((uid) => enter([uid], field.findIndex((mon) => mon?.uid === uid) as Slot));
-    for (const [at, set] of subsets(tokens).filter((one) => offerFits(state, side, one, need > 0 ? need : RA_FEED)).entries()) {
+    // Quái thường hiến 1 con là đủ để mở ô; Ảo thần phải đủ điểm; lá bắt buộc hiến tế thử mọi tập (Tế lễ giảm sao theo số hiến).
+    if (!mustOffer(held.id, level)) return offerWays(state, side, held).some(([uid]) => enter([uid!], field.findIndex((mon) => mon?.uid === uid) as Slot));
+    for (const [at, set] of offerWays(state, side, held).entries()) {
       if (SLOTS.some((slot) => (at === 0 && !field[slot] ? true : set.includes(field[slot]?.uid ?? "")) && enter(set, slot))) return true;
     }
     return false;

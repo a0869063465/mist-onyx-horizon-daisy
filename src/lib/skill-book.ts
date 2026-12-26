@@ -134,7 +134,7 @@ export const SKILL_BOOK: Record<string, SkillEntry[]> = {
   "kizuran": [rimOf(S("Chịu đòn vì bạn", "heart-shield"), "passive"), NOTE("số cam:", "điểm do kazura kiếm được")],
   "ke-giam-ho-linh-hon": [P("Kiếm tiên", "kiem-tien")],
   "tieu-quy-co-sung": [P("Hung hăng", "hung-hang")],
-  "mat-xanh-huy-diet": [quick(A("Cầu sấm ánh sáng", "bolt-eye"))],
+  "mat-xanh-huy-diet": [P("Tế lễ", "swords-shield"), quick(A("Cầu sấm ánh sáng", "bolt-eye"))],
   "mat-do-tan-pha": [slow(A("Cầu lửa địa ngục", "burning-eye"))],
   "hoa-an-thit-nguoi": [slow(R("Hấp thụ", "carnivorous-plant")), NOTE("không đánh thường")],
   "hoa-ac-ma": [slow(R("Hấp thụ", "carnivorous-plant")), NOTE("không đánh thường")],
@@ -242,6 +242,8 @@ export function skillCost(text: string): string {
   const costs: number[] = [];
   for (const hit of text.matchAll(/(\d+)\s*mana/gi)) {
     const before = text.slice(Math.max(0, (hit.index ?? 0) - 28), hit.index).toLowerCase();
+    // "Sao 5 mana 1" và "1 lá phép 1 mana" (Khế ước ác ma) nói về lá, không phải giá của skill.
+    if (/sao\s*$/.test(before) || /lá phép\s*$/.test(before)) continue;
     if (/nhận|hoặc|trao|thu lại|hoàn lại|trả lại/.test(before) || /tăng\s*$/.test(before)) continue;
     const value = Number(hit[1]);
     if (!costs.includes(value)) costs.push(value);

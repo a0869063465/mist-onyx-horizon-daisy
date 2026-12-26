@@ -8,7 +8,7 @@ export function KeywordRow({ cardId, extra = [] }: { cardId: string | undefined 
   return (
     <span className="kw-row" data-n={Math.min(3, list.length)} aria-hidden="true">
       {list.map((id) => (
-        <span key={id} className="kw-icon" data-kw={id}>
+        <span key={id} className="kw-icon" data-kw={id} data-card={cardId ?? undefined}>
           <img src={KEYWORDS[id].src} alt="" draggable={false} />
         </span>
       ))}

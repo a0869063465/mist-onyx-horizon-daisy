@@ -1,6 +1,6 @@
 import { GOD_NAMES } from "@/lib/god-names";
 import { Fragment, memo, useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
-import { KEYWORDS, KEYWORD_INFO, titleKeywords, type KeywordId } from "@/lib/keywords";
+import { KEYWORDS, KEYWORD_INFO, keywordText, titleKeywords, type KeywordId } from "@/lib/keywords";
 import { CopyText } from "@/components/game/copy-text";
 import { TaggedBody } from "@/components/game/tagged-text";
 import { taggedFor } from "@/lib/card-tags";
@@ -409,7 +409,7 @@ export function MonsterSheet({
   const first = startAt >= 0 ? `s${startAt}` : skills.length ? "s0" : extras[0] ? `x:${extras[0].key}` : "";
   const [picked, setPicked] = useState(first);
   // Bấm icon keyword trên lá thì hiện khung mô tả keyword ở bên phải (chủ game 17/12).
-  const [kwOpen, setKwOpen] = useState<{ name: string; id: KeywordId } | null>(null);
+  const [kwOpen, setKwOpen] = useState<{ name: string; id: KeywordId; card?: string } | null>(null);
   useEffect(() => setPicked(first), [name, startSkill]); // eslint-disable-line react-hooks/exhaustive-deps
   // Skills that come together stay in one group, in the row of the first of them.
   const groups: Array<Array<{ skill: SkillShown; index: number }>> = [];
@@ -619,7 +619,7 @@ export function MonsterSheet({
               const id = icon?.dataset.kw as KeywordId | undefined;
               if (id && KEYWORD_INFO[id]) {
                 event.stopPropagation();
-                setKwOpen(kwOpen && kwOpen.name === name && kwOpen.id === id ? null : { name, id });
+                setKwOpen(kwOpen && kwOpen.name === name && kwOpen.id === id ? null : { name, id, card: icon?.dataset.card });
                 return;
               }
               if (!shelled) onArt?.();
@@ -646,7 +646,7 @@ export function MonsterSheet({
             {onSkills && kwOpen && kwOpen.name === name && KEYWORD_INFO[kwOpen.id] ? (
               <div className="msheet-kwinfo" onClick={(event) => { event.stopPropagation(); setKwOpen(null); }}>
                 <b className={`kwi-name${KEYWORD_INFO[kwOpen.id]!.glow ? " is-glow" : ""}`} style={{ color: KEYWORD_INFO[kwOpen.id]!.ink }}>{KEYWORDS[kwOpen.id].label}</b>
-                <p className="kwi-text">{KEYWORD_INFO[kwOpen.id]!.text}</p>
+                <p className="kwi-text">{keywordText(kwOpen.id, kwOpen.card)}</p>
               </div>
             ) : null}
             {/* Tóm tắt bên phải lá ẩn hết (chủ game 17/12): thuộc tab Hướng dẫn, làm sau. */}

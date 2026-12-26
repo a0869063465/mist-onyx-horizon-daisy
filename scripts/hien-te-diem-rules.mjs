@@ -15,7 +15,8 @@ const C = await server.ssrLoadModule("/src/lib/catalog.ts");
 const { RA, OBELISK: OB, OSIRIS: OSI } = D;
 const A = "khong-lo-mot-mat";
 const TOKEN = "te-le-cua-ac-quy";
-const byStars = (n) => C.MONSTERS.find((c) => c.stars === n && !D.godCard(c.id) && !c.still && c.id !== "hiep-si-ho-ve" && c.id !== "te-giac-be-con").id;
+// Lá bắt buộc hiến tế (Triệu hồi ác ma, Rồng trắng mắt xanh) có bài riêng: `hien-te-bat-buoc-rules.mjs`.
+const byStars = (n) => C.MONSTERS.find((c) => c.stars === n && !D.mustOffer(c.id) && !D.godCard(c.id) && !c.still && c.id !== "hiep-si-ho-ve" && c.id !== "te-giac-be-con")?.id ?? (n === 7 ? D.WHITE_DRAGON : null);
 const mon = (uid, cardId, slot, extra = {}) => {
   const c = C.monsterCard(cardId);
   return { uid, cardId, atk: c.atk, def: c.def, mdef: c.mdef, hp: c.hp, maxHp: c.hp, stun: 0, row: slot < 3 ? "front" : "back", dim: false, used: false, level: 1, copy: false, blocksLeft: 1, bleed: 0, curse: false, vulnerable: 0, noBlock: false, charge: 0, held: false, stance: "attack", stanceUsed: false, ...extra };

@@ -1,4 +1,5 @@
 import { isHexer } from "./fusion.ts";
+import { offerMin } from "./keywords.ts";
 import { HOOF_CARD, isToken, monsterCard, spellCard, starsOf } from "./catalog.ts";
 import {
   aiAnswerAsk,
@@ -82,7 +83,15 @@ import {
   summonRa,
   raFeeds,
   godOffers,
-  offerSets,
+  DEMON,
+  mustOffer,
+  offerBar,
+  previewMon,
+  offerWays,
+  pactReady,
+  pactSpells,
+  signPact,
+  vowStars,
   vowOffers,
   godSkillReady,
   RA,
@@ -94,6 +103,7 @@ import {
   type Duel,
   type Slot,
   type FieldMon,
+  type PileMon,
   type Side,
   knackOpen,
   dockReady,
@@ -193,6 +203,7 @@ export type Act =
   | ["chaos", Slot]
   | ["gaia", string]
   | ["feed", number]
+  | ["pact", number, string | null]
   | ["early", string, Slot, string | null]
   | ["dig", number, string]
   | ["skill", string, string | null, number, boolean, string | null]
@@ -261,6 +272,8 @@ export function runAct(state: Duel, act: Act): Duel {
       return chaosSummon(state, ME, act[1]);
     case "gaia":
       return offerVow(state, act[1]);
+    case "pact":
+      return signPact(state, act[1], act[2]);
     case "feed":
       return vowFeed(state, act[1]);
     case "early":
@@ -491,6 +504,20 @@ function threat(state: Duel, side: Side): number {
   return atk.slice(walls).reduce((sum, n) => sum + n, 0);
 }
 
+/**
+ * Ác ma đã ký khế ước, đủ sao và có quái để hiến (chủ game 26/12): sắp lên sân nên đáng gần bằng lúc lên sân trừ vật tế yếu
+ * nhất, để máy chịu trả 6 máu ký rồi triệu hồi. Hệ số dưới 1 để lên sân thật vẫn hơn. Ước lượng.
+ */
+function pactWorth(state: Duel, me: Side): number {
+  const P = state.players[me];
+  const held = P.reserve.find((pile) => pile.id === DEMON && pile.pactSigned);
+  if (!held || offerBar(state, me, held)) return 0;
+  const born = previewMon(state, me, held);
+  const feeds = vowOffers(state, me, held.id).map((uid) => P.field.find((mon) => mon?.uid === uid)).filter((mon): mon is FieldMon => Boolean(mon));
+  if (!born || !feeds.length) return 0;
+  return Math.max(0, monValue(born, P.field) - Math.min(...feeds.map((mon) => monValue(mon, P.field)))) * 0.9;
+}
+
 export function judge(state: Duel, me: Side = ME): number {
   if (state.winner === me) return 1e6;
   if (state.winner !== null) return -1e6;
@@ -525,6 +552,7 @@ export function judge(state: Duel, me: Side = ME): number {
   // Bị Phá giải phép thuật tạm dừng thì bộ đếm đứng thêm bấy nhiêu lượt: tính như còn xa hơn.
   const chaos = (own: typeof P) => (own.chaos ? chaosWorth() * Math.max(0, 0.95 - 0.04 * (own.chaos.left + envPause(own, "chaos"))) : 0);
   score += chaos(P) - chaos(F);
+  score += pactWorth(state, me);
   // Đòn kết liễu của đối thủ ở lượt sau, và của máy.
   const danger = threat(state, foe);
   if (danger >= P.hp) score -= 60;
@@ -1040,10 +1068,10 @@ function valkMoves(state: Duel, list: Move[]) {
   }
 }
 
-/** Mọi nhóm vật tế hợp lệ của máy để triệu hồi lá cần `need` quái thú (điểm theo sao), nhóm yếu nhất trước. */
-function cheapSets(state: Duel, tokens: string[], need: number, weight: (uid: string) => number): string[][] {
+/** Mọi nhóm vật tế hợp lệ của máy để triệu hồi lá bắt buộc hiến tế (điểm theo sao, `offerWays`), nhóm yếu nhất trước. */
+function cheapSets(state: Duel, held: PileMon, weight: (uid: string) => number): string[][] {
   const total = (set: string[]) => set.reduce((sum, uid) => sum + weight(uid), 0);
-  return offerSets(state, ME, tokens, need).sort((a, b) => total(a) - total(b) || a.length - b.length);
+  return offerWays(state, ME, held).sort((a, b) => total(a) - total(b) || a.length - b.length);
 }
 
 /** Mọi nước đi của máy ở bước chính của lượt mình. */
@@ -1062,25 +1090,31 @@ export function mainMoves(state: Duel): Move[] {
     if (free >= 0) tryMove(list, state, ["summon", index, free as 0 | 1 | 2]);
     // Ảo thần (Ra, Obelisk, Osiris): bắt buộc hiến đủ 4 điểm theo sao (chủ game 22/12). Máy thử vài nhóm yếu nhất và ít con
     // nhất (với Ra: thêm nhóm mạnh nhất, có/không hiến người chơi); điểm quyết định nước nào đáng đi.
-    const must = vowNeed(held.id, held.saved?.level ?? 1);
-    if (must > 0) {
+    // Lá có số hiến ít nhất (Triệu hồi ác ma, Rồng trắng mắt xanh, chủ game 26/12) thử cùng cách, mỗi mức sao cần một nhóm.
+    const forced = mustOffer(held.id, held.saved?.level ?? 1);
+    if (forced) {
       const weight = (uid: string) => {
         const mon = own.find((unit) => unit.uid === uid);
         return mon ? mon.atk + mon.hp + mon.def + mon.mdef : 0;
       };
-      const all = cheapSets(state, vowOffers(state, ME, held.id), must, weight);
+      const all = cheapSets(state, held, weight).filter((set) => vowStars(state, ME, held, set) <= me.stars);
       const pick = (sets: string[][]) => {
         const few = [...sets].sort((a, b) => a.length - b.length)[0];
-        return [...new Set([sets[0], sets[1], few, held.id === RA ? sets.at(-1) : undefined])].filter((set): set is string[] => Boolean(set));
+        return [...new Set([sets[0], sets[1], few, held.id === RA || offerMin(held.id) ? sets.at(-1) : undefined])].filter((set): set is string[] => Boolean(set));
       };
       const groups = [pick(all.filter((set) => !set.includes(FACE_FEED))), pick(all.filter((set) => set.includes(FACE_FEED)))];
       for (const set of groups.flat()) {
         const slot = (free >= 0 ? free : me.field.findIndex((unit) => unit && set.includes(unit.uid))) as Slot;
         tryMove(list, state, held.id === RA ? ["ra", index, slot, set.join(",")] : ["vow", index, slot as 0 | 1 | 2, set.join(",")]);
       }
-      return;
+      // Khế ước ác ma: thử vài lá phép 1 mana khác nhau.
+      if (pactReady(state, ME, index)) {
+        const spells = pactSpells(me);
+        for (const spell of spells.length ? spells.slice(0, 6) : [null]) tryMove(list, state, ["pact", index, spell]);
+      }
+      if (vowNeed(held.id, held.saved?.level ?? 1) > 0) return;
     }
-    if (vowCap(held.id, held.saved?.level ?? 1) > 0) {
+    if (!forced && vowCap(held.id, held.saved?.level ?? 1) > 0) {
       for (const uid of vowOffers(state, ME, held.id)) {
         const slot = (free >= 0 ? free : me.field.findIndex((unit) => unit?.uid === uid)) as 0 | 1 | 2;
         tryMove(list, state, ["vow", index, slot, uid]);

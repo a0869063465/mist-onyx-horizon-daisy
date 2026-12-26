@@ -3,7 +3,7 @@
  * Một lúc một bảng; thứ tự như thứ tự vẽ của web.
  */
 import * as D from "@/lib/duel";
-import { isToken, monsterCard, spellCard, starsOf } from "@/lib/catalog";
+import { monsterCard, spellCard } from "@/lib/catalog";
 import { askLabel } from "@/lib/card-edits";
 import { askTagged } from "@/lib/card-tags";
 import { castName } from "@/lib/duel";
@@ -261,7 +261,7 @@ function swapPick(s: Duel): Bang {
   const fit = (unit: D.FieldMon) => knightOk(unit.cardId) && !unit.copy && unit.cardId !== "chan-ken" && unit.cardId !== "ken-ngai" && unit.abroad === undefined && `f:${unit.uid}` !== ask.locked;
   const bench = (held: D.Player["reserve"][number]) => {
     const card = monsterCard(held.id);
-    return Boolean(!ask.ace && card && knightOk(held.id) && !isToken(card) && !(held.id === "trieu-hoi-ac-ma" || held.id === "hiep-si-ho-ve" || held.pactCut ? you.stars < D.pileStars(held) : you.stars < starsOf(card)));
+    return Boolean(!ask.ace && card && knightOk(held.id) && D.canBring(you, held));
   };
   return chiSan({
     chu: "",
@@ -432,7 +432,7 @@ export const forced: Builder = (s) => {
   }
 
   const upkeep = mine && s.upkeep && s.turn === ME && s.gemCap !== ME && s.gemWarn !== ME ? you.field.find((unit) => unit && unit.uid === s.upkeep && unit.hp > 0) : null;
-  if (upkeep && ["trieu-hoi-ac-ma", "quai-thu-thien-su", "slime-hoi-sinh"].includes(upkeep.cardId)) {
+  if (upkeep && ["quai-thu-thien-su", "slime-hoi-sinh"].includes(upkeep.cardId)) {
     const angel = upkeep.cardId === "quai-thu-thien-su";
     const name = angel ? "Cầu nguyện" : "Duy trì";
     return hoi({

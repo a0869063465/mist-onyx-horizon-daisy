@@ -34,7 +34,7 @@ import { envFavors, SANCTUARY_GUARDED, SEA_KINDS } from "./env-kinds.ts";
 import { rollAmong, rollInt, rollOrder, rollSeed, rollStopped, rollTogether, rollUnder, rollWithin } from "./dice.ts";
 import { plainCopy } from "./copy-mark.ts";
 import { relatedCards } from "./related.ts";
-import { keywordsOf, type KeywordId } from "./keywords.ts";
+import { keywordsOf, offerMin, type KeywordId } from "./keywords.ts";
 import { spellKind, spellSpeed } from "./spell-kinds.ts";
 import { FOG_ENV, HIDE_FEE, LURK_ROUNDS, LURK_WAKE } from "./hidden-kinds.ts";
 import type { DecisionLook, EventTarget, HitNote, LookOption, MachineLook, MatchEvent } from "./match-history.ts";
@@ -138,11 +138,7 @@ export type FieldMon = {
   glass?: boolean;
   shown?: number;
   clash?: { atk: number; def: number; maxHp: number; mdef?: number };
-  /** Khế ước ác ma (chủ game 08/12): Triệu hồi ác ma ra sân lúc chủ chưa đủ sao gốc của lá thì đang chịu khế ước;
-   *  `pactLeft` = số lượt chung còn lại tới lần phải ký lại (hết thì hỏi trả 1 mana + 4 máu, không trả thì về tay). */
-  pact?: boolean;
-  pactLeft?: number;
-  /** Số bậc sao đã giảm nhờ ký khế ước trên tay, và đã ký trong lần rút này chưa (đi theo lá khi về tay). */
+  /** Khế ước ác ma: số bậc sao đã giảm nhờ ký khế ước trên tay, và đã ký trong lần rút này chưa (đi theo lá khi về tay). */
   pactCut?: number;
   pactSigned?: boolean;
   seen?: boolean;
@@ -5786,7 +5782,7 @@ function yieldTurn(state: Duel): Duel {
   const foe = (1 - state.turn) as Side;
   const players = [...state.players] as [Player, Player];
   players[foe] = { ...players[foe], acted: false };
-  return pactAsk({ ...state, players, turn: foe, seq: state.seq + 1, skipped: [false, false], owedYield: false });
+  return slimeAsk({ ...state, players, turn: foe, seq: state.seq + 1, skipped: [false, false], owedYield: false });
 }
 
 /** Xong hẳn, chỉ còn câu hỏi Giảo hoạt hoặc tiến hoá của Harpie Lady đang chờ. */
@@ -5878,15 +5874,12 @@ function knackRun(state: Duel, uid: string, run: (from: Duel) => Duel): Duel | n
 
 function dueUpkeep(mon: FieldMon | null): mon is FieldMon {
   if (!mon || mon.hp <= 0) return false;
-  if (mon.cardId === DEMON) return demonDue(mon);
   if (mon.cardId === SLIME) return slimeUpkeep(mon) > 0 && !mon.slimeKept;
   return mon.cardId === "quai-thu-thien-su";
 }
 
 function nextUpkeep(field: Array<FieldMon | null>, except = ""): FieldMon | null {
-  const demon = field.find((mon) => mon && mon.uid !== except && mon.hp > 0 && mon.cardId === DEMON && demonDue(mon));
-  if (demon) return demon;
-  return field.find((mon) => mon && mon.uid !== except && mon.cardId !== DEMON && dueUpkeep(mon)) ?? null;
+  return field.find((mon) => mon && mon.uid !== except && dueUpkeep(mon)) ?? null;
 }
 
 function scrubUpkeep(state: Duel): Duel {
@@ -6047,6 +6040,8 @@ function summonCore(state: Duel, reserveIndex: number, slot: Slot, hide = false,
   if (cardId === RA) return note(state, `${card.name} cần đủ ${RA_FEED} quái thú hiến tế để triệu hồi.`);
   // Lá Ảo thần (chủ game 15/12): không có triệu hồi thường, chỉ triệu hồi hiến tế đủ số quái.
   if (godCard(card.id)) return note(state, `${card.name} chỉ triệu hồi được bằng hiến tế đủ ${vowCap(card.id)} quái.`);
+  // Lá bắt buộc hiến tế (chủ game 26/12): không triệu hồi thường hay Ẩn được, chỉ qua `summonVow`.
+  if (offerMin(card.id)) return note(state, offerBar(state, side, held) ?? `${card.name} cần hiến tế ít nhất ${offerMin(card.id)} quái thú để ra sân.`);
   const fromSangan = sanganSlot !== undefined;
   const witch = cardId === "phu-thuy-thoi-gian";
   if (!fromSangan) {
@@ -6065,7 +6060,7 @@ function summonCore(state: Duel, reserveIndex: number, slot: Slot, hide = false,
     if (short) return note(state, `Cần ${starsOf(card)} sao.`);
     return summonSisters(state, side, reserveIndex);
   }
-  const cutStars = cardId === DEMON || cardId === GUARD_KNIGHT || Boolean(held.pactCut);
+  const cutStars = cardId === GUARD_KNIGHT || Boolean(held.pactCut);
   const pactStars = cutStars ? pileStars(held) : starsOf(card);
   if (cutStars ? player.stars < pactStars : short) return note(state, `Cần ${pactStars} sao.`);
   const before = player.stars;
@@ -6080,7 +6075,6 @@ function summonCore(state: Duel, reserveIndex: number, slot: Slot, hide = false,
   const rise = phoenixRise(state, side, held, next);
   next = rise.mon;
   if (cardId === "kazura" && !held.saved) next.dim = true;
-  if (cardId === DEMON) next = pactBorn(next, player);
   let grown = false;
   if (cardId === GUARD_KNIGHT && !held.saved && player.stars >= 4 && (next.level ?? 1) < 2) {
     grown = true;
@@ -6101,9 +6095,7 @@ function summonCore(state: Duel, reserveIndex: number, slot: Slot, hide = false,
   const harp = harpSummoned(placed, cardId);
   placed = harp.player;
   // Hiến tế của Gaia đổi (chủ game 08/12): triệu hồi quái 1 sao thường không còn bị hiến tế; chỉ hiến qua Vùng hỗn mang (`vowFeed`).
-  const line = next.pact
-      ? `${sideName(side)} triệu hồi ${card.name} theo khế ước. Mỗi ${PACT_TURNS} lượt phải ký lại khế ước.`
-      : `${sideName(side)} triệu hồi${next.lurk ? " ẩn" : ""} ${card.name}${grown ? " Lời thề: +1 thủ, +1 thủ phép, +3 máu." : ""}${harp.line ? `.${harp.line}` : ""}${rise.line}`;
+  const line = `${sideName(side)} triệu hồi${next.lurk ? " ẩn" : ""} ${card.name}${grown ? " Lời thề: +1 thủ, +1 thủ phép, +3 máu." : ""}${harp.line ? `.${harp.line}` : ""}${rise.line}`;
   const seq = state.seq + 1;
   const planted = pingStars(patch({
     ...state,
@@ -6173,6 +6165,64 @@ export function vowCap(id: string, level = 1): number {
  */
 export function vowNeed(id: string, level = 1): number {
   return godCard(id) ? vowCap(id, level) : 0;
+}
+
+/**
+ * Lá phải hiến tế mới ra sân (chủ game 26/12): Ảo thần (`vowNeed`) hoặc lá có số quái thú ít nhất (`offerMin`, keywords.ts:
+ * Triệu hồi ác ma, Rồng trắng mắt xanh). Không triệu hồi thường, không Ẩn, không vào sân bằng Hoán đổi hay Phủ sương mù.
+ */
+export function mustOffer(id: string, level = 1): boolean {
+  return vowNeed(id, level) > 0 || offerMin(id) > 0;
+}
+
+/**
+ * Sao người chơi cần để triệu hồi `held` khi hiến `tokens` (chủ game 26/12). Tế lễ của Rồng trắng mắt xanh: mỗi mức hiến
+ * (`offerLevel`, tính theo điểm như mọi hiến tế lúc triệu hồi) trên mức bắt buộc giảm 1 sao: mức 1 cần 7, mức 2 cần 6, mức 3
+ * cần 5. Mức tối đa luôn theo sao gốc của lá.
+ */
+export function vowStars(state: Duel, side: Side, held: PileMon, tokens: readonly string[]): number {
+  const base = starNeed(pileStars(held));
+  if (held.id !== WHITE_DRAGON) return base;
+  const level = offerLevel(state, side, tokens, vowCap(held.id, held.saved?.level ?? 1));
+  return Math.max(1, base - Math.max(0, level - offerMin(held.id)));
+}
+
+/**
+ * Các tập vật tế đáng thử để triệu hồi `held` bằng Hiến tế, ít điểm trước (dùng chung cho glow, nút Hiến tế, máy và APK).
+ * Ảo thần: mọi tập vừa đủ điểm. Lá bắt buộc hiến: mọi tập từ mức ít nhất đến mức tối đa. Lá thường: từng con một.
+ */
+export function offerWays(state: Duel, side: Side, held: PileMon): string[][] {
+  const level = held.saved?.level ?? 1;
+  const tokens = vowOffers(state, side, held.id);
+  const need = vowNeed(held.id, level);
+  if (need > 0) return offerSets(state, side, tokens, need);
+  const cap = vowCap(held.id, level);
+  if (cap <= 0) return [];
+  if (!offerMin(held.id)) return tokens.filter((token) => offerCanAdd(state, side, [], token, cap)).map((token) => [token]);
+  const out: string[][] = [];
+  for (let mask = 1; mask < 1 << tokens.length; mask += 1) {
+    const set = tokens.filter((_, at) => mask & (1 << at));
+    const sum = offerTotal(state, side, set);
+    if (sum >= offerMin(held.id) && sum <= cap + OFFER_SLACK && set.every((token) => offerValue(state, side, token) > 0)) out.push(set);
+  }
+  return out.sort((a, b) => offerTotal(state, side, a) - offerTotal(state, side, b));
+}
+
+/** Sao thấp nhất gọi được `held` với quái đang có (Tế lễ giảm theo số hiến); lá không bắt buộc hiến tế thì là sao của lá. */
+export function leastStars(state: Duel, side: Side, held: PileMon): number {
+  if (!offerMin(held.id)) return pileStars(held);
+  return Math.min(starNeed(pileStars(held)), ...offerWays(state, side, held).map((set) => vowStars(state, side, held, set)));
+}
+
+/** Lý do lá bắt buộc hiến tế (`offerMin`) chưa ra sân được: chưa ký khế ước, chưa đủ quái thú để hiến, hoặc thiếu sao; null = đủ (hoặc lá khác). */
+export function offerBar(state: Duel, side: Side, held: PileMon): string | null {
+  const least = offerMin(held.id);
+  if (!least) return null;
+  const name = monsterCard(held.id)?.name ?? "Quái này";
+  if (unsigned(held)) return `${name} cần ký khế ước trước khi ra sân.`;
+  if (!offerWays(state, side, held).length) return `${name} cần hiến tế ít nhất ${least} quái thú để ra sân.`;
+  const stars = leastStars(state, side, held);
+  return state.players[side].stars < stars ? `Cần ${stars} sao${held.id === WHITE_DRAGON ? " với số quái thú đang có" : ""}.` : null;
 }
 
 /**
@@ -6362,6 +6412,11 @@ function godOn(mon: FieldMon | null | undefined): boolean {
  */
 function topStar(id: string): boolean {
   return cardStars(id) >= 7;
+}
+
+/** Lá không vào sân được bằng Hoán đổi (từ tay) hay Phủ sương mù (từ bộ bài): 7–8 sao, và lá phải hiến tế mới ra sân (26/12). */
+function notBrought(id: string): boolean {
+  return topStar(id) || offerMin(id) > 0;
 }
 
 /** Vật tế `side` hiến được cho Ra (triệu hồi, Hiến tế tăng cường, hồi sinh): quái đồng minh trên sân (trừ `skip`, trừ quái token) và người chơi khi còn hơn 1 máu. */
@@ -6632,6 +6687,10 @@ function summonVowCore(state: Duel, reserveIndex: number, slot: Slot, picks: str
     // Lá Ảo thần (chủ game 22/12): đủ điểm theo sao.
     const fault = offerFault(state, side, unique, must, card.name);
     if (fault) return note(state, fault);
+  } else if (unsigned(held)) {
+    return note(state, `${card.name} cần ký khế ước trước khi ra sân.`);
+  } else if (offerTotal(state, side, unique) < offerMin(cardId)) {
+    return note(state, `${card.name} cần hiến tế ít nhất ${offerMin(cardId)} quái thú để ra sân.`);
   } else if (offerTotal(state, side, unique) > cap + OFFER_SLACK) return note(state, offerOver(state, side, unique, cap));
   const full = player.field.every((mon) => mon);
   if (full && unique.length === 0) return note(state, "Sân đầy, hãy hiến ít nhất 1 quái.");
@@ -6649,11 +6708,8 @@ function summonVowCore(state: Duel, reserveIndex: number, slot: Slot, picks: str
   }
   if ((player.locked?.[land] ?? 0) > 0 && !player.field[land]) return note(state, "Ô này đang ngập, chưa dùng được");
   if (boxShut(state, side, land) && !player.field[land]) return note(state, "Ô này bị khoá tới hết vòng.");
-  const stars = starNeed(cardStars(cardId, held.saved?.level ?? 1));
-  const short = player.stars < stars;
-  const cutStars = cardId === DEMON || cardId === GUARD_KNIGHT || Boolean(held.pactCut);
-  const pactStars = cutStars ? pileStars(held) : stars;
-  if (cutStars ? player.stars < pactStars : short) return note(state, `Cần ${pactStars} sao.`);
+  const stars = vowStars(state, side, held, unique);
+  if (player.stars < stars) return note(state, `Cần ${stars} sao.`);
   const before = player.stars;
   const gratis = held.freeAt != null && held.freeAt === player.turns;
   const tolled = gratis ? false : Boolean(held.toll);
@@ -6671,7 +6727,6 @@ function summonVowCore(state: Duel, reserveIndex: number, slot: Slot, picks: str
   const rise = phoenixRise(state, side, held, born);
   born = rise.mon;
   if (cardId === "kazura" && !held.saved) born = { ...born, dim: true };
-  if (cardId === DEMON) born = pactBorn(born, player);
   // Thưởng theo điểm sao, tối đa mức của lá (chủ game 22/12). Obelisk: 4 quái hiến là điều kiện triệu hồi, không nhận thưởng hiến tế (G1).
   const count = offerLevel(state, side, unique, cap);
   const gift = cardId === OBELISK ? { hp: 0, atk: 0, skill: 0, guard: 0, mend: 0, pierce: false } : vowReward(count, backSlot(land));
@@ -14415,28 +14470,36 @@ function swapToken(player: Player, token: string): { kind: "field"; uid: string 
   return null;
 }
 
-function canBring(player: Player, held: PileMon) {
+/** Lá trên tay vào sân bằng Hoán đổi được không (dùng chung cho luật và bảng chọn). */
+export function canBring(player: Player, held: PileMon): boolean {
   const card = monsterCard(held.id);
   if (!card || isToken(card)) return false;
-  // Quái 7–8 sao không lên sân bằng Hoán đổi (chủ game 15/12).
-  if (topStar(held.id)) return false;
-  if (held.id === DEMON || held.id === GUARD_KNIGHT || held.pactCut) return player.stars >= pileStars(held);
+  // Quái 7–8 sao (chủ game 15/12) và lá phải hiến tế mới ra sân (26/12) không lên sân bằng Hoán đổi.
+  if (notBrought(held.id)) return false;
+  if (held.id === GUARD_KNIGHT || held.pactCut) return player.stars >= pileStars(held);
   return player.stars >= starsOf(card);
 }
 
 /**
- * Khế ước ác ma (chủ game 08/12), lá Triệu hồi ác ma (quái 5 sao, triệu hồi 1 mana).
+ * Khế ước ác ma (chủ game 08/12, sửa 26/12), lá Triệu hồi ác ma (quái 5 sao, triệu hồi 1 mana).
  * - Ký trên tay: bấm như dùng phép (lượt chính, ngoài giao tranh), lá lật ngửa cho đối thủ thấy (`Player.shown`), mất
- *   1 mana + 4 máu người chơi (máu ≤ 4 thì không ký được). Thưởng: chọn 1 lá phép 1 mana từ bộ bài lên tay (bộ hết
+ *   6 máu người chơi (máu ≤ 6 thì không ký được). Thưởng: chọn 1 lá phép 1 mana từ bộ bài lên tay (bộ hết
  *   phép 1 mana vẫn ký được, chỉ không có phép) và sao cần để triệu hồi lá giảm 1 bậc (`pactCut`, cộng dồn, tối thiểu 1).
  *   Mỗi lần rút lá lên tay chỉ ký 1 lần (`pactSigned`, lá về bộ bài thì xoá).
- * - Ra sân lúc sao người chơi còn dưới sao gốc của lá: chịu khế ước, mỗi 2 lượt chung phải ký lại (bảng Có/Không, chỉ
- *   trả 1 mana + 4 máu, không có thưởng); không ký hoặc không đủ thì lá về tay. Sao người chơi đủ sao gốc thì khế ước huỷ.
+ * - Triệu hồi: LUÔN phải đã ký (kể cả khi đủ 5 sao) và hiến ít nhất 1 quái thú (`offerMin`, `summonVow`). Ra sân rồi không
+ *   phải ký lại.
  */
 export const DEMON = "trieu-hoi-ac-ma";
-export const PACT_TURNS = 2;
-export const PACT_HP = 4;
-export const PACT_MANA = 1;
+export const PACT_HP = 6;
+/** Mana của lá phép được chọn khi ký. */
+const PACT_SPELL = 1;
+/** Rồng trắng mắt xanh (chủ game 26/12): Tế lễ. */
+export const WHITE_DRAGON = "mat-xanh-huy-diet";
+
+/** Ác ma chưa ký khế ước: chưa triệu hồi được. */
+function unsigned(held: PileMon): boolean {
+  return held.id === DEMON && !held.pactSigned;
+}
 
 /** Sao người chơi cần để triệu hồi lá này (đã trừ phần khế ước giảm). */
 export function pileStars(held: PileMon): number {
@@ -14444,14 +14507,9 @@ export function pileStars(held: PileMon): number {
   return held.id === DEMON || held.pactCut ? Math.max(1, base - (held.pactCut ?? 0)) : base;
 }
 
-function pactBorn(mon: FieldMon, player: Player): FieldMon {
-  const under = player.stars < cardStars(DEMON);
-  return { ...mon, pact: under ? true : undefined, pactLeft: under ? PACT_TURNS : undefined };
-}
-
 /** Phép 1 mana còn trong bộ bài (mỗi id một mục) để chọn khi ký khế ước. */
 export function pactSpells(player: Player): string[] {
-  return [...new Set(player.spellDeck.filter((id) => spellCard(id)?.gems === PACT_MANA))];
+  return [...new Set(player.spellDeck.filter((id) => spellCard(id)?.gems === PACT_SPELL))];
 }
 
 /** Ký khế ước được không (lá ở `index` trên tay quái của bên `side`). */
@@ -14460,7 +14518,7 @@ export function pactReady(state: Duel, side: Side, index: number): boolean {
   const held = player.reserve[index];
   if (!held || held.id !== DEMON || held.pactSigned) return false;
   if (state.winner !== null || state.turn !== side || !settled(state) || state.upkeep || state.gemCap === side || state.gemWarn === side) return false;
-  return player.orb >= PACT_MANA && player.hp > PACT_HP;
+  return player.hp > PACT_HP;
 }
 
 export function signPact(state: Duel, index: number, spell?: string | null): Duel {
@@ -14471,16 +14529,14 @@ export function signPact(state: Duel, index: number, spell?: string | null): Due
   if (!held || held.id !== DEMON) return state;
   if (held.pactSigned) return note(state, "Lá này đã ký khế ước. Phải về bộ bài rồi rút lại mới ký tiếp.");
   if (player.hp <= PACT_HP) return note(state, `Cần hơn ${PACT_HP} máu để ký khế ước.`);
-  if (!pactReady(state, side, index)) return note(state, `Cần ${PACT_MANA} mana để ký khế ước.`);
-  const paid = pay(player, PACT_MANA);
-  if (!paid) return note(state, `Cần ${PACT_MANA} mana để ký khế ước.`);
-  const options = pactSpells(paid);
+  if (!pactReady(state, side, index)) return note(state, "Chưa ký khế ước được lúc này.");
+  const options = pactSpells(player);
   const pick = spell && options.includes(spell) ? spell : options.length ? options[rollInt(options.length)]! : null;
   let you: Player = {
-    ...paid,
-    hp: paid.hp - PACT_HP,
-    reserve: paid.reserve.map((card, at) => (at === index ? { ...card, pactCut: (card.pactCut ?? 0) + 1, pactSigned: true } : card)),
-    shown: [...(trimShown(paid).shown ?? []), DEMON],
+    ...player,
+    hp: player.hp - PACT_HP,
+    reserve: player.reserve.map((card, at) => (at === index ? { ...card, pactCut: (card.pactCut ?? 0) + 1, pactSigned: true } : card)),
+    shown: [...(trimShown(player).shown ?? []), DEMON],
   };
   if (pick) {
     const at = you.spellDeck.indexOf(pick);
@@ -14493,13 +14549,11 @@ export function signPact(state: Duel, index: number, spell?: string | null): Due
       tolls: [...handTolls(you), tax],
     };
   }
-  const before = player.stars;
   const seq = state.seq + 1;
   let next = patch({ ...state, seq, pactRise: { id: (state.pactRise?.id ?? 0) + 1, side, spell: pick } }, side, you);
-  next = pingStars(next, side, before, you.stars);
   const name = monsterCard(DEMON)?.name ?? "Triệu hồi ác ma";
   const got = pick ? `lấy ${spellCard(pick)?.name ?? "1 lá phép"} từ bộ bài lên tay` : "bộ bài không còn phép 1 mana";
-  next = note(next, `${sideName(side)} ký khế ước ác ma: mất ${PACT_MANA} mana và ${PACT_HP} máu, ${got}. ${name} giảm 1 sao triệu hồi.`, "spell");
+  next = note(next, `${sideName(side)} ký khế ước ác ma: mất ${PACT_HP} máu, ${got}. ${name} giảm 1 sao triệu hồi.`, "spell");
   const done = OUT_COMBAT_YIELDS ? yieldTurn(next) : next;
   return traced(state, done, { kind: "skill", actor: side, ok: true, cardId: DEMON, target: null, end: null });
 }
@@ -14519,35 +14573,11 @@ function unsignDeck(player: Player): Player {
   };
 }
 
-/** Hết mỗi lượt chung: khế ước trên sân bớt 1 lượt (cả hai bên); chủ đủ sao gốc thì khế ước huỷ. */
-function pactTick(state: Duel): Duel {
-  let next = state;
-  for (const side of [0, 1] as const) {
-    const player = next.players[side];
-    if (!player.field.some((mon) => mon?.cardId === DEMON && mon.pact)) continue;
-    const full = player.stars >= cardStars(DEMON);
-    const field = player.field.map((mon) =>
-      mon && mon.cardId === DEMON && mon.pact ? (full ? { ...mon, pact: undefined, pactLeft: undefined } : { ...mon, pactLeft: Math.max(0, (mon.pactLeft ?? 0) - 1) }) : mon,
-    );
-    next = patch(next, side, { ...player, field });
-  }
-  return next;
-}
-
-/** Ác ma tới hạn ký lại của bên vừa nhận lượt (bên không bắt đầu vòng): đặt câu hỏi duy trì. */
-function pactAsk(state: Duel): Duel {
+/** Slime hồi sinh: bên không mở vòng trả duy trì lúc nhận lượt đầu tiên của lượt chung. */
+function slimeAsk(state: Duel): Duel {
   if (state.upkeep || state.winner !== null || state.step !== "main") return state;
-  const due = state.players[state.turn].field.find((mon) => mon && mon.hp > 0 && mon.cardId === DEMON && demonDue(mon));
-  if (!due) {
-    // Slime hồi sinh: bên không mở vòng trả duy trì lúc nhận lượt đầu tiên của lượt chung.
-    const slime = state.players[state.turn].field.find((mon) => mon?.cardId === SLIME && dueUpkeep(mon));
-    return slime ? note({ ...state, upkeep: slime.uid }, `${cardOf(slime).name} cần duy trì: ${slimeUpkeep(slime)} mana, hoặc vào mộ.`) : state;
-  }
-  return note({ ...state, upkeep: due.uid }, `${cardOf(due).name} cần ký lại khế ước: ${PACT_MANA} mana và ${PACT_HP} máu, hoặc về tay.`);
-}
-
-function demonDue(mon: FieldMon): boolean {
-  return Boolean(mon.pact) && (mon.pactLeft ?? 0) <= 0;
+  const slime = state.players[state.turn].field.find((mon) => mon?.cardId === SLIME && dueUpkeep(mon));
+  return slime ? note({ ...state, upkeep: slime.uid }, `${cardOf(slime).name} cần duy trì: ${slimeUpkeep(slime)} mana, hoặc vào mộ.`) : state;
 }
 
 export function swapRows(player: Player): string[] {
@@ -14788,7 +14818,7 @@ export function pickSwap(state: Duel, token: string): Duel {
     const slot = field.findIndex((unit) => unit?.uid === mon.uid);
     const seq = state.seq + 1;
     const born = hideOnSummon(state, side, place({ ...state, seq }, side, card.id, card));
-    field[slot] = card.id === DEMON ? pactBorn(born, you) : born;
+    field[slot] = born;
     // Quái token về tay thì bị huỷ (chủ game 22/12).
     const back = keptField(mon) ? handPile(mon) : null;
     if (back) reserve[bench.index] = back;
@@ -18428,7 +18458,7 @@ function passTurn(state: Duel): Duel {
   skipped[state.turn] = true;
   if (skipped[0] && skipped[1]) return finishRound({ ...state, skipped });
   const foe = (1 - state.turn) as Side;
-  const passed = pactAsk(patch({ ...note(state, `${sideName(state.turn)} bỏ lượt.`, "info"), turn: foe, seq: state.seq + 1, skipped }, foe, { ...state.players[foe], acted: false }));
+  const passed = slimeAsk(patch({ ...note(state, `${sideName(state.turn)} bỏ lượt.`, "info"), turn: foe, seq: state.seq + 1, skipped }, foe, { ...state.players[foe], acted: false }));
   return traced(state, passed, { kind: "end-turn", actor: state.turn, ok: true, cardId: null, target: null, end: null });
 }
 
@@ -18715,7 +18745,7 @@ function endTurnCore(state: Duel): Duel {
   if (state.step !== "main" || state.winner || state.recall) return state;
   const waiting = needUpkeep(state);
   if (waiting) return waiting;
-  state = pactTick(meadowHeal(releaseLegend({ ...state, echo: null, last: null })));
+  state = meadowHeal(releaseLegend({ ...state, echo: null, last: null }));
   const side = state.turn;
   const foe = (1 - side) as Side;
   const vowHeals: { uid: string; n: number }[] = [];
@@ -18836,8 +18866,7 @@ function endTurnCore(state: Duel): Duel {
   });
   const bloomed = bloomCocoons(next.players[foe]);
   next = patch(next, foe, shuffleSea(bloomed.player));
-  const demonOwner = next.players[foe];
-  const dueNow = nextUpkeep(demonOwner.field);
+  const dueNow = nextUpkeep(next.players[foe].field);
   next = {
     ...next,
     turn: foe,
@@ -18877,9 +18906,8 @@ function endTurnCore(state: Duel): Duel {
   startedTurn = owed.state;
   const gifts = [angels > 0 ? `Quái thú thiên sứ cho thêm ${angels} gem.` : "", harps > 0 ? `Tiếng nhạc du dương cho thêm ${harps} gem.` : ""].filter(Boolean);
   const started = [`${sideName(foe)} bắt đầu lượt.`, ...gifts].join(" ");
-  const pact = dueNow?.cardId === DEMON ? `${cardOf(dueNow).name} cần ký lại khế ước: ${PACT_MANA} mana và ${PACT_HP} máu, hoặc về tay.` : "";
   const pray = angels > 0 ? "Quái thú thiên sứ cần cầu nguyện: tiêu 1 mana, hoặc rời sân." : "";
-  const due = [started, pact, pray].filter(Boolean).join(" ");
+  const due = [started, pray].filter(Boolean).join(" ");
   const vowNames = [0, 1].flatMap((at) =>
     state.players[at as 0 | 1].field.filter((mon) => mon && (mon.path ?? 0) === 1 && mon.hp > 0).map((mon) => cardOf(mon!).name),
   );
@@ -18942,7 +18970,9 @@ function summonPick(state: Duel, bias: "low" | "high" | "atk"): Duel | null {
     .filter((row) => {
       if (!row.card) return false;
       const held = player.reserve[row.index];
-      const ready = held && (row.id === DEMON || row.id === GUARD_KNIGHT || held.pactCut) ? player.stars >= pileStars(held) : player.stars >= starsOf(row.card);
+      // Lá phải hiến tế (Ảo thần, ác ma, Rồng trắng) không triệu hồi thường được.
+      if (!held || mustOffer(row.id)) return false;
+      const ready = held && (row.id === GUARD_KNIGHT || held.pactCut) ? player.stars >= pileStars(held) : player.stars >= starsOf(row.card);
       return ready && playBill(pileGems(held), row.toll, player.orb, player.flask) === null;
     })
     .sort((a, b) => {
@@ -19019,8 +19049,7 @@ export function answerGemWarn(state: Duel): Duel {
 /** Số mana bảng duy trì đang hỏi (Slime hồi sinh: số lần đã hồi sinh; quái khác: 1). */
 export function upkeepCost(state: Duel): number {
   const mon = state.upkeep ? state.players[state.turn].field.find((unit) => unit?.uid === state.upkeep) ?? null : null;
-  if (mon?.cardId === SLIME) return slimeUpkeep(mon);
-  return mon?.cardId === DEMON ? PACT_MANA : 1;
+  return mon?.cardId === SLIME ? slimeUpkeep(mon) : 1;
 }
 
 export function answerUpkeep(state: Duel, keepIt: boolean): Duel {
@@ -19042,22 +19071,6 @@ function answerUpkeepCore(state: Duel, keepIt: boolean): Duel {
   const mon = you.field.find((unit) => unit?.uid === uid && dueUpkeep(unit)) ?? null;
   if (!mon) return scrubbed;
   const name = cardOf(mon).name;
-  if (mon.cardId === DEMON) {
-    if (you.stars >= cardStars(DEMON)) {
-      const field = you.field.map((unit) => (unit?.uid === uid ? { ...unit, pact: undefined, pactLeft: undefined } : unit));
-      const next = patch(scrubbed, side, { ...you, field });
-      return note({ ...next, upkeep: nextUpkeep(next.players[side].field, uid)?.uid ?? null }, `Đủ sao triệu hồi, khế ước của ${name} huỷ.`);
-    }
-    const paidMana = keepIt && you.hp > PACT_HP ? pay(you, PACT_MANA) : null;
-    const player = paidMana
-      ? { ...paidMana, hp: paidMana.hp - PACT_HP, field: paidMana.field.map((unit) => (unit?.uid === uid ? { ...unit, pactLeft: PACT_TURNS } : unit)) }
-      : showHome({ ...you, field: you.field.map((unit) => (unit?.uid === uid ? null : unit)), reserve: [...you.reserve, pileFromField(mon)] }, faceUpOnField(mon) ? [pileFromField(mon).id] : []);
-    let next = patch(scrubbed, side, player);
-    if (paidMana) next = pingStars(next, side, you.stars, paidMana.stars);
-    next = { ...next, upkeep: nextUpkeep(next.players[side].field, uid)?.uid ?? null };
-    const why = !keepIt ? "" : you.hp <= PACT_HP ? `Không đủ máu. ` : `Không đủ ${PACT_MANA} mana. `;
-    return note(next, paidMana ? `${name} ký lại khế ước: mất ${PACT_MANA} mana và ${PACT_HP} máu.` : `${why}${name} về tay.`);
-  }
   const cost = mon.cardId === SLIME ? slimeUpkeep(mon) : 1;
   const paid0 = keepIt ? pay(you, cost) : null;
   const paid = paid0 && mon.cardId === SLIME ? { ...paid0, field: paid0.field.map((unit) => (unit?.uid === uid ? { ...unit, slimeKept: true } : unit)) } : paid0;
@@ -21362,7 +21375,7 @@ const FOG_PICKS = 2;
 
 /** Chỉ số các lá trong bộ quái đổi được với `ally` đứng ở ô `slot`. */
 function fogDeck(player: Player, ally: FieldMon, slot: number): number[] {
-  return player.monsterDeck.flatMap((pile, index) => (Math.abs(pile.hp - ally.hp) <= FOG_GAP && !topStar(pile.id) ? [index] : []));
+  return player.monsterDeck.flatMap((pile, index) => (Math.abs(pile.hp - ally.hp) <= FOG_GAP && !notBrought(pile.id) ? [index] : []));
 }
 
 /** Quái đồng minh Phủ sương mù đổi được: không phải chính Vua sương mù, là lá thật trong bộ (không token, bản sao), thuộc

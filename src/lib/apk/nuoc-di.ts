@@ -247,15 +247,14 @@ function candidates(state: Duel): Move[] {
 
   list.push(["end"], ["draw"]);
   me.reserve.forEach((held, index) => {
-    const must = D.vowNeed(held.id, held.saved?.level ?? 1);
     me.field.forEach((unit, slot) => {
       if (!unit) list.push(["summon", index, slot as 0 | 1 | 2], ["hide", index, slot]);
     });
     const offers = D.vowOffers(state, ME, held.id);
     const free = me.field.findIndex((unit) => !unit);
     const slotFor = (set: string[]) => (free >= 0 ? free : me.field.findIndex((unit) => unit && set.includes(unit.uid))) as D.Slot;
-    if (must > 0) {
-      for (const set of D.offerSets(state, ME, offers, must)) {
+    if (D.mustOffer(held.id, held.saved?.level ?? 1)) {
+      for (const set of D.offerWays(state, ME, held)) {
         list.push(held.id === D.RA ? ["ra", index, slotFor(set), set.join(",")] : ["vow", index, slotFor(set) as 0 | 1 | 2, set.join(",")]);
       }
     } else if (D.vowCap(held.id, held.saved?.level ?? 1) > 0) {

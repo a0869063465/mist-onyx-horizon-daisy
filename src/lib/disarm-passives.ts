@@ -6,7 +6,7 @@
  *
  * - "chan": đã chặn khi quái bị giải giới (có `!disarmed(...)` ở chỗ skill chạy trong duel.ts).
  * - "tay":  skill chỉ dùng từ trên tay, quái chưa ở sân nên không bị giải giới.
- * - "giu":  cố ý giữ: là điều kiện phải trả (cầu nguyện, khế ước), không phải lợi; bỏ đi thì quái được lợi.
+ * - "giu":  cố ý giữ: là điều kiện phải trả (cầu nguyện), không phải lợi; bỏ đi thì quái được lợi.
  * - "chua": chưa rà; skill bị động này có thể vẫn chạy khi quái bị giải giới.
  *
  * Lá mới có skill bị động: chặn bằng `numb(mon)` (tắt khi bị giải giới, trừ lúc đòn đã phóng đang nổ) ở chỗ skill chạy
@@ -97,6 +97,6 @@ export const DISARM_PASSIVES: Record<string, { status: DisarmStatus; note?: stri
   "chan-ken": { status: "chan", note: "Chân kén (không đỡ hộ kén, không hồi máu)" },
   // Chỉ dùng từ tay
   "cuc-bong-ma-quai": { status: "tay", note: "Bông mềm" },
-  // Cố ý giữ
-  "trieu-hoi-ac-ma": { status: "giu", note: "Khế ước ác ma: mỗi 2 lượt phải ký lại (1 mana và 4 máu) hoặc về tay" },
+  "trieu-hoi-ac-ma": { status: "tay", note: "Khế ước ác ma: ký trên tay, hiến tế lúc triệu hồi" },
+  "mat-xanh-huy-diet": { status: "tay", note: "Tế lễ: chỉ tính lúc triệu hồi" },
 };

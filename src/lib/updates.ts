@@ -1558,6 +1558,8 @@ export const PENDING_NOTES: string[] = [
   "Quái dung hợp nhiều sao hơn bạn giờ chỉ bị khoá đúng 2 lượt, tính cả lượt vừa dung hợp, và có 1 lá chắn trong lúc khoá. Lá chắn mất khi nó hành động được.",
   "Hoa ác ma máu 3 lên 4, Hoa mãng xà tử thần máu 4 lên 6.",
   "Khổng lồ 1 mắt, Khổng lồ mặc giáp và Khổng lồ thủ lĩnh chỉ được cộng công khi tự ra đòn.",
+  "Triệu hồi ác ma chỉ ra sân khi bạn đã ký khế ước và hiến tế ít nhất 1 quái thú. Ký khế ước tiêu hao 6 máu, không tốn mana và không phải ký lại.",
+  "Rồng trắng mắt xanh giờ 1 mana, 8 công, 8 máu. Bạn phải hiến tế ít nhất 1 quái thú để triệu hồi nó, mỗi quái thú hiến tế thêm vào giảm 1 sao cần có.",
 ];
 
 function remarkOf(notes: string[]) {

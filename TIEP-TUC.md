@@ -5,6 +5,7 @@ Bản gọn, nạp tự động. Chi tiết từng tính năng đã làm nằm �
 Cách ghi: mỗi việc mới/đang làm chỉ ghi 3 dòng ngắn ở mục "Đang dở" dưới đây. Làm xong và chủ game đã duyệt/áp `main` thì chuyển chi tiết sang `docs/nhat-ky.md`, xoá khỏi đây.
 
 ## Đang dở (bản RẤT gọn, 18/12; nguyên văn từng việc ở `docs/viec-dang-do-luu.md`, KHÔNG nạp tự động: làm việc nào thì `grep -n "tên"` rồi đọc mục đó TRƯỚC khi làm). Mỗi việc tối đa 1 dòng ở đây; xong và duyệt thì chuyển sang `docs/nhat-ky.md`.
+- HIẾN TẾ BẮT BUỘC ác ma + Rồng trắng 26/12 (XONG luật `OFFER_MIN`/`vowStars`, tsc 0, round-rules 196/196, bài `hien-te-bat-buoc-rules.mjs`, CHƯA thử mắt; chữ lá chủ game; CHỜ: Tế lễ đếm theo điểm hay con, Hoán đổi/Phủ sương mù cấm ác ma; CÒN: bảng Hiến tế hiện sao cần, icon Tế lễ, card-clock).
 - KEYWORD ĐÀN ÁP (26/12, ĐÃ gắn 3 thần Ra/Obelisk/Osiris, tsc 0, round-rules 196/196, CHƯA thử mắt trong game): chữ mô tả Claude viết CHỜ duyệt; Máu chiến + Bạch hổ hiện icon tạm (`grantedKeywords`, chủ game ok).
 - HỘ VỆ MỚI (26/12, XONG luật + giao diện, tsc 0, round-rules 196/196, CHƯA thử mắt): đứng hàng nào cũng đỡ cho người chơi và mọi quái đồng minh, bỏ ép hàng trước (CHỦ GAME CHỐT, ĐỪNG HỎI LẠI); máy chưa biết che quái.
 - VIDEO HƯỚNG DẪN PHẦN 2 (26/12): lời đọc + giọng CHỦ GAME ĐÃ CHỐT (`docs/script-video-phan-2.md`), ĐANG DỰNG bằng tác nhân Opus high (scratchpad `video2`); Long thần hoàn 5 sao hiện icon Liên hoàn (chủ game ok).

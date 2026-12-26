@@ -74,7 +74,7 @@ test("Không tự đổi chính Vua sương mù; thiếu mana thì không dùng"
 });
 
 test("Lá 5 sao hợp máu vào sân hiện mặt (5 sao không ẩn)", () => {
-  const five = C.MONSTERS?.find?.((c) => c.stars >= 5) ?? null;
+  const five = C.MONSTERS?.find?.((c) => c.stars >= 5 && !D.mustOffer(c.id)) ?? null;
   if (!five) return;
   let s = D.useSkill(board({ deck: [pile(five.id, 4)] }), "fog", "m0", 0);
   s = D.answerFog(s, s.fogAsk.picks[0]);

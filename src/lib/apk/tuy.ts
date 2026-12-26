@@ -13,6 +13,7 @@ import { skillBrief, spellBrief } from "@/lib/icon-briefs";
 import { speedTone } from "@/lib/spell-kinds";
 import { findFusion, findKnightFusion } from "@/lib/fusion";
 import { fieldBindsFor } from "@/lib/field-chips";
+import { offerMin } from "@/lib/keywords";
 import * as P from "web:play";
 import { changed, type Move } from "./nuoc-di.ts";
 import {
@@ -198,6 +199,7 @@ function vowBoard(index: number, slot: Slot | null, staged: boolean): Builder {
     if (!held) return null;
     const cap = D.vowCap(held.id, held.saved?.level ?? 1);
     const need = D.vowNeed(held.id, held.saved?.level ?? 1);
+    const least = offerMin(held.id);
     const total = need > 0 ? need : cap;
     const offers = D.vowOffers(s, ME, held.id);
     const first = (picks: string[]) => slot ?? rowSlot(s, "front", vowAt(s, index, picks)) ?? rowSlot(s, "back", vowAt(s, index, picks));
@@ -214,7 +216,7 @@ function vowBoard(index: number, slot: Slot | null, staged: boolean): Builder {
     };
     return pick({
       kieuPhu: "hien-te",
-      title: need > 0 ? `Hãy chọn quái thú để **Hiến tế** và **Triệu hồi**.\nCần đủ **${need}** quái thú` : `Hãy chọn các quái thú mà bạn muốn **Hiến tế** để **Triệu hồi**.\nTối đa là **${cap}**`,
+      title: need > 0 ? `Hãy chọn quái thú để **Hiến tế** và **Triệu hồi**.\nCần đủ **${need}** quái thú` : least > 0 ? `Hãy chọn quái thú để **Hiến tế** và **Triệu hồi**.\nCần ít nhất **${least}**, tối đa **${cap}**` : `Hãy chọn các quái thú mà bạn muốn **Hiến tế** để **Triệu hồi**.\nTối đa là **${cap}**`,
       seconds: null,
       cards,
       max: Math.max(1, cards.length),
@@ -257,10 +259,7 @@ function handActions(s: Duel, index: number): HandAct[] {
   if (held.id === D.RA && D.offerSets(s, ME, D.vowOffers(s, ME, D.RA), D.RA_FEED).length > 0) list.push({ khoa: "ra", chu: "Hiến tế triệu hồi", go: () => tiep(raBoard({ mode: "summon", index })) });
   const own = you(s).field.filter((mon): mon is D.FieldMon => Boolean(mon && mon.hp > 0));
   if (D.vowCap(held.id, held.saved?.level ?? 1) > 0 && own.length > 0) {
-    const need = D.vowNeed(held.id, held.saved?.level ?? 1);
-    const offers = D.vowOffers(s, ME, held.id);
-    const sets = need > 0 ? D.offerSets(s, ME, offers, need) : offers.filter((uid) => D.offerCanAdd(s, ME, [], uid, D.vowCap(held.id, held.saved?.level ?? 1))).map((uid) => [uid]);
-    if (sets.some((set) => rowSlot(s, "front", vowAt(s, index, set)) !== null || rowSlot(s, "back", vowAt(s, index, set)) !== null))
+    if (D.offerWays(s, ME, held).some((set) => rowSlot(s, "front", vowAt(s, index, set)) !== null || rowSlot(s, "back", vowAt(s, index, set)) !== null))
       list.push({ khoa: "vow", chu: "Hiến tế", go: () => tiep(vowBoard(index, null, true)) });
   }
   const opts = fuseOpts(s, index);
@@ -1436,7 +1435,7 @@ function needsBoard(s: Duel, index: number): boolean {
   const held = you(s).reserve[index];
   if (!held || !canPlay(s)) return false;
   if (held.id === D.RA) return true;
-  return D.vowCap(held.id, held.saved?.level ?? 1) > 0 && (you(s).field.every((mon) => mon) || D.vowNeed(held.id, held.saved?.level ?? 1) > 0) && handActions(s, index).some((act) => act.khoa === "vow" || act.khoa === "ra");
+  return D.vowCap(held.id, held.saved?.level ?? 1) > 0 && (you(s).field.every((mon) => mon) || D.mustOffer(held.id, held.saved?.level ?? 1)) && handActions(s, index).some((act) => act.khoa === "vow" || act.khoa === "ra");
 }
 
 export function moList(s: Duel): Mo[] {

@@ -194,9 +194,9 @@ export const CARD_KEYWORDS: Record<string, KeywordId[]> = {
   "ma-dao-si": ["sao-choi"],
   "ga-he-dang-so": ["sao-choi"],
   "sua-hut-ma-phap": ["phep"],
-  "trieu-hoi-ac-ma": ["sao-choi"],
+  "trieu-hoi-ac-ma": ["sao-choi", "hien-te-thuong"],
   "mat-do-tan-pha": ["sao-choi"],
-  "mat-xanh-huy-diet": ["sao-choi"],
+  "mat-xanh-huy-diet": ["sao-choi", "hien-te-thuong"],
   "yeu-tinh-chuc-phuc": ["hao-quang", "buff"],
   "thien-than-be-nho": ["buff"],
   "khung-long-vay-kiem": ["debuff"],
@@ -243,9 +243,9 @@ export const KEYWORD_LINES: Record<string, Record<string, KeywordId>> = {
   "phu-thuy-bac-thay": { "Cầu sấm": "sao-choi" },
   "ma-dao-si": { "Ma đạn": "sao-choi" },
   "ga-he-dang-so": { "Quả cầu bóng đêm": "sao-choi" },
-  "trieu-hoi-ac-ma": { "Sấm địa ngục": "sao-choi" },
+  "trieu-hoi-ac-ma": { "Khế ước ác ma": "hien-te-thuong", "Sấm địa ngục": "sao-choi" },
   "mat-do-tan-pha": { "Cầu lửa địa ngục": "sao-choi" },
-  "mat-xanh-huy-diet": { "Cầu sấm ánh sáng": "sao-choi" },
+  "mat-xanh-huy-diet": { "Tế lễ": "hien-te-thuong", "Cầu sấm ánh sáng": "sao-choi" },
   "yeu-tinh-chuc-phuc": { "Lời chúc phúc của tinh linh": "hao-quang", "Ban phước": "buff" },
   "thien-than-be-nho": { "Tinh linh hộ mệnh": "buff" },
   "khung-long-vay-kiem": { "Vãy phá giáp": "debuff" },
@@ -261,6 +261,19 @@ export const KEYWORD_LINES: Record<string, Record<string, KeywordId>> = {
   "than-rong-bau-troi-osiris": { "Ảo thần": "dan-ap" },
 };
 
+/**
+ * Số quái thú ít nhất phải hiến tế để lá ra sân (chủ game 26/12): MỘT chỗ dữ liệu cho cả luật (`mustOffer` trong duel.ts) lẫn
+ * chữ của keyword Hiến tế. Lá chỉ hiến tế để tăng sức mạnh thì KHÔNG ghi ở đây và không gắn keyword.
+ */
+export const OFFER_MIN: Readonly<Record<string, number>> = {
+  "trieu-hoi-ac-ma": 1,
+  "mat-xanh-huy-diet": 1,
+};
+
+export function offerMin(cardId: string | undefined | null): number {
+  return cardId ? (OFFER_MIN[cardId] ?? 0) : 0;
+}
+
 export function keywordsOf(cardId: string | undefined | null): KeywordId[] {
   return cardId ? (CARD_KEYWORDS[cardId] ?? []) : [];
 }
@@ -270,7 +283,7 @@ export function keywordsOf(cardId: string | undefined | null): KeywordId[] {
  * dữ liệu và luật trong engine giữ nguyên. Muốn hiện lại keyword nào thì thêm id vào đây (và viết mô tả ở `KEYWORD_INFO`).
  */
 export const SHOWN_KEYWORDS: ReadonlySet<KeywordId> = new Set<KeywordId>([
-  "boc-thep", "khong-lo", "sieu-toc", "nanh-vuot", "khoa-1", "luon-lach-2", "phep", "dam-xuyen", "ho-ve", "thao-vat", "da-tang", "dan-ap",
+  "boc-thep", "khong-lo", "sieu-toc", "nanh-vuot", "khoa-1", "luon-lach-2", "phep", "dam-xuyen", "ho-ve", "thao-vat", "da-tang", "dan-ap", "hien-te-thuong",
 ]);
 
 export function shownKeywordsOf(cardId: string | undefined | null): KeywordId[] {
@@ -289,9 +302,17 @@ export const KEYWORD_INFO: Partial<Record<KeywordId, { text: string; ink: string
   "dam-xuyen": { ink: "#ff4d4d", text: "Khi đòn đánh thường của ta hạ được quái, ta đánh sát thương còn dư thẳng vào người chơi." },
   "ho-ve": { ink: "#e6bf86", text: "Ta đứng hàng nào cũng đỡ được đòn cho người chơi và mọi quái đồng minh, bất chấp keyword cấm chặn của kẻ tấn công." },
   "thao-vat": { ink: "#3ec6ff", text: "Ta hành động 2 lần mỗi lượt." },
+  // Số ở đây là số mặc định; `keywordText` thay bằng số của từng lá (`OFFER_MIN`).
+  "hien-te-thuong": { ink: "#ffd43b", text: "Ta cần hiến tế ít nhất 1 quái thú để ra sân." },
   "dan-ap": { ink: "#ff4d4d", text: "Khi ta tấn công, ta vô hiệu hoá nội tại của quái bị ta đánh trong đòn đó." },
   "da-tang": { ink: "#e6bf86", text: "Ta có thủ và máu cao nhưng không có công. Ta đánh chủ động bằng 70% máu và bị trả đòn cùng lúc.\nKhi bị đánh, ta phản đòn bằng phần sát thương mà thủ và thủ phép đã chặn, cộng 25% máu hiện tại." },
 };
+
+/** Chữ khung keyword của đúng một lá: keyword Hiến tế ghi số quái thú ít nhất lá đó cần (chủ game 26/12). */
+export function keywordText(id: KeywordId, cardId?: string | null): string {
+  if (id === "hien-te-thuong" && offerMin(cardId)) return `Ta cần hiến tế ít nhất ${offerMin(cardId)} quái thú để ra sân.`;
+  return KEYWORD_INFO[id]?.text ?? "";
+}
 
 /**
  * Keyword ghi bằng chữ sau tên skill, dạng (x, y) (chủ game 12/11): keyword chính đứng trước, phụ đứng sau (Sát thương trước Debuff). Cùng luật với icon chèn giữa câu. Không đổi chữ lá.
