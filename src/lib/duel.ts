@@ -19070,7 +19070,8 @@ export function answerGemCap(state: Duel, yes: boolean): Duel {
       `Giải phóng cầu ma lực. ${spill} mana dư xuống mộ mana, giữ lại ${GEM_KEEP} mana trên cầu.`,
     );
   }
-  return passing ? passTurn(next) : next;
+  // Mana dư đổi ra sao có thể đủ mốc của nội tại (Lời thề của Hiệp sĩ hộ vệ…): dọn trận ngay, không đợi việc kế tiếp.
+  return passing ? passTurn(next) : tidied(state, next);
 }
 
 export function answerGemWarn(state: Duel): Duel {

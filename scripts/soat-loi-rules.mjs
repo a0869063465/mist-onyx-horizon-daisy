@@ -328,6 +328,13 @@ test("Đánh cắp linh hồn Chiến binh nam châm Valkyrion: linh hồn tách
   assert.ok(!s.players[1].field.find((unit) => unit?.uid === "v").reft, s.log.at(-1));
 });
 
+test("Giải phóng ma lực đủ 4 sao: Lời thề của Hiệp sĩ hộ vệ chạy ngay", () => {
+  const s = { ...board([mon("h", "hiep-si-ho-ve")], [], [{ orb: 3, flask: 2, stars: 3, starGems: 3 }, {}]), gemCap: 0 };
+  const n = D.answerGemCap(s, true);
+  assert.equal(n.players[0].stars, 4, n.live);
+  assert.equal(n.players[0].field[0].level, 2, n.log.at(-1));
+});
+
 /* Bài mới thêm ở trên dòng này. */
 console.log(failed ? `HỎNG ${failed} bài` : "ĐẠT hết");
 await server.close();
