@@ -23,6 +23,8 @@ export const DEVICE_KEYS = new Set([ACCOUNT_KEY, "clash-sound", "clash-vol-fx", 
 const LEFT_KEY = "cbleft";
 /** Dữ liệu của tài khoản trước, chưa chắc đã lên kho hết, cất lại khi người khác đăng nhập trên máy này. */
 const KEEP_KEY = "cbkeep";
+/** Tab này đang giữ dữ liệu của tài khoản nào (sessionStorage). */
+const TAB_KEY = "cbtab";
 
 export type SavedAccount = Omit<AccountView, "data">;
 
@@ -129,22 +131,44 @@ function slimPack(): string {
   return JSON.stringify(pack);
 }
 
+/** Dữ liệu riêng của tab này (sessionStorage), gồm một bản lịch sử trận. */
+function wipeTab() {
+  try {
+    const gone: string[] = [];
+    for (let i = 0; i < sessionStorage.length; i += 1) {
+      const key = sessionStorage.key(i);
+      if (key && (key.startsWith(PREFIX) || key === TAB_KEY)) gone.push(key);
+    }
+    for (const key of gone) sessionStorage.removeItem(key);
+  } catch {
+    // sessionStorage có thể bị chặn: không sao.
+  }
+}
+
+/**
+ * Tab này còn giữ dữ liệu của tài khoản khác thì dọn. Đăng xuất chỉ dọn được sessionStorage của chính tab bấm nút; tab
+ * mở sẵn (hay tab trình duyệt vừa dựng lại) mà không dọn thì ván của người trước chui vào lịch sử của người sau.
+ */
+export function claimTab() {
+  const me = savedAccount()?.username.toLowerCase();
+  if (!me) return;
+  try {
+    const was = sessionStorage.getItem(TAB_KEY);
+    if (was === me) return;
+    if (was) wipeTab();
+    sessionStorage.setItem(TAB_KEY, me);
+  } catch {
+    // Như trên.
+  }
+}
+
 /** Dọn dữ liệu theo tài khoản trên máy (giữ âm lượng / nhạc). */
 export function wipeDevice(keepAccount = false) {
   for (const key of deviceKeys()) localStorage.removeItem(key);
   localStorage.removeItem(SYNC_KEY);
   localStorage.removeItem(LEFT_KEY);
   if (!keepAccount) localStorage.removeItem(ACCOUNT_KEY);
-  try {
-    const gone: string[] = [];
-    for (let i = 0; i < sessionStorage.length; i += 1) {
-      const key = sessionStorage.key(i);
-      if (key && key.startsWith(PREFIX)) gone.push(key);
-    }
-    for (const key of gone) sessionStorage.removeItem(key);
-  } catch {
-    // sessionStorage có thể bị chặn: không sao.
-  }
+  wipeTab();
   forgetHistory();
 }
 

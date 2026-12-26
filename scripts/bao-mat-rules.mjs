@@ -177,6 +177,37 @@ await test("phiên bị đóng giữa chừng: đăng nhập lại cùng tên th
   });
 });
 
+await test("hai tab chung máy: tab kia không mang ván của người trước sang tài khoản sau", async () => {
+  const history = await load("/src/lib/match-history.ts");
+  const view = (username, token) => ({ token: token.repeat(64), username, playerId: "ABCDEFGH", displayName: "A", avatar: null, data: null });
+  const tab = () => onData({}, () => localStorage).out; // một kho kiểu localStorage cho mỗi tab
+  const [one, two] = [tab(), tab()];
+  const use = (now) => Object.defineProperty(globalThis, "sessionStorage", { value: now, configurable: true });
+  const play = (id) => history.rememberMatch({ id, startedAt: 1, endedAt: 2, mode: "ai", winner: 0, decks: null, log: [], events: [] });
+  onData({}, () => {
+    use(one);
+    store.afterLogin(view("nguoi_a", "a"));
+    store.claimTab();
+    use(two);
+    store.claimTab();
+    assert.ok(play("van-cua-a").ok);
+    use(one); // tab một: A đăng xuất, B đăng nhập
+    store.wipeDevice();
+    store.afterLogin(view("nguoi_b", "b"));
+    store.claimTab();
+    sessionStorage.setItem("clash-mode", "ai");
+    store.claimTab();
+    assert.equal(sessionStorage.getItem("clash-mode"), "ai", "cùng tài khoản thì không dọn");
+    use(two); // tab hai tải lại trang: bộ nhớ sạch, sessionStorage còn
+    history.resetHistoryFallback();
+    store.claimTab();
+    assert.ok(play("van-cua-b").ok);
+    assert.deepEqual(JSON.parse(localStorage.getItem("clash-match-history")).matches.map((m) => m.id), ["van-cua-b"]);
+  });
+  delete globalThis.sessionStorage;
+  history.resetHistoryFallback();
+});
+
 await server.close();
 console.log(failed ? `${failed} bài hỏng` : "đạt hết");
 process.exit(failed ? 1 : 0);
