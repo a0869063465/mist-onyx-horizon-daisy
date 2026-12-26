@@ -114,7 +114,11 @@ function moves(s, side) {
       for (const index of INDEXES(mon.cardId)) for (const target of targets(index)) for (const extra of extras) {
         if (mon.cardId === "robot-mini" && index === 1) continue;
         // Siêu giáp đã bấm một lần thì tự bọc, giao diện ẩn nút (`coatReady`).
+        // Giao diện ẩn nút khi luật đã báo không dùng được: Hoán vị từ trường của Valkyrion, Hợp nhất sinh mệnh của Ra lúc còn 1 máu.
+        if (mon.cardId === D.VALK && !D.valkSwapReady(s, mon.uid)) continue;
+        if (mon.cardId === D.RA && index === D.RA_FUSE_SKILL && you.hp <= 1) continue;
         if (mon.cardId === D.GIAP && index === 0 && !D.coatReady(s, mon.uid)) continue;
+        if (mon.cardId === D.RA && index === D.RA_FEED_SKILL && !D.raFeeds(s, side, mon.uid, false).includes(target)) continue;
         put("skill", `Skill ${name} #${index}`, (d) => D.declareSkill(d, mon.uid, target, index, extra));
         put("skill", `Skill ${name} #${index}`, (d) => D.useSkill(d, mon.uid, target, index, false, extra));
       }
