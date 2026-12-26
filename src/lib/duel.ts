@@ -28451,10 +28451,11 @@ export function answerNightTutor(state: Duel, cardId: string | null): Duel {
   if (!ask) return state;
   const cleared: Duel = { ...state, tutorAsk: null };
   const pick = cardId && ask.picks.includes(cardId) ? cardId : ask.picks[rollInt(ask.picks.length)];
-  if (!pick) return cleared;
+  if (!pick) return payYield(cleared);
   const player = cleared.players[ask.side];
   const you = syncOrder({ ...player, hand: [...player.hand, pick], tolls: [...handTolls(player), false], forged: (player.forged ?? 0) + 1 });
-  return tidied(state, note(patch(cleared, ask.side, you), `${castName(NIGHT_WITCH, NIGHT_TUTOR)}: ${sideName(ask.side)} lấy 1 lá phép hắc thuật lên tay.`, "heal"));
+  // Tự nó không nhường lượt; nhưng việc khác làm lúc bảng còn mở mà nợ nhường lượt thì trả ngay ở đây.
+  return payYield(tidied(state, note(patch(cleared, ask.side, you), `${castName(NIGHT_WITCH, NIGHT_TUTOR)}: ${sideName(ask.side)} lấy 1 lá phép hắc thuật lên tay.`, "heal")));
 }
 
 /**

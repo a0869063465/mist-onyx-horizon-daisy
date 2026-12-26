@@ -271,6 +271,12 @@ test("Hiến tế của Long thần hoàn: đòn bị huỷ thì hết lượt m
   assert.ok(!s.players[0].field[0].dragonPierce);
 });
 
+test("Hắc thuật sư tập sự: việc khác làm lúc bảng chọn còn mở vẫn nhường lượt khi chọn xong", () => {
+  const s = { ...board([mon("n", "nu-phu-thuy-bong-dem")], [mon("e", "soi-con")]), tutorAsk: { side: 0, uid: "n", picks: ["mu-ma-phap"] } };
+  assert.equal(D.answerNightTutor(s, "mu-ma-phap").turn, 0, "tự nó không nhường lượt");
+  assert.equal(D.answerNightTutor({ ...s, owedYield: true }, "mu-ma-phap").turn, 1, "có nợ thì trả");
+});
+
 /* Bài mới thêm ở trên dòng này. */
 console.log(failed ? `HỎNG ${failed} bài` : "ĐẠT hết");
 await server.close();
