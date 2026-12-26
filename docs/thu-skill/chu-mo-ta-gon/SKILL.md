@@ -35,6 +35,7 @@ Thiếu chữ thì đề xuất luôn, không hỏi "tự viết hay để trố
 - Mức 3: phần trong ngoặc và chú thích chi tiết xuống `notes` ("Lưu ý:"), viết thành câu đủ.
 
 - Không tự thêm "Lưu ý:" hay ý ngoài chữ lá. Code làm khác hoặc rõ hơn chữ lá thì ghi riêng cho chủ game duyệt.
+- Ngắn nhưng câu vẫn đủ: có đối tượng ("cho 1 đồng minh"), dùng đúng từ chiến đấu ("ra đòn", không "đánh"), không bỏ chữ làm đổi nghĩa ("tạm dừng", không "dừng").
 - Mức 1 là bản ngắn nhất, không chép lại mức 2. Mức 2: ý thuộc trường hợp nào viết ngay trong dòng đó, nêu rõ đối tượng; lá cho chọn thì mở bằng "Chọn 1 trong 3:".
 
 ## 4. Màu
@@ -64,6 +65,7 @@ Thiếu chữ thì đề xuất luôn, không hỏi "tự viết hay để trố
 - Nhãn chỉ số không nuốt động từ: `{act|tiêu hao} {mana|1 mana}`.
 - Tường thành luôn `place`, môi trường luôn `env`, dù của phe nào.
 - "về tay", "về bộ" là `place`, tô trọn cụm.
+- Điều kiện kích hoạt tô trọn (`act`), giữ đúng "Mỗi khi" của chữ lá, không đổi thành "Khi".
 
 ### Năm luật khi tô
 1. **Trọn cụm:** số + danh từ + phe + bổ nghĩa một màu ("1 quái thú đồng minh khác", "gây 6 sát thương", "bị tiêu diệt"). "vĩnh viễn" theo màu cụm nó bổ nghĩa.
