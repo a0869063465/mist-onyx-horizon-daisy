@@ -30,12 +30,12 @@
  * - "tan-cong": thưởng phát huy trước khi quái CHỦ ĐỘNG lao vào đánh hoặc dùng kỹ năng (quái tự đánh/bị động không tính).
  *
  * Bộ thứ 3 (10, chủ game 10/11), nhãn nhóm; tác dụng chủ game viết. CÓ LUẬT CHUNG (duel.ts): Hộ vệ (`keywordBarred` bỏ
- * qua, `guardBarred` chỉ hàng trước), Liên hoàn, trước là Tháo vát (`markUsed`/`knackRun`: đánh hoặc skill 2 lần mỗi vòng), Đá tảng (`strikeAtk`
+ * qua, `roamingGuard` đỡ từ hàng nào cũng được), Liên hoàn, trước là Tháo vát (`markUsed`/`knackRun`: đánh hoặc skill 2 lần mỗi vòng), Đá tảng (`strikeAtk`
  * 70% máu, `boulderBack` phản đòn, đối thủ đánh trả cùng lúc kể cả hàng sau, không Trả đòn riêng), Trang bị (lá phép có
  * `gear: true` trong catalog, `castGear`/`gearHome`; chỉ số đọc "+N công/thủ/thủ phép/phòng ngự/máu" trên chữ lá).
  * - "si-khi" Sĩ khí (xanh lá): triệu hồi, tặng thưởng cho đồng minh dưới sân hoặc trên tay. - "trieu-goi" Triệu gọi (vàng): gọi quái khác ra sân.
  * - "hao-quang" Hào quang (xanh lá): đứng trên sân, buff thưởng cho các đồng minh. - "sao-choi" Sao chổi (đỏ): các quái có kỹ năng gây sát thương.
- * - "ho-ve" Hộ vệ (xanh dương): có thể đỡ đòn bất chấp, nhưng chỉ được đặt ở hàng trước. - "thao-vat" Liên hoàn (xanh dương, đổi tên từ Tháo vát 25/12): hành động 2 lần mỗi lượt.
+ * - "ho-ve" Hộ vệ (xanh dương): đứng hàng nào cũng đỡ được cho người chơi và đồng minh, bất chấp cấm chặn (26/12). - "thao-vat" Liên hoàn (xanh dương, đổi tên từ Tháo vát 25/12): hành động 2 lần mỗi lượt.
  * - "trang-bi" Trang bị (vàng): item trang bị cho quái, khi quái rời sân trang bị về tay; lần 2 dùng tiêu hao thêm 1 mana và không về tay nữa.
  * - "da-tang" Đá tảng (nâu): quái thủ và máu cao nhưng không có công; gây sát thương chủ động bằng 70% máu nhưng bị trả đòn cùng lúc;
  *   khi bị đánh thì phản đòn bằng sát thương mà thủ, thủ phép đã chặn cộng 25% máu hiện tại.
@@ -287,7 +287,7 @@ export const KEYWORD_INFO: Partial<Record<KeywordId, { text: string; ink: string
   "luon-lach-2": { ink: "#c084fc", text: "Khi ta tấn công, ta chỉ để bên kia chặn bằng số quái hàng trước của họ trừ 2." },
   phep: { ink: "#ee5bff", text: "Ta biến đòn đánh thường của mình thành sát thương phép." },
   "dam-xuyen": { ink: "#ff4d4d", text: "Khi đòn đánh thường của ta hạ được quái, ta đánh sát thương còn dư thẳng vào người chơi." },
-  "ho-ve": { ink: "#e6bf86", text: "Ta đỡ đòn bất chấp keyword cấm chặn của kẻ tấn công, nhưng ta chỉ đứng ở hàng trước." },
+  "ho-ve": { ink: "#e6bf86", text: "Ta đứng hàng nào cũng đỡ được đòn cho người chơi và mọi quái đồng minh, bất chấp keyword cấm chặn của kẻ tấn công." },
   "thao-vat": { ink: "#3ec6ff", text: "Ta hành động 2 lần mỗi lượt." },
   "dan-ap": { ink: "#ff4d4d", text: "Khi ta tấn công, ta vô hiệu hoá nội tại của quái bị ta đánh trong đòn đó." },
   "da-tang": { ink: "#e6bf86", text: "Ta có thủ và máu cao nhưng không có công. Ta đánh chủ động bằng 70% máu và bị trả đòn cùng lúc.\nKhi bị đánh, ta phản đòn bằng phần sát thương mà thủ và thủ phép đã chặn, cộng 25% máu hiện tại." },

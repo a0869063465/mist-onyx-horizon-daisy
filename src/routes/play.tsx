@@ -453,6 +453,7 @@ import {
   stealReady,
   stealPicks,
   PLATE_BEAST,
+  roamingGuard,
 } from "@/lib/duel";
 import { foreRun, queueFates, reachOf, type Forecast as QueueFore, type ForecastStatus, type ForeRun, type QueueFates, type Reach } from "@/lib/preview";
 import { advisedAt, advisedMark, advisedRow } from "@/lib/row-advice";
@@ -6697,7 +6698,7 @@ function PlayPage() {
     const aimed = pending?.kind === "melee" ? pending.defender : pending?.kind === "beam" || pending?.kind === "gnaw-skill" ? pending.target : null;
     return aimed && you.field.some((unit) => unit?.uid === aimed) ? aimed : null;
   })();
-  const flyFit = (mon: FieldMon | null | undefined) => Boolean(flyAim && mon && mon.cardId === PLATE_BEAST && !disarmed(mon) && mon.uid !== flyAim);
+  const flyFit = (mon: FieldMon | null | undefined) => Boolean(flyAim && mon && ((mon.cardId === PLATE_BEAST && !disarmed(mon)) || roamingGuard(mon)) && mon.uid !== flyAim);
   const standHand = Boolean(mine && you.reserve.some((_, index) => standGlow(duel, viewer, index)));
   const board = matchBoard(foe.env, you.env);
   /** Chọn mục tiêu theo video chủ game (30/10): the spell waits as an icon in the middle with its short line. */
@@ -8858,7 +8859,7 @@ function PlayPage() {
       // Chặn từng nhánh (chủ game 29/10): a front-row monster dropped onto the way of one branch of a spread stands in
       // front of it.
       const lanes = branchLanes.current;
-      if (guard && guard.row !== "back" && lanes.length && !reactEl && at) {
+      if (guard && (guard.row !== "back" || roamingGuard(guard)) && lanes.length && !reactEl && at) {
         const rect = document.querySelector(".board")?.getBoundingClientRect();
         if (rect) {
           const x = ((at.x - rect.left) / rect.width) * 100;
@@ -13396,7 +13397,7 @@ function PlayPage() {
             Boolean(swapAsk) || gatePicking;
           const youBlocked =
             !!mon && !frozen && mon.uid !== plan?.caster && !(plan ? plan.keys.has(`${viewer}-${index}`) : youHot) && (plan ? plan.you : youSpell);
-          const grabbable = !gate && !!mon && !!card && mon.cardId !== "chan-ken" && mon.stun <= 0 && !(mon.path ?? 0) && (coverDrag || (!tired(mon) && (canPlay || (canIntercept && mon.row !== "back") || flyFit(mon))));
+          const grabbable = !gate && !!mon && !!card && mon.cardId !== "chan-ken" && mon.stun <= 0 && !(mon.path ?? 0) && (coverDrag || (!tired(mon) && (canPlay || (canIntercept && (mon.row !== "back" || roamingGuard(mon))) || flyFit(mon))));
           return (
             <BoardSlot
               key={`y${index}`}

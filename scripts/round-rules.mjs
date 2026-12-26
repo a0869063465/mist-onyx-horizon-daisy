@@ -1048,7 +1048,7 @@ test("keyword Xuyên chặn: hạ quái thì sát thương thừa vào người 
   });
 });
 
-test("Hộ vệ: chặn được kẻ có Siêu tốc; chỉ triệu hồi vào hàng trước", () => {
+test("Hộ vệ: chặn được kẻ có Siêu tốc; đứng hàng nào cũng đỡ được", () => {
   const base = () => {
     let s = board({ 0: ["may-chem", { atk: 3, hp: 10 }] }, { 0: ["rong-con", { atk: 2, def: 1, mdef: 1, hp: 4 }] });
     s = D.endTurn(D.endTurn(s));
@@ -1068,9 +1068,18 @@ test("Hộ vệ: chặn được kẻ có Siêu tốc; chỉ triệu hồi vào 
   // Hiệp sĩ hộ vệ bỏ keyword Hộ vệ (chủ game 17/12): lá còn keyword này là Lính chiến đá khổng lồ.
   s = D.testGrant(s, 0, "linh-chien-da-khong-lo", false);
   const index = s.players[0].reserve.findIndex((p) => p.id === "linh-chien-da-khong-lo");
-  assert.match(D.summon(s, index, 3).live, /hàng trước/);
-  assert.ok(D.summon(s, index, 0).players[0].field[0], "hàng trước thì được");
-  // Hiệp sĩ hộ vệ không còn bị ép hàng trước.
+  assert.ok(D.summon(s, index, 3).players[0].field[3], "Hộ vệ đứng được hàng sau");
+  // Hộ vệ ở hàng sau đỡ cho người chơi và cho quái hàng trước.
+  withKeywords("rong-con", ["ho-ve"], () => {
+    let b = board({ 0: ["may-chem", { atk: 3, hp: 10 }] }, { 0: ["khong-lo-mot-mat", { hp: 9, maxHp: 9 }], 3: ["rong-con", { hp: 9, maxHp: 9 }] });
+    b = { ...D.endTurn(D.endTurn(b)), turn: 0, round: 0 };
+    const guard = uid(b, 1, 3);
+    const face = D.assignBlock(D.attackFace(b, uid(b, 0, 0)), guard);
+    assert.equal(face.hold?.blocker, guard, face.live);
+    const front = D.assignBlock(D.attackMonster(b, uid(b, 0, 0), uid(b, 1, 0)), guard);
+    assert.equal(front.hold?.blocker, guard, front.live);
+  });
+  // Hiệp sĩ hộ vệ cũng đứng được hàng sau.
   let k = board({}, {});
   k = { ...k, players: k.players.map((p) => ({ ...p, orb: 8, flask: 0, stars: 4 })) };
   k = D.testGrant(k, 0, "hiep-si-ho-ve", false);

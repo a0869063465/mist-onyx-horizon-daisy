@@ -52,11 +52,6 @@ export const ROW_SLOTS = 3;
 export function backSlot(slot: number): boolean {
   return slot >= ROW_SLOTS;
 }
-/** Hộ vệ (chủ game 10/11): quái mang keyword Hộ vệ chỉ được triệu hồi vào ô hàng trước. */
-export function guardBarred(cardId: string | undefined | null, slot: number): string | null {
-  if (!cardId || !backSlot(slot) || !keywordsOf(cardId).includes("ho-ve")) return null;
-  return "Quái Hộ vệ chỉ được đặt ở hàng trước.";
-}
 /** Mọi ô, hàng trước trước: ô trống đầu tiên từ trái sang của hàng trước, rồi tới hàng sau. */
 export const ALL_SLOTS: readonly Slot[] = [0, 1, 2, 3, 4, 5];
 
@@ -3470,7 +3465,7 @@ function settleGuardOath(before: Duel, state: Duel): Duel {
     const names: string[] = [];
     const spot = (): Slot | null => {
       const want = advisedRow(GUARD_KNIGHT) ?? "front";
-      const open = ALL_SLOTS.filter((slot) => !player.field[slot] && !guardBarred(GUARD_KNIGHT, slot) && (player.locked?.[slot] ?? 0) <= 0 && !boxShut(next, side, slot));
+      const open = ALL_SLOTS.filter((slot) => !player.field[slot] && (player.locked?.[slot] ?? 0) <= 0 && !boxShut(next, side, slot));
       return open.find((slot) => backSlot(slot) === (want === "back")) ?? open[0] ?? null;
     };
     const take = (from: "reserve" | "monsterDeck") => {
@@ -4154,8 +4149,13 @@ export function cannotAct(mon: FieldMon | null | undefined): boolean {
   return Boolean(mon && held(mon));
 }
 
+/** Hộ vệ (chủ game 26/12): đứng hàng nào cũng đỡ được cho người chơi và mọi quái đồng minh, bất chấp keyword cấm chặn. */
+export function roamingGuard(mon: FieldMon | null | undefined): boolean {
+  return Boolean(mon && monKeywords(mon).includes("ho-ve"));
+}
+
 function canIntercept(mon: FieldMon | null, committed = false): mon is FieldMon {
-  if (!mon || mon.noBlock || (mon.row === "back" && !flyer(mon) && !slimeCover(mon)) || mon.cage || (mon.path ?? 0) > 0 || hexLocked(mon) || mon.fuseRest != null) return false;
+  if (!mon || mon.noBlock || (mon.row === "back" && !flyer(mon) && !slimeCover(mon) && !roamingGuard(mon)) || mon.cage || (mon.path ?? 0) > 0 || hexLocked(mon) || mon.fuseRest != null) return false;
   if ((held(mon) || mon.stun > 0) && !(committed && mon.guarding)) return false;
   if (!committed && mon.dim) return false;
   if (!committed && wallGuard(mon) && (mon.wallCovers ?? 0) >= WALL_COVERS) return false;
@@ -6007,7 +6007,7 @@ export function sanganSummons(state: Duel, uid: string): Array<{ index: number; 
     const slots = ALL_SLOTS.filter((slot) => {
       const occupant = player.field[slot];
       return (!occupant || occupant.uid === uid) && !(player.locked?.[slot] ?? 0) &&
-        !guardBarred(card.id, slot) && !boxShut(state, side, slot);
+        !boxShut(state, side, slot);
     });
     return slots.length ? [{ index, slots }] : [];
   });
@@ -6051,8 +6051,6 @@ function summonCore(state: Duel, reserveIndex: number, slot: Slot, hide = false,
     } else if (player.summons >= 1 && !pairSummon(player, cardId) && cardId !== SPROUT && magnetCallAt(player, cardId) < 0) return note(state, "Mỗi vòng chỉ triệu hồi 1 lần.");
   }
   if (player.field[slot] && slot !== sanganSlot) return note(state, "Ô này đã có quái.");
-  const guardRow = guardBarred(cardId, slot);
-  if (guardRow) return note(state, guardRow);
   if ((player.locked?.[slot] ?? 0) > 0) return note(state, "Ô này đang ngập, chưa dùng được");
   if (boxShut(state, side, slot)) return note(state, "Ô này bị khoá tới hết vòng.");
   if (hide && cardStars(cardId, held.saved?.level ?? 1) >= 5) return note(state, "Quái 5 sao không ẩn được.");
@@ -6641,13 +6639,10 @@ function summonVowCore(state: Duel, reserveIndex: number, slot: Slot, picks: str
   const freed = unique.map((uid) => player.field.findIndex((mon) => mon?.uid === uid)).filter((index) => index >= 0);
   let land: Slot = slot;
   if (occupant && !unique.includes(occupant.uid)) {
-    const room = freed.filter((index) => !guardBarred(cardId, index));
-    if (freed.length === 0) return note(state, "Ô này đã có quái.");
-    if (room.length === 0) return note(state, guardBarred(cardId, freed[0]) ?? "Ô này đã có quái.");
+    const room = freed;
+    if (room.length === 0) return note(state, "Ô này đã có quái.");
     land = room[rollInt(room.length)] as Slot;
   }
-  const guardRow = guardBarred(cardId, land);
-  if (guardRow) return note(state, guardRow);
   if ((player.locked?.[land] ?? 0) > 0 && !player.field[land]) return note(state, "Ô này đang ngập, chưa dùng được");
   if (boxShut(state, side, land) && !player.field[land]) return note(state, "Ô này bị khoá tới hết vòng.");
   const stars = starNeed(cardStars(cardId, held.saved?.level ?? 1));
@@ -6764,8 +6759,6 @@ function fuseCore(state: Duel, reserveIndex: number, fieldUid: string, slot: Slo
   const fuseBar = fuseSummonBar(player, [fieldUid]);
   if (fuseBar) return note(state, fuseBar);
   if (player.field[slot] && player.field[slot]?.uid !== fieldUid && !(knight && player.field[slot]?.cardId && ["hiep-si-cua-vua", "hiep-si-ho-ve", "hiep-si-cua-hau"].includes(player.field[slot]?.cardId ?? ""))) return note(state, "Ô này đã có quái.");
-  const guardRow = guardBarred(result.id, slot);
-  if (guardRow) return note(state, guardRow);
   if ((player.locked?.[slot] ?? 0) > 0) return note(state, "Ô này đang ngập, chưa dùng được");
   if (boxShut(state, side, slot)) return note(state, "Ô này bị khoá tới hết vòng.");
   const knights = new Set(["hiep-si-cua-vua", "hiep-si-ho-ve", "hiep-si-cua-hau"]);
@@ -7030,8 +7023,6 @@ function fuseSetCore(state: Duel, reserveIndex: number, resultId: string, slot: 
   if (result.id === SISTERS_CARD) return fuseSisters(state, side, way.mats);
   const there = player.field[slot];
   if (there && !fieldUids.includes(there.uid)) return note(state, "Ô này đã có quái.");
-  const guardRow = guardBarred(result.id, slot);
-  if (guardRow) return note(state, guardRow);
   if ((player.locked?.[slot] ?? 0) > 0) return note(state, "Ô này đang ngập, chưa dùng được");
   if (boxShut(state, side, slot)) return note(state, "Ô này bị khoá tới hết vòng.");
   const mats = [...[...handIdx].map((i) => player.reserve[i].saved), ...player.field.filter((mon) => mon && fieldUids.includes(mon.uid))];
@@ -7173,8 +7164,6 @@ function fuseFieldCore(state: Duel, uids: string[], slot: Slot): Duel {
   } else {
     const there = player.field[slot];
     if (there && !unique.includes(there.uid)) return note(state, "Ô này đã có quái.");
-    const guardRow = guardBarred(result.id, slot);
-    if (guardRow) return note(state, guardRow);
     if ((player.locked?.[slot] ?? 0) > 0) return note(state, "Ô này đang ngập, chưa dùng được");
     if (boxShut(state, side, slot)) return note(state, "Ô này bị khoá tới hết vòng.");
     const born = fuseInherit(fuseShort(place({ ...state, seq: state.seq + 1 }, side, result.id), have, starsOf(result)), picked);
@@ -10480,12 +10469,13 @@ function assignBlockCore(state: Duel, blockerUid: string, withSkill = false, bra
   if (sureWaiting(state)) return note(state, `${spellCard((state.pending as { cardId: string }).cardId)?.name ?? "Phép này"} không chặn được.`);
   // Slime hồi sinh (Thế mạng): chặn thay cho bất kỳ mục tiêu nào, kể cả quái hàng trước, đứng hàng sau vẫn chặn được.
   const slimeAt = slimeCover(state.players[defender].field.find((mon) => mon?.uid === blockerUid));
+  const roams = roamingGuard(state.players[defender].field.find((mon) => mon?.uid === blockerUid));
   if (branch) {
     const hits = spreadHits(state);
     if (!hits || hits.length < 2) return note(state, "Chỉ chặn từng nhánh khi kỹ năng trúng nhiều mục tiêu.");
     if (!hits.includes(branch)) return note(state, "Nhánh này không trúng ai.");
     const flying = flyer(state.players[defender].field.find((mon) => mon?.uid === blockerUid) ?? null);
-    const covered = branch === `face:${defender}` || state.players[defender].field.some((mon) => mon?.uid === branch && (mon.row === "back" || flying || slimeAt));
+    const covered = branch === `face:${defender}` || state.players[defender].field.some((mon) => mon?.uid === branch && (mon.row === "back" || flying || slimeAt || roams));
     if (!covered) return note(state, "Quái chỉ chặn đòn vào người chơi hoặc vào hàng sau.");
     if (state.players[defender].field.some((mon) => mon?.uid === branch && mon.noCover)) return note(state, "Quái này không được che chắn.");
     if (hits.includes(blockerUid)) return note(state, "Quái đang bị nhắm không chặn hộ được.");
@@ -10509,14 +10499,14 @@ function assignBlockCore(state: Duel, blockerUid: string, withSkill = false, bra
     const victim = aim ? state.players[defender].field.find((mon) => mon?.uid === aim) ?? null : null;
     if (!victim) return note(state, "Quái chỉ chặn đòn đánh vào người hoặc vào hàng sau.");
     if (victim.uid === blockerUid) return note(state, "Quái đang bị nhắm không chặn hộ được.");
-    if (victim.row !== "back" && !slimeAt && !flyer(state.players[defender].field.find((mon) => mon?.uid === blockerUid) ?? null)) return note(state, "Đánh vào hàng trước thì không ai chặn hộ được.");
+    if (victim.row !== "back" && !slimeAt && !roams && !flyer(state.players[defender].field.find((mon) => mon?.uid === blockerUid) ?? null)) return note(state, "Đánh vào hàng trước thì không ai chặn hộ được.");
     if (victim.noCover) return note(state, "Quái này không được che chắn.");
   }
   const you = state.players[defender];
   const blocker = you.field.find((mon) => mon?.uid === blockerUid) ?? null;
   // Phi thú (chủ game 04/12): Tê giáp phi thú đứng hàng sau vẫn bay đỡ cho quái đồng minh (đứng yên ô cũ), không đỡ cho người chơi.
   const toFace = faceShot || pending?.kind === "face" || Boolean(branch?.startsWith("face:"));
-  if (blocker?.row === "back" && !slimeAt && (toFace || !flyer(blocker))) return note(state, "Quái hàng sau không chặn được.");
+  if (blocker?.row === "back" && !slimeAt && !roams && (toFace || !flyer(blocker))) return note(state, "Quái hàng sau không chặn được.");
   if (!blocker || blocker.dim || blocker.cardId === "chan-ken" || held(blocker) || hexLocked(blocker) || blocker.noBlock || (blocker.path ?? 0) > 0) return note(state, "Quái này không chặn được");
   const barred = keywordBarred(state, defender, blocker);
   if (barred) return note(state, barred);
@@ -14309,7 +14299,7 @@ export function answerLurk(state: Duel, pick: number | null): Duel {
   if (!card) return state;
   const bill = lurkBill(player, held);
   if (bill) return note(state, bill);
-  const rowOk = (at: number) => !player.field[at] && (player.locked?.[at] ?? 0) === 0 && !guardBarred(held.id, at) && !boxShut(state, side, at);
+  const rowOk = (at: number) => !player.field[at] && (player.locked?.[at] ?? 0) === 0 && !boxShut(state, side, at);
   const slot = rowOk(ask.slot) ? ask.slot : ([0, 1, 2, 3, 4, 5] as const).find((at) => rowOk(at));
   if (slot === undefined) return note(state, "Không còn ô trống.");
   const paid = payPlayed(player, pileGems(held) + HIDE_FEE, Boolean(held.toll));
@@ -17309,7 +17299,7 @@ export function recallPlan(owner: Player, picks: number[], wants: Array<"front" 
     const want = wants[at] ?? advisedRow(id) ?? "front";
     const rows: Array<"front" | "back"> = want === "back" ? ["back", "front"] : ["front", "back"];
     for (const row of rows) {
-      const slot = open.find((index) => !taken.has(index) && backSlot(index) === (row === "back") && !guardBarred(id, index));
+      const slot = open.find((index) => !taken.has(index) && backSlot(index) === (row === "back"));
       if (slot !== undefined) {
         slots[at] = slot;
         taken.add(slot);
@@ -21368,7 +21358,7 @@ const FOG_PICKS = 2;
 
 /** Chỉ số các lá trong bộ quái đổi được với `ally` đứng ở ô `slot`. */
 function fogDeck(player: Player, ally: FieldMon, slot: number): number[] {
-  return player.monsterDeck.flatMap((pile, index) => (Math.abs(pile.hp - ally.hp) <= FOG_GAP && !guardBarred(pile.id, slot) && !topStar(pile.id) ? [index] : []));
+  return player.monsterDeck.flatMap((pile, index) => (Math.abs(pile.hp - ally.hp) <= FOG_GAP && !topStar(pile.id) ? [index] : []));
 }
 
 /** Quái đồng minh Phủ sương mù đổi được: không phải chính Vua sương mù, là lá thật trong bộ (không token, bản sao), thuộc
@@ -21939,7 +21929,7 @@ export function valkRowSlots(state: Duel, side: Side, uid: string): Slot[] {
   if (at < 0) return [];
   const mon = player.field[at]!;
   const back = !backSlot(at);
-  return ALL_SLOTS.filter((slot) => backSlot(slot) === back && !player.field[slot] && !(player.locked?.[slot] ?? 0) && !boxShut(state, side, slot) && !guardBarred(mon.cardId, slot));
+  return ALL_SLOTS.filter((slot) => backSlot(slot) === back && !player.field[slot] && !(player.locked?.[slot] ?? 0) && !boxShut(state, side, slot));
 }
 
 /** Hoán vị từ trường của Valkyrion dùng được: bên đến lượt, ngoài chuỗi, chưa dùng trong lượt chung này, đủ 1 mana trên cầu. */
@@ -22041,7 +22031,7 @@ function castValk(state: Duel, side: Side, mon: FieldMon, targetUid: string | nu
 /** Ô trống quái `cardId` xuống được trên sân `side`; `row` ưu tiên hàng đó, đầy thì sang hàng kia. */
 function magnetSlot(state: Duel, side: Side, cardId: string, row?: "front" | "back" | null): Slot | null {
   const player = state.players[side];
-  const open = ALL_SLOTS.filter((slot) => !player.field[slot] && !(player.locked?.[slot] ?? 0) && !boxShut(state, side, slot) && !guardBarred(cardId, slot));
+  const open = ALL_SLOTS.filter((slot) => !player.field[slot] && !(player.locked?.[slot] ?? 0) && !boxShut(state, side, slot));
   const want = row === "back" ? open.filter(backSlot) : row === "front" ? open.filter((slot) => !backSlot(slot)) : [];
   return want[0] ?? open[0] ?? null;
 }
@@ -23422,7 +23412,7 @@ export function reviveSlots(state: Duel, side: Side, cardId: string | null, fron
   return ALL_SLOTS.filter((slot) => {
     if (player.field[slot] || (player.locked?.[slot] ?? 0) > 0 || boxShut(state, side, slot)) return false;
     if (front && backSlot(slot)) return false;
-    return !guardBarred(cardId, slot);
+    return true;
   });
 }
 

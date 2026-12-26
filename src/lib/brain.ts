@@ -8,6 +8,7 @@ import {
   setFastOff,
   releaseFast,
   assignBlock,
+  roamingGuard,
   assignCover,
   attackFace,
   attackMonster,
@@ -1159,9 +1160,10 @@ function answerMoves(state: Duel): Move[] {
   if (state.turn === FOE && state.hold && !state.hold.covers?.length) {
     const hits = spreadHits(state);
     if (hits && hits.length >= 2) {
-      const branches = hits.filter((hit) => hit === `face:${ME}` || own.some((mon) => mon.uid === hit && mon.row === "back"));
       for (const mon of own) {
-        if (mon.row === "back" || hits.includes(mon.uid)) continue;
+        const roams = roamingGuard(mon);
+        if ((mon.row === "back" && !roams) || hits.includes(mon.uid)) continue;
+        const branches = hits.filter((hit) => hit === `face:${ME}` || own.some((ally) => ally.uid === hit && (ally.row === "back" || roams)));
         for (const branch of branches) tryMove(list, state, ["cover", mon.uid, branch]);
       }
     }
