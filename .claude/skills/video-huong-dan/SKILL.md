@@ -30,6 +30,7 @@ description: Quy trình cố định dựng video hướng dẫn chơi (cảnh q
 9. **Gửi bản nén 720p.** Sửa nhỏ (chữ, lá, thời gian) thì tự sửa bằng Sonnet, chỉ render lại đoạn đổi, không gọi tác nhân.
 
 ## Chủ game đã chốt
+- **Giọng lời đọc theo phần 1** (26/12; lời phần 1 nằm ở phụ đề `ma/comp.js`): ĐỌC LẠI trước khi viết hay sửa. Câu ngắn như nói chuyện, mỗi câu một ý, gọi người xem là "bạn", nối bằng nguyên nhân - kết quả. Không tả bay bổng ("xé gió", "cắm thẳng"), không kiểu định nghĩa trẻ con ("Bạn tính sát thương thế này"). Chủ game đã viết câu nào thì giữ câu đó.
 - **Video mới: HỎI THẬT KỸ rồi mới làm**, để khỏi sửa tới lui (25/12).
 - Thay giọng thì thay đúng câu/cụm chủ game chỉ, không lấy luôn phần phía sau (25/12: bản 3 lấy cả cụm nên phần sau bị lỗi, chủ game chọn bản 2).
 - **Phần nào chủ game không đề cập thì KHÔNG tự ý sửa.** Thấy nên sửa thì đề xuất, chủ game duyệt rồi mới sửa (25/12).
