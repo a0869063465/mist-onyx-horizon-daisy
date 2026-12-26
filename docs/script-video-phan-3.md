@@ -10,7 +10,7 @@ Bạn hiến tế để tăng sức mạnh cho quái khi nó ra sân. Nhưng cũ
 
 Bạn cho quái ẩn mình để tạo đột biến trong chiến thuật. Cái giá là thêm 1 mana cho mỗi lần úp. Bù lại, những lá hợp với ẩn mình sẽ phát huy tối đa tính bất ngờ.
 
-Còn dung hợp nữa. Khi bạn chớm đạt, chỉ thiếu 1 sao nữa và có đủ nguyên liệu, là bạn có thể tiến hành dung hợp. Khi chưa đủ sao, quái dung hợp bị khoá hành động 2 lượt và có một lá chắn che chở khi đứng yên. Khi bạn đạt đủ sao thì quái lập tức có thể hành động và khiên tiêu biến.
+Còn dung hợp nữa. Khi bạn chớm đạt, chỉ thiếu 1 sao nữa và có đủ nguyên liệu, là bạn có thể tiến hành dung hợp. Khi chưa đủ sao, quái dung hợp bị khoá hành động trong 2 lượt và có một lá chắn che chở khi đứng yên. Khi bạn đạt đủ sao hoặc đứng yên đủ số lượt, thì quái lập tức có thể hành động và khiên sẽ tiêu biến.
 
 ## Đoạn kết
 Và đó là cách triệu hồi quái. Tiếp theo chúng ta sẽ tìm hiểu các thao tác và hiệu ứng trong chiến đấu.
