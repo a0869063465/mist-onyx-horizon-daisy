@@ -137,6 +137,8 @@ export const pushDuel = createServerFn({ method: "POST" })
     } catch {
       return { ok: false as const, error: "Ván không đọc được." };
     }
+    // Thiếu `winner` hoặc số lạ từng bị hiểu là "đầu hàng": đi được cả khi chưa tới lượt, hoặc làm ván xong mà không ai thắng.
+    if (!duel || (duel.winner !== null && duel.winner !== 0 && duel.winner !== 1)) return { ok: false as const, error: "Ván không đọc được." };
     const sql = await db();
     const rows = await sql<Pick<RoomRow, "duel" | "rev">>`select duel, rev from clash_rooms where code = ${data.code}`;
     const room = rows[0];
