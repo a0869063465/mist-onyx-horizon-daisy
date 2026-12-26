@@ -26528,7 +26528,9 @@ function aiLinkPick(picks: string[]): string | null {
 export function answerLink(state: Duel, cardId: string | null): Duel {
   const ask = state.linkAsk;
   if (!ask) return state;
-  let next: Duel = { ...state, linkAsk: null };
+  // Không nhường lượt (chủ game 17/12): xoá món nợ nhường lượt mà `yieldTurn` ghi lúc bảng còn mở, kẻo câu hỏi của việc sau (Cứu bồ,
+  // Biến hoá…) trả hộ và mất lượt oan.
+  let next: Duel = { ...state, linkAsk: null, ...(state.step === "main" ? { owedYield: false } : {}) };
   const player = next.players[ask.side];
   const live = ask.picks.filter((id) => player.monsterDeck.some((pile) => pile.id === id) || player.spellDeck.includes(id));
   if (!live.length) return note(next, "Liên kết sức mạnh: lá đó không còn trong bộ bài.", "info");

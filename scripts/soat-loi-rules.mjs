@@ -139,6 +139,15 @@ test("Bấm một việc bị luật từ chối không làm mất lá Vó ngự
   assert.ok(n.players[0].hoofNext, "vẫn được dùng ngay sau đó");
 });
 
+test("Liên kết sức mạnh không nhường lượt, cũng không để nợ: Cứu bồ của việc sau không làm mất lượt oan", () => {
+  const s = board([mon("g", "vua-huyen-thu-gazelle")], [mon("r", "robot-mini")], [{ hand: ["lien-ket-suc-manh"], tolls: [false], monsterDeck: [{ id: "berfomet", hp: 3, maxHp: 3 }, { id: "sangan", hp: 2, maxHp: 2 }] }, {}]);
+  const n = D.answerLink(D.castSpell(s, 0, "g"), "berfomet");
+  assert.ok(n.players[0].reserve.some((card) => card.id === "berfomet"), n.live);
+  assert.equal(n.turn, 0, "không nhường lượt");
+  const later = D.answerRescue({ ...n, rescueAsk: [{ side: 0, uid: "x", picks: ["sangan"] }] }, "sangan");
+  assert.equal(later.turn, 0, "vẫn còn lượt");
+});
+
 /* Bài mới thêm ở trên dòng này. */
 console.log(failed ? `HỎNG ${failed} bài` : "ĐẠT hết");
 await server.close();
