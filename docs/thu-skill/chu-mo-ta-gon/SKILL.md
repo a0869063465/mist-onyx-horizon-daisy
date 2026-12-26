@@ -34,6 +34,9 @@ Thiếu chữ thì đề xuất luôn, không hỏi "tự viết hay để trố
 - Tóm tắt không nhắc mana, máu phải trả, mạnh yếu. Chữ lá phép không có dòng tốc độ + mana ("Phép chậm 1 mana").
 - Mức 3: phần trong ngoặc và chú thích chi tiết xuống `notes` ("Lưu ý:"), viết thành câu đủ.
 
+- Không tự thêm "Lưu ý:" hay ý ngoài chữ lá. Code làm khác hoặc rõ hơn chữ lá thì ghi riêng cho chủ game duyệt.
+- Mức 1 là bản ngắn nhất, không chép lại mức 2. Mức 2: ý thuộc trường hợp nào viết ngay trong dòng đó, nêu rõ đối tượng; lá cho chọn thì mở bằng "Chọn 1 trong 3:".
+
 ## 4. Màu
 ### Bảng màu (nhãn `{tên|chữ}`)
 | Nhãn | Màu | Dùng cho |
@@ -54,6 +57,13 @@ Thiếu chữ thì đề xuất luôn, không hỏi "tự viết hay để trố
 | `env` | nâu đậm `#b07a45` | môi trường |
 | `mute` | tím nhạt `#d9a6ff` | khống chế, không (thể/được) tấn công, ngăn, vô hiệu |
 | `tru` / `mana` / `evo` / `clean` / `hide` | xám sáng / xanh ngọc / hồng `#ff7ad9` / `#86a2ff` / xám | sát thương chuẩn / mana / tiến hoá / giải trừ / quái ẩn |
+
+### Lỗi hay gặp (đọc trước khi gắn nhãn)
+- Cụm có "đồng minh" luôn `ally`, kể cả khi đang bị địch nhắm: `{ally|1 quái thú đồng minh khác} {foe|bị đối thủ nhắm đến}`.
+- "bị nhắm" mà chữ không nói đối thủ thì `act`. Không gộp "ta" vào nhãn điều kiện.
+- Nhãn chỉ số không nuốt động từ: `{act|tiêu hao} {mana|1 mana}`.
+- Tường thành luôn `place`, môi trường luôn `env`, dù của phe nào.
+- "về tay", "về bộ" là `place`, tô trọn cụm.
 
 ### Năm luật khi tô
 1. **Trọn cụm:** số + danh từ + phe + bổ nghĩa một màu ("1 quái thú đồng minh khác", "gây 6 sát thương", "bị tiêu diệt"). "vĩnh viễn" theo màu cụm nó bổ nghĩa.
