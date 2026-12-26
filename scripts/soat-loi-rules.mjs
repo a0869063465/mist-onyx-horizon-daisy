@@ -360,6 +360,21 @@ test("Tủ ma thuật tử thần đổi mũ trống sang sân địch: mũ khô
   assert.ok(!n.players[0].field.some((unit) => unit?.uid === "m"), "hết vòng thì về");
 });
 
+test("Thân rồng bầu trời Osiris nhận Bất khả xâm phạm (Linh hồn bất diệt): công và máu vẫn đúng theo số lá trên tay, không dư ra", () => {
+  let s = board([mon("k", "berfomet")], [mon("o", D.OSIRIS)], [{}, { hand: ["linh-hon-bat-diet", "hoi-sinh-quai-thu", "hoan-doi"], tolls: [false, false, false] }]);
+  const x = (duel) => 2 * (duel.players[1].hand.length + duel.players[1].reserve.length + 1);
+  const osi = (duel) => duel.players[1].field.find((unit) => unit?.uid === "o");
+  s = D.attackMonster(s, "k", "o");
+  const more = osi(s).atk - x(s);
+  assert.equal(s.hold?.priority, 1, s.live);
+  s = D.castSpell(s, 0, "o", false, "o");
+  assert.ok(osi(s).holy, s.live);
+  s = settle(s);
+  assert.equal(osi(s).atk - x(s), more, s.log.at(-1));
+  assert.equal(osi(s).maxHp - x(s), more);
+  assert.ok(!osi(s).holy);
+});
+
 /* Bài mới thêm ở trên dòng này. */
 console.log(failed ? `HỎNG ${failed} bài` : "ĐẠT hết");
 await server.close();

@@ -18521,7 +18521,13 @@ function settleOsiris(state: Duel): Duel {
       const delta = x - prev;
       const maxHp = Math.max(1, (mon.maxHp || mon.hp) + delta);
       const hp = delta > 0 ? mon.hp + delta : Math.min(mon.hp, maxHp);
-      return { ...mon, atk: mon.atk + delta, maxHp, hp, osiX: x };
+      const grown: FieldMon = { ...mon, atk: mon.atk + delta, maxHp, hp, osiX: x };
+      const snap = mon.holy?.snap;
+      if (!snap) return grown;
+      // Bất khả xâm phạm trả quái về bản ghi lúc nhận: bản ghi cũng phải theo X mới, không thì phần lệch dính lại vĩnh viễn.
+      const snapMax = Math.max(1, (snap.maxHp ?? maxHp) + delta);
+      const snapHp = delta > 0 ? (snap.hp ?? hp) + delta : Math.min(snap.hp ?? hp, snapMax);
+      return { ...grown, holy: { ...mon.holy!, snap: { ...snap, atk: (snap.atk ?? mon.atk) + delta, maxHp: snapMax, hp: snapHp } } };
     }) as Player["field"];
     if (changed) next = patch(next, at, { ...player, field });
   }
