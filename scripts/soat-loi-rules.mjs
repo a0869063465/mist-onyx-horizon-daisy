@@ -168,6 +168,33 @@ test("Điều động đổi chỗ xong: Hiệp sĩ hộ vệ đủ 4 sao nâng 
   assert.equal(n.players[0].field.find((unit) => unit?.uid === "h")?.level, 2, n.live);
 });
 
+test("Nợ nhường lượt (câu hỏi còn mở) hết khi chuyển lượt, khi mở Trả đòn, khi giữ quyền vì Vó ngựa; không ai mất lượt oan", () => {
+  // Robot mini ra sân (nợ nhường vì Cứu bồ đang hỏi), chủ nó đánh luôn, trả lời trong hàng chờ, bên kia bỏ Trả đòn.
+  const pile = { monsterDeck: [{ id: "sangan", hp: 2, maxHp: 2 }] };
+  const owing = { rescueAsk: [{ side: 0, uid: "r", picks: ["sangan"] }], owedYield: true };
+  let s = { ...board([mon("r", "robot-mini")], [mon("b", "linh-chien-da-khong-lo")], [pile, {}]), ...owing };
+  s = D.answerRescue(D.attackMonster(s, "r", "b"), "sangan");
+  s = settle(s);
+  assert.ok(s.counterAsk, s.log.at(-1));
+  s = D.skipCounter(s);
+  assert.equal(s.turn, 1);
+  assert.ok(!s.owedYield, "bỏ Trả đòn xong không còn nợ");
+  const later = D.answerRescue({ ...s, rescueAsk: [{ side: 1, uid: "x", picks: [] }] }, null);
+  assert.equal(later.turn, 1, "bên kia vẫn còn lượt");
+  // Chuyển lượt khi câu hỏi còn mở.
+  const passed = D.endTurn({ ...board([mon("r", "robot-mini")], [], [pile, {}]), ...owing });
+  assert.equal(passed.turn, 1, passed.live);
+  assert.ok(!passed.owedYield, "chuyển lượt xong không còn nợ");
+});
+
+test("Skill phép tự do nổ xong mà việc trước còn nợ nhường lượt (câu hỏi đã trả lời trong hàng chờ): nhường ngay", () => {
+  const s = { ...board([mon("v", D.VALK, { valk: { atk: 9, guard: 9 } })], [mon("b", "linh-chien-da-khong-lo")]), owedYield: true };
+  const n = D.declareSkill(s, "v", "b", 1);
+  assert.equal(n.step, "respond", n.live);
+  const done = settle(n);
+  assert.ok(!done.owedYield && done.turn === 1, done.live);
+});
+
 /* Bài mới thêm ở trên dòng này. */
 console.log(failed ? `HỎNG ${failed} bài` : "ĐẠT hết");
 await server.close();

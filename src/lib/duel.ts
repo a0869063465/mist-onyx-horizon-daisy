@@ -5777,9 +5777,9 @@ function yieldTurn(state: Duel): Duel {
   if (!settled(state)) return birdWaits(state) ? { ...state, owedYield: true } : state;
   // Vó ngựa huỷ diệt vừa hạ địch (chủ game 08/12): chủ Gaia giữ quyền để dùng ngay lá Vó ngựa phản ứng; việc kế tiếp không
   // dùng lá thì lá bị xé (`settleHoof`) và việc đó tự nhường như thường.
-  if (state.players[state.turn].hoofNext) return { ...state, skipped: [false, false] };
+  if (state.players[state.turn].hoofNext) return { ...state, skipped: [false, false], owedYield: false };
   // Ma pháp nhân đôi (chủ game 14/12): lần thi triển thứ hai đang mở thì chủ nó giữ quyền để dùng ngay.
-  if (state.players[state.turn].twinNext) return { ...state, skipped: [false, false] };
+  if (state.players[state.turn].twinNext) return { ...state, skipped: [false, false], owedYield: false };
   const foe = (1 - state.turn) as Side;
   const players = [...state.players] as [Player, Player];
   players[foe] = { ...players[foe], acted: false };
@@ -9358,7 +9358,7 @@ function afterBlow(before: Duel, resolved: Duel, victimUid: string | null, attac
   if (boulder(victim) || boulder(attacker)) return resolved;
   if (!strikesBack(resolved, vicSide, victim)) return resolved;
   if (!counterAffordable(resolved, vicSide)) return note(resolved, `${cardOf(victim).name} không đủ ${COUNTER_FEE} gem để Trả đòn.`, "info");
-  const asked = note({ ...resolved, counterAsk: { uid: victim.uid, from: attackerUid }, turn: vicSide }, `${cardOf(victim).name} được Trả đòn.`, "info");
+  const asked = note({ ...resolved, counterAsk: { uid: victim.uid, from: attackerUid }, turn: vicSide, owedYield: false }, `${cardOf(victim).name} được Trả đòn.`, "info");
   return aiCounter(asked, vicSide);
 }
 
@@ -9406,7 +9406,7 @@ function nextCounter(state: Duel): Duel {
       continue;
     }
     const asked = note(
-      { ...state, counterAsk: { uid, from: queue.from }, counterQueue: { from: queue.from, uids: queue.uids.slice(index + 1) }, turn: side },
+      { ...state, counterAsk: { uid, from: queue.from }, counterQueue: { from: queue.from, uids: queue.uids.slice(index + 1) }, turn: side, owedYield: false },
       `${cardOf(victim).name} được Trả đòn.`,
       "info",
     );
@@ -9853,7 +9853,7 @@ function eggStrike(state: Duel, allyUid: string, foeUid: string): Duel {
   const attacker = foeSide === null ? null : open.players[foeSide].field.find((mon) => mon?.uid === foeUid) ?? null;
   const stopped = note(open, "Quả trứng thiên sứ chặn đòn tấn công.", "spell");
   if (side === null || !ally || !attacker || attacker.hp <= 0 || !eggCanStrike(ally) || boulder(ally) || boulder(attacker) || !strikesBack(stopped, side, ally)) return releaseLegend(stopped);
-  const asked = note({ ...stopped, counterAsk: { uid: ally.uid, from: attacker.uid, free: true }, turn: side }, `${cardOf(ally).name} được Trả đòn.`, "info");
+  const asked = note({ ...stopped, counterAsk: { uid: ally.uid, from: attacker.uid, free: true }, turn: side, owedYield: false }, `${cardOf(ally).name} được Trả đòn.`, "info");
   return releaseLegend(aiCounter(asked, side));
 }
 
@@ -9965,14 +9965,15 @@ function yieldResolved(before: Duel, after: Duel): Duel {
   const pending = before.pending;
   if (!pending) return after;
   if (pending.kind === "melee" || pending.kind === "face" || pending.kind === "gnaw") return yieldTurn(after);
-  if (pending.kind === "spell") return pending.owner === before.turn && !pending.corrode ? yieldTurn(after) : after;
+  // Đòn này không tự nhường, nhưng việc trước đó còn nợ nhường lượt (câu hỏi của nó được trả lời trong hàng chờ) thì giờ trả nợ.
+  if (pending.kind === "spell") return pending.owner === before.turn && !pending.corrode ? yieldTurn(after) : payYield(after);
   if (pending.kind === "beam" || pending.kind === "gnaw-skill") {
     const owner = ownerSide(before, pending.caster);
     const mon = owner === null ? null : before.players[owner].field.find((unit) => unit?.uid === pending.caster) ?? null;
-    if (owner !== before.turn || (mon && skillIsFree(mon.cardId, pending.index))) return after;
+    if (owner !== before.turn || (mon && skillIsFree(mon.cardId, pending.index))) return payYield(after);
     return yieldTurn(after);
   }
-  return after;
+  return payYield(after);
 }
 
 function passResponseCore(state: Duel): Duel {
@@ -18462,6 +18463,8 @@ function passTurn(state: Duel): Duel {
   if (due !== state) return due;
   const skipped: [boolean, boolean] = [Boolean(state.skipped?.[0]), Boolean(state.skipped?.[1])];
   skipped[state.turn] = true;
+  // Chuyển lượt là đã nhường: món nợ nhường lượt của việc trước (câu hỏi còn mở) hết, không để người sau trả thay.
+  if (state.owedYield) state = { ...state, owedYield: false };
   if (skipped[0] && skipped[1]) return finishRound({ ...state, skipped });
   const foe = (1 - state.turn) as Side;
   const passed = pactAsk(patch({ ...note(state, `${sideName(state.turn)} bỏ lượt.`, "info"), turn: foe, seq: state.seq + 1, skipped }, foe, { ...state.players[foe], acted: false }));
@@ -24239,7 +24242,7 @@ function charmCounter(state: Duel, victimUid: string, attackerUid: string): Duel
   const attacker = state.players[atkSide].field.find((mon) => mon?.uid === attackerUid) ?? null;
   const victim = state.players[vicSide].field.find((mon) => mon?.uid === victimUid) ?? null;
   if (!frontCounter(victim, attacker) || boulder(victim) || boulder(attacker) || !strikesBack(state, vicSide, victim)) return state;
-  const asked = note({ ...state, counterAsk: { uid: victim.uid, from: attackerUid, free: true, gratis: true }, turn: vicSide }, `${cardOf(victim).name} được Trả đòn.`, "info");
+  const asked = note({ ...state, counterAsk: { uid: victim.uid, from: attackerUid, free: true, gratis: true }, turn: vicSide, owedYield: false }, `${cardOf(victim).name} được Trả đòn.`, "info");
   return aiCounter(asked, vicSide);
 }
 
