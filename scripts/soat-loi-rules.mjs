@@ -82,6 +82,17 @@ test("Rình rập chạy sau khi bấm OK hạ Robot mini: Long thần hoàn m�
   assert.equal(dragon.dockBuff, undefined);
 });
 
+test("Từ trường Hút nam châm từ mộ: Valkyrion được cộng công ngay trong việc đó", () => {
+  let s = board([mon("v", "chien-binh-nam-cham-valkyrion")], [], [{ spent: ["chien-binh-nam-cham-alpha"], magnet: { shown: true } }, {}]);
+  s = D.attackFace(s, "-"); // một việc bị từ chối để Valkyrion ghi vị trí nam châm lúc đầu
+  assert.ok(D.magnetFieldReady(s, 0), "Từ trường dùng được");
+  const n = D.useMagnetField(s, 0, 0);
+  const later = D.attackFace(n, "-");
+  const of = (d) => d.players[0].field[0].valk?.atk ?? 0;
+  assert.ok(of(later) > of(s), "có cộng");
+  assert.equal(of(n), of(later), "cộng ngay, không đợi việc kế");
+});
+
 /* Bài mới thêm ở trên dòng này. */
 console.log(failed ? `HỎNG ${failed} bài` : "ĐẠT hết");
 await server.close();

@@ -22334,7 +22334,7 @@ export function useMagnetField(state: Duel, side: Side, graveIndex: number | nul
   const spent = (paid.spent ?? []).filter((_, index) => index !== at);
   const next = { ...paid, spent, reserve: [...paid.reserve, jolt(asPile(id), state)], magnet: { ...(paid.magnet ?? {}), clock: state.clock ?? 1 } };
   const done = pingStars(patch({ ...state, seq: state.seq + 1 }, side, next), side, before, next.stars);
-  return note(done, `${MAGNET_FIELD_NAME}: Hút ${monsterCard(id)?.name ?? ""} từ mộ lên tay.`, "spell");
+  return tidied(state, note(done, `${MAGNET_FIELD_NAME}: Hút ${monsterCard(id)?.name ?? ""} từ mộ lên tay.`, "spell"));
 }
 
 /** Thần gió (chủ game 08/12). */
