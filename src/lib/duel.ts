@@ -3268,9 +3268,11 @@ function tidyHats(player: Player, prev?: Player): Player {
       field[slot] = { ...makeHat(0, 0, 0), uid: `${mon.uid}-mu` };
     });
   }
+  // Mũ bị Tủ ma thuật tử thần đổi sang sân địch vẫn thuộc nhóm mũ của chủ nó: không xét theo sân đang đứng, về nhà mới tính.
+  const guest = (mon: FieldMon | null) => mon?.cardId === "mu" && mon.abroad !== undefined;
   const stillCapped = field.some((mon) => mon?.capped && mon.hp > 0);
-  if (!stillCapped && (player.hats || field.some((mon) => mon?.cardId === "mu"))) {
-    return { ...player, field: field.map((mon) => (mon?.cardId === "mu" ? null : mon)) as Player["field"], hats: player.hats ? false : player.hats };
+  if (!stillCapped && (player.hats || field.some((mon) => mon?.cardId === "mu" && !guest(mon)))) {
+    return { ...player, field: field.map((mon) => (mon?.cardId === "mu" && !guest(mon) ? null : mon)) as Player["field"], hats: player.hats ? false : player.hats };
   }
   return { ...player, field, hats: stillCapped ? true : player.hats };
 }

@@ -346,6 +346,20 @@ test("Long thần hoàn ra đòn dạng Phượng hoàng: +4 công và xuyên ch
   assert.ok(!s.players[0].field[0].godWave && !s.players[0].field[0].blessAtk, s.log.at(-1));
 });
 
+test("Tủ ma thuật tử thần đổi mũ trống sang sân địch: mũ không tự biến mất khi sân địch có thay đổi khác", () => {
+  const hat = (uid, more) => ({ ...mon(uid, "rong-con"), cardId: "mu", atk: 0, def: 0, mdef: 0, hp: 1, maxHp: 1, dim: true, ...more });
+  const foe = [hat("m", { abroad: 1 }), mon("e", "berfomet")];
+  const own = [mon("c", "ac-quy-gilfer", { capped: true }), hat("h"), mon("g", "rong-con", { abroad: 0 })];
+  let s = board(foe, own, [{}, { hats: true }]);
+  s = { ...s, box: { pair: [{ uid: "m", side: 1, slot: 2 }, { uid: "g", side: 0, slot: 0 }], shut: null, seq: 1 } };
+  s = D.attackFace(s, "e");
+  assert.ok(s.players[0].field.some((unit) => unit?.uid === "m"), s.log.join(" / "));
+  assert.ok(s.players[1].field.some((unit) => unit?.uid === "g"), "cặp vẫn đổi chỗ");
+  // Hết quái trong mũ thì mũ ở nhà tan, mũ ở sân địch về nhà rồi mới tan.
+  const n = D.endTurn(D.endTurn(settle(s)));
+  assert.ok(!n.players[0].field.some((unit) => unit?.uid === "m"), "hết vòng thì về");
+});
+
 /* Bài mới thêm ở trên dòng này. */
 console.log(failed ? `HỎNG ${failed} bài` : "ĐẠT hết");
 await server.close();
