@@ -15132,6 +15132,10 @@ img, video, canvas, svg { -webkit-user-drag: none; user-drag: none; }
 .hp-stats .is-mdef b { color: #c77dff; }
 .hp-stats .is-hp b { color: #46e874; }
 .hp-desc { max-height: var(--hp-cut, calc(40 * var(--cqw))); overflow-y: auto; font-size: calc(3.35 * var(--cqw)); line-height: 1.32; border-top: 1px solid rgba(255, 255, 255, 0.12); padding-top: calc(1.2 * var(--cqw)); }
+/* Lá vừa rút hiện to ở giữa (47%): bảng mô tả dừng trước mép trên của lá, chữ dài thì cuộn (trước đây lá đè lên chữ). */
+.stage-back.is-draw .hand-peek { display: flex; flex-direction: column; max-height: calc(38% - 28.2 * var(--cqw)); }
+.stage-back.is-draw .hp-desc { flex: 0 1 auto; min-height: 0; }
+.stage-back.is-draw .hp-head, .stage-back.is-draw .hp-line, .stage-back.is-draw .hp-icons { flex: none; }
 .hp-desc .msheet-desc-title { display: flex; align-items: center; gap: calc(1.4 * var(--cqw)); font-size: calc(3.7 * var(--cqw)); margin: 0 0 calc(0.6 * var(--cqw)); }
 .hp-desc p { margin: 0; font-size: inherit; }
 .hp-icons { display: flex; flex-wrap: wrap; gap: calc(1.4 * var(--cqw)); zoom: 0.56; padding-top: calc(0.6 * var(--cqw)); }
