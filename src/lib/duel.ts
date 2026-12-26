@@ -1799,6 +1799,8 @@ function settleTail(before: Duel, event: TraceEvent, poised: Duel, dodgedNow: Se
   after = settleValk(before, after);
   // Các bước trên (Điện lưu lúc chặn của Alpha…) có thể vừa hạ kẻ ra đòn: dọn Trả đòn đang hỏi hoặc đang chờ OK lần nữa (luật G7).
   after = settleCounter(settleOsiris(settleThunder(before, after, event)));
+  // Long thần hoàn chết trong các bước trên (Cuồng nộ của Berfomet…): Robot mini lắp vào nó về tay ngay trong việc này.
+  after = settleDock(after);
   after = settleGemNag(after);
   after = nestFall(settleFuseWake(after));
   // Câu hỏi mọc Chân kén chỉ còn khi Kén ngài còn đứng ở sân của người đang giữ lượt.

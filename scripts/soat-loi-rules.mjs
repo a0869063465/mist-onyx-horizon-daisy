@@ -93,6 +93,15 @@ test("Từ trường Hút nam châm từ mộ: Valkyrion được cộng công n
   assert.equal(of(n), of(later), "cộng ngay, không đợi việc kế");
 });
 
+test("Cuồng nộ của Berfomet hạ Long thần hoàn: Robot mini lắp vào nó về tay ngay", () => {
+  const s = board([mon("d", "long-than-hoan", { atk: 20, hp: 1, dockBuff: 1 }), mon("r", "robot-mini", { dock: "d" })], [mon("b", "berfomet", { hp: 1 })]);
+  let n = D.attackMonster(s, "d", "b");
+  for (let i = 0; i < 8 && n.step === "respond" && n.hold; i += 1) n = D.passResponse(n);
+  assert.ok(!n.players[0].field.some((unit) => unit?.uid === "d"), `Long thần hoàn phải chết: ${n.log.slice(-3).join(" / ")}`);
+  assert.ok(!n.players[0].field.some((unit) => unit?.uid === "r"), "Robot mini rời sân");
+  assert.equal(n.players[0].reserve.filter((card) => card.id === "robot-mini").length, 1);
+});
+
 /* Bài mới thêm ở trên dòng này. */
 console.log(failed ? `HỎNG ${failed} bài` : "ĐẠT hết");
 await server.close();
