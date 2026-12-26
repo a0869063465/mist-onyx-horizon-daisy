@@ -294,6 +294,15 @@ test("Valkyrion nhảy ra khỏi mũ sang hàng khác: Điện lưu đếm ngay"
   assert.deepEqual(strong(n), strong(D.attackFace(n, "-")));
 });
 
+test("Alpha chặn Lính chiến đá khổng lồ: Điện lưu trúng nó thì thủ giảm ngay trong đòn đó", () => {
+  let s = { ...board([mon("a", "chien-binh-nam-cham-alpha", { flux: ["x"] })], [mon("k", "linh-chien-da-khong-lo")], [{ orb: 0 }, {}]), turn: 1, round: 1 };
+  s = settle(D.assignBlock(D.attackFace(s, "k"), "a", false));
+  assert.equal(s.step, "main", s.live);
+  const stone = (duel) => duel.players[1].field[0];
+  assert.ok(!stone(s).stoneHit, s.log.at(-1));
+  assert.equal(stone(s).def, stone(D.attackFace(s, "-")).def);
+});
+
 /* Bài mới thêm ở trên dòng này. */
 console.log(failed ? `HỎNG ${failed} bài` : "ĐẠT hết");
 await server.close();

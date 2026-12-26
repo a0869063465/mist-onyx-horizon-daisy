@@ -1806,6 +1806,8 @@ function settleTail(before: Duel, event: TraceEvent, poised: Duel, dodgedNow: Se
   after = gateReturn(before, after);
   after = settleMagnet(before, after);
   after = settleValk(before, after);
+  // Điện lưu, phản phòng ngự vừa trúng Lính chiến đá khổng lồ: giảm thủ ngay trong việc này.
+  after = wearStones(after);
   // Các bước trên (Điện lưu lúc chặn của Alpha…) có thể vừa hạ kẻ ra đòn: dọn Trả đòn đang hỏi hoặc đang chờ OK lần nữa (luật G7).
   after = settleCounter(settleOsiris(settleThunder(before, after, event)));
   after = settleGemNag(after);
