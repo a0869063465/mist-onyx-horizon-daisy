@@ -7424,7 +7424,7 @@ export function offerVow(state: Duel, uid: string): Duel {
   const staged = pingStars(patch(state, side, pulled.player), side, before, paid.stars);
   const torn = hooves ? tearHooves(staged, side, "all") : staged;
   const rip = hooves ? ` Xé ${hooves} lá ${HOOF_NAME} trên tay.` : "";
-  return note(torn, `${cardOf(mon).name} hiến tế. Mất hết công và phòng ngự. Không hành động trong ${turns} lượt.${back}${rip}`);
+  return tidied(state, note(torn, `${cardOf(mon).name} hiến tế. Mất hết công và phòng ngự. Không hành động trong ${turns} lượt.${back}${rip}`));
 }
 
 /** Hiến tế của Gaia: tốn 0 mana (chủ game 08/12, chữ lá ghi "(0 mana)"). */

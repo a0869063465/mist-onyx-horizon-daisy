@@ -277,6 +277,13 @@ test("Hắc thuật sư tập sự: việc khác làm lúc bảng chọn còn m�
   assert.equal(D.answerNightTutor({ ...s, owedYield: true }, "mu-ma-phap").turn, 1, "có nợ thì trả");
 });
 
+test("Hiến tế của Gaia đưa quái gốc về tay: linh hồn bị đánh cắp của nó mất ngay", () => {
+  const s = board([mon("g", D.GAIA), mon("b", "rong-con", { reft: "w" })], [mon("w", "rong-con", { wraith: { of: "b" }, hollow: true, hp: 1, maxHp: 1 })]);
+  const n = D.offerVow(s, "g");
+  assert.ok(!n.players[0].field.some((unit) => unit?.uid === "b"), n.live);
+  assert.ok(!n.players[1].field.some((unit) => unit?.uid === "w"), n.log.at(-1));
+});
+
 /* Bài mới thêm ở trên dòng này. */
 console.log(failed ? `HỎNG ${failed} bài` : "ĐẠT hết");
 await server.close();
