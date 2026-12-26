@@ -14751,6 +14751,7 @@ export function uncapHat(state: Duel, side: Side, uid: string, row: "front" | "b
     out = lurkFlip(act ? withFlash(out, act(out, side, mon.uid)) : out, side, mon.uid, "wake");
   }
   const still = out.players[side].field.some((unit) => unit?.uid === mon.uid);
+  out = tidied(state, out);
   return { ...out, hatPop: { id: (state.hatPop?.id ?? 0) + 1, uids: still ? [mon.uid] : [], empty: [] } };
 }
 

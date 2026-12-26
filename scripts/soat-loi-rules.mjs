@@ -284,6 +284,16 @@ test("Hiến tế của Gaia đưa quái gốc về tay: linh hồn bị đánh 
   assert.ok(!n.players[1].field.some((unit) => unit?.uid === "w"), n.log.at(-1));
 });
 
+test("Valkyrion nhảy ra khỏi mũ sang hàng khác: Điện lưu đếm ngay", () => {
+  let s = board([null, null, null, mon("v", D.VALK, { row: "back", capped: true })], [], [{}, {}]);
+  s = { ...s, valkSeen: JSON.stringify({ f: { v: "0:3" }, z: {} }) };
+  const n = D.uncapHat(s, 0, "v", "front");
+  assert.notEqual(n, s);
+  const strong = (duel) => duel.players[0].field.find((unit) => unit?.uid === "v").valk ?? null;
+  assert.ok(strong(n)?.atk > 0, n.live);
+  assert.deepEqual(strong(n), strong(D.attackFace(n, "-")));
+});
+
 /* Bài mới thêm ở trên dòng này. */
 console.log(failed ? `HỎNG ${failed} bài` : "ĐẠT hết");
 await server.close();
