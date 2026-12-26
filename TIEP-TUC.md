@@ -5,6 +5,7 @@ Bản gọn, nạp tự động. Chi tiết từng tính năng đã làm nằm �
 Cách ghi: mỗi việc mới/đang làm chỉ ghi 3 dòng ngắn ở mục "Đang dở" dưới đây. Làm xong và chủ game đã duyệt/áp `main` thì chuyển chi tiết sang `docs/nhat-ky.md`, xoá khỏi đây.
 
 ## Đang dở (bản RẤT gọn, 18/12; nguyên văn từng việc ở `docs/viec-dang-do-luu.md`, KHÔNG nạp tự động: làm việc nào thì `grep -n "tên"` rồi đọc mục đó TRƯỚC khi làm). Mỗi việc tối đa 1 dòng ở đây; xong và duyệt thì chuyển sang `docs/nhat-ky.md`.
+- APK = WEB, MỘT LÁT TRẬN ĐẤU MÁY (BẢN ĐẦY ĐỦ chủ game 26/12): bước 1 luật/skill sang repo Godot, bước 2 công cụ so tự động, bước 3 CHỜ CHỦ GAME, bước 4 sửa theo danh sách lệch; chi tiết ở CLAUDE.md repo Godot.
 - ĐẬP PHÁ 25/12 (đã sửa: Khổng lồ 1 mắt/mặc giáp/thủ lĩnh chỉ +công khi tự ra đòn; chữ lá giữ nguyên). CHỜ chủ game ok: quái dung hợp thiếu sao khoá ĐÚNG 2 lượt + có lá chắn lúc khoá; Hoa ác ma máu 3→4, Hoa mãng xà 4→6 (CHƯA làm).
 - VIDEO HƯỚNG DẪN PHẦN 1 (25/12, XONG: chủ game lấy bản 2; quy trình + mã ở skill `video-huong-dan`; còn phần 2-4 khi được bảo). Đã đổi tên lá Mắt xanh huỷ diệt thành Rồng trắng mắt xanh (chủ game 25/12, chưa áp main).
 - 6 LỖI VÁN 24/12 (đợt 2, XONG trên nhánh `claude/modest-hypatia-6hkbnu`, ĐÃ áp main 25/12 962d634, CHƯA thử mắt): Kính vạn hoa + Liên kết chọn cả quái trên tay (`hand:N`, bài `chon-tren-tay-rules.mjs`; tóm tắt Claude sửa, chủ game ĐÃ DUYỆT 25/12); phép thứ 2 sau siêu tốc; dự báo Đập phá + Cổng dung hợp; hàng đề xuất Khổng lồ mặc giáp. Hỏng sẵn từ trước: `horn-rules`, `apk-hoi-rules`, `apk-tran-rules`.
