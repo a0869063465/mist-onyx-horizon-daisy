@@ -311,6 +311,15 @@ test("Valkyrion phản phòng ngự hạ kẻ ra đòn, nó về bộ (Cổng du
   assert.deepEqual(s.players[0].field[0].valk, D.attackFace(s, "-").players[0].field[0].valk);
 });
 
+test("Đo giá máu của Đền thờ của quỷ chỉ là thử: Kiếm tiên của Kiếm sĩ tiên tộc không hồi máu ở việc kế tiếp", () => {
+  let s = board([], [mon("k", "ke-giam-ho-linh-hon"), mon("b", "berfomet", { hp: 1 })], [{ hp: 1, hand: ["den-tho-cua-quy"], tolls: [false] }, {}]);
+  s = D.attackFace({ ...s, turn: 1, round: 1 }, "k");
+  assert.equal(s.step, "respond", s.live);
+  const n = D.castSpell(s, 0, null, false, null);
+  assert.match(n.log.at(-1), /Cần hơn .* máu/);
+  assert.equal(n.players[1].field[1].hp, 1, n.log.at(-1));
+});
+
 /* Bài mới thêm ở trên dòng này. */
 console.log(failed ? `HỎNG ${failed} bài` : "ĐẠT hết");
 await server.close();

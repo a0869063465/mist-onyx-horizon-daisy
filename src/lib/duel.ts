@@ -4858,6 +4858,14 @@ function quietBooks<T>(run: () => T): T {
   }
 }
 
+/**
+ * Chạy thử đòn đang chờ chỉ để ĐO (giá máu của Đền thờ của quỷ, ai trúng, ai sẽ chết). Tách khỏi mọi sổ tạm của trận thật: không thì
+ * món hồi của Kiếm tiên, chớp né, chớp khiên của lần thử còn đọng lại và chạy thật ở việc kế tiếp.
+ */
+function dryBlow(seed: number | undefined, open: Duel): Duel {
+  return apart(null, () => quietBooks(() => withSeed(seed, () => passResponseCore(open)))).value;
+}
+
 function applyIncoming(mon: FieldMon, amount: number, allies?: Array<FieldMon | null>, veilBudget?: number): { mon: FieldMon; bite: number; surplus: number } {
   let incoming = Math.max(0, amount);
   // Nhảy qua lại: lần đo thử chỉ ghi sổ, không trừ máu (máu giữ nguyên để đòn tự chọn mục tiêu như lúc chạy thật).
@@ -10721,7 +10729,7 @@ export function spreadHits(state: Duel): string[] | null {
   robDry += 1;
   let after: Duel;
   try {
-    after = withSeed(hold.seed, () => passResponseCore(open));
+    after = dryBlow(hold.seed, open);
   } finally {
     robDry -= 1;
   }
@@ -12679,7 +12687,7 @@ function rebound(state: Duel): Duel {
   let felt = 0;
   if (!wide && beam && aimed) {
     const open: Duel = { ...state, hold: state.hold ? { ...state.hold, blocker: null, blockerSkill: false, covers: undefined, stage: undefined } : state.hold };
-    const after = withSeed(state.hold?.seed, () => passResponseCore(open));
+    const after = dryBlow(state.hold?.seed, open);
     const now = after.players[reactor].field.find((mon) => mon?.uid === aimed.uid) ?? null;
     felt = Math.max(0, aimed.hp - (now?.hp ?? 0)) + (aimed.mdef ?? 0);
   }
@@ -17438,7 +17446,7 @@ function fallsAfter(state: Duel, uid: string): boolean {
   if (state.step !== "respond" || !state.hold || !state.pending) return false;
   let run: Duel = { ...state, virusArm: null, hold: { ...state.hold, stage: undefined } };
   for (let i = 0; i < 6 && run.step === "respond" && run.hold && run.pending; i++) {
-    const next = withSeed(run.hold.seed, () => passResponseCore(run));
+    const next = dryBlow(run.hold.seed, run);
     if (next === run) break;
     run = next;
   }
@@ -26787,7 +26795,7 @@ export function altarCost(state: Duel, side: Side): number | null {
   if (placed) {
     try {
       const open: Duel = { ...placed, hold: { priority: side, passed: [false, false], blocker: null, blockerSkill: false, armed: null, seed: state.hold?.seed } };
-      const after = withSeed(state.hold?.seed, () => passResponseCore(open));
+      const after = dryBlow(state.hold?.seed, open);
       const now = after.players[side].field.find((mon) => mon?.uid === probe) ?? null;
       const lost = now ? ALTAR_PROBE - now.hp : ALTAR_PROBE;
       cost = lost >= ALTAR_PROBE ? null : Math.max(0, lost);
