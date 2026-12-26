@@ -54,3 +54,6 @@ Trang https://claude.ai/artifact/8D8NPj6fERkPVyTh7dBmDj (slug `3a616fe3-201d-401
 
 ## Bản chép ván báo lỗi (chủ game 24/12)
 Chủ game dán JSON có `ghiChuLoi` thì TỰ làm luôn: lưu ra file trong scratchpad, chạy `node scripts/nap-van.mjs <file>` (thế cờ thật, nhật ký hiệu ứng/âm/cú lao/thông báo lúc ghi, lý do luật từ chối), tìm trong code rồi sửa. KHÔNG dựng tay thế cờ, KHÔNG hỏi điều bản ghi hay code đã trả lời được; ghi chú ngắn ("sai hiệu ứng", "không chặn được") là đủ. Chỉ hỏi khi phải biết chủ game MUỐN game chạy thế nào và luật đã ghi không nói. Hiệu ứng mới đi qua `emitFx`/`playCue` thì tự vào nhật ký (`src/lib/match-journal.ts`).
+
+## Chốt chặn tự động (chủ game 26/12)
+Hook ở `.claude/settings.json` + `.claude/hooks/`: (1) sửa file chữ thì nhắc gọi `chu-mo-ta`, chữ trên lá khác `origin/main` thì cuối lượt phải đưa chủ game xem câu cũ/mới; (2) cuối lượt, `src/` hay `scripts/` có đổi mà `tsc` hoặc `round-rules` hỏng thì không cho kết thúc; (3) `node scripts/mau-cum-phe.mjs` báo đỏ cụm "1 quái địch" bị cắt màu mới (cụm cũ ghi ở `scripts/mau-cum-phe-cu.json`, sửa xong thì chạy `--ghi`). Không tắt hay nới chốt khi chủ game chưa bảo.
