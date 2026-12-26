@@ -131,6 +131,15 @@ test("Thu hồi quái thú đưa Kỵ sĩ bóng tối ra sân: Vó ngựa huỷ 
   assert.ok(n.players[0].hand.includes("vo-ngua-huy-diet"));
 });
 
+test("Liên kết sức mạnh không nhường lượt, cũng không để nợ: Cứu bồ của việc sau không làm mất lượt oan", () => {
+  const s = board([mon("g", "vua-huyen-thu-gazelle")], [mon("r", "robot-mini")], [{ hand: ["lien-ket-suc-manh"], tolls: [false], monsterDeck: [{ id: "berfomet", hp: 3, maxHp: 3 }, { id: "sangan", hp: 2, maxHp: 2 }] }, {}]);
+  const n = D.answerLink(D.castSpell(s, 0, "g"), "berfomet");
+  assert.ok(n.players[0].reserve.some((card) => card.id === "berfomet"), n.live);
+  assert.equal(n.turn, 0, "không nhường lượt");
+  const later = D.answerRescue({ ...n, rescueAsk: [{ side: 0, uid: "x", picks: ["sangan"] }] }, "sangan");
+  assert.equal(later.turn, 0, "vẫn còn lượt");
+});
+
 test("Bấm một việc bị luật từ chối không làm mất lá Vó ngựa huỷ diệt phản ứng", () => {
   const s = board([mon("k", D.GAIA)], [mon("r", "robot-mini")], [{ hand: ["vo-ngua-huy-diet-phan-ung"], tolls: [true], hoofNext: { uid: "k" }, hoofClock: 4, summons: 1, reserve: [{ id: "soi-con", hp: 1, maxHp: 1 }] }, {}]);
   const n = D.summon(s, 0, 1);
@@ -139,13 +148,24 @@ test("Bấm một việc bị luật từ chối không làm mất lá Vó ngự
   assert.ok(n.players[0].hoofNext, "vẫn được dùng ngay sau đó");
 });
 
-test("Liên kết sức mạnh không nhường lượt, cũng không để nợ: Cứu bồ của việc sau không làm mất lượt oan", () => {
-  const s = board([mon("g", "vua-huyen-thu-gazelle")], [mon("r", "robot-mini")], [{ hand: ["lien-ket-suc-manh"], tolls: [false], monsterDeck: [{ id: "berfomet", hp: 3, maxHp: 3 }, { id: "sangan", hp: 2, maxHp: 2 }] }, {}]);
-  const n = D.answerLink(D.castSpell(s, 0, "g"), "berfomet");
-  assert.ok(n.players[0].reserve.some((card) => card.id === "berfomet"), n.live);
-  assert.equal(n.turn, 0, "không nhường lượt");
-  const later = D.answerRescue({ ...n, rescueAsk: [{ side: 0, uid: "x", picks: ["sangan"] }] }, "sangan");
-  assert.equal(later.turn, 0, "vẫn còn lượt");
+test("Trả lời bảng chọn lá: Osiris đổi chỉ số theo số lá trên tay ngay", () => {
+  let s = board([mon("o", "than-rong-bau-troi-osiris")], [], [{ hand: ["bao-ho"], tolls: [false], spellDeck: ["huy-diet"] }, {}]);
+  s = D.attackFace(s, "-");
+  const n = D.answerHex({ ...s, hexAsk: { side: 0, picks: ["huy-diet"] } }, "huy-diet");
+  assert.equal(n.players[0].hand.length, 2);
+  assert.equal(n.players[0].field[0].atk, D.attackFace(n, "-").players[0].field[0].atk);
+  assert.ok(n.players[0].field[0].atk > s.players[0].field[0].atk);
+});
+
+test("Điều động đổi chỗ xong: Hiệp sĩ hộ vệ đủ 4 sao nâng ngay", () => {
+  let s = board([mon("a", "soi-con"), mon("h", "hiep-si-ho-ve")], [mon("r", "tieu-quy-tinh-nghich")], [{ stars: 4 }, {}]);
+  s = D.attackMonster({ ...s, turn: 1, round: 1 }, "r", "a");
+  assert.equal(s.step, "respond", s.live);
+  // Mana của Điều động làm bên này vừa đủ 4 sao: hộ vệ còn dạng 3 sao lúc mở bảng chọn.
+  s = { ...s, players: [{ ...s.players[0], field: s.players[0].field.map((unit) => (unit?.uid === "h" ? { ...unit, level: 1 } : unit)) }, s.players[1]], swap: { first: "f:a", side: 0, locked: "f:a", knight: true } };
+  const n = D.confirmSwap(s, "f:a", "f:h");
+  assert.equal(n.swap ?? null, null, n.live);
+  assert.equal(n.players[0].field.find((unit) => unit?.uid === "h")?.level, 2, n.live);
 });
 
 /* Bài mới thêm ở trên dòng này. */

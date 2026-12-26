@@ -478,8 +478,9 @@ function play(pair, game) {
     for (const line of new Set(hard)) if (!old.has(line)) report(found, `${line} | sau ${move.name}`, next, { before: s });
     for (const line of new Set(soft)) if (!old.has(line)) report(looks, `${line} | sau ${move.name}`, next, { before: s });
     const lateWas = old.has("late");
-    old = new Set([...hard, ...soft, ...(lateWas ? ["late"] : [])]);
+    old = new Set([...hard, ...soft, ...(lateWas ? ["late"] : []), ...(next.owedYield && old.has("owed") ? ["owed"] : [])]);
     if (last) last.acts.push(move.name);
+    if (calmNow(next) && next.owedYield && !old.has("owed")) { report(found, `còn nợ nhường lượt mà không ai hỏi gì | sau ${move.name}`, next, { before: s }); old.add("owed"); }
     if (calmNow(next) && next.players[next.turn].twinNext === undefined && !next.players.some((p) => p.hoofNext)) {
       const late = lateTidy(next);
       if (late && !old.has("late")) report(found, `dọn trận tới trễ sau ${move.name}: ${late.slice(0, 160)}`, next, { before: s });

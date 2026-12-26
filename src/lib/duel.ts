@@ -7523,7 +7523,7 @@ export function vowFeed(state: Duel, reserveIndex: number): Duel {
     eaten = patch(eaten, at, { ...mid, field });
   }
   const name = monsterCard(pile.id)?.name ?? pile.id;
-  return note(eaten, `${name} bị hiến tế cho hỗn mang. Hắc ám kỵ sĩ Gaia +1 phòng ngự, hồi thêm 1 máu mỗi cuối lượt.`);
+  return tidied(state, note(eaten, `${name} bị hiến tế cho hỗn mang. Hắc ám kỵ sĩ Gaia +1 phòng ngự, hồi thêm 1 máu mỗi cuối lượt.`));
 }
 
 /** Chiến sư (chủ game 08/12): Chiến binh huyền thoại +3 công, +2 thủ, +2 thủ phép, +2 máu tối đa mỗi lần giáp lá cà (số đọc từ chữ lá). */
@@ -7774,7 +7774,7 @@ export function answerTrim(state: Duel, picks: string[] | null): Duel {
   let left = player;
   for (const pick of order) left = dropPick(left, pick) ?? left;
   const next = patch({ ...state, trimAsk: rest.length ? rest : null, seq: state.seq + 1, discard: { id: state.seq + 1, drops } }, ask.side, left);
-  return note(next, `${sideName(ask.side)} bỏ ${need} lá dư trên tay: ${drops.map((drop) => anyCardName(drop.card)).join(", ")}.`, "info");
+  return tidied(state, note(next, `${sideName(ask.side)} bỏ ${need} lá dư trên tay: ${drops.map((drop) => anyCardName(drop.card)).join(", ")}.`, "info"));
 }
 /**
  * Máy bỏ lá dư (chủ game 27/11): bỏ lá không cần và không hợp chiến thuật, không phải lá yếu nhất. Lá giữ lại: quái
@@ -14776,7 +14776,8 @@ export function confirmSwap(state: Duel, firstToken: string, secondToken: string
   const done = pickSwap({ ...state, swap: { first: firstToken, side, knight: state.swap.knight, ace: state.swap.ace } }, secondToken);
   // A refused second pick leaves the ask as it was (with its locked monster), or the duel froze (chủ game 06/11).
   if (done.swap) return { ...done, swap: state.swap };
-  return done;
+  // Hiệp sĩ hộ vệ đủ sao (mana trả cho Điều động vừa lên sao), Valkyrion đếm quái đổi chỗ: tính ngay trong việc này.
+  return settleValk(state, settleGuardGrow(done));
 }
 
 export function pickSwap(state: Duel, token: string): Duel {
@@ -25857,7 +25858,7 @@ export function answerHex(state: Duel, cardId: string | null): Duel {
   const spellTax = player.spellTax ? tax.filter((_, index) => index !== at) : undefined;
   const you = syncOrder({ ...player, spellDeck: player.spellDeck.filter((_, index) => index !== at), spellTax, hand: [...player.hand, pick], tolls: [...handTolls(player), Boolean(tax[at])] });
   next = patch(next, ask.side, you);
-  return payYield(note(next, `Hắc thuật ma trận: ${sideName(ask.side)} lấy 1 phép từ bộ bài lên tay.`, "heal"));
+  return payYield(tidied(state, note(next, `Hắc thuật ma trận: ${sideName(ask.side)} lấy 1 phép từ bộ bài lên tay.`, "heal")));
 }
 
 /**
@@ -26548,7 +26549,7 @@ export function answerLink(state: Duel, cardId: string | null): Duel {
   }
   next = patch(next, ask.side, you);
   const name = (monsterCard(pick) ?? spellCard(pick))?.name ?? "1 lá";
-  return note(next, `Liên kết sức mạnh: ${sideName(ask.side)} lấy ${name} từ bộ bài lên tay.`, "heal");
+  return tidied(state, note(next, `Liên kết sức mạnh: ${sideName(ask.side)} lấy ${name} từ bộ bài lên tay.`, "heal"));
 }
 
 /**
@@ -28126,7 +28127,7 @@ export function answerMage(state: Duel, cardId: string | null): Duel {
   const you: Player = { ...player, hand: [...player.hand, pick], tolls: [...handTolls(player), false], mageHand: { ids, left: player.mageHand?.left ?? MAGE_TURNS }, forged: (player.forged ?? 0) + (ask.forge ? 1 : 0) };
   const left = ask.left - 1;
   const next = patch({ ...state, mageAsk: left > 0 && ids.length < MAGE_HAND ? { ...ask, picks: magePicks(player), left } : null }, ask.side, you);
-  return payYield(note(next, `Hắc pháp sư: ${sideName(ask.side)} lấy 1 lá phép hắc thuật lên tay.`, "heal"));
+  return payYield(tidied(state, note(next, `Hắc pháp sư: ${sideName(ask.side)} lấy 1 lá phép hắc thuật lên tay.`, "heal")));
 }
 
 function runePower(mon: FieldMon): number[] {
@@ -28434,7 +28435,7 @@ export function answerNightTutor(state: Duel, cardId: string | null): Duel {
   if (!pick) return cleared;
   const player = cleared.players[ask.side];
   const you = syncOrder({ ...player, hand: [...player.hand, pick], tolls: [...handTolls(player), false], forged: (player.forged ?? 0) + 1 });
-  return note(patch(cleared, ask.side, you), `${castName(NIGHT_WITCH, NIGHT_TUTOR)}: ${sideName(ask.side)} lấy 1 lá phép hắc thuật lên tay.`, "heal");
+  return tidied(state, note(patch(cleared, ask.side, you), `${castName(NIGHT_WITCH, NIGHT_TUTOR)}: ${sideName(ask.side)} lấy 1 lá phép hắc thuật lên tay.`, "heal"));
 }
 
 /**
