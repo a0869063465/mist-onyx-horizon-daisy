@@ -43,6 +43,45 @@ test("Đòn đánh của quái mang Sừng lôi phá được ghi là đã ra đ
   assert.equal(lastOf(hit, "attack-monster")?.target?.uid, "b");
 });
 
+const pushAsk = (uid, from = "chien-binh-nam-cham-gramma") => ({ magnetAsk: [{ side: 0, from, kind: "push", uid }] });
+const pushField = (s, uid) => {
+  const row = D.magnetChoices(s).find((choice) => choice.code === `push|f|${uid}`);
+  assert.ok(row, `có lựa chọn Đẩy ${uid}: ${D.magnetChoices(s).map((choice) => choice.code)}`);
+  return D.answerMagnet(s, row.code, null);
+};
+
+test("Trả lời Đẩy xong: Gương của các linh hồn trừ máu ngay, hết máu thì xong trận ngay", () => {
+  const s = { ...board([mon("g", "chien-binh-nam-cham-gramma"), mon("a", "chien-binh-nam-cham-alpha")], [], [{ soulMirror: true }, { hp: 1 }]), ...pushAsk("g") };
+  const n = pushField(s, "a");
+  assert.equal(n.players[1].hp, 0, n.log.slice(-2).join(" / "));
+  assert.equal(n.winner, 0);
+});
+
+test("Trả lời Đẩy xong: quái gốc bị đẩy xuống mộ thì linh hồn bị đánh cắp mất ngay", () => {
+  const soul = mon("w", "chien-binh-nam-cham-alpha", { wraith: { of: "a" }, hollow: true, hp: 1, maxHp: 1 });
+  const s = { ...board([mon("g", "chien-binh-nam-cham-gramma"), mon("a", "chien-binh-nam-cham-alpha", { reft: "w" })], [soul]), ...pushAsk("g") };
+  const n = pushField(s, "a");
+  assert.ok(!n.players[1].field.some((unit) => unit?.uid === "w"), n.log.slice(-2).join(" / "));
+});
+
+test("Đẩy lên tay Long thần hoàn địch bằng Hoán vị từ trường: Robot mini lắp vào nó về tay ngay", () => {
+  const s = { ...board([], [mon("d", "long-than-hoan"), mon("r", "robot-mini", { dock: "d" })]), magnetAsk: [{ side: 0, from: "chien-binh-nam-cham-gramma", kind: "swap" }] };
+  const row = D.magnetChoices(s).find((choice) => choice.verb === "hand" && choice.code.endsWith("|d"));
+  assert.ok(row, D.magnetChoices(s).map((choice) => choice.code).join());
+  const n = D.answerMagnet(s, row.code, null);
+  assert.ok(!n.players[1].field.some(Boolean), n.log.slice(-2).join(" / "));
+  assert.deepEqual(n.players[1].reserve.map((card) => card.id).sort(), ["long-than-hoan", "robot-mini"]);
+});
+
+test("Rình rập chạy sau khi bấm OK hạ Robot mini: Long thần hoàn mất ngay phần cộng của Robot", () => {
+  const plain = C.monsterCard("long-than-hoan");
+  const s = board([mon("i", "tieu-quy-tinh-nghich", { atk: 9 })], [mon("d", "long-than-hoan", { atk: plain.atk + 2, hp: plain.hp + 2, maxHp: plain.hp + 2, dockBuff: 1 }), mon("r", "robot-mini", { dock: "d" })]);
+  const n = D.releaseFast({ ...s, fast: { id: "imp:i", kind: "imp", by: 0, side: 0, uid: "i", target: "r", skill: null, cardId: null } });
+  assert.ok(!n.players[1].field.some((unit) => unit?.uid === "r"), n.log.slice(-2).join(" / "));
+  const dragon = n.players[1].field.find((unit) => unit?.uid === "d");
+  assert.equal(dragon.dockBuff, undefined);
+});
+
 /* Bài mới thêm ở trên dòng này. */
 console.log(failed ? `HỎNG ${failed} bài` : "ĐẠT hết");
 await server.close();

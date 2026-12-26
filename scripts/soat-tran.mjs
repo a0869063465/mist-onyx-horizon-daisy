@@ -184,7 +184,14 @@ function answers(s) {
   if (s.lurkAsk) for (const pick of [null, 0, 1, 2, 3, 4, 5, 6]) add("Triệu hồi ẩn phản ứng", (d) => D.answerLurk(d, pick));
   if (s.swap?.locked) for (const token of D.swapRows(s.players[s.swap.side])) add(s.swap.knight ? "Điều động: chọn quái đổi" : "Hoán đổi: chọn quái", (d) => D.confirmSwap(d, s.swap.locked, token));
   if (s.hatAsk) for (let n = 0; n < 4; n += 1) add("Chọn mũ", (d) => D.confirmHats(d, n ? shuffled(live(d.players[d.hatAsk.side].field).map((mon) => mon.uid).filter((uid) => uid !== d.hatAsk.locked)).slice(0, int(3)) : D.aiHatPicks(d)));
-  if (s.recall) for (let n = 0; n < 4; n += 1) add("Thu hồi: triệu hồi lại", (d) => D.confirmRecall(d, n ? shuffled(d.players[d.recall.side].reserve.map((_, at) => at)).slice(0, int(d.recall.caps.length + 1)) : []));
+  if (s.recall) {
+    const n = s.players[s.recall.side].reserve.length;
+    // Mọi cách chọn hợp lệ (ít lá nên liệt kê hết được), để không báo đứng nhầm.
+    for (let bits = 0; bits < 1 << Math.min(n, 9); bits += 1) {
+      const picks = Array.from({ length: n }, (_, at) => at).filter((at) => bits & (1 << at));
+      if (D.recallReady(s.recall.caps, s.players[s.recall.side].reserve, picks, s.players[s.recall.side].orb)) add("Thu hồi: triệu hồi lại", (d) => D.confirmRecall(d, picks));
+    }
+  }
   if (s.echo) for (const uid of [null, ...s.players.flatMap((p) => live(p.field).map((mon) => mon.uid))]) add("Kiếm: đánh tiếp", (d) => D.swordFollow(d, uid));
   if (s.last) for (const uid of [null, ...s.players.flatMap((p) => live(p.field).map((mon) => mon.uid))]) add("Kiếm: đòn cuối", (d) => D.swordLast(d, uid));
   if (s.parley && s.step === "main") for (const uid of [...s.players.flatMap((p) => live(p.field).map((mon) => mon.uid)), "face"]) add("Đàm phán / Mê hoặc", (d) => D.pickParley(d, uid));
@@ -275,7 +282,7 @@ function flaws(s, before) {
         for (const key of ["blockLock", "holy", "foil", "shell", "waitCounter", "beast", "brace", "valkBrace", "surge", "shred", "parted", "stoneHit", "dragonPierce"]) if (mon[key]) soft.push(`còn trạng thái của đòn đã xong (${key}): ${name}`);
         if (mon.wraith && !s.players.some((q) => q.field.some((unit) => unit?.uid === mon.wraith.of && unit.hp > 0))) hard.push(`linh hồn còn mà quái gốc mất: ${name}`);
         if (mon.reft && !s.players.some((q) => q.field.some((unit) => unit?.uid === mon.reft))) hard.push(`quái gốc kẹt dù linh hồn mất: ${name}`);
-        if (mon.dock && !p.field.some((unit) => unit?.uid === mon.dock)) hard.push(`robot lắp vào quái không còn: ${name}`);
+        if (mon.dock && !s.players.some((q) => q.field.some((unit) => unit?.uid === mon.dock))) hard.push(`robot lắp vào quái không còn: ${name}`);
       }
     });
     if (calm && p.hp <= 0) hard.push("người chơi hết máu mà trận chưa kết thúc");
@@ -292,6 +299,20 @@ function flaws(s, before) {
   if (before && (s.clock ?? 1) > (before.clock ?? 1)) s.players.forEach((p) => p.field.forEach((mon) => { for (const key of ["mind", "abroad", "cheer", "fury", "stone", "kGuard", "used", "dim"]) if (mon?.[key] && before.players.some((q) => q.field.some((unit) => unit?.uid === mon.uid && unit[key]))) soft.push(`sang vòng mới mà còn ${key}: ${nameOf(mon.cardId)}`); }));
   if (before && (s.clock ?? 1) > (before.clock ?? 1) && s.handCap && !s.trimAsk?.length && s.winner === null) s.players.forEach((p) => { if (p.reserve.length + p.hand.length > 7) soft.push("hết vòng mà tay quá 7 lá, không hỏi bỏ"); });
   return { hard, soft };
+}
+
+/** Trận đã dọn xong chưa: một việc chắc chắn bị từ chối vẫn chạy các bước dọn (`traced`), nên nếu nó làm trận đổi thì việc vừa rồi bỏ sót. */
+const PLAIN_KEYS = new Set(["cardId", "uid", "atk", "def", "mdef", "hp", "maxHp", "stance", "row"]);
+const digest = (s) => s.players.map((p) => [`${p.hp} máu`, `${p.orb}+${p.flask} mana`, `${p.reserve.map((card) => card.id)}`, `${p.hand}`, `${p.monsterDeck.length}/${p.spellDeck.length} lá bộ bài`, `${(p.spent ?? []).length} lá mộ`, ...p.field.map((mon) => (mon ? `${mon.cardId} ${mon.atk}/${mon.def}/${mon.mdef}/${mon.hp}/${mon.maxHp} ${Object.entries(mon).filter(([key, value]) => value && !PLAIN_KEYS.has(key)).map(([key, value]) => `${key}=${typeof value === "object" ? JSON.stringify(value) : value}`).sort().join(" ")}` : "-"))]);
+function lateTidy(s) {
+  for (const poke of [(d) => D.summon(d, 99, 0), (d) => D.attackFace(d, "-"), (d) => D.useSkill(d, "-", null, 0)]) {
+    let next;
+    try { next = poke(s); } catch { continue; }
+    if (!next || next === s || !refusedBy(s, next)) continue;
+    const [was, now] = [digest(s), digest(next)];
+    return [0, 1].flatMap((side) => was[side].flatMap((cell, at) => (cell === now[side][at] ? [] : [`${cell} → ${now[side][at]}`]))).join("; ");
+  }
+  return "";
 }
 
 /* ── Chạy một ván ── */
@@ -445,8 +466,14 @@ function play(pair, game) {
     const { hard, soft } = flaws(next, s);
     for (const line of new Set(hard)) if (!old.has(line)) report(found, `${line} | sau ${move.name}`, next, { before: s });
     for (const line of new Set(soft)) if (!old.has(line)) report(looks, `${line} | sau ${move.name}`, next, { before: s });
-    old = new Set([...hard, ...soft]);
+    const lateWas = old.has("late");
+    old = new Set([...hard, ...soft, ...(lateWas ? ["late"] : [])]);
     if (last) last.acts.push(move.name);
+    if (calmNow(next) && next.players[next.turn].twinNext === undefined && !next.players.some((p) => p.hoofNext)) {
+      const late = lateTidy(next);
+      if (late && !old.has("late")) report(found, `dọn trận tới trễ sau ${move.name}: ${late.slice(0, 160)}`, next, { before: s });
+      if (late) old.add("late");
+    }
     if (calmNow(next)) {
       const all = census(next);
       if (last) {
@@ -455,6 +482,8 @@ function play(pair, game) {
       }
       last = { all, acts: [] };
     }
+    // Ảnh chụp lựa chọn trong sự kiện (`look`) chỉ để học nước đi: bỏ cho nhẹ.
+    for (let at = (s.events ?? []).length; at < (next.events ?? []).length; at += 1) if (next.events[at].look) next.events[at] = { ...next.events[at], look: undefined };
     s = viaJson ? JSON.parse(JSON.stringify(next)) : next;
   }
   tally.long += 1;
