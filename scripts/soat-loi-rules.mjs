@@ -30,6 +30,10 @@ function test(name, fn) {
     console.log("FAIL", name, "\n ", error.message);
   }
 }
+const settle = (n) => {
+  for (let i = 0; i < 8 && n.step === "respond" && n.hold; i += 1) n = D.passResponse(n);
+  return n;
+};
 const lastOf = (s, kind) => (s.events ?? []).filter((row) => row.kind === kind).at(-1);
 
 test("Đòn đánh của quái mang Sừng lôi phá được ghi là đã ra đòn (người, quái)", () => {
@@ -100,6 +104,31 @@ test("Cuồng nộ của Berfomet hạ Long thần hoàn: Robot mini lắp vào 
   assert.ok(!n.players[0].field.some((unit) => unit?.uid === "d"), `Long thần hoàn phải chết: ${n.log.slice(-3).join(" / ")}`);
   assert.ok(!n.players[0].field.some((unit) => unit?.uid === "r"), "Robot mini rời sân");
   assert.equal(n.players[0].reserve.filter((card) => card.id === "robot-mini").length, 1);
+});
+
+test("Cuồng nộ: Transform trên tay chủ Long thần hoàn đổi lại ngay; Lính chiến đá khổng lồ bị trúng giảm thủ ngay", () => {
+  let s = board([mon("d", "long-than-hoan", { atk: 20, hp: 1 })], [mon("b", "berfomet", { hp: 1 })], [{ hand: ["long-than-transform"], tolls: [false], dragonHeld: [{ id: "long-than-hoan", hp: 2, maxHp: 2 }] }, {}]);
+  let n = settle(D.attackMonster(s, "d", "b"));
+  assert.deepEqual(n.players[0].hand, [], n.log.slice(-3).join(" / "));
+  assert.ok(n.players[0].reserve.some((card) => card.id === "long-than-hoan"));
+  s = board([mon("a", "tieu-quy-tinh-nghich", { atk: 20, hp: 9, maxHp: 9 })], [mon("b", "berfomet", { hp: 1 })]);
+  s.players[0].field[0].cardId = "linh-chien-da-khong-lo";
+  n = settle(D.attackMonster(s, "a", "b"));
+  assert.equal(D.attackFace(n, "-").players[0].field[0].def, n.players[0].field[0].def, "thủ không đổi thêm ở việc kế");
+});
+
+test("Bỏ Trả đòn: quái ẩn vừa bị nhắm lật mặt ngay", () => {
+  const s = { ...board([mon("a", "phu-thuy-tap-su"), mon("h", "berfomet", { lurk: { left: 3, wake: 1, hit: true } })], [mon("r", "robot-mini")]), counterAsk: { uid: "a", from: "r" } };
+  const n = D.skipCounter(s);
+  assert.equal(n.players[0].field[1].lurk, undefined, n.log.at(-1));
+});
+
+test("Thu hồi quái thú đưa Kỵ sĩ bóng tối ra sân: Vó ngựa huỷ diệt lên tay ngay", () => {
+  const s = { ...board([], [], [{ reserve: [{ id: "ky-si-bong-toi", hp: 7, maxHp: 7 }] }, {}]), recall: { side: 0, caps: [8] } };
+  const n = D.confirmRecall(s, [0]);
+  assert.ok(n.players[0].field.some((unit) => unit?.cardId === "ky-si-bong-toi"), n.log.at(-1));
+  assert.deepEqual(n.players[0].hand, D.attackFace(n, "-").players[0].hand);
+  assert.ok(n.players[0].hand.includes("vo-ngua-huy-diet"));
 });
 
 /* Bài mới thêm ở trên dòng này. */

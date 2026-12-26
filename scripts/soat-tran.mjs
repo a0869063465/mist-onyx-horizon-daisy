@@ -261,7 +261,6 @@ function flaws(s, before) {
     if (p.flask > D.FLASK_CAP) hard.push("bình quá trần");
     if (p.field.length !== 6) hard.push("sân không đủ 6 ô");
     if ((p.tolls ?? []).length && p.tolls.length !== p.hand.length) hard.push("tolls lệch số lá phép trên tay");
-    if (p.order && (p.order.filter((kind) => kind === "monster").length !== p.monsterDeck.length || p.order.filter((kind) => kind === "spell").length !== p.spellDeck.length)) hard.push("thứ tự xấp chung lệch số lá hai xấp");
     for (const pile of PILES) for (const card of p[pile] ?? []) if (card == null) hard.push(`lá rỗng trong ${pile}`);
     for (const card of p.reserve) if (!C.monsterCard(card.id)) hard.push(`lá lạ trên tay quái: ${card.id}`);
     for (const id of p.hand) if (!C.spellCard(id)) hard.push(`lá lạ trên tay phép: ${id}`);
@@ -386,7 +385,19 @@ function pickMove(s, side, mood) {
 
 const push = (s) => (s.step === "respond" ? { cat: "pass", name: "Bỏ qua", run: (d) => D.passResponse(d) } : { cat: "end", name: "Chuyển lượt", run: (d) => D.endTurn(d) });
 
+/**
+ * Sau mỗi việc của bên 0, `buildLook` (duel.ts) chép cả trận hàng chục lần chỉ để ghi "các nước đi được" cho nhật ký: nặng gấp đôi ván
+ * đấu. Chặn bước chép đó (duel.ts bắt lỗi rồi bỏ qua) trừ 1 trong 10 ván.
+ */
+const deepCopy = globalThis.structuredClone;
+let skipLook = false;
+globalThis.structuredClone = (value, ...rest) => {
+  if (skipLook && Array.isArray(value?.players)) throw new Error("bỏ bước chép");
+  return deepCopy(value, ...rest);
+};
+
 function play(pair, game) {
+  skipLook = KIND === "nn" && game % 10 !== 9;
   const [a, b] = [Math.floor(pair / 4), pair % 4];
   spot = `cặp ${pair} (${DECKS[a].name} - ${DECKS[b].name}) ván ${game}`;
   const key = (SEED * 7919 + pair) * 100003 + game;

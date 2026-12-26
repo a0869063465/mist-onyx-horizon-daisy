@@ -1785,7 +1785,11 @@ function settleTail(before: Duel, event: TraceEvent, poised: Duel, dodgedNow: Se
   let after = settleMage(before, event, settleBoon(settleGrave(before, chaosCue(before, event, settlePlate(settleRage(poised))))));
   after = settleCounter(settleSlime(settleSink(settleWall(settleShells(settleHoof(before, event, tearKnives(settleSword(before, after))))))));
   after = settleTwin(before, event, after);
-  after = settleWrath(before, after);
+  const calm = after;
+  after = settleWrath(before, calm);
+  // Cuồng nộ là một đòn nổ sau các bước của `settleHead`: chạy lại các bước đó cho riêng đòn này (Long thần hoàn chết thì Robot mini
+  // và lá biến hình đi theo, Lính chiến đá khổng lồ giảm thủ…).
+  if (after !== calm) after = afterWrath(calm, after);
   after = settleHatHits(before, after, dodgedNow);
   after = settleFist(before, after);
   after = settleHaunt(before, after);
@@ -1799,8 +1803,6 @@ function settleTail(before: Duel, event: TraceEvent, poised: Duel, dodgedNow: Se
   after = settleValk(before, after);
   // Các bước trên (Điện lưu lúc chặn của Alpha…) có thể vừa hạ kẻ ra đòn: dọn Trả đòn đang hỏi hoặc đang chờ OK lần nữa (luật G7).
   after = settleCounter(settleOsiris(settleThunder(before, after, event)));
-  // Long thần hoàn chết trong các bước trên (Cuồng nộ của Berfomet…): Robot mini lắp vào nó về tay ngay trong việc này.
-  after = settleDock(after);
   after = settleGemNag(after);
   after = nestFall(settleFuseWake(after));
   // Câu hỏi mọc Chân kén chỉ còn khi Kén ngài còn đứng ở sân của người đang giữ lượt.
@@ -1827,6 +1829,16 @@ function tidied(before: Duel, after: Duel): Duel {
   if (after.winner !== null) return after;
   const event: TraceEvent = { kind: "result", actor: before.turn, ok: true, auto: true, cardId: null, target: null, end: null };
   return settleTail(before, event, settleHead(before, event, after), new Set());
+}
+
+function afterWrath(before: Duel, after: Duel): Duel {
+  if (after.winner !== null) return after;
+  impMute += 1;
+  try {
+    return settleHead(before, { kind: "result", actor: before.turn, ok: true, auto: true, cardId: null, target: null, end: null }, after);
+  } finally {
+    impMute -= 1;
+  }
 }
 
 function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {
@@ -9422,6 +9434,12 @@ function payCounter(state: Duel, side: Side): Duel | null {
  * chỉ để đánh trả) không bỏ được.
  */
 export function skipCounter(state: Duel): Duel {
+  const next = skipCounterCore(state);
+  // Trận yên trở lại nhờ bỏ Trả đòn: quái ẩn vừa bị nhắm lật mặt ngay, không đợi việc kế.
+  return next === state ? state : tidied(state, next);
+}
+
+function skipCounterCore(state: Duel): Duel {
   const ask = state.counterAsk;
   // Đã chọn Trả đòn (đang chờ OK) thì không bỏ được nữa.
   if (!ask || state.fast || state.winner !== null) return state;
@@ -9476,16 +9494,16 @@ function aiCounter(state: Duel, side: Side): Duel {
   };
   if (state.rites?.strike === ask.uid) return take();
   // Hoa mãng xà tử thần không Trả đòn bằng tay (chủ game 21/12): máy bỏ, kể cả lần Trả đòn không mất phí.
-  if (noStrikeBack(ownerCard(state, ask.uid))) return skipCounter(state);
+  if (noStrikeBack(ownerCard(state, ask.uid))) return skipCounterCore(state);
   const foe = (1 - side) as Side;
   const hpOf = (duel: Duel, at: Side) => duel.players[at].field.reduce((sum, mon) => sum + (mon && mon.hp > 0 ? mon.hp : 0), 0) + duel.players[at].hp;
   const dealt = hpOf(state, foe) - hpOf(tried, foe);
   const lost = hpOf(state, side) - hpOf(tried, side);
   const killed = !tried.players[foe].field.some((mon) => mon?.uid === ask.from && mon.hp > 0);
   if (tried.winner === side || killed) return take();
-  if (lost > dealt) return skipCounter(state);
+  if (lost > dealt) return skipCounterCore(state);
   const fee = ask.free ? 0 : COUNTER_FEE;
-  if (fee > 0 && dealt <= 0) return skipCounter(state);
+  if (fee > 0 && dealt <= 0) return skipCounterCore(state);
   if (fee > 0) {
     const me = state.players[side];
     const costs = [
@@ -9493,7 +9511,7 @@ function aiCounter(state: Duel, side: Side): Duel {
       ...me.reserve.map((pile) => monsterCard(pile.id) ? pileGems(pile) : 99),
     ].filter((cost) => cost > 0);
     const cheapest = costs.length ? Math.min(...costs) : 99;
-    if (me.orb >= cheapest && me.orb - fee < cheapest && dealt < 2) return skipCounter(state);
+    if (me.orb >= cheapest && me.orb - fee < cheapest && dealt < 2) return skipCounterCore(state);
   }
   return take();
 }
@@ -17388,7 +17406,9 @@ export function confirmRecall(state: Duel, indexes: number[], rows: Array<"front
   const nest = side === state.turn && state.step === "main" ? unique.flatMap((index, at) => (used.has(index) ? [{ held: paid.reserve[index]!, born: field[slots[at]!]! }] : [])).find((row) => freshNest(row.held, row.born)) : undefined;
   const marked = patch({ ...state, seq, recall: null, ...(nest ? { legs: nest.born.uid } : {}) }, side, placed);
   const line = used.size > 0 ? `Đưa ${used.size} quái ra sân.` : "Không đưa quái ra sân.";
-  return note(pingStars(marked, side, before, placed.stars), line, "spell");
+  // Kỵ sĩ bóng tối vừa ra sân: Vó ngựa huỷ diệt lên tay ngay. Chỉ bước này: chữ lá là "ra sân", không ghi là triệu hồi.
+  const event: TraceEvent = { kind: "result", actor: side, ok: true, auto: true, cardId: null, target: null, end: null };
+  return settleHoof(state, event, note(pingStars(marked, side, before, placed.stars), line, "spell"));
 }
 
 /** The cards that break Virus ăn mòn: while the side it eats holds one, each bite waits in the chain. */
