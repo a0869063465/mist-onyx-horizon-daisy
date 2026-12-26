@@ -290,7 +290,10 @@ test("Kén ngài về tay: số đếm giảm 1 ngay; từ 0 thì dưới 0, b�
   const gone = push(mirror(s0), "k");
   assert.equal(inHand(gone, 1, KEN).length, 0);
   assert.equal(buried(gone, 1, KEN), 1);
-  assert.match(gone.live, /bị phá huỷ/);
+  // Gương kích ngay trong việc này nên dòng cuối là của Gương; dòng phá huỷ đứng ngay trước nó.
+  assert.match(gone.log.at(-2), /bị phá huỷ/);
+  assert.match(gone.log.at(-1), /Gương của các linh hồn/);
+  assert.equal(gone.players[0].hp, s0.players[0].hp - 1);
   assert.equal(rounds(gone).players[1].hp, gone.players[1].hp);
 });
 
