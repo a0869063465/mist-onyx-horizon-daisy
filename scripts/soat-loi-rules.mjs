@@ -251,6 +251,19 @@ test("Hỏi Tiến hóa của Long thần hoàn còn mở mà đã khai báo đ�
   assert.deepEqual(n.players[0].field.map((unit) => unit && [unit.uid, unit.atk, unit.blessAtk ?? 0]), s.players[0].field.map((unit) => unit && [unit.uid, unit.atk, unit.blessAtk ?? 0]));
 });
 
+test("Giải quyết đòn giáp lá cà không ghi vào trận cũ (lửa của Kỵ sĩ cưỡi rồng, Sừng lôi phá lan): xem trước xong, đòn thật vẫn y như vậy", () => {
+  const horned = board([mon("a", "ky-si-bong-toi", { horn: "splash", atk: 4 })], [mon("b", "linh-chien-da-khong-lo"), mon("c", "sangan")]);
+  const s = { ...horned, step: "respond", pending: { kind: "melee", attacker: "a", defender: "b" }, hold: { priority: 1, passed: [false, false] } };
+  const t = D.attackMonster(board([mon("a", "ky-si-cuoi-rong")], [mon("b", "linh-chien-da-khong-lo"), mon("c", "sangan")]), "a", "b");
+  for (const [name, start] of [["lan", s], ["lửa", t]]) {
+    assert.equal(start.step, "respond", start.live);
+    const was = JSON.stringify(start.players);
+    const once = settle(start);
+    assert.ok(!once.players[1].field[1] || once.players[1].field[1].hp < start.players[1].field[1].hp || JSON.stringify(start.players) !== was, `${name}: con đứng cạnh bị trúng: ${once.live}`);
+    assert.equal(JSON.stringify(start.players), was, `${name}: trận cũ còn nguyên`);
+  }
+});
+
 /* Bài mới thêm ở trên dòng này. */
 console.log(failed ? `HỎNG ${failed} bài` : "ĐẠT hết");
 await server.close();

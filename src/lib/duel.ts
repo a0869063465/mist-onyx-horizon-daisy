@@ -11476,8 +11476,9 @@ function lavaStrike(state: Duel, attackerUid: string, targetUid: string | null, 
 function resolveMeleeCore(state: Duel, attackerUid: string, defenderUid: string): Duel {
   const side = state.turn;
   const foe = (1 - side) as Side;
-  const you = state.players[side];
-  const them = state.players[foe];
+  // Bản riêng của hai sân: đoạn dưới (đợt lan của Sừng lôi phá, lửa của Kỵ sĩ cưỡi rồng) ghi thẳng vào mảng, không được ghi vào trận cũ.
+  const you: Player = { ...state.players[side], field: [...state.players[side].field] };
+  const them: Player = { ...state.players[foe], field: [...state.players[foe].field] };
   const attacker = you.field.find((mon) => mon?.uid === attackerUid) ?? null;
   const defender = them.field.find((mon) => mon?.uid === defenderUid) ?? null;
   if (!attacker || !defender) return releaseLegend({ ...state, step: "main", pending: null, hold: null });
