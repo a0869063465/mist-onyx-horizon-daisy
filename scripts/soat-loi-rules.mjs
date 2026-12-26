@@ -225,6 +225,13 @@ test("Phép dùng trong hàng chờ rút lại đúng bản thứ hai của chí
   assert.equal(lastOf(n, "spell")?.ok, true, "tính là đã dùng");
 });
 
+test("Bấm một phép bị từ chối lên quái ẩn địch không làm nó lật", () => {
+  const s = board([mon("a", "soi-con")], [mon("h", "berfomet", { lurk: { left: 3, wake: 2 } })], [{ orb: 0, hand: ["huy-diet"], tolls: [false] }, {}]);
+  const n = D.castSpell(s, 0, "h");
+  assert.equal(lastOf(n, "spell")?.ok, false, n.live);
+  assert.ok(n.players[1].field[0].lurk, "vẫn ẩn");
+});
+
 /* Bài mới thêm ở trên dòng này. */
 console.log(failed ? `HỎNG ${failed} bài` : "ĐẠT hết");
 await server.close();

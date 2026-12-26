@@ -14114,7 +14114,8 @@ function markLurk(before: Duel, after: Duel, event: TraceEvent): Duel {
     });
     if (changed) next = patch(next, side, { ...next.players[side], field });
   }
-  if (!LURK_HITTING.has(event.kind)) return next;
+  // Việc bị từ chối (bấm nhầm mục tiêu, thiếu mana) chưa nhắm vào ai cả.
+  if (!LURK_HITTING.has(event.kind) || !event.ok) return next;
   const named = new Set<string>();
   const pending = before.pending;
   if (pending?.kind === "melee" || pending?.kind === "gnaw") named.add(pending.defender);
