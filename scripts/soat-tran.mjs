@@ -315,7 +315,9 @@ function flaws(s, before) {
 const PLAIN_KEYS = new Set(["cardId", "uid", "atk", "def", "mdef", "hp", "maxHp", "stance", "row"]);
 const digest = (s) => s.players.map((p) => [`${p.hp} máu`, `${p.orb}+${p.flask} mana`, `${p.reserve.map((card) => card.id)}`, `${p.hand}`, `${p.monsterDeck.length}/${p.spellDeck.length} lá bộ bài`, `${(p.spent ?? []).length} lá mộ`, ...p.field.map((mon) => (mon ? `${mon.cardId} ${mon.atk}/${mon.def}/${mon.mdef}/${mon.hp}/${mon.maxHp} ${Object.entries(mon).filter(([key, value]) => value && !PLAIN_KEYS.has(key)).map(([key, value]) => `${key}=${typeof value === "object" ? JSON.stringify(value) : value}`).sort().join(" ")}` : "-"))]);
 function lateTidy(s) {
-  for (const poke of [(d) => D.summon(d, 99, 0), (d) => D.attackFace(d, "-"), (d) => D.useSkill(d, "-", null, 0)]) {
+  // Giữa chuỗi: chặn bằng một uid không có là việc chắc chắn bị từ chối.
+  const pokes = s.step === "respond" ? [(d) => D.assignBlock(d, "-", false)] : [(d) => D.summon(d, 99, 0), (d) => D.attackFace(d, "-"), (d) => D.useSkill(d, "-", null, 0)];
+  for (const poke of pokes) {
     let next;
     try { next = poke(s); } catch { continue; }
     if (!next || next === s || !refusedBy(s, next)) continue;
@@ -501,7 +503,7 @@ function play(pair, game) {
     old = new Set([...hard, ...soft, ...(lateWas ? ["late"] : []), ...(next.owedYield && old.has("owed") ? ["owed"] : [])]);
     if (last) last.acts.push(move.name);
     if (calmNow(next) && next.owedYield && !old.has("owed")) { report(found, `còn nợ nhường lượt mà không ai hỏi gì | sau ${move.name}`, next, { before: s }); old.add("owed"); }
-    if (calmNow(next) && next.players[next.turn].twinNext === undefined && !next.players.some((p) => p.hoofNext)) {
+    if ((calmNow(next) || (next.step === "respond" && next.hold && !open(next).length)) && next.players[next.turn].twinNext === undefined && !next.players.some((p) => p.hoofNext)) {
       const late = lateTidy(next);
       if (late && !old.has("late")) report(found, `dọn trận tới trễ sau ${move.name}: ${late.slice(0, 160)}`, next, { before: s });
       if (late) old.add("late");
