@@ -97,6 +97,7 @@ import {
   canStandHand,
   hexLocked,
   disarmed,
+  grantedKeywords,
   standFor,
   standIn,
   canGuardCover,
@@ -15729,7 +15730,7 @@ function SheetCard({ mon, allies, layout }: { mon: FieldMon; allies: Array<Field
         {spot("mdef", stats.mdef, stats.blueMdef, fakeCut(mon, "mdef", stats.mdef))}
         {spot("atk", stats.atk, stats.blueAtk, fakeCut(mon, "atk", stats.atk))}
         {spot("hp", mon.hp, stats.blueHp, fakeCut(mon, "hp", mon.hp))}
-        {disarmed(mon) ? null : <KeywordRow cardId={mon.cardId} />}
+        {disarmed(mon) ? null : <KeywordRow cardId={mon.cardId} extra={grantedKeywords(mon)} />}
       </span>
     </span>
   );
@@ -16093,7 +16094,7 @@ function BoardSlot({
         {unveil === "foe" ? <FogWipe /> : null}
         {(mask ? HAT_ART : fieldArt(mon)) ? <img className="art" src={mask ? HAT_ART : fieldArt(mon)} alt="" draggable={false} style={veil ? { filter: "brightness(0)" } : undefined} /> : null}
         <img className="frame" src="/ui/frame-hand-nogem.webp" alt="" draggable={false} />
-        {veil || decoy || mask || mon.cardId === "mu" || disarmed(mon) ? null : <KeywordRow cardId={mon.cardId} />}
+        {veil || decoy || mask || mon.cardId === "mu" || disarmed(mon) ? null : <KeywordRow cardId={mon.cardId} extra={grantedKeywords(mon)} />}
         {veil || decoy ? (decoy ? null : <i className="sea-veil">{tr("Ẩn")}</i>) : mask || mon.cardId === "mu" ? null : (
         <span className="badges">
           {mon.capped ? debuffChip("hat", "/ui/mu-icon.webp?v=1", "mu-ma-phap", undefined, "Đến khi nhảy ra") : null}
