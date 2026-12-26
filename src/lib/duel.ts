@@ -23359,7 +23359,8 @@ function settleHoof(before: Duel, event: TraceEvent, state: Duel): Duel {
   for (const side of [0, 1] as const) {
     const was = before.players[side].hoofNext;
     const now = next.players[side].hoofNext;
-    if (was && now && was === now && event.actor === side && !event.auto && event.kind !== "result" && event.kind !== "win") {
+    // Việc bị luật từ chối (bấm nhầm) không phải một việc: lá không bị xé.
+    if (was && now && was === now && event.ok && event.actor === side && !event.auto && event.kind !== "result" && event.kind !== "win") {
       const torn = tearHooves(next, side, 1, HOOF_FAST);
       const player = torn.players[side];
       const field = player.field.map((mon) => (mon?.uid === now.uid ? { ...mon, dim: true } : mon)) as Player["field"];

@@ -131,6 +131,14 @@ test("Thu hồi quái thú đưa Kỵ sĩ bóng tối ra sân: Vó ngựa huỷ 
   assert.ok(n.players[0].hand.includes("vo-ngua-huy-diet"));
 });
 
+test("Bấm một việc bị luật từ chối không làm mất lá Vó ngựa huỷ diệt phản ứng", () => {
+  const s = board([mon("k", D.GAIA)], [mon("r", "robot-mini")], [{ hand: ["vo-ngua-huy-diet-phan-ung"], tolls: [true], hoofNext: { uid: "k" }, hoofClock: 4, summons: 1, reserve: [{ id: "soi-con", hp: 1, maxHp: 1 }] }, {}]);
+  const n = D.summon(s, 0, 1);
+  assert.equal(lastOf(n, "summon")?.ok, false, n.live);
+  assert.ok(n.players[0].hand.includes("vo-ngua-huy-diet-phan-ung"), "lá còn trên tay");
+  assert.ok(n.players[0].hoofNext, "vẫn được dùng ngay sau đó");
+});
+
 /* Bài mới thêm ở trên dòng này. */
 console.log(failed ? `HỎNG ${failed} bài` : "ĐẠT hết");
 await server.close();
