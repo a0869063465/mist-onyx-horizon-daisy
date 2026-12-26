@@ -1787,7 +1787,7 @@ function strikeEvent(before: Duel, event: TraceEvent): boolean {
  * đúng phần này cho riêng đòn đó.
  */
 function settleTail(before: Duel, event: TraceEvent, poised: Duel, dodgedNow: Set<string>): Duel {
-  let after = settleMage(before, event, settleBoon(settleGrave(before, chaosCue(before, event, settlePlate(settleRage(poised))))));
+  let after = settleMage(before, event, settleBoon(settleGrave(before, event, chaosCue(before, event, settlePlate(settleRage(poised))))));
   after = settleCounter(settleSlime(settleSink(settleWall(settleShells(settleHoof(before, event, tearKnives(settleSword(before, after))))))));
   after = settleTwin(before, event, after);
   const calm = after;
@@ -5268,7 +5268,7 @@ function combatErode(attacker: FieldMon, defender: FieldMon, attackerSide: Side)
  * Nguyền rủa của Mộ voi ma mút ngoài đòn tay (gọi trong `traced`). Chỉ giáp lá cà mới ám kẻ địch, skill không ám (chủ game 05/12).
  * 1) Mộ voi vừa lên sân: tự dính 1 lớp. 2) Quái đang bị nguyền không hồi máu: máu hiện tại không tăng quá phần máu tối đa vừa tăng.
  */
-function settleGrave(before: Duel, after: Duel): Duel {
+function settleGrave(before: Duel, event: TraceEvent, after: Duel): Duel {
   const hasGrave = (state: Duel) => state.players.some((p) => p.field.some((mon) => mon && (mon.cardId === GRAVE || mon.erode)));
   if (!hasGrave(before) && !hasGrave(after)) return after;
   const seen = new Set(before.players.flatMap((p) => p.field.flatMap((mon) => (mon ? [mon.uid] : []))));
@@ -5280,6 +5280,8 @@ function settleGrave(before: Duel, after: Duel): Duel {
   }
   const old = new Map<string, FieldMon>();
   for (const p of before.players) for (const mon of p.field) if (mon) old.set(mon.uid, mon);
+  // Trái tim của thiên sứ, Linh hồn bất diệt: giải trừ Nguyền rủa TRƯỚC rồi mới hồi đầy máu, nên phần hồi đó không bị ngăn.
+  const eased = event.ok && event.kind === "spell" && (event.cardId === HEART_CARD || event.cardId === SOUL_CARD) && event.target?.kind === "monster" ? event.target.uid ?? null : null;
   const blocked = new Set<string>();
   let next = after;
   for (const side of [0, 1] as const) {
@@ -5289,7 +5291,7 @@ function settleGrave(before: Duel, after: Duel): Duel {
       if (!mon) return mon;
       let body = mon;
       const prev = old.get(mon.uid);
-      if (prev && (prev.erode || mon.erode) && !graveIdle(mon) && mon.hp > prev.hp) {
+      if (prev && !(mon.uid === eased && !mon.erode) && (prev.erode || mon.erode) && !graveIdle(mon) && mon.hp > prev.hp) {
         const room = prev.hp + Math.max(0, (mon.maxHp || 0) - (prev.maxHp || 0));
         if (mon.hp > room) {
           body = { ...body, hp: Math.max(room, 0) };

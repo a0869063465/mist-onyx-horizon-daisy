@@ -375,6 +375,15 @@ test("Thân rồng bầu trời Osiris nhận Bất khả xâm phạm (Linh hồ
   assert.ok(!osi(s).holy);
 });
 
+test("Trái tim của thiên sứ, Linh hồn bất diệt lên quái đang bị Nguyền rủa: giải trừ rồi hồi đầy máu ngay", () => {
+  for (const id of ["trai-tim-thien-su", "linh-hon-bat-diet"]) {
+    const s = board([mon("a", "berfomet", { hp: 1, erode: { from: 1, left: 2, layers: [2] } })], [], [{ hand: [id], tolls: [false] }, {}]);
+    const n = D.castSpell(s, 0, "a", false, "a");
+    assert.ok(!n.players[0].field[0].erode, n.live);
+    assert.equal(n.players[0].field[0].hp, n.players[0].field[0].maxHp, n.live);
+  }
+});
+
 /* Bài mới thêm ở trên dòng này. */
 console.log(failed ? `HỎNG ${failed} bài` : "ĐẠT hết");
 await server.close();
