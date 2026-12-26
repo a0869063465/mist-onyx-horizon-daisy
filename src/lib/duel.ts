@@ -17442,7 +17442,8 @@ export function confirmRecall(state: Duel, indexes: number[], rows: Array<"front
   const out = settleHoof(state, event, note(pingStars(marked, side, before, placed.stars), line, "spell"));
   // Dọn trận ngay như việc kế tiếp sẽ làm (Valkyrion tính lại, quái ẩn vừa bị nhắm lật…): lấy chính trận này làm mốc nên quái vừa
   // ra sân không bị coi là mới triệu hồi.
-  return tidied(out, out);
+  // Việc khác làm lúc bảng còn mở mà nợ nhường lượt thì trả ngay ở đây.
+  return payYield(tidied(out, out));
 }
 
 /** The cards that break Virus ăn mòn: while the side it eats holds one, each bite waits in the chain. */

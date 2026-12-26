@@ -416,6 +416,11 @@ test("Rình rập nổ ngay (Vs Máy) hạ Robot mini: Long thần hoàn mất p
   assert.equal(n.players[1].field.find((unit) => unit?.uid === "d").dockBuff, undefined);
 });
 
+test("Thu hồi quái thú: việc khác làm lúc bảng gọi lại còn mở vẫn nhường lượt khi chọn xong", () => {
+  const s = { ...board([mon("a", "soi-con")], [mon("e", "soi-con")]), recall: { side: 0, caps: [] } };
+  assert.equal(D.confirmRecall({ ...s, owedYield: true }, []).turn, 1, "có nợ thì trả");
+});
+
 /* Bài mới thêm ở trên dòng này. */
 console.log(failed ? `HỎNG ${failed} bài` : "ĐẠT hết");
 await server.close();
