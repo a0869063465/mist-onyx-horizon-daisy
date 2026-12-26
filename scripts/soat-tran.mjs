@@ -108,7 +108,13 @@ function moves(s, side) {
         if (HELPERS.has(mon.cardId)) return mine;
         return [null, ...theirs, ...(mon.cardId === D.CATAPULT ? D.WALLS.map((def) => def.shot) : mon.cardId === D.VALK ? mine : [])];
       };
+      // Lắp ghép: giao diện chỉ cho gắn vào Long thần hoàn đang có, không bao giờ gửi mục tiêu khác.
+      const docks = mon.cardId === "robot-mini" ? D.dockTargets(s, mon.uid) : [];
+      for (const uid of docks) put("skill", `Skill ${name} #1`, (d) => D.dockRobot(d, mon.uid, uid));
       for (const index of INDEXES(mon.cardId)) for (const target of targets(index)) for (const extra of extras) {
+        if (mon.cardId === "robot-mini" && index === 1) continue;
+        // Siêu giáp đã bấm một lần thì tự bọc, giao diện ẩn nút (`coatReady`).
+        if (mon.cardId === D.GIAP && index === 0 && !D.coatReady(s, mon.uid)) continue;
         put("skill", `Skill ${name} #${index}`, (d) => D.declareSkill(d, mon.uid, target, index, extra));
         put("skill", `Skill ${name} #${index}`, (d) => D.useSkill(d, mon.uid, target, index, false, extra));
       }
