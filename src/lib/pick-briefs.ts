@@ -33,7 +33,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "guong-phong-ho": ["{act|Chặn} đòn giáp lá cà và {act|cướp} 1/2 chỉ số của {foe|quái thú đang tấn công}"],
   "ma-thuat-da-chieu": ["{act|Rút} 1 lá phù thủy yếu nhất trong bộ bài lên tay"], // Claude đề xuất 14/12, chờ duyệt
   "ma-thuat-da-chieu-2": ["{act|Hiến tế} 1 quái thú để {act|huỷ} đòn và {act|tiêu diệt} {foe|quái thú tấn công}", "{act|Rút} phù thủy mạnh nhất trong bộ bài lên tay, giảm 1 sao"], // Claude đề xuất 14/12, chờ duyệt
-  "nha-ao-thuat-bong-toi": ["Khi triệu hồi chọn 2 lá phép hắc thuật lên tay, và mỗi lần bạn dùng phép thì khắc ấn chú lên kẻ địch mạnh nhất", "Quả cầu bóng tối gây 5 sát thương phép, người chơi chịu tương tự khi nó đánh quái", "Nghi thức hiến tế 2 quái nhỏ để đổi lấy Vùng hỗn mang"], // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
+  "nha-ao-thuat-bong-toi": ["Khi triệu hồi chọn 2 lá phép hắc thuật lên tay, và mỗi lần bạn dùng phép thì khắc ấn chú lên kẻ địch mạnh nhất", "Quả cầu bóng tối gây 5 sát thương phép, {foe|người chơi} chịu tương tự khi nó đánh quái", "Nghi thức hiến tế 2 quái nhỏ để đổi lấy Vùng hỗn mang"], // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
   "thay-doi-trai-tim": ["{act|Chọn} 1 quái thú đồng minh và 1 kẻ địch từ 2 sao trở xuống", "Cấp lại đầy đủ hành động cho cả hai đến hết lượt"], // Claude viết 19/12, tự duyệt
   "danh-cap-linh-hon": ["{act|Đánh cắp} linh hồn 1 {foe|kẻ địch}, {foe|quái gốc} bị giải giới và trói chân đến khi linh hồn chết"], // Claude viết 19/12, tự duyệt
   "may-chem": ["Không có skill, chỉ {act|tấn công} bằng {atk|đòn đánh thường}"], // Claude viết 22/12, tự duyệt
@@ -113,7 +113,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "cuc-bong-ma-quai": ["Tự {act|phát nổ} khi giáp lá cà", "{act|Tự nhân đôi} sau khi bị tiêu diệt"],
   "quai-thu-thien-su": ["{act|Làm tăng} mana mộ nhanh hơn"],
   "tinh-linh-dan-hac": ["{act|Tạo thêm} {mana|mana} cho bạn"],
-  "thien-su-vo-hinh": ["{act|Rút} 1 lá khi {act|gây} sát thương lên người chơi"],
+  "thien-su-vo-hinh": ["{act|Rút} 1 lá khi {act|gây} sát thương lên {foe|người chơi}"],
   "robot-mini": ["{act|Lấy} 1 quái trong bộ bài của bạn lên tay", "Nếu chọn Long thần hoàn thì hồi 1 mana và thêm 1 mana mộ", "{act|Lắp ghép} với Long thần hoàn để {act|cường hoá} cho nó"],
   "te-giac-be-con": ["{act|Tiến hoá} sau khi ra đòn đủ"],
   // Slime hồi sinh 08/12: Claude viết, CHỜ chủ game duyệt.
@@ -122,10 +122,10 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "chimera": ["Khi tấn công, phòng ngự về 0: 1/2 thủ thành sát thương vật lý, 1/2 thủ phép thành sát thương phép, công hiện có thành sát thương chuẩn", "Bị đánh thì phần phòng ngự chặn được {act|chuyển} thành công cho đòn đánh kế", "{blood|Chết} chưa kịp đánh thì ra đòn cuối lên quái địch mạnh nhất", "Không trả đòn, chỉ ra đòn khi tự tấn công"],
   "berfomet": ["Bị đánh thì phần phòng ngự chặn được {act|chuyển} thành công cho đòn đánh kế", "{blood|Chết} chưa kịp đánh thì ra đòn cuối lên quái địch mạnh nhất", "Không trả đòn, chỉ ra đòn khi tự tấn công"],
   // Nữ Phù Thuỷ Bóng Đêm: chủ game ĐÃ DUYỆT 15/12.
-  "nu-phu-thuy-bong-dem": ["Mỗi lượt của bạn, trả 1 mana để chọn 1 trong 3 lá phép hắc thuật lấy lên tay", "Cứ 3 lần đồng minh kích hoạt skill, khắc ấn chú hắc thuật lên kẻ địch mạnh nhất", "Quả cầu bóng đêm gây 3 sát thương phép lên 1 kẻ địch, người chơi chịu 50% sát thương quái thú gánh", "Khi có Phù Thuỷ Áo Đen trên sân, bắt chước hành động của ông ấy"],
+  "nu-phu-thuy-bong-dem": ["Mỗi lượt của bạn, trả 1 mana để chọn 1 trong 3 lá phép hắc thuật lấy lên tay", "Cứ 3 lần đồng minh kích hoạt skill, khắc ấn chú hắc thuật lên kẻ địch mạnh nhất", "Quả cầu bóng đêm gây 3 sát thương phép lên 1 kẻ địch, {foe|người chơi} chịu 50% sát thương quái thú gánh", "Khi có Phù Thuỷ Áo Đen trên sân, bắt chước hành động của ông ấy"],
   "ac-quy-gilfer": ["Khi bị tiêu diệt, chọn 1 kẻ địch và {act|ám} vĩnh viễn kẻ đó", "Cuối mỗi lượt, giảm thêm 1 sát thương do kẻ bị ám gây ra", "Nếu ở lượt của đối thủ mà kẻ bị ám không gây được bất kỳ sát thương nào, nó {blood|bị tiêu diệt}"],
   // Cự thần binh Obelisk: Claude viết, CHỜ chủ game duyệt (15/12).
-  "cu-than-binh-obelisk": ["Cần hiến tế 4 quái thú để triệu hồi", "Sát thương trực tiếp từ phép, hiệu ứng trục xuất và vô hiệu của đối thủ không có tác dụng với ta", "Phép hồi sinh chỉ giữ ta sống lại trong 1 lượt", "Hiến tế quái thú để nạp Cú đấm hủy diệt hoặc Nguồn năng lượng cho đòn đánh tay kế"],
+  "cu-than-binh-obelisk": ["Cần hiến tế 4 quái thú để triệu hồi", "Sát thương trực tiếp từ phép, hiệu ứng trục xuất và vô hiệu của đối thủ không có tác dụng với ta", "Phép hồi sinh chỉ giữ ta sống lại trong 1 lượt", "Hiến tế quái thú để nạp {skname|Cú đấm hủy diệt} hoặc {skname|Nguồn năng lượng} cho đòn đánh tay kế"],
   // Claude viết, CHỜ chủ game duyệt (15/12).
   "duc-than-long-ra": ["Hiến tế 4 quái thú để triệu hồi, nhận 50% chỉ số của chúng", "Sát thương trực tiếp từ phép, hiệu ứng trục xuất và vô hiệu của đối thủ không có tác dụng với ta", "Phép hồi sinh chỉ giữ ta sống lại trong 1 lượt", "Tiêu hao 4 mana, tiêu diệt toàn bộ quái thú địch"],
   // Siêu ma đạo kiếm sĩ: Claude viết, CHỜ chủ game duyệt (16/12).
@@ -141,7 +141,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "slime-hoi-sinh": ["{act|Tự chặn thay} cho mọi mục tiêu, {act|hồi sinh} khi chết, trả mana duy trì mỗi đầu lượt"],
   "than-rong-bau-troi-osiris": ["Chỉ triệu hồi được bằng hiến tế đủ 4 quái", "Sát thương trực tiếp từ phép, hiệu ứng trục xuất và vô hiệu của đối thủ không có tác dụng với nó", "Phép hồi sinh chỉ giữ nó sống lại trong 1 lượt", "Quái đối thủ vừa triệu hồi bị phong ấn rồi nổ 5 sát thương chuẩn cuối lượt", "Gây sát thương chuẩn bằng công lên 1 quái địch hoặc người chơi đối thủ"], // Claude viết 15/12, chờ duyệt.
   "vua-huyen-thu-gazelle": ["Bị nhắm gây sát thương thì tốn 1 mana {act|dịch chuyển né} {atk|đòn}, rồi {atk|ra đòn} lên quái địch mạnh nhất"],
-  "phu-thuy-ti-hon": ["{act|Gây} sát thương phép lên {foe|kẻ địch} hoặc người chơi"],
+  "phu-thuy-ti-hon": ["{act|Gây} sát thương phép lên {foe|kẻ địch} hoặc {foe|người chơi}"],
   "sau-non": ["{act|Hoá kén} và {act|tiến hoá} thành Ngài"],
   "trai-tim-hai-long": ["{act|Gây} sát thương đơn/ diện rộng", "{act|Chặn} ô của {foe|đối phương} khi hạ gục"],
   "sua-hut-ma-phap": ["{act|Tiêu diệt} {foe|quái thú} tấn công phép vào nó"],
@@ -150,7 +150,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "ke-san-moi-tu-than": ["{act|Truy sát} 1 mục tiêu liên tục cho đến khi gục"],
   "sat-nhan-bat-giu": ["{mute|Khoá cứng} {foe|1 quái thú địch}"],
   "kraken": ["{act|Tiêu diệt} {foe|quái thú tấn công vật lý} vào nó"],
-  "nang-va-gio": ["{act|Chặn} đòn khi bị nhắm và {act|thổi bay} mana của {foe|đối thủ}", "{act|Gây} sát thương chuẩn lên quái thú và người chơi 2 bên"],
+  "nang-va-gio": ["{act|Chặn} đòn khi bị nhắm và {act|thổi bay} mana của {foe|đối thủ}", "{act|Gây} sát thương chuẩn lên quái thú và {ally|người chơi 2 bên}"],
   "vua-suong-mu": ["{act|Đổi} {ally|1 quái thú đồng minh} với 1 trong 2 lá cùng mức máu trong bộ bài, lá mới vào sân ở trạng thái úp"],
   "than-gio": ["{act|Thổi} {foe|1 quái thú hoặc 1 lá tường thành} về bộ bài đối thủ, đối thủ rút 1 lá"],
   "rua-may-ban-da": ["{act|Dùng} quái trên sân của mình làm đạn để {act|gây} sát thương chuẩn"],
@@ -176,7 +176,7 @@ export const PICK_BRIEFS: Record<string, string[]> = {
   "rong-doi-quy": ["{act|Phóng} {spell|Hắc hoả} {act|gây} sát thương phép lên {foe|1 kẻ địch}, mỗi lượt tiếp tục {act|gây} sát thương"],
   "tieu-quy-co-sung": ["{act|Cường hoá} khi ra đòn, ra đòn lần nữa thì {act|giữ} vĩnh viễn và {act|hồi} {mana|mana}"],
   "qua-trung-sinh-menh": ["{blood|Bỏ} lá bài của mình và của {foe|đối phương}, rồi {act|rút} lại"],
-  "tu-than-cua-nhung-la-bai": ["{act|Tấn công} người chơi để {act|bắt huỷ} lá trên tay {foe|đối thủ}"],
+  "tu-than-cua-nhung-la-bai": ["{act|Tấn công} {foe|người chơi} để {act|bắt huỷ} lá trên tay {foe|đối thủ}"],
   "dong-ho-kho-doan": ["{act|Đổi} trạng thái hung bạo hoặc mỏng manh"],
   "doi-mat-tran-giu": ["{act|Giải giới} {foe|1 quái thú địch}"],
   "chien-binh-ky-nhong": ["{act|Tăng khả năng né} đòn tấn công mạnh khi bị nhắm"],

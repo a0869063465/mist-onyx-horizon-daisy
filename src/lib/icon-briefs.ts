@@ -173,9 +173,9 @@ function lines(at: SkillAt): string[] {
         : name === "Hiến tế tăng cường"
           ? ["Hiến tế 1 quái thú đồng minh khác, ta nhận 50% chỉ số của nó"]
           : name === "Hợp nhất sinh mệnh"
-            ? ["Hiến máu người chơi cho tới khi chỉ còn 1 máu, một nửa thành công cho ta, một nửa thành máu cho ta"]
+            ? ["Hiến máu {ally|người chơi} cho tới khi chỉ còn 1 máu, một nửa thành công cho ta, một nửa thành máu cho ta"]
             : name === "Phượng hoàng bất tử"
-              ? ["Tiêu diệt toàn bộ quái thú của đối thủ, không đánh vào người chơi"]
+              ? ["Tiêu diệt toàn bộ quái thú của đối thủ, không đánh vào {foe|người chơi}"]
               : [];
     // Cự thần binh Obelisk: Claude viết, CHỜ chủ game duyệt (15/12).
     case "cu-than-binh-obelisk":
@@ -274,7 +274,7 @@ function lines(at: SkillAt): string[] {
         : name === "Ấn chú hắc thuật"
           ? ["Cứ 3 lần đồng minh kích hoạt skill, khắc ấn chú hắc thuật lên kẻ địch mạnh nhất"]
           : name === "Quả cầu bóng đêm"
-            ? ["Gây 3 sát thương phép lên 1 kẻ địch", "Và người chơi chịu 50% sát thương quái thú gánh"]
+            ? ["Gây 3 sát thương phép lên 1 kẻ địch", "Và {foe|người chơi} chịu 50% sát thương quái thú gánh"]
             : name === "Học trò"
               ? ["Khi có Phù Thuỷ Áo Đen trên sân, bắt chước hành động của ông ấy"]
               : [];
@@ -299,7 +299,7 @@ function lines(at: SkillAt): string[] {
       return name === "Giáp thép"
         ? ["Khi bị 1 flow sát thương nhắm vào, tự tiêu hao 1 mana của chủ", "Nhận thêm 2 thủ, 2 thủ phép và 2 máu đến hết lượt", "Còn sống sau chuỗi thì nhận lại mana"]
         : name === "Phi thú"
-          ? ["Bay ra đỡ đòn cho bất kỳ quái đồng minh nào", "Đứng hàng sau vẫn đỡ được, nhưng không đỡ cho người chơi"]
+          ? ["Bay ra đỡ đòn cho bất kỳ quái đồng minh nào", "Đứng hàng sau vẫn đỡ được, nhưng không đỡ cho {ally|người chơi}"]
           : [];
     // Dòng tóm tắt Long thần hoàn: Claude viết, chủ game ĐÃ DUYỆT (nói ok, 19/12).
     case "long-than-hoan":
@@ -410,10 +410,10 @@ function lines(at: SkillAt): string[] {
       const pack = blow(mon, spellOnly(num(t, /gây\s*(\d+)\s*sát thương phép/, 4)));
       const poison =
         cardId === "ngai-khong-lo"
-          ? `Độc ${num(t, /chịu\s*(\d+)\s*sát thương chuẩn/, 1)} sát thương chuẩn mỗi lượt, ${num(t, /kéo dài\s*(\d+)\s*lượt/, 3)} lượt`
+          ? `{spell|Độc} ${num(t, /chịu\s*(\d+)\s*sát thương chuẩn/, 1)} sát thương chuẩn mỗi lượt, ${num(t, /kéo dài\s*(\d+)\s*lượt/, 3)} lượt`
           : cardId === "ngai-nu-hoang"
-            ? `Độc ${num(t, /độc trong\s*(\d+)\s*lượt/, 5)} lượt`
-            : "Độc vĩnh viễn";
+            ? `{spell|Độc} ${num(t, /độc trong\s*(\d+)\s*lượt/, 5)} lượt`
+            : "{spell|Độc vĩnh viễn}";
       return [deal(pack, " lên tất cả quái địch"), poison];
     }
   }
@@ -543,7 +543,7 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
         // Dòng của Phượng hoàng cũ (đổi tên 10/12).
         return ["Ban đòn đánh phép cho Long thần", "Và tăng cho nó 4 thủ đến đòn đánh tiếp theo"];
       case "man-che-phu-thuy":
-        return ["Khi người chơi bị tấn công, triệu hồi Phù Thuỷ Áo Đen và dùng Quả cầu bóng tối lên kẻ tấn công", "Phù Thuỷ Áo Đen ở mộ: lấy nó lại lên tay"];
+        return ["Khi {ally|người chơi} bị tấn công, triệu hồi Phù Thuỷ Áo Đen và dùng Quả cầu bóng tối lên kẻ tấn công", "Phù Thuỷ Áo Đen ở mộ: lấy nó lại lên tay"];
       case "hoi-sinh-quai-thu":
         return ["Hồi sinh {ally|quái thú đã chết của cả 2 phe}", "Lao ra chặn đòn đánh, ở lại 2 lượt (phép chậm: 3 lượt)"];
       case "hac-thuat-cong-kich": {
@@ -560,7 +560,7 @@ export function spellBrief(duel: Duel, spellId: string, owner: Side, rebound = f
       case "giai-thoat-linh-hon":
         return ["Xoá mọi quái thú trong mộ của cả hai bên", "Huỷ bản sao cùng tên trên tay và trong bộ bài", "Lá án ngữ như tường thành: quái hy sinh về sau cũng mang bản cùng tên xuống mộ"]; // Claude viết 17/12, chủ game ĐÃ DUYỆT 17/12
       case "guong-cua-cac-linh-hon":
-        return ["Án ngữ trên sân như tường thành", "Mỗi khi 1 quái thú xuống mộ, gây 1 sát thương vào người chơi phía còn lại"]; // Claude viết 19/12, chờ duyệt.
+        return ["Án ngữ trên sân như tường thành", "Mỗi khi 1 quái thú xuống mộ, gây 1 sát thương vào {foe|người chơi} phía còn lại"]; // Claude viết 19/12, chờ duyệt.
       case "thay-doi-trai-tim":
         return ["Chọn 1 quái thú đồng minh và 1 kẻ địch từ 2 sao trở xuống", "Cấp lại đầy đủ hành động cho cả hai đến hết lượt"]; // Claude viết 19/12, tự duyệt
       case "danh-cap-linh-hon":

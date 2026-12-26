@@ -51,7 +51,7 @@ const ROLE_RULES: Array<{ ink: RoleInk; re: RegExp }> = [
   rule("skname", String.raw`nội tại`),
   // "ra sân", "rời sân" là mốc hành động (vàng, như mức 3); "trên sân", "về tay", "bộ bài", "mộ" là vị trí (nâu cát).
   rule("act", String.raw`ra sân|rời sân`),
-  rule("place", String.raw`mỗi\s+(?:bên|phe|phía)|(?:trên|ở|về|từ|lên|vào)\s+(?:sân|tay|xấp bài|bộ bài|mộ)|trên cùng xấp bài|hàng trước|hàng sau|ô thành|tường thành|Vùng hỗn mang|Gương phòng hộ|Giải thoát linh hồn|bộ bài|xấp bài|mộ`),
+  rule("place", String.raw`mỗi\s+(?:bên|phe|phía)|(?:trên|ở|về|từ|lên|vào)\s+(?:sân|tay|xấp bài|bộ bài|mộ)|trên cùng xấp bài|hàng trước|hàng sau|cùng hàng|cả hàng|hàng còn lại|(?:xuống|toàn) sân|(?<=giữa\s)bộ|(?<=,\s)tay(?=\s+(?:và|hoặc))|(?<=và\s)sân|ô thành|tường thành|Vùng hỗn mang|Gương phòng hộ|Giải thoát linh hồn|bộ bài|xấp bài|mộ`),
   // Phe địch (đỏ).
   rule("foe", String.raw`người chơi đối thủ|(?:\d+\s+)?(?:quái\s+thú\s+địch|quái\s+địch|kẻ\s+địch)(?:\s+(?:bất\s+kỳ|đầu\s+tiên|khác|mạnh\s+nhất|yếu\s+nhất|ngẫu\s+nhiên))?|phe địch|đối thủ|đối phương|địch`),
   // Phe mình (xanh lá). "ta" và "bạn" là phe mình (mức 3 tô xanh lá).
@@ -70,7 +70,7 @@ const ROLE_RULES: Array<{ ink: RoleInk; re: RegExp }> = [
   // Số sao: xanh lá cả bốn mức (chủ game 21/12).
   rule("star1", String.raw`(?:quái(?:\s+thú)?\s+)?(?:(?:dưới|từ|trên|tối\s+đa|đủ)\s+)?\d+\s+sao(?:\s+trở\s+(?:lên|xuống))?`),
   // Mất mát (đỏ). "huỷ" KHÔNG đỏ nữa mà vàng (chủ game 21/12).
-  rule("blood", String.raw`bị\s+tiêu diệt|bị\s+hạ(?:\s+gục)?|hạ(?!\s+gục)|xuống(?=\s+mộ)|hy sinh|bỏ(?!\s+qua)|xoá|xé|loại bỏ|biến mất|mất(?:\s+\d+\s+máu)?|chết`),
+  rule("blood", String.raw`bị\s+tiêu diệt|bị\s+hạ(?:\s+gục)?|hạ(?!\s+gục)|xuống(?=\s+mộ)|hy sinh|bỏ(?!\s+qua)|xoá|xé|loại bỏ|biến mất|mất(?:\s+\d+\s+máu)?|chết|gục`),
   // "Tiêu diệt" là hành động của kẻ chủ động (vàng, chủ game 22/12). "bị tiêu diệt" là sự kiện mất quái nên ở rule `blood` ở trên (đỏ, chủ game 22/12).
   rule("act", String.raw`tiêu diệt|hạ\s+gục`),
   // Kháng phép / thủ phép (tím), số đi liền đã được sheet-ink tô.
@@ -86,12 +86,14 @@ const ROLE_RULES: Array<{ ink: RoleInk; re: RegExp }> = [
   rule("mute", String.raw`tê\s+liệt|ẩm\s+ướt|choáng|lời\s+nguyền|không\s+(?:thể\s+|được\s+)?(?:hành\s+động|tấn\s+công|chặn|che|đánh\s+thường|rút\s+bài)(?:\s+được)?|khống chế|(?:mọi\s+)?(?:trạng thái|hiệu ứng)\s+(?:xấu|bất lợi)|bất lợi|đóng băng|trói chân|giải giới|bịt miệng|khoá hành động|khoá cứng|bị khoá|ngăn(?:\s+chặn)?|vô\s+hiệu(?:\s+hoá)?`),
   // "N% chỉ số", "1/3 chỉ số", "một nửa chỉ số" (chỉ số chung, gồm công): cam như công (đồng bộ 22/12).
   rule("sheet-atk", String.raw`(?:\d+%|\d+/\d+|một\s+nửa)\s+(?:mọi\s+)?chỉ\s+số`),
+  // "Công" đứng lẻ (không kèm số) là chỉ số: cam. Không bắt "tấn công", "thành công" (thi triển được).
+  rule("sheet-atk", String.raw`(?:(?<!(?:tấn|thành)\s)|(?<=(?:chuyển|nửa) thành\s))công(?!\s+thức)`),
   // Số lượt, số lần, thời hạn (xanh lam, như mức 3, đồng bộ 22/12): "mỗi lượt", "đến hết lượt", "lượt của đối thủ", "mỗi lần", "N lần".
-  rule("turn", String.raw`(?:ở\s+)?lượt\s+(?:của\s+(?:bạn|đối\s+thủ|đối\s+phương|nó|ta)|đối\s+thủ|sau|kế\s+tiếp|kế|này|đó|chung)|(?:đầu|cuối)\s+(?:mỗi\s+)?lượt(?:\s+(?:đấu|của\s+(?:bạn|đối\s+thủ|chủ)))?|(?:đến\s+)?hết\s+lượt(?:\s+(?:này|kế\s+tiếp|kế|của\s+(?:bạn|đối\s+thủ|họ)))?|mỗi\s+(?:\d+\s+)?lượt(?:\s+đấu)?(?:\s+của\s+(?:bạn|đối\s+thủ))?|(?:trong|qua)\s+lượt(?:\s+(?:này|đó|sau))?|mỗi\s+(?:lần|khi)|(?:\d+|một|hai|ba)\s+lần(?:\s+mỗi\s+lượt)?|(?:\d+\s+)?stack|gấp\s+(?:đôi|ba)|lượt`),
+  rule("turn", String.raw`(?:ở\s+)?lượt\s+(?:của\s+(?:bạn|đối\s+thủ|đối\s+phương|nó|ta)|đối\s+thủ|sau|kế\s+tiếp|kế|này|đó|chung)|(?:đầu|cuối)\s+(?:mỗi\s+)?lượt(?:\s+(?:đấu|của\s+(?:bạn|đối\s+thủ|chủ)))?|(?:đến\s+)?hết\s+lượt(?:\s+(?:này|kế\s+tiếp|kế|của\s+(?:bạn|đối\s+thủ|họ)))?|mỗi\s+(?:\d+\s+)?lượt(?:\s+đấu)?(?:\s+của\s+(?:bạn|đối\s+thủ))?|(?:trong|qua)\s+lượt(?:\s+(?:này|đó|sau))?|mỗi\s+(?:lần|khi)|(?:\d+|một|hai|ba)\s+lần(?:\s+mỗi\s+lượt)?|(?:tới|đến)\s+hết\s+vòng|(?:\d+\s+)?stack|gấp\s+(?:đôi|ba)|lượt`),
   // "Sát thương" đứng trơn (không kèm số, không phải phép/vật lý/chuẩn/kỹ năng) là hành động (vàng).
   { ink: "act", re: /(?<![\p{L}\d])sát thương(?!\s+(?:phép|vật lý|chuẩn|kỹ năng))(?![\p{L}])/iu },
   // Hành động của người chơi và quái (vàng). "huỷ" vàng (chủ game 21/12).
-  rule("act", String.raw`gây|hiến|trở về(?!\s+(?:tay|bộ|sân|mộ|xấp))|gắn|triệu hồi|rút ngẫu nhiên|rút|tạo bản sao|tạo thêm|tạo ra|tạo|tiêu hao|hiến tế|hoán đổi|đổi chỗ|đổi hướng|đổi|hồi sinh|lật ngửa|lật|kích hoạt|chọn|trao lại|đổi lại|chịu tương tự|chịu|gánh thêm|khắc|huỷ bỏ|huỷ|giải trừ|giải thoát|thi triển|phát động|phát nổ|nhắm\s+(?:đến|vào)|nhắm|phản(?:\s+lại)?|dùng|ban|tăng|giảm|hoàn lại|chuyển thành|chuyển|đưa|đẩy|tách|nhân đôi|dịch chuyển|che chắn|chặn|cướp\s+lượt|cướp|buộc|nguyền|tích luỹ|tích điện|kích ấn|dung hợp|duy trì|tốn|bắn|phóng|hút|thổi\s+bay|thổi|xáo|giữ|gọi|thu\s+hồi|thu|lấy|trả|nhận|hồi|úp|giấu|làm hiện hình|né|truy sát|chiếm|đánh cắp|phá|thế chỗ|kích động|ăn mòn|ném|xuyên`),
+  rule("act", String.raw`gây|hiến|trở về(?!\s+(?:tay|bộ|sân|mộ|xấp))|gắn|triệu hồi|rút ngẫu nhiên|rút|tạo bản sao|tạo thêm|tạo ra|tạo|tiêu hao|hiến tế|hoán đổi|đổi chỗ|đổi hướng|đổi|hồi sinh|lật ngửa|lật|kích hoạt|chọn|trao lại|đổi lại|chịu tương tự|chịu|gánh thêm|khắc|huỷ bỏ|huỷ|giải trừ|giải thoát|thi triển|phát động|phát nổ|nhắm\s+(?:đến|vào)|nhắm|phản(?:\s+lại)?|dùng|ban|tăng|giảm|hoàn lại|chuyển thành|chuyển|đưa|đẩy|tách|nhân đôi|dịch chuyển|che chắn|chặn|cướp\s+lượt|cướp|buộc|nguyền|tích luỹ|tích điện|kích ấn|dung hợp|duy trì|tốn|bắn|phóng|hút|thổi\s+bay|thổi|xáo|giữ|gọi|thu\s+hồi|thu|lấy|trả|nhận|hồi|úp|giấu|làm hiện hình|né|đỡ(?:\s+đòn)?|kích lại|nổ|ám(?=\s+vĩnh viễn)|(?:thay\s+)?đổi\s+hàng|truy sát|chiếm|đánh cắp|phá|thế chỗ|kích động|ăn mòn|ném|xuyên`),
 ];
 
 type Part<T extends string> = { text: string; ink?: T | RoleInk };

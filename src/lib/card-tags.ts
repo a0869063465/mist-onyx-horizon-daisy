@@ -201,6 +201,12 @@ TAGGED_SKILLS["Tiểu quỷ có sừng"] = {
   },
 };
 Object.assign(TAGGED_SPELLS, {
+  // Chữ lá phép chủ game giữ nguyên từng chữ (kể cả "đânh"), chỉ gắn màu.
+  "Vó ngựa huỷ diệt": {
+    lines: [
+      "{spell|Tấn công thần tốc} {foe|1 kẻ địch}, nếu {act|hạ được} nó, {act|duy trì} tiếp {sheet-atk|công} hiện tại cho {atk|đòn đânh kế} {turn|trong lượt} và {act|tạo} {place|trên tay} 1 lá {spell|Vó ngựa huỷ diệt}.",
+    ],
+  },
   "Xiềng xích phá hoại": {
     lines: [
       "{act|Giải thoát} cho tất cả {mon|quái thú} đang có trong {place|mộ} của {ally|cả 2 bên}, {blood|huỷ} tất cả bản sao cùng tên ra khỏi {place|tay} và {place|bộ bài}, đồng thời {blood|xoá} chúng khỏi danh sách quái có thể tương tác từ {place|mộ}.",
