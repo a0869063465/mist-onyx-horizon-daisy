@@ -242,6 +242,15 @@ test("Hoán đổi đưa Tê giáp phi thú vào chỗ bị nhắm: Giáp thép 
   assert.equal(n.players[1].orb, 2, "tiêu hao 1 mana");
 });
 
+test("Hỏi Tiến hóa của Long thần hoàn còn mở mà đã khai báo đòn khác: trả lời sau không hiến tế, không cộng công", () => {
+  let s = board([mon("d", "long-than-hoan"), mon("m", "soi-con"), mon("r", "te-giac-be-con")], []);
+  s = D.attackFace({ ...s, swordAsk: { uid: "d", kind: "face", dragon: true } }, "r");
+  assert.equal(s.pending?.kind, "face", s.log.join(" / "));
+  const n = D.answerSword(s, true);
+  assert.equal(n.swordAsk, null);
+  assert.deepEqual(n.players[0].field.map((unit) => unit && [unit.uid, unit.atk, unit.blessAtk ?? 0]), s.players[0].field.map((unit) => unit && [unit.uid, unit.atk, unit.blessAtk ?? 0]));
+});
+
 /* Bài mới thêm ở trên dòng này. */
 console.log(failed ? `HỎNG ${failed} bài` : "ĐẠT hết");
 await server.close();

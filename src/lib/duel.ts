@@ -3657,6 +3657,8 @@ export function answerSword(state: Duel, yes: boolean): Duel {
   const ask = state.swordAsk;
   if (!ask) return state;
   let next: Duel = { ...state, swordAsk: null };
+  // Đã khai báo đòn khác khi câu hỏi còn mở: đòn được hỏi không ra nữa, không trả giá gì cho nó.
+  if (state.step !== "main" || state.pending) return note(next, "Đòn này không còn khai báo được.");
   if (yes && ask.dragon) {
     const armed = armDragonOffer(next, ask.uid);
     if (!armed) return note(next, "Không còn quái 1 sao để hiến tế.");
