@@ -208,6 +208,24 @@ await test("hai tab chung máy: tab kia không mang ván của người trước
   history.resetHistoryFallback();
 });
 
+await test("đăng ký tới nơi mà mất câu trả lời: đăng nhập lại không xoá dữ liệu đang có trên máy", async () => {
+  const name = "matloi01";
+  const local = { "clash-stars": "70", "clash-owned": J(["rong-con"]) };
+  const reach = async (first) => (await first(), (await loginCore(sql, { username: name, password: "matkhau1" })).account);
+  const account = await reach(() => registerCore(sql, { username: name, password: "matkhau1", confirm: "matkhau1", email: `${name}@x.co`, playerId: "" }));
+  const after = onData(local, () => (store.triedRegister(` ${name.toUpperCase()} `), store.afterLogin(account))).data;
+  assert.deepEqual([after["clash-stars"], after["clash-owned"]], ["70", J(["rong-con"])]);
+  assert.equal(after.cbreg, undefined);
+  // Rồi lên kho được.
+  const d = { data: Object.fromEntries(Object.entries(after).filter(([k]) => k === "clash-stars" || k === "clash-owned")), meta: { user: "x", rev: 0, base: {} } };
+  assert.ok(await syncRun({ read: () => ({ ...d.data }), write: (k, v) => (d.data[k] = v), loadMeta: () => structuredClone(d.meta), saveMeta: (m) => (d.meta = structuredClone(m)), send: (push) => pushState(sql, name, structuredClone(push)) }));
+  assert.equal((await readState(sql, name)).data["clash-stars"], "70");
+  // Tài khoản khác, hoặc tài khoản đã có dữ liệu trên kho: vẫn theo kho như cũ.
+  assert.equal(onData(local, () => (store.triedRegister("nguoikhac"), store.afterLogin(account))).data["clash-stars"], undefined);
+  const used = (await loginCore(sql, { username: name, password: "matkhau1" })).account;
+  assert.equal(onData({ "clash-stars": "1" }, () => (store.triedRegister(name), store.afterLogin(used))).data["clash-stars"], "70");
+});
+
 await server.close();
 console.log(failed ? `${failed} bài hỏng` : "đạt hết");
 process.exit(failed ? 1 : 0);

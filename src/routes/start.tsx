@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import "@/home-lobby.css";
 import "@/auth-screens.css";
 import { loginAccount, registerAccount, saveCharacter, displayTaken } from "@/lib/account";
-import { afterCharacter, afterLogin, afterRegister, savedAccount } from "@/lib/account-store";
+import { afterCharacter, afterLogin, afterRegister, savedAccount, triedRegister } from "@/lib/account-store";
 import { playerId } from "@/lib/friend-state";
 import { randomMachineName } from "@/lib/machines";
 import { playUi } from "@/lib/sfx";
@@ -112,6 +112,7 @@ function Start() {
     setBusy(true);
     playUi("select");
     try {
+      triedRegister(user);
       const res = await registerAccount({ data: { username: user, password: pass, confirm: again, email: mail, playerId: playerId() } });
       if (!res.ok) return say(res.error);
       afterRegister(res.account);

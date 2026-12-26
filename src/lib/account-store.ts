@@ -23,6 +23,8 @@ export const DEVICE_KEYS = new Set([ACCOUNT_KEY, "clash-sound", "clash-vol-fx", 
 const LEFT_KEY = "cbleft";
 /** Dữ liệu của tài khoản trước, chưa chắc đã lên kho hết, cất lại khi người khác đăng nhập trên máy này. */
 const KEEP_KEY = "cbkeep";
+/** Tên vừa gửi đăng ký mà chưa biết kết quả (mất câu trả lời). */
+const TRIED_KEY = "cbreg";
 /** Tab này đang giữ dữ liệu của tài khoản nào (sessionStorage). */
 const TAB_KEY = "cbtab";
 
@@ -185,10 +187,23 @@ function restoreDevice(data: string | null) {
   }
 }
 
+/**
+ * Gọi trước khi gửi đăng ký. Máy chủ tạo xong tài khoản mà mất câu trả lời thì người chơi chỉ còn cách đăng nhập; lúc đó
+ * dữ liệu trên máy chưa lên kho, dọn máy như đăng nhập thường là mất hết.
+ */
+export function triedRegister(username: string) {
+  try {
+    localStorage.setItem(TRIED_KEY, username.trim().toLowerCase());
+  } catch {
+    // Máy đầy: vẫn đăng ký được.
+  }
+}
+
 /** Sau khi đăng ký: dữ liệu máy giữ nguyên, ID người chơi theo tài khoản. */
 export function afterRegister(account: AccountView) {
   const { data: _data, ...saved } = account;
   keepLeft();
+  localStorage.removeItem(TRIED_KEY);
   localStorage.setItem(ID_KEY, account.playerId);
   writeAccount(saved);
 }
@@ -197,7 +212,10 @@ export function afterRegister(account: AccountView) {
 export function afterLogin(account: AccountView) {
   const { data, ...saved } = account;
   const name = account.username.toLowerCase();
-  if (localStorage.getItem(LEFT_KEY) === name) {
+  // Lần đăng ký tên này tới nơi mà mất câu trả lời: tài khoản mới tinh, dữ liệu trên máy là của nó.
+  const mine = localStorage.getItem(TRIED_KEY) === name && !localStorage.getItem(LEFT_KEY) && !account.displayName && !data;
+  localStorage.removeItem(TRIED_KEY);
+  if (mine || localStorage.getItem(LEFT_KEY) === name) {
     // Cùng tài khoản, phiên trước bị đóng giữa chừng: máy còn thay đổi chưa gửi, giữ nguyên rồi đồng bộ sẽ gộp.
     localStorage.removeItem(LEFT_KEY);
     reownMeta(localStorage.getItem(SYNC_KEY), account.token);
