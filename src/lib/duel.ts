@@ -3939,9 +3939,13 @@ function stuck(mon: FieldMon) {
 export const DISARMER = "doi-mat-tran-giu";
 
 /** Đang bị Tê liệt: mọi skill bị vô hiệu hoá (cả thế công/thủ, tự đổi trạng thái của đồng hồ). */
-/** Keyword tạm thời để hiện icon (chủ game 26/12): Đàn áp khi đang có Máu chiến hoặc Long thần hoàn ở dạng Bạch hổ. */
-export function grantedKeywords(mon: FieldMon): "dan-ap"[] {
-  return mon.fury || (mon.cardId === DRAGON && wears(mon, DRAGON_CARDS.tiger)) ? ["dan-ap"] : [];
+/** Keyword tạm thời để hiện icon (chủ game 26/12): Đàn áp khi đang có Máu chiến hoặc Long thần hoàn ở dạng Bạch hổ; Liên hoàn khi Long thần hoàn đạt 5 sao. */
+export function grantedKeywords(mon: FieldMon): ("dan-ap" | "thao-vat")[] {
+  const out: ("dan-ap" | "thao-vat")[] = [];
+  if (mon.fury || (mon.cardId === DRAGON && wears(mon, DRAGON_CARDS.tiger))) out.push("dan-ap");
+  // Long thần hoàn đạt mốc 5 sao được hành động thêm như Liên hoàn (chủ game 26/12).
+  if (dragonTier(mon) >= DRAGON_DEFT_STARS && !numb(mon)) out.push("thao-vat");
+  return out;
 }
 
 export function disarmed(mon: FieldMon | null | undefined): boolean {

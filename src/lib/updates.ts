@@ -113,6 +113,7 @@ const SEALED: UpdateRelease[] = [
 
 /** Cũ ở trên, mới ở dưới. Đủ 10 dòng thì tự mở phiên bản mới. */
 export const PENDING_NOTES: string[] = [
+  "Long thần hoàn đạt 5 sao giờ hiện icon Liên hoàn.",
   "Keyword Hộ vệ giờ đứng hàng nào cũng đỡ được đòn cho người chơi và quái đồng minh, và không còn bắt buộc đặt ở hàng trước.",
   "Quái đang có Máu chiến và Long thần hoàn ở dạng Bạch hổ hiện thêm icon Đàn áp trên lá, hết hiệu lực thì icon mất.",
   "Keyword mới Đàn áp: Dực Thần Long Ra, Cự thần binh Obelisk và Osiris mang keyword này, khi tấn công thì nội tại của quái bị đánh không kích hoạt trong đòn đó.",
