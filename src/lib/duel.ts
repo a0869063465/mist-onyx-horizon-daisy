@@ -12977,7 +12977,10 @@ export function castSpell(state: Duel, handIndex: number, targetUid: string | nu
   const used = handCopies(state.players[side].hand, cardId) > handCopies(next.players[side].hand, cardId) || ((cardId === SPRING || cardId === SPRING_WORN) && next.players[side] !== state.players[side]);
   if (!used || !sideGirls(state, side).some((mon) => mon.uid === targetUid)) return next;
   const blessed = blessKeep(next, [targetUid], false);
-  return blessed.line ? note(blessed.state, blessed.line.trim(), "heal") : next;
+  if (!blessed.line) return next;
+  // Loé và đếm Ấn chú hắc thuật ngay trong việc này, không để đọng sang việc kế tiếp.
+  const lit = withFlash(state, note(blessed.state, blessed.line.trim(), "heal"));
+  return settleNight(state, { kind: "spell", actor: side, ok: true, cardId, target: null, end: null }, lit, false);
 }
 
 function castSpellRun(state: Duel, handIndex: number, targetUid: string | null = null, replay = false, sourceUid: string | null = null): Duel {
@@ -13019,7 +13022,7 @@ function castSpellRun(state: Duel, handIndex: number, targetUid: string | null =
     // Hấp thụ ma pháp không hoàn lại tài nguyên (chủ game 14/12, mọi lá): chi phí ngoài mana + lá (quái hiến tế của
     // Ma thuật đa chiều Lần 2) đã trả lúc dùng nên ảnh chụp lấy bàn sau khi trả (kể cả hiệu ứng chết), chỉ trả lại chuỗi.
     const base = cardId === MULTI_WORN ? { ...done, step: state.step, pending: state.pending, hold: state.hold } : snap;
-    const back = wile ? (wile.free ? lockWiler(base, wile.bird) : settleKin(blessGirls(base, [wile.bird], true).state)) : base;
+    const back = wile ? (wile.free ? lockWiler(base, wile.bird) : unlit(() => settleKin(blessGirls(base, [wile.bird], true).state))) : base;
     return { ...done, hold: { ...done.hold, eat: { card: cardId, side, back } } };
   }
   return done;
@@ -14014,6 +14017,16 @@ export function fogged(player: Player): boolean {
  */
 function flashMon(uid: string) {
   if (!dodgeOff && !listingChoices) dodgeSeen.push(uid);
+}
+
+/** Tính một bàn cờ để dành (Hấp thụ ma pháp nuốt lá thì mới dùng tới): nội tại trong đó không loé, kẻo việc kế tiếp loé nhầm. */
+function unlit<T>(run: () => T): T {
+  const lit = dodgeSeen.length;
+  try {
+    return run();
+  } finally {
+    dodgeSeen.length = Math.min(dodgeSeen.length, lit);
+  }
 }
 
 /** Gắn các quái vừa chớp vào trận (trang trận so `dodge.id` để chớp). */
@@ -24345,7 +24358,7 @@ function blessKeep(state: Duel, uids: string[], lock: boolean): { state: Duel; l
   const blessed = raw.line ? { ...raw, state: settleKin(raw.state) } : raw;
   const eat = blessed.state.hold?.eat;
   if (!blessed.line || !eat || !blessed.state.hold) return blessed;
-  const back = settleKin(blessGirls(eat.back, uids, lock).state);
+  const back = unlit(() => settleKin(blessGirls(eat.back, uids, lock).state));
   return { state: { ...blessed.state, hold: { ...blessed.state.hold, eat: { ...eat, back } } }, line: blessed.line };
 }
 
