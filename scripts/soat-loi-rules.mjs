@@ -264,6 +264,13 @@ test("Giải quyết đòn giáp lá cà không ghi vào trận cũ (lửa của
   }
 });
 
+test("Hiến tế của Long thần hoàn: đòn bị huỷ thì hết lượt mất cả xuyên chặn, không để dành cho đòn sau", () => {
+  let s = board([mon("d", "long-than-hoan", { dragonPierce: true, blessAtk: 4, dim: true })], []);
+  s = D.endTurn(D.endTurn(s));
+  assert.equal(s.clock, 5, s.live);
+  assert.ok(!s.players[0].field[0].dragonPierce);
+});
+
 /* Bài mới thêm ở trên dòng này. */
 console.log(failed ? `HỎNG ${failed} bài` : "ĐẠT hết");
 await server.close();

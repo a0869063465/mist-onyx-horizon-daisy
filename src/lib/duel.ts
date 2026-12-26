@@ -18809,6 +18809,8 @@ function endTurnCore(state: Duel): Duel {
         blessAtk: 0,
         blessDmg: 0,
         nextDef: 0,
+        // Xuyên chặn của Hiến tế (Long thần hoàn) chỉ cho đòn đã trả giá: đòn bị huỷ thì hết lượt mất cùng phần công.
+        dragonPierce: undefined,
         tempGuard: 0,
         noCover: undefined,
         fairyShot: undefined,
