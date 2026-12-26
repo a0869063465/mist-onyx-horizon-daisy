@@ -94,6 +94,8 @@ function createNeonSql(): Promise<Sql> {
     types.setTypeParser(OID_DATE, identity);
     types.setTypeParser(OID_INTERVAL, identity);
     const pool = new Pool({ connectionString: databaseUrl });
+    // Neon tự đóng kết nối rảnh. Không ai nghe lỗi này thì Node dừng cả máy chủ; pool tự bỏ kết nối hỏng và nối lại.
+    pool.on("error", (err) => console.error("[db] mất kết nối rảnh:", err.message));
     return toSql(async <T>(text: string, params: unknown[]) => {
       const res = await pool.query(text, params);
       return res.rows as T[];
