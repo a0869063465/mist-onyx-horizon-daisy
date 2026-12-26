@@ -39,7 +39,7 @@ import { fusionDeck, handFusionsFor, playTook, type HandFusion, vowBar, HORN_SKI
 
 /** Mana trong mộ cần cộng dồn để có đủ n sao (mốc 1, 3, 5, 7). */
 const starPrice = (n: number) => STAR_COST.slice(0, n).reduce((a, b) => a + b, 0);
-import { alertGlow, blockGlow, chaosGlow, chaosSummonGlow, drawGlow, fieldFuseWays, fieldGlow, fuseGlow, fuseWays, legal, pactGlow, primeGlow, readyGlow, spellGlow, spellUse, standGlow, summonGlow, unitLive, vowFeedGlow } from "@/lib/glow";
+import { alertGlow, blockGlow, blockWays, chaosGlow, chaosSummonGlow, drawGlow, fieldFuseWays, fieldGlow, fuseGlow, fuseWays, legal, pactGlow, primeGlow, readyGlow, spellGlow, spellUse, standGlow, summonGlow, unitLive, vowFeedGlow } from "@/lib/glow";
 import { AimMark } from "@/components/game/aim-mark";
 import { RowArrow, type SummonRow } from "@/components/game/row-arrow";
 import { AimPad, type PadBox, type PadDir } from "@/components/game/aim-pad";
@@ -8407,7 +8407,8 @@ function PlayPage() {
   function startBlock(uid: string) {
     setAim(null);
     if (branchLanes.current.length >= 2) {
-      setLaneBlock({ uid, at: 0, side: viewer });
+      const ways = duel ? blockWays(duel, viewer, uid) : [];
+      setLaneBlock({ uid, at: Math.max(0, branchLanes.current.findIndex((lane) => ways.includes(lane.hit))), side: viewer });
       return;
     }
     offerBlock(uid);
@@ -8861,7 +8862,15 @@ function PlayPage() {
       }
       // Chặn từng nhánh (chủ game 29/10): a front-row monster dropped onto the way of one branch of a spread stands in
       // front of it.
-      const lanes = branchLanes.current;
+      // Chỉ bắt vào các nhánh con này đỡ được, kẻo nhánh sát bên (đạn lạc vào chính nó) giành mất cú thả.
+      const ways = guard ? blockWays(duel, viewer, guard.uid) : [];
+      const fit = branchLanes.current.filter((lane) => ways.includes(lane.hit));
+      const lanes = fit.length ? fit : branchLanes.current;
+      // Thả lên icon của skill nhiều nhánh nhắm người chơi (Súng phóng lựu): đỡ nhánh vào người chơi.
+      if (guard && reactEl && pending?.kind === "beam" && !pending.target && fit.some((lane) => lane.hit === `face:${viewer}`)) {
+        apply(assignCover(duel, guard.uid, `face:${viewer}`));
+        return;
+      }
       if (guard && guard.row !== "back" && lanes.length && !reactEl && at) {
         const rect = document.querySelector(".board")?.getBoundingClientRect();
         if (rect) {
@@ -13401,7 +13410,8 @@ function PlayPage() {
             Boolean(swapAsk) || gatePicking;
           const youBlocked =
             !!mon && !frozen && mon.uid !== plan?.caster && !(plan ? plan.keys.has(`${viewer}-${index}`) : youHot) && (plan ? plan.you : youSpell);
-          const grabbable = !gate && !!mon && !!card && mon.cardId !== "chan-ken" && mon.stun <= 0 && !(mon.path ?? 0) && (coverDrag || (!tired(mon) && (canPlay || (canIntercept && mon.row !== "back") || flyFit(mon))));
+          // Skill nhiều nhánh (Súng phóng lựu trúng cả quái): `canIntercept` không tính, hỏi luật như viền vàng.
+          const grabbable = !gate && !!mon && !!card && mon.cardId !== "chan-ken" && mon.stun <= 0 && !(mon.path ?? 0) && (coverDrag || (!tired(mon) && (canPlay || ((canIntercept || (responding && mine && blockGlow(duel, viewer, mon.uid))) && mon.row !== "back") || flyFit(mon))));
           return (
             <BoardSlot
               key={`y${index}`}

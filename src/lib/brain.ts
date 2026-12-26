@@ -63,6 +63,7 @@ import {
   settleReel,
   settleWheel,
   spreadHits,
+  strayShot,
   spiritWard,
   hatFree,
   uncapHat,
@@ -1161,7 +1162,7 @@ function answerMoves(state: Duel): Move[] {
     if (hits && hits.length >= 2) {
       const branches = hits.filter((hit) => hit === `face:${ME}` || own.some((mon) => mon.uid === hit && mon.row === "back"));
       for (const mon of own) {
-        if (mon.row === "back" || hits.includes(mon.uid)) continue;
+        if (mon.row === "back" || (hits.includes(mon.uid) && !strayShot(state))) continue;
         for (const branch of branches) tryMove(list, state, ["cover", mon.uid, branch]);
       }
     }

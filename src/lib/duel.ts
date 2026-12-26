@@ -10384,6 +10384,15 @@ export function canSpirit(_state: Duel, _uid: string): boolean {
 }
 
 /**
+ * Súng phóng lựu bắn thẳng vào người chơi đang chờ (chủ game báo 26/12): mục tiêu là người chơi, quái chỉ dính đạn lạc chứ
+ * không bị nhắm, nên quái hàng trước vẫn đỡ được nhánh vào người chơi (skill vào người chơi thì chặn được).
+ */
+export function strayShot(state: Duel): boolean {
+  const pending = state.pending;
+  return Boolean(pending?.kind === "beam" && !pending.target && ownerCard(state, pending.caster) === "may-nem-bom-hinh-nhen");
+}
+
+/**
  * Chặn nhiều nhánh (chủ game 29/10): against a skill that lands on several, a front-row monster it does not land on
  * stands in front of the branch to a back-row monster or to its player (`branch`: the uid, or "face:N"); one branch
  * each, and the skill lands on it instead.
@@ -10455,7 +10464,7 @@ function assignBlockCore(state: Duel, blockerUid: string, withSkill = false, bra
     const covered = branch === `face:${defender}` || state.players[defender].field.some((mon) => mon?.uid === branch && (mon.row === "back" || flying || slimeAt));
     if (!covered) return note(state, "Quái chỉ chặn đòn vào người chơi hoặc vào hàng sau.");
     if (state.players[defender].field.some((mon) => mon?.uid === branch && mon.noCover)) return note(state, "Quái này không được che chắn.");
-    if (hits.includes(blockerUid)) return note(state, "Quái đang bị nhắm không chặn hộ được.");
+    if (hits.includes(blockerUid) && !(branch === `face:${defender}` && strayShot(state))) return note(state, "Quái đang bị nhắm không chặn hộ được.");
     const covers = state.hold.covers ?? [];
     if (covers.some((row) => row.blocker === blockerUid)) return note(state, "Mỗi quái chỉ chặn một nhánh.");
     if (covers.some((row) => row.target === branch)) return note(state, "Nhánh này đã có quái chặn.");
