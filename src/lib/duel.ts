@@ -17411,7 +17411,10 @@ export function confirmRecall(state: Duel, indexes: number[], rows: Array<"front
   const line = used.size > 0 ? `Đưa ${used.size} quái ra sân.` : "Không đưa quái ra sân.";
   // Kỵ sĩ bóng tối vừa ra sân: Vó ngựa huỷ diệt lên tay ngay. Chỉ bước này: chữ lá là "ra sân", không ghi là triệu hồi.
   const event: TraceEvent = { kind: "result", actor: side, ok: true, auto: true, cardId: null, target: null, end: null };
-  return settleHoof(state, event, note(pingStars(marked, side, before, placed.stars), line, "spell"));
+  const out = settleHoof(state, event, note(pingStars(marked, side, before, placed.stars), line, "spell"));
+  // Dọn trận ngay như việc kế tiếp sẽ làm (Valkyrion tính lại, quái ẩn vừa bị nhắm lật…): lấy chính trận này làm mốc nên quái vừa
+  // ra sân không bị coi là mới triệu hồi.
+  return tidied(out, out);
 }
 
 /** The cards that break Virus ăn mòn: while the side it eats holds one, each bite waits in the chain. */

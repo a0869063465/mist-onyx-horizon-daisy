@@ -205,6 +205,18 @@ test("Tê giác tiến hoá lên hàng trước: Valkyrion tính lại chỉ s�
   assert.deepEqual(strong(n), strong(D.attackFace(n, "-")));
 });
 
+test("Thu hồi quái thú xong: dọn trận ngay (Valkyrion tính lại, quái ẩn vừa bị nhắm lật), không chạy Khi triệu hồi", () => {
+  const s = { ...board([mon("v", D.VALK)], [mon("h", "hoa-an-thit-nguoi", { lurk: { left: 4, wake: 2, hit: true } })], [{ reserve: [{ id: "chien-binh-nam-cham-alpha", hp: 4, maxHp: 4 }] }, {}]) };
+  s.valkSeen = D.attackFace(s, "-").valkSeen;
+  const n = D.confirmRecall({ ...s, recall: { side: 0, caps: [2] } }, [0]);
+  assert.equal(n.players[0].field.filter(Boolean).length, 2, n.live);
+  assert.ok(!n.magnetAsk?.length, "không hỏi Hút/Đẩy");
+  assert.equal(n.players[1].field[0].lurk, undefined, "quái ẩn đã lật");
+  const next = D.attackFace(n, "-");
+  assert.equal(n.players[0].field[0].atk, next.players[0].field[0].atk, "công của Valkyrion");
+  assert.deepEqual(n.players[0].field[0].valk, next.players[0].field[0].valk);
+});
+
 /* Bài mới thêm ở trên dòng này. */
 console.log(failed ? `HỎNG ${failed} bài` : "ĐẠT hết");
 await server.close();
