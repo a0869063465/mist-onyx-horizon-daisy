@@ -11644,7 +11644,7 @@ function phoenixBlow(state: Duel, side: Side, attacker: FieldMon): Duel {
   });
   let next = patch(state, foe, settleCocoon(dropDead({ ...them, field: field as Player["field"] })));
   const mine = next.players[side];
-  next = patch(next, side, { ...mine, field: mine.field.map((mon) => (mon?.uid === attacker.uid ? { ...shedGuise(mon), dim: true } : mon)) as Player["field"] });
+  next = patch(next, side, { ...mine, field: mine.field.map((mon) => (mon?.uid === attacker.uid ? { ...shedGuise(spendBless(mon)), dim: true } : mon)) as Player["field"] });
   const name = shadeHidden(attacker) ? "Quái thú ẩn mình" : cardOf(attacker).name;
   const title = spellCard(DRAGON_HIGH_CARDS.phoenix)?.name ?? "Phượng hoàng long thần hiệu";
   return releaseLegend({ ...note(next, actNotice(title, [`${name} ra đòn lan toàn sân địch`, ...rows]), "spell"), step: "main", pending: null, hold: null, skill: null });
@@ -11785,7 +11785,7 @@ function godWaveBlow(state: Duel, side: Side, attacker: FieldMon): Duel {
     rows.push(`${pierceLabel(attacker)} gây ${pierce} sát thương lên người chơi`);
   }
   const mine = next.players[side];
-  next = patch(next, side, { ...mine, field: mine.field.map((mon) => (mon?.uid === attacker.uid ? { ...mon, godWave: undefined, godPunch: undefined, dim: true } : mon)) as Player["field"] });
+  next = patch(next, side, { ...mine, field: mine.field.map((mon) => (mon?.uid === attacker.uid ? { ...spendBless(mon), godWave: undefined, godPunch: undefined, dim: true } : mon)) as Player["field"] });
   const name = shadeHidden(attacker) ? "Quái thú ẩn mình" : cardOf(attacker).name;
   const done = releaseLegend({ ...note(next, actNotice(godName(GOD_WAVE_SKILL), [`${name} lao vào giữa bàn, xung kích lan toàn bộ quái thú địch`, ...rows]), "hit"), step: "main", pending: null, hold: null, skill: { id: OBELISK, index: GOD_WAVE_SKILL, aim: null, hits } });
   return pierce > 0 ? checkWinner(done) : done;

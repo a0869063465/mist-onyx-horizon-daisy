@@ -335,6 +335,17 @@ test("Giải phóng ma lực đủ 4 sao: Lời thề của Hiệp sĩ hộ vệ
   assert.equal(n.players[0].field[0].level, 2, n.log.at(-1));
 });
 
+test("Long thần hoàn ra đòn dạng Phượng hoàng: +4 công và xuyên chặn của Hiến tế chỉ cho đòn đó", () => {
+  let s = board([mon("d", D.DRAGON, { blessAtk: 4, dragonPierce: true, forms: ["long-than-phuong-hoang"] })], [mon("b", "linh-chien-da-khong-lo")]);
+  s = settle(D.attackMonster(s, "d", "b"));
+  assert.match(s.log.join(), /lan toàn sân địch/);
+  const unit = s.players[0].field[0];
+  assert.ok(!unit.blessAtk && !unit.dragonPierce, JSON.stringify([unit.blessAtk, unit.dragonPierce]));
+  // Đòn lan của Obelisk: phần công chỉ cho đòn kế (Ban phước) cũng hết theo đòn.
+  s = settle(D.attackMonster(board([mon("o", D.OBELISK, { blessAtk: 2, godWave: true })], [mon("b", "linh-chien-da-khong-lo")]), "o", "b"));
+  assert.ok(!s.players[0].field[0].godWave && !s.players[0].field[0].blessAtk, s.log.at(-1));
+});
+
 /* Bài mới thêm ở trên dòng này. */
 console.log(failed ? `HỎNG ${failed} bài` : "ĐẠT hết");
 await server.close();
