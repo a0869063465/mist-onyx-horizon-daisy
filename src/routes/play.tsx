@@ -6536,6 +6536,11 @@ function PlayPage() {
   useEffect(() => {
     if (laneBlock && (!duel || duel.step !== "respond" || duel.hold?.priority !== laneBlock.side || duel.hold?.blocker || branchLanes.current.length < 2)) setLaneBlock(null);
   }, [duel, laneBlock]);
+  // Hết câu hỏi Mượn xác mà chưa trả lời vật tế (đổi trận, tải lại thế cờ) thì quên bước chọn vật tế.
+  const borrowing = Boolean(duel?.borrowAsk);
+  useEffect(() => {
+    if (!borrowing) setRaAsk((now) => (now?.mode === "borrow" ? null : now));
+  }, [borrowing]);
 
   useEffect(() => {
     setOkFlare(false);
@@ -11770,7 +11775,8 @@ function PlayPage() {
           />
         );
       })() : null}
-      {duel.borrowAsk && (duel.borrowAsk.side === viewer || duel.mode === "net") ? (() => {
+      {/* Chọn Ra rồi thì nhường chỗ cho bảng vật tế (vẽ trước nên sẽ nằm dưới, kẹt trận); huỷ bảng đó thì bảng này mở lại. */}
+      {duel.borrowAsk && (duel.borrowAsk.side === viewer || duel.mode === "net") && !(raAsk?.mode === "borrow" && duel.borrowAsk.side === viewer) ? (() => {
         const ask = duel.borrowAsk!;
         const deadName = monsterCard(ask.dead)?.name ?? "đồng minh";
         return (
