@@ -384,6 +384,14 @@ test("Trái tim của thiên sứ, Linh hồn bất diệt lên quái đang bị
   }
 });
 
+test("Huỷ mũ trống: Tủ ma thuật tử thần trả con kia về chỗ ngay", () => {
+  const hat = { ...mon("h", "rong-con"), cardId: "mu", hp: 1, maxHp: 1, dim: true, abroad: 1 };
+  let s = board([hat], [mon("g", "rong-con", { abroad: 0 })]);
+  s = { ...s, box: { pair: [{ uid: "h", side: 1, slot: 2 }, { uid: "g", side: 0, slot: 0 }], shut: null, seq: 1 } };
+  const n = D.uncapHat(s, 0, "h", "front");
+  assert.ok(n.players[0].field.some((unit) => unit?.uid === "g"), n.log.at(-1));
+});
+
 /* Bài mới thêm ở trên dòng này. */
 console.log(failed ? `HỎNG ${failed} bài` : "ĐẠT hết");
 await server.close();

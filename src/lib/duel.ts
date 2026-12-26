@@ -14751,7 +14751,7 @@ export function uncapHat(state: Duel, side: Side, uid: string, row: "front" | "b
   // Mũ trống (chủ game 10/12): Huỷ mũ bỏ mũ đó; hết mũ có quái thì nhóm mũ tan như cũ (`tidyHats`).
   if (mon.cardId === "mu") {
     field[from] = null;
-    return note(patch(state, side, { ...you, field }), "Huỷ 1 mũ trống.", "info");
+    return tidied(state, note(patch(state, side, { ...you, field }), "Huỷ 1 mũ trống.", "info"));
   }
   let to = from;
   if (backSlot(from) !== (row === "back")) {
