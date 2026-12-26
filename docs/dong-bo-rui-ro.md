@@ -89,3 +89,23 @@ Vercel tự chạy `migrations/0010_account_state.sql` (thêm bảng mới, khô
 ## Soát lần ba (nhánh `claude/godot-may-chu-7`, đã gộp phần trận APK)
 Không thấy thêm đường mất dữ liệu. Lỗi bảo mật tìm được ở cửa trận APK (đã sửa), bài thử mới và các điểm chờ quyết: `docs/godot-may-chu.md`, mục "Gộp với tài khoản chung và soát lại".
 Khi lên `main` dùng nhánh `may-chu-7`, không dùng `may-chu-4`.
+
+## Soát lần bốn (26/12, nhánh `claude/sua-loi-web`)
+Đã sửa, mỗi lỗi có bài thử:
+| Lỗi | Bài |
+|---|---|
+| Gói vài chục byte gửi vào bất kỳ cửa nào của web làm máy chủ cạn bộ nhớ (thư viện seroval 1.6.7) | `goi-la-rules.mjs` |
+| Phòng đấu: gửi ván thiếu `winner` thì đi được cả khi chưa tới lượt | `phong-dau-rules.mjs` |
+| Neon đóng kết nối rảnh làm sập máy chủ | `kho-ngat-rules.mjs` |
+| Hai tab chung máy: ván của tài khoản trước lọt sang lịch sử tài khoản sau | `bao-mat-rules.mjs` |
+| Đăng ký tới nơi mà mất câu trả lời, đăng nhập lại thì máy bị dọn, mất dữ liệu chưa lên kho | `bao-mat-rules.mjs` |
+| Mất mạng lúc đăng nhập, đăng ký: bấm nút không báo gì | `dong-bo-trinh-duyet.cjs` |
+
+Chờ chủ game (đã tái hiện trên máy ảo, thêm vào danh sách ở trên):
+- Mạo danh bằng mã 8 ký tự: đổi tên và hồ sơ, xoá bạn, đẩy hết 10 replay thật của người khác. Cách chặn: máy gửi kèm phiên đăng nhập, máy chủ
+  đối chiếu mã với tài khoản; không đổi bảng, nhưng trang cũ đang mở phải tải lại.
+- Phòng đấu không có khoá riêng cho từng ghế: đối thủ gửi với ghế của mình là "đầu hàng" thay mình được. Cần thêm cột vào `clash_rooms`.
+- Ván đấu người gửi nguyên cả ván cho hai máy: ai biết cách thì đọc được bài trên tay đối thủ, sửa được ván trong lượt của mình.
+- Bảng xếp hạng tin số máy gửi lên.
+- Replay, góp ý, phòng đấu, xếp hạng chưa giới hạn số lần gọi.
+- Mật khẩu xem góp ý chỉ 4 số, thử bao nhiêu lần cũng được.
