@@ -4755,6 +4755,7 @@ function pushDebt(mon: FieldMon, add: { p: number; s: number; t: number }): Fiel
 }
 
 function takePhysical(mon: FieldMon, raw: number, allies?: Array<FieldMon | null>) {
+  tally(mon, raw, 0, 0);
   const hit = takePhysicalCore(mon, raw, allies);
   if (hit.shielded) return { mon: hit.mon, bite: 0, surplus: 0 };
   return { ...hit, mon: crackArmor(hit.mon, raw) };
@@ -5103,6 +5104,7 @@ function damageSpell(mon: FieldMon, amount: number, allies?: Array<FieldMon | nu
 function damageSpellCore(mon: FieldMon, amount: number, allies?: Array<FieldMon | null>, source?: FieldMon | null): FieldMon {
   mon = openShade(mon);
   const total = source ? outgoing(source, amount + charmDamage) : amount + charmDamage;
+  tally(mon, 0, total, 0);
   const gated = swallowOath(mon, "spell", total);
   if (gated.mon !== mon) return settleMystic(mon, gated.mon, null, allies, Boolean(mon.guarding)).mon;
   if (scaly(mon)) {
@@ -5130,7 +5132,10 @@ function spellLanded(target: FieldMon, amount: number, allies?: Array<FieldMon |
   if (!target.dusk) return first;
   const total = source ? outgoing(source, amount + charmDamage) : amount + charmDamage;
   if (total <= 0) return first;
+  const watched = blowWatch;
+  blowWatch = null;
   const after = quietBooks(() => damageSpellCore(target, amount, allies, source));
+  blowWatch = watched;
   if (after.hp <= 0) return first;
   return first + spellLandedCore({ ...after, dusk: undefined }, duskBurst(total) - charmDamage, allies);
 }
@@ -5167,6 +5172,7 @@ function landTrue(mon: FieldMon, amount: number, allies?: Array<FieldMon | null>
   // Nhảy qua lại: đang né sát thương chuẩn thì phần này không trúng.
   if (hopWards.get(mon.uid)?.tru) return { mon, bite: 0, surplus: 0 };
   const total = amount + charmDamage;
+  tally(mon, 0, 0, total);
   if (!scaly(mon)) {
     const shield = aegisGate(mon, total);
     if (shield) return { mon: shield, bite: 0, surplus: 0 };
@@ -8585,6 +8591,7 @@ function darkRune(defender: FieldMon, raw: number, source: FieldMon | null): { m
 
 function strikeSpell(defender: FieldMon, raw: number, allies?: Array<FieldMon | null>): { mon: FieldMon; bite: number; surplus: number } {
   if (raw <= 0) return { mon: defender, bite: 0, surplus: 0 };
+  tally(defender, 0, raw, 0);
   const mon = openShade(defender);
   if (scaly(mon)) {
     const slice = third(raw);
@@ -8676,6 +8683,31 @@ function drawSword(mon: FieldMon, foe: FieldMon | null): { mon: FieldMon; atk: n
 /** Báo trước hàng chờ (Gc6, `queueForecast`): các lần Rút kiếm/Kiếm sĩ trong lúc chạy thử, vì công đó chỉ có trong đòn. */
 let swordWatch: Array<{ uid: string; atk: number }> | null = null;
 let strikeWatch: Array<{ uid: string; atk: number }> | null = null;
+/** Từng loại sát thương giáng lên quái, TRƯỚC khi trừ phòng ngự (số ở ô công lúc đang ngắm, chủ game 27/12). Chỉ ghi, không đổi luật. */
+export type Blow = { uid: string; phys: number; spell: number; tru: number };
+let blowWatch: Blow[] | null = null;
+let blowSeen = new WeakMap<object, Set<string>>();
+function tally(mon: FieldMon, phys: number, spell: number, tru: number) {
+  if (!blowWatch) return;
+  const key = `${phys}|${spell}|${tru}`;
+  const seen = blowSeen.get(mon) ?? new Set<string>();
+  if (seen.has(key)) return;
+  blowSeen.set(mon, seen.add(key));
+  const uid = mon.uid;
+  if (phys > 0 || spell > 0 || tru > 0) blowWatch.push({ uid, phys: Math.max(0, phys), spell: Math.max(0, spell), tru: Math.max(0, tru) });
+}
+export function watchBlows(run: () => unknown): Blow[] {
+  const outer = blowWatch;
+  const blows: Blow[] = [];
+  blowWatch = blows;
+  blowSeen = new WeakMap();
+  try {
+    run();
+    return blows;
+  } finally {
+    blowWatch = outer;
+  }
+}
 export function watchSwords<T>(run: () => T): { value: T; swords: Array<{ uid: string; atk: number }>; strikes: Array<{ uid: string; atk: number }> } {
   const outer = swordWatch;
   const outerStrikes = strikeWatch;
@@ -8912,6 +8944,7 @@ function strikePairCore(attacker: FieldMon, defender: FieldMon, alliesA?: Array<
       if (punch) wardLines.push(`${GOD_PUNCH_NAME()}: ${shadeHidden(defender) ? "quái thú ẩn mình" : cardOf(defender).name} nhận ${raw} sát thương chuẩn`);
     }
   } else if (beam) {
+    if (!defenderDodged) tally(defender, 0, hornAmount, 0);
     const gated = swallowOath(defender, "spell", defenderDodged ? 0 : hornAmount);
     if (gated.mon !== defender) {
       defenderBody = gated.mon;
@@ -8964,6 +8997,7 @@ function strikePairCore(attacker: FieldMon, defender: FieldMon, alliesA?: Array<
       const raw = outgoing(attacker, atk);
       const tru = rideTrue(raw);
       const phys = raw - tru;
+      if (!dragon) tally(defender, phys, 0, 0);
       const first = dragon
         ? takePhysical(defender, phys, alliesB)
         : (() => {
@@ -8982,10 +9016,14 @@ function strikePairCore(attacker: FieldMon, defender: FieldMon, alliesA?: Array<
     } else if (dragon) hit = takePhysical(defender, outgoing(attacker, atk), alliesB);
     else if (riderAtk && !defenderDodged) {
       const pack = riderPackets(attacker, defender, alliesB);
+      // Số trước phòng ngự: phần chuẩn của Mũi thương, còn lại là vật lý.
+      const lance = skillFigure(RIDER, "dmg", 4);
+      tally(defender, Math.max(0, outgoing(attacker, liveAtk(attacker)) - lance), 0, lance);
       const shield = aegisGate(defender, outgoing(attacker, liveAtk(attacker)));
       hit = shield ? { mon: shield, bite: 0, surplus: 0 } : applyIncoming(defender, pack.first, alliesB);
     } else {
       const raw = outgoing(attacker, atk);
+      if (!defenderDodged) tally(defender, raw, 0, 0);
       const gated = swallowOath(defender, "phys", defenderDodged ? 0 : raw);
       if (gated.mon !== defender) hit = { mon: gated.mon, bite: 0, surplus: 0 };
       else {
@@ -9297,6 +9335,14 @@ function frontCounter(victim: FieldMon | null, attacker: FieldMon | null): victi
  * bước Trả đòn, không hỏi (trước đó bảng Trả đòn của Hộ vệ đá rỗng làm trận đứng). Có công mà đòn không gây sát thương
  * (bị thủ chặn hết) vẫn được Trả đòn. Skill chậm không tính vì không dùng được để Trả đòn (`reactSkillOk`).
  */
+/** Quái này còn chiêu Trả đòn dùng được (không tính đánh trả bằng tay): đòn vào nó phải xem đủ rồi mới gửi (chủ game 27/12). */
+export function hasCounterSkill(state: Duel, uid: string): boolean {
+  const side = ownerSide(state, uid);
+  const mon = side === null ? null : state.players[side].field.find((unit) => unit?.uid === uid);
+  if (!mon || disarmed(mon)) return false;
+  return [0, 1, 2, 3, ...(mon.horn ? [HORN_SKILL] : [])].some((index) => strikeSkill(mon.cardId, index) && reactSkillOk(state, mon.uid, index));
+}
+
 function strikesBack(state: Duel, side: Side, mon: FieldMon): boolean {
   if (!noStrikeBack(mon.cardId) && visibleStats(mon, state.players[side].field).atk > 0) return true;
   // Đòn cuối bắt buộc của nghi thức hiến tế: giữ như cũ.
@@ -10946,6 +10992,7 @@ function landHell(mon: FieldMon, pack: HellPack, allies?: Array<FieldMon | null>
   const physGate = swallowOath(mon, "phys", pack.phys);
   const spellGate = swallowOath(physGate.mon, "spell", pack.spell);
   mon = spellGate.mon;
+  tally(mon, pack.phys, pack.spell, pack.tru);
   pack = { phys: physGate.amount, spell: spellGate.amount, tru: pack.tru };
   const sliced = scaly(mon) ? { phys: third(pack.phys), spell: third(pack.spell), tru: third(pack.tru) } : pack;
   const body = scaly(mon) ? pushDebt(mon, { p: sliced.phys, s: sliced.spell, t: sliced.tru }) : mon;

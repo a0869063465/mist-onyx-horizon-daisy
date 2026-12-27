@@ -120,6 +120,8 @@ import {
   createDuel,
   openingDraw,
   declareSkill,
+  hasCounterSkill,
+  watchBlows,
   draw,
   OPENING_CARDS,
   pileLeft,
@@ -453,7 +455,7 @@ import {
   stealPicks,
   PLATE_BEAST,
 } from "@/lib/duel";
-import { foreRun, queueFates, reachOf, type Forecast as QueueFore, type ForecastStatus, type ForeRun, type QueueFates, type Reach } from "@/lib/preview";
+import { foreRun, queueFates, reachOf, settle, type Forecast as QueueFore, type ForecastStatus, type ForeRun, type QueueFates, type Reach } from "@/lib/preview";
 import { advisedAt, advisedMark, advisedRow } from "@/lib/row-advice";
 import { findFusion, findKnightFusion, FUSIONS, hexBonus, isHexer, SET_FUSIONS, thirdKnight, type FuseMat } from "@/lib/fusion";
 import { COUNT_MARKS, fieldSpots, SHEET_SPOTS, loadAlertLook, loadField, markScale, matchBoard, type FieldKey } from "@/lib/layouts";
@@ -6528,6 +6530,36 @@ function PlayPage() {
     if (laneBlock && (!duel || duel.step !== "respond" || duel.hold?.priority !== laneBlock.side || duel.hold?.blocker || branchLanes.current.length < 2)) setLaneBlock(null);
   }, [duel, laneBlock]);
 
+  /** Đòn / skill đang ngắm, như đã tuyên bố và chờ gửi (chưa bấm OK). */
+  function aimShot(side: Side): Duel | null {
+    if (!duel || queue || duel.step !== "main" || duel.turn !== side || duel.hold || (aim?.kind !== "attack" && aim?.kind !== "skill") || !aimLit) return null;
+    const attacker = duel.players[side].field.find((unit) => unit?.uid === aim.uid);
+    if (!attacker || (aim.kind === "attack" && attacker.hornNew)) return null;
+    let targetUid: string | null = null;
+    if (aimLit !== "face") {
+      const [foeSide, slot] = aimLit.split("-").map(Number);
+      const target = duel.players[foeSide as Side]?.field[slot];
+      if (!target || (aim.kind === "attack" && foeSide === side)) return null;
+      targetUid = target.uid;
+    }
+    const declared: Duel =
+      aim.kind === "skill"
+        ? declareSkill(duel, aim.uid, targetUid, aim.index)
+        : targetUid === null
+          ? attackFace(duel, aim.uid)
+          : attackMonster(duel, aim.uid, targetUid);
+    if (declared === duel || declared.step !== "respond" || !declared.hold || declared.hold.stage) return null;
+    return stageHold(declared);
+  }
+
+  /** Khoá của mục tiêu chính đang ngắm trong bảng xem trước (uid quái, hoặc "face:N"). */
+  function aimKey(): string | null {
+    if (!duel || !aimLit) return null;
+    if (aimLit === "face") return `face:${otherSide}`;
+    const [foeSide, slot] = aimLit.split("-").map(Number);
+    return duel.players[foeSide as Side]?.field[slot]?.uid ?? null;
+  }
+
   useEffect(() => {
     setOkFlare(false);
     if (!queue && !duel?.fast) return;
@@ -6569,25 +6601,9 @@ function PlayPage() {
       if ((duel.reel && duel.reel.phase === "wait") || (duel.wheel && duel.wheel.sector === null)) return queueFates(duel, side);
       // Đang được hỏi Trả đòn (chủ game 22/12): cũng báo trước kết quả Trả đòn đánh tay như hàng chờ.
       if (duel.counterAsk) return queueFates(duel, side);
-      // Dòng chảy đã lên mà chưa bấm OK (đánh tay hoặc skill đang ngắm): báo trước như đã tuyên bố (chủ game 20/12, 27/12).
-      if (queue || duel.step !== "main" || duel.turn !== side || duel.hold || (aim?.kind !== "attack" && aim?.kind !== "skill") || !aimLit) return null;
-      const attacker = duel.players[side].field.find((unit) => unit?.uid === aim.uid);
-      if (!attacker || (aim.kind === "attack" && attacker.hornNew)) return null;
-      let targetUid: string | null = null;
-      if (aimLit !== "face") {
-        const [foeSide, slot] = aimLit.split("-").map(Number);
-        const target = duel.players[foeSide as Side]?.field[slot];
-        if (!target || (aim.kind === "attack" && foeSide === side)) return null;
-        targetUid = target.uid;
-      }
-      const declared: Duel =
-        aim.kind === "skill"
-          ? declareSkill(duel, aim.uid, targetUid, aim.index)
-          : targetUid === null
-            ? attackFace(duel, aim.uid)
-            : attackMonster(duel, aim.uid, targetUid);
-      if (declared === duel || declared.step !== "respond" || !declared.hold || declared.hold.stage) return null;
-      return queueFates(stageHold(declared), side);
+      // Dòng chảy đã lên mà chưa bấm OK: báo trước như đã tuyên bố (chủ game 20/12, 27/12).
+      const declared = aimShot(side);
+      return declared ? queueFates(declared, side) : null;
     } catch {
       return null;
     }
@@ -6598,11 +6614,46 @@ function PlayPage() {
   const [foreTurn, setForeTurn] = useState<number | null>(null);
   useEffect(() => setForeTurn(null), [duel, aim, aimLit]);
   const foreRounds = foreFates ? Math.max(0, ...[...foreFates.now.values()].map((item) => item.variants?.length ?? 0)) : 0;
-  const foreMap = !foreFates
+  const fullMap = !foreFates
     ? NO_FORE
     : foreTurn === null
       ? foreFates.now
       : new Map([...foreFates.now].map(([key, item]) => [key, item.variants?.[foreTurn] ?? item] as const));
+  // Chủ game 27/12: đang ngắm (giai đoạn 1) chỉ hiện trên mục tiêu chính; phần lan và phản đòn chỉ hiện sau OK lần 1.
+  const aiming = duel?.step === "main" && !queue && (aim?.kind === "attack" || aim?.kind === "skill");
+  const mainKey = aiming ? aimKey() : null;
+  const foreMap = aiming ? new Map([...fullMap].filter(([key]) => key === mainKey)) : fullMap;
+  /** Đòn này kéo theo con khác hay người chơi, hoặc mục tiêu còn chiêu Trả đòn: OK lần 1 chỉ khoá. */
+  const twoStage =
+    aiming &&
+    (Boolean(mainKey && duel && hasCounterSkill(duel, mainKey)) ||
+      [...fullMap.values()].some((item) => item.key !== mainKey && (!item.sure || item.hidden || item.dies === true || item.gone !== null || item.hpAfter !== item.hpBefore)));
+  // Số sát thương đặt ở ô công của quái ra chiêu: đang ngắm, hoặc đã khoá mà chưa gửi.
+  const blow = ((): { side: Side; slot: number; phys: number; spell: number; tru: number } | null => {
+    if (!duel || ghost) return null;
+    try {
+      const side = viewerSide(duel, boardActor(duel), net?.seat ?? null);
+      const shot = aiming ? aimShot(side) : queue?.kind === "act" && duel.hold?.stage ? duel : null;
+      const pending = shot?.pending;
+      if (!shot || !pending) return null;
+      const from = pending.kind === "beam" ? pending.caster : pending.kind === "melee" || pending.kind === "face" ? pending.attacker : null;
+      const to = pending.kind === "beam" ? pending.target : pending.kind === "melee" ? pending.defender : null;
+      const slot = duel.players[side].field.findIndex((unit) => unit?.uid === from);
+      if (slot < 0) return null;
+      let parts = { phys: 0, spell: 0, tru: 0 };
+      if (to) {
+        for (const hit of watchBlows(() => settle(confirmStage(shot)))) if (hit.uid === to) parts = { phys: parts.phys + hit.phys, spell: parts.spell + hit.spell, tru: parts.tru + hit.tru };
+      } else {
+        // Người chơi không có phòng ngự: máu mất chính là sát thương.
+        const lost = duel.players[(1 - side) as Side].hp - settle(confirmStage(shot)).players[(1 - side) as Side].hp;
+        const mon = duel.players[side].field[slot];
+        if (lost > 0 && mon) parts = pending.kind === "beam" || magicStrike(mon) ? { ...parts, spell: lost } : { ...parts, phys: lost };
+      }
+      return parts.phys || parts.spell || parts.tru ? { side, slot, ...parts } : null;
+    } catch {
+      return null;
+    }
+  })();
   useEffect(() => {
     if (foreTurn === null) return;
     const timer = window.setTimeout(() => setForeTurn(foreTurn + 1 < foreRounds ? foreTurn + 1 : null), FORE_SHOW_MS);
@@ -14342,7 +14393,7 @@ function PlayPage() {
                   holdNotice("");
                   suppressClick.current = false;
                   slideFire.current(key);
-                  setOkTick((n) => n + 1);
+                  if (!twoStage) setOkTick((n) => n + 1);
                   return;
                 }
                 if (queue) confirmQueue();
@@ -14428,6 +14479,18 @@ function PlayPage() {
                     <button type="button" className="lane-arrow" aria-label={tr("Flow sau")} onClick={() => step(1)}>›</button>
                     <button type="button" className="lane-cancel" aria-label={tr("Huỷ")} onClick={() => setLaneBlock(null)}>×</button>
                   </div>
+                </div>
+              );
+            })()
+          : null}
+        {blow
+          ? (() => {
+              const box = SLOT_BOX[screenSide(viewer, blow.side)][blow.slot];
+              return (
+                <div className="blow-tag" style={{ left: `${box.x}%`, width: `${box.w}%`, top: `${box.y + box.h * 0.87}%` }}>
+                  {blow.tru > 0 ? <b className="is-tru">{blow.tru}</b> : null}
+                  {blow.phys > 0 ? <b className="is-phys">{blow.phys}</b> : null}
+                  {blow.spell > 0 ? <b className="is-spell">{blow.spell}</b> : null}
                 </div>
               );
             })()
@@ -14749,7 +14812,7 @@ function PlayPage() {
               holdNotice("");
               suppressClick.current = false;
               slideFire.current(key);
-              setOkTick((n) => n + 1);
+              if (!twoStage) setOkTick((n) => n + 1);
             }}
           />
         ) : null}
