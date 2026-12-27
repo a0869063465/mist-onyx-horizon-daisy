@@ -39,7 +39,9 @@ function matchesOf(text: string | undefined): Match[] | undefined {
   const rows = rowOf(text)?.matches;
   return Array.isArray(rows) ? rows.filter((m): m is Match => isRow(m) && typeof m.id === "string") : undefined;
 }
-const detail = (m: Match) => (Array.isArray(m.log) ? m.log.length : 0) + (Array.isArray(m.events) ? m.events.length : 0);
+const isBoard = (e: unknown): e is Row => isRow(e) && Boolean(e.look || e.seen);
+/** Bản chụp bàn cờ (`look`, `seen`) cũng là chi tiết: bản đã gọt phần này thua bản còn đủ. */
+const detail = (m: Match) => (Array.isArray(m.log) ? m.log.length : 0) + (Array.isArray(m.events) ? m.events.length + m.events.filter(isBoard).length : 0);
 
 /** Lịch sử trận: gộp theo mã trận, giữ 40 ván mới nhất. Ván trùng mã thì lấy bản nhiều chi tiết hơn (bằng nhau: `a`). */
 export function mergeHistory(a: string | undefined, b: string | undefined): string | undefined {
@@ -62,13 +64,24 @@ export function historyCovered(mine: string, theirs: string): boolean {
   return (matchesOf(mine) ?? []).every((m) => have.has(m.id));
 }
 
-/** Lịch sử quá lớn thì bỏ chi tiết từ ván cũ nhất; bản đầy đủ chỉ còn trên máy đã đánh. */
+/** Lịch sử quá lớn thì bỏ chi tiết từ ván cũ nhất (bản chụp bàn cờ trước, rồi mới tới diễn biến); bản đầy đủ chỉ còn trên máy đã đánh. */
 export function slimHistory(value: string, max = HISTORY_MAX): string {
   if (value.length <= max) return value;
   const book = rowOf(value);
   const rows = matchesOf(value)?.map((m) => ({ ...m }));
   if (!book || !rows) return value;
   let size = value.length;
+  for (const row of rows) {
+    if (size <= max) break;
+    if (!Array.isArray(row.events) || !row.events.some(isBoard)) continue;
+    const thin = row.events.map((e) => {
+      if (!isBoard(e)) return e;
+      const { look: _look, seen: _seen, ...rest } = e;
+      return rest;
+    });
+    size -= JSON.stringify(row.events).length - JSON.stringify(thin).length;
+    row.events = thin;
+  }
   for (const field of ["events", "log"] as const)
     for (const row of rows) {
       if (size <= max) break;
