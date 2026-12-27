@@ -44,7 +44,8 @@ function sync() {
       while (next < want.length) {
         const [path, hash] = want[next++];
         try {
-          const file = await fetch(path, { cache: "reload" });
+          // Hỏi lại máy chủ (304 thì dùng bản trình duyệt vừa tải), không tải lại nguyên file.
+          const file = await fetch(path, { cache: "no-cache" });
           if (file.ok) {
             await cache.put(path, file);
             kept[path] = hash;
