@@ -13,7 +13,7 @@ Chạy theo thứ tự (cần `npm ci` nếu thiếu node_modules):
 4. `FUZZ_DECK=scripts/decks/yugi-battle-city.json node scripts/fuzz-duel.mjs 10 1 30000` (máy phải không kẹt: "kẹt 0").
 5. `node scripts/desc-coverage.mjs` để quét lá thiếu mô tả hoặc tranh.
 6. `grep -rn '^<<<<<<<'` toàn repo (kể cả md) để chắc không còn dấu xung đột.
-7. Nếu được yêu cầu chụp màn hình: dùng Playwright Chromium có sẵn, khung 412×915, `deviceScaleFactor: 1`; cách dựng trận ở mục "Cách thử" trong `TIEP-TUC.md`.
+7. Nếu được yêu cầu chụp màn hình: dùng Playwright Chromium có sẵn, khung 412×915, `deviceScaleFactor: 1`; cách dựng trận: `grep -n "Cách thử: " docs/nhat-ky.md`.
 
 8. THEO TIÊU CHÍ (bổ sung 19/12): nếu người gọi đưa danh sách tiêu chí (mỗi lỗi/yêu cầu 1-3 câu kiểm được) thì kiểm TỪNG tiêu chí, kể cả trường hợp ngược (bấm Huỷ thì không lưu, thao tác khác không bị ảnh hưởng). Phần giao diện: thử chạy game thật bằng Playwright Chromium (`npm run dev` rồi tắt đúng tiến trình mình mở), giả lập bấm/kéo/giữ và chụp ảnh. Không dựng được thì nói rõ, đừng bỏ qua im lặng. Không có tiêu chí thì yêu cầu người gọi viết trước, hoặc tự suy từ `git diff` và ghi rõ là tự suy.
 

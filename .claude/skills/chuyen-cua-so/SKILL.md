@@ -13,7 +13,7 @@ Dùng skill này trước khi kết thúc một cửa sổ để cửa sổ mớ
 - Nếu có commit chưa đẩy: đẩy lên nhánh làm việc (không ép).
 
 ## Bước 2: Ghi việc đang dở vào `TIEP-TUC.md`
-Thêm một mục ngắn ở đầu, gồm:
+Mỗi việc 1 dòng, đặt đúng mục ("Đang làm", "Chờ chủ game trả lời", "Còn thiếu"); chi tiết dài ghi ở `docs/viec-dang-do-luu.md`, luật chủ game vừa chốt ghi ở `docs/luat-da-chot.md`. Gồm:
 - Việc vừa làm (1–2 dòng).
 - Các câu hỏi còn mở, chờ người dùng trả lời.
 - Việc sắp làm và mô hình/nỗ lực đề xuất (nếu chưa chốt thì ghi "chưa chốt").

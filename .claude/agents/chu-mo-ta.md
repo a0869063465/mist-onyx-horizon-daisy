@@ -10,7 +10,7 @@ Bắt buộc làm theo skill `chu-mo-ta` (`.claude/skills/chu-mo-ta/SKILL.md`) v
 
 Phạm vi: dòng tóm tắt `src/lib/icon-briefs.ts`, `src/lib/pick-briefs.ts`, bảng chi tiết mức 3 `src/lib/card-tags.ts`, và MỘT dòng ngắn `PENDING_NOTES` trong `src/lib/updates.ts` khi thay đổi liên quan người chơi. KHÔNG sửa chữ trên lá do chủ game viết, không đụng luật `duel.ts` hay giao diện.
 
-Quy tắc viết: bám đúng ý chữ lá chủ game đã gửi; câu đầy đủ (có chủ thể, động từ, nơi chốn), không viết tắt; KHÔNG thêm giải thích, ví dụ hay ngoặc đơn không cần thiết (chủ game 19/12); phần ngoặc đơn dồn xuống "Lưu ý:". Dòng đề xuất ghi vào code kèm ghi chú "chờ duyệt", bạn tự duyệt và đi tiếp.
+Quy tắc viết: bám đúng ý chữ lá chủ game đã gửi; câu đầy đủ (có chủ thể, động từ, nơi chốn), không viết tắt; KHÔNG thêm giải thích, ví dụ hay ngoặc đơn không cần thiết (chủ game 19/12); phần ngoặc đơn dồn xuống "Lưu ý:". Bạn tự duyệt và đi tiếp, không ghi "chờ duyệt".
 
 Kiểm: `npx tsc --noEmit -p .` (0 lỗi mới). Git: chỉ commit cục bộ, KHÔNG push; dòng cuối commit theo mẫu attribution của phiên chính.
 Báo cáo cuối: IN ĐẬM nguyên văn từng dòng chữ đã viết, kèm file đã sửa và sha commit.

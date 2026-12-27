@@ -38,7 +38,7 @@ Trước khi bắt đầu chạy code, tìm hiểu vấn đề xem có gì mô t
 2. Mô tả đã dễ hiểu rõ 100% chưa.
 3. Có gì bất thường không: kêu sửa đổi theo hướng sai, hoặc phi logic.
 
-Hỏi lại thêm một lần nữa rồi mới làm.
+Chỉ hỏi khi chưa rõ, hoặc khi việc sắp làm khó hoàn lại (chủ game 27/12). Đã rõ và hoàn lại được thì làm luôn.
 
 Kiểm tra việc chạy có nguy cơ phức tạp và tốn thời gian không. Nếu có, hỏi thật kỹ để chạy suôn sẻ nhất.
 
@@ -65,7 +65,7 @@ Quy tắc này chỉ cho skill và phép thêm sau này. Code phép và skill đ
 
 Việc bắt đầu rườm rà, hoặc phải tự thêm cơ chế để xử, thì dừng và hỏi. Không mất thời gian dài tự mò.
 
-Mô tả trên lá là cho người chơi đọc, không phải lệnh để sửa code. Không tự sửa chữ mô tả. Chỉ số thì sửa luôn, không cần hỏi mô tả. Khi người chơi yêu cầu đổi skill thật, sửa code xong rồi mới đưa mô tả cũ để họ viết mô tả mới.
+Mô tả trên lá là cho người chơi đọc, không phải lệnh để sửa code. Không tự sửa chữ trên lá. Chỉ số thì sửa luôn, không cần hỏi mô tả. Khi người chơi yêu cầu đổi skill thật, sửa code xong rồi đưa chữ lá cũ kèm bản đề xuất mới để họ duyệt.
 
 Người chơi nhắc một tình trạng là đang báo lỗi. Trái với logic đã có và biết cách đưa về thì sửa, không hỏi. Chưa chắc thì hỏi. Không biến báo lỗi thành luật mới.
 
@@ -101,7 +101,10 @@ Từ vựng chiến đấu (chủ game 28/11, dùng đúng nghĩa này khi đọ
 
 "Phép ngoài giao tranh" (chủ game 29/11, đã nhắc nhiều lần, KHÔNG hỏi lại): là phép buff (phép xanh lá), giống phép siêu tốc nhưng không dùng được trong giao tranh và trong hàng chờ phản ứng.
 
-KHÔNG BAO GIỜ tự viết hay tự sửa chữ mô tả (chủ game 29/11, nhắc nhiều lần): gồm chữ trên lá, dòng tóm tắt trong `icon-briefs.ts`, bảng thông tin. Lá mới chỉ dùng đúng chữ chủ game gửi, không có dòng tóm tắt thì để trống (game tự hiện chữ lá). Từ 01/12: chỗ cần chữ mô tả (dòng tóm tắt, chữ lá đề xuất) thì Claude TỰ ĐỀ XUẤT bản viết sẵn, không hỏi "tự viết hay để trống"; chủ game chỉ duyệt (chi tiết ở skill `chu-mo-ta`). Dòng tóm tắt viết vào code kèm ghi "chờ duyệt"; chữ trên lá chỉ ghi vào game sau khi chủ game nói ok. Dòng PENDING_NOTES luôn tự viết (luật bắt buộc).
+Ai quyết chữ nào (gộp các câu chủ game 29/11, 01/12, 19/12; câu mới nhất thắng):
+- Chữ trên lá và bảng thông tin (`catalog.ts`): KHÔNG BAO GIỜ tự ghi hay tự sửa vào game. Chữ chủ game gửi thì chép nguyên. Cần chữ mới thì Claude đề xuất nguyên văn kèm chữ cũ, chủ game ok mới ghi.
+- Dòng tóm tắt (`icon-briefs.ts`, `pick-briefs.ts`), bảng mức 3 (`card-tags*.ts`), PENDING_NOTES: Claude tự viết, tự duyệt rồi đi tiếp, không thêm giải thích thừa, in đậm nguyên văn trong câu trả lời để chủ game xem sau.
+- Thiếu chữ thì đề xuất bản viết sẵn luôn, không hỏi "tự viết hay để trống". Chủ game nói "ok" sau khi thấy chữ là đã duyệt.
 
 Lá mới nào cũng thêm luôn vào gói/kho/album (không để `WAITING_CARDS`) và xếp nhóm phù hợp. Không hỏi lại (chủ game 29/11).
 
