@@ -116,6 +116,8 @@ function playerStep(s) {
   if (s.hauntAsk?.[0]?.side === 0) tries.push(() => D.answerHaunt(s, null));
   if (s.dragonAsk?.[0]?.side === 0) tries.push(() => D.answerDragon(s, null));
   if (s.rescueAsk?.[0]?.side === 0) tries.push(() => D.answerRescue(s, null));
+  if (s.rhinoAsk?.side === 0) tries.push(() => D.answerRhino(s));
+  if (s.sanganAsk?.side === 0) tries.push(() => D.answerSangan(s, D.handPicks(s.players[0])[0] ?? null));
   if (s.wileAsk?.[0]?.side === 0) tries.push(() => D.answerWile(s, null));
   if (s.turn === 0 && s.step === "main") {
     if (s.legs) tries.push(() => D.answerLegs(s, 0));
