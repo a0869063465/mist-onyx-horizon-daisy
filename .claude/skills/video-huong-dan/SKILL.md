@@ -35,6 +35,7 @@ description: Quy trình cố định dựng video hướng dẫn chơi (cảnh q
 - **Phần nào chủ game không đề cập thì KHÔNG tự ý sửa.** Thấy nên sửa thì đề xuất, chủ game duyệt rồi mới sửa (25/12).
 - Màu sao theo game: 1 #46e874, 2 #ffd23f, 3 #ff9a2e, 4 #ff4a3d, 5 #ff7ac8, 6 #c77dff, 7-8 #ffffff.
 - Kéo lá lên sân phải mượt, không giật. Tốc độ hiệu ứng của bản 1 ổn, không cần làm chậm.
+- Video sau: TẮT nhạc nền của game khi quay/trộn tiếng, giữ tiếng hiệu ứng trong trận (27/12: dùng nhạc game nghe nhàm).
 - Giọng nam miền Bắc. Phụ đề viết "Clash of the Beasts" (lời đọc viết "Clát óp đờ Bít").
 - Tên lá, tên skill đúng như trong game.
 
