@@ -120,7 +120,6 @@ import {
   createDuel,
   openingDraw,
   declareSkill,
-  hasCounterSkill,
   watchBlows,
   draw,
   OPENING_CARDS,
@@ -6555,7 +6554,7 @@ function PlayPage() {
   /** Khoá của mục tiêu chính đang ngắm trong bảng xem trước (uid quái, hoặc "face:N"). */
   function aimKey(): string | null {
     if (!duel || !aimLit) return null;
-    if (aimLit === "face") return `face:${otherSide}`;
+    if (aimLit === "face") return `face:${1 - duel.turn}`;
     const [foeSide, slot] = aimLit.split("-").map(Number);
     return duel.players[foeSide as Side]?.field[slot]?.uid ?? null;
   }
@@ -6619,15 +6618,16 @@ function PlayPage() {
     : foreTurn === null
       ? foreFates.now
       : new Map([...foreFates.now].map(([key, item]) => [key, item.variants?.[foreTurn] ?? item] as const));
-  // Chủ game 27/12: đang ngắm (giai đoạn 1) chỉ hiện trên mục tiêu chính; phần lan và phản đòn chỉ hiện sau OK lần 1.
+  // Chủ game 27/12: đang ngắm (giai đoạn 1) hiện trên mục tiêu và mọi quái địch bị ảnh hưởng. Chỗ đang tối (quái ra chiêu,
+  // đồng minh, người chơi) không hiện; có gì đổi ở đó thì OK lần 1 chỉ khoá, giai đoạn 2 mới hiện đủ.
   const aiming = duel?.step === "main" && !queue && (aim?.kind === "attack" || aim?.kind === "skill");
   const mainKey = aiming ? aimKey() : null;
-  const foreMap = aiming ? new Map([...fullMap].filter(([key]) => key === mainKey)) : fullMap;
-  /** Đòn này kéo theo con khác hay người chơi, hoặc mục tiêu còn chiêu Trả đòn: OK lần 1 chỉ khoá. */
+  const litKeys = new Set(aiming && duel ? duel.players[(1 - duel.turn) as Side].field.flatMap((mon) => (mon && mon.uid !== aim?.uid ? [mon.uid] : [])) : []);
+  if (mainKey) litKeys.add(mainKey);
+  const foreMap = aiming ? new Map([...fullMap].filter(([key]) => litKeys.has(key))) : fullMap;
   const twoStage =
     aiming &&
-    (Boolean(mainKey && duel && hasCounterSkill(duel, mainKey)) ||
-      [...fullMap.values()].some((item) => item.key !== mainKey && (!item.sure || item.hidden || item.dies === true || item.gone !== null || item.hpAfter !== item.hpBefore || item.atkDelta !== 0 || item.defDelta !== 0 || item.mdefDelta !== 0 || item.statuses.length > 0 || item.cleared.length > 0)));
+    [...fullMap.values()].some((item) => !litKeys.has(item.key) && (!item.sure || item.hidden || item.dies === true || item.gone !== null || item.hpAfter !== item.hpBefore || item.atkDelta !== 0 || item.defDelta !== 0 || item.mdefDelta !== 0 || item.statuses.length > 0 || item.cleared.length > 0));
   // Số sát thương đặt ở ô công của quái ra chiêu: chỉ lúc đang ngắm; khoá rồi (giai đoạn 2) thì ẩn (chủ game 27/12).
   const blow = ((): { side: Side; slot: number; phys: number; spell: number; tru: number } | null => {
     if (!duel || ghost) return null;
