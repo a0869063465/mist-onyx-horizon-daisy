@@ -1,0 +1,74 @@
+// Các nước ngớ ngẩn của máy (brain.ts) đã sửa, mỗi lỗi một bài dựng lại đúng thế cờ gặp khi cho máy đấu máy (scripts/dau-may.mjs).
+// Chạy từ thư mục repo: node scripts/may-ngo-ngan-rules.mjs
+import { createRequire } from "node:module";
+import { pathToFileURL } from "node:url";
+import assert from "node:assert/strict";
+
+const require = createRequire(`${process.cwd()}/package.json`);
+const { createServer } = await import(pathToFileURL(require.resolve("vite")).href);
+const server = await createServer({ server: { middlewareMode: true, watch: null, hmr: false }, optimizeDeps: { noDiscovery: true }, appType: "custom", logLevel: "error" });
+const D = await server.ssrLoadModule("/src/lib/duel.ts");
+const B = await server.ssrLoadModule("/src/lib/brain.ts");
+
+const DECK = { monsters: ["khong-lo-mot-mat", "may-chem", "rong-con", "khong-lo-mot-mat", "may-chem"], spells: ["hap-thu-ma-phap", "vong-xoay-bao-ho"] };
+
+/** Lượt của máy (bên 1), máy giữ token tấn công, tay hai bên trống. */
+function board(mine, theirs, extra = {}) {
+  let s = D.createDuel(DECK, "test");
+  for (const [side, spots] of [[0, mine], [1, theirs]]) {
+    const field = Array(6).fill(null);
+    for (const [slot, [id, stats]] of Object.entries(spots)) {
+      s = D.testGrant({ ...s, players: s.players.map((p, i) => (i === side ? { ...p, field: Array(6).fill(null) } : p)) }, side, id, true);
+      field[Number(slot)] = { ...s.players[side].field[0], dim: false, ...(Number(slot) >= 3 ? { row: "back" } : {}), ...(stats ?? {}) };
+    }
+    s = { ...s, players: s.players.map((p, i) => (i === side ? { ...p, field, reserve: [], hand: [], tolls: [] } : p)) };
+  }
+  return { ...s, mode: "ai", turn: 1, round: 1, skipped: [false, false], step: "main", pending: null, hold: null, counterAsk: null, ...extra };
+}
+const uid = (s, side, slot) => s.players[side].field[slot].uid;
+const edit = (s, side, change) => ({ ...s, players: s.players.map((p, i) => (i === side ? { ...p, ...change } : p)) });
+
+/** Cho máy nghĩ `n` lần, mỗi lần một dãy may rủi khác nhau. */
+function think(s, n = 24) {
+  const real = Math.random;
+  const acts = [];
+  for (let seed = 1; seed <= n; seed += 1) {
+    let a = seed * 2654435761;
+    Math.random = () => {
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    try {
+      acts.push(B.brainChoose(s, 2000));
+    } finally {
+      Math.random = real;
+    }
+  }
+  return acts;
+}
+
+let failed = 0;
+function test(name, fn) {
+  try {
+    fn();
+    console.log("PASS", name);
+  } catch (error) {
+    failed += 1;
+    console.log("FAIL", name, "\n ", error.message);
+  }
+}
+
+test("May rủi: máy không đổi ý theo một lần gieo may, đánh quái né 60% chỉ khi tính theo tỉ lệ thật vẫn lợi hơn", () => {
+  // Bộ 1 đấu bộ 1, hạt 640, bước 11: Thỏ đen của máy có 60% bị né; đánh thẳng mặt trống lợi hơn.
+  let s = board({ 0: ["tho-den-tinh-nghich", { dim: true }] }, { 0: ["tho-den-tinh-nghich"] });
+  s = edit(edit(s, 0, { orb: 0, flask: 0 }), 1, { orb: 0, flask: 0 });
+  const acts = think(s);
+  const kinds = [...new Set(acts.map((act) => JSON.stringify(act)))];
+  assert.deepEqual(kinds, [JSON.stringify(["face", uid(s, 1, 0)])], kinds.join(" / "));
+});
+
+await server.close();
+console.log(failed ? `${failed} bài hỏng` : "Tất cả đạt");
+process.exit(failed ? 1 : 0);

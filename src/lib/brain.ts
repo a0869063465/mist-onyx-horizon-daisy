@@ -148,6 +148,8 @@ import {
   envPause,
   harmShift,
   magnetShown,
+  withLuck,
+  type LuckRoll,
 } from "./duel.ts";
 import { fieldBindsFor } from "./field-chips.ts";
 import { comboGuide, type ComboGuide } from "./combo-guide.ts";
@@ -619,6 +621,30 @@ export function quiet(state: Duel, budget = 2): Duel {
   return s;
 }
 
+/* ── May rủi: né theo phần trăm và Vòng quay thời gian ── */
+
+/** Tỉ lệ thật của một lần gieo: vòng quay trúng 1/2 (`TIME_WEDGE`: hai ô trúng rộng gấp đôi bốn ô trượt), né theo chữ lá của quái né. */
+function luckOdds(state: Duel, roll: LuckRoll): number {
+  if (roll.kind === "wheel") return 1 / 2;
+  const mon = [...state.players[0].field, ...state.players[1].field].find((unit) => unit?.uid === roll.uid);
+  const text = (mon && monsterCard(mon.cardId)?.skill) || "";
+  const pct = /lên\s*(\d+)\s*%/i.exec(text)?.[1] ?? /(\d+)\s*%/.exec(text)?.[1];
+  return pct ? Number(pct) / 100 : 0.65;
+}
+
+/**
+ * Chạy một nước cho tới lúc trận yên rồi chấm. Nước có may rủi thì chấm cả hai kết cục theo tỉ lệ thật: gieo thử một lần mà gặp may thì
+ * máy tưởng đòn chắc trúng, chọn trong nhiều nước là chọn đúng nước vừa gieo may (đánh vào quái né 65%, quay vòng 1/2).
+ */
+function weigh(state: Duel, move: Move): { now: Duel; score: number; luck: boolean } {
+  const { value, rolls } = withLuck(null, () => quiet(move.s));
+  const seen = move.luck?.length ? move.luck : rolls;
+  if (!seen.length) return { now: value, score: judge(value), luck: false };
+  const odds = luckOdds(state, seen[0]!);
+  const [good, bad] = [true, false].map((hit) => judge(withLuck(() => hit, () => quiet(runAct(state, move.act))).value)) as [number, number];
+  return { now: value, score: odds * good + (1 - odds) * bad, luck: true };
+}
+
 /* ── Combo của chủ game (18/12): bước đúng đường combo được cộng điểm, máy đi trọn chuỗi thay vì từng nước rời ── */
 
 /** Điểm thưởng cho mỗi bước đúng đường combo: đủ thắng một nước "ngang điểm" khác, không đủ để bỏ đòn kết liễu. */
@@ -671,13 +697,13 @@ function guidedMagnet(state: Duel): Duel | null {
 
 /* ── Liệt kê nước đi ── */
 
-type Move = { act: Act; s: Duel; leaf?: boolean };
+type Move = { act: Act; s: Duel; leaf?: boolean; /** Các lần gieo (né, vòng quay) ngay trong nước đi. */ luck?: LuckRoll[] };
 
 function tryMove(list: Move[], state: Duel, act: Act, leaf = false) {
-  const next = runAct(state, act);
+  const { value: next, rolls } = withLuck(null, () => runAct(state, act));
   // A swap still waiting for its second monster is a refused pick, not a move.
   if ((act[0] === "swap" || act[0] === "dispatch") && next.swap) return;
-  if (moved(state, next) && next.winner !== FOE) list.push({ act, s: next, leaf });
+  if (moved(state, next) && next.winner !== FOE) list.push({ act, s: next, leaf, luck: rolls });
 }
 
 /** The skills a monster offers, as the buttons on the field do (field-chips) plus the cards with their own buttons. */
@@ -869,9 +895,9 @@ function spellMoves(state: Duel, list: Move[]) {
                 // Gương ký ức: mục tiêu là id lá quái trong mộ; máy chấm điểm như mọi nước, không có lợi thì giữ lá trên tay.
                 (id === MEMORY_CARD ? memoryPicks(state, ME) : id === "hoan-doi" ? targets.filter((uid) => uid === null || live(state.players[ME].field).some((mon) => mon.uid === uid)) : targets).map((target): [string | null, string | null] => [target, null]);
     for (const [target, source] of pairs) {
-      const next = castSpell(state, index, target, false, source);
+      const { value: next, rolls } = withLuck(null, () => castSpell(state, index, target, false, source));
       if (next.swap) finishSwap(next, list, state, index, target);
-      else if (moved(state, next) && next.winner !== FOE && spellUsed(state, next, id)) list.push({ act: source ? ["spell", index, target, source] : ["spell", index, target], s: next });
+      else if (moved(state, next) && next.winner !== FOE && spellUsed(state, next, id)) list.push({ act: source ? ["spell", index, target, source] : ["spell", index, target], s: next, luck: rolls });
     }
   });
 }
@@ -1193,14 +1219,15 @@ function planTurn(state: Duel, deadline: number): Act {
   let best: Line | null = null;
   let frontier: Line[] = [];
   const grow = (parent: { first: Act | null; bonus: number; last: string | null }, at: Duel, move: Move): Line => {
-    const settled = quiet(move.s);
+    const { now: settled, score, luck } = weigh(at, move);
     const sig = book ? actSig(at, move.act) : null;
     const bonus = parent.bonus + habitBonus(book, sig, parent.last) + comboStep(at, move.act);
     return {
       first: parent.first ?? move.act,
       now: settled,
-      score: judge(settled) + bonus,
-      stop: Boolean(move.leaf) || settled.turn !== ME || settled.winner !== null,
+      score: score + bonus,
+      // Chưa biết may rủi ra sao thì chưa tính được nước sau.
+      stop: luck || Boolean(move.leaf) || settled.turn !== ME || settled.winner !== null,
       bonus,
       last: sig ?? parent.last,
     };
@@ -1231,7 +1258,7 @@ function planTurn(state: Duel, deadline: number): Act {
 function planAnswer(state: Duel): Act {
   let best: { act: Act; score: number } | null = null;
   for (const move of answerMoves(state)) {
-    const score = judge(quiet(move.s)) + habitBonus(book, book ? actSig(state, move.act) : null, null);
+    const score = weigh(state, move).score + habitBonus(book, book ? actSig(state, move.act) : null, null);
     if (!best || score > best.score) best = { act: move.act, score };
   }
   return best?.act ?? ["pass"];
@@ -1242,7 +1269,7 @@ function bestAfter(state: Duel): number {
   const settled = quiet(state);
   let best = judge(settled);
   if (settled.turn !== ME || settled.step !== "main" || settled.winner !== null || askOf(settled) !== null) return best;
-  for (const move of mainMoves(settled)) best = Math.max(best, judge(quiet(move.s)));
+  for (const move of mainMoves(settled)) best = Math.max(best, weigh(settled, move).score);
   return best;
 }
 
