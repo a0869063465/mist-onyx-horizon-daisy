@@ -1549,6 +1549,7 @@ export const PENDING_NOTES: string[] = [
   "Quái token không còn dùng làm vật hiến tế được ở bất kỳ đâu, gồm cả Giao kèo với ác quỷ.",
   "Kính vạn hoa và Liên kết sức mạnh chọn được đồng minh ở trên sân lẫn trên tay.",
   "Đang giữ quyền đáp thì dùng được tiếp phép thứ 2 sau phép siêu tốc đang chờ.",
+  "Khi đánh hoặc dùng skill một mục tiêu, bấm quái khác chỉ đổi mục tiêu và đổi theo phần xem trước. Bấm lại quái đang sáng là chọn nó, còn bấm OK là chọn và chuyển lượt luôn. Game không còn tự chọn sau 3 giây.",
 ];
 
 function remarkOf(notes: string[]) {
