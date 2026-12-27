@@ -429,6 +429,27 @@ test("Linh hồn của Long thần hoàn tan biến: lá biến hình trên tay 
   assert.deepEqual(s.players[0].hand, []);
 });
 
+test("Hoán đổi mục tiêu của Bạch hổ long thần hoàn: flow sang con mới ngay, con cũ hết bị tắt nội tại", () => {
+  let s = board([mon("d", D.DRAGON, { forms: ["long-than-bach-ho"], dragon: { last: 9, tier: 1 } })], [mon("x", "berfomet"), mon("t", "te-giap-phi-thu")], [{}, { hand: ["hoan-doi"], tolls: [false], orb: 3 }]);
+  s = D.attackMonster(s, "d", "x");
+  const of = (duel, uid) => duel.players[1].field.find((unit) => unit?.uid === uid);
+  assert.ok(of(s, "x").foil, "flow lên con bị nhắm");
+  s = D.castSpell(s, 0, "x", false, "x");
+  assert.ok(s.swap?.locked, s.live);
+  s = D.confirmSwap(s, s.swap.locked, "f:t");
+  assert.equal(s.pending?.defender, "t", s.live);
+  assert.ok(!of(s, "x").foil && of(s, "t").foil, s.log.at(-1));
+  assert.equal(of(s, "t").def, D.assignBlock(s, "-", false).players[1].field.find((unit) => unit?.uid === "t").def);
+});
+
+test("Hoán đổi đưa quái gốc về tay: linh hồn bị đánh cắp của nó tan ngay", () => {
+  let s = board([mon("w", "rong-con", { wraith: { of: "x" }, hollow: true, hp: 1, maxHp: 1 }), mon("a", "soi-con")], [mon("x", "rong-con", { reft: "w" })], [{}, { reserve: [{ id: "berfomet", hp: 3, maxHp: 3 }] }]);
+  s = D.attackMonster(s, "a", "x");
+  s = D.confirmSwap({ ...s, swap: { first: "f:x", side: 1, locked: "f:x" } }, "f:x", "r:0");
+  assert.equal(s.players[1].field[0]?.cardId, "berfomet", s.live);
+  assert.ok(!s.players[0].field.some((unit) => unit?.uid === "w"), s.log.at(-1));
+});
+
 /* Bài mới thêm ở trên dòng này. */
 console.log(failed ? `HỎNG ${failed} bài` : "ĐẠT hết");
 await server.close();

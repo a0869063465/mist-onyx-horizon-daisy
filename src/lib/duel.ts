@@ -14810,7 +14810,10 @@ export function confirmSwap(state: Duel, firstToken: string, secondToken: string
   if (done.swap) return { ...done, swap: state.swap };
   // Hiệp sĩ hộ vệ đủ sao (mana trả cho Điều động vừa lên sao), Valkyrion đếm quái đổi chỗ: tính ngay trong việc này.
   // Quái vừa đổi vào chỗ bị nhắm là Tê giáp phi thú: Giáp thép kích ngay, không đợi việc kế (đòn nổ trước khi có giáp).
-  return settleValk(state, settleGuardGrow(settlePlate(done)));
+  // Flow của Bạch hổ, Kiếm vương, Máu chiến, Ảo thần theo ngay sang con mới (con cũ hết bị tắt nội tại), và tắt trước khi xét Giáp thép.
+  const out = settleValk(state, settleGuardGrow(settlePlate(settleFoil(done))));
+  // Phần dọn còn lại (quái gốc về tay thì linh hồn bị đánh cắp tan…): lấy chính trận này làm mốc nên quái vào sân không bị coi là mới triệu hồi.
+  return tidied(out, out);
 }
 
 export function pickSwap(state: Duel, token: string): Duel {
