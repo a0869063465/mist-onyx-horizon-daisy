@@ -4,11 +4,19 @@
  */
 
 import { mergeHistory, slimHistory } from "./sync-merge.ts";
+import { taughtIds } from "./taught.ts";
+import { keepTaught } from "./taught-vault.ts";
 
 export const MATCH_HISTORY_KEY = "clash-match-history";
 export const MATCH_HISTORY_VERSION = 1;
 
 const MAX_MATCHES = 40;
+/**
+ * Phần để trong localStorage (đo 27/12: ván đủ chi tiết trung bình 126 nghìn ký tự, nặng nhất 384 nghìn; 20 ván có thể
+ * vượt hạn 2,6 triệu của Safari và 5 triệu của Chrome). Quá mức này thì gọt bản chụp bàn cờ của ván cũ; bản đủ nằm ở
+ * IndexedDB và được đọc lại khi mở trang (`hydrateHistory`).
+ */
+export const LOCAL_MAX = 1_800_000;
 
 export type HistoryDeck = { monsters: string[]; spells: string[] };
 export type OpeningDecks = { you: HistoryDeck; foe: HistoryDeck };
@@ -180,6 +188,9 @@ let memoryBook: string | null = null;
 /** Chữ nằm trong localStorage ngay sau lần ghi cuối của trang này. Khác đi nghĩa là đồng bộ hoặc tab khác vừa ghi. */
 let diskBook: string | null = null;
 let saveProblem: string | null = null;
+/** Đổi khi quên dữ liệu (đăng xuất): việc đọc/ghi IndexedDB còn dở của người trước thì bỏ. */
+let epoch = 0;
+let hydrating: Promise<void> | null = null;
 const historyLines: string[] = [];
 let lastSeal: { winner: 0 | 1 | null; step: string; saved: boolean; why: string } | null = null;
 let lastWrite = { local: "chưa ghi", session: "chưa ghi", idb: "chưa ghi" };
@@ -209,6 +220,8 @@ export function matchHistoryProblem(): string | null {
 }
 
 export function resetHistoryFallback() {
+  epoch += 1;
+  hydrating = null;
   memoryBook = null;
   diskBook = null;
   saveProblem = null;
@@ -247,8 +260,33 @@ export function setHistoryMirrorForTests(mirror: HistoryMirror | null) {
   testMirror = mirror;
 }
 
+/** Lấy bản đủ chi tiết ở IndexedDB gộp vào bản đang dùng (localStorage có thể đã gọt). Mỗi lần mở trang chạy một lần. */
+export function hydrateHistory(): Promise<void> {
+  hydrating ??= (async () => {
+    const at = epoch;
+    const mirrored = await readMirror().catch(() => null);
+    if (!mirrored || at !== epoch) return;
+    const now = browserStore().getItem(MATCH_HISTORY_KEY);
+    memoryBook = !now || now === mirrored ? mirrored : (mergeHistory(now, mirrored) ?? now);
+    diskBook = diskNow();
+  })();
+  return hydrating;
+}
+
+/** Các ván đã lưu, sau khi đã gộp bản đủ ở IndexedDB. */
+export async function storedMatches(): Promise<MatchRecord[]> {
+  await hydrateHistory();
+  return loadMatchHistory();
+}
+
+/** Chữ gốc của lịch sử, để biết có đổi từ lần đọc trước không. */
+export function historyMark(): string | null {
+  return browserStore().getItem(MATCH_HISTORY_KEY);
+}
+
+/** Mở ván Vs Máy: nạp bản đủ của lịch sử và cất các ván dạy máy vào kho riêng. */
 export function warmMatchHistory() {
-  void historyDb();
+  void hydrateHistory().then(() => (taughtIds().size ? keepTaught(loadMatchHistory()) : 0));
 }
 
 function stamp(kind: "ok" | "bad") {
@@ -319,7 +357,10 @@ function historyDb(): Promise<IDBDatabase | null> {
 
 function writeMirror(value: string) {
   testMirror?.write(value);
-  void historyDb().then((db) => {
+  const at = epoch;
+  // Gộp bản cũ trong IndexedDB trước khi ghi đè: localStorage có thể chỉ còn bản đã gọt.
+  void hydrateHistory().then(historyDb).then((db) => {
+    if (at !== epoch) return;
     if (!db) {
       lastWrite = { ...lastWrite, idb: "không có" };
       histLog("ghi indexedDB: không có");
@@ -327,7 +368,7 @@ function writeMirror(value: string) {
     }
     try {
       const tx = db.transaction(DB_STORE, "readwrite");
-      tx.objectStore(DB_STORE).put(value, DB_KEY);
+      tx.objectStore(DB_STORE).put(memoryBook ?? value, DB_KEY);
       tx.oncomplete = () => {
         lastWrite = { ...lastWrite, idb: "ok" };
         histLog("ghi indexedDB: ok");
@@ -405,6 +446,7 @@ function browserStore(): HistoryStore {
         writeMirror(value);
       }
       let persisted = false;
+      const light = key === MATCH_HISTORY_KEY ? slimHistory(value, LOCAL_MAX) : value;
       const names = ["localStorage", "sessionStorage"] as const;
       for (const name of names) {
         const store = hostStorage(name);
@@ -414,7 +456,7 @@ function browserStore(): HistoryStore {
           continue;
         }
         try {
-          store.setItem(key, value);
+          store.setItem(key, light);
           const kept = store.getItem(key);
           if (kept) {
             persisted = true;
@@ -423,7 +465,7 @@ function browserStore(): HistoryStore {
         } catch {
           if (key === MATCH_HISTORY_KEY) lastWrite = { ...lastWrite, [slot]: "lỗi" };
           // Máy đầy: bớt chi tiết ván cũ để ván mới vẫn nằm trên máy và lên được tài khoản.
-          if (key === MATCH_HISTORY_KEY && name === "localStorage" && keepSlim(store, value)) {
+          if (key === MATCH_HISTORY_KEY && name === "localStorage" && keepSlim(store, light)) {
             persisted = true;
             lastWrite = { ...lastWrite, [slot]: "gọt" };
           }
@@ -461,10 +503,9 @@ function spellIds(list: readonly unknown[], env?: string): string[] | null {
 }
 
 function freshOpening(player: OpeningPlayer): boolean {
+  // Không so số máu, số ô, số lá đầu trận: luật đổi (16 → 20 máu, 3 → 6 ô, có bên 2 lá) từng làm ván lưu mất bộ bài.
   return (
-    player.hp === 16 &&
-    player.hand.length <= 1 &&
-    player.field.length === 3 &&
+    player.hp > 0 &&
     player.field.every((mon) => mon === null) &&
     player.draws === 0 &&
     player.summons === 0 &&
@@ -740,7 +781,7 @@ function parseEvents(value: unknown): MatchEvent[] | null {
   return events;
 }
 
-function parseRecord(value: unknown): MatchRecord | null {
+export function parseRecord(value: unknown): MatchRecord | null {
   if (!value || typeof value !== "object") return null;
   const row = value as Partial<MatchRecord>;
   if (row.version !== 1 || row.mode !== "ai") return null;
@@ -777,8 +818,8 @@ function readBook(store: HistoryStore): { matches: MatchRecord[]; writable: bool
   }
 }
 
-/** Bản chụp bàn cờ (`look`, `seen`) nặng gấp ~4 lần phần còn lại: chỉ giữ ở các ván mới nhất (18/12). */
-const LOOK_MATCHES = 10;
+/** Bản chụp bàn cờ (`look`, `seen`) nặng gấp ~4 lần phần còn lại: chỉ giữ ở các ván mới nhất (18/12; 20 ván từ 27/12). */
+export const LOOK_MATCHES = 20;
 
 function slimMatch(match: MatchRecord): MatchRecord {
   if (!match.events.some((row) => row.look || row.seen)) return match;
@@ -828,6 +869,7 @@ export function exportMatchHistory(store?: HistoryStore): HistoryPack {
 
 /** Đọc cả bản IndexedDB. Dùng cho màn xuất, sau khi trang đã tải lại. */
 export async function exportStoredHistory(): Promise<HistoryPack> {
+  await hydrateHistory();
   const sync = exportMatchHistory();
   if (sync.status !== "empty") {
     histLog(`đọc màn xuất: ${sync.status === "ready" ? sync.count : sync.status}`);
@@ -886,6 +928,8 @@ export function rememberMatch(input: FinishedMatch, store?: HistoryStore): Remem
     return { ok: false, reason: "unread" };
   }
   if (book.matches.some((match) => match.id === record.id)) return { ok: true, added: false };
+  // Ván dạy máy (có thể được đánh dấu ở máy khác) vào kho riêng trước khi rơi khỏi 40 ván.
+  if (own) void keepTaught(book.matches);
   const wrote = writeBook(kept, [...book.matches, record]);
   if (!wrote && own) saveProblem = REFUSED;
   return wrote ? { ok: true, added: true } : { ok: false, reason: "full" };
