@@ -9,7 +9,9 @@
  * Chỉ đọc, không gửi đi đâu. Luồng suy nghĩ (worker) không đọc được bộ nhớ trình duyệt nên sổ được gửi kèm mỗi lần hỏi.
  */
 
-import { loadMatchHistory, type MatchEvent, type MatchRecord } from "./match-history.ts";
+import { BASE_BOOK } from "./base-book.ts";
+import { historyMark, loadMatchHistory, type MatchEvent, type MatchRecord } from "./match-history.ts";
+import { loadTaught, taughtLessons, taughtVersion } from "./taught-vault.ts";
 import { taughtIds } from "./taught.ts";
 
 export type HabitCount = { pick: number; seen: number };
@@ -105,6 +107,32 @@ export function learnBook(matches: readonly unknown[]): HabitBook {
   return book;
 }
 
+/** Cộng nhiều sổ: bằng đúng sổ học một lần từ tất cả các ván đó. */
+export function mergeBooks(books: readonly HabitBook[]): HabitBook {
+  const out = emptyBook();
+  for (const book of books) {
+    out.games += book.games;
+    for (const [sig, count] of Object.entries(book.uni)) {
+      const row = (out.uni[sig] ??= { pick: 0, seen: 0 });
+      row.pick += count.pick;
+      row.seen += count.seen;
+    }
+    for (const [first, nexts] of Object.entries(book.bi)) {
+      const row = (out.bi[first] ??= {});
+      for (const [next, n] of Object.entries(nexts)) row[next] = (row[next] ?? 0) + n;
+    }
+    for (const [sig, n] of Object.entries(book.lead)) out.lead[sig] = (out.lead[sig] ?? 0) + n;
+  }
+  return out;
+}
+
+/** Sổ nền của dự án (`base-book.ts`) cộng ván trên máy; ván đã có trong nền thì không đếm lần nữa. */
+export function learnWithBase(matches: readonly { id: string }[], base: Record<string, HabitBook> = BASE_BOOK): HabitBook {
+  const taught = Object.values(base);
+  if (!taught.length) return learnBook(matches);
+  return mergeBooks([...taught, learnBook(matches.filter((match) => !Object.hasOwn(base, match.id)))]);
+}
+
 /** Điểm cộng cho nước `sig` khi nước trước đó của máy trong cùng lượt là `prev`. 0 khi chưa đủ mẫu. */
 export function habitBonus(book: HabitBook | null, sig: string | null, prev: string | null): number {
   if (!book || !sig) return 0;
@@ -132,9 +160,9 @@ export function rescueTaste(book: HabitBook | null, cardId: string): number {
   return (count.pick / Math.max(count.seen, count.pick, 1)) * Math.min(1, count.pick / 2);
 }
 
-/* Sổ của trang trận: đọc lại lịch sử tối đa mỗi 2 phút (lịch sử chỉ đổi khi một ván kết thúc). */
+/* Sổ của trang trận: xem lại lịch sử tối đa mỗi 2 phút, và chỉ học lại khi lịch sử hoặc dấu dạy máy thật sự đổi. */
 const BOOK_TTL_MS = 120_000;
-let cached: { at: number; book: HabitBook } | null = null;
+let cached: { at: number; book: HabitBook; history: string | null; marks: string } | null = null;
 
 /** Xoá bản nhớ tạm để lần sau đọc lại (sau khi đổi dấu dạy máy). */
 export function resetBook() {
@@ -143,17 +171,28 @@ export function resetBook() {
 
 export function currentBook(): HabitBook {
   const at = Date.now();
-  if (cached && at - cached.at < BOOK_TTL_MS) return cached.book;
+  const vault = taughtVersion();
+  if (cached && at - cached.at < BOOK_TTL_MS && cached.marks.startsWith(`${vault}|`)) return cached.book;
   let book = emptyBook();
+  let history: string | null = null;
+  let marks = `${vault}|`;
   try {
+    const taught = taughtIds();
+    history = historyMark();
+    marks = `${vault}|${[...taught].join()}`;
+    if (cached && cached.history === history && cached.marks === marks) {
+      cached.at = at;
+      return cached.book;
+    }
+    // Ván dạy máy nằm ở kho riêng; nạp xong thì `taughtVersion` đổi và sổ được đọc lại.
+    void loadTaught();
     // Chủ game đánh dấu ván dạy máy (18/12): có dấu thì chỉ học từ các ván đó, chưa dấu ván nào thì học mọi ván.
     const all = loadMatchHistory();
-    const taught = taughtIds();
-    const picked = taught.size ? all.filter((match) => taught.has(match.id)) : [];
-    book = learnBook(picked.length ? picked : all);
+    const picked = taughtLessons(all);
+    book = learnWithBase(picked.length ? picked : all);
   } catch {
     book = emptyBook();
   }
-  cached = { at, book };
+  cached = { at, book, history, marks };
   return book;
 }

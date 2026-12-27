@@ -1,5 +1,5 @@
 // Mốc 2 — hiệu ứng hoành tráng nhất trên bàn 2D. Không đổi luật, không chặn chạm.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import * as THREE from "three";
 import { actPack, ailmentHolds, fxOn, tideOn } from "@/lib/fx-prefs";
 import { fxStyle } from "@/lib/fx-kinds";
@@ -935,15 +935,62 @@ export function FlareBlast() {
   );
 }
 
+/**
+ * Hiệu ứng gắn với một quái đi theo lá của nó (chủ game 27/12: khiên phải theo quái, không đứng lại ở ô): lá lao, đổi ô thì clip dời
+ * theo từng khung hình. Quái không còn trên sân thì clip chạy nốt ở chỗ cuối.
+ */
+function FollowClip({ uid, onEnded, style, ...rest }: { uid?: string; onEnded: () => void; className: string; src: string; style: CSSProperties }) {
+  const box = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const el = box.current;
+    const board = el?.closest(".board");
+    if (!uid || !el || !board) return undefined;
+    let id = 0;
+    const step = () => {
+      const card = board.querySelector(`[data-uid="${CSS.escape(uid)}"]`)?.getBoundingClientRect();
+      const frame = board.getBoundingClientRect();
+      if (card && card.width > 0 && frame.width > 0) {
+        el.style.left = `${((card.left + card.width / 2 - frame.left) / frame.width) * 100}%`;
+        el.style.top = `${((card.top + card.height / 2 - frame.top) / frame.height) * 100}%`;
+      }
+      id = requestAnimationFrame(step);
+    };
+    step();
+    return () => cancelAnimationFrame(id);
+  }, [uid]);
+  return <video ref={box} autoPlay muted playsInline style={style} onEnded={onEnded} {...rest} />;
+}
+
+/** Vòng giữ (khiên, khiên phép, Bất khả xâm phạm) hiện dần SAU clip dựng: nhớ lúc nhận theo quái, để quái đổi ô thì vòng không tắt rồi chờ lại từ đầu. */
+const holdBorn = new Map<string, { at: number; live: number }>();
+function useHoldDelay(id: string, ms: number): string {
+  const [delay] = useState(() => {
+    const kept = holdBorn.get(id);
+    return kept ? Math.max(0, ms - (Date.now() - kept.at)) : ms;
+  });
+  useEffect(() => {
+    const kept = holdBorn.get(id) ?? { at: Date.now(), live: 0 };
+    kept.live += 1;
+    holdBorn.set(id, kept);
+    return () => {
+      kept.live -= 1;
+      window.setTimeout(() => {
+        if (kept.live <= 0 && holdBorn.get(id) === kept) holdBorn.delete(id);
+      }, 400);
+    };
+  }, [id]);
+  return `${delay}ms`;
+}
+
 /** Z4 (chủ game 27/11): khiên dựng lên (chạy một lần) và khiên vỡ khi sát thương tới. Video 480×480, lá giữ chỗ (nền xanh khoá thành trong suốt) rộng 51,7% khung, tâm ở (50,2%; 44,9%). */
 export function AegisBreak() {
-  const [clips, setClips] = useState<{ id: number; phase: "up" | "break"; ward: boolean; x: number; y: number; w: number }[]>([]);
+  const [clips, setClips] = useState<{ id: number; uid?: string; phase: "up" | "break"; ward: boolean; x: number; y: number; w: number }[]>([]);
   useEffect(() => {
     const stop = subscribeFx((event) => {
       if (event.t !== "aegis") return;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const id = Date.now() + Math.random();
-      setClips((list) => [...list.slice(-3), { id, phase: event.phase, ward: Boolean(event.ward), x: event.x, y: event.y, w: event.w }]);
+      setClips((list) => [...list.slice(-3), { id, uid: event.uid, phase: event.phase, ward: Boolean(event.ward), x: event.x, y: event.y, w: event.w }]);
       playCue(event.ward ? (event.phase === "up" ? "wardUp" : "wardBreak") : event.phase === "up" ? "shieldUp" : "shieldBreak");
     });
     return () => {
@@ -953,13 +1000,11 @@ export function AegisBreak() {
   return (
     <>
       {clips.map((clip) => (
-        <video
+        <FollowClip
           key={clip.id}
           className={`aegis-break${clip.ward ? " is-ward" : ""}`}
           src={fxUrl(clip.ward ? (clip.phase === "up" ? "/fx/khien-phep-dung.webm?v=1" : "/fx/khien-phep-vo.webm?v=1") : clip.phase === "up" ? "/fx/khien-dung.webm?v=2" : "/fx/khien-vo.webm?v=4")}
-          autoPlay
-          muted
-          playsInline
+          uid={clip.uid}
           style={{ left: `${clip.x}%`, top: `${clip.y}%`, width: `${clip.w / (clip.ward ? 0.5 : 0.517)}%` }}
           onEnded={() => setClips((list) => list.filter((item) => item.id !== clip.id))}
         />
@@ -970,10 +1015,11 @@ export function AegisBreak() {
 
 /**
  * Khiên còn đứng (Z4, chủ game 28/11: hình khiên không được biến mất khi code còn khiên): viền sáng lặp (buffkhien 2,125–2,917 s,
- * 19 khung nối liền) đặt trên lá có khiên, hiện dần sau khi clip dựng khiên (3 s) hết, mất ngay khi khiên vỡ hay hết hạn.
- * `x`, `y`, `w` = tâm và bề ngang lá, % bàn.
+ * 19 khung nối liền) đặt TRONG ô lá của quái có khiên (đi theo quái, chủ game 27/12), hiện dần sau khi clip dựng khiên (3 s) hết, mất
+ * ngay khi khiên vỡ hay hết hạn. `uid` = quái mang khiên.
  */
-export function AegisHold({ x, y, w, ward = false }: { x: number; y: number; w: number; ward?: boolean }) {
+export function AegisHold({ uid, ward = false }: { uid: string; ward?: boolean }) {
+  const delay = useHoldDelay(`${ward ? "w" : "a"}:${uid}`, 2800);
   return (
     <video
       className={`aegis-hold${ward ? " is-ward" : ""}`}
@@ -983,7 +1029,7 @@ export function AegisHold({ x, y, w, ward = false }: { x: number; y: number; w: 
       muted
       playsInline
       aria-hidden="true"
-      style={{ left: `${x}%`, top: `${y}%`, width: `${w / (ward ? 0.5 : 0.517)}%` }}
+      style={{ width: `${100 / (ward ? 0.5 : 0.517)}%`, animationDelay: delay }}
     />
   );
 }
@@ -993,13 +1039,13 @@ export function AegisHold({ x, y, w, ward = false }: { x: number; y: number; w: 
  * đòn chạm (đè lên vòng giữ, hiện dần rồi mờ dần). Video 480×480, viền lá ở 50% / 50% khung, rộng 50,5% khung.
  */
 export function HolyBlast() {
-  const [clips, setClips] = useState<{ id: number; phase: "up" | "hit"; x: number; y: number; w: number }[]>([]);
+  const [clips, setClips] = useState<{ id: number; uid?: string; phase: "up" | "hit"; x: number; y: number; w: number }[]>([]);
   useEffect(() => {
     const stop = subscribeFx((event) => {
       if (event.t !== "holy") return;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const id = Date.now() + Math.random();
-      setClips((list) => [...list.slice(-3), { id, phase: event.phase, x: event.x, y: event.y, w: event.w }]);
+      setClips((list) => [...list.slice(-3), { id, uid: event.uid, phase: event.phase, x: event.x, y: event.y, w: event.w }]);
       playCue(event.phase === "up" ? "holyUp" : "holyHit");
     });
     return () => {
@@ -1009,13 +1055,11 @@ export function HolyBlast() {
   return (
     <>
       {clips.map((clip) => (
-        <video
+        <FollowClip
           key={clip.id}
           className={`holy-clip is-${clip.phase}`}
           src={fxUrl(clip.phase === "up" ? "/fx/bat-tu-dung.webm?v=1" : "/fx/bat-tu-dap.webm?v=1")}
-          autoPlay
-          muted
-          playsInline
+          uid={clip.uid}
           style={{ left: `${clip.x}%`, top: `${clip.y}%`, width: `${clip.w / 0.505}%` }}
           onEnded={() => setClips((list) => list.filter((item) => item.id !== clip.id))}
         />
@@ -1025,7 +1069,7 @@ export function HolyBlast() {
 }
 
 /** Vòng giữ Bất khả xâm phạm (video lặp 3 giây): hiện dần khi clip dựng nổ (trễ 0,8 s + 1,2 s), mờ dần 0,3 s khi hết chuỗi. */
-export function HolyHold({ x, y, w, on }: { x: number; y: number; w: number; on: boolean }) {
+export function HolyHold({ uid, on }: { uid: string; on: boolean }) {
   const [shown, setShown] = useState(on);
   useEffect(() => {
     if (on) {
@@ -1036,6 +1080,11 @@ export function HolyHold({ x, y, w, on }: { x: number; y: number; w: number; on:
     return () => window.clearTimeout(timer);
   }, [on]);
   if (!on && !shown) return null;
+  return <HolyRing uid={uid} on={on} />;
+}
+
+function HolyRing({ uid, on }: { uid: string; on: boolean }) {
+  const delay = useHoldDelay(`h:${uid}`, 2000);
   return (
     <video
       className={`holy-hold${on ? "" : " is-out"}`}
@@ -1045,7 +1094,7 @@ export function HolyHold({ x, y, w, on }: { x: number; y: number; w: number; on:
       muted
       playsInline
       aria-hidden="true"
-      style={{ left: `${x}%`, top: `${y}%`, width: `${w / 0.505}%` }}
+      style={{ width: `${100 / 0.505}%`, ...(on ? { animationDelay: delay } : {}) }}
     />
   );
 }

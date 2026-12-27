@@ -113,6 +113,7 @@ const SEALED: UpdateRelease[] = [
 
 /** Cũ ở trên, mới ở dưới. Đủ 10 dòng thì tự mở phiên bản mới. */
 export const PENDING_NOTES: string[] = [
+  "Vs Máy có thêm 2 đối thủ là Yami Yugi - Duel Kingdom và Yami Yugi - Battle City, mỗi đối thủ dùng một bộ bài Yugi riêng.",
   "Mắt xanh huỷ diệt đổi tên thành Rồng trắng mắt xanh.",
   "Hộp thư có 4 thư hướng dẫn luật chơi và Bộ bài độc nhất, giữ lại vĩnh viễn để bạn tra lúc nào cũng được.",
   "Mở cổng: bấm Cổng dung hợp thì được hỏi Có hoặc Không, và chỉ chọn được lá nguyên liệu, không chọn được quái dung hợp.",
@@ -1551,6 +1552,7 @@ export const PENDING_NOTES: string[] = [
   "Đang giữ quyền đáp thì dùng được tiếp phép thứ 2 sau phép siêu tốc đang chờ.",
   "Khi đánh hoặc dùng skill một mục tiêu, bấm quái khác chỉ đổi mục tiêu và đổi theo phần xem trước. Bấm lại quái đang sáng là chọn nó, còn bấm OK là chọn và chuyển lượt luôn. Game không còn tự chọn sau 3 giây.",
   "Khi đang ngắm, ô công của quái ra chiêu hiện số sát thương sắp gây ra, chưa trừ phòng ngự. Đòn có lan sang con khác hoặc bị phản đòn thì bấm OK lần đầu để xem đủ kết quả, bấm lần nữa mới gửi.",
+  "Quái thú đã tấn công, dùng skill hoặc chặn đòn thì không dung hợp được cho đến hết lượt.",
 ];
 
 function remarkOf(notes: string[]) {

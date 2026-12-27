@@ -37,8 +37,8 @@ export type FxEvent =
   /** Chủ game 21/11: Kuriboh phát nổ giữa hai lá lúc chạm (video 512×512, tâm nổ ở 50% / 52,7%). `w` = bề ngang khung video, % bàn. */
   | { t: "boom"; x: number; y: number; w: number; pack?: FxPack }
   /** Z4 (chủ game 27/11): khiên dựng lên (`up`, chạy một lần lúc nhận) hoặc vỡ khi sát thương tới (`break`). Video 480×480 có lá ở giữa (lá 51,7% bề ngang khung). `w` = bề ngang lá, % bàn. */
-  | { t: "aegis"; phase: "up" | "break"; ward?: boolean; x: number; y: number; w: number; pack?: FxPack }
-  | { t: "holy"; phase: "up" | "hit"; x: number; y: number; w: number; pack?: FxPack }
+  | { t: "aegis"; phase: "up" | "break"; ward?: boolean; /** Quái mang khiên: clip đi theo lá của nó, không đứng lại ở ô cũ (chủ game 27/12). */ uid?: string; x: number; y: number; w: number; pack?: FxPack }
+  | { t: "holy"; phase: "up" | "hit"; uid?: string; x: number; y: number; w: number; pack?: FxPack }
   | { t: "disarm"; x: number; y: number; w: number; pack?: FxPack }
   /** Hắc hoả của Rồng dơi quỷ (chủ game 03/12): `hit` = nổ đầy đủ lúc trúng 2 sát thương; `burn` = hình độc mỗi lượt cháy. Video 512×512, tâm ở 50% / 50%. `w` = bề ngang lá, % bàn. */
   | { t: "blaze"; phase: "hit" | "burn"; x: number; y: number; w: number; pack?: FxPack }
@@ -52,7 +52,43 @@ const listeners = new Set<Listener>();
 
 export const LASER_MS = 2130;
 
+/** Bao lâu (ms) thì mỗi loại hiệu ứng chạy xong. Hiệu ứng mới PHẢI có dòng ở đây (thiếu thì tsc báo): hàng nhịp dựa vào số này để biết khi nào tới việc sau. */
+const FX_MS: Record<FxEvent["t"], number | ((event: FxEvent) => number)> = {
+  burst: 700,
+  ring: 700,
+  beam: 600,
+  shake: 640,
+  ailments: 0,
+  fire: 2000,
+  heal: 3084,
+  buff: 2250,
+  starUp: 3042,
+  bolt: 1000,
+  laser: LASER_MS,
+  tide: (event) => (event.t === "tide" && event.rank === "big" ? 3667 : 3042),
+  shield: 700,
+  rite: 1200,
+  zap: 900,
+  clash: 500,
+  rouse: 500,
+  flare: 2000,
+  boom: 700,
+  aegis: (event) => (event.t === "aegis" && event.phase === "break" ? 1250 : 2875),
+  holy: (event) => (event.t === "holy" && event.phase === "hit" ? 2042 : 3042),
+  disarm: 2542,
+  blaze: (event) => (event.t === "blaze" && event.phase === "burn" ? 1000 : 1875),
+  knife: 2542,
+  orb: (event) => (event.t === "orb" && event.phase === "charge" ? 920 : event.t === "orb" && event.phase === "fly" ? (event.ms ?? 400) : 1209),
+};
+let fxEnd = 0;
+/** Lúc (Date.now) mọi hiệu ứng đã phát sẽ chạy xong. */
+export function fxUntil(): number {
+  return fxEnd;
+}
+
 export function emitFx(event: FxEvent) {
+  const ms = FX_MS[event.t];
+  fxEnd = Math.max(fxEnd, Date.now() + (typeof ms === "function" ? ms(event) : ms));
   journal("hieu-ung", JSON.stringify(event));
   for (const listener of listeners) listener(event);
 }

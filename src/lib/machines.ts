@@ -92,10 +92,105 @@ MACHINES.push(
   { id: "panik", name: FUSION_DECK.name, cover: FUSION_DECK.cover, who: { name: "Panik", avatar: "rival-panik" }, monsters: [...FUSION_DECK.monsters], spells: [...FUSION_DECK.spells], pack: PACK.id },
 );
 
+// Hai đối thủ Yami Yugi (chủ game 27/12): đúng hai bộ chủ game cài (mỗi lá 1 bản), bộ Battle City không có Dực Thần Long Ra.
+MACHINES.push(
+  {
+    id: "yami-yugi-duel-kingdom",
+    name: "Yami Yugi - Duel Kingdom",
+    cover: "nha-ao-thuat-bong-toi",
+    who: { name: "Yami Yugi - Duel Kingdom", avatar: "rival-yami-yugi" },
+    monsters: [
+      "nha-ao-thuat-bong-toi",
+      "trieu-hoi-ac-ma",
+      "ky-si-bong-toi",
+      "loi-nguyen-cua-rong",
+      "lang-nha-bac",
+      "chien-si-gam-nham",
+      "giap-thu-dia-loi",
+      "ke-giam-ho-linh-hon",
+      "linh-chien-da-khong-lo",
+      "mo-voi-ma-mut",
+      "rong-phun-hoa-cau",
+      "rua-may-ban-da",
+      "tieu-quy-tinh-nghich",
+      "yeu-tinh-chuc-phuc",
+      "cuc-bong-ma-quai",
+      "rong-doi-quy",
+      "te-giac-be-con",
+      "tieu-quy-co-sung",
+      "sangan",
+      "te-giap-phi-thu",
+    ],
+    spells: [
+      "hoan-doi",
+      "la-chan-phan-don",
+      "hoi-sinh-quai-thu",
+      "mui-ten-pha-phep",
+      "hap-thu-ma-phap",
+      "mua-ma-thuat",
+      "thanh-guom-anh-sang",
+      "vong-nguyen-rua-ac-ma",
+      "bi-kip-ma-thuat",
+      "sung-loi-pha",
+      "thu-hoi-quai-thu",
+      "mu-ma-phap",
+      "con-mat-thau-su-that",
+      "hop-ma-thuat",
+      "giai-thoat-linh-hon",
+      "tay-nao",
+    ],
+    pack: PACK.id,
+  },
+  {
+    id: "yami-yugi-battle-city",
+    name: "Yami Yugi - Battle City",
+    cover: "than-rong-bau-troi-osiris",
+    who: { name: "Yami Yugi - Battle City", avatar: "rival-yami-yugi" },
+    monsters: [
+      "kiem-si-diet-rong",
+      "nha-ao-thuat-bong-toi",
+      "than-rong-bau-troi-osiris",
+      "nu-phu-thuy-bong-dem",
+      "hiep-si-ho-ve",
+      "ac-quy-gilfer",
+      "vua-huyen-thu-gazelle",
+      "ve-binh-khien-lon",
+      "hiep-si-cua-hau",
+      "hiep-si-cua-vua",
+      "berfomet",
+      "cuc-bong-ma-quai",
+      "chien-binh-nam-cham-alpha",
+      "chien-binh-nam-cham-beta",
+      "chien-binh-nam-cham-gramma",
+      "tieu-quy-tinh-nghich",
+      "linh-chien-da-khong-lo",
+    ],
+    spells: [
+      "hoi-sinh-quai-thu",
+      "den-tho-cua-quy",
+      "bao-mon-sinh-menh",
+      "giao-keo-voi-ac-quy",
+      "kiem-phong-an-the-bai",
+      "mu-ma-phap",
+      "trao-doi",
+      "ma-thuat-da-chieu",
+      "hop-ma-thuat",
+      "vong-nguyen-rua-ac-ma",
+      "lien-ket-suc-manh",
+      "guong-cua-cac-linh-hon",
+      "danh-cap-linh-hon",
+      "thay-doi-trai-tim",
+      "pha-giai-phep-thuat",
+      "xieng-xich-pha-hoai",
+    ],
+    pack: PACK.id,
+  },
+);
+
 export const MACHINE = MACHINES[0];
 
-/** Mỗi trận Vs Máy bốc ngẫu nhiên một trong ba: Ushio (Khởi đầu), Wataru (Long thần), Panik (Fusion). */
-const DRAWN = ["khoi-dau", "wataru", "panik"];
+/** Mỗi trận Vs Máy bốc ngẫu nhiên một trong năm: Ushio (Khởi đầu), Wataru (Long thần), Panik (Fusion), hai Yami Yugi. */
+const DRAWN = ["khoi-dau", "wataru", "panik", "yami-yugi-duel-kingdom", "yami-yugi-battle-city"];
 export function pickMachine(rng: () => number = Math.random): Machine {
   return machineOf(DRAWN[Math.floor(rng() * DRAWN.length)]) ?? MACHINE;
 }

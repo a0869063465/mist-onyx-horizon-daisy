@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { stepTab, useSwipe } from "@/lib/swipe";
 import { tr } from "@/lib/i18n";
@@ -19,12 +19,13 @@ import { errorText, logSync, syncEntries } from "@/lib/sync-log";
 import { matchRefAt, matchTextAt, recentMatchesText } from "@/lib/match-text";
 import { taughtIds, toggleTaught } from "@/lib/taught";
 import { resetBook } from "@/lib/habit-book";
-import { loadMatchHistory } from "@/lib/match-history";
+import { LOOK_MATCHES, storedMatches, type MatchRecord } from "@/lib/match-history";
+import { TaughtPackBar } from "@/components/taught-pack";
 import { collectionStat, collectionOwned } from "@/lib/collection";
 import { ownedIds } from "@/lib/shop";
 import { shareable } from "@/lib/profile";
 import { pulse } from "@/lib/friends";
-import { cleanProfile, EMPTY_PROFILE, favourites, loadProfile, winRate, type DeckLite, type Profile } from "@/lib/profile";
+import { cleanProfile, EMPTY_PROFILE, favourites, loadProfile, winRate, type DeckLite, type Profile, type ProfileGame } from "@/lib/profile";
 
 const MODE_NAMES = { quick: "Đánh thường", custom: "Tuỳ chọn", ai: "Vs Máy" } as const;
 
@@ -50,15 +51,16 @@ const percent = (have: number, total: number) => (total ? Math.floor((have / tot
 /** Ẩn hai nút chép chẩn đoán hồ sơ và chép 3 ván (chủ game 18/12); đặt true để hiện lại. */
 const SHOW_COPY_TOOLS = false;
 
-/** Giờ kết thúc các ván lịch sử đã đánh dấu dạy máy. */
-function taughtEndTimes(): number[] {
-  const ids = taughtIds();
-  if (!ids.size) return [];
-  try {
-    return loadMatchHistory().filter((match) => ids.has(match.id)).map((match) => match.endedAt);
-  } catch {
-    return [];
-  }
+/**
+ * Hồ sơ chỉ giữ 10 trận gần nhất, máy giữ đủ chi tiết 20 ván Vs Máy (chủ game 27/12): ghép thêm các ván máy còn giữ vào
+ * hồ sơ của mình để còn đánh dấu dạy máy được.
+ */
+function withStored(recent: readonly ProfileGame[], stored: readonly MatchRecord[]): ProfileGame[] {
+  const older = stored
+    .slice(-LOOK_MATCHES)
+    .filter((match) => !recent.some((game) => game.mode === "ai" && Math.abs(game.at - match.endedAt) < 120000))
+    .map((match): ProfileGame => ({ mid: match.id, win: match.result === "win", mode: "ai", cover: null, at: match.endedAt, turns: match.events.at(-1)?.clock, mine: match.decks?.you, foe: match.decks?.foe }));
+  return older.length ? [...recent, ...older].sort((a, b) => b.at - a.at) : [...recent];
 }
 
 export function FriendProfile({ friend, onClose }: { friend: string; onClose: () => void }) {
@@ -155,8 +157,19 @@ export function FriendProfile({ friend, onClose }: { friend: string; onClose: ()
   const mine = friend === playerId();
   const [copyNote, setCopyNote] = useState("");
   const [taughtTick, setTaughtTick] = useState(0);
+  const [stored, setStored] = useState<MatchRecord[]>([]);
+  useEffect(() => {
+    let live = true;
+    if (mine) void storedMatches().then((matches) => live && setStored(matches));
+    return () => {
+      live = false;
+    };
+  }, [mine]);
   /** Giờ kết thúc các ván đã đánh dấu dạy máy (đọc lại mỗi lần bấm). */
-  const taughtEnds = taughtTick >= 0 && mine ? taughtEndTimes() : [];
+  const taughtEnds = useMemo(() => {
+    const ids = taughtTick >= 0 ? taughtIds() : new Set<string>();
+    return stored.filter((match) => ids.has(match.id)).map((match) => match.endedAt);
+  }, [stored, taughtTick]);
   async function teachMatch(at: number) {
     const ref = await matchRefAt(at);
     if (!ref) {
@@ -164,6 +177,8 @@ export function FriendProfile({ friend, onClose }: { friend: string; onClose: ()
       return;
     }
     const on = toggleTaught(ref.id);
+    // Xin trình duyệt đừng tự dọn kho khi máy gần đầy; từ chối thì thôi.
+    if (on) void navigator.storage?.persist?.().catch(() => false);
     resetBook();
     setTaughtTick((n) => n + 1);
     setCopyNote(tr(on ? "Đã đánh dấu ván dạy máy." : "Đã bỏ dấu dạy máy."));
@@ -221,7 +236,7 @@ export function FriendProfile({ friend, onClose }: { friend: string; onClose: ()
   const bg = pet ?? (ready?.cover && !ready.cover.startsWith("avatar:") ? face : null);
   const col = profile.collection;
   const albumsDone = col ? col.albums.filter((row) => row.total > 0 && row.have >= row.total).length : 0;
-  const games = profile.recent.filter((game) => filter === "all" || game.mode === filter);
+  const games = withStored(profile.recent, stored).filter((game) => filter === "all" || game.mode === filter);
   const sets = col?.sets ?? [];
   const set = sets[Math.min(pick, Math.max(0, sets.length - 1))];
   const setHave = set ? set.cards.filter((card) => card.own).length : 0;
@@ -314,6 +329,7 @@ export function FriendProfile({ friend, onClose }: { friend: string; onClose: ()
         </button>
       ) : null}
       <div className="fp-body" key={tab}>
+        {tab === "overview" && mine ? <TaughtPackBar tick={taughtTick} /> : null}
         {tab === "overview" ? (
           games.length === 0 ? (
             <p className="fp-none">{tr("Chưa có trận nào.")}</p>

@@ -2,7 +2,7 @@
  * Xuất ván Vs Máy thành chữ để chủ game chép gửi (14/12): mỗi ván một khối, bộ bài hai bên, rồi các dòng thông báo
  * đánh số theo thứ tự xảy ra. Chỉ đọc lịch sử đã lưu, không đổi trận.
  */
-import { exportStoredHistory, type LookMon, type MatchEvent, type MatchRecord } from "./match-history";
+import { storedMatches, type LookMon, type MatchEvent, type MatchRecord } from "./match-history";
 import { cardName } from "./collection";
 
 const RESULT = { win: "Thắng", loss: "Thua", draw: "Hoà" } as const;
@@ -88,9 +88,7 @@ function movesText(events: readonly MatchEvent[]): string[] {
 
 /** Chữ của `count` ván Vs Máy gần nhất (cũ trước, mới sau; ván mới nhất nằm cuối danh sách đã lưu); null khi chưa có ván nào. */
 export async function recentMatchesText(count = 3): Promise<string | null> {
-  const pack = await exportStoredHistory();
-  if (pack.status !== "ready") return null;
-  const matches = (JSON.parse(pack.json) as { matches: MatchRecord[] }).matches;
+  const matches = await storedMatches();
   const recent = matches.slice(-count);
   if (!recent.length) return null;
   return recent.map((match, i) => matchText(match, i + 1)).join("\n\n");
@@ -101,9 +99,7 @@ export async function recentMatchesText(count = 3): Promise<string | null> {
  * nên ghép theo giờ kết thúc: lấy ván lưu có `endedAt` gần `at` nhất, chỉ nhận khi lệch dưới 2 phút. null khi không thấy.
  */
 export async function matchTextAt(at: number): Promise<string | null> {
-  const pack = await exportStoredHistory();
-  if (pack.status !== "ready") return null;
-  const matches = (JSON.parse(pack.json) as { matches: MatchRecord[] }).matches;
+  const matches = await storedMatches();
   let best: MatchRecord | null = null;
   for (const match of matches) if (!best || Math.abs(match.endedAt - at) < Math.abs(best.endedAt - at)) best = match;
   return best && Math.abs(best.endedAt - at) < 120000 ? matchText(best, 1) : null;
@@ -111,9 +107,7 @@ export async function matchTextAt(at: number): Promise<string | null> {
 
 /** Mã ván lưu và giờ kết thúc của ván Vs Máy khớp giờ `at` của hồ sơ (cùng cách ghép với `matchTextAt`); null khi không thấy. */
 export async function matchRefAt(at: number): Promise<{ id: string; endedAt: number } | null> {
-  const pack = await exportStoredHistory();
-  if (pack.status !== "ready") return null;
-  const matches = (JSON.parse(pack.json) as { matches: MatchRecord[] }).matches;
+  const matches = await storedMatches();
   let best: MatchRecord | null = null;
   for (const match of matches) if (!best || Math.abs(match.endedAt - at) < Math.abs(best.endedAt - at)) best = match;
   return best && Math.abs(best.endedAt - at) < 120000 ? { id: best.id, endedAt: best.endedAt } : null;
