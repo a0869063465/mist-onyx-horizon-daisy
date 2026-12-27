@@ -12,6 +12,9 @@ function level(inMatch: boolean) {
   return soundOn() ? Math.min(1, loudness(musicVolume()) * (inMatch ? MATCH_SHARE : 1)) : 0;
 }
 
+/** Chưa chạm màn hình lần nào: chưa gọi phát, để trình phát không tự tải bài trong lúc màn tải đang tải. */
+const waiting = (audio: HTMLAudioElement) => Boolean(navigator.userActivation && !navigator.userActivation.hasBeenActive && audio.paused);
+
 /**
  * Background music: outside a match (menu, Chọn bộ bài, Chỉnh sửa bộ bài, Tuỳ chỉnh…) the two Vòng Lặp Thú Bài
  * tracks, in a match Vòng Lặp Card. Phones only let sound start after a touch, so it begins on the first one.
@@ -29,7 +32,8 @@ export function MenuMusic() {
 
   useEffect(() => {
     const audio = new Audio();
-    audio.preload = "auto";
+    // Không tự tải trước: màn tải đã tải cả bài (FIRST_TRACK), để "auto" thì điện thoại tải bài đó hai lần.
+    audio.preload = "none";
     player.current = audio;
     const load = (src: string) => {
       track.current = src;
@@ -54,11 +58,15 @@ export function MenuMusic() {
       void audio.play().catch(() => undefined);
     };
     window.addEventListener("pointerdown", start);
+    // Máy cho phép tự phát thì phát ngay khi màn tải có đủ bài; không gọi phát trước đó vì sẽ tải bài lần thứ hai.
+    void musicJob(track.current).then(() => {
+      if (player.current === audio) start();
+    });
     // The music volume or the sound switch changed in Tuỳ chỉnh: follow it at once.
     const follow = () => {
       audio.volume = level(matchRef.current);
       if (audio.volume === 0) audio.pause();
-      else if (audio.paused) void audio.play().catch(() => undefined);
+      else if (audio.paused && !waiting(audio)) void audio.play().catch(() => undefined);
     };
     window.addEventListener(MUSIC_EVENT, follow);
     return () => {
@@ -80,6 +88,7 @@ export function MenuMusic() {
       audio.src = fxUrl(track.current);
     }
     audio.volume = level(inMatch);
+    if (waiting(audio)) return;
     if (audio.volume > 0) void audio.play().catch(() => undefined);
     else audio.pause();
   }, [inMatch]);
