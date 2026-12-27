@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { markGameLoaded } from "@/lib/offline-start";
 import { runJobs, type Job } from "@/lib/preload";
 
 /** What the match loading screen shows above the bar: the mode, and the monsters of your deck to pick one from. */
@@ -71,5 +72,8 @@ export function LoadScreen({ kind, title, jobs, onDone, face }: { kind: "game" |
 export function GameLoad({ jobs }: { jobs: () => Job[] }) {
   const [open, setOpen] = useState(true);
   if (!open) return null;
-  return <LoadScreen kind="game" title="Đang tải trò chơi" jobs={jobs} onDone={() => setOpen(false)} />;
+  return <LoadScreen kind="game" title="Đang tải trò chơi" jobs={jobs} onDone={() => {
+    markGameLoaded();
+    setOpen(false);
+  }} />;
 }
