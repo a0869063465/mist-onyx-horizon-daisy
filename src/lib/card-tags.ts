@@ -285,8 +285,8 @@ const TO_NOTES: Array<[string[], string, string, string]> = [
   [["Harpie Lady"], "Giáp và Vuốt", "(Nếu có {atk|đòn trả đòn} nữa ở phía sau thì sẽ {act|huỷ} {atk|đòn đó}.)", "Nếu có {atk|đòn trả đòn} nữa ở phía sau thì sẽ {act|huỷ} {atk|đòn đó}."],
   [["Harpie Lady"], "Mê hoặc", " (được {act|dùng} lên chính cô ấy)", "Được {act|dùng} lên chính cô ấy."],
   [["Harpie Lady"], "Roi điện", "({act|Huỷ} {atk|đòn trả đòn} của cô ấy sau đó nữa, nếu có.)", "{act|Huỷ} {atk|đòn trả đòn} của cô ấy sau đó nữa, nếu có."],
-  [["Mắt đỏ tàn phá"], "Cầu lửa địa ngục", " ({phys|4 vật lý}, {mag|5 phép} và {tru|2 chuẩn})", "{act|Sát thương hỗn hợp} gồm {phys|4 vật lý}, {mag|5 phép} và {tru|2 chuẩn}."],
-  [["Rồng ác ma"], "Hoả cầu địa ngục", " ({phys|5 vật lý}, {mag|6 phép} và {tru|3 chuẩn})", "{act|Sát thương hỗn hợp} gồm {phys|5 vật lý}, {mag|6 phép} và {tru|3 chuẩn}."],
+  [["Mắt đỏ tàn phá"], "Cầu lửa địa ngục", " ({phys|4 vật lý}, {mag|5 phép} và {tru|2 chuẩn})", "{mix|Sát thương hỗn hợp} gồm {phys|4 vật lý}, {mag|5 phép} và {tru|2 chuẩn}."],
+  [["Rồng ác ma"], "Hoả cầu địa ngục", " ({phys|5 vật lý}, {mag|6 phép} và {tru|3 chuẩn})", "{mix|Sát thương hỗn hợp} gồm {phys|5 vật lý}, {mag|6 phép} và {tru|3 chuẩn}."],
   [["Tiểu quỷ tinh nghịch"], "Rình rập", " ({act|triệu hồi}, {act|rút bài}, {act|tấn công}, {spell|dùng phép}, {skname|dùng skill})", "{act|Hành động} gồm {act|triệu hồi}, {act|rút bài}, {act|tấn công}, {spell|dùng phép}, {skname|dùng skill}."],
 ];
 for (const [cards, skill, cut, note] of TO_NOTES) {
@@ -399,7 +399,7 @@ Object.assign((TAGGED_SKILLS["Mầm non thành tinh"] ??= {}), {
 Object.assign((TAGGED_SKILLS["Tê giáp phi thú"] ??= {}), {
   "Giáp thép": {
     lines: [
-      "Khi bị {foe|1 flow sát thương} nhắm vào, tự động {act|tiêu hao} {mana|1 mana} của {ally|chủ nhân} để cộng {def|2 điểm phòng ngự} và {hp|2 máu} {turn|đến hết lượt}.",
+      "Khi {foe|bị 1 flow sát thương nhắm vào}, tự động {act|tiêu hao} {mana|1 mana} của {ally|chủ nhân} để cộng {def|2 điểm phòng ngự} và {hp|2 máu} {turn|đến hết lượt}.",
       "Nếu còn sống, {act|nhận lại} {mana|mana} đó.",
     ],
   },
@@ -487,7 +487,7 @@ Object.assign((TAGGED_SKILLS["Thân rồng bầu trời Osiris"] ??= {}), {
 Object.assign((TAGGED_SKILLS["Vua huyễn thú Gazelle"] ??= {}), {
   "Băng rừng": {
     lines: [
-      "{skname|Nội tại}: Mỗi khi ta {act|bị nhắm} làm mục tiêu gây {act|sát thương}, tự {act|tiêu hao} {mana|1 mana} để {act|dịch chuyển} né đòn.",
+      "{skname|Nội tại}: Mỗi khi ta {foe|bị nhắm làm mục tiêu gây sát thương}, tự {act|tiêu hao} {mana|1 mana} để {act|dịch chuyển} né đòn.",
       "Sau khi dịch chuyển, ta {atk|ra đòn} lên {foe|quái thú địch mạnh nhất}.",
     ],
     notes: ["Nếu là {atk|đòn đánh tay}, ưu tiên dịch chuyển ra {place|hàng trước}. Nếu là {skname|skill} và {spell|phép}, ưu tiên về {place|hàng sau}. Không còn {place|ô trống} để {act|dịch chuyển} thì ta {mute|không né được}."],
@@ -715,7 +715,7 @@ Object.assign(TAGGED_EXTRA_SPELLS, {
   },
   "Đền thờ của quỷ": {
     lines: [
-      "Khi bị {act|nhắm đến} bởi {foe|1 đòn} gây {act|sát thương} đơn mục tiêu của {foe|đối thủ}. {blood|Tiêu hao} số {hp|máu} bằng với số {act|sát thương} đó để {act|kích hoạt}.",
+      "Khi {foe|bị nhắm đến bởi 1 đòn gây sát thương đơn mục tiêu} của {foe|đối thủ}. {blood|Tiêu hao} số {hp|máu} bằng với số {act|sát thương} đó để {act|kích hoạt}.",
       "{act|Thay đổi hướng} đòn đó vào {mon|1 token} có {hp|máu} bằng với số {hp|máu hiện tại} của {foe|đối thủ}.",
     ],
     notes: ["Lưu ý: {mon|Token Tế lễ} chỉ bị tác động bởi {foe|đối thủ}, sau {atk|hàng chờ} đó nó sẽ trở lại {mon|token} bình thường với {hp|1 máu}."],

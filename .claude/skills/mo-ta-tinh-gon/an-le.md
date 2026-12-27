@@ -132,7 +132,7 @@ Chủ game 06/12: sau MỖI lần sửa, Claude tự báo mình học được g
 - `kizuran`: {act|Biến} sát thương nhận thành điểm để {act|tạo giáp ảo} cho Người tiền sử dung nham
 - `ke-giam-ho-linh-hon`: {act|Tăng} {sheet-hp|máu tối đa} theo máu người chơi đã mất / {act|Hiến tế} máu người chơi để {act|cường hoá} khi tấn công
 - `mat-xanh-huy-diet` (chủ game sửa): Đòn đánh thành {spell|tia sáng} {act|gây} sát thương chuẩn (Claude tự tô hồng "tia sáng" theo luật đối tượng trong skill, CHỜ xác nhận)
-- `mat-do-tan-pha` (chủ game sửa): {act|Khạc} {spell|cầu lửa} {act|gây} sát thương hỗn hợp và lan sang {foe|kẻ địch} (cầu lửa tô hồng = `spell`)
+- `mat-do-tan-pha` (chủ game sửa): {act|Khạc} {spell|cầu lửa} {act|gây} {mix|sát thương hỗn hợp} và lan sang {foe|kẻ địch} (cầu lửa tô hồng = `spell`)
 - `hoa-an-thit-nguoi` (chủ game sửa): {act|Chịu} đòn vật lý để {act|cướp} {sheet-hp|máu tối đa} (bỏ số 2)
 
 ## Quái lô 9 (quái 41–45): Claude đề xuất, chủ game sửa 2 quái

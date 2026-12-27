@@ -68,6 +68,7 @@ Bảng này áp ĐỒNG BỘ cả ba mức, bảng thông báo, thư và CSS (ch
 | `mdef`, `ward` | tím `#c084fc` | thủ phép / khiên phép, lá chắn phép |
 | `hp` | xanh lá sáng `#3ddc6a` | máu, hồi máu |
 | `tru` | xám sáng `#d6d6d6` | sát thương chuẩn |
+| `mix` | chuyển màu `#ee5bff` → `#d6d6d6` | "sát thương hỗn hợp" |
 | `mana` | xanh ngọc `#9ef4ff` | mana |
 | `act` | vàng `#ffd43b` | hành động, mốc kích hoạt, "sát thương" không kèm số |
 | `atk` | đỏ `#ff4d4d` | ra đòn, trả đòn, đòn, đánh thường, giáp lá cà, "đòn tấn công", "Phản đòn trở về" |
@@ -81,14 +82,14 @@ Bảng này áp ĐỒNG BỘ cả ba mức, bảng thông báo, thư và CSS (ch
 | `evo` / `clean` | hồng `#ff7ad9` / `#86a2ff` | tiến hoá, đổi dạng / giải trừ bất lợi |
 | `hide` / `fuse` | xám / đỏ | quái ẩn mình / quái dung hợp |
 
-"Sát thương hỗn hợp": game đang tô VÀNG `act` trọn cụm (chốt sau, 22/12, đợt 5b). Câu chốt trước cùng ngày là gradient `mix` (hồng tím sang xám trắng), code còn giữ. Đang chờ chủ game xác nhận: giữ vàng, không tự đổi.
+"Sát thương hỗn hợp" (chủ game chốt 27/12, thay bản tô vàng 22/12): chữ CHUYỂN MÀU từ hồng tím của `mag` sang xám trắng của `tru`, nhãn `mix`, ở mọi chỗ có chữ màu (cả ba mức, bảng thông báo, bảng chi tiết, CSS). "gây" đứng trước vẫn là hành động vàng: `{act|gây} {mix|sát thương hỗn hợp}`.
 
 ### Bảy luật khi tô
 Đọc hiểu cả câu, tô theo VAI TRÒ, không theo khuôn chữ. Mỗi cụm tự hỏi: là hành động, điều kiện, đối tượng hay con số? của ai? được hay mất?
 1. **Trọn cụm, một màu:** số + loại + PHE + bổ nghĩa ("1 quái thú địch bất kỳ", "1 quái thú đồng minh khác", "1 quái thú đã chết của cả 2 phe" xanh lá); động từ + lượng, kể cả công thức ("Gây 6 sát thương phép", "gây 2 + 3 × số lần"); "bị tiêu diệt"; "khả năng né" (vàng). Không bao giờ cắt nửa cụm (chủ game 21/12, lỗi lặp nhiều lần). Nhưng cụm có nhiều vai thì tách: `{act|Tăng} {sheet-atk|2 công}`, `{act|tiêu hao} {mana|1 mana}`. Nhãn `act` chỉ ôm động từ cốt lõi, ngắn, không nuốt cả vế: `{act|tập trung} vào loại sát thương nhiều nhất`; động từ đi với hướng về tay thì liền một cụm: `{act|nhảy về tay}`.
 2. **Số ăn màu chỉ số đi liền** ("thủ phép về 0", "+2 công", "3 máu"). "vĩnh viễn" lấy màu cụm nó bổ nghĩa; hai đối tượng chung thời hạn thì lặp lại "vĩnh viễn".
 3. **Phe theo cả câu:** nhận lợi (buff, hồi, bảo vệ) là `ally`, bị nhắm gây hại là `foe` ("mục tiêu", "chủ của nó" trong skill gây hại). "quái đó" lấy màu của đối tượng nó nhắc lại. Cụm có chữ "đồng minh" luôn `ally`, kể cả khi đang bị địch nhắm: `{ally|1 quái thú đồng minh khác} {foe|bị đối thủ nhắm đến}`. "người chơi" là bạn thì xanh lá, là địch thì đỏ.
-4. **Điều kiện kích hoạt:** cụm chỉ thời điểm ("Khi triệu hồi", "Khi lao lên tấn công", "Khi phát động tấn công") xanh lam `turn` trọn cụm kể cả chữ "Khi". Điều kiện khác do mình làm hoặc không nói ai gây thì vàng ("bị nhắm đến" đứng một mình, "tích luỹ đủ", "từ 8 quái thú trở xuống"); do đối thủ hoặc đòn của địch gây thì đỏ trọn cụm (`{foe|bị nhắm đến bởi 1 đòn sát thương}`, `{foe|bị đối thủ nhắm đến}`). Giữ đúng "Mỗi khi" của chữ lá, không gộp "ta" vào nhãn.
+4. **Điều kiện kích hoạt:** cụm chỉ thời điểm ("Khi triệu hồi", "Khi lao lên tấn công", "Khi phát động tấn công") xanh lam `turn` trọn cụm kể cả chữ "Khi". "Bị nhắm đến bởi 1 đòn sát thương" và các cách ghi cùng ý ("bị nhắm làm mục tiêu gây sát thương", "bị 1 flow sát thương nhắm vào", "bị nhắm bởi sát thương từ 5 trở lên") ĐỎ TRỌN cụm, dù không nói ai gây (chủ game 27/12; mức 1, 2 tự tô bằng `AIMED_HURT` trong `painted.tsx`, mức 3 gắn `{foe|…}`). Điều kiện khác do mình làm hoặc không nói ai gây thì vàng ("bị nhắm đến" đứng một mình, "tích luỹ đủ", "từ 8 quái thú trở xuống"); do đối thủ hoặc đòn của địch gây thì đỏ trọn cụm (`{foe|bị nhắm đến bởi 1 đòn sát thương}`, `{foe|bị đối thủ nhắm đến}`). Giữ đúng "Mỗi khi" của chữ lá, không gộp "ta" vào nhãn.
 5. **Động từ mang hướng, đối tượng theo chủ:** "bỏ" đỏ, "rút" vàng, "1 lá bài" của mình xanh lá. "hiến tế" vàng, chỉ tô động từ, đối tượng sau nó để theo vai của nó hoặc chữ thường. "tiêu diệt", "hạ gục", "huỷ", "trở về" (quái/linh hồn), "tấn công" làm động từ, "chịu", "gánh", "né" đều vàng. "Chọn 1 trong số đó" để thường.
 6. **Tường thành luôn `place`, môi trường luôn `env`**, dù của phe nào; không dùng hồng.
 7. **Không chắc thì để chữ thường và hỏi,** gom các cụm thiếu màu hỏi một lần. Chủ game chỉ một chỗ sai thì tìm và sửa cả họ cụm đó ở mọi lá, không vá riêng.
@@ -108,6 +109,7 @@ Gắn xong thì rà lại một lượt: còn "chọn", "ta", "nó", đối tư�
 - Án lệ từng cụm: `an-le.md` cùng thư mục, chỉ mở khi gặp cụm lạ; lệch với bảng trên thì bảng thắng.
 
 ## 5. Kiểm
+- **Số lượt kiểm (chủ game 27/12, thay ghi chú cũ "ít nhất 2 lượt"):** sửa nhỏ (1 lá, 1 nút) kiểm 1 lần; sửa hàng loạt nhiều lá, hoặc đổi luật màu/giao diện dùng chung thì kiểm 2 lượt.
 - `npx tsc --noEmit`; `node scripts/mau-cum-phe.mjs` (cụm phe bị cắt màu); `node scripts/tag-coverage.mjs` (đủ mục skill).
 - Đổi luật tô thì chạy `node scripts/ink-coverage.mjs` (thêm `--say "câu"` để xem kết quả tô thật): tỉ lệ chữ có màu không được tụt. Đọc kết quả thật, đừng tin mình đọc code.
 - Mức 3: dò dòng `lines` còn dấu "(" hoặc số không màu, rồi chụp bảng Kỹ năng của lá ở Bộ sưu tập xem bằng mắt.

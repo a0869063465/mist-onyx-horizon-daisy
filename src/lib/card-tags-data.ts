@@ -60,7 +60,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
     "{ally|Những nguyền rủa này} kéo dài {turn|6 lượt}."
    ],
    "notes": [
-    "Nếu skill của {foe|kẻ địch} là {act|sát thương hỗn hợp}, thì giảm {mag|sát thương phép} và {phys|sát thương vật lý} trước."
+    "Nếu skill của {foe|kẻ địch} là {mix|sát thương hỗn hợp}, thì giảm {mag|sát thương phép} và {phys|sát thương vật lý} trước."
    ]
   }
  },
@@ -226,18 +226,18 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
     "{mon|Thỏ đen tinh nghịch} có {act|khả năng né} {turn|60%} đối với các {atk|đòn đánh} vật lý."
    ],
    "notes": [
-    "Các {mag|đòn đánh phép} và {act|sát thương hỗn hợp} sẽ không né được."
+    "Các {mag|đòn đánh phép} và {mix|sát thương hỗn hợp} sẽ không né được."
    ]
   }
  },
  "Chiến binh thỏ đen": {
   "Nhảy qua lại": {
    "lines": [
-    "Khi {act|bị nhắm đến} bởi 1 đòn sát thương, {mon|Chiến binh thỏ đen} {act|tập trung} vào loại sát thương nhiều nhất gây ra, và có {turn|65%} {act|khả năng né} loại sát thương đó.",
+    "Khi {foe|bị nhắm đến bởi 1 đòn sát thương}, {mon|Chiến binh thỏ đen} {act|tập trung} vào loại sát thương nhiều nhất gây ra, và có {turn|65%} {act|khả năng né} loại sát thương đó.",
     "Nếu né trượt, nó sẽ {act|nhảy về tay} ngay lập tức."
    ],
    "notes": [
-    "Với {act|sát thương hỗn hợp}, nó phải {act|nhận} đủ lượng sát thương không né được trước khi về tay.",
+    "Với {mix|sát thương hỗn hợp}, nó phải {act|nhận} đủ lượng sát thương không né được trước khi về tay.",
     "Ta không thể {act|né} những đòn {act|sát thương} do {spell|phép} {act|phát động}"
    ]
   }
@@ -545,7 +545,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
  "Chiến binh kỳ nhông": {
   "Linh hoạt": {
    "lines": [
-    "Khi {foe|bị nhắm đến bởi} {mag|sát thương từ 5 trở lên}, {mon|Chiến binh kỳ nhông} tăng {act|khả năng né} {atk|đòn đó} lên 65%."
+    "Khi {foe|bị nhắm đến bởi sát thương từ 5 trở lên}, {mon|Chiến binh kỳ nhông} tăng {act|khả năng né} {atk|đòn đó} lên 65%."
    ]
   }
  },
@@ -741,7 +741,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
  "Mắt đỏ tàn phá": {
   "Cầu lửa địa ngục": {
    "lines": [
-    "{act|Tiêu hao} {mana|1 mana}. Nó {act|khạc} {spell|quả cầu lửa địa ngục}, {act|gây sát thương hỗn hợp} ({phys|4 vật lý}, {mag|5 phép} và {tru|2 chuẩn}) lên {foe|quái thú trúng đòn}.",
+    "{act|Tiêu hao} {mana|1 mana}. Nó {act|khạc} {spell|quả cầu lửa địa ngục}, {act|gây} {mix|sát thương hỗn hợp} ({phys|4 vật lý}, {mag|5 phép} và {tru|2 chuẩn}) lên {foe|quái thú trúng đòn}.",
     "Nếu {act|tiêu diệt} {foe|quái thú đó} mà {ally|sát thương còn dư} từ 6 trở lên, nó {act|gây} {ally|sát thương còn dư} lên {foe|tất cả quái thú còn lại của kẻ địch}."
    ]
   }
@@ -821,7 +821,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
  "Rồng ác ma": {
   "Hoả cầu địa ngục": {
    "lines": [
-    "{act|Tiêu hao} {mana|1 mana}. Hắn {act|khạc} {spell|quả cầu lửa địa ngục}, {act|gây sát thương hỗn hợp} ({phys|5 vật lý}, {mag|6 phép} và {tru|3 chuẩn}) lên {foe|quái thú trúng đòn}.",
+    "{act|Tiêu hao} {mana|1 mana}. Hắn {act|khạc} {spell|quả cầu lửa địa ngục}, {act|gây} {mix|sát thương hỗn hợp} ({phys|5 vật lý}, {mag|6 phép} và {tru|3 chuẩn}) lên {foe|quái thú trúng đòn}.",
     "Nếu {act|tiêu diệt} {foe|quái thú đó} mà {ally|sát thương còn dư} từ 7 trở lên, nó {act|gây} {ally|sát thương còn dư} lên {foe|tất cả quái thú còn lại của kẻ địch}."
    ]
   }
@@ -1013,7 +1013,7 @@ export const TAGGED_MONSTERS: Record<string, Record<string, TaggedSkill>> = {
  "Chiến binh cưỡi rồng": {
   "Linh hoạt": {
    "lines": [
-    "Khi {foe|bị nhắm đến bởi} {mag|sát thương từ 5 trở lên}, {mon|Chiến binh cưỡi rồng} tăng {act|khả năng né} {atk|đòn đó} lên 65%."
+    "Khi {foe|bị nhắm đến bởi sát thương từ 5 trở lên}, {mon|Chiến binh cưỡi rồng} tăng {act|khả năng né} {atk|đòn đó} lên 65%."
    ]
   },
   "Cưỡi rồng": {

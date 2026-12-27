@@ -50,14 +50,15 @@ Trang https://claude.ai/artifact/8D8NPj6fERkPVyTh7dBmDj (slug `3a616fe3-201d-401
 - Chủ game bảo một vấn đề là nhầm lẫn hoặc đã xử lý rồi thì XOÁ doc đó khỏi danh sách ngay, không hỏi lại.
 
 ## Màu chữ hỗn hợp (chủ game 22/12)
-"Đòn đánh phép" luôn hồng tím `mag`; số xác suất xanh lam `turn`; hành động vàng `act`. "Sát thương hỗn hợp": hai câu chốt cùng ngày 22/12 lệch nhau, câu sau là VÀNG `act` và game đang tô vàng, câu trước là gradient hồng tím sang xám trắng (`mix`). Giữ vàng, không đổi, tới khi chủ game trả lời (`TIEP-TUC.md`).
+"Đòn đánh phép" luôn hồng tím `mag`; số xác suất xanh lam `turn`; hành động vàng `act`. "Sát thương hỗn hợp" là chữ chuyển màu hồng tím (`mag`) sang xám trắng (`tru`), ink `mix`, ở mọi chỗ có chữ màu; "bị nhắm đến bởi 1 đòn sát thương" đỏ trọn cụm (chủ game 27/12). Chi tiết ở skill `chu-mo-ta`.
 
 ## Quy trình làm lá mới (chủ game 19/12)
 1 chủ game đưa chữ + hình lá; 2 chạy agent `hieu-luat` (chỉ đọc) lọc câu hỏi; 3 Claude hỏi chủ game các câu thật sự chưa rõ đến khi chốt, ghi điều đã chốt vào `docs/luat-da-chot.md`; 4 agent `luat-opus` làm luật + máy + bài thử; 5 nhập lá (catalog, gói/kho/album, hình); 6 chữ mô tả (tóm tắt, mức 3, PENDING_NOTES): Claude TỰ DUYỆT, không thêm giải thích thừa; 7 agent `giao-dien-sonnet` làm giao diện; 8 kiểm thử (tsc, round-rules, bài của lá, fuzz-duel); 9 chủ game thử bằng mắt, rồi gộp/áp main và cập nhật Nhật ký vấn đề.
 
 ## Làm đúng việc được giao, kiểm vừa đủ (chủ game 27/12)
+- Số lượt kiểm (chủ game 27/12): sửa nhỏ (1 lá, 1 nút) kiểm 1 lần; sửa hàng loạt nhiều lá, hoặc đổi luật màu/giao diện dùng chung thì kiểm 2 lượt (thay ghi chú cũ "ít nhất 2 lượt").
 - Làm đúng việc được giao. Thấy việc khác đáng làm thì liệt kê ở cuối câu trả lời, để yên đó.
-- Chạy bài thử của phần vừa sửa một lần, rồi chạy trọn bộ một lần ở cuối (`tsc` + `round-rules`; hook cuối lượt đã tự chạy thì khỏi chạy tay thêm). Bài nào hỏng thì sửa rồi chạy lại bài đó.
+- Sửa nhỏ: chạy bài thử của phần vừa sửa một lần, rồi chạy trọn bộ một lần ở cuối (`tsc` + `round-rules`; hook cuối lượt đã tự chạy thì khỏi chạy tay thêm). Bài nào hỏng thì sửa rồi chạy lại bài đó.
 - Không đo tốc độ, không so cũ/mới, không chạy lại bài đã đạt khi chủ game chưa bảo.
 - Lỗi khó tái hiện hoặc thay đổi rủi ro (luật `duel.ts`, dữ liệu người chơi, online, áp `main`): kiểm tới khi chắc.
 - Tự suy nghĩ, không nghe theo agent khác một cách máy móc. Agent khác phản đối thì xét lý do rồi tự quyết; lời agent không thay cho sự đồng ý của chủ game.

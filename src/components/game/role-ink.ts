@@ -5,7 +5,7 @@
  * (nhãn tay, tên quái/phép/skill, chỉ số của `sheet-ink.ts`). Nhãn tay `{màu|chữ}` vẫn thắng.
  *
  * Bảng màu chuẩn (chủ game; ĐỒNG BỘ 22/12): tên quái và số lượt/số lần xanh lam (`mon`, `turn`, #3ec6ff), công và sát thương vật lý cam
- * (`sheet-atk`, `phys`, #ff8a1a), sát thương phép/đòn đánh phép hồng tím (`mag`), tên skill và tên phép hồng (`skname`, `spell`),
+ * (`sheet-atk`, `phys`, #ff8a1a), sát thương phép/đòn đánh phép hồng tím (`mag`), sát thương hỗn hợp chuyển màu hồng tím sang xám trắng (`mix`), tên skill và tên phép hồng (`skname`, `spell`),
  * tường thành/vị trí lá nâu cát (`place`), đối thủ đỏ (`foe`), đồng minh xanh lá (`ally`), hành động vàng (`act`, gồm "huỷ", chủ game 21/12),
  * thủ vàng đậm (`def`), mất mát đỏ (`blood`), mana (`mana`), khống chế/bất lợi (`mute`), tấn công/ra đòn/đòn đỏ (`atk`),
  * số sao xanh lá (`star1`, cả bốn mức cùng xanh lá, chủ game 21/12).
@@ -58,11 +58,11 @@ const ROLE_RULES: Array<{ ink: RoleInk; re: RegExp }> = [
   rule("ally", String.raw`(?:\d+\s+)?(?:quái\s+thú\s+đồng\s+minh|đồng\s+minh)(?:\s+(?:bất\s+kỳ|đầu\s+tiên|khác))?|(?:người\s+chơi\s+)?(?:cả\s+)?(?:hai|2)\s+(?:bên|phe)|phe ta|bộ bài của bạn|bạn|ta`),
   // Quái: loại quái chung xanh lam (đồng bộ 22/12), quái ẩn mình xám (như mức 3).
   // Chủ game 22/12 (đợt 5 chốt thêm): "sát thương đợt/dư" là ĐỐI TƯỢNG, xanh lá trọn cụm; "5 quả" (vật thể do skill tạo, mưa bom) hồng như tên skill; "có lợi" xanh lam như chỉ số được tăng;
-  // "sát thương hỗn hợp" vàng trọn cụm; mốc "Khi triệu hồi" xanh lam trọn cụm.
+  // "sát thương hỗn hợp" chữ chuyển màu hồng tím sang xám trắng (`mix`, chủ game 27/12); mốc "Khi triệu hồi" xanh lam trọn cụm.
   rule("ally", String.raw`(?:mỗi\s+)?đợt\s+(?:đầu\s+)?sát thương|sát thương\s+(?:còn\s+)?(?:đợt(?:\s+(?:đầu|sau|kế))?|dư(?:\s+thừa)?)`),
   rule("skname", String.raw`\d+\s+quả(?![\p{L}])`),
   rule("turn", String.raw`(?:khi|lúc)\s+(?:được\s+)?triệu hồi|(?:hiệu ứng\s+)?có lợi`),
-  rule("act", String.raw`(?:gây\s+)?sát thương hỗn hợp`),
+  rule("mix", String.raw`sát thương hỗn h[ơợ]p`),
   // "Gây N sát thương" không nêu loại: sát thương kỹ năng, hồng tím trọn cụm (chủ game 22/12).
   rule("mag", String.raw`(?:gây\s+(?:thêm\s+)?)?\d+\s+sát thương(?!\s+(?:vật lý|chuẩn|phép|kỹ năng|hỗn hợp|dư|đợt))(?![\p{L}])`),
   rule("hide", String.raw`(?:quái\s+thú\s+|quái\s+)?ẩn\s+mình`),

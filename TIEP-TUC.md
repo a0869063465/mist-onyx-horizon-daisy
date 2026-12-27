@@ -16,7 +16,6 @@ Nạp tự động nên giữ NHẸ: mỗi việc 1 dòng, chỉ việc còn d�
 - Khoá dung hợp 2 lượt: lá chắn khoá và lá chắn khác vỡ cùng lúc; Giải trừ hợp nhất không gỡ; Chị em Harpie chung 1 lá chắn (Claude tự hiểu).
 - Cổng dung hợp: hiệu ứng khi bị tiêu diệt vẫn chạy; bản sao Kính vạn hoa chết thì biến mất; ghép lúc Cổng tạm dừng; Safe mode của Valkyrion; lá bỏ vì dư tay không về bộ. Thêm 5 điểm agent tự hiểu từ 21/12 và chữ Lưu ý đếm bộ.
 - Hiến tế tính điểm: làm tròn thưởng, trần N + 0,5, quái 1-2 sao không hiến, người chơi của Ra tính vào tổng, Linh thể nhận token.
-- "Sát thương hỗn hợp": game đang tô vàng (chốt sau, 22/12); bản chốt trước cùng ngày là gradient hồng tím sang xám trắng. Giữ bản nào?
 - Chiến binh thỏ đen: có né trả đòn do phép (Quả trứng thiên sứ, Giáp và Vuốt, Roi điện), skill bị phép đổi hướng, Học trò bắn theo không? Đang vẫn né.
 - Lá trên tay: máu buff về bộ còn bằng máu gốc; Tê giác tiến hoá về bộ giữ dạng; Kén ngài triệu hồi Ẩn không hỏi mọc Chân kén.
 - Giải trừ hợp nhất: hàng đề xuất đầy thì sang hàng kia rồi mới lên tay; Trang bị bị gỡ vào mộ; màu mức 3.

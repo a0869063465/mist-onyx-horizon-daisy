@@ -53,6 +53,11 @@ NOTICE_RULES.push(
   { text: "khiên phép", ink: "ward" },
   { text: "sát thương vật lý", ink: "phys" },
   { text: "sát thương chuẩn", ink: "tru" },
+  // Chữ chuyển màu hồng tím sang xám trắng (chủ game 27/12).
+  { text: "sát thương hỗn hợp", ink: "mix" },
+  { text: "Sát thương hỗn hợp", ink: "mix" },
+  // Chữ lá Mắt đỏ tàn phá, Rồng ác ma đang ghi "hỗn hơp" (chưa sửa chữ, chỉ cho ăn đúng màu).
+  { text: "sát thương hỗn hơp", ink: "mix" },
   // Viết hoa chữ đầu dòng (dòng tóm tắt icon tự viết hoa chữ đầu mỗi dòng, chủ game 21/12: "Sát thương chuẩn" phải xám sáng).
   { text: "Sát thương chuẩn", ink: "tru" },
   { text: "Sát thương phép", ink: "mag" },
@@ -160,6 +165,22 @@ function ruleBuckets(rules: Array<{ text: string; ink: Ink }>) {
 const BASE_BUCKETS = ruleBuckets(NOTICE_RULES);
 const SYSTEM_BUCKETS = ruleBuckets([...NOTICE_RULES, ...SYSTEM_RULES]);
 
+/**
+ * "Bị nhắm đến bởi 1 đòn sát thương" và các cách ghi cùng ý: đỏ TRỌN cụm (chủ game 27/12). Cả hai thứ tự chữ:
+ * "bị nhắm … sát thương" và "bị … đòn/flow sát thương nhắm …".
+ */
+const AIMED_HURT = new RegExp(
+  "^(?:[Đđ]ang )?[Bb]ị (?:" +
+    [
+      // "bị nhắm (đến/tới/làm mục tiêu) (bởi) (1 đòn) (gây) sát thương", "bị nhắm bởi đòn từ 5 sát thương".
+      "(?:đối thủ )?nhắm(?: (?:đến|tới|vào|làm mục tiêu))? (?:bởi )?(?:1 )?(?:đòn )?(?:(?:gây )?sát thương(?: đơn mục tiêu)?(?: từ \\d+ trở lên)?|từ \\d+ sát thương)",
+      "(?:1 )?(?:đòn|flow) sát thương nhắm (?:đến|tới|vào)",
+      "quái thú đối phương tấn công hoặc dùng kỹ năng gây sát thương nhắm đến",
+    ].join("|") +
+    ")(?![\\p{L}])",
+  "u",
+);
+
 /** `keepLead`: keep a leading "1." (card text), which a notice line drops. */
 export function noticeParts(raw: string, system = false, keepLead = false): Array<{ text: string; ink?: Ink }> {
   const text = keepLead ? raw : raw.replace(/^\d+\.\s*/, "");
@@ -195,6 +216,12 @@ export function noticeParts(raw: string, system = false, keepLead = false): Arra
     if (sided) {
       out.push({ text: sided[0], ink: "mon" });
       index += sided[0].length;
+      continue;
+    }
+    const aimed = index === 0 || !/[\p{L}\d]/u.test(text[index - 1] ?? "") ? AIMED_HURT.exec(text.slice(index)) : null;
+    if (aimed) {
+      out.push({ text: aimed[0], ink: "atk" });
+      index += aimed[0].length;
       continue;
     }
     const hit = buckets.get(text[index])?.find((rule) => text.startsWith(rule.text, index));
