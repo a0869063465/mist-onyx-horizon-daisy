@@ -10,6 +10,7 @@ import { playUi } from "@/lib/sfx";
 import { loadProfile, shareable } from "@/lib/profile";
 import { errorText, logSync } from "@/lib/sync-log";
 import { collectionStat, collectionOwned } from "@/lib/collection";
+import { matchCached } from "@/lib/match-cache";
 import { ownedIds } from "@/lib/shop";
 
 const EVERY = 5000;
@@ -28,6 +29,7 @@ export function FriendPulse() {
   const seen = useRef(new Map<string, number>());
   const gone = useRef(new Set<string>());
   const sentProfile = useRef("");
+  const stat = useRef<{ value?: ReturnType<typeof collectionStat> }>({});
   const busy = useRef(false);
 
   useEffect(() => {
@@ -41,7 +43,9 @@ export function FriendPulse() {
         const book = loadBook();
         const entry = book.decks.find((row) => row.n === book.active) ?? book.decks[0] ?? null;
         const where = currentMode();
-        const profile = JSON.stringify({ ...shareable(loadProfile()), collection: collectionStat(collectionOwned(ownedIds())) });
+        // Tính bộ sưu tập tốn cả trăm ms trên điện thoại yếu, làm khựng trận mỗi 5 giây: trong trận dùng lại.
+        const collection = matchCached(path === "/play", stat.current, () => collectionStat(collectionOwned(ownedIds())));
+        const profile = JSON.stringify({ ...shareable(loadProfile()), collection });
         const fresh = profile !== sentProfile.current;
         const got = await pulse({ data: { id, cover: accountCover() ?? (entry ? coverOf(entry) : null), name: savedAccount()?.displayName ?? null, ...where, ...(fresh ? { profile } : {}) } });
         if (got.ok && fresh) sentProfile.current = profile;
