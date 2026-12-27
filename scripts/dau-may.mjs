@@ -7,7 +7,7 @@
 //   node scripts/dau-may.mjs <bản git của bộ não cũ> [số hạt giống=5] [hạt giống đầu=1] [số thế trận mỗi lần nghĩ=250]
 // Bản git "ngau-nhien": đấu người chơi ngẫu nhiên (chọn bừa trong các nước hợp lệ, vẫn trả lời câu hỏi như máy).
 // Biến môi trường: DAU_JSON=file ghi kết quả từng ván (gộp nhiều lần chạy song song); DAU_ONLY="bộ0,bộ1,hạt giống,bên của bộ não mới" chạy một ván
-//   và in từng nước; DAU_WATCH=file .mjs có hàm mặc định (api) => (trước, nước, sau, ván) => void để soi từng nước.
+//   và in từng nước; DAU_MOI=<bản git> lấy bộ não mới từ bản đó thay vì file đang có; DAU_BO="2,3" chỉ đánh các ván bộ não mới cầm bộ đó; DAU_WATCH=file .mjs có hàm mặc định (api) => (trước, nước, sau, ván) => void để soi từng nước.
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -18,6 +18,8 @@ const SEEDS = Number(process.argv[3] ?? 5);
 const FROM = Number(process.argv[4] ?? 1);
 const NODES = Number(process.argv[5] ?? 250);
 const ONLY = process.env.DAU_ONLY?.split(",").map(Number) ?? null;
+/** Chỉ đánh các ván bộ não mới cầm những bộ này (0-3), khi soi một lá chỉ có trong một bộ. */
+const BO = (process.env.DAU_BO ?? "").split(",").filter(Boolean).map(Number);
 const MAX_STEPS = 1500;
 const RANDOM = REF === "ngau-nhien";
 
@@ -78,13 +80,19 @@ function seatBrain(code, me) {
 
 const root = process.cwd();
 const seats = new Map([
-  [`${root}/src/lib/__dau-new-0.ts`, () => seatBrain(readFileSync(`${root}/src/lib/brain.ts`, "utf8"), 0)],
-  [`${root}/src/lib/__dau-new-1.ts`, () => seatBrain(readFileSync(`${root}/src/lib/brain.ts`, "utf8"), 1)],
+  [`${root}/src/lib/__dau-new-0.ts`, () => seatBrain(newCode(), 0)],
+  [`${root}/src/lib/__dau-new-1.ts`, () => seatBrain(newCode(), 1)],
   [`${root}/src/lib/__dau-old-0.ts`, () => seatBrain(oldCode(), 0)],
   [`${root}/src/lib/__dau-old-1.ts`, () => seatBrain(oldCode(), 1)],
 ]);
+function brainAt(ref) {
+  return execFileSync("git", ["show", `${ref}:src/lib/brain.ts`], { encoding: "utf8", maxBuffer: 1 << 26 });
+}
 function oldCode() {
-  return execFileSync("git", ["show", `${RANDOM ? "HEAD" : REF}:src/lib/brain.ts`], { encoding: "utf8", maxBuffer: 1 << 26 });
+  return brainAt(RANDOM ? "HEAD" : REF);
+}
+function newCode() {
+  return process.env.DAU_MOI ? brainAt(process.env.DAU_MOI) : readFileSync(`${root}/src/lib/brain.ts`, "utf8");
 }
 const plugin = {
   name: "dau-may",
@@ -117,7 +125,7 @@ function randomAct(brain, s, side, budget) {
   const main = s.turn === side && s.step === "main";
   const answer = s.step === "respond" && s.hold?.priority === side;
   const act = brain.brainChoose(s, 1);
-  if (!act || act[0] === "ask" || (!main && !answer)) return act;
+  if (!act || ["ask", "magnet", "fog", "upkeep"].includes(act[0]) || (!main && !answer)) return act;
   const was = D.setFastOff(true);
   try {
     const list = main ? brain.mainMoves(s).map((move) => move.act) : [];
@@ -220,7 +228,7 @@ const run = (a, b, seed, newSide) => {
   }
 };
 if (ONLY) run(...ONLY);
-else for (let seed = FROM; seed < FROM + SEEDS; seed += 1) for (let a = 0; a < 4; a += 1) for (let b = 0; b < 4; b += 1) for (const newSide of [0, 1]) run(a, b, seed, newSide);
+else for (let seed = FROM; seed < FROM + SEEDS; seed += 1) for (let a = 0; a < 4; a += 1) for (let b = 0; b < 4; b += 1) for (const newSide of [0, 1]) if (!BO.length || BO.includes(newSide === 0 ? a : b)) run(a, b, seed, newSide);
 await server.close();
 
 /* ── Kết quả ── */
