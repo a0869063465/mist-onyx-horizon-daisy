@@ -9327,14 +9327,6 @@ function frontCounter(victim: FieldMon | null, attacker: FieldMon | null): victi
  * bước Trả đòn, không hỏi (trước đó bảng Trả đòn của Hộ vệ đá rỗng làm trận đứng). Có công mà đòn không gây sát thương
  * (bị thủ chặn hết) vẫn được Trả đòn. Skill chậm không tính vì không dùng được để Trả đòn (`reactSkillOk`).
  */
-/** Quái này còn chiêu Trả đòn dùng được (không tính đánh trả bằng tay): đòn vào nó phải xem đủ rồi mới gửi (chủ game 27/12). */
-export function hasCounterSkill(state: Duel, uid: string): boolean {
-  const side = ownerSide(state, uid);
-  const mon = side === null ? null : state.players[side].field.find((unit) => unit?.uid === uid);
-  if (!mon || disarmed(mon)) return false;
-  return [0, 1, 2, 3, ...(mon.horn ? [HORN_SKILL] : [])].some((index) => strikeSkill(mon.cardId, index) && reactSkillOk(state, mon.uid, index));
-}
-
 function strikesBack(state: Duel, side: Side, mon: FieldMon): boolean {
   if (!noStrikeBack(mon.cardId) && visibleStats(mon, state.players[side].field).atk > 0) return true;
   // Đòn cuối bắt buộc của nghi thức hiến tế: giữ như cũ.
