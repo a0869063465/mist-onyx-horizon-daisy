@@ -1801,7 +1801,10 @@ function settleTail(before: Duel, event: TraceEvent, poised: Duel, dodgedNow: Se
   after = settleGuardGrow(settleGuardOath(before, after));
   after = settleAltar(after);
   after = settleBorrow(before, settleBorrowWall(before, after));
-  after = settleSteal(after);
+  const souls = after;
+  after = settleSteal(souls);
+  // Linh hồn vừa tan biến: chạy lại các bước của `settleHead` (hết Long thần hoàn thì lá biến hình mất, Robot mini lắp vào nó về tay…).
+  if (after !== souls) after = afterWrath(souls, after);
   // Cổng dung hợp, Trở về: các bước cần nhìn thấy quái trong mộ (Cuồng nộ, Mượn xác…) đã xong; từ đây lá đã về bộ.
   after = gateReturn(before, after);
   after = settleMagnet(before, after);

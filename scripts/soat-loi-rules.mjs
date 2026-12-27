@@ -421,6 +421,14 @@ test("Thu hồi quái thú: việc khác làm lúc bảng gọi lại còn mở 
   assert.equal(D.confirmRecall({ ...s, owedYield: true }, []).turn, 1, "có nợ thì trả");
 });
 
+test("Linh hồn của Long thần hoàn tan biến: lá biến hình trên tay mất ngay", () => {
+  const soul = mon("w", D.DRAGON, { wraith: { of: "d" }, hollow: true, hp: 1, maxHp: 1, atk: 9, dragon: { last: 9, tier: 1 } });
+  let s = board([soul], [mon("d", D.DRAGON, { reft: "w", hp: 1, dragon: { last: 9, tier: 1 } })], [{ hand: ["long-than-phuong-hoang"], tolls: [false] }, {}]);
+  s = settle(D.attackMonster(s, "w", "d"));
+  assert.ok(!s.players[0].field.some((unit) => unit?.uid === "w"), s.log.join(" / "));
+  assert.deepEqual(s.players[0].hand, []);
+});
+
 /* Bài mới thêm ở trên dòng này. */
 console.log(failed ? `HỎNG ${failed} bài` : "ĐẠT hết");
 await server.close();
