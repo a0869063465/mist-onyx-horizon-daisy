@@ -1,6 +1,6 @@
 // Cấm dung hợp quái ĐÃ hành động (chủ game 27/12): quái trên sân đã đánh, đã dùng skill hoặc đã chặn trong lượt chung này thì không làm
 // nguyên liệu dung hợp được, ở mọi đường (kéo từ tay, lá giống nhau, trên sân, ba hiệp sĩ). Sang lượt chung sau thì được lại. Chỉ bị
-// khống chế, bị đánh hay vừa triệu hồi thì không tính là đã hành động.
+// khống chế, bị đánh, vừa triệu hồi, chỉ Trả đòn (đánh tay hoặc skill) hay chỉ Điều động thì không tính là đã hành động.
 // Chạy từ thư mục repo: node scripts/cam-dung-hop-rules.mjs
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
@@ -157,17 +157,70 @@ test("Chặn bị từ chối thì không tính là đã hành động", () => {
   assert.ok(!D.actedThisRound(bad, "e1"));
 });
 
-test("Đã Trả đòn thì bị cấm; bỏ Trả đòn (chỉ bị đánh) thì vẫn dung hợp được", () => {
-  const s = board([[0, mon("e1", EYE, { hp: 20, maxHp: 20 })], [1, mon("e2", EYE)]], [[0, wall("w")]], { turn: 1 });
-  let ask = D.attackMonster(s, "w", "e1");
+/** Bên 1 đánh `uid` bằng `w`, đáp cho tới lúc `uid` được hỏi Trả đòn. */
+function asked(s, uid) {
+  let ask = D.attackMonster({ ...s, turn: 1 }, "w", uid);
   for (let i = 0; i < 6 && !ask.counterAsk && ask.step === "respond"; i += 1) ask = D.passResponse(ask);
-  assert.equal(ask.counterAsk?.uid, "e1", ask.live);
+  assert.equal(ask.counterAsk?.uid, uid, ask.live);
+  return ask;
+}
+const wHp = (s) => s.players[1].field.find((m) => m?.uid === "w").hp;
+
+test("Trả đòn bằng tay không tốn hành động: vẫn dung hợp được trên sân, từ tay, nút, glow và máy đều thấy; bỏ Trả đòn cũng vậy", () => {
+  const s = board([[0, mon("e1", EYE, { hp: 20, maxHp: 20 })], [1, mon("e2", EYE)]], [[0, wall("w")]], { turn: 1 });
+  const ask = asked(s, "e1");
   const hit = mine(settle(ask, true));
-  assert.ok(D.actedThisRound(hit, "e1"));
-  fieldShut(hit, ["e1", "e2"]);
-  const calm = mine(settle(ask));
-  assert.ok(!D.actedThisRound(calm, "e1"));
-  assert.ok(has(D.fuseField(calm, ["e1", "e2"], 0), ARMOR));
+  assert.ok(wHp(hit) < 40, "đã Trả đòn thật");
+  for (const n of [hit, mine(settle(ask))]) {
+    assert.ok(!D.actedThisRound(n, "e1"));
+    assert.equal(G.fieldFuseWays(n, 0, "e1").length, 1);
+    assert.ok(mover(n, "fuseField"));
+    assert.ok(has(D.fuseField(n, ["e1", "e2"], 0), ARMOR));
+  }
+  const h = board([[0, mon("e1", EYE, { hp: 20, maxHp: 20 })]], [[0, wall("w")]], { turn: 1, reserve: [pile(EYE)] });
+  const n = mine(settle(asked(h, "e1"), true));
+  assert.ok(wHp(n) < 40);
+  assert.ok(G.fuseGlow(n, 0).uids.has("e1"));
+  assert.ok(has(D.fuseSet(n, 0, ARMOR, 1), ARMOR));
+});
+
+test("Trả đòn bằng skill (Cầu sấm) không tốn hành động: vẫn dung hợp được", () => {
+  const s = board([[0, mon("h1", HEX, { hp: 20, maxHp: 20 })], [1, mon("h2", HEX)]], [[0, wall("w")]], { turn: 1 });
+  for (const play of [(ask) => D.useSkill(ask, "h1", "w", 0), (ask) => D.declareSkill(ask, "h1", "w", 0)]) {
+    const n = mine(settle(play(asked(s, "h1"))));
+    assert.ok(wHp(n) < 40, n.live);
+    assert.equal(n.counterAsk ?? null, null);
+    assert.ok(!D.actedThisRound(n, "h1"));
+    assert.ok(has(D.fuseField(n, ["h1", "h2"], 0), NOVICE));
+  }
+});
+
+test("Đã tự hành động rồi mới Trả đòn, hoặc Trả đòn rồi mới tự hành động: vẫn bị cấm", () => {
+  const foe = [[0, wall("w")], [1, wall("w2")]];
+  const s = board([[0, mon("e1", EYE, { hp: 20, maxHp: 20 })], [1, mon("e2", EYE)]], foe);
+  const first = settle(D.attackMonster(s, "e1", "w2"));
+  const n = mine(settle(asked({ ...first, round: 1 }, "e1"), true));
+  assert.ok(wHp(n) < 40, "đã Trả đòn thật");
+  fieldShut(n, ["e1", "e2"]);
+  const h = board([[0, mon("h1", HEX, { hp: 20, maxHp: 20 })], [1, mon("h2", HEX)]], foe);
+  const cast = settle(D.declareSkill(h, "h1", "w2", 0));
+  const m = mine(settle(D.useSkill(asked({ ...cast, round: 1 }, "h1"), "h1", "w", 0)));
+  assert.ok(wHp(m) < 40, m.live);
+  fieldShut(m, ["h1", "h2"]);
+  const t = board([[0, mon("e1", EYE, { hp: 20, maxHp: 20 })], [1, mon("e2", EYE)]], foe, { turn: 1 });
+  const late = { ...mine(settle(asked(t, "e1"), true)), round: 0 };
+  assert.ok(!D.actedThisRound(late, "e1"));
+  const fresh = { ...late, players: late.players.map((p, i) => (i ? p : { ...p, field: p.field.map((x) => (x?.uid === "e1" ? { ...x, dim: false, used: false } : x)) })) };
+  fieldShut(mine(settle(D.attackMonster(fresh, "e1", "w2"))), ["e1", "e2"]);
+});
+
+test("Đã chặn rồi Trả đòn: vẫn bị cấm", () => {
+  const s = board([[0, mon("e1", EYE, { hp: 20, maxHp: 20 })], [1, mon("e2", EYE)]], [[0, wall("w")]], { turn: 1 });
+  const cov = D.assignBlock(D.attackFace(s, "w"), "e1");
+  assert.equal(cov.hold?.blocker, "e1", cov.live);
+  const n = mine(settle(cov, true));
+  assert.ok(wHp(n) < 40, "đã đánh trả");
+  fieldShut(n, ["e1", "e2"]);
 });
 
 test("Băng rừng của Vua huyễn thú Gazelle tính như 1 hành động: né xong thì bị cấm", () => {
@@ -178,15 +231,16 @@ test("Băng rừng của Vua huyễn thú Gazelle tính như 1 hành động: n�
   fieldShut(n, ["g", "b"]);
 });
 
-test("Điều động của Hiệp sĩ hộ vệ là skill: dùng xong thì bị cấm", () => {
+test("Điều động của Hiệp sĩ hộ vệ không tính là đã hành động: dùng xong vẫn dung hợp được", () => {
   const s = board([[0, mon("k", KING, { hp: 20, maxHp: 20 })], [1, mon("v", GUARD)], [2, mon("q", QUEEN)]], [[0, wall("w")]], { turn: 1 });
   const atk = D.attackMonster(s, "w", "k");
   assert.ok(D.canDispatch(atk, "v"), atk.live);
   const ask = D.dispatchKnight(atk, "v");
   assert.ok(ask.swap, ask.live);
   const n = mine(settle(D.confirmSwap(ask, ask.swap.locked, "f:q")));
-  assert.ok(D.actedThisRound(n, "v") && !D.actedThisRound(n, "k"));
-  fieldShut(n, ["k", "v", "q"]);
+  assert.ok(n.players[0].field[2]?.uid !== "q", "đã đổi chỗ thật");
+  assert.ok(!D.actedThisRound(n, "v") && !D.actedThisRound(n, "k"));
+  assert.ok(has(D.fuseField(n, ["k", "v", "q"], 0), ACE));
 });
 
 test("Ba hiệp sĩ từ tay: con thứ ba đã đánh thì bị cấm; có con cùng loại chưa đánh thì được, con đã đánh ở lại sân", () => {

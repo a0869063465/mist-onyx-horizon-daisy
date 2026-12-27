@@ -5843,9 +5843,10 @@ function skillIsFree(cardId: string, index: number): boolean {
 }
 
 /**
- * Ghi quái `uid` đã hành động trong lượt chung này: đánh, dùng skill (cả Trả đòn), chặn, hoặc ra tay nhờ lá phép mà luật tính là
- * hành động của nó. Sổ riêng vì `used` / `dim` không đủ: `dim` còn là khống chế, bị đánh, mới ra sân; `used` không có khi chặn hay
- * Trả đòn mà lại có khi dính Ấn lôi điện. Skill không tính hành động (`skillIsFree`) thì không ghi.
+ * Ghi quái `uid` đã hành động trong lượt chung này: đánh, dùng skill, chặn, hoặc ra tay nhờ lá phép mà luật tính là hành động của
+ * nó. Trả đòn (đánh tay hay bằng skill) và Điều động KHÔNG tốn hành động nên không ghi (chủ game 27/12). Sổ riêng vì `used` /
+ * `dim` không đủ: `dim` còn là khống chế, bị đánh, mới ra sân, vừa Trả đòn; `used` không có khi chặn mà lại có khi dính Ấn lôi
+ * điện. Skill không tính hành động (`skillIsFree`) thì không ghi.
  */
 function markActed(state: Duel, uid: string | null | undefined): Duel {
   if (!uid || actedThisRound(state, uid)) return state;
@@ -9732,7 +9733,7 @@ function pickCounterCore(state: Duel, mode: "phys"): Duel {
   const from = state.players[fromSide].field.find((unit) => unit?.uid === ask.from) ?? null;
   if (!mine || mine.hp <= 0 || !from || from.hp <= 0) return done(state);
   const next = hopGuard(state, (armed) => counterBlow(armed, side, fromSide, mine.uid, from.uid), { restore: true });
-  const marked = traced(state, done(markActed(next, mine.uid)), { kind: "attack-monster", actor: side, ok: true, cardId: mine.cardId, target: monsterTarget(state, from.uid), end: null });
+  const marked = traced(state, done(next), { kind: "attack-monster", actor: side, ok: true, cardId: mine.cardId, target: monsterTarget(state, from.uid), end: null });
   return marked.winner !== null ? { ...marked, step: "over" } : marked;
 }
 
@@ -12391,7 +12392,7 @@ export function declareSkill(state: Duel, uid: string, targetUid: string | null,
     }
     const next = declareSkillCore(counter.state, uid, targetUid, skillIndex, extra);
     if (next === counter.state || (next.players === counter.state.players && next.pending === counter.state.pending)) return next === counter.state ? state : { ...state, live: next.live, log: next.log, stepNo: next.stepNo };
-    return counterEnd(traceSkill(state, markActed(gratisSettle(next, counter.gratis), uid), uid, targetUid, skillIndex));
+    return counterEnd(traceSkill(state, gratisSettle(next, counter.gratis), uid, targetUid, skillIndex));
   }
   const gate = actGate(state, uid, skillIndex, targetUid);
   if (gate) return gate;
@@ -16100,7 +16101,7 @@ function useSkillBody(state: Duel, uid: string, targetUid: string | null, skillI
     if (onlyNoted(counter.state, next)) {
       return { ...state, live: next.live, log: next.log, stepNo: next.stepNo, fx: next.fx, tone: next.tone };
     }
-    return counterEnd(markActed(gratisSettle(next, counter.gratis), uid));
+    return counterEnd(gratisSettle(next, counter.gratis));
   }
   const gate = actGate(state, uid, skillIndex, targetUid);
   if (gate) return gate;
@@ -25078,8 +25079,8 @@ export function dispatchKnight(state: Duel, uid: string): Duel {
   if (!paid) return note(state, `Cần ${dispatchCost()} mana.`);
   const locked = lockedSwapToken(state, side);
   const mon = state.players[side].field.find((unit) => unit?.uid === uid)!;
-  // Điều động là skill bấm: hiệp sĩ dùng nó tính là đã hành động, không dung hợp được trong lượt này (chủ game 27/12).
-  return note({ ...markActed(patch(state, side, paid), uid), swap: { first: locked, side, locked, knight: true } }, `${cardOf(mon).name} dùng Điều động: chọn quái để đổi chỗ.`, "spell");
+  // Điều động không tính là đã hành động: hiệp sĩ dùng xong vẫn dung hợp được trong lượt này (chủ game 27/12).
+  return note({ ...patch(state, side, paid), swap: { first: locked, side, locked, knight: true } }, `${cardOf(mon).name} dùng Điều động: chọn quái để đổi chỗ.`, "spell");
 }
 
 /**
