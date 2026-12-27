@@ -450,6 +450,16 @@ test("Hoán đổi đưa quái gốc về tay: linh hồn bị đánh cắp củ
   assert.ok(!s.players[0].field.some((unit) => unit?.uid === "w"), s.log.at(-1));
 });
 
+test("Quái trong mũ ở hàng sau rời sân: mũ trống thay chỗ vẫn là hàng sau", () => {
+  // Phép xoá quái khỏi sân qua Giải thoát linh hồn (huỷ lá cùng tên): dựng đúng thế của lỗi, quái g cùng tên với lá trong mộ địch.
+  const foe = [mon("c", "soi-con", { capped: true }), null, null, mon("g", "berfomet", { capped: true, row: "back" })];
+  let s = board([mon("a", "soi-con")], foe, [{ hand: ["giai-thoat-linh-hon"], tolls: [false], orb: 3, spent: ["berfomet"] }, { hats: true, spent: ["berfomet"] }]);
+  s = settle(D.castSpell(s, 0, null, false, null));
+  const hat = s.players[1].field[3];
+  assert.equal(hat?.cardId, "mu", s.log.join(" / "));
+  assert.equal(hat.row, "back");
+});
+
 /* Bài mới thêm ở trên dòng này. */
 console.log(failed ? `HỎNG ${failed} bài` : "ĐẠT hết");
 await server.close();

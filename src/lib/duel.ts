@@ -3268,7 +3268,8 @@ function tidyHats(player: Player, prev?: Player): Player {
   if (prev?.hats) {
     prev.field.forEach((mon, slot) => {
       if (!mon?.capped || field[slot] || field.some((unit) => unit?.uid === mon.uid)) return;
-      field[slot] = { ...makeHat(0, 0, 0), uid: `${mon.uid}-mu` };
+      // Mũ đứng đúng hàng của ô đó (`withRows` đã chạy trước bước này).
+      field[slot] = { ...makeHat(0, 0, 0), uid: `${mon.uid}-mu`, ...(backSlot(slot) ? { row: "back" as const } : {}) };
     });
   }
   // Mũ bị Tủ ma thuật tử thần đổi sang sân địch vẫn thuộc nhóm mũ của chủ nó: không xét theo sân đang đứng, về nhà mới tính.
