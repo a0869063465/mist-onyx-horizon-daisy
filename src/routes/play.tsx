@@ -2248,8 +2248,6 @@ function chronoSpecial(mon: FieldMon) {
 }
 
 const SHOW_AIM_PAD = true;
-/** Mục tiêu đang sáng tự được chọn sau chừng này (chủ game 23/12). */
-const AIM_PICK_MS = 3000;
 
 function shotSkill(id: string) {
   return id !== "mo-voi-ma-mut" && id !== "yeu-tinh-chuc-phuc";
@@ -2730,7 +2728,6 @@ function PlayPage() {
   const aimSeen = useRef<Aim | null>(null);
   // The tap a slide ends in, kept fresh each render so it sees the button's aim (ấn giữ rồi trượt).
   const slideFire = useRef<(key: string) => void>(() => undefined);
-  const autoPick = useRef<(key: string) => void>(() => undefined);
   const snapPool = useRef<{ grab: Grab; keys: Set<string> } | null>(null);
   /** Chọn mục tiêu bằng đèn pin (chủ game 01/11): the lamp at the touch-down point of an attack drag or a target press. */
   const torch = useRef<TorchState | null>(null);
@@ -6514,19 +6511,13 @@ function PlayPage() {
       return null;
     });
   }, [duel]);
-  // Chủ game 23/12: mục tiêu sáng quá 3 giây thì tự chọn (đưa vào hàng chờ, chưa chuyển lượt). Đổi mục tiêu thì đếm lại;
-  // mỗi bước của skill 2 mục tiêu đếm riêng.
+  // Chủ game 27/12: chỉ nút OK khoá mục tiêu, một lần bấm là khoá rồi chuyển luôn. `okTick` tăng sau cú OK để hàng chờ vừa
+  // lập (nếu có) được xác nhận ngay trong nhịp đó; hành động chạy thẳng không có hàng chờ thì không làm gì thêm.
+  const [okTick, setOkTick] = useState(0);
+  const okConfirm = useRef<() => void>(() => undefined);
   useEffect(() => {
-    if (!aimLit || (aim?.kind !== "attack" && aim?.kind !== "skill")) return;
-    let timer = 0;
-    const tick = () => {
-      // Đang giữ tay trên màn: đợi thả ra.
-      if (pressing.current) timer = window.setTimeout(tick, 500);
-      else autoPick.current(aimLit);
-    };
-    timer = window.setTimeout(tick, AIM_PICK_MS);
-    return () => window.clearTimeout(timer);
-  }, [aim, aimLit, duel, queue, drag, ghost, look, inspect, dropMenu, hornAsk, chronoAsk]);
+    if (okTick) okConfirm.current();
+  }, [okTick]);
 
   if (duel) turnClock.current = duel.clock ?? 1;
 
@@ -6578,18 +6569,23 @@ function PlayPage() {
       if ((duel.reel && duel.reel.phase === "wait") || (duel.wheel && duel.wheel.sector === null)) return queueFates(duel, side);
       // Đang được hỏi Trả đòn (chủ game 22/12): cũng báo trước kết quả Trả đòn đánh tay như hàng chờ.
       if (duel.counterAsk) return queueFates(duel, side);
-      // Dòng chảy đã lên mà chưa bấm OK (đòn đánh tay đang ngắm đủ mục tiêu): báo trước như đã tuyên bố đòn đó (chủ game 20/12).
-      if (queue || duel.step !== "main" || duel.turn !== side || duel.hold || aim?.kind !== "attack" || !aimLit) return null;
+      // Dòng chảy đã lên mà chưa bấm OK (đánh tay hoặc skill đang ngắm): báo trước như đã tuyên bố (chủ game 20/12, 27/12).
+      if (queue || duel.step !== "main" || duel.turn !== side || duel.hold || (aim?.kind !== "attack" && aim?.kind !== "skill") || !aimLit) return null;
       const attacker = duel.players[side].field.find((unit) => unit?.uid === aim.uid);
-      if (!attacker || attacker.hornNew) return null;
-      let declared: Duel;
-      if (aimLit === "face") declared = attackFace(duel, aim.uid);
-      else {
+      if (!attacker || (aim.kind === "attack" && attacker.hornNew)) return null;
+      let targetUid: string | null = null;
+      if (aimLit !== "face") {
         const [foeSide, slot] = aimLit.split("-").map(Number);
         const target = duel.players[foeSide as Side]?.field[slot];
-        if (!target || foeSide === side) return null;
-        declared = attackMonster(duel, aim.uid, target.uid);
+        if (!target || (aim.kind === "attack" && foeSide === side)) return null;
+        targetUid = target.uid;
       }
+      const declared: Duel =
+        aim.kind === "skill"
+          ? declareSkill(duel, aim.uid, targetUid, aim.index)
+          : targetUid === null
+            ? attackFace(duel, aim.uid)
+            : attackMonster(duel, aim.uid, targetUid);
       if (declared === duel || declared.step !== "respond" || !declared.hold || declared.hold.stage) return null;
       return queueFates(stageHold(declared), side);
     } catch {
@@ -7483,6 +7479,8 @@ function PlayPage() {
     land(open && duel.hold ? { ...duel, hold: { ...duel.hold, priority: otherSide, passed: [false, false] } } : { ...duel });
   }
 
+  okConfirm.current = confirmQueue;
+
   /** Con mắt: ends the preview. `restore`: the match and the icons go back as they were. */
   function stopGhost(restore = true) {
     ghostTimers.current.forEach((id) => window.clearTimeout(id));
@@ -8185,7 +8183,7 @@ function PlayPage() {
       if (e.type === "pointercancel") return;
       if (lit) {
         holdNotice("");
-        slideFire.current(lit);
+        if (!aimMove(lit)) slideFire.current(lit);
       } else {
         setAim(null);
         holdNotice("");
@@ -8321,7 +8319,15 @@ function PlayPage() {
   /** The targets the arrows walk over now (the ones Tấn công or the skill can take). */
   function padKeys(): Set<string> {
     if (aim?.kind !== "attack" && aim?.kind !== "skill") return new Set();
-    return targetPlan()?.keys ?? new Set();
+    const keys = targetPlan()?.keys ?? new Set<string>();
+    // Mũi tên + flow chỉ vào mục tiêu hợp lệ (chủ game 27/12): Lắp ghép chỉ vào Long thần hoàn.
+    return new Set(
+      [...keys].filter((key) => {
+        const [side, slot] = key.split("-").map(Number);
+        const mon = key === "face" ? null : duel?.players[side as Side]?.field[slot];
+        return !(mon && side === viewer && dockMiss(mon.uid));
+      }),
+    );
   }
 
   /**
@@ -9084,30 +9090,24 @@ function PlayPage() {
     if (mon) onUnit(side as Side, mon);
   };
 
-  autoPick.current = (key: string) => {
-    if (!duel || tutorial || !canPlay || drag || ghost || look || inspect || dropMenu || hornAsk || chronoAsk) return;
-    // Chạy thử: hành động chạy thẳng (không qua hàng chờ, không huỷ được) thì không tự chọn, người chơi phải bấm.
-    // Không bắt được kết quả nghĩa là mới sang bước kế (skill 2 mục tiêu) hoặc mở bảng hỏi.
-    let got: Duel | null = null;
-    suppressClick.current = false;
-    peekCatch.current = (next) => {
-      got = next;
-    };
-    try {
-      slideFire.current(key);
-    } finally {
-      peekCatch.current = null;
-    }
-    if (!got) return;
-    if (!queueStep(duel, got)) {
-      setAim(aim);
-      return;
-    }
-    setAimLit(null);
-    setPadBox(null);
+  /**
+   * Chủ game 27/12: đang ngắm đánh tay hay skill MỘT giai đoạn thì bấm ô khác chỉ dời mũi tên (xem trước đổi theo), bấm lại
+   * ô đang sáng mới là chọn; OK thì khoá và chuyển luôn. Skill nhiều giai đoạn, bài hướng dẫn, các bảng chọn riêng: như cũ.
+   */
+  function aimMove(key: string): boolean {
+    if (tutorial || !aimLit || key === aimLit || (aim?.kind !== "attack" && aim?.kind !== "skill")) return false;
+    if (aim.kind === "skill" && (aim.also || shelling() || winding() || twoStep(you.field.find((unit) => unit?.uid === aim.uid)?.cardId ?? "", aim.index))) return false;
+    if (blockLockPick || directPick || swapAsk || gate || !padKeys().has(key)) return false;
     holdNotice("");
-    slideFire.current(key);
-  };
+    setAimLit(key);
+    return true;
+  }
+
+  function tapUnit(side: Side, mon: FieldMon) {
+    const slot = duel?.players[side].field.findIndex((unit) => unit?.uid === mon.uid) ?? -1;
+    if (!suppressClick.current && slot >= 0 && aimMove(`${side}-${slot}`)) return;
+    onUnit(side, mon);
+  }
 
   /** The buttons of a monster on the field, with the given hands for what they do (real ones, or a dry run). */
   function rowArgs(uid: string, put: (next: Duel) => void, aimTo: (next: Aim | null) => void, lure: (uid: string) => void, dry = false): UnitRowsArgs {
@@ -13360,7 +13360,7 @@ function PlayPage() {
               prime={!!mon && primeGlow(duel, side, mon.uid)}
               lockFlash={!!mon && lockFlash === mon.uid}
               onSlot={onSlot}
-              onUnit={onUnit}
+              onUnit={tapUnit}
               onDebuffTip={showDebuffTip}
             />
           );
@@ -13437,7 +13437,7 @@ function PlayPage() {
               block={!!mon && !frozen && !gate && blockGlow(duel, viewer, mon.uid)}
               alertColor={mon ? reactTone(mon.cardId) : undefined}
               onSlot={onSlot}
-              onUnit={onUnit}
+              onUnit={tapUnit}
               onDebuffTip={showDebuffTip}
               onPointerDown={
                 grabbable
@@ -13535,6 +13535,7 @@ function PlayPage() {
                 shellTap("face", otherSide);
                 return;
               }
+              if (aimMove("face")) return;
               if (aim?.kind === "attack") moonGate(aim.uid, (from) => apply(attackFace(from, aim.uid)));
               if (aim?.kind === "skill") apply(declareSkill(duel, aim.uid, null, aim.index));
               if (aim?.kind === "spell" && spellFace) {
@@ -14333,7 +14334,7 @@ function PlayPage() {
                   return;
                 }
                 if (markId) return;
-                // Chủ game 23/12: OK lần đầu chỉ khoá mục tiêu đang sáng vào hàng chờ; bấm lần nữa mới chuyển lượt.
+                // Chủ game 27/12: một lần OK là khoá mục tiêu đang sáng rồi chuyển luôn.
                 if (aimLit && (aim?.kind === "attack" || aim?.kind === "skill")) {
                   const key = aimLit;
                   setAimLit(null);
@@ -14341,6 +14342,7 @@ function PlayPage() {
                   holdNotice("");
                   suppressClick.current = false;
                   slideFire.current(key);
+                  setOkTick((n) => n + 1);
                   return;
                 }
                 if (queue) confirmQueue();
@@ -14747,6 +14749,7 @@ function PlayPage() {
               holdNotice("");
               suppressClick.current = false;
               slideFire.current(key);
+              setOkTick((n) => n + 1);
             }}
           />
         ) : null}

@@ -1549,9 +1549,7 @@ export const PENDING_NOTES: string[] = [
   "Quái token không còn dùng làm vật hiến tế được ở bất kỳ đâu, gồm cả Giao kèo với ác quỷ.",
   "Kính vạn hoa và Liên kết sức mạnh chọn được đồng minh ở trên sân lẫn trên tay.",
   "Đang giữ quyền đáp thì dùng được tiếp phép thứ 2 sau phép siêu tốc đang chờ.",
-  "Quái dung hợp nhiều sao hơn bạn giờ chỉ bị khoá đúng 2 lượt, tính cả lượt vừa dung hợp, và có 1 lá chắn trong lúc khoá. Lá chắn mất khi nó hành động được.",
-  "Hoa ác ma máu 3 lên 4, Hoa mãng xà tử thần máu 4 lên 6.",
-  "Khổng lồ 1 mắt, Khổng lồ mặc giáp và Khổng lồ thủ lĩnh chỉ được cộng công khi tự ra đòn.",
+  "Khi đánh hoặc dùng skill một mục tiêu, bấm quái khác chỉ đổi mục tiêu và đổi theo phần xem trước. Bấm lại quái đang sáng là chọn nó, còn bấm OK là chọn và chuyển lượt luôn. Game không còn tự chọn sau 3 giây.",
 ];
 
 function remarkOf(notes: string[]) {
