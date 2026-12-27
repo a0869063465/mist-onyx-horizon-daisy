@@ -6627,13 +6627,13 @@ function PlayPage() {
   const twoStage =
     aiming &&
     (Boolean(mainKey && duel && hasCounterSkill(duel, mainKey)) ||
-      [...fullMap.values()].some((item) => item.key !== mainKey && (!item.sure || item.hidden || item.dies === true || item.gone !== null || item.hpAfter !== item.hpBefore)));
-  // Số sát thương đặt ở ô công của quái ra chiêu: đang ngắm, hoặc đã khoá mà chưa gửi.
+      [...fullMap.values()].some((item) => item.key !== mainKey && (!item.sure || item.hidden || item.dies === true || item.gone !== null || item.hpAfter !== item.hpBefore || item.atkDelta !== 0 || item.defDelta !== 0 || item.mdefDelta !== 0 || item.statuses.length > 0 || item.cleared.length > 0)));
+  // Số sát thương đặt ở ô công của quái ra chiêu: chỉ lúc đang ngắm; khoá rồi (giai đoạn 2) thì ẩn (chủ game 27/12).
   const blow = ((): { side: Side; slot: number; phys: number; spell: number; tru: number } | null => {
     if (!duel || ghost) return null;
     try {
       const side = viewerSide(duel, boardActor(duel), net?.seat ?? null);
-      const shot = aiming ? aimShot(side) : queue?.kind === "act" && duel.hold?.stage ? duel : null;
+      const shot = aiming ? aimShot(side) : null;
       const pending = shot?.pending;
       if (!shot || !pending) return null;
       const from = pending.kind === "beam" ? pending.caster : pending.kind === "melee" || pending.kind === "face" ? pending.attacker : null;
