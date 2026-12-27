@@ -56,6 +56,10 @@ import { MissionAfter, missionRowsOf } from "@/components/game/mission-after";
 import { EndScene } from "@/components/game/end-scene";
 import { MatchSummary, type SummaryAgain, type SummarySeat } from "@/components/game/match-summary";
 import { createTrialDuel, trialFoe, trialLevels, trialVerdict } from "@/lib/trial";
+import { buildReview, reviewFoe } from "@/lib/review";
+import { openedReview, REVIEW_MODE } from "@/lib/review-store";
+import type { ReviewCase } from "@/lib/review-cases";
+import { ReviewPanel } from "@/components/game/review-panel";
 import { markTutorialDone } from "@/lib/tutorial-list";
 import { absorb, freshScratch, loadHabits, saveHabits, watchSnap, type Scratch } from "@/lib/habits";
 import { newMatchId, noteFinishedAi, openingDecks, warmMatchHistory, type OpeningDecks } from "@/lib/match-history";
@@ -474,7 +478,13 @@ import { loadReplayAsk, PLAYER_NAME, playerId, PROFILE_BACK_KEY, REPLAY_KEY, use
 // Trang chơi chạy ở luồng chính: bật chụp nước của máy vào lịch sử ván (18/12, chỉ để chép gửi, không hiện khi chơi).
 setMachineLook(true);
 
-export const Route = createFileRoute("/play")({ component: PlayPage });
+export const Route = createFileRoute("/play")({ component: PlayGate });
+
+/** Trận Duyệt chơi lại thì dựng lại cả trang trận: không sót hàng chờ, hiệu ứng hay bảng nào của lần trước. */
+function PlayGate() {
+  const [round, setRound] = useState(0);
+  return <PlayPage key={round} again={round > 0} onReplay={() => setRound((n) => n + 1)} />;
+}
 
 const NO_COMBO: ComboGuide = { hand: [], units: [], field: false, fieldPick: null, pick: null };
 const SEA_IDS = new Set(SEA_KINDS);
@@ -2500,7 +2510,7 @@ function TimeWheel({
   );
 }
 
-function PlayPage() {
+function PlayPage({ again: replayed, onReplay }: { again: boolean; onReplay: () => void }) {
   // Đo thời gian dựng màn (React Profiler không chạy ở bản chơi).
   const drawStart = performance.now();
   useLayoutEffect(() => markPart("vẽ màn", drawStart));
@@ -2556,11 +2566,15 @@ function PlayPage() {
     timer = window.setTimeout(tick, BEAT_MIN_MS);
     return () => window.clearTimeout(timer);
   }, [beat]);
-  const [loaded, setLoaded] = useState(false);
+  const [loaded, setLoaded] = useState(replayed);
   const [tutorial, setTutorial] = useState(false);
   /** Thực chiến of a Giám định: the card and level being played. */
   const [trial, setTrial] = useState<{ id: string; level: number } | null>(null);
   const [trialPaid, setTrialPaid] = useState(false);
+  /** Trận Duyệt (chủ game 27/12): mục đang thử; không ghi sổ, không gửi đi đâu. `reviewOn`: đã bấm Bắt đầu thì đối thủ mới đi. */
+  const [review, setReview] = useState<ReviewCase | null>(null);
+  const [reviewOn, setReviewOn] = useState(false);
+  const reviewStep = useRef(0);
   /** Hết trận: whether the end scene is past. */
   const [endStep, setEndStep] = useState<"wait" | "scene" | "missions" | "done">("wait");
   const [gain, setGain] = useState<MatchGain | null>(null);
@@ -2981,7 +2995,7 @@ function PlayPage() {
   /** Khung gợi ý kiểu Hướng dẫn (chủ game 03/11): lặp 3 lần cùng hành vi mới hiện, mỗi gợi ý một lần. */
   const [hint, setHint] = useState<{ targets: string[]; body: ReactNode } | null>(null);
   function hintOk() {
-    return Boolean(duel) && !tutorial && !trial && !replay && (duel?.mode === "ai" || duel?.mode === "net");
+    return Boolean(duel) && !tutorial && !trial && !review && !replay && (duel?.mode === "ai" || duel?.mode === "net");
   }
   /** Lượt 1: mọi hành động lặp lại (nhấp lá, kéo quái, bấm quái) nhắc người chơi bước tiếp theo. */
   function turnOneHint() {
@@ -3432,6 +3446,13 @@ function PlayPage() {
           setDuel(createTrialDuel(picked.id, picked.level));
           return;
         }
+      }
+      const asked = saved === REVIEW_MODE ? openedReview() : null;
+      if (asked) {
+        matchRef.current = null;
+        setReview(asked);
+        setDuel(buildReview(asked));
+        return;
       }
       const mode = saved === "hotseat" || saved === "test" ? saved : "ai";
       // Vé mê cung chỉ đọc được một lần; React chạy hiệu ứng 2 lần ở bản dev nên giữ vé đã lấy.
@@ -3944,7 +3965,7 @@ function PlayPage() {
   }, [busy, queue, ghost, loaded]);
 
   useEffect(() => {
-    if (!duel || ghost || busy || duel.winner !== null || duel.mode !== "ai" || duel.reel || duel.wheel || duel.fast || !loaded || tutorial || trial || queue) return;
+    if (!duel || ghost || busy || duel.winner !== null || duel.mode !== "ai" || duel.reel || duel.wheel || duel.fast || !loaded || tutorial || trial || review || queue) return;
     const aiResponds = duel.step === "respond" && duel.hold?.priority === 1 && !duel.hold.stage;
     const aiMain = duel.turn === 1 && duel.step === "main";
     const aiParley = Boolean(duel.parley && duel.step === "main" && parleyPicker(duel) === 1);
@@ -3999,7 +4020,7 @@ function PlayPage() {
       gone = true;
       window.clearTimeout(timer);
     };
-  }, [duel, ghost, busy, loaded, tutorial, trial, queue]);
+  }, [duel, ghost, busy, loaded, tutorial, trial, review, queue]);
 
   // Thực chiến: the opponent follows its script, and the match is judged after every move.
   const verdict = trial && duel ? trialVerdict(duel, trial.level) : null;
@@ -4020,6 +4041,19 @@ function PlayPage() {
     if (trial && verdict === "pass") setTrialPaid(markTrial(trial.id, trial.level));
   }, [trial, verdict]);
 
+  // Duyệt: đối thủ đi đúng kịch bản của mục, hiệu ứng trước chạy hết mới đi tiếp.
+  useEffect(() => {
+    if (!review || !reviewOn || !duel || ghost || !loaded || busy || queue) return;
+    const timer = window.setTimeout(() => {
+      const { next, used } = reviewFoe(duel, review.foeMoves?.[reviewStep.current]);
+      if (!next || next === duel) return;
+      if (used) reviewStep.current += 1;
+      holdNotice(next.live, false, next.clock);
+      setDuel(next);
+    }, Math.max(1200, Math.min(fxUntil() - Date.now(), 4000)));
+    return () => window.clearTimeout(timer);
+  }, [duel, ghost, review, reviewOn, loaded, busy, queue]);
+
   // Xem trận (chủ game 31/10): trận chạy trên máy này (Vs Máy, Test) gửi bản chụp lên khi có bạn bè đang xem,
   // tối đa mỗi 1,5 giây. Trận online thì người xem đọc thẳng phòng.
   const watchedNow = friendPulse.watched;
@@ -4027,7 +4061,7 @@ function PlayPage() {
   watchDuel.current = realDuel;
   useEffect(() => {
     const push = watchPush.current;
-    if (!duel || ghost || watch || tutorial || trial || !watchedNow || (duel.mode !== "ai" && duel.mode !== "test")) return;
+    if (!duel || ghost || watch || tutorial || trial || review || !watchedNow || (duel.mode !== "ai" && duel.mode !== "test")) return;
     const send = () => {
       const current = watchDuel.current;
       if (!current) return;
@@ -4043,7 +4077,7 @@ function PlayPage() {
         send();
       }, wait);
     }
-  }, [duel, ghost, watch, tutorial, trial, watchedNow]);
+  }, [duel, ghost, watch, tutorial, trial, review, watchedNow]);
   useEffect(() => () => window.clearTimeout(watchPush.current.timer), []);
 
   // Xem lại trận: tự sang khung kế theo đúng nhịp lúc đánh (chậm nhất 2,5 giây, nhanh nhất 0,25 giây), chia tốc độ.
@@ -4061,7 +4095,7 @@ function PlayPage() {
   const recorder = useRef<ReplayRecorder | null>(null);
   const replaySent = useRef<string | null>(null);
   useEffect(() => {
-    if (!realDuel?.mid || ghost || watch || tutorial || trial || sessionStorage.getItem(REPLAY_KEY)) return;
+    if (!realDuel?.mid || ghost || watch || tutorial || trial || review || sessionStorage.getItem(REPLAY_KEY)) return;
     if (realDuel.mode !== "ai" && realDuel.mode !== "net") return;
     const plain = { ...realDuel, glimpse: null };
     const rec = recorder.current;
@@ -4072,7 +4106,7 @@ function PlayPage() {
     if (realDuel.winner !== null) return;
     const quick = Boolean((net as { quick?: boolean } | null)?.quick);
     recorder.current = new ReplayRecorder(realDuel.mid, realDuel.mode === "ai" ? "ai" : quick ? "quick" : "custom", realDuel.mode === "net" ? (net?.seat ?? "host") : "host", plain);
-  }, [realDuel, ghost, watch, tutorial, trial, net]);
+  }, [realDuel, ghost, watch, tutorial, trial, review, net]);
 
   function sendReplay(done: Duel) {
     const rec = recorder.current;
@@ -4106,7 +4140,7 @@ function PlayPage() {
     if (sessionStorage.getItem(WATCH_KEY) || sessionStorage.getItem(REPLAY_KEY)) return;
     const mine = viewerSide(duel, boardActor(duel), net?.seat ?? null);
     // Hồ sơ (chủ game 31/10): trận với người (Đánh thường, Tuỳ chọn) tính chỉ số; Vs Máy chỉ vào lịch sử để xem replay.
-    if ((duel.mode === "net" || duel.mode === "ai") && duel.mid && !tutorial && !trial) {
+    if ((duel.mode === "net" || duel.mode === "ai") && duel.mid && !tutorial && !trial && !review) {
       recordGame({ mid: duel.mid, win: duel.winner === mine, mode: duel.mode === "ai" ? "ai" : (net as { quick?: boolean } | null)?.quick ? "quick" : "custom", cover: duel.faces?.[mine]?.cover ?? null,
         at: Date.now(),
         turns: duel.clock ?? 0,
@@ -4120,11 +4154,11 @@ function PlayPage() {
     if (duel.mode === "ai" && mazeFight.current) finishMazeBattle({ monsterId: mazeFight.current.monsterId, won: duel.winner === mine });
     // Nhiệm vụ (chủ game 05/11): mọi trận Vs Máy, Đánh thường, Tuỳ chọn đã kết thúc (thua, đầu hàng cũng tính) là đã chơi;
     // thắng Đánh thường là thắng PvP. Mỗi trận tính 1 lần (theo mid), chưa hiện bảng sau trận.
-    if ((duel.mode === "ai" || duel.mode === "net") && duel.mid && !tutorial && !trial) {
+    if ((duel.mode === "ai" || duel.mode === "net") && duel.mid && !tutorial && !trial && !review) {
       const got = noteMatch(duel.mid, duel.mode === "net" && Boolean((net as { quick?: boolean } | null)?.quick) && duel.winner === mine);
       if (got && missionRowsOf(got).length) setGain(got);
     }
-    const staged = !tutorial && !trial && (duel.mode === "ai" || duel.mode === "net");
+    const staged = !tutorial && !trial && !review && (duel.mode === "ai" || duel.mode === "net");
     if (!staged) {
       setEndStep("done");
       return;
@@ -4698,7 +4732,7 @@ function PlayPage() {
       const past = held.filter((orb) => orb.id !== waiting?.id).map((orb) => (orb.done ? orb : { ...orb, done: true, end: "fire" as const }));
       return waiting ? [...stepped, ...past, held.find((orb) => orb.id === waiting.id) ?? waiting] : [...stepped, ...past];
     });
-    if (prev.mode === "ai" && duel.mode === "ai") {
+    if (prev.mode === "ai" && duel.mode === "ai" && !review) {
       try {
         const learned = absorb(loadHabits(), watchSnap(prev), watchSnap(duel), scratch.current);
         scratch.current = learned.scratch;
@@ -4720,7 +4754,7 @@ function PlayPage() {
       if (mineRose) starTimer.current = window.setTimeout(lit, STAR_LEAD);
       else lit();
     }
-    if (duel.winner !== null && prev.winner === null && !(!tutorial && !trial && (duel.mode === "ai" || duel.mode === "net"))) playCue(duel.winner === viewerNow ? "win" : "lose");
+    if (duel.winner !== null && prev.winner === null && !(!tutorial && !trial && !review && (duel.mode === "ai" || duel.mode === "net"))) playCue(duel.winner === viewerNow ? "win" : "lose");
     // Lên sao (chủ game 06/12): CHỈ của mình, thay cả hình lẫn tiếng bíp bằng video xoáy (mỗi sao một lần); sao đối thủ giữ bíp cũ.
     // Mana mộ tăng mà chưa đủ lên sao thì chỉ chớp phần mana mộ.
     const starsGot = duel.players[viewerNow].stars - prev.players[viewerNow].stars;
@@ -7526,6 +7560,7 @@ function PlayPage() {
   const selectedCard = selected ? monsterCard(selected.cardId) : undefined;
 
   function seal(prev: Duel, next: Duel) {
+    if (review) return;
     const memo = matchRef.current;
     const kept = noteFinishedAi(prev, next, memo);
     if (!kept.saved) return;
@@ -11132,7 +11167,7 @@ function PlayPage() {
   // Tổng kết trận (chủ game 22/10) after Vs Máy, Đánh thường and Tuỳ chọn; Test, Hướng dẫn and Thực chiến keep the
   // old panel. Each row has the side's name and deck as the VS screen shows them, over the board it played on.
   const quickNet = Boolean((net as { quick?: boolean } | null)?.quick);
-  const summed = !tutorial && !trial && (duel.mode === "ai" || duel.mode === "net");
+  const summed = !tutorial && !trial && !review && (duel.mode === "ai" || duel.mode === "net");
   const summarySeat = (side: Side): SummarySeat => {
     const face = duel.faces?.[side] ?? null;
     const env = duel.players[side].env;
@@ -12091,6 +12126,15 @@ function PlayPage() {
             setRebirthAsk(null);
             apply(useSkill(duel, uid, null, 0, false, pick));
           }}
+        />
+      ) : null}
+      {review && loaded ? (
+        <ReviewPanel
+          row={review}
+          on={reviewOn}
+          onStart={() => setReviewOn(true)}
+          onReplay={onReplay}
+          onLeave={() => void navigate({ to: "/duyet" })}
         />
       ) : null}
       {trial && duel ? (
@@ -13738,7 +13782,7 @@ function PlayPage() {
               // Nhấp đôi: hỏi Đầu hàng (chủ game 01/11), không rút.
               window.clearTimeout(pileTap.current);
               pileTap.current = 0;
-              if (!tutorial && !trial) setSurrenderAsk(true);
+              if (!tutorial && !trial && !review) setSurrenderAsk(true);
               return;
             }
             pileTap.current = window.setTimeout(() => {
@@ -15068,7 +15112,7 @@ function PlayPage() {
             onAgain={playAgain}
           />
         ) : null}
-        {duel.winner !== null && endStep === "done" && !summed ? (
+        {duel.winner !== null && endStep === "done" && !summed && !review ? (
           <div className="overlay">
             <div className="sheet">
               <h2>{duel.mode === "hotseat" || duel.mode === "test" ? (duel.winner === 0 ? "Bên 1 thắng" : "Bên 2 thắng") : duel.winner === viewer ? "Bạn thắng" : "Bạn thua"}</h2>

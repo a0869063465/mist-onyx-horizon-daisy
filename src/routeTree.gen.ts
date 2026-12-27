@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CollectionRouteImport } from './routes/collection'
 import { Route as DeckRouteImport } from './routes/deck'
+import { Route as DuyetRouteImport } from './routes/duyet'
 import { Route as FriendsRouteImport } from './routes/friends'
 import { Route as GuideRouteImport } from './routes/guide'
 import { Route as HopThuRouteImport } from './routes/hop-thu'
@@ -40,6 +41,11 @@ const CollectionRoute = CollectionRouteImport.update({
 const DeckRoute = DeckRouteImport.update({
   id: '/deck',
   path: '/deck',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DuyetRoute = DuyetRouteImport.update({
+  id: '/duyet',
+  path: '/duyet',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FriendsRoute = FriendsRouteImport.update({
@@ -117,6 +123,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/collection': typeof CollectionRoute
   '/deck': typeof DeckRoute
+  '/duyet': typeof DuyetRoute
   '/friends': typeof FriendsRoute
   '/guide': typeof GuideRoute
   '/hop-thu': typeof HopThuRoute
@@ -136,6 +143,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/collection': typeof CollectionRoute
   '/deck': typeof DeckRoute
+  '/duyet': typeof DuyetRoute
   '/friends': typeof FriendsRoute
   '/guide': typeof GuideRoute
   '/hop-thu': typeof HopThuRoute
@@ -156,6 +164,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/collection': typeof CollectionRoute
   '/deck': typeof DeckRoute
+  '/duyet': typeof DuyetRoute
   '/friends': typeof FriendsRoute
   '/guide': typeof GuideRoute
   '/hop-thu': typeof HopThuRoute
@@ -177,6 +186,7 @@ export interface FileRouteTypes {
     | '/'
     | '/collection'
     | '/deck'
+    | '/duyet'
     | '/friends'
     | '/guide'
     | '/hop-thu'
@@ -196,6 +206,7 @@ export interface FileRouteTypes {
     | '/'
     | '/collection'
     | '/deck'
+    | '/duyet'
     | '/friends'
     | '/guide'
     | '/hop-thu'
@@ -215,6 +226,7 @@ export interface FileRouteTypes {
     | '/'
     | '/collection'
     | '/deck'
+    | '/duyet'
     | '/friends'
     | '/guide'
     | '/hop-thu'
@@ -235,6 +247,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CollectionRoute: typeof CollectionRoute
   DeckRoute: typeof DeckRoute
+  DuyetRoute: typeof DuyetRoute
   FriendsRoute: typeof FriendsRoute
   GuideRoute: typeof GuideRoute
   HopThuRoute: typeof HopThuRoute
@@ -272,6 +285,13 @@ declare module '@tanstack/react-router' {
       path: '/deck'
       fullPath: '/deck'
       preLoaderRoute: typeof DeckRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/duyet': {
+      id: '/duyet'
+      path: '/duyet'
+      fullPath: '/duyet'
+      preLoaderRoute: typeof DuyetRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/friends': {
@@ -379,6 +399,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CollectionRoute: CollectionRoute,
   DeckRoute: DeckRoute,
+  DuyetRoute: DuyetRoute,
   FriendsRoute: FriendsRoute,
   GuideRoute: GuideRoute,
   HopThuRoute: HopThuRoute,

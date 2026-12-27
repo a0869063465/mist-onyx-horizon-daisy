@@ -1,6 +1,7 @@
-// TẠM (chủ game 17/12): tự ghi số liệu chậm khi chạy game, bấm nút để chép gửi cho Claude.
-// Sửa xong độ chậm thì XOÁ file này + dòng <PerfProbe /> trong routes/__root.tsx.
+// TẠM (chủ game 17/12): tự ghi số liệu chậm khi chạy game, bấm nút trong Cài đặt để chép gửi cho Claude.
+// Sửa xong độ chậm thì XOÁ file này + <PerfProbe /> trong routes/__root.tsx + <PerfCopyButton /> trong routes/tune.tsx.
 import { useEffect, useState } from "react";
+import { copyOut } from "@/lib/copy-out";
 
 type Row = { t: number; d: number; text: string };
 
@@ -134,41 +135,21 @@ function build(): string {
   return out.join("\n");
 }
 
-async function copy(text: string) {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    const ta = document.createElement("textarea");
-    ta.value = text;
-    ta.style.cssText = "position:fixed;left:0;top:0;opacity:0";
-    document.body.appendChild(ta);
-    ta.select();
-    const ok = document.execCommand("copy");
-    ta.remove();
-    return ok;
-  }
+/** Chỉ ghi số liệu; nút chép nằm trong Cài đặt (chủ game 27/12). */
+export function PerfProbe() {
+  useEffect(start, []);
+  return null;
 }
 
-export function PerfProbe() {
+export function PerfCopyButton() {
   const [note, setNote] = useState("");
-  const [show, setShow] = useState(true);
-  useEffect(() => {
-    start();
-    const upd = () => setShow(!location.pathname.startsWith("/play"));
-    upd();
-    const id = window.setInterval(upd, 1000);
-    return () => window.clearInterval(id);
-  }, []);
-  if (!show) return null;
   return (
     <button
       type="button"
-      aria-label="Sao chép số liệu chậm (tạm)"
-      onClick={async () => { setNote((await copy(build())) ? "Đã chép" : "Không chép được"); window.setTimeout(() => setNote(""), 2500); }}
-      style={{
-        position: "fixed", left: 6, bottom: 6, zIndex: 99999, padding: "6px 10px", borderRadius: 10,
-        border: "1px solid #ffd43b", background: "rgba(0,0,0,.75)", color: "#ffd43b", font: "700 12px sans-serif",
+      className="tuner-save alt"
+      onClick={async () => {
+        setNote((await copyOut(build())) ? "Đã chép" : "Không chép được");
+        window.setTimeout(() => setNote(""), 2500);
       }}
     >
       {note || "Chép số liệu"}

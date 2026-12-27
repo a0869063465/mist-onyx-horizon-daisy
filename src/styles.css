@@ -17236,3 +17236,38 @@ b.ink-god-osiris { color: #ff3b3b; }
 .blow-tag .is-tru { --dark: #2a2a30; --glow: #cfd3e0; color: #fffaf0; }
 .blow-tag .is-phys { --dark: #3a1c05; --glow: #ff8a1a; color: #ffa63d; }
 .blow-tag .is-spell { --dark: #2c0838; --glow: #ee5bff; color: #f28cff; }
+
+/* Khu Duyệt (chủ game 27/12): trang danh sách /duyet và bảng chỉ dẫn trong trận thử. */
+.review-card, .review-sheet { color: #f1e8cf; font-size: 0.92rem; line-height: 1.45; }
+.review-card { display: grid; gap: 0.5rem; padding: 0.85rem 0.95rem; border: 1px solid rgb(240 196 98 / 0.45); border-radius: 0.95rem; background: rgb(8 12 28 / 0.78); }
+.review-card header, .review-sheet header { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.review-card h2, .review-sheet h2 { margin: 0; color: #ffd76a; font-size: 1.08rem; font-weight: 800; line-height: 1.25; }
+.review-card p, .review-sheet p { margin: 0; }
+.review-card p > b, .review-sheet p > b { color: #9fc4ff; }
+.review-card p > b.is-tap, .review-sheet p > b.is-tap { color: #ffd76a; }
+.review-card p > b.is-pass, .review-sheet p > b.is-pass { color: #5fe08a; }
+.review-card p > b.is-fail, .review-sheet p > b.is-fail { color: #ff8a8a; }
+.review-card ol, .review-sheet ol { margin: 0; padding-left: 1.4rem; display: grid; gap: 0.3rem; list-style: decimal; }
+.review-card ol li::marker, .review-sheet ol li::marker { color: #ffd76a; font-weight: 800; }
+.review-sheet li.is-now { color: #ffe9a8; font-weight: 700; }
+.review-state { flex: none; padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.78rem; font-weight: 800; color: #dfe8ff; background: #2a3657; }
+.review-state.is-pass { color: #06220f; background: #5fe08a; }
+.review-state.is-fail { color: #2b0505; background: #ff8a8a; }
+.review-sheet { position: fixed; z-index: 60; left: 50%; top: max(0.5rem, env(safe-area-inset-top)); transform: translateX(-50%); width: min(calc(100vw - 1rem), 27rem); max-height: calc(100 * var(--dvh1) - 1rem); display: flex; flex-direction: column; gap: 0.6rem; padding: 0.8rem 0.9rem; border: 1px solid #c9a24b; border-radius: 0.9rem; background: rgb(12 17 32 / 0.97); box-shadow: 0 12px 40px rgb(0 0 0 / 0.6); }
+.review-body { overflow-y: auto; display: grid; gap: 0.5rem; min-height: 0; }
+.review-acts { display: flex; gap: 0.5rem; }
+.review-acts button, .review-fold { flex: 1; min-height: 2.75rem; padding: 0 0.7rem; border: 1px solid rgb(240 196 98 / 0.5); border-radius: 0.7rem; color: #f4e4bd; font: inherit; font-weight: 800; background: #1b2440; }
+.review-fold { flex: none; min-height: 2.4rem; }
+.review-acts .is-pass { color: #06220f; background: #5fe08a; border-color: #b6f5cb; }
+.review-acts .is-fail { color: #fff; background: #a3233a; border-color: #ff9aa8; }
+.review-acts .is-go { color: #3a1d02; background: linear-gradient(180deg, #ffe58a, #f2a71b); border-color: #fff0b0; }
+.review-mark.is-pass { color: #5fe08a; }
+.review-mark.is-fail { color: #ff8a8a; }
+.review-note { display: grid; gap: 0.5rem; }
+.review-note textarea { width: 100%; padding: 0.55rem 0.7rem; border: 1px solid rgb(240 196 98 / 0.5); border-radius: 0.6rem; color: #fff; font: inherit; font-size: 1rem; background: #0a0f1f; resize: vertical; }
+.review-pill { position: fixed; z-index: 60; left: 50%; top: max(0.25rem, env(safe-area-inset-top)); transform: translateX(-50%); width: min(calc(100vw - 0.6rem), 27rem); display: flex; align-items: stretch; border: 1px solid #c9a24b; border-radius: 0.7rem; color: #f1e8cf; font-size: 0.82rem; line-height: 1.25; background: rgb(12 17 32 / 0.92); overflow: hidden; }
+.review-pill button { min-width: 2.4rem; min-height: 2.75rem; padding: 0 0.4rem; border: 0; color: #ffd76a; font: inherit; font-size: 1.3rem; background: transparent; }
+.review-pill button:disabled { opacity: 0.3; }
+.review-pill .review-step { flex: 1; padding: 0.3rem 0.2rem; color: inherit; font-size: inherit; text-align: left; }
+.review-pill .review-step b { color: #ffd76a; }
+.review-pill .review-done { font-size: 0.85rem; font-weight: 800; }

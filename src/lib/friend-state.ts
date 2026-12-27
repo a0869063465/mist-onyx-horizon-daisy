@@ -92,6 +92,8 @@ export function currentMode(): { mode: FriendMode | null; room: string | null; s
   if (typeof window === "undefined" || window.location.pathname !== "/play") return none;
   if (sessionStorage.getItem(WATCH_KEY) || sessionStorage.getItem(REPLAY_KEY)) return none;
   const saved = sessionStorage.getItem("clash-mode");
+  // Trận Duyệt của chủ game: không báo ra ngoài là đang trong trận.
+  if (saved === "review") return none;
   try {
     const net = JSON.parse(sessionStorage.getItem("clash-net") ?? "null") as { code?: string; seat?: string; quick?: boolean } | null;
     if (net?.code) return { mode: net.quick ? "quick" : "custom", room: net.code, seat: net.seat ?? null };

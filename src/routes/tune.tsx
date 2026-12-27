@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CodeEntry } from "@/components/code-entry";
+import { PerfCopyButton } from "@/components/perf-probe";
 import { LEFT_TABS, RIGHT_TABS, SideTab, type IconDrag } from "@/components/home-tab";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { CardFace, cardText } from "@/components/game/card-face";
@@ -237,6 +238,7 @@ function Menu({ onPick }: { onPick: (screen: Screen) => void }) {
       <button type="button" className="tuner-save alt" onClick={() => onPick("code")}>
         {tr("Nhập mã")}
       </button>
+      <PerfCopyButton />
       {guest ? null : (
         <>
           <button type="button" className="tuner-save alt" onClick={() => onPick("fx")}>

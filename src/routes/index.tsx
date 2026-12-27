@@ -16,6 +16,7 @@ import { START_RANK, rankFrame, rankLabel } from "@/lib/rank";
 import { playerId } from "@/lib/friend-state";
 import { FriendProfile } from "@/components/friend-profile";
 import { ACCOUNT_EVENT, accountCover, savedAccount } from "@/lib/account-store";
+import { isOwner } from "@/lib/review-store";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [{ name: "theme-color", content: "#0b1b2c" }] }),
@@ -115,6 +116,7 @@ function Home() {
   const [mine, setMine] = useState<string | null>(null);
   const [face, setFace] = useState<string | null>(null);
   const [myName, setMyName] = useState<string | null>(null);
+  const [owner, setOwner] = useState(false);
   useEffect(() => {
     // Ảnh đại diện: avatar của tài khoản; chưa có thì ảnh bìa bộ bài đang dùng (chủ game 30/11).
     const show = () => {
@@ -122,6 +124,7 @@ function Home() {
       const entry = book.decks.find(row => row.n === book.active) ?? book.decks[0];
       setFace(accountCover() ?? (entry ? coverOf(entry) : null));
       setMyName(savedAccount()?.displayName ?? null);
+      setOwner(isOwner());
     };
     show();
     window.addEventListener(ACCOUNT_EVENT, show);
@@ -218,9 +221,12 @@ function Home() {
         </div>
 
         <div className="lobby-play" style={box(30, 1430, 784, 290)} aria-label={tr("Chơi")}>
-          <button type="button" className="lobby-btn is-wide" style={{ left: 0, top: `${(0 / 290) * 100}%`, width: `${(373 / 784) * 100}%`, height: `${(270 / 290) * 100}%` }} aria-label="PvE — Phiêu lưu" onPointerDown={event => { playUi("confirm"); hit(event.currentTarget, false); }} onClick={() => void navigate({ to: "/maze" })}>
-            <img src="/ui/home/pve.webp" alt="PvE · Phiêu lưu" draggable={false} /><span className="lobby-ring" />
-          </button>
+          {/* PvE tạm ẩn (chủ game 27/12; mê cung vẫn ở /maze). Chỗ này là nút Duyệt, chỉ tài khoản chủ game thấy. */}
+          {owner ? (
+            <button type="button" className="lobby-btn is-wide" style={{ left: 0, top: `${(0 / 290) * 100}%`, width: `${(373 / 784) * 100}%`, height: `${(270 / 290) * 100}%` }} aria-label="Duyệt" onPointerDown={event => { playUi("confirm"); hit(event.currentTarget, false); }} onClick={() => void navigate({ to: "/duyet" })}>
+              <img src="/ui/home/duyet.webp" alt="Duyệt" draggable={false} /><span className="lobby-ring" />
+            </button>
+          ) : null}
           <button type="button" className="lobby-btn is-wide" style={{ left: `${((406 - 30) / 784) * 100}%`, top: `${(-9 / 290) * 100}%`, width: `${(408 / 784) * 100}%`, height: `${(288 / 290) * 100}%` }} aria-label="PvP — Đấu hạng" onPointerDown={event => { playUi("confirm"); hit(event.currentTarget, false); }} onClick={startPvp}>
             <img src="/ui/home/pvp.webp" alt="PvP · Đấu hạng" draggable={false} /><span className="lobby-ring" />
           </button>
