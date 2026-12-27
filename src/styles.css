@@ -15301,7 +15301,8 @@ img, video, canvas, svg { -webkit-user-drag: none; user-drag: none; }
    về phía mục tiêu trước khi hiệu ứng của kỹ năng bay đi. */
 .slot.is-rouse,
 .slot.is-cast { z-index: 12; }
-.slot.is-rouse .field-unit { animation: rouse-up 400ms cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+.slot.is-rouse .field-unit,
+.slot.is-rouse .field-ward { animation: rouse-up 400ms cubic-bezier(0.2, 0.8, 0.3, 1) both; }
 @keyframes rouse-up {
   0% { transform: scale(1); filter: brightness(1); }
   32% { transform: scale(1.18) translateY(-5%); filter: brightness(1.6) drop-shadow(0 0 8px var(--rouse, #62b8ff)); }
@@ -15310,14 +15311,15 @@ img, video, canvas, svg { -webkit-user-drag: none; user-drag: none; }
 /* Chủ game 16/11 (theo video Master Duel): lá nhấc lên khỏi bàn lúc ánh sáng dâng, giữ trong lúc phát quang, rồi hạ xuống.
    Dùng thuộc tính translate/scale riêng để không đụng transform của K2. */
 .slot.is-lift { z-index: 11; }
-.slot.is-lift .field-unit { animation: lift-flare 1800ms cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+.slot.is-lift .field-unit,
+.slot.is-lift .field-ward { animation: lift-flare 1800ms cubic-bezier(0.2, 0.8, 0.3, 1) both; }
 @keyframes lift-flare {
   0% { translate: 0 0; scale: 1; filter: drop-shadow(0 0 0 rgba(0, 0, 0, 0)); }
   22% { translate: 0 -7%; scale: 1.14; filter: drop-shadow(0 0.9rem 0.45rem rgba(0, 0, 0, 0.55)); }
   80% { translate: 0 -7%; scale: 1.14; filter: drop-shadow(0 0.9rem 0.45rem rgba(0, 0, 0, 0.55)); }
   100% { translate: 0 0; scale: 1; filter: drop-shadow(0 0 0 rgba(0, 0, 0, 0)); }
 }
-@media (prefers-reduced-motion: reduce) { .slot.is-lift .field-unit { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .slot.is-lift .field-unit, .slot.is-lift .field-ward { animation: none; } }
 .slot.is-thrust.is-cast { transition: transform 110ms cubic-bezier(0.6, 0, 0.9, 0.45); }
 .slot.is-thrust.is-cast .field-unit {
   transform: scale(1.12) translateY(-3%);
@@ -15726,9 +15728,15 @@ img, video, canvas, svg { -webkit-user-drag: none; user-drag: none; }
 html[data-flatfx] .orb-vid,
 html[data-flatfx] .knife-blast { mix-blend-mode: screen; }
 
+/* Vòng giữ của quái nằm trong ô lá, đi theo mọi chuyển động của lá (chủ game 27/12: khiên theo quái, không đứng ở ô). */
+.field-ward { position: absolute; inset: 0; display: block; pointer-events: none; }
+.slot:where(.has-ward) { z-index: 11; }
 /* Khiên còn đứng (Z4, chủ game 28/11): lặp viền sáng, hiện dần sau clip dựng khiên (3 s). */
 .aegis-hold {
   position: absolute;
+  left: 50%;
+  top: 50%;
+  max-width: none;
   z-index: 15;
   transform: translate(-50.2%, -44.9%);
   pointer-events: none;
@@ -15741,6 +15749,7 @@ html[data-flatfx] .knife-blast { mix-blend-mode: screen; }
 
 /* Bất khả xâm phạm (chủ game 29/11): viền lá ở giữa khung video; mọi lần vào ra đều hiện dần, mờ dần. */
 .holy-clip, .holy-hold { position: absolute; z-index: 15; transform: translate(-50%, -50%); pointer-events: none; object-fit: contain; }
+.holy-hold { left: 50%; top: 50%; max-width: none; }
 .holy-clip.is-up { animation: holy-clip-up 3.04s linear both; }
 .holy-clip.is-hit { animation: holy-clip-hit 2.04s linear both; }
 .holy-hold { animation: holy-hold-in 0.7s ease-out 2s both; }

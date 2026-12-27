@@ -2844,8 +2844,30 @@ function chainHalts(state: Duel): boolean {
   else if (!dodgeOff) stepWatch.mark = state;
   return stepWatch.stop;
 }
+/** Chỉ khác null trong `watchChain`; trận thật và máy nghĩ luôn null. */
+let chainBook: Duel[] | null = null;
+/**
+ * CHỈ để chiếu hiệu ứng (`fx-queue.ts`): chạy `run` và ghi lại trận ở từng mốc một phản ứng trong chuỗi vừa nổ xong, để màn hình
+ * diễn lần lượt từng việc thay vì chồng cả chuỗi vào một lần. Không đổi luật, không đổi kết quả.
+ */
+export function watchChain<T>(run: () => T): { value: T; beats: Duel[] } {
+  const outer = chainBook;
+  const beats: Duel[] = [];
+  chainBook = beats;
+  try {
+    return { value: run(), beats };
+  } finally {
+    chainBook = outer;
+  }
+}
+/** Chạy chuỗi từ đầu; luật có thể thử lại chuỗi vài lần (Ảo thần, Tê giác), sổ mốc chỉ giữ lần chạy cuối. */
+function chainRun(state: Duel): Duel {
+  if (chainBook) chainBook.length = 0;
+  return passResponseCore(state);
+}
 /** Một phản ứng trong chuỗi vừa nổ xong: chuỗi đi tiếp. */
 function chainOn(state: Duel): Duel {
+  chainBook?.push(state);
   return chainHalts(state) ? state : passResponseCore(state);
 }
 
@@ -9990,7 +10012,7 @@ export function passResponse(state: Duel): Duel {
     return note(set, state.hold.breeze ? "Gió dịu đi phát động." : "Gương phòng hộ phát động.", "spell");
   }
   const godSpell = state.pending?.kind === "spell" ? state.pending : null;
-  const next = rhinoGuard(state, (from) => withSeed(state.hold?.seed, () => oneBlow(() => godWard(from, godSpell?.owner ?? null, godSpell?.cardId, (god) => spellShield(god, wardActor(god), passResponseCore)))));
+  const next = rhinoGuard(state, (from) => withSeed(state.hold?.seed, () => oneBlow(() => godWard(from, godSpell?.owner ?? null, godSpell?.cardId, (god) => spellShield(god, wardActor(god), chainRun)))));
   if (next === state || !state.hold) return next;
   if (stepWatch?.stop) return settleSoulMirror(state, next);
   const resolved = next.pending !== state.pending || next.step !== state.step || next.winner !== state.winner || next.hold === null;

@@ -23,8 +23,9 @@ const hook = `(() => {
   const key = Object.keys(el).find((k) => k.startsWith("__reactFiber"));
   for (let f = el[key]; f; f = f.return) {
     for (let h = f.memoizedState; h; h = h.next) {
-      const v = h.memoizedState;
-      if (v && v.players && v.mode && h.queue && h.queue.dispatch) return h;
+      // Trận nằm trong hàng nhịp hiệu ứng (src/lib/fx-queue.ts): \`real\` là trận thật.
+      const v = h.memoizedState && h.memoizedState.real;
+      if (v && v.players && v.mode && h.queue && h.queue.dispatch) return { memoizedState: v, queue: { dispatch: (next) => h.queue.dispatch({ real: next, frames: [] }) } };
     }
   }
   return null;

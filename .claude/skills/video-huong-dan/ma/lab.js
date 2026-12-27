@@ -1,8 +1,9 @@
 window.__lab = {
-  hook() { const root = document.querySelector("main.stage"); const k = Object.keys(root).find((k) => k.startsWith("__reactFiber")); let f = root[k]; while (f) { if (f.type?.name === "PlayPage") { let s = f.memoizedState; for (let i = 0; i < 5; i++) s = s.next; return s; } f = f.return; } },
-  get() { return this.hook().memoizedState; },
-  set(d) { this.hook().queue.dispatch(d); return d; },
-  async mods() { this.D ??= await import("/src/lib/duel.ts"); this.C ??= await import("/src/lib/catalog.ts"); return this; },
+  hook() { const root = document.querySelector("main.stage"); const k = Object.keys(root).find((k) => k.startsWith("__reactFiber")); let f = root[k]; while (f) { if (f.type?.name === "PlayPage") { for (let s = f.memoizedState; s; s = s.next) if (s.queue?.dispatch && Array.isArray(s.memoizedState?.frames) && "real" in s.memoizedState) return s; return null; } f = f.return; } },
+  /** Trận nằm trong hàng nhịp hiệu ứng (`src/lib/fx-queue.ts`): `real` là trận thật. */
+  get() { return this.hook().memoizedState.real; },
+  set(d) { const q = this.Q; this.hook().queue.dispatch((now) => (q ? q.laneSet(now, d) : { real: d, frames: [] })); return d; },
+  async mods() { this.D ??= await import("/src/lib/duel.ts"); this.C ??= await import("/src/lib/catalog.ts"); this.Q ??= await import("/src/lib/fx-queue.ts"); return this; },
   /** Chạy một hàm luật thật lên trận đang chiếu. */
   async act(name, ...a) { await this.mods(); const was = this.get(); let next = this.D[name](was, ...a); if (next.gemCap != null) next = { ...next, gemCap: null, gemWarn: null, gemEnd: undefined }; this.set(next); return { live: next.live, turn: next.turn, step: next.step, p: next.players.map((p) => [p.orb, p.flask, p.stars, p.starGems, p.hp]) }; },
   mon(id, over = {}) {

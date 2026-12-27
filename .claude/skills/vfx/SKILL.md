@@ -36,6 +36,9 @@ description: Cài hoặc sửa hiệu ứng (VFX) từ video chủ game gửi. �
 
 Đo điểm phát lực (% khung video): xoáy nước (63; 51) lúc 1,1–1,5 s → `.tide-vid.is-rage { translate(-63%, -51%) }`; cột nước rơi (50; ~57) và nổ nước (50; ~55) nằm giữa ngang, cao hơn tâm lá khoảng 2% chiều cao bàn (giữ `translate(-50%, -78%)` vì vòng sóng đáy nằm ở ~85% khung).
 
+## Hiệu ứng chạy nối tiếp (chủ game 27/12)
+Mọi hiệu ứng mới phải vào hàng nhịp, không tự chồng lên hiệu ứng khác: đọc `docs/hieu-ung-hang-nhip.md` trước khi gắn.
+
 ## Lỗi đã mắc
 - 06/11: chỉ gắn HÌNH, bỏ âm của video (`-an`), vẫn dùng âm nổ cũ. Sửa: mọi lần chèn VFX phải thay cả âm.
 - 06/11: chủ game bảo "tự sắp xếp" mà gắn code luôn. Sửa: đề xuất, báo lại, chờ "ok".
