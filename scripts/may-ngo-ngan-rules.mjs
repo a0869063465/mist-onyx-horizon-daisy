@@ -105,6 +105,14 @@ test("Nước bị luật từ chối không phải nước đi (skill của R�
   }
 });
 
+test("Rình rập của đối thủ (25% mỗi hành động): máy không bỏ nước tốt chỉ vì lần thử nước đó dính bẫy", () => {
+  // Bộ 2 đấu bộ 3, hạt 3, bước 55: lúc thử, một đòn bị luật từ chối mà dính Rình rập trông như đã có việc xảy ra.
+  let s = board({ 0: ["tieu-quy-tinh-nghich", { dim: true, hp: 9, maxHp: 9 }] }, { 0: ["cuc-bong-ma-quai"], 1: ["khong-lo-mac-giap"] });
+  s = edit(edit(s, 0, { orb: 0, flask: 0 }), 1, { orb: 0, flask: 0, draws: 1 });
+  const kinds = [...new Set(think(s, 40).map((act) => JSON.stringify(act)))];
+  assert.equal(kinds.length, 1, kinds.join(" / "));
+});
+
 await server.close();
 console.log(failed ? `${failed} bài hỏng` : "Tất cả đạt");
 process.exit(failed ? 1 : 0);

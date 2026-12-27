@@ -632,6 +632,17 @@ export function quiet(state: Duel, budget = 2): Duel {
 
 /* ── May rủi: né theo phần trăm và Vòng quay thời gian ── */
 
+/**
+ * Rình rập (Tiểu quỷ tinh nghịch của đối thủ): mỗi hành động có 25% dính bẫy, nước nào cũng như nước nào. Gieo riêng cho từng nước thử thì nước
+ * tốt nhất cứ 4 lần bị loại oan 1 lần, và đòn đánh bị luật từ chối mà lúc thử "dính bẫy" thì trông như đã có việc xảy ra. Nên lúc thử
+ * nước, dính bẫy thì gieo lại: mọi nước được so với nhau trong cảnh không dính.
+ */
+function unlured(from: Duel, run: () => Duel): Duel {
+  let out = run();
+  for (let i = 0; i < 5 && ((out.impHit?.id ?? 0) !== (from.impHit?.id ?? 0) || (out.impDue?.length ?? 0) > (from.impDue?.length ?? 0)); i += 1) out = run();
+  return out;
+}
+
 /** Tỉ lệ thật của một lần gieo: vòng quay trúng 1/2 (`TIME_WEDGE`: hai ô trúng rộng gấp đôi bốn ô trượt), né theo chữ lá của quái né. */
 function luckOdds(state: Duel, roll: LuckRoll): number {
   if (roll.kind === "wheel") return 1 / 2;
@@ -651,11 +662,11 @@ function weigh(state: Duel, move: Move): { now: Duel; score: number; luck: boole
     const draws = [quiet(move.s), ...[1, 2, 3].map(() => quiet(runAct(state, move.act)))];
     return { now: draws[0]!, score: draws.reduce((sum, end) => sum + judge(end), 0) / draws.length, luck: true };
   }
-  const { value, rolls } = withLuck(null, () => quiet(move.s));
+  const { value, rolls } = withLuck(null, () => unlured(move.s, () => quiet(move.s)));
   const seen = move.luck?.length ? move.luck : rolls;
   if (!seen.length) return { now: value, score: judge(value), luck: false };
   const odds = luckOdds(state, seen[0]!);
-  const [good, bad] = [true, false].map((hit) => judge(withLuck(() => hit, () => quiet(runAct(state, move.act))).value)) as [number, number];
+  const [good, bad] = [true, false].map((hit) => judge(withLuck(() => hit, () => unlured(state, () => quiet(runAct(state, move.act)))).value)) as [number, number];
   return { now: value, score: odds * good + (1 - odds) * bad, luck: true };
 }
 
@@ -714,7 +725,7 @@ function guidedMagnet(state: Duel): Duel | null {
 type Move = { act: Act; s: Duel; leaf?: boolean; /** Các lần gieo (né, vòng quay) ngay trong nước đi. */ luck?: LuckRoll[] };
 
 function tryMove(list: Move[], state: Duel, act: Act, leaf = false) {
-  const { value: next, rolls } = withLuck(null, () => runAct(state, act));
+  const { value: next, rolls } = withLuck(null, () => unlured(state, () => runAct(state, act)));
   // A swap still waiting for its second monster is a refused pick, not a move.
   if ((act[0] === "swap" || act[0] === "dispatch") && next.swap) return;
   if (moved(state, next) && next.winner !== FOE) list.push({ act, s: next, leaf, luck: rolls });
@@ -912,7 +923,7 @@ function spellMoves(state: Duel, list: Move[]) {
                 // Gương ký ức: mục tiêu là id lá quái trong mộ; máy chấm điểm như mọi nước, không có lợi thì giữ lá trên tay.
                 (id === MEMORY_CARD ? memoryPicks(state, ME) : id === "hoan-doi" ? targets.filter((uid) => uid === null || live(state.players[ME].field).some((mon) => mon.uid === uid)) : targets).map((target): [string | null, string | null] => [target, null]);
     for (const [target, source] of pairs) {
-      const { value: next, rolls } = withLuck(null, () => castSpell(state, index, target, false, source));
+      const { value: next, rolls } = withLuck(null, () => unlured(state, () => castSpell(state, index, target, false, source)));
       if (next.swap) finishSwap(next, list, state, index, target);
       else if (moved(state, next) && next.winner !== FOE && spellUsed(state, next, id)) list.push({ act: source ? ["spell", index, target, source] : ["spell", index, target], s: next, luck: rolls });
     }
