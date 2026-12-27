@@ -8232,7 +8232,8 @@ function gazelleLeapCore(state: Duel, side: Side, uid: string, want: "front" | "
   if (to < 0) return state;
   field[from] = null;
   field[to] = { ...self, dim: true };
-  let next = patch(state, side, { ...paid, field });
+  // Né bằng Băng rừng tính như 1 hành động của nó (chủ game 14/12).
+  let next = markActed(patch(state, side, { ...paid, field }), uid);
   flashMon(uid);
   const row = backSlot(to) ? "back" : "front";
   const moved = ` dịch chuyển ${row === "back" ? "về hàng sau" : "ra hàng trước"}`;
@@ -25077,7 +25078,8 @@ export function dispatchKnight(state: Duel, uid: string): Duel {
   if (!paid) return note(state, `Cần ${dispatchCost()} mana.`);
   const locked = lockedSwapToken(state, side);
   const mon = state.players[side].field.find((unit) => unit?.uid === uid)!;
-  return note({ ...patch(state, side, paid), swap: { first: locked, side, locked, knight: true } }, `${cardOf(mon).name} dùng Điều động: chọn quái để đổi chỗ.`, "spell");
+  // Điều động là skill bấm: hiệp sĩ dùng nó tính là đã hành động, không dung hợp được trong lượt này (chủ game 27/12).
+  return note({ ...markActed(patch(state, side, paid), uid), swap: { first: locked, side, locked, knight: true } }, `${cardOf(mon).name} dùng Điều động: chọn quái để đổi chỗ.`, "spell");
 }
 
 /**
