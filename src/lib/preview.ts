@@ -1,3 +1,4 @@
+import { timed } from "@/lib/frame-log";
 import { isSmasher, apart, castName, confirmStage, lurking, oneOk, passResponse, pickCounter, pileKey, pullReel, pullWheel, releaseFast, settleReel, settleWheel, visibleStats, watchSwords, withLuck, withSeed, type Duel, type FieldMon, type Residue, type Side } from "@/lib/duel";
 import { isStill, monsterCard, spellCard } from "@/lib/catalog";
 import { explore, freshTrail, type DiceSeeds, type DiceTrail, type Late } from "@/lib/dice";
@@ -125,6 +126,10 @@ export type Reach = { side: Side; hits: string[]; random: boolean; known: boolea
 const ROLLS = [11, 23, 37, 53];
 
 export function reachOf(state: Duel): Reach | null {
+  return timed("tầm đánh", () => reachOfRun(state));
+}
+
+function reachOfRun(state: Duel): Reach | null {
   if (state.step !== "respond" || !state.hold || !state.pending) return null;
   const aimed = aimOf(state);
   if (!aimed) return null;
@@ -284,6 +289,10 @@ const freshSeed = () => Math.floor(Math.random() * 2147483646) + 1;
  * Không đổi `state`; mỗi lần gọi bốc kết quả ngẫu nhiên mới.
  */
 export function foreRun(state: Duel, kind: "act" | "answer" | "pass", viewer: Side): ForeRun {
+  return timed("chạy thử trước", () => foreRunRun(state, kind, viewer));
+}
+
+function foreRunRun(state: Duel, kind: "act" | "answer" | "pass", viewer: Side): ForeRun {
   let start: Duel = state;
   if (kind === "act") start = confirmStage(state, freshSeed());
   else if (kind === "answer" && state.step === "respond" && state.hold && state.hold.priority === viewer) {
@@ -734,5 +743,5 @@ export function queueForecast(state: Duel, viewer: Side): Map<string, Forecast> 
 }
 
 export function queueFates(state: Duel, viewer: Side): QueueFates {
-  return { now: queueForecast(state, viewer) };
+  return timed("dự báo", () => ({ now: queueForecast(state, viewer) }));
 }

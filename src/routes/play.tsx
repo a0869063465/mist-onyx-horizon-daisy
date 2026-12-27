@@ -1,5 +1,5 @@
 import { EnvField, hasEnvField } from "@/components/game/env-field";
-import { initFrameLog, profileRender } from "@/lib/frame-log";
+import { initFrameLog, markPart, profileRender, setFrameContext, timed } from "@/lib/frame-log";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { KeywordRow } from "@/components/game/keyword-row";
 import { Fragment, Profiler, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
@@ -2475,6 +2475,9 @@ function TimeWheel({
 }
 
 function PlayPage() {
+  // Đo thời gian dựng màn (React Profiler không chạy ở bản chơi).
+  const drawStart = performance.now();
+  useLayoutEffect(() => markPart("vẽ màn", drawStart));
   const language = useLang();
   const navigate = useNavigate();
   // Màn thiếu chiều dọc thì bàn bị cắt (board-cut.ts); mọi bảng toạ độ đọc vết cắt này.
@@ -6531,6 +6534,9 @@ function PlayPage() {
 
   /** Đòn / skill đang ngắm, như đã tuyên bố và chờ gửi (chưa bấm OK). */
   function aimShot(side: Side): Duel | null {
+    return timed("dựng đòn đang ngắm", () => aimShotRun(side));
+  }
+  function aimShotRun(side: Side): Duel | null {
     if (!duel || queue || duel.step !== "main" || duel.turn !== side || duel.hold || (aim?.kind !== "attack" && aim?.kind !== "skill") || !aimLit) return null;
     const attacker = duel.players[side].field.find((unit) => unit?.uid === aim.uid);
     if (!attacker || (aim.kind === "attack" && attacker.hornNew)) return null;
@@ -6624,12 +6630,13 @@ function PlayPage() {
   const mainKey = aiming ? aimKey() : null;
   const litKeys = new Set(aiming && duel ? duel.players[(1 - duel.turn) as Side].field.flatMap((mon) => (mon && mon.uid !== aim?.uid ? [mon.uid] : [])) : []);
   if (mainKey) litKeys.add(mainKey);
+  setFrameContext(!duel ? "ngoài trận" : duel.winner !== null ? "hết ván" : aiming ? `đang ngắm ${aim?.kind}` : `${duel.step}${queue ? ", hàng chờ" : ""}`);
   const foreMap = aiming ? new Map([...fullMap].filter(([key]) => litKeys.has(key))) : fullMap;
   const twoStage =
     aiming &&
     [...fullMap.values()].some((item) => !litKeys.has(item.key) && (!item.sure || item.hidden || item.dies === true || item.gone !== null || item.hpAfter !== item.hpBefore || item.atkDelta !== 0 || item.defDelta !== 0 || item.mdefDelta !== 0 || item.statuses.length > 0 || item.cleared.length > 0));
   // Số sát thương đặt ở ô công của quái ra chiêu: chỉ lúc đang ngắm; khoá rồi (giai đoạn 2) thì ẩn (chủ game 27/12).
-  const blow = ((): { side: Side; slot: number; phys: number; spell: number; tru: number } | null => {
+  const blow = timed("số sát thương", (): { side: Side; slot: number; phys: number; spell: number; tru: number } | null => {
     if (!duel || ghost) return null;
     try {
       const side = viewerSide(duel, boardActor(duel), net?.seat ?? null);
@@ -6653,7 +6660,7 @@ function PlayPage() {
     } catch {
       return null;
     }
-  })();
+  });
   useEffect(() => {
     if (foreTurn === null) return;
     const timer = window.setTimeout(() => setForeTurn(foreTurn + 1 < foreRounds ? foreTurn + 1 : null), FORE_SHOW_MS);
@@ -15241,7 +15248,11 @@ type UnitRowsArgs = {
 };
 
 /** The buttons a monster on the field shows when tapped (the same list a drag onto a target filters). */
-function unitRows({ duel, uid, viewer, attackable, riposte = false, blessOn, onBless, onChronoFlow, onLure, onRebirth, onSangan, onChaos, onGod, onUncap, onFieldFuse, setAim, apply, onBlock }: UnitRowsArgs): { rows: UnitRow[]; box: { x: number; y: number; w: number; h: number }; soloRed: boolean } | null {
+function unitRows(args: UnitRowsArgs): { rows: UnitRow[]; box: { x: number; y: number; w: number; h: number }; soloRed: boolean } | null {
+  return timed("danh sách hành động", () => unitRowsRun(args));
+}
+
+function unitRowsRun({ duel, uid, viewer, attackable, riposte = false, blessOn, onBless, onChronoFlow, onLure, onRebirth, onSangan, onChaos, onGod, onUncap, onFieldFuse, setAim, apply, onBlock }: UnitRowsArgs): { rows: UnitRow[]; box: { x: number; y: number; w: number; h: number }; soloRed: boolean } | null {
   const side = (duel.players[0].field.some((unit) => unit?.uid === uid) ? 0 : 1) as Side;
   const mon = duel.players[side].field.find((unit) => unit?.uid === uid) ?? null;
   const card = mon ? monsterCard(mon.cardId) : undefined;

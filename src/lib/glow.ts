@@ -1,3 +1,4 @@
+import { timed } from "@/lib/frame-log";
 import { MULTI_CARD, MULTI_WORN, spellCard } from "@/lib/catalog";
 import {
   ACE_KNIGHT,
@@ -197,6 +198,10 @@ const graved = (state: Duel, id: string) => state.players.reduce((sum, player) =
 
 /** Luật nhận việc này thì trả trận sau đó, từ chối thì null. */
 export function legal(state: Duel, run: (from: Duel) => Duel, spell: string | null = null): Duel | null {
+  return timed("thử nước đi (viền sáng)", () => legalRun(state, run, spell));
+}
+
+function legalRun(state: Duel, run: (from: Duel) => Duel, spell: string | null): Duel | null {
   const got = ruleProbe(state, run);
   if (!got || !moved(got.from, got.next)) return null;
   // Lá phép vào mộ rồi rút lại đúng bản cùng tên (Hủy diệt tay bài): luật ghi "không", nhưng lá đã dùng.
