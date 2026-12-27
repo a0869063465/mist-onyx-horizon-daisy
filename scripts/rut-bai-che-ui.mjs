@@ -7,7 +7,7 @@ const URL_BASE = process.argv[2] ?? "http://127.0.0.1:8080";
 const require = createRequire(`${process.cwd()}/package.json`);
 const { chromium } = require("playwright");
 const { createServer } = await import(pathToFileURL(require.resolve("vite")).href);
-const server = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "error" });
+const server = await createServer({ server: { middlewareMode: true, hmr: false }, optimizeDeps: { noDiscovery: true, include: [] }, appType: "custom", logLevel: "error" });
 const D = await server.ssrLoadModule("/src/lib/duel.ts");
 
 // Phù Thuỷ Áo Đen có mô tả dài nhất trong các quái hay rút.
