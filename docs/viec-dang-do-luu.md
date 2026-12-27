@@ -405,3 +405,25 @@ CHỮ CHỜ CHỦ GAME (Claude không sửa):
 - Bước 9 "số Ma Pháp hoặc Quái Thú trên tay còn lại": số trên xấp nay là số lá còn trong xấp chung.
 - Bước 10 "số lượng Ma Pháp và Quái Thú của đối phương": số này không còn hiện; khung sáng vẫn nằm ở xấp của mình từ bước 9 (`foeHand`, `foeReserve` không còn).
 - Bước 20 "nhấp vào quái thú, và bấm Triệu Hồi": trận thật nay là kéo lá ra giữa sân rồi chọn hàng; chỉ trận Hướng dẫn còn cách thả thẳng vào ô.
+
+## ĐỢT SỬA LỖI WEB 26/12: điểm CHỜ chủ game (chưa sửa)
+An toàn tài khoản (chi tiết `docs/dong-bo-rui-ro.md`):
+1. Ai biết mã người chơi 8 ký tự thì giả mạo được (đổi tên, hồ sơ, xoá bạn). Sửa bằng gửi phiên đăng nhập; trang cũ đang mở phải tải lại.
+2. Đối thủ có thể "đầu hàng hộ" (cần cột khoá ghế trong clash_rooms).
+3. Máy chủ gửi cả trận cho hai bên (đọc được bài đối thủ).
+4. Sao, lá, hạng do máy người chơi tự báo; quà nhận được 2 lần từ 2 máy.
+5. Không giới hạn tần suất; mật khẩu góp ý 4 số nằm trong mã.
+6. Thư viện có cảnh báo (vite, better-auth, zod...): `npm audit fix` sửa trừ better-auth, chưa chạy.
+Luật:
+7. Súng phóng lựu bắn người chơi: quái dính đạn lạc vẫn được đỡ (nhận cả hai phần). Đúng không? (luật 29/10: quái dính lan không đỡ hộ)
+8. Hai bên hết bài, hết quái: trận không kết thúc.
+9. Phượng hoàng bất tử của Ra cần 4 mana trên cầu nhưng cầu tối đa 3.
+10. Mana hoàn từ Dấu ấn Điểu long nhỏ làm cầu lên 4.
+11. Kuriboh/Thần chú chặn đòn: +4 công Long thần hoàn giữ tới hết lượt hay mất ngay?
+12. Quái ra sân bằng Mượn xác/Phủ sương mù có tính "Khi triệu hồi" không (đang: không).
+13. Vẫn đánh được khi bảng Cứu bồ/Hắc pháp sư/Nam châm/Tiến hoá còn mở: có chặn không?
+14. Tê giáp phi thú ẩn trong mũ: Giáp thép kích thì thông báo lộ tên.
+15. Đòn bị từ chối vẫn gieo Rình rập (Tiểu quỷ vẫn đánh được): nghi lỗi, chưa kiểm người chơi có bấm ra được không.
+Claude tự hiểu trong lúc sửa, chờ xác nhận: nợ nhường lượt hết khi chuyển lượt/mở Trả đòn; quái ra nhờ Thu hồi/Hoán đổi không tính "Khi triệu hồi"; phép bị từ chối không lật quái ẩn; đã khai đòn khác thì bỏ đòn đang hỏi; Trái tim thiên sứ giải Nguyền rủa trước rồi hồi; mũ trống sang sân địch vẫn thuộc chủ cũ; +công một đòn của Obelisk hết sau đòn lan.
+Tốc độ: nén `fx/hien-te-vong.mp4` (7,2 MB)? bỏ `ui/box-open.webm` khỏi màn tải? bộ cài 270 MB có bỏ qua khi dùng mạng di động?
+Chữ: lỗi gõ "đòn đânh kế" (Vó ngựa huỷ diệt); màu "trục xuất", "khiên", "cháy"; đề xuất chữ Hướng dẫn bước 7-10, 20 (đã nêu trong báo cáo cuối).
