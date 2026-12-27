@@ -14,26 +14,25 @@ description: Viết/sửa dòng mô tả tinh gọn MỨC 1 (src/lib/pick-briefs
 - Bảng có **dòng hướng dẫn riêng** (Song sát: "Gây X sát thương lên Y (x/y)", Pháo kích chọn đạn, Mũ ảo thuật…) thì hiện đúng thứ bảng đó cần, KHÔNG hiện dòng tóm tắt.
 - Trước khi viết hoặc gắn dòng cho một lá, tự hỏi: **bảng này để làm gì, người chơi đang chọn gì?** Chưa rõ thì hỏi chủ game, không đoán.
 
-## Cách học (chủ game 06/12)
-- Chủ game TỰ viết tay mỗi lô 5 lá cho tới khi Claude học được. Trong lúc đó Claude KHÔNG tự viết dòng cho lá khác, chỉ ghi lô vào `an-le.md`, rút quy tắc, và hỏi lại chỗ chưa chắc.
-- Khi chủ game nói "đã học được" mới đề xuất bản viết sẵn để chủ game duyệt (ghi "chờ duyệt" trong code).
-- **Mức 1 đang ẨN trong game** (`PICK_BRIEFS_ON = false` trong `pick-briefs.ts`): dòng chủ game viết tay CHỈ ghi vào `an-le.md` để học, KHÔNG chép vào `pick-briefs.ts`. Chỉ bật và chép khi chủ game nói đã học xong.
+## Ai viết (chủ game 06/12, đổi 19/12)
+- Giai đoạn chủ game viết tay từng lô để dạy đã xong; mức 1 đang BẬT trong game (`PICK_BRIEFS_ON = true`). Lá mới thì Claude tự viết dòng mức 1 vào `pick-briefs.ts`, tự duyệt, in đậm nguyên văn trong câu trả lời (`chu-mo-ta`, mục 1).
+- Chủ game gửi hoặc sửa dòng nào thì chép nguyên dòng đó vào `pick-briefs.ts` và `an-le.md`.
 - Không tự rút quy tắc từ chỗ chủ game không viết; quy tắc chỉ ghi khi chủ game nói ra hoặc lặp qua nhiều lô và được xác nhận.
 
 ## Sau mỗi lần chủ game sửa (chủ game 06/12)
 Tự báo ngắn mình học được gì từ lần sửa đó, rồi DỪNG. KHÔNG tự đề xuất 5 lá kế; chỉ làm khi chủ game bảo.
 
-## Quy trình mỗi lô
+## Khi chủ game đưa cả lô
 1. Chép lô (mã lá, tên lá, dòng chủ game viết) vào `an-le.md`.
 2. Hỏi chủ game về chỗ chưa rõ (bảng nào, màu nào); không tự đoán.
 3. Gom quy tắc lặp lại từ 2 lô trở lên vào mục "Quy tắc đã chắc" dưới đây.
-4. Báo ngắn đã ghi. Không đụng code game.
+4. Chép dòng chủ game viết vào `pick-briefs.ts`, báo ngắn đã ghi.
 
 ## Quy tắc đã chắc
 Chủ game xác nhận 06/12 (qua lô 1–4):
 - Viết CÂU ĐẦY ĐỦ, có chữ nối ("và", "cho", "của", "trong"), đọc hiểu được; chỉ tóm cực kỳ tinh gọn phần nội dung. Đừng cụt kiểu bỏ chữ.
 - Không ghi chữ tốc độ và mana ("Siêu tốc 1 mana"), chỉ ghi chuyện xảy ra khi chọn lá.
-- Màu theo `an-le.md` (đầu file): hành động vàng, phe địch đỏ, đồng minh/đối tượng xanh lá, trạng thái xấu xám sáng, chỉ số theo màu mức 3; số đứng trước ăn cùng màu cụm; tô cả cụm.
+- Màu theo `an-le.md` (đầu file): hành động vàng, phe địch đỏ, đồng minh/đối tượng xanh lá, trạng thái xấu tím nhạt (`mute`), chỉ số theo màu mức 3; số đứng trước ăn cùng màu cụm; tô cả cụm.
 - Bỏ chữ giới hạn/giải thích phụ: "bất kỳ", "vĩnh viễn", "mà không bị phản đòn", "trên sân/trên tay", "lên tay", "trước", và SỐ LƯỢT/thời hạn. Chỉ giữ việc xảy ra, không giữ điều kiện hay cách xảy ra.
 - Một hành động cốt lõi là đủ ("chặn đòn tấn công" đã bao đòn lẫn skill, không liệt kê thêm).
 - Bỏ cả điều kiện "nếu…" và phần giải thích kết quả ("biến mọi sát thương thành…", "nếu công vượt sát thương"). Bỏ phần "rút 1 lá" thêm vào; "rút" là hành động chính của lá thì giữ.

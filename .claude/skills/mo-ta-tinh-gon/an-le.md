@@ -1,6 +1,6 @@
 # Án lệ mô tả tinh gọn mức 1
 
-Chỉ ghi ở đây để học; KHÔNG chép vào code (mức 1 đang ẩn). Bản dưới là bản cuối chủ game duyệt 06/12 (lô 1–2 ban đầu chủ game viết cụt, sau đó viết lại theo kiểu câu đầy đủ).
+Mức 1 đã bật trong game (`src/lib/pick-briefs.ts`); file này giữ án lệ để học cách viết. Màu lệch thì theo bảng ở skill `chu-mo-ta`. Bản dưới là bản cuối chủ game duyệt 06/12 (lô 1–2 ban đầu chủ game viết cụt, sau đó viết lại theo kiểu câu đầy đủ).
 
 Màu (nhãn `{màu|cụm}`): hành động `act` vàng; phe địch `foe` đỏ; đối tượng/đồng minh `ally` xanh lá; trạng thái xấu `mute` xám sáng; chỉ số theo mức 3 (`sheet-atk` công cam, `sheet-def` thủ vàng, `sheet-mdef` thủ phép tím, `sheet-guard` phòng ngự vàng-tím, `sheet-hp` máu xanh lá, `sheet-turn` lượt cam). Số đứng trước cụm tô CÙNG màu cụm ("1 quái thú địch", "1 phòng ngự"). KHÔNG ghi số lượt/thời hạn (chủ game 06/12, đã bỏ ở lô 1, 3, 5).
 

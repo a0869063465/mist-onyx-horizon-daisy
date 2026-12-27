@@ -21,7 +21,7 @@ description: Làm một khung hướng dẫn/giới thiệu mới (bảng `AskBo
 - Hành động = vàng ("dùng", "giữ", "bỏ hết", "rút ra", "khi …").
 - "Bỏ về xấp bài" là DI CHUYỂN, không phải mất bài: KHÔNG tô đỏ, KHÔNG tô trọn cụm.
 - Đối tượng là bài/lá của bạn = xanh lá, tô riêng ("bài trên tay", "lá bài trên tay", "đúng số đó" chỉ đối tượng nên xanh lá).
-- Nơi chốn = cát nâu ("về xấp bài"); số lượt/số lần = cam ("Mỗi cuối lượt", "tối đa 3 lần").
+- Nơi chốn = cát nâu ("về xấp bài"); số lượt/số lần = xanh lam ("Mỗi cuối lượt", "tối đa 3 lần"; đổi từ cam 22/12).
 - Đừng tô trọn một cụm khi trong cụm có nhiều vai: tách động từ, đối tượng, nơi chốn.
 
 ## Cách làm việc kèm
@@ -34,7 +34,7 @@ description: Làm một khung hướng dẫn/giới thiệu mới (bảng `AskBo
 - **Bố cục**: thành phần `TaggedBody` (tagged-text.tsx) trong khung có class `msheet-desc`. Mỗi câu MỘT dòng, đầu dòng là dấu thoi vàng `#ffd43b` (hình vuông 0.45rem xoay 45°, đặt ở `left .2rem`, cách chữ `1.25rem`), các dòng cách nhau `0.5rem`, cỡ chữ `1.02em`, giãn dòng `1.42`, chữ mặc định trắng `#e8edf9`. Không viết `<p>` chữ trần hay tô bằng `askInk` ở khung này.
 - **Dòng Lưu ý** (nếu có): trường `notes` của dữ liệu, hiện ở ô riêng bên dưới có viền gạch đứt, tiêu đề "LƯU Ý" nhỏ, chấm tròn xám đầu dòng.
 - **Chữ đậm**: mọi cụm có màu đều đậm (`b[class*="ink-t-"]` 700); chữ thường không đậm.
-- **Màu**: đúng bảng `.ink-t-*` trong styles.css (mon cam `#ff8a00`, spell hồng `#ff4f93`, skill xanh da trời `#3ec6ff`, mana `#9ef4ff`, atk/foe đỏ `#ff4d4d`, phys `#ffe14a`, ward `#c084fc`, tru `#d6d6d6`, turn cam `#ff7a1a`, def `#ffbe0b`, mdef `#c084fc`, hp `#3ddc6a`, evo `#ff7ad9`, blood `#ff3b3b`, act vàng `#ffd43b`, ally xanh lá `#22b04f`, place cát `#d9a86c`, hide xám, star1..4). Màu chỉ ăn trong vùng `.msheet-desc`/`.hp-desc`/`.act-note`/`.op-sub`/`.msheet-brief`: khung mới phải có class `msheet-desc` (hoặc thêm vào danh sách `:is(...)`).
+- **Màu**: đúng bảng `.ink-t-*` trong styles.css (mã màu từng nhãn: bảng ở skill `chu-mo-ta`, mục 4). Màu chỉ ăn trong vùng `.msheet-desc`/`.hp-desc`/`.act-note`/`.op-sub`/`.msheet-brief`: khung mới phải có class `msheet-desc` (hoặc thêm vào danh sách `:is(...)`).
 - **Tên skill**: nhãn `spellu` = hồng + gạch chân (`text-decoration: underline`, offset `0.15em`), nằm ĐẦU dòng của skill, sau đó dấu hai chấm và chữ trắng.
-- **Quy tắc tô vai trò** (đối tượng/hành động/nơi chốn/số lượt…) lấy từ skill `chu-mo-ta`, mục "Tô màu theo VAI TRÒ"; phần chủ game đã sửa ở trên của skill này ưu tiên khi lệch.
+- **Quy tắc tô vai trò** (đối tượng/hành động/nơi chốn/số lượt…) lấy từ skill `chu-mo-ta`, mục 4 "Bảy luật khi tô"; phần chủ game đã sửa ở trên của skill này ưu tiên khi lệch.
 - Dữ liệu mức 3 chỉ có MỘT nguồn (`card-tags.ts`): sửa ở đó thì màn giới thiệu, bảng thông tin lá, bảng xem nhanh cùng đổi. Không chép chữ sang chỗ khác.

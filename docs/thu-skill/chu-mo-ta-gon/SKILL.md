@@ -1,6 +1,6 @@
 ---
 name: chu-mo-ta-gon
-description: BẢN THỬ, chưa dùng. Bản rút gọn của skill chu-mo-ta, chỉ đọc khi chủ game bảo so hoặc thử.
+description: BẢN THỬ CŨ, KHÔNG DÙNG. Đã gộp vào .claude/skills/chu-mo-ta/SKILL.md ngày 27/12; giữ lại để tra.
 ---
 
 # Chữ mô tả (bản rút gọn, thử nghiệm 26/12)

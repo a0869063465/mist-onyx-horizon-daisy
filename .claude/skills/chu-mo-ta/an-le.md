@@ -1,5 +1,7 @@
 # Án lệ tô màu chữ lá (chủ game 03/12)
 
+Án lệ có trước bảng màu đồng bộ 22/12: vụ nào lệch bảng màu trong `SKILL.md` (vd "hiến tế" đỏ, sát thương xanh lam) thì `SKILL.md` thắng.
+
 Cách dùng: gặp cụm mới thì KHÔNG tra bảng; tìm vài vụ gần nhất dưới đây, suy theo vai trò (hành động / điều kiện / đối tượng / con số; của ai; hướng được-mất), rồi nêu rõ: màu đề xuất, mức tin %, vụ nào làm căn cứ, và phương án thứ hai nếu có. Chủ game là thẩm phán: vụ mới của họ không xoá vụ cũ, vụ trái nhau thì nêu cả hai. Mức tin ≥85% tô luôn và ghi một dòng; 60–85% tô và đánh dấu "chưa chắc"; <60% dừng hỏi. Khi chủ game đảo quyết định của mình, ghi lại mình đoán sai ở mức tin nào để chỉnh ngưỡng. Mức tin của Claude hay quá tự tin, đừng coi là chắc.
 
 | # | Cụm (ngữ cảnh) | Màu | Lý do |
