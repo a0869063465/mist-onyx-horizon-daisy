@@ -4813,11 +4813,14 @@ function quietBooks<T>(run: () => T): T {
   const books = dealtBooks;
   const tally = hopTally.size ? [...hopTally] : null;
   const soak = hopSoak.size ? [...hopSoak] : null;
+  const watched = blowWatch;
   dealtBooks = [];
+  blowWatch = null;
   try {
     return run();
   } finally {
     dealtBooks = books;
+    blowWatch = watched;
     if (tally) for (const [uid, n] of tally) hopTally.set(uid, n);
     if (soak) for (const [uid, n] of soak) hopSoak.set(uid, n);
   }
@@ -5132,10 +5135,7 @@ function spellLanded(target: FieldMon, amount: number, allies?: Array<FieldMon |
   if (!target.dusk) return first;
   const total = source ? outgoing(source, amount + charmDamage) : amount + charmDamage;
   if (total <= 0) return first;
-  const watched = blowWatch;
-  blowWatch = null;
   const after = quietBooks(() => damageSpellCore(target, amount, allies, source));
-  blowWatch = watched;
   if (after.hp <= 0) return first;
   return first + spellLandedCore({ ...after, dusk: undefined }, duskBurst(total) - charmDamage, allies);
 }
@@ -8683,29 +8683,32 @@ function drawSword(mon: FieldMon, foe: FieldMon | null): { mon: FieldMon; atk: n
 /** Báo trước hàng chờ (Gc6, `queueForecast`): các lần Rút kiếm/Kiếm sĩ trong lúc chạy thử, vì công đó chỉ có trong đòn. */
 let swordWatch: Array<{ uid: string; atk: number }> | null = null;
 let strikeWatch: Array<{ uid: string; atk: number }> | null = null;
-/** Từng loại sát thương giáng lên quái, TRƯỚC khi trừ phòng ngự (số ở ô công lúc đang ngắm, chủ game 27/12). Chỉ ghi, không đổi luật. */
+/**
+ * Từng loại sát thương giáng lên quái (`uid`) hoặc người chơi (`face:N`), TRƯỚC khi trừ phòng ngự (số ở ô công lúc đang ngắm, chủ
+ * game 27/12). Chỉ ghi, không đổi luật. Luật có nhiều bản chạy thử ngay trong lúc giải quyết đòn (Nhảy qua lại đo sát thương lên thỏ,
+ * khiên, né…): `watchBlows` tắt né và các lần đo đó, `quietBooks` tạm cất sổ, nên mỗi đòn chỉ ghi đúng một lần.
+ */
 export type Blow = { uid: string; phys: number; spell: number; tru: number };
 let blowWatch: Blow[] | null = null;
-let blowSeen = new WeakMap<object, Set<string>>();
-function tally(mon: FieldMon, phys: number, spell: number, tru: number) {
-  if (!blowWatch) return;
-  const key = `${phys}|${spell}|${tru}`;
-  const seen = blowSeen.get(mon) ?? new Set<string>();
-  if (seen.has(key)) return;
-  blowSeen.set(mon, seen.add(key));
-  const uid = mon.uid;
-  if (phys > 0 || spell > 0 || tru > 0) blowWatch.push({ uid, phys: Math.max(0, phys), spell: Math.max(0, spell), tru: Math.max(0, tru) });
+function tallyAs(uid: string, phys: number, spell: number, tru: number) {
+  if (blowWatch && (phys > 0 || spell > 0 || tru > 0)) blowWatch.push({ uid, phys: Math.max(0, phys), spell: Math.max(0, spell), tru: Math.max(0, tru) });
 }
+function tally(mon: FieldMon, phys: number, spell: number, tru: number) {
+  tallyAs(mon.uid, phys, spell, tru);
+}
+/** Chạy `run` (trên bản sao) và trả các cú sát thương trong đó, coi như đòn trúng (không ai né). */
 export function watchBlows(run: () => unknown): Blow[] {
   const outer = blowWatch;
+  const wasOff = dodgeOff;
   const blows: Blow[] = [];
   blowWatch = blows;
-  blowSeen = new WeakMap();
+  dodgeOff = true;
   try {
     run();
     return blows;
   } finally {
     blowWatch = outer;
+    dodgeOff = wasOff;
   }
 }
 export function watchSwords<T>(run: () => T): { value: T; swords: Array<{ uid: string; atk: number }>; strikes: Array<{ uid: string; atk: number }> } {
@@ -8977,6 +8980,7 @@ function strikePairCore(attacker: FieldMon, defender: FieldMon, alliesA?: Array<
     const guardSpell = !riderAtk && (guardStrikeKind(attacker, rosterA) === "spell" || magicStrike(attacker));
     const dragon = !riderAtk && !guardSpell && scaly(defender) && !defenderDodged;
     let hit;
+    const wrote = blowWatch?.length ?? 0;
     if (guardSpell) {
       const dark = darkRune(defender, defenderDodged ? 0 : outgoing(attacker, atk), attacker);
       const raw = dark.raw;
@@ -9046,6 +9050,8 @@ function strikePairCore(attacker: FieldMon, defender: FieldMon, alliesA?: Array<
     }
     if (attacker.cardId === "ke-san-moi-tu-than" && !numb(attacker) && attacker.preyKind && attacker.preyKind !== "phys" && !defenderDodged) {
       const amount = liveAtk(attacker);
+      // Đòn đổi loại thay hẳn phần vật lý ở trên: bỏ phần đã ghi, kẻo số ở ô công tính hai lần.
+      blowWatch?.splice(wrote);
       if (attacker.preyKind === "spell") {
         const spellBody = damageSpell(defender, amount, alliesB, attacker);
         // Sát thương gây ra tính đủ, không kẹp theo máu còn lại (chủ game 07/12).
@@ -11269,6 +11275,7 @@ function mysticSecond(state: Duel, attackerUid: string, defenderUid: string | nu
   const them = state.players[foe];
   if (them.hp <= 0) return state;
   const extra = liveAtk(attacker) + 5;
+  tallyAs(`face:${foe}`, extra, 0, 0);
   const next = checkWinner(patch(state, foe, { ...them, hp: them.hp - extra }));
   return note(next, `Tấn công nhát 2 của ${cardOf(attacker).name} gây ${extra} sát thương lên người chơi.`, "hit");
 }
@@ -11478,6 +11485,7 @@ function lavaStrike(state: Duel, attackerUid: string, targetUid: string | null, 
   const struck = targetUid ? them.field.find((mon) => mon?.uid === targetUid) : null;
   const name = shadeHidden(attacker) ? "Quái thú ẩn mình" : cardOf(attacker).name;
   if (targetUid === null) {
+    tallyAs(`face:${foe}`, 0, n, 0);
     next = checkWinner(patch(next, foe, { ...them, hp: them.hp - n }));
     return note(next, `Cộng dồn dung nham của ${name}: +${n} công, ${n} sát thương phép lên ${sideName(foe)}.`, "hit");
   }
@@ -12101,6 +12109,7 @@ function resolveHellFace(state: Duel, attacker: FieldMon, blocker: FieldMon | nu
   const field = armed.players[side].field.map((mon) => (mon?.uid === caster.uid ? { ...mon, dim: true } : mon));
   let next = patch(armed, side, { ...armed.players[side], field });
   const them = next.players[foe];
+  tallyAs(`face:${foe}`, shot.phys, shot.spell, shot.tru);
   next = patch(next, foe, { ...them, hp: them.hp - dealt });
   next = checkWinner(note(next, actNotice(castName(attacker.cardId, 0), hellLine(shot, "người chơi")), "spell"));
   return {
@@ -12275,6 +12284,15 @@ function resolveFaceRaw(state: Duel, blockerUid: string | null, withSkill = fals
   const guardSpell = !attacker.horn && !attacker.gaze && !bolt && (guardStrikeKind(attacker, you.roster) === "spell" || magicStrike(attacker));
   const preyHit = attacker.cardId === PREY && !numb(attacker) && attacker.preyKind === "spell" ? "sát thương phép" : attacker.cardId === PREY && !numb(attacker) && attacker.preyKind === "tru" ? "sát thương chuẩn" : "";
   const hiddenFace = shadeHidden(attacker) && !beamed ? "sát thương chuẩn" : "";
+  // Số ở ô công lúc đang ngắm: chia loại đúng như thông báo dưới đây (chủ game 27/12).
+  if (beastFace) tallyAs(`face:${foe}`, beastFace.p, beastFace.s, beastFace.t);
+  else if (gazeTrue || godFace || hiddenFace || preyHit === "sát thương chuẩn") tallyAs(`face:${foe}`, 0, 0, dealt);
+  else if (beamed || guardSpell || preyHit) tallyAs(`face:${foe}`, 0, dealt, 0);
+  else {
+    const lance = riding(attacker) ? Math.min(dealt, skillFigure(RIDER, "dmg", 4)) : ridden;
+    const shell = attacker.cardId === PERFECT ? Math.min(dealt, outgoing(attacker, plate.s)) : 0;
+    tallyAs(`face:${foe}`, dealt - lance - shell, shell, lance);
+  }
   const faceWord = godFace ? "sát thương chuẩn" : guardSpell ? "sát thương phép" : preyHit || hiddenFace || "máu";
   const rideLine = beastFace ? ` ${aceFace ? aceLine(attacker, beastFace) : beastLine(attacker, beastFace)}.` : ridden > 0 ? ` Cưỡi rồng: ${dealt - ridden} sát thương vật lý, ${ridden} sát thương chuẩn${rideHealed > 0 ? `, hồi ${rideHealed} máu` : ""}.` : "";
   next = checkWinner(note(next, beamed ? `${cardOf(attacker).name} gây ${dealt} ${gazeTrue ? "sát thương chuẩn" : "sát thương phép"} lên người chơi.${reap.line}` : `${godFace ? `${GOD_PUNCH_NAME()}: ` : ""}${cardOf(attacker).name} gây ${dealt} ${faceWord} lên người chơi.${rideLine}${reap.line}`, beamed || guardSpell || preyHit === "sát thương phép" ? "spell" : "hit"));
@@ -16412,6 +16430,7 @@ function castSkillBody(state: Duel, uid: string, targetUid: string | null, skill
       const field = armed.players[side].field.map((unit) => (unit?.uid === uid ? { ...unit, dim: true } : unit));
       let next = patch(armed, side, { ...armed.players[side], field });
       const foePlayer = next.players[foe];
+      tallyAs(`face:${foe}`, shot.phys, shot.spell, shot.tru);
       next = patch(next, foe, { ...foePlayer, hp: foePlayer.hp - dealt });
       return checkWinner(note(next, actNotice(castName(mon.cardId, skillIndex), hellLine(shot, "người chơi")), "spell"));
     }
@@ -22788,6 +22807,7 @@ function kuribohFace(state: Duel, attacker: FieldMon): Duel | null {
   const foe = (1 - side) as Side;
   const dealt = outgoing(attacker, liveAtk(attacker));
   boomSeen.push({ uid: attacker.uid, to: `face:${foe}` });
+  tallyAs(`face:${foe}`, 0, 0, dealt);
   const you = state.players[side];
   const field = you.field.map((unit) => (unit?.uid === attacker.uid ? { ...unit, hp: 0 } : unit)) as Player["field"];
   let next = patch(state, side, settleCocoon(dropDead({ ...you, field })));

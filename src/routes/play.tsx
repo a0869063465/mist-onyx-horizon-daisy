@@ -120,7 +120,6 @@ import {
   createDuel,
   openingDraw,
   declareSkill,
-  watchBlows,
   draw,
   OPENING_CARDS,
   pileLeft,
@@ -454,7 +453,7 @@ import {
   stealPicks,
   PLATE_BEAST,
 } from "@/lib/duel";
-import { foreRun, queueFates, reachOf, settle, type Forecast as QueueFore, type ForecastStatus, type ForeRun, type QueueFates, type Reach } from "@/lib/preview";
+import { aimBlow, foreRun, queueFates, reachOf, type Forecast as QueueFore, type ForecastStatus, type ForeRun, type QueueFates, type Reach } from "@/lib/preview";
 import { advisedAt, advisedMark, advisedRow } from "@/lib/row-advice";
 import { findFusion, findKnightFusion, FUSIONS, hexBonus, isHexer, SET_FUSIONS, thirdKnight, type FuseMat } from "@/lib/fusion";
 import { COUNT_MARKS, fieldSpots, SHEET_SPOTS, loadAlertLook, loadField, markScale, matchBoard, type FieldKey } from "@/lib/layouts";
@@ -6636,31 +6635,18 @@ function PlayPage() {
     aiming &&
     [...fullMap.values()].some((item) => !litKeys.has(item.key) && (!item.sure || item.hidden || item.dies === true || item.gone !== null || item.hpAfter !== item.hpBefore || item.atkDelta !== 0 || item.defDelta !== 0 || item.mdefDelta !== 0 || item.statuses.length > 0 || item.cleared.length > 0));
   // Số sát thương đặt ở ô công của quái ra chiêu: chỉ lúc đang ngắm; khoá rồi (giai đoạn 2) thì ẩn (chủ game 27/12).
-  const blow = timed("số sát thương", (): { side: Side; slot: number; phys: number; spell: number; tru: number } | null => {
-    if (!duel || ghost) return null;
+  const blow = useMemo((): { side: Side; slot: number; phys: number; spell: number; tru: number } | null => {
+    if (!duel || ghost || !aiming) return null;
     try {
       const side = viewerSide(duel, boardActor(duel), net?.seat ?? null);
-      const shot = aiming ? aimShot(side) : null;
-      const pending = shot?.pending;
-      if (!shot || !pending) return null;
-      const from = pending.kind === "beam" ? pending.caster : pending.kind === "melee" || pending.kind === "face" ? pending.attacker : null;
-      const to = pending.kind === "beam" ? pending.target : pending.kind === "melee" ? pending.defender : null;
-      const slot = duel.players[side].field.findIndex((unit) => unit?.uid === from);
-      if (slot < 0) return null;
-      let parts = { phys: 0, spell: 0, tru: 0 };
-      if (to) {
-        for (const hit of watchBlows(() => settle(confirmStage(shot)))) if (hit.uid === to) parts = { phys: parts.phys + hit.phys, spell: parts.spell + hit.spell, tru: parts.tru + hit.tru };
-      } else {
-        // Người chơi không có phòng ngự: máu mất chính là sát thương.
-        const lost = duel.players[(1 - side) as Side].hp - settle(confirmStage(shot)).players[(1 - side) as Side].hp;
-        const mon = duel.players[side].field[slot];
-        if (lost > 0 && mon) parts = pending.kind === "beam" || magicStrike(mon) ? { ...parts, spell: lost } : { ...parts, phys: lost };
-      }
-      return parts.phys || parts.spell || parts.tru ? { side, slot, ...parts } : null;
+      const shot = aimShot(side);
+      const parts = shot ? timed("số sát thương", () => aimBlow(shot)) : null;
+      const slot = parts ? duel.players[side].field.findIndex((unit) => unit?.uid === parts.uid) : -1;
+      return parts && slot >= 0 ? { side, slot, ...parts } : null;
     } catch {
       return null;
     }
-  });
+  }, [duel, ghost, net?.seat, queue, aim, aimLit]);
   useEffect(() => {
     if (foreTurn === null) return;
     const timer = window.setTimeout(() => setForeTurn(foreTurn + 1 < foreRounds ? foreTurn + 1 : null), FORE_SHOW_MS);

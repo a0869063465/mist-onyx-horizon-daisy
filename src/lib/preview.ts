@@ -1,5 +1,5 @@
 import { timed } from "@/lib/frame-log";
-import { isSmasher, apart, castName, confirmStage, lurking, oneOk, passResponse, pickCounter, pileKey, pullReel, pullWheel, releaseFast, settleReel, settleWheel, visibleStats, watchSwords, withLuck, withSeed, type Duel, type FieldMon, type Residue, type Side } from "@/lib/duel";
+import { isSmasher, apart, magicStrike, castName, confirmStage, lurking, oneOk, passResponse, pickCounter, pileKey, pullReel, pullWheel, releaseFast, settleReel, settleWheel, visibleStats, watchBlows, watchSwords, withLuck, withSeed, type Duel, type FieldMon, type Residue, type Side } from "@/lib/duel";
 import { isStill, monsterCard, spellCard } from "@/lib/catalog";
 import { explore, freshTrail, type DiceSeeds, type DiceTrail, type Late } from "@/lib/dice";
 import { SEA_KINDS } from "@/lib/env-kinds";
@@ -34,6 +34,47 @@ export function queueRuns(state: Duel, kind: "act" | "answer", viewer: Side): Du
   if (kind === "act") return SEEDS.map((seed) => settle(confirmStage(state, seed)));
   const handed = state.step === "respond" && state.hold && state.hold.priority === viewer ? { ...state, hold: { ...state.hold, priority: (1 - viewer) as Side, passed: [false, false] as [boolean, boolean] } } : state;
   return [settle(handed)];
+}
+
+/**
+ * Sát thương của đòn / skill đang ngắm (`shot`: đã tuyên bố, chưa xác nhận) TRƯỚC khi trừ phòng ngự, chia theo loại, để hiện ở ô công của
+ * quái ra chiêu (chủ game 27/12). Chỉ tính chính đòn đó lên mục tiêu chính, coi như trúng; không tính Trả đòn hay hiệu ứng siêu tốc
+ * theo sau. Chạy tách khỏi sổ tạm của trận thật, mầm cố định nên cùng một thế cờ luôn ra cùng số. Null: không gây sát thương.
+ */
+export function aimBlow(shot: Duel): { uid: string; phys: number; spell: number; tru: number } | null {
+  const pending = shot.pending;
+  if (!pending || (pending.kind !== "beam" && pending.kind !== "melee" && pending.kind !== "face")) return null;
+  const uid = pending.kind === "beam" ? pending.caster : pending.attacker;
+  const side = sideOfUid(shot, uid);
+  if (side === null) return null;
+  const foe = (1 - side) as Side;
+  const to = (pending.kind === "beam" ? pending.target : pending.kind === "melee" ? pending.defender : null) ?? `face:${foe}`;
+  const run = () => {
+    let s = confirmStage(shot, SEEDS[0]);
+    const hits = watchBlows(() => {
+      for (let i = 0; i < 24 && s.winner === null && s.step === "respond" && s.hold && s.pending && !s.fast && !s.counterAsk; i += 1) {
+        const next = passResponse(s);
+        if (next === s || (next.pending === s.pending && next.hold?.priority === s.hold.priority)) return;
+        s = next;
+      }
+    });
+    return { end: s, hits: hits.filter((hit) => hit.uid === to) };
+  };
+  const { end, hits } = apart(null, () => withLuck((kind) => (kind === "dodge" ? false : undefined), () => oneOk(run)).value).value.value;
+  const sum = { uid, phys: 0, spell: 0, tru: 0 };
+  for (const hit of hits) {
+    sum.phys += hit.phys;
+    sum.spell += hit.spell;
+    sum.tru += hit.tru;
+  }
+  // Skill vào người chơi không ghi sổ (đều là sát thương phép): người chơi không có phòng ngự nên máu mất chính là sát thương.
+  if (!hits.length && to === `face:${foe}`) {
+    const mon = findMon(shot, uid);
+    const lost = Math.max(0, shot.players[foe].hp - end.players[foe].hp);
+    if (pending.kind === "beam" || (pending.kind === "face" && pending.skill) || magicStrike(mon)) sum.spell = lost;
+    else sum.phys = lost;
+  }
+  return sum.phys || sum.spell || sum.tru ? sum : null;
 }
 
 /** What a monster shows of itself, to tell whether an action touched it (a blow, a curse, poison, wetness…). */
