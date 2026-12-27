@@ -1552,6 +1552,7 @@ export const PENDING_NOTES: string[] = [
   "Đang giữ quyền đáp thì dùng được tiếp phép thứ 2 sau phép siêu tốc đang chờ.",
   "Khi đánh hoặc dùng skill một mục tiêu, bấm quái khác chỉ đổi mục tiêu và đổi theo phần xem trước. Bấm lại quái đang sáng là chọn nó, còn bấm OK là chọn và chuyển lượt luôn. Game không còn tự chọn sau 3 giây.",
   "Khi đang ngắm, ô công của quái ra chiêu hiện số sát thương sắp gây ra, chưa trừ phòng ngự. Đòn có lan sang con khác hoặc bị phản đòn thì bấm OK lần đầu để xem đủ kết quả, bấm lần nữa mới gửi.",
+  "Quái thú đã tấn công, dùng skill hoặc chặn đòn thì không dung hợp được cho đến hết lượt.",
 ];
 
 function remarkOf(notes: string[]) {
