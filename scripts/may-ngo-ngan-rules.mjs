@@ -9,6 +9,7 @@ const { createServer } = await import(pathToFileURL(require.resolve("vite")).hre
 const server = await createServer({ server: { middlewareMode: true, watch: null, hmr: false }, optimizeDeps: { noDiscovery: true }, appType: "custom", logLevel: "error" });
 const D = await server.ssrLoadModule("/src/lib/duel.ts");
 const B = await server.ssrLoadModule("/src/lib/brain.ts");
+const G = await server.ssrLoadModule("/src/lib/combo-guide.ts");
 
 const DECK = { monsters: ["khong-lo-mot-mat", "may-chem", "rong-con", "khong-lo-mot-mat", "may-chem"], spells: ["hap-thu-ma-phap", "vong-xoay-bao-ho"] };
 
@@ -67,6 +68,17 @@ test("May rủi: máy không đổi ý theo một lần gieo may, đánh quái n
   const acts = think(s);
   const kinds = [...new Set(acts.map((act) => JSON.stringify(act)))];
   assert.deepEqual(kinds, [JSON.stringify(["face", uid(s, 1, 0)])], kinds.join(" / "));
+});
+
+test("Kết liễu: có đòn thắng ngay thì đánh luôn, không đi thêm bước combo nam châm trước", () => {
+  // Bộ 2, hạt 660, bước 111: Ra và ba nam châm đứng trước đối thủ 4 máu sân trống mà máy bấm Từ trường, hiến quái rồi mới đánh.
+  let s = board({}, { 0: ["chien-binh-nam-cham-gramma"], 1: ["chien-binh-nam-cham-beta"] });
+  s = edit(edit(s, 0, { hp: 3 }), 1, { orb: 3, flask: 0, magnet: {}, spent: ["chien-binh-nam-cham-alpha"] });
+  assert.equal(G.comboGuide(s, 1).field, true, "đường combo đang mời bấm Từ trường");
+  for (const act of think(s, 4)) {
+    const done = B.quiet(B.runAct(s, act));
+    assert.equal(done.winner, 1, `máy đi ${JSON.stringify(act)} thay vì kết liễu`);
+  }
 });
 
 await server.close();

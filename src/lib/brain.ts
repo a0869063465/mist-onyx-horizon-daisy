@@ -1225,7 +1225,8 @@ function planTurn(state: Duel, deadline: number): Act {
     return {
       first: parent.first ?? move.act,
       now: settled,
-      score: score + bonus,
+      // Thắng là thắng: không cộng điểm combo/thói quen, để máy kết liễu ngay thay vì đi thêm một bước combo rồi mới đánh.
+      score: settled.winner === ME ? score : score + bonus,
       // Chưa biết may rủi ra sao thì chưa tính được nước sau.
       stop: luck || Boolean(move.leaf) || settled.turn !== ME || settled.winner !== null,
       bonus,
