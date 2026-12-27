@@ -215,6 +215,9 @@ function write(store: Store) {
 }
 
 const STALE_SKILLS: Array<[string, string]> = [
+  // Lỗi gõ "hỗn hơp" sửa thành "hỗn hợp" (chủ game 27/12).
+  ["mat-do-tan-pha", "sát thương hỗn hơp"],
+  ["rong-ac-ma", "sát thương hỗn hơp"],
   // Chữ "bới" sửa thành "bởi" (chủ game 22/12).
   ["chien-binh-ky-nhong", "__**Linh hoạt**__:\nThời điểm kích hoạt: khi bị nhắm vào bới sát thương"],
   // Chữ "bới" sửa thành "bởi" (chủ game 22/12).

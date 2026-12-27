@@ -56,8 +56,6 @@ NOTICE_RULES.push(
   // Chữ chuyển màu hồng tím sang xám trắng (chủ game 27/12).
   { text: "sát thương hỗn hợp", ink: "mix" },
   { text: "Sát thương hỗn hợp", ink: "mix" },
-  // Chữ lá Mắt đỏ tàn phá, Rồng ác ma đang ghi "hỗn hơp" (chưa sửa chữ, chỉ cho ăn đúng màu).
-  { text: "sát thương hỗn hơp", ink: "mix" },
   // Viết hoa chữ đầu dòng (dòng tóm tắt icon tự viết hoa chữ đầu mỗi dòng, chủ game 21/12: "Sát thương chuẩn" phải xám sáng).
   { text: "Sát thương chuẩn", ink: "tru" },
   { text: "Sát thương phép", ink: "mag" },
