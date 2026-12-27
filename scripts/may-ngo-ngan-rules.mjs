@@ -91,6 +91,20 @@ test("Thu hồi quái thú: máy không xáo thử theo từng quái rồi tin l
   assert.ok(acts.filter((act) => act[0] === "spell").length <= 3, `máy Thu hồi ${acts.filter((act) => act[0] === "spell").length}/40 lần`);
 });
 
+test("Nước bị luật từ chối không phải nước đi (skill của Rồng dơi quỷ khi chưa tới vòng tấn công)", () => {
+  // Bộ 3 đấu bộ 3, hạt 702, bước 9: luật từ chối nhưng ghi `grit: 0` lên Tê giác hiếu thắng; có điểm thói quen là máy chọn nước vô ích này.
+  let s = board({ 0: ["te-giac-hieu-thang", { dim: true }] }, { 0: ["rong-doi-quy"] }, { round: 0 });
+  s = edit(s, 1, { orb: 3, flask: 0, draws: 1 });
+  const act = ["declare", uid(s, 1, 0), uid(s, 0, 0), 0];
+  assert.match(B.runAct(s, act).live, /Chưa đến vòng/);
+  B.setHabitBook({ uni: { "skill:rong-doi-quy:0": { pick: 9, seen: 9 } }, bi: {}, lead: {} });
+  try {
+    for (const got of think(s, 4)) assert.notEqual(got?.[0], "declare", `máy chọn nước bị từ chối ${JSON.stringify(got)}`);
+  } finally {
+    B.setHabitBook(null);
+  }
+});
+
 await server.close();
 console.log(failed ? `${failed} bài hỏng` : "Tất cả đạt");
 process.exit(failed ? 1 : 0);

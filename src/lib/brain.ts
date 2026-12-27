@@ -377,13 +377,21 @@ const now = () => (typeof performance !== "undefined" ? performance.now() : Date
 /** Giống hệt về nội dung (dừng sớm ở chỗ cùng tham chiếu, nên rẻ): luật trận đôi khi dựng lại sân y nguyên khi từ chối một nước. */
 function same(a: unknown, b: unknown): boolean {
   if (a === b) return true;
+  if (a === undefined) return blank(b);
+  if (b === undefined) return blank(a);
   if (typeof a !== "object" || typeof b !== "object" || !a || !b) return false;
   if (Array.isArray(a) !== Array.isArray(b)) return false;
   const left = a as Record<string, unknown>;
   const right = b as Record<string, unknown>;
-  const keys = Object.keys(left);
-  if (keys.length !== Object.keys(right).length) return false;
-  return keys.every((key) => same(left[key], right[key]));
+  for (const key in left) if (!same(left[key], right[key])) return false;
+  for (const key in right) if (!(key in left) && !same(undefined, right[key])) return false;
+  return true;
+}
+
+/** Chưa ghi (undefined) với ghi số 0 là một: luật từ chối nước mà vẫn ghi `grit: 0`, `raised: {0…}` lên Tê giác đứng cạnh. */
+function blank(value: unknown): boolean {
+  if (value === undefined || value === 0 || value === false) return true;
+  return typeof value === "object" && value !== null && !Array.isArray(value) && Object.values(value).every(blank);
 }
 
 function moved(prev: Duel, next: Duel): boolean {
