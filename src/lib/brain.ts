@@ -47,7 +47,6 @@ import {
   declareSkill,
   draw,
   endTurn,
-  actedThisRound,
   fuse,
   fuseSet,
   setFusionsFor,
@@ -1087,8 +1086,6 @@ export function mainMoves(state: Duel): Move[] {
       }
     }
     for (const mon of own) {
-      // Quái đã hành động không dung hợp được (chủ game 27/12).
-      if (actedThisRound(state, mon.uid)) continue;
       const slot = me.field.findIndex((unit) => unit?.uid === mon.uid) as 0 | 1 | 2;
       tryMove(list, state, ["fuse", index, mon.uid, slot]);
     }
