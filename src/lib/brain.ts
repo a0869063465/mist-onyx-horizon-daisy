@@ -443,6 +443,7 @@ function life(hp: number): number {
 
 const GOD_BONUS = 25;
 const DIG_CARD = "ke-dao-mo";
+const RECALL_CARD = "thu-hoi-quai-thu";
 /** Liên hoàn hắc thuật (1 mana, 3 đợt 3 sát thương phép mỗi lượt, gần như hạ 1 quái mỗi lượt) đáng hơn chỉ số 2/0/0/5 trên lá Nhà ảo thuật hỗn mang (ước lượng). */
 const CHAOS_BONUS = 12;
 
@@ -637,6 +638,11 @@ function luckOdds(state: Duel, roll: LuckRoll): number {
  * máy tưởng đòn chắc trúng, chọn trong nhiều nước là chọn đúng nước vừa gieo may (đánh vào quái né 65%, quay vòng 1/2).
  */
 function weigh(state: Duel, move: Move): { now: Duel; score: number; luck: boolean } {
+  if (move.act[0] === "spell" && state.players[ME].hand[move.act[1]] === RECALL_CARD) {
+    // Thu hồi quái thú xáo cả sân lẫn tay: lấy điểm trung bình vài lần rút, và dừng ở đó (không biết trước lá sẽ rút).
+    const draws = [quiet(move.s), ...[1, 2, 3].map(() => quiet(runAct(state, move.act)))];
+    return { now: draws[0]!, score: draws.reduce((sum, end) => sum + judge(end), 0) / draws.length, luck: true };
+  }
   const { value, rolls } = withLuck(null, () => quiet(move.s));
   const seen = move.luck?.length ? move.luck : rolls;
   if (!seen.length) return { now: value, score: judge(value), luck: false };
@@ -877,6 +883,9 @@ function spellMoves(state: Duel, list: Move[]) {
     const pairs: Array<[string | null, string | null]> =
       id === SPIRIT_CARD
         ? spiritAllies(state, ME).flatMap((ally) => spiritFoes(state, ME).map((foe): [string | null, string | null] => [foe, ally]))
+        : id === RECALL_CARD
+          ? // Không có mục tiêu: thử một lần. Thử theo từng quái là xáo lại chừng ấy lần rồi chọn lần rút đẹp nhất.
+            [[null, null]]
         : id === HEX_ATK_CARD
           ? hexAtkMages(state, ME).flatMap((mage) => hexAtkFoes(state, ME).map((foe): [string | null, string | null] => [foe, mage]))
           : id === HOOF_CARD

@@ -81,6 +81,16 @@ test("Kết liễu: có đòn thắng ngay thì đánh luôn, không đi thêm b
   }
 });
 
+test("Thu hồi quái thú: máy không xáo thử theo từng quái rồi tin lần rút đẹp nhất", () => {
+  // Bộ 3, hạt 620, bước 49: triệu hồi được chấm hơn 17 điểm mà máy vẫn Thu hồi vì một trong các lần xáo thử ra lá đẹp.
+  // Ở đây bộ bài có 1 Khổng lồ 1 mắt trên 9 Kuriboh: đổi Sangan lấy lần rút đó thường là lỗ.
+  let s = board({ 0: ["khong-lo-mot-mat"] }, { 0: ["sangan", { dim: true }] });
+  const piles = [...Array(9).fill("cuc-bong-ma-quai"), "khong-lo-mot-mat"].map((id) => ({ id, hp: id === "khong-lo-mot-mat" ? 3 : 1, maxHp: id === "khong-lo-mot-mat" ? 3 : 1 }));
+  s = edit(s, 1, { hand: ["thu-hoi-quai-thu"], tolls: [false], spellDeck: [], spellTax: [], orb: 0, flask: 0, stars: 3, monsterDeck: piles, order: piles.map(() => "monster"), draws: 1 });
+  const acts = think(s, 40);
+  assert.ok(acts.filter((act) => act[0] === "spell").length <= 3, `máy Thu hồi ${acts.filter((act) => act[0] === "spell").length}/40 lần`);
+});
+
 await server.close();
 console.log(failed ? `${failed} bài hỏng` : "Tất cả đạt");
 process.exit(failed ? 1 : 0);
