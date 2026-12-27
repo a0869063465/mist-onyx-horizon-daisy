@@ -394,6 +394,9 @@ function blank(value: unknown): boolean {
   return typeof value === "object" && value !== null && !Array.isArray(value) && Object.values(value).every(blank);
 }
 
+/** Thế trận bỏ phần ghi chép (nhật ký, lời báo, số đếm hiệu ứng). */
+const bare = (state: Duel) => ({ ...state, events: 0, log: 0, live: 0, stepNo: 0, fx: 0, seq: 0, tone: 0 });
+
 function moved(prev: Duel, next: Duel): boolean {
   if (next === prev) return false;
   return (
@@ -652,6 +655,9 @@ function luckOdds(state: Duel, roll: LuckRoll): number {
   return pct ? Number(pct) / 100 : 0.65;
 }
 
+/** Lúc thử nước, mọi lần gieo coi như trượt; nước nào có gieo thì `weigh` chạy thêm kết cục trúng. */
+const MISS = () => false;
+
 /**
  * Chạy một nước cho tới lúc trận yên rồi chấm. Nước có may rủi thì chấm cả hai kết cục theo tỉ lệ thật: gieo thử một lần mà gặp may thì
  * máy tưởng đòn chắc trúng, chọn trong nhiều nước là chọn đúng nước vừa gieo may (đánh vào quái né 65%, quay vòng 1/2).
@@ -662,12 +668,12 @@ function weigh(state: Duel, move: Move): { now: Duel; score: number; luck: boole
     const draws = [quiet(move.s), ...[1, 2, 3].map(() => quiet(runAct(state, move.act)))];
     return { now: draws[0]!, score: draws.reduce((sum, end) => sum + judge(end), 0) / draws.length, luck: true };
   }
-  const { value, rolls } = withLuck(null, () => unlured(move.s, () => quiet(move.s)));
-  const seen = move.luck?.length ? move.luck : rolls;
-  if (!seen.length) return { now: value, score: judge(value), luck: false };
-  const odds = luckOdds(state, seen[0]!);
-  const [good, bad] = [true, false].map((hit) => judge(withLuck(() => hit, () => unlured(state, () => quiet(runAct(state, move.act)))).value)) as [number, number];
-  return { now: value, score: odds * good + (1 - odds) * bad, luck: true };
+  const { value, rolls } = withLuck(MISS, () => unlured(move.s, () => quiet(move.s)));
+  const roll = move.luck?.[0] ?? rolls[0];
+  if (!roll) return { now: value, score: judge(value), luck: false };
+  const odds = luckOdds(state, roll);
+  const hit = withLuck(() => true, () => unlured(state, () => quiet(runAct(state, move.act)))).value;
+  return { now: value, score: odds * judge(hit) + (1 - odds) * judge(value), luck: true };
 }
 
 /* ── Combo của chủ game (18/12): bước đúng đường combo được cộng điểm, máy đi trọn chuỗi thay vì từng nước rời ── */
@@ -725,7 +731,7 @@ function guidedMagnet(state: Duel): Duel | null {
 type Move = { act: Act; s: Duel; leaf?: boolean; /** Các lần gieo (né, vòng quay) ngay trong nước đi. */ luck?: LuckRoll[] };
 
 function tryMove(list: Move[], state: Duel, act: Act, leaf = false) {
-  const { value: next, rolls } = withLuck(null, () => unlured(state, () => runAct(state, act)));
+  const { value: next, rolls } = withLuck(MISS, () => unlured(state, () => runAct(state, act)));
   // A swap still waiting for its second monster is a refused pick, not a move.
   if ((act[0] === "swap" || act[0] === "dispatch") && next.swap) return;
   if (moved(state, next) && next.winner !== FOE) list.push({ act, s: next, leaf, luck: rolls });
@@ -922,8 +928,12 @@ function spellMoves(state: Duel, list: Move[]) {
                 : // Hoán đổi only swaps the machine's own monster, so a monster of the other side is never its target.
                 // Gương ký ức: mục tiêu là id lá quái trong mộ; máy chấm điểm như mọi nước, không có lợi thì giữ lá trên tay.
                 (id === MEMORY_CARD ? memoryPicks(state, ME) : id === "hoan-doi" ? targets.filter((uid) => uid === null || live(state.players[ME].field).some((mon) => mon.uid === uid)) : targets).map((target): [string | null, string | null] => [target, null]);
+    // Lá không cần mục tiêu mà thử theo từng quái thì ra y một thế trận: chỉ giữ nước đầu, đỡ chấm lại (máy nghĩ nhanh hơn).
+    let plain: Duel | null = null;
     for (const [target, source] of pairs) {
-      const { value: next, rolls } = withLuck(null, () => unlured(state, () => castSpell(state, index, target, false, source)));
+      const { value: next, rolls } = withLuck(MISS, () => unlured(state, () => castSpell(state, index, target, false, source)));
+      if (plain && same(bare(next), bare(plain))) continue;
+      if (target === null) plain = next;
       if (next.swap) finishSwap(next, list, state, index, target);
       else if (moved(state, next) && next.winner !== FOE && spellUsed(state, next, id)) list.push({ act: source ? ["spell", index, target, source] : ["spell", index, target], s: next, luck: rolls });
     }
