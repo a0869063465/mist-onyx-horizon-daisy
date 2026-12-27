@@ -39,4 +39,11 @@ function worker(fetcher) {
   await sw.context.sync();
   assert.equal(modes["/a.png"], "no-cache");
 }
+// Mạng chậm hơn hạn chờ và chưa lưu trang nào: vẫn trả trang từ mạng, không báo lỗi.
+{
+  const sw = worker(() => new Promise((resolve) => setTimeout(() => resolve(new Response("trang")), 4300)));
+  const res = await sw.context.page({ url: "https://game.test/play" });
+  assert.equal(res.type === "error", false);
+  assert.equal(await res.text(), "trang");
+}
 console.log("sw-rules: đạt");

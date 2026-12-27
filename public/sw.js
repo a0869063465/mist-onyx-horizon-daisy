@@ -100,12 +100,14 @@ self.addEventListener("message", (event) => {
 async function page(request) {
   const path = new URL(request.url).pathname;
   const pages = await caches.open(PAGES);
+  const net = fetch(request);
   try {
-    const res = await Promise.race([fetch(request), new Promise((_, fail) => setTimeout(() => fail(new Error("slow")), PAGE_WAIT_MS))]);
+    const res = await Promise.race([net, new Promise((_, fail) => setTimeout(() => fail(new Error("slow")), PAGE_WAIT_MS))]);
     if (res.ok) pages.put(path, res.clone());
     return res;
   } catch {
-    return (await pages.match(path)) ?? (await pages.match("/")) ?? Response.error();
+    // Mạng chậm mà chưa lưu trang nào: chờ tiếp mạng, không báo lỗi trang.
+    return (await pages.match(path)) ?? (await pages.match("/")) ?? net.catch(() => Response.error());
   }
 }
 
