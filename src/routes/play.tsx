@@ -39,7 +39,7 @@ import { fusionDeck, handFusionsFor, playTook, type HandFusion, vowBar, HORN_SKI
 
 /** Mana trong mộ cần cộng dồn để có đủ n sao (mốc 1, 3, 5, 7). */
 const starPrice = (n: number) => STAR_COST.slice(0, n).reduce((a, b) => a + b, 0);
-import { alertGlow, blockGlow, chaosGlow, chaosSummonGlow, drawGlow, fieldFuseWays, fieldGlow, fuseGlow, fuseWays, legal, pactGlow, primeGlow, readyGlow, spellGlow, spellUse, standGlow, summonGlow, unitLive, vowFeedGlow } from "@/lib/glow";
+import { alertGlow, blockGlow, blockWays, chaosGlow, chaosSummonGlow, drawGlow, fieldFuseWays, fieldGlow, fuseGlow, fuseWays, legal, pactGlow, primeGlow, readyGlow, spellGlow, spellUse, standGlow, summonGlow, unitLive, vowFeedGlow } from "@/lib/glow";
 import { AimMark } from "@/components/game/aim-mark";
 import { RowArrow, type SummonRow } from "@/components/game/row-arrow";
 import { AimPad, type PadBox, type PadDir } from "@/components/game/aim-pad";
@@ -370,7 +370,6 @@ import {
   virusTargets,
   slowWaiting,
   magicStrike,
-  sureWaiting,
   spreadHits,
   answerSide,
   canTestReset,
@@ -453,7 +452,6 @@ import {
   STEAL_CARD,
   stealReady,
   stealPicks,
-  PLATE_BEAST,
 } from "@/lib/duel";
 import { aimBlow, foreRun, queueFates, reachOf, type Forecast as QueueFore, type ForecastStatus, type ForeRun, type QueueFates, type Reach } from "@/lib/preview";
 import { advisedAt, advisedMark, advisedRow } from "@/lib/row-advice";
@@ -6645,7 +6643,7 @@ function PlayPage() {
   const [okFlare, setOkFlare] = useState(false);
   // Chọn flow để chặn (đa mục tiêu) tự đóng khi hết lượt đáp, hoặc đã chặn xong.
   useEffect(() => {
-    if (laneBlock && (!duel || duel.step !== "respond" || duel.hold?.priority !== laneBlock.side || duel.hold?.blocker || branchLanes.current.length < 2)) setLaneBlock(null);
+    if (laneBlock && (!duel || duel.step !== "respond" || duel.hold?.priority !== laneBlock.side || duel.hold?.blocker || blockLanes(laneBlock.uid).length < 2)) setLaneBlock(null);
   }, [duel, laneBlock]);
 
   /** Đòn / skill đang ngắm, như đã tuyên bố và chờ gửi (chưa bấm OK). */
@@ -6849,19 +6847,6 @@ function PlayPage() {
     const aimed = pending?.kind === "melee" ? pending.defender : pending?.kind === "beam" || pending?.kind === "gnaw-skill" ? pending.target : null;
     return Boolean(aimed && you.field.some((unit) => unit?.uid === aimed && unit.row === "back" && !unit.noCover));
   })();
-  // V5 (chủ game 18/12): kỹ năng chậm, phép chắc trúng và gió dịu đi không chặn được (luật `assignBlockCore`): ô chớp vàng phải theo đúng điều kiện đó.
-  const blockOpen = !slowWaiting(duel) && !sureWaiting(duel) && !duel.hold?.breeze;
-  // Skill nhắm người chơi (Cầu sấm, Ma đạn…: `beam` không mục tiêu quái) chặn được như đòn vào người (chủ game 30/11).
-  const faceShot = responding && duel.hold?.priority === viewer && faceShotAt(duel, viewer);
-  const canIntercept = responding && duel.hold?.priority === viewer && blockOpen && (duel.pending?.kind === "face" || coverBack || faceShot);
-  // Phi thú (Tê giáp phi thú, chủ game 04/12): đòn nhắm 1 quái đồng minh (hàng nào cũng được) thì Tê giáp phi thú bay đỡ, đứng hàng sau cũng đỡ được.
-  const flyAim = (() => {
-    const pending = duel.pending;
-    if (!responding || duel.hold?.priority !== viewer || !blockOpen) return null;
-    const aimed = pending?.kind === "melee" ? pending.defender : pending?.kind === "beam" || pending?.kind === "gnaw-skill" ? pending.target : null;
-    return aimed && you.field.some((unit) => unit?.uid === aimed) ? aimed : null;
-  })();
-  const flyFit = (mon: FieldMon | null | undefined) => Boolean(flyAim && mon && mon.cardId === PLATE_BEAST && !disarmed(mon) && mon.uid !== flyAim);
   const standHand = Boolean(mine && you.reserve.some((_, index) => standGlow(duel, viewer, index)));
   const board = matchBoard(foe.env, you.env);
   /** Chọn mục tiêu theo video chủ game (30/10): the spell waits as an icon in the middle with its short line. */
@@ -6967,6 +6952,9 @@ function PlayPage() {
   }
   // Mở cổng đang chọn dở: bàn đổi hay hết điều kiện thì tự thôi.
   const gate = gateAsk && mine && !queue && gateAsk.seq === duel.seq && fuseGateReady(duel, viewer) ? gateAsk : null;
+  /** Bấm vào quái mình lúc này thì trang có nhận không (V5 28/12): đang chiếu nhịp hiệu ứng, đang xem trước, đang chọn mục tiêu hay
+   *  đang mở bảng khác thì `onUnit` bỏ qua cú bấm. Mọi glow trên quái mình phải qua cửa này: sáng là bấm được ngay. */
+  const unitTap = mine && !gate && !swapAsk && !blockLockPick && !directPick && !duel.counterAsk && !duel.fast && (!aim || aim.kind === "menu");
   const gateList = gate ? fuseGatePicks(duel, viewer) : [];
   /** `key` ("r:<chỉ số tay>" / "f:<uid>") chọn được ở bước chọn nguyên liệu. */
   const gateFit = (key: string) => Boolean(gate?.yes && !gate.pick && gateList.some((row) => row.pick === key));
@@ -8574,10 +8562,16 @@ function PlayPage() {
     return Boolean(mine && duel && blockGlow(duel, viewer, mon.uid));
   }
 
+  /** Các flow đang vẽ mà quái này chặn được (skill trúng nhiều mục tiêu). */
+  function blockLanes(uid: string) {
+    const ways = duel ? blockWays(duel, viewer, uid) : [];
+    return branchLanes.current.filter((lane) => ways.includes(lane.hit));
+  }
+
   /** Bấm quái rồi chọn Chặn (chủ game 1/12): một flow thì chặn ngay (quái nhảy lên, rồi bấm OK); nhiều flow thì chọn flow bằng mũi tên. */
   function startBlock(uid: string) {
     setAim(null);
-    if (branchLanes.current.length >= 2) {
+    if (blockLanes(uid).length >= 2) {
       setLaneBlock({ uid, at: 0, side: viewer });
       return;
     }
@@ -8593,6 +8587,12 @@ function PlayPage() {
     }
     if (blessArm && mon.cardId === "yeu-tinh-chuc-phuc") {
       holdNotice("Kéo quái khác lên để chặn.");
+      return;
+    }
+    // Luật chỉ cho chặn từng nhánh: đứng chắn đúng nhánh chặn được.
+    const ways = blockWays(duel, viewer, uid);
+    if (!ways.includes(null)) {
+      apply(assignCover(duel, uid, ways[0]!));
       return;
     }
     const gnaw = mon.cardId === "chien-si-gam-nham" && you.orb >= skillManaCost(mon.cardId);
@@ -9051,6 +9051,8 @@ function PlayPage() {
         }
       }
     }
+    const dropped = payload.kind === "unit" ? you.field.find((unit) => unit?.uid === payload.uid) : null;
+    const canBlock = Boolean(dropped && blockFit(dropped));
     const frontHit = Boolean(
       responding &&
         duel.hold?.priority === viewer &&
@@ -9061,13 +9063,13 @@ function PlayPage() {
     // Skill nhắm người chơi (Cầu sấm, Ma đạn…) chặn được như đòn vào người (chủ game 30/11): thả quái lên flow cũng là chặn.
     const faceBeam = Boolean(responding && duel.hold?.priority === viewer && faceShotAt(duel, viewer));
     if (reactEl && payload.kind === "unit" && duel.hold?.priority === viewer) {
-      if (flyFit(you.field.find((unit) => unit?.uid === payload.uid))) offerBlock(payload.uid);
+      if (canBlock) offerBlock(payload.uid);
       else if (pending?.kind === "face" || coverBack || faceBeam) offerBlock(payload.uid);
       else if (frontHit) holdNotice("Hàng trước tự chịu, không ai chặn hộ.");
       return;
     }
     if (frontHit && payload.kind === "unit") {
-      if (flyFit(you.field.find((unit) => unit?.uid === payload.uid))) {
+      if (canBlock) {
         offerBlock(payload.uid);
         return;
       }
@@ -12385,11 +12387,11 @@ function PlayPage() {
             <button
               key={`chaos-${side}`}
               type="button"
-              className={`wall-card is-chaos${flare[`chaos-${side}`] ? " is-flare" : ""}${envPause(duel.players[side], "chaos") ? " is-paused" : ""}${zone.cue && side === viewer ? " is-cue" : ""}${side === otherSide && despellLit("env:chaos") ? " is-shell" : ""}`}
+              className={`wall-card is-chaos${flare[`chaos-${side}`] ? " is-flare" : ""}${envPause(duel.players[side], "chaos") ? " is-paused" : ""}${zone.cue && mine && side === viewer ? " is-cue" : ""}${side === otherSide && despellLit("env:chaos") ? " is-shell" : ""}`}
               style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.w}%`, height: `${zone.h}%` }}
               onClick={() => {
                 if (side === otherSide && despellTap("env:chaos")) return;
-                if (zone.cue && side === viewer) setChaosEarlyAsk({ step: "offer" });
+                if (zone.cue && mine && side === viewer) setChaosEarlyAsk({ step: "offer" });
                 else holdNotice(tr("Nghi thức hiến tế bóng tối đang diễn ra"));
               }}
               aria-label={`${tr("Vùng hỗn mang")}: ${zone.left}`}
@@ -12406,9 +12408,9 @@ function PlayPage() {
             <button
               key={`gaia-chaos-${side}`}
               type="button"
-              className={`wall-card is-chaos is-gaia${zone.cue && side === viewer ? " is-cue" : ""}`}
+              className={`wall-card is-chaos is-gaia${zone.cue && mine && side === viewer ? " is-cue" : ""}`}
               style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.w}%`, height: `${zone.h}%` }}
-              onClick={() => (zone.cue && side === viewer ? setVowFeedAsk(true) : holdNotice(tr("Hắc ám kỵ sĩ Gaia đang băng qua hỗn mang")))}
+              onClick={() => (zone.cue && mine && side === viewer ? setVowFeedAsk(true) : holdNotice(tr("Hắc ám kỵ sĩ Gaia đang băng qua hỗn mang")))}
               aria-label={`${tr("Vùng hỗn mang")}: ${zone.left}`}
             >
               <img src="/ui/fuse-swirl.webp" alt="" draggable={false} />
@@ -13567,7 +13569,7 @@ function PlayPage() {
             Boolean(swapAsk) || gatePicking;
           const youBlocked =
             !!mon && !frozen && mon.uid !== plan?.caster && !(plan ? plan.keys.has(`${viewer}-${index}`) : youHot) && (plan ? plan.you : youSpell);
-          const grabbable = !gate && !!mon && !!card && mon.cardId !== "chan-ken" && mon.stun <= 0 && !(mon.path ?? 0) && (coverDrag || (!tired(mon) && (canPlay || (canIntercept && mon.row !== "back") || flyFit(mon))));
+          const grabbable = !gate && !!mon && !!card && mon.cardId !== "chan-ken" && mon.stun <= 0 && !(mon.path ?? 0) && (coverDrag || blockFit(mon) || (!tired(mon) && canPlay));
           return (
             <BoardSlot
               key={`y${index}`}
@@ -13601,13 +13603,13 @@ function PlayPage() {
               motion={motion}
               veil={false}
               allies={you.field}
-              prime={!!mon && primeGlow(duel, viewer, mon.uid)}
+              prime={!!mon && unitTap && primeGlow(duel, viewer, mon.uid)}
               lockFlash={!!mon && lockFlash === mon.uid}
-              alert={!!mon && alertGlow(duel, viewer, mon.uid)}
+              alert={!!mon && !frozen && unitTap && alertGlow(duel, viewer, mon.uid)}
               lurk={!!mon && lurking(mon)}
               unveil={mon ? unveil[mon.uid] : undefined}
-              ready={!!mon && !frozen && canPlay && !gate && !drag && !aim && !pickGuide && !swapAsk && !blockLockPick && !directPick && !duel.pending && readyGlow(duel, viewer, mon.uid) && hasButton(mon.uid)}
-              block={!!mon && !frozen && !gate && blockGlow(duel, viewer, mon.uid)}
+              ready={!!mon && !frozen && canPlay && unitTap && !drag && !aim && !pickGuide && !duel.pending && readyGlow(duel, viewer, mon.uid) && hasButton(mon.uid)}
+              block={!!mon && !frozen && unitTap && blockGlow(duel, viewer, mon.uid)}
               alertColor={mon ? reactTone(mon.cardId) : undefined}
               onSlot={onSlot}
               onUnit={tapUnit}
@@ -14575,7 +14577,7 @@ function PlayPage() {
           : null}
         {laneBlock
           ? (() => {
-              const lanes = branchLanes.current;
+              const lanes = blockLanes(laneBlock.uid);
               if (lanes.length < 2) return null;
               const at = ((laneBlock.at % lanes.length) + lanes.length) % lanes.length;
               const lane = lanes[at];
