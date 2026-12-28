@@ -23,15 +23,19 @@ function boardOf(duel: Duel) {
     field: player.field.map((mon) => (mon ? { id: mon.cardId, atk: mon.atk, def: mon.def, mdef: mon.mdef, hp: mon.hp } : null)),
   }));
 }
+/** Một ghi chú kèm thế cờ lúc này (không cất vào danh sách của trận). */
+export function incidentNote(duel: Duel, text: string, where = "su-co", kind: MatchNoteKind = "bug"): MatchNote {
+  // Ghi chú lỗi (chủ game 24/12): kèm nguyên trạng thái trận và nhật ký hiệu ứng, để `scripts/nap-van.mjs` nạp lại đúng thế cờ.
+  const { events: _events, log: _log, ...rest } = duel;
+  const full = kind === "bug" ? { state: structuredClone(rest), journal: journalTail(60) } : {};
+  return { ...full, kind, at: new Date().toISOString(), where, text, turn: duel.turn, step: duel.step, clock: duel.clock ?? null, events: duel.events?.length ?? 0, board: boardOf(duel) };
+}
 export function addMatchNote(duel: Duel, where: string, text: string, kind: MatchNoteKind = "bug") {
   if (notesMid !== (duel.mid ?? "")) {
     notes = [];
     notesMid = duel.mid ?? "";
   }
-  // Ghi chú lỗi (chủ game 24/12): kèm nguyên trạng thái trận và nhật ký hiệu ứng, để `scripts/nap-van.mjs` nạp lại đúng thế cờ.
-  const { events: _events, log: _log, ...rest } = duel;
-  const full = kind === "bug" ? { state: structuredClone(rest), journal: journalTail(60) } : {};
-  notes.push({ ...full, kind, at: new Date().toISOString(), where, text, turn: duel.turn, step: duel.step, clock: duel.clock ?? null, events: duel.events?.length ?? 0, board: boardOf(duel) });
+  notes.push(incidentNote(duel, text, where, kind));
 }
 export function matchNoteCount(duel: Duel): number {
   return notesMid === (duel.mid ?? "") ? notes.length : 0;

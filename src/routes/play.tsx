@@ -83,6 +83,7 @@ import { EquipShow, EQUIP_MS } from "@/components/game/equip-show";
 import { HandPeek, type PeekInfo } from "@/components/game/hand-peek";
 import { brainStep, runAct } from "@/lib/brain";
 import { setReportUi } from "@/lib/match-report";
+import { setIncidentDuel } from "@/lib/incident-log";
 import { think } from "@/lib/brain-client";
 import { ownFace, roomFace } from "@/lib/match-faces";
 import {
@@ -3938,6 +3939,11 @@ function PlayPage() {
         now.style.zIndex = "";
       };
     }
+  }, [duel]);
+
+  useEffect(() => {
+    setIncidentDuel(duel);
+    return () => setIncidentDuel(null);
   }, [duel]);
 
   useEffect(() => {

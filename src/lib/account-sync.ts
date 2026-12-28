@@ -6,7 +6,7 @@ import { KEY_OK } from "./sync-merge";
 import { announce } from "./synced";
 
 /** Của riêng máy này (nhật ký gỡ lỗi, trạng thái tạm): không đưa lên. */
-const LOCAL = new Set(["clash-sync-log", "clash-framelog", "clash-watch", "clash-net", "clash-go", "clash-requeue", "clash-test-duel"]);
+const LOCAL = new Set(["clash-sync-log", "clash-framelog", "clash-watch", "clash-net", "clash-go", "clash-requeue", "clash-test-duel", "clash-su-co", "clash-su-co-tran"]);
 
 function loadMeta(user: string): Meta {
   try {

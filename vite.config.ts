@@ -223,6 +223,8 @@ function authPopupPlugin(): Plugin {
 // The dev server starts once `src/router.tsx` and `src/routes/` exist — see
 // AGENTS.md § "First scaffold".
 export default defineConfig(({ command, isPreview }) => ({
+  // Mã bản đang chạy, ghi vào tệp báo sự cố (chủ game 28/12).
+  define: { __BUILD_ID__: JSON.stringify(process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 12) ?? "dev") },
   server: {
     host: "0.0.0.0",
     port: 8080,

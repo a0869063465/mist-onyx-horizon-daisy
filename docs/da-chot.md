@@ -79,3 +79,4 @@ Nguyên văn mục "Đang dở" của `TIEP-TUC.md` ngày 28/12, chuyển sang �
 - Thư B.0.1 (`mails.ts`) đã thay 5 lá phép cũ bằng Thay đổi trái tim, Gương của các linh hồn, Đánh cắp linh hồn, Xiềng xích phá hoại, Phá giải phép thuật, bỏ Kẻ đào mộ; chữ Claude viết CHỜ duyệt (tsc 0).
 - DẠY MÁY 28/12: đã nạp 17 ván (`data/day-may/`, `base-book.ts`); 7 ván cũ mất chi tiết bàn cờ; CHƯA áp main. Chờ chủ game đánh thêm Duel Kingdom, Long thần, Fusion rồi gửi gói mới.
 - LONG THẦN HOÀN 28/12, CHỦ GAME CHỐT, ĐỪNG HỎI LẠI: lá 2 sao; Biến hoá chỉ chạy khi chủ đủ 3 sao (`DRAGON_FORM_STARS`). Transform giữ luật 01/12 (chọn cả 6 dạng dù 2 sao). CHƯA áp main.
+- BÁO SỰ CỐ 28/12 (chủ game ok): mục trong Cài đặt + menu trận + màn sập, tệp `su-co-*.json` (`src/lib/incident-log.ts`), bỏ nút "Chép số liệu" tạm. CHƯA áp main.

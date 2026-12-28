@@ -15,10 +15,13 @@ import { CopySize } from "@/components/game/copy-text";
 import { publishLayout } from "@/lib/layouts";
 import { GameLoad } from "@/components/game/load-screen";
 import { gameJobs } from "@/lib/preload";
-import { PerfProbe } from "@/components/perf-probe";
+import { startIncidentLog } from "@/lib/incident-log";
 import appCss from "../styles.css?url";
 
 const APP_NAME = "Clash of the Beasts";
+
+// Ghi sự cố từ lúc tải trang (chủ game 28/12).
+startIncidentLog();
 
 export const Route = createRootRoute({
   head: () => ({
@@ -64,7 +67,6 @@ export const Route = createRootRoute({
           <AccountSyncTick />
         </AuthProvider>
         <GameLoad jobs={gameJobs} />
-        <PerfProbe />
         <Scripts />
       </body>
     </html>

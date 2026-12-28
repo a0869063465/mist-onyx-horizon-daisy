@@ -4,6 +4,7 @@
  * thanh, đầu hàng, về menu. Phong cách theo menu chính (xanh đen, viền vàng mảnh, góc vát).
  */
 import { pickDescOn, setPickDescOn } from "@/lib/pick-prefs";
+import { IncidentReport } from "@/components/incident-report";
 import { clearFrameLog, copyFrameLog, frameLogOn, setFrameLog } from "@/lib/frame-log";
 import { copyMatchReport } from "@/lib/match-report";
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -622,6 +623,10 @@ export function MatchMenu({
               </section>
               ) : null}
               <FrameLogCard />
+              <section className="mm-card">
+                <h3>{tr("Báo sự cố")}</h3>
+                <IncidentReport className="mm-opt" />
+              </section>
               <section className="mm-card">
                 <h3>{tr("Lịch sử trận")}</h3>
                 <div className="mm-pair">

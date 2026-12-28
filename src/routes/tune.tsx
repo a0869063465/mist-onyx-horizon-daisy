@@ -1,3 +1,4 @@
+import { IncidentReport } from "@/components/incident-report";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CodeEntry } from "@/components/code-entry";
 import { LEFT_TABS, RIGHT_TABS, SideTab, type IconDrag } from "@/components/home-tab";
@@ -233,6 +234,8 @@ function Menu({ onPick }: { onPick: (screen: Screen) => void }) {
       <button type="button" className="tuner-save" onClick={() => onPick("sound")}>
         {tr("Âm thanh")}
       </button>
+      <p className="tuner-note">{tr("Báo sự cố")}</p>
+      <IncidentReport className="tuner-save alt" />
       {/* Nhập mã moved here from Thông tin (chủ game 31/10). */}
       <button type="button" className="tuner-save alt" onClick={() => onPick("code")}>
         {tr("Nhập mã")}

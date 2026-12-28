@@ -1554,6 +1554,7 @@ export const PENDING_NOTES: string[] = [
   "Khi đang ngắm, ô công của quái ra chiêu hiện số sát thương sắp gây ra, chưa trừ phòng ngự. Đòn có lan sang con khác hoặc bị phản đòn thì bấm OK lần đầu để xem đủ kết quả, bấm lần nữa mới gửi.",
   "Ở chế độ Vs Máy, máy đã học thêm từ 19 ván dạy máy, nên hay chọn các nước và chuỗi nước giống người dạy hơn.",
   "Long thần hoàn giảm từ 3 sao xuống 2 sao, và chỉ Biến hoá khi bạn đủ 3 sao.",
+  "Cài đặt có mục Báo sự cố: ghi ngắn chuyện gì xảy ra rồi bấm Tải tệp báo sự cố để gửi cho nhà phát triển.",
 ];
 
 function remarkOf(notes: string[]) {

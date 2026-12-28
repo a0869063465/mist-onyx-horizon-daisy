@@ -1,5 +1,8 @@
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { TriangleAlert } from "lucide-react";
+import { useEffect } from "react";
+import { IncidentReport } from "@/components/incident-report";
+import { recordError } from "@/lib/incident-log";
 
 const FALLBACK_MESSAGE = "An unexpected error occurred. Try reloading the page.";
 
@@ -10,6 +13,9 @@ function errorMessage(error: unknown): string {
 }
 
 export function AppErrorComponent({ error }: ErrorComponentProps) {
+  useEffect(() => {
+    recordError(error, "(màn hình sập)");
+  }, [error]);
   return (
     <main
       className={
@@ -24,6 +30,9 @@ export function AppErrorComponent({ error }: ErrorComponentProps) {
       <p className="max-w-md text-sm break-words text-zinc-500 dark:text-zinc-400">
         {errorMessage(error)}
       </p>
+      <div className="w-full max-w-md">
+        <IncidentReport className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white" />
+      </div>
     </main>
   );
 }
