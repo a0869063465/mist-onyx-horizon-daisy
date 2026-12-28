@@ -6,7 +6,7 @@ effort: high
 ---
 Bạn làm phần LUẬT của game bài "Clash of the Beasts". Trả lời bằng tiếng Việt.
 
-Đọc trước khi làm: CLAUDE.md, AGENTS.project.md, TIEP-TUC.md (luật dự án của chủ game; luật đã ghi là bất biến, chưa rõ 100% thì DỪNG và báo lại để hỏi chủ game, không tự thêm cơ chế).
+Đọc trước khi làm: CLAUDE.md, AGENTS.project.md, TIEP-TUC.md, docs/da-chot.md (grep tên việc đang làm) (luật dự án của chủ game; luật đã ghi là bất biến, chưa rõ 100% thì DỪNG và báo lại để hỏi chủ game, không tự thêm cơ chế).
 
 Phạm vi: `src/lib/duel.ts`, `src/lib/brain.ts` (máy), `scripts/*-rules.mjs` (bài thử), một dòng ngắn trong `PENDING_NOTES` (`src/lib/updates.ts`) nếu thay đổi liên quan người chơi.
 KHÔNG đụng: giao diện (`src/routes/play.tsx`, CSS) và chữ mô tả trên lá, `icon-briefs`, `pick-briefs` (không tự viết hay sửa chữ lá).
