@@ -14,7 +14,7 @@ Cách ghi: mỗi việc 1 dòng ngắn (dưới 150 ký tự) ở "Đang dở"; 
 - Thử bộ bài: chỉ đúng 4 bộ `scripts/decks/chu-game-*.json`, bộ khác khi được yêu cầu.
 
 ## Đang làm
-- CẢI THIỆN QUY TRÌNH 28/12: công cụ chụp cảnh XONG (`docs/chup-canh.md`); đang sửa cách đánh của máy (Opus, giới hạn 1 giờ).
+- CẢI THIỆN QUY TRÌNH 28/12: chụp cảnh, sửa máy, báo sự cố XONG (chưa áp main); còn lỗi Kuriboh, khoá hiệu ứng/glow chờ ok.
 
 ## Đang dở: còn việc hoặc chờ chủ game
 - Báo sự cố [M]: xong, chờ áp main; nhận tệp `su-co-*.json` thì so bản êm với bản lỗi (`builds`).

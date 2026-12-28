@@ -1,7 +1,8 @@
 import { isHexer } from "./fusion.ts";
-import { HOOF_CARD, isToken, monsterCard, spellCard, starsOf } from "./catalog.ts";
+import { HOOF_CARD, isToken, monsterCard, spellCard, starsOf, TOME, TOME_WORN } from "./catalog.ts";
 import {
   aiAnswerAsk,
+  apart,
   aiStep,
   setRescueTaste,
   setMachineLook,
@@ -147,6 +148,14 @@ import {
   envPause,
   harmShift,
   magnetShown,
+  harmSkill,
+  SLIME,
+  isGodId,
+  REVIVE_CARD,
+  reviveChoices,
+  reviveCode,
+  reviveReady,
+  tomePicks,
 } from "./duel.ts";
 import { fieldBindsFor } from "./field-chips.ts";
 import { comboGuide, type ComboGuide } from "./combo-guide.ts";
@@ -439,6 +448,8 @@ function life(hp: number): number {
 }
 
 const GOD_BONUS = 25;
+/** Bí kíp ma thuật đang chờ trên quái: ngang giá 1 lá trên tay, nên chỉ `tomeStep` mới khiến máy dùng lá. */
+const TOME_WORTH = 2;
 const DIG_CARD = "ke-dao-mo";
 /** Liên hoàn hắc thuật (1 mana, 3 đợt 3 sát thương phép mỗi lượt, gần như hạ 1 quái mỗi lượt) đáng hơn chỉ số 2/0/0/5 trên lá Nhà ảo thuật hỗn mang (ước lượng). */
 const CHAOS_BONUS = 12;
@@ -472,6 +483,12 @@ function monValue(mon: FieldMon, allies: Array<FieldMon | null>): number {
   if ((mon.chain ?? 0) > 0) v -= 1 + s.atk * 0.3;
   // Quái gốc bị Đánh cắp linh hồn: bị trói chân (không đánh, không chặn) tới khi linh hồn trở về.
   if (mon.reft) v -= 1 + s.atk * 0.3;
+  // Gươm ánh sáng cấm tấn công (vẫn chặn được): máy phải thấy lợi thì mới chịu dùng lá, và thấy hại khi chính mình bị cấm.
+  if ((mon.gag ?? 0) > 0 && !noStrike(mon.cardId)) v -= 1 + Math.max(0, s.atk) * 0.1 * Math.min(5, mon.gag ?? 0);
+  // Bí kíp ma thuật đang chờ skill kế tiếp: chỉ đáng giá khi quái đó còn ra skill được, nên máy giữ lá tới đúng lúc.
+  if (mon.tome && !mon.dim && mon.stun === 0) v += TOME_WORTH;
+  // Hồi sinh quái thú: quái chỉ ở lại vài lượt nên đáng giá theo số lượt còn lại.
+  if (mon.revive) v *= Math.min(0.85, 0.25 + 0.2 * mon.revive);
   if (mon.copy) v *= 0.8;
   // Ảo thần (Ra, Obelisk, Osiris): miễn phép sát thương, trục xuất, vô hiệu và tự dọn bất lợi, nên đáng hơn chỉ số trên lá
   // (đủ để máy chịu hiến 4 quái yếu triệu hồi thần).
@@ -484,7 +501,7 @@ function monValue(mon: FieldMon, allies: Array<FieldMon | null>): number {
 
 /** The damage the side can bring on the other player next turn, after the other side's untapped blockers. */
 function threat(state: Duel, side: Side): number {
-  const hitters = live(state.players[side].field).filter((mon) => mon.stun === 0 && (mon.chain ?? 0) === 0 && !mon.reft && !noStrike(mon.cardId));
+  const hitters = live(state.players[side].field).filter((mon) => mon.stun === 0 && (mon.chain ?? 0) === 0 && !(mon.gag ?? 0) && !mon.reft && !noStrike(mon.cardId));
   const atk = hitters.map((mon) => Math.max(0, visibleStats(mon, state.players[side].field).atk)).sort((a, b) => b - a);
   const walls = live(state.players[(1 - side) as Side].field).filter((mon) => !mon.noBlock && mon.stun === 0 && !mon.reft).length;
   return atk.slice(walls).reduce((sum, n) => sum + n, 0);
@@ -551,10 +568,27 @@ function askOf(state: Duel): Side | null {
   return null;
 }
 
-/** Đối thủ (bên 0) chặn đòn đánh thẳng mặt bằng quái tốt nhất đang thấy trên sân, hoặc không chặn. */
-function foeReply(state: Duel, budget: number): Duel {
+/**
+ * Đòn đang chờ có thể bị quái hàng trước của bên `side` lao ra chặn (luật 6 ô 28/10): đòn đánh hay skill nhắm người chơi, hoặc nhắm quái
+ * hàng sau. Chỉ lọc nhanh cho đỡ thử thừa; được chặn hay không vẫn do `assignBlock` quyết định.
+ */
+function blockable(state: Duel, side: Side): boolean {
   const pending = state.pending;
-  if (pending?.kind === "face" && state.hold && !state.hold.blocker) {
+  if (!pending || !state.hold || state.hold.blocker || state.turn === side) return false;
+  if (pending.kind === "face") return true;
+  const aim = pending.kind === "melee" ? pending.defender : pending.kind === "beam" || pending.kind === "gnaw-skill" ? pending.target : undefined;
+  if (aim === undefined) return false;
+  // Skill trúng nhiều mục tiêu thì chặn từng nhánh (`assignCover`), không chặn cả đòn.
+  if ((spreadHits(state)?.length ?? 0) >= 2) return false;
+  if (aim === null) return true;
+  const mon = state.players[side].field.find((unit) => unit?.uid === aim);
+  // Slime hồi sinh (Thế mạng) chặn thay được cả cho quái hàng trước.
+  return Boolean(mon && (mon.row === "back" || state.players[side].field.some((unit) => unit?.cardId === SLIME)));
+}
+
+/** Đối thủ (bên 0) chặn đòn bằng quái tốt nhất đang thấy trên sân, hoặc không chặn. */
+function foeReply(state: Duel, budget: number): Duel {
+  if (blockable(state, FOE)) {
     const blockers = live(state.players[FOE].field).filter((mon) => !mon.dim && mon.stun === 0 && !mon.noBlock && !(mon.path ?? 0));
     let best = passResponse(state);
     let worst = judge(quiet(best, budget - 1));
@@ -659,6 +693,26 @@ function comboStep(state: Duel, act: Act): number {
     default:
       return 0;
   }
+}
+
+/**
+ * Bí kíp ma thuật 0 mana nhưng nhường lượt, nên nhìn từng nước thì máy luôn thấy ra skill trước là lợi hơn rồi bỏ quên lá. Quái được
+ * nhắm mà ra được ngay skill sát thương (đủ mana, đang được tấn công) có lợi thì điểm của lá = lợi của skill đó + phần cộng thêm.
+ */
+const TOME_STEP = 4;
+function tomeStep(state: Duel, act: Act): number {
+  if (act[0] !== "spell" || !act[2]) return 0;
+  const me = state.players[ME];
+  const id = me.hand[act[1]];
+  if ((id !== TOME && id !== TOME_WORN) || !canTargetFoe(state) || me.attackLock > 0) return 0;
+  const mon = live(me.field).find((unit) => unit.uid === act[2]);
+  if (!mon || mon.dim || mon.stun > 0 || mon.tome || (mon.chain ?? 0) > 0 || (mon.gag ?? 0) > 0) return 0;
+  const shots: Move[] = [];
+  skillMoves(state, mon, shots);
+  const before = judge(state);
+  const gains = shots.flatMap(({ act: shot, s }) => ((shot[0] === "declare" || shot[0] === "skill") && harmSkill(mon.cardId, shot[3]) ? [judge(quiet(s)) - before] : []));
+  const gain = Math.max(0, ...gains);
+  return gain > 0 ? gain + TOME_STEP : 0;
 }
 
 /** Lựa chọn Hút/Đẩy theo đường combo; null khi bảng không phải của máy hay không có đường. */
@@ -838,6 +892,21 @@ function cheapDrops(state: Duel, picks: string[]): string[] {
   return [...picks].sort((a, b) => worth(a) - worth(b)).slice(0, 2);
 }
 
+/** Số quái trong mộ máy thử cho mỗi lần Hồi sinh quái thú (mạnh nhất trước). */
+const REVIVE_TRY = 4;
+
+/** Mã chọn của Hồi sinh quái thú: quái mạnh nhất trong hai mộ. Bỏ lá có Ảo thần của Ra (phải chọn thêm vật tế). */
+function reviveMoves(state: Duel): string[] {
+  if (!reviveReady(state, ME)) return [];
+  const worth = (id: string) => {
+    const card = monsterCard(id);
+    return card ? starsOf(card) * 1.4 + card.atk * 1.3 + card.hp * 1.05 + card.def * 0.9 + card.mdef * 0.6 : 0;
+  };
+  const best = new Map<string, string>();
+  for (const pick of reviveChoices(state, state.step === "respond")) if (!isGodId(pick.cardId) && !best.has(pick.cardId)) best.set(pick.cardId, reviveCode({ ...pick, slot: null }));
+  return [...best].sort(([a], [b]) => worth(b) - worth(a)).slice(0, REVIVE_TRY).map(([, code]) => code);
+}
+
 function spellMoves(state: Duel, list: Move[]) {
   const me = state.players[ME];
   const targets = [null, ...live(state.players[ME].field).map((mon) => mon.uid), ...live(state.players[FOE].field).map((mon) => mon.uid)];
@@ -861,6 +930,10 @@ function spellMoves(state: Duel, list: Move[]) {
               ? cheapDrops(state, witherPicks(state, ME, index)).map((drop): [string | null, string | null] => [drop, null])
               : id === DESPELL_CARD
                 ? despellPicks(state, ME).map((pick): [string | null, string | null] => [pick, null])
+              : id === REVIVE_CARD
+                ? reviveMoves(state).map((code): [string | null, string | null] => [code, null])
+              : id === TOME || id === TOME_WORN
+                ? tomePicks(state, ME).map((uid): [string | null, string | null] => [uid, null])
               : id === UNFUSE_CARD
                 ? // Giải trừ hợp nhất: thử từng lựa chọn (tiêu diệt quái dung hợp / gỡ buff ngoài), điểm thế trận quyết định.
                   unfusePicks(state, ME).map((pick): [string | null, string | null] => [pick, null])
@@ -1147,7 +1220,7 @@ function answerMoves(state: Duel): Move[] {
   if (plume === "lash") tryMove(list, state, ["lash"]);
   const me = state.players[ME];
   const own = live(me.field);
-  if (state.pending?.kind === "face" && state.turn === FOE && state.hold && !state.hold.blocker) {
+  if (blockable(state, ME)) {
     for (const mon of own) {
       tryMove(list, state, ["block", mon.uid, false]);
       if (mon.cardId === "chien-si-gam-nham") tryMove(list, state, ["block", mon.uid, true]);
@@ -1183,18 +1256,68 @@ function answerMoves(state: Duel): Move[] {
   return list;
 }
 
+/* ── Nhìn trước đòn đáp của đối thủ ── */
+
+/** Số nước đầu tốt nhất được soi thêm đòn đáp, phần điểm lấy theo đòn đáp nặng nhất, và thời gian tối đa cho việc soi. */
+const REPLY_LINES = 6;
+const REPLY_WEIGHT = 0.6;
+const REPLY_MS = 220;
+
+/** Máy chặn đòn đánh thẳng mặt bằng quái tốt nhất, hoặc chịu đòn. */
+function ownBlock(state: Duel): number {
+  let best = judge(quiet(state, 0));
+  if (state.hold?.priority !== ME || !blockable(state, ME)) return best;
+  for (const mon of live(state.players[ME].field)) {
+    if (mon.dim || mon.stun > 0 || mon.noBlock || (mon.path ?? 0) > 0) continue;
+    const tried = assignBlock(state, mon.uid);
+    if (moved(state, tried)) best = Math.max(best, judge(quiet(tried, 0)));
+  }
+  return best;
+}
+
+/**
+ * Hai bên thay nhau đi từng nước, nên ngay sau nước của máy là một đòn của đối thủ. Điểm thế trận sau đòn nặng nhất mà quái đang ngửa
+ * trên sân đối thủ làm được (đánh thường, kỹ năng gây sát thương), không đọc tay bài hay xấp bài của họ.
+ */
+function afterReply(line: Duel, until: number): number {
+  const start = line.turn === ME && line.step === "main" ? quiet(endTurn(line), 0) : line;
+  const still = judge(start);
+  if (start.winner !== null || start.turn !== FOE || start.step !== "main") return still;
+  let worst = still;
+  const mine = live(start.players[ME].field);
+  const see = (next: Duel) => {
+    if (next !== start && moved(start, next)) worst = Math.min(worst, ownBlock(next));
+  };
+  for (const foe of live(start.players[FOE].field)) {
+    if (now() >= until) break;
+    if (foe.dim || foe.stun > 0 || (foe.chain ?? 0) > 0 || (foe.gag ?? 0) > 0 || foe.reft) continue;
+    const skills = [0, 1, 2, 3].filter((index) => harmSkill(foe.cardId, index));
+    for (const mon of mine) {
+      if (!noStrike(foe.cardId)) see(attackMonster(start, foe.uid, mon.uid));
+      for (const index of skills) see(declareSkill(start, foe.uid, mon.uid, index));
+    }
+    if (!noStrike(foe.cardId)) see(attackFace(start, foe.uid));
+    for (const index of skills) see(declareSkill(start, foe.uid, null, index));
+  }
+  return worst;
+}
+
 /* ── Tìm đường ── */
 
 /** Tìm theo chùm trong lượt của máy: giữ BEAM đường tốt nhất, đi tối đa DEPTH nước. Trả về nước đầu tốt nhất. */
 function planTurn(state: Duel, deadline: number): Act {
   const base = judge(quiet(state));
   const start = book ? lastOwnSig(state) : null;
-  let best: Line | null = null;
   let frontier: Line[] = [];
+  // Đường tốt nhất của từng nước đầu, để soi thêm đòn đáp của đối thủ ở cuối.
+  const firsts = new Map<Act, Line>();
+  const keep = (line: Line) => {
+    if (line.score > (firsts.get(line.first)?.score ?? -Infinity)) firsts.set(line.first, line);
+  };
   const grow = (parent: { first: Act | null; bonus: number; last: string | null }, at: Duel, move: Move): Line => {
     const settled = quiet(move.s);
     const sig = book ? actSig(at, move.act) : null;
-    const bonus = parent.bonus + habitBonus(book, sig, parent.last) + comboStep(at, move.act);
+    const bonus = parent.bonus + habitBonus(book, sig, parent.last) + comboStep(at, move.act) + tomeStep(at, move.act);
     return {
       first: parent.first ?? move.act,
       now: settled,
@@ -1206,7 +1329,7 @@ function planTurn(state: Duel, deadline: number): Act {
   };
   for (const move of mainMoves(state)) {
     const line = grow({ first: null, bonus: 0, last: start }, state, move);
-    if (!best || line.score > best.score) best = line;
+    keep(line);
     frontier.push(line);
   }
   for (let depth = 1; depth < DEPTH && now() < deadline; depth += 1) {
@@ -1217,14 +1340,33 @@ function planTurn(state: Duel, deadline: number): Act {
       if (now() >= deadline) break;
       for (const move of mainMoves(line.now)) {
         const child = grow(line, line.now, move);
-        if (child.score > (best?.score ?? -Infinity)) best = child;
+        keep(child);
         next.push(child);
       }
     }
     frontier = next;
   }
-  if (!best || best.score <= base + 0.05) return ["end"];
-  return best.first;
+  const top = [...firsts.values()].sort((a, b) => b.score - a.score);
+  if (!top.length) return ["end"];
+  // Thắng ngay thì đi luôn, khỏi soi.
+  if (top[0]!.now.winner === ME) return top[0]!.first;
+  const until = now() + REPLY_MS;
+  const weigh = (score: number, at: Duel) => {
+    const settled = judge(at);
+    return score + REPLY_WEIGHT * (afterReply(at, until) - settled);
+  };
+  let pick: Act = ["end"];
+  let most = weigh(base, quiet(state)) + 0.05;
+  for (const line of top.slice(0, REPLY_LINES)) {
+    // Hết giờ soi thì thôi: nước soi dở trông đẹp hơn thật.
+    if (line !== top[0] && now() >= until) break;
+    const score = weigh(line.score, line.now);
+    if (score > most) {
+      most = score;
+      pick = line.first;
+    }
+  }
+  return pick;
 }
 
 function planAnswer(state: Duel): Act {
@@ -1290,7 +1432,9 @@ export function brainChoose(state: Duel, budgetMs = BUDGET_MS): Act | null {
   // Thử nước thì hiệu ứng siêu tốc nổ ngay, để máy thấy kết quả; nước thật chạy ở `runAct` mới nằm chờ OK.
   const wasFast = setFastOff(true);
   try {
-    return chooseCore(state, budgetMs);
+    // Chạy trong `apart` như dự báo hàng chờ: không chụp bảng lựa chọn của người chơi cho mỗi nước thử (đo 28/12: việc chụp đó ăn
+    // 65-80% thời gian nghĩ), và các sổ tạm của trận thật không bị nước thử làm lẫn.
+    return apart(null, () => chooseCore(state, budgetMs)).value;
   } finally {
     setMachineLook(was);
     setFastOff(wasFast);
