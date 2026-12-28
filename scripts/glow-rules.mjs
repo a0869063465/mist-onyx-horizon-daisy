@@ -135,7 +135,7 @@ function scuff(mon) {
 
 /* ── Luật có nhận không ── */
 
-const QUIET = new Set(["log", "live", "events", "stepNo", "fx", "tone", "glimpse", "seq", "starPing", "mends", "skill", "trap", "rites"]);
+const QUIET = new Set(["log", "live", "events", "stepNo", "fx", "tone", "glimpse", "seq", "starPing", "mends", "skill", "trap", "rites", "acts"]);
 const blank = (a) => !a || (typeof a === "object" && !Array.isArray(a) && Object.values(a).every((one) => !one));
 function same(a, b) {
   if (a === b) return true;

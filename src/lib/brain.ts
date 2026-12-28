@@ -1211,7 +1211,7 @@ export function mainMoves(state: Duel): Move[] {
 }
 
 /** Mọi cách máy đáp lại khi đang giữ quyền phản ứng. */
-function answerMoves(state: Duel): Move[] {
+export function answerMoves(state: Duel): Move[] {
   const list: Move[] = [];
   tryMove(list, state, ["pass"]);
   tryMove(list, state, ["old"]);
