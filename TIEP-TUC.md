@@ -45,7 +45,7 @@ Cách ghi: mỗi việc 1 dòng ngắn (dưới 150 ký tự) ở "Đang dở"; 
 - Vào game chậm [M]: xin báo cáo mới sau khi thử.
 - Máy đứng ở ô 1-1 lượt máy: chưa tìm ra, chờ chép ván lúc đứng.
 - Gx/G4 nút mắt khép khi kéo quái (CHƯA làm, đang hỏi chủ game).
-- Lỗi lưu tạm: V5 còn gặp (28/12, đang sửa); L2, L8 chưa tái hiện; V2, V3 không gặp lại (đóng).
+- Lỗi lưu tạm: chỉ còn V5 (gặp lại 28/12, đang sửa); L2, L8, V2, V3 chủ game xác nhận đã xong (đóng).
 - Thư B.0.1 (3 thư): chữ chờ duyệt. Thư mới chỉ viết khi chủ game bảo.
 
 ## Đã làm, chờ chủ game thử mắt [M] (chi tiết trong `docs/da-chot.md`)
