@@ -264,7 +264,7 @@ await test("sổ thói quen học ván dạy máy đã rơi khỏi lịch sử, 
   reload();
   B.currentBook();
   await settle();
-  assert.deepEqual(B.currentBook(), B.learnBook(first));
+  assert.deepEqual(B.currentBook(), B.learnWithBase(first));
 });
 
 await test("chưa có bộ nền: sổ y như cũ (có dấu thì học ván có dấu, không thì học mọi ván)", async () => {
