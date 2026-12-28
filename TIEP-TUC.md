@@ -14,6 +14,7 @@ Cách ghi: mỗi việc 1 dòng ngắn (dưới 150 ký tự) ở "Đang dở"; 
 - Thử bộ bài: chỉ đúng 4 bộ `scripts/decks/chu-game-*.json`, bộ khác khi được yêu cầu.
 
 ## Đang làm
+- Lá Robot đỏ 28/12: chờ chủ game trả lời 5 câu + gửi hình; chưa làm luật.
 - CẢI THIỆN QUY TRÌNH 28/12: chụp cảnh, sửa máy, báo sự cố XONG (chưa áp main); còn lỗi Kuriboh, khoá hiệu ứng/glow chờ ok.
 
 ## Đang dở: còn việc hoặc chờ chủ game
