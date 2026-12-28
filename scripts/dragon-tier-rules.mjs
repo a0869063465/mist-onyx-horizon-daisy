@@ -64,6 +64,18 @@ test("Catalog: Long thần hoàn còn 2 máu", () => {
   assert.equal(C.monsterCard(DRAGON).hp, 2);
 });
 
+test("2 sao: ra sân không Biến hoá; 3 sao thì có (chủ game 28/12)", () => {
+  const enter = (stars) => {
+    const s = board({ stars });
+    const me = { ...s.players[0], reserve: [{ id: DRAGON, hp: 2, maxHp: 2 }], orb: 9 };
+    return D.summon({ ...s, players: [me, s.players[1]] }, 0, 0);
+  };
+  const low = enter(2);
+  assert.ok(low.players[0].field.some((m) => m?.cardId === DRAGON), "phải triệu hồi được");
+  assert.equal(low.dragonAsk?.length ?? 0, 0);
+  assert.equal(enter(3).dragonAsk?.length, 1);
+});
+
 test("3 sao: Biến hoá mời đủ 3 dạng", () => {
   const picks = D.dragonOffer(board({ stars: 3 }), 0);
   assert.equal(picks.length, 3);

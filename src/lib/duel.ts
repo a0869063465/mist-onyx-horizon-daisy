@@ -24533,6 +24533,8 @@ const DRAGON_FLEX = { hp: 1, atk: 1 };
 /** Mốc sao của Long thần hoàn (chủ game 18/12, theo sao người chơi): 5 sao thêm 1 lần hành động + Linh hoạt gấp ba; 6 sao giữ
  *  hiệu ứng dạng biến hình vĩnh viễn (tối đa 1 + số Robot mini đang lắp ghép, bỏ dạng cũ nhất) và hiến tế 1 quái 1 sao khi
  *  tấn công để +4 công và xuyên chặn cho đòn đó. */
+/** Biến hoá chỉ chạy khi chủ đủ 3 sao (chữ lá; chủ game 28/12: ở 2 sao chưa được biến hình). */
+const DRAGON_FORM_STARS = 3;
 const DRAGON_DEFT_STARS = 5;
 const DRAGON_KEEP_STARS = 6;
 const DRAGON_FLEX_DEFT = 3;
@@ -24621,6 +24623,7 @@ function settleDragon(before: Duel, after: Duel): Duel {
       const fresh = clock > (before.clock ?? 1) && attackRound(next) === side && mon.dragon?.last !== clock;
       if (mon.dragon && !fresh) return mon;
       changed = true;
+      if (tier < DRAGON_FORM_STARS) return { ...mon, dragon: { last: clock, up: mon.dragon?.up, tier } };
       asks.push({ side, uid: mon.uid, picks: dragonPicks(next, side) });
       lit.push(mon.uid);
       return { ...mon, dragon: { last: clock, up: mon.dragon?.up, tier } };
