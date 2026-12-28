@@ -221,6 +221,19 @@ test("Đòn thêm của Kiếm sĩ lửa thiêng: nổ thì có 1 việc, mục 
   assert.deepEqual(drain(gone, B.runAct(gone, move)).acts, []);
 });
 
+test("Kỹ năng bị luật từ chối (thiếu gem, mana, mục tiêu): không có việc, kể cả khi còn dấu tạm của việc trước", () => {
+  for (const card of ["phu-thuy-tap-su", "phu-thuy-ti-hon", "vua-suong-mu", "ga-he-dang-so", "loi-nguyen-cua-rong", "sat-nhan-bat-giu"]) {
+    const s = board({ 0: [card, tough] }, { 0: ["may-chem", tough] });
+    const poor = { ...s, players: s.players.map((p) => ({ ...p, mana: 0, gem: 0 })) };
+    for (const marks of [{}, { mends: [{ uid: uid(s, 0, 0), n: 1 }], rites: { side: 0, dead: [] }, trap: { side: 1, uids: [uid(s, 0, 0)] } }]) {
+      const from = { ...poor, ...marks };
+      const next = D.useSkill(from, uid(s, 0, 0), null, 0);
+      if (next.players !== from.players || next.pending) continue;
+      assert.deepEqual(next.acts ?? [], from.acts ?? [], `${card}: ${next.live}`);
+    }
+  }
+});
+
 test("Mục tiêu rời ô giữa chuỗi: đòn đánh tay vẫn lao vào khoảng không (L3), có dấu `void`", () => {
   const s = strike("đánh quái", ["giao-keo-voi-ac-quy"]);
   const move = B.answerMoves(s).map((row) => row.act ?? row).find((act) => !alive(B.runAct(s, act), uid(s, 1, 0)));

@@ -4763,7 +4763,7 @@ function PlayPage() {
       const side = sideCast?.by ? { uid: sideCast.by, target: sideCast.target, index: sideCast.index ?? 0 } : null;
       const cast: Duel["pending"] = side ? { kind: "beam", caster: side.uid, target: side.target, index: side.index } : prev.pending;
       if (quiet || tutorial || !cast) return null;
-      if (!side && (wentOff?.kind !== "skill" || duel.pending)) return null;
+      if (!side && (!wentOff || duel.pending)) return null;
       if (cast.kind !== "beam" && cast.kind !== "gnaw-skill" && !(cast.kind === "face" && cast.skill)) return null;
       const uid = cast.kind === "face" ? cast.attacker : cast.caster;
       const seat = seatOf(prev, uid);

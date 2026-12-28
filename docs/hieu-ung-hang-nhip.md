@@ -13,7 +13,8 @@ Luật ghi mỗi đòn đánh tay, kỹ năng, phép ĐÃ NỔ THẬT thành m�
 1. Lá chặn, huỷ, nuốt đòn: chỉ cần kết thúc chuỗi mà KHÔNG gọi hàm nổ của đòn đang chờ. Không thêm gì ở `play.tsx`. Không gọi `logAct` cho đòn bị chặn.
 2. Đòn hay kỹ năng mới đi qua `landPending`, `useSkillCore`, `duoStrike`, `pickCounter` thì đã tự ghi. Đường nổ riêng (không qua các hàm đó) thì tự gọi `logAct(trận trước, trận sau, {...})` đúng chỗ sát thương đã tính, bọc `actFrom("tên", …)` nếu là phản ứng, và thêm tên vào `FxActSrc`.
 3. Hiệu ứng riêng của lá trong `play.tsx`: hỏi `wentOff` (việc đang chờ đã nổ), `sideCast` (kỹ năng Trả đòn, Tấn công thần tốc) hoặc `acts.some(…)`. Chữ để chọn âm lấy ở `told.said` hoặc `act.say` (dòng của chính việc đó), không lấy `duel.live`. Vị trí nổ lấy ở việc đó, không lấy `prev.pending` của đòn khác.
-4. Việc luật đã có dấu riêng (`boom`, `impHit`, `wrathHit`, `holyHit`, `lava`, `blazeHits`…) giữ nguyên dấu đó.
+4. Kỹ năng, phép bị luật từ chối ("Cần 1 gem", "Chọn một quái đối thủ") cũng không được vào sổ: hỏi `tookHold`, không hỏi `onlyNoted` (dòng từ chối còn xoá dấu tạm `mends`, `rites`, `trap` nên `onlyNoted` tưởng trận đã đổi).
+5. Việc luật đã có dấu riêng (`boom`, `impHit`, `wrathHit`, `holyHit`, `lava`, `blazeHits`…) giữ nguyên dấu đó.
 
 Kiểm: `node scripts/hieu-ung-khoa-luat-rules.mjs` đáp đòn đánh, kỹ năng, đòn vào người bằng mọi lá phép. Lá mới ngắt được đòn thì thêm vào bảng `NGAT` của bài đó.
 

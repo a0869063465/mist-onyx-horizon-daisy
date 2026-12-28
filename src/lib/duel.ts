@@ -2062,6 +2062,14 @@ function actFrom<T>(src: FxActSrc, run: () => T): T {
   }
 }
 
+/**
+ * Luật nhận kỹ năng, phép này thật, hay từ chối ("Cần 1 gem", "Chọn một quái đối thủ")? Dòng chữ từ chối cũng xoá các dấu tạm
+ * `mends`, `rites`, `trap` của việc trước, nên `onlyNoted` tưởng trận đã đổi: ở đây bỏ qua chúng.
+ */
+function tookHold(before: Duel, after: Duel): boolean {
+  return !onlyNoted({ ...before, mends: null, rites: null, trap: null }, { ...after, mends: null, rites: null, trap: null });
+}
+
 /** Ghi một việc vừa nổ thật vào sổ (`before` = trận ngay trước việc đó, lấy các dòng nhật ký của riêng nó). */
 function logAct(before: Duel, after: Duel, act: Omit<FxAct, "id" | "src" | "say" | "tone">): Duel {
   const acts = after.acts ?? [];
@@ -10148,7 +10156,7 @@ function landPending(state: Duel, hold: Hold, pending: Exclude<Pending, null>): 
     const target = redirectCover(state.players[(1 - ownerSide) as Side].field, pending.target) ?? pending.target;
     const armed = commitGuardShot(patch(open, ownerSide, { ...owner, hand, tolls }), pending.source ?? "", target ?? "", false);
     const cast = castSpell(armed, hand.length - 1, target, true, pending.source ?? null);
-    const resolved = onlyNoted(armed, cast) ? cast : logAct(armed, cast, { kind: "spell", by: null, cardId: pending.cardId, target: target ?? null });
+    const resolved = !tookHold(armed, cast) ? cast : logAct(armed, cast, { kind: "spell", by: null, cardId: pending.cardId, target: target ?? null });
     const released = releaseGuardMark(resolved, target);
     const foeSide = (1 - ownerSide) as Side;
     const aimedFoe = Boolean(pending.target && state.players[foeSide].field.some((mon) => mon?.uid === pending.target));
@@ -16271,7 +16279,7 @@ function useSkillCore(state: Duel, uid: string, targetUid: string | null, skillI
     const done = tomeSkill(state, tideSkill(state, next, uid, targetUid, skillIndex), caster, targetUid, skillIndex);
     // Bị từ chối (chỉ có dòng chữ), hoặc mới mở vòng quay, mới vào chuỗi chờ: chưa nổ, không ghi.
     const waits = Boolean((done.reel && !state.reel) || (done.wheel && !state.wheel) || (done.pending && done.pending !== state.pending && strikerOf(done.pending) === uid));
-    const tided = !caster || waits || done.acts !== state.acts || onlyNoted(state, result)
+    const tided = !caster || waits || done.acts !== state.acts || !tookHold(state, result)
       ? done
       : logAct(state, done, {
           kind: "skill",
