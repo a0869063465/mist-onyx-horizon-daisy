@@ -1857,7 +1857,15 @@ function leaveDoor(before: Duel, rawAfter: Duel, actor: Side, quiet = false): Du
   // Cửa sổ Bẫy thú và Nghi lễ đang mở của việc trước vẫn còn: việc này không phải hành động mới.
   const trap = rawAfter.trap && !done.trap ? { trap: rawAfter.trap } : null;
   const rites = rawAfter.rites && !done.rites && !rawAfter.rites.strike ? { rites: rawAfter.rites } : null;
-  return trap || rites ? { ...done, ...trap, ...rites } : done;
+  return doorTalk(before, rawAfter, trap || rites ? { ...done, ...trap, ...rites } : done);
+}
+
+/** Thông báo của việc chính giữ nguyên ở đầu (trang trận dò chữ này để chạy hiệu ứng), câu của các bước dọn nối sau. `log` không đổi. */
+function doorTalk(before: Duel, rawAfter: Duel, done: Duel): Duel {
+  const at = rawAfter.log.length;
+  if (at <= before.log.length || done.log.length <= at) return done;
+  const live = [done.log[at - 1]!, ...done.log.slice(at).map((line) => line.replace(/^\d+\. /, ""))].map(unperiod).join(". ");
+  return { ...done, live, tone: rawAfter.tone };
 }
 
 function traced(before: Duel, rawAfter: Duel, event: TraceEvent): Duel {

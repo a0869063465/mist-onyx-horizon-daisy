@@ -65,6 +65,7 @@ test("Hoán đổi Long thần hoàn với quái dự bị: 3 Robot mini về ta
   const n = D.confirmSwap(s, "f:d", "r:0");
   assert.ok(hand(n).includes(DRAGON), n.live);
   robotsHome(n);
+  assert.match(n.live, /Hoán đổi quái.*Robot mini trở về tay/, "thông báo chính phải còn, câu dọn nối sau");
 });
 
 test("Nam châm Alpha rời sân vì Hoán đổi hoặc Phủ sương mù: bảng của nó hiện ngay", () => {
