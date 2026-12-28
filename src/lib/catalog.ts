@@ -501,7 +501,7 @@ export const MONSTERS: MonsterCard[] = [
   {
     "id": "long-than-hoan",
     "name": "Long thần hoàn",
-    "stars": 3,
+    "stars": 2,
     "gems": 1,
     "skill": "__**Biến hoá**__\nKhi ta 3 sao, khi ra sân và đầu mỗi lượt của ngươi, chọn 1 trong 3 lá phép tạo ra để biến hình.\nKhi ta 4 sao, sẽ có thêm 3 dạng biến hình nữa, tăng gấp đôi chỉ số nhận được từ Robot mini.\nLưu ý:\nCác lá phép biến hình sẽ biến đổi hình dáng của long thần, và ban hiệu ứng ngay lập tức.\n\n__**Tiến hóa**__\nKhi ta 5 sao, sẽ có thêm 1 lần hành động nữa trong lượt, tăng gấp ba buff nhận từ Linh hoạt.\nKhi ta 6 sao, hiệu ứng dạng biến hình được lưu lại vĩnh viễn, mỗi lần tấn công, ta có thể hiến tế 1 quái 1 sao để tăng 4 công và nhận xuyên chặn.\nLưu ý:\nỞ 6 sao ta mang cùng lúc tối đa 1 + x dạng, x là số Robot mini ta đang lắp ghép. Mang đủ mà biến thêm thì bỏ dạng cũ nhất.\n\n__**Linh hoạt**__\nMỗi lần đổi dạng, long thần hồi 1 máu, nhận 1 công dùng cho lần tấn công tiếp theo.\nLưu ý:\nLong thần sẽ trở về các chỉ số gốc sau khi nó tấn công xong.",
     "atk": 2,
