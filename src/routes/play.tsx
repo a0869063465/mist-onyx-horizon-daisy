@@ -467,6 +467,7 @@ import { RelatedFlow, SpellSheet } from "@/components/game/card-sheets";
 import { SEA_KINDS } from "@/lib/env-kinds";
 import { emitFx, fxUntil, LASER_MS, type FxEvent } from "@/lib/spectacle";
 import { EMPTY_LANE, laneNext, laneSet, type FxLane } from "@/lib/fx-queue";
+import { blowOf, freshActs, pendingAct, sideSkill, skillShown, toldBy } from "@/lib/fx-acts";
 import { fireBlastOn } from "@/lib/fx-prefs";
 import { pushReplay, pushWatch, readReplay, readWatch } from "@/lib/friends";
 import { markReplay, recordGame } from "@/lib/profile";
@@ -1330,17 +1331,14 @@ function attackTerms(mon: FieldMon): string | null {
 /** Chỗ ngồi cũ của một quái đã rời sân (trang trận nhớ qua các lần đổi trạng thái), để đòn vẫn lao vào ô trống của nó. */
 type SeatMemo = (uid: string) => { side: Side; index: number } | null;
 
-function attackLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: number; y: number }; foeHp: { x: number; y: number } }, forced = false, lastSeat?: SeatMemo): Landing | null {
+/** Dựng cú lao của đòn đang chờ. Chỉ gọi khi sổ `acts` ghi đòn đó đã nổ (`pendingAct`, `blowOf`): bị chặn hay bị huỷ thì không tới đây. */
+function attackLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: number; y: number }; foeHp: { x: number; y: number } }, lastSeat?: SeatMemo): Landing | null {
   const pending = prev.pending;
   if (prev.step !== "respond" || !pending || next.pending === pending) return null;
   if (pending.kind !== "face" && pending.kind !== "melee") return null;
   if (pending.kind === "face" && pending.skill) return null;
   const attacker = fieldMon(prev, pending.attacker);
   if (!attacker || attacker.horn || attacker.gaze || attacker.bolt || HELL_IDS.has(attacker.cardId) || seaVeiled(prev, viewer, attacker.uid)) return null;
-  // Tấn công thần tốc hạ kẻ đang chờ đánh (chủ game 24/12): đòn của nó bị huỷ, không lao vào ai.
-  if (prev.hold?.rush?.target === attacker.uid && !fieldMon(next, attacker.uid)) return null;
-  // Bẫy thú (chủ game 20/12): kẻ đánh bị tiêu diệt trước khi ra đòn, đòn bị huỷ thì không chạy hiệu ứng đánh.
-  if (!fieldMon(next, attacker.uid) && String(next.live ?? "").includes("đòn bị huỷ")) return null;
   const seat = seatOf(prev, attacker.uid);
   if (!seat) return null;
   const foe = (1 - seat.side) as Side;
@@ -1370,19 +1368,8 @@ function attackLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x
     const where = seatOf(prev, struck);
     const before = fieldMon(prev, struck);
     if (!where || !before) return null;
-    const after = fieldMon(next, struck);
-    // Gương phòng hộ chặn đòn (chủ game 09/11): không gây sát thương thì không có hiệu ứng đánh trúng; chỉ số kẻ đánh bị cướp
-    // nên máu của nó đổi, không phải là trúng đòn trả.
-    if (prev.hold?.mirror && after && after.hp === before.hp) return null;
-    // Khiên (Z4, chủ game 28/11): đòn bị khiên chặn hết không đổi máu ai, nhưng quái vẫn lao vào và va chạm; khiên vỡ cũng là trúng đòn.
-    // Bất khả xâm phạm (chủ game 30/11): quái được trả về y như trước đòn nên máu không đổi, nhưng đòn vẫn lao vào và va chạm.
-    // Quái bị nhắm rời ô vì Hoán đổi (về tay, lá khác vào thay) mà đòn còn đang nhắm tiếp: chưa trúng ai (chủ game 27/12: chỉ lao 1 lần,
-    // sau khi đổi chỗ xong). Áp mọi phép, kỹ năng đổi chỗ hay đổi hướng.
-    if (stillAiming && !after) return null;
-    const hurt = !after || after.hp !== before.hp || fieldMon(next, attacker.uid)?.hp !== attacker.hp || Boolean(before.aegis && !after.aegis) || Boolean(before.holy || after.holy);
-    // Chủ game 05/12: đòn đã đánh mà bị thủ, thủ phép, lá chắn hay khiên phép chặn hết (0 sát thương, máu không đổi) vẫn lao vào và va chạm.
-    // Đòn bị huỷ giữa chừng không ghi dòng thông báo (`fx` đứng yên) nên vẫn không chiếu.
-    if (!hurt && !forced && (next.fx === prev.fx || stillAiming)) return null;
+    // Khiên, Bất khả xâm phạm, thủ chặn hết (0 sát thương, chủ game 28/11, 30/11, 05/12): đòn đã nổ nên vẫn lao vào và va chạm.
+    if (stillAiming) return null;
     const box = SLOT_BOX[screenSide(where.side, viewer)][where.index];
     // Nguồn năng lượng linh hồn tối đa (chủ game 15/12): Obelisk lao vào GIỮA bàn, xung kích lan ra toàn quái địch, không lao vào 1 quái.
     const middle = attacker.cardId === OBELISK && attacker.godWave
@@ -1394,7 +1381,7 @@ function attackLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x
     const ang = Math.atan2((target.y - from.y) / boardAspect(), target.x - from.x);
     return { kind: "clash", uid: attacker.uid, thrust: toward(target, 0.76), at, target, ang };
   }
-  if (!forced && next.players[foe].hp >= prev.players[foe].hp && (next.fx === prev.fx || stillAiming)) return null;
+  if (stillAiming) return null;
   const top = screenSide(foe, viewer) === 1;
   const orb = top ? marks.foeHp : marks.youHp;
   const row = SLOT_BOX[screenSide(foe, viewer)];
@@ -1410,39 +1397,17 @@ function attackLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x
   return { kind: "face", uid: attacker.uid, thrust: toward(orb, 1), ang: faceAng, at: { x: orb.x, y: orb.y }, dir: top ? -1 : 1, path, orb };
 }
 
-/** Bước này là Trả đòn bằng kỹ năng (qua nhịp chờ OK `fast`, hay xong ngay khi còn `counterAsk`): ai dùng, vào ai, kỹ năng thứ mấy. */
-function counterCast(prev: Duel, next: Duel): { uid: string; target: string; index: number } | null {
-  const fast = prev.fast;
-  if (fast?.kind === "counter") return fast.skill != null && fast.uid && fast.target ? { uid: fast.uid, target: fast.target, index: fast.skill } : null;
-  const ask = prev.counterAsk;
-  const mon = ask ? fieldMon(prev, ask.uid) : null;
-  if (!ask || !mon) return null;
-  const known = new Set((prev.events ?? []).map((row) => row.id));
-  const cast = (next.events ?? []).find((row) => !known.has(row.id) && row.ok && !row.auto && row.kind === "skill" && row.cardId === mon.cardId);
-  return cast ? { uid: ask.uid, target: ask.from, index: cast.skill ?? 0 } : null;
-}
-
-/** Kỹ năng do phép Tấn công thần tốc phát động vừa nổ: người dùng là quái được chọn, không phải kẻ đang chờ đánh. */
-function rushCast(prev: Duel, next: Duel): { uid: string; target: string; index: number } | null {
-  const rush = prev.hold?.rush;
-  return rush && rush.pick.act !== "atk" && !next.hold?.rush && next.fx !== prev.fx ? { uid: rush.pick.uid, target: rush.target, index: rush.pick.act } : null;
-}
-
 /**
  * Trả đòn bằng đánh thường (chủ game 02/12): đòn tính xong ngay, không có `pending`, nên trước đây chỉ có dòng chữ và âm trúng đòn. Dựng
- * lại một đòn đánh thường chủ động (người trả đòn lao vào kẻ đánh) từ `counterAsk` của trạng thái trước, để cú lao, va chạm, số bay và
+ * lại một đòn đánh thường chủ động (người trả đòn lao vào kẻ đánh) từ sổ `acts`, để cú lao, va chạm, số bay và
  * âm giống hệt lúc chủ động. Chỉ là hiệu ứng, luật không đổi.
  */
 function counterLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: number; y: number }; foeHp: { x: number; y: number } }): Landing | null {
-  const ask = prev.counterAsk;
-  if (!ask || prev.countering != null || next.counterAsk?.uid === ask.uid || next.countering != null) return null;
-  // Trả đòn bằng kỹ năng qua nhịp chờ OK (`fast`) xong ngay, không có `countering`: kỹ năng có hiệu ứng riêng, không lao tông (chủ game 27/12).
-  if (counterCast(prev, next)) return null;
-  // Bỏ qua Trả đòn, hoặc Trả đòn bằng kỹ năng (`countering`), thì không đổi máu ai: `attackLanding` tự trả null.
-  if (next.fx === prev.fx) return null;
+  const blow = blowOf(freshActs(prev, next), "counter");
+  if (!blow?.by || !blow.target) return null;
   // Kẻ bị trả đòn né được (chủ game 22/12): đòn trượt, không lao vào, không va chạm, không âm trúng; chỉ lóe sáng quái né (`dodge.uids`).
-  if (next.dodge && next.dodge.id !== prev.dodge?.id && next.dodge.uids.includes(ask.from)) return null;
-  const staged: Duel = { ...prev, step: "respond", hold: null, pending: { kind: "melee", attacker: ask.uid, defender: ask.from } };
+  if (next.dodge && next.dodge.id !== prev.dodge?.id && next.dodge.uids.includes(blow.target)) return null;
+  const staged: Duel = { ...prev, step: "respond", hold: null, pending: { kind: "melee", attacker: blow.by, defender: blow.target } };
   return attackLanding(staged, next, viewer, marks);
 }
 
@@ -1456,7 +1421,7 @@ function impLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: n
   if (!hit || hit.id === prev.impHit?.id) return null;
   if (!fieldMon(prev, hit.uid) || (hit.target && !fieldMon(prev, hit.target))) return null;
   const staged: Duel = { ...prev, step: "respond", hold: null, pending: hit.target ? { kind: "melee", attacker: hit.uid, defender: hit.target } : { kind: "face", attacker: hit.uid } };
-  return attackLanding(staged, next, viewer, marks, true);
+  return attackLanding(staged, next, viewer, marks);
 }
 
 /** Tìm tên ở chế độ test: gõ không dấu thì bỏ dấu khi so ("rong" ra rồng, rỗng); gõ có dấu bất kỳ thì so đúng dấu ("rồng" chỉ ra rồng). */
@@ -1468,31 +1433,26 @@ function testFindMatch(name: string, query: string): boolean {
 
 /**
  * Vó ngựa huỷ diệt (chủ game 11/12): đòn nổ ngay lúc chuỗi chạy xong, không có `pending`, nên trước đây Gaia đứng yên rồi quái địch mới mất máu.
- * Dựng lại một đòn đánh thường chủ động (Gaia lao vào quái bị nhắm) từ `hold.hoof` của trạng thái trước: cú lao, va chạm, số bay, âm như đánh thường.
+ * Dựng lại một đòn đánh thường chủ động (Gaia lao vào quái bị nhắm) từ sổ `acts`: cú lao, va chạm, số bay, âm như đánh thường.
  * Chỉ là hiệu ứng, luật không đổi.
  */
 function hoofLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: number; y: number }; foeHp: { x: number; y: number } }): Landing | null {
-  // Lá siêu tốc nổ ngay ở lượt chính (11/12): không có `hold.hoof`, đọc dấu `hoofHit` của trạng thái mới.
-  const quick = next.hoofHit && next.hoofHit !== prev.hoofHit && next.hoofHit.id !== prev.hoofHit?.id ? next.hoofHit : null;
-  const hoof = quick ?? prev.hold?.hoof;
-  if (!hoof || next.hold?.hoof || next.fx === prev.fx) return null;
-  if (!fieldMon(prev, hoof.uid)) return null;
-  // Đối thủ hết quái: Gaia lao vào người chơi (`target` = "face").
-  if (hoof.target !== "face" && !fieldMon(prev, hoof.target)) return null;
-  const staged: Duel = { ...prev, step: "respond", hold: null, pending: hoof.target === "face" ? { kind: "face", attacker: hoof.uid } : { kind: "melee", attacker: hoof.uid, defender: hoof.target } };
-  return attackLanding(staged, next, viewer, marks, true);
+  const blow = blowOf(freshActs(prev, next), "hoof");
+  if (!blow?.by) return null;
+  // Đối thủ hết quái: Gaia lao vào người chơi (`target` = null).
+  const staged: Duel = { ...prev, step: "respond", hold: null, pending: blow.target === null ? { kind: "face", attacker: blow.by } : { kind: "melee", attacker: blow.by, defender: blow.target } };
+  return attackLanding(staged, next, viewer, marks);
 }
 
 /**
  * Tấn công thần tốc (chủ game 24/12): đòn nổ trong chuỗi, không có `pending` riêng, nên dựng lại một đòn đánh thường từ
- * `hold.rush` (quái được chọn lao vào quái bị nhắm). Kỹ năng thì có hiệu ứng riêng. Chỉ là hiệu ứng, luật không đổi.
+ * sổ `acts` (quái được chọn lao vào quái bị nhắm). Kỹ năng thì có hiệu ứng riêng. Chỉ là hiệu ứng, luật không đổi.
  */
 function rushLanding(prev: Duel, next: Duel, viewer: Side, marks: { youHp: { x: number; y: number }; foeHp: { x: number; y: number } }): Landing | null {
-  const rush = prev.hold?.rush;
-  if (!rush || rush.pick.act !== "atk" || next.hold?.rush || next.fx === prev.fx) return null;
-  if (!fieldMon(prev, rush.pick.uid) || !fieldMon(prev, rush.target)) return null;
-  const staged: Duel = { ...prev, step: "respond", hold: null, pending: { kind: "melee", attacker: rush.pick.uid, defender: rush.target } };
-  return attackLanding(staged, next, viewer, marks, true);
+  const blow = blowOf(freshActs(prev, next), "rush");
+  if (!blow?.by || !blow.target) return null;
+  const staged: Duel = { ...prev, step: "respond", hold: null, pending: { kind: "melee", attacker: blow.by, defender: blow.target } };
+  return attackLanding(staged, next, viewer, marks);
 }
 
 /** Đòn cuối của Cuồng nộ (Berfomet, Chimera): kẻ đã chết vẫn lao vào quái bị đánh rồi tan rã; chỉ là hiệu ứng, luật không đổi. */
@@ -4754,6 +4714,11 @@ function PlayPage() {
     // mở ra thì không.
     // Pháo kích (chủ game 23/11): chuỗi xong thì quái làm đạn leo lên lưng rùa (MOUNT_MS), chờ trên nòng (AIM_HOLD_MS)
     // rồi mới lao vào mục tiêu như đòn đánh thường và nổ kiểu Kuriboh; mọi số, âm và hiệu ứng chờ tới lúc đó.
+    // Sổ việc đã nổ thật của lần đổi này (chủ game 28/12: hiệu ứng khoá vào luật). `wentOff` = đòn, kỹ năng, phép đang chờ vừa nổ;
+    // null = bị chặn, bị nuốt, bị huỷ, kẻ ra đòn chết trước hoặc còn chờ, khi đó không hình nào, âm nào của nó được chạy.
+    const acts = freshActs(prev, duel);
+    const wentOff = pendingAct(prev, acts);
+    const sideCast = sideSkill(acts);
     const cannon = (() => {
       const boom = duel.boom;
       if (quiet || tutorial || !boom?.from || boom.id === prev.boom?.id) return null;
@@ -4795,15 +4760,11 @@ function PlayPage() {
     const rouse = (() => {
       if (cannon) return null;
       // Kỹ năng không nằm ở `pending` (Tấn công thần tốc, Trả đòn): đúng quái dùng nó mới tụ sáng, quái bị nhắm đứng yên (chủ game 27/12).
-      const side = rushCast(prev, duel) ?? ((!duel.fast || duel.fast.id !== prev.fast?.id) && duel.fx !== prev.fx ? counterCast(prev, duel) : null);
+      const side = sideCast?.by ? { uid: sideCast.by, target: sideCast.target, index: sideCast.index ?? 0 } : null;
       const cast: Duel["pending"] = side ? { kind: "beam", caster: side.uid, target: side.target, index: side.index } : prev.pending;
-      if (quiet || tutorial || prev.mid !== duel.mid || !cast) return null;
-      if (!side && (prev.step !== "respond" || duel.pending)) return null;
+      if (quiet || tutorial || !cast) return null;
+      if (!side && (wentOff?.kind !== "skill" || duel.pending)) return null;
       if (cast.kind !== "beam" && cast.kind !== "gnaw-skill" && !(cast.kind === "face" && cast.skill)) return null;
-      if ((!side && (prev.hold?.ambush || prev.hold?.egg)) || (duel.reel && !prev.reel) || (duel.wheel && !prev.wheel)) return null;
-      const known = new Set((prev.events ?? []).map((row) => row.id));
-      if (!side && !(duel.events ?? []).some((row) => !known.has(row.id) && row.kind === "pass")) return null;
-      if (duel.fx !== prev.fx && /chặn kỹ năng|chặn đòn tấn công|Hấp thụ ma pháp/.test(duel.live)) return null;
       const uid = cast.kind === "face" ? cast.attacker : cast.caster;
       const seat = seatOf(prev, uid);
       const mon = fieldMon(prev, uid);
@@ -4831,7 +4792,7 @@ function PlayPage() {
     // Màn che phù thuỷ (chủ game 11/12): phù thuỷ vừa lên sân bắn Quả cầu bóng tối ngay (không nén ma lực): quả cầu bay rồi nổ ở kẻ tấn công.
     const veilOrb = (() => {
       const veil = prev.hold?.veil;
-      if (quiet || tutorial || rouse || !veil || duel.hold?.veil || duel.skill?.id !== DARK_MAGE || duel.fx === prev.fx) return null;
+      if (quiet || tutorial || rouse || !veil || !acts.some((act) => act.src === "veil")) return null;
       const mageAt = duel.players[veil.side].field.findIndex((unit) => unit?.cardId === DARK_MAGE);
       const foeSeat = seatOf(prev, veil.foe) ?? seatOf(duel, veil.foe);
       if (mageAt < 0 || !foeSeat) return null;
@@ -4857,9 +4818,9 @@ function PlayPage() {
     // Mắt xanh huỷ diệt (chủ game 02/12): laser bắn sau đòn đánh thường, quái lùi lấy đà rồi thúc ra trước khi tia đi (GAZE_WINDUP).
     const gazeShot = (() => {
       const was = prev.pending?.kind === "face" || prev.pending?.kind === "melee" ? prev.pending : null;
-      if (quiet || tutorial || !was || duel.pending?.kind === "face" || duel.pending?.kind === "melee") return null;
+      if (quiet || tutorial || !was || !wentOff || duel.pending?.kind === "face" || duel.pending?.kind === "melee") return null;
       const mon = fieldMon(prev, was.attacker);
-      if (!mon?.gaze || mon.horn || duel.fx === prev.fx || !/sát thương phép|sát thương chuẩn/.test(duel.live)) return null;
+      if (!mon?.gaze || mon.horn || !/sát thương phép|sát thương chuẩn/.test(wentOff.say)) return null;
       return was.attacker;
     })();
     const pre = cannon ? CANNON_MS : rouse ? (rouse.orb ? ORB_MS : ROUSE_MS) : veilOrb ? ORB_FLY_MS : gazeShot ? GAZE_WINDUP : passiveFlare.length && !lateFlare ? FLARE_MS : 0;
@@ -5267,26 +5228,32 @@ function PlayPage() {
       duel.players[side].field.some((mon, index) => mon && !prev.players[side].field[index]),
     );
     const gazing = attackNow ? Boolean(fieldMon(duel, attackNow.attacker)?.gaze && !fieldMon(duel, attackNow.attacker)?.horn) : false;
-    const wasGaze = Boolean(attackWas && !attackNow && fieldMon(prev, attackWas.attacker)?.gaze && !fieldMon(prev, attackWas.attacker)?.horn);
+    /** Đòn đánh tay đang chờ vừa nổ thật; bị ngắt thì null. */
+    const blowWas = wentOff && !attackNow ? attackWas : null;
+    const wasGaze = Boolean(blowWas && fieldMon(prev, blowWas.attacker)?.gaze && !fieldMon(prev, blowWas.attacker)?.horn);
     const hellFace = Boolean(lunged && attackNow?.kind === "face" && attackNow.skill);
     const said = duel.fx !== prev.fx ? duel.live : "";
-    const whipBoom = Boolean(attackWas && !attackNow && fieldMon(prev, attackWas.attacker)?.bolt && !fieldMon(prev, attackWas.attacker)?.horn && /sát thương phép/.test(said));
+    // Âm nổ đọc dòng của chính việc vừa nổ, không phải dòng cuối trận.
+    const told = toldBy(prev, duel, acts);
+    const blowSaid = wentOff?.kind === "blow" ? wentOff.say : "";
+    const skillNow = skillShown(duel, acts);
+    const whipBoom = Boolean(blowWas && fieldMon(prev, blowWas.attacker)?.bolt && !fieldMon(prev, blowWas.attacker)?.horn && /sát thương phép/.test(blowSaid));
     const gnawed = gnawBoosted(prev, duel);
     const beamCaster = beam && duel.pending?.kind === "beam" ? fieldMon(duel, duel.pending.caster)?.cardId ?? "" : "";
     const beamKill = beamCaster === "ga-he-dang-so" || isHexer(beamCaster) || beamCaster === "mo-voi-ma-mut";
-    const monsterKill = !spent && duel.tone === "spell" && /sát thương phép|tiêu diệt/i.test(said) && !/sẽ nhân đôi khi bị tiêu diệt/.test(said);
-    const cameFromBeam = prev.pending?.kind === "beam";
+    const monsterKill = !spent && told.tone === "spell" && /sát thương phép|tiêu diệt/i.test(told.said) && !/sẽ nhân đôi khi bị tiêu diệt/.test(told.said);
+    const cameFromBeam = prev.pending?.kind === "beam" && Boolean(wentOff);
     const beamWasSwordsman = cameFromBeam && prev.pending?.kind === "beam" && fieldMon(prev, prev.pending.caster)?.cardId === "kiem-si-lua-thieng";
-    const hellBoom = /Cầu lửa địa ngục/.test(said) && /sát thương|vật lý|phép|chuẩn/.test(said);
-    const demonBoom = /Hoả cầu địa ngục/.test(said) && /sát thương chuẩn/.test(said);
-    const swordBoom = /sát thương phép/.test(said) && (/Vệt Lửa|Lửa rồng thiêng|Đòn thêm|Truy cùng diệt tận|Hoả thần long|Cầu lửa|Hoả cầu(?! địa ngục)/.test(said) || (cameFromBeam && beamWasSwordsman));
+    const hellBoom = /Cầu lửa địa ngục/.test(told.said) && /sát thương|vật lý|phép|chuẩn/.test(told.said);
+    const demonBoom = /Hoả cầu địa ngục/.test(told.said) && /sát thương chuẩn/.test(told.said);
+    const swordBoom = /sát thương phép/.test(told.said) && (/Vệt Lửa|Lửa rồng thiêng|Đòn thêm|Truy cùng diệt tận|Hoả thần long|Cầu lửa|Hoả cầu(?! địa ngục)/.test(told.said) || (cameFromBeam && beamWasSwordsman));
     const curseIndex =
-      duel.skill?.id === "loi-nguyen-cua-rong"
-        ? duel.skill.index
+      skillNow?.id === "loi-nguyen-cua-rong"
+        ? skillNow.index
         : cameFromBeam && prev.pending?.kind === "beam" && fieldMon(prev, prev.pending.caster)?.cardId === "loi-nguyen-cua-rong"
           ? prev.pending.index
           : null;
-    const curseBoom = curseIndex !== null && skillLook("loi-nguyen-cua-rong", curseIndex) === "fire" && /sát thương chuẩn/.test(said);
+    const curseBoom = curseIndex !== null && skillLook("loi-nguyen-cua-rong", curseIndex) === "fire" && /sát thương chuẩn/.test(told.said);
     const firePrep =
       (beam &&
         duel.pending?.kind === "beam" &&
@@ -5297,22 +5264,22 @@ function PlayPage() {
     const waterIds = ["trai-tim-hai-long", "con-thinh-no-cua-hai-vuong"];
     const waterCast =
       waterIds.includes(beamCaster) ||
-      waterIds.includes(duel.skill?.id ?? "") ||
-      (prev.pending?.kind === "beam" && waterIds.includes(fieldMon(prev, prev.pending.caster)?.cardId ?? ""));
+      waterIds.includes(skillNow?.id ?? "") ||
+      (cameFromBeam && prev.pending?.kind === "beam" && waterIds.includes(fieldMon(prev, prev.pending.caster)?.cardId ?? ""));
     const damageStart = beam && damageShot(beamCaster, beamIndex) && !firePrep && !beamKill && !waterCast && skillLook(beamCaster, beamIndex) !== "gun";
     const beeBind = beam && beamCaster === "ong-khong-lo";
     const beeLand = prev.pending?.kind !== "beam" && /Ong khổng lồ gây tê liệt/.test(said);
-    const wasHorn = Boolean(attackWas && !attackNow && fieldMon(prev, attackWas.attacker)?.horn);
-    const hornBoom = !gazing && !wasGaze && !attackNow && ((duel.tone === "spell" && /Sấm lôi phá[\s\S]*sát thương phép/.test(said)) || (wasHorn && /sát thương phép/.test(said)));
-    const gazeBoom = wasGaze && /sát thương phép|sát thương chuẩn/.test(said);
+    const wasHorn = Boolean(blowWas && fieldMon(prev, blowWas.attacker)?.horn);
+    const hornBoom = !gazing && !wasGaze && !attackNow && ((duel.tone === "spell" && /Sấm lôi phá[\s\S]*sát thương phép/.test(said)) || (wasHorn && /sát thương phép/.test(blowSaid)));
+    const gazeBoom = wasGaze && /sát thương phép|sát thương chuẩn/.test(blowSaid);
     const doomCast = duel.pending?.kind === "spell" && duel.pending.cardId === "sam-set-tan-the" && !(prev.pending?.kind === "spell" && prev.pending.cardId === "sam-set-tan-the");
     const picked = spellFxLook("sam-set-tan-the");
     const doomFx = picked === "fire" || picked === "gun" || picked === "spark" || picked === "none" ? picked : "bolt";
-    const doomLook = /Sấm sét tận thế/.test(said) && !/đang thi triển/.test(said) ? doomFx : null;
+    const doomLook = acts.some((act) => act.kind === "spell" && act.cardId === "sam-set-tan-the") ? doomFx : null;
     const lashNow = duel.pending?.kind === "lash" ? duel.pending : null;
     const lashWas = prev.pending?.kind === "lash" ? prev.pending : null;
     const lashOpen = Boolean(lashNow && !lashWas);
-    const lashBoom = Boolean(lashWas && !lashNow && !/Hấp thụ ma pháp nuốt/.test(said));
+    const lashBoom = Boolean(lashWas && wentOff?.kind === "lash");
     if (quiet && (lunged || beam)) cueAt("veil");
     const prepGun =
       (beam && duel.pending?.kind === "beam" && skillLook(beamCaster, duel.pending.index) === "gun") ||
@@ -5481,7 +5448,7 @@ function PlayPage() {
     // lightning to reach it.
     const hud = matchBoard(duel.players[(1 - viewerNow) as Side].env, duel.players[viewerNow].env).marks;
     const hudWalls = matchBoard(duel.players[(1 - viewerNow) as Side].env, duel.players[viewerNow].env);
-    const landing = quiet ? null : (rushLanding(prev, duel, viewerNow, hud) ?? attackLanding(prev, duel, viewerNow, hud, false, lastSeat) ?? counterLanding(prev, duel, viewerNow, hud) ?? impLanding(prev, duel, viewerNow, hud) ?? hoofLanding(prev, duel, viewerNow, hud) ?? boomLanding(prev, duel, viewerNow, hud, (side) => wallShotSpot(prev, duel, side, viewerNow, side === viewerNow ? hudWalls.wall : hudWalls.wallFoe)));
+    const landing = quiet ? null : (rushLanding(prev, duel, viewerNow, hud) ?? (wentOff?.kind === "blow" ? attackLanding(prev, duel, viewerNow, hud, lastSeat) : null) ?? counterLanding(prev, duel, viewerNow, hud) ?? impLanding(prev, duel, viewerNow, hud) ?? hoofLanding(prev, duel, viewerNow, hud) ?? boomLanding(prev, duel, viewerNow, hud, (side) => wallShotSpot(prev, duel, side, viewerNow, side === viewerNow ? hudWalls.wall : hudWalls.wallFoe)));
     // Kuriboh phát nổ (chủ game 21/11): vụ nổ ở giữa hai lá lúc chạm, lá Kuriboh còn đứng đó tới đỉnh nổ rồi mất hẳn, không vỡ lá.
     const boomOn = !quiet && !tutorial && Boolean(duel.boom && duel.boom.id !== prev.boom?.id) && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const boomIds = new Set<string>(boomOn ? duel.boom?.uids ?? [] : []);
@@ -5642,8 +5609,8 @@ function PlayPage() {
         }
       }
     }
-    // Ngàn lưỡi dao (chủ game 11/12): chỉ chạy khi dao thật sự trúng quái (bị Hấp thụ ma pháp nuốt hay huỷ thì dòng "gây ... sát thương" không có).
-    const knifeShot = prev.pending?.kind === "spell" && prev.pending.cardId === KNIFE_CARD && duel.pending?.kind !== "spell" && /Ngàn lưỡi dao gây/.test(said) ? prev.pending : null;
+    // Ngàn lưỡi dao (chủ game 11/12): chỉ chạy khi dao thật sự trúng quái.
+    const knifeShot = prev.pending?.kind === "spell" && prev.pending.cardId === KNIFE_CARD && wentOff && /Ngàn lưỡi dao gây/.test(wentOff.say) ? prev.pending : null;
     if (!quiet && knifeShot?.target) {
       const seat = seatOf(prev, knifeShot.target);
       if (seat) {
@@ -5656,19 +5623,19 @@ function PlayPage() {
     else if (!quiet && beamKill) cueAt("spellRise");
     else if (!quiet && damageStart) cueAt("spellRise");
     else if (!quiet && hellBoom) {
-      if (!(duel.skill && skillLook(duel.skill.id, duel.skill.index) === "gun")) cueAt("swordBoom");
+      if (!(skillNow && skillLook(skillNow.id, skillNow.index) === "gun")) cueAt("swordBoom");
     } else if (!quiet && demonBoom) cueAt("swordBoom");
     else if (!quiet && swordBoom) {
-      if (!(duel.skill && skillLook(duel.skill.id, duel.skill.index) === "gun")) {
+      if (!(skillNow && skillLook(skillNow.id, skillNow.index) === "gun")) {
         if (!cameFromBeam) cueAt("spellRise");
         cueAt("swordBoom", cameFromBeam ? 0 : 0.24);
       }
-    } else if (!quiet && gazeBoom && attackWas) {
+    } else if (!quiet && gazeBoom && blowWas) {
       cueAt("laserBoom");
-      const from = slotPoint(prev, attackWas.attacker, viewerNow);
+      const from = slotPoint(prev, blowWas.attacker, viewerNow);
       const drops = laserDrops(prev, duel, viewerNow);
       const hit = drops[0];
-      const to = hit ?? (attackWas.kind === "melee" ? slotPoint(prev, attackWas.defender, viewerNow) : aimPoint(prev, attackWas, viewerNow));
+      const to = hit ?? (blowWas.kind === "melee" ? slotPoint(prev, blowWas.defender, viewerNow) : aimPoint(prev, blowWas, viewerNow));
       if (from && to) fxAt({ t: "laser", x1: from.x, y1: from.y, x2: to.x, y2: to.y });
       const gazeMove = gazeShot && to ? stabVector(prev, gazeShot, to, viewerNow) : null;
       if (gazeShot && gazeMove) {
@@ -5686,22 +5653,22 @@ function PlayPage() {
         if (boltAt) fxAt({ t: "bolt", rank: "small", self: hit?.spot === "self", x: boltAt.x, y: boltAt.y });
       }, LASER_MS));
     }
-    else if (!quiet && whipBoom && attackWas) {
+    else if (!quiet && whipBoom && blowWas) {
       cueAt("boltBoom");
-      const mine = attackWas.attacker;
+      const mine = blowWas.attacker;
       for (const side of [0, 1] as const) {
         const index = prev.players[side].field.findIndex((mon) => mon?.uid === mine);
         const spot = index >= 0 ? SLOT_POS[screenSide(side, viewerNow)][index] : null;
         if (spot) fxAt({ t: "bolt", rank: "small", self: side === viewerNow, x: spot.x, y: spot.y });
       }
-      if (attackWas.kind === "melee") {
+      if (blowWas.kind === "melee") {
         for (const side of [0, 1] as const) {
-          const index = prev.players[side].field.findIndex((mon) => mon?.uid === attackWas.defender);
+          const index = prev.players[side].field.findIndex((mon) => mon?.uid === blowWas.defender);
           const spot = index >= 0 ? SLOT_POS[screenSide(side, viewerNow)][index] : null;
           if (spot) fxAt({ t: "bolt", rank: "big", x: spot.x, y: spot.y });
         }
       } else {
-        const face = aimPoint(prev, attackWas, viewerNow);
+        const face = aimPoint(prev, blowWas, viewerNow);
         if (face) fxAt({ t: "bolt", rank: "big", x: face.x, y: face.y });
       }
     }
@@ -5709,12 +5676,12 @@ function PlayPage() {
       if (!wasHorn) cueAt("boltPrep");
       cueAt("boltSmall", wasHorn ? 0 : 0.24);
     }
-    else if (!quiet && attackWas && !attackNow && (attackWas.kind === "face" || attackWas.kind === "melee") && magicStrike(fieldMon(prev, attackWas.attacker)) && /sát thương phép/.test(said)) {
+    else if (!quiet && blowWas && magicStrike(fieldMon(prev, blowWas.attacker)) && /sát thương phép/.test(blowSaid)) {
       // V4: Kiếm của Hiệp sĩ của hậu: tiếng điện nhỏ như Sừng lôi phá, luôn kêu (không còn nổ phép chỉ khi hạ quái).
       cueAt("boltPrep");
       cueAt("boltSmall", 0.24);
     }
-    else if (!quiet && monsterKill && !waterCast && !whipNow && !whipBoom && !/Sấm lôi phá/.test(said) && !/Sấm sét tận thế/.test(said) && !/Roi điện/.test(said) && !/Roi sấm/.test(said) && !(duel.skill && skillLook(duel.skill.id, duel.skill.index) === "gun") && !/cường hoá và tiêu diệt/.test(said) && !/quét cả sân/.test(said)) {
+    else if (!quiet && monsterKill && !waterCast && !whipNow && !whipBoom && !/Sấm lôi phá/.test(told.said) && !/Sấm sét tận thế/.test(told.said) && !/Roi điện/.test(told.said) && !/Roi sấm/.test(told.said) && !(skillNow && skillLook(skillNow.id, skillNow.index) === "gun") && !/cường hoá và tiêu diệt/.test(told.said) && !/quét cả sân/.test(told.said)) {
       if (!cameFromBeam) cueAt("spellRise");
       cueAt("spellBoom");
     } else if (!quiet && curseBoom) cueAt("swordBoom");
@@ -5743,21 +5710,22 @@ function PlayPage() {
     const armingGun = Boolean(duel.reel?.kind === "gun" && !prev.reel);
     const orbPending = (state: Duel) => state.pending?.kind === "beam" && state.pending.index === 0 && [DARK_MAGE, NIGHT_WITCH].includes(fieldMon(state, state.pending.caster)?.cardId ?? "");
     const started = pendingChanged && duel.pending && !orbPending(duel) ? shotLook(duel, duel.pending) : null;
-    // A skill stopped by Phục kích never goes off: no fire on the target (chủ game 01/11).
-    // Chủ game 12/12: skill bị nuốt (Hấp thụ ma pháp) cũng không tới đích; skill bị phản (`turned`) thì hiệu ứng chỉ chạy ở nơi đòn thật sự
-    // trúng, không chạy lên quái bị nhắm ban đầu.
-    const turned = /bị phản/.test(said);
-    // Bẫy thú tiêu diệt kẻ ra đòn thì đòn bị huỷ, không chạy hiệu ứng đánh lên mục tiêu (báo lỗi nhỏ 20/12).
-    const rushKilled = Boolean(prev.hold?.rush && prev.hold.rush.target === strikeUid(prev) && !fieldMon(duel, prev.hold.rush.target));
-    // Hàng nhịp: phản ứng ở nhịp trước đã hạ kẻ đang chờ ra đòn, đòn của nó không chạy hiệu ứng lên ai.
-    const deadStriker = Boolean(strikeUid(prev)) && !fieldMon(prev, strikeUid(prev));
-    const stopped = rushKilled || deadStriker || Boolean(prev.hold?.ambush) || Boolean(prev.hold?.egg) || /Phục kích[^.]*chặn kỹ năng|chặn kỹ năng|Hấp thụ ma pháp|Bẫy thú tiêu diệt[^.]*đòn bị huỷ/.test(said);
-    const finished = pendingChanged && !duel.pending && !armingGun && !stopped && !orbSkip && !orbPending(prev) ? shotLook(prev, prev.pending) : null;
-    const stamped = !started && !finished && !orbSkip && !((duel.skill?.id === DARK_MAGE || duel.skill?.id === NIGHT_WITCH) && duel.skill.index === 0) && duel.skill && duel.fx !== prev.fx ? skillLook(duel.skill.id, duel.skill.index) : null;
+    // Chủ game 12/12: skill bị phản (`turned`) thì hiệu ứng chỉ chạy ở nơi đòn thật sự trúng, không chạy lên quái bị nhắm ban đầu.
+    const turned = /bị phản/.test(told.said);
+    const finished = pendingChanged && !duel.pending && wentOff && !armingGun && !orbSkip && !orbPending(prev) ? shotLook(prev, prev.pending) : null;
+    const stamped = !started && !finished && !orbSkip && !((skillNow?.id === DARK_MAGE || skillNow?.id === NIGHT_WITCH) && skillNow.index === 0) && skillNow && duel.fx !== prev.fx ? skillLook(skillNow.id, skillNow.index) : null;
     const fromSpell = spent ? spellFxLook(spent) : null;
-    const boomSpell = prev.pending?.kind === "spell" && duel.pending?.kind !== "spell" ? prev.pending.cardId : "";
+    const boomSpell = wentOff?.kind === "spell" ? wentOff.cardId : "";
     const boomFx = boomSpell ? spellFxLook(boomSpell) : null;
     const spellCard = Boolean((doomLook && doomLook !== "none") || (boomFx && boomFx !== "none") || (fromSpell && fromSpell !== "none" && !stamped && !finished));
+    // Hình này là của việc nào: nơi nổ, kẻ ra đòn phải lấy từ đúng việc đó, không lấy từ đòn khác còn đang chờ hay vừa bị ngắt.
+    const shot: Duel["pending"] = started
+      ? duel.pending
+      : finished || boomSpell
+        ? prev.pending
+        : stamped && sideCast?.by
+          ? { kind: "beam", caster: sideCast.by, target: sideCast.target, index: sideCast.index ?? 0 }
+          : null;
     const look = started || finished || stamped || (fromSpell && fromSpell !== "none" ? fromSpell : null) || (doomLook && doomLook !== "none" ? doomLook : null) || (boomFx && boomFx !== "none" ? boomFx : null);
     const wait = killWait(prev, duel, orbSkip ? "spell" : look, spellCard);
     const rawShown = showEffects(prev, duel, viewerNow, hud);
@@ -5897,7 +5865,7 @@ function PlayPage() {
       }
     }
     // Tấn công thần tốc mà kẻ đang chờ đánh còn sống: đòn của nó lao NỐI SAU cú lao thần tốc (chủ game 24/12).
-    const follow = !quiet && prev.hold?.rush && landing?.uid === prev.hold.rush.pick.uid ? attackLanding(prev, duel, viewerNow, hud) : null;
+    const follow = !quiet && wentOff?.kind === "blow" && prev.hold?.rush && landing?.uid === prev.hold.rush.pick.uid ? attackLanding(prev, duel, viewerNow, hud) : null;
     if (follow && follow.uid !== landing?.uid) {
       const at = LAND_MS + 200;
       for (const item of shown?.floaters ?? []) if (!item.heal && follow.kind === "face" && item.spot === "self") item.delay = (at + LAND_MS) / 1000;
@@ -5936,13 +5904,12 @@ function PlayPage() {
       window.setTimeout(() => { fxAt({ t: "clash", x: wrathGo.at.x, y: wrathGo.at.y, ang: wrathGo.ang }); playHit("ram", 0); }, wrathAt + WRATH_LAND);
       window.setTimeout(() => setThrust((now) => (now?.uid === wrathGo.uid ? null : now)), wrathAt + WRATH_LAND + 130);
     }
-    const fxSourceUid = strikeUid(prev) || strikeUid(duel);
+    const fxSourceUid = sideCast?.by || (wentOff ? strikeUid(prev) : "") || strikeUid(duel);
     const fxCard = (fxSourceUid ? (fieldMon(prev, fxSourceUid) ?? fieldMon(duel, fxSourceUid))?.cardId : undefined)
-      ?? (spent || boomSpell || duel.skill?.id || undefined);
+      ?? (spent || boomSpell || skillNow?.id || undefined);
     if (shown) {
       // Đòn tông tự rung lúc chạm: không rung trước.
       if (shown.shake && !quiet && !rammed) fxAt({ t: "shake", act: "shake", spot: "center", power: 1 });
-      const casting = shown.burst?.tone === "heal" ? "healSpell" : shown.burst ? "spell" : null;
       const grouped = look === "spell" || look === "fire" || look === "gun" || look === "bolt" || look === "spark" || look === "tide-small" || look === "tide-mid" || look === "tide-big";
       // Một chỗ chỉ chạy một video buff trong một lần cập nhật (mends + số bay cùng chỉ một quái).
       const buffed = new Set<string>();
@@ -5976,7 +5943,7 @@ function PlayPage() {
         }
       }
       if (!quiet) for (const item of shown.floaters) {
-        const act = item.heal ? "heal" : item.text === "Hạ" ? "kill" : casting === "healSpell" ? "heal" : "hurt";
+        const act = item.heal ? "heal" : item.text === "Hạ" ? "kill" : "hurt";
         if (grouped && !item.heal && item.text !== "Hạ") continue;
         // The HP a landing blow hits gets its own flash when the lightning reaches it.
         if (orbLate.has(item.id)) continue;
@@ -6103,15 +6070,15 @@ function PlayPage() {
         seen.add(key);
         hits.push(point);
       };
-      const kinSkip = kinMateSpots(finished ? prev : duel, finished ? prev.pending : duel.pending, viewerNow);
+      const kinSkip = kinMateSpots(started ? duel : prev, shot, viewerNow);
       const addHit = (point: { x: number; y: number; spot?: "self" | "target" }) => {
         if (!kinSkip.has(`${Math.round(point.x)}-${Math.round(point.y)}`)) add(point);
       };
       if (shown) for (const hit of shown.floaters) if (!hit.heal) addHit(hit);
       if (shown) for (const fall of shown.falls) addHit(fall.floater);
-      if (hits.length === 0 && !turned) add(aimPoint(started ? duel : prev, started ? duel.pending : prev.pending, viewerNow));
+      if (hits.length === 0 && !turned) add(aimPoint(started ? duel : prev, shot, viewerNow));
       if (look === "spell" && hits.length === 0) {
-        const aim = duel.skill?.aim;
+        const aim = skillNow?.aim;
         if (aim) {
           for (const side of [0, 1] as const) {
             const index = duel.players[side].field.findIndex((unit) => unit?.uid === aim);
@@ -6159,8 +6126,7 @@ function PlayPage() {
         const opening = look === "gun" ? openingGun : openingFire;
         if (!quiet && look === "gun") cueAt(opening ? "gunPrep" : "gunBoom");
         if (!opening && (look === "gun" || fireBlastOn())) {
-          const shot = finished ? prev.pending : duel.pending;
-          const board = finished ? prev : duel;
+          const board = started ? duel : prev;
           const aimed = turned ? null : aimPoint(board, shot, viewerNow);
           const casterUid = shot?.kind === "beam" || shot?.kind === "gnaw-skill" ? shot.caster : shot?.kind === "melee" || shot?.kind === "face" ? shot.attacker : "";
           let caster: { x: number; y: number } | null = null;
@@ -6172,7 +6138,7 @@ function PlayPage() {
           }
           const landed = hits.filter((hit) => !caster || Math.abs(hit.x - caster.x) > 3 || Math.abs(hit.y - caster.y) > 3);
           const hellShot = Boolean(casterUid && ["mat-do-tan-pha", "rong-ac-ma"].includes(fieldMon(board, casterUid)?.cardId ?? ""));
-          const splash = duel.skill?.id === "may-nem-bom-hinh-nhen" || duel.skill?.id === "thuong-quan-long" || duel.skill?.id === "loi-nguyen-cua-rong";
+          const splash = skillNow?.id === "may-nem-bom-hinh-nhen" || skillNow?.id === "thuong-quan-long" || skillNow?.id === "loi-nguyen-cua-rong";
           const where = splash || (turned && landed.length === 0)
             ? []
             : hellShot
@@ -6188,7 +6154,7 @@ function PlayPage() {
                   : [{ x: 42, y: 44 }];
           if (splash) {
             const seen = new Set<string>();
-            for (const id of duel.skill?.hits ?? []) {
+            for (const id of skillNow?.hits ?? []) {
               const point = splashMarkPoint(duel, id, viewerNow, shown?.falls ?? []);
               if (!point) continue;
               const key = `${Math.round(point.x)}-${Math.round(point.y)}`;
@@ -6206,9 +6172,9 @@ function PlayPage() {
         if (look === "bolt") cueAt("boltBoom");
         const where = hits.length ? hits : [{ x: 53, y: 30 }];
         for (const hit of where) fxAt({ t: "bolt", rank, self: rank === "small" && hit.spot === "self", x: hit.x, y: hit.y });
-      } else if (!started && duel.skill?.id === "ma-dao-si" && (duel.skill.vols?.length ?? 0) > 1) {
-        const count = duel.skill.vols?.length ?? 0;
-        const id = duel.skill.hits?.[0];
+      } else if (!started && skillNow?.id === "ma-dao-si" && (skillNow.vols?.length ?? 0) > 1) {
+        const count = skillNow.vols?.length ?? 0;
+        const id = skillNow.hits?.[0];
         const point = (id ? splashMarkPoint(duel, id, viewerNow, shown?.falls ?? []) : null) ?? hits[0];
         if (point) {
           for (let i = 0; i < count; i += 1) {
@@ -6220,7 +6186,7 @@ function PlayPage() {
         fxAt({ t: "ring", act: "spell", spot: "center", x: 42, y: 44, color: "#ffd36a", power: 1.7, card: fxCard });
         for (let i = 1; i < count; i += 1) cueAt("spellBoom", i * 0.42);
       } else if (!started && (hits.length > 0 || finished || stamped || look === "spell")) {
-        const rageCast = duel.skill?.id === "con-thinh-no-cua-hai-vuong" || (prev.pending?.kind === "beam" && fieldMon(prev, prev.pending.caster)?.cardId === "con-thinh-no-cua-hai-vuong");
+        const rageCast = skillNow?.id === "con-thinh-no-cua-hai-vuong" || (cameFromBeam && prev.pending?.kind === "beam" && fieldMon(prev, prev.pending.caster)?.cardId === "con-thinh-no-cua-hai-vuong");
         if (rageCast && hits.length > 0) {
           // Cơn thịnh nộ của hải thần: video xoáy nước thay nổ đỏ (chủ game 06/11).
           for (const hit of hits) fxAt({ t: "tide", rank: "rage", x: hit.x, y: hit.y });

@@ -20,7 +20,7 @@ export type Move = Act | ["ok"] | ["keep"] | ["swapOpen", number[], number[]] | 
 
 export const ME = 0;
 
-const QUIET = new Set(["dodge", "nightSeen", "log", "live", "events", "stepNo", "fx", "tone", "glimpse", "seq"]);
+const QUIET = new Set(["dodge", "nightSeen", "log", "live", "events", "stepNo", "fx", "acts", "tone", "glimpse", "seq"]);
 /** Trường chỉ còn đến việc kế tiếp: một lời từ chối (`note`) cũng xoá chúng, nên việc bị xoá không tính là trận đổi. */
 const FADES = ["skill", "starPing", "mends", "rites", "trap"] as const;
 type Bag = Record<string, unknown>;

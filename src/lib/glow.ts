@@ -152,7 +152,7 @@ const SLOTS = [0, 1, 2, 3, 4, 5] as Slot[];
 /* ── Hỏi luật ── */
 
 /** Phần của trận đổi cả khi việc bị từ chối. */
-const QUIET = new Set(["log", "live", "events", "stepNo", "fx", "tone", "glimpse", "seq", "starPing", "mends", "skill", "trap", "rites"]);
+const QUIET = new Set(["log", "live", "events", "stepNo", "fx", "acts", "tone", "glimpse", "seq", "starPing", "mends", "skill", "trap", "rites"]);
 
 const blank = (a: unknown): boolean => !a || (typeof a === "object" && !Array.isArray(a) && Object.values(a).every((one) => !one));
 

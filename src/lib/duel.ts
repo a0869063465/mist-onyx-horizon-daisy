@@ -671,6 +671,33 @@ export type FastWait = {
   call?: { via?: "declare" | "use"; aim?: string | null; extra?: string | null; skipGnaw?: boolean; hand?: number; source?: string | null };
 };
 
+/**
+ * Một việc đã nổ thật (chủ game 28/12: "Nếu code không xảy ra mà hiệu ứng vẫn có nên xem lại, chúng nên khóa vào nhau").
+ * Luật ghi đúng lúc đòn, kỹ năng, phép tính xong; bị chặn, bị nuốt, bị huỷ, kẻ ra đòn chết trước hay bị từ chối thì KHÔNG có dòng.
+ * Chỉ để chiếu hiệu ứng (`fx-acts.ts`), luật không đọc lại. Thuần JSON để qua mạng còn nguyên.
+ */
+export type FxAct = {
+  /** Tăng dần trong một trận. */
+  id: number;
+  kind: "blow" | "skill" | "spell" | "lash";
+  /** Nổ từ đâu: `pending` = việc đang chờ trong chuỗi, `now` = dùng là nổ ngay, còn lại là phản ứng cùng tên trong `Hold` hoặc Trả đòn. */
+  src: FxActSrc;
+  /** Quái ra đòn (phép thì null). */
+  by: string | null;
+  cardId: string;
+  index?: number;
+  /** uid quái trúng, `null` = người chơi hoặc cả sân. */
+  target: string | null;
+  /** Đòn lao vào ô trống: mục tiêu rời ô giữa chuỗi, kẻ đánh vẫn lao (L3, 16/12). */
+  void?: true;
+  hits?: string[];
+  vols?: number[];
+  /** Các dòng nhật ký của đúng việc này, và sắc thái của nó. */
+  say: string;
+  tone: Duel["tone"];
+};
+export type FxActSrc = "pending" | "now" | "counter" | "duo" | "rush" | "hoof" | "hexAtk" | "veil";
+
 export type Duel = {
   players: [Player, Player];
   /** Người đang giữ quyền hành động. Quyền nhường qua lại trong một vòng (`yieldTurn`, `endTurn`). */
@@ -810,6 +837,8 @@ export type Duel = {
   fx: number;
   tone: "hit" | "spell" | "heal" | "info";
   skill?: { id: string; index: number; aim?: string | null; hits?: string[]; vols?: number[] } | null;
+  /** Sổ việc ĐÃ NỔ THẬT, theo thứ tự (chủ game 28/12): màn trận chỉ phát hình, âm của đòn, kỹ năng, phép có tên ở đây. Xem `FxAct`. */
+  acts?: FxAct[];
   starPing: { side: Side; stars: number } | null;
   glimpse: string[] | null;
   echo?: string | null;
@@ -2017,6 +2046,29 @@ function monsterTarget(state: Duel, uid: string | null | undefined): EventTarget
   if (!uid) return null;
   const mon = state.players.flatMap((player) => player.field).find((unit) => unit?.uid === uid);
   return { kind: "monster", cardId: mon?.cardId ?? null, uid };
+}
+
+/** Sổ việc giữ chừng này dòng cuối: đủ cho một chuỗi dài nhất, trận gửi qua mạng không phình. */
+const ACT_KEEP = 12;
+/** Việc đang tính nằm ở đâu trong chuỗi (`FxAct.src`). */
+let actSrc: FxActSrc = "now";
+function actFrom<T>(src: FxActSrc, run: () => T): T {
+  const outer = actSrc;
+  actSrc = src;
+  try {
+    return run();
+  } finally {
+    actSrc = outer;
+  }
+}
+
+/** Ghi một việc vừa nổ thật vào sổ (`before` = trận ngay trước việc đó, lấy các dòng nhật ký của riêng nó). */
+function logAct(before: Duel, after: Duel, act: Omit<FxAct, "id" | "src" | "say" | "tone">): Duel {
+  const acts = after.acts ?? [];
+  const say = after.log.slice(before.log.length);
+  // Sắc thái của dòng tả việc đó, không phải dòng phụ theo sau ("được Trả đòn", "kết thúc").
+  const tone = after.skill || !say.length ? after.tone : act.kind === "blow" ? "hit" : "spell";
+  return { ...after, acts: [...acts.slice(1 - ACT_KEEP), { ...act, id: (acts.at(-1)?.id ?? 0) + 1, src: actSrc, say: say.join(" "), tone }] };
 }
 
 function note(state: Duel, line: string, tone: Duel["tone"] = "info"): Duel {
@@ -9725,9 +9777,16 @@ function pickCounterCore(state: Duel, mode: "phys"): Duel {
   const mine = state.players[side].field.find((unit) => unit?.uid === ask.uid) ?? null;
   const from = state.players[fromSide].field.find((unit) => unit?.uid === ask.from) ?? null;
   if (!mine || mine.hp <= 0 || !from || from.hp <= 0) return done(state);
-  const next = hopGuard(state, (armed) => counterBlow(armed, side, fromSide, mine.uid, from.uid), { restore: true });
+  const blown = hopGuard(state, (armed) => counterBlow(armed, side, fromSide, mine.uid, from.uid), { restore: true });
+  const next = blown.fx === state.fx ? blown : actFrom("counter", () => logAct(state, blown, { kind: "blow", by: mine.uid, cardId: mine.cardId, target: from.uid }));
   const marked = traced(state, done(next), { kind: "attack-monster", actor: side, ok: true, cardId: mine.cardId, target: monsterTarget(state, from.uid), end: null });
   return marked.winner !== null ? { ...marked, step: "over" } : marked;
+}
+
+/** Quái đang ra đòn của một việc đang chờ. */
+function strikerOf(pending: Exclude<Pending, null>): string | null {
+  if (pending.kind === "beam" || pending.kind === "gnaw-skill") return pending.caster;
+  return pending.kind === "melee" || pending.kind === "face" || pending.kind === "gnaw" ? pending.attacker : null;
 }
 
 /** Đòn Trả đòn bằng tay của `uid` lên `fromUid` (chưa đóng câu hỏi Trả đòn). */
@@ -10072,6 +10131,13 @@ function passResponseCore(state: Duel): Duel {
   if (pending.kind === "spell" && pending.turned && (pending.cardId === "soi-xich-dia-nguc" || pending.cardId === "phan-nguyen")) return arrowLand(state, pending);
   if (hold.breeze) return breezeBlock(state, pending);
   if (hold.mirror && (pending.kind === "melee" || (pending.kind === "face" && !pending.skill))) return mirrorBlock(state, pending.attacker);
+  return actFrom("pending", () => landPending(state, hold, pending));
+}
+
+/** Hết phản ứng, không ai chặn: chính đòn, kỹ năng hay phép đang chờ nổ, và được ghi vào sổ `acts`. */
+function landPending(state: Duel, hold: Hold, pending: Exclude<Pending, null>): Duel {
+  const foe = (1 - state.turn) as Side;
+  const onField = (side: Side, uid: string | null | undefined) => state.players[side].field.find((unit) => unit?.uid === uid) ?? null;
   if (pending.kind === "spell") {
     const ownerSide = pending.owner;
     const open = { ...state, step: "main" as const, pending: null, hold: null, turn: ownerSide };
@@ -10080,7 +10146,8 @@ function passResponseCore(state: Duel): Duel {
     const tolls = [...handTolls(owner), false];
     const target = redirectCover(state.players[(1 - ownerSide) as Side].field, pending.target) ?? pending.target;
     const armed = commitGuardShot(patch(open, ownerSide, { ...owner, hand, tolls }), pending.source ?? "", target ?? "", false);
-    const resolved = castSpell(armed, hand.length - 1, target, true, pending.source ?? null);
+    const cast = castSpell(armed, hand.length - 1, target, true, pending.source ?? null);
+    const resolved = onlyNoted(armed, cast) ? cast : logAct(armed, cast, { kind: "spell", by: null, cardId: pending.cardId, target: target ?? null });
     const released = releaseGuardMark(resolved, target);
     const foeSide = (1 - ownerSide) as Side;
     const aimedFoe = Boolean(pending.target && state.players[foeSide].field.some((mon) => mon?.uid === pending.target));
@@ -10091,7 +10158,21 @@ function passResponseCore(state: Duel): Duel {
     const blocker = hold.blocker;
     const mon = blocker ? state.players[foe].field.find((unit) => unit?.uid === blocker) ?? null : null;
     const legal = canIntercept(mon, Boolean(blocker));
-    const faced = { ...resolveFace(state, legal ? blocker : null, legal && hold.blockerSkill), hold: null };
+    const attacker = onField(state.turn, pending.attacker);
+    const landed = resolveFace(state, legal ? blocker : null, legal && hold.blockerSkill);
+    const opened = Boolean(landed.reel && !state.reel) || landed.pending === pending;
+    const faced: Duel = {
+      ...(attacker && landed.fx !== state.fx && !opened
+        ? logAct(state, landed, {
+            kind: pending.skill ? "skill" : "blow",
+            by: attacker.uid,
+            cardId: attacker.cardId,
+            ...(pending.skill ? { index: attacker.cardId === "may-quay-thuong" ? 1 : 0 } : {}),
+            target: legal ? blocker : null,
+          })
+        : landed),
+      hold: null,
+    };
     const resolved = pending.skill ? faced : swordEcho(state, faced, pending.attacker, legal ? blocker : null);
     return legal && blocker ? afterBlow(state, resolved, blocker, pending.attacker) : resolved;
   }
@@ -10108,16 +10189,26 @@ function passResponseCore(state: Duel): Duel {
       const rob = slayerRobAsk(state, defender, attacker);
       if (rob) return rob;
     }
-    const resolved = swordEcho(state, { ...resolveMelee(state, pending.attacker, defenderUid), hold: null, slayerRob: null }, pending.attacker, defenderUid);
+    const blown = resolveMelee(state, pending.attacker, defenderUid);
+    const struck = !attacker || blown.pending === pending
+      ? blown
+      : defender
+        ? blown.fx === state.fx ? blown : logAct(state, blown, { kind: "blow", by: attacker.uid, cardId: attacker.cardId, target: defender.uid })
+        : logAct(state, blown, { kind: "blow", by: attacker.uid, cardId: attacker.cardId, target: defenderUid, void: true });
+    const resolved = swordEcho(state, { ...struck, hold: null, slayerRob: null }, pending.attacker, defenderUid);
     return robbed ? resolved : afterBlow(state, resolved, defenderUid, pending.attacker);
   }
   if (pending.kind === "beam" && pending.index === HORN_SKILL && !pending.back) {
     // Sấm lôi phá nổ bằng đường đòn sừng cũ: có mục tiêu là đánh quái, không có là bắn vào người.
     const blow: Pending = pending.target ? { kind: "melee", attacker: pending.caster, defender: pending.target } : { kind: "face", attacker: pending.caster };
-    return passResponseCore({ ...state, pending: blow });
+    return landPending({ ...state, pending: blow }, hold, blow);
   }
   if (pending.kind === "beam") {
-    if (pending.back) return finishRebound(state);
+    if (pending.back) {
+      const bounced = finishRebound(state);
+      const caster = state.players.flatMap((player) => player.field).find((unit) => unit?.uid === pending.caster) ?? null;
+      return caster && bounced.players !== state.players ? logAct(state, bounced, { kind: "skill", by: caster.uid, cardId: caster.cardId, index: pending.index, target: pending.target }) : bounced;
+    }
     const blocker = hold.blocker;
     const mon = blocker ? state.players[(1 - state.turn) as Side].field.find((unit) => unit?.uid === blocker) ?? null : null;
     const legal = canIntercept(mon, Boolean(blocker));
@@ -10147,8 +10238,9 @@ function passResponseCore(state: Duel): Duel {
       // The wheel turns only now that the chain is over (chủ game 30/10): its owner pulls it.
       return note({ ...open, wheel: { id: state.seq + 1, uid: pending.caster, target, index: pending.index, sector: null, paid: pending.paid } }, "Vòng quay thời gian mở ra.", "spell");
     }
-    if (pending.index === 8 && open.echo === pending.caster) return swordFollow(open, target, true);
-    if (pending.index === 9 && open.last === pending.caster) return swordLast(open, target, true);
+    const more = pending.index === 8 && open.echo === pending.caster ? swordFollow(open, target, true) : pending.index === 9 && open.last === pending.caster ? swordLast(open, target, true) : null;
+    // Đòn thêm của Kiếm sĩ lửa thiêng không đi qua `useSkillCore`: hụt (hết mục tiêu, không đủ máu hay mana) thì không quái nào đổi.
+    if (more) return witch && more.players !== open.players && more.log.length > open.log.length && /gây/.test(more.log[open.log.length] ?? "") ? logAct(open, more, { kind: "skill", by: witch.uid, cardId: witch.cardId, index: pending.index, target }) : more;
     const land = (from: Duel) => useSkill(from, pending.caster, target, pending.index, true, pending.extra ?? null, true);
     const resolved = releaseGuardMark(withPrepaid(open, state.turn, pending.paid, (from) => withCovers(hold.covers, () => (pending.spelled ? hopSpelled(() => land(from)) : land(from)))), target);
     if (!harmSkill(ownerCard(state, pending.caster), pending.index)) return resolved;
@@ -10160,7 +10252,12 @@ function passResponseCore(state: Duel): Duel {
     return afterBlow(state, resolved, target, pending.caster);
   }
   if (pending.kind === "gnaw" || pending.kind === "gnaw-skill") return { ...answerGnaw(state, false), hold: null };
-  if (pending.kind === "lash") return finishLash(state);
+  if (pending.kind === "lash") {
+    const lashed = finishLash(state);
+    const bird = onField(pending.owner, pending.bird);
+    const hit = onField((1 - pending.owner) as Side, pending.foe);
+    return bird && hit && hit.hp > 0 ? logAct(state, lashed, { kind: "lash", by: bird.uid, cardId: bird.cardId, target: hit.uid }) : lashed;
+  }
   return { ...state, step: "main", pending: null, hold: null };
 }
 
@@ -12450,7 +12547,7 @@ function gratisSettle(state: Duel, gratis: { side: Side; base: number } | undefi
 
 /** `after` differs from `before` only in what a refusal note writes. */
 function onlyNoted(before: Duel, after: Duel): boolean {
-  const quiet = new Set(["live", "log", "stepNo", "seq", "fx", "tone", "starPing", "events", "skill"]);
+  const quiet = new Set(["live", "log", "stepNo", "seq", "fx", "tone", "starPing", "events", "skill", "acts"]);
   const keys = new Set([...Object.keys(before), ...Object.keys(after)]) as Set<keyof Duel>;
   for (const key of keys) {
     if (quiet.has(key as string)) continue;
@@ -13055,7 +13152,7 @@ const EATABLE = new Set([MULTI_WORN, "song-sat", "tan-cong-than-toc", "bay-thu",
 
 /** The board kept to swallow an answer: what it was just before, the answer's cost paid; the record keeps going on. */
 function restoreEaten(now: Duel, back: Duel): Duel {
-  return { ...back, log: now.log, events: now.events, live: now.live, stepNo: now.stepNo, seq: Math.max(now.seq, back.seq), fx: now.fx };
+  return { ...back, log: now.log, events: now.events, live: now.live, stepNo: now.stepNo, seq: Math.max(now.seq, back.seq), fx: now.fx, acts: now.acts };
 }
 
 export function castSpell(state: Duel, handIndex: number, targetUid: string | null = null, replay = false, sourceUid: string | null = null): Duel {
@@ -16088,7 +16185,7 @@ function useSkillBody(state: Duel, uid: string, targetUid: string | null, skillI
   const counter = counterStart(state, uid);
   if (counter && "refused" in counter) return counter.refused;
   if (counter) {
-    const next = run(counter.state);
+    const next = actFrom("counter", () => run(counter.state));
     if (next === counter.state) return state;
     // The skill refused (only a note, nothing moved): the Trả đòn fee goes back too.
     if (onlyNoted(counter.state, next)) {
@@ -16171,7 +16268,19 @@ function useSkillCore(state: Duel, uid: string, targetUid: string | null, skillI
         ...(armed.skill?.hits ? { hits: armed.skill.hits, vols: armed.skill.vols, aim: armed.skill.aim ?? targetUid, index: armed.skill.index } : {}),
       },
     };
-    const tided = tomeSkill(state, tideSkill(state, next, uid, targetUid, skillIndex), caster, targetUid, skillIndex);
+    const done = tomeSkill(state, tideSkill(state, next, uid, targetUid, skillIndex), caster, targetUid, skillIndex);
+    // Bị từ chối (chỉ có dòng chữ), hoặc mới mở vòng quay, mới vào chuỗi chờ: chưa nổ, không ghi.
+    const waits = Boolean((done.reel && !state.reel) || (done.wheel && !state.wheel) || (done.pending && done.pending !== state.pending && strikerOf(done.pending) === uid));
+    const tided = !caster || waits || done.acts !== state.acts || onlyNoted(state, result)
+      ? done
+      : logAct(state, done, {
+          kind: "skill",
+          by: caster.uid,
+          cardId: caster.cardId,
+          index: next.skill?.index ?? skillIndex,
+          target: next.skill?.aim ?? targetUid,
+          ...(next.skill?.hits ? { hits: next.skill.hits, vols: next.skill.vols } : {}),
+        });
     if (silent) return tided;
     const marked = traceSkill(state, tided, uid, targetUid, skillIndex);
     return withResults(state, marked, { blocked: false, reflect: false, turn: false });
@@ -20552,8 +20661,9 @@ function hexAtkLand(state: Duel): Duel {
     : mage.cardId === NIGHT_WITCH
       ? nightShot(stamped, job.side, mage, face ? null : job.target)?.state ?? note(stamped, "Hắc thuật công kích không còn mục tiêu.", "spell")
       : hopSpelled(() => castOrb(stamped, job.side, mage, face ? null : job.target, 0, true));
-  if (struck.winner !== null) return { ...struck, step: "over", hold: null };
-  return { ...struck, step: state.step, pending: state.pending, turn: state.turn, hold: { ...hold, hexAtk: undefined } };
+  const shot = mage && (face || victim) && struck.players !== stamped.players ? actFrom("hexAtk", () => logAct(stamped, struck, { kind: mage.cardId === MAGIC_SWORD ? "blow" : "skill", by: mage.uid, cardId: mage.cardId, index: 0, target: face ? null : job.target })) : struck;
+  if (shot.winner !== null) return { ...shot, step: "over", hold: null };
+  return { ...shot, step: state.step, pending: state.pending, turn: state.turn, hold: { ...hold, hexAtk: undefined } };
 }
 /** Ngàn đao dùng được ngay: có Phù Thuỷ Áo Đen còn sống và đối thủ còn quái để nhắm. */
 export function knifeReady(state: Duel, side: Side): boolean {
@@ -22934,7 +23044,7 @@ function setShred(state: Duel, uid: string, shred: FieldMon["shred"]): Duel {
 function duoStrike(state: Duel, side: Side, pick: DuoPick, target: string, label = "Song sát"): Duel {
   impMute += 1;
   try {
-    return duoStrikeBody(state, side, pick, target, label);
+    return actFrom(label === RUSH_NAME ? "rush" : label === HOOF_NAME ? "hoof" : "duo", () => duoStrikeBody(state, side, pick, target, label));
   } finally {
     impMute -= 1;
   }
@@ -22977,11 +23087,11 @@ function duoPlainBlow(state: Duel, side: Side, uid: string, victimSide: Side, vi
   const armed = swung === mon ? state : patch(state, side, { ...state.players[side], field: state.players[side].field.map((unit) => (unit?.uid === mon.uid ? swung : unit)) as Player["field"] });
   const next = armed.players[victimSide].field.map((unit) => (unit?.uid === victim.uid ? hit : unit)) as Player["field"];
   const healBit = mended > 0 ? ` ${cardOf(mon).name} hồi ${mended} máu.` : "";
-  const struck = note(
+  const struck = logAct(state, note(
     patch(armed, victimSide, dropDead({ ...armed.players[victimSide], field: next })),
     `${label}: ${cardOf(mon).name} đánh thường lên ${cardOf(victim).name}, gây ${lost} sát thương${magic ? " phép" : ""}.${healBit}`,
     "hit",
-  );
+  ), { kind: "blow", by: mon.uid, cardId: mon.cardId, target: victim.uid });
   const mends = mended > 0 ? { mends: [...(struck.mends ?? []), { uid: mon.uid, n: mended }] } : {};
   return checkWinner({ ...struck, ...mends });
 }
@@ -23373,7 +23483,8 @@ function hoofFace(state: Duel, hoof: { side: Side; target: string; uid: string }
   const field = you.field.map((unit) => (unit?.uid === mon.uid ? swung : unit)) as Player["field"];
   const hit = patch(patch(state, hoof.side, { ...you, field }), foe, { ...them, hp: them.hp - dealt });
   const healBit = mended > 0 ? ` ${cardOf(mon).name} hồi ${mended} máu.` : "";
-  const struck = note(hit, `${HOOF_NAME}: ${cardOf(mon).name} đánh thường vào người chơi, gây ${dealt} ${magic ? "sát thương phép" : "máu"}.${healBit}`, "hit");
+  const blow = note(hit, `${HOOF_NAME}: ${cardOf(mon).name} đánh thường vào người chơi, gây ${dealt} ${magic ? "sát thương phép" : "máu"}.${healBit}`, "hit");
+  const struck = actFrom("hoof", () => logAct(state, blow, { kind: "blow", by: mon.uid, cardId: mon.cardId, target: null }));
   const mends = mended > 0 ? { mends: [...(struck.mends ?? []), { uid: mon.uid, n: mended }] } : {};
   const done = checkWinner({ ...struck, ...mends });
   const marked = traced(state, done, { kind: "attack-face", actor: hoof.side, ok: true, cardId: mon.cardId, target: { kind: "face" }, end: null });
@@ -23743,7 +23854,8 @@ function veilLand(state: Duel): Duel {
   const target = next.players[(1 - side) as Side].field.find((unit) => unit?.uid === foe && unit.hp > 0);
   if (!target) return note(next, "Quái địch đã rời sân, Quả cầu bóng tối không có mục tiêu.", "spell");
   const caster = next.players[side].field.find((unit) => unit?.uid === mon.uid) ?? mon;
-  return hopSpelled(() => castOrb(next, side, caster, foe, 0, true));
+  const shot = hopSpelled(() => castOrb(next, side, caster, foe, 0, true));
+  return shot.players === next.players ? shot : actFrom("veil", () => logAct(next, shot, { kind: "skill", by: caster.uid, cardId: caster.cardId, index: 0, target: foe }));
 }
 
 /** Dùng Màn che phù thuỷ. */
