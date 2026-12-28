@@ -1556,6 +1556,7 @@ export const PENDING_NOTES: string[] = [
   "Long thần hoàn giảm từ 3 sao xuống 2 sao, và chỉ Biến hoá khi bạn đủ 3 sao.",
   "Cài đặt có mục Báo sự cố: ghi ngắn chuyện gì xảy ra rồi bấm Tải tệp báo sự cố để gửi cho nhà phát triển.",
   "Ở chế độ Vs Máy, máy biết chặn đòn cho hàng sau, chặn kỹ năng, và dùng Hồi sinh quái thú, Gươm ánh sáng, Bí kíp ma thuật.",
+  "Quái thú đã tấn công, dùng skill hoặc chặn đòn thì không dung hợp được cho đến hết lượt, kể cả khi bị Mê hoặc hay Dụ dỗ ép đánh. Quái thú chỉ Trả đòn, dùng Điều động hay ra đòn vì Song sát, Tấn công thần tốc thì vẫn dung hợp được.",
 ];
 
 function remarkOf(notes: string[]) {

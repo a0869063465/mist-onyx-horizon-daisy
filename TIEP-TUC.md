@@ -17,8 +17,9 @@ Cách ghi: mỗi việc 1 dòng ngắn (dưới 150 ký tự) ở "Đang dở"; 
 - CẢI THIỆN QUY TRÌNH 28/12: chụp cảnh, sửa máy, báo sự cố XONG (chưa áp main); còn lỗi Kuriboh, khoá hiệu ứng/glow chờ ok.
 
 ## Đang dở: còn việc hoặc chờ chủ game
+- Cửa rời sân chung [C][M]: `leaveDoor` (duel.ts), bài `roi-san-rules`; hàm mới đổi sân phải qua `traced` hoặc cửa này; còn hỏi hiệu ứng lúc lên sân.
 - Báo sự cố [M]: xong, chờ áp main; nhận tệp `su-co-*.json` thì so bản êm với bản lỗi (`builds`).
-- Cấm dung hợp quái đã hành động [C]: CHƯA trên main (đã hoàn lại 27/12); làm nốt sau 2 tác nhân, luật đã chốt đủ.
+- Cấm dung hợp quái đã hành động [C][M]: XONG 28/12 (bài 25/25), chưa áp main; hỏi lại Vó ngựa, Hắc thuật công kích.
 - 2 máy Yami Yugi (đã áp main) [M]: máy chưa biết dùng Hồi sinh quái thú, Gươm ánh sáng, Bí kíp ma thuật.
 - Hàng nhịp hiệu ứng (đã áp main) [M]: Song sát còn nổ chung 1 nhịp; cách dùng `docs/hieu-ung-hang-nhip.md`.
 - Đập phá 25/12: chờ ok khoá 2 lượt + lá chắn cho dung hợp thiếu sao; Hoa ác ma, Hoa mãng xà tăng máu CHƯA làm.
