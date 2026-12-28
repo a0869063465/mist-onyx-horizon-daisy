@@ -1935,7 +1935,7 @@ function tradeDiff(was: Duel["players"][0], now: Duel["players"][0]): { lost: st
 
 /**
  * Quái bị ĐẨY VỀ TAY (Hoán vị từ trường của nam châm, chủ game 18/12): còn sống, rời sân, và dòng báo mới nói "bị đẩy về tay".
- * Không phải bị hạ nên không hiện "Hạ"; lá bay từ ô lên tay như cảnh rút bài (DrawFlight có `from`).
+ * Không phải bị hạ nên không hiện "Hạ"; lá bay từ ô lên tay như cảnh rút bài (DrawFlight có `from`). Robot mini tự về tay (lắp ghép mất Long thần) cũng vậy.
  */
 function pushedHome(prev: Duel | null, next: Duel): Array<{ side: Side; index: number; mon: FieldMon }> {
   if (!prev || prev === next) return [];
@@ -1943,13 +1943,15 @@ function pushedHome(prev: Duel | null, next: Duel): Array<{ side: Side; index: n
   const pushed = fresh.some((line) => /bị đẩy về tay/.test(line ?? ""));
   // Chiến binh thỏ đen né trượt (Nhảy qua lại): "…né trượt, nhảy về tay"; chỉ nhận đúng con thỏ, không nhận quái chết cùng lúc.
   const hopped = fresh.some((line) => /Nhảy qua lại: .*né trượt, nhảy về tay/.test(line ?? ""));
-  if (!pushed && !hopped) return [];
+  // Long thần hoàn rời sân (mọi đường: Phủ sương mù, Hoán đổi, bị hạ…) thì Robot mini đang lắp ghép về tay: không phải bị hạ.
+  const undocked = fresh.some((line) => /trở về tay vì Long thần hoàn đã rời sân/.test(line ?? ""));
+  if (!pushed && !hopped && !undocked) return [];
   const out: Array<{ side: Side; index: number; mon: FieldMon }> = [];
   for (const side of [0, 1] as const) {
     prev.players[side].field.forEach((mon, index) => {
       if (!mon || mon.hp <= 0) return;
       const hopper = hopped && mon.cardId === "chien-binh-tho-den";
-      if (!pushed && !hopper) return;
+      if (!pushed && !hopper && !(undocked && mon.dock)) return;
       const stays = next.players[0].field.some((unit) => unit?.uid === mon.uid) || next.players[1].field.some((unit) => unit?.uid === mon.uid);
       // Thỏ đang bị đổi chủ (`abroad`) về tay chủ gốc, nên chỉ cần một bên có thêm lá.
       const grew = next.players[side].reserve.length > prev.players[side].reserve.length || (hopper && next.players[1 - side].reserve.length > prev.players[1 - side].reserve.length);
@@ -2755,6 +2757,8 @@ function PlayPage() {
   /** Quái bị đẩy về tay (chủ game 18/12): mỗi con là một hình lá bay từ ô của nó về tay bài. */
   const [homeGhosts, setHomeGhosts] = useState<Array<{ key: number; mon: FieldMon; rect: { left: number; top: number; width: number; height: number }; to: { x: number; y: number } }>>([]);
   const homeSeen = useRef<Duel | null>(null);
+  /** Robot mini chờ Long thần hoàn vỡ xong mới bay về tay (lúc bị hạ); `run(ms)` cho bay sau `ms`, gọi 1 lần. */
+  const dockHeld = useRef<{ docks: string[]; run: (ms: number) => void } | null>(null);
   const boxSeen = useRef<Duel | null>(null);
   const [boxShow, setBoxShow] = useState<{ key: number; host: HTMLElement; spots: BoxSpot[] } | null>(null);
   const [recallPick, setRecallPick] = useState<number[]>([]);
@@ -3617,22 +3621,47 @@ function PlayPage() {
     const reserveLen = mineSide === undefined ? 0 : duel.players[mineSide].reserve.length;
     const born: DrawFlight[] = [];
     let mineN = 0;
+    // Long thần hoàn bị HẠ (lá vào mộ) thì Robot mini đứng nguyên ô chờ Long thần vỡ xong rồi mới bay về tay (chủ game 28/12).
+    const dragonsGone = (state: Duel) => state.players.reduce((sum, player) => sum + (player.spent ?? []).filter((id) => id === "long-than-hoan").length, 0);
+    const died = dragonsGone(duel) > dragonsGone(before);
+    const later: Array<{ row: (typeof rows)[number]; flight: DrawFlight }> = [];
     rows.forEach((row, n) => {
       const el = document.querySelector<HTMLElement>(`[data-slot="${row.side}-${row.index}"]`);
       if (!el) return;
       const rect = el.getBoundingClientRect();
       const mine = rect.top + rect.height / 2 > window.innerHeight / 2;
       const delay = n * 0.14;
+      const out = died && row.mon.dock ? { push: (flight: DrawFlight) => later.push({ row, flight }) } : born;
       if (mine) {
         const target = `r:${reserveLen - mineRows.length + mineN}`;
         mineN += 1;
-        born.push({ id: (flightId.current += 1), side: "you", target, delay, from: rect, faceUp: true });
+        out.push({ id: (flightId.current += 1), side: "you", target, delay, from: rect, faceUp: true });
       } else {
         // Lá đối thủ đang ngửa trên tay (Con mắt thấu sự thật, xem lại trận) thì bay về tay cũng ngửa (chủ game 19/12).
         const open = Boolean(replay) || (shownCounts(duel.players[row.side]).get(row.mon.cardId) ?? 0) > 0;
-        born.push({ id: (flightId.current += 1), side: "foe", delay, from: rect, ...(open ? { faceUp: true, faceSrc: artSrc(row.mon.cardId) } : {}) });
+        out.push({ id: (flightId.current += 1), side: "foe", delay, from: rect, ...(open ? { faceUp: true, faceSrc: artSrc(row.mon.cardId) } : {}) });
       }
     });
+    if (later.length) {
+      const held = later.map(({ row }) => ({ id: floaterSeq++, side: row.side, index: row.index, mon: row.mon }));
+      const ids = new Set(held.map((item) => item.id));
+      setLinger((current) => [...current, ...held]);
+      let done = false;
+      const job = {
+        docks: later.map(({ row }) => row.mon.dock!),
+        run: (ms: number) => {
+          if (done) return;
+          done = true;
+          holdBusy(ms + 900, 6000);
+          setFlights((list) => [...list, ...later.map(({ flight }, n) => ({ ...flight, delay: ms / 1000 + n * 0.14 }))]);
+          later.forEach((_, n) => window.setTimeout(() => setLinger((current) => current.filter((item) => item.id !== held[n]!.id)), ms + n * 140));
+          window.setTimeout(() => setLinger((current) => current.filter((item) => !ids.has(item.id))), ms + 2000);
+        },
+      };
+      dockHeld.current = job;
+      // Không có cảnh bị hạ nào nhận việc (tab ẩn, tua nhanh…) thì cho bay luôn.
+      window.setTimeout(() => job.run(0), 150);
+    }
     if (!born.length) return;
     holdBusy(900);
     setFlights((list) => [...list, ...born]);
@@ -6315,6 +6344,9 @@ function PlayPage() {
       const rest = shown.falls.filter((fall) => !fall.laser);
       if (beamed.length) arm(beamed, LASER_MS + (gazeShot ? pre : 0));
       if (rest.length) arm(rest, pre + Math.max(0, wait) + Math.max(0, ...rest.map((fall) => fall.hold ?? 0)));
+      const docked = dockHeld.current;
+      const lord = docked && shown.falls.find((fall) => docked.docks.includes(fall.mon.uid));
+      if (docked && lord) docked.run((lord.laser ? LASER_MS + (gazeShot ? pre : 0) : pre + Math.max(0, wait) + (lord.hold ?? 0)) + SHATTER_MS);
       // Cấp số nhân (chủ game 10/12): Kuriboh bị hạ bằng skill/đòn thường (không nổ) thì hiệu ứng tiêu diệt chạy xong
       // rồi hai Kuriboh mới mới hiện.
       if (shown.falls.some((fall) => fall.mon.cardId === "cuc-bong-ma-quai" && fall.mon.mult)) {
