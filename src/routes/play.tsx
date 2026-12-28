@@ -310,6 +310,7 @@ import {
   OSIRIS_SKY,
   fuse,
   fuseField,
+  fieldFuseMats,
   fieldFusionsFor,
   fuseSet,
   sisterSlots,
@@ -8662,8 +8663,9 @@ function PlayPage() {
         if (!at || !hitsHand(at.x, at.y)) openStage(payload.index);
         return;
       }
-      const partner = foeUid ? you.field.find((unit) => unit?.uid === foeUid) : null;
-      const ids = you.field.filter((unit): unit is NonNullable<typeof unit> => Boolean(unit)).map((unit) => unit.cardId);
+      const mats = fieldFuseMats(duel, viewer);
+      const partner = foeUid ? mats.find((unit) => unit.uid === foeUid) : null;
+      const ids = mats.map((unit) => unit.cardId);
       const recipe = partner ? findFusion(payload.card.id, partner.cardId) ?? findKnightFusion(payload.card.id, partner.cardId, ids) : null;
       if (canPlay && recipe && partner && slotEl && owner === viewer && index >= 0 && index < FIELD_SLOTS) {
         // Dropping a card on its fusion partner plays the same fusion scene as the Dung hợp button.
@@ -10167,7 +10169,8 @@ function PlayPage() {
 
   /** For three knights, the third one on the field and where it stands, so all three fly into the fusion scene. */
   function trioOf(handId: string, host: FieldMon): Pick<FuseShow, "third" | "c"> {
-    const third = thirdKnight(handId, host, you.field);
+    // Chỉ con dùng được làm nguyên liệu (đã hành động thì không bay vào, chủ game 27/12).
+    const third = duel ? thirdKnight(handId, host, fieldFuseMats(duel, viewer)) : null;
     if (!third) return {};
     const slot = you.field.findIndex((mon) => mon?.uid === third.uid);
     return { third: third.uid, c: boardSpot(document.querySelector(`[data-slot="${viewer}-${slot}"]`), { x: 50, y: 62, w: 18 }) };
