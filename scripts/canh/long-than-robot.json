@@ -1,0 +1,89 @@
+{
+  "ten": "Long thần hoàn bị hạ: 3 Robot mini chờ Long thần vỡ xong rồi bay về tay (28/12)",
+  "ben": [
+    {
+      "mau": 20,
+      "mana": [
+        5,
+        1
+      ],
+      "sao": 2,
+      "tay": [
+        "rong-con"
+      ],
+      "san": {
+        "0": {
+          "id": "long-than-hoan",
+          "uid": "rong",
+          "atk": 5,
+          "maxHp": 7,
+          "hp": 1,
+          "def": 0,
+          "dockBuff": 3,
+          "dragon": {
+            "last": 3,
+            "tier": 2
+          }
+        },
+        "3": {
+          "id": "robot-mini",
+          "uid": "r1",
+          "dock": "rong"
+        },
+        "4": {
+          "id": "robot-mini",
+          "uid": "r2",
+          "dock": "rong"
+        },
+        "5": {
+          "id": "robot-mini",
+          "uid": "r3",
+          "dock": "rong"
+        }
+      }
+    },
+    {
+      "mau": 20,
+      "mana": [
+        5,
+        1
+      ],
+      "sao": 2,
+      "tay": [
+        "rong-con"
+      ],
+      "san": {
+        "0": {
+          "id": "khong-lo-mot-mat",
+          "atk": 12
+        }
+      }
+    }
+  ],
+  "luot": 1,
+  "buoc": [
+    {
+      "bam": "1-0"
+    },
+    {
+      "bam": "nut:^Tấn công"
+    },
+    {
+      "bam": "0-0"
+    },
+    {
+      "bam": "ok",
+      "ten": "OK ra đòn"
+    },
+    {
+      "bam": "ok",
+      "ten": "không chặn"
+    },
+    {
+      "cho": 2000
+    }
+  ],
+  "them": {
+    "round": 1
+  }
+}

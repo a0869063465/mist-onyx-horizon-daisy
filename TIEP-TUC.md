@@ -16,6 +16,7 @@ Cách ghi: mỗi việc 1 dòng ngắn (dưới 150 ký tự) ở "Đang dở"; 
 ## Đang làm
 - Lá Robot đỏ 28/12: chờ chủ game trả lời 5 câu + gửi hình; chưa làm luật.
 - CẢI THIỆN QUY TRÌNH 28/12: chụp cảnh, sửa máy, báo sự cố XONG (chưa áp main); còn lỗi Kuriboh, khoá hiệu ứng/glow chờ ok.
+- Thử mắt bằng máy 28/12: Robot mini về tay (đã sửa), cấm dung hợp, đáp chuỗi, Báo sự cố, Long thần 2 sao đạt; chờ chủ game xem.
 
 ## Đang dở: còn việc hoặc chờ chủ game
 - Cửa rời sân chung [C][M]: `leaveDoor` (duel.ts), bài `roi-san-rules`; hàm mới đổi sân phải qua `traced` hoặc cửa này; còn hỏi hiệu ứng lúc lên sân.
@@ -39,7 +40,7 @@ Cách ghi: mỗi việc 1 dòng ngắn (dưới 150 ký tự) ở "Đang dở"; 
 - Cổng dung hợp môi trường [C][M]: chờ duyệt chữ Lưu ý đếm bộ; card-clock, hiệu ứng bay lá.
 - Dự báo dấu "?" [C][M]: "về tay" chưa có dấu; né phép hoãn cân bằng sau.
 - Dòng chảy trượt, Trả đòn né, sổ Cổng theo loại lá [C][M]: card-clock.
-- Dạy máy: đã nạp 19 ván 28/12 (ván thua không dạy), thiếu ván Yugi Duel Kingdom, ít Long thần/Fusion; 4 combo chờ giải thích.
+- Dạy máy: đã nạp 19 ván 28/12 (ván thua không dạy; đấu 2x180 cặp chưa thấy tăng thắng), thiếu ván Yugi Duel Kingdom, ít Long thần/Fusion; 4 combo chờ giải thích.
 - Màu chữ đợt 1-5 [C][M]: `gen_tags.py` chưa đồng bộ, `.banner` thiếu vàng; chờ báo cáo kiểm màu 3 mức.
 - Kiểm giao diện 21/12 [C][M]: còn quái dính `hex`, glow dung hợp khi ô khoá, Gặm nhắm.
 - C1a-C1f lá phép mới [C][M]: chờ duyệt chữ; fx riêng, icon tạm, card-clock, xác nhận tên C1c/C1e.
