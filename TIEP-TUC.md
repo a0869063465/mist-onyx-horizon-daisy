@@ -15,7 +15,7 @@ Cách ghi: mỗi việc 1 dòng ngắn (dưới 150 ký tự) ở "Đang dở"; 
 
 ## Đang làm
 - Lá Robot đỏ 28/12: chờ chủ game trả lời 5 câu + gửi hình; chưa làm luật.
-- CẢI THIỆN QUY TRÌNH 28/12: chụp cảnh, sửa máy, báo sự cố XONG (chưa áp main); còn lỗi Kuriboh, khoá hiệu ứng/glow chờ ok.
+- ĐỢT ĐÊM 28/12 XONG trên nhánh làm việc, CHƯA áp main: chờ chủ game thử mắt + trả lời 5 câu (docs/da-chot.md).
 - Thử mắt bằng máy 28/12: Robot mini về tay (đã sửa), cấm dung hợp, đáp chuỗi, Báo sự cố, Long thần 2 sao đạt; chờ chủ game xem.
 
 ## Đang dở: còn việc hoặc chờ chủ game
