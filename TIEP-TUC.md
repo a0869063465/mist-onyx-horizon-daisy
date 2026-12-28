@@ -18,7 +18,7 @@ Cách ghi: mỗi việc 1 dòng ngắn (dưới 150 ký tự) ở "Đang dở"; 
 
 ## Đang dở: còn việc hoặc chờ chủ game
 - Báo sự cố [M]: xong, chờ áp main; nhận tệp `su-co-*.json` thì so bản êm với bản lỗi (`builds`).
-- Cấm dung hợp quái đã hành động [C]: chỉ ở `claude/blissful-newton-bxq41z`, còn `trioOf`; chờ xác nhận quái ra đòn vì phép.
+- Cấm dung hợp quái đã hành động [C]: CHƯA trên main (đã hoàn lại 27/12); làm nốt sau 2 tác nhân, luật đã chốt đủ.
 - 2 máy Yami Yugi (đã áp main) [M]: máy chưa biết dùng Hồi sinh quái thú, Gươm ánh sáng, Bí kíp ma thuật.
 - Hàng nhịp hiệu ứng (đã áp main) [M]: Song sát còn nổ chung 1 nhịp; cách dùng `docs/hieu-ung-hang-nhip.md`.
 - Đập phá 25/12: chờ ok khoá 2 lượt + lá chắn cho dung hợp thiếu sao; Hoa ác ma, Hoa mãng xà tăng máu CHƯA làm.
