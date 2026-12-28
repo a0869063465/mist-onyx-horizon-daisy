@@ -1,5 +1,6 @@
 // Luật Hắc thuật công kích (chủ game 12/12): lá ngoài bộ do Hắc pháp sư tạo, siêu tốc 1 mana. Chọn Phù Thuỷ Áo Đen, khắc ấn chú
 // lên 1 quái địch rồi phù thuỷ dùng Quả cầu bóng tối lên đúng quái đó (vào chuỗi như skill thường, ấn làm quả cầu mạnh 160%).
+// Không tính là hành động của phù thuỷ, như Tấn công thần tốc (chủ game 28/12).
 // Không còn Phù Thuỷ Áo Đen thì lá tự xé. Chạy từ thư mục repo: node scripts/hex-atk-rules.mjs
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
@@ -14,6 +15,7 @@ const K = await server.ssrLoadModule("/src/lib/spell-kinds.ts");
 
 const HEX = "hac-thuat-cong-kich";
 const MAGE = "nha-ao-thuat-bong-toi";
+const WITCH = "nu-phu-thuy-bong-dem";
 const A = "khong-lo-mot-mat";
 const mon = (uid, cardId, slot, extra = {}) => {
   const c = C.monsterCard(cardId);
@@ -50,6 +52,12 @@ function settle(s) {
 }
 const foes = () => [mon("f0", A, 0, { mdef: 0, hp: 30, maxHp: 30 }), mon("f1", A, 1, { mdef: 0, hp: 30, maxHp: 30 })];
 
+/** Phù thuỷ `uid` không bị tính là đã hành động: không xám, không ghi sổ. */
+function idle(s, uid) {
+  const m = find(s, uid);
+  assert.ok(m && !m.dim && !m.used && !D.actedThisRound(s, uid), `${uid} không tính là đã hành động: ${s.live}`);
+}
+
 let failed = 0;
 function test(name, fn) {
   try { fn(); console.log("PASS", name); } catch (error) { failed += 1; console.log("FAIL", name, "\n ", error.message); }
@@ -80,7 +88,7 @@ test("Nội tại Hắc pháp sư khắc ấn lên quái khác mục tiêu", () 
   assert.equal(find(s, "f1").rune, true, s.live);
 });
 
-test("Quả cầu kích ấn: sát thương lớn hơn quả cầu thường, ấn mất, phù thuỷ đã hành động", () => {
+test("Quả cầu kích ấn: sát thương lớn hơn quả cầu thường, ấn mất, phù thuỷ KHÔNG tính là đã hành động (chủ game 28/12)", () => {
   let plain = board({ myField: [mon("m0", MAGE, 0)], foeField: foes(), hand: [] });
   plain = settle(D.declareSkill(plain, "m0", "f0", 0));
   const base = 30 - find(plain, "f0").hp;
@@ -90,7 +98,10 @@ test("Quả cầu kích ấn: sát thương lớn hơn quả cầu thường, �
   assert.ok(base > 0, `quả cầu thường gây ${base}`);
   assert.ok(hit > base, `có ấn ${hit} > thường ${base}`);
   assert.ok(!find(s, "f0").rune, "ấn đã nổ");
-  assert.ok(find(s, "m0").dim || find(s, "m0").used, "phù thuỷ đã hành động");
+  idle(s, "m0");
+  const own = settle(D.declareSkill({ ...s, turn: 0, round: 0 }, "m0", "f1", 0));
+  assert.ok(find(own, "f1").hp < find(s, "f1").hp, `phù thuỷ vẫn dùng skill của mình được: ${own.live}`);
+  assert.ok(D.actedThisRound(own, "m0"));
 });
 
 test("Không có Phù Thuỷ Áo Đen: không dùng được, không trả mana, không có quả cầu", () => {
@@ -102,10 +113,29 @@ test("Không có Phù Thuỷ Áo Đen: không dùng được, không trả mana,
   assert.ok(!find(next, "f0").rune);
 });
 
-test("Phù thuỷ đã hành động: không chọn được", () => {
-  const s = board({ myField: [mon("m0", MAGE, 0, { dim: true })], foeField: foes() });
-  assert.deepEqual(D.hexAtkMages(s, 0), []);
-  assert.equal(D.hexAtkReady(s, 0), false);
+test("Phù thuỷ đã hành động: vẫn chọn được như Tấn công thần tốc, quả cầu nổ thật, vẫn là đã hành động (chủ game 28/12)", () => {
+  for (const id of [MAGE, WITCH]) {
+    const first = settle(D.declareSkill(board({ myField: [mon("m0", id, 0)], foeField: foes() }), "m0", "f1", 0));
+    assert.ok(find(first, "m0").used && find(first, "m0").dim && D.actedThisRound(first, "m0"), first.live);
+    let s = { ...first, turn: 0, round: 0 };
+    assert.deepEqual(D.hexAtkMages(s, 0), ["m0"]);
+    s = settle(D.castSpell(s, s.players[0].hand.indexOf(HEX), "f0", false, "m0"));
+    assert.ok(find(s, "f0").hp < 30, s.live);
+    assert.ok(find(s, "m0").used && find(s, "m0").dim && D.actedThisRound(s, "m0"), "đã hành động từ trước thì giữ nguyên");
+  }
+});
+
+test("Siêu ma đạo kiếm sĩ ra đòn vì lá, cả lượt chính lẫn trong chuỗi: không xám, không tính là đã hành động", () => {
+  const KNIGHT = "sieu-ma-dao-kiem-si";
+  for (const target of ["f0", "face"]) {
+    const s = D.castSpell(board({ myField: [mon("k0", KNIGHT, 0)], foeField: foes() }), 0, target, false, "k0");
+    assert.ok(target === "face" ? s.players[1].hp < 30 : find(s, "f0").hp < 30, s.live);
+    idle(s, "k0");
+  }
+  let r = board({ myField: [mon("k0", KNIGHT, 0), mon("m1", A, 1, { hp: 30, maxHp: 30 })], foeField: foes(), turn: 1, round: 1 });
+  r = settle(D.castSpell(D.attackMonster(r, "f1", "m1"), 0, "f0", false, "k0"));
+  assert.ok(find(r, "f0").hp < 30, r.live);
+  idle(r, "k0");
 });
 
 test("Phù Thuỷ Áo Đen rời sân: lá trên tay tự xé vào mộ", () => {
@@ -125,7 +155,7 @@ test("Lượt đối thủ cầm token (vòng của đối thủ): vẫn dùng �
 });
 
 test("Phù thuỷ bị khống chế hoặc Gươm ánh sáng: không chọn được", () => {
-  for (const extra of [{ stun: 2 }, { gag: 3 }, { cage: 2 }]) {
+  for (const extra of [{ stun: 2 }, { gag: 3 }, { cage: 2 }, { thunder: 1, dim: true, used: true }, { curse: true, dim: true }]) {
     const s = board({ myField: [mon("m0", MAGE, 0, extra)], foeField: foes() });
     assert.deepEqual(D.hexAtkMages(s, 0), [], JSON.stringify(extra));
     assert.equal(D.hexAtkReady(s, 0), false);
@@ -140,12 +170,13 @@ test("Trong chuỗi (đối thủ tấn công): lá chờ, chuỗi nổ thì kh�
   assert.ok(D.hexAtkReady(s, 0));
   s = D.castSpell(s, 0, "f0", false, "m0");
   assert.ok(s.hold?.hexAtk, s.live);
-  assert.ok(find(s, "m0").dim, "phù thuỷ xám ngay");
+  idle(s, "m0");
   assert.equal(find(s, "f0").rune, true, "khắc ấn lúc dùng lá");
   assert.equal(find(s, "f1").rune, true, "nội tại khắc quái khác");
   s = settle(s);
   assert.ok(find(s, "f0").hp < 30, `quả cầu trúng: ${s.live}`);
   assert.ok(!find(s, "f0").rune, "ấn đã nổ");
+  idle(s, "m0");
 });
 
 test("Nhắm người chơi (chủ game 13/12): không khắc ấn, Quả cầu bay vào người chơi; nội tại vẫn khắc ấn lên quái địch", () => {
@@ -177,7 +208,6 @@ test("Nhắm người chơi khi đối thủ hết quái, trong chuỗi cũng b�
 
 // Gc3 (chủ game 19/12): lá dùng cho MỌI phù thuỷ hắc thuật trong nhóm (Phù Thuỷ Áo Đen, Nữ Phù Thuỷ Bóng Đêm, Siêu ma đạo
 // kiếm sĩ), cả lượt chính (ngoài giao tranh) lẫn trong chuỗi. Luật đã đúng; lỗi không sáng ở lượt chính nằm ở giao diện.
-const WITCH = "nu-phu-thuy-bong-dem";
 test("Gc3: Nữ Phù Thuỷ Bóng Đêm, lượt chính (ngoài giao tranh): dùng được, khắc ấn, Quả cầu bóng đêm vào chuỗi đúng mục tiêu", () => {
   let s = board({ myField: [mon("w0", WITCH, 0)], foeField: foes() });
   assert.ok(D.hexAtkReady(s, 0));
@@ -190,7 +220,7 @@ test("Gc3: Nữ Phù Thuỷ Bóng Đêm, lượt chính (ngoài giao tranh): dù
   assert.ok(s.players[0].spent.includes(HEX));
   s = settle(s);
   assert.ok(find(s, "f0").hp < 30, s.live);
-  assert.ok(find(s, "w0").dim || find(s, "w0").used, "tính 1 hành động");
+  idle(s, "w0");
 });
 
 test("Gc3: Nữ Phù Thuỷ Bóng Đêm lấy lá bằng Hắc thuật sư tập sự rồi dùng ngay trong lượt chính", () => {

@@ -956,7 +956,7 @@ function answerState(duel: Duel) {
   const flyAim = responding && blockOpen && aimed && you.field.some((unit) => unit?.uid === aimed) ? aimed : null;
   const flyFit = (mon: FieldMon) => Boolean(flyAim && mon.cardId === D.PLATE_BEAST && !D.disarmed(mon) && mon.uid !== flyAim);
   const blockFit = (mon: FieldMon) =>
-    ((canIntercept && mon.row !== "back") || flyFit(mon)) && !isStill(mon.cardId) && !mon.noBlock && !tired(mon) && !wallSpent(mon) && mon.stun <= 0 && !(mon.path ?? 0) && !(mon.chain ?? 0) && mon.cardId !== "chan-ken" && mon.abroad === undefined && !D.cannotAct(mon) && !mon.blockLock && !D.hexLocked(mon);
+    ((canIntercept && mon.row !== "back") || flyFit(mon)) && !isStill(mon.cardId) && !mon.noBlock && !tired(mon) && !wallSpent(mon) && !D.blockSpent(duel, mon) && mon.stun <= 0 && !(mon.path ?? 0) && !(mon.chain ?? 0) && mon.cardId !== "chan-ken" && mon.abroad === undefined && !D.cannotAct(mon) && !mon.blockLock && !D.hexLocked(mon);
 
   const blockers: Record<string, { fit: boolean; fly: boolean; acts: Act[]; gnaw: boolean; refuse: string; guard: Act | null; back: boolean }> = {};
   const units: Record<string, { rows: Row[]; riposte: boolean; free: boolean; alert: boolean }> = {};
@@ -970,7 +970,7 @@ function answerState(duel: Duel) {
       const acts = ([["block", uid, false], ["block", uid, true]] as Act[]).filter((act) => ok(duel, act));
       // `offerBlock`: chữ nhắc khi quái này không chặn được.
       const refuse =
-        mon.dim || mon.stun > 0 || mon.noBlock || D.cannotAct(mon) || mon.blockLock || (mon.row === "back" && !flyFit(mon)) || (mon.path ?? 0) > 0
+        mon.dim || D.blockSpent(duel, mon) || mon.stun > 0 || mon.noBlock || D.cannotAct(mon) || mon.blockLock || (mon.row === "back" && !flyFit(mon)) || (mon.path ?? 0) > 0
           ? mon.row === "back" ? "Hàng sau không phòng được." : "Quái này không chặn được"
           : "";
       blockers[uid] = { fit: blockFit(mon), fly: flyFit(mon), acts, gnaw: mon.cardId === "chien-si-gam-nham" && you.orb >= D.skillManaCost(mon.cardId), refuse, guard: null, back: mon.row === "back" };

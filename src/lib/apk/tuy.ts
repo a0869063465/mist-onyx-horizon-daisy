@@ -1151,7 +1151,7 @@ function blockFit(s: Duel, uid: string): boolean {
   const flyFit = open && Boolean(aimed && you(s).field.some((unit) => unit?.uid === aimed)) && mon.cardId === D.PLATE_BEAST && !D.disarmed(mon) && mon.uid !== aimed;
   return (
     ((canIntercept && mon.row !== "back") || flyFit) &&
-    !K.isStill(mon.cardId) && !mon.noBlock && !P.tired(mon) && mon.stun <= 0 && !(mon.path ?? 0) && !(mon.chain ?? 0) &&
+    !K.isStill(mon.cardId) && !mon.noBlock && !P.tired(mon) && !D.blockSpent(s, mon) && mon.stun <= 0 && !(mon.path ?? 0) && !(mon.chain ?? 0) &&
     mon.cardId !== "chan-ken" && mon.abroad === undefined && !D.cannotAct(mon) && !mon.blockLock && !D.hexLocked(mon)
   );
 }
@@ -1192,7 +1192,7 @@ function blockLanes(s: Duel, uid: string): string[] {
   const mon = you(s).field.find((unit) => unit?.uid === uid);
   if (!mon || !isMine(s) || s.step !== "respond" || s.hold?.priority !== ME || s.hold.blocker) return [];
   // Điều kiện của `offerBlock`.
-  if (mon.dim || mon.stun > 0 || mon.noBlock || D.cannotAct(mon) || mon.blockLock || mon.row === "back" || (mon.path ?? 0) > 0) return [];
+  if (mon.dim || D.blockSpent(s, mon) || mon.stun > 0 || mon.noBlock || D.cannotAct(mon) || mon.blockLock || mon.row === "back" || (mon.path ?? 0) > 0) return [];
   const lanes = (D.spreadHits(s) ?? []).filter((hit) => !(s.hold?.covers ?? []).some((row) => row.target === hit));
   return lanes.length >= 2 ? lanes.filter((hit) => changed(s, D.assignCover(s, uid, hit))) : [];
 }
