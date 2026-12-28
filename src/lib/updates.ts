@@ -1557,6 +1557,9 @@ export const PENDING_NOTES: string[] = [
   "Cài đặt có mục Báo sự cố: ghi ngắn chuyện gì xảy ra rồi bấm Tải tệp báo sự cố để gửi cho nhà phát triển.",
   "Ở chế độ Vs Máy, máy biết chặn đòn cho hàng sau, chặn kỹ năng, và dùng Hồi sinh quái thú, Gươm ánh sáng, Bí kíp ma thuật.",
   "Quái thú đã tấn công, dùng skill hoặc chặn đòn thì không dung hợp được cho đến hết lượt, kể cả khi bị Mê hoặc hay Dụ dỗ ép đánh. Quái thú chỉ Trả đòn, dùng Điều động hay ra đòn vì Song sát, Tấn công thần tốc thì vẫn dung hợp được.",
+  "Quái thú trở về từ mộ nhờ Mượn xác hoàn hồn được tính là triệu hồi, nên hiệu ứng khi triệu hồi của nó phát động. Quái thú lên sân nhờ Phủ sương mù, Hoán đổi hay Thu hồi quái thú thì không tính.",
+  "Hắc thuật công kích không tốn hành động của quái thú dùng nó: đã hành động rồi vẫn dùng được, dùng xong vẫn tấn công hoặc dùng skill được trong lượt đó.",
+  "Quái thú đã tấn công hoặc dùng skill tính là hành động thì không chặn đòn được cho đến hết lượt.",
 ];
 
 function remarkOf(notes: string[]) {

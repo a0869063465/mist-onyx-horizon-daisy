@@ -360,7 +360,7 @@ export type FieldMon = {
   mind?: { from: Side; slot: Slot; heart?: true };
   /** Luật L2 quái ẩn (hidden-kinds.ts): `left` vòng còn đứng úp, `wake` vòng còn chờ kích hoạt (kiểu 2), `ready` đã
    *  chớp hồng, `hit` đã bị đánh/kỹ năng (giao tranh xong thì về xấp). */
-  lurk?: { left: number; wake?: number; ready?: boolean; hit?: boolean };
+  lurk?: { left: number; wake?: number; ready?: boolean; hit?: boolean; /** Lên sân bằng Phủ sương mù: không phải được triệu hồi, lật lên cũng không chạy "Khi triệu hồi" (chủ game 28/12). */ quiet?: boolean };
   /** Khoá 1 (chủ game 22/11): bị quái có keyword Khoá 1 khoá hành động trong hàng chờ đòn của nó (uid kẻ khoá). Là
    *  khống chế: không chặn, không Trả đòn, không làm gì; hết khi đòn đó xong hẳn. */
   blockLock?: string;
@@ -505,7 +505,7 @@ export type Player = {
    */
   fuseGate?: { opened?: number };
   /** Lá phép Hắc pháp sư tạo trên tay (chủ game 07/12): id các lá còn giữ, `left` = lượt chung còn lại trước khi đổi. */
-  mageHand?: { ids: string[]; left: number };
+  mageHand?: { ids: string[]; left: number; /** uid phù thuỷ lên sân mà không phải được triệu hồi (`quietArrive`): chưa trao lá, chờ đủ 2 lượt. */ wait?: string[] };
   /** Đếm cộng dồn số lá tạo thẳng lên tay mà số lá trên tay không đổi (Phù Thuỷ Áo Đen đổi lá sau 2 lượt): giao diện đọc chênh lệch để cho lá mới ra giữa sân. */
   forged?: number;
   /** Ma thuật đa chiều (chủ game 14/12): id các lá phù thủy đã rút bằng Lần 1. Lần 2 chỉ kích khi một con phù thủy có id này
@@ -1872,14 +1872,48 @@ function arrivedBefore(before: Duel, after: Duel): Duel {
 }
 
 /**
+ * Quái vừa lên sân trong việc này KHÔNG phải được triệu hồi (chủ game 28/12: Phủ sương mù, Hoán đổi, Thu hồi quái thú không tính
+ * là "Khi triệu hồi"). Ba hiệu ứng không so sân trước / sân sau nên phải đánh dấu trên trận:
+ * - Harpie Lady: coi như đã qua Giảo hoạt của lượt lên sân, mốc mỗi 3 lượt đếm từ lượt này;
+ * - Phù Thuỷ Áo Đen, Siêu ma đạo kiếm sĩ: không trao 2 lá Hắc pháp sư ngay, hết 2 lượt mới trao (`mageTick`);
+ * - quái úp (`lurk.quiet`): lật lên không tính là lúc được triệu hồi.
+ */
+function quietArrive(before: Duel, after: Duel): Duel {
+  const had = fieldUids(before);
+  const clock = after.clock ?? 1;
+  let next = after;
+  for (const side of [0, 1] as const) {
+    const player = next.players[side];
+    const born = new Set(player.field.flatMap((mon) => (mon && !had.has(mon.uid) ? [mon.uid] : [])));
+    if (!born.size) continue;
+    const field = player.field.map((mon) => {
+      if (!mon || !born.has(mon.uid)) return mon;
+      const body: FieldMon = isGirl(mon.cardId) && !mon.wit ? { ...mon, shed: [...WILE_KEYS], wit: { born: clock, last: clock, picked: [], deeds: [] } } : mon;
+      return body.lurk ? { ...body, lurk: { ...body.lurk, quiet: true } } : body;
+    }) as Player["field"];
+    const mages = field.flatMap((mon) => (mon && (mon.cardId === DARK_MAGE || mon.cardId === MAGIC_SWORD) ? [mon.uid] : []));
+    const wait = mages.filter((uid) => born.has(uid) || player.mageHand?.wait?.includes(uid));
+    // Đã có phù thuỷ khác đang chờ thì đếm tiếp, không thì đếm lại đủ 2 lượt.
+    const left = wait.some((uid) => !born.has(uid)) ? (player.mageHand?.left ?? MAGE_TURNS) : MAGE_TURNS;
+    const held = wait.length && wait.length === mages.length ? { mageHand: { ids: player.mageHand?.ids ?? [], left, wait } } : null;
+    const players = [...next.players] as [Player, Player];
+    players[side] = { ...player, field, ...held };
+    next = { ...next, players };
+  }
+  return next;
+}
+
+/**
  * CỬA RỜI SÂN CHUNG (chủ game 28/12): việc làm đổi sân mà KHÔNG đi qua `traced` (trả lời bảng hỏi, hiến tế, vòng quay, Rình rập…)
  * phải trả kết quả qua đây, TRƯỚC khi nhường lượt (`payYield`, `yieldTurn`). Chạy đúng các bước dọn của `traced` nhưng không ghi
  * sự kiện mới, nên hiệu ứng khi rời sân nổ ngay. KHÔNG tự gọi lẻ settleDock, settleMagnet, settleKin… ở hàm mới, và không bọc
  * hàm đang chạy bên trong một `traced` khác (sẽ tính hai lần). `scripts/roi-san-rules.mjs` báo đỏ hàm quên cửa này.
- * `quiet`: quái vừa lên sân trong việc này không tính là được triệu hồi (Phủ sương mù, Hoán đổi, Mượn xác hoàn hồn: giữ như cũ).
+ * `quiet`: quái vừa lên sân trong việc này không tính là được triệu hồi (Phủ sương mù, Hoán đổi; chủ game 28/12). Mượn xác hoàn hồn
+ * thì CÓ tính là "Khi triệu hồi" nên không quiet.
  */
-function leaveDoor(before: Duel, rawAfter: Duel, actor: Side, quiet = false): Duel {
-  if (rawAfter.players === before.players) return rawAfter;
+function leaveDoor(before: Duel, landed: Duel, actor: Side, quiet = false): Duel {
+  if (landed.players === before.players) return landed;
+  const rawAfter = quiet ? quietArrive(before, landed) : landed;
   const event: TraceEvent = { kind: "result", actor, ok: true, auto: true, cardId: null, target: null, end: null };
   const base = quiet ? arrivedBefore(before, rawAfter) : before;
   const done = settleNight(base, event, settleAll(base, rawAfter, event), false);
@@ -5974,7 +6008,8 @@ function skillIsFree(cardId: string, index: number): boolean {
 /**
  * Ghi quái `uid` đã hành động trong lượt chung này: đánh, dùng skill, chặn, hoặc ra tay nhờ lá phép mà luật tính là hành động của
  * nó; bị Mê hoặc, Dụ dỗ ép đánh cũng ghi (chủ game 28/12). Trả đòn (đánh tay hay bằng skill) và Điều động KHÔNG tốn hành động nên
- * không ghi (chủ game 27/12); ra đòn vì Song sát, Tấn công thần tốc cũng không ghi (chủ game 28/12). Sổ riêng vì `used` /
+ * không ghi (chủ game 27/12); ra đòn vì Song sát, Tấn công thần tốc, Hắc thuật công kích cũng không ghi, Vó ngựa huỷ diệt thì ghi
+ * (chủ game 28/12). Sổ riêng vì `used` /
  * `dim` không đủ: `dim` còn là khống chế, bị đánh, mới ra sân, vừa Trả đòn; `used` không có khi chặn mà lại có khi dính Ấn lôi
  * điện. Skill không tính hành động (`skillIsFree`) thì không ghi.
  */
@@ -5993,6 +6028,11 @@ function unmarkActed(state: Duel, uids: string[]): Duel {
 /** Quái này đã hành động trong lượt chung này: không làm nguyên liệu dung hợp được (chủ game 27/12). */
 export function actedThisRound(state: Duel, uid: string): boolean {
   return state.actedNow?.clock === (state.clock ?? 1) && state.actedNow.uids.includes(uid);
+}
+
+/** Đã đánh hoặc đã dùng skill tính hành động trong lượt chung này (không phải chỉ chặn, Trả đòn hay được ra đòn miễn phí): không chặn được. */
+export function blockSpent(state: Duel, mon: FieldMon): boolean {
+  return Boolean(mon.used) && actedThisRound(state, mon.uid);
 }
 
 function markUsed(state: Duel, side: Side, uid: string): Duel {
@@ -10331,7 +10371,7 @@ function landPending(state: Duel, hold: Hold, pending: Exclude<Pending, null>): 
     if (pending.index === 8 && open.echo === pending.caster) return swordFollow(open, target, true);
     if (pending.index === 9 && open.last === pending.caster) return swordLast(open, target, true);
     const land = (from: Duel) => useSkill(from, pending.caster, target, pending.index, true, pending.extra ?? null, true);
-    const resolved = releaseGuardMark(withPrepaid(open, state.turn, pending.paid, (from) => withCovers(hold.covers, () => (pending.spelled ? hopSpelled(() => land(from)) : land(from)))), target);
+    const resolved = releaseGuardMark(withPrepaid(open, state.turn, pending.paid, (from) => withCovers(hold.covers, () => (pending.spelled ? keepAct(from, hopSpelled(() => land(freshAct(from, pending.caster))), pending.caster) : land(from)))), target);
     if (!harmSkill(ownerCard(state, pending.caster), pending.index)) return resolved;
     // Pháo kích bị huỷ (đạn đã mất): không có đòn nào trúng, không ai Trả đòn.
     if (witch?.cardId === CATAPULT && resolved.boom === state.boom) return resolved;
@@ -10768,6 +10808,9 @@ function assignBlockCore(state: Duel, blockerUid: string, withSkill = false, bra
   const toFace = faceShot || pending?.kind === "face" || Boolean(branch?.startsWith("face:"));
   if (blocker?.row === "back" && !slimeAt && (toFace || !flyer(blocker))) return note(state, "Quái hàng sau không chặn được.");
   if (!blocker || blocker.dim || blocker.cardId === "chan-ken" || held(blocker) || hexLocked(blocker) || blocker.noBlock || (blocker.path ?? 0) > 0) return note(state, "Quái này không chặn được");
+  // Quái đã đánh hoặc đã dùng skill tính hành động trong lượt chung này thì không chặn (chủ game 28/12). Cần cả hai sổ: chỉ mới chặn,
+  // Trả đòn, Điều động, skill không tính hành động hay còn lần hành động của Tháo vát thì không có đủ, nên vẫn chặn được.
+  if (blockSpent(state, blocker)) return note(state, "Quái này đã hành động nên không chặn được.");
   const barred = keywordBarred(state, defender, blocker);
   if (barred) return note(state, barred);
   let next = state;
@@ -17668,7 +17711,8 @@ export function confirmRecall(state: Duel, indexes: number[], rows: Array<"front
   const nest = side === state.turn && state.step === "main" ? unique.flatMap((index, at) => (used.has(index) ? [{ held: paid.reserve[index]!, born: field[slots[at]!]! }] : [])).find((row) => freshNest(row.held, row.born)) : undefined;
   const marked = patch({ ...state, seq, recall: null, ...(nest ? { legs: nest.born.uid } : {}) }, side, placed);
   const line = used.size > 0 ? `Đưa ${used.size} quái ra sân.` : "Không đưa quái ra sân.";
-  return note(pingStars(marked, side, before, placed.stars), line, "spell");
+  // Thu hồi quái thú không tính là "Khi triệu hồi" (chủ game 28/12).
+  return note(pingStars(quietArrive(state, marked), side, before, placed.stars), line, "spell");
 }
 
 /** The cards that break Virus ăn mòn: while the side it eats holds one, each bite waits in the chain. */
@@ -19454,7 +19498,7 @@ function progress(state: Duel, next: Duel): Duel | null {
 function chooseBlock(state: Duel): { uid: string | null; skill: boolean } {
   const pending = state.pending;
   if (!pending || pending.kind !== "face") return { uid: null, skill: false };
-  const options = state.players[1].field.filter((mon): mon is FieldMon => Boolean(mon && mon.row !== "back" && !mon.dim && mon.stun === 0 && !mon.noBlock && !(mon.path ?? 0)));
+  const options = state.players[1].field.filter((mon): mon is FieldMon => Boolean(mon && mon.row !== "back" && !mon.dim && !blockSpent(state, mon) && mon.stun === 0 && !mon.noBlock && !(mon.path ?? 0)));
   if (options.length === 0) return { uid: null, skill: false };
   const style = readStyle();
   const skillOf = (mon: FieldMon) => mon.cardId === "chien-si-gam-nham" && state.players[1].orb >= skillManaCost(mon.cardId);
@@ -20609,10 +20653,11 @@ function mageKin(cardId: string): boolean {
 /**
  * Hắc thuật công kích (chủ game 12/12): lá ngoài bộ do Hắc pháp sư tạo, siêu tốc 1 mana. Chọn 1 Phù Thuỷ Áo Đen đồng minh, khắc
  * ấn chú lên 1 quái địch rồi phù thuỷ đó dùng Quả cầu bóng tối lên đúng quái đó. Quả cầu là sát thương phép bóng tối nên kích
- * ấn vừa khắc (160%). Lá được dùng như 1 hành động của phù thuỷ trong lượt này (xám). Không còn Phù Thuỷ Áo Đen sống thì lá
+ * ấn vừa khắc (160%). Chủ game 28/12 (thay luật "như 1 hành động của phù thuỷ"): KHÔNG tính là hành động của phù thuỷ, như Tấn công
+ * thần tốc: không xám, không ghi sổ `markActed`, phù thuỷ đã hành động rồi vẫn chọn được. Không còn Phù Thuỷ Áo Đen sống thì lá
  * tự xé như Ngàn lưỡi dao (`tearKnives`).
  * Chủ game 12/12 (sau): dùng được cả ở lượt đối thủ như lá Vó ngựa của Gaia (không kiểm vòng tấn công); phù thuỷ bị khống chế,
- * khoá, choáng, Gươm ánh sáng, vô hiệu hoá hoặc đã hành động thì không chọn được.
+ * khoá, choáng, Gươm ánh sáng, vô hiệu hoá thì không chọn được.
  * - Lượt chính của mình: khắc ấn, rồi Quả cầu vào chuỗi như skill thường (bị Phục kích, Hấp thụ ma pháp chặn được).
  * - Trong chuỗi: chờ (`hold.hexAtk`), chuỗi nổ mới khắc ấn và bắn (như Vó ngựa).
  */
@@ -20626,8 +20671,28 @@ export function hexAtkMages(state: Duel, side: Side): string[] {
   return state.players[side].field.flatMap((mon) =>
     // Nhóm phù thuỷ áo đen (chủ game 16/12): Phù Thuỷ Áo Đen (Quả cầu bóng tối), Nữ Phù Thuỷ Bóng Đêm (Quả cầu bóng đêm).
     // Siêu ma đạo kiếm sĩ (chủ game 17/12) không có Quả cầu: khắc ấn rồi đánh thường vào mục tiêu (`hexSwordStrike`).
-    mon && (mon.cardId === DARK_MAGE || mon.cardId === NIGHT_WITCH || (mon.cardId === MAGIC_SWORD && duoCanAttack(mon))) && mon.hp > 0 && mon.abroad === undefined && (mon.path ?? 0) === 0 && !mon.dim && !mon.used && !barred(mon) && !mon.cage && mon.fuseRest == null && !disarmed(mon) ? [mon.uid] : [],
+    mon && (mon.cardId === DARK_MAGE || mon.cardId === NIGHT_WITCH || (mon.cardId === MAGIC_SWORD && duoCanAttack(mon))) && mon.hp > 0 && mon.abroad === undefined && (mon.path ?? 0) === 0 && mon.thunder === undefined && !mon.curse && !barred(mon) && !mon.cage && mon.fuseRest == null && !disarmed(mon) ? [mon.uid] : [],
   );
+}
+
+/** Trả lại sổ hành động của `uid` như trong `before`: đòn do phép phát động không tính là hành động của quái (chủ game 28/12). */
+function keepAct(before: Duel, after: Duel, uid: string): Duel {
+  const side = ownerSide(after, uid);
+  const was = before.players.flatMap((player) => player.field).find((mon) => mon?.uid === uid);
+  if (side === null || !was) return after;
+  const you = after.players[side];
+  const field = you.field.map((mon) => (mon?.uid === uid ? { ...mon, dim: was.dim, used: was.used, knack: was.knack } : mon)) as Player["field"];
+  const next = patch(after, side, { ...you, field });
+  return actedThisRound(before, uid) ? next : unmarkActed(next, [uid]);
+}
+
+/** Quái `uid` tạm coi như chưa hành động, để đòn do phép phát động không bị cổng "đã hành động" chặn. */
+function freshAct(state: Duel, uid: string): Duel {
+  const side = ownerSide(state, uid);
+  if (side === null) return state;
+  const you = state.players[side];
+  if (!you.field.some((mon) => mon?.uid === uid && (mon.dim || mon.used))) return state;
+  return patch(state, side, { ...you, field: you.field.map((mon) => (mon?.uid === uid ? { ...mon, dim: false, used: false } : mon)) as Player["field"] });
 }
 
 /**
@@ -20652,7 +20717,7 @@ export function hexAtkReady(state: Duel, side: Side): boolean {
 function hexAtkCheck(state: Duel, side: Side, mageUid: string | null, targetUid: string | null): string | null {
   if (!mageAlive(state.players[side])) return "Hắc thuật công kích chỉ dùng được khi Phù Thuỷ Áo Đen của bạn còn trên sân.";
   if (state.hold?.hexAtk) return "Đang có Hắc thuật công kích chờ trong chuỗi.";
-  if (!hexAtkReady(state, side) && !hexAtkMages(state, side).length) return "Không có Phù Thuỷ Áo Đen sẵn sàng (đã hành động, bị khống chế hoặc bị vô hiệu hoá).";
+  if (!hexAtkReady(state, side) && !hexAtkMages(state, side).length) return "Không có Phù Thuỷ Áo Đen sẵn sàng (bị khống chế hoặc bị vô hiệu hoá).";
   if (!hexAtkReady(state, side)) return state.step === "main" ? "Lượt đầu không được nhắm đối thủ." : "Hắc thuật công kích chỉ dùng trong lượt chính hoặc khi đang có chuỗi.";
   if (!mageUid || !hexAtkMages(state, side).includes(mageUid)) return "Chọn 1 Phù Thuỷ Áo Đen.";
   if (!targetUid || !hexAtkFoes(state, side).includes(targetUid)) return "Chọn 1 quái đối thủ hoặc người chơi đối thủ.";
@@ -20689,35 +20754,32 @@ function castHexAtk(state: Duel, side: Side, handIndex: number, targetUid: strin
   // Học trò (chủ game 14/12): ông khắc ấn thì Nữ Phù Thuỷ Bóng Đêm khắc thêm 1 ấn lên kẻ địch khác.
   const runed = (game: Duel) => (face ? game : pupilRunes(hexRune(game, foe, target), side));
   if (state.step === "respond") {
-    // Trong chuỗi: phù thuỷ hành động ngay (xám), chuỗi nổ mới khắc ấn và bắn.
-    const field = dropped.field.map((mon) => (mon?.uid === mageUid ? { ...mon, dim: true } : mon)) as Player["field"];
-    const buried: Player = { ...dropped, field, spent: [...(dropped.spent ?? []), card.id] };
+    // Trong chuỗi: chuỗi nổ mới khắc ấn và bắn. Phù thuỷ không xám (không tính là hành động).
+    const buried: Player = { ...dropped, spent: [...(dropped.spent ?? []), card.id] };
     const lit = pingStars(patch(state, side, buried), side, before, buried.stars);
     if (!lit.hold) return state;
     // Khắc ấn ngay lúc dùng lá để nội tại Hắc pháp sư (chạy sau phép) khắc lên quái khác; chuỗi nổ thì khắc lại nếu ấn đã mất.
-    const marked = markUsed(runed(lit), side, mageUid);
+    const marked = runed(lit);
     return keep(note({ ...marked, hold: { ...marked.hold!, hexAtk: { side, target, uid: mageUid } } }, `Hắc thuật công kích: ${cardOf(state.players[side].field.find((mon) => mon?.uid === mageUid)!).name} nhắm ${name}.`, "spell"));
   }
   const buried: Player = { ...dropped, spent: [...(dropped.spent ?? []), card.id] };
   const lit = pingStars(patch(state, side, buried), side, before, buried.stars);
   const sword = state.players[side].field.find((mon) => mon?.uid === mageUid)?.cardId === MAGIC_SWORD;
   if (sword) {
-    // Siêu ma đạo kiếm sĩ (chủ game 17/12): khắc ấn rồi đánh thường ngay (siêu tốc nổ ngay), là 1 hành động của nó.
+    // Siêu ma đạo kiếm sĩ (chủ game 17/12): khắc ấn rồi đánh thường ngay (siêu tốc nổ ngay), không tính là hành động (28/12).
     const stamped = face ? lit : note(runed(lit), `Hắc thuật công kích khắc ấn chú lên ${name}.`, "spell");
     const struck = hexSwordStrike(stamped, side, mageUid, target);
     if (struck.winner !== null) return struck;
     if (!face) runeSpare = target;
-    const you = struck.players[side];
-    const field = you.field.map((mon) => (mon?.uid === mageUid ? { ...mon, dim: true } : mon)) as Player["field"];
-    return markUsed(patch(struck, side, { ...you, field }), side, mageUid);
+    return keepAct(state, struck, mageUid);
   }
   // Lượt chính: khắc ấn ngay, rồi Quả cầu của phù thuỷ vào chuỗi như skill thường (không qua cổng vòng tấn công).
   const stamped = face ? note(lit, "Hắc thuật công kích: Phù Thuỷ Áo Đen nhắm người chơi.", "spell") : note(runed(lit), `Hắc thuật công kích khắc ấn chú lên ${name}.`, "spell");
-  const declared = declareSkillCore(stamped, mageUid, face ? null : target, 0);
+  const declared = declareSkillCore(freshAct(stamped, mageUid), mageUid, face ? null : target, 0);
   const aimed = declared.pending?.kind === "beam" && declared.pending.caster === mageUid;
   if (!aimed) return note(state, declared.live && declared.live !== stamped.live ? declared.live : "Phù Thuỷ Áo Đen không dùng được Quả cầu bóng tối.");
   // Không gọi `traceSkill` ở đây: vòng `traced` lồng sẽ cho Hắc pháp sư tạo lá trước khi phép được ghi là đã dùng.
-  return markUsed(declared.pending?.kind === "beam" ? { ...declared, pending: { ...declared.pending, spelled: true } } : declared, side, mageUid);
+  return keepAct(state, declared.pending?.kind === "beam" ? { ...declared, pending: { ...declared.pending, spelled: true } } : declared, mageUid);
 }
 
 /**
@@ -21946,7 +22008,7 @@ function settleMagnet(before: Duel, after: Duel): Duel {
       if (!mon || !isMagnet(mon.cardId) || mon.lurk || mon.mind || mon.abroad !== undefined) continue;
       const old = had.get(mon.uid);
       // Linh hồn bị đánh cắp không phải được triệu hồi (chủ game 19/12).
-      if ((!old || old.lurk) && !mon.parted && !mon.wraith) born.push({ side, mon });
+      if ((!old || (old.lurk && !old.lurk.quiet)) && !mon.parted && !mon.wraith) born.push({ side, mon });
     }
     for (const mon of before.players[side].field) {
       if (mon && isMagnet(mon.cardId) && !now.has(mon.uid) && !mon.mind && mon.abroad === undefined) left.push({ side, mon });
@@ -25390,7 +25452,7 @@ function settleSigils(before: Duel, after: Duel): Duel {
       // Quái Ẩn (chủ game 29/11): "chim/rồng" là thông tin của lá, nên úp xuống chưa tính; lúc lật mới tính là lúc nó triệu hồi.
       if (mon.lurk) continue;
       const old = was.get(mon.uid);
-      if (!old || old.lurk) fresh.push({ side, mon });
+      if (!old || (old.lurk && !old.lurk.quiet)) fresh.push({ side, mon });
     }
   }
   if (!fresh.length) return after;
@@ -25647,7 +25709,8 @@ export function setRescueTaste(taste: ((cardId: string) => number) | null) {
  * Mượn xác hoàn hồn (chủ game 14/12): phép phản ứng 1 mana. Khi 1 đồng minh hy sinh (chết vì bất cứ lý do gì), chủ nó được
  * hỏi có dùng lá không (`borrowAsk`): chọn 1 quái thú trong mộ của mình, KHÔNG phải đồng minh vừa hy sinh (chỉ quái đã nằm
  * mộ từ trước), đưa về đúng ô của đồng minh đó. Quái về có máu (cả máu tối đa) bằng máu gốc in trên lá của đồng minh vừa
- * hy sinh, không có sức phòng ngự (`hollow`: thủ và thủ phép luôn 0); không chạy "Khi triệu hồi", không tính lượt triệu hồi.
+ * hy sinh, không có sức phòng ngự (`hollow`: thủ và thủ phép luôn 0); chạy "Khi triệu hồi" của chính nó như Hồi sinh quái thú
+ * (chủ game 28/12), không tính lượt triệu hồi.
  * Lá án ngữ ở ô thành như tường thành (`Player.borrowWall` = uid quái đó): quái rời sân thì lá vào mộ; lá bị phá (Pháo kích,
  * Nổi gió) thì quái chết theo (`settleBorrowWall`). Mỗi bên 1 lá đang án ngữ.
  */
@@ -25743,13 +25806,14 @@ export function answerBorrow(state: Duel, cardId: string | null, feedTokens: rea
   const freed = fedMons.map((uid) => dropped.field.findIndex((unit) => unit?.uid === uid)).filter((index) => index >= 0) as Slot[];
   const field = dropped.field.map((unit) => (unit && fedMons.includes(unit.uid) ? null : unit)) as Player["field"];
   field[ask.slot] = mon;
-  const you: Player = { ...dropped, field, borrowWall: mon.uid, hp: gain?.lost ? dropped.hp - gain.lost : dropped.hp };
+  const harp = harpSummoned({ ...dropped, field, borrowWall: mon.uid, hp: gain?.lost ? dropped.hp - gain.lost : dropped.hp }, cardId);
+  const you: Player = harp.player;
   const seq = cleared.seq + 1;
   const next = pingStars(patch(freed.length ? { ...cleared, seq, ashes: { side: ask.side, slots: freed, seq } } : { ...cleared, seq }, ask.side, you), ask.side, before, you.stars);
   const dead = monsterCard(ask.dead)?.name ?? "đồng minh";
   const fedLine = feed.length ? ` Vật tế: ${[...fedMons.map((uid) => feedName(cleared.players[ask.side].field.find((unit) => unit?.uid === uid)!)), ...(gain?.lost ? [`${gain.lost} máu người chơi`] : [])].join(", ")}.` : "";
-  const said = note(next, `Mượn xác hoàn hồn: mượn ${ask.hp} máu của ${dead}, ${card2.name} trở về từ mộ, không có sức phòng ngự${god ? ", sống lại 1 lượt" : ""}.${fedLine}`, "spell");
-  return payYield(leaveDoor(state, said, ask.side, true));
+  const said = note(next, `Mượn xác hoàn hồn: mượn ${ask.hp} máu của ${dead}, ${card2.name} trở về từ mộ, không có sức phòng ngự${god ? ", sống lại 1 lượt" : ""}.${fedLine}${harp.line}`, "spell");
+  return payYield(leaveDoor(state, askSangan(said, ask.side, mon), ask.side));
 }
 
 /** Máy luôn dùng Mượn xác hoàn hồn: lấy quái mạnh nhất trong mộ (nhiều sao, rồi công). */
@@ -28367,7 +28431,10 @@ function magePicks(player: Player): string[] {
  */
 function mageFill(state: Duel, side: Side, forge = false): Duel {
   const player = state.players[side];
-  if (!mageLive(player).length || !magePool().length) return state;
+  const live = mageLive(player);
+  if (!live.length || !magePool().length) return state;
+  // Mọi phù thuỷ đang sống đều lên sân mà không phải được triệu hồi (chủ game 28/12): chưa trao lá, `mageTick` trao khi đủ 2 lượt.
+  if (!forge && player.mageHand?.wait && live.every((mon) => player.mageHand?.wait?.includes(mon.uid))) return state;
   const held = mageHeld(player);
   if (held.length >= MAGE_HAND) {
     return held.length === (player.mageHand?.ids.length ?? 0) ? state : patch(state, side, { ...player, mageHand: { ids: held, left: player.mageHand?.left ?? MAGE_TURNS } });
@@ -28444,7 +28511,7 @@ function mageTick(state: Duel): Duel {
     const held = mageHeld(player);
     const left = player.mageHand.left - 1;
     if (left > 0) {
-      next = patch(next, side, { ...player, mageHand: { ids: held, left } });
+      next = patch(next, side, { ...player, mageHand: { ...player.mageHand, ids: held, left } });
       continue;
     }
     const hand = [...player.hand];
