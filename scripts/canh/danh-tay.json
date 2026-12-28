@@ -1,0 +1,15 @@
+{
+  "ten": "Đánh thường vào quái địch",
+  "ben": [
+    { "mau": 20, "mana": [3, 1], "sao": 4, "tay": ["rong-con", "sung-loi-pha"], "san": { "0": "khong-lo-mot-mat", "1": "rong-con" } },
+    { "mau": 20, "mana": [3, 1], "sao": 4, "tay": ["rong-con"], "san": { "1": "chien-binh-rong", "2": "tho-den-tinh-nghich" } }
+  ],
+  "luot": 0,
+  "buoc": [
+    { "bam": "0-0" },
+    { "bam": "nut:^Tấn công" },
+    { "bam": "1-1" },
+    { "bam": "ok", "ten": "OK ra đòn" },
+    { "bam": "ok", "ten": "đối thủ OK (không chặn)" }
+  ]
+}

@@ -14,7 +14,7 @@ Cách ghi: mỗi việc 1 dòng ngắn (dưới 150 ký tự) ở "Đang dở"; 
 - Thử bộ bài: chỉ đúng 4 bộ `scripts/decks/chu-game-*.json`, bộ khác khi được yêu cầu.
 
 ## Đang làm
-- CẢI THIỆN QUY TRÌNH 28/12: (1) rút gọn file này (xong); (2) công cụ dựng cảnh rồi chụp. Hạn 5 tiếng từ 14:33 UTC.
+- CẢI THIỆN QUY TRÌNH 28/12: công cụ chụp cảnh XONG (`docs/chup-canh.md`); đang sửa cách đánh của máy (Opus, giới hạn 1 giờ).
 
 ## Đang dở: còn việc hoặc chờ chủ game
 - Cấm dung hợp quái đã hành động [C]: chỉ ở `claude/blissful-newton-bxq41z`, còn `trioOf`; chờ xác nhận quái ra đòn vì phép.

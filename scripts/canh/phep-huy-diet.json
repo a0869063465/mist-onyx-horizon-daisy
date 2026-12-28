@@ -1,0 +1,17 @@
+{
+  "ten": "Kéo phép Huỷ diệt vào quái địch",
+  "ben": [
+    { "mau": 15, "mana": [3, 1], "sao": 4, "tay": ["huy-diet", "rong-con"], "san": { "0": "khong-lo-mot-mat", "3": "phu-thuy-ti-hon" } },
+    { "mau": 18, "mana": [2, 0], "sao": 4, "tay": ["phuc-kich"], "san": { "0": { "id": "chien-binh-rong", "hp": 2 }, "4": "phu-thuy-ti-hon" } }
+  ],
+  "luot": 0,
+  "buoc": [
+    { "keo": ["tay:huy-diet", "1-0"] },
+    { "bam": "nut:^Dùng phép" },
+    { "bam": "nut:^OK$", "ten": "OK bảng xác nhận" },
+    { "bam": "nut:^OK$", "ten": "OK bảng nhắc chọn mục tiêu" },
+    { "bam": "1-0", "ten": "chọn Chiến binh rồng" },
+    { "bam": "ok", "ten": "OK dùng phép" },
+    { "bam": "ok", "ten": "đối thủ OK (không phản ứng)" }
+  ]
+}
