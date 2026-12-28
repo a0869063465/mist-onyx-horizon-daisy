@@ -93,3 +93,14 @@ Sao 1 mana 1
 Công 1 thủ 3 thủ phép 1 máu 2
 Cứu viện
 Có thể phát động ngay trên tay như phép ngoài giao tranh, lộ diện và cho phép rút 1 lá cùng bộ nhóm với bất kỳ lá nào trên sân hoặc trên tay."
+
+Robot xanh (chuyển qua phiên session_0151LH4SjvprfmxnbVpKx4m9, 28/12), làm cùng đợt Robot đỏ, nguyên văn:
+"Robot xanh
+Sao 1 mana 0
+Công 0 thủ 1 thủ phép 3 máu 2
+Robot lớn
+Có thể phát động ngay trên tay như phép ngoài giao tranh, tiêu hao 2 mana, lộ diện và cho phép triệu hồi trên sân robot khổng lồ, khi bạn đã đủ 4 sao.
+Robot khổng lồ
+6 sao mana 2
+Công 0 thủ 4 thủ phép 4 Máu 8
+Nội tại tương tự lính chiến đá khổng lồ nhưng hồi sau đòn đánh đầu tiên 4 lượt"
