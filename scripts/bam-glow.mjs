@@ -240,10 +240,10 @@ async function tho(viec) {
             let ds2 = await p.evaluate(() => window.__bam.tiep());
             if (x.nut && !daBam.size) ds2 = ds2.filter((y) => y.loai !== "nut-quai" || y.nut === x.nut);
             const maCua = (y) => `${y.loai}:${y.nut ?? ""}:${y.cho ?? ""}:${y.ten}`;
-            const chua = ds2.filter((y) => (daBam.get(maCua(y)) ?? 0) < (["ok", "ok-hoi", "xac-nhan"].includes(y.loai) ? 3 : y.loai === "lua-chon" ? 2 : 1));
+            const chua = ds2.filter((y) => (daBam.get(maCua(y)) ?? 0) < (["ok", "ok-hoi", "xac-nhan"].includes(y.loai) ? 3 : ["lua-chon", "muc-tieu"].includes(y.loai) ? 2 : 1));
             // Hết thứ để bấm: lá có khi còn đang bay xuống sân, chờ thêm rồi mới kết luận.
             if (!chua.length) { if (het) break; het = !(await cho2(goc)); b -= 1; continue; }
-            // Lần thử sau chọn khác đi trong cùng một loại (mục tiêu khác, lá khác).
+            // Bấm mục tiêu lần đầu có khi chỉ dời mũi tên tới, bấm lại mới chọn (chủ game 27/12) nên được bấm 2 lần. Lần thử sau chọn khác đi trong cùng một loại (mục tiêu khác, lá khác).
             const dau = chua.filter((y) => y.loai === chua[0].loai);
             const chon = dau[lan === 0 ? 0 : (lan * 3 + b) % dau.length];
             // OK lúc chưa ngắm gì là "bỏ qua": chỉ bấm khi đã đi được ít nhất một bước.

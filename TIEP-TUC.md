@@ -26,7 +26,7 @@ Cách ghi: mỗi việc 1 dòng ngắn (dưới 150 ký tự) ở "Đang dở"; 
 - Hướng dẫn cơ bản hết kẹt [M]: chờ chữ bước 7-10, 20.
 - Thư luật chơi cơ bản [C]: chờ duyệt chữ + hình. Đổi luật máu/mana/sao/Trả đòn/ẩn thì sửa thư.
 - Cổng dung hợp bản mới, Mở cổng [C][M]: chờ thử mắt + hỏi lại vài điểm Claude tự chọn.
-- Glow khớp luật [C][M]: màn đã khoá vào cú bấm (`scripts/bam-glow.mjs`); còn 8 câu luật chờ hỏi.
+- Glow khớp luật [C][M]: màn đã khoá vào cú bấm (`scripts/bam-glow.mjs`); còn 9 câu luật chờ hỏi.
 - Máy chủ APK Godot: `docs/godot-may-chu.md`; APK chưa biết Mở cổng.
 - Tài khoản chung + cửa APK (đã duyệt): `docs/dong-bo-rui-ro.md`, chưa thử Neon thật.
 - Hiến tế tính điểm [C][M]: giao diện còn đếm theo con; thưởng làm tròn chờ duyệt.
