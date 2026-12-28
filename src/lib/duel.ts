@@ -2065,7 +2065,8 @@ function actFrom<T>(src: FxActSrc, run: () => T): T {
 /** Ghi một việc vừa nổ thật vào sổ (`before` = trận ngay trước việc đó, lấy các dòng nhật ký của riêng nó). */
 function logAct(before: Duel, after: Duel, act: Omit<FxAct, "id" | "src" | "say" | "tone">): Duel {
   const acts = after.acts ?? [];
-  const say = after.log.slice(before.log.length);
+  // Sang lượt chung mới thì nhật ký ghi lại từ đầu.
+  const say = after.log.length >= before.log.length ? after.log.slice(before.log.length) : after.log;
   // Sắc thái của dòng tả việc đó, không phải dòng phụ theo sau ("được Trả đòn", "kết thúc").
   const tone = after.skill || !say.length ? after.tone : act.kind === "blow" ? "hit" : "spell";
   return { ...after, acts: [...acts.slice(1 - ACT_KEEP), { ...act, id: (acts.at(-1)?.id ?? 0) + 1, src: actSrc, say: say.join(" "), tone }] };
@@ -10238,9 +10239,8 @@ function landPending(state: Duel, hold: Hold, pending: Exclude<Pending, null>): 
       // The wheel turns only now that the chain is over (chủ game 30/10): its owner pulls it.
       return note({ ...open, wheel: { id: state.seq + 1, uid: pending.caster, target, index: pending.index, sector: null, paid: pending.paid } }, "Vòng quay thời gian mở ra.", "spell");
     }
-    const more = pending.index === 8 && open.echo === pending.caster ? swordFollow(open, target, true) : pending.index === 9 && open.last === pending.caster ? swordLast(open, target, true) : null;
-    // Đòn thêm của Kiếm sĩ lửa thiêng không đi qua `useSkillCore`: hụt (hết mục tiêu, không đủ máu hay mana) thì không quái nào đổi.
-    if (more) return witch && more.players !== open.players && more.log.length > open.log.length && /gây/.test(more.log[open.log.length] ?? "") ? logAct(open, more, { kind: "skill", by: witch.uid, cardId: witch.cardId, index: pending.index, target }) : more;
+    if (pending.index === 8 && open.echo === pending.caster) return swordFollow(open, target, true);
+    if (pending.index === 9 && open.last === pending.caster) return swordLast(open, target, true);
     const land = (from: Duel) => useSkill(from, pending.caster, target, pending.index, true, pending.extra ?? null, true);
     const resolved = releaseGuardMark(withPrepaid(open, state.turn, pending.paid, (from) => withCovers(hold.covers, () => (pending.spelled ? hopSpelled(() => land(from)) : land(from)))), target);
     if (!harmSkill(ownerCard(state, pending.caster), pending.index)) return resolved;
@@ -17305,6 +17305,7 @@ function swordFollowCore(state: Duel, targetUid: string | null, committed = fals
   let next = patch({ ...state, echo: null }, side, dropDead({ ...you, field: yourField }));
   next = patch(next, foe, settleCocoon(dropDead({ ...them, field: foeField })));
   next = note(next, `${castName(mon.cardId, 8)} tiêu thêm ${bite} máu, gây ${spellLanded(target, amount, them.field, mon)} sát thương phép`, "spell");
+  next = logAct(state, next, { kind: "skill", by: uid, cardId: mon.cardId, index: 8, target: target.uid });
   return payYield(armLast(next, uid));
 }
 
@@ -17346,7 +17347,8 @@ function swordLastCore(state: Duel, targetUid: string | null, committed = false)
   const foeField = them.field.map((unit) => (unit?.uid === target.uid ? burned : unit));
   let next = patch({ ...state, last: null }, side, dropDead({ ...paid, field: yourField }));
   next = patch(next, foe, settleCocoon(dropDead({ ...them, field: foeField })));
-  return payYield(note(next, `${castName(mon.cardId, 9)} tiêu ${cost.hp} máu và ${cost.mana} mana, gây ${spellShown} sát thương phép và ${truDealt} sát thương chuẩn`, "spell"));
+  next = note(next, `${castName(mon.cardId, 9)} tiêu ${cost.hp} máu và ${cost.mana} mana, gây ${spellShown} sát thương phép và ${truDealt} sát thương chuẩn`, "spell");
+  return payYield(logAct(state, next, { kind: "skill", by: uid, cardId: mon.cardId, index: 9, target: target.uid }));
 }
 
 export function setCover(state: Duel, uid: string, on: boolean): Duel {

@@ -207,6 +207,20 @@ test("Trả đòn (đánh tay, kỹ năng): đúng 1 việc của kẻ Trả đ�
   assert.deepEqual(X.freshActs(base, D.skipCounter(base)), []);
 });
 
+test("Đòn thêm của Kiếm sĩ lửa thiêng: nổ thì có 1 việc, mục tiêu mất giữa chuỗi thì không", () => {
+  const make = (hand) => {
+    const s = board({ 0: ["kiem-si-lua-thieng", tough] }, { 0: ["may-chem", tough], 1: ["may-chem", tough] }, [[], hand]);
+    return D.confirmStage(D.swordFollow({ ...s, echo: uid(s, 0, 0) }, uid(s, 1, 0)), 7);
+  };
+  const s = make([]);
+  assert.equal(s.pending?.index, 8, s.live);
+  assert.deepEqual(drain(s, s).acts.map((act) => [act.kind, act.src, act.index]), [["skill", "pending", 8]]);
+  const gone = make(["giao-keo-voi-ac-quy"]);
+  const move = B.answerMoves(gone).map((row) => row.act ?? row).find((act) => !alive(B.runAct(gone, act), uid(gone, 1, 0)));
+  assert.ok(move);
+  assert.deepEqual(drain(gone, B.runAct(gone, move)).acts, []);
+});
+
 test("Mục tiêu rời ô giữa chuỗi: đòn đánh tay vẫn lao vào khoảng không (L3), có dấu `void`", () => {
   const s = strike("đánh quái", ["giao-keo-voi-ac-quy"]);
   const move = B.answerMoves(s).map((row) => row.act ?? row).find((act) => !alive(B.runAct(s, act), uid(s, 1, 0)));
