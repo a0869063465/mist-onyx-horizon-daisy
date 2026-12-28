@@ -165,8 +165,8 @@ test("Chỉ 1 lần thêm: Long thần hoàn thứ 2 không triệu hồi đư�
   assert.equal(next.players[0].field[2] ?? null, null);
 });
 
-test("Vẫn cần đủ 3 sao (Long thần hoàn, thang sao mới)", () => {
-  const s = afterRobot([R, A, B, L], { stars: 2 });
+test("Vẫn cần đủ 2 sao (Long thần hoàn 2 sao, chủ game 28/12)", () => {
+  const s = afterRobot([R, A, B, L], { stars: 1 });
   const next = D.summon(s, dragonAt(s), 1);
   assert.equal(next.players[0].field[1] ?? null, null);
 });

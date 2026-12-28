@@ -522,6 +522,15 @@ test("L2: cảnh rút chỉ tính lá thật sự tới tay (Hút của Beta, Đ
   assert.equal(HG.handArrivals(["hac-thuat-ma-tran", "hap-thu-ma-phap"], ["hap-thu-ma-phap", "con-mat"]), 1);
 });
 
+test("Nam châm đẩy Long thần hoàn về tay thì Robot mini đang lắp ghép cũng về tay ngay (lỗi chủ game 28/12)", () => {
+  const R = "robot-mini";
+  const dock = (uid, slot) => ({ slot, mon: mon(uid, R, slot, { dock: "d" }) });
+  const s = { ...board({ mine: [{ slot: 0, mon: mon("d", "long-than-hoan", 0) }, dock("r1", 3), dock("r2", 4), dock("r3", 5)], foe: [{ slot: 0, mon: mon("b", B, 0) }] }), turn: 1, magnetAsk: [{ side: 1, from: B, uid: "b", kind: "swap" }] };
+  const n = D.answerMagnet(s, "hand|f|d");
+  assert.equal(n.players[0].field.filter(Boolean).length, 0);
+  assert.deepEqual(handIds(n).sort(), ["long-than-hoan", R, R, R]);
+});
+
 await server.close();
 if (failed) {
   console.log(`${failed} bài lỗi`);

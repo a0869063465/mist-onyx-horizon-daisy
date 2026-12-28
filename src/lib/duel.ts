@@ -22249,7 +22249,8 @@ export function answerMagnet(state: Duel, pick: string | null, row: "front" | "b
     const foeOpen = verb === "row" ? valkRowSlots(before, (1 - side) as Side, ref) : [];
     const done = magnetSwapMove(before, side, ref, verb, want !== null && foeOpen.includes(want) ? want : null, MAGNET_SWAP_NAME);
     if (typeof done === "string") return state;
-    return payYield(settleMagnet(before, done.state));
+    // Câu trả lời nam châm không đi qua `traced`: phải tự trả Robot mini về tay khi Long thần rời sân (lỗi chủ game 28/12).
+    return payYield(settleDock(settleMagnet(before, done.state)));
   }
   const skill = ask.kind === "pull" || ask.kind === "call" ? "Hút" : ask.kind === "push" ? "Đẩy" : "Tích trữ điện";
   let next = before;
@@ -22318,7 +22319,7 @@ export function answerMagnet(state: Duel, pick: string | null, row: "front" | "b
     next = paid.state;
     line = `${skill}: ${mon.lurk ? "quái thú ẩn mình" : fieldName(mon)} từ sân xuống mộ.${paid.line}`;
   }
-  next = settleMagnet(before, note(next, line, "spell"));
+  next = settleDock(settleMagnet(before, note(next, line, "spell")));
   return payYield(next);
 }
 
