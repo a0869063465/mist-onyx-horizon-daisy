@@ -26,7 +26,7 @@ Cách ghi: mỗi việc 1 dòng ngắn (dưới 150 ký tự) ở "Đang dở"; 
 - Hướng dẫn cơ bản hết kẹt [M]: chờ chữ bước 7-10, 20.
 - Thư luật chơi cơ bản [C]: chờ duyệt chữ + hình. Đổi luật máu/mana/sao/Trả đòn/ẩn thì sửa thư.
 - Cổng dung hợp bản mới, Mở cổng [C][M]: chờ thử mắt + hỏi lại vài điểm Claude tự chọn.
-- Glow khớp luật [C][M]: còn 7 điểm luật chờ hỏi.
+- Glow khớp luật [C][M]: màn đã khoá vào cú bấm (`scripts/bam-glow.mjs`); còn 8 câu luật chờ hỏi.
 - Máy chủ APK Godot: `docs/godot-may-chu.md`; APK chưa biết Mở cổng.
 - Tài khoản chung + cửa APK (đã duyệt): `docs/dong-bo-rui-ro.md`, chưa thử Neon thật.
 - Hiến tế tính điểm [C][M]: giao diện còn đếm theo con; thưởng làm tròn chờ duyệt.
@@ -45,7 +45,7 @@ Cách ghi: mỗi việc 1 dòng ngắn (dưới 150 ký tự) ở "Đang dở"; 
 - Vào game chậm [M]: xin báo cáo mới sau khi thử.
 - Máy đứng ở ô 1-1 lượt máy: chưa tìm ra, chờ chép ván lúc đứng.
 - Gx/G4 nút mắt khép khi kéo quái (CHƯA làm, đang hỏi chủ game).
-- Lỗi lưu tạm: chỉ còn V5 (gặp lại 28/12, đang sửa); L2, L8, V2, V3 chủ game xác nhận đã xong (đóng).
+- Lỗi lưu tạm: V5 đã sửa phần màn hình 28/12, chờ thử mắt + trả lời câu 1 ở dòng Glow; còn lại đã đóng.
 - Thư B.0.1 (3 thư): chữ chờ duyệt. Thư mới chỉ viết khi chủ game bảo.
 
 ## Đã làm, chờ chủ game thử mắt [M] (chi tiết trong `docs/da-chot.md`)

@@ -31,6 +31,15 @@ Bước (mỗi bước chọn một việc, thêm được `ten`, `cho` = ms ch�
 Chỗ: `1-0` (bên 1, ô 0), `tay:huy-diet` hoặc `tay:s:0` / `tay:r:0` (phép / quái thứ mấy), `mat` (mặt đối thủ), `ok` (nút OK / Xác nhận), `het-luot`, `nut:^Tấn công` (chữ trên nút, regex), `css:.lop`, `212,640`.
 Không biết bấm gì tiếp: chạy tới đó, xem dòng `nút:`.
 
+## Bấm thử mọi glow (`scripts/bam-glow.mjs`, 28/12)
+`glow-rules.mjs` so glow với luật; bài này so MÀN HÌNH với glow: chơi ngẫu nhiên bằng 4 bộ `chu-game-*`, bấm chuột thật vào từng thứ đang sáng, đi hết các nút tới khi trận đổi. Trượt khi bấm không ra gì, luật cho mà không có nút, hoặc có nút mà luật không cho.
+```
+node scripts/bam-glow.mjs --luong 1 --van 2 --ra <thư mục>              # khoảng 10-20 giây mỗi loại glow
+node scripts/bam-glow.mjs --loc "block" --ra <thư mục>                  # chỉ glow vàng (regex theo tên loại)
+node scripts/bam-glow.mjs --canh <thư mục>/the-1.json                   # chạy lại đúng thế cờ vừa trượt
+```
+Mỗi luồng ăn hơn 1 GB bộ nhớ; máy đang có việc khác thì để `--luong 1`. Bài này không thử KÉO; kéo quái lên chặn có cảnh mẫu `scripts/canh/kuriboh-chan.json`.
+
 ## Nhớ
 - Trận Test: hai bên đều do mình bấm, bên đang phải quyết định luôn nằm DƯỚI màn (màn lật sau khi OK). `1-0` vẫn là bên 1, không đổi theo màn. Máy không tự đánh, không có trận online.
 - Bản chép ván: `state` là lúc chủ game GHI CHÚ, tức sau khi lỗi đã xảy ra. Muốn xem lại hiệu ứng thì lấy `the-co.json`, lùi thế cờ bằng tay (đọc `log`, `journal`) rồi chạy lại thao tác. Bản cũ không có `state` thì chỉ dựng gần đúng.

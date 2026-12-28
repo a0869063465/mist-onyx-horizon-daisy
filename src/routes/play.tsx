@@ -15359,7 +15359,8 @@ function unitRows(args: UnitRowsArgs): { rows: UnitRow[]; box: { x: number; y: n
 function unitRowsRun({ duel, uid, viewer, attackable, riposte = false, blessOn, onBless, onChronoFlow, onLure, onRebirth, onSangan, onChaos, onGod, onUncap, onFieldFuse, setAim, apply, onBlock }: UnitRowsArgs): { rows: UnitRow[]; box: { x: number; y: number; w: number; h: number }; soloRed: boolean } | null {
   const side = (duel.players[0].field.some((unit) => unit?.uid === uid) ? 0 : 1) as Side;
   const mon = duel.players[side].field.find((unit) => unit?.uid === uid) ?? null;
-  const card = mon ? monsterCard(mon.cardId) : undefined;
+  // Mũ trống không phải lá quái nên không có trong bộ lá; vẫn phải có danh sách để bấm Huỷ mũ.
+  const card = mon ? (monsterCard(mon.cardId) ?? (mon.cardId === "mu" ? { id: "mu", skill: "" } : undefined)) : undefined;
   const index = duel.players[side].field.findIndex((unit) => unit?.uid === uid);
   if (!mon || !card || index < 0) return null;
   const box = SLOT_BOX[screenSide(side, viewer)][index];

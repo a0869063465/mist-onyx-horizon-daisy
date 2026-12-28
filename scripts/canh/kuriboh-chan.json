@@ -1,0 +1,13 @@
+{
+  "ten": "kuriboh-chan",
+  "ben": [
+    { "mau": 20, "mana": [3, 1], "sao": 4, "tay": ["rong-con"], "san": { "0": { "id": "cuc-bong-ma-quai", "used": true, "mult": true }, "3": "rong-con" } },
+    { "mau": 20, "mana": [3, 1], "sao": 4, "tay": ["rong-con"], "san": { "0": "chien-binh-rong" } }
+  ],
+  "luot": 1,
+  "them": { "round": 1 },
+  "buoc": [
+    { "ten": "địch đánh hàng sau, Kuriboh đã dùng Cấp số nhân", "luat": ["attackMonster", "@1-0", "@0-3"] },
+    { "ten": "kéo Kuriboh lên đòn để chặn (V5 28/12)", "keo": ["0-0", "1-0"] }
+  ]
+}
