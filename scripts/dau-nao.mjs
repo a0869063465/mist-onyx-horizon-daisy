@@ -2,6 +2,9 @@
 // bộ bài; bên 0 luôn là não CŨ đổi vai (thay người chơi giả của fuzz-duel, chơi khôn hơn nhiều). Bộ bài: năm máy đang có và các bộ
 // chủ game đã cầm trong data/day-may. Tỉ lệ thắng của bên 1 khi cầm não mới so với khi cầm não cũ là mức khá lên.
 // Chạy: node scripts/dau-nao.mjs [số cặp trận=40] [hạt giống=1] [ms suy nghĩ=60]
+// BOOK=1: đo tác dụng sổ ván dạy. Bên 1 cầm CÙNG não mới, một bản nạp sổ nền `BASE_BOOK` (cột "new"), một bản không (cột "old"),
+// cùng hạt giống. AA=1: cả hai đều không sổ (đo độ nhiễu). MINE=1 (dùng kèm): bên 1 cầm bộ của chủ game (data/day-may) thay vì bộ máy, sổ khớp nhiều lá hơn.
+// FULL=1: đứng đồng hồ nên não không bao giờ cắt ngang vì hết giờ; cùng hạt giống thì ra cùng ván (so cặp hết nhiễu do giờ).
 // FOE=<tệp brain.ts>: bên 0 cầm não khác (ví dụ src/lib/brain.ts, biết chặn đòn như chủ game).
 // Cả ván chạy trong `apart` (không chụp bảng lựa chọn của người chơi) cho nhanh; SLOW=1 thì để như lúc chơi thật.
 // Não cũ: mặc định bản ở HEAD; đổi bằng OLD=<tệp brain.ts> hoặc OLD=<commit>. Não mới: NEW=<tệp>. Chỉ chạy một bản: ONLY=new | old.
@@ -31,7 +34,8 @@ const swapped = foeCode
   .replace("const ME: Side = 1;", "const ME: Side = 0;")
   .replace("const FOE: Side = 0;", "const FOE: Side = 1;")
   .replace('  tryMove(list, state, ["old"]);\n', "");
-const codes = { new: newCode, old: oldCode, foe: swapped };
+const BOOK = Boolean(process.env.BOOK);
+const codes = { new: newCode, old: BOOK ? newCode : oldCode, foe: swapped };
 
 function mulberry(seed) {
   let a = seed >>> 0;
@@ -58,6 +62,8 @@ const D = await server.ssrLoadModule("/src/lib/duel.ts");
 const brains = {};
 for (const name of ["new", "old", "foe"]) brains[name] = await server.ssrLoadModule(`/src/lib/brain.ts?nao=${name}`);
 const { MACHINES } = await server.ssrLoadModule("/src/lib/machines.ts");
+const nen = BOOK ? (await server.ssrLoadModule("/src/lib/habit-book.ts")).learnWithBase([]) : null;
+if (nen) console.error(`Sổ nền: ${nen.games} ván, ${Object.keys(nen.uni).length} loại việc.`);
 const DRAWN = ["khoi-dau", "wataru", "panik", "yami-yugi-duel-kingdom", "yami-yugi-battle-city"];
 const machineDecks = DRAWN.map((id) => MACHINES.find((one) => one.id === id)).map(({ id, monsters, spells }) => ({ id, monsters, spells }));
 const yours = new Map();
@@ -115,10 +121,13 @@ const spent = { new: [0, 0, 0], old: [0, 0, 0] };
 function play(name, seed) {
   const rand = mulberry(seed);
   Math.random = rand;
-  const machine = machineDecks[Math.floor(rand() * machineDecks.length)];
+  const held = process.env.MINE ? [...yours.values()] : machineDecks;
+  const machine = held[Math.floor(rand() * held.length)];
   const you = foeDecks[Math.floor(rand() * foeDecks.length)];
   let s = D.createDuel({ monsters: [...you.monsters], spells: [...you.spells] }, "ai", { monsters: [...machine.monsters], spells: [...machine.spells] });
   const brain = brains[name];
+  // Đặt trước mỗi ván: sổ còn đổi cách chọn Cứu bồ trong duel.ts (dùng chung), bản không sổ phải xoá.
+  if (BOOK) brain.setHabitBook(name === "new" && !process.env.AA ? nen : null);
   for (let step = 0; step < MAX_STEPS && s.winner == null; step += 1) {
     if (s.fast) {
       s = D.releaseFast(s);
@@ -161,15 +170,18 @@ function play(name, seed) {
     s = push;
   }
   if (s.winner == null) count(`${name}: hết ${MAX_STEPS} bước chưa xong`);
-  return { machine: machine.id, you: you.id, winner: s.winner ?? null, clock: s.clock };
+  return { machine: machine.id, you: you.id, winner: s.winner ?? null, clock: s.clock, trail: `${s.winner}/${s.clock}/${s.players.map((p) => p.hp).join("/")}/${(s.events ?? []).length}` };
 }
 
+if (process.env.FULL) performance.now = () => 0;
 const names = process.env.ONLY ? [process.env.ONLY] : ["new", "old"];
 const wins = { new: 0, old: 0 };
 const by = {};
 const pair = { "+": 0, "-": 0 };
+let differ = 0; // số cặp ván mà hai bản đi khác nhau (số vòng hoặc kết quả khác)
 for (let game = 0; game < GAMES; game += 1) {
   const got = {};
+  const ends = {};
   for (const name of names) {
     let out;
     try {
@@ -180,11 +192,13 @@ for (let game = 0; game < GAMES; game += 1) {
     }
     if (process.env.TRACE) console.log(game, name, out.machine, out.you, out.winner, "vòng", out.clock, Math.round(performance.now() / 1000));
     got[name] = out.winner === 1 ? 1 : 0;
+    ends[name] = out.trail;
     wins[name] += got[name];
     ((by[out.machine] ??= { new: [0, 0], old: [0, 0] })[name][1] += 1);
     by[out.machine][name][0] += got[name];
   }
   if (got.new !== undefined && got.old !== undefined && got.new !== got.old) pair[got.new ? "+" : "-"] += 1;
+  if (ends.new !== undefined && ends.old !== undefined && ends.new !== ends.old) differ += 1;
 }
-console.log(JSON.stringify({ games: GAMES, seed: SEED, think: THINK, wins, pair, by, ms: Object.fromEntries(names.map((n) => [n, { tb: Math.round(spent[n][0] / spent[n][1]), max: Math.round(spent[n][2]) }])), trouble: Object.fromEntries(trouble), spells: process.env.SPELLS ? spells : undefined }));
+console.log(JSON.stringify({ games: GAMES, seed: SEED, think: THINK, book: BOOK, khacNuoc: differ, wins, pair, by, ms: Object.fromEntries(names.map((n) => [n, { tb: Math.round(spent[n][0] / spent[n][1]), max: Math.round(spent[n][2]) }])), trouble: Object.fromEntries(trouble), spells: process.env.SPELLS ? spells : undefined }));
 await server.close();
